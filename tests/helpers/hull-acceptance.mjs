@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {hullProfile,hullSystems,hullWeapon} from '../../shared/hull-registry.mjs';
 import {validateShipRecord} from '../../shared/ship-validation.mjs';
+import {systemDamageCapacity} from '../../shared/starbase-rules.mjs';
 import {newCondition,effectiveCondition} from '../../shared/ship-condition.mjs';
 import {initialWeaponHistory} from '../../shared/weapon-resolution.mjs';
 import {ballisticProfile} from '../../shared/ballistic-battle.mjs';
@@ -18,7 +19,9 @@ export function assertHullAcceptance(record){
  for(const id of expected)assert.equal(fresh.damage.tracks[id].marked,0);
  const track=systems.find(s=>s.boxes>0&&Object.hasOwn(fresh.damage.tracks,s.id));
  assert.ok(track,'At least one damage track');
- fresh.damage.tracks[track.id].marked=track.boxes;
+ const capacity=systemDamageCapacity(h,track);
+ if(capacity>track.boxes){fresh.damage.tracks[track.id].marked=track.boxes;assert.ok(!effectiveCondition({libraryId:h.id,condition:fresh},1).destroyedSystems.includes(track.id),'Physical megabox count is not damage capacity');}
+ fresh.damage.tracks[track.id].marked=capacity;
  assert.equal(second.damage.tracks[track.id].marked,0,'Independent damage state');
  const condition=effectiveCondition({libraryId:h.id,condition:fresh},1);
  assert.ok(condition.destroyedSystems.includes(track.id),'Damage is reflected in effective condition');
@@ -26,6 +29,8 @@ export function assertHullAcceptance(record){
  assert.equal(new Set(h.weaponMounts.map(m=>m.id)).size,h.weaponMounts.length);
  for(const m of h.weaponMounts){
   assert.equal(hullWeapon(h.id,m.id)?.id,m.weaponId,'Weapon mount resolves to hull weapon');
+  // Scenario-only Planet-Cracker uses its dedicated firing history, not ordinary barrels.
+  if(m.weaponId==='planet-cracker-beam'){assert.equal(h.scenarioOnly,true);assert.equal(Object.hasOwn(history,m.id),false);continue;}
   if(ballisticProfile(m.weaponId)){assert.equal(Object.hasOwn(history,m.id),false);continue;}
   const count=Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots));
   assert.equal(Object.keys(history[m.id]).length,count);

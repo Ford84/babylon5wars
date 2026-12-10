@@ -1,3 +1,4 @@
+import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
 import {fighterAttackCalculation} from './roll-presentation.mjs';
@@ -29,6 +30,8 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  const allowed=(!weapon.snapFire||range===0)&&flight.owner_id!==ship.owner_id&&flight.status==='deployed'&&fighterFlightStatus(flight).activeCount>0&&!ship.withdrawn&&!ship.private_state?.trial?.condition?.damage?.shipDestroyed&&fighterWeaponArc(flight,ship,bearing,weapon)&&lineOfSight({shooter:flight,target:ship,blockingHexes}).clear;
  const jammer=jammerState(jammerAgainst(flight,ship,turn));
  const modifiers=fighterAttackModifiers({attacker:flight,target:ship,weapon,range,defence:direction?crewDefence(hull,ship)[direction]:null,targetSizeIndex:targetFireControlIndex(hull.class),targetJammer:targetJammer||jammer==='full',lockedOn:!targetJammer&&jammer==='none',turn,ewContext});
+ const dew=enhancedSensorDefensiveEW({attackerProfile:fighterFlightData(flight.flightType),targetProfile:hull,attackerKind:'fighter-flight',defensiveEW:ship.private_state?.trial?.ewAllocation?.turn===turn?ship.private_state.trial.ewAllocation.defensive??0:0,enhancedFighterDefence:ewContext?.firstOneRules?.enhancedFighterDefence===true});
+ if(dew){modifiers.ew={...modifiers.ew,defensive:-dew,total:modifiers.ew.total-dew};if(modifiers.chanceToHit!==null)modifiers.chanceToHit-=dew;}
  // Fighters have an offensive bonus, not allocated OEW. Partial burnout does
  // not grant the ship-OEW exception to fighters.
  if(!weapon.snapFire&&jammer==='partial'&&!targetJammer){modifiers.rangePenalty+=modifiers.baseRangePenalty;modifiers.jammerPenalty=modifiers.baseRangePenalty;if(modifiers.chanceToHit!==null)modifiers.chanceToHit+=modifiers.baseRangePenalty;}

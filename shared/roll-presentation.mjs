@@ -97,7 +97,7 @@ export function fighterAttackCalculation(p,intercept={total:0}){
  let total=p.baseDefence;
  const steps=['Defence ('+total+')'];
  const add=(label,v)=>{if(!Number.isFinite(v))return;total+=v;steps.push(label+' '+signed(v)+' ('+total+')');};
- if(Number.isFinite(p.snapBonus)){add('Y-Missile Snap Fire',p.snapBonus);if(p.ew?.ownJinking)add('Own Jinking',p.ew.ownJinking);if(p.ew?.targetJinking)add('Target Jinking',p.ew.targetJinking);}
+ if(Number.isFinite(p.snapBonus)){add('Y-Missile Snap Fire',p.snapBonus);if(p.ew?.ownJinking)add('Own Jinking',p.ew.ownJinking);if(p.ew?.targetJinking)add('Target Jinking',p.ew.targetJinking);if(p.ew?.defensive)add('Defensive EW',p.ew.defensive);}
  else if(Number.isFinite(p.offensiveBonus)){
   add('Offensive Bonus',p.offensiveBonus);
   add('Range',p.rangePenalty);
@@ -123,6 +123,7 @@ export function interceptionDetails(intercept){
   const steps=[];
   if(Number.isFinite(c.printedBase))steps.push('Printed '+signed(c.printedBase));
   if(c.advancedTargeting)steps.push('ADT −1');
+  if(c.firstOneMultiplier>1)steps.push('Advanced Defensive Fire ×'+c.firstOneMultiplier);
   if(Number.isFinite(c.base))steps.push('Effective Rating '+signed(c.base));
   if(c.flightReduction)steps.push('Flight Penalty +'+c.flightReduction);
   if(c.suppressedByNonStacking)steps.push('No Additional Sentinel Effect');

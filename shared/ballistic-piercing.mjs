@@ -1,3 +1,5 @@
+import {ballisticWeaponOrigin} from './ballistic-profiles.mjs';
+import {sensorProfile} from './advanced-defences.mjs';
 import {isStarbase,chooseBaseSection,basePiercingSections} from './starbase-rules.mjs';
 // Fixed warhead piercing uses the shared beam-plan and no-overkill adapter.
 import {piercingSections,beamPlan,applyBeamPart} from './beam-damage.mjs';
@@ -26,7 +28,7 @@ export function advancePiercingMissile(attack,state,{die,choices={},adaptiveArmo
  if(!sections)return ask('hitChart',['forward','aft'],-1);
  // A fixed warhead has no damage dice to reduce on smaller hulls.
  const protection=defensiveDamage({damage:Math.max(0,30-(s.damageLoss??0)),shield:p.shield,adaptiveArmour,weaponCategory:'ballistic'});
- const damage={piercing:true,damage:protection.damage,adaptiveArmour:protection.adaptiveArmour};
+ const damage={piercing:true,damage:protection.damage,adaptiveArmour:protection.adaptiveArmour,weaponCategory:'ballistic',weaponOrigin:ballisticWeaponOrigin(s,sensorProfile(p.origin))};
  if(!damage.damage)return result();
  const remainder=damage.damage%sections.length,extras=a.piercingExtras??=[];
  if(extras.length<remainder)return ask('piercingRemainder',sections.filter(x=>!extras.includes(x)),extras.length);

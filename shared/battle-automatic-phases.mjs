@@ -9,7 +9,7 @@ import {activeSmallCraft} from './vorchan-operations.mjs';
 
 export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat}){
  // Iterate only through phases whose remaining work has no player decision.
- for(let step=0;step<12&&s.status==='active';step++){
+ for(let step=0;step<12&&s.status==='active'&&!s.dimensionalClosureReady&&!s.dimensionalTurnReady;step++){
   if(privatePhaseActor(s)||s.carrierEscape||s.ballisticPending||s.energyMinePending||s.pulsarPending||s.collisionPending||s.grapplePending||s.podPending||s.boardingPending)break;
   refreshPods(s);refreshGrapples(s);
   const phase=s.phase;let changed=false;

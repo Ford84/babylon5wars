@@ -1,3 +1,5 @@
+import {activeWhirlpool,whirlpoolManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
+import {activeRapids,rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
 import {isCapacitorHull} from './vorlon-power.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -62,7 +64,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   if(action.shortenBy!==undefined&&(!Number.isInteger(action.shortenBy)||action.shortenBy<0||action.shortenBy>Math.max(0,delay-1)))throw new RangeError('Invalid turn shortening');
   if(action.type==='turn')moveAction={type:'turn',direction:action.direction,cost:turnCostAtSpeed(old.speed,hull.turnCost,turnChartDivisor(hull,'turnCost',2))*(hull.agile&&old.pivotActive?1:action.steps||1),delay,shortenBy:action.shortenBy??0};
  }
- if(hull.agile&&['pivot-start','pivot-halt','roll-start','roll-halt'].includes(action.type))throw new RangeError('Agile ships use immediate pivot and roll manoeuvres');
+ if(hull.agile&&['pivot-start','pivot-halt','roll-start','roll-halt'].includes(action.type)&&!(action.type==='pivot-halt'&&trial.movement?.state?.involuntaryWhirlpoolPivot))throw new RangeError('Agile ships use immediate pivot and roll manoeuvres');
  if(action.retainPivot!==undefined&&(typeof action.retainPivot!=='boolean'||action.retainPivot&&!hull.graviticDrive))throw new RangeError('Retaining pivot requires gravitic drive');
  if(!hull.agile&&(action.steps!==undefined||action.type.startsWith('agile-')))throw new RangeError('Agile manoeuvre unavailable');
  const committed=trial.powerAllocation?.turn===turn?trial.powerAllocation:null;
@@ -77,14 +79,17 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   const c=effectiveCondition(trial,turn),engineUnavailable=c.commandDisabled||c.shipDestroyed||c.engineShort==='off'||c.destroyedSystems.includes(hull.scs.systems.find(s=>s.kind==='engine')?.id);
   power={availableThrust:engineUnavailable?0:c.freeThrust+nextPurchase,engineDestroyed:engineUnavailable};
  }else power=vorchanPowerBudget({trial,turn,deactivated:committed?.deactivated??[],purchasedThrust:nextPurchase,extraEWPower:committed?.ewPower??0});
- const limits={availableThrust:power.availableThrust,accelCost:hull.accelerationCost};
+ const rapids=activeRapids(trial,old,hull),whirlpool=activeWhirlpool(trial,old);
+ if(old.involuntaryWhirlpoolPivot&&old.pivotInProgress&&!['advance','pivot-halt'].includes(action.type))throw new RangeError('Halt the involuntary whirlpool pivot first');
+ // Calculate nominal geometry first; enforce adjusted physical budget below.
+ const limits={availableThrust:(rapids||whirlpool)&&action.type!=='advance'&&action.type!=='extended-cancel'?Number.MAX_SAFE_INTEGER:power.availableThrust,accelCost:hull.accelerationCost};
  if(power.engineDestroyed&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Destroyed engine cannot manoeuvre');
  if(trial.condition&&committed?.reactorShutdown&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Reactor shutdown permits only inertial movement');
  let next;
  if(action.type==='extended-cancel'){
   const ext=old.extendedTurn;
   if(!ext||ext.startedTurn!==turn-1||old.moved!==0||old.thrustSpent!==0)throw new RangeError('No extended turn requiring cancellation');
-  const needed=ext.totalCost-ext.initialThrust;
+  const nominalNeeded=ext.totalCost-ext.initialThrust,needed=whirlpool?whirlpoolManoeuvreCost(trial,old,{type:'extended-complete'},nominalNeeded):rapids?rapidsManoeuvreCost(trial,old,hull,{type:'extended-complete'},nominalNeeded):nominalNeeded;
   const damage=trial.thrusterCriticalEffects??{};
   const dead=new Set(trial.destroyedSystems??[]);
   const groups=thrusterGroups(trial.libraryId),mainIds=old.speed<0?groups.forward:groups.aft,sideIds=groups[(old.speed<0?-ext.direction:ext.direction)===1?'port':'starboard'];
@@ -125,7 +130,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
    next=pivotStart(orient,{direction:action.direction,cost,thrusterPair:action.thrusterPair,graviticDrive:!!hull.graviticDrive});
   }else if(action.type==='pivot-halt'){
    if(cost%2===1&&!['main','side'].includes(action.oddTo))throw new RangeError('Odd thrust allocation required');
-   next=pivotHalt(orient,{cost,thrusterPair:action.thrusterPair});
+   next=pivotHalt(orient,{cost,thrusterPair:action.thrusterPair});if(old.involuntaryWhirlpoolPivot)next.involuntaryWhirlpoolPivot=false;
   }else if(action.type==='roll-start')next=rollStart(orient,cost);
   else next=rollHalt(orient,cost);
   next={...next,thrustSpent:old.thrustSpent+cost,started:true,version:old.version+1,history:[...old.history,{type:action.type,cost,direction:action.direction??null,thrusterPair:action.thrusterPair??null,oddTo:action.oddTo??null}]};
@@ -135,6 +140,12 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   if(!hull.graviticDrive&&old.pivotActive&&action.type==='speed')throw new RangeError('Cannot change speed while pivoted');
   next=stagedMove(old,moveAction,limits);
  }
+ if((rapids||whirlpool)&&action.type!=='advance'){
+  const nominal=next.thrustSpent-old.thrustSpent,adjusted=whirlpool?whirlpoolManoeuvreCost(trial,old,action,nominal):rapidsManoeuvreCost(trial,old,hull,action,nominal),last=next.history.at(-1);
+  next={...next,thrustSpent:old.thrustSpent+adjusted,history:[...next.history.slice(0,-1),{...last,...(Object.hasOwn(last,'spent')?{spent:adjusted}:{}),...(Object.hasOwn(last,'cost')?{cost:adjusted}:{}),nominalThrust:nominal,...(whirlpool?{whirlpoolThrust:adjusted}:{rapidsThrust:adjusted})}]};
+ }
+ limits.availableThrust=power.availableThrust;
+ if((rapids||whirlpool)&&next.thrustSpent>limits.availableThrust)throw new RangeError('Insufficient thrust after rapids adjustment');
  if(action.type==='turn')next={...next,turnDelayOriginal:next.turnDelayRemaining,hexesSinceTurn:0};
  if((action.type==='advance'||action.type==='slide')&&old.turnDelayRemaining>0)next={...next,turnDelayOriginal:old.turnDelayOriginal,hexesSinceTurn:(old.hexesSinceTurn??0)+(action.type==='slide'?1:action.hexes)};
  if(action.type==='speed'&&old.turnDelayRemaining>0){const speed=Math.abs(next.speed);const delay=crewTurnDelay(vorchanTurnDelayAtSpeed(next.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),next.speed,hull);next={...next,turnDelayRemaining:adjustTurnDelay({oldRequired:old.turnDelayOriginal??old.turnDelayRemaining,hexesSinceTurn:old.hexesSinceTurn??0,newRequired:delay}).remaining,turnDelayOriginal:delay};}

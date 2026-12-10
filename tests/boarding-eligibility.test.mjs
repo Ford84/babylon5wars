@@ -64,7 +64,34 @@ test('Centauri registered hulls retain their source-designated class limits in f
   "centauri-garut-v3-2e-s8": 4,
   "centauri-garut-v3-2e-s8-2006": 4,
   "centauri-kraken-v2-2e-sf": 4,
-  "centauri-marcanos-v2-2e-sf": 4
+  "centauri-marcanos-v2-2e-sf": 4,
+  // WCR, Variants-6 and Showdowns-5 SCS class audit: 26 registered hulls/refits.
+  "centauri-aurillia-v1-2e-v6": 2,
+  "centauri-aurillia-v1-2e-v6-1985": 2,
+  "centauri-aurillia-v1-2e-v6-2010": 2,
+  "centauri-celerian-v4-2e-wcr": 2,
+  "centauri-celerian-v4-2e-wcr-1975": 2,
+  "centauri-celerian-v4-2e-wcr-2007": 2,
+  "centauri-centaurum-v2-2e-wcr": 2,
+  "centauri-centaurum-v2-2e-wcr-2005": 2,
+  "centauri-falassa-v1-2e-v6": 1,
+  "centauri-kasta-v3-2e-wcr": 2,
+  "centauri-kasta-v3-2e-wcr-2007": 2,
+  "centauri-nalor-v3-2e-wcr": 2,
+  "centauri-nalor-v3-2e-wcr-1975": 2,
+  "centauri-optine-v3-2e-wcr": 2,
+  "centauri-optine-v3-2e-wcr-1966": 2,
+  "centauri-optine-v3-2e-wcr-2005": 2,
+  "centauri-sakar-v3-2e-wcr": 2,
+  "centauri-sakar-v3-2e-wcr-1980": 2,
+  "centauri-tacit-v3-2e-wcr": 1,
+  "centauri-tacit-v3-2e-wcr-1990": 1,
+  "centauri-talvan-v2-2e-wcr": 2,
+  "centauri-talvan-v2-2e-wcr-1990": 2,
+  "centauri-talvan-v2-2e-wcr-2006": 2,
+  "centauri-taras-v1-2e-v6": 1,
+  "centauri-valtor-v3-2e-wcr": 2,
+  "centauri-valtor-v3-2e-wcr-1966": 2
 });
  const publicShips=listBuiltinShips();
  for(const hull of BUILTIN_SHIP_CATALOG.filter(h=>h.faction==='Centauri Republic')){

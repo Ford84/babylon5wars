@@ -1,3 +1,7 @@
+import {hasDimensionalAgreement,prepareDimensionalStart,dimensionalGame,dimensionalPersistenceStatements} from './dimensional-game.mjs';
+import {validateSupplementaryCombatSetup} from '../shared/first-one-supplementary.mjs';
+import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
+import {darkMatterEventForViewer} from '../shared/dark-matter-battle.mjs';
 import {fleetEntryFromStoredShip,battlePersistenceStatements} from './battle-persistence.mjs';
 import {SCENARIO_RULES} from '../shared/battle-phase-data.mjs';
 import {validateFleet} from '../shared/fleet-setup.mjs';
@@ -21,6 +25,7 @@ export async function automatedGame({req,db,game,members,user,route}){
  if(game.private_fleets!==1&&req.method==='GET'&&['events','ship-image'].includes(route))return null;
  const stored=await db.prepare('SELECT revision,state_json FROM battle_states WHERE game_id=?').bind(game.id).first();
  let s=stored?JSON.parse(stored.state_json):null;
+ if(s?.kind==='operational-dimensional-research')return dimensionalGame({req,db,game,members,user,route,state:s,stored});
  // The restricted CSS research coordinator is not a released multiplayer
  // workflow. Block all alternate routes as well as the main snapshot.
  if(s&&hasBattleChameleon(s)){
@@ -50,6 +55,13 @@ export async function automatedGame({req,db,game,members,user,route}){
     if(members.length!==2)return error('Waiting for a second player to join the battle');
    const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(game.id).all()).results;
     if(members.some(m=>!rows.some(s=>s.owner_id===m.user_id)))return error('Both players must save their fleets before starting');
+   if(body.dimensionalTrial===true||hasDimensionalAgreement(rows)){
+    const next=prepareDimensionalStart({rows,members,game,body,actorId:user.id}),revision=game.revision+1;
+    await db.batch(dimensionalPersistenceStatements(db,{gameId:game.id,state:next,revision,stored:null}));
+    return json({ok:true,revision,phase:next.topology.phase,turn:next.turn,status:next.status});
+   }
+   const hazardSetup=validateScenarioHazards(game.terrain_hazards??[],{mapPreset:game.map_preset,environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',mode:game.mode,privateFleets:game.private_fleets===1,owners:members.map(m=>m.user_id)});
+   const firstOneRules=validateSupplementaryCombatSetup(body.firstOneRules??{},{mode:game.mode,privateFleets:game.private_fleets===1||cssPrivateFleetPresent(rows),environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',hazards:game.terrain_hazards??[],planetCracker:body.planetCrackerScenario!==undefined});
    if(cssPrivateFleetPresent(rows)){
     if(!CSS_PRIVATE_START_ENABLED||game.private_fleets!==1)return error('One or more battle capabilities are not released',409);
     const next=prepareCSSPrivateStart({rows,members,game,body,actorId:user.id});
@@ -60,7 +72,8 @@ export async function automatedGame({req,db,game,members,user,route}){
    }
    const fleet=rows.map(fleetEntryFromStoredShip);
    try{validateFleet(fleet,members,game.map_preset,game.deployment_mode||'free');}catch(e){if(game.private_fleets===1)return error('Saved fleets cannot begin this battle; review deployment and purchase limits',400);throw e;}
-   s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true,terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],...(body.planetCrackerScenario!==undefined?{planetCracker:body.planetCrackerScenario}:{})},terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,opponentBehaviour:game.opponent_behaviour??'passive',passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
+   if(hazardSetup.experimental&&body.planetCrackerScenario!==undefined)throw new RangeError('Planet-Cracker cannot be combined with the hyperspace hazard trial');
+   s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,firstOneRules,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true,terrainType:game.terrain_type||'clear-space',...hazardSetup.scenario,...(body.planetCrackerScenario!==undefined?{planetCracker:body.planetCrackerScenario}:{})},terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,opponentBehaviour:game.opponent_behaviour??'passive',passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
   }else{
    if(!s)return error('Start a new battle to use automated condition and rules; existing records are preserved.');
    s=executeBattle({...s,interactiveDice:true},user.id,body.command);
@@ -69,6 +82,6 @@ export async function automatedGame({req,db,game,members,user,route}){
   const revision=game.revision+1,events=s.journal;s.journal=[];
   const statements=battlePersistenceStatements(db,{gameId:game.id,state:s,revision,stored,events,actorId:user.id});
   await db.batch(statements);
-  return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,events});
+  return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,events:events.map(e=>darkMatterEventForViewer(e,user.id)).filter(Boolean)});
  }catch(e){if(/constraint|revision conflict|unique/i.test(String(e)))return error('Battle changed; refresh before trying again');if(e instanceof RangeError||e instanceof TypeError)return error(e.message,400);throw e;}
 }

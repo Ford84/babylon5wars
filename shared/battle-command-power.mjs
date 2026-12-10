@@ -32,8 +32,8 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
   if(isCapacitorHull(hull)){
    if(!Array.isArray(deactivated)||deactivated.length||command.doubleArm?.length||Object.keys(command.tractorReserve??{}).length||Object.keys(command.guardianModes??{}).length||command.missileTransfers?.length)fail('Unsupported capacitor system order');
-   const prepared=prepareVorlonAllocation({hull,trial:t,turn:s.turn,condition:e,shutdown,purchasedThrust,extraEW});
-   let n={...t,vorlonPower:prepared.state,powerAllocation:prepared.allocation};
+   const prepared=prepareVorlonAllocation({hull,trial:t,turn:s.turn,condition:e,shutdown,purchasedThrust,extraEW,extraJumpRecharge:command.extraJumpRecharge??0});
+   let n={...t,...(prepared.jump?{jump:prepared.jump}:{}),vorlonPower:prepared.state,powerAllocation:prepared.allocation};
    if(t.jump?.maintaining){const p=s.jumpPoints?.find(p=>p.shipId===ship.id&&p.status==='open');if(!p)fail('Missing maintained jump point');
     let paid=false;try{const cost=vorlonJumpCost(hull,n,s.turn);if(!p.forcedClose&&capacitorCharge(n.vorlonPower)>=cost&&n.powerAllocation.unusedPower>=cost){n=payVorlonJump(hull,n,s.turn);n.powerAllocation={...n.powerAllocation,unusedPower:n.powerAllocation.unusedPower-cost};paid=true;}}catch(err){if(!(err instanceof RangeError))throw err;}
     if(!paid){ship.private_state.trial=n;closePoint(s,p);n=ship.private_state.trial;}
@@ -42,6 +42,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
    ship.private_state.trial=n;record(s,'power_committed',{shipId:ship.id,allocation:{turn:s.turn,deactivated:prepared.allocation.deactivated,capacitorShutdown:shutdown}});lock();
    if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');return true;
   }
+  if(command.extraJumpRecharge!==undefined&&command.extraJumpRecharge!==0)fail('Advanced jump recharge requires a reviewed capacitor drive');
   const guardians=modeSwitchingMounts(hull).filter(m=>!e.destroyedSystems.includes(m.id));
   const requestedModes=command.guardianModes??{};
   if(!requestedModes||Array.isArray(requestedModes)||typeof requestedModes!=='object'||Object.keys(requestedModes).some(id=>!guardians.some(m=>m.id===id)))fail('Invalid Guardian Array mounts');

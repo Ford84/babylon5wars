@@ -13,11 +13,11 @@ const structuralLocation=(hull,incoming)=>{
  const section=sectionFor(hull,incoming),systems=hullSystems(hull.id),id=systems.some(s=>s.id===section+'_structure')?section+'_structure':'primary_structure';
  return {section,token:id,candidates:[id],systemId:id};
 };
-function environmentalVolley({ship,damage,incoming,die,linkedLocation=null,armourBypass=false}){
+function environmentalVolley({ship,damage,incoming,die,linkedLocation=null,armourBypass=false,forcedPrimary=false}){
  let locationRoll=die(20),primaryRoll=die(20),sideChoice=null,systemChoice=null;
  let result;
  for(let attempt=0;attempt<4;attempt++){
-  result=applyVorchanStandardVolley({state:ship.private_state.trial.condition.damage,damage,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,linkedLocation,weaponOrigin:'younger-race',armourBypass});
+  result=applyVorchanStandardVolley({state:ship.private_state.trial.condition.damage,damage,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,linkedLocation,weaponOrigin:'younger-race',armourBypass,...(forcedPrimary?{forcedChart:'primary'}:{})});
   if(!result.requiresChoice)break;
   if(result.choiceType==='hitChart')sideChoice=result.choices[die(result.choices.length)-1];
   else if(result.choiceType==='system')systemChoice=result.choices[die(result.choices.length)-1];
@@ -27,12 +27,12 @@ function environmentalVolley({ship,damage,incoming,die,linkedLocation=null,armou
  ship.private_state.trial.condition.damage=result.state;
  return {locationRoll,primaryRoll,sideChoice,systemChoice,trace:result.trace,hit:result.hit};
 }
-export function applyTerrainShipDamage({ship,damage,incoming,die,linkedStructure=false,armourBypass=false}){
+export function applyTerrainShipDamage({ship,damage,incoming,die,linkedStructure=false,armourBypass=false,forcedPrimary=false}){
  if(!Number.isSafeInteger(damage)||damage<0||!['forward','aft','port','starboard'].includes(incoming)||typeof die!=='function')throw new RangeError('Invalid terrain damage');
  if(damage===0)return {damage:0,trace:[]};
  const hull=hullProfile(ship.private_state.trial.libraryId);
  const linkedLocation=linkedStructure?structuralLocation(hull,incoming):null;
- const result=environmentalVolley({ship,damage,incoming,die,linkedLocation,armourBypass});
+ const result=environmentalVolley({ship,damage,incoming,die,linkedLocation,armourBypass,forcedPrimary});
  return {damage,trace:result.trace,hit:result.hit,locationRoll:result.locationRoll,primaryRoll:result.primaryRoll};
 }
 export function applyTerrainSmallCraftDamage({unit,damage,direction,die,turn,armourBypass=false}){

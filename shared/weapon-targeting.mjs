@@ -1,3 +1,5 @@
+import {primaryOnlyShadow} from './specialist-combat-state.mjs';
+import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
 import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster} from './starbase-rules.mjs';
@@ -113,7 +115,7 @@ export function targetFireControlIndex(hullClass){
 // Direct standard-damage and individual pulse volleys; no ballistic or area fire.
 export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPrevious=null}){
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
- if(!h||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
+ if(!h||primaryOnlyShadow(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
  const bearing=facingDirections(shooter,target,{sameHexPrevious});
  if(!Number.isFinite(bearing.relative))return [];
  const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;
@@ -154,7 +156,7 @@ export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,same
  if(!isStarbase(h))return result;
  return baseCalledShot(h,facingDirections(shooter,target,{sameHexPrevious}).relative,result.section,result.systemId);
 }
-export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,otherModifiers=[],verifiedTerrain=true,terrain='clear-space',rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
+export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,firstOneRules={},otherModifiers=[],verifiedTerrain=true,terrain='clear-space',rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
  const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterOperationalStats(target):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
@@ -173,7 +175,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const printedFireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
  const antimatterRangeExtra=weapon.class==='Antimatter'&&shooter.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.antimatterRangeReduced?3:0;
  const rangePenalty=weaponRangePenalty({range:distance+antimatterRangeExtra,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
- const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:targetDefensiveEW,rangePenalty});
+ const effectiveDEW=enhancedSensorDefensiveEW({attackerProfile:shooterHull,targetProfile:targetHull,defensiveEW:targetDefensiveEW,enhancedShipDefence:firstOneRules.enhancedShipDefence===true});
+ const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:effectiveDEW,rangePenalty});
  const jam=defenceRange({attacker:shooter,target,turn,baseRangePenalty:rangePenalty,offensiveEW:attackerOffensiveEW,ordinaryLockOn:ordinary.lockedOn});
  const rawJinking=fighter?fighterEWModifiers({attacker:shooter,target,range:distance}).targetJinking:0;
  const jammerExtra=jam.rangePenalty-ordinary.adjustedRangePenalty;

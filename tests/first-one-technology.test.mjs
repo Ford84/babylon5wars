@@ -58,3 +58,9 @@ test('canonical capability maps override legacy aliases for omitted capabilities
  assert.equal(hasFirstOneCapability(profile,'advancedSensors'),false);
  assert.equal(hasFirstOneCapability(profile,'selfRepair'),false);
 });
+
+test('explicit technology and armour denials override conflicting legacy values',()=>{
+ const profile={firstOneTechnology:true,firstOne:{technology:false,capabilities:{advancedArmour:false,advancedArmor:true}}};assert.equal(isFirstOneTechnology(profile),false);assert.equal(hasFirstOneCapability(profile,'advancedArmour'),false);
+ for(const value of [0,'false','yes',[],42])assert.equal(hasFirstOneCapability({selfRepair:value},'selfRepair'),false);
+ assert.equal(hasFirstOneCapability({selfRepair:{repairRate:4}},'selfRepair'),true);
+});
