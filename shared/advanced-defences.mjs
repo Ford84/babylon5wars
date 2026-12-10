@@ -1,3 +1,4 @@
+import {isRepairLocked} from './repair-restoration.mjs';
 import {fighterShieldSelection} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,graviticGeneratorCritical,strongestShieldProjection,enhanceShieldSnapshot} from './gravitic-shields.mjs';
 import {sensorBypassesTechnology,sensorPenetratesJammer} from './advanced-sensors.mjs';
@@ -24,7 +25,7 @@ const faction=u=>breachingPodProfileById(u?.craftType)?.factions[0]??([COMBAT_FL
 export function defenceState(unit,turn,hull=unitHull(unit)){
  const t=trial(unit);
  if(hull&&t?.advancedSystems){
-  const dead=hull.scs.systems.filter(s=>(t.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes).map(s=>s.id);
+  const dead=hull.scs.systems.filter(s=>(t.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes||isRepairLocked(t.condition,s.id)).map(s=>s.id);
   const d=advancedDefenceCondition(hull,t,turn,dead,unit.shieldTerrain);
   return d?{...d,shields:enhanceShieldSnapshot(d.shields,unit.projectedShieldBonus?.turn===turn?unit.projectedShieldBonus:null)}:d;
  }

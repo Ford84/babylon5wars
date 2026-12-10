@@ -1,3 +1,4 @@
+import {isRepairLocked} from './repair-restoration.mjs';
 import {reviewedPlanetKillerProfile} from './planet-killer-source-layout.mjs';
 import {petalsOpen,petalRecharge} from './vorlon-ship-petals.mjs';
 // B5W Rules Compendium PDF pp234–235. Server-owned Vorlon staging helpers; no hull activation.
@@ -9,6 +10,8 @@ const assert=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const isCapacitorHull=h=>h?.powerModel==='capacitor';
+// Compendium pp232,234–235: these repair multipliers are Vorlon-specific.
+export const hasVorlonRepairModifiers=h=>isCapacitorHull(h)&&['Vorlon Empire','Vorlon'].includes(h?.faction);
 // This is an explicit reviewed runtime profile, not general Vorlon activation.
 // More capacitors, special craft, weapon types or hull revisions need new review.
 export function reviewedBattleDestroyerProfile(h){
@@ -98,7 +101,7 @@ export function reconcileCapacitors(h,state,condition){
  for(const [id,c] of Object.entries(n.capacitors)){
   const track=condition?.damage?.tracks?.[id],system=h.scs.systems.find(s=>s.id===id&&s.kind==='capacitor');
   assert(system&&track&&int(track.marked)&&track.marked<=system.boxes,'Missing or invalid capacitor damage track');
-  c.intact=system.boxes-track.marked;c.charge=Math.min(c.charge,c.intact);
+  c.intact=isRepairLocked(condition,id)?0:system.boxes-track.marked;c.charge=Math.min(c.charge,c.intact);
  }
  return n;
 }
@@ -163,7 +166,7 @@ export function vorlonAutonomy({initiative,thrust,sensors,shield,hangarDuration}
 export function vorlonAutonomous(hull,trial){
  if(!isCapacitorHull(hull))return false;
  const command=hull.scs.systems.filter(s=>s.kind==='command');
- return trial.vorlonAutonomous===true||command.length>0&&command.every(s=>(trial.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes);
+ return trial.vorlonAutonomous===true||command.length>0&&command.every(s=>(trial.condition?.damage?.tracks?.[s.id]?.marked??0)>=s.boxes||isRepairLocked(trial.condition,s.id));
 }
 export const capacitorCharge=state=>Object.values(state.capacitors).reduce((n,c)=>n+c.charge,0);
 // Stable automatic routing; initial Battle Destroyer has one capacitor.
@@ -209,7 +212,7 @@ export function settleVorlonMovement(hull,trial,turn){
  return {...trial,vorlonPower:state};
 }
 export function vorlonRepairCondition(hull,trial,turn){
- if(!isCapacitorHull(hull))return trial.condition;
+ if(!hasVorlonRepairModifiers(hull))return trial.condition;
  return {...trial.condition,vorlonRepairModifiers:{turn,shutdown:trial.vorlonPower?.turn===turn&&trial.vorlonPower.shutdown===true,autonomous:vorlonAutonomous(hull,trial)}};
 }
 

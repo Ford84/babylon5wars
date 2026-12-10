@@ -1,0 +1,7 @@
+# FO4 — Self-repair completion
+
+Baseline FO3 de29f37424fb3886aaa7304e98a3ce46ce0ff21f. Source: 2E Rules Compendium PDF pp232–235; Kitchen Sink printed pp205–206 §§10.18.2–10.18.2.2 and §7.4.16. Ordinary repair uses the existing ledger and adjust segment, not a parallel Shadow repair system.
+
+FO4.1–3: previous-turn snapshot, optional orders, independent rates and combined efforts, ten-times-intact lifetime, committed expenditure, critical costs/halving and restoration locks preserved. Physical lost section checks cannot be bypassed by critical allocation. Locks now also prevent partially rebuilt shields, jammers, backup C&C, capacitors and thrusters operating. Vorlon shutdown doubling and autonomy halving require Vorlon capacitor hull, not every capacitor hull. Generic AI uses authoritative ordinary repair options without needing Vorlon power. For the Shadow adapter: call recordDiffuserSegmentLoss(damage, segmentId) at the diffuser critical reducer; returned damage contains persistent diffuserDestroyedSegments. Repair commands cannot edit that list. Limited self-repair is per printed system (limitedSelfRepair: true). No Shadow diffuser code or hull data changed.
+
+FO4.4 structure repair is distinct; see follow-up commit and test record. No registered unsupported source hull activated. Existing saves without new fields retain ordinary behaviour. Local checkout unavailable (DNS); CI required.

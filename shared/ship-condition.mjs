@@ -78,7 +78,7 @@ export function projectTrial(trial,turn){
  const c=effectiveCondition(n,turn);
  n.destroyedSystems=c.destroyedSystems;
  n.systemDamage=Object.fromEntries(Object.entries(n.condition.damage.tracks).filter(([,v])=>v.marked).map(([id,v])=>[id,v.marked]));
- n.thrusterDamageBoxes=Object.fromEntries(Object.keys(hullThrusters(trial.libraryId)).map(id=>[id,n.condition.damage.tracks[id].marked]));
+ n.thrusterDamageBoxes=Object.fromEntries(Object.keys(hullThrusters(trial.libraryId)).map(id=>[id,selfRepairLockedSystems(n.condition).includes(id)?systemDamageCapacity(h,hullSystems(trial.libraryId).find(s=>s.id===id)):n.condition.damage.tracks[id].marked]));
  n.thrusterCriticalEffects=n.condition.effects.thrusters;
  n.verifiedEngineThrustLoss=(isStarbase(hullProfile(n.libraryId))||isOrbitalSatellite(hullProfile(n.libraryId)))?0:(engineSystem(hullProfile(n.libraryId)||LIB)?.iconValue??10)+crewFor(hullProfile(n.libraryId)||LIB).freeThrust-c.freeThrust;n.verifiedReactorPowerLoss=c.reactorLoss;n.criticalDamageAdjudicated=true;
  return n;

@@ -1,9 +1,10 @@
+import {isRepairLocked} from './repair-restoration.mjs';
 // Kitchen Sink 7.3.8, pp65–66: independent C&C criticals and EW-time selection.
 // No changes to legacy single-command ships or their saved effect records.
 export const commandSystems=hull=>(hull?.scs?.systems??[]).filter(s=>s.kind==='command');
 export const hasBackupCommand=hull=>commandSystems(hull).length>1;
 export function availableCommandSystems(hull,trial){
- return commandSystems(hull).filter(s=>(trial.condition?.damage?.tracks?.[s.id]?.marked??0)<s.boxes);
+ return commandSystems(hull).filter(s=>(trial.condition?.damage?.tracks?.[s.id]?.marked??0)<s.boxes&&!isRepairLocked(trial.condition,s.id));
 }
 export function currentCommandSystem(hull,trial){
  const available=availableCommandSystems(hull,trial);
