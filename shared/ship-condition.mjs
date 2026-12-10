@@ -1,3 +1,4 @@
+import {captureStructureRepairLoss} from './structure-self-repair.mjs';
 import {planetCrackerSystem} from './planet-cracker-beam.mjs';
 import {isCapacitorHull,vorlonAutonomous,reconcileCapacitors,vorlonCapacitorCritical} from './vorlon-power.mjs';
 import {aegisCritical} from './aegis-sensor-pods.mjs';
@@ -173,7 +174,9 @@ export function finishCriticalUpkeep(trial,turn){
  const n=structuredClone(trial),c=n.condition;
  if(c.lastCriticalTurn===turn)return n;
  c.damage=applyDeferredStructureArmourLoss(c.damage,hullProfile(n.libraryId)).state;
- c.damage=vorchanPostTurnStructureLoss(c.damage);c.damage.sectionsLost=[...c.damage.destroyedSections];
+ const beforeSectionLoss=c.damage;c.damage=vorchanPostTurnStructureLoss(c.damage);
+ if(c.structureRepair?.turn===turn)c.structureRepair=captureStructureRepairLoss(hullProfile(n.libraryId),c.structureRepair,beforeSectionLoss,c.damage,turn);
+ c.damage.sectionsLost=[...c.damage.destroyedSections];
  c.damage.criticalCandidates=[];c.lastCriticalTurn=turn;
  return projectTrial(n,turn+1);
 }

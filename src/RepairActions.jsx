@@ -1,3 +1,4 @@
+import {structureRepairPlan} from './structure-repair-draft.mjs';
 import React,{useState} from 'react';
 import {labelSystem} from '../shared/ship-condition.mjs';
 import {repairPlan} from './repair-draft.mjs';
@@ -28,6 +29,13 @@ export function RepairEditor({option,libraryId,draft={},onAdjust,onReset,send,bu
   <div className="repair-buttons">{onOpenSheet&&<button className="secondary" type="button" onClick={onOpenSheet}>Open Interactive SCS</button>}<button className="secondary" type="button" disabled={busy||!Object.keys(draft).length} onClick={onReset}>Clear Allocations</button><button type="button" disabled={busy||!plan.valid||plan.planned===0&&!Object.hasOwn(option,'petalsOpen')} onClick={()=>commit(plan.allocations)}>{Object.hasOwn(option,'petalsOpen')?'Commit Adjustment':'Commit Repairs'}</button><button className="secondary" type="button" disabled={busy} onClick={()=>commit([])}>Decline Repairs</button></div>
  </section>;
 }
+export function StructureRepairEditor({option,send,busy}){
+ const [draft,setDraft]=useState({}),plan=structureRepairPlan(option,draft);
+ const commit=allocations=>send({type:'self-repair',shipId:option.shipId,allocations});
+ return <section className="repair-editor" aria-label={'Structure Repair Orders For '+option.label}><p>Structure Only · Includes Current-Turn Damage. Capital Ships May Repair Surviving Friendly Vessels Within 5 Hexes.</p>
+ {option.systems.map(s=><fieldset key={s.systemId} className="repair-source"><legend>{s.label}</legend><p>{s.available} Points Available This Turn</p>{plan.rows.filter(r=>r.repairSystemId===s.systemId).map(r=><div className="repair-row" key={r.key}><div><strong>{r.label}</strong><p>{r.boxes} Damage Boxes</p></div><div className="repair-stepper"><button type="button" className="secondary" disabled={busy||!plan.valid||r.amount<=0} onClick={()=>setDraft(d=>({...d,[r.key]:r.amount-1}))}>−</button><output>{r.amount}</output><button type="button" disabled={busy||!plan.valid||r.amount>=r.max} onClick={()=>setDraft(d=>({...d,[r.key]:r.amount+1}))}>+</button></div></div>)}</fieldset>)}
+ {!plan.valid&&<p className="error">Options Changed. Clear Allocations.</p>}<button className="secondary" disabled={busy} onClick={()=>setDraft({})}>Clear Allocations</button><button disabled={busy||!plan.valid||!plan.allocations.length} onClick={()=>commit(plan.allocations)}>Commit Structure Repairs</button><button className="secondary" disabled={busy} onClick={()=>commit([])}>Decline Structure Repairs</button></section>;
+}
 export default function RepairActions({detail,userId,send,busy,repairDrafts,adjustRepair,resetRepair,onOpenRepairSheet}){
  const options=detail.game.status==='active'&&detail.needsAction?(detail.selfRepairOptions??[]).filter(o=>[...detail.ships,...(detail.fighterFlights??[])].some(s=>s.id===o.shipId&&s.owner_id===userId)):[];
  const [chosen,setChosen]=useState('');
@@ -36,6 +44,6 @@ export default function RepairActions({detail,userId,send,busy,repairDrafts,adju
  {!option?<p>Waiting For Opponent To Complete Repairs.</p>:<>
  {options.length>1&&<label>Acting Unit<select value={option.shipId} onChange={e=>setChosen(e.target.value)}>{options.map(o=><option value={o.shipId} key={o.shipId}>{o.label}</option>)}</select></label>}
  <h3>{option.label}</h3>
- <RepairEditor key={option.shipId+':'+detail.game.turn} option={option} libraryId={detail.ships.find(s=>s.id===option.shipId)?.public_state.libraryId} draft={repairDrafts[option.shipId]??{}} onAdjust={(k,d)=>adjustRepair(option.shipId,k,d)} onReset={()=>resetRepair(option.shipId)} send={send} busy={busy} onOpenSheet={option.fighterPetals?undefined:()=>onOpenRepairSheet(option.shipId)}/>
+ {option.structureRepair?<StructureRepairEditor key={'structure:'+option.shipId+':'+detail.game.turn} option={option} send={send} busy={busy}/>:<RepairEditor key={option.shipId+':'+detail.game.turn} option={option} libraryId={detail.ships.find(s=>s.id===option.shipId)?.public_state.libraryId} draft={repairDrafts[option.shipId]??{}} onAdjust={(k,d)=>adjustRepair(option.shipId,k,d)} onReset={()=>resetRepair(option.shipId)} send={send} busy={busy} onOpenSheet={option.fighterPetals?undefined:()=>onOpenRepairSheet(option.shipId)}/>}
  </>}</section>;
 }

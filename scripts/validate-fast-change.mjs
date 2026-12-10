@@ -89,7 +89,7 @@ if(paths.some(p=>p==='shared/advanced-sensors.mjs')){
  for(const name of ['first-one-sensor-completion','first-one-module-separation','first-one-technology','vorlon-technology-stage2c','advanced-defences','jammers','elint','multiple-sensors','white-star-defence-integration','battle-chameleon','chameleon-sensors','chameleon-combat','chameleon-private-workflow','chameleon-interactive-research','guided-combat','ballistic-integration','ballistic-craft-impact','vorlon-destroyer-source-combat'])related.add('tests/'+name+'.test.mjs');
 }
 // FO4: repair ledger, restored-but-offline consumers, and separate structure repair.
-if(paths.some(p=>['shared/self-repair.mjs','shared/structure-self-repair.mjs','shared/repair-restoration.mjs'].includes(p))){
+if(paths.some(p=>['shared/self-repair.mjs','shared/structure-self-repair.mjs','shared/battle-structure-repair.mjs','shared/repair-restoration.mjs'].includes(p))){
  for(const name of ['self-repair','battle-self-repair','critical-repair','first-one-repair-completion','structure-self-repair','repair-draft','advanced-defences','multiple-sensors','command-systems','hangar-bays','vorlon-power-stage2','vorlon-destroyer-source-combat','battle-ai-specialists','guided-combat'])if(existsSync('tests/'+name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
 }
 // Shared presentation modules use focused domain regressions instead of

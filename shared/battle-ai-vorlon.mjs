@@ -1,3 +1,4 @@
+import {allocateStructureRepair} from './battle-structure-repair.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {hasFighterPetals} from './vorlon-fighter-petals.mjs';
@@ -102,6 +103,7 @@ export function aiVorlonFire(o,baseline,targetId,{validateOrders=()=>true}={}){
 // Adjust only through server-issued options. Reserve open petals for quiet
 // recharge/pursuit, close them under immediate threat to protect armour.
 export function aiVorlonAdjust(o,baseline,option,unit){
+ if(option?.structureRepair)return {...baseline,allocations:allocateStructureRepair(option)};
  if(!option||!option.fighterPetals&&!unit.private_state?.trial||option.fighterPetals&&!Object.hasOwn(option,'petalsOpen'))return baseline;
  const enemies=[...o.enemies.filter(e=>eligible(o,e)),...(o.enemyFighters??[])];
  const distance=Math.min(Infinity,...enemies.map(e=>hexDistance(unit,e)));

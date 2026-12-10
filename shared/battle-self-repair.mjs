@@ -1,3 +1,4 @@
+import {snapshotStructureRepairTurn,structureRepairEntries,commitStructureRepairOrders} from './battle-structure-repair.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {hasFighterPetals,fighterPetalsOpen,setFighterPetals} from './vorlon-fighter-petals.mjs';
 import {hasVorlonShipPetals,petalsOpen,setShipPetals} from './vorlon-ship-petals.mjs';
@@ -12,6 +13,7 @@ const trial=ship=>ship.private_state.trial;
 const defaults={profile:hullProfile,live:(ship,turn)=>!ship.withdrawn&&!effectiveCondition(trial(ship),turn).shipDestroyed,project:projectTrial};
 // Dependency injection is for focused tests, not accepted from battle commands.
 export function snapshotRepairTurn(s,deps=defaults){
+ snapshotStructureRepairTurn(s,deps);
  for(const ship of s.ships){
   if(!deps.live(ship,s.turn))continue;
   const t=trial(ship),h=deps.profile(t.libraryId);
@@ -35,13 +37,16 @@ function eligibleFighters(s){
  });
 }
 export function repairActors(s,deps=defaults){
+ const structural=structureRepairEntries(s,deps);if(structural.length)return [...new Set(structural.map(o=>s.ships.find(u=>u.id===o.shipId).owner_id))];
  return [...new Set([...eligibleShips(s,deps).map(({ship})=>ship.owner_id),...eligibleFighters(s).map(f=>f.owner_id)])];
 }
 export function repairOptionsForOwner(s,ownerId,deps=defaults){
+ const structural=structureRepairEntries(s,deps);if(structural.length)return structural.filter(o=>s.ships.some(u=>u.id===o.shipId&&u.owner_id===ownerId));
  return [...eligibleShips(s,deps).filter(({ship})=>ship.owner_id===ownerId).map(({ship,options,...special})=>({shipId:ship.id,label:ship.label,systems:options,...special})),...eligibleFighters(s).filter(f=>f.owner_id===ownerId).map(f=>({shipId:f.id,label:f.label,systems:[],fighterPetals:true,petalsOpen:fighterPetalsOpen(f,fighterFlightData(f.flightType))}))];
 }
 export function commitRepairOrders(s,ownerId,command,deps=defaults){
  if(s.phase!=='adjust'||s.status!=='active')throw new RangeError('Self-repair is only available during Adjust Ship Systems');
+ if(structureRepairEntries(s,deps).length)return commitStructureRepairOrders(s,ownerId,command,deps);
  const flight=eligibleFighters(s).find(f=>f.id===command.shipId&&f.owner_id===ownerId);
  if(flight){
   if(!Array.isArray(command.allocations)||command.allocations.length||Object.hasOwn(command,'petalsOpen')&&typeof command.petalsOpen!=='boolean')throw new RangeError('Invalid fighter adjustment');

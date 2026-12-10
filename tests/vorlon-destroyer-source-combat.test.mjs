@@ -280,3 +280,22 @@ test('FO2 hardened First One Shock uses half armour before structure power conve
   assert.equal(ordinary.state.tracks.forward_structure.marked,7);assert.equal(ordinary.state.shockPowerLoss??0,0);
  }finally{setClientBattleHulls([h]);}
 });
+
+test('FO4 fully destroyed devices remain offline across shield, command, capacitor and movement consumers until restored',async()=>{
+ const {defenceState}=await import('../shared/advanced-defences.mjs');
+ const x=setup({charge:12}),t=x.t,ids=['shield_forward_port','command','power_capacitor','forward_port_thrust'];
+ for(const id of ids)t.condition.damage.tracks[id].marked=1;
+ t.condition.selfRepair.restoring=[...ids];
+ const n=projectTrial(t,2);x.v.private_state.trial=n;
+ assert.ok(ids.every(id=>effectiveCondition(n,2).destroyedSystems.includes(id)));
+ assert.equal(effectiveCondition(n,2).autonomous,true);
+ assert.equal(defenceState(x.v,2).shields.find(s=>s.id==='shield_forward_port').strength,0);
+ assert.equal(n.vorlonPower.capacitors.power_capacitor.intact,0);
+ assert.equal(n.thrusterDamageBoxes.forward_port_thrust,h.scs.systems.find(s=>s.id==='forward_port_thrust').boxes);
+ assert.equal(n.condition.damage.tracks.forward_port_thrust.marked,1);
+ for(const id of ids)n.condition.damage.tracks[id].marked=0;
+ n.condition.selfRepair.restoring=[];const restored=projectTrial(n,3);x.v.private_state.trial=restored;
+ assert.ok(ids.every(id=>!effectiveCondition(restored,3).destroyedSystems.includes(id)));
+ assert.equal(restored.vorlonPower.capacitors.power_capacitor.intact,24);
+ assert.equal(restored.thrusterDamageBoxes.forward_port_thrust,0);
+});
