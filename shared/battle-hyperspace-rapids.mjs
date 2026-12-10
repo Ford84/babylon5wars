@@ -1,7 +1,6 @@
 import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
-// Gated single-map ship-only scenario adapter. Core rules are pure and can
-// later be reused by the reviewed operations/small-craft movement adapters.
+// Single-map hyperspace scenario adapter, including reviewed operations craft.
 import {validateRapidsFields,validateRapidsResistance,rapidsManoeuvreWithFlow,rapidsThrustCost,rapidsDrift} from './hyperspace-hazards.mjs';
 import {hyperspaceRapidsSeverity} from './hyperspace-currents.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
@@ -13,9 +12,9 @@ const same=(a,b)=>a.q===b.q&&a.r===b.r;
 export function setupBattleRapids(s,input,choices={}){
  const fields=validateRapidsFields(input);
  if(!fields.length)return;
- // The ordinary Worker scenario route does not accept this experimental
- // descriptor. Keep combinations outside this reviewed slice disabled.
- if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.hyperspaceWaveforms?.length||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))fail('Experimental rapids require a human-controlled, ship-only hyperspace scenario');
+ // The experimental Worker scenario route validates this descriptor before
+ // start; keep combinations outside the reviewed slice disabled.
+ if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.hyperspaceWaveforms?.length||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))fail('Experimental rapids require a human-controlled, single-hazard hyperspace scenario');
  validateHyperspaceCraftTrial(s);
  const resistance=validateRapidsResistance(choices,[...new Set(s.ships.map(u=>u.owner_id))]);
  s.scenario.hyperspaceRapids=fields;s.scenario.rapidsResistance=resistance;

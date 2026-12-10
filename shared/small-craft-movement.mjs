@@ -41,7 +41,7 @@ export function moveShuttle(x,action,{nebula=false}={}){
   const ext=m.extendedTurn;if(!ext||ext.startedTurn!==m.turn-1||m.started)fail('Complete The Extended Turn At The Start Of Next Movement');
   const travel=(heading+ext.direction+6)%6;n.facing=travel;n.motionFacing=travel;n.speed=Math.abs(n.speed);m.turnDelay=Math.ceil(Math.abs(n.speed)/3);m.extendedTurn=null;
  }else if(action.type==='extended-cancel'){
-  const ext=m.extendedTurn;if(!ext||ext.startedTurn!==m.turn-1||m.started||ext.totalCost-ext.initialThrust<=available)fail('Only An Impossible Extended Turn Can Be Cancelled');m.extendedTurn=null;
+  const ext=m.extendedTurn;if(!ext||ext.startedTurn!==m.turn-1||m.started)fail('Only An Impossible Extended Turn Can Be Cancelled');const completion={type:'extended-complete'},nominal=ext.totalCost-ext.initialThrust,needed=rapidsManoeuvreCost(x,context,terrainUnitProfile(x),completion,whirlpoolManoeuvreCost(x,context,completion,nominal));if(needed<=available)fail('Only An Impossible Extended Turn Can Be Cancelled');m.extendedTurn=null;
  }else n.rolled=!n.rolled;
  m.spent+=cost;m.started=true;return n;
 }

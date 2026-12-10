@@ -1,3 +1,6 @@
+import {moveShuttle} from '../shared/small-craft-movement.mjs';
+import {rapidsManoeuvreCost} from '../shared/battle-hyperspace-rapids.mjs';
+import {terrainUnitProfile} from '../shared/terrain-unit-profile.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
@@ -23,4 +26,14 @@ test('validated configuration admits ordinary carrier craft operations, with sav
   assert.equal(s.operations,true);assert.equal(battleView(s,'p1').hyperspaceObjects.length,1);
   if(descriptor===r){const x=s.shuttles[0];Object.assign(x,{status:'deployed',q:3,r:10,speed:0});resolveRapidsAtTurnEnd(s);assert.equal(x.q,6);assert.equal(s.ships[0].q,6);assert.equal(x.hyperspaceRapids.resistanceLevels,1);}
  }
+});
+
+test('shuttle completion and cancellation use the same hazard-adjusted extended-turn cost',()=>{
+ const {scenario}=validateScenarioHazards([r],config),s=createBattle(rows(),players,'standard',{operations:true,mapEnvironment:'hyperspace',scenario:{...scenario,terrainType:'hyperspace'}});
+ const x=s.shuttles[0];Object.assign(x,{status:'deployed',q:3,r:10,speed:3,facing:1,motionFacing:1});
+ x.movement={turn:2,remaining:3,started:false,spent:0,turnDelay:0,extendedTurn:{totalCost:5,initialThrust:1,direction:1,startedTurn:1}};
+ const state={...x,extendedTurn:x.movement.extendedTurn},needed=rapidsManoeuvreCost(x,state,terrainUnitProfile(x),{type:'extended-complete'},4);
+ // Regardless of the field's direction, the two choices are mutually exclusive.
+ let completed=false,cancelled=false;try{moveShuttle(x,{type:'extended-complete'});completed=true;}catch(e){assert.match(e.message,/Insufficient shuttle thrust/);}try{moveShuttle(x,{type:'extended-cancel'});cancelled=true;}catch(e){assert.match(e.message,/Only An Impossible Extended Turn/);}
+ assert.ok(Number.isInteger(needed));assert.notEqual(completed,cancelled);
 });

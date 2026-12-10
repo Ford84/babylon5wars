@@ -109,7 +109,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
  }else if(command.type==='movement-done'&&s.phase==='movement'){
   const mover=s.operations?currentMover(s):ship;
   if(!tractorTargetLink(s,mover.id)&&(['shuttle','fighter-flight'].includes(mover.kind)?mover.movement.remaining:trial(mover).movement.state.remaining)!==0)fail('Complete the unit’s remaining movement');
-  if(s.operations){s.unitLocks[mover.id]=true;if(!currentMover(s)){resolveDustAfterMovement(s,die);beginFighterOrders(s);}}else{lock();if(members(s).every(p=>s.locks[p])){resolveDustAfterMovement(s,die);if(s.hyperspaceWhirlpoolState&&checkVictory(s,die))return true;finishSustainedMovement(s);next(s,'fire_commit');}}
+  if(s.operations){s.unitLocks[mover.id]=true;if(!currentMover(s)){resolveDustAfterMovement(s,die);if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&checkVictory(s,die))return true;beginFighterOrders(s);}}else{lock();if(members(s).every(p=>s.locks[p])){resolveDustAfterMovement(s,die);if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&checkVictory(s,die))return true;finishSustainedMovement(s);next(s,'fire_commit');}}
  }else return false;
  return true;
 }
