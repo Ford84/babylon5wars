@@ -1,12 +1,6 @@
 name: Stage 3 GPU texture and mesh compression
 on:
-  pull_request:
-    paths:
-      - 'scripts/build-gpu-candidates.mjs'
-      - 'scripts/verify-gpu-candidates.mjs'
-      - 'src/ktx2-support.js'
-      - '.github/workflows/gpu-compression.yml'
-      - 'tests/fixtures/gpu-comparison.*'
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
