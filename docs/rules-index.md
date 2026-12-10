@@ -372,3 +372,5 @@ Compendium PDF pp84–86, Cruiser 2:2E/SF and Battle Cruiser 1:2E/WA cards; Kitc
 Compendium PDF pp86,237–238,243 and original 2E/SF v2 Medium Fighters/Cruiser/Carrier/Dreadnought SCS. Staged source data and pure linked-structure, polarity cadence, individual tendril, recovery transfer and no-replacement rules. Nine standalone checks passed; battle adapters and source acceptance pending. See docs/shadow-fighter-bombs.md.
 
 - Stage 7 fighter adapters: disabled source catalogue lookup, independent polarity shot-slot readiness/history, per-fighter diffuser state after armour, no dropout, Shadow hangar critical exception. Defender choice and optional flight critical routes remain gated. No source ship activation.
+
+- Stage 7 carrier launch: source-locked capability and purchase points, essence ledger, Weapons Fire bomb declaration and launch, new flight state, linked hull loss, end-turn fighter discharge, no jump-point transit. Source hulls disabled; recovery adapter and combined acceptance pending.

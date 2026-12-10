@@ -1,3 +1,4 @@
+import {fighterBombCarrierIssues} from './shadow-fighter-bomb-carrier.mjs';
 import {phasingIssues} from './shadow-phasing.mjs';
 import {diffuserIssues} from './shadow-diffusers.mjs';
 import {hasShadowLayout,shadowStage1Issues} from './shadow-stage1.mjs';
@@ -26,6 +27,7 @@ export function validateShipRecord(ship){
  for(const issue of phasingIssues(ship))bad(issue.path,issue.message);
  for(const issue of diffuserIssues(ship))bad(issue.path,issue.message);
  for(const issue of shadowStage1Issues(ship))bad(issue.path,issue.message);
+ for(const issue of fighterBombCarrierIssues(ship))bad(issue.path,issue.message);
  for(const issue of shipTraitIssues(ship))bad(issue.path,issue.message);
  for(const message of chameleonEquipmentIssues(ship))bad('chameleonSensors',message);
  if(ship.servicePeriod!==undefined){const p=ship.servicePeriod;if(!p||!integer(p.start,1)||!integer(ship.serviceYear,1)||p.start<ship.serviceYear||p.end!==null&&(!integer(p.end,1)||p.end<p.start))bad('servicePeriod','Invalid inclusive service period');}
