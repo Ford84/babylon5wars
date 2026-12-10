@@ -1,6 +1,8 @@
 import {OPPONENT_BEHAVIOURS,opponentBehaviour} from '../shared/opponent-behaviour.mjs';
 import React from 'react';
 import FleetSetup from './FleetSetup.jsx';
+import StartBattleControl from './StartBattleControl.jsx';
+import {battleStartBlockers} from '../shared/battle-start-readiness.mjs';
 import ChameleonProgramming from './ChameleonProgramming.jsx';
 import BattleSetupPanel from './BattleSetupPanel.jsx';
 import BattleLobbyList from './BattleLobbyList.jsx';
@@ -36,6 +38,9 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  const editing=selected?.game.status==='setup'&&!previewOnly&&(!restricted||privateMode);
  const [newMap,setNewMap]=React.useState('standard-rect');
  const [opponent,setOpponent]=React.useState('passive');
+ const [startFailure,setStartFailure]=React.useState(null);
+ const startError=startFailure?.gameId===gameId?startFailure.message:'';
+ const startBattle=options=>action(async()=>{setStartFailure(null);try{await api('/games/'+gameId+'/start','POST',{expectedRevision:selected.game.revision,...options});}catch(e){setStartFailure({gameId,message:e.message||'Unable to start the battle.'});throw e;}});
  const selectBattle=g=>openGame(g.id,!(g.id===gameId&&previewOnly&&selected));
  return <>
  <section className="panel"><h2>Battle Lobby</h2><p>Signed In As {user?.display_name||user?.name}</p>
@@ -63,8 +68,9 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  {selected.members.map(m=><p key={m.user_id}>{m.display_name}</p>)}
  {selected.game.host_id===user?.id&&selected.game.mode!=='solo-test'&&<><button disabled={busy} onClick={()=>action(async()=>{const r=await api('/games/'+gameId+'/invite','POST',{});setInvite(r.token);})}>Create Invitation</button>{invite&&<label>Single-Use Invitation Code<input readOnly value={invite} onFocus={e=>e.target.select()}/></label>}</>}
  </section>}
- {editing&&selected.game.shipyard_test===1&&<section className="panel"><h2>Experimental Design Duel</h2><p>The Approved Revision And Reference Opponent Are Pinned. Fleet Changes Are Disabled For This Private Test.</p><button disabled={busy||selected.game.host_id!==user.id} onClick={()=>action(async()=>{await api('/games/'+gameId+'/start','POST',{expectedRevision:selected.game.revision,fighterCriticals:true});})}>Start Experimental Battle</button></section>}
- {editing&&!selected.game.shipyard_test&&selected.members.length===2&&<FleetSetup key={privateMode?gameId+':'+selected.game.map_preset+':'+selected.game.deployment_mode+':'+selected.ships.map(s=>s.id).join(','):gameId+':'+selected.game.revision+':'+selected.members.length} detail={selected} userId={user?.id} busy={busy} onStart={options=>action(async()=>{await api('/games/'+gameId+'/start','POST',{expectedRevision:selected.game.revision,...options});})} onSave={data=>action(async()=>{await api('/games/'+gameId+(privateMode?'/private-fleet':'/fleet-setup'),'POST',{expectedRevision:selected.game.revision,...data});})}/>}
+ {editing&&selected.game.shipyard_test===1&&<section className="panel"><h2>Experimental Design Duel</h2><p>The Approved Revision And Reference Opponent Are Pinned. Fleet Changes Are Disabled For This Private Test.</p><StartBattleControl label="Start Experimental Battle" reasons={[...(busy?['A battle request is being processed.']:[]),...(selected.game.host_id!==user.id?['Only the host can start this battle.']:[])]} error={startError} onStart={()=>startBattle({fighterCriticals:true})}/></section>}
+ {editing&&!selected.game.shipyard_test&&selected.members.length!==2&&selected.game.host_id===user?.id&&<section className="panel"><h2>Start Battle</h2><StartBattleControl reasons={battleStartBlockers({busy,members:selected.members,ships:selected.ships})} error={startError}/></section>}
+ {editing&&!selected.game.shipyard_test&&selected.members.length===2&&<FleetSetup key={privateMode?gameId+':'+selected.game.map_preset+':'+selected.game.deployment_mode+':'+selected.ships.map(s=>s.id).join(','):gameId+':'+selected.game.revision+':'+selected.members.length} detail={selected} userId={user?.id} busy={busy} startError={startError} onStart={startBattle} onSave={data=>action(async()=>{await api('/games/'+gameId+(privateMode?'/private-fleet':'/fleet-setup'),'POST',{expectedRevision:selected.game.revision,...data});})}/>}
  </>}
  </>;
 }
