@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {createPreviewFormation,addGlbPreview} from '../src/showcase-model-geometry.js';
+import {SMALL_CRAFT_ASSETS,FIGHTER_MODELS,modelYawCorrection,showcaseFormation} from '../shared/ship-assets.mjs';
+const tolerance=1e-8;
+const approx=(a,b)=>assert.ok(Math.abs(a-b)<tolerance,a+' differs from '+b);
+function checkModel(model){
+ const group=new THREE.Group();
+ const source=new THREE.Group();
+ const geometry=new THREE.BoxGeometry(2,3,7);
+ const material=new THREE.MeshBasicMaterial();
+ const mesh=new THREE.Mesh(geometry,material);mesh.position.set(1,2,4);source.add(mesh);
+ try{
+  // Capture the original transform directly; cloning a Three.js Euler may
+  // round-trip through its quaternion and introduce signed zero.
+  const before={
+   position:source.position.toArray(),
+   rotation:source.rotation.toArray(),
+   childPosition:source.children[0].position.toArray()
+  };
+  const {formation,addFormation}=createPreviewFormation(group,model);
+  addGlbPreview({source,model,commonScale:true,group,formation,addFormation});
+  assert.deepEqual(formation,showcaseFormation(model));
+  assert.equal(group.children.length,formation.length);
+  const yaw=modelYawCorrection(model);
+  approx(group.rotation.y,formation.length===1?yaw:0);
+  for(const [i,slot] of group.children.entries()){
+   const [x,y,z,pitch,bank]=formation[i];assert.deepEqual(slot.position.toArray(),[x,y,z]);approx(slot.rotation.x,pitch);approx(slot.rotation.z,bank);
+   const oriented=formation.length>1&&yaw?slot.children[0]:null;
+   if(oriented)approx(oriented.rotation.y,yaw);
+   const scaled=oriented?oriented.children[0]:slot.children[0];
+   const bounds=new THREE.Box3().setFromObject(scaled);
+   // Measure in isolation so slot banking cannot change the axis-aligned extent.
+   const clone=scaled.clone(true);clone.position.set(0,0,0);
+   const isolated=new THREE.Box3().setFromObject(clone);
+   const size=isolated.getSize(new THREE.Vector3());
+   approx(Math.max(size.x,size.y,size.z),model.previewSize);
+   assert.ok(!bounds.isEmpty());
+  }
+  assert.deepEqual(source.position.toArray(),before.position);
+  assert.deepEqual(source.rotation.toArray(),before.rotation);
+  assert.deepEqual(source.children[0].position.toArray(),before.childPosition);
+ }finally{geometry.dispose();material.dispose();}
+}
+test('preview geometry preserves individual and flight orientation, centring and formation positions',()=>{
+ checkModel(FIGHTER_MODELS['vorlon-assault-fighter-v2-2e-sf2']);
+ checkModel(FIGHTER_MODELS['vorlon-heavy-fighter-v2-2e-sf']);
+ checkModel(SMALL_CRAFT_ASSETS.scion);
+ checkModel(SMALL_CRAFT_ASSETS.minbariPod);
+});

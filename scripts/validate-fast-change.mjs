@@ -1,8 +1,10 @@
-// No dependency install, build, gameplay simulation or browser launch on fast PRs.
+// Fast PRs use targeted checks; Three.js tests and unmapped UI install locked dependencies only when needed.
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {git} from './acceptance-revision.mjs';
+import {posix} from 'node:path';
+import {domainTestPlan,directImportPaths} from './ci-test-dependencies.mjs';
 const [base,route]=process.argv.slice(2);
 assert.match(base??'',/^[a-f0-9]{40}$/);
 assert.ok(['documentation','maintenance','model-import','designer','presentation','test-maintenance','gameplay','ship-import'].includes(route));
@@ -13,7 +15,9 @@ for(const path of paths){
  if(/\.(?:mjs|cjs|js)$/.test(path))run(['--check',path]);
  if(path.endsWith('.json')&&!path.startsWith('public/'))JSON.parse(readFileSync(path,'utf8'));
 }
-const related=new Set();
+const domainPlan=domainTestPlan(paths);
+console.log('Domain test plan: '+JSON.stringify(domainPlan));
+const related=new Set(domainPlan.tests);
 const has=p=>paths.includes(p);
 const model=route==='model-import';
 const modelFilesChanged=paths.some(p=>p.startsWith('public/models/')&&/\.(?:glb(?:\.gz)?|stl)$/.test(p));
@@ -68,11 +72,22 @@ if(route==='ship-import'){
  for(const path of paths.filter(p=>/^public\/models\/.*\.glb\.gz$/.test(p)&&existsSync(p))){const {validateAssetBytes}=await import('./audit-assets.mjs');validateAssetBytes(readFileSync(path),'glb-gzip');}
  for(const name of ['ship-import','ship-development','imported-ship-modules'])related.add('tests/'+name+'.test.mjs');
 }
-if(route==='gameplay'||route==='ship-import'){
- const tests=new Set(readdirSync('tests').filter(n=>n.endsWith('.test.mjs')));
- for(const path of paths){
-  const name=path.split('/').at(-1)?.replace(/\.(?:mjs|js|cjs)$/,'');
-  if(tests.has(name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
+// Preserve direct basename coverage and specialist direct-import dependencies.
+// Do not traverse the entire battle graph for small changes.
+const testNames=readdirSync('tests').filter(n=>n.endsWith('.test.mjs'));
+const knownTests=new Set(testNames);
+for(const path of paths){
+ const name=path.split('/').at(-1)?.replace(/\.(?:mjs|js|cjs|jsx)$/,'');
+ if(knownTests.has(name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
+}
+const changed=new Set(directImportPaths(paths));
+if(changed.size){
+ const designerTests=new Set(readdirSync('modules/starship-designer/tests').filter(n=>n.endsWith('.test.mjs')));
+ for(const name of testNames){
+  if(designerTests.has(name)||['hull-battle-acceptance.test.mjs','centauri-fleet-review.test.mjs'].includes(name))continue;
+  const path='tests/'+name,source=readFileSync(path,'utf8');
+  const specs=[...source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"]([^'"]+)['"]/g)].map(m=>m[1]);
+  if(specs.some(s=>s.startsWith('.')&&changed.has(posix.normalize(posix.join('tests',s)))))related.add(path);
  }
 }
 // Shared Vorlon card and capacitor changes must exercise the original hull
@@ -80,22 +95,8 @@ if(route==='gameplay'||route==='ship-import'){
 if(paths.some(p=>['shared/vorlon-power.mjs','shared/vorlon-modern-weapons.mjs','shared/vorlon-combat-bridge.mjs'].includes(p))){
  for(const name of ['vorlon-power-stage2','vorlon-modern-weapons','vorlon-light-cruiser-profile','vorlon-light-cruiser-battle','vorlon-destroyer-import','vorlon-destroyer-source-combat','vorlon-combat-bridge.integration','vorlon-registered-battle','vorlon-activation-blockers','vorlon-armour-stage2d','vorlon-stage1-capabilities'])related.add('tests/'+name+'.test.mjs');
 }
-// Orientation/registry edits exercise their focused facing and alias assertions,
- // even when the fast model-import route would otherwise run only byte checks.
-if(has('shared/ship-assets.mjs')||has('tests/ship-assets.test.mjs'))related.add('tests/ship-assets.test.mjs');
-if(has('src/viewer-wheel.mjs')||has('tests/viewer-wheel.test.mjs'))related.add('tests/viewer-wheel.test.mjs');
-// Shared presentation modules use focused domain regressions instead of
-// automatically launching the independent Planet-Cracker browser workflow.
-for(const [files,names] of [
- [['shared/visual-size-catalogue.mjs'],['visual-size-catalogue']],
- [['src/FleetSetup.jsx','src/BattleSetupPanel.jsx'],['fleet-setup','planet-cracker-scenario-ui']],
- [['src/Map2D.jsx','src/Map3D.jsx'],['map-camera','map-environment','map-unit-scene','planet-cracker-scenario-ui']],
- [['shared/weapon-effects.mjs','src/WeaponEffects.jsx','src/weapon-effects-3d.js'],['weapon-effects']]
-]){
- if(paths.some(p=>files.includes(p)))for(const name of names)related.add('tests/'+name+'.test.mjs');
-}
-// Test-only maintenance may exercise its own changed test, never the whole suite.
-if(route==='test-maintenance'||route==='gameplay'||route==='ship-import')for(const path of paths.filter(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)&&existsSync(p)))related.add(path);
+// Explicitly edited tests always run, including mixed asset/maintenance PRs.
+for(const path of paths.filter(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)&&existsSync(p)))related.add(path);
 // The asset ownership regression must actually execute on maintenance PRs.
 if(has('tests/asset-audit.test.mjs')||has('scripts/audit-assets.mjs'))related.add('tests/asset-audit.test.mjs');
 // Explicit fleet-review diagnostic, not a gate for routine future imports.
@@ -109,5 +110,13 @@ if(has('tests/centauri-fleet-review.test.mjs')){
  // Use the name filter to exercise only registered Centauri configurations.
  run(['--test','--test-name-pattern=Complete guided battle acceptance: centauri-','tests/hull-battle-acceptance.test.mjs']);
 }
+for(const path of related)assert.ok(existsSync(path),'Missing planned test: '+path);
+const npm=args=>{const r=spawnSync('npm',args,{stdio:'inherit'});if(r.error)throw r.error;assert.equal(r.status,0,'npm '+args.join(' ')+' failed');};
+// Three.js geometry checks use the locked dependencies, but never launch a browser.
+if(related.has('tests/showcase-model-geometry.test.mjs')||domainPlan.unmappedUI.length)npm(['ci','--no-audit','--no-fund']);
 if(related.size)run(['--test',...related]);
+if(domainPlan.unmappedUI.length){
+ console.log('Unmapped UI modules require a frontend compile: '+domainPlan.unmappedUI.join(', '));
+ npm(['run','build']);
+}
 console.log('Fast validation complete: '+route+'; '+related.size+' relevant test files; no full acceptance.');
