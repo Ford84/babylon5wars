@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const config=JSON.parse(readFileSync('wrangler.jsonc','utf8'));
+assert.equal(config.name,'babylon5wars-architecture-test');
+assert.equal(config.main,'worker/index.mjs');
+assert.equal(config.workers_dev,true);
+assert.deepEqual(config.d1_databases,[{binding:'DB',database_name:'b5w-architecture-test',database_id:'4dfbf9c9-05ac-49ff-9ae5-4fdd20fad597'}]);
+assert.deepEqual(config.r2_buckets,[{binding:'SHIP_IMAGES',bucket_name:'b5w-architecture-images'}]);
+assert.deepEqual(config.assets,{directory:'./dist',binding:'ASSETS',run_worker_first:['/api/*']});
+const allowed=new Set(['name','main','compatibility_date','compatibility_flags','vars','assets','d1_databases','r2_buckets','workers_dev']);
+for(const key of Object.keys(config))assert.ok(allowed.has(key),'Unexpected configuration key: '+key);
+assert.match(readFileSync('.github/workflows/deploy.yml','utf8'),/if: github\.ref == 'refs\/heads\/main'/);
+console.log('Architecture Worker, D1, R2 and production workflow guard verified.');
