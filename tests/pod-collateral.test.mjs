@@ -50,3 +50,23 @@ test('shared standard pod collateral works in a fleet containing an unrelated di
  assert.ok(out.states.host.tracks.aft_structure.marked>0);assert.equal(out.states[p.id].shuttleDamage,0);
  assert.deepEqual(out.states.remote,distant.private_state.trial.condition.damage);
 });
+
+import {prepareCSSGroupedTier,replayCSSGroupedTier} from '../shared/chameleon-grouped-tier.mjs';
+import {cssBallisticTargetSupported} from '../shared/chameleon-ballistics.mjs';
+test('CSS ballistic pod collateral reuses automatic host attack without an extra to-hit roll',()=>{
+ const {p,units,host,source}=make();
+ assert.equal(cssBallisticTargetSupported(source,units.find(u=>u.id===p.id)),true);
+ assert.equal(cssBallisticTargetSupported(host,units.find(u=>u.id===p.id)),false);
+ assert.equal(cssBallisticTargetSupported(source,units.find(u=>u.id===p.id),{missileType:'F'}),false);
+ const target=units.find(u=>u.id===p.id),salvo={id:'salvo',publicCSSId:'salvo-1-1',sourceId:source.id,ownerId:'a',targetId:p.id,targetKind:'shuttle',mountId:'test_launcher',weaponId:'ballistic-torpedo',count:1,turn:1,mode:'normal',origin:{q:3,r:10}};
+ const a=ballisticCollateralAttack({salvo,source,target},units,null);a.salvo.publicCSSId='salvo-1-1-collateral';
+ const args={salvo,source,target,units,turn:1,initial:units,disruptions:[],aspect:{direction:'forward'}};
+ let first=true;const die=sides=>first?(first=false,20):sides===20?15:sides;
+ const tier=prepareCSSGroupedTier({kind:'ballistic',entries:[{target,args},{target:host,args:{...args,salvo:a.salvo,target:host},preparedAttack:a}],targets:[target,host],turn:1},die);
+ const result=replayCSSGroupedTier(tier);
+ assert.equal(result.publicResults[0].hits,0);assert.equal(result.publicResults[1].hits,1);
+ assert.equal(result.publicResults[1].roll,null);assert.equal(result.publicResults[1].collateralFor,p.id);
+ assert.equal(tier.publicTape.filter(d=>d.sides===20).length,3);
+ assert.equal(result.states[p.id].real.shuttleDamage,0);
+ assert.ok(Object.values(result.states.host.real.tracks).some(x=>x.marked>0));
+});

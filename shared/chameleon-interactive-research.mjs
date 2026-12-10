@@ -23,7 +23,7 @@ import {effectiveCCEWReserve} from './elint.mjs';
 import {closeCombatTargets} from './close-combat-ew.mjs';
 import {ballisticBattleView} from './ballistic-battle.mjs';
 import {ballisticDefenceView,incomingBallisticShips} from './ballistic-ship-tier.mjs';
-import {cssFighterBallisticSupported,cssImpactAlias,cssBallisticPublicId,cssBallisticSalvoView,cssBallisticAliasMap,cssBallisticLauncherSupported,cssBallisticOrderSupported,cssShipMissileTypes,cssMissileRackSupported,cssTorpedoSupported} from './chameleon-ballistics.mjs';
+import {cssBallisticTargetSupported,cssFighterBallisticSupported,cssImpactAlias,cssBallisticPublicId,cssBallisticSalvoView,cssBallisticAliasMap,cssBallisticLauncherSupported,cssBallisticOrderSupported,cssShipMissileTypes,cssMissileRackSupported,cssTorpedoSupported} from './chameleon-ballistics.mjs';
 import {cssBoardingCraftSupported,cssBoardingContactsSafe,cssBoardingView} from './chameleon-boarding.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {activeCombatFlyers} from './flyer-shuttle.mjs';
@@ -132,8 +132,8 @@ export function cssResearchView(s,playerId){
  // Only owner options, and only ship targets in the reviewed tier.
  const labels=new Map([...v.ships,...v.shuttles,...v.fighterFlights].map(u=>[u.id,u.label]));
  const rawBallistics=s.cssInteractiveResearch===2?ballisticBattleView(s,playerId,units(s)):null;
- const ballisticOptions=(rawBallistics?.ballisticOptions??[]).map(o=>({...o,targets:o.targets.filter(t=>units(s).some(u=>u.id===t.id&&!u.podAttachment)).flatMap(t=>{
-  const choices=t.missileChoices?.filter(x=>cssBallisticOrderSupported(hullProfile(trial(s.ships.find(u=>u.id===o.shipId)).libraryId).weaponMounts.find(m=>m.id===o.mountId)?.weaponId,{missileType:x.code,count:1,mode:'normal'},t.kind??'ship'));
+ const ballisticOptions=(rawBallistics?.ballisticOptions??[]).map(o=>({...o,targets:o.targets.filter(t=>units(s).some(u=>u.id===t.id&&cssBallisticTargetSupported(units(s).find(a=>a.id===o.shipId),u))).flatMap(t=>{
+  const choices=t.missileChoices?.filter(x=>cssBallisticOrderSupported(hullProfile(trial(s.ships.find(u=>u.id===o.shipId)).libraryId).weaponMounts.find(m=>m.id===o.mountId)?.weaponId,{missileType:x.code,count:1,mode:'normal'},t.kind??'ship')&&cssBallisticTargetSupported(units(s).find(a=>a.id===o.shipId),units(s).find(a=>a.id===t.id),{missileType:x.code}));
   return choices&&!choices.length?[]:[{...t,label:labels.get(t.id)??'Vessel',...(choices?{missileChoices:choices,limit:Math.max(...choices.map(x=>x.limit))}:{})}];
  })}));
  const ballisticSalvos=s.cssInteractiveResearch===2?(s.ballisticSalvos??[]).filter(a=>a.turn===s.turn).map((a)=>cssBallisticSalvoView(a,(s.ballisticSalvos??[]).indexOf(a),{owner:a.ownerId===playerId,scenarioOver:s.status==='finished'})):[];
@@ -181,7 +181,7 @@ export function executeCSSResearchCommand(s,playerId,command,die){
  // still lack a complete reviewed projection; ordinary hangar and fighter
  // commands use the normal authoritative reducers.
  if(s.cssInteractiveResearch!==2&&(c.type==='jump'&&c.open!==false||c.type==='vortex'&&c.maintain!==false||c.type==='enter-jump')||s.cssInteractiveResearch!==2&&c.type==='fighter-orders'&&(c.flyerOrders??[]).length)fail();
- if(c.type==='ballistic-launch'&&(s.cssInteractiveResearch!==2||!Array.isArray(c.orders)||c.orders.some(o=>{const id=launchFlight?fighterFlightData(launchFlight.flightType).ammunitionWeapon?.id:hullProfile(trial(own).libraryId).weaponMounts.find(m=>m.id===o.mountId)?.weaponId;return !(launchFlight?cssFighterBallisticSupported(id)&&o.mountId===id:cssBallisticLauncherSupported(id))||o.targetHex!=null||!Array.isArray(o.salvos)||o.salvos.some(a=>!units(s).some(u=>u.id===a.targetId&&u.owner_id!==playerId&&!u.podAttachment&&cssBallisticOrderSupported(id,a,u.kind??'ship')));})))fail();
+ if(c.type==='ballistic-launch'&&(s.cssInteractiveResearch!==2||!Array.isArray(c.orders)||c.orders.some(o=>{const id=launchFlight?fighterFlightData(launchFlight.flightType).ammunitionWeapon?.id:hullProfile(trial(own).libraryId).weaponMounts.find(m=>m.id===o.mountId)?.weaponId;return !(launchFlight?cssFighterBallisticSupported(id)&&o.mountId===id:cssBallisticLauncherSupported(id))||o.targetHex!=null||!Array.isArray(o.salvos)||o.salvos.some(a=>!units(s).some(u=>u.id===a.targetId&&u.owner_id!==playerId&&cssBallisticTargetSupported(own,u,a)&&cssBallisticOrderSupported(id,a,u.kind??'ship')));})))fail();
  if(['pod-attach','grapple-attach','boarding-crash'].includes(c.type)&&(!s.ships.some(u=>u.id===c.targetId&&u.owner_id!==playerId&&!chameleonDisguised(trial(u).chameleon))||c.type==='grapple-attach'&&!s.ships.some(u=>u.id===c.sourceId&&u.owner_id===playerId&&!chameleonDisguised(trial(u).chameleon))))fail();
  if(c.type==='fire'){
   if(!Array.isArray(c.fire?.shots)||c.fire.shots.some(x=>x.shipId!==own.id||!cssReplayMode(x,(()=>{const h=hullProfile(trial(own).libraryId),m=h.weaponMounts.find(m=>m.id===x.mountId);return h.weapons.find(w=>w.id===m?.weaponId);})())||x.targetIds!==undefined||x.calledShot!=null||s.shuttles?.some(u=>u.id===x.targetId&&u.podAttachment&&(x.mode??'Standard')!=='Standard')))fail();

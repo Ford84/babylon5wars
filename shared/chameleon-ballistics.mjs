@@ -1,6 +1,7 @@
 // Existing ship rack and warhead rules remain authoritative. These are
 // the reviewed ship-target combinations, including specialist reducers.
 import {shipBallisticProfile,fighterBallisticProfile} from './ballistic-profiles.mjs';
+import {podFireBlock} from './breaching-pod-rules.mjs';
 import {missileRack,publicShipMissileSalvo,missileTargetAllowed} from './ship-missile-technology.mjs';
 export const cssTorpedoIds=Object.freeze(['ballistic-torpedo','ion-torpedo']);
 export const cssDirectMissileTypes=Object.freeze(['B','H','A','L']);
@@ -33,3 +34,11 @@ export function cssBallisticAliasMap(s){
 
 // Child identities derive only from the public parent alias and public ordinal.
 export function cssImpactAlias(salvo){return salvo.submunition?salvo.publicCSSId+'-sub-'+salvo.submunition:salvo.spreadIndex?salvo.publicCSSId+'-spread-'+salvo.spreadIndex:salvo.publicCSSId;}
+
+// Ordinary ballistic pod collateral uses the shared automatic host hit. Flash
+// with an attached pod is still outside the reviewed collateral policy.
+export function cssBallisticTargetSupported(source,target,order={}){
+ if(!source||!target||target.owner_id===source.owner_id)return false;
+ if(target.podAttachment&&order.missileType==='F')return false;
+ return !podFireBlock(source,target,{collateralSupported:true});
+}

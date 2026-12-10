@@ -111,9 +111,12 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
   const source=kind==='ballistic'?e.args.source:readyFlights.get(craft.id)??clone(craft),actorId=source.owner_id;
   const context={actorId,unitId:source.id,targetId:target.id,label:kind==='ballistic'?'Ballistic Attack':'Fighter Flight Attack'};
   const visible=port.visible(context),id='css-'+kind+'-'+turn+'-'+(index+1);
-  const roll=visible(20);
+  const roll=e.preparedAttack?null:visible(20);
   let actual,apparent,make,update=null,groups;
-  if(kind==='ballistic'&&isBallisticCraft(target)){
+  if(kind==='ballistic'&&e.preparedAttack){
+   if(cssActive(target)||!e.preparedAttack.preview.automaticHit||e.preparedAttack.salvo.targetId!==target.id)fail('Invalid automatic collateral attack');
+   actual=apparent=clone(e.preparedAttack);make=(index,d)=>makeBallisticVolley(actual.salvo,index,d);
+  }else if(kind==='ballistic'&&isBallisticCraft(target)){
    if(['P','X'].includes(e.args.salvo.missileType))fail('Ship-only warhead');
    actual=apparent=prepareBallisticCraftAttack({...e.args,target},()=>roll);
    if(e.args.origin)actual.flashOrigin={q:e.args.origin.q,r:e.args.origin.r,sameHexPrevious:e.args.origin.sameHexPrevious};
@@ -268,7 +271,7 @@ export function replayCSSGroupedTier(tier,{interactivePrivate=false,die=null}={}
    if(disguise)row.css={...row.css,apparentMissileEffects:apply(row.css.apparentMissileEffects??{},p.apparent,p.groups)};
   }
   const salvoId=kind==='ballistic'?p.apparent.salvo.publicCSSId:undefined;
-  publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber??p.apparent.result.chanceToHit,...(salvoId?{salvoId,...(p.apparent.result.hits>0&&p.apparent.salvo.missileType?{missileType:p.apparent.salvo.missileType}:{})}:{}),trace:apparent.trace});
+  publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber??p.apparent.result.chanceToHit,...(salvoId?{salvoId,...(p.apparent.result.hits>0&&p.apparent.salvo.missileType?{missileType:p.apparent.salvo.missileType}:{})}:{}),...(p.apparent.salvo?.collateralFor?{collateralFor:p.apparent.salvo.collateralFor}:{}),trace:apparent.trace});
   if(disguise)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:p.actual.result.hits,targetNumber:p.actual.preview.targetNumber??p.actual.result.chanceToHit,groups:realGroups,...(p.piercingPrivateJournal?{piercingDice:clone(p.piercingPrivateJournal.dice)}:{}),...(kind==='ballistic'&&p.actual.result.hits>0&&p.actual.salvo.missileType?{missileType:p.actual.salvo.missileType}:{}),trace:real.trace});
   row.exposures??=[];row.exposures.push(...(real.exposures??[]).map((e,i)=>({...e,attackId:p.id+'-'+i})));
   if(p.update)(p.individual?craftUpdates:flightUpdates).push(p.update);
