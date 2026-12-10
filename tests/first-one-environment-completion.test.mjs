@@ -33,10 +33,10 @@ test('reviewed fighter profiles, not mutable flight fields, grant environmental 
   const f={kind:'fighter-flight',flightType:id,environmentalResistance:false};
   assert.equal(environmentalResistance(terrainUnitProfile(f)),true);
  }
- assert.equal(environmentalResistance(terrainUnitProfile({kind:'fighter-flight',flightType:'sentri',environmentalResistance:true})),false);
+ assert.equal(environmentalResistance(terrainUnitProfile({kind:'fighter-flight',flightType:'centauri-sentri-v3-2e-sf',environmentalResistance:true})),false);
 });
 test('live storm subtracts one per effect roll and skips power/system attack rolls; fighter uses actual profile',()=>withProfiles(()=>{
- const a=ship('a','p1',0,ancient),f={...newFighterFlight(1,fighterFlightData('vorlon-heavy-fighter-v2-2e-sf')),id:'f',kind:'fighter-flight',flightType:'vorlon-heavy-fighter-v2-2e-sf',status:'deployed',owner_id:'p1',q:1,r:0,facing:0};
+ const a=ship('a','p1',0,ancient),f={...newFighterFlight('vorlon-heavy-fighter-v2-2e-sf',1),id:'f',kind:'fighter-flight',flightType:'vorlon-heavy-fighter-v2-2e-sf',status:'deployed',owner_id:'p1',q:1,r:0,facing:0};
  const s=battle([a],[{type:'electromagnetic-storm',id:'storm',hexes:cells}],[f]),dice=[1,4,3,3,4,3],calls=[];
  resolveElectromagneticStorms(s,sides=>{calls.push(sides);return dice.shift()});
  assert.deepEqual(calls,[6,6,6,3,6,6]);assert.equal(dice.length,0);
@@ -45,7 +45,7 @@ test('live storm subtracts one per effect roll and skips power/system attack rol
  assert.equal(s.journal.some(e=>e.type==='terrain_storm_system_attack'),false);
 }));
 test('gravity live movement uses resistant ship and fighter profiles while ordinary unit moves full distance',()=>withProfiles(()=>{
- const a=ship('a','p1',1,ancient),b=ship('b','p2',1),f={...newFighterFlight(1,fighterFlightData('vorlon-heavy-fighter-v2-2e-sf')),id:'f',kind:'fighter-flight',flightType:'vorlon-heavy-fighter-v2-2e-sf',status:'deployed',owner_id:'p1',q:1,r:0,facing:0};
+ const a=ship('a','p1',1,ancient),b=ship('b','p2',1),f={...newFighterFlight('vorlon-heavy-fighter-v2-2e-sf',1),id:'f',kind:'fighter-flight',flightType:'vorlon-heavy-fighter-v2-2e-sf',status:'deployed',owner_id:'p1',q:1,r:0,facing:0};
  const s=battle([a,b],[{type:'gravity',id:'g',hexes:cells,strength:2,source:{q:9,r:0}}],[f]);resolveGravityAtTurnEnd(s);
  assert.equal(a.q,2);assert.equal(b.q,3);assert.equal(f.q,2);
 }));
