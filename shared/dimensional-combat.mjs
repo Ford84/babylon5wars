@@ -93,8 +93,8 @@ export function announceDimensionalTransition(state,ownerId,unitId,request,{reso
  let destinationId=null,target=null;
  if(request.mode==='proximity'){
   check(s.simultaneous&&id(request.locationId),'Proximity requires a separate agreed map');
-  const dest=board(s,request.locationId);
-  check(dest.dimension===request.dimension&&knows(s,ownerId,dest.id),'Destination is not a known local location');
+  const dest=s.locations.find(x=>x.id===request.locationId&&knows(s,ownerId,x.id));
+  check(dest&&dest.dimension===request.dimension,'Destination is not a known local location');
   check(s.units.some(v=>alive(v)&&v.locationId===dest.id),'Proximity requires a vessel in destination');
   if(specialDimension(dest.dimension))check(hasFirstOneCapability(p,'dimensionalCombat'),'Cannot follow into this dimension');
   target=geometry({...request,speed:u.speed,rolled:u.rolled},MAP_PRESETS[dest.mapPreset]);destinationId=dest.id;
@@ -108,24 +108,34 @@ export function announceDimensionalTransition(state,ownerId,unitId,request,{reso
 }
 // Server-only phase bridge. Movement/combat engines own actual updates.
 export function beginDimensionalMovement(state){
- const s=clone(state);check(s.status==='active'&&s.phase==='jump_formation','Invalid dimensional phase');s.phase='movement';return s;
+ const s=clone(state);check(s.status==='active'&&s.phase==='jump_formation','Invalid dimensional phase');s.phase='movement';s.boardCompletion=s.locations.filter(l=>s.units.some(u=>alive(u)&&u.locationId===l.id)).map(l=>({locationId:l.id,complete:false}));return s;
 }
 export function recordDimensionalUnitSnapshot(state,unitId,snapshot){
  const s=clone(state);check(s.status==='active'&&s.phase==='movement','Snapshots must come from current movement/combat phase');
  const u=lookup(s,unitId);check(alive(u)&&typeof snapshot.active==='boolean','Invalid unit snapshot');
+ check(s.boardCompletion.some(b=>b.locationId===u.locationId&&!b.complete),'Board already completed or absent');
  Object.assign(u,geometry(snapshot,MAP_PRESETS[board(s,u.locationId).mapPreset]),{active:snapshot.active});return s;
 }
+// Internal controller hand-off; not a player command. All local movement,
+// fire, damage and criticals must be completed before global closure.
+export function completeDimensionalBoard(state,locationId,certify){
+ const s=clone(state);check(s.status==='active'&&s.phase==='movement','Invalid dimensional phase');
+ const entry=s.boardCompletion.find(x=>x.locationId===locationId);
+ check(entry&&!entry.complete&&typeof certify==='function'&&certify({locationId,turn:s.turn,units:dimensionalBoardUnits(s,locationId)})===true,'Board combat not complete');
+ entry.complete=true;return s;
+}
 export function beginDimensionalClosure(state){
- const s=clone(state);check(s.status==='active'&&s.phase==='movement','Invalid dimensional phase');s.phase='vortex_closure';return s;
+ const s=clone(state);check(s.status==='active'&&s.phase==='movement','Invalid dimensional phase');check(s.boardCompletion.every(x=>x.complete),'All local boards must complete combat before global closure');s.phase='vortex_closure';return s;
 }
 // A standard/advanced jump MUST call the existing approved scatter resolver.
 // Do not silently substitute an invented scatter table. Closure is atomic.
 export function resolveDimensionalClosure(state,{scatter,confirmDrive,resolveProfile}={}){
  const s=clone(state);check(s.status==='active'&&s.phase==='vortex_closure','Arrival requires Jump Point Closure');
  check(typeof confirmDrive==='function','Authoritative drive confirmation required');
- const sfa=new Map();
- for(const order of s.pending){
-  const u=lookup(s,order.unitId);if(!alive(u)||!confirmDrive(clone(u),clone(order),s.turn)){event(s,'dimension_transition_cancelled',{unitId:u.id,ownerId:u.ownerId});continue;}
+ const sfa=new Map(),departureSnapshot=clone(s.units);
+ const decisions=s.pending.map(order=>{const u=lookup(s,order.unitId);return {order,confirmed:alive(u)&&confirmDrive(clone(u),clone(order),s.turn)===true};});
+ for(const {order,confirmed} of decisions){
+  const u=lookup(s,order.unitId);if(!confirmed){event(s,'dimension_transition_cancelled',{unitId:u.id,ownerId:u.ownerId});continue;}
   const from=board(s,order.sourceId);check(u.locationId===from.id,'Transition source changed');
   if(!s.simultaneous){u.disengaged=true;u.escapedTo=order.dimension;event(s,'dimension_refuge',{unitId:u.id,ownerId:u.ownerId,dimension:order.dimension});continue;}
   let dest,g;
@@ -153,12 +163,12 @@ export function resolveDimensionalClosure(state,{scatter,confirmDrive,resolvePro
   // Witnesses at departure establish locality; arrival alone does not reveal
   // the hidden far end. Observation entries are never public journal fields.
   for(const ownerId of order.observerOwners){
-   const eligible=s.units.some(v=>alive(v)&&v.ownerId===ownerId&&v.locationId===from.id&&capableScan(profileOf(v,resolveProfile),from.dimension,dest.dimension,s));
+   const eligible=departureSnapshot.some(v=>alive(v)&&v.ownerId===ownerId&&v.locationId===from.id); // witness establishes locality, sensor capability is checked at read time
    if(eligible&&!observed(s,ownerId,dest.id))s.observations.push({ownerId,locationId:dest.id});
   }
   event(s,'dimension_arrived',{unitId:u.id,ownerId:u.ownerId,sourceId:from.id,destinationId:dest.id,dimension:dest.dimension});
  }
- s.pending=[];s.phase='adjust';return s;
+ s.pending=[];delete s.boardCompletion;s.phase='adjust';return s;
 }
 export function finishDimensionalTurn(state){
  const s=clone(state);check(s.status==='active'&&s.phase==='adjust','Finish the complete dimensional turn first');
@@ -185,5 +195,6 @@ export function dimensionalJumpOrigin({observerProfile,creatorProfile,driveType,
  // Traveller/phasing/extra-dimensional drives do not expose a jump-point origin.
  if(!['standard','advanced'].includes(driveType))return false;
  if(friendlyBothSides)return true;
+ if(options?.concealJumpPointOrigins&&isFirstOneTechnology(creatorProfile)&&driveType==='advanced')return false;
  return jumpPointOriginVisible({observerProfile,creatorProfile,driveType,options});
 }

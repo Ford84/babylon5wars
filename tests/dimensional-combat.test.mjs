@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDimensionalScenario,dimensionalBoardUnits,sameDimensionalBoard,assertDimensionalTargets,announceDimensionalTransition,beginDimensionalMovement,recordDimensionalUnitSnapshot,beginDimensionalClosure,resolveDimensionalClosure,finishDimensionalTurn,dimensionalView,dimensionalJumpOrigin} from '../shared/dimensional-combat.mjs';
+import {createDimensionalScenario,dimensionalBoardUnits,sameDimensionalBoard,assertDimensionalTargets,announceDimensionalTransition,beginDimensionalMovement,recordDimensionalUnitSnapshot,completeDimensionalBoard,beginDimensionalClosure,resolveDimensionalClosure,finishDimensionalTurn,dimensionalView,dimensionalJumpOrigin} from '../shared/dimensional-combat.mjs';
 const advanced={class:'capital',firstOne:{technology:true,capabilities:{advancedSensors:true,dimensionalCombat:true}}};
 const young={class:'heavy_combat'};
 const resolve=id=>id==='advanced'?advanced:id==='young'?young:null;
@@ -8,7 +8,8 @@ const options={simultaneousDimensions:true,crossDimensionalSensors:true,hyperspa
 const unit=(id,ownerId,reserve=false)=>({id,ownerId,hullId:'advanced',q:5,r:10,facing:1,speed:3,reserve});
 const create=(extra={})=>createDimensionalScenario({owners:['a','b'],units:[unit('a1','a'),unit('b1','b'),unit('ar','a',true),unit('br','b',true)],options,...extra},resolve);
 const auth=(type='traveller')=>({resolveProfile:resolve,authoriseDrive:()=>({ready:true,type})});
-const close=(s,extra={})=>resolveDimensionalClosure(beginDimensionalClosure(beginDimensionalMovement(s)),{resolveProfile:resolve,confirmDrive:()=>true,...extra});
+const finishBoards=s=>s.boardCompletion.reduce((v,b)=>b.complete?v:completeDimensionalBoard(v,b.locationId,()=>true),s);
+const close=(s,extra={})=>resolveDimensionalClosure(beginDimensionalClosure(finishBoards(beginDimensionalMovement(s))),{resolveProfile:resolve,confirmDrive:()=>true,...extra});
 test('separate SFA reserves are invisible and same axial hex does not allow fire or other interaction',()=>{
  const s=create();
  assert.equal(s.locations.length,3);
@@ -30,7 +31,7 @@ test('proximity arrival is delayed until closure; speed, pivot and roll survive,
  assert.throws(()=>announceDimensionalTransition(s,'b','a1',request,auth()),/not available/);
  s=beginDimensionalMovement(s);
  s=recordDimensionalUnitSnapshot(s,'a1',{q:6,r:10,facing:2,motionFacing:3,speed:7,rolled:true,active:true});
- s=resolveDimensionalClosure(beginDimensionalClosure(s),{resolveProfile:resolve,confirmDrive:()=>true,scatter:()=>{throw Error('special drive must not scatter')}});
+ s=resolveDimensionalClosure(beginDimensionalClosure(finishBoards(s)),{resolveProfile:resolve,confirmDrive:()=>true,scatter:()=>{throw Error('special drive must not scatter')}});
  assert.deepEqual([s.units[0].locationId,s.units[0].q,s.units[0].r,s.units[0].facing,s.units[0].motionFacing,s.units[0].speed,s.units[0].rolled],[loc,8,12,4,5,7,true]);
  assert.equal(sameDimensionalBoard(s,'a1','ar'),true);
  const scan=dimensionalView(s,'b',resolve).locations.find(l=>l.id===loc);
@@ -40,7 +41,7 @@ test('proximity arrival is delayed until closure; speed, pivot and roll survive,
 test('standard arrival requires an authoritative scatter callback and failed closure is atomic',()=>{
  let s=create(),loc=s.units.find(u=>u.id==='ar').locationId;
  s=announceDimensionalTransition(s,'a','a1',{mode:'proximity',dimension:'hyperspace',locationId:loc,q:8,r:12,facing:4},auth('standard'));
- s=beginDimensionalClosure(beginDimensionalMovement(s));
+ s=beginDimensionalClosure(finishBoards(beginDimensionalMovement(s)));
  assert.throws(()=>resolveDimensionalClosure(s,{resolveProfile:resolve,confirmDrive:()=>true}),/scatter resolver/);
  assert.equal(s.units[0].locationId,s.primaryLocationId);
  let calls=0;
@@ -76,4 +77,25 @@ test('admission and drive confirmation fail closed; additional dimensions are ca
  assert.equal(dimensionalJumpOrigin({observerProfile:young,creatorProfile:advanced,driveType:'standard',options}),false);
  assert.equal(dimensionalJumpOrigin({observerProfile:young,creatorProfile:advanced,driveType:'standard',friendlyBothSides:true,options}),true);
  assert.equal(dimensionalJumpOrigin({observerProfile:advanced,creatorProfile:advanced,driveType:'phasing',friendlyBothSides:true,options}),false);
+});
+
+test('global closure waits for every occupied local board, including reserves',()=>{
+ let s=beginDimensionalMovement(create());assert.equal(s.boardCompletion.length,3);
+ assert.throws(()=>beginDimensionalClosure(s),/All local boards/);
+ assert.throws(()=>completeDimensionalBoard(s,s.primaryLocationId,()=>false),/not complete/);
+ s=completeDimensionalBoard(s,s.primaryLocationId,()=>true);
+ assert.throws(()=>recordDimensionalUnitSnapshot(s,'a1',{q:5,r:10,facing:1,speed:3,active:true}),/already completed/);
+ assert.equal(beginDimensionalClosure(finishBoards(s)).phase,'vortex_closure');
+});
+test('advanced jump-drive origin is concealed even from advanced sensors without friendly units on both sides',()=>{
+ assert.equal(dimensionalJumpOrigin({observerProfile:advanced,creatorProfile:advanced,driveType:'advanced',options}),false);
+ assert.equal(dimensionalJumpOrigin({observerProfile:advanced,creatorProfile:advanced,driveType:'advanced',friendlyBothSides:true,options}),true);
+});
+test('simultaneous opposing departures use the same witness snapshot',()=>{
+ let s=create(),a={mode:'sfa',dimension:'hyperspace'};
+ s=announceDimensionalTransition(s,'a','a1',a,auth());s=announceDimensionalTransition(s,'b','b1',a,auth());
+ for(const state of [close(s),close({...s,pending:[...s.pending].reverse()})]){
+  const aloc=state.units.find(u=>u.id==='a1').locationId,bloc=state.units.find(u=>u.id==='b1').locationId;
+  assert.ok(state.observations.some(o=>o.ownerId==='b'&&o.locationId===aloc));assert.ok(state.observations.some(o=>o.ownerId==='a'&&o.locationId===bloc));
+ }
 });

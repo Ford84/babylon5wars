@@ -34,6 +34,7 @@ import {resolveElectromagneticStorms} from './terrain-hazard-events.mjs';
 const fail=m=>{throw new RangeError(m)};
 export function initialiseBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',combatFlow='guided',operations=false,interactiveDice=false,mapEnvironment=DEFAULT_MAP_ENVIRONMENT,scenario=SCENARIO_RULES,initialDie=rollDie}={}){
  if(!isMapEnvironment(mapEnvironment))fail('Invalid map environment');
+ if(scenario?.firstOneRules?.simultaneousDimensions||scenario?.firstOneRules?.hyperspaceReserves||scenario?.firstOneRules?.crossDimensionalSensors||scenario?.firstOneRules?.dimensionalDisengagement||scenario?.firstOneRules?.concealJumpPointOrigins||scenario?.firstOneRules?.advancedDriveNoScatter)fail('Dimensional combat requires the separate research controller; single-map battle cannot enable these rules');
  const terrainType=scenario?.terrainType??(mapEnvironment==='hyperspace'?'hyperspace':'clear-space');
  if(!['clear-space','hyperspace','nebula'].includes(terrainType))fail('Invalid scenario terrain type');
  if(!isOpponentBehaviour(opponentBehaviour)||opponentBehaviour==='basic'&&!passivePlayerId)fail('Invalid opponent behaviour');
