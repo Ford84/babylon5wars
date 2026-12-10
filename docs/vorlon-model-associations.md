@@ -20,3 +20,7 @@ The yellow Heavy Cruiser is now Light Cruiser; the original four-pronged copper 
 | Heavy Carrier | Bronze four-pronged Heavy Cruiser | Existing heavy-carrier size |
 | Strike Cruiser | Single Heavy Fighter mesh | Cruiser size, no fighter formation; open mesh follows existing public petal state |
 The Light Cruiser retains the yellow model. The Heavy Fighter retains its own FCS and six-slot formation. No new asset bytes, combat rules, source-review receipts or activation changes.
+
+## Owner-approved size revision
+
+All five Battle Destroyer-family SCSs and both registered poses now use the Frigate visual category (50% of Sharlin after Vorlon scaling). First One fighters use standard fighter size (10%); the Strike Cruiser remains at 100% and uses a single fighter mesh. No changes to combat classifications or damage data.
