@@ -3,16 +3,21 @@ on:
   push:
     branches:
       - codex/vorlon-strike-cruiser-registration
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/strike-cruiser-import-snapshot.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   snapshot:
-    if: github.ref == 'refs/heads/codex/vorlon-strike-cruiser-registration'
+    if: github.ref == 'refs/heads/codex/vorlon-strike-cruiser-registration' || (github.head_ref == 'codex/vorlon-strike-cruiser-registration' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Package exact source checkout without original PDFs, fonts, models or credentials
         run: |
