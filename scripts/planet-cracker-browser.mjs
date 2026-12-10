@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {readAIJournal} from './ai-journal-pagination.mjs';
-const id='vorlon-planet-killer-v2-2e-sf';
+const id='vorlon-planet-killer-v2-2e-sf',victory=process.argv.includes('--victory');
 await mkdir('browser-screens',{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:900}});
@@ -31,7 +31,7 @@ try{
  await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');
  await fleet.locator('.fleet-columns > fieldset').nth(1).getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
  const positions=fleet.locator('.starting-position-controls fieldset');
- for(const [i,q,facing] of [[0,5,'1'],[1,13,'4']]){
+ for(const [i,q,facing] of [[0,5,'1'],[1,victory?9:13,'4']]){
   await positions.nth(i).getByRole('button',{name:/Edit /}).click();
   await fleet.locator('.starting-map polygon[data-q="'+q+'"][data-r="10"]').click();
   await positions.nth(i).getByLabel('Facing').selectOption(facing);
@@ -87,13 +87,16 @@ try{
   assert.equal(x.game.phase_id,'fire_resolution',JSON.stringify(x.game));await send(game,{type:'defence',assignments:[],directions:{},shieldChoices:{},ballisticDirections:{},ballisticShieldChoices:{}});
  });
  assert.equal(d.planetCrackerObjects[0].kind,'star');
+ if(victory){assert.equal(d.game.status,'finished');assert.equal(d.winner,d.game.host_id);}
  const journal=await readAIJournal(api,game),event=journal.find(e=>e.event_type==='planet_cracker_fired');
  assert.ok(event);assert.equal(event.public.hexes.length,4);assert.deepEqual(event.public.removedObjects,['scenario-object-1']);
+ if(victory){assert.equal(event.public.removedUnits.length,1);assert.ok(journal.some(e=>e.event_type==='battle_finished'));}
  await page.waitForFunction(()=>document.querySelectorAll('svg.map [data-scenario-category="physical"]').length===0&&document.querySelectorAll('svg.map [data-scenario-category="stellar"]').length===1);
  await page.getByRole('button',{name:'Replay Weapon Effects'}).click();
  await page.locator('[data-planet-cracker-effect="true"]').waitFor();
  await page.screenshot({path:'browser-screens/planet-cracker-beam.png'});
  await page.reload({waitUntil:'domcontentloaded'});
  const restored=await snapshot(game);assert.equal(restored.planetCrackerObjects.length,1);assert.equal(restored.planetCrackerObjects[0].kind,'star');
+ if(victory){assert.equal(restored.game.status,'finished');assert.equal(restored.winner,restored.game.host_id);const rejected=await api('/games/'+game+'/battle-command','POST',{expectedRevision:restored.game.revision,command:{type:'fire',shipId:own.id,fire:{shots:[],planetCracker:true}}});assert.notEqual(rejected.status,200);}
  assert.deepEqual(errors,[]);console.log('PASS authenticated Planet-Cracker setup, tactical model, preview, settled shot, replay and reload');
 }finally{await browser.close();}

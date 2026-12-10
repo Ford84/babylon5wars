@@ -1,4 +1,4 @@
-name: Planet-Cracker Stage 4 authenticated browser
+name: Planet-Cracker Stage 4 and 5 authenticated acceptance
 on:
   pull_request:
     paths:
@@ -14,6 +14,8 @@ on:
       - 'src/WeaponEffects.jsx'
       - 'src/weapon-effects-3d.js'
       - 'scripts/planet-cracker-browser.mjs'
+      - 'tests/planet-killer-stage5.test.mjs'
+      - 'scripts/ci-browser-suites.mjs'
       - '.github/workflows/planet-cracker-stage4.yml'
   workflow_dispatch:
 permissions:
@@ -33,7 +35,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - run: node --test tests/planet-cracker-beam.test.mjs tests/planet-cracker-battle.test.mjs tests/planet-cracker-scenario-ui.test.mjs tests/planet-killer-registration.test.mjs tests/weapon-effects.test.mjs tests/visual-size-catalogue.test.mjs
+      - run: node --test tests/planet-cracker-beam.test.mjs tests/planet-cracker-battle.test.mjs tests/planet-cracker-scenario-ui.test.mjs tests/planet-killer-registration.test.mjs tests/weapon-effects.test.mjs tests/visual-size-catalogue.test.mjs tests/planet-killer-stage5.test.mjs
       - run: npm run build
       - run: bash scripts/install-ci-playwright.sh 1.51.1
       - run: node scripts/run-ci-browser.mjs planet-cracker
