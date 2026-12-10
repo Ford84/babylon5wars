@@ -1,4 +1,5 @@
 import {advanceHex,movementHeading} from './movement-rules.mjs';
+import {facingDirections} from './weapon-targeting.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {resolveGravityPull,environmentalResistance} from './terrain-hazards.mjs';
 import {effectiveCondition} from './ship-condition.mjs';

@@ -1,16 +1,37 @@
-import React from 'react';
-import {TERRAIN_HAZARD_TYPES,validateTerrainHazards} from '../shared/terrain-hazards.mjs';
-
+import React,{useState} from 'react';
+import {MAP_PRESETS,boardHexes,boardContains} from '../shared/battle-setup.mjs';
+import {BATTLEFIELD_TYPES,TERRAIN_LABELS,TERRAIN_COLOURS,battlefieldType,battlefieldSettings,isGlobalStorm,newTerrainZone,paintTerrainHexes,hexKey} from '../shared/terrain-editor.mjs';
+import {FACING_OPTIONS} from '../shared/ship-facing.mjs';
+import TerrainHexPicker from './TerrainHexPicker.jsx';
 export default function TerrainHazardSetup({game,busy,onSave}){
- const [terrainType,setTerrainType]=React.useState(game.terrain_type||'clear-space');
- const [source,setSource]=React.useState(JSON.stringify(game.terrain_hazards||[],null,2));
- const [error,setError]=React.useState('');
- React.useEffect(()=>{setTerrainType(game.terrain_type||'clear-space');setSource(JSON.stringify(game.terrain_hazards||[],null,2));setError('');},[game.revision,game.terrain_type,game.terrain_hazards]);
- const save=()=>{try{const terrainHazards=validateTerrainHazards(JSON.parse(source));setError('');onSave({terrainType,terrainHazards});}catch(e){setError(e.message||'Invalid hazard configuration');}};
- return <details className="panel"><summary>Terrain and Hazards</summary><p>Configure scenario terrain and hex-based hazard zones. Hexes use axial coordinates, for example <code>{'{"q":3,"r":4}'}</code>. Each zone needs a unique id, type and non-empty hexes list.</p>
- <label>Terrain Type<select value={terrainType} onChange={e=>setTerrainType(e.target.value)}><option value="clear-space">Clear Space</option><option value="hyperspace">Hyperspace</option><option value="nebula">Nebula</option></select></label>
- <p>Hazard types: {TERRAIN_HAZARD_TYPES.join(', ')}. Type-specific fields follow the shared rules schema, such as atmosphere thickness, gravity strength/source or edge, and optional storm turns.</p>
- <label>Hazard Zones (JSON)<textarea aria-label="Terrain hazard zones JSON" rows="12" spellCheck="false" value={source} onChange={e=>setSource(e.target.value)}/></label>
- {error&&<p role="alert" className="error">{error}</p>}<button disabled={busy} onClick={save}>Save Terrain Scenario</button>
- </details>;
+ const map=MAP_PRESETS[game.map_preset]??MAP_PRESETS.standard;
+ const [type,setType]=useState(()=>battlefieldType(game)),[zones,setZones]=useState(()=>structuredClone((game.terrain_hazards??[]).filter(h=>!isGlobalStorm(h)))),[selected,setSelected]=useState(''),[newType,setNewType]=useState('asteroid'),[brush,setBrush]=useState(0),[tool,setTool]=useState('paint'),[error,setError]=useState('');
+ const zone=zones.find(h=>h.id===selected);
+ const update=fn=>setZones(old=>old.map(h=>h.id===selected?fn(h):h));
+ const patch=p=>update(h=>({...h,...p}));
+ const add=()=>{const z=newTerrainZone(newType,zones);setZones(old=>[...old,z]);setSelected(z.id);setTool('paint');};
+ const pick=p=>{if(!zone)return;if(tool==='source'&&zone.type==='gravity'){update(h=>{const {edge,...rest}=h;return {...rest,source:p};});setTool('paint');}else update(h=>({...h,hexes:paintTerrainHexes(map,h.hexes,p,brush,tool==='erase')}));};
+ const setEdge=value=>update(h=>{const {source,physicalSource,...rest}=h;return {...rest,edge:Number(value)};});
+ const save=()=>{try{battlefieldSettings(type,game.map_preset,zones);setError('');onSave({battlefieldType:type,terrainHazards:zones});}catch(e){setError(e.message);}};
+ const dirty=type!==battlefieldType(game)||JSON.stringify(zones)!==JSON.stringify((game.terrain_hazards??[]).filter(h=>!isGlobalStorm(h)));
+ return <section className="panel" aria-label="Terrain and Hazards"><h2>Terrain And Hazards</h2>
+ <fieldset disabled={busy}><legend>Map Type</legend><label>Battlefield Environment<select value={type} onChange={e=>setType(e.target.value)}>{Object.entries(BATTLEFIELD_TYPES).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+ <p className="hint">{type==='nebula'?'Nebula rules apply to the entire battlefield.':type==='electromagnetic-storm'?'The entire board is affected by an electromagnetic storm every turn.':type==='hyperspace'?'Hyperspace currents are enabled.':'Ordinary normal-space conditions.'}</p>
+ <label>New Terrain Feature<select value={newType} onChange={e=>setNewType(e.target.value)}>{Object.entries(TERRAIN_LABELS).filter(([id])=>id!=='nebula'&&(id!=='electromagnetic-storm'||type!=='electromagnetic-storm')).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><button type="button" disabled={zones.length>=126||type==='electromagnetic-storm'&&newType==='electromagnetic-storm'} onClick={add}>Add Terrain Feature</button>
+ {zones.length>0&&<label>Selected Terrain Zone<select value={selected} onChange={e=>{setSelected(e.target.value);setTool('paint');}}><option value="">Choose Zone</option>{zones.map(h=><option key={h.id} value={h.id}>{TERRAIN_LABELS[h.type]} · {h.id} · {h.hexes.length} Hexes</option>)}</select></label>}
+ {zone&&<fieldset><legend>{TERRAIN_LABELS[zone.type]} · {zone.hexes.length} Hexes</legend>
+ <label>Placement Tool<select value={tool} onChange={e=>setTool(e.target.value)}><option value="paint">Add Hexes</option><option value="erase">Remove Hexes</option>{zone.type==='gravity'&&<option value="source">Pick Gravity Source Hex</option>}</select></label>
+ <label>Brush Radius<select value={brush} onChange={e=>setBrush(Number(e.target.value))}>{[0,1,2,3,4].map(n=><option key={n} value={n}>{n===0?'Single Hex':n+' Rings'}</option>)}</select></label>
+ <button type="button" className="secondary" onClick={()=>patch({hexes:[]})}>Clear Zone Hexes</button> <button type="button" className="secondary" onClick={()=>{if(map.columns*map.rows>10000){setError('A single local zone is limited to 10,000 hexes');return;}patch({hexes:[...boardHexes(map)]});}}>Fill Board</button>
+ {zone.type==='atmosphere'&&<label>Atmospheric Thickness<input type="number" min="1" max="20" value={zone.thickness} onChange={e=>patch({thickness:Number(e.target.value)})}/></label>}
+ {zone.type==='gravity'&&<><label>Gravity Strength<input type="number" min="1" max="20" value={zone.strength} onChange={e=>patch({strength:Number(e.target.value)})}/></label><label>Gravity Direction<select value={zone.source?'source':String(zone.edge)} onChange={e=>{if(e.target.value==='source')setTool('source');else{setEdge(e.target.value);setTool('paint');}}}>{FACING_OPTIONS.map(f=><option key={f.value} value={f.value}>Towards {f.label} Edge</option>)}<option value="source">Specific Source Hex</option></select></label><p>{zone.source?'Source: '+hexKey(zone.source):tool==='source'?'Click the source hex on the map.':'Optional: choose a specific source hex.'}</p>{zone.source&&<label className="check-row"><input type="checkbox" checked={zone.physicalSource===true} onChange={e=>patch({physicalSource:e.target.checked})}/>Physical Gravity Source</label>}</>}
+ {zone.type==='meteor-swarm'&&<label>Meteor Hit Modifier<input type="number" min="-10" max="10" value={zone.classModifier??0} onChange={e=>patch({classModifier:Number(e.target.value)})}/></label>}
+ {zone.type==='electromagnetic-storm'&&<label>Storm Turns (blank = every turn)<input value={zone.turns?.join(',')??''} onChange={e=>update(h=>{const {turns,...rest}=h;return e.target.value.trim()?{...rest,turns:e.target.value.split(',').map(Number)}:rest;})}/></label>}
+ {zone.type==='nebula'&&<p className="hint">Legacy zone retained; choose the Nebula map type for active nebula rules.</p>}
+ <button type="button" className="secondary" onClick={()=>{setZones(old=>old.filter(h=>h.id!==selected));setSelected('');}}>Remove Terrain Feature</button></fieldset>}
+ <p className="hint">Click hexes to paint the selected zone. Different zones can overlap. Select Remove Hexes to erase.</p>
+ <TerrainHexPicker map={map} zones={zones} selectedId={selected} source={zone?.source} onPick={pick} disabled={busy||!zone}/>
+ <div className="hint">{zones.map(h=><span key={h.id} style={{display:'inline-block',marginRight:'1em'}}><span style={{color:TERRAIN_COLOURS[h.type]}}>■ </span>{TERRAIN_LABELS[h.type]} · {h.hexes.length} Hexes</span>)}</div>
+ {error&&<p role="alert" className="error">{error}</p>}<button type="button" disabled={busy||!dirty} onClick={save}>Save Terrain Scenario</button></fieldset>
+ </section>;
 }
