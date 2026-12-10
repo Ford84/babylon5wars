@@ -17,7 +17,7 @@ export function desktopScopesFor(paths,{forceFull=false}={}){
   if(['src/style.css','src/model-loaders.js','package.json','package-lock.json','scripts/showcase-scs-desktop-browser.mjs','.github/workflows/scs-desktop-dismiss.yml'].includes(p)){all();continue;}
   if(p==='src/ShowcaseSheet.jsx')scopes.add('dismissal');
   if(p==='src/VorchanShowcase.jsx'||p==='src/ModelViewport.jsx'){scopes.add('dismissal');scopes.add('showcase');}
-  if(p==='src/showcase-camera.js'||p==='src/showcase-model-geometry.js')scopes.add('showcase');
+  if(p==='src/showcase-camera.js')scopes.add('showcase');
   if(p==='src/Map3D.jsx'||/^tests\/fixtures\/viewer-scroll\./.test(p))scopes.add('map');
   if(p==='src/viewer-wheel.mjs'||p==='tests/viewer-wheel.test.mjs'){scopes.add('showcase');scopes.add('map');}
  }
