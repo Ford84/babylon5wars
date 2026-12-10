@@ -2575,6 +2575,42 @@
         "schematic": "b2c6d0ae405132498ec517b23f7ae11be616b85e084a11cdb160be211ca33373",
         "editable": "e02e955ad43b2f2da1f9e00e3b9561fb48ea27cc787003ef314d0858386cd70c"
       }
+    },
+    "centauri-tacit-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-tacit-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "sourceReview": "Second reading of the original one-page Version 3: 2E/WCR Wars of the Centauri Republic/centauri tacit police cruiser.pdf PDF (hash verified), the complete independent record and both SVGs. Compared printed datacard, three d20 hit charts, active mount numbers and shaded arc wedges, source weapon cards and catalogue power, damage, firing modes, range, fire control, interception and rate. Checked each physical system armour, rating, location and exact active vector-cell ownership against original and inspected source/live/static with colour overlay; 266 ship cells, 27 shuttle cells, 5 mounts. Original WCR dated armour table supplies blank main-diagram ratings. Turn-cost row editorially corrected to match printed half-speed formula (Taras V6 corroborates); delay unchanged. Original PDF retained unchanged. WCR font resources unembedded; corrected static paths generated from actual game font outlines, not substituted renderer fonts. 1820 configuration uses original five mounts and original armour column; refit panel is inactive. All five named game fonts used in standalone Chromium, visually inspected with source, movement chart, labels, geometry and no evident clipping. Required integrated game browser/consolidated gate still outstanding. No model supplied.",
+      "recordSha256": "847a69156cf21c154fb1c9f82391ffe2b0f09648a345959955d1e24de36cb750",
+      "assets": {
+        "schematic": "d3874bf4f08bea105c96d3685551513abd19b0fca7f5c9af702eb32784c3a4d8",
+        "editable": "5bae7a1cbee1c9d4b64c544123d6557f550fd6b75ea138c6887f92aebadb4036"
+      }
+    },
+    "centauri-tacit-v3-2e-wcr-1990": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-tacit-v3-2e-wcr-1990",
+      "dataRevision": 1,
+      "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "sourceReview": "Second reading of the original one-page Version 3: 2E/WCR Wars of the Centauri Republic/centauri tacit police cruiser.pdf PDF (hash verified), the complete independent record and both SVGs. Compared printed datacard, three d20 hit charts, active mount numbers and shaded arc wedges, source weapon cards and catalogue power, damage, firing modes, range, fire control, interception and rate. Checked each physical system armour, rating, location and exact active vector-cell ownership against original and inspected source/live/static with colour overlay; 254 ship cells, 27 shuttle cells, 7 mounts. Original WCR dated armour table supplies blank main-diagram ratings. Turn-cost row editorially corrected to match printed half-speed formula (Taras V6 corroborates); delay unchanged. Original PDF retained unchanged. WCR font resources unembedded; corrected static paths generated from actual game font outlines, not substituted renderer fonts. 1990 refit panel replaces Projectors 2–5 with LPBs 2–7; 325 CP; dated armour changes applied; original inactive tracks not registered; original service year 1820 retained, period from 1990. Printed power deficit retained because source panel gives no changed datacard power. All five named game fonts used in standalone Chromium, visually inspected with source, movement chart, labels, geometry and no evident clipping. Required integrated game browser/consolidated gate still outstanding. No model supplied.",
+      "recordSha256": "e02bc070343a077ed9be2bcf96820ac3ec973868cb491f7a5554805a556f231e",
+      "assets": {
+        "schematic": "d3874bf4f08bea105c96d3685551513abd19b0fca7f5c9af702eb32784c3a4d8",
+        "editable": "5bae7a1cbee1c9d4b64c544123d6557f550fd6b75ea138c6887f92aebadb4036"
+      }
+    },
+    "centauri-taras-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-taras-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "d71a3fa98575fe2f9f96695e3709c217c002b0005596b0741ad4327b09bccaf1",
+      "sourceReview": "Second reading of the original one-page Version 1: 2E/V6 Variants-6/centauri taras strike destroyer.pdf PDF (hash verified), the complete independent record and both SVGs. Compared printed datacard, three d20 hit charts, active mount numbers and shaded arc wedges, source weapon cards and catalogue power, damage, firing modes, range, fire control, interception and rate. Checked each physical system armour, rating, location and exact active vector-cell ownership against original and inspected source/live/static with colour overlay; 253 ship cells, 27 shuttle cells, 6 mounts. Taras source 2002 355 CP, 0 extra power, Uncommon Tacit variant. 0.02-point deduplication removes one duplicated vector cell in aft structure (38 actual cells). Two medium plasma cannons, four light particle beams. Original V6 embedded-font static SVG preserved. All five named game fonts used in standalone Chromium, visually inspected with source, movement chart, labels, geometry and no evident clipping. Required integrated game browser/consolidated gate still outstanding. No model supplied.",
+      "recordSha256": "7a7013c854f16176066e3eec482923f552410cfc03258c066d09934f785a70a1",
+      "assets": {
+        "schematic": "838992f2849abe15ed21cbaafb9021f149be3c66edee2ce0048a2b26cf36abd5",
+        "editable": "e15f73b265774b67284ffbbccc16eff8be050f3f45156f2b94fbd91b428945ca"
+      }
     }
   }
 }
