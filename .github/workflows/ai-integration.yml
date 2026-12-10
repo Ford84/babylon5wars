@@ -28,6 +28,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: bash scripts/install-ci-playwright.sh 1.51.1
+      - name: Journal pagination regression
+        run: node --test tests/ai-journal-pagination.test.mjs
       - name: Browser acceptance with local Worker
         run: node scripts/run-ci-browser.mjs ai
       - name: Extended seeded simulation matrix
