@@ -34,6 +34,6 @@ test('fighter display slots occupy distinct positions in three dimensions for ev
  assert.equal(new Set(FIGHTER_DISPLAY_POSITIONS.map(p=>p.slice(0,3).join(','))).size,6);
  assert.ok(new Set(FIGHTER_DISPLAY_POSITIONS.map(p=>p[1])).size>=5);
  for(const id of [...Object.keys(FIGHTER_MODELS),'unregistered-fighter']){
-  const model=fighterModel(id);if(id==='vorlon-assault-fighter-v2-2e-sf2'){assert.deepEqual(model.formation,[[0,0]]);assert.deepEqual(fighterDisplayPosition(model,1),[0,0,0,0]);assert.equal(fighterDisplayPosition(model,2),null);}else assert.equal(model.formation.length,6);
+  const model=fighterModel(id);if(id==='vorlon-assault-fighter-v2-2e-sf2'){assert.deepEqual(model.formation,[[0,0]]);assert.deepEqual(fighterDisplayPosition(model,1),[0,0,0,0,0]);assert.equal(fighterDisplayPosition(model,2),null);}else assert.equal(model.formation.length,6);
  }
 });
