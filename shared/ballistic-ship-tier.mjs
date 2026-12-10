@@ -207,7 +207,7 @@ function resolveCSSBallisticTier(s,units,die){
  }
  for(const f of s.fighterFlights??[])if(r.states[f.id]?.real){const updated=stampFighterDamage(f,r.states[f.id]?.real,s.turn);Object.assign(f,updated,r.states[f.id].realMissileEffects??{});for(const reserve of s.defences.flatMap(d=>d.fighterUpdates??[]).filter(x=>x.id===f.id)){if(reserve.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,reserve.lastWeaponTurn);for(const [key,value] of Object.entries(reserve.weaponHistory??{}))(f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const f of s.shuttles??[])if(r.states[f.id]?.real){applyShuttleDamageState(f,r.states[f.id].real,s.turn);Object.assign(f,r.states[f.id].realMissileEffects??{});}
- for(const a of s.ballisticSalvos)if(!a.proximity){a.resolved=true;if(a.missileType&&r.publicResults.some(x=>(x.salvoId===a.publicCSSId||x.salvoId?.startsWith(a.publicCSSId+'-spread-')||x.salvoId?.startsWith(a.publicCSSId+'-sub-')||x.salvoId===a.publicCSSId+'-collateral')&&x.hits>0))a.missileRevealed=true;}
+ for(const a of s.ballisticSalvos)if(!a.proximity){a.resolved=true;if(a.missileType&&r.publicResults.some(x=>(x.salvoId===a.publicCSSId||x.salvoId?.startsWith(a.publicCSSId+'-spread-')||x.salvoId?.startsWith(a.publicCSSId+'-sub-')||x.salvoId===a.publicCSSId+'-collateral')&&(x.hits>0||x.collateralHit===true)))a.missileRevealed=true;}
  record(s,'css_grouped_fire',{kind:'ballistic',attacks:r.publicResults});
  s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  refreshBattleChameleons(s,effectiveCondition);filterAfterBallistics(s);return true;

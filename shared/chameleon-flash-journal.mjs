@@ -13,9 +13,9 @@ export function assertCSSFlashRecipients(units,shot,{missile=false}={}){
  const target=units.find(u=>u.id===shot.targetId),source=units.find(u=>u.id===shot.shipId);
  if(!target||!source)fail('Missing CSS Flash endpoints');
  const recipients=flashRecipients(units,target);
- // The published CSS rules do not specify how to conceal a differing
- // apparent blast on ordinary third parties. Fail closed until adjudicated.
- if(disguised(target)&&recipients.some(u=>!disguised(u)))fail('CSS Flash direct hit with ordinary collateral requires referee policy');
+ // Fixed missile collateral uses the physical-impact policy below. Other
+ // Flash weapons still require separate review of their weapon effects.
+ if(!missile&&disguised(target)&&recipients.some(u=>!disguised(u)))fail('CSS Flash direct hit with ordinary collateral requires referee policy');
  if(!missile&&recipients.some(u=>u.id===source.id&&disguised(u)))fail('CSS Flash self-collateral requires separate source snapshot');
  if(!missile&&recipients.some(u=>u.podAttachment))fail('CSS Flash attached-pod collateral not supported');
 }
@@ -47,11 +47,20 @@ export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJ
  };
  const base={attack:shown,weapon,turn,incoming,units:publicUnits,states:apparentStates,damageDice:publicJournal.damageDice??[],...(missileFlash?{missileFlash}:{})};
  let pub=null;
- if(shown.hit){pub=drive(base,progress.public,false,null);if(pub.pending)return {publicPending:pub.pending};}
+ // Umpire interpretation of CSS deception: false damage affects only
+ // simulated signatures; an ordinary third party has one physical record.
+ // On an actual-only hit, its real collateral is observable, but never
+ // publish the concealed primary's actual hit, threshold or damage.
+ const ordinary=recipients.filter(u=>!hiddenIds.has(u.id)),split=!!missileFlash&&disguised(target)&&ordinary.length>0;
+ const visibleRecipients=split?recipients.filter(u=>hiddenIds.has(u.id)?shown.hit:actual.hit):shown.hit?recipients:[];
+ if(visibleRecipients.length){
+  const args=split?{...base,attack:shown.hit?shown:actual,missileFlash:shown.hit?missileFlash:actualMissileFlash,recipientIds:visibleRecipients.map(u=>u.id)}:base;
+  pub=drive(args,progress.public,false,null);if(pub.pending)return {publicPending:pub.pending};
+ }
  const realRows=[],apparentRows=[],next={...states},updates={},exposures=[];
  const row=(result,u)=>({attackId:shot.id,targetId:u.id,damage:u.id===target.id?result.damage.damage:result.damage.collateral,flash:true,collateral:u.id!==target.id,trace:result.trace.filter(t=>t.targetId===u.id)});
  if(pub){
-  for(const u of recipients){
+  for(const u of visibleRecipients){
    if(hiddenIds.has(u.id))updates[u.id]=recordCSSAdaptiveExposures(commitApparentDamage(currentCSS(u),pub.states[u.id]),pub.exposures.filter(e=>e.targetId===u.id),turn);
    else {next[u.id]=pub.states[u.id];exposures.push(...pub.exposures.filter(e=>e.targetId===u.id));}
    apparentRows.push(row(pub,u));
@@ -64,7 +73,7 @@ export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJ
  }
  // Ordinary recipients have a single physical record; their public results
  // are not applied a second time. No private row is published by the caller.
- return {states:next,cssStates:updates,publicOutcomes:apparentRows,privateOutcomes:realRows,exposures};
+ return {states:next,cssStates:updates,publicOutcomes:apparentRows,privateOutcomes:realRows,exposures,visiblePhysicalCollateral:!!(missileFlash&&actual.hit&&ordinary.some(u=>u.id!==target.id))};
 }
 
 // Fixed-warhead missile geometry and damage come from the ordinary ballistic

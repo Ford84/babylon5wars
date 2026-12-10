@@ -354,9 +354,19 @@ test('CSS Flash missile ordinary primary hit applies ordinary and concealed same
  assert.equal(r.privateResults.length,1);assert.equal(r.privateResults[0].targetId,'b');assert.equal(r.privateResults[0].collateral,true);
  assert.ok(r.publicResults[0].trace.some(e=>e.targetId==='d'&&e.collateral));
  assert.ok(r.publicResults[0].trace.some(e=>e.targetId==='b'&&e.collateral));
- // A hidden primary with ordinary collateral remains outside the existing
- // CSS Flash policy. Do not silently double-apply or suppress physical damage.
- assert.throws(()=>prepareCSSGroupedTier({kind:'ballistic',entries:[{target,args:{...args,target,salvo:{...salvo,targetId:'b'}}}],targets:[target],turn:1},die),/ordinary collateral/);
+ // Hidden primary with ordinary neighbours now follows physical impact.
+ const hiddenArgs={...args,target,salvo:{...salvo,targetId:'b'}};
+ const hiddenRoll=Array.from({length:20},(_,n)=>n+1).find(roll=>{const p=compareBallisticShipCSS(hiddenArgs,roll);return p.actual.result.hits>p.apparent.result.hits;});
+ assert.ok(hiddenRoll);
+ let first=true,location=0;const hiddenDie=sides=>first?(first=false,hiddenRoll):1+(location++%sides);
+ const hidden=prepareCSSGroupedTier({kind:'ballistic',entries:[{target,args:hiddenArgs}],targets:[target],turn:1},hiddenDie);
+ const h=replayCSSGroupedTier(hidden,{die:hiddenDie});
+ assert.equal(h.publicResults[0].hits,0);assert.equal(h.publicResults[0].collateralHit,true);assert.equal(h.publicResults[0].missileType,'F');
+ assert.equal(h.privateResults[0].hits,1);assert.equal(marked(h.states.b.css.apparentDamage),0);assert.ok(marked(h.states.b.real)>0);
+ assert.ok(h.publicResults[0].trace.every(x=>x.targetId!=='b'));
+ assert.ok(h.publicResults[0].trace.some(x=>x.targetId==='c'&&x.collateral));
+ const publicEvent=cssPublicEvents([{type:'css_grouped_fire',kind:'ballistic',turn:1,phase:'fire_resolution',attacks:h.publicResults}]);
+ assert.equal(publicEvent[0].attacks[0].missileType,'F');assert.equal(publicEvent[0].attacks[0].collateralHit,true);
 });
 
 import {expandBallisticSalvo,prepareBallisticCraftAttack,advanceBallisticCraftAttack} from '../shared/ballistic-craft-impact.mjs';
@@ -436,4 +446,20 @@ test('mixed ordinary missile and Flash fighter damage replays in order with save
  assert.equal(r.publicResults.length,2);
  assert.ok(r.states.flight.real.fighters.some(x=>x.damage||x.destroyed));
  assert.deepEqual(replayCSSGroupedTier(JSON.parse(JSON.stringify(tier)),{interactivePrivate:true}).states,r.states);
+});
+
+import {resolveCSSFlashMissile} from '../shared/chameleon-flash-journal.mjs';
+test('apparent-only Flash impact does not mark an ordinary third party',()=>{
+ const {source,target,ships}=setup(),ordinary=make('c','p2',target.q,target.facing,LIB),units=[...ships,ordinary];
+ const profile=shipBallisticProfile('class-s-missile-rack'),launch=commitBallisticLaunch({state:newBallisticLauncher({profile,loadout:{F:1}}),profile,turn:1,source,mountId:'rack-secret',orders:[{targetId:target.id,count:1,mode:'normal',missileType:'F'}],targets:[target],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+ const salvo={...launch.salvos[0],publicCSSId:'salvo-1-1'},args={salvo,source,target,units,turn:1};
+ const pair=compareBallisticShipCSS(args,1);
+ // Exercise the adjudication branch directly, independent of hull thresholds.
+ pair.actual.result.hits=0;pair.apparent.result.hits=1;
+ const states={b:target.private_state.trial.condition.damage,c:ordinary.private_state.trial.condition.damage};
+ let n=0;
+ const r=resolveCSSFlashMissile({ships:units,states,cssStates:{b:target.private_state.trial.chameleon},apparent:pair.apparent,actual:pair.actual,turn:1,progress:{public:[],private:{}},publicDie:()=>1+(n++%20),privateDie:()=>assert.fail('False-only hit cannot roll actual damage')});
+ assert.equal(r.visiblePhysicalCollateral,false);assert.deepEqual(r.states,states);
+ assert.ok(marked(r.cssStates.b.apparentDamage)>0);
+ assert.equal(r.privateOutcomes.length,0);assert.ok(r.publicOutcomes.every(o=>o.targetId==='b'));
 });

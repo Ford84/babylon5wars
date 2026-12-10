@@ -94,7 +94,7 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
   const expanded=new Map(targets.map(u=>[u.id,u]));
   for(const e of flashEntries){
    assertCSSFlashRecipients(e.args.units,{shipId:e.args.source.id,targetId:e.target.id},{missile:true});
-   if(e.target.kind==='fighter-flight')deferredPublic=true;
+   if(e.target.kind==='fighter-flight'||cssActive(e.target)&&flashRecipients(e.args.units,e.target).some(u=>!cssActive(u)))deferredPublic=true;
    for(const u of flashRecipients(e.args.units,e.target)){
     if(!isBallisticCraft(u)&&!u.private_state?.trial?.condition?.damage)fail('Missing Flash recipient damage record');
     if(isBallisticCraft(u)&&entries.some(other=>other!==e&&other.target.id===u.id&&other.args.salvo.missileType!=='F'))deferredPublic=true;
@@ -248,7 +248,7 @@ export function replayCSSGroupedTier(tier,{interactivePrivate=false,die=null}={}
    for(const [id,css] of Object.entries(result.cssStates))states[id].css=css;
    for(const [i,e] of result.exposures.entries())(states[e.targetId].exposures??=[]).push({...e,attackId:p.id+'-'+i});
    const salvoId=p.apparent.salvo.publicCSSId;
-   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber,...(salvoId?{salvoId,...(p.apparent.result.hits?{missileType:'F'}:{})}:{}),trace:result.publicOutcomes.flatMap(o=>o.trace)});
+   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber,...(salvoId?{salvoId,...(p.apparent.result.hits||result.visiblePhysicalCollateral?{missileType:'F'}:{}),...(result.visiblePhysicalCollateral?{collateralHit:true}:{})}:{}),trace:result.publicOutcomes.flatMap(o=>o.trace)});
    for(const o of result.privateOutcomes)privateResults.push({id:p.id,targetId:o.targetId,roll:p.actual.result.roll,hits:p.actual.result.hits,missileType:'F',collateral:o.collateral,flashJournal:clone(progress.private[o.targetId]??[]),trace:o.trace});
    if(disguise&&!p.actual.result.hits)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:0,trace:[]});
    continue;
