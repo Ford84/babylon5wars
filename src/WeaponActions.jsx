@@ -28,7 +28,12 @@ import {SYSTEMS,systemPowerForHull,effectiveCondition,labelSystem} from '../shar
 import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
 import {weaponReadiness} from '../shared/weapon-readiness.mjs';
 import {vorchanTargetingPreview,facingDirections,checkMountArc} from '../shared/weapon-targeting.mjs';
-export function Weapons(props){return isCapacitorHull(hullProfile(props.t.libraryId))?<VorlonWeapons {...props}/>:<ConventionalWeapons {...props}/>;}
+import {isPlanetCrackerHull} from '../shared/planet-cracker-beam.mjs';
+export function Weapons(props){return isPlanetCrackerHull(hullProfile(props.t.libraryId))?<PlanetCrackerWeapons {...props}/>:isCapacitorHull(hullProfile(props.t.libraryId))?<VorlonWeapons {...props}/>:<ConventionalWeapons {...props}/>;}
+function PlanetCrackerWeapons({ship,detail,send,busy}){
+ const option=detail.planetCrackerOptions?.find(x=>x.shipId===ship.id);
+ return <><h3>Planet-Cracker Beam</h3><p>Once per battle · No power, lock-on or attack roll required.</p>{option?.ready?<><p>Destroys eligible objects and units of either side in the four hexes directly ahead. Stellar bodies are unaffected.</p><p>Affected Hexes: {option.hexes.map(x=>x.q+','+x.r).join(' · ')}</p><button disabled={busy} onClick={()=>send({type:'fire',fire:{shots:[],planetCracker:true}})}>Commit Planet-Cracker Beam</button></>:<p>{option?.reason==='already-fired'?'Beam Expended':option?.reason==='scenario-recharge'?'Beam Ready Turn '+option.readyTurn:'Beam Unavailable'}</p>}<button className="secondary" disabled={busy} onClick={()=>send({type:'fire',fire:{shots:[]}})}>Hold Fire</button></>;
+}
 function VorlonWeapons({ship,t,turn,detail,send,busy}){
  const hull=hullProfile(t.libraryId),profiles=modernProfiles(hull),condition=effectiveCondition(t,turn),[orders,setOrders]=useState([]),[kind,setKind]=useState(profiles?.lightning?.length?'lightning':'discharge'),[role,setRole]=useState('offensive'),[prongs,setProngs]=useState([]),[mountId,setMount]=useState(''),[targetId,setTarget]=useState(''),[level,setLevel]=useState(1),[piercing,setPiercing]=useState(false);
  const targets=[...detail.ships,...(detail.fighterFlights??[]).filter(x=>x.status==='deployed'),...(detail.shuttles??[]).filter(x=>x.status==='deployed')].filter(x=>x.owner_id!==ship.owner_id&&!x.withdrawn&&!x.public_state?.condition?.shipDestroyed);

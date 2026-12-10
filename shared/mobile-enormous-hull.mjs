@@ -1,3 +1,4 @@
+import {reviewedPlanetKillerProfile} from './planet-killer-source-layout.mjs';
 // Import acceptance for the one reviewed mobile-enormous family currently
 // supported by the engine. A source record cannot opt into this class merely
 // by declaring class="enormous" or copying the mechanic ID.
@@ -8,6 +9,7 @@ const GARUT_SOURCES=Object.freeze({
 const SIDES=['forward','port','starboard','aft'];
 const has=(h,id)=>Array.isArray(h?.sourceMechanics)&&h.sourceMechanics.some(x=>x.id===id);
 export function reviewedMobileEnormousHull(h){
+ if(reviewedPlanetKillerProfile(h))return true;
  if(h?.class!=='enormous'||h.faction!=='Centauri Republic'||GARUT_SOURCES[h.id]!==h.source?.sha256)return false;
  if(h.limitedDeploymentPercent!==10||h.limitedDeploymentFamily!=='centauri-garut-v3-2e-s8')return false;
  if(!has(h,'enormous-ship-hull')||!has(h,'garut-structure-light-particle-hit'))return false;

@@ -143,7 +143,7 @@ export function applyVorchanStandardVolley({state,damage,plasma=false,matter=fal
  if(!state||!int(damage)||!int(adaptiveArmour)||!['forward','aft','port','starboard'].includes(incoming)||typeof plasma!=='boolean')throw new RangeError('Invalid volley');
  if(shieldChoice!==null)throw new RangeError('Vorchan SCS has no verified shield system');
  if(state.shipDestroyed)throw new RangeError('Ship already destroyed');
- const hull=hullProfile(state.libraryId),systems=new Map(hullSystems(state.libraryId).map(system=>[system.id,isStarbase(hull)?{...system,boxes:systemDamageCapacity(hull,system)}:{...system,armour:petalArmour(hull,state,system)}]));
+ const hull=hullProfile(state.libraryId),systems=new Map(hullSystems(state.libraryId).map(system=>[system.id,{...system,boxes:systemDamageCapacity(hull,system),armour:isStarbase(hull)?system.armour:petalArmour(hull,state,system)}]));
  const chart=hitCharts(state.libraryId);
  const advanced=hasFirstOneCapability(hull,'advancedArmour'),attackerHull=hullProfile(attacker?.libraryId??attacker?.public_state?.libraryId??attacker?.private_state?.trial?.libraryId),firstOneWeapon=weaponOrigin===null?isFirstOneWeapon(null,attackerProfile??attackerHull):weaponOrigin==='first-one';
  const armourContext={advanced,firstOneWeapon,weaponCategory};
@@ -214,7 +214,7 @@ export function vorchanPostTurnStructureLoss(state){
 
 export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourMultiplier=1,plasma=false,weaponCategory=null,attackerProfile=null,weaponOrigin=null}){
  if(!state||state.shipDestroyed||!int(damage,1)||!int(adaptiveArmour)||![1,2].includes(armourMultiplier))throw new RangeError('Invalid Flash volley');
- const next=structuredClone(state),hull=hullProfile(state.libraryId),systems=new Map(hullSystems(state.libraryId).map(s=>[s.id,isStarbase(hull)?{...s,boxes:systemDamageCapacity(hull,s)}:{...s,armour:petalArmour(hull,state,s)}])),s=systems.get(systemId),trace=[];
+ const next=structuredClone(state),hull=hullProfile(state.libraryId),systems=new Map(hullSystems(state.libraryId).map(s=>[s.id,{...s,boxes:systemDamageCapacity(hull,s),armour:isStarbase(hull)?s.armour:petalArmour(hull,state,s)}])),s=systems.get(systemId),trace=[];
  if(!s||!next.tracks[systemId]||next.tracks[systemId].marked>=s.boxes)throw new RangeError('Flash requires a surviving physical system');
  const advanced=hasFirstOneCapability(hull,'advancedArmour'),firstOneWeapon=weaponOrigin===null?isFirstOneWeapon(null,attackerProfile):weaponOrigin==='first-one';
  const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier,advanced,firstOneWeapon,weaponCategory});

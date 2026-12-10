@@ -1,3 +1,4 @@
+import {settlePlanetCrackerTier} from './planet-cracker-battle.mjs';
 import {finishCSSBurstCriticals} from './chameleon-burst-journal.mjs';
 import {shieldProjectionSnapshot} from './advanced-defences.mjs';
 import {finishCSSDefenceCriticals} from './chameleon-defences.mjs';
@@ -108,6 +109,7 @@ function checkVictory(s,die=rollDie){
 function startMovement(s,die=rollDie){return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
 function attackShips(s){const units=s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};const aegis=activeAegisTargets(x,s.turn,s.closeCombatEW?.[x.id]?.aegis?.assignments);t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets,...(Object.keys(aegis).length?{aegisTargets:aegis}:{})};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);return shieldProjectionSnapshot(units,s.turn,{terrain:s.scenario?.terrainType??s.mapEnvironment});}
 function endTurn(s,die){
+ settlePlanetCrackerTier(s);
  refreshPods(s);
  refreshGrapples(s);
 
@@ -241,7 +243,7 @@ function completeTurn(s,die=rollDie){
  for(const ship of s.ships.filter(x=>live(x,s.turn))){const t=trial(ship);const result=finishShipMissileTransfers(hullProfile(t.libraryId),t,s.turn,effectiveCondition(t,s.turn).destroyedSystems);ship.private_state.trial=result.trial;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
  resolveGravityAtTurnEnd(s);if(checkVictory(s,die))return;
- s.turn++;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}

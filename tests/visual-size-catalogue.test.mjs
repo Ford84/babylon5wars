@@ -7,7 +7,7 @@ import {shipDisplayName} from '../shared/ship-races.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
 import {hullModel,fighterModel,SMALL_CRAFT_ASSETS,SHOWCASE_MODELS,PREPARED_SHIP_MODELS,activeFighterSlots,glbPreviewExtent,showcaseFormation,tacticalHullModel,tacticalFighterModel} from '../shared/ship-assets.mjs';
 test('visual size targets retain the agreed linear proportions',()=>{
- for(const [id,percent,map,preview] of [['fighter',10,1.75,3.5],['shuttle',15,2.625,5.25],['patrol',20,3.5,7],['destroyer',30,5.25,10.5],['frigate',40,7,14],['lightCruiser',60,10.5,21],['cruiser',80,14,28],['heavyCruiser',100,17.5,35],['battlecruiser',125,21.875,43.75],['battleship',150,26.25,52.5],['superheavy',175,30.625,61.25]])assert.deepEqual([STANDARD_VISUAL_SIZES[id].percent,STANDARD_VISUAL_SIZES[id].mapSize,STANDARD_VISUAL_SIZES[id].previewSize],[percent,map,preview]);
+ for(const [id,percent,map,preview] of [['fighter',10,1.75,3.5],['shuttle',15,2.625,5.25],['patrol',20,3.5,7],['destroyer',30,5.25,10.5],['frigate',40,7,14],['lightCruiser',60,10.5,21],['cruiser',80,14,28],['heavyCruiser',100,17.5,35],['battlecruiser',125,21.875,43.75],['battleship',150,26.25,52.5],['superheavy',175,30.625,61.25],['planetKiller',250,43.75,87.5]])assert.deepEqual([STANDARD_VISUAL_SIZES[id].percent,STANDARD_VISUAL_SIZES[id].mapSize,STANDARD_VISUAL_SIZES[id].previewSize],[percent,map,preview]);
  for(const key of Object.values(VISUAL_HULL_FAMILIES))assert.ok(STANDARD_VISUAL_SIZES[key],key);
 });
 test('registered hull catalogue assigns every current hull and preserves variants',()=>{
@@ -96,6 +96,13 @@ test('every mobile category receives exactly 1.25x for Shadow and Vorlon, not hy
  assert.equal(closed.mapSize,4.375);assert.equal(open.mapSize,closed.mapSize);assert.equal(open.previewSize,closed.previewSize);
 });
 
-test('model-deferred Vorlon Strike Cruiser uses the standard cruiser category and First One multiplier',()=>{
- const h=HULL_PROFILES.find(x=>x.id==='vorlon-strike-cruiser-v1-2e-wa');assert.ok(h?.modelDeferred);const m=hullModel(h.id);assert.equal(m.format,'token');assert.equal(m.visualSizeCategory,'cruiser');assert.equal(m.mapSize,17.5);assert.equal(m.previewSize,35);
+test('Vorlon Strike Cruiser retains cruiser size despite using the single Heavy Fighter mesh',()=>{
+ const h=HULL_PROFILES.find(x=>x.id==='vorlon-strike-cruiser-v1-2e-wa');assert.equal(h?.modelDeferred,false);const m=hullModel(h.id);assert.equal(m.format,'glb-gzip');assert.equal(m.url,'/models/ships/vorlon-heavy-fighter.glb.gz');assert.equal(m.formation,undefined);assert.equal(m.visualSizeCategory,'cruiser');assert.equal(m.mapSize,17.5);assert.equal(m.previewSize,35);
+});
+
+test('Planet-Killer uses the dedicated owner-approved 250% category with Vorlon scaling',()=>{
+ const id='vorlon-planet-killer-v2-2e-sf',m=hullModel(id);
+ assert.equal(m.visualSizeCategory,'planetKiller');assert.equal(m.mapSize,54.6875);assert.equal(m.previewSize,109.375);assert.ok(m.mapSize>FIRST_ONE_VISUAL_SIZES.superheavy.mapSize);
+ assert.equal(SHOWCASE_MODELS.find(x=>x.id===id).mapSize,m.mapSize);assert.equal(PREPARED_SHIP_MODELS.find(x=>x.id==='vorlon-planet-killer').mapSize,m.mapSize);
+ assert.ok(m.mapSize>hullModel('vorlon-dreadnought-v2-2e-sf').mapSize);
 });

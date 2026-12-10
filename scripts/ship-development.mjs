@@ -1,3 +1,4 @@
+import {reviewedPlanetKillerProfile,planetKillerSpecialMount} from '../shared/planet-killer-source-layout.mjs';
 // A source-first development path: unimplemented rules are never turned into
 // executable placeholder weapons. Preserve source and editable artwork locally.
 import {readFile,writeFile,rename,unlink,readdir} from 'node:fs/promises';
@@ -41,7 +42,7 @@ export function developmentPlan(raw,{existing=HULL_PROFILES}={}){
   const old=items.get(key);if(old){old.affected=[...new Set([...old.affected,...affected])];if(sourceReference)old.sourceReference=sourceReference;return;}
   items.set(key,{key,kind,id,status,message,affected:[...new Set(affected)],sourceReference:sourceReference??raw.source?.publication??null});
  };
- for(const w of list(raw.weapons))if(!hasWeapon(w.id))add('weapon:'+w.id,'weapon',w.id,STAGED_WEAPON_CATALOG[w.id]?'Promote source-reviewed weapon only after implementing its blocked mechanics':'Add source-backed weapon card, executable modes and behaviour',list(raw.weaponMounts).filter(m=>m.weaponId===w.id).map(m=>m.id));
+ for(const w of list(raw.weapons))if(!hasWeapon(w.id)&&!(w.id==='planet-cracker-beam'&&reviewedPlanetKillerProfile(raw)))add('weapon:'+w.id,'weapon',w.id,STAGED_WEAPON_CATALOG[w.id]?'Promote source-reviewed weapon only after implementing its blocked mechanics':'Add source-backed weapon card, executable modes and behaviour',list(raw.weaponMounts).filter(m=>m.weaponId===w.id).map(m=>m.id));
  for(const s of list(raw.scs?.systems))if(!IMPORT_SYSTEM_KINDS.has(s.kind))add('system:'+s.kind,'system',s.kind,'Implement power, damage, critical and phase behaviour for equipment',[s.id]);
  for(const f of coverage.findings){
   if(f.status==='supported')continue;

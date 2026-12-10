@@ -198,32 +198,33 @@ import source195 from "./ships/vorlon/vorlon-light-carrier-v2-2e-sf.mjs";
 import source196 from "./ships/vorlon/vorlon-heavy-destroyer-v1-2e-wa.mjs";
 import source197 from "./ships/vorlon/vorlon-strike-cruiser-v1-2e-wa.mjs";
 import source198 from "./ships/centauri/centauri-dargan-v2-2e-sf.mjs";
-import source199 from "./ships/centauri/centauri-falassa-v1-2e-v6.mjs";
-import source200 from "./ships/centauri/centauri-tacit-v3-2e-wcr.mjs";
-import source201 from "./ships/centauri/centauri-tacit-v3-2e-wcr-1990.mjs";
-import source202 from "./ships/centauri/centauri-taras-v1-2e-v6.mjs";
-import source203 from "./ships/centauri/centauri-celerian-v4-2e-wcr.mjs";
-import source204 from "./ships/centauri/centauri-celerian-v4-2e-wcr-1975.mjs";
-import source205 from "./ships/centauri/centauri-celerian-v4-2e-wcr-2007.mjs";
-import source206 from "./ships/centauri/centauri-kasta-v3-2e-wcr.mjs";
-import source207 from "./ships/centauri/centauri-kasta-v3-2e-wcr-2007.mjs";
-import source208 from "./ships/centauri/centauri-nalor-v3-2e-wcr.mjs";
-import source209 from "./ships/centauri/centauri-nalor-v3-2e-wcr-1975.mjs";
-import source210 from "./ships/centauri/centauri-optine-v3-2e-wcr.mjs";
-import source211 from "./ships/centauri/centauri-optine-v3-2e-wcr-1966.mjs";
-import source212 from "./ships/centauri/centauri-optine-v3-2e-wcr-2005.mjs";
-import source213 from "./ships/centauri/centauri-valtor-v3-2e-wcr.mjs";
-import source214 from "./ships/centauri/centauri-valtor-v3-2e-wcr-1966.mjs";
-import source215 from "./ships/centauri/centauri-aurillia-v1-2e-v6.mjs";
-import source216 from "./ships/centauri/centauri-aurillia-v1-2e-v6-1985.mjs";
-import source217 from "./ships/centauri/centauri-aurillia-v1-2e-v6-2010.mjs";
-import source218 from "./ships/centauri/centauri-centaurum-v2-2e-wcr.mjs";
-import source219 from "./ships/centauri/centauri-centaurum-v2-2e-wcr-2005.mjs";
-import source220 from "./ships/centauri/centauri-sakar-v3-2e-wcr.mjs";
-import source221 from "./ships/centauri/centauri-sakar-v3-2e-wcr-1980.mjs";
-import source222 from "./ships/centauri/centauri-talvan-v2-2e-wcr.mjs";
-import source223 from "./ships/centauri/centauri-talvan-v2-2e-wcr-1990.mjs";
-import source224 from "./ships/centauri/centauri-talvan-v2-2e-wcr-2006.mjs";
+import source199 from "./ships/vorlon/vorlon-planet-killer-v2-2e-sf.mjs";
+import source200 from "./ships/centauri/centauri-falassa-v1-2e-v6.mjs";
+import source201 from "./ships/centauri/centauri-tacit-v3-2e-wcr.mjs";
+import source202 from "./ships/centauri/centauri-tacit-v3-2e-wcr-1990.mjs";
+import source203 from "./ships/centauri/centauri-taras-v1-2e-v6.mjs";
+import source204 from "./ships/centauri/centauri-celerian-v4-2e-wcr.mjs";
+import source205 from "./ships/centauri/centauri-celerian-v4-2e-wcr-1975.mjs";
+import source206 from "./ships/centauri/centauri-celerian-v4-2e-wcr-2007.mjs";
+import source207 from "./ships/centauri/centauri-kasta-v3-2e-wcr.mjs";
+import source208 from "./ships/centauri/centauri-kasta-v3-2e-wcr-2007.mjs";
+import source209 from "./ships/centauri/centauri-nalor-v3-2e-wcr.mjs";
+import source210 from "./ships/centauri/centauri-nalor-v3-2e-wcr-1975.mjs";
+import source211 from "./ships/centauri/centauri-optine-v3-2e-wcr.mjs";
+import source212 from "./ships/centauri/centauri-optine-v3-2e-wcr-1966.mjs";
+import source213 from "./ships/centauri/centauri-optine-v3-2e-wcr-2005.mjs";
+import source214 from "./ships/centauri/centauri-valtor-v3-2e-wcr.mjs";
+import source215 from "./ships/centauri/centauri-valtor-v3-2e-wcr-1966.mjs";
+import source216 from "./ships/centauri/centauri-aurillia-v1-2e-v6.mjs";
+import source217 from "./ships/centauri/centauri-aurillia-v1-2e-v6-1985.mjs";
+import source218 from "./ships/centauri/centauri-aurillia-v1-2e-v6-2010.mjs";
+import source219 from "./ships/centauri/centauri-centaurum-v2-2e-wcr.mjs";
+import source220 from "./ships/centauri/centauri-centaurum-v2-2e-wcr-2005.mjs";
+import source221 from "./ships/centauri/centauri-sakar-v3-2e-wcr.mjs";
+import source222 from "./ships/centauri/centauri-sakar-v3-2e-wcr-1980.mjs";
+import source223 from "./ships/centauri/centauri-talvan-v2-2e-wcr.mjs";
+import source224 from "./ships/centauri/centauri-talvan-v2-2e-wcr-1990.mjs";
+import source225 from "./ships/centauri/centauri-talvan-v2-2e-wcr-2006.mjs";
 import {shipWeapon} from "./weapon-catalog.mjs";
 import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
@@ -426,6 +427,7 @@ export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/vorlon/vorlon-heavy-destroyer-v1-2e-wa.mjs",
   "./ships/vorlon/vorlon-strike-cruiser-v1-2e-wa.mjs",
   "./ships/centauri/centauri-dargan-v2-2e-sf.mjs",
+  "./ships/vorlon/vorlon-planet-killer-v2-2e-sf.mjs",
   "./ships/centauri/centauri-falassa-v1-2e-v6.mjs",
   "./ships/centauri/centauri-tacit-v3-2e-wcr.mjs",
   "./ships/centauri/centauri-tacit-v3-2e-wcr-1990.mjs",
@@ -453,6 +455,6 @@ export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/centauri/centauri-talvan-v2-2e-wcr-1990.mjs",
   "./ships/centauri/centauri-talvan-v2-2e-wcr-2006.mjs"
 ]);
-export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69,source70,source71,source72,source73,source74,source75,source76,source77,source78,source79,source80,source81,source82,source83,source84,source85,source86,source87,source88,source89,source90,source91,source92,source93,source94,source95,source96,source97,source98,source99,source100,source101,source102,source103,source104,source105,source106,source107,source108,source109,source110,source111,source112,source113,source114,source115,source116,source117,source118,source119,source120,source121,source122,source123,source124,source125,source126,source127,source128,source129,source130,source131,source132,source133,source134,source135,source136,source137,source138,source139,source140,source141,source142,source143,source144,source145,source146,source147,source148,source149,source150,source151,source152,source153,source154,source155,source156,source157,source158,source159,source160,source161,source162,source163,source164,source165,source166,source167,source168,source169,source170,source171,source172,source173,source174,source175,source176,source177,source178,source179,source180,source181,source182,source183,source184,source185,source186,source187,source188,source189,source190,source191,source192,source193,source194,source195,source196,source197,source198,source199,source200,source201,source202,source203,source204,source205,source206,source207,source208,source209,source210,source211,source212,source213,source214,source215,source216,source217,source218,source219,source220,source221,source222,source223,source224].flat());
+export const IMPORTED_SHIP_DEFINITIONS=Object.freeze([source0,source1,source2,source3,source4,source5,source6,source7,source8,source9,source10,source11,source12,source13,source14,source15,source16,source17,source18,source19,source20,source21,source22,source23,source24,source25,source26,source27,source28,source29,source30,source31,source32,source33,source34,source35,source36,source37,source38,source39,source40,source41,source42,source43,source44,source45,source46,source47,source48,source49,source50,source51,source52,source53,source54,source55,source56,source57,source58,source59,source60,source61,source62,source63,source64,source65,source66,source67,source68,source69,source70,source71,source72,source73,source74,source75,source76,source77,source78,source79,source80,source81,source82,source83,source84,source85,source86,source87,source88,source89,source90,source91,source92,source93,source94,source95,source96,source97,source98,source99,source100,source101,source102,source103,source104,source105,source106,source107,source108,source109,source110,source111,source112,source113,source114,source115,source116,source117,source118,source119,source120,source121,source122,source123,source124,source125,source126,source127,source128,source129,source130,source131,source132,source133,source134,source135,source136,source137,source138,source139,source140,source141,source142,source143,source144,source145,source146,source147,source148,source149,source150,source151,source152,source153,source154,source155,source156,source157,source158,source159,source160,source161,source162,source163,source164,source165,source166,source167,source168,source169,source170,source171,source172,source173,source174,source175,source176,source177,source178,source179,source180,source181,source182,source183,source184,source185,source186,source187,source188,source189,source190,source191,source192,source193,source194,source195,source196,source197,source198,source199,source200,source201,source202,source203,source204,source205,source206,source207,source208,source209,source210,source211,source212,source213,source214,source215,source216,source217,source218,source219,source220,source221,source222,source223,source224,source225].flat());
 export const IMPORTED_SHIP_SOURCES=Object.freeze(IMPORTED_SHIP_DEFINITIONS.map(h=>projectImportedActivation(h)));
 export const IMPORTED_SHIPS=Object.freeze(IMPORTED_SHIP_SOURCES.map(h=>({...h,weapons:h.weapons.map(w=>shipWeapon(w.id,w.mounts))})));

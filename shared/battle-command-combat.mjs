@@ -1,3 +1,5 @@
+import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
+import {planetCrackerDeclaration} from './planet-cracker-battle.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {prepareModernFire,settleModernDefence} from './vorlon-combat-bridge.mjs';
 import {modernInterceptable} from './vorlon-modern-weapons.mjs';
@@ -43,7 +45,12 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   const x=activeFighterFlights(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!x||s.locks[playerId])fail('Fighter combat pivot unavailable');Object.assign(x,fighterCombatPivot(x,command.steps));record(s,'fighter_combat_pivot',{flightId:x.id,facing:x.facing,thrustSpent:x.thrustUsed});
  }else if(command.type==='shuttle-combat-pivot'&&s.phase==='fire_commit'&&s.operations){
   const x=activeShuttles(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!x||tractorTargetLink(s,x.id)||isCombatFlyer(x)||podCannotCombatPivot(x)||x.podAttachment||![-1,1].includes(command.direction)||x.movement.spent+3>shuttleEffectiveThrust(x))fail('Insufficient Shuttle Thrust For Combat Pivot');x.facing=(x.facing+command.direction+6)%6;x.movement.spent+=3;record(s,'shuttle_combat_pivot',{shipId:x.id,facing:x.facing,thrustSpent:x.movement.spent});
+ }else if(command.type==='fire'&&s.phase==='fire_commit'&&isPlanetCrackerHull(hullProfile(t.libraryId))){
+  const fire=planetCrackerDeclaration(s,playerId,ship,command);
+  s.declarations.push({playerId,fire});lock();record(s,'fire_committed',{playerId});
+  if(members(s).every(p=>s.locks[p])){for(const u of s.ships)revealForObservedGuns(s,u,s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.shipId===u.id&&x.role==='offensive')),hullProfile);next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
  }else if(command.type==='fire'&&s.phase==='fire_commit'){
+  if(command.fire?.planetCracker!==undefined)fail('Only a reviewed scenario Planet-Killer can declare the Planet-Cracker Beam');
   const ships=attackShips(s),modern=isCapacitorHull(hullProfile(t.libraryId));
   if(!modern&&command.fire?.vorlonOrders!==undefined)fail('Only a verified Vorlon hull may declare modern shots');
   if(modern&&(!Array.isArray(command.fire?.shots)||command.fire.shots.length))fail('Use modern Vorlon orders, not conventional gun declarations');

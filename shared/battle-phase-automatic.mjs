@@ -1,3 +1,5 @@
+import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
+import {planetCrackerAvailable} from './planet-cracker-battle.mjs';
 import {fighterAdaptiveOptionsForOwner} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,graviticEmitterOnline,commitShieldProjectors} from './gravitic-shields.mjs';
 import {cssAdaptiveDecisionRequired,apparentAdaptiveArmour,commitCSSAdaptiveEW} from './chameleon-defences.mjs';
@@ -130,7 +132,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
    for(const ship of ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){
     const enemies=ships.filter(x=>x.owner_id!==ship.owner_id&&(['shuttle','fighter-flight'].includes(x.kind)||live(x,s.turn)));
     const hull=hullProfile(trial(ship).libraryId);
-    const any=hull.powerModel==='capacitor'?modernFireAvailable(ship,s.turn):hull.weaponMounts.some(m=>{
+    const any=isPlanetCrackerHull(hull)?planetCrackerAvailable(s,ship):hull.powerModel==='capacitor'?modernFireAvailable(ship,s.turn):hull.weaponMounts.some(m=>{
      if(ballisticProfile(m.weaponId)||['gravity-net','pulsar-mine'].includes(m.weaponId))return false;
      const w=hull.weapons.find(w=>w.id===m.weaponId),a=trial(ship).advancedSystems?.sustained?.[m.id];
      const ordinary=Array.from({length:independentGunCount(m.weaponId)},(_,i)=>i+1).some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:w.firingOptions.length>1?Math.min(...w.firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[enemy.id]??null}).allowed);

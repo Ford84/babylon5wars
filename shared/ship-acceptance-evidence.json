@@ -2564,6 +2564,18 @@
         "editable": "9ddfc8d91a4bdc9873491d8ac2bfbd59f84a5ce84ab90e74fcfacf6504da388d"
       }
     },
+    "vorlon-planet-killer-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "vorlon-planet-killer-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "5892dd5df9f4b4b6eb2084d06f03c3dcb2be8538a2a34737d43cbe0a40dc2a41",
+      "sourceReview": "Compared original Version 2: 2E/SF p1 to the import record and editable/static vector art. Confirmed printed Ancient, N/A, 1200 ram, 18 acceleration/deceleration, 3x speed turn cost/delay, -10 initiative, 26 (20) defence, 10/1 efficiency, jump 8, six shields, adaptive armour 6/3/4, 36 engine, 14 sensors, repair 12, 100 capacitor cells/recharge 10, six 12-box shuttles. Independently matched 1237 standalone system rectangles and 72 shuttle rectangles with PDF vector extraction, one capacitor cell confirmed by surrounding printed lines; 60 ten-point cells, 1128 structure points. Compared shield glyphs and five directional d20 tables. Beam is a forward row only, printed 96 power notation retained but no capacitor charge or generic fire per Compendium p89. Source review compared original diagram with exact project-font path-rendered static SVG; live SVG uses original glyph coordinates and exact six font families through pinned converter. Application typography and scenario battle acceptance remain CI/stage 5 checks. Existing registered model reused unchanged; its standard 14/28 fallback display scale and zero rotation are provisional pending tactical scale review in stage 4. User-directed game valuation: 0 fleet construction points, not a printed price; original N/A remains in source and SCS. Explicit Planet-Cracker scenario still required at battle start.",
+      "recordSha256": "71776a2b1243852f80c2f0fcf0774e0f88b51e9416e37df8bbb503a3fbec8447",
+      "assets": {
+        "schematic": "5aa4585fa7d64ca5be9efbab8595e085e72b5c68e0c6f7226a753e69f54118ee",
+        "editable": "20f21ae7d7bbefdfafe2e4122bbaec2fbc9e6ae64583873e55f53ef978e2eb2e"
+      }
+    },
     "centauri-falassa-v1-2e-v6": {
       "approvalMode": "source-reviewed",
       "hullId": "centauri-falassa-v1-2e-v6",

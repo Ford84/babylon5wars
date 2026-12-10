@@ -24,7 +24,7 @@ import {combatFlyerTargeting} from '../shared/flyer-fire.mjs';
 import {jammerBlocksLink} from '../shared/advanced-defences.mjs';
 import {vorchanTargetingPreview,resolveToHit} from '../shared/weapon-targeting.mjs';
 
-const playable=BUILTIN_SHIP_CATALOG.filter(h=>h.selectable&&h.automaticCombatReady);
+const playable=BUILTIN_SHIP_CATALOG.filter(h=>h.selectable&&h.automaticCombatReady&&!h.scenarioOnly);
 const players=[{user_id:'p1'},{user_id:'p2'}];
 const units=s=>[...s.ships,...activeShuttles(s).map(shuttleCombatUnit),...activeFighterFlights(s)].map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]??{}}));
 const roundTrip=s=>JSON.parse(JSON.stringify(s));
@@ -65,6 +65,7 @@ const requestedHull=requestedId?BUILTIN_SHIP_CATALOG.find(h=>h.id===requestedId)
 if(requestedId)assert.ok(requestedHull,'Unknown requested acceptance hull '+requestedId);
 const acceptanceHulls=[...new Map([...playable,...(candidate&&!playable.includes(candidate)?[candidate]:[]),...stagedHistorical,...stagedCommand,...stagedMinbari,...(requestedHull?[requestedHull]:[])].map(h=>[h.id,h])).values()];
 for(const h of acceptanceHulls)test((h.chameleonSensors?'Complete private automatic turn and revelation: ':'Complete guided battle acceptance: ')+h.id,t=>{
+ if(h.scenarioOnly){assert.fail('This hull requires explicit scenario acceptance; ordinary guided acceptance does not apply. See planet-killer-registration.test.mjs for Stage 3 registration.');}
  if(h.chameleonSensors){t.diagnostic(JSON.stringify(assertDarganPrivateAcceptance(h.id)));return;}
  // Single hull against a non-unique cruiser. The enemy withdraws by legal
  // normal movement on turn three; no state, phase or winner is injected.
