@@ -82,7 +82,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   // Guided fire still rolls its committed attack after earlier casualties,
   // but does not generate damage dice against an eliminated target. Check
   // both ship and flight exhaustion before reading the damage journal.
-  if(!shot.pulseStack&&(states[target.id].shipDestroyed||target.kind==='fighter-flight'&&!fighterFlightStatus(states[target.id]).activeCount)){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue}
+  if(!shot.pulseStack&&(states[target.id].shipDestroyed||target.kind==='fighter-flight'&&(!fighterFlightStatus(states[target.id]).activeCount||shot.slicerFighterSlot!==undefined&&!fighterFlightStatus(states[target.id]).activeSlots.includes(shot.slicerFighterSlot)))){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue}
   const direction=shot.collateralAspect??facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]});
   const choice=defenderChoices[shot.id]||{};
   const incoming=direction.requiresChoice?choice.incoming:direction.direction;

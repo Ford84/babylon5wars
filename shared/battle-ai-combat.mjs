@@ -1,3 +1,4 @@
+import {isLightSlicer,slicerCharge} from './shadow-slicer.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {aiRolePreferences} from './battle-ai-roles.mjs';
 import {aiVorlonFire} from './battle-ai-vorlon.mjs';
@@ -98,7 +99,7 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
    for(const mode of modes){
     const weapon=weaponForMode(card,mode);
     if(defensiveOnly(weapon)||o.terrainType==='nebula'&&weapon.class==='Electromagnetic'&&!isFirstOneTechnology(hull))continue;
-    const rates=variableRate(weapon)?[...new Set(weapon.firingOptions.map(x=>x.turns))].sort((a,b)=>b-a):[null];
+    const rates=isLightSlicer(weapon)?[slicerCharge(trial.weaponReadiness[mount.id][gun],o.turn)].filter(Boolean):variableRate(weapon)?[...new Set(weapon.firingOptions.map(x=>x.turns))].sort((a,b)=>b-a):[null];
     for(const rate of rates){
      const readiness=weaponReadiness({trial,mountId:mount.id,gun,turn:o.turn,mode,rateOfFireTurns:rate});
      if(!readiness.ready)continue;

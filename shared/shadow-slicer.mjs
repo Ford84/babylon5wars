@@ -9,7 +9,7 @@ export function slicerCharge(history,turn){
 
 export function slicerFormula(turns,dice){
  const count=budgets[turns];
- if(!count||!Number.isSafeInteger(dice)||dice<1||dice>count)throw new RangeError('Invalid slicer segment dice');
+ if(!Number.isSafeInteger(turns)||!count||!Number.isSafeInteger(dice)||dice<1||dice>count)throw new RangeError('Invalid slicer segment dice');
  return {count:dice,sides:10,bonus:dice,perHex:0};
 }
 
