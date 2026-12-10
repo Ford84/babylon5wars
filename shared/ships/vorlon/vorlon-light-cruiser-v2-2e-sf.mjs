@@ -54,7 +54,7 @@ export default {
  "vorlonWeaponProfile": "lightCruiser",
  "importContractVersion": 2,
  "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":27,"damageBoxCount":603,"mountCount":4,"sourceReviewed":false,"readyForCombat":false},
- "modelUrl": "/models/ships/vorlon-heavy-cruiser.glb.gz",
+ "modelUrl": "/models/ships/vorlon-light-cruiser.glb.gz",
  "modelFormat": "glb-gzip",
  "modelConfig": {"mapSize":9.8,"previewSize":19.6,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
  "reuseModel": true
