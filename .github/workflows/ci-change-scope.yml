@@ -20,6 +20,9 @@ on:
       desktop_scopes:
         description: 'Comma-separated native desktop test domains'
         value: ${{ jobs.scope.outputs.desktop_scopes }}
+      specialists:
+        description: 'JSON list of required unique specialist jobs'
+        value: ${{ jobs.scope.outputs.specialists }}
       designer:
         description: 'Whether Designer-specific verification is needed'
         value: ${{ jobs.scope.outputs.designer }}
@@ -38,6 +41,7 @@ jobs:
       browser: ${{ steps.scope.outputs.browser }}
       converter: ${{ steps.scope.outputs.converter }}
       designer: ${{ steps.scope.outputs.designer }}
+      specialists: ${{ steps.scope.outputs.specialists }}
       desktop: ${{ steps.scope.outputs.desktop }}
       desktop_scopes: ${{ steps.scope.outputs.desktop_scopes }}
     steps:
@@ -56,4 +60,4 @@ jobs:
         run: |
           plan=$(node scripts/ci-plan.mjs "$BASE" "$EVENT")
           echo "$plan"
-          PLAN="$plan" node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(process.env.PLAN); if(!["full","fast","activation","documentation"].includes(p.mode)||!Array.isArray(p.groups)||!Array.isArray(p.desktopScopes)||p.desktopScopes.some(s=>!["dismissal","showcase","map"].includes(s))||typeof p.converter!=="boolean"||typeof p.designer!=="boolean"||typeof p.route!=="string")throw Error("Invalid CI plan"); fs.appendFileSync(process.env.GITHUB_OUTPUT,["mode="+p.mode,"route="+p.route,"matrix="+JSON.stringify(p.groups.length?p.groups:["none"]),"browser="+Boolean(p.groups.length),"converter="+p.converter,"designer="+p.designer,"desktop="+Boolean(p.desktopScopes.length),"desktop_scopes="+p.desktopScopes.join(",")].join("\n")+"\n");'
+          PLAN="$plan" node --input-type=module -e 'import fs from "node:fs"; import {SPECIALIST_JOBS} from "./scripts/ci-specialists.mjs"; const p=JSON.parse(process.env.PLAN); if(!["full","fast","activation","documentation"].includes(p.mode)||!Array.isArray(p.groups)||!Array.isArray(p.specialists?.jobs)||p.specialists.jobs.some(s=>!SPECIALIST_JOBS.includes(s))||new Set(p.specialists.jobs).size!==p.specialists.jobs.length||!Array.isArray(p.desktopScopes)||p.desktopScopes.some(s=>!["dismissal","showcase","map"].includes(s))||typeof p.converter!=="boolean"||typeof p.designer!=="boolean"||typeof p.route!=="string")throw Error("Invalid CI plan"); fs.appendFileSync(process.env.GITHUB_OUTPUT,["mode="+p.mode,"route="+p.route,"matrix="+JSON.stringify(p.groups.length?p.groups:["none"]),"browser="+Boolean(p.groups.length),"converter="+p.converter,"designer="+p.designer,"specialists="+JSON.stringify(p.specialists.jobs),"desktop="+Boolean(p.desktopScopes.length),"desktop_scopes="+p.desktopScopes.join(",")].join("\n")+"\n");'

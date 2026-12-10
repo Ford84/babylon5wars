@@ -5462,7 +5462,24 @@
   "scsImage": "/images/centauri-dargan-v2-2e-sf-v1-schematic.svg",
   "selectable": false,
   "automaticCombatReady": false,
-  "modelDeferred": true,
+  "modelDeferred": false,
+  "modelUrl": "/models/ships/centauri-dargan.glb.gz",
+  "modelFormat": "glb-gzip",
+  "reuseModel": true,
+  "modelConfig": {
+    "mapSize": 14,
+    "previewSize": 28,
+    "mapRotation": [
+      0,
+      0,
+      0
+    ],
+    "previewRotation": [
+      0,
+      0,
+      0
+    ]
+  },
   "sourceMechanics": [
     {
       "id": "chameleon-sensor-suite",

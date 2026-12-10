@@ -1,10 +1,5 @@
 name: Maintenance full-game verification
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'docs/maintenance/regression-reconciliation-20261209.md'
-      - '.github/workflows/maintenance-regression.yml'
   workflow_dispatch:
 permissions:
   contents: read
