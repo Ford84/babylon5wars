@@ -14,7 +14,7 @@ import {hullProfile} from '../shared/hull-registry.mjs';
 export {SHOWCASE_MODELS};
 const showcaseRaces=SHIP_RACES.filter(r=>SHOWCASE_MODELS.some(m=>shipRaceId(m)===r.id));
 function ModelViewport({ model, paused = false, canTogglePetals = false, onTogglePetals }) {
-  const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused), zoomRef = useRef(null), cameraState = useRef(null);
+  const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused), zoomRef = useRef(null), cameraState = useRef({});
   useLayoutEffect(()=>{pausedRef.current=paused;playback.current?.(paused);},[paused]);
   const [status, setStatus] = useState('Loading model…');
 
@@ -37,6 +37,8 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x071328);
     const commonScale=!!model.visualSizeCategory;
+    const cameraMode=commonScale?'orthographic':'perspective';
+    host.dataset.cameraProjection=cameraMode;
     const camera=commonScale?new THREE.OrthographicCamera(-36,36,36,-36,.1,1000):new THREE.PerspectiveCamera(38,1,.1,1000);
     camera.position.set(34, 25, 42);
     scene.add(new THREE.HemisphereLight(0xd8e7ff, 0x25213b, 2.2));
@@ -64,7 +66,7 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
     if(commonScale){controls.minZoom=.4;controls.maxZoom=12;}
     controls.target.set(0, 0, 0);
     const initialDistance=camera.position.distanceTo(controls.target);
-    if(cameraState.current){const saved=cameraState.current;camera.position.copy(saved.position);controls.target.copy(saved.target);camera.zoom=saved.zoom;camera.updateProjectionMatrix();controls.update();}
+    if(cameraState.current[cameraMode]){const saved=cameraState.current[cameraMode];camera.position.copy(saved.position);controls.target.copy(saved.target);camera.zoom=saved.zoom;camera.updateProjectionMatrix();controls.update();}
     const reportZoom=()=>{const value=(commonScale?camera.zoom:initialDistance/camera.position.distanceTo(controls.target)).toFixed(5);if(host.dataset.cameraZoom!==value)host.dataset.cameraZoom=value;};
     const zoom=factor=>{
       if(!alive||pausedRef.current)return;
@@ -153,7 +155,7 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
       });
 
     return () => {
-      cameraState.current={position:camera.position.clone(),target:controls.target.clone(),zoom:camera.zoom};
+      cameraState.current[cameraMode]={position:camera.position.clone(),target:controls.target.clone(),zoom:camera.zoom};
       alive = false;
       if(frame !== null) cancelAnimationFrame(frame);
       playback.current = null;
@@ -220,7 +222,7 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
       </div>
       {scsOpen&&sheet&&<ShowcaseSheet key={sheet.id} sheet={sheet} openerRef={scsOpener} onClose={()=>setScsOpen(false)}/>}
       {previewHull?.source?.publicationStatus==='official-published'&&!previewHull.automaticCombatReady&&<p className="hint">Official AoG Ship · Model And SCS Preview · Battle Activation Pending</p>}
-      {open && <ModelViewport key={model.id} model={displayModel} paused={scsOpen} canTogglePetals={!!openPetalModel} onTogglePetals={()=>setPetalsOpen(value=>!value)} />}
+      {open && <ModelViewport model={displayModel} paused={scsOpen} canTogglePetals={!!openPetalModel} onTogglePetals={()=>setPetalsOpen(value=>!value)} />}
       {/* Original model attribution retained in docs/MODEL_ATTRIBUTION.md. */}
     </section>
   );

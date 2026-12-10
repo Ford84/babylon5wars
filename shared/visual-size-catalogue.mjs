@@ -333,7 +333,8 @@ const assetGroups={
     "shadow-patrol-cruiser"
   ],
   "cruiser": [
-    "shadow-cruiser"
+    "shadow-cruiser",
+    "shadow-double-cruiser"
   ],
   "battlecruiser": [
     "shadow-battle-cruiser"
