@@ -57,9 +57,10 @@ export function declareShadowHalfPhase(s,u,ids){
 export function reconcileShadowRescueDestruction(s){
  for(const u of s.ships){
   const d=damage(u),r=d.shadowRescue;
-  if(r?.role!=='rescuer'||phaseMode(d,s.turn)!=='out'||!d.shipDestroyed)continue;
+  if(r?.role!=='rescuer')continue;
   const partner=s.ships.find(x=>x.id===r.partnerId);
-  if(partner&&!damage(partner).shipDestroyed){damage(partner).shipDestroyed=true;record(s,'shadow_rescue_destroyed',{shipId:u.id,targetId:partner.id});}
+  if(phaseMode(d,s.turn)==='out'&&d.shipDestroyed&&partner&&!damage(partner).shipDestroyed){damage(partner).shipDestroyed=true;record(s,'shadow_rescue_destroyed',{shipId:u.id,targetId:partner.id});}
+  if(!live(u)||!partner||!live(partner)){delete d.shadowRescue;if(partner)delete damage(partner).shadowRescue;}
  }
 }
 const travel=u=>(trial(u).movement?.state?.history??[]).flatMap(h=>h.path??[]).map(p=>[p.q,p.r]);
