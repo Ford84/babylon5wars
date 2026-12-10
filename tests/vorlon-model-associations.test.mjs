@@ -56,3 +56,28 @@ test('model rename validation preserves receipts and rejects unrecorded or alter
  assert.throws(()=>verifyRegistryRenames(before,{...after,models:[{...after.models[0],faction:'Minbari'}]}));
  assert.throws(()=>verifyRegistryRenames(after,{...after,renames:[]}));
 });
+
+test('owner-approved capital ship models keep individual hulls, SCSs and source review',async()=>{
+ const fighter=fighterModel('vorlon-heavy-fighter-v2-2e-sf');
+ const rows=[
+  ['vorlon-heavy-cruiser-v2-2e-sf','vorlon-heavy-cruiser',21.875,43.75],
+  ['vorlon-heavy-carrier-v2-2e-sf','vorlon-heavy-cruiser',21.875,43.75],
+  ['vorlon-strike-cruiser-v1-2e-wa','vorlon-heavy-fighter',17.5,35]
+ ];
+ for(const [id,asset,mapSize,previewSize] of rows){
+  const h=hullProfile(id),m=hullModel(id);
+  assert.equal(h.modelDeferred,false);assert.ok(h.selectable&&h.automaticCombatReady);
+  assert.equal(m.url,'/models/ships/'+asset+'.glb.gz');assert.equal(m.id,id);
+  assert.equal(m.formation,undefined);assert.equal(m.mapSize,mapSize);assert.equal(m.previewSize,previewSize);
+  assert.ok(canReuseShipModel(h,HULL_PROFILES));verifyAsset(m);
+  const sheet=showcaseSheet(m);assert.equal(sheet.kind,'hull');assert.equal(sheet.id,id);assert.equal(sheet.url,h.scsImage);
+  assert.equal(SHOWCASE_MODELS.filter(x=>x.id===id).length,1);
+  assert.deepEqual(await verifyActivation(IMPORTED_SHIP_SOURCES.find(x=>x.id===id)),[]);
+ }
+ assert.equal(hullModel('vorlon-light-cruiser-v2-2e-sf').url,'/models/ships/vorlon-light-cruiser.glb.gz');
+ const id='vorlon-strike-cruiser-v1-2e-wa',closed={public_state:{libraryId:id,damage:{}}},open={public_state:{libraryId:id,damage:{vorlonPetalsOpen:true}}};
+ const a=tacticalHullModel(closed),b=tacticalHullModel(open);
+ assert.equal(a.url,fighter.url);assert.equal(b.url,'/models/ships/vorlon-heavy-fighter-open.glb.gz');verifyAsset(b);
+ assert.equal(b.id,id);assert.equal(b.formation,undefined);assert.equal(b.mapSize,a.mapSize);
+ assert.notEqual(tacticalHullModelKey(closed),tacticalHullModelKey(open));assert.equal(fighter.formation.length,6);
+});

@@ -8,7 +8,15 @@ Model assets imported by PR #208, merge f7a7b806. Five activated ships and the a
 | Light Cruiser | Light Cruiser (yellow/black) | Renamed original yellow model; same geometry and scale |
 | Transport | Transport (copper) | Named matching asset |
 | Heavy Fighter | Heavy Fighter (closed petals) | Named matching asset, six-slot formation |
-Open-petal alternatives remain prepared for future rendering states; no mechanics are inferred from the poses. Reuse the standard visual-size classes: destroyer 35%, light cruiser 70%, small transport 25%, fighter 12%. Asset rotations initially match registered preview orientation [0,0,0]; tactical orientation has not been independently rechecked in this association PR. The yellow model retains all existing SCS associations pending the separate association review.
+Open-petal alternatives remain prepared for future rendering states; no mechanics are inferred from the poses. Reuse the standard visual-size classes: destroyer 35%, light cruiser 70%, small transport 25%, fighter 12%. Asset rotations initially match registered preview orientation [0,0,0]; tactical orientation has not been independently rechecked in this association PR. The initial rename retained existing SCS associations; subsequent owner-directed corrections are recorded below.
 
 ## Model identity corrections — PR #238
-The yellow Heavy Cruiser is now Light Cruiser; the original four-pronged copper Dreadnought is Heavy Cruiser; the new symmetric eight-pronged asset is Dreadnought. Destroyer and its open pose are renamed Battle Destroyer; Novo Carrier is Supercarrier. Existing Heavy Cruiser and Heavy Carrier SCSs retain the yellow asset until the separate SCS assignment review. The Dreadnought keeps its existing model URL, now containing the eight-pronged asset. No SCS statistics, rules, activation flags or source receipts change.
+The yellow Heavy Cruiser is now Light Cruiser; the original four-pronged copper Dreadnought is Heavy Cruiser; the new symmetric eight-pronged asset is Dreadnought. Destroyer and its open pose are renamed Battle Destroyer; Novo Carrier is Supercarrier. At the time of PR #238, Heavy Cruiser and Heavy Carrier retained the yellow asset pending the separate SCS assignment review. The Dreadnought keeps its existing model URL, now containing the eight-pronged asset. No SCS statistics, rules, activation flags or source receipts change.
+
+## Owner-directed model associations
+| Hull | Model | Presentation |
+| --- | --- | --- |
+| Heavy Cruiser | Bronze four-pronged Heavy Cruiser | Existing heavy-cruiser size |
+| Heavy Carrier | Bronze four-pronged Heavy Cruiser | Existing heavy-carrier size |
+| Strike Cruiser | Single Heavy Fighter mesh | Cruiser size, no fighter formation; open mesh follows existing public petal state |
+The Light Cruiser retains the yellow model. The Heavy Fighter retains its own FCS and six-slot formation. No new asset bytes, combat rules, source-review receipts or activation changes.
