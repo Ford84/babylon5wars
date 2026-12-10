@@ -50,3 +50,11 @@ test('standalone Planet-Cracker browser auto-runs only on dedicated scenario cha
  assert.ok(GROUPS.includes('planet-cracker'));
  assert.equal(planPaths(['.github/workflows/planet-cracker-stage4.yml']).route,'maintenance');
 });
+
+test('specialist workflow retains both Stage 5 rules and authenticated browser jobs',()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/planet-cracker-stage4.yml',import.meta.url),'utf8');
+ assert.match(workflow,/^  registered-rules:/m);
+ assert.match(workflow,/node --test[^\n]*tests\/planet-killer-stage5\.test\.mjs/);
+ assert.match(workflow,/^  scenario-browser:/m);
+ assert.match(workflow,/node scripts\/run-ci-browser\.mjs planet-cracker/);
+});

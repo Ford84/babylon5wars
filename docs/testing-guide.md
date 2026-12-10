@@ -12,7 +12,7 @@ The Consolidated merge gate retains its name and must pass. Manual workflow disp
 
 ### Planet-Cracker specialist browser workflow
 
-The separate authenticated Planet-Cracker browser workflow auto-runs only for dedicated scenario logic, scenario UI, Planet-Killer source records, specialist tests/browser script and its own workflow changes. General visual-size, map, fleet and weapon-effect edits use the consolidated scoped gate with focused domain unit regressions (including relevant scenario UI tests for map/setup changes). The complete authenticated Planet-Cracker browser test remains available through workflow dispatch and the manual full regression group. No checks inside the specialist workflow have been removed, and the Consolidated merge gate remains required.
+The separate authenticated Planet-Cracker browser workflow auto-runs only for dedicated scenario logic, scenario UI, Planet-Killer source records, specialist tests/browser script and its own workflow changes. General visual-size, map, fleet and weapon-effect edits use the consolidated scoped gate with focused domain unit regressions (including relevant scenario UI tests for map/setup changes). The complete authenticated Planet-Cracker browser test remains available through workflow dispatch and the manual full regression group. Both Stage 4/5 registered-rules and authenticated browser jobs remain unchanged; the Stage 5 test remains in the registered-rules job. No checks inside the specialist workflow have been removed, and the Consolidated merge gate remains required.
 
 ## Historical implementation notes (superseded where inconsistent with the current policy)
 
