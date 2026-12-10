@@ -1,3 +1,5 @@
+import {isFullSlicer,fullSlicerDamageFormula} from './shadow-stage6-weapons.mjs';
+import {isLightSlicer,slicerFormula} from './shadow-slicer.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {rollDice} from './dice.mjs';
@@ -13,7 +15,7 @@ export function shipDamageDice(weapon,attack,die){
   return {volleyRoll,damageDice:[volleyRoll]};
  }
  if(attack.mode==='Flash'&&option?.accuracyDamage)return {damageDice:[]};
- const d=option?.damageDice;
+ const d=isFullSlicer(weapon)?fullSlicerDamageFormula(weapon,attack.rateOfFireTurns??attack.chargeTurns,attack.slicerDice,attack.slicerConstant):isLightSlicer(weapon)?slicerFormula(attack.rateOfFireTurns??attack.chargeTurns,attack.slicerDice):option?.damageDice;
  if(option?.fixedDamage!==undefined){
   if(attack.mode!=='Standard'||!Number.isSafeInteger(option.fixedDamage)||option.fixedDamage<1||d?.count!==0||d.bonus!==option.fixedDamage||d.perHex!==0)throw new RangeError('Invalid fixed damage profile');
   return {damageDice:[]};

@@ -1,5 +1,6 @@
+import {sharedShotCount} from './shadow-phased-weapons.mjs';
 // Shared independently firing array rules. B5W 2E Rules Compendium: Twin Array and Heavy Array.
-export function independentGunCount(card){return card?.behaviour?.independentGuns??1;}
+export function independentGunCount(card){return sharedShotCount(card);}
 export function arrayBarrelCritical(card,total){return card?.behaviour?.arrayBarrelCritical===true&&total>=20;}
 export function loseArrayBarrel(card,lost=[]){
  const count=independentGunCount(card);

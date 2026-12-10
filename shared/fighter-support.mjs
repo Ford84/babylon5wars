@@ -1,3 +1,5 @@
+import {autonomousShadowModifiers} from './shadow-primordial.mjs';
+import {isShadowFighter} from './shadow-fighter-bombs.mjs';
 import {fighterPetalDefence,fighterPetalThrust} from './vorlon-fighter-petals.mjs';
 import {detachDerelictFighter} from './recovery-objects.mjs';
 // Kitchen Sink 7.5: optional flight criticals; damage and pilot status persist.
@@ -11,8 +13,8 @@ export function fighterNavigatorActive(f,d=fighterFlightData(f.flightType)){
 }
 export function fighterOperationalStats(f,d=fighterFlightData(f.flightType)){
  const c=f.flightCriticals??{},injured=(f.fighters??[]).filter(x=>survivingFighter(x,d)&&x.pilot==='injured').length;
- const hazard=f.terrainHazardEffects??{};
- return {...d,defence:fighterPetalDefence(f,d),...(d.shieldedDefence?{shieldedDefence:fighterPetalDefence(f,d,d.shieldedDefence)}:{}),navigatorActive:fighterNavigatorActive(f,d),initiativeBonus:d.initiativeBonus+(d.navigatorOption?navigatorBonus(f,d):fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0),freeThrust:Math.max(1,d.freeThrust+fighterPetalThrust(f,d)-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(Math.ceil(d.offensiveBonus/2),d.offensiveBonus-(c.offensiveLoss??0)-injured-(hazard.offensiveLoss??0)),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false,...(d.specialRules?.emShield?{emShield:0}:{})}:{})}};
+ const hazard=f.terrainHazardEffects??{},shadow=autonomousShadowModifiers(f);
+ return {...d,defence:fighterPetalDefence(f,d),...(d.shieldedDefence?{shieldedDefence:fighterPetalDefence(f,d,d.shieldedDefence)}:{}),navigatorActive:fighterNavigatorActive(f,d),initiativeBonus:d.initiativeBonus+shadow.initiative+(d.navigatorOption?navigatorBonus(f,d):fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0),freeThrust:Math.max(1,d.freeThrust+fighterPetalThrust(f,d)-(c.thrustLoss??0)-2*injured),offensiveBonus:Math.max(0,Math.max(Math.ceil(d.offensiveBonus/2),d.offensiveBonus-(c.offensiveLoss??0)-injured-(hazard.offensiveLoss??0))+shadow.offensive),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false,...(d.specialRules?.emShield?{emShield:0}:{})}:{})}};
 }
 export function resolveFighterCritical(f,turn,die){
  const n=structuredClone(f),d=fighterFlightData(f.flightType),damaged=n.fighters.filter(x=>x.lastDamagedTurn===turn);
@@ -32,5 +34,5 @@ export function resolveFighterCritical(f,turn,die){
 }
 export function finishFighterCriticals(s,die,record){
  if(!s.scenario?.fighterCriticals)return;
- for(const f of s.fighterFlights??[]){if(f.status!=='deployed')continue;const r=resolveFighterCritical(f,s.turn,scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Fighter Flight Critical'}));Object.assign(f,r.flight);if(r.result){record(s,'fighter_critical',r.result);if(r.result.effect==='pilot-killed'){const d=detachDerelictFighter(s,f,r.result.slot);if(d)record(s,'derelict_fighter_created',{craftId:d.id,flightId:f.id,slot:r.result.slot});}}}
+ for(const f of s.fighterFlights??[]){if(f.status!=='deployed'||isShadowFighter(f))continue;const r=resolveFighterCritical(f,s.turn,scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Fighter Flight Critical'}));Object.assign(f,r.flight);if(r.result){record(s,'fighter_critical',r.result);if(r.result.effect==='pilot-killed'){const d=detachDerelictFighter(s,f,r.result.slot);if(d)record(s,'derelict_fighter_created',{craftId:d.id,flightId:f.id,slot:r.result.slot});}}}
 }

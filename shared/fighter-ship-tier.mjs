@@ -44,7 +44,7 @@ export function advanceFighterShipTier(tier,states,choices={},die=null){
     for(const volley of group.volleys)volley.primaryRoll=primary;
    }
   }
-  const r=applyFighterShipGroup(state,a.preview,group,choices);
+  const r=applyFighterShipGroup(state,a.preview,group,{...choices,diffuserTurn:next.turn,diffuserAttackerId:a.attackerId});
   if(r.requiresChoice)return {tier:next,states:damage,log,pending:{...r,actorId:a.defenderId,targetId:a.targetId}};
   damage[a.targetId]=r.state;log.push({attackId:a.attackId,targetId:a.targetId,trace:r.trace,...(r.exposures?.length?{exposures:r.exposures.map(e=>({...e,attackId:JSON.stringify([a.attackId,next.groupIndex,e.gun])}))}:{})});next.groupIndex++;choices={};
  }
