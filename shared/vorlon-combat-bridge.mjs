@@ -1,5 +1,5 @@
 // Authoritative bridge from client intent into ordinary fire declaration records.
-import {modernProfiles,planVorlonFire,canonicalModernShots,activeLightningCriticals,settleVorlonDefensiveReservations,releaseUnfiredVorlonShots} from './vorlon-modern-weapons.mjs';
+import {modernMountCard,modernProfiles,planVorlonFire,canonicalModernShots,activeLightningCriticals,settleVorlonDefensiveReservations,releaseUnfiredVorlonShots} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull,capacitorCharge,reconcileCapacitors} from './vorlon-power.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {checkMountArc,lineOfSight,targetFireControlIndex} from './weapon-targeting.mjs';
@@ -66,5 +66,5 @@ export function modernFireAvailable(ship,turn){
  const t=ship.private_state.trial,h=hullProfile(t.libraryId),p=modernProfiles(h),c=effectiveCondition(t,turn);
  if(!p||t.vorlonPower?.turn!==turn||!t.vorlonPower.recharged||t.vorlonPower.shutdown||c.shipDestroyed||c.commandDisabled||c.powerOff||t.capturedWeaponsLocked)return false;
  const charge=capacitorCharge(reconcileCapacitors(h,t.vorlonPower,t.condition));
- return h.weaponMounts.some(m=>m.arc?.verified&&!c.destroyedSystems.includes(m.id)&&!t.powerAllocation?.deactivated?.includes(m.id)&&charge>=(m.weaponId==='lightning-cannon'?(p.lightning?.[0]?.power??Infinity):m.weaponId==='discharge-gun'?(p.discharge?.power??Infinity):Infinity));
+ return h.weaponMounts.some(m=>m.arc?.verified&&!c.destroyedSystems.includes(m.id)&&!t.powerAllocation?.deactivated?.includes(m.id)&&charge>=(modernMountCard(h,m)?.powerRequired??Infinity));
 }

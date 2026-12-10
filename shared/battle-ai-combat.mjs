@@ -1,3 +1,4 @@
+import {individualFighterEW} from './elint.mjs';
 import {aiRolePreferences} from './battle-ai-roles.mjs';
 import {aiVorlonFire} from './battle-ai-vorlon.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -38,6 +39,10 @@ export function aiEWCommand(o,baseline,targetId){
   return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:Math.min(2,available-offensive)};
  }
  const role=aiRolePreferences(o.ownShip,o.turn);
+ if(hull.elint&&hull.faction==='Vorlon Empire'&&target&&available>=5&&cap>=3){
+  const linked=(o.friendlyFighters??[]).filter(f=>individualFighterEW(f)&&hexDistance(o.ownShip,f)<=30&&hexDistance(o.ownShip,target)<=30).sort((a,b)=>hexDistance(a,target)-hexDistance(b,target)||a.id.localeCompare(b.id))[0];
+  if(linked){const attack=Math.min(cap-1,Math.max(2,Math.floor(available/2)));return {...baseline,offensive:{[linked.id]:1,[target.id]:attack},defensive:available-attack-1,elint:{defensive:{},disruption:{},blanket:0}};}
+ }
  if(role.role==='scout'&&available>=4){const blanket= Math.max(4,Math.floor(available*.6));return {...baseline,offensive:{},defensive:available-blanket,elint:{blanket,defensive:{},disruption:{}}};}
  const offensive=target?Math.min(cap,Math.ceil(available*role.offensiveFraction)):0;
  return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:available-offensive};

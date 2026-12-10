@@ -1,0 +1,208 @@
+{
+  "source": {
+    "publication": "Vorlon Heavy Destroyer SCS \u2014 Wars of the Ancients",
+    "revision": "Version 1: 2E/WA",
+    "page": 1,
+    "archiveMember": "Vorlons/SOTF2 non-CD/vorlon heavy destroyer.pdf",
+    "sha256": "02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136"
+  },
+  "status": "Source geometry and printed characteristics reviewed; runtime integration pending",
+  "systemBoxes": 500,
+  "smallCraftBoxes": 24,
+  "allCells": 524,
+  "exactCellEquality": true,
+  "componentGroups": [
+    {
+      "groups": 2,
+      "system": "forward_port_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": 3,
+      "system": "forward_starboard_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": 5,
+      "system": "shield_forward_port",
+      "boxes": 6,
+      "armour": 4,
+      "section": "forward"
+    },
+    {
+      "groups": 4,
+      "system": "shield_forward_starboard",
+      "boxes": 6,
+      "armour": 4,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        10,
+        12,
+        14,
+        16
+      ],
+      "system": "lightning_1",
+      "boxes": 15,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        11,
+        13,
+        15,
+        17
+      ],
+      "system": "lightning_2",
+      "boxes": 15,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "system": "discharge_3",
+      "boxes": 15,
+      "armour": 4,
+      "section": "forward"
+    },
+    {
+      "groups": 18,
+      "system": "forward_structure",
+      "boxes": 90,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": 19,
+      "system": "hangar",
+      "boxes": 2,
+      "armour": 4,
+      "section": "primary"
+    },
+    {
+      "groups": 20,
+      "system": "starboard_thrust",
+      "boxes": 20,
+      "armour": 5,
+      "section": "starboard"
+    },
+    {
+      "groups": 21,
+      "system": "port_thrust",
+      "boxes": 20,
+      "armour": 5,
+      "section": "port"
+    },
+    {
+      "groups": 22,
+      "system": "self_repair",
+      "boxes": 6,
+      "armour": 5,
+      "section": "primary"
+    },
+    {
+      "groups": 23,
+      "system": "sensors",
+      "boxes": 16,
+      "armour": 6,
+      "section": "primary"
+    },
+    {
+      "groups": 24,
+      "system": "command",
+      "boxes": 16,
+      "armour": 6,
+      "section": "primary"
+    },
+    {
+      "groups": 25,
+      "system": "primary_structure",
+      "boxes": 70,
+      "armour": 6,
+      "section": "primary"
+    },
+    {
+      "groups": 26,
+      "system": "power_capacitor",
+      "boxes": 26,
+      "armour": 6,
+      "section": "primary"
+    },
+    {
+      "groups": 27,
+      "system": "engine",
+      "boxes": 17,
+      "armour": 6,
+      "section": "primary"
+    },
+    {
+      "groups": 28,
+      "system": "aft_structure",
+      "boxes": 66,
+      "armour": 5,
+      "section": "aft"
+    },
+    {
+      "groups": 29,
+      "system": "shield_aft_port",
+      "boxes": 6,
+      "armour": 4,
+      "section": "aft"
+    },
+    {
+      "groups": 30,
+      "system": "shield_aft_starboard",
+      "boxes": 6,
+      "armour": 4,
+      "section": "aft"
+    },
+    {
+      "groups": 35,
+      "system": "aft_port_outer_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "aft"
+    },
+    {
+      "groups": 31,
+      "system": "aft_port_inner_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "aft"
+    },
+    {
+      "groups": 33,
+      "system": "aft_starboard_inner_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "aft"
+    },
+    {
+      "groups": 34,
+      "system": "aft_starboard_outer_thrust",
+      "boxes": 11,
+      "armour": 5,
+      "section": "aft"
+    },
+    {
+      "groups": 32,
+      "system": "jump_aft_centre",
+      "boxes": 16,
+      "armour": 5,
+      "section": "aft"
+    }
+  ],
+  "printedText": "FORWARD HITS\n\t 1-5:\t Retro Thrust\n\t 6-7:\t Lightning Cannon\n\t\n8:\t\nDischarge Cannon\n\t 9-10:\t EM Shield\n\t11-18: \tForward Struct\n\t19-20:\tPRIMARY Hit\nAFT HITS\n\t 1-6:\t Main Thrust\n\t 7-8:\t Jump Drive\n\t 9-10:\t EM Shield\n\t11-18:\tAft Struct\n\t19-20:\tPRIMARY Hit\nPRIMARY HITS\n\t 1-8:\t Primary Struct\n\t 9-11:\t Port/Stb Thrust\n\t\n12:\t\nSelf-Repair\n\t13-14:\tSensors\n\t15-16:\tEngine\n\t\n17:\t\nHangar\n\t18-19:\tPower Capacitor\n\t\n20:\t\nC & C\n6\n5\n4\n4\n6\n6\n4\n4\n12\n6\n5\n5\n5\n5\n5\n5\nVorlon Heavy Destroyer\nMANEUVERING\nTurn Cost: 2/3 Speed\nTurn Delay: 2/3 Speed\nAccel/Decel Cost: 3 Thrust\nPivot Cost: 2+2 Thrust\nRoll Cost: 1+1 Thrust\nSPECS\nClass: Hvy Combat Vsl\nIn Service: Ancient\nPoint Value: 1500\nRamming Factor: 240\nJump Delay: 12 Turns\nName:  ______________  Counter:   ____________\nWEAPON DATA\n5\n5\n5\n5\n5\n5\n3\n3\n3\n3\nFORWARD\nCOMBAT STATS\nFwd/Aft Defense: 14 (10)\nStb/Port Defense: 18 (14)\nEngine Efficiency: 3/1\nExtra Power: +0\nInitiative Bonus: +8\n4\n3\n5\n5\n6\n5\n6\nHANGAR\n0 Fighters\n2 Shuttles:  Thrust: 6\nArmor: 4    Defense: 7/8\nAFT\nPRIMARY\nPORT\nSTARBOARD\nThruster\nC & C\nSensors\nEngine\nJump Engine\nPower Capacitor\nHangar\nSelf-Repair\nLightning Cannon\nDischarge Cannon\nEM Shield\nICON RECOGNITION\nSpeed        1   2   3   4   5   6   7   8   9  10  11  12\nTurn Cost    1   2   2   3   4   4   5   6   6   7   8   8\nTurn Delay   1   2   2   3   4   4   5   6   6   7   8   8\n4\n2\nSENSOR DATA\nDefensive EW\nTarget #1\nTarget #2\nTarget #3\nTarget #4\nTarget #5\nTarget #6\nVersion 1: 2E/WA\n4\n4\n6\n7\n4\n4\n13\n4\n6\n12\nSPECIAL NOTES\nAdvanced Sensors\nAdvanced Armor\nAdvanced Jump Drive\nGravitic Drive System\n5\n1\n5\n2\n1\nLightning Cannon (Lt)\nClass: Electromagnetic\nMode: Standard\nDamage: 1d10+8\nRange Penalty: -1 per hex\nFire Control: +5/+5/+8\nIntercept Rating: -4\nRate of Fire: 1 per turn\n4\nLightning Cannon (Med)\nClass: Electromagnetic\nMode: Raking\nDamage: 2d10+16\nRange Penalty: -1 per 2 hexes\nFire Control: +5/+5/+4\nIntercept Rating: -3\nRate of Fire: 1 per turn\nADAPTIVE ARMOR: 5\nWeapon Type    Available/Assigned\n_________\n_________\n_________\n_________\n_________\n_________\nNote: Max 2 pts per weapon type\nCan have 2 points pre-assigned\nBattle Destroyer Variant (Common)\n4\n0\nEM Shield\nSubtract Shield Factor from\nincoming chance to hit and any\ndamage scored through arc.\nDefense rating shown in\nparenthesis ( ) indicates\nvalue with shield active.\nDischarge Cannon\nClass: Electromagnetic\nMode: Raking\nDamage: 4d10+5\nRange Penalty: -1 per 2 hexes\nFire Control: +2/+3/+4\nIntercept Rating: -2\nDouble Power: \nMode: Raking (15)\nDamage: 6d10+10\nRange Penalty: -1 per 3 hexes\nFire Control: +3/+3/+3\nTriple Power:\nMode: Raking (15)\nDamage: 8d10+15\nRange Penalty: -1 per 3 hexes\nFire Control: +5/+3/+2\nRate of Fire: 1 or more per turn\n  limited by power; max 4 shots\n5\nTM &  C  WARNER BROS.\nPERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE     (S02)\n",
+  "arcReview": "Numbered diagrams compared with matching modern shield, lightning and discharge arc glyphs; visual review required before activation."
+}

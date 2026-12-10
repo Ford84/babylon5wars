@@ -5,7 +5,7 @@ import {ballisticSalvoProfile} from './ballistic-profiles.mjs';
 import {BALLISTIC_TORPEDO,saturationHits,rollBallisticDamage,ballisticInterception} from './ballistic-weapons.mjs';
 import {fighterFlightData,fighterFlightStatus,resolveFighterVolleys,fighterEWModifiers} from './centauri-combat-data.mjs';
 import {shuttleDefence,applyShuttleVolleys} from './flyer-shuttle.mjs';
-import {elintAttackEffects} from './elint.mjs';
+import {elintAttackEffects,individualFighterEW} from './elint.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {stealthDefenceModifier} from './stealth-coating.mjs';
@@ -43,7 +43,7 @@ export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},
  let current=structuredClone(state);const trace=[],selected=[...usedSlots];
  if(s.missileType==='C')return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:true,pending:null};
  for(let i=0;i<a.result.hits;i++){
-  const slots=flight?fighterFlightStatus(current).activeSlots.filter(slot=>!(s.mode==='normal'&&selected.includes(slot))):[];
+  const slots=flight?fighterFlightStatus(current).activeSlots.filter(slot=>!(s.mode==='normal'&&!individualFighterEW(target)&&selected.includes(slot))):[];
   if(flight&&!slots.length||!flight&&current.shipDestroyed)break;
   let slot=choices[i]?.fighterSlot;
   if(flight&&!slots.includes(slot)){

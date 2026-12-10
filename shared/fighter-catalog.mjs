@@ -1,3 +1,6 @@
+import {isVorlonAssaultFighter} from './vorlon-assault-fighter.mjs';
+import {reviewedVorlonFighterCarrier} from './vorlon-power.mjs';
+import {VORLON_ASSAULT_FIGHTER_STAGED} from './vorlon-assault-fighter-source.mjs';
 import {VORLON_HEAVY_FIGHTER_SOURCE} from './vorlon-heavy-fighter-source.mjs';
 import {earthFighterCompatible} from './earth-fleet-restrictions.mjs';
 import {EARTH_FIGHTER_CATALOG} from './earth-fighter-source.mjs';
@@ -71,19 +74,40 @@ export const GORITH_FLIGHT_DATA=narnFighter('narn-gorith-v2-2e-sf','Gorith Mediu
 export const FRAZI_FLIGHT_DATA=narnFighter('narn-frazi-v3-2e-sf','Frazi Heavy Fighter',2249,58,22,12,6,10,16,4,6,8,3,'paired-particle-gun','8a06cac0145ed25290d65fc2f3bd301e3599bc5b57ef6494380ef299fb041450','3: 2E/SF');
 import {TARZA_SOURCE} from './tarza-fighter-source.mjs';
 export {TARZA_SOURCE as TARZA_FLIGHT_DATA};
-export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,...EARTH_FIGHTER_CATALOG]);
+export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,...EARTH_FIGHTER_CATALOG]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){
- const data=FIGHTER_CATALOG.find(x=>x.id===id);
+ const data=FIGHTER_CATALOG.find(x=>x.id===id)??(id===VORLON_ASSAULT_FIGHTER_STAGED.id?VORLON_ASSAULT_FIGHTER_STAGED:null);
  if(!data)throw new RangeError('unknown fighter type');
  return data;
 }
+// The publisher FAQ expressly permits the reviewed Vorlon Assault Fighter
+// to use normal Vorlon fighter bays, occupying two boxes, without catapults.
+// Restrict the exception to the already reviewed single-bay carrier profiles.
+export function fighterHangarBoxCost(f){
+ return isVorlonAssaultFighter(f)&&f.specialRules?.hangarBoxesPerFighter===2&&f.specialRules?.usesCatapult===false?2:1;
+}
+export function fighterComplementBoxes(flights){
+ return (flights??[]).reduce((n,f)=>n+f.fighters.length*fighterHangarBoxCost(fighterFlightData(f.flightType)),0);
+}
 export function fighterAllowedInHangar(ship,f){
+ if(isVorlonAssaultFighter(f))return fighterHangarBoxCost(f)===2&&reviewedVorlonFighterCarrier(ship)&&ship.hangar.fighters>=2;
  const h=ship?.hangar;
  return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
 }
-export function fighterOptionsForCarrier(ship){
- if(!(ship?.hangar?.fighters>=6))return [];
- return FIGHTER_CATALOG.filter(f=>f.selectable!==false&&f.fighterCount===6&&fighterAllowedInHangar(ship,f));
+// Shared purchase-unit accounting: ordinary flight = six boxes; reviewed
+// super-heavy singleton = two. The same helper drives the fleet UI.
+export const fighterPurchaseBoxCost=f=>f.fighterCount*fighterHangarBoxCost(f);
+export function fighterSelectionBoxes(selection={},exceptId=null){
+ return Object.entries(selection).reduce((n,[id,count])=>id===exceptId||!count?n:n+count*fighterPurchaseBoxCost(fighterFlightData(id)),0);
+}
+export function fighterPurchaseLimit(ship,f,selection={},reserved=0){
+ if(!fighterAllowedInHangar(ship,f)||!Number.isSafeInteger(reserved)||reserved<0)return 0;
+ return Math.max(0,Math.floor(((ship.hangar?.fighters??0)-reserved-fighterSelectionBoxes(selection,f.id))/fighterPurchaseBoxCost(f)));
+}
+export function fighterOptionsForCarrier(ship,{stagedAssault=false}={}){
+ const capacity=ship?.hangar?.fighters??0;
+ const available=FIGHTER_CATALOG.filter(f=>f.selectable!==false&&(f.fighterCount===6||isVorlonAssaultFighter(f))&&capacity>=fighterPurchaseBoxCost(f)&&fighterAllowedInHangar(ship,f));
+ return stagedAssault&&!available.some(f=>f.id===VORLON_ASSAULT_FIGHTER_STAGED.id)&&fighterAllowedInHangar(ship,VORLON_ASSAULT_FIGHTER_STAGED)?[...available,VORLON_ASSAULT_FIGHTER_STAGED]:available;
 }

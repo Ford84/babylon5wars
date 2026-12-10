@@ -1,4 +1,9 @@
-import {aiVorlonPower} from './battle-ai-vorlon.mjs';
+import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
+import {hexDistance} from './phases.mjs';
+import {fighterTargeting} from './fighter-targeting.mjs';
+import {applyHangar} from './carrier-operations.mjs';
+import {commitRepairOrders} from './battle-self-repair.mjs';
+import {aiVorlonPower,aiVorlonAdjust} from './battle-ai-vorlon.mjs';
 import {aiHangarCommand,aiFighterMovement,aiFighterPivot,aiFighterOrders} from './battle-ai-carrier.mjs';
 import {prepareModernFire} from './vorlon-combat-bridge.mjs';
 import {fighterShipPreview} from './fighter-ship-combat.mjs';
@@ -115,12 +120,15 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.opponentBehaviour==='basic'){
    if(command.type==='fighter-orders'){
     const observation=aiObservation(s,id,null,command.type),flights=activeSmallCraft(s).filter(f=>f.kind==='fighter-flight'&&f.owner_id===id).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]??{}}));
-    const validateOrder=order=>{const a=flights.find(f=>f.id===order.attackerId),b=s.ships.find(x=>x.id===order.targetId);try{return !!a&&!!b&&fighterShipPreview(a,b,{turn:s.turn,weaponId:order.weaponId,blockingHexes:enormousBlockingHexes(s.ships)}).allowed;}catch(e){if(e instanceof RangeError)return false;throw e;}};
+    const validateOrder=order=>{const a=flights.find(f=>f.id===order.attackerId),b=[...s.ships,...activeSmallCraft(s)].find(x=>x.id===order.targetId);try{return !!a&&!!b&&!inDarkMatter(s,b)&&(b.kind==='fighter-flight'?fighterTargeting: fighterShipPreview)(a,b,{turn:s.turn,weaponId:order.weaponId,blockingHexes:enormousBlockingHexes(s.ships)}).allowed;}catch(e){if(e instanceof RangeError)return false;throw e;}};
     command={...command,orders:aiFighterOrders(observation,flights,{validateOrder})};decision={reason:'specialist-fighter-orders'};
    }
    if(s.operations&&s.phase==='movement'&&['move','movement-done'].includes(command.type)&&currentMover(s)?.kind==='fighter-flight'&&!tractorTargetLink(s,currentMover(s).id)){
     const f=currentMover(s),observation=aiObservation(s,id,null,command.type);
-    command=aiFighterMovement(observation,f,command,{nebula:s.scenario?.terrainType==='nebula'&&!environmentalResistance(fighterOperationalStats(f))});decision={reason:'specialist-fighter-movement'};
+    const data=fighterFlightData(f.flightType),damaged=data.faction==='Vorlon Empire'&&f.fighters.some(x=>!x.destroyed&&!x.droppedOut&&(x.pilot==='injured'||x.damage>=Math.ceil(data.structureBoxes*.4)));
+    const home=damaged?s.ships.filter(x=>x.owner_id===id&&live(x,s.turn)&&fighterAllowedInHangar(hullProfile(trial(x).libraryId),data)&&!effectiveCondition(trial(x),s.turn).destroyedSystems.includes('hangar')&&!effectiveCondition(trial(x),s.turn).powerOff).sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id))[0]:null;
+    const recoveryCarrier=home?{id:home.id,q:home.q,r:home.r,speed:home.speed,facing:home.facing,motionFacing:trial(home).movement?.state?.motionFacing??home.facing}:null;
+    command=aiFighterMovement(observation,f,command,{nebula:s.scenario?.terrainType==='nebula'&&!environmentalResistance(fighterOperationalStats(f)),recoveryCarrier});decision={reason:home?'specialist-fighter-rendezvous':'specialist-fighter-movement'};
    }
    if(command.type==='combat-pivot-done'){
     for(const o of satellitePivotOptions(s,hullProfile,effectiveCondition).filter(x=>x.ownerId===id)){
@@ -133,12 +141,16 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
     const observation=aiObservation(s,id,null,command.type);
     for(const f of activeSmallCraft(s).filter(f=>f.kind==='fighter-flight'&&f.owner_id===id&&!tractorTargetLink(s,f.id))){const pivot=aiFighterPivot(observation,f);if(pivot){command=pivot;decision={reason:'specialist-fighter-pivot'};break;}}
    }
+   if(command.type==='self-repair'){
+    const option=repairOptionsForOwner(s,id).find(x=>x.shipId===command.shipId),unit=[...s.ships,...(s.fighterFlights??[])].find(x=>x.id===command.shipId&&x.owner_id===id);
+    if(unit&&option){const proposed=aiVorlonAdjust(aiObservation(s,id,null,command.type),command,option,unit);try{commitRepairOrders(structuredClone(s),id,proposed);command=proposed;decision={reason:'specialist-petals-and-repair'};}catch(e){if(!(e instanceof RangeError))throw e;}}
+   }
    const shipAction=['power','ew','fire','hangar'].includes(command.type)||s.phase==='movement'&&['move','movement-done'].includes(command.type)&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind));
    if(shipAction&&ship?.owner_id===id&&live(ship,s.turn)){
     targetShipId=ship.id;const observation=aiObservation(s,id,ship,command.type);decision=decideBasicAI(observation);
     command=decision.command??command;
     if(command.type==='power')command=aiVorlonPower(observation,command);
-    if(command.type==='hangar')command=aiHangarCommand(ship,hangarOptions(s,ship),command,!!decision.targetId);
+    if(command.type==='hangar')command=aiHangarCommand(ship,hangarOptions(s,ship),command,!!decision.targetId||observation.enemyFighters.length>0,{ownFlights:(s.fighterFlights??[]).filter(f=>f.owner_id===id),validateTransfer:orders=>{try{const copy=structuredClone(s);applyHangar(copy,copy.ships.find(x=>x.id===ship.id),orders);return true;}catch(e){if(e instanceof RangeError)return false;throw e;}}});
     if(command.type==='ew')command=aiEWCommand(observation,command,decision.targetId);
     if(s.phase==='movement'&&['move','movement-done'].includes(command.type)&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)){
      const navigation=aiNavigationCommand(observation,command,decision.targetId);

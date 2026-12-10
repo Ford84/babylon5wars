@@ -1,3 +1,4 @@
+import {individualFighterEW} from './elint.mjs';
 import {commitFighterAdaptiveEW} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,commitShieldProjectors} from './gravitic-shields.mjs';
 import {apparentAdaptiveArmour,commitCSSAdaptiveEW} from './chameleon-defences.mjs';
@@ -26,7 +27,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   const defensive=command.defensive??0,offensive=command.offensive??{},pingEW=command.pingEW??0,available=e.sensorStrength+purchasedUsableEW(e,t.powerAllocation);
   if(!int(pingEW)||pingEW>available||pingEW>0&&!inDarkMatter(s,ship))fail('Invalid dark-matter ping allocation');
   if(s.scenario?.terrainType==='nebula'&&(defensive>0||pingEW>0||Object.values(offensive).some(n=>n>0)||Object.keys(command.elint??{}).length||command.closeCombatReserve>0||Object.keys(command.shieldProjectors??{}).length||Object.keys(command.adaptiveArmour??{}).length||Object.keys(command.apparentAdaptiveArmour??{}).length))fail('Nebula conditions prevent EW allocations');
-  const ewTargets=[...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'})),...activeFighterFlights(s).filter(x=>x.owner_id!==playerId)];
+  const ewTargets=[...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'})),...activeFighterFlights(s).filter(x=>x.owner_id!==playerId||hullProfile(t.libraryId)?.elint&&individualFighterEW(x))];
   if(!int(defensive)||!offensive||Array.isArray(offensive)||typeof offensive!=='object'||Object.entries(offensive).some(([id,v])=>!int(v)||!ewTargets.some(x=>x.id===id&&x.id!==ship.id&&(x.owner_id!==playerId||hullProfile(t.libraryId).elint))))fail('Invalid EW allocation');
   const elint=validateElint({ship,units:attackShips(s),offensive,elint:command.elint||{},fixed:!!e.ewLock});
   const attack=Object.values(offensive).reduce((a,b)=>a+b,0),attackCost=darkMatterOffensiveCost(s,playerId,offensive,ewTargets,s.turn);if(attackCost===null)fail('Cannot lock onto a unit that has not been detected in dark matter');const reserved=command.closeCombatReserve??0,spent=defensive+attackCost+elintBudget(elint)+reserved+pingEW;

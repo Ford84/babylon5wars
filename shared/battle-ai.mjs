@@ -1,3 +1,5 @@
+import {fighterFlightData} from './fighter-catalog.mjs';
+import {survivingFighter} from './fighter-support.mjs';
 import {darkMatterViewUnit} from './dark-matter-battle.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -24,10 +26,22 @@ export function aiObservation(state,actorId,ship,actionType){
   const travelFacing=speed===0?null:movementHeading({facing:unit.facing,motionFacing:t?.movement?.state?.motionFacing,speed});
   visible.push({id:unit.id,ownerId:unit.owner_id,q:unit.q,r:unit.r,facing:unit.facing,speed,travelFacing,movementPending:state.phase==='movement'&&!(state.operations?state.unitLocks?.[unit.id]:state.locks?.[unit.owner_id]),libraryId:unit.public_state?.libraryId,withdrawn:!!unit.withdrawn,destroyed:!!condition?.shipDestroyed||!!unit.destroyed||!!unit.public_state?.condition?.shipDestroyed,damageFraction,rolled:!!t?.movement?.state?.rolled,...(revealedEW&&t?.ewAllocation?.turn===state.turn?{defensiveEW:t.ewAllocation.defensive??0}:{})});
  }
+ // Only deployed, identified fighters; no ammunition, planned movement,
+ // unrevealed orders or private psychic state cross the observation boundary.
+ const fighters=[],friendlyFighters=[];
+ for(const raw of state.fighterFlights??[]){
+  if(raw.status!=='deployed')continue;
+  const u=darkMatterViewUnit(state,actorId,raw);
+  if(!u||u.contactOnly||!u.owner_id)continue;
+  const d=fighterFlightData(u.flightType);
+  if(!u.fighters.some(x=>survivingFighter(x,d)))continue;
+  const view={id:u.id,kind:'fighter-flight',flightType:u.flightType,owner_id:u.owner_id,status:'deployed',q:u.q,r:u.r,facing:u.facing,speed:u.speed??0,vorlonPetalsOpen:u.vorlonPetalsOpen===true,jinking:u.jinking??0,flightCriticals:structuredClone(u.flightCriticals??{}),fighters:u.fighters.map(({slot,damage,destroyed,droppedOut,pilot})=>({slot,damage,destroyed,droppedOut,pilot}))};
+  (u.owner_id===actorId?friendlyFighters:fighters).push(view);
+ }
  const ownShip=ship?.owner_id===actorId?structuredClone(ship):null;
  if(ownShip)ownShip.sameHexPrevious=Object.fromEntries(visible.filter(e=>!e.contactOnly&&state.approaches?.[ownShip.id]?.[e.id]).map(e=>[e.id,structuredClone(state.approaches[ownShip.id][e.id])]));
  const previousTargetId=ownShip?state.aiTargets?.[ownShip.id]??null:null;
- return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,enemies:visible,friendlyPositions,previousTargetId};
+ return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId};
 }
 function eligibleTarget(o,e){return e&&e.ownerId&&e.ownerId!==o.actorId&&!e.contactOnly&&!e.withdrawn&&!e.destroyed&&Number.isInteger(e.q)&&Number.isInteger(e.r)&&typeof e.id==='string';}
 function projectedDistance(ship,enemy){

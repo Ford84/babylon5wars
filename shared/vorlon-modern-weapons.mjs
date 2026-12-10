@@ -9,9 +9,22 @@ const dischargeCard=()=>({power:2,damageDice:{count:2,sides:10,bonus:2},rangeHex
 export function buildModernVorlonCards(a){
  return {...(a.lightningProngs?{lightning:tuples.slice(0,a.lightningProngs).map(t=>card(t,a.lightningInterceptable))}:{}),...(a.discharge?{discharge:dischargeCard()}: {})};
 }
+const archaicLightning=([prongs,power,count,sides,bonus,rangeHexesPerStep,fireControl,intercept,raking])=>({...card([prongs,power,count,bonus,rangeHexesPerStep,fireControl,intercept,raking],false),weaponId:'lightning-gun',name:'Lightning Gun',shotsPerMount:2,damageDice:{count,sides,bonus}});
+const cannonLevels=[[5,4,5,2,[2,3,4],10],[10,6,10,3,[3,3,3],15],[15,8,15,3,[5,3,2],15]].map(([power,count,bonus,rangeHexesPerStep,fireControl,raking])=>({...dischargeCard(),weaponId:'discharge-cannon',name:'Discharge Cannon',shotsPerMount:4,power,damageDice:{count,sides:10,bonus},rangeHexesPerStep,fireControl,raking}));
+const pulsarLevels=[4,8].map((power,i)=>({weaponId:'discharge-pulsar',name:'Discharge Pulsar',shotsPerMount:1,power,rangeHexesPerStep:2,rangePenaltyPerHex:1,fireControl:[2,3,5],intercept:-2,interceptable:true,modes:['Pulse'],pulse:{damagePerPulse:i?18:12,baseDice:{count:1,sides:3},maximumPulses:4,volleyCountBonus:true},groupingRange:3}));
+export function dischargeLevel(base,level){
+ if(!base||!integer(level,1))return null;
+ if(base.levels)return base.levels[level-1]??null;
+ if(level>3)return null;
+ const boost=level-1;return {...base,power:base.power*level,damageDice:{...base.damageDice,count:base.damageDice.count+boost,bonus:base.damageDice.bonus+boost},intercept:base.intercept-boost};
+}
+export const lightningWeaponId=p=>p?.lightning?.[0]?.weaponId??'lightning-cannon';
+export const dischargeWeaponId=p=>p?.discharge?.weaponId??'discharge-gun';
 export const VORLON_MODERN_CARDS=Object.freeze({
  battleDestroyer:buildModernVorlonCards({lightningProngs:2,lightningInterceptable:true,discharge:true}),
- lightCruiser:buildModernVorlonCards({lightningProngs:4,lightningInterceptable:false,discharge:false})
+ lightCruiser:buildModernVorlonCards({lightningProngs:4,lightningInterceptable:false,discharge:false}),
+ heavyDestroyer:{lightning:tuples.slice(0,2).map(t=>card(t,true)),discharge:{...cannonLevels[0],levels:cannonLevels}},
+ strikeCruiser:{lightning:[[1,1,1,5,8,1,[4,4,7],-4,0],[2,3,1,10,16,2,[4,4,3],-3,10],[3,9,2,10,32,3,[4,4,0],-2,15],[4,18,4,10,64,3,[4,4,null],-1,20]].map(archaicLightning),discharge:{...pulsarLevels[0],levels:pulsarLevels}}
 });
 const validId=x=>typeof x==='string'&&x.length>0&&x.length<=128;
 export function worstLightningCritical(events,mountIds){
@@ -21,7 +34,7 @@ export function worstLightningCritical(events,mountIds){
 export function planVorlonFire({hull,trial,turn,orders,profiles,eligibleMounts,criticalEvents=[]}){
  check(hull?.powerModel==='capacitor'&&trial.vorlonPower?.turn===turn&&trial.vorlonPower.recharged&&!trial.vorlonPower.shutdown,'Capacitor weapons unavailable');
  check(Array.isArray(orders)&&orders.length<=100&&typeof eligibleMounts==='function','Invalid fire orders');
- const mounts=new Map(hull.weaponMounts.map(m=>[m.id,m])),used=new Set(),counts=new Map(),events=new Set(),targetOrders=new Set(),shots=[];
+ const mounts=new Map(hull.weaponMounts.map(m=>[m.id,m])),used=new Map(),counts=new Map(),events=new Set(),targetOrders=new Set(),shots=[];
  let ledger=reconcileCapacitors(hull,trial.vorlonPower,trial.condition);
  for(const o of orders){
   check(o&&validId(o.id)&&!events.has(o.id)&&['offensive','defensive'].includes(o.role),'Invalid or repeated shot ID');events.add(o.id);
@@ -31,14 +44,13 @@ export function planVorlonFire({hull,trial,turn,orders,profiles,eligibleMounts,c
   if(o.kind==='lightning'){
    mountIds=o.mountIds;
    check(Array.isArray(mountIds)&&mountIds.length>=1&&mountIds.length<=4&&new Set(mountIds).size===mountIds.length,'Select one to four distinct prongs');
-   check(mountIds.every(m=>mounts.get(m)?.weaponId==='lightning-cannon'&&!used.has(m)),'Prong unavailable or already declared');
    p=profiles.lightning?.find(x=>x.prongs===mountIds.length);check(p&&p.modes.includes(o.mode),'Unfitted strength or illegal firing mode');
-   mountIds.forEach(m=>used.add(m));critical=worstLightningCritical(criticalEvents,mountIds);
+   check(mountIds.every(m=>mounts.get(m)?.weaponId===lightningWeaponId(profiles)&&(used.get(m)??0)<(p.shotsPerMount??1)),'Prong unavailable or already declared');
+   number=(used.get(mountIds[0])??0)+1;mountIds.forEach(m=>used.set(m,(used.get(m)??0)+1));critical=worstLightningCritical(criticalEvents,mountIds);
   }else if(o.kind==='discharge'){
-   mountIds=[o.mountId];check(mounts.get(o.mountId)?.weaponId==='discharge-gun'&&profiles.discharge,'Discharge gun unavailable');
-   check(integer(o.powerLevel,1)&&o.powerLevel<=3&&o.mode==='Raking','Invalid discharge power or mode');
-   number=(counts.get(o.mountId)??0)+1;check(number<=4,'Discharge gun has four shots per turn');counts.set(o.mountId,number);
-   const b=profiles.discharge,boost=o.powerLevel-1;p={...b,power:b.power*o.powerLevel,damageDice:{...b.damageDice,count:b.damageDice.count+boost,bonus:b.damageDice.bonus+boost},intercept:b.intercept-boost};
+   mountIds=[o.mountId];check(mounts.get(o.mountId)?.weaponId===dischargeWeaponId(profiles)&&profiles.discharge,'Discharge weapon unavailable');
+   p=dischargeLevel(profiles.discharge,o.powerLevel);check(p&&p.modes.includes(o.mode),'Invalid discharge power or mode');
+   number=(counts.get(o.mountId)??0)+1;check(number<=(p.shotsPerMount??4),p.shotsPerMount===1?'Discharge Pulsar has one shot per turn':'Discharge weapon has four shots per turn');counts.set(o.mountId,number);
   }else throw new RangeError('Unknown Vorlon weapon');
   check(mountIds.every(m=>!trial.destroyedSystems?.includes(m)&&!trial.powerAllocation?.deactivated?.includes(m)&&eligibleMounts(m,o.targetId,o.role)),'Weapon destroyed, offline or outside arc');
   check(o.role!=='defensive'||p.intercept<0,'Weapon cannot intercept');
@@ -90,8 +102,8 @@ export function modernShotModifiers(shot,trial){
 export function modernShotCard(shot,ordinary){
  if(!shot?.vorlon)return ordinary;
  const p=shot.vorlon.profile;
- check(p&&integer(p.damageDice?.count,1)&&p.damageDice.sides===10&&p.modes.includes(shot.mode),'Invalid committed Vorlon profile');
- return {id:shot.vorlon.kind==='lightning'?'lightning-cannon':'discharge-gun',name:shot.vorlon.kind==='lightning'?'Lightning Cannon':'Discharge Gun',technologyOrigin:'first-one',class:'Electromagnetic',mode:shot.mode,modes:[shot.mode],powerRequired:p.power,maximumRange:null,armingTurns:1,fireControl:[...p.fireControl],rangePenaltyPerHex:-p.rangePenaltyPerHex,rangeHexesPerStep:p.rangeHexesPerStep,intercept:p.intercept,interceptable:p.interceptable,firingOptions:[{turns:1,shots:1,damageDice:{...p.damageDice,perHex:0}}],behaviour:{armourMode:'normal'}};
+ check(p&&p.modes.includes(shot.mode)&&(p.pulse?shot.mode==='Pulse'&&p.weaponId==='discharge-pulsar':integer(p.damageDice?.count,1)&&[5,10].includes(p.damageDice.sides)),'Invalid committed Vorlon profile');
+ return {id:p.weaponId??(shot.vorlon.kind==='lightning'?'lightning-cannon':'discharge-gun'),name:p.name??(shot.vorlon.kind==='lightning'?'Lightning Cannon':'Discharge Gun'),technologyOrigin:'first-one',class:'Electromagnetic',mode:shot.mode,modes:[shot.mode],powerRequired:p.power,maximumRange:null,armingTurns:1,fireControl:[...p.fireControl],rangePenaltyPerHex:-p.rangePenaltyPerHex,rangeHexesPerStep:p.rangeHexesPerStep,intercept:p.intercept,interceptable:p.interceptable,...(p.pulse?{maximumPulses:p.pulse.maximumPulses,groupingRange:p.groupingRange}:{}),firingOptions:[{turns:1,shots:1,...(p.pulse?{pulse:structuredClone(p.pulse)}:{damageDice:{...p.damageDice,perHex:0}})}],behaviour:{armourMode:'normal'}};
 }
 export function modernInterceptable(shot,ordinary){
  return shot?.vorlon?shot.vorlon.profile.interceptable===true:ordinary;
@@ -112,11 +124,11 @@ export function canonicalModernShots(shipId,plan){
 }
 
 export function modernMountCard(hull,mount){
- const p=modernProfiles(hull),profile=mount?.weaponId==='lightning-cannon'?p?.lightning?.[0]:mount?.weaponId==='discharge-gun'?p?.discharge:null;
+ const p=modernProfiles(hull),profile=mount?.weaponId===lightningWeaponId(p)?p?.lightning?.[0]:mount?.weaponId===dischargeWeaponId(p)?p?.discharge:null;
  if(!profile)return null;
- const kind=mount.weaponId==='lightning-cannon'?'lightning':'discharge';
+ const kind=mount.weaponId===lightningWeaponId(p)?'lightning':'discharge';
  const card=modernShotCard({mode:profile.modes[0],vorlon:{kind,profile}},null);
- return {...card,firingOptions:card.firingOptions.map(o=>({...o,shots:kind==='discharge'?4:1}))};
+ return {...card,firingOptions:card.firingOptions.map(o=>({...o,shots:profile.shotsPerMount??(kind==='discharge'?4:1)}))};
 }
 
  // Cancel only a server-identified unfired reservation. Preserve the physical

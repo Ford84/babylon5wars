@@ -1,0 +1,230 @@
+{
+  "source": {
+    "publication": "Vorlon Strike Cruiser SCS \u2014 Wars of the Ancients",
+    "revision": "Version 1: 2E/WA",
+    "page": 1,
+    "archiveMember": "Vorlons/SOTF2 non-CD/vorlon strike cruiser.pdf",
+    "sha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10"
+  },
+  "status": "Source geometry and printed characteristics reviewed; runtime integration pending",
+  "systemBoxes": 672,
+  "smallCraftBoxes": 0,
+  "allCells": 672,
+  "exactCellEquality": true,
+  "componentGroups": [
+    {
+      "groups": 0,
+      "system": "forward_port_thrust",
+      "boxes": 13,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": 1,
+      "system": "forward_starboard_thrust",
+      "boxes": 13,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": 2,
+      "system": "shield_forward_port",
+      "boxes": 6,
+      "armour": 4,
+      "section": "forward"
+    },
+    {
+      "groups": 3,
+      "system": "shield_forward_starboard",
+      "boxes": 6,
+      "armour": 4,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        4,
+        6,
+        8
+      ],
+      "system": "lightning_1",
+      "boxes": 11,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        14,
+        16,
+        18
+      ],
+      "system": "lightning_2",
+      "boxes": 11,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        5,
+        7,
+        9
+      ],
+      "system": "lightning_3",
+      "boxes": 11,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        15,
+        17,
+        19
+      ],
+      "system": "lightning_4",
+      "boxes": 11,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "system": "discharge_5",
+      "boxes": 12,
+      "armour": 5,
+      "section": "forward"
+    },
+    {
+      "groups": 20,
+      "system": "forward_structure",
+      "boxes": 72,
+      "armour": 6,
+      "section": "forward"
+    },
+    {
+      "groups": 21,
+      "system": "port_structure",
+      "boxes": 72,
+      "armour": 6,
+      "section": "port"
+    },
+    {
+      "groups": 22,
+      "system": "starboard_structure",
+      "boxes": 72,
+      "armour": 6,
+      "section": "starboard"
+    },
+    {
+      "groups": 23,
+      "system": "starboard_thrust",
+      "boxes": 20,
+      "armour": 5,
+      "section": "starboard"
+    },
+    {
+      "groups": 24,
+      "system": "port_thrust",
+      "boxes": 20,
+      "armour": 5,
+      "section": "port"
+    },
+    {
+      "groups": 25,
+      "system": "self_repair",
+      "boxes": 16,
+      "armour": 6,
+      "section": "primary"
+    },
+    {
+      "groups": 26,
+      "system": "sensors",
+      "boxes": 20,
+      "armour": 7,
+      "section": "primary"
+    },
+    {
+      "groups": 27,
+      "system": "primary_structure",
+      "boxes": 72,
+      "armour": 7,
+      "section": "primary"
+    },
+    {
+      "groups": 28,
+      "system": "command",
+      "boxes": 16,
+      "armour": 7,
+      "section": "primary"
+    },
+    {
+      "groups": [
+        29,
+        30,
+        31,
+        32,
+        34,
+        35,
+        36,
+        37
+      ],
+      "system": "power_capacitor",
+      "boxes": 40,
+      "armour": 7,
+      "section": "primary"
+    },
+    {
+      "groups": 33,
+      "system": "engine",
+      "boxes": 20,
+      "armour": 6,
+      "section": "primary"
+    },
+    {
+      "groups": 38,
+      "system": "aft_structure",
+      "boxes": 66,
+      "armour": 6,
+      "section": "aft"
+    },
+    {
+      "groups": 39,
+      "system": "aft_port_thrust",
+      "boxes": 20,
+      "armour": 5,
+      "section": "aft"
+    },
+    {
+      "groups": 40,
+      "system": "aft_starboard_thrust",
+      "boxes": 20,
+      "armour": 5,
+      "section": "aft"
+    },
+    {
+      "groups": 41,
+      "system": "shield_aft_port",
+      "boxes": 6,
+      "armour": 4,
+      "section": "aft"
+    },
+    {
+      "groups": 42,
+      "system": "shield_aft_starboard",
+      "boxes": 6,
+      "armour": 4,
+      "section": "aft"
+    },
+    {
+      "groups": 43,
+      "system": "jump_aft_centre",
+      "boxes": 20,
+      "armour": 5,
+      "section": "aft"
+    }
+  ],
+  "printedText": "FORWARD HITS\n\t 1-4:\t Retro Thrust\n\t 5-8:\t Lightning Gun\n\t 9-10:\t Discharge Pulsar\n\t11-12:\tEM Shield\n\t13-18: \tForward Struct\n\t19-20:\tPRIMARY Hit\nSIDE HITS\n\t 1-6:\t Port/Stb Thrust\n\t 7-10:\t Lightning Gun\n\t11-18:\tPort/Stb Struct\n\t19-20:\tPRIMARY Hit\nAFT HITS\n\t 1-6:\t Main Thrust\n\t 7-8:\t Jump Drive\n\t 9-10:\t EM Shield\n\t11-18:\tAft Struct\n\t19-20:\tPRIMARY Hit\nPRIMARY HITS\n\t 1-10:\t Primary Struct\n\t11-12:\tSelf-Repair\n\t13-14:\tSensors\n\t15-16:\tEngine\n\t 17-19:\tPower Capacitor\n\t\n20:\t\nC & C\nNote: Lightning guns are\npart of both the front and\nappropriate side sections.\n7\n6\n5\n4\n4\n5\n5\n5\n5\n7\n4\n4\n12\n7\n5\n5\n5\n5\n5\n6\nVorlon Strike Cruiser\nMANEUVERING\nTurn Cost: 2/3 Speed\nTurn Delay: 1 x Speed\nAccel/Decel Cost: 4 Thrust\nPivot Cost: 3+3 Thrust\nRoll Cost: 1+1 Thrust\nSPECS\nClass: Capital Ship\nIn Service: Primordial\nPoint Value: 2950\nRamming Factor: 350\nJump Delay: 12 Turns\nName:  ______________  Counter:   ____________\nWEAPON DATA\n6\nFORWARD\nCOMBAT STATS\nFwd/Aft Defense: 16 (13)\nStb/Port Defense: 19 (16)\nEngine Efficiency: 4/1\nExtra Power: +0\nInitiative Bonus: +2\n6\n1\n2\n5\n4\n3\n7\n6\n5\n6\n6\n5\n6\nAFT\nPRIMARY\nPORT\nSTARBOARD\nThruster\nC & C\nSensors\nEngine\nJump Engine\nPower Capacitor\nSelf-Repair\nDischarge Pulsar\nEM Shield\nLightning Gun\nICON RECOGNITION\nSpeed        1   2   3   4   5   6   7   8   9  10  11  12\nTurn Cost    1   2   2   3   4   4   5   6   6   7   8   8\nTurn Delay   1   2   3   4   5   6   7   8   9  10  11  12\nSENSOR DATA\nDefensive EW\nTarget #1\nTarget #2\nTarget #3\nTarget #4\nTarget #5\nTarget #6\nVersion 1: 2E/WA\n3\n3\n8\n9\n3\n3\n6\n14\n0\nEM Shield\nSubtract Shield Factor from\nincoming chance to hit and any\ndamage scored through arc.\nDefense rating shown in\nparenthesis ( ) indicates\nvalue with shield active.\nADAPTIVE ARMOR: 5\nWeapon Type    Available/Assigned\n_________\n_________\n_________\n_________\n_________\n_________\nNote: Max 2 pts per weapon type\nCan have 2 points pre-assigned\nSPECIAL NOTES\nAdvanced Sensors\nAdvanced Armor\nAdvanced Jump Drive\nGravitic Drive System\nVorlon Ship Petals\n1\nLightning Gun (Lt)\nClass: Electromagnetic\nMode: Standard\nDamage: 1d5+8\nRange Penalty: -1 per hex\nFire Control: +4/+4/+7\nIntercept Rating: -4\nRate of Fire: 2 per turn (max)\nNote: Non-interceptable\n3\nLightning Gun (Med)\nClass: Electromagnetic\nMode: Raking\nDamage: 1d10+16\nRange Penalty: -1 per 2 hexes\nFire Control: +4/+4/+3\nIntercept Rating: -3\nRate of Fire: 2 per turn (max)\nNote: Non-interceptable\n9\nLightning Gun (Hvy)\nClass: Electromagnetic\nMode: Raking (15), P\nDamage: 2d10+32\nRange Penalty: -1 per 3 hexes\nFire Control: +4/+4/+0\nIntercept Rating: -2\nRate of Fire: 2 per turn (max)\nNote: Non-interceptable\n18\nLightning Gun (Mega)\nClass: Electromagnetic\nMode: Raking (20), P\nDamage: 4d10+64\nRange Penalty: -1 per 3 hexes\nFire Control: +4/+4/--\nIntercept Rating: -1\nRate of Fire: 2 per turn (max)\nNote: Non-interceptable\nDischarge Pulsar\nClass: Electromagnetic\nMode: Pulse\nDamage: 12 1d3 Times\nMax Pulses: 4\nGrouping Range: +1 per 3\nRange Penalty: -1 per 2 hexes\nFire Control: +2/+3/+5\nIntercept Rating: -2\nRate of Fire: 1 per turn\n  Double Power: \n  Damage: 18 1d3 Times\n4\n7\n10\n6\n10\n5\n7\n5\n7\nTM &  C  WARNER BROS.\nPERMISSION GRANTED TO PHOTOCOPY FOR  PERSONAL USE     (S02)\n",
+  "arcReview": "Numbered diagrams compared with matching modern shield, lightning and discharge arc glyphs; visual review required before activation."
+}

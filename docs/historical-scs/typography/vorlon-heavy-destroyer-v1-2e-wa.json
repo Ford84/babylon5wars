@@ -1,0 +1,56 @@
+{
+  "sourceSha256": "02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136",
+  "sourceReview": "Original source font roles mapped; local browser checks recorded separately.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "samples": [
+        "Vorlon Heavy Destroyer",
+        "Counter:"
+      ],
+      "role": "Source printed typeface"
+    },
+    {
+      "family": "OCR-A BT",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ],
+      "role": "Source printed typeface"
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "samples": [
+        "4",
+        "5"
+      ],
+      "role": "Source printed typeface"
+    },
+    {
+      "family": "Omni Black",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ],
+      "role": "Source printed typeface"
+    },
+    {
+      "family": "City",
+      "samples": [
+        "Point Value: 1500"
+      ],
+      "role": "Source printed typeface"
+    },
+    {
+      "family": "City Medium Italic",
+      "samples": [
+        "Can have 2 points pre-assigned"
+      ],
+      "role": "Source printed typeface"
+    }
+  ]
+}
