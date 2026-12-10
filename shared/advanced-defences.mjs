@@ -1,6 +1,6 @@
 import {fighterShieldSelection} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,graviticGeneratorCritical,strongestShieldProjection,enhanceShieldSnapshot} from './gravitic-shields.mjs';
-import {sensorBypassesTechnology} from './advanced-sensors.mjs';
+import {sensorBypassesTechnology,sensorPenetratesJammer} from './advanced-sensors.mjs';
 import {breachingPodProfileById} from './breaching-pod-catalog.mjs';
 import {isCombatFlyer} from './flyer-shuttle.mjs';
 // Stage 11C: common server-side defensive integration. Clear-space rules.
@@ -14,7 +14,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {isInterceptor,interceptorWebModifier} from './interceptor-rules.mjs';
 import {physicalMountArc,checkMountArc} from './weapon-targeting.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
-import {isFirstOneTechnology,hasFirstOneCapability} from './first-one-technology.mjs';
+import {hasFirstOneCapability} from './first-one-technology.mjs';
 import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR,HADES} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
@@ -57,9 +57,7 @@ export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(targ
 export function jammerAgainst(attacker,target,turn){
  const d=defenceState(target,turn);
  const a=faction(attacker),b=faction(target);
- const canonical=x=>x==='Centauri Republic'?'Centauri':x==='Minbari Federation'?'Minbari':x==='Narn'?'Narn Regime':x;
- const ancientTarget=isFirstOneTechnology(sensorProfile(target));
- const penetrates=sensorBypasses(attacker,target)||!!a&&canonical(a)===canonical(b)||!ancientTarget&&(!!a&&['Vorlon','Vorlon Empire','Shadow','Shadows','First Ones','Ancients'].includes(a)||unitHull(attacker)?.specialRules?.jammerPenetration===true);
+ const penetrates=sensorPenetratesJammer(sensorProfile(attacker),sensorProfile(target),{attackerRace:a,defenderRace:b});
  const states=Object.values(d?.jammers??{}).map(j=>({...j,penetrates}));
  if(trial(target)?.darkMatterJammerDisabledTurn===turn)return {};
  if(target?.kind==='fighter-flight'&&target.status==='deployed'&&fighterFlightData(target.flightType).specialRules?.jammer===true&&!target.flightCriticals?.specialLost)states.push({installed:true,powered:true,penetrates});

@@ -84,6 +84,10 @@ if(paths.some(p=>['shared/vorlon-power.mjs','shared/vorlon-modern-weapons.mjs','
 if(paths.some(p=>p==='shared/advanced-armour.mjs')){
  for(const name of ['first-one-armour-completion','first-one-fighter-armour','first-one-module-separation','vorlon-armour-stage2d','vorlon-destroyer-source-combat','vorlon-activation-blockers','molecular-disruptor-combat','shock-cannon-integration','shock-cannon-rules','adaptive-armour','ship-missile-technology','ballistic-craft-impact','ballistic-integration','boarding-battle','boarding-eligibility','boarding-rules','grappling-claw-lifecycle','grappling-claw-rules','tractor-beams','battle-tractors','narn-burst-replay','guided-combat'])related.add('tests/'+name+'.test.mjs');
 }
+// FO3: exercise live targeting, ELINT and CSS privacy as well as pure policies.
+if(paths.some(p=>p==='shared/advanced-sensors.mjs')){
+ for(const name of ['first-one-sensor-completion','first-one-module-separation','first-one-technology','vorlon-technology-stage2c','advanced-defences','jammers','elint','multiple-sensors','white-star-defence-integration','battle-chameleon','chameleon-sensors','chameleon-combat','chameleon-private-workflow','chameleon-interactive-research','guided-combat','ballistic-integration','ballistic-craft-impact','vorlon-destroyer-source-combat'])related.add('tests/'+name+'.test.mjs');
+}
 // Shared presentation modules use focused domain regressions instead of
 // automatically launching the independent Planet-Cracker browser workflow.
 for(const [files,names] of [

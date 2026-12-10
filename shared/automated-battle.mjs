@@ -260,7 +260,7 @@ function beginFighterOrders(s){
  openFighterOrders(s);
 }
 function ccewUnits(s){return [...activeFighterFlights(s),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight',label:'Shuttle Group · '+(s.ships.find(y=>y.id===x.carrierId)?.label||x.carrierId)}))];}
-function ccewEligible(s){return s.ships.filter(x=>live(x,s.turn)&&(effectiveCCEWReserve(x,s.elintDisruptions)>0&&closeCombatTargets(x,ccewUnits(s)).length||shipAegisOptions(x,ccewUnits(s),s.turn)?.targets.length));}
+function ccewEligible(s){return s.ships.filter(x=>live(x,s.turn)&&(effectiveCCEWReserve(x,s.elintDisruptions,s.ships,s.ewSnapshot??s.ships)>0&&closeCombatTargets(x,ccewUnits(s)).length||shipAegisOptions(x,ccewUnits(s),s.turn)?.targets.length));}
 function openFighterOrders(s){
  // All physical boarding approaches are inside the published CSS detection
  // radius. Resolve contact before generating actual-hull boarding options.

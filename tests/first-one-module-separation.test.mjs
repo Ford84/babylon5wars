@@ -9,7 +9,7 @@ const ancient={firstOne:{technology:true,capabilities:{advancedArmour:true,advan
 const hybrid={hybridTechnology:true,firstOne:{technology:false,capabilities:{advancedArmour:true,advancedSensors:true}}};
 const ordinary={};
 test('legacy exports are the exact same functions',()=>{
- for(const [key,fn] of Object.entries({...armour,...sensors}).filter(([name])=>name!=='hasHardenedAdvancedArmour'))assert.equal(legacy[key],fn,key);
+ for(const [key,fn] of Object.entries({...armour,...sensors}).filter(([name])=>['advancedArmourPolicy','advancedTrackArmour','attachmentBlocked','advancedEMImmune','advancedSensorPolicy','sensorBypassesTechnology'].includes(name)))assert.equal(legacy[key],fn,key);
 });
 test('pinned armour policies preserve ordinary, hybrid and First One weapon outcomes',()=>{
  const base={permanent:5,adaptive:1,ordinaryPermanent:2,erodesArmour:false};
