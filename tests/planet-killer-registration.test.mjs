@@ -14,7 +14,7 @@ import {validateFleet,fleetEntryPoints} from '../shared/fleet-setup.mjs';
 import {listBuiltinShips,getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {initialiseBattle} from '../shared/battle-initialisation.mjs';
 import {createBattle,executeBattle,battleView,requiredActors} from '../shared/automated-battle.mjs';
-import {movementOptions} from '../shared/movement-options.mjs';
+import {movementOptions,hasMovementOptions} from '../shared/movement-options.mjs';
 import {applyVorchanStage} from '../shared/vorchan-stage-server.mjs';
 import {runPassiveActions} from '../shared/battle-passive.mjs';
 import {combinedTowingHull} from '../shared/battle-tractors.mjs';
@@ -57,7 +57,10 @@ test('registered Planet-Killer enters movement through ordinary battle commands,
  assert.equal(s.phase,'movement');
  const ship=s.ships.find(x=>x.id==='pk'),h=hullProfile(id);
  assert.equal(h.rollCost,null);assert.equal(h.pivotCost,null);
- const opts=movementOptions(ship,s.turn,s.mapPreset);assert.ok(opts.length);assert.ok(opts.flatMap(o=>o.choices).every(c=>!/pivot|roll/.test(c.action.type)));
+ const opts=movementOptions(ship,s.turn,s.mapPreset,null,{compactAllocations:true});assert.ok(opts.length);assert.ok(hasMovementOptions(ship,s.turn,s.mapPreset));assert.ok(opts.flatMap(o=>o.choices).every(c=>!/pivot|roll/.test(c.action.type)));
+ const acceleration=opts.find(o=>o.choices[0].action.type==='speed'&&o.choices[0].action.change===1);assert.ok(acceleration?.compact,'Six main thrusters use compact preview');assert.equal(acceleration.thrusterIds.length,6);
+ const action=acceleration.choices[0].action,manual={...action,thrusters:Object.fromEntries(acceleration.thrusterIds.map(id=>[id,3]))};
+ assert.equal(applyVorchanStage({ship,privateState:ship.private_state,action:manual,turn:s.turn}).nextShip.speed,1);
  for(const type of ['roll-start','roll-halt','agile-roll','pivot-start','pivot-halt','agile-pivot']){
   assert.throws(()=>applyVorchanStage({ship,privateState:ship.private_state,action:{type,thrusters:{}},turn:s.turn}),/Hull cannot (pivot|roll)/);
  }
