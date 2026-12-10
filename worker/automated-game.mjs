@@ -1,3 +1,4 @@
+import {hasDimensionalAgreement,prepareDimensionalStart,dimensionalGame,dimensionalPersistenceStatements} from './dimensional-game.mjs';
 import {validateSupplementaryCombatSetup} from '../shared/first-one-supplementary.mjs';
 import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
 import {darkMatterEventForViewer} from '../shared/dark-matter-battle.mjs';
@@ -24,6 +25,7 @@ export async function automatedGame({req,db,game,members,user,route}){
  if(game.private_fleets!==1&&req.method==='GET'&&['events','ship-image'].includes(route))return null;
  const stored=await db.prepare('SELECT revision,state_json FROM battle_states WHERE game_id=?').bind(game.id).first();
  let s=stored?JSON.parse(stored.state_json):null;
+ if(s?.kind==='operational-dimensional-research')return dimensionalGame({req,db,game,members,user,route,state:s,stored});
  // The restricted CSS research coordinator is not a released multiplayer
  // workflow. Block all alternate routes as well as the main snapshot.
  if(s&&hasBattleChameleon(s)){
@@ -51,6 +53,11 @@ export async function automatedGame({req,db,game,members,user,route}){
    if(game.status!=='setup'||stored)return error('Battle already started');
    if(game.mode==='solo-test'&&(members.length!==2||members.filter(m=>m.role==='passive').length!==1))return error('Solo test requires its passive opponent');
    const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(game.id).all()).results;
+   if(body.dimensionalTrial===true||hasDimensionalAgreement(rows)){
+    const next=prepareDimensionalStart({rows,members,game,body,actorId:user.id}),revision=game.revision+1;
+    await db.batch(dimensionalPersistenceStatements(db,{gameId:game.id,state:next,revision,stored:null}));
+    return json({ok:true,revision,phase:next.topology.phase,turn:next.turn,status:next.status});
+   }
    const hazardSetup=validateScenarioHazards(game.terrain_hazards??[],{mapPreset:game.map_preset,environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',mode:game.mode,privateFleets:game.private_fleets===1,owners:members.map(m=>m.user_id)});
    const firstOneRules=validateSupplementaryCombatSetup(body.firstOneRules??{},{mode:game.mode,privateFleets:game.private_fleets===1||cssPrivateFleetPresent(rows),environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',hazards:game.terrain_hazards??[],planetCracker:body.planetCrackerScenario!==undefined});
    if(cssPrivateFleetPresent(rows)){

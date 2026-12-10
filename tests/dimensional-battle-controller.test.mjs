@@ -27,3 +27,20 @@ test('authoritative local reducers advance a complete turn without defeating one
  }
  assert.equal(s.status,'active');assert.equal(s.turn,2);assert.equal(s.boards.length,3);assert.ok(s.boards.every(b=>b.battle.turn===2&&b.battle.status==='active'));
 });
+
+test('real jump formation transfers an operational ship and its aboard craft at the global barrier',()=>{
+ let s=make(),steps=0,announced=false;const home=s.boards.find(b=>b.battle.ships.some(u=>u.id==='ar')).locationId;
+ while(s.turn===1&&s.status==='active'&&steps++<300){
+  const b=s.boards.find(b=>requiredActors(b.battle).length);assert.ok(b);
+  const actor=requiredActors(b.battle)[0];let cmd=defaultCommand(b.battle,actor);
+  if(cmd.type==='power')cmd={...cmd,shutdown:false};
+  const ship=b.battle.ships.find(x=>x.id==='a1');
+  if(!announced&&actor==='a'&&ship&&b.battle.phase==='jump_formation'){
+   cmd={type:'jump',shipId:'a1',open:true,q:ship.q,r:ship.r,facing:ship.facing,transition:{mode:'proximity',dimension:'hyperspace',locationId:home,q:10,r:16,facing:1}};announced=true;
+  }
+  s=step(s,b,actor,cmd);
+ }
+ assert.ok(announced);assert.equal(s.turn,2);assert.ok(s.boards.find(b=>b.locationId===home).battle.ships.some(x=>x.id==='a1'));assert.ok(s.boards.find(b=>b.locationId===home).battle.shuttles.some(x=>x.carrierId==='a1'));
+ assert.ok(!s.boards.find(b=>b.locationId!==home&&b.battle.ships.some(x=>x.id==='a1')));
+ assert.equal(s.topology.units.find(x=>x.id==='a1').locationId,home);
+});

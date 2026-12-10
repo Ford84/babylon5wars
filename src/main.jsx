@@ -1,3 +1,4 @@
+import DimensionalBattle from './DimensionalBattle.jsx';
 import {setClientBattleHulls} from '../shared/hull-registry.mjs';
 import {fetchBattleSync} from './battle-sync.mjs';
 import {adjustRepairDraft} from './repair-draft.mjs';
@@ -90,7 +91,7 @@ function App(){
   {error&&<p role="alert" className="error">{error}</p>}
   {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:designing?<OptionalModuleBoundary key={user.id} onClose={()=>setDesignerOpen(false)}><React.Suspense fallback={<p role="status">Loading Starship Designer…</p>}><ShipDesigner features={moduleSettings} key={user.id} userId={user.id} api={api} onLaunch={id=>openGame(id)} onClose={()=>setDesignerOpen(false)}/></React.Suspense></OptionalModuleBoundary>:!active?<>
    <LobbyScreen {...{user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,setPositions,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,positions,previewOnly,invite,setInvite}}/>
-  </>:detail.cssPreview?<CSSBattlePreview key={gameId} detail={detail} userId={user?.id} send={send} busy={busy}/>:!detail.automated?<section className="panel"><h2>Earlier Battle Version</h2><p>This battle’s records are preserved. Start a new battle to use automatic condition, rules and damage tracking.</p><button onClick={()=>openGame('')}>Return To Battle Lobby</button></section>:<>
+  </>:detail.dimensionalBattle?<DimensionalBattle key={gameId} detail={detail} userId={user?.id} send={send} busy={busy} error={error}/>:detail.cssPreview?<CSSBattlePreview key={gameId} detail={detail} userId={user?.id} send={send} busy={busy}/>:!detail.automated?<section className="panel"><h2>Earlier Battle Version</h2><p>This battle’s records are preserved. Start a new battle to use automatic condition, rules and damage tracking.</p><button onClick={()=>openGame('')}>Return To Battle Lobby</button></section>:<>
    <BattleTimeline detail={detail} ships={ships}/>
    <div className="layout"><section className="battle"><div className="sectionhead"><h2>Tactical Battlefield</h2><span>{mapEnvironment(detail.game.map_environment).label}{detail.game.map_environment==='hyperspace'?' · Current Effects':''}</span><label>View<select aria-label="View" value={mapMode} onChange={e=>setMode(e.target.value)}><option value="3d">3D</option><option value="2d">2D</option></select></label></div>
     {detail.game.map_environment==='hyperspace'&&detail.hyperspaceCurrent&&<HyperspaceCurrent key={gameId+':'+detail.hyperspaceCurrent.turn} current={detail.hyperspaceCurrent}/>}

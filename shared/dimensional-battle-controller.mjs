@@ -33,7 +33,7 @@ export function createOperationalDimensionalBattle(rows,players,{reserveIds=[],m
  for(const row of rows){
   const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial,h=hullProfile(t?.libraryId);
   check(h&&allowed.has(h.id)&&h.automaticCombatReady&&isFirstOneTechnology(h)&&hasFirstOneCapability(h,'advancedSensors')&&isCapacitorHull(h),'Only reviewed Vorlon Battle Destroyer and Light Cruiser supported by the initial operational coordinator');
-  check(!Object.keys(t.fighterFlights??{}).length&&!t.fighterComplement?.length&&!t.combatFlyers&&!Object.keys(t.boarding??{}).length&&!t.chameleonDisguiseHullId&&!Object.keys(t.hangarConversions??{}).length,'No purchased specialist craft or hidden hulls in dimensional trial');
+  check(!Object.values(t.fighterFlights??{}).some(Boolean)&&!t.fighterComplement?.length&&!t.combatFlyers&&!Object.values(t.boarding??{}).some(Boolean)&&!t.chameleonDisguiseHullId&&!Object.values(t.hangarConversions??{}).some(Boolean),'No purchased specialist craft or hidden hulls in dimensional trial');
  }
  const base=createBattle(rows,players,mapPreset,{operations:true,combatFlow:'guided',interactiveDice:false,initialDie});
  check(!base.fighterFlights.length&&base.shuttles.every(x=>x.status==='aboard'),'Initial dimensional trial has ship-only combat');
@@ -117,6 +117,7 @@ function reachClosure(s,die){
 }
 function endGlobalTurn(s){
  if(s.topology.phase!=='adjust'||!s.boards.every(b=>b.battle.status==='finished'||b.battle.dimensionalTurnReady))return;
+ for(const u of s.topology.units){const ship=shipBy(s,u.id);if(u.active&&!u.disengaged&&ship&&!live(ship,s.turn))u.active=false;}
  s.topology=finishDimensionalTurn(s.topology);s.journal.push(...s.topology.journal);s.topology.journal=[];
  s.turn=s.topology.turn;s.status=s.topology.status;s.winner=s.topology.winner??null;
  if(s.status==='active')for(const b of s.boards)delete b.battle.dimensionalTurnReady;
@@ -143,10 +144,11 @@ export function executeOperationalDimensionalCommand(state,ownerId,locationId,co
 }
 export function operationalDimensionalView(s,ownerId,locationId=null){
  check(s.owners.includes(ownerId),'Unknown dimensional player');
- const topology=dimensionalView(s.topology,ownerId,hullProfile);
+ const scanState=clone(s.topology);for(const u of scanState.units){const ship=shipBy(s,u.id);if(u.active&&!u.disengaged&&ship){if(!live(ship,s.turn))u.active=false;else Object.assign(u,moves(ship));}}
+ const topology=dimensionalView(scanState,ownerId,hullProfile);
  const available=s.boards.filter(b=>ownersAt(s,b.battle).has(ownerId));
  const selected=locationId===null?available[0]:available.find(b=>b.locationId===locationId);
  // Only a live friendly unit grants the ordinary local battle projection.
- const local=selected?{locationId:selected.locationId,turn:selected.battle.turn,phase:selected.battle.phase,environment:locBy(s,selected.locationId).dimension,waiting:!activeBoard(s,selected),...battleView(selected.battle,ownerId)}:null;
+ const local=selected?{locationId:selected.locationId,turn:selected.battle.turn,phaseId:selected.battle.phase,environment:locBy(s,selected.locationId).dimension,waiting:!activeBoard(s,selected),...battleView(selected.battle,ownerId)}:null;
  return {...topology,status:s.status,turn:s.turn,winner:s.winner??null,local,actionLocations:available.filter(b=>activeBoard(s,b)&&requiredActors(b.battle).includes(ownerId)).map(b=>b.locationId)};
 }
