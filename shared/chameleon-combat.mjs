@@ -1,3 +1,4 @@
+import {shieldSelectionForAttack} from './advanced-defences.mjs';
 import {burstPowerConstraints} from './burst-beam-rules.mjs';
 import {shockReactorCapacityForHull} from './advanced-ship-state.mjs';
 import {apparentDefenceTrial,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
@@ -88,4 +89,9 @@ export function compareCSSFighterAttack({flight,roll,actualPreview,apparentPrevi
  const actual=resolveFlightAttack(flight,actualPreview.chanceToHit+interception,roll,actualPreview.weapon);
  const apparent=resolveFlightAttack(flight,apparentPreview.chanceToHit+interception,roll,apparentPreview.weapon);
  return {actual,apparent,sharedHits:Math.min(actual.hits,apparent.hits),hiddenHits:Math.max(0,actual.hits-apparent.hits),apparentOnlyHits:Math.max(0,apparent.hits-actual.hits)};
+}
+
+export function cssApparentShieldChoice(attacker,target,turn){
+ const selection=shieldSelectionForAttack({attacker,target,turn});
+ return selection.requiresChoice?[...selection.choices].sort((a,b)=>b.strength-a.strength||Number(a.absorptionDisabled)-Number(b.absorptionDisabled)||a.id.localeCompare(b.id))[0].id:null;
 }

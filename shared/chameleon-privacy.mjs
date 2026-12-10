@@ -1,3 +1,6 @@
+import {defenceState} from './advanced-defences.mjs';
+import {chameleonCombatTarget} from './chameleon-combat.mjs';
+import {publicCSSAdaptiveArmour} from './chameleon-defences.mjs';
 import {CATEGORIES} from './adaptive-armour.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {hangarOptions} from './carrier-operations.mjs';
@@ -121,12 +124,25 @@ export function cssPrivateOperationsView(s,playerId){
 }
 // Explicitly limited CSS server preview. Not yet the normal interactive view:
 // its shape differs and must not be used to signal the presence of CSS.
+const defenceEWPhases=new Set(['ew_disruption','jump_formation','movement','collision_resolution','weapon_movement','close_combat_ew','combat_pivot','fighter_orders','fire_commit','fire_resolution','fighter_aspect','fighter_damage','critical_resolution','vortex_closure','hangar','link_unlink','adjust','marine_attack']);
+function visibleDefence(s,u,own,lookup){
+ const t=u.private_state.trial,disguised=!own&&chameleonDisguised(t.chameleon);
+ // Do not disclose private power or EW choices while either side can submit.
+ if(!own&&s.phase==='power')return {};
+ const shown=disguised?chameleonCombatTarget(u,lookup):u;
+ const d=defenceState(shown,s.turn,lookup(shown.private_state.trial.libraryId));
+ if(!d)return {};
+ const adaptive=disguised?publicCSSAdaptiveArmour(t.chameleon):own||defenceEWPhases.has(s.phase)||s.status==='finished'?d.adaptiveArmour:null;
+ const shields=(d.shields??[]).map(x=>({id:x.id,strength:x.strength,absorptionDisabled:x.absorptionDisabled===true}));
+ const jammers=Object.fromEntries(Object.entries(d.jammers??{}).map(([id,x])=>[id,{installed:x.installed===true,powered:x.powered===true,destroyed:x.destroyed===true,critical:x.critical}]));
+ return {advancedDefence:{shields,jammers,...(adaptive?{adaptiveArmour:clone(adaptive)}:{})},...(adaptive?{adaptiveArmour:clone(adaptive)}:{})};
+}
 export function buildCSSPrivatePreview(s,playerId,{lookup,condition,requiredActors}){
  const ships=s.ships.map(u=>{
   const t=u.private_state.trial,own=u.owner_id===playerId;
   const projected=projectedChameleonShip(s,u,playerId,lookup,condition);
-  if(projected)return {...projected,public_state:{...projected.public_state,condition:{shipDestroyed:projected.public_state.damage?.shipDestroyed===true}}};
-  return {id:u.id,owner_id:u.owner_id,label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,withdrawn:!!u.withdrawn,public_state:{libraryId:t.libraryId,trial:true,damage:clone(t.condition.damage),weaponStatus:publicWeaponActivation(u,lookup(t.libraryId),s.turn,condition),condition:{shipDestroyed:condition(t,s.turn).shipDestroyed}},...(own?{private_state:{trial:ownerPreviewTrial(t),...(chameleonDisguised(t.chameleon)?{apparentShip:projectedChameleonShip(s,u,null,lookup,condition)}:{})}}:{})};
+  if(projected)return {...projected,public_state:{...projected.public_state,...visibleDefence(s,u,own,lookup),condition:{shipDestroyed:projected.public_state.damage?.shipDestroyed===true}}};
+  return {id:u.id,owner_id:u.owner_id,label:u.label,q:u.q,r:u.r,facing:u.facing,speed:u.speed,withdrawn:!!u.withdrawn,public_state:{libraryId:t.libraryId,trial:true,damage:clone(t.condition.damage),weaponStatus:publicWeaponActivation(u,lookup(t.libraryId),s.turn,condition),...visibleDefence(s,u,own,lookup),condition:{shipDestroyed:condition(t,s.turn).shipDestroyed}},...(own?{private_state:{trial:ownerPreviewTrial(t),...(chameleonDisguised(t.chameleon)?{apparentShip:projectedChameleonShip(s,u,null,lookup,condition)}:{})}}:{})};
  });
  const tier=s.cssShipTier;
  const attacks=tier?tier.attacks.map(a=>cssPublicAttack(a,tier.snapshot,lookup)):(s.attacks??[]).filter(a=>a.id?.startsWith('css-')).map(safeAttack);

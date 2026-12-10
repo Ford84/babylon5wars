@@ -3,7 +3,7 @@ import {weaponForMode} from './weapon-mode-profile.mjs';
 import {chaffPenalty} from './ship-missile-technology.mjs';
 import {collateralKey,collateralShots} from './pod-collateral.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
-import {cssOf,chameleonCombatTarget,compareCSSAttack,cssReplayMode} from './chameleon-combat.mjs';
+import {cssOf,chameleonCombatTarget,compareCSSAttack,cssReplayMode,cssApparentShieldChoice} from './chameleon-combat.mjs';
 import {shieldForAttack} from './advanced-defences.mjs';
 import {ballisticProfile} from './ballistic-battle.mjs';
 import {isPulseCraft,validatePulseTargetSelection,resolveSmallCraftPulseTargeting} from './small-craft-pulse.mjs';
@@ -99,7 +99,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
    }else{preview=previewTarget(target);blockers.push(...preview.blockers);}
    if(chameleonDisguised(cssOf(target))){
     if(!compareChameleon||automaticHit||!cssReplayMode({...shot,pulseStack},weapon))throw new RangeError('CSS attack requires dual-record combat resolution');
-    apparentPreview=previewTarget(chameleonCombatTarget(target),null);blockers.push(...apparentPreview.blockers);
+    const apparentTarget=chameleonCombatTarget(target);apparentPreview=previewTarget(apparentTarget,cssApparentShieldChoice(source,apparentTarget,turn));blockers.push(...apparentPreview.blockers);
    }
   }catch(e){blockers.push('Targeting unavailable: '+e.message)}
   const defensive=defenceMap.get(id)??null;

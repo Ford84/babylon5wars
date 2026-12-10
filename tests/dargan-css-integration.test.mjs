@@ -619,3 +619,26 @@ test('purchased Razarik flight launches through CSS commands and resolves indepe
  assert.equal(event.attacks.length,2);assert.ok(event.attacks.every(a=>a.shipId===f.id&&a.hits===1));
  assert.ok(!JSON.stringify(event).includes(id));assert.ok(!JSON.stringify(event).includes('sourceSnapshot'));
 });
+
+import {cssRealEquipmentSupported} from '../shared/chameleon-equipment-scope.mjs';
+import {initialiseAdvancedState} from '../shared/advanced-ship-state.mjs';
+import {initialiseCSSDefences,recordCSSAdaptiveExposures} from '../shared/chameleon-defences.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
+test('CSS stage 3 admits reviewed real adaptive state and protects independent apparent state',t=>{
+ const s=fresh(t,{operations:true,fleet:true}),h=hullProfile('minbari-white-star-v3-2e-sf'),u=s.ships.find(x=>x.id==='c'),actual=trial(u);
+ assert.ok(h.adaptiveArmour);
+ const advanced=initialiseAdvancedState(h);
+ assert.equal(cssRealEquipmentSupported(h,advanced),true);
+ assert.equal(cssRealEquipmentSupported(h,{...advanced,tractorReservations:{forged:1}}),false);
+ // Use actual reviewed equipment state for the independent apparent record.
+ const d=trial(s.ships.find(x=>x.id==='b'));
+ d.chameleon=initialiseCSSDefences({...d.chameleon,disguiseHullId:h.id,apparentDamage:newCondition(h.id).damage},h);
+ d.chameleon=recordCSSAdaptiveExposures(d.chameleon,[{attackId:'stage3-private-exposure',weaponCategory:'particle',damageBeforeArmour:5}],1);
+ s.turn=2;s.phase='ew_commit';
+ assert.equal(cssResearchInteractive(s),true);
+ const enemy=cssResearchView(s,'p1'),owner=cssResearchView(s,'p2');
+ assert.ok(enemy.ships.find(x=>x.id==='b').public_state.advancedDefence);
+ assert.equal(enemy.ships.find(x=>x.id==='b').private_state,undefined);
+ assert.ok(!JSON.stringify(enemy).includes('stage3-private-exposure'));
+ assert.ok(JSON.stringify(owner).includes('stage3-private-exposure'));
+});
