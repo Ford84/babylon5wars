@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Fast change validation (no gameplay or Designer tests)
+      - name: Focused change and dependency validation
         if: needs.scope.outputs.mode == 'fast'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -124,8 +124,13 @@ jobs:
       - name: Build integrated game revision
         if: needs.scope.outputs.mode == 'full'
         run: npm run build
+      - name: Build candidate for scoped Worker browser tests
+        if: needs.scope.outputs.mode == 'fast' && (contains(fromJSON(needs.scope.outputs.matrix), 'ai') || contains(fromJSON(needs.scope.outputs.matrix), 'planet-cracker'))
+        run: |
+          if [ ! -d node_modules ]; then npm ci --no-audit --no-fund; fi
+          npm run build
       - uses: actions/upload-artifact@v4
-        if: needs.scope.outputs.mode == 'full'
+        if: needs.scope.outputs.mode == 'full' || contains(fromJSON(needs.scope.outputs.matrix), 'ai') || contains(fromJSON(needs.scope.outputs.matrix), 'planet-cracker')
         with:
           name: b5w-frontend
           path: dist/
@@ -194,9 +199,41 @@ jobs:
     uses: ./.github/workflows/scs-desktop-dismiss.yml
     with:
       scopes: ${{ needs.scope.outputs.desktop_scopes }}
+  specialist-css:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.specialists), 'css')
+    uses: ./.github/workflows/css-final-diagnostics.yml
+  specialist-centauri:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.specialists), 'centauri')
+    uses: ./.github/workflows/centauri-stage8c-import.yml
+  specialist-vorlon:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.specialists), 'vorlon')
+    uses: ./.github/workflows/vorlon-specialist-acceptance.yml
+  specialist-positioned-text:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.specialists), 'positioned-text')
+    uses: ./.github/workflows/scs-positioned-text.yml
+  specialist-secundus:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.specialists), 'secundus')
+    uses: ./.github/workflows/secundus-original-artwork.yml
+  specialist-worker-parity:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.specialists), 'worker-parity')
+    uses: ./.github/workflows/worker-route-parity.yml
+  specialist-gpu-compression:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.specialists), 'gpu-compression')
+    uses: ./.github/workflows/gpu-compression.yml
+  designer:
+    needs: scope
+    if: needs.scope.outputs.designer == 'true'
+    uses: ./.github/workflows/ship-designer-v1.yml
   merge-gate:
     name: Consolidated merge gate
-    needs: [scope, regression, converter, browser, native-desktop]
+    needs: [scope, regression, converter, browser, native-desktop, designer, specialist-css, specialist-centauri, specialist-vorlon, specialist-positioned-text, specialist-secundus, specialist-worker-parity, specialist-gpu-compression]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -210,5 +247,9 @@ jobs:
           BROWSER_RESULT: ${{ needs.browser.result }}
           DESKTOP_REQUIRED: ${{ needs.scope.outputs.desktop }}
           DESKTOP_RESULT: ${{ needs.native-desktop.result }}
+          DESIGNER_REQUIRED: ${{ needs.scope.outputs.designer }}
+          DESIGNER_RESULT: ${{ needs.designer.result }}
+          SPECIALISTS: ${{ needs.scope.outputs.specialists }}
+          NEEDS_JSON: ${{ toJSON(needs) }}
         run: |
-          node --input-type=module -e 'import assert from "node:assert/strict"; const e=process.env; assert.equal(e.SCOPE_RESULT,"success"); assert.equal(e.CORE_RESULT,"success"); for(const prefix of ["CONVERTER","BROWSER","DESKTOP"]){const required=e[prefix+"_REQUIRED"];assert.ok(["true","false"].includes(required));assert.equal(e[prefix+"_RESULT"],required==="true"?"success":"skipped",prefix+" did not complete as planned");} console.log("All applicable checks passed on the integrated revision.");'
+          node --input-type=module -e 'import assert from "node:assert/strict"; const e=process.env; assert.equal(e.SCOPE_RESULT,"success"); assert.equal(e.CORE_RESULT,"success"); for(const prefix of ["CONVERTER","BROWSER","DESKTOP","DESIGNER"]){const required=e[prefix+"_REQUIRED"];assert.ok(["true","false"].includes(required));assert.equal(e[prefix+"_RESULT"],required==="true"?"success":"skipped",prefix+" did not complete as planned");} const planned=JSON.parse(e.SPECIALISTS),needs=JSON.parse(e.NEEDS_JSON),ids=["css","centauri","vorlon","positioned-text","secundus","worker-parity","gpu-compression"]; assert.ok(Array.isArray(planned)&&planned.every(s=>ids.includes(s))); for(const id of ids)assert.equal(needs["specialist-"+id].result,planned.includes(id)?"success":"skipped",id+" did not complete as planned"); console.log("All applicable checks passed on the integrated revision.");'
