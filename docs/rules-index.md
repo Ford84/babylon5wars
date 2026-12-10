@@ -366,3 +366,7 @@ Compendium PDF pp84–86, Cruiser 2:2E/SF and Battle Cruiser 1:2E/WA cards; Kitc
 - Stage 6 staged standard/heavy adapters: shared pool, defensive assignments with segment identities (ship and ballistic), actual defensive sweep count, source card heavy piercing-specific FC and overkill, allocation controls. Vortex transit lifecycle remains outstanding. No activation.
 
 - Stage 6 staged dedicated vortex battle route with pending ship transits, victory guard, server-owned attack/escape dice, explicit base selection and open jump-point UI. Scenario configuration and combined battle acceptance outstanding; no activation.
+
+
+## Shadow Stage 7 — Fighter Bombs, Medium Fighters, Polarity Cannon
+Compendium PDF pp86,237–238,243 and original 2E/SF v2 Medium Fighters/Cruiser/Carrier/Dreadnought SCS. Staged source data and pure linked-structure, polarity cadence, individual tendril, recovery transfer and no-replacement rules. Nine standalone checks passed; battle adapters and source acceptance pending. See docs/shadow-fighter-bombs.md.
