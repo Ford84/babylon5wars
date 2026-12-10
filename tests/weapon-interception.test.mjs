@@ -15,8 +15,19 @@ test('interception cannot reuse a gun, intercept an unannounced shot or target a
  assert.throws(()=>interceptModifiers({declarations:d,defences:[{playerId:'p2',defence:{assignments:[{...a[0],attackId:'missing'}]}}]}),/Invalid/);
  assert.throws(()=>interceptModifiers({declarations:d,defences:[{playerId:'p1',defence:{assignments:[a[0]]}}]}),/Invalid/);
 });
-test('advanced First One fire control doubles interception ratings against Younger Race weapons',()=>{
+test('unverified public capability claims cannot grant advanced interception',()=>{
  const ships=[{id:'a',owner_id:'p1',public_state:{libraryId:'demo'}},{id:'b',owner_id:'p2',public_state:{firstOne:{technology:true,capabilities:{advancedDefensiveFire:true}}}}];
  const result=interceptModifiers({declarations:d,defences:[{playerId:'p2',defence:{assignments:a.slice(0,1)}}],ships,scenario:{firstOneRules:{doubleYoungerRaceInterception:true}}});
- assert.equal(result['a:plasma_forward:1'].total,-4);
+ assert.equal(result['a:plasma_forward:1'].total,-2);
+});
+
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {modernProfiles,dischargeWeaponId} from '../shared/vorlon-modern-weapons.mjs';
+test('reviewed Vorlon defensive gun doubles against Younger Race only when selected',()=>{
+ const hull=hullProfile('vorlon-battle-destroyer-v2-2e-sf'),profile=modernProfiles(hull).discharge,mount=hull.weaponMounts.find(m=>m.weaponId===dischargeWeaponId(modernProfiles(hull)));
+ const reserve={shipId:'b',mountId:mount.id,gun:1,role:'defensive',mode:profile.modes[0],vorlon:{kind:'discharge',mountIds:[mount.id],profile}};
+ const declarations=[d[0],{playerId:'p2',fire:{shots:[reserve]}}],defences=[{playerId:'p2',defence:{assignments:[{...reserve,attackId:'a:plasma_forward:1'}]}}],ships=[{id:'a',owner_id:'p1',public_state:{libraryId:'centauri-vorchan-v3-2e-sf'}},{id:'b',owner_id:'p2',public_state:{libraryId:hull.id}}];
+ const args={declarations,defences,ships};
+ const ordinary=interceptModifiers(args)['a:plasma_forward:1'];assert.equal(ordinary.total,-2);
+ const enhanced=interceptModifiers({...args,scenario:{firstOneRules:{doubleYoungerRaceInterception:true}}})['a:plasma_forward:1'];assert.equal(enhanced.total,-4);
 });

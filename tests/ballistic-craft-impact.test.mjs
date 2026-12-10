@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newSentriFlight,fighterFlightStatus} from '../shared/centauri-combat-data.mjs';
+import {newSentriFlight,newFighterFlight,fighterFlightStatus} from '../shared/centauri-combat-data.mjs';
 import {expandBallisticSalvo,advanceBallisticCraftAttack,prepareBallisticCraftAttack} from '../shared/ballistic-craft-impact.mjs';
 import {ballisticOriginSource} from '../shared/ballistic-ship-impact.mjs';
 import {newCondition} from '../shared/ship-condition.mjs';
@@ -57,4 +57,14 @@ test('automatic interception removes projectiles before saturation and skips the
  assert.equal(partial.result.hits,2);assert.equal(partial.result.automaticInterceptionCount,1);
  const full=prepareBallisticCraftAttack({...args,intercepts},()=>{throw Error('fully intercepted salvo must not roll');});
  assert.equal(full.result.hits,0);assert.equal(full.result.automaticInterceptionCount,3);
+});
+
+test('reviewed Vorlon fighter defensive reserve automatically intercepts Younger Race ballistic shot only when opted in',()=>{
+ const flight={...newFighterFlight('vorlon-heavy-fighter-v2-2e-sf',2),id:'vf',owner_id:'p2',kind:'fighter-flight',status:'deployed',q:5,r:0,facing:4};
+ const group=fighterDefensiveReserve(flight,1).groups[0];
+ const incoming={id:'i',source,target:flight,ballistic:true,launchHex:{q:0,r:0},interceptable:true,technologyOrigin:'younger-race'};
+ const args={flight,turn:1,assignments:[{groupId:group.id,attackId:'i'}],attacks:[incoming]};
+ assert.equal(resolveFighterDefensiveFire(args).modifiers.i.total,group.rating);
+ const enhanced=resolveFighterDefensiveFire({...args,firstOneRules:{automaticBallisticInterception:true}}).modifiers.i;
+ assert.equal(enhanced.total,0);assert.equal(enhanced.contributions[0].automaticIntercept,true);
 });

@@ -74,3 +74,11 @@ test('reviewed Vorchan forward 120 and 240 arcs use exact inclusive boundaries',
   assert.equal(checkMountArc({shooter:front,target:{...target,q:0,r:4},arc:m.arc}).allowed,true);
  }
 });
+
+import {hullProfile} from '../shared/hull-registry.mjs';
+test('optional advanced sensor defensive EW changes the live ship targeting threshold',()=>{
+ const hull=hullProfile('vorlon-battle-destroyer-v2-2e-sf');
+ const args={shooter,target:{...target,libraryId:hull.id,hullClass:hull.class},mountId:'plasma_forward',attackerOffensiveEW:2,targetDefensiveEW:5};
+ const normal=vorchanTargetingPreview(args),enhanced=vorchanTargetingPreview({...args,firstOneRules:{enhancedShipDefence:true}});
+ assert.equal(normal.breakdown.defensiveEW,-5);assert.equal(enhanced.breakdown.defensiveEW,-7);assert.equal(enhanced.breakdown.total,normal.breakdown.total-2);
+});
