@@ -34,6 +34,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  if(Object.keys(action).some(k=>!({'agile-pivot':['type','direction','steps','thrusterPair','thrusters'],'agile-roll':['type','thrusters'],speed:['type','change','purchasedThrust','thrusters'],advance:['type','hexes'],turn:['type','direction','thrusters','shortenBy','steps','retainPivot'],slide:['type','direction','thrusters'], 'pivot-start':['type','direction','thrusterPair','oddTo','thrusters'], 'pivot-halt':['type','thrusterPair','oddTo','thrusters'], 'roll-start':['type','thrusters'], 'roll-halt':['type','thrusters'], 'extended-start':['type','direction','initialThrust','thrusters'], 'extended-complete':['type','shortenBy','thrusters'], 'extended-cancel':['type','thrusters']}[action.type].includes(k))))throw new RangeError('Client cannot supply movement costs or limits');
  if(trial.grappleAttached||hull.grappleCanManoeuvre===false&&action.type!=='advance')throw new RangeError('Grappling claws prohibit this manoeuvre');
  if(hull.pivotCost===null&&['pivot-start','pivot-halt','agile-pivot'].includes(action.type))throw new RangeError('Hull cannot pivot');
+ if(hull.rollCost===null&&['roll-start','roll-halt','agile-roll'].includes(action.type))throw new RangeError('Hull cannot roll');
  const previous=trial.movement?.turn===turn-1?trial.movement.state:null;
  const base=newStagedMovement({q:ship.q,r:ship.r,facing:ship.facing,speed:ship.speed,version:0});
  const carried=previous?orientationAtMovementStart({...previous,turn:turn-1},turn):null;
