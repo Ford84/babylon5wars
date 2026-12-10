@@ -1,0 +1,173 @@
+{
+  "formatVersion": 1,
+  "status": "partial-registration",
+  "referenceCommit": "5896a5d841b9cee02517a33aeedd8b8465568590",
+  "previousRegistration": "centauri-falassa-v1-2e-v6",
+  "newRegisteredOnDraftBranch": [
+    "centauri-tacit-v3-2e-wcr",
+    "centauri-tacit-v3-2e-wcr-1990",
+    "centauri-taras-v1-2e-v6"
+  ],
+  "registeredCount": 4,
+  "remainingConfigurations": 23,
+  "sourcePreparation": {
+    "remainingOriginalSheets": 12,
+    "sourceDraftsRegenerated": 12,
+    "historicalSources": 10,
+    "historicalConfigurationCandidates": 24,
+    "errors": 0
+  },
+  "validation": {
+    "actualParentFirstImporterApplied": 3,
+    "sourceReviews": 3,
+    "standaloneChromiumTypography": 3,
+    "registryAndTargetedAssertionsPassed": true,
+    "integratedGate": "pending"
+  },
+  "decisions": [
+    "Tacit movement cost corrected to printed half-speed formula, corroborated by Taras; static WCR lettering rebuilt from correct actual game font outlines. Original refit panels retained; only active damage tracks registered.",
+    "Tacit 1990 preserves printed base power deficit because no change is printed.",
+    "Taras one duplicate vector damage cell removed using 0.02 point deduplication; no cell omitted."
+  ],
+  "blockers": [
+    "Original 27-record package still inaccessible; 23 configurations remain to reconstruct and independently review.",
+    "Soladon conditional deployment unresolved.",
+    "No production deployment or merged PR."
+  ],
+  "files": [
+    {
+      "path": "shared/ships/centauri/centauri-tacit-v3-2e-wcr.mjs",
+      "sha": "1be987a7a6a001eeee514d8e6f64895be91d7f27",
+      "size": 6329,
+      "start": 2,
+      "count": 9
+    },
+    {
+      "path": "shared/ships/centauri/centauri-tacit-v3-2e-wcr-scs.mjs",
+      "sha": "19575dda9970d74aec27a50f052d64bd1fc7bfe1",
+      "size": 19295,
+      "start": 11,
+      "count": 27
+    },
+    {
+      "path": "ship-imports/centauri-tacit-v3-2e-wcr/ship.json",
+      "sha": "98f7440a7eb0d1ccdcc0a2225cf2247259667ff7",
+      "size": 66729,
+      "start": 38,
+      "count": 93
+    },
+    {
+      "path": "public/images/centauri-tacit-v3-2e-wcr-live.svg",
+      "sha": "0a924523d7abb68be3fb5f3a896d396be28c540d",
+      "size": 278257,
+      "start": 131,
+      "count": 387
+    },
+    {
+      "path": "public/images/centauri-tacit-v3-2e-wcr-v1-schematic.svg",
+      "sha": "2510f2d21d68a86985c4e650a41e16d42262b377",
+      "size": 441337,
+      "start": 518,
+      "count": 613
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-tacit-v3-2e-wcr.json",
+      "sha": "279c56e8967becbf5b78e64bc688a3394ded848a",
+      "size": 2116,
+      "start": 1131,
+      "count": 3
+    },
+    {
+      "path": "shared/ships/centauri/centauri-tacit-v3-2e-wcr-1990.mjs",
+      "sha": "bf348963617f0d51f1b4910ff0ce951b5835d1cd",
+      "size": 6984,
+      "start": 1134,
+      "count": 10
+    },
+    {
+      "path": "shared/ships/centauri/centauri-tacit-v3-2e-wcr-1990-scs.mjs",
+      "sha": "03fd9bb7b92013019ca721d516fb13c7ad671245",
+      "size": 19045,
+      "start": 1144,
+      "count": 27
+    },
+    {
+      "path": "ship-imports/centauri-tacit-v3-2e-wcr-1990/ship.json",
+      "sha": "9333d53cdce13591b63a9d5a8e27ac0b5c4a2d8c",
+      "size": 66157,
+      "start": 1171,
+      "count": 92
+    },
+    {
+      "path": "public/images/centauri-tacit-v3-2e-wcr-1990-live.svg",
+      "sha": "0a924523d7abb68be3fb5f3a896d396be28c540d",
+      "size": 278257,
+      "reuse": 3
+    },
+    {
+      "path": "public/images/centauri-tacit-v3-2e-wcr-1990-v1-schematic.svg",
+      "sha": "2510f2d21d68a86985c4e650a41e16d42262b377",
+      "size": 441337,
+      "reuse": 4
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-tacit-v3-2e-wcr-1990.json",
+      "sha": "d0a1d7a9f51ffb619dc8cec6a08a9662f50e0e4f",
+      "size": 2303,
+      "start": 1263,
+      "count": 4
+    },
+    {
+      "path": "shared/ships/centauri/centauri-taras-v1-2e-v6.mjs",
+      "sha": "6329eadd0652e872ade03cc238b9251cb01838b5",
+      "size": 6471,
+      "start": 1267,
+      "count": 9
+    },
+    {
+      "path": "shared/ships/centauri/centauri-taras-v1-2e-v6-scs.mjs",
+      "sha": "b06766b5948ce6b188946a287e0a623229113013",
+      "size": 20268,
+      "start": 1276,
+      "count": 29
+    },
+    {
+      "path": "ship-imports/centauri-taras-v1-2e-v6/ship.json",
+      "sha": "7e151aaab30d927bc1303290c2dd4a18bd472f29",
+      "size": 65973,
+      "start": 1305,
+      "count": 92
+    },
+    {
+      "path": "public/images/centauri-taras-v1-2e-v6-live.svg",
+      "sha": "3cbb2f8df0bbe48f7ab67345ef8e7d1e10493a26",
+      "size": 148240,
+      "start": 1397,
+      "count": 206
+    },
+    {
+      "path": "public/images/centauri-taras-v1-2e-v6-v1-schematic.svg",
+      "sha": "089696bf5dfb28967b810ba73e241041b2706d9b",
+      "size": 371389,
+      "start": 1603,
+      "count": 516
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-taras-v1-2e-v6.json",
+      "sha": "af026666247c3569b001c95ef9ce01fc77370127",
+      "size": 1919,
+      "start": 2119,
+      "count": 3
+    }
+  ],
+  "registryBefore": {
+    "shared/imported-ships.mjs": "7890d66a1f8b65daa64a4c91f8c943834ac820d4",
+    "shared/ship-activations.json": "36fad70b2b13458426d908c8082bad366376095c",
+    "shared/ship-acceptance-evidence.json": "26065861252c58aa84c8b29ee93b5484de40e787"
+  },
+  "registryAfter": {
+    "shared/imported-ships.mjs": "398c3c5092b1e6d58c2bc8d04703b5bfd2a72436",
+    "shared/ship-activations.json": "3879c4914e7b0ee15868d59faa52045e72924398",
+    "shared/ship-acceptance-evidence.json": "741289d61940e93b9ec588a6ea7a29ef762ce2eb"
+  }
+}

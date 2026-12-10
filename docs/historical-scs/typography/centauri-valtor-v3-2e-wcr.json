@@ -1,0 +1,45 @@
+{
+  "sourceSha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "Ship title",
+      "samples": [
+        "Centauri Valtor Strike Cruiser"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "Body and datacard",
+      "samples": [
+        "SPECS",
+        "WEAPON DATA"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section and mount labels",
+      "samples": [
+        "FORWARD",
+        "PRIMARY"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Armour and ratings",
+      "samples": [
+        "4",
+        "3"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "Movement table",
+      "samples": [
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    }
+  ],
+  "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri valtor strike cruiser.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 499 active ship cells, 18 ordinary shuttle cells and 15 mounts. Refit panels remain on the original page; superseded tracks are excluded. Source speed-3 turn cost corrected from 2 to 3 in both artwork versions and executable data to agree with the printed x1 formula. Dated armour and sensor changes and refit-panel weapon substitutions are configuration-specific; original panel positions retained. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred."
+}
