@@ -8,7 +8,7 @@ import {snapshotRepairTurn,repairOptionsForOwner,commitRepairOrders} from '../sh
 import {fighterWeaponOptions,selectFighterWeapon,recordFighterWeaponFire,fighterWeaponOrderSlots,rollFighterWeaponDamage} from '../shared/fighter-weapons.mjs';
 import {individualAssaultAttack,assaultFighterTurnDelay,assaultFighterPurchasePlan} from '../shared/vorlon-assault-fighter.mjs';
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'));
-const h=read('ship-imports-pending/vorlon-strike-cruiser-v1-2e-wa/ship.json');
+const h=read('ship-imports/vorlon-strike-cruiser-v1-2e-wa/ship.json');
 const d=read('fighter-imports-pending/vorlon-assault-fighter-v2-2e-sf2/fighter.json');
 test('published petals apply to explicitly reviewed Strike Cruiser source',()=>{
  assert.ok(hasVorlonShipPetals(h));assert.equal(hasVorlonShipPetals({...h,id:'vorlon-heavy-cruiser-v2-2e-sf'}),false);
