@@ -1,3 +1,4 @@
+import {resolveWaveformPath,moveBattleWaveforms} from './battle-hyperspace-waveforms.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {noteEnormousEntry} from './enormous-collision.mjs';
 import {recoverHangarGrapple} from './hangar-grapple.mjs';
@@ -24,6 +25,7 @@ const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 function travelSide(ship){const heading=movementHeading({facing:ship.facing,motionFacing:ship.private_state.trial.movement?.state?.motionFacing??ship.facing,speed:ship.speed});const relative=((heading-ship.facing)%6+6)%6;return relative===0?'forward':relative===3?'aft':relative===1||relative===2?'port':'starboard';}
 export function resolveDustAfterMovement(s,die){
+ moveBattleWaveforms(s,die);
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
   const exposure=trial(ship).terrainAtmosphere;
   if(exposure?.turn!==s.turn||!exposure.effectiveThickness)continue;
@@ -66,7 +68,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   const units=[...s.ships,...activeSmallCraft(s)];
   const before=units.map(x=>({id:x.id,q:x.q,r:x.r}));
   let result;const cssPresent=hasBattleChameleon(s);
-  const track=(before,r)=>{noteDarkMatterMovement(s,{...ship,...r.nextShip,private_state:r.nextPrivateState},{q:before.q,r:before.r},{q:r.nextShip.q,r:r.nextShip.r});noteEnormousEntry(s,before,{...before,...r.nextShip,private_state:r.nextPrivateState});trackSustainedPrimitive(s,before,r);const observed=r.movement.history.at(-1),hazards=s.scenario?.terrainHazards??[],hazardShip={...ship,private_state:r.nextPrivateState};for(const entry of terrainEntries(hazards,observed?.path??[])){const hazard=hazards.find(x=>x.id===entry.hazardId),hull=hullProfile(trial(ship).libraryId),relative=((r.movement.motionFacing-r.movement.facing)%6+6)%6,incoming=relative===0?'forward':relative===3?'aft':relative===1||relative===2?'port':'starboard';if(entry.hazardType==='atmosphere'){
+  const track=(before,r)=>{noteDarkMatterMovement(s,{...ship,...r.nextShip,private_state:r.nextPrivateState},{q:before.q,r:before.r},{q:r.nextShip.q,r:r.nextShip.r});noteEnormousEntry(s,before,{...before,...r.nextShip,private_state:r.nextPrivateState});trackSustainedPrimitive(s,before,r);const observed=r.movement.history.at(-1),hazards=s.scenario?.terrainHazards??[],hazardShip={...ship,...r.nextShip,private_state:r.nextPrivateState};resolveWaveformPath(s,hazardShip,before,observed?.path??[],die);for(const entry of terrainEntries(hazards,observed?.path??[])){const hazard=hazards.find(x=>x.id===entry.hazardId),hull=hullProfile(trial(ship).libraryId),relative=((r.movement.motionFacing-r.movement.facing)%6+6)%6,incoming=relative===0?'forward':relative===3?'aft':relative===1||relative===2?'port':'starboard';if(entry.hazardType==='atmosphere'){
     const speed=Math.abs(r.movement.speed),effect=resolveAtmospherePass({thickness:hazard.thickness,speed,profile:hull,atmosphericCapable:hull?.atmosphericCapable===true});let atmosphere=r.nextPrivateState.trial.terrainAtmosphere;
     if(!atmosphere||atmosphere.turn!==s.turn)atmosphere={turn:s.turn,effectiveThickness:0};atmosphere.effectiveThickness=Math.max(atmosphere.effectiveThickness,effect.effectiveThickness);r.nextPrivateState.trial.terrainAtmosphere=atmosphere;
     const applied=effect.damage?applyTerrainShipDamage({ship:hazardShip,damage:effect.damage,incoming,die,armourBypass:true}):{trace:[]};

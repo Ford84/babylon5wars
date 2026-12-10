@@ -6,7 +6,7 @@ const fail=m=>{throw new RangeError(m)};
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 const direction=n=>nat(n)&&n<6;
 const point=p=>p&&Number.isSafeInteger(p.q)&&Number.isSafeInteger(p.r);
-const distance=(a,b)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs(a.q+b.q-a.r-b.r));
+const distance=(a,b)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs(a.q+a.r-b.q-b.r));
 const className=profile=>String(profile?.class??'').toLowerCase().replaceAll(' ','_').replaceAll('-','_');
 export const WAVEFORM_MULTIPLIERS=Object.freeze({none:0,light_fighter:.5,medium_fighter:.75,heavy_fighter:1,shuttle:1,medium:2,heavy_combat:4,capital:6,enormous:10});
 export function waveformClass(profile,kind='ship'){
@@ -52,7 +52,7 @@ export function whirlpoolStep(position,centre,{clockwise=true,inward=false}={}){
 export function rapidsThrustCost({base,severity,profile,resistanceLevels=2,withFlow}){
  if(!nat(base)||!nat(severity)||severity>10||typeof withFlow!=='boolean')fail('Invalid rapids thrust cost');
  const strength=hyperspaceRapidsSeverity(severity,profile,{resistanceLevels});
- return {strength,cost:Math.round(base*(1+(withFlow?-1:1)*strength/10))};
+ return {strength,cost:Math.round(base*(10+(withFlow?-1:1)*strength)/10)};
 }
 export function rapidsDrift(position,{severity,flowDirection,profile,resistanceLevels=2}){
  if(!point(position)||!direction(flowDirection)||!nat(severity)||severity>10)fail('Invalid rapids drift');
@@ -65,4 +65,27 @@ export function rapidsDrift(position,{severity,flowDirection,profile,resistanceL
 export function validateRapidsResistance(input={},ownerIds=[]){
  if(!input||Array.isArray(input)||typeof input!=='object'||Object.entries(input).some(([id,n])=>!ownerIds.includes(id)||![0,1,2].includes(n)))fail('Invalid pre-scenario rapids resistance declaration');
  return Object.freeze(Object.fromEntries(ownerIds.map(id=>[id,input[id]??2])));
+}
+
+// Experimental scenario geometry: finite straight contiguous line with a
+// fixed direction/speed, or static line. No guessed infinite-map extension.
+export function validateHyperspaceWaveforms(input=[]){
+ if(!Array.isArray(input)||input.length>32)fail('Invalid hyperspace waveform list');
+ const ids=new Set();
+ return input.map(w=>{
+  if(!w||typeof w.id!=='string'||!w.id||w.id.length>80||ids.has(w.id)||!Array.isArray(w.hexes)||!w.hexes.length||w.hexes.length>10000||w.hexes.some(p=>!point(p)||Math.abs(p.q)>10000||Math.abs(p.r)>10000))fail('Invalid hyperspace waveform');
+  ids.add(w.id);
+  if(Object.keys(w).some(k=>!['id','hexes','speed','direction'].includes(k)))fail('Unknown waveform property');
+  const speed=w.speed??0,dir=w.direction??0;
+  if(!nat(speed)||speed>20||!direction(dir))fail('Invalid waveform movement');
+  const cells=w.hexes.map(({q,r})=>({q,r})),keys=new Set(cells.map(p=>p.q+':'+p.r));
+  if(keys.size!==cells.length)fail('Duplicate waveform hex');
+  if(cells.length>1){
+   const [a,b]=cells,dq=b.q-a.q,dr=b.r-a.r;
+   if(!(dq===0||dr===0||dq+dr===0)||cells.some(p=>dq*(p.r-a.r)!==dr*(p.q-a.q)))fail('Waveform must be a straight row');
+   const order=[...cells].sort((a,b)=>a.q-b.q||a.r-b.r);
+   if(order.some((p,i)=>i&&distance(p,order[i-1])!==1))fail('Waveform row must be contiguous');
+  }
+  return {id:w.id,hexes:cells,speed,direction:dir};
+ });
 }
