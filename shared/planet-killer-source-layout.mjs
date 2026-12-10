@@ -23,3 +23,10 @@ export function planetKillerWeightedLayout(h){
   return tracks.length===1&&planetKillerMegaboxIds(h,tracks[0]).length===12;
  });
 }
+
+// Narrow registration gate; ordinary fleet valuation and firing stay unavailable.
+export function reviewedPlanetKillerProfile(h){
+ const s=h?.scs?.systems??[],one=(kind,id,boxes)=>s.filter(x=>x.kind===kind).length===1&&s.some(x=>x.kind===kind&&x.id===id&&x.boxes===boxes);
+ return planetKillerScenarioValuation(h)&&planetKillerWeightedLayout(h)&&h.dataRevision===1&&h.powerModel==='capacitor'&&h.rammingFactor===1200&&h.accelerationCost===18&&h.turnCostRatio?.numerator===3&&h.turnCostRatio?.denominator===1&&h.turnDelayRatio?.numerator===3&&h.turnDelayRatio?.denominator===1&&s.length===29&&one('capacitor','power_capacitor',100)&&s.find(x=>x.id==='power_capacitor').rechargeRate===10&&one('weapon','planet_cracker_beam',110)&&one('command','command',28)&&h.weaponMounts?.length===1&&h.weaponMounts[0].weaponId==='planet-cracker-beam'&&h.weaponMounts[0].id==='planet_cracker_beam'&&h.hangar?.shuttles===6&&h.hangar?.fighters===0&&s.filter(x=>x.kind==='shield'&&x.shieldFactor===6).length===6&&h.firstOneTechnology===true&&h.advancedArmour===true&&h.advancedSensors===true;
+}
+export const planetKillerSpecialMount=(h,m)=>reviewedPlanetKillerProfile(h)&&m?.weaponId==='planet-cracker-beam'&&m.id==='planet_cracker_beam'&&m.arc?.verified===true&&m.arc.start===0&&m.arc.end===0&&m.arc.coverageDegrees===0&&m.arc.orientation==='forward-row';

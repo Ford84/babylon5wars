@@ -1,4 +1,4 @@
-import {weightedDamageMarkers,systemDamageCapacity} from './starbase-rules.mjs';
+import {weightedDamageMarkers,systemDamageCapacity,isStarbase} from './starbase-rules.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {isAssaultShuttle} from './combat-flyers.mjs';
 import {isYacht} from './armed-yacht.mjs';
@@ -9,7 +9,7 @@ import {hullSystems} from './hull-registry.mjs';
 export const scsSystems=id=>id===WHITE_STAR_SCS.id?WHITE_STAR_SCS.systems:hullSystems(id);
 export function scsDamageMarkers(damage,libraryId=damage?.libraryId){
  const hull=hullProfile(libraryId);
- return scsSystems(libraryId).flatMap(system=>{const capacity=systemDamageCapacity(hull,system),marked=Math.max(0,Math.min(capacity,Math.floor(damage?.tracks?.[system.id]?.marked||0)));return capacity!==system.boxes?weightedDamageMarkers(hull,system,marked):system.damageBoxes.slice(0,marked).map(box=>({...box,systemId:system.id}));});
+ return scsSystems(libraryId).flatMap(system=>{const capacity=systemDamageCapacity(hull,system),marked=Math.max(0,Math.min(capacity,Math.floor(damage?.tracks?.[system.id]?.marked||0)));return (isStarbase(hull)||capacity!==system.boxes)?weightedDamageMarkers(hull,system,marked):system.damageBoxes.slice(0,marked).map(box=>({...box,systemId:system.id}));});
 }
 
 // Individual shuttle tracks on any registered carrier's SCS, not a flight total.

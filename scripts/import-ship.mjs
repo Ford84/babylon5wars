@@ -1,3 +1,4 @@
+import {reviewedPlanetKillerProfile,planetKillerSpecialMount} from '../shared/planet-killer-source-layout.mjs';
 import {needsDevelopment,validateDevelopmentSource,developmentFiles,developmentPlan,refreshDevelopment,refreshAllDevelopment} from './ship-development.mjs';
 import {shipCapabilityReport} from './ship-capability-report.mjs';
 import {validateImportVersion} from './ship-import-schema.mjs';
@@ -22,7 +23,7 @@ export function prepareShipData(input,existing=HULL_PROFILES){
  if(ship.selectable!==false||ship.automaticCombatReady!==false)throw Error('Input flags must remain disabled until source review is complete');
  if(!Array.isArray(ship.weapons))throw Error('Missing weapon list');
  ship.weapons=ship.weapons.map(w=>{
-  if(!Object.hasOwn(WEAPON_CATALOG,w.id)||!WEAPON_CATALOG[w.id].firingOptions)throw Error('Unsupported ship weapon: '+w.id);
+  if(!(w.id==='planet-cracker-beam'&&reviewedPlanetKillerProfile(ship))&&(!Object.hasOwn(WEAPON_CATALOG,w.id)||!WEAPON_CATALOG[w.id].firingOptions))throw Error('Unsupported ship weapon: '+w.id);
   if(Object.keys(w).some(k=>!['id','mounts','technologyOrigin'].includes(k)))throw Error('Weapon imports accept only id, mounts and reviewed technology origin; review special installations separately');
   return shipWeapon(w.id,w.mounts,w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{});
  });
@@ -136,7 +137,7 @@ export async function importShip(directory,{apply=false,repositoryRoot=root,exis
  plan.push(await planExtraCopy(resolve(directory,'ship.json'),archive));
  const review=await readReviewedSource(ship,directory,plan,{apply});
  if(apply)await commitShipImport(repositoryRoot,[ship],plan,{paths,reviews:[review]});
- return {id:ship.id,applied:apply,registered:apply,selectable:apply,ready:!!review,assets,modelStatus:ship.reuseModel===true?'reused':ship.modelDeferred===true?'deferred':ship.modelUrl?'validated':'token',nextStep:review?'Import registers and enables the reviewed ship in one operation.':'Double-check source data, rules and SVG; add source-review.json and source.pdf, then use --apply.',mechanics:'supported',reviewNotes:coverage.findings.filter(f=>f.status==='unverified'&&f.capability!=='assets')};
+ return {id:ship.id,applied:apply,registered:apply,selectable:apply&&!ship.scenarioOnly,ready:!!review,assets,modelStatus:ship.reuseModel===true?'reused':ship.modelDeferred===true?'deferred':ship.modelUrl?'validated':'token',nextStep:review?'Import registers and enables the reviewed ship in one operation.':'Double-check source data, rules and SVG; add source-review.json and source.pdf, then use --apply.',mechanics:'supported',reviewNotes:coverage.findings.filter(f=>f.status==='unverified'&&f.capability!=='assets')};
 }
 export async function importShipBatch(directory,{apply=false,repositoryRoot=root,existing=HULL_PROFILES,paths,development=false}={}){
  const {readdir}=await import('node:fs/promises');
@@ -152,7 +153,7 @@ export async function importShipBatch(directory,{apply=false,repositoryRoot=root
   plan.push(...prepared.plan,await planExtraCopy(file,resolve(repositoryRoot,'ship-imports',ship.id,'ship.json')));
   const review=await readReviewedSource(ship,folder,prepared.plan,{apply});
   if(review)reviews.push(review);
-  records.push(ship);reports.push({id:ship.id,ready:!!review,selectable:apply,assets:prepared.assets,mechanics:'supported'});
+  records.push(ship);reports.push({id:ship.id,ready:!!review,selectable:apply&&!ship.scenarioOnly,assets:prepared.assets,mechanics:'supported'});
  }
  if(!reports.length)throw Error('No ship bundles found');
  if(new Set(plan.map(x=>x.dest)).size!==plan.length)throw Error('Duplicate import destination');

@@ -1,3 +1,4 @@
+import {reviewedPlanetKillerProfile,planetKillerSpecialMount} from '../shared/planet-killer-source-layout.mjs';
 import {isStarbase,validateStarbaseLayout,baseHasUnallocatedPrintedShortage} from '../shared/starbase-rules.mjs';
 import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {compatibleInterceptorGeneration} from '../shared/interceptor-rules.mjs';
@@ -53,7 +54,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  const review=(cap,path,message)=>add(cap,'unverified',path,message);
  const unsupported=(cap,path,message)=>add(cap,'unsupported',path,message);
  const safe=(cap,path,fn)=>{try{fn();add(cap,'supported',path,'Existing rules helper accepted configuration');}catch(e){add(cap,'missing-or-invalid',path,e.message);}};
- const h={...raw,weapons:list(raw?.weapons).map(w=>Object.hasOwn(WEAPON_CATALOG,w?.id??'')?shipWeapon(w.id,w.mounts,w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{}):w)};
+ const h={...raw,weapons:list(raw?.weapons).map(w=>(Object.hasOwn(WEAPON_CATALOG,w?.id??'')||w?.id==='planet-cracker-beam'&&reviewedPlanetKillerProfile(raw))?shipWeapon(w.id,w.mounts,w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{}):w)};
  const schema=validateImportVersion(raw);
  if(!schema.valid)for(const i of schema.issues)add('schema','missing-or-invalid',i.path,i.message);
  if(schema.version==='legacy-unversioned')review('schema','schemaVersion','Unversioned source requires v2 migration before activation');
@@ -117,6 +118,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(hasMultipleSensors(h))check('ew','sensorStrength',h.scs.systems.filter(s=>s.kind==='sensor').reduce((n,s)=>n+(s.sensorStrength??s.iconValue),0)===h.sensorStrength&&list(raw.sourceMechanics).some(r=>r.id==='multiple-sensor-arrays'),'Combined printed sensor strength must match separate arrays and declare the supported multiple-sensor mechanic');
  if(h.elint!==undefined)check('ew','elint',typeof h.elint==='boolean','ELINT flag must be explicit boolean');
  for(const w of list(h.weapons)){
+  if(w?.id==='planet-cracker-beam'&&reviewedPlanetKillerProfile(h)){check('weapons','weapons.'+w.id,true,'');continue;}
   if(!Object.hasOwn(WEAPON_CATALOG,w?.id??'')||!WEAPON_CATALOG[w.id].firingOptions)unsupported('weapons','weapons.'+w?.id,'Weapon absent from executable shared catalogue');
   else {
    safe('weapons','weapons.'+w.id,()=>weaponTypeForRecord(w));
@@ -125,7 +127,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
    if(w.vorlonDynamicOnly){const p=modernProfiles(h);check('weapons','weapons.'+w.id+'.vorlonProfile',reviewedVorlonCapacitorProfile(h)&&!!(w.id===lightningWeaponId(p)?p?.lightning?.length:w.id===dischargeWeaponId(p)?p?.discharge:false),'Vorlon dynamic weapon requires a supported, source-reviewed capacitor configuration and matching card family');}
   }
  }
- for(const m of list(h.weaponMounts))check('weapons','weaponMounts.'+m.id+'.arc',verifiedArc(m.arc),'Invalid numeric mount arc');
+ for(const m of list(h.weaponMounts))check('weapons','weaponMounts.'+m.id+'.arc',(planetKillerSpecialMount(h,m)||verifiedArc(m.arc)),'Invalid numeric mount arc');
  for(const [section,chart] of Object.entries(h.hitLocationOverrides??{}))for(const [token,ids] of Object.entries(chart))check('damage','hitLocationOverrides.'+section+'.'+token,Array.isArray(ids)&&ids.length>0&&ids.every(id=>byId.has(id)),'Override must resolve to existing physical systems');
  if(h.selfRepair){const s=byId.get(h.selfRepair.systemId);check('repair','selfRepair',s?.kind==='self-repair'&&h.selfRepair.repairRate===(s.repairRate??s.iconValue)&&h.selfRepair.scenarioRepairLimitPerIntactBox===s.scenarioRepairLimitPerIntactBox,'Repair profile differs from physical repair system');}
  if(h.adaptiveArmour){const a=h.adaptiveArmour;check('defence','adaptiveArmour',integer(a.pool,1)&&integer(a.maximumPerWeaponType,1)&&a.maximumPerWeaponType<=a.pool&&Object.values(a.initiallyAllocated??{}).every(n=>n===0),'Adaptive pool/limit or starting allocation invalid');}

@@ -1,3 +1,4 @@
+import {planetKillerScenarioValuation} from '../shared/planet-killer-source-layout.mjs';
 import {priorModelHashAllowed} from './model-import-review.mjs';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -26,7 +27,7 @@ export async function verifyActivation(record,{repositoryRoot=root,existing=HULL
  if(record.importContractVersion!==2)return ['New imported hull must retain importContractVersion 2'];
  if(!record.selectable&&!record.automaticCombatReady)return [];
  const issues=activationEvidenceProblems(record);
- if(record.selectable!==true||record.automaticCombatReady!==true)issues.push('Activation flags must agree');
+ if((record.selectable!==true&&!planetKillerScenarioValuation(record))||record.automaticCombatReady!==true)issues.push('Activation flags must agree');
  if(record.schemaVersion!==2)issues.push('A versioned v2 source record is required for activation');
  const {activationEvidence,importContractVersion,verification,completeForAutomaticCombat,...raw}=record;
  const coverage=shipCapabilityReport({...raw,selectable:false,automaticCombatReady:false},{existing});

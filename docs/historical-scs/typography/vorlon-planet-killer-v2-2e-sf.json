@@ -1,0 +1,48 @@
+{
+  "sourceSha256": "5892dd5df9f4b4b6eb2084d06f03c3dcb2be8538a2a34737d43cbe0a40dc2a41",
+  "sourceReview": "Exact six source font family mappings from original PDF via pinned converter; original glyph positions preserved. Static outlines generated from repository fonts. CI browser typography review required.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body and tables",
+      "samples": [
+        "FORWARD"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "numeric and label text",
+      "samples": [
+        "8"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "ship title",
+      "samples": [
+        "Vorlon Planet"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels",
+      "samples": [
+        "FORWARD"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "speed table",
+      "samples": [
+        "Speed        1   2   3   4   5   6   7   8   9  10  11  12"
+      ]
+    },
+    {
+      "family": "City Medium Italic",
+      "role": "italic source notes",
+      "samples": [
+        "Notes: Fires only into the row"
+      ]
+    }
+  ]
+}
