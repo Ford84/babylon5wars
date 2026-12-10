@@ -1,3 +1,5 @@
+import {directionalHyperspaceAction} from './battle-hyperspace-rapids.mjs';
+import {shuttleBoxes} from './flyer-shuttle.mjs';
 import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
 import {resolveCraftWhirlpool} from './hyperspace-craft-whirlpool.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
@@ -42,14 +44,7 @@ export function activeWhirlpool(t,state){
 export function whirlpoolManoeuvreCost(t,state,action,base){
  if(!base||action.type==='advance'||action.type==='extended-cancel')return base;
  const w=activeWhirlpool(t,state);if(!w)return base;
- if(['roll-start','roll-halt','agile-roll','roll','jink'].includes(action.type))return base; // axial roll has no planar direction
- let a=action;
- if(action.type==='pivot')a={type:'turn',direction:Math.sign(action.steps),steps:Math.abs(action.steps)};
- else if(action.type==='turn'&&action.steps!==undefined&&!action.direction)a={...action,direction:Math.sign(action.steps),steps:Math.abs(action.steps)};
- else if(action.type==='pivot-halt'&&state.pivotInProgress)a={type:'turn',direction:-state.pivotDirection};
- else if(action.type==='pivot-start'||action.type==='agile-pivot')a={type:'turn',direction:action.direction,steps:action.steps??1};
- else if(action.type==='extended-start')a={type:'turn',direction:action.direction};
- else if(action.type==='extended-complete')a={type:'turn',direction:state.extendedTurn?.direction};
+ const a=directionalHyperspaceAction(state,action);if(!a)return base;
  return whirlpoolThrustCost({base,range:w.range,withSpiral:rapidsManoeuvreWithFlow(state,a,w.flowDirection)});
 }
 function sync(u,position){
@@ -57,9 +52,11 @@ function sync(u,position){
  const m=trial(u).movement?.state;
  if(m)Object.assign(m,position);
 }
-function destroy(u){
+function destroy(s,u){
  const t=trial(u);t.condition.damage.shipDestroyed=true;
  u.escapeResolved=true; // Table 14 forbids survivors.
+ for(const f of s.fighterFlights??[])if(f.carrierId===u.id&&f.status==='aboard'){const h=terrainUnitProfile(f);for(const x of f.fighters)Object.assign(x,{damage:h.structureBoxes,destroyed:true,pilot:'killed'});f.status='destroyed';}
+ for(const x of s.shuttles??[])if(x.carrierId===u.id&&x.status==='aboard'){x.status='destroyed';x.damage=shuttleBoxes(x);}
  if(t.movement?.state)t.movement.state.remaining=0;
 }
 export function resolveWhirlpoolEntry(s,u,from,die){
@@ -70,12 +67,12 @@ export function resolveWhirlpoolEntry(s,u,from,die){
  const roll=scoped(20),bearing=directionBetween(from,w.centre)??movementHeading(m??u);
  const effect=whirlpoolSingularity({roll,size:waveformClass(h),speed:Math.abs(u.speed),profile:h,agile:h.agile===true,eliteHelmsman:officerModifiers(h,officerState(trial(u),h)).helmsman});
  const direction=side(u.facing,bearing),details={shipId:u.id,hazardId:w.id,roll,...effect,direction,from:{q:from.q,r:from.r},trace:[]};
- if(effect.outcome==='destroyed')destroy(u);
+ if(effect.outcome==='destroyed')destroy(s,u);
  else{
   if(effect.sideDamage)details.trace.push(...applyTerrainShipDamage({ship:u,damage:effect.sideDamage,incoming:direction,die:scoped}).trace);
   if(effect.primaryDamage&&alive(s,u))details.trace.push(...applyTerrainShipDamage({ship:u,damage:effect.primaryDamage,incoming:direction,die:scoped,forcedPrimary:true}).trace);
   if(!alive(s,u)){if(m)m.remaining=0;}
-  else if(effect.outcome==='expelled'){u.withdrawn=true;u.whirlpoolExpelled=true;if(m)m.remaining=0;}
+  else if(effect.outcome==='expelled'){u.withdrawn=true;u.whirlpoolExpelled=true;if(m)m.remaining=0;for(const x of [...(s.fighterFlights??[]),...(s.shuttles??[])])if(x.carrierId===u.id&&x.status==='aboard')x.status='escaped';}
   else if(effect.outcome==='ride-edge'){
    // The printed table specifies survival on the edge, but not an exit hex.
    // Retain the adjacent approach hex; movement already spent stays spent.
@@ -92,6 +89,7 @@ export function resolveWhirlpoolEntry(s,u,from,die){
    Object.assign(details,{throwHeading:heading,throwFacing:facing,throwDistance:range,spin});
   }
  }
+ if(s.operations&&!alive(s,u)){s.unitLocks??={};s.unitLocks[u.id]=true;}
  record(s,'hyperspace_whirlpool_singularity',{...details,to:{q:u.q,r:u.r},withdrawn:!!u.withdrawn,shipDestroyed:!alive(s,u)&&!u.withdrawn});
  return effect;
 }

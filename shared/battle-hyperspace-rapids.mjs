@@ -1,3 +1,5 @@
+import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
+import {activeSmallCraft} from './small-craft-state.mjs';
 // Gated single-map ship-only scenario adapter. Core rules are pure and can
 // later be reused by the reviewed operations/small-craft movement adapters.
 import {validateRapidsFields,validateRapidsResistance,rapidsManoeuvreWithFlow,rapidsThrustCost,rapidsDrift} from './hyperspace-hazards.mjs';
@@ -13,10 +15,12 @@ export function setupBattleRapids(s,input,choices={}){
  if(!fields.length)return;
  // The ordinary Worker scenario route does not accept this experimental
  // descriptor. Keep combinations outside this reviewed slice disabled.
- if(s.mapEnvironment!=='hyperspace'||s.operations||s.passivePlayerId||s.scenario.hyperspaceWaveforms?.length||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))fail('Experimental rapids require a human-controlled, ship-only hyperspace scenario');
+ if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.hyperspaceWaveforms?.length||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))fail('Experimental rapids require a human-controlled, ship-only hyperspace scenario');
+ validateHyperspaceCraftTrial(s);
  const resistance=validateRapidsResistance(choices,[...new Set(s.ships.map(u=>u.owner_id))]);
  s.scenario.hyperspaceRapids=fields;s.scenario.rapidsResistance=resistance;
  for(const ship of s.ships)trial(ship).hyperspaceRapids={fields:structuredClone(fields),resistanceLevels:resistance[ship.owner_id]};
+ for(const u of [...(s.shuttles??[]),...(s.fighterFlights??[])])u.hyperspaceRapids={fields:structuredClone(fields),resistanceLevels:resistance[u.owner_id]};
 }
 export function activeRapids(trial,state,profile){
  const data=trial?.hyperspaceRapids;
@@ -29,8 +33,9 @@ export function activeRapids(trial,state,profile){
 export function rapidsManoeuvreCost(trial,state,profile,action,base){
  if(!base||action.type==='advance')return base;
  const field=activeRapids(trial,state,profile);if(!field)return base;
- if(!['speed','slide','turn'].includes(action.type)||state.extendedTurn||state.pivotActive||state.pivotInProgress||state.rollInProgress||(action.steps??1)!==1)fail('This specialist manoeuvre is not accepted in experimental rapids');
- return rapidsThrustCost({base,severity:field.severity,profile,resistanceLevels:field.resistanceLevels,withFlow:rapidsManoeuvreWithFlow(state,action,field.flowDirection)}).cost;
+ const a=directionalHyperspaceAction(state,action);
+ if(!a)return base; // axial roll/jink have no planar heading
+ return rapidsThrustCost({base,severity:field.severity,profile,resistanceLevels:field.resistanceLevels,withFlow:rapidsManoeuvreWithFlow(state,a,field.flowDirection)}).cost;
 }
 export function resolveRapidsAtTurnEnd(s){
  if(!s.scenario?.hyperspaceRapids?.length||s.hyperspaceRapidsDriftTurn===s.turn)return;
@@ -44,5 +49,25 @@ export function resolveRapidsAtTurnEnd(s){
   if(bounds&&!boardContains(bounds,u))u.withdrawn=true;
   s.journal.push({turn:s.turn,phase:s.phase,type:'hyperspace_rapids_drift',shipId:u.id,hazardId:field.id,from,to:r.to,strength:r.strength,withdrawn:!!u.withdrawn});
  }
+ for(const u of activeSmallCraft(s)){
+  const profile=terrainUnitProfile(u),field=activeRapids(u,u,profile);if(!field)continue;
+  const from={q:u.q,r:u.r},r=rapidsDrift(from,{severity:field.severity,flowDirection:field.flowDirection,profile,resistanceLevels:field.resistanceLevels});Object.assign(u,r.to);
+  const bounds=MAP_PRESETS[s.mapPreset];if(bounds&&!boardContains(bounds,u))u.status='escaped';
+  s.journal.push({turn:s.turn,phase:s.phase,type:'hyperspace_rapids_drift',shipId:u.id,hazardId:field.id,from,to:r.to,strength:r.strength,withdrawn:u.status==='escaped'});
+ }
  s.hyperspaceRapidsDriftTurn=s.turn;
+}
+
+// Directional interpretation for orientation changes and deferred turns.
+// Each actual thrust instalment is priced at the current hex, not the
+// previous turn's location; stored extended-turn total remains nominal.
+export function directionalHyperspaceAction(state,action){
+ if(['advance','extended-cancel','roll','roll-start','roll-halt','agile-roll','jink'].includes(action.type))return null;
+ if(action.type==='pivot')return {type:'turn',direction:Math.sign(action.steps),steps:Math.abs(action.steps)};
+ if(action.type==='turn'&&action.steps!==undefined&&!action.direction)return {...action,direction:Math.sign(action.steps),steps:Math.abs(action.steps)};
+ if(action.type==='pivot-halt')return {type:'turn',direction:-state.pivotDirection};
+ if(action.type==='pivot-start'||action.type==='agile-pivot')return {type:'turn',direction:action.direction,steps:action.steps??1};
+ if(action.type==='extended-start')return {type:'turn',direction:action.direction};
+ if(action.type==='extended-complete')return {type:'turn',direction:state.extendedTurn?.direction};
+ return action;
 }

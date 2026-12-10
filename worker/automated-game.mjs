@@ -1,3 +1,4 @@
+import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
 import {darkMatterEventForViewer} from '../shared/dark-matter-battle.mjs';
 import {fleetEntryFromStoredShip,battlePersistenceStatements} from './battle-persistence.mjs';
 import {SCENARIO_RULES} from '../shared/battle-phase-data.mjs';
@@ -49,6 +50,7 @@ export async function automatedGame({req,db,game,members,user,route}){
    if(game.status!=='setup'||stored)return error('Battle already started');
    if(game.mode==='solo-test'&&(members.length!==2||members.filter(m=>m.role==='passive').length!==1))return error('Solo test requires its passive opponent');
    const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(game.id).all()).results;
+   const hazardSetup=validateScenarioHazards(game.terrain_hazards??[],{mapPreset:game.map_preset,environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',mode:game.mode,privateFleets:game.private_fleets===1,owners:members.map(m=>m.user_id)});
    if(cssPrivateFleetPresent(rows)){
     if(!CSS_PRIVATE_START_ENABLED||game.private_fleets!==1)return error('One or more battle capabilities are not released',409);
     const next=prepareCSSPrivateStart({rows,members,game,body,actorId:user.id});
@@ -59,7 +61,8 @@ export async function automatedGame({req,db,game,members,user,route}){
    }
    const fleet=rows.map(fleetEntryFromStoredShip);
    try{validateFleet(fleet,members,game.map_preset,game.deployment_mode||'free');}catch(e){if(game.private_fleets===1)return error('Saved fleets cannot begin this battle; review deployment and purchase limits',400);throw e;}
-   s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true,terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],...(body.planetCrackerScenario!==undefined?{planetCracker:body.planetCrackerScenario}:{})},terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,opponentBehaviour:game.opponent_behaviour??'passive',passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
+   if(hazardSetup.experimental&&body.planetCrackerScenario!==undefined)throw new RangeError('Planet-Cracker cannot be combined with the hyperspace hazard trial');
+   s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true,terrainType:game.terrain_type||'clear-space',...hazardSetup.scenario,...(body.planetCrackerScenario!==undefined?{planetCracker:body.planetCrackerScenario}:{})},terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,opponentBehaviour:game.opponent_behaviour??'passive',passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
   }else{
    if(!s)return error('Start a new battle to use automated condition and rules; existing records are preserved.');
    s=executeBattle({...s,interactiveDice:true},user.id,body.command);

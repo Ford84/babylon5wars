@@ -81,16 +81,15 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  }else power=vorchanPowerBudget({trial,turn,deactivated:committed?.deactivated??[],purchasedThrust:nextPurchase,extraEWPower:committed?.ewPower??0});
  const rapids=activeRapids(trial,old,hull),whirlpool=activeWhirlpool(trial,old);
  if(old.involuntaryWhirlpoolPivot&&old.pivotInProgress&&!['advance','pivot-halt'].includes(action.type))throw new RangeError('Halt the involuntary whirlpool pivot first');
- if(rapids&&action.type!=='advance'&&!['speed','slide','turn'].includes(action.type))throw new RangeError('This specialist manoeuvre is not accepted in experimental rapids');
  // Calculate nominal geometry first; enforce adjusted physical budget below.
- const limits={availableThrust:(rapids||whirlpool)&&action.type!=='advance'&&!action.type.startsWith('extended-')?Number.MAX_SAFE_INTEGER:power.availableThrust,accelCost:hull.accelerationCost};
+ const limits={availableThrust:(rapids||whirlpool)&&action.type!=='advance'&&action.type!=='extended-cancel'?Number.MAX_SAFE_INTEGER:power.availableThrust,accelCost:hull.accelerationCost};
  if(power.engineDestroyed&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Destroyed engine cannot manoeuvre');
  if(trial.condition&&committed?.reactorShutdown&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Reactor shutdown permits only inertial movement');
  let next;
  if(action.type==='extended-cancel'){
   const ext=old.extendedTurn;
   if(!ext||ext.startedTurn!==turn-1||old.moved!==0||old.thrustSpent!==0)throw new RangeError('No extended turn requiring cancellation');
-  const needed=ext.totalCost-ext.initialThrust;
+  const nominalNeeded=ext.totalCost-ext.initialThrust,needed=whirlpool?whirlpoolManoeuvreCost(trial,old,{type:'extended-complete'},nominalNeeded):rapids?rapidsManoeuvreCost(trial,old,hull,{type:'extended-complete'},nominalNeeded):nominalNeeded;
   const damage=trial.thrusterCriticalEffects??{};
   const dead=new Set(trial.destroyedSystems??[]);
   const groups=thrusterGroups(trial.libraryId),mainIds=old.speed<0?groups.forward:groups.aft,sideIds=groups[(old.speed<0?-ext.direction:ext.direction)===1?'port':'starboard'];
