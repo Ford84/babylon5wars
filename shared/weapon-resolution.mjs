@@ -1,3 +1,4 @@
+import {phaseRestrictions} from './shadow-phasing.mjs';
 import {modernShotCard,modernShotModifiers,modernProfiles} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {chaffPenalty} from './ship-missile-technology.mjs';
@@ -59,6 +60,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   }catch(err){blockers.push(err.message);}}
   const condition=trial?.condition?effectiveCondition(trial,turn):null;
   if(condition?.shipDestroyed)blockers.push('Ship destroyed');
+  if(phaseRestrictions(trial?.condition?.damage,turn,weapon?.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
   if(condition?.satelliteWeaponsLocked)blockers.push('Satellite towed, stabilising or deactivated');
   if(condition?.commandDisabled)blockers.push('Command systems disabled');
   if(condition?.powerOff)blockers.push('Reactor shut down');

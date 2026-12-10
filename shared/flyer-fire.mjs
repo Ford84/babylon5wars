@@ -1,3 +1,4 @@
+import {phaseDefenceModifier} from './shadow-phasing.mjs';
 import {individualFighterLoans} from './elint.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
@@ -32,7 +33,7 @@ export function combatFlyerTargeting(flyer,target,{gun,turn,defenderDirection=nu
  const advanced=defenceState(target,turn),jammer=jammerAgainst(a,b,turn);
  const interceptorWeb=interceptorWebForAttack({attacker:a,target:b,turn,sameHexPrevious});
  const loan=individualFighterLoans({attacker:flyer,target,defence:direction?def[direction]:null,turn,context:ewContext}).loanedDefensiveEW??0;
- const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]:0,otherModifier:havocLockOn(target,turn,jammerState(jammer)==='none')+chaffPenalty(flyer,turn),arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:sensorBypasses(a,b)?0:-(shield?.strength??0),interceptorWeb,targetJinking:target.kind==='fighter-flight'&&range>0?(target.jinking??0):0});
+ const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]+phaseDefenceModifier(target,turn):0,otherModifier:havocLockOn(target,turn,jammerState(jammer)==='none')+chaffPenalty(flyer,turn),arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:sensorBypasses(a,b)?0:-(shield?.strength??0),interceptorWeb,targetJinking:target.kind==='fighter-flight'&&range>0?(target.jinking??0):0});
  const weapon={...profile.weapon,guns:profile.weapon.guns??1,linked:profile.weapon.linked===true,interceptable:true};
  return {...p,threshold:p.threshold-loan,...(loan?{elintDefensive:-loan}:{}),allowed:p.ready,ready:p.ready&&!!direction,range,incoming,direction,weapon,...(shield?{shield}:{}),...(profile.weapon.class==='Plasma'?{weaponCategory:'plasma'}:{}),chanceToHit:direction?p.threshold-loan:null,...(advanced?{advancedDefence:{shield,adaptiveArmour:{allocated:advanced.adaptiveArmour},weaponCategory:profile.weapon.class.toLowerCase()}}:{})};
 }

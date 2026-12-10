@@ -1,3 +1,4 @@
+import {phaseDamageFatal} from './shadow-phasing.mjs';
 import {hasShadowDiffusers,initialShadowDiffusers,absorbShadowTrack,markDiffuserDestroyed,diffuserReplay,AwaitDiffuser} from './shadow-diffusers.mjs';
 import {hasShadowLayout,shadowPrimaryToken,shadowPilotDestroyed} from './shadow-stage1.mjs';
 import {petalArmour} from './vorlon-ship-petals.mjs';
@@ -146,6 +147,7 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  // Shadow Flash overflow starts a fresh location roll if a tendril absorbs anything.
  const marked=flashShadow&&absorption.absorbed?0:Math.min(remaining,penetrated);
  next.tracks[id]={marked:previous+marked};
+ if(marked)phaseDamageFatal(next,id,previous+marked);
  if(marked&&s.kind==='energy-diffuser')markDiffuserDestroyed(hull,next,id);
  if(marked&&s.kind!=='cargo'&&!isPassengerTrack(s)&&!next.criticalCandidates.includes(id))next.criticalCandidates.push(id);
  trace.push({systemId:id,armour,currentArmour,effectiveArmour:armour,armourMode:armourBypass?'bypass':matter?'ignore':armourPaid.includes(id)?'already-paid':plasma?'half':'normal',...(adaptive?{adaptiveArmour:adaptive}:{}),damageIn:damage,...(hasShadowDiffusers(hull)?{postArmour,absorbed:absorption.absorbed,tendrilId:absorption.tendrilId}:{}),marked,damageOut:(matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked),armourLost:erosion?1:0,...(plasmaStream?{remainingArmour:Math.max(0,s.armour-(next.armourLoss?.[id]||0))}:{}),destroyed:previous+marked===s.boxes});
@@ -195,7 +197,7 @@ function applyStandardVolleyCore({state,damage,plasma=false,matter=false,plasmaS
   else if(hit.token.endsWith('_structure')&&systems.has(hit.token))structure=hit.token;
   if(next.tracks[structure]?.marked===systems.get(structure)?.boxes&&structure!==primary)structure=primary;
   const result=applyShockCannonHit({state:next,systems:[...systems.values()],selected:actualSelected,structure,damage,adaptiveArmour,reactorCapacity:shockReactorCapacityForHull(hullProfile(state.libraryId??LIB.id)||LIB)});
-  const n=result.state;n.shipDestroyed=shadowPilotDestroyed(hullProfile(n.libraryId??LIB.id),n)||structureDestroyed(n,systems,'primary')||systems.has('reactor')&&n.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(n.libraryId??LIB.id));
+  const n=result.state;n.shipDestroyed=!!n.shipDestroyed||shadowPilotDestroyed(hullProfile(n.libraryId??LIB.id),n)||structureDestroyed(n,systems,'primary')||systems.has('reactor')&&n.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(n.libraryId??LIB.id));
   return {requiresChoice:false,hit:{...hit,systemId:actualSelected},state:n,trace:result.trace,unallocated:0,powerLost:result.powerLost,criticalChecksDeferred:true,postTurnSectionLossDeferred:true};
  }
  let remaining=damage;
@@ -219,7 +221,7 @@ function applyStandardVolleyCore({state,damage,plasma=false,matter=false,plasmaS
   }
  }
  next.destroyedSections=isStarbase(hullProfile(next.libraryId))?baseDestroyedSections(hullProfile(next.libraryId),next):['forward','aft','port','starboard'].filter(section=>structureDestroyed(next,systems,section));
- next.shipDestroyed=shadowPilotDestroyed(hullProfile(next.libraryId??LIB.id),next)||structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
+ next.shipDestroyed=!!next.shipDestroyed||shadowPilotDestroyed(hullProfile(next.libraryId??LIB.id),next)||structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {requiresChoice:false,hit:{...hit,systemId:selected},state:reconcileBaseReactorDestruction(hullProfile(next.libraryId),next),trace,unallocated:remaining,criticalChecksDeferred:true,postTurnSectionLossDeferred:true};
 }
 export function vorchanPostTurnStructureLoss(state){
@@ -240,6 +242,6 @@ export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourM
  const advanced=hasFirstOneCapability(hull,'advancedArmour'),firstOneWeapon=weaponOrigin===null?isFirstOneWeapon(null,attackerProfile):weaponOrigin==='first-one';
  const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier,advanced,firstOneWeapon,weaponCategory,diffuserContext:{incoming,relative:diffuserRelative,turn:diffuserTurn,attackerId:diffuserAttackerId},chooseDiffuser,flashShadow:hasShadowDiffusers(hull)});
  next.destroyedSections=isStarbase(hull)?baseDestroyedSections(hull,next):['forward','aft','port','starboard'].filter(section=>structureDestroyed(next,systems,section));
- next.shipDestroyed=shadowPilotDestroyed(hullProfile(next.libraryId??LIB.id),next)||structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
+ next.shipDestroyed=!!next.shipDestroyed||shadowPilotDestroyed(hullProfile(next.libraryId??LIB.id),next)||structureDestroyed(next,systems,'primary')||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(hullProfile(next.libraryId??LIB.id));
  return {state:reconcileBaseReactorDestruction(hullProfile(next.libraryId),next),trace,remaining};
 }

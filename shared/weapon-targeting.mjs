@@ -1,3 +1,4 @@
+import {phaseDefenceModifier,phaseRestrictions} from './shadow-phasing.mjs';
 import {hasShadowLayout,hasIntegratedPilot} from './shadow-stage1.mjs';
 import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
@@ -170,7 +171,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes,units}):{clear:false,reason:'Terrain and LOS not verified'};
  if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target)||isCargoFlyer(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
- const defence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull,target))[direction]:null;
+ const rawDefence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull,target))[direction]:null;
+ const defence=rawDefence===null?null:rawDefence+phaseDefenceModifier(target,turn,weapon.class==='Ballistic');
  const printedFireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
  const antimatterRangeExtra=weapon.class==='Antimatter'&&shooter.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.antimatterRangeReduced?3:0;
  const rangePenalty=weaponRangePenalty({range:distance+antimatterRangeExtra,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
@@ -193,6 +195,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const havocBonus=havocLockOn(target,turn,ew.lockedOn||elintOffensive>0);
  const total=defence===null?null:defence+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier+interceptorWeb;
  const blockers=[];
+ if(phaseRestrictions(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn,weapon.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');
  if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
  if(modeRule?.excludedTargets?.includes(target.hullClass))blockers.push('Piercing cannot target fighters or shuttles');

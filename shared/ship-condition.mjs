@@ -1,3 +1,4 @@
+import {phaseRestrictions} from './shadow-phasing.mjs';
 import {hasShadowDiffusers,diffuserCriticalOptions,applyDiffuserCritical} from './shadow-diffusers.mjs';
 import {hasBioDrives,hasIntegratedPilot,shadowPilotEffects,bioFreeThrust,finishShadowPilotTurn,recordShadowTendrilLoss} from './shadow-stage1.mjs';
 import {planetCrackerSystem} from './planet-cracker-beam.mjs';
@@ -61,15 +62,16 @@ export function effectiveCondition(trial,turn){
  const engineShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  const multi=hasMultipleSensors(hull),sensorArrays=multi?sensorArrayStates(hull,trial,{destroyedSystems:destroyed,deactivated:trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated:[],crewBonus:crew.sensorStrength}):null;
  const sensorGlobalLoss=e.sensorLoss+(command?.sensorLoss??0)+havoc.sensors+harmLossForTurn(trial,turn)+(autonomous?2:0)+(hazardEffects.sensorLoss??0);
- const thrusterRatings=Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)?0:currentThrusterRating(effectiveThrusterRating(r,e.thrusters[id]),trial,turn)]));
- return {destroyedSystems:destroyed,shipDestroyed,...(hasIntegratedPilot(hull)?{shadowPilot:pilot}:{}),commandDisabled,powerOff,...(autonomous?{autonomous:true}:{}),...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
+ const phasing=phaseRestrictions(d,turn);
+ const thrusterRatings=Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)||phasing.reserved.includes(id)?0:currentThrusterRating(effectiveThrusterRating(r,e.thrusters[id]),trial,turn)]));
+ return {destroyedSystems:destroyed,shipDestroyed,...(phasing.mode||phasing.fireBlocked?{shadowPhase:phasing}:{}),...(hasIntegratedPilot(hull)?{shadowPilot:pilot}:{}),commandDisabled,powerOff,...(autonomous?{autonomous:true}:{}),...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
  freeThrust:hasBioDrives(hull)?(shipDestroyed||powerOff||commandDisabled?0:bioFreeThrust(thrusterRatings,pilot.penalty+havoc.thrust)):isStarbase(hull)||isOrbitalSatellite(hull)||dead(engine?.id??'engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(autonomous?Math.floor(((engine?.iconValue??10)+crew.freeThrust)*.75):(engine?.iconValue??10)+crew.freeThrust)-e.engineLoss-havoc.thrust),
  engineShort,
  sensorStrength:isStarbase(hull)?commandDisabled||powerOff?0:Math.max(0,baseSensorStrength(hull,trial,destroyed,trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated:[])+crew.sensorStrength-(command?.sensorLoss??0)-havoc.sensors-harmLossForTurn(trial,turn)):commandDisabled||powerOff?0:multi?sensorPool(sensorArrays,sensorGlobalLoss):dead(sensor?.id??'sensors')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes(sensor?.id??'sensors')?0:Math.max(0,hull.sensorStrength+crew.sensorStrength-sensorGlobalLoss),
  ...(multi?{sensorArrays,sensorGlobalLoss}:{}),
  reactorLoss,...(burst.permanentLoss||burst.brownout||burst.forced.length?{burstPower:burst}:{}),...(shockPowerLoss?{shockPowerLoss,shockReactorDrained}:{}),initiativeModifier:-pilot.penalty-(autonomous?2:0)-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-(command?.initiativeLoss??0)-(command?.majorPenalty??0)-havoc.initiative-(hazardEffects.initiativeLoss??0),
  ...(isOrbitalSatellite(hull)?{satelliteWeaponsLocked:satelliteWeaponsLocked(trial,turn),satelliteControlLost:!!trial.osatControlLost,satelliteControl:trial.satelliteControl??'open-space'}:{}),
- fireModifier:-pilot.penalty-(isOrbitalSatellite(hull)&&trial.osatPivotTurn===turn?1:0)-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,
+ fireModifier:phasing.fireModifier-pilot.penalty-(isOrbitalSatellite(hull)&&trial.osatPivotTurn===turn?1:0)-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited||!!command?.offensiveLimited,ewLock:command?command.ewLock:e.ewLock?.turn===turn?e.ewLock:null,
  thrusterRatings,
  hangarCapacity:hasIndependentBays(hullProfile(trial.libraryId))?hangarBayStates(hullProfile(trial.libraryId),trial,{destroyedSystems:destroyed}).reduce((n,b)=>n+b.capacity,0):dead('hangar')?0:Math.max(0,(systems.find(system=>system.id==='hangar')?.boxes??0)-(d.tracks.hangar?.marked||0)),weapons:e.weapons};

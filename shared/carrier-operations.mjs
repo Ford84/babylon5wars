@@ -1,3 +1,4 @@
+import {phaseRestrictions} from './shadow-phasing.mjs';
 import {fighterHangarBoxCost} from './fighter-catalog.mjs';
 import {isCapacitorHull,reviewedVorlonFighterCarrier,vorlonAutonomous} from './vorlon-power.mjs';
 import {autonomousShuttlePlan} from './vorlon-autonomous-shuttles.mjs';
@@ -31,6 +32,7 @@ export function hangarOptions(s,ship){
  const aboard=(s.shuttles||[]).filter(x=>x.carrierId===ship.id&&x.status==='aboard');
  const reasons=[];
  if(e.shipDestroyed||ship.withdrawn)reasons.push('Carrier Unavailable');
+ if(phaseRestrictions(t.condition.damage,s.turn).fighterBlocked)reasons.push('Shadow phasing prevents launch and recovery');
  if(e.powerOff||t.jump?.maintaining&&!isCapacitorHull(hull)||!independent&&t.powerAllocation?.deactivated?.includes('hangar'))reasons.push('Hangar Unpowered');
  if(!capacity)reasons.push(!independent&&!hangar?'No Hangar':'Hangar Destroyed');
  if(m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)reasons.push('Carrier Pivoted Or Rolled This Turn');

@@ -1,3 +1,4 @@
+import {phaseRestrictions} from './shadow-phasing.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {shipBallisticProfile} from './ballistic-profiles.mjs';
 import {independentGunCount} from './independent-guns.mjs';
@@ -35,7 +36,7 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateO
  const hull=hullProfile(trial?.libraryId||LIB.id),profile=hull?.weaponMounts.find(m=>m.id===mountId),mount=profile?{...profile,mountId:profile.id,firingArcVerified:profile.arc.verified,individualGuns:independentGunCount(hull.weapons.find(w=>w.id===profile.weaponId))}:null;
  if(!mount)throw new RangeError('Unknown Vorchan weapon mount');
  if(!Number.isInteger(turn)||turn<1||!Number.isInteger(gun)||gun<1||gun>mount.individualGuns)throw new RangeError('Invalid weapon turn or gun');
- const reasons=[];if(trial?.capturedWeaponsLocked)reasons.push('Captured vessel weapons locked');
+ const reasons=[];if(phaseRestrictions(trial?.condition?.damage,turn,mount.weaponId).fireBlocked)reasons.push('Shadow phasing or rescue docking prevents this shot');if(trial?.capturedWeaponsLocked)reasons.push('Captured vessel weapons locked');
  if(trial?.terrainMeteorDefence?.turn===turn&&trial.terrainMeteorDefence.guns?.some(x=>x.mountId===mountId&&x.gun===gun))reasons.push('Gun reserved for meteor defence');
  if(mount.weaponId==='pulsar-mine')return {mountId,gun,turn,ready:false,reasons:['Automatic Fire During Enemy Craft Movement'],individualGuns:1,chargeTurns:null};
  if(shipBallisticProfile(mount.weaponId))return {mountId,gun,turn,ready:false,reasons:['Use the dedicated Ballistic Weapon Launch phase'],individualGuns:1,chargeTurns:null};
