@@ -1,0 +1,14 @@
+# FO8 — Dimensional combat research kernel
+Baseline FO7 PR #264, 24062a035c6b429137e020a218238de0d38b9260. Source: Agents of Gaming Kitchen Sink, §§12.6, 12.6.1–3, printed pp265–266; §10.18.10 pp210–211 (phasing drive hazards, separate drive engine). No source hull statistics modified.
+
+## Implemented
+- Scenario agreement, separate normal/hyperspace/approved extra-dimensional local map IDs, bounded agreed map count, private SFA reserves, one primary map and both-side sensor admission.
+- Server-owned unit location and geometry; same-map interaction assertion; board-scoped unit lists. Axial coordinates in different localities never imply proximity.
+- Formation announcement with ownership, verified technology, drive admission and known destination checks; movement/combat snapshot; atomic closure arrival, revalidated drive, retained speed/roll/pivot orientation, standard scatter callback and no-scatter exception.
+- Witness-derived locality, friendly presence and beacons, read-only owner-specific sensor contacts limited to class/position/heading; no unknown SFA IDs or opponent pending orders in read model.
+- Refuge disengagement and two consecutive primary-absence checks globally, including re-entry reset.
+
+## Explicit limits and rulings
+Research module only, not enabled by the Worker or existing single-board battle controller. It is not a complete playable mode. Existing engine owns power, jump risk/drive charge, combat dice, damage, hangar and linkage; integration must supply trusted drive admission/confirmation, approved vortex scatter, snapshot and phase barrier. Existing core engine assumes one map and immediate victory when all ships of one side leave it; never pass multiple maps' ships into its targeting/movement/LOS/EW/ballistic/collision routines. Do not expose raw research state or journal to clients. No cross-map fire. No unsupported drive is activated. No special dimension granted by faction.
+
+Conservative trial: a destination must be known to choose proximity, one agreed friendly SFA reserve location per dimension and closure group, integer central hex (lower of central cells), subsequent ships centred rather than invented relative scatter. Additional dimensional locality limited to pre-agreed IDs. Standard/advanced proximity arrival refuses without authoritative scatter callback. Primary absence evaluated once at completed global turn; the reserve variant's beginning-of-turn deadline needs dedicated integration review. Source does not define a numeric SFA separation. Special drive activation and partial phasing, damaged drive overload and docking are outside this kernel. Cross-map initiative/phase scheduling, full battle snapshots and persistence, hidden export protection, scan UI, map selector, cross-dimensional ping/shaded contact rules, browser acceptance and save/reload acceptance remain outstanding. No production release or merge. 

@@ -366,3 +366,6 @@ FO6 setup: validated explicit single-type hazard descriptors in existing revisio
 
 ### FO7 supplementary combat
 Kitchen Sink §§5.8.1 (printed pp51–52), 10.18.3 (p206); Compendium printed p232 Advanced Sensors baseline. Four independently opt-in combat switches; use reviewed hull/fighter capability not faction or public_state. Ship direct and ship-launched ballistic DEW uplift, fighter direct ordinary DEW, conventional ship interception rating and ballistic automatic interception. Grouped ballistic shots stop individually, a documented interpretation of §5.8.1. Public human clear-space setup only; dimensional policy helpers remain FO8. See docs/first-one-fo7.md.
+
+### FO8 dimensional combat (research)
+Kitchen Sink §§12.6–12.6.3, printed pp265–266. Separate localities, SFA reserves, closure transitions, conditional scans, origin concealment, scatter policy and primary-map absence ledger implemented as a server-owned research kernel. Standard scatter and operational drive checks must be supplied by approved engine; no live multi-map activation. See docs/first-one-fo8.md and tests/dimensional-combat.test.mjs.
