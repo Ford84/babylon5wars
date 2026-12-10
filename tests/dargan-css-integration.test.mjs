@@ -650,6 +650,7 @@ test('CSS tractor options use ordinary mechanics but never offer a concealed end
  const h=hullProfile('minbari-white-star-v3-2e-sf'),a=trial(source);
  Object.assign(a,{libraryId:h.id,condition:newCondition(h.id),advancedSystems:initialiseAdvancedState(h),powerAllocation:{turn:1,deactivated:[],reactorShutdown:false}});
  a.advancedSystems.tractorReservations={tractor:100};
+ Object.assign(trial(visible),{libraryId:h.id,condition:newCondition(h.id),advancedSystems:initialiseAdvancedState(h),powerAllocation:{turn:1,deactivated:[],reactorShutdown:false}});
  Object.assign(source,{q:4,r:4,facing:0,speed:0});Object.assign(visible,{q:4,r:4,facing:0,speed:0});Object.assign(hidden,{q:4,r:4,facing:0,speed:0});
  s.phase='link_unlink';s.tractorOrders={};
  const option=tractorOptions(s,'p1').find(x=>x.sourceId==='a');
@@ -663,4 +664,31 @@ test('CSS tractor options use ordinary mechanics but never offer a concealed end
  const view=cssResearchView(s,'p2');
  assert.ok(view.tractorLinks.some(l=>l.sourceId==='a'&&l.targetId==='c'));
  assert.ok(view.tractorLinks.every(l=>!Object.hasOwn(l,'allocatedPower')&&!Object.hasOwn(l,'requiredPower')));
+});
+
+import {prepareCSSPrivateStart} from '../worker/chameleon-admission.mjs';
+import {CSS_PRIVATE_START_ENABLED} from '../worker/chameleon-release-policy.mjs';
+import {validatePrivateFleet} from '../shared/private-fleet.mjs';
+test('server admission preflights actual Dargan without activating production or allowing hidden client state',t=>{
+ // Source record is verified for this test only; no catalogue or production
+ // activation modification is made. Purchase checks use the real validators.
+ const candidate={...real,selectable:true,automaticCombatReady:true};
+ setClientBattleHulls([candidate]);t.after(()=>setClientBattleHulls());
+ const game={id:'g',status:'setup',turn:1,revision:3,host_id:'p1',private_fleets:1,mode:'multiplayer',map_preset:'standard',map_environment:'normal-space',terrain_type:'clear-space',terrain_hazards:[]};
+ const mk=(uid,owner,h,q,r,facing,programmed=false)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,speed:0,public_state_json:'{}',private_state_json:JSON.stringify({trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{},...(programmed?{chameleonDisguiseHullId:fake.id,chameleonDefenderPreferences:['sensors']}: {})}})});
+ const rows=[mk('a','p1',fake,3,14,0),mk('b','p2',candidate,9,8,3,true),mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)];
+ const body={expectedRevision:3},input={rows,members,game,body,actorId:'p1'};
+ assert.equal(CSS_PRIVATE_START_ENABLED,false);
+ assert.throws(()=>prepareCSSPrivateStart({...input,actorId:'p2'}));
+ assert.throws(()=>prepareCSSPrivateStart({...input,game:{...game,private_fleets:0}}));
+ assert.throws(()=>prepareCSSPrivateStart({...input,body:{...body,cssInteractiveResearch:2}}));
+ assert.throws(()=>prepareCSSPrivateStart({...input,rows:rows.map(r=>r.id==='b'?mk('b','p2',candidate,9,8,3):r)}));
+ const entry={ownerId:'p2',catalogId:candidate.id,q:9,r:8,facing:3,speed:0,fighterFlights:{}};
+ assert.throws(()=>validatePrivateFleet([entry],members,'p2','standard','free'));
+ assert.throws(()=>validatePrivateFleet([{...entry,chameleon:{}}],members,'p2','standard','free',{allowCSS:true}));
+ const s=prepareCSSPrivateStart(input);
+ assert.equal(s.cssInteractiveResearch,2);assert.equal(cssResearchInteractive(s),true);
+ assert.equal(cssResearchView(s,'p1').ships.find(x=>x.id==='b').public_state.libraryId,fake.id);
+ assert.ok(!JSON.stringify(cssResearchView(s,'p1')).includes(id));
+ assert.equal(cssResearchView(s,'p2').ships.find(x=>x.id==='b').private_state.trial.libraryId,id);
 });
