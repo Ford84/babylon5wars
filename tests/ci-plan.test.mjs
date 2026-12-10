@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {GROUPS,FOCUSED_TESTS,planPaths,planRevision} from '../scripts/ci-plan.mjs';
 import {BROWSER_SUITES} from '../scripts/ci-browser-suites.mjs';
 test('ordinary ship imports use focused checks; manual full acceptance remains available',()=>{
@@ -38,4 +38,15 @@ test('all distinct legacy and new browser cases are registered exactly once, wit
 
 test('new capacitor power architecture plus ship data needs full integrated release verification',()=>{
  const p=planPaths(['shared/vorlon-power.mjs','shared/vorlon-combat-bridge.mjs','ship-imports/vorlon-stage2/battle-destroyer.draft.json']);assert.equal(p.mode,'full');assert.deepEqual(p.groups,GROUPS);assert.equal(p.designer,true);
+});
+
+test('standalone Planet-Cracker browser auto-runs only on dedicated scenario changes and remains manually dispatchable',()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/planet-cracker-stage4.yml',import.meta.url),'utf8');
+ const section=workflow.match(/    paths:\n([\s\S]*?)  workflow_dispatch:/);
+ assert.ok(section,'Dedicated paths and manual dispatch must remain present');
+ const actual=[...section[1].matchAll(/^      - '([^']+)'$/gm)].map(m=>m[1]);
+ assert.deepEqual(actual,["shared/planet-cracker-*.mjs","shared/planet-killer-*.mjs","shared/ships/vorlon/vorlon-planet-killer-*.mjs","ship-imports/vorlon-planet-killer-*/**","src/PlanetCrackerSetup.jsx","src/ScenarioMapOverlay.jsx","scripts/planet-cracker-browser.mjs","tests/planet-cracker-*.test.mjs","tests/planet-killer-*.test.mjs",".github/workflows/planet-cracker-stage4.yml"]);
+ assert.match(workflow,/node scripts\/run-ci-browser\.mjs planet-cracker/);
+ assert.ok(GROUPS.includes('planet-cracker'));
+ assert.equal(planPaths(['.github/workflows/planet-cracker-stage4.yml']).route,'maintenance');
 });

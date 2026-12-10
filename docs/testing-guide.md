@@ -10,6 +10,10 @@
 
 The Consolidated merge gate retains its name and must pass. Manual workflow dispatch retains full regression; do not run it merely to import a ship. A source review declaration is not a test result. Check the actual original SCS/FCS rather than deriving an expected value from the runtime record. Existing historical approvals are retained. See [ship-import-guide.md](ship-import-guide.md).
 
+### Planet-Cracker specialist browser workflow
+
+The separate authenticated Planet-Cracker browser workflow auto-runs only for dedicated scenario logic, scenario UI, Planet-Killer source records, specialist tests/browser script and its own workflow changes. General visual-size, map, fleet and weapon-effect edits use the consolidated scoped gate with focused domain unit regressions (including relevant scenario UI tests for map/setup changes). The complete authenticated Planet-Cracker browser test remains available through workflow dispatch and the manual full regression group. No checks inside the specialist workflow have been removed, and the Consolidated merge gate remains required.
+
 ## Historical implementation notes (superseded where inconsistent with the current policy)
 
 The following describes the previous acceptance architecture and preserves historical context; its separate promotion, mandatory preflight and post-merge testing requirements no longer apply to new imports.

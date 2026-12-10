@@ -80,6 +80,16 @@ if(route==='gameplay'||route==='ship-import'){
 if(paths.some(p=>['shared/vorlon-power.mjs','shared/vorlon-modern-weapons.mjs','shared/vorlon-combat-bridge.mjs'].includes(p))){
  for(const name of ['vorlon-power-stage2','vorlon-modern-weapons','vorlon-light-cruiser-profile','vorlon-light-cruiser-battle','vorlon-destroyer-import','vorlon-destroyer-source-combat','vorlon-combat-bridge.integration','vorlon-registered-battle','vorlon-activation-blockers','vorlon-armour-stage2d','vorlon-stage1-capabilities'])related.add('tests/'+name+'.test.mjs');
 }
+// Shared presentation modules use focused domain regressions instead of
+// automatically launching the independent Planet-Cracker browser workflow.
+for(const [files,names] of [
+ [['shared/visual-size-catalogue.mjs'],['visual-size-catalogue']],
+ [['src/FleetSetup.jsx','src/BattleSetupPanel.jsx'],['fleet-setup','planet-cracker-scenario-ui']],
+ [['src/Map2D.jsx','src/Map3D.jsx'],['map-camera','map-environment','map-unit-scene','planet-cracker-scenario-ui']],
+ [['shared/weapon-effects.mjs','src/WeaponEffects.jsx','src/weapon-effects-3d.js'],['weapon-effects']]
+]){
+ if(paths.some(p=>files.includes(p)))for(const name of names)related.add('tests/'+name+'.test.mjs');
+}
 // Test-only maintenance may exercise its own changed test, never the whole suite.
 if(route==='test-maintenance'||route==='gameplay'||route==='ship-import')for(const path of paths.filter(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)&&existsSync(p)))related.add(path);
 // The asset ownership regression must actually execute on maintenance PRs.
