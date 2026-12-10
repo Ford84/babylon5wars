@@ -1,3 +1,4 @@
+import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
 // Experimental scenario adapter, not exposed by normal Worker battle setup.
 // Kitchen Sink §12.5.10/Table 15. Damage uses existing physical armour reducers.
 import {waveformClass,waveformDamage,validateHyperspaceWaveforms} from './hyperspace-hazards.mjs';
@@ -16,7 +17,8 @@ const stepDirection=(a,b)=>Array.from({length:6},(_,d)=>d).find(d=>eq(advanceHex
 export function setupBattleWaveforms(s,input){
  const fields=validateHyperspaceWaveforms(input);
  if(!fields.length)return;
- if(s.mapEnvironment!=='hyperspace'||s.operations||s.ships.some(u=>u.private_state?.trial?.chameleon))throw new RangeError('Experimental waveforms require a single-map hyperspace ship-only scenario');
+ if(s.mapEnvironment!=='hyperspace'||s.ships.some(u=>u.private_state?.trial?.chameleon))throw new RangeError('Experimental waveforms require a single-map hyperspace ship-only scenario');
+ validateHyperspaceCraftTrial(s,{waveforms:true});
  // No public activation of unresolved super-heavy, light-combat, linked-unit
  // or CSS paths. The internal damage adapter also supports reviewed fighters.
  for(const unit of s.ships){

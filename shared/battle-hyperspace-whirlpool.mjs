@@ -1,3 +1,7 @@
+import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
+import {resolveCraftWhirlpool} from './hyperspace-craft-whirlpool.mjs';
+import {activeSmallCraft} from './small-craft-state.mjs';
+import {officerModifiers,officerState} from './officer-rules.mjs';
 // Kitchen Sink §12.5.9/Table 14 pp261–262 and §12.5.14 p265.
 // Server-owned, single-map, ship-only acceptance slice. Traveller choices,
 // split fighter flights, tethers and overlapping terrain remain gated.
@@ -7,7 +11,6 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 import {advanceHex,movementHeading} from './movement-rules.mjs';
 import {applyTerrainShipDamage} from './terrain-hazard-damage.mjs';
-import {crewQuality} from './crew-rules.mjs';
 import {scopedDice} from './dice.mjs';
 const trial=u=>u.private_state.trial;
 const same=(a,b)=>a.q===b.q&&a.r===b.r;
@@ -18,7 +21,8 @@ const directionBetween=(a,b)=>Array.from({length:6},(_,d)=>d).find(d=>same(advan
 const side=(facing,d)=>{const r=mod(d-facing);return r===0?'forward':r===3?'aft':r<=2?'port':'starboard';};
 export function setupBattleWhirlpool(s,input){
  const w=validateWhirlpool(input),bounds=MAP_PRESETS[s.mapPreset];
- if(s.mapEnvironment!=='hyperspace'||s.operations||s.passivePlayerId||s.scenario.hyperspaceWaveforms?.length||s.scenario.hyperspaceRapids?.length||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))throw new RangeError('Whirlpool requires a human-controlled, ship-only hyperspace scenario without other hazards');
+ if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.hyperspaceWaveforms?.length||s.scenario.hyperspaceRapids?.length||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))throw new RangeError('Whirlpool requires a human-controlled, ship-only hyperspace scenario without other hazards');
+ validateHyperspaceCraftTrial(s);
  if(!boardContains(bounds,w.centre)||s.ships.some(u=>same(u,w.centre)))throw new RangeError('Place the singularity on the map away from deployed ships');
  for(const u of s.ships){
   const h=terrainUnitProfile(u);waveformClass(h);
@@ -27,6 +31,7 @@ export function setupBattleWhirlpool(s,input){
  s.scenario.hyperspaceWhirlpool=w;
  s.hyperspaceWhirlpoolState={preTurn:0,postTurn:0};
  for(const u of s.ships)trial(u).hyperspaceWhirlpool=structuredClone(w);
+ for(const u of [...(s.shuttles??[]),...(s.fighterFlights??[])])u.hyperspaceWhirlpool=structuredClone(w);
 }
 export function activeWhirlpool(t,state){
  const w=t?.hyperspaceWhirlpool;if(!w)return null;
@@ -37,9 +42,11 @@ export function activeWhirlpool(t,state){
 export function whirlpoolManoeuvreCost(t,state,action,base){
  if(!base||action.type==='advance'||action.type==='extended-cancel')return base;
  const w=activeWhirlpool(t,state);if(!w)return base;
- if(['roll-start','roll-halt','agile-roll'].includes(action.type))return base; // axial roll has no planar direction
+ if(['roll-start','roll-halt','agile-roll','roll','jink'].includes(action.type))return base; // axial roll has no planar direction
  let a=action;
- if(action.type==='pivot-halt'&&state.pivotInProgress)a={type:'turn',direction:-state.pivotDirection};
+ if(action.type==='pivot')a={type:'turn',direction:Math.sign(action.steps),steps:Math.abs(action.steps)};
+ else if(action.type==='turn'&&action.steps!==undefined&&!action.direction)a={...action,direction:Math.sign(action.steps),steps:Math.abs(action.steps)};
+ else if(action.type==='pivot-halt'&&state.pivotInProgress)a={type:'turn',direction:-state.pivotDirection};
  else if(action.type==='pivot-start'||action.type==='agile-pivot')a={type:'turn',direction:action.direction,steps:action.steps??1};
  else if(action.type==='extended-start')a={type:'turn',direction:action.direction};
  else if(action.type==='extended-complete')a={type:'turn',direction:state.extendedTurn?.direction};
@@ -61,7 +68,7 @@ export function resolveWhirlpoolEntry(s,u,from,die){
  const h=terrainUnitProfile(u),m=trial(u).movement?.state;
  const scoped=scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Hyperspace Whirlpool'});
  const roll=scoped(20),bearing=directionBetween(from,w.centre)??movementHeading(m??u);
- const effect=whirlpoolSingularity({roll,size:waveformClass(h),speed:Math.abs(u.speed),profile:h,agile:h.agile===true,eliteHelmsman:crewQuality(h)!=='standard'});
+ const effect=whirlpoolSingularity({roll,size:waveformClass(h),speed:Math.abs(u.speed),profile:h,agile:h.agile===true,eliteHelmsman:officerModifiers(h,officerState(trial(u),h)).helmsman});
  const direction=side(u.facing,bearing),details={shipId:u.id,hazardId:w.id,roll,...effect,direction,from:{q:from.q,r:from.r},trace:[]};
  if(effect.outcome==='destroyed')destroy(u);
  else{
@@ -92,7 +99,7 @@ export function resolveWhirlpoolEntry(s,u,from,die){
 // movement ledger is authoritative; no extra remaining movement is granted.
 export function resolveWhirlpoolMovement(s,u,from,die){
  if(!s.hyperspaceWhirlpoolState||same(u,from))return null;
- return resolveWhirlpoolEntry(s,u,from,die);
+ return u.private_state?.trial?resolveWhirlpoolEntry(s,u,from,die):resolveCraftWhirlpool(s,u,from,die);
 }
 export function resolveWhirlpoolDrift(s,stage,die){
  const state=s.hyperspaceWhirlpoolState,w=s.scenario?.hyperspaceWhirlpool;
@@ -108,6 +115,13 @@ export function resolveWhirlpoolDrift(s,stage,die){
   record(s,'hyperspace_whirlpool_drift',{shipId:u.id,hazardId:w.id,stage,from,to});
   if(same(to,w.centre))resolveWhirlpoolEntry(s,u,from,die);
   else if(!boardContains(MAP_PRESETS[s.mapPreset],u))u.withdrawn=true;
+ }
+ for(const u of activeSmallCraft(s)){
+  if(whirlpoolRange(u,w)>50)continue;
+  const from={q:u.q,r:u.r},to=whirlpoolStep(from,w.centre,{clockwise:w.clockwise,inward:stage==='after'});if(same(from,to))continue;
+  Object.assign(u,to);record(s,'hyperspace_whirlpool_drift',{shipId:u.id,hazardId:w.id,stage,from,to});
+  if(same(to,w.centre))resolveCraftWhirlpool(s,u,from,die);
+  else if(!boardContains(MAP_PRESETS[s.mapPreset],u))u.status='escaped';
  }
  state[marker]=s.turn;
 }

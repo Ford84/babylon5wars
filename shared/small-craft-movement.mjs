@@ -1,3 +1,4 @@
+import {whirlpoolManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
 import {isVorlonAssaultFighter,assaultFighterTurnDelay} from './vorlon-assault-fighter.mjs';
 import {shuttleEffectiveThrust,podGraviticDrive} from './breaching-pod-catalog.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
@@ -13,7 +14,7 @@ export function moveShuttle(x,action,{nebula=false}={}){
  if(action.type==='turn'&&action.steps!==undefined&&action.steps!==1)fail('Shuttles cannot snap turn');
  if(!m||!Object.hasOwn(costs,action.type))fail('Invalid shuttle manoeuvre');
  if(m.extendedTurn&&!['advance','extended-complete','extended-cancel'].includes(action.type))fail('Complete The Extended Shuttle Turn First');
- const cost=costs[action.type],available=Math.max(0,shuttleEffectiveThrust(n,SHUTTLE.thrust)-(nebula?1:0));if(!Number.isInteger(cost)||cost<0||m.spent+cost>available)fail('Insufficient shuttle thrust');
+ const cost=whirlpoolManoeuvreCost(x,x,action,costs[action.type]),available=Math.max(0,shuttleEffectiveThrust(n,SHUTTLE.thrust)-(nebula?1:0));if(!Number.isInteger(cost)||cost<0||m.spent+cost>available)fail('Insufficient shuttle thrust');
  const heading=movementHeading(n),offset=(n.facing-n.motionFacing+6)%6;
  if(action.type==='speed'){
   if(m.started||!Number.isInteger(action.change)||action.change===0||!gravitic&&![0,3].includes(offset))fail('Change shuttle speed before movement, while aligned with travel');
@@ -68,6 +69,7 @@ export function moveFighter(x,action,{nebula=false}={}){
  case 'roll':cost=1;n.rolled=!n.rolled;break;
  default:fail('Invalid fighter manoeuvre');
  }
+ cost=whirlpoolManoeuvreCost(x,x,action,cost);
  if(m.spent+cost>Math.max(0,d.freeThrust-(nebula?1:0)))fail('Insufficient fighter thrust');m.spent+=cost;n.thrustUsed=m.spent;if(action.type!=='jink')m.started=true;return n;
 }
 export function fighterMovementOptions(x){
