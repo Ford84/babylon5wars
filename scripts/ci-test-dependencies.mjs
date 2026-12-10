@@ -3,7 +3,8 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
- entry('model-facing',/^(shared\/ship-assets\.mjs|src\/showcase-model-geometry\.js|shared\/ship-facing\.mjs)$/,'ship-assets'),
+ entry('model-facing',/^(shared\/ship-assets\.mjs|src\/showcase-model-geometry\.js)$/,'ship-assets'),
+ entry('map-facing',/^shared\/ship-facing\.mjs$/,'ship-assets map-camera'),
  entry('model-scale',/^shared\/visual-size-catalogue\.mjs$/,'visual-size-catalogue'),
  entry('viewer-input',/^src\/viewer-wheel\.mjs$/,'viewer-wheel'),
  entry('map-presentation',/^(src\/(Map[23]D\.jsx|map-unit-scene\.mjs)|shared\/(map-camera|map-unit-layout)\.mjs)$/,'map-camera map-unit-scene map-environment planet-cracker-scenario-ui'),
@@ -16,10 +17,10 @@ export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('electronic-warfare',/^(shared\/(elint|close-combat-ew|battle-ew-phase|battle-command-ew|sensor-arrays|chameleon-sensors)\.mjs|src\/(?:ElintActions|CloseCombatActions)\.jsx)$/,'elint close-combat-ew weapon-targeting guided-combat'),
  entry('weapon-catalogue',/^shared\/(weapons\/.+\.mjs|weapon-(catalog|types|modes|behaviours)\.mjs|advanced-weapon-profiles\.mjs|imported-weapons\.mjs)$/,'weapon-types weapon-modes weapon-behaviours weapon-targeting weapon-resolution fire-orders'),
  entry('weapon-targeting',/^(shared\/(weapon-targeting|weapon-readiness|fire-orders)\.mjs|src\/WeaponActions\.jsx)$/,'weapon-targeting fire-orders guided-combat'),
- entry('weapon-resolution',/^shared\/(weapon-resolution|advanced-fire-resolution|ship-damage-dice|burst-beam-resolution|ballistic-ship-tier|ballistic-profiles|ballistic-battle|ship-missile-technology|energy-mine-battle|pulse-target-interface)\.mjs$/,'weapon-resolution weapon-targeting fire-orders guided-combat'),
- entry('combat-integration',/^shared\/(battle-command-combat|battle-combat-phase|guided-combat)\.mjs$|^src\/GuidedCombat\.jsx$/,'fire-orders weapon-targeting weapon-resolution guided-combat fighter-combat vorchan-damage battle-phase-registry'),
+ entry('weapon-resolution',/^shared\/(weapon-resolution|advanced-fire-resolution|vorlon-modern-weapons|ship-damage-dice|burst-beam-resolution|ballistic-ship-tier|ballistic-profiles|ballistic-battle|ship-missile-technology|energy-mine-battle|pulse-target-interface)\.mjs$/,'weapon-resolution weapon-targeting fire-orders guided-combat'),
+ entry('combat-integration',/^shared\/(battle-command-combat|battle-combat-phase|guided-combat|vorlon-combat-bridge)\.mjs$|^src\/GuidedCombat\.jsx$/,'fire-orders weapon-targeting weapon-resolution guided-combat fighter-combat vorchan-damage battle-phase-registry'),
  entry('damage-and-criticals',/^shared\/(vorchan-damage|vorchan-tier-adjudicator|critical-modifiers|ship-condition|ablated-armour|advanced-defences|shield-decisions|reactor-survival)\.mjs$/,'vorchan-damage guided-combat ship-traits weapon-resolution'),
- entry('power',/^(shared\/(battle-command-power|jump-power|advanced-ship-state)\.mjs|src\/PowerActions\.jsx)$/,'guided-combat battle-phase-registry vorlon-power-stage2'),
+ entry('power',/^(shared\/(battle-command-power|jump-power|advanced-ship-state|vorlon-power)\.mjs|src\/PowerActions\.jsx)$/,'guided-combat battle-phase-registry vorlon-power-stage2'),
  entry('terrain',/^shared\/(terrain-[^/]+|dark-matter-battle|hyperspace-currents)\.mjs$/,'terrain-hazards hyperspace-currents map-environment movement-rules'),
  entry('fighters',/^(shared\/(fighter-(combat|orders|targeting|weapons|advanced-defences)|centauri-combat-data|small-craft-pulse)\.mjs|src\/FighterActions\.jsx)$/,'fighter-combat fighter-catalog fire-orders battle-dice'),
  entry('hangars-and-boarding',/^(shared\/(carrier-[^/]+|hangar-[^/]+|small-craft-(state|movement)|breaching-pod-[^/]+|grappling-claw-[^/]+|flyer-shuttle|flyer-fire|cargo-rules|vorchan-operations|operations-initialisation|battle-command-operations|jump-operations|crew-rules|recovery-objects)\.mjs|src\/OperationsActions\.jsx)$/,'hangar-bays cargo-rules fighter-catalog guided-combat fleet-setup'),
