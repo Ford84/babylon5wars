@@ -25,12 +25,19 @@ const REVERSED_HULL_ASSETS=new Set([
  '/models/ships/centauri-covran-painted.glb.gz',
  '/models/ships/centauri-orto-painted.glb.gz'
 ]);
-export function modelYawCorrection(model){if(model?.url===WHITE_STAR_MODEL_URL)return -Math.PI/2;return REVERSED_HULL_ASSETS.has(model?.url)?Math.PI:0;}
+const REVERSED_POD_ASSETS=new Set([
+ '/models/shuttle/centauri-scion-breaching-pod.glb.gz',
+ '/models/ships/earth-alliance-breaching-pod.glb.gz',
+ '/models/ships/narn-breaching-pod.glb.gz'
+]);
+// Apply the extra half-turn after the existing asset-local pitch/yaw alignment.
+// Match asset URLs so shared hulls, armed pod aliases and open-petal poses agree.
+export function modelYawCorrection(model){const url=model?.url;if(url===WHITE_STAR_MODEL_URL)return -Math.PI/2;return REVERSED_HULL_ASSETS.has(url)||REVERSED_POD_ASSETS.has(url)||url==='/models/ships/shadow-scout-destroyer.glb.gz'||typeof url==='string'&&/^\/models\/ships\/vorlon-[^/]+\.glb\.gz$/.test(url)?Math.PI:0;}
 export function tacticalModelYaw(facing,loadedModel){return facingYawRadians(facing)+modelYawCorrection(loadedModel);}
 export const SMALL_CRAFT_ASSETS=Object.freeze(Object.fromEntries(Object.entries({
  scion:Object.freeze({id:'scion',label:'Scion Breaching Pod',url:'/models/shuttle/centauri-scion-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20,mapRotation:[0,Math.PI,0],previewRotation:[0,Math.PI,0]}),
  larisi:Object.freeze({id:'larisi',label:'Larisi Shuttle',url:'/models/shuttle/centauri-larisi-rc1.glb.gz',format:'glb-gzip'}),
- // Asset-local corrections put pod engines toward game aft (+Z) and clamps forward (-Z).
+ // Preserve the supplied pod pitch; the additional yaw correction above sets the final facing.
  earthPod:Object.freeze({id:'earth-breaching-pod',label:'Earth Lamprey Breaching Pod',faction:'Earth Alliance',url:'/models/ships/earth-alliance-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20,mapRotation:[Math.PI/2,0,0],previewRotation:[Math.PI/2,0,0]}),
  narnPod:Object.freeze({id:'narn-breaching-pod',label:"Narn T'Rakh Breaching Pod",faction:'Narn Regime',url:'/models/ships/narn-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20,mapRotation:[Math.PI/2,0,0],previewRotation:[Math.PI/2,0,0]}),
  minbariPod:Object.freeze({id:'minbari-breaching-pod',label:'Minbari Ronati Breaching Pod',faction:'Minbari',url:'/models/shuttle/minbari-breaching-pod.glb.gz',format:'glb-gzip',mapSize:6,previewSize:20,mapRotation:[0,0,0],previewRotation:[0,0,0]}),
@@ -103,7 +110,7 @@ export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
  'earth-starfury-gamma-v1-2e-sf2':{id:'earth-starfury-gamma',label:'Anti-Raider Starfury (Aurora Gamma Model)',faction:'Earth Alliance',url:'/models/fighters/earth-starfury.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'earth-badger-v2-2e-sf':{id:'earth-badger',label:'Badger Long-Range Fighter',faction:'Earth Alliance',url:'/models/fighters/earth-badger.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'vorlon-heavy-fighter-v2-2e-sf':{id:'vorlon-heavy-fighter',label:'Vorlon Heavy Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-heavy-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],previewRotation:[0,0,0],formation:FIGHTER_FORMATION},
- // Native gun apertures face +Z in both supplied models; align to canonical -Z.
+ // Retain the original local alignment; modelYawCorrection supplies the requested additional half-turn.
  'vorlon-assault-fighter-v2-2e-sf2':{id:'vorlon-assault-fighter',label:'Vorlon Assault Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-assault-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,Math.PI,0],previewRotation:[0,Math.PI,0],formation:INDIVIDUAL_FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 }).map(([id,model])=>{const f=fighterRecord(id);return [id,Object.freeze(withVisualSize({...model,formation:formationFor(f)},{...model,...f},'fighter'))];})));
