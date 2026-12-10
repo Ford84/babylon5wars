@@ -392,3 +392,25 @@ test('CSS multiwarhead uses independent canonical fighter impacts with distinct 
  assert.ok(event[0].attacks.every(a=>a.missileType==='M'&&a.salvoId.startsWith('salvo-1-1-sub-')));
  assert.ok(!JSON.stringify(event).includes('rack-secret'));
 });
+
+
+test('ordinary craft ballistic damage supports saved owner-directed fighter selection and opaque spread aliases',()=>{
+ const {source,ships}=setup(),target={...newFighterFlight('centauri-rutarian-v2-2e-sf'),id:'flight',owner_id:'p2',kind:'fighter-flight',status:'deployed',q:4,r:0,facing:4};
+ const units=[...ships,target],launch=commitBallisticLaunch({state:newBallisticLauncher(),turn:1,source,mountId:'rack-secret',targets:[target],orders:[{targetId:target.id,count:2,mode:'normal'}],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+ const salvos=expandBallisticSalvo({...launch.salvos[0],publicCSSId:'salvo-1-1'});
+ const entries=salvos.map(salvo=>({target,args:{salvo,source,target,units,turn:1,initial:units,disruptions:[],aspect:{direction:'forward'}}}));
+ let state={turn:1,status:'active',phase:'fire_resolution',ships,fighterFlights:[target],cssGroupedTier:prepareCSSGroupedTier({kind:'ballistic',entries,targets:[target],turn:1},()=>1),journal:[]};
+ let r=replayCSSGroupedTier(state.cssGroupedTier,{interactivePrivate:true}),selected=[];
+ for(let n=0;r.pending&&n<8;n++){
+  queueCSSGroupedDamage(state,r.pending);state=JSON.parse(JSON.stringify(state));
+  assert.equal(privatePhaseView(state,'p1'),null);
+  const prompt=privatePhaseView(state,'p2');assert.equal(prompt.choiceType,'fighterSlot');
+  const value=prompt.choices.at(-1);selected.push(value);
+  const command={type:'private-phase-complete',taskId:prompt.id,value};
+  assert.throws(()=>completeCSSGroupedDamage(state,'p1',command));
+  completeCSSGroupedDamage(state,'p2',command);r=replayCSSGroupedTier(state.cssGroupedTier,{interactivePrivate:true});
+ }
+ assert.equal(r.pending,undefined);assert.equal(new Set(selected).size,2);
+ assert.ok(r.publicResults.every(a=>a.salvoId.startsWith('salvo-1-1-spread-')));
+ assert.deepEqual(state.journal,[]);
+});
