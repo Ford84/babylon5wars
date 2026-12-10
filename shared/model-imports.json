@@ -240,10 +240,10 @@
       ]
     },
     {
-      "id": "vorlon-novo-carrier",
-      "label": "Novo Carrier",
+      "id": "vorlon-supercarrier",
+      "label": "Supercarrier",
       "faction": "Vorlon Empire",
-      "url": "/models/ships/vorlon-novo-carrier.glb.gz",
+      "url": "/models/ships/vorlon-supercarrier.glb.gz",
       "format": "glb-gzip",
       "sheetPending": true,
       "previewSize": 28,
@@ -447,7 +447,7 @@
       "previousHashes": [],
       "inputSha256": "bcd60b14d4896b2dc74b04acd862a1802bc417004ff4e9d1af0df86d892fc0ed"
     },
-    "/models/ships/vorlon-novo-carrier.glb.gz": {
+    "/models/ships/vorlon-supercarrier.glb.gz": {
       "sourceSha256": "3a7952c8247d0d0657f0f4d3d6172cf45e18317e2a18bca775826ae716cf8efa",
       "previousHashes": [],
       "inputSha256": "4af71d4ebb30d9ac4b802a2ba786a14fe4ec5bff09af41862ab2c0429c5e7ca9"
