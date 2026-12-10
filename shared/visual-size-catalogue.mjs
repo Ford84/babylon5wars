@@ -1,50 +1,50 @@
-// Visual-only scale: younger-race cruiser = 14 map units and 28 viewer units.
-// Mobile ships cap at 125%; Shadow and Vorlon equivalents are 25% larger.
-// Provisional fixed installations, combat classes, assets and saved state are unchanged.
+// Visual only. Sharlin / heavy cruiser = 100%, 17.5 map units and 35 viewer units.
+// Preserve the existing Sharlin extent; installations retain their former absolute sizes.
+// Shadow and Vorlon mobile craft use 1.25 times the younger-race category.
 export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries({
   "fighter": {
     "label": "Fighter",
-    "percent": 12
+    "percent": 10
   },
   "shuttle": {
     "label": "Shuttle / breaching pod",
-    "percent": 20
+    "percent": 15
   },
   "patrol": {
     "label": "Patrol boat / light combat vessel",
-    "percent": 25
+    "percent": 20
   },
   "destroyer": {
     "label": "Scout / destroyer",
-    "percent": 35
+    "percent": 30
   },
   "frigate": {
     "label": "Frigate / gunship",
-    "percent": 50
+    "percent": 40
   },
   "lightCruiser": {
     "label": "Light / patrol cruiser",
-    "percent": 70
+    "percent": 60
   },
   "cruiser": {
     "label": "Standard cruiser / carrier",
-    "percent": 100
+    "percent": 80
   },
   "heavyCruiser": {
     "label": "Heavy cruiser / heavy carrier",
-    "percent": 110
+    "percent": 100
   },
   "battlecruiser": {
     "label": "Battlecruiser",
-    "percent": 120
+    "percent": 125
   },
   "battleship": {
     "label": "Battleship / dreadnought",
-    "percent": 125
+    "percent": 150
   },
   "superheavy": {
     "label": "Superheavy vessel",
-    "percent": 125
+    "percent": 175
   },
   "satellite": {
     "label": "Orbital satellite (provisional)",
@@ -61,14 +61,15 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
     "percent": 300,
     "provisional": true
   }
-}).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((14*row.percent/100).toFixed(2)),previewSize:Number((28*row.percent/100).toFixed(2))})])));
+}).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number(((row.provisional?14:17.5)*row.percent/100).toFixed(4)),previewSize:Number(((row.provisional?28:35)*row.percent/100).toFixed(4))})])));
 export const FIRST_ONE_VISUAL_MULTIPLIER=1.25;
 export const FIRST_ONE_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries(STANDARD_VISUAL_SIZES).map(([id,row])=>{
- const multiplier=row.provisional?1:FIRST_ONE_VISUAL_MULTIPLIER;
- return [id,Object.freeze({...row,percent:row.percent*multiplier,mapSize:Number((row.mapSize*multiplier).toFixed(4)),previewSize:Number((row.previewSize*multiplier).toFixed(4))})];
+ if(row.provisional)return [id,row];
+ const multiplier=FIRST_ONE_VISUAL_MULTIPLIER;
+ return [id,Object.freeze({...row,percent:row.percent*multiplier,mapSize:Number((row.mapSize*multiplier).toFixed(6)),previewSize:Number((row.previewSize*multiplier).toFixed(6))})];
 })));
 export function firstOneVisualRace(record){
- // Race identity, not mixed technology or a borrowed model mesh.
+ // Explicit faction takes precedence; technology and borrowed meshes do not confer scale.
  if(record?.faction)return /^(?:Shadows?|Vorlon(?: Empire)?)$/i.test(record.faction);
  return /^(?:shadow|vorlon)-/i.test(record?.id??'');
 }
@@ -312,15 +313,10 @@ const assetGroups={
     "shadow-patrol-cruiser"
   ],
   "cruiser": [
-    "shadow-cruiser",
-    "vorlon-novo-carrier"
+    "shadow-cruiser"
   ],
   "battlecruiser": [
     "shadow-battle-cruiser"
-  ],
-  "superheavy": [
-    "shadow-double-cruiser",
-    "vorlon-planet-killer"
   ]
 };
 export const VISUAL_ASSET_FAMILIES=Object.freeze(Object.fromEntries(Object.entries(assetGroups).flatMap(([category,ids])=>ids.map(id=>[id,category]))));
