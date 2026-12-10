@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {DOMAIN_DEPENDENCIES,domainTestPlan} from '../scripts/ci-test-dependencies.mjs';
+import {DOMAIN_DEPENDENCIES,domainTestPlan,directImportPaths} from '../scripts/ci-test-dependencies.mjs';
 import {planPaths} from '../scripts/ci-plan.mjs';
 const files=(...names)=>names.map(n=>'tests/'+n+'.test.mjs').sort();
 test('every explicitly mapped dependency names an existing test',()=>{
@@ -45,4 +45,8 @@ test('unmapped runtime and UI changes have explicit conservative fallbacks',()=>
  assert.deepEqual(p.unmappedUI,['src/NewInterface.jsx']);
  assert.deepEqual(p.tests,files('battle-phase-registry','guided-combat','automated-api'));
  assert.deepEqual(domainTestPlan(['docs/testing-guide.md']).tests,[]);
+});
+
+test('direct-import scan is limited to runtime code and does not expand routine model or hull imports',()=>{
+ assert.deepEqual(directImportPaths(['shared/weapon-readiness.mjs','shared/breaching-pod-battle.mjs','worker/game-routes.mjs','src/MovementActions.jsx','shared/ship-assets.mjs','src/showcase-model-geometry.js','shared/ships/earth/example.mjs','public/models/ships/example.glb.gz','docs/testing-guide.md']),['shared/weapon-readiness.mjs','shared/breaching-pod-battle.mjs','worker/game-routes.mjs','src/MovementActions.jsx']);
 });
