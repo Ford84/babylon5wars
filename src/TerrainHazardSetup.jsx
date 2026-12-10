@@ -3,14 +3,15 @@ import {MAP_PRESETS,boardHexes,boardContains} from '../shared/battle-setup.mjs';
 import {BATTLEFIELD_TYPES,TERRAIN_LABELS,TERRAIN_COLOURS,battlefieldType,battlefieldSettings,isGlobalStorm,newTerrainZone,paintTerrainHexes,hexKey} from '../shared/terrain-editor.mjs';
 import {FACING_OPTIONS} from '../shared/ship-facing.mjs';
 import TerrainHexPicker from './TerrainHexPicker.jsx';
+import {PLANET_MODELS,PLANET_EDGES,planetaryEdgeHexes} from '../shared/terrain-models.mjs';
 export default function TerrainHazardSetup({game,busy,onSave}){
  const map=MAP_PRESETS[game.map_preset]??MAP_PRESETS.standard;
  const [type,setType]=useState(()=>battlefieldType(game)),[zones,setZones]=useState(()=>structuredClone((game.terrain_hazards??[]).filter(h=>!isGlobalStorm(h)))),[selected,setSelected]=useState(''),[newType,setNewType]=useState('asteroid'),[brush,setBrush]=useState(0),[tool,setTool]=useState('paint'),[error,setError]=useState('');
  const zone=zones.find(h=>h.id===selected);
  const update=fn=>setZones(old=>old.map(h=>h.id===selected?fn(h):h));
  const patch=p=>update(h=>({...h,...p}));
- const add=()=>{const z=newTerrainZone(newType,zones);setZones(old=>[...old,z]);setSelected(z.id);setTool('paint');};
- const pick=p=>{if(!zone)return;if(tool==='source'&&zone.type==='gravity'){update(h=>{const {edge,...rest}=h;return {...rest,source:p};});setTool('paint');}else update(h=>({...h,hexes:paintTerrainHexes(map,h.hexes,p,brush,tool==='erase')}));};
+ const add=()=>{const z=newTerrainZone(newType,zones,map);setZones(old=>[...old,z]);setSelected(z.id);setTool('paint');};
+ const pick=p=>{if(!zone||zone.type==='planet')return;if(tool==='source'&&zone.type==='gravity'){update(h=>{const {edge,...rest}=h;return {...rest,source:p};});setTool('paint');}else update(h=>({...h,hexes:paintTerrainHexes(map,h.hexes,p,brush,tool==='erase')}));};
  const setEdge=value=>update(h=>{const {source,physicalSource,...rest}=h;return {...rest,edge:Number(value)};});
  const save=()=>{try{battlefieldSettings(type,game.map_preset,zones);setError('');onSave({battlefieldType:type,terrainHazards:zones});}catch(e){setError(e.message);}};
  const dirty=type!==battlefieldType(game)||JSON.stringify(zones)!==JSON.stringify((game.terrain_hazards??[]).filter(h=>!isGlobalStorm(h)));
@@ -20,18 +21,22 @@ export default function TerrainHazardSetup({game,busy,onSave}){
  <label>New Terrain Feature<select value={newType} onChange={e=>setNewType(e.target.value)}>{Object.entries(TERRAIN_LABELS).filter(([id])=>id!=='nebula'&&(id!=='electromagnetic-storm'||type!=='electromagnetic-storm')).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><button type="button" disabled={zones.length>=126||type==='electromagnetic-storm'&&newType==='electromagnetic-storm'} onClick={add}>Add Terrain Feature</button>
  {zones.length>0&&<label>Selected Terrain Zone<select value={selected} onChange={e=>{setSelected(e.target.value);setTool('paint');}}><option value="">Choose Zone</option>{zones.map(h=><option key={h.id} value={h.id}>{TERRAIN_LABELS[h.type]} · {h.id} · {h.hexes.length} Hexes</option>)}</select></label>}
  {zone&&<fieldset><legend>{TERRAIN_LABELS[zone.type]} · {zone.hexes.length} Hexes</legend>
+ {zone.type==='planet'||zone.type==='moon'?<label>Planetary Appearance<select value={zone.modelId} onChange={e=>patch({modelId:e.target.value})}>{Object.values(PLANET_MODELS).map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></label>:null}
+ {zone.type==='planet'?<><label>Board Edge<select value={zone.boardEdge} onChange={e=>patch({boardEdge:e.target.value,hexes:planetaryEdgeHexes(map,e.target.value,zone.curvature)})}>{PLANET_EDGES.map(edge=><option key={edge} value={edge}>{edge[0].toUpperCase()+edge.slice(1)}</option>)}</select></label><label>Surface Curvature<select value={zone.curvature} onChange={e=>patch({curvature:Number(e.target.value),hexes:planetaryEdgeHexes(map,zone.boardEdge,Number(e.target.value))})}>{['Straight','Slight','Pronounced'].map((label,i)=><option key={i} value={i}>{label}</option>)}</select></label><p className="hint">The globe is rendered beyond the selected edge. Surface hexes are fixed by this choice. Landing, collision and atmosphere effects are separate terrain mechanics.</p></>:<>
  <label>Placement Tool<select value={tool} onChange={e=>setTool(e.target.value)}><option value="paint">Add Hexes</option><option value="erase">Remove Hexes</option>{zone.type==='gravity'&&<option value="source">Pick Gravity Source Hex</option>}</select></label>
  <label>Brush Radius<select value={brush} onChange={e=>setBrush(Number(e.target.value))}>{[0,1,2,3,4].map(n=><option key={n} value={n}>{n===0?'Single Hex':n+' Rings'}</option>)}</select></label>
  <button type="button" className="secondary" onClick={()=>patch({hexes:[]})}>Clear Zone Hexes</button> <button type="button" className="secondary" onClick={()=>{if(map.columns*map.rows>10000){setError('A single local zone is limited to 10,000 hexes');return;}patch({hexes:[...boardHexes(map)]});}}>Fill Board</button>
+ </>}
  {zone.type==='debris'&&<label>Debris Strength<input type="number" min="1" max="20" value={zone.strength} onChange={e=>patch({strength:Number(e.target.value)})}/></label>}
  {zone.type==='atmosphere'&&<label>Atmospheric Thickness<input type="number" min="1" max="20" value={zone.thickness} onChange={e=>patch({thickness:Number(e.target.value)})}/></label>}
  {zone.type==='gravity'&&<><label>Gravity Strength<input type="number" min="1" max="20" value={zone.strength} onChange={e=>patch({strength:Number(e.target.value)})}/></label><label>Gravity Direction<select value={zone.source?'source':String(zone.edge)} onChange={e=>{if(e.target.value==='source')setTool('source');else{setEdge(e.target.value);setTool('paint');}}}>{FACING_OPTIONS.map(f=><option key={f.value} value={f.value}>Towards {f.label} Edge</option>)}<option value="source">Specific Source Hex</option></select></label><p>{zone.source?'Source: '+hexKey(zone.source):tool==='source'?'Click the source hex on the map.':'Optional: choose a specific source hex.'}</p>{zone.source&&<label className="check-row"><input type="checkbox" checked={zone.physicalSource===true} onChange={e=>patch({physicalSource:e.target.checked})}/>Physical Gravity Source</label>}</>}
  {zone.type==='meteor-swarm'&&<label>Meteor Hit Modifier<input type="number" min="-10" max="10" value={zone.classModifier??0} onChange={e=>patch({classModifier:Number(e.target.value)})}/></label>}
  {zone.type==='electromagnetic-storm'&&<label>Storm Turns (blank = every turn)<input value={zone.turns?.join(',')??''} onChange={e=>update(h=>{const {turns,...rest}=h;return e.target.value.trim()?{...rest,turns:e.target.value.split(',').map(Number)}:rest;})}/></label>}
+ {zone.type==='moon'&&<p className="hint">Paint the occupied hexes; the globe is scaled to that footprint.</p>}
  {zone.type==='nebula'&&<p className="hint">Legacy zone retained; choose the Nebula map type for active nebula rules.</p>}
  <button type="button" className="secondary" onClick={()=>{setZones(old=>old.filter(h=>h.id!==selected));setSelected('');}}>Remove Terrain Feature</button></fieldset>}
  <p className="hint">Click hexes to paint the selected zone. Different zones can overlap. Select Remove Hexes to erase.</p>
- <TerrainHexPicker map={map} zones={zones} selectedId={selected} source={zone?.source} onPick={pick} disabled={busy||!zone}/>
+ <TerrainHexPicker map={map} zones={zones} selectedId={selected} source={zone?.source} onPick={pick} disabled={busy||!zone||zone.type==='planet'}/>
  <div className="hint">{zones.map(h=><span key={h.id} style={{display:'inline-block',marginRight:'1em'}}><span style={{color:TERRAIN_COLOURS[h.type]}}>■ </span>{TERRAIN_LABELS[h.type]} · {h.hexes.length} Hexes</span>)}</div>
  {error&&<p role="alert" className="error">{error}</p>}<button type="button" disabled={busy||!dirty} onClick={save}>Save Terrain Scenario</button></fieldset>
  </section>;

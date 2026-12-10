@@ -8,6 +8,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {shuttleBoxes} from './flyer-shuttle.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
+import {terrainPhysicalObjects} from './terrain-models.mjs';
 const fail=m=>{throw new RangeError(m);};
 const trial=x=>x.private_state.trial;
 const validId=x=>typeof x==='string'&&x.length>0&&x.length<=128;
@@ -39,7 +40,9 @@ export function initialisePlanetCrackerScenario(s,deps=defaultDeps){
  const killers=s.ships.filter(x=>isPlanetCrackerHull(deps.profile(trial(x).libraryId)));
  if(!configured(s)){if(killers.length)fail('Planet-Killers require an explicit scenario');return;}
  if(!killers.length||!s.operations||s.mapEnvironment!=='normal-space'||s.scenario.terrainType!=='clear-space'||s.scenario.terrainHazards.some(h=>h.type==='dark-matter-cloud')||s.ships.some(x=>trial(x).chameleon))fail('Planet-Cracker scenario requires a reviewed Planet-Killer and ordinary clear normal-space operations');
- s.scenario.planetCracker=validatePlanetCrackerScenario(s.scenario.planetCracker,{mapPreset:s.mapPreset,terrainHazards:s.scenario.terrainHazards,shipIds:[...s.ships,...(s.shuttles??[]),...(s.fighterFlights??[]),...(s.recoveryObjects??[])].map(x=>x.id)});
+ const auto=terrainPhysicalObjects(s.scenario.terrainHazards),manual=s.scenario.planetCracker.objects??[],autoIds=new Set(auto.flatMap(x=>x.hazardIds));
+ if(manual.some(o=>o.hazardIds?.some(id=>autoIds.has(id))))fail('Planet and moon terrain objects are linked automatically');
+ s.scenario.planetCracker=validatePlanetCrackerScenario({...s.scenario.planetCracker,objects:[...manual,...auto]},{mapPreset:s.mapPreset,terrainHazards:s.scenario.terrainHazards,shipIds:[...s.ships,...(s.shuttles??[]),...(s.fighterFlights??[]),...(s.recoveryObjects??[])].map(x=>x.id)});
  s.planetCrackerFired={};
 }
 function readiness(s,ship,deps){
