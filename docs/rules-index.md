@@ -374,3 +374,5 @@ FO8 operational extension: Kitchen Sink §10.3.10 Table 11 p188 and §10.9 p196;
 
 ### FO9 capability integration
 Kitchen Sink §§10.18.5–5.2 pp207–208, §10.18.10 pp210–211, §12.6–12.6.3 pp265–266. Equipment-backed dimensional hull/drive admission; canonical false precedence, unified sensors and powered scan gate, tractor payload validation. Special drives remain disabled pending independently reviewed engine and hull acceptance. See docs/first-one-fo9.md and tests/first-one-release-policy.test.mjs.
+
+FO9 advanced jump recharge: Kitchen Sink §10.18.5 p207, paid extra recharge points, four total turn maximum, multiplied detonation probability and reset on closure. `shared/advanced-jump-recharge.mjs`, `shared/vorlon-power.mjs`, `shared/jump-operations.mjs`, Power UI, focused real hull test.
