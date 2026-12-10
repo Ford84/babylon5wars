@@ -2,11 +2,15 @@
 // and the launch hex rather than the launching ship's post-movement position.
 import {replayFlashAttack} from './flash-damage.mjs';
 import {rollDice} from './dice.mjs';
+export function flashMissileReplayArgs(a){
+ const s=a.salvo,origin=a.flashOrigin??(a.preview.origin?{q:a.preview.origin.q,r:a.preview.origin.r,sameHexPrevious:a.preview.origin.sameHexPrevious}:s.origin);
+ return {attack:{id:s.id,shipId:s.sourceId,targetId:s.targetId,mountId:s.mountId,hit:a.result.hits>0,breakdown:{shield:a.preview.shield}},incoming:a.preview.direction,missileFlash:{damage:Math.max(0,20-(s.damageLoss??0)),origin}};
+}
 export function advanceFlashMissile(attack,units,states,turn,die,baseSectionLedger={}){
  const a=structuredClone(attack),s=a.salvo,journal=a.flashJournal??=[];
  if(!a.result.hits)return {attack:a,states,trace:[],exposures:[],complete:true,pending:null};
  for(let guard=0;guard<10000;guard++){
-  const r=replayFlashAttack({units,states,attack:{id:s.id,shipId:s.sourceId,targetId:s.targetId,mountId:s.mountId,hit:true,breakdown:{shield:a.preview.shield}},turn,journal,baseSectionLedger,incoming:a.preview.direction,missileFlash:{damage:Math.max(0,20-(s.damageLoss??0)),origin:a.flashOrigin}});
+  const r=replayFlashAttack({units,states,...flashMissileReplayArgs(a),turn,journal,baseSectionLedger});
   if(r.complete)return {...r,attack:a};
   const p=r.pending;
   if(p.type==='location'){const [value]=rollDice(die,20,1,{actorId:p.actorId,unitId:s.sourceId,targetId:p.targetId,attackId:s.id,label:'Flash Missile Hit Location'});journal.push({type:p.type,targetId:p.targetId,value});continue;}

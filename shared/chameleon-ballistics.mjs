@@ -4,7 +4,7 @@ import {shipBallisticProfile} from './ballistic-profiles.mjs';
 import {missileRack,publicShipMissileSalvo} from './ship-missile-technology.mjs';
 export const cssTorpedoIds=Object.freeze(['ballistic-torpedo','ion-torpedo']);
 export const cssDirectMissileTypes=Object.freeze(['B','H','A','L']);
-export const cssShipMissileTypes=Object.freeze([...cssDirectMissileTypes,'X','C','P']);
+export const cssShipMissileTypes=Object.freeze([...cssDirectMissileTypes,'X','C','P','F']);
 export const cssMissileRackSupported=id=>!!shipBallisticProfile(id)?.magazine;
 export const cssBallisticLauncherSupported=id=>cssTorpedoIds.includes(id)||cssMissileRackSupported(id);
 export function cssBallisticOrderSupported(id,order){

@@ -462,8 +462,8 @@ test('reviewed Olympus magazines launch direct warheads privately and reveal the
    case 'ballistic_launch':{
     const options=v.ballisticOptions.filter(o=>o.shipId==='a');
     assert.ok(options.length>=2);const a=options.find(o=>o.mountId==='w_07').targets.find(t=>t.id==='b'),b=options.find(o=>o.mountId==='w_08').targets.find(t=>t.id==='b');
-    assert.equal(a.label,fake.name);assert.deepEqual(a.missileChoices.map(x=>x.code).sort(),['B','H']);assert.deepEqual(b.missileChoices.map(x=>x.code).sort(),['A','L']);
-    assert.throws(()=>act(s,p,{type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'F'}]}]}));
+    assert.equal(a.label,fake.name);assert.deepEqual(a.missileChoices.map(x=>x.code).sort(),['B','F','H']);assert.deepEqual(b.missileChoices.map(x=>x.code).sort(),['A','L']);
+    assert.throws(()=>act(s,p,{type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'M'}]}]}));
     cmd={type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'H'}]},{mountId:'w_08',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'L'}]}]};launched=true;break;
    }
    case 'ew_commit':cmd={type:'ew',shipId:ship.id};break;
@@ -527,4 +527,49 @@ test('reviewed Olympus launches piercing missile against actual Dargan through p
  const attack=seen.find(e=>e.type==='css_grouped_fire'&&e.kind==='ballistic'&&e.attacks.some(a=>a.missileType==='P'));
  assert.ok(attack);const d=trial(s.ships.find(u=>u.id==='b'));
  assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
+});
+
+
+test('reviewed Olympus launches Flash missile against actual Dargan through private commands',t=>{
+ let s=fresh(t,{operations:true,fleet:true,missiles:true}),n=0,launched=false,seen=[],location=0;
+ for(let i=0;i<160&&s.turn===1&&s.status==='active';i++){
+  const p=requiredActors(s)[0],v=cssResearchView(s,p),own=s.ships.filter(u=>u.owner_id===p&&!u.withdrawn&&!effectiveCondition(trial(u),s.turn).shipDestroyed),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  let cmd,die=(sides,ctx={})=>sides===20&&/Location/i.test(ctx.label??'')?1+(location++%20):1;
+  if(v.privatePhase)cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};
+  else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+  else switch(s.phase){
+   case 'power':cmd={type:'power',shipId:ship.id};break;
+   case 'initiative':cmd={type:'initiative',unitId:own.find(u=>trial(u).initiative?.turn!==s.turn).id};die=()=>++n;break;
+   case 'ballistic_launch':{
+    const options=v.ballisticOptions.filter(o=>o.shipId==='a');
+    assert.ok(options.length>=2);const a=options.find(o=>o.mountId==='w_07').targets.find(t=>t.id==='b'),b=options.find(o=>o.mountId==='w_08').targets.find(t=>t.id==='b');
+    assert.equal(a.label,fake.name);assert.deepEqual(a.missileChoices.map(x=>x.code).sort(),['B','F','H']);assert.deepEqual(b.missileChoices.map(x=>x.code).sort(),['A','L']);
+    assert.throws(()=>act(s,p,{type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'M'}]}]}));
+    cmd={type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'F'}]}]};launched=true;break;
+   }
+   case 'ew_commit':cmd={type:'ew',shipId:ship.id};break;
+   case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
+   case 'movement':cmd={type:'movement-done'};break;
+   case 'fire_commit':cmd={type:'fire',shipId:ship.id,fire:{shots:[]}};break;
+   case 'fire_resolution':assert.ok(v.researchDefence.ballisticIncoming.every(x=>x.munitionLabel==='Missile'&&!Object.hasOwn(x,'missileType')));cmd={type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(x=>[x.id,x.choices[0]])),ballisticAssignments:[],ballisticDirections:Object.fromEntries(v.researchDefence.ballisticIncoming.filter(x=>x.requiresAspect).map(x=>[x.id,x.aspectChoices[0]]))};break;
+   case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
+   case 'hangar':cmd={type:'hangar',shipId:ship.id};break;
+   default:assert.fail('Unexpected '+s.phase);
+  }
+  try{s=act(s,p,cmd,die);}catch(e){throw new Error('Phase '+s.phase+' '+p+' '+JSON.stringify(cmd)+': '+e.message,{cause:e});}
+  const events=cssPublicEvents(s.journal);seen.push(...events);
+  if(cmd.type==='ballistic-launch'){
+   assert.deepEqual(cssResearchView(s,'p1').ballisticSalvos.map(x=>x.missileType),['F']);
+   assert.ok(cssResearchView(s,'p2').ballisticSalvos.every(x=>!Object.hasOwn(x,'missileType')&&!Object.hasOwn(x,'maximumTravelRange')&&!Object.hasOwn(x,'mountId')));
+   const launchedEvent=events.find(e=>e.type==='ballistic_launches_revealed');assert.equal(launchedEvent.salvos.length,1);assert.ok(launchedEvent.salvos.every(x=>!Object.hasOwn(x,'missileType')));
+   assert.deepEqual(cssPublicEvents(events),events);
+   assert.equal(trial(s.ships.find(u=>u.id==='a')).ballisticLaunchers.w_07.missileCounts.H,2);
+   assert.equal(trial(s.ships.find(u=>u.id==='a')).ballisticLaunchers.w_07.missileCounts.F,undefined);
+  }
+ }
+ assert.equal(s.turn,2);assert.ok(launched);
+ const impact=seen.find(e=>e.type==='css_grouped_fire'&&e.kind==='ballistic'&&e.attacks.length);
+ assert.ok(impact);assert.deepEqual(impact.attacks.filter(x=>x.hits>0).map(x=>x.missileType).sort(),['F']);
+ assert.ok(impact.attacks.every(x=>/^salvo-/.test(x.salvoId)));
+ const d=trial(s.ships.find(u=>u.id==='b'));assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
 });

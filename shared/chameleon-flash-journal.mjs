@@ -1,6 +1,7 @@
 // Kitchen Sink §§5.6.5, 10.6.1. Reuse the exact Flash reducer for both
 // signatures; the real journal never contains another recipient's damage.
 import {flashRecipients,replayFlashAttack} from './flash-damage.mjs';
+import {flashMissileReplayArgs} from './ballistic-flash.mjs';
 import {cssOf,chameleonCombatTarget} from './chameleon-combat.mjs';
 import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
 import {recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
@@ -18,7 +19,7 @@ export function assertCSSFlashRecipients(units,shot){
  if(recipients.some(u=>u.id===source.id&&disguised(u)))fail('CSS Flash self-collateral requires separate source snapshot');
  if(recipients.some(u=>u.podAttachment))fail('CSS Flash attached-pod collateral not supported');
 }
-export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJournal,privateJournal,incoming,choices={},progress,publicDie,privateDie}){
+export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJournal,privateJournal,incoming,choices={},progress,publicDie,privateDie,missileFlash=null,actualMissileFlash=missileFlash,autoPublic=false}){
  assertCSSFlashRecipients(ships,shot);
  const target=ships.find(u=>u.id===shot.targetId),recipients=flashRecipients(ships,target),hidden=recipients.filter(disguised),hiddenIds=new Set(hidden.map(u=>u.id)),source=ships.find(u=>u.id===shot.shipId);
  const currentCSS=u=>cssStates[u.id]??cssOf(u);
@@ -36,15 +37,15 @@ export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJ
    if(p.type==='location')value=priv?privateDie(p.targetId):publicDie(p.targetId);
    else if(priv)value=(currentCSS(owner).defenderPreferences??[]).find(x=>p.choices.includes(x))??p.choices[0];
    else {
-    if(!Object.hasOwn(choices,index))return {pending:{attackId:shot.id,targetId:p.targetId,actorId:p.actorId,type:'flashChoice',index,choices:p.choices}};
-    value=choices[index];
+    if(!Object.hasOwn(choices,index)&&!autoPublic)return {pending:{attackId:shot.id,targetId:p.targetId,actorId:p.actorId,type:'flashChoice',index,choices:p.choices}};
+    value=Object.hasOwn(choices,index)?choices[index]:p.choices[0];
    }
    if(p.type!=='location'&&!p.choices.includes(value))fail('Invalid CSS Flash defender choice');
    entries.push({type:p.type,targetId:p.targetId,value});
   }
   fail('CSS Flash journal limit exceeded');
  };
- const base={attack:shown,weapon,turn,incoming,units:publicUnits,states:apparentStates,damageDice:publicJournal.damageDice??[]};
+ const base={attack:shown,weapon,turn,incoming,units:publicUnits,states:apparentStates,damageDice:publicJournal.damageDice??[],...(missileFlash?{missileFlash}:{})};
  let pub=null;
  if(shown.hit){pub=drive(base,progress.public,false,null);if(pub.pending)return {publicPending:pub.pending};}
  const realRows=[],apparentRows=[],next={...states},updates={},exposures=[];
@@ -58,10 +59,19 @@ export function resolveCSSFlash({ships,states,cssStates,shot,weapon,turn,publicJ
  }
  if(actual.hit)for(const u of hidden){
   const entries=progress.private[u.id]??=[];
-  const priv=drive({attack:actual,weapon,turn,incoming,units:ships,states,damageDice:(privateJournal??publicJournal).damageDice??[],recipientIds:[u.id]},entries,true,u);
+  const priv=drive({attack:actual,weapon,turn,incoming,units:ships,states,damageDice:(privateJournal??publicJournal).damageDice??[],recipientIds:[u.id],...(actualMissileFlash?{missileFlash:actualMissileFlash}:{})},entries,true,u);
   next[u.id]=priv.states[u.id];realRows.push(row(priv,u));exposures.push(...priv.exposures);
  }
  // Ordinary recipients have a single physical record; their public results
  // are not applied a second time. No private row is published by the caller.
  return {states:next,cssStates:updates,publicOutcomes:apparentRows,privateOutcomes:realRows,exposures};
+}
+
+// Fixed-warhead missile geometry and damage come from the ordinary ballistic
+// module. CSS Flash uses the same replay and existing mixed-collateral policy.
+export function resolveCSSFlashMissile({ships,states,cssStates,apparent,actual,turn,progress,publicDie,privateDie}){
+ const shown=flashMissileReplayArgs(apparent),real=flashMissileReplayArgs(actual);
+ // The incoming aspect is selected from the same launch hex and is common.
+ const shot={...shown.attack,cssComparison:{apparent:shown.attack,actual:real.attack}};
+ return resolveCSSFlash({ships,states,cssStates,shot,turn,publicJournal:{},incoming:shown.incoming??real.incoming,progress,publicDie,privateDie,missileFlash:shown.missileFlash,actualMissileFlash:real.missileFlash,autoPublic:true});
 }
