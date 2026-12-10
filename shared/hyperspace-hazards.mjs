@@ -118,3 +118,15 @@ export function validateRapidsFields(input=[]){
   return {id:f.id,severity:f.severity,flowDirection:f.flowDirection,hexes};
  });
 }
+
+// Scenario-defined, single singularity. Multiple overlapping spirals are not
+// defined by §12.5.9, so reject them rather than stack invented effects.
+export function validateWhirlpool(input){
+ if(!input||Array.isArray(input)||typeof input.id!=='string'||!input.id||input.id.length>80||!point(input.centre)||Math.abs(input.centre.q)>10000||Math.abs(input.centre.r)>10000||typeof input.clockwise!=='boolean'||Object.keys(input).some(k=>!['id','centre','clockwise'].includes(k)))fail('Invalid hyperspace whirlpool');
+ return {id:input.id,centre:{q:input.centre.q,r:input.centre.r},clockwise:input.clockwise};
+}
+export const whirlpoolRange=(p,w)=>distance(p,w.centre);
+export function whirlpoolFlowDirection(p,w){
+ const to=whirlpoolStep(p,w.centre,{clockwise:w.clockwise});
+ return Array.from({length:6},(_,d)=>d).find(d=>{const n=advanceHex(p,d);return n.q===to.q&&n.r===to.r;});
+}

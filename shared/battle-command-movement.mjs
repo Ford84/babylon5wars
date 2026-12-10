@@ -1,3 +1,4 @@
+import {resolveWhirlpoolDrift,resolveWhirlpoolMovement} from './battle-hyperspace-whirlpool.mjs';
 import {resolveWaveformPath,moveBattleWaveforms} from './battle-hyperspace-waveforms.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {noteEnormousEntry} from './enormous-collision.mjs';
@@ -25,6 +26,7 @@ const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 function travelSide(ship){const heading=movementHeading({facing:ship.facing,motionFacing:ship.private_state.trial.movement?.state?.motionFacing??ship.facing,speed:ship.speed});const relative=((heading-ship.facing)%6+6)%6;return relative===0?'forward':relative===3?'aft':relative===1||relative===2?'port':'starboard';}
 export function resolveDustAfterMovement(s,die){
+ resolveWhirlpoolDrift(s,'after',die);
  moveBattleWaveforms(s,die);
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
   const exposure=trial(ship).terrainAtmosphere;
@@ -86,8 +88,11 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
    const records=trial(ship).advancedSystems?.sustainedMovement;
    if(records&&r.nextPrivateState.trial.advancedSystems)r.nextPrivateState.trial.advancedSystems.sustainedMovement=records;
   };
-  const apply=(a)=>{const from={q:ship.q,r:ship.r},previous=structuredClone(ship);result=commitMovement({ship,privateState:{trial:projectTrial(trial(ship),s.turn)},turn:s.turn,action:a,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;const followerBefore=new Map([...s.ships,...activeSmallCraft(s)].map(u=>[u.id,structuredClone(u)]));for(const follower of [...moveTractorFollowers(s,previous,ship),...followGrapples(s,previous,ship)]){const prior=followerBefore.get(follower.id);if(prior)noteEnormousEntry(s,prior,follower);sampleSustainedMovement(s,follower);}if(s.operations){noteEntry(s,ship,from);checkPointRange(s,ship);if(command.enterPointId&&entryOptions(s,ship).some(p=>p.id===command.enterPointId))enterJump(s,ship,command.enterPointId);}};
-  if(!s.operations){if(action.type==='advance'&&!advanceAfter){for(let i=0;i<action.hexes&&!ship.withdrawn;i++){if(trial(ship).movement.state.remaining<=0)break;apply({type:'advance',hexes:1});}}else{result=commitMovement({ship,privateState:{trial:projectTrial(t,s.turn)},turn:s.turn,action,advanceAfter,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;}}
+  const apply=(a)=>{const from={q:ship.q,r:ship.r},previous=structuredClone(ship);result=commitMovement({ship,privateState:{trial:projectTrial(trial(ship),s.turn)},turn:s.turn,action:a,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;resolveWhirlpoolMovement(s,ship,from,die);const followerBefore=new Map([...s.ships,...activeSmallCraft(s)].map(u=>[u.id,structuredClone(u)]));for(const follower of [...moveTractorFollowers(s,previous,ship),...followGrapples(s,previous,ship)]){const prior=followerBefore.get(follower.id);if(prior)noteEnormousEntry(s,prior,follower);sampleSustainedMovement(s,follower);}if(s.operations){noteEntry(s,ship,from);checkPointRange(s,ship);if(command.enterPointId&&entryOptions(s,ship).some(p=>p.id===command.enterPointId))enterJump(s,ship,command.enterPointId);}};
+  if(s.hyperspaceWhirlpoolState){
+   if(action.type==='advance'){if(!int(action.hexes,1)||action.hexes>trial(ship).movement.state.remaining)fail('Invalid movement segment');for(let i=0;i<action.hexes&&live(ship,s.turn)&&trial(ship).movement.state.remaining>0;i++)apply({type:'advance',hexes:1});}
+   else {apply(action);for(let i=0;i<advanceAfter&&live(ship,s.turn)&&trial(ship).movement.state.remaining>0;i++)apply({type:'advance',hexes:1});}
+  }else if(!s.operations){if(action.type==='advance'&&!advanceAfter){for(let i=0;i<action.hexes&&!ship.withdrawn;i++){if(trial(ship).movement.state.remaining<=0)break;apply({type:'advance',hexes:1});}}else{result=commitMovement({ship,privateState:{trial:projectTrial(t,s.turn)},turn:s.turn,action,advanceAfter,mapPreset:s.mapPreset,onStep:track});preserveHistory(result);Object.assign(ship,result.nextShip);ship.private_state=result.nextPrivateState;}}
   else{const count=action.type==='advance'?action.hexes:0;if(count){for(let i=0;i<count&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});}else apply(action);for(let i=0;i<advanceAfter&&!ship.withdrawn;i++)apply({type:'advance',hexes:1});if(command.enterPointId&&!ship.escaped)fail('Selected jump point was not crossed through its entry side');}
 
   if(before.find(x=>x.id===ship.id).q!==ship.q||before.find(x=>x.id===ship.id).r!==ship.r)for(const other of units.filter(x=>x.id!==ship.id&&x.q===ship.q&&x.r===ship.r)){
@@ -98,12 +103,12 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   refreshBattleChameleons(s,effectiveCondition);
   const bounds=MAP_PRESETS[s.mapPreset];
   if(!boardContains(bounds,ship)){ship.withdrawn=true;if(targetGrapples(s,ship.id).length)leaveWithGrapples(s,ship);for(const link of tractorSourceLinks(s,ship.id)){const follower=[...s.ships,...(s.shuttles??[])].find(x=>x.id===link.targetId);if(follower){if(follower.kind==='shuttle')follower.status='escaped';else follower.withdrawn=true;}}refreshTractorLinks(s);record(s,'ship_withdrew',{shipId:ship.id});checkVictory(s);}
-  if(s.operations&&ship.escaped)checkVictory(s);
+  if(s.operations&&ship.escaped||s.hyperspaceWhirlpoolState&&!live(ship,s.turn))checkVictory(s,die);
   record(s,'ship_moved',{shipId:ship.id,action:action.type,advanceAfter,q:ship.q,r:ship.r,facing:ship.facing,speed:ship.speed,thrustSpent:result.engineThrustSpent,actionThrust:result.engineThrustSpent-(t.movement?.engineThrustSpent??0),thrusters:action.thrusters??{},turnDelayRemaining:result.movement.turnDelayRemaining});
  }else if(command.type==='movement-done'&&s.phase==='movement'){
   const mover=s.operations?currentMover(s):ship;
   if(!tractorTargetLink(s,mover.id)&&(['shuttle','fighter-flight'].includes(mover.kind)?mover.movement.remaining:trial(mover).movement.state.remaining)!==0)fail('Complete the unit’s remaining movement');
-  if(s.operations){s.unitLocks[mover.id]=true;if(!currentMover(s)){resolveDustAfterMovement(s,die);beginFighterOrders(s);}}else{lock();if(members(s).every(p=>s.locks[p])){resolveDustAfterMovement(s,die);finishSustainedMovement(s);next(s,'fire_commit');}}
+  if(s.operations){s.unitLocks[mover.id]=true;if(!currentMover(s)){resolveDustAfterMovement(s,die);beginFighterOrders(s);}}else{lock();if(members(s).every(p=>s.locks[p])){resolveDustAfterMovement(s,die);if(s.hyperspaceWhirlpoolState&&checkVictory(s,die))return true;finishSustainedMovement(s);next(s,'fire_commit');}}
  }else return false;
  return true;
 }

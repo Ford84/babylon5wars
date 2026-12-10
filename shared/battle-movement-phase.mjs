@@ -1,3 +1,4 @@
+import {resolveWhirlpoolDrift} from './battle-hyperspace-whirlpool.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {isCapacitorHull,settleVorlonMovement} from './vorlon-power.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -71,6 +72,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
  }
  if(s.operations){for(const x of activeShuttles(s)){const c=hyperspaceCurrentForUnit(current,terrainUnitProfile(x));if(c)Object.assign(x,currentMotion(x,c),{hyperspaceCurrent:c});newShuttleMovement(x,s.turn);if(attachedPod(x)){x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}if(tractorTargetLink(s,x.id)?.kind==='capture'){const source=s.ships.find(ship=>ship.id===tractorTargetLink(s,x.id).sourceId);if(current&&source){x.speed=source.speed;x.motionFacing=trial(source).movement?.state.motionFacing??source.facing;}x.movement.remaining=0;x.movement.started=true;x.movement.extendedTurn=null;}}for(const x of activeFighterFlights(s)){const c=hyperspaceCurrentForUnit(current,fighterFlightData(x.flightType));if(c)Object.assign(x,currentMotion(x,c),{hyperspaceCurrent:c});newFighterMovement(x,s.turn);}}
  for(const ship of s.ships)if(ship.private_state?.trial?.grappleMovement)followGrapples(s,beforeGrappleMovement.get(ship.id),ship);
+ resolveWhirlpoolDrift(s,'before',die);
  refreshPods(s);sampleSustainedMovement(s);
  checkVictory(s);
 }

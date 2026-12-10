@@ -1,3 +1,4 @@
+import {whirlpoolManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
 import {rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
@@ -20,7 +21,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
  const side=d=>all[(reverse?-d:d)===1?'port':'starboard'];
  const templates=[];let previews=0;
  const add=(name,action,cost,groups)=>{
-  try{cost=rapidsManoeuvreCost(t,state,hull,action,cost);}catch(e){diagnostics?.push({name,reason:e.message});return;}
+  try{cost=whirlpoolManoeuvreCost(t,state,action,rapidsManoeuvreCost(t,state,hull,action,cost));}catch(e){diagnostics?.push({name,reason:e.message});return;}
   if(tacticalSearch&&(!['advance','turn','slide','pivot-start','pivot-halt','agile-pivot','agile-roll','roll-halt','extended-start','extended-complete','extended-cancel'].includes(action.type)||previews>=previewBudget))return;
   if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0)){diagnostics?.push({name,reason:'Manoeuvre cost exceeds total engine thrust'});return;}
   // Lazy allocation enumeration preserves the human UI's original ordering.
@@ -69,7 +70,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
   const [main,sideName]=pair.split('-');const direction=['forward-port','aft-starboard'].includes(pair)?1:-1;
   if(hull.agile)for(const steps of [1,2,3])add('Pivot '+steps*60+'° '+(direction===1?'Clockwise':'Anticlockwise')+' · '+pair,{type:'agile-pivot',direction,steps,thrusterPair:pair},hull.pivotCost[0]*steps,[main==='forward'?forward:aft,all[sideName]]);
   if(!hull.agile)for(const oddTo of ['main','side'])add('Start Pivot '+(direction===1?'Clockwise':'Anticlockwise')+' · '+pair,{type:'pivot-start',direction,thrusterPair:pair,oddTo},hull.pivotCost[0],[main==='forward'?forward:aft,all[sideName]]);
-  if(!hull.agile)for(const oddTo of ['main','side'])add('Halt Pivot · '+pair,{type:'pivot-halt',thrusterPair:pair,oddTo},hull.pivotCost[1],[main==='forward'?forward:aft,all[sideName]]);
+  if(!hull.agile||state.involuntaryWhirlpoolPivot)for(const oddTo of ['main','side'])add('Halt Pivot · '+pair,{type:'pivot-halt',thrusterPair:pair,oddTo},hull.pivotCost[1],[main==='forward'?forward:aft,all[sideName]]);
  }
  if(hull.rollCost!==null){
   if(hull.agile)add('Roll 180° Immediately',{type:'agile-roll'},hull.rollCost[0],[Object.keys(e.thrusterRatings)]);

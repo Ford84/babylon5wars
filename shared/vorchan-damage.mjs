@@ -75,7 +75,7 @@ export function damageSystemCandidates(token,section,libraryId){
 export function vorchanHitToken({incoming,locationRoll,primaryRoll=null,sideChoice=null,libraryId,forcedChart=null,baseBearing=null}){
  if(!['forward','aft','port','starboard'].includes(incoming)||!int(locationRoll,1)||locationRoll>20)throw new RangeError('Invalid hit direction or d20');
  const hull=hullProfile(libraryId),base=isStarbase(hull);
- const sourceOverride=sourceHitLocationOverride(hull,incoming,locationRoll);if(sourceOverride)return sourceOverride;
+ const sourceOverride=forcedChart==='primary'?null:sourceHitLocationOverride(hull,incoming,locationRoll);if(sourceOverride)return sourceOverride;
  let section=isLightCombatVessel(hull)||isOrbitalSatellite(hull)?'primary':forcedChart||incoming;
  if(base){
   const choices=Number.isFinite(baseBearing)?baseBearingSections(hull,baseBearing):null;
