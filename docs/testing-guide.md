@@ -97,3 +97,18 @@ On source-preparation/registration changes and ship-import PRs, fast validation 
 
 ### Bundle assembly
 `tests/assemble-scs-bundles.test.mjs` exercises source digest verification, unreviewed system/mount/arc status, missing/ambiguous fields, exact hit-chart links, duplicate cell and mount rejection, fighter track completeness, historical dependency isolation and non-importable output. It runs in scoped preparation/registration checks together with the source-reviewed transaction tests. `scripts/test-prepare-scs.py` also exercises the actual Node/Python `--prepare` path from a synthetic PDF through assembly. No test supplies a fabricated review receipt for a published source.
+
+## Native desktop test routing (10 December 2026)
+The central CI planner owns the Chrome and WebKit desktop diagnostic. The separate SCS desktop workflow is callable by the consolidated gate or manually dispatched for all three domains; it no longer independently auto-runs on broad PR path filters.
+
+| Changed domain | Native desktop scope |
+|---|---|
+| Model asset bytes, registry orientation, size or texture metadata | None; technical asset checks and applicable model/facing unit checks |
+| Tactical Map3D or map wheel fixture | Map controls |
+| SCS modal component | SCS dismissal, including live WebGL pause/resume |
+| Shared wheel input | Showcase and map controls |
+| Combined showcase component | Showcase controls and SCS dismissal |
+| Global styles, shared model loader, runtime dependency or desktop harness changes | All applicable desktop domains |
+| Manual full regression | All three |
+
+A combined showcase component remains a conservative shared boundary because the original Chrome defect occurred while a live WebGL canvas was open. Future ordinary orientation changes should be made in the shared asset registry rather than editing renderer lifecycle code. Further separation of camera, geometry and modal lifecycle code can narrow this boundary. No tests are deleted: the diagnostic defaults to all scopes, preserves mouse/Escape/keyboard/native/backdrop, focus, canvas identity, pause/resume, and wheel assertions, and is available manually. The consolidated gate requires each planned native desktop workflow to succeed, or be skipped only when unplanned. The existing gate name and branch protection are unchanged. Candidate CI verification is pending.
