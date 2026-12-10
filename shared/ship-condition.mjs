@@ -1,3 +1,4 @@
+import {hasFighterBombCarrier} from './shadow-fighter-bombs.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
 import {hasShadowDiffusers,diffuserCriticalOptions,applyDiffuserCritical} from './shadow-diffusers.mjs';
 import {hasBioDrives,hasIntegratedPilot,shadowPilotEffects,bioFreeThrust,finishShadowPilotTurn,recordShadowTendrilLoss} from './shadow-stage1.mjs';
@@ -94,7 +95,7 @@ export function criticalChecksForShip(trial,turn){
  const c=trial.condition;if(c.lastCriticalTurn===turn||effectiveCondition(trial,turn).shipDestroyed)return [];
  const checks=[];
  const systems=new Map(hullSystems(trial.libraryId).map(system=>[system.id,system]));
- for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(planetCrackerSystem(hullProfile(trial.libraryId),systemId))continue;if(isOrbitalSatellite(hullProfile(trial.libraryId))&&sys?.kind==='thruster')continue;if(sys?.kind==='control'&&c.damage.tracks[systemId].marked>=sys.boxes)checks.push({id:systemId+':control-destroyed',systemId,kind:'control-destroyed',excess:0});else if((sys?.kind==='reload-rack'||sys?.kind==='weapon'&&SHIP_MISSILE_RACKS[hullWeapon(trial.libraryId,systemId)?.id]?.criticalMin!=null)&&trial.ballisticLaunchers?.[systemId]&&!trial.ballisticLaunchers[systemId].magazineDestroyed)checks.push({id:systemId+':magazine',systemId,kind:'magazine',excess:0});else if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='pilot'&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='quarters'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}
+ for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(planetCrackerSystem(hullProfile(trial.libraryId),systemId)||sys?.kind==='hangar'&&hasFighterBombCarrier(hullProfile(trial.libraryId)))continue;if(isOrbitalSatellite(hullProfile(trial.libraryId))&&sys?.kind==='thruster')continue;if(sys?.kind==='control'&&c.damage.tracks[systemId].marked>=sys.boxes)checks.push({id:systemId+':control-destroyed',systemId,kind:'control-destroyed',excess:0});else if((sys?.kind==='reload-rack'||sys?.kind==='weapon'&&SHIP_MISSILE_RACKS[hullWeapon(trial.libraryId,systemId)?.id]?.criticalMin!=null)&&trial.ballisticLaunchers?.[systemId]&&!trial.ballisticLaunchers[systemId].magazineDestroyed)checks.push({id:systemId+':magazine',systemId,kind:'magazine',excess:0});else if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='pilot'&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='quarters'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}
  for(const [systemId,l] of Object.entries(!isLightCombatVessel(hullProfile(trial.libraryId))&&trial.movement?.turn===turn?trial.movement.thrusterLedger||{}:{}))if(l.used>l.rating&&c.damage.tracks[systemId].marked<systems.get(systemId).boxes)checks.push({id:systemId+':overthrust',systemId,kind:'overthrust',excess:l.used-l.rating});
  return checks;
 }
@@ -170,7 +171,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,dif
    else if(m<=14){e.fireControlLoss++;entry.effects.push('Fire Control Reduced By 1');}
    else if(m<=17)sensors();else if(m<=20)major();else if(m<=23){sensors();major();}
    else{e.disabledTurn=turn+1;e.fireControlLoss++;sensors();major();entry.effects.push('Systems Disabled Next Turn');}
-  }else if(sys.kind==='hangar'){
+  }else if(sys.kind==='hangar'&&!hasFighterBombCarrier(hullProfile(trial.libraryId))){
    if(hasIndependentBays(hullProfile(trial.libraryId))){
     e.hangarBays??={};const bay=e.hangarBays[id]??={slow:0,collapse:0};
     if(m>=13&&m<=18||m>=25){bay.slow++;entry.effects.push('Docking Links Damaged');}

@@ -1,3 +1,5 @@
+import {isShadowFighter,hasFighterBombCarrier} from './shadow-fighter-bombs.mjs';
+import {SHADOW_MEDIUM_FIGHTER_SOURCE} from './shadow-medium-fighter-source.mjs';
 import {isVorlonAssaultFighter} from './vorlon-assault-fighter.mjs';
 import {reviewedVorlonFighterCarrier} from './vorlon-power.mjs';
 import {VORLON_ASSAULT_FIGHTER_STAGED} from './vorlon-assault-fighter-source.mjs';
@@ -74,7 +76,7 @@ export const GORITH_FLIGHT_DATA=narnFighter('narn-gorith-v2-2e-sf','Gorith Mediu
 export const FRAZI_FLIGHT_DATA=narnFighter('narn-frazi-v3-2e-sf','Frazi Heavy Fighter',2249,58,22,12,6,10,16,4,6,8,3,'paired-particle-gun','8a06cac0145ed25290d65fc2f3bd301e3599bc5b57ef6494380ef299fb041450','3: 2E/SF');
 import {TARZA_SOURCE} from './tarza-fighter-source.mjs';
 export {TARZA_SOURCE as TARZA_FLIGHT_DATA};
-export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,...EARTH_FIGHTER_CATALOG]);
+export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,SHADOW_MEDIUM_FIGHTER_SOURCE,...EARTH_FIGHTER_CATALOG]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){
@@ -92,6 +94,9 @@ export function fighterComplementBoxes(flights){
  return (flights??[]).reduce((n,f)=>n+f.fighters.length*fighterHangarBoxCost(fighterFlightData(f.flightType)),0);
 }
 export function fighterAllowedInHangar(ship,f){
+ // Shadow fighters are essence purchases, not normal hangar occupants.
+ // Do not open the ordinary hangar path on a staged Fighter Bomb profile.
+ if(isShadowFighter(f)||hasFighterBombCarrier(ship))return false;
  if(isVorlonAssaultFighter(f))return fighterHangarBoxCost(f)===2&&reviewedVorlonFighterCarrier(ship)&&ship.hangar.fighters>=2;
  const h=ship?.hangar;
  return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));

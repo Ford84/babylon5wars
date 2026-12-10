@@ -1,6 +1,6 @@
 // Source: Compendium PDF pp86,237–238,243; Shadow Medium Fighters 2E/SF v2.
 const fighterId="shadow-medium-fighter-v2-2e-sf";
-export const isShadowFighter=d=>(typeof d==='string'?d:d?.id??d?.flightType)===fighterId;
+export const isShadowFighter=d=>(typeof d==='string'?d:d?.flightType??d?.id)===fighterId;
 
 const uint=x=>Number.isSafeInteger(x)&&x>=0;
 
@@ -133,3 +133,18 @@ export function recoveryEnergyPlan({amount,device,tendrils,allocations}){
  if(absorbed!==Math.min(amount,capacity))fail('Available selected diffuser capacity must be used before overflow');
  return {device,updates,absorbed,overflow:amount-absorbed,ignoresArmour:true};
 }
+
+export function automaticFighterTendril(f,amount){
+ const options=fighterDiffuserOptions(f,amount);
+ return options.sort((a,b)=>b.absorb-a.absorb||a.stored-b.stored||a.tendril-b.tendril)[0]?.tendril??null;
+}
+export function finishShadowFighterDiffusers(flight,turn,choices=null){
+ if(!isShadowFighter(flight))return flight;
+ return {...flight,fighters:flight.fighters.map(f=>{
+  if(f.destroyed||f.damage>=12||f.shadowDiffuser.dischargedTurn>=turn)return f;
+  // Provisional automatic policy until the defender choice is wired.
+  const selected=choices&&Object.hasOwn(choices,f.slot)?choices[f.slot]:f.shadowDiffuser.tendrils.map((n,i)=>({n,i})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||a.i-b.i)[0]?.i??null;
+  return dischargeFighter(f,turn,selected);
+ })};
+}
+export const hasFighterBombCarrier=h=>h?.shadow?.fighterBomb===true;
