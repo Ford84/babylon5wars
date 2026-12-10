@@ -5,7 +5,7 @@ import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {shipDisplayName} from '../shared/ship-races.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
-import {hullModel,fighterModel,SMALL_CRAFT_ASSETS,SHOWCASE_MODELS,PREPARED_SHIP_MODELS,activeFighterSlots,glbPreviewExtent,showcaseFormation,tacticalHullModel,tacticalFighterModel} from '../shared/ship-assets.mjs';
+import {hullModel,fighterModel,SMALL_CRAFT_ASSETS,SHOWCASE_MODELS,PREPARED_SHIP_MODELS,activeFighterSlots,glbPreviewExtent,showcaseFormation,tacticalHullModel,tacticalFighterModel,showcaseOpenPetalModel} from '../shared/ship-assets.mjs';
 test('visual size targets retain the agreed linear proportions',()=>{
  for(const [id,percent,map,preview] of [['fighter',10,1.75,3.5],['shuttle',15,2.625,5.25],['patrol',20,3.5,7],['destroyer',30,5.25,10.5],['frigate',40,7,14],['lightCruiser',60,10.5,21],['cruiser',80,14,28],['heavyCruiser',100,17.5,35],['battlecruiser',125,21.875,43.75],['battleship',150,26.25,52.5],['superheavy',175,30.625,61.25],['planetKiller',250,43.75,87.5]])assert.deepEqual([STANDARD_VISUAL_SIZES[id].percent,STANDARD_VISUAL_SIZES[id].mapSize,STANDARD_VISUAL_SIZES[id].previewSize],[percent,map,preview]);
  for(const key of Object.values(VISUAL_HULL_FAMILIES))assert.ok(STANDARD_VISUAL_SIZES[key],key);
@@ -61,7 +61,7 @@ test('faction prefixes are removed from display labels without changing names in
   assert.equal(shipDisplayName(name),expected);assert.equal(shipDisplayName(expected),expected);
  }
  for(const m of SHOWCASE_MODELS)assert.equal(m.label,shipDisplayName(m.label),m.id);
- assert.equal(SHOWCASE_MODELS.find(m=>m.id==='vorlon-transport-open')?.label,'Transport (Open Petals)');
+ assert.ok(!SHOWCASE_MODELS.some(m=>m.id==='vorlon-transport-open'));
 });
 
 test('new Centauri bases retain the existing provisional station categories',()=>{
@@ -92,7 +92,7 @@ test('non-fighter mobile categories receive exactly 1.25x for Shadow and Vorlon,
  const light=hullModel('vorlon-light-cruiser-v2-2e-sf');assert.equal(light.mapSize,13.125);
  assert.equal(tacticalHullModel({public_state:{libraryId:'vorlon-light-cruiser-v2-2e-sf'}}).mapSize,light.mapSize);
  for(const petals of [false,true])assert.equal(tacticalFighterModel({flightType:'vorlon-heavy-fighter-v2-2e-sf',vorlonPetalsOpen:petals}).mapSize,1.75);
- const closed=hullModel('vorlon-transport-v2-2e-sf'),open=SHOWCASE_MODELS.find(m=>m.id==='vorlon-transport-open');
+ const closed=hullModel('vorlon-transport-v2-2e-sf'),open=showcaseOpenPetalModel(closed);
  assert.equal(closed.mapSize,4.375);assert.equal(open.mapSize,closed.mapSize);assert.equal(open.previewSize,closed.previewSize);
 });
 

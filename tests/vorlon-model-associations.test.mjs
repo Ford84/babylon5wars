@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {verifyRegistryRenames} from '../scripts/model-import-review.mjs';
 import {hullProfile,HULL_PROFILES} from '../shared/hull-registry.mjs';
-import {hullModel,tacticalHullModel,tacticalHullModelKey,fighterModel,SHOWCASE_MODELS,canReuseShipModel} from '../shared/ship-assets.mjs';
+import {hullModel,tacticalHullModel,tacticalHullModelKey,fighterModel,SHOWCASE_MODELS,canReuseShipModel,showcaseOpenPetalModel,showcaseFormation} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {fighterFlightData} from '../shared/fighter-catalog.mjs';
 import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
@@ -80,4 +80,19 @@ test('owner-approved capital ship models keep individual hulls, SCSs and source 
  assert.equal(a.url,fighter.url);assert.equal(b.url,'/models/ships/vorlon-heavy-fighter-open.glb.gz');verifyAsset(b);
  assert.equal(b.id,id);assert.equal(b.formation,undefined);assert.equal(b.mapSize,a.mapSize);
  assert.notEqual(tacticalHullModelKey(closed),tacticalHullModelKey(open));assert.equal(fighter.formation.length,6);
+});
+
+test('viewer-only petal toggle uses the matching asset and retains the original sheet, size and formation',()=>{
+ const ids=['vorlon-transport-v2-2e-sf','vorlon-battle-destroyer-v2-2e-sf','vorlon-destroyer-escort-v2-2e-sf','vorlon-scout-v2-2e-sf','vorlon-light-carrier-v2-2e-sf','vorlon-heavy-destroyer-v1-2e-wa','vorlon-strike-cruiser-v1-2e-wa','vorlon-heavy-fighter'];
+ assert.ok(!SHOWCASE_MODELS.some(m=>m.id==='vorlon-transport-open'||m.id==='vorlon-battle-destroyer-open'||m.id==='vorlon-heavy-fighter-open'));
+ for(const id of ids){
+  const closed=SHOWCASE_MODELS.find(m=>m.id===id);assert.ok(closed,id);
+  const opened=showcaseOpenPetalModel(closed);assert.ok(opened,id);
+  assert.equal(opened.url,closed.url.replace('.glb.gz','-open.glb.gz'),id);verifyAsset(opened);
+  assert.equal(opened.petalPose,'open');assert.equal(closed.petalPose,undefined);
+  assert.deepEqual({...opened,url:closed.url,petalPose:undefined},{...closed,petalPose:undefined});
+  assert.deepEqual(showcaseSheet(opened),showcaseSheet(closed));assert.deepEqual(showcaseFormation(opened),showcaseFormation(closed));
+ }
+ for(const id of ['vorlon-light-cruiser-v2-2e-sf','vorlon-heavy-cruiser-v2-2e-sf','vorlon-dreadnought-v2-2e-sf','vorlon-planet-killer-v2-2e-sf','attack-cruiser-rc2'])assert.equal(showcaseOpenPetalModel(SHOWCASE_MODELS.find(m=>m.id===id)),null,id);
+ assert.equal(showcaseOpenPetalModel(undefined),null);
 });

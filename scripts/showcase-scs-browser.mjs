@@ -72,6 +72,24 @@ try{
  }
  await modelButton.click();
  console.log('PASS native modal dismissal, focus/scroll restoration, 3D suspension and canvas retention');
+ // The open pose is a viewer state, never an additional selectable ship.
+ await page.locator('#model-race-choice').selectOption('vorlon');
+ const choices=page.locator('#vorchan-model-choice'),toggle=page.getByTestId('model-petal-toggle');
+ assert.ok(!(await choices.locator('option').evaluateAll(os=>os.map(o=>o.value))).includes('vorlon-transport-open'));
+ await choices.selectOption('vorlon-transport-v2-2e-sf');await modelButton.click();
+ const view=page.locator('.model-showcase-canvas'),status=page.locator('.model-viewer-status');
+ await status.getByText(/drag to rotate/).waitFor();
+ await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
+ const z=await view.getAttribute('data-camera-zoom');
+ await toggle.click();assert.equal(await toggle.innerText(),'Close Petals');assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+ await status.getByText(/drag to rotate/).waitFor();assert.equal(await view.getAttribute('data-petal-pose'),'open');assert.equal(await view.getAttribute('data-camera-zoom'),z);
+ assert.equal(await choices.inputValue(),'vorlon-transport-v2-2e-sf');
+ await preview.click();await page.getByRole('dialog').getByRole('link',{name:'Open SVG',exact:true}).waitFor();assert.equal(await page.getByRole('dialog').getByRole('link',{name:'Open SVG',exact:true}).getAttribute('href'),showcaseSheet(SHOWCASE_MODELS.find(m=>m.id==='vorlon-transport-v2-2e-sf')).url);await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+ await toggle.click();assert.equal(await toggle.innerText(),'Open Petals');assert.equal(await view.getAttribute('data-petal-pose'),'closed');
+ await choices.selectOption('vorlon-strike-cruiser-v1-2e-wa');await toggle.waitFor();assert.equal(await toggle.innerText(),'Open Petals');await toggle.click();
+ await choices.selectOption('vorlon-light-cruiser-v2-2e-sf');assert.equal(await toggle.count(),0);
+ await choices.selectOption('vorlon-heavy-fighter');await toggle.waitFor();assert.equal(await toggle.innerText(),'Open Petals');await modelButton.click();
+ console.log('PASS Vorlon viewer petal toggle, SCS identity, zoom retention and selection reset');
  assert.deepEqual(errors,[]);
  await mkdir('browser-screens/showcase-scs',{recursive:true});await writeFile('browser-screens/showcase-scs/results.json',JSON.stringify(all,null,2));
 }finally{await browser.close();}
