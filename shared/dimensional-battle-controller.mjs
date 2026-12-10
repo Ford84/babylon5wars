@@ -54,7 +54,7 @@ function safeCommand(board,owner,command){
  check(command&&typeof command.type==='string','Invalid local battle command');
  check(!['enter-jump','pod-attach','grapple-attach','grapple-transfer','crash-attach'].includes(command.type),'Specialist movement or boarding is not released in this dimensional trial');
  if(command.type==='tractor-orders')check(Object.keys(command).every(k=>['type','shipId','attach','release','consent'].includes(k))&&['attach','release','consent'].every(k=>command[k]===undefined||Array.isArray(command[k])&&!command[k].length),'No tractor links in dimensional trial');
- if(command.type==='hangar')check(Object.keys(command).every(k=>['type','shipId','loss'].includes(k)),'Dimensional trial permits hangar loss decisions only');
+ if(command.type==='hangar')check(Object.keys(command).every(k=>['type','shipId','loss','launch','recover','launchFighters','launchFighterSlots','recoverFighters','rejoinFlights','recombineFlights','collectOnLaunch','recoveryBays','replacePilots','reloadAmmo'].includes(k)),'Dimensional local craft operations only; specialist transfers remain unavailable');
  if(command.type==='vortex')check(command.maintain===false,'Dimensional trial closes all transition points');
 }
 function confirmed(s,u,order){
@@ -109,7 +109,7 @@ function reachClosure(s,die){
  }
  for(const u of top.units.filter(u=>u.active)){
   const before=old.get(u.id),from=boardBy(s,before);
-  if(u.disengaged){const x=from.battle.ships.find(v=>v.id===u.id);x.withdrawn=true;x.escaped=true;x.escapedTo=u.escapedTo;}
+  if(u.disengaged){const x=from.battle.ships.find(v=>v.id===u.id);x.withdrawn=true;x.escaped=true;x.escapedTo=u.escapedTo;for(const craft of [...from.battle.shuttles,...from.battle.fighterFlights].filter(c=>c.carrierId===x.id&&c.status==='aboard')){craft.status='escaped';craft.escapedTo=u.escapedTo;}}
   else if(before!==u.locationId)transferShip(s,from,u,before,u.locationId);
  }
  s.topology=top;s.journal.push(...top.journal.slice(previousJournal));s.topology.journal=[];
@@ -140,7 +140,7 @@ export function executeOperationalDimensionalCommand(state,ownerId,locationId,co
   check(drive.operational,'Drive is not released for dimensional combat');
   if(command.transition.mode==='proximity')check(operationalDimensionalView(s,ownerId).locations.some(l=>l.id===command.transition.locationId&&(l.local||l.scan)&&l.contacts.length),'Destination is not a known local location');
   check(jumpAvailability(b.battle,ship).ready,'Jump drive unavailable');
-  check(![...b.battle.shuttles,...b.battle.fighterFlights].some(c=>c.carrierId===ship.id&&c.status==='deployed'),'Recover deployed craft before dimensional transition');
+  check(![...b.battle.shuttles,...b.battle.fighterFlights].some(c=>c.carrierId===ship.id&&c.status==='deployed')&&!trial(ship).autonomousShuttleOperation&&!trial(ship).fighterHangarOperations?.length,'Recover deployed craft and complete pending hangar operations before dimensional transition');
   // The ordinary jump command performs cost, risk and local geometry checks.
   s.topology=announceDimensionalTransition(s.topology,ownerId,ship.id,command.transition,{resolveProfile:hullProfile,authoriseDrive:()=>({ready:true,type:drive.type})});
   delete local.transition;

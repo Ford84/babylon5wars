@@ -1,5 +1,6 @@
 // Agents of Gaming Kitchen Sink Edition §§5.8.1 and 12.6.
 import {hasFirstOneCapability,isFirstOneTechnology,weaponTechnologyOrigin} from './first-one-technology.mjs';
+import {specialDriveRules} from './special-dimensional-drives.mjs';
 const OPTIONS=Object.freeze([
  'automaticBallisticInterception','doubleYoungerRaceInterception',
  'enhancedShipDefence','enhancedFighterDefence',
@@ -41,7 +42,7 @@ export function jumpPointOriginVisible({observerProfile,creatorProfile,driveType
 }
 export function driveAvoidsScatter(driveType,options={}){
  const c=firstOneSupplementaryOptions(options);
- return c.advancedDriveNoScatter&&['traveller','phasing','extra-dimensional'].includes(driveType);
+ return c.advancedDriveNoScatter&&['traveller','phasing','extra-dimensional'].includes(driveType)&&specialDriveRules(driveType).noScatter;
 }
 export function canFightAcrossDimensions(options={}){return firstOneSupplementaryOptions(options).simultaneousDimensions;}
 export function mayStartInHyperspaceReserve(options={}){return firstOneSupplementaryOptions(options).hyperspaceReserves;}
