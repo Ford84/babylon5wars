@@ -40,7 +40,7 @@ export async function cssBattleInspection({req,db,game,members,user,route,state}
   const rows=(await q.all()).results;
   // Re-project stored events, including historical raw events, fail closed on
   // any event outside the small reviewed vocabulary. No raw JSON is returned.
-  return json(rows.flatMap(e=>cssPublicEvents([JSON.parse(e.public_json)]).map(p=>({id:e.id,turn:e.turn,phase_id:e.phase_id,actor_id:e.actor_id,event_type:p.type,created_at:e.created_at,public:p}))));
+  return json(rows.flatMap(e=>cssPublicEvents([JSON.parse(e.public_json)]).map(p=>({id:e.id,turn:e.turn,phase_id:e.phase_id,actor_id:p.playerId??null,event_type:p.type,created_at:e.created_at,public:p}))));
  }
  // Custom images can disclose a true identity independently of the SCS. Use
  // only the static asset catalogue selected by the projected libraryId.

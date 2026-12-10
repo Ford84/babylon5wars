@@ -12,14 +12,16 @@ export const cssUnarmedPod=x=>!!x?.craftType&&!!breachingPodProfileById(x.craftT
 // datacards. The hidden weapon fit of modified ordinary shuttles and
 // provisional/elite/cargo craft are separate, still unsupported cases.
 export const cssArmedCraftSupported=x=>isAssaultShuttle(x)||armedShuttleProfile(x)===COMBAT_FLYER||!!breachingPodProfileById(x?.craftType)?.weapon;
-export const cssBoardingCraftSupported=x=>!x.capturedBy&&(!x.craftType||cssUnarmedPod(x)||cssArmedCraftSupported(x));
+export const cssBoardingCraftSupported=x=>(!x.capturedBy||x.status==='captured')&&(!x.craftType||cssUnarmedPod(x)||cssArmedCraftSupported(x));
 // Same-hex boarding is well inside the 2/5-hex CSS detection radius.
 // Reject a malformed saved checkpoint instead of inspecting a hidden target.
 export function cssBoardingContactsSafe(s){
  const revealed=id=>!chameleonDisguised(s.ships.find(x=>x.id===id)?.private_state?.trial?.chameleon);
  return (s.shuttles??[]).every(x=>!x.podAttachment||revealed(x.podAttachment.targetId))&&
  (s.grappleLinks??[]).every(x=>revealed(x.sourceId)&&revealed(x.targetId))&&
- (s.boardingParties??[]).every(x=>x.status!=='aboard'||revealed(x.targetId));
+ (s.boardingParties??[]).every(x=>x.status!=='aboard'||revealed(x.targetId))&&
+ (s.shuttles??[]).every(x=>!x.capturedBy||s.ships.some(u=>u.id===x.capturedBy)&&revealed(x.capturedBy))&&
+ (s.tractorLinks??[]).every(x=>revealed(x.sourceId)&&revealed(x.targetId));
 }
 const fields=(x,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x,k)).map(k=>[k,clone(x[k])]));
 export function cssBoardingView(s,viewerId,mover,ships,craft){

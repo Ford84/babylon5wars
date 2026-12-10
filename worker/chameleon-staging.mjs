@@ -1,3 +1,4 @@
+import {CSS_PRIVATE_START_ENABLED} from './chameleon-release-policy.mjs';
 import {json,fail,readBody} from './http.mjs';
 import {savePrivateFleet} from './private-fleet.mjs';
 import {privateFleetOwnerView} from '../shared/private-fleet.mjs';
@@ -26,7 +27,7 @@ export async function cssStagingRoute({req,db,gameId,game,members,user,route,pha
  // Normal reviewed hulls may start after both rosters are submitted. CSS stays
  // gated until the full interactive battle and specialist mechanics are ready.
  if(route==='start'&&req.method==='POST'){
-  if(hasCSS)return fail('One or more battle capabilities are not released',409);
+  if(hasCSS&&!CSS_PRIVATE_START_ENABLED)return fail('One or more battle capabilities are not released',409);
   if(members.length!==2||members.some(m=>!rows.some(r=>r.owner_id===m.user_id)))return fail('Both players must save their fleets',409);
   return null;
  }

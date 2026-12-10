@@ -5,6 +5,9 @@ import {DEFAULT_MAP_ENVIRONMENT} from '../shared/map-environment.mjs';
 import {enableOperations} from '../shared/vorchan-operations.mjs';
 import {createBattle,executeBattle,battleView,PLAY_PHASES} from '../shared/automated-battle.mjs';
 import {hasBattleChameleon} from '../shared/battle-chameleon.mjs';
+import {CSS_PRIVATE_START_ENABLED} from './chameleon-release-policy.mjs';
+import {cssPrivateFleetPresent,prepareCSSPrivateStart} from './chameleon-admission.mjs';
+import {cssResearchPersistenceStatements} from './chameleon-persistence.mjs';
 import {cssBattleInspection} from './chameleon-inspection.mjs';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const error=(message,status=409)=>json({error:message},status);
@@ -20,7 +23,10 @@ export async function automatedGame({req,db,game,members,user,route}){
  let s=stored?JSON.parse(stored.state_json):null;
  // The restricted CSS research coordinator is not a released multiplayer
  // workflow. Block all alternate routes as well as the main snapshot.
- if(s&&hasBattleChameleon(s))return cssBattleInspection({req,db,game,members,user,route,state:s});
+ if(s&&hasBattleChameleon(s)){
+  if(game.private_fleets!==1||stored.revision!==game.revision)return error('Private battle snapshot unavailable',409);
+  return cssBattleInspection({req,db,game,members,user,route,state:s});
+ }
  if(req.method==='GET'&&['events','ship-image'].includes(route))return null;
  if(s&&s.operations!==false)enableOperations(s);
  if(req.method==='GET'){
@@ -42,6 +48,14 @@ export async function automatedGame({req,db,game,members,user,route}){
    if(game.status!=='setup'||stored)return error('Battle already started');
    if(game.mode==='solo-test'&&(members.length!==2||members.filter(m=>m.role==='passive').length!==1))return error('Solo test requires its passive opponent');
    const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(game.id).all()).results;
+   if(cssPrivateFleetPresent(rows)){
+    if(!CSS_PRIVATE_START_ENABLED||game.private_fleets!==1)return error('One or more battle capabilities are not released',409);
+    const next=prepareCSSPrivateStart({rows,members,game,body,actorId:user.id});
+    const revision=game.revision+1;
+    const statements=cssResearchPersistenceStatements(db,{gameId:game.id,state:next,revision,stored:null,events:next.journal,actorId:user.id});
+    await db.batch(statements);
+    return json({ok:true,revision,phase:next.phase,turn:next.turn,status:next.status});
+   }
    const fleet=rows.map(fleetEntryFromStoredShip);
    try{validateFleet(fleet,members,game.map_preset,game.deployment_mode||'free');}catch(e){if(game.private_fleets===1)return error('Saved fleets cannot begin this battle; review deployment and purchase limits',400);throw e;}
    s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true,terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[]},terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,opponentBehaviour:game.opponent_behaviour??'passive',passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];

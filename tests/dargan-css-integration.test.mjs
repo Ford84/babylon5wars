@@ -619,3 +619,91 @@ test('purchased Razarik flight launches through CSS commands and resolves indepe
  assert.equal(event.attacks.length,2);assert.ok(event.attacks.every(a=>a.shipId===f.id&&a.hits===1));
  assert.ok(!JSON.stringify(event).includes(id));assert.ok(!JSON.stringify(event).includes('sourceSnapshot'));
 });
+
+import {cssRealEquipmentSupported} from '../shared/chameleon-equipment-scope.mjs';
+import {initialiseAdvancedState} from '../shared/advanced-ship-state.mjs';
+import {initialiseCSSDefences,recordCSSAdaptiveExposures} from '../shared/chameleon-defences.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
+test('CSS stage 3 admits reviewed real adaptive state and protects independent apparent state',t=>{
+ const s=fresh(t,{operations:true,fleet:true}),h=hullProfile('minbari-white-star-v3-2e-sf');
+ assert.ok(h.adaptiveArmour);
+ const advanced=initialiseAdvancedState(h);
+ assert.equal(cssRealEquipmentSupported(h,advanced),true);
+ assert.equal(cssRealEquipmentSupported(h,{...advanced,tractorReservations:{forged:1}}),false);
+ // Use actual reviewed equipment state for the independent apparent record.
+ const d=trial(s.ships.find(x=>x.id==='b'));
+ d.chameleon=initialiseCSSDefences({...d.chameleon,disguiseHullId:h.id,apparentDamage:newCondition(h.id).damage},h);
+ d.chameleon=recordCSSAdaptiveExposures(d.chameleon,[{attackId:'stage3-private-exposure',weaponCategory:'particle',damageBeforeArmour:5}],1);
+ s.turn=2;s.phase='ew_commit';
+ assert.equal(cssResearchInteractive(s),true);
+ const enemy=cssResearchView(s,'p1'),owner=cssResearchView(s,'p2');
+ assert.ok(enemy.ships.find(x=>x.id==='b').public_state.advancedDefence);
+ assert.equal(enemy.ships.find(x=>x.id==='b').private_state,undefined);
+ assert.ok(!JSON.stringify(enemy).includes('stage3-private-exposure'));
+ assert.ok(JSON.stringify(owner).includes('stage3-private-exposure'));
+});
+
+import {tractorOptions,commitTractorOrders,resolveTractorOrders} from '../shared/battle-tractors.mjs';
+test('CSS tractor options use ordinary mechanics but never offer a concealed endpoint',t=>{
+ const s=fresh(t,{operations:true,fleet:true}),source=s.ships.find(x=>x.id==='a'),visible=s.ships.find(x=>x.id==='c'),hidden=s.ships.find(x=>x.id==='b');
+ // A source with a verified installed tractor, with a generous test reserve.
+ const h=hullProfile('minbari-white-star-v3-2e-sf'),a=trial(source);
+ Object.assign(a,{libraryId:h.id,condition:newCondition(h.id),advancedSystems:initialiseAdvancedState(h),powerAllocation:{turn:1,deactivated:[],reactorShutdown:false}});
+ a.advancedSystems.tractorReservations={tractor:100};
+ Object.assign(trial(visible),{libraryId:h.id,condition:newCondition(h.id),advancedSystems:initialiseAdvancedState(h),powerAllocation:{turn:1,deactivated:[],reactorShutdown:false}});
+ Object.assign(source,{q:4,r:4,facing:0,speed:0});Object.assign(visible,{q:4,r:4,facing:0,speed:0});Object.assign(hidden,{q:4,r:4,facing:0,speed:0});
+ s.phase='link_unlink';s.tractorOrders={};
+ const option=tractorOptions(s,'p1').find(x=>x.sourceId==='a');
+ assert.ok(option);assert.ok(option.choices.some(x=>x.targetId==='c'));assert.ok(!option.choices.some(x=>x.targetId==='b'));
+ assert.throws(()=>commitTractorOrders(s,'p1',{attach:[{sourceId:'a',beamId:'tractor',targetId:'b'}]}));
+ commitTractorOrders(s,'p1',{attach:[{sourceId:'a',beamId:'tractor',targetId:'c'}],consent:['c']});
+ if(tractorOptions(s,'p2').length)commitTractorOrders(s,'p2',{});
+ resolveTractorOrders(s);
+ assert.equal(s.tractorLinks[0].targetId,'c');
+ assert.equal(s.tractorLinks[0].requiredPower,Math.ceil(hullProfile(trial(visible).libraryId).rammingFactor/4));
+ const view=cssResearchView(s,'p2');
+ assert.ok(view.tractorLinks.some(l=>l.sourceId==='a'&&l.targetId==='c'));
+ assert.ok(view.tractorLinks.every(l=>!Object.hasOwn(l,'allocatedPower')&&!Object.hasOwn(l,'requiredPower')));
+});
+
+import {prepareCSSPrivateStart} from '../worker/chameleon-admission.mjs';
+import {CSS_PRIVATE_START_ENABLED} from '../worker/chameleon-release-policy.mjs';
+import {validatePrivateFleet} from '../shared/private-fleet.mjs';
+test('server admission preflights actual Dargan without activating production or allowing hidden client state',t=>{
+ // Source record is verified for this test only; no catalogue or production
+ // activation modification is made. Purchase checks use the real validators.
+ const candidate={...real,selectable:true,automaticCombatReady:true};
+ setClientBattleHulls([candidate]);t.after(()=>setClientBattleHulls());
+ const game={id:'g',status:'setup',turn:1,revision:3,host_id:'p1',private_fleets:1,mode:'multiplayer',map_preset:'standard',map_environment:'normal-space',terrain_type:'clear-space',terrain_hazards:[]};
+ const mk=(uid,owner,h,q,r,facing,programmed=false)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,speed:0,public_state_json:'{}',private_state_json:JSON.stringify({trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{},...(programmed?{chameleonDisguiseHullId:fake.id,chameleonDefenderPreferences:['sensors']}: {})}})});
+ const rows=[mk('a','p1',fake,3,14,0),mk('b','p2',candidate,9,8,3,true),mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)];
+ const body={expectedRevision:3},input={rows,members,game,body,actorId:'p1'};
+ assert.equal(CSS_PRIVATE_START_ENABLED,false);
+ assert.throws(()=>prepareCSSPrivateStart({...input,actorId:'p2'}));
+ assert.throws(()=>prepareCSSPrivateStart({...input,game:{...game,private_fleets:0}}));
+ assert.throws(()=>prepareCSSPrivateStart({...input,body:{...body,cssInteractiveResearch:2}}));
+ assert.throws(()=>prepareCSSPrivateStart({...input,rows:rows.map(r=>r.id==='b'?mk('b','p2',candidate,9,8,3):r)}));
+ const entry={ownerId:'p2',catalogId:candidate.id,q:9,r:8,facing:3,speed:0,fighterFlights:{}};
+ assert.throws(()=>validatePrivateFleet([entry],members,'p2','standard','free'));
+ assert.throws(()=>validatePrivateFleet([{...entry,chameleon:{}}],members,'p2','standard','free',{allowCSS:true}));
+ const s=prepareCSSPrivateStart(input);
+ assert.equal(s.cssInteractiveResearch,2);assert.equal(cssResearchInteractive(s),true);
+ assert.equal(cssResearchView(s,'p1').ships.find(x=>x.id==='b').public_state.libraryId,fake.id);
+ assert.ok(!JSON.stringify(cssResearchView(s,'p1')).includes(id));
+ assert.equal(cssResearchView(s,'p2').ships.find(x=>x.id==='b').private_state.trial.libraryId,id);
+});
+
+test('apparent defensive power on the next turn is visible without consulting stale EW or real equipment',t=>{
+ const s=fresh(t,{operations:true,fleet:true}),h=hullProfile('minbari-white-star-v3-2e-sf'),d=trial(s.ships.find(x=>x.id==='b'));
+ d.chameleon=initialiseCSSDefences({...d.chameleon,disguiseHullId:h.id,apparentDamage:newCondition(h.id).damage},h);
+ d.ewAllocation={turn:1,offensive:{},defensive:0,elint:{}};
+ d.powerAllocation={turn:2,deactivated:[],reactorShutdown:false};
+ d.chameleon.apparentDefences.powerTurn=2;
+ d.chameleon.apparentDefences.deactivated=['shield_port'];
+ s.turn=2;s.phase='initiative';
+ const shown=cssResearchView(s,'p1').ships.find(x=>x.id==='b');
+ assert.equal(shown.public_state.libraryId,h.id);
+ assert.equal(shown.public_state.advancedDefence.shields.find(x=>x.id==='shield_port').strength,0);
+ assert.ok(shown.public_state.advancedDefence.shields.find(x=>x.id==='shield_starboard').strength>0);
+ assert.equal(shown.private_state,undefined);
+});

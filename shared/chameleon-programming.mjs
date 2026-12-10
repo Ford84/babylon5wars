@@ -1,5 +1,6 @@
 // Pre-battle programming is an owner-only order, separate from the host's
 // fleet purchase. This restricted contract does not enable CSS hulls.
+import {cssConventionalDefencesSupported} from './chameleon-defences.mjs';
 import {chameleonEquipmentIssues,chameleonDisguiseAllowed} from './chameleon-sensors.mjs';
 const fail=m=>{throw new RangeError(m);};
 const trial=row=>typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;
@@ -10,7 +11,7 @@ export function cssStagedRow(row,lookup){
 // the restricted coordinator. This is an implementation limit, not a new rule.
 export function cssProgrammingOptions(real,catalogue){
  if(!real?.chameleonSensors||chameleonEquipmentIssues(real).length)return [];
- return catalogue.filter(h=>h.selectable&&h.automaticCombatReady&&chameleonDisguiseAllowed(real,h)&&!h.id.startsWith('custom-test:')&&!h.adaptiveArmour&&!h.scs?.systems.some(x=>['shield','jammer'].includes(x.kind))).map(h=>({id:h.id,name:h.name,faction:h.faction,class:h.class})).sort((a,b)=>a.name.localeCompare(b.name));
+ return catalogue.filter(h=>h.selectable&&h.automaticCombatReady&&chameleonDisguiseAllowed(real,h)&&!h.id.startsWith('custom-test:')&&cssConventionalDefencesSupported(h)).map(h=>({id:h.id,name:h.name,faction:h.faction,class:h.class})).sort((a,b)=>a.name.localeCompare(b.name));
 }
 export function cssOwnerProgramming(rows,ownerId,lookup,catalogue){
  return rows.filter(r=>r.owner_id===ownerId&&cssStagedRow(r,lookup)).map(r=>{

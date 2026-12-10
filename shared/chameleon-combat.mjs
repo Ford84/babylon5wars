@@ -1,3 +1,4 @@
+import {shieldSelectionForAttack} from './advanced-defences.mjs';
 import {burstPowerConstraints} from './burst-beam-rules.mjs';
 import {shockReactorCapacityForHull} from './advanced-ship-state.mjs';
 import {apparentDefenceTrial,recordCSSAdaptiveExposures} from './chameleon-defences.mjs';
@@ -16,7 +17,9 @@ export function chameleonCombatTarget(unit,lookup=hullProfile){
  const h=lookup(css.disguiseHullId);
  if(!h)fail('Missing registered CSS apparent hull');
  const t=unit.private_state.trial;
- const turn=t.ewAllocation?.turn??t.powerAllocation?.turn??1,defences=apparentDefenceTrial(css,h,turn);
+ // Power for the new turn is committed before its EW allocation. Do not
+ // evaluate a newly programmed apparent shield against last turn's EW stamp.
+ const turn=Math.max(t.ewAllocation?.turn??1,t.powerAllocation?.turn??1,css.apparentDefences?.powerTurn??0),defences=apparentDefenceTrial(css,h,turn);
  const condition={...newCondition(h.id),damage:structuredClone(css.apparentDamage),...(css.apparentConditionEffects?{effects:structuredClone(css.apparentConditionEffects)}:{})};
  const dead=h.scs.systems.filter(x=>(condition.damage.tracks[x.id]?.marked??0)>=x.boxes).map(x=>x.id);
  const burst=burstPowerConstraints({condition},turn,dead);
@@ -88,4 +91,9 @@ export function compareCSSFighterAttack({flight,roll,actualPreview,apparentPrevi
  const actual=resolveFlightAttack(flight,actualPreview.chanceToHit+interception,roll,actualPreview.weapon);
  const apparent=resolveFlightAttack(flight,apparentPreview.chanceToHit+interception,roll,apparentPreview.weapon);
  return {actual,apparent,sharedHits:Math.min(actual.hits,apparent.hits),hiddenHits:Math.max(0,actual.hits-apparent.hits),apparentOnlyHits:Math.max(0,apparent.hits-actual.hits)};
+}
+
+export function cssApparentShieldChoice(attacker,target,turn){
+ const selection=shieldSelectionForAttack({attacker,target,turn});
+ return selection.requiresChoice?[...selection.choices].sort((a,b)=>b.strength-a.strength||Number(a.absorptionDisabled)-Number(b.absorptionDisabled)||a.id.localeCompare(b.id))[0].id:null;
 }
