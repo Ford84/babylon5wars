@@ -78,9 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .model-showcase-actions button{width:100%;min-width:0;min-height:44px;margin:0;white-space:normal;text-align:center}
 @media(max-width:600px){.model-showcase-actions{width:100%}}
 .model-viewer-wrap{position:relative;margin:12px 0;border:1px solid #37516f;border-radius:9px;overflow:hidden;background:#071328}
-.model-showcase-canvas{position:relative;overflow:hidden;height:clamp(300px,48vw,480px);min-height:300px;touch-action:none}
-.model-grid-marker{position:absolute;z-index:1;transform:translate(-50%,-100%);white-space:nowrap;pointer-events:none;padding:3px 9px 5px;border:1px solid #8099b1;border-radius:4px;background:#071328e8;color:#d4e3f2;font-size:13px;font-weight:bold;line-height:1.2;text-shadow:0 1px 2px #000}
-.model-grid-marker.forward{color:#b0f3ef;border-color:#6ebdbb}.model-grid-marker::after{content:'';position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:7px;height:7px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)}
+.model-showcase-canvas{height:clamp(300px,48vw,480px);min-height:300px;touch-action:none}
 .model-showcase-canvas canvas{display:block;width:100%;height:100%}
 .model-viewer-status{position:absolute;z-index:1;top:10px;left:12px;padding:5px 8px;border-radius:6px;background:#06101dcc;color:#c5deef;font-size:11px;pointer-events:none}
 .model-credit{font-size:11px;margin:8px 0 0}
