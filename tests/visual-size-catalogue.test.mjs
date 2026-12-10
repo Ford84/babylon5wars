@@ -95,3 +95,7 @@ test('every mobile category receives exactly 1.25x for Shadow and Vorlon, not hy
  const closed=hullModel('vorlon-transport-v2-2e-sf'),open=SHOWCASE_MODELS.find(m=>m.id==='vorlon-transport-open');
  assert.equal(closed.mapSize,4.375);assert.equal(open.mapSize,closed.mapSize);assert.equal(open.previewSize,closed.previewSize);
 });
+
+test('model-deferred Vorlon Strike Cruiser uses the standard cruiser category and First One multiplier',()=>{
+ const h=HULL_PROFILES.find(x=>x.id==='vorlon-strike-cruiser-v1-2e-wa');assert.ok(h?.modelDeferred);const m=hullModel(h.id);assert.equal(m.format,'token');assert.equal(m.visualSizeCategory,'cruiser');assert.equal(m.mapSize,17.5);assert.equal(m.previewSize,35);
+});
