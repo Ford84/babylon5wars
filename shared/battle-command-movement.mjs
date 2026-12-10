@@ -1,3 +1,4 @@
+import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {noteEnormousEntry} from './enormous-collision.mjs';
 import {recoverHangarGrapple} from './hangar-grapple.mjs';
 import {followGrapples,leaveWithGrapples,targetGrapples} from './grappling-claw-battle.mjs';
@@ -38,7 +39,7 @@ export function resolveDustAfterMovement(s,die){
  for(const unit of activeSmallCraft(s)){
   const exposure=unit.terrainAtmosphere;if(exposure?.turn===s.turn&&exposure.effectiveThickness){const before=Math.abs(unit.speed),after=Math.max(0,before-exposure.effectiveThickness),sign=Math.sign(unit.speed||1);unit.speed=sign*after;if(unit.movement)unit.movement.remaining=0;record(s,'terrain_atmosphere_drag',{shipId:unit.id,effectiveThickness:exposure.effectiveThickness,speedBefore:before,speedAfter:after});}
   for(const hazard of hazards)if(hexInHazard(hazard,unit)){
-   const heading=movementHeading(unit),relative=((heading-unit.facing)%6+6)%6,direction=relative===0?'forward':relative===3?'aft':relative===1||relative===2?'port':'starboard',effect=resolveDustPass({speed:Math.abs(unit.speed),profile:unit.kind==='fighter-flight'?unit:unit.stats??unit,smallCraft:true}),result=applyTerrainSmallCraftDamage({unit,damage:effect.damage,direction,die,turn:s.turn});
+   const heading=movementHeading(unit),relative=((heading-unit.facing)%6+6)%6,direction=relative===0?'forward':relative===3?'aft':relative===1||relative===2?'port':'starboard',effect=resolveDustPass({speed:Math.abs(unit.speed),profile:terrainUnitProfile(unit),smallCraft:true}),result=applyTerrainSmallCraftDamage({unit,damage:effect.damage,direction,die,turn:s.turn});
    record(s,'terrain_hazard_resolved',{shipId:unit.id,hazardId:hazard.id,hazardType:'dust',q:unit.q,r:unit.r,speed:Math.abs(unit.speed),...effect,damage:effect.damage,damageTrace:result.trace});
   }
  }

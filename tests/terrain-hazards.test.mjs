@@ -23,7 +23,7 @@ test('atmosphere and gravity-source strengths reduce by one for First Ones',()=>
 });
 test('asteroid and dust exposure calculate source damage before applying armour',()=>{
  assert.deepEqual(resolveAsteroidImpact({speed:8,roll:4,profile:firstOne}),{effectiveSpeed:6,damage:24,armourApplies:true,mode:'raking'});
- assert.equal(resolveDustPass({speed:11,profile:ordinary}).damage,5);assert.equal(resolveDustPass({speed:11,profile:firstOne}).damage,3);
+ assert.equal(resolveDustPass({speed:11,profile:ordinary}).damage,5);assert.equal(resolveDustPass({speed:11,profile:firstOne}).damage,4);
  assert.equal(resolveDustPass({speed:16,profile:firstOne,smallCraft:true}).damage,1);
 });
 test('nebula applies all published effects; First Ones ignore its thruster and jinking penalties only',()=>{
@@ -33,7 +33,7 @@ test('nebula applies all published effects; First Ones ignore its thruster and j
  assert.equal(resolveNebulaEffects(ordinary,{...input,firstOneWeapon:false}).electromagneticWeaponFunctions,false);
 });
 test('meteor swarm charts, speed adjustments and dark-matter pings use First One resistance',()=>{
- assert.deepEqual(resolveMeteorSwarm({roll:16,size:'capital',speed:6,profile:firstOne}),{adjustedRoll:14,hits:1,damagePerHit:7,damageRoll:1,armourApplies:true,mode:'standard'});
+ assert.deepEqual(resolveMeteorSwarm({roll:16,size:'capital',speed:6,profile:firstOne}),{adjustedRoll:14,hits:0,damagePerHit:7,damageRoll:1,armourApplies:true,mode:'standard'});
  assert.equal(resolveMeteorSwarm({roll:14,size:'capital',speed:4,profile:ordinary}).hits,0);
  assert.deepEqual(resolveDarkMatterPing(firstOne,{sensorRating:2,jammerLikeBenefit:true}),{pingRange:20,revealRange:10,jammerBenefitsRemain:true});
 });

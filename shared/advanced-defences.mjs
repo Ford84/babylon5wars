@@ -142,7 +142,7 @@ export function laterTierShieldChoice({attacker,target,turn,selectedId,hull=unit
 // Rebuild the projection bonus from current authoritative geometry at each
 // combat tier. The snapshot contains only a scalar bonus, not the source trial.
 export function shieldProjectionSnapshot(units,turn,{terrain='normal-space'}={}){
- units=units.map(u=>{if(!u.projectedShieldBonus&&!u.shieldTerrain&&terrain!=='nebula')return u;const {projectedShieldBonus,shieldTerrain,...clean}=u;return terrain==='nebula'&&!hasFirstOneCapability(sensorProfile(u),'environmentalResistance')?{...clean,shieldTerrain:terrain}:clean;});
+ units=units.map(u=>{if(!u.projectedShieldBonus&&!u.shieldTerrain&&terrain!=='nebula')return u;const {projectedShieldBonus,shieldTerrain,...clean}=u;return terrain==='nebula'?{...clean,shieldTerrain:terrain}:clean;});
  if(!units.some(u=>trial(u)?.advancedSystems?.projectorOrders?.turn===turn&&Object.keys(trial(u).advancedSystems.projectorOrders.targets).length))return units;
  const sources=units.filter(u=>trial(u)?.advancedSystems?.projectorOrders?.turn===turn).map(u=>{
   const t=trial(u),h=unitHull(u),c=effectiveCondition(t,turn);
