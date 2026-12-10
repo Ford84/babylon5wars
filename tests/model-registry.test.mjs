@@ -11,7 +11,7 @@ test('all existing hulls resolve model configurations',()=>{
 });
 test('fighter formations preserve six slots and token fallback',()=>{
  const sentri=fighterModel('centauri-sentri-v3-2e-sf');
- assert.equal(sentri.format,'glb-gzip');assert.equal(sentri.mapSize,1.68);
+ assert.equal(sentri.format,'glb-gzip');assert.equal(sentri.mapSize,1.75);
  assert.equal(sentri.formation.length,6);
  assert.equal(fighterModel('centauri-razik-v2-2e-sf').format,'glb-gzip');
  assert.equal(fighterModel('unknown').format,'token');
@@ -42,8 +42,8 @@ test('registered models exist; source-reviewed or explicitly deferred hulls and 
  const knownUnmodelled=new Set(['narn-gorith-v2-2e-sf','narn-frazi-v3-2e-sf','narn-tarza-v2-2e-sf']);
  for(const f of FIGHTER_CATALOG){
   const m=fighterModel(f.id);
-  if(knownUnmodelled.has(f.id)){assert.equal(m.format,'token',f.id);assert.equal(m.url,undefined,f.id);assert.equal(m.mapSize,1.68,f.id);assert.equal(m.formation.length,6,f.id);if(f.scsImage)assert.ok(existsSync(new URL('../public'+f.scsImage,import.meta.url)),f.id);continue;}
-  if(f.faction==='Earth Alliance'&&f.verification?.sourceReviewed===true&&m.format==='token'){assert.equal(m.url,undefined,f.id);assert.equal(m.mapSize,1.68,f.id);assert.equal(m.formation.length,6,f.id);continue;}
+  if(knownUnmodelled.has(f.id)){assert.equal(m.format,'token',f.id);assert.equal(m.url,undefined,f.id);assert.equal(m.mapSize,1.75,f.id);assert.equal(m.formation.length,6,f.id);if(f.scsImage)assert.ok(existsSync(new URL('../public'+f.scsImage,import.meta.url)),f.id);continue;}
+  if(f.faction==='Earth Alliance'&&f.verification?.sourceReviewed===true&&m.format==='token'){assert.equal(m.url,undefined,f.id);assert.equal(m.mapSize,1.75,f.id);assert.equal(m.formation.length,6,f.id);continue;}
   if(f.modelDeferred){assert.equal(m.format,'token',f.id);assert.equal(m.url,undefined,f.id);assert.ok(f.scsImage&&existsSync(new URL('../public'+f.scsImage,import.meta.url)),f.id);continue;}
   assert.equal(m.format,'glb-gzip',f.id);assert.ok(existsSync(new URL('../public'+m.url,import.meta.url)),f.id);
  }
@@ -88,7 +88,7 @@ test('Sentri has its own smooth model and Sitara retains original painted asset'
  assert.equal(sitara.url,'/models/fighters/centauri-sentri-painted.glb.gz');
  assert.notEqual(sentri.url,sitara.url);
  for(const m of [sentri,sitara]){
-  assert.equal(m.format,'glb-gzip');assert.equal(m.mapSize,1.68);assert.deepEqual(m.mapRotation,[0,0,0]);assert.equal(m.formation.length,6);
+  assert.equal(m.format,'glb-gzip');assert.equal(m.mapSize,1.75);assert.deepEqual(m.mapRotation,[0,0,0]);assert.equal(m.formation.length,6);
   assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url));
  }
  const hash=m=>createHash('sha256').update(readFileSync(new URL('../public'+m.url,import.meta.url))).digest('hex');
