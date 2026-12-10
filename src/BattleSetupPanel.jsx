@@ -5,15 +5,16 @@ import {landscapeFacingDegrees,FACING_OPTIONS} from '../shared/ship-facing.mjs';
 import React, {useState} from 'react';
 import {MAP_PRESETS,boardHexes} from '../shared/battle-setup.mjs';
 import {mapEnvironment} from '../shared/map-environment.mjs';
+import {battlefieldType,BATTLEFIELD_TYPES} from '../shared/terrain-editor.mjs';
 export default function BattleSetupPanel({game,user,mapPreset,onMapPresetChange,mapMode,onMapModeChange,busy=false,readOnly=false}){
  if(!game)return null;
  const hostCanEdit=!readOnly&&game.status==='setup'&&game.host_id===user?.id;
  return <section className="panel battle-setup-panel" aria-labelledby="battle-setup-title">
  <h2 id="battle-setup-title">Battlefield Setup</h2>
- <p>{hostCanEdit?'Choose the shared board size and shape before starting. Set environment and deployment in Fleet Selection.':'Saved battlefield settings. Only the host can edit an unstarted battle after loading it.'}</p>
+ <p>{hostCanEdit?'Choose the shared board size and shape before starting. Set terrain in Terrain And Hazards and deployment in Fleet Selection.':'Saved battlefield settings. Only the host can edit an unstarted battle after loading it.'}</p>
  <div className="battle-setup-grid">
  <label>Map Size<select value={mapPreset} onChange={e=>onMapPresetChange(e.target.value)} disabled={busy||!hostCanEdit}>{Object.entries(MAP_PRESETS).map(([id,preset])=><option key={id} value={id}>{preset.label}</option>)}</select></label>
- <div>Map Environment<p>{mapEnvironment(game.map_environment).label}</p></div>
+ <div>Map Environment<p>{BATTLEFIELD_TYPES[battlefieldType(game)]}</p></div>
  <div>Deployment<p>{game.deployment_mode==='meeting'?'Meeting Engagement':'Free Deployment'}</p></div>
  <label>Battlefield View<select value={mapMode} onChange={e=>onMapModeChange(e.target.value)}><option value="3d">3D Tactical Board</option><option value="2d">Classic 2D Board</option></select></label>
  </div></section>;

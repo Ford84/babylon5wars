@@ -9,6 +9,7 @@ import BattleLobbyList from './BattleLobbyList.jsx';
 import TerrainHazardSetup from './TerrainHazardSetup.jsx';
 import {SCENARIO_RULES,PLAY_PHASES} from '../shared/battle-phase-data.mjs';
 import {mapEnvironment} from '../shared/map-environment.mjs';
+import {battlefieldType,BATTLEFIELD_TYPES} from '../shared/terrain-editor.mjs';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
 import {facingLabel} from '../shared/ship-facing.mjs';
 
@@ -27,7 +28,7 @@ function BattleInformation({detail}){
 }
 function ScenarioRules({detail}){
  const env=mapEnvironment(detail.game.map_environment),rules=detail.scenario||SCENARIO_RULES;
- return <details className="panel"><summary>Scenario Rules</summary><p>{rules.label} · {env.label} · {detail.game.map_environment==='hyperspace'?'Hyperspace Currents':'Clear Space'}</p>
+ return <details className="panel"><summary>Scenario Rules</summary><p>{rules.label} · {env.label} · {BATTLEFIELD_TYPES[battlefieldType(detail.game)]}</p>
  <p>{rules.scope}</p><p>Rules Terrain: {detail.game.terrain_type||'clear-space'} · {detail.game.terrain_hazards?.length||0} hazard zones</p>{detail.game.map_environment==='hyperspace'&&<p>Shared D20 current effects apply before movement. Jump points lead to normal space.</p>}
  <p>Weapon Critical 13: {rules.weaponCritical13}</p><p>Weapons start fully armed. Required dice rolls and acknowledgements use the interactive dice system. Voluntary jump engine deactivation requires more than 50% damage.</p></details>;
 }
@@ -61,7 +62,7 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  {previewOnly&&<button disabled={busy} onClick={()=>openGame(gameId)}>Load Selected Battle</button>}
  <BattleSetupPanel game={selected.game} user={user} mapPreset={selected.game.map_preset} onMapPresetChange={value=>setup({mapPreset:value})} mapMode={mapMode} onMapModeChange={setMode} busy={busy} readOnly={!editing||!!selected.game.shipyard_test||privateMode&&selected.readiness?.some(r=>r.submitted)}/>
  <ScenarioRules detail={selected}/>
- {editing&&selected.game.host_id===user?.id&&!selected.game.shipyard_test&&<TerrainHazardSetup key={gameId+':terrain:'+selected.game.revision} game={selected.game} busy={busy} onSave={data=>action(async()=>{await api('/games/'+gameId+'/setup','POST',{expectedRevision:selected.game.revision,...data});})}/>}
+ {editing&&selected.game.host_id===user?.id&&!selected.game.shipyard_test&&!(privateMode&&selected.readiness?.some(r=>r.submitted))&&<TerrainHazardSetup key={gameId+':terrain:'+selected.game.revision} game={selected.game} busy={busy} onSave={data=>action(async()=>{await api('/games/'+gameId+'/setup','POST',{expectedRevision:selected.game.revision,...data});})}/>}
  {restricted&&!previewOnly&&selected.cssProgramming.length>0&&<ChameleonProgramming key={gameId} orders={selected.cssProgramming} busy={busy} onSave={order=>action(async()=>{await api('/games/'+gameId+'/css-programming','POST',{...order,expectedRevision:selected.game.revision});})}/>}
  {editing&&<section className="panel"><h2>Battle Participants</h2>
  {selected.game.mode==='solo-test'?<p>{selected.game.opponent_behaviour==='basic'?'Basic Combat AI · Stage 7: tactical manoeuvring, ship roles, carrier fighters and Vorlon weapons. Required actions complete automatically.':'The passive opponent holds fire and makes no voluntary moves. Required actions complete automatically.'}</p>:<p>Players · {selected.members.length}/2</p>}
