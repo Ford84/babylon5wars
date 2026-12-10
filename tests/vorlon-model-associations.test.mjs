@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
+import {verifyRegistryRenames} from '../scripts/model-import-review.mjs';
 import {hullProfile,HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {hullModel,tacticalHullModel,tacticalHullModelKey,fighterModel,SHOWCASE_MODELS,canReuseShipModel} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
@@ -9,7 +11,7 @@ import {fighterFlightData} from '../shared/fighter-catalog.mjs';
 import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
 import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
 import registry from '../shared/model-imports.json' with {type:'json'};
-const rows=[["battle-destroyer","destroyer",6.5625,13.125],["destroyer-escort","destroyer",6.5625,13.125],["scout","destroyer",6.5625,13.125],["light-cruiser","heavy-cruiser",13.125,26.25],["transport","transport",4.375,8.75]];
+const rows=[["battle-destroyer","battle-destroyer",6.5625,13.125],["destroyer-escort","battle-destroyer",6.5625,13.125],["scout","battle-destroyer",6.5625,13.125],["light-cruiser","light-cruiser",13.125,26.25],["transport","transport",4.375,8.75]];
 const sha=b=>createHash('sha256').update(b).digest('hex');
 function verifyAsset(model){assert.equal(model.format,'glb-gzip');const receipt=registry.imports[model.url];assert.ok(receipt,model.url);assert.equal(sha(readFileSync(new URL('../public'+model.url,import.meta.url))),receipt.sourceSha256);}
 test('five Vorlon ship models resolve the correct registered assets with separate SCS, scale and preserved activation',async()=>{
@@ -33,4 +35,24 @@ test('public petal state selects registered geometry without changing hull ident
  const id='vorlon-light-cruiser-v2-2e-sf',capital={public_state:{libraryId:id,damage:{vorlonPetalsOpen:true}}};
  assert.deepEqual(tacticalHullModel(capital),hullModel(id));assert.equal(tacticalHullModelKey(capital),id);
  assert.equal(tacticalHullModel(undefined),null);
+});
+
+test('corrected model identities preserve the previous geometry and register the symmetric eight-prong Dreadnought',()=>{
+ const expected={'vorlon-light-cruiser':'Light Cruiser','vorlon-heavy-cruiser':'Heavy Cruiser','vorlon-dreadnought':'Dreadnought','vorlon-battle-destroyer':'Battle Destroyer','vorlon-battle-destroyer-open':'Battle Destroyer (Open Petals)','vorlon-supercarrier':'Supercarrier'};
+ for(const [id,label] of Object.entries(expected)){const m=registry.models.find(x=>x.id===id);assert.ok(m,id);assert.equal(m.label,label);assert.equal(m.url,'/models/ships/'+id+'.glb.gz');verifyAsset(m);}
+ for(const id of ['vorlon-destroyer','vorlon-destroyer-open','vorlon-novo-carrier'])assert.ok(!registry.models.some(x=>x.id===id));
+ for(const r of registry.renames){assert.equal(registry.imports[r.toUrl].sourceSha256,r.sourceSha256);}
+ const m=registry.models.find(x=>x.id==='vorlon-dreadnought'),raw=gunzipSync(readFileSync(new URL('../public'+m.url,import.meta.url))),g=JSON.parse(raw.toString('utf8',20,20+raw.readUInt32LE(12)));
+ const prongs=g.nodes.filter(n=>/^Prong [1-8]$/.test(n.name));assert.equal(prongs.length,8);assert.equal(new Set(prongs.map(n=>n.mesh)).size,1);assert.equal(new Set(prongs.map(n=>JSON.stringify(n.translation))).size,1);
+ for(const n of prongs){const i=Number(n.name.slice(6))-1,angle=2*Math.atan2(n.rotation?.[2]??0,n.rotation?.[3]??1);assert.ok(Math.abs(Math.cos(angle)-Math.cos(i*Math.PI/4))<1e-6&&Math.abs(Math.sin(angle)+Math.sin(i*Math.PI/4))<1e-6);}
+});
+test('model rename validation preserves receipts and rejects unrecorded or altered moves',()=>{
+ const old={id:'old',label:'Old',url:'/old',faction:'Vorlon Empire'},receipt={sourceSha256:'a'.repeat(64),previousHashes:['b'.repeat(64)],inputSha256:'c'.repeat(64)};
+ const before={models:[old],imports:{'/old':receipt}},r={fromId:'old',toId:'new',fromUrl:'/old',toUrl:'/new',toLabel:'New',sourceSha256:receipt.sourceSha256};
+ const after={models:[{...old,id:'new',url:'/new',label:'New'}],imports:{'/new':receipt},renames:[r]};
+ assert.equal(verifyRegistryRenames(before,after).movedTo.size,1);
+ assert.throws(()=>verifyRegistryRenames(before,{...after,renames:[]}));
+ assert.throws(()=>verifyRegistryRenames(before,{...after,imports:{'/new':{...receipt,previousHashes:[]}}}));
+ assert.throws(()=>verifyRegistryRenames(before,{...after,models:[{...after.models[0],faction:'Minbari'}]}));
+ assert.throws(()=>verifyRegistryRenames(after,{...after,renames:[]}));
 });
