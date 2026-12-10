@@ -24,9 +24,9 @@ concurrency:
   group: planet-cracker-stage4-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
-  scenario-browser:
+  registered-rules:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,9 +36,22 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: node --test tests/planet-cracker-beam.test.mjs tests/planet-cracker-battle.test.mjs tests/planet-cracker-scenario-ui.test.mjs tests/planet-killer-registration.test.mjs tests/weapon-effects.test.mjs tests/visual-size-catalogue.test.mjs tests/planet-killer-stage5.test.mjs
+        timeout-minutes: 15
+  scenario-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: bash scripts/install-ci-playwright.sh 1.51.1
       - run: node scripts/run-ci-browser.mjs planet-cracker
+        timeout-minutes: 15
       - uses: actions/upload-artifact@v4
         if: always()
         with:
