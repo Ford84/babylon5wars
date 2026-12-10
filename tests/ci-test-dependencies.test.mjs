@@ -9,10 +9,8 @@ test('every explicitly mapped dependency names an existing test',()=>{
   assert.ok(existsSync(new URL('../'+path,import.meta.url)),domain.domain+': '+path);
 });
 test('model, camera and artwork changes do not activate unrelated gameplay or dismissal',()=>{
- for(const p of ['shared/ship-assets.mjs','src/showcase-model-geometry.js']){
-  const plan=planPaths([p]);assert.deepEqual(plan.domainPlan.tests,files('ship-assets'));
-  assert.ok(!plan.desktopScopes.includes('dismissal'));
- }
+ const asset=planPaths(['shared/ship-assets.mjs']);assert.deepEqual(asset.domainPlan.tests,files('ship-assets'));assert.deepEqual(asset.desktopScopes,[]);
+ const geometry=planPaths(['src/showcase-model-geometry.js']);assert.deepEqual(geometry.domainPlan.tests,files('ship-assets','showcase-model-geometry'));assert.deepEqual(geometry.desktopScopes,[]);
  assert.deepEqual(planPaths(['src/showcase-camera.js']).desktopScopes,['showcase']);
  assert.deepEqual(planPaths(['src/showcase-camera.js']).domainPlan.tests,[]);
  assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,['dismissal','showcase']);
