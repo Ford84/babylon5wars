@@ -603,7 +603,7 @@ test('purchased Razarik flight launches through CSS commands and resolves indepe
  assert.equal(own.ballisticSalvos.length,2);assert.equal(enemy.ballisticSalvos.length,2);
  assert.ok(enemy.ballisticSalvos.every(x=>x.weaponId===weapon&&/^salvo-/.test(x.id)&&!Object.hasOwn(x,'mountId')&&!Object.hasOwn(x,'sourceSnapshot')));
  assert.ok(enemy.fighterFlights.find(u=>u.id===f.id).fighters.every(x=>!Object.hasOwn(x,'ammunition')));
- s.phase='fire_resolution';s.defences=[{playerId:'p1',ballistic:{assignments:[],directions:{}}},{playerId:'p2',ballistic:{assignments:[],directions:{}}}];s.declarations=[];s.fighterOrders={};s.lastHexEntry={};
+ s.phase='fire_resolution';s.defences=[{playerId:'p1',defence:{assignments:[]},ballistic:{assignments:[],directions:{}}},{playerId:'p2',defence:{assignments:[]},ballistic:{assignments:[],directions:{}}}];s.declarations=[];s.fighterOrders={};s.lastHexEntry={};
  const units=()=>[...s.ships,...activeSmallCraft(s)];
  for(const e of incomingBallisticShips(s,units(),'p2'))if(e.aspect.requiresChoice)s.defences[1].ballistic.directions[e.salvo.id]=e.aspect.choices[0];
  const dice=sides=>sides===20?1:sides;

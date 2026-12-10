@@ -9,7 +9,7 @@ export const cssShipMissileTypes=Object.freeze([...cssDirectMissileTypes,'X','C'
 export const cssMissileRackSupported=id=>!!shipBallisticProfile(id)?.magazine;
 export const cssBallisticLauncherSupported=id=>cssTorpedoIds.includes(id)||cssMissileRackSupported(id);
 export const cssMissileTypes=Object.freeze([...cssShipMissileTypes,'M']);
-export const cssFighterBallisticSupported=id=>['basic-fighter-missile','light-ballistic-torpedo','light-ion-torpedo'].includes(id)&&!!fighterBallisticProfile(id);
+export const cssFighterBallisticSupported=id=>['basic-fighter-missile','light-ballistic-torpedo','light-ion-torpedo','y-fighter-missile','light-molecular-torpedo'].includes(id)&&!!fighterBallisticProfile(id);
 const targetKinds=['ship','fighter-flight','shuttle','combat-flyer'];
 export function cssBallisticOrderSupported(id,order,targetKind=order.targetKind??'ship'){
  if(!targetKinds.includes(targetKind))return false;

@@ -466,8 +466,8 @@ test('apparent-only Flash impact does not mark an ordinary third party',()=>{
 
 import {cssFighterBallisticSupported} from '../shared/chameleon-ballistics.mjs';
 import {commitFighterBallistics} from '../shared/fighter-ballistic.mjs';
-test('reviewed fighter-launched basic missile and light ion torpedo use canonical ammunition and CSS damage',()=>{
- for(const weapon of ['basic-fighter-missile','light-ion-torpedo']){
+test('registered fighter ballistic profiles use canonical ammunition and CSS damage',()=>{
+ for(const weapon of ['basic-fighter-missile','light-ion-torpedo','y-fighter-missile','light-molecular-torpedo']){
   const data=FIGHTER_CATALOG.find(d=>d.ammunitionWeapon?.id===weapon);
   assert.ok(data);assert.ok(cssFighterBallisticSupported(weapon));
   const {target,ships}=setup(),flight={...newFighterFlight(data.id),id:'launch-flight',owner_id:'p1',kind:'fighter-flight',status:'deployed',q:0,r:0,facing:1,speed:0};
@@ -478,7 +478,8 @@ test('reviewed fighter-launched basic missile and light ion torpedo use canonica
   const salvo={...launched.salvos[0],publicCSSId:'salvo-1-1'},args={salvo,source:launched.flight,target,units,turn:1};
   const r=resolveCSSGroupedTier({kind:'ballistic',entries:[{target,args}],targets:[target],turn:1},sides=>sides===20?1:sides);
   assert.equal(r.publicResults[0].hits,1);assert.equal(r.privateResults[0].hits,1);
-  assert.ok(marked(r.states.b.real)>0);assert.ok(marked(r.states.b.css.apparentDamage)>0);
+  assert.equal(r.privateResults[0].groups[0].damage,rollBallisticDamage({salvo,hitIndex:1,die:sides=>sides}).damage);
+  if(weapon!=='y-fighter-missile'){assert.ok(marked(r.states.b.real)>0);assert.ok(marked(r.states.b.css.apparentDamage)>0);}
   const view=cssBallisticSalvoView(salvo,0);assert.equal(view.weaponId,weapon);assert.equal(view.mountId,undefined);assert.equal(view.sourceSnapshot,undefined);
  }
 });
