@@ -48,3 +48,13 @@ test('fighter interception uses unique groups against the launch hex and support
  assert.throws(()=>resolveFighterDefensiveFire({...args,defensiveInterceptMission:false}),/cannot protect/);
  assert.throws(()=>resolveFighterDefensiveFire({...args,attacks:[{...incoming,ballistic:false}]}),/only engages ballistic/);
 });
+
+test('automatic interception removes projectiles before saturation and skips the roll if none survive',()=>{
+ const target={kind:'shuttle',id:'s',owner_id:'p2',q:5,r:0,facing:4,status:'deployed',stats:{defence:{forward:12},armour:1}};
+ const args={salvo:{...salvo,targetId:'s',targetKind:'shuttle',mode:'saturation',count:3},source,target,units:[source,target],turn:1,initial:[source,target],disruptions:[],aspect:{direction:'forward',requiresChoice:false}};
+ const intercepts=[1,2,3].map(n=>({gunId:'g'+n,base:0,automaticIntercept:true}));
+ const partial=prepareBallisticCraftAttack({...args,intercepts:intercepts.slice(0,1)},()=>1);
+ assert.equal(partial.result.hits,2);assert.equal(partial.result.automaticInterceptionCount,1);
+ const full=prepareBallisticCraftAttack({...args,intercepts},()=>{throw Error('fully intercepted salvo must not roll');});
+ assert.equal(full.result.hits,0);assert.equal(full.result.automaticInterceptionCount,3);
+});

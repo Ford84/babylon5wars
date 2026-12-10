@@ -12,10 +12,13 @@ export function firstOneSupplementaryOptions(input={}){
  if(Object.keys(input).some(k=>!OPTIONS.includes(k)))throw new RangeError('Unknown supplementary First One option');
  return Object.freeze(Object.fromEntries(OPTIONS.map(k=>{const v=input[k]??false;if(typeof v!=='boolean')throw new RangeError('Invalid supplementary First One option '+k);return [k,v];})));
 }
-export function improvedDefensiveFire({defenderProfile,incomingWeapon,attackerProfile=null,eligibleShots=1,options={}}={}){
+export function improvedDefensiveFire({defenderProfile,incomingWeapon,defensiveWeapon,attackerProfile=null,eligibleShots=1,options={}}={}){
  const config=firstOneSupplementaryOptions(options),origin=weaponTechnologyOrigin(incomingWeapon,attackerProfile);
  if(!Number.isSafeInteger(eligibleShots)||eligibleShots<0)throw new RangeError('Invalid defensive-fire count');
- const capable=hasFirstOneCapability(defenderProfile,'advancedDefensiveFire'),younger=origin!=='first-one';
+ // Optional scenario-wide improvement applies to verified First One technology,
+ // but an explicit denial or non-First-One defensive weapon remains authoritative.
+ const explicit=defenderProfile?.firstOne?.capabilities?.advancedDefensiveFire??defenderProfile?.advancedDefensiveFire;
+ const capable=explicit!==false&&(hasFirstOneCapability(defenderProfile,'advancedDefensiveFire')||isFirstOneTechnology(defenderProfile))&&(defensiveWeapon===undefined||weaponTechnologyOrigin(defensiveWeapon,defenderProfile)==='first-one'),younger=origin==='younger-race';
  const category=String(incomingWeapon?.weaponCategory??incomingWeapon?.category??incomingWeapon?.class??'').toLowerCase();
  const ballistic=category==='ballistic'||incomingWeapon?.ballistic===true;
  return {origin,automaticIntercept:!!(config.automaticBallisticInterception&&capable&&ballistic&&younger&&eligibleShots>0),

@@ -3,7 +3,7 @@ import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
 import {planetCrackerDeclaration} from './planet-cracker-battle.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {prepareModernFire,settleModernDefence} from './vorlon-combat-bridge.mjs';
-import {modernInterceptable} from './vorlon-modern-weapons.mjs';
+import {modernInterceptable,modernShotCard} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull} from './vorlon-power.mjs';
 import {shuttleEffectiveThrust,podCannotCombatPivot} from './breaching-pod-catalog.mjs';
 import {validateBallisticDefence,chooseBallisticDamage,ballisticFighterAttacks} from './ballistic-ship-tier.mjs';
@@ -110,7 +110,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   if(new Set(allocations.map(a=>a.groupId)).size!==allocations.length||allocations.some(a=>groups.get(a.groupId)!==a.flightId))fail('Flight weapon group not reserved for defence');
   const attacks=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(x=>{
    const source=ships.find(y=>y.id===x.shipId),target=ships.find(y=>y.id===x.targetId),hull=hullProfile(source.public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===x.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
-   return {id:attackId(x),source,target,targets:shotTargets(x,ships),interceptable:modernInterceptable(x,x.vorlon?false:weaponTypeForRecord(weapon,x.mode).interceptable===true)};
+   return {id:attackId(x),source,target,targets:shotTargets(x,ships),technologyOrigin:weaponTechnologyOrigin(x.vorlon?modernShotCard(x,null):weapon,hull),interceptable:modernInterceptable(x,x.vorlon?false:weaponTypeForRecord(weapon,x.mode).interceptable===true)};
   }));
   const ballisticAttacks=ballisticFighterAttacks(s,ships,playerId),ballisticIds=new Set(ballisticAttacks.map(a=>a.id));
   attacks.push(...fighterAttacks,...ballisticAttacks);
@@ -118,7 +118,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   for(const o of reserves){
    const flight=ships.find(f=>f.id===o.attackerId&&f.kind==='fighter-flight');
    const groupIds=new Set(fighterDefensiveReserve(flight,s.turn,o.weaponId).groups.map(g=>g.id));
-   const result=resolveFighterDefensiveFire({flight,turn:s.turn,weaponId:o.weaponId,assignments:allocations.filter(a=>a.flightId===flight.id&&groupIds.has(a.groupId)),attacks,defensiveInterceptMission:o.defensiveInterceptMission===true,offensiveOrders:orders.filter(x=>x.role!=='defensive')});
+   const result=resolveFighterDefensiveFire({flight,turn:s.turn,weaponId:o.weaponId,assignments:allocations.filter(a=>a.flightId===flight.id&&groupIds.has(a.groupId)),attacks,firstOneRules:s.scenario?.firstOneRules??{},defensiveInterceptMission:o.defensiveInterceptMission===true,offensiveOrders:orders.filter(x=>x.role!=='defensive')});
    fighterUpdates.push(result.flight);
    for(const [id,m] of Object.entries(result.modifiers)){const bucket=ballisticIds.has(id)?ballisticFighterModifiers:fighterModifiers;const v=bucket[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
   }

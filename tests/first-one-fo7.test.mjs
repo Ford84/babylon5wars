@@ -37,3 +37,14 @@ test('advanced interception is capability based and explicit weapon origin gover
  assert.equal(improvedDefensiveFire({...args,incomingWeapon:{category:'ballistic',technologyOrigin:'first-one'}}).automaticIntercept,false);
  assert.equal(improvedDefensiveFire({...args,incomingWeapon:{category:'particle',technologyOrigin:'younger-race'}}).ratingMultiplier,2);
 });
+
+import {hullProfile} from '../shared/hull-registry.mjs';
+test('reviewed First One hulls receive optional interception with explicit weapon origin and opt-out',()=>{
+ const hull=hullProfile('vorlon-battle-destroyer-v2-2e-sf');assert.ok(hull);
+ const args={defenderProfile:hull,incomingWeapon:{category:'ballistic',technologyOrigin:'younger-race'},defensiveWeapon:{technologyOrigin:'first-one'},options:{automaticBallisticInterception:true,doubleYoungerRaceInterception:true}};
+ assert.equal(improvedDefensiveFire(args).automaticIntercept,true);
+ assert.equal(improvedDefensiveFire({...args,options:{}}).automaticIntercept,false);
+ assert.equal(improvedDefensiveFire({...args,defensiveWeapon:{technologyOrigin:'younger-race'}}).automaticIntercept,false);
+ assert.equal(improvedDefensiveFire({...args,incomingWeapon:{category:'ballistic',technologyOrigin:'hybrid'}}).automaticIntercept,false);
+ assert.equal(improvedDefensiveFire({...args,defenderProfile:{...hull,firstOne:{...hull.firstOne,capabilities:{...hull.firstOne.capabilities,advancedDefensiveFire:false}}}}).automaticIntercept,false);
+});
