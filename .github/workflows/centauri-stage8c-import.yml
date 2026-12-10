@@ -1,15 +1,11 @@
 name: Centauri Stage 8C import and SCS acceptance
 on:
-  pull_request:
-    paths:
-      - 'ship-imports-prepared/centauri-*/**'
-      - 'ship-imports-pending/centauri-dargan-v2-2e-sf/**'
-      - 'shared/ships/centauri/centauri-lias-v2-2e-sf*.mjs'
-      - 'shared/ship-activations.json'
-      - 'tests/centauri-stage8*.test.mjs'
-      - 'scripts/centauri-stage8c-browser.mjs'
-      - 'tests/fixtures/centauri-stage8c-scs.*'
-      - '.github/workflows/centauri-stage8c-import.yml'
+  workflow_call:
+    inputs:
+      consolidated:
+        type: boolean
+        default: false
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -26,14 +22,17 @@ jobs:
         run: |
           node --input-type=module -e "import {IMPORTED_SHIP_SOURCES} from './shared/imported-ships.mjs'; import {verifyActivation} from './scripts/verify-ship-activation.mjs'; import assert from 'node:assert/strict'; const h=IMPORTED_SHIP_SOURCES.find(x=>x.id==='centauri-lias-v2-2e-sf'); assert.ok(h?.automaticCombatReady); assert.deepEqual(await verifyActivation(h),[]);"
           # The Dargan is now registered; never re-import its historical pending bundle.
-          node --test tests/dargan-release.test.mjs
-          node --test tests/centauri-stage8-source-candidates.test.mjs tests/centauri-stage8c-operations.test.mjs
           git diff --exit-code
+      - name: Historical candidate mechanics (manual diagnostic)
+        if: ${{ !inputs.consolidated }}
+        run: node --test tests/dargan-release.test.mjs tests/centauri-stage8-source-candidates.test.mjs tests/centauri-stage8c-operations.test.mjs
       - name: Minimal source checkout for local original-PDF import
+        if: ${{ !inputs.consolidated }}
         run: |
           mkdir -p /tmp/centauri-import
           git archive HEAD shared scripts ship-imports/ship.schema.json ship-imports-prepared package.json public/models/ships/centauri-lias.glb.gz | tar -x -C /tmp/centauri-import
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.consolidated }}
         with:
           name: centauri-import-source
           path: /tmp/centauri-import/

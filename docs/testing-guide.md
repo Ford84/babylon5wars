@@ -130,3 +130,23 @@ The fast gate uses `scripts/ci-test-dependencies.mjs` to map actual changed path
 | Unknown rules / frontend | Logged fallback, not a silent syntax-only pass |
 
 The public viewer is split into `VorchanShowcase.jsx` (selection/modal state), `ModelViewport.jsx` (WebGL lifetime, asset leases and pause/resume), `showcase-camera.js` (camera and controls), and `showcase-model-geometry.js` (orientation, centring, scale and formation). Changes to camera or geometry no longer trigger the SCS dismissal suite by themselves. Shared styles, loaders and modal lifecycle remain conservative. Existing asset orientations, viewer controls, game rules and persistence are unchanged. All tests remain available in manual full regression. This is explicit routing with direct-import detection, not a complete transitive dependency proof; uncertain new modules use the documented fallback. Candidate automated and browser verification pending.
+
+## Specialist workflow consolidation (stage 3)
+The central `Simulator regression` workflow is the only independently PR-triggered test workflow. `scripts/ci-specialists.mjs` adds specialist unit tests, unique reusable jobs and scoped browser groups to the existing domain plan. The fast validator combines unit tests into its existing deduplicated set; the consolidated gate explicitly requires the result of every selected specialist and Designer job. Manual full regression continues to run the full game/standard browser suite plus the retained unique specialist acceptance. Experimental GPU candidate generation and historical Worker parity are opt-in or run on their own implementation changes.
+
+| Affected capability | Automatic verification | Manual-only diagnostics |
+|---|---|---|
+| Chameleon / private fleet | Original focused mechanics and authenticated two-client acceptance | Full candidate/base comparison (optional baseline ref) |
+| Lias / Dargan | Their source/operations checks and SCS fixture | Historical import packaging |
+| Vorlon special capabilities | Original guided mechanics and specialist browser; specific shared fighter/repair dependencies | Independent full specialist diagnostic |
+| Planet-Cracker | Stage 4/5 rules and both registered scenario browser cases | Original complete specialist workflow |
+| AI | AI unit, journal and Worker browser regression | Extended seeded simulation matrix and maximum-fleet benchmark |
+| Worker | API/version tests on Worker code; historical comparator only for entrypoint/route topology or its harness | Legacy comparator and performance benchmark together |
+| SCS positioned text / Secundus | Original source tests and native typography/ship-specific browser cases | Independent manual checks |
+| GPU / performance | Compression candidate checks only for compression implementation changes; independent GPU-runtime and fleet-comparison browser groups | Combined/seam experiments and complete comparative diagnostics |
+| Starship Designer | Existing Designer verification, browser and workerd jobs selected once centrally | Independent complete Designer diagnostic |
+
+Ordinary ship activation changes do not launch the historical Lias/Dargan suite: the existing import gate validates actual activation and source records. Model rotations and replacement assets do not select any of these specialist jobs. Generic fighter UI and operations UI changes no longer trigger unrelated Vorlon browser acceptance; changes to the shared fighter weapon/repair/hangar code used by that specialist remain conservatively included. No original diagnostic scripts or workflows were deleted. Manual full and extended specialist diagnostics have separate purposes. Earlier descriptions of independent PR triggers are superseded by this section. Historical branch-specific push workflows, repeated builds/caches and individual test execution profiling remain stages 4–6. Candidate CI must pass before merge; no runner-minute savings are claimed without measurement.
+
+### First One acceptance
+The shared dependency planner includes FO armour, sensors, repair, terrain, hyperspace and specialist mechanics. `first-one-dimensional` is selected through `ci-specialists.mjs`, with rule and persistence tests in the central focused run and unique two-client browser acceptance in the reusable workflow. PR #279 has an explicitly requested full regression comparison at exact PR base and head revisions; this diagnostic is restricted to that release PR and does not replace the scoped consolidated gate.

@@ -1,11 +1,11 @@
 name: Secundus original SCS review
 on:
-  pull_request:
-    paths:
-      - 'public/images/secundus-live.svg'
-      - 'scripts/rebuild-secundus-live.mjs'
-      - 'tests/secundus-original-artwork.test.mjs'
-      - '.github/workflows/secundus-original-artwork.yml'
+  workflow_call:
+    inputs:
+      consolidated:
+        type: boolean
+        default: false
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,7 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: node --test tests/secundus-original-artwork.test.mjs tests/secundus-integration.test.mjs
+        if: ${{ !inputs.consolidated }}
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - name: Check the original Secundus artwork and live damage positions

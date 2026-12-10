@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {SPECIALISTS,SPECIALIST_JOBS,WORKFLOW_JOBS,MANUAL_ONLY_WORKFLOWS,specialistPlan} from '../scripts/ci-specialists.mjs';
+import {planPaths,GROUPS} from '../scripts/ci-plan.mjs';
+const workflow=name=>readFileSync(new URL('../.github/workflows/'+name+'.yml',import.meta.url),'utf8');
+test('all specialist unit dependencies exist and all called workflows are gated',()=>{
+ const gate=workflow('regression');
+ assert.deepEqual(Object.keys(WORKFLOW_JOBS),SPECIALIST_JOBS);
+ for(const s of SPECIALISTS){
+  for(const n of s.tests)assert.ok(existsSync(new URL('../tests/'+n+'.test.mjs',import.meta.url)),n);
+  if(s.group)assert.ok(GROUPS.includes(s.group),s.group);
+ }
+ for(const [id,name] of Object.entries(WORKFLOW_JOBS)){
+  const w=workflow(name);
+  assert.match(w,/workflow_call:/);
+  assert.match(w,/workflow_dispatch:/);
+  assert.doesNotMatch(w,/^  pull_request:/m);
+  assert.ok(gate.includes('  specialist-'+id+':'));
+  assert.ok(gate.includes('uses: ./.github/workflows/'+name+'.yml'));
+  assert.ok(gate.includes("contains(fromJSON(needs.scope.outputs.specialists), '"+id+"')"));
+ }
+ assert.match(gate,/needs\["specialist-"\+id\]\.result/);
+ assert.match(gate,/DESIGNER_REQUIRED:/);
+ assert.match(gate,/uses: \.\/\.github\/workflows\/ship-designer-v1\.yml/);
+ assert.doesNotMatch(workflow('ship-designer-v1'),/^  pull_request:/m);
+ assert.doesNotMatch(workflow('ship-designer-v1'),/uses: \.\/\.github\/workflows\/ci-change-scope\.yml/);
+ for(const name of MANUAL_ONLY_WORKFLOWS){
+  assert.match(workflow(name),/workflow_dispatch:/,name);
+  assert.doesNotMatch(workflow(name),/^  pull_request:/m,name);
+ }
+});
+test('only changed specialist capabilities trigger automatic diagnostics',()=>{
+ const p=(...paths)=>specialistPlan(paths);
+ for(const path of ['shared/ship-assets.mjs','public/models/ships/example.glb.gz','shared/ship-activations.json','shared/ships/earth/example.mjs','src/FighterActions.jsx','worker/account-routes.mjs','docs/testing-guide.md']){
+  assert.deepEqual(p(path).jobs,[],path);
+  assert.deepEqual(p(path).groups,[],path);
+ }
+ assert.deepEqual(p('src/OperationsActions.jsx').jobs,['first-one-dimensional']);
+ assert.deepEqual(p('shared/dimensional-battle-controller.mjs').jobs,['first-one-dimensional']);
+ assert.ok(p('worker/dimensional-game.mjs').tests.includes('tests/dimensional-worker-persistence.test.mjs'));
+ assert.match(workflow('first-one-dimensional-acceptance'),/if:.*!inputs\.consolidated/);
+ assert.deepEqual(p('shared/chameleon-sensors.mjs').jobs,['css']);
+ assert.deepEqual(p('shared/ships/centauri/centauri-lias-v2-2e-sf.mjs').jobs,['centauri']);
+ assert.deepEqual(p('shared/vorlon-ship-petals.mjs').jobs,['vorlon']);
+ assert.deepEqual(p('src/ScsArtwork.jsx').jobs,['positioned-text']);
+ assert.deepEqual(p('public/images/secundus-live.svg').jobs,['secundus']);
+ assert.deepEqual(p('worker/index.mjs').jobs,['worker-parity']);
+ assert.deepEqual(p('src/ktx2-support.js').jobs,['gpu-compression']);
+ assert.deepEqual(p('src/ktx2-support.js').groups,['gpu-runtime']);
+ assert.deepEqual(p('scripts/stage3-fleet-performance.mjs').groups,['fleet-comparison']);
+ assert.deepEqual(p('shared/battle-ai-combat.mjs').groups,['ai']);
+ assert.deepEqual(p('shared/planet-cracker-beam.mjs').groups,['planet-cracker']);
+ assert.ok(p('worker/account-routes.mjs').tests.includes('tests/worker-ship-data-version.test.mjs'));
+ assert.ok(p('shared/chameleon-sensors.mjs').tests.includes('tests/private-fleet.test.mjs'));
+});
+test('mixed specialist changes union tests and browser groups without duplicated work',()=>{
+ const paths=['shared/chameleon-sensors.mjs','shared/vorlon-ship-petals.mjs','shared/battle-ai-combat.mjs','shared/planet-cracker-beam.mjs'];
+ const p=planPaths(paths);
+ assert.equal(p.mode,'fast');
+ assert.deepEqual(p.groups,['ai','planet-cracker']);
+ assert.deepEqual(p.specialists.jobs,['css','vorlon']);
+ assert.equal(p.specialists.tests.length,new Set(p.specialists.tests).size);
+ assert.deepEqual(p.specialists.tests,[...new Set(paths.flatMap(path=>specialistPlan([path]).tests))].sort());
+});
+test('full comparisons, native typography and extended AI diagnostics are preserved',()=>{
+ const css=workflow('css-final-diagnostics');
+ assert.match(css,/full-game:\n\s+if:.*!inputs\.consolidated/);
+ assert.match(css,/main-baseline:\n\s+if:.*!inputs\.consolidated/);
+ assert.match(css,/node scripts\/css-final-browser\.mjs/);
+ assert.match(workflow('ai-integration'),/Extended seeded simulation matrix/);
+ assert.match(workflow('ai-integration'),/Maximum fleet benchmark/);
+ assert.match(workflow('worker-route-parity'),/B5W_COMPARE_LEGACY=1/);
+ assert.match(workflow('worker-route-parity'),/stage3-worker-performance\.mjs/);
+ assert.match(workflow('scs-positioned-text'),/scs-positioned-text-browser\.mjs --chrome/);
+ assert.match(workflow('scs-positioned-text'),/scs-positioned-text-browser\.mjs --webkit/);
+ assert.match(workflow('secundus-original-artwork'),/--ship=centauri-secundus-v2-2e-sf --sheet-only/);
+ const full=planPaths([],{forceFull:true});
+ assert.ok(full.specialists.jobs.includes('css')&&full.specialists.jobs.includes('vorlon')&&full.specialists.jobs.includes('first-one-dimensional'));
+ assert.ok(!full.specialists.jobs.includes('gpu-compression'));
+ assert.ok(full.designer);
+});

@@ -5466,7 +5466,20 @@
   "modelUrl": "/models/ships/centauri-dargan.glb.gz",
   "modelFormat": "glb-gzip",
   "reuseModel": true,
-  "modelConfig": {"mapSize":14,"previewSize":28,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+  "modelConfig": {
+    "mapSize": 14,
+    "previewSize": 28,
+    "mapRotation": [
+      0,
+      0,
+      0
+    ],
+    "previewRotation": [
+      0,
+      0,
+      0
+    ]
+  },
   "sourceMechanics": [
     {
       "id": "chameleon-sensor-suite",

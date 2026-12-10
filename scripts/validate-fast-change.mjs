@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {git} from './acceptance-revision.mjs';
 import {posix} from 'node:path';
 import {domainTestPlan,directImportPaths} from './ci-test-dependencies.mjs';
+import {specialistPlan} from './ci-specialists.mjs';
 const [base,route]=process.argv.slice(2);
 assert.match(base??'',/^[a-f0-9]{40}$/);
 assert.ok(['documentation','maintenance','model-import','designer','presentation','test-maintenance','gameplay','ship-import'].includes(route));
@@ -17,7 +18,9 @@ for(const path of paths){
 }
 const domainPlan=domainTestPlan(paths);
 console.log('Domain test plan: '+JSON.stringify(domainPlan));
-const related=new Set(domainPlan.tests);
+const specialists=specialistPlan(paths);
+console.log('Specialist plan: '+JSON.stringify(specialists));
+const related=new Set([...domainPlan.tests,...specialists.tests]);
 const has=p=>paths.includes(p);
 const model=route==='model-import';
 const modelFilesChanged=paths.some(p=>p.startsWith('public/models/')&&/\.(?:glb(?:\.gz)?|stl)$/.test(p));
@@ -95,26 +98,6 @@ if(changed.size){
 if(paths.some(p=>['shared/vorlon-power.mjs','shared/vorlon-modern-weapons.mjs','shared/vorlon-combat-bridge.mjs'].includes(p))){
  for(const name of ['vorlon-power-stage2','vorlon-modern-weapons','vorlon-light-cruiser-profile','vorlon-light-cruiser-battle','vorlon-destroyer-import','vorlon-destroyer-source-combat','vorlon-combat-bridge.integration','vorlon-registered-battle','vorlon-activation-blockers','vorlon-armour-stage2d','vorlon-stage1-capabilities'])related.add('tests/'+name+'.test.mjs');
 }
-// First One armour crosses damage, boarding, and specialist effect boundaries.
-if(paths.some(p=>p==='shared/advanced-armour.mjs')){
- for(const name of ['first-one-armour-completion','first-one-fighter-armour','first-one-module-separation','vorlon-armour-stage2d','vorlon-destroyer-source-combat','vorlon-activation-blockers','molecular-disruptor-combat','shock-cannon-integration','shock-cannon-rules','adaptive-armour','ship-missile-technology','ballistic-craft-impact','ballistic-integration','boarding-battle','boarding-eligibility','boarding-rules','grappling-claw-lifecycle','grappling-claw-rules','tractor-beams','battle-tractors','narn-burst-replay','guided-combat'])related.add('tests/'+name+'.test.mjs');
-}
-// FO3: exercise live targeting, ELINT and CSS privacy as well as pure policies.
-if(paths.some(p=>p==='shared/advanced-sensors.mjs')){
- for(const name of ['first-one-sensor-completion','first-one-module-separation','first-one-technology','vorlon-technology-stage2c','advanced-defences','jammers','elint','multiple-sensors','white-star-defence-integration','battle-chameleon','chameleon-sensors','chameleon-combat','chameleon-private-workflow','chameleon-interactive-research','guided-combat','ballistic-integration','ballistic-craft-impact','vorlon-destroyer-source-combat'])related.add('tests/'+name+'.test.mjs');
-}
-// FO4: repair ledger, restored-but-offline consumers, and separate structure repair.
-if(paths.some(p=>['shared/self-repair.mjs','shared/structure-self-repair.mjs','shared/battle-structure-repair.mjs','shared/repair-restoration.mjs'].includes(p))){
- for(const name of ['self-repair','battle-self-repair','critical-repair','first-one-repair-completion','structure-self-repair','repair-draft','advanced-defences','multiple-sensors','command-systems','hangar-bays','vorlon-power-stage2','vorlon-destroyer-source-combat','battle-ai-specialists','guided-combat'])if(existsSync('tests/'+name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
-}
-// FO5: exercise real terrain reducers, small-craft profiles, event visibility and combat.
-if(paths.some(p=>['shared/terrain-hazards.mjs','shared/terrain-hazard-events.mjs','shared/dark-matter-battle.mjs','shared/terrain-unit-profile.mjs'].includes(p))){
- for(const name of ['first-one-environment','terrain-hazards','first-one-environment-completion','advanced-defences','gravitic-shields','battle-scenarios','guided-combat','ballistic-integration','fighter-ew','advanced-movement-integration'])if(existsSync('tests/'+name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
-}
-// FO6: current and source-backed hazard rules.
-if(paths.some(p=>['shared/hyperspace-currents.mjs','shared/hyperspace-hazards.mjs','shared/battle-hyperspace-waveforms.mjs','shared/battle-hyperspace-rapids.mjs','shared/battle-hyperspace-whirlpool.mjs','shared/hyperspace-craft-whirlpool.mjs','shared/hyperspace-map-objects.mjs','shared/hyperspace-scenario-setup.mjs'].includes(p))){
- for(const name of ['first-one-hyperspace-resistance','hyperspace-currents','hyperspace-interactions','first-one-hyperspace-hazards','hyperspace-waveform-battle','hyperspace-rapids-battle','hyperspace-whirlpool-battle','hyperspace-craft-hazards','hyperspace-scenario-setup','advanced-movement-integration','first-one-environment-completion','vorlon-destroyer-source-combat'])if(existsSync('tests/'+name+'.test.mjs'))related.add('tests/'+name+'.test.mjs');
-}
 // Explicitly edited tests always run, including mixed asset/maintenance PRs.
 for(const path of paths.filter(p=>/^tests\/[^/]+\.test\.mjs$/.test(p)&&existsSync(p)))related.add(path);
 // The asset ownership regression must actually execute on maintenance PRs.
@@ -133,7 +116,7 @@ if(has('tests/centauri-fleet-review.test.mjs')){
 for(const path of related)assert.ok(existsSync(path),'Missing planned test: '+path);
 const npm=args=>{const r=spawnSync('npm',args,{stdio:'inherit'});if(r.error)throw r.error;assert.equal(r.status,0,'npm '+args.join(' ')+' failed');};
 // Three.js geometry checks use the locked dependencies, but never launch a browser.
-if(related.has('tests/showcase-model-geometry.test.mjs')||domainPlan.unmappedUI.length)npm(['ci','--no-audit','--no-fund']);
+if(related.has('tests/showcase-model-geometry.test.mjs')||domainPlan.unmappedUI.length||specialists.tests.length)npm(['ci','--no-audit','--no-fund']);
 if(related.size)run(['--test',...related]);
 if(domainPlan.unmappedUI.length){
  console.log('Unmapped UI modules require a frontend compile: '+domainPlan.unmappedUI.join(', '));

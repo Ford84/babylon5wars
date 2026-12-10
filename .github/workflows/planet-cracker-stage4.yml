@@ -1,19 +1,5 @@
 name: Planet-Cracker Stage 4 and 5 authenticated acceptance
 on:
-  pull_request:
-    # Dedicated scenario changes only. Shared map, fleet, effects and size
-    # modules are checked by the consolidated scoped gate.
-    paths:
-      - 'shared/planet-cracker-*.mjs'
-      - 'shared/planet-killer-*.mjs'
-      - 'shared/ships/vorlon/vorlon-planet-killer-*.mjs'
-      - 'ship-imports/vorlon-planet-killer-*/**'
-      - 'src/PlanetCrackerSetup.jsx'
-      - 'src/ScenarioMapOverlay.jsx'
-      - 'scripts/planet-cracker-browser.mjs'
-      - 'tests/planet-cracker-*.test.mjs'
-      - 'tests/planet-killer-*.test.mjs'
-      - '.github/workflows/planet-cracker-stage4.yml'
   workflow_dispatch:
 permissions:
   contents: read
