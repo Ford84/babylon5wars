@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {DOMAIN_DEPENDENCIES,domainTestPlan} from '../scripts/ci-test-dependencies.mjs';
+import {planPaths} from '../scripts/ci-plan.mjs';
+const files=(...names)=>names.map(n=>'tests/'+n+'.test.mjs').sort();
+test('every explicitly mapped dependency names an existing test',()=>{
+ for(const domain of DOMAIN_DEPENDENCIES)for(const path of files(...domain.tests))
+  assert.ok(existsSync(new URL('../'+path,import.meta.url)),domain.domain+': '+path);
+});
+test('model, camera and artwork changes do not activate unrelated gameplay or dismissal',()=>{
+ for(const p of ['shared/ship-assets.mjs','src/showcase-model-geometry.js']){
+  const plan=planPaths([p]);assert.deepEqual(plan.domainPlan.tests,files('ship-assets'));
+  assert.ok(!plan.desktopScopes.includes('dismissal'));
+ }
+ assert.deepEqual(planPaths(['src/showcase-camera.js']).desktopScopes,['showcase']);
+ assert.deepEqual(planPaths(['src/showcase-camera.js']).domainPlan.tests,[]);
+ assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,['dismissal','showcase']);
+ assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,['dismissal']);
+ assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,[]);
+ assert.deepEqual(planPaths(['shared/weapon-effects.mjs']).domainPlan.tests,files('weapon-effects'));
+});
+test('rules changes select targeted dependency tests even when test filenames differ',()=>{
+ const p=path=>domainTestPlan([path]);
+ assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents'));
+ assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('weapon-targeting','fire-orders','guided-combat'));
+ assert.deepEqual(p('shared/weapon-resolution.mjs').tests,files('weapon-resolution','weapon-targeting','fire-orders','guided-combat'));
+ assert.deepEqual(p('shared/terrain-hazards.mjs').tests,files('terrain-hazards','hyperspace-currents','map-environment','movement-rules'));
+ assert.deepEqual(p('shared/battle-command-ew.mjs').tests,files('elint','close-combat-ew','weapon-targeting','guided-combat'));
+ assert.deepEqual(p('shared/fighter-orders.mjs').tests,files('fighter-combat','fighter-catalog','fire-orders','battle-dice'));
+ assert.deepEqual(p('shared/battle-command-power.mjs').tests,files('guided-combat','battle-phase-registry','vorlon-power-stage2'));
+ assert.deepEqual(p('worker/battle-persistence.mjs').tests,files('battle-persistence','automated-api','worker-smoke'));
+});
+test('mixed changes union all relevant dependencies and keep source-only imports narrow',()=>{
+ const paths=['shared/weapon-readiness.mjs','shared/terrain-hazards.mjs','src/showcase-camera.js'];
+ const expected=[...new Set(paths.flatMap(p=>domainTestPlan([p]).tests))].sort();
+ const plan=planPaths(paths);
+ assert.deepEqual(plan.domainPlan.tests,expected);
+ assert.deepEqual(plan.desktopScopes,['showcase']);
+ const hull='shared/ships/earth/example.mjs';
+ assert.deepEqual(planPaths([hull]).domainPlan.tests,[]);
+ assert.deepEqual(planPaths([hull,paths[0]]).domainPlan.tests,domainTestPlan([paths[0]]).tests);
+});
+test('unmapped runtime and UI changes have explicit conservative fallbacks',()=>{
+ const p=domainTestPlan(['shared/new-rule.mjs','src/NewInterface.jsx']);
+ assert.deepEqual(p.unmapped,['shared/new-rule.mjs']);
+ assert.deepEqual(p.unmappedUI,['src/NewInterface.jsx']);
+ assert.deepEqual(p.tests,files('battle-phase-registry','guided-combat','automated-api'));
+ assert.deepEqual(domainTestPlan(['docs/testing-guide.md']).tests,[]);
+});
