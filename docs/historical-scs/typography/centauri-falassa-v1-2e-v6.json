@@ -1,0 +1,53 @@
+{
+  "sourceSha256": "f5ba4dc0768d1b78552eff2a0a083fedd005994f6dd94e04611bd81a36676645",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "title and name/counter labels",
+      "samples": [
+        "Centauri Falassa Escort Carrier",
+        "Name:",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body datacards and hit chart",
+      "samples": [
+        "In Service: 2003",
+        "12 Light Fighters",
+        "FORWARD HITS"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "speed, turn cost and turn delay",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "3",
+        "4",
+        "6",
+        "10"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "10"
+      ]
+    }
+  ],
+  "sourceReview": "Original V6 embedded font subsets F1\u2013F5 compared to project CSS mappings and actual bundled font binaries in standalone Chromium; all five custom faces used. Original static embedded glyph shapes retained; live OCR-A actual project face. Source geometry unchanged; integrated app-specific typography gate still outstanding."
+}

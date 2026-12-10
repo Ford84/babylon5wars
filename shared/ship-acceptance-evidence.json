@@ -2563,6 +2563,18 @@
         "schematic": "4b8d565b037bad47d402a08d1c3979d0fec105b9f39d3783e28fe6b4bbaa701c",
         "editable": "9ddfc8d91a4bdc9873491d8ac2bfbd59f84a5ce84ab90e74fcfacf6504da388d"
       }
+    },
+    "centauri-falassa-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-falassa-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "f5ba4dc0768d1b78552eff2a0a083fedd005994f6dd94e04611bd81a36676645",
+      "sourceReview": "Independent source reconstruction and second visual comparison of original Variants-6 Falassa Escort Carrier, Version 1: 2E/V6, page 1. Original hash matches prior batch manifest. Reopened source PDF, compared all datacard and movement values, armour and ratings against 25 physical systems, 305 ship boxes and 18 ordinary shuttle boxes; all 31 raw groups assigned exactly once and inspected in PDF overlay. Two Tactical Lasers and eight Light Particle Beams match catalogue printed cards, including power, arming, class, damage, ranges, fire control and interception. Examined filled vector wedge endpoints/curvature; paired port and starboard beams share their respective 180-degree diagrams, forward tactical lasers use 120 degrees, mount 3 and mount 10 forward/aft half-circle. All three printed d20 tables compared against individual physical IDs, including PRIMARY redirects. The forward 14-box hangar has 12 light-fighter slots, two ordinary shuttles, launch rate 6, source-specific class restriction and printed shuttle profile. Source spelling Fallena recorded as Falenna parent (existing registered family); Uncommon; 2003, 450 CP, -3 power. Static and editable conversions from original source using pinned 1.26.7 reproduce prior static/live fingerprints; source PDF embedded subsets preserved for static path conversion. Standalone Chromium comparison with actual recovered game CSS font faces confirmed all five loaded and CDP reported custom glyph rendering (CityMedium, BadlocICG, OmniBlack, EngraversGothicBT-Regular, OCRAbyBT-Regular). Inspected rendered static and live sheets and damage overlay; title, movement values, armour numbers, section labels and damage geometry legible and aligned. Live OCR-A uses actual project face and source glyph positions; source static paths retain embedded source glyph appearance. No source PDF or font binaries distributed in runtime registration. Local source review permits trial importer transaction in isolated recovered reference tree; integrated historical typography and consolidated merge gate remain required on current branch. No production approval or deployment claimed.",
+      "recordSha256": "b01af502ecda22e1f4ebe9d6b95a3c8980028d326a9b72e420cd9ccd25f21165",
+      "assets": {
+        "schematic": "b2c6d0ae405132498ec517b23f7ae11be616b85e084a11cdb160be211ca33373",
+        "editable": "e02e955ad43b2f2da1f9e00e3b9561fb48ea27cc787003ef314d0858386cd70c"
+      }
     }
   }
 }
