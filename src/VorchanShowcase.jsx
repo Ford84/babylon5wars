@@ -14,7 +14,7 @@ import {hullProfile} from '../shared/hull-registry.mjs';
 export {SHOWCASE_MODELS};
 const showcaseRaces=SHIP_RACES.filter(r=>SHOWCASE_MODELS.some(m=>shipRaceId(m)===r.id));
 function ModelViewport({ model, paused = false, canTogglePetals = false, onTogglePetals }) {
-  const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused), zoomRef = useRef(null), resetViewRef = useRef(null);
+  const mount = useRef(null), playback = useRef(null), pausedRef = useRef(paused), zoomRef = useRef(null), cameraState = useRef({});
   useLayoutEffect(()=>{pausedRef.current=paused;playback.current?.(paused);},[paused]);
   const [status, setStatus] = useState('Loading model…');
 
@@ -40,9 +40,7 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
     const cameraMode=commonScale?'orthographic':'perspective';
     host.dataset.cameraProjection=cameraMode;
     const camera=commonScale?new THREE.OrthographicCamera(-36,36,36,-36,.1,1000):new THREE.PerspectiveCamera(38,1,.1,1000);
-    // The tactical asset convention is a canonical bow along -Z.
-    // Start on that axis, slightly elevated to reveal the grid and hull.
-    camera.position.set(...(commonScale?[0,35,-50]:[0,30,-96]));
+    camera.position.set(34, 25, 42);
     scene.add(new THREE.HemisphereLight(0xd8e7ff, 0x25213b, 2.2));
     const key = new THREE.DirectionalLight(0xffffff, 3.2);
     key.position.set(24, 40, 28);
@@ -61,22 +59,15 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
-    controls.autoRotate = false;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.2;
     controls.minDistance = 15;
     controls.maxDistance = 140;
     if(commonScale){controls.minZoom=.4;controls.maxZoom=12;}
     controls.target.set(0, 0, 0);
     const initialDistance=camera.position.distanceTo(controls.target);
-    controls.update();
-    controls.saveState();
+    if(cameraState.current[cameraMode]){const saved=cameraState.current[cameraMode];camera.position.copy(saved.position);controls.target.copy(saved.target);camera.zoom=saved.zoom;camera.updateProjectionMatrix();controls.update();}
     const reportZoom=()=>{const value=(commonScale?camera.zoom:initialDistance/camera.position.distanceTo(controls.target)).toFixed(5);if(host.dataset.cameraZoom!==value)host.dataset.cameraZoom=value;};
-    const resetView=()=>{
-      if(!alive||pausedRef.current)return;
-      // Clear pending orbit damping before restoring the exact starting view.
-      const damping=controls.enableDamping;controls.enableDamping=false;controls.update();controls.reset();controls.enableDamping=damping;
-      reportZoom();
-    };
-    resetViewRef.current=resetView;
     const zoom=factor=>{
       if(!alive||pausedRef.current)return;
       if(commonScale){camera.zoom=THREE.MathUtils.clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom);camera.updateProjectionMatrix();}
@@ -89,25 +80,6 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(Math.max(1,host.clientWidth), Math.max(1,host.clientHeight), false);
     host.replaceChildren(renderer.domElement);
-    // Labels are projected from fixed grid coordinates, not the rotating
-    // model group. They remain legible from either end and ignore pointer input.
-    const markers=[['Forward',-36],['Aft',36]].map(([label,z])=>{
-      const element=document.createElement('span');element.className='model-grid-marker '+label.toLowerCase();
-      element.textContent=label;element.dataset.gridDirection=label.toLowerCase();element.dataset.worldZ=String(z);
-      host.append(element);return {element,point:new THREE.Vector3(0,grid.position.y+.15,z)};
-    });
-    const projected=new THREE.Vector3();
-    const updateMarkers=()=>{
-      camera.updateMatrixWorld();
-      const azimuth=controls.getAzimuthalAngle().toFixed(6);if(host.dataset.cameraAzimuth!==azimuth)host.dataset.cameraAzimuth=azimuth;
-      const w=host.clientWidth,h=host.clientHeight;
-      for(const {element,point} of markers){
-        projected.copy(point).project(camera);
-        const visible=projected.z>=-1&&projected.z<=1&&Math.abs(projected.x)<=1&&Math.abs(projected.y)<=1;
-        element.hidden=!visible;
-        if(visible){element.style.left=((projected.x+1)*w/2)+'px';element.style.top=((1-projected.y)*h/2)+'px';}
-      }
-    };
 
     const resize = () => {
       // A hidden canvas has a zero-sized host. Retain its render buffer until resumed.
@@ -124,7 +96,7 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
     const animate = () => {
       frame = null;
       if (!alive || pausedRef.current) return;
-      controls.update();reportZoom();updateMarkers();
+      controls.update();reportZoom();
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     };
@@ -184,11 +156,12 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
       });
 
     return () => {
+      cameraState.current[cameraMode]={position:camera.position.clone(),target:controls.target.clone(),zoom:camera.zoom};
       alive = false;
       if(frame !== null) cancelAnimationFrame(frame);
       playback.current = null;
       observer.disconnect();
-      removeWheel();zoomRef.current=null;resetViewRef.current=null;
+      removeWheel();zoomRef.current=null;
       controls.dispose();
       group.clear();lease?.release();geometry?.dispose();tokenMaterial?.dispose();
       material.dispose();
@@ -203,7 +176,7 @@ function ModelViewport({ model, paused = false, canTogglePetals = false, onToggl
   return (
     <div className="model-viewer-wrap" data-model-paused={paused} style={paused?{visibility:'hidden',pointerEvents:'none'}:undefined} inert={paused?true:undefined}>
       <div className="model-viewer-status" aria-live="polite">{status}</div>
-      <div className="map3d-controls" role="group" aria-label="Model Zoom"><button type="button" onClick={()=>zoomRef.current?.(1/1.3)}>− Zoom Out</button><button type="button" onClick={()=>zoomRef.current?.(1.3)}>+ Zoom In</button><button type="button" onClick={()=>resetViewRef.current?.()}>Reset Forward View</button></div>
+      <div className="map3d-controls" role="group" aria-label="Model Zoom"><button type="button" onClick={()=>zoomRef.current?.(1/1.3)}>− Zoom Out</button><button type="button" onClick={()=>zoomRef.current?.(1.3)}>+ Zoom In</button></div>
       {canTogglePetals&&<button type="button" className="secondary" data-testid="model-petal-toggle" aria-pressed={model.petalPose==='open'} onClick={onTogglePetals}>{model.petalPose==='open'?'Close Petals':'Open Petals'}</button>}
       <div ref={mount} data-petal-pose={canTogglePetals?(model.petalPose??'closed'):undefined} className="model-showcase-canvas" style={paused?{display:'none'}:undefined} aria-label={`${model.label} interactive 3D preview`} />
     </div>
@@ -233,7 +206,7 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
         <h2 id="vorchan-showcase-title">3D Model Viewer</h2>
         <span>Public 3D preview</span>
       </div>
-      <p>Choose A Race, Then Inspect Its Ships, Light Combat Vessel Groups, Fighter Flights, Breaching Pod Groups And Shuttles. Models Start Bow-On. Forward And Aft Mark The Expected Orientation On The Grid. Drag To Rotate And Hold Shift While Scrolling To Zoom.</p>
+      <p>Choose A Race, Then Inspect Its Ships, Light Combat Vessel Groups, Fighter Flights, Breaching Pod Groups And Shuttles. Drag To Rotate And Hold Shift While Scrolling To Zoom.</p>
       <div className="model-showcase-controls">
         {showSelector && <><label htmlFor="model-race-choice">Race</label>
         <select id="model-race-choice" value={race} onChange={event=>changeRace(event.target.value)}>{showcaseRaces.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select>
