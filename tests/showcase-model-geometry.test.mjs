@@ -12,7 +12,13 @@ function checkModel(model){
  const material=new THREE.MeshBasicMaterial();
  const mesh=new THREE.Mesh(geometry,material);mesh.position.set(1,2,4);source.add(mesh);
  try{
-  const before=source.clone(true);
+  // Capture the original transform directly; cloning a Three.js Euler may
+  // round-trip through its quaternion and introduce signed zero.
+  const before={
+   position:source.position.toArray(),
+   rotation:source.rotation.toArray(),
+   childPosition:source.children[0].position.toArray()
+  };
   const {formation,addFormation}=createPreviewFormation(group,model);
   addGlbPreview({source,model,commonScale:true,group,formation,addFormation});
   assert.deepEqual(formation,showcaseFormation(model));
@@ -32,9 +38,9 @@ function checkModel(model){
    approx(Math.max(size.x,size.y,size.z),model.previewSize);
    assert.ok(!bounds.isEmpty());
   }
-  assert.deepEqual(source.position.toArray(),before.position.toArray());
-  assert.deepEqual(source.rotation.toArray(),before.rotation.toArray());
-  assert.deepEqual(source.children[0].position.toArray(),before.children[0].position.toArray());
+  assert.deepEqual(source.position.toArray(),before.position);
+  assert.deepEqual(source.rotation.toArray(),before.rotation);
+  assert.deepEqual(source.children[0].position.toArray(),before.childPosition);
  }finally{geometry.dispose();material.dispose();}
 }
 test('preview geometry preserves individual and flight orientation, centring and formation positions',()=>{
