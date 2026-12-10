@@ -336,6 +336,20 @@
         3.141592653589793,
         0
       ]
+    },
+    {
+      "id": "centauri-dargan",
+      "label": "Dargan Strike Cruiser",
+      "faction": "Centauri Republic",
+      "url": "/models/ships/centauri-dargan.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -525,6 +539,11 @@
       "sourceSha256": "ab978aee6a24a820473f3040bb227a79df69db8e8d2c4fa3a6903cf25e36fade",
       "previousHashes": [],
       "inputSha256": "ad1bd5ff78d2d53f42471edf4e9cd921df4b76742b1e10e93d183a8cc5fdbe4b"
+    },
+    "/models/ships/centauri-dargan.glb.gz": {
+      "sourceSha256": "1a7defa34564c6a8492247e10be91758bb3ace2c7efdf90eb510043f883e1516",
+      "previousHashes": [],
+      "inputSha256": "14d5c610f61d665e3736392cb8e1e0789ee9a29d246e74b554200b2cb86ce283"
     }
   },
   "renames": [
