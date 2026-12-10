@@ -96,6 +96,6 @@ test('every mobile category receives exactly 1.25x for Shadow and Vorlon, not hy
  assert.equal(closed.mapSize,4.375);assert.equal(open.mapSize,closed.mapSize);assert.equal(open.previewSize,closed.previewSize);
 });
 
-test('model-deferred Vorlon Strike Cruiser uses the standard cruiser category and First One multiplier',()=>{
- const h=HULL_PROFILES.find(x=>x.id==='vorlon-strike-cruiser-v1-2e-wa');assert.ok(h?.modelDeferred);const m=hullModel(h.id);assert.equal(m.format,'token');assert.equal(m.visualSizeCategory,'cruiser');assert.equal(m.mapSize,17.5);assert.equal(m.previewSize,35);
+test('Vorlon Strike Cruiser retains cruiser size despite using the single Heavy Fighter mesh',()=>{
+ const h=HULL_PROFILES.find(x=>x.id==='vorlon-strike-cruiser-v1-2e-wa');assert.equal(h?.modelDeferred,false);const m=hullModel(h.id);assert.equal(m.format,'glb-gzip');assert.equal(m.url,'/models/ships/vorlon-heavy-fighter.glb.gz');assert.equal(m.formation,undefined);assert.equal(m.visualSizeCategory,'cruiser');assert.equal(m.mapSize,17.5);assert.equal(m.previewSize,35);
 });

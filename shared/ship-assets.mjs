@@ -122,7 +122,8 @@ export function hullModel(id){
 // Visible committed pose is not a new hull or SCS.
 const OPEN_PETAL_HULL_ASSETS=Object.freeze({
  '/models/ships/vorlon-transport.glb.gz':'/models/ships/vorlon-transport-open.glb.gz',
- '/models/ships/vorlon-battle-destroyer.glb.gz':'/models/ships/vorlon-battle-destroyer-open.glb.gz'
+ '/models/ships/vorlon-battle-destroyer.glb.gz':'/models/ships/vorlon-battle-destroyer-open.glb.gz',
+ '/models/ships/vorlon-heavy-fighter.glb.gz':'/models/ships/vorlon-heavy-fighter-open.glb.gz'
 });
 export function tacticalHullModel(unit){
  const id=unit?.public_state?.libraryId;
@@ -172,8 +173,9 @@ export const REVIEWED_PREPARED_HULL_MODELS=Object.freeze({
  'vorlon-light-carrier-v2-2e-sf':'vorlon-battle-destroyer',
  'vorlon-heavy-destroyer-v1-2e-wa':'vorlon-battle-destroyer',
  'vorlon-light-cruiser-v2-2e-sf':'vorlon-light-cruiser',
- 'vorlon-heavy-carrier-v2-2e-sf':'vorlon-light-cruiser',
- 'vorlon-heavy-cruiser-v2-2e-sf':'vorlon-light-cruiser'
+ 'vorlon-heavy-carrier-v2-2e-sf':'vorlon-heavy-cruiser',
+ 'vorlon-heavy-cruiser-v2-2e-sf':'vorlon-heavy-cruiser',
+ 'vorlon-strike-cruiser-v1-2e-wa':'vorlon-heavy-fighter'
 });
 export function matchesPreparedHullModel(ship,model){
  return typeof model?.url==='string'&&model.url.startsWith('/models/ships/')&&

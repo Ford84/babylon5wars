@@ -8238,7 +8238,7 @@
     "discharge": true
   },
   "limitedDeploymentPercent": 33,
-  "modelUrl": "/models/ships/vorlon-light-cruiser.glb.gz",
+  "modelUrl": "/models/ships/vorlon-heavy-cruiser.glb.gz",
   "modelFormat": "glb-gzip",
   "modelConfig": {
     "mapSize": 17.5,

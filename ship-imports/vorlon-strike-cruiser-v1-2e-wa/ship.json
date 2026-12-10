@@ -7041,7 +7041,11 @@
     "sourceSha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10"
   },
   "scsImage": "/images/vorlon-strike-cruiser-v2-schematic.svg",
-  "modelDeferred": true,
+  "modelDeferred": false,
+  "modelUrl": "/models/ships/vorlon-heavy-fighter.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+  "reuseModel": true,
   "selectable": false,
   "automaticCombatReady": false,
   "sourceMechanics": [
