@@ -4,7 +4,7 @@ import {fighterAdaptiveState,fighterAdaptiveHit} from './fighter-advanced-defenc
 import {fighterMissileLoss} from './fighter-ammunition.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,fighterFlightData} from './fighter-catalog.mjs';
-import {advancedTrackArmour} from './vorlon-power.mjs';
+import {advancedTrackArmour} from './advanced-armour.mjs';
 import {hasFirstOneCapability} from './first-one-technology.mjs';
 export {SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,fighterFlightData};
 // Direct transcription from official Centauri Versions 2 and 3: 2E/SF PDFs.

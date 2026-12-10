@@ -1,6 +1,6 @@
 import {fighterShieldSelection} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,graviticGeneratorCritical,strongestShieldProjection,enhanceShieldSnapshot} from './gravitic-shields.mjs';
-import {sensorBypassesTechnology} from './vorlon-power.mjs';
+import {sensorBypassesTechnology} from './advanced-sensors.mjs';
 import {breachingPodProfileById} from './breaching-pod-catalog.mjs';
 import {isCombatFlyer} from './flyer-shuttle.mjs';
 // Stage 11C: common server-side defensive integration. Clear-space rules.

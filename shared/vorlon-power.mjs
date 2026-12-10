@@ -1,6 +1,9 @@
 import {reviewedPlanetKillerProfile} from './planet-killer-source-layout.mjs';
 import {petalsOpen,petalRecharge} from './vorlon-ship-petals.mjs';
-// B5W Rules Compendium PDF pp232–235. Server-owned staging helpers; no hull activation.
+// B5W Rules Compendium PDF pp234–235. Server-owned Vorlon staging helpers; no hull activation.
+// Legacy exports retained for existing consumers; new universal callers use their own modules.
+export {advancedArmourPolicy,attachmentBlocked,advancedTrackArmour,advancedEMImmune} from './advanced-armour.mjs';
+export {advancedSensorPolicy,sensorBypassesTechnology} from './advanced-sensors.mjs';
 import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
 const assert=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
@@ -154,18 +157,7 @@ export function vorlonAutonomy({initiative,thrust,sensors,shield,hangarDuration}
  return {initiative:initiative-2,thrust:Math.floor(thrust*.75),sensors:Math.max(0,sensors-2),shield:Math.max(0,shield-1),hangarDuration:hangarDuration*2,maxJumpTurns:1};
 }
 
-export function advancedArmourPolicy({advanced=false,firstOneWeapon=false,category,permanent,adaptive=0,ordinaryPermanent=permanent,ignoresArmour=false,erodesArmour=false}){
- assert([permanent,adaptive,ordinaryPermanent].every(int),'Invalid armour values');
- if(!advanced||firstOneWeapon)return {effective:ordinaryPermanent+adaptive,allowEM:true,allowErosion:erodesArmour,allowAttachment:true};
- let p=ordinaryPermanent;if(category==='plasma'||erodesArmour)p=permanent;
- if(category==='matter')p=Math.max(0,permanent-2);
- if(category==='electromagnetic'&&ignoresArmour)p=Math.ceil(permanent/2);
- return {effective:p+adaptive+(category==='ballistic'?2:0),allowEM:false,allowErosion:false,allowAttachment:false};
-}
 
-export function advancedSensorPolicy({advanced=false,defenceFirstOne=false}){
- const bypass=advanced&&!defenceFirstOne;return {bypassMasking:bypass,bypassDefensiveElint:bypass,immuneElintDisruption:bypass,bypassShieldHitModifier:bypass,bypassPassiveDefenceModifier:bypass,ignoreDefensiveEW:false,ignoreShieldAbsorption:false,ignoreDefensiveFire:false};
-}
 
  // Source: Rules Compendium PDF pp234–235. Charge ledger is private.
 export function vorlonAutonomous(hull,trial){
@@ -221,14 +213,6 @@ export function vorlonRepairCondition(hull,trial,turn){
  return {...trial.condition,vorlonRepairModifiers:{turn,shutdown:trial.vorlonPower?.turn===turn&&trial.vorlonPower.shutdown===true,autonomous:vorlonAutonomous(hull,trial)}};
 }
 
- // Explicit sheet-backed capabilities. Hybrid ships are not First Ones unless
- // separately verified as such, even when they possess advanced armour.
-export function sensorBypassesTechnology(shooterProfile,defenceProfile){
- return hasFirstOneCapability(shooterProfile,'advancedSensors')&&!isFirstOneTechnology(defenceProfile);
-}
-export function attachmentBlocked(targetProfile,sourceProfile){
- return hasFirstOneCapability(targetProfile,'advancedArmour')&&!isFirstOneTechnology(sourceProfile);
-}
 export function attachmentSectionsDestroyed(mount,sections){
  const attached=mount.attachedSections??[mount.section];
  return attached.every(section=>sections.includes(section));
@@ -247,18 +231,6 @@ export function payVorlonJump(hull,trial,turn){
 export const jumpPointRange=hull=>isCapacitorHull(hull)?12:4;
 export const jumpPointMayMaintain=(hull,trial,turn,activeTurn)=>isCapacitorHull(hull)?!vorlonAutonomous(hull,trial):turn<activeTurn+3;
 
- // Shared per-track armour boundary. Weapon class is server-owned.
-export function advancedTrackArmour({advanced,firstOneWeapon,category,permanent,ordinaryPermanent,adaptive,alreadyPaid,erodesArmour,ignoresArmour}){
- if(alreadyPaid)return {armour:0,adaptive:0,allowErosion:!(advanced&&!firstOneWeapon)&&erodesArmour};
- const result=advancedArmourPolicy({advanced,firstOneWeapon,category,permanent,ordinaryPermanent,adaptive,erodesArmour,ignoresArmour});
- return {armour:result.effective-adaptive,adaptive,allowErosion:result.allowErosion};
-}
-
- // Compendium PDF p232: only secondary effects of younger-race EM weapons
- // are ignored. First Ones weapons and direct damage retain their usual rules.
-export function advancedEMImmune(targetProfile,sourceProfile){
- return hasFirstOneCapability(targetProfile,'advancedArmour')&&!isFirstOneTechnology(sourceProfile);
-}
 // Whole-turn hangar services use the existing multiplicative slow count.
 // Launch/recovery throughput is a separate operation; do not silently halve it.
 export function vorlonHangarSlow(hull,trial,slow=0){

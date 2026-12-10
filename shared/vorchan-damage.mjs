@@ -1,6 +1,6 @@
 import {petalArmour} from './vorlon-ship-petals.mjs';
 import {modernDamageProfile,rollModernDamage} from './vorlon-modern-weapons.mjs';
-import {advancedTrackArmour} from './vorlon-power.mjs';
+import {advancedTrackArmour} from './advanced-armour.mjs';
 import {hasFirstOneCapability,isFirstOneWeapon,weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {attachmentSectionsDestroyed} from './vorlon-power.mjs';
 import {isStarbase,baseSections,baseBearingSections,systemDamageCapacity,baseDestroyedSections,reconcileBaseReactorDestruction} from './starbase-rules.mjs';

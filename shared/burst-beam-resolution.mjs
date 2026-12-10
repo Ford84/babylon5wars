@@ -1,5 +1,5 @@
 import {graviticShieldConfig} from './gravitic-shields.mjs';
-import {advancedEMImmune} from './vorlon-power.mjs';
+import {advancedEMImmune} from './advanced-armour.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
 // AoG 2E Compendium PDF pp87–88; Kitchen Sink 8.6.2.
 import {hullProfile} from './hull-registry.mjs';

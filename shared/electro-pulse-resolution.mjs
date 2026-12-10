@@ -1,4 +1,4 @@
-import {advancedEMImmune} from './vorlon-power.mjs';
+import {advancedEMImmune} from './advanced-armour.mjs';
 // Compendium Electro-Pulse Gun; Kitchen Sink 8.6.1 and 7.4.5.
 // Serializable server-side subprocedure. Only the firing player chooses a
 // surviving fighter after normal ship fire; no damage or premature dropout.
