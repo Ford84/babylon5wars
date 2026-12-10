@@ -2,6 +2,7 @@ import {apparentAdaptiveArmour,recordCSSAdaptiveExposures} from './chameleon-def
 // Restricted CSS grouped-fire orchestration. Authoritative input only.
 import {rollDice} from './dice.mjs';
 import {recordHarmHit,recordChaffHit} from './ship-missile-technology.mjs';
+import {replayCSSPiercingMissile} from './chameleon-piercing-missile.mjs';
 import {cssOf,chameleonCombatTarget} from './chameleon-combat.mjs';
 import {combatFlyerTargeting,prepareCombatFlyerShipAttack,flyerAttackId} from './flyer-fire.mjs';
 import {chameleonDisguised,commitApparentDamage} from './chameleon-sensors.mjs';
@@ -34,7 +35,7 @@ function diceTape(die,turn){
   if(index>=0){taken.add(index);return tape[index].value;}
   return rollDice(die,sides,1,{privateTo:target.owner_id,unitId:target.id,label:'Private CSS Adjudication'})[0];
  };
- return {tape,visible,hidden};
+ return {tape,visible,hidden,used};
 }
 function choose(p,target,privateTrack){
  const key={system:'systemChoice',hitChart:'sideChoice'}[p.choiceType??p.type];
@@ -72,7 +73,7 @@ function resolveFighter(preview,state,groups,target,privateTrack,{interactive=fa
  }
  return {state:current,trace,exposures};
 }
-const makeBallisticVolley=(salvo,index,die)=>salvo.missileType==='X'?{harmRoll:die(6)}:salvo.missileType==='C'?{}:({...rollBallisticDamage({salvo,hitIndex:index+1,die,damageLoss:salvo.damageLoss??0}),locationRoll:die(20),primaryRoll:die(20)});
+const makeBallisticVolley=(salvo,index,die)=>salvo.missileType==='X'?{harmRoll:die(6)}:['C','P'].includes(salvo.missileType)?{}:({...rollBallisticDamage({salvo,hitIndex:index+1,die,damageLoss:salvo.damageLoss??0}),locationRoll:die(20),primaryRoll:die(20)});
 function makeFighterGroup(weapon,index,die){
  const locationRoll=die(20),primaryRoll=die(20);
  return {hitIndex:index+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,die),locationRoll,primaryRoll}))};
@@ -82,6 +83,7 @@ function makeFighterGroup(weapon,index,die){
 export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
  if(!['ballistic','fighter'].includes(kind))fail('Unknown CSS grouped tier');
  const states=initialTargets(targets),port=diceTape(die,turn),prepared=[],readyFlights=new Map();
+ const publicDamage=kind==='ballistic'&&entries.some(e=>e.args.salvo.missileType==='P')?Object.fromEntries(targets.map(u=>[u.id,clone(cssActive(u)?states[u.id].css.apparentDamage:states[u.id].real)])):null;
  for(const [index,e] of entries.entries()){
   const target=targets.find(u=>u.id===e.target.id);
   if(!target||target.owner_id!==e.target.owner_id)fail('Missing authoritative grouped target');
@@ -135,23 +137,53 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
    readyFlights.set(source.id,update);
   }
   groups??=Array.from({length:apparent.result.hits},(_,i)=>make(i,port.visible({...context,label:kind==='ballistic'?'Ballistic Damage':'Fighter Weapon Damage'})));
-  prepared.push({id,target,source,actual,apparent,groups,make,start:port.tape.length,update,individual:!!e.flyer});
+  // Prepare the apparent piercing location stream in chronological order,
+  // before hidden hits borrow later public dice. Earlier public damage is
+  // replayed through the same reducer, so destroyed sections are respected.
+  let piercingPublicJournal;
+  if(publicDamage){
+   const state=publicDamage[target.id];
+   if(apparent.salvo.missileType==='P'){
+    piercingPublicJournal={dice:[]};
+    const result=replayCSSPiercingMissile({attack:apparent,state,libraryId:cssActive(target)?cssOf(target).disguiseHullId:t(target).libraryId,turn,adaptiveArmour:cssActive(target)?apparentAdaptiveArmour(cssOf(target)):t(target).advancedSystems?.adaptiveArmour??null,journal:piercingPublicJournal,draw:port.visible({...context,label:'Piercing Missile Hit Location'})});
+    publicDamage[target.id]=result.state;
+   }else publicDamage[target.id]=resolveBallistic(apparent,state,groups,target,turn,false).state;
+  }
+  prepared.push({id,target,source,actual,apparent,groups,make,start:port.tape.length,update,individual:!!e.flyer,...(piercingPublicJournal?{piercingPublicJournal}: {})});
  }
  const attacks=prepared.map(p=>{
   const shared=Math.min(p.groups.length,p.actual.result.hits),realGroups=p.groups.slice(0,shared).map(clone);
   const hidden=port.hidden(p.target,p.start);
   for(let i=shared;i<p.actual.result.hits;i++)realGroups.push(p.make(i,hidden));
   const {make,start,...record}=p;
-  return {...record,realGroups};
+  return {...record,realGroups,...(p.piercingPublicJournal?{hiddenStart:start,piercingPrivateJournal:{dice:[]}}:{})};
  });
- return {kind,turn,states,attacks,publicTape:port.tape,privateChoices:{}};
+ return {kind,turn,states,attacks,publicTape:port.tape,privateChoices:{},...(publicDamage?{hiddenUsed:Object.fromEntries([...port.used].map(([id,used])=>[id,[...used]]))}:{})};
 }
-// Replay from a serializable, immutable tier; no dice are generated here.
-export function replayCSSGroupedTier(tier,{interactivePrivate=false}={}){
+// Replay from a serializable tier. Only new private piercing location rolls
+// need the server dice port; recorded journals survive private decisions.
+export function replayCSSGroupedTier(tier,{interactivePrivate=false,die=null}={}){
  const {kind,turn}=tier,states=clone(tier.states),publicResults=[],privateResults=[],flightUpdates=[],craftUpdates=[];
  for(const p of tier.attacks){
   const row=states[p.target.id],disguise=cssActive(p.target),realGroups=p.realGroups;
-  const replay=(a,state,groups,privateTrack)=>kind==='ballistic'?resolveBallistic(a,state,groups,p.target,turn,privateTrack,{interactive:interactivePrivate,choicesByGroup:privateTrack?(tier.privateChoices[p.id]??{}):{}}):resolveFighter(a.preview,state,groups,p.target,privateTrack,{interactive:interactivePrivate,choicesByGroup:privateTrack?(tier.privateChoices[p.id]??{}):{}});
+  const replay=(a,state,groups,privateTrack)=>{
+   if(kind==='ballistic'&&a.salvo.missileType==='P'){
+    const journal=privateTrack?p.piercingPrivateJournal:p.piercingPublicJournal;
+    if(!journal)fail('Missing piercing missile journal');
+    const draw=privateTrack?sides=>{
+     const shared=p.piercingPublicJournal.dice[journal.dice.length];
+     if(shared?.sides===sides)return shared.value;
+     const used=new Set(tier.hiddenUsed?.[p.target.id]??[]);
+     const index=tier.publicTape.findIndex((d,i)=>i>=p.hiddenStart&&!used.has(i)&&d.sides===sides);
+     if(index>=0){used.add(index);(tier.hiddenUsed??={})[p.target.id]=[...used];return tier.publicTape[index].value;}
+     if(!die)fail('Missing private piercing dice port');
+     return rollDice(die,sides,1,{privateTo:p.target.owner_id,unitId:p.target.id,label:'Private CSS Piercing Location'})[0];
+    }:null;
+    return replayCSSPiercingMissile({attack:a,state,libraryId:privateTrack||!disguise?t(p.target).libraryId:cssOf(p.target).disguiseHullId,turn,adaptiveArmour:privateTrack||!disguise?t(p.target).advancedSystems?.adaptiveArmour??null:apparentAdaptiveArmour(cssOf(p.target)),journal,draw,choicesByGroup:privateTrack?(tier.privateChoices[p.id]??{}):{},preferences:privateTrack?cssOf(p.target).defenderPreferences??[]:[],interactive:interactivePrivate&&privateTrack});
+   }
+   const options={interactive:interactivePrivate,choicesByGroup:privateTrack?(tier.privateChoices[p.id]??{}):{}};
+   return kind==='ballistic'?resolveBallistic(a,state,groups,p.target,turn,privateTrack,options):resolveFighter(a.preview,state,groups,p.target,privateTrack,options);
+  };
   let apparent;
   if(disguise){
    apparent=replay(p.apparent,row.css.apparentDamage,p.groups,false);
@@ -167,10 +199,10 @@ export function replayCSSGroupedTier(tier,{interactivePrivate=false}={}){
   }
   const salvoId=kind==='ballistic'?p.apparent.salvo.publicCSSId:undefined;
   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber??p.apparent.result.chanceToHit,...(salvoId?{salvoId,...(p.apparent.result.hits>0&&p.apparent.salvo.missileType?{missileType:p.apparent.salvo.missileType}:{})}:{}),trace:apparent.trace});
-  if(disguise)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:p.actual.result.hits,targetNumber:p.actual.preview.targetNumber??p.actual.result.chanceToHit,groups:realGroups,...(kind==='ballistic'&&p.actual.result.hits>0&&p.actual.salvo.missileType?{missileType:p.actual.salvo.missileType}:{}),trace:real.trace});
+  if(disguise)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:p.actual.result.hits,targetNumber:p.actual.preview.targetNumber??p.actual.result.chanceToHit,groups:realGroups,...(p.piercingPrivateJournal?{piercingDice:clone(p.piercingPrivateJournal.dice)}:{}),...(kind==='ballistic'&&p.actual.result.hits>0&&p.actual.salvo.missileType?{missileType:p.actual.salvo.missileType}:{}),trace:real.trace});
   row.exposures??=[];row.exposures.push(...(real.exposures??[]).map((e,i)=>({...e,attackId:p.id+'-'+i})));
   if(p.update)(p.individual?craftUpdates:flightUpdates).push(p.update);
  }
  return {states,publicResults,privateResults,flightUpdates,craftUpdates,publicTape:clone(tier.publicTape)};
 }
-export function resolveCSSGroupedTier(args,die){return replayCSSGroupedTier(prepareCSSGroupedTier(args,die));}
+export function resolveCSSGroupedTier(args,die){return replayCSSGroupedTier(prepareCSSGroupedTier(args,die),{die});}

@@ -25,8 +25,8 @@ const members=[{user_id:'p1',role:'host'},{user_id:'p2',role:'player'}];
 const trial=u=>u.private_state.trial;
 function fresh(t,options={}){
  setClientBattleHulls([real]);t.after(()=>setClientBattleHulls());
- const {fighters=false,fleet=false,pods=false,assault=false,missiles=false,...battleOptions}=options;
- const mk=(uid,owner,h,q,r,facing)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:h.id===id&&fighters?{'centauri-rutarian-v2-2e-sf':2}:{},...(pods&&uid==='a'?{boarding:{shuttles:1}}:{}),...(assault&&uid==='a'?{combatFlyers:1}:{}),...(missiles&&uid==='a'?{missileLoadout:{w_07:{B:1,H:2,F:1},w_08:{A:2,L:1}}}:{})}}});
+ const {fighters=false,fleet=false,pods=false,assault=false,missiles=false,piercing=false,...battleOptions}=options;
+ const mk=(uid,owner,h,q,r,facing)=>({id:uid,game_id:'g',owner_id:owner,label:h.name,q,r,facing,private_state:{trial:{...newVorchanTrialState(uid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:h.id===id&&fighters?{'centauri-rutarian-v2-2e-sf':2}:{},...(pods&&uid==='a'?{boarding:{shuttles:1}}:{}),...(assault&&uid==='a'?{combatFlyers:1}:{}),...(missiles&&uid==='a'?{missileLoadout:{w_07:piercing?{P:1,F:1}:{B:1,H:2,F:1},w_08:{A:2,L:1}}}:{})}}});
  const rows=[mk('a','p1',assault?hullProfile('centauri-decurion-v2-2e-sf'):missiles?hullProfile('earth-olympus-v3-2e-sf'):fake,3,14,0),mk('b','p2',real,9,8,3),...(fleet?[mk('c','p1',fake,2,14,0),mk('d','p2',fake,10,8,3)]:[])];
  const game={id:'g',status:'setup',turn:1,revision:0},catalogue=[getBuiltinShip(fake.id)],command={shipId:'b',expectedRevision:0,disguiseHullId:fake.id,preferences:['sensors']};
  assert.equal(cssOwnerProgramming(rows,'p1',hullProfile,catalogue).length,0);
@@ -491,4 +491,40 @@ test('reviewed Olympus magazines launch direct warheads privately and reveal the
  assert.ok(impact);assert.deepEqual(impact.attacks.filter(x=>x.hits>0).map(x=>x.missileType).sort(),['H','L']);
  assert.ok(impact.attacks.every(x=>/^salvo-/.test(x.salvoId)));
  const d=trial(s.ships.find(u=>u.id==='b'));assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
+});
+
+test('reviewed Olympus launches piercing missile against actual Dargan through private commands',t=>{
+ let s=fresh(t,{operations:true,fleet:true,missiles:true,piercing:true}),n=0,launched=false,seen=[],location=0;
+ for(let i=0;i<170&&s.turn===1&&s.status==='active';i++){
+  const p=requiredActors(s)[0],v=cssResearchView(s,p),own=s.ships.filter(u=>u.owner_id===p&&!u.withdrawn&&!effectiveCondition(trial(u),s.turn).shipDestroyed),ship=own.find(u=>!s.unitPhaseLocks?.[u.id])??own[0];
+  let cmd,die=(sides,ctx={})=>sides===20&&/Location/i.test(ctx.label??'')?1+(location++%20):1;
+  if(v.privatePhase){assert.equal(cssResearchView(s,p==='p1'?'p2':'p1').privatePhase,undefined);cmd={type:'private-phase-complete',taskId:v.privatePhase.id,value:v.privatePhase.choices[0]};s=JSON.parse(JSON.stringify(s));}
+  else if(v.damageChoice)cmd={type:'damage-choice',attackId:v.damageChoice.attackId,value:v.damageChoice.choices[0]};
+  else switch(s.phase){
+   case 'power':cmd={type:'power',shipId:ship.id};break;
+   case 'initiative':cmd={type:'initiative',unitId:own.find(u=>trial(u).initiative?.turn!==s.turn).id};die=()=>++n;break;
+   case 'ballistic_launch':{
+    const a=v.ballisticOptions.find(o=>o.shipId==='a'&&o.mountId==='w_07'),target=a?.targets.find(t=>t.id==='b');
+    assert.ok(target?.missileChoices.some(x=>x.code==='P'));assert.equal(target.label,fake.name);
+    cmd={type:'ballistic-launch',shipId:'a',orders:[{mountId:'w_07',salvos:[{targetId:'b',count:1,mode:'normal',missileType:'P'}]}]};launched=true;break;
+   }
+   case 'ew_commit':cmd={type:'ew',shipId:ship.id,...(ship.id==='a'?{offensive:{b:4}}:{})};break;
+   case 'jump_formation':cmd={type:'jump',shipId:ship.id,open:false};break;
+   case 'movement':cmd={type:'movement-done'};break;
+   case 'fire_commit':cmd={type:'fire',shipId:ship.id,fire:{shots:[]}};break;
+   case 'fire_resolution':cmd={type:'defence',assignments:[],directions:Object.fromEntries(v.researchDefence.directions.map(x=>[x.id,x.choices[0]])),ballisticAssignments:[],ballisticDirections:Object.fromEntries(v.researchDefence.ballisticIncoming.filter(x=>x.requiresAspect).map(x=>[x.id,x.aspectChoices[0]]))};break;
+   case 'vortex_closure':cmd={type:'vortex',shipId:ship.id,maintain:false};break;
+   case 'hangar':cmd={type:'hangar',shipId:ship.id};break;
+   default:assert.fail('Unexpected '+s.phase);
+  }
+  s=act(s,p,cmd,die);seen.push(...cssPublicEvents(s.journal));
+  if(cmd.type==='ballistic-launch'){
+   assert.equal(cssResearchView(s,'p1').ballisticSalvos[0].missileType,'P');
+   assert.equal(cssResearchView(s,'p2').ballisticSalvos[0].missileType,undefined);
+  }
+ }
+ assert.equal(s.turn,2);assert.ok(launched);
+ const attack=seen.find(e=>e.type==='css_grouped_fire'&&e.kind==='ballistic'&&e.attacks.some(a=>a.missileType==='P'));
+ assert.ok(attack);const d=trial(s.ships.find(u=>u.id==='b'));
+ assert.ok(marked(d.condition.damage)>0);assert.ok(marked(d.chameleon.apparentDamage)>0);
 });

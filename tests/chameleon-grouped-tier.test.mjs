@@ -220,7 +220,7 @@ test('standard warheads share the existing damage profile and retain secrecy on 
   const launch=commitBallisticLaunch({state:newBallisticLauncher({profile,loadout:{[code]:2}}),profile,turn:1,source,mountId:'rack-secret',orders:[order],targets:[target],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
   assert.equal(launch.state.missileCounts[code],1);
   const salvo={...launch.salvos[0],publicCSSId:'salvo-1-1'},args={salvo,source,target,units:ships,turn:1};
-  assert.ok(cssBallisticOrderSupported(profile.id,order));assert.equal(cssBallisticOrderSupported(profile.id,{...order,missileType:'P'}),false);
+  assert.ok(cssBallisticOrderSupported(profile.id,order));assert.equal(cssBallisticOrderSupported(profile.id,{...order,missileType:'F'}),false);
   const hiddenRoll=Array.from({length:20},(_,i)=>i+1).find(v=>{const r=compareBallisticShipCSS(args,v);return r.actual.result.hits>r.apparent.result.hits;});
   assert.ok(hiddenRoll);
   const r=resolveCSSGroupedTier({kind:'ballistic',entries:[{target,args}],targets:[target],turn:1},dice(hiddenRoll,[]));
@@ -252,3 +252,65 @@ test('standard warheads share the existing damage profile and retain secrecy on 
  assert.equal(cssBallisticSalvoView(salvo,0).missileType,undefined);
  }
  });
+
+import {advancePiercingMissile} from '../shared/ballistic-piercing.mjs';
+test('CSS piercing uses the canonical reducer, with real and apparent location journals and no standard volleys',()=>{
+ const {source,target,ships}=setup(),profile=shipBallisticProfile('class-s-missile-rack');
+ source.private_state.trial.ewAllocation.offensive.b=8;
+ const order={targetId:'b',count:1,mode:'normal',missileType:'P'};
+ assert.equal(cssBallisticOrderSupported(profile.id,order),true);
+ const launch=commitBallisticLaunch({state:newBallisticLauncher({profile,loadout:{P:1}}),profile,turn:1,source,mountId:'rack-secret',orders:[order],targets:[target],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+ const salvo={...launch.salvos[0],publicCSSId:'salvo-1-1'},args={salvo,source,target,units:ships,turn:1};
+ const input={kind:'ballistic',entries:[{target,args}],targets:[target],turn:1};
+ const seen=[];let n=0;const die=(sides,ctx={})=>{const value=n++===0?1:1+(n-2)%sides;seen.push({sides,ctx,value});return value;};
+ let tier=prepareCSSGroupedTier(input,die),r=replayCSSGroupedTier(tier,{die,interactivePrivate:true});
+ const tape=structuredClone(tier.publicTape);
+ for(let i=0;r.pending&&i<32;i++){
+  const p=r.pending;
+  tier=JSON.parse(JSON.stringify(tier));
+  const choices=tier.privateChoices[p.attackId]??={};
+  (choices[p.group]??={})[p.key]=p.choices[0];
+  r=replayCSSGroupedTier(tier,{die,interactivePrivate:true});
+ }
+ assert.equal(r.pending,undefined);
+ assert.equal(r.publicResults[0].hits,1);assert.equal(r.privateResults[0].hits,1);
+ assert.deepEqual(tier.attacks[0].groups,[{}]);
+ assert.deepEqual(tier.publicTape,tape);
+ assert.ok(marked(r.states.b.real)>0);assert.ok(marked(r.states.b.css.apparentDamage)>0);
+ assert.ok(tier.attacks[0].piercingPublicJournal.dice.length>0);
+ // Compare each track against the ordinary piercing damage reducer using its
+ // recorded dice and independent defender decisions (no second damage rules).
+ const ordinary=(a,state,libraryId,values)=>{
+  const choices={},extras=[];let result;
+  for(let attempt=0;attempt<32;attempt++){
+   let cursor=0;
+   result=advancePiercingMissile({...a,piercingExtras:extras},{...state,libraryId:state.libraryId??libraryId},{choices,die:()=>values[cursor++].value,turn:1});
+   if(result.complete){if(!Object.hasOwn(state,'libraryId'))delete result.state.libraryId;return result.state;}
+   const p=result.pending;
+   if(p.choiceType==='piercingRemainder')extras.push(p.choices[0]);
+   else (choices[p.hitIndex]??={})[p.choiceType==='system'?'systemChoice':'sideChoice']=p.choices[0];
+  }
+  assert.fail('Unresolved canonical piercing choice');
+ };
+ const p=tier.attacks[0];
+ assert.deepEqual(r.states.b.real,ordinary(p.actual,tier.states.b.real,capital.id,p.piercingPrivateJournal.dice));
+ assert.deepEqual(r.states.b.css.apparentDamage,ordinary(p.apparent,tier.states.b.css.apparentDamage,LIB.id,p.piercingPublicJournal.dice));
+ const publicEvent=cssPublicEvents([{type:'css_grouped_fire',kind:'ballistic',turn:1,phase:'fire_resolution',attacks:r.publicResults}]);
+ assert.equal(publicEvent[0].attacks[0].missileType,'P');
+ assert.ok(!JSON.stringify(publicEvent).includes('piercingDice'));
+ assert.deepEqual(replayCSSGroupedTier(JSON.parse(JSON.stringify(tier)),{interactivePrivate:true}).publicResults,r.publicResults);
+});
+test('CSS piercing hidden-only hit does not disclose the warhead or location dice',()=>{
+ const {source,target,ships}=setup(),profile=shipBallisticProfile('class-s-missile-rack');
+ source.private_state.trial.ewAllocation.offensive.b=8;
+ const launch=commitBallisticLaunch({state:newBallisticLauncher({profile,loadout:{P:1}}),profile,turn:1,source,mountId:'rack-secret',orders:[{targetId:'b',count:1,mode:'normal',missileType:'P'}],targets:[target],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+ const salvo={...launch.salvos[0],publicCSSId:'salvo-1-1'},args={salvo,source,target,units:ships,turn:1};
+ const roll=Array.from({length:20},(_,i)=>i+1).find(v=>{const p=compareBallisticShipCSS(args,v);return p.actual.result.hits>p.apparent.result.hits;});
+ assert.ok(roll);const seen=[];let n=0;
+ const die=(sides,ctx={})=>{const value=n++===0?roll:1+(n-2)%sides;seen.push({sides,ctx,value});return value;};
+ const r=resolveCSSGroupedTier({kind:'ballistic',entries:[{target,args}],targets:[target],turn:1},die);
+ assert.equal(r.publicResults[0].hits,0);assert.equal(r.publicResults[0].missileType,undefined);
+ assert.equal(r.privateResults[0].missileType,'P');assert.equal(r.publicTape.length,1);
+ assert.equal(marked(r.states.b.css.apparentDamage),0);assert.ok(marked(r.states.b.real)>0);
+ assert.ok(seen.slice(1).every(x=>x.ctx.privateTo==='p2'));
+});

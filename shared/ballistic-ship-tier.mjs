@@ -185,7 +185,7 @@ function resolveCSSBallisticTier(s,units,die){
  let r;
  if(s.cssInteractiveResearch===2){
   s.cssGroupedTier??=prepareCSSGroupedTier(args,die);
-  r=replayCSSGroupedTier(s.cssGroupedTier,{interactivePrivate:true});
+  r=replayCSSGroupedTier(s.cssGroupedTier,{interactivePrivate:true,die});
   if(r.pending){queueCSSGroupedDamage(s,r.pending);return false;}
   delete s.cssGroupedTier;
  }else r=resolveCSSGroupedTier(args,die);
