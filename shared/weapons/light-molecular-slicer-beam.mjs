@@ -68,10 +68,8 @@ export default {
     "sourceReviewed": true,
     "registeredForShipFire": false,
     "readyForCombat": false,
-    "blockedBy": [
-      "Shadow Stage 4 integrated acceptance"
-    ],
-    "notes": "Staged until complete adapter and consolidated merge gate."
+    "blockedBy": [],
+    "notes": "Core weapon adapters implemented on disabled Shadow development branch; consolidated merge gate and source hull battle acceptance outstanding."
   }
 };
 export const behaviours=['variable-charge'];

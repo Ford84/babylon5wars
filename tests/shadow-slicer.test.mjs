@@ -10,3 +10,5 @@ test("ordered split and unique identity",()=>{const s=slicerSegments([a(4,3),a(1
 test("overspend, duplicate and defensive rejection",()=>{throws(()=>slicerSegments([a(1,5),a(2,4)],h,1));throws(()=>slicerSegments([a(1,3),a(1,3)],h,1));throws(()=>slicerSegments([a(1,4,{role:'defensive'})],h,1));throws(()=>slicerSegments([a(1,4,{slicerSegment:7})],h,1));});
 test("single allocation and unused pool",()=>{eq(slicerSegments([a(1,undefined)],h,1)[0].slicerDice,8);eq(slicerSegments([a(1,2)],h,1)[0].slicerDice,2);throws(()=>slicerSegments([a(1,2,{rateOfFireTurns:1})],h,1));});
 test("ordinary gun identity unchanged",()=>eq(segmentedAttackId({shipId:'s',mountId:'m',gun:2}),'s:m:2'));
+
+test('cannot counterfeit the server segment index or spend uncharged dice',()=>{throws(()=>slicerSegments([a(1,2,{slicerSegment:1})],h,1));throws(()=>slicerSegments([a(1,2)],{lastFiredTurn:1,lastActivatedTurn:1},1));});

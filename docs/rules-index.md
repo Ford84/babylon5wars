@@ -352,3 +352,5 @@ Compendium PDF pp238–239 and p240. Explicit track and printed jump delay; full
 
 ## Shadow Stage 4 — Light Molecular Slicer Beam
 Compendium PDF pp84–85; Patrol Cruiser 1:2E/WA and Strike Destroyer 4:2E/V4. Staged source card and budget helper, precharged history, ordered segment identity and penalty, per-segment dice. Six core smoke checks passed; adapter work pending. See docs/shadow-slicer.md.
+
+Stage 4 adapters: source card registered on development branch, one mount budget, predeclared sweep/fighter selection, separate identities and shield decisions, non-interception, permanent-armour bypass (not adaptive armour), Raking 10 and existing damage replay. UI staged; no ship activation. Attached pod collateral, AI and scenario charge overrides remain gated. See docs/shadow-slicer.md.
