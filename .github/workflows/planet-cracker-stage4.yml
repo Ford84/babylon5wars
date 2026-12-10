@@ -1,0 +1,45 @@
+name: Planet-Cracker Stage 4 authenticated browser
+on:
+  pull_request:
+    paths:
+      - 'shared/planet-cracker-*.mjs'
+      - 'shared/weapon-effects.mjs'
+      - 'shared/visual-size-catalogue.mjs'
+      - 'src/PlanetCrackerSetup.jsx'
+      - 'src/ScenarioMapOverlay.jsx'
+      - 'src/FleetSetup.jsx'
+      - 'src/BattleSetupPanel.jsx'
+      - 'src/Map2D.jsx'
+      - 'src/Map3D.jsx'
+      - 'src/WeaponEffects.jsx'
+      - 'src/weapon-effects-3d.js'
+      - 'scripts/planet-cracker-browser.mjs'
+      - '.github/workflows/planet-cracker-stage4.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: planet-cracker-stage4-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  scenario-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/planet-cracker-beam.test.mjs tests/planet-cracker-battle.test.mjs tests/planet-cracker-scenario-ui.test.mjs tests/planet-killer-registration.test.mjs tests/weapon-effects.test.mjs tests/visual-size-catalogue.test.mjs
+      - run: npm run build
+      - run: bash scripts/install-ci-playwright.sh 1.51.1
+      - run: node scripts/run-ci-browser.mjs planet-cracker
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: planet-cracker-stage4-evidence
+          path: ci-browser-results/planet-cracker/
+          if-no-files-found: warn
