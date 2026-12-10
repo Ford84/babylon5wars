@@ -334,3 +334,7 @@ Planet-Cracker Stage 4 presentation: the existing scenario start validator is re
 
 ## Shadow Stage 1 — disabled foundation
 2E Compendium PDF pp236–237,239,242; Shadow Cruiser 2E/SF v2 p1. Explicit Shadow capability validation; primary chart and printed second 19–20 Pilot hit; server directional Bio-Drive allocation uses ordinary overthrust accounting; no extra thrust purchase with printed N/A. Pilot damage snapshot and next-turn penalties; no structural/Pilot/tendril repair. See docs/shadow-stage1.md for interpretation and outstanding integration gates. Tests authored: tests/shadow-stage1.test.mjs. No activation or CI result asserted.
+
+
+## Shadow Stage 2 — diffuser rules foundation
+2E Compendium PDF pp237–238; Shadow Cruiser 2:2E/SF p1 and Patrol Cruiser 1:2E/WA p1. Explicit physical diffuser/tendril mappings, side and per-volley choice, persistent storage, discharge and critical plans. See docs/shadow-diffusers.md. No activation. Six standalone JS smoke checks executed; Node CI pending.

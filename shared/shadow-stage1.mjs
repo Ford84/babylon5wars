@@ -13,7 +13,7 @@ export function shadowStage1Issues(h){
  const issues=[],bad=(path,message)=>issues.push({path,message});
  if(!h.shadow||typeof h.shadow!=='object'||Array.isArray(h.shadow))return [{path:'shadow',message:'Invalid Shadow capability profile'}];
  const keys=['primaryOnly','bioDrive','integratedPilot','repairRestrictions'];
- if(Object.keys(h.shadow).some(k=>!keys.includes(k)||typeof h.shadow[k]!=='boolean'))bad('shadow','Unreviewed Shadow capability');
+ if(Object.keys(h.shadow).some(k=>k!=='diffusers'&&(!keys.includes(k)||typeof h.shadow[k]!=='boolean')))bad('shadow','Unreviewed Shadow capability');
  if(h.selectable===true||h.automaticCombatReady===true)bad('shadow','Stage 1 only; diffuser, phasing and weapon integration not reviewed');
  if(hasShadowLayout(h)){
   if(Object.keys(h.hitCharts??{}).length!==1||!Array.isArray(h.hitCharts?.primary)||systems(h).some(s=>s.section!=='primary')||systems(h).filter(s=>s.kind==='structure').length!==1)bad('shadow.primaryOnly','Requires one primary damage section and printed primary chart');
