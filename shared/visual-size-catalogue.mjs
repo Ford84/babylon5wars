@@ -1,6 +1,6 @@
 // Visual only. Sharlin / heavy cruiser = 100%, 17.5 map units and 35 viewer units.
 // Preserve the existing Sharlin extent; installations retain their former absolute sizes.
-// Shadow and Vorlon mobile craft use 1.25 times the younger-race category.
+// Shadow and Vorlon mobile craft except fighters use 1.25 times the younger-race category.
 export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries({
   "fighter": {
     "label": "Fighter",
@@ -68,7 +68,7 @@ export const STANDARD_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entri
 }).map(([id,row])=>[id,Object.freeze({...row,id,mapSize:Number((17.5*row.percent/100).toFixed(4)),previewSize:Number((35*row.percent/100).toFixed(4))})])));
 export const FIRST_ONE_VISUAL_MULTIPLIER=1.25;
 export const FIRST_ONE_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entries(STANDARD_VISUAL_SIZES).map(([id,row])=>{
- if(row.provisional)return [id,row];
+ if(row.provisional||id==='fighter')return [id,row];
  const multiplier=FIRST_ONE_VISUAL_MULTIPLIER;
  return [id,Object.freeze({...row,percent:row.percent*multiplier,mapSize:Number((row.mapSize*multiplier).toFixed(6)),previewSize:Number((row.previewSize*multiplier).toFixed(6))})];
 })));
@@ -105,9 +105,9 @@ const familyGroups={
     "narn-shokov"
   ],
   "destroyer": [
+    "centauri-tacit",
     "earth-delphi",
     "earth-warlock",
-    "vorlon-battle-destroyer",
     "centauri-altarian",
     "centauri-altarian-magnus",
     "centauri-altaron",
@@ -133,6 +133,7 @@ const familyGroups={
     "narn-vakar"
   ],
   "frigate": [
+    "vorlon-battle-destroyer",
     "earth-olympus-gunship",
     "earth-artemis-gunship",
     "earth-artemis-alpha",
@@ -194,6 +195,9 @@ const familyGroups={
     "narn-tnarr"
   ],
   "cruiser": [
+    "centauri-celerian",
+    "centauri-sakar",
+    "centauri-talvan",
     "earth-hecate-alpha",
     "earth-hecate-beta",
     "earth-hyperion-pulse-cruiser",
@@ -254,6 +258,7 @@ const familyGroups={
     "narn-trann"
   ],
   "battlecruiser": [
+    "centauri-optine",
     "earth-omega",
     "centauri-primus",
     "centauri-secundus",
@@ -264,6 +269,7 @@ const familyGroups={
     "minbari-drala-fi"
   ],
   "battleship": [
+    "centauri-centaurum",
     "vorlon-dreadnought",
     "earth-nova",
     "earth-nova-alpha",
@@ -313,7 +319,10 @@ const assetGroups={
     "narn-breaching-pod"
   ],
   "destroyer": [
-    "shadow-scout-destroyer",
+    "shadow-scout-destroyer"
+  ],
+  "frigate": [
+    "vorlon-battle-destroyer-open",
     "vorlon-destroyer",
     "vorlon-destroyer-open"
   ],

@@ -20,3 +20,11 @@ The yellow Heavy Cruiser is now Light Cruiser; the original four-pronged copper 
 | Heavy Carrier | Bronze four-pronged Heavy Cruiser | Existing heavy-carrier size |
 | Strike Cruiser | Single Heavy Fighter mesh | Cruiser size, no fighter formation; open mesh follows existing public petal state |
 The Light Cruiser retains the yellow model. The Heavy Fighter retains its own FCS and six-slot formation. No new asset bytes, combat rules, source-review receipts or activation changes.
+
+## Owner-approved size revision
+
+All five Battle Destroyer-family SCSs and both registered poses now use the Frigate visual category (50% of Sharlin after Vorlon scaling). First One fighters use standard fighter size (10%); the Strike Cruiser remains at 100% and uses a single fighter mesh. No changes to combat classifications or damage data.
+
+## Viewer petal control
+
+The public model viewer lists one entry per SCS/FCS. Transport (Open Petals) is no longer a separate list option. A viewer-only Open/Close Petals control appears when the selected Vorlon asset has a registered open-petal counterpart. Identity, original sheet, size and formation are retained; selecting another model starts closed. The tactical public petal state and combat mechanics are unaffected.
