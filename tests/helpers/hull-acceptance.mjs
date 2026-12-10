@@ -29,6 +29,8 @@ export function assertHullAcceptance(record){
  assert.equal(new Set(h.weaponMounts.map(m=>m.id)).size,h.weaponMounts.length);
  for(const m of h.weaponMounts){
   assert.equal(hullWeapon(h.id,m.id)?.id,m.weaponId,'Weapon mount resolves to hull weapon');
+  // Scenario-only Planet-Cracker uses its dedicated firing history, not ordinary barrels.
+  if(m.weaponId==='planet-cracker-beam'){assert.equal(h.scenarioOnly,true);assert.equal(Object.hasOwn(history,m.id),false);continue;}
   if(ballisticProfile(m.weaponId)){assert.equal(Object.hasOwn(history,m.id),false);continue;}
   const count=Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots));
   assert.equal(Object.keys(history[m.id]).length,count);
