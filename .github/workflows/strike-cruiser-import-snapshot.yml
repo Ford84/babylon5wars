@@ -1,0 +1,28 @@
+name: Strike Cruiser local import snapshot
+on:
+  push:
+    branches:
+      - codex/vorlon-strike-cruiser-registration
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/codex/vorlon-strike-cruiser-registration'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package exact source checkout without original PDFs, fonts, models or credentials
+        run: |
+          git archive --format=tar.gz --output=/tmp/strike-cruiser-import-checkout.tar.gz HEAD shared scripts modules tests docs ship-imports ship-imports-pending/vorlon-strike-cruiser-v1-2e-wa package.json package-lock.json
+          git rev-parse HEAD > /tmp/strike-cruiser-checkout-revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strike-cruiser-import-checkout
+          path: |
+            /tmp/strike-cruiser-import-checkout.tar.gz
+            /tmp/strike-cruiser-checkout-revision.txt
+          retention-days: 1
+          if-no-files-found: error
