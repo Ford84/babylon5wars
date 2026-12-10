@@ -1,14 +1,34 @@
 {
-  "name": "babylon5wars",
+  "name": "babylon5wars-architecture-test",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "vars": {"STARSHIP_DESIGNER_ENABLED": "true", "STARSHIP_EXPERIMENTAL_BATTLES_ENABLED": "true", "STARSHIP_BALANCE_LAB_ENABLED": "true"},
-  "assets": {"directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"]},
-  "d1_databases": [{"binding": "DB", "database_name": "b5w-private", "database_id": "f921fcb3-c5af-47fa-a49f-bc8a733e89db"}],
-  "r2_buckets": [{"binding": "SHIP_IMAGES", "bucket_name": "b5w-ship-images"}],
-  "previews": {
-    "d1_databases": [{"binding": "DB", "database_id": "8f62cb96-0bf5-4adf-8dec-426a65715fa1"}],
-    "r2_buckets": [{"binding": "SHIP_IMAGES", "bucket_name": "b5w-ship-images-test"}]
-  }
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "STARSHIP_DESIGNER_ENABLED": "true",
+    "STARSHIP_EXPERIMENTAL_BATTLES_ENABLED": "true",
+    "STARSHIP_BALANCE_LAB_ENABLED": "true"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "b5w-architecture-test",
+      "database_id": "4dfbf9c9-05ac-49ff-9ae5-4fdd20fad597"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "SHIP_IMAGES",
+      "bucket_name": "b5w-architecture-images"
+    }
+  ],
+  "workers_dev": true
 }
