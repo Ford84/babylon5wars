@@ -7,7 +7,7 @@ export default {
  "class": "enormous",
  "serviceYear": null,
  "serviceLabel": "Ancient",
- "combatPoints": null,
+ "combatPoints": 0,
  "scenarioOnly": true,
  "selectable": false,
  "automaticCombatReady": false,

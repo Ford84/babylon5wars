@@ -1,11 +1,11 @@
 // Original Vorlon Planet-Killer V2: 2E/SF p1. The only mobile hull
 // authorised by this helper has exactly the source's five weighted tracks.
-// No base identity, ordinary combat valuation or activation is implied.
+// No base identity, generic valuation exception or activation is implied.
 import {PLANET_KILLER_ID,PLANET_KILLER_SOURCE} from './planet-cracker-beam.mjs';
 export const planetKillerSourceIdentity=h=>h?.id===PLANET_KILLER_ID&&h.source?.sha256===PLANET_KILLER_SOURCE&&h.faction==='Vorlon Empire'&&h.class==='enormous';
 const layout=Object.freeze({forward_structure:108,port_structure:132,starboard_structure:132,primary_structure:108,aft_structure:108});
 export function planetKillerScenarioValuation(h){
- return planetKillerSourceIdentity(h)&&h.scenarioOnly===true&&h.combatPoints===null&&h.source?.printedPointValue==='N/A'&&h.provisionalCombatPoints!==true&&h.selectable===false;
+ return planetKillerSourceIdentity(h)&&h.scenarioOnly===true&&h.combatPoints===0&&h.source?.printedPointValue==='N/A'&&h.provisionalCombatPoints!==true;
 }
 export function planetKillerMegaboxIds(h,s){
  if(!planetKillerSourceIdentity(h)||s?.kind!=='structure'||!Object.hasOwn(layout,s.id))return [];
@@ -24,7 +24,7 @@ export function planetKillerWeightedLayout(h){
  });
 }
 
-// Narrow registration gate; ordinary fleet valuation and firing stay unavailable.
+// Narrow registration gate; user-directed zero fleet valuation, special firing only.
 export function reviewedPlanetKillerProfile(h){
  const s=h?.scs?.systems??[],one=(kind,id,boxes)=>s.filter(x=>x.kind===kind).length===1&&s.some(x=>x.kind===kind&&x.id===id&&x.boxes===boxes);
  return planetKillerScenarioValuation(h)&&planetKillerWeightedLayout(h)&&h.dataRevision===1&&h.powerModel==='capacitor'&&h.rammingFactor===1200&&h.accelerationCost===18&&h.turnCostRatio?.numerator===3&&h.turnCostRatio?.denominator===1&&h.turnDelayRatio?.numerator===3&&h.turnDelayRatio?.denominator===1&&s.length===29&&one('capacitor','power_capacitor',100)&&s.find(x=>x.id==='power_capacitor').rechargeRate===10&&one('weapon','planet_cracker_beam',110)&&one('command','command',28)&&h.weaponMounts?.length===1&&h.weaponMounts[0].weaponId==='planet-cracker-beam'&&h.weaponMounts[0].id==='planet_cracker_beam'&&h.hangar?.shuttles===6&&h.hangar?.fighters===0&&s.filter(x=>x.kind==='shield'&&x.shieldFactor===6).length===6&&h.firstOneTechnology===true&&h.advancedArmour===true&&h.advancedSensors===true;

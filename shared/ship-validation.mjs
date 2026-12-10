@@ -24,7 +24,7 @@ export function validateShipRecord(ship){
  for(const message of chameleonEquipmentIssues(ship))bad('chameleonSensors',message);
  if(ship.servicePeriod!==undefined){const p=ship.servicePeriod;if(!p||!integer(p.start,1)||!integer(ship.serviceYear,1)||p.start<ship.serviceYear||p.end!==null&&(!integer(p.end,1)||p.end<p.start))bad('servicePeriod','Invalid inclusive service period');}
  for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');
- if(!planetKillerScenarioValuation(ship)&&(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true))bad('combatPoints','Zero requires explicitly provisional unknown printed valuation; N/A is restricted to the exact scenario-only Planet-Killer');
+ if(!planetKillerScenarioValuation(ship)&&(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true))bad('combatPoints','Zero requires a provisional unknown printed valuation or the exact user-authorised Planet-Killer N/A source with zero game points');
  for(const k of ['sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
  if(!ship.source?.publication||!ship.source?.revision)bad('source','Publication and revision required');
  for(const k of ['forward','aft','port','starboard'])if(!integer(ship.defence?.[k],1))bad('defence.'+k,'Missing defence value');

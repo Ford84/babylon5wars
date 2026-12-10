@@ -93,12 +93,9 @@
       "description": "Printed year; null only for explicit Ancient or Primordial service label on capacitor drafts"
     },
     "combatPoints": {
-      "type": [
-        "integer",
-        "null"
-      ],
+      "type": "integer",
       "minimum": 0,
-      "description": "Printed combat points; zero only with provisionalCombatPoints and a source-listed unknown value"
+      "description": "Printed combat points or reviewed game valuation; zero requires a provisional unknown value or the exact Planet-Killer N/A source with user-directed zero points"
     },
     "provisionalCombatPoints": {
       "type": "boolean",

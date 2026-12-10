@@ -137,7 +137,7 @@ export async function importShip(directory,{apply=false,repositoryRoot=root,exis
  plan.push(await planExtraCopy(resolve(directory,'ship.json'),archive));
  const review=await readReviewedSource(ship,directory,plan,{apply});
  if(apply)await commitShipImport(repositoryRoot,[ship],plan,{paths,reviews:[review]});
- return {id:ship.id,applied:apply,registered:apply,selectable:apply&&!ship.scenarioOnly,ready:!!review,assets,modelStatus:ship.reuseModel===true?'reused':ship.modelDeferred===true?'deferred':ship.modelUrl?'validated':'token',nextStep:review?'Import registers and enables the reviewed ship in one operation.':'Double-check source data, rules and SVG; add source-review.json and source.pdf, then use --apply.',mechanics:'supported',reviewNotes:coverage.findings.filter(f=>f.status==='unverified'&&f.capability!=='assets')};
+ return {id:ship.id,applied:apply,registered:apply,selectable:apply,ready:!!review,assets,modelStatus:ship.reuseModel===true?'reused':ship.modelDeferred===true?'deferred':ship.modelUrl?'validated':'token',nextStep:review?'Import registers and enables the reviewed ship in one operation.':'Double-check source data, rules and SVG; add source-review.json and source.pdf, then use --apply.',mechanics:'supported',reviewNotes:coverage.findings.filter(f=>f.status==='unverified'&&f.capability!=='assets')};
 }
 export async function importShipBatch(directory,{apply=false,repositoryRoot=root,existing=HULL_PROFILES,paths,development=false}={}){
  const {readdir}=await import('node:fs/promises');
@@ -153,7 +153,7 @@ export async function importShipBatch(directory,{apply=false,repositoryRoot=root
   plan.push(...prepared.plan,await planExtraCopy(file,resolve(repositoryRoot,'ship-imports',ship.id,'ship.json')));
   const review=await readReviewedSource(ship,folder,prepared.plan,{apply});
   if(review)reviews.push(review);
-  records.push(ship);reports.push({id:ship.id,ready:!!review,selectable:apply&&!ship.scenarioOnly,assets:prepared.assets,mechanics:'supported'});
+  records.push(ship);reports.push({id:ship.id,ready:!!review,selectable:apply,assets:prepared.assets,mechanics:'supported'});
  }
  if(!reports.length)throw Error('No ship bundles found');
  if(new Set(plan.map(x=>x.dest)).size!==plan.length)throw Error('Duplicate import destination');

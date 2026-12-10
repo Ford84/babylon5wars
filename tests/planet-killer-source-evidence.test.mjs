@@ -35,15 +35,15 @@ test('existing capacitor engine accepts the transcribed 100 capacity, 10 recharg
 import {planetKillerScenarioValuation,planetKillerWeightedLayout} from '../shared/planet-killer-source-layout.mjs';
 import {isStarbase,systemDamageCapacity,damageCellCapacity,weightedDamageMarkers} from '../shared/starbase-rules.mjs';
 import {beginSelfRepairTurn,selfRepairOptions,applySelfRepair} from '../shared/self-repair.mjs';
-const weighted={...profile,scenarioOnly:true,selectable:false,combatPoints:null,scs:{systems:d.systems.map(s=>({...s,boxes:s.printedBoxes}))}};
+const weighted={...profile,scenarioOnly:true,selectable:false,combatPoints:0,scs:{systems:d.systems.map(s=>({...s,boxes:s.printedBoxes}))}};
 test('mobile weighted tracks use existing base arithmetic without base classification',()=>{
  assert.equal(isStarbase(weighted),false);assert.equal(planetKillerWeightedLayout(weighted),true);assert.equal(planetKillerScenarioValuation(weighted),true);
  const s=weighted.scs.systems.find(x=>x.id==='forward_structure');
  assert.equal(systemDamageCapacity(weighted,s),216);
  assert.equal(damageCellCapacity(weighted,s,s.damageBoxes[0]),10);
  assert.equal(systemDamageCapacity({...weighted,id:'unreviewed'},s),108);
- assert.equal(planetKillerScenarioValuation({...weighted,selectable:true}),false);
- assert.equal(planetKillerScenarioValuation({...weighted,combatPoints:0}),false);
+ assert.equal(planetKillerScenarioValuation({...weighted,selectable:true}),true);
+ assert.equal(planetKillerScenarioValuation({...weighted,combatPoints:null}),false);assert.equal(planetKillerScenarioValuation({...weighted,id:'other-hull'}),false);
  for(const n of [0,1,9,10,119,120,121,215,216]){
   const m=weightedDamageMarkers(weighted,s,n);assert.equal(m.reduce((v,b)=>v+b.markedDamagePoints,0),n);assert.ok(m.every(b=>b.markedDamagePoints<=b.damageCapacity));assert.equal(new Set(m.map(b=>b.id)).size,m.length);
  }
