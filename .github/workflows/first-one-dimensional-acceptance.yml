@@ -1,0 +1,47 @@
+name: First One dimensional multiplayer acceptance
+on:
+  pull_request:
+    paths:
+      - 'shared/first-one-*.mjs'
+      - 'shared/dimensional-*.mjs'
+      - 'worker/dimensional-game.mjs'
+      - 'worker/private-fleet.mjs'
+      - 'src/DimensionalBattle.jsx'
+      - 'src/FleetSetup.jsx'
+      - 'src/OperationsActions.jsx'
+      - 'tests/dimensional-*.test.mjs'
+      - 'scripts/first-one-dimensional-browser.mjs'
+      - '.github/workflows/first-one-dimensional-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dimensional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Rules, two authenticated Worker clients and persisted turns
+        run: node --test tests/first-one-release-policy.test.mjs tests/dimensional-combat.test.mjs tests/dimensional-battle-controller.test.mjs tests/dimensional-worker.test.mjs tests/dimensional-worker-persistence.test.mjs tests/vortex-scatter.test.mjs
+      - run: npm run build
+      - run: bash scripts/install-ci-playwright.sh 1.51.1
+      - name: Two independent Chromium clients
+        run: |
+          node scripts/dev.mjs --port 5173 > /tmp/fo9-worker.log 2>&1 &
+          server=$!
+          trap 'kill $server || true' EXIT
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:5173/api/health >/dev/null && break; sleep 1; done
+          node scripts/first-one-dimensional-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-one-dimensional-acceptance
+          path: |
+            browser-screens/first-one/
+            /tmp/fo9-worker.log
