@@ -55,7 +55,7 @@ export function darkMatterBallisticViewUnits(s,viewer,units){
 export function darkMatterViewUnit(s,viewer,unit){
  if(unit.owner_id===viewer||!inDarkMatter(s,unit))return unit;
  const contact=darkMatterContact(s,viewer,unit.id);if(!contact)return null;
- return {...unit,q:contact.q,r:contact.r,speed:undefined,facing:undefined,motionFacing:undefined,owner_id:null,status:undefined,label:`Unidentified ${contact.unitClass}`,contactOnly:true,contactType:contact.unitClass,contactAge:Math.max(1,s.turn-contact.lastSeenTurn+1),contactCurrent:contact.current,sameHexPrevious:undefined,private_state:undefined,public_state:{contactOnly:true,unitClass:contact.unitClass}};
+ return {id:unit.id,kind:unit.kind,q:contact.q,r:contact.r,owner_id:null,label:`Unidentified ${contact.unitClass}`,contactOnly:true,contactType:contact.unitClass,contactAge:Math.max(1,s.turn-contact.lastSeenTurn+1),contactCurrent:contact.current,public_state:{contactOnly:true,unitClass:contact.unitClass}};
 }
 export function resolveDarkMatterPings(s){
  const fields=hazards(s);if(!fields.length)return [];

@@ -15,7 +15,7 @@ import {graviticShieldConfig} from './gravitic-shields.mjs';
 
 const distance=(a,b)=>{const q=a.q-b.q,r=a.r-b.r;return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2;};
 const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
-const alive=(ship,turn)=>!ship.withdrawn&&!effectiveCondition(ship.private_state.trial,turn).shipDestroyed;
+const alive=(ship,turn)=>!ship.withdrawn&&!ship.escaped&&!effectiveCondition(ship.private_state.trial,turn).shipDestroyed;
 const STORM_SIDES=['forward','aft','port','starboard'];
 const emShield=(hull,id)=>{const system=hull.scs.systems.find(x=>x.id===id);return system?.kind==='shield'&&!graviticShieldConfig(hull)&&!/gravitic|energy|shading/i.test(String(system.shieldType??system.displayName??''));};
 function stormAttacksForHull(hull,die){return hull.class==='heavy_combat'?die(2):hull.class==='capital'?die(3):hull.class==='enormous'?die(6):1;}

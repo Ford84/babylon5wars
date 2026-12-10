@@ -8,3 +8,5 @@ Baseline FO4 22eff1a080ceca73ecd5fdc03183ade9f9d881de. Source: Second Edition Ru
 - FO5.4: existing single-target Standard blind fire remains gated; no unsupported modes enabled. No hull, SCS, scenario activation or production changes. Local checkout blocked by DNS; CI required.
 
 Tests verify source-derived numerical boundaries, fighter profile lookup, live storm/gravity, nebula shield marker and three-owner ping visibility. FO6 owns hyperspace.
+
+Reviewed Vorlon Heavy and Assault Fighter records now explicitly declare the source-wide environmental capability; no printed stats or asset evidence changed. Hidden contact view uses an allowlist rather than spreading full small-craft/ship objects. Source-derived environmental and ping tests added in final commit.
