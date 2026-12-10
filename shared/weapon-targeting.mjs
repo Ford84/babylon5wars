@@ -1,3 +1,4 @@
+import {isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
 import {phaseDefenceModifier,phaseRestrictions} from './shadow-phasing.mjs';
 import {hasShadowLayout,hasIntegratedPilot} from './shadow-stage1.mjs';
 import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
@@ -173,7 +174,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target)||isCargoFlyer(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
  const rawDefence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull,target))[direction]:null;
  const defence=rawDefence===null?null:rawDefence+phaseDefenceModifier(target,turn,weapon.class==='Ballistic');
- const printedFireControl=weapon.fireControl[targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
+ const heavyStandard=isHeavyStandardPiercing(weapon,mode,committedShot?.rateOfFireTurns??committedShot?.chargeTurns);
+ const printedFireControl=(heavyStandard?[4,2,0]:weapon.fireControl)[targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
  const antimatterRangeExtra=weapon.class==='Antimatter'&&shooter.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.antimatterRangeReduced?3:0;
  const rangePenalty=weaponRangePenalty({range:distance+antimatterRangeExtra,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
  const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:targetDefensiveEW,rangePenalty});
@@ -187,7 +189,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const shield=shieldForAttack({attacker:shooter,target,turn,range:distance,selectedId:selectedShieldId,weapon});
  const shieldModifier=sensorBypasses(shooter,target)?0:-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:shooter,target,turn,sameHexPrevious,weapon});
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
- const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=modeRule?.hitModifier??0;
+ const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=heavyStandard?0:modeRule?.hitModifier??0;
  const called=calledShot==null?null:verifyBaseCalledShot({shooter,target,weapon,mode:firingMode,calledShot,sameHexPrevious,allowDestroyed:true});
  const extra=otherModifiers.reduce((n,m)=>n+m.value,0)+(called?.hitModifier??0);
  const fighterJinking=fighter&&useJammer?0:rawJinking;
@@ -199,7 +201,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');
  if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
  if(modeRule?.excludedTargets?.includes(target.hullClass))blockers.push('Piercing cannot target fighters or shuttles');
- if(modeRule?.minimumOEW&&attackerOffensiveEW+elintOffensive<modeRule.minimumOEW)blockers.push('Piercing requires at least 4 effective offensive EW on this target');
+ if(!heavyStandard&&modeRule?.minimumOEW&&attackerOffensiveEW+elintOffensive<modeRule.minimumOEW)blockers.push('Piercing requires at least 4 effective offensive EW on this target');
  if(fireControl===null)blockers.push(weapon.id==='mag-gun'?'Mag Gun cannot directly target fighters or shuttles':'This weapon can only attack fighters or shuttles');
  if(isBurstBeam(weapon)&&!burstTargetEligible(target))blockers.push('Burst Beam requires an eligible ship or fighter');
  if(isElectroPulse(weapon)&&!electroPulseUnitEligible(target))blockers.push('EP gun requires an eligible fighter or shuttle');

@@ -1,3 +1,4 @@
+import {isFullSlicer,slicerDefensiveRating} from './shadow-stage6-weapons.mjs';
 import {segmentedAttackId} from './shadow-slicer.mjs';
 import {modernShotCard,modernInterceptable} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
@@ -47,7 +48,8 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   if(!Number.isInteger(weapon?.intercept)||weapon.intercept>=0)throw new RangeError('Weapon cannot intercept');
   used.add(key);
   const group=byAttack.get(a.attackId)||[];
-  let base=defensiveInterceptRating(hull,mount.id,weapon.intercept);
+  const printedRating=isFullSlicer(weapon)?slicerDefensiveRating(reserve.slicerDice,reserve.slicerConstant):weapon.intercept;
+  let base=defensiveInterceptRating(hull,mount.id,printedRating);
   if(scenario.terrainType==='nebula')base=Math.min(0,base+1);
   const defenderProfile=byId.get(a.shipId)?.public_state;
   const attackerProfile=attack.fighter?attack.source?.public_state:byId.get(attack.shipId)?.public_state;
@@ -55,7 +57,7 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   const firstOne=improvedDefensiveFire({defenderProfile,incomingWeapon,attackerProfile,options:scenario.firstOneRules??{}});
   if(firstOne.ratingMultiplier>1)base*=firstOne.ratingMultiplier;
   const nonStackingGroup=nonStackingInterceptionGroup(weapon);
-  group.push({gunId:key,base,printedBase:weapon.intercept,advancedTargeting:base!==weapon.intercept,...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
+  group.push({gunId:key,base,printedBase:printedRating,advancedTargeting:base!==printedRating,...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
   byAttack.set(a.attackId,group);
  }
  const out={};

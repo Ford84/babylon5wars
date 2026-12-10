@@ -1,3 +1,4 @@
+import {isSlicer} from './shadow-stage6-weapons.mjs';
 import {isLightSlicer} from './shadow-slicer.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 // Type defaults preserve current combat behaviour. Unsupported types are research entries only.
@@ -31,5 +32,5 @@ export function weaponTypeForRecord(record,mode=null){
  record=weaponForMode(record,mode);
  const declared=record.class??record.weaponClass;
  const type=weaponType(declared??(Object.hasOwn(legacyFighterTypes,record.id)?legacyFighterTypes[record.id]:undefined));
- return isLightSlicer(record)?{...type,armourMode:'ignore',interceptable:false}:type;
+ return isSlicer(record)?{...type,armourMode:'ignore',interceptable:false}:type;
 }

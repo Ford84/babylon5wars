@@ -4,7 +4,7 @@ export const isSlicer=w=>Object.hasOwn(profiles,typeof w==='string'?w:w?.id);
 
 export function slicerProfile(w,turns){
  const p=profiles[typeof w==='string'?w:w?.id];if(!p||!Number.isSafeInteger(turns)||turns<1||turns>3)throw new RangeError('Unknown slicer or charge');
- return {dice:p.dice[turns-1],constant:p.constant[turns-1],modes:p.modes[turns-1],raking:p.raking,defensive:p.defensive,piercingStandard:w==='heavy-molecular-slicer-beam'&&turns===3};
+ return {dice:p.dice[turns-1],constant:p.constant[turns-1],modes:p.modes[turns-1],raking:p.raking,defensive:p.defensive,piercingStandard:(typeof w==='string'?w:w?.id)==='heavy-molecular-slicer-beam'&&turns===3};
 }
 
 export function slicerDefensiveRating(dice,constant=0){
@@ -43,4 +43,18 @@ export function vortexAttack({base,range,roll,transits=[],escapeRolls={}}){
   return {id:t.id,destroyed:escapeRoll<required,escaped:escapeRoll>=required,escapeRoll,required};
  });
  return {hit,targetNumber,margin,collapsed:true,transits:outcomes};
+}
+
+export const isFullSlicer=w=>isSlicer(w)&&(typeof w==='string'?w:w?.id)!=='light-molecular-slicer-beam';
+export const isHeavyStandardPiercing=(w,mode,charge)=>((typeof w==='string'?w:w?.id)==='heavy-molecular-slicer-beam'&&mode==='Piercing'&&charge===3);
+export function fullSlicerDamageFormula(w,charge,dice,constant){
+ const p=slicerProfile(w,charge);
+ if(!Number.isSafeInteger(dice)||dice<1||dice>p.dice||!Number.isSafeInteger(constant)||constant<0||constant>p.constant)throw new RangeError('Invalid slicer damage allocation');
+ return {count:dice,sides:10,bonus:constant,perHex:0};
+}
+export function slicerSweepModifier(shot,defences){
+ if(!Number.isSafeInteger(shot.slicerOffensiveIndex)||shot.slicerOffensiveIndex<1)throw new RangeError('Missing validated slicer sequence');
+ const used=new Set(defences.flatMap(d=>[...(d.defence?.assignments??[]),...(d.ballistic?.assignments??[])])
+ .filter(a=>a.shipId===shot.shipId&&a.mountId===shot.mountId&&Number.isSafeInteger(a.slicerSegment)).map(a=>a.slicerSegment));
+ return -(shot.slicerOffensiveIndex-1+used.size);
 }

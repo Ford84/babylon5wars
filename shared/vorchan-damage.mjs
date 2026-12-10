@@ -1,3 +1,4 @@
+import {isSlicer,isFullSlicer,fullSlicerDamageFormula,isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
 import {isLightSlicer,slicerFormula} from './shadow-slicer.mjs';
 import {phaseDamageFatal} from './shadow-phasing.mjs';
 import {hasShadowDiffusers,initialShadowDiffusers,absorbShadowTrack,markDiffuserDestroyed,diffuserReplay,AwaitDiffuser} from './shadow-diffusers.mjs';
@@ -120,12 +121,12 @@ export function vorchanDamageProfile({mountId,chargeTurns=3,range,damageLoss=0,m
  const option=selectedFiringOption(weapon,variableRate(weapon)?{chargeTurns}:{});
  if(!option)throw new RangeError('Invalid plasma charge');
  if(!option.damageDice)throw new RangeError('Weapon has no offensive damage profile');
- const diceProfile=isLightSlicer(weapon)?slicerFormula(committedShot?.rateOfFireTurns??chargeTurns,committedShot?.slicerDice??option.damageDice.count):option.damageDice;
+ const diceProfile=isFullSlicer(weapon)?fullSlicerDamageFormula(weapon,committedShot?.rateOfFireTurns??chargeTurns,committedShot?.slicerDice??option.damageDice.count,committedShot?.slicerConstant??option.damageDice.bonus):isLightSlicer(weapon)?slicerFormula(committedShot?.rateOfFireTurns??chargeTurns,committedShot?.slicerDice??option.damageDice.count):option.damageDice;
  const {count,sides,bonus,rangeHexesPerStep,rangeRounding}=diceProfile;let perHex=diceProfile.perHex??0;
  if(terrain==='nebula'&&weapon.class==='Plasma')perHex*=2;
  const modeRule=executableShipMode(mode==='Sustained'&&weapon.modes.includes('Sustained')?weapon.modes[0]:mode);
  const piercingLoss=['medium','light_combat'].includes(targetClass)?modeRule.smallHullDiceLoss??0:0;damageLoss+=piercingLoss;
- return {weaponId:weapon.id,weaponOrigin:weaponTechnologyOrigin(weapon,hull),...(weapon.id==='shock-cannon'?{shock:true}:{}),mode,range,...(isLightSlicer(weapon)?{ignorePermanentArmour:true}:{}),formula:{count,sides,bonus,perHex,damageLoss,piercingLoss,...(option.fixedDamage!==undefined?{fixedDamage:option.fixedDamage}:{}),...(rangeHexesPerStep!==undefined?{rangeHexesPerStep,rangeRounding:rangeRounding??'ceil'}:{})},crewBonus:crewFor(hull).damagePerDie,weaponCategory:weaponTypeForRecord(weapon).id,plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
+ return {weaponId:weapon.id,weaponOrigin:weaponTechnologyOrigin(weapon,hull),...(weapon.id==='shock-cannon'?{shock:true}:{}),mode,range,...(isSlicer(weapon)?{ignorePermanentArmour:true}:{}),...(isHeavyStandardPiercing(weapon,mode,committedShot?.rateOfFireTurns??chargeTurns)?{piercingStandard:true}:{}),formula:{count,sides,bonus,perHex,damageLoss,piercingLoss,...(option.fixedDamage!==undefined?{fixedDamage:option.fixedDamage}:{}),...(rangeHexesPerStep!==undefined?{rangeHexesPerStep,rangeRounding:rangeRounding??'ceil'}:{})},crewBonus:crewFor(hull).damagePerDie,weaponCategory:weaponTypeForRecord(weapon).id,plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
 }
 export function rollVorchanDamage({dice,...args}){
  if(args.committedShot?.vorlon)return rollModernDamage(args.committedShot,{dice,...args});

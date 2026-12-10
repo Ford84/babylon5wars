@@ -1,3 +1,4 @@
+import {isSlicer,isFullSlicer,slicerSweepModifier} from './shadow-stage6-weapons.mjs';
 import {isLightSlicer,slicerPenalty,segmentedAttackId} from './shadow-slicer.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
 import {modernShotCard,modernShotModifiers,modernProfiles} from './vorlon-modern-weapons.mjs';
@@ -26,7 +27,7 @@ const mountById=new Map(LIB.weaponMounts.map(x=>[x.id,x]));
 export const attackId=s=>s.collateralFor?collateralKey(s):segmentedAttackId(s);
 export function initialWeaponHistory(turn=1,libraryId=LIB.id){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
- return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>m.weaponId!=="planet-cracker-beam"&&!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:(modernProfiles(hullProfile(libraryId))&&['lightning-cannon','discharge-gun'].includes(m.weaponId)?(m.weaponId==='discharge-gun'?4:1):Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots)))},(_,i)=>[i+1,{lastFiredTurn:isLightSlicer(m.weaponId)?turn-3:0,lastActivatedTurn:isLightSlicer(m.weaponId)?turn-2:turn}]))]));
+ return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>m.weaponId!=="planet-cracker-beam"&&!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:(modernProfiles(hullProfile(libraryId))&&['lightning-cannon','discharge-gun'].includes(m.weaponId)?(m.weaponId==='discharge-gun'?4:1):Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots)))},(_,i)=>[i+1,{lastFiredTurn:isSlicer(m.weaponId)?turn-3:0,lastActivatedTurn:isSlicer(m.weaponId)?turn-2:turn}]))]));
 }
 export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={},compareChameleon=false,scenario={}}){
  if(!Number.isInteger(turn)||turn<1||!Array.isArray(ships)||!Array.isArray(declarations)||!Array.isArray(defences)||!Array.isArray(rolls))throw new RangeError('Invalid fire resolution');
@@ -69,7 +70,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   if(shot.vorlon&&(!modernProfiles(hullProfile(trial?.libraryId))||shot.vorlon.mountIds.some(id=>condition?.destroyedSystems?.includes(id)||trial.powerAllocation?.deactivated?.includes(id))))blockers.push('Combined prong unavailable');
   const effects=modernShotModifiers(shot,trial)??condition?.weapons?.[shot.mountId];
   const otherModifiers=condition?.fireModifier?[{value:condition.fireModifier,verified:true,reason:'Ship condition and manoeuvres'}]:[];
-  if(isLightSlicer(weapon))otherModifiers.push({value:slicerPenalty(shot.slicerSegment),verified:true,reason:'Slicer Sweep'});
+  if(isSlicer(weapon))otherModifiers.push({value:isFullSlicer(weapon)?slicerSweepModifier(shot,defences):slicerPenalty(shot.slicerSegment),verified:true,reason:'Slicer Sweep'});
   const chaff=chaffPenalty(source,turn);if(chaff&&weapon.class!=='Ballistic')otherModifiers.push({value:chaff,verified:true,reason:'Chaff Missile'});
   if(shot.darkMatterBlind&&(target.q!==shot.aimHex.q||target.r!==shot.aimHex.r)){
    const defensive=defenceMap.get(id)??null,intercept=intercepts[id]??{total:0,contributions:[]},roll=rollMap.get(id);
@@ -113,7 +114,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const uniqueBlockers=[...new Set(blockers)];
   const effectivePreview=preview?.readyForHitRoll?{...preview,hitOnD20AtOrBelow:preview.hitOnD20AtOrBelow+intercept.total}:preview;
   const result=uniqueBlockers.length?null:automaticHit?{roll:null,hit:true}:resolveToHit(effectivePreview,roll);
-  const resolved={id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',...(shot.vorlon?{vorlon:shot.vorlon}:{}),...(shot.calledShot?{calledShot:shot.calledShot}:{}),...(isLightSlicer(weapon)?{slicerDice:shot.slicerDice,slicerSegment:shot.slicerSegment,...(shot.slicerFighterSlot!==undefined?{slicerFighterSlot:shot.slicerFighterSlot}:{})}:{}),order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.darkMatterBlind?{aimHex:{...shot.aimHex},darkMatterBlind:true}:{}),...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false};
+  const resolved={id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',...(shot.vorlon?{vorlon:shot.vorlon}:{}),...(shot.calledShot?{calledShot:shot.calledShot}:{}),...(isSlicer(weapon)?{slicerDice:shot.slicerDice,slicerSegment:shot.slicerSegment,...(isFullSlicer(weapon)?{slicerConstant:shot.slicerConstant,slicerOffensiveIndex:shot.slicerOffensiveIndex}:{}),...(shot.slicerFighterSlot!==undefined?{slicerFighterSlot:shot.slicerFighterSlot}:{})}:{}),order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.darkMatterBlind?{aimHex:{...shot.aimHex},darkMatterBlind:true}:{}),...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false};
   if(apparentPreview&&!uniqueBlockers.length){
    const p={...apparentPreview,hitOnD20AtOrBelow:apparentPreview.hitOnD20AtOrBelow+intercept.total};
    const a=resolveToHit(p,roll);
