@@ -1,0 +1,45 @@
+{
+  "sourceSha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "Ship title",
+      "samples": [
+        "Centauri Kasta Support Carrier"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "Body and datacard",
+      "samples": [
+        "SPECS",
+        "WEAPON DATA"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section and mount labels",
+      "samples": [
+        "FORWARD",
+        "PRIMARY"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Armour and ratings",
+      "samples": [
+        "4",
+        "3"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "Movement table",
+      "samples": [
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    }
+  ],
+  "sourceReview": "Second comparison of original Wars of the Centauri Republic/centauri kasta support carrier.pdf Version 3: 2E/WCR page 1, verified by exact SHA-256, active configuration data, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards (power, damage, fire control, range, arming, modes and intercept). 404 active ship cells, 18 ordinary shuttle cells and 10 mounts. Refit panels remain on the original page; superseded tracks are excluded. 1973 Kasta Rare; 2007 refit explicitly Uncommon, corroborated by WCR description p.38. Separate 12-fighter forward hangar (launch 6) and 2-shuttle primary hangar (launch 2); extracted upper two nine-cell shuttle tracks assigned as ordinary craft, not ship systems. 2007 replaces Imperial Lasers 1/2 with Assault Lasers, adds beams 9/10, applies dated armour and sensor table. All five named actual game fonts loaded and used in standalone Chromium; inspected live, self-contained static glyph outlines and section-coloured active-cell overlay. Unembedded source fonts were restored using actual game font faces, preserving glyph origins, sizes and geometry; no substituted renderer outlines used. Integrated game browser and consolidated gate pending. Model optional and deferred."
+}
