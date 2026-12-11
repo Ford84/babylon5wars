@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createBattle,executeBattle,battleView,requiredActors} from '../shared/automated-battle.mjs';
+import {movementOptions,manualTurnControls} from '../shared/movement-options.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {enableOperations,SHUTTLE,jumpAvailability,hangarOptions,applyHangar,openJumpPoint,closePoint,vortexClosure,entryOptions,enterJump,newShuttleMovement,moveShuttle} from '../shared/vorchan-operations.mjs';
 const rows=()=>[{id:'a',owner_id:'p1',label:'A',q:3,r:10,facing:0},{id:'b',owner_id:'p2',label:'B',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
@@ -44,4 +45,21 @@ test('jump deactivation recharges at ten times delay and partial hangar loss req
  let s=battle();s.ships[0].private_state.trial.condition.damage.tracks.jump_aft_centre.marked=9;s=run(s,'p1',{type:'power',deactivated:['jump_aft_centre']});assert.equal(s.ships[0].private_state.trial.jump.powered,false);
  s.phase='power';s.turn=2;s.locks={};s=run(s,'p1',{type:'power'});assert.equal(s.ships[0].private_state.trial.jump.readyTurn,162);
  const x=battle(),ship=x.ships[0];ship.private_state.trial.condition.damage.tracks.hangar.marked=1;const o=hangarOptions(x,ship);assert.equal(o.capacity,1);assert.equal(o.lossRequired,1);assert.throws(()=>applyHangar(x,ship,{launch:[o.aboard[0]]}),/occupied/);applyHangar(x,ship,{loss:[o.aboard[0]],launch:[o.aboard[1]]});assert.equal(x.shuttles[0].status,'destroyed');assert.equal(x.shuttles[1].status,'deployed');
+});
+
+test('fleet movement retains the current ship for a legal final-hex turn until explicitly finished',()=>{
+ let s=initial(battle());for(const p of ['p1','p2'])s=run(s,p,{type:'jump',open:false});
+ assert.equal(s.phase,'movement');
+ const p=requiredActors(s)[0],id=battleView(s,p).movingUnitId,ship=s.ships.find(x=>x.id===id);
+ assert.ok(ship);ship.speed=2;Object.assign(ship.private_state.trial.movement.state,{speed:2,remaining:2,moved:0,started:false,turnDelayRemaining:0});
+ s=run(s,p,{type:'move',action:{type:'advance',hexes:2}});
+ const active=()=>s.ships.find(x=>x.id===id);
+ assert.equal(battleView(s,p).movingUnitId,id);assert.equal(active().private_state.trial.movement.state.remaining,0);
+ const state=active().private_state.trial.movement.state;
+ const turn=manualTurnControls(movementOptions(active(),s.turn,s.mapPreset,null,{compactAllocations:true}),state).port.choices[0];
+ const before=[active().q,active().r,active().speed,active().facing];
+ s=run(s,p,{type:'move',action:turn.action,advanceAfter:0});
+ assert.deepEqual([active().q,active().r,active().speed],before.slice(0,3));assert.equal(active().facing,(before[3]+5)%6);
+ assert.equal(battleView(s,p).movingUnitId,id);assert.ok(!s.unitLocks[id]);
+ s=run(s,p,{type:'movement-done'});assert.ok(s.unitLocks[id]);assert.notEqual(battleView(s,p).movingUnitId,id);
 });

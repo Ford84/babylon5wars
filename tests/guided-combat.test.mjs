@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState,VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
-import {movementOptions,movementOptionGroup} from '../shared/movement-options.mjs';
+import {movementOptions,movementOptionGroup,manualTurnControls,turnOpportunityTravelLimit,requiresFinalMovementDecision} from '../shared/movement-options.mjs';
 import {validateFireDeclaration} from '../shared/fire-orders.mjs';
 import {readFileSync} from 'node:fs';
 function ready(){
@@ -63,4 +63,79 @@ test('twin-array guns may declare separate targets and each remains a separate s
 test('the SCS embeds lettering as paths and has no unresolved font or external image dependencies',()=>{
  const svg=readFileSync(new URL('../public/images/vorchan-v3-schematic.svg',import.meta.url),'utf8');assert.ok(svg.includes('scs-letter-'));assert.ok(svg.includes('viewBox="0 0 612 792"'));assert.ok(!/<(?:\w+:)?text[\s>]/.test(svg));assert.ok(!svg.includes('font-family'));
  const hrefs=[...svg.matchAll(/(?:\w+:)?href="([^"]+)"/g)].map(x=>x[1]);assert.ok(hrefs.every(x=>x.startsWith('#')||x.startsWith('data:')));
+});
+
+test('manual ship controls reopen both turn directions at the exact mid-movement delay boundary',()=>{
+ let s=ready();s.phase='movement';s.locks={};s.moveOrder=['p1','p2'];
+ // Begin at cruising speed, with the existing fresh movement thrust ledger.
+ const ship=s.ships[0];ship.speed=5;Object.assign(ship.private_state.trial.movement.state,{speed:5,remaining:5,moved:0,started:false,turnDelayRemaining:0});
+ const state=()=>s.ships[0].private_state.trial.movement.state;
+ const options=()=>movementOptions(s.ships[0],1,s.mapPreset,null,{compactAllocations:true});
+ const controls=()=>manualTurnControls(options(),state());
+ const move=(action,advanceAfter=0)=>{s=executeBattle(s,'p1',{type:'move',action,advanceAfter});};
+ assert.ok(controls().port);assert.ok(controls().starboard);
+ const first=controls().port.choices[0];
+ assert.equal(first.turnDelayRemaining,2);
+ assert.equal(turnOpportunityTravelLimit(first),2);
+ move(first.action);
+ assert.equal(state().turnDelayRemaining,2);assert.equal(state().remaining,5);
+ assert.equal(controls().port,undefined);assert.equal(controls().starboard,undefined);
+ assert.equal(controls().advance.choices[0].action.hexes,2);
+ assert.ok(options().some(o=>o.name==='Complete Straight Movement'&&o.choices[0].action.hexes===5));
+ move({type:'advance',hexes:1});
+ assert.equal(state().turnDelayRemaining,1);assert.equal(controls().turns.length,0);
+ assert.equal(controls().advance.choices[0].action.hexes,1);
+ move(controls().advance.choices[0].action);
+ s=JSON.parse(JSON.stringify(s));
+ assert.equal(state().turnDelayRemaining,0);assert.equal(state().remaining,3);
+ assert.equal(s.phase,'movement');assert.ok(controls().port);assert.ok(controls().starboard);
+ move(controls().starboard.choices[0].action);
+ assert.equal(state().turnDelayRemaining,2);assert.equal(state().remaining,3);
+ assert.equal(controls().turns.length,0);
+ move(controls().advance.choices[0].action);
+ assert.equal(state().turnDelayRemaining,0);assert.equal(state().remaining,1);
+});
+test('manual turn controls respect unavailable allocations and preserve explicit full movement',()=>{
+ const one={name:'Advance One Hex',choices:[{action:{type:'advance',hexes:1},remaining:0,turnDelayRemaining:2}]};
+ assert.equal(manualTurnControls([one],{remaining:1,turnDelayRemaining:3}).advance,undefined);
+ assert.equal(manualTurnControls([one],{remaining:1,turnDelayRemaining:0}).port,undefined);
+ assert.equal(turnOpportunityTravelLimit({action:{type:'speed'},remaining:6,turnDelayRemaining:3}),3);
+ assert.equal(turnOpportunityTravelLimit({action:{type:'turn'},remaining:1,turnDelayRemaining:3}),1);
+ assert.equal(turnOpportunityTravelLimit({action:{type:'speed'},remaining:6,turnDelayRemaining:0}),6);
+ assert.equal(turnOpportunityTravelLimit(one.choices[0]),0);
+});
+
+test('final ship turn after last hex uses thrust but no travel, and waits for explicit finish',()=>{
+ let s=ready();s.phase='movement';s.locks={};s.moveOrder=['p1','p2'];
+ const ship=s.ships[0];ship.speed=3;Object.assign(ship.private_state.trial.movement.state,{speed:3,remaining:3,moved:0,started:false,turnDelayRemaining:0});
+ const active=()=>s.ships[0],state=()=>active().private_state.trial.movement.state;
+ const options=()=>movementOptions(active(),s.turn,s.mapPreset,null,{compactAllocations:true});
+ s=executeBattle(s,'p1',{type:'move',action:{type:'advance',hexes:3}});
+ assert.equal(s.phase,'movement');assert.ok(!s.locks.p1);assert.equal(state().remaining,0);assert.equal(state().moved,3);
+ assert.ok(requiresFinalMovementDecision(active(),s.turn));
+ assert.equal(battleView(s,'p1').needsAction,true);
+ s=JSON.parse(JSON.stringify(s));
+ const controls=manualTurnControls(options(),state());
+ assert.ok(controls.port);assert.ok(controls.starboard);
+ const turn=controls.starboard.choices[0],before={q:active().q,r:active().r,facing:active().facing,speed:active().speed,spent:active().private_state.trial.movement.engineThrustSpent};
+ assert.equal(turnOpportunityTravelLimit(turn),0);
+ s=executeBattle(s,'p1',{type:'move',action:turn.action,advanceAfter:0});
+ assert.deepEqual([active().q,active().r,active().speed],[before.q,before.r,before.speed]);
+ assert.equal(active().facing,(before.facing+1)%6);assert.equal(state().remaining,0);assert.equal(state().moved,3);
+ assert.equal(active().private_state.trial.movement.engineThrustSpent,before.spent+turn.cost);
+ assert.ok(state().turnDelayRemaining>0);assert.equal(manualTurnControls(options(),state()).turns.length,0);
+ assert.equal(s.phase,'movement');assert.ok(!s.locks.p1);
+ s=executeBattle(s,'p1',{type:'movement-done'});
+ assert.ok(s.phase!=='movement'||s.locks.p1);assert.equal(s.ships[0].private_state.trial.movement.state.turnDelayRemaining,turn.turnDelayRemaining);
+});
+test('final travel confirmation does not make a turn legal before its carried delay is satisfied',()=>{
+ let s=ready();s.phase='movement';s.locks={};s.moveOrder=['p1','p2'];
+ const ship=s.ships[0];ship.speed=2;Object.assign(ship.private_state.trial.movement.state,{speed:2,remaining:2,moved:0,started:false,turnDelayRemaining:3,turnDelayOriginal:3,hexesSinceTurn:0});
+ s=executeBattle(s,'p1',{type:'move',action:{type:'advance',hexes:2}});
+ const a=s.ships[0],state=a.private_state.trial.movement.state;
+ assert.equal(state.remaining,0);assert.equal(state.turnDelayRemaining,1);assert.equal(s.phase,'movement');assert.ok(!s.locks.p1);
+ assert.ok(requiresFinalMovementDecision(a,s.turn));
+ assert.equal(manualTurnControls(movementOptions(a,s.turn,s.mapPreset,null,{compactAllocations:true}),state).turns.length,0);
+ assert.throws(()=>executeBattle(s,'p1',{type:'move',action:{type:'turn',direction:1,thrusters:{aft_port_thrust:1}},advanceAfter:0}),/turn delay/i);
+ s=executeBattle(s,'p1',{type:'movement-done'});assert.ok(s.phase!=='movement'||s.locks.p1);
 });
