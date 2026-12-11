@@ -1,0 +1,1973 @@
+{
+  "schemaVersion": 2,
+  "status": "compact-candidates-staged-for-game-browser-acceptance",
+  "sourceArchiveSha256": "954f77ad51421df698341945483d78838ca97f83342e644fbd8dd20ef1da596c",
+  "sourceRevision": "35158e662d5dc8437c52df89dd457139b43a7722",
+  "configurations": [
+    {
+      "id": "centauri-aurillia-v1-2e-v6",
+      "activeCells": 484,
+      "sourceRectangleFingerprint": "685f92c0",
+      "registeredRectangleFingerprint": "685f92c0",
+      "offlineStaticVisibleCells": 484,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "liveSha256": "66591abc61bfb0d39703cce8d29ea6c532886639a4027b402f7e44ccaa530929",
+      "staticSha256": "383b877b1aa3358f25641157b7b2a06b49b76b072253e4ba508caf49072c4245",
+      "sourceReviewRecipeSha256": "410cdf6765960d2f1a3a77ccbadb97414789cdcc038a54078b8c77f1837ed9a2",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 575"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Aurillia Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "3"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "66591abc61bfb0d39703cce8d29ea6c532886639a4027b402f7e44ccaa530929",
+          "gitSha": "0dd72e8951ef9fe6fa84632cf9408300aafe7c0e",
+          "bytes": 291462,
+          "encodedBytes": 61780,
+          "startLine": 2,
+          "lines": 11,
+          "originalSha256": "1aaf5c5814df122db065ec45b529d6ab4e7ce5b52d91c2b0fd80d29354a4d170",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "383b877b1aa3358f25641157b7b2a06b49b76b072253e4ba508caf49072c4245",
+          "gitSha": "d92c05199346f4826c59b2a12220bf15475fb25c",
+          "bytes": 747074,
+          "encodedBytes": 95916,
+          "startLine": 13,
+          "lines": 16,
+          "originalSha256": "3c33ad8489aa2aa59c01150d98fe5d5464197cd4fab29c40382ce484e0ac84a5",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "1aaf5c5814df122db065ec45b529d6ab4e7ce5b52d91c2b0fd80d29354a4d170",
+      "originalReviewStaticSha256": "3c33ad8489aa2aa59c01150d98fe5d5464197cd4fab29c40382ce484e0ac84a5"
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-1985",
+      "activeCells": 476,
+      "sourceRectangleFingerprint": "502a1bac",
+      "registeredRectangleFingerprint": "502a1bac",
+      "offlineStaticVisibleCells": 476,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "liveSha256": "40e59baafd73cebb6f01225ee047cf21fe3c093082c2736d6524e048ae6f2a1c",
+      "staticSha256": "a064c0d3d6c45a4130f148bbb2948844cc0aa05c052a3408829cdf2bbfc7a0cf",
+      "sourceReviewRecipeSha256": "7aef5d0bfbf3c3c7ef46acb7eeb2d24a0bf5c4551eda2c60f208a6792c6b8682",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 595"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Aurillia Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "40e59baafd73cebb6f01225ee047cf21fe3c093082c2736d6524e048ae6f2a1c",
+          "gitSha": "a5243cdf1863c94c574603f3c39950332cdf9324",
+          "bytes": 309829,
+          "encodedBytes": 62728,
+          "startLine": 29,
+          "lines": 11,
+          "originalSha256": "58ed2fd6dca4c934650f35b40b27c8ab55455360e7ff038d006d3967e7157276",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "a064c0d3d6c45a4130f148bbb2948844cc0aa05c052a3408829cdf2bbfc7a0cf",
+          "gitSha": "a7ebd9c3e11215206e15468da2f5c50bfb93126e",
+          "bytes": 804048,
+          "encodedBytes": 100372,
+          "startLine": 40,
+          "lines": 17,
+          "originalSha256": "dd831e8df184abf47a703dcb0c2ebcb445c290938bdb6f46ec70884cd913650d",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "58ed2fd6dca4c934650f35b40b27c8ab55455360e7ff038d006d3967e7157276",
+      "originalReviewStaticSha256": "dd831e8df184abf47a703dcb0c2ebcb445c290938bdb6f46ec70884cd913650d"
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-2010",
+      "activeCells": 468,
+      "sourceRectangleFingerprint": "b0e37083",
+      "registeredRectangleFingerprint": "b0e37083",
+      "offlineStaticVisibleCells": 468,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "liveSha256": "ff25947700ab3fde1610be283a1f7b6b5a9d7e0968bbfb713f8ec84209556f51",
+      "staticSha256": "cf726763c9dec67558cce835f21fc6e294eb49ad466c3b2df261ea6f912bd780",
+      "sourceReviewRecipeSha256": "d1e540996877289bcaf09899fb38849400afa627d390ad5a70fb11ad113c1f74",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 625"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Aurillia Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "ff25947700ab3fde1610be283a1f7b6b5a9d7e0968bbfb713f8ec84209556f51",
+          "gitSha": "7f972cf7d9e0c26c10fd14ec6161d39b4b479e52",
+          "bytes": 297398,
+          "encodedBytes": 62612,
+          "startLine": 57,
+          "lines": 11,
+          "originalSha256": "fdfcd56e8b817147057532e866b1b51dd8173a8bacf04f9ceb02b8f7694673c1",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "cf726763c9dec67558cce835f21fc6e294eb49ad466c3b2df261ea6f912bd780",
+          "gitSha": "97a91446515fa4d89c9fdf463abd68165c5cefb5",
+          "bytes": 768415,
+          "encodedBytes": 99236,
+          "startLine": 68,
+          "lines": 17,
+          "originalSha256": "6bdc0ba4de5de74905ca2cefa778e7b3235035ef28f71db26743ce9c27471a2e",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "fdfcd56e8b817147057532e866b1b51dd8173a8bacf04f9ceb02b8f7694673c1",
+      "originalReviewStaticSha256": "6bdc0ba4de5de74905ca2cefa778e7b3235035ef28f71db26743ce9c27471a2e"
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr",
+      "activeCells": 437,
+      "sourceRectangleFingerprint": "8c78ddb0",
+      "registeredRectangleFingerprint": "8c78ddb0",
+      "offlineStaticVisibleCells": 437,
+      "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "liveSha256": "53edb2eaf39f22898d7913ac8dbc70097cb965071b65095e19e2cde31a0203f9",
+      "staticSha256": "13d301a29997414ce96288816e140f83f4aa853a906acfb1f378a5babd4cf7e5",
+      "sourceReviewRecipeSha256": "0870f644bc90e8f56634edd9501e0210395797d8a2895f0f20bf7dde41e5a17d",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 580"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Celerian Warcruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "53edb2eaf39f22898d7913ac8dbc70097cb965071b65095e19e2cde31a0203f9",
+          "gitSha": "f359e251290e5b06f77b21d947373f3fc83f8478",
+          "bytes": 478030,
+          "encodedBytes": 93472,
+          "startLine": 85,
+          "lines": 16,
+          "originalSha256": "f1de6883f70f93e773ef18933971d62514b4a5ce3cfaa5392fb9601fd01fe999",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "13d301a29997414ce96288816e140f83f4aa853a906acfb1f378a5babd4cf7e5",
+          "gitSha": "2de49de052fb4913846dcac8af14982cac76aaa9",
+          "bytes": 949121,
+          "encodedBytes": 125608,
+          "startLine": 101,
+          "lines": 21,
+          "originalSha256": "7bbe945c84ab884d1e822d8c198e99ca12fbf943c73cb7d82d54e6d183046b58",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "f1de6883f70f93e773ef18933971d62514b4a5ce3cfaa5392fb9601fd01fe999",
+      "originalReviewStaticSha256": "7bbe945c84ab884d1e822d8c198e99ca12fbf943c73cb7d82d54e6d183046b58"
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr-1975",
+      "activeCells": 433,
+      "sourceRectangleFingerprint": "c6c36bb4",
+      "registeredRectangleFingerprint": "c6c36bb4",
+      "offlineStaticVisibleCells": 433,
+      "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "liveSha256": "f217bfd091e38300c1a296962ca26c037e39b40a04dc61e5e9d48a612b561751",
+      "staticSha256": "f88baef8d3677596624daeff334dad11560e75f5ebee2aa0578f9cc758d826dd",
+      "sourceReviewRecipeSha256": "34b816654a4da8b4b935a872c1bb15be288bdadbf4c96535db68cb1f2440881b",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 615"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Celerian Warcruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "5"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "f217bfd091e38300c1a296962ca26c037e39b40a04dc61e5e9d48a612b561751",
+          "gitSha": "d9da365d32132066b95c830f884e60b7c23ea7e3",
+          "bytes": 499647,
+          "encodedBytes": 95356,
+          "startLine": 122,
+          "lines": 16,
+          "originalSha256": "570034b7d07a46d24142b5fbdfa77d22a618869f3da4799a0df748af5ce0ed92",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "f88baef8d3677596624daeff334dad11560e75f5ebee2aa0578f9cc758d826dd",
+          "gitSha": "da3c2507b1700a3b0f70298cd7922147d7878566",
+          "bytes": 1015841,
+          "encodedBytes": 128368,
+          "startLine": 138,
+          "lines": 22,
+          "originalSha256": "a7f1d6e3cd968ff5075422d8897a0a8949fe45f44005a2413462456cbc458a5e",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "570034b7d07a46d24142b5fbdfa77d22a618869f3da4799a0df748af5ce0ed92",
+      "originalReviewStaticSha256": "a7f1d6e3cd968ff5075422d8897a0a8949fe45f44005a2413462456cbc458a5e"
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr-2007",
+      "activeCells": 428,
+      "sourceRectangleFingerprint": "e247db8b",
+      "registeredRectangleFingerprint": "e247db8b",
+      "offlineStaticVisibleCells": 428,
+      "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "liveSha256": "9ab88b49e1728d74bae71cc14fa28272c027744a6c9615d9348e66c1c350c186",
+      "staticSha256": "43a9d8de81ce7fefb77eb0c6ce26506c24e324acb47247eb30055a746fc10313",
+      "sourceReviewRecipeSha256": "cc4ae6ce2b3149d5e54abc76fa0a3118977f8c5563aab922e711d887161c28cd",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 650"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Celerian Warcruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "5"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "9ab88b49e1728d74bae71cc14fa28272c027744a6c9615d9348e66c1c350c186",
+          "gitSha": "b3f0476fa22574b76cea0844170b30aeb49abf4d",
+          "bytes": 486048,
+          "encodedBytes": 94268,
+          "startLine": 160,
+          "lines": 16,
+          "originalSha256": "aca409a7afdba5137308e54444e8fe36ac660ffde3b9adc84d479b346a08ce97",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "43a9d8de81ce7fefb77eb0c6ce26506c24e324acb47247eb30055a746fc10313",
+          "gitSha": "6d964d15a618a8978458006629c6800903cd7c91",
+          "bytes": 987472,
+          "encodedBytes": 127136,
+          "startLine": 176,
+          "lines": 22,
+          "originalSha256": "783fa2ed337c9e4a4a42358494fd5e7a1c2bb86d61d2cd1a417682c5ecf0fca1",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "aca409a7afdba5137308e54444e8fe36ac660ffde3b9adc84d479b346a08ce97",
+      "originalReviewStaticSha256": "783fa2ed337c9e4a4a42358494fd5e7a1c2bb86d61d2cd1a417682c5ecf0fca1"
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr",
+      "activeCells": 684,
+      "sourceRectangleFingerprint": "ce700e53",
+      "registeredRectangleFingerprint": "ce700e53",
+      "offlineStaticVisibleCells": 684,
+      "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "liveSha256": "6360b532dea0011c56178ea2d0375135834907c6bda3598b8f01ee069b14ff86",
+      "staticSha256": "63fbafaef7d92254207047758ae8627f1e55be49094b2f2195c0c3e033dd74e4",
+      "sourceReviewRecipeSha256": "d5e35839dd3b980d79657fe6f663ef02401f11e1fcdccc4d80f586341950356a",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 750"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Centaurum Battleship",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "6360b532dea0011c56178ea2d0375135834907c6bda3598b8f01ee069b14ff86",
+          "gitSha": "fcb4da8c18d7ed03d6acd5ba1757ed38c23d3486",
+          "bytes": 651162,
+          "encodedBytes": 106780,
+          "startLine": 2,
+          "lines": 18,
+          "originalSha256": "b61dabbaae96514d8455ba83aa74556e925e3beb03c08b89e5349c2137a4b058",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "63fbafaef7d92254207047758ae8627f1e55be49094b2f2195c0c3e033dd74e4",
+          "gitSha": "5047f41f3767870d3e7025aeae122f9fb1ec7b08",
+          "bytes": 1175889,
+          "encodedBytes": 142640,
+          "startLine": 20,
+          "lines": 24,
+          "originalSha256": "5676da9300c400369f191fc5baac40fc40cbf831632c6583e56ef737ed4cd5fe",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "b61dabbaae96514d8455ba83aa74556e925e3beb03c08b89e5349c2137a4b058",
+      "originalReviewStaticSha256": "5676da9300c400369f191fc5baac40fc40cbf831632c6583e56ef737ed4cd5fe"
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr-2005",
+      "activeCells": 658,
+      "sourceRectangleFingerprint": "816a7a22",
+      "registeredRectangleFingerprint": "816a7a22",
+      "offlineStaticVisibleCells": 658,
+      "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "liveSha256": "aa810583683dce83be3c48bef3cfcb3d9ce62bf917b0e1066a7e02e776378300",
+      "staticSha256": "85808e2def9c29d9ff91a3b4efa998f7348117c3e102116d267d16f82c05b31f",
+      "sourceReviewRecipeSha256": "91f7c3d9c221f417b36f755e04108edb09db095650c61ac055b9bbe94a8a9435",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 850"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Centaurum Battleship",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "5"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "aa810583683dce83be3c48bef3cfcb3d9ce62bf917b0e1066a7e02e776378300",
+          "gitSha": "8fac8360330d73b20ddf28edbd84aa53c55a685c",
+          "bytes": 617731,
+          "encodedBytes": 105028,
+          "startLine": 44,
+          "lines": 18,
+          "originalSha256": "207187107bb74d1a51ff52faabcc0da504cd6473574cc1f6aca713ccab3670ba",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "85808e2def9c29d9ff91a3b4efa998f7348117c3e102116d267d16f82c05b31f",
+          "gitSha": "bea1934090b5f6f7db148309b6516ebdc9462e05",
+          "bytes": 1111374,
+          "encodedBytes": 138920,
+          "startLine": 62,
+          "lines": 24,
+          "originalSha256": "48a9b8dd5b357e6dd2640b12dd9b4d6b51b300d1b26a9fdc4d1a64c436acc16f",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "207187107bb74d1a51ff52faabcc0da504cd6473574cc1f6aca713ccab3670ba",
+      "originalReviewStaticSha256": "48a9b8dd5b357e6dd2640b12dd9b4d6b51b300d1b26a9fdc4d1a64c436acc16f"
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr",
+      "activeCells": 422,
+      "sourceRectangleFingerprint": "366481fd",
+      "registeredRectangleFingerprint": "366481fd",
+      "offlineStaticVisibleCells": 422,
+      "sourceSha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "liveSha256": "aaaf0277019b1a2796350af93e215806145aa8518a080cfc3169e558ce82ba8a",
+      "staticSha256": "310c199d8cf9c0c7ca039ccd0dc3f0a605ffcc1aade953bf3204dae98bc4e00b",
+      "sourceReviewRecipeSha256": "fc4503b10d0df5ba2917e0792f5266d884b53acd11b9259e3be307e56a73b7c3",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 575"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Kasta Support Carrier",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "aaaf0277019b1a2796350af93e215806145aa8518a080cfc3169e558ce82ba8a",
+          "gitSha": "3f6efbb9025b4b702a5cbfbb31f4511133945b42",
+          "bytes": 398123,
+          "encodedBytes": 79892,
+          "startLine": 86,
+          "lines": 14,
+          "originalSha256": "4220ca106918029682e4201cd81ec1ba10a2fd6fe94b17b1cf89961ae7b71fe0",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "310c199d8cf9c0c7ca039ccd0dc3f0a605ffcc1aade953bf3204dae98bc4e00b",
+          "gitSha": "d875572b102d93cae6920e77a2bbb1d1eee09186",
+          "bytes": 738989,
+          "encodedBytes": 108424,
+          "startLine": 100,
+          "lines": 19,
+          "originalSha256": "29c9556eb0cf2b29d6c406d6fd59e84ab211e3515a634f79da0aeac03ccde3b7",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "4220ca106918029682e4201cd81ec1ba10a2fd6fe94b17b1cf89961ae7b71fe0",
+      "originalReviewStaticSha256": "29c9556eb0cf2b29d6c406d6fd59e84ab211e3515a634f79da0aeac03ccde3b7"
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr-2007",
+      "activeCells": 422,
+      "sourceRectangleFingerprint": "1f3f0f6d",
+      "registeredRectangleFingerprint": "1f3f0f6d",
+      "offlineStaticVisibleCells": 422,
+      "sourceSha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "liveSha256": "ac68aa60959a74bb9cf648cb18db89bfd1a5c288bac4e5a4df6b8ad81aef327f",
+      "staticSha256": "2fd7f66aa0692d5312e5620a1cc6fcd605bf4f8b41af6212d4e5ac6e61cd4272",
+      "sourceReviewRecipeSha256": "78f97a846b10c331bb4e5d76103db10dca37768064281382838564be97c04a95",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 600"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Kasta Support Carrier",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "5"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "ac68aa60959a74bb9cf648cb18db89bfd1a5c288bac4e5a4df6b8ad81aef327f",
+          "gitSha": "2e9931deb514a45895626b35a126d400d4a398da",
+          "bytes": 407786,
+          "encodedBytes": 80220,
+          "startLine": 119,
+          "lines": 14,
+          "originalSha256": "d32c3e152430ddedd04ff176dfc408b021caed6946190d3201c2c412f0c21fe1",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "2fd7f66aa0692d5312e5620a1cc6fcd605bf4f8b41af6212d4e5ac6e61cd4272",
+          "gitSha": "57f95fa9e09cd3e581d0007e8844ecbc208974b4",
+          "bytes": 760735,
+          "encodedBytes": 109200,
+          "startLine": 133,
+          "lines": 19,
+          "originalSha256": "53bed5c24ad1aad91ee717b19a335bbcf92e586cbdc710da8e41c5a8383cbd2e",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "d32c3e152430ddedd04ff176dfc408b021caed6946190d3201c2c412f0c21fe1",
+      "originalReviewStaticSha256": "53bed5c24ad1aad91ee717b19a335bbcf92e586cbdc710da8e41c5a8383cbd2e"
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr",
+      "activeCells": 417,
+      "sourceRectangleFingerprint": "427ac1db",
+      "registeredRectangleFingerprint": "427ac1db",
+      "offlineStaticVisibleCells": 417,
+      "sourceSha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "liveSha256": "c4635fe137509da7f3196807049e21e21c018805fd0e0d36cfa1c5b367cf60cb",
+      "staticSha256": "310b6f6ed9daa476f161e9a147d9c8e95bd2737c56a85195f08ea1abb512fba7",
+      "sourceReviewRecipeSha256": "9fd02d6024e6c8fe4bcf50c676ae3b270e94b337f0a463d36e5268360084d895",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 580"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Nalor Armored Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "c4635fe137509da7f3196807049e21e21c018805fd0e0d36cfa1c5b367cf60cb",
+          "gitSha": "a2ae8c94c6ae1eb542d28012c300531e8217a9db",
+          "bytes": 387538,
+          "encodedBytes": 77012,
+          "startLine": 152,
+          "lines": 13,
+          "originalSha256": "ebd53d961a68dc47376826729bdf296e3954f063732cca0ea743198fc9701ef0",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "310b6f6ed9daa476f161e9a147d9c8e95bd2737c56a85195f08ea1abb512fba7",
+          "gitSha": "b693296700238a72591031d0cb94613107724c8f",
+          "bytes": 770071,
+          "encodedBytes": 109172,
+          "startLine": 165,
+          "lines": 19,
+          "originalSha256": "6e2b8b17f8ff4559c088f48117032e574b15e3ecef75e5ee9789ef7480ab96dc",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "ebd53d961a68dc47376826729bdf296e3954f063732cca0ea743198fc9701ef0",
+      "originalReviewStaticSha256": "6e2b8b17f8ff4559c088f48117032e574b15e3ecef75e5ee9789ef7480ab96dc"
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr-1975",
+      "activeCells": 413,
+      "sourceRectangleFingerprint": "ae722703",
+      "registeredRectangleFingerprint": "ae722703",
+      "offlineStaticVisibleCells": 413,
+      "sourceSha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "liveSha256": "cfe5558e35fc7b34b5667d850cd38890e84caba84633feafef60084ec309a538",
+      "staticSha256": "fa686e53590450a65d08c648894059dbdd608b95d7450f4423887a48002a430b",
+      "sourceReviewRecipeSha256": "5b68162142544e5adc0df68725edb400038caab162c434d5f803cdd8a7417edc",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 600"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Nalor Armored Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "5"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "cfe5558e35fc7b34b5667d850cd38890e84caba84633feafef60084ec309a538",
+          "gitSha": "a5ca84bdd470e9af50727620491abae6b67669d0",
+          "bytes": 407382,
+          "encodedBytes": 78168,
+          "startLine": 184,
+          "lines": 14,
+          "originalSha256": "116de87391873279ad62c61eaed8d246c3b8fa00cbc00b79ab3212e510cc3838",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "fa686e53590450a65d08c648894059dbdd608b95d7450f4423887a48002a430b",
+          "gitSha": "7a03c32f450e24d1f0feb270414c659632600c1b",
+          "bytes": 828549,
+          "encodedBytes": 111644,
+          "startLine": 198,
+          "lines": 19,
+          "originalSha256": "f53c32ad3d81dc23d039077ef9f538c5c317d3c8c2e78172f8443e839e162a1e",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "116de87391873279ad62c61eaed8d246c3b8fa00cbc00b79ab3212e510cc3838",
+      "originalReviewStaticSha256": "f53c32ad3d81dc23d039077ef9f538c5c317d3c8c2e78172f8443e839e162a1e"
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr",
+      "activeCells": 517,
+      "sourceRectangleFingerprint": "5f68d36c",
+      "registeredRectangleFingerprint": "5f68d36c",
+      "offlineStaticVisibleCells": 517,
+      "sourceSha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "liveSha256": "44e14de9c917e1b7b46dfa2ce217e44ac0f6bd4b921190cb50f3cbe9f4a852d4",
+      "staticSha256": "96830846921e38ccdf4987284d9650fff9db09eda5a1585652d133013bf81147",
+      "sourceReviewRecipeSha256": "fc8a08419a0695e2e21b8e89372880e6b6f8728766217fbeb0b8f0073595703c",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 665"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Optine Battlecruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "3"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "44e14de9c917e1b7b46dfa2ce217e44ac0f6bd4b921190cb50f3cbe9f4a852d4",
+          "gitSha": "476ba6a8f7ee20bbceda93473525ca5bf6725c41",
+          "bytes": 590403,
+          "encodedBytes": 102252,
+          "startLine": 2,
+          "lines": 18,
+          "originalSha256": "2bfab0adb65cc7b09613a899cd96c699ddd621433cb86c983be809716f9d9a90",
+          "compactionPixelIdentical": true,
+          "compactionPixelIdenticalBeforeCorrection": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "96830846921e38ccdf4987284d9650fff9db09eda5a1585652d133013bf81147",
+          "gitSha": "a5c30a6498e7d7a427f05c06659b4c3f888f3983",
+          "bytes": 1049513,
+          "encodedBytes": 137156,
+          "startLine": 20,
+          "lines": 23,
+          "originalSha256": "f2aab8c8d5ffa75e8489a364af8e47c37aefb01ca2e3a9e197cf912f6d363752",
+          "compactionPixelIdentical": true,
+          "compactionPixelIdenticalBeforeCorrection": true
+        }
+      },
+      "originalReviewLiveSha256": "2bfab0adb65cc7b09613a899cd96c699ddd621433cb86c983be809716f9d9a90",
+      "originalReviewStaticSha256": "f2aab8c8d5ffa75e8489a364af8e47c37aefb01ca2e3a9e197cf912f6d363752",
+      "movementTableCorrection": {
+        "source": "Printed formula Turn Cost: 1 x Speed and registered turnCost [1..12]; original table speed 3 says 2. Correct the displayed speed-3 entry to 3 only.",
+        "liveDiffPixelsBounds": [
+          631,
+          282,
+          638,
+          294
+        ],
+        "staticDiffPixelsBounds": [
+          631,
+          281,
+          639,
+          294
+        ],
+        "replacedGlyphs": 1
+      }
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-1966",
+      "activeCells": 505,
+      "sourceRectangleFingerprint": "eedbe376",
+      "registeredRectangleFingerprint": "eedbe376",
+      "offlineStaticVisibleCells": 505,
+      "sourceSha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "liveSha256": "8f2d059ef681595be3471ba457859e39110e1f44dd1b4f24863f26ef11416d61",
+      "staticSha256": "420574932aee1f4742f2e1a0cf09f7329a53710d3969ae86394996f638e3d428",
+      "sourceReviewRecipeSha256": "f6052f6d9739a21641ae6f00eb1c962cce46f4049ed2b0bb5333d0345bf725f9",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 700"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Optine Battlecruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "8f2d059ef681595be3471ba457859e39110e1f44dd1b4f24863f26ef11416d61",
+          "gitSha": "f8c85211ca239819ca35ad575cebd39bad979059",
+          "bytes": 610825,
+          "encodedBytes": 103188,
+          "startLine": 43,
+          "lines": 18,
+          "originalSha256": "97ac946c32a75ab97ce49dc7a3fd6dc5a3ecee8092f855e0d711175233d54459",
+          "compactionPixelIdentical": true,
+          "compactionPixelIdenticalBeforeCorrection": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "420574932aee1f4742f2e1a0cf09f7329a53710d3969ae86394996f638e3d428",
+          "gitSha": "38c3b585e68ddaedca813ec4f675fdef56a79aed",
+          "bytes": 1111448,
+          "encodedBytes": 142868,
+          "startLine": 61,
+          "lines": 24,
+          "originalSha256": "74fbf0cf76ec915311f24515230110b4851406ea78abdc4f3f932163114f0c9c",
+          "compactionPixelIdentical": true,
+          "compactionPixelIdenticalBeforeCorrection": true
+        }
+      },
+      "originalReviewLiveSha256": "97ac946c32a75ab97ce49dc7a3fd6dc5a3ecee8092f855e0d711175233d54459",
+      "originalReviewStaticSha256": "74fbf0cf76ec915311f24515230110b4851406ea78abdc4f3f932163114f0c9c",
+      "movementTableCorrection": {
+        "source": "Printed formula Turn Cost: 1 x Speed and registered turnCost [1..12]; original table speed 3 says 2. Correct the displayed speed-3 entry to 3 only.",
+        "liveDiffPixelsBounds": [
+          631,
+          282,
+          638,
+          294
+        ],
+        "staticDiffPixelsBounds": [
+          631,
+          281,
+          639,
+          294
+        ],
+        "replacedGlyphs": 1
+      }
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-2005",
+      "activeCells": 489,
+      "sourceRectangleFingerprint": "f7c7a735",
+      "registeredRectangleFingerprint": "f7c7a735",
+      "offlineStaticVisibleCells": 489,
+      "sourceSha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "liveSha256": "0b34c20886de27d4e4930c9c80a48529f286ba1fe2d587e1730a291e98facb26",
+      "staticSha256": "facecfabe0d9131f7528090b94ab38e42b8d36dea5985d73c95092fcec9d1ce4",
+      "sourceReviewRecipeSha256": "87a5688b25e16f028d595b589e999cd396cab0329a57b8ccb6f841151151201e",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 750"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Optine Battlecruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "0b34c20886de27d4e4930c9c80a48529f286ba1fe2d587e1730a291e98facb26",
+          "gitSha": "fdc82969410ac89f18b595a716660f7bf74b4979",
+          "bytes": 569574,
+          "encodedBytes": 100964,
+          "startLine": 85,
+          "lines": 17,
+          "originalSha256": "ab5fb00ee2526831993a1000c2903f456cf2ce36fd509f5ced0df2e4a882d91e",
+          "compactionPixelIdentical": true,
+          "compactionPixelIdenticalBeforeCorrection": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "facecfabe0d9131f7528090b94ab38e42b8d36dea5985d73c95092fcec9d1ce4",
+          "gitSha": "5c68d7793c9dcb6835049342745cec1b4dac4c45",
+          "bytes": 1024655,
+          "encodedBytes": 138172,
+          "startLine": 102,
+          "lines": 24,
+          "originalSha256": "37856eb29d5bac6ac8dcb08f55074a3314d86587e7d8e9bf31707f876f6e71e3",
+          "compactionPixelIdentical": true,
+          "compactionPixelIdenticalBeforeCorrection": true
+        }
+      },
+      "originalReviewLiveSha256": "ab5fb00ee2526831993a1000c2903f456cf2ce36fd509f5ced0df2e4a882d91e",
+      "originalReviewStaticSha256": "37856eb29d5bac6ac8dcb08f55074a3314d86587e7d8e9bf31707f876f6e71e3",
+      "movementTableCorrection": {
+        "source": "Printed formula Turn Cost: 1 x Speed and registered turnCost [1..12]; original table speed 3 says 2. Correct the displayed speed-3 entry to 3 only.",
+        "liveDiffPixelsBounds": [
+          631,
+          282,
+          638,
+          294
+        ],
+        "staticDiffPixelsBounds": [
+          631,
+          281,
+          639,
+          294
+        ],
+        "replacedGlyphs": 1
+      }
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr",
+      "activeCells": 581,
+      "sourceRectangleFingerprint": "1970fce4",
+      "registeredRectangleFingerprint": "1970fce4",
+      "offlineStaticVisibleCells": 581,
+      "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "liveSha256": "5214cd8d6a91c1c514e88994039b084b0630e8726b1c98615f02c7e0b31796c9",
+      "staticSha256": "357e118805e8df051e2cf095224a0b2cda6cd39d6b415b2622fad9fbe4f0354d",
+      "sourceReviewRecipeSha256": "ef22cb96d583a02b81b940891587bcdf985a1803c7e3d0283eee4eb2d23ea275",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 485"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Sakar Carrier",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "3"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "5214cd8d6a91c1c514e88994039b084b0630e8726b1c98615f02c7e0b31796c9",
+          "gitSha": "b71da75056bfe0de0b719310757dace71b6156b8",
+          "bytes": 452527,
+          "encodedBytes": 81712,
+          "startLine": 126,
+          "lines": 14,
+          "originalSha256": "fd114d4050fabc32363e94fbf9499a3522289e1082fbd75b2f3c4e4a2485b869",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "357e118805e8df051e2cf095224a0b2cda6cd39d6b415b2622fad9fbe4f0354d",
+          "gitSha": "36b0710ea7b29d1e84f6da6886fc8ca686339dc9",
+          "bytes": 756909,
+          "encodedBytes": 108848,
+          "startLine": 140,
+          "lines": 19,
+          "originalSha256": "a13c9eba07e1628c2f9107945e6944fd1b0b19dcb8315f87be3ff3e2f19528f0",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "fd114d4050fabc32363e94fbf9499a3522289e1082fbd75b2f3c4e4a2485b869",
+      "originalReviewStaticSha256": "a13c9eba07e1628c2f9107945e6944fd1b0b19dcb8315f87be3ff3e2f19528f0"
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr-1980",
+      "activeCells": 563,
+      "sourceRectangleFingerprint": "f4644c2e",
+      "registeredRectangleFingerprint": "f4644c2e",
+      "offlineStaticVisibleCells": 563,
+      "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "liveSha256": "b97094c9308ddfa07b8c63efd924fbc2520ca12c73c29069ad48f15fcbcab7a4",
+      "staticSha256": "471fcb28c9025679bd05e769f514369de8a0a220f659b8d4ad0b3467d2f74684",
+      "sourceReviewRecipeSha256": "aa71241873209ca643c1936553d7b5ddb62072cecd21834e4b0ac6208d371737",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 500"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Sakar Carrier",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "b97094c9308ddfa07b8c63efd924fbc2520ca12c73c29069ad48f15fcbcab7a4",
+          "gitSha": "d5a0c89dcbf7bf2d2606e5be9c60512e1a8d91ec",
+          "bytes": 463187,
+          "encodedBytes": 82316,
+          "startLine": 159,
+          "lines": 14,
+          "originalSha256": "db5109616db518cdbde05d4207c86eb4efaad027031b8d8357a70e4864aeb06b",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "471fcb28c9025679bd05e769f514369de8a0a220f659b8d4ad0b3467d2f74684",
+          "gitSha": "89d2cb3f162402ed1a09b9efa59664df7701478b",
+          "bytes": 778394,
+          "encodedBytes": 109344,
+          "startLine": 173,
+          "lines": 19,
+          "originalSha256": "a409b2d500c90ae42daf3f2d7b67692b641021709c101e793d88df7f9370b1f2",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "db5109616db518cdbde05d4207c86eb4efaad027031b8d8357a70e4864aeb06b",
+      "originalReviewStaticSha256": "a409b2d500c90ae42daf3f2d7b67692b641021709c101e793d88df7f9370b1f2"
+    },
+    {
+      "id": "centauri-tacit-v3-2e-wcr",
+      "activeCells": 293,
+      "sourceRectangleFingerprint": "9461bb4e",
+      "registeredRectangleFingerprint": "9461bb4e",
+      "offlineStaticVisibleCells": 293,
+      "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "liveSha256": "c45723d4ff4395cf57d7417d80f784cf96b20b4f93b626783c95f5df86df7cfb",
+      "staticSha256": "187f969654e6c860721b79835b1e82efc308ebd98691c3d8bfb208ac261e0cac",
+      "sourceReviewRecipeSha256": "0214ed320f26bee3b83164425518eba5eb3332e1a4053f27784ba2b9035c63e9",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 300"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Tacit Police Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "2"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "c45723d4ff4395cf57d7417d80f784cf96b20b4f93b626783c95f5df86df7cfb",
+          "gitSha": "8a02e5a01c37df08a7072781551c98f8e6be169f",
+          "bytes": 316076,
+          "encodedBytes": 66600,
+          "startLine": 192,
+          "lines": 12,
+          "originalSha256": "53666c68ff94546b4db2d36480c1edf48404710e03ffa80703b9ccbad0a02ade",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "187f969654e6c860721b79835b1e82efc308ebd98691c3d8bfb208ac261e0cac",
+          "gitSha": "3db13dadad628ec2ab9c3fe501cc376aa85fccec",
+          "bytes": 640251,
+          "encodedBytes": 95976,
+          "startLine": 204,
+          "lines": 16,
+          "originalSha256": "936e9de8c09b3f610331daccc71cc0e3c8c0f638617557fa0d66cb3b012426a9",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "53666c68ff94546b4db2d36480c1edf48404710e03ffa80703b9ccbad0a02ade",
+      "originalReviewStaticSha256": "936e9de8c09b3f610331daccc71cc0e3c8c0f638617557fa0d66cb3b012426a9"
+    },
+    {
+      "id": "centauri-tacit-v3-2e-wcr-1990",
+      "activeCells": 281,
+      "sourceRectangleFingerprint": "3c6cdc08",
+      "registeredRectangleFingerprint": "3c6cdc08",
+      "offlineStaticVisibleCells": 281,
+      "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "liveSha256": "d07260dc6c770e63cae814dfd61d2c522d35e8a9621fc36e679c15bda838a8d2",
+      "staticSha256": "0a36c88f34cbfd69894892fcc0defb52b34192254f242ca899d0c883916175ec",
+      "sourceReviewRecipeSha256": "6b49251e94df5e4015577ab6204b42c67ba59646cbc583c4677529db45ead0a9",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 325"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Tacit Police Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "3"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "d07260dc6c770e63cae814dfd61d2c522d35e8a9621fc36e679c15bda838a8d2",
+          "gitSha": "c0a8c2118bc26b474b509d2ed63618cc506e137b",
+          "bytes": 321544,
+          "encodedBytes": 66980,
+          "startLine": 2,
+          "lines": 12,
+          "originalSha256": "9ba19d8fb2cdbbf577043bfa4299736f81b59b41d31d8f195b183c99f45f0709",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "0a36c88f34cbfd69894892fcc0defb52b34192254f242ca899d0c883916175ec",
+          "gitSha": "595264fbba20d245656a8a036a9e62f4ab2610e2",
+          "bytes": 655973,
+          "encodedBytes": 96384,
+          "startLine": 14,
+          "lines": 17,
+          "originalSha256": "709afad1bd2eda40f6723d5cd64eaa9b3fc67c1035067a9c7418aaa461c01e64",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "9ba19d8fb2cdbbf577043bfa4299736f81b59b41d31d8f195b183c99f45f0709",
+      "originalReviewStaticSha256": "709afad1bd2eda40f6723d5cd64eaa9b3fc67c1035067a9c7418aaa461c01e64"
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr",
+      "activeCells": 482,
+      "sourceRectangleFingerprint": "ad18f573",
+      "registeredRectangleFingerprint": "ad18f573",
+      "offlineStaticVisibleCells": 482,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "liveSha256": "3ff24a871037266170da9b2f7968ff5a34661ffaa18791b30e36ee4723784f8f",
+      "staticSha256": "18eb7fae38ae0d0de318e5e2d52fe09d6b4c01e8a2f90c28750cf58fa5dbcc9f",
+      "sourceReviewRecipeSha256": "9775a2666bc39790584650676abf5ff3ad30ac107eeaebe2b674afedf8bcb276",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 600"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Talvan Attack Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "3ff24a871037266170da9b2f7968ff5a34661ffaa18791b30e36ee4723784f8f",
+          "gitSha": "623c25a3253b9fe53fe49e8294daf5208e236008",
+          "bytes": 470317,
+          "encodedBytes": 91600,
+          "startLine": 31,
+          "lines": 16,
+          "originalSha256": "8336e5f7ab5e82f7b8ae2111816d93e1d00667fe8aef77528cfbac14dfb72d36",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "18eb7fae38ae0d0de318e5e2d52fe09d6b4c01e8a2f90c28750cf58fa5dbcc9f",
+          "gitSha": "15c6ea272d4a83ebca8da5c7e3a479d601dfa181",
+          "bytes": 953433,
+          "encodedBytes": 124240,
+          "startLine": 47,
+          "lines": 21,
+          "originalSha256": "ddb6b4019ea4511e6426364cf03b806e44ad92916dee1be88d99e09909b95341",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "8336e5f7ab5e82f7b8ae2111816d93e1d00667fe8aef77528cfbac14dfb72d36",
+      "originalReviewStaticSha256": "ddb6b4019ea4511e6426364cf03b806e44ad92916dee1be88d99e09909b95341"
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-1990",
+      "activeCells": 470,
+      "sourceRectangleFingerprint": "faa0653d",
+      "registeredRectangleFingerprint": "faa0653d",
+      "offlineStaticVisibleCells": 470,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "liveSha256": "d42bba7e71d2c377ada0f0e31059bbb832f78f6671d36ea11bc3b1e89de137e9",
+      "staticSha256": "97539537ed9f218e4061d6ea7c8dcbc76ee9b22c8822adc8d43f983d6b6a122d",
+      "sourceReviewRecipeSha256": "f7d8f32c434d2974aaa5d7f92dacaebed669e83f6a48f51a5ee338efd19e37b1",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 625"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Talvan Attack Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "5"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "d42bba7e71d2c377ada0f0e31059bbb832f78f6671d36ea11bc3b1e89de137e9",
+          "gitSha": "ec0a14bc357cf73786526406846fb3a538f3789a",
+          "bytes": 477616,
+          "encodedBytes": 92440,
+          "startLine": 68,
+          "lines": 16,
+          "originalSha256": "66527a3c4bd39def176dfd797d5e42a90118c629ff51004b9c603966c2cbcdea",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "97539537ed9f218e4061d6ea7c8dcbc76ee9b22c8822adc8d43f983d6b6a122d",
+          "gitSha": "3b24d57998fe6c1b7a3935805a54ae783bba6fcd",
+          "bytes": 977612,
+          "encodedBytes": 125408,
+          "startLine": 84,
+          "lines": 21,
+          "originalSha256": "6c391f5722cdac25d74a9b785ab8ef1ce293ab0b9d863d407e42a04757a8e417",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "66527a3c4bd39def176dfd797d5e42a90118c629ff51004b9c603966c2cbcdea",
+      "originalReviewStaticSha256": "6c391f5722cdac25d74a9b785ab8ef1ce293ab0b9d863d407e42a04757a8e417"
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-2006",
+      "activeCells": 470,
+      "sourceRectangleFingerprint": "d973935b",
+      "registeredRectangleFingerprint": "d973935b",
+      "offlineStaticVisibleCells": 470,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "liveSha256": "1f89adf56b9f20d4650599160142b40023e1c05bff69e353d291f86607e2478f",
+      "staticSha256": "004cc824c1f957f985e62990f61c8eb4adf3f0a1f4ccc5da9560a3961d2b4bff",
+      "sourceReviewRecipeSha256": "329b26515502d4fdad4c43fbc4b8ef40b4421bcc6fef65316ca55cf0d47c5538",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 675"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Talvan Attack Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "5"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "1f89adf56b9f20d4650599160142b40023e1c05bff69e353d291f86607e2478f",
+          "gitSha": "f593921a49e9b40fd7cfeb3dbbbdaa01179589ba",
+          "bytes": 463616,
+          "encodedBytes": 91176,
+          "startLine": 105,
+          "lines": 16,
+          "originalSha256": "92166903e463e0ba05cc9a7b99a71525e16b85ed4c72f95f062d1e25538bc809",
+          "compactionPixelIdentical": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "004cc824c1f957f985e62990f61c8eb4adf3f0a1f4ccc5da9560a3961d2b4bff",
+          "gitSha": "7a7f37e07b395b04e9908805d540efedf13f5922",
+          "bytes": 943192,
+          "encodedBytes": 123176,
+          "startLine": 121,
+          "lines": 21,
+          "originalSha256": "e22736e2c30ff45a9b2726cf3bd429c6ff7ecf73a89731fe86c65ae520541450",
+          "compactionPixelIdentical": true
+        }
+      },
+      "originalReviewLiveSha256": "92166903e463e0ba05cc9a7b99a71525e16b85ed4c72f95f062d1e25538bc809",
+      "originalReviewStaticSha256": "e22736e2c30ff45a9b2726cf3bd429c6ff7ecf73a89731fe86c65ae520541450"
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr",
+      "activeCells": 517,
+      "sourceRectangleFingerprint": "2770b702",
+      "registeredRectangleFingerprint": "2770b702",
+      "offlineStaticVisibleCells": 517,
+      "sourceSha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "liveSha256": "33aa09d281661bccc9b0a7314906eb347fb9d9313089b8fd1577091cfe40f5f0",
+      "staticSha256": "7f9428b3be939dc94cbda5cb3460e25c9125373e53db3500f61f1855151084c0",
+      "sourceReviewRecipeSha256": "9a3028d05b079dd7bab86a8b1b034abf92f09b5b1b3993027b4a428234067e31",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 675"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Valtor Strike Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "3"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "33aa09d281661bccc9b0a7314906eb347fb9d9313089b8fd1577091cfe40f5f0",
+          "gitSha": "5230a5ff4cde4ade5852d63247951d7fcb3d3916",
+          "bytes": 501088,
+          "encodedBytes": 91780,
+          "startLine": 126,
+          "lines": 16,
+          "originalSha256": "8f9abfcb855172aa641c8221813d5e7960383687dedca4d6f19045a9cba238f2",
+          "compactionPixelIdentical": true,
+          "compactionPixelIdenticalBeforeCorrection": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "7f9428b3be939dc94cbda5cb3460e25c9125373e53db3500f61f1855151084c0",
+          "gitSha": "2dea732fc68469463f1da4cf7fbd2b41418da27d",
+          "bytes": 903353,
+          "encodedBytes": 123808,
+          "startLine": 142,
+          "lines": 21,
+          "originalSha256": "c7a07a239ff797fe20cc883a9b960672c7ea1321a2c274fd20552f49cff7c5ca",
+          "compactionPixelIdentical": true,
+          "compactionPixelIdenticalBeforeCorrection": true
+        }
+      },
+      "originalReviewLiveSha256": "8f9abfcb855172aa641c8221813d5e7960383687dedca4d6f19045a9cba238f2",
+      "originalReviewStaticSha256": "c7a07a239ff797fe20cc883a9b960672c7ea1321a2c274fd20552f49cff7c5ca",
+      "movementTableCorrection": {
+        "source": "Printed formula Turn Cost: 1 x Speed and registered turnCost [1..12]; original table speed 3 says 2. Correct the displayed speed-3 entry to 3 only.",
+        "liveDiffPixelsBounds": [
+          631,
+          282,
+          638,
+          294
+        ],
+        "staticDiffPixelsBounds": [
+          631,
+          281,
+          639,
+          294
+        ],
+        "replacedGlyphs": 1
+      }
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr-1966",
+      "activeCells": 505,
+      "sourceRectangleFingerprint": "d3d82b75",
+      "registeredRectangleFingerprint": "d3d82b75",
+      "offlineStaticVisibleCells": 505,
+      "sourceSha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "liveSha256": "ad7b331fe66b5178e42e57693e7cabe25a272b5208ea27bef3a2cfb063afe32d",
+      "staticSha256": "e1010545b53ac8d086e34b1bd79b0af596e7bb43a85634643239f9ef3d9bcfb5",
+      "sourceReviewRecipeSha256": "9bdc34e4dfe45bd351105796e1349ce05a5779ebcaac55b190734faf382cd2ab",
+      "requiredFonts": [
+        {
+          "family": "City",
+          "role": "body, points and service fields",
+          "samples": [
+            "Point Value: 710"
+          ]
+        },
+        {
+          "family": "Badloc ICG",
+          "role": "ship title and name/counter fields",
+          "samples": [
+            "Centauri Valtor Strike Cruiser",
+            "Counter:"
+          ]
+        },
+        {
+          "family": "Engravers Gothic BT",
+          "role": "armour and system ratings",
+          "samples": [
+            "4"
+          ]
+        },
+        {
+          "family": "OCR-A BT",
+          "role": "movement-table labels and values",
+          "samples": [
+            "Speed",
+            "Turn"
+          ]
+        },
+        {
+          "family": "Omni Black",
+          "role": "section labels and weapon numbers",
+          "samples": [
+            "FORWARD",
+            "PRIMARY",
+            "AFT"
+          ]
+        }
+      ],
+      "files": {
+        "editable": {
+          "name": "draft-live.svg",
+          "sha256": "ad7b331fe66b5178e42e57693e7cabe25a272b5208ea27bef3a2cfb063afe32d",
+          "gitSha": "19fd2feac2a5ab087d74066a36c067dbe28c4cfd",
+          "bytes": 528673,
+          "encodedBytes": 92820,
+          "startLine": 163,
+          "lines": 16,
+          "originalSha256": "e288278e9be1fc2d0e60159f3cd7d932f542c90594dc91d627623fe5c865d30c",
+          "compactionPixelIdentical": true,
+          "compactionPixelIdenticalBeforeCorrection": true
+        },
+        "schematic": {
+          "name": "draft-schematic.svg",
+          "sha256": "e1010545b53ac8d086e34b1bd79b0af596e7bb43a85634643239f9ef3d9bcfb5",
+          "gitSha": "7a3f9cd9d745ac9545f2536a83aecf93e6a603a1",
+          "bytes": 970284,
+          "encodedBytes": 129424,
+          "startLine": 179,
+          "lines": 22,
+          "originalSha256": "8a9c3539655ea428cd6027219a11380c6d54734bdb3e93b64a565af0656392da",
+          "compactionPixelIdentical": true,
+          "compactionPixelIdenticalBeforeCorrection": true
+        }
+      },
+      "originalReviewLiveSha256": "e288278e9be1fc2d0e60159f3cd7d932f542c90594dc91d627623fe5c865d30c",
+      "originalReviewStaticSha256": "8a9c3539655ea428cd6027219a11380c6d54734bdb3e93b64a565af0656392da",
+      "movementTableCorrection": {
+        "source": "Printed formula Turn Cost: 1 x Speed and registered turnCost [1..12]; original table speed 3 says 2. Correct the displayed speed-3 entry to 3 only.",
+        "liveDiffPixelsBounds": [
+          631,
+          282,
+          638,
+          294
+        ],
+        "staticDiffPixelsBounds": [
+          631,
+          281,
+          639,
+          294
+        ],
+        "replacedGlyphs": 1
+      }
+    }
+  ],
+  "activeCells": 11415,
+  "totalBytes": 32420177,
+  "registrationAllowed": false
+}

@@ -14,7 +14,8 @@ export const CENTAURI_REPAIRED_SCS_IDS=Object.freeze([
  'centauri-lupa-particle-v2-2e-v4','centauri-lupa-plasma-v2-2e-v4',
  'centauri-plasma-kutai-v1-2e-s5','centauri-plasma-kutai-v1-2e-s5-2206'
 ]);
-export async function checkBatch2DamageAlignment(page,id,dir,{candidate=false}={}){
+export async function checkBatch2DamageAlignment(page,id,dir,{candidate=false,fallback=false}={}){
+ const proofId=id+(fallback?'-static':'');
  const repaired=candidate||CENTAURI_REPAIRED_SCS_IDS.includes(id);
  const reviewedBase=['centauri-kraken-v2-2e-sf','centauri-marcanos-v2-2e-sf'].includes(id);
  const batch3=BATCH3_HISTORICAL_IDS.includes(id);
@@ -41,23 +42,24 @@ export async function checkBatch2DamageAlignment(page,id,dir,{candidate=false}={
   const surplusMarkers=await sheet.locator('g[data-craft-track="sourceOnlySurplusShuttleTracks"]').evaluateAll(gs=>gs.map(g=>({marked:g.getAttribute('data-marked'),craft:g.getAttribute('data-craft-id')})));
   assert.equal(surplusMarkers.length,surplus.length,id+' source-only shuttle squares');
   assert.ok(surplusMarkers.every(m=>m.marked==='false'&&m.craft===null),id+' surplus squares must remain unbound');
-  await sheet.screenshot({path:dir+'/'+id+'-all-damage.png'});
+  await sheet.screenshot({path:dir+'/'+proofId+'-all-damage.png'});
   console.log('OVERLAY ALIGNMENT '+id+' '+JSON.stringify({ship:systems.length,shuttle:ordinary.length,surplus:surplus.length,aligned:expected.length}));
   await page.locator('#damage-all').click();
   await page.waitForFunction(selector=>document.querySelector('svg.live-scs-page').querySelectorAll(selector).length===0,markerSelector);
  }
  // Use the existing game-rendered art at exactly 2 pixels per source point.
  // Remove the previous UI so duplicated SVG definition IDs cannot interfere.
- await page.evaluate(()=>{
-  const art=document.querySelector('svg.live-scs-page g.scs-font-artwork');
+ await page.evaluate(async fallback=>{
+  const art=document.querySelector(fallback?'svg.live-scs-page image[href^="/images/"]':'svg.live-scs-page g.scs-font-artwork');
   if(!art)throw Error('Live artwork unavailable');
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 612 792');svg.setAttribute('width','612');svg.setAttribute('height','792');
   svg.id='historical-damage-proof';
   Object.assign(svg.style,{width:'612px',height:'792px',maxWidth:'none',maxHeight:'none',display:'block',margin:'0',padding:'0',background:'#fff'});
-  svg.append(art.cloneNode(true));document.body.replaceChildren(svg);document.body.style.margin='0';document.body.style.padding='0';
- });
- const png=await page.locator('#historical-damage-proof').screenshot({path:dir+'/'+id+'-damage-alignment.png'});
+  if(fallback){const probe=new Image();probe.src=art.getAttribute('href');await probe.decode();}
+  svg.append(fallback?art:art.cloneNode(true));document.body.replaceChildren(svg);document.body.style.margin='0';document.body.style.padding='0';
+ },fallback);
+ const png=await page.locator('#historical-damage-proof').screenshot({path:dir+'/'+proofId+'-damage-alignment.png'});
  const report=await page.evaluate(async({data,boxes})=>{
   const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
   const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;

@@ -1,4 +1,4 @@
-// Review-only external SCS candidate browser proof. Never installs assets or approves fingerprints.
+// Actual game, reviewed candidate files only. No source receipt or runtime file is written.
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -7,83 +7,118 @@ import {chromium} from 'playwright';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {checkBatch2DamageAlignment} from './historical-scs-damage-browser.mjs';
 
-const [archiveRoot,outputRoot,baseUrl='http://127.0.0.1:5173']=process.argv.slice(2);
-assert(archiveRoot&&outputRoot,'Usage: node scripts/historical-scs-candidate-browser.mjs <extracted review pack> <new output dir> [local Vite URL]');
+const [archiveRoot,outputRoot,baseUrl='http://127.0.0.1:5173',outlineRoot]=process.argv.slice(2);
+assert(archiveRoot&&outputRoot,'Usage: historical-scs-candidate-browser.mjs <review pack> <new output dir> [local Vite URL] [bundled-outline-dir]');
 const base=new URL(baseUrl);
 assert(['localhost','127.0.0.1','[::1]'].includes(base.hostname),'Local game only');
 const manifest=JSON.parse(await readFile(new URL('../docs/historical-scs/stage5-verification-manifest.json',import.meta.url),'utf8'));
 const external=JSON.parse(await readFile(join(archiveRoot,'reports/stage5-verification-manifest.json'),'utf8'));
 assert.equal(external.configurations.length,manifest.configurations.length);
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const rectFingerprint=boxes=>{
+const fingerprint=boxes=>{
  let h=2166136261;
- const s=boxes.map(b=>b.rect.map(v=>Math.round(v*1000)).join(',')).sort().join('|');
- for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
+ for(const c of boxes.map(b=>b.rect.map(v=>Math.round(v*1000)).join(',')).sort().join('|'))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;
  return h.toString(16).padStart(8,'0');
 };
-const dir=resolve(outputRoot);await mkdir(dir);
+const dir=resolve(outputRoot);await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[];
-try{
- for(const expected of manifest.configurations){
-  const {id}=expected;
-  const h=hullProfile(id);
-  const cells=[...h.scs.systems.flatMap(s=>s.damageBoxes),...(h.smallCraftDamageTracks?.ordinaryShuttles?.flat()??[])];
-  assert.equal(cells.length,expected.activeCells,id+' registered count');
-  assert.equal(rectFingerprint(cells),expected.registeredRectangleFingerprint,id+' registered rectangles');
-  const entry=external.configurations.find(c=>c.id===id);
-  assert(entry,id+' missing candidate');
-  assert.equal(entry.registeredRectangleFingerprint,expected.registeredRectangleFingerprint);
-  const root=join(archiveRoot,'artwork',id);
-  const live=await readFile(join(root,'draft-live.svg')),staticSvg=await readFile(join(root,'draft-schematic.svg'));
-  assert.equal(sha(live),entry.liveSha256,id+' live SHA256');
-  assert.equal(sha(staticSvg),entry.staticSha256,id+' static SHA256');
-  const staticPath=new URL(h.scsImage,base).pathname;
-  const livePath=staticPath.replace(/-v\d+-schematic\.svg$/,'-live.svg');
-  assert.notEqual(livePath,staticPath,id+' unexpected static path');
-  const page=await browser.newPage({viewport:{width:1400,height:1100},deviceScaleFactor:2});
-  const served={live:0,static:0};
-  try{
-   await page.route(url=>url.origin===base.origin&&(url.pathname===livePath||url.pathname===staticPath),async route=>{
-    const isLive=new URL(route.request().url()).pathname===livePath;
-    served[isLive?'live':'static']++;
-    await route.fulfill({status:200,contentType:'image/svg+xml',headers:{'cache-control':'no-store'},body:isLive?live:staticSvg});
-   });
-   await page.goto(new URL('/tests/fixtures/stage2-acceptance.html?ship='+encodeURIComponent(id),base).href);
-   const art=page.locator('svg.live-scs-page g.scs-font-artwork').first();
+async function proof(id,entry,h,live,staticSvg,fallback){
+ const staticPath=new URL(h.scsImage,base).pathname,livePath=staticPath.replace(/-v\d+-schematic\.svg$/,'-live.svg');
+ assert.notEqual(livePath,staticPath,id+' unexpected static path');
+ const page=await browser.newPage({viewport:{width:1400,height:1100},deviceScaleFactor:2});
+ const served={live:0,static:0},warnings=[];
+ page.on('console',m=>{if(/OTS parsing|Failed to decode downloaded font/i.test(m.text()))warnings.push(m.text());});
+ try{
+  await page.route(url=>url.origin===base.origin&&(url.pathname===livePath||url.pathname===staticPath),async route=>{
+   const isLive=new URL(route.request().url()).pathname===livePath;
+   served[isLive?'live':'static']++;
+   await route.fulfill({status:fallback&&isLive?404:200,contentType:'image/svg+xml',headers:{'cache-control':'no-store'},body:isLive?live:staticSvg});
+  });
+  await page.goto(new URL('/tests/fixtures/stage2-acceptance.html?ship='+encodeURIComponent(id),base).href);
+  const sheet=page.locator('svg.live-scs-page').first();
+  let fonts=[];
+  if(fallback){
+   await sheet.locator('image[href="'+staticPath+'"]').first().waitFor({state:'attached',timeout:30000});
+   await page.waitForFunction(p=>performance.getEntriesByName(p).length>0||performance.getEntriesByName(new URL(p,location.href).href).length>0,staticPath);
+   assert(served.static>0,id+' did not request candidate static art');
+   assert.equal(await sheet.locator('g.scs-font-artwork').count(),0,id+' fallback not active');
+  }else{
+   const art=sheet.locator('g.scs-font-artwork').first();
    await art.waitFor({state:'attached',timeout:30000});
-   assert(served.live>0,id+' actual game did not request candidate live art');
-   const fonts=await art.evaluate(async g=>{
+   assert(served.live>0,id+' did not request candidate live art');
+   fonts=await art.evaluate(async(g,required)=>{
     const norm=s=>s?.split(',')[0]?.trim().replace(/^["']|["']$/g,'');
     const out=[];
-    for(const family of ['City','Badloc ICG','OCR-A BT','Engravers Gothic BT','Omni Black']){
+    for(const {family,samples} of required){
      const nodes=[...g.querySelectorAll('text')].filter(t=>norm(t.getAttribute('font-family'))===family&&t.textContent.trim()&&t.getAttribute('fill')!=='none');
-     const requests=[...new Set(nodes.map(t=>(t.getAttribute('font-style')??'normal')+' '+(t.getAttribute('font-weight')??'400')+' 12px "'+family+'"'))];
+     const requests=[...new Set(nodes.map(t=>(t.getAttribute('font-style')??'normal')+' '+(t.getAttribute('font-weight')??(family==='City'?'500':'400'))+' 12px "'+family+'"'))];
      const loads=await Promise.all(requests.map(async q=>(await document.fonts.load(q)).some(f=>f.status==='loaded'&&norm(f.family)===family)));
-     if(nodes[0])nodes[0].setAttribute('data-stage5-probe',String(out.length));
-     out.push({family,count:nodes.length,loaded:loads.length>0&&loads.every(Boolean)});
+     const candidates=nodes.filter(t=>samples.some(s=>t.textContent.includes(s))&&t.getBBox().width>0);
+     const probe=candidates.find(t=>t.parentNode===g)??candidates.find(t=>t.closest('g[clip-path*="stage5-base"]'))??candidates[0]??nodes[0];
+     if(probe)probe.setAttribute('data-stage5-probe',String(out.length));
+     const joined=nodes.map(t=>t.textContent).join('');
+     out.push({family,count:nodes.length,loaded:loads.length>0&&loads.every(Boolean),missingSamples:samples.filter(s=>!joined.includes(s)),computed:probe?norm(getComputedStyle(probe).fontFamily):null});
     }
     await document.fonts.ready;return out;
-   });
+   },entry.requiredFonts);
    const cdp=await page.context().newCDPSession(page);
    try{
     await cdp.send('DOM.enable');await cdp.send('CSS.enable');
     const {root:dom}=await cdp.send('DOM.getDocument');
     for(const [i,f] of fonts.entries()){
      assert(f.count>0&&f.loaded,id+' font unavailable '+f.family);
+     assert.deepEqual(f.missingSamples,[],id+' source samples '+f.family);
+     assert.equal(f.computed,f.family);
      const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:dom.nodeId,selector:'[data-stage5-probe="'+i+'"]'});
      const {fonts:platform}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
-     assert(platform.length>0&&platform.every(p=>p.isCustomFont&&p.glyphCount>0),id+' noncustom glyphs '+f.family);
+     assert(platform.length>0&&platform.every(p=>p.isCustomFont&&p.glyphCount>0),id+' noncustom glyphs '+f.family+' '+JSON.stringify(platform));
      f.platform=platform;
     }
    }finally{await cdp.detach();}
-   await page.locator('svg.live-scs-page').first().screenshot({path:join(dir,id+'-candidate.png')});
-   const damage=await checkBatch2DamageAlignment(page,id,dir,{candidate:true});
-   assert.equal(damage.aligned,damage.total);
-   results.push({id,status:'game-browser-check-passed-not-approved',served,liveSha256:sha(live),staticSha256:sha(staticSvg),fonts,damage});
-   console.log('PASS '+id);
-  }catch(error){results.push({id,status:'failed',message:String(error)});console.error('FAIL '+id+' '+error);}
-  finally{await page.close();await writeFile(join(dir,'results.json'),JSON.stringify(results,null,2));}
+  }
+  assert.deepEqual(warnings,[]);
+  await sheet.screenshot({path:join(dir,id+(fallback?'-static':'-live')+'-candidate.png')});
+  const damage=await checkBatch2DamageAlignment(page,id,dir,{candidate:true,fallback});
+  assert.equal(damage.aligned,damage.total);
+  return {served,fonts,damage};
+ }finally{await page.close();}
+}
+async function compareOutlines(id,source,actual){
+ const page=await browser.newPage({viewport:{width:1224,height:1584},deviceScaleFactor:1});
+ try{
+  const result=await page.evaluate(async({source,actual})=>{
+   const image=async b=>{let i=new Image();i.src='data:image/svg+xml;base64,'+b;await i.decode();return i;};
+   const [a,b]=await Promise.all([image(source),image(actual)]);
+   const render=i=>{let c=document.createElement('canvas');c.width=1224;c.height=1584;let x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,1224,1584);return {data:x.getImageData(0,0,1224,1584).data,url:c.toDataURL('image/png')};};
+   const x=render(a),y=render(b);let changed=0,total=0,minX=1224,minY=1584,maxX=0,maxY=0;
+   for(let p=0;p<x.data.length;p+=4){let d=Math.max(...[0,1,2].map(k=>Math.abs(x.data[p+k]-y.data[p+k])));total+=d;if(d>10){changed++;let i=p/4,X=i%1224,Y=Math.floor(i/1224);minX=Math.min(minX,X);minY=Math.min(minY,Y);maxX=Math.max(maxX,X);maxY=Math.max(maxY,Y);}}
+   return {pixels:1224*1584,changedPixelsOver10:changed,meanMaxChannelDifference:total/(1224*1584),bounds:changed?[minX,minY,maxX,maxY]:null,png:y.url.split(',')[1]};
+  },{source:source.toString('base64'),actual:actual.toString('base64')});
+  await writeFile(join(dir,id+'-bundled-font-static.png'),Buffer.from(result.png,'base64'));delete result.png;return result;
+ }finally{await page.close();}
+}
+try{
+ for(const expected of manifest.configurations){
+  const {id}=expected;let report={id,status:'failed'};
+  try{
+   const h=hullProfile(id),cells=[...h.scs.systems.flatMap(s=>s.damageBoxes),...(h.smallCraftDamageTracks?.ordinaryShuttles?.flat()??[])];
+   assert.equal(cells.length,expected.activeCells,id+' registered count');
+   assert.equal(fingerprint(cells),expected.registeredRectangleFingerprint,id+' registered rectangles');
+   const entry=external.configurations.find(c=>c.id===id);assert(entry,id+' missing candidate');
+   assert.equal(entry.registeredRectangleFingerprint,expected.registeredRectangleFingerprint);
+   assert.equal(entry.sourceSha256,h.source.sha256);
+   const root=join(archiveRoot,'artwork',id),live=await readFile(join(root,'draft-live.svg')),staticSvg=await readFile(join(root,'draft-schematic.svg'));
+   assert.equal(sha(live),entry.liveSha256,id+' live SHA256');assert.equal(sha(staticSvg),entry.staticSha256,id+' static SHA256');
+   assert(!/<text\b/.test(staticSvg.toString('utf8')),id+' static contains editable text');
+   report.liveSha256=sha(live);report.staticSha256=sha(staticSvg);
+   report.live=await proof(id,entry,h,live,staticSvg,false);
+   report.static=await proof(id,entry,h,live,staticSvg,true);
+   if(outlineRoot){const actual=await readFile(join(outlineRoot,id+'-bundled.svg'));report.bundledOutlineComparison=await compareOutlines(id,staticSvg,actual);}
+   report.status='game-browser-check-passed-not-approved';
+   console.log('PASS '+id+' live '+report.live.damage.aligned+' static '+report.static.damage.aligned+' fonts '+report.live.fonts.length+' '+JSON.stringify(report.bundledOutlineComparison??{}));
+  }catch(error){report.message=String(error);console.error('FAIL '+id+' '+error);}
+  results.push(report);await writeFile(join(dir,'results.json'),JSON.stringify(results,null,2));
  }
 }finally{await browser.close();}
 assert(results.length===manifest.configurations.length&&results.every(r=>r.status==='game-browser-check-passed-not-approved'),'Candidate proof incomplete; inspect results.json. No assets approved.');
