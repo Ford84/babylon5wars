@@ -1,5 +1,5 @@
-import {shadowPain,shadowFighterControl} from './shadow-primordial.mjs';
-import {shadowDiffuserState,diffuserOnline} from './shadow-diffusers.mjs';
+import {shadowFighterControl} from './shadow-primordial.mjs';
+import {reconcileSpecialistDamage} from './specialist-combat-state.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {movementHeading} from './movement-rules.mjs';
 import {applyShadowRecoveryOverflow} from './vorchan-damage.mjs';
@@ -22,6 +22,7 @@ const record=(s,type,data)=>recordBattleEvent(s,type,data);
 export function initialiseShadowBombCarrier(s,u){
  if(!hasFighterBombCarrier(hull(u)))return;
  const t=trialOf(u),d=t.condition.damage,p=fighterBombCarrierProfile(hull(u));
+ if(!hull(u).shadowEquipment||!d.specialist?.diffusers)throw new RangeError('Fighter Bomb carrier requires reviewed canonical Shadow equipment');
  if(d.shadowBombs)return;
  const complement=t.fighterComplement??[];
  if(complement.some(f=>!isShadowFighter(f)||!Array.isArray(f.fighters)))throw new RangeError('Only purchased Shadow essence can equip Fighter Bomb carriers');
@@ -101,17 +102,13 @@ export function finishShadowFighterTurn(s){
 }
 
 function refreshLateShadowPain(t,turn){
- const p=t.condition.shadowPilot;
- if(p?.turn!==turn||!p.closed)return;
- // Recovery is after critical upkeep. Preserve the next-turn pain from any
- // newly marked cells without re-running the closed critical queue.
- const marked=t.condition.damage.tracks;
- const damage=Object.entries(p.marked).reduce((n,[id,start])=>n+Math.max(0,(marked[id]?.marked??0)-start),0);
- Object.assign(p,{penetratingDamage:damage,pain:shadowPain(hullProfile(t.libraryId),damage,p.tendrilLoss),penaltyTurn:turn+1});
+ reconcileSpecialistDamage(hullProfile(t.libraryId),t.condition.damage,turn);
 }
 const heading=u=>Math.abs(u.speed)===0?null:movementHeading(u);
 function recoveryDevices(h,d){
- return (shadowDiffuserState(h,d)?.devices??[]).filter(x=>diffuserOnline(h,d,x)).map(x=>({systemId:x.systemId,capacity:x.tendrils.filter(t=>!t.destroyed).reduce((n,t)=>n+Math.max(0,t.capacity-t.stored),0)}));
+ const q=d.specialist?.diffusers;
+ if(!h.shadowEquipment||!q)return [];
+ return q.systems.filter(x=>x.marked<x.boxes).map(x=>({systemId:x.id,capacity:q.segments.filter(t=>t.systemId===x.id&&!t.destroyed).reduce((n,t)=>n+Math.max(0,t.capacity-t.stored),0)}));
 }
 export function shadowRecoveryOptions(s,u){
  if(!u?.private_state?.trial||!hasFighterBombCarrier(hull(u))||!liveShip(u,s.turn)||!ledgerOf(u))return [];
@@ -146,12 +143,12 @@ export function applyShadowFighterRecovery(s,u,command,die){
   if(!flight.fighters.some(x=>!x.destroyed&&x.damage<FIGHTER.structureBoxes))flight.status='reabsorbed';
   let absorbed=0,overflow=result.transfer,trace=[],randomSystem=null,randomRoll=null;
   if(result.transfer>0&&option.devices.length){
-   const diffuser=shadowDiffuserState(h,d),device=diffuser.devices.find(x=>x.systemId===o.device),tendrils=device.tendrils.map(x=>({...x,systemId:device.systemId})),allocations=[];
+   const diffuser=d.specialist.diffusers,device=diffuser.systems.find(x=>x.id===o.device),tendrils=diffuser.segments.filter(x=>x.systemId===device.id),allocations=[];
    let left=result.transfer;
    for(const x of tendrils.filter(x=>!x.destroyed)){const amount=Math.min(left,Math.max(0,x.capacity-x.stored));if(amount){allocations.push({tendrilId:x.id,amount});left-=amount;}}
-   const plan=recoveryEnergyPlan({amount:result.transfer,device:device.systemId,tendrils,allocations});
-   for(const update of plan.updates)device.tendrils.find(x=>x.id===update.tendrilId).stored=update.stored;
-   d.shadowDiffusers=diffuser;absorbed=plan.absorbed;overflow=plan.overflow;
+   const plan=recoveryEnergyPlan({amount:result.transfer,device:device.id,tendrils,allocations});
+   for(const update of plan.updates)tendrils.find(x=>x.id===update.tendrilId).stored=update.stored;
+   d.specialist.diffusers=diffuser;absorbed=plan.absorbed;overflow=plan.overflow;
   }
   if(overflow){
    // The source says random system, without specifying a table.

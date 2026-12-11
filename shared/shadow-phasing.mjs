@@ -56,8 +56,14 @@ export function phaseAvailability(h,trial,turn,{mode='out',telepathLocked=false,
  }else{
   if(d.shadowRescue&&(!rescue||d.shadowRescue.role!=='rescuer'||!d.shadowRescue.completedTurn||d.shadowRescue.completedTurn>=turn))reasons.push('Rescue Docking Not Complete');
   if((trial.jump?.readyTurn??1)>turn)reasons.push('Recharging Until Turn '+trial.jump.readyTurn);
-  if(!d.shadowDiffusers?.devices?.length)reasons.push('Missing Diffuser State');
-  else if(d.shadowDiffusers.devices.some(x=>x.tendrils.some(t=>t.destroyed)))reasons.push('Destroyed Tendril Prevents Full Phasing');
+  if(h.shadowEquipment){
+   const q=d.specialist?.diffusers;
+   if(!q?.systems?.length||!q?.segments?.length)reasons.push('Missing Diffuser State');
+   else if(q.segments.some(t=>t.destroyed))reasons.push('Destroyed Tendril Prevents Full Phasing');
+  }else{
+   if(!d.shadowDiffusers?.devices?.length)reasons.push('Missing Diffuser State');
+   else if(d.shadowDiffusers.devices.some(x=>x.tendrils.some(t=>t.destroyed)))reasons.push('Destroyed Tendril Prevents Full Phasing');
+  }
  }
  return {ready:reasons.length===0,reasons,risk:mode==='half'?0:Math.floor(marked*100/p.boxes),driveId:p.id,marked};
 }
