@@ -4,6 +4,16 @@ import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelC
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
 const DETAIL_HEX_LIMIT=3;
+// Visual cycle lengths in seconds, independent of game turns or terrain rules.
+// One uniform mixer rate retains the relative motion of the surface and clouds.
+export const PLANET_ROTATION_PERIOD_SECONDS=Object.freeze({
+ 'planet-continental':180,
+ 'planet-gas-giant':120,
+ 'planet-frozen':240,
+ 'planet-lava':150,
+ 'planet-barren':240,
+ 'planet-smac':180
+});
 export function centreModel(source,diameter){
  const content=source.clone(true),pivot=new THREE.Group();pivot.add(content);pivot.updateMatrixWorld(true);
  const b=new THREE.Box3().setFromObject(pivot),c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),extent=Math.max(size.x,size.y,size.z);
@@ -35,15 +45,20 @@ function asteroidInstances(source,cells){
 // Each cloned planet has independent animation bindings and a single mixer.
 // Keep the source root transform untouched: animated root translations must not
 // overwrite the separate centring/scale wrapper or the board placement.
-export function createPlanetAnimation(source,content){
+export function createPlanetAnimation(source,content,periodSeconds){
  const clips=(source.animations??[]).filter(c=>c.duration>0&&c.tracks.length>0);
  if(!clips.length)return null;
+ if(!Number.isFinite(periodSeconds)||periodSeconds<=0)throw Error('Invalid planet animation period');
+ const sourceDurationSeconds=Math.max(...clips.map(c=>c.duration));
  // GLTF uses node names when present, but UUIDs for unnamed targets. A
  // cloned scene has fresh UUIDs; remap only UUID bindings, never mutate the
  // cached clips or shared asset.
  const originals=[],clones=[];source.traverse(n=>originals.push(n));content.traverse(n=>clones.push(n));
  const uuidMap=new Map(originals.map((node,i)=>[node.uuid,clones[i]?.uuid]));
  const mixer=new THREE.AnimationMixer(content);
+ // Scale the whole source cycle, not individual tracks. Use the actual GLTF
+ // duration rather than assuming every future asset is exactly five seconds.
+ mixer.timeScale=sourceDurationSeconds/periodSeconds;
  for(const clip of clips){
   const bound=clip.clone();
   for(const track of bound.tracks){
@@ -54,7 +69,7 @@ export function createPlanetAnimation(source,content){
   mixer.clipAction(bound).setLoop(THREE.LoopRepeat,Infinity).play();
  }
  mixer.update(0);
- return {update:dt=>mixer.update(dt),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
+ return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
 export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden}){
  const root=new THREE.Group();scene.add(root);
@@ -83,10 +98,10 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  function update(hazards=[],quality='high'){
   const plan=terrainModelPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision;let loaded=0,failed=0,high=0,standard=0,fallbacks=0;
-  const planetAssets=new Map();
+  const planetAssets=new Map(),planetAnimations=new Map();
   const active=()=>!disposed&&generation===revision;
   host.dataset.terrainAnimationFrames='0';
-  const note=()=>{host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,url])=>({id,url})));host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(animations.length);render();};
+  const note=()=>{host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,url])=>({id,url})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(animations.length);render();};
   const attempt=async(model,apply)=>{
    const lease=acquire(model);leases.add(lease);
    try{const source=await lease.ready;if(!active())return false;apply(source);return true;}
@@ -102,9 +117,9 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
      const success=await attempt(choice,source=>{
       const {outer,content}=centreModel(source,p.radius*2);
       outer.position.set(p.x,0,p.z);
-      const animation=createPlanetAnimation(source,content);
+      const animation=createPlanetAnimation(source,content,PLANET_ROTATION_PERIOD_SECONDS[p.model.id]);
       root.remove(fallback);root.add(outer);
-      if(animation){animations.push(animation);schedule();}
+      if(animation){animations.push(animation);planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});schedule();}
      });
      if(!success||!active())return;
      planetAssets.set(p.id,choice.url);loaded++;if(choice.quality==='high')high++;else{standard++;if(selectedQuality==='high')fallbacks++;}

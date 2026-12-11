@@ -5,6 +5,7 @@ import {PLANET_MODELS} from '../shared/terrain-models.mjs';
 const dir='browser-screens/animated-planets';await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[],url='http://127.0.0.1:5173/tests/fixtures/animated-planets.html';
+const expectedPeriods={'planet-continental':180,'planet-gas-giant':120,'planet-frozen':240,'planet-lava':150,'planet-barren':240,'planet-smac':180};
 try{
  const page=await browser.newPage({viewport:{width:1100,height:800}}),requests=[],errors=[];
  const failures=[],consoleErrors=[];
@@ -29,8 +30,14 @@ try{
   assert.ok(requests.includes(assetUrl),model.id);
   assert.ok(!requests.slice(index).includes(model.url),model.id+' should not use standard asset');
   const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');
-  results.push({id:model.id,quality:d.terrainPlanetQuality,assetUrl,animationFrames:Number(d.terrainAnimationFrames)});
-  console.log('PASS '+model.id+' '+assetUrl+' animated frames '+d.terrainAnimationFrames);
+  const [animation]=JSON.parse(d.terrainPlanetAnimations);
+  assert.equal(animation.modelId,model.id);
+  assert.equal(animation.periodSeconds,expectedPeriods[model.id]);
+  assert.ok(animation.sourceDurationSeconds>0);
+  assert.ok(animation.timeScale>0&&animation.timeScale<1,model.id+' should be slowed');
+  assert.ok(Math.abs(animation.sourceDurationSeconds/animation.timeScale-expectedPeriods[model.id])<1e-6);
+  results.push({id:model.id,quality:d.terrainPlanetQuality,assetUrl,animationFrames:Number(d.terrainAnimationFrames),...animation,id:model.id});
+  console.log('PASS '+model.id+' '+assetUrl+' animation cycle '+animation.periodSeconds+'s (source '+animation.sourceDurationSeconds+'s, scale '+animation.timeScale+')');
   await page.screenshot({path:dir+'/'+model.id+'.png',timeout:120000});
  }
  stage='standard quality';await quality.selectOption('standard');
@@ -45,6 +52,7 @@ try{
  stage='cleanup';await page.getByRole('button',{name:'Remove Planet'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
  assert.equal((await data()).terrainAnimatedPlanets,'0');
+ assert.deepEqual(JSON.parse((await data()).terrainPlanetAnimations),[]);
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);

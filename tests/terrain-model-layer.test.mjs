@@ -22,9 +22,9 @@ test('planet clones animate independently; centring wrapper does not overwrite a
  const bounds=new THREE.Box3().setFromObject(a.outer);
  assert.ok(bounds.getCenter(new THREE.Vector3()).length()<1e-6);
  assert.ok(Math.abs(bounds.getSize(new THREE.Vector3()).x-10)<1e-6);
- const spin=createPlanetAnimation(original,a.content);
- spin.update(.5);
- assert.ok(a.content.getObjectByName('planet').rotation.y>1);
+ const spin=createPlanetAnimation(original,a.content,180);
+ spin.update(45);
+ assert.ok(Math.abs(a.content.getObjectByName('planet').rotation.y-Math.PI/2)<1e-6);
  assert.equal(b.content.getObjectByName('planet').rotation.y,0);
  assert.equal(original.getObjectByName('planet').rotation.y,0);
  spin.dispose();
@@ -37,6 +37,8 @@ test('terrain high quality requests actual high URL and animates only while terr
  assert.match(urls[0],/\/high\//);
  assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
  assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[0]}]);
+ const animations=JSON.parse(f.host.dataset.terrainPlanetAnimations);
+ assert.deepEqual(animations,[{id:planet.id,modelId:planet.modelId,periodSeconds:180,sourceDurationSeconds:2,timeScale:2/180}]);
  f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
  f.layer.update([planet],'standard');await settle();
  assert.equal(f.host.dataset.terrainPlanetQuality,'standard');assert.equal(f.host.dataset.terrainStandardPlanetsLoaded,'1');
@@ -59,4 +61,47 @@ test('high failure uses standard; two failures leave the proxy, and stale loads 
  const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){count++;}}));
  stale.layer.update([planet]);stale.layer.update([]);resolve(source());await settle();
  assert.equal(stale.scene.children[0].children.length,0);assert.equal(count,1);assert.equal(stale.frames.size,0);stale.layer.dispose();
+});
+
+const expectedPeriods=Object.freeze({
+ 'planet-continental':180,'planet-gas-giant':120,'planet-frozen':240,
+ 'planet-lava':150,'planet-barren':240,'planet-smac':180
+});
+test('all six planets rotate at their approved periods through the real terrain layer',async()=>{
+ for(const [modelId,period] of Object.entries(expectedPeriods)){
+  const f=fixture(()=>({ready:Promise.resolve(source()),release(){}}));
+  const planet={...newTerrainZone('planet',[],MAP_PRESETS.standard),modelId};
+  // Test both quality choices, using a non-five-second synthetic source to
+  // prove that the actual source duration is used rather than a fixed factor.
+  for(const quality of ['high','standard']){
+   f.layer.update([planet],quality);await settle();
+   const [row]=JSON.parse(f.host.dataset.terrainPlanetAnimations);
+   assert.equal(row.periodSeconds,period,modelId);
+   assert.equal(row.sourceDurationSeconds,2,modelId);
+   assert.equal(row.timeScale,2/period,modelId);
+   for(let i=0;i<=25;i++)f.step(i*40);
+   const actual=f.scene.getObjectByName('planet').rotation.y;
+   assert.ok(Math.abs(actual-2*Math.PI/period)<1e-6,modelId+' '+quality+' '+actual);
+  }
+  f.layer.update([]);
+  assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAnimations),[]);
+  f.layer.dispose();
+ }
+});
+test('five-second planet and cloud tracks retain their relative motion at the slower rate',()=>{
+ const original=source(),clouds=new THREE.Object3D();clouds.name='clouds';original.add(clouds);
+ original.animations=[new THREE.AnimationClip('Orbit',5,[
+  new THREE.NumberKeyframeTrack('planet.rotation[y]',[0,5],[0,Math.PI*2]),
+  new THREE.NumberKeyframeTrack('clouds.rotation[y]',[0,5],[0,Math.PI*4])
+ ])];
+ const {content}=centreModel(original,10),spin=createPlanetAnimation(original,content,180);
+ assert.equal(spin.timeScale,5/180);spin.update(45);
+ assert.ok(Math.abs(content.getObjectByName('planet').rotation.y-Math.PI/2)<1e-6);
+ assert.ok(Math.abs(content.getObjectByName('clouds').rotation.y-Math.PI)<1e-6);
+ spin.update(135);
+ assert.ok(Math.abs(content.getObjectByName('planet').rotation.y)<1e-6);
+ assert.ok(Math.abs(content.getObjectByName('clouds').rotation.y)<1e-6);
+ spin.dispose();
+ assert.equal(original.animations[0].duration,5);
+ assert.equal(original.getObjectByName('planet').rotation.y,0);
 });
