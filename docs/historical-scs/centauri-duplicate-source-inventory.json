@@ -1,0 +1,1447 @@
+{
+  "status": "preliminary-source-comparison-not-artwork-approval",
+  "reviewBasis": "Official Centauri archive, page 1 of each PDF; printed dated service, points and replacement instructions compared with current ship records. Sensor values transcribed from registered records; source font embedding checked with PyMuPDF. No independent armour, arc, damage geometry or visual certification claimed.",
+  "testedMain": "4478577217f7312583976c9b885ddab8e9697dd8",
+  "families": [
+    {
+      "baseId": "centauri-tacit-v3-2e-wcr",
+      "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "sourceFontsEmbedded": false,
+      "sourceFontFaces": [
+        "City-Medium",
+        "BadlocICG",
+        "OmniBlack",
+        "EngraversGothicBT",
+        "OCR-A"
+      ],
+      "configurations": [
+        {
+          "id": "centauri-tacit-v3-2e-wcr",
+          "year": 1820,
+          "points": 300,
+          "sensorStrength": 6,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "particle-projector"
+            }
+          ]
+        },
+        {
+          "id": "centauri-tacit-v3-2e-wcr-1990",
+          "year": 1990,
+          "points": 325,
+          "sensorStrength": 6,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "baseId": "centauri-celerian-v4-2e-wcr",
+      "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "sourceFontsEmbedded": false,
+      "sourceFontFaces": [
+        "City-Medium",
+        "BadlocICG",
+        "OmniBlack",
+        "EngraversGothicBT",
+        "OCR-A"
+      ],
+      "configurations": [
+        {
+          "id": "centauri-celerian-v4-2e-wcr",
+          "year": 1850,
+          "points": 580,
+          "sensorStrength": 7,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "particle-projector"
+            }
+          ]
+        },
+        {
+          "id": "centauri-celerian-v4-2e-wcr-1975",
+          "year": 1975,
+          "points": 615,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        },
+        {
+          "id": "centauri-celerian-v4-2e-wcr-2007",
+          "year": 2007,
+          "points": 650,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "baseId": "centauri-kasta-v3-2e-wcr",
+      "sourceSha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "sourceFontsEmbedded": false,
+      "sourceFontFaces": [
+        "City-Medium",
+        "BadlocICG",
+        "OmniBlack",
+        "EngraversGothicBT",
+        "OCR-A"
+      ],
+      "configurations": [
+        {
+          "id": "centauri-kasta-v3-2e-wcr",
+          "year": 1973,
+          "points": 575,
+          "sensorStrength": 7,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        },
+        {
+          "id": "centauri-kasta-v3-2e-wcr-2007",
+          "year": 2007,
+          "points": 600,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "baseId": "centauri-nalor-v3-2e-wcr",
+      "sourceSha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "sourceFontsEmbedded": false,
+      "sourceFontFaces": [
+        "City-Medium",
+        "BadlocICG",
+        "OmniBlack",
+        "EngraversGothicBT",
+        "OCR-A"
+      ],
+      "configurations": [
+        {
+          "id": "centauri-nalor-v3-2e-wcr",
+          "year": 1857,
+          "points": 580,
+          "sensorStrength": 7,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "medium-plasma-cannon"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "medium-plasma-cannon"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "medium-plasma-cannon"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "particle-projector"
+            }
+          ]
+        },
+        {
+          "id": "centauri-nalor-v3-2e-wcr-1975",
+          "year": 1975,
+          "points": 600,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "medium-plasma-cannon"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "medium-plasma-cannon"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "medium-plasma-cannon"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "baseId": "centauri-optine-v3-2e-wcr",
+      "sourceSha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "sourceFontsEmbedded": false,
+      "sourceFontFaces": [
+        "City-Medium",
+        "BadlocICG",
+        "OmniBlack",
+        "EngraversGothicBT",
+        "OCR-A"
+      ],
+      "configurations": [
+        {
+          "id": "centauri-optine-v3-2e-wcr",
+          "year": 1840,
+          "points": 665,
+          "sensorStrength": 7,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_12",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_13",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_14",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_15",
+              "weaponId": "particle-projector"
+            }
+          ]
+        },
+        {
+          "id": "centauri-optine-v3-2e-wcr-1966",
+          "year": 1966,
+          "points": 700,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_12",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_13",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_14",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_15",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_16",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_17",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        },
+        {
+          "id": "centauri-optine-v3-2e-wcr-2005",
+          "year": 2005,
+          "points": 750,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_12",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_13",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_14",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_15",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_16",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_17",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "baseId": "centauri-valtor-v3-2e-wcr",
+      "sourceSha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "sourceFontsEmbedded": false,
+      "sourceFontFaces": [
+        "City-Medium",
+        "BadlocICG",
+        "OmniBlack",
+        "EngraversGothicBT",
+        "OCR-A"
+      ],
+      "configurations": [
+        {
+          "id": "centauri-valtor-v3-2e-wcr",
+          "year": 1870,
+          "points": 675,
+          "sensorStrength": 7,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_12",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_13",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_14",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_15",
+              "weaponId": "particle-projector"
+            }
+          ]
+        },
+        {
+          "id": "centauri-valtor-v3-2e-wcr-1966",
+          "year": 1966,
+          "points": 710,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_12",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_13",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_14",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_15",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_16",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_17",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "baseId": "centauri-aurillia-v1-2e-v6",
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "sourceFontsEmbedded": true,
+      "sourceFontFaces": [
+        "City-Medium",
+        "BadlocICG",
+        "OmniBlack",
+        "EngraversGothicBT",
+        "OCR-ABT"
+      ],
+      "configurations": [
+        {
+          "id": "centauri-aurillia-v1-2e-v6",
+          "year": 1872,
+          "points": 575,
+          "sensorStrength": 7,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "particle-projector"
+            }
+          ]
+        },
+        {
+          "id": "centauri-aurillia-v1-2e-v6-1985",
+          "year": 1985,
+          "points": 595,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "particle-projector"
+            }
+          ]
+        },
+        {
+          "id": "centauri-aurillia-v1-2e-v6-2010",
+          "year": 2010,
+          "points": 625,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "baseId": "centauri-centaurum-v2-2e-wcr",
+      "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "sourceFontsEmbedded": false,
+      "sourceFontFaces": [
+        "City-Medium",
+        "BadlocICG",
+        "OmniBlack",
+        "EngraversGothicBT",
+        "OCR-A"
+      ],
+      "configurations": [
+        {
+          "id": "centauri-centaurum-v2-2e-wcr",
+          "year": 1966,
+          "points": 750,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_12",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_13",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_14",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_15",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_16",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_17",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_18",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_19",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_20",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        },
+        {
+          "id": "centauri-centaurum-v2-2e-wcr-2005",
+          "year": 2005,
+          "points": 850,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_12",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_13",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_14",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_15",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_16",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_17",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_18",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_19",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_20",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "baseId": "centauri-sakar-v3-2e-wcr",
+      "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "sourceFontsEmbedded": false,
+      "sourceFontFaces": [
+        "City-Medium",
+        "BadlocICG",
+        "OmniBlack",
+        "EngraversGothicBT",
+        "OCR-A"
+      ],
+      "configurations": [
+        {
+          "id": "centauri-sakar-v3-2e-wcr",
+          "year": 1875,
+          "points": 485,
+          "sensorStrength": 7,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "particle-projector"
+            }
+          ]
+        },
+        {
+          "id": "centauri-sakar-v3-2e-wcr-1980",
+          "year": 1980,
+          "points": 500,
+          "sensorStrength": 7,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "baseId": "centauri-talvan-v2-2e-wcr",
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "sourceFontsEmbedded": false,
+      "sourceFontFaces": [
+        "City-Medium",
+        "BadlocICG",
+        "OmniBlack",
+        "EngraversGothicBT",
+        "OCR-A"
+      ],
+      "configurations": [
+        {
+          "id": "centauri-talvan-v2-2e-wcr",
+          "year": 1860,
+          "points": 600,
+          "sensorStrength": 7,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "particle-projector"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "particle-projector"
+            }
+          ]
+        },
+        {
+          "id": "centauri-talvan-v2-2e-wcr-1990",
+          "year": 1990,
+          "points": 625,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "imperial-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "tactical-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        },
+        {
+          "id": "centauri-talvan-v2-2e-wcr-2006",
+          "year": 2006,
+          "points": 675,
+          "sensorStrength": 8,
+          "mounts": [
+            {
+              "id": "weapon_1",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_2",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_3",
+              "weaponId": "heavy-plasma-cannon"
+            },
+            {
+              "id": "weapon_4",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_5",
+              "weaponId": "assault-laser"
+            },
+            {
+              "id": "weapon_6",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_7",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_8",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_9",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_10",
+              "weaponId": "light-particle-beam"
+            },
+            {
+              "id": "weapon_11",
+              "weaponId": "light-particle-beam"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

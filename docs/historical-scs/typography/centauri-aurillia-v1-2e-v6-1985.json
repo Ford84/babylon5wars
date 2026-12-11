@@ -2,44 +2,44 @@
   "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
   "requiredFonts": [
     {
-      "family": "Badloc ICG",
-      "role": "Ship title",
-      "samples": [
-        "Centauri Aurillia Cruiser"
-      ]
-    },
-    {
       "family": "City",
-      "role": "Body and datacard",
+      "role": "body, points and service fields",
       "samples": [
-        "SPECS",
-        "WEAPON DATA"
+        "Point Value: 595"
       ]
     },
     {
-      "family": "Omni Black",
-      "role": "Section and mount labels",
+      "family": "Badloc ICG",
+      "role": "ship title and name/counter fields",
       "samples": [
-        "FORWARD",
-        "PRIMARY"
+        "Centauri Aurillia Cruiser",
+        "Counter:"
       ]
     },
     {
       "family": "Engravers Gothic BT",
-      "role": "Armour and ratings",
+      "role": "armour and system ratings",
       "samples": [
-        "4",
-        "3"
+        "4"
       ]
     },
     {
       "family": "OCR-A BT",
-      "role": "Movement table",
+      "role": "movement-table labels and values",
       "samples": [
-        "TurnCost",
-        "TurnDelay"
+        "Speed",
+        "Turn"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
       ]
     }
   ],
-  "sourceReview": "Second comparison of original Variants-6/centauri aurillia cruiser.pdf Version 1: 2E/V6 page 1 against active configuration, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards. 449 active ship cells, 27 shuttle cells, 9 mounts. V6 embedded static source glyphs retained; actual five game fonts loaded and used in standalone Chromium on live SVG. Inspected source, live/static, and section-coloured active overlay; superseded refit tracks excluded; duplicated path geometry deduplicated at 0.02 pt. Original source preserved. Integrated game gate pending; optional model deferred."
+  "sourceReview": "Second comparison of original Variants-6/centauri aurillia cruiser.pdf Version 1: 2E/V6 page 1 against active configuration, original geometry and both SVGs. Rechecked movement, power, initiative, defences, hangar counts, hit charts, armour and dated sensor values, each numbered weapon and vector firing arc, and matching registered weapon cards. 449 active ship cells, 27 shuttle cells, 9 mounts. V6 embedded static source glyphs retained; actual five game fonts loaded and used in standalone Chromium on live SVG. Inspected source, live/static, and section-coloured active overlay; superseded refit tracks excluded; duplicated path geometry deduplicated at 0.02 pt. Original source preserved. Integrated game gate pending; optional model deferred. Reconciliation amendment (11 December 2026): removing the appended configuration-specific game-refit-configuration overlay and restoring closing-tag whitespace reproduces both previously reviewed SHA-256 fingerprints exactly. Updated asset fingerprints bind the actual refit-labelled SVGs at e4a87de. Existing historical typography CI passed in run 48767433955; this is a scoped asset receipt amendment, not a fresh independent PDF or visual inspection. Integrated merge-gate validation remains required. Artwork-only Stage 7 replacement, based on exact original PDF identity and retained independent data review above. Candidate pair passed integrated game fixture in Actions run 48825200851 (commit 3f1ab07e692d626344a7b0bc67b60a535cc71c09, artifact 16546027043): 476/476 cells aligned in both live and forced static modes, all five named custom font faces and source text samples verified, actual bundled-font outline comparison captured. Final visual review of source, live and static previews confirmed the intended historical layout and active refit panels; the corrected Tacit and Talvan regions were also inspected against the original at source scale. This is a replacement of artwork only: the source record, mechanics, and record fingerprint are unchanged. The source-outline versus exact bundled-font raster comparison is not pixel-identical. Integrated registered-path regression remains required."
 }

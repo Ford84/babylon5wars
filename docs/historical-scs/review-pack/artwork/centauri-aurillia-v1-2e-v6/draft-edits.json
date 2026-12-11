@@ -1,0 +1,450 @@
+{
+  "status": "source-derived-artwork-draft",
+  "candidateOnly": true,
+  "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+  "targetId": "centauri-aurillia-v1-2e-v6",
+  "baseId": "centauri-aurillia-v1-2e-v6",
+  "year": 1872,
+  "points": 575,
+  "erase": [
+    {
+      "rect": [
+        495.69399,
+        396.50099,
+        592.37098,
+        490.628
+      ],
+      "evidence": "Inactive printed refit panel: 1985 Refit"
+    },
+    {
+      "rect": [
+        495.67699,
+        489.028,
+        592.38801,
+        730.261
+      ],
+      "evidence": "Inactive printed refit panel: 2010 Refit"
+    },
+    {
+      "rect": [
+        363.71599,
+        162.83699,
+        498.37398,
+        246.12102
+      ],
+      "evidence": "Dated rating table applied to visible SCS systems"
+    },
+    {
+      "rect": [
+        506.46,
+        89.3,
+        592.34,
+        372.47
+      ],
+      "evidence": "Repack complete original weapon cards for active types"
+    },
+    {
+      "rect": [
+        221.3022,
+        98.36874,
+        280.00571,
+        107.36834
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        221.3022,
+        107.866,
+        278.89059,
+        116.86559
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        44.7497,
+        222.84483,
+        101.79266,
+        229.40889
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        19.4,
+        561.8,
+        105.6,
+        771.1
+      ],
+      "evidence": "Stage 5 repack entire original recognition key"
+    }
+  ],
+  "copy": [
+    {
+      "source": [
+        506.46,
+        89.3,
+        592.34,
+        145.75
+      ],
+      "destination": [
+        506.46,
+        89.3,
+        592.34,
+        145.75
+      ],
+      "evidence": "Original active weapon card: imperial-laser"
+    },
+    {
+      "source": [
+        506.46,
+        145.75,
+        592.34,
+        202.2
+      ],
+      "destination": [
+        506.46,
+        145.75,
+        592.34,
+        202.2
+      ],
+      "evidence": "Original active weapon card: tactical-laser"
+    },
+    {
+      "source": [
+        506.46,
+        202.2,
+        592.34,
+        258.72
+      ],
+      "destination": [
+        506.46,
+        202.2,
+        592.34,
+        258.72
+      ],
+      "evidence": "Original active weapon card: particle-projector"
+    },
+    {
+      "source": [
+        20,
+        562.4,
+        105,
+        670.2082214355469
+      ],
+      "destination": [
+        20,
+        562.4,
+        105,
+        670.2082214355469
+      ],
+      "evidence": "Source recognition heading and all system icons"
+    },
+    {
+      "source": [
+        20,
+        670.2082214355469,
+        105,
+        688.9115600585938
+      ],
+      "destination": [
+        20,
+        670.2082214355469,
+        105,
+        688.9115600585938
+      ],
+      "evidence": "Original active recognition row: Imperial Laser"
+    },
+    {
+      "source": [
+        20,
+        688.9115600585938,
+        105,
+        710.2091064453125
+      ],
+      "destination": [
+        20,
+        688.9115600585938,
+        105,
+        710.2091064453125
+      ],
+      "evidence": "Original active recognition row: Tactical Laser"
+    },
+    {
+      "source": [
+        20,
+        731.7115173339844,
+        105,
+        750.6885070800781
+      ],
+      "destination": [
+        20,
+        710.2091064453125,
+        105,
+        729.1860961914062
+      ],
+      "evidence": "Original active recognition row: Particle Projector"
+    }
+  ],
+  "labels": [
+    {
+      "text": "3",
+      "x": [
+        227.34812
+      ],
+      "y": 449.455,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: forward_port_thrust",
+      "rect": [
+        226.1,
+        440.255,
+        236.1,
+        452.255
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "3",
+      "x": [
+        360.64312
+      ],
+      "y": 449.455,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: forward_starboard_thrust",
+      "rect": [
+        359.395,
+        440.255,
+        369.395,
+        452.255
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "3",
+      "x": [
+        164.00312
+      ],
+      "y": 544.345,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: port_thrust",
+      "rect": [
+        162.755,
+        535.145,
+        172.755,
+        547.145
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "3",
+      "x": [
+        424.68813
+      ],
+      "y": 544.345,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: starboard_thrust",
+      "rect": [
+        423.44,
+        535.145,
+        433.44,
+        547.145
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "3",
+      "x": [
+        293.99313
+      ],
+      "y": 705.995,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_structure",
+      "rect": [
+        292.745,
+        696.795,
+        302.745,
+        708.795
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "3",
+      "x": [
+        164.39312
+      ],
+      "y": 729.325,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_port_thrust",
+      "rect": [
+        163.145,
+        720.125,
+        173.145,
+        732.125
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "3",
+      "x": [
+        425.07313
+      ],
+      "y": 729.325,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_starboard_thrust",
+      "rect": [
+        423.825,
+        720.125,
+        433.825,
+        732.125
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "7",
+      "x": [
+        278.6685
+      ],
+      "y": 515.6,
+      "size": 9,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated sensor table",
+      "rect": [
+        277.17,
+        508.6,
+        286.17,
+        517.1
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "In Service: 1872",
+      "x": [
+        221.3022,
+        223.74109,
+        228.24089,
+        230.67978,
+        235.36858,
+        239.3014,
+        242.67625,
+        246.60908,
+        248.85898,
+        252.61181,
+        256.54464,
+        258.60554,
+        261.04444,
+        265.92222,
+        270.8,
+        275.67779
+      ],
+      "y": 105.43628,
+      "size": 8.999600410461426,
+      "font": "City",
+      "evidence": "Source positioned field/label: In Service: 1872",
+      "rect": [
+        221.3022003173828,
+        98.36874389648438,
+        280.0057067871094,
+        107.36833953857422
+      ]
+    },
+    {
+      "text": "Point Value: 575",
+      "x": [
+        221.3022,
+        225.802,
+        229.92382,
+        232.17372,
+        236.67352,
+        239.11241,
+        241.5513,
+        246.42908,
+        250.5509,
+        252.8008,
+        257.3006,
+        261.23343,
+        263.29434,
+        265.73323,
+        270.61101,
+        275.48879
+      ],
+      "y": 114.93353,
+      "size": 8.999600410461426,
+      "font": "City",
+      "evidence": "Source positioned field/label: Point Value: 575",
+      "rect": [
+        221.3022003173828,
+        107.86599731445312,
+        278.8905944824219,
+        116.86559295654297
+      ]
+    },
+    {
+      "text": "Imperial Laser",
+      "x": [
+        44.7497,
+        46.52856,
+        51.45159,
+        54.59577,
+        57.46426,
+        59.92577,
+        61.56679,
+        64.57312,
+        66.21413,
+        67.99299,
+        71.13717,
+        74.1435,
+        76.88071,
+        79.7492
+      ],
+      "y": 227.99969,
+      "size": 6.564046859741211,
+      "font": "City",
+      "evidence": "Source positioned field/label: Imperial/Assault Laser",
+      "rect": [
+        44.749698638916016,
+        222.84483337402344,
+        101.79265594482422,
+        229.4088897705078
+      ]
+    }
+  ],
+  "hullRestoreRegions": [],
+  "hullSourcePaths": [
+    {
+      "index": 2,
+      "dSha256": "f803301bc6b0d59caea7e39c038ba117d44972b596ba977fe08b8eb2c175c311"
+    },
+    {
+      "index": 3,
+      "dSha256": "f803301bc6b0d59caea7e39c038ba117d44972b596ba977fe08b8eb2c175c311"
+    }
+  ],
+  "activeCells": 484,
+  "inactiveCellsCovered": 24,
+  "retiredSymbolCandidates": [],
+  "warnings": [],
+  "registrationAllowed": false,
+  "fontStatus": "Original embedded source outlines plus 3 game glyphs; no substitute fonts; exact game font/version comparison still required",
+  "stage5FrameLines": [
+    [
+      20,
+      562.4,
+      105,
+      729.1860961914062
+    ]
+  ],
+  "stage5RestoreSectionLabels": true,
+  "stage5VisualFixes": [
+    "Stage 5 repack entire original recognition key",
+    "Recognition key packed and closed"
+  ],
+  "stage5WithheldRegions": []
+}

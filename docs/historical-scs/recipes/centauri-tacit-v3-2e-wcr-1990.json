@@ -1,0 +1,353 @@
+{
+  "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+  "baseId": "centauri-tacit-v3-2e-wcr",
+  "targetId": "centauri-tacit-v3-2e-wcr-1990",
+  "year": 1990,
+  "points": 325,
+  "erase": [
+    {
+      "rect": [
+        205,
+        368,
+        240,
+        444
+      ],
+      "evidence": "Printed 1990 refit replaces original Particle Projector mount 2"
+    },
+    {
+      "rect": [
+        379,
+        368,
+        416,
+        444
+      ],
+      "evidence": "Printed 1990 refit replaces original Particle Projector mount 3"
+    },
+    {
+      "rect": [
+        165,
+        543,
+        233,
+        589
+      ],
+      "evidence": "Printed 1990 refit replaces original Particle Projector mount 4"
+    },
+    {
+      "rect": [
+        386,
+        543,
+        457,
+        589
+      ],
+      "evidence": "Printed 1990 refit replaces original Particle Projector mount 5"
+    },
+    {
+      "rect": [
+        387,
+        157,
+        498,
+        224
+      ],
+      "evidence": "1990 column of armour refit table applied to seven armour circles"
+    },
+    {
+      "rect": [
+        504,
+        137.8,
+        594,
+        194.5
+      ],
+      "evidence": "Particle Projector card no longer applicable to 1990 refit"
+    },
+    {
+      "rect": [
+        21,
+        743,
+        103,
+        758
+      ],
+      "evidence": "Particle Projector removed from recognition key"
+    },
+    {
+      "rect": [
+        499,
+        585.5,
+        592,
+        617.5
+      ],
+      "evidence": "Printed 1990 replacement instructions applied; retain original replacement mounts and arcs in situ"
+    },
+    {
+      "rect": [
+        254.8,
+        91,
+        277,
+        101.5
+      ],
+      "evidence": "Printed 1990 refit service start"
+    },
+    {
+      "rect": [
+        259.8,
+        102,
+        277,
+        113
+      ],
+      "evidence": "Printed 1990 refit point value 325"
+    },
+    {
+      "rect": [
+        304.75,
+        374.25,
+        314.75,
+        386.25
+      ],
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        117,
+        472.75,
+        127,
+        484.75
+      ],
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        493,
+        472.25,
+        503,
+        484.25
+      ],
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        305.416,
+        582.75,
+        315.416,
+        594.75
+      ],
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        236.75,
+        639.25,
+        246.75,
+        651.25
+      ],
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        305.416,
+        639.75,
+        315.416,
+        651.75
+      ],
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        374.478,
+        638.405,
+        384.478,
+        650.405
+      ],
+      "evidence": "Printed 1990 armour refit table"
+    }
+  ],
+  "copy": [],
+  "labels": [
+    {
+      "rect": [
+        254.8,
+        91,
+        277,
+        101.5
+      ],
+      "text": "1990",
+      "x": [
+        255.744,
+        260.622,
+        265.5,
+        270.378
+      ],
+      "y": 99.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Printed 1990 refit service start"
+    },
+    {
+      "rect": [
+        259.8,
+        102,
+        277,
+        113
+      ],
+      "text": "325",
+      "x": [
+        260.433,
+        265.311,
+        270.189
+      ],
+      "y": 109.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Printed 1990 refit point value 325"
+    },
+    {
+      "rect": [
+        304.75,
+        374.25,
+        314.75,
+        386.25
+      ],
+      "text": "3",
+      "x": [
+        306
+      ],
+      "y": 383.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        117,
+        472.75,
+        127,
+        484.75
+      ],
+      "text": "3",
+      "x": [
+        118.25
+      ],
+      "y": 482.08,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        493,
+        472.25,
+        503,
+        484.25
+      ],
+      "text": "3",
+      "x": [
+        494.25
+      ],
+      "y": 481.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        305.416,
+        582.75,
+        315.416,
+        594.75
+      ],
+      "text": "4",
+      "x": [
+        306.666
+      ],
+      "y": 592.08,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        236.75,
+        639.25,
+        246.75,
+        651.25
+      ],
+      "text": "3",
+      "x": [
+        238
+      ],
+      "y": 648.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        305.416,
+        639.75,
+        315.416,
+        651.75
+      ],
+      "text": "3",
+      "x": [
+        306.666
+      ],
+      "y": 649.08,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed 1990 armour refit table"
+    },
+    {
+      "rect": [
+        374.478,
+        638.405,
+        384.478,
+        650.405
+      ],
+      "text": "3",
+      "x": [
+        375.728
+      ],
+      "y": 647.735,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed 1990 armour refit table"
+    }
+  ],
+  "restoreBackground": {
+    "regions": [
+      [
+        205,
+        368,
+        240,
+        444
+      ],
+      [
+        379,
+        368,
+        416,
+        444
+      ],
+      [
+        165,
+        543,
+        233,
+        589
+      ],
+      [
+        386,
+        543,
+        457,
+        589
+      ]
+    ],
+    "paths": [
+      {
+        "index": 3,
+        "dSha256": "7fc34e3353c0a47d2a91ebb99a3087c2b73eaab9d134919561bc5bf45938dde9"
+      },
+      {
+        "index": 4,
+        "dSha256": "7fc34e3353c0a47d2a91ebb99a3087c2b73eaab9d134919561bc5bf45938dde9"
+      }
+    ],
+    "evidence": "Original Tacit hull fill and matching outline, beneath removed projector symbols"
+  }
+}

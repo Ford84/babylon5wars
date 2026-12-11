@@ -12,6 +12,7 @@ import {loadModelAsset} from '../../src/model-loaders.js';
 import {BUILTIN_SHIP_CATALOG} from '../../shared/ship-catalog.mjs';
 import {scsSystems} from '../../shared/scs-markers.mjs';
 import {hullProfile} from '../../shared/hull-registry.mjs';
+import historicalSCSManifest from '../../docs/historical-scs/stage5-verification-manifest.json';
 import {isStarbase,systemDamageCapacity} from '../../shared/starbase-rules.mjs';
 import {hullModel} from '../../shared/ship-assets.mjs';
 import {newCondition} from '../../shared/ship-condition.mjs';
@@ -54,8 +55,9 @@ function Sheet(){
  const kutai=id==='centauri-plasma-kutai-v1-2e-s5'||id==='centauri-plasma-kutai-v1-2e-s5-2206';
  const reviewedBase=['centauri-kraken-v2-2e-sf','centauri-marcanos-v2-2e-sf'].includes(id);
  const historicalBatch3=['centauri-accelerator-primus-v1-2e-s5','centauri-accelerator-primus-v1-2e-s5-2206','centauri-kendari-upgraded-v2-2e-sf2','centauri-kendari-upgraded-v2-2e-sf2-2196'].includes(id);
- const ordinary=(kutai||reviewedBase||historicalBatch3)?Array.from({length:kutai?1:h.hangar.shuttles},(_,i)=>({id:'acceptance-shuttle-'+(i+1),carrierId:'acceptance',slot:i+1,label:'Shuttle '+(i+1),owner_id:'p1',status:'aboard',damage:marked?h.hangar.shuttleDamageBoxes:0})):[];
- if(kutai||reviewedBase||historicalBatch3)rects.push(...h.smallCraftDamageTracks.ordinaryShuttles.flat().map(b=>b.rect));
+ const historicalStage5=historicalSCSManifest.configurations.some(c=>c.id===id);
+ const ordinary=(kutai||reviewedBase||historicalBatch3||historicalStage5)?Array.from({length:kutai?1:h.hangar.shuttles},(_,i)=>({id:'acceptance-shuttle-'+(i+1),carrierId:'acceptance',slot:i+1,label:'Shuttle '+(i+1),owner_id:'p1',status:'aboard',damage:marked?h.hangar.shuttleDamageBoxes:0})):[];
+ if(kutai||reviewedBase||historicalBatch3||historicalStage5)rects.push(...h.smallCraftDamageTracks.ordinaryShuttles.flat().map(b=>b.rect));
  window.expectedRects=rects;
  return <><button id="damage-all" onClick={()=>setMarked(v=>!v)} style={{position:'fixed',zIndex:100000,top:2,right:2}}>Toggle all damage</button>
  <ShipSystems ship={{id:'acceptance',label:h.name,owner_id:'p1',public_state:{libraryId:h.id,damage}}} shuttles={[...yachts,...armed,...cargo,...ordinary]} turn={1} onClose={()=>{}}/></>;

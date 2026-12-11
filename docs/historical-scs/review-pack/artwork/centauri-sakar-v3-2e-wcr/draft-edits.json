@@ -1,0 +1,292 @@
+{
+  "status": "source-derived-artwork-draft",
+  "candidateOnly": true,
+  "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+  "targetId": "centauri-sakar-v3-2e-wcr",
+  "baseId": "centauri-sakar-v3-2e-wcr",
+  "year": 1875,
+  "points": 485,
+  "erase": [
+    {
+      "rect": [
+        495.7,
+        533.45,
+        601.06459,
+        780.3
+      ],
+      "evidence": "Inactive printed refit panel: 1980 Refit"
+    },
+    {
+      "rect": [
+        394.63691,
+        277.59932,
+        497.95,
+        334.99929
+      ],
+      "evidence": "Dated rating table applied to visible SCS systems"
+    },
+    {
+      "rect": [
+        507.75,
+        79.25,
+        598.69,
+        197.05
+      ],
+      "evidence": "Repack complete original weapon cards for active types"
+    },
+    {
+      "rect": [
+        216,
+        91.677,
+        275.25595,
+        102
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        216,
+        101.677,
+        275.06696,
+        112
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        17.4,
+        633.56602,
+        104.1,
+        785.6
+      ],
+      "evidence": "Stage 5 repack entire original recognition key"
+    }
+  ],
+  "copy": [
+    {
+      "source": [
+        507.75,
+        79.25,
+        598.69,
+        137.75
+      ],
+      "destination": [
+        507.75,
+        79.25,
+        598.69,
+        137.75
+      ],
+      "evidence": "Original active weapon card: particle-projector"
+    },
+    {
+      "source": [
+        18,
+        634.16602,
+        103.5,
+        746.989501953125
+      ],
+      "destination": [
+        18,
+        634.16602,
+        103.5,
+        746.989501953125
+      ],
+      "evidence": "Source recognition heading and all system icons"
+    },
+    {
+      "source": [
+        18,
+        746.989501953125,
+        103.5,
+        765.5560913085938
+      ],
+      "destination": [
+        18,
+        746.989501953125,
+        103.5,
+        765.5560913085938
+      ],
+      "evidence": "Original active recognition row: Particle Projector"
+    }
+  ],
+  "labels": [
+    {
+      "text": "3",
+      "x": [
+        300.99813
+      ],
+      "y": 585.2,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_structure",
+      "rect": [
+        299.75,
+        576,
+        309.75,
+        588
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "2",
+      "x": [
+        260.99813
+      ],
+      "y": 640.2,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_thrust_25",
+      "rect": [
+        259.75,
+        631,
+        269.75,
+        643
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "2",
+      "x": [
+        300.99813
+      ],
+      "y": 640.2,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_thrust_26",
+      "rect": [
+        299.75,
+        631,
+        309.75,
+        643
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "2",
+      "x": [
+        340.99813
+      ],
+      "y": 640.2,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_thrust_27",
+      "rect": [
+        339.75,
+        631,
+        349.75,
+        643
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "4",
+      "x": [
+        284.74813
+      ],
+      "y": 721.2,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: jump_aft",
+      "rect": [
+        283.5,
+        712,
+        293.5,
+        724
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "In Service: 1875",
+      "x": [
+        216,
+        218.439,
+        222.939,
+        225.378,
+        230.067,
+        234,
+        237.375,
+        241.308,
+        243.558,
+        247.311,
+        251.244,
+        253.305,
+        255.744,
+        260.622,
+        265.5,
+        270.378
+      ],
+      "y": 99.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Source positioned field/label: In Service: 1875",
+      "rect": [
+        216,
+        91.677001953125,
+        275.2559509277344,
+        102
+      ]
+    },
+    {
+      "text": "Point Value: 485",
+      "x": [
+        216,
+        220.5,
+        224.622,
+        226.872,
+        231.372,
+        233.811,
+        236.25,
+        241.128,
+        245.25,
+        247.5,
+        252,
+        255.933,
+        257.994,
+        260.433,
+        265.311,
+        270.189
+      ],
+      "y": 109.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Source positioned field/label: Point Value: 485",
+      "rect": [
+        216,
+        101.677001953125,
+        275.06695556640625,
+        112
+      ]
+    }
+  ],
+  "hullRestoreRegions": [],
+  "hullSourcePaths": [
+    {
+      "index": 0,
+      "dSha256": "49f424f59e2136fb035321ad88b1b7b6f68ebf8f55c1e7e41c90e8e8f941b99f"
+    },
+    {
+      "index": 1,
+      "dSha256": "49f424f59e2136fb035321ad88b1b7b6f68ebf8f55c1e7e41c90e8e8f941b99f"
+    }
+  ],
+  "activeCells": 581,
+  "inactiveCellsCovered": 18,
+  "retiredSymbolCandidates": [],
+  "warnings": [],
+  "registrationAllowed": false,
+  "fontStatus": "Original embedded source outlines plus 3 game glyphs; no substitute fonts; exact game font/version comparison still required",
+  "stage5FrameLines": [
+    [
+      18,
+      634.16602,
+      103.5,
+      765.5560913085938
+    ]
+  ],
+  "stage5RestoreSectionLabels": true,
+  "stage5VisualFixes": [
+    "Stage 5 repack entire original recognition key",
+    "Recognition key packed and closed"
+  ],
+  "stage5WithheldRegions": []
+}

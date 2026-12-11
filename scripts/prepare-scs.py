@@ -256,7 +256,7 @@ def prepare(paths, output, profiles, catalog, font_map=None, fighter_profiles=()
         if source.get('sha256') and isinstance(source.get('page'),int):known_fighters[(source['sha256'],source['page'])].append(fighter)
     docs=[];known_docs=[];seen=set();templates=[];legend_templates=defaultdict(set)
     weapon_names={components.normal_name(w['name']) for w in catalog if w.get('name')}
-    summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[], 'registeredComponentAudit':[], 'registeredWeaponAudit':[], 'registeredSectionAudit':[], 'historicalRefitReview':[], 'fighterDrafts':[], 'registeredFighterAudit':[]}
+    summary={'registered':[], 'drafts':[], 'errors':[], 'duplicates':[], 'layoutReview':[], 'registeredComponentAudit':[], 'registeredWeaponAudit':[], 'registeredSectionAudit':[], 'historicalRefitReview':[], 'historicalRecipePlans':[], 'fighterDrafts':[], 'registeredFighterAudit':[]}
     def prepare_fighter(page,folder,name,digest):
         page_number=page.number+1
         target=folder/('fighter-page-'+str(page_number))
@@ -369,6 +369,23 @@ def prepare(paths, output, profiles, catalog, font_map=None, fighter_profiles=()
                     (folder/'source.pdf').write_bytes(data)
                     (folder/'refit-review.json').write_text(json.dumps({'status':'refit-review','file':name,'sha256':digest,'registeredIds':[h['id'] for h in known[digest]],'historicalRefitEvidence':history},indent=2)+'\n',encoding='utf8')
                     summary['historicalRefitReview'].append({'file':name,'sha256':digest,'directory':digest,'registeredIds':[h['id'] for h in known[digest]],**refit_counts(history)})
+
+                    # Existing source families can now produce geometry-backed
+                    # recipe proposals during normal preparation, without applying.
+                    family_records=known[digest]
+                    parent_ids=sorted({h['historicalRefitOf'] for h in family_records if h.get('historicalRefitOf')})
+                    proposals=[]
+                    for parent in parent_ids:
+                        bases=[h for h in family_records if h['id']==parent]
+                        variants=[h for h in family_records if h.get('historicalRefitOf')==parent]
+                        try:
+                            if len(bases)!=1: raise ValueError('Original base record not uniquely available')
+                            proposals.append(refits.plan_historical(page,cells,bases[0],variants,digest,history))
+                        except (ValueError, KeyError, TypeError) as e:
+                            proposals.append({'status':'review-required','baseId':parent,'registrationAllowed':False,'reason':str(e)})
+                    if proposals:
+                        (folder/'refit-plan.json').write_text(json.dumps({'sourceSha256':digest,'registrationAllowed':False,'families':proposals},indent=2)+'\n',encoding='utf8')
+                        summary['historicalRecipePlans'].append({'file':name,'directory':digest,'families':len(proposals),'configurations':sum(len(p.get('configurations',[])) for p in proposals),'reviewErrors':[p['reason'] for p in proposals if 'reason' in p]})
                 items,drawings,cells=refits.exclude_alternates(history,items,drawings,cells)
                 found,_,_=identify(items,drawings,cells)
                 mounts,_=weapon_arcs.weapon_mount_candidates(drawings,items,found,components.numeric_symbols(drawings,items),cards,components.normal_name)

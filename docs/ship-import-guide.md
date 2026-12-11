@@ -44,6 +44,19 @@ For **every** historical SCS configuration, including changes to already registe
 
 The Balciron test family is the reference: `docs/historical-scs/balciron-test-family.md`. Its restoration script is source-specific; do not assume the same PDF font indices for other families. Run the focused check locally with a Vite server on port 5173 and the project's isolated Playwright installation: `node scripts/balciron-font-browser.mjs <hull-id> [<hull-id> ...]`. CI selects affected historical IDs automatically. For unregistered drafts complete the same source/visual review during preparation; the automatic check runs when the registered live assets are proposed.
 
+
+### 3b. Historical reconstruction drafts
+
+Use preparation/audit evidence to identify printed refit panels and original vector cells. Prepare a source-specific region recipe and run:
+
+```sh
+npm run import:ship -- --reconstruct /local/original.pdf --base-record ship-imports/BASE/ship.json --target-record ship-imports/REFIT/ship.json --recipe /local/refit-recipe.json --output /tmp/refit-draft
+```
+
+The new directory contains draft-live.svg, draft-schematic.svg and reconstruction-report.json. Static text is outlined from the actual bundled TrueType files using pinned FontTools and source glyph origins. Optional --font-dir selects the actual font directory (defaults to public/fonts); unknown faces, missing glyphs and unsupported layouts fail closed. No source, registration, review receipt or runtime asset is modified.
+
+The recipe contains sourceSha256, baseId, targetId, year (effective servicePeriod.start), points, erase (array of {rect, evidence}), copy (array of {source, destination, evidence}) and optional labels (array of {rect, evidence, font, text, x, y, size}). Rectangles are [x,y,X,Y] in original 612 × 792 coordinates; label x is an array of individual glyph origins. Each edit needs source evidence. Destination rectangles must fit within erased regions; source artwork is translated without scaling. Start from the original PDF and original base record for every configuration, including cumulative changes. For the original historical configuration use the identical record as both base and target. Optional expectedUnassignedSourceSquares asserts the source-square count. A reviewed label may use overlayBlank:true to fill a source blank without erasing its outline; the converter rejects overlap with printed source text, erased or copied regions, and registered damage cells. Optional restoreBackground contains regions (a subset of erase), paths (original SVG path index and dSha256 of the path's d string) and evidence. It restores only self-contained original hull paths with untransformed source parents, clipped to erased regions without active cells. Source groups are expanded with unique IDs so the static outline exporter can reach text. The importer independently checks digest and identity, matches registered target cells against retained or translated vector squares, rejects cuts, ambiguous matches and visible retired cells. It reports unassigned source squares. It does not infer regions, certify written evidence, resolve weapon/armour/arc semantics or guarantee label fit. Compare all displayed values and render both drafts before normal source review. No --apply is supported.
+
 ## 4. Double-check
 Compare the completed ship.json, both SVGs, and the weapon/system/rule references against the original sheet. Consult the Second Edition Rules Compendium and relevant official supplement for mechanics; use Kitchen Sink as supplementary material, identifying discrepancies. Confirm every mechanical requirement is understood, not just listed. A second source reading is required; a hash proves identity, not accuracy.
 
@@ -98,3 +111,19 @@ Fighter-style sheets are routed separately when the printed flight-level combat 
 
 ### Full faction archive validation (stage 9)
 Run `node scripts/validate-scs-archives.mjs /path/to/archives /path/to/new-validation-directory` with the seven original ZIPs listed in `scripts/scs-archive-manifest.json`. The validator checks exact archive hashes and PDF counts, independently inventories PDF digests/pages and fighter routing, runs the real preparation and assembly against the live repository catalogue, then reconciles every unique source and duplicate member with its expected route. It verifies candidate source/artifact digests, disabled flags, absence of registration files, existing source ID matches and historical queues. `archive-validation-report.json` and `archive-source-inventory.json` report technical failures separately from mandatory source-review items. The validation kit CI artifact contains repository code only, not original PDFs, so archive validation can run locally without adding copyrighted source archives to Git. Passing validation means the sources are accounted for and the candidate output is internally consistent, never that every printed value has been independently verified or that any candidate may be registered.
+
+### 3c. Automatic historical reconstruction planning (draft only)
+
+Run the planner against the exact original PDF and the complete registered historical family. Supply the base record once and each refit record with a repeated `--target-record` argument:
+
+```sh
+npm run import:ship -- --plan-refits /local/original.pdf --base-record ship-imports/BASE/ship.json --target-record ship-imports/REFIT-1/ship.json --target-record ship-imports/REFIT-2/ship.json --output /tmp/refit-plan
+```
+
+The planner writes `refit-plan.json` and one `candidate-YEAR.json` for each era (including the base). Normal `--prepare` also writes a source-family plan for known historical records when the original PDF contains refit evidence. The planner checks source hashes, effective service dates, independently extracted vector cells, explicit cumulative dependencies, mount changes, printed rating tables, bounded alternate panels and unambiguous card frames. It proposes non-overlapping erase regions only when no active or unassigned source square is touched, and can replace same-width City date/point digits at their exact original positions. Missing/ambiguous cell ownership withholds all automatic erases. The report lists unresolved icon/arc/number extents, blank rating glyph placement, card/key layout, chart labels and source discrepancies; it never guesses these. Active alternative banks are preserved at their registered coordinates.
+
+**Do not render a raw candidate.** `candidateOnly:true` is rejected by `--reconstruct`. Copy the candidate into a separately reviewed recipe only after resolving all layout and source review items, applying verified hull restoration and full icon/arc regions, verifying exact fonts and final cell counts, and remove the candidate marker from that reviewed copy. Neither command registers ships, changes approval receipts, or accepts `--apply`. Preserve the final actual-font/static/live browser checks and approval fingerprints.
+
+### 3d. Centauri batch draft validation
+
+See `docs/historical-scs/stage4-batch.md` for the exact-record validation and optional actual-font draft rendering command. The original archive and external recipe ZIP are required; no active artwork or review receipt is changed.

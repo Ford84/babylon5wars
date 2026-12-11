@@ -1,0 +1,160 @@
+{
+  "status": "draft-only",
+  "scope": "Eight remaining families, eight base records and eleven refits",
+  "sourceComparison": "Original PDFs; 0.1-point registered centroid membership independently transferred and hash-checked. Full registered JSON validation pending.",
+  "configurations": [
+    {
+      "id": "centauri-aurillia-v1-2e-v6",
+      "recipeSha256": "965ddfb123384dea01d7d47b3b4b852c024bb3003f4a88922100cc737b3537f5",
+      "activeCells": 484,
+      "inactiveCells": 24,
+      "labels": 11,
+      "retiredSymbolCandidates": 0
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-1985",
+      "recipeSha256": "8108bef96ad944da8fbe0b332e8015f574cc4701708beefc1c847342f79ca83c",
+      "activeCells": 476,
+      "inactiveCells": 32,
+      "labels": 11,
+      "retiredSymbolCandidates": 2
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-2010",
+      "recipeSha256": "a12efe6174acb96d2a1a66fec3e97b909aa171adb48edfe0f9ef8944165bf4e2",
+      "activeCells": 468,
+      "inactiveCells": 40,
+      "labels": 11,
+      "retiredSymbolCandidates": 6
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr",
+      "recipeSha256": "4763f7ae03dfeefc4342aeb221b1d82a90c1c26933d344d3ff43d22d47a212c4",
+      "activeCells": 684,
+      "inactiveCells": 56,
+      "labels": 10,
+      "retiredSymbolCandidates": 0
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr-2005",
+      "recipeSha256": "8e8d097bf5d6ce37cafc3e8154395c96e873ef26e5d09f8b5aa8d38ffd625b89",
+      "activeCells": 658,
+      "inactiveCells": 82,
+      "labels": 10,
+      "retiredSymbolCandidates": 12
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr",
+      "recipeSha256": "66f66c7fd3987f157eb21bf053f5e788ba0b8e4123da09575fa71d122f31da1d",
+      "activeCells": 422,
+      "inactiveCells": 16,
+      "labels": 6,
+      "retiredSymbolCandidates": 0
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr-2007",
+      "recipeSha256": "3ad4b766abd919575e7fcc65efa2c12263443ba286dfc7dab8ce214bd57f2fbc",
+      "activeCells": 422,
+      "inactiveCells": 16,
+      "labels": 6,
+      "retiredSymbolCandidates": 2
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr",
+      "recipeSha256": "1e9855e3c70083f78604d9f3a104a7c7c039c0724964dfe7c8f3f49c9846f2a1",
+      "activeCells": 417,
+      "inactiveCells": 8,
+      "labels": 8,
+      "retiredSymbolCandidates": 0
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr-1975",
+      "recipeSha256": "e425f7b83abd61beec4179290bc8e092ce065d61c8e4add01b564e1ea556501c",
+      "activeCells": 413,
+      "inactiveCells": 12,
+      "labels": 8,
+      "retiredSymbolCandidates": 2
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr",
+      "recipeSha256": "6f2663b393da7aae18ecfb3147d15960ea6fddc5f3c86dae04655ed628ecb1a0",
+      "activeCells": 517,
+      "inactiveCells": 66,
+      "labels": 13,
+      "retiredSymbolCandidates": 0
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-1966",
+      "recipeSha256": "37fdc9eafdac86e8fff5308938327ec656182beb97339ee9d083e890432a6bf5",
+      "activeCells": 505,
+      "inactiveCells": 78,
+      "labels": 13,
+      "retiredSymbolCandidates": 4
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-2005",
+      "recipeSha256": "02c090bdfb922947b2161ba1a4894d9618e6e482d0231957047a49e5573e3d4c",
+      "activeCells": 489,
+      "inactiveCells": 94,
+      "labels": 13,
+      "retiredSymbolCandidates": 15
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr",
+      "recipeSha256": "f3f9312bb7707e56580ed1c68acaf3d8bbce2b3f2bd6b5227f2d649fcacbf320",
+      "activeCells": 581,
+      "inactiveCells": 18,
+      "labels": 7,
+      "retiredSymbolCandidates": 0
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr-1980",
+      "recipeSha256": "b7d84186de1424438d587c88e8dd29c68f2e72877a53147ba05e9ae0afdad884",
+      "activeCells": 563,
+      "inactiveCells": 36,
+      "labels": 9,
+      "retiredSymbolCandidates": 6
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr",
+      "recipeSha256": "7a8c2a3030a9aef7e41b5d7f05af06479703cf2bc38061964c1a38e67501760a",
+      "activeCells": 482,
+      "inactiveCells": 30,
+      "labels": 6,
+      "retiredSymbolCandidates": 0
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-1990",
+      "recipeSha256": "ae5b8940291889c16f29018979873ac50707ac6d6970949960311dd52c7d9ca5",
+      "activeCells": 470,
+      "inactiveCells": 42,
+      "labels": 6,
+      "retiredSymbolCandidates": 4
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-2006",
+      "recipeSha256": "ab9814aa2c96de2ca32ce5d1f3e6de51402c56fedcb0742950326aad791064c6",
+      "activeCells": 470,
+      "inactiveCells": 42,
+      "labels": 6,
+      "retiredSymbolCandidates": 7
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr",
+      "recipeSha256": "51ebe794cfd62894baf5417e7afd4b1962f3c49b09546f735032908e8fe0fb55",
+      "activeCells": 517,
+      "inactiveCells": 12,
+      "labels": 8,
+      "retiredSymbolCandidates": 0
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr-1966",
+      "recipeSha256": "f58584c74834d983da95b48623784a369a449d01bb9174180247127001a02596",
+      "activeCells": 505,
+      "inactiveCells": 24,
+      "labels": 8,
+      "retiredSymbolCandidates": 4
+    }
+  ],
+  "registrationAllowed": false
+}

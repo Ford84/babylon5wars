@@ -56,8 +56,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           ids=$(node scripts/historical-scs-typography.mjs --changed "$BASE")
-          if [ -n "$ids" ]; then
-            echo "Historical SCS typography: $ids"
+          pack=docs/historical-scs/review-pack
+          candidate_check=false
+          if [ -f "$pack/reports/stage5-verification-manifest.json" ] && git diff --name-only "$BASE" HEAD | grep -Eq '^docs/historical-scs/review-pack/'; then candidate_check=true; fi
+          if [ -n "$ids" ] || [ "$candidate_check" = true ]; then
+            echo "Historical SCS typography: $ids; staged candidate proof: $candidate_check"
             if [[ " $ids " == *" centauri-balciron-v3-2e-wcr"* ]]; then node --test tests/balciron-fonts.test.mjs; fi
             npm ci --no-audit --no-fund
             bash scripts/install-ci-playwright.sh 1.51.1
@@ -68,7 +71,13 @@ jobs:
               if curl -fsS http://127.0.0.1:5173/ > /dev/null; then break; fi
               sleep 1
             done
-            node scripts/balciron-font-browser.mjs $ids
+            if [ -n "$ids" ]; then node scripts/balciron-font-browser.mjs $ids; fi
+            if [ "$candidate_check" = true ]; then
+              python -m pip install -r scripts/scs-requirements.txt
+              python scripts/verify-historical-candidate-outlines.py "$pack" "$RUNNER_TEMP/scs-bundled-outlines"
+              node scripts/historical-scs-candidate-browser.mjs "$pack" browser-screens/historical-scs-fonts/candidates http://127.0.0.1:5173 "$RUNNER_TEMP/scs-bundled-outlines"
+              cp "$RUNNER_TEMP/scs-bundled-outlines/font-provenance.json" browser-screens/historical-scs-fonts/candidates/
+            fi
           fi
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'pull_request'

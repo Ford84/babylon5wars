@@ -469,4 +469,191 @@ class PreparationTests(unittest.TestCase):
         r=prep.weapon_matches(cards,[{'id':'light-particle-beam','name':'Light Particle Beam','damage':'1d10+5'}])
         self.assertEqual(r[0]['registeredId'],'light-particle-beam');self.assertEqual(r[0]['status'],'review-difference')
 
+
+class HistoricalReconstructionTests(unittest.TestCase):
+    def test_transplant_and_reject_unresolved_geometry(self):
+        import importlib.util
+        import fitz
+        import hashlib
+        from pathlib import Path
+        spec=importlib.util.spec_from_file_location("historical_converter",Path(__file__).with_name("import-scs.py"))
+        converter=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(converter)
+        with fitz.open() as doc:
+            page=doc.new_page(width=612,height=792)
+            page.draw_rect(fitz.Rect(20,20,26,26))
+            page.draw_rect(fitz.Rect(100,100,106,106))
+            page.insert_text((40,40),"Base",fontname="helv")
+            data=doc.tobytes()
+        digest=hashlib.sha256(data).hexdigest()
+        def record(id,box):
+            return {"id":id,"source":{"sha256":digest,"page":1},"serviceYear":1900,
+                    "combatPoints":100,"scs":{"systems":[{"boxes":1,"damageBoxes":[{"rect":box}]}]}}
+        base=record("base",[20,20,26,26])
+        target=record("refit",[30,30,36,36])
+        target.update(historicalRefitOf="base",servicePeriod={"start":2000},combatPoints=110)
+        recipe={"sourceSha256":digest,"baseId":"base","targetId":"refit","year":2000,"points":110,
+                "erase":[{"rect":[19,19,27,27],"evidence":"retired original"},
+                         {"rect":[29,29,37,37],"evidence":"replacement location"},
+                         {"rect":[99,99,107,107],"evidence":"remove original alternate panel"}],
+                "copy":[{"source":[99,99,107,107],"destination":[29,29,37,37],"evidence":"printed alternate"}]}
+        svg,report=converter.reconstruct_bytes(data,base,target,recipe,{"Helvetica":"Arial"})
+        self.assertIn(b"historical-reconstruction-copy-0",svg)
+        import xml.etree.ElementTree as ET
+        root=ET.fromstring(svg)
+        ns="{http://www.w3.org/2000/svg}"
+        self.assertFalse(any(e.tag==ns+"text" for d in root.findall(ns+"defs") for e in d.iter()))
+        ids=[e.get("id") for e in root.iter() if e.get("id")]
+        self.assertEqual(len(ids),len(set(ids)))
+        self.assertEqual(report["matchedRegisteredCells"],1)
+        self.assertEqual(report["retiredCells"],1)
+        self.assertEqual(report["serviceYear"],2000)
+        self.assertFalse(report["registrationAllowed"])
+        self.assertEqual(report["visual_acceptance"],"pending")
+        for changes,message in [({"copy":[]},"Missing or ambiguous source damage cell"),
+            ({"sourceSha256":"wrong"},"Recipe source digest mismatch"),
+            ({"year":1900},"Refit date or points mismatch"),
+            ({"erase":recipe["erase"][1:]},"Retired cell remains visible")]:
+            with self.assertRaisesRegex(ValueError,message):
+                converter.reconstruct_bytes(data,base,target,{**recipe,**changes},{"Helvetica":"Arial"})
+
+
+    def test_original_historical_base_and_blank_overlay(self):
+        import importlib.util
+        import fitz
+        import hashlib
+        from pathlib import Path
+        spec=importlib.util.spec_from_file_location("historical_converter",Path(__file__).with_name("import-scs.py"))
+        converter=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(converter)
+        with fitz.open() as doc:
+            p=doc.new_page(width=612,height=792)
+            p.draw_rect(fitz.Rect(20,20,26,26))
+            p.draw_rect(fitz.Rect(100,100,106,106))
+            p.insert_text((40,40),"Base",fontname="helv")
+            data=doc.tobytes()
+        digest=hashlib.sha256(data).hexdigest()
+        base={"id":"base","source":{"sha256":digest,"page":1},"serviceYear":1900,
+              "servicePeriod":{"start":1900,"end":1999},"combatPoints":100,
+              "scs":{"systems":[{"boxes":1,"damageBoxes":[{"rect":[20,20,26,26]}]}]}}
+        recipe={"sourceSha256":digest,"baseId":"base","targetId":"base","year":1900,"points":100,
+                "erase":[{"rect":[99,99,107,107],"evidence":"inactive printed refit"}],
+                "expectedUnassignedSourceSquares":0,
+                "labels":[{"rect":[80,80,92,92],"font":"Arial","text":"7","x":[83],"y":90,"size":8,
+                           "overlayBlank":True,"evidence":"blank rating"}]}
+        svg,report=converter.reconstruct_bytes(data,base,base,recipe,{"Helvetica":"Arial"})
+        self.assertEqual(report["matchedRegisteredCells"],1)
+        self.assertEqual(report["unassignedSourceSquares"],0)
+        self.assertFalse(report["registrationAllowed"])
+        self.assertIn(b">7</",svg)
+        with self.assertRaisesRegex(ValueError,"Unassigned source-square"):
+            converter.reconstruct_bytes(data,base,base,{**recipe,"expectedUnassignedSourceSquares":1},{"Helvetica":"Arial"})
+        with self.assertRaisesRegex(ValueError,"Blank label overlaps printed source text"):
+            converter.reconstruct_bytes(data,base,base,{**recipe,"labels":[{**recipe["labels"][0],
+                "rect":[39,29,75,43],"x":[40],"y":40}]},{"Helvetica":"Arial"})
+
+    def test_exact_project_font_outlines(self):
+        import importlib.util
+        import xml.etree.ElementTree as ET
+        from pathlib import Path
+        path=Path(__file__).with_name("import-scs.py")
+        spec=importlib.util.spec_from_file_location("historical_converter",path)
+        converter=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(converter)
+        source=b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792"><text font-family="City" font-weight="500" font-size="9" fill="#231f20" transform="matrix(0 1 -1 0 0 792)"><tspan x="20 25 28" y="40">A 2</tspan></text></svg>'
+        data,report=converter.outline_positioned_text(source,path.parent.parent/"public"/"fonts")
+        root=ET.fromstring(data)
+        ns="{http://www.w3.org/2000/svg}"
+        self.assertEqual(report["outlinedGlyphs"],2)
+        self.assertEqual(report["fontOutlines"]["City"]["postscript"],"CityMedium")
+        self.assertFalse(list(root.iter(ns+"text")))
+        self.assertEqual(len(list(root.iter(ns+"use"))),2)
+        self.assertEqual(root.find(ns+"g").get("transform"),"matrix(0 1 -1 0 0 792)")
+        self.assertIn(b"translate(28.00000000 40.00000000)",data)
+
+
+class AutomaticHistoricalRecipeTests(unittest.TestCase):
+    def fixture(self):
+        import fitz
+        import hashlib
+        with fitz.open() as doc:
+            p=doc.new_page(width=612,height=792)
+            for r in ((20,100,26,106),(40,100,46,106),(430,220,436,226),(530,220,536,226),(555,240,561,246)):
+                p.draw_rect(fitz.Rect(r))
+            data=doc.tobytes()
+        digest=hashlib.sha256(data).hexdigest()
+        def track(id,rect):
+            return {'id':id,'boxes':1,'damageBoxes':[{'id':id+':1','rect':list(rect)}]}
+        common=track('structure',(20,100,26,106))
+        old=track('weapon_1',(40,100,46,106))
+        first=track('weapon_1',(430,220,436,226))
+        second=track('weapon_2',(530,220,536,226))
+        def hull(id,year,points,tracks,mounts):
+            return {'id':id,'source':{'sha256':digest,'page':1},'serviceYear':1850,'servicePeriod':{'start':year},
+                    'combatPoints':points,'scs':{'systems':tracks},'weaponMounts':mounts}
+        base=hull('base',1850,100,[common,old],[{'id':'weapon_1','weaponId':'particle-projector'}])
+        mid=hull('mid',1975,110,[common,first],[{'id':'weapon_1','weaponId':'light-particle-beam'}])
+        late=hull('late',2007,120,[common,first,second],[{'id':'weapon_1','weaponId':'light-particle-beam'},{'id':'weapon_2','weaponId':'assault-laser'}])
+        for h in (mid,late):h['historicalRefitOf']='base'
+        history={'panels':[{'year':1975,'title':'1975 Refit','rect':[410,190,490,270],'bounded':True,'includesYears':[],'pointValue':110},
+                           {'year':2007,'title':'2007 Refit','rect':[510,190,590,270],'bounded':True,'includesYears':[1975],'pointValue':120}],
+                 'ratingTables':[]}
+        return data,digest,base,mid,late,history
+
+    def test_cumulative_geometry_and_unknown_cells(self):
+        import fitz
+        data,digest,base,mid,late,history=self.fixture()
+        with fitz.open(stream=data,filetype='pdf') as doc:
+            p=doc[0]; cells=prep.audit.rectangles(p)
+            report=prep.refits.plan_historical(p,cells,base,[late,mid],digest,history)
+            other=prep.refits.plan_historical(p,cells,base,[mid,late],digest,history)
+        self.assertEqual(report,other)
+        self.assertFalse(report['registrationAllowed'])
+        self.assertEqual(report['sourceCells'],5)
+        self.assertEqual(len(report['unassignedSourceCells']),1)
+        a,b,c=report['configurations']
+        self.assertEqual([v['year'] for v in (a,b,c)],[1850,1975,2007])
+        self.assertEqual(c['printedDependencies'],[1975,2007])
+        self.assertEqual(c['retainedMountIds'],['weapon_1'])
+        self.assertEqual([v['geometry']['matchedCells'] for v in (a,b,c)],[2,2,3])
+        self.assertEqual([v['geometry']['proposedRemovedCells'] for v in (a,b,c)],[2,2,1])
+        self.assertEqual(a['panelActions'][0]['action'],'erase-candidate')
+        # A full inactive 2007 panel would erase an unassigned square.
+        self.assertEqual(a['panelActions'][1]['action'],'review')
+        self.assertTrue(a['blockedRegions'])
+        self.assertTrue(all(v['candidateRecipe']['candidateOnly'] for v in (a,b,c)))
+        self.assertTrue(all(v['candidateRecipe']['expectedUnassignedSourceSquares']==1 for v in (a,b,c)))
+
+    def test_missing_geometry_and_source_mismatch_fail_closed(self):
+        import copy
+        import fitz
+        data,digest,base,mid,late,history=self.fixture()
+        broken=copy.deepcopy(mid)
+        broken['scs']['systems'][1]['damageBoxes'][0]['rect']=[100,400,106,406]
+        with fitz.open(stream=data,filetype='pdf') as doc:
+            p=doc[0]; cells=prep.audit.rectangles(p)
+            report=prep.refits.plan_historical(p,cells,base,[broken,late],digest,history)
+            self.assertTrue(report['configurations'][1]['geometry']['unmatched'])
+            self.assertTrue(all(not v['candidateRecipe']['erase'] for v in report['configurations']))
+            with self.assertRaisesRegex(ValueError,'Source identity mismatch'):
+                prep.refits.plan_historical(p,cells,base,[mid,late],'0'*64,history)
+            missing=prep.refits.plan_historical(p,cells,base,[late],digest,history)
+            self.assertTrue(any('no supplied registered configuration' in s for s in missing['configurations'][1]['reviewItems']))
+
+    def test_automatic_recipe_cannot_be_rendered_without_review(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('historical_converter',Path(__file__).with_name('import-scs.py'))
+        converter=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(converter)
+        with self.assertRaisesRegex(ValueError,'requires source and layout review'):
+            converter.reconstruct_bytes(b'',{},{},{'candidateOnly':True})
+
+
+
+    def test_coincident_vector_outlines_are_not_additional_cells(self):
+        cells=[(10,10,16.75,16.75),(10,10.001,16.75,16.751),(16.75,10,23.5,16.75),
+               (30,30,36.75,36.75),(30.02,30,36.77,36.75)]
+        self.assertEqual(prep.refits.deduplicate_vector_cells(cells),[cells[0],cells[2],cells[3],cells[4]])
+        self.assertEqual(prep.refits.deduplicate_vector_cells(reversed(cells)),[cells[0],cells[2],cells[3],cells[4]])
+
 if __name__=='__main__':unittest.main()
