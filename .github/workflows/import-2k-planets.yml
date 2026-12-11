@@ -1,0 +1,62 @@
+name: Import verified 2K planetary archive
+on:
+  push:
+    branches: ['assets/optimised-2k-planets']
+    paths: ['.github/workflows/import-2k-planets.yml']
+permissions:
+  contents: write
+concurrency:
+  group: import-2k-planets
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/assets/optimised-2k-planets'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exact approved archive
+        run: |
+          curl --fail --location --retry 3 --max-time 180 'https://www.dropbox.com/scl/fi/4u8ixhiu2bhzx9iivxw9o/optimised_2K_planet_models.zip?rlkey=0ueasfn9c0sincoqqt7qgrcn3&dl=1' -o /tmp/planets.zip
+          echo 'ffffa49549f7e0de37287b0f88d27d6ae807e803b02a416831aa3d4aae85ba8e  /tmp/planets.zip' | sha256sum -c -
+      - name: Verify and extract only approved files
+        run: |
+          python3 - <<'PY'
+          import pathlib, zipfile, hashlib, gzip, struct, json
+          expected = {
+            'planet-barren': 'f9edd5da218895c4fc470acb6976923da3a8655dc91aeaa37619b5b748b28933',
+            'planet-continental': '4851678a323fc6da07a6f89b15f53304dd78482d4f8f429d8e1665b75654fa7a',
+            'planet-frozen': '78dc4094ca141e1ceba41d6304187a60ce7d696c3da941b58e1ce78fbc89d720',
+            'planet-gas-giant': 'e360caf845803a70b9f8bd54f9621631f9735d9a81d0bf98d3431c229e1bd006',
+            'planet-lava': '665d0761101be5191e46dc6a134259bfff82502f9a09850c8b1ab2701e4ef8cd',
+            'planet-smac': 'a4d24672aff43bfd47673dbd0a1a764afd1ffec3e2383f7cc29cee32bd6308a5',
+          }
+          channels = dict(zip(expected, [1,3,1,4,1,3]))
+          out = pathlib.Path('public/models/terrain/high')
+          out.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile('/tmp/planets.zip') as archive:
+            for name, sha in expected.items():
+              filename = name + '.glb.gz'
+              data = archive.read(filename)
+              assert hashlib.sha256(data).hexdigest() == sha, filename
+              assert 0 < len(data) < 25 * 1024 * 1024, filename
+              raw = gzip.decompress(data)
+              magic, version, length, json_length, chunk_type = struct.unpack_from('<4sIIII', raw)
+              assert magic == b'glTF' and version == 2 and length == len(raw) and chunk_type == 0x4e4f534a
+              model = json.loads(raw[20:20+json_length])
+              assert sum(len(a['channels']) for a in model['animations']) == channels[name], filename
+              assert all('uri' not in b for b in model.get('buffers', []))
+              assert all('bufferView' in i and 'uri' not in i for i in model.get('images', []))
+              (out / filename).write_bytes(data)
+              print(filename, len(data), 'bytes;', channels[name], 'animation channels')
+            for name in ['README.txt', 'manifest.json']:
+              (out / name).write_bytes(archive.read(name))
+          PY
+      - name: Commit verified assets and retire temporary import workflow
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/models/terrain/high/
+          git rm .github/workflows/import-2k-planets.yml
+          git commit -m 'Import six verified animated 2K planetary models'
+          git push origin HEAD:refs/heads/assets/optimised-2k-planets
