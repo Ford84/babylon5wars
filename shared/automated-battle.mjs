@@ -266,6 +266,7 @@ function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTur
 function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,endTurn});}
 function beginFighterOrders(s){
  expandPlanetaryDebris(s);
+ refreshShadowFighterControl(s);
  if(startGravityNet(s)){next(s,'weapon_movement');return;}
  finishSustainedMovement(s);
  for(const ship of s.ships.filter(x=>live(x,s.turn)&&isStarbase(baseHull(trial(x).libraryId)))){
