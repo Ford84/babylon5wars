@@ -101,7 +101,6 @@ import {gunzipSync} from 'node:zlib';
 import {createBattle,executeBattle,requiredActors} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState,VORCHAN_LIBRARY_RECORD} from '../shared/vorchan-trial-library.mjs';
 import {validateFleet,defaultFleetPosition,fleetTotals} from '../shared/fleet-setup.mjs';
-import {hullModel} from '../shared/ship-assets.mjs';
 import {weaponReadiness} from '../shared/weapon-readiness.mjs';
 test('Patrol source artwork is reproducible using all six pinned actual project typefaces',()=>{
  const report=rebuildPatrolArtwork({check:true});
@@ -132,7 +131,7 @@ test('source Patrol uses real fleet validation, normal battle initialisation and
   const get=()=>battle.ships.find(s=>s.id==='patrol').private_state.trial;
   assert.equal(effectiveCondition(get(),1).freeThrust,15);assert.equal(get().condition.damage.specialist.diffusers.segments.length,12);
   assert.equal(weaponReadiness({trial:get(),mountId:'slicer',turn:1}).ready,true);
-  assert.throws(()=>executeBattle(battle,'p1',{type:'power',purchasedThrust:1}),/N\\/A|cannot purchase thrust/);
+  assert.throws(()=>executeBattle(battle,'p1',{type:'power',purchasedThrust:1}),/N\/A|cannot purchase thrust/);
   battle=executeBattle(battle,'p1',{type:'power'});battle=executeBattle(battle,'p2',{type:'power'});
   for(const p of ['p1','p2'])battle=executeBattle(battle,p,{type:'initiative'},()=>p==='p1'?1:9);
   while(battle.phase==='ew_commit')battle=executeBattle(battle,requiredActors(battle)[0],{type:'ew'});
