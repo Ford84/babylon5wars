@@ -7,6 +7,28 @@ export const PLANET_MODELS=Object.freeze(Object.fromEntries([
 ].map(([id,label,colour])=>[id,Object.freeze({id,label,colour,format:'glb-gzip',url:'/models/terrain/'+id+'.glb.gz'})])));
 export const DEFAULT_PLANET_MODEL='planet-continental';
 export const ASTEROID_FIELD_MODEL=Object.freeze({id:'asteroid-field',label:'Asteroid Field',format:'glb-gzip',url:'/models/terrain/asteroid-field.glb.gz'});
+export const ASTEROID_ROCK_LIBRARY=Object.freeze({id:'asteroid-rocks',format:'glb-gzip',url:'/models/terrain/asteroid-rocks.glb.gz',sceneLibrary:true});
+export const ASTEROID_MODELS=Object.freeze(Object.fromEntries(Array.from({length:10},(_,scene)=>{
+ const number=String(scene+1).padStart(2,'0'),id='asteroid-'+number;
+ return [id,Object.freeze({id,label:'Asteroid '+number,scene})];
+})));
+export const isAsteroidModel=id=>Object.hasOwn(ASTEROID_MODELS,id);
+export const isIndividualAsteroid=h=>h?.type==='asteroid'&&h.modelId!==undefined;
+export const hasAsteroidPlacement=h=>['modelId','asteroidCentre','asteroidRadius','asteroidRotation'].some(k=>h[k]!==undefined);
+// The occupied hexes are the existing asteroid hazard, not a new solid body.
+// The selected radius is a number of full hex rings around the centre.
+export function asteroidFootprint(h){
+ const c=h.asteroidCentre,n=h.asteroidRadius,a=h.asteroidRotation;
+ if(!isAsteroidModel(h.modelId)||!c||!Number.isInteger(c.q)||!Number.isInteger(c.r)||Math.abs(c.q)>10000||Math.abs(c.r)>10000||!Number.isInteger(n)||n<0||n>4||!Number.isInteger(a)||a<0||a>=360)throw RangeError('Invalid individual asteroid placement');
+ const cells=[];
+ for(let q=-n;q<=n;q++)for(let r=-n;r<=n;r++)if(Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))<=n)cells.push({q:c.q+q,r:c.r+r});
+ return cells;
+}
+export function placeIndividualAsteroid(map,h,patch={}){
+ const next={...h,...patch},hexes=asteroidFootprint(next);
+ if(hexes.some(p=>!boardContains(map,p)))throw RangeError('The entire asteroid footprint must be inside the map');
+ return {...next,hexes};
+}
 export const PLANET_EDGES=Object.freeze(['top','bottom','left','right']);
 export const isPlanetModel=id=>Object.hasOwn(PLANET_MODELS,id);
 export function planetaryEdgeHexes(map,edge,curvature=0){
@@ -52,7 +74,7 @@ export function planetGlobePlacement(map,h){
  return {x:mid.x+nx*(radius-inset),z:mid.z+nz*(radius-inset),radius,normal:{x:nx,z:nz}};
 }
 export function terrainModelPlan(map,hazards=[]){
- const planets=[],asteroids=new Map();
+ const planets=[],asteroids=new Map(),rocks=[];
  for(const h of hazards){
   if(h.type==='planet'&&isPlanetModel(h.modelId)&&PLANET_EDGES.includes(h.boardEdge)){
    planets.push({id:h.id,model:PLANET_MODELS[h.modelId],...planetGlobePlacement(map,h)});
@@ -60,9 +82,14 @@ export function terrainModelPlan(map,hazards=[]){
    const cells=h.hexes.filter(p=>boardContains(map,p)).map(pos);if(!cells.length)continue;
    const x=cells.reduce((n,p)=>n+p.x,0)/cells.length,z=cells.reduce((n,p)=>n+p.z,0)/cells.length,radius=Math.max(9,...cells.map(p=>Math.hypot(p.x-x,p.z-z)+9));
    planets.push({id:h.id,model:PLANET_MODELS[h.modelId],x,z,radius});
+  }else if(isIndividualAsteroid(h)){
+   if(!isAsteroidModel(h.modelId)||!boardContains(map,h.asteroidCentre))continue;
+   // Unit bounding radius from the extracted library; use the inscribed
+   // world-space radius of the ring footprint, preserving original proportions.
+   rocks.push({id:h.id,model:ASTEROID_MODELS[h.modelId],...pos(h.asteroidCentre),radius:Math.sqrt(3)*6+18*h.asteroidRadius,rotation:h.asteroidRotation*Math.PI/180});
   }else if(h.type==='asteroid')for(const p of h.hexes??[])if(boardContains(map,p))asteroids.set(key(p),{...p,...pos(p)});
  }
- return {planets,asteroids:[...asteroids.values()].sort((a,b)=>a.q-b.q||a.r-b.r)};
+ return {planets,asteroids:[...asteroids.values()].sort((a,b)=>a.q-b.q||a.r-b.r),rocks};
 }
 export function terrainDisplayObjects(hazards=[],existing=[]){
  const bodies=terrainPhysicalObjects(hazards).map(o=>{const h=hazards.find(x=>x.id===o.hazardIds[0]);return {...o,terrainKind:h.type,...(h.modelId==='planet-gas-giant'||h.gasGiant===true?{kind:'zone',label:o.label+' (No Solid Surface)'}:{})};});
@@ -73,7 +100,7 @@ export function terrainDisplayObjects(hazards=[],existing=[]){
   const id=(h.type==='asteroid'?'terrain-asteroid:':'terrain-zone:')+h.id,body=hazards.find(x=>x.id===h.bodyId),parent=body?PLANET_MODELS[body.modelId]?.label:null;
   const detail=h.type==='atmosphere'?' · Thickness '+h.thickness:['gravity','debris'].includes(h.type)?' · Strength '+h.strength:h.type==='electromagnetic-storm'&&h.turns?.length?' · Turns '+h.turns.join(', '):'';
   const global=h.type==='electromagnetic-storm'&&h.id.startsWith('battlefield-storm:');
-  objects.set(id,{id,kind:h.type,label:terrainLabels[h.type]+detail+(parent?' · '+parent:'')+(global?' (Board-wide)':''),hexes:h.hexes,terrainKind:h.type,...(global?{overlay:false}:{})});
+  objects.set(id,{id,kind:h.type,label:(isIndividualAsteroid(h)?ASTEROID_MODELS[h.modelId]?.label??'Individual Asteroid':terrainLabels[h.type])+detail+(parent?' · '+parent:'')+(global?' (Board-wide)':''),hexes:h.hexes,terrainKind:h.type,...(global?{overlay:false}:{})});
  }
  return [...objects.values()];
 }

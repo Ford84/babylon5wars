@@ -5,7 +5,7 @@ import {battlefieldSettings,newTerrainZone,validateMapHazards} from '../shared/t
 test('all six planets and dense asteroid asset are registered separately from ship models',()=>{assert.equal(Object.keys(PLANET_MODELS).length,6);assert.equal(ASTEROID_FIELD_MODEL.url,'/models/terrain/asteroid-field.glb.gz');assert.ok(Object.values(PLANET_MODELS).every(m=>m.url.endsWith('.glb.gz')));});
 test('planet edge is server-generated and regenerated after map resize',()=>{const h=newTerrainZone('planet',[],MAP_PRESETS.standard);const out=battlefieldSettings('normal-space','outer-rect',[{...h,hexes:[{q:1,r:1}],boardEdge:'top',curvature:2}]).terrainHazards[0];assert.deepEqual(out.hexes,planetaryEdgeHexes(MAP_PRESETS['outer-rect'],'top',2));assert.throws(()=>validateMapHazards('standard',[{...h,hexes:[{q:1,r:1}]}]),/footprint/);});
 test('edge globe has a finite outward offset and a stable display radius on every board',()=>{for(const map of Object.values(MAP_PRESETS))for(const boardEdge of ['top','bottom','left','right'])for(const curvature of [0,1,2]){const h={...newTerrainZone('planet',[],map),boardEdge,curvature},p=planetGlobePlacement(map,h);assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.radius>0);assert.ok(planetaryEdgeHexes(map,boardEdge,curvature).every(x=>boardContains(map,x)));}});
-test('model plan uses authoritative live terrain, deduplicates asteroid hexes and removes destroyed bodies',()=>{const map=MAP_PRESETS.standard,p=newTerrainZone('planet',[],map),a={id:'a',type:'asteroid',hexes:[{q:3,r:4}]},b={...a,id:'b'};const plan=terrainModelPlan(map,[p,a,b]);assert.equal(plan.planets.length,1);assert.equal(plan.asteroids.length,1);assert.deepEqual(terrainModelPlan(map,[]),{planets:[],asteroids:[]});const [o]=terrainPhysicalObjects([p]);assert.deepEqual(o.hazardIds,[p.id]);assert.equal(terrainDisplayObjects([p],[o]).length,1);});
+test('model plan uses authoritative live terrain, deduplicates asteroid hexes and removes destroyed bodies',()=>{const map=MAP_PRESETS.standard,p=newTerrainZone('planet',[],map),a={id:'a',type:'asteroid',hexes:[{q:3,r:4}]},b={...a,id:'b'};const plan=terrainModelPlan(map,[p,a,b]);assert.equal(plan.planets.length,1);assert.equal(plan.asteroids.length,1);assert.deepEqual(terrainModelPlan(map,[]),{planets:[],asteroids:[],rocks:[]});const [o]=terrainPhysicalObjects([p]);assert.deepEqual(o.hazardIds,[p.id]);assert.equal(terrainDisplayObjects([p],[o]).length,1);});
 test('moon placement keeps selected hexes and rejects an unknown model',()=>{const h={...newTerrainZone('moon',[]),hexes:[{q:3,r:4},{q:4,r:4}]};assert.equal(terrainModelPlan(MAP_PRESETS.standard,[h]).planets.length,1);assert.throws(()=>battlefieldSettings('normal-space','standard',[{...h,modelId:'unregistered'}]),/model/);});
 
 import {planetaryGravityTarget} from '../shared/terrain-models.mjs';
@@ -31,4 +31,43 @@ test('map presents actual local hazard cells, strength, gas giant classification
  assert.equal(cells.find(c=>c.q===7&&c.r===8).terrainKind,'asteroid');
  assert.ok(!cells.some(c=>c.q===9&&c.r===8));
  assert.equal(objects.find(x=>x.id==='terrain-zone:battlefield-storm:1').overlay,false);
+});
+
+import {ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY,placeIndividualAsteroid,asteroidFootprint} from '../shared/terrain-models.mjs';
+import {validateTerrainHazards,terrainEntries} from '../shared/terrain-hazards.mjs';
+import {boardHexAt} from '../shared/battle-setup.mjs';
+import {hexWorld} from '../shared/map-camera.mjs';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+test('all ten model choices map to the actual shared GLB scene indices',()=>{
+ const catalogue=JSON.parse(readFileSync(new URL('../public/models/terrain/asteroid-rocks.json',import.meta.url),'utf8'));
+ const glb=gunzipSync(readFileSync(new URL('../public/models/terrain/asteroid-rocks.glb.gz',import.meta.url)));
+ const json=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString('utf8'));
+ assert.equal(json.scenes.length,10);assert.equal(ASTEROID_ROCK_LIBRARY.sceneLibrary,true);
+ assert.deepEqual(Object.values(ASTEROID_MODELS).map(m=>[m.id,m.scene]),catalogue.models.map(m=>[m.id,m.scene]));
+ for(const m of Object.values(ASTEROID_MODELS))assert.equal(json.scenes[m.scene].name,m.id);
+});
+test('individual asteroid placement is deterministic and fits every board, while forged coverage fails',()=>{
+ for(const [preset,map] of Object.entries(MAP_PRESETS)){
+  const centre=boardHexAt(map,10,10);
+  for(let n=0;n<=4;n++){
+   const h=placeIndividualAsteroid(map,newTerrainZone('individual-asteroid',[]),{asteroidCentre:centre,asteroidRadius:n,asteroidRotation:359,modelId:'asteroid-10'});
+   assert.equal(h.hexes.length,1+3*n*(n+1));assert.deepEqual(battlefieldSettings('normal-space',preset,[h]).terrainHazards,[h]);
+   assert.deepEqual(terrainEntries([h],[centre]).map(e=>e.hazardType),['asteroid']);
+   assert.throws(()=>validateMapHazards(preset,[{...h,hexes:[{q:0,r:0}]}]),/footprint/);
+  }
+  assert.throws(()=>placeIndividualAsteroid(map,newTerrainZone('individual-asteroid',[]),{asteroidCentre:boardHexAt(map,0,0),asteroidRadius:1}),/inside/);
+ }
+ const map=MAP_PRESETS.standard,h=placeIndividualAsteroid(map,newTerrainZone('individual-asteroid',[]),{asteroidCentre:{q:8,r:8}});
+ for(const bad of [{modelId:'asteroid-11'},{asteroidRotation:360},{asteroidRadius:5},{asteroidCentre:null},{modelId:undefined}])assert.throws(()=>validateTerrainHazards([{...h,...bad}]),/placement/);
+});
+test('model plan separates individual rocks from unchanged legacy fields and honours rotation, centre, size and removal',()=>{
+ const map=MAP_PRESETS.standard,field={id:'field',type:'asteroid',hexes:[{q:2,r:2}]},h=placeIndividualAsteroid(map,newTerrainZone('individual-asteroid',[]),{asteroidCentre:{q:8,r:8},asteroidRotation:90});
+ const larger=placeIndividualAsteroid(map,h,{asteroidRadius:2,asteroidCentre:{q:10,r:10},modelId:'asteroid-08'});
+ const small=terrainModelPlan(map,[field,h]),big=terrainModelPlan(map,[field,larger]);
+ assert.deepEqual(small.asteroids,big.asteroids);assert.equal(small.rocks[0].rotation,Math.PI/2);assert.equal(big.rocks[0].model.scene,7);
+ assert.equal(big.rocks[0].x,hexWorld(10,10).x);assert.equal(big.rocks[0].z,hexWorld(10,10).z);assert.ok(big.rocks[0].radius>small.rocks[0].radius);
+ assert.equal(terrainModelPlan(map,[field]).rocks.length,0);
+ assert.equal(terrainDisplayObjects([larger])[0].label,'Asteroid 08');
+ assert.deepEqual(asteroidFootprint({...larger,asteroidRotation:270}),larger.hexes);
 });
