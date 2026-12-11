@@ -60,7 +60,7 @@ export function phaseAvailability(h,trial,turn,{mode='out',telepathLocked=false,
   if(h.shadowEquipment){
    const q=d.specialist?.diffusers;
    if(!q?.systems?.length||!q?.segments?.length)reasons.push('Missing Diffuser State');
-   else if(q.segments.some(t=>t.destroyed)||q.systems.some(x=>d.tracks[x.id]?.marked>=x.boxes))reasons.push('Destroyed Tendril Prevents Full Phasing');
+   else if(q.segments.some(t=>t.destroyed)||q.systems.some(x=>d.tracks[x.id]?.marked>=x.boxes||x.repairLocked||lockedSystems.includes(x.id)))reasons.push('Destroyed Tendril Prevents Full Phasing');
   }else{
    if(!d.shadowDiffusers?.devices?.length)reasons.push('Missing Diffuser State');
    else if(d.shadowDiffusers.devices.some(x=>x.tendrils.some(t=>t.destroyed)))reasons.push('Destroyed Tendril Prevents Full Phasing');
