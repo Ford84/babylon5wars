@@ -21,7 +21,7 @@ export function crashTerrainUnit(s,u,speed,die,objectId){
 export function resolveTerrainSurface(s,u,die,{forced=false}={}){
  if(u.terrainLanded)return null;const body=solidTerrainAt(s.scenario,u);if(!body)return null;
  const p=profile(u),nebula=s.scenario?.terrainType==='nebula'&&!environmentalResistance(p),capacity=u.kind==='fighter-flight'?fighterOperationalStats(u).freeThrust:u.kind==='shuttle'?shuttleEffectiveThrust(u,SHUTTLE.thrust):0;
- const atmosphericCapable=p?.atmosphericCapable!==false&&p?.specialRules?.atmosphericCapable!==false,atmosphere=(s.scenario?.terrainHazards??[]).some(h=>h.type==='atmosphere'&&h.hexes.some(x=>x.q===u.q&&x.r===u.r));
+ const atmosphericCapable=p?.atmosphericCapable!==false&&p?.specialRules?.atmosphericCapable!==false,atmosphere=(s.scenario?.terrainHazards??[]).some(h=>h.type==='atmosphere'&&(h.bodyId===body.id||h.hexes.some(x=>x.q===u.q&&x.r===u.r)));
  const speed=Math.abs(u.speed??0),result=resolveSurfaceEntry({speed,unspentThrust:Math.max(0,capacity-(nebula?1:0)-(u.movement?.spent??0)),smallCraft:small(u),atmosphere,atmosphericCapable,forced});
  if(result.crashed)return crashTerrainUnit(s,u,speed,die,body.id);
  u.terrainLanded={objectId:body.id,turn:s.turn};u.speed=0;u.jinking=0;u.movement.remaining=0;u.movement.spent+=result.thrustSpent;if(u.kind==='fighter-flight')u.thrustUsed=u.movement.spent;

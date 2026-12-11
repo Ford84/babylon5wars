@@ -25,8 +25,21 @@ export function canonicalPlanetFootprint(map,h){
 }
 export function sameFootprint(a,b){const keys=new Set(a.map(key));return a.length===b.length&&keys.size===a.length&&b.every(p=>keys.has(key(p)));}
 export function terrainPhysicalObjects(hazards=[]){
- return hazards.filter(h=>h.type==='planet'||h.type==='moon').map(h=>({id:'terrain-object:'+h.id,kind:h.type,label:(PLANET_MODELS[h.modelId]?.label??'Planet')+' '+(h.type==='moon'?'Moon':'Planet'),hexes:h.hexes,hazardIds:[h.id]}));
+ return hazards.filter(h=>h.type==='planet'||h.type==='moon').map(h=>({id:'terrain-object:'+h.id,kind:h.type,label:(PLANET_MODELS[h.modelId]?.label??'Planet')+' '+(h.type==='moon'?'Moon':'Planet'),hexes:h.hexes,hazardIds:[h.id,...hazards.filter(x=>x.bodyId===h.id&&['atmosphere','gravity'].includes(x.type)).map(x=>x.id)]}));
 }
+// Linked gravity keeps its configured strength and coverage, but its target
+// follows the parent's current geometry. Edge planets use general gravity;
+// painted moon footprints use the occupied cell nearest their centroid.
+export function planetaryGravityTarget(map,body){
+ if(body.type==='planet')return {edgeCells:planetaryEdgeHexes(map,body.boardEdge,0)};
+ const cells=body.hexes??[];
+ if(!cells.length)throw RangeError('A linked moon requires an occupied source hex');
+ const q=cells.reduce((n,p)=>n+p.q,0)/cells.length,r=cells.reduce((n,p)=>n+p.r,0)/cells.length;
+ const distance=p=>Math.max(Math.abs(p.q-q),Math.abs(p.r-r),Math.abs(p.q+p.r-q-r));
+ return {source:[...cells].sort((a,b)=>distance(a)-distance(b)||a.q-b.q||a.r-b.r)[0]};
+}
+export const TERRAIN_DISPLAY_COLOURS=Object.freeze({debris:'#b68e80',atmosphere:'#71c6df',gravity:'#ddba68',asteroid:'#b8b9bb',dust:'#b9906a',nebula:'#b599ee','meteor-swarm':'#f59756','electromagnetic-storm':'#79a9ff','dark-matter-cloud':'#766c9d',planet:'#4c9abe',moon:'#9cb8ce'});
+const terrainLabels=Object.freeze({asteroid:'Asteroid Field',debris:'Debris Field',atmosphere:'Atmosphere',gravity:'Gravity Well',dust:'Dust Cloud',nebula:'Legacy Local Nebula (no local rules)', 'meteor-swarm':'Meteor Swarm','electromagnetic-storm':'Electromagnetic Storm','dark-matter-cloud':'Dark Matter Cloud'});
 // Planet sphere tangent to a board edge. Position is calculated in world
 // coordinates so both axial and staggered rectangular boards remain stable.
 // The radius is deliberately a display convention, not a physical kilometre scale.
@@ -52,6 +65,15 @@ export function terrainModelPlan(map,hazards=[]){
  return {planets,asteroids:[...asteroids.values()].sort((a,b)=>a.q-b.q||a.r-b.r)};
 }
 export function terrainDisplayObjects(hazards=[],existing=[]){
- const covered=new Set(existing.filter(x=>x.id.startsWith('terrain-object:')).map(x=>x.id));
- return [...existing,...terrainPhysicalObjects(hazards).filter(x=>!covered.has(x.id)),...hazards.filter(h=>h.type==='asteroid').map(h=>({id:'terrain-asteroid:'+h.id,kind:'asteroid',label:'Asteroid Field',hexes:h.hexes}))];
+ const bodies=terrainPhysicalObjects(hazards).map(o=>{const h=hazards.find(x=>x.id===o.hazardIds[0]);return {...o,terrainKind:h.type,...(h.modelId==='planet-gas-giant'||h.gasGiant===true?{kind:'zone',label:o.label+' (No Solid Surface)'}:{})};});
+ const objects=new Map(existing.map(o=>[o.id,o]));
+ for(const o of bodies)objects.set(o.id,o);
+ for(const h of hazards){
+  if(!Object.hasOwn(terrainLabels,h.type))continue;
+  const id=(h.type==='asteroid'?'terrain-asteroid:':'terrain-zone:')+h.id,body=hazards.find(x=>x.id===h.bodyId),parent=body?PLANET_MODELS[body.modelId]?.label:null;
+  const detail=h.type==='atmosphere'?' · Thickness '+h.thickness:['gravity','debris'].includes(h.type)?' · Strength '+h.strength:h.type==='electromagnetic-storm'&&h.turns?.length?' · Turns '+h.turns.join(', '):'';
+  const global=h.type==='electromagnetic-storm'&&h.id.startsWith('battlefield-storm:');
+  objects.set(id,{id,kind:h.type,label:terrainLabels[h.type]+detail+(parent?' · '+parent:'')+(global?' (Board-wide)':''),hexes:h.hexes,terrainKind:h.type,...(global?{overlay:false}:{})});
+ }
+ return [...objects.values()];
 }

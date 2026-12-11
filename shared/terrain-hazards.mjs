@@ -19,7 +19,8 @@ export function validateTerrainHazards(input=[]){
   if(h.type==='planet'&&(!PLANET_EDGES.includes(h.boardEdge)||!int(h.curvature,0,2)))fail('Invalid planetary edge');
   if(h.type==='debris'&&!int(h.strength,1,20))fail('Invalid debris strength');
   if(h.type==='atmosphere'&&!int(h.thickness,1,20))fail('Invalid atmospheric thickness');
-  if(h.type==='gravity'&&(!int(h.strength,1,20)||!(hex(h.source)||int(h.edge,0,5))))fail('Invalid gravity source');
+  if(h.bodyId!==undefined&&(!['atmosphere','gravity'].includes(h.type)||typeof h.bodyId!=='string'||!h.bodyId||h.bodyId.length>80))fail('Invalid planetary hazard linkage');
+  if(h.type==='gravity'&&(!int(h.strength,1,20)||!(h.bodyId!==undefined||hex(h.source)||int(h.edge,0,5))))fail('Invalid gravity source');
   if(h.type==='gravity'&&h.physicalSource!==undefined&&typeof h.physicalSource!=='boolean')fail('Invalid gravity source setting');
   if(h.type==='meteor-swarm'&&h.classModifier!==undefined&&!int(h.classModifier,-10,10))fail('Invalid meteor-swarm modifier');
   if(h.type==='electromagnetic-storm'&&h.turns!==undefined&&(!Array.isArray(h.turns)||h.turns.some(t=>!int(t,1))))fail('Invalid storm schedule');
