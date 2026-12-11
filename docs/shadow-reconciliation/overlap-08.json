@@ -1,0 +1,43 @@
+[
+  {
+    "path": "shared/vorlon-power.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/weapon-interception.mjs",
+    "conflicts": [
+      {
+        "line": 57,
+        "base": "  group.push({gunId:key,base,printedBase:weapon.intercept,advancedTargeting:base!==weapon.intercept,...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});",
+        "main": "  group.push({gunId:key,base,printedBase:weapon.intercept,advancedTargeting,...(firstOne.ratingMultiplier>1?{firstOneMultiplier:firstOne.ratingMultiplier}:{}),...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});",
+        "shadow": "  group.push({gunId:key,base,printedBase:printedRating,advancedTargeting:base!==printedRating,...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});"
+      }
+    ]
+  },
+  {
+    "path": "shared/weapon-resolution.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/weapon-targeting.mjs",
+    "conflicts": [
+      {
+        "line": 116,
+        "base": " if(!h||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];",
+        "main": " if(!h||primaryOnlyShadow(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];",
+        "shadow": " if(!h||hasShadowLayout(h)||hasIntegratedPilot(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];"
+      }
+    ]
+  },
+  {
+    "path": "src/CriticalActions.jsx",
+    "conflicts": [
+      {
+        "line": 12,
+        "base": "",
+        "main": " if(r.stage==='diffuser_critical_choice'){const pending=r.diffuserPending;return <section className=\"panel critical-review\"><h2>Energy Diffuser Critical</h2><p>{ship.label} · Choose {pending.required-r.diffuserSegments.length} attached tendril(s) to destroy.</p>{pending.choices.filter(id=>!r.diffuserSegments.includes(id)).map(id=><button key={id} disabled={busy||!mine} onClick={()=>command('critical-choice',id)}>{labelSystem(id,ship.public_state?.libraryId)}</button>)}{!mine&&<p>Waiting for {actor?.display_name||'the other player'}</p>}</section>;}",
+        "shadow": " if(r.diffuserPending){const p=r.diffuserPending;return <section className=\"panel critical-review\" aria-live=\"polite\"><h2>Energy Diffuser Critical</h2><p>{ship.label} · Modified Roll {r.result.total} · Choose {p.remaining} Tendril{p.remaining===1?'':'s'} To Destroy.</p><p>Discharge Reduction: {p.rateLoss} · Remaining Capacity Reduction: {p.capacityLoss}</p>{p.choices.map(id=><button key={id} disabled={busy||!mine} onClick={()=>command('critical-choice',id)}>{labelSystem(id)}</button>)}{!mine&&<p>Waiting For {actor?.display_name||'The Defender'}</p>}</section>;}"
+      }
+    ]
+  }
+]
