@@ -1,5 +1,6 @@
 export default {
   "id": "medium-phasing-pulse-cannon",
+  "technologyOrigin": "first-one",
   "name": "Medium Phasing Pulse Cannon",
   "class": "Molecular",
   "modes": [

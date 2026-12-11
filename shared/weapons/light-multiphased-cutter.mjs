@@ -1,5 +1,6 @@
 export default {
   "id": "light-multiphased-cutter",
+  "technologyOrigin": "first-one",
   "name": "Light Multiphased Cutter",
   "class": "Molecular",
   "modes": [

@@ -1,5 +1,6 @@
 export default {
   "id": "heavy-phasing-pulse-cannon",
+  "technologyOrigin": "first-one",
   "name": "Heavy Phasing Pulse Cannon",
   "class": "Molecular",
   "modes": [

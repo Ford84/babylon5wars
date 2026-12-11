@@ -1,5 +1,6 @@
 export default {
   "id": "light-molecular-slicer-beam",
+  "technologyOrigin": "first-one",
   "name": "Light Molecular Slicer Beam",
   "class": "Molecular",
   "modes": [

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_CATALOG,weaponBehaviour,shipWeapon} from '../shared/weapon-catalog.mjs';
 test('catalogue preserves existing special damage rules',()=>{
- assert.equal(Object.keys(WEAPON_CATALOG).length,73);
+ assert.equal(Object.keys(WEAPON_CATALOG).length,78);
  for(const id of ['heavy-bolter','medium-bolter','light-bolter','heavy-particle-cannon','class-lh-missile-rack'])assert.ok(WEAPON_CATALOG[id],id);
  for(const id of ['lightning-cannon','discharge-cannon','lightning-gun','discharge-pulsar'])assert.equal(WEAPON_CATALOG[id].vorlonDynamicOnly,true,id);
  assert.equal(WEAPON_CATALOG['discharge-gun'].verification.registeredForShipFire,false);
@@ -37,4 +37,8 @@ test('Imperial Laser uses the printed five-point power demand without changing i
  assert.equal(w.armingTurns,4);
  assert.deepEqual(w.modes,['Raking']);
  assert.equal(weaponBehaviour('imperial-laser').rakingVolleySize,10);
+});
+
+test('five reviewed Shadow development cards retain explicit origin but remain unapproved for live ship fire',()=>{
+ for(const id of ["light-molecular-slicer-beam","heavy-phasing-pulse-cannon","medium-phasing-pulse-cannon","multiphased-cutter","light-multiphased-cutter"]){const w=WEAPON_CATALOG[id];assert.equal(w.technologyOrigin,'first-one',id);assert.equal(w.verification.sourceReviewed,true,id);assert.equal(w.verification.registeredForShipFire,false,id);assert.equal(w.verification.readyForCombat,false,id);}
 });
