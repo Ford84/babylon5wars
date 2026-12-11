@@ -16,6 +16,7 @@ export function fighterWeaponOptions(data){
 export function fighterWeaponReadiness(data,flight,turn){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
  if(flight.terrainLanded)return fighterWeaponOptions(data).map(weapon=>({...weapon,readyOn:turn+1,ready:false}));
+ if(isShadowFighter(data))return polarityReadiness(data,flight,turn);
  return fighterWeaponOptions(data).map(weapon=>{
   if(weapon.snapFire){const p=data.ammunitionWeapon,x=flight.fighters?.find(x=>x.slot===weapon.slot),used=x?.ammoLaunchTurn===turn?(x.ammoLaunched?.[p.id]??0):0;return {...weapon,readyOn:turn,ready:!!x&&!x.destroyed&&!x.droppedOut&&x.damage<data.structureBoxes&&(x.ammunition?.[p.id]??0)>0&&used<p.launchRate};}
   if(weapon.shotSlots){
