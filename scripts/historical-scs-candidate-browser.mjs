@@ -101,10 +101,11 @@ async function proof(id,entry,h,live,staticSvg,fallback){
     }
    }finally{await cdp.detach();}
   }
-  stage='browser errors and screenshot';
+  stage='browser errors';
   assert.deepEqual(warnings,[]);
   assert.deepEqual(pageErrors,[]);
-  await sheet.screenshot({path:join(dir,id+(fallback?'-static':'-live')+'-candidate.png')});
+  stage='candidate screenshot';
+  await sheet.screenshot({path:join(dir,id+(fallback?'-static':'-live')+'-candidate.png'),timeout:60000,animations:'disabled'});
   stage='rendered damage alignment';
   const damage=await checkBatch2DamageAlignment(page,id,dir,{candidate:true,fallback});
   assert.equal(damage.aligned,damage.total);
