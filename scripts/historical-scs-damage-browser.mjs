@@ -14,8 +14,8 @@ export const CENTAURI_REPAIRED_SCS_IDS=Object.freeze([
  'centauri-lupa-particle-v2-2e-v4','centauri-lupa-plasma-v2-2e-v4',
  'centauri-plasma-kutai-v1-2e-s5','centauri-plasma-kutai-v1-2e-s5-2206'
 ]);
-export async function checkBatch2DamageAlignment(page,id,dir){
- const repaired=CENTAURI_REPAIRED_SCS_IDS.includes(id);
+export async function checkBatch2DamageAlignment(page,id,dir,{candidate=false}={}){
+ const repaired=candidate||CENTAURI_REPAIRED_SCS_IDS.includes(id);
  const reviewedBase=['centauri-kraken-v2-2e-sf','centauri-marcanos-v2-2e-sf'].includes(id);
  const batch3=BATCH3_HISTORICAL_IDS.includes(id);
  if(!repaired&&!reviewedBase&&!batch3&&!BATCH2_HISTORICAL_IDS.includes(id))return null;
