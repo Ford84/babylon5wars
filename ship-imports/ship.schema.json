@@ -90,7 +90,7 @@
         "null"
       ],
       "minimum": 0,
-      "description": "Printed year; null only for explicit Ancient or Primordial service label on capacitor drafts"
+      "description": "Printed year; null for reviewed Ancient or Primordial source profiles with explicit service label"
     },
     "combatPoints": {
       "type": "integer",
@@ -133,7 +133,10 @@
       "description": "Printed sensors"
     },
     "engineEfficiency": {
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "properties": {
         "power": {
           "type": "integer",
@@ -151,7 +154,7 @@
         "thrust"
       ],
       "additionalProperties": false,
-      "description": "Printed engine efficiency"
+      "description": "Printed engine efficiency; null only for source-locked engine-less Shadow profiles with printed N/A"
     },
     "accelerationCost": {
       "type": "integer",
@@ -969,6 +972,15 @@
             }
           },
           "additionalProperties": false
+        },
+        "driveType": {
+          "enum": [
+            "standard",
+            "advanced",
+            "traveller",
+            "phasing",
+            "extra-dimensional"
+          ]
         }
       },
       "additionalProperties": false,
@@ -1021,6 +1033,176 @@
     },
     "scenarioOnly": {
       "const": true
+    },
+    "shadow": {
+      "type": "object",
+      "properties": {
+        "primaryOnly": {
+          "type": "boolean"
+        },
+        "bioDrive": {
+          "type": "boolean"
+        },
+        "integratedPilot": {
+          "type": "boolean"
+        },
+        "repairRestrictions": {
+          "type": "boolean"
+        },
+        "phasingDrive": {
+          "type": "boolean"
+        },
+        "diffusers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "systemId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "side": {
+                "enum": [
+                  "port",
+                  "starboard"
+                ]
+              },
+              "dischargeRate": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tendrils": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "capacity": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "capacity"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "systemId",
+              "side",
+              "dischargeRate",
+              "tendrils"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "primaryOnly",
+        "bioDrive",
+        "integratedPilot",
+        "repairRestrictions",
+        "phasingDrive",
+        "diffusers"
+      ],
+      "additionalProperties": false
+    },
+    "shadowEquipment": {
+      "type": "object",
+      "properties": {
+        "primaryOnly": {
+          "type": "boolean"
+        },
+        "pilotId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phasingDriveId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "diffusers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dischargeRate": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "id",
+              "dischargeRate"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "systemId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "side": {
+                "enum": [
+                  "port",
+                  "starboard"
+                ]
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "recordRect": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "id",
+              "systemId",
+              "side",
+              "capacity",
+              "recordRect"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "primaryOnly",
+        "pilotId",
+        "phasingDriveId",
+        "diffusers",
+        "segments"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -1402,6 +1584,11 @@
         "rechargeRate": {
           "type": "integer",
           "minimum": 1
+        },
+        "dischargeRate": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Printed energy diffuser discharge rating"
         }
       },
       "required": [

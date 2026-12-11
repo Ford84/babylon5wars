@@ -1,3 +1,5 @@
+import {isShadowPatrolSource,reviewedShadowPatrolProfile} from '../shared/shadow-patrol-profile.mjs';
+import {newSpecialistDamage} from '../shared/specialist-combat-state.mjs';
 import {reviewedPlanetKillerProfile,planetKillerSpecialMount} from '../shared/planet-killer-source-layout.mjs';
 import {isStarbase,validateStarbaseLayout,baseHasUnallocatedPrintedShortage} from '../shared/starbase-rules.mjs';
 import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
@@ -72,7 +74,14 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  check('source','source.sha256',typeof h.source?.sha256==='string'&&/^[0-9a-f]{64}$/i.test(h.source.sha256),'Original PDF fingerprint required');
  if(h.scs?.source?.sha256)check('source','scs.source.sha256',h.scs.source.sha256===h.source?.sha256,'SCS source hash differs from hull source');
  review('source','source','Original sheet transcription and rule references require human/source review');
- if(!['Centauri Republic','Minbari','Narn Regime','Earth Alliance','Vorlon Empire'].includes(h.faction))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
+ if(!['Centauri Republic','Minbari','Narn Regime','Earth Alliance','Vorlon Empire'].includes(h.faction)&&!reviewedShadowPatrolProfile(h))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
+ const patrol=reviewedShadowPatrolProfile(h);
+ if(isShadowPatrolSource(h)){
+  check('equipment','shadowPatrolProfile',patrol,'Exact physical source configuration required');
+  if(patrol)safe('equipment','shadowEquipment',()=>newSpecialistDamage(h));
+  // Deliberately retain release blocker until registered battle/UI and source-artwork acceptance.
+  unsupported('release','shadowPatrolAcceptance','Registered Patrol Cruiser battle and typography acceptance not yet complete');
+ }
  const base=isStarbase(h);
  const capacitor=h.powerModel==='capacitor';
  const reviewedVorlon=reviewedBattleDestroyerProfile(h)&&['vorlon-capacitor-power','vorlon-lightning-attachment','vorlon-limited-autonomy','first-one-advanced-armour'].every(id=>list(raw.sourceMechanics).some(r=>r.id===id)&&reviewedShipMechanic(id));
@@ -84,7 +93,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));
  if(baseHasUnallocatedPrintedShortage(h))unsupported('power','baseNetwork','Printed global power shortage needs source-backed section supply or adjudicated isolation rules');
  if(!classes.has(h.class)&&!(base&&h.class==='enormous')&&!(h.class==='enormous'&&reviewedMobileEnormousHull(h)))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
- check('movement','engineEfficiency',integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');
+ check('movement','engineEfficiency',patrol?h.engineEfficiency===null:integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');
  check('movement','accelerationCost',(isOrbitalSatellite(h)||base)?h.accelerationCost===0:integer(h.accelerationCost,1),'Positive printed acceleration cost required');
  for(const k of ['turnCost','turnDelay']){
   const r=h[k+'Ratio'],div=h[k+'Divisor'],values=h[k];
@@ -96,12 +105,12 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  for(const k of ['pivotCost','rollCost'])check('movement',k,h[k]===null||Array.isArray(h[k])&&h[k].length===2&&h[k].every(n=>integer(n)),'Printed costs or explicit null required');
  check('power','extraPower',Number.isSafeInteger(h.extraPower),'Printed signed extra power required');
  check('hull','initiativeBonus',Number.isSafeInteger(h.initiativeBonus),'Printed initiative modifier required');
- for(const k of base?['reactor','command','sensor','structure']:isOrbitalSatellite(h)?['thruster','reactor','sensor','structure']:isLightCombatVessel(h)?['drive','control','reactor','structure']:['engine',capacitor?'capacitor':'reactor','command','sensor'])check('hull','scs.systems.'+k,ofKind(k).length>0,'Required physical system missing');
+ for(const k of patrol?['thruster','reactor','pilot','sensor','structure','self-repair','energy-diffuser','phasing-drive']:base?['reactor','command','sensor','structure']:isOrbitalSatellite(h)?['thruster','reactor','sensor','structure']:isLightCombatVessel(h)?['drive','control','reactor','structure']:['engine',capacitor?'capacitor':'reactor','command','sensor'])check('hull','scs.systems.'+k,ofKind(k).length>0,'Required physical system missing');
  for(const s of systems){
   const p='scs.systems.'+s.id;
   if(s.kind==='capacitor'&&capacitor)check('power',p+'.rechargeRate',integer(s.rechargeRate,1),'Printed recharge rate required');
   else if(s.kind==='capacitor'&&!capacitor)unsupported('equipment',p+'.kind','Capacitor requires an explicit capacitor power model');
-  else if(!IMPORT_SYSTEM_KINDS.has(s.kind)||(['control','drive'].includes(s.kind)&&!isLightCombatVessel(h)))unsupported('equipment',p+'.kind','System kind not mapped to reviewed importer capabilities: '+s.kind);
+  else if(!IMPORT_SYSTEM_KINDS.has(s.kind)&&!(patrol&&['pilot','energy-diffuser','phasing-drive'].includes(s.kind))||(['control','drive'].includes(s.kind)&&!isLightCombatVessel(h)))unsupported('equipment',p+'.kind','System kind not mapped to reviewed importer capabilities: '+s.kind);
   check('geometry',p+'.section',sections.has(s.section),'System section missing from SCS');
   if(['engine','thruster','drive'].includes(s.kind)&&!(isOrbitalSatellite(h)&&s.kind==='thruster'))check('movement',p+'.iconValue',integer(s.iconValue),'Printed thrust rating required');
   if(['sensor','control'].includes(s.kind))check('ew',p+'.sensorStrength',integer(s.sensorStrength??s.iconValue,1),'Printed sensor rating required');
@@ -114,7 +123,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
   if(s.kind==='passengers')check('passengers',p+'.transferRate',integer(s.transferRate,1),'Printed passenger transfer rate required');
   if(s.kind==='tractor'||s.kind==='jammer')review('equipment',p,'Confirm source power notation and specialist behaviour against rules');
  }
- check('jump','jumpDelay',h.jumpDelay===null?!ofKind('jump-engine').length:integer(h.jumpDelay,1)&&ofKind('jump-engine').length>0,'Jump delay and physical jump system disagree');
+ check('jump','jumpDelay',patrol?integer(h.jumpDelay,1)&&ofKind('phasing-drive').length===1&&!ofKind('jump-engine').length:h.jumpDelay===null?!ofKind('jump-engine').length:integer(h.jumpDelay,1)&&ofKind('jump-engine').length>0,'Jump delay and physical jump system disagree');
  if(hasMultipleSensors(h))check('ew','sensorStrength',h.scs.systems.filter(s=>s.kind==='sensor').reduce((n,s)=>n+(s.sensorStrength??s.iconValue),0)===h.sensorStrength&&list(raw.sourceMechanics).some(r=>r.id==='multiple-sensor-arrays'),'Combined printed sensor strength must match separate arrays and declare the supported multiple-sensor mechanic');
  if(h.elint!==undefined)check('ew','elint',typeof h.elint==='boolean','ELINT flag must be explicit boolean');
  for(const w of list(h.weapons)){

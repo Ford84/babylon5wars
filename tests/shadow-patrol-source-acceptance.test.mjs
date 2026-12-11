@@ -72,3 +72,24 @@ test('source Patrol destroyed diffuser cannot absorb or discharge until entirely
  assert.equal(t.condition.damage.tracks.diffuser_port.marked,0);assert.equal(t.condition.damage.specialist.diffusers.systems[0].repairLocked,undefined);
  assert.equal(diffuserOptions(t.condition.damage.specialist.diffusers,{turn:7,attackerId:'enemy',side:'port'}).length,6);
 }));
+
+import {validateShipSchema} from '../scripts/ship-import-schema.mjs';
+import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
+import {reviewedShadowPatrolProfile} from '../shared/shadow-patrol-profile.mjs';
+const draft=JSON.parse(readFileSync(new URL('../ship-imports-pending/shadow-patrol-cruiser-v1-2e-wa/source-import-draft.json',import.meta.url)));
+test('source Patrol import accepts the printed N/A efficiency and canonical equipment but remains release-blocked',()=>{
+ assert.deepEqual(validateShipSchema(draft).issues,[]);
+ assert.equal(reviewedShadowPatrolProfile(draft),true);
+ const report=shipCapabilityReport(draft,{existing:HULL_PROFILES});
+ for(const path of ['faction','engineEfficiency','scs.systems.engine','scs.systems.command','jumpDelay','serviceYear','shadowPatrolProfile','ship.shadow','ship.shadowEquipment'])assert.ok(!report.activation.blockers.some(x=>x.path===path),JSON.stringify(report.activation.blockers));
+ assert.ok(report.activation.blockers.some(x=>x.path==='shadowPatrolAcceptance'));
+ assert.equal(HULL_PROFILES.some(h=>h.id===draft.id),false);
+});
+test('source Patrol importer cannot silently approve another hull or inconsistent diffuser state',()=>{
+ const fake={...draft,id:'shadow-new-cruiser-v1-2e-wa'};
+ assert.equal(validateShipSchema(fake).valid,false);
+ assert.equal(reviewedShadowPatrolProfile(fake),false);
+ const damaged=structuredClone(draft);damaged.shadowEquipment.segments[0].capacity++;
+ assert.equal(reviewedShadowPatrolProfile(damaged),false);
+ assert.ok(shipCapabilityReport(damaged,{existing:HULL_PROFILES}).activation.blockers.some(x=>x.path==='shadowPatrolProfile'));
+});

@@ -1,3 +1,4 @@
+import {isShadowPatrolSource,shadowPatrolProfileIssues} from './shadow-patrol-profile.mjs';
 import {outpostIssues,isShadowOutpost} from './shadow-outpost.mjs';
 import {primordialProfileIssues,shadowEnhancementIssues} from './shadow-primordial.mjs';
 import {fighterBombCarrierIssues} from './shadow-fighter-bomb-carrier.mjs';
@@ -25,7 +26,8 @@ export function validateShipRecord(ship){
  const unique=(items,path)=>{const seen=new Set();for(const item of items){if(typeof item?.id!=='string'||!item.id||seen.has(item.id))bad(path,'Missing or duplicate ID: '+item?.id);seen.add(item?.id);}return seen;};
  if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
  for(const issue of capacitorHullIssues(ship,{allowActive:reviewedVorlonCapacitorProfile(ship)&&ship.importContractVersion===2&&ship.activationEvidence?.approvalMode==='source-reviewed'&&!activationEvidenceProblems(ship).length}))bad(issue.path,issue.message);
- if(ship.serviceYear===null&&!isCapacitorHull(ship))bad('serviceYear','Null service year reserved for capacitor draft with printed service label');
+ if(ship.serviceYear===null&&!isCapacitorHull(ship)&&!isShadowPatrolSource(ship))bad('serviceYear','Null service year requires an explicitly reviewed Ancient or Primordial source');
+ if(isShadowPatrolSource(ship))for(const message of shadowPatrolProfileIssues(ship))bad('shadowPatrolProfile',message);
  for(const issue of phasingIssues(ship))bad(issue.path,issue.message);
  for(const issue of diffuserIssues(ship))bad(issue.path,issue.message);
  for(const issue of shadowStage1Issues(ship))bad(issue.path,issue.message);
