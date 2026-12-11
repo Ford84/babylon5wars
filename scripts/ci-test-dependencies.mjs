@@ -10,6 +10,7 @@ export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('first-one-hyperspace',/^shared\/(?:hyperspace-[^/]+|battle-hyperspace-[^/]+)\.mjs$/,'first-one-hyperspace-resistance hyperspace-currents hyperspace-interactions first-one-hyperspace-hazards hyperspace-waveform-battle hyperspace-rapids-battle hyperspace-whirlpool-battle hyperspace-craft-hazards hyperspace-scenario-setup advanced-movement-integration first-one-environment-completion vorlon-destroyer-source-combat'),
  entry('first-one-specialist',/^(shared\/(?:first-one-[^/]+|advanced-jump-recharge|special-dimensional-drives|shadow-[^/]+|specialist-combat-state|guided-criticals|beam-damage|flash-damage)\.mjs|src\/(?:CriticalActions|RepairActions)\.jsx)$/,'first-one-technology first-one-fo7 first-one-supplementary first-one-release-policy advanced-jump-recharge special-dimensional-drives shadow-equipment shadow-weapon-rules specialist-combat-integration guided-combat vorchan-damage'),
  entry('model-facing',/^(shared\/ship-assets\.mjs|src\/showcase-model-geometry\.js)$/,'ship-assets'),
+ entry('model-loading',/^src\/(?:model-loaders\.js|terrain-model-layer\.js|model-lease-cache\.mjs)$/,'model-loader model-lease-cache'),
  entry('preview-geometry',/^src\/showcase-model-geometry\.js$/,'showcase-model-geometry'),
  entry('map-facing',/^shared\/ship-facing\.mjs$/,'ship-assets map-camera'),
  entry('model-scale',/^shared\/visual-size-catalogue\.mjs$/,'visual-size-catalogue'),

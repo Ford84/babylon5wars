@@ -19,3 +19,13 @@ test('model loader accepts raw GLB with no content encoding',async()=>{
 test('model loader rejects HTML fallback, non-GLB gzip and malformed gzip payloads',async()=>{
  for(const data of ['<html>Missing model</html>',gzipSync('not a glb'),Uint8Array.of(0x1f,0x8b,0x00)])await assert.rejects(decodeCompressedGlb(new Response(data)));
 });
+
+import {Group,Mesh,BoxGeometry,MeshBasicMaterial} from 'three';
+import {selectModelScene} from '../src/model-loaders.js';
+import {disposeModelResources} from '../src/model-lease-cache.mjs';
+test('multi-scene asset retains catalogue order, shared resources, and normal default-scene behaviour',()=>{
+ const geometry=new BoxGeometry(),material=new MeshBasicMaterial(),scenes=Array.from({length:10},()=>{const g=new Group();g.add(new Mesh(geometry,material));return g;});
+ const gltf={scene:scenes[0],scenes};assert.equal(selectModelScene(gltf),scenes[0]);
+ const library=selectModelScene(gltf,true);assert.deepEqual(library.children,scenes);assert.equal(library.children[9].clone(true).children[0].geometry,geometry);
+ let disposals=0;geometry.addEventListener('dispose',()=>disposals++);disposeModelResources(library);assert.equal(disposals,1);
+});
