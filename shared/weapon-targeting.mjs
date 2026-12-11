@@ -118,7 +118,7 @@ export function targetFireControlIndex(hullClass){
 // Direct standard-damage and individual pulse volleys; no ballistic or area fire.
 export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPrevious=null}){
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
- if(!h||primaryOnlyShadow(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
+ if(!h||primaryOnlyShadow(h)||hasShadowLayout(h)||hasIntegratedPilot(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
  const bearing=facingDirections(shooter,target,{sameHexPrevious});
  if(!Number.isFinite(bearing.relative))return [];
  const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;

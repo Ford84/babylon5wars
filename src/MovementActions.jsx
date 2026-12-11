@@ -8,7 +8,7 @@ import {Amount,numbers} from './BattleActionInputs.jsx';
 export function Movement({t,ship,turn,detail,send,busy}){
  const [category,setCategory]=useState('movement'),[phaseDrives,setPhaseDrives]=useState([]);
  const held=(detail.tractorLinks??[]).find(x=>x.targetId===ship.id),towing=(detail.tractorLinks??[]).find(x=>x.sourceId===ship.id);
- const blocked=[],allOptions=movementOptions(ship,turn,detail.game.map_preset,blocked,{compactAllocations:true}).map(o=>({...o,choices:held?o.choices.filter(c=>c.cost>0):o.choices})).filter(o=>o.choices.length),options=allOptions.filter(o=>movementOptionGroup(o)===category),[selected,setSelected]=useState(''),[choice,setChoice]=useState(0),[travel,setTravel]=useState(1);
+ const blocked=[],allOptions=movementOptions(ship,turn,detail.game.map_preset,blocked,{compactAllocations:true}).filter(o=>!t.condition.damage.shadowRescue||o.choices[0]?.action.type==='advance').map(o=>({...o,choices:held?o.choices.filter(c=>c.cost>0):o.choices})).filter(o=>o.choices.length),options=allOptions.filter(o=>movementOptionGroup(o)===category),[selected,setSelected]=useState(''),[choice,setChoice]=useState(0),[travel,setTravel]=useState(1);
  const [manual,setManual]=useState(null);
  const current=options.find(x=>x.name===selected)||options[0],basePick=current?.choices[Math.min(choice,current.choices.length-1)],e=effectiveCondition(t,turn),spent=t.movement.engineThrustSpent||0;
  const manualKey=ship.id+':'+turn+':'+t.movement.state.version+':'+current?.name,custom=current?.compact&&manual?.key===manualKey;

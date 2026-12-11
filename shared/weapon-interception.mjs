@@ -54,12 +54,12 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   if(scenario.terrainType==='nebula')base=Math.min(0,base+1);
   const defenderProfile=sensorProfile(byId.get(a.shipId))??hull;
   const attackerProfile=attack.fighter?sensorProfile(attack.source):sensorProfile(byId.get(attack.shipId))??sourceHull;
-  const advancedTargeting=base!==weapon.intercept;
+  const advancedTargeting=base!==printedRating;
   const incomingWeapon=attack.fighter?{category:attack.ballistic?'ballistic':attack.weaponCategory,technologyOrigin:attack.technologyOrigin??attack.weaponOrigin??attack.weapon?.technologyOrigin}:attack.vorlon?modernShotCard(attack,null):attackMount?{...(sourceHull?.weapons.find(w=>w.id===attackMount.weaponId)??weaponRecord(attackMount.weaponId)),...(attack.technologyOrigin?{technologyOrigin:attack.technologyOrigin}:{})}:null;
   const firstOne=improvedDefensiveFire({defenderProfile,incomingWeapon,defensiveWeapon:weapon,attackerProfile,options:scenario.firstOneRules??{}});
   if(firstOne.ratingMultiplier>1)base*=firstOne.ratingMultiplier;
   const nonStackingGroup=nonStackingInterceptionGroup(weapon);
-  group.push({gunId:key,base,printedBase:weapon.intercept,advancedTargeting,...(firstOne.ratingMultiplier>1?{firstOneMultiplier:firstOne.ratingMultiplier}:{}),...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
+  group.push({gunId:key,base,printedBase:printedRating,advancedTargeting,...(firstOne.ratingMultiplier>1?{firstOneMultiplier:firstOne.ratingMultiplier}:{}),...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
   byAttack.set(a.attackId,group);
  }
  const out={};
