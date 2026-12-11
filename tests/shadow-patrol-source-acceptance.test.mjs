@@ -102,6 +102,7 @@ import {createBattle,executeBattle,requiredActors} from '../shared/automated-bat
 import {newVorchanTrialState,VORCHAN_LIBRARY_RECORD} from '../shared/vorchan-trial-library.mjs';
 import {validateFleet,defaultFleetPosition,fleetTotals} from '../shared/fleet-setup.mjs';
 import {weaponReadiness} from '../shared/weapon-readiness.mjs';
+import {slicerCharge} from '../shared/shadow-slicer.mjs';
 test('Patrol source artwork is reproducible using all six pinned actual project typefaces',()=>{
  const report=rebuildPatrolArtwork({check:true});
  assert.equal(report.sourceTextElements,121);assert.equal(report.uniqueOutlinedGlyphs,154);
@@ -130,7 +131,15 @@ test('source Patrol uses real fleet validation, normal battle initialisation and
   let battle=createBattle([row('patrol','p1',id,3,10,0,draft.dataRevision),row('vorchan','p2',VORCHAN_LIBRARY_RECORD.id,7,7,3,VORCHAN_LIBRARY_RECORD.dataRevision)],members,'standard',{operations:true});
   const get=()=>battle.ships.find(s=>s.id==='patrol').private_state.trial;
   assert.equal(effectiveCondition(get(),1).freeThrust,15);assert.equal(get().condition.damage.specialist.diffusers.segments.length,12);
-  assert.equal(weaponReadiness({trial:get(),mountId:'slicer',turn:1}).ready,true);
+  // The shared variable-rate contract requires a selected interval. The light
+  // slicer must spend from its actual accumulated charge, initially three turns.
+  assert.equal(slicerCharge(get().weaponReadiness.slicer[1],1),3);
+  const unselected=weaponReadiness({trial:get(),mountId:'slicer',turn:1});
+  assert.equal(unselected.ready,false);
+  assert.deepEqual(unselected.reasons,['Choose a charge interval / rate of fire']);
+  const armed=weaponReadiness({trial:get(),mountId:'slicer',turn:1,mode:'Raking',rateOfFireTurns:3});
+  assert.equal(armed.ready,true,JSON.stringify(armed.reasons));
+  assert.equal(armed.rateOfFireTurns,3);
   assert.throws(()=>executeBattle(battle,'p1',{type:'power',purchasedThrust:1}),/N\/A|cannot purchase thrust/);
   battle=executeBattle(battle,'p1',{type:'power'});battle=executeBattle(battle,'p2',{type:'power'});
   for(const p of ['p1','p2'])battle=executeBattle(battle,p,{type:'initiative'},()=>p==='p1'?1:9);
