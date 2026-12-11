@@ -23,11 +23,19 @@ const fingerprint=boxes=>{
 const dir=resolve(outputRoot);await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[];
+// A pilot is explicitly diagnostic, never a complete candidate certification.
+const pilotIds=(process.env.SCS_PILOT_IDS??'').split(',').map(s=>s.trim()).filter(Boolean);
+assert(pilotIds.every(id=>manifest.configurations.some(c=>c.id===id)),'Unknown pilot ID');
+const configurations=pilotIds.length?manifest.configurations.filter(c=>pilotIds.includes(c.id)):manifest.configurations;
+let previousFailure='',consecutiveFailures=0,blocked=false;
 async function proof(id,entry,h,live,staticSvg,fallback){
  const staticPath=new URL(h.scsImage,base).pathname,livePath=staticPath.replace(/-v\d+-schematic\.svg$/,'-live.svg');
  assert.notEqual(livePath,staticPath,id+' unexpected static path');
  const page=await browser.newPage({viewport:{width:1400,height:1100},deviceScaleFactor:2});
- const served={live:0,static:0},warnings=[];
+ const served={live:0,static:0},warnings=[],pageErrors=[];
+ let stage='route setup';
+ page.setDefaultTimeout(10000);
+ page.on('pageerror',e=>pageErrors.push(String(e)));
  page.on('console',m=>{if(/OTS parsing|Failed to decode downloaded font/i.test(m.text()))warnings.push(m.text());});
  try{
   await page.route(url=>url.origin===base.origin&&(url.pathname===livePath||url.pathname===staticPath),async route=>{
@@ -35,18 +43,33 @@ async function proof(id,entry,h,live,staticSvg,fallback){
    served[isLive?'live':'static']++;
    await route.fulfill({status:fallback&&isLive?404:200,contentType:'image/svg+xml',headers:{'cache-control':'no-store'},body:isLive?live:staticSvg});
   });
+  stage='fixture navigation';
   await page.goto(new URL('/tests/fixtures/stage2-acceptance.html?ship='+encodeURIComponent(id),base).href);
   const sheet=page.locator('svg.live-scs-page').first();
   let fonts=[];
   if(fallback){
-   await sheet.locator('image[href="'+staticPath+'"]').first().waitFor({state:'attached',timeout:30000});
-   await page.waitForFunction(p=>performance.getEntriesByName(p).length>0||performance.getEntriesByName(new URL(p,location.href).href).length>0,staticPath);
+   stage='static fallback attachment';
+   const image=sheet.locator('image[href="'+staticPath+'"]').first();
+   await image.waitFor({state:'attached',timeout:10000});
+   stage='static fallback decode';
+   // Resource Timing is not a reliable readiness signal for routed SVG image
+   // requests. Decode the exact attached URL, and prove the actual rendered
+   // fallback using the unchanged pixel/overlay checks below.
+   const decoded=await image.evaluate(async(el)=>{
+    const probe=new Image();
+    probe.src=el.getAttribute('href');
+    await Promise.race([probe.decode(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Static SVG decode timeout')),8000))]);
+    return {width:probe.naturalWidth,height:probe.naturalHeight};
+   });
+   assert(decoded.width>0&&decoded.height>0,id+' empty decoded static art');
    assert(served.static>0,id+' did not request candidate static art');
    assert.equal(await sheet.locator('g.scs-font-artwork').count(),0,id+' fallback not active');
   }else{
+   stage='live artwork attachment';
    const art=sheet.locator('g.scs-font-artwork').first();
    await art.waitFor({state:'attached',timeout:30000});
    assert(served.live>0,id+' did not request candidate live art');
+   stage='live font loading';
    fonts=await art.evaluate(async(g,required)=>{
     const norm=s=>s?.split(',')[0]?.trim().replace(/^["']|["']$/g,'');
     const out=[];
@@ -62,6 +85,7 @@ async function proof(id,entry,h,live,staticSvg,fallback){
     }
     await document.fonts.ready;return out;
    },entry.requiredFonts);
+   stage='live platform font verification';
    const cdp=await page.context().newCDPSession(page);
    try{
     await cdp.send('DOM.enable');await cdp.send('CSS.enable');
@@ -77,11 +101,21 @@ async function proof(id,entry,h,live,staticSvg,fallback){
     }
    }finally{await cdp.detach();}
   }
+  stage='browser errors and screenshot';
   assert.deepEqual(warnings,[]);
+  assert.deepEqual(pageErrors,[]);
   await sheet.screenshot({path:join(dir,id+(fallback?'-static':'-live')+'-candidate.png')});
+  stage='rendered damage alignment';
   const damage=await checkBatch2DamageAlignment(page,id,dir,{candidate:true,fallback});
   assert.equal(damage.aligned,damage.total);
   return {served,fonts,damage};
+ }catch(error){
+  const diagnostics={id,mode:fallback?'static':'live',stage,served,warnings,pageErrors,error:String(error),stack:error.stack};
+  await page.screenshot({path:join(dir,id+'-'+diagnostics.mode+'-failure.png'),timeout:3000}).catch(()=>{});
+  await writeFile(join(dir,id+'-'+diagnostics.mode+'-failure.json'),JSON.stringify(diagnostics,null,2));
+  const failure=new Error(diagnostics.mode+' / '+stage+': '+error,{cause:error});
+  failure.failureKey=diagnostics.mode+' / '+stage+' / '+(error.name==='TimeoutError'||/timeout/i.test(String(error))?'timeout':error.name);
+  throw failure;
  }finally{await page.close();}
 }
 async function compareOutlines(id,source,actual){
@@ -99,8 +133,9 @@ async function compareOutlines(id,source,actual){
  }finally{await page.close();}
 }
 try{
- for(const expected of manifest.configurations){
+ for(const expected of configurations){
   const {id}=expected;let report={id,status:'failed'};
+  if(blocked){results.push({id,status:'not-tested',reason:'Repeated shared failure: '+previousFailure});await writeFile(join(dir,'results.json'),JSON.stringify(results,null,2));continue;}
   try{
    const h=hullProfile(id),cells=[...h.scs.systems.flatMap(s=>s.damageBoxes),...(h.smallCraftDamageTracks?.ordinaryShuttles?.flat()??[])];
    assert.equal(cells.length,expected.activeCells,id+' registered count');
@@ -113,12 +148,20 @@ try{
    assert(!/<text\b/.test(staticSvg.toString('utf8')),id+' static contains editable text');
    report.liveSha256=sha(live);report.staticSha256=sha(staticSvg);
    report.live=await proof(id,entry,h,live,staticSvg,false);
+   console.log('PASS LIVE '+id+' '+report.live.damage.aligned+'/'+report.live.damage.total);
    report.static=await proof(id,entry,h,live,staticSvg,true);
+   console.log('PASS STATIC '+id+' '+report.static.damage.aligned+'/'+report.static.damage.total);
    if(outlineRoot){const actual=await readFile(join(outlineRoot,id+'-bundled.svg'));report.bundledOutlineComparison=await compareOutlines(id,staticSvg,actual);}
-   report.status='game-browser-check-passed-not-approved';
+   report.status=pilotIds.length?'pilot-passed-not-approved':'game-browser-check-passed-not-approved';
+   previousFailure='';consecutiveFailures=0;
    console.log('PASS '+id+' live '+report.live.damage.aligned+' static '+report.static.damage.aligned+' fonts '+report.live.fonts.length+' '+JSON.stringify(report.bundledOutlineComparison??{}));
-  }catch(error){report.message=String(error);console.error('FAIL '+id+' '+error);}
+  }catch(error){report.message=String(error);report.stack=error.stack;console.error('FAIL '+id+' '+error);
+   const key=error.failureKey;
+   consecutiveFailures=key&&key===previousFailure?consecutiveFailures+1:1;previousFailure=key??'';
+   if(key&&key.endsWith('/ timeout')&&consecutiveFailures>=3){blocked=true;console.error('STOP: three consecutive '+key+' failures; remaining configurations not tested');}
+  }
   results.push(report);await writeFile(join(dir,'results.json'),JSON.stringify(results,null,2));
  }
 }finally{await browser.close();}
-assert(results.length===manifest.configurations.length&&results.every(r=>r.status==='game-browser-check-passed-not-approved'),'Candidate proof incomplete; inspect results.json. No assets approved.');
+assert(results.length===configurations.length&&results.every(r=>r.status===(pilotIds.length?'pilot-passed-not-approved':'game-browser-check-passed-not-approved')),'Candidate proof incomplete; inspect results.json. No assets approved.');
+if(pilotIds.length)console.log('PILOT ONLY: '+results.length+' configurations; full candidate proof not performed. No assets approved.');
