@@ -108,7 +108,7 @@ export function turnOpportunityTravelLimit(choice){
  // Derive it from persisted movement state rather than a transient UI flag.
 export function requiresFinalMovementDecision(ship,turn){
  const t=ship.private_state.trial,state=t.movement?.state;
- if(!state||state.remaining!==0||state.moved<=0||ship.withdrawn||ship.escaped||ship.terrainLanded)return false;
+ if(!state||state.remaining!==0||state.moved<=0||ship.withdrawn||ship.escaped||ship.terrainLanded||t.condition.damage.shadowRescue)return false;
  const hull=movementHull(t),e=effectiveCondition(t,turn);
  return !isStarbase(hull)&&!isOrbitalSatellite(hull)&&!e.shipDestroyed&&!e.commandDisabled&&!e.powerOff;
 }
