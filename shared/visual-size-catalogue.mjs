@@ -81,8 +81,18 @@ export function firstOneVisualRace(record){
  if(record?.faction)return /^(?:Shadows?|Vorlon(?: Empire)?)$/i.test(record.faction);
  return /^(?:shadow|vorlon)-/i.test(record?.id??'');
 }
+// Minbari display groups incorporate the owner-approved structure/ramming audit;
+// they are fixed visual assignments, not a change to SCS classes or damage data.
 const familyGroups={
   "patrol": [
+    "minbari-rolatha",
+    "minbari-torotha",
+    "minbari-torotha-upgraded",
+    "minbari-tradana",
+    "minbari-white-star",
+    "minbari-white-star-command",
+    "minbari-white-star-scout",
+    "minbari-black-star-ii",
     "vorlon-transport",
     "earth-tethys-plasma-boat",
     "earth-tethys-missile-boat",
@@ -109,6 +119,7 @@ const familyGroups={
     "narn-shokov"
   ],
   "destroyer": [
+    "minbari-morshin",
     "centauri-tacit",
     "earth-delphi",
     "earth-warlock",
@@ -165,13 +176,6 @@ const familyGroups={
     "minbari-letann",
     "minbari-shantavi",
     "minbari-tinshara",
-    "minbari-torotha",
-    "minbari-torotha-upgraded",
-    "minbari-tradana",
-    "minbari-white-star",
-    "minbari-white-star-command",
-    "minbari-white-star-scout",
-    "minbari-black-star-ii",
     "narn-dagkar",
     "narn-dagkur",
     "narn-thentus",
@@ -180,6 +184,8 @@ const familyGroups={
     "narn-trakk"
   ],
   "lightCruiser": [
+    "minbari-troligan",
+    "minbari-trolata",
     "vorlon-light-cruiser",
     "earth-apollo",
     "earth-sagittarius",
@@ -199,6 +205,8 @@ const familyGroups={
     "narn-tnarr"
   ],
   "cruiser": [
+    "minbari-neshatan",
+    "minbari-neshati",
     "centauri-celerian",
     "centauri-sakar",
     "centauri-talvan",
@@ -223,8 +231,6 @@ const familyGroups={
     "centauri-privateer-pillum",
     "minbari-tigara",
     "minbari-leshath",
-    "minbari-rolatha",
-    "minbari-morshin",
     "narn-gsten",
     "narn-tloth",
     "narn-lkarus",
@@ -250,10 +256,6 @@ const familyGroups={
     "minbari-grey-sharlin",
     "minbari-sharaal",
     "minbari-sharzha",
-    "minbari-neshatan",
-    "minbari-neshati",
-    "minbari-trolata",
-    "minbari-troligan",
     "narn-gquan",
     "narn-glan",
     "narn-gquonth",
