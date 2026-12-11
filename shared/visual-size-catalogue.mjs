@@ -408,7 +408,7 @@ function mobileVisualSize(percent,firstOne=false){
 }
 // Explicit, base-percentage overrides (racial scaling is applied exactly once).
 // Existing approved First One family/pose sizes are preserved separately below.
-// Add an owner-approved individual hull ID here only with a documented reason.
+// Entries have the shape {percent: 85, reason: 'Owner-approved reference ...'}.
 export const VISUAL_SIZE_OVERRIDES=Object.freeze({});
 export function legacyVisualSizeFor(record,options){
  const category=legacyVisualSizeCategory(record,options);
@@ -425,19 +425,28 @@ function installationCategory(record,legacy){
 // not confer the donor's size. Legacy categories remain a flagged fallback.
 export function visualSizeDecision(record,options={}){
  const legacy=legacyVisualSizeCategory(record,options);
+ // Source-backed hulls must not inherit a category merely from their borrowed
+ // geometry. Asset-only records keep their existing model category.
+ const stripMesh=r=>r?{...r,url:undefined,modelUrl:undefined}:r;
+ const sourceHull=record?.scs?.systems!=null||rammingVisualPercent(record?.rammingFactor)!==null;
+ const registered=sourceHull?legacyVisualSizeCategory(stripMesh(record),{...options,lookup:id=>stripMesh(options.lookup?.(id))}):legacy;
  const firstOne=firstOneVisualRace(record);
  const sizes=firstOne?FIRST_ONE_VISUAL_SIZES:STANDARD_VISUAL_SIZES;
  const result=(size,source,needsReview=false)=>({size,source,needsReview});
- const override=VISUAL_SIZE_OVERRIDES[record?.id]??VISUAL_SIZE_OVERRIDES[familyId(record?.id)];
- if(override!==undefined)return result(mobileVisualSize(override,firstOne),'approved-override');
- if(legacy==='planetKiller')return result(sizes.planetKiller,'approved-planet-killer');
- const installation=installationCategory(record,legacy);
+ const override=[record?.id,familyId(record?.id)].find(id=>Object.hasOwn(VISUAL_SIZE_OVERRIDES,id));
+ if(override!==undefined){
+  const {percent,reason}=VISUAL_SIZE_OVERRIDES[override];
+  if(!Number.isFinite(percent)||percent<=0||!reason)throw Error('Invalid visual size override: '+override);
+  return {...result(mobileVisualSize(percent,firstOne),'approved-override'),reason};
+ }
+ if(registered==='planetKiller')return result(sizes.planetKiller,'approved-planet-killer');
+ const installation=installationCategory(record,registered);
  if(installation)return result(sizes[installation],'installation',true);
- if(['fighter','superheavyFighter','shuttle'].includes(legacy))return result(sizes[legacy],'small-craft');
+ if(['fighter','superheavyFighter','shuttle'].includes(registered))return result(sizes[registered],'small-craft');
  // Preserve the previously reviewed First One family catalogue (including asset-only
  // Shadow ships, both petal poses and inherited variants). New unrelated First One
  // hulls with source factors still use the universal scale and the racial multiplier.
- if(firstOne&&legacy)return result(sizes[legacy],'approved-first-one');
+ if(firstOne&&registered)return result(sizes[registered],'approved-first-one');
  const percent=rammingVisualPercent(record?.rammingFactor);
  if(percent!==null)return result(mobileVisualSize(percent,firstOne),'ramming-factor');
  return result(legacy?sizes[legacy]:null,legacy?'legacy-fallback':'missing-data',true);
