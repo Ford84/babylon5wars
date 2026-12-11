@@ -1,3 +1,5 @@
+import {hullProfile} from './hull-registry.mjs';
+import {segmentedAttackId} from './shadow-slicer.mjs';
 import {shipFireQueue,collateralKey} from './pod-collateral.mjs';
 // One choice per declared incoming attack, owned by its actual defender.
 // No client-supplied arc, shield strength, or owner is trusted.
@@ -11,7 +13,7 @@ export function shieldAttackEntries({units,declarations=[],fighterOrders=[],flye
 }
 export function shieldDecisions({attacks,playerId,turn,lookup}){
  return attacks.filter(a=>a.target.owner_id===playerId).flatMap(a=>{
-  const sel=shieldSelectionForAttack({attacker:a.source,target:a.target,turn,...(lookup?{hull:lookup(a.target)}:{})});
+  const sel=shieldSelectionForAttack({attacker:a.source,target:a.target,turn,weapon:a.weapon,...(lookup?{hull:lookup(a.target)}:{})});
   return sel.requiresChoice?[{attackId:a.id,sourceId:a.source.id,targetId:a.target.id,choices:sel.choices}]:[];
  });
 }

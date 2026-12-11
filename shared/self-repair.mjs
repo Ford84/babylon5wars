@@ -29,7 +29,7 @@ export function beginSelfRepairTurn(hull,condition,turn){
  if(old?.turn===turn)return n;
  if(old?.turn>turn)fail('Cannot rewind repair ledger');
  const d=n.damage,systems=hull.scs.systems;
- n.selfRepair={turn,committed:false,spent:{...old?.spent},restoring:[...new Set([...(old?.restoring??[]),...systems.filter(s=>!unavailable.has(s.kind)&&s.kind!=='structure'&&marked(d,s,hull)===systemDamageCapacity(hull,s)).map(s=>s.id)])],eligible:Object.fromEntries(systems.map(s=>[s.id,marked(d,s,hull)]))};
+ n.selfRepair={turn,committed:false,spent:{...old?.spent},restoring:[...new Set([...(old?.restoring??[]),...systems.filter(s=>!unavailable.has(s.kind)&&!shadowRepairForbidden(hull,s)&&s.kind!=='structure'&&marked(d,s,hull)===systemDamageCapacity(hull,s)).map(s=>s.id)])],eligible:Object.fromEntries(systems.map(s=>[s.id,marked(d,s,hull)]))};
  return n;
 }
 export function selfRepairBudget(hull,condition,systemId){
@@ -48,14 +48,14 @@ export function selfRepairBudget(hull,condition,systemId){
 }
 function eligible(hull,condition,s,repair){
  const d=condition.damage;
- if(unavailable.has(s.kind)||permanentSegmentLoss(condition,s.id)||s.kind==='structure'&&repair.limitedSelfRepair===true)return 0;
+ if(shadowRepairForbidden(hull,s)||unavailable.has(s.kind)||permanentSegmentLoss(condition,s.id)||s.kind==='structure'&&repair.limitedSelfRepair===true)return 0;
  if(lostSection(hull,condition,s.section))return 0;
  if(s.kind==='structure'&&marked(d,s,hull)===systemDamageCapacity(hull,s))return 0;
  return Math.min(marked(d,s,hull),condition.selfRepair?.eligible?.[s.id]??0);
 }
 function eligibleCritical(hull,condition,systems,hit,turn){
  const target=systems.get(hit.systemId);
- return target&&!unavailable.has(target.kind)&&!permanentSegmentLoss(condition,target.id)&&!lostSection(hull,condition,target.section)&&hit.turn<turn&&hit.completedTurn===undefined&&integer(hit.cost)&&integer(hit.paid)&&hit.paid<hit.cost;
+ return target&&!shadowRepairForbidden(hull,target)&&!unavailable.has(target.kind)&&!permanentSegmentLoss(condition,target.id)&&!lostSection(hull,condition,target.section)&&hit.turn<turn&&hit.completedTurn===undefined&&integer(hit.cost)&&integer(hit.paid)&&hit.paid<hit.cost;
 }
 export function selfRepairOptions(hull,condition,turn){
  if(condition.selfRepair?.turn!==turn||condition.selfRepair.committed||condition.damage.shipDestroyed)return [];
