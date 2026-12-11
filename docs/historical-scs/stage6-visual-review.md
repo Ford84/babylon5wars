@@ -27,3 +27,18 @@ Compared live damage-alignment PNGs of all 24 configurations alongside the first
 - Promote only exact reviewed asset bytes, preserve original evidence, and require the consolidated gate on the integrated revision. No receipt renewal, runtime asset replacement, main merge or deployment in this review commit.
 
 This review deliberately retains the draft state of PR #280. Passing automated tests does not establish visual approval.
+
+## Stage 6 source-vector corrections
+
+Exact original PDF source identities were reopened and compared with the successful run's two-pixels-per-point PNGs. Three candidate pairs have changed; Optine 2005 remains unchanged after enlarged source comparison confirmed its questioned aft silhouette junctions are original geometry.
+
+| Configuration | Correction | Preserved active cells |
+|---|---|---:|
+| Tacit 1820 | Extend existing inactive panel clipping beyond original stroked rectangle (PDF drawing 1), without reaching copyright text. | 293 |
+| Centaurum 2005 | Bridge gaps in the base and hull-restoration clips at retired armour circles (drawings 932/933); extend erase for final glyph fragment of weapon number 10. Restore original hull paths beneath. | 658 |
+| Talvan 2006 | Extend top of retired weapon 1 arc clipping to y166 (drawing 685), above intact hull. | 470 |
+| Optine 2005 | No change; questioned aft linework is present in original. | 489 |
+
+All six changed SVGs retain byte-identical drawable contents, text, IDs, source paths and transforms; only base/hull clip path coordinates differ. Orthogonal cell partition comparisons for Tacit and Centaurum verify that clipping changes are exactly the union of old erase regions and specified additional rectangles. Talvan extends the exact y171 boundary of the existing polygon to y166 in both clips. All additional rectangles were tested against registered ship and ordinary-shuttle damage coordinates: zero active overlaps. Recipes and current SHA-256/Git blob fingerprints are updated; Stage 5 fingerprints are retained as historical evidence. No registration or receipt changed.
+
+The existing browser proof now also checks five exact background regions in both live and static PNGs (white paper or original gray hull), without weakening font, damage-cell, overlay or outline assertions. The previous verified artifact fails all five new residual-art checks; prior deviant pixel counts are retained in the manifest. Corrected candidate rendering and full source semantics review remain required before Stage 7. No approval, runtime replacement or deployment is implied.

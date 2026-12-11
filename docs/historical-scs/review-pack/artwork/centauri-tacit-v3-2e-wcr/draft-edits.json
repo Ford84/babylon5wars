@@ -69,6 +69,15 @@
         775.5
       ],
       "evidence": "Repack recognition key"
+    },
+    {
+      "rect": [
+        496.5,
+        568,
+        595,
+        761
+      ],
+      "evidence": "Stage 6: Original PDF paths 0–2: inactive 1990 panel stroke at x497.44–594.15, y568.78–759.97; remove border without reaching copyright."
     }
   ],
   "copy": [
@@ -347,5 +356,56 @@
     }
   ],
   "activeCells": 293,
-  "inactiveCellsCovered": 12
+  "inactiveCellsCovered": 12,
+  "stage6Cleanup": {
+    "sourcePdfSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+    "priorVerifiedCommit": "7fc0813ded789d6577201053e8bab707a0faeb98",
+    "regions": [
+      {
+        "rect": [
+          496.5,
+          568,
+          595,
+          761
+        ],
+        "evidence": "Original PDF paths 0–2: inactive 1990 panel stroke at x497.44–594.15, y568.78–759.97; remove border without reaching copyright.",
+        "restore": false
+      }
+    ],
+    "pixelChecks": [
+      {
+        "label": "inactive refit panel",
+        "rect": [
+          497,
+          568.5,
+          594.5,
+          760.5
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ],
+        "stage5DeviantPixels": {
+          "live": 2519,
+          "static": 2519
+        }
+      }
+    ],
+    "activeCellOverlap": 0,
+    "clipProof": {
+      "editable": {
+        "base": {
+          "cells": 272,
+          "changedArea": 1150.5
+        }
+      },
+      "schematic": {
+        "base": {
+          "cells": 272,
+          "changedArea": 1150.5
+        }
+      }
+    }
+  }
 }

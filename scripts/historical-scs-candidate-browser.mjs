@@ -109,7 +109,31 @@ async function proof(id,entry,h,live,staticSvg,fallback){
   stage='rendered damage alignment';
   const damage=await checkBatch2DamageAlignment(page,id,dir,{candidate:true,fallback});
   assert.equal(damage.aligned,damage.total);
-  return {served,fonts,damage};
+  let cleanup=null;
+  if(entry.stage6Cleanup){
+   stage='stage6 retired-artwork pixel verification';
+   const checks=entry.stage6Cleanup.pixelChecks;
+   const png=await readFile(join(dir,id+(fallback?'-static':'')+'-damage-alignment.png'));
+   cleanup=await page.evaluate(async({data,checks})=>{
+    const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+    if(image.width!==1224||image.height!==1584)throw Error('Unexpected Stage 6 proof scale');
+    const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+    const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(image,0,0);
+    const rgba=context.getImageData(0,0,canvas.width,canvas.height).data;
+    return checks.map(({label,rect,rgb})=>{
+     const [x,y,X,Y]=rect.map(v=>Math.round(v*2));let deviant=0,maxDifference=0;
+     for(let py=y;py<Y;py++)for(let px=x;px<X;px++){
+      const i=(py*canvas.width+px)*4;
+      const d=Math.max(...rgb.map((v,c)=>Math.abs(rgba[i+c]-v)));
+      if(d>12)deviant++;maxDifference=Math.max(maxDifference,d);
+     }
+     return {label,rect,pixels:(X-x)*(Y-y),deviant,maxDifference};
+    });
+   },{data:png.toString('base64'),checks});
+   console.log('STAGE6 CLEANUP '+id+' '+(fallback?'static':'live')+' '+JSON.stringify(cleanup));
+   assert(cleanup.every(r=>r.deviant===0),id+' residual retired artwork: '+JSON.stringify(cleanup));
+  }
+  return {served,fonts,damage,...(cleanup?{cleanup}:{})};
  }catch(error){
   const diagnostics={id,mode:fallback?'static':'live',stage,served,warnings,pageErrors,error:String(error),stack:error.stack};
   await page.screenshot({path:join(dir,id+'-'+diagnostics.mode+'-failure.png'),timeout:3000}).catch(()=>{});

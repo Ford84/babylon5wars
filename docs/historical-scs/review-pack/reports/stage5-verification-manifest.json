@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "status": "compact-candidates-staged-for-game-browser-acceptance",
+  "status": "stage6-visual-cleanup-candidates-pending-game-browser-reverification",
   "sourceArchiveSha256": "954f77ad51421df698341945483d78838ca97f83342e644fbd8dd20ef1da596c",
   "sourceRevision": "35158e662d5dc8437c52df89dd457139b43a7722",
   "configurations": [
@@ -557,8 +557,8 @@
       "registeredRectangleFingerprint": "816a7a22",
       "offlineStaticVisibleCells": 658,
       "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
-      "liveSha256": "aa810583683dce83be3c48bef3cfcb3d9ce62bf917b0e1066a7e02e776378300",
-      "staticSha256": "85808e2def9c29d9ff91a3b4efa998f7348117c3e102116d267d16f82c05b31f",
+      "liveSha256": "8d6fe2a2888c0cfb2ea67a6383e38efe6b29e4186d310017f089bc5f50fc94c0",
+      "staticSha256": "90ee5e254bb705293b6c0db15e74c04091f000a7dbeef0a20c31c5602fae974f",
       "sourceReviewRecipeSha256": "91f7c3d9c221f417b36f755e04108edb09db095650c61ac055b9bbe94a8a9435",
       "requiredFonts": [
         {
@@ -604,29 +604,156 @@
       "files": {
         "editable": {
           "name": "draft-live.svg",
-          "sha256": "aa810583683dce83be3c48bef3cfcb3d9ce62bf917b0e1066a7e02e776378300",
-          "gitSha": "8fac8360330d73b20ddf28edbd84aa53c55a685c",
-          "bytes": 617731,
-          "encodedBytes": 105028,
-          "startLine": 44,
-          "lines": 18,
+          "sha256": "8d6fe2a2888c0cfb2ea67a6383e38efe6b29e4186d310017f089bc5f50fc94c0",
+          "gitSha": "f65fd0428b33cd11d0faf88297e8e2dca1d35e2b",
+          "bytes": 618131,
           "originalSha256": "207187107bb74d1a51ff52faabcc0da504cd6473574cc1f6aca713ccab3670ba",
-          "compactionPixelIdentical": true
+          "stage6ClipOnly": true,
+          "stage5Transport": {
+            "sha256": "aa810583683dce83be3c48bef3cfcb3d9ce62bf917b0e1066a7e02e776378300",
+            "gitSha": "8fac8360330d73b20ddf28edbd84aa53c55a685c",
+            "bytes": 617731,
+            "encodedBytes": 105028,
+            "startLine": 44,
+            "lines": 18,
+            "compactionPixelIdentical": true
+          }
         },
         "schematic": {
           "name": "draft-schematic.svg",
-          "sha256": "85808e2def9c29d9ff91a3b4efa998f7348117c3e102116d267d16f82c05b31f",
-          "gitSha": "bea1934090b5f6f7db148309b6516ebdc9462e05",
-          "bytes": 1111374,
-          "encodedBytes": 138920,
-          "startLine": 62,
-          "lines": 24,
+          "sha256": "90ee5e254bb705293b6c0db15e74c04091f000a7dbeef0a20c31c5602fae974f",
+          "gitSha": "2f83100c8bd6abc9605a975744a78a149ebb1648",
+          "bytes": 1111774,
           "originalSha256": "48a9b8dd5b357e6dd2640b12dd9b4d6b51b300d1b26a9fdc4d1a64c436acc16f",
-          "compactionPixelIdentical": true
+          "stage6ClipOnly": true,
+          "stage5Transport": {
+            "sha256": "85808e2def9c29d9ff91a3b4efa998f7348117c3e102116d267d16f82c05b31f",
+            "gitSha": "bea1934090b5f6f7db148309b6516ebdc9462e05",
+            "bytes": 1111374,
+            "encodedBytes": 138920,
+            "startLine": 62,
+            "lines": 24,
+            "compactionPixelIdentical": true
+          }
         }
       },
       "originalReviewLiveSha256": "207187107bb74d1a51ff52faabcc0da504cd6473574cc1f6aca713ccab3670ba",
-      "originalReviewStaticSha256": "48a9b8dd5b357e6dd2640b12dd9b4d6b51b300d1b26a9fdc4d1a64c436acc16f"
+      "originalReviewStaticSha256": "48a9b8dd5b357e6dd2640b12dd9b4d6b51b300d1b26a9fdc4d1a64c436acc16f",
+      "stage6Cleanup": {
+        "sourcePdfSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+        "priorVerifiedCommit": "7fc0813ded789d6577201053e8bab707a0faeb98",
+        "regions": [
+          {
+            "rect": [
+              245,
+              700,
+              261,
+              704
+            ],
+            "evidence": "Original PDF drawing 933: lower stroke of retired weapon 9 armour circle, in gap between existing erase regions.",
+            "restore": true
+          },
+          {
+            "rect": [
+              329,
+              700,
+              345,
+              704
+            ],
+            "evidence": "Original PDF drawing 932: lower stroke of retired weapon 10 armour circle, in gap between existing erase regions.",
+            "restore": true
+          },
+          {
+            "rect": [
+              369,
+              641,
+              373,
+              658
+            ],
+            "evidence": "Original Omni Black weapon number 10 bounds x355.3298–370.6748 y643.1612–657.4824; extend erase over last fragment.",
+            "restore": true
+          }
+        ],
+        "pixelChecks": [
+          {
+            "label": "retired weapon 9 circle",
+            "rect": [
+              245.5,
+              700,
+              260.5,
+              704
+            ],
+            "rgb": [
+              199,
+              200,
+              202
+            ],
+            "stage5DeviantPixels": {
+              "live": 187,
+              "static": 185
+            }
+          },
+          {
+            "label": "retired weapon 10 circle",
+            "rect": [
+              329.5,
+              700,
+              344.5,
+              704
+            ],
+            "rgb": [
+              199,
+              200,
+              202
+            ],
+            "stage5DeviantPixels": {
+              "live": 158,
+              "static": 155
+            }
+          },
+          {
+            "label": "retired weapon 10 number",
+            "rect": [
+              369,
+              642,
+              372.5,
+              658
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "stage5DeviantPixels": {
+              "live": 33,
+              "static": 22
+            }
+          }
+        ],
+        "activeCellOverlap": 0,
+        "clipProof": {
+          "editable": {
+            "base": {
+              "cells": 3180,
+              "changedArea": 196
+            },
+            "hull": {
+              "cells": 704,
+              "changedArea": 196
+            }
+          },
+          "schematic": {
+            "base": {
+              "cells": 3180,
+              "changedArea": 196
+            },
+            "hull": {
+              "cells": 704,
+              "changedArea": 196
+            }
+          }
+        }
+      }
     },
     {
       "id": "centauri-kasta-v3-2e-wcr",
@@ -1391,8 +1518,8 @@
       "registeredRectangleFingerprint": "9461bb4e",
       "offlineStaticVisibleCells": 293,
       "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
-      "liveSha256": "c45723d4ff4395cf57d7417d80f784cf96b20b4f93b626783c95f5df86df7cfb",
-      "staticSha256": "187f969654e6c860721b79835b1e82efc308ebd98691c3d8bfb208ac261e0cac",
+      "liveSha256": "b050e9f5c063cfde93888ca3452c67dab17077c9a60bda2aa75e8945108babc3",
+      "staticSha256": "ddf98c19091c9b50737fb5653cc0f0687ae7249d7ef12da8abd137142c9a222e",
       "sourceReviewRecipeSha256": "0214ed320f26bee3b83164425518eba5eb3332e1a4053f27784ba2b9035c63e9",
       "requiredFonts": [
         {
@@ -1438,29 +1565,92 @@
       "files": {
         "editable": {
           "name": "draft-live.svg",
-          "sha256": "c45723d4ff4395cf57d7417d80f784cf96b20b4f93b626783c95f5df86df7cfb",
-          "gitSha": "8a02e5a01c37df08a7072781551c98f8e6be169f",
+          "sha256": "b050e9f5c063cfde93888ca3452c67dab17077c9a60bda2aa75e8945108babc3",
+          "gitSha": "d9e691275658b9fe13ec17e2627f4be0ca167b06",
           "bytes": 316076,
-          "encodedBytes": 66600,
-          "startLine": 192,
-          "lines": 12,
           "originalSha256": "53666c68ff94546b4db2d36480c1edf48404710e03ffa80703b9ccbad0a02ade",
-          "compactionPixelIdentical": true
+          "stage6ClipOnly": true,
+          "stage5Transport": {
+            "sha256": "c45723d4ff4395cf57d7417d80f784cf96b20b4f93b626783c95f5df86df7cfb",
+            "gitSha": "8a02e5a01c37df08a7072781551c98f8e6be169f",
+            "bytes": 316076,
+            "encodedBytes": 66600,
+            "startLine": 192,
+            "lines": 12,
+            "compactionPixelIdentical": true
+          }
         },
         "schematic": {
           "name": "draft-schematic.svg",
-          "sha256": "187f969654e6c860721b79835b1e82efc308ebd98691c3d8bfb208ac261e0cac",
-          "gitSha": "3db13dadad628ec2ab9c3fe501cc376aa85fccec",
+          "sha256": "ddf98c19091c9b50737fb5653cc0f0687ae7249d7ef12da8abd137142c9a222e",
+          "gitSha": "3d7fb1f46f60b9616939e33ee444524f4487b1df",
           "bytes": 640251,
-          "encodedBytes": 95976,
-          "startLine": 204,
-          "lines": 16,
           "originalSha256": "936e9de8c09b3f610331daccc71cc0e3c8c0f638617557fa0d66cb3b012426a9",
-          "compactionPixelIdentical": true
+          "stage6ClipOnly": true,
+          "stage5Transport": {
+            "sha256": "187f969654e6c860721b79835b1e82efc308ebd98691c3d8bfb208ac261e0cac",
+            "gitSha": "3db13dadad628ec2ab9c3fe501cc376aa85fccec",
+            "bytes": 640251,
+            "encodedBytes": 95976,
+            "startLine": 204,
+            "lines": 16,
+            "compactionPixelIdentical": true
+          }
         }
       },
       "originalReviewLiveSha256": "53666c68ff94546b4db2d36480c1edf48404710e03ffa80703b9ccbad0a02ade",
-      "originalReviewStaticSha256": "936e9de8c09b3f610331daccc71cc0e3c8c0f638617557fa0d66cb3b012426a9"
+      "originalReviewStaticSha256": "936e9de8c09b3f610331daccc71cc0e3c8c0f638617557fa0d66cb3b012426a9",
+      "stage6Cleanup": {
+        "sourcePdfSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+        "priorVerifiedCommit": "7fc0813ded789d6577201053e8bab707a0faeb98",
+        "regions": [
+          {
+            "rect": [
+              496.5,
+              568,
+              595,
+              761
+            ],
+            "evidence": "Original PDF paths 0–2: inactive 1990 panel stroke at x497.44–594.15, y568.78–759.97; remove border without reaching copyright.",
+            "restore": false
+          }
+        ],
+        "pixelChecks": [
+          {
+            "label": "inactive refit panel",
+            "rect": [
+              497,
+              568.5,
+              594.5,
+              760.5
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "stage5DeviantPixels": {
+              "live": 2519,
+              "static": 2519
+            }
+          }
+        ],
+        "activeCellOverlap": 0,
+        "clipProof": {
+          "editable": {
+            "base": {
+              "cells": 272,
+              "changedArea": 1150.5
+            }
+          },
+          "schematic": {
+            "base": {
+              "cells": 272,
+              "changedArea": 1150.5
+            }
+          }
+        }
+      }
     },
     {
       "id": "centauri-tacit-v3-2e-wcr-1990",
@@ -1703,8 +1893,8 @@
       "registeredRectangleFingerprint": "d973935b",
       "offlineStaticVisibleCells": 470,
       "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
-      "liveSha256": "1f89adf56b9f20d4650599160142b40023e1c05bff69e353d291f86607e2478f",
-      "staticSha256": "004cc824c1f957f985e62990f61c8eb4adf3f0a1f4ccc5da9560a3961d2b4bff",
+      "liveSha256": "61347cb1f43f4331445ea3c6be0d03752ee82b0975a00a49386b2b5fe0ea8aeb",
+      "staticSha256": "877b11a95509da0479795bf7cc533d3bd737b90a6a27c72acb3747b870bf436b",
       "sourceReviewRecipeSha256": "329b26515502d4fdad4c43fbc4b8ef40b4421bcc6fef65316ca55cf0d47c5538",
       "requiredFonts": [
         {
@@ -1750,29 +1940,100 @@
       "files": {
         "editable": {
           "name": "draft-live.svg",
-          "sha256": "1f89adf56b9f20d4650599160142b40023e1c05bff69e353d291f86607e2478f",
-          "gitSha": "f593921a49e9b40fd7cfeb3dbbbdaa01179589ba",
+          "sha256": "61347cb1f43f4331445ea3c6be0d03752ee82b0975a00a49386b2b5fe0ea8aeb",
+          "gitSha": "85cd7f40c0d783452140ca054e3d969e7cffd9b2",
           "bytes": 463616,
-          "encodedBytes": 91176,
-          "startLine": 105,
-          "lines": 16,
           "originalSha256": "92166903e463e0ba05cc9a7b99a71525e16b85ed4c72f95f062d1e25538bc809",
-          "compactionPixelIdentical": true
+          "stage6ClipOnly": true,
+          "stage5Transport": {
+            "sha256": "1f89adf56b9f20d4650599160142b40023e1c05bff69e353d291f86607e2478f",
+            "gitSha": "f593921a49e9b40fd7cfeb3dbbbdaa01179589ba",
+            "bytes": 463616,
+            "encodedBytes": 91176,
+            "startLine": 105,
+            "lines": 16,
+            "compactionPixelIdentical": true
+          }
         },
         "schematic": {
           "name": "draft-schematic.svg",
-          "sha256": "004cc824c1f957f985e62990f61c8eb4adf3f0a1f4ccc5da9560a3961d2b4bff",
-          "gitSha": "7a7f37e07b395b04e9908805d540efedf13f5922",
+          "sha256": "877b11a95509da0479795bf7cc533d3bd737b90a6a27c72acb3747b870bf436b",
+          "gitSha": "c7286bb2bec52d2525774e378d71da9dd7e2a013",
           "bytes": 943192,
-          "encodedBytes": 123176,
-          "startLine": 121,
-          "lines": 21,
           "originalSha256": "e22736e2c30ff45a9b2726cf3bd429c6ff7ecf73a89731fe86c65ae520541450",
-          "compactionPixelIdentical": true
+          "stage6ClipOnly": true,
+          "stage5Transport": {
+            "sha256": "004cc824c1f957f985e62990f61c8eb4adf3f0a1f4ccc5da9560a3961d2b4bff",
+            "gitSha": "7a7f37e07b395b04e9908805d540efedf13f5922",
+            "bytes": 943192,
+            "encodedBytes": 123176,
+            "startLine": 121,
+            "lines": 21,
+            "compactionPixelIdentical": true
+          }
         }
       },
       "originalReviewLiveSha256": "92166903e463e0ba05cc9a7b99a71525e16b85ed4c72f95f062d1e25538bc809",
-      "originalReviewStaticSha256": "e22736e2c30ff45a9b2726cf3bd429c6ff7ecf73a89731fe86c65ae520541450"
+      "originalReviewStaticSha256": "e22736e2c30ff45a9b2726cf3bd429c6ff7ecf73a89731fe86c65ae520541450",
+      "stage6Cleanup": {
+        "sourcePdfSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+        "priorVerifiedCommit": "7fc0813ded789d6577201053e8bab707a0faeb98",
+        "regions": [
+          {
+            "rect": [
+              282,
+              166,
+              318,
+              171
+            ],
+            "evidence": "Original PDF drawing 685: retired weapon 1 arc begins at y168.0006; extend original y171 erase boundary to y166, above intact hull.",
+            "restore": true
+          }
+        ],
+        "pixelChecks": [
+          {
+            "label": "retired forward arc",
+            "rect": [
+              292,
+              167,
+              308,
+              172
+            ],
+            "rgb": [
+              255,
+              255,
+              255
+            ],
+            "stage5DeviantPixels": {
+              "live": 113,
+              "static": 113
+            }
+          }
+        ],
+        "activeCellOverlap": 0,
+        "clipProof": {
+          "editable": {
+            "base": {
+              "changedArea": 180,
+              "verifiedBoundary": "282..318 x 166..171"
+            },
+            "hull": {
+              "changedArea": 180,
+              "verifiedBoundary": "282..318 x 166..171"
+            }
+          },
+          "schematic": {
+            "base": {
+              "changedArea": 180,
+              "verifiedBoundary": "282..318 x 166..171"
+            },
+            "hull": {
+              "changedArea": 180,
+              "verifiedBoundary": "282..318 x 166..171"
+            }
+          }
+        }
+      }
     },
     {
       "id": "centauri-valtor-v3-2e-wcr",
@@ -1969,5 +2230,16 @@
   ],
   "activeCells": 11415,
   "totalBytes": 32420177,
-  "registrationAllowed": false
+  "registrationAllowed": false,
+  "stage6": {
+    "priorVerifiedCommit": "7fc0813ded789d6577201053e8bab707a0faeb98",
+    "priorRun": 48795634096,
+    "correctedIds": [
+      "centauri-tacit-v3-2e-wcr",
+      "centauri-centaurum-v2-2e-wcr-2005",
+      "centauri-talvan-v2-2e-wcr-2006"
+    ],
+    "optine2005": "Source comparison confirmed original aft silhouette junctions; no unverified artwork removal.",
+    "registrationAllowed": false
+  }
 }

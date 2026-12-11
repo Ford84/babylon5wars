@@ -438,6 +438,33 @@
         614.8703125
       ],
       "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        245,
+        700,
+        261,
+        704
+      ],
+      "evidence": "Stage 6: Original PDF drawing 933: lower stroke of retired weapon 9 armour circle, in gap between existing erase regions."
+    },
+    {
+      "rect": [
+        329,
+        700,
+        345,
+        704
+      ],
+      "evidence": "Stage 6: Original PDF drawing 932: lower stroke of retired weapon 10 armour circle, in gap between existing erase regions."
+    },
+    {
+      "rect": [
+        369,
+        641,
+        373,
+        658
+      ],
+      "evidence": "Stage 6: Original Omni Black weapon number 10 bounds x355.3298–370.6748 y643.1612–657.4824; extend erase over last fragment."
     }
   ],
   "copy": [
@@ -959,6 +986,24 @@
       574,
       308,
       587
+    ],
+    [
+      245,
+      700,
+      261,
+      704
+    ],
+    [
+      329,
+      700,
+      345,
+      704
+    ],
+    [
+      369,
+      641,
+      373,
+      658
     ]
   ],
   "hullSourcePaths": [
@@ -1012,5 +1057,120 @@
     "Stage 5 remove applied historical instruction",
     "Stage 5 remove applied historical instruction"
   ],
-  "stage5WithheldRegions": []
+  "stage5WithheldRegions": [],
+  "stage6Cleanup": {
+    "sourcePdfSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+    "priorVerifiedCommit": "7fc0813ded789d6577201053e8bab707a0faeb98",
+    "regions": [
+      {
+        "rect": [
+          245,
+          700,
+          261,
+          704
+        ],
+        "evidence": "Original PDF drawing 933: lower stroke of retired weapon 9 armour circle, in gap between existing erase regions.",
+        "restore": true
+      },
+      {
+        "rect": [
+          329,
+          700,
+          345,
+          704
+        ],
+        "evidence": "Original PDF drawing 932: lower stroke of retired weapon 10 armour circle, in gap between existing erase regions.",
+        "restore": true
+      },
+      {
+        "rect": [
+          369,
+          641,
+          373,
+          658
+        ],
+        "evidence": "Original Omni Black weapon number 10 bounds x355.3298–370.6748 y643.1612–657.4824; extend erase over last fragment.",
+        "restore": true
+      }
+    ],
+    "pixelChecks": [
+      {
+        "label": "retired weapon 9 circle",
+        "rect": [
+          245.5,
+          700,
+          260.5,
+          704
+        ],
+        "rgb": [
+          199,
+          200,
+          202
+        ],
+        "stage5DeviantPixels": {
+          "live": 187,
+          "static": 185
+        }
+      },
+      {
+        "label": "retired weapon 10 circle",
+        "rect": [
+          329.5,
+          700,
+          344.5,
+          704
+        ],
+        "rgb": [
+          199,
+          200,
+          202
+        ],
+        "stage5DeviantPixels": {
+          "live": 158,
+          "static": 155
+        }
+      },
+      {
+        "label": "retired weapon 10 number",
+        "rect": [
+          369,
+          642,
+          372.5,
+          658
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ],
+        "stage5DeviantPixels": {
+          "live": 33,
+          "static": 22
+        }
+      }
+    ],
+    "activeCellOverlap": 0,
+    "clipProof": {
+      "editable": {
+        "base": {
+          "cells": 3180,
+          "changedArea": 196
+        },
+        "hull": {
+          "cells": 704,
+          "changedArea": 196
+        }
+      },
+      "schematic": {
+        "base": {
+          "cells": 3180,
+          "changedArea": 196
+        },
+        "hull": {
+          "cells": 704,
+          "changedArea": 196
+        }
+      }
+    }
+  }
 }

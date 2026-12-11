@@ -420,6 +420,15 @@
         686.4875610351562
       ],
       "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        282,
+        166,
+        318,
+        171
+      ],
+      "evidence": "Stage 6: Original PDF drawing 685: retired weapon 1 arc begins at y168.0006; extend original y171 erase boundary to y166, above intact hull."
     }
   ],
   "copy": [
@@ -797,6 +806,12 @@
       450,
       478,
       480
+    ],
+    [
+      282,
+      166,
+      318,
+      171
     ]
   ],
   "hullSourcePaths": [
@@ -850,5 +865,64 @@
     "Stage 5 remove applied historical instruction",
     "Stage 5 remove applied historical instruction"
   ],
-  "stage5WithheldRegions": []
+  "stage5WithheldRegions": [],
+  "stage6Cleanup": {
+    "sourcePdfSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+    "priorVerifiedCommit": "7fc0813ded789d6577201053e8bab707a0faeb98",
+    "regions": [
+      {
+        "rect": [
+          282,
+          166,
+          318,
+          171
+        ],
+        "evidence": "Original PDF drawing 685: retired weapon 1 arc begins at y168.0006; extend original y171 erase boundary to y166, above intact hull.",
+        "restore": true
+      }
+    ],
+    "pixelChecks": [
+      {
+        "label": "retired forward arc",
+        "rect": [
+          292,
+          167,
+          308,
+          172
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ],
+        "stage5DeviantPixels": {
+          "live": 113,
+          "static": 113
+        }
+      }
+    ],
+    "activeCellOverlap": 0,
+    "clipProof": {
+      "editable": {
+        "base": {
+          "changedArea": 180,
+          "verifiedBoundary": "282..318 x 166..171"
+        },
+        "hull": {
+          "changedArea": 180,
+          "verifiedBoundary": "282..318 x 166..171"
+        }
+      },
+      "schematic": {
+        "base": {
+          "changedArea": 180,
+          "verifiedBoundary": "282..318 x 166..171"
+        },
+        "hull": {
+          "changedArea": 180,
+          "verifiedBoundary": "282..318 x 166..171"
+        }
+      }
+    }
+  }
 }
