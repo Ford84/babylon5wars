@@ -310,9 +310,20 @@ test('Shadow manual sizes survive any source ramming factor; unknown families re
    const h={id:id+'-v1-2e-sf',faction:'Shadows',rammingFactor:ram};
    assert.equal(visualSizeFor(h).percent,percent,id);
   }
-  for(const models of [PREPARED_SHIP_MODELS,SHOWCASE_MODELS]){
-   const m=models.find(x=>x.id===id);assert.ok(m,id);assert.equal(m.visualSizePercent,percent,id);
-   assert.equal(m.mapSize,17.5*percent/100,id);assert.equal(m.previewSize,35*percent/100,id);
+  const prepared=PREPARED_SHIP_MODELS.find(x=>x.id===id);assert.ok(prepared,id);
+  // Registration replaces the prepared showcase entry with the source hull,
+  // not its approved manual size. Retain the prepared asset for future imports.
+  const showcaseId=slug==='patrol-cruiser'?'shadow-patrol-cruiser-v1-2e-wa':id;
+  const showcase=SHOWCASE_MODELS.find(x=>x.id===showcaseId);assert.ok(showcase,showcaseId);
+  assert.equal(showcase.url,prepared.url,showcaseId);
+  if(slug==='patrol-cruiser'){
+   assert.equal(HULL_PROFILES.find(h=>h.id===showcaseId)?.selectable,true);
+   assert.equal(SHOWCASE_MODELS.some(x=>x.id===id),false,'Registered Patrol must replace its prepared showcase duplicate');
+   assert.equal(SHOWCASE_MODELS.filter(x=>x.id===showcaseId).length,1);
+  }
+  for(const m of [prepared,showcase]){
+   assert.equal(m.visualSizePercent,percent,m.id);
+   assert.equal(m.mapSize,17.5*percent/100,m.id);assert.equal(m.previewSize,35*percent/100,m.id);
   }
  }
  const unknown={id:'shadow-new-family-v1-2e-sf',faction:'Shadows',rammingFactor:500,modelUrl:'/models/ships/shadow-cruiser.glb.gz'};

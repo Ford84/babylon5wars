@@ -35,3 +35,14 @@ jobs:
           done
           node scripts/scs-positioned-text-browser.mjs --chrome
           node scripts/scs-positioned-text-browser.mjs --webkit
+          if [ -f 'ship-imports-pending/shadow-patrol-cruiser-v1-2e-wa/source-artwork.svg' ]; then
+            node scripts/restore-shadow-patrol-artwork.mjs --check
+            node scripts/shadow-patrol-artwork-browser.mjs --chrome
+            node scripts/shadow-patrol-artwork-browser.mjs --webkit
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('browser-screens/shadow-patrol-artwork/*.png') != ''
+        with:
+          name: shadow-patrol-artwork-review
+          path: browser-screens/shadow-patrol-artwork/
+          retention-days: 7

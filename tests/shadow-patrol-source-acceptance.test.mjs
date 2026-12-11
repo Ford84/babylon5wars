@@ -15,7 +15,7 @@ const hull={...source,id,weapons:[shipWeapon('light-molecular-slicer-beam',1)]};
 function scoped(fn){setClientBattleHulls([hull]);try{return fn()}finally{setClientBattleHulls([])}}
 const trial=()=>({libraryId:id,condition:newCondition(id),jump:{readyTurn:1},powerAllocation:{turn:1,deactivated:[]},weaponReadiness:{slicer:{1:{lastFiredTurn:-2,lastActivatedTurn:-1}}},movement:{turn:1,engineThrustSpent:0,state:{started:false},thrusterLedger:{}}});
 test('printed Patrol Cruiser, physical coordinates, canonical chart and admission',()=>scoped(()=>{
- assert.equal(HULL_PROFILES.some(h=>h.id===source.id),false);assert.equal(hullProfile(id),hull);assert.equal(hull.selectable,false);
+ assert.equal(hullProfile(source.id)?.selectable,true);assert.equal(hullProfile(id),hull);assert.equal(hull.selectable,false);
  const cells=hull.scs.systems.flatMap(s=>s.damageBoxes);assert.equal(cells.length,180);assert.equal(new Set(cells.map(c=>JSON.stringify(c.rect))).size,180);
  for(const c of cells)assert.ok(Math.abs(c.rect[2]-c.rect[0]-6.75)<.002&&Math.abs(c.rect[3]-c.rect[1]-6.75)<.002);
  for(const side of ['port','starboard'])assert.equal(hull.shadowEquipment.segments.filter(t=>t.side===side).reduce((n,t)=>n+t.capacity,0),80);
@@ -72,3 +72,109 @@ test('source Patrol destroyed diffuser cannot absorb or discharge until entirely
  assert.equal(t.condition.damage.tracks.diffuser_port.marked,0);assert.equal(t.condition.damage.specialist.diffusers.systems[0].repairLocked,undefined);
  assert.equal(diffuserOptions(t.condition.damage.specialist.diffusers,{turn:7,attackerId:'enemy',side:'port'}).length,6);
 }));
+
+import {validateShipSchema} from '../scripts/ship-import-schema.mjs';
+import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
+import {reviewedShadowPatrolProfile} from '../shared/shadow-patrol-profile.mjs';
+const draft=JSON.parse(readFileSync(new URL('../ship-imports-pending/shadow-patrol-cruiser-v1-2e-wa/source-import-draft.json',import.meta.url)));
+const existing=HULL_PROFILES.filter(h=>h.id!==draft.id);
+test('source Patrol import accepts the printed N/A efficiency and canonical equipment for ordinary source review',()=>{
+ assert.deepEqual(validateShipSchema(draft).issues,[]);
+ assert.equal(reviewedShadowPatrolProfile(draft),true);
+ const report=shipCapabilityReport(draft,{existing:HULL_PROFILES});
+ for(const path of ['faction','engineEfficiency','scs.systems.engine','scs.systems.command','jumpDelay','serviceYear','shadowPatrolProfile','ship.shadow','ship.shadowEquipment'])assert.ok(!report.activation.blockers.some(x=>x.path===path),JSON.stringify(report.activation.blockers));
+ assert.deepEqual(report.activation.blockers,[]);
+ assert.equal(needsDevelopment(draft,{existing}),false);
+ const prepared=prepareShip(draft,existing);assert.equal(prepared.selectable,false);assert.equal(prepared.automaticCombatReady,false);assert.equal(prepared.weapons[0].technologyOrigin,'first-one');
+ assert.throws(()=>prepareShip(draft,HULL_PROFILES),/Duplicate ship ID/);
+});
+test('source Patrol importer cannot silently approve another hull or inconsistent diffuser state',()=>{
+ const fake={...draft,id:'shadow-new-cruiser-v1-2e-wa'};
+ assert.equal(validateShipSchema(fake).valid,false);
+ assert.equal(reviewedShadowPatrolProfile(fake),false);
+ const damaged=structuredClone(draft);damaged.shadowEquipment.segments[0].capacity++;
+ assert.equal(reviewedShadowPatrolProfile(damaged),false);
+ assert.ok(shipCapabilityReport(damaged,{existing:HULL_PROFILES}).activation.blockers.some(x=>x.path==='shadowPatrolProfile'));
+});
+
+import {rebuildPatrolArtwork} from '../scripts/restore-shadow-patrol-artwork.mjs';
+import {shadowTendrilMarkers} from '../shared/scs-markers.mjs';
+import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
+import {createBattle,executeBattle,requiredActors} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState,VORCHAN_LIBRARY_RECORD} from '../shared/vorchan-trial-library.mjs';
+import {validateFleet,defaultFleetPosition,fleetTotals} from '../shared/fleet-setup.mjs';
+import {weaponReadiness} from '../shared/weapon-readiness.mjs';
+import {slicerCharge} from '../shared/shadow-slicer.mjs';
+test('Patrol source artwork is reproducible using all six pinned actual project typefaces',()=>{
+ const report=rebuildPatrolArtwork({check:true});
+ assert.equal(report.sourceTextElements,121);assert.equal(report.uniqueOutlinedGlyphs,154);
+ assert.equal(Object.values(report.characterCounts).reduce((a,b)=>a+b,0),1482);
+});
+test('Patrol live tendril records follow canonical energy and permanent segment loss without exposing absent state',()=>scoped(()=>{
+ const d=newCondition(id).damage;assert.equal(shadowTendrilMarkers(hull,null).length,0);
+ assert.equal(shadowTendrilMarkers(hull,d).length,12);
+ d.specialist.diffusers.segments[0].stored=8;d.specialist.diffusers.segments[1].capacity=18;d.specialist.diffusers.segments[2].destroyed=true;
+ const m=shadowTendrilMarkers(hull,d);assert.deepEqual(m[0].rect,source.shadowEquipment.segments[0].recordRect);assert.equal(m[0].stored,8);assert.equal(m[1].capacity,18);assert.equal(m[2].destroyed,true);
+ assert.equal(shadowTendrilMarkers(hull,{}).length,0);
+}));
+test('prepared Patrol Cruiser model is the exact existing textured asset and approved manual size',()=>{
+ const model=draft.modelUrl,bytes=readFileSync(new URL('../public'+model,import.meta.url));
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),'c3da26387d7423597639e66405fa61ea5ab91e7b4b1e66a6eee50eb4b27f67ea');
+ const raw=gunzipSync(bytes);assert.equal(raw.toString('ascii',0,4),'glTF');assert.equal(raw.readUInt32LE(8),raw.length);
+ const gltf=JSON.parse(raw.toString('utf8',20,20+raw.readUInt32LE(12)));assert.ok(gltf.meshes?.length>0);assert.ok(gltf.images?.length>0&&gltf.images.every(i=>Number.isInteger(i.bufferView)&&!i.uri));
+});
+test('registered Patrol uses real fleet validation, normal battle initialisation and one complete turn without a test override',()=>{
+ const candidate=hullProfile(draft.id);assert.equal(candidate?.selectable,true);assert.equal(candidate?.automaticCombatReady,true);assert.equal(candidate.weapons[0].technologyOrigin,'first-one');
+ {
+  const members=[{user_id:'p1'},{user_id:'p2'}],entries=members.map((p,i)=>({ownerId:p.user_id,catalogId:i?VORCHAN_LIBRARY_RECORD.id:draft.id,fighterFlights:{},...defaultFleetPosition(i,0,'standard','free')}));
+  assert.equal(validateFleet(entries,members,'standard','free').length,2);assert.equal(fleetTotals(entries,members)[0].points,950);
+  const row=(shipId,p,libraryId,q,r,facing,rev)=>({id:shipId,owner_id:p,label:shipId,q,r,facing,private_state:{trial:{...newVorchanTrialState(shipId,p,q,r,facing),libraryId,shipDataRevision:rev}}});
+  let battle=createBattle([row('patrol','p1',draft.id,3,10,0,draft.dataRevision),row('vorchan','p2',VORCHAN_LIBRARY_RECORD.id,7,7,3,VORCHAN_LIBRARY_RECORD.dataRevision)],members,'standard',{operations:true});
+  const get=()=>battle.ships.find(s=>s.id==='patrol').private_state.trial;
+  assert.equal(effectiveCondition(get(),1).freeThrust,15);assert.equal(get().condition.damage.specialist.diffusers.segments.length,12);
+  // The shared variable-rate contract requires a selected interval. The light
+  // slicer must spend from its actual accumulated charge, initially three turns.
+  assert.equal(slicerCharge(get().weaponReadiness.slicer[1],1),3);
+  const unselected=weaponReadiness({trial:get(),mountId:'slicer',turn:1});
+  assert.equal(unselected.ready,false);
+  assert.deepEqual(unselected.reasons,['Choose a charge interval / rate of fire']);
+  const armed=weaponReadiness({trial:get(),mountId:'slicer',turn:1,mode:'Raking',rateOfFireTurns:3});
+  assert.equal(armed.ready,true,JSON.stringify(armed.reasons));
+  assert.equal(armed.rateOfFireTurns,3);
+  assert.throws(()=>executeBattle(battle,'p1',{type:'power',purchasedThrust:1}),/N\/A|cannot purchase thrust/);
+  battle=executeBattle(battle,'p1',{type:'power'});battle=executeBattle(battle,'p2',{type:'power'});
+  for(const p of ['p1','p2'])battle=executeBattle(battle,p,{type:'initiative'},()=>p==='p1'?1:9);
+  while(battle.phase==='ew_commit')battle=executeBattle(battle,requiredActors(battle)[0],{type:'ew'});
+  while(battle.phase==='jump_formation')battle=executeBattle(battle,requiredActors(battle)[0],{type:'jump',open:false});
+  while(battle.phase==='movement')battle=executeBattle(battle,requiredActors(battle)[0],{type:'movement-done'});
+  for(const p of ['p1','p2'])battle=executeBattle(battle,p,{type:'fire',fire:{shots:[]}});
+  while(battle.phase==='hangar')battle=executeBattle(battle,requiredActors(battle)[0],{type:'hangar'});
+  assert.equal(battle.turn,2);assert.equal(effectiveCondition(get(),2).freeThrust,15);
+  battle=JSON.parse(JSON.stringify(battle));assert.equal(get().condition.damage.specialist.diffusers.segments.length,12);
+ }
+ assert.equal(hullProfile(draft.id),candidate);
+});
+
+import {needsDevelopment} from '../scripts/ship-development.mjs';
+import {prepareShip} from '../scripts/import-ship.mjs';
+import {gateImportedActivation} from '../shared/ship-activation.mjs';
+test('accepted Patrol still cannot activate without standard source-review receipt',()=>{
+ const prepared=prepareShip(draft,existing);
+ const requested={...prepared,selectable:true,automaticCombatReady:true};
+ assert.ok(shadowStage1Issues(requested).length>0);assert.equal(gateImportedActivation(requested).automaticCombatReady,false);
+});
+
+import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {validateShipRecord} from '../shared/ship-validation.mjs';
+import {hullModel} from '../shared/ship-assets.mjs';
+test('ordinary importer output activates only the exact source-reviewed Patrol with the correct assets and weapon origin',async()=>{
+ const registered=hullProfile(draft.id),record=IMPORTED_SHIP_SOURCES.find(h=>h.id===draft.id);
+ assert.ok(registered?.selectable&&registered.automaticCombatReady);assert.equal(record.activationEvidence.approvalMode,'source-reviewed');
+ assert.equal(registered.weapons[0].technologyOrigin,'first-one');assert.deepEqual(shadowStage1Issues(registered),[]);
+ assert.equal(validateShipRecord(registered).valid,true);assert.deepEqual(await verifyActivation(record),[]);
+ assert.equal(dimensionalHullAdmission(registered).allowed,false);
+ const model=hullModel(draft.id);assert.equal(model.url,draft.modelUrl);assert.equal(model.mapSize,13.125);assert.equal(model.previewSize,26.25);assert.equal(model.visualSizeSource,'approved-shadow');
+ for(const name of [draft.id+'-live.svg',draft.id+'-v1-schematic.svg'])assert.deepEqual(readFileSync(new URL('../public/images/'+name,import.meta.url)),readFileSync(new URL('../ship-imports-pending/'+draft.id+'/'+name,import.meta.url)));
+});

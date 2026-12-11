@@ -39,3 +39,16 @@ export function carrierExternalShuttleTracks(hull,carrierId,craft=[]){
   return {id:c.id,label:c.label,status:c.status,boxes,damage,markers:Array.from({length:boxes},(_,i)=>({number:i+1,marked:i<damage}))};
  })}));
 }
+
+// Canonical runtime energy records, not physical damage boxes. Never infer
+// stored energy from the printed capacity or from a hidden trial.
+export function shadowTendrilMarkers(hull,damage){
+ const state=damage?.specialist?.diffusers?.segments;
+ if(!Array.isArray(state))return [];
+ return (hull?.shadowEquipment?.segments??[]).flatMap(t=>{
+  const a=state.find(s=>s.id===t.id&&s.systemId===t.systemId&&s.side===t.side);
+  const r=t.recordRect;
+  if(!a||!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[0]<0||r[1]<0||r[2]>612||r[3]>792||r[2]<=r[0]||r[3]<=r[1]||!Number.isSafeInteger(a.capacity)||a.capacity<0||!Number.isSafeInteger(a.stored)||a.stored<0||typeof a.destroyed!=='boolean')return [];
+  return [{id:t.id,systemId:t.systemId,side:t.side,rect:[...r],stored:a.stored,capacity:a.capacity,destroyed:a.destroyed}];
+ });
+}
