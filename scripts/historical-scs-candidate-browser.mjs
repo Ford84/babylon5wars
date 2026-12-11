@@ -203,7 +203,7 @@ try{
    assert(!/<text\b/.test(staticSvg.toString('utf8')),id+' static contains editable text');
    if(entry.runtimePromoted){
     assert.equal(sha(await readFile(resolve('public'+h.scsImage))),entry.staticSha256,id+' registered static fingerprint');
-    assert.equal(sha(await readFile(resolve('public'+h.scsImage.replace(/-v\\d+-schematic\\.svg$/,'-live.svg')))),entry.liveSha256,id+' registered live fingerprint');
+    assert.equal(sha(await readFile(resolve('public'+h.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg')))),entry.liveSha256,id+' registered live fingerprint');
    }
    report.liveSha256=sha(live);report.staticSha256=sha(staticSvg);
    report.live=await proof(id,entry,h,live,staticSvg,false);
