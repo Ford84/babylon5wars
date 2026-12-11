@@ -15,8 +15,18 @@ test('model, camera and artwork changes do not activate unrelated gameplay or di
  assert.deepEqual(planPaths(['src/showcase-camera.js']).domainPlan.tests,[]);
  assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,['dismissal','showcase']);
  assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,['dismissal']);
- assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,[]);
+ // Binary replacements alone remain narrow; registry edits can introduce a
+ // new Shadow family and therefore must validate its explicit size assignment.
+ assert.deepEqual(planPaths(['public/models/ships/example.glb.gz']).domainPlan.tests,[]);
+ assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,files('showcase-model-geometry','visual-size-catalogue'));
  assert.deepEqual(planPaths(['shared/weapon-effects.mjs']).domainPlan.tests,files('weapon-effects'));
+});
+test('Shadow hull imports and size catalogue changes require only the focused sizing regressions',()=>{
+ const required=files('showcase-model-geometry','visual-size-catalogue');
+ for(const path of ['shared/ships/shadow/example.mjs','shared/ships/shadows/example.mjs','shared/model-imports.json','shared/visual-size-catalogue.mjs','scripts/audit-visual-sizes.mjs']){
+  assert.deepEqual(domainTestPlan([path]).tests,required,path);
+ }
+ assert.deepEqual(domainTestPlan(['shared/ships/earth/example.mjs']).tests,[]);
 });
 test('rules changes select targeted dependency tests even when test filenames differ',()=>{
  const p=path=>domainTestPlan([path]);
@@ -39,6 +49,13 @@ test('physical terrain and scenario entry points select consolidated terrain and
  for(const path of ['shared/terrain-physical.mjs','shared/terrain-surface.mjs','shared/terrain-hazard-damage.mjs','shared/planet-cracker-battle.mjs','shared/battle-command-movement.mjs','shared/hyperspace-scenario-setup.mjs','worker/lobby-routes.mjs','src/TerrainHazardSetup.jsx','src/terrain-model-layer.js','src/Map3D.jsx']){
   const plan=domainTestPlan([path]);for(const name of required)assert.ok(plan.tests.includes(name),path+' must select '+name);
  }
+});
+test('model loading and terrain scene rendering select the loader and resource ownership tests without expanding rules-only changes',()=>{
+ const required=files('model-loader','model-lease-cache');
+ for(const path of ['src/model-loaders.js','src/model-lease-cache.mjs'])assert.deepEqual(domainTestPlan([path]).tests,required);
+ const terrain=domainTestPlan(['src/terrain-model-layer.js']).tests;
+ for(const name of [...required,...files('terrain-models','terrain-editor')])assert.ok(terrain.includes(name),name);
+ for(const path of ['shared/terrain-hazards.mjs','shared/battle-command-movement.mjs'])assert.ok(!domainTestPlan([path]).tests.includes('tests/model-loader.test.mjs'));
 });
 test('mixed changes union all relevant dependencies and keep source-only imports narrow',()=>{
  const paths=['shared/weapon-readiness.mjs','shared/terrain-hazards.mjs','src/showcase-camera.js'];

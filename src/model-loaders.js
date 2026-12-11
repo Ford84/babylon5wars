@@ -1,3 +1,4 @@
+import {Group} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
@@ -16,7 +17,14 @@ export async function decodeCompressedGlb(response){
  return bytes;
 }
 // The raw loader is for short-lived inspection tools. Scene consumers must acquire a lease.
-export async function loadModelAsset({url,format,ktx2Loader}){
+// Hold every scene in a single lease, sharing decoded geometry/materials and
+// disposing all resources together. Ordinary ship assets still use scene zero/default.
+export function selectModelScene(gltf,sceneLibrary=false){
+ if(!sceneLibrary)return gltf.scene;
+ if(!Array.isArray(gltf.scenes)||!gltf.scenes.length)throw Error('Empty model scene library');
+ const group=new Group();group.add(...gltf.scenes);return group;
+}
+export async function loadModelAsset({url,format,ktx2Loader,sceneLibrary=false}){
  const gltfLoader=()=>{const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);if(ktx2Loader)loader.setKTX2Loader(ktx2Loader);return loader;};
  if(!url)throw new Error('Missing model URL');
  if(format==='stl')return new STLLoader().loadAsync(url);
@@ -26,7 +34,7 @@ export async function loadModelAsset({url,format,ktx2Loader}){
   let response;try{response=await fetch(absolute);}catch(error){throw new Error('Model fetch failed: '+absolute+' ('+error.message+')',{cause:error});}
   if(!response.ok)throw new Error('Model unavailable: '+absolute+' HTTP '+response.status);
   const bytes=await decodeCompressedGlb(response);
-  return (await gltfLoader().parseAsync(bytes,new URL('.',absolute).href)).scene;
+  return selectModelScene(await gltfLoader().parseAsync(bytes,new URL('.',absolute).href),sceneLibrary);
  }
  throw new Error('Unsupported model format: '+format);
 }
@@ -35,6 +43,6 @@ const decoderScopes=new WeakMap();let nextScope=0;
 export function acquireModelAsset(model){
  const decoder=model.ktx2Loader;
  if(decoder&&!decoderScopes.has(decoder))decoderScopes.set(decoder,++nextScope);
- return cache.acquire(model.format+':'+model.url+(decoder?':decoder-'+decoderScopes.get(decoder):''),model);
+ return cache.acquire(model.format+':'+model.url+(model.sceneLibrary?':scenes':'')+(decoder?':decoder-'+decoderScopes.get(decoder):''),model);
 }
 export function modelCacheStats(){return cache.stats();}

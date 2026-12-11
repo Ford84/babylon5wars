@@ -116,7 +116,7 @@ if(has('tests/centauri-fleet-review.test.mjs')){
 for(const path of related)assert.ok(existsSync(path),'Missing planned test: '+path);
 const npm=args=>{const r=spawnSync('npm',args,{stdio:'inherit'});if(r.error)throw r.error;assert.equal(r.status,0,'npm '+args.join(' ')+' failed');};
 // Three.js geometry checks use the locked dependencies, but never launch a browser.
-if(related.has('tests/showcase-model-geometry.test.mjs')||domainPlan.unmappedUI.length||specialists.tests.length)npm(['ci','--no-audit','--no-fund']);
+if(related.has('tests/showcase-model-geometry.test.mjs')||related.has('tests/model-loader.test.mjs')||domainPlan.unmappedUI.length||specialists.tests.length)npm(['ci','--no-audit','--no-fund']);
 if(related.size)run(['--test',...related]);
 if(domainPlan.unmappedUI.length){
  console.log('Unmapped UI modules require a frontend compile: '+domainPlan.unmappedUI.join(', '));

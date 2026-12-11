@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {acquireModelAsset} from './model-loaders.js';
-import {terrainModelPlan,ASTEROID_FIELD_MODEL} from '../shared/terrain-models.mjs';
+import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY} from '../shared/terrain-models.mjs';
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
 const DETAIL_HEX_LIMIT=3;
@@ -38,9 +38,20 @@ export function createTerrainModelLayer({scene,map,render,host}){
  function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);root.add(mesh);return mesh;}
  function update(hazards=[]){
   const plan=terrainModelPlan(map,hazards),next=JSON.stringify(plan);if(disposed||signature===next)return;signature=next;clear();const generation=revision;let loaded=0,failed=0;
-  const note=()=>{host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);render();};
+  const note=()=>{host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);render();};
   const load=(model,apply)=>{const lease=acquireModelAsset(model);leases.push(lease);lease.ready.then(source=>{if(disposed||generation!==revision)return;apply(source);loaded++;note();}).catch(()=>{if(disposed||generation!==revision)return;failed++;note();});};
   for(const p of plan.planets){const fallback=proxyPlanet(p);far=Math.max(far,Math.hypot(p.x,p.z)+p.radius*2);load(p.model,source=>{const globe=centreModel(source,p.radius*2);globe.position.set(p.x,0,p.z);root.remove(fallback);root.add(globe);});}
+  if(plan.rocks.length){
+   const fallbacks=plan.rocks.map(p=>{
+    const geometry=new THREE.IcosahedronGeometry(p.radius,1),material=new THREE.MeshStandardMaterial({color:0x899099,roughness:.88});
+    owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);mesh.rotation.y=p.rotation;root.add(mesh);return mesh;
+   });
+   load(ASTEROID_ROCK_LIBRARY,source=>{
+    // Validate the scene index before replacing any fallback.
+    const models=plan.rocks.map(p=>{const model=source.children[p.model.scene];if(!model)throw Error('Missing asteroid library scene');return model;});
+    for(let i=0;i<models.length;i++){const p=plan.rocks[i],rock=models[i].clone(true),pivot=new THREE.Group();pivot.add(rock);pivot.position.set(p.x,0,p.z);pivot.rotation.y=p.rotation;pivot.scale.setScalar(p.radius);root.remove(fallbacks[i]);root.add(pivot);}
+   });
+  }
   if(plan.asteroids.length){const detailed=plan.asteroids.slice(0,DETAIL_HEX_LIMIT),rest=plan.asteroids.slice(DETAIL_HEX_LIMIT),fallback=asteroidProxy(detailed);root.add(fallback);owned.push(fallback,fallback.geometry,fallback.material);
    if(rest.length){const proxy=asteroidProxy(rest);root.add(proxy);owned.push(proxy,proxy.geometry,proxy.material);}
    load(ASTEROID_FIELD_MODEL,source=>{const instances=asteroidInstances(source,detailed);root.remove(fallback);root.add(instances);instances.traverse(o=>{if(o.isInstancedMesh)owned.push(o);});});

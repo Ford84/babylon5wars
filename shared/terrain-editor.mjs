@@ -41,7 +41,8 @@ export function paintTerrainHexes(map,hexes,centre,radius=0,erase=false){
  return [...cells.values()];
 }
 export function newTerrainZone(type,zones,map=MAP_PRESETS.standard){
- if(!Object.hasOwn(TERRAIN_LABELS,type))throw RangeError('Invalid terrain zone type');
+ if(type!=='individual-asteroid'&&!Object.hasOwn(TERRAIN_LABELS,type))throw RangeError('Invalid terrain zone type');
  let n=1;while(zones.some(h=>h.id==='terrain-'+n))n++;
+ if(type==='individual-asteroid')return {id:'terrain-'+n,type:'asteroid',modelId:'asteroid-01',asteroidRadius:0,asteroidRotation:0,hexes:[]};
  return {id:'terrain-'+n,type,hexes:[],...(type==='planet'?{modelId:DEFAULT_PLANET_MODEL,boardEdge:'bottom',curvature:0,hexes:planetaryEdgeHexes(map,'bottom',0)}:type==='moon'?{modelId:'planet-barren'}:type==='debris'?{strength:1}:type==='atmosphere'?{thickness:1}:type==='gravity'?{strength:1,edge:0}:type==='meteor-swarm'?{classModifier:0}:{})};
 }
