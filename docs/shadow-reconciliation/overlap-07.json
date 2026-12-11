@@ -1,0 +1,109 @@
+[
+  {
+    "path": "shared/ship-condition.mjs",
+    "conflicts": [
+      {
+        "line": 51,
+        "base": " const shipDestroyed=!!d.shipDestroyed||dead('primary_structure')||dead('primary-structure')||dead('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId));",
+        "main": " const specialist=specialistCondition(hull,d,turn);\n const shipDestroyed=specialist.shipDestroyed||!!d.shipDestroyed||dead('primary_structure')||dead('primary-structure')||dead('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId));",
+        "shadow": " const pilot=shadowPilotEffects(hull,c,turn);\n const shipDestroyed=pilot.destroyed||!!d.shipDestroyed||dead('primary_structure')||dead('primary-structure')||dead('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId));"
+      },
+      {
+        "line": 68,
+        "base": " fireModifier:-(isOrbitalSatellite(hull)&&trial.osatPivotTurn===turn?1:0)-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,",
+        "main": " fireModifier:specialist.fireModifier-(isOrbitalSatellite(hull)&&trial.osatPivotTurn===turn?1:0)-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,",
+        "shadow": " fireModifier:phasing.fireModifier-pilot.penalty-(isOrbitalSatellite(hull)&&trial.osatPivotTurn===turn?1:0)-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,"
+      },
+      {
+        "line": 90,
+        "base": " for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(planetCrackerSystem(hullProfile(trial.libraryId),systemId))continue;if(isOrbitalSatellite(hullProfile(trial.libraryId))&&sys?.kind==='thruster')continue;if(sys?.kind==='control'&&c.damage.tracks[systemId].marked>=sys.boxes)checks.push({id:systemId+':control-destroyed',systemId,kind:'control-destroyed',excess:0});else if((sys?.kind==='reload-rack'||sys?.kind==='weapon'&&SHIP_MISSILE_RACKS[hullWeapon(trial.libraryId,systemId)?.id]?.criticalMin!=null)&&trial.ballisticLaunchers?.[systemId]&&!trial.ballisticLaunchers[systemId].magazineDestroyed)checks.push({id:systemId+':magazine',systemId,kind:'magazine',excess:0});else if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='quarters'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}",
+        "main": " for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(planetCrackerSystem(hullProfile(trial.libraryId),systemId)||hullProfile(trial.libraryId)?.shadowEquipment&&['pilot','hangar','phasing-drive'].includes(sys?.kind))continue;if(isOrbitalSatellite(hullProfile(trial.libraryId))&&sys?.kind==='thruster')continue;if(sys?.kind==='control'&&c.damage.tracks[systemId].marked>=sys.boxes)checks.push({id:systemId+':control-destroyed',systemId,kind:'control-destroyed',excess:0});else if((sys?.kind==='reload-rack'||sys?.kind==='weapon'&&SHIP_MISSILE_RACKS[hullWeapon(trial.libraryId,systemId)?.id]?.criticalMin!=null)&&trial.ballisticLaunchers?.[systemId]&&!trial.ballisticLaunchers[systemId].magazineDestroyed)checks.push({id:systemId+':magazine',systemId,kind:'magazine',excess:0});else if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='quarters'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}",
+        "shadow": " for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(planetCrackerSystem(hullProfile(trial.libraryId),systemId)||sys?.kind==='hangar'&&hasFighterBombCarrier(hullProfile(trial.libraryId)))continue;if(isOrbitalSatellite(hullProfile(trial.libraryId))&&sys?.kind==='thruster')continue;if(sys?.kind==='control'&&c.damage.tracks[systemId].marked>=sys.boxes)checks.push({id:systemId+':control-destroyed',systemId,kind:'control-destroyed',excess:0});else if((sys?.kind==='reload-rack'||sys?.kind==='weapon'&&SHIP_MISSILE_RACKS[hullWeapon(trial.libraryId,systemId)?.id]?.criticalMin!=null)&&trial.ballisticLaunchers?.[systemId]&&!trial.ballisticLaunchers[systemId].magazineDestroyed)checks.push({id:systemId+':magazine',systemId,kind:'magazine',excess:0});else if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='pilot'&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='quarters'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}"
+      },
+      {
+        "line": 94,
+        "base": "export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null){",
+        "main": "export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,diffuserSegments=null){",
+        "shadow": "export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,diffuserChoices=null){"
+      }
+    ]
+  },
+  {
+    "path": "shared/small-craft-state.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/vorchan-damage.mjs",
+    "conflicts": [
+      {
+        "line": 51,
+        "base": " return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),tracks:Object.fromEntries(hullSystems(libraryId).filter(s=>s.verified&&int(s.boxes)&&int(s.armour)).map(s=>[s.id,{marked:0}])),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};",
+        "main": " return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),...newSpecialistDamage(hullProfile(libraryId)),tracks:Object.fromEntries(hullSystems(libraryId).filter(s=>s.verified&&int(s.boxes)&&int(s.armour)).map(s=>[s.id,{marked:0}])),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};",
+        "shadow": " const h=hullProfile(libraryId);return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),...(hasShadowDiffusers(h)?{shadowDiffusers:initialShadowDiffusers(h)}:{}),tracks:Object.fromEntries(hullSystems(libraryId).filter(s=>s.verified&&int(s.boxes)&&int(s.armour)).map(s=>[s.id,{marked:0}])),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};"
+      },
+      {
+        "line": 78,
+        "base": " const sourceOverride=sourceHitLocationOverride(hull,incoming,locationRoll);if(sourceOverride)return sourceOverride;",
+        "main": " if(primaryOnlyShadow(hull)){\n  let token=hitLocation(hull.hitCharts.primary,locationRoll);\n  if(token==='shadow_reroll'){if(!int(shadowReroll,1)||shadowReroll>20)return {requiresChoice:true,choiceType:'shadowReroll',section:'primary'};token=hitLocation(hull.hitCharts.primary,shadowReroll);if(token==='shadow_reroll')token='pilot';}\n  return {requiresChoice:false,section:'primary',token,candidates:damageSystemCandidates(token,'primary',libraryId)};\n }\n const sourceOverride=forcedChart==='primary'?null:sourceHitLocationOverride(hull,incoming,locationRoll);if(sourceOverride)return sourceOverride;",
+        "shadow": " if(hasShadowLayout(hull)){\n  const hit=shadowPrimaryToken(hitCharts(libraryId).primary,locationRoll,primaryRoll);\n  if(hit.requiresChoice)return hit;\n  const candidates=hit.token==='pilot'?hullSystems(libraryId).filter(s=>s.kind==='pilot').map(s=>s.id):damageSystemCandidates(hit.token,'primary',libraryId);\n  return {requiresChoice:false,section:'primary',token:hit.token,candidates};\n }\n const sourceOverride=sourceHitLocationOverride(hull,incoming,locationRoll);if(sourceOverride)return sourceOverride;"
+      },
+      {
+        "line": 126,
+        "base": "function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false}={}){",
+        "main": "function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false,hardened=false,flash=false,rakingSubVolley=false,specialistPort=null}={}){",
+        "shadow": "function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false,ignorePermanentArmour=false,diffuserContext=null,chooseDiffuser=null,flashShadow=false,bypassDiffuser=false}={}){"
+      },
+      {
+        "line": 136,
+        "base": " const penetrated=Math.max(0,damage-armour-adaptive),marked=Math.min(remaining,penetrated);",
+        "main": " const net=Math.max(0,damage-armour-adaptive),absorption=specialistPort?specialistPort.absorb(next,id,net,flash):{absorbed:0,remainder:net,repeat:false};\n const penetrated=absorption.remainder,marked=absorption.repeat?0:Math.min(remaining,penetrated);",
+        "shadow": " const postArmour=Math.max(0,damage-armour-adaptive),hull=hullProfile(next.libraryId),absorption=bypassDiffuser?{penetrating:postArmour,absorbed:0,tendrilId:null}:absorbShadowTrack(hull,next,postArmour,{...diffuserContext,systemId:id},chooseDiffuser),penetrated=absorption.penetrating;\n // Shadow Flash overflow starts a fresh location roll if a tendril absorbs anything.\n const flashDeferred=flashShadow&&absorption.absorbed;\n const protection=primordialPilotProtection(hull,next,s,flashDeferred?0:penetrated);\n if(protection.ignored)next.primordialPilotHitIgnored=true;\n const marked=flashDeferred?0:Math.min(remaining,protection.penetrating);"
+      },
+      {
+        "line": 142,
+        "base": "export function applyVorchanStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false}){",
+        "main": "export function applyVorchanStandardVolley(args){\n const h=hullProfile(args.state?.libraryId),port=specialistDamagePort(h,{turn:args.turn,attackerId:args.attacker?.id??args.attackerId,incoming:args.incoming,journal:args.diffuserJournal??[]});\n try{const result=applyStandardVolley({...args,specialistPort:port});if(port&&!result.requiresChoice)port.finish(result.state);return result;}catch(error){if(port)return port.pending(error);throw error;}\n}\nfunction applyStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false,rakingSubVolley=false,shadowReroll=null,specialistPort=null,turn,attackerId,diffuserJournal}){",
+        "shadow": "export function applyVorchanStandardVolley(args){\n const h=hullProfile(args.state?.libraryId);\n if(!hasShadowDiffusers(h))return applyStandardVolleyCore(args);\n const replay=diffuserReplay(args.diffuserJournal??[]);\n try{const result=applyStandardVolleyCore({...args,chooseDiffuser:replay.choose});if(!result.requiresChoice)replay.finish();return result;}catch(e){if(e instanceof AwaitDiffuser)return {requiresChoice:true,choiceType:'diffuser',choices:e.prompt.choices,diffuserPending:e.prompt};throw e;}\n}\nfunction applyStandardVolleyCore({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false,ignorePermanentArmour=false,chooseDiffuser=null,diffuserTurn=null,diffuserAttackerId=null,diffuserRelative=null}){"
+      },
+      {
+        "line": 149,
+        "base": " const armourContext={advanced,firstOneWeapon,weaponCategory};",
+        "main": " const armourContext={advanced,firstOneWeapon,weaponCategory,hardened:hasHardenedAdvancedArmour(hull),rakingSubVolley};",
+        "shadow": " const relative=Number.isFinite(diffuserRelative)?diffuserRelative:hasShadowDiffusers(hull)&&attacker&&target?facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]}).relative:null;\n const diffuserContext={incoming,relative,turn:diffuserTurn??attacker?.private_state?.trial?.powerAllocation?.turn,attackerId:diffuserAttackerId??attacker?.id};\n const armourContext={advanced,firstOneWeapon,weaponCategory,ignorePermanentArmour,diffuserContext,chooseDiffuser};"
+      },
+      {
+        "line": 169,
+        "base": "  return applyVorchanStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponCategory:'electromagnetic-ignore'});",
+        "main": "  return applyStandardVolley({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponOrigin,weaponCategory:'electromagnetic-ignore',rakingSubVolley,shadowReroll,specialistPort,turn,attackerId,diffuserJournal});",
+        "shadow": "  return applyStandardVolleyCore({state,damage,plasma:false,matter:false,plasmaStream:false,incoming,locationRoll,primaryRoll,sideChoice,systemChoice,eligibleSystemIds,forcedChart,noOverkill,armourPaid,linkedLocation,adaptiveArmour,shock:false,attacker,target,attackerProfile,weaponOrigin,weaponCategory:'electromagnetic-ignore',chooseDiffuser,diffuserTurn,diffuserAttackerId,diffuserRelative});"
+      },
+      {
+        "line": 215,
+        "base": "export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourMultiplier=1,plasma=false,weaponCategory=null,attackerProfile=null,weaponOrigin=null}){",
+        "main": "export function applyFlashSystem(args){\n const h=hullProfile(args.state?.libraryId),port=specialistDamagePort(h,{turn:args.turn,attackerId:args.attackerId,incoming:args.incoming,journal:args.diffuserJournal??[]});\n try{const result=applyFlashTrack({...args,specialistPort:port});if(port)port.finish(result.state);return result;}catch(error){if(port)return port.pending(error);throw error;}\n}\nfunction applyFlashTrack({state,systemId,damage,adaptiveArmour=0,armourMultiplier=1,plasma=false,weaponCategory=null,attackerProfile=null,weaponOrigin=null,specialistPort=null}){",
+        "shadow": "export function applyFlashSystem({state,systemId,damage,adaptiveArmour=0,armourMultiplier=1,plasma=false,weaponCategory=null,attackerProfile=null,weaponOrigin=null,incoming=null,diffuserRelative=null,diffuserTurn=null,diffuserAttackerId=null,chooseDiffuser=null}){"
+      },
+      {
+        "line": 220,
+        "base": " const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier,advanced,firstOneWeapon,weaponCategory});",
+        "main": " const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier,advanced,firstOneWeapon,weaponCategory,hardened:hasHardenedAdvancedArmour(hull),flash:true,specialistPort});",
+        "shadow": " const remaining=applyToTrack(next,systemId,damage,plasma,trace,systems,{adaptiveArmour,armourMultiplier,advanced,firstOneWeapon,weaponCategory,diffuserContext:{incoming,relative:diffuserRelative,turn:diffuserTurn,attackerId:diffuserAttackerId},chooseDiffuser,flashShadow:hasShadowDiffusers(hull)});"
+      }
+    ]
+  },
+  {
+    "path": "shared/vorchan-stage-server.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/vorchan-tier-adjudicator.mjs",
+    "conflicts": [
+      {
+        "line": 155,
+        "base": "  const result=applyVorchanStandardVolley({attacker:shooter,target,state:states[target.id],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,weaponCategory:rolledDamage.weaponCategory,weaponOrigin:rolledDamage.weaponOrigin??weaponTechnologyOrigin(weapon,sh),shock:rolledDamage.shock===true,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,linkedLocation:baseCalledSystemLocation(targetHull,states[target.id],shot.calledShot),eligibleSystemIds});",
+        "main": "  const result=applyVorchanStandardVolley({attacker:shooter,target,state:states[target.id],turn,shadowReroll:rolled.shadowReroll??null,diffuserJournal:rolled.diffuserJournal??[],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,weaponCategory:rolledDamage.weaponCategory,weaponOrigin:rolledDamage.weaponOrigin??weaponTechnologyOrigin(weapon,sh),shock:rolledDamage.shock===true,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,linkedLocation:baseCalledSystemLocation(targetHull,states[target.id],shot.calledShot),eligibleSystemIds});",
+        "shadow": "  const result=applyVorchanStandardVolley({attacker:shooter,target,state:states[target.id],diffuserTurn:turn,diffuserJournal:rolled.diffuserJournal??[],damage:rolledDamage.damage,adaptiveArmour:rolledDamage.adaptiveArmour??0,plasma:rolledDamage.plasma,matter:rolledDamage.matter,plasmaStream:rolledDamage.plasmaStream,weaponCategory:rolledDamage.weaponCategory,weaponOrigin:rolledDamage.weaponOrigin??weaponTechnologyOrigin(weapon,sh),shock:rolledDamage.shock===true,incoming,locationRoll:rolled.locationRoll,primaryRoll:rolled.primaryRoll,sideChoice,systemChoice:choice.systemChoice??null,linkedLocation:baseCalledSystemLocation(targetHull,states[target.id],shot.calledShot),eligibleSystemIds});"
+      }
+    ]
+  }
+]
