@@ -15,6 +15,7 @@ export function Movement({t,ship,turn,detail,send,busy}){
  const pick=basePick&&custom?{...basePick,action:{...basePick.action,thrusters:manual.allocation}}:basePick;
  const maxTravel=turnOpportunityTravelLimit(pick),advanceAfter=Math.min(travel,maxTravel);
  const state=t.movement.state,{turns,port,starboard,advance}=manualTurnControls(allOptions,state);
+ const finalTravel=state.remaining===0&&state.moved>0;
  const chooseTurn=option=>{setCategory('manoeuvre');setSelected(option.name);setChoice(0);setManual(null);setTravel(1);};
  const submitMovement=(action,after=0)=>{setCategory('movement');setSelected('');setChoice(0);setManual(null);setTravel(1);send({type:'move',action,advanceAfter:after});};
  const turningReason=e.commandDisabled||e.powerOff?'Powered Manoeuvres Unavailable':state.rollInProgress?'Halt The Roll Before Turning':state.pivotInProgress?'Halt The Pivot Before Turning':state.extendedTurn?'Resolve The Extended Turn First':state.pivotActive&&turnIntoPivotDirection(state)===null?'A Turn Into Pivot Requires A Halted 60° Pivot':state.turnDelayRemaining>0?`Move ${state.turnDelayRemaining} More ${state.turnDelayRemaining===1?'Hex':'Hexes'} To Satisfy Turn Delay`:'Insufficient Thrust Or Working Thruster Capacity';
@@ -26,6 +27,7 @@ export function Movement({t,ship,turn,detail,send,busy}){
   <p>Facing: {facingLabel(t.movement.state.facing)} · Travel Direction: {ship.public_state.travelFacing===null?'Stationary':facingLabel(ship.public_state.travelFacing)}</p>
   {!t.movement.state.started?<p>Change Speed First If Desired. Starting Travel Or A Manoeuvre Keeps Your Current Speed And Closes Acceleration For This Turn. A Pivot May Begin Before Travel; Choose 0 Travel To Stay In This Hex.</p>:<p>Speed Is Fixed For This Turn. The Options Below Are Validated Against Your Remaining Movement, Thrust And Manoeuvres.</p>}
   {e.commandDisabled&&<p>Command Systems Disabled: Inertial Movement Only</p>}
+  {finalTravel&&<p role="status"><strong>Travel Complete.</strong> {turns.length?'You May Turn In This Hex Before Finishing Movement. Select Port Or Starboard, Allocate Thrust And Commit The Turn. No Additional Travel Is Required.':'No Legal Turn Is Available. Other Legal Manoeuvres May Still Be Selected, Or Finish Movement.'}</p>}
   <p>Turning: {turns.length?(state.pivotActive?'Turn Into Pivot Is Available':'Available Under Manoeuvre'):turningReason}</p>
   <div role="group" aria-label="Turning Controls">
    <button className="secondary" disabled={busy||!port} onClick={()=>chooseTurn(port)}>Turn Port</button>
@@ -43,11 +45,11 @@ export function Movement({t,ship,turn,detail,send,busy}){
    {maxTravel>0&&maxTravel<pick.remaining&&<p className="hint">Automatic Travel Stops When The Turn Delay Is Satisfied. Choose Complete Straight Movement Separately To Continue Without Turning.</p>}
    <p>{projected?projected.engineThrustSpent-spent:pick.cost} Engine Thrust · Destination ({destination.q}, {destination.r}) · Speed {destination.speed}<br/>Facing: {facingLabel(destination.facing)} · Travel Direction: {destinationTravel===null?'Stationary':facingLabel(destinationTravel)}</p>
    {projected&&Object.entries(after).some(([,l])=>l.used>l.rating)&&<p className="error">End-Of-Turn Critical Checks: {Object.entries(after).filter(([,l])=>l.used>l.rating).map(([id,l])=>labelSystem(id,t.libraryId)+' +'+(l.used-l.rating)+' Overthrust').join(', ')}</p>}
-   {previewError&&<p className="error">{previewError}</p>}<button disabled={busy||!!previewError} onClick={()=>submitMovement(pick.action,advanceAfter)}>{pick.action.type==='advance'?'Move Selected Segment':'Commit Thrust And Move'}</button>
+   {previewError&&<p className="error">{previewError}</p>}<button disabled={busy||!!previewError} onClick={()=>submitMovement(pick.action,advanceAfter)}>{pick.action.type==='advance'?'Move Selected Segment':finalTravel&&pick.action.type==='turn'?'Commit Final Turn':maxTravel===0?'Commit Manoeuvre':'Commit Thrust And Move'}</button>
   </>:<p>{category==='movement'?(t.movement.state.remaining>0?'Resolve The Carried Extended Turn Under Manoeuvre Before Normal Travel.':`No normal movement remains at speed ${ship.speed}. Choose Manoeuvre to use remaining thrust, or finish movement.`):'No legal manoeuvre is currently available.'}</p>}
   {!!detail.recoveryObjects?.some(x=>x.status==='adrift')&&<details><summary>Recovery Contacts</summary>{detail.recoveryObjects.filter(x=>x.status==='adrift').map(x=><p key={x.id}>{x.label} · Hex ({x.q}, {x.r}) · Speed {x.speed} · {x.speed===0?'Stationary':facingLabel(movementHeading(x))}</p>)}</details>}
   {(detail.hangarGrapples??[]).map(o=><button key={o.craftId+':'+o.bayId} disabled={busy} onClick={()=>send({type:'hangar-grapple',craftId:o.craftId,bayId:o.bayId})}>Recover {o.label} Into {labelSystem(o.bayId,t.libraryId)}</button>)}
   {!held&&!towing&&detail.entryPoints?.map(p=><button key={p.id} disabled={busy} onClick={()=>send({type:'enter-jump',pointId:p.id})}>Enter {p.label}</button>)}
-  <button disabled={busy||!held&&t.movement.state.remaining!==0} className="secondary" onClick={()=>send({type:'movement-done'})}>{held?'Hold Tractor Link':'Finish Movement'}</button>
+  <button disabled={busy||!held&&t.movement.state.remaining!==0} className="secondary" onClick={()=>send({type:'movement-done'})}>{held?'Hold Tractor Link':finalTravel?'Finish Movement · Confirm Final Facing':'Finish Movement'}</button>
  </>;
 }

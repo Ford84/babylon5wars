@@ -102,5 +102,16 @@ export function turnOpportunityTravelLimit(choice){
  return choice.turnDelayRemaining>0?Math.min(choice.remaining,choice.turnDelayRemaining):choice.remaining;
 }
 
+// Completing travel is not the same as completing a ship's movement phase.
+ // A human-controlled powered ship that travelled this turn gets an explicit
+ // final decision, even if no turn survives the authoritative legality checks.
+ // Derive it from persisted movement state rather than a transient UI flag.
+export function requiresFinalMovementDecision(ship,turn){
+ const t=ship.private_state.trial,state=t.movement?.state;
+ if(!state||state.remaining!==0||state.moved<=0||ship.withdrawn||ship.escaped||ship.terrainLanded)return false;
+ const hull=movementHull(t),e=effectiveCondition(t,turn);
+ return !isStarbase(hull)&&!isOrbitalSatellite(hull)&&!e.shipDestroyed&&!e.commandDisabled&&!e.powerOff;
+}
+
 // Automatic progression requires existence, not a full catalogue of distributions.
 export function hasMovementOptions(ship,turn,mapPreset){return movementOptions(ship,turn,mapPreset,null,{firstLegalOnly:true}).length>0;}

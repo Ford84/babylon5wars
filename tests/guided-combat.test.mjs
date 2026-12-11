@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState,VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
-import {movementOptions,movementOptionGroup,manualTurnControls,turnOpportunityTravelLimit} from '../shared/movement-options.mjs';
+import {movementOptions,movementOptionGroup,manualTurnControls,turnOpportunityTravelLimit,requiresFinalMovementDecision} from '../shared/movement-options.mjs';
 import {validateFireDeclaration} from '../shared/fire-orders.mjs';
 import {readFileSync} from 'node:fs';
 function ready(){
@@ -103,4 +103,39 @@ test('manual turn controls respect unavailable allocations and preserve explicit
  assert.equal(turnOpportunityTravelLimit({action:{type:'turn'},remaining:1,turnDelayRemaining:3}),1);
  assert.equal(turnOpportunityTravelLimit({action:{type:'speed'},remaining:6,turnDelayRemaining:0}),6);
  assert.equal(turnOpportunityTravelLimit(one.choices[0]),0);
+});
+
+test('final ship turn after last hex uses thrust but no travel, and waits for explicit finish',()=>{
+ let s=ready();s.phase='movement';s.locks={};s.moveOrder=['p1','p2'];
+ const ship=s.ships[0];ship.speed=3;Object.assign(ship.private_state.trial.movement.state,{speed:3,remaining:3,moved:0,started:false,turnDelayRemaining:0});
+ const active=()=>s.ships[0],state=()=>active().private_state.trial.movement.state;
+ const options=()=>movementOptions(active(),s.turn,s.mapPreset,null,{compactAllocations:true});
+ s=executeBattle(s,'p1',{type:'move',action:{type:'advance',hexes:3}});
+ assert.equal(s.phase,'movement');assert.ok(!s.locks.p1);assert.equal(state().remaining,0);assert.equal(state().moved,3);
+ assert.ok(requiresFinalMovementDecision(active(),s.turn));
+ assert.equal(battleView(s,'p1').needsAction,true);
+ s=JSON.parse(JSON.stringify(s));
+ const controls=manualTurnControls(options(),state());
+ assert.ok(controls.port);assert.ok(controls.starboard);
+ const turn=controls.starboard.choices[0],before={q:active().q,r:active().r,facing:active().facing,speed:active().speed,spent:active().private_state.trial.movement.engineThrustSpent};
+ assert.equal(turnOpportunityTravelLimit(turn),0);
+ s=executeBattle(s,'p1',{type:'move',action:turn.action,advanceAfter:0});
+ assert.deepEqual([active().q,active().r,active().speed],[before.q,before.r,before.speed]);
+ assert.equal(active().facing,(before.facing+1)%6);assert.equal(state().remaining,0);assert.equal(state().moved,3);
+ assert.equal(active().private_state.trial.movement.engineThrustSpent,before.spent+turn.cost);
+ assert.ok(state().turnDelayRemaining>0);assert.equal(manualTurnControls(options(),state()).turns.length,0);
+ assert.equal(s.phase,'movement');assert.ok(!s.locks.p1);
+ s=executeBattle(s,'p1',{type:'movement-done'});
+ assert.ok(s.phase!=='movement'||s.locks.p1);assert.equal(s.ships[0].private_state.trial.movement.state.turnDelayRemaining,turn.turnDelayRemaining);
+});
+test('final travel confirmation does not make a turn legal before its carried delay is satisfied',()=>{
+ let s=ready();s.phase='movement';s.locks={};s.moveOrder=['p1','p2'];
+ const ship=s.ships[0];ship.speed=2;Object.assign(ship.private_state.trial.movement.state,{speed:2,remaining:2,moved:0,started:false,turnDelayRemaining:3,turnDelayOriginal:3,hexesSinceTurn:0});
+ s=executeBattle(s,'p1',{type:'move',action:{type:'advance',hexes:2}});
+ const a=s.ships[0],state=a.private_state.trial.movement.state;
+ assert.equal(state.remaining,0);assert.equal(state.turnDelayRemaining,1);assert.equal(s.phase,'movement');assert.ok(!s.locks.p1);
+ assert.ok(requiresFinalMovementDecision(a,s.turn));
+ assert.equal(manualTurnControls(movementOptions(a,s.turn,s.mapPreset,null,{compactAllocations:true}),state).turns.length,0);
+ assert.throws(()=>executeBattle(s,'p1',{type:'move',action:{type:'turn',direction:1,thrusters:{aft_port_thrust:1}},advanceAfter:0}),/turn delay/i);
+ s=executeBattle(s,'p1',{type:'movement-done'});assert.ok(s.phase!=='movement'||s.locks.p1);
 });
