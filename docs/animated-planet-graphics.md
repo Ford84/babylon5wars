@@ -12,12 +12,12 @@ The six original high assets and their attribution/manifest remain under public/
 
 | Planet | Target cycle (seconds) | Mixer speed for a five-second source |
 |---|---:|---:|
-| Continental | 180 | 2.778% |
-| Gas Giant | 120 | 4.167% |
-| Frozen | 240 | 2.083% |
-| Lava | 150 | 3.333% |
-| Barren | 240 | 2.083% |
-| SMAC | 180 | 2.778% |
+| Continental | 360 | 1.389% |
+| Gas Giant | 240 | 2.083% |
+| Frozen | 480 | 1.042% |
+| Lava | 300 | 1.667% |
+| Barren | 480 | 1.042% |
+| SMAC | 360 | 1.389% |
 
 The renderer computes the mixer time scale as the longest actual source clip duration divided by the approved target cycle. This avoids hard-coding a five-second duration for future replacements. An animated Standard asset or fallback uses the same policy; a static asset remains static. These are illustrative visual cycles, not physical day lengths or game mechanics. Frame throttling and the existing large-delta clamp can make playback slower under load; they do not accelerate it. No asset binary or keyframe is modified.
 
