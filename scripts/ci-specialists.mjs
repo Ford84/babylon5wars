@@ -14,6 +14,7 @@ export const SPECIALISTS=Object.freeze([
  entry('ai',/^(shared\/(?:battle-ai[^/]*|battle-passive|opponent-behaviour)\.mjs|scripts\/ai-[^/]+\.mjs|tests\/ai-[^/]+\.mjs|\.github\/workflows\/ai-integration\.yml)$/,'battle-ai ai-battle-simulation ai-journal-pagination','ai'),
  entry('planet-cracker',/^(shared\/(?:planet-cracker-[^/]+|planet-killer-[^/]+)\.mjs|shared\/ships\/vorlon\/vorlon-planet-killer-[^/]+\.mjs|ship-imports\/vorlon-planet-killer-[^/]+\/.+|src\/(?:PlanetCrackerSetup|ScenarioMapOverlay)\.jsx|scripts\/planet-cracker-browser\.mjs|tests\/(?:planet-cracker|planet-killer)-[^/]+\.test\.mjs|\.github\/workflows\/planet-cracker-stage4\.yml)$/,'planet-cracker-beam planet-cracker-battle planet-cracker-scenario-ui planet-killer-registration weapon-effects visual-size-catalogue planet-killer-stage5','planet-cracker'),
  entry('gpu-runtime',/^(scripts\/gpu-runtime-browser\.mjs|src\/ktx2-support\.js|tests\/fixtures\/gpu-runtime\..+)$/,'gpu-models','gpu-runtime'),
+ entry('animated-planets',/^(?:src\/(?:terrain-model-layer\.js|model-loaders\.js|Map3D\.jsx)|shared\/terrain-models\.mjs|public\/models\/terrain\/high\/.+|scripts\/animated-planets-browser\.mjs|tests\/fixtures\/animated-planets\..+)$/,'','animated-planets'),
  entry('fleet-comparison',/^(scripts\/stage3-fleet-performance\.mjs|tests\/fixtures\/stage3-performance\..+)$/,'','fleet-comparison'),
 ]);
 // Designer is its own module with three independent runtime checks.
