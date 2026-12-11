@@ -52,3 +52,28 @@ test('manual Shadow fighter tendril prompt leaves the flight untouched and repla
  assert.deepEqual(done.flight.fighters[0].shadowDiffuser.tendrils,[0,3]);assert.equal(done.flight.fighters[0].damage,2);
  assert.throws(()=>resolveFighterVolleys(f,{...args,shadowTendrilChoices:[2]}),/available fighter tendril/);
 });
+
+import {replayPulseAllocation} from '../shared/pulse-allocation.mjs';
+import {replayFlashAttack} from '../shared/flash-damage.mjs';
+test('pulse target then tendril journals replay each hit independently',()=>{
+ const f={...fresh(),owner_id:'p2',label:'Shadow fighters'},units=[f],states={f};
+ const stack={defenderId:'p2',eligibleIds:['f'],candidates:[{targetId:'f',direction:'forward'}]};
+ const damage={pulse:true,pulseCount:2,pulseVolleys:[9,9]},key=JSON.stringify(['f',1]);
+ const run=(assignments,shadowTendrils)=>replayPulseAllocation({stack,units,states,damage,assignments,shadowTendrils,playerId:'p2',turn:2});
+ const a=run([key],{});assert.equal(a.pending.kind,'fighterTendril');assert.equal(a.pending.actorId,'p2');assert.equal(a.states.f.fighters[0].damage,0);
+ const b=run([key],{0:'tendril:1'});assert.equal(b.pending.index,2);assert.deepEqual(b.states.f.fighters[0].shadowDiffuser.tendrils,[0,3]);
+ const c=run([key,key],{0:'tendril:1'});assert.equal(c.pending.kind,'fighterTendril');assert.deepEqual(c.pending.choices.map(x=>x.key),['damage','tendril:0']);
+ const d=run([key,key],{0:'tendril:1',1:'damage'});assert.equal(d.complete,true);assert.equal(d.states.f.fighters[0].damage,7);assert.equal(states.f.fighters[0].damage,0);
+ assert.throws(()=>run([key],{0:'tendril:'}),/Invalid Shadow fighter/);
+});
+test('Flash replay offers and persists defender tendril decisions after armour',()=>{
+ const f={...fresh(),owner_id:'p2',label:'Shadow fighters',q:4,r:6,facing:3},source={id:'a',owner_id:'p1',q:4,r:3,facing:0,public_state:{libraryId:'centauri-vorchan-v3-2e-sf'}};
+ const attack={id:'test-flash',shipId:'a',targetId:'f',mountId:'plasma_forward',hit:true};
+ const args={units:[source,f],states:{f},attack,weapon:{id:'ship-missile-F'},turn:2,missileFlash:{damage:12,origin:{q:4,r:3,facing:0}},incoming:'forward'};
+ let journal=[],r=replayFlashAttack({...args,journal});
+ for(let n=0;n<6&&!r.complete&&r.pending.type!=='fighter-tendril';n++){const p=r.pending;journal.push({type:p.type,targetId:p.targetId,value:p.choices[0]});r=replayFlashAttack({...args,journal});}
+ assert.equal(r.pending.type,'fighter-tendril');assert.equal(r.pending.actorId,'p2');
+ const prefix=[...journal,{type:r.pending.type,targetId:r.pending.targetId,value:'tendril:1'}];
+ const result=replayFlashAttack({...args,journal:prefix});
+ assert.ok(result.trace.some(t=>t.diffuserAbsorbed===3));assert.deepEqual(result.states.f.fighters[0].shadowDiffuser.tendrils,[0,3]);assert.equal(f.fighters[0].damage,0);
+});

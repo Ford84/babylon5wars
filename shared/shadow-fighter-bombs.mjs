@@ -158,3 +158,10 @@ export function finishShadowFighterDiffusers(flight,turn,choices=null){
  })};
 }
 export const hasFighterBombCarrier=h=>h?.shadow?.fighterBomb===true;
+
+// Persisted choice keys are deliberately strings: zero is a real tendril, not a falsey cancellation.
+export function fighterTendrilChoice(value){
+ if(value==='damage')return null;
+ if(value==='tendril:0'||value==='tendril:1')return Number(value.slice(8));
+ throw new RangeError('Invalid Shadow fighter tendril choice');
+}

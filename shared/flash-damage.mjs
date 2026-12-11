@@ -1,3 +1,4 @@
+import {fighterTendrilChoice} from './shadow-fighter-bombs.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {fighterShieldStrength} from './fighter-advanced-defences.mjs';
 import {isStarbase,baseBearingSections,systemDamageCapacity,chooseBaseSection} from './starbase-rules.mjs';
@@ -72,7 +73,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
  const fighter=(u,s,slot,amount,direction,collateral)=>{
   if(!amount||!fighterFlightStatus(s).activeSlots.includes(slot))return s;
   const sourceHull=hull(source),opts={slot,direction,volleys:[amount],...(damage.plasma?{plasma:true}:{}),weaponCategory:category,weaponOrigin:weaponTechnologyOrigin(weapon,sourceHull),flash:true,shieldStrength:fighterShieldStrength(u),turn,attackId:JSON.stringify([attack.id??attack.shipId,slot])};let r=resolveFighterVolleys(s,{...opts,requireShadowTendrilChoice:true});
-  if(r.requiresChoice){const value=request('fighter-tendril',u,r.choices,{collateral,slot,remaining:r.netDamage});r=resolveFighterVolleys(s,{...opts,shadowTendrilChoices:[value==='damage'?null:Number(value.slice(8))]});}
+  if(r.requiresChoice){const value=request('fighter-tendril',u,r.choices,{collateral,slot,remaining:r.netDamage});r=resolveFighterVolleys(s,{...opts,shadowTendrilChoices:[fighterTendrilChoice(value)]});}
   trace.push(...r.results.map(t=>({...t,targetId:u.id,collateral})));return r.flight;
  };
  try{

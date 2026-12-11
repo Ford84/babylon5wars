@@ -1,3 +1,4 @@
+import {fighterTendrilChoice} from './shadow-fighter-bombs.mjs';
 import {shadowPiercingClass} from './shadow-stage1.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {modernShotCard,modernShotModifiers} from './vorlon-modern-weapons.mjs';
@@ -123,7 +124,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    if(!slots.includes(slot)){pending.push({attackId:shot.id,type:'fighterSlot',choices:slots});break;}
    if(rolledDamage.piercing)throw new RangeError('Piercing mode is not supported against fighters');
    const sourceProfile=shooter.kind==='fighter-flight'?fighterFlightData(shooter.flightType):hullProfile(shooter.public_state?.libraryId??shooter.private_state?.trial?.libraryId);
-   const r=resolveFighterVolleys(flight,{slot,direction:incoming,volleys:[rolledDamage.damage],plasma:rolledDamage.plasma,matter:rolledDamage.matter,ignorePermanentArmour:rolledDamage.ignorePermanentArmour===true,armourErosion:rolledDamage.plasmaStream,shock:rolledDamage.shock===true,turn,weaponCategory:rolledDamage.weaponCategory??null,weaponOrigin:weaponTechnologyOrigin(weapon,sourceProfile),attackId:shot.id,shadowTendrilChoices:Object.hasOwn(rolled,'shadowFighterTendril')?[rolled.shadowFighterTendril==='damage'?null:Number(rolled.shadowFighterTendril.slice(8))]:null,shieldStrength:['Pulse','Sustained'].includes(shot.mode)?0:(shot.breakdown?.shield?.absorptionDisabled?0:shot.breakdown?.shield?.strength??0)});
+   const r=resolveFighterVolleys(flight,{slot,direction:incoming,volleys:[rolledDamage.damage],plasma:rolledDamage.plasma,matter:rolledDamage.matter,ignorePermanentArmour:rolledDamage.ignorePermanentArmour===true,armourErosion:rolledDamage.plasmaStream,shock:rolledDamage.shock===true,turn,weaponCategory:rolledDamage.weaponCategory??null,weaponOrigin:weaponTechnologyOrigin(weapon,sourceProfile),attackId:shot.id,shadowTendrilChoices:Object.hasOwn(rolled,'shadowFighterTendril')?[fighterTendrilChoice(rolled.shadowFighterTendril)]:null,shieldStrength:['Pulse','Sustained'].includes(shot.mode)?0:(shot.breakdown?.shield?.absorptionDisabled?0:shot.breakdown?.shield?.strength??0)});
    states[target.id]=r.flight;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.results,shipDestroyed:r.status.eliminated});continue;
   }
   if(target.kind==='shuttle'){const r=applyShuttleVolleys(target,states[target.id],rolledDamage);states[target.id]=r.state;outcomes.push({attackId:shot.id,targetId:target.id,damage:rolledDamage.damage,trace:r.trace,shipDestroyed:r.state.shipDestroyed});continue;}
