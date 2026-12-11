@@ -31,3 +31,11 @@ test('Vorlon multipliers do not apply to a non-Vorlon capacitor hull',()=>{
  assert.equal(selfRepairBudget({...hull,powerModel:'capacitor',faction:'Shadows'},c,'repair').perTurn,3);
  assert.equal(selfRepairBudget({...hull,powerModel:'capacitor',faction:'Vorlon Empire'},c,'repair').perTurn,6);
 });
+
+test('repair system rate criticals can be repaired without restoring its physical boxes',()=>{
+ const c=beginSelfRepairTurn(hull,state({repair:1}),2);c.effects.selfRepair={repair:{halvings:1}};
+ c.repairCriticals=[{id:'rate',systemId:'repair',turn:1,label:'Self-Repair Rate Halved',cost:1,paid:0}];
+ const [option]=selfRepairOptions(hull,c,2);assert.equal(option.available,1);assert.deepEqual(option.targets,[]);assert.equal(option.criticals[0].id,'rate');
+ assert.throws(()=>applySelfRepair(hull,c,2,[request('repair',1)]));
+ const n=applySelfRepair(hull,c,2,[{repairSystemId:'repair',criticalId:'rate',points:1}]);assert.equal(n.repairCriticals[0].completedTurn,2);assert.equal(n.damage.tracks.repair.marked,1);
+});
