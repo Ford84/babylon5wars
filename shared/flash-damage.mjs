@@ -71,7 +71,9 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
  };
  const fighter=(u,s,slot,amount,direction,collateral)=>{
   if(!amount||!fighterFlightStatus(s).activeSlots.includes(slot))return s;
-  const sourceHull=hull(source),r=resolveFighterVolleys(s,{slot,direction,volleys:[amount],...(damage.plasma?{plasma:true}:{}),weaponCategory:category,weaponOrigin:weaponTechnologyOrigin(weapon,sourceHull),flash:true,shieldStrength:fighterShieldStrength(u),turn,attackId:JSON.stringify([attack.id??attack.shipId,slot])});trace.push(...r.results.map(t=>({...t,targetId:u.id,collateral})));return r.flight;
+  const sourceHull=hull(source),opts={slot,direction,volleys:[amount],...(damage.plasma?{plasma:true}:{}),weaponCategory:category,weaponOrigin:weaponTechnologyOrigin(weapon,sourceHull),flash:true,shieldStrength:fighterShieldStrength(u),turn,attackId:JSON.stringify([attack.id??attack.shipId,slot])};let r=resolveFighterVolleys(s,{...opts,requireShadowTendrilChoice:true});
+  if(r.requiresChoice){const value=request('fighter-tendril',u,r.choices,{collateral,slot,remaining:r.netDamage});r=resolveFighterVolleys(s,{...opts,shadowTendrilChoices:[value==='damage'?null:Number(value.slice(8))]});}
+  trace.push(...r.results.map(t=>({...t,targetId:u.id,collateral})));return r.flight;
  };
  try{
   if(damage.raw>0)for(const u of (areaPlan?areaPlan.map(x=>units.find(y=>y.id===x.targetId)).filter(Boolean):flashRecipients(units,target)).filter(u=>recipientIds===null||recipientIds.includes(u.id))){

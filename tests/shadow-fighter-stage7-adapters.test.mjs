@@ -42,3 +42,13 @@ test('source-locked carrier and points, rejects missing arc and excess complemen
  assert.deepEqual(fighterBombCarrierIssues(h),[]);assert.deepEqual(fighterBombPurchaseCount(h,5),{count:5,points:750});assert.throws(()=>fighterBombPurchaseCount(h,7));
  h.scs.systems[1].arc.verified=false;assert.throws(()=>fighterBombPurchaseCount(h,1));
 });
+
+test('manual Shadow fighter tendril prompt leaves the flight untouched and replays exact defender choice',()=>{
+ const f=fresh(),args={slot:1,direction:'forward',volleys:[9],turn:2,requireShadowTendrilChoice:true};
+ const pending=resolveFighterVolleys(f,args);
+ assert.deepEqual(pending.choices,['damage','tendril:0','tendril:1']);assert.equal(pending.netDamage,5);
+ assert.deepEqual(f.fighters[0].shadowDiffuser.tendrils,[0,0]);assert.equal(f.fighters[0].damage,0);
+ const done=resolveFighterVolleys(f,{...args,shadowTendrilChoices:[1]});
+ assert.deepEqual(done.flight.fighters[0].shadowDiffuser.tendrils,[0,3]);assert.equal(done.flight.fighters[0].damage,2);
+ assert.throws(()=>resolveFighterVolleys(f,{...args,shadowTendrilChoices:[2]}),/available fighter tendril/);
+});

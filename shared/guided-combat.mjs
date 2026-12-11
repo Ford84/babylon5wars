@@ -188,7 +188,7 @@ export function advanceGuidedCombat(s,playerId,command,die){
     r.damage={...r.damage,...defence};
    }
    if(a.pulseStack){r.pulseBase=structuredClone(r.states);d.pulseAssignments=[];r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage});return false;}
-   if(target.kind==='fighter-flight'){const source=s.fireSnapshot.find(x=>x.id===a.shipId),sourceHull=hullProfile(source.public_state?.libraryId??source.private_state?.trial?.libraryId),mount=sourceHull?.weaponMounts.find(x=>x.id===a.mountId),weapon=mount?weaponRecord(mount.weaponId):null;const result=resolveFighterVolleys(r.states[target.id],{slot:r.selected,direction:r.incoming,volleys:[r.damage.damage],plasma:r.damage.plasma,matter:r.damage.matter,armourErosion:r.damage.plasmaStream,ignorePermanentArmour:r.damage.ignorePermanentArmour===true,shock:r.damage.shock===true,turn:s.turn,weaponCategory:r.damage.weaponCategory??null,weaponOrigin:weaponTechnologyOrigin(weapon,sourceHull),attackId:a.id,shieldStrength:['Pulse','Sustained'].includes(a.mode)?0:(a.breakdown?.shield?.absorptionDisabled?0:a.breakdown?.shield?.strength??0)});r.states[target.id]=result.flight;r.trace=result.results;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;}
+   if(target.kind==='fighter-flight')return applyGuidedFighterDamage(s);
    if(r.raking){d.subVolleys=[];r.stage='damage_result';r.actorId=source.owner_id;record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage});return false;}
    if(target.kind==='shuttle'){const result=applyShuttleVolleys(target,r.states[a.targetId],r.damage);r.states[a.targetId]=result.state;r.trace=result.trace;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;}
    return applyStandardDamage(s);
@@ -207,6 +207,14 @@ export function advanceGuidedCombat(s,playerId,command,die){
   }
   else fail('No result is waiting for acknowledgement');
  }else if(command.type==='combat-choice'){
+  if(r.stage==='fighter_tendril_choice'){
+   if(!r.candidates.includes(command.value))fail('Choose a legal fighter tendril or accept damage');
+   d.shadowFighterTendril=command.value;record(s,'fighter_tendril_chosen',{attackId:a.id,targetId:a.targetId,slot:r.selected,value:command.value});return applyGuidedFighterDamage(s);
+  }
+  if(r.stage==='pulse_tendril_choice'){
+   if(!r.candidates.includes(command.value))fail('Choose a legal pulse tendril or accept damage');
+   (d.pulseTendrils??={})[r.pulsePending.index-1]=command.value;return advancePulsePrompt(s);
+  }
   if(r.stage==='diffuser_choice'){
    if(!r.candidates.includes(command.value))fail('Choose a legal diffuser or physical damage');
    const journal=r.raking?(r.subVolleys[r.rakeIndex].diffuserJournal??=[]):(d.diffuserJournal??=[]);journal.push(command.value);
@@ -259,10 +267,10 @@ function finishEpHit(s){
 }
 function advancePulsePrompt(s){
  const r=s.resolution,d=diceFor(s),a=r.attack;
- const result=replayPulseAllocation({stack:a.pulseStack,units:s.fireSnapshot,states:r.pulseBase,damage:r.damage,assignments:d.pulseAssignments,playerId:a.pulseStack.defenderId,turn:s.turn,attackId:a.id,weaponOrigin:weaponTechnologyOrigin(weaponRecord(r.damage.weaponId),hullProfile(s.fireSnapshot.find(x=>x.id===a.shipId)?.public_state?.libraryId))});
+ const result=replayPulseAllocation({stack:a.pulseStack,units:s.fireSnapshot,states:r.pulseBase,damage:r.damage,assignments:d.pulseAssignments,shadowTendrils:d.pulseTendrils??{},playerId:a.pulseStack.defenderId,turn:s.turn,attackId:a.id,weaponOrigin:weaponTechnologyOrigin(weaponRecord(r.damage.weaponId),hullProfile(s.fireSnapshot.find(x=>x.id===a.shipId)?.public_state?.libraryId))});
  r.states=result.states;r.trace=result.trace;r.pulsePending=result.pending;
  if(result.complete){record(s,'pulse_damage_resolved',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,assignments:[...d.pulseAssignments],trace:r.trace});emit(s);return nextAttack(s);}
- r.stage='pulse_choice';r.actorId=result.pending.actorId;r.candidates=result.pending.choices.map(x=>x.key);return false;
+ r.stage=result.pending.kind==='fighterTendril'?'pulse_tendril_choice':'pulse_choice';r.actorId=result.pending.actorId;r.candidates=result.pending.choices.map(x=>x.key);return false;
 }
 // Only show the damage profile of the current revealed attack, not future orders.
 function guidedDamagePreview(s,r){
@@ -287,3 +295,5 @@ function applyStandardDamage(s){const r=s.resolution,a=r.attack,d=diceFor(s);
    record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);
  return false;
 }
+
+function applyGuidedFighterDamage(s){const r=s.resolution,a=r.attack,d=diceFor(s),target=s.fireSnapshot.find(x=>x.id===a.targetId);const source=s.fireSnapshot.find(x=>x.id===a.shipId),sourceHull=hullProfile(source.public_state?.libraryId??source.private_state?.trial?.libraryId),mount=sourceHull?.weaponMounts.find(x=>x.id===a.mountId),weapon=mount?weaponRecord(mount.weaponId):null;const result=resolveFighterVolleys(r.states[target.id],{slot:r.selected,direction:r.incoming,volleys:[r.damage.damage],plasma:r.damage.plasma,matter:r.damage.matter,armourErosion:r.damage.plasmaStream,ignorePermanentArmour:r.damage.ignorePermanentArmour===true,shock:r.damage.shock===true,turn:s.turn,weaponCategory:r.damage.weaponCategory??null,weaponOrigin:weaponTechnologyOrigin(weapon,sourceHull),attackId:a.id,requireShadowTendrilChoice:true,shadowTendrilChoices:Object.hasOwn(d,'shadowFighterTendril')?[d.shadowFighterTendril==='damage'?null:Number(d.shadowFighterTendril.slice(8))]:null,shieldStrength:['Pulse','Sustained'].includes(a.mode)?0:(a.breakdown?.shield?.absorptionDisabled?0:a.breakdown?.shield?.strength??0)});if(result.requiresChoice){r.diffuserPending=result;r.stage='fighter_tendril_choice';r.actorId=target.owner_id;r.candidates=result.choices;return false;}r.diffuserPending=null;r.actorId=source.owner_id;r.states[target.id]=result.flight;r.trace=result.results;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;}

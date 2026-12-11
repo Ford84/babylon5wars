@@ -1,4 +1,4 @@
-import {isShadowFighter,initialFighterDiffusers,absorbFighterVolley,automaticFighterTendril} from './shadow-fighter-bombs.mjs';
+import {isShadowFighter,initialFighterDiffusers,absorbFighterVolley,automaticFighterTendril,fighterDiffuserOptions} from './shadow-fighter-bombs.mjs';
 import {fighterPetalArmour} from './vorlon-fighter-petals.mjs';
 import {isVorlonAssaultFighter,individualAssaultAttack} from './vorlon-assault-fighter.mjs';
 import {fighterAdaptiveState,fighterAdaptiveHit} from './fighter-advanced-defences.mjs';
@@ -70,7 +70,7 @@ export function damageSentriFighter(flight,slot,damage){
 }
 // One selection per standard volley, or per explicitly linked group. Direction is
 // supplied by the combat geometry layer; each linked shot penetrates armour separately.
-export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null,weaponCategory=null,firstOneWeapon=false,weaponOrigin=null,armourBypass=false,ignorePermanentArmour=false,shieldStrength=0,attackId=null,flash=false,shadowTendrilChoices=null},dataOverride=null){
+export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null,weaponCategory=null,firstOneWeapon=false,weaponOrigin=null,armourBypass=false,ignorePermanentArmour=false,shieldStrength=0,attackId=null,flash=false,shadowTendrilChoices=null,requireShadowTendrilChoice=false},dataOverride=null){
  if(typeof plasma!=='boolean'||typeof matter!=='boolean'||(plasma&&matter)||typeof armourErosion!=='boolean'||(armourErosion&&!plasma))throw new RangeError('Invalid fighter damage type');
  if(typeof shock!=='boolean'||shock&&(!Number.isSafeInteger(turn)||turn<1))throw new RangeError('Invalid Shock Cannon fighter damage turn');
  if(weaponCategory!==null&&typeof weaponCategory!=='string'||typeof firstOneWeapon!=='boolean'||weaponOrigin!==null&&!['first-one','younger-race','hybrid'].includes(weaponOrigin))throw new RangeError('Invalid advanced-technology fighter damage context');
@@ -104,6 +104,8 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   const postArmour=incoming-armourApplied;
   let penetrating=postArmour,shadowAbsorption=null;
   if(isShadowFighter(data)&&postArmour>0){
+   const options=fighterDiffuserOptions(fighter,postArmour);
+   if(requireShadowTendrilChoice&&shadowTendrilChoices===null&&options.length)return {requiresChoice:true,choiceType:'fighterTendril',slot,volleyIndex,netDamage:postArmour,options,choices:['damage',...options.map(o=>'tendril:'+o.tendril)]};
    const chosen=shadowTendrilChoices===null?automaticFighterTendril(fighter,postArmour):shadowTendrilChoices[volleyIndex];
    shadowAbsorption=absorbFighterVolley(fighter,postArmour,chosen);penetrating=shadowAbsorption.remaining;
    next={...next,fighters:next.fighters.map(f=>f.slot===slot?shadowAbsorption.fighter:f)};
