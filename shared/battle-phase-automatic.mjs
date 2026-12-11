@@ -1,3 +1,4 @@
+import {surfaceLaunchOptions} from './terrain-surface.mjs';
 import {resolveWhirlpoolDrift} from './battle-hyperspace-whirlpool.mjs';
 import {moveBattleWaveforms} from './battle-hyperspace-waveforms.mjs';
 import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
@@ -90,7 +91,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
    // hangar barrier, even if it has no usable hangar. Hidden servicing or
    // losses must not cause a distinguishable automatic readiness change.
    if(s.cssInteractiveResearch===2){if(members(s).every(p=>s.locks[p])){completeTurn(s);return true;}return false;}
-   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){const o=hangarOptions(s,ship);if(!o.autonomousShuttleOperation&&!o.lossRequired&&!o.rejoinFlights?.length&&(!o.available||!o.aboard.length&&!o.recover.length&&!o.fighterAboard.length&&!o.tractorRecover?.length&&!o.fighterSupport.recover.length&&!o.fighterSupport.ammo.length&&!o.fighterSupport.pilots.length&&!o.fighterSupport.combine.length)){if(!o.available){interruptHangarOperations(s,ship);interruptFighterHangar(s,ship);}markShip(s,ship);changed=true;}}
+   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){const o=hangarOptions(s,ship);if(!surfaceLaunchOptions(s,ship.owner_id).length&&!o.autonomousShuttleOperation&&!o.lossRequired&&!o.rejoinFlights?.length&&(!o.available||!o.aboard.length&&!o.recover.length&&!o.fighterAboard.length&&!o.tractorRecover?.length&&!o.fighterSupport.recover.length&&!o.fighterSupport.ammo.length&&!o.fighterSupport.pilots.length&&!o.fighterSupport.combine.length)){if(!o.available){interruptHangarOperations(s,ship);interruptFighterHangar(s,ship);}markShip(s,ship);changed=true;}}
    if(members(s).every(p=>s.locks[p])){completeTurn(s);changed=true;}
 
   return changed;

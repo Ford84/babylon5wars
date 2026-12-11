@@ -1,3 +1,5 @@
+import {planetaryGravityTarget} from './terrain-models.mjs';
+import {resolveTerrainSurface,crashTerrainUnit,applyDebrisEntry} from './terrain-surface.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {electromagneticStormEffects} from './first-one-environment.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
@@ -49,14 +51,18 @@ function resolveStormSystemAttacks(s,ship,field,die){
  }
  return events;
 }
-export function resolveGravityAtTurnEnd(s){
+export function resolveGravityAtTurnEnd(s,die=()=>5){
  const fields=(s.scenario?.terrainHazards??[]).filter(h=>h.type==='gravity');
  const map=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard;
  const units=[...s.ships.filter(x=>alive(x,s.turn)),...activeSmallCraft(s)];
- for(const unit of units)for(const field of fields)if(field.hexes.some(p=>p.q===unit.q&&p.r===unit.r)){
+ for(const unit of units)for(const field of fields)if(!unit.terrainLanded&&(unit.private_state?.trial?!unit.private_state.trial.condition.damage.shipDestroyed:unit.status==='deployed')&&field.hexes.some(p=>p.q===unit.q&&p.r===unit.r)){
   const isShip=unit.kind!=='fighter-flight'&&unit.kind!=='shuttle',profile=terrainUnitProfile(unit),effect=resolveGravityPull({strength:field.strength,profile}),from={q:unit.q,r:unit.r};let moved=0;
-  const edgeCells=field.source?null:[...boardHexes(map)].filter(p=>!boardContains(map,advanceHex(p,field.edge)));
-  const toTarget=p=>field.source?distance(p,field.source):edgeCells.length?Math.min(...edgeCells.map(e=>distance(p,e))):Infinity;
+  const body=field.bodyId&&(s.scenario?.terrainHazards??[]).find(h=>h.id===field.bodyId&&['planet','moon'].includes(h.type));
+  // Fail closed if an attached body no longer exists in a legacy snapshot.
+  if(field.bodyId&&!body)continue;
+  const target=body?planetaryGravityTarget(map,body):field.source?{source:field.source}:{edgeCells:[...boardHexes(map)].filter(p=>!boardContains(map,advanceHex(p,field.edge)))};
+  const edgeCells=target.edgeCells??[];
+  const toTarget=p=>target.source?distance(p,target.source):edgeCells.length?Math.min(...edgeCells.map(e=>distance(p,e))):Infinity;
   while(moved<effect.strength&&toTarget(unit)>0){
    const candidates=Array.from({length:6},(_,direction)=>({direction,...advanceHex(unit,direction)})).filter(p=>toTarget(p)<toTarget(unit));
    if(!candidates.length)break;
@@ -64,10 +70,13 @@ export function resolveGravityAtTurnEnd(s){
    candidates.sort((a,b)=>Number(b.direction===heading)-Number(a.direction===heading)||Number(b.direction===facing)-Number(a.direction===facing)||a.direction-b.direction);
    unit.q=candidates[0].q;unit.r=candidates[0].r;moved++;
    if(isShip&&unit.private_state.trial.movement?.state)Object.assign(unit.private_state.trial.movement.state,{q:unit.q,r:unit.r});
-   if(field.source&&field.physicalSource===true&&unit.q===field.source.q&&unit.r===field.source.r){if(isShip)unit.private_state.trial.condition.damage.shipDestroyed=true;else if(unit.kind==='fighter-flight')unit.destroyed=true;else unit.status='destroyed';break;}
+   if(resolveTerrainSurface(s,unit,die,{forced:true}))break;
+   if(!body&&field.source&&field.physicalSource===true&&unit.q===field.source.q&&unit.r===field.source.r){crashTerrainUnit(s,unit,Math.abs(unit.speed??0),die,field.id);break;}
+   const relative=((candidates[0].direction-(unit.facing??0))%6+6)%6,incoming=relative===0?'forward':relative===3?'aft':relative<=2?'port':'starboard';for(const hazard of s.scenario?.terrainHazards??[])if(hazard.type==='debris'&&hazard.hexes.some(p=>p.q===unit.q&&p.r===unit.r))applyDebrisEntry(s,unit,hazard,incoming,die);
+   if(unit.private_state?.trial?.condition?.damage?.shipDestroyed||unit.status==='destroyed')break;
   }
   if(moved)noteDarkMatterMovement(s,unit,from,unit);
-  if(moved)record(s,'terrain_gravity_moved',{shipId:unit.id,hazardId:field.id,from,to:{q:unit.q,r:unit.r},strength:effect.strength,...(field.source?{source:field.source}:{edge:field.edge}),firstOneResistance:environmentalResistance(profile)});
+  if(moved)record(s,'terrain_gravity_moved',{shipId:unit.id,hazardId:field.id,from,to:{q:unit.q,r:unit.r},strength:effect.strength,...(body?{bodyId:body.id,...(target.source?{source:target.source}:{boardEdge:body.boardEdge})}:field.source?{source:field.source}:{edge:field.edge}),firstOneResistance:environmentalResistance(profile)});
  }
 }
 export function resolveElectromagneticStorms(s,die){

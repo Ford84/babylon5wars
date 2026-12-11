@@ -14,6 +14,7 @@
     "import:model": "node scripts/replace-model.mjs install",
     "import:ship": "node scripts/import-ship.mjs",
     "audit:scs": "node scripts/import-ship.mjs --audit",
+    "audit:ship-sizes": "node scripts/audit-visual-sizes.mjs",
     "audit:assets": "node scripts/audit-assets.mjs",
     "audit:assets:strict": "node scripts/audit-assets.mjs --strict",
     "profile:models": "node scripts/profile-models.mjs",

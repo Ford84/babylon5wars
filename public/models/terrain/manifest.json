@@ -1,0 +1,95 @@
+{
+  "assets": [
+    {
+      "path": "public/models/terrain/asteroid-field.glb.gz",
+      "sha256": "e666c16e97fff5fbbbca8592337cf96b4ee5eafc29e238538bad3fcfc3ce977e",
+      "sourceSha256": "9e5495d9ce4b3ebbdbd9d4c798c5e7d4d8f4857086f8a6a8a9ee27408c1dd529",
+      "bytes": 5243432,
+      "asset": {
+        "author": "SebastianSosnowski (https://sketchfab.com/SebastianSosnowski)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/asteroids-pack-metallic-version-eff495d9315c47dbb2777ec80bef40d8",
+        "title": "Asteroids Pack (metallic version)",
+        "modification": "Original ten asteroid meshes reused in 420 smaller instances in a centred XZ hex footprint (radius 28), varied scale and orientation."
+      }
+    },
+    {
+      "path": "public/models/terrain/planet-barren.glb.gz",
+      "sha256": "cc3c9baed4b069570e48bd6c81fe30a1dabf07c456693abf4b8d93669d7befaa",
+      "sourceSha256": "8fc304dc9195e08acb2f1012e6b08a041237b3ca0ff678882e7583affb20efb4",
+      "bytes": 3870848,
+      "asset": {
+        "author": "feivelyn (https://sketchfab.com/feivelyn)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/various-planets-73c6c24e7c40409cafc6adacd5d71ff5",
+        "title": "Various Planets",
+        "modification": "Individual planet extracted from original multi-planet scene; original textures, geometry and animation retained; recentered at origin."
+      }
+    },
+    {
+      "path": "public/models/terrain/planet-continental.glb.gz",
+      "sha256": "966b517c57c82db92f6ea2e286641517b00ea511cea186fb8d16ea9fe3512958",
+      "sourceSha256": "10e2a16cfc6143c2797c0f9c14878b7ee09e4ce25d01b39d4d4cd36dd3e3bb12",
+      "bytes": 5692832,
+      "asset": {
+        "author": "feivelyn (https://sketchfab.com/feivelyn)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/various-planets-73c6c24e7c40409cafc6adacd5d71ff5",
+        "title": "Various Planets",
+        "modification": "Individual planet extracted from original multi-planet scene; original textures, geometry and animation retained; recentered at origin."
+      }
+    },
+    {
+      "path": "public/models/terrain/planet-frozen.glb.gz",
+      "sha256": "16dd5362ebb12d258b604517dd2d1ac4f878db2bdd7095323817e101d68bfc0e",
+      "sourceSha256": "26fa6d4a35e09f17dafa7becdd25dfacd07fa6344c59789224dd2c9c6f1c0cb4",
+      "bytes": 3142687,
+      "asset": {
+        "author": "feivelyn (https://sketchfab.com/feivelyn)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/various-planets-73c6c24e7c40409cafc6adacd5d71ff5",
+        "title": "Various Planets",
+        "modification": "Individual planet extracted from original multi-planet scene; original textures, geometry and animation retained; recentered at origin."
+      }
+    },
+    {
+      "path": "public/models/terrain/planet-gas-giant.glb.gz",
+      "sha256": "e766157caa8f4a2c8d9738710d7af1f9de5523cb24300eb8a43ac72b4cce90c6",
+      "sourceSha256": "7e6067fae26a6cb13aa8eebb835f527c59786be0933280a163efb61b815fe712",
+      "bytes": 11505604,
+      "asset": {
+        "author": "feivelyn (https://sketchfab.com/feivelyn)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/various-planets-73c6c24e7c40409cafc6adacd5d71ff5",
+        "title": "Various Planets",
+        "modification": "Individual planet extracted from original multi-planet scene; original textures, geometry and animation retained; recentered at origin."
+      }
+    },
+    {
+      "path": "public/models/terrain/planet-lava.glb.gz",
+      "sha256": "26732362f5a5dca8a932c07cb92e863cbe842a4abae6ab67622aac90bd1a3daf",
+      "sourceSha256": "ca11d4dce190c2c983b11b994826ea8b1b5256c2abb490fb8893e790c5647940",
+      "bytes": 4370324,
+      "asset": {
+        "author": "feivelyn (https://sketchfab.com/feivelyn)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/various-planets-73c6c24e7c40409cafc6adacd5d71ff5",
+        "title": "Various Planets",
+        "modification": "Individual planet extracted from original multi-planet scene; original textures, geometry and animation retained; recentered at origin."
+      }
+    },
+    {
+      "path": "public/models/terrain/planet-smac.glb.gz",
+      "sha256": "47a637fda99e793fd5b06c8e5d771d8cbc81fca022adc928dc9e8ced0184a93a",
+      "sourceSha256": "f1e65fe841ff62fd7d88b8d497433897fa3c40e0a200d6a9d5248b75bc825423",
+      "bytes": 5983849,
+      "asset": {
+        "author": "feivelyn (https://sketchfab.com/feivelyn)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/various-planets-73c6c24e7c40409cafc6adacd5d71ff5",
+        "title": "Various Planets",
+        "modification": "Individual planet extracted from original multi-planet scene; original textures, geometry and animation retained; recentered at origin."
+      }
+    }
+  ]
+}

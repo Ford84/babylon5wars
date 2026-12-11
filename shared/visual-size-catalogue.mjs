@@ -81,8 +81,19 @@ export function firstOneVisualRace(record){
  if(record?.faction)return /^(?:Shadows?|Vorlon(?: Empire)?)$/i.test(record.faction);
  return /^(?:shadow|vorlon)-/i.test(record?.id??'');
 }
+// Historical manual assignments retained for approved First One sizes, installations,
+// unlinked assets and before/after audit comparisons. Conventional SCS-backed hulls
+// no longer use these categories as their primary sizing source.
 const familyGroups={
   "patrol": [
+    "minbari-rolatha",
+    "minbari-torotha",
+    "minbari-torotha-upgraded",
+    "minbari-tradana",
+    "minbari-white-star",
+    "minbari-white-star-command",
+    "minbari-white-star-scout",
+    "minbari-black-star-ii",
     "vorlon-transport",
     "earth-tethys-plasma-boat",
     "earth-tethys-missile-boat",
@@ -109,6 +120,7 @@ const familyGroups={
     "narn-shokov"
   ],
   "destroyer": [
+    "minbari-morshin",
     "centauri-tacit",
     "earth-delphi",
     "earth-warlock",
@@ -165,13 +177,6 @@ const familyGroups={
     "minbari-letann",
     "minbari-shantavi",
     "minbari-tinshara",
-    "minbari-torotha",
-    "minbari-torotha-upgraded",
-    "minbari-tradana",
-    "minbari-white-star",
-    "minbari-white-star-command",
-    "minbari-white-star-scout",
-    "minbari-black-star-ii",
     "narn-dagkar",
     "narn-dagkur",
     "narn-thentus",
@@ -180,6 +185,8 @@ const familyGroups={
     "narn-trakk"
   ],
   "lightCruiser": [
+    "minbari-troligan",
+    "minbari-trolata",
     "vorlon-light-cruiser",
     "earth-apollo",
     "earth-sagittarius",
@@ -199,6 +206,8 @@ const familyGroups={
     "narn-tnarr"
   ],
   "cruiser": [
+    "minbari-neshatan",
+    "minbari-neshati",
     "centauri-celerian",
     "centauri-sakar",
     "centauri-talvan",
@@ -223,8 +232,6 @@ const familyGroups={
     "centauri-privateer-pillum",
     "minbari-tigara",
     "minbari-leshath",
-    "minbari-rolatha",
-    "minbari-morshin",
     "narn-gsten",
     "narn-tloth",
     "narn-lkarus",
@@ -250,10 +257,6 @@ const familyGroups={
     "minbari-grey-sharlin",
     "minbari-sharaal",
     "minbari-sharzha",
-    "minbari-neshatan",
-    "minbari-neshati",
-    "minbari-trolata",
-    "minbari-troligan",
     "narn-gquan",
     "narn-glan",
     "narn-gquonth",
@@ -353,7 +356,7 @@ const familyId=id=>typeof id==='string'?id.replace(/-v[1-9]\d*(?:-[a-z0-9]+)*$/,
 const assetId=url=>typeof url==='string'?url.split('/').at(-1)?.replace(/\.glb(?:\.gz)?$|\.stl$/i,''):null;
 // Only registered parent/refit relationships imply inheritance, not shared mesh URLs.
 // A substitute mesh can be used by ships of different physical sizes.
-export function visualSizeCategory(record,{lookup=()=>null,kind}={},seen=new Set()){
+function legacyVisualSizeCategory(record,{lookup=()=>null,kind}={},seen=new Set()){
  const fighterKind=kind==='fighter'||kind==='fighter-flight'||record?.kind==='fighter-flight'||/\/models\/fighters\//.test(record?.url??record?.modelUrl??'');
  const superheavy=typeof record?.class==='string'&&/^super[- ]?heavy fighter$/i.test(record.class);
  const assaultFamily=familyId(record?.id)==='vorlon-assault-fighter';
@@ -366,7 +369,7 @@ export function visualSizeCategory(record,{lookup=()=>null,kind}={},seen=new Set
  for(const parentId of [record.customRefit?.baseId,record.historicalRefitOf,record.variantOf]){
   if(!parentId||parentId===id)continue;
   const parent=lookup(parentId);
-  if(parent){const inherited=visualSizeCategory(parent,{lookup},next);if(inherited)return inherited;}
+  if(parent){const inherited=legacyVisualSizeCategory(parent,{lookup},next);if(inherited)return inherited;}
   else if(VISUAL_HULL_FAMILIES[familyId(parentId)])return VISUAL_HULL_FAMILIES[familyId(parentId)];
  }
  const family=VISUAL_HULL_FAMILIES[familyId(id)];
@@ -378,5 +381,79 @@ export function visualSizeCategory(record,{lookup=()=>null,kind}={},seen=new Set
  // Unknown assets deliberately require review; never guess a class from a name.
  return null;
 }
-export function visualSizeFor(record,options){const category=visualSizeCategory(record,options);return category?(firstOneVisualRace(record)?FIRST_ONE_VISUAL_SIZES:STANDARD_VISUAL_SIZES)[category]:null;}
-export function visualSizeCatalogue(records,options={}){const byId=new Map(records.map(r=>[r.id,r]));const lookup=options.lookup??(id=>byId.get(id));return records.map(record=>({id:record.id,name:record.name??record.label??record.id,faction:record.faction,category:visualSizeCategory(record,{...options,lookup}),size:visualSizeFor(record,{...options,lookup})}));}
+// Upper inclusive limits: the owner-approved graduated visual conversion.
+// No physical dimension or game-rule meaning is implied by these display bands.
+export const RAMMING_VISUAL_BANDS=Object.freeze([
+ [100,20],[115,25],[140,30],[165,35],[190,40],[215,45],[235,50],[245,55],
+ [270,60],[285,65],[310,70],[335,75],[355,80],[375,85],[395,90],[420,95],
+ [449,100],[459,105],[469,110],[479,115],[489,120],[509,125],[529,130],[549,135],
+ [569,140],[589,145],[609,150],[629,155],[649,160],[669,165],[689,170],[709,175]
+].map(pair=>Object.freeze(pair)));
+export function rammingVisualPercent(rammingFactor){
+ if(!Number.isSafeInteger(rammingFactor)||rammingFactor<=0)return null;
+ return RAMMING_VISUAL_BANDS.find(([upper])=>rammingFactor<=upper)?.[1]??(175+Math.ceil((rammingFactor-709)/20)*5);
+}
+const mobileIds=['patrol','destroyer','frigate','lightCruiser','cruiser','heavyCruiser','battlecruiser','battleship','superheavy'];
+const standardMobileByPercent=new Map(mobileIds.map(id=>[STANDARD_VISUAL_SIZES[id].percent,STANDARD_VISUAL_SIZES[id]]));
+const bandSizeCache=new Map();
+function mobileVisualSize(percent,firstOne=false){
+ const standard=standardMobileByPercent.get(percent);
+ if(standard)return firstOne?FIRST_ONE_VISUAL_SIZES[standard.id]:standard;
+ const key=percent+':'+firstOne;
+ if(!bandSizeCache.has(key)){
+  const scaled=percent*(firstOne?FIRST_ONE_VISUAL_MULTIPLIER:1);
+  bandSizeCache.set(key,Object.freeze({id:'size-'+percent,label:'Visual size '+percent+'%',percent:scaled,mapSize:Number((17.5*scaled/100).toFixed(6)),previewSize:Number((35*scaled/100).toFixed(6))}));
+ }
+ return bandSizeCache.get(key);
+}
+// Explicit, base-percentage overrides (racial scaling is applied exactly once).
+// Existing approved First One family/pose sizes are preserved separately below.
+// Entries have the shape {percent: 85, reason: 'Owner-approved reference ...'}.
+export const VISUAL_SIZE_OVERRIDES=Object.freeze({});
+export function legacyVisualSizeFor(record,options){
+ const category=legacyVisualSizeCategory(record,options);
+ return category?(firstOneVisualRace(record)?FIRST_ONE_VISUAL_SIZES:STANDARD_VISUAL_SIZES)[category]:null;
+}
+function installationCategory(record,legacy){
+ if(legacy&&STANDARD_VISUAL_SIZES[legacy]?.provisional)return legacy;
+ if(record?.class==='osat')return 'satellite';
+ if(record?.sourceMechanics?.some(m=>m.id==='stationary-platform'))return 'starbase';
+ return null;
+}
+// Resolve from the original registry/SCS record only, never a damaged battle unit.
+// A variant with its own valid factor is sized independently; shared meshes do
+// not confer the donor's size. Legacy categories remain a flagged fallback.
+export function visualSizeDecision(record,options={}){
+ const legacy=legacyVisualSizeCategory(record,options);
+ // Source-backed hulls must not inherit a category merely from their borrowed
+ // geometry. Asset-only records keep their existing model category.
+ const stripMesh=r=>r?{...r,url:undefined,modelUrl:undefined}:r;
+ const sourceHull=record?.scs?.systems!=null||rammingVisualPercent(record?.rammingFactor)!==null;
+ const registered=sourceHull?legacyVisualSizeCategory(stripMesh(record),{...options,lookup:id=>stripMesh(options.lookup?.(id))}):legacy;
+ const firstOne=firstOneVisualRace(record);
+ const sizes=firstOne?FIRST_ONE_VISUAL_SIZES:STANDARD_VISUAL_SIZES;
+ const result=(size,source,needsReview=false)=>({size,source,needsReview});
+ const override=[record?.id,familyId(record?.id)].find(id=>Object.hasOwn(VISUAL_SIZE_OVERRIDES,id));
+ if(override!==undefined){
+  const {percent,reason}=VISUAL_SIZE_OVERRIDES[override];
+  if(!Number.isFinite(percent)||percent<=0||!reason)throw Error('Invalid visual size override: '+override);
+  return {...result(mobileVisualSize(percent,firstOne),'approved-override'),reason};
+ }
+ if(registered==='planetKiller')return result(sizes.planetKiller,'approved-planet-killer');
+ const installation=installationCategory(record,registered);
+ if(installation)return result(sizes[installation],'installation',true);
+ if(['fighter','superheavyFighter','shuttle'].includes(registered))return result(sizes[registered],'small-craft');
+ // Preserve the previously reviewed First One family catalogue (including asset-only
+ // Shadow ships, both petal poses and inherited variants). New unrelated First One
+ // hulls with source factors still use the universal scale and the racial multiplier.
+ if(firstOne&&registered)return result(sizes[registered],'approved-first-one');
+ const percent=rammingVisualPercent(record?.rammingFactor);
+ if(percent!==null)return result(mobileVisualSize(percent,firstOne),'ramming-factor');
+ return result(legacy?sizes[legacy]:null,legacy?'legacy-fallback':'missing-data',true);
+}
+export function visualSizeCategory(record,options){return visualSizeDecision(record,options).size?.id??null;}
+export function visualSizeFor(record,options){return visualSizeDecision(record,options).size;}
+export function visualSizeCatalogue(records,options={}){
+ const byId=new Map(records.map(r=>[r.id,r]));const lookup=options.lookup??(id=>byId.get(id));
+ return records.map(record=>{const decision=visualSizeDecision(record,{...options,lookup});return {id:record.id,name:record.name??record.label??record.id,faction:record.faction,category:decision.size?.id??null,...decision};});
+}

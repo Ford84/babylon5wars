@@ -6,6 +6,6 @@ export const SHUTTLE=Object.freeze({id:'centauri-unarmed-shuttle',thrust:4,boxes
 export const activeShuttles=s=>(s.shuttles||[]).filter(x=>x.status==='deployed'&&x.escapedTurn!==s.turn);
 export const activeFighterFlights=s=>(s.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.escapedTurn!==s.turn&&fighterFlightStatus(x).activeCount>0);
 export const activeSmallCraft=s=>[...activeShuttles(s),...activeFighterFlights(s)];
-export const currentMover=s=>s.operations?(s.unitMoveOrder||[]).map(id=>[...s.ships,...activeSmallCraft(s)].find(x=>x.id===id)).find(x=>x&&!x.withdrawn&&!s.unitLocks?.[x.id]&&tractorTargetLink(s,x.id)?.kind!=='capture'):null;
+export const currentMover=s=>s.operations?(s.unitMoveOrder||[]).map(id=>[...s.ships,...activeSmallCraft(s)].find(x=>x.id===id)).find(x=>x&&!x.withdrawn&&!x.terrainLanded&&!x.private_state?.trial?.condition?.damage?.shipDestroyed&&!s.unitLocks?.[x.id]&&tractorTargetLink(s,x.id)?.kind!=='capture'):null;
 export function shuttleCombatUnit(x){return {...x,public_state:{libraryId:x.stats?.id??SHUTTLE.id,hullClass:'shuttle',rolled:!!x.rolled},private_state:{trial:{ewAllocation:{defensive:0,offensive:{}}}}};}
 export function shuttleView(x){return {...x,public_state:{libraryId:x.stats?.id??SHUTTLE.id,hullClass:'shuttle',rolled:!!x.rolled,travelFacing:x.speed===0?null:movementHeading(x),condition:{shipDestroyed:x.status==='destroyed',commandDisabled:false},damage:{shuttleDamage:x.damage}},stats:x.stats||SHUTTLE};}

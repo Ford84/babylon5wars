@@ -1,6 +1,6 @@
 // Public scenario descriptor adapter; uses the existing revision-locked
 // terrain JSON column. No schema migration and no per-command rule switches.
-import {validateTerrainHazards} from './terrain-hazards.mjs';
+import {validateMapHazards} from './terrain-editor.mjs';
 import {validateWhirlpool,validateHyperspaceWaveforms,validateRapidsFields,validateRapidsResistance} from './hyperspace-hazards.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 export const HYPERSPACE_HAZARD_TYPES=Object.freeze(['hyperspace-whirlpool','hyperspace-waveform','hyperspace-rapids']);
@@ -9,7 +9,7 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
  if(!Array.isArray(input)||input.length>128)fail('Invalid scenario hazard list');
  const ids=new Set();
  for(const x of input){if(!x||typeof x.id!=='string'||!x.id||ids.has(x.id))fail('Invalid or duplicate scenario hazard ID');ids.add(x.id);}
- const advanced=input.filter(h=>HYPERSPACE_HAZARD_TYPES.includes(h.type)),ordinary=validateTerrainHazards(input.filter(h=>!HYPERSPACE_HAZARD_TYPES.includes(h.type))),board=MAP_PRESETS[mapPreset];
+ const advanced=input.filter(h=>HYPERSPACE_HAZARD_TYPES.includes(h.type)),ordinary=validateMapHazards(mapPreset,input.filter(h=>!HYPERSPACE_HAZARD_TYPES.includes(h.type))),board=MAP_PRESETS[mapPreset];
  if(!board)fail('Invalid scenario map');
  if(ordinary.some(h=>h.hexes.some(x=>!boardContains(board,x))||h.type==='gravity'&&h.source&&!boardContains(board,h.source)))fail('Terrain hazards must be inside the selected map');
  if(!advanced.length)return {hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false};
