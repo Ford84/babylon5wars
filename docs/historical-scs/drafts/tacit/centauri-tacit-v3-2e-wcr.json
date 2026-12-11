@@ -1,0 +1,51 @@
+{
+  "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+  "sourceReview": "Original WCR Tacit PDF page 1, actual five unembedded source font identities and positioned glyph origins compared with the registered source-derived live SVG. The original turn-cost row is a printing error; the already registered 1/2-speed correction is retained. The armour table is applied to the seven blank circles, and only active weapon diagrams/cards remain. Static text converted to actual bundled TrueType outlines at the same positions; actual game/browser visual acceptance remains pending. No registered gameplay data changed.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship name and name/counter fields",
+      "samples": [
+        "Centauri Tacit Police Cruiser",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "sections and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Point Value: 300",
+        "Service: 1820-1989"
+      ]
+    }
+  ]
+}

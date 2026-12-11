@@ -571,4 +571,82 @@ class HistoricalReconstructionTests(unittest.TestCase):
         self.assertEqual(root.find(ns+"g").get("transform"),"matrix(0 1 -1 0 0 792)")
         self.assertIn(b"translate(28.00000000 40.00000000)",data)
 
+
+class AutomaticHistoricalRecipeTests(unittest.TestCase):
+    def fixture(self):
+        import fitz
+        import hashlib
+        with fitz.open() as doc:
+            p=doc.new_page(width=612,height=792)
+            for r in ((20,100,26,106),(40,100,46,106),(430,220,436,226),(530,220,536,226),(555,240,561,246)):
+                p.draw_rect(fitz.Rect(r))
+            data=doc.tobytes()
+        digest=hashlib.sha256(data).hexdigest()
+        def track(id,rect):
+            return {'id':id,'boxes':1,'damageBoxes':[{'id':id+':1','rect':list(rect)}]}
+        common=track('structure',(20,100,26,106))
+        old=track('weapon_1',(40,100,46,106))
+        first=track('weapon_1',(430,220,436,226))
+        second=track('weapon_2',(530,220,536,226))
+        def hull(id,year,points,tracks,mounts):
+            return {'id':id,'source':{'sha256':digest,'page':1},'serviceYear':1850,'servicePeriod':{'start':year},
+                    'combatPoints':points,'scs':{'systems':tracks},'weaponMounts':mounts}
+        base=hull('base',1850,100,[common,old],[{'id':'weapon_1','weaponId':'particle-projector'}])
+        mid=hull('mid',1975,110,[common,first],[{'id':'weapon_1','weaponId':'light-particle-beam'}])
+        late=hull('late',2007,120,[common,first,second],[{'id':'weapon_1','weaponId':'light-particle-beam'},{'id':'weapon_2','weaponId':'assault-laser'}])
+        for h in (mid,late):h['historicalRefitOf']='base'
+        history={'panels':[{'year':1975,'title':'1975 Refit','rect':[410,190,490,270],'bounded':True,'includesYears':[],'pointValue':110},
+                           {'year':2007,'title':'2007 Refit','rect':[510,190,590,270],'bounded':True,'includesYears':[1975],'pointValue':120}],
+                 'ratingTables':[]}
+        return data,digest,base,mid,late,history
+
+    def test_cumulative_geometry_and_unknown_cells(self):
+        import fitz
+        data,digest,base,mid,late,history=self.fixture()
+        with fitz.open(stream=data,filetype='pdf') as doc:
+            p=doc[0]; cells=prep.audit.rectangles(p)
+            report=prep.refits.plan_historical(p,cells,base,[late,mid],digest,history)
+            other=prep.refits.plan_historical(p,cells,base,[mid,late],digest,history)
+        self.assertEqual(report,other)
+        self.assertFalse(report['registrationAllowed'])
+        self.assertEqual(report['sourceCells'],5)
+        self.assertEqual(len(report['unassignedSourceCells']),1)
+        a,b,c=report['configurations']
+        self.assertEqual([v['year'] for v in (a,b,c)],[1850,1975,2007])
+        self.assertEqual(c['printedDependencies'],[1975,2007])
+        self.assertEqual(c['retainedMountIds'],['weapon_1'])
+        self.assertEqual([v['geometry']['matchedCells'] for v in (a,b,c)],[2,2,3])
+        self.assertEqual([v['geometry']['proposedRemovedCells'] for v in (a,b,c)],[2,2,1])
+        self.assertEqual(a['panelActions'][0]['action'],'erase-candidate')
+        # A full inactive 2007 panel would erase an unassigned square.
+        self.assertEqual(a['panelActions'][1]['action'],'review')
+        self.assertTrue(a['blockedRegions'])
+        self.assertTrue(all(v['candidateRecipe']['candidateOnly'] for v in (a,b,c)))
+        self.assertTrue(all(v['candidateRecipe']['expectedUnassignedSourceSquares']==1 for v in (a,b,c)))
+
+    def test_missing_geometry_and_source_mismatch_fail_closed(self):
+        import copy
+        import fitz
+        data,digest,base,mid,late,history=self.fixture()
+        broken=copy.deepcopy(mid)
+        broken['scs']['systems'][1]['damageBoxes'][0]['rect']=[100,400,106,406]
+        with fitz.open(stream=data,filetype='pdf') as doc:
+            p=doc[0]; cells=prep.audit.rectangles(p)
+            report=prep.refits.plan_historical(p,cells,base,[broken,late],digest,history)
+            self.assertTrue(report['configurations'][1]['geometry']['unmatched'])
+            self.assertTrue(all(not v['candidateRecipe']['erase'] for v in report['configurations']))
+            with self.assertRaisesRegex(ValueError,'Source identity mismatch'):
+                prep.refits.plan_historical(p,cells,base,[mid,late],'0'*64,history)
+            missing=prep.refits.plan_historical(p,cells,base,[late],digest,history)
+            self.assertTrue(any('no supplied registered configuration' in s for s in missing['configurations'][1]['reviewItems']))
+
+    def test_automatic_recipe_cannot_be_rendered_without_review(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('historical_converter',Path(__file__).with_name('import-scs.py'))
+        converter=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(converter)
+        with self.assertRaisesRegex(ValueError,'requires source and layout review'):
+            converter.reconstruct_bytes(b'',{},{},{'candidateOnly':True})
+
+
 if __name__=='__main__':unittest.main()

@@ -112,11 +112,11 @@ def panels(items,drawings):
         frame=max(choices,key=lambda f:f.y1) if choices else None
         end=min([frame.y1 if frame else 780]+[q['rect'][1] for q in headers if abs(q['rect'][0]-r.x0)<2 and q['rect'][1]>r.y1])
         region=fitz.Rect(r.x0,r.y0,r.x1,end);body=[t for t in in_region(items,region) if t['baseline']>=r.y1-1 and t not in h['headerText']]
-        title=h['title']['text'];year=DATED.match(title);head=' '.join(t['text'] for t in items if inside(t['rect'],r,3.5));includes=re.findall(r'(?i)includes\s+('+YEAR+r')\s*refit',head)
+        title=h['title']['text'];year=DATED.match(title);head=' '.join(t['text'] for t in items if inside(t['rect'],r,3.5));includes=re.findall(r'(?i)includes\s+('+YEAR+r')\s*refit',head+' '+' '.join(t['text'] for t in body))
         points=[(int(m[1]),t) for t in body if (m:=re.fullmatch(r'Point Value:\s*(\d+)',t['text'],re.I))]
         service=[(int(m[1]),t) for t in body if (m:=re.fullmatch(r'In[- ]Service Date:\s*('+YEAR+r')',t['text'],re.I))]
         ops=replacements(body)
-        result.append({'title':title,'year':int(year[1]) if year else None,'includesYears':[int(v) for v in includes],'pointValue':points[0][0] if len(points)==1 else None,'pointEvidence':[t for _,t in points],'serviceYear':service[0][0] if len(service)==1 else None,'rect':list(region),'bounded':frame is not None,'headerEvidence':h['headerText'],'instructions':ops,'positionedText':body,'verified':False})
+        result.append({'title':title,'year':int(year[1]) if year else None,'includesYears':sorted(set(int(v) for v in includes)),'pointValue':points[0][0] if len(points)==1 else None,'pointEvidence':[t for _,t in points],'serviceYear':service[0][0] if len(service)==1 else None,'rect':list(region),'bounded':frame is not None,'headerEvidence':h['headerText'],'instructions':ops,'positionedText':body,'verified':False})
     return sorted(result,key=lambda p:(p['year'] is None,p['year'] or 0,p['rect'][1]))
 
 
@@ -173,3 +173,248 @@ def base_text(page,report):
     regions=[p['rect'] for p in report['panels'] if p['bounded']]
     if not regions:return page.get_text()
     return '\n'.join(''.join(s['text'] for s in l['spans'] if not any(inside(s['bbox'],r) for r in regions)) for b in page.get_text('dict')['blocks'] for l in b.get('lines',[]))
+
+# Automatic, source-bound recipe proposals. The candidate is deliberately not
+# accepted by the renderer until a human has resolved the remaining artwork.
+def plan_historical(page, cells, base, targets, digest, history=None):
+    import math
+
+    def require(ok, message):
+        if not ok:
+            raise ValueError(message)
+
+    def rect(v):
+        require(isinstance(v, (list, tuple)) and len(v) == 4 and all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) for x in v), 'Invalid geometry')
+        x, y, X, Y = v
+        require(0 <= x < X <= 612 and 0 <= y < Y <= 792, 'Geometry outside source page')
+        return tuple(v)
+
+    def year(h):
+        return h.get('servicePeriod', {}).get('start', h.get('serviceYear'))
+
+    def contains(a, b, tol=0):
+        return a[0]-tol <= b[0] and a[1]-tol <= b[1] and a[2]+tol >= b[2] and a[3]+tol >= b[3]
+
+    def overlaps(a, b):
+        return max(a[0], b[0]) < min(a[2], b[2]) and max(a[1], b[1]) < min(a[3], b[3])
+
+    def bounds(rs, pad=0):
+        return (max(0, min(r[0] for r in rs)-pad), max(0, min(r[1] for r in rs)-pad),
+                min(612, max(r[2] for r in rs)+pad), min(792, max(r[3] for r in rs)+pad))
+
+    def norm(s):
+        return ' '.join({'lt':'light', 'hvy':'heavy'}.get(w,w) for w in re.findall(r'[a-z0-9]+', s.lower()))
+
+    require(re.fullmatch(r'[0-9a-f]{64}', digest or ''), 'Invalid source digest')
+    require(tuple(page.rect) == (0, 0, 612, 792) and page.rotation == 0, 'Non-standard SCS page')
+    require(not base.get('historicalRefitOf'), 'Expected original base record')
+    require(all(isinstance(year(h), int) and not isinstance(year(h), bool) for h in [base]+list(targets)), 'Missing effective service year')
+    records = [base] + sorted(targets, key=year)
+    require(len({h['id'] for h in records}) == len(records), 'Duplicate configuration ID')
+    require([year(h) for h in records] == sorted(set(year(h) for h in records)), 'Non-unique or out-of-order service years')
+    for h in records:
+        require(h.get('source', {}).get('sha256') == digest and h['source'].get('page') == 1, 'Source identity mismatch: '+h['id'])
+        require(h is base or h.get('historicalRefitOf') == base['id'], 'Refit not linked to original base: '+h['id'])
+        require(isinstance(h.get('combatPoints'), int), 'Missing registered point value')
+    source = sorted(set(rect(c) for c in cells))
+    require(source, 'No source vector cells')
+    items = positioned(page)
+    drawings = page.get_drawings()
+    history = history if history is not None else analyse(page, drawings, source)
+    panels = history.get('panels', [])
+    tables = history.get('ratingTables', [])
+    by_year = defaultdict(list)
+    for p in panels:
+        if p.get('year') is not None:
+            by_year[p['year']].append(p)
+
+    def dependencies(y):
+        included, visiting, issues = set(), set(), []
+        def visit(v):
+            if v in visiting:
+                issues.append('Cyclic printed dependency: '+str(v)); return
+            if v in included: return
+            if len(by_year[v]) != 1:
+                issues.append('Missing or ambiguous printed refit panel: '+str(v)); return
+            visiting.add(v)
+            for earlier in by_year[v][0].get('includesYears', []):
+                if not isinstance(earlier, int) or earlier >= v:
+                    issues.append('Invalid printed dependency: '+str(earlier)); continue
+                visit(earlier)
+            visiting.remove(v)
+            included.add(v)
+        if y != year(base): visit(y)
+        return sorted(included), issues
+
+    # Reused mount numbers are not track identities; source geometry is.
+    indexed, known = {}, set()
+    for h in records:
+        mounts = {m['id']:m for m in h.get('weaponMounts', [])}
+        systems = list(h['scs']['systems'])
+        for key, tracks in h.get('smallCraftDamageTracks', {}).items():
+            if key != 'ordinaryShuttles': continue  # other track layouts require review
+            for i, track in enumerate(tracks):
+                systems.append({'id':key+':'+str(i+1), 'kind':'shuttle', 'boxes':len(track), 'damageBoxes':track})
+        require(len({s['id'] for s in systems}) == len(systems), 'Duplicate system ID')
+        active, track_map, problems = set(), [], []
+        for s in systems:
+            boxes = s.get('damageBoxes', [])
+            require(len(boxes) == s.get('boxes') and boxes, 'Incomplete registered track: '+s['id'])
+            indices = []
+            for b in boxes:
+                r = rect(b['rect'])
+                match = [i for i,c in enumerate(source) if max(abs(x-z) for x,z in zip(r,c)) <= .35]
+                if len(match) != 1 or match[0] in active:
+                    problems.append({'system':s['id'], 'cell':b.get('id'), 'rect':list(r), 'matches':match})
+                    continue
+                indices.append(match[0]); active.add(match[0])
+            track_map.append({'id':s['id'], 'kind':s.get('kind'), 'section':s.get('section'), 'armour':s.get('armour'),
+                              'iconValue':s.get('iconValue'), 'weapon':mounts.get(s['id']), 'sourceCells':sorted(indices), 'expectedCells':len(boxes)})
+        indexed[h['id']] = (active, track_map, problems)
+        known.update(active)
+    unknown = set(range(len(source))) - known
+    geometry_complete = not any(v[2] for v in indexed.values())
+    known_types = sorted({m['weaponId'] for h in records for m in h.get('weaponMounts', [])})
+    headings = {w:[t for t in items if norm(t['text']) == norm(w)] for w in known_types}
+    card_frames = frames(drawings)
+    card_regions = {}
+    for w in known_types:
+        choices = []
+        for frame in card_frames:
+            box = tuple(frame)
+            if not any(contains(box, t['rect'], .8) for t in headings[w]): continue
+            if any(contains(box, t['rect'], .8) for other in known_types if other != w for t in headings[other]): continue
+            row = [t['text'] for t in items if contains(box, t['rect'], .8)]
+            if any(re.match(r'^Damage\s*:', t, re.I) for t in row) and any(re.match(r'^Rate of Fire\s*:', t, re.I) for t in row):
+                choices.append(box)
+        minimal = [a for a in set(choices) if not any(a != b and contains(a,b) for b in choices)]
+        card_regions[w] = list(minimal[0]) if len(minimal) == 1 else None
+
+    # Same-width digits can retain their original glyph origins. A full service
+    # range, resized labels and unknown fonts remain explicit review items.
+    def numeric_edit(pattern, old, new):
+        if old == new: return None
+        hits = []
+        for block in page.get_text('rawdict')['blocks']:
+            for line in block.get('lines', []):
+                cs = [(c,s) for s in line['spans'] for c in s.get('chars', [])]
+                t = ''.join(c['c'] for c,s in cs)
+                m = re.fullmatch(pattern, t.strip())
+                if not m or int(m[1]) != old or any(contains(p['rect'],line['bbox'],1) for p in panels): continue
+                n = len(m[1]); digits = [v for v in cs if v[0]['c'].strip()][-n:]
+                if len(str(new)) != n or ''.join(c['c'] for c,s in digits) != m[1]: continue
+                if any(norm(s['font']) not in ('city medium','city') for c,s in digits): continue
+                size = digits[0][1]['size']; y = digits[0][0]['origin'][1]
+                if any(abs(s['size']-size) > .001 or abs(c['origin'][1]-y) > .001 for c,s in digits): continue
+                r = bounds([tuple(c['bbox']) for c,s in digits], .1)
+                hits.append({'rect':list(r), 'text':str(new), 'x':[c['origin'][0] for c,s in digits], 'y':y, 'size':size, 'font':'City', 'evidence':'Original positioned numeric field: '+t.strip()})
+        return hits[0] if len(hits) == 1 else None
+
+    # Explicit source vocabulary; no fuzzy selection of a neighbouring system.
+    rating_aliases = {'retro thrust':['forward_port_thrust','forward_starboard_thrust'],
+        'main thrust':['aft_port_thrust','aft_centre_thrust','aft_center_thrust','aft_starboard_thrust'],
+        'center main thrust':['aft_centre_thrust','aft_center_thrust'], 'centre main thrust':['aft_centre_thrust','aft_center_thrust'],
+        'port strb main thrust':['aft_port_thrust','aft_starboard_thrust'], 'port stb main thrust':['aft_port_thrust','aft_starboard_thrust'],
+        'port stb thrust':['port_thrust','starboard_thrust'], 'port strb thrust':['port_thrust','starboard_thrust'],
+        'jump drive':['jump_aft','jump_drive'], 'jump engine':['jump_aft','jump_drive']}
+    result = []
+    for index,h in enumerate(records):
+        active, tracks, problems = indexed[h['id']]
+        before, prior_tracks, _ = indexed[records[max(0,index-1)]['id']]
+        inactive = known-active
+        chain, issues = dependencies(year(h))
+        if any(y not in {year(v) for v in records} for y in chain): issues.append('An included refit has no supplied registered configuration')
+        if index and len(by_year[year(h)]) == 1 and by_year[year(h)][0].get('pointValue') != h['combatPoints']:
+            issues.append('Printed refit points missing or differ from registered points')
+        if not geometry_complete: issues.append('At least one family record has missing, ambiguous or reused source cells; all automatic erases withheld')
+        if unknown: issues.append('Unassigned source squares require ownership review; preserved')
+        if any(k != 'ordinaryShuttles' for k in h.get('smallCraftDamageTracks', {})):
+            issues.append('Additional small-craft track layouts require separate review')
+        edits, labels, panel_actions, blocked = [], [], [], []
+
+        def propose(r, evidence, kind):
+            r = rect(r)
+            touched = {i for i,c in enumerate(source) if overlaps(r,c)}
+            if (not geometry_complete or touched & (active|unknown) or any(not contains(r,source[i],.01) for i in touched)
+                    or any(overlaps(r,e['rect']) for e in edits)):
+                blocked.append({'kind':kind,'rect':list(r),'evidence':evidence,'reason':'Geometry conflict or unverified family ownership'})
+                return False
+            edits.append({'rect':list(r),'evidence':evidence,'kind':kind})
+            return True
+
+        for p in panels:
+            r = rect(p['rect']); pc = {i for i,c in enumerate(source) if contains(r,c,.35)}
+            used = pc & active
+            selected = p.get('year') in chain
+            action = {'year':p.get('year'),'rect':list(r),'activeCells':len(used),'sourceCells':len(pc),
+                      'included':selected,'bounded':p.get('bounded',False),'instructions':p.get('instructions',[]),'action':'review'}
+            if p.get('year') is None or not p.get('bounded'):
+                issues.append('Undated or unbounded refit panel requires manual isolation')
+            elif not selected and used:
+                issues.append('Active cells in a panel outside the explicit dependency chain: '+str(p['year']))
+            elif not selected and not used and p['year'] != year(base):
+                if propose(r,'Inactive printed refit panel: '+p['title'],'inactive-panel'): action['action']='erase-candidate'
+            elif selected:
+                action['action']='retain-active-diagram'
+                action['instructionTextRegions']=[t['rect'] for t in p.get('headerEvidence',[])] + [t['rect'] for op in p.get('instructions',[]) for t in op.get('evidence',[])]
+                action['pointTextRegions']=[t['rect'] for t in p.get('pointEvidence',[])]
+            panel_actions.append(action)
+        # Damage-only envelope: icon, mount number, arc and obscured hull fill
+        # must be extended/restored during review.
+        for _, family_tracks, _ in indexed.values():
+            for tr in family_tracks:
+                ids=set(tr['sourceCells'])
+                if not ids or not ids <= inactive: continue
+                remaining=[source[i] for i in sorted(ids) if not any(contains(e['rect'],source[i],.01) for e in edits)]
+                if remaining: propose(bounds(remaining,.25),'Inactive source track '+tr['id'],'damage-track-only')
+        wanted = {m['weaponId'] for m in h.get('weaponMounts', [])}
+        card_actions = []
+        for w in known_types:
+            box = card_regions[w]
+            action = {'weaponId':w,'active':w in wanted,'headingEvidence':headings[w],'cardRect':box,'action':'retain' if w in wanted else 'review-remove'}
+            if w not in wanted and box and propose(box,'Inactive printed weapon card: '+w,'weapon-card'): action['action']='erase-candidate'
+            card_actions.append(action)
+        num = [numeric_edit(r'In[- ]Service(?: Date)?:\s*(\d+)',year(base),year(h)),numeric_edit(r'Point Value:\s*(\d+)',base['combatPoints'],h['combatPoints'])]
+        num = [v for v in num if v]
+        if num:
+            regions = [tuple(v['rect']) for v in num]
+            if len(regions)==2 and overlaps(*regions): regions=[bounds(regions)]
+            for r in regions:
+                if propose(r,'Replace source service/point digits at their original origins','numeric-field'):
+                    labels.extend(v for v in num if contains(r,v['rect'],.001))
+        ratings = []
+        mounts = {m['id']:m for m in h.get('weaponMounts',[])}
+        for t in tables:
+            for row in t.get('rows',[]):
+                name=norm(row['label']); entry=row.get('valuesByYear',{}).get(str(year(h)))
+                if row['kind']=='sensor-rating':
+                    candidates=[tr for tr in tracks if tr['id']=='sensors']
+                    values=[h.get('sensorStrength')]
+                else:
+                    aliases=rating_aliases.get(name,[])
+                    candidates=[tr for tr in tracks if tr['id'] in aliases or norm(tr['id'])==name or (tr['id'] in mounts and norm(mounts[tr['id']]['weaponId'])==name)]
+                    values=[tr['armour'] for tr in candidates]
+                matched=bool(entry and candidates and values and all(v==entry['value'] for v in values))
+                ratings.append({'printedRow':row,'tableRect':t['rect'],'selectedEvidence':entry,
+                    'targetSystems':[tr['id'] for tr in candidates],'registeredValues':values,
+                    'status':'value-match-position-review' if matched else 'unresolved-value-or-system','labelPosition':None})
+        removed = {i for i,c in enumerate(source) if any(contains(e['rect'],c,.01) for e in edits)}
+        previous_mounts = {m['id']:m for m in records[max(0,index-1)].get('weaponMounts',[])}
+        changes = [{'id':k,'before':previous_mounts.get(k),'after':mounts.get(k)} for k in sorted(previous_mounts.keys()|mounts.keys()) if previous_mounts.get(k)!=mounts.get(k)]
+        retained_mounts = sorted(k for k in mounts.keys()&previous_mounts.keys() if mounts[k]==previous_mounts[k])
+        review = issues + ['Verify full retired icon, arc and number regions and restore any obscured hull paths.',
+            'Review active-panel headings, recognition key, card layout and hit-chart alternatives.',
+            'Place dated rating glyphs using original font and geometry; verify full service period and points.',
+            'Render static/live art and independently review before issuing approval fingerprints.']
+        result.append({'id':h['id'],'year':year(h),'previousId':records[max(0,index-1)]['id'], 'printedDependencies':chain,
+            'geometry':{'registeredCells':sum(t['expectedCells'] for t in tracks),'matchedCells':len(active),'unmatched':problems,
+                'inactiveKnownCells':len(inactive),'proposedRemovedCells':len(inactive&removed),'unassignedSourceCells':len(unknown),
+                'introducedSincePrevious':len(active-before),'retiredSincePrevious':len(before-active)},
+            'activeTracks':tracks,'mountChanges':changes,'retainedMountIds':retained_mounts,'panelActions':panel_actions,
+            'weaponCards':card_actions,'ratingCandidates':ratings,'blockedRegions':blocked,'reviewItems':review,
+            'candidateRecipe':{'candidateOnly':True,'sourceSha256':digest,'baseId':base['id'],'targetId':h['id'],
+                'year':year(h),'points':h['combatPoints'],'erase':edits,'copy':[],'labels':labels,
+                'expectedUnassignedSourceSquares':len(source)-len(removed)-len(active)}})
+    return {'status':'unreviewed-automatic-candidates','sourceSha256':digest,'baseId':base['id'],
+        'sourceCells':len(source),'unassignedSourceCells':[list(source[i]) for i in sorted(unknown)],
+        'registrationAllowed':False,'configurations':result}

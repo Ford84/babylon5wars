@@ -1,21 +1,18 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="612" height="792" viewBox="0 0 612 792">
-<defs><clipPath id="tacit-base" clipPathUnits="userSpaceOnUse"><path d="M0 0H612V792H0ZM387 157H498V225H387ZM215.5 91H296V113H215.5ZM17.1 758.5H104.4V776H17.1ZM503.7 195.8H594.8V255.3H503.7ZM496.5 568H595V760.5H496.5Z" clip-rule="evenodd" fill-rule="evenodd"/></clipPath></defs>
-<rect width="612" height="792" fill="#ffffff"/>
-<g clip-path="url(#tacit-base)">
 <g ns1:groupmode="layer" ns1:label="Layer 1">
 <g ns1:groupmode="layer" ns1:label="Layer 1">
 <path transform="matrix(1,0,0,-1,0,792)" d="M593.6777 32.5V222.75H497.9131V32.5H593.6777Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width=".9418" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M593.6777 32.5V222.75H497.9131V32.5H593.6777Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M593.2646 207.5V222.75H497.5V207.5H593.2646Z" fill="#231f20" />
-
-
-
-
-
-
-
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-199.5" x="500.3926 503.6326 506.7241 508.4116 511.7866 513.61587 515.44509 518.68447 521.77597 523.46347 526.83847 529.7882 531.334 533.1632 536.8217 540.4802">Point Value: 325</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="City" font-weight="500"><tspan y="-193.5" x="500.3926 503.64463 504.76664 506.39265 509.89064 512.51266 515.38668 516.88668 519.63467 522.13668 524.75869 526.38467 529.2646 532.0126 534.2626 535.88858 537.38858 539.89059 541.39059 544.0126 545.63858 548.63858 550.88858 553.63656 555.01058 557.63259 560.1346 561.76058 564.50857 566.75857 569.26058 570.88656 574.13858 575.7645 578.5125 581.5125 584.38656 586.0125">1. Replace Particle Projectors 2 and 3</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="City" font-weight="500"><tspan y="-187.5" x="500.3926 502.01863 503.64463 505.27064 506.89665 510.89866 512.3987 514.02468 517.02468 518.65066 521.52468 523.15066 524.7766 527.656 530.404 532.654 534.27999 535.77999 538.282 539.782 542.404 544.02999 547.402 550.024 552.772 557.272 559.774 561.39999 564.652 565.774 567.39999 570.652 572.27798 575.02597 578.02597 580.89999 582.52597">    with Lt Particle Beams 2, 3 and 4</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="City" font-weight="500"><tspan y="-181.5" x="500.3926 503.64463 504.76664 506.39265 509.89064 512.51266 515.38668 516.88668 519.63467 522.13668 524.75869 526.38467 529.2646 532.0126 534.2626 535.88858 537.38858 539.89059 541.39059 544.0126 545.63858 548.63858 550.88858 553.63656 555.01058 557.63259 560.1346 561.76058 564.50857 566.75857 569.26058 570.88656 574.13858 575.7645 578.5125 581.5125 584.38656 586.0125">2. Replace Particle Projectors 4 and 5</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="City" font-weight="500"><tspan y="-175.5" x="500.3926 502.01863 503.64463 505.27064 506.89665 510.89866 512.3987 514.02468 517.02468 518.65066 521.52468 523.15066 524.7766 527.656 530.404 532.654 534.27999 535.77999 538.282 539.782 542.404 544.02999 547.402 550.024 552.772 557.272 559.774 561.39999 564.652 565.774 567.39999 570.652 572.27798 575.02597 578.02597 580.89999 582.52597">    with Lt Particle Beams 5, 6 and 7</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12.9994" font-family="City" font-weight="500"><tspan y="-210.3438" x="518.085">1</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12.9994" font-family="City" font-weight="500"><tspan y="-210.3438" x="525.1309 532.1766 539.2222">990</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12.9994" font-family="City" font-weight="500"><tspan y="-210.3438" x="546.2686 549.79147 557.3701 563.05087 566.57369 569.82357"> Refit</tspan></text>
 </g>
 </g>
 <g ns1:groupmode="layer" ns1:label="Layer 1">
@@ -456,12 +453,12 @@
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-662.25" x="301.5 306.747 310.86903 313.11903 315.36903 317.808 322.308 326.43003 330.183 332.622 334.683 337.122 342 348.003 352.88099 355.31999 360.00898 364.50898 367.88398 372.38398 376.13697">Roll Cost: 2+2 Thrust</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="13" font-family="City" font-weight="500"><tspan y="-712.25" x="216 222.773 229.273 236.04599 242.54599">SPECS</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-702.25" x="216 220.5 222.75 226.872 230.625 234.378 236.43901 238.878 244.125 248.058 252.18 254.61899 259.119 263.241 269.991 274.113 278.23503 280.674 283.113 287.991 291.744">Class: Hvy Combat Vsl</tspan></text>
-
-
-
-
-
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-692.25" x="216 218.439 222.939 225.37799 230.06699 233.99999 237.37499 241.30799 243.55799 247.31099 251.24399 253.305 255.74399 260.62199">In Service: 18</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-692.25" x="265.49998">2</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-692.25" x="270.37797">0</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-682.25" x="216 220.5 224.622 226.872 231.372 233.81099 236.24999 241.12799 245.24999 247.49999 251.99999 255.93299 257.994">Point Value: </tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-682.25" x="260.43299">3</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-682.25" x="265.31098 270.18898">00</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-672.25" x="216 221.247 225.36899 232.11899 238.86899 241.11899 245.61899 249.93">Ramming </tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-672.25" x="252.36899 257.24699 261.369 263.619 268.119">Value</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-672.25" x="272.052 274.113 276.552">: 1</tspan></text>
@@ -773,7 +770,7 @@
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="7.5937" font-family="City" font-weight="500"><tspan y="-72.179" x="42.75 47.177129 50.655046 54.451894 58.089277 61.567193">Hangar</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="7.5937" font-family="City" font-weight="500"><tspan y="-54.5" x="42.75 46.706319 50.184236 53.350809 55.4087 57.307126 60.473699 63.951616 65.85004 67.90793 71.54531 75.023227 78.1898 81.50824">Tactical Laser</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="7.5937" font-family="City" font-weight="500"><tspan y="-38" x="42.75 46.54685 50.024766 52.872404 54.930295 56.82872 59.995294 61.89372 65.212169 67.27006 71.06691 73.91455 77.39246 79.131427 82.44987 85.61644 87.67433 91.152248">Particle Projector</tspan></text>
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="7.5937" font-family="City" font-weight="500"><tspan y="-23.5" x="42.75 46.387384 48.445276 50.503168 54.300016 57.77793 60.62557 62.68346 64.58189 67.74846 69.64688 72.965328 75.02322 79.29088 82.60932 86.087238">Lt Particle Beam</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="10.125" font-family="City" font-weight="500"><tspan y="-153.5" x="20.25 22.993876 28.056376 33.544126 39.87225 42.616125 48.518999 53.79412 58.85662 64.34437 69.832118 76.16024 78.90411 84.17924 86.92311 92.41086">ICON RECOGNITION</tspan></text>
 <path transform="matrix(1,0,0,-1,0,823)" d="M33.7033 155.4353C35.1947 155.4353 36.4035 156.6441 36.4035 158.1351V164.2104C36.4035 165.7015 35.1947 166.9104 33.7033 166.9104H26.9533C25.4622 166.9104 24.2534 165.7015 24.2534 164.2104V158.1351C24.2534 156.6441 25.4622 155.4353 26.9533 155.4353H33.7033Z" fill="#939598" />
 <path transform="matrix(1,0,0,-1,0,823)" stroke-width=".225" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M33.7033 155.4353C35.1947 155.4353 36.4035 156.6441 36.4035 158.1351V164.2104C36.4035 165.7015 35.1947 166.9104 33.7033 166.9104H26.9533C25.4622 166.9104 24.2534 165.7015 24.2534 164.2104V158.1351C24.2534 156.6441 25.4622 155.4353 26.9533 155.4353H33.7033Z" />
@@ -1022,15 +1019,15 @@
 <path transform="matrix(1,0,0,-1,-4.0000154,675)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M597.9375 420.75V479.25H508.5V420.75H597.9375Z" />
 <path transform="matrix(1,0,0,-1,-4.0000154,675)" d="M583.8746 460.6876 588.9371 465.7501 593.9996 460.6876 588.9371 455.6251 583.8746 460.6876Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,-4.0000154,675)" stroke-width="1.125" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M583.8746 460.6876 588.9371 465.7501 593.9996 460.6876 588.9371 455.6251 583.8746 460.6876Z" />
-
-
-
-
-
-
-
-
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="6.75" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-575.6885" x="583.686">1</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="10" font-family="City" font-weight="500"><tspan y="-587.2498" x="508.9996 513.7896 516.49966 519.20968 524.20968 528.7897 532.5397 535.2497 537.7497 541.9197 544.4197 548.7897 551.4997 557.1197 561.4897 566.0697">Lt Particle Beam</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-580.4998" x="508.9996 512.37466 514.06216 517.1536 519.9684 522.78317 524.3289 526.15817 529.53317 532.62466 535.1559 536.9851 538.6726 541.48739 543.17489">Class: Particle</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-573.7498" x="508.9996 514.06216 517.1536 520.3869 523.3367 526.1514 527.6972 529.5264 533.04318 534.8724 537.96389 541.33889 544.57217 547.66366 550.1949">Modes: Standard</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-566.9998" x="508.9996 512.7931 515.8846 520.9471 524.0386 527.27188 530.2216 531.7674 533.5966 537.2551 540.4884 544.1469 547.8054 552.3077">Damage: 1d10+4</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-560.2498" x="508.9996 512.9349 516.02639 519.40139 522.63467 525.5844 527.41366 530.78866 533.7384 537.1134 540.2049 541.8924 543.7216 546.8131 548.3589 550.1881 552.43588 556.09439 557.9236 561.15689 564.1066 566.6379 568.4671 571.8421 574.7919">Range Penalty: -2 per hex</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-553.4998" x="508.9996 512.0911 513.7786 516.3099 519.25967 521.08889 524.46389 527.55538 530.93038 532.7596 535.29086 538.3823 540.0698 541.6156 543.4448 547.9471 551.6056 553.9951 558.4974 562.1559 564.5454 569.04769">Fire Control: +3/+3/+3</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-546.7498" x="508.9996 510.82887 514.20388 516.0331 518.98287 521.5141 524.32888 527.2786 530.5119 532.3411 534.17037 538.1056 541.1971 543.0263 544.7138 548.0888 551.3221 552.86788 554.6971 556.9448">Intercept Rating: -2</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-539.9998" x="508.9996 512.9349 516.02639 517.8556 520.80538 522.6346 525.7261 527.5553 529.3845 532.476 534.1635 536.69479 539.64456 541.1903 543.01956 546.67807 548.50729 551.74057 554.6903 557.22158 559.0508 560.88 564.255 566.78628">Rate of Fire: 1 per turn</tspan></text>
 <path transform="matrix(1,0,0,-1,-4.0000154,675)" d="M583.8746 519.1876 588.9371 524.2501 593.9996 519.1876 588.9371 514.1251 583.8746 519.1876Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,-4.0000154,675)" stroke-width="1.125" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M583.8746 519.1876 588.9371 524.2501 593.9996 519.1876 588.9371 514.1251 583.8746 519.1876Z" />
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="6.75" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-634.1885" x="583.686">1</tspan></text>
@@ -1047,7 +1044,7 @@
 <path transform="matrix(1,0,0,-1,-4.0000154,675)" stroke-width=".2474" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M590.2026 429.4214V436.5991H588.3876 589.13V438.0841H588.3876V440.3115H586.9026V438.0841H586.16V436.5991H586.9026 585.005V429.4214H590.2026Z" />
 <path transform="matrix(1,0,0,-1,-4.0000154,675)" d="M584.5439 483.75V493.4028H586.0283V494.145H586.7705V496.373H587.5137V494.145H588.998V496.373H589.7412V494.145H590.4834V493.4028H591.9688V483.75H584.5439Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,-4.0000154,675)" stroke-width=".2474" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M584.5439 483.75V493.4028H586.0283V494.145H586.7705V496.373H587.5137V494.145H588.998V496.373H589.7412V494.145H590.4834V493.4028H591.9688V483.75H584.5439Z" />
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="11.25" font-family="Omni Black" font-weight="400"><tspan y="-139.4375" x="500.75">3</tspan></text>
 <path transform="matrix(1,0,0,-1,3.9999848,786)" d="M518.2324 106.1875V127.9375H512.7324 514.9824V132.4375H512.7324V139.1875H508.2324V132.4375H505.9824V127.9375H508.2324 502.4824V106.1875H518.2324Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,3.9999848,786)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M518.2324 106.1875V127.9375H512.7324 514.9824V132.4375H512.7324V139.1875H508.2324V132.4375H505.9824V127.9375H508.2324 502.4824V106.1875H518.2324Z" />
 <path transform="matrix(1,0,0,-1,3.9999848,786)" d="M513.7324 116.6875H506.9824V123.4375H513.7324V116.6875Z" fill="#ffffff" />
@@ -1056,7 +1053,7 @@
 <path transform="matrix(1,0,0,-1,3.9999848,786)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M513.7324 109.9375H506.9824V116.6875H513.7324V109.9375Z" />
 <path transform="matrix(1,0,0,-1,11.999985,804)" d="M560.1611 120.6592C563.8887 120.6592 566.9111 117.6367 566.9111 113.9092 566.9111 110.1816 563.8887 107.1592 560.1611 107.1592 556.4336 107.1592 553.4111 110.1816 553.4111 113.9092 553.4111 117.6367 556.4336 120.6592 560.1611 120.6592Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,11.999985,804)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M560.1611 120.6592C563.8887 120.6592 566.9111 117.6367 566.9111 113.9092 566.9111 110.1816 563.8887 107.1592 560.1611 107.1592 556.4336 107.1592 553.4111 110.1816 553.4111 113.9092 553.4111 117.6367 556.4336 120.6592 560.1611 120.6592Z" />
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-98.5781" x="568.4092">2</tspan></text>
 <path transform="matrix(1,0,0,-1,-.000015258789,793)" d="M549.4609 22.5C550.9579 22.5 552.1714 23.7138 552.1714 25.2109 552.1714 26.7079 550.9579 27.9208 549.4609 27.9208 547.9638 27.9208 546.75 26.7079 546.75 25.2109 546.75 23.7138 547.9638 22.5 549.4609 22.5Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,-.000015258789,793)" stroke-width=".5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M549.4609 22.5C550.9579 22.5 552.1714 23.7138 552.1714 25.2109 552.1714 26.7079 550.9579 27.9208 549.4609 27.9208 547.9638 27.9208 546.75 26.7079 546.75 25.2109 546.75 23.7138 547.9638 22.5 549.4609 22.5Z" />
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="4" font-family="City" font-weight="500"><tspan y="-22.5" x="534.7006 536.7846">TM</tspan></text>
@@ -1076,7 +1073,7 @@
 <path transform="matrix(1,0,0,-1,206.60138,1126.2681)" stroke-width=".375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M309.9376 493.1875H311.6251L312.4689 491.5 311.6251 489.8125H309.9376L309.0939 491.5 309.9376 493.1875Z" />
 <path transform="matrix(1,0,0,-1,206.60138,1126.2681)" stroke-width=".375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M304.8751 489.8125H306.5626L307.4064 488.125 306.5626 486.4375H304.8751L304.0314 488.125 304.8751 489.8125Z" />
 <path transform="matrix(1,0,0,-1,206.60138,1126.2681)" stroke-width=".375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M304.8751 493.1875H306.5626L307.4064 491.5 306.5626 489.8125H304.8751L304.0314 491.5 304.8751 493.1875Z" />
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="11.25" font-family="Omni Black" font-weight="400"><tspan y="-58.5225" x="500.5931">6</tspan></text>
 <g ns1:groupmode="layer" ns1:label="Layer 1">
 <path transform="matrix(1,0,0,-1,-13.000015,826)" d="M535.2324 126.1875V104.4375H529.7324 531.9824V99.9375H529.7324V93.1875H525.2324V99.9375H522.9824V104.4375H525.2324 519.4824V126.1875H535.2324Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,-13.000015,826)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M535.2324 126.1875V104.4375H529.7324 531.9824V99.9375H529.7324V93.1875H525.2324V99.9375H522.9824V104.4375H525.2324 519.4824V126.1875H535.2324Z" />
@@ -1184,7 +1181,7 @@
 <path transform="matrix(1,0,0,-1,63.999986,786)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M513.7324 116.6875H506.9824V123.4375H513.7324V116.6875Z" />
 <path transform="matrix(1,0,0,-1,63.999986,786)" d="M513.7324 109.9375H506.9824V116.6875H513.7324V109.9375Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,63.999986,786)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M513.7324 109.9375H506.9824V116.6875H513.7324V109.9375Z" />
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="11.25" font-family="Omni Black" font-weight="400"><tspan y="-51.5225" x="530.5931">5</tspan></text>
 <g ns1:groupmode="layer" ns1:label="Layer 1">
 <path transform="matrix(1,0,0,-1,16.999985,833)" d="M535.2324 126.1875V104.4375H529.7324 531.9824V99.9375H529.7324V93.1875H525.2324V99.9375H522.9824V104.4375H525.2324 519.4824V126.1875H535.2324Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,16.999985,833)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M535.2324 126.1875V104.4375H529.7324 531.9824V99.9375H529.7324V93.1875H525.2324V99.9375H522.9824V104.4375H525.2324 519.4824V126.1875H535.2324Z" />
@@ -1193,7 +1190,7 @@
 <path transform="matrix(1,0,0,-1,16.999985,833)" d="M530.7324 122.4375H523.9824V115.6875H530.7324V122.4375Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,16.999985,833)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M530.7324 122.4375H523.9824V115.6875H530.7324V122.4375Z" />
 </g>
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="11.25" font-family="Omni Black" font-weight="400"><tspan y="-58.5225" x="580.5931">7</tspan></text>
 <g ns1:groupmode="layer" ns1:label="Layer 1">
 <path transform="matrix(1,0,0,-1,46.999986,826)" d="M535.2324 126.1875V104.4375H529.7324 531.9824V99.9375H529.7324V93.1875H525.2324V99.9375H522.9824V104.4375H525.2324 519.4824V126.1875H535.2324Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,46.999986,826)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M535.2324 126.1875V104.4375H529.7324 531.9824V99.9375H529.7324V93.1875H525.2324V99.9375H522.9824V104.4375H525.2324 519.4824V126.1875H535.2324Z" />
@@ -1202,8 +1199,8 @@
 <path transform="matrix(1,0,0,-1,46.999986,826)" d="M530.7324 122.4375H523.9824V115.6875H530.7324V122.4375Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,46.999986,826)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M530.7324 122.4375H523.9824V115.6875H530.7324V122.4375Z" />
 </g>
-
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="11.25" font-family="Omni Black" font-weight="400"><tspan y="-149.4375" x="528.75">2</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 -.000015258789 792)" font-size="11.25" font-family="Omni Black" font-weight="400"><tspan y="-139.4375" x="579.75">4</tspan></text>
 <path transform="matrix(1,0,0,-1,149.99999,986)" d="M424.3182 243.3845 424.3338 236.0736C424.3338 236.0736 431.983 236.1062 432.0513 243.4167 432.1195 250.733 424.3948 251.1654 424.3948 251.1654L424.3182 243.3845Z" fill="#696a6d" />
 <path transform="matrix(1,0,0,-1,149.99999,986)" stroke-width="0" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M424.3182 243.3845 424.3338 236.0736C424.3338 236.0736 431.983 236.1062 432.0513 243.4167 432.1195 250.733 424.3948 251.1654 424.3948 251.1654L424.3182 243.3845Z" />
 <path transform="matrix(1,0,0,-1,149.99999,986)" stroke-width=".375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M425.2501 248.625H423.5626L422.7189 246.9375 423.5626 245.25H425.2501L426.0939 246.9375 425.2501 248.625Z" />
@@ -1222,8 +1219,8 @@
 <path transform="matrix(1,0,0,-1,318,985)" stroke-width=".375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M198.3321 246.375H200.0196L200.8634 244.6875 200.0196 243H198.3321L197.4884 244.6875 198.3321 246.375Z" />
 <path transform="matrix(1,0,0,-1,318,985)" stroke-width=".375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M193.2696 243H194.9571L195.8009 241.3125 194.9571 239.625H193.2696L192.4259 241.3125 193.2696 243Z" />
 <path transform="matrix(1,0,0,-1,318,985)" stroke-width=".375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M193.2696 246.375H194.9571L195.8009 244.6875 194.9571 243H193.2696L192.4259 244.6875 193.2696 246.375Z" />
-
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-98.5" x="509.0361 515.5041 521.0041 526.5041">ALL </tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-98.5" x="530.1671 535.6671 542.1131 549.2961 550.88009">LPB's</tspan></text>
 <path transform="matrix(1,0,0,-1,207.2502,1241.7498)" d="M337.1685 614.6347 330.4031 610.6988C330.4031 610.6988 327.1513 621.7915 336.998 622.1044 347.2109 622.4288 343.8419 610.6654 343.8419 610.6654L337.1685 614.6347Z" fill="#696a6d" />
 <path transform="matrix(1,0,0,-1,207.2502,1241.7498)" stroke-width="0" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M337.1685 614.6347 330.4031 610.6988C330.4031 610.6988 327.1513 621.7915 336.998 622.1044 347.2109 622.4288 343.8419 610.6654 343.8419 610.6654L337.1685 614.6347Z" />
 <path transform="matrix(1,0,0,-1,207.2502,1241.7498)" stroke-width=".375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M336.2366 619.8751H337.9241L338.768 618.1876 337.9241 616.5001H336.2366L335.393 618.1876 336.2366 619.8751Z" />
@@ -1250,30 +1247,30 @@
 <path transform="matrix(1,0,-0,-1,0,792)" d="M493.1328 605.7007H391.3828" fill="#ffffff" />
 <path transform="matrix(1,0,-0,-1,0,792)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M493.1328 605.7007H391.3828" />
 </g>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="13" font-family="City" font-weight="500"><tspan y="-621.7085" x="392.7209 400.2999 408.4249 418.4479 425.7669 433.34593 436.86894 444.99394 452.31294 458.53996 462.33598">ARMOR REFIT</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-611.7085" x="392.7209 396.10264 399.19413 402.00889 403.83815 406.78788">System</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="13" font-family="City" font-weight="500"><tspan y="-620.9097" x="461.1242 464.64723">  </tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="14" font-family="City" font-weight="500"><tspan y="-620.9097" x="468.1701"> </tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-610.9097" x="454.0842">1</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-610.9097" x="457.46595 460.8477 464.22944">820</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-604.9585" x="392.7209"> </tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-594.9585" x="392.7209 396.23765 399.32914 402.1439 403.97315 405.66065 408.4754 411.5669">Tactical</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-594.9585" x="413.2544"> </tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-594.9585" x="415.08366 418.3169 421.4084 424.22315 427.17289">Laser</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="13" font-family="City" font-weight="500"><tspan y="-620.9585" x="481.881 485.40403">  </tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-587.4585" x="392.7209 396.0959 399.18739 401.71864 403.54789 405.93739 409.45414 411.2834 414.37489 416.20414 419.7209 423.0959 425.62715 429.00215 431.8169">Port/Stb Thrust</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-610.9585" x="478.1545 481.81303 485.47154 489.13005">1990</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-579.9585" x="392.7209 396.51438 398.34364 400.17289 402.00215 405.5189 407.34815 409.8794 413.2544 416.06916 417.8984 421.2734 423.80467">Aft Structure</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-604.2085" x="484.4885"> </tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-573.2085" x="392.7209 397.7834 400.87489 402.56239 405.93739 407.76664 411.2834 414.6584 417.18965 420.56465 423.3794">Main Thrust</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-594.2085" x="483.5744">3</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-586.7085" x="483.5744">3</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-579.2085" x="483.5744">4</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-572.4585" x="483.5744">3</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-594.2085" x="459.5744">2</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-586.7085" x="459.5744">2</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-579.2085" x="459.5744">3</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-572.4585" x="459.5744">2</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-606.5" x="20.25"> </tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="1" font-family="City" font-weight="500"><tspan y="-606.5" x="22.07925"> </tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-606.5" x="24.4906">8</tspan></text>
@@ -1287,6 +1284,4 @@
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="1" font-family="City" font-weight="500"><tspan y="-535.339" x="41.0889"> </tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-535.339" x="42.750104 46.125104 48.656354 50.343854 55.406354 58.497854 61.029104 64.120609 65.94985 69.4666 71.295848 73.827098 77.202098 80.016849 81.84609 85.22109 87.75234">Primary Structure</tspan></text>
 </g>
-</g>
-<path d="M18 758.5H103.5" stroke="#231f20" stroke-width=".75" fill="none"/><path d="M504.5 195.75H593.937" stroke="#231f20" stroke-width=".75" fill="none"/><text font-family="City" font-weight="500" font-size="9" fill="#231f20" xml:space="preserve"><tspan x="216 220.689 224.622 227.997 231.93 234.18 237.933 241.866 243.927 246.366 251.244 256.122 261 265.878 268.875 273.753 278.631 283.509" y="99.75">Service: 1820-1989</tspan></text><text font-family="City" font-weight="500" font-size="9" fill="#231f20" xml:space="preserve"><tspan x="216 220.5 224.622 226.872 231.372 233.811 236.25 241.128 245.25 247.5 252 255.933 257.994 260.433 265.311 270.189" y="109.75">Point Value: 300</tspan></text><text font-family="Engravers Gothic BT" font-weight="400" font-size="11.25" fill="#231f20" xml:space="preserve"><tspan x="305.99817" y="383.58">2</tspan></text><text font-family="Engravers Gothic BT" font-weight="400" font-size="11.25" fill="#231f20" xml:space="preserve"><tspan x="118.24817" y="482.08">2</tspan></text><text font-family="Engravers Gothic BT" font-weight="400" font-size="11.25" fill="#231f20" xml:space="preserve"><tspan x="494.24817" y="481.58">2</tspan></text><text font-family="Engravers Gothic BT" font-weight="400" font-size="11.25" fill="#231f20" xml:space="preserve"><tspan x="306.66417" y="592.08">3</tspan></text><text font-family="Engravers Gothic BT" font-weight="400" font-size="11.25" fill="#231f20" xml:space="preserve"><tspan x="237.99817" y="648.58">2</tspan></text><text font-family="Engravers Gothic BT" font-weight="400" font-size="11.25" fill="#231f20" xml:space="preserve"><tspan x="306.66417" y="649.08">2</tspan></text><text font-family="Engravers Gothic BT" font-weight="400" font-size="11.25" fill="#231f20" xml:space="preserve"><tspan x="375.72617" y="647.735">2</tspan></text>
 </svg>

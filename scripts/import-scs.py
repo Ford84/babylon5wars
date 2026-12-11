@@ -103,6 +103,8 @@ def convert(source, destination, report_path=None, font_map=None, schematic=None
 def reconstruct_bytes(pdf, base, target, recipe, font_map=None):
     """Reconstruct draft art from reviewed regions of the exact original PDF.
     Never infer a weapon, generate a registration receipt or change game data."""
+    if recipe.get('candidateOnly') is True:
+        raise ValueError('Automatic candidate recipe requires source and layout review before reconstruction')
     import math
     import importlib.util
     import copy
@@ -393,8 +395,43 @@ def reconstruct_cli(args):
     (out/"reconstruction-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,indent=2))
 
+
+def plan_refits_cli(args):
+    import importlib.util
+    parser=argparse.ArgumentParser(description="Propose historical SCS reconstruction recipes for registered source family")
+    parser.add_argument("source")
+    parser.add_argument("--base-record",required=True)
+    parser.add_argument("--target-record",action="append",default=[])
+    parser.add_argument("--output",required=True)
+    p=parser.parse_args(args)
+    load=lambda path:json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    def sibling(name):
+        spec=importlib.util.spec_from_file_location(name,pathlib.Path(__file__).with_name(name+".py"))
+        mod=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    out=pathlib.Path(p.output)
+    if out.exists(): raise ValueError("Output directory must be new")
+    pdf=pathlib.Path(p.source).read_bytes()
+    with fitz.open(stream=pdf,filetype="pdf") as doc:
+        if len(doc)!=1: raise ValueError("Expected single-page original SCS")
+        page=doc[0]
+        plan=sibling("scs-refits").plan_historical(page,sibling("audit-scs").rectangles(page),
+            load(p.base_record),[load(v) for v in p.target_record],sha256(pdf))
+    out.mkdir(parents=True,exist_ok=False)
+    (out/"refit-plan.json").write_text(json.dumps(plan,indent=2)+"\n",encoding="utf-8")
+    for config in plan["configurations"]:
+        (out/("candidate-"+str(config["year"])+".json")).write_text(
+            json.dumps(config["candidateRecipe"],indent=2)+"\n",encoding="utf-8")
+    print(json.dumps({"status":plan["status"],"registrationAllowed":False,"sourceSha256":plan["sourceSha256"],
+        "configurations":[{"id":v["id"],"year":v["year"],"geometry":v["geometry"],"reviewItems":v["reviewItems"]} for v in plan["configurations"]]},indent=2))
+
+
 if __name__ == "__main__":
     import sys
+    if sys.argv[1:2] == ["--plan-refits"]:
+        plan_refits_cli(sys.argv[2:])
+        sys.exit(0)
     if sys.argv[1:2] == ["--reconstruct"]:
         reconstruct_cli(sys.argv[2:])
         sys.exit(0)
