@@ -29,3 +29,10 @@ test('multi-scene asset retains catalogue order, shared resources, and normal de
  const library=selectModelScene(gltf,true);assert.deepEqual(library.children,scenes);assert.equal(library.children[9].clone(true).children[0].geometry,geometry);
  let disposals=0;geometry.addEventListener('dispose',()=>disposals++);disposeModelResources(library);assert.equal(disposals,1);
 });
+
+test('GLTF scene selection retains embedded animation clips without changing scene-library semantics',()=>{
+ const scene=new Group(),clip={name:'Spin',duration:10};
+ assert.equal(selectModelScene({scene,animations:[clip]}),scene);
+ assert.deepEqual(scene.animations,[clip]);
+ assert.deepEqual(selectModelScene({scene}).animations,[]);
+});

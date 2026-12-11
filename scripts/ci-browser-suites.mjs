@@ -14,5 +14,6 @@ export const BROWSER_SUITES=Object.freeze({
  ai:{server:'worker',cases:[c('ai-opponent-browser-smoke.mjs')]},
  api:{server:'worker',cases:[c('solo-circle-browser-smoke.mjs'),c('lobby-preview-browser-smoke.mjs'),c('hyperspace-current-browser-smoke.mjs')]},
  'gpu-runtime':{server:'vite',cases:[c('gpu-runtime-browser.mjs')]},
- 'fleet-comparison':{server:'vite',cases:[c('stage3-fleet-performance.mjs',['--compare'],'fleet-performance-comparison')]}
+ 'fleet-comparison':{server:'vite',cases:[c('stage3-fleet-performance.mjs',['--compare'],'fleet-performance-comparison')]},
+ 'animated-planets':{server:'vite',cases:[c('animated-planets-browser.mjs')]}
 });

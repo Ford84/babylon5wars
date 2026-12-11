@@ -71,3 +71,33 @@ test('model plan separates individual rocks from unchanged legacy fields and hon
  assert.equal(terrainDisplayObjects([larger])[0].label,'Asteroid 08');
  assert.deepEqual(asteroidFootprint({...larger,asteroidRotation:270}),larger.hexes);
 });
+
+import {planetModelChoices,readPlanetQuality,savePlanetQuality,PLANET_QUALITY_STORAGE_KEY} from '../shared/terrain-models.mjs';
+import {createHash} from 'node:crypto';
+test('all six 2K planet models have valid manifest checksums and original animation channels; standard assets remain available',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../public/models/terrain/high/manifest.json',import.meta.url),'utf8'));
+ assert.equal(manifest.models.length,6);
+ for(const model of Object.values(PLANET_MODELS)){
+  const [high,standard]=planetModelChoices(model);
+  assert.equal(high.url,'/models/terrain/high/'+model.id+'.glb.gz');
+  assert.equal(high.quality,'high');assert.equal(standard.url,model.url);
+  assert.deepEqual(planetModelChoices(model,'standard'),[standard]);
+  const row=manifest.models.find(m=>m.id===model.id);assert.ok(row,model.id);
+  const packed=readFileSync(new URL('../public'+high.url,import.meta.url));
+  assert.equal(packed.length,row.gzip_bytes);assert.equal(createHash('sha256').update(packed).digest('hex'),row.sha256);
+  const glb=gunzipSync(packed),json=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString('utf8'));
+  assert.equal(json.animations.reduce((n,a)=>n+a.channels.length,0),row.animation_channels);
+  assert.ok(row.textures.some(t=>t.width===2048&&t.height===2048));assert.ok(packed.length<25*1024*1024);
+  assert.ok(readFileSync(new URL('../public'+standard.url,import.meta.url)).length>0);
+ }
+});
+test('planet graphics preference defaults to high and persists standard independently of terrain state',()=>{
+ const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+ assert.equal(readPlanetQuality(storage),'high');
+ assert.equal(savePlanetQuality(storage,'standard'),'standard');
+ assert.equal(values.get(PLANET_QUALITY_STORAGE_KEY),'standard');
+ assert.equal(readPlanetQuality(storage),'standard');
+ assert.equal(savePlanetQuality(storage,'invalid'),'high');
+ assert.equal(readPlanetQuality({getItem(){throw Error('blocked');}}),'high');
+ assert.equal(savePlanetQuality({setItem(){throw Error('blocked');}},'standard'),'standard');
+});
