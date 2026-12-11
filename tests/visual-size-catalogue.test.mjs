@@ -265,6 +265,9 @@ test('fleet audit is complete, preserves provisional installations and reports o
  const shadow=report.rows.find(r=>r.id==='shadow-cruiser');
  assert.ok(shadow.assetOnly);assert.equal(shadow.source,'approved-shadow');assert.equal(shadow.proposedPercent,100);
  assert.ok(shadow.warnings.some(w=>w.includes('No valid original ramming factor')));
+ assert.equal(shadow.calculatedBasePercent,null);
+ const pose=report.rows.find(r=>r.id==='vorlon-battle-destroyer-open');
+ assert.deepEqual([pose.rammingFactor,pose.previousPercent,pose.proposedPercent,pose.mapSize,pose.viewerSize,pose.source],[220,50,62.5,10.9375,21.875,'ramming-factor']);
  const csv=auditCsv(report);assert.ok(csv.startsWith('"id","name","faction"'));assert.ok(csv.includes('centauri-octurion-v2-2e-sf'));
 });
 test('a source-backed ship cannot accidentally inherit the size of a borrowed fighter or First One mesh',()=>{
