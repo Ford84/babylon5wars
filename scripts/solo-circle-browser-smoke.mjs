@@ -40,7 +40,7 @@ try{
   if(side===0)assert.ok(await save.isDisabled());
  }
  assert.ok(await start.isDisabled());
- await page.locator('.starting-map').screenshot({path:'browser-screens/solo-manual-deployment.png'});
+ await page.getByRole('img',{name:/^Starting position map,/}).screenshot({path:'browser-screens/solo-manual-deployment.png'});
  const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
  await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();assert.equal((await saved).status(),201);
  const staged=await api('/games/'+id);assert.deepEqual(staged.ships.map(fields).sort((a,b)=>a.catalogId.localeCompare(b.catalogId)),expected.sort((a,b)=>a.catalogId.localeCompare(b.catalogId)));

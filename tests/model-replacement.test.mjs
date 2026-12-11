@@ -49,13 +49,16 @@ test('Shadow cruiser, scout and fighter assets retain agreed relative display si
  for(const [id,mapSize,previewSize] of specifications){
   const asset=PREPARED_SHIP_MODELS.find(m=>m.id===id),viewer=SHOWCASE_MODELS.find(m=>m.id===id);
   assert.ok(asset,id);assert.ok(viewer,id);
-  for(const model of [asset,viewer,withShadowCruiserSize({id:id+'-future-variant',url:asset.url,mapSize:99,previewSize:99,mapRotation:[0,1,0]})]){
+  for(const model of [asset,viewer,withShadowCruiserSize({id:id+'-future-variant',faction:'Shadows',variantOf:id,url:asset.url,mapSize:99,previewSize:99,mapRotation:[0,1,0]})]){
    assert.equal(model.mapSize,mapSize);assert.equal(model.previewSize,previewSize);
    for(const extent of [0.5,10,100]){
     assert.ok(Math.abs(extent*(model.previewSize/glbPreviewExtent(model,{x:extent,y:extent/2,z:extent/3}))-previewSize)<1e-9);
    }
   }
  }
+ // A borrowed cruiser mesh is not approval for a new Shadow family.
+ const unknown={id:'shadow-unreviewed-family',faction:'Shadows',url:'/models/ships/shadow-cruiser.glb.gz',rammingFactor:500,mapSize:99,previewSize:99};
+ const manual=withShadowCruiserSize(unknown);assert.equal(manual.visualSizeSource,'shadow-manual-review');assert.equal(manual.visualSizeNeedsReview,true);assert.equal(manual.visualSizeCategory,undefined);assert.equal(manual.mapSize,99);assert.equal(manual.previewSize,99);
  const other={url:'/models/ships/unclassified-example.glb.gz',mapSize:18,previewSize:28};
- assert.equal(withShadowCruiserSize(other),other);assert.equal(glbPreviewExtent(other,{x:.5,y:.2,z:.3}),1);
+ assert.deepEqual(withShadowCruiserSize(other),{...other,visualSizeSource:'missing-data',visualSizeNeedsReview:true});assert.equal(glbPreviewExtent(other,{x:.5,y:.2,z:.3}),1);
 });

@@ -72,3 +72,11 @@ test('actual adjustment flow rejects opposing or excessive diffuser orders and c
  assert.deepEqual(repairActors(s),[]);
  assert.throws(()=>commitRepairOrders(s,'owner',command),/eligible ship/);
 }));
+
+import {applyFighterShipVolley,applyFighterShipGroup} from '../shared/fighter-ship-combat.mjs';
+test('fighter volley and grouped fire share the canonical diffuser journal',()=>withHull(()=>{
+ const state=initialVorchanDamage(id),preview={turn:1,direction:'port',weaponCategory:'particle',weaponOrigin:'first-one',firstOneWeapon:true,weapon:{guns:1},hitGeometry:{attacker:{id:'fighter'},target:{id:'shadow'}}},volley={damage:14,locationRoll:1,primaryRoll:null};
+ assert.equal(applyFighterShipVolley(state,preview,volley).choiceType,'diffuser');
+ const hit=applyFighterShipVolley(state,preview,volley,{diffuserJournal:['segment:p1']});assert.equal(hit.state.specialist.diffusers.segments[0].stored,8);
+ const group=applyFighterShipGroup(state,preview,{volleys:[volley]},{diffuserJournals:{0:['segment:p1']}});assert.equal(group.state.specialist.diffusers.segments[0].stored,8);
+}));

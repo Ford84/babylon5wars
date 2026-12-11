@@ -1,9 +1,11 @@
+import {isShadowFighter,polarityOptions,polarityReadiness,polarityFire} from './shadow-fighter-bombs.mjs';
 import {isVorlonAssaultFighter,assaultFighterWeaponOptions} from './vorlon-assault-fighter.mjs';
 import {tailGunnerBusy} from './fighter-navigators.mjs';
 import {rollDice} from './dice.mjs';
 import {spendFighterAmmunition} from './fighter-ammunition.mjs';
 // Flight-level weapon choice and turn-based readiness. No mutation of inputs.
 export function fighterWeaponOptions(data){
+ if(isShadowFighter(data))return polarityOptions(data);
  if(isVorlonAssaultFighter(data))return assaultFighterWeaponOptions(data);
  if(data.weapon.fighterShotBudget===2&&data.weapon.combinedShot){
   const w={...data.weapon,rechargeTurns:data.weapon.rechargeTurns??1};
@@ -14,6 +16,7 @@ export function fighterWeaponOptions(data){
 export function fighterWeaponReadiness(data,flight,turn){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
  if(flight.terrainLanded)return fighterWeaponOptions(data).map(weapon=>({...weapon,readyOn:turn+1,ready:false}));
+ if(isShadowFighter(data))return polarityReadiness(data,flight,turn);
  return fighterWeaponOptions(data).map(weapon=>{
   if(weapon.snapFire){const p=data.ammunitionWeapon,x=flight.fighters?.find(x=>x.slot===weapon.slot),used=x?.ammoLaunchTurn===turn?(x.ammoLaunched?.[p.id]??0):0;return {...weapon,readyOn:turn,ready:!!x&&!x.destroyed&&!x.droppedOut&&x.damage<data.structureBoxes&&(x.ammunition?.[p.id]??0)>0&&used<p.launchRate};}
   if(weapon.shotSlots){
@@ -35,6 +38,7 @@ export function selectFighterWeapon(data,flight,turn,id='primary'){
  return weapon;
 }
 export function recordFighterWeaponFire(data,flight,turn,id='primary'){
+ if(isShadowFighter(data))return polarityFire(data,flight,turn,id);
  const weapon=selectFighterWeapon(data,flight,turn,id);
  if(weapon.snapFire)return {...flight,fighters:flight.fighters.map(x=>x.slot===weapon.slot?spendFighterAmmunition(x,data.ammunitionWeapon,1,turn):x),weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
  return {...flight,lastWeaponTurn:turn,weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
@@ -59,7 +63,7 @@ export function fighterWeaponFireControl(weapon,targetSizeIndex){
 
 // Separate the independent tail gun from ordinary mutually-exclusive gun modes.
 export function fighterWeaponOrderKey(data,weaponId='primary'){
- if(data.weapon.fighterShotBudget===2||isVorlonAssaultFighter(data))return weaponId;
+ if(isShadowFighter(data)||data.weapon.fighterShotBudget===2||isVorlonAssaultFighter(data))return weaponId;
  if(data.ammunitionWeapon?.snapFire&&/^snap-[1-6]$/.test(weaponId))return weaponId;
  return data.tailWeapon&&weaponId==='tail'?'tail':'main';
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {hullModel,SHOWCASE_MODELS,FIGHTER_MODELS,SMALL_CRAFT_ASSETS,modelYawCorrection,tacticalModelYaw} from '../shared/ship-assets.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {facingYawRadians} from '../shared/ship-facing.mjs';
+import {visualSizeFor} from '../shared/visual-size-catalogue.mjs';
 const reversed=['centauri-accelerator-primus-v1-2e-s5','centauri-accelerator-primus-v1-2e-s5-2206','centauri-emperors-transport-v2-2e-sf','centauri-primus-maximus-v2-2e-v4','centauri-vorchan-v3-2e-sf','centauri-vorchar-v2-2e-sf','centauri-primus-v3-2e-sf','centauri-primus-varla-prido','centauri-covran-v2-2e-sf','centauri-secundus-v2-2e-sf','centauri-demos-v3-2e-sf','centauri-darmoti-v2-2e-sf','civilian-passenger-liner-v1-2e-rpp'];
 const reversedVorlon=['vorlon-battle-destroyer-v2-2e-sf','vorlon-destroyer-escort-v2-2e-sf','vorlon-dreadnought-v2-2e-sf','vorlon-heavy-carrier-v2-2e-sf','vorlon-heavy-cruiser-v2-2e-sf','vorlon-heavy-destroyer-v1-2e-wa','vorlon-light-carrier-v2-2e-sf','vorlon-light-cruiser-v2-2e-sf','vorlon-planet-killer-v2-2e-sf','vorlon-scout-v2-2e-sf','vorlon-strike-cruiser-v1-2e-wa','vorlon-transport-v2-2e-sf'];
 reversed.push(...reversedVorlon);
@@ -29,7 +30,7 @@ test('showcase shares the same correction for every affected source asset',()=>{
 
 test('2K White Star negative-X nose aligns to canonical negative-Z in all six facings and all aliases',()=>{
  for(const id of whiteStars){
-  const asset=hullModel(id);assert.equal(asset.url,'/models/ships/minbari-white-star-textured.glb.gz');assert.equal(asset.mapSize,7);
+  const asset=hullModel(id);assert.equal(asset.url,'/models/ships/minbari-white-star-textured.glb.gz');const approvedSize=visualSizeFor(HULL_PROFILES.find(h=>h.id===id),{lookup:parentId=>HULL_PROFILES.find(h=>h.id===parentId)});assert.ok(approvedSize&&!approvedSize.provisional,id);assert.equal(asset.mapSize,approvedSize.mapSize,id);assert.equal(asset.previewSize,approvedSize.previewSize,id);
   assert.equal(modelYawCorrection(asset),-Math.PI/2);
   for(let f=0;f<6;f++){
    const yaw=tacticalModelYaw(f,asset),canonical=facingYawRadians(f);

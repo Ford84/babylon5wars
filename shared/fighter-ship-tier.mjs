@@ -44,7 +44,11 @@ export function advanceFighterShipTier(tier,states,choices={},die=null){
     for(const volley of group.volleys)volley.primaryRoll=primary;
    }
   }
-  const r=applyFighterShipGroup(state,a.preview,group,choices);
+  if(hull?.shadowEquipment?.primaryOnly===true&&first.shadowReroll==null){
+   const hit=vorchanHitToken({incoming:a.preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,sideChoice:choices.sideChoice,libraryId:state.libraryId,baseBearing:a.preview.incoming?.relative});
+   if(hit.choiceType==='shadowReroll'){if(!die)throw new RangeError('Shadow Pilot location requires an authoritative dice port');const roll=scopedDice(die,{actorId:a.flight?.owner_id??a.flyer?.owner_id,unitId:a.attackerId,targetId:a.targetId,label:'Shadow Pilot Hit Location'})(20);for(const volley of group.volleys)volley.shadowReroll=roll;}
+  }
+  const r=applyFighterShipGroup(state,a.preview,group,{...choices,diffuserTurn:next.turn,diffuserAttackerId:a.attackerId});
   if(r.requiresChoice)return {tier:next,states:damage,log,pending:{...r,actorId:a.defenderId,targetId:a.targetId}};
   damage[a.targetId]=r.state;log.push({attackId:a.attackId,targetId:a.targetId,trace:r.trace,...(r.exposures?.length?{exposures:r.exposures.map(e=>({...e,attackId:JSON.stringify([a.attackId,next.groupIndex,e.gun])}))}:{})});next.groupIndex++;choices={};
  }

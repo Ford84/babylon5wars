@@ -112,6 +112,7 @@ export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
  'vorlon-heavy-fighter-v2-2e-sf':{id:'vorlon-heavy-fighter',label:'Vorlon Heavy Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-heavy-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],previewRotation:[0,0,0],formation:FIGHTER_FORMATION},
  // Retain the original local alignment; modelYawCorrection supplies the requested additional half-turn.
  'vorlon-assault-fighter-v2-2e-sf2':{id:'vorlon-assault-fighter',label:'Vorlon Assault Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-assault-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,Math.PI,0],previewRotation:[0,Math.PI,0],formation:INDIVIDUAL_FIGHTER_FORMATION},
+ 'shadow-medium-fighter-v2-2e-sf':{id:'shadow-fighter',label:'Shadow Medium Fighter',faction:'Shadows',url:'/models/fighters/shadow-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 }).map(([id,model])=>{const f=fighterRecord(id);return [id,Object.freeze(withVisualSize({...model,formation:formationFor(f)},{...model,...f},'fighter'))];})));
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
@@ -249,8 +250,8 @@ export const SHOWCASE_MODELS=Object.freeze([
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-tishann-v1-r1'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
- ...Object.values(FIGHTER_MODELS).filter(m=>m.faction==='Earth Alliance'||m.faction==='Vorlon Empire'),
+ ...Object.values(FIGHTER_MODELS).filter(m=>m.faction==='Earth Alliance'||m.faction==='Vorlon Empire'||m.faction==='Shadows'),
  // Retain all registered asset records for future imports, but only Shadows
  // may currently appear in the public viewer without an associated sheet.
- ...PREPARED_SHIP_MODELS.filter(m=>m.faction==='Shadows'&&!hullProfile(m.id)&&!preparedModelSuperseded(m))
+ ...PREPARED_SHIP_MODELS.filter(m=>m.faction==='Shadows'&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!Object.values(FIGHTER_MODELS).some(f=>f.id===m.id&&f.url===m.url))
 ]);

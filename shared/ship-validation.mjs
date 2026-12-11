@@ -1,3 +1,9 @@
+import {outpostIssues,isShadowOutpost} from './shadow-outpost.mjs';
+import {primordialProfileIssues,shadowEnhancementIssues} from './shadow-primordial.mjs';
+import {fighterBombCarrierIssues} from './shadow-fighter-bomb-carrier.mjs';
+import {phasingIssues} from './shadow-phasing.mjs';
+import {diffuserIssues} from './shadow-diffusers.mjs';
+import {hasShadowLayout,shadowStage1Issues} from './shadow-stage1.mjs';
 import {planetKillerScenarioValuation,planetKillerWeightedLayout,reviewedPlanetKillerProfile,planetKillerSpecialMount} from './planet-killer-source-layout.mjs';
 import {chameleonEquipmentIssues} from './chameleon-sensors.mjs';
 import {isStarbase,validateStarbaseLayout,baseHasUnallocatedPrintedShortage} from './starbase-rules.mjs';
@@ -20,6 +26,13 @@ export function validateShipRecord(ship){
  if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
  for(const issue of capacitorHullIssues(ship,{allowActive:reviewedVorlonCapacitorProfile(ship)&&ship.importContractVersion===2&&ship.activationEvidence?.approvalMode==='source-reviewed'&&!activationEvidenceProblems(ship).length}))bad(issue.path,issue.message);
  if(ship.serviceYear===null&&!isCapacitorHull(ship))bad('serviceYear','Null service year reserved for capacitor draft with printed service label');
+ for(const issue of phasingIssues(ship))bad(issue.path,issue.message);
+ for(const issue of diffuserIssues(ship))bad(issue.path,issue.message);
+ for(const issue of shadowStage1Issues(ship))bad(issue.path,issue.message);
+ for(const issue of outpostIssues(ship))bad(issue.path,issue.message);
+ for(const issue of primordialProfileIssues(ship))bad(issue.path,issue.message);
+ for(const issue of shadowEnhancementIssues(ship))bad(issue.path,issue.message);
+ for(const issue of fighterBombCarrierIssues(ship))bad(issue.path,issue.message);
  for(const issue of shipTraitIssues(ship))bad(issue.path,issue.message);
  for(const message of chameleonEquipmentIssues(ship))bad('chameleonSensors',message);
  if(ship.servicePeriod!==undefined){const p=ship.servicePeriod;if(!p||!integer(p.start,1)||!integer(ship.serviceYear,1)||p.start<ship.serviceYear||p.end!==null&&(!integer(p.end,1)||p.end<p.start))bad('servicePeriod','Invalid inclusive service period');}
@@ -33,7 +46,7 @@ export function validateShipRecord(ship){
  if(!systems.length)bad('scs.systems','Missing systems');
  unique(systems,'scs.systems');const weaponIds=unique(weapons,'weapons');unique(mounts,'weaponMounts');
  const boxes=new Set(),numbers=new Set();let total=0;
- if(systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&b.value!==1))&&(!planetKillerScenarioValuation(ship)||!planetKillerWeightedLayout(ship)||systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&b.value!==1&&(s.kind!=='structure'||b.value!==10)))))bad('scs.systems','Invalid source-specific weighted damage cells');
+ if(systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&b.value!==1))&&(!isShadowOutpost(ship)&&(!planetKillerScenarioValuation(ship)||!planetKillerWeightedLayout(ship))||systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&b.value!==1&&(s.kind!=='structure'||b.value!==10)))))bad('scs.systems','Invalid source-specific weighted damage cells');
  for(const s of systems){
   const p='scs.systems.'+s.id;
   if(!integer(s.armour))bad(p+'.armour','Expected nonnegative integer');
@@ -58,7 +71,7 @@ export function validateShipRecord(ship){
   if(Object.keys(ship.hitCharts??{}).length!==1||ship.hitCharts?.primary?.some(row=>row[2]==='primary'))bad('hitCharts','Satellite requires one primary chart');
   for(const row of ship.hitCharts?.primary??[]){const ids=ship.hitLocationOverrides?.primary?.[row[2]];if(!Array.isArray(ids)||!ids.length||ids.some(id=>!systems.some(s=>s.id===id)))bad('hitLocationOverrides.primary.'+row[2],'Satellite requires real physical systems');}
  }
- for(const section of lcv||osat?['primary']:['forward','aft','primary'])if(!Array.isArray(ship.hitCharts?.[section]))bad('hitCharts.'+section,'Missing hit chart');
+ for(const section of lcv||osat||hasShadowLayout(ship)?['primary']:['forward','aft','primary'])if(!Array.isArray(ship.hitCharts?.[section]))bad('hitCharts.'+section,'Missing hit chart');
  if(lcv){
   if(Object.keys(ship.hitCharts??{}).length!==1||ship.hitCharts?.primary?.some(row=>row[2]==='primary'))bad('hitCharts','LCV requires one chart without primary rerolls');
   for(const k of ['control','drive','reactor','structure'])if(systems.filter(s=>s.kind===k).length!==1)bad('scs.systems.'+k,'LCV requires exactly one physical '+k);

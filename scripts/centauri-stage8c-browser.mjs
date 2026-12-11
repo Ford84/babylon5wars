@@ -25,7 +25,7 @@ try{
     const [x,y,r,d]=rects[i];for(const [k,v] of Object.entries({x,y,width:r-x,height:d-y}))assert.equal(Number(await markers.nth(i).getAttribute(k)),v);
    }
    const model=await page.evaluate(()=>window.modelAudit());
-   assert.equal(model.url,'/models/ships/centauri-lias.glb.gz');assert.equal(model.mapSize,14);assert.ok(model.triangles>0&&model.size.every(n=>n>0));
+   assert.equal(model.url,'/models/ships/centauri-lias.glb.gz');assert.equal(model.mapSize,8.75);assert.ok(model.triangles>0&&model.size.every(n=>n>0));
    console.log('PASS Lias actual model loader '+JSON.stringify(model));
   }else assert.equal(await svg.locator('[data-craft-track="ordinaryShuttles"][data-marked="true"]').count(),3);
   for(const [width,height] of [[390,844],[852,393],[1280,900]]){

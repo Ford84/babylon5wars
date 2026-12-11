@@ -59,7 +59,9 @@ export function recordRepairableCritical(before,after,hull,sys,turn,result){
  const criticalEventId='event-'+((c.repairCriticals?.length??0)+1);
  if(sys.kind==='command'&&labels.includes('Systems Disabled Next Turn')&&!labels.includes('Fire Control Reduced By 1'))labels.push('Fire Control Reduced By 1 (Severe Power Loss)');
  for(const label of labels){
-  const ops=operations(sys,label,hull);if(!ops.length)continue;
+  const diffuserIndex=sys.kind==='energy-diffuser'?c.damage.shadowDiffusers?.devices.findIndex(d=>d.systemId===sys.id):-1;
+  const diffuserPath=['condition','damage','shadowDiffusers','devices',diffuserIndex];
+  const ops=label==='Diffuser Ratings Reduced'&&diffuserIndex>=0?[...(result.diffuser.rateLoss?[number([...diffuserPath,'ratePenalty'],result.diffuser.rateLoss)]:[]),...(result.diffuser.capacityLoss?[number([...diffuserPath,'capacityPenalty'],result.diffuser.capacityLoss)]:[])]:operations(sys,label,hull);if(!ops.length)continue;
   c.repairCriticals??=[];c.repairCriticalBases??={};
   for(const op of ops.filter(x=>x.type==='flag'||x.type==='level')){
    const k=pathKey(op.path);
@@ -70,6 +72,26 @@ export function recordRepairableCritical(before,after,hull,sys,turn,result){
  }
  return after;
 }
+// Compendium pp238,242; Kitchen Sink §§7.4.16,10.18.2.1. The
+// canonical diffuser state stores current ratings, not legacy penalties.
+// One table result is one repairable critical; destroyed segments are permanent.
+// Store actual lost rating (including clamping), never restore stored energy or pain.
+export function recordSpecialistDiffuserCritical(before,after,hull,sys,turn){
+ if(!hull?.scs?.systems.some(s=>s.kind==='self-repair'))return after;
+ const old=before.condition.damage.specialist.diffusers,next=after.condition.damage.specialist.diffusers;
+ const prev=old.systems.find(d=>d.id===sys.id),now=next.systems.find(d=>d.id===sys.id);
+ const operations=[];
+ if(prev.dischargeRate>now.dischargeRate)operations.push({type:'diffuser-rating',systemId:sys.id,amount:prev.dischargeRate-now.dischargeRate});
+ for(const seg of next.segments.filter(t=>t.systemId===sys.id&&!t.destroyed)){
+  const prior=old.segments.find(t=>t.id===seg.id);
+  if(prior&&!prior.destroyed&&prior.capacity>seg.capacity)operations.push({type:'diffuser-rating',systemId:sys.id,segmentId:seg.id,amount:prior.capacity-seg.capacity});
+ }
+ if(operations.length){
+  const c=after.condition;c.repairCriticals??=[];
+  c.repairCriticals.push({id:'critical-'+(c.repairCriticals.length+1),systemId:sys.id,turn,label:'Diffuser Ratings Reduced',cost:1,paid:0,operations});
+ }
+ return after;
+}
 // On completion reverse only this constituent's contribution. Rebuild
 // non-additive states from surviving constituents and their original baseline.
 export function restoreCompletedCriticals(before,after){
@@ -77,7 +99,12 @@ export function restoreCompletedCriticals(before,after){
  const all=after.condition.repairCriticals??[];
  for(const hit of all.filter(x=>x.completedTurn!==undefined&&!old.has(x.id))){
   for(const op of hit.operations){
-   if(op.type==='number')set(after,op.path,Math.max(0,(get(after,op.path)??0)-op.amount));
+   if(op.type==='diffuser-rating'){
+    const d=after.condition.damage.specialist.diffusers;
+    if(op.segmentId!==undefined){const segment=d.segments.find(t=>t.id===op.segmentId&&t.systemId===op.systemId);if(segment&&!segment.destroyed)segment.capacity+=op.amount;}
+    else {const system=d.systems.find(t=>t.id===op.systemId);if(system)system.dischargeRate+=op.amount;}
+   }
+   else if(op.type==='number')set(after,op.path,Math.max(0,(get(after,op.path)??0)-op.amount));
    else if(op.type==='gun')set(after,op.path,(get(after,op.path)??[]).filter(x=>x!==op.value));
    else{
     const key=pathKey(op.path),baseline=after.condition.repairCriticalBases?.[key];

@@ -47,6 +47,8 @@ export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths),scrip
  // ship import. Run the full integrated release checks when it accompanies
  // new ship data, but leave subsequent ordinary source-only imports focused.
  if(runtime.some(ship)&&runtime.includes('shared/vorlon-power.mjs')&&runtime.includes('shared/vorlon-combat-bridge.mjs'))return full('full',true);
+ // Consolidation across Shadow mechanics and the shared damage/phase engine is a release-level change, not a routine hull import.
+ if(runtime.some(p=>/^shared\/shadow-[^/]+\.mjs$/.test(p))&&runtime.includes('shared/vorchan-damage.mjs')&&runtime.includes('shared/automated-battle.mjs'))return full('full',true);
  // A change to actual ship data is a ship import even when models/tooling are included.
  if(runtime.some(ship))return fast('ship-import',design);
  if(runtime.every(p=>isMaintenance(p)||designer(p))){

@@ -7,7 +7,7 @@ import {reconcileSceneUnits,clearSceneUnits} from './map-unit-scene.mjs';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
 import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,fighterDisplayPosition,MODEL_DEFAULTS,tacticalModelYaw,modelYawCorrection,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
-import {tacticalAsset,chooseDetailFocus} from '../shared/tactical-models.mjs';
+import {tacticalAsset,chooseDetailFocus,projectedModelPixels} from '../shared/tactical-models.mjs';
 import {compressedTacticalChoices} from '../shared/gpu-models.mjs';
 import {createKtx2Loader,supportsGpuTextures} from './ktx2-support.js';
 import MapNavigation,{useMapNavigation} from './MapNavigation.jsx';
@@ -233,7 +233,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   function refreshDetail(){
    const view=viewRef.current,width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight),scale=orbitCameraScale(cols,rows,width/height,view.zoom,view,map.shape);
    const s=layout.find(e=>e.unit.id===view.focusId)?.unit,model=s&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)&&!s.withdrawn?tacticalHullModel(s):null;
-   const next=chooseDetailFocus({focusId:model&&variant(model).url!==model.url?s.id:null,previousId:detailFocus,projectedPixels:(model?.mapSize||14)*height/(2*scale)});
+   const next=chooseDetailFocus({focusId:model&&variant(model).url!==model.url?s.id:null,previousId:detailFocus,projectedPixels:projectedModelPixels(model?.mapSize||14,height,scale)});
    const changed=next!==detailFocus;detailFocus=next;return changed;
   }
   function ensureDetail(){
