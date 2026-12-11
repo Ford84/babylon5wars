@@ -1,0 +1,1 @@
+Extract the archive into the repository root. Seven self-contained gzip GLB assets, CC BY 4.0 attribution included in each model and manifest. Planet models retain cloud layers and animations; asteroid field has 420 nodes referring to 10 original meshes. No SCS registration is needed.
