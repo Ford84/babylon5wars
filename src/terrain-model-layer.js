@@ -7,12 +7,12 @@ const DETAIL_HEX_LIMIT=3;
 // Visual cycle lengths in seconds, independent of game turns or terrain rules.
 // One uniform mixer rate retains the relative motion of the surface and clouds.
 export const PLANET_ROTATION_PERIOD_SECONDS=Object.freeze({
- 'planet-continental':180,
- 'planet-gas-giant':120,
- 'planet-frozen':240,
- 'planet-lava':150,
- 'planet-barren':240,
- 'planet-smac':180
+ 'planet-continental':360,
+ 'planet-gas-giant':240,
+ 'planet-frozen':480,
+ 'planet-lava':300,
+ 'planet-barren':480,
+ 'planet-smac':360
 });
 export function centreModel(source,diameter){
  const content=source.clone(true),pivot=new THREE.Group();pivot.add(content);pivot.updateMatrixWorld(true);
