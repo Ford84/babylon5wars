@@ -48,7 +48,7 @@ test('only Shadows have sheetless public entries; stored non-Shadow placeholder 
  const pending=SHOWCASE_MODELS.filter(m=>!showcaseSheet(m));
  assert.ok(pending.length>0);
  assert.ok(pending.every(m=>m.faction==='Shadows'&&m.sheetPending));
- assert.deepEqual(pending.map(m=>m.id).sort(),modelImports.models.filter(m=>m.faction==='Shadows').map(m=>m.id).sort());
+ assert.deepEqual(pending.map(m=>m.id).sort(),modelImports.models.filter(m=>m.faction==='Shadows'&&!Object.values(FIGHTER_MODELS).some(f=>f.id===m.id&&f.url===m.url)).map(m=>m.id).sort());
  for(const m of PREPARED_SHIP_MODELS.filter(m=>m.faction!=='Shadows')){
   const displayed=SHOWCASE_MODELS.find(v=>v.id===m.id);
   if(displayed)assert.ok(!displayed.sheetPending&&showcaseSheet(displayed),m.id);
@@ -64,4 +64,8 @@ test('Minbari Ronati and both Narn T\'Rakh pod configurations have their own sou
  }
  const armed=SHOWCASE_MODELS.find(m=>m.id==='narn-armed-breaching-pod'),base=SHOWCASE_MODELS.find(m=>m.id==='narn-breaching-pod');
  assert.equal(armed.url,base.url);assert.equal(showcaseSheet(armed).craft.weapon.guns,2);assert.equal(showcaseSheet(base).craft.weapon,undefined);
+});
+
+test('Shadow fighter uses the existing mesh once and a staged reference, not a released SCS',()=>{
+ const model=SHOWCASE_MODELS.filter(m=>m.id==='shadow-fighter');assert.equal(model.length,1);assert.ok(!model[0].sheetPending);const sheet=showcaseSheet(model[0]);assert.equal(sheet.kind,'fighter-reference');assert.equal(sheet.id,'shadow-medium-fighter-v2-2e-sf');assert.equal(sheet.fighter.selectable,false);assert.equal(sheet.url,undefined);
 });
