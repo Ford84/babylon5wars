@@ -1,10 +1,10 @@
 import {MAP_PRESETS,boardHexes,boardContains,boardHexAt} from './battle-setup.mjs';
 import {validateTerrainHazards} from './terrain-hazards.mjs';
-import {canonicalPlanetFootprint,sameFootprint,DEFAULT_PLANET_MODEL,planetaryEdgeHexes} from './terrain-models.mjs';
+import {canonicalPlanetFootprint,sameFootprint,DEFAULT_PLANET_MODEL,planetaryEdgeHexes,TERRAIN_DISPLAY_COLOURS} from './terrain-models.mjs';
 export {planetaryEdgeHexes};
 export const BATTLEFIELD_TYPES=Object.freeze({'normal-space':'Normal Space',hyperspace:'Hyperspace',nebula:'Nebula','electromagnetic-storm':'Electromagnetic Storm'});
 export const TERRAIN_LABELS=Object.freeze({debris:'Debris Field',planet:'Planet',moon:'Moon / Planetoid',atmosphere:'Atmosphere',gravity:'Gravity Well',asteroid:'Asteroid Field',dust:'Dust Cloud',nebula:'Nebula (Legacy Local Zone)','meteor-swarm':'Meteor Swarm','electromagnetic-storm':'Electromagnetic Storm (Local Zone)','dark-matter-cloud':'Dark Matter Cloud'});
-export const TERRAIN_COLOURS=Object.freeze({debris:'#b68e80',atmosphere:'#71c6df',gravity:'#ddba68',asteroid:'#b8b9bb',dust:'#b9906a',nebula:'#b599ee','meteor-swarm':'#f59756','electromagnetic-storm':'#79a9ff','dark-matter-cloud':'#766c9d',planet:'#4c9abe',moon:'#9cb8ce'});
+export const TERRAIN_COLOURS=TERRAIN_DISPLAY_COLOURS;
 const prefix='battlefield-storm:';
 export const isGlobalStorm=h=>h?.type==='electromagnetic-storm'&&typeof h.id==='string'&&h.id.startsWith(prefix);
 export function battlefieldType(game){
@@ -26,8 +26,8 @@ export function battlefieldSettings(type,mapPreset,localHazards=[]){
 }
 export function validateMapHazards(mapPreset,hazards){
  const map=MAP_PRESETS[mapPreset];if(!map)throw RangeError('Invalid terrain map');
- const checked=validateTerrainHazards(hazards);
- for(const h of checked){if(h.type==='planet'&&!sameFootprint(h.hexes,canonicalPlanetFootprint(map,h)))throw RangeError('Planet hexes must match its edge footprint');if(h.hexes.some(x=>!boardContains(map,x))||h.type==='gravity'&&h.source&&!boardContains(map,h.source))throw RangeError('Terrain hazards must be inside the selected map');if(new Set(h.hexes.map(hexKey)).size!==h.hexes.length)throw RangeError('Duplicate hexes in terrain zone');}
+ const checked=validateTerrainHazards(hazards),bodies=new Set(checked.filter(h=>['planet','moon'].includes(h.type)).map(h=>h.id));
+ for(const h of checked){if(h.bodyId!==undefined&&!bodies.has(h.bodyId))throw RangeError('Linked hazard requires an existing planet or moon');if(h.type==='planet'&&!sameFootprint(h.hexes,canonicalPlanetFootprint(map,h)))throw RangeError('Planet hexes must match its edge footprint');if(h.hexes.some(x=>!boardContains(map,x))||h.type==='gravity'&&h.source&&!boardContains(map,h.source))throw RangeError('Terrain hazards must be inside the selected map');if(new Set(h.hexes.map(hexKey)).size!==h.hexes.length)throw RangeError('Duplicate hexes in terrain zone');}
  return checked;
 }
 export const hexKey=p=>p.q+','+p.r;

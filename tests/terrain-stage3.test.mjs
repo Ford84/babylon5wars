@@ -27,3 +27,17 @@ import {terrainUnitProfile} from '../shared/terrain-unit-profile.mjs';
 import {environmentalResistance,resolveDustPass,resolveAsteroidImpact} from '../shared/terrain-hazards.mjs';
 test('FO5 registered fighter capability remains authoritative and asteroid resistance applies before raking',()=>{const profile=terrainUnitProfile({kind:'fighter-flight',flightType:'vorlon-heavy-fighter-v2-2e-sf'});assert.equal(environmentalResistance(profile),true);assert.equal(resolveDustPass({speed:11,profile}).damage,4);assert.deepEqual(resolveAsteroidImpact({speed:8,roll:4,profile}),{effectiveSpeed:6,damage:24,armourApplies:true,mode:'raking'});});
 test('canonical edge planets and debris are admitted by FO6 scenario validation without enabling hyperspace trials',()=>{const p=newTerrainZone('planet',[],MAP_PRESETS.standard),d={...newTerrainZone('debris',[p]),hexes:[{q:3,r:4}]};const settings=battlefieldSettings('normal-space','standard',[p,d]);const result=validateScenarioHazards(settings.terrainHazards,{mapPreset:'standard',environment:'normal-space',terrainType:'clear-space'});assert.equal(result.experimental,false);assert.deepEqual(result.hazards,[p,d]);assert.throws(()=>validateScenarioHazards([{...p,hexes:[{q:3,r:4}]},d],{mapPreset:'standard'}),/footprint/);});
+
+import {resolveGravityAtTurnEnd} from '../shared/terrain-hazard-events.mjs';
+import {battleView} from '../shared/automated-battle.mjs';
+import {terrainDisplayObjects,terrainModelPlan} from '../shared/terrain-models.mjs';
+test('a linked planetary gravity zone pulls a real ship towards its selected board edge, preserving FO environmental policy',()=>{
+ const planet=newTerrainZone('planet',[],MAP_PRESETS.standard),initial=rows(),start={q:initial[0].q,r:initial[0].r},field={id:'planet-gravity',type:'gravity',bodyId:planet.id,strength:1,hexes:[start]};
+ const settings=battlefieldSettings('normal-space','standard',[planet,field]);
+ const s=createBattle(initial,members,'standard',{scenario:{terrainType:settings.terrainType,terrainHazards:settings.terrainHazards}});
+ resolveGravityAtTurnEnd(s,()=>5);const ship=s.ships.find(x=>x.id==='s0');
+ assert.equal(ship.q,start.q-1);assert.ok(s.journal.some(e=>e.type==='terrain_gravity_moved'&&e.bodyId===planet.id&&e.boardEdge==='bottom'));
+ const view=battleView(s,'p1');
+ assert.equal(terrainModelPlan(MAP_PRESETS.standard,view.scenario.terrainHazards).planets.length,1);
+ assert.ok(terrainDisplayObjects(view.scenario.terrainHazards).some(o=>o.id==='terrain-zone:planet-gravity'));
+});

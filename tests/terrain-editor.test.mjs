@@ -7,3 +7,11 @@ test('changing battlefield types preserves local hazards and rejects double stor
 test('brush is clipped to the actual board and erasing removes only matching cells',()=>{for(const map of Object.values(MAP_PRESETS)){const p=boardHexAt(map,0,0),cells=paintTerrainHexes(map,[],p,2);assert.ok(cells.every(x=>boardContains(map,x)));assert.equal(new Set(cells.map(hexKey)).size,cells.length);assert.equal(paintTerrainHexes(map,cells,p,0,true).length,cells.length-1);assert.deepEqual(paintTerrainHexes(map,cells,p,2,true),[]);}});
 test('planet edges have the correct lengths, orientation and valid curved footprints',()=>{for(const map of Object.values(MAP_PRESETS))for(const edge of ['top','bottom','left','right']){const flat=planetaryEdgeHexes(map,edge),curve=planetaryEdgeHexes(map,edge,2);assert.equal(flat.length,['top','bottom'].includes(edge)?map.rows:map.columns);assert.ok(curve.length>flat.length);assert.ok(curve.every(p=>boardContains(map,p)));assert.equal(new Set(curve.map(hexKey)).size,curve.length);assert.ok(flat.every(p=>curve.some(x=>hexKey(x)===hexKey(p))));if(edge==='top')assert.ok(flat.every(p=>p.q===map.columns-1));if(edge==='bottom')assert.ok(flat.every(p=>p.q===0));}});
 test('new zone defaults preserve validated types and reject invalid coordinates',()=>{const z=newTerrainZone('gravity',[]);assert.equal(z.strength,1);assert.equal(z.edge,0);assert.throws(()=>battlefieldSettings('normal-space','standard',[{...z,hexes:[{q:999,r:0}]}]),/inside/);});
+
+test('linked atmosphere and gravity validate an existing physical parent and cannot attach unrelated hazards',()=>{
+ const p=newTerrainZone('planet',[],MAP_PRESETS.standard),g={id:'linked',type:'gravity',bodyId:p.id,strength:1,hexes:[{q:3,r:4}]};
+ assert.equal(battlefieldSettings('normal-space','standard',[p,g]).terrainHazards[1].bodyId,p.id);
+ assert.throws(()=>battlefieldSettings('normal-space','standard',[g]),/existing planet or moon/);
+ assert.throws(()=>battlefieldSettings('normal-space','standard',[p,{...g,type:'asteroid'}]),/linkage/);
+ assert.throws(()=>battlefieldSettings('normal-space','standard',[p,{...g,strength:0}]),/gravity source/);
+});
