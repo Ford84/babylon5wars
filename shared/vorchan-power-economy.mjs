@@ -32,7 +32,7 @@ export function vorchanPowerBudget({trial,turn,deactivated=[],purchasedThrust=0,
  const reserved=trial.powerAllocation?.turn===turn?trial.powerAllocation.advancedPower??{}:{};
  const {freedPower,availablePower,thrustPower,requiredPower}=calculateReactorBudget({hull,deactivated,destroyedSystems:destroyed,reactorLoss,purchasedThrust,ewPower:extraEWPower,sustainedPower:reserved.sustained??0,tractorPower:reserved.tractor??0,shutdown,maintainingJump:!!trial.jump?.maintaining});
  if(engineDestroyed&&purchasedThrust>0)throw new RangeError('Destroyed engine cannot purchase thrust');
- if(hasBioDrives(hull)&&(!nonnegative(trial.shadowFreeThrust)||purchasedThrust))throw new RangeError('Bio-Drive movement requires server-projected thrust and no purchase');
+ if(hasBioDrives(hull)&&(!nonnegative(trial.shadowFreeThrust)||purchasedThrust))throw new RangeError('Bio-Drive movement requires server-projected thrust; N/A engine efficiency does not permit purchased thrust');
  const freeThrust=engineDestroyed||shutdown?0:hasBioDrives(hull)?trial.shadowFreeThrust:Math.max(0,(engine?.iconValue??10)+crewFor(hull).freeThrust-engineLoss);
  return {turn,deactivated:[...deactivated],freedPower,reactorLoss,availablePower,requiredPower,unusedPower:availablePower-requiredPower,purchasedThrust,thrustPower,extraEWPower,freeThrust,availableThrust:engineDestroyed?0:freeThrust+purchasedThrust,engineDestroyed};
 }

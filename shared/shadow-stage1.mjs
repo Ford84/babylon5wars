@@ -1,7 +1,7 @@
 import {shadowPain} from './shadow-primordial.mjs';
 // B5W 2E Rules Compendium PDF pp236–237,239,242. No activation.
 // Explicit per-hull capabilities, not race/faction or First One technology alone.
-export const hasShadowLayout=h=>h?.shadow?.primaryOnly===true;
+export const hasShadowLayout=h=>h?.shadowEquipment?.primaryOnly===true||h?.shadow?.primaryOnly===true;
 export const hasBioDrives=h=>h?.shadow?.bioDrive===true;
 export const hasIntegratedPilot=h=>h?.shadow?.integratedPilot===true;
 export const hasShadowRepair=h=>h?.shadow?.repairRestrictions===true;
@@ -19,7 +19,7 @@ export function shadowStage1Issues(h){
  if(hasShadowLayout(h)){
   if(Object.keys(h.hitCharts??{}).length!==1||!Array.isArray(h.hitCharts?.primary)||systems(h).some(s=>s.section!=='primary')||systems(h).filter(s=>s.kind==='structure').length!==1)bad('shadow.primaryOnly','Requires one primary damage section and printed primary chart');
   for(const row of h.hitCharts?.primary??[]){
-   if(row[2]==='primary'){if(row[0]!==19||row[1]!==20||!hasIntegratedPilot(h))bad('hitCharts.primary','Shadow pilot reroll must be printed 19–20');continue;}
+   if(row[2]==='primary'||row[2]==='shadow_reroll'){if(row[0]!==19||row[1]!==20||!hasIntegratedPilot(h)||h.shadowEquipment&&row[2]!=='shadow_reroll')bad('hitCharts.primary','Shadow pilot reroll must be printed 19–20');continue;}
    const ids=h.hitLocationOverrides?.primary?.[row[2]];
    if(!Array.isArray(ids)||!ids.length||ids.some(id=>!systems(h).some(s=>s.id===id)))bad('hitLocationOverrides.primary.'+row[2],'Exact physical source mapping required');
   }
@@ -106,10 +106,10 @@ export function shadowPrimaryToken(chart,roll,second=null){
  const token=n=>chart.find(row=>n>=row[0]&&n<=row[1])?.[2];
  const first=token(roll);
  if(!first)fail('Incomplete primary chart');
- if(first!=='primary')return {token:first};
+ if(!['primary','shadow_reroll'].includes(first))return {token:first};
  if(second===null)return {requiresChoice:true,choiceType:'primaryRoll',section:'primary'};
  if(!valid(second))fail('Invalid Shadow pilot d20');
  const result=token(second);
  if(!result)fail('Incomplete primary chart');
- return {token:result==='primary'?'pilot':result};
+ return {token:['primary','shadow_reroll'].includes(result)?'pilot':result};
 }

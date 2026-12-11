@@ -91,7 +91,7 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
  const base=powerBudget({extraPower:hull.extraPower+crewFor(hull).extraPower,reactorLoss,systems:Object.entries(fixed).map(([id,power])=>({power,deactivated:deactivated.includes(id),destroyed:destroyedSystems.includes(id)}))});
  if(isStarbase(hull)&&purchasedThrust)throw new RangeError('Bases cannot purchase thrust');
  if(isOrbitalSatellite(hull)&&purchasedThrust)throw new RangeError('Orbital satellites cannot purchase thrust');
- if(hasBioDrives(hull)&&purchasedThrust)throw new RangeError('Bio-Drive extra thrust purchase is unresolved on the original SCS');
+ if(hasBioDrives(hull)&&purchasedThrust)throw new RangeError('Printed N/A Bio-Drive engine efficiency does not permit purchased thrust');
  const thrustPower=hasBioDrives(hull)?0:Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower+shieldPower;
  if(base.reactorShutdown&&!shutdown&&!allowShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');

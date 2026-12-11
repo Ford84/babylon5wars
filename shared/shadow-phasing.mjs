@@ -1,3 +1,4 @@
+import {advancedJumpDetonationRisk} from './advanced-jump-recharge.mjs';
 import {psiEffectsAt} from './shadow-special-scenarios.mjs';
 // Compendium PDF pp238–239 (Phasing Drive, Half-Phasing), p240 (telepathy).
 const structuredCopy=structuredClone;
@@ -59,13 +60,13 @@ export function phaseAvailability(h,trial,turn,{mode='out',telepathLocked=false,
   if(h.shadowEquipment){
    const q=d.specialist?.diffusers;
    if(!q?.systems?.length||!q?.segments?.length)reasons.push('Missing Diffuser State');
-   else if(q.segments.some(t=>t.destroyed))reasons.push('Destroyed Tendril Prevents Full Phasing');
+   else if(q.segments.some(t=>t.destroyed)||q.systems.some(x=>d.tracks[x.id]?.marked>=x.boxes))reasons.push('Destroyed Tendril Prevents Full Phasing');
   }else{
    if(!d.shadowDiffusers?.devices?.length)reasons.push('Missing Diffuser State');
    else if(d.shadowDiffusers.devices.some(x=>x.tendrils.some(t=>t.destroyed)))reasons.push('Destroyed Tendril Prevents Full Phasing');
   }
  }
- return {ready:reasons.length===0,reasons,risk:mode==='half'?0:Math.floor(marked*100/p.boxes),driveId:p.id,marked};
+ return {ready:reasons.length===0,reasons,risk:mode==='half'?0:advancedJumpDetonationRisk(marked,p.boxes),driveId:p.id,marked};
 }
 
 export function halfDriveOptions(h,trial,ratings,turn){
