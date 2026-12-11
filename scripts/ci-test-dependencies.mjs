@@ -14,6 +14,7 @@ export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('shadow-integration',/^shared\/(?:shadow-[^/]+|specialist-combat-state)\.mjs$/,'shadow-diffusers shadow-fighter-bombs shadow-fighter-stage7-adapters shadow-outpost shadow-phased-weapons shadow-phasing shadow-primordial-adapters shadow-primordial shadow-slicer shadow-special-adapters shadow-special-scenarios shadow-stage1 shadow-stage6-weapons'),
  entry('preview-geometry',/^src\/showcase-model-geometry\.js$/,'showcase-model-geometry'),
  entry('map-facing',/^shared\/ship-facing\.mjs$/,'ship-assets map-camera'),
+ entry('planet-animation',/^(?:src\/terrain-model-layer\.js|public\/models\/terrain\/high\/.+)$/,'terrain-model-layer terrain-models model-loader'),
  entry('model-scale',/^(?:shared\/visual-size-catalogue\.mjs|shared\/model-imports\.json|shared\/ships\/shadows?\/[^/]+\.mjs|scripts\/audit-visual-sizes\.mjs)$/,'visual-size-catalogue showcase-model-geometry'),
  entry('viewer-input',/^src\/viewer-wheel\.mjs$/,'viewer-wheel'),
  entry('map-presentation',/^(src\/(Map[23]D\.jsx|map-unit-scene\.mjs)|shared\/(map-camera|map-unit-layout)\.mjs)$/,'map-camera map-unit-scene map-environment planet-cracker-scenario-ui'),
