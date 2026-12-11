@@ -1,5 +1,3 @@
-import {isSlicer} from './shadow-stage6-weapons.mjs';
-import {isPhasingPulse,isMultiphasedCutter} from './shadow-phased-weapons.mjs';
 // Shared technology descriptors. Race/faction identity is deliberately separate
 // from capabilities, and weapon origin is resolved per weapon when supplied.
 export const FIRST_ONE_CAPABILITIES=Object.freeze([
@@ -43,8 +41,6 @@ export function weaponTechnologyOrigin(weapon,platform=null){
  // Legacy records identify a First One weapon on the firing platform. This
  // fallback is only used when the individual weapon has no reviewed origin.
  if(weapon?.firstOneTechnology===true)return 'first-one';
- // Same printed Shadow weapon cards can be installed on younger hybrid ships.
- if(isPhasingPulse(weapon)||isMultiphasedCutter(weapon)||isSlicer(weapon)||weapon?.id==='light-multiphased-cutter')return isFirstOneTechnology(platform)?'first-one':platform?.hybridTechnology===true||platform?.technologyOrigin==='hybrid'?'hybrid':'younger-race';
  // Canonical profiles require weapon origin to be explicit; legacy ship records
  // retain their previous platform-wide First One fallback during migration.
  if(!platform?.firstOne&&isFirstOneTechnology(platform))return 'first-one';

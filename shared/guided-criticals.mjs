@@ -44,7 +44,6 @@ export function advanceCriticals(s,playerId,command,die){
   record(s,'critical_acknowledged',{shipId:ship.id,checkId:r.check.id,stage:r.stage});
   if(r.diffuserPending){r.stage='diffuser_critical_choice';r.actorId=r.rollerId;return false;}
   if(r.requiresSecondary){r.stage='secondary_roll';r.actorId=r.rollerId;return false;}
-  if(r.diffuserPending){r.stage='diffuser_choice';r.actorId=ship.owner_id;return false;}
   const resolved=resolveShipCritical(t,s.turn,r.check,r.roll,r.secondaryRoll);if(resolved.result.magazineExplosion){r.magazineBase=resolved.trial;r.magazineJournal=[];r.result=resolved.result;return advanceMagazine(s);}ship.private_state.trial=resolved.trial;s.criticalResults.push({shipId:ship.id,...resolved.result});return next(s);
  }else throw new RangeError('Invalid critical action');
  return false;

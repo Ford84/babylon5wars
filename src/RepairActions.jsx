@@ -11,7 +11,6 @@ export function RepairEditor({option,libraryId,draft={},onAdjust,onReset,send,bu
  return <section className="repair-editor" aria-label={'Self-Repair Orders For '+option.label}>
   <p>Repair damage and critical effects from previous turns only. Changes are provisional until committed.</p>
   {Object.hasOwn(option,'petalsOpen')&&<fieldset><legend>{option.fighterPetals?'Fighter Petals':'Ship Petals'}</legend><label>Petal Position<select value={(petals??option.petalsOpen)?'open':'closed'} onChange={e=>setPetals(e.target.value==='open')} disabled={busy}><option value="closed">Closed</option><option value="open">Open</option></select></label><p>{option.fighterPetals?'Open: +1 defence numbers, −2 side armour, +2 free thrust.':'Open: +1 defence numbers, −2 primary armour, +50% recharge next turn.'}</p></fieldset>}
-  {(option.diffuserDischarges??[]).map(d=><fieldset key={d.systemId}><legend>{name(d.systemId)} · Discharge</legend><p>{d.rate-d.tendrils.reduce((n,t)=>n+(discharge[t.id]??0),0)} / {d.rate} Points Remaining</p>{d.tendrils.map(t=><label key={t.id}>{name(t.id)} · {t.stored}/{t.capacity} Stored<input type="number" min="0" max={Math.min(t.stored,d.rate)} step="1" value={discharge[t.id]??0} disabled={busy} onChange={e=>setDischarge(old=>({...old,[t.id]:Number(e.target.value)}))}/></label>)}</fieldset>)}
   {option.systems.map(s=><fieldset key={s.systemId} className="repair-source">
    <legend>{name(s.systemId)}</legend>
    <p className="repair-budget" aria-live="polite"><strong>{s.available-(plan.sourceUsed[s.systemId]??0)} / {s.available}</strong> Points Available This Turn</p>
@@ -44,7 +43,7 @@ export default function RepairActions({detail,userId,send,busy,repairDrafts,adju
  const options=detail.game.status==='active'&&detail.needsAction?(detail.selfRepairOptions??[]).filter(o=>[...detail.ships,...(detail.fighterFlights??[])].some(s=>s.id===o.shipId&&s.owner_id===userId)):[];
  const [chosen,setChosen]=useState('');
  const option=options.find(o=>o.shipId===chosen)??options[0];
- return <section className="panel battle-actions" id="battle-actions"><h2>Adjust Ship Systems · Repairs And Special Systems</h2>
+ return <section className="panel battle-actions" id="battle-actions"><h2>Adjust Ship Systems · Repairs And Petals</h2>
  {!option?<p>Waiting For Opponent To Complete Repairs.</p>:<>
  {options.length>1&&<label>Acting Unit<select value={option.shipId} onChange={e=>setChosen(e.target.value)}>{options.map(o=><option value={o.shipId} key={o.shipId}>{o.label}</option>)}</select></label>}
  <h3>{option.label}</h3>

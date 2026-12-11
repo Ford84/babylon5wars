@@ -1,6 +1,4 @@
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
-import {hasShadowLayout,shadowPrimaryToken} from './shadow-stage1.mjs';
-import {hasShadowDiffusers} from './shadow-diffusers.mjs';
 import {fighterShieldStrength} from './fighter-advanced-defences.mjs';
 import {isStarbase,baseBearingSections,systemDamageCapacity,chooseBaseSection} from './starbase-rules.mjs';
 import {sourceHitLocationOverride} from './source-hit-location.mjs';
@@ -118,7 +116,7 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
     }else section='primary';
    }
    const systems=new Map(h.scs.systems.map(x=>[x.id,x])),alive=id=>systems.has(id)&&s.tracks[id]&&s.tracks[id].marked<systemDamageCapacity(h,systems.get(id));
-   const chartIds=chart=>[...new Set((h.hitCharts[chart]??[]).flatMap(([, ,token])=>token==='primary'?(hasShadowLayout(h)?damageSystemCandidates('pilot','primary',h.id):[]):damageSystemCandidates(token,chart,h.id)))];
+   const chartIds=chart=>[...new Set((h.hitCharts[chart]??[]).flatMap(([, ,token])=>token==='primary'?[]:damageSystemCandidates(token,chart,h.id)))];
    const outer=[...new Set([...chartIds(section),...h.scs.systems.filter(x=>x.section===section).map(x=>x.id)])];
    // The shared damage boundary now resolves optional hardened Flash armour.
    while(amount>0&&!s.shipDestroyed){
@@ -133,8 +131,8 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
     const choices=lcvFacingHitCandidates({hull:h,candidates:override?override.candidates.filter(alive):token==='primary'?[]:damageSystemCandidates(token,chart,h.id).filter(alive),attacker:originFor(u),target:u});
     if(!choices.length){trace.push({targetId:u.id,collateral,chart,roll,token,reroll:true,reason:token==='primary'?'Primary blocked while facing section survives':'No surviving system at rolled location',remaining:amount});continue;}
     const systemId=choices.length===1?choices[0]:request('system',u,choices,{chart,roll,token,remaining:amount,collateral});
-    const diffuserJournal=[];const args={state:s,systemId,turn,attackerId:source.id,incoming:direction,diffuserJournal,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,plasma:!!damage.plasma,weaponCategory:category,weaponOrigin:weaponTechnologyOrigin(weapon,hull(source)),attackerProfile:hull(source),incoming:direction,diffuserTurn:turn,diffuserAttackerId:source.id,diffuserRelative:u.id===source.id?null:facingDirections(originFor(u),u,{sameHexPrevious:source.sameHexPrevious?.[u.id]};
-    let r=applyFlashSystem(args).relative,chooseDiffuser:hasShadowDiffusers(h)?p=>request('diffuser-'+p.kind,u,p.choices,{...p,remaining:amount,collateral}):null});while(r.requiresChoice&&r.choiceType==='diffuser'){diffuserJournal.push(request('diffuser',u,r.choices,{chart,remaining:amount,collateral,systemId,netDamage:r.netDamage}));r=applyFlashSystem(args);}
+    const diffuserJournal=[];const args={state:s,systemId,turn,attackerId:source.id,incoming:direction,diffuserJournal,damage:amount,adaptiveArmour:protection.adaptiveArmour??0,plasma:!!damage.plasma,weaponCategory:category,weaponOrigin:weaponTechnologyOrigin(weapon,hull(source)),attackerProfile:hull(source)};
+    let r=applyFlashSystem(args);while(r.requiresChoice&&r.choiceType==='diffuser'){diffuserJournal.push(request('diffuser',u,r.choices,{chart,remaining:amount,collateral,systemId,netDamage:r.netDamage}));r=applyFlashSystem(args);}
     s=r.state;next[u.id]=s;amount=r.remaining;trace.push(...r.trace.map(t=>({...t,targetId:u.id,collateral,chart:override?.section??chart,roll,token,remaining:amount})));
    }
    next[u.id]=s;
