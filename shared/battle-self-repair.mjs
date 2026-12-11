@@ -25,7 +25,7 @@ export function snapshotRepairTurn(s,deps=defaults){
 function dischargeOptions(h,t,turn){
  if(!h.shadowEquipment||!t.condition.damage.specialist||psiEffectsAt(t.condition.damage,turn)?.diffuserBleedBlocked)return [];
  const d=t.condition.damage.specialist.diffusers;
- return d.systems.filter(x=>x.marked<x.boxes&&x.lastDischargeTurn<turn&&x.dischargeRate>0).map(x=>({systemId:x.id,available:x.dischargeRate,segments:d.segments.filter(t=>t.systemId===x.id&&!t.destroyed&&t.stored>0).map(({id,stored})=>({id,stored}))})).filter(x=>x.segments.length);
+ return d.systems.filter(x=>x.marked<x.boxes&&!x.repairLocked&&x.lastDischargeTurn<turn&&x.dischargeRate>0).map(x=>({systemId:x.id,available:x.dischargeRate,segments:d.segments.filter(t=>t.systemId===x.id&&!t.destroyed&&t.stored>0).map(({id,stored})=>({id,stored}))})).filter(x=>x.segments.length);
 }
 function eligibleShips(s,deps){
  return s.ships.filter(ship=>deps.live(ship,s.turn)).flatMap(ship=>{
