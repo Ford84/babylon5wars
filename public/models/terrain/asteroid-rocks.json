@@ -1,0 +1,250 @@
+{
+  "source": "asteroid-field.glb.gz",
+  "sourceSha256": "e666c16e97fff5fbbbca8592337cf96b4ee5eafc29e238538bad3fcfc3ce977e",
+  "asset": {
+    "author": "SebastianSosnowski (https://sketchfab.com/SebastianSosnowski)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "source": "https://sketchfab.com/3d-models/asteroids-pack-metallic-version-eff495d9315c47dbb2777ec80bef40d8",
+    "title": "Asteroids Pack (metallic version)",
+    "modification": "Ten original meshes extracted from asteroid field into individually selectable scenes; centred and normalised to unit radius, preserving source geometry and textures."
+  },
+  "library": {
+    "file": "asteroid-rocks.glb.gz",
+    "bytes": 5188499,
+    "sha256": "70be62cb03ff0671c14cfd78cfecce12538f9cce5f40844800f4d3c1bdfa0657",
+    "rawSha256": "fc77855e53e3782b5fcb53263a3016146d2b62311406d3bc4597d0a23ff94665"
+  },
+  "normalisedRadius": 1,
+  "models": [
+    {
+      "id": "asteroid-01",
+      "label": "Asteroid 01",
+      "sourceMesh": "Asteroid_no_1_Material #3_0",
+      "vertices": 2169,
+      "triangles": 3394,
+      "normalisedRadius": 1,
+      "normalisedBounds": [
+        [
+          -0.7818885316398045,
+          0.7818885316398045
+        ],
+        [
+          -0.7677352254049508,
+          0.7677352254049508
+        ],
+        [
+          -0.7382672425845823,
+          0.7382672425845823
+        ]
+      ],
+      "scene": 0
+    },
+    {
+      "id": "asteroid-02",
+      "label": "Asteroid 02",
+      "sourceMesh": "Asteroid_no_2_Material #3_0",
+      "vertices": 984,
+      "triangles": 1496,
+      "normalisedRadius": 1,
+      "normalisedBounds": [
+        [
+          -0.7597285992112248,
+          0.7597285992112248
+        ],
+        [
+          -0.6962354711112261,
+          0.6962354711112261
+        ],
+        [
+          -0.7806604585443857,
+          0.7806604585443857
+        ]
+      ],
+      "scene": 1
+    },
+    {
+      "id": "asteroid-03",
+      "label": "Asteroid 03",
+      "sourceMesh": "Asteroid_no_3_Material #3_0",
+      "vertices": 1322,
+      "triangles": 1984,
+      "normalisedRadius": 1,
+      "normalisedBounds": [
+        [
+          -0.7653520874249493,
+          0.7653520874249493
+        ],
+        [
+          -0.8509070969212222,
+          0.8509070969212222
+        ],
+        [
+          -0.8302208853777614,
+          0.8302208853777614
+        ]
+      ],
+      "scene": 2
+    },
+    {
+      "id": "asteroid-04",
+      "label": "Asteroid 04",
+      "sourceMesh": "Asteroid_no_4_Material #3_0",
+      "vertices": 1871,
+      "triangles": 2824,
+      "normalisedRadius": 1,
+      "normalisedBounds": [
+        [
+          -0.7617916419755707,
+          0.7617916419755707
+        ],
+        [
+          -0.6737118973060583,
+          0.6737118973060583
+        ],
+        [
+          -0.8019374018392185,
+          0.8019374018392185
+        ]
+      ],
+      "scene": 3
+    },
+    {
+      "id": "asteroid-05",
+      "label": "Asteroid 05",
+      "sourceMesh": "Asteroid_no_5_Material #3_0",
+      "vertices": 1154,
+      "triangles": 1726,
+      "normalisedRadius": 1,
+      "normalisedBounds": [
+        [
+          -0.7195086539989305,
+          0.7195086539989305
+        ],
+        [
+          -0.8178935075374842,
+          0.8178935075374842
+        ],
+        [
+          -0.7598853793715398,
+          0.7598853793715398
+        ]
+      ],
+      "scene": 4
+    },
+    {
+      "id": "asteroid-06",
+      "label": "Asteroid 06",
+      "sourceMesh": "Asteroid_no_6_Material #3_0",
+      "vertices": 1373,
+      "triangles": 2066,
+      "normalisedRadius": 1,
+      "normalisedBounds": [
+        [
+          -0.8283516800874468,
+          0.8283516800874468
+        ],
+        [
+          -0.916263818199321,
+          0.916263818199321
+        ],
+        [
+          -0.7333863703371932,
+          0.7333863703371932
+        ]
+      ],
+      "scene": 5
+    },
+    {
+      "id": "asteroid-07",
+      "label": "Asteroid 07",
+      "sourceMesh": "Asteroid_no_7_Material #3_0",
+      "vertices": 1738,
+      "triangles": 2798,
+      "normalisedRadius": 1,
+      "normalisedBounds": [
+        [
+          -0.7548417966038402,
+          0.7548417966038402
+        ],
+        [
+          -0.8479982553881226,
+          0.8479982553881226
+        ],
+        [
+          -0.7042018859377642,
+          0.7042018859377642
+        ]
+      ],
+      "scene": 6
+    },
+    {
+      "id": "asteroid-08",
+      "label": "Asteroid 08",
+      "sourceMesh": "Asteroid_no_8_Material #3_0",
+      "vertices": 1816,
+      "triangles": 2806,
+      "normalisedRadius": 1,
+      "normalisedBounds": [
+        [
+          -0.7715188971013172,
+          0.7715188971013172
+        ],
+        [
+          -0.7695414790235704,
+          0.7695414790235704
+        ],
+        [
+          -0.8699679964735264,
+          0.8699679964735264
+        ]
+      ],
+      "scene": 7
+    },
+    {
+      "id": "asteroid-09",
+      "label": "Asteroid 09",
+      "sourceMesh": "Asteroid_no_9_Material #3_0",
+      "vertices": 1548,
+      "triangles": 2510,
+      "normalisedRadius": 1,
+      "normalisedBounds": [
+        [
+          -0.5133256872735413,
+          0.5133256872735413
+        ],
+        [
+          -0.5924404410622377,
+          0.5924404410622377
+        ],
+        [
+          -0.8820821035112183,
+          0.8820821035112183
+        ]
+      ],
+      "scene": 8
+    },
+    {
+      "id": "asteroid-10",
+      "label": "Asteroid 10",
+      "sourceMesh": "Asteroid_no_10_Material #3_0",
+      "vertices": 907,
+      "triangles": 1472,
+      "normalisedRadius": 1,
+      "normalisedBounds": [
+        [
+          -0.7897102537609594,
+          0.7897102537609594
+        ],
+        [
+          -0.6076580917612322,
+          0.6076580917612322
+        ],
+        [
+          -0.5802846367270692,
+          0.5802846367270692
+        ]
+      ],
+      "scene": 9
+    }
+  ]
+}
