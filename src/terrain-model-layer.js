@@ -83,9 +83,10 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  function update(hazards=[],quality='high'){
   const plan=terrainModelPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision;let loaded=0,failed=0,high=0,standard=0,fallbacks=0;
+  const planetAssets=new Map();
   const active=()=>!disposed&&generation===revision;
   host.dataset.terrainAnimationFrames='0';
-  const note=()=>{host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(animations.length);render();};
+  const note=()=>{host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,url])=>({id,url})));host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(animations.length);render();};
   const attempt=async(model,apply)=>{
    const lease=acquire(model);leases.add(lease);
    try{const source=await lease.ready;if(!active())return false;apply(source);return true;}
@@ -106,7 +107,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       if(animation){animations.push(animation);schedule();}
      });
      if(!success||!active())return;
-     loaded++;if(choice.quality==='high')high++;else{standard++;if(selectedQuality==='high')fallbacks++;}
+     planetAssets.set(p.id,choice.url);loaded++;if(choice.quality==='high')high++;else{standard++;if(selectedQuality==='high')fallbacks++;}
      note();return;
     }catch{if(!active())return;}
    }
