@@ -23,7 +23,7 @@ import {enhancementCriticalModifier,criticalBonusBreakdown} from './ship-enhance
 import {arrayBarrelCritical,loseArrayBarrel} from './independent-guns.mjs';
 import {rollDie} from './dice.mjs';
 import {selfRepairCritical,selfRepairLockedSystems} from './self-repair.mjs';
-import {recordRepairableCritical} from './critical-repair.mjs';
+import {recordRepairableCritical,recordSpecialistDiffuserCritical} from './critical-repair.mjs';
 export {rollDie} from './dice.mjs';
 import {reactorDestroysHull,reactorOverloadAllowed,isLightCombatVessel} from './reactor-survival.mjs';
 import {engineSystem,sensorSystem} from './lcv-rules.mjs';
@@ -114,6 +114,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,dif
    const critical=diffuserCritical(specialist.diffusers,{systemId:id,roll:m,destroySegments:diffuserSegments??[]});
    specialist.diffusers=critical.state;
    specialist.pilot=recordIntegratedPilotDamage(specialist.pilot,{turn,destroyedSegmentCapacity:critical.painDamage});
+   recordSpecialistDiffuserCritical(trial,n,hullProfile(n.libraryId),sys,turn);
    entry.effects=[...(diffuserSegments??[]).map(x=>'Destroyed '+x),...(critical.dischargeLoss?['Discharge Rating Reduced By '+critical.dischargeLoss]:[]),...(critical.capacityLoss?['Remaining Tendril Capacity Reduced By '+critical.capacityLoss]:[])];
    return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};
   }
