@@ -1,0 +1,35 @@
+[
+  {
+    "path": "shared/battle-passive.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/battle-phase-automatic.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/battle-phase-commands.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/battle-self-repair.mjs",
+    "conflicts": [
+      {
+        "line": 28,
+        "base": "  return options.length||petals?[{ship,options,...(petals?{petalsOpen:petalsOpen(h,t.condition.damage)}:{})}]:[];",
+        "main": "  const diffusers=dischargeOptions(h,t,s.turn);\n  return options.length||petals||diffusers.length?[{ship,options,...(diffusers.length?{diffusers}:{}),...(petals?{petalsOpen:petalsOpen(h,t.condition.damage)}:{})}]:[];",
+        "shadow": "  const diffusers=diffuserDischargeOptions(h,t.condition.damage,s.turn,{telepathLocked:!!psiEffectsAt(t.condition.damage,s.turn)?.diffuserBleedBlocked});\n  return options.length||petals||diffusers.length?[{ship,options,...(petals?{petalsOpen:petalsOpen(h,t.condition.damage)}:{}),...(diffusers.length?{diffuserDischarges:diffusers}:{})}]:[];"
+      },
+      {
+        "line": 57,
+        "base": " const condition=applySelfRepair(h,vorlonRepairCondition(h,t,s.turn),s.turn,command.allocations);",
+        "main": " if(!Array.isArray(command.allocations))throw new RangeError('Repair allocations must be an array');\n const available=entry.diffusers??[],orders=command.diffuserDischarge??[];\n if(!Array.isArray(orders)||new Set(orders.map(x=>x?.systemId)).size!==orders.length||orders.some(x=>!available.some(y=>y.systemId===x?.systemId)||!Array.isArray(x.orders)))throw new RangeError('Invalid diffuser discharge sources');\n const regular=entry.options.length||Object.hasOwn(entry,'petalsOpen');\n if(!regular&&command.allocations.length)throw new RangeError('No eligible repairs');\n const condition=regular?applySelfRepair(h,vorlonRepairCondition(h,t,s.turn),s.turn,command.allocations):structuredClone(t.condition);\n for(const d of available)condition.damage.specialist.diffusers=dischargeDiffuser(condition.damage.specialist.diffusers,{turn:s.turn,systemId:d.systemId,orders:orders.find(x=>x.systemId===d.systemId)?.orders??[]});",
+        "shadow": " if(!Array.isArray(command.allocations))throw new RangeError('Invalid repair allocation');\n if(Object.hasOwn(command,'diffuserDischarges')&&!Object.hasOwn(entry,'diffuserDischarges'))throw new RangeError('Diffuser discharge unavailable');\n const repairCondition=vorlonRepairCondition(h,t,s.turn);\n const repairAvailable=repairCondition.selfRepair?.turn===s.turn&&!repairCondition.selfRepair.committed;\n if(!repairAvailable&&command.allocations.length)throw new RangeError('No repair allocation available');\n const condition=repairAvailable?applySelfRepair(h,repairCondition,s.turn,command.allocations):structuredClone(repairCondition);\n // Discharge options were snapshotted before repair; newly restored devices\n // cannot be added to the same command. Preserve original eligibility.\n if(entry.diffuserDischarges){const requested=command.diffuserDischarges??[];condition.damage.shadowDiffusers=dischargeShadowDiffusers(h,t.condition.damage,s.turn,requested,{telepathLocked:!!psiEffectsAt(t.condition.damage,s.turn)?.diffuserBleedBlocked}).shadowDiffusers;}"
+      }
+    ]
+  },
+  {
+    "path": "shared/battle-view.mjs",
+    "conflicts": []
+  }
+]

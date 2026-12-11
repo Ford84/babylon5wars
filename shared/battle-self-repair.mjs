@@ -1,5 +1,8 @@
 import {dischargeDiffuser} from './shadow-equipment.mjs';
 import {snapshotStructureRepairTurn,structureRepairEntries,commitStructureRepairOrders} from './battle-structure-repair.mjs';
+import {psiEffectsAt} from './shadow-special-scenarios.mjs';
+import {hasShadowDiffusers,diffuserDischargeOptions,dischargeShadowDiffusers,refreshDiffuserRatings} from './shadow-diffusers.mjs';
+import {beginShadowPilotTurn} from './shadow-stage1.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {hasFighterPetals,fighterPetalsOpen,setFighterPetals} from './vorlon-fighter-petals.mjs';
 import {hasVorlonShipPetals,petalsOpen,setShipPetals} from './vorlon-ship-petals.mjs';
@@ -18,7 +21,7 @@ export function snapshotRepairTurn(s,deps=defaults){
  for(const ship of s.ships){
   if(!deps.live(ship,s.turn))continue;
   const t=trial(ship),h=deps.profile(t.libraryId);
-  if(h)t.condition=beginSelfRepairTurn(h,t.condition,s.turn);
+  if(h)t.condition=beginSelfRepairTurn(h,beginShadowPilotTurn(h,t.condition,s.turn),s.turn);
  }
 }
 function dischargeOptions(h,t,turn){
@@ -56,7 +59,7 @@ export function commitRepairOrders(s,ownerId,command,deps=defaults){
  if(structureRepairEntries(s,deps).length)return commitStructureRepairOrders(s,ownerId,command,deps);
  const flight=eligibleFighters(s).find(f=>f.id===command.shipId&&f.owner_id===ownerId);
  if(flight){
-  if(!Array.isArray(command.allocations)||command.allocations.length||Object.hasOwn(command,'petalsOpen')&&typeof command.petalsOpen!=='boolean')throw new RangeError('Invalid fighter adjustment');
+  if(!Array.isArray(command.allocations)||command.allocations.length||Object.hasOwn(command,'diffuserDischarges')||Object.hasOwn(command,'petalsOpen')&&typeof command.petalsOpen!=='boolean')throw new RangeError('Invalid fighter adjustment');
   const data=fighterFlightData(flight.flightType),open=command.petalsOpen??fighterPetalsOpen(flight,data);
   Object.assign(flight,setFighterPetals(flight,data,open,s.turn));
   s.journal.push({turn:s.turn,phase:s.phase,type:'fighter_petals_adjusted',flightId:flight.id,petalsOpen:open});
@@ -75,7 +78,9 @@ export function commitRepairOrders(s,ownerId,command,deps=defaults){
  for(const d of available)condition.damage.specialist.diffusers=dischargeDiffuser(condition.damage.specialist.diffusers,{turn:s.turn,systemId:d.systemId,orders:orders.find(x=>x.systemId===d.systemId)?.orders??[]});
  if(Object.hasOwn(command,'petalsOpen'))condition.damage=setShipPetals(h,condition.damage,command.petalsOpen);
  // No state or journal mutation until validation and projection succeed.
- const n=deps.project(restoreCompletedCriticals(t,{...structuredClone(t),condition}),s.turn);
+ const repaired=restoreCompletedCriticals(t,{...structuredClone(t),condition});
+ if(hasShadowDiffusers(h))repaired.condition.damage=refreshDiffuserRatings(h,repaired.condition.damage);
+ const n=deps.project(repaired,s.turn);
  ship.private_state.trial=n;
- s.journal.push({turn:s.turn,phase:s.phase,type:'self_repair_committed',shipId:ship.id,repairs:command.allocations.map(a=>(a.criticalId!==undefined?{repairSystemId:a.repairSystemId,criticalId:a.criticalId,points:a.points,...(()=>{const h=condition.repairCriticals.find(x=>x.id===a.criticalId);return {systemId:h.systemId,label:h.label,paid:h.paid,cost:h.cost,completed:h.completedTurn===s.turn};})()}:{repairSystemId:a.repairSystemId,systemId:a.systemId,boxes:a.boxes})),...(available.length?{diffuserDischarge:orders}:{}),declined:command.allocations.length===0,...(Object.hasOwn(command,'petalsOpen')?{petalsOpen:command.petalsOpen}:{})});
+ s.journal.push({turn:s.turn,phase:s.phase,type:'self_repair_committed',shipId:ship.id,repairs:command.allocations.map(a=>(a.criticalId!==undefined?{repairSystemId:a.repairSystemId,criticalId:a.criticalId,points:a.points,...(()=>{const h=condition.repairCriticals.find(x=>x.id===a.criticalId);return {systemId:h.systemId,label:h.label,paid:h.paid,cost:h.cost,completed:h.completedTurn===s.turn};})()}:{repairSystemId:a.repairSystemId,systemId:a.systemId,boxes:a.boxes})),...(available.length?{diffuserDischarge:orders}:{}),declined:command.allocations.length===0,...(entry.diffuserDischarges?{diffuserDischarges:command.diffuserDischarges??[]}:{}),...(Object.hasOwn(command,'petalsOpen')?{petalsOpen:command.petalsOpen}:{})});
 }
