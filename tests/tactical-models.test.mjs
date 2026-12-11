@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {tacticalAsset,chooseDetailFocus} from '../shared/tactical-models.mjs';
+import {tacticalAsset,chooseDetailFocus,projectedModelPixels} from '../shared/tactical-models.mjs';
 import {TACTICAL_VARIANTS} from '../shared/tactical-variant-manifest.mjs';
 import {SHOWCASE_MODELS,hullModel} from '../shared/ship-assets.mjs';
 test('focus detail uses separate enter and exit thresholds and changes target immediately',()=>{
@@ -28,4 +28,12 @@ test('promoted model fingerprints match current files and showcase stays origina
  }
  assert.ok(SHOWCASE_MODELS.every(m=>!m.url?.includes('/tactical/')));
  assert.equal(hullModel('minbari-white-star-v3-2e-sf').url,'/models/ships/minbari-white-star-textured.glb.gz');
+});
+
+test('orthographic projection uses full camera vertical span and upgrades a small patrol hull at close focus',()=>{
+ assert.equal(projectedModelPixels(3.5,720,50),50.4);
+ assert.equal(projectedModelPixels(3.5,720,600),4.2);
+ assert.equal(projectedModelPixels(3.5,720,0),0);
+ assert.equal(chooseDetailFocus({focusId:'white-star',previousId:null,projectedPixels:projectedModelPixels(3.5,720,50)}),'white-star');
+ assert.equal(chooseDetailFocus({focusId:'white-star',previousId:'white-star',projectedPixels:projectedModelPixels(3.5,720,600)}),null);
 });
