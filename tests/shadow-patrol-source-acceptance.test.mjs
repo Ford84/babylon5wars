@@ -93,3 +93,55 @@ test('source Patrol importer cannot silently approve another hull or inconsisten
  assert.equal(reviewedShadowPatrolProfile(damaged),false);
  assert.ok(shipCapabilityReport(damaged,{existing:HULL_PROFILES}).activation.blockers.some(x=>x.path==='shadowPatrolProfile'));
 });
+
+import {rebuildPatrolArtwork} from '../scripts/restore-shadow-patrol-artwork.mjs';
+import {shadowTendrilMarkers} from '../shared/scs-markers.mjs';
+import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
+import {createBattle,executeBattle,requiredActors} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState,VORCHAN_LIBRARY_RECORD} from '../shared/vorchan-trial-library.mjs';
+import {validateFleet,defaultFleetPosition,fleetTotals} from '../shared/fleet-setup.mjs';
+import {hullModel} from '../shared/ship-assets.mjs';
+import {weaponReadiness} from '../shared/weapon-readiness.mjs';
+test('Patrol source artwork is reproducible using all six pinned actual project typefaces',()=>{
+ const report=rebuildPatrolArtwork({check:true});
+ assert.equal(report.sourceTextElements,121);assert.equal(report.uniqueOutlinedGlyphs,154);
+ assert.equal(Object.values(report.characterCounts).reduce((a,b)=>a+b,0),1482);
+});
+test('Patrol live tendril records follow canonical energy and permanent segment loss without exposing absent state',()=>scoped(()=>{
+ const d=newCondition(id).damage;assert.equal(shadowTendrilMarkers(hull,null).length,0);
+ assert.equal(shadowTendrilMarkers(hull,d).length,12);
+ d.specialist.diffusers.segments[0].stored=8;d.specialist.diffusers.segments[1].capacity=18;d.specialist.diffusers.segments[2].destroyed=true;
+ const m=shadowTendrilMarkers(hull,d);assert.deepEqual(m[0].rect,source.shadowEquipment.segments[0].recordRect);assert.equal(m[0].stored,8);assert.equal(m[1].capacity,18);assert.equal(m[2].destroyed,true);
+ assert.equal(shadowTendrilMarkers(hull,{}).length,0);
+}));
+test('prepared Patrol Cruiser model is the exact existing textured asset and approved manual size',()=>{
+ const model=draft.modelUrl,bytes=readFileSync(new URL('../public'+model,import.meta.url));
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),'c3da26387d7423597639e66405fa61ea5ab91e7b4b1e66a6eee50eb4b27f67ea');
+ const raw=gunzipSync(bytes);assert.equal(raw.toString('ascii',0,4),'glTF');assert.equal(raw.readUInt32LE(8),raw.length);
+ const gltf=JSON.parse(raw.toString('utf8',20,20+raw.readUInt32LE(12)));assert.ok(gltf.meshes?.length>0);assert.ok(gltf.images?.length>0&&gltf.images.every(i=>Number.isInteger(i.bufferView)&&!i.uri));
+});
+test('source Patrol uses real fleet validation, normal battle initialisation and one complete turn inside a temporary test scope',()=>{
+ const candidate={...draft,id,selectable:true,automaticCombatReady:true,weapons:[shipWeapon('light-molecular-slicer-beam',1,{technologyOrigin:'first-one'})]};
+ setClientBattleHulls([candidate]);
+ try{
+  const members=[{user_id:'p1'},{user_id:'p2'}],entries=members.map((p,i)=>({ownerId:p.user_id,catalogId:i?VORCHAN_LIBRARY_RECORD.id:id,fighterFlights:{},...defaultFleetPosition(i,0,'standard','free')}));
+  assert.equal(validateFleet(entries,members,'standard','free').length,2);assert.equal(fleetTotals(entries,members)[0].points,950);
+  const row=(shipId,p,libraryId,q,r,facing,rev)=>({id:shipId,owner_id:p,label:shipId,q,r,facing,private_state:{trial:{...newVorchanTrialState(shipId,p,q,r,facing),libraryId,shipDataRevision:rev}}});
+  let battle=createBattle([row('patrol','p1',id,3,10,0,draft.dataRevision),row('vorchan','p2',VORCHAN_LIBRARY_RECORD.id,7,7,3,VORCHAN_LIBRARY_RECORD.dataRevision)],members,'standard',{operations:true});
+  const get=()=>battle.ships.find(s=>s.id==='patrol').private_state.trial;
+  assert.equal(effectiveCondition(get(),1).freeThrust,15);assert.equal(get().condition.damage.specialist.diffusers.segments.length,12);
+  assert.equal(weaponReadiness({trial:get(),mountId:'slicer',turn:1}).ready,true);
+  assert.throws(()=>executeBattle(battle,'p1',{type:'power',purchasedThrust:1}),/N\\/A|cannot purchase thrust/);
+  battle=executeBattle(battle,'p1',{type:'power'});battle=executeBattle(battle,'p2',{type:'power'});
+  for(const p of ['p1','p2'])battle=executeBattle(battle,p,{type:'initiative'},()=>p==='p1'?1:9);
+  while(battle.phase==='ew_commit')battle=executeBattle(battle,requiredActors(battle)[0],{type:'ew'});
+  while(battle.phase==='jump_formation')battle=executeBattle(battle,requiredActors(battle)[0],{type:'jump',open:false});
+  while(battle.phase==='movement')battle=executeBattle(battle,requiredActors(battle)[0],{type:'movement-done'});
+  for(const p of ['p1','p2'])battle=executeBattle(battle,p,{type:'fire',fire:{shots:[]}});
+  while(battle.phase==='hangar')battle=executeBattle(battle,requiredActors(battle)[0],{type:'hangar'});
+  assert.equal(battle.turn,2);assert.equal(effectiveCondition(get(),2).freeThrust,15);
+  battle=JSON.parse(JSON.stringify(battle));assert.equal(get().condition.damage.specialist.diffusers.segments.length,12);
+ }finally{setClientBattleHulls([]);}
+ assert.equal(hullProfile(draft.id),null);assert.equal(HULL_PROFILES.some(h=>h.id===draft.id),false);
+});

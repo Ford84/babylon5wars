@@ -1,0 +1,104 @@
+{
+  "sourceSha256": "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1",
+  "sourceArtworkGitBlob": "af817979a24afe83ba1e164301e97f8716cfdd8f",
+  "liveGitBlob": "92accf6c23211ba165becf52e64bdb78bc892671",
+  "schematicGitBlob": "d557b2624e23428b4aa81d553d3b8f178c824dbf",
+  "fontGitBlobs": {
+    "City": {
+      "path": "public/fonts/city-medium.ttf",
+      "sha": "deb1c0b949303da29b843373c92d3c6f49e54a3c"
+    },
+    "City Medium Italic": {
+      "path": "public/fonts/City MediumItalic.ttf",
+      "sha": "bec3e32a27b21c6c8df318825f99a31df2bc2f8d"
+    },
+    "Badloc ICG": {
+      "path": "public/fonts/Badloc ICG.ttf",
+      "sha": "7b60d01a69079cc931e64728ebcdf22af9146e69"
+    },
+    "Engravers Gothic BT": {
+      "path": "public/fonts/EngraversGothic BT Regular.ttf",
+      "sha": "42cd33f8e3dd93b4e1280d0248c4c649e0e33429"
+    },
+    "Omni Black": {
+      "path": "public/fonts/OmniBlackRegular.ttf",
+      "sha": "3a1139d60f1b6964967a7e47dffd268d1199e763"
+    },
+    "OCR-A BT": {
+      "path": "public/fonts/OCR-a___.ttf",
+      "sha": "db55007abff81677a1067ea274d1bc5b1e242a7f"
+    }
+  },
+  "fontCounts": {
+    "City": 72,
+    "Engravers Gothic BT": 26,
+    "Badloc ICG": 2,
+    "OCR-A BT": 3,
+    "Omni Black": 14,
+    "City Medium Italic": 4
+  },
+  "characterCounts": {
+    "City": 1081,
+    "Engravers Gothic BT": 30,
+    "Badloc ICG": 67,
+    "OCR-A BT": 174,
+    "Omni Black": 32,
+    "City Medium Italic": 98
+  },
+  "sourceTextElements": 121,
+  "uniqueOutlinedGlyphs": 154,
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "Source body text",
+      "samples": [
+        "PRIMARY HITS",
+        "Point Value: 950",
+        "Engine Efficiency: N/A",
+        "Advanced Sensors"
+      ]
+    },
+    {
+      "family": "City Medium Italic",
+      "role": "Weapon special notes",
+      "samples": [
+        "Special: Ignores armor. Can",
+        "Non-interceptable."
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "Title and name/counter fields",
+      "samples": [
+        "Shadow Patrol Cruiser",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Armour and system rating numbers",
+      "samples": [
+        "12",
+        "3"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section and mount/tendril labels",
+      "samples": [
+        "PRIMARY",
+        "20"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "Movement table",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    }
+  ],
+  "sourceReview": "Original p1 inspected directly. Six unembedded PDF font faces mapped to the six exact repository TTFs (Git blob identities recorded). All original 121 text elements, explicit glyph origins, colours, transforms and non-text vector/image content preserved. The static sheet now uses outlines from the actual reviewed TTFs, not PDF renderer substitutes. Browser actual-font and visual review still required; this is not an activation receipt."
+}
