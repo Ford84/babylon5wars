@@ -36,9 +36,11 @@ test('terrain high quality requests actual high URL and animates only while terr
  f.layer.update([planet]);await settle();
  assert.match(urls[0],/\/high\//);
  assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
+ assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[0]}]);
  f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
  f.layer.update([planet],'standard');await settle();
  assert.equal(f.host.dataset.terrainPlanetQuality,'standard');assert.equal(f.host.dataset.terrainStandardPlanetsLoaded,'1');
+ assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[1]}]);
  assert.equal(urls.length,2);assert.equal(released.length,1);
  f.layer.update([]);assert.equal(f.frames.size,0);assert.equal(released.length,2);
  f.layer.dispose();assert.equal(f.scene.children.length,0);
@@ -48,7 +50,8 @@ test('high failure uses standard; two failures leave the proxy, and stale loads 
  const f=fixture(model=>{urls.push(model.url);return {ready:mode==='fail'||model.quality==='high'?Promise.reject(Error('missing')):Promise.resolve(source()),release(){released.push(model.url);}};});
  const planet=newTerrainZone('planet',[],MAP_PRESETS.standard);
  f.layer.update([planet]);await settle();
- assert.equal(f.host.dataset.terrainPlanetFallbacks,'1');assert.equal(f.host.dataset.terrainStandardPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainModelsUnavailable,'0');assert.equal(released.length,1);
+ assert.equal(f.host.dataset.terrainPlanetFallbacks,'1');assert.equal(f.host.dataset.terrainStandardPlanetsLoaded,'1');
+ assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[1]}]);assert.equal(f.host.dataset.terrainModelsUnavailable,'0');assert.equal(released.length,1);
  mode='fail';f.layer.update([]);f.layer.update([planet]);await settle();
  assert.equal(f.host.dataset.terrainModelsUnavailable,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');assert.equal(f.scene.children[0].children.length,1);assert.equal(f.frames.size,0);
  f.layer.dispose();
