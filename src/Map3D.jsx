@@ -1,4 +1,4 @@
-import {terrainDisplayObjects} from '../shared/terrain-models.mjs';
+import {terrainDisplayObjects,readPlanetQuality,savePlanetQuality} from '../shared/terrain-models.mjs';
 import {createTerrainModelLayer} from './terrain-model-layer.js';
 import {scenarioMapCells,SCENARIO_CELL_COLOURS} from '../shared/planet-cracker-scenario-ui.mjs';
 import {ScenarioMapLegend} from './ScenarioMapOverlay.jsx';
@@ -81,12 +81,14 @@ function makeBallisticToken(){const g=new THREE.Group(),ring=new THREE.Mesh(new 
 function makeJumpToken(p){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(12,1,8,40),new THREE.MeshBasicMaterial({color:p.status==='forming'?0x8863bf:0xd08bff,transparent:true,opacity:p.status==='forming'?.5:1}));ring.rotation.x=Math.PI/2;g.add(ring);const entry=new THREE.Mesh(new THREE.ConeGeometry(2,6,3),new THREE.MeshBasicMaterial({color:0xffd98a}));entry.rotation.x=-Math.PI/2;entry.position.set(0,0,-16);g.add(entry);return g;}
 export default function Map3D({ships,selected,setSelected,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment,onRenderAudit,onPerformanceSample,auditFighters=false,auditTokens=false,useTacticalModels=true,useGpuCompression=true,preferGpuTextures=true,scenarioObjects,planetCrackerOptions,terrainHazards=[]}){
  const theme=mapEnvironment(environment);
+ const [planetQuality,setPlanetQuality]=useState(()=>{try{return readPlanetQuality(window.localStorage);}catch{return 'high';}});
+ const changePlanetQuality=e=>{const value=e.target.value;setPlanetQuality(value);try{savePlanetQuality(window.localStorage,value);}catch{}};
  const volleyRef=useRef(volley);volleyRef.current=volley;
  const mount=useRef(null),engine=useRef(null),[modelStatus,setModelStatus]=useState('Loading model');
  const map=MAP_PRESETS[preset]||MAP_PRESETS.standard,dims=[map.columns,map.rows];
  const navigation=useMapNavigation(selected,dims[1],true),viewRef=useRef(navigation.view);viewRef.current=navigation.view;
  const terrainObjects=terrainDisplayObjects(terrainHazards,scenarioObjects),scenarioCells=scenarioMapCells(map,terrainObjects,planetCrackerOptions,selected??null);
- const inputs=useRef(null);inputs.current={ships,selected,setSelected,zoomBy:navigation.zoomBy,scenarioCells,terrainHazards};
+ const inputs=useRef(null);inputs.current={ships,selected,setSelected,zoomBy:navigation.zoomBy,scenarioCells,terrainHazards,planetQuality};
  const auditRef=useRef(onRenderAudit);auditRef.current=onRenderAudit;
  const performanceRef=useRef(onPerformanceSample);performanceRef.current=onPerformanceSample;
  const drag=useRef(null);
@@ -148,7 +150,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   const renderSize=new THREE.Vector2(),extents=landscapeMapExtents(cols,rows,72,map.shape),minRadius=Math.hypot(extents.width,extents.depth)+100;
   const render=()=>{const probe=performanceRef.current;if(!probe){renderer.render(scene,camera);return;}const start=performance.now();renderer.render(scene,camera);const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;probe({cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size,modelCache:modelCacheStats()});};
   const terrainLayer=createTerrainModelLayer({scene,map,render,host});
-  const updateTerrain=()=>terrainLayer.update(inputs.current.terrainHazards);
+  const updateTerrain=()=>terrainLayer.update(inputs.current.terrainHazards,inputs.current.planetQuality);
   const overlay=new THREE.Group();scene.add(overlay);
   const clearOverlay=()=>{for(const m of [...overlay.children]){overlay.remove(m);m.geometry.dispose();m.material.dispose();}};
   const updateScenarioOverlay=()=>{clearOverlay();const cells=inputs.current.scenarioCells;for(const type of Object.keys(SCENARIO_CELL_COLOURS)){const vertices=[];for(const cell of cells){if(type==='beam'?!cell.beam:(cell.terrainKind??cell.category)!==type)continue;const p=hexPoint(cell.q,cell.r),radius=type==='beam'?11.5:10.5,y=type==='beam'?.48:.35;for(let i=0;i<6;i++){const a=(60*i-30)*Math.PI/180,b=(60*(i+1)-30)*Math.PI/180;vertices.push(p.x,y,p.z,p.x+radius*Math.cos(a),y,p.z+radius*Math.sin(a),p.x+radius*Math.cos(b),y,p.z+radius*Math.sin(b));}}if(vertices.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));const m=new THREE.MeshBasicMaterial({color:SCENARIO_CELL_COLOURS[type],opacity:type==='beam'?.48:.4,transparent:true,depthWrite:false,side:THREE.DoubleSide});const mesh=new THREE.Mesh(g,m);mesh.renderOrder=type==='beam'?2:1;overlay.add(mesh);}}host.dataset.scenarioHexCount=String(cells.filter(c=>c.category).length);host.dataset.beamPreviewHexCount=String(cells.filter(c=>c.beam).length);render();};
@@ -292,6 +294,6 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
  useEffect(()=>engine.current?.playWeapons(volley),[volley]);
  useEffect(()=>engine.current?.updateScenarioOverlay(),[scenarioObjects,planetCrackerOptions,selected,terrainHazards]);
- useEffect(()=>{engine.current?.updateTerrain();engine.current?.updateCamera();},[terrainHazards]);
- return <div><MapNavigation navigation={navigation} ships={ships} selected={selected} setSelected={setSelected}/><div ref={mount} className="map3d-viewport" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>finishPointer(e,true)} onPointerCancel={finishPointer} onLostPointerCapture={finishPointer} data-board-orientation="landscape" data-board-shape={map.shape||"axial"} style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">Click To Select · Drag To Rotate Viewpoint · Shift + Scroll To Zoom · Reset Viewpoint Restores The Default Angle · Facing Names Use The Default Map Orientation</p><p className="hint">{modelStatus}</p><ScenarioMapLegend objects={terrainObjects} cells={scenarioCells}/></div>;
+ useEffect(()=>{engine.current?.updateTerrain();engine.current?.updateCamera();},[terrainHazards,planetQuality]);
+ return <div><MapNavigation navigation={navigation} ships={ships} selected={selected} setSelected={setSelected}/><label className="planet-quality-setting">Planet Graphics Quality <select aria-label="Planet Graphics Quality" value={planetQuality} onChange={changePlanetQuality}><option value="high">High (2K Animated)</option><option value="standard">Standard</option></select></label><div ref={mount} className="map3d-viewport" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>finishPointer(e,true)} onPointerCancel={finishPointer} onLostPointerCapture={finishPointer} data-board-orientation="landscape" data-board-shape={map.shape||"axial"} style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">Click To Select · Drag To Rotate Viewpoint · Shift + Scroll To Zoom · Reset Viewpoint Restores The Default Angle · Facing Names Use The Default Map Orientation</p><p className="hint">{modelStatus}</p><ScenarioMapLegend objects={terrainObjects} cells={scenarioCells}/></div>;
 }
