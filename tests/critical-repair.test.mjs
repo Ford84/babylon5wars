@@ -71,3 +71,11 @@ test('actual critical resolver and repair command restore only paid C&C constitu
   assert.equal(t.condition.effects.fireControlLoss,1);assert.equal(t.condition.effects.engineLoss,2);assert.equal(t.condition.damage.tracks.command.marked,5);assert.equal(t.condition.selfRepair.spent.test_repair,4);
  }finally{systems.pop();}
 });
+
+test('completed self-repair rate critical restores rating next turn without repairing its boxes',()=>{
+ let t=fixture();t.condition.damage.tracks.repair.marked=1;t.condition.effects.selfRepair={repair:{halvings:0}};
+ t=critical(t,'repair',1,['Self-Repair Rate Halved'],n=>n.condition.effects.selfRepair.repair.halvings++);
+ t=start(t,2);assert.equal(selfRepairOptions(hull,t.condition,2)[0].available,1);
+ t=allocate(t,2,[points('critical-1',1)]);assert.equal(t.condition.effects.selfRepair.repair.halvings,0);assert.equal(t.condition.damage.tracks.repair.marked,1);
+ t=start(JSON.parse(JSON.stringify(t)),3);assert.equal(selfRepairOptions(hull,t.condition,3)[0].available,3);assert.equal(t.condition.selfRepair.spent.repair,1);
+});
