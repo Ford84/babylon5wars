@@ -19,7 +19,7 @@ export function diffuserOptions(state,{turn,attackerId,side,indeterminate=false}
  check(pos(turn)&&id(attackerId)&&directions.includes(side),'Invalid incoming aspect');
  const prior=state.indeterminateAspects?.[attackerId];
  if(indeterminate&&prior?.turn===turn)check(prior.side===side,'Use the same indeterminate aspect against this attacker this turn');
- return state.segments.filter(t=>!t.destroyed&&t.side===side&&t.stored<t.capacity&&state.systems.some(s=>s.id===t.systemId&&s.marked<s.boxes)).map(t=>({id:t.id,available:t.capacity-t.stored}));
+ return state.segments.filter(t=>!t.destroyed&&t.side===side&&t.stored<t.capacity&&state.systems.some(s=>s.id===t.systemId&&s.marked<s.boxes&&!s.repairLocked)).map(t=>({id:t.id,available:t.capacity-t.stored}));
 }
 export function absorbDiffuserVolley(state,{turn,attackerId,side,indeterminate=false,netDamage,segmentId=null,mode='standard'}){
  check(nat(netDamage)&&['standard','raking','flash','overkill'].includes(mode),'Invalid net volley');
@@ -41,7 +41,7 @@ export function damageDiffuserSystem(state,{systemId,marked}){
 }
 export function dischargeDiffuser(state,{turn,systemId,orders}){
  const s=clone(state),system=lookup(s.systems,systemId,'diffuser');
- check(pos(turn)&&system.lastDischargeTurn<turn&&system.marked<system.boxes,'Diffuser cannot discharge');
+ check(pos(turn)&&system.lastDischargeTurn<turn&&system.marked<system.boxes&&!system.repairLocked,'Diffuser cannot discharge');
  check(Array.isArray(orders)&&orders.every(o=>id(o.segmentId)&&pos(o.amount))&&new Set(orders.map(o=>o.segmentId)).size===orders.length,'Invalid discharge allocation');
  check(orders.reduce((n,o)=>n+o.amount,0)<=system.dischargeRate,'Discharge rating exceeded');
  for(const o of orders){const t=lookup(s.segments,o.segmentId,'segment');check(t.systemId===systemId&&!t.destroyed&&o.amount<=t.stored,'Invalid segment discharge');t.stored-=o.amount;}
@@ -63,15 +63,15 @@ export function diffuserCritical(state,{systemId,roll,destroySegments=[]}){
  }
  return {state:s,painDamage,dischargeLoss,capacityLoss};
 }
-export function phasingSegmentsIntact(state){return state.segments.every(t=>!t.destroyed)&&state.systems.every(s=>s.marked<s.boxes);}
+export function phasingSegmentsIntact(state){return state.segments.every(t=>!t.destroyed)&&state.systems.every(s=>s.marked<s.boxes&&!s.repairLocked);}
 export function createIntegratedPilot(boxes){check(pos(boxes),'Invalid pilot boxes');return {boxes,wounds:0,damageByTurn:{},destroyed:false};}
 export function recordIntegratedPilotDamage(state,{turn,penetratingDamage=0,destroyedSegmentCapacity=0,wounds=0}){
  check(pos(turn)&&nat(penetratingDamage)&&nat(destroyedSegmentCapacity)&&nat(wounds)&&state.wounds+wounds<=state.boxes,'Invalid integrated pilot damage');
  const s=clone(state);s.damageByTurn[turn]=(s.damageByTurn[turn]??0)+penetratingDamage+destroyedSegmentCapacity;s.wounds+=wounds;s.destroyed=s.wounds===s.boxes;return s;
 }
-export function integratedPilotCondition(state,turn){
- check(pos(turn),'Invalid pilot turn');
- const pain=Math.floor((state.damageByTurn[turn-1]??0)/10),penalty=pain+state.wounds;
+export function integratedPilotCondition(state,turn,{painDivisor=10}={}){
+ check(pos(turn)&&[10,20].includes(painDivisor),'Invalid pilot turn or pain threshold');
+ const pain=Math.floor((state.damageByTurn[turn-1]??0)/painDivisor),penalty=pain+state.wounds;
  return {pain,wounds:state.wounds,fireModifier:-penalty,initiativeModifier:-penalty,freeThrustLoss:penalty,shipDestroyed:state.destroyed,woundsRepairable:false};
 }
 export function allocateBioDriveThrust({turn,thrusters,orders,previous=[]}){

@@ -56,7 +56,7 @@ export function telepathAttack({state,source,target,targetProfile,turn,phase,act
  check(scenarioAuthorised===true&&phase==='telepathic_attacks','Telepathic attacks require scenario approval after EW, before movement');
  check(int(turn,1)&&actorId===source.owner_id&&source.id!==target.id&&source.owner_id!==target.owner_id,'Invalid telepath actor or target');
  check(!source.withdrawn&&!target.withdrawn&&!['destroyed','aboard','dropped-out','disbanded'].includes(source.status)&&!['destroyed','aboard','dropped-out','disbanded'].includes(target.status),'Unavailable telepath or target');
- check(state.status!=='disabled'&&state.status!=='killed'&&turn>=state.nextAttemptTurn&&state.lastAttemptTurn!==turn,'Telepath unavailable or already attempted');
+ check(['ready','locked','exhausted'].includes(state.status)&&!state.relocation&&turn>=state.nextAttemptTurn&&state.lastAttemptTurn!==turn,'Telepath unavailable or already attempted');
  const continuing=!!state.lock;
  check(!continuing||state.lock.targetId===target.id&&turn===state.lock.lastTurn+1,'Maintain the existing lock before another attack');
  const psi=effectivePsi(state,targetProfile);

@@ -1,3 +1,4 @@
+import {phaseCanRam} from './shadow-phasing.mjs';
 // Compendium PDF pp115,144–146; Kitchen Sink 9.3 and 10.4.2–10.4.6.
 // Compulsory enormous-unit collisions are separate from optional deliberate
 // ramming. Record every entered hex, then resolve before weapons fire.
@@ -50,7 +51,7 @@ export function noteEnormousEntry(s,before,after,occupants=units(s)){
  for(const e of s.collisionEntries)if(e.deferred&&e.b.id===after.id&&same(e.b,before))e.cancelled=true;
  if(!live(after))return;
  for(const other of occupants){
-  if(other.id===after.id||!live(other)||!same(after,other)||!huge(after)&&!huge(other))continue;
+  if(other.id===after.id||!live(other)||!same(after,other)||!huge(after)&&!huge(other)||!phaseCanRam(after,other,s.turn))continue;
   const a=geo(after),b=geo(other);
   const prior=geo(before),frontFirst=same(advanceHex(prior,a.facing),a);
   const order=s.unitMoveOrder??[],ai=order.indexOf(a.id),bi=order.indexOf(b.id);

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SHOWCASE_MODELS,hullModel,fighterModel,showcaseFormation} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
+import {rammingVisualPercent} from '../shared/visual-size-catalogue.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {fighterFlightData} from '../shared/fighter-catalog.mjs';
@@ -22,7 +23,7 @@ test('Omega hull and registered variants share model only, each keeps its own sh
  for(const id of ids){
   const m=hullModel(id),v=SHOWCASE_MODELS.find(x=>x.id===id);
   assert.equal(m.url,'/models/ships/earth-omega.glb.gz');
-  assert.equal(m.previewSize,43.75);assert.equal(m.mapSize,21.875);assert.equal(showcaseFormation(m).length,1);
+  const percent=rammingVisualPercent(hullProfile(id).rammingFactor);assert.ok(percent>0,id);assert.equal(m.visualSizeSource,'ramming-factor',id);assert.equal(m.previewSize,35*percent/100,id);assert.equal(m.mapSize,17.5*percent/100,id);assert.equal(v.previewSize,m.previewSize,id);assert.equal(v.mapSize,m.mapSize,id);assert.equal(showcaseFormation(m).length,1);
   assert.equal(v.url,m.url);assert.equal(showcaseSheet(v).url,hullProfile(id).scsImage);
  }
  assert.equal(new Set(ids.map(id=>showcaseSheet(hullModel(id)).url)).size,3);

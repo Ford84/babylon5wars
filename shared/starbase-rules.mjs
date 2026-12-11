@@ -1,3 +1,4 @@
+import {isShadowOutpost,outpostStructureCells} from './shadow-outpost.mjs';
 import {planetCrackerSystem} from './planet-cracker-beam.mjs';
 import {planetKillerMegaboxIds} from './planet-killer-source-layout.mjs';
 // B5W 2E Rules Compendium PDF pp115–117; Kitchen Sink §§9.4.1–9.4.8.
@@ -21,7 +22,7 @@ const fixedBaseSources=new Set(['6ecd2897558d5f030d58ba76e514f2905ff5865f25f2304
 export const baseRotationOptions=h=>!isStarbase(h)?[]:fixedBaseSources.has(h.source?.sha256)?['fixed']:['fixed','clockwise','anticlockwise'];
 const systems=h=>h?.scs?.systems??[];
 const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
-const megas=(h,s)=>isStarbase(h)?data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[]:planetKillerMegaboxIds(h,s);
+const megas=(h,s)=>isShadowOutpost(h)?outpostStructureCells(h,s):isStarbase(h)?data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[]:planetKillerMegaboxIds(h,s);
 export function damageCellCapacity(h,s,box){return megas(h,s).includes(box.id)?10:1;}
 export function systemDamageCapacity(h,s){
  if(!s)return 0;

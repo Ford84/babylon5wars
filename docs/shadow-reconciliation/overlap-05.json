@@ -1,0 +1,29 @@
+[
+  {
+    "path": "shared/fire-orders.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/first-one-technology.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/flash-damage.mjs",
+    "conflicts": [
+      {
+        "line": 127,
+        "base": "    const token=override?.token??chartRows.find(([lo,hi])=>roll>=lo&&roll<=hi)?.[2];",
+        "main": "    let token=override?.token??chartRows.find(([lo,hi])=>roll>=lo&&roll<=hi)?.[2];\n    if(primaryOnlyShadow(h)&&token==='shadow_reroll'){const second=request('location',u,[],{chart,remaining:amount,collateral});token=chartRows.find(([lo,hi])=>second>=lo&&second<=hi)?.[2];if(token==='shadow_reroll')token='pilot';}",
+        "shadow": "    let token=override?.token??chartRows.find(([lo,hi])=>roll>=lo&&roll<=hi)?.[2];\n    if(hasShadowLayout(h)&&token==='primary'){const second=request('location',u,[],{chart:'primary',remaining:amount,collateral,pilotReroll:true});token=shadowPrimaryToken(chartRows,roll,second).token;}"
+      }
+    ]
+  },
+  {
+    "path": "shared/flyer-fire.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/flyer-shuttle.mjs",
+    "conflicts": []
+  }
+]

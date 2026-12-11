@@ -20,9 +20,9 @@ export default function ScsArtwork({source}){
     const xml=new DOMParser().parseFromString(text,'image/svg+xml');
     const root=xml.documentElement;
     if(root.localName!=='svg'||root.getAttribute('viewBox')!=='0 0 612 792'||!root.querySelector('text'))return;
-    const allowed=new Set(['svg','g','path','text','tspan','image','defs','use','clipPath','mask','rect','line','polygon','polyline','circle','ellipse']);
+    const allowed=new Set(['svg','g','path','text','tspan','image','defs','use','clipPath','mask','rect','line','polygon','polyline','circle','ellipse','title']);
     for(const node of [root,...root.querySelectorAll('*')]){
-     if(!allowed.has(node.localName)||node.namespaceURI!=='http://www.w3.org/2000/svg')return;
+     if(!allowed.has(node.localName)||node.namespaceURI!=='http://www.w3.org/2000/svg'||node.localName==='title'&&node.children.length)return;
      for(const attr of [...node.attributes]){
       if(/^on/i.test(attr.localName)||attr.localName==='style')return;
       if(attr.localName==='href'&&!/^#[-\w.]+$|^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=\s]+$/.test(attr.value))return;

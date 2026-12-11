@@ -1,0 +1,55 @@
+[
+  {
+    "path": "shared/beam-damage.mjs",
+    "conflicts": [
+      {
+        "line": 24,
+        "base": " return sections.map(chart=>({chart:((hullProfile(libraryId)||LIB).class==='medium'||isLightCombatVessel(hullProfile(libraryId)))?null:chart,damage:Math.floor(damage.damage/sections.length)+(extras.includes(chart)?1:0)}));",
+        "main": " return sections.map(chart=>({chart:((hullProfile(libraryId)||LIB).class==='medium'||isLightCombatVessel(hullProfile(libraryId))||primaryOnlyShadow(hullProfile(libraryId)))?null:chart,damage:Math.floor(damage.damage/sections.length)+(extras.includes(chart)?1:0)}));",
+        "shadow": " return sections.map(chart=>({chart:((hullProfile(libraryId)||LIB).class==='medium'||isLightCombatVessel(hullProfile(libraryId))||hasShadowLayout(hullProfile(libraryId)))?null:chart,damage:Math.floor(damage.damage/sections.length)+(extras.includes(chart)?1:0)}));"
+      },
+      {
+        "line": 26,
+        "base": "export function applyBeamPart({state,damage,part,location,incoming,armourPaid=[],attacker=null,target=null,linkedLocation=null}){",
+        "main": "export function applyBeamPart({state,damage,part,location,incoming,armourPaid=[],attacker=null,target=null,linkedLocation=null,turn}){",
+        "shadow": "export function applyBeamPart({state,damage,part,location,incoming,armourPaid=[],attacker=null,target=null,linkedLocation=null,turn=null,diffuserAttackerId=null,diffuserRelative=null}){"
+      },
+      {
+        "line": 29,
+        "base": " const result=applyVorchanStandardVolley({state,attacker,target,linkedLocation,damage:part.damage,plasma:damage.plasma,plasmaStream:damage.plasmaStream,weaponCategory:damage.weaponCategory,weaponOrigin:damage.weaponOrigin,incoming,locationRoll:location.locationRoll,primaryRoll:location.primaryRoll??null,sideChoice:location.sideChoice,systemChoice:location.systemChoice,forcedChart:damage.piercing?part.chart:null,noOverkill:!!damage.piercing,adaptiveArmour:damage.adaptiveArmour??0,armourPaid:damage.raking&&!damage.plasmaStream?armourPaid:[],eligibleSystemIds:location.primaryRoll&&['port','starboard'].includes(incoming)&&(hullProfile(state.libraryId)||LIB).hitCharts.primary.find(([lo,hi])=>location.primaryRoll>=lo&&location.primaryRoll<=hi)?.[2]==='side_thrust'?[incoming+'_thrust']:null});",
+        "main": " const h=hullProfile(attacker?.private_state?.trial?.libraryId??attacker?.public_state?.libraryId??attacker?.libraryId),card=h?.weapons?.find(w=>w.id===damage.weaponId);\n const result=applyVorchanStandardVolley({state,attacker,target,linkedLocation,turn,shadowReroll:location.shadowReroll??null,diffuserJournal:location.diffuserJournal??[],damage:part.damage,plasma:damage.plasma,plasmaStream:damage.plasmaStream,weaponCategory:damage.weaponCategory,weaponOrigin:damage.weaponOrigin??(card?weaponTechnologyOrigin(card,h):undefined),rakingSubVolley:!!damage.raking,incoming,locationRoll:location.locationRoll,primaryRoll:location.primaryRoll??null,sideChoice:location.sideChoice,systemChoice:location.systemChoice,forcedChart:damage.piercing?part.chart:null,noOverkill:!!damage.piercing,adaptiveArmour:damage.adaptiveArmour??0,armourPaid:damage.raking&&!damage.plasmaStream?armourPaid:[],eligibleSystemIds:location.primaryRoll&&['port','starboard'].includes(incoming)&&(hullProfile(state.libraryId)||LIB).hitCharts.primary.find(([lo,hi])=>location.primaryRoll>=lo&&location.primaryRoll<=hi)?.[2]==='side_thrust'?[incoming+'_thrust']:null});",
+        "shadow": " const result=applyVorchanStandardVolley({state,attacker,target,linkedLocation,diffuserTurn:turn,diffuserAttackerId,diffuserRelative,diffuserJournal:location.diffuserJournal??[],damage:part.damage,plasma:damage.plasma,plasmaStream:damage.plasmaStream,ignorePermanentArmour:damage.ignorePermanentArmour===true,weaponCategory:damage.weaponCategory,weaponOrigin:damage.weaponOrigin,incoming,locationRoll:location.locationRoll,primaryRoll:location.primaryRoll??null,sideChoice:location.sideChoice,systemChoice:location.systemChoice,forcedChart:damage.piercing?part.chart:null,noOverkill:!!damage.piercing&&!damage.piercingStandard,adaptiveArmour:damage.adaptiveArmour??0,armourPaid:damage.raking&&!damage.plasmaStream?armourPaid:[],eligibleSystemIds:location.primaryRoll&&['port','starboard'].includes(incoming)&&(hullProfile(state.libraryId)||LIB).hitCharts.primary.find(([lo,hi])=>location.primaryRoll>=lo&&location.primaryRoll<=hi)?.[2]==='side_thrust'?[incoming+'_thrust']:null});"
+      }
+    ]
+  },
+  {
+    "path": "shared/centauri-combat-data.mjs",
+    "conflicts": [
+      {
+        "line": 72,
+        "base": "export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null,weaponCategory=null,firstOneWeapon=false,weaponOrigin=null,armourBypass=false,shieldStrength=0,attackId=null},dataOverride=null){",
+        "main": "export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null,weaponCategory=null,firstOneWeapon=false,weaponOrigin=null,armourBypass=false,shieldStrength=0,attackId=null,flash=false},dataOverride=null){",
+        "shadow": "export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null,weaponCategory=null,firstOneWeapon=false,weaponOrigin=null,armourBypass=false,ignorePermanentArmour=false,shieldStrength=0,attackId=null,shadowTendrilChoices=null},dataOverride=null){"
+      }
+    ]
+  },
+  {
+    "path": "shared/fighter-defensive-fire.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/fighter-ship-combat.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/fighter-weapons.mjs",
+    "conflicts": [
+      {
+        "line": 16,
+        "base": "",
+        "main": " if(flight.terrainLanded)return fighterWeaponOptions(data).map(weapon=>({...weapon,readyOn:turn+1,ready:false}));",
+        "shadow": " if(isShadowFighter(data))return polarityReadiness(data,flight,turn);"
+      }
+    ]
+  }
+]

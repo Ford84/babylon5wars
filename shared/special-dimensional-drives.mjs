@@ -23,10 +23,10 @@ export function travellerHyperspaceChoice({type='traveller',ignore=false,singula
  if(singularityOutcome!==null)check(allowedOutcomes.includes(singularityOutcome),'Select a published whirlpool outcome');
  return {ignoreEffects:ignore||singularityOutcome!==null,singularityOutcome,damageImmune:singularityOutcome!==null};
 }
-function phasingCondition(input){
+function phasingCondition(input,{half=false}={}){
  check(input&&pos(input.driveBoxes)&&nat(input.driveMarked)&&input.driveMarked<=input.driveBoxes&&Array.isArray(input.diffusers)&&input.diffusers.length&&input.diffusers.every(d=>typeof d.id==='string'&&pos(d.boxes)&&nat(d.marked)&&d.marked<=d.boxes),'Invalid phasing drive condition');
  check(new Set(input.diffusers.map(d=>d.id)).size===input.diffusers.length,'Duplicate diffuser');
- return input.driveMarked<input.driveBoxes&&input.diffusers.every(d=>d.marked<d.boxes)&&!(input.destroyedSegments?.length);
+ return half?input.driveMarked===0:input.driveMarked<input.driveBoxes&&input.diffusers.every(d=>d.marked<d.boxes)&&!(input.destroyedSegments?.length);
 }
 export function beginFullPhasing({condition,turn,direction,phase,ready,powered,roll=null,halfPhasing=false,docking=false}){
  check(pos(turn)&&['in','out'].includes(direction)&&phase==='jump_formation'&&typeof ready==='boolean'&&typeof powered==='boolean','Full phasing must be announced at Jump Point Formation');
@@ -50,7 +50,7 @@ export function finishFullPhasing(state,{turn,phase,condition,shipDestroyed=fals
  return {outcome:destroyed?'destroyed':'transition',direction:state.mode==='phase-out'?'out':'in',noScatter:true};
 }
 export function beginHalfPhasing({condition,turn,phase,thrusters,selected,fullPhasing=false,docking=false}){
- check(pos(turn)&&phase==='movement'&&!fullPhasing&&!docking&&phasingCondition(condition)&&condition.driveMarked===0,'Half-phasing unavailable');
+ check(pos(turn)&&phase==='movement'&&!fullPhasing&&!docking&&phasingCondition(condition,{half:true}),'Half-phasing unavailable');
  check(Array.isArray(thrusters)&&Array.isArray(selected)&&selected.length===2&&new Set(selected).size===2,'Select two undamaged bio-thrusters');
  const reserved=selected.map(id=>thrusters.find(t=>t.id===id));
  check(reserved.every(t=>t&&t.bio===true&&pos(t.boxes)&&t.marked===0&&pos(t.rating)&&t.spent===0),'Two intact unused bio-thrusters required');

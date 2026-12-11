@@ -1,3 +1,6 @@
+import {validateShadowEra,reviewedShadowDeploymentHull} from './shadow-primordial.mjs';
+import {hasFighterBombCarrier,isShadowFighter} from './shadow-fighter-bombs.mjs';
+import {fighterBombPurchaseCount} from './shadow-fighter-bomb-carrier.mjs';
 import {purchaseAssaultTelepaths} from './telepathic-attacks.mjs';
 import {fleetFirstOneEra,reviewedVorlonDeploymentHull,validateVorlonFighterDeployment} from './vorlon-deployment.mjs';
 import {validateBaseDeployment} from './starbase-rules.mjs';
@@ -27,6 +30,12 @@ export function fighterReserveProfiles(ship){
  return [...new Map(FIGHTER_CATALOG.filter(f=>f.selectable!==false&&f.faction===faction&&Number.isSafeInteger(f.ammunitionWeapon?.reloadRate)&&f.ammunitionWeapon.reloadRate>0).map(f=>[f.ammunitionWeapon.id,f.ammunitionWeapon])).values()];
 }
 export function fighterPurchase(ship,selection={},ammo={}, {preview=false,stagedAssault=false,telepathSlots=[],firstOneEra='ancient',scenarioTelepaths=false}={}){
+ if(hasFighterBombCarrier(ship)){
+  // Existing fleet schema purchases flights; independent per-fighter quantities need their own UI.
+  if(!selection||typeof selection!=='object'||Array.isArray(selection)||Object.entries(selection).some(([id,n])=>!isShadowFighter(id)||!Number.isSafeInteger(n)||n<0)||!ammo||Object.keys(ammo).length)throw new RangeError('Only purchased Shadow Medium Fighter essence is allowed');
+  const count=Object.values(selection).reduce((n,x)=>n+6*x,0),p=fighterBombPurchaseCount(ship,count);
+  return {...p,flights:Array.from({length:count/6},()=>newFighterFlight('shadow-medium-fighter-v2-2e-sf',6))};
+ }
  if(ship?.faction==='Earth Alliance'){
   if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter','yLoadedPerFighter','yReserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
  }
@@ -94,8 +103,8 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
  for(const m of members){
   const fleet=entries.filter(x=>x.ownerId===m.user_id),services=new Set(fleet.map(x=>x.fleetService??'standard'));
   if(services.size!==1||!FLEET_SERVICES.includes([...services][0]))throw new RangeError('Choose one valid service for the entire fleet');
-  const service=[...services][0],hulls=fleet.map(x=>reviewedVorlonDeploymentHull(lookup(x.catalogId)));
-  const era=fleetFirstOneEra(fleet);validateVorlonFighterDeployment(fleet,era);
+  const service=[...services][0],hulls=fleet.map(x=>reviewedShadowDeploymentHull(reviewedVorlonDeploymentHull(lookup(x.catalogId))));
+  const era=fleetFirstOneEra(fleet);validateVorlonFighterDeployment(fleet,era);for(const h of hulls)validateShadowEra(h,era);
   if(service==='interstellar-alliance'&&!hulls.some(h=>h?.limitedDeploymentException==='Interstellar Alliance service'))throw new RangeError('IA service requires a ship with the reviewed IA service exception');
   // Compendium Special Deployment: rare variants are one per nine of the
   // named parent hull family. Round up as for existing limited deployment,

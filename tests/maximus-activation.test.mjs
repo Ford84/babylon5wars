@@ -24,7 +24,7 @@ test('registered Maximus is selectable at 475 points with the correct model and 
  assert.equal(SHOWCASE_MODELS.filter(m=>m.id===id).length,1);
  // Owner-approved universal display sizing: SCS ramming factor 50 => 20% of Sharlin.
  assert.equal(hull.rammingFactor,50);
- const model=hullModel(id);assert.equal(model.visualSizeSource,'ramming-factor');assert.equal(model.visualSizePercent,20);assert.equal(model.mapSize,3.5);assert.equal(model.previewSize,7);assert.equal(model.faction,'Centauri Republic');
+ const model=hullModel(id);assert.ok(hull.rammingFactor>0&&hull.rammingFactor<=100);assert.equal(model.visualSizeSource,'ramming-factor');assert.equal(model.visualSizePercent,20);assert.equal(model.mapSize,3.5);assert.equal(model.previewSize,7);assert.equal(model.faction,'Centauri Republic');
  for(let i=0;i<6;i++)assert.equal(tacticalModelYaw(i,model),facingYawRadians(i));
  const b=gunzipSync(readFileSync(new URL('../public'+model.url,import.meta.url)));
  assert.equal(b.toString('ascii',0,4),'glTF');assert.equal(b.readUInt32LE(8),b.length);

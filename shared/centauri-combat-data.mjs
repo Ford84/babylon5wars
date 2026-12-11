@@ -1,3 +1,4 @@
+import {isShadowFighter,initialFighterDiffusers,absorbFighterVolley,automaticFighterTendril,fighterDiffuserOptions} from './shadow-fighter-bombs.mjs';
 import {fighterPetalArmour} from './vorlon-fighter-petals.mjs';
 import {isVorlonAssaultFighter,individualAssaultAttack} from './vorlon-assault-fighter.mjs';
 import {fighterAdaptiveState,fighterAdaptiveHit} from './fighter-advanced-defences.mjs';
@@ -33,7 +34,7 @@ export function hitLocation(chart,roll){if(!validateHitChart(chart))throw new Ra
 export function newFighterFlight(flightType,count=6){
  const data=fighterFlightData(flightType);
  if(!Number.isInteger(count)||count<1||count>data.fighterCount)throw new RangeError('flight size 1–6');
- return {schemaVersion:1,flightType:data.id,speed:0,initiative:null,thrustUsed:0,jinking:0,fighters:Array.from({length:count},(_,i)=>({slot:i+1,damage:0,droppedOut:false,destroyed:false}))};
+ return {schemaVersion:1,flightType:data.id,speed:0,initiative:null,thrustUsed:0,jinking:0,fighters:Array.from({length:count},(_,i)=>({slot:i+1,damage:0,droppedOut:false,destroyed:false,...(isShadowFighter(data)?{shadowDiffuser:initialFighterDiffusers()}: {})}))};
 }
 export function newSentriFlight(count=6){return newFighterFlight(SENTRI_FLIGHT_DATA.id,count);}
 export function newRazikFlight(count=6){return newFighterFlight(RAZIK_FLIGHT_DATA.id,count);}
@@ -69,7 +70,7 @@ export function damageSentriFighter(flight,slot,damage){
 }
 // One selection per standard volley, or per explicitly linked group. Direction is
 // supplied by the combat geometry layer; each linked shot penetrates armour separately.
-export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null,weaponCategory=null,firstOneWeapon=false,weaponOrigin=null,armourBypass=false,shieldStrength=0,attackId=null,flash=false},dataOverride=null){
+export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=false,plasma=false,matter=false,armourErosion=false,shock=false,turn=null,weaponCategory=null,firstOneWeapon=false,weaponOrigin=null,armourBypass=false,ignorePermanentArmour=false,shieldStrength=0,attackId=null,flash=false,shadowTendrilChoices=null,requireShadowTendrilChoice=false},dataOverride=null){
  if(typeof plasma!=='boolean'||typeof matter!=='boolean'||(plasma&&matter)||typeof armourErosion!=='boolean'||(armourErosion&&!plasma))throw new RangeError('Invalid fighter damage type');
  if(typeof shock!=='boolean'||shock&&(!Number.isSafeInteger(turn)||turn<1))throw new RangeError('Invalid Shock Cannon fighter damage turn');
  if(weaponCategory!==null&&typeof weaponCategory!=='string'||typeof firstOneWeapon!=='boolean'||weaponOrigin!==null&&!['first-one','younger-race','hybrid'].includes(weaponOrigin))throw new RangeError('Invalid advanced-technology fighter damage context');
@@ -83,6 +84,7 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
  if(!Object.hasOwn(data.armour,direction))throw new RangeError('invalid incoming direction');
  if(!Array.isArray(volleys)||volleys.length===0||(!linked&&volleys.length!==1))throw new RangeError('one volley or a linked group required');
  for(const damage of volleys)checkDamage(damage);checkDamage(shieldStrength);
+ if(shadowTendrilChoices!==null&&(!isShadowFighter(data)||!Array.isArray(shadowTendrilChoices)||shadowTendrilChoices.length!==volleys.length))throw new RangeError('Invalid Shadow fighter tendril choices');
  let next=flight;
  const results=[];
  for(const [volleyIndex,rawDamage] of volleys.entries()){
@@ -93,13 +95,21 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   const category=shock?'electromagnetic':weaponCategory??(matter?'matter':plasma?'plasma':null);
   const shieldAbsorbed=Math.min(rawDamage,shieldStrength),incoming=rawDamage-shieldAbsorbed;
   const adaptation=armourBypass?{state:null,protection:0}:fighterAdaptiveHit(data,fighter,{category,attackId:attackId?(linked?JSON.stringify([attackId,volleyIndex]):attackId):null,turn,damageBeforeArmour:incoming});
-  const armourResult=advancedTrackArmour({advanced,firstOneWeapon,category,permanent:currentArmour,ordinaryPermanent:matter||shock?0:plasma?Math.floor(currentArmour/2):currentArmour,adaptive:adaptation.protection,alreadyPaid:false,erodesArmour:armourErosion,ignoresArmour:matter||shock,hardened:hasHardenedAdvancedArmour(data),flash});
+  const armourResult=advancedTrackArmour({advanced,firstOneWeapon,category,permanent:currentArmour,ordinaryPermanent:matter||shock||ignorePermanentArmour?0:plasma?Math.floor(currentArmour/2):currentArmour,adaptive:adaptation.protection,alreadyPaid:false,erodesArmour:armourErosion,ignoresArmour:matter||shock,hardened:hasHardenedAdvancedArmour(data),flash});
   const armour=armourBypass?0:armourResult.armour+armourResult.adaptive;
   const armourLost=armourErosion&&armourResult.allowErosion?Math.min(currentArmour,Math.floor(incoming/5)):0;
   const shockImmune=shock&&advanced&&!firstOneWeapon;
   const forcedDropoutSuppressed=shockImmune||data.specialRules?.immuneAutomaticDropout===true;
   const armourApplied=Math.min(incoming,armour);
-  const penetrating=incoming-armourApplied;
+  const postArmour=incoming-armourApplied;
+  let penetrating=postArmour,shadowAbsorption=null;
+  if(isShadowFighter(data)&&postArmour>0){
+   const options=fighterDiffuserOptions(fighter,postArmour);
+   if(requireShadowTendrilChoice&&shadowTendrilChoices===null&&options.length)return {requiresChoice:true,choiceType:'fighterTendril',slot,volleyIndex,netDamage:postArmour,options,choices:['damage',...options.map(o=>'tendril:'+o.tendril)]};
+   const chosen=shadowTendrilChoices===null?automaticFighterTendril(fighter,postArmour):shadowTendrilChoices[volleyIndex];
+   shadowAbsorption=absorbFighterVolley(fighter,postArmour,chosen);penetrating=shadowAbsorption.remaining;
+   next={...next,fighters:next.fighters.map(f=>f.slot===slot?shadowAbsorption.fighter:f)};
+  }
   const structureDamage=Math.min(penetrating,data.structureBoxes-fighter.damage);
   next=damageFighter(next,slot,structureDamage);
   if(adaptation.state)next={...next,fighters:next.fighters.map(f=>f.slot===slot?{...f,adaptiveArmour:adaptation.state}:f)};
@@ -107,7 +117,7 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   if(missileLoss.lost)next={...next,fighters:next.fighters.map(f=>f.slot===slot?missileLoss.fighter:f)};
   if(shock&&!forcedDropoutSuppressed&&incoming>0)next={...next,fighters:next.fighters.map(f=>f.slot===slot&&!f.destroyed?{...f,shockDropoutTurn:turn}:f)};
   if(armourLost)next={...next,fighters:next.fighters.map(f=>f.slot===slot?{...f,armourLoss:{...f.armourLoss,[direction]:previousLoss+armourLost}}:f)};
-  results.push({slot,rawDamage,...(shieldAbsorbed?{shieldAbsorbed}:{}),...(adaptation.protection?{adaptiveArmour:adaptation.protection}:{}),armourApplied,currentArmour,effectiveArmour:armour,armourMode:shockImmune?'advanced-half':matter||shock?'ignore':plasma?'half':'normal',...(shock?{shock:true,forcedDropout:!forcedDropoutSuppressed&&incoming>0&&!next.fighters.find(f=>f.slot===slot).destroyed,...(forcedDropoutSuppressed?{secondaryEffectSuppressed:true}:{})}:{}),...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,...(missileLoss.lost?{missilesLost:missileLoss.lost}:{}),overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
+  results.push({slot,rawDamage,...(shieldAbsorbed?{shieldAbsorbed}:{}),...(adaptation.protection?{adaptiveArmour:adaptation.protection}:{}),armourApplied,...(shadowAbsorption?{diffuserAbsorbed:shadowAbsorption.absorbed,shadowTendrils:[...shadowAbsorption.fighter.shadowDiffuser.tendrils]}:{}),currentArmour,effectiveArmour:armour,armourMode:shockImmune?'advanced-half':matter||shock?'ignore':plasma?'half':'normal',...(shock?{shock:true,forcedDropout:!forcedDropoutSuppressed&&incoming>0&&!next.fighters.find(f=>f.slot===slot).destroyed,...(forcedDropoutSuppressed?{secondaryEffectSuppressed:true}:{})}:{}),...(armourErosion?{armourLost,remainingArmour:currentArmour-armourLost}:{}),structureDamage,...(missileLoss.lost?{missilesLost:missileLoss.lost}:{}),overkill:penetrating-structureDamage,wasted:false,destroyed:next.fighters.find(f=>f.slot===slot).destroyed});
  }
  return {flight:next,results,status:fighterFlightStatus(next)};
 }

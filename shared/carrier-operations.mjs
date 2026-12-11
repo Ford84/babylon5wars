@@ -1,3 +1,6 @@
+import {hasFighterBombCarrier} from './shadow-fighter-bombs.mjs';
+import {shadowHangarOptions} from './shadow-fighter-bomb-battle.mjs';
+import {phaseRestrictions} from './shadow-phasing.mjs';
 import {fighterHangarBoxCost} from './fighter-catalog.mjs';
 import {isCapacitorHull,reviewedVorlonFighterCarrier,vorlonAutonomous} from './vorlon-power.mjs';
 import {autonomousShuttlePlan} from './vorlon-autonomous-shuttles.mjs';
@@ -25,12 +28,14 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {SHUTTLE,activeShuttles} from './small-craft-state.mjs';
 import {failBattle as fail,recordBattleEvent as log} from './battle-state-access.mjs';
 export function hangarOptions(s,ship){
+ if(hasFighterBombCarrier(hullProfile(ship.private_state.trial.libraryId)))return shadowHangarOptions(s,ship);
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn),m=t.movement?.state||{};
  const hull=configuredCarrierHull(hullProfile(t.libraryId),t.hangarConversions),independent=hasIndependentBays(hull);
  const hangar=hullSystems(t.libraryId).find(x=>x.id==='hangar'),capacity=independent?e.hangarCapacity:!hangar||e.destroyedSystems.includes('hangar')?0:Math.max(0,hangar.boxes-(t.condition.damage.tracks.hangar?.marked??0));
  const aboard=(s.shuttles||[]).filter(x=>x.carrierId===ship.id&&x.status==='aboard');
  const reasons=[];
  if(e.shipDestroyed||ship.withdrawn)reasons.push('Carrier Unavailable');
+ if(phaseRestrictions(t.condition.damage,s.turn).fighterBlocked)reasons.push('Shadow phasing prevents launch and recovery');
  if(e.powerOff||t.jump?.maintaining&&!isCapacitorHull(hull)||!independent&&t.powerAllocation?.deactivated?.includes('hangar'))reasons.push('Hangar Unpowered');
  if(!capacity)reasons.push(!independent&&!hangar?'No Hangar':'Hangar Destroyed');
  if(m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)reasons.push('Carrier Pivoted Or Rolled This Turn');
@@ -61,6 +66,7 @@ export function hangarOptions(s,ship){
 // steps. Validate the full transaction before reserving the exact craft slots.
 // The existing pilot/recombination/ammunition timers already use vorlonHangarSlow.
 export function applyHangar(s,ship,orders={}){
+ if(hasFighterBombCarrier(hullProfile(ship.private_state.trial.libraryId)))throw new RangeError('Use dedicated Fighter Bomb recovery, not conventional hangar servicing');
  const t=ship.private_state.trial,hull=hullProfile(t.libraryId),pending=t.autonomousShuttleOperation;
  if(!reviewedVorlonFighterCarrier(hull))return applyHangarImmediate(s,ship,orders);
  const keys=['launch','recover','launchFighters','launchFighterSlots','tractorRecover','recoverFighters'];

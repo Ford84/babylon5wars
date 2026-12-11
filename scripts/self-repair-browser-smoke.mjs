@@ -44,7 +44,7 @@ try{
   fixture.selfRepairOptions=[];fixture.needsAction=false;fixture.required=[];fixture.locked=true;
   await route.fulfill({json:{ok:true}});
  });
- await page.getByRole('heading',{name:'Adjust Ship Systems · Self-Repair'}).waitFor();
+ await page.getByRole('heading',{name:'Adjust Ship Systems · Repairs And Petals',exact:true}).waitFor();
  const panel=page.locator('#battle-actions');
  await panel.getByRole('button',{name:'Open Interactive SCS'}).click();
  const dialog=page.getByRole('dialog');

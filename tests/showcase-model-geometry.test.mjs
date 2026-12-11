@@ -59,7 +59,12 @@ test('graduated ship sizes survive geometry normalisation, centring and shared m
   ['centauri-secundus-v2-2e-sf',21],
   ['minbari-sharlin-v3-2e-sf',35],
   ['minbari-shargoti-v2-2e-sf',43.75],
-  ['minbari-tigara-v2-2e-sf',24.5]
+  ['minbari-tigara-v2-2e-sf',24.5],
+  ['vorlon-battle-destroyer-v2-2e-sf',21.875],
+  ['vorlon-heavy-destroyer-v1-2e-wa',24.0625],
+  ['vorlon-light-cruiser-v2-2e-sf',30.625],
+  ['vorlon-heavy-cruiser-v2-2e-sf',39.375],
+  ['vorlon-dreadnought-v2-2e-sf',56.875]
  ]){
   const m=hullModel(id);assert.ok(m,id);approx(m.previewSize,extent);checkModel(m);
  }
