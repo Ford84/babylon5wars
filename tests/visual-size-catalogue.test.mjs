@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {STANDARD_VISUAL_SIZES,FIRST_ONE_VISUAL_SIZES,firstOneVisualRace,VISUAL_HULL_FAMILIES,visualSizeFor,visualSizeCatalogue,visualSizeDecision,legacyVisualSizeFor,rammingVisualPercent,RAMMING_VISUAL_BANDS} from '../shared/visual-size-catalogue.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {buildVisualSizeAudit,auditCsv} from '../scripts/audit-visual-sizes.mjs';
 import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {shipDisplayName} from '../shared/ship-races.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
@@ -241,4 +242,25 @@ test('specific Centauri hulls and the legacy Vorchar viewer alias use the approv
   assert.equal(hullModel(h.id).visualSizePercent,percent,h.id);
  }
  assert.equal(SHOWCASE_MODELS.find(m=>m.id==='vorchar').visualSizePercent,30);
+});
+
+test('fleet audit is complete, preserves provisional installations and reports original statistics',()=>{
+ const report=buildVisualSizeAudit(),hulls=report.rows.filter(r=>!r.assetOnly);
+ assert.equal(report.summary.registeredHulls,HULL_PROFILES.length);
+ assert.equal(hulls.length,HULL_PROFILES.length);
+ assert.equal(new Set(hulls.map(r=>r.id)).size,HULL_PROFILES.length);
+ assert.equal(report.summary.changed+report.summary.unchanged+report.summary.newOrUnclassified,HULL_PROFILES.length);
+ const octurion=hulls.find(r=>r.id==='centauri-octurion-v2-2e-sf');
+ assert.deepEqual([octurion.structurePoints,octurion.rammingFactor,octurion.previousPercent,octurion.proposedPercent,octurion.deltaPercentagePoints,octurion.mapSize,octurion.viewerSize],[356,360,150,85,-65,14.875,29.75]);
+ const starbase=hulls.find(r=>r.id==='centauri-kraken-v2-2e-sf');
+ assert.equal(starbase.source,'installation');assert.equal(starbase.needsReview,true);
+ const shadow=report.rows.find(r=>r.id==='shadow-cruiser');
+ assert.ok(shadow.assetOnly);assert.equal(shadow.source,'approved-first-one');assert.equal(shadow.proposedPercent,100);
+ assert.ok(shadow.warnings.some(w=>w.includes('No valid original ramming factor')));
+ const csv=auditCsv(report);assert.ok(csv.startsWith('"id","name","faction"'));assert.ok(csv.includes('centauri-octurion-v2-2e-sf'));
+});
+test('a source-backed ship cannot accidentally inherit the size of a borrowed fighter or First One mesh',()=>{
+ const ship={id:'new-conventional',faction:'Centauri Republic',rammingFactor:300,modelUrl:'/models/fighters/vorlon-heavy-fighter.glb.gz'};
+ assert.equal(visualSizeFor(ship).percent,70);
+ assert.equal(visualSizeFor({...ship,faction:'Vorlon Empire',modelUrl:'/models/ships/vorlon-destroyer.glb.gz'}).percent,87.5);
 });
