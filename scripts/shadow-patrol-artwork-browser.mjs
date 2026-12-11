@@ -1,12 +1,12 @@
-// Run after rebuilding the disabled source sheets into a temporary public/images path.
+// Exercise the actual registered public sheets without overwriting or removing them.
 import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
-import {mkdir,readFile,copyFile,rm} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 const engine=process.argv.includes('--webkit')?'webkit':'chrome',id='shadow-patrol-cruiser-v1-2e-wa',pending='ship-imports-pending/shadow-patrol-cruiser-v1-2e-wa',screens='browser-screens/shadow-patrol-artwork';
 const review=JSON.parse(await readFile(pending+'/typography-review.json','utf8'));
 const paths=[id+'-live.svg',id+'-v1-schematic.svg'];
 await mkdir(screens,{recursive:true});
-for(const p of paths)await copyFile(pending+'/'+p,'public/images/'+p);
+for(const p of paths)assert.deepEqual(await readFile('public/images/'+p),await readFile(pending+'/'+p),p+' differs from accepted artwork');
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chrome'?{channel:'chrome'}:{})});
 try{
  const page=await browser.newPage({viewport:{width:1400,height:1100},deviceScaleFactor:2});
@@ -52,4 +52,4 @@ try{
  await page.goto('http://127.0.0.1:5173/images/'+paths[1]);
  await page.locator('svg').waitFor({state:'attached'});await page.locator('svg').screenshot({path:screens+'/'+engine+'-static.png'});
  assert.deepEqual(errors,[]);console.log('PASS Patrol '+engine+' '+JSON.stringify(report));
-}finally{await browser.close();for(const p of paths)await rm('public/images/'+p,{force:true});}
+}finally{await browser.close();}

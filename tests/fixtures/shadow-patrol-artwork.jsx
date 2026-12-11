@@ -1,13 +1,11 @@
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import ShipSystems from '../../src/ShipSystems.jsx';
-import {setClientBattleHulls} from '../../shared/hull-registry.mjs';
-import {shipWeapon} from '../../shared/weapon-catalog.mjs';
+import {hullProfile} from '../../shared/hull-registry.mjs';
 import {newCondition} from '../../shared/ship-condition.mjs';
-import raw from '../../ship-imports-pending/shadow-patrol-cruiser-v1-2e-wa/source-import-draft.json';
 import '../../src/style.css';
-const h={...raw,id:'custom-test:'+raw.id,weapons:[shipWeapon('light-molecular-slicer-beam',1,{technologyOrigin:'first-one'})]};
-setClientBattleHulls([h]);
+const h=hullProfile('shadow-patrol-cruiser-v1-2e-wa');
+if(!h?.selectable||!h.automaticCombatReady)throw Error('Registered Patrol not available');
 window.expectedRects=h.scs.systems.flatMap(s=>s.damageBoxes.map(b=>b.rect));
 window.expectedTendrils=h.shadowEquipment.segments;
 function App(){

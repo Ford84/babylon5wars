@@ -23,20 +23,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      # Temporary offline import checkout for the exact reviewed Patrol source.
-      - name: Package offline Patrol importer
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 292
-        run: |
-          mkdir -p "$RUNNER_TEMP/patrol-import-kit"
-          git archive --format=tar.gz --output="$RUNNER_TEMP/patrol-import-kit/importer.tar.gz" HEAD scripts shared modules fighter-imports ship-imports/ship.schema.json weapon-imports package.json release.json ship-imports-pending/shadow-patrol-cruiser-v1-2e-wa public/models/ships/shadow-patrol-cruiser.glb.gz
-          git rev-parse HEAD > "$RUNNER_TEMP/patrol-import-kit/revision.txt"
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 292
-        with:
-          name: patrol-offline-import-kit
-          path: ${{ runner.temp }}/patrol-import-kit/
-          if-no-files-found: error
-          retention-days: 1
       - name: Focused change and dependency validation
         if: needs.scope.outputs.mode == 'fast'
         env:

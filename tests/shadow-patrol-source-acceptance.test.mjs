@@ -15,7 +15,7 @@ const hull={...source,id,weapons:[shipWeapon('light-molecular-slicer-beam',1)]};
 function scoped(fn){setClientBattleHulls([hull]);try{return fn()}finally{setClientBattleHulls([])}}
 const trial=()=>({libraryId:id,condition:newCondition(id),jump:{readyTurn:1},powerAllocation:{turn:1,deactivated:[]},weaponReadiness:{slicer:{1:{lastFiredTurn:-2,lastActivatedTurn:-1}}},movement:{turn:1,engineThrustSpent:0,state:{started:false},thrusterLedger:{}}});
 test('printed Patrol Cruiser, physical coordinates, canonical chart and admission',()=>scoped(()=>{
- assert.equal(HULL_PROFILES.some(h=>h.id===source.id),false);assert.equal(hullProfile(id),hull);assert.equal(hull.selectable,false);
+ assert.equal(hullProfile(source.id)?.selectable,true);assert.equal(hullProfile(id),hull);assert.equal(hull.selectable,false);
  const cells=hull.scs.systems.flatMap(s=>s.damageBoxes);assert.equal(cells.length,180);assert.equal(new Set(cells.map(c=>JSON.stringify(c.rect))).size,180);
  for(const c of cells)assert.ok(Math.abs(c.rect[2]-c.rect[0]-6.75)<.002&&Math.abs(c.rect[3]-c.rect[1]-6.75)<.002);
  for(const side of ['port','starboard'])assert.equal(hull.shadowEquipment.segments.filter(t=>t.side===side).reduce((n,t)=>n+t.capacity,0),80);
@@ -77,15 +77,16 @@ import {validateShipSchema} from '../scripts/ship-import-schema.mjs';
 import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
 import {reviewedShadowPatrolProfile} from '../shared/shadow-patrol-profile.mjs';
 const draft=JSON.parse(readFileSync(new URL('../ship-imports-pending/shadow-patrol-cruiser-v1-2e-wa/source-import-draft.json',import.meta.url)));
+const existing=HULL_PROFILES.filter(h=>h.id!==draft.id);
 test('source Patrol import accepts the printed N/A efficiency and canonical equipment for ordinary source review',()=>{
  assert.deepEqual(validateShipSchema(draft).issues,[]);
  assert.equal(reviewedShadowPatrolProfile(draft),true);
  const report=shipCapabilityReport(draft,{existing:HULL_PROFILES});
  for(const path of ['faction','engineEfficiency','scs.systems.engine','scs.systems.command','jumpDelay','serviceYear','shadowPatrolProfile','ship.shadow','ship.shadowEquipment'])assert.ok(!report.activation.blockers.some(x=>x.path===path),JSON.stringify(report.activation.blockers));
  assert.deepEqual(report.activation.blockers,[]);
- assert.equal(needsDevelopment(draft,{existing:HULL_PROFILES}),false);
- const prepared=prepareShip(draft,HULL_PROFILES);assert.equal(prepared.selectable,false);assert.equal(prepared.automaticCombatReady,false);assert.equal(prepared.weapons[0].technologyOrigin,'first-one');
- assert.equal(HULL_PROFILES.some(h=>h.id===draft.id),false);
+ assert.equal(needsDevelopment(draft,{existing}),false);
+ const prepared=prepareShip(draft,existing);assert.equal(prepared.selectable,false);assert.equal(prepared.automaticCombatReady,false);assert.equal(prepared.weapons[0].technologyOrigin,'first-one');
+ assert.throws(()=>prepareShip(draft,HULL_PROFILES),/Duplicate ship ID/);
 });
 test('source Patrol importer cannot silently approve another hull or inconsistent diffuser state',()=>{
  const fake={...draft,id:'shadow-new-cruiser-v1-2e-wa'};
@@ -123,14 +124,13 @@ test('prepared Patrol Cruiser model is the exact existing textured asset and app
  const raw=gunzipSync(bytes);assert.equal(raw.toString('ascii',0,4),'glTF');assert.equal(raw.readUInt32LE(8),raw.length);
  const gltf=JSON.parse(raw.toString('utf8',20,20+raw.readUInt32LE(12)));assert.ok(gltf.meshes?.length>0);assert.ok(gltf.images?.length>0&&gltf.images.every(i=>Number.isInteger(i.bufferView)&&!i.uri));
 });
-test('source Patrol uses real fleet validation, normal battle initialisation and one complete turn inside a temporary test scope',()=>{
- const candidate={...draft,id,selectable:true,automaticCombatReady:true,weapons:[shipWeapon('light-molecular-slicer-beam',1,{technologyOrigin:'first-one'})]};
- setClientBattleHulls([candidate]);
- try{
-  const members=[{user_id:'p1'},{user_id:'p2'}],entries=members.map((p,i)=>({ownerId:p.user_id,catalogId:i?VORCHAN_LIBRARY_RECORD.id:id,fighterFlights:{},...defaultFleetPosition(i,0,'standard','free')}));
+test('registered Patrol uses real fleet validation, normal battle initialisation and one complete turn without a test override',()=>{
+ const candidate=hullProfile(draft.id);assert.equal(candidate?.selectable,true);assert.equal(candidate?.automaticCombatReady,true);assert.equal(candidate.weapons[0].technologyOrigin,'first-one');
+ {
+  const members=[{user_id:'p1'},{user_id:'p2'}],entries=members.map((p,i)=>({ownerId:p.user_id,catalogId:i?VORCHAN_LIBRARY_RECORD.id:draft.id,fighterFlights:{},...defaultFleetPosition(i,0,'standard','free')}));
   assert.equal(validateFleet(entries,members,'standard','free').length,2);assert.equal(fleetTotals(entries,members)[0].points,950);
   const row=(shipId,p,libraryId,q,r,facing,rev)=>({id:shipId,owner_id:p,label:shipId,q,r,facing,private_state:{trial:{...newVorchanTrialState(shipId,p,q,r,facing),libraryId,shipDataRevision:rev}}});
-  let battle=createBattle([row('patrol','p1',id,3,10,0,draft.dataRevision),row('vorchan','p2',VORCHAN_LIBRARY_RECORD.id,7,7,3,VORCHAN_LIBRARY_RECORD.dataRevision)],members,'standard',{operations:true});
+  let battle=createBattle([row('patrol','p1',draft.id,3,10,0,draft.dataRevision),row('vorchan','p2',VORCHAN_LIBRARY_RECORD.id,7,7,3,VORCHAN_LIBRARY_RECORD.dataRevision)],members,'standard',{operations:true});
   const get=()=>battle.ships.find(s=>s.id==='patrol').private_state.trial;
   assert.equal(effectiveCondition(get(),1).freeThrust,15);assert.equal(get().condition.damage.specialist.diffusers.segments.length,12);
   // The shared variable-rate contract requires a selected interval. The light
@@ -152,15 +152,29 @@ test('source Patrol uses real fleet validation, normal battle initialisation and
   while(battle.phase==='hangar')battle=executeBattle(battle,requiredActors(battle)[0],{type:'hangar'});
   assert.equal(battle.turn,2);assert.equal(effectiveCondition(get(),2).freeThrust,15);
   battle=JSON.parse(JSON.stringify(battle));assert.equal(get().condition.damage.specialist.diffusers.segments.length,12);
- }finally{setClientBattleHulls([]);}
- assert.equal(hullProfile(draft.id),null);assert.equal(HULL_PROFILES.some(h=>h.id===draft.id),false);
+ }
+ assert.equal(hullProfile(draft.id),candidate);
 });
 
 import {needsDevelopment} from '../scripts/ship-development.mjs';
 import {prepareShip} from '../scripts/import-ship.mjs';
 import {gateImportedActivation} from '../shared/ship-activation.mjs';
 test('accepted Patrol still cannot activate without standard source-review receipt',()=>{
- const prepared=prepareShip(draft,HULL_PROFILES);
+ const prepared=prepareShip(draft,existing);
  const requested={...prepared,selectable:true,automaticCombatReady:true};
  assert.ok(shadowStage1Issues(requested).length>0);assert.equal(gateImportedActivation(requested).automaticCombatReady,false);
+});
+
+import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {validateShipRecord} from '../shared/ship-validation.mjs';
+import {hullModel} from '../shared/ship-assets.mjs';
+test('ordinary importer output activates only the exact source-reviewed Patrol with the correct assets and weapon origin',async()=>{
+ const registered=hullProfile(draft.id),record=IMPORTED_SHIP_SOURCES.find(h=>h.id===draft.id);
+ assert.ok(registered?.selectable&&registered.automaticCombatReady);assert.equal(record.activationEvidence.approvalMode,'source-reviewed');
+ assert.equal(registered.weapons[0].technologyOrigin,'first-one');assert.deepEqual(shadowStage1Issues(registered),[]);
+ assert.equal(validateShipRecord(registered).valid,true);assert.deepEqual(await verifyActivation(record),[]);
+ assert.equal(dimensionalHullAdmission(registered).allowed,false);
+ const model=hullModel(draft.id);assert.equal(model.url,draft.modelUrl);assert.equal(model.mapSize,13.125);assert.equal(model.previewSize,26.25);assert.equal(model.visualSizeSource,'approved-shadow');
+ for(const name of [draft.id+'-live.svg',draft.id+'-v1-schematic.svg'])assert.deepEqual(readFileSync(new URL('../public/images/'+name,import.meta.url)),readFileSync(new URL('../ship-imports-pending/'+draft.id+'/'+name,import.meta.url)));
 });

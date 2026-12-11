@@ -2887,6 +2887,18 @@
         "schematic": "317517eb48abec54eec9d97114c3b56881e8229c8f9b1aa097d976eceae1e9b7",
         "editable": "223ac02649a936ebea4efe72d9c6fbf17027872abae02fd7bd26817e1dd63399"
       }
+    },
+    "shadow-patrol-cruiser-v1-2e-wa": {
+      "approvalMode": "source-reviewed",
+      "hullId": "shadow-patrol-cruiser-v1-2e-wa",
+      "dataRevision": 1,
+      "sourceSha256": "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1",
+      "sourceReview": "Original Wars of the Ancients Version 1: 2E/WA page 1 reopened and checked against source-import-draft.json; original SHA-256 ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1. Verified Ancient HCV, 950 CP, ramming 60, initiative +8, defence 14/13, jump delay 8, acceleration 2, pivot/roll 2+2, speed 1–12 tables and ratios, no extra power or conventional engine, all 14 physical systems, 180 boxes and armour, twelve tendril rectangles/capacities, five Bio-Drive ratings of 3, two diffuser ratings of 10, sensor strength 12, repair 3, phasing drive and slicer power, primary chart and second 19–20 pilot reroll. Weapon card light molecular slicer 4D10+4 / 6D10+6 / 8D10+8, -1 per three hexes, +6/+4/+2 fire control, Raking, ignores armour, non-interceptable, forward 120 degree arc. Compared source and actual-font Chrome/WebKit static screenshots and Chrome live damage overlay downloaded from workflow 48820347552 at 3832e812. All six fonts, 1482 character positions, 180 exact damage rectangles, and twelve live tendril records verified. Retain printed engine efficiency N/A, no purchased thrust; single-map operations only, no dimensional combat admission. Existing model fingerprint passed the source acceptance test. No additional hull approved.",
+      "recordSha256": "fd2cf37d6b66f03db0844c2bf299ae237975114ce01500e5e85544992e2fd811",
+      "assets": {
+        "schematic": "9b598fa29b41f099a2fcf1ef2162698b9e65dd9df7c1f12a57c630a602fe3942",
+        "editable": "481c1bf6ff5e37c40552a1789ed661db096260f3de52b9575cdab8a6311e2298"
+      }
     }
   }
 }
