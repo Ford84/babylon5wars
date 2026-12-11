@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "status": "stage7-partial-runtime-integration-centaurum-2005-restoration-pending",
+  "status": "stage7-all-runtime-assets-integrated-pending-final-regression",
   "sourceArchiveSha256": "954f77ad51421df698341945483d78838ca97f83342e644fbd8dd20ef1da596c",
   "sourceRevision": "35158e662d5dc8437c52df89dd457139b43a7722",
   "configurations": [
@@ -815,7 +815,28 @@
           }
         ]
       },
-      "runtimePromoted": false
+      "runtimePromoted": true,
+      "stage7Verification": {
+        "verifiedCommit": "16db448acb71d662148e8e03a1364e7323a29e80",
+        "run": 48830995647,
+        "regressionJob": 150145478739,
+        "artifact": 16552170759,
+        "artifactSha256": "35672d029d86a5c02c1ce479e567af92c19abf2b055c3e910dbfde3d3ab09fa7",
+        "liveAligned": 658,
+        "staticAligned": 658,
+        "armourRimPixels": {
+          "live": 40,
+          "static": 40,
+          "minimum": 10
+        },
+        "armourInteriorPixels": {
+          "live": 18,
+          "static": 18,
+          "minimum": 8
+        },
+        "sourceReview": "Reopened exact original Centaurum WCR page from centauri_official.zip and verified source SHA-256. Compared full-width aft section at source scale with actual live and static proof PNGs from the hash-verified artifact. The active armour 5 circle is whole and white inside, the neighbouring original four thrust symbols are intact with ratings 2,3,3,2, and prior retired-weapon cleanup assertions pass. Prior independent ship data review retained; no change to rules or registered damage geometry.",
+        "mergeGate": "Prior consolidated gate failed because macOS WebKit job was cancelled; historical SCS regression itself passed. Integrated gate still required."
+      }
     },
     {
       "id": "centauri-kasta-v3-2e-wcr",
@@ -2348,10 +2369,30 @@
       "centauri-talvan-v2-2e-wcr-1990",
       "centauri-talvan-v2-2e-wcr-2006",
       "centauri-valtor-v3-2e-wcr",
-      "centauri-valtor-v3-2e-wcr-1966"
-    ],
-    "withheldIds": [
+      "centauri-valtor-v3-2e-wcr-1966",
       "centauri-centaurum-v2-2e-wcr-2005"
-    ]
+    ],
+    "withheldIds": [],
+    "finalPromotionEvidence": {
+      "verifiedCommit": "16db448acb71d662148e8e03a1364e7323a29e80",
+      "run": 48830995647,
+      "regressionJob": 150145478739,
+      "artifact": 16552170759,
+      "artifactSha256": "35672d029d86a5c02c1ce479e567af92c19abf2b055c3e910dbfde3d3ab09fa7",
+      "liveAligned": 658,
+      "staticAligned": 658,
+      "armourRimPixels": {
+        "live": 40,
+        "static": 40,
+        "minimum": 10
+      },
+      "armourInteriorPixels": {
+        "live": 18,
+        "static": 18,
+        "minimum": 8
+      },
+      "sourceReview": "Reopened exact original Centaurum WCR page from centauri_official.zip and verified source SHA-256. Compared full-width aft section at source scale with actual live and static proof PNGs from the hash-verified artifact. The active armour 5 circle is whole and white inside, the neighbouring original four thrust symbols are intact with ratings 2,3,3,2, and prior retired-weapon cleanup assertions pass. Prior independent ship data review retained; no change to rules or registered damage geometry.",
+      "mergeGate": "Prior consolidated gate failed because macOS WebKit job was cancelled; historical SCS regression itself passed. Integrated gate still required."
+    }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "status": "partial-runtime-integration-pending-integrated-regression",
+  "status": "all-runtime-assets-integrated-pending-final-regression",
   "reviewedCommit": "3f1ab07e692d626344a7b0bc67b60a535cc71c09",
   "run": 48825200851,
   "artifact": 16546027043,
@@ -602,9 +602,64 @@
         "editable": "19fd2feac2a5ab087d74066a36c067dbe28c4cfd",
         "schematic": "7a3f9cd9d745ac9545f2536a83aecf93e6a603a1"
       }
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr-2005",
+      "activeCells": 658,
+      "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "recordSha256": "8830047f7dcb309b9f0116bea039dc73153dcc7e8f4353a6addba84ef0731a36",
+      "previousAssets": {
+        "schematic": "3a0463579406150f58049aae643223bfdb4f9c8061d96ca4a130c755576af849",
+        "editable": "7a22d7ad7709833d122925b5e8a85021855dfb90c93a1f3a8f26e4e1a6e5d949"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "5214d21c2c7fe8e4886fdab84d63a53ada75a226",
+        "schematic": "cd499c3636a7442f7181a66215b376ab6dfe7e64"
+      },
+      "runtime": {
+        "schematic": "public/images/centauri-centaurum-v2-2e-wcr-2005-v1-schematic.svg",
+        "editable": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg"
+      },
+      "assets": {
+        "editable": "389b7304de8d05a2435c43ae88eec874e63c35a46f1a254fdc65f71c03930fa9",
+        "schematic": "0b8c8a9866d60550af306f55b439d73401f8218718c2b534417e56e80e9f81c6"
+      },
+      "gitBlobs": {
+        "editable": "85efe1e34e3d54c001812d7de37f82b9ce6c03aa",
+        "schematic": "9f42d0c0549e5e6d804ce776dce6dca3ebd726c4"
+      },
+      "evidence": {
+        "verifiedCommit": "16db448acb71d662148e8e03a1364e7323a29e80",
+        "run": 48830995647,
+        "regressionJob": 150145478739,
+        "artifact": 16552170759,
+        "artifactSha256": "35672d029d86a5c02c1ce479e567af92c19abf2b055c3e910dbfde3d3ab09fa7",
+        "liveAligned": 658,
+        "staticAligned": 658,
+        "armourRimPixels": {
+          "live": 40,
+          "static": 40,
+          "minimum": 10
+        },
+        "armourInteriorPixels": {
+          "live": 18,
+          "static": 18,
+          "minimum": 8
+        },
+        "sourceReview": "Reopened exact original Centaurum WCR page from centauri_official.zip and verified source SHA-256. Compared full-width aft section at source scale with actual live and static proof PNGs from the hash-verified artifact. The active armour 5 circle is whole and white inside, the neighbouring original four thrust symbols are intact with ratings 2,3,3,2, and prior retired-weapon cleanup assertions pass. Prior independent ship data review retained; no change to rules or registered damage geometry.",
+        "mergeGate": "Prior consolidated gate failed because macOS WebKit job was cancelled; historical SCS regression itself passed. Integrated gate still required."
+      }
     }
   ],
-  "withheld": [
+  "withheld": [],
+  "unchanged": [
+    "ship-imports",
+    "registered combat data",
+    "activation enabled list",
+    "models"
+  ],
+  "priorReviewScope": "Original independent per-configuration data review retained; current review is artwork layout and rendered comparison, not a new complete combat-rules audit.",
+  "previouslyWithheld": [
     {
       "id": "centauri-centaurum-v2-2e-wcr-2005",
       "reason": "Clipped active aft structure armour circle revealed by source-scale visual review. Candidate repaired; reverify and inspect before replacing existing registered files or receipt.",
@@ -652,12 +707,25 @@
       }
     }
   ],
-  "unchanged": [
-    "ship-imports",
-    "registered combat data",
-    "activation enabled list",
-    "models",
-    "existing withheld receipt"
-  ],
-  "priorReviewScope": "Original independent per-configuration data review retained; current review is artwork layout and rendered comparison, not a new complete combat-rules audit."
+  "finalPromotionEvidence": {
+    "verifiedCommit": "16db448acb71d662148e8e03a1364e7323a29e80",
+    "run": 48830995647,
+    "regressionJob": 150145478739,
+    "artifact": 16552170759,
+    "artifactSha256": "35672d029d86a5c02c1ce479e567af92c19abf2b055c3e910dbfde3d3ab09fa7",
+    "liveAligned": 658,
+    "staticAligned": 658,
+    "armourRimPixels": {
+      "live": 40,
+      "static": 40,
+      "minimum": 10
+    },
+    "armourInteriorPixels": {
+      "live": 18,
+      "static": 18,
+      "minimum": 8
+    },
+    "sourceReview": "Reopened exact original Centaurum WCR page from centauri_official.zip and verified source SHA-256. Compared full-width aft section at source scale with actual live and static proof PNGs from the hash-verified artifact. The active armour 5 circle is whole and white inside, the neighbouring original four thrust symbols are intact with ratings 2,3,3,2, and prior retired-weapon cleanup assertions pass. Prior independent ship data review retained; no change to rules or registered damage geometry.",
+    "mergeGate": "Prior consolidated gate failed because macOS WebKit job was cancelled; historical SCS regression itself passed. Integrated gate still required."
+  }
 }
