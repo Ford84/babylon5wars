@@ -385,3 +385,69 @@ FO9 Shadow authoritative damage: Compendium Shadow Ship Layout, Bio-Drives, Ener
 
 ## Terrain integration after FO release
 Transfer the unique source-reviewed candidate from #270 and #277: Compendium printed pp. 174–178 (PDF pp. 175–179), p182 (PDF p183), p232 (PDF p233). Preserve the newer FO5/FO6 environmental policies and reviewed interpretations; no duplicate resistance arithmetic. Keep exact planet footprint, physical collision, surface craft operations, asteroid raking damage allocation, terrain LOS and planetary debris expansion separate from artwork and from experimental hyperspace hazards. Existing legacy custom planet footprints do not infer an edge if none can be identified. New focused tests verify combination with FO profile and forced Primary environmental damage; see project status for outstanding mechanics.
+
+
+## Shadow Stage 1 — disabled foundation
+2E Compendium PDF pp236–237,239,242; Shadow Cruiser 2E/SF v2 p1. Explicit Shadow capability validation; primary chart and printed second 19–20 Pilot hit; server directional Bio-Drive allocation uses ordinary overthrust accounting; no extra thrust purchase with printed N/A. Pilot damage snapshot and next-turn penalties; no structural/Pilot/tendril repair. See docs/shadow-stage1.md for interpretation and outstanding integration gates. Tests authored: tests/shadow-stage1.test.mjs. No activation or CI result asserted.
+
+
+## Shadow Stage 2 — diffuser rules foundation
+2E Compendium PDF pp237–238; Shadow Cruiser 2:2E/SF p1 and Patrol Cruiser 1:2E/WA p1. Explicit physical diffuser/tendril mappings, side and per-volley choice, persistent storage, discharge and critical plans. See docs/shadow-diffusers.md. No activation. Six standalone JS smoke checks executed; Node CI pending.
+
+- Stage 2 ship-gun connection: canonical post-armour track hook, deterministic standard/beam/Flash defender journals, separate overkill and fresh Flash rerolls, guided critical tendril destruction and Pilot pain, Adjust Ship Systems discharge and reversible critical rating repair. Other incoming damage paths and source hull tests remain outstanding. No activation.
+
+- Stage 2 incoming fire follow-up: direct fighter groups, standard ballistic and piercing missile adapters accept staged per-volley defender choices; Flash missiles reuse Flash replay. Source-specific terrain, collisions, special EM and mixed research paths remain gated. Tests require a verified source hull.
+
+
+## Shadow Stage 3 — Phasing Drive
+Compendium PDF pp238–239 and p240. Explicit track and printed jump delay; full phasing, drive damage overload, half-phase reserve and modifiers, rescue eligibility and one-turn docking state. Six standalone JavaScript smoke checks passed; Node and integrated tests pending. See docs/shadow-phasing.md. No hull activation.
+
+- Stage 3 adapters: dedicated jump formation, half-phase movement reservation, attack defence/fire restrictions, ordinary physical drive damage fatality, end-turn departure and rematerialisation, owner rescue docking and destruction propagation. Phase-in placement, linked manoeuvres, terrain object mapping and integrated testing outstanding.
+
+
+## Shadow Stage 4 — Light Molecular Slicer Beam
+Compendium PDF pp84–85; Patrol Cruiser 1:2E/WA and Strike Destroyer 4:2E/V4. Staged source card and budget helper, precharged history, ordered segment identity and penalty, per-segment dice. Six core smoke checks passed; adapter work pending. See docs/shadow-slicer.md.
+
+Stage 4 adapters: source card registered on development branch, one mount budget, predeclared sweep/fighter selection, separate identities and shield decisions, non-interception, permanent-armour bypass (not adaptive armour), Raking 10 and existing damage replay. UI staged; no ship activation. Attached pod collateral, AI and scenario charge overrides remain gated. See docs/shadow-slicer.md.
+
+
+## Shadow Stage 5 — phased weapons
+Compendium PDF pp85–86 and Destroyer, Scout, Shadow Omega 2E/SF SCS. Four source cards registered on development branch; pulse grouping, per-pulse damage and shared cutter slots reuse existing engines. Weapon-specific younger gravitic shield/energy-web bypass, retain EM/First One fields and EW/interception. Six helper checks passed; integrated Node tests pending. See docs/shadow-phased-weapons.md.
+
+
+## Shadow Stage 6 — standard/heavy slicer and vortex
+Compendium PDF pp84–86, Cruiser 2:2E/SF and Battle Cruiser 1:2E/WA cards; Kitchen Sink §§8.5.4.2, 8.6.8. Source profiles and shared offensive/defensive charge allocation and vortex transit reducer staged. Standard and heavy modes follow cards; 20 vs 24 vortex base explicit unresolved choice. Seven standalone checks passed; see docs/shadow-stage6.md. No promotion yet.
+
+- Stage 6 staged standard/heavy adapters: shared pool, defensive assignments with segment identities (ship and ballistic), actual defensive sweep count, source card heavy piercing-specific FC and overkill, allocation controls. Vortex transit lifecycle remains outstanding. No activation.
+
+- Stage 6 staged dedicated vortex battle route with pending ship transits, victory guard, server-owned attack/escape dice, explicit base selection and open jump-point UI. Scenario configuration and combined battle acceptance outstanding; no activation.
+
+
+## Shadow Stage 7 — Fighter Bombs, Medium Fighters, Polarity Cannon
+Compendium PDF pp86,237–238,243 and original 2E/SF v2 Medium Fighters/Cruiser/Carrier/Dreadnought SCS. Staged source data and pure linked-structure, polarity cadence, individual tendril, recovery transfer and no-replacement rules. Nine standalone checks passed; battle adapters and source acceptance pending. See docs/shadow-fighter-bombs.md.
+
+- Stage 7 fighter adapters: disabled source catalogue lookup, independent polarity shot-slot readiness/history, per-fighter diffuser state after armour, no dropout, Shadow hangar critical exception. Defender choice and optional flight critical routes remain gated. No source ship activation.
+
+- Stage 7 carrier launch: source-locked capability and purchase points, essence ledger, Weapons Fire bomb declaration and launch, new flight state, linked hull loss, end-turn fighter discharge, no jump-point transit. Source hulls disabled; recovery adapter and combined acceptance pending.
+
+- Stage 7 recovery adapter: dedicated landing options, chosen carrier diffuser, no-armour/no-second-diffuser overflow damage route, released structure link and next-turn replenishment, late pain and phase UI. Random system selection and late critical timing are documented provisional decisions, pending battle acceptance.
+
+- Stage 7 follow-up: Compendium PDF p57 default fighter interception, distinct three-shot UI/defensive identities, fighter diffuser display and strict link validation. Original nine committed pure tests re-executed successfully; additional core and integration tests prepared.
+
+
+## Shadow Stage 8 — Primordial Shadow Technology
+Wars of the Ancients printed pp5,57–59 (PDF pp6,58–60), original Battle Cruiser and Ancient Shadow cards. Staged source-locked upgrades, pilot first-hit/pain rules, era exclusions/33% limit, telepathy eligibility and pricing, autonomous fighter modifiers and symmetric diffuser/tendril enhancement planner. Eleven isolated cases passed; no activation. See docs/shadow-primordial.md.
+
+- Stage 8 follow-up: original WotA p59 explicitly permits one-turn Heavy Slicer Piercing; staged profile and tests now follow text while preserving SCS discrepancy. Autonomous fighter status derived from carrier presence and applies -3 initiative/-2 offensive; independent scenario purchase helper only. Source initiative check and roster preview added.
+
+- Stage 8 final validation: combined enhancement cost, native pilot capability, unique draft identities, 15 isolated core checks passed, three integration cases authored. Shared optional higher-level Ancients and accelerated jump charging explicitly outside this upgrade.
+
+
+## Shadow Stage 9 — Regeneration Outpost
+Original 2E/SF v2 SCS PDF p1; source reference, scenario valuation, stationary pivot, weighted structure and multi-hangar allocation helpers staged. Six isolated tests passed. No full import/activation. See docs/shadow-outpost.md.
+
+
+## Shadow Stage 10 — Telepathy and special scenarios
+Compendium PDF pp240–241,243; WotA printed pp57–58. Staged scenario policy, telepathy profile/relocation/temporary movement ledger, autonomous deployment plan, Energy Damping Field exposure, shutdown and rearming. Eleven isolated checks passed. See docs/shadow-special-scenarios.md. No enabled scenario.
+
+- Stage 10 staged authoritative adapter functions and canonical restrictions; no phase routing or activation. Movement/rotation, cloud power, fighter, visibility, scenario accounting and UI work outstanding.

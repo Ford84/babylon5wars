@@ -1,0 +1,36 @@
+[
+  {
+    "path": "docs/rules-index.md",
+    "conflicts": []
+  },
+  {
+    "path": "shared/advanced-defences.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/automated-battle.mjs",
+    "conflicts": [
+      {
+        "line": 252,
+        "base": "",
+        "main": " expandPlanetaryDebris(s);",
+        "shadow": " refreshShadowFighterControl(s);"
+      }
+    ]
+  },
+  {
+    "path": "shared/ballistic-battle.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/ballistic-piercing.mjs",
+    "conflicts": [
+      {
+        "line": 29,
+        "base": " const damage={piercing:true,damage:protection.damage,adaptiveArmour:protection.adaptiveArmour};",
+        "main": " const damage={piercing:true,damage:protection.damage,adaptiveArmour:protection.adaptiveArmour,weaponCategory:'ballistic',weaponOrigin:ballisticWeaponOrigin(s,sensorProfile(p.origin))};",
+        "shadow": " const damage={piercing:true,damage:protection.damage,adaptiveArmour:protection.adaptiveArmour,weaponCategory:'ballistic',weaponOrigin:'younger-race'};"
+      }
+    ]
+  }
+]

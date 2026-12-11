@@ -1,5 +1,9 @@
 import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
+import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl} from './shadow-fighter-bomb-battle.mjs';
+import {pendingVortexTransits} from './shadow-vortex-battle.mjs';
+import {finishShadowPhases,reconcileShadowRescueDestruction} from './shadow-phase-battle.mjs';
+import {hasShadowDiffusers} from './shadow-diffusers.mjs';
 import {settlePlanetCrackerTier} from './planet-cracker-battle.mjs';
 import {finishCSSBurstCriticals} from './chameleon-burst-journal.mjs';
 import {shieldProjectionSnapshot} from './advanced-defences.mjs';
@@ -90,6 +94,9 @@ export function requiredActors(s){
 function markShip(s,ship){s.unitPhaseLocks??={};s.unitPhaseLocks[ship.id]=true;if(s.ships.filter(x=>x.owner_id===ship.owner_id&&live(x,s.turn)).every(x=>s.unitPhaseLocks[x.id]))s.locks[ship.owner_id]=true;}
 function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+phase;record(s,'phase_advanced',{to:phase});}
 function checkVictory(s,die=rollDie){
+ reconcileShadowBombs(s);
+ reconcileShadowRescueDestruction(s);
+ refreshShadowFighterControl(s);
  refreshBattleChameleons(s,effectiveCondition);
  refreshPods(s);refreshGrapples(s);refreshTractorLinks(s);refreshSatelliteControl(s,hullProfile,effectiveCondition);
  if(s.operations){
@@ -105,15 +112,17 @@ function checkVictory(s,die=rollDie){
   }
  }
  if(s.operations)reconcileBattleCargo(s);
+ if(pendingVortexTransits(s))return false;
  const alive=s.ships.filter(x=>live(x,s.turn)&&!trial(x).osatControlLost);
  // Local dimensional boards may legitimately contain only one fleet.
  // The separate coordinator owns global victory and absence checks.
  if(s.dimensionalBoard===true&&alive.length>0)return false;
  if(new Set(alive.map(x=>x.owner_id)).size<2){s.status='finished';s.winner=alive[0]?.owner_id||null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
-function startMovement(s,die=rollDie){return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
+function startMovement(s,die=rollDie){refreshShadowFighterControl(s);return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
 function attackShips(s){const units=s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};const aegis=activeAegisTargets(x,s.turn,s.closeCombatEW?.[x.id]?.aegis?.assignments);t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets,...(Object.keys(aegis).length?{aegisTargets:aegis}:{})};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);return shieldProjectionSnapshot(units,s.turn,{terrain:s.scenario?.terrainType??s.mapEnvironment});}
 function endTurn(s,die){
+ reconcileShadowBombs(s);
  settlePlanetCrackerTier(s);
  refreshPods(s);
  refreshGrapples(s);
@@ -206,7 +215,7 @@ function endTurn(s,die){
  if(s.operations)applyBattleElectroPulseDropouts(s,record);
  if(s.operations&&marineActors(s).length){next(s,'marine_attack');return;}
  if(s.operations){resolveMarineCaptures(s,die);finishFighterCriticals(s,die,record);}
- if(s.combatFlow!=='automatic'&&beginCriticals(s))return;
+ if((s.combatFlow!=='automatic'||s.ships.some(ship=>hasShadowDiffusers(hullProfile(trial(ship).libraryId))))&&beginCriticals(s))return;
  for(const ship of s.ships){const t=trial(ship);if(chameleonDisguised(t.chameleon)&&t.chameleon.apparentDefences){
   const apparent=finishCSSDefenceCriticals(t.chameleon,hullProfile(t.chameleon.disguiseHullId),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check'}));t.chameleon=apparent.css;
   if(apparent.results.length)record(s,'css_apparent_defence_criticals',{shipId:ship.id,results:apparent.results});
@@ -248,7 +257,7 @@ function completeTurn(s,die=rollDie){
  if(repairActors(s).length){if(s.phase!=='adjust'){s.combatStarted=false;next(s,'adjust');}return;}
  for(const ship of s.ships.filter(x=>live(x,s.turn))){const t=trial(ship);const result=finishShipMissileTransfers(hullProfile(t.libraryId),t,s.turn,effectiveCondition(t,s.turn).destroyedSystems);ship.private_state.trial=result.trial;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);if(checkVictory(s,die))return;
+ resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
  s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
  if(s.dimensionalBoard===true)s.dimensionalTurnReady=true;

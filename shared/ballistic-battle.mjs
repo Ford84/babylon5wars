@@ -1,4 +1,5 @@
 import {terrainBlockingHexes} from './terrain-physical.mjs';
+import {phaseRestrictions} from './shadow-phasing.mjs';
 import {baseBallisticLaunchRange,isStarbase} from './starbase-rules.mjs';
 import {hullProfile as baseHullProfile} from './hull-registry.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
@@ -64,7 +65,7 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
  blockingHexes=[...blockingHexes,...enormousBlockingHexes(units)];
  ship=units.find(u=>u.id===ship.id)??ship;
  const t=trial(ship),c=effectiveCondition(t,turn);
- if(!alive(ship,turn)||c.powerOff||c.commandDisabled||c.satelliteWeaponsLocked||trial(ship).capturedWeaponsLocked)return [];
+ if(!alive(ship,turn)||c.powerOff||c.commandDisabled||c.satelliteWeaponsLocked||trial(ship).capturedWeaponsLocked||phaseRestrictions(t.condition.damage,turn).fireBlocked)return [];
  return ballisticMounts(hull).flatMap(m=>{
   const l=t.ballisticLaunchers?.[m.id];
   if(missileTransferBlocks(t,m.id,turn)||!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];

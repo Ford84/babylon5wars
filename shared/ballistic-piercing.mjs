@@ -13,7 +13,7 @@ export function advancePiercingMissile(attack,state,{die,choices={},adaptiveArmo
  const result=(pending=null)=>({attack:a,state:current,trace,exposures,complete:!pending,pending,baseSectionLedger:ledger});
  if(!a.result.hits||current.shipDestroyed)return result();
  const hull=hullProfile(state.libraryId),incoming=p.direction,side=['port','starboard'].includes(incoming),relative=p.incoming?.relative;
- const ask=(choiceType,choices,hitIndex)=>result({attackId:s.id,hitIndex,actorId:p.defenderId,targetId:s.targetId,choiceType,choices});
+ const ask=(choiceType,choices,hitIndex,extra={})=>result({attackId:s.id,hitIndex,actorId:p.defenderId,targetId:s.targetId,choiceType,choices,...extra});
  const automaticSide=side&&!['capital','base'].includes(hull.class)&&Number.isFinite(relative)&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
  let sideChoice=automaticSide??choices[-1]?.sideChoice??null,opposite;
  if(isStarbase(hull)){
@@ -51,8 +51,8 @@ export function advancePiercingMissile(attack,state,{die,choices={},adaptiveArmo
   const hit=vorchanHitToken({incoming,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice:chartChoice,libraryId:state.libraryId,forcedChart:part.chart,baseBearing:relative});
   if(hit.choiceType==='hitChart')return ask('hitChart',hit.choices,i);
   if(hit.choiceType==='primaryRoll'&&v.primaryRoll===null)v.primaryRoll=roll('Piercing Missile Primary Location',i);
-  const r=applyBeamPart({state:current,damage,part,incoming,location:{...v,sideChoice:chartChoice,systemChoice:choices[i]?.systemChoice??null}});
-  if(r.requiresChoice)return ask(r.choiceType,r.choices,i);
+  const r=applyBeamPart({state:current,damage,part,incoming,turn,diffuserAttackerId:s.sourceId,diffuserRelative:relative,location:{...v,sideChoice:chartChoice,systemChoice:choices[i]?.systemChoice??null,diffuserJournal:choices[i]?.diffuserJournal??[]}});
+  if(r.requiresChoice)return ask(r.choiceType,r.choices,i,r.diffuserPending?{diffuserPending:r.diffuserPending}:{});
   current=r.state;trace.push(...r.trace.map(t=>({...t,piercingPart:i+1,chart:part.chart,discarded:[...v.discarded]})));
  }
  exposures.push({attackId:s.id,targetId:s.targetId,weaponCategory:'ballistic',damageBeforeArmour:damage.damage});

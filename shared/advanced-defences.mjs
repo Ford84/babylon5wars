@@ -1,4 +1,5 @@
 import {isRepairLocked} from './repair-restoration.mjs';
+import {eligiblePhasingShields,phasingBypassesField} from './shadow-phased-weapons.mjs';
 import {fighterShieldSelection} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,graviticGeneratorCritical,strongestShieldProjection,enhanceShieldSnapshot} from './gravitic-shields.mjs';
 import {sensorBypassesTechnology,sensorPenetratesJammer} from './advanced-sensors.mjs';
@@ -37,8 +38,8 @@ export function publicInactiveInterceptorWeb(ship,turn,hull=unitHull(ship)){
  const t=trial(ship);
  return (hull.weaponMounts??[]).filter(m=>isInterceptor(hull.weapons.find(w=>w.id===m.weaponId))&&t?.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn>turn).map(m=>m.id);
 }
-export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(target),sameHexPrevious=attacker?.sameHexPrevious?.[target?.id]??null}){
- if(hull?.faction!=='Earth Alliance'||!attacker||!target||sensorBypasses(attacker,target))return 0;
+export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(target),sameHexPrevious=attacker?.sameHexPrevious?.[target?.id]??null,weapon=null}){
+ if(hull?.faction!=='Earth Alliance'||!attacker||!target||sensorBypasses(attacker,target)||phasingBypassesField(weapon,'energy-web',isFirstOneTechnology(sensorProfile(target))))return 0;
  const mounts=(hull.weaponMounts??[]).flatMap(m=>{
   const weapon=hull.weapons.find(w=>w.id===m.weaponId);
   return isInterceptor(weapon)?[{m,weapon}]:[];
@@ -71,13 +72,14 @@ export function defenceRange({attacker,target,turn,baseRangePenalty,offensiveEW,
 }
 // Shield coverage is authoritative. Preview-only callers may use the strongest
 // shield; committed defence orders require a defender choice at overlaps.
-export function shieldSelectionForAttack({attacker,target,turn,hull=unitHull(target),range=hexDistance(attacker,target),selectedId}){
+export function shieldSelectionForAttack({attacker,target,turn,hull=unitHull(target),range=hexDistance(attacker,target),selectedId,weapon=null}){
  if(target.kind==='fighter-flight')return fighterShieldSelection(target,{range,attackerKind:attacker.kind??'ship',selectedId});
  const d=defenceState(target,turn,hull);
  if(!d?.shields?.length||!hull){if(selectedId!=null)throw new RangeError('Shield selection unavailable');return {shield:null,choices:[],requiresChoice:false};}
  const previous=attacker.sameHexPrevious?.[target.id];
  const coveringIds=hull.scs.systems.filter(s=>['shield','shield-projector'].includes(s.kind)&&checkMountArc({shooter:target,target:attacker,arc:s.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed).map(s=>s.id);
- return selectShield(d.shields,{range,attackerKind:attacker.kind??'ship',coveringIds,selectedId});
+ const eligible=eligiblePhasingShields(weapon,hull,d.shields,isFirstOneTechnology(sensorProfile(target)));
+ return selectShield(eligible,{range,attackerKind:attacker.kind??'ship',coveringIds:coveringIds.filter(id=>eligible.some(s=>s.id===id)),selectedId});
 }
 export function shieldForAttack(args){
  let selection=shieldSelectionForAttack(args);
