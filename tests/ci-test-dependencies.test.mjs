@@ -40,6 +40,13 @@ test('physical terrain and scenario entry points select consolidated terrain and
   const plan=domainTestPlan([path]);for(const name of required)assert.ok(plan.tests.includes(name),path+' must select '+name);
  }
 });
+test('model loading and terrain scene rendering select the loader and resource ownership tests without expanding rules-only changes',()=>{
+ const required=files('model-loader','model-lease-cache');
+ for(const path of ['src/model-loaders.js','src/model-lease-cache.mjs'])assert.deepEqual(domainTestPlan([path]).tests,required);
+ const terrain=domainTestPlan(['src/terrain-model-layer.js']).tests;
+ for(const name of [...required,...files('terrain-models','terrain-editor')])assert.ok(terrain.includes(name),name);
+ for(const path of ['shared/terrain-hazards.mjs','shared/battle-command-movement.mjs'])assert.ok(!domainTestPlan([path]).tests.includes('tests/model-loader.test.mjs'));
+});
 test('mixed changes union all relevant dependencies and keep source-only imports narrow',()=>{
  const paths=['shared/weapon-readiness.mjs','shared/terrain-hazards.mjs','src/showcase-camera.js'];
  const expected=[...new Set(paths.flatMap(p=>domainTestPlan([p]).tests))].sort();
