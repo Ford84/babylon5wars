@@ -84,7 +84,11 @@ export function effectiveCondition(trial,turn){
 // The existing movement reducer consumes this projection, never editable fields.
 export function projectTrial(trial,turn){
  const n=structuredClone(trial),h=hullProfile(n.libraryId);
- if(h?.shadowEquipment)reconcileSpecialistDamage(h,n.condition.damage,turn);
+ if(h?.shadowEquipment){
+  reconcileSpecialistDamage(h,n.condition.damage,turn);
+  const locked=new Set(selfRepairLockedSystems(n.condition));
+  for(const d of n.condition.damage.specialist.diffusers.systems){if(locked.has(d.id))d.repairLocked=true;else delete d.repairLocked;}
+ }
  if(isCapacitorHull(h)&&n.vorlonPower)n.vorlonPower=reconcileCapacitors(h,n.vorlonPower,n.condition);
  const c=effectiveCondition(n,turn);
  n.destroyedSystems=c.destroyedSystems;
