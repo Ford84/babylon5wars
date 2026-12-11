@@ -157,3 +157,32 @@ test('Super-Heavy Fighter size is reusable across factions without extra First O
  assert.equal(visualSizeFor({id:'unknown',name:'Superheavy Fighter'},{kind:'fighter'}),STANDARD_VISUAL_SIZES.fighter);
  for(const id of ['vorlon-assault-fighter','vorlon-assault-fighter-open']){const m=PREPARED_SHIP_MODELS.find(x=>x.id===id);assert.ok(m,id);assert.equal(m.visualSizeCategory,'superheavyFighter');assert.equal(m.mapSize,2.275);assert.equal(m.previewSize,4.55);}
 });
+
+test('owner-approved Minbari structure and ramming audit fixes visual sizes across all reviewed hulls',()=>{
+ const groups=[
+  ['battlecruiser',125,['drala-fi-v1-r1','shargoti-v2-2e-sf']],
+  ['heavyCruiser',100,['sharlin-v3-2e-sf','grey-sharlin-v2-2e-sf','sharzha-v1-2e-babcom','sharaal-v2-2e-sf']],
+  ['cruiser',80,['neshatan-v2-2e-sf','neshati-v1-r1','tigarin-v4-2e-v4','tigara-v2-2e-sf','leshath-v2-2e-sf']],
+  ['lightCruiser',60,['troligan-v2-2e-sf','trolata-v4-2e-v4']],
+  ['frigate',40,['tinashi-v3-2e-sf','shantavi-v2-2e-sf','ashinta-v2-2e-sf','letann-v2-2e-sf2','esharan-v2-2e-sf','ashinar-v1-2e-babcom','ashinar-v1-2e-babcom-2067','tinshara-v1-2e-babcom','tinshara-v1-2e-babcom-2053']],
+  ['destroyer',30,['morshin-v2-2e-sf','rogata-v2-2e-sf','rolentha-v2-2e-sf2','retlata-v2-2e-sf2']],
+  ['patrol',20,['rolatha-v1-2e-rp2','black-star-ii-v1-2e-g','white-star-command-v2-2e-sf','white-star-v3-2e-sf','white-star-scout-v15-r1','torotha-v2-2e-sf','torotha-upgraded-v1-r1','tradana-v1-2e-s3','shaveen-v1-2e-rpp','shaveen-police-leader-v3-2e-v4','blue-dwarf-v1-4-r1']],
+  ['satellite',20,['sheganna-v2-2e-sf']]
+ ];
+ const rows=new Map(visualSizeCatalogue(HULL_PROFILES).map(row=>[row.id,row]));
+ for(const [category,percent,slugs] of groups)for(const slug of slugs){
+  const id='minbari-'+slug,row=rows.get(id);
+  assert.ok(row,id);
+  assert.equal(row.category,category,id);
+  assert.equal(row.size.percent,percent,id);
+  if(row.size.provisional){assert.equal(category,'satellite',id);continue;}
+  const map=tacticalHullModel({public_state:{libraryId:id}}),model=hullModel(id);
+  for(const m of [map,model]){
+   assert.equal(m.visualSizeCategory,category,id);
+   assert.equal(m.mapSize,17.5*percent/100,id);
+   assert.equal(m.previewSize,35*percent/100,id);
+  }
+  const viewer=SHOWCASE_MODELS.find(m=>m.id===id);
+  if(viewer)assert.equal(viewer.previewSize,model.previewSize,id);
+ }
+});
