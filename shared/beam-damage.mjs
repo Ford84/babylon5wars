@@ -1,5 +1,6 @@
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
+import {hasShadowLayout} from './shadow-stage1.mjs';
 import {isStarbase,basePiercingSections} from './starbase-rules.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {pulseVolleyPlan} from './advanced-fire-resolution.mjs';
@@ -10,7 +11,7 @@ import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
 export function piercingSections(libraryId,incoming,sideChoice=null,baseOpposite=undefined){
  const h=(hullProfile(libraryId)||LIB);
  if(isStarbase(h)){if(!sideChoice)return null;const result=basePiercingSections(h,sideChoice,baseOpposite);return result.sections??null;}
- if(isLightCombatVessel(h)||primaryOnlyShadow(h))return ['primary'];
+ if(hasShadowLayout(h)||isLightCombatVessel(h)||primaryOnlyShadow(h))return ['primary'];
  if(h.class==='medium')return [incoming];
  if(h.class==='capital'||h.class==='base'||h.class==='enormous'&&h.hitCharts?.port&&h.hitCharts?.starboard)return [incoming,'primary',({forward:'aft',aft:'forward',port:'starboard',starboard:'port'})[incoming]];
  if(['forward','aft'].includes(incoming))return [incoming,'primary',incoming==='forward'?'aft':'forward'];
