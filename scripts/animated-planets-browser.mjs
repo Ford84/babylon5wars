@@ -7,32 +7,42 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 const results=[],url='http://127.0.0.1:5173/tests/fixtures/animated-planets.html';
 try{
  const page=await browser.newPage({viewport:{width:1100,height:800}}),requests=[],errors=[];
+ const failures=[],consoleErrors=[];
  page.on('request',r=>requests.push(new URL(r.url()).pathname));page.on('pageerror',e=>errors.push(e.message));
+ page.on('requestfailed',r=>failures.push({url:new URL(r.url()).pathname,error:r.failure()?.errorText}));
+ page.on('console',msg=>{if(['error','warning'].includes(msg.type()))consoleErrors.push(msg.text());});
+ let stage='initialisation';
+ try{
  const data=()=>page.locator('.map3d-viewport').evaluate(el=>({...el.dataset}));
- const ready=()=>page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainHighPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ const ready=assetUrl=>page.waitForFunction(url=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainHighPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===url);},assetUrl,{timeout:120000});
  await page.goto(url);
  const quality=page.getByRole('combobox',{name:'Planet Graphics Quality'}),planet=page.getByRole('combobox',{name:'Planet',exact:true});
  assert.equal(await quality.inputValue(),'high');
  for(const model of Object.values(PLANET_MODELS)){
-  const index=requests.length;
-  if(await planet.inputValue()!==model.id){await planet.selectOption(model.id);await page.waitForFunction(id=>performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname==='/models/terrain/high/'+id+'.glb.gz'),model.id,{timeout:120000});}
-  await ready();
-  assert.ok(requests.includes('/models/terrain/high/'+model.id+'.glb.gz'),model.id);
+  stage=model.id;
+  const index=requests.length,assetUrl='/models/terrain/high/'+model.id+'.glb.gz';
+  // Resource Timing has a bounded buffer (Vite loads many modules before the
+  // first planet). Wait for the renderer's exact loaded URL instead, and
+  // independently require the actual network request.
+  if(await planet.inputValue()!==model.id)await planet.selectOption(model.id);
+  await ready(assetUrl);
+  assert.ok(requests.includes(assetUrl),model.id);
   assert.ok(!requests.slice(index).includes(model.url),model.id+' should not use standard asset');
   const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');
-  results.push({id:model.id,quality:d.terrainPlanetQuality,animationFrames:Number(d.terrainAnimationFrames)});
+  results.push({id:model.id,quality:d.terrainPlanetQuality,assetUrl,animationFrames:Number(d.terrainAnimationFrames)});
+  console.log('PASS '+model.id+' '+assetUrl+' animated frames '+d.terrainAnimationFrames);
   await page.screenshot({path:dir+'/'+model.id+'.png',timeout:120000});
  }
- await quality.selectOption('standard');
+ stage='standard quality';await quality.selectOption('standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
  assert.equal((await data()).terrainHighPlanetsLoaded,'0');
- await page.reload();assert.equal(await quality.inputValue(),'standard');
+ stage='persistent quality';await page.reload();assert.equal(await quality.inputValue(),'standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
- await page.route('**/models/terrain/high/**',r=>r.abort());
+ stage='forced fallback';await page.route('**/models/terrain/high/**',r=>r.abort());
  await quality.selectOption('high');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetFallbacks==='1',null,{timeout:120000});
  assert.equal((await data()).terrainModelsUnavailable,'0');assert.equal((await data()).terrainStandardPlanetsLoaded,'1');
- await page.getByRole('button',{name:'Remove Planet'}).click();
+ stage='cleanup';await page.getByRole('button',{name:'Remove Planet'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
  assert.equal((await data()).terrainAnimatedPlanets,'0');
  await page.getByRole('button',{name:'Close Map'}).click();
@@ -41,4 +51,11 @@ try{
  assert.deepEqual(errors,[]);
  await writeFile(dir+'/results.json',JSON.stringify({results,standardPersisted:true,fallback:true,cacheReleased:true},null,2));
  console.log('PASS all six high-resolution animated planets, persistent quality, standard fallback, and cleanup');
+ }catch(error){
+  const dataset=await page.locator('.map3d-viewport').evaluate(el=>({...el.dataset}),undefined,{timeout:2000}).catch(()=>null);
+  const diagnostics={stage,error:String(error),dataset,results,requests:requests.filter(x=>x.includes('/models/terrain/')),failures,errors,consoleErrors};
+  console.error(JSON.stringify(diagnostics,null,2));
+  await writeFile(dir+'/failure.json',JSON.stringify(diagnostics,null,2));
+  await page.screenshot({path:dir+'/failure.png',timeout:5000}).catch(()=>{});throw error;
+ }
 }finally{await browser.close();}
