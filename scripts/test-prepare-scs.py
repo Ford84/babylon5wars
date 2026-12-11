@@ -517,4 +517,58 @@ class HistoricalReconstructionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,message):
                 converter.reconstruct_bytes(data,base,target,{**recipe,**changes},{"Helvetica":"Arial"})
 
+
+    def test_original_historical_base_and_blank_overlay(self):
+        import importlib.util
+        import fitz
+        import hashlib
+        from pathlib import Path
+        spec=importlib.util.spec_from_file_location("historical_converter",Path(__file__).with_name("import-scs.py"))
+        converter=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(converter)
+        with fitz.open() as doc:
+            p=doc.new_page(width=612,height=792)
+            p.draw_rect(fitz.Rect(20,20,26,26))
+            p.draw_rect(fitz.Rect(100,100,106,106))
+            p.insert_text((40,40),"Base",fontname="helv")
+            data=doc.tobytes()
+        digest=hashlib.sha256(data).hexdigest()
+        base={"id":"base","source":{"sha256":digest,"page":1},"serviceYear":1900,
+              "servicePeriod":{"start":1900,"end":1999},"combatPoints":100,
+              "scs":{"systems":[{"boxes":1,"damageBoxes":[{"rect":[20,20,26,26]}]}]}}
+        recipe={"sourceSha256":digest,"baseId":"base","targetId":"base","year":1900,"points":100,
+                "erase":[{"rect":[99,99,107,107],"evidence":"inactive printed refit"}],
+                "expectedUnassignedSourceSquares":0,
+                "labels":[{"rect":[80,80,92,92],"font":"Arial","text":"7","x":[83],"y":90,"size":8,
+                           "overlayBlank":True,"evidence":"blank rating"}]}
+        svg,report=converter.reconstruct_bytes(data,base,base,recipe,{"Helvetica":"Arial"})
+        self.assertEqual(report["matchedRegisteredCells"],1)
+        self.assertEqual(report["unassignedSourceSquares"],0)
+        self.assertFalse(report["registrationAllowed"])
+        self.assertIn(b">7</",svg)
+        with self.assertRaisesRegex(ValueError,"Unassigned source-square"):
+            converter.reconstruct_bytes(data,base,base,{**recipe,"expectedUnassignedSourceSquares":1},{"Helvetica":"Arial"})
+        with self.assertRaisesRegex(ValueError,"Blank label overlaps printed source text"):
+            converter.reconstruct_bytes(data,base,base,{**recipe,"labels":[{**recipe["labels"][0],
+                "rect":[39,29,75,43],"x":[40],"y":40}]},{"Helvetica":"Arial"})
+
+    def test_exact_project_font_outlines(self):
+        import importlib.util
+        import xml.etree.ElementTree as ET
+        from pathlib import Path
+        path=Path(__file__).with_name("import-scs.py")
+        spec=importlib.util.spec_from_file_location("historical_converter",path)
+        converter=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(converter)
+        source=b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792"><text font-family="City" font-weight="500" font-size="9" fill="#231f20" transform="matrix(0 1 -1 0 0 792)"><tspan x="20 25 28" y="40">A 2</tspan></text></svg>'
+        data,report=converter.outline_positioned_text(source,path.parent.parent/"public"/"fonts")
+        root=ET.fromstring(data)
+        ns="{http://www.w3.org/2000/svg}"
+        self.assertEqual(report["outlinedGlyphs"],2)
+        self.assertEqual(report["fontOutlines"]["City"]["postscript"],"CityMedium")
+        self.assertFalse(list(root.iter(ns+"text")))
+        self.assertEqual(len(list(root.iter(ns+"use"))),2)
+        self.assertEqual(root.find(ns+"g").get("transform"),"matrix(0 1 -1 0 0 792)")
+        self.assertIn(b"translate(28.00000000 40.00000000)",data)
+
 if __name__=='__main__':unittest.main()

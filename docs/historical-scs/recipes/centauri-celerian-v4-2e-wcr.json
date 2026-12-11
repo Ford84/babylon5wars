@@ -1,0 +1,463 @@
+{
+  "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+  "baseId": "centauri-celerian-v4-2e-wcr",
+  "targetId": "centauri-celerian-v4-2e-wcr",
+  "year": 1850,
+  "points": 580,
+  "erase": [
+    {
+      "rect": [
+        371.2,
+        158,
+        498.2,
+        254.5
+      ],
+      "evidence": "Printed dated armour and sensor table applied to blank system ratings."
+    },
+    {
+      "rect": [
+        215.5,
+        91,
+        294.5,
+        112.4
+      ],
+      "evidence": "Printed service start, refit points and registered service period."
+    },
+    {
+      "rect": [
+        507.8,
+        79.4,
+        599,
+        430.5
+      ],
+      "evidence": "Retain and reposition only active source weapon cards."
+    },
+    {
+      "rect": [
+        20,
+        676.5,
+        102,
+        782
+      ],
+      "evidence": "Retain and reposition only active source weapon key rows."
+    },
+    {
+      "rect": [
+        410.7,
+        625.6,
+        504.5,
+        763.5
+      ],
+      "evidence": "1975 panel inactive."
+    },
+    {
+      "rect": [
+        505.9,
+        451,
+        599.5,
+        763.5
+      ],
+      "evidence": "2007 panel inactive."
+    },
+    {
+      "rect": [
+        40.8,
+        163.9,
+        103,
+        177.8
+      ],
+      "evidence": "Select active weapon labels in printed forward hit chart."
+    },
+    {
+      "rect": [
+        40.8,
+        209.7,
+        103,
+        216.9
+      ],
+      "evidence": "Select active weapon label in printed side hit chart."
+    }
+  ],
+  "copy": [
+    {
+      "source": [
+        508,
+        79.5,
+        598.5,
+        138.2
+      ],
+      "destination": [
+        508,
+        79.5,
+        598.5,
+        138.2
+      ],
+      "evidence": "Original active weapon card; translated without scaling."
+    },
+    {
+      "source": [
+        22,
+        676.5,
+        102,
+        694.4
+      ],
+      "destination": [
+        22,
+        676.5,
+        102,
+        694.4
+      ],
+      "evidence": "Original active icon key row; translated without scaling."
+    },
+    {
+      "source": [
+        508,
+        137.7,
+        598.5,
+        196.3
+      ],
+      "destination": [
+        508,
+        138.5,
+        598.5,
+        197.1
+      ],
+      "evidence": "Original active weapon card; translated without scaling."
+    },
+    {
+      "source": [
+        22,
+        694.5,
+        102,
+        710.2
+      ],
+      "destination": [
+        22,
+        694.5,
+        102,
+        710.2
+      ],
+      "evidence": "Original active icon key row; translated without scaling."
+    },
+    {
+      "source": [
+        508,
+        196.2,
+        598.5,
+        254.8
+      ],
+      "destination": [
+        508,
+        197.5,
+        598.5,
+        256.1
+      ],
+      "evidence": "Original active weapon card; translated without scaling."
+    },
+    {
+      "source": [
+        22,
+        747.5,
+        102,
+        763
+      ],
+      "destination": [
+        22,
+        712.5,
+        102,
+        728
+      ],
+      "evidence": "Original active icon key row; translated without scaling."
+    }
+  ],
+  "labels": [
+    {
+      "rect": [
+        215.5,
+        91,
+        294.5,
+        112.4
+      ],
+      "text": "Service: 1850-1974",
+      "x": [
+        216,
+        220.689,
+        224.622,
+        227.997,
+        231.93,
+        234.18,
+        237.933,
+        241.866,
+        243.927,
+        246.366,
+        251.244,
+        256.122,
+        261,
+        265.878,
+        268.875,
+        273.753,
+        278.631,
+        283.509
+      ],
+      "y": 99.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Printed era-specific values"
+    },
+    {
+      "rect": [
+        215.5,
+        91,
+        294.5,
+        112.4
+      ],
+      "text": "Point Value: 580",
+      "x": [
+        216,
+        220.5,
+        224.622,
+        226.872,
+        231.372,
+        233.811,
+        236.25,
+        241.128,
+        245.25,
+        247.5,
+        252,
+        255.933,
+        257.994,
+        260.433,
+        265.311,
+        270.189
+      ],
+      "y": 109.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Printed era-specific values"
+    },
+    {
+      "rect": [
+        294.75,
+        386.8345,
+        304.75,
+        398.8345
+      ],
+      "text": "4",
+      "x": [
+        295.99813
+      ],
+      "y": 396.1645,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Blank armour circle; value from dated printed table.",
+      "overlayBlank": true
+    },
+    {
+      "rect": [
+        246.5,
+        386.8345,
+        256.5,
+        398.8345
+      ],
+      "text": "3",
+      "x": [
+        247.74813
+      ],
+      "y": 396.1645,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Blank armour circle; value from dated printed table.",
+      "overlayBlank": true
+    },
+    {
+      "rect": [
+        347.5,
+        386.8345,
+        357.5,
+        398.8345
+      ],
+      "text": "3",
+      "x": [
+        348.74813
+      ],
+      "y": 396.1645,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Blank armour circle; value from dated printed table.",
+      "overlayBlank": true
+    },
+    {
+      "rect": [
+        295.25,
+        656.25,
+        305.25,
+        668.25
+      ],
+      "text": "2",
+      "x": [
+        296.49813
+      ],
+      "y": 665.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Blank armour circle; value from dated printed table.",
+      "overlayBlank": true
+    },
+    {
+      "rect": [
+        234.25,
+        656.25,
+        244.25,
+        668.25
+      ],
+      "text": "2",
+      "x": [
+        235.49813
+      ],
+      "y": 665.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Blank armour circle; value from dated printed table.",
+      "overlayBlank": true
+    },
+    {
+      "rect": [
+        357,
+        656.25,
+        367,
+        668.25
+      ],
+      "text": "2",
+      "x": [
+        358.24813
+      ],
+      "y": 665.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Blank armour circle; value from dated printed table.",
+      "overlayBlank": true
+    },
+    {
+      "rect": [
+        283.25,
+        738.25,
+        293.25,
+        750.25
+      ],
+      "text": "4",
+      "x": [
+        284.49813
+      ],
+      "y": 747.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Blank armour circle; value from dated printed table.",
+      "overlayBlank": true
+    },
+    {
+      "rect": [
+        348.5,
+        425,
+        357,
+        436.5
+      ],
+      "text": "7",
+      "x": [
+        349.7485
+      ],
+      "y": 433.7,
+      "size": 9,
+      "font": "Engravers Gothic BT",
+      "evidence": "Blank sensor icon; printed dated sensor rating.",
+      "overlayBlank": true
+    },
+    {
+      "rect": [
+        40.8,
+        163.9,
+        103,
+        177.8
+      ],
+      "text": "Tactical Laser",
+      "x": [
+        41.46,
+        44.97675,
+        48.06825,
+        50.883,
+        52.71225,
+        54.39975,
+        57.2145,
+        60.306,
+        61.9935,
+        63.82275,
+        67.056,
+        70.1475,
+        72.96225,
+        75.912
+      ],
+      "y": 169.5,
+      "size": 6.75,
+      "font": "City",
+      "evidence": "Printed era-specific values"
+    },
+    {
+      "rect": [
+        40.8,
+        163.9,
+        103,
+        177.8
+      ],
+      "text": "Imperial Laser",
+      "x": [
+        41.46,
+        43.28925,
+        48.35175,
+        51.585,
+        54.53475,
+        57.066,
+        58.7535,
+        61.845,
+        63.5325,
+        65.36175,
+        68.595,
+        71.6865,
+        74.50125,
+        77.451
+      ],
+      "y": 176.25,
+      "size": 6.75,
+      "font": "City",
+      "evidence": "Printed era-specific values"
+    },
+    {
+      "rect": [
+        40.8,
+        209.7,
+        103,
+        216.9
+      ],
+      "text": "Tactical Laser",
+      "x": [
+        41.46,
+        44.97675,
+        48.06825,
+        50.883,
+        52.71225,
+        54.39975,
+        57.2145,
+        60.306,
+        61.9935,
+        63.82275,
+        67.056,
+        70.1475,
+        72.96225,
+        75.912
+      ],
+      "y": 215.25,
+      "size": 6.75,
+      "font": "City",
+      "evidence": "Printed era-specific values"
+    }
+  ],
+  "expectedUnassignedSourceSquares": 0
+}
