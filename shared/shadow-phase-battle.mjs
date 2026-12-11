@@ -20,7 +20,7 @@ export function shadowPhaseAvailability(s,u){
  const a=phaseAvailability(h,trial(u),s.turn,{...options(s,u),rescue});
  const partner=rescue?s.ships.find(x=>x.id===d.shadowRescue.partnerId):null;
  if(rescue&&(!partner||!live(partner)||!matching(u,partner)||link(s,partner)||damage(partner).shadowRescue?.partnerId!==u.id)){a.ready=false;a.reasons.push('Rescue Partner Unavailable');}
- const rescueTargets=a.ready&&!rescue?s.ships.filter(x=>live(x)&&rescueEligibility({rescuerHull:h,targetHull:hull(x),rescuer:unit(u),target:unit(x),turn:s.turn,linked:link(s,u)||link(s,x)})).map(x=>({id:x.id,label:x.label})):[]; 
+ const rescueTargets=a.ready&&!rescue?s.ships.filter(x=>live(x)&&rescueEligibility({rescuerHull:h,targetHull:hull(x),rescuer:unit(u),target:unit(x),turn:s.turn,linked:link(s,u)||link(s,x)})).map(x=>({id:x.id,label:x.label})):[];
  return {...a,phasing:true,rescueTargets};
 }
 export function announceShadowPhase(s,u,command,die){

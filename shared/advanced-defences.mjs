@@ -16,7 +16,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {isInterceptor,interceptorWebModifier} from './interceptor-rules.mjs';
 import {physicalMountArc,checkMountArc} from './weapon-targeting.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
-import {hasFirstOneCapability} from './first-one-technology.mjs';
+import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
 import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR,HADES} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
