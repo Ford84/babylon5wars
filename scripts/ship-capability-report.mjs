@@ -33,6 +33,7 @@ const integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
 const finite=(v,min=0)=>Number.isFinite(v)&&v>=min;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','quarters','cargo','grappling-claw','control','drive','reload-rack','capacitor','aegis-sensor-pod']);
+export const importSystemSupported=(h,kind)=>IMPORT_SYSTEM_KINDS.has(kind)||(['pilot','energy-diffuser','phasing-drive'].includes(kind)&&reviewedShadowPatrolProfile(h));
 const classes=new Set(['capital','heavy_combat','hcv','medium','light_combat','lcv','light-combat-vessel','light_combat_vessel','osat','orbital_satellite']);
 const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360;
 const list=v=>Array.isArray(v)?v:[];
@@ -79,8 +80,8 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(isShadowPatrolSource(h)){
   check('equipment','shadowPatrolProfile',patrol,'Exact physical source configuration required');
   if(patrol)safe('equipment','shadowEquipment',()=>newSpecialistDamage(h));
-  // Deliberately retain release blocker until registered battle/UI and source-artwork acceptance.
-  unsupported('release','shadowPatrolAcceptance','Registered Patrol Cruiser battle and typography acceptance not yet complete');
+  // Exact-source Patrol acceptance passed on 3832e812 (workflow 48820347552).
+  // Ordinary importer still requires source.pdf, actual review and both SVGs.
  }
  const base=isStarbase(h);
  const capacitor=h.powerModel==='capacitor';
@@ -110,7 +111,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
   const p='scs.systems.'+s.id;
   if(s.kind==='capacitor'&&capacitor)check('power',p+'.rechargeRate',integer(s.rechargeRate,1),'Printed recharge rate required');
   else if(s.kind==='capacitor'&&!capacitor)unsupported('equipment',p+'.kind','Capacitor requires an explicit capacitor power model');
-  else if(!IMPORT_SYSTEM_KINDS.has(s.kind)&&!(patrol&&['pilot','energy-diffuser','phasing-drive'].includes(s.kind))||(['control','drive'].includes(s.kind)&&!isLightCombatVessel(h)))unsupported('equipment',p+'.kind','System kind not mapped to reviewed importer capabilities: '+s.kind);
+  else if(!importSystemSupported(h,s.kind)||(['control','drive'].includes(s.kind)&&!isLightCombatVessel(h)))unsupported('equipment',p+'.kind','System kind not mapped to reviewed importer capabilities: '+s.kind);
   check('geometry',p+'.section',sections.has(s.section),'System section missing from SCS');
   if(['engine','thruster','drive'].includes(s.kind)&&!(isOrbitalSatellite(h)&&s.kind==='thruster'))check('movement',p+'.iconValue',integer(s.iconValue),'Printed thrust rating required');
   if(['sensor','control'].includes(s.kind))check('ew',p+'.sensorStrength',integer(s.sensorStrength??s.iconValue,1),'Printed sensor rating required');

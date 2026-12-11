@@ -15,7 +15,7 @@ const stable=v=>Array.isArray(v)?v.map(stable):v!==null&&typeof v==='object'?Obj
 export function sourceReviewFingerprint(record){
  // Model changes do not change the printed SCS or its mechanics.
  const {modelUrl,modelFormat,modelConfig,modelDeferred,mapToken,reuseModel,...source}=record;
- return reviewFingerprint({...source,weapons:source.weapons.map(w=>({id:w.id,mounts:w.mounts}))});
+ return reviewFingerprint({...source,weapons:source.weapons.map(w=>({id:w.id,mounts:w.mounts,...(w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{})}))});
 }
 export function reviewFingerprint(record){
  const {activationEvidence,verification,selectable,automaticCombatReady,completeForAutomaticCombat,...payload}=record;

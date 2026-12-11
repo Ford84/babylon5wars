@@ -1,4 +1,6 @@
 import {shadowPain} from './shadow-primordial.mjs';
+import {reviewedShadowPatrolProfile} from './shadow-patrol-profile.mjs';
+import {activationEvidenceProblems} from './ship-activation.mjs';
 // B5W 2E Rules Compendium PDF pp236–237,239,242. No activation.
 // Explicit per-hull capabilities, not race/faction or First One technology alone.
 export const hasShadowLayout=h=>h?.shadowEquipment?.primaryOnly===true||h?.shadow?.primaryOnly===true;
@@ -15,7 +17,7 @@ export function shadowStage1Issues(h){
  if(!h.shadow||typeof h.shadow!=='object'||Array.isArray(h.shadow))return [{path:'shadow',message:'Invalid Shadow capability profile'}];
  const keys=['primaryOnly','bioDrive','integratedPilot','repairRestrictions','phasingDrive','fighterBomb','primordial','regenerationOutpost'];
  if(Object.keys(h.shadow).some(k=>k!=='diffusers'&&(!keys.includes(k)||typeof h.shadow[k]!=='boolean')))bad('shadow','Unreviewed Shadow capability');
- if(h.selectable===true||h.automaticCombatReady===true)bad('shadow','Stage 1 only; diffuser, phasing and weapon integration not reviewed');
+ if((h.selectable===true||h.automaticCombatReady===true)&&!(reviewedShadowPatrolProfile(h)&&h.importContractVersion===2&&h.activationEvidence?.approvalMode==='source-reviewed'&&!activationEvidenceProblems(h).length))bad('shadow','Shadow activation requires the exact accepted source profile and normal import evidence');
  if(hasShadowLayout(h)){
   if(Object.keys(h.hitCharts??{}).length!==1||!Array.isArray(h.hitCharts?.primary)||systems(h).some(s=>s.section!=='primary')||systems(h).filter(s=>s.kind==='structure').length!==1)bad('shadow.primaryOnly','Requires one primary damage section and printed primary chart');
   for(const row of h.hitCharts?.primary??[]){

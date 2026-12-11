@@ -13,7 +13,7 @@ test('generated index preserves source order, unique IDs and weapon installation
  assert.equal(await readFile(new URL('../shared/imported-ships.mjs',import.meta.url),'utf8'),serializeImportedShipIndex(IMPORTED_SHIP_MODULE_PATHS));
  assert.equal(new Set(IMPORTED_SHIP_SOURCES.map(h=>h.id)).size,IMPORTED_SHIP_SOURCES.length);
  assert.deepEqual(IMPORTED_SHIPS.map(h=>h.id),IMPORTED_SHIP_SOURCES.map(h=>h.id));
- for(const h of IMPORTED_SHIP_SOURCES)for(const w of h.weapons)assert.deepEqual(Object.keys(w).sort(),['id','mounts']);
+ for(const h of IMPORTED_SHIP_SOURCES)for(const w of h.weapons)assert.deepEqual(Object.keys(w).sort(),w.technologyOrigin?['id','mounts','technologyOrigin']:['id','mounts']);
  assert.deepEqual(HULL_PROFILES.map(h=>h.id),BUILTIN_SHIP_CATALOG.map(h=>h.id));
  assert.deepEqual(BUILTIN_SHIP_CATALOG.filter(h=>h.selectable&&h.automaticCombatReady).map(h=>h.id).sort(),EXPECTED_PLAYABLE_IDS);
 });
@@ -33,4 +33,12 @@ test('append creates only new data and geometry modules and preserves historical
   assert.equal(await readFile(index,'utf8'),plan.index);
   assert.throws(()=>planImportedShipModules(paths,[{...fixture,id:'../bad'}]),/Invalid/);
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('explicit weapon technology origin survives imported module serialization and runtime expansion',()=>{
+ const fixture={id:'test-origin',weapons:[{id:'light-molecular-slicer-beam',mounts:1,technologyOrigin:'first-one',powerRequired:10}],scs:{systems:[]}};
+ const plan=planImportedShipModules([], [fixture]);
+ assert.match(plan.files[0].content,/"technologyOrigin":"first-one"/);
+ assert.match(plan.index,/shipWeapon\(w.id,w.mounts,w.technologyOrigin\?/);
+ assert.doesNotMatch(plan.files[0].content,/powerRequired/);
 });
