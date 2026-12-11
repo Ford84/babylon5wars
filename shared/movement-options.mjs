@@ -42,13 +42,14 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
    if(attempted++>=allocationLimit||previews>=previewBudget)break;
    previews++;
    const c={...action,...(action.type!=='advance'?{thrusters:Object.fromEntries(Object.entries(allocation).filter(([,n])=>n))}:{})};
-   try{const r=applyVorchanStage({ship,privateState:ship.private_state,action:c,turn,mapBounds:MAP_PRESETS[mapPreset],allowExit:true});const ledger=r.nextPrivateState.trial.movement.thrusterLedger;choices.push({action:c,cost:r.engineThrustSpent-(t.movement.engineThrustSpent||0),overthrust:Object.entries(ledger).filter(([,l])=>l.used>l.rating).map(([id,l])=>({id,excess:l.used-l.rating})),remaining:r.nextPrivateState.trial.movement.state.remaining,position:r.nextShip,...(navigationOnly||tacticalSearch?{motionFacing:r.movement.motionFacing,turnDelayRemaining:r.movement.turnDelayRemaining}: {}),...(tacticalSearch?{preview:r}: {})});}catch(err){if(diagnostics)reasons.add(err.message);}
+   try{const r=applyVorchanStage({ship,privateState:ship.private_state,action:c,turn,mapBounds:MAP_PRESETS[mapPreset],allowExit:true});const ledger=r.nextPrivateState.trial.movement.thrusterLedger;choices.push({action:c,cost:r.engineThrustSpent-(t.movement.engineThrustSpent||0),overthrust:Object.entries(ledger).filter(([,l])=>l.used>l.rating).map(([id,l])=>({id,excess:l.used-l.rating})),remaining:r.nextPrivateState.trial.movement.state.remaining,position:r.nextShip,turnDelayRemaining:r.movement.turnDelayRemaining,...(navigationOnly||tacticalSearch?{motionFacing:r.movement.motionFacing}: {}),...(tacticalSearch?{preview:r}: {})});}catch(err){if(diagnostics)reasons.add(err.message);}
    if(firstLegalOnly&&choices.length)break;
   }
   choices.sort((a,b)=>a.overthrust.reduce((n,x)=>n+x.excess,0)-b.overthrust.reduce((n,x)=>n+x.excess,0)||a.cost-b.cost);
   if(choices.length)templates.push({name,choices,...(compact?{compact:true,thrusterIds:[...new Set(groups.flat())]}:{})});else if(diagnostics)diagnostics.push({name,reason:[...reasons].join('; ')||'No eligible thruster distribution'});
  };
- for(const hexes of new Set([1,...(tacticalSearch?[Math.min(state.remaining,state.turnDelayRemaining)]:[]),state.remaining]))if(hexes>0)add(hexes===1?'Advance One Hex':'Complete Straight Movement',{type:'advance',hexes},0,[]);
+ const delaySegment=Math.min(state.remaining,state.turnDelayRemaining);
+ for(const hexes of new Set([1,...(tacticalSearch||compactAllocations&&!navigationOnly&&!firstLegalOnly?[delaySegment]:[]),state.remaining]))if(hexes>0)add(hexes===1?'Advance One Hex':hexes===state.remaining?'Complete Straight Movement':'Advance Until Turn Delay Satisfied',{type:'advance',hexes},0,[]);
  if(e.commandDisabled||e.powerOff)return templates;
  if(!tacticalSearch&&!state.started)for(const change of Array.from({length:Math.min(10,Math.max(0,speedChangeLimit))},(_,i)=>[i+1,-i-1]).flat()){
   let ids=change>0?aft:forward;
@@ -84,6 +85,22 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
 }
 
 export const movementOptionGroup=option=>['advance','speed'].includes(option.choices[0]?.action.type)?'movement':'manoeuvre';
+
+// Manual controls derive only from freshly validated options, including after each committed segment.
+export function manualTurnControls(options,state){
+ const turns=options.filter(o=>o.choices[0]?.action.type==='turn');
+ const direction=d=>turns.find(o=>o.choices[0].action.direction===d&&(o.choices[0].action.steps??1)===1);
+ const delay=state.turnDelayRemaining;
+ const advance=delay>0&&delay<=state.remaining?options.find(o=>o.choices[0]?.action.type==='advance'&&o.choices[0].action.hexes===delay):undefined;
+ return {turns,port:direction(-1),starboard:direction(1),advance};
+}
+
+// A combined manoeuvre and travel stops at the next delay boundary. Players
+// may still deliberately select Complete Straight Movement as a separate action.
+export function turnOpportunityTravelLimit(choice){
+ if(!choice||['advance','slide','extended-cancel'].includes(choice.action.type))return 0;
+ return choice.turnDelayRemaining>0?Math.min(choice.remaining,choice.turnDelayRemaining):choice.remaining;
+}
 
 // Automatic progression requires existence, not a full catalogue of distributions.
 export function hasMovementOptions(ship,turn,mapPreset){return movementOptions(ship,turn,mapPreset,null,{firstLegalOnly:true}).length>0;}
