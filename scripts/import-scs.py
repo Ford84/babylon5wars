@@ -169,7 +169,10 @@ def reconstruct_bytes(pdf, base, target, recipe, font_map=None):
     audit=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(audit)
     with fitz.open(stream=pdf,filetype="pdf") as doc:
-        original=audit.rectangles(doc[0])
+        refit_spec=importlib.util.spec_from_file_location('scs_refits_geometry',pathlib.Path(__file__).with_name('scs-refits.py'))
+        refit_geometry=importlib.util.module_from_spec(refit_spec)
+        refit_spec.loader.exec_module(refit_geometry)
+        original=refit_geometry.deduplicate_vector_cells(audit.rectangles(doc[0]))
         source_text=[tuple(s["bbox"]) for b in doc[0].get_text("dict")["blocks"]
                      for l in b.get("lines",[]) for s in l["spans"] if s["text"].strip()]
     old,new=cells(base),cells(target)

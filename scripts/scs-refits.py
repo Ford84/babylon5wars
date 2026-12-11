@@ -176,6 +176,18 @@ def base_text(page,report):
 
 # Automatic, source-bound recipe proposals. The candidate is deliberately not
 # accepted by the renderer until a human has resolved the remaining artwork.
+
+def deduplicate_vector_cells(cells):
+    """Collapse only coincident outlines (<=0.005 pt), not adjacent cells.
+    Aurillia has two outlines printed twice, offset by 0.001 point.
+    Keep the lexicographically first actual source rectangle as provenance.
+    """
+    result=[]
+    for r in sorted(set(tuple(c) for c in cells)):
+        if not any(max(abs(a-b) for a,b in zip(r,q)) <= .005 for q in result):
+            result.append(r)
+    return result
+
 def plan_historical(page, cells, base, targets, digest, history=None):
     import math
 
@@ -216,7 +228,7 @@ def plan_historical(page, cells, base, targets, digest, history=None):
         require(h.get('source', {}).get('sha256') == digest and h['source'].get('page') == 1, 'Source identity mismatch: '+h['id'])
         require(h is base or h.get('historicalRefitOf') == base['id'], 'Refit not linked to original base: '+h['id'])
         require(isinstance(h.get('combatPoints'), int), 'Missing registered point value')
-    source = sorted(set(rect(c) for c in cells))
+    source = deduplicate_vector_cells(rect(c) for c in cells)
     require(source, 'No source vector cells')
     items = positioned(page)
     drawings = page.get_drawings()
@@ -391,7 +403,12 @@ def plan_historical(page, cells, base, targets, digest, history=None):
                     candidates=[tr for tr in tracks if tr['id']=='sensors']
                     values=[h.get('sensorStrength')]
                 else:
-                    aliases=rating_aliases.get(name,[])
+                    aliases=list(rating_aliases.get(name,[]))
+                    # Explicit printed main-thrust vocabulary for split banks.
+                    if name in ('port stb main thrust','port strb main thrust'):
+                        aliases+=['aft_outer_port_thrust','aft_outer_starboard_thrust']
+                    if name=='main thrust':
+                        aliases += [tr['id'] for tr in tracks if re.fullmatch(r'aft_thrust_\d+',tr['id'])]
                     candidates=[tr for tr in tracks if tr['id'] in aliases or norm(tr['id'])==name or (tr['id'] in mounts and norm(mounts[tr['id']]['weaponId'])==name)]
                     values=[tr['armour'] for tr in candidates]
                 matched=bool(entry and candidates and values and all(v==entry['value'] for v in values))

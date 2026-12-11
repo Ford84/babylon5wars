@@ -649,4 +649,11 @@ class AutomaticHistoricalRecipeTests(unittest.TestCase):
             converter.reconstruct_bytes(b'',{},{},{'candidateOnly':True})
 
 
+
+    def test_coincident_vector_outlines_are_not_additional_cells(self):
+        cells=[(10,10,16.75,16.75),(10,10.001,16.75,16.751),(16.75,10,23.5,16.75),
+               (30,30,36.75,36.75),(30.02,30,36.77,36.75)]
+        self.assertEqual(prep.refits.deduplicate_vector_cells(cells),[cells[0],cells[2],cells[3],cells[4]])
+        self.assertEqual(prep.refits.deduplicate_vector_cells(reversed(cells)),[cells[0],cells[2],cells[3],cells[4]])
+
 if __name__=='__main__':unittest.main()
