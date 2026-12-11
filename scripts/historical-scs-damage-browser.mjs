@@ -9,6 +9,7 @@ export const BATCH2_HISTORICAL_IDS=Object.freeze([
 ]);
 export const BATCH3_HISTORICAL_IDS=Object.freeze(["centauri-accelerator-primus-v1-2e-s5","centauri-accelerator-primus-v1-2e-s5-2206","centauri-kendari-upgraded-v2-2e-sf2","centauri-kendari-upgraded-v2-2e-sf2-2196"]);
 export const CENTAURI_REPAIRED_SCS_IDS=Object.freeze([
+ 'centauri-tacit-v3-2e-wcr','centauri-tacit-v3-2e-wcr-1990',
  'centauri-lupa-escort-v2-2e-v4','centauri-lupa-matter-v2-2e-v4',
  'centauri-lupa-particle-v2-2e-v4','centauri-lupa-plasma-v2-2e-v4',
  'centauri-plasma-kutai-v1-2e-s5','centauri-plasma-kutai-v1-2e-s5-2206'

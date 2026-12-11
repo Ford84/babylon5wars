@@ -1,45 +1,51 @@
 {
   "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+  "sourceReview": "Original WCR Tacit PDF page 1, actual five unembedded source font identities and positioned glyph origins compared with the registered source-derived live SVG. The original turn-cost row is a printing error; the already registered 1/2-speed correction is retained. The armour table is applied to the seven blank circles, and only active weapon diagrams/cards remain. Static text converted to actual bundled TrueType outlines at the same positions; actual game/browser visual acceptance remains pending. No registered gameplay data changed.",
   "requiredFonts": [
     {
       "family": "Badloc ICG",
-      "role": "Ship title",
+      "role": "ship name and name/counter fields",
       "samples": [
-        "Centauri Tacit Police Cruiser"
-      ]
-    },
-    {
-      "family": "City",
-      "role": "Body and datacard",
-      "samples": [
-        "SPECS",
-        "WEAPON DATA"
-      ]
-    },
-    {
-      "family": "Omni Black",
-      "role": "Section and mount labels",
-      "samples": [
-        "FORWARD",
-        "PRIMARY"
-      ]
-    },
-    {
-      "family": "Engravers Gothic BT",
-      "role": "Armour and ratings",
-      "samples": [
-        "4",
-        "3"
+        "Centauri Tacit Police Cruiser",
+        "Counter:"
       ]
     },
     {
       "family": "OCR-A BT",
-      "role": "Movement table",
+      "role": "movement chart",
       "samples": [
+        "Speed",
         "Turn Cost",
         "Turn Delay"
       ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "sections and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Point Value: 325",
+        "In Service: 1990+"
+      ]
     }
-  ],
-  "sourceReview": "Second reading of the original one-page Version 3: 2E/WCR Wars of the Centauri Republic/centauri tacit police cruiser.pdf PDF (hash verified), the complete independent record and both SVGs. Compared printed datacard, three d20 hit charts, active mount numbers and shaded arc wedges, source weapon cards and catalogue power, damage, firing modes, range, fire control, interception and rate. Checked each physical system armour, rating, location and exact active vector-cell ownership against original and inspected source/live/static with colour overlay; 254 ship cells, 27 shuttle cells, 7 mounts. Original WCR dated armour table supplies blank main-diagram ratings. Turn-cost row editorially corrected to match printed half-speed formula (Taras V6 corroborates); delay unchanged. Original PDF retained unchanged. WCR font resources unembedded; corrected static paths generated from actual game font outlines, not substituted renderer fonts. 1990 refit panel replaces Projectors 2\u20135 with LPBs 2\u20137; 325 CP; dated armour changes applied; original inactive tracks not registered; original service year 1820 retained, period from 1990. Printed power deficit retained because source panel gives no changed datacard power. All five named game fonts used in standalone Chromium, visually inspected with source, movement chart, labels, geometry and no evident clipping. Required integrated game browser/consolidated gate still outstanding. No model supplied."
+  ]
 }
