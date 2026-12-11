@@ -38,8 +38,21 @@ function asteroidInstances(source,cells){
 export function createPlanetAnimation(source,content){
  const clips=(source.animations??[]).filter(c=>c.duration>0&&c.tracks.length>0);
  if(!clips.length)return null;
+ // GLTF uses node names when present, but UUIDs for unnamed targets. A
+ // cloned scene has fresh UUIDs; remap only UUID bindings, never mutate the
+ // cached clips or shared asset.
+ const originals=[],clones=[];source.traverse(n=>originals.push(n));content.traverse(n=>clones.push(n));
+ const uuidMap=new Map(originals.map((node,i)=>[node.uuid,clones[i]?.uuid]));
  const mixer=new THREE.AnimationMixer(content);
- for(const clip of clips)mixer.clipAction(clip).setLoop(THREE.LoopRepeat,Infinity).play();
+ for(const clip of clips){
+  const bound=clip.clone();
+  for(const track of bound.tracks){
+   const dot=track.name.indexOf('.');
+   const target=track.name.slice(0,dot),uuid=uuidMap.get(target);
+   if(uuid)track.name=uuid+track.name.slice(dot);
+  }
+  mixer.clipAction(bound).setLoop(THREE.LoopRepeat,Infinity).play();
+ }
  mixer.update(0);
  return {update:dt=>mixer.update(dt),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
