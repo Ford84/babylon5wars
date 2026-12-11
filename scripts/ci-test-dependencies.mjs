@@ -13,7 +13,7 @@ export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('model-loading',/^src\/(?:model-loaders\.js|terrain-model-layer\.js|model-lease-cache\.mjs)$/,'model-loader model-lease-cache'),
  entry('preview-geometry',/^src\/showcase-model-geometry\.js$/,'showcase-model-geometry'),
  entry('map-facing',/^shared\/ship-facing\.mjs$/,'ship-assets map-camera'),
- entry('model-scale',/^(?:shared\/visual-size-catalogue\.mjs|scripts\/audit-visual-sizes\.mjs)$/,'visual-size-catalogue showcase-model-geometry'),
+ entry('model-scale',/^(?:shared\/visual-size-catalogue\.mjs|shared\/model-imports\.json|shared\/ships\/shadows?\/[^/]+\.mjs|scripts\/audit-visual-sizes\.mjs)$/,'visual-size-catalogue showcase-model-geometry'),
  entry('viewer-input',/^src\/viewer-wheel\.mjs$/,'viewer-wheel'),
  entry('map-presentation',/^(src\/(Map[23]D\.jsx|map-unit-scene\.mjs)|shared\/(map-camera|map-unit-layout)\.mjs)$/,'map-camera map-unit-scene map-environment planet-cracker-scenario-ui'),
  entry('map-environment',/^(shared\/map-environment\.mjs|src\/(?:ScenarioMapOverlay|BattleSetupPanel)\.jsx)$/,'map-environment planet-cracker-scenario-ui'),

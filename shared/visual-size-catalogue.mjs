@@ -76,6 +76,11 @@ export const FIRST_ONE_VISUAL_SIZES=Object.freeze(Object.fromEntries(Object.entr
  const multiplier=FIRST_ONE_VISUAL_MULTIPLIER;
  return [id,Object.freeze({...row,percent:row.percent*multiplier,mapSize:Number((row.mapSize*multiplier).toFixed(6)),previewSize:Number((row.previewSize*multiplier).toFixed(6))})];
 })));
+export function shadowVisualRace(record){
+ // Explicit faction takes precedence over a borrowed ID or mesh.
+ if(record?.faction)return /^Shadows?$/i.test(record.faction);
+ return /^shadow-/i.test(record?.id??'');
+}
 export function firstOneVisualRace(record){
  // Explicit faction takes precedence; technology and borrowed meshes do not confer scale.
  if(record?.faction)return /^(?:Shadows?|Vorlon(?: Empire)?)$/i.test(record.faction);
@@ -407,9 +412,32 @@ function mobileVisualSize(percent,firstOne=false){
  return bandSizeCache.get(key);
 }
 // Explicit, base-percentage overrides (racial scaling is applied exactly once).
-// Existing approved First One family/pose sizes are preserved separately below.
+// Existing approved Shadow sizes are preserved separately below.
 // Entries have the shape {percent: 85, reason: 'Owner-approved reference ...'}.
 export const VISUAL_SIZE_OVERRIDES=Object.freeze({});
+// Shadow ramming factors are not a comparable measure of hull extent.
+// Explicit approved identities only: a borrowed model never assigns a size.
+export const SHADOW_VISUAL_FAMILIES=Object.freeze({
+ 'shadow-fighter':'fighter',
+ 'shadow-scout-destroyer':'destroyer',
+ 'shadow-patrol-cruiser':'lightCruiser',
+ 'shadow-cruiser':'cruiser',
+ 'shadow-double-cruiser':'cruiser',
+ 'shadow-battle-cruiser':'battlecruiser'
+});
+function shadowManualCategory(record,lookup=()=>null,seen=new Set()){
+ if(!record||!shadowVisualRace(record)||seen.has(record.id))return null;
+ const family=familyId(record.id);
+ if(Object.hasOwn(SHADOW_VISUAL_FAMILIES,family))return SHADOW_VISUAL_FAMILIES[family];
+ const next=new Set(seen).add(record.id);
+ for(const id of [record.customRefit?.baseId,record.historicalRefitOf,record.variantOf]){
+  if(!id||id===record.id)continue;
+  const parent=lookup(id);
+  if(parent){const category=shadowManualCategory(parent,lookup,next);if(category)return category;}
+  else if(Object.hasOwn(SHADOW_VISUAL_FAMILIES,familyId(id)))return SHADOW_VISUAL_FAMILIES[familyId(id)];
+ }
+ return null;
+}
 export function legacyVisualSizeFor(record,options){
  const category=legacyVisualSizeCategory(record,options);
  return category?(firstOneVisualRace(record)?FIRST_ONE_VISUAL_SIZES:STANDARD_VISUAL_SIZES)[category]:null;
@@ -443,10 +471,14 @@ export function visualSizeDecision(record,options={}){
  const installation=installationCategory(record,registered);
  if(installation)return result(sizes[installation],'installation',true);
  if(['fighter','superheavyFighter','shuttle'].includes(registered))return result(sizes[registered],'small-craft');
- // Preserve the previously reviewed First One family catalogue (including asset-only
- // Shadow ships, both petal poses and inherited variants). New unrelated First One
- // hulls with source factors still use the universal scale and the racial multiplier.
- if(firstOne&&registered)return result(sizes[registered],'approved-first-one');
+ // Permanently exclude Shadows, even when a new SCS has a valid ramming factor.
+ // A new family must receive an explicit assignment or reviewed parent link.
+ if(shadowVisualRace(record)){
+  const category=shadowManualCategory(record,options.lookup);
+  return category?result(sizes[category],'approved-shadow'):result(null,'shadow-manual-review',true);
+ }
+ // Vorlon source hulls now use the same ramming bands as younger races,
+ // with the existing First One multiplier applied exactly once.
  const percent=rammingVisualPercent(record?.rammingFactor);
  if(percent!==null)return result(mobileVisualSize(percent,firstOne),'ramming-factor');
  return result(legacy?sizes[legacy]:null,legacy?'legacy-fallback':'missing-data',true);

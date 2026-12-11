@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STANDARD_VISUAL_SIZES,FIRST_ONE_VISUAL_SIZES,firstOneVisualRace,VISUAL_HULL_FAMILIES,visualSizeFor,visualSizeCatalogue,visualSizeDecision,legacyVisualSizeFor,rammingVisualPercent,RAMMING_VISUAL_BANDS} from '../shared/visual-size-catalogue.mjs';
+import {STANDARD_VISUAL_SIZES,FIRST_ONE_VISUAL_SIZES,firstOneVisualRace,shadowVisualRace,VISUAL_HULL_FAMILIES,visualSizeFor,visualSizeCatalogue,visualSizeDecision,legacyVisualSizeFor,rammingVisualPercent,RAMMING_VISUAL_BANDS} from '../shared/visual-size-catalogue.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {buildVisualSizeAudit,auditCsv} from '../scripts/audit-visual-sizes.mjs';
 import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
@@ -14,7 +14,7 @@ test('visual size targets retain the agreed linear proportions',()=>{
 test('registered hull catalogue assigns every current hull and sizes equal-factor variants consistently',()=>{
  const rows=visualSizeCatalogue(HULL_PROFILES),missing=rows.filter(r=>!r.size);
  assert.deepEqual(missing.map(r=>r.id),[]);
- assert.equal(rows.find(r=>r.id==='vorlon-battle-destroyer-v2-2e-sf')?.size?.id,'frigate');
+ assert.equal(rows.find(r=>r.id==='vorlon-battle-destroyer-v2-2e-sf')?.size?.percent,62.5);
  assert.equal(rows.find(r=>r.id==='earth-tethys-v2-2e-sf')?.size?.id,'patrol');
  assert.equal(rows.find(r=>r.id==='earth-omega-v3-2e-sf')?.size?.percent,90);
  const byId=new Map(rows.map(r=>[r.id,r]));
@@ -97,7 +97,7 @@ test('non-fighter mobile categories receive exactly 1.25x for Shadow and Vorlon,
  assert.equal(firstOneVisualRace({id:'vorlon-borrowed-mesh',faction:'Minbari'}),false);
  assert.equal(firstOneVisualRace({faction:'Interstellar Alliance',firstOneTechnology:true}),false);
  assert.deepEqual(['satellite','civilianStation','starbase'].map(k=>[STANDARD_VISUAL_SIZES[k].mapSize,STANDARD_VISUAL_SIZES[k].previewSize]),[[3.5,7],[35,70],[42,84]]);
- const light=hullModel('vorlon-light-cruiser-v2-2e-sf');assert.equal(light.mapSize,13.125);
+ const light=hullModel('vorlon-light-cruiser-v2-2e-sf');assert.equal(light.mapSize,15.3125);
  assert.equal(tacticalHullModel({public_state:{libraryId:'vorlon-light-cruiser-v2-2e-sf'}}).mapSize,light.mapSize);
  for(const petals of [false,true])assert.equal(tacticalFighterModel({flightType:'vorlon-heavy-fighter-v2-2e-sf',vorlonPetalsOpen:petals}).mapSize,1.75);
  const closed=hullModel('vorlon-transport-v2-2e-sf'),open=showcaseOpenPetalModel(closed);
@@ -115,17 +115,24 @@ test('Planet-Killer uses the dedicated owner-approved 250% category with Vorlon 
  assert.ok(m.mapSize>hullModel('vorlon-dreadnought-v2-2e-sf').mapSize);
 });
 
-test('all five Battle Destroyer family hulls and both prepared petal poses use Frigate scale',()=>{
- for(const id of ['vorlon-battle-destroyer-v2-2e-sf','vorlon-destroyer-escort-v2-2e-sf','vorlon-scout-v2-2e-sf','vorlon-light-carrier-v2-2e-sf','vorlon-heavy-destroyer-v1-2e-wa']){
+test('Vorlon Battle Destroyer variants use their original factors, and both petal poses retain the calculated extent',()=>{
+ for(const [id,base] of [
+  ['vorlon-battle-destroyer-v2-2e-sf',50],
+  ['vorlon-destroyer-escort-v2-2e-sf',50],
+  ['vorlon-scout-v2-2e-sf',50],
+  ['vorlon-light-carrier-v2-2e-sf',50],
+  ['vorlon-heavy-destroyer-v1-2e-wa',55]
+ ]){
   const h=HULL_PROFILES.find(x=>x.id===id);assert.ok(h,id);assert.equal(h.class,'heavy_combat');
+  const percent=base*1.25,map=17.5*percent/100,preview=35*percent/100;
   for(const open of [false,true]){
    const model=tacticalHullModel({public_state:{libraryId:id,damage:{vorlonPetalsOpen:open}}});
-   assert.equal(model.visualSizeCategory,'frigate',id);assert.equal(model.mapSize,8.75,id);assert.equal(model.previewSize,17.5,id);
+   assert.equal(model.visualSizeCategory,'size-'+base,id);assert.equal(model.mapSize,map,id);assert.equal(model.previewSize,preview,id);
   }
-  assert.equal(SHOWCASE_MODELS.find(x=>x.id===id).previewSize,17.5,id);
+  assert.equal(SHOWCASE_MODELS.find(x=>x.id===id).previewSize,preview,id);
  }
  for(const id of ['vorlon-battle-destroyer','vorlon-battle-destroyer-open']){
-  const m=PREPARED_SHIP_MODELS.find(x=>x.id===id);assert.equal(m.visualSizeCategory,'frigate',id);assert.equal(m.mapSize,8.75,id);assert.equal(m.previewSize,17.5,id);
+  const m=PREPARED_SHIP_MODELS.find(x=>x.id===id);assert.equal(m.visualSizeCategory,'size-50',id);assert.equal(m.mapSize,10.9375,id);assert.equal(m.previewSize,21.875,id);
  }
 });
 test('all First One fighter assets, including open petals, retain standard per-craft size',()=>{
@@ -210,7 +217,8 @@ test('universal sizing is driven by the original hull factor, not damage, hull n
  const lookup=id=>id===parent.id?parent:null;
  assert.equal(visualSizeFor(parent).percent,85);
  assert.equal(visualSizeFor(child,{lookup}).percent,70);
- assert.equal(visualSizeFor({...child,faction:'Shadows'},{lookup}).percent,87.5);
+ assert.equal(visualSizeFor({...child,faction:'Vorlon Empire'},{lookup}).percent,87.5);
+ assert.equal(visualSizeDecision({...child,faction:'Shadows'},{lookup}).source,'shadow-manual-review');
  assert.equal(visualSizeFor({...child,rammingFactor:undefined},{lookup}),null);
  assert.equal(visualSizeDecision({id:'centauri-primus',rammingFactor:0}).source,'legacy-fallback');
  assert.equal(visualSizeDecision({id:'centauri-primus',rammingFactor:0}).needsReview,true);
@@ -218,7 +226,7 @@ test('universal sizing is driven by the original hull factor, not damage, hull n
  assert.equal(visualSizeDecision({id:'new-osat',class:'osat',rammingFactor:400}).size.id,'satellite');
  assert.equal(visualSizeDecision({id:'new-station',class:'enormous',sourceMechanics:[{id:'stationary-platform'}],rammingFactor:900}).size.provisional,true);
 });
-test('all current hulls use source factors or documented exceptions, with no unintended First One resizing',()=>{
+test('all current hulls use source factors or documented exceptions, with no unintended Shadow resizing',()=>{
  const lookup=id=>HULL_PROFILES.find(h=>h.id===id);
  for(const h of HULL_PROFILES){
   const d=visualSizeDecision(h,{lookup}),before=legacyVisualSizeFor(h,{lookup});
@@ -226,10 +234,10 @@ test('all current hulls use source factors or documented exceptions, with no uni
   if(d.source==='ramming-factor'){
    assert.equal(d.size.percent,rammingVisualPercent(h.rammingFactor)*(firstOneVisualRace(h)?1.25:1),h.id);
    assert.equal(d.needsReview,false,h.id);
-  }else if(['approved-first-one','approved-planet-killer','installation','legacy-fallback'].includes(d.source)&&before){
+  }else if(['approved-shadow','approved-planet-killer','installation','legacy-fallback'].includes(d.source)&&before){
    assert.deepEqual(d.size,before,h.id);
   }
-  if(firstOneVisualRace(h)&&before)assert.deepEqual(d.size,before,h.id);
+  if(shadowVisualRace(h)&&before)assert.deepEqual(d.size,before,h.id);
   if(d.source==='legacy-fallback')assert.equal(d.needsReview,true,h.id);
   const model=hullModel(h.id);
   assert.equal(model.visualSizeSource,d.source,h.id);
@@ -255,12 +263,62 @@ test('fleet audit is complete, preserves provisional installations and reports o
  const starbase=hulls.find(r=>r.id==='centauri-kraken-v2-2e-sf');
  assert.equal(starbase.source,'installation');assert.equal(starbase.needsReview,true);
  const shadow=report.rows.find(r=>r.id==='shadow-cruiser');
- assert.ok(shadow.assetOnly);assert.equal(shadow.source,'approved-first-one');assert.equal(shadow.proposedPercent,100);
+ assert.ok(shadow.assetOnly);assert.equal(shadow.source,'approved-shadow');assert.equal(shadow.proposedPercent,100);
  assert.ok(shadow.warnings.some(w=>w.includes('No valid original ramming factor')));
+ assert.equal(shadow.calculatedBasePercent,null);
+ const pose=report.rows.find(r=>r.id==='vorlon-battle-destroyer-open');
+ assert.deepEqual([pose.rammingFactor,pose.previousPercent,pose.proposedPercent,pose.mapSize,pose.viewerSize,pose.source],[220,50,62.5,10.9375,21.875,'ramming-factor']);
  const csv=auditCsv(report);assert.ok(csv.startsWith('"id","name","faction"'));assert.ok(csv.includes('centauri-octurion-v2-2e-sf'));
 });
 test('a source-backed ship cannot accidentally inherit the size of a borrowed fighter or First One mesh',()=>{
  const ship={id:'new-conventional',faction:'Centauri Republic',rammingFactor:300,modelUrl:'/models/fighters/vorlon-heavy-fighter.glb.gz'};
  assert.equal(visualSizeFor(ship).percent,70);
  assert.equal(visualSizeFor({...ship,faction:'Vorlon Empire',modelUrl:'/models/ships/vorlon-destroyer.glb.gz'}).percent,87.5);
+});
+
+test('every Vorlon mobile SCS follows its own original factor except the protected Planet-Killer',()=>{
+ const expected=[
+ ['dreadnought-v2-2e-sf',520,162.5],
+ ['heavy-cruiser-v2-2e-sf',380,112.5],
+ ['heavy-carrier-v2-2e-sf',380,112.5],
+ ['strike-cruiser-v1-2e-wa',350,100],
+ ['light-cruiser-v2-2e-sf',300,87.5],
+ ['heavy-destroyer-v1-2e-wa',240,68.75],
+ ['battle-destroyer-v2-2e-sf',220,62.5],
+ ['destroyer-escort-v2-2e-sf',220,62.5],
+ ['scout-v2-2e-sf',220,62.5],
+ ['light-carrier-v2-2e-sf',220,62.5],
+ ['transport-v2-2e-sf',90,25],
+ ['planet-killer-v2-2e-sf',1200,312.5]
+ ];
+ for(const [slug,ram,percent] of expected){
+  const id='vorlon-'+slug,h=HULL_PROFILES.find(x=>x.id===id);assert.ok(h,id);assert.equal(h.rammingFactor,ram,id);
+  const m=hullModel(id);assert.equal(m.visualSizePercent,percent,id);
+  assert.equal(m.mapSize,17.5*percent/100,id);assert.equal(m.previewSize,35*percent/100,id);
+  assert.equal(m.visualSizeSource,slug.startsWith('planet-killer')?'approved-planet-killer':'ramming-factor',id);
+  assert.equal(SHOWCASE_MODELS.find(x=>x.id===id).previewSize,m.previewSize,id);
+ }
+ for(const [id,percent] of [['battle-destroyer',62.5],['battle-destroyer-open',62.5],['light-cruiser',87.5],['heavy-cruiser',112.5],['transport',25],['transport-open',25],['dreadnought',162.5],['planet-killer',312.5]]){
+  assert.equal(PREPARED_SHIP_MODELS.find(m=>m.id==='vorlon-'+id).visualSizePercent,percent,id);
+ }
+});
+test('Shadow manual sizes survive any source ramming factor; unknown families require explicit approval',()=>{
+ const expected=[['fighter',10],['scout-destroyer',37.5],['patrol-cruiser',75],['cruiser',100],['double-cruiser',100],['battle-cruiser',156.25]];
+ for(const [slug,percent] of expected){
+  const id='shadow-'+slug;
+  for(const ram of [1,80,140,1200]){
+   const h={id:id+'-v1-2e-sf',faction:'Shadows',rammingFactor:ram};
+   assert.equal(visualSizeFor(h).percent,percent,id);
+  }
+  for(const models of [PREPARED_SHIP_MODELS,SHOWCASE_MODELS]){
+   const m=models.find(x=>x.id===id);assert.ok(m,id);assert.equal(m.visualSizePercent,percent,id);
+   assert.equal(m.mapSize,17.5*percent/100,id);assert.equal(m.previewSize,35*percent/100,id);
+  }
+ }
+ const unknown={id:'shadow-new-family-v1-2e-sf',faction:'Shadows',rammingFactor:500,modelUrl:'/models/ships/shadow-cruiser.glb.gz'};
+ for(const h of [unknown,{...unknown,faction:undefined},{...unknown,id:'unknown',faction:'Shadow'},{...unknown,variantOf:'centauri-primus-v3-2e-sf'}]){
+  const d=visualSizeDecision(h);assert.equal(d.size,null);assert.equal(d.source,'shadow-manual-review');assert.equal(d.needsReview,true);
+ }
+ assert.equal(visualSizeFor({...unknown,variantOf:'shadow-cruiser-v1-2e-sf'}).percent,100);
+ assert.equal(visualSizeFor({...unknown,faction:'Minbari'}).percent,125);
 });

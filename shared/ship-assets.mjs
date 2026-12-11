@@ -155,6 +155,21 @@ export function tacticalHullModelKey(unit,model=tacticalHullModel(unit)){
  const id=unit?.public_state?.libraryId;
  return model?.petalPose==='open'?id+':petals-open':id;
 }
+// Explicit identity links for the prepared Vorlon hull assets (not shared-mesh
+// inference). A pose uses the same original factor as its closed hull.
+const VORLON_PREPARED_SIZE_HULLS=Object.freeze({
+ 'vorlon-battle-destroyer':'vorlon-battle-destroyer-v2-2e-sf',
+ 'vorlon-battle-destroyer-open':'vorlon-battle-destroyer-v2-2e-sf',
+ 'vorlon-light-cruiser':'vorlon-light-cruiser-v2-2e-sf',
+ 'vorlon-heavy-cruiser':'vorlon-heavy-cruiser-v2-2e-sf',
+ 'vorlon-transport':'vorlon-transport-v2-2e-sf',
+ 'vorlon-transport-open':'vorlon-transport-v2-2e-sf',
+ 'vorlon-dreadnought':'vorlon-dreadnought-v2-2e-sf',
+ 'vorlon-planet-killer':'vorlon-planet-killer-v2-2e-sf'
+});
+export function preparedVisualSizeRecord(model){
+ return hullProfile(model.id)??(model.faction==='Vorlon Empire'?hullProfile(VORLON_PREPARED_SIZE_HULLS[model.id]):null)??model;
+}
 // Keep the original live vector in the asset audit. Avoid a duplicate showcase entry once registered.
 export const PREPARED_SHIP_MODELS=Object.freeze([
  ...modelImports.models.map(m=>Object.freeze({...m,format:'glb-gzip',sheetPending:true})),
@@ -176,7 +191,7 @@ export const PREPARED_SHIP_MODELS=Object.freeze([
   format:'glb-gzip', previewSize:28, previewRotation:[0,0,0]
  })),
  Object.freeze({id:'minbari-white-star-v3-2e-sf',label:'White Star (Standard Model)',faction:'Minbari',url:'/models/ships/minbari-white-star-textured.glb.gz',format:'glb-gzip',previewSize:28,previewRotation:[0,0,0],scsImage:'/images/white-star-v3-schematic.svg'})
-].map(m=>Object.freeze(withVisualSize(m,hullProfile(m.id)??m))));
+].map(m=>Object.freeze(withVisualSize(m,preparedVisualSizeRecord(m)))));
 // A model is reusable only for a matching versioned hull or a declared
 // registered parent/refit with the same faction, URL and format. Source
 // review still has to establish that the declared relationship is accurate.
