@@ -72,3 +72,17 @@ test('unlinked asteroid field loses only hit cells, empty hazards disappear, lin
  assert.ok(s.scenario.terrainHazards.some(h=>h.id==='stellar-obstacles'));
  const e=s.journal.find(e=>e.type==='planet_cracker_terrain_removed');assert.deepEqual(e.removedHazardIds,['planet-gravity','single']);assert.deepEqual(e.removedTerrainHexes,[{hazardId:'asteroids',hexes:[{q:6,r:10}]},{hazardId:'single',hexes:[{q:8,r:10}]}]);
 });
+
+import {terrainModelPlan,terrainDisplayObjects} from '../shared/terrain-models.mjs';
+import {MAP_PRESETS} from '../shared/battle-setup.mjs';
+test('destroying a model-backed moon removes its attached atmosphere and gravity, not independent terrain',()=>{
+ const s=state(),body={id:'rendered-moon',type:'moon',modelId:'planet-barren',hexes:[{q:8,r:10}]},air={id:'linked-air',type:'atmosphere',bodyId:body.id,thickness:1,hexes:[{q:8,r:11}]},gravity={id:'linked-pull',type:'gravity',bodyId:body.id,strength:1,hexes:[{q:8,r:11}]};
+ s.scenario.terrainHazards.push(body,air,gravity);initialisePlanetCrackerScenario(s,deps);
+ assert.deepEqual(s.scenario.planetCracker.objects.find(o=>o.id==='terrain-object:'+body.id).hazardIds,[body.id,air.id,gravity.id]);
+ assert.equal(terrainModelPlan(MAP_PRESETS.standard,s.scenario.terrainHazards).planets.length,1);
+ declare(s);s.phase='fire_resolution';preparePlanetCrackerTier(s,deps);settlePlanetCrackerTier(s,deps);
+ assert.ok(!s.scenario.terrainHazards.some(h=>[body.id,air.id,gravity.id].includes(h.id)));
+ assert.ok(s.scenario.terrainHazards.some(h=>h.id==='dust'));assert.equal(terrainModelPlan(MAP_PRESETS.standard,s.scenario.terrainHazards).planets.length,0);
+ assert.ok(terrainDisplayObjects(s.scenario.terrainHazards).some(o=>o.terrainKind==='debris'));
+ assert.ok(s.terrainDebrisSources.some(x=>x.id==='terrain-object:'+body.id));
+});
