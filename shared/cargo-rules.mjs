@@ -7,7 +7,14 @@ export const CARGO_FLYER=Object.freeze({id:'minbari-cargo-flyer',name:'Cargo Fly
 export const NARN_CARGO_SHUTTLE=Object.freeze({id:'narn-cargo-shuttle',name:'Cargo Shuttle',thrust:4,boxes:8,armour:1,defence:Object.freeze({forward:10,aft:10,port:12,starboard:12}),initiativeBonus:9,turnFraction:1/3,weapon:null});
 // Centauri Lias Supply Ship, Version 2: 2E/SF p.1; five 10-box unarmed cargo shuttles.
 export const CENTAURI_CARGO_SHUTTLE=Object.freeze({id:'centauri-cargo-shuttle',name:'Cargo Shuttle',thrust:4,boxes:10,armour:0,defence:Object.freeze({forward:12,aft:12,port:14,starboard:14}),initiativeBonus:9,turnFraction:1/3,weapon:null});
-export function cargoCraftProfile(id){return id===CARGO_FLYER.id?CARGO_FLYER:id===NARN_CARGO_SHUTTLE.id?NARN_CARGO_SHUTTLE:id===CENTAURI_CARGO_SHUTTLE.id?CENTAURI_CARGO_SHUTTLE:null;}
+// Armus/Capit 2E/S8 and Orto 2E/WCR p.1: 11 boxes, thrust 4, armour 0, defence 13/13.
+// Virlisi 2E/S8 p.1: same cargo craft statistics except thrust 3.
+// Ordinary shuttle initiative/movement follows the existing Centauri cargo shuttle policy.
+const centauriCargo11=(id,thrust)=>Object.freeze({...CENTAURI_CARGO_SHUTTLE,id,thrust,boxes:11,defence:Object.freeze({forward:13,aft:13,port:13,starboard:13})});
+export const CENTAURI_CARGO_SHUTTLE_11_THRUST4=centauriCargo11('centauri-cargo-shuttle-11-thrust4',4);
+export const CENTAURI_CARGO_SHUTTLE_11_THRUST3=centauriCargo11('centauri-cargo-shuttle-11-thrust3',3);
+const cargoCraftProfiles=Object.freeze([CARGO_FLYER,NARN_CARGO_SHUTTLE,CENTAURI_CARGO_SHUTTLE,CENTAURI_CARGO_SHUTTLE_11_THRUST4,CENTAURI_CARGO_SHUTTLE_11_THRUST3]);
+export function cargoCraftProfile(id){return cargoCraftProfiles.find(p=>p.id===id)??null;}
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const check=(v,m)=>{if(!v)throw new RangeError(m);};
 export const isCargoFlyer=c=>!!cargoCraftProfile(c?.craftType);
