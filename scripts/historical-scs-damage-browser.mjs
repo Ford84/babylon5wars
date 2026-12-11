@@ -2,6 +2,19 @@
 // game live art and registered coordinates, not a generated rectangle overlay.
 import assert from 'node:assert/strict';
 import {hullProfile} from '../shared/hull-registry.mjs';
+// Rasterising complex historical vector artwork is not an ordinary UI wait.
+// Keep the rendering deadline independent of the caller's short action timeout.
+const RENDER_SCREENSHOT_OPTIONS=Object.freeze({timeout:60000,animations:'disabled'});
+async function captureDamageProof(locator,path,stage){
+ const start=Date.now();
+ try{
+  const png=await locator.screenshot({...RENDER_SCREENSHOT_OPTIONS,path});
+  console.log('SCREENSHOT '+stage+' '+path+' '+(Date.now()-start)+'ms');
+  return png;
+ }catch(error){
+  throw new Error(stage+' screenshot '+path+' after '+(Date.now()-start)+'ms: '+error,{cause:error});
+ }
+}
 export const BATCH2_HISTORICAL_IDS=Object.freeze([
  'centauri-balsavor-v1-2e-v6','centauri-balsavor-v1-2e-v6-2005',
  'centauri-varilon-v1-2e-v6','centauri-varilon-v1-2e-v6-2005',
@@ -9,12 +22,14 @@ export const BATCH2_HISTORICAL_IDS=Object.freeze([
 ]);
 export const BATCH3_HISTORICAL_IDS=Object.freeze(["centauri-accelerator-primus-v1-2e-s5","centauri-accelerator-primus-v1-2e-s5-2206","centauri-kendari-upgraded-v2-2e-sf2","centauri-kendari-upgraded-v2-2e-sf2-2196"]);
 export const CENTAURI_REPAIRED_SCS_IDS=Object.freeze([
+ 'centauri-tacit-v3-2e-wcr','centauri-tacit-v3-2e-wcr-1990',
  'centauri-lupa-escort-v2-2e-v4','centauri-lupa-matter-v2-2e-v4',
  'centauri-lupa-particle-v2-2e-v4','centauri-lupa-plasma-v2-2e-v4',
  'centauri-plasma-kutai-v1-2e-s5','centauri-plasma-kutai-v1-2e-s5-2206'
 ]);
-export async function checkBatch2DamageAlignment(page,id,dir){
- const repaired=CENTAURI_REPAIRED_SCS_IDS.includes(id);
+export async function checkBatch2DamageAlignment(page,id,dir,{candidate=false,fallback=false}={}){
+ const proofId=id+(fallback?'-static':'');
+ const repaired=candidate||CENTAURI_REPAIRED_SCS_IDS.includes(id);
  const reviewedBase=['centauri-kraken-v2-2e-sf','centauri-marcanos-v2-2e-sf'].includes(id);
  const batch3=BATCH3_HISTORICAL_IDS.includes(id);
  if(!repaired&&!reviewedBase&&!batch3&&!BATCH2_HISTORICAL_IDS.includes(id))return null;
@@ -40,23 +55,24 @@ export async function checkBatch2DamageAlignment(page,id,dir){
   const surplusMarkers=await sheet.locator('g[data-craft-track="sourceOnlySurplusShuttleTracks"]').evaluateAll(gs=>gs.map(g=>({marked:g.getAttribute('data-marked'),craft:g.getAttribute('data-craft-id')})));
   assert.equal(surplusMarkers.length,surplus.length,id+' source-only shuttle squares');
   assert.ok(surplusMarkers.every(m=>m.marked==='false'&&m.craft===null),id+' surplus squares must remain unbound');
-  await sheet.screenshot({path:dir+'/'+id+'-all-damage.png'});
+  await captureDamageProof(sheet,dir+'/'+proofId+'-all-damage.png','marked damage overlay');
   console.log('OVERLAY ALIGNMENT '+id+' '+JSON.stringify({ship:systems.length,shuttle:ordinary.length,surplus:surplus.length,aligned:expected.length}));
   await page.locator('#damage-all').click();
   await page.waitForFunction(selector=>document.querySelector('svg.live-scs-page').querySelectorAll(selector).length===0,markerSelector);
  }
  // Use the existing game-rendered art at exactly 2 pixels per source point.
  // Remove the previous UI so duplicated SVG definition IDs cannot interfere.
- await page.evaluate(()=>{
-  const art=document.querySelector('svg.live-scs-page g.scs-font-artwork');
+ await page.evaluate(async fallback=>{
+  const art=document.querySelector(fallback?'svg.live-scs-page image[href^="/images/"]':'svg.live-scs-page g.scs-font-artwork');
   if(!art)throw Error('Live artwork unavailable');
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 612 792');svg.setAttribute('width','612');svg.setAttribute('height','792');
   svg.id='historical-damage-proof';
   Object.assign(svg.style,{width:'612px',height:'792px',maxWidth:'none',maxHeight:'none',display:'block',margin:'0',padding:'0',background:'#fff'});
-  svg.append(art.cloneNode(true));document.body.replaceChildren(svg);document.body.style.margin='0';document.body.style.padding='0';
- });
- const png=await page.locator('#historical-damage-proof').screenshot({path:dir+'/'+id+'-damage-alignment.png'});
+  if(fallback){const probe=new Image();probe.src=art.getAttribute('href');await probe.decode();}
+  svg.append(fallback?art:art.cloneNode(true));document.body.replaceChildren(svg);document.body.style.margin='0';document.body.style.padding='0';
+ },fallback);
+ const png=await captureDamageProof(page.locator('#historical-damage-proof'),dir+'/'+proofId+'-damage-alignment.png','source-scale pixel alignment');
  const report=await page.evaluate(async({data,boxes})=>{
   const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
   const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;

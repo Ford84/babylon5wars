@@ -1,0 +1,502 @@
+{
+  "candidateOnly": true,
+  "registrationAllowed": false,
+  "baseId": "centauri-celerian-v4-2e-wcr",
+  "targetId": "centauri-celerian-v4-2e-wcr-1975",
+  "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+  "year": 1975,
+  "points": 615,
+  "erase": [
+    {
+      "rect": [
+        371.2,
+        158,
+        498.2,
+        254.5
+      ],
+      "evidence": "Dated rating table applied"
+    },
+    {
+      "rect": [
+        410.7,
+        625.6,
+        504.5,
+        679
+      ],
+      "evidence": "Applied 1975 instructions"
+    },
+    {
+      "rect": [
+        505.9,
+        451,
+        599.5,
+        763.5
+      ],
+      "evidence": "Inactive 2007 refit"
+    },
+    {
+      "rect": [
+        125,
+        493,
+        185,
+        548
+      ],
+      "evidence": "Retired original weapon icon and arc"
+    },
+    {
+      "rect": [
+        419,
+        493,
+        477,
+        548
+      ],
+      "evidence": "Retired original weapon icon and arc"
+    },
+    {
+      "rect": [
+        40.8,
+        163.9,
+        103,
+        177.8
+      ],
+      "evidence": "Era-specific forward hit chart labels"
+    },
+    {
+      "rect": [
+        40.8,
+        209.7,
+        103,
+        216.9
+      ],
+      "evidence": "Era-specific side hit chart label"
+    },
+    {
+      "rect": [
+        216,
+        91.677001953125,
+        275.2559509277344,
+        102
+      ],
+      "evidence": "Original service field"
+    },
+    {
+      "rect": [
+        216,
+        101.677001953125,
+        275.06695556640625,
+        112
+      ],
+      "evidence": "Original point field"
+    },
+    {
+      "rect": [
+        507.5,
+        79.5,
+        599,
+        430.4
+      ],
+      "evidence": "Pack active weapon cards"
+    },
+    {
+      "rect": [
+        17.5,
+        566.66602,
+        104,
+        785.83398
+      ],
+      "evidence": "Repack recognition key"
+    }
+  ],
+  "copy": [
+    {
+      "source": [
+        507.5,
+        79.5,
+        599,
+        138.2
+      ],
+      "destination": [
+        507.5,
+        79.5,
+        599,
+        138.2
+      ],
+      "evidence": "Original active weapon card imperial-laser"
+    },
+    {
+      "source": [
+        507.5,
+        138.2,
+        599,
+        196.3
+      ],
+      "destination": [
+        507.5,
+        138.2,
+        599,
+        196.3
+      ],
+      "evidence": "Original active weapon card tactical-laser"
+    },
+    {
+      "source": [
+        507.5,
+        196.3,
+        599,
+        254.8
+      ],
+      "destination": [
+        507.5,
+        196.3,
+        599,
+        254.8
+      ],
+      "evidence": "Original active weapon card particle-projector"
+    },
+    {
+      "source": [
+        507.5,
+        312.6,
+        599,
+        371.15
+      ],
+      "destination": [
+        507.5,
+        254.8,
+        599,
+        313.35
+      ],
+      "evidence": "Original active weapon card light-particle-beam"
+    },
+    {
+      "source": [
+        18,
+        567.16602,
+        103.5,
+        679.826416015625
+      ],
+      "destination": [
+        18,
+        567.16602,
+        103.5,
+        679.826416015625
+      ],
+      "evidence": "Original system icon key"
+    },
+    {
+      "source": [
+        18,
+        679.826416015625,
+        103.5,
+        696.0560913085938
+      ],
+      "destination": [
+        18,
+        679.826416015625,
+        103.5,
+        696.0560913085938
+      ],
+      "evidence": "Original active key Imperial Laser"
+    },
+    {
+      "source": [
+        18,
+        696.0560913085938,
+        103.5,
+        713.5560913085938
+      ],
+      "destination": [
+        18,
+        696.0560913085938,
+        103.5,
+        713.5560913085938
+      ],
+      "evidence": "Original active key Tactical Laser"
+    },
+    {
+      "source": [
+        18,
+        747.2459106445312,
+        103.5,
+        765.5560913085938
+      ],
+      "destination": [
+        18,
+        713.5560913085938,
+        103.5,
+        731.8662719726562
+      ],
+      "evidence": "Original active key Particle Projector"
+    },
+    {
+      "source": [
+        18,
+        765.5560913085938,
+        103.5,
+        785.33398
+      ],
+      "destination": [
+        18,
+        731.8662719726562,
+        103.5,
+        751.6441606640624
+      ],
+      "evidence": "Original active key Lt Particle Beam"
+    }
+  ],
+  "labels": [
+    {
+      "text": "Light Particle Beams 8-11",
+      "x": [
+        412.42,
+        416.0125,
+        417.8875,
+        421.48,
+        425.23,
+        427.2625,
+        429.295,
+        433.045,
+        436.48,
+        439.2925,
+        441.325,
+        443.2,
+        446.3275,
+        448.2025,
+        451.48,
+        453.5125,
+        457.7275,
+        461.005,
+        464.44,
+        470.065,
+        473.1925,
+        475.225,
+        479.29,
+        481.7875,
+        485.8525
+      ],
+      "y": 675,
+      "size": 7.5,
+      "font": "City"
+    },
+    {
+      "text": "5",
+      "x": [
+        295.998125
+      ],
+      "y": 396.1645,
+      "size": 11.25,
+      "font": "Engravers Gothic BT"
+    },
+    {
+      "text": "3",
+      "x": [
+        247.748125
+      ],
+      "y": 396.1645,
+      "size": 11.25,
+      "font": "Engravers Gothic BT"
+    },
+    {
+      "text": "3",
+      "x": [
+        348.748125
+      ],
+      "y": 396.1645,
+      "size": 11.25,
+      "font": "Engravers Gothic BT"
+    },
+    {
+      "text": "3",
+      "x": [
+        296.498125
+      ],
+      "y": 665.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT"
+    },
+    {
+      "text": "2",
+      "x": [
+        235.498125
+      ],
+      "y": 665.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT"
+    },
+    {
+      "text": "2",
+      "x": [
+        358.248125
+      ],
+      "y": 665.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT"
+    },
+    {
+      "text": "4",
+      "x": [
+        284.498125
+      ],
+      "y": 747.58,
+      "size": 11.25,
+      "font": "Engravers Gothic BT"
+    },
+    {
+      "text": "8",
+      "x": [
+        349.7485
+      ],
+      "y": 433.7,
+      "size": 9,
+      "font": "Engravers Gothic BT"
+    },
+    {
+      "text": "Tactical Laser",
+      "x": [
+        41.46,
+        44.97675,
+        48.06825,
+        50.883,
+        52.71225,
+        54.39975,
+        57.2145,
+        60.306,
+        61.9935,
+        63.82275,
+        67.056,
+        70.1475,
+        72.96225,
+        75.912
+      ],
+      "y": 169.5,
+      "size": 6.75,
+      "font": "City"
+    },
+    {
+      "text": "Imperial Laser",
+      "x": [
+        41.46,
+        43.28925,
+        48.35175,
+        51.585,
+        54.53475,
+        57.066,
+        58.7535,
+        61.845,
+        63.5325,
+        65.36175,
+        68.595,
+        71.6865,
+        74.50125,
+        77.451
+      ],
+      "y": 176.25,
+      "size": 6.75,
+      "font": "City"
+    },
+    {
+      "text": "Tactical Laser",
+      "x": [
+        41.46,
+        44.97675,
+        48.06825,
+        50.883,
+        52.71225,
+        54.39975,
+        57.2145,
+        60.306,
+        61.9935,
+        63.82275,
+        67.056,
+        70.1475,
+        72.96225,
+        75.912
+      ],
+      "y": 215.25,
+      "size": 6.75,
+      "font": "City"
+    },
+    {
+      "text": "In Service: 1975",
+      "x": [
+        216,
+        218.439,
+        222.939,
+        225.378,
+        230.067,
+        234,
+        237.375,
+        241.308,
+        243.558,
+        247.311,
+        251.244,
+        253.305,
+        255.744,
+        260.622,
+        265.5,
+        270.378
+      ],
+      "y": 99.75,
+      "size": 9,
+      "font": "City"
+    },
+    {
+      "text": "Point Value: 615",
+      "x": [
+        216,
+        220.5,
+        224.622,
+        226.872,
+        231.372,
+        233.811,
+        236.25,
+        241.128,
+        245.25,
+        247.5,
+        252,
+        255.933,
+        257.994,
+        260.433,
+        265.311,
+        270.189
+      ],
+      "y": 109.75,
+      "size": 9,
+      "font": "City"
+    }
+  ],
+  "stage5FrameLines": [
+    [
+      18,
+      567.16602,
+      103.5,
+      751.6441606640624
+    ]
+  ],
+  "hullRestoreRegions": [
+    [
+      125,
+      493,
+      185,
+      548
+    ],
+    [
+      419,
+      493,
+      477,
+      548
+    ]
+  ],
+  "hullSourcePaths": [
+    {
+      "index": 2,
+      "dSha256": "76b966a3cb2982c702a5816bacefa734812a2dbeb0c89cd566a285ce59c7e225"
+    },
+    {
+      "index": 3,
+      "dSha256": "76b966a3cb2982c702a5816bacefa734812a2dbeb0c89cd566a285ce59c7e225"
+    }
+  ],
+  "activeCells": 433,
+  "inactiveCellsCovered": 50
+}

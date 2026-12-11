@@ -389,6 +389,79 @@ Transfer the unique source-reviewed candidate from #270 and #277: Compendium pri
 ### Planet-associated atmosphere and gravity
 2E Rules Compendium, Terrain Rules, Planets/Moons/Atmospheres (PDF p177) and Gravity Wells (PDF p178): atmospheres are scenario-defined, smaller moons normally have negligible atmosphere/gravity with exceptions, and general gravity pulls toward the named map edge whereas specific gravity pulls toward a source hex. Optional linked zones reuse existing thickness, strength, coverage and FO resistance. The host explicitly attaches fields; the board edge follows an edge planet, and the nearest occupied centroid cell of a painted moon is the default geometric centre (deterministic setup convention for irregular footprints, not a new rule). Linked atmosphere marks the body as atmospheric for landing; per-hex pressure/drag uses only painted coverage. Existing attached-hazard destruction and debris settlement are reused. Tests in terrain-models, terrain-editor, terrain-stage3 and planet-cracker-battle.
 
+
+## Shadow Stage 1 — disabled foundation
+2E Compendium PDF pp236–237,239,242; Shadow Cruiser 2E/SF v2 p1. Explicit Shadow capability validation; primary chart and printed second 19–20 Pilot hit; server directional Bio-Drive allocation uses ordinary overthrust accounting; no extra thrust purchase with printed N/A. Pilot damage snapshot and next-turn penalties; no structural/Pilot/tendril repair. See docs/shadow-stage1.md for interpretation and outstanding integration gates. Tests authored: tests/shadow-stage1.test.mjs. No activation or CI result asserted.
+
+
+## Shadow Stage 2 — diffuser rules foundation
+2E Compendium PDF pp237–238; Shadow Cruiser 2:2E/SF p1 and Patrol Cruiser 1:2E/WA p1. Explicit physical diffuser/tendril mappings, side and per-volley choice, persistent storage, discharge and critical plans. See docs/shadow-diffusers.md. No activation. Six standalone JS smoke checks executed; Node CI pending.
+
+- Stage 2 ship-gun connection: canonical post-armour track hook, deterministic standard/beam/Flash defender journals, separate overkill and fresh Flash rerolls, guided critical tendril destruction and Pilot pain, Adjust Ship Systems discharge and reversible critical rating repair. Other incoming damage paths and source hull tests remain outstanding. No activation.
+
+- Stage 2 incoming fire follow-up: direct fighter groups, standard ballistic and piercing missile adapters accept staged per-volley defender choices; Flash missiles reuse Flash replay. Source-specific terrain, collisions, special EM and mixed research paths remain gated. Tests require a verified source hull.
+
+
+## Shadow Stage 3 — Phasing Drive
+Compendium PDF pp238–239 and p240. Explicit track and printed jump delay; full phasing, drive damage overload, half-phase reserve and modifiers, rescue eligibility and one-turn docking state. Six standalone JavaScript smoke checks passed; Node and integrated tests pending. See docs/shadow-phasing.md. No hull activation.
+
+- Stage 3 adapters: dedicated jump formation, half-phase movement reservation, attack defence/fire restrictions, ordinary physical drive damage fatality, end-turn departure and rematerialisation, owner rescue docking and destruction propagation. Phase-in placement, linked manoeuvres, terrain object mapping and integrated testing outstanding.
+
+
+## Shadow Stage 4 — Light Molecular Slicer Beam
+Compendium PDF pp84–85; Patrol Cruiser 1:2E/WA and Strike Destroyer 4:2E/V4. Staged source card and budget helper, precharged history, ordered segment identity and penalty, per-segment dice. Six core smoke checks passed; adapter work pending. See docs/shadow-slicer.md.
+
+Stage 4 adapters: source card registered on development branch, one mount budget, predeclared sweep/fighter selection, separate identities and shield decisions, non-interception, permanent-armour bypass (not adaptive armour), Raking 10 and existing damage replay. UI staged; no ship activation. Attached pod collateral, AI and scenario charge overrides remain gated. See docs/shadow-slicer.md.
+
+
+## Shadow Stage 5 — phased weapons
+Compendium PDF pp85–86 and Destroyer, Scout, Shadow Omega 2E/SF SCS. Four source cards registered on development branch; pulse grouping, per-pulse damage and shared cutter slots reuse existing engines. Weapon-specific younger gravitic shield/energy-web bypass, retain EM/First One fields and EW/interception. Six helper checks passed; integrated Node tests pending. See docs/shadow-phased-weapons.md.
+
+
+## Shadow Stage 6 — standard/heavy slicer and vortex
+Compendium PDF pp84–86, Cruiser 2:2E/SF and Battle Cruiser 1:2E/WA cards; Kitchen Sink §§8.5.4.2, 8.6.8. Source profiles and shared offensive/defensive charge allocation and vortex transit reducer staged. Standard and heavy modes follow cards; 20 vs 24 vortex base explicit unresolved choice. Seven standalone checks passed; see docs/shadow-stage6.md. No promotion yet.
+
+- Stage 6 staged standard/heavy adapters: shared pool, defensive assignments with segment identities (ship and ballistic), actual defensive sweep count, source card heavy piercing-specific FC and overkill, allocation controls. Vortex transit lifecycle remains outstanding. No activation.
+
+- Stage 6 staged dedicated vortex battle route with pending ship transits, victory guard, server-owned attack/escape dice, explicit base selection and open jump-point UI. Scenario configuration and combined battle acceptance outstanding; no activation.
+
+
+## Shadow Stage 7 — Fighter Bombs, Medium Fighters, Polarity Cannon
+Compendium PDF pp86,237–238,243 and original 2E/SF v2 Medium Fighters/Cruiser/Carrier/Dreadnought SCS. Staged source data and pure linked-structure, polarity cadence, individual tendril, recovery transfer and no-replacement rules. Nine standalone checks passed; battle adapters and source acceptance pending. See docs/shadow-fighter-bombs.md.
+
+- Stage 7 fighter adapters: disabled source catalogue lookup, independent polarity shot-slot readiness/history, per-fighter diffuser state after armour, no dropout, Shadow hangar critical exception. Defender choice and optional flight critical routes remain gated. No source ship activation.
+
+- Stage 7 carrier launch: source-locked capability and purchase points, essence ledger, Weapons Fire bomb declaration and launch, new flight state, linked hull loss, end-turn fighter discharge, no jump-point transit. Source hulls disabled; recovery adapter and combined acceptance pending.
+
+- Stage 7 recovery adapter: dedicated landing options, chosen carrier diffuser, no-armour/no-second-diffuser overflow damage route, released structure link and next-turn replenishment, late pain and phase UI. Random system selection and late critical timing are documented provisional decisions, pending battle acceptance.
+
+- Stage 7 follow-up: Compendium PDF p57 default fighter interception, distinct three-shot UI/defensive identities, fighter diffuser display and strict link validation. Original nine committed pure tests re-executed successfully; additional core and integration tests prepared.
+
+
+## Shadow Stage 8 — Primordial Shadow Technology
+Wars of the Ancients printed pp5,57–59 (PDF pp6,58–60), original Battle Cruiser and Ancient Shadow cards. Staged source-locked upgrades, pilot first-hit/pain rules, era exclusions/33% limit, telepathy eligibility and pricing, autonomous fighter modifiers and symmetric diffuser/tendril enhancement planner. Eleven isolated cases passed; no activation. See docs/shadow-primordial.md.
+
+- Stage 8 follow-up: original WotA p59 explicitly permits one-turn Heavy Slicer Piercing; staged profile and tests now follow text while preserving SCS discrepancy. Autonomous fighter status derived from carrier presence and applies -3 initiative/-2 offensive; independent scenario purchase helper only. Source initiative check and roster preview added.
+
+- Stage 8 final validation: combined enhancement cost, native pilot capability, unique draft identities, 15 isolated core checks passed, three integration cases authored. Shared optional higher-level Ancients and accelerated jump charging explicitly outside this upgrade.
+
+
+## Shadow Stage 9 — Regeneration Outpost
+Original 2E/SF v2 SCS PDF p1; source reference, scenario valuation, stationary pivot, weighted structure and multi-hangar allocation helpers staged. Six isolated tests passed. No full import/activation. See docs/shadow-outpost.md.
+
+
+## Shadow Stage 10 — Telepathy and special scenarios
+Compendium PDF pp240–241,243; WotA printed pp57–58. Staged scenario policy, telepathy profile/relocation/temporary movement ledger, autonomous deployment plan, Energy Damping Field exposure, shutdown and rearming. Eleven isolated checks passed. See docs/shadow-special-scenarios.md. No enabled scenario.
+
+- Stage 10 staged authoritative adapter functions and canonical restrictions; no phase routing or activation. Movement/rotation, cloud power, fighter, visibility, scenario accounting and UI work outstanding.
+
+## Shared self-repair reconciliation audit — 11 December 2026
+- Original 2E Rules Compendium PDF pp232–233 (Self-Repair Systems), 239 (Shadow Pilots), 242 (Shadow Self-Repair Systems; pilot passage on p240 if pagination differs); Kitchen Sink printed pp205–206 §§10.18.2–10.18.2.2 and p68 §7.4.16. Ordinary repair is equipment-driven, prior-turn physical damage only, printed rate, cumulative ten times surviving repair boxes, full restoration before a previously destroyed device operates. C&C constituents cost four, other criticals one. Vorlon shutdown/autonomy modifiers remain in the existing specialist power module. Structure-only regeneration remains separate.
+- Physical self-repair boxes remain excluded; repairable rate-halving criticals are now distinguished from physical damage. Interpret the general critical-repair rule to permit a surviving repair system to spend its reduced budget removing its own prior-turn rating critical (or another source to do so). The new budget applies on subsequent turns; no reallocation of points after commit. Source does not expressly discuss this edge case.
+- Canonical Shadow diffuser table result with rating losses now records one repairable critical, restoring only actual rating reductions to surviving tendrils and the discharge rating. Tendril destruction, lost stored energy and pilot pain remain permanent for the event. One table result is treated as one critical (rather than separate C&C-style constituents); clamped losses recorded at actual lost values. This is an explicit interpretation of the generic repair rule and permanent-segment exception, not a new printed rule. Actual source Patrol Cruiser tests cover the normal rated case, turn eligibility, permanent loss and multi-turn physical restoration. Synthetic tendril damage tracks stay excluded: real source tendrils are specialist energy record boxes, not ordinary physical system tracks.
+- Previously destroyed diffusers remain locked until fully repaired, including absorption, discharge and full phasing. Discharge allocations use the options issued before the repair commit; newly restored capacity is not retroactively spendable in that allocation. Ordering of simultaneous repair/discharge is a conservative implementation decision pending source clarification.
+- Browser smoke test was identical to main and still expected the obsolete Self-Repair heading. Corrected to Repairs And Petals without dropping SCS, detached-window, critical-cost, allocation, or payload assertions. Added focused repair and source-backed Patrol tests; exact-head CI and live browser acceptance remain required. Local clone unavailable (DNS), no local full test or production activation claimed.
+
 ### Manual ship turn opportunities
 Second Edition Rules Compendium (2000), printed pp. 23–24 (PDF pp. 24–25), Turn Delay and Shortened Turns: a delay is satisfied as soon as the required hexes are travelled; multiple turns in one combat turn remain possible subject to thrust and manoeuvre legality. The manual movement UI exposes both directional controls from the existing authoritative movement options, provides a delay-boundary advance, and caps combined manoeuvre/travel at the next delay boundary. Explicit complete straight movement remains available. This is a presentation/segmentation change, not a new turn-delay or thrust rule; no saved-state migration or AI policy change. Regression: tests/guided-combat.test.mjs (mid-movement turn options, repeat turns, persisted state, travel cap and unavailable controls). CI and browser acceptance pending.
 

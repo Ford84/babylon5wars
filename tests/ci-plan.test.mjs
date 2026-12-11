@@ -82,3 +82,9 @@ test('native desktop checks are scoped to the changed interaction domain',()=>{
  assert.match(gate,/DESKTOP_RESULT:/);
  assert.match(gate,/\["CONVERTER","BROWSER","DESKTOP","DESIGNER"\]/);
 });
+
+ test('cross-engine Shadow consolidation requires full gate, unlike routine hull imports',()=>{
+ const p=planPaths(['shared/shadow-phasing.mjs','shared/vorchan-damage.mjs','shared/automated-battle.mjs','shared/fighter-catalog.mjs']);
+ assert.equal(p.mode,'full');assert.deepEqual(p.groups,GROUPS);assert.equal(p.converter,true);assert.equal(p.designer,true);
+ assert.equal(planPaths(['shared/shadow-phasing.mjs']).mode,'fast');
+ });

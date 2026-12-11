@@ -20,7 +20,7 @@ export async function decodeCompressedGlb(response){
 // Hold every scene in a single lease, sharing decoded geometry/materials and
 // disposing all resources together. Ordinary ship assets still use scene zero/default.
 export function selectModelScene(gltf,sceneLibrary=false){
- if(!sceneLibrary)return gltf.scene;
+ if(!sceneLibrary){gltf.scene.animations=gltf.animations??[];return gltf.scene;}
  if(!Array.isArray(gltf.scenes)||!gltf.scenes.length)throw Error('Empty model scene library');
  const group=new Group();group.add(...gltf.scenes);return group;
 }
@@ -28,7 +28,7 @@ export async function loadModelAsset({url,format,ktx2Loader,sceneLibrary=false})
  const gltfLoader=()=>{const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);if(ktx2Loader)loader.setKTX2Loader(ktx2Loader);return loader;};
  if(!url)throw new Error('Missing model URL');
  if(format==='stl')return new STLLoader().loadAsync(url);
- if(format==='glb')return (await gltfLoader().loadAsync(url)).scene;
+ if(format==='glb')return selectModelScene(await gltfLoader().loadAsync(url),sceneLibrary);
  if(format==='glb-gzip'){
   const absolute=new URL(url,location.origin).href;
   let response;try{response=await fetch(absolute);}catch(error){throw new Error('Model fetch failed: '+absolute+' ('+error.message+')',{cause:error});}

@@ -1,0 +1,187 @@
+{
+  "status": "offline-verified-candidates-not-game-approved",
+  "sourceRevision": "92adac96e0ca694f4758a278428c5988479db039",
+  "priorCiRun": 48770280718,
+  "archive": {
+    "filename": "centauri-stage5-review.zip",
+    "sha256": "954f77ad51421df698341945483d78838ca97f83342e644fbd8dd20ef1da596c",
+    "bytes": 37020495,
+    "svgCount": 48
+  },
+  "geometryPrecisionPt": 0.001,
+  "rectangleFingerprintAlgorithm": "FNV-1a 32, sorted comma-separated rounded millipoint rectangles joined by |",
+  "activeCells": 11415,
+  "offlineRevisedStaticVisibleCells": 11415,
+  "gameBrowserAcceptance": "pending",
+  "fontProvenance": "Original source embedded font outlines, supplemented by a few glyphs from bundled game fonts; exact game font binary comparison pending",
+  "configurations": [
+    {
+      "id": "centauri-aurillia-v1-2e-v6",
+      "activeCells": 484,
+      "sourceRectangleFingerprint": "685f92c0",
+      "registeredRectangleFingerprint": "685f92c0",
+      "offlineStaticVisibleCells": 484
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-1985",
+      "activeCells": 476,
+      "sourceRectangleFingerprint": "502a1bac",
+      "registeredRectangleFingerprint": "502a1bac",
+      "offlineStaticVisibleCells": 476
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-2010",
+      "activeCells": 468,
+      "sourceRectangleFingerprint": "b0e37083",
+      "registeredRectangleFingerprint": "b0e37083",
+      "offlineStaticVisibleCells": 468
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr",
+      "activeCells": 437,
+      "sourceRectangleFingerprint": "8c78ddb0",
+      "registeredRectangleFingerprint": "8c78ddb0",
+      "offlineStaticVisibleCells": 437
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr-1975",
+      "activeCells": 433,
+      "sourceRectangleFingerprint": "c6c36bb4",
+      "registeredRectangleFingerprint": "c6c36bb4",
+      "offlineStaticVisibleCells": 433
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr-2007",
+      "activeCells": 428,
+      "sourceRectangleFingerprint": "e247db8b",
+      "registeredRectangleFingerprint": "e247db8b",
+      "offlineStaticVisibleCells": 428
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr",
+      "activeCells": 684,
+      "sourceRectangleFingerprint": "ce700e53",
+      "registeredRectangleFingerprint": "ce700e53",
+      "offlineStaticVisibleCells": 684
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr-2005",
+      "activeCells": 658,
+      "sourceRectangleFingerprint": "816a7a22",
+      "registeredRectangleFingerprint": "816a7a22",
+      "offlineStaticVisibleCells": 658
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr",
+      "activeCells": 422,
+      "sourceRectangleFingerprint": "366481fd",
+      "registeredRectangleFingerprint": "366481fd",
+      "offlineStaticVisibleCells": 422
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr-2007",
+      "activeCells": 422,
+      "sourceRectangleFingerprint": "1f3f0f6d",
+      "registeredRectangleFingerprint": "1f3f0f6d",
+      "offlineStaticVisibleCells": 422
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr",
+      "activeCells": 417,
+      "sourceRectangleFingerprint": "427ac1db",
+      "registeredRectangleFingerprint": "427ac1db",
+      "offlineStaticVisibleCells": 417
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr-1975",
+      "activeCells": 413,
+      "sourceRectangleFingerprint": "ae722703",
+      "registeredRectangleFingerprint": "ae722703",
+      "offlineStaticVisibleCells": 413
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr",
+      "activeCells": 517,
+      "sourceRectangleFingerprint": "5f68d36c",
+      "registeredRectangleFingerprint": "5f68d36c",
+      "offlineStaticVisibleCells": 517
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-1966",
+      "activeCells": 505,
+      "sourceRectangleFingerprint": "eedbe376",
+      "registeredRectangleFingerprint": "eedbe376",
+      "offlineStaticVisibleCells": 505
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-2005",
+      "activeCells": 489,
+      "sourceRectangleFingerprint": "f7c7a735",
+      "registeredRectangleFingerprint": "f7c7a735",
+      "offlineStaticVisibleCells": 489
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr",
+      "activeCells": 581,
+      "sourceRectangleFingerprint": "1970fce4",
+      "registeredRectangleFingerprint": "1970fce4",
+      "offlineStaticVisibleCells": 581
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr-1980",
+      "activeCells": 563,
+      "sourceRectangleFingerprint": "f4644c2e",
+      "registeredRectangleFingerprint": "f4644c2e",
+      "offlineStaticVisibleCells": 563
+    },
+    {
+      "id": "centauri-tacit-v3-2e-wcr",
+      "activeCells": 293,
+      "sourceRectangleFingerprint": "9461bb4e",
+      "registeredRectangleFingerprint": "9461bb4e",
+      "offlineStaticVisibleCells": 293
+    },
+    {
+      "id": "centauri-tacit-v3-2e-wcr-1990",
+      "activeCells": 281,
+      "sourceRectangleFingerprint": "3c6cdc08",
+      "registeredRectangleFingerprint": "3c6cdc08",
+      "offlineStaticVisibleCells": 281
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr",
+      "activeCells": 482,
+      "sourceRectangleFingerprint": "ad18f573",
+      "registeredRectangleFingerprint": "ad18f573",
+      "offlineStaticVisibleCells": 482
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-1990",
+      "activeCells": 470,
+      "sourceRectangleFingerprint": "faa0653d",
+      "registeredRectangleFingerprint": "faa0653d",
+      "offlineStaticVisibleCells": 470
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-2006",
+      "activeCells": 470,
+      "sourceRectangleFingerprint": "d973935b",
+      "registeredRectangleFingerprint": "d973935b",
+      "offlineStaticVisibleCells": 470
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr",
+      "activeCells": 517,
+      "sourceRectangleFingerprint": "2770b702",
+      "registeredRectangleFingerprint": "2770b702",
+      "offlineStaticVisibleCells": 517
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr-1966",
+      "activeCells": 505,
+      "sourceRectangleFingerprint": "d3d82b75",
+      "registeredRectangleFingerprint": "d3d82b75",
+      "offlineStaticVisibleCells": 505
+    }
+  ]
+}

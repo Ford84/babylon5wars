@@ -11,7 +11,7 @@ import {fighterFlightData} from '../shared/fighter-catalog.mjs';
 import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
 import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
 import registry from '../shared/model-imports.json' with {type:'json'};
-const rows=[["battle-destroyer","battle-destroyer",8.75,17.5],["destroyer-escort","battle-destroyer",8.75,17.5],["scout","battle-destroyer",8.75,17.5],["light-cruiser","light-cruiser",13.125,26.25],["transport","transport",4.375,8.75]];
+const rows=[["battle-destroyer","battle-destroyer",10.9375,21.875],["destroyer-escort","battle-destroyer",10.9375,21.875],["scout","battle-destroyer",10.9375,21.875],["light-cruiser","light-cruiser",15.3125,30.625],["transport","transport",4.375,8.75]];
 const sha=b=>createHash('sha256').update(b).digest('hex');
 function verifyAsset(model){assert.equal(model.format,'glb-gzip');const receipt=registry.imports[model.url];assert.ok(receipt,model.url);assert.equal(sha(readFileSync(new URL('../public'+model.url,import.meta.url))),receipt.sourceSha256);}
 test('five Vorlon ship models resolve the correct registered assets with separate SCS, scale and preserved activation',async()=>{
@@ -60,8 +60,8 @@ test('model rename validation preserves receipts and rejects unrecorded or alter
 test('owner-approved capital ship models keep individual hulls, SCSs and source review',async()=>{
  const fighter=fighterModel('vorlon-heavy-fighter-v2-2e-sf');
  const rows=[
-  ['vorlon-heavy-cruiser-v2-2e-sf','vorlon-heavy-cruiser',21.875,43.75],
-  ['vorlon-heavy-carrier-v2-2e-sf','vorlon-heavy-cruiser',21.875,43.75],
+  ['vorlon-heavy-cruiser-v2-2e-sf','vorlon-heavy-cruiser',19.6875,39.375],
+  ['vorlon-heavy-carrier-v2-2e-sf','vorlon-heavy-cruiser',19.6875,39.375],
   ['vorlon-strike-cruiser-v1-2e-wa','vorlon-heavy-fighter',17.5,35]
  ];
  for(const [id,asset,mapSize,previewSize] of rows){

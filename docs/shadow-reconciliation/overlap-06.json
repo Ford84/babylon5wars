@@ -1,0 +1,74 @@
+[
+  {
+    "path": "shared/guided-combat.mjs",
+    "conflicts": [
+      {
+        "line": 127,
+        "base": " const r=s.resolution;r.chart=isLightCombatVessel(hullProfile(r.states[r.attack.targetId].libraryId))?'primary':r.sideChoice||r.incoming;",
+        "main": " const r=s.resolution;r.chart=(isLightCombatVessel(hullProfile(r.states[r.attack.targetId].libraryId))||primaryOnlyShadow(hullProfile(r.states[r.attack.targetId].libraryId)))?'primary':r.sideChoice||r.incoming;",
+        "shadow": " const r=s.resolution;r.chart=(hasShadowLayout(hullProfile(r.states[r.attack.targetId].libraryId))||isLightCombatVessel(hullProfile(r.states[r.attack.targetId].libraryId)))?'primary':r.sideChoice||r.incoming;"
+      },
+      {
+        "line": 168,
+        "base": "   const primary=r.stage==='primary_roll'||r.chart==='primary',roll=die(20);\n   if(primary){d.primaryRoll=roll;if(d.locationRoll===undefined)d.locationRoll=roll;r.chart='primary';}else d.locationRoll=roll;\n   if(r.raking){r.subVolleys[r.rakeIndex]??={};r.subVolleys[r.rakeIndex][primary?'primaryRoll':'locationRoll']=roll;if(primary&&r.subVolleys[r.rakeIndex].locationRoll===undefined)r.subVolleys[r.rakeIndex].locationRoll=roll;}\n   r.token=hitLocation((hullProfile(r.states[r.attack.targetId].libraryId)?.hitCharts??CENTAURI_HIT_CHARTS[LIB.id])[r.chart]??(['port','starboard'].includes(r.chart)?hullProfile(r.states[r.attack.targetId].libraryId)?.hitCharts?.side:null),roll);r.locationResults.push({chart:r.chart,roll,token:r.token});r.stage=primary?'primary_result':'location_result';",
+        "main": "   const primary=r.stage==='primary_roll'||r.chart==='primary',roll=die(20),shadowRepeat=primaryOnlyShadow(hullProfile(r.states[a.targetId].libraryId))&&r.stage==='primary_roll'&&r.token==='shadow_reroll';\n   if(shadowRepeat)d.shadowReroll=roll;else if(primary){d.primaryRoll=roll;if(d.locationRoll===undefined)d.locationRoll=roll;r.chart='primary';}else d.locationRoll=roll;\n   if(r.raking){r.subVolleys[r.rakeIndex]??={};r.subVolleys[r.rakeIndex][shadowRepeat?'shadowReroll':primary?'primaryRoll':'locationRoll']=roll;if(primary&&r.subVolleys[r.rakeIndex].locationRoll===undefined)r.subVolleys[r.rakeIndex].locationRoll=roll;}\n   r.token=hitLocation((hullProfile(r.states[r.attack.targetId].libraryId)?.hitCharts??CENTAURI_HIT_CHARTS[LIB.id])[r.chart]??(['port','starboard'].includes(r.chart)?hullProfile(r.states[r.attack.targetId].libraryId)?.hitCharts?.side:null),roll);if(shadowRepeat&&r.token==='shadow_reroll')r.token='pilot';r.locationResults.push({chart:r.chart,roll,token:r.token});r.stage=primary?'primary_result':'location_result';",
+        "shadow": "   const shadowHull=hullProfile(r.states[r.attack.targetId].libraryId),shadow=hasShadowLayout(shadowHull),primary=r.stage==='primary_roll'||(!shadow&&r.chart==='primary'),roll=die(20);\n   if(primary){d.primaryRoll=roll;if(d.locationRoll===undefined)d.locationRoll=roll;r.chart='primary';}else d.locationRoll=roll;\n   if(r.raking){r.subVolleys[r.rakeIndex]??={};r.subVolleys[r.rakeIndex][primary?'primaryRoll':'locationRoll']=roll;if(primary&&r.subVolleys[r.rakeIndex].locationRoll===undefined)r.subVolleys[r.rakeIndex].locationRoll=roll;}\n   r.token=shadow?(primary?shadowPrimaryToken(shadowHull.hitCharts.primary,r.raking?r.subVolleys[r.rakeIndex].locationRoll:d.locationRoll,roll).token:shadowPrimaryToken(shadowHull.hitCharts.primary,roll).token??'primary'):hitLocation((hullProfile(r.states[r.attack.targetId].libraryId)?.hitCharts??CENTAURI_HIT_CHARTS[LIB.id])[r.chart]??(['port','starboard'].includes(r.chart)?hullProfile(r.states[r.attack.targetId].libraryId)?.hitCharts?.side:null),roll);r.locationResults.push({chart:r.chart,roll,token:r.token});r.stage=primary?'primary_result':'location_result';"
+      },
+      {
+        "line": 210,
+        "base": "",
+        "main": "  if(r.stage==='diffuser_choice'){\n   if(!r.candidates.includes(command.value))fail('Choose a legal diffuser or physical damage');\n   const journal=r.raking?(r.subVolleys[r.rakeIndex].diffuserJournal??=[]):(d.diffuserJournal??=[]);journal.push(command.value);\n   if(r.raking){applyRake(s);return false;}return applyStandardDamage(s);\n  }",
+        "shadow": "  if(r.stage==='diffuser_choice'){\n   const p=r.diffuserPending;if(!p?.choices.includes(command.value))fail('Invalid Shadow diffuser choice');\n   const journal=r.raking?(r.subVolleys[r.rakeIndex].diffuserJournal??=[]):(d.diffuserJournal??=[]);journal.push(command.value);\n   record(s,'shadow_diffuser_choice',{attackId:a.id,targetId:a.targetId,kind:p.kind,value:command.value});\n   if(r.raking){applyRake(s);return false;}return applyStandardDamage(s);\n  }"
+      }
+    ]
+  },
+  {
+    "path": "shared/guided-criticals.mjs",
+    "conflicts": [
+      {
+        "line": 14,
+        "base": "  Object.assign(r,{check:{...check,marked,modifier:marked+check.excess},stage:'critical_roll',rollerId:ship.owner_id,actorId:ship.owner_id,roll:null,secondaryRoll:null,result:null,requiresSecondary:false,magazinePending:null,magazineJournal:null,magazineBase:null});return false;",
+        "main": "  Object.assign(r,{check:{...check,marked,modifier:marked+check.excess},stage:'critical_roll',rollerId:ship.owner_id,actorId:ship.owner_id,roll:null,secondaryRoll:null,result:null,requiresSecondary:false,magazinePending:null,magazineJournal:null,magazineBase:null,diffuserPending:null,diffuserSegments:[]});return false;",
+        "shadow": "  Object.assign(r,{check:{...check,marked,modifier:marked+check.excess},stage:'critical_roll',rollerId:ship.owner_id,actorId:ship.owner_id,roll:null,secondaryRoll:null,result:null,requiresSecondary:false,magazinePending:null,magazineJournal:null,magazineBase:null,diffuserPending:null,diffuserChoices:[]});return false;"
+      },
+      {
+        "line": 27,
+        "base": "",
+        "main": " if(r.stage==='diffuser_critical_choice'){\n  const pending=r.diffuserPending;if(command.type!=='critical-choice'||!pending.choices.includes(command.value)||r.diffuserSegments.includes(command.value))throw new RangeError('Choose an eligible attached tendril');\n  const selected=[...r.diffuserSegments,command.value];if(selected.length<pending.required){r.diffuserSegments=selected;return false;}\n  const resolved=resolveShipCritical(t,s.turn,r.check,r.roll,r.secondaryRoll,selected);ship.private_state.trial=resolved.trial;s.criticalResults.push({shipId:ship.id,...resolved.result});record(s,'diffuser_critical_resolved',{shipId:ship.id,result:resolved.result});return next(s);\n }",
+        "shadow": " if(r.stage==='diffuser_choice'){\n  const p=r.diffuserPending;\n  if(command.type!=='critical-choice'||!p.choices.includes(command.value)||r.diffuserChoices.includes(command.value))throw new RangeError('Choose a distinct surviving tendril');\n  r.diffuserChoices.push(command.value);\n  if(r.diffuserChoices.length<p.lose)return false;\n  const resolved=resolveShipCritical(t,s.turn,r.check,r.roll,r.secondaryRoll,r.diffuserChoices);\n  ship.private_state.trial=resolved.trial;s.criticalResults.push({shipId:ship.id,...resolved.result});record(s,'shadow_diffuser_critical',{shipId:ship.id,checkId:r.check.id,...resolved.result});return next(s);\n }"
+      },
+      {
+        "line": 52,
+        "base": "export function criticalView(s){const r=s.criticalResolution;if(!r)return null;const t=shipFor(s,r).private_state.trial,check=r.check;const modifierBreakdown=r.result?.modifierBreakdown??{marked:check.marked,excess:check.kind==='overthrust'?check.excess:0,...criticalBonusBreakdown(hullProfile(t.libraryId),t,check.systemId),...(check.kind!=='overthrust'&&burstCriticalModifier(t,s.turn,check.systemId)?{burst:burstCriticalModifier(t,s.turn,check.systemId)}:{})};return {...(r.magazinePending?{magazinePending:r.magazinePending}:{}),modifierBreakdown,stage:r.stage,actorId:r.actorId,rollerId:r.rollerId,check:r.check,result:r.result,requiresSecondary:r.requiresSecondary,roll:r.roll,secondaryRoll:r.secondaryRoll,index:r.index+1,total:r.queue.length};}",
+        "main": "export function criticalView(s){const r=s.criticalResolution;if(!r)return null;const t=shipFor(s,r).private_state.trial,check=r.check;const modifierBreakdown=r.result?.modifierBreakdown??{marked:check.marked,excess:check.kind==='overthrust'?check.excess:0,...criticalBonusBreakdown(hullProfile(t.libraryId),t,check.systemId),...(check.kind!=='overthrust'&&burstCriticalModifier(t,s.turn,check.systemId)?{burst:burstCriticalModifier(t,s.turn,check.systemId)}:{})};return {...(r.diffuserPending?{diffuserPending:r.diffuserPending,diffuserSegments:r.diffuserSegments}:{}),...(r.magazinePending?{magazinePending:r.magazinePending}:{}),modifierBreakdown,stage:r.stage,actorId:r.actorId,rollerId:r.rollerId,check:r.check,result:r.result,requiresSecondary:r.requiresSecondary,roll:r.roll,secondaryRoll:r.secondaryRoll,index:r.index+1,total:r.queue.length};}",
+        "shadow": "export function criticalView(s){const r=s.criticalResolution;if(!r)return null;const t=shipFor(s,r).private_state.trial,check=r.check;const modifierBreakdown=r.result?.modifierBreakdown??{marked:check.marked,excess:check.kind==='overthrust'?check.excess:0,...criticalBonusBreakdown(hullProfile(t.libraryId),t,check.systemId),...(check.kind!=='overthrust'&&burstCriticalModifier(t,s.turn,check.systemId)?{burst:burstCriticalModifier(t,s.turn,check.systemId)}:{})};return {...(r.stage==='diffuser_choice'?{diffuserPending:{...r.diffuserPending,remaining:r.diffuserPending.lose-r.diffuserChoices.length,choices:r.diffuserPending.choices.filter(id=>!r.diffuserChoices.includes(id))}}:{}),...(r.magazinePending?{magazinePending:r.magazinePending}:{}),modifierBreakdown,stage:r.stage,actorId:r.actorId,rollerId:r.rollerId,check:r.check,result:r.result,requiresSecondary:r.requiresSecondary,roll:r.roll,secondaryRoll:r.secondaryRoll,index:r.index+1,total:r.queue.length};}"
+      }
+    ]
+  },
+  {
+    "path": "shared/jump-operations.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/self-repair.mjs",
+    "conflicts": [
+      {
+        "line": 1,
+        "base": "import {isCapacitorHull,vorlonRepairRate} from './vorlon-power.mjs';",
+        "main": "import {selfRepairLockedSystems,isRepairLocked} from './repair-restoration.mjs';\nexport {selfRepairLockedSystems} from './repair-restoration.mjs';\nimport {hasVorlonRepairModifiers,vorlonRepairRate} from './vorlon-power.mjs';",
+        "shadow": "import {shadowRepairForbidden} from './shadow-stage1.mjs';\nimport {isCapacitorHull,vorlonRepairRate} from './vorlon-power.mjs';"
+      }
+    ]
+  },
+  {
+    "path": "shared/shield-decisions.mjs",
+    "conflicts": [
+      {
+        "line": 7,
+        "base": " const shots=shipFireQueue(declarations,units).map(x=>({id:x.collateralFor?collateralKey(x):[x.shipId,x.mountId,x.gun].join(':'),source:get(x.shipId),target:get(x.targetId)}));\n const fighters=fighterOrders.filter(x=>x.role!=='defensive'&&!x.weaponId?.startsWith('snap-')).map(x=>({id:JSON.stringify(['fighter-flight',x.attackerId,turn,x.weaponId??'primary']),source:get(x.attackerId),target:get(x.targetId)}));\n const flyers=flyerOrders.map(x=>({id:JSON.stringify(['combat-flyer',x.attackerId,turn,x.gun]),source:get(x.attackerId),target:get(x.targetId)}));",
+        "main": " const shots=shipFireQueue(declarations,units).map(x=>({id:x.collateralFor?collateralKey(x):[x.shipId,x.mountId,x.gun].join(':'),source:get(x.shipId),target:get(x.targetId),mountId:x.mountId,gun:x.gun,mode:x.mode,collateralFor:x.collateralFor}));\n const fighters=fighterOrders.filter(x=>x.role!=='defensive'&&!x.weaponId?.startsWith('snap-')).map(x=>({id:JSON.stringify(['fighter-flight',x.attackerId,turn,x.weaponId??'primary']),source:get(x.attackerId),target:get(x.targetId),weaponId:x.weaponId??'primary'}));\n const flyers=flyerOrders.map(x=>({id:JSON.stringify(['combat-flyer',x.attackerId,turn,x.gun]),source:get(x.attackerId),target:get(x.targetId),gun:x.gun}));",
+        "shadow": " const shots=shipFireQueue(declarations,units).map(x=>({id:x.collateralFor?collateralKey(x):segmentedAttackId(x),source:get(x.shipId),target:get(x.targetId),weapon:(()=>{const source=get(x.shipId),h=hullProfile(source?.public_state?.libraryId??source?.private_state?.trial?.libraryId);const m=h?.weaponMounts?.find(m=>m.id===x.mountId);return h?.weapons?.find(w=>w.id===m?.weaponId);})()}));\n const fighters=fighterOrders.filter(x=>x.role!=='defensive'&&!x.weaponId?.startsWith('snap-')).map(x=>({id:JSON.stringify(['fighter-flight',x.attackerId,turn,x.weaponId??'primary']),source:get(x.attackerId),target:get(x.targetId)}));\n const flyers=flyerOrders.map(x=>({id:JSON.stringify(['combat-flyer',x.attackerId,turn,x.gun]),source:get(x.attackerId),target:get(x.targetId)}));"
+      }
+    ]
+  }
+]

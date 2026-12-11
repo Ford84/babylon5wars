@@ -1,3 +1,4 @@
+import {shadowRepairForbidden} from './shadow-stage1.mjs';
 import {selfRepairLockedSystems,isRepairLocked} from './repair-restoration.mjs';
 export {selfRepairLockedSystems} from './repair-restoration.mjs';
 import {hasVorlonRepairModifiers,vorlonRepairRate} from './vorlon-power.mjs';
@@ -11,6 +12,9 @@ const byId=hull=>new Map(hull.scs.systems.map(s=>[s.id,s]));
 const marked=(damage,s,hull)=>{const n=damage.tracks[s.id]?.marked;if(!integer(n)||n>systemDamageCapacity(hull,s))fail('Invalid damage track '+s.id);return n;};
 const repairSystems=hull=>hull.scs.systems.filter(s=>s.kind==='self-repair');
 const unavailable=new Set(['self-repair','structure-self-repair','fighter','shuttle','lifeboat','pilot']);
+// Box repair and critical repair are distinct: a damaged repair system cannot
+// restore its own physical boxes, but its rate-halving critical is repairable.
+const criticalUnavailable=new Set(['fighter','shuttle','lifeboat','pilot']);
 // Shadow diffuser criticals destroy a segment permanently (Kitchen Sink §§7.4.16,10.18.2.1).
 // The diffuser resolver, not repair orders, records this authoritative ID list.
 export function recordDiffuserSegmentLoss(damage,segmentId){
@@ -48,14 +52,14 @@ export function selfRepairBudget(hull,condition,systemId){
 }
 function eligible(hull,condition,s,repair){
  const d=condition.damage;
- if(unavailable.has(s.kind)||permanentSegmentLoss(condition,s.id)||s.kind==='structure'&&repair.limitedSelfRepair===true)return 0;
+ if(unavailable.has(s.kind)||shadowRepairForbidden(hull,s)||permanentSegmentLoss(condition,s.id)||s.kind==='structure'&&repair.limitedSelfRepair===true)return 0;
  if(lostSection(hull,condition,s.section))return 0;
  if(s.kind==='structure'&&marked(d,s,hull)===systemDamageCapacity(hull,s))return 0;
  return Math.min(marked(d,s,hull),condition.selfRepair?.eligible?.[s.id]??0);
 }
 function eligibleCritical(hull,condition,systems,hit,turn){
  const target=systems.get(hit.systemId);
- return target&&!unavailable.has(target.kind)&&!permanentSegmentLoss(condition,target.id)&&!lostSection(hull,condition,target.section)&&hit.turn<turn&&hit.completedTurn===undefined&&integer(hit.cost)&&integer(hit.paid)&&hit.paid<hit.cost;
+ return target&&!criticalUnavailable.has(target.kind)&&!shadowRepairForbidden(hull,target)&&!permanentSegmentLoss(condition,target.id)&&!lostSection(hull,condition,target.section)&&hit.turn<turn&&hit.completedTurn===undefined&&integer(hit.cost)&&integer(hit.paid)&&hit.paid<hit.cost;
 }
 export function selfRepairOptions(hull,condition,turn){
  if(condition.selfRepair?.turn!==turn||condition.selfRepair.committed||condition.damage.shipDestroyed)return [];

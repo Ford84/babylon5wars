@@ -1,3 +1,4 @@
+import {isShadowFighter} from './shadow-fighter-bombs.mjs';
 import {fighterFlightData,fighterFlightStatus} from './centauri-combat-data.mjs';
 import {selectFighterWeapon,recordFighterWeaponFire,fighterWeaponOrderSlots} from './fighter-weapons.mjs';
 import {bearingDegrees} from './weapon-targeting.mjs';
@@ -11,7 +12,7 @@ export function fighterDefensiveReserve(flight,turn,weaponId='primary'){
  const data=fighterFlightData(flight.flightType),weapon=selectFighterWeapon(data,flight,turn,weaponId);
  const rating=Object.hasOwn(weapon,'interceptRating')?weapon.interceptRating:-1;
  if(!Number.isInteger(rating)||rating>=0||weapon.weaponClass==='laser')throw new RangeError('Weapon cannot intercept');
- const groups=fighterFlightStatus(flight).activeSlots.flatMap(slot=>Array.from({length:weapon.linked?1:weapon.guns},(_,i)=>({id:JSON.stringify(['fighter-defence',flight.id,turn,slot,i+1,...(weapon.id==='tail'||weapon.id==='secondary'?[weapon.id]:[])]),slot,rating:rating*(weapon.linked?weapon.guns:1)})));
+ const groups=fighterFlightStatus(flight).activeSlots.flatMap(slot=>Array.from({length:weapon.linked?1:weapon.guns},(_,i)=>({id:JSON.stringify(['fighter-defence',flight.id,turn,slot,i+1,...(weapon.id==='tail'||weapon.id==='secondary'||isShadowFighter(data)&&weapon.id==='tertiary'?[weapon.id]:[])]),slot,rating:rating*(weapon.linked?weapon.guns:1)})));
  if(!groups.length)throw new RangeError('No surviving fighters');
  return {flightId:flight.id,turn,weaponId,groups,total:groups.reduce((n,g)=>n+g.rating,0)};
 }

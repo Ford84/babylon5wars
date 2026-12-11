@@ -1,3 +1,7 @@
+import {isFirstOneTechnology} from './first-one-technology.mjs';
+import {specialCondition} from './shadow-special-scenarios.mjs';
+import {phaseRestrictions} from './shadow-phasing.mjs';
+import {hasBioDrives,bioFreeThrust} from './shadow-stage1.mjs';
 import {diffuserCritical,recordIntegratedPilotDamage} from './shadow-equipment.mjs';
 import {specialistCondition,reconcileSpecialistDamage} from './specialist-combat-state.mjs';
 import {captureStructureRepairLoss} from './structure-self-repair.mjs';
@@ -19,7 +23,7 @@ import {enhancementCriticalModifier,criticalBonusBreakdown} from './ship-enhance
 import {arrayBarrelCritical,loseArrayBarrel} from './independent-guns.mjs';
 import {rollDie} from './dice.mjs';
 import {selfRepairCritical,selfRepairLockedSystems} from './self-repair.mjs';
-import {recordRepairableCritical} from './critical-repair.mjs';
+import {recordRepairableCritical,recordSpecialistDiffuserCritical} from './critical-repair.mjs';
 export {rollDie} from './dice.mjs';
 import {reactorDestroysHull,reactorOverloadAllowed,isLightCombatVessel} from './reactor-survival.mjs';
 import {engineSystem,sensorSystem} from './lcv-rules.mjs';
@@ -62,30 +66,37 @@ export function effectiveCondition(trial,turn){
  const engineShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  const multi=hasMultipleSensors(hull),sensorArrays=multi?sensorArrayStates(hull,trial,{destroyedSystems:destroyed,deactivated:trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated:[],crewBonus:crew.sensorStrength}):null;
  const sensorGlobalLoss=e.sensorLoss+(command?.sensorLoss??0)+havoc.sensors+harmLossForTurn(trial,turn)+(autonomous?2:0)+(hazardEffects.sensorLoss??0);
- return {destroyedSystems:destroyed,shipDestroyed,commandDisabled,powerOff,...(autonomous?{autonomous:true}:{}),...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
- freeThrust:isStarbase(hull)||isOrbitalSatellite(hull)||dead(engine?.id??'engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(autonomous?Math.floor(((engine?.iconValue??10)+crew.freeThrust)*.75):(engine?.iconValue??10)+crew.freeThrust)-e.engineLoss-havoc.thrust-specialist.freeThrustLoss),
+ const phasing=phaseRestrictions(d,turn),thrusterRatings=Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)||phasing.reserved.includes(id)?0:currentThrusterRating(effectiveThrusterRating(r,e.thrusters[id]),trial,turn)]));
+ const base={destroyedSystems:destroyed,shipDestroyed,...(phasing.mode||phasing.fireBlocked?{shadowPhase:phasing}:{}),...(hull.shadowEquipment?{shadowPilot:{pain:specialist.pain,wounds:specialist.wounds,penalty:-specialist.fireModifier,destroyed:specialist.shipDestroyed}}:{}),commandDisabled,powerOff,...(autonomous?{autonomous:true}:{}),...(trial.marineHavoc?.turn===turn?{marineHavoc:havoc}:{}),...(trial.capturedWeaponsLocked?{capturedWeaponsLocked:true}:{}) ,
+ freeThrust:hasBioDrives(hull)&&hull.shadowEquipment?(shipDestroyed||powerOff||commandDisabled?0:bioFreeThrust(thrusterRatings,specialist.freeThrustLoss+havoc.thrust)):isStarbase(hull)||isOrbitalSatellite(hull)||dead(engine?.id??'engine')||commandDisabled||powerOff||engineShort==='off'?0:Math.max(0,(autonomous?Math.floor(((engine?.iconValue??10)+crew.freeThrust)*.75):(engine?.iconValue??10)+crew.freeThrust)-e.engineLoss-havoc.thrust-specialist.freeThrustLoss),
  engineShort,
  sensorStrength:isStarbase(hull)?commandDisabled||powerOff?0:Math.max(0,baseSensorStrength(hull,trial,destroyed,trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated:[])+crew.sensorStrength-(command?.sensorLoss??0)-havoc.sensors-harmLossForTurn(trial,turn)):commandDisabled||powerOff?0:multi?sensorPool(sensorArrays,sensorGlobalLoss):dead(sensor?.id??'sensors')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.deactivated?.includes(sensor?.id??'sensors')?0:Math.max(0,hull.sensorStrength+crew.sensorStrength-sensorGlobalLoss),
  ...(multi?{sensorArrays,sensorGlobalLoss}:{}),
  reactorLoss,...(burst.permanentLoss||burst.brownout||burst.forced.length?{burstPower:burst}:{}),...(shockPowerLoss?{shockPowerLoss,shockReactorDrained}:{}),initiativeModifier:specialist.initiativeModifier-(trial.dimensionalArrivalPenalty?.turn===turn?trial.dimensionalArrivalPenalty.penalty:0)-(autonomous?2:0)-e.initiativeLoss-(e.majorInitiativeTurn===turn?2:0)-(command?.initiativeLoss??0)-(command?.majorPenalty??0)-havoc.initiative-(hazardEffects.initiativeLoss??0),
  ...(isOrbitalSatellite(hull)?{satelliteWeaponsLocked:satelliteWeaponsLocked(trial,turn),satelliteControlLost:!!trial.osatControlLost,satelliteControl:trial.satelliteControl??'open-space'}:{}),
- fireModifier:specialist.fireModifier-(isOrbitalSatellite(hull)&&trial.osatPivotTurn===turn?1:0)-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,
+ fireModifier:specialist.fireModifier+phasing.fireModifier-(isOrbitalSatellite(hull)&&trial.osatPivotTurn===turn?1:0)-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited||!!command?.offensiveLimited,ewLock:command?command.ewLock:e.ewLock?.turn===turn?e.ewLock:null,
- thrusterRatings:Object.fromEntries(Object.entries(hullThrusters(trial.libraryId)).map(([id,r])=>[id,dead(id)?0:currentThrusterRating(effectiveThrusterRating(r,e.thrusters[id]),trial,turn)])),
+ thrusterRatings,
  hangarCapacity:hasIndependentBays(hullProfile(trial.libraryId))?hangarBayStates(hullProfile(trial.libraryId),trial,{destroyedSystems:destroyed}).reduce((n,b)=>n+b.capacity,0):dead('hangar')?0:Math.max(0,(systems.find(system=>system.id==='hangar')?.boxes??0)-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
+ return specialCondition(trial,turn,base,isFirstOneTechnology(hull));
 }
 // Compatibility projection is derived exclusively from the canonical condition.
 // The existing movement reducer consumes this projection, never editable fields.
 export function projectTrial(trial,turn){
  const n=structuredClone(trial),h=hullProfile(n.libraryId);
- if(h?.shadowEquipment)reconcileSpecialistDamage(h,n.condition.damage,turn);
+ if(h?.shadowEquipment){
+  reconcileSpecialistDamage(h,n.condition.damage,turn);
+  const locked=new Set(selfRepairLockedSystems(n.condition));
+  for(const d of n.condition.damage.specialist.diffusers.systems){if(locked.has(d.id))d.repairLocked=true;else delete d.repairLocked;}
+ }
  if(isCapacitorHull(h)&&n.vorlonPower)n.vorlonPower=reconcileCapacitors(h,n.vorlonPower,n.condition);
  const c=effectiveCondition(n,turn);
  n.destroyedSystems=c.destroyedSystems;
  n.systemDamage=Object.fromEntries(Object.entries(n.condition.damage.tracks).filter(([,v])=>v.marked).map(([id,v])=>[id,v.marked]));
  n.thrusterDamageBoxes=Object.fromEntries(Object.keys(hullThrusters(trial.libraryId)).map(id=>[id,selfRepairLockedSystems(n.condition).includes(id)?systemDamageCapacity(h,hullSystems(trial.libraryId).find(s=>s.id===id)):n.condition.damage.tracks[id].marked]));
  n.thrusterCriticalEffects=n.condition.effects.thrusters;
- n.verifiedEngineThrustLoss=(isStarbase(hullProfile(n.libraryId))||isOrbitalSatellite(hullProfile(n.libraryId)))?0:(engineSystem(hullProfile(n.libraryId)||LIB)?.iconValue??10)+crewFor(hullProfile(n.libraryId)||LIB).freeThrust-c.freeThrust;n.verifiedReactorPowerLoss=c.reactorLoss;n.criticalDamageAdjudicated=true;
+ if(hasBioDrives(h)&&h.shadowEquipment)n.shadowFreeThrust=c.freeThrust;
+ n.verifiedEngineThrustLoss=hasBioDrives(h)&&h.shadowEquipment?0:(isStarbase(hullProfile(n.libraryId))||isOrbitalSatellite(hullProfile(n.libraryId)))?0:(engineSystem(hullProfile(n.libraryId)||LIB)?.iconValue??10)+crewFor(hullProfile(n.libraryId)||LIB).freeThrust-c.freeThrust;n.verifiedReactorPowerLoss=c.reactorLoss;n.criticalDamageAdjudicated=true;
  return n;
 }
 export function criticalChecksForShip(trial,turn){
@@ -107,6 +118,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,dif
    const critical=diffuserCritical(specialist.diffusers,{systemId:id,roll:m,destroySegments:diffuserSegments??[]});
    specialist.diffusers=critical.state;
    specialist.pilot=recordIntegratedPilotDamage(specialist.pilot,{turn,destroyedSegmentCapacity:critical.painDamage});
+   recordSpecialistDiffuserCritical(trial,n,hullProfile(n.libraryId),sys,turn);
    entry.effects=[...(diffuserSegments??[]).map(x=>'Destroyed '+x),...(critical.dischargeLoss?['Discharge Rating Reduced By '+critical.dischargeLoss]:[]),...(critical.capacityLoss?['Remaining Tendril Capacity Reduced By '+critical.capacityLoss]:[])];
    return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};
   }

@@ -1,0 +1,488 @@
+{
+  "status": "source-derived-artwork-draft",
+  "candidateOnly": true,
+  "sourceSha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+  "targetId": "centauri-kasta-v3-2e-wcr-2007",
+  "baseId": "centauri-kasta-v3-2e-wcr",
+  "year": 2007,
+  "points": 600,
+  "erase": [
+    {
+      "rect": [
+        157.248,
+        392.839,
+        177.998,
+        420.339
+      ],
+      "evidence": "Inactive source track weapon_1"
+    },
+    {
+      "rect": [
+        424.248,
+        392.839,
+        444.998,
+        420.339
+      ],
+      "evidence": "Inactive source track weapon_2"
+    },
+    {
+      "rect": [
+        125,
+        359,
+        185,
+        446
+      ],
+      "evidence": "Original retired weapon icon, arc and mount 1"
+    },
+    {
+      "rect": [
+        419,
+        359,
+        477,
+        446
+      ],
+      "evidence": "Original retired weapon icon, arc and mount 2"
+    },
+    {
+      "rect": [
+        213.6295,
+        158.1501,
+        320.7795,
+        234.5501
+      ],
+      "evidence": "Dated rating table applied to visible SCS systems"
+    },
+    {
+      "rect": [
+        507.75,
+        79.75,
+        598.69,
+        254.71
+      ],
+      "evidence": "Repack complete original weapon cards for active types"
+    },
+    {
+      "rect": [
+        41.4617,
+        209.19525,
+        101.7797,
+        216.9375
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        216,
+        91.677,
+        275.25595,
+        102
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        216,
+        101.677,
+        275.06696,
+        112
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        508.8986,
+        597.48829,
+        592.03856,
+        604.77031
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        508.8986,
+        604.23829,
+        581.9345,
+        611.52031
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        508.8986,
+        610.98829,
+        586.67443,
+        618.27031
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        508.8986,
+        617.73829,
+        589.04442,
+        625.02031
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        147,
+        344,
+        182,
+        359
+      ],
+      "evidence": "Stage 5 visual cleanup: retired symbol or inactive alternate bank"
+    },
+    {
+      "rect": [
+        419,
+        344,
+        454,
+        359
+      ],
+      "evidence": "Stage 5 visual cleanup: retired symbol or inactive alternate bank"
+    },
+    {
+      "rect": [
+        17.4,
+        616.56602,
+        104.1,
+        785.93398
+      ],
+      "evidence": "Stage 5 repack entire original recognition key"
+    },
+    {
+      "rect": [
+        508.79860229492186,
+        583.2155639648438,
+        553.1453369140625,
+        591.5578125
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        508.79860229492186,
+        590.6382934570313,
+        555.6464965820312,
+        598.1203125
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        508.79860229492186,
+        597.3882934570313,
+        592.1385620117187,
+        604.8703125
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        508.79860229492186,
+        604.1382934570313,
+        582.0344970703125,
+        611.6203125
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    }
+  ],
+  "copy": [
+    {
+      "source": [
+        507.75,
+        138.25,
+        598.69,
+        196.25
+      ],
+      "destination": [
+        507.75,
+        79.75,
+        598.69,
+        137.75
+      ],
+      "evidence": "Original active weapon card: light-particle-beam"
+    },
+    {
+      "source": [
+        507.75,
+        196.25,
+        598.69,
+        253.91
+      ],
+      "destination": [
+        507.75,
+        137.75,
+        598.69,
+        195.41
+      ],
+      "evidence": "Original active weapon card: assault-laser"
+    },
+    {
+      "source": [
+        18,
+        617.16602,
+        103.5,
+        730.826416015625
+      ],
+      "destination": [
+        18,
+        617.16602,
+        103.5,
+        730.826416015625
+      ],
+      "evidence": "Source recognition heading and all system icons"
+    },
+    {
+      "source": [
+        18,
+        749.5560913085938,
+        103.5,
+        767.0560913085938
+      ],
+      "destination": [
+        18,
+        730.826416015625,
+        103.5,
+        748.326416015625
+      ],
+      "evidence": "Original active recognition row: Assault Laser"
+    },
+    {
+      "source": [
+        18,
+        767.0560913085938,
+        103.5,
+        785.33398
+      ],
+      "destination": [
+        18,
+        748.326416015625,
+        103.5,
+        766.6043047070311
+      ],
+      "evidence": "Original active recognition row: Lt Particle Beam"
+    }
+  ],
+  "labels": [
+    {
+      "text": "5",
+      "x": [
+        295.99813
+      ],
+      "y": 396.03,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: forward_structure",
+      "rect": [
+        294.75,
+        386.83,
+        304.75,
+        398.83
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "3",
+      "x": [
+        296.49813
+      ],
+      "y": 665.45,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_centre_thrust",
+      "rect": [
+        295.25,
+        656.25,
+        305.25,
+        668.25
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "8",
+      "x": [
+        349.7485
+      ],
+      "y": 434.7,
+      "size": 9,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated sensor table",
+      "rect": [
+        348.25,
+        427.7,
+        357.25,
+        436.2
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "Assault Laser",
+      "x": [
+        41.4617,
+        45.2552,
+        48.06995,
+        50.8847,
+        53.9762,
+        57.3512,
+        59.0387,
+        60.86795,
+        62.6972,
+        65.93045,
+        69.02195,
+        71.8367,
+        74.78645
+      ],
+      "y": 215.25,
+      "size": 6.75,
+      "font": "City",
+      "evidence": "Source positioned field/label: 6-8:\t Imperial/Assault Laser",
+      "rect": [
+        41.461700439453125,
+        209.19525146484375,
+        101.77970123291016,
+        216.9375
+      ]
+    },
+    {
+      "text": "In Service: 2007",
+      "x": [
+        216,
+        218.439,
+        222.939,
+        225.378,
+        230.067,
+        234,
+        237.375,
+        241.308,
+        243.558,
+        247.311,
+        251.244,
+        253.305,
+        255.744,
+        260.622,
+        265.5,
+        270.378
+      ],
+      "y": 99.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Source positioned field/label: In Service: 1973",
+      "rect": [
+        216,
+        91.677001953125,
+        275.2559509277344,
+        102
+      ]
+    },
+    {
+      "text": "Point Value: 600",
+      "x": [
+        216,
+        220.5,
+        224.622,
+        226.872,
+        231.372,
+        233.811,
+        236.25,
+        241.128,
+        245.25,
+        247.5,
+        252,
+        255.933,
+        257.994,
+        260.433,
+        265.311,
+        270.189
+      ],
+      "y": 109.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Source positioned field/label: Point Value: 575",
+      "rect": [
+        216,
+        101.677001953125,
+        275.06695556640625,
+        112
+      ]
+    }
+  ],
+  "hullRestoreRegions": [
+    [
+      157.248,
+      392.839,
+      177.998,
+      420.339
+    ],
+    [
+      424.248,
+      392.839,
+      444.998,
+      420.339
+    ],
+    [
+      125,
+      359,
+      185,
+      446
+    ],
+    [
+      419,
+      359,
+      477,
+      446
+    ],
+    [
+      147,
+      344,
+      182,
+      359
+    ],
+    [
+      419,
+      344,
+      454,
+      359
+    ]
+  ],
+  "hullSourcePaths": [
+    {
+      "index": 7,
+      "dSha256": "76b966a3cb2982c702a5816bacefa734812a2dbeb0c89cd566a285ce59c7e225"
+    },
+    {
+      "index": 8,
+      "dSha256": "76b966a3cb2982c702a5816bacefa734812a2dbeb0c89cd566a285ce59c7e225"
+    }
+  ],
+  "activeCells": 422,
+  "inactiveCellsCovered": 16,
+  "retiredSymbolCandidates": [
+    1,
+    2
+  ],
+  "warnings": [],
+  "registrationAllowed": false,
+  "fontStatus": "Original embedded source outlines plus 3 game glyphs; no substitute fonts; exact game font/version comparison still required",
+  "stage5FrameLines": [
+    [
+      18,
+      617.16602,
+      103.5,
+      766.6043047070311
+    ]
+  ],
+  "stage5RestoreSectionLabels": true,
+  "stage5VisualFixes": [
+    "Stage 5 visual cleanup: retired symbol or inactive alternate bank",
+    "Stage 5 visual cleanup: retired symbol or inactive alternate bank",
+    "Stage 5 repack entire original recognition key",
+    "Recognition key packed and closed",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction"
+  ],
+  "stage5WithheldRegions": []
+}

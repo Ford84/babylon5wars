@@ -1,6 +1,9 @@
 import {surfaceLaunchOptions} from './terrain-surface.mjs';
 import {resolveWhirlpoolDrift} from './battle-hyperspace-whirlpool.mjs';
 import {moveBattleWaveforms} from './battle-hyperspace-waveforms.mjs';
+import {shadowBombLaunchOptions} from './shadow-fighter-bomb-battle.mjs';
+import {vortexDisruptorOptions} from './shadow-vortex-battle.mjs';
+import {shadowHalfOptions} from './shadow-phase-battle.mjs';
 import {isPlanetCrackerHull} from './planet-cracker-beam.mjs';
 import {planetCrackerAvailable} from './planet-cracker-battle.mjs';
 import {fighterAdaptiveOptionsForOwner} from './fighter-advanced-defences.mjs';
@@ -91,7 +94,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
    // hangar barrier, even if it has no usable hangar. Hidden servicing or
    // losses must not cause a distinguishable automatic readiness change.
    if(s.cssInteractiveResearch===2){if(members(s).every(p=>s.locks[p])){completeTurn(s);return true;}return false;}
-   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){const o=hangarOptions(s,ship);if(!surfaceLaunchOptions(s,ship.owner_id).length&&!o.autonomousShuttleOperation&&!o.lossRequired&&!o.rejoinFlights?.length&&(!o.available||!o.aboard.length&&!o.recover.length&&!o.fighterAboard.length&&!o.tractorRecover?.length&&!o.fighterSupport.recover.length&&!o.fighterSupport.ammo.length&&!o.fighterSupport.pilots.length&&!o.fighterSupport.combine.length)){if(!o.available){interruptHangarOperations(s,ship);interruptFighterHangar(s,ship);}markShip(s,ship);changed=true;}}
+   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id])){const o=hangarOptions(s,ship);if(!surfaceLaunchOptions(s,ship.owner_id).length&&!o.shadowRecovery?.length&&!o.autonomousShuttleOperation&&!o.lossRequired&&!o.rejoinFlights?.length&&(!o.available||!o.aboard.length&&!o.recover.length&&!o.fighterAboard.length&&!o.tractorRecover?.length&&!o.fighterSupport.recover.length&&!o.fighterSupport.ammo.length&&!o.fighterSupport.pilots.length&&!o.fighterSupport.combine.length)){if(!o.available){interruptHangarOperations(s,ship);interruptFighterHangar(s,ship);}markShip(s,ship);changed=true;}}
    if(members(s).every(p=>s.locks[p])){completeTurn(s);changed=true;}
 
   return changed;
@@ -122,7 +125,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
   const {members,requiredActors,beginFighterOrders}=context;
    const actor=requiredActors(s)[0],ship=s.operations?currentMover(s):s.ships.find(x=>x.owner_id===actor);
    if(ship&&sourceGrapple(s,ship.id)&&!grappleTransferOptions({...s,grappleMoverId:ship.id},ship.owner_id).some(o=>o.canDeliver||o.recover.length)){s.unitLocks[ship.id]=true;changed=true;}
-   else if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&!(ship.owner_id!==s.passivePlayerId&&requiresFinalMovementDecision(ship,s.turn))&&!hasMovementOptions(ship,s.turn,s.mapPreset)&&!hangarGrappleOptions(s,ship).length){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
+   else if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&!(ship.owner_id!==s.passivePlayerId&&requiresFinalMovementDecision(ship,s.turn))&&!hasMovementOptions(ship,s.turn,s.mapPreset)&&shadowHalfOptions(s,ship).length<2&&!hangarGrappleOptions(s,ship).length){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
    if(s.operations?!currentMover(s):members(s).every(p=>s.locks[p])){resolveWhirlpoolDrift(s,'after',die);moveBattleWaveforms(s,die);if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&context.checkVictory(s))return true;beginFighterOrders(s);changed=true;}
 
   return changed;
@@ -136,6 +139,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
     const enemies=ships.filter(x=>x.owner_id!==ship.owner_id&&(['shuttle','fighter-flight'].includes(x.kind)||live(x,s.turn)));
     const hull=hullProfile(trial(ship).libraryId);
     const any=isPlanetCrackerHull(hull)?planetCrackerAvailable(s,ship):hull.powerModel==='capacitor'?modernFireAvailable(ship,s.turn):hull.weaponMounts.some(m=>{
+     if(m.weaponId==='vortex-disruptor')return vortexDisruptorOptions(s,ship).some(o=>o.mountId===m.id);
      if(ballisticProfile(m.weaponId)||['gravity-net','pulsar-mine'].includes(m.weaponId))return false;
      const w=hull.weapons.find(w=>w.id===m.weaponId),a=trial(ship).advancedSystems?.sustained?.[m.id];
      const ordinary=Array.from({length:independentGunCount(m.weaponId)},(_,i)=>i+1).some(gun=>weaponReadiness({trial:trial(ship),mountId:m.id,turn:s.turn,gun,rateOfFireTurns:w.firingOptions.length>1?Math.min(...w.firingOptions.map(o=>o.turns)):null}).ready)&&enemies.some(enemy=>__arc({shooter:ship,target:enemy,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[enemy.id]??null}).allowed);
@@ -144,7 +148,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
      return enemies.some(enemy=>{try{return advancedFireReadiness({weapon:w,trial:trial(ship),mountId:m.id,turn:s.turn,order:{mode:'Sustained'},conditions:verifiedSustainedConditions({source:ship,target:enemy,mount:m,turn:s.turn})}).ready;}catch{return false;}});
     });
     const ballisticChoice=(s.ballisticSalvos??[]).some(a=>a.sourceId===ship.id&&!a.cancelled&&!a.resolved)||incomingBallisticShips(s,ships,ship.owner_id).some(a=>hull.weaponMounts.some(m=>hull.weapons.find(w=>w.id===m.weaponId)?.intercept<0));
-    if(!any&&!ballisticChoice){s.declarations.push({playerId:ship.owner_id,fire:{shots:[]}});markShip(s,ship);record(s,'fire_automatic',{shipId:ship.id,reason:'No Legal Weapon Fire'});changed=true;}
+    if(!any&&!ballisticChoice&&!(shadowBombLaunchOptions(s,ship)?.maximum>0)){s.declarations.push({playerId:ship.owner_id,fire:{shots:[]}});markShip(s,ship);record(s,'fire_automatic',{shipId:ship.id,reason:'No Legal Weapon Fire'});changed=true;}
    }
    if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});changed=true;}
 

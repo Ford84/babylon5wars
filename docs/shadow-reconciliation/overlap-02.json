@@ -1,0 +1,29 @@
+[
+  {
+    "path": "shared/ballistic-ship-impact.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/ballistic-ship-tier.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/battle-command-combat.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/battle-command-movement.mjs",
+    "conflicts": []
+  },
+  {
+    "path": "shared/battle-command-operations.mjs",
+    "conflicts": [
+      {
+        "line": 24,
+        "base": "  const start=s.journal.length;applyHangar(s,ship,command);revealForObservedHangar(s,ship,s.journal.slice(start),hullProfile);lock();if(members(s).every(p=>s.locks[p]))completeTurn(s);",
+        "main": "  const start=s.journal.length;applyHangar(s,ship,command);launchSurfaceCraft(s,playerId,command.terrainLaunchIds??[]);revealForObservedHangar(s,ship,s.journal.slice(start),hullProfile);lock();if(members(s).every(p=>s.locks[p]))completeTurn(s);",
+        "shadow": "  const start=s.journal.length;if(hasFighterBombCarrier(hullProfile(t.libraryId)))applyShadowFighterRecovery(s,ship,command,die);else{if(command.shadowRecover!==undefined)fail('Not a Fighter Bomb carrier');applyHangar(s,ship,command);}revealForObservedHangar(s,ship,s.journal.slice(start),hullProfile);lock();if(members(s).every(p=>s.locks[p]))completeTurn(s);"
+      }
+    ]
+  }
+]

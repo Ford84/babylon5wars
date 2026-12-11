@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {createTerrainModelLayer,centreModel,createPlanetAnimation} from '../src/terrain-model-layer.js';
+import {MAP_PRESETS} from '../shared/battle-setup.mjs';
+import {newTerrainZone} from '../shared/terrain-editor.mjs';
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+function source(){
+ const root=new THREE.Group(),globe=new THREE.Mesh(new THREE.SphereGeometry(1,8,4),new THREE.MeshBasicMaterial());
+ globe.name='planet';root.add(globe);
+ root.animations=[new THREE.AnimationClip('Spin',2,[new THREE.NumberKeyframeTrack('planet.rotation[y]',[0,2],[0,Math.PI*2])])];
+ return root;
+}
+function fixture(acquire){
+ const scene=new THREE.Scene(),host={dataset:{}},frames=new Map();let sequence=0,renders=0;
+ const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>true});
+ return {scene,host,frames,layer,step(time){const tasks=[...frames.values()];frames.clear();for(const task of tasks)task(time);},renders:()=>renders};
+}
+test('planet clones animate independently; centring wrapper does not overwrite animated content transforms',()=>{
+ const original=source();original.position.set(4,0,0);
+ const a=centreModel(original,10),b=centreModel(original,10);
+ const bounds=new THREE.Box3().setFromObject(a.outer);
+ assert.ok(bounds.getCenter(new THREE.Vector3()).length()<1e-6);
+ assert.ok(Math.abs(bounds.getSize(new THREE.Vector3()).x-10)<1e-6);
+ const spin=createPlanetAnimation(original,a.content,360);
+ spin.update(90);
+ assert.ok(Math.abs(a.content.getObjectByName('planet').rotation.y-Math.PI/2)<1e-6);
+ assert.equal(b.content.getObjectByName('planet').rotation.y,0);
+ assert.equal(original.getObjectByName('planet').rotation.y,0);
+ spin.dispose();
+});
+test('terrain high quality requests actual high URL and animates only while terrain exists',async()=>{
+ const urls=[],released=[];
+ const f=fixture(model=>{urls.push(model.url);return {ready:Promise.resolve(source()),release(){released.push(model.url);}};});
+ const planet=newTerrainZone('planet',[],MAP_PRESETS.standard);
+ f.layer.update([planet]);await settle();
+ assert.match(urls[0],/\/high\//);
+ assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
+ assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[0]}]);
+ const animations=JSON.parse(f.host.dataset.terrainPlanetAnimations);
+ assert.deepEqual(animations,[{id:planet.id,modelId:planet.modelId,periodSeconds:360,sourceDurationSeconds:2,timeScale:2/360}]);
+ f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([planet],'standard');await settle();
+ assert.equal(f.host.dataset.terrainPlanetQuality,'standard');assert.equal(f.host.dataset.terrainStandardPlanetsLoaded,'1');
+ assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[1]}]);
+ assert.equal(urls.length,2);assert.equal(released.length,1);
+ f.layer.update([]);assert.equal(f.frames.size,0);assert.equal(released.length,2);
+ f.layer.dispose();assert.equal(f.scene.children.length,0);
+});
+test('high failure uses standard; two failures leave the proxy, and stale loads cannot replace it',async()=>{
+ let mode='fallback';const urls=[],released=[];
+ const f=fixture(model=>{urls.push(model.url);return {ready:mode==='fail'||model.quality==='high'?Promise.reject(Error('missing')):Promise.resolve(source()),release(){released.push(model.url);}};});
+ const planet=newTerrainZone('planet',[],MAP_PRESETS.standard);
+ f.layer.update([planet]);await settle();
+ assert.equal(f.host.dataset.terrainPlanetFallbacks,'1');assert.equal(f.host.dataset.terrainStandardPlanetsLoaded,'1');
+ assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[1]}]);assert.equal(f.host.dataset.terrainModelsUnavailable,'0');assert.equal(released.length,1);
+ mode='fail';f.layer.update([]);f.layer.update([planet]);await settle();
+ assert.equal(f.host.dataset.terrainModelsUnavailable,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');assert.equal(f.scene.children[0].children.length,1);assert.equal(f.frames.size,0);
+ f.layer.dispose();
+ let resolve;let count=0;
+ const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){count++;}}));
+ stale.layer.update([planet]);stale.layer.update([]);resolve(source());await settle();
+ assert.equal(stale.scene.children[0].children.length,0);assert.equal(count,1);assert.equal(stale.frames.size,0);stale.layer.dispose();
+});
+
+const expectedPeriods=Object.freeze({
+ 'planet-continental':360,'planet-gas-giant':240,'planet-frozen':480,
+ 'planet-lava':300,'planet-barren':480,'planet-smac':360
+});
+test('all six planets rotate at their approved periods through the real terrain layer',async()=>{
+ for(const [modelId,period] of Object.entries(expectedPeriods)){
+  const f=fixture(()=>({ready:Promise.resolve(source()),release(){}}));
+  const planet={...newTerrainZone('planet',[],MAP_PRESETS.standard),modelId};
+  // Test both quality choices, using a non-five-second synthetic source to
+  // prove that the actual source duration is used rather than a fixed factor.
+  for(const quality of ['high','standard']){
+   f.layer.update([planet],quality);await settle();
+   const [row]=JSON.parse(f.host.dataset.terrainPlanetAnimations);
+   assert.equal(row.periodSeconds,period,modelId);
+   assert.equal(row.sourceDurationSeconds,2,modelId);
+   assert.equal(row.timeScale,2/period,modelId);
+   for(let i=0;i<=25;i++)f.step(i*40);
+   const actual=f.scene.getObjectByName('planet').rotation.y;
+   assert.ok(Math.abs(actual-2*Math.PI/period)<1e-6,modelId+' '+quality+' '+actual);
+  }
+  f.layer.update([]);
+  assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAnimations),[]);
+  f.layer.dispose();
+ }
+});
+test('five-second planet and cloud tracks retain their relative motion at the slower rate',()=>{
+ const original=source(),clouds=new THREE.Object3D();clouds.name='clouds';original.add(clouds);
+ original.animations=[new THREE.AnimationClip('Orbit',5,[
+  new THREE.NumberKeyframeTrack('planet.rotation[y]',[0,5],[0,Math.PI*2]),
+  new THREE.NumberKeyframeTrack('clouds.rotation[y]',[0,5],[0,Math.PI*4])
+ ])];
+ const {content}=centreModel(original,10),spin=createPlanetAnimation(original,content,360);
+ assert.equal(spin.timeScale,5/360);spin.update(90);
+ assert.ok(Math.abs(content.getObjectByName('planet').rotation.y-Math.PI/2)<1e-6);
+ assert.ok(Math.abs(content.getObjectByName('clouds').rotation.y-Math.PI)<1e-6);
+ spin.update(270);
+ assert.ok(Math.abs(content.getObjectByName('planet').rotation.y)<1e-6);
+ assert.ok(Math.abs(content.getObjectByName('clouds').rotation.y)<1e-6);
+ spin.dispose();
+ assert.equal(original.animations[0].duration,5);
+ assert.equal(original.getObjectByName('planet').rotation.y,0);
+});

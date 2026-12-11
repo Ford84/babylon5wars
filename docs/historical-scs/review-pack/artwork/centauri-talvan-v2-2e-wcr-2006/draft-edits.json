@@ -1,0 +1,928 @@
+{
+  "status": "source-derived-artwork-draft",
+  "candidateOnly": true,
+  "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+  "targetId": "centauri-talvan-v2-2e-wcr-2006",
+  "baseId": "centauri-talvan-v2-2e-wcr",
+  "year": 2006,
+  "points": 675,
+  "erase": [
+    {
+      "rect": [
+        289.248,
+        206.839,
+        309.998,
+        234.339
+      ],
+      "evidence": "Inactive source track weapon_1"
+    },
+    {
+      "rect": [
+        154.313,
+        450.083,
+        175.063,
+        464.082
+      ],
+      "evidence": "Inactive source track weapon_4"
+    },
+    {
+      "rect": [
+        425.313,
+        450.083,
+        446.063,
+        464.082
+      ],
+      "evidence": "Inactive source track weapon_5"
+    },
+    {
+      "rect": [
+        244.508,
+        229.319,
+        257.918,
+        249.183
+      ],
+      "evidence": "Inactive source track weapon_6"
+    },
+    {
+      "rect": [
+        343.508,
+        229.319,
+        356.918,
+        249.183
+      ],
+      "evidence": "Inactive source track weapon_7"
+    },
+    {
+      "rect": [
+        231.508,
+        314.319,
+        244.918,
+        334.183
+      ],
+      "evidence": "Inactive source track weapon_8"
+    },
+    {
+      "rect": [
+        355.508,
+        314.319,
+        368.918,
+        334.183
+      ],
+      "evidence": "Inactive source track weapon_9"
+    },
+    {
+      "rect": [
+        278,
+        185,
+        322,
+        259
+      ],
+      "evidence": "Original retired weapon icon, arc and mount 1"
+    },
+    {
+      "rect": [
+        137,
+        420,
+        190,
+        493
+      ],
+      "evidence": "Original retired weapon icon, arc and mount 4"
+    },
+    {
+      "rect": [
+        410,
+        420,
+        465,
+        493
+      ],
+      "evidence": "Original retired weapon icon, arc and mount 5"
+    },
+    {
+      "rect": [
+        228,
+        196,
+        270,
+        275
+      ],
+      "evidence": "Original retired weapon icon, arc and mount 6"
+    },
+    {
+      "rect": [
+        329,
+        196,
+        373,
+        275
+      ],
+      "evidence": "Original retired weapon icon, arc and mount 7"
+    },
+    {
+      "rect": [
+        215,
+        283,
+        263,
+        359
+      ],
+      "evidence": "Original retired weapon icon, arc and mount 8"
+    },
+    {
+      "rect": [
+        338,
+        283,
+        386,
+        359
+      ],
+      "evidence": "Original retired weapon icon, arc and mount 9"
+    },
+    {
+      "rect": [
+        381.3,
+        158.30006,
+        498.45,
+        226.70006
+      ],
+      "evidence": "Dated rating table applied to visible SCS systems"
+    },
+    {
+      "rect": [
+        507.75,
+        79.75,
+        598.69,
+        430.71
+      ],
+      "evidence": "Repack complete original weapon cards for active types"
+    },
+    {
+      "rect": [
+        41.4617,
+        163.44525,
+        101.7797,
+        171.1875
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        41.455,
+        215.94525,
+        100.234,
+        223.6875
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        216,
+        91.677,
+        275.25595,
+        102
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        216,
+        101.677,
+        275.06696,
+        112
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        497.19264,
+        611.99531,
+        597.57354,
+        620.13756
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        497.19264,
+        618.74531,
+        586.90178,
+        626.88756
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        497.19264,
+        625.49531,
+        590.96526,
+        633.63756
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        497.19264,
+        632.24531,
+        573.67858,
+        640.38756
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        497.19264,
+        638.99531,
+        590.96526,
+        647.13756
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        497.19264,
+        645.74531,
+        580.99559,
+        653.88756
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        396.19264,
+        657.99531,
+        467.95354,
+        666.13756
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        469.38282,
+        658.65004,
+        481.17681,
+        665.80004
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        403.50966,
+        665.40004,
+        445.25341,
+        672.55004
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        396.19264,
+        671.49531,
+        487.19109,
+        679.63756
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        403.50966,
+        678.90004,
+        478.30815,
+        686.05004
+      ],
+      "evidence": "Historical instruction applied; retain source weapon diagram"
+    },
+    {
+      "rect": [
+        282,
+        171,
+        318,
+        185
+      ],
+      "evidence": "Stage 5 visual cleanup: retired symbol or inactive alternate bank"
+    },
+    {
+      "rect": [
+        124,
+        410,
+        137,
+        450
+      ],
+      "evidence": "Stage 5 visual cleanup: retired symbol or inactive alternate bank"
+    },
+    {
+      "rect": [
+        465,
+        410,
+        478,
+        450
+      ],
+      "evidence": "Stage 5 visual cleanup: retired symbol or inactive alternate bank"
+    },
+    {
+      "rect": [
+        124,
+        450,
+        137,
+        480
+      ],
+      "evidence": "Stage 5 visual cleanup: retired symbol or inactive alternate bank"
+    },
+    {
+      "rect": [
+        465,
+        450,
+        478,
+        480
+      ],
+      "evidence": "Stage 5 visual cleanup: retired symbol or inactive alternate bank"
+    },
+    {
+      "rect": [
+        17.4,
+        566.56602,
+        104.1,
+        785.93398
+      ],
+      "evidence": "Stage 5 repack entire original recognition key"
+    },
+    {
+      "rect": [
+        497.09263916015624,
+        605.1453125,
+        541.4393432617187,
+        613.4875610351562
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        497.09263916015624,
+        611.8953125,
+        597.67353515625,
+        620.2375610351562
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        497.09263916015624,
+        618.6453125,
+        587.0017822265625,
+        626.9875610351562
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        497.09263916015624,
+        625.3953125,
+        591.0652587890625,
+        633.7375610351562
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        497.09263916015624,
+        638.8953125,
+        591.0652587890625,
+        647.2375610351562
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        396.09263916015624,
+        651.1453125,
+        440.43934326171876,
+        659.4875610351562
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        396.09263916015624,
+        657.8953125,
+        481.276806640625,
+        666.2375610351562
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        396.09263916015624,
+        671.3953125,
+        487.2910888671875,
+        679.7375610351562
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        396.09263916015624,
+        678.1453125,
+        478.408154296875,
+        686.4875610351562
+      ],
+      "evidence": "Stage 5 remove applied historical instruction"
+    },
+    {
+      "rect": [
+        282,
+        166,
+        318,
+        171
+      ],
+      "evidence": "Stage 6: Original PDF drawing 685: retired weapon 1 arc begins at y168.0006; extend original y171 erase boundary to y166, above intact hull."
+    }
+  ],
+  "copy": [
+    {
+      "source": [
+        507.75,
+        196.25,
+        598.69,
+        254.25
+      ],
+      "destination": [
+        507.75,
+        79.75,
+        598.69,
+        137.75
+      ],
+      "evidence": "Original active weapon card: heavy-plasma-cannon"
+    },
+    {
+      "source": [
+        507.75,
+        312.75,
+        598.69,
+        371.41
+      ],
+      "destination": [
+        507.75,
+        137.75,
+        598.69,
+        196.41000000000003
+      ],
+      "evidence": "Original active weapon card: light-particle-beam"
+    },
+    {
+      "source": [
+        507.75,
+        371.41,
+        598.69,
+        429.91
+      ],
+      "destination": [
+        507.75,
+        196.41000000000003,
+        598.69,
+        254.91000000000003
+      ],
+      "evidence": "Original active weapon card: assault-laser"
+    },
+    {
+      "source": [
+        18,
+        567.16602,
+        103.5,
+        679.826416015625
+      ],
+      "destination": [
+        18,
+        567.16602,
+        103.5,
+        679.826416015625
+      ],
+      "evidence": "Source recognition heading and all system icons"
+    },
+    {
+      "source": [
+        18,
+        713.5560913085938,
+        103.5,
+        729.6878356933594
+      ],
+      "destination": [
+        18,
+        679.826416015625,
+        103.5,
+        695.9581604003906
+      ],
+      "evidence": "Original active recognition row: Assault Laser"
+    },
+    {
+      "source": [
+        18,
+        729.6878356933594,
+        103.5,
+        747.2459106445312
+      ],
+      "destination": [
+        18,
+        695.9581604003906,
+        103.5,
+        713.5162353515625
+      ],
+      "evidence": "Original active recognition row: Hvy Plasma Cannon"
+    },
+    {
+      "source": [
+        18,
+        765.5560913085938,
+        103.5,
+        785.33398
+      ],
+      "destination": [
+        18,
+        713.5162353515625,
+        103.5,
+        733.2941240429686
+      ],
+      "evidence": "Original active recognition row: Lt Particle Beam"
+    }
+  ],
+  "labels": [
+    {
+      "text": "5",
+      "x": [
+        295.99813
+      ],
+      "y": 336.95,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: forward_structure",
+      "rect": [
+        294.75,
+        327.75,
+        304.75,
+        339.75
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "8",
+      "x": [
+        354.7485
+      ],
+      "y": 453.7,
+      "size": 9,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated sensor table",
+      "rect": [
+        353.25,
+        446.7,
+        362.25,
+        455.2
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "Assault Laser",
+      "x": [
+        41.4617,
+        45.2552,
+        48.06995,
+        50.8847,
+        53.9762,
+        57.3512,
+        59.0387,
+        60.86795,
+        62.6972,
+        65.93045,
+        69.02195,
+        71.8367,
+        74.78645
+      ],
+      "y": 169.5,
+      "size": 6.75,
+      "font": "City",
+      "evidence": "Source positioned field/label: 4-5:\t Imperial/Assault Laser",
+      "rect": [
+        41.461700439453125,
+        163.44525146484375,
+        101.77970123291016,
+        171.1875
+      ]
+    },
+    {
+      "text": "Assault Laser",
+      "x": [
+        41.455,
+        45.2485,
+        48.06325,
+        50.878,
+        53.9695,
+        57.3445,
+        59.032,
+        60.86125,
+        62.6905,
+        65.92375,
+        69.01525,
+        71.83,
+        74.77975
+      ],
+      "y": 222,
+      "size": 6.75,
+      "font": "City",
+      "evidence": "Source positioned field/label: 7-9:\t Tactical/Assault Laser",
+      "rect": [
+        41.45499801635742,
+        215.94525146484375,
+        100.23400115966797,
+        223.6875
+      ]
+    },
+    {
+      "text": "In Service: 2006",
+      "x": [
+        216,
+        218.439,
+        222.939,
+        225.378,
+        230.067,
+        234,
+        237.375,
+        241.308,
+        243.558,
+        247.311,
+        251.244,
+        253.305,
+        255.744,
+        260.622,
+        265.5,
+        270.378
+      ],
+      "y": 99.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Source positioned field/label: In Service: 1860",
+      "rect": [
+        216,
+        91.677001953125,
+        275.2559509277344,
+        102
+      ]
+    },
+    {
+      "text": "Point Value: 675",
+      "x": [
+        216,
+        220.5,
+        224.622,
+        226.872,
+        231.372,
+        233.811,
+        236.25,
+        241.128,
+        245.25,
+        247.5,
+        252,
+        255.933,
+        257.994,
+        260.433,
+        265.311,
+        270.189
+      ],
+      "y": 109.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Source positioned field/label: Point Value: 600",
+      "rect": [
+        216,
+        101.677001953125,
+        275.06695556640625,
+        112
+      ]
+    }
+  ],
+  "hullRestoreRegions": [
+    [
+      289.248,
+      206.839,
+      309.998,
+      234.339
+    ],
+    [
+      154.313,
+      450.083,
+      175.063,
+      464.082
+    ],
+    [
+      425.313,
+      450.083,
+      446.063,
+      464.082
+    ],
+    [
+      244.508,
+      229.319,
+      257.918,
+      249.183
+    ],
+    [
+      343.508,
+      229.319,
+      356.918,
+      249.183
+    ],
+    [
+      231.508,
+      314.319,
+      244.918,
+      334.183
+    ],
+    [
+      355.508,
+      314.319,
+      368.918,
+      334.183
+    ],
+    [
+      278,
+      185,
+      322,
+      259
+    ],
+    [
+      137,
+      420,
+      190,
+      493
+    ],
+    [
+      410,
+      420,
+      465,
+      493
+    ],
+    [
+      228,
+      196,
+      270,
+      275
+    ],
+    [
+      329,
+      196,
+      373,
+      275
+    ],
+    [
+      215,
+      283,
+      263,
+      359
+    ],
+    [
+      338,
+      283,
+      386,
+      359
+    ],
+    [
+      282,
+      171,
+      318,
+      185
+    ],
+    [
+      124,
+      410,
+      137,
+      450
+    ],
+    [
+      465,
+      410,
+      478,
+      450
+    ],
+    [
+      124,
+      450,
+      137,
+      480
+    ],
+    [
+      465,
+      450,
+      478,
+      480
+    ],
+    [
+      282,
+      166,
+      318,
+      171
+    ]
+  ],
+  "hullSourcePaths": [
+    {
+      "index": 4,
+      "dSha256": "00d2290c59e53a411355d622924232ff1635ce52b6564cb0df7b574a493bda0a"
+    },
+    {
+      "index": 5,
+      "dSha256": "00d2290c59e53a411355d622924232ff1635ce52b6564cb0df7b574a493bda0a"
+    }
+  ],
+  "activeCells": 470,
+  "inactiveCellsCovered": 42,
+  "retiredSymbolCandidates": [
+    1,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "warnings": [],
+  "registrationAllowed": false,
+  "fontStatus": "Original embedded source outlines plus 3 game glyphs; no substitute fonts; exact game font/version comparison still required",
+  "stage5FrameLines": [
+    [
+      18,
+      567.16602,
+      103.5,
+      733.2941240429686
+    ]
+  ],
+  "stage5RestoreSectionLabels": true,
+  "stage5VisualFixes": [
+    "Stage 5 visual cleanup: retired symbol or inactive alternate bank",
+    "Stage 5 visual cleanup: retired symbol or inactive alternate bank",
+    "Stage 5 visual cleanup: retired symbol or inactive alternate bank",
+    "Stage 5 visual cleanup: retired symbol or inactive alternate bank",
+    "Stage 5 visual cleanup: retired symbol or inactive alternate bank",
+    "Stage 5 repack entire original recognition key",
+    "Recognition key packed and closed",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction",
+    "Stage 5 remove applied historical instruction"
+  ],
+  "stage5WithheldRegions": [],
+  "stage6Cleanup": {
+    "sourcePdfSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+    "priorVerifiedCommit": "7fc0813ded789d6577201053e8bab707a0faeb98",
+    "regions": [
+      {
+        "rect": [
+          282,
+          166,
+          318,
+          171
+        ],
+        "evidence": "Original PDF drawing 685: retired weapon 1 arc begins at y168.0006; extend original y171 erase boundary to y166, above intact hull.",
+        "restore": true
+      }
+    ],
+    "pixelChecks": [
+      {
+        "label": "retired forward arc",
+        "rect": [
+          292,
+          167,
+          308,
+          172
+        ],
+        "rgb": [
+          255,
+          255,
+          255
+        ],
+        "stage5DeviantPixels": {
+          "live": 113,
+          "static": 113
+        }
+      }
+    ],
+    "activeCellOverlap": 0,
+    "clipProof": {
+      "editable": {
+        "base": {
+          "changedArea": 180,
+          "verifiedBoundary": "282..318 x 166..171"
+        },
+        "hull": {
+          "changedArea": 180,
+          "verifiedBoundary": "282..318 x 166..171"
+        }
+      },
+      "schematic": {
+        "base": {
+          "changedArea": 180,
+          "verifiedBoundary": "282..318 x 166..171"
+        },
+        "hull": {
+          "changedArea": 180,
+          "verifiedBoundary": "282..318 x 166..171"
+        }
+      }
+    }
+  }
+}

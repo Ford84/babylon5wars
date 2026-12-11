@@ -1,14 +1,24 @@
 import * as THREE from 'three';
 import {acquireModelAsset} from './model-loaders.js';
-import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY} from '../shared/terrain-models.mjs';
+import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality} from '../shared/terrain-models.mjs';
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
 const DETAIL_HEX_LIMIT=3;
-function centreModel(source,diameter){
+// Visual cycle lengths in seconds, independent of game turns or terrain rules.
+// One uniform mixer rate retains the relative motion of the surface and clouds.
+export const PLANET_ROTATION_PERIOD_SECONDS=Object.freeze({
+ 'planet-continental':360,
+ 'planet-gas-giant':240,
+ 'planet-frozen':480,
+ 'planet-lava':300,
+ 'planet-barren':480,
+ 'planet-smac':360
+});
+export function centreModel(source,diameter){
  const content=source.clone(true),pivot=new THREE.Group();pivot.add(content);pivot.updateMatrixWorld(true);
  const b=new THREE.Box3().setFromObject(pivot),c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),extent=Math.max(size.x,size.y,size.z);
  if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid terrain model bounds');
- content.position.sub(c);const outer=new THREE.Group();outer.add(pivot);outer.scale.setScalar(diameter/extent);return outer;
+ pivot.position.copy(c.negate());const outer=new THREE.Group();outer.add(pivot);outer.scale.setScalar(diameter/extent);return {outer,content};
 }
 function random(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 function asteroidProxy(cells){
@@ -32,15 +42,95 @@ function asteroidInstances(source,cells){
   mesh.computeBoundingSphere();result.add(mesh);
  }if(!result.children.length)throw Error('No asteroid meshes');return result;
 }
-export function createTerrainModelLayer({scene,map,render,host}){
- const root=new THREE.Group();scene.add(root);let signature='',revision=0,disposed=false,far=0,leases=[],owned=[];
- function clear(){revision++;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases=[];far=0;}
+// Each cloned planet has independent animation bindings and a single mixer.
+// Keep the source root transform untouched: animated root translations must not
+// overwrite the separate centring/scale wrapper or the board placement.
+export function createPlanetAnimation(source,content,periodSeconds){
+ const clips=(source.animations??[]).filter(c=>c.duration>0&&c.tracks.length>0);
+ if(!clips.length)return null;
+ if(!Number.isFinite(periodSeconds)||periodSeconds<=0)throw Error('Invalid planet animation period');
+ const sourceDurationSeconds=Math.max(...clips.map(c=>c.duration));
+ // GLTF uses node names when present, but UUIDs for unnamed targets. A
+ // cloned scene has fresh UUIDs; remap only UUID bindings, never mutate the
+ // cached clips or shared asset.
+ const originals=[],clones=[];source.traverse(n=>originals.push(n));content.traverse(n=>clones.push(n));
+ const uuidMap=new Map(originals.map((node,i)=>[node.uuid,clones[i]?.uuid]));
+ const mixer=new THREE.AnimationMixer(content);
+ // Scale the whole source cycle, not individual tracks. Use the actual GLTF
+ // duration rather than assuming every future asset is exactly five seconds.
+ mixer.timeScale=sourceDurationSeconds/periodSeconds;
+ for(const clip of clips){
+  const bound=clip.clone();
+  for(const track of bound.tracks){
+   const dot=track.name.indexOf('.');
+   const target=track.name.slice(0,dot),uuid=uuidMap.get(target);
+   if(uuid)track.name=uuid+track.name.slice(dot);
+  }
+  mixer.clipAction(bound).setLoop(THREE.LoopRepeat,Infinity).play();
+ }
+ mixer.update(0);
+ return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
+}
+export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden}){
+ const root=new THREE.Group();scene.add(root);
+ let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null;
+ // Demand-driven terrain animation: no RAF loop when the board has no animated
+ // planet; cap rendering at 30 fps and pause elapsed time in hidden tabs.
+ function schedule(){if(!disposed&&animations.length&&frame===null)frame=requestFrame(tick);}
+ function tick(time){
+  frame=null;if(disposed||!animations.length)return;
+  if(!visible()){lastTime=null;schedule();return;}
+  if(lastTime===null)lastTime=time;
+  else if(time-lastTime>=1000/30-1){
+   const delta=Math.min((time-lastTime)/1000,.1);lastTime=time;
+   for(const animation of animations)animation.update(delta);
+   host.dataset.terrainAnimationFrames=String(Number(host.dataset.terrainAnimationFrames||0)+1);render();
+  }
+  schedule();
+ }
+ function stopAnimations(){
+  if(frame!==null)cancelFrame(frame);frame=null;lastTime=null;
+  for(const animation of animations)animation.dispose();animations=[];
+ }
+ function release(lease){if(leases.delete(lease))lease.release();}
+ function clear(){revision++;stopAnimations();root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
  function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);root.add(mesh);return mesh;}
- function update(hazards=[]){
-  const plan=terrainModelPlan(map,hazards),next=JSON.stringify(plan);if(disposed||signature===next)return;signature=next;clear();const generation=revision;let loaded=0,failed=0;
-  const note=()=>{host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);render();};
-  const load=(model,apply)=>{const lease=acquireModelAsset(model);leases.push(lease);lease.ready.then(source=>{if(disposed||generation!==revision)return;apply(source);loaded++;note();}).catch(()=>{if(disposed||generation!==revision)return;failed++;note();});};
-  for(const p of plan.planets){const fallback=proxyPlanet(p);far=Math.max(far,Math.hypot(p.x,p.z)+p.radius*2);load(p.model,source=>{const globe=centreModel(source,p.radius*2);globe.position.set(p.x,0,p.z);root.remove(fallback);root.add(globe);});}
+ function update(hazards=[],quality='high'){
+  const plan=terrainModelPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
+  const generation=revision;let loaded=0,failed=0,high=0,standard=0,fallbacks=0;
+  const planetAssets=new Map(),planetAnimations=new Map();
+  const active=()=>!disposed&&generation===revision;
+  host.dataset.terrainAnimationFrames='0';
+  const note=()=>{host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,url])=>({id,url})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(animations.length);render();};
+  const attempt=async(model,apply)=>{
+   const lease=acquire(model);leases.add(lease);
+   try{const source=await lease.ready;if(!active())return false;apply(source);return true;}
+   catch(error){release(lease);throw error;}
+  };
+  const load=async(model,apply)=>{try{if(await attempt(model,apply)&&active()){loaded++;note();}}catch{if(active()){failed++;note();}}};
+  // Keep at most two distinct planet downloads in flight on this board.
+  // Shared URLs still use the existing reference-counted global asset cache.
+  async function loadPlanet(p,fallback){
+   for(const choice of planetModelChoices(p.model,selectedQuality)){
+    if(!active())return;
+    try{
+     const success=await attempt(choice,source=>{
+      const {outer,content}=centreModel(source,p.radius*2);
+      outer.position.set(p.x,0,p.z);
+      const animation=createPlanetAnimation(source,content,PLANET_ROTATION_PERIOD_SECONDS[p.model.id]);
+      root.remove(fallback);root.add(outer);
+      if(animation){animations.push(animation);planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});schedule();}
+     });
+     if(!success||!active())return;
+     planetAssets.set(p.id,choice.url);loaded++;if(choice.quality==='high')high++;else{standard++;if(selectedQuality==='high')fallbacks++;}
+     note();return;
+    }catch{if(!active())return;}
+   }
+   if(active()){failed++;note();}
+  }
+  const jobs=plan.planets.map(p=>{const fallback=proxyPlanet(p);far=Math.max(far,Math.hypot(p.x,p.z)+p.radius*2);return ()=>loadPlanet(p,fallback);});
+  let job=0;async function worker(){while(active()&&job<jobs.length)await jobs[job++]();}
+  for(let i=0;i<Math.min(2,jobs.length);i++)void worker();
   if(plan.rocks.length){
    const fallbacks=plan.rocks.map(p=>{
     const geometry=new THREE.IcosahedronGeometry(p.radius,1),material=new THREE.MeshStandardMaterial({color:0x899099,roughness:.88});

@@ -2,44 +2,44 @@
   "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
   "requiredFonts": [
     {
-      "family": "Badloc ICG",
-      "role": "Ship title",
-      "samples": [
-        "Centauri Tacit Police Cruiser"
-      ]
-    },
-    {
       "family": "City",
-      "role": "Body and datacard",
+      "role": "body, points and service fields",
       "samples": [
-        "SPECS",
-        "WEAPON DATA"
+        "Point Value: 325"
       ]
     },
     {
-      "family": "Omni Black",
-      "role": "Section and mount labels",
+      "family": "Badloc ICG",
+      "role": "ship title and name/counter fields",
       "samples": [
-        "FORWARD",
-        "PRIMARY"
+        "Centauri Tacit Police Cruiser",
+        "Counter:"
       ]
     },
     {
       "family": "Engravers Gothic BT",
-      "role": "Armour and ratings",
+      "role": "armour and system ratings",
       "samples": [
-        "4",
         "3"
       ]
     },
     {
       "family": "OCR-A BT",
-      "role": "Movement table",
+      "role": "movement-table labels and values",
       "samples": [
-        "Turn Cost",
-        "Turn Delay"
+        "Speed",
+        "Turn"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
       ]
     }
   ],
-  "sourceReview": "Second reading of the original one-page Version 3: 2E/WCR Wars of the Centauri Republic/centauri tacit police cruiser.pdf PDF (hash verified), the complete independent record and both SVGs. Compared printed datacard, three d20 hit charts, active mount numbers and shaded arc wedges, source weapon cards and catalogue power, damage, firing modes, range, fire control, interception and rate. Checked each physical system armour, rating, location and exact active vector-cell ownership against original and inspected source/live/static with colour overlay; 254 ship cells, 27 shuttle cells, 7 mounts. Original WCR dated armour table supplies blank main-diagram ratings. Turn-cost row editorially corrected to match printed half-speed formula (Taras V6 corroborates); delay unchanged. Original PDF retained unchanged. WCR font resources unembedded; corrected static paths generated from actual game font outlines, not substituted renderer fonts. 1990 refit panel replaces Projectors 2\u20135 with LPBs 2\u20137; 325 CP; dated armour changes applied; original inactive tracks not registered; original service year 1820 retained, period from 1990. Printed power deficit retained because source panel gives no changed datacard power. All five named game fonts used in standalone Chromium, visually inspected with source, movement chart, labels, geometry and no evident clipping. Required integrated game browser/consolidated gate still outstanding. No model supplied."
+  "sourceReview": "Second reading of the original one-page Version 3: 2E/WCR Wars of the Centauri Republic/centauri tacit police cruiser.pdf PDF (hash verified), the complete independent record and both SVGs. Compared printed datacard, three d20 hit charts, active mount numbers and shaded arc wedges, source weapon cards and catalogue power, damage, firing modes, range, fire control, interception and rate. Checked each physical system armour, rating, location and exact active vector-cell ownership against original and inspected source/live/static with colour overlay; 254 ship cells, 27 shuttle cells, 7 mounts. Original WCR dated armour table supplies blank main-diagram ratings. Turn-cost row editorially corrected to match printed half-speed formula (Taras V6 corroborates); delay unchanged. Original PDF retained unchanged. WCR font resources unembedded; corrected static paths generated from actual game font outlines, not substituted renderer fonts. 1990 refit panel replaces Projectors 2–5 with LPBs 2–7; 325 CP; dated armour changes applied; original inactive tracks not registered; original service year 1820 retained, period from 1990. Printed power deficit retained because source panel gives no changed datacard power. All five named game fonts used in standalone Chromium, visually inspected with source, movement chart, labels, geometry and no evident clipping. Required integrated game browser/consolidated gate still outstanding. No model supplied. Reconciliation amendment (11 December 2026): removing the appended configuration-specific game-refit-configuration overlay and restoring closing-tag whitespace reproduces both previously reviewed SHA-256 fingerprints exactly. Updated asset fingerprints bind the actual refit-labelled SVGs at e4a87de. Existing historical typography CI passed in run 48767433955; this is a scoped asset receipt amendment, not a fresh independent PDF or visual inspection. Integrated merge-gate validation remains required. Artwork-only Stage 7 replacement, based on exact original PDF identity and retained independent data review above. Candidate pair passed integrated game fixture in Actions run 48825200851 (commit 3f1ab07e692d626344a7b0bc67b60a535cc71c09, artifact 16546027043): 281/281 cells aligned in both live and forced static modes, all five named custom font faces and source text samples verified, actual bundled-font outline comparison captured. Final visual review of source, live and static previews confirmed the intended historical layout and active refit panels; the corrected Tacit and Talvan regions were also inspected against the original at source scale. This is a replacement of artwork only: the source record, mechanics, and record fingerprint are unchanged. The source-outline versus exact bundled-font raster comparison is not pixel-identical. Integrated registered-path regression remains required."
 }

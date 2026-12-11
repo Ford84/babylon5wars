@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {git,classifyPaths} from './acceptance-revision.mjs';
 import {domainTestPlan} from './ci-test-dependencies.mjs';
 import {specialistPlan} from './ci-specialists.mjs';
-export const GROUPS=Object.freeze(['ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance','planet-cracker','ai','api','gpu-runtime','fleet-comparison']);
+export const GROUPS=Object.freeze(['ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance','planet-cracker','ai','api','gpu-runtime','fleet-comparison','animated-planets']);
 export const FOCUSED_TESTS=Object.freeze(['acceptance-revision','ci-plan','ship-activation-registry','ship-capability-report','imported-ship-modules','ship-catalog','fleet-setup','fighter-catalog','worker-smoke','minbari-existing-batch'].map(x=>'tests/'+x+'.test.mjs'));
 export const DESKTOP_SCOPES=Object.freeze(['dismissal','showcase','map']);
 // Native desktop tests are planned by affected interaction domain, not by model asset changes.
@@ -47,6 +47,8 @@ export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths),scrip
  // ship import. Run the full integrated release checks when it accompanies
  // new ship data, but leave subsequent ordinary source-only imports focused.
  if(runtime.some(ship)&&runtime.includes('shared/vorlon-power.mjs')&&runtime.includes('shared/vorlon-combat-bridge.mjs'))return full('full',true);
+ // Consolidation across Shadow mechanics and the shared damage/phase engine is a release-level change, not a routine hull import.
+ if(runtime.some(p=>/^shared\/shadow-[^/]+\.mjs$/.test(p))&&runtime.includes('shared/vorchan-damage.mjs')&&runtime.includes('shared/automated-battle.mjs'))return full('full',true);
  // A change to actual ship data is a ship import even when models/tooling are included.
  if(runtime.some(ship))return fast('ship-import',design);
  if(runtime.every(p=>isMaintenance(p)||designer(p))){

@@ -59,3 +59,25 @@ test('every registered Centauri hull owns its static and editable SCS',async()=>
  }
  assert.deepEqual(issues,[],'Centauri SCS ownership and editable asset failures');
 });
+
+
+test('dated refit SCSs retain original printed art and annotate source-specific active cells',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {refitOverlay}=await import('../scripts/historical-refit-overlay.mjs');
+ const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+ const donor=await read('public/images/centauri-tacit-v3-2e-wcr-v1-schematic.svg');
+ for(const id of ["centauri-tacit-v3-2e-wcr-1990","centauri-celerian-v4-2e-wcr-1975","centauri-celerian-v4-2e-wcr-2007","centauri-kasta-v3-2e-wcr-2007","centauri-nalor-v3-2e-wcr-1975","centauri-optine-v3-2e-wcr-1966","centauri-optine-v3-2e-wcr-2005","centauri-valtor-v3-2e-wcr-1966","centauri-aurillia-v1-2e-v6-1985","centauri-aurillia-v1-2e-v6-2010","centauri-centaurum-v2-2e-wcr-2005","centauri-sakar-v3-2e-wcr-1980","centauri-talvan-v2-2e-wcr-1990","centauri-talvan-v2-2e-wcr-2006"]){
+  const pid=id.slice(0,-5);
+  const parent=JSON.parse(await read('ship-imports/'+pid+'/ship.json'));
+  const variant=JSON.parse(await read('ship-imports/'+id+'/ship.json'));
+  const staticSource=await read('public/images/'+pid+'-v1-schematic.svg');
+  for(const suffix of ['-v1-schematic.svg','-live.svg']){
+   const original=await read('public/images/'+pid+suffix);
+   const actual=await read('public/images/'+id+suffix);
+   const expected=refitOverlay(parent,variant,staticSource+donor,original);
+   assert.equal(actual,expected.svg,id+suffix);
+   assert.ok(expected.added+expected.removed>0,id);
+   assert.equal(actual.replace(/\n<g id="game-refit-configuration"[\s\S]*?<!-- end game-refit-configuration -->\n/,''),original,id+' original printed source');
+  }
+ }
+});

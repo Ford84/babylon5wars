@@ -1,0 +1,624 @@
+{
+  "status": "source-derived-artwork-draft",
+  "candidateOnly": true,
+  "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+  "targetId": "centauri-centaurum-v2-2e-wcr",
+  "baseId": "centauri-centaurum-v2-2e-wcr",
+  "year": 1966,
+  "points": 750,
+  "erase": [
+    {
+      "rect": [
+        496.92751,
+        552.45,
+        601.07832,
+        765.3
+      ],
+      "evidence": "Inactive printed refit panel: 2005 Refit"
+    },
+    {
+      "rect": [
+        449.979,
+        682.312,
+        457.229,
+        696.312
+      ],
+      "evidence": "Inactive source track weapon_11"
+    },
+    {
+      "rect": [
+        428.357,
+        707.688,
+        442.357,
+        714.938
+      ],
+      "evidence": "Inactive source track weapon_12"
+    },
+    {
+      "rect": [
+        465.982,
+        707.688,
+        479.982,
+        714.938
+      ],
+      "evidence": "Inactive source track weapon_13"
+    },
+    {
+      "rect": [
+        449.979,
+        733.312,
+        457.229,
+        747.312
+      ],
+      "evidence": "Inactive source track weapon_14"
+    },
+    {
+      "rect": [
+        394.63691,
+        240.59932,
+        497.95,
+        297.99929
+      ],
+      "evidence": "Dated rating table applied to visible SCS systems"
+    },
+    {
+      "rect": [
+        503.75,
+        79.75,
+        594.69,
+        430.05
+      ],
+      "evidence": "Repack complete original weapon cards for active types"
+    },
+    {
+      "rect": [
+        216,
+        91.677,
+        275.25595,
+        102
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        216,
+        101.677,
+        275.06696,
+        112
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        45.29575,
+        163.26685,
+        105.61375,
+        171.00909
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        45.29575,
+        215.76685,
+        105.61375,
+        223.50909
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        45.29565,
+        268.26685,
+        105.61366,
+        276.00909
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        45.125,
+        275.01685,
+        103.90401,
+        282.75909
+      ],
+      "evidence": "Source field or alternate hit-chart label, same die range"
+    },
+    {
+      "rect": [
+        406,
+        641,
+        498,
+        765
+      ],
+      "evidence": "Stage 5 visual cleanup: retired symbol or inactive alternate bank"
+    },
+    {
+      "rect": [
+        17.4,
+        561.23887,
+        104.1,
+        783.6
+      ],
+      "evidence": "Stage 5 repack entire original recognition key"
+    }
+  ],
+  "copy": [
+    {
+      "source": [
+        503.75,
+        79.75,
+        594.69,
+        138.25
+      ],
+      "destination": [
+        503.75,
+        79.75,
+        594.69,
+        138.25
+      ],
+      "evidence": "Original active weapon card: imperial-laser"
+    },
+    {
+      "source": [
+        503.75,
+        138.25,
+        594.69,
+        196.25
+      ],
+      "destination": [
+        503.75,
+        138.25,
+        594.69,
+        196.25
+      ],
+      "evidence": "Original active weapon card: heavy-plasma-cannon"
+    },
+    {
+      "source": [
+        503.75,
+        196.25,
+        594.69,
+        254.25
+      ],
+      "destination": [
+        503.75,
+        196.25,
+        594.69,
+        254.25
+      ],
+      "evidence": "Original active weapon card: tactical-laser"
+    },
+    {
+      "source": [
+        503.75,
+        254.25,
+        594.69,
+        312.41
+      ],
+      "destination": [
+        503.75,
+        254.25,
+        594.69,
+        312.41
+      ],
+      "evidence": "Original active weapon card: particle-projector"
+    },
+    {
+      "source": [
+        503.75,
+        370.75,
+        594.69,
+        429.25
+      ],
+      "destination": [
+        503.75,
+        312.41,
+        594.69,
+        370.91
+      ],
+      "evidence": "Original active weapon card: light-particle-beam"
+    },
+    {
+      "source": [
+        18,
+        561.83887,
+        103.5,
+        674.989501953125
+      ],
+      "destination": [
+        18,
+        561.83887,
+        103.5,
+        674.989501953125
+      ],
+      "evidence": "Source recognition heading and all system icons"
+    },
+    {
+      "source": [
+        18,
+        674.989501953125,
+        103.5,
+        692.5560913085938
+      ],
+      "destination": [
+        18,
+        674.989501953125,
+        103.5,
+        692.5560913085938
+      ],
+      "evidence": "Original active recognition row: Imperial Laser"
+    },
+    {
+      "source": [
+        18,
+        692.5560913085938,
+        103.5,
+        709.6878356933594
+      ],
+      "destination": [
+        18,
+        692.5560913085938,
+        103.5,
+        709.6878356933594
+      ],
+      "evidence": "Original active recognition row: Tactical Laser"
+    },
+    {
+      "source": [
+        18,
+        709.6878356933594,
+        103.5,
+        728.7459106445312
+      ],
+      "destination": [
+        18,
+        709.6878356933594,
+        103.5,
+        728.7459106445312
+      ],
+      "evidence": "Original active recognition row: Hvy Plasma Cannon"
+    },
+    {
+      "source": [
+        18,
+        747.5560913085938,
+        103.5,
+        765.5560913085938
+      ],
+      "destination": [
+        18,
+        728.7459106445312,
+        103.5,
+        746.7459106445312
+      ],
+      "evidence": "Original active recognition row: Particle Projector"
+    },
+    {
+      "source": [
+        18,
+        765.5560913085938,
+        103.5,
+        783
+      ],
+      "destination": [
+        18,
+        746.7459106445312,
+        103.5,
+        764.1898193359375
+      ],
+      "evidence": "Original active recognition row: Lt Particle Beam"
+    }
+  ],
+  "labels": [
+    {
+      "text": "4",
+      "x": [
+        291.74813
+      ],
+      "y": 577.2,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_structure",
+      "rect": [
+        290.5,
+        568,
+        300.5,
+        580
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "3",
+      "x": [
+        226.74812
+      ],
+      "y": 630.7,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_outer_port_thrust",
+      "rect": [
+        225.5,
+        621.5,
+        235.5,
+        633.5
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "3",
+      "x": [
+        356.74813
+      ],
+      "y": 630.7,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: aft_outer_starboard_thrust",
+      "rect": [
+        355.5,
+        621.5,
+        365.5,
+        633.5
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "5",
+      "x": [
+        272.99813
+      ],
+      "y": 770.45,
+      "size": 11.25,
+      "font": "Engravers Gothic BT",
+      "evidence": "Printed dated armour table: jump_aft",
+      "rect": [
+        271.75,
+        761.25,
+        281.75,
+        773.25
+      ],
+      "overlayBlank": true
+    },
+    {
+      "text": "In Service: 1966",
+      "x": [
+        216,
+        218.439,
+        222.939,
+        225.378,
+        230.067,
+        234,
+        237.375,
+        241.308,
+        243.558,
+        247.311,
+        251.244,
+        253.305,
+        255.744,
+        260.622,
+        265.5,
+        270.378
+      ],
+      "y": 99.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Source positioned field/label: In Service: 1966",
+      "rect": [
+        216,
+        91.677001953125,
+        275.2559509277344,
+        102
+      ]
+    },
+    {
+      "text": "Point Value: 750",
+      "x": [
+        216,
+        220.5,
+        224.622,
+        226.872,
+        231.372,
+        233.811,
+        236.25,
+        241.128,
+        245.25,
+        247.5,
+        252,
+        255.933,
+        257.994,
+        260.433,
+        265.311,
+        270.189
+      ],
+      "y": 109.75,
+      "size": 9,
+      "font": "City",
+      "evidence": "Source positioned field/label: Point Value: 750",
+      "rect": [
+        216,
+        101.677001953125,
+        275.06695556640625,
+        112
+      ]
+    },
+    {
+      "text": "Imperial Laser",
+      "x": [
+        45.29575,
+        47.125,
+        52.1875,
+        55.42075,
+        58.3705,
+        60.90175,
+        62.58925,
+        65.68075,
+        67.36825,
+        69.1975,
+        72.43075,
+        75.52225,
+        78.337,
+        81.28675
+      ],
+      "y": 169.32159,
+      "size": 6.75,
+      "font": "City",
+      "evidence": "Source positioned field/label: Imperial/Assault Laser",
+      "rect": [
+        45.29574966430664,
+        163.266845703125,
+        105.61375427246094,
+        171.00909423828125
+      ]
+    },
+    {
+      "text": "Imperial Laser",
+      "x": [
+        45.29575,
+        47.125,
+        52.1875,
+        55.42075,
+        58.3705,
+        60.90175,
+        62.58925,
+        65.68075,
+        67.36825,
+        69.1975,
+        72.43075,
+        75.52225,
+        78.337,
+        81.28675
+      ],
+      "y": 221.82159,
+      "size": 6.75,
+      "font": "City",
+      "evidence": "Source positioned field/label: Imperial/Assault Laser",
+      "rect": [
+        45.29574966430664,
+        215.766845703125,
+        105.61375427246094,
+        223.50909423828125
+      ]
+    },
+    {
+      "text": "Imperial Laser",
+      "x": [
+        45.29565,
+        47.1249,
+        52.1874,
+        55.42065,
+        58.3704,
+        60.90165,
+        62.58915,
+        65.68065,
+        67.36815,
+        69.1974,
+        72.43065,
+        75.52215,
+        78.3369,
+        81.28665
+      ],
+      "y": 274.32159,
+      "size": 6.75,
+      "font": "City",
+      "evidence": "Source positioned field/label: Imperial/Assault Laser",
+      "rect": [
+        45.295650482177734,
+        268.266845703125,
+        105.61365509033203,
+        276.00909423828125
+      ]
+    },
+    {
+      "text": "Tactical Laser",
+      "x": [
+        45.125,
+        48.64175,
+        51.73325,
+        54.548,
+        56.37725,
+        58.06475,
+        60.8795,
+        63.971,
+        65.6585,
+        67.48775,
+        70.721,
+        73.8125,
+        76.62725,
+        79.577
+      ],
+      "y": 281.07159,
+      "size": 6.75,
+      "font": "City",
+      "evidence": "Source positioned field/label: 12-13:\t Tactical/Assault Laser",
+      "rect": [
+        45.125,
+        275.016845703125,
+        103.90400695800781,
+        282.75909423828125
+      ]
+    }
+  ],
+  "hullRestoreRegions": [
+    [
+      449.979,
+      682.312,
+      457.229,
+      696.312
+    ],
+    [
+      428.357,
+      707.688,
+      442.357,
+      714.938
+    ],
+    [
+      465.982,
+      707.688,
+      479.982,
+      714.938
+    ],
+    [
+      449.979,
+      733.312,
+      457.229,
+      747.312
+    ],
+    [
+      406,
+      641,
+      498,
+      765
+    ]
+  ],
+  "hullSourcePaths": [
+    {
+      "index": 15,
+      "dSha256": "d816a22153384bcff2b3429d4a29c526b39ebe6740e322a3213ef6191b257a26"
+    },
+    {
+      "index": 16,
+      "dSha256": "d816a22153384bcff2b3429d4a29c526b39ebe6740e322a3213ef6191b257a26"
+    }
+  ],
+  "activeCells": 684,
+  "inactiveCellsCovered": 56,
+  "retiredSymbolCandidates": [],
+  "warnings": [],
+  "registrationAllowed": false,
+  "fontStatus": "Original embedded source outlines plus 3 game glyphs; no substitute fonts; exact game font/version comparison still required",
+  "stage5FrameLines": [
+    [
+      18,
+      561.83887,
+      103.5,
+      764.1898193359375
+    ]
+  ],
+  "stage5RestoreSectionLabels": true,
+  "stage5VisualFixes": [
+    "Stage 5 visual cleanup: retired symbol or inactive alternate bank",
+    "Stage 5 repack entire original recognition key",
+    "Recognition key packed and closed"
+  ],
+  "stage5WithheldRegions": []
+}

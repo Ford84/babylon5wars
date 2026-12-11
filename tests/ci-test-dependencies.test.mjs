@@ -15,8 +15,18 @@ test('model, camera and artwork changes do not activate unrelated gameplay or di
  assert.deepEqual(planPaths(['src/showcase-camera.js']).domainPlan.tests,[]);
  assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,['dismissal','showcase']);
  assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,['dismissal']);
- assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,[]);
+ // Binary replacements alone remain narrow; registry edits can introduce a
+ // new Shadow family and therefore must validate its explicit size assignment.
+ assert.deepEqual(planPaths(['public/models/ships/example.glb.gz']).domainPlan.tests,[]);
+ assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,files('showcase-model-geometry','visual-size-catalogue'));
  assert.deepEqual(planPaths(['shared/weapon-effects.mjs']).domainPlan.tests,files('weapon-effects'));
+});
+test('Shadow hull imports and size catalogue changes require only the focused sizing regressions',()=>{
+ const required=files('showcase-model-geometry','visual-size-catalogue');
+ for(const path of ['shared/ships/shadow/example.mjs','shared/ships/shadows/example.mjs','shared/model-imports.json','shared/visual-size-catalogue.mjs','scripts/audit-visual-sizes.mjs']){
+  assert.deepEqual(domainTestPlan([path]).tests,required,path);
+ }
+ assert.deepEqual(domainTestPlan(['shared/ships/earth/example.mjs']).tests,[]);
 });
 test('rules changes select targeted dependency tests even when test filenames differ',()=>{
  const p=path=>domainTestPlan([path]);

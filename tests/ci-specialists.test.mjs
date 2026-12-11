@@ -80,3 +80,13 @@ test('full comparisons, native typography and extended AI diagnostics are preser
  assert.ok(!full.specialists.jobs.includes('gpu-compression'));
  assert.ok(full.designer);
 });
+
+ test('Shadow mechanic edits select staged regression suites centrally',()=>{
+ const plan=specialistPlan(['shared/shadow-phasing.mjs']);
+ for(const name of 'shadow-diffusers shadow-fighter-bombs shadow-fighter-stage7-adapters shadow-outpost shadow-phased-weapons shadow-phasing shadow-primordial-adapters shadow-primordial shadow-slicer shadow-special-adapters shadow-special-scenarios shadow-stage1 shadow-stage6-weapons'.split(' '))assert.ok(plan.tests.includes('tests/'+name+'.test.mjs'),name);
+ });
+
+test('planet runtime and high asset changes select the focused browser group',()=>{
+ for(const path of ['src/terrain-model-layer.js','src/model-loaders.js','src/Map3D.jsx','shared/terrain-models.mjs','public/models/terrain/high/manifest.json','scripts/animated-planets-browser.mjs','tests/fixtures/animated-planets.jsx'])assert.ok(specialistPlan([path]).groups.includes('animated-planets'),path);
+ assert.deepEqual(specialistPlan(['shared/terrain-hazards.mjs']).groups,[]);
+});

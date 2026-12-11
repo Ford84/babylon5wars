@@ -31,14 +31,36 @@ jobs:
         run: |
           git diff --check "$BASE" HEAD
           node scripts/validate-fast-change.mjs "$BASE" "$ROUTE"
+      - name: Generate universal visual size audit for size changes
+        id: visual_size_audit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^(shared/visual-size-catalogue\.mjs|scripts/audit-visual-sizes\.mjs)$'; then
+            mkdir -p "$RUNNER_TEMP/visual-size-audit"
+            node scripts/audit-visual-sizes.mjs > "$RUNNER_TEMP/visual-size-audit/fleet-sizes.json"
+            node scripts/audit-visual-sizes.mjs --csv > "$RUNNER_TEMP/visual-size-audit/fleet-sizes.csv"
+            node --input-type=module -e 'import fs from "node:fs"; const report=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); console.log(JSON.stringify(report.summary,null,2));' "$RUNNER_TEMP/visual-size-audit/fleet-sizes.json"
+            echo "generated=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.visual_size_audit.outputs.generated == 'true'
+        with:
+          name: universal-visual-size-audit
+          path: ${{ runner.temp }}/visual-size-audit/
+          if-no-files-found: error
       - name: Verify historical SCS typography in Chromium
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           ids=$(node scripts/historical-scs-typography.mjs --changed "$BASE")
-          if [ -n "$ids" ]; then
-            echo "Historical SCS typography: $ids"
+          pack=docs/historical-scs/review-pack
+          candidate_check=false
+          if [ -f "$pack/reports/stage5-verification-manifest.json" ] && git diff --name-only "$BASE" HEAD | grep -Eq '^docs/historical-scs/review-pack/'; then candidate_check=true; fi
+          if [ -n "$ids" ] || [ "$candidate_check" = true ]; then
+            echo "Historical SCS typography: $ids; staged candidate proof: $candidate_check"
             if [[ " $ids " == *" centauri-balciron-v3-2e-wcr"* ]]; then node --test tests/balciron-fonts.test.mjs; fi
             npm ci --no-audit --no-fund
             bash scripts/install-ci-playwright.sh 1.51.1
@@ -49,7 +71,13 @@ jobs:
               if curl -fsS http://127.0.0.1:5173/ > /dev/null; then break; fi
               sleep 1
             done
-            node scripts/balciron-font-browser.mjs $ids
+            if [ -n "$ids" ]; then node scripts/balciron-font-browser.mjs $ids; fi
+            if [ "$candidate_check" = true ]; then
+              python -m pip install -r scripts/scs-requirements.txt
+              python scripts/verify-historical-candidate-outlines.py "$pack" "$RUNNER_TEMP/scs-bundled-outlines"
+              node scripts/historical-scs-candidate-browser.mjs "$pack" browser-screens/historical-scs-fonts/candidates http://127.0.0.1:5173 "$RUNNER_TEMP/scs-bundled-outlines"
+              cp "$RUNNER_TEMP/scs-bundled-outlines/font-provenance.json" browser-screens/historical-scs-fonts/candidates/
+            fi
           fi
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'pull_request'

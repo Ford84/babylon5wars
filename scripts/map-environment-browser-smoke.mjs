@@ -63,14 +63,14 @@ try{
   for(const [value,label,angle] of expected){
    await facingSelect.selectOption({label});
    assert.equal(await facingSelect.inputValue(),value);
-   await page.waitForFunction(angle=>document.querySelector('.starting-map > g > path')?.getAttribute('transform')==='rotate('+angle+')',angle);
+   await page.waitForFunction(angle=>document.querySelector('.starting-map[aria-label^="Starting position map,"] > g > path')?.getAttribute('transform')==='rotate('+angle+')',angle);
   }
   await facingSelect.selectOption(originalFacing);
   assert.equal(await fleet.getByLabel('Map Environment').inputValue(),'normal-space');
-  await checkImage('.starting-map image','normal-space');
+  await checkImage('.starting-map[aria-label^="Starting position map,"] image','normal-space');
   await fleet.getByLabel('Map Environment').selectOption(environment);
-  await checkImage('.starting-map image',environment);
-  await checkBoardAxis('.starting-map');
+  await checkImage('.starting-map[aria-label^="Starting position map,"] image',environment);
+  await checkBoardAxis('.starting-map[aria-label^="Starting position map,"]');
   const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
   await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();
   assert.equal((await saved).status(),201);
@@ -81,8 +81,8 @@ try{
   await page.locator('.battle-lobby-open').filter({hasText:title}).click();
   await visible(fleet);
   assert.equal(await fleet.getByLabel('Map Environment').inputValue(),environment);
-  await checkImage('.starting-map image',environment);
-  await checkBoardAxis('.starting-map');
+  await checkImage('.starting-map[aria-label^="Starting position map,"] image',environment);
+  await checkBoardAxis('.starting-map[aria-label^="Starting position map,"]');
   await page.getByLabel('Battlefield View').selectOption('2d');
   await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
   await visible(page.getByRole('heading',{name:'Tactical Battlefield'}));

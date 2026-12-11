@@ -9,7 +9,7 @@ import {WEAPON_CATALOG,STAGED_WEAPON_CATALOG,shipWeapon} from '../shared/weapon-
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
 import {validateImportVersion} from './ship-import-schema.mjs';
-import {shipCapabilityReport,IMPORT_SYSTEM_KINDS} from './ship-capability-report.mjs';
+import {shipCapabilityReport,importSystemSupported} from './ship-capability-report.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),safeId=/^[a-z0-9]+(?:-[a-z0-9]+)*$/,list=v=>Array.isArray(v)?v:[];
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const json=x=>JSON.stringify(x,null,2)+'\n';
@@ -43,7 +43,7 @@ export function developmentPlan(raw,{existing=HULL_PROFILES}={}){
   items.set(key,{key,kind,id,status,message,affected:[...new Set(affected)],sourceReference:sourceReference??raw.source?.publication??null});
  };
  for(const w of list(raw.weapons))if(!hasWeapon(w.id)&&!(w.id==='planet-cracker-beam'&&reviewedPlanetKillerProfile(raw)))add('weapon:'+w.id,'weapon',w.id,STAGED_WEAPON_CATALOG[w.id]?'Promote source-reviewed weapon only after implementing its blocked mechanics':'Add source-backed weapon card, executable modes and behaviour',list(raw.weaponMounts).filter(m=>m.weaponId===w.id).map(m=>m.id));
- for(const s of list(raw.scs?.systems))if(!IMPORT_SYSTEM_KINDS.has(s.kind))add('system:'+s.kind,'system',s.kind,'Implement power, damage, critical and phase behaviour for equipment',[s.id]);
+ for(const s of list(raw.scs?.systems))if(!importSystemSupported(raw,s.kind))add('system:'+s.kind,'system',s.kind,'Implement power, damage, critical and phase behaviour for equipment',[s.id]);
  for(const f of coverage.findings){
   if(f.status==='supported')continue;
   if(f.capability==='weapons'&&f.status==='unsupported'&&f.path.startsWith('weapons.')&&items.has('weapon:'+f.path.slice(8)))continue;
