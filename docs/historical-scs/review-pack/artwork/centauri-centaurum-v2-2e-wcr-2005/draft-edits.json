@@ -378,15 +378,6 @@
     },
     {
       "rect": [
-        285,
-        574,
-        308,
-        587
-      ],
-      "evidence": "Stage 5 visual cleanup: retired symbol or inactive alternate bank"
-    },
-    {
-      "rect": [
         17.4,
         561.23887,
         104.1,
@@ -982,12 +973,6 @@
       763
     ],
     [
-      285,
-      574,
-      308,
-      587
-    ],
-    [
       245,
       700,
       261,
@@ -1172,5 +1157,47 @@
         }
       }
     }
+  },
+  "stage7Restore": {
+    "rect": [
+      285,
+      574,
+      308,
+      587
+    ],
+    "sourceDrawing": 857,
+    "originalCircleBounds": [
+      287.0625,
+      565.5625,
+      303.9375,
+      582.4375
+    ],
+    "sourceStrokeWidth": 1.5,
+    "registeredArmour": 5,
+    "evidence": "Stage 7 full-size comparison: the Stage 5 cleanup polygon accidentally clips active aft structure armour circle and neighbouring thruster outline. Remove that isolated erase and hull-restore polygon, revealing retained original vector paths and existing positioned 5 label. No registered damage cell lies inside the polygon.",
+    "pixelChecks": [
+      {
+        "label": "restored aft armour lower rim",
+        "rect": [
+          292,
+          581,
+          299,
+          583
+        ],
+        "mode": "dark",
+        "minimum": 10
+      },
+      {
+        "label": "restored aft armour white interior",
+        "rect": [
+          294,
+          579,
+          297,
+          580.5
+        ],
+        "mode": "white",
+        "minimum": 8
+      }
+    ]
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "status": "stage6-visual-cleanup-candidates-pending-game-browser-reverification",
+  "status": "stage7-partial-runtime-integration-centaurum-2005-restoration-pending",
   "sourceArchiveSha256": "954f77ad51421df698341945483d78838ca97f83342e644fbd8dd20ef1da596c",
   "sourceRevision": "35158e662d5dc8437c52df89dd457139b43a7722",
   "configurations": [
@@ -80,7 +80,8 @@
         }
       },
       "originalReviewLiveSha256": "1aaf5c5814df122db065ec45b529d6ab4e7ce5b52d91c2b0fd80d29354a4d170",
-      "originalReviewStaticSha256": "3c33ad8489aa2aa59c01150d98fe5d5464197cd4fab29c40382ce484e0ac84a5"
+      "originalReviewStaticSha256": "3c33ad8489aa2aa59c01150d98fe5d5464197cd4fab29c40382ce484e0ac84a5",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-aurillia-v1-2e-v6-1985",
@@ -158,7 +159,8 @@
         }
       },
       "originalReviewLiveSha256": "58ed2fd6dca4c934650f35b40b27c8ab55455360e7ff038d006d3967e7157276",
-      "originalReviewStaticSha256": "dd831e8df184abf47a703dcb0c2ebcb445c290938bdb6f46ec70884cd913650d"
+      "originalReviewStaticSha256": "dd831e8df184abf47a703dcb0c2ebcb445c290938bdb6f46ec70884cd913650d",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-aurillia-v1-2e-v6-2010",
@@ -236,7 +238,8 @@
         }
       },
       "originalReviewLiveSha256": "fdfcd56e8b817147057532e866b1b51dd8173a8bacf04f9ceb02b8f7694673c1",
-      "originalReviewStaticSha256": "6bdc0ba4de5de74905ca2cefa778e7b3235035ef28f71db26743ce9c27471a2e"
+      "originalReviewStaticSha256": "6bdc0ba4de5de74905ca2cefa778e7b3235035ef28f71db26743ce9c27471a2e",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-celerian-v4-2e-wcr",
@@ -314,7 +317,8 @@
         }
       },
       "originalReviewLiveSha256": "f1de6883f70f93e773ef18933971d62514b4a5ce3cfaa5392fb9601fd01fe999",
-      "originalReviewStaticSha256": "7bbe945c84ab884d1e822d8c198e99ca12fbf943c73cb7d82d54e6d183046b58"
+      "originalReviewStaticSha256": "7bbe945c84ab884d1e822d8c198e99ca12fbf943c73cb7d82d54e6d183046b58",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-celerian-v4-2e-wcr-1975",
@@ -392,7 +396,8 @@
         }
       },
       "originalReviewLiveSha256": "570034b7d07a46d24142b5fbdfa77d22a618869f3da4799a0df748af5ce0ed92",
-      "originalReviewStaticSha256": "a7f1d6e3cd968ff5075422d8897a0a8949fe45f44005a2413462456cbc458a5e"
+      "originalReviewStaticSha256": "a7f1d6e3cd968ff5075422d8897a0a8949fe45f44005a2413462456cbc458a5e",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-celerian-v4-2e-wcr-2007",
@@ -470,7 +475,8 @@
         }
       },
       "originalReviewLiveSha256": "aca409a7afdba5137308e54444e8fe36ac660ffde3b9adc84d479b346a08ce97",
-      "originalReviewStaticSha256": "783fa2ed337c9e4a4a42358494fd5e7a1c2bb86d61d2cd1a417682c5ecf0fca1"
+      "originalReviewStaticSha256": "783fa2ed337c9e4a4a42358494fd5e7a1c2bb86d61d2cd1a417682c5ecf0fca1",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-centaurum-v2-2e-wcr",
@@ -548,7 +554,8 @@
         }
       },
       "originalReviewLiveSha256": "b61dabbaae96514d8455ba83aa74556e925e3beb03c08b89e5349c2137a4b058",
-      "originalReviewStaticSha256": "5676da9300c400369f191fc5baac40fc40cbf831632c6583e56ef737ed4cd5fe"
+      "originalReviewStaticSha256": "5676da9300c400369f191fc5baac40fc40cbf831632c6583e56ef737ed4cd5fe",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-centaurum-v2-2e-wcr-2005",
@@ -557,8 +564,8 @@
       "registeredRectangleFingerprint": "816a7a22",
       "offlineStaticVisibleCells": 658,
       "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
-      "liveSha256": "8d6fe2a2888c0cfb2ea67a6383e38efe6b29e4186d310017f089bc5f50fc94c0",
-      "staticSha256": "90ee5e254bb705293b6c0db15e74c04091f000a7dbeef0a20c31c5602fae974f",
+      "liveSha256": "389b7304de8d05a2435c43ae88eec874e63c35a46f1a254fdc65f71c03930fa9",
+      "staticSha256": "0b8c8a9866d60550af306f55b439d73401f8218718c2b534417e56e80e9f81c6",
       "sourceReviewRecipeSha256": "91f7c3d9c221f417b36f755e04108edb09db095650c61ac055b9bbe94a8a9435",
       "requiredFonts": [
         {
@@ -604,9 +611,9 @@
       "files": {
         "editable": {
           "name": "draft-live.svg",
-          "sha256": "8d6fe2a2888c0cfb2ea67a6383e38efe6b29e4186d310017f089bc5f50fc94c0",
-          "gitSha": "f65fd0428b33cd11d0faf88297e8e2dca1d35e2b",
-          "bytes": 618131,
+          "sha256": "389b7304de8d05a2435c43ae88eec874e63c35a46f1a254fdc65f71c03930fa9",
+          "gitSha": "85efe1e34e3d54c001812d7de37f82b9ce6c03aa",
+          "bytes": 617929,
           "originalSha256": "207187107bb74d1a51ff52faabcc0da504cd6473574cc1f6aca713ccab3670ba",
           "stage6ClipOnly": true,
           "stage5Transport": {
@@ -617,13 +624,19 @@
             "startLine": 44,
             "lines": 18,
             "compactionPixelIdentical": true
+          },
+          "stage7Restore": true,
+          "priorStage6": {
+            "gitSha": "f65fd0428b33cd11d0faf88297e8e2dca1d35e2b",
+            "sha256": "8d6fe2a2888c0cfb2ea67a6383e38efe6b29e4186d310017f089bc5f50fc94c0",
+            "bytes": 618131
           }
         },
         "schematic": {
           "name": "draft-schematic.svg",
-          "sha256": "90ee5e254bb705293b6c0db15e74c04091f000a7dbeef0a20c31c5602fae974f",
-          "gitSha": "2f83100c8bd6abc9605a975744a78a149ebb1648",
-          "bytes": 1111774,
+          "sha256": "0b8c8a9866d60550af306f55b439d73401f8218718c2b534417e56e80e9f81c6",
+          "gitSha": "9f42d0c0549e5e6d804ce776dce6dca3ebd726c4",
+          "bytes": 1111572,
           "originalSha256": "48a9b8dd5b357e6dd2640b12dd9b4d6b51b300d1b26a9fdc4d1a64c436acc16f",
           "stage6ClipOnly": true,
           "stage5Transport": {
@@ -634,6 +647,12 @@
             "startLine": 62,
             "lines": 24,
             "compactionPixelIdentical": true
+          },
+          "stage7Restore": true,
+          "priorStage6": {
+            "gitSha": "2f83100c8bd6abc9605a975744a78a149ebb1648",
+            "sha256": "90ee5e254bb705293b6c0db15e74c04091f000a7dbeef0a20c31c5602fae974f",
+            "bytes": 1111774
           }
         }
       },
@@ -753,7 +772,50 @@
             }
           }
         }
-      }
+      },
+      "stage7Restore": {
+        "rect": [
+          285,
+          574,
+          308,
+          587
+        ],
+        "sourceDrawing": 857,
+        "originalCircleBounds": [
+          287.0625,
+          565.5625,
+          303.9375,
+          582.4375
+        ],
+        "sourceStrokeWidth": 1.5,
+        "registeredArmour": 5,
+        "evidence": "Stage 7 full-size comparison: the Stage 5 cleanup polygon accidentally clips active aft structure armour circle and neighbouring thruster outline. Remove that isolated erase and hull-restore polygon, revealing retained original vector paths and existing positioned 5 label. No registered damage cell lies inside the polygon.",
+        "pixelChecks": [
+          {
+            "label": "restored aft armour lower rim",
+            "rect": [
+              292,
+              581,
+              299,
+              583
+            ],
+            "mode": "dark",
+            "minimum": 10
+          },
+          {
+            "label": "restored aft armour white interior",
+            "rect": [
+              294,
+              579,
+              297,
+              580.5
+            ],
+            "mode": "white",
+            "minimum": 8
+          }
+        ]
+      },
+      "runtimePromoted": false
     },
     {
       "id": "centauri-kasta-v3-2e-wcr",
@@ -831,7 +893,8 @@
         }
       },
       "originalReviewLiveSha256": "4220ca106918029682e4201cd81ec1ba10a2fd6fe94b17b1cf89961ae7b71fe0",
-      "originalReviewStaticSha256": "29c9556eb0cf2b29d6c406d6fd59e84ab211e3515a634f79da0aeac03ccde3b7"
+      "originalReviewStaticSha256": "29c9556eb0cf2b29d6c406d6fd59e84ab211e3515a634f79da0aeac03ccde3b7",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-kasta-v3-2e-wcr-2007",
@@ -909,7 +972,8 @@
         }
       },
       "originalReviewLiveSha256": "d32c3e152430ddedd04ff176dfc408b021caed6946190d3201c2c412f0c21fe1",
-      "originalReviewStaticSha256": "53bed5c24ad1aad91ee717b19a335bbcf92e586cbdc710da8e41c5a8383cbd2e"
+      "originalReviewStaticSha256": "53bed5c24ad1aad91ee717b19a335bbcf92e586cbdc710da8e41c5a8383cbd2e",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-nalor-v3-2e-wcr",
@@ -987,7 +1051,8 @@
         }
       },
       "originalReviewLiveSha256": "ebd53d961a68dc47376826729bdf296e3954f063732cca0ea743198fc9701ef0",
-      "originalReviewStaticSha256": "6e2b8b17f8ff4559c088f48117032e574b15e3ecef75e5ee9789ef7480ab96dc"
+      "originalReviewStaticSha256": "6e2b8b17f8ff4559c088f48117032e574b15e3ecef75e5ee9789ef7480ab96dc",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-nalor-v3-2e-wcr-1975",
@@ -1065,7 +1130,8 @@
         }
       },
       "originalReviewLiveSha256": "116de87391873279ad62c61eaed8d246c3b8fa00cbc00b79ab3212e510cc3838",
-      "originalReviewStaticSha256": "f53c32ad3d81dc23d039077ef9f538c5c317d3c8c2e78172f8443e839e162a1e"
+      "originalReviewStaticSha256": "f53c32ad3d81dc23d039077ef9f538c5c317d3c8c2e78172f8443e839e162a1e",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-optine-v3-2e-wcr",
@@ -1161,7 +1227,8 @@
           294
         ],
         "replacedGlyphs": 1
-      }
+      },
+      "runtimePromoted": true
     },
     {
       "id": "centauri-optine-v3-2e-wcr-1966",
@@ -1257,7 +1324,8 @@
           294
         ],
         "replacedGlyphs": 1
-      }
+      },
+      "runtimePromoted": true
     },
     {
       "id": "centauri-optine-v3-2e-wcr-2005",
@@ -1353,7 +1421,8 @@
           294
         ],
         "replacedGlyphs": 1
-      }
+      },
+      "runtimePromoted": true
     },
     {
       "id": "centauri-sakar-v3-2e-wcr",
@@ -1431,7 +1500,8 @@
         }
       },
       "originalReviewLiveSha256": "fd114d4050fabc32363e94fbf9499a3522289e1082fbd75b2f3c4e4a2485b869",
-      "originalReviewStaticSha256": "a13c9eba07e1628c2f9107945e6944fd1b0b19dcb8315f87be3ff3e2f19528f0"
+      "originalReviewStaticSha256": "a13c9eba07e1628c2f9107945e6944fd1b0b19dcb8315f87be3ff3e2f19528f0",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-sakar-v3-2e-wcr-1980",
@@ -1509,7 +1579,8 @@
         }
       },
       "originalReviewLiveSha256": "db5109616db518cdbde05d4207c86eb4efaad027031b8d8357a70e4864aeb06b",
-      "originalReviewStaticSha256": "a409b2d500c90ae42daf3f2d7b67692b641021709c101e793d88df7f9370b1f2"
+      "originalReviewStaticSha256": "a409b2d500c90ae42daf3f2d7b67692b641021709c101e793d88df7f9370b1f2",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-tacit-v3-2e-wcr",
@@ -1650,7 +1721,8 @@
             }
           }
         }
-      }
+      },
+      "runtimePromoted": true
     },
     {
       "id": "centauri-tacit-v3-2e-wcr-1990",
@@ -1728,7 +1800,8 @@
         }
       },
       "originalReviewLiveSha256": "9ba19d8fb2cdbbf577043bfa4299736f81b59b41d31d8f195b183c99f45f0709",
-      "originalReviewStaticSha256": "709afad1bd2eda40f6723d5cd64eaa9b3fc67c1035067a9c7418aaa461c01e64"
+      "originalReviewStaticSha256": "709afad1bd2eda40f6723d5cd64eaa9b3fc67c1035067a9c7418aaa461c01e64",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-talvan-v2-2e-wcr",
@@ -1806,7 +1879,8 @@
         }
       },
       "originalReviewLiveSha256": "8336e5f7ab5e82f7b8ae2111816d93e1d00667fe8aef77528cfbac14dfb72d36",
-      "originalReviewStaticSha256": "ddb6b4019ea4511e6426364cf03b806e44ad92916dee1be88d99e09909b95341"
+      "originalReviewStaticSha256": "ddb6b4019ea4511e6426364cf03b806e44ad92916dee1be88d99e09909b95341",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-talvan-v2-2e-wcr-1990",
@@ -1884,7 +1958,8 @@
         }
       },
       "originalReviewLiveSha256": "66527a3c4bd39def176dfd797d5e42a90118c629ff51004b9c603966c2cbcdea",
-      "originalReviewStaticSha256": "6c391f5722cdac25d74a9b785ab8ef1ce293ab0b9d863d407e42a04757a8e417"
+      "originalReviewStaticSha256": "6c391f5722cdac25d74a9b785ab8ef1ce293ab0b9d863d407e42a04757a8e417",
+      "runtimePromoted": true
     },
     {
       "id": "centauri-talvan-v2-2e-wcr-2006",
@@ -2033,7 +2108,8 @@
             }
           }
         }
-      }
+      },
+      "runtimePromoted": true
     },
     {
       "id": "centauri-valtor-v3-2e-wcr",
@@ -2129,7 +2205,8 @@
           294
         ],
         "replacedGlyphs": 1
-      }
+      },
+      "runtimePromoted": true
     },
     {
       "id": "centauri-valtor-v3-2e-wcr-1966",
@@ -2225,7 +2302,8 @@
           294
         ],
         "replacedGlyphs": 1
-      }
+      },
+      "runtimePromoted": true
     }
   ],
   "activeCells": 11415,
@@ -2241,5 +2319,39 @@
     ],
     "optine2005": "Source comparison confirmed original aft silhouette junctions; no unverified artwork removal.",
     "registrationAllowed": false
+  },
+  "stage7": {
+    "verifiedCommit": "3f1ab07e692d626344a7b0bc67b60a535cc71c09",
+    "run": 48825200851,
+    "artifact": 16546027043,
+    "artifactSha256": "a2e7038797754df6d9c9abd57540ea7a65224e54cb588153b1054d4a2dc18de9",
+    "promotedIds": [
+      "centauri-aurillia-v1-2e-v6",
+      "centauri-aurillia-v1-2e-v6-1985",
+      "centauri-aurillia-v1-2e-v6-2010",
+      "centauri-celerian-v4-2e-wcr",
+      "centauri-celerian-v4-2e-wcr-1975",
+      "centauri-celerian-v4-2e-wcr-2007",
+      "centauri-centaurum-v2-2e-wcr",
+      "centauri-kasta-v3-2e-wcr",
+      "centauri-kasta-v3-2e-wcr-2007",
+      "centauri-nalor-v3-2e-wcr",
+      "centauri-nalor-v3-2e-wcr-1975",
+      "centauri-optine-v3-2e-wcr",
+      "centauri-optine-v3-2e-wcr-1966",
+      "centauri-optine-v3-2e-wcr-2005",
+      "centauri-sakar-v3-2e-wcr",
+      "centauri-sakar-v3-2e-wcr-1980",
+      "centauri-tacit-v3-2e-wcr",
+      "centauri-tacit-v3-2e-wcr-1990",
+      "centauri-talvan-v2-2e-wcr",
+      "centauri-talvan-v2-2e-wcr-1990",
+      "centauri-talvan-v2-2e-wcr-2006",
+      "centauri-valtor-v3-2e-wcr",
+      "centauri-valtor-v3-2e-wcr-1966"
+    ],
+    "withheldIds": [
+      "centauri-centaurum-v2-2e-wcr-2005"
+    ]
   }
 }

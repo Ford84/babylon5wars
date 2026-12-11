@@ -41,7 +41,15 @@ async function proof(id,entry,h,live,staticSvg,fallback){
   await page.route(url=>url.origin===base.origin&&(url.pathname===livePath||url.pathname===staticPath),async route=>{
    const isLive=new URL(route.request().url()).pathname===livePath;
    served[isLive?'live':'static']++;
-   await route.fulfill({status:fallback&&isLive?404:200,contentType:'image/svg+xml',headers:{'cache-control':'no-store'},body:isLive?live:staticSvg});
+   if(entry.runtimePromoted&&!(fallback&&isLive)){
+    const response=await route.fetch({timeout:30000});
+    const bytes=await response.body();
+    assert.equal(response.status(),200,id+' registered artwork HTTP status');
+    assert.equal(sha(bytes),sha(isLive?live:staticSvg),id+' actual runtime artwork differs from reviewed bytes');
+    await route.fulfill({response,body:bytes});
+   }else{
+    await route.fulfill({status:fallback&&isLive?404:200,contentType:'image/svg+xml',headers:{'cache-control':'no-store'},body:isLive?live:staticSvg});
+   }
   });
   stage='fixture navigation';
   await page.goto(new URL('/tests/fixtures/stage2-acceptance.html?ship='+encodeURIComponent(id),base).href);
@@ -133,7 +141,29 @@ async function proof(id,entry,h,live,staticSvg,fallback){
    console.log('STAGE6 CLEANUP '+id+' '+(fallback?'static':'live')+' '+JSON.stringify(cleanup));
    assert(cleanup.every(r=>r.deviant===0),id+' residual retired artwork: '+JSON.stringify(cleanup));
   }
-  return {served,fonts,damage,...(cleanup?{cleanup}:{})};
+  let restoredArmour=null;
+  if(entry.stage7Restore){
+   stage='stage7 restored active armour verification';
+   const png=await readFile(join(dir,id+(fallback?'-static':'')+'-damage-alignment.png'));
+   restoredArmour=await page.evaluate(async({data,checks})=>{
+    const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+    const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+    if(canvas.width!==1224||canvas.height!==1584)throw Error('Unexpected Stage 7 proof scale');
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    return checks.map(({label,rect,mode,minimum})=>{
+     const [x,y,X,Y]=rect.map(v=>Math.round(v*2));let count=0;
+     for(let py=y;py<Y;py++)for(let px=x;px<X;px++){
+      const i=(py*canvas.width+px)*4,rgb=[pixels[i],pixels[i+1],pixels[i+2]];
+      if(mode==='dark'?Math.max(...rgb)<100:Math.min(...rgb)>245)count++;
+     }
+     return {label,mode,count,minimum};
+    });
+   },{data:png.toString('base64'),checks:entry.stage7Restore.pixelChecks});
+   console.log('STAGE7 ARMOUR '+id+' '+(fallback?'static':'live')+' '+JSON.stringify(restoredArmour));
+   assert(restoredArmour.every(r=>r.count>=r.minimum),id+' restored armour outline/fill failed '+JSON.stringify(restoredArmour));
+  }
+  return {served,fonts,damage,runtimePromoted:entry.runtimePromoted===true,...(cleanup?{cleanup}:{}),...(restoredArmour?{restoredArmour}:{})};
  }catch(error){
   const diagnostics={id,mode:fallback?'static':'live',stage,served,warnings,pageErrors,error:String(error),stack:error.stack};
   await page.screenshot({path:join(dir,id+'-'+diagnostics.mode+'-failure.png'),timeout:3000}).catch(()=>{});
@@ -171,6 +201,10 @@ try{
    const root=join(archiveRoot,'artwork',id),live=await readFile(join(root,'draft-live.svg')),staticSvg=await readFile(join(root,'draft-schematic.svg'));
    assert.equal(sha(live),entry.liveSha256,id+' live SHA256');assert.equal(sha(staticSvg),entry.staticSha256,id+' static SHA256');
    assert(!/<text\b/.test(staticSvg.toString('utf8')),id+' static contains editable text');
+   if(entry.runtimePromoted){
+    assert.equal(sha(await readFile(resolve('public'+h.scsImage))),entry.staticSha256,id+' registered static fingerprint');
+    assert.equal(sha(await readFile(resolve('public'+h.scsImage.replace(/-v\\d+-schematic\\.svg$/,'-live.svg')))),entry.liveSha256,id+' registered live fingerprint');
+   }
    report.liveSha256=sha(live);report.staticSha256=sha(staticSvg);
    report.live=await proof(id,entry,h,live,staticSvg,false);
    console.log('PASS LIVE '+id+' '+report.live.damage.aligned+'/'+report.live.damage.total);

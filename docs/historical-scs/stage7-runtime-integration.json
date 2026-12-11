@@ -1,0 +1,663 @@
+{
+  "status": "partial-runtime-integration-pending-integrated-regression",
+  "reviewedCommit": "3f1ab07e692d626344a7b0bc67b60a535cc71c09",
+  "run": 48825200851,
+  "artifact": 16546027043,
+  "artifactSha256": "a2e7038797754df6d9c9abd57540ea7a65224e54cb588153b1054d4a2dc18de9",
+  "promoted": [
+    {
+      "id": "centauri-aurillia-v1-2e-v6",
+      "activeCells": 484,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "recordSha256": "95392bc9c27da3e61754ebaa000f4a4242f10639469b7bb160cc4328134bf526",
+      "previousAssets": {
+        "schematic": "d75bf41eaafbfdb740feb789d922bb7c969822b0501bc9b0f2f5dddf51d065bf",
+        "editable": "161e67d77678749e73f6217c48493d4a2fd2eb5fb8a453037d2618ef653e6a7c"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "c0729fd85de31f38ad6d927330e092e9d5bb3158",
+        "schematic": "7c804cf7242aeac50255e87a741ece8d22f58ccc"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-aurillia-v1-2e-v6-live.svg",
+        "schematic": "public/images/centauri-aurillia-v1-2e-v6-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "66591abc61bfb0d39703cce8d29ea6c532886639a4027b402f7e44ccaa530929",
+        "schematic": "383b877b1aa3358f25641157b7b2a06b49b76b072253e4ba508caf49072c4245"
+      },
+      "gitBlobs": {
+        "editable": "0dd72e8951ef9fe6fa84632cf9408300aafe7c0e",
+        "schematic": "d92c05199346f4826c59b2a12220bf15475fb25c"
+      }
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-1985",
+      "activeCells": 476,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "recordSha256": "7d28947a452c561e72e886f081d0e46bfd3e80676f0d84b4bcabad28c9ec4d65",
+      "previousAssets": {
+        "schematic": "59cca8dac12dd5ae7e2125d917fec8f1cf021ea2b75adb7130152f2c9772933b",
+        "editable": "d57b7fe959fd83d697b4aa3c2a6f279eedee00b734a34ca9a62f22b651919f01"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "e94d7a1f47fa7efe952f1fc06dd9a4e4c53c8fb9",
+        "schematic": "b69ac2662b890d8a134add92b1f45c2ac29711a4"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-aurillia-v1-2e-v6-1985-live.svg",
+        "schematic": "public/images/centauri-aurillia-v1-2e-v6-1985-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "40e59baafd73cebb6f01225ee047cf21fe3c093082c2736d6524e048ae6f2a1c",
+        "schematic": "a064c0d3d6c45a4130f148bbb2948844cc0aa05c052a3408829cdf2bbfc7a0cf"
+      },
+      "gitBlobs": {
+        "editable": "a5243cdf1863c94c574603f3c39950332cdf9324",
+        "schematic": "a7ebd9c3e11215206e15468da2f5c50bfb93126e"
+      }
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-2010",
+      "activeCells": 468,
+      "sourceSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "recordSha256": "1fee91d6936e9dbb9fe3215c31b4a24479dd907495cc54967f726b7c7b744dfd",
+      "previousAssets": {
+        "schematic": "e5a0e2b2e52e3b6a272077138b0b098f671a46a974dc9cec3557001db604acd1",
+        "editable": "49a811778cad2f682654acf1025deea70227213b8d732b0545529f7a61f58a29"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "c731a34d7dc4a36e6516e8b90691574806f24f69",
+        "schematic": "8212dc4956837dea7fb63c37df4d905d016027ac"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-aurillia-v1-2e-v6-2010-live.svg",
+        "schematic": "public/images/centauri-aurillia-v1-2e-v6-2010-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "ff25947700ab3fde1610be283a1f7b6b5a9d7e0968bbfb713f8ec84209556f51",
+        "schematic": "cf726763c9dec67558cce835f21fc6e294eb49ad466c3b2df261ea6f912bd780"
+      },
+      "gitBlobs": {
+        "editable": "7f972cf7d9e0c26c10fd14ec6161d39b4b479e52",
+        "schematic": "97a91446515fa4d89c9fdf463abd68165c5cefb5"
+      }
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr",
+      "activeCells": 437,
+      "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "recordSha256": "d02e27635df0709e550ed0ec0afde43f93488e9043c2bc0fa55912b867137a00",
+      "previousAssets": {
+        "schematic": "e8db0836a4a82a9ea4077fdb1473d8686c36297c56cf9827d2af9fe2b79c1878",
+        "editable": "9d49458a8e61119c6cf73139a4f84dd4e189350de369a0cd03fbbe4fd518c6d1"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "1f08ca2f24738e1b3d6f6d1427eed14c519cfe46",
+        "schematic": "40fedbfe636d7926dce2975fc45062ab597f0165"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-celerian-v4-2e-wcr-live.svg",
+        "schematic": "public/images/centauri-celerian-v4-2e-wcr-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "53edb2eaf39f22898d7913ac8dbc70097cb965071b65095e19e2cde31a0203f9",
+        "schematic": "13d301a29997414ce96288816e140f83f4aa853a906acfb1f378a5babd4cf7e5"
+      },
+      "gitBlobs": {
+        "editable": "f359e251290e5b06f77b21d947373f3fc83f8478",
+        "schematic": "2de49de052fb4913846dcac8af14982cac76aaa9"
+      }
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr-1975",
+      "activeCells": 433,
+      "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "recordSha256": "d584e272411b9719f45c99f4dd9d8bcb77283952b199c39a952f138f45f0bfc1",
+      "previousAssets": {
+        "schematic": "7dd804692dbd392c48c5319993bdeffff7cbc25374a906400af1621631be7668",
+        "editable": "95fe96e9b9f1a6221d5946d5afd282a409196ecfb17f6348d40eb775fb6e8a3e"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "40788203365858a19680c0640698db5174217c2d",
+        "schematic": "d8f79ae8935220db263c30ff2ad02f55bf38953b"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-celerian-v4-2e-wcr-1975-live.svg",
+        "schematic": "public/images/centauri-celerian-v4-2e-wcr-1975-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "f217bfd091e38300c1a296962ca26c037e39b40a04dc61e5e9d48a612b561751",
+        "schematic": "f88baef8d3677596624daeff334dad11560e75f5ebee2aa0578f9cc758d826dd"
+      },
+      "gitBlobs": {
+        "editable": "d9da365d32132066b95c830f884e60b7c23ea7e3",
+        "schematic": "da3c2507b1700a3b0f70298cd7922147d7878566"
+      }
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr-2007",
+      "activeCells": 428,
+      "sourceSha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "recordSha256": "ed8970a35462f0b17faa7da3f71d111b0db339999057d42e0bb1a804b35283ea",
+      "previousAssets": {
+        "schematic": "93e9b3bf1017a927aa5715dfd9ea370957a48d2d9ea5edbd8e77b2a865518213",
+        "editable": "54c2508c89b7bdae1b34c5e9232191fb2b029bc16395abf344184cbed1d92f41"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "11ab2c7c2affd863f09817b57fcc931d298fbc54",
+        "schematic": "e8eec769c9509f35430fe75663a402448b5095c1"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-celerian-v4-2e-wcr-2007-live.svg",
+        "schematic": "public/images/centauri-celerian-v4-2e-wcr-2007-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "9ab88b49e1728d74bae71cc14fa28272c027744a6c9615d9348e66c1c350c186",
+        "schematic": "43a9d8de81ce7fefb77eb0c6ce26506c24e324acb47247eb30055a746fc10313"
+      },
+      "gitBlobs": {
+        "editable": "b3f0476fa22574b76cea0844170b30aeb49abf4d",
+        "schematic": "6d964d15a618a8978458006629c6800903cd7c91"
+      }
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr",
+      "activeCells": 684,
+      "sourceSha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "recordSha256": "a90e3c7a5548c533314386c7752fa2a80b001659b57e36079483905205da9569",
+      "previousAssets": {
+        "schematic": "852f2e3e184532adc995323c71d6a15af6794d3c3cb324624b8fe85b72aab114",
+        "editable": "f9f810bb34f31d109289ee013b931aeaf78c4f371a65071de161676f27a7fd4f"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "7ae54634e3359bb144400022b6f7f4d1b23070c6",
+        "schematic": "e524bd12baaa2b9df299df9433301893c946b2f7"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-centaurum-v2-2e-wcr-live.svg",
+        "schematic": "public/images/centauri-centaurum-v2-2e-wcr-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "6360b532dea0011c56178ea2d0375135834907c6bda3598b8f01ee069b14ff86",
+        "schematic": "63fbafaef7d92254207047758ae8627f1e55be49094b2f2195c0c3e033dd74e4"
+      },
+      "gitBlobs": {
+        "editable": "fcb4da8c18d7ed03d6acd5ba1757ed38c23d3486",
+        "schematic": "5047f41f3767870d3e7025aeae122f9fb1ec7b08"
+      }
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr",
+      "activeCells": 422,
+      "sourceSha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "recordSha256": "4d0a2f934c59a521dcf0aca98a010535d5606668ce3a23c7ebbf960e8d9644ae",
+      "previousAssets": {
+        "schematic": "efd33a03ae31aa2c65d1efe9bafbf1ab5b2ba9b9795d044c1a0e654c6f4fb7b5",
+        "editable": "400f0a4190fd3082cd84e69bcdafe2b504fe01b8fea2ca31239c6ba3f81cb37c"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "f41db32082b1a4d2f5bdebc9c3ae8829873a8f9f",
+        "schematic": "185648cb8954fa50d54115ded741f1cf2569e056"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-kasta-v3-2e-wcr-live.svg",
+        "schematic": "public/images/centauri-kasta-v3-2e-wcr-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "aaaf0277019b1a2796350af93e215806145aa8518a080cfc3169e558ce82ba8a",
+        "schematic": "310c199d8cf9c0c7ca039ccd0dc3f0a605ffcc1aade953bf3204dae98bc4e00b"
+      },
+      "gitBlobs": {
+        "editable": "3f6efbb9025b4b702a5cbfbb31f4511133945b42",
+        "schematic": "d875572b102d93cae6920e77a2bbb1d1eee09186"
+      }
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr-2007",
+      "activeCells": 422,
+      "sourceSha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "recordSha256": "696c815795a15f540cf39978c0f7f1ccfa07b391ebd2a6f309abbf840952995a",
+      "previousAssets": {
+        "schematic": "db5c2f023024b52ecd646a82cb78a601d3597ff4be95bfaea9202c1f51cedf4c",
+        "editable": "14e659a7539c348362967c8e63258895c0787b6d850793a1b2ccfa06760d11eb"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "0bd9f2e5500661623f8a5f9ed4afd6e064da98c0",
+        "schematic": "abbbe6267b7c21b23bc99954a343af40a91972f2"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-kasta-v3-2e-wcr-2007-live.svg",
+        "schematic": "public/images/centauri-kasta-v3-2e-wcr-2007-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "ac68aa60959a74bb9cf648cb18db89bfd1a5c288bac4e5a4df6b8ad81aef327f",
+        "schematic": "2fd7f66aa0692d5312e5620a1cc6fcd605bf4f8b41af6212d4e5ac6e61cd4272"
+      },
+      "gitBlobs": {
+        "editable": "2e9931deb514a45895626b35a126d400d4a398da",
+        "schematic": "57f95fa9e09cd3e581d0007e8844ecbc208974b4"
+      }
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr",
+      "activeCells": 417,
+      "sourceSha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "recordSha256": "2b751db0dec3c6bdb0635d990bdb1b3715c4a6f9f1c676bbb46ff7422f7bc1ed",
+      "previousAssets": {
+        "schematic": "855c615bc95a6ccaba659c46a052fb53c0ef1fdb667bfac22f2a86050d0dc6a2",
+        "editable": "97ea46f363bdd2d36e21f360c6a9b240271de3f8b9636291d66f6f37fa9e0abb"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "c63d6dc1477fa70ab04c6c61c82d4b4981e94230",
+        "schematic": "a0618d92a86eda257bad35e22d30ecea552edcec"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-nalor-v3-2e-wcr-live.svg",
+        "schematic": "public/images/centauri-nalor-v3-2e-wcr-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "c4635fe137509da7f3196807049e21e21c018805fd0e0d36cfa1c5b367cf60cb",
+        "schematic": "310b6f6ed9daa476f161e9a147d9c8e95bd2737c56a85195f08ea1abb512fba7"
+      },
+      "gitBlobs": {
+        "editable": "a2ae8c94c6ae1eb542d28012c300531e8217a9db",
+        "schematic": "b693296700238a72591031d0cb94613107724c8f"
+      }
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr-1975",
+      "activeCells": 413,
+      "sourceSha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "recordSha256": "2fca6e2ae9fb3a3620843230051667d52a0c83e1e6121f8f20f54ef4356ff1a7",
+      "previousAssets": {
+        "schematic": "c6246c64b605b0479f596105e64afa126e0d5513bc386d4343a5e43337ad69d2",
+        "editable": "bc88dedb1aa7beafd75ec55bfbce43719d9fe9d89784c06bf18d94d84647b6fd"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "7efeae7ccda1c3ce99c6f0b3a0ff7ab3be63f788",
+        "schematic": "a2b4477e145fbeaf42aef65dd6d7f205402dd1cc"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-nalor-v3-2e-wcr-1975-live.svg",
+        "schematic": "public/images/centauri-nalor-v3-2e-wcr-1975-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "cfe5558e35fc7b34b5667d850cd38890e84caba84633feafef60084ec309a538",
+        "schematic": "fa686e53590450a65d08c648894059dbdd608b95d7450f4423887a48002a430b"
+      },
+      "gitBlobs": {
+        "editable": "a5ca84bdd470e9af50727620491abae6b67669d0",
+        "schematic": "7a03c32f450e24d1f0feb270414c659632600c1b"
+      }
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr",
+      "activeCells": 517,
+      "sourceSha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "recordSha256": "2a8a78e916ceddd93ce7aadfdd1a87cf176aebaafb7188a719ecfc556af70b73",
+      "previousAssets": {
+        "schematic": "64501e87b4f7e8482d0e42cfc8f6713fb2495f5397fbb6d2e194a1ee3d78ae09",
+        "editable": "c697a0d8d2055a53513d38cdaffa660a56f13324306d89a129f8b4845d2ca5d3"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "3a6c7c38e6f384974f2feba82361c83521cb5d47",
+        "schematic": "97ea2405ab524492ef1c535df07909a2495e7c62"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-optine-v3-2e-wcr-live.svg",
+        "schematic": "public/images/centauri-optine-v3-2e-wcr-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "44e14de9c917e1b7b46dfa2ce217e44ac0f6bd4b921190cb50f3cbe9f4a852d4",
+        "schematic": "96830846921e38ccdf4987284d9650fff9db09eda5a1585652d133013bf81147"
+      },
+      "gitBlobs": {
+        "editable": "476ba6a8f7ee20bbceda93473525ca5bf6725c41",
+        "schematic": "a5c30a6498e7d7a427f05c06659b4c3f888f3983"
+      }
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-1966",
+      "activeCells": 505,
+      "sourceSha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "recordSha256": "71d33b164aa5ef198958f09a4ad06ba8702c67c1d1bcf45096c7dd1c593e3a80",
+      "previousAssets": {
+        "schematic": "072431b1267a576a5d5e56fac06ed68c9fdfe3357182cde53469aa9a3263d6fd",
+        "editable": "eec66a1609ce224cd15d6e0a54be914bb45acd7a69c0cc81992fd7d7f8414eeb"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "dbc96e5ee25857d35c954566f8c5864f5eafe386",
+        "schematic": "cf97f29168e3e75e217b2baff5182ed0be21206b"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-optine-v3-2e-wcr-1966-live.svg",
+        "schematic": "public/images/centauri-optine-v3-2e-wcr-1966-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "8f2d059ef681595be3471ba457859e39110e1f44dd1b4f24863f26ef11416d61",
+        "schematic": "420574932aee1f4742f2e1a0cf09f7329a53710d3969ae86394996f638e3d428"
+      },
+      "gitBlobs": {
+        "editable": "f8c85211ca239819ca35ad575cebd39bad979059",
+        "schematic": "38c3b585e68ddaedca813ec4f675fdef56a79aed"
+      }
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-2005",
+      "activeCells": 489,
+      "sourceSha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "recordSha256": "094302cfbff440a74d0a0fb9aa70a5793277bbdec1c91f34b3767a5411d66fb5",
+      "previousAssets": {
+        "schematic": "8cf61b75bbc827b9f9e8476c01ef48b5730f57335c367190d7ae80d447182df6",
+        "editable": "ab43dbc8d877a86d5fe2088177c3e1ac4c3d5fd4d4df0feac86ba7e486304f1b"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "90a424950ff4b3ff57a4ea3179ef1367595e3a04",
+        "schematic": "e227f0fb8aa5ba230246ab824c39c9acb8fd0c34"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-optine-v3-2e-wcr-2005-live.svg",
+        "schematic": "public/images/centauri-optine-v3-2e-wcr-2005-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "0b34c20886de27d4e4930c9c80a48529f286ba1fe2d587e1730a291e98facb26",
+        "schematic": "facecfabe0d9131f7528090b94ab38e42b8d36dea5985d73c95092fcec9d1ce4"
+      },
+      "gitBlobs": {
+        "editable": "fdc82969410ac89f18b595a716660f7bf74b4979",
+        "schematic": "5c68d7793c9dcb6835049342745cec1b4dac4c45"
+      }
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr",
+      "activeCells": 581,
+      "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "recordSha256": "72b76f05f6894306b73fbf0b71dca8776e9bacf7fee425c67cd28f360716c1e5",
+      "previousAssets": {
+        "schematic": "2c2ce7a378ddd5b31f9c207a17fbf8a10417158eda42c4cf39a1036c980902b2",
+        "editable": "707f64bff81e4ed19cbab61f091b3202f7e5b1d469a8d05412bd57f6a862e5b4"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "5bfba827ae7f3f442a25e184e230ba087049597a",
+        "schematic": "d2326a568b51fb03dd7220b9c79de3f80a05cb79"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-sakar-v3-2e-wcr-live.svg",
+        "schematic": "public/images/centauri-sakar-v3-2e-wcr-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "5214cd8d6a91c1c514e88994039b084b0630e8726b1c98615f02c7e0b31796c9",
+        "schematic": "357e118805e8df051e2cf095224a0b2cda6cd39d6b415b2622fad9fbe4f0354d"
+      },
+      "gitBlobs": {
+        "editable": "b71da75056bfe0de0b719310757dace71b6156b8",
+        "schematic": "36b0710ea7b29d1e84f6da6886fc8ca686339dc9"
+      }
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr-1980",
+      "activeCells": 563,
+      "sourceSha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "recordSha256": "2d5da38f575273140bd08d67b332f2a2440bb2654553cd915c557ee0e8dbba62",
+      "previousAssets": {
+        "schematic": "c696ab4230e33cabdad5c830af98404a079b1bfec3a4b2d0f24c6c5341c58bc6",
+        "editable": "66ebd8a09c37a33f0d375f97637daeaa987994c2cbf81aaad492457be226412e"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "89dbd5f8ee86039db27f144471c6367efefd126c",
+        "schematic": "5781ed37694e9b10510348572e82a83f1324eaea"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-sakar-v3-2e-wcr-1980-live.svg",
+        "schematic": "public/images/centauri-sakar-v3-2e-wcr-1980-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "b97094c9308ddfa07b8c63efd924fbc2520ca12c73c29069ad48f15fcbcab7a4",
+        "schematic": "471fcb28c9025679bd05e769f514369de8a0a220f659b8d4ad0b3467d2f74684"
+      },
+      "gitBlobs": {
+        "editable": "d5a0c89dcbf7bf2d2606e5be9c60512e1a8d91ec",
+        "schematic": "89d2cb3f162402ed1a09b9efa59664df7701478b"
+      }
+    },
+    {
+      "id": "centauri-tacit-v3-2e-wcr",
+      "activeCells": 293,
+      "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "recordSha256": "847a69156cf21c154fb1c9f82391ffe2b0f09648a345959955d1e24de36cb750",
+      "previousAssets": {
+        "schematic": "d3874bf4f08bea105c96d3685551513abd19b0fca7f5c9af702eb32784c3a4d8",
+        "editable": "5bae7a1cbee1c9d4b64c544123d6557f550fd6b75ea138c6887f92aebadb4036"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "0a924523d7abb68be3fb5f3a896d396be28c540d",
+        "schematic": "2510f2d21d68a86985c4e650a41e16d42262b377"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-tacit-v3-2e-wcr-live.svg",
+        "schematic": "public/images/centauri-tacit-v3-2e-wcr-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "b050e9f5c063cfde93888ca3452c67dab17077c9a60bda2aa75e8945108babc3",
+        "schematic": "ddf98c19091c9b50737fb5653cc0f0687ae7249d7ef12da8abd137142c9a222e"
+      },
+      "gitBlobs": {
+        "editable": "d9e691275658b9fe13ec17e2627f4be0ca167b06",
+        "schematic": "3d7fb1f46f60b9616939e33ee444524f4487b1df"
+      }
+    },
+    {
+      "id": "centauri-tacit-v3-2e-wcr-1990",
+      "activeCells": 281,
+      "sourceSha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "recordSha256": "e02bc070343a077ed9be2bcf96820ac3ec973868cb491f7a5554805a556f231e",
+      "previousAssets": {
+        "schematic": "e767e67c494b4798d9e7fece597e83c64863c0079401532c43e25a63551a6cbf",
+        "editable": "9a9f9bb2caea1014e959c5fedd3bc2a126accc08e25d39513c71170eedd748a7"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "9521e43fd68791e12c1e85575e513709474d78fb",
+        "schematic": "caf028ad8375a7ff2b100bd724bbf3a29c39ced7"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-tacit-v3-2e-wcr-1990-live.svg",
+        "schematic": "public/images/centauri-tacit-v3-2e-wcr-1990-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "d07260dc6c770e63cae814dfd61d2c522d35e8a9621fc36e679c15bda838a8d2",
+        "schematic": "0a36c88f34cbfd69894892fcc0defb52b34192254f242ca899d0c883916175ec"
+      },
+      "gitBlobs": {
+        "editable": "c0a8c2118bc26b474b509d2ed63618cc506e137b",
+        "schematic": "595264fbba20d245656a8a036a9e62f4ab2610e2"
+      }
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr",
+      "activeCells": 482,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "recordSha256": "93111995ff928d2d4a309b93c8a47efead8e4b6f6edcd4c6159536581dde09b0",
+      "previousAssets": {
+        "schematic": "99022706ad5ed863acc991fb5a14853a2a7afc684f6e240bffcf259c849d725a",
+        "editable": "eeb78853d43a82df6243ea2af2fbf26a4dc6e1795e0dee4ac84a415effe5f39c"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "e224871de5449f4863e6723b0de7f8fd5978dfc6",
+        "schematic": "4ea61daadc8cf2ac9119aa534727289c65b566f1"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-talvan-v2-2e-wcr-live.svg",
+        "schematic": "public/images/centauri-talvan-v2-2e-wcr-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "3ff24a871037266170da9b2f7968ff5a34661ffaa18791b30e36ee4723784f8f",
+        "schematic": "18eb7fae38ae0d0de318e5e2d52fe09d6b4c01e8a2f90c28750cf58fa5dbcc9f"
+      },
+      "gitBlobs": {
+        "editable": "623c25a3253b9fe53fe49e8294daf5208e236008",
+        "schematic": "15c6ea272d4a83ebca8da5c7e3a479d601dfa181"
+      }
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-1990",
+      "activeCells": 470,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "recordSha256": "4cbad2195dab99c27d2cccf8246669f3f94c7ad26c7b5bf2404b841b25697dd5",
+      "previousAssets": {
+        "schematic": "b8e298c46a5972178d37bb62896208245074d4caa154595d89c4d26b8eee92dc",
+        "editable": "83eabe5ec32f81f4f5ef40daee916bae4bcea6024e28fcb5a01e6458eeeff13a"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "5f3be195deb5629fdbe3a8403d4a36cc2785f51f",
+        "schematic": "3b73bb20d2d28170a55039826ec1aac326a33f66"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-talvan-v2-2e-wcr-1990-live.svg",
+        "schematic": "public/images/centauri-talvan-v2-2e-wcr-1990-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "d42bba7e71d2c377ada0f0e31059bbb832f78f6671d36ea11bc3b1e89de137e9",
+        "schematic": "97539537ed9f218e4061d6ea7c8dcbc76ee9b22c8822adc8d43f983d6b6a122d"
+      },
+      "gitBlobs": {
+        "editable": "ec0a14bc357cf73786526406846fb3a538f3789a",
+        "schematic": "3b24d57998fe6c1b7a3935805a54ae783bba6fcd"
+      }
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-2006",
+      "activeCells": 470,
+      "sourceSha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "recordSha256": "4ac1099cb1d1493574b9a2b45539da4eccc9cd8ef6583fe6d4e89bbd5545562c",
+      "previousAssets": {
+        "schematic": "317517eb48abec54eec9d97114c3b56881e8229c8f9b1aa097d976eceae1e9b7",
+        "editable": "223ac02649a936ebea4efe72d9c6fbf17027872abae02fd7bd26817e1dd63399"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "7026a4afdf386a12dd5081ef341293ca935cf90f",
+        "schematic": "020d7dfeb249557447ecbe71108a4cbd38ea5bdd"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-talvan-v2-2e-wcr-2006-live.svg",
+        "schematic": "public/images/centauri-talvan-v2-2e-wcr-2006-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "61347cb1f43f4331445ea3c6be0d03752ee82b0975a00a49386b2b5fe0ea8aeb",
+        "schematic": "877b11a95509da0479795bf7cc533d3bd737b90a6a27c72acb3747b870bf436b"
+      },
+      "gitBlobs": {
+        "editable": "85cd7f40c0d783452140ca054e3d969e7cffd9b2",
+        "schematic": "c7286bb2bec52d2525774e378d71da9dd7e2a013"
+      }
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr",
+      "activeCells": 517,
+      "sourceSha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "recordSha256": "139f41c6f96b68cc052e3bab4265a8fd3c07f08ed49a8c619a408ca0fab39120",
+      "previousAssets": {
+        "schematic": "7e09144f98bd1c1e81a0bcd2ba6ed58829f753b2189df042359854e0c6c15a02",
+        "editable": "60be60223cb766df2dd290b5808543016ec55e09fd463cbbf872350c4a7aaa28"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "cca365f9afeb553127594dd816dbea7d43eb9db2",
+        "schematic": "f2438496c45e73ce21c6da922530f10fe626e986"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-valtor-v3-2e-wcr-live.svg",
+        "schematic": "public/images/centauri-valtor-v3-2e-wcr-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "33aa09d281661bccc9b0a7314906eb347fb9d9313089b8fd1577091cfe40f5f0",
+        "schematic": "7f9428b3be939dc94cbda5cb3460e25c9125373e53db3500f61f1855151084c0"
+      },
+      "gitBlobs": {
+        "editable": "5230a5ff4cde4ade5852d63247951d7fcb3d3916",
+        "schematic": "2dea732fc68469463f1da4cf7fbd2b41418da27d"
+      }
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr-1966",
+      "activeCells": 505,
+      "sourceSha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "recordSha256": "1e96ad39f80d0cc7186e60db2b4a4bf17376359876b2f31bc185ae3a0242143d",
+      "previousAssets": {
+        "schematic": "8c8d3cd2b7400a66d160c72b2610fd2134b45f8ad00ae5dfa4fedc62ba2e925c",
+        "editable": "08cf57d9752084f9c54875291348164d33be469d7e8b523b1f14eb6cf8c594fb"
+      },
+      "previousRuntimeGitBlobs": {
+        "editable": "693e48b823828ae962e63761245b017a075c5907",
+        "schematic": "a4a81519e9c4613e794bef4a26bc88654bd30478"
+      },
+      "runtime": {
+        "editable": "public/images/centauri-valtor-v3-2e-wcr-1966-live.svg",
+        "schematic": "public/images/centauri-valtor-v3-2e-wcr-1966-v1-schematic.svg"
+      },
+      "assets": {
+        "editable": "ad7b331fe66b5178e42e57693e7cabe25a272b5208ea27bef3a2cfb063afe32d",
+        "schematic": "e1010545b53ac8d086e34b1bd79b0af596e7bb43a85634643239f9ef3d9bcfb5"
+      },
+      "gitBlobs": {
+        "editable": "19fd2feac2a5ab087d74066a36c067dbe28c4cfd",
+        "schematic": "7a3f9cd9d745ac9545f2536a83aecf93e6a603a1"
+      }
+    }
+  ],
+  "withheld": [
+    {
+      "id": "centauri-centaurum-v2-2e-wcr-2005",
+      "reason": "Clipped active aft structure armour circle revealed by source-scale visual review. Candidate repaired; reverify and inspect before replacing existing registered files or receipt.",
+      "restore": {
+        "rect": [
+          285,
+          574,
+          308,
+          587
+        ],
+        "sourceDrawing": 857,
+        "originalCircleBounds": [
+          287.0625,
+          565.5625,
+          303.9375,
+          582.4375
+        ],
+        "sourceStrokeWidth": 1.5,
+        "registeredArmour": 5,
+        "evidence": "Stage 7 full-size comparison: the Stage 5 cleanup polygon accidentally clips active aft structure armour circle and neighbouring thruster outline. Remove that isolated erase and hull-restore polygon, revealing retained original vector paths and existing positioned 5 label. No registered damage cell lies inside the polygon.",
+        "pixelChecks": [
+          {
+            "label": "restored aft armour lower rim",
+            "rect": [
+              292,
+              581,
+              299,
+              583
+            ],
+            "mode": "dark",
+            "minimum": 10
+          },
+          {
+            "label": "restored aft armour white interior",
+            "rect": [
+              294,
+              579,
+              297,
+              580.5
+            ],
+            "mode": "white",
+            "minimum": 8
+          }
+        ]
+      }
+    }
+  ],
+  "unchanged": [
+    "ship-imports",
+    "registered combat data",
+    "activation enabled list",
+    "models",
+    "existing withheld receipt"
+  ],
+  "priorReviewScope": "Original independent per-configuration data review retained; current review is artwork layout and rendered comparison, not a new complete combat-rules audit."
+}
