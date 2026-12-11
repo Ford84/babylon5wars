@@ -69,9 +69,9 @@ export function recordIntegratedPilotDamage(state,{turn,penetratingDamage=0,dest
  check(pos(turn)&&nat(penetratingDamage)&&nat(destroyedSegmentCapacity)&&nat(wounds)&&state.wounds+wounds<=state.boxes,'Invalid integrated pilot damage');
  const s=clone(state);s.damageByTurn[turn]=(s.damageByTurn[turn]??0)+penetratingDamage+destroyedSegmentCapacity;s.wounds+=wounds;s.destroyed=s.wounds===s.boxes;return s;
 }
-export function integratedPilotCondition(state,turn){
- check(pos(turn),'Invalid pilot turn');
- const pain=Math.floor((state.damageByTurn[turn-1]??0)/10),penalty=pain+state.wounds;
+export function integratedPilotCondition(state,turn,{painDivisor=10}={}){
+ check(pos(turn)&&[10,20].includes(painDivisor),'Invalid pilot turn or pain threshold');
+ const pain=Math.floor((state.damageByTurn[turn-1]??0)/painDivisor),penalty=pain+state.wounds;
  return {pain,wounds:state.wounds,fireModifier:-penalty,initiativeModifier:-penalty,freeThrustLoss:penalty,shipDestroyed:state.destroyed,woundsRepairable:false};
 }
 export function allocateBioDriveThrust({turn,thrusters,orders,previous=[]}){

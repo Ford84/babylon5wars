@@ -162,7 +162,7 @@ export function applyShadowFighterRecovery(s,u,command,die){
    randomRoll=eligible.length===1?1:scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Fighter Bomb Recovery Overflow'})(eligible.length);
    if(!Number.isSafeInteger(randomRoll)||randomRoll<1||randomRoll>eligible.length)throw new RangeError('Invalid recovery overflow die');
    randomSystem=eligible[randomRoll-1].id;
-   const hit=applyShadowRecoveryOverflow(d,overflow,randomSystem);d=hit.state;trace=hit.trace;
+   const hit=applyShadowRecoveryOverflow(d,overflow,randomSystem,s.turn);d=hit.state;trace=hit.trace;
   }
   t.condition.damage=d;refreshLateShadowPain(t,s.turn);
   u.private_state.trial=projectTrial(t,s.turn);

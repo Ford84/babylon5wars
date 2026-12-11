@@ -1,3 +1,4 @@
+import {hasPrimordialShadow} from './shadow-primordial.mjs';
 // Shadow rules, Compendium "Shadow Ship Layout", "Energy Diffusers and
 // Tendrils", "Shadow Pilots"; Kitchen Sink §§10.18.9–11.
 // The trusted hull registry supplies the physical layout. The same canonical
@@ -36,7 +37,7 @@ export function reconcileSpecialistDamage(hull,damage,turn){
 export function specialistCondition(hull,damage,turn){
  if(!hull?.shadowEquipment)return {fireModifier:0,initiativeModifier:0,freeThrustLoss:0,shipDestroyed:false};
  check(damage.specialist,'Missing specialist checkpoint');
- return integratedPilotCondition(damage.specialist.pilot,turn);
+ return integratedPilotCondition(damage.specialist.pilot,turn,{painDivisor:hasPrimordialShadow(hull)?20:10});
 }
 class AwaitDiffuser extends Error{constructor(prompt){super('Defender diffuser decision required');this.prompt=prompt;}}
 export function specialistDamagePort(hull,{turn,attackerId,incoming,journal=[]}){
