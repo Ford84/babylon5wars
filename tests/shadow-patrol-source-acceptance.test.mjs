@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {shipWeapon} from '../shared/weapon-catalog.mjs';
 import {setClientBattleHulls,hullProfile,HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {initialVorchanDamage,vorchanHitToken,applyVorchanStandardVolley,applyFlashSystem} from '../shared/vorchan-damage.mjs';
-import {newCondition,projectTrial,effectiveCondition} from '../shared/ship-condition.mjs';
+import {newCondition,projectTrial,effectiveCondition,resolveShipCritical} from '../shared/ship-condition.mjs';
 import {phaseAvailability,startFullPhase,startHalfPhase,finishPhase} from '../shared/shadow-phasing.mjs';
 import {shadowStage1Issues,assignBioDirections,bioDirectionGroups} from '../shared/shadow-stage1.mjs';
 import {dimensionalHullAdmission} from '../shared/first-one-release-policy.mjs';
@@ -44,4 +44,31 @@ test('full phasing uses canonical diffuser condition and a penetrating drive hit
  const blocked=trial();blocked.condition.damage.specialist.diffusers.segments[0].destroyed=true;assert.equal(phaseAvailability(hull,blocked,1).ready,false);assert.equal(phaseAvailability(hull,blocked,1,{mode:'half'}).ready,true);
  const out=startFullPhase(hull,t,1,'out');assert.ok(out.powerAllocation.deactivated.includes('slicer'));
  const hit=applyVorchanStandardVolley({state:out.condition.damage,turn:1,attackerId:'vorlon',incoming:'port',locationRoll:18,damage:7,weaponOrigin:'first-one',diffuserJournal:['damage']});assert.equal(hit.state.shipDestroyed,true);
+}));
+
+import {beginSelfRepairTurn,selfRepairOptions,applySelfRepair} from '../shared/self-repair.mjs';
+import {restoreCompletedCriticals} from '../shared/critical-repair.mjs';
+import {diffuserOptions,dischargeDiffuser} from '../shared/shadow-equipment.mjs';
+test('source Patrol repair restores diffuser rating criticals but never destroyed tendrils or pilot pain',()=>scoped(()=>{
+ let t=trial();t.condition.damage.tracks.diffuser_port.marked=1;t=projectTrial(t,1);
+ const result=resolveShipCritical(t,1,{systemId:'diffuser_port',kind:'damage',excess:0},20,null,['port_tendril_1']);
+ t=result.trial;assert.equal(t.condition.repairCriticals?.length,1);const hit=t.condition.repairCriticals[0];
+ const diff=()=>t.condition.damage.specialist.diffusers;
+ assert.equal(diff().systems[0].dischargeRate,8);assert.equal(diff().segments[1].capacity,18);assert.equal(diff().segments[0].destroyed,true);
+ const pain=structuredClone(t.condition.damage.specialist.pilot);
+ t.condition=beginSelfRepairTurn(hull,t.condition,1);assert.equal(selfRepairOptions(hull,t.condition,1)[0].criticals.length,0);
+ t.condition=beginSelfRepairTurn(hull,t.condition,2);
+ t=projectTrial(restoreCompletedCriticals(t,{...structuredClone(t),condition:applySelfRepair(hull,t.condition,2,[{repairSystemId:'self_repair',criticalId:hit.id,points:1}])}),2);
+ assert.equal(diff().systems[0].dischargeRate,10);assert.equal(diff().segments[1].capacity,20);assert.equal(diff().segments[0].destroyed,true);assert.deepEqual(t.condition.damage.specialist.pilot,pain);
+ assert.equal(phaseAvailability(hull,t,2).ready,false);
+}));
+test('source Patrol destroyed diffuser cannot absorb or discharge until entirely restored',()=>scoped(()=>{
+ let t=trial();t.condition.damage.tracks.diffuser_port.marked=17;t=projectTrial(t,1);
+ t.condition=beginSelfRepairTurn(hull,t.condition,2);t.condition=applySelfRepair(hull,t.condition,2,[{repairSystemId:'self_repair',systemId:'diffuser_port',boxes:3}]);t=projectTrial(t,2);
+ const d=t.condition.damage.specialist.diffusers;assert.equal(d.systems[0].marked,14);assert.equal(d.systems[0].repairLocked,true);
+ assert.deepEqual(diffuserOptions(d,{turn:2,attackerId:'enemy',side:'port'}),[]);
+ assert.throws(()=>dischargeDiffuser(d,{turn:2,systemId:'diffuser_port',orders:[]}));
+ for(let turn=3;turn<=7;turn++){t.condition=beginSelfRepairTurn(hull,t.condition,turn);const n=Math.min(3,t.condition.damage.tracks.diffuser_port.marked);t.condition=applySelfRepair(hull,t.condition,turn,[{repairSystemId:'self_repair',systemId:'diffuser_port',boxes:n}]);t=projectTrial(t,turn);}
+ assert.equal(t.condition.damage.tracks.diffuser_port.marked,0);assert.equal(t.condition.damage.specialist.diffusers.systems[0].repairLocked,undefined);
+ assert.equal(diffuserOptions(t.condition.damage.specialist.diffusers,{turn:7,attackerId:'enemy',side:'port'}).length,6);
 }));
