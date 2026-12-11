@@ -48,10 +48,11 @@ export function advancePiercingMissile(attack,state,{die,choices={},adaptiveArmo
    v=dice[i]={locationRoll,discarded,primaryRoll:null};
   }
   const chartChoice=sideChoice??choices[i]?.sideChoice??null;
-  const hit=vorchanHitToken({incoming,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice:chartChoice,libraryId:state.libraryId,forcedChart:part.chart,baseBearing:relative});
+  const hit=vorchanHitToken({incoming,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice:chartChoice,libraryId:state.libraryId,forcedChart:part.chart,baseBearing:relative,shadowReroll:v.shadowReroll??null});
+  if(hit.choiceType==='shadowReroll'&&v.shadowReroll==null)v.shadowReroll=roll('Piercing Missile Shadow Pilot Hit Location',i);
   if(hit.choiceType==='hitChart')return ask('hitChart',hit.choices,i);
   if(hit.choiceType==='primaryRoll'&&v.primaryRoll===null)v.primaryRoll=roll('Piercing Missile Primary Location',i);
-  const r=applyBeamPart({state:current,damage,part,incoming,turn,diffuserAttackerId:s.sourceId,diffuserRelative:relative,location:{...v,sideChoice:chartChoice,systemChoice:choices[i]?.systemChoice??null,diffuserJournal:choices[i]?.diffuserJournal??[]}});
+  const r=applyBeamPart({state:current,damage,part,incoming,turn,attackerId:s.sourceId,location:{...v,sideChoice:chartChoice,systemChoice:choices[i]?.systemChoice??null,diffuserJournal:choices[i]?.diffuserJournal??[]}});
   if(r.requiresChoice)return ask(r.choiceType,r.choices,i,r.diffuserPending?{diffuserPending:r.diffuserPending}:{});
   current=r.state;trace.push(...r.trace.map(t=>({...t,piercingPart:i+1,chart:part.chart,discarded:[...v.discarded]})));
  }

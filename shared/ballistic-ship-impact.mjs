@@ -130,12 +130,13 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    if(!sections.includes(sideChoice))fail('Ballistic shot cannot hit a non-facing base section');
    a.baseSection=sideChoice;ledger=picked.ledger;
   }
-  const h=vorchanHitToken({incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,libraryId:current.libraryId,baseBearing:relative});
+  const h=vorchanHitToken({incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,libraryId:current.libraryId,baseBearing:relative,shadowReroll:v.shadowReroll??null});
+  if(h.choiceType==='shadowReroll'&&v.shadowReroll==null)[v.shadowReroll]=rollDice(die,20,1,{...context,label:'Ballistic Shadow Pilot Hit Location',hitIndex:i+1});
   if(h.choiceType==='primaryRoll'||!h.requiresChoice&&current.sectionsLost?.includes(h.section)){
    if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:'Ballistic Primary Hit Location',hitIndex:i+1});
   }
   const defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:'ballistic'});
-  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,diffuserTurn:turn,diffuserAttackerId:s.sourceId,diffuserRelative:relative,diffuserJournal:c.diffuserJournal??[],damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:'ballistic',weaponOrigin:ballisticWeaponOrigin(s,sensorProfile(p.origin)),incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
+  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,turn,attackerId:s.sourceId,shadowReroll:v.shadowReroll??null,diffuserJournal:c.diffuserJournal??[],damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:'ballistic',weaponOrigin:ballisticWeaponOrigin(s,sensorProfile(p.origin)),incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
   if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices,...(r.diffuserPending?{diffuserPending:r.diffuserPending}:{})},baseSectionLedger:ledger};
   current=r.state;trace.push(...r.trace);
   if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:'ballistic',damageBeforeArmour:defence.damage});

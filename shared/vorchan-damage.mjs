@@ -155,7 +155,7 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
  return (matter&&weaponType('matter').overkill==='discard')||noOverkill?0:Math.max(0,penetrated-marked);
 }
 export function applyVorchanStandardVolley(args){
- const h=hullProfile(args.state?.libraryId),port=specialistDamagePort(h,{turn:args.turn,attackerId:args.attacker?.id??args.attackerId,incoming:args.incoming,journal:args.diffuserJournal??[]});
+ const h=hullProfile(args.state?.libraryId),port=specialistDamagePort(h,{turn:args.turn,attackerId:args.attackerId??args.attacker?.id,incoming:args.incoming,journal:args.diffuserJournal??[]});
  try{const result=applyStandardVolley({...args,specialistPort:port});if(port&&!result.requiresChoice)port.finish(result.state);return result;}catch(error){if(port)return port.pending(error);throw error;}
 }
 function applyStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false,ignorePermanentArmour=false,rakingSubVolley=false,shadowReroll=null,specialistPort=null,turn,attackerId,diffuserJournal}){
