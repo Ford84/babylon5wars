@@ -13,6 +13,7 @@ import {SITARA_FLIGHT_DATA} from './sitara-fighter.mjs';
 export {SITARA_FLIGHT_DATA};
 import {LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
 import {fighterWeapon} from './weapon-catalog.mjs';
+import {CENTAURI_HISTORICAL_CONFIGURATIONS,historicalCentauriFighter} from './centauri-historical-fighter-source.mjs';
 export const SENTRI_FLIGHT_DATA={
  // Source: centauri sentri medium fighters.pdf, Ships of the Fleet, Version 3: 2E/SF.
  id:'centauri-sentri-v3-2e-sf',name:'Sentri Medium Fighter',faction:'Centauri',class:'medium fighter',serviceYear:2202,
@@ -81,7 +82,7 @@ export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 export function fighterFlightData(id){
- const data=FIGHTER_CATALOG.find(x=>x.id===id)??(id===VORLON_ASSAULT_FIGHTER_STAGED.id?VORLON_ASSAULT_FIGHTER_STAGED:null);
+ const data=FIGHTER_CATALOG.find(x=>x.id===id)??historicalCentauriFighter(id)??(id===VORLON_ASSAULT_FIGHTER_STAGED.id?VORLON_ASSAULT_FIGHTER_STAGED:null);
  if(!data)throw new RangeError('unknown fighter type');
  return data;
 }
@@ -115,9 +116,9 @@ export function fighterPurchaseLimit(ship,f,selection={},reserved=0){
  if(!fighterAllowedInHangar(ship,f))return 0;
  return Math.max(0,Math.floor(((ship.hangar?.fighters??0)-reserved-fighterSelectionBoxes(selection,f.id))/fighterPurchaseBoxCost(f)));
 }
-export function fighterOptionsForCarrier(ship,{stagedAssault=false}={}){
+export function fighterOptionsForCarrier(ship,{stagedAssault=false,stagedHistorical=false}={}){
  if(hasFighterBombCarrier(ship))return reviewedShadowFighterCarrier(ship)&&SHADOW_MEDIUM_FIGHTER_SOURCE.selectable!==false?[SHADOW_MEDIUM_FIGHTER_SOURCE]:[];
  const capacity=ship?.hangar?.fighters??0;
- const available=FIGHTER_CATALOG.filter(f=>f.selectable!==false&&(f.fighterCount===6||isVorlonAssaultFighter(f))&&capacity>=fighterPurchaseBoxCost(f)&&fighterAllowedInHangar(ship,f));
+ const available=[...FIGHTER_CATALOG,...(stagedHistorical?CENTAURI_HISTORICAL_CONFIGURATIONS:[])].filter(f=>(f.selectable!==false||stagedHistorical&&historicalCentauriFighter(f.id))&&(f.fighterCount===6||isVorlonAssaultFighter(f))&&capacity>=fighterPurchaseBoxCost(f)&&fighterAllowedInHangar(ship,f));
  return stagedAssault&&!available.some(f=>f.id===VORLON_ASSAULT_FIGHTER_STAGED.id)&&fighterAllowedInHangar(ship,VORLON_ASSAULT_FIGHTER_STAGED)?[...available,VORLON_ASSAULT_FIGHTER_STAGED]:available;
 }
