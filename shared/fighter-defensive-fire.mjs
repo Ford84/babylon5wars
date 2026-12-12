@@ -12,7 +12,7 @@ export function fighterDefensiveReserve(flight,turn,weaponId='primary'){
  const data=fighterFlightData(flight.flightType),weapon=selectFighterWeapon(data,flight,turn,weaponId);
  const rating=Object.hasOwn(weapon,'interceptRating')?weapon.interceptRating:-1;
  if(!Number.isInteger(rating)||rating>=0||weapon.weaponClass==='laser')throw new RangeError('Weapon cannot intercept');
- const groups=fighterFlightStatus(flight).activeSlots.flatMap(slot=>Array.from({length:weapon.linked?1:weapon.guns},(_,i)=>({id:JSON.stringify(['fighter-defence',flight.id,turn,slot,i+1,...(weapon.id==='tail'||weapon.id==='secondary'||isShadowFighter(data)&&weapon.id==='tertiary'?[weapon.id]:[])]),slot,rating:rating*(weapon.linked?weapon.guns:1)})));
+ const groups=(weapon.readySlots??fighterFlightStatus(flight).activeSlots).flatMap(slot=>Array.from({length:weapon.linked?1:weapon.guns},(_,i)=>({id:JSON.stringify(['fighter-defence',flight.id,turn,slot,i+1,...(weapon.id==='tail'||weapon.id==='secondary'||isShadowFighter(data)&&weapon.id==='tertiary'?[weapon.id]:[])]),slot,rating:rating*(weapon.linked?weapon.guns:1)})));
  if(!groups.length)throw new RangeError('No surviving fighters');
  return {flightId:flight.id,turn,weaponId,groups,total:groups.reduce((n,g)=>n+g.rating,0)};
 }
@@ -36,5 +36,5 @@ export function resolveFighterDefensiveFire({flight,turn,weaponId='primary',assi
   const automatic=attack.ballistic===true&&policy.automaticIntercept,multiplier=attack.ballistic?1:policy.ratingMultiplier,modifier=automatic?0:group.rating*multiplier;
   m.total+=modifier;m.contributions.push({groupId:group.id,modifier,...(automatic?{automaticIntercept:true}:{}),...(multiplier>1?{firstOneMultiplier:multiplier}:{})});
  }
- return {reserve,modifiers,flight:used.size?recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,turn,weaponId):structuredClone(flight)};
+ return {reserve,modifiers,flight:used.size?recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,turn,weaponId,[...new Set(reserve.groups.filter(g=>used.has(g.id)).map(g=>g.slot))]):structuredClone(flight)};
 }

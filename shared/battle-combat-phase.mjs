@@ -1,5 +1,6 @@
-import {settleShadowBombOrders} from './shadow-fighter-bomb-battle.mjs';
+import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
 import {closePoint} from './jump-operations.mjs';
+import {settleShadowBombOrders} from './shadow-fighter-bomb-battle.mjs';
 import {settleVortexOrders} from './shadow-vortex-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
 import {hasShadowLayout,shadowPiercingClass} from './shadow-stage1.mjs';
@@ -63,7 +64,7 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   for(const flight of s.fighterFlights??[]){
    const d=adjudication.states[flight.id];if(d)Object.assign(flight,stampFighterDamage(flight,d,s.turn));
    for(const update of s.defences.flatMap(x=>x.fighterUpdates??[]).filter(x=>x.id===flight.id)){
-    if(update.lastWeaponTurn!=null)flight.lastWeaponTurn=Math.max(flight.lastWeaponTurn??0,update.lastWeaponTurn);
+    mergeShadowPolarityHistory(flight,update);if(update.lastWeaponTurn!=null)flight.lastWeaponTurn=Math.max(flight.lastWeaponTurn??0,update.lastWeaponTurn);
     for(const [key,value] of Object.entries(update.weaponHistory??{}))(flight.weaponHistory??={})[key]=Math.max(flight.weaponHistory?.[key]??0,value);
    }
   }
@@ -111,6 +112,8 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
  settleVortexOrders(s,die,closePoint);
+ // Fighter Bombs are committed ship weapons: settle after ballistic fire,
+ // before ordinary simultaneous ship damage, with no launch-turn fighter actions.
  settleShadowBombOrders(s);
  preparePlanetCrackerTier(s);
  if((s.combatFlow==='guided'||attackShips(s).some(u=>hasShadowDiffusers(hullProfile(u.public_state?.libraryId)))||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
@@ -159,7 +162,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  s.attacks=fire.results;s.pending=adjudication.pending.map(x=>({...x,targetId:fire.results.find(a=>a.id===x.attackId).targetId}));
  if(!adjudication.complete)return;
  s.baseSectionChoices=adjudication.baseSectionLedger;
- if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,stampFighterDamage(f,d,s.turn));const updates=s.defences.flatMap(x=>x.fighterUpdates||[]).filter(x=>x.id===f.id);for(const update of updates){if(update.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,update.lastWeaponTurn);for(const [key,value] of Object.entries(update.weaponHistory??{})) (f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
+ if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,stampFighterDamage(f,d,s.turn));const updates=s.defences.flatMap(x=>x.fighterUpdates||[]).filter(x=>x.id===f.id);for(const update of updates){mergeShadowPolarityHistory(f,update);if(update.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,update.lastWeaponTurn);for(const [key,value] of Object.entries(update.weaponHistory??{})) (f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const ship of s.ships){
   const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];if(adjudication.cssStates?.[ship.id])t.chameleon=adjudication.cssStates[ship.id];applyBurstJumpReset(t,s.turn);
   for(const exposure of adjudication.exposures??[])if(exposure.targetId===ship.id)applyExposure(t,{...exposure,turn:s.turn});
