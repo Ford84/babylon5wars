@@ -1,11 +1,13 @@
+import {isDerivedPrimordialSource,derivedPrimordialProfileIssues} from './shadow-primordial-derived.mjs';
 // Wars of the Ancients, Shadow Patrol Cruiser Version 1: 2E/WA p1.
 // Structural source admission only: it does NOT approve public combat or dimensional deployment.
 export const SHADOW_PATROL_ID='shadow-patrol-cruiser-v1-2e-wa';
 export const SHADOW_PATROL_SHA='ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1';
-export const isShadowPatrolSource=h=>h?.id===SHADOW_PATROL_ID&&h?.faction==='Shadows'&&h?.source?.sha256===SHADOW_PATROL_SHA&&h?.source?.page===1&&h?.source?.revision==='Version 1: 2E/WA';
+export const isShadowPatrolSource=h=>isDerivedPrimordialSource(h,'heavy_combat')||h?.id===SHADOW_PATROL_ID&&h?.faction==='Shadows'&&h?.source?.sha256===SHADOW_PATROL_SHA&&h?.source?.page===1&&h?.source?.revision==='Version 1: 2E/WA';
 const kinds={slicer:['weapon',10,5],primary_structure:['structure',32,6],self_repair:['self-repair',4,3],pilot:['pilot',12,6],reactor:['reactor',16,6],diffuser_port:['energy-diffuser',17,5],diffuser_starboard:['energy-diffuser',17,5],sensors:['sensor',16,6],bio_1:['thruster',8,5],bio_2:['thruster',8,5],bio_3:['thruster',8,5],bio_4:['thruster',8,5],bio_5:['thruster',8,5],phasing_drive:['phasing-drive',16,6]};
 const rect=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite)&&r[0]>=0&&r[1]>=0&&r[2]<=612&&r[3]<=792&&r[2]>r[0]&&r[3]>r[1];
 export function shadowPatrolProfileIssues(h){
+ if(isDerivedPrimordialSource(h,'heavy_combat'))return derivedPrimordialProfileIssues(h);
  if(!isShadowPatrolSource(h))return ['Not the exact published Patrol Cruiser source'];
  const issues=[],require=(ok,message)=>{if(!ok)issues.push(message);};
  const sh=h.shadow,e=h.shadowEquipment,systems=h.scs?.systems??[],byId=new Map(systems.map(s=>[s.id,s]));

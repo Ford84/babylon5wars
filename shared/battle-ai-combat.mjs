@@ -1,5 +1,5 @@
 import {slicerCharge} from './shadow-slicer.mjs';
-import {isSlicer} from './shadow-stage6-weapons.mjs';
+import {isSlicer,isHeavyStandardPiercing,slicerProfile} from './shadow-stage6-weapons.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {aiRolePreferences} from './battle-ai-roles.mjs';
 import {aiVorlonFire} from './battle-ai-vorlon.mjs';
@@ -93,14 +93,16 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
   const card=hull.weapons.find(w=>w.id===mount.weaponId);
   if(!card||card.vorlonDynamicOnly||card.weaponMovement||card.specialRules?.jumpPointTargetOnly||condition.destroyedSystems.includes(mount.id))continue;
   // Use only conventional, engine-supported damage modes at this stage.
-  const modes=(card.modes??[]).filter(supportedMode);
+  const heavy=card.id==='heavy-molecular-slicer-beam';
+  const modes=(card.modes??[]).filter(m=>supportedMode(m)||heavy&&m==='Piercing');
   for(let gun=1;gun<=independentGunCount(card);gun++){
    if(checks>=AI_FIRE_CHECK_LIMIT)return {...baseline,fire:{shots}};
    let best=null;
    for(const mode of modes){
     const weapon=weaponForMode(card,mode);
     if(defensiveOnly(weapon)||o.terrainType==='nebula'&&weapon.class==='Electromagnetic'&&!isFirstOneTechnology(hull))continue;
-    const rates=isSlicer(weapon)?[slicerCharge(trial.weaponReadiness[mount.id][gun],o.turn)].filter(Boolean):variableRate(weapon)?[...new Set(weapon.firingOptions.map(x=>x.turns))].sort((a,b)=>b-a):[null];
+    const charge=isSlicer(weapon)?slicerCharge(trial.weaponReadiness[mount.id][gun],o.turn):0;
+    const rates=isSlicer(weapon)?(heavy?Array.from({length:charge},(_,i)=>charge-i):[charge]).filter(r=>r&&slicerProfile(weapon,r).modes.includes(mode)):variableRate(weapon)?[...new Set(weapon.firingOptions.map(x=>x.turns))].sort((a,b)=>b-a):[null];
     for(const rate of rates){
      const readiness=weaponReadiness({trial,mountId:mount.id,gun,turn:o.turn,mode,rateOfFireTurns:rate});
      if(!readiness.ready)continue;
@@ -110,7 +112,8 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
       if(!guardianAllowsRole({weapon,trial,mountId:mount.id,role:'offensive',target}))continue;
       if(!checkMountArc({shooter,target,arc:mount.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null}).allowed||!lineOfSight({shooter,target,units:[...enemies,...(o.friendlyPositions??[])]}).clear)continue;
       const targetHull=hullProfile(target.libraryId);
-      const chance=hitEstimate({shooter,target,targetHull,weapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn});
+      const estimatedWeapon=isHeavyStandardPiercing(weapon,mode,rate)?{...weapon,fireControl:[4,2,0]}:weapon;
+      const chance=Math.max(0,hitEstimate({shooter,target,targetHull,weapon:estimatedWeapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn})-(heavy&&mode==='Piercing'&&rate!==3?4:0));
       const damage=meanDamage(option,hexDistance(shooter,target));
       if(chance<=0||damage<=0)continue;
       const score=chance*damage*(target.id===primaryTargetId?1.2:1);
