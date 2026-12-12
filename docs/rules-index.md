@@ -470,3 +470,6 @@ Second Edition Rules Compendium (2000), printed pp. 23–24 (PDF pp. 24–25), T
 
 ### Centauri historical fighters — Stage 2 preparation
 Original Glaive, Phalan, Phalan-M (2E/WCR v2) and Phalan-I (2E/V6 v1), p1; exact digests and source interpretations in docs/centauri-stage2-historical-fighters.md. Compendium PDF pp55,57,59,107,137; Kitchen Sink §§6.4.1, 6.8 pp58–59. Staged plasma weapon cards use existing fighter readiness and per-hex falloff, and four-round Phalan-M basic-missile installation uses one launch per turn. No active fighters or new production rules. Tests/centauri-historical-fighters-stage2.test.mjs exercises generic readiness, cost, ammunition and nonactivation. Navigator price, HOT refit, historical admission and end-to-end damage validation remain open.
+
+### Historical Centauri fighter navigator and H.O.T. refit
+Kitchen Sink §6.4.1 p58 right column, generic optional navigator 10 CP per fighter, +1 initiative for fully equipped flight and independent guidance with LOS. Phalan-M WCR v2 p1 permits this option. Phalan-I V6 v1 p1 H.O.T.: interpret remaining armour as floor(original/2), 1/0/0/0, four points removed; +1 thrust; zero discount at four points. Distinct staged refit identity retains Phalan variant family. New tests exercise staged real purchase, equipment, year boundaries and shared family cap without enabling catalogue entries.

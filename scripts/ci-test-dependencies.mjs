@@ -38,7 +38,7 @@ export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('dice',/^(shared\/(dice|battle-dice)\.mjs|src\/(?:DiceRequest|AnimatedDice)\.jsx)$/,'battle-dice fleet-initiative'),
  entry('battle-orchestration',/^(shared\/(automated-battle|battle-phase-(data|registry)|battle-command-dispatch|battle-automatic-phases|battle-initialisation|battle-state-access|battle-view|battle-passive)\.mjs|src\/BattleActions\.jsx)$/,'battle-phase-registry guided-combat fleet-setup battle-dice automated-api'),
  entry('ai',/^shared\/(battle-ai(?:-[^/]+)?|opponent-behaviour)\.mjs$/,'battle-ai ai-battle-simulation'),
- entry('centauri-historical-fighter-source',/^shared\/centauri-historical-fighter-source\.mjs$/,'centauri-historical-fighters-stage2'),
+ entry('centauri-historical-fighter-source',/^shared\/centauri-historical-fighter-source\.mjs$/,'centauri-historical-fighters-stage2 fighter-catalog fleet-setup'),
  entry('fleet-catalogue',/^(shared\/(fleet-setup|ship-catalog|hull-registry|fighter-catalog|ship-traits|ship-enhancement-rules)\.mjs|src\/FleetSetup\.jsx)$/,'fleet-setup fighter-catalog ship-traits planet-cracker-scenario-ui'),
  entry('persistence',/^worker\/(battle-persistence|game-access|game-routes|staging-routes|lobby-routes)\.mjs$|^migrations\/.+\.sql$/,'battle-persistence automated-api worker-smoke'),
  entry('api',/^worker\/(index|account-routes|auth)\.mjs$/,'worker-smoke automated-api battle-persistence'),

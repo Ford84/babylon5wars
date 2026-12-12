@@ -22,6 +22,26 @@ const common={faction:'Centauri',fighterCount:6,flightsPerPrintedSheet:8,turnCos
 const heavy={...common,class:'heavy fighter',rammingFactor:15,structureBoxes:12,jinkingLimit:6,freeThrust:9,initiativeBonus:16,offensiveBonus:3,defence:{forward:9,aft:9,port:8,starboard:8},armour:{forward:2,aft:1,port:1,starboard:1},weapon:install(STAGED_PLASMA_BLASTER,2,true)};
 export const GLAIVE_STAGED=freeze({...common,id:'centauri-glaive-v2-2e-wcr',name:'Glaive Light Fighter',class:'light fighter',serviceYear:1995,combatPoints:28,fullFlightCombatPoints:168,rammingFactor:11,structureBoxes:8,jinkingLimit:10,freeThrust:12,initiativeBonus:20,offensiveBonus:4,defence:{forward:7,aft:7,port:7,starboard:7},armour:{forward:1,aft:1,port:1,starboard:1},weapon:install(STAGED_PLASMA_BLASTER,2,true),source:glaiveSource});
 export const PHALAN_STAGED=freeze({...heavy,id:'centauri-phalan-v2-2e-wcr',name:'Phalan Assault Fighter',serviceYear:1882,combatPoints:22,fullFlightCombatPoints:132,alternateWeapon:install(STAGED_PLASMA_GUN,1,false),specialRules:{mutuallyExclusiveWeapons:true},source:phalanSource});
-export const PHALAN_M_STAGED=freeze({...heavy,id:'centauri-phalan-m-v2-2e-wcr',name:'Phalan-M Missile Fighter',serviceYear:1870,combatPoints:25,fullFlightCombatPoints:150,ammunitionWeapon:PHALAN_M_MISSILE,navigatorSourceNote:'Navigator available; price not printed on SCS',source:missileSource});
+export const PHALAN_M_STAGED=freeze({...heavy,id:'centauri-phalan-m-v2-2e-wcr',name:'Phalan-M Missile Fighter',serviceYear:1870,combatPoints:25,fullFlightCombatPoints:150,ammunitionWeapon:PHALAN_M_MISSILE,navigatorSourceNote:'Navigator available; Kitchen Sink §6.4.1 p58: 10 CP per fighter, entire active flight equipped, +1 initiative, independent missile guidance subject to LOS',optionalNavigator:{combatPointsEach:10,initiativeBonus:1},navigatorOption:{points:10,initiativeBonus:1,missileGuidance:true},source:missileSource});
 export const PHALAN_I_STAGED=freeze({...heavy,id:'centauri-phalan-i-v1-2e-v6',name:'Phalan-I Heavy Interceptor',serviceYear:2001,combatPoints:30,fullFlightCombatPoints:180,rammingFactor:13,offensiveBonus:4,weapon:install(STAGED_PLASMA_BLASTER,3,true),variantOf:PHALAN_STAGED.id,deployment:'Uncommon',hotRefitSourceNote:'Reduce armor by 1/2 in each direction (round down) and increase free thrust by 1. Reduce point cost by 1 for each point of armor removed after the first 4 points.',source:interceptorSource});
 export const CENTAURI_HISTORICAL_FIGHTERS_STAGED=freeze([GLAIVE_STAGED,PHALAN_STAGED,PHALAN_M_STAGED,PHALAN_I_STAGED]);
+
+// HOT reduces each remaining armour facing to half, rounded down, then increases
+// free thrust by one. The first four removed armour points do not reduce cost.
+export function hotRefitPhalanI(profile=PHALAN_I_STAGED){
+ if(profile.id!==PHALAN_I_STAGED.id||profile.source?.sha256!==PHALAN_I_STAGED.source.sha256)throw new RangeError('H.O.T. refit only applies to the reviewed Phalan-I');
+ const armour=Object.fromEntries(Object.entries(profile.armour).map(([direction,value])=>[direction,Math.floor(value/2)]));
+ const removed=Object.keys(armour).reduce((n,k)=>n+profile.armour[k]-armour[k],0);
+ const combatPoints=profile.combatPoints-Math.max(0,removed-4);
+ return freeze({...profile,id:profile.id+'-hot',name:'Phalan-I Heavy Interceptor (H.O.T.)',armour,freeThrust:profile.freeThrust+1,combatPoints,fullFlightCombatPoints:combatPoints*profile.fighterCount,hotRefit:true});
+}
+export const PHALAN_I_HOT_STAGED=hotRefitPhalanI();
+export const CENTAURI_HISTORICAL_CONFIGURATIONS=freeze([...CENTAURI_HISTORICAL_FIGHTERS_STAGED,PHALAN_I_HOT_STAGED]);
+export const historicalCentauriFighter=id=>CENTAURI_HISTORICAL_CONFIGURATIONS.find(f=>f.id===id)??null;
+export function validateHistoricalCentauriFighterYear(selection,year){
+ const chosen=Object.entries(selection??{}).filter(([id,n])=>n>0&&historicalCentauriFighter(id)).map(([id])=>historicalCentauriFighter(id));
+ if(!chosen.length)return true;
+ if(!Number.isSafeInteger(year)||year<1)throw new RangeError('Choose a historical fighter scenario year');
+ for(const f of chosen)if(year<f.serviceYear)throw new RangeError(f.name+' did not enter service until '+f.serviceYear);
+ return true;
+}
