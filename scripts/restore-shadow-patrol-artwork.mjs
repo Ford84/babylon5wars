@@ -9,7 +9,7 @@ const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const DIR="ship-imports-pending/shadow-patrol-cruiser-v1-2e-wa";
 const ID="shadow-patrol-cruiser-v1-2e-wa";
 const SOURCE_BLOB="af817979a24afe83ba1e164301e97f8716cfdd8f";
-const FONT_SPECS=[
+export const FONT_SPECS=[
   [
     "City",
     "city-medium.ttf",
@@ -80,14 +80,14 @@ function fontInfo(bytes){
 function attr(s,k){return s.match(new RegExp('(?:^|\\s)'+k+'="([^"]*)"'))?.[1];}
 function decodeXml(s){return s.replace(/&(amp|lt|gt|quot|apos|#x[0-9a-f]+|#[0-9]+);/gi,(_,e)=>e[0]==="#"?String.fromCodePoint(e[1]==="x"?parseInt(e.slice(2),16):Number(e.slice(1))):({amp:"&",lt:"<",gt:">",quot:'"',apos:"'"})[e]);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function restoreArtwork(src,fontBytes){
+function restoreArtwork(src,fontBytes,{expected=EXPECTED,transforms=['matrix(1 0 -0 1 0 793)']}={}){
  if(!src.includes('viewBox="0 0 612 792"'))throw Error("Wrong source coordinates");
  const fonts=Object.fromEntries(Object.entries(fontBytes).map(([k,b])=>[k,fontInfo(b)])),defs=new Map(),counts={},characters={},placements=[];
  const tag=/<text\b([^>]*)><tspan\b([^>]*)>([^<]*)<\/tspan><\/text>/g;
- const matches=[...src.matchAll(tag)];if(matches.length!==121||(src.match(/<text\b/g)||[]).length!==121)throw Error("Unexpected source text layout");
+ const matches=[...src.matchAll(tag)],expectedTotal=Object.values(expected).reduce((a,b)=>a+b,0);if(matches.length!==expectedTotal||(src.match(/<text\b/g)||[]).length!==expectedTotal)throw Error("Unexpected source text layout");
  for(const m of matches){
   const [,attrs,span,encoded]=m,family=attr(attrs,'font-family'),font=fonts[family],size=Number(attr(attrs,'font-size')),transform=attr(attrs,'transform'),fill=attr(attrs,'fill'),xs=attr(span,'x')?.split(/\s+/),ys=attr(span,'y')?.split(/\s+/),chars=Array.from(decodeXml(encoded));
-  if(!font||!Number.isFinite(size)||size<=0||transform!=='matrix(1 0 -0 1 0 793)'||!fill||!xs||!ys||xs.length!==chars.length||![1,chars.length].includes(ys.length)||[...xs,...ys].some(x=>!Number.isFinite(Number(x))))throw Error("Invalid source glyph placement");
+  if(!font||!Number.isFinite(size)||size<=0||!transforms.includes(transform)||!fill||!xs||!ys||xs.length!==chars.length||![1,chars.length].includes(ys.length)||[...xs,...ys].some(x=>!Number.isFinite(Number(x))))throw Error("Invalid source glyph placement");
   counts[family]=(counts[family]??0)+1;characters[family]=(characters[family]??0)+chars.length;
   let live='',staticMarkup='';
   for(let i=0;i<chars.length;i++){
@@ -102,7 +102,8 @@ function restoreArtwork(src,fontBytes){
   }
   placements.push({live:'<text'+attrs+' font-kerning="none" font-variant-ligatures="none">'+live+'</text>',schematic:'<g fill="'+fill+'" transform="'+transform+'" data-scs-outlined-text="true">'+staticMarkup+'</g>'});
  }
- for(const [family,count] of Object.entries(EXPECTED))if(counts[family]!==count)throw Error("Font count mismatch "+family);
+ for(const [family,count] of Object.entries(expected))if(counts[family]!==count)throw Error("Font count mismatch "+family);
+ if(Object.keys(counts).length!==Object.keys(expected).length)throw Error('Unexpected source font family');
  let i=0;const live=src.replace(tag,()=>placements[i++].live);i=0;
  const paths=[...defs.values()].map(g=>'<path id="'+g.id+'" data-font-family="'+esc(g.family)+'" data-codepoint="'+g.code+'" d="'+g.path+'"/>').join('');
  const schematic=src.replace(tag,()=>placements[i++].schematic).replace(/<svg\b[^>]*>/,m=>m+'<defs>'+paths+'</defs>');

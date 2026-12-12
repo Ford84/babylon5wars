@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {isShadowDestroyerSource} from '../shared/shadow-destroyer-profile.mjs';
 import {isShadowPatrolSource} from '../shared/shadow-patrol-profile.mjs';
 export const SHIP_SCHEMA=JSON.parse(readFileSync(new URL('../ship-imports/ship.schema.json',import.meta.url),'utf8'));
 // Small dependency-free evaluator for the explicitly used Draft 2020-12 subset.
@@ -24,7 +25,7 @@ export function validateShipSchema(value){
   }
  }
  check(value,SHIP_SCHEMA,'ship');
- if(value?.engineEfficiency===null&&!(isShadowPatrolSource(value)&&value.shadow?.bioDrive===true))issues.push({path:'ship.engineEfficiency',message:'Null engine efficiency requires the reviewed N/A source and Bio-Drives'});
+ if(value?.engineEfficiency===null&&!((isShadowPatrolSource(value)||isShadowDestroyerSource(value))&&value.shadow?.bioDrive===true))issues.push({path:'ship.engineEfficiency',message:'Null engine efficiency requires the reviewed N/A source and Bio-Drives'});
  return {valid:issues.length===0,issues};
 }
 export function validateImportVersion(input){

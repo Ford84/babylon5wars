@@ -89,7 +89,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const rapids=activeRapids(trial,old,hull),whirlpool=activeWhirlpool(trial,old);
  if(old.involuntaryWhirlpoolPivot&&old.pivotInProgress&&!['advance','pivot-halt'].includes(action.type))throw new RangeError('Halt the involuntary whirlpool pivot first');
  // Calculate nominal geometry first; enforce adjusted physical budget below.
- const limits={availableThrust:(rapids||whirlpool)&&action.type!=='advance'&&action.type!=='extended-cancel'?Number.MAX_SAFE_INTEGER:power.availableThrust,accelCost:hull.accelerationCost};
+ const limits={availableThrust:(rapids||whirlpool)&&action.type!=='advance'&&action.type!=='extended-cancel'?Number.MAX_SAFE_INTEGER:power.availableThrust,accelCost:hull.accelerationCost,decelCost:hull.decelerationCost};
  if(power.engineDestroyed&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Destroyed engine cannot manoeuvre');
  if(trial.condition&&committed?.reactorShutdown&&action.type!=='advance'&&action.type!=='extended-cancel')throw new RangeError('Reactor shutdown permits only inertial movement');
  let next;

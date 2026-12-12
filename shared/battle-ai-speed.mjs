@@ -1,3 +1,4 @@
+import {hasBioDrives} from './shadow-stage1.mjs';
 import {aiRolePreferences} from './battle-ai-roles.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {movementHull} from './battle-tractors.mjs';
@@ -53,7 +54,7 @@ export function futureBrakeCapacity(ship,turn,speed,error=0){
   else if(state.pivotActive)return 0;
   // Estimate the usable delivered output using the exact outlet/efficiency
   // cost function and fresh next-turn ratings. No hidden future damage rolls.
-  const outlets=(groups[section]??[]).map(id=>({id,rating:Math.max(0,(e.thrusterRatings[id]??0)-(t.terrainNebulaTurn===turn?1:0)),effects:t.condition.effects.thrusters?.[id]??{}}))
+  const outlets=(hasBioDrives(h)?Object.keys(e.thrusterRatings):groups[section]??[]).map(id=>({id,rating:Math.max(0,(e.thrusterRatings[id]??0)-(t.terrainNebulaTurn===turn?1:0)),effects:t.condition.effects.thrusters?.[id]??{}}))
    .sort((a,b)=>(a.effects.efficiencyLosses??0)-(b.effects.efficiencyLosses??0)||(a.effects.outletFailures??0)-(b.effects.outletFailures??0)||a.id.localeCompare(b.id));
   let output=0;
   for(const outlet of outlets){
@@ -62,7 +63,7 @@ export function futureBrakeCapacity(ship,turn,speed,error=0){
   }
   budget=output;
  }
- return Math.floor(budget/h.accelerationCost);
+ return Math.floor(budget/(h.decelerationCost??h.accelerationCost));
 }
 // Distance travelled after this turn if braking begins next turn.
 export function stoppingDistance(speed,brake){

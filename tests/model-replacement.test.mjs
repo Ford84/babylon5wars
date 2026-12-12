@@ -47,7 +47,7 @@ test('Shadow cruiser, scout and fighter assets retain agreed relative display si
  // 17.5/35 base extent; First One mobile ships are 1.25x, fighters retain standard size.
  const specifications=[['shadow-patrol-cruiser',13.125,26.25],['shadow-cruiser',17.5,35],['shadow-double-cruiser',17.5,35],['shadow-battle-cruiser',27.34375,54.6875],['shadow-scout-destroyer',6.5625,13.125],['shadow-fighter',1.75,3.5]];
  for(const [id,mapSize,previewSize] of specifications){
-  const asset=PREPARED_SHIP_MODELS.find(m=>m.id===id),viewer=SHOWCASE_MODELS.find(m=>m.id===id);
+  const asset=PREPARED_SHIP_MODELS.find(m=>m.id===id),viewer=SHOWCASE_MODELS.find(m=>m.id===({'shadow-patrol-cruiser':'shadow-patrol-cruiser-v1-2e-wa','shadow-scout-destroyer':'shadow-destroyer-v2-2e-sf'}[id]??id));
   assert.ok(asset,id);assert.ok(viewer,id);
   for(const model of [asset,viewer,withShadowCruiserSize({id:id+'-future-variant',faction:'Shadows',variantOf:id,url:asset.url,mapSize:99,previewSize:99,mapRotation:[0,1,0]})]){
    assert.equal(model.mapSize,mapSize);assert.equal(model.previewSize,previewSize);

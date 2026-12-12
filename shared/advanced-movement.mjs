@@ -1,3 +1,4 @@
+import {speedThrustCost} from './movement-rules.mjs';
 import {crewTurnDelay} from './crew-rules.mjs';
 // Pure server-side helpers for the existing staged movement engine.
 // B5W Kitchen Sink §§4.4.1, 4.5.5, 4.7–4.10, 4.12; Compendium equivalent.
@@ -24,14 +25,14 @@ export function speedThrusterSection(state,change,{graviticDrive=false}={}){
  require(!offset||graviticDrive,'Conventional pivoted ship cannot change speed');
  return relativeThrustSection(state,change>0?3:0);
 }
-export function validateSpeedThrusters({state,change,graviticDrive,accelCost,allocation,groups}){
+export function validateSpeedThrusters({state,change,graviticDrive,accelCost,decelCost=accelCost,allocation,groups}){
  require(Number.isFinite(accelCost)&&accelCost>0,'Invalid acceleration cost');
  require(!state.started&&(state.moved??0)===0,'Speed change must precede all manoeuvres');
  const section=speedThrusterSection(state,change,{graviticDrive});
  require(allocation&&typeof allocation==='object'&&!Array.isArray(allocation),'Invalid allocation');
  const eligible=new Set(section?(groups?.[section]??[]):[]);let total=0;
  for(const [id,n] of Object.entries(allocation)){count(n,'Invalid thrust');require(!n||eligible.has(id),'Ineligible speed thruster: '+id);total+=n;}
- require(total===Math.ceil(Math.abs(change)*accelCost),'Incorrect speed thrust total');return {section,cost:total};
+ require(total===speedThrustCost({speed:state.speed??0,change,accelCost,decelCost}),'Incorrect speed thrust total');return {section,cost:total};
 }
 function chart(speed,values,divisor,min){require(int(speed)&&Array.isArray(values)&&values.length===12&&Number.isFinite(divisor)&&divisor>0,'Invalid movement chart');const n=Math.abs(speed);const v=n===0?0:n>12?Math.ceil(n/divisor):values[n-1];return Math.max(min,count(v,'Invalid chart entry'));}
 export function advancedTurnPlan(state,action,hull){

@@ -1,3 +1,4 @@
+import {isShadowDestroyerSource,shadowDestroyerProfileIssues} from './shadow-destroyer-profile.mjs';
 import {isShadowPatrolSource,shadowPatrolProfileIssues} from './shadow-patrol-profile.mjs';
 import {outpostIssues,isShadowOutpost} from './shadow-outpost.mjs';
 import {primordialProfileIssues,shadowEnhancementIssues} from './shadow-primordial.mjs';
@@ -26,7 +27,8 @@ export function validateShipRecord(ship){
  const unique=(items,path)=>{const seen=new Set();for(const item of items){if(typeof item?.id!=='string'||!item.id||seen.has(item.id))bad(path,'Missing or duplicate ID: '+item?.id);seen.add(item?.id);}return seen;};
  if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
  for(const issue of capacitorHullIssues(ship,{allowActive:reviewedVorlonCapacitorProfile(ship)&&ship.importContractVersion===2&&ship.activationEvidence?.approvalMode==='source-reviewed'&&!activationEvidenceProblems(ship).length}))bad(issue.path,issue.message);
- if(ship.serviceYear===null&&!isCapacitorHull(ship)&&!isShadowPatrolSource(ship))bad('serviceYear','Null service year requires an explicitly reviewed Ancient or Primordial source');
+ if(ship.serviceYear===null&&!isCapacitorHull(ship)&&!isShadowPatrolSource(ship)&&!isShadowDestroyerSource(ship))bad('serviceYear','Null service year requires an explicitly reviewed Ancient or Primordial source');
+ if(isShadowDestroyerSource(ship))for(const message of shadowDestroyerProfileIssues(ship))bad('shadowDestroyerProfile',message);
  if(isShadowPatrolSource(ship))for(const message of shadowPatrolProfileIssues(ship))bad('shadowPatrolProfile',message);
  for(const issue of phasingIssues(ship))bad(issue.path,issue.message);
  for(const issue of diffuserIssues(ship))bad(issue.path,issue.message);
@@ -62,6 +64,7 @@ export function validateShipRecord(ship){
  for(const m of mounts){const p='weaponMounts.'+m.id,s=systems.find(x=>x.id===m.id);if(!weaponIds.has(m.weaponId))bad(p,'Unknown weapon');if(!s||s.kind!=='weapon'||s.armour!==m.armour||s.boxes!==m.damageBoxes||s.weaponCardId!==m.weaponId)bad(p,'System/mount mismatch');if(!integer(m.mountNumber,1)||numbers.has(m.mountNumber))bad(p,'Invalid or duplicate mount number');numbers.add(m.mountNumber);if(!planetKillerSpecialMount(ship,m)&&(!m.arc?.verified||![m.arc.start,m.arc.end,m.arc.coverageDegrees].every(Number.isFinite)||m.arc.coverageDegrees<=0||m.arc.coverageDegrees>360))bad(p,'Invalid or unverified arc');}
  for(const s of systems.filter(x=>x.kind==='weapon'))if(!mounts.some(m=>m.id===s.id))bad('scs.systems.'+s.id,'Missing weapon mount');
  const lcv=isLightCombatVessel(ship),osat=isOrbitalSatellite(ship),base=isStarbase(ship);
+ if(ship.decelerationCost!==undefined&&(!integer(ship.decelerationCost,1)||base||osat))bad('decelerationCost','Separate positive printed deceleration cost requires a mobile hull');
  if(base){try{validateStarbaseLayout(ship);}catch(e){bad('baseLayout',e.message);}
   if(ship.accelerationCost!==0||ship.initiativeBonus!==0||ship.pivotCost!==null||ship.rollCost!==null||ship.jumpDelay!==null||ship.turnCost?.some(Boolean)||ship.turnDelay?.some(Boolean)||(ship.extraPower!==0&&!baseHasUnallocatedPrintedShortage(ship)))bad('movement','Stationary base requires reviewed power notation and no conventional manoeuvring or initiative');
   if(!systems.some(s=>s.kind==='command'&&s.section==='primary')||!systems.some(s=>s.kind==='sensor'&&s.section==='primary')||systems.some(s=>s.kind==='jump-engine'))bad('scs.systems','Base requires primary command and sensors and no jump engine');

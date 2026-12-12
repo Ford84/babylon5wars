@@ -161,6 +161,11 @@
       "minimum": 0,
       "description": "Printed acceleration cost"
     },
+    "decelerationCost": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Separate printed deceleration cost when present; omission retains acceleration cost"
+    },
     "pivotCost": {
       "type": [
         "array",

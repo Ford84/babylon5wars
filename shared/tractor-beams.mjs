@@ -67,6 +67,7 @@ export function towingProfile({source,target,link}){
  return {agile:source.agile===true&&target.agile===true,graviticDrive:source.graviticDrive===true&&target.graviticDrive===true,
  turnCostRatio:addRatios(source.turnCostRatio,target.turnCostRatio),turnDelayRatio:addRatios(source.turnDelayRatio,target.turnDelayRatio),
  accelerationCost:count(source.accelerationCost,'Invalid acceleration')+count(target.accelerationCost,'Invalid acceleration'),
+ ...(source.decelerationCost!==undefined||target.decelerationCost!==undefined?{decelerationCost:count(source.decelerationCost??source.accelerationCost,'Invalid deceleration')+count(target.decelerationCost??target.accelerationCost,'Invalid deceleration')}:{}),
  pivotCost:pair(source.pivotCost,target.pivotCost),rollCost:pair(source.rollCost,target.rollCost)};
 }
 export function towingTurnCosts(profile,speed){count(speed,'Invalid speed');return {cost:Math.max(1,Math.ceil(speed*profile.turnCostRatio.numerator/profile.turnCostRatio.denominator)),delay:Math.ceil(speed*profile.turnDelayRatio.numerator/profile.turnDelayRatio.denominator)};}

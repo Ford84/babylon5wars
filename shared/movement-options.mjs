@@ -1,3 +1,6 @@
+import {isDeceleration,speedThrustCost} from './movement-rules.mjs';
+import {hasBioDrives} from './shadow-stage1.mjs';
+import {bioManoeuvreAllocations,BIO_DIRECTIONS} from './bio-movement-options.mjs';
 import {whirlpoolManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
 import {rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -18,7 +21,8 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
  const t=ship.private_state.trial,hull=movementHull(t),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
  if(isStarbase(hull))return [];
  if(isOrbitalSatellite(hull))return [];
- const all=thrusterGroups(t.libraryId),{forward,aft}=all;
+ const bio=hasBioDrives(hull),prior=t.movement?.turn===turn?t.movement.bioDirections??{}:{};
+ const all=bio?Object.fromEntries(BIO_DIRECTIONS.map(d=>[d,Object.keys(e.thrusterRatings).filter(id=>e.thrusterRatings[id]>0&&(!prior[id]||prior[id]===d))])):thrusterGroups(t.libraryId),{forward,aft}=all;
  const side=d=>all[(reverse?-d:d)===1?'port':'starboard'];
  const templates=[];let previews=0;
  const add=(name,action,cost,groups)=>{
@@ -35,13 +39,15 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
    else if(groups.length===1)yield* distribute(groups[0],cost);
    else for(const n of new Set([Math.ceil(cost/2),Math.floor(cost/2)]))for(const a of distribute(groups[0],n))for(const b of distribute(groups[1],cost-n))yield {...a,...b};
   }
-  const ledger=t.movement.thrusterLedger??{},compact=(firstLegalOnly||compactAllocations)&&!isLightCombatVessel(hull)&&largeAllocationSpace(groups,cost)&&groups.flat().every(id=>Object.hasOwn(ledger,id));
+  const ledger=t.movement.thrusterLedger??{},compact=!bio&&(firstLegalOnly||compactAllocations)&&!isLightCombatVessel(hull)&&largeAllocationSpace(groups,cost)&&groups.flat().every(id=>Object.hasOwn(ledger,id));
   const choices=[],reasons=new Set();
   let attempted=0;
-  for(const allocation of compact?representativeThrusterAllocations(groups,cost,ledger,t.thrusterCriticalEffects):allocations()){
+  const proposals=bio?bioManoeuvreAllocations({cost,groups:groups.map(ids=>BIO_DIRECTIONS.find(d=>all[d]===ids)??'any'),ratings:e.thrusterRatings,prior,ledger}):null;
+  for(const proposal of bio?proposals:compact?representativeThrusterAllocations(groups,cost,ledger,t.thrusterCriticalEffects):allocations()){
+   const allocation=bio?proposal.allocation:proposal;
    if(attempted++>=allocationLimit||previews>=previewBudget)break;
    previews++;
-   const c={...action,...(action.type!=='advance'?{thrusters:Object.fromEntries(Object.entries(allocation).filter(([,n])=>n))}:{})};
+   const c={...action,...(action.type!=='advance'?{thrusters:Object.fromEntries(Object.entries(allocation).filter(([,n])=>n))}:{}) ,...(bio&&Object.keys(proposal.directions).length?{bioDriveDirections:proposal.directions}:{})};
    try{const r=applyVorchanStage({ship,privateState:ship.private_state,action:c,turn,mapBounds:MAP_PRESETS[mapPreset],allowExit:true});const ledger=r.nextPrivateState.trial.movement.thrusterLedger;choices.push({action:c,cost:r.engineThrustSpent-(t.movement.engineThrustSpent||0),overthrust:Object.entries(ledger).filter(([,l])=>l.used>l.rating).map(([id,l])=>({id,excess:l.used-l.rating})),remaining:r.nextPrivateState.trial.movement.state.remaining,position:r.nextShip,turnDelayRemaining:r.movement.turnDelayRemaining,...(navigationOnly||tacticalSearch?{motionFacing:r.movement.motionFacing}: {}),...(tacticalSearch?{preview:r}: {})});}catch(err){if(diagnostics)reasons.add(err.message);}
    if(firstLegalOnly&&choices.length)break;
   }
@@ -54,7 +60,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
  if(!tacticalSearch&&!state.started)for(const change of Array.from({length:Math.min(10,Math.max(0,speedChangeLimit))},(_,i)=>[i+1,-i-1]).flat()){
   let ids=change>0?aft:forward;
   if(hull.graviticDrive){try{ids=all[speedThrusterSection(state,change,{graviticDrive:true})];}catch{continue;}}
-  add((change>0?'Accelerate +':'Decelerate ')+change,{type:'speed',change,purchasedThrust:t.powerAllocation.purchasedThrust},Math.ceil(Math.abs(change)*hull.accelerationCost),[ids]);
+  add((isDeceleration(speed,change)?'Decelerate ':'Accelerate ')+(change>0?'+':'')+change,{type:'speed',change,purchasedThrust:t.powerAllocation.purchasedThrust},speedThrustCost({speed,change,accelCost:hull.accelerationCost,decelCost:hull.decelerationCost}),[ids]);
  }
  for(const d of [-1,1]){
   const name=d===-1?'Port':'Starboard';
@@ -67,7 +73,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
    const groups=[reverse?forward:aft,side(d)];
    add((state.pivotActive?'Turn Into Pivot · ':steps>1?'Snap Turn '+steps*60+'° · ':'Turn ')+name+(retainPivot?' · Retain Pivot':'' )+(shorter?' · Shorten Delay '+shorter:''),action,price,groups);
   }
-  if(!navigationOnly&&!state.extendedTurn)for(let initial=Math.ceil(cost/4);initial<cost;initial+=(tacticalSearch?cost:1))add('Begin Extended Turn '+name+' · Pay '+initial,{type:'extended-start',direction:d,initialThrust:initial},initial,[reverse?forward:aft,side(d)]);
+  if(!bio&&!navigationOnly&&!state.extendedTurn)for(let initial=Math.ceil(cost/4);initial<cost;initial+=(tacticalSearch?cost:1))add('Begin Extended Turn '+name+' · Pay '+initial,{type:'extended-start',direction:d,initialThrust:initial},initial,[reverse?forward:aft,side(d)]);
  }
  if(state.extendedTurn){const ext=state.extendedTurn;add('Complete Extended Turn',{type:'extended-complete',shortenBy:0},ext.totalCost-ext.initialThrust,[reverse?forward:aft,side(ext.direction)]);add('Cancel Impossible Extended Turn',{type:'extended-cancel'},0,[]);}
  if(navigationOnly)return templates;
