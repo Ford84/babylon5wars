@@ -8,6 +8,8 @@ import {createGravityFlowObject} from './gravity-flow-object.js';
 import {createBlackHoleFallback,prepareBlackHoleMaterials,BLACK_HOLE_PERIOD} from './black-hole-object.js';
 import {energyCloudPlan} from '../shared/terrain-energy-clouds.mjs';
 import {createNebulaObject,createElectromagneticStormObject} from './energy-cloud-objects.js';
+import {rapidsModelPlan} from '../shared/terrain-hyperspace-rapids.mjs';
+import {createHyperspaceRapidsObject} from './hyperspace-rapids-object.js';
 import {acquireModelAsset} from './model-loaders.js';
 import {markPlanetRenderLayer,correctEarthAtmosphere} from './earth-render-profile.js';
 import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality,BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
@@ -139,10 +141,11 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  function release(lease){if(leases.delete(lease))lease.release();}
  function clear(){revision++;stopAnimations();gravityObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
  function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);if(p.atmosphereRadius){const a=atmosphereFallback(p.atmosphereRadius);mesh.add(a.mesh);owned.push(...a.resources);}root.add(mesh);return mesh;}
- function update(hazards=[],quality='high',turn=null){
-  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,dust,dark,gravity,energy,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
+ function update(hazards=[],quality='high',turn=null,scenarioObjects=[]){
+  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,dust,dark,gravity,energy,rapids,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision;let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0;
   const planetAssets=new Map(),planetAnimations=new Map(),atmospheres=new Map();
+  host.dataset.terrainRapidsHexes=String(rapids.hexCount);host.dataset.terrainRapidsFields=String(rapids.fieldCount);host.dataset.terrainRapidsRibbons=String(rapids.tracks.length);
   host.dataset.terrainNebulaHexes=String(energy.nebula.hexCount);host.dataset.terrainNebulaClusters=String(energy.nebula.clusterCount);host.dataset.terrainNebulaWisps=String(energy.nebula.wisps.length);
   host.dataset.terrainStormHexes=String(energy.storm.hexCount);host.dataset.terrainStormConfiguredHexes=String(energy.storm.configuredHexCount);host.dataset.terrainStormClusters=String(energy.storm.clusterCount);host.dataset.terrainStormWisps=String(energy.storm.wisps.length);host.dataset.terrainStormArcs=String(energy.storm.arcs.length);
   host.dataset.terrainGravityHexes=String(gravity.hexCount);host.dataset.terrainGravityFields=String(gravity.fieldCount);host.dataset.terrainGravityStreams=String(gravity.tracks.length);host.dataset.terrainGravityVisible=String(gravityVisible);host.dataset.terrainBlackHoles=String(plan.planets.filter(p=>p.model.id===BLACK_HOLE_MODEL.id).length);host.dataset.terrainBlackHolesLoaded='0';host.dataset.terrainBlackHoleProfileCount='0';
@@ -249,6 +252,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   if(gravity.tracks.length){gravityObject=createGravityFlowObject(gravity);gravityObject.root.visible=gravityVisible;root.add(gravityObject.root);animations.push(gravityObject);schedule();}
   if(energy.nebula.wisps.length){const obj=createNebulaObject(energy.nebula);root.add(obj.root);animations.push(obj);schedule();}
   if(energy.storm.wisps.length||energy.storm.arcs.length){const obj=createElectromagneticStormObject(energy.storm);root.add(obj.root);animations.push(obj);schedule();}
+  if(rapids.tracks.length){const obj=createHyperspaceRapidsObject(rapids);root.add(obj.root);animations.push(obj);schedule();}
   note();
  }
  return {update,setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
