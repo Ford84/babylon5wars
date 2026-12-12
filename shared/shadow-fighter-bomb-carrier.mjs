@@ -1,3 +1,4 @@
+import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
 import {systemDamageCapacity} from './starbase-rules.mjs';
 import {shadowEnhancementParent} from './shadow-enhancement-runtime.mjs';
@@ -34,5 +35,5 @@ export function fighterBombFlightSizes(count){
  return Array.from({length:Math.ceil(count/6)},(_,i)=>Math.min(6,count-6*i));
 }
 export function reviewedShadowFighterCarrier(h){
- return !!(hasFighterBombCarrier(h)&&h.faction==='Shadows'&&h.selectable===true&&h.automaticCombatReady===true&&h.shadowEquipment&&h.importContractVersion===2&&(shadowEnhancementParent(h)??h).activationEvidence?.approvalMode==='source-reviewed'&&reviewedShadowCapitalProfile(shadowEnhancementParent(h)??h)&&!fighterBombCarrierIssues(h).length);
+ return !!(hasFighterBombCarrier(h)&&h.faction==='Shadows'&&h.selectable===true&&h.automaticCombatReady===true&&h.shadowEquipment&&h.importContractVersion===2&&(shadowEnhancementParent(h)??h).activationEvidence?.approvalMode==='source-reviewed'&&(reviewedShadowCapitalProfile(shadowEnhancementParent(h)??h)||reviewedShadowOutpostProfile(h))&&!fighterBombCarrierIssues(h).length);
 }

@@ -124,6 +124,9 @@ export const OUTPOST=Object.freeze({
     ]
   }
 });
+export const OUTPOST_ID='shadow-regeneration-outpost-v2-2e-sf';
+export const outpostScenarioValuation=id=>{const m=typeof id==='string'&&/^shadow-regeneration-outpost-v2-2e-sf-scenario-cp([1-9][0-9]{0,6})$/.exec(id);return m?Number(m[1]):null;};
+export function outpostScenarioId(value){if(!Number.isSafeInteger(value)||value<1||value>9999999)throw new RangeError('Enter a positive whole scenario combat-point value');return OUTPOST_ID+'-scenario-cp'+value;}
 export const isShadowOutpost=h=>h?.source?.sha256===OUTPOST.source.sha256&&h?.shadow?.regenerationOutpost===true;
 
 const int=n=>Number.isSafeInteger(n)&&n>=0;
@@ -165,7 +168,8 @@ export function outpostIssues(h){
  if(h?.shadow?.regenerationOutpost!==true&&h?.source?.sha256!==OUTPOST.source.sha256)return [];
  const issues=[],bad=(path,message)=>issues.push({path,message}),sys=h?.scs?.systems??[];
  if(!isShadowOutpost(h)||h.class!=="enormous"||h.shadow?.primaryOnly!==true||h.shadow?.bioDrive!==true||h.shadow?.integratedPilot!==true||h.shadow?.repairRestrictions!==true||h.shadow?.phasingDrive===true)bad("shadow.regenerationOutpost","Source-locked primary-only Shadow base capabilities required");
- if(h.selectable||h.automaticCombatReady)bad("selectable","Outpost remains scenario-only and unreviewed for activation");
+ if(h.scenarioOnly!==true||h.id===OUTPOST_ID&&h.combatPoints!==null||h.id!==OUTPOST_ID&&outpostScenarioValuation(h.id)!==h.combatPoints)bad("combatPoints","Unpriced source or explicitly valued scenario identity required");
+ if((h.selectable||h.automaticCombatReady)&&(h.importContractVersion!==2||h.activationEvidence?.approvalMode!=='source-reviewed'||h.activationEvidence.hullId!==OUTPOST_ID||h.activationEvidence.sourceSha256!==OUTPOST.source.sha256))bad("selectable","Outpost requires exact source-reviewed scenario admission");
  if(h.jumpDelay!==null||h.initiativeBonus!==2||h.pivotCost!==5||h.engineEfficiency!==null||h.extraPower!==0||h.defence?.forward!==21||h.defence?.aft!==21||h.defence?.port!==21||h.defence?.starboard!==21)bad("movement","Match printed stationary pivot and combat values");
  if(h.hangar?.fighters!==24||h.hangar?.shuttles!==0||sys.filter(x=>x.kind==="hangar").length!==4)bad("hangar","Four six-fighter hangars required");
  if(sys.filter(x=>x.kind==="energy-diffuser").length!==4||h.shadow?.diffusers?.some(x=>x.dischargeRate!==20)||sys.filter(x=>x.kind==="self-repair").length!==2||sys.filter(x=>x.kind==="thruster").length!==4||sys.filter(x=>x.kind==="sensor").length!==2)bad("scs.systems","Match original physical systems");
