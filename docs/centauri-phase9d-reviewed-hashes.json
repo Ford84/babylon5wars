@@ -1,0 +1,58 @@
+{
+  "reviewRun": 49027235912,
+  "reviewHead": "7863907414f196ebd11cffaeda8a27ecc4f4c2e2",
+  "artifact": 16639522280,
+  "method": "Original PDFs independently reopened and exact fingerprints rechecked; inspected corrected sheets and relocated weapon and arc placements. All 1642 registered cells passed four-edge pixel comparison in both 1224x1584 Chromium screenshots (75% edge coverage, +/-2 pixels). CDP confirmed all five bundled custom font identities. Inactive weapon card rows blank to retain original active-card positions.",
+  "entries": [
+    [
+      "centauri-strela-v3-2e-wcr",
+      "cf1a276c9ba53539820d1114022dd3638888f947a784e7e57a521efa8572379f",
+      "c7e8cd2be99c0f6ee236571df07a99c7388f7b71cd0ed401b3c9a9f5aceb38a2",
+      "bb1534020498bccb989bfbbdeb88171a2305b070013112c6fd12ab50eaf47adc",
+      "858e98d32803a3c54cace0291c24d11d96f063d9e4ea43246351f62f960a59b7",
+      1970,
+      425,
+      338
+    ],
+    [
+      "centauri-strela-v3-2e-wcr-2003",
+      "f05397bc5dff421c76932780ede6a445ea8d6ec60de9f3ada53d88a4fef35ca2",
+      "1c81c8dfce2b358ea0bcd4f1c673b42782fe7567b4fe4decb477227c451c1842",
+      "a71fc5a1b329448e6540736289e3c0450aebcce4a4433c769892cff46d97d016",
+      "bac074d4b3d1fb85a09173c26399a1edbbab80957ea84b76ccfae95df3697108",
+      2003,
+      440,
+      334
+    ],
+    [
+      "centauri-strela-v3-2e-wcr-2008",
+      "42dde4e481677281897f16637a35353a3a189e0ce14f20a5b87f15977028d23c",
+      "6f2b7ab7955ec331a5acde9d134c3dc5716030370746fec07f48aa3ac552a3f5",
+      "d03ec56ab865a6d1d98e83c47fca6b69ee6d096383d22848aab104f2c1de2a72",
+      "07bd1e9612d81d6936b665d3c02b1772f9a93c3ad22f00c7719bdd4dd1fd5662",
+      2008,
+      470,
+      329
+    ],
+    [
+      "centauri-equata-v1-2e-v6",
+      "e43bb0f26480c21feee7779a5e3eb840fcab6ab07b6cf76cae6dcf2478094642",
+      "fa62d1c19747f8dd39b13b9a0b3cc031ddf7844201fb4516bce24c3c6cf5086b",
+      "d22abd144fbdaa016bde757ebff197e1ef6f46fe79f960f3efd42624bf5767be",
+      "057081b80c9a4677e30d68b09007bf7559ad58ece40e572e47c58f01e009afc8",
+      2003,
+      430,
+      320
+    ],
+    [
+      "centauri-equata-v1-2e-v6-2008",
+      "b3b8b35d4b9c2c8923e25a4c1d4c3c9ec99bceb37fe9a5617444c3af7a8ef8a7",
+      "69b5b2aa06864dcae21005770fdadc13c727cd4956dcca8caeaf7cf3baab4529",
+      "30e9d0f692985690a7db80cd019863c25010ecf8b7fcc717ef0ea877c05f60a1",
+      "eab672fc1a7e9503708d24d5410087fb11ca09bdeebcc8b9109b19366673cfd6",
+      2008,
+      445,
+      321
+    ]
+  ]
+}
