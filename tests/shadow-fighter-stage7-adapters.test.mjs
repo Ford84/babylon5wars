@@ -105,3 +105,22 @@ test('AI rendezvous uses only the original carrier, intact link and sufficient s
  for(const bad of [{id:'other'},{owner_id:'blue'},{activeLinks:[]},{capacity:4},{available:false}])assert.equal(aiShadowRendezvous(f,[{...c,...bad}]),null);
  f.fighters[0].shadowSevered=true;assert.equal(aiShadowRendezvous(f,[c]),null);
 });
+
+import {mergeShadowPolarityHistory} from '../shared/shadow-fighter-bombs.mjs';
+import {resolveFlightAttack} from '../shared/centauri-combat-data.mjs';
+test('individual polarity histories retain idle fighter charge and merge reservations safely',()=>{
+ const data=fighterFlightData(id),f=fresh();
+ const a=recordFighterWeaponFire(data,f,2,'primary',[1]);
+ const b=recordFighterWeaponFire(data,f,2,'secondary',[2]);
+ const m=structuredClone(f);mergeShadowPolarityHistory(m,a);mergeShadowPolarityHistory(m,a);
+ assert.deepEqual(fighterWeaponReadiness(data,m,3).find(w=>w.id==='tertiary').readySlots,[2]);
+ assert.deepEqual(fighterDefensiveReserve(m,3,'tertiary').groups.map(g=>g.slot),[2]);
+ const w=fighterWeaponReadiness(data,m,3).find(w=>w.id==='tertiary');
+ assert.equal(resolveFlightAttack(m,20,1,w).activeCount,1);
+ const fired=recordFighterWeaponFire(data,JSON.parse(JSON.stringify(m)),3,'tertiary');
+ assert.deepEqual(fighterWeaponReadiness(data,fired,4).find(w=>w.id==='tertiary').readySlots,[1]);
+ mergeShadowPolarityHistory(m,b);
+ assert.equal(fighterWeaponReadiness(data,m,3).find(w=>w.id==='tertiary').ready,false);
+ assert.throws(()=>recordFighterWeaponFire(data,a,3,'tertiary',[1]));
+ assert.deepEqual(fighterWeaponReadiness(data,{...f,lastWeaponTurn:2,weaponHistory:{primary:2}},3).find(w=>w.id==='tertiary').readySlots,[]);
+});

@@ -1,3 +1,4 @@
+import {isShadowFighter as shadowPolarityFlight} from './shadow-fighter-bombs.mjs';
 import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
 import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl,settleShadowBombOrders} from './shadow-fighter-bomb-battle.mjs';
@@ -144,7 +145,7 @@ function endTurn(s,die){
  if(s.operations&&s.fighterOrders&&s.fighterShipResolvedTurn!==s.turn){
   const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),ships=attackShips(s).filter(x=>s.ships.some(u=>u.id===x.id)&&live(x,s.turn));
   const flyerOrders=Object.values(s.flyerOrders??{}).flat().filter(o=>flyers.some(f=>f.id===o.attackerId)&&ships.some(x=>x.id===o.targetId));
-  const orders=Object.values(s.fighterOrders).flat().filter(o=>ships.some(x=>x.id===o.targetId)&&flights.some(x=>x.id===o.attackerId)).filter(o=>{if(!o.weaponId?.startsWith('snap-'))return true;const f=flights.find(x=>x.id===o.attackerId);return currentFighterWeaponReadiness(currentFighterFlightData(f.flightType),f,s.turn).some(w=>w.id===o.weaponId&&w.ready);});
+  const orders=Object.values(s.fighterOrders).flat().filter(o=>ships.some(x=>x.id===o.targetId)&&flights.some(x=>x.id===o.attackerId)).filter(o=>{const f=flights.find(x=>x.id===o.attackerId);if(!o.weaponId?.startsWith('snap-')&&!shadowPolarityFlight(f))return true;return currentFighterWeaponReadiness(currentFighterFlightData(f.flightType),f,s.turn).some(w=>w.id===(o.weaponId??'primary')&&w.ready);});
   const aspects=s.fighterAspects??=[];
   const committedDirections=Object.assign({},...s.defences.map(d=>d.directions||{}));
   for(const o of orders){
@@ -162,7 +163,7 @@ function endTurn(s,die){
   if(aspects.some(a=>!a.direction)){next(s,'fighter_aspect');return;}
   if(!s.fighterShipTier){
    const committed=[...new Map(s.defences.flatMap(d=>d.fighterAttacks||[]).map(a=>[a.id,a])).values()];
-   const fighterAttacks=committed.map(a=>({...a,direction:committedDirections[a.source.id+':'+a.target.id]??a.direction,flightSize:a.individual||a.source.craftType?1:Math.max(1,interceptionFlightStatus(s.fighterFlights.find(f=>f.id===a.source.id)||a.source).activeCount)}));
+   const fighterAttacks=committed.map(a=>{const f=s.fighterFlights.find(f=>f.id===a.source.id)||a.source;const ready=shadowPolarityFlight(f)?currentFighterWeaponReadiness(currentFighterFlightData(f.flightType),f,s.turn).find(w=>w.id===JSON.parse(a.id).at(-1))?.readySlots?.length:null;return {...a,direction:committedDirections[a.source.id+':'+a.target.id]??a.direction,flightSize:a.individual||a.source.craftType?1:Math.max(1,ready??interceptionFlightStatus(f).activeCount)};});
    const fighterModifiers={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
    const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks,fighterModifiers,scenario:s.scenario});
    const shieldChoices=Object.assign({},...s.defences.map(d=>d.shieldChoices??{}));

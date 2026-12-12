@@ -130,7 +130,7 @@ export function resolveFlightAttack(flight,chanceToHit,roll,weapon=fighterFlight
  const data=fighterFlightData(flight.flightType);
  if(isVorlonAssaultFighter(data))return individualAssaultAttack(data,flight,chanceToHit,roll,weapon);
  if(weapon.snapFire){const hits=roll<=chanceToHit?1:0;return {chanceToHit,roll,activeCount:1,fraction:hits?'all':'0',hits,misses:1-hits,weapon:weapon.name,gunHits:hits,linked:false,individual:true};}
- const activeCount=eligibleFighterSlots(flight).length;
+ const activeCount=eligibleFighterSlots(flight).filter(slot=>!weapon.readySlots||weapon.readySlots.includes(slot)).length;
  const margin=chanceToHit-roll;
  const sixths=margin>=7?6:margin>=5?5:margin>=3?4:margin>=0?3:margin>=-2?2:margin>=-4?1:0;
  const hits=Math.floor((activeCount*sixths+3)/6);

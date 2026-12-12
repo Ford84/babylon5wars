@@ -1,3 +1,4 @@
+import {isShadowFighter as shadowPolarityFlight} from './shadow-fighter-bombs.mjs';
 import {isShadowFighter,fighterTendrilChoice} from './shadow-fighter-bombs.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
@@ -24,7 +25,7 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
   const keys=a?fighterOrderKeys(a,fighterFlightData(a.flightType),order.weaponId??'primary'):[];
   if(!a||!b||podFireBlock(a,b,{collateralSupported:true})||a.owner_id===b.owner_id||a.status!=='deployed'||b.status!=='deployed'||!fighterFlightStatus(a).activeCount||b.kind!=='shuttle'&&!fighterFlightStatus(b).activeCount||keys.some(k=>seen.has(k)))fail('Invalid fighter fire order');
   keys.forEach(k=>seen.add(k));
-  if(order.weaponId?.startsWith('snap-')&&!fighterWeaponReadiness(fighterFlightData(a.flightType),a,turn).some(w=>w.id===order.weaponId&&w.ready))continue;
+  if((order.weaponId?.startsWith('snap-')||shadowPolarityFlight(a))&&!fighterWeaponReadiness(fighterFlightData(a.flightType),a,turn).some(w=>w.id===(order.weaponId??'primary')&&w.ready))continue;
   const g=geometry(a,b,order),d=fighterFlightData(a.flightType),target=b.kind==='shuttle'?{defence:b.stats?.defence??{forward:8,aft:8,port:10,starboard:10}}:fighterOperationalStats(b);
   if(!g.allowed||!Number.isInteger(g.range)||g.range<0||!Object.hasOwn(target.defence,g.direction))fail('Invalid firing geometry');
   const weapon=selectFighterWeapon(d,a,turn,order.weaponId??'primary');
