@@ -1,4 +1,4 @@
-import {planetaryGravityTarget} from './terrain-models.mjs';
+import {gravityTarget,gravityDistanceTo,gravityCandidates} from './terrain-gravity-flow.mjs';
 import {resolveTerrainSurface,crashTerrainUnit,applyDebrisEntry} from './terrain-surface.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {electromagneticStormEffects} from './first-one-environment.mjs';
@@ -60,11 +60,11 @@ export function resolveGravityAtTurnEnd(s,die=()=>5){
   const body=field.bodyId&&(s.scenario?.terrainHazards??[]).find(h=>h.id===field.bodyId&&['planet','moon'].includes(h.type));
   // Fail closed if an attached body no longer exists in a legacy snapshot.
   if(field.bodyId&&!body)continue;
-  const target=body?planetaryGravityTarget(map,body):field.source?{source:field.source}:{edgeCells:[...boardHexes(map)].filter(p=>!boardContains(map,advanceHex(p,field.edge)))};
-  const edgeCells=target.edgeCells??[];
-  const toTarget=p=>target.source?distance(p,target.source):edgeCells.length?Math.min(...edgeCells.map(e=>distance(p,e))):Infinity;
+  const target=gravityTarget(map,field,s.scenario.terrainHazards);if(!target)continue;
+  const toTarget=p=>gravityDistanceTo(target,p);
+  if(!body&&field.source&&field.physicalSource===true&&toTarget(unit)===0){resolveTerrainSurface(s,unit,die,{forced:true});continue;}
   while(moved<effect.strength&&toTarget(unit)>0){
-   const candidates=Array.from({length:6},(_,direction)=>({direction,...advanceHex(unit,direction)})).filter(p=>toTarget(p)<toTarget(unit));
+   const candidates=gravityCandidates(target,unit);
    if(!candidates.length)break;
    const facing=unit.facing??unit.direction??0,heading=isShip?movementHeading({facing,motionFacing:unit.private_state.trial.movement?.state?.motionFacing??facing,speed:unit.speed}):movementHeading(unit);
    candidates.sort((a,b)=>Number(b.direction===heading)-Number(a.direction===heading)||Number(b.direction===facing)-Number(a.direction===facing)||a.direction-b.direction);
