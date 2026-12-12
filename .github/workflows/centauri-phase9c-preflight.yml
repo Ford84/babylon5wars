@@ -1,0 +1,55 @@
+name: Centauri Phase 9C artwork preparation
+on:
+  push:
+    branches: [centauri/phase9c-historical-fighters]
+    paths:
+      - '.github/workflows/centauri-phase9c-preflight.yml'
+      - 'scripts/prepare-centauri-phase9c-artwork.py'
+      - 'scripts/centauri-phase9c-artwork-browser.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/scs-requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: centauri-stage2-source-preparation
+          run-id: 48995772506
+          github-token: ${{ github.token }}
+          path: transfer
+      - name: Check exact original preparation archive
+        run: |
+          cd transfer
+          echo 'b5ca2b23f5baeb3929593fd402af8b2a7611ec5f203f098c2a5564826b02cc7a  centauri-stage2-source-preparation.zip' | sha256sum -c
+      - name: Prepare five independent fighter SCS drafts
+        run: python scripts/prepare-centauri-phase9c-artwork.py transfer/centauri-stage2-source-preparation.zip artwork
+      - name: Render static drafts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends librsvg2-bin
+          for f in artwork/*/draft-schematic.svg; do rsvg-convert -b white -w 1224 -h 1584 "$f" -o "${f%.svg}.png"; done
+          test "$(find artwork -name draft-schematic.png | wc -l)" -eq 5
+      - name: Validate editable artwork using actual bundled custom fonts
+        run: |
+          npm install --no-save --package-lock=false playwright
+          node scripts/centauri-phase9c-artwork-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: centauri-phase9c-actual-font-drafts
+          path: artwork/
+          if-no-files-found: warn
+          retention-days: 30

@@ -24,7 +24,7 @@ export async function savePrivateFleet({req,db,game,gameId,members,user}){
    db.prepare("UPDATE games SET revision=revision+1 WHERE id=? AND revision=? AND status='setup' AND private_fleets=1").bind(gameId,game.revision),
    db.prepare("DELETE FROM ships WHERE game_id=? AND owner_id=? AND EXISTS(SELECT 1 FROM games WHERE id=? AND revision=? AND status='setup' AND private_fleets=1)").bind(gameId,user.id,gameId,revision),
    ...fleet.map((x,i)=>{
-    const hull=getBuiltinShip(x.catalogId),t={...newVorchanTrialState(ids[i],user.id,x.q,x.r,x.facing),libraryId:hull.id,shipDataRevision:hull.dataRevision,...privateFleetPurchases(x),fighterComplement:fighterPurchase(configuredCarrierHull(hull,x.hangarConversions),x.fighterFlights,x.fighterAmmo??{}).flights};
+    const hull=getBuiltinShip(x.catalogId),t={...newVorchanTrialState(ids[i],user.id,x.q,x.r,x.facing),libraryId:hull.id,shipDataRevision:hull.dataRevision,...privateFleetPurchases(x),fighterComplement:fighterPurchase(configuredCarrierHull(hull,x.hangarConversions),x.fighterFlights,x.fighterAmmo??{},{historicalFighterYear:x.historicalFighterYear}).flights};
     if(b.dimensionalMode){t.dimensionalAgreement=b.dimensionalMode;t.dimensionalReserve=(b.reserveIndices??[]).includes(i);}
     return db.prepare("INSERT INTO ships(id,game_id,owner_id,label,q,r,facing,speed,public_state_json,private_state_json) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM games WHERE id=? AND revision=? AND status='setup' AND private_fleets=1)").bind(ids[i],gameId,user.id,hull.name+' '+(i+1),x.q,x.r,x.facing,x.speed,'{}',JSON.stringify({trial:t}),gameId,revision);
    }),

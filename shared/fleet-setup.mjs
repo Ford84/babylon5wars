@@ -11,6 +11,7 @@ import {deploymentFamily} from './deployment-families.mjs';
 import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCarrierHangar} from './hangar-bays.mjs';
 import {fighterFlightData,fighterHangarBoxCost,fighterComplementBoxes} from './fighter-catalog.mjs';
 import {validateVariantCounts} from './variant-deployment.mjs';
+import {CENTAURI_HISTORICAL_CONFIGURATIONS,historicalCentauriFighter,validateHistoricalCentauriFighterYear,validateHistoricalCentauriFleetYear} from './centauri-historical-fighter-source.mjs';
 import {isAsturiasId,asturiasDeploymentRecord,validateAsturiasDeployment} from './asturias-deployment.mjs';
 import {purchaseFighterNavigators} from './fighter-navigators.mjs';
 import {equipPurchasedFighterAmmunition,LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
@@ -26,11 +27,11 @@ export {fighterOptionsForCarrier};
 export const FIGHTER_PURCHASE_OPTIONS=FIGHTER_CATALOG;
 // Reserve purchases use the faction's reviewed reloadable weapon profiles, even
 // on a supply ship without fighters. Keep the old Centauri scalar contract.
-export function fighterReserveProfiles(ship){
+export function fighterReserveProfiles(ship,{stagedHistorical=false}={}){
  const faction=ship?.faction==='Centauri Republic'?'Centauri':ship?.faction;
- return [...new Map(FIGHTER_CATALOG.filter(f=>f.selectable!==false&&f.faction===faction&&Number.isSafeInteger(f.ammunitionWeapon?.reloadRate)&&f.ammunitionWeapon.reloadRate>0).map(f=>[f.ammunitionWeapon.id,f.ammunitionWeapon])).values()];
+ return [...new Map([...FIGHTER_CATALOG,...(stagedHistorical?CENTAURI_HISTORICAL_CONFIGURATIONS:[])].filter(f=>(f.selectable!==false||stagedHistorical&&historicalCentauriFighter(f.id))&&f.faction===faction&&Number.isSafeInteger(f.ammunitionWeapon?.reloadRate)&&f.ammunitionWeapon.reloadRate>0).map(f=>[f.ammunitionWeapon.id,f.ammunitionWeapon])).values()];
 }
-export function fighterPurchase(ship,selection={},ammo={}, {preview=false,stagedAssault=false,telepathSlots=[],firstOneEra='ancient',scenarioTelepaths=false}={}){
+export function fighterPurchase(ship,selection={},ammo={}, {preview=false,stagedAssault=false,stagedHistorical=false,historicalFighterYear,telepathSlots=[],firstOneEra='ancient',scenarioTelepaths=false}={}){
  if(hasFighterBombCarrier(ship)){
   // Shadow selection counts individual essence, never conventional flights.
   if(!selection||typeof selection!=='object'||Array.isArray(selection)||Object.entries(selection).some(([id,n])=>!isShadowFighter(id)||!Number.isSafeInteger(n)||n<0)||!ammo||Object.keys(ammo).length)throw new RangeError('Only purchased Shadow Medium Fighter essence is allowed');
@@ -46,7 +47,7 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false,staged
  const loaded=ammo.loadedPerFighter??4,reserve=ammo.reserve??0,stocks=ammo.reserves??{},navs=ammo.navigatorFlights??{};
  const quantity=n=>Number.isSafeInteger(n)&&n>=0&&n<=10000;
  if(!Number.isInteger(loaded)||loaded<0||loaded>4||!quantity(reserve)||!stocks||typeof stocks!=='object'||Array.isArray(stocks)||!navs||typeof navs!=='object'||Array.isArray(navs))throw new RangeError('Invalid fighter ammunition quantity');
- const profiles=fighterReserveProfiles(ship),byId=new Map(profiles.map(p=>[p.id,p]));
+ const profiles=fighterReserveProfiles(ship,{stagedHistorical}),byId=new Map(profiles.map(p=>[p.id,p]));
  if(reserve&&!String(ship?.faction??'').includes('Centauri'))throw new RangeError('Legacy scalar reserve is Centauri only');
  if(reserve&&Object.hasOwn(stocks,LIGHT_BALLISTIC_TORPEDO.id))throw new RangeError('Duplicate ammunition reserve selection');
  let reservePoints=reserve*LIGHT_BALLISTIC_TORPEDO.points;
@@ -58,7 +59,7 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false,staged
    if(p){if(loaded>p.capacity)throw new RangeError('Fighter ammunition capacity exceeded');for(const x of f.fighters){x.ammunition={[p.id]:loaded};ammoPoints+=loaded*p.points;}}
    if(i<(navs[d.id]??0)){if(!d.optionalNavigator)throw new RangeError('No optional navigator for this fighter');for(const x of f.fighters){x.navigator=true;navigatorPoints+=d.optionalNavigator.combatPointsEach;}}
   }
-  for(const [id,n] of Object.entries(navs)){if(!quantity(n)||!FIGHTER_CATALOG.some(d=>d.id===id&&d.optionalNavigator&&d.selectable!==false)||n>(counts[id]??0))throw new RangeError('Invalid navigator flight purchase');}
+  for(const [id,n] of Object.entries(navs)){if(!quantity(n)||![...FIGHTER_CATALOG,...(stagedHistorical?CENTAURI_HISTORICAL_CONFIGURATIONS:[])].some(d=>d.id===id&&d.optionalNavigator&&(d.selectable!==false||stagedHistorical&&historicalCentauriFighter(d.id)))||n>(counts[id]??0))throw new RangeError('Invalid navigator flight purchase');}
   return {count,points:points+ammoPoints+navigatorPoints,flights,...(reserve?{ammunitionReserve:reserve}:{}),...(Object.keys(stocks).length?{ammunitionReserves:{...stocks}}:{})};
  };
  };
@@ -69,17 +70,19 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false,staged
   return {...equipped,count,points:points+equipped.points+navigatorPoints};
  };
  if(!selection||typeof selection!=='object'||Array.isArray(selection))throw new RangeError('Invalid fighter selection');
+ if(stagedHistorical||!preview)validateHistoricalCentauriFighterYear(selection,historicalFighterYear);
  const capacity=ship?.hangar?.fighters||0;
  if(ship?.fixedFighterComplement){const {id,count}=ship.fixedFighterComplement,data=fighterOptionsForCarrier(ship).find(x=>x.id===id);if(Object.values(selection).some(n=>n!==0)||!data||!Number.isInteger(count)||count<1||count>capacity)throw new RangeError('This vessel has a fixed fighter complement');const flights=Array.from({length:Math.ceil(count/6)},(_,i)=>newFighterFlight(id,Math.min(6,count-i*6)));return finish(count,count*data.combatPoints,flights);}
  let count=0,points=0,occupied=0;const flights=[];
  for(const [id,n] of Object.entries(selection)){
-  const data=fighterOptionsForCarrier(ship,{stagedAssault}).find(x=>x.id===id);
+  const data=fighterOptionsForCarrier(ship,{stagedAssault,stagedHistorical}).find(x=>x.id===id);
   const boxes=data?data.fighterCount*fighterHangarBoxCost(data):0;
   if(!data||!Number.isSafeInteger(n)||n<0||n>Math.floor(capacity/boxes))throw new RangeError('Invalid fighter flight purchase');
   count+=n*data.fighterCount;occupied+=n*boxes;points+=n*(data.fighterCount===1?data.combatPoints:data.fullFlightCombatPoints);
   if(occupied>capacity)throw new RangeError('Fighter hangar capacity exceeded');
   for(let i=0;i<n;i++)flights.push(newFighterFlight(id,data.fighterCount));
  }
+ if(!preview&&stagedHistorical)validateVariantCounts(Object.entries(selection).filter(([,n])=>n>0).map(([id,count])=>({record:fighterFlightData(id),count})));
  const result=finish(count,points,flights);
  if(!Array.isArray(telepathSlots)||telepathSlots.length&&!stagedAssault)throw new RangeError('Telepath purchases require a staged scenario');
  const bought=purchaseAssaultTelepaths(result.flights,telepathSlots,{era:firstOneEra,scenarioAuthorised:scenarioTelepaths,assaultId:'vorlon-assault-fighter-v2-2e-sf2'});
@@ -96,13 +99,14 @@ export function validateFleetHangarAllocation(hull,fighters,flyers,boarding){
  for(const slot of ['shuttles','fighters','assault','dedicated'])add('pod',boarding[slot]??0,slot);
  return allocateHangarGroups(hull,hangarBayDefinitions(hull),groups);
 }
-export function fleetEntryPoints(entry){const {hull:ship,points:conversionPoints}=configureCarrierHangar(getBuiltinShip(entry.catalogId),entry.hangarConversions??{});const f=fighterPurchase(ship,entry.fighterFlights??{},entry.fighterAmmo??{},{preview:true}),c=combatFlyerPurchase(ship,entry.combatFlyers??0),b=boardingPurchase(ship,entry.boarding??{},fighterComplementBoxes(f.flights),c.count);return (ship?.combatPoints||0)+conversionPoints+f.points+c.points+b.points+purchaseShipMissiles(ship,entry.missileLoadout??{}).points;}
+export function fleetEntryPoints(entry){const {hull:ship,points:conversionPoints}=configureCarrierHangar(getBuiltinShip(entry.catalogId),entry.hangarConversions??{});const f=fighterPurchase(ship,entry.fighterFlights??{},entry.fighterAmmo??{},{preview:true,historicalFighterYear:entry.historicalFighterYear}),c=combatFlyerPurchase(ship,entry.combatFlyers??0),b=boardingPurchase(ship,entry.boarding??{},fighterComplementBoxes(f.flights),c.count);return (ship?.combatPoints||0)+conversionPoints+f.points+c.points+b.points+purchaseShipMissiles(ship,entry.missileLoadout??{}).points;}
 // Source SCS: Limited Deployment (33%), except in IA service.
 // The SCS does not state a denominator. Use the Compendium's count-based
 // one-in-three convention (round up, including the first limited vessel).
 export const FLEET_SERVICES=['standard','interstellar-alliance'];
 export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
  validateAsturiasDeployment(entries,lookup);
+ validateHistoricalCentauriFleetYear(entries);
  for(const m of members){
   const fleet=entries.filter(x=>x.ownerId===m.user_id),services=new Set(fleet.map(x=>x.fleetService??'standard'));
   if(services.size!==1||!FLEET_SERVICES.includes([...services][0]))throw new RangeError('Choose one valid service for the entire fleet');
@@ -174,7 +178,7 @@ export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=nul
   validateBaseDeployment(ship,x.speed??0,x.baseRotation??'fixed');
   validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
   purchaseShipMissiles(ship,x.missileLoadout??{});
-  const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{}),c=combatFlyerPurchase(ship,x.combatFlyers??0);const boarding=boardingPurchase(ship,x.boarding??{},fighterComplementBoxes(f.flights),c.count);validateFleetHangarAllocation(ship,f,c,boarding);
+  const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{},{historicalFighterYear:x.historicalFighterYear}),c=combatFlyerPurchase(ship,x.combatFlyers??0);const boarding=boardingPurchase(ship,x.boarding??{},fighterComplementBoxes(f.flights),c.count);validateFleetHangarAllocation(ship,f,c,boarding);
   if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||!boardContains(map,x)||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');
   if(mode==='meeting'){const side=members.findIndex(m=>m.user_id===x.ownerId);if(x.r-boardRowStart(map,x.q)!==(side===0?0:map.rows-1)||(x.speed??0)<0)throw new RangeError('Meeting Engagement deploys on opposing top and bottom edges, at speeds 0–10');}
  }
