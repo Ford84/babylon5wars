@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {HULL_PROFILES,hullProfile,hullSystems,hullWeapon} from '../shared/hull-registry.mjs';
+import {getBuiltinShip,listBuiltinShips} from '../shared/ship-catalog.mjs';
+import {shadowEnhancementPairs,shadowEnhancementId,shadowEnhancementSelection,shadowEnhancementCapacities,shadowEnhancementSheet,resolveShadowEnhancement} from '../shared/shadow-enhancement-runtime.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
+import {absorbDiffuserVolley,dischargeDiffuser,diffuserCritical,phasingSegmentsIntact} from '../shared/shadow-equipment.mjs';
+import {firstOneSupplementaryOptions} from '../shared/first-one-supplementary.mjs';
+import {firstOneTechnologyProfile} from '../shared/first-one-technology.mjs';
+import {hasPrimordialShadow} from '../shared/shadow-primordial.mjs';
+import {validateFleet,fleetTotals,defaultFleetPosition,fighterPurchase,fleetDeploymentLimits} from '../shared/fleet-setup.mjs';
+import {createBattle,battleView} from '../shared/automated-battle.mjs';
+import {SCENARIOS,seededDie} from '../scripts/ai-battle-simulation.mjs';
+const cruiser='shadow-cruiser-v2-2e-sf',native='shadow-battle-cruiser-v1-2e-wa',carrier='shadow-carrier-v2-2e-sf',F='shadow-medium-fighter-v2-2e-sf';
+const enhance=(base,selection)=>hullProfile(shadowEnhancementId(hullProfile(base),selection));
+test('all active Shadow ships use canonical symmetric purchases; no general First One enhancement duplication',()=>{
+ const eligible=HULL_PROFILES.filter(h=>shadowEnhancementPairs(h).length);
+ assert.equal(eligible.length,12);
+ for(const h of eligible){
+  const pairs=shadowEnhancementPairs(h),cap=shadowEnhancementCapacities(h).at(-1),rates=pairs.map(()=>5),n=enhance(h.id,{rates,pair:1,capacity:cap});
+  assert.ok(n,h.id);assert.equal(n.extraPower,h.extraPower);assert.deepEqual(n.firstOne,h.firstOne);assert.deepEqual(firstOneTechnologyProfile(n),firstOneTechnologyProfile(h));assert.equal(hasPrimordialShadow(n),hasPrimordialShadow(h));
+  assert.deepEqual(n.weaponMounts,h.weaponMounts);assert.equal(n.scsImage,h.scsImage);assert.equal(n.shadowEquipment.segments.length,h.shadowEquipment.segments.length+2);assert.equal(n.scs.systems.reduce((a,s)=>a+s.boxes,0),h.scs.systems.reduce((a,s)=>a+s.boxes,0));
+  assert.deepEqual(shadowEnhancementSelection(n,h),{rates,pair:1,capacity:cap});
+  assert.ok(!listBuiltinShips().some(x=>x.id===n.id));assert.equal(getBuiltinShip(n.id),n);
+  assert.equal(hullSystems(n.id).length,h.scs.systems.length);assert.equal(hullWeapon(n.id,h.weaponMounts[0].id).id,h.weaponMounts[0].weaponId);
+  assert.deepEqual(resolveShadowEnhancement(n.id,id=>HULL_PROFILES.find(h=>h.id===id)),n);
+ }
+ assert.deepEqual(shadowEnhancementPairs(hullProfile('vorlon-heavy-cruiser-v2-2e-sf')),[]);
+ assert.equal(hullProfile(F+'-enh-r1-t0-c0'),null);
+ assert.equal(hullProfile(cruiser+'-enh-r6-t0-c0'),null);
+ assert.equal(hullProfile(cruiser+'-enh-r0-t1-c15'),null);
+ assert.equal(hullProfile(cruiser+'-enh-r0-t0-c0'),null);
+ assert.throws(()=>firstOneSupplementaryOptions({diffuserIncrease:true}),/Unknown/);
+});
+test('printed pricing, per-pair caps and combined purchases without double Primordial valuation',()=>{
+ const h=hullProfile(cruiser),n=enhance(cruiser,{rates:[3],pair:1,capacity:10});
+ assert.equal(n.combatPoints,3185);assert.equal(n.shadowEnhancements.points,435);assert.equal(n.shadowEnhancements.diffuserIncreases[0].points,255);
+ assert.equal(enhance(cruiser+'-primordial',{rates:[3],pair:1,capacity:10}).combatPoints,3735);
+ const b=hullProfile(native),pairs=shadowEnhancementPairs(b),rates=pairs.map((_,i)=>i+1),v=enhance(native,{rates,pair:2,capacity:10});
+ assert.equal(pairs.length,3);assert.equal(v.shadowEnhancements.diffuserIncreases.length,3);assert.equal(v.shadowEquipment.segments.length,30);
+ assert.equal(hullProfile(native+'-enh-r123-t0-c10'),null);
+ assert.throws(()=>shadowEnhancementId(h,{rates:[6],pair:0,capacity:0}));
+ assert.equal(hullProfile(n.id+'-enh-r1-t0-c0'),null);
+});
+test('canonical damage, discharge, critical and phasing use the purchased tracks after serialization',()=>{
+ const n=enhance(cruiser,{rates:[3],pair:1,capacity:10}),d=newCondition(n.id).damage,segments=d.specialist.diffusers.segments,pair=shadowEnhancementPairs(hullProfile(cruiser))[0],id=pair.portId+':extra-tendril';
+ assert.deepEqual(d.specialist.diffusers.systems.map(x=>x.dischargeRate),[18,18]);
+ const hit=absorbDiffuserVolley(d.specialist.diffusers,{turn:1,attackerId:'enemy',side:'port',netDamage:12,segmentId:id});
+ assert.equal(hit.absorbed,10);assert.equal(hit.remainder,2);
+ const saved=JSON.parse(JSON.stringify({...d,specialist:{...d.specialist,diffusers:hit.state}}));
+ assert.equal(shadowEnhancementSheet(hullProfile(n.id),saved).tendrils.find(t=>t.id===id).stored,10);
+ const bleed=dischargeDiffuser(saved.specialist.diffusers,{turn:1,systemId:pair.portId,orders:[{segmentId:id,amount:10}]});
+ assert.equal(bleed.segments.find(t=>t.id===id).stored,0);
+ const crit=diffuserCritical(bleed,{systemId:pair.portId,roll:11,destroySegments:[id]});
+ assert.equal(crit.painDamage,10);assert.equal(phasingSegmentsIntact(crit.state),false);
+ const sheet=shadowEnhancementSheet(n,{specialist:{diffusers:crit.state}});assert.equal(sheet.tendrils.find(t=>t.id===id).destroyed,true);
+});
+test('fleet purchase, linked essence, public battle view and deployment limits use the canonical enhanced identity',()=>{
+ const h=enhance(carrier,{rates:[1],pair:1,capacity:5}),players=['red','blue'].map(user_id=>({user_id,role:'player'}));
+ const entries=[{catalogId:h.id,ownerId:'red',fighterFlights:{[F]:2},...defaultFleetPosition(0,0,'standard','free')},{catalogId:'centauri-vorchan-v3-2e-sf',ownerId:'blue',fighterFlights:{},...defaultFleetPosition(1,0,'standard','free')}];
+ assert.equal(validateFleet(entries,players,'standard').length,2);
+ assert.equal(fleetTotals(entries,players)[0].points,h.combatPoints+300);
+ assert.equal(fighterPurchase(h,{[F]:2}).points,300);
+ assert.throws(()=>fleetDeploymentLimits([entries[0],{...entries[0],catalogId:carrier},{...entries[0],catalogId:cruiser}],players.slice(0,1)),/Limited Deployment/);
+ const rows=SCENARIOS['shadow-carrier'].rows(),row=rows.find(x=>x.owner_id==='red');row.private_state.trial.libraryId=h.id;row.private_state.trial.shipDataRevision=h.dataRevision;row.private_state.trial.fighterFlights={[F]:2};
+ const s=createBattle(rows,players,'standard',{operations:true,combatFlow:'automatic',initialDie:seededDie(42)});
+ const saved=JSON.parse(JSON.stringify(s)),u=saved.ships.find(x=>x.owner_id==='red');
+ assert.equal(u.public_state.libraryId,h.id);assert.equal(u.public_state.combatPoints,h.combatPoints+300);assert.equal(u.private_state.trial.condition.damage.shadowBombs.purchased,2);
+ assert.equal(u.private_state.trial.condition.damage.specialist.diffusers.segments.length,h.shadowEquipment.segments.length);
+ assert.doesNotThrow(()=>battleView(saved,'red'));assert.doesNotThrow(()=>battleView(saved,'blue'));
+});
