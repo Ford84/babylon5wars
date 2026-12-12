@@ -1,0 +1,58 @@
+name: Phase 9B alternate-layout reconstruction preflight
+on:
+  push:
+    branches: [centauri/phase9b-logistics]
+    paths:
+      - '.github/workflows/centauri-phase9b-preflight.yml'
+      - 'scripts/centauri-phase9b-preflight.py'
+      - 'scripts/centauri-phase9b-artwork-browser.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/centauri/phase9b-logistics'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/scs-requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: centauri-stage1-draft-archives
+          run-id: 48991968473
+          github-token: ${{ github.token }}
+          path: transfer
+      - name: Verify source and candidate archives
+        run: (cd transfer && sha256sum --check SHA256SUMS)
+      - name: Reconstruct seven source-specific standalone sheets
+        run: python scripts/centauri-phase9b-preflight.py transfer/centauri-stage1-source-preparation.zip transfer/centauri-stage1-artwork-review.zip bundles
+      - name: Dry-run canonical batch importer
+        run: |
+          set -o pipefail
+          node scripts/import-ship.mjs bundles --batch | tee bundles/importer-dry-run.json
+      - name: Render actual-font static artwork for visual review
+        if: always()
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends librsvg2-bin
+          for f in bundles/*/*-schematic.svg; do rsvg-convert -w 1224 -h 1584 "$f" -o "${f%.svg}.png"; done
+      - name: Validate live artwork with actual bundled fonts
+        run: |
+          npm install --no-save --package-lock=false playwright
+          node scripts/centauri-phase9b-artwork-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: centauri-phase9b-reconstruction-review
+          path: bundles/
+          if-no-files-found: warn
+          retention-days: 30
