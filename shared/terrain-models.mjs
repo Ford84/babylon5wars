@@ -8,15 +8,24 @@ export const PLANET_MODELS=Object.freeze(Object.fromEntries([
 // Visual preference only: terrain IDs and server-owned footprints stay unchanged.
 export const PLANET_QUALITY_STORAGE_KEY='b5w_planet_quality';
 export const DEFAULT_PLANET_QUALITY='high';
-export function normalisePlanetQuality(value){return value==='standard'||value==='ultra'?value:DEFAULT_PLANET_QUALITY;}
+export function normalisePlanetQuality(value){return value==='standard'||value==='ultra'||value==='4k'?value:DEFAULT_PLANET_QUALITY;}
 export function readPlanetQuality(storage){try{return normalisePlanetQuality(storage?.getItem(PLANET_QUALITY_STORAGE_KEY));}catch{return DEFAULT_PLANET_QUALITY;}}
 export function savePlanetQuality(storage,value){const quality=normalisePlanetQuality(value);try{storage?.setItem(PLANET_QUALITY_STORAGE_KEY,quality);}catch{}return quality;}
 export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
  const standard={...model,quality:'standard'};
  const high={...model,quality:'high',url:'/models/terrain/high/'+model.id+'.glb.gz'};
  const selected=normalisePlanetQuality(quality);
+ // For the two replacement planets every quality uses the same source
+ // geometry/materials and corresponding captured rendering profile.
+ const rank={ultra:8,'4k':4,high:2,standard:1}[selected];
+ if(model.id==='planet-continental'||model.id==='planet-frozen'){
+  const earth=model.id==='planet-continental',profile=earth?'earth':'theia',prefix=earth?'earth':'theia_prime_g';
+  return (earth?[8,4,2,1]:[4,2,1]).filter(k=>k<=rank).map(k=>{
+   const asset={...model,quality:({8:'ultra',4:'4k',2:'high',1:'standard'})[k],resolution:k,renderProfile:profile,format:'glb',url:'/models/terrain/high/'+prefix+'_'+k+'k.glb'};
+   return k===8?{...asset,url:'/models/terrain/high/earth_surface_8k.glb',layers:[{format:'glb',url:'/models/terrain/high/earth_atmosphere_8k.glb'}]}:asset;
+  });
+ }
  if(selected==='standard')return [standard];
- if(selected==='ultra'&&model.id==='planet-continental')return [{...model,quality:'ultra',format:'glb',url:'/models/terrain/high/earth_surface_8k.glb',layers:[{format:'glb',url:'/models/terrain/high/earth_atmosphere_8k.glb'}]},high,standard];
  return [high,standard];
 }
 export const DEFAULT_PLANET_MODEL='planet-continental';

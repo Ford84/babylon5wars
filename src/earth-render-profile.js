@@ -7,22 +7,31 @@ export const EARTH_RENDER_PROFILE=Object.freeze({
  exposure:0.9757449757449758,saturation:2,brightness:0,contrast:0,
  bloom:1.109,bloomThreshold:0,bloomRadius:0,sharpen:0.8876556069903263,
  sunlight:1,sunDirection:Object.freeze([0.8689373845066911,-0.13111585932005898,0.4772383610329676]),
- environmentEnabled:false,temporalAA:true
+ environmentEnabled:false,temporalAA:true,filmic:true,chromaticAberration:0,sunColour:1
+});
+export const THEIA_RENDER_PROFILE=Object.freeze({
+ exposure:2,saturation:1.7962577962577964,brightness:-0.644,contrast:0,
+ bloom:0.14414414414414414,bloomThreshold:0,bloomRadius:1,sharpen:0.9349890430971514,
+ sunlight:6.9742,sunDirection:Object.freeze([0.13295206262237327,-0.005393565406606883,0.9911077935808298]),
+ sunColour:0.6511490044286362,environmentEnabled:false,temporalAA:true,filmic:false,chromaticAberration:0.008870408870408871
 });
 // A camera-layer-specific pass is needed because Three's light collection
 // is camera-wide, not mesh-specific. Do not change cached GLB materials.
 export const EARTH_RENDER_LAYER=29;
-const EARTH_MASK=1<<EARTH_RENDER_LAYER;
-export function markEarthRenderLayer(object){object.traverse(node=>node.layers.set(EARTH_RENDER_LAYER));}
+export const THEIA_RENDER_LAYER=28;
+const profiles=[{name:'earth',layer:EARTH_RENDER_LAYER,profile:EARTH_RENDER_PROFILE},{name:'theia',layer:THEIA_RENDER_LAYER,profile:THEIA_RENDER_PROFILE}];
+const PROFILE_MASK=(1<<EARTH_RENDER_LAYER)|(1<<THEIA_RENDER_LAYER);
+export function markPlanetRenderLayer(object,profile){const config=profiles.find(x=>x.name===profile);if(!config)throw Error('Unknown planet render profile');object.traverse(node=>node.layers.set(config.layer));}
+export function markEarthRenderLayer(object){markPlanetRenderLayer(object,'earth');}
 
 export function createEarthRenderPass(renderer,scene,camera){
- const p=EARTH_RENDER_PROFILE,sun=new THREE.DirectionalLight(0xffffff,p.sunlight);
- sun.position.set(...p.sunDirection);sun.layers.set(EARTH_RENDER_LAYER);scene.add(sun);
+ const p=EARTH_RENDER_PROFILE;
+ const suns=profiles.map(({layer,profile})=>{const colour=new THREE.Color().setRGB(profile.sunColour,profile.sunColour,profile.sunColour);const sun=new THREE.DirectionalLight(colour,profile.sunlight);sun.position.set(...profile.sunDirection);sun.layers.set(layer);scene.add(sun);return sun;});
  const screen=new THREE.Scene(),screenCamera=new THREE.Camera(),geometry=new THREE.PlaneGeometry(2,2);
  const uniforms={
   image:{value:null},depthImage:{value:null},pixel:{value:new THREE.Vector2()},
   exposure:{value:p.exposure},saturation:{value:p.saturation},bloom:{value:p.bloom},
-  threshold:{value:p.bloomThreshold},sharpen:{value:p.sharpen}
+  threshold:{value:p.bloomThreshold},sharpen:{value:p.sharpen},brightness:{value:p.brightness},filmicMode:{value:1},bloomRadius:{value:p.bloomRadius},aberration:{value:p.chromaticAberration}
  };
  const material=new THREE.ShaderMaterial({
   uniforms,transparent:true,depthTest:true,depthWrite:true,toneMapped:false,
@@ -34,7 +43,7 @@ export function createEarthRenderPass(renderer,scene,camera){
    varying vec2 vUv;
    uniform sampler2D image,depthImage;
    uniform vec2 pixel;
-   uniform float exposure,saturation,bloom,threshold,sharpen;
+   uniform float exposure,saturation,bloom,threshold,sharpen,brightness,filmicMode,bloomRadius,aberration;
    vec3 filmic(vec3 x){
     // Optimised Cineon-style filmic curve, converted back to linear
     // before the renderer's standard output colour-space conversion.
@@ -45,19 +54,23 @@ export function createEarthRenderPass(renderer,scene,camera){
    vec3 bright(vec3 c){return max(c-vec3(threshold),vec3(0.));}
    void main(){
     vec4 centre=sampleImage(vec2(0.));
+    // Approximate captured aberration with a bounded subpixel RGB shift.
+    vec2 ca=vec2(aberration*100.,0.);
+    if(aberration>0.){centre.r=sampleImage(ca).r;centre.b=sampleImage(-ca).b;}
     vec3 local=(sampleImage(vec2(1.,0.)).rgb+sampleImage(vec2(-1.,0.)).rgb+
                 sampleImage(vec2(0.,1.)).rgb+sampleImage(vec2(0.,-1.)).rgb)*0.25;
     // Small, bounded bloom kernel: zero radius in the source viewer is
     // treated as its narrowest glow, not as an exact pixel radius.
-    vec4 halo=(sampleImage(vec2(3.,0.))+sampleImage(vec2(-3.,0.))+
-               sampleImage(vec2(0.,3.))+sampleImage(vec2(0.,-3.))+
-               sampleImage(vec2(2.,2.))+sampleImage(vec2(-2.,2.))+
-               sampleImage(vec2(2.,-2.))+sampleImage(vec2(-2.,-2.)))*0.125;
+    vec4 halo=(sampleImage(vec2(3.,0.)*(1.+bloomRadius))+sampleImage(vec2(-3.,0.)*(1.+bloomRadius))+
+               sampleImage(vec2(0.,3.)*(1.+bloomRadius))+sampleImage(vec2(0.,-3.)*(1.+bloomRadius))+
+               sampleImage(vec2(2.,2.)*(1.+bloomRadius))+sampleImage(vec2(-2.,2.)*(1.+bloomRadius))+
+               sampleImage(vec2(2.,-2.)*(1.+bloomRadius))+sampleImage(vec2(-2.,-2.)*(1.+bloomRadius)))*0.125;
     float coverage=max(centre.a,clamp(halo.a*bloom*0.35,0.,1.));
     if(coverage<0.001)discard;
     // The transparent render target holds alpha-weighted radiance.
     vec3 hdr=max(vec3(0.),centre.rgb+0.25*sharpen*(centre.rgb-local)+bloom*bright(halo.rgb));
-    vec3 mapped=filmic(hdr*exposure/max(coverage,0.001));
+    vec3 exposed=hdr*exposure*exp2(brightness)/max(coverage,0.001);
+    vec3 mapped=filmicMode>0.5?filmic(exposed):clamp(exposed,0.,1.);
     float luminance=dot(mapped,vec3(0.2126,0.7152,0.0722));
     mapped=clamp(mix(vec3(luminance),mapped,saturation),0.,1.);
     // Restore opaque Earth depth so ships and grid retain ordinary
@@ -86,27 +99,30 @@ export function createEarthRenderPass(renderer,scene,camera){
  }
  function render(enabled){
   if(disposed)return;
-  if(!enabled){releaseTarget();renderer.render(scene,camera);return;}
+  const active=profiles.filter(config=>typeof enabled==='boolean'?enabled&&config.name==='earth':enabled?.[config.name]);
+  if(!active.length){releaseTarget();renderer.render(scene,camera);return;}
   ensureTarget();
   const mask=camera.layers.mask,autoClear=renderer.autoClear,autoReset=renderer.info.autoReset;
   const oldTarget=renderer.getRenderTarget(),oldAlpha=renderer.getClearAlpha();
   renderer.getClearColor(clearColour);
   try{
    renderer.autoClear=false;renderer.info.autoReset=false;renderer.info.reset();
-   // First render Earth alone with its white directional light, no
-   // map ambient light and no post-processing on any other object.
-   camera.layers.mask=EARTH_MASK;
-   renderer.setRenderTarget(target);renderer.setClearColor(0x000000,0);
-   renderer.clear(true,true,true);renderer.render(scene,camera);
-   // Composite the processed Earth and its depth before the regular
-   // battlefield. Other materials use the unchanged renderer and lights.
-   renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);
-   renderer.clear(true,true,true);renderer.render(screen,screenCamera);
-   camera.layers.mask=mask&~EARTH_MASK;renderer.render(scene,camera);
+   // Render each profile in isolation into one reusable target, compositing
+   // depth into the battlefield framebuffer before ordinary map objects.
+   renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);renderer.clear(true,true,true);
+   for(const config of active){
+    const q=config.profile;
+    for(const key of ['exposure','saturation','bloom','sharpen','brightness','bloomRadius'])uniforms[key].value=q[key];
+    uniforms.threshold.value=q.bloomThreshold;uniforms.filmicMode.value=q.filmic?1:0;uniforms.aberration.value=q.chromaticAberration;
+    camera.layers.mask=1<<config.layer;renderer.setRenderTarget(target);renderer.setClearColor(0,0);
+    renderer.clear(true,true,true);renderer.render(scene,camera);
+    renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);renderer.render(screen,screenCamera);
+   }
+   camera.layers.mask=mask&~PROFILE_MASK;renderer.render(scene,camera);
   }finally{
    camera.layers.mask=mask;renderer.autoClear=autoClear;renderer.info.autoReset=autoReset;
    renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);
   }
  }
- return {render,dispose(){if(disposed)return;disposed=true;releaseTarget();scene.remove(sun);sun.dispose();geometry.dispose();material.dispose();}};
+ return {render,dispose(){if(disposed)return;disposed=true;releaseTarget();for(const sun of suns){scene.remove(sun);sun.dispose();}geometry.dispose();material.dispose();}};
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createTerrainModelLayer,centreModel,createPlanetAnimation} from '../src/terrain-model-layer.js';
-import {EARTH_RENDER_PROFILE,EARTH_RENDER_LAYER} from '../src/earth-render-profile.js';
+import {EARTH_RENDER_PROFILE,EARTH_RENDER_LAYER,THEIA_RENDER_PROFILE,THEIA_RENDER_LAYER} from '../src/earth-render-profile.js';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
 import {newTerrainZone} from '../shared/terrain-editor.mjs';
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
@@ -35,7 +35,7 @@ test('terrain high quality requests actual high URL and animates only while terr
  const f=fixture(model=>{urls.push(model.url);return {ready:Promise.resolve(source()),release(){released.push(model.url);}};});
  const planet=newTerrainZone('planet',[],MAP_PRESETS.standard);
  f.layer.update([planet]);await settle();
- assert.match(urls[0],/\/high\//);
+ assert.equal(urls[0],'/models/terrain/high/earth_2k.glb');
  assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
  assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[0]}]);
  const animations=JSON.parse(f.host.dataset.terrainPlanetAnimations);
@@ -131,21 +131,21 @@ test('split Earth shell failure releases both leases and falls back to the compl
  const urls=[],released=[];
  const f=fixture(model=>{urls.push(model.url);return {ready:model.url.includes('atmosphere')?Promise.reject(Error('missing')):Promise.resolve(source()),release(){released.push(model.url);}};});
  f.layer.update([newTerrainZone('planet',[],MAP_PRESETS.standard)],'ultra');await settle();
- assert.equal(urls.length,3);assert.match(urls[2],/planet-continental\.glb\.gz$/);
- assert.deepEqual(released,urls.slice(0,2));assert.equal(f.host.dataset.terrainPlanetFallbacks,'1');assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainUltraPlanetsLoaded,'0');assert.equal(f.scene.getObjectByName('planet').layers.mask,1);
+ assert.equal(urls.length,3);assert.match(urls[2],/earth_4k\.glb$/);
+ assert.deepEqual(released,urls.slice(0,2));assert.equal(f.host.dataset.terrainPlanetFallbacks,'1');assert.equal(f.host.dataset.terrain4KPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainUltraPlanetsLoaded,'0');assert.equal(f.scene.getObjectByName('planet').layers.mask,1<<EARTH_RENDER_LAYER);
  f.layer.dispose();assert.equal(released.length,3);
 });
 
-test('only actual Ultra Earth clones use the isolated captured render profile',async()=>{
+test('all Earth and Theia tiers use the appropriate isolated profile without mutating cached sources',async()=>{
  const cached=source(),f=fixture(()=>({ready:Promise.resolve(cached),release(){}}));
  const planet=newTerrainZone('planet',[],MAP_PRESETS.standard);
  f.layer.update([planet],'ultra');await settle();
  assert.equal(f.scene.getObjectByName('planet').layers.mask,1<<EARTH_RENDER_LAYER);
  assert.equal(cached.getObjectByName('planet').layers.mask,1);
- f.layer.update([planet],'high');await settle();
- assert.equal(f.scene.getObjectByName('planet').layers.mask,1);
- f.layer.update([{...planet,modelId:'planet-frozen'}],'ultra');await settle();
- assert.equal(f.scene.getObjectByName('planet').layers.mask,1);
+ for(const quality of ['4k','high','standard']){f.layer.update([planet],quality);await settle();assert.equal(f.scene.getObjectByName('planet').layers.mask,1<<EARTH_RENDER_LAYER);}
+ for(const quality of ['ultra','4k','high','standard']){f.layer.update([{...planet,modelId:'planet-frozen'}],quality);await settle();assert.equal(f.scene.getObjectByName('planet').layers.mask,1<<THEIA_RENDER_LAYER);}
+ f.layer.update([{...planet,modelId:'planet-lava'}],'ultra');await settle();assert.equal(f.scene.getObjectByName('planet').layers.mask,1);
+ assert.equal(THEIA_RENDER_PROFILE.exposure,2);assert.equal(THEIA_RENDER_PROFILE.sunlight,6.9742);
  assert.equal(EARTH_RENDER_PROFILE.exposure,0.9757449757449758);
  assert.equal(EARTH_RENDER_PROFILE.saturation,2);
  assert.equal(EARTH_RENDER_PROFILE.bloom,1.109);

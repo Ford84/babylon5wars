@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {PLANET_MODELS} from '../shared/terrain-models.mjs';
+import {PLANET_MODELS,planetModelChoices} from '../shared/terrain-models.mjs';
 const dir='browser-screens/animated-planets';await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[],url='http://127.0.0.1:5173/tests/fixtures/animated-planets.html';
@@ -26,7 +26,7 @@ try{
  assert.equal(await quality.inputValue(),'high');
  for(const model of Object.values(PLANET_MODELS)){
   stage=model.id;
-  const index=requests.length,assetUrl='/models/terrain/high/'+model.id+'.glb.gz';
+  const index=requests.length,assetUrl=planetModelChoices(model,'high')[0].url;
   // Resource Timing has a bounded buffer (Vite loads many modules before the
   // first planet). Wait for the renderer's exact loaded URL instead, and
   // independently require the actual network request.
@@ -34,7 +34,7 @@ try{
   await ready(assetUrl);
   assert.ok(requests.includes(assetUrl),model.id);
   assert.ok(!requests.slice(index).includes(model.url),model.id+' should not use standard asset');
-  const d=await data();assert.equal(d.earthFinalRender,'false');assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');
+  const d=await data();assert.equal(d.earthFinalRender,String(model.id==='planet-continental'));assert.equal(d.theiaFinalRender,String(model.id==='planet-frozen'));assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');
   const [animation]=JSON.parse(d.terrainPlanetAnimations);
   assert.equal(animation.modelId,model.id);
   assert.equal(animation.periodSeconds,expectedPeriods[model.id]);
@@ -54,12 +54,23 @@ try{
  await page.screenshot({path:dir+'/earth-8k.png',timeout:120000});
  const [earthSpin]=JSON.parse((await data()).terrainPlanetAnimations);assert.equal(earthSpin.periodSeconds,3600);assert.ok(Math.abs(earthSpin.sourceDurationSeconds/earthSpin.timeScale-3600)<1e-6);
  results.push({id:'planet-continental',quality:'ultra',assetUrl:surface,atmosphereUrl:atmosphere,...earthSpin});
+ // Exercise all distinct replacement tiers; 8K selects native 4K for Theia.
+ for(const id of ['planet-continental','planet-frozen']){
+  await planet.selectOption(id);
+  for(const q of ['4k','high','standard',...(id==='planet-frozen'?['ultra']:[])]){
+   stage=id+' '+q;await quality.selectOption(q);const expected=planetModelChoices(PLANET_MODELS[id],q)[0];
+   await page.waitForFunction(expected=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===expected);},expected.url,{timeout:120000});
+   const state=await data();assert.equal(state.terrainPlanetFallbacks,'0');assert.equal(state.earthFinalRender,String(id==='planet-continental'));assert.equal(state.theiaFinalRender,String(id==='planet-frozen'));assert.ok(requests.includes(expected.url));
+   await page.screenshot({path:dir+'/'+id+'-'+q+'.png',timeout:120000});
+  }
+ }
+ await planet.selectOption('planet-continental');
  stage='standard quality';await quality.selectOption('standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
- assert.equal((await data()).terrainHighPlanetsLoaded,'0');assert.equal((await data()).earthFinalRender,'false');
+ assert.equal((await data()).terrainHighPlanetsLoaded,'0');assert.equal((await data()).earthFinalRender,'true');
  stage='persistent quality';await page.reload();assert.equal(await quality.inputValue(),'standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
- stage='forced fallback';await page.route('**/models/terrain/high/**',r=>r.abort());
+ stage='forced fallback';await page.route('**/models/terrain/high/earth_2k.glb',r=>r.abort());
  await quality.selectOption('high');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetFallbacks==='1',null,{timeout:120000});
  assert.equal((await data()).terrainModelsUnavailable,'0');assert.equal((await data()).terrainStandardPlanetsLoaded,'1');
