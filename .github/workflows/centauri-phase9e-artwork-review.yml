@@ -1,0 +1,42 @@
+name: Phase 9E upgraded SCS browser review
+on:
+  push:
+    branches: [centauri/phase9e-upgraded-warships]
+    paths:
+      - 'artwork-review/centauri-phase9e/**'
+      - 'scripts/centauri-phase9e-artwork-check.py'
+      - '.github/workflows/centauri-phase9e-artwork-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  artwork-review:
+    if: github.ref == 'refs/heads/centauri/phase9e-upgraded-warships'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser and image validation dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright
+          pip install Pillow==11.3.0
+      - name: Verify the exact transferred draft bytes and source geometry
+        run: python scripts/centauri-phase9e-artwork-check.py --prepare
+      - name: Render real custom fonts and both sheet types in Chromium
+        run: node scripts/centauri-phase9b-artwork-browser.mjs
+      - name: Verify all 1664 borders in both renders and exact font identities
+        run: python scripts/centauri-phase9e-artwork-check.py --verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: centauri-phase9e-browser-artwork-review
+          path: bundles/
+          if-no-files-found: warn
