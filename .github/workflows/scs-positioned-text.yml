@@ -40,9 +40,21 @@ jobs:
             node scripts/shadow-patrol-artwork-browser.mjs --chrome
             node scripts/shadow-patrol-artwork-browser.mjs --webkit
           fi
+          if [ -f 'ship-imports-pending/shadow-destroyer-v2-2e-sf/source-artwork.svg' ]; then
+            node scripts/restore-shadow-destroyer-artwork.mjs
+            node scripts/shadow-destroyer-artwork-browser.mjs --chrome
+            node scripts/shadow-destroyer-artwork-browser.mjs --webkit
+          fi
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('browser-screens/shadow-patrol-artwork/*.png') != ''
         with:
           name: shadow-patrol-artwork-review
           path: browser-screens/shadow-patrol-artwork/
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('browser-screens/shadow-destroyer-artwork/**/typography-report.json') != ''
+        with:
+          name: shadow-destroyer-artwork-review
+          path: browser-screens/shadow-destroyer-artwork/
           retention-days: 7

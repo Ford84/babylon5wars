@@ -25,7 +25,7 @@ export function validateDevelopmentSource(raw,existing=HULL_PROFILES){
  const fatal=schema.issues.filter(i=>i.message!=='Unknown field'&&!(i.path.startsWith('ship.traits.')&&i.message==='Not an allowed value'));
  if(fatal.length)throw Error('Ship import schema: '+JSON.stringify(fatal));
  const unknown=new Set(raw.weapons.filter(w=>!hasWeapon(w.id)).map(w=>w.id));
- const expanded={...raw,weapons:raw.weapons.map(w=>unknown.has(w.id)?w:shipWeapon(w.id,w.mounts))};
+ const expanded={...raw,weapons:raw.weapons.map(w=>unknown.has(w.id)?w:shipWeapon(w.id,w.mounts,w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{}))};
  const audit=validateShipRecord(expanded);
  // Only missing conventional weapon statistics and unknown trait vocabulary
  // may be postponed. Do not hide broken mounts, tracks or hit charts.

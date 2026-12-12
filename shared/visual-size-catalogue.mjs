@@ -420,6 +420,7 @@ export const VISUAL_SIZE_OVERRIDES=Object.freeze({});
 export const SHADOW_VISUAL_FAMILIES=Object.freeze({
  'shadow-fighter':'fighter',
  'shadow-scout-destroyer':'destroyer',
+ 'shadow-destroyer':'destroyer',
  'shadow-patrol-cruiser':'lightCruiser',
  'shadow-cruiser':'cruiser',
  'shadow-double-cruiser':'cruiser',

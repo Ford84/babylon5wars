@@ -202,6 +202,10 @@ export function versionedHullFamily(id){
 // Explicit visual substitutes requested for the currently integrated Vorlon hulls.
 // They do not establish a historical refit relationship or change combat data.
 export const REVIEWED_PREPARED_HULL_MODELS=Object.freeze({
+ 'shadow-destroyer-v2-2e-sf':'shadow-scout-destroyer',
+ 'shadow-scout-v2-2e-sf':'shadow-scout-destroyer',
+ 'shadow-strike-destroyer-v4-2e-v4':'shadow-scout-destroyer',
+
  'vorlon-battle-destroyer-v2-2e-sf':'vorlon-battle-destroyer',
  'vorlon-destroyer-escort-v2-2e-sf':'vorlon-battle-destroyer',
  'vorlon-scout-v2-2e-sf':'vorlon-battle-destroyer',
