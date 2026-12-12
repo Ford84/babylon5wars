@@ -1,3 +1,4 @@
+import {isShadowCapitalSource,shadowCapitalProfileIssues,reviewedShadowCapitalProfile} from '../shared/shadow-capital-profile.mjs';
 import {readFileSync} from 'node:fs';
 import {isShadowDestroyerSource} from '../shared/shadow-destroyer-profile.mjs';
 import {isShadowPatrolSource} from '../shared/shadow-patrol-profile.mjs';
@@ -25,7 +26,7 @@ export function validateShipSchema(value){
   }
  }
  check(value,SHIP_SCHEMA,'ship');
- if(value?.engineEfficiency===null&&!((isShadowPatrolSource(value)||isShadowDestroyerSource(value))&&value.shadow?.bioDrive===true))issues.push({path:'ship.engineEfficiency',message:'Null engine efficiency requires the reviewed N/A source and Bio-Drives'});
+ if(value?.engineEfficiency===null&&!((isShadowPatrolSource(value)||isShadowDestroyerSource(value)||isShadowCapitalSource(value))&&value.shadow?.bioDrive===true))issues.push({path:'ship.engineEfficiency',message:'Null engine efficiency requires the reviewed N/A source and Bio-Drives'});
  return {valid:issues.length===0,issues};
 }
 export function validateImportVersion(input){

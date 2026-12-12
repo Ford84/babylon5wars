@@ -1,3 +1,4 @@
+import {reviewedShadowCapitalProfile} from './shadow-capital-profile.mjs';
 // Source-locked configuration, no conventional fighter hangar.
 import {SHADOW_FIGHTER_CARRIER_SOURCES} from './shadow-fighter-carriers-source.mjs';
 import {SHADOW_MEDIUM_FIGHTER_SOURCE} from './shadow-medium-fighter-source.mjs';
@@ -29,5 +30,5 @@ export function fighterBombFlightSizes(count){
  return Array.from({length:Math.ceil(count/6)},(_,i)=>Math.min(6,count-6*i));
 }
 export function reviewedShadowFighterCarrier(h){
- return !!(hasFighterBombCarrier(h)&&h.faction==='Shadows'&&h.selectable===true&&h.automaticCombatReady===true&&h.shadowEquipment&&h.importContractVersion===2&&h.activationEvidence?.approvalMode==='source-reviewed'&&!fighterBombCarrierIssues(h).length);
+ return !!(hasFighterBombCarrier(h)&&h.faction==='Shadows'&&h.selectable===true&&h.automaticCombatReady===true&&h.shadowEquipment&&h.importContractVersion===2&&h.activationEvidence?.approvalMode==='source-reviewed'&&reviewedShadowCapitalProfile(h)&&!fighterBombCarrierIssues(h).length);
 }
