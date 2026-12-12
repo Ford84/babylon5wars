@@ -53,7 +53,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
      else:
       if id=='centauri-phalan-m-v2-2e-wcr' and family=='Times':
        sp=list(el);assert len(sp)==1 and sp[0].text=='\u00ad'
-       parent.remove(el);exceptions.append({'face':'Times','glyph':'discretionary hyphen','embedded':False,'note':'Reconstructed full title using bundled Badloc, replacing discretionary hyphen; inspect visually.'});continue
+       el.set('font-family','Badloc ICG');el.set('font-weight','400');sp[0].text='-';exceptions.append({'face':'Times','glyph':'discretionary hyphen','embedded':False,'note':'Single unembedded title hyphen replaced by bundled Badloc at exact source origin; no fallback Times outline.'});continue
       # Each extra face is precisely one title hyphen. Keep the exact positioned
       # vector produced by the original PDF; Tahoma is embedded, Times is not.
       assert (id,family) in {("centauri-phalan-i-v1-2e-v6","Tahoma"),("centauri-phalan-m-v2-2e-wcr","Times")}
@@ -67,18 +67,15 @@ with zipfile.ZipFile(sys.argv[1]) as z:
       assert len(cand)==1,(id,family,len(cand))
       use=cand[0];gid=use.get(XL)[1:];path=[q for q in outline.iter(NS+"path") if q.get("id")==gid];assert len(path)==1
       defs=ET.Element(NS+"defs");live.insert(0,defs);glyph=copy.deepcopy(path[0]);glyph.set("id","source-title-hyphen");defs.append(glyph)
-      glyph_use=copy.deepcopy(use);glyph_use.set(XL,"#source-title-hyphen");group=ET.Element(NS+"g",{"transform":"matrix(1 0 0 1 0 -792)"})
+      glyph_use=copy.deepcopy(use);glyph_use.set(XL,"#source-title-hyphen");group=ET.Element(NS+"g")
       group.append(glyph_use);idx=list(parent).index(el);parent.remove(el);parent.insert(idx,group)
       exceptions.append({"face":family,"glyph":sp[0].text,"embedded":family=="Tahoma","note":"Original positioned source outline; Times-Roman unembedded fallback requires visual acceptance." if family=="Times" else "Original embedded Tahoma outline."})
-   if id=='centauri-phalan-m-v2-2e-wcr':
-    # Replace only the title glyph group, retaining the original dark title panel.
-    found=[]
-    for parent in live.iter():
-     for el in list(parent):
-      if el.tag==NS+'text' and el.get('font-family')=='Badloc ICG' and 'Centauri Phalan' in ''.join(el.itertext()): found.append((parent,el))
-    assert len(found)==1
-    parent,el=found[0]; span=el.find(NS+'tspan');x=float(span.get('x').split()[0]);y=792+float(span.get('y'));parent.remove(el)
-    title_label(live,'Centauri Phalan-M Missile Fighter',x,y,495-x)
+   # Actual source cell rectangles, not just counts, must match exactly once.
+   with fitz.open(stream=pdf,filetype='pdf') as source_doc:
+    source_rects=[tuple(it[1].rect if it[0]=='qu' else it[1]) for draw in source_doc[0].get_drawings() for it in draw['items'] if it[0] in ('re','qu')]
+   cells=[r for f in geom['flights'] for x in f['fighters'] for r in x['structureCells']+[x['droppedOut'],x['destroyed']]]
+   assert len(cells)==48*(boxes+2)==len(set(map(tuple,cells)))
+   assert all(any(max(abs(a-b) for a,b in zip(r,s))<=.015 for s in source_rects) for r in cells)
    data=ET.tostring(live,encoding="utf-8",xml_declaration=True)
    static,details=conv.outline_positioned_text(data,root/"public/fonts")
    (dest/"draft-live.svg").write_bytes(data);(dest/"draft-schematic.svg").write_bytes(static)
