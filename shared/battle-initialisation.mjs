@@ -1,3 +1,4 @@
+import {blackHoleField,BLACK_HOLE_MAP} from './black-hole-battlefield.mjs';
 import {setupBattleWhirlpool} from './battle-hyperspace-whirlpool.mjs';
 import {setupBattleRapids} from './battle-hyperspace-rapids.mjs';
 import {setupBattleWaveforms} from './battle-hyperspace-waveforms.mjs';
@@ -29,12 +30,17 @@ import {initialWeaponHistory} from './weapon-resolution.mjs';
 import {enableOperations} from './vorchan-operations.mjs';
 import {prepareChameleonTrial,refreshBattleChameleons} from './battle-chameleon.mjs';
 import {firstOneSupplementaryOptions} from './first-one-supplementary.mjs';
-import {validateMapHazards} from './terrain-editor.mjs';
+import {validateMapHazards,battlefieldSettings} from './terrain-editor.mjs';
 import {resolveElectromagneticStorms} from './terrain-hazard-events.mjs';
 const fail=m=>{throw new RangeError(m)};
 export function initialiseBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',combatFlow='guided',operations=false,interactiveDice=false,mapEnvironment=DEFAULT_MAP_ENVIRONMENT,scenario=SCENARIO_RULES,initialDie=rollDie}={}){
  if(!isMapEnvironment(mapEnvironment))fail('Invalid map environment');
  const mapArtwork=mapEnvironment;
+ if(mapArtwork===BLACK_HOLE_MAP&&!blackHoleField(scenario.terrainHazards))scenario={...scenario,terrainHazards:battlefieldSettings(BLACK_HOLE_MAP,mapPreset,scenario.terrainHazards??[]).terrainHazards};
+ const hole=blackHoleField(scenario.terrainHazards);
+ if(hole&&mapArtwork!==BLACK_HOLE_MAP)fail('Black hole gravity requires the Black Hole map');
+ if(hole&&(scenario.terrainType??'clear-space')!=='clear-space')fail('Black hole battlefield requires normal-space terrain');
+ if(hole&&rows.some(r=>r.q===hole.source.q&&r.r===hole.source.r))fail('Cannot deploy a ship in the black hole event horizon');
  mapEnvironment=mapEnvironment==='hyperspace'?'hyperspace':'normal-space';
  if(scenario?.firstOneRules?.simultaneousDimensions||scenario?.firstOneRules?.hyperspaceReserves||scenario?.firstOneRules?.crossDimensionalSensors||scenario?.firstOneRules?.dimensionalDisengagement||scenario?.firstOneRules?.concealJumpPointOrigins||scenario?.firstOneRules?.advancedDriveNoScatter)fail('Dimensional combat requires the separate research controller; single-map battle cannot enable these rules');
  const terrainType=scenario?.terrainType??(mapEnvironment==='hyperspace'?'hyperspace':'clear-space');

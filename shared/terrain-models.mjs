@@ -1,3 +1,4 @@
+import {isGlobalBlackHole} from './black-hole-battlefield.mjs';
 // Terrain assets are independent of ship/SCS registration. Geometry is visual;
  // the server-owned hex lists remain the authoritative terrain footprint.
 import {boardHexAt,boardContains,boardCentre,boardHexes} from './battle-setup.mjs';
@@ -129,7 +130,9 @@ export function atmosphericPlanetPlacement(map,h,hazards=[]){
 export function terrainModelPlan(map,hazards=[]){
  const planets=[],asteroids=new Map(),rocks=[];
  for(const h of hazards){
-  if(h.type==='planet'&&Object.hasOwn(EDGE_BODY_MODELS,h.modelId)&&PLANET_EDGES.includes(h.boardEdge)){
+  if(isGlobalBlackHole(h)&&boardContains(map,h.source)){
+   planets.push({id:h.id,model:BLACK_HOLE_MODEL,...pos(h.source),radius:Math.sqrt(3)*6});
+  }else if(h.type==='planet'&&Object.hasOwn(EDGE_BODY_MODELS,h.modelId)&&PLANET_EDGES.includes(h.boardEdge)){
    planets.push({id:h.id,model:EDGE_BODY_MODELS[h.modelId],...(isBlackHole(h)?planetGlobePlacement(map,h):atmosphericPlanetPlacement(map,h,hazards))});
   }else if(h.type==='moon'&&isPlanetModel(h.modelId)){
    const cells=h.hexes.filter(p=>boardContains(map,p)).map(pos);if(!cells.length)continue;
@@ -149,6 +152,10 @@ export function terrainDisplayObjects(hazards=[],existing=[]){
  const objects=new Map(existing.map(o=>[o.id,o]));
  for(const o of bodies)objects.set(o.id,o);
  for(const h of hazards){
+  if(isGlobalBlackHole(h)){
+   objects.set('terrain-object:'+h.id,{id:'terrain-object:'+h.id,kind:'black-hole',terrainKind:'stellar',label:'Black Hole · Event Horizon',hexes:[{...h.source}]});
+   objects.set('terrain-zone:'+h.id,{id:'terrain-zone:'+h.id,kind:'gravity',terrainKind:'gravity',label:'Black Hole Gravity · Strength '+h.strength+' (Board-wide)',hexes:h.hexes,overlay:false});continue;
+  }
   if(!Object.hasOwn(terrainLabels,h.type))continue;
   const id=(h.type==='asteroid'?'terrain-asteroid:':'terrain-zone:')+h.id,body=hazards.find(x=>x.id===h.bodyId),parent=body?EDGE_BODY_MODELS[body.modelId]?.label:null;
   const detail=h.type==='atmosphere'?' · Thickness '+h.thickness:['gravity','debris'].includes(h.type)?' · Strength '+h.strength:h.type==='electromagnetic-storm'&&h.turns?.length?' · Turns '+h.turns.join(', '):'';
