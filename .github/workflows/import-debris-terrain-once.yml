@@ -1,0 +1,60 @@
+name: Import prepared debris terrain archive
+on:
+  push:
+    branches: [terrain-debris-rendering]
+    paths: ['.github/workflows/import-debris-terrain-once.yml']
+permissions:
+  contents: write
+concurrency:
+  group: terrain-debris-import-once
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/terrain-debris-rendering'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download user-supplied archive and verify exact prepared files
+        env:
+          ARCHIVE_URL: 'https://www.dropbox.com/scl/fi/t2fpl1czunti9riqrq4do/debris-terrain-assets.zip?rlkey=2w9wu6zyadpkeroi0gguscerd&dl=1'
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --max-time 120 --max-filesize 10000000 --output /tmp/debris.zip "$ARCHIVE_URL"
+          python3 - <<'PY'
+          import gzip, hashlib, json, pathlib, struct, zipfile
+          expected = {
+              'public/models/terrain/debris-pieces.glb.gz': (4789101, 'f918c2d851cb1814cb4e65dedad4f262136f436e2d1b89bb76121528a5c14d3b'),
+              'public/models/terrain/debris-pieces.json': (3863, '8de22d81d7236560cff775956f11885888eaddb1636132d09dca42e574504a3b'),
+          }
+          with zipfile.ZipFile('/tmp/debris.zip') as archive:
+              verified = {}
+              for path, (size, digest) in expected.items():
+                  info = archive.getinfo(path)
+                  assert info.file_size == size, path
+                  data = archive.read(info)
+                  assert hashlib.sha256(data).hexdigest() == digest, path
+                  verified[path] = data
+          binary, metadata = verified.values()
+          glb = gzip.decompress(binary)
+          magic, version, length, json_length, chunk = struct.unpack_from('<4sIII4s', glb)
+          assert (magic, version, length, chunk) == (b'glTF', 2, len(glb), b'JSON')
+          model = json.loads(glb[20:20+json_length])
+          receipt = json.loads(metadata)
+          assert len(model['scenes']) == len(receipt['pieces']) == 13
+          assert receipt['sha256'] == expected[receipt['path']][1]
+          for path, data in verified.items():
+              pathlib.Path(path).write_bytes(data)
+          doc = pathlib.Path('docs/debris-terrain-model.md')
+          s = doc.read_text()
+          s = s.replace('Prepared separately from the supplied two GLBs; add the exact compressed file at', 'Extracted from the supplied two GLBs and installed at').replace(' before merging this draft.', '.').replace('Before merge, add the binary, verify SHA-256, and visually inspect', 'Binary and receipt checksums and GLB scene count verified on import. Before merge, visually inspect')
+          doc.write_text(s)
+          print('Verified and installed 13-scene debris GLB and attribution receipt.')
+          PY
+      - name: Commit only verified debris assets to PR branch and remove import workflow
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- public/models/terrain/debris-pieces.glb.gz public/models/terrain/debris-pieces.json docs/debris-terrain-model.md
+          git rm -- .github/workflows/import-debris-terrain-once.yml
+          git commit -m 'Install verified 13-piece debris scene library'
+          git push origin HEAD:refs/heads/terrain-debris-rendering
