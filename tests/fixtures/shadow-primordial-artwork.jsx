@@ -1,17 +1,13 @@
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import ShipSystems from '../../src/ShipSystems.jsx';
-import {setClientBattleHulls,hullProfile} from '../../shared/hull-registry.mjs';
+import {hullProfile} from '../../shared/hull-registry.mjs';
 import {newCondition} from '../../shared/ship-condition.mjs';
-import {shipWeapon} from '../../shared/weapon-catalog.mjs';
 import '../../src/style.css';
 const id=new URLSearchParams(location.search).get('id');
-const drafts=import.meta.glob('../../ship-imports-pending/shadow-*-primordial/ship-draft.json',{eager:true,import:'default'});
-const draft=Object.values(drafts).find(h=>h.id===id);
-if(!draft||draft.selectable||draft.automaticCombatReady||hullProfile(id))throw Error('Expected an unregistered disabled draft');
-const testId='custom-test:'+id;
-const h={...draft,id:testId,weapons:draft.weapons.map(w=>shipWeapon(w.id,w.mounts,{technologyOrigin:w.technologyOrigin}))};
-setClientBattleHulls([h]);
+const h=hullProfile(id);
+if(!h?.selectable||!h.automaticCombatReady||h.activationEvidence?.approvalMode!=='source-reviewed'||!h.primordialUpgrade)throw Error('Expected registered source-reviewed Primordial hull');
+const testId=id;
 window.expectedRects=h.scs.systems.flatMap(s=>s.damageBoxes.map(b=>b.rect));
 function App(){
  const [marked,setMarked]=useState(false),damage=newCondition(testId).damage;

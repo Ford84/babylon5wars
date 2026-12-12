@@ -47,7 +47,7 @@ test('Primordial drafts pass ordinary importer preflight without activation',()=
  for(const base of derivedIds){
   const id=base+'-primordial',raw=JSON.parse(readFileSync(new URL('../ship-imports-pending/'+id+'/ship-draft.json',import.meta.url),'utf8'));
   delete raw.importContractVersion;
-  const hull=prepareShip(raw);
+  const hull=prepareShip(raw,HULL_PROFILES.filter(h=>h.id!==id));
   assert.equal(hull.selectable,false);assert.equal(hull.automaticCombatReady,false);
   assert.equal(hull.modelUrl,raw.modelUrl);
   assert.deepEqual(derivedPrimordialProfileIssues(hull),[]);
@@ -63,7 +63,7 @@ const loadDerived=base=>JSON.parse(readFileSync(new URL('../ship-imports-pending
 test('all four derived hulls retain reactor output and require legal power deactivation',()=>{
  for(const base of derivedIds){
   const raw=loadDerived(base);delete raw.importContractVersion;
-  const h=prepareShip(raw),ancient=HULL_PROFILES.find(x=>x.id===base);
+  const h=prepareShip(raw,HULL_PROFILES.filter(h=>h.id!==raw.id)),ancient=HULL_PROFILES.find(x=>x.id===base);
   assert.ok(ancient);
   const sum=x=>Object.values(generalSystemPower(x)).reduce((a,b)=>a+b,0);
   assert.equal(sum(h)+h.extraPower,sum(ancient)+ancient.extraPower);
@@ -93,3 +93,38 @@ test('Ancient and Primordial Carrier and Dreadnought share each source deploymen
   assert.equal(fleetDeploymentLimits(entries([base,variant.id,filler.id,filler.id]),members,lookup),true);
  }
 });
+
+import {getBuiltinShip,listBuiltinShips} from '../shared/ship-catalog.mjs';
+import {hullAssets} from '../shared/ship-assets.mjs';
+import {IMPORTED_SHIP_DEFINITIONS,IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
+import {validateFleet,defaultFleetPosition,fleetTotals} from '../shared/fleet-setup.mjs';
+import {simulateBattle} from '../scripts/ai-battle-simulation.mjs';
+test('four independent source-reviewed hulls are registered and accepted by the actual fleet builder',async()=>{
+ const catalogue=listBuiltinShips().filter(h=>h.selectable&&h.automaticCombatReady),players=['red','blue'].map(user_id=>({user_id,role:'player'}));
+ const entries=derivedIds.map((base,i)=>{
+  const id=base+'-primordial',h=getBuiltinShip(id),original=getBuiltinShip(base),raw=IMPORTED_SHIP_DEFINITIONS.find(s=>s.id===id),source=IMPORTED_SHIP_SOURCES.find(s=>s.id===id);
+  assert.ok(catalogue.some(s=>s.id===id));assert.ok(catalogue.some(s=>s.id===base));
+  assert.equal(raw.selectable,false);assert.equal(raw.automaticCombatReady,false);assert.equal(raw.activationEvidence,undefined);
+  assert.equal(h.activationEvidence.approvalMode,'source-reviewed');assert.deepEqual(derivedPrimordialProfileIssues(h),[]);
+  assert.equal(h.modelUrl,original.modelUrl);assert.notEqual(h.scsImage,original.scsImage);assert.equal(hullAssets(id).scsImage,h.scsImage);
+  assert.equal(h.historicalRefitOf,base);assert.equal(h.combatPoints,original.combatPoints*6/5);
+  assert.equal(h.hangar.fighters,original.hangar.fighters);
+  assert.equal(source.selectable,true);assert.equal(source.automaticCombatReady,true);
+  return {ownerId:'red',catalogId:id,fighterFlights:h.hangar.fighters?{'shadow-medium-fighter-v2-2e-sf':1}:{},...defaultFleetPosition(0,i,'standard','free')};
+ });
+ for(const base of derivedIds){const h=IMPORTED_SHIP_SOURCES.find(s=>s.id===base+'-primordial');assert.deepEqual(await verifyActivation(h),[],h.id);}
+ entries.push({ownerId:'blue',catalogId:'centauri-vorchan-v3-2e-sf',fighterFlights:{},...defaultFleetPosition(1,0,'standard','free')});
+ assert.equal(validateFleet(entries,players,'standard').length,5);
+ assert.equal(fleetTotals(entries,players)[0].points,1140+3300+3600+5100+3*150);
+ const native=getBuiltinShip('shadow-battle-cruiser-v1-2e-wa');assert.equal(native.combatPoints,4925);assert.equal(native.primordialUpgrade,undefined);
+});
+for(const [name,capacity] of [['shadow-primordial-patrol',0],['shadow-primordial-cruiser',6],['shadow-primordial-carrier',24],['shadow-primordial-dreadnought',12]]){
+ test(name+' completes production AI turns with its registered hull',()=>{
+  const result=simulateBattle(name,{seed:42,turnLimit:3,actionLimit:8000});
+  console.log('SHADOW_PRIMORDIAL_REGISTERED '+JSON.stringify(result));
+  assert.equal(result.error,null,JSON.stringify(result));assert.ok(['finished','turn-limit'].includes(result.stop));assert.ok(result.completedTurns>=1);assert.deepEqual(result.offBoardLive,[]);
+  assert.ok(result.sides.red.shots>0,'Upgraded slicer must fire');
+  if(capacity)assert.equal(result.sides.red.shadowBombLaunches,capacity);
+ });
+}

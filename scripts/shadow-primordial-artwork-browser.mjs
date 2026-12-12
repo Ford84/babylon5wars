@@ -1,5 +1,4 @@
-// Actual game renderer; scoped test-only hulls and intercepted draft assets.
-// Does not register, enable, or certify the source review of these ships.
+// Actual registered hulls and public assets through the normal game renderer.
 import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -15,7 +14,7 @@ try{
   const page=await browser.newPage({viewport:{width:1400,height:1100},deviceScaleFactor:2});
   try{
    const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/OTS parsing|Failed to decode downloaded font/i.test(m.text()))errors.push(m.text())});
-   for(const p of paths)await page.route('**/images/'+p,route=>route.fulfill({path:dir+'/'+p,contentType:'image/svg+xml'}));
+   for(const p of paths)assert.deepEqual(await readFile('public/images/'+p),await readFile(dir+'/'+p),p+' differs from reviewed draft');
    await page.goto('http://127.0.0.1:5173/tests/fixtures/shadow-primordial-artwork.html?id='+id);
    const sheet=page.locator('svg.live-scs-page'),art=sheet.locator('g.scs-font-artwork');
    await art.waitFor({state:'attached',timeout:60000});
