@@ -46,3 +46,11 @@ test('heavy source card charge modes and exact shared pool',()=>{
 test('exact original glyph positions reconstructed using all six verified font files',()=>{
  const a=battleCruiserArtwork();assert.equal(a.report.sourceTextElements,192);assert.equal(Object.values(a.report.characterCounts).reduce((n,x)=>n+x,0),2088);assert.equal(a.report.fontCounts['City Medium Italic'],8);assert.ok(a.live.includes('font-family="City Medium Italic"'));assert.ok(a.schematic.includes('data-scs-outlined-text="true"'));assert.ok(!a.live.includes('&#xfffd;'));
 });
+
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
+import {simulateBattle} from '../scripts/ai-battle-simulation.mjs';
+test('registered native Battle Cruiser activation and production-policy full carrier battle',async()=>{
+ const source=IMPORTED_SHIP_SOURCES.find(x=>x.id===id);assert.ok(source?.selectable&&source.automaticCombatReady);assert.deepEqual(await verifyActivation(source),[]);
+ for(const seed of [1,42,87]){const r=simulateBattle('shadow-battle-cruiser',{seed});assert.equal(r.error,null,JSON.stringify(r));assert.equal(r.stop,'finished');assert.equal(r.sides.red.shadowBombLaunches,24);assert.ok(r.sides.red.shots>0);assert.deepEqual(r.offBoardLive,[]);}
+});

@@ -315,10 +315,10 @@ test('Shadow manual sizes survive any source ramming factor; unknown families re
   const prepared=PREPARED_SHIP_MODELS.find(x=>x.id===id);assert.ok(prepared,id);
   // Registration replaces the prepared showcase entry with the source hull,
   // not its approved manual size. Retain the prepared asset for future imports.
-  const showcaseId=slug==='patrol-cruiser'?'shadow-patrol-cruiser-v1-2e-wa':slug==='scout-destroyer'?'shadow-destroyer-v2-2e-sf':slug==='cruiser'?'shadow-cruiser-v2-2e-sf':id;
+  const showcaseId=slug==='patrol-cruiser'?'shadow-patrol-cruiser-v1-2e-wa':slug==='scout-destroyer'?'shadow-destroyer-v2-2e-sf':slug==='cruiser'?'shadow-cruiser-v2-2e-sf':slug==='battle-cruiser'?'shadow-battle-cruiser-v1-2e-wa':id;
   const showcase=SHOWCASE_MODELS.find(x=>x.id===showcaseId);assert.ok(showcase,showcaseId);
   assert.equal(showcase.url,prepared.url,showcaseId);
-  if(['patrol-cruiser','scout-destroyer','cruiser'].includes(slug)){
+  if(['patrol-cruiser','scout-destroyer','cruiser','battle-cruiser'].includes(slug)){
    assert.equal(HULL_PROFILES.find(h=>h.id===showcaseId)?.selectable,true);
    assert.equal(SHOWCASE_MODELS.some(x=>x.id===id),false,'Registered source hull must replace its prepared showcase duplicate');
    assert.equal(SHOWCASE_MODELS.filter(x=>x.id===showcaseId).length,1);

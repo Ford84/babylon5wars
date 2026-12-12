@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_CATALOG,weaponBehaviour,shipWeapon} from '../shared/weapon-catalog.mjs';
 test('catalogue preserves existing special damage rules',()=>{
- assert.equal(Object.keys(WEAPON_CATALOG).length,80);
+ assert.equal(Object.keys(WEAPON_CATALOG).length,81);
  for(const id of ['heavy-bolter','medium-bolter','light-bolter','heavy-particle-cannon','class-lh-missile-rack'])assert.ok(WEAPON_CATALOG[id],id);
  for(const id of ['lightning-cannon','discharge-cannon','lightning-gun','discharge-pulsar'])assert.equal(WEAPON_CATALOG[id].vorlonDynamicOnly,true,id);
  assert.equal(WEAPON_CATALOG['discharge-gun'].verification.registeredForShipFire,false);

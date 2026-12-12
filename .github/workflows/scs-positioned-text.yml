@@ -52,6 +52,9 @@ jobs:
           fi
           if [ -f 'ship-imports-pending/shadow-cruiser-v2-2e-sf/source-artwork.svg' ]; then
             node scripts/restore-shadow-capital-artwork.mjs --check
+            if [ -f 'ship-imports-pending/shadow-battle-cruiser-v1-2e-wa/source-artwork.svg' ]; then
+              node scripts/restore-shadow-battle-cruiser-artwork.mjs
+            fi
             node scripts/shadow-capital-artwork-browser.mjs --chrome
             node scripts/shadow-capital-artwork-browser.mjs --webkit
           fi
