@@ -17,6 +17,11 @@ try{
  const data=()=>page.locator('.map3d-viewport').evaluate(el=>({...el.dataset}));
  const ready=assetUrl=>page.waitForFunction(url=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainHighPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===url);},assetUrl,{timeout:120000});
  await page.goto(url);
+ const isolation=await page.evaluate(()=>window.checkEarthPass());
+ assert.deepEqual(isolation.processed.front,isolation.baseline.front,'foreground colour unchanged');
+ assert.notDeepEqual(isolation.processed.back,isolation.baseline.back,'Earth occludes background');
+ assert.deepEqual(isolation.processed.outside,[0,0,0,0],'transparent background retained');
+ assert.deepEqual(isolation.restored,isolation.baseline,'ordinary render restored');assert.equal(isolation.error,0);assert.equal(isolation.mask,1);
  const quality=page.getByRole('combobox',{name:'Planet Graphics Quality'}),planet=page.getByRole('combobox',{name:'Planet',exact:true});
  assert.equal(await quality.inputValue(),'high');
  for(const model of Object.values(PLANET_MODELS)){
@@ -29,7 +34,7 @@ try{
   await ready(assetUrl);
   assert.ok(requests.includes(assetUrl),model.id);
   assert.ok(!requests.slice(index).includes(model.url),model.id+' should not use standard asset');
-  const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');
+  const d=await data();assert.equal(d.earthFinalRender,'false');assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');
   const [animation]=JSON.parse(d.terrainPlanetAnimations);
   assert.equal(animation.modelId,model.id);
   assert.equal(animation.periodSeconds,expectedPeriods[model.id]);
@@ -45,12 +50,13 @@ try{
  await page.waitForFunction(({surface,atmosphere})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainUltraPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===surface&&a.layers?.includes(atmosphere));},{surface,atmosphere},{timeout:120000});
  assert.ok(requests.includes(surface)&&requests.includes(atmosphere));
  assert.equal((await data()).terrainPlanetFallbacks,'0');assert.equal((await data()).terrainModelsUnavailable,'0');
+ assert.equal((await data()).earthFinalRender,'true');
  await page.screenshot({path:dir+'/earth-8k.png',timeout:120000});
  const [earthSpin]=JSON.parse((await data()).terrainPlanetAnimations);assert.equal(earthSpin.periodSeconds,3600);assert.ok(Math.abs(earthSpin.sourceDurationSeconds/earthSpin.timeScale-3600)<1e-6);
  results.push({id:'planet-continental',quality:'ultra',assetUrl:surface,atmosphereUrl:atmosphere,...earthSpin});
  stage='standard quality';await quality.selectOption('standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
- assert.equal((await data()).terrainHighPlanetsLoaded,'0');
+ assert.equal((await data()).terrainHighPlanetsLoaded,'0');assert.equal((await data()).earthFinalRender,'false');
  stage='persistent quality';await page.reload();assert.equal(await quality.inputValue(),'standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
  stage='forced fallback';await page.route('**/models/terrain/high/**',r=>r.abort());
@@ -64,8 +70,8 @@ try{
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
- assert.deepEqual(errors,[]);
- await writeFile(dir+'/results.json',JSON.stringify({results,standardPersisted:true,fallback:true,cacheReleased:true},null,2));
+ assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors.filter(x=>/Shader Error|VALIDATE_STATUS|FRAMEBUFFER_INCOMPLETE|GL_INVALID_OPERATION/i.test(x)),[]);
+ await writeFile(dir+'/results.json',JSON.stringify({results,isolation,standardPersisted:true,fallback:true,cacheReleased:true},null,2));
  console.log('PASS all six high-resolution animated planets, persistent quality, standard fallback, and cleanup');
  }catch(error){
   const dataset=await page.locator('.map3d-viewport').evaluate(el=>({...el.dataset}),undefined,{timeout:2000}).catch(()=>null);

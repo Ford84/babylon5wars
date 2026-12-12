@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {acquireModelAsset} from './model-loaders.js';
+import {markEarthRenderLayer} from './earth-render-profile.js';
 import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality} from '../shared/terrain-models.mjs';
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
@@ -138,6 +139,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       if(parts.length>1&&(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4)))throw Error('Incomplete or unsynchronised planet animation');
       const first=spins[0];
       const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>spins.forEach(spin=>spin.update(dt)),dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
+      if(choice.quality==='ultra'&&p.model.id==='planet-continental')markEarthRenderLayer(outer);
       root.remove(fallback);root.add(outer);
       if(animation){animations.push(animation);planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});schedule();}
      }catch(error){for(const spin of spins)spin.dispose();for(const lease of acquired)release(lease);throw error;}

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createTerrainModelLayer,centreModel,createPlanetAnimation} from '../src/terrain-model-layer.js';
+import {EARTH_RENDER_PROFILE,EARTH_RENDER_LAYER} from '../src/earth-render-profile.js';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
 import {newTerrainZone} from '../shared/terrain-editor.mjs';
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
@@ -120,7 +121,7 @@ test('split Earth shares the surface pivot, preserves shell scale and animates a
  assert.equal(f.host.dataset.terrainUltraPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
  const [earthSpin]=JSON.parse(f.host.dataset.terrainPlanetAnimations);assert.equal(earthSpin.periodSeconds,3600);assert.equal(earthSpin.timeScale,2/3600);
  const surface=f.scene.getObjectByName('planet'),cloud=f.scene.getObjectByName('cloud');
- assert.ok(surface&&cloud);assert.ok(surface.getWorldPosition(new THREE.Vector3()).distanceTo(cloud.getWorldPosition(new THREE.Vector3()))<1e-6);
+ assert.ok(surface&&cloud);assert.equal(surface.layers.mask,1<<EARTH_RENDER_LAYER);assert.equal(cloud.layers.mask,1<<EARTH_RENDER_LAYER);assert.ok(surface.getWorldPosition(new THREE.Vector3()).distanceTo(cloud.getWorldPosition(new THREE.Vector3()))<1e-6);
  assert.ok(Math.abs(cloud.getWorldScale(new THREE.Vector3()).x/surface.getWorldScale(new THREE.Vector3()).x-1.08)<1e-6);
  f.step(0);f.step(40);assert.ok(surface.rotation.y>0);assert.ok(Math.abs(cloud.rotation.y-2*surface.rotation.y)<1e-8);
  assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[0],layers:[urls[1]]}]);
@@ -131,6 +132,25 @@ test('split Earth shell failure releases both leases and falls back to the compl
  const f=fixture(model=>{urls.push(model.url);return {ready:model.url.includes('atmosphere')?Promise.reject(Error('missing')):Promise.resolve(source()),release(){released.push(model.url);}};});
  f.layer.update([newTerrainZone('planet',[],MAP_PRESETS.standard)],'ultra');await settle();
  assert.equal(urls.length,3);assert.match(urls[2],/planet-continental\.glb\.gz$/);
- assert.deepEqual(released,urls.slice(0,2));assert.equal(f.host.dataset.terrainPlanetFallbacks,'1');assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainUltraPlanetsLoaded,'0');
+ assert.deepEqual(released,urls.slice(0,2));assert.equal(f.host.dataset.terrainPlanetFallbacks,'1');assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainUltraPlanetsLoaded,'0');assert.equal(f.scene.getObjectByName('planet').layers.mask,1);
  f.layer.dispose();assert.equal(released.length,3);
+});
+
+test('only actual Ultra Earth clones use the isolated captured render profile',async()=>{
+ const cached=source(),f=fixture(()=>({ready:Promise.resolve(cached),release(){}}));
+ const planet=newTerrainZone('planet',[],MAP_PRESETS.standard);
+ f.layer.update([planet],'ultra');await settle();
+ assert.equal(f.scene.getObjectByName('planet').layers.mask,1<<EARTH_RENDER_LAYER);
+ assert.equal(cached.getObjectByName('planet').layers.mask,1);
+ f.layer.update([planet],'high');await settle();
+ assert.equal(f.scene.getObjectByName('planet').layers.mask,1);
+ f.layer.update([{...planet,modelId:'planet-frozen'}],'ultra');await settle();
+ assert.equal(f.scene.getObjectByName('planet').layers.mask,1);
+ assert.equal(EARTH_RENDER_PROFILE.exposure,0.9757449757449758);
+ assert.equal(EARTH_RENDER_PROFILE.saturation,2);
+ assert.equal(EARTH_RENDER_PROFILE.bloom,1.109);
+ assert.equal(EARTH_RENDER_PROFILE.sharpen,0.8876556069903263);
+ assert.equal(EARTH_RENDER_PROFILE.sunlight,1);
+ assert.equal(EARTH_RENDER_PROFILE.environmentEnabled,false);
+ f.layer.dispose();
 });
