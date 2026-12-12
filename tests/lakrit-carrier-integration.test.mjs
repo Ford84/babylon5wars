@@ -59,7 +59,7 @@ test('Orto mixed bays allocate all 30 craft, isolate rate and damage, reject cro
 });
 
 test('Virlisi source fixture separates eight cargo shuttles and three ordinary shuttles',()=>{
- const h={hangar:{fighters:0,shuttles:3,cargoFlyers:8,cargoFlyerProfile:CENTAURI_CARGO_SHUTTLE_11_THRUST3.id,cargoFlyerDamageBoxes:11,bays:[{systemId:'hangar_forward',section:'forward',capacity:8,launchRate:3,cargoFlyers:8},{systemId:'hangar_primary',section:'primary',capacity:3,launchRate:2,shuttles:3}]}};
+ const h={hangar:{fighters:0,shuttles:3,cargoFlyers:8,cargoFlyerProfile:CENTAURI_CARGO_SHUTTLE_11_THRUST3.id,cargoFlyerDamageBoxes:11,bays:[{systemId:'hangar_forward',section:'forward',capacity:8,launchRate:2,cargoFlyers:8},{systemId:'hangar_primary',section:'primary',capacity:3,launchRate:1,shuttles:3}]}};
  const cargo=carrierCargoFlyers(ship,h);assert.equal(cargo.length,8);assert.ok(cargo.every(c=>c.stats.thrust===3&&c.hangarBayId==='hangar_forward'));
  const assigned=validateFleetHangarAllocation(h,{flights:[]},{count:0},{shuttles:0});assert.equal(Object.values(assigned).filter(b=>b==='hangar_forward').length,8);assert.equal(Object.values(assigned).filter(b=>b==='hangar_primary').length,3);
  assert.equal(bayFits(h,h.hangar.bays[0],[{id:'ordinary',kind:'shuttle'}]),false);assert.equal(bayFits(h,h.hangar.bays[1],[shuttleBayCraft(cargo[0])]),false);

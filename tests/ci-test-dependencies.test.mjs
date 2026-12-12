@@ -42,7 +42,8 @@ test('rules changes select targeted dependency tests even when test filenames di
  assert.deepEqual(p('shared/battle-command-ew.mjs').tests,files('elint','close-combat-ew','weapon-targeting','guided-combat'));
  assert.deepEqual(p('shared/fighter-orders.mjs').tests,files('fighter-combat','fighter-catalog','fire-orders','battle-dice'));
  assert.deepEqual(p('shared/battle-command-power.mjs').tests,files('guided-combat','battle-phase-registry','vorlon-power-stage2'));
- assert.deepEqual(p('worker/battle-persistence.mjs').tests,files('battle-persistence','automated-api','worker-smoke'));
+ assert.deepEqual(p('worker/battle-persistence.mjs').tests,files('battle-persistence','automated-api','worker-smoke','asturias-deployment','fleet-setup','private-fleet'));
+ assert.deepEqual(p('shared/asturias-deployment.mjs').tests,files('asturias-deployment','fleet-setup','private-fleet','battle-persistence','automated-api'));
 });
 test('physical terrain and scenario entry points select consolidated terrain and FO interoperability tests',()=>{
  const required=files('terrain-editor','terrain-models','terrain-stage3','first-one-environment-completion','hyperspace-scenario-setup','planet-killer-stage5');
