@@ -1,3 +1,4 @@
+import {isShadowOutpost} from './shadow-outpost.mjs';
 import {validateShadowEra,reviewedShadowDeploymentHull} from './shadow-primordial.mjs';
 import {hasFighterBombCarrier,isShadowFighter} from './shadow-fighter-bombs.mjs';
 import {fighterBombPurchaseCount,fighterBombFlightSizes,reviewedShadowFighterCarrier} from './shadow-fighter-bomb-carrier.mjs';
@@ -175,6 +176,7 @@ export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=nul
  const unique=new Set();
  for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel&&!isAsturiasId(ship.id)){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!selected.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
   if(ship.chameleonSensors!==undefined&&!allowPrivateCSS||Object.hasOwn(x,'chameleonDisguiseHullId')||Object.hasOwn(x,'chameleonDefenderPreferences')||Object.hasOwn(x,'chameleon'))throw new RangeError('Chameleon Sensors require complete private multiplayer integration');
+  if(isShadowOutpost(ship)&&(x.speed??0)!==0)throw new RangeError('Regeneration Outpost must deploy stationary');
   validateBaseDeployment(ship,x.speed??0,x.baseRotation??'fixed');
   validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
   purchaseShipMissiles(ship,x.missileLoadout??{});

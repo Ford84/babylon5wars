@@ -136,7 +136,7 @@ export function outpostDeployment(h,{speed=0,scenarioAuthorised=false,valuation=
 }
 
 export function outpostPivot({state,turn,direction,freeThrust,spent=0,allocation,ratings,operational=true}){
- if(!state||state.speed!==0||!int(turn)||turn<1||!int(freeThrust)||!int(spent)||state.outpostPivotTurn===turn||operational!==true||![-1,1].includes(direction)||!int(state.facing)||state.facing>5||!allocation||!ratings)fail("Illegal Outpost pivot");
+ if(!state||state.speed!==0||!int(turn)||turn<1||!int(freeThrust)||!int(spent)||state.outpostPivotTurn===turn||operational!==true||![-1,1].includes(direction)||!int(state.facing)||state.facing>5||!allocation||typeof allocation!=='object'||Array.isArray(allocation)||!ratings||typeof ratings!=='object'||Array.isArray(ratings))fail("Illegal Outpost pivot");
  if(Object.entries(allocation).some(([id,n])=>!int(n)||!int(ratings[id])||n>ratings[id])||Object.values(allocation).reduce((a,b)=>a+b,0)!==5||freeThrust-spent<5)fail("Allocate five available Bio-Drive thrust");
  return {...state,facing:(state.facing+direction+6)%6,motionFacing:(state.facing+direction+6)%6,outpostPivotTurn:turn,thrustSpent:spent+5,allocation:{...allocation}};
 }

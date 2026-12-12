@@ -1,3 +1,4 @@
+import {isShadowOutpost,outpostDeployment} from './shadow-outpost.mjs';
 import {setupBattleWhirlpool} from './battle-hyperspace-whirlpool.mjs';
 import {setupBattleRapids} from './battle-hyperspace-rapids.mjs';
 import {setupBattleWaveforms} from './battle-hyperspace-waveforms.mjs';
@@ -48,7 +49,12 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;
   const {hull,points:conversionPoints}=configureCarrierHangar(hullProfile(t?.libraryId),t?.hangarConversions??{});
   if(!hull||t.shipDataRevision!==hull.dataRevision)fail('Create new ships using the corrected Vorchan data');
-  if(hull.scenarioOnly&&(!hull.automaticCombatReady||!scenario.planetCracker))fail('Planet-Killer requires an explicit scenario');
+  if(isShadowOutpost(hull)){
+   if(!hull.automaticCombatReady||!operations)fail('Outpost requires source acceptance and a full operations scenario');
+   const valuation=scenario.shadowOutpost?.valuations?.[row.id];
+   outpostDeployment(hull,{speed:row.speed??0,scenarioAuthorised:scenario.shadowOutpost?.authorised===true,valuation,environment:mapEnvironment});
+   if(valuation!==hull.combatPoints)fail('Outpost scenario valuation must match its accepted scenario profile');
+  }else if(hull.scenarioOnly&&(!hull.automaticCombatReady||!scenario.planetCracker))fail('Planet-Killer requires an explicit scenario');
   if(t.condition||t.damage||t.movement)fail('Start an unplayed battle to use automated rules');
   if(isStarbase(hull)){validateBaseDeployment(hull,row.speed??0,t.baseRotation??'fixed');if(mapEnvironment!=='normal-space'||!operations)fail('Starbases require normal-space operations battles');}
   validateSatelliteDeployment(hull,row.speed??0,t.satelliteControl);

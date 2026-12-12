@@ -39,3 +39,45 @@ test('Outpost carrier profile shares 140 individual points across four source-ve
  assert.equal(p.structurePoints,140);assert.equal(p.hangars.length,4);assert.ok(p.multiBay);
  assert.equal(fighterBombPurchaseCount(h,24).points,3600);assert.throws(()=>fighterBombPurchaseCount(h,25));
 });
+
+import {setClientBattleHulls,hullProfile} from '../shared/hull-registry.mjs';
+import {newCondition,projectTrial,effectiveCondition} from '../shared/ship-condition.mjs';
+import {newStagedMovement} from '../shared/staged-movement.mjs';
+import {applyVorchanStage} from '../shared/vorchan-stage-server.mjs';
+import {movementOptions} from '../shared/movement-options.mjs';
+import {newFighterFlight} from '../shared/centauri-combat-data.mjs';
+import {initialiseShadowBombCarrier,shadowBombLaunchOptions,validateShadowBombOrder,settleShadowBombOrders,reconcileShadowBombs} from '../shared/shadow-fighter-bomb-battle.mjs';
+import {physicalMountArc} from '../shared/weapon-targeting.mjs';
+import {hexDistance} from '../shared/phases.mjs';
+import {boardContains,MAP_PRESETS} from '../shared/battle-setup.mjs';
+function withFixture(fn){
+ // Use the existing test-only scoped hull resolver; never publish a staged profile.
+ const h=buildOutpostSourceLayout();h.id='custom-test:shadow-outpost-stage9';
+ h.weapons=[{...hullProfile('shadow-cruiser-v2-2e-sf').weapons.find(w=>w.id==='molecular-slicer-beam'),mounts:4}];h.dataRevision=1;
+ setClientBattleHulls([h]);
+ try{const t={libraryId:h.id,shipDataRevision:1,condition:newCondition(h.id),powerAllocation:{turn:1,purchasedThrust:0,deactivated:[]},fighterComplement:Array.from({length:4},()=>newFighterFlight('shadow-medium-fighter-v2-2e-sf',6))},u={id:'outpost',owner_id:'red',q:10,r:15,facing:0,speed:0,private_state:{trial:t}};
+ t.movement={turn:1,purchasedThrust:0,engineThrustSpent:0,thrusterLedger:Object.fromEntries(Object.entries(effectiveCondition(t,1).thrusterRatings).map(([id,rating])=>[id,{rating,used:0}])),state:newStagedMovement(u)};
+ u.private_state.trial=projectTrial(t,1);
+ return fn(h,u);
+ }finally{setClientBattleHulls([]);}
+}
+test('production movement adapter exposes only stationary pivot and rejects repeat or non-pivot',()=>withFixture((h,u)=>{
+ const options=movementOptions(u,1,'standard');assert.equal(options.length,2);assert.ok(options.every(o=>o.choices.every(c=>c.action.type==='outpost-pivot')));
+ const action=options[1].choices[0].action,r=applyVorchanStage({ship:u,privateState:u.private_state,turn:1,action});
+ assert.deepEqual(r.nextShip,{q:u.q,r:u.r,facing:1,speed:0});assert.equal(r.engineThrustSpent,5);
+ const n={...u,...r.nextShip,private_state:r.nextPrivateState};assert.deepEqual(movementOptions(n,1,'standard'),[]);
+ assert.throws(()=>applyVorchanStage({ship:n,privateState:n.private_state,turn:1,action}),/pivot/i);
+ assert.throws(()=>applyVorchanStage({ship:u,privateState:u.private_state,turn:1,action:{type:'speed',change:1}}),/pivot in place/);
+}));
+test('production bomb declaration and settlement independently aim four bays, enforce shared points and save links',()=>withFixture((h,u)=>{
+ const s={turn:1,phase:'fire_commit',operations:true,mapPreset:'standard',scenario:{},ships:[u],fighterFlights:[],journal:[]};
+ initialiseShadowBombCarrier(s,u);const o=shadowBombLaunchOptions(s,u);
+ assert.equal(o.maximum,24);assert.deepEqual(o.bays.map(b=>b.maximum),[6,6,6,6]);assert.equal(o.freeStructure,140);
+ const orders=o.bays.map(b=>{let target;for(let q=u.q-3;q<=u.q+3&&!target;q++)for(let r=u.r-3;r<=u.r+3&&!target;r++){const p={q,r};if(boardContains(MAP_PRESETS.standard,p)&&hexDistance(u,p)>0&&physicalMountArc({shooter:u,target:p,arc:b.arc}).allowed)target=p;}assert.ok(target);return {...target,hangarId:b.hangarId,count:6};});
+ assert.throws(()=>validateShadowBombOrder(s,u,[orders[0],orders[0]]));
+ assert.throws(()=>validateShadowBombOrder(s,u,[{...orders[0],count:7}]));
+ const committed=validateShadowBombOrder(s,u,orders);s.declarations=[{fire:{fighterBomb:committed}}];s.phase='fire_resolution';settleShadowBombOrders(s);
+ assert.equal(s.fighterFlights.length,4);assert.equal(s.fighterFlights.reduce((n,f)=>n+f.fighters.length,0),24);assert.equal(s.journal.filter(e=>e.type==='shadow_fighter_bomb_launched').length,4);
+ const saved=JSON.parse(JSON.stringify(s));saved.fighterFlights[0].fighters[0].destroyed=true;reconcileShadowBombs(saved);
+ assert.equal(saved.ships[0].private_state.trial.condition.damage.tracks.primary_structure.marked,1);assert.equal(saved.ships[0].private_state.trial.condition.damage.shadowBombs.destroyedCells.length,1);
+}));

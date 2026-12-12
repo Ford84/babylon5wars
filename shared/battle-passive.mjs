@@ -1,3 +1,4 @@
+import {isShadowOutpost} from './shadow-outpost.mjs';
 import {aiShadowBombFire,aiShadowRecovery,aiShadowRendezvous} from './battle-ai-shadow.mjs';
 import {shadowBombLaunchOptions,validateShadowBombOrder,shadowRecoveryOptions,shadowFighterDischargeOptions} from './shadow-fighter-bomb-battle.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
@@ -160,8 +161,8 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      else if(command.type==='hangar')command=aiHangarCommand(ship,hangarOptions(s,ship),command,!!decision.targetId||observation.enemyFighters.length>0,{ownFlights:(s.fighterFlights??[]).filter(f=>f.owner_id===id),validateTransfer:orders=>{try{const copy=structuredClone(s);applyHangar(copy,copy.ships.find(x=>x.id===ship.id),orders);return true;}catch(e){if(e instanceof RangeError)return false;throw e;}}});
     if(command.type==='ew')command=aiEWCommand(observation,command,decision.targetId);
     if(s.phase==='movement'&&['move','movement-done'].includes(command.type)&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)){
-     const navigation=aiNavigationCommand(observation,command,decision.targetId);
-     command=navigation.command;decision.reason=navigation.reason;
+     if(isShadowOutpost(hullProfile(trial(ship).libraryId))){command={type:'movement-done'};decision.reason='stationary-outpost-hold';}
+     else{const navigation=aiNavigationCommand(observation,command,decision.targetId);command=navigation.command;decision.reason=navigation.reason;}
     }
     if(command.type==='fire'){
      // This guard is the normal server declaration validator, not an AI input.
