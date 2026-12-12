@@ -48,6 +48,15 @@ export default function BattleActions(props){
  if(detail.game.phase_id==='fighter_attack_result')return <FighterAttackResult key={detail.fighterAttackResult?.attackId} {...props}/>;
  if(detail.game.phase_id==='fighter_ship_damage')return <FighterShipDamage {...props}/>;
  if(detail.game.phase_id==='fighter_damage')return <FighterDamage {...props}/>;
+ const fighterScenario=detail.scenario?.shadowAutonomousFighters?.enabled===true;
+ if(fighterScenario&&!detail.ships.some(x=>x.owner_id===userId&&!x.withdrawn&&!x.public_state?.condition?.shipDestroyed)){
+  const phase=detail.game.phase_id;
+  if(phase==='movement'&&[...(detail.fighterFlights??[]),...(detail.shuttles??[])].some(x=>x.id===detail.movingUnitId&&x.owner_id===userId))return <ShuttleMovement {...props}/>;
+  if(phase==='fire_resolution'&&detail.resolution)return <GuidedCombat {...props}/>;
+  if(!detail.needsAction)return <section className="panel"><h2>Waiting For Opponent</h2></section>;
+  if(phase==='initiative')return <section className="panel"><h2>Fighter Initiative</h2><button disabled={props.busy} onClick={props.onInitiative}>Roll Initiative</button></section>;
+  if(phase==='fire_resolution')return <Defence {...props} ship={{owner_id:userId}}/>;
+ }
  const own=detail.ships.filter(x=>x.owner_id===userId&&!x.withdrawn&&!x.public_state.condition.shipDestroyed),movement=detail.game.phase_id==='movement',selected=movement?own.find(x=>x.id===detail.movingUnitId):own.find(x=>x.id===chosen&&!detail.unitPhaseLocks?.[x.id])||own.find(x=>!detail.unitPhaseLocks?.[x.id])||own[0];
  return <>{!movement&&own.length>1&&detail.needsAction&&!detail.resolution&&!detail.criticalResolution&&!['initiative','ew_disruption'].includes(detail.game.phase_id)&&<label>Acting Ship<select value={selected?.id} onChange={e=>setChosen(e.target.value)}>{own.filter(x=>!detail.unitPhaseLocks?.[x.id]).map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>}<UnitBattleActions key={selected?.id+':'+detail.game.phase_id} {...props} activeShipId={selected?.id} send={c=>send({...c,shipId:selected?.id})}/></>;
 }

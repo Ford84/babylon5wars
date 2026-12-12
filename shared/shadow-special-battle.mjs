@@ -128,14 +128,14 @@ export function stageCloudExposure(s,u,{inside,selectedMountIds,scenarioAuthoris
  t.weaponReadiness=cloudResetHistories(t.weaponReadiness,shutdown);t.shadowCloud={exposure,...shutdown};
  record(s,'shadow_energy_cloud_exposure',{shipId:u.id,...t.shadowCloud});return {lostPower:shutdown.lostPower,drainJumpDrive:exposure.inside};
 }
-export function stageAutonomousShadowFlights(s,entries,{scenarioAuthorised=false}={}){
+export function stageAutonomousShadowFlights(s,entries,{scenarioAuthorised=false,ownerIds=s.ships.map(u=>u.owner_id)}={}){
  if(!scenarioAuthorised||!s.operations||s.turn!==1||s.phase!=='power'||!Array.isArray(entries)||s.shadowAutonomousDeployment)fail('Reviewed autonomous scenario setup required');
- const owners=new Set(s.ships.map(u=>u.owner_id)),ids=new Set(units(s).map(u=>u.id)),map=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,points={},flights=[];
+ const owners=new Set(ownerIds),ids=new Set(units(s).map(u=>u.id)),map=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,points={},flights=[];
  for(const entry of entries){
   const p=autonomousFlightPlan({...entry,scenarioAuthorised:true,turn:s.turn});
   if(!owners.has(p.owner_id)||ids.has(p.id)||!boardContains(map,p))fail('Invalid autonomous owner, identity or map position');ids.add(p.id);
   const f=newFighterFlight(p.flightType,p.count);
-  flights.push({...f,...p,label:'Autonomous Shadow Medium Fighters',motionFacing:p.facing,weaponHistory:{},lastWeaponTurn:0,movement:null});
+  flights.push({...f,...p,scenarioDeployed:true,label:'Autonomous Shadow Medium Fighters '+(flights.length+1),motionFacing:p.facing,weaponHistory:{},lastWeaponTurn:0,movement:null});
   points[p.owner_id]=(points[p.owner_id]??0)+p.combatPoints;
  }
  s.fighterFlights??=[];s.fighterFlights.push(...flights);s.shadowAutonomousDeployment={points,flightIds:flights.map(f=>f.id)};

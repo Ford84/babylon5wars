@@ -14,7 +14,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
   refreshPods(s);refreshGrapples(s);
   const phase=s.phase;let changed=false;
   // Ship-only phases must not require orders from owners without operational ships.
-  if(s.operations&&['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)){
+  if(s.operations&&(['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)||s.shadowAutonomousDeployment&&phase==='fire_commit')){
    for(const id of new Set([...s.ships,...activeSmallCraft(s)].map(x=>x.owner_id)))if(!s.ships.some(x=>x.owner_id===id&&live(x,s.turn))&&!s.locks[id]){s.locks[id]=true;changed=true;}
   }
   if(phase==='power'&&members(s).every(p=>s.locks[p])){next(s,'initiative');continue;}
