@@ -11,5 +11,5 @@
   "bytes": 5024350,
   "animationChannels": 38,
   "particleCount": 30000,
-  "modifications": "Converted legacy specular-glossiness material to metallic-roughness; 1:5 deterministic particle sampling; repacked buffers. Asset transfer pending."
+  "modifications": "Converted legacy specular-glossiness material to metallic-roughness; 1:5 deterministic particle sampling; repacked buffers."
 }
