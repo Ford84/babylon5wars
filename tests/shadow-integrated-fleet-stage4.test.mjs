@@ -51,3 +51,54 @@ for(const [name,capacity] of [['shadow-cruiser',6],['shadow-carrier',24],['shado
   if(capacity){assert.equal(result.sides.red.shadowBombLaunches,capacity,'purchased essence must launch through the production policy');assert.ok(result.shadowFlights.every(f=>f.count<=6));assert.equal(new Set(result.shadowFlights.map(f=>f.id)).size,result.shadowFlights.length);}
  });
 }
+
+import {executeResearchStep,requiredActors} from '../shared/automated-battle.mjs';
+import {seededDie} from '../scripts/ai-battle-simulation.mjs';
+import {currentMover} from '../shared/vorchan-operations.mjs';
+import {advanceHex} from '../shared/movement-rules.mjs';
+import {fighterWeaponReadiness} from '../shared/fighter-weapons.mjs';
+import {fighterFlightData} from '../shared/fighter-catalog.mjs';
+import {fighterShipPreview} from '../shared/fighter-ship-combat.mjs';
+import {shadowRecoveryOptions} from '../shared/shadow-fighter-bomb-battle.mjs';
+test('actual battle commands launch, withhold launch-turn fire, fire next turn, rendezvous, reabsorb and relaunch after persistence',()=>{
+ const rows=SCENARIOS['shadow-cruiser'].rows();rows[0].private_state.trial.fighterFlights={[F]:2};
+ const die=seededDie(87);
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'automatic',initialDie:die}),events=[],steps=0;
+ const policy=({state,actorId,ship,command})=>{
+  if(actorId!=='red')return command;
+  if(command.type==='fire'&&ship.id==='r1'&&[1,4].includes(state.turn)){
+   const p=advanceHex(ship,ship.facing);return {...command,fire:{shots:[],fighterBomb:{...p,count:2}}};
+  }
+  if(state.phase==='movement'&&currentMover(state)?.kind==='fighter-flight'){
+   const f=currentMover(state);if(f.owner_id==='red'&&state.turn===2&&!f.movement.started)return {type:'move',action:{type:'speed',change:-1}};
+   if(f.owner_id==='red'&&state.turn===3&&!f.movement.started&&f.speed===-1)return {type:'move',action:{type:'speed',change:1}};
+  }
+  if(command.type==='fighter-orders'&&state.turn===2){
+   const f=state.fighterFlights.find(f=>f.owner_id==='red'&&f.status==='deployed'),target=state.ships.find(x=>x.id==='b1');
+   if(f&&fighterShipPreview(f,target,{turn:state.turn,weaponId:'primary'}).allowed)return {...command,orders:[{attackerId:f.id,targetId:target.id,weaponId:'primary'}]};
+  }
+  if(command.type==='hangar'&&ship.id==='r1'&&state.turn===3){
+   const options=shadowRecoveryOptions(state,ship);assert.equal(options.length,2);return {...command,shadowRecover:options.map(o=>({id:o.id,device:o.transfer?o.devices[0].systemId:null}))};
+  }
+  return command;
+ };
+ while(s.status==='active'&&s.turn<=4&&steps++<2000){
+  const actor=requiredActors(s)[0];assert.ok(actor);
+  s=executeResearchStep({...s,journal:[]},actor,policy,die);
+  events.push(...s.journal);
+  const red=battleView(s,'red'),blue=battleView(s,'blue');
+  assert.ok(blue.shadowBombOptions.every(x=>x.shipId!=='r1'));
+  if(s.phase==='fire_commit')assert.ok(blue.declarations.every(d=>d.playerId==='blue'));
+  for(const f of s.fighterFlights.filter(f=>f.flightType===F&&f.status==='deployed'&&f.launchedTurn===s.turn))assert.ok(fighterWeaponReadiness(fighterFlightData(F),f,s.turn).every(x=>!x.ready));
+  // Persist the actual state between commands; not a reconstructed adapter ledger.
+  s=JSON.parse(JSON.stringify(s));
+ }
+ assert.ok(steps<2000);assert.equal(s.turn,5);
+ const launches=events.filter(x=>x.type==='shadow_fighter_bomb_launched');assert.deepEqual(launches.map(x=>[x.turn,x.count]),[[1,2],[4,2]]);
+ const recoveries=events.filter(x=>x.type==='shadow_fighter_reabsorbed');assert.equal(recoveries.length,2);assert.ok(recoveries.every(x=>x.turn===3&&x.reusableTurn===4));
+ const attacks=events.filter(x=>x.type==='fighter_ship_attacks').flatMap(e=>e.attacks.map(a=>({turn:e.turn,...a})));
+ assert.ok(attacks.some(a=>a.turn===2&&a.attackerId===launches[0].flightIds[0]),'Polarity Cannon fires after launch turn');
+ assert.ok(!attacks.some(a=>a.turn===1||a.turn===4));
+ const ledger=s.ships.find(x=>x.id==='r1').private_state.trial.condition.damage.shadowBombs;
+ assert.equal(ledger.purchased,2);assert.equal(ledger.links.filter(x=>x.status==='recovered').length,2);assert.equal(ledger.links.filter(x=>x.status==='active').length,2);assert.equal(new Set(ledger.links.map(x=>x.id)).size,4);
+});
