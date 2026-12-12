@@ -41,3 +41,15 @@ test('four independent Primordial candidates retain exact source geometry and de
   for(const suffix of ['-live.svg','-v1-schematic.svg'])assert.match(readFileSync(new URL(id+suffix,dir),'utf8'),/viewBox="0 0 612 792"/);
  }
 });
+
+import {prepareShip} from '../scripts/import-ship.mjs';
+test('Primordial drafts pass ordinary importer preflight without activation',()=>{
+ for(const base of derivedIds){
+  const id=base+'-primordial',raw=JSON.parse(readFileSync(new URL('../ship-imports-pending/'+id+'/ship-draft.json',import.meta.url),'utf8'));
+  delete raw.importContractVersion;
+  const hull=prepareShip(raw);
+  assert.equal(hull.selectable,false);assert.equal(hull.automaticCombatReady,false);
+  assert.equal(hull.modelUrl,raw.modelUrl);
+  assert.deepEqual(derivedPrimordialProfileIssues(hull),[]);
+ }
+});
