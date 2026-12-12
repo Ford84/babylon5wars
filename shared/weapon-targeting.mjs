@@ -13,7 +13,7 @@ import {isCargoFlyer} from './cargo-rules.mjs';
 import {isElectroPulse} from './weapons/electro-pulse-gun.mjs';
 import {electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
-import {canonicalHexLaneArc} from './hex-lane-arcs.mjs';
+import {canonicalHexLaneArc,validCompositeArc} from './hex-lane-arcs.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {havocLockOn} from './marine-mission-effects.mjs';
 import {isBreachingPod,podFireBlock} from './breaching-pod-rules.mjs';
@@ -67,6 +67,12 @@ export function facingDirections(shooter,target,options={}){
 }
 export function physicalMountArc({shooter,target,arc,sameHexPrevious=null}){
  if(!int(shooter?.facing)||shooter.facing<0||shooter.facing>5)throw new RangeError('Invalid shooter facing');
+ if(arc&&Object.hasOwn(arc,'additionalSectors')){
+  if(!validCompositeArc(arc))return {allowed:false,verified:false,reason:'Invalid composite weapon arc'};
+  const {additionalSectors,...primary}=arc;
+  const results=[primary,...additionalSectors].map(sector=>physicalMountArc({shooter,target,arc:sector,sameHexPrevious}));
+  return results.find(r=>r.allowed)??results[0];
+ }
  if(arc?.verified&&arc.coverageDegrees===360)return {allowed:true,verified:true,relative:0,reason:null};
  if(!arc||arc.verified!==true||!finite(arc.start)||!finite(arc.end))return {allowed:false,verified:false,reason:'Original SCS mount firing arc has not been verified'};
  const bearing=bearingDegrees(shooter,target,{sameHexPrevious});

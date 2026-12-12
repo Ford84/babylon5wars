@@ -475,3 +475,9 @@ Raiders-2 Civilian Freighter v1, Showdowns-8 Virlisi v3, WCR Orto v3 p1; origina
 
 ### Phase 9B — remaining Centauri logistics
 Raiders-2 Light Transport v1, Showdowns-8 Armus/Capit v2, Variants-6 Asturias v1 p1. See `docs/centauri-phase9b-logistics.md` and reviewed source digests. Capit printed jump power 3, 12 cells, armour 4, delay 40. Asturias printed Unique through 2002, Rare 2003–2008, Uncommon from 2009; retain count-based family limits and scenario-year refit selection (1985–2004, 2005–2011, 2012 onward), global uniqueness before 2003. Existing LCV, cargo-shuttle and carrier mechanics reused. Focused tests: `asturias-deployment.test.mjs`, `centauri-phase9b-registration.test.mjs`.
+
+### Stage 6B — derived Primordial Shadow configurations (pending review)
+Wars of the Ancients printed pp57–58; increase reactor output by upgraded weapon demand and preserve parent surplus under the owner-approved upgrade-power rule, retain original physical layout. See [Stage 6B source and acceptance notes](shadow-primordial-stage6b.md). Four source-reviewed derived configurations are proposed for ordinary fleet selection; registered acceptance and the consolidated gate must pass on the registration revision.
+
+### Derived weapon upgrade power — project-wide policy (12 December 2026)
+For any added or replaced weapon on a derived ship configuration, provide the incremental normal operating power and retain the parent’s signed Extra Power. An explicit source-specific surplus, shortage or power restriction overrides this default. Do not alter reactor physical damage tracks or independently published SCSs. Implemented for the four Primordial Shadow configurations (WotA pp57–58); see `tests/shadow-primordial.test.mjs` for power-budget and AI regression cases.

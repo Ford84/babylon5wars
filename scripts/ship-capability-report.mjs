@@ -1,3 +1,4 @@
+import {validCompositeArc} from '../shared/hex-lane-arcs.mjs';
 import {isShadowCapitalSource,shadowCapitalProfileIssues,reviewedShadowCapitalProfile} from '../shared/shadow-capital-profile.mjs';
 import {isShadowDestroyerSource,reviewedShadowDestroyerProfile} from '../shared/shadow-destroyer-profile.mjs';
 import {isShadowPatrolSource,reviewedShadowPatrolProfile} from '../shared/shadow-patrol-profile.mjs';
@@ -37,7 +38,7 @@ const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','quarters','cargo','grappling-claw','control','drive','reload-rack','capacitor','aegis-sensor-pod']);
 export const importSystemSupported=(h,kind)=>IMPORT_SYSTEM_KINDS.has(kind)||(['pilot','energy-diffuser','phasing-drive'].includes(kind)&&(reviewedShadowPatrolProfile(h)||reviewedShadowDestroyerProfile(h)||reviewedShadowCapitalProfile(h)));
 const classes=new Set(['capital','heavy_combat','hcv','medium','light_combat','lcv','light-combat-vessel','light_combat_vessel','osat','orbital_satellite']);
-const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360;
+const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360&&validCompositeArc(a);
 const list=v=>Array.isArray(v)?v:[];
 // Schema metadata may contain source notes, but unrecognised mechanical fields
 // cannot pass the activation review. Dictionary keys are validated separately.

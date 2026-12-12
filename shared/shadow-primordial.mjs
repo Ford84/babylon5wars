@@ -89,7 +89,7 @@ export function buildPrimordialShadow(h,resolveWeapon){
  if(typeof resolveWeapon!=='function')fail('Reviewed upgraded weapon resolver required');
  n.id=h.id+'-primordial';n.name=h.name+' (Primordial)';n.serviceLabel='Primordial';n.combatPoints=q.combatPoints;n.initiativeBonus=q.initiativeBonus;
  n.shadow={...n.shadow,primordial:true};n.primordialUpgrade={baseHullId:h.id,basePoints:q.basePoints,upgradePoints:q.upgradePoints,source:'Wars of the Ancients pp57–58',weaponUpgrades:q.weaponUpgrades};
- const cards=new Map(n.weapons.map(w=>[w.id,w])),counts=new Map();
+ const cards=new Map(n.weapons.map(w=>[w.id,w])),counts=new Map();let additionalPower=0;
  for(const m of n.weaponMounts){
   const id=upgrades[m.weaponId]??m.weaponId,changed=id!==m.weaponId;
   if(changed){
@@ -98,14 +98,23 @@ export function buildPrimordialShadow(h,resolveWeapon){
    cards.set(id,copy(card));m.weaponId=id;
    const sys=n.scs.systems.find(s=>s.id===m.id&&s.kind==='weapon');
    if(!sys)fail('Missing physical weapon system');
+   if(!uint(sys.powerRequired))fail('Missing source power requirement for '+m.id);
+   additionalPower+=card.powerRequired-sys.powerRequired;
    sys.weaponCardId=id;sys.powerRequired=card.powerRequired;
   }
   counts.set(id,(counts.get(id)??0)+1);
  }
  n.weapons=[...counts].map(([id,mounts])=>({...cards.get(id),id,mounts}));
- // The source prescribes the weapon changes, but not new reactor/icon values.
- // Leave the printed damage geometry and extra power intact; the refit cannot
- // be promoted until its new power balance and display are independently reviewed.
+ // WotA pp57–58 specifies replacement weapons. Project-owner rule: the
+ // upgraded reactor meets the replacement load while retaining the parent surplus.
+ // Preserve all physical tracks and any explicitly printed shortage.
+ if(Number.isSafeInteger(h.extraPower))n.extraPower=h.extraPower;
+ n.historicalRefitOf=h.id;
+ if(n.limitedDeploymentPercent!=null)n.limitedDeploymentFamily=h.limitedDeploymentFamily??h.id;
+ n.scsImage='/images/'+n.id+'-v1-schematic.svg';
+ n.specialNotes=[...(h.specialNotes??[]),'Primordial: first pilot hit ignored; pain per 20 damage or destroyed tendril capacity; telepathic immunity except Triad, Mindriders and Lorien.'];
+ if(Number.isSafeInteger(h.extraPower))n.specialNotes.push('Derived power policy: reactor output increases by '+additionalPower+' power to operate replacement weapons; original extra power retained.');
+ n.reuseModel=!!n.modelUrl;
  n.selectable=false;n.automaticCombatReady=false;n.completeForAutomaticCombat=false;
  n.verification={...n.verification,readyForCombat:false,activationBlocked:['Derived Primordial SCS and power balance not yet reviewed','Shadow battle acceptance outstanding']};
  delete n.activationEvidence;delete n.variantOf;delete n.deployment; // eligible sources are base hulls; retain other printed restrictions.

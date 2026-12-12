@@ -74,5 +74,7 @@ test('Shadow capital variants use the same registered mesh but retain separate s
  const prepared=PREPARED_SHIP_MODELS.find(m=>m.id==='shadow-cruiser');assert.ok(prepared);assert.equal(preparedModelSuperseded(prepared),true);assert.ok(!SHOWCASE_MODELS.some(m=>m.id==='shadow-cruiser'));
  const ids=['cruiser','carrier','dreadnought'].map(n=>'shadow-'+n+'-v2-2e-sf');
  for(const id of ids){const entries=SHOWCASE_MODELS.filter(m=>m.id===id);assert.equal(entries.length,1,id);const [m]=entries;assert.equal(m.url,prepared.url,id);assert.equal(m.format,'glb-gzip',id);assert.ok(!m.sheetPending,id);const sheet=showcaseSheet(m);assert.equal(sheet.id,id);assert.equal(sheet.url,'/images/'+id+'-v1-schematic.svg');assert.ok(existsSync(new URL('../public'+sheet.url,import.meta.url)));}
- for(const id of ['shadow-double-cruiser','shadow-battle-cruiser']){const m=SHOWCASE_MODELS.find(m=>m.id===id);assert.ok(m?.sheetPending,id);assert.equal(showcaseSheet(m),null);}
+ for(const id of ['shadow-double-cruiser']){const m=SHOWCASE_MODELS.find(m=>m.id===id);assert.ok(m?.sheetPending,id);assert.equal(showcaseSheet(m),null);}
 });
+
+test('native Battle Cruiser replaces prepared showcase model with its reviewed sheet',()=>{const model=SHOWCASE_MODELS.find(m=>m.id==='shadow-battle-cruiser-v1-2e-wa');assert.ok(model);assert.ok(!model.sheetPending);assert.equal(showcaseSheet(model).id,'shadow-battle-cruiser-v1-2e-wa');assert.ok(!SHOWCASE_MODELS.some(m=>m.id==='shadow-battle-cruiser'));});
