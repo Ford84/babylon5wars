@@ -1,3 +1,6 @@
+import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
+import {isShadowOutpost} from './shadow-outpost.mjs';
+import {systemDamageCapacity} from './starbase-rules.mjs';
 import {shadowEnhancementParent} from './shadow-enhancement-runtime.mjs';
 import {reviewedShadowCapitalProfile} from './shadow-capital-profile.mjs';
 // Source-locked configuration, no conventional fighter hangar.
@@ -11,13 +14,14 @@ export function fighterBombCarrierIssues(h){
  const issues=[],bad=(path,message)=>issues.push({path,message});
  if(!source||h.hangar?.fighters!==source.printedCapacity||h.hangar?.shuttles!==0)bad('hangar','Match a reviewed Shadow Fighter Bomb source and printed complement');
  if(h.shadow.primaryOnly!==true||structure.length!==1||structure[0].verified!==true||structure[0].section!=='primary'||!Number.isSafeInteger(structure[0].boxes)||structure[0].boxes<1)bad('shadow.fighterBomb','Requires verified primary structure track');
- if(hangar.length!==1||hangar[0].verified!==true||hangar[0].arc?.verified!==true||![hangar[0].arc?.start,hangar[0].arc?.end,hangar[0].arc?.coverageDegrees].every(Number.isFinite)||hangar[0].arc.coverageDegrees<=0||hangar[0].arc.coverageDegrees>360)bad('shadow.fighterBomb','Requires verified physical hangar and printed firing arc');
+ if(hangar.length!==(isShadowOutpost(h)?4:1)||hangar.some(b=>b.verified!==true||b.arc?.verified!==true||![b.arc?.start,b.arc?.end,b.arc?.coverageDegrees].every(Number.isFinite)||b.arc.coverageDegrees<=0||b.arc.coverageDegrees>360||isShadowOutpost(h)&&(b.boxes!==6||b.iconValue!==6)))bad('shadow.fighterBomb','Requires verified physical hangar and printed firing arc');
  if(!h.shadow.diffusers?.length)bad('shadow.fighterBomb','Requires printed Energy Diffuser mapping');
  return issues;
 }
 export function fighterBombCarrierProfile(h){
  if(!hasFighterBombCarrier(h)||fighterBombCarrierIssues(h).length)throw new RangeError('Unreviewed Fighter Bomb carrier configuration');
- return {structure:h.scs.systems.find(s=>s.kind==='structure'),hangar:h.scs.systems.find(s=>s.kind==='hangar'),capacity:h.hangar.fighters};
+ const structure=h.scs.systems.find(s=>s.kind==='structure'),hangars=h.scs.systems.filter(s=>s.kind==='hangar');
+ return {structure,structurePoints:systemDamageCapacity(h,structure),hangar:hangars[0],hangars,multiBay:isShadowOutpost(h),capacity:h.hangar.fighters};
 }
 export function fighterBombPurchaseCount(h,count){
  const {capacity}=fighterBombCarrierProfile(h);
@@ -31,5 +35,5 @@ export function fighterBombFlightSizes(count){
  return Array.from({length:Math.ceil(count/6)},(_,i)=>Math.min(6,count-6*i));
 }
 export function reviewedShadowFighterCarrier(h){
- return !!(hasFighterBombCarrier(h)&&h.faction==='Shadows'&&h.selectable===true&&h.automaticCombatReady===true&&h.shadowEquipment&&h.importContractVersion===2&&(shadowEnhancementParent(h)??h).activationEvidence?.approvalMode==='source-reviewed'&&reviewedShadowCapitalProfile(shadowEnhancementParent(h)??h)&&!fighterBombCarrierIssues(h).length);
+ return !!(hasFighterBombCarrier(h)&&h.faction==='Shadows'&&h.selectable===true&&h.automaticCombatReady===true&&h.shadowEquipment&&h.importContractVersion===2&&(shadowEnhancementParent(h)??h).activationEvidence?.approvalMode==='source-reviewed'&&(reviewedShadowCapitalProfile(shadowEnhancementParent(h)??h)||reviewedShadowOutpostProfile(h))&&!fighterBombCarrierIssues(h).length);
 }

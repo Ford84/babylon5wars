@@ -1,3 +1,4 @@
+import {isShadowOutpost} from './shadow-outpost.mjs';
 import {resolveWhirlpoolDrift} from './battle-hyperspace-whirlpool.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {isCapacitorHull,settleVorlonMovement} from './vorlon-power.mjs';
@@ -38,8 +39,8 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   const t=trial(ship),old=t.movement?.state;
   const powerHull=hullProfile(t.libraryId);if(isCapacitorHull(powerHull))Object.assign(t,settleVorlonMovement(powerHull,t,s.turn));
   t.terrainNebulaTurn=s.scenario?.terrainType==='nebula'&&!environmentalResistance(powerHull)?s.turn:null;
-  const base=isStarbase(hullProfile(t.libraryId)),immobile=base||isOrbitalSatellite(hullProfile(t.libraryId));
-  if(base||immobile&&!t.osatTowed)ship.speed=0;
+  const base=isStarbase(hullProfile(t.libraryId)),immobile=base||isShadowOutpost(powerHull)||isOrbitalSatellite(hullProfile(t.libraryId));
+  if(base||isShadowOutpost(powerHull)||immobile&&!t.osatTowed)ship.speed=0;
   const unitCurrent=hyperspaceCurrentForUnit(current,powerHull);
   if(unitCurrent&&!immobile)t.hyperspaceCurrent=unitCurrent;
   const state=old?{...orientationAtMovementStart({...old,turn:s.turn-1},s.turn),q:ship.q,r:ship.r,speed:ship.speed,remaining:Math.abs(ship.speed),moved:0,thrustSpent:0,started:false,history:[],slideDirection:null,normalSinceSlide:true,version:0}:newStagedMovement(ship);

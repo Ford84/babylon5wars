@@ -1,3 +1,4 @@
+import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
 import {reviewedShadowCapitalProfile} from './shadow-capital-profile.mjs';
 // New imports enable on one source review. Historical v2 evidence remains valid;
 // existing hulls without the policy marker retain availability and save IDs.
@@ -31,6 +32,6 @@ export function gateImportedActivation(h){
  if(h.chameleonSensors!==undefined&&!(CSS_PRIVATE_START_ENABLED&&RELEASED_CSS_HULL_IDS.includes(h.id)&&h.importContractVersion===2&&h.activationEvidence?.approvalMode==='source-reviewed'&&h.sourceMechanics?.some(x=>x.id==='chameleon-sensor-suite')&&!chameleonEquipmentIssues(h).length))return {...h,selectable:false,automaticCombatReady:false,completeForAutomaticCombat:false,verification:{...h.verification,readyForCombat:false,activationBlocked:[...(h.verification?.activationBlocked??[]),'Chameleon Sensors require complete private battle-view and combat-tier integration']}};
  if(h.importContractVersion!==2||!h.selectable&&!h.automaticCombatReady)return h;
  const issues=activationEvidenceProblems(h);
- if(h.shadow!==undefined&&!((reviewedShadowPatrolProfile(h)||reviewedShadowDestroyerProfile(h)||reviewedShadowCapitalProfile(h))&&h.activationEvidence?.approvalMode==='source-reviewed'))issues.push('Shadow hull requires exact accepted source profile and source-reviewed import');
+ if(h.shadow!==undefined&&!((reviewedShadowPatrolProfile(h)||reviewedShadowDestroyerProfile(h)||reviewedShadowCapitalProfile(h)||reviewedShadowOutpostProfile(h))&&h.activationEvidence?.approvalMode==='source-reviewed'))issues.push('Shadow hull requires exact accepted source profile and source-reviewed import');
  return issues.length?{...h,selectable:false,automaticCombatReady:false,completeForAutomaticCombat:false,verification:{...h.verification,readyForCombat:false,activationBlocked:issues}}:h;
 }

@@ -3247,6 +3247,18 @@
         "schematic": "613488d62422b562809cc40c7f75f102a317d944670a7985d3920c61d3351138",
         "editable": "a0d8b3359f026ed3051361fc93dfe2408976316b9adf9d8de3b5452f70a7cd50"
       }
+    },
+    "shadow-regeneration-outpost-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "shadow-regeneration-outpost-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "5ced9c6796f807129cbbf6e11d5b239adc720e198d40e2667b05e29e469448cb",
+      "sourceReview": "Original Ships of the Fleet v2:2E/SF p1, SHA-256 matched supplied PDF. Compared source physical system geometry and printed labels, 425 cells (488 points), seven megaboxes, 28 tendril records and four slicer / four hangar arc diagrams. Source N/A preserved as unpriced scenario template; explicit positive valuation required. Original vector artwork and positioned text retained; static glyphs outlined from exact five bundled fonts. New browser rendering and integrated scenario acceptance required by this PR.",
+      "recordSha256": "b2c5234d23dca9e81f53863da851a4c41f3be5042ad96aa2ce896a6b94e1aba5",
+      "assets": {
+        "editable": "048e068151c9633ae3348cf4ede2ef74110464ac7cf7b853b72bbf86295ff297",
+        "schematic": "9cc27c1586993887a00ccfa14d337cb7168fa00f204c0bfd83740c0a3e332e8c"
+      }
     }
   }
 }
