@@ -6,7 +6,7 @@ export default {
   "modes": [
     "Raking"
   ],
-  "powerRequired": 2,
+  "powerRequired": 5,
   "maximumRange": null,
   "damage": "2d10+8",
   "rangePenaltyPerHex": -1,
@@ -37,7 +37,7 @@ export default {
     "page": 1,
     "archiveMember": "Variants-6/centauri privateer cestus attack ship.pdf",
     "sha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
-    "reference": "SCS Weapon Data and power diamond; Dux and Liuli agree; Kitchen Sink PDF p74 §8.2.4.1",
+    "reference": "SCS Weapon Data: power diamond 5 on Cestus, Dux and Liuli v1 2E/V6 p1; Kitchen Sink PDF p74 §8.2.4.1",
     "classification": "expanded-candidate-unverified"
   },
   "verification": {
