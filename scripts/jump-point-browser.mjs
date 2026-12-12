@@ -20,6 +20,9 @@ try{
  await page.locator('#reopen').click();await page.waitForFunction(()=>window.sample?.jumpVortices[0]?.status==='open');assert.equal((await page.evaluate(()=>window.sample.jumpVortices[0])).scale,1);
  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>window.sample?.jumpVortices[0]?.time===0);
  await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForFunction(()=>window.sample?.jumpVortices[0]?.time>0);
+ await page.locator('#arrive').click();await page.waitForFunction(()=>window.sample?.jumpVortices.some(p=>p.colour==='blue'&&p.scale>.5));
+ await page.screenshot({path:dir+'/blue-arrival.png'});await page.locator('#refresh').click();await page.waitForFunction(()=>window.sample?.jumpVortices.length===0);
+ await page.locator('#refresh').click();await page.waitForTimeout(250);assert.equal((await page.evaluate(()=>window.sample.jumpVortices)).length,0,'a snapshot refresh must not replay a completed arrival');
  await page.locator('#unmount').click();await page.waitForFunction(()=>!document.querySelector('.map3d-viewport canvas'));
  assert.deepEqual(errors,[]);await writeFile(dir+'/results.json',JSON.stringify({status:'passed',triangles:original.triangles,textureRequests,errors},null,2));
 }finally{await browser.close();}

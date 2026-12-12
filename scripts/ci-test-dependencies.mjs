@@ -17,7 +17,7 @@ export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('planet-animation',/^(?:src\/(?:terrain-model-layer|earth-render-profile)\.js|public\/models\/terrain\/high\/.+)$/,'terrain-model-layer terrain-models model-loader'),
  entry('model-scale',/^(?:shared\/visual-size-catalogue\.mjs|shared\/model-imports\.json|shared\/ships\/shadows?\/[^/]+\.mjs|scripts\/audit-visual-sizes\.mjs)$/,'visual-size-catalogue showcase-model-geometry'),
  entry('viewer-input',/^src\/viewer-wheel\.mjs$/,'viewer-wheel'),
- entry('jump-point-visuals',/^(?:shared\/jump-point-visuals\.mjs|src\/(?:jump-point-effects-3d\.js|Map[23]D\.jsx)|public\/images\/effects\/gold-jump-vortex-v1\.jpg|tests\/jump-point-visuals\.test\.mjs)$/,'jump-point-visuals vorchan-operations map-unit-scene'),
+ entry('jump-point-visuals',/^(?:shared\/jump-point-visuals\.mjs|src\/(?:jump-point-effects-3d\.js|JumpPoint2D\.jsx|DimensionalBattle\.jsx|Map[23]D\.jsx)|public\/images\/effects\/gold-jump-vortex-v1\.jpg|tests\/jump-point-visuals\.test\.mjs)$/,'jump-point-visuals vorchan-operations map-unit-scene dimensional-battle-controller'),
  entry('map-presentation',/^(src\/(Map[23]D\.jsx|map-unit-scene\.mjs)|shared\/(map-camera|map-unit-layout)\.mjs)$/,'map-camera map-unit-scene map-environment planet-cracker-scenario-ui'),
  entry('map-environment',/^(shared\/map-environment\.mjs|src\/(?:ScenarioMapOverlay|BattleSetupPanel)\.jsx)$/,'map-environment planet-cracker-scenario-ui'),
  entry('setup-panel',/^src\/BattleSetupPanel\.jsx$/,'fleet-setup'),

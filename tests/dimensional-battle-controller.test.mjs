@@ -85,3 +85,24 @@ test('reviewed local shuttle and fighter launches retain their locality across t
  while(s.turn===2&&steps++<600){const board=s.boards.find(x=>requiredActors(x.battle).length);assert.ok(board);const actor=requiredActors(board.battle)[0];if(board.locationId===primary&&actor==='a'&&board.battle.phase==='jump_formation'){const ship=board.battle.ships.find(x=>x.id==='a1');assert.throws(()=>step(s,board,actor,{type:'jump',shipId:ship.id,open:true,q:ship.q,r:ship.r,facing:ship.facing,transition:{mode:'sfa',dimension:'hyperspace'}}),/Recover deployed craft/);return;}s=step(s,board,actor,defaultCommand(board.battle,actor));}
  assert.fail('Expected second-turn jump formation with deployed craft');
 });
+
+test('reserve arrival creates a public blue visual at the actual destination, without a usable jump point',()=>{
+ let s=make(),steps=0,announced=false;const primary=s.topology.primaryLocationId;assert.deepEqual(operationalDimensionalView(s,'a',primary).local.arrivalVortices,[]);
+ while(s.turn===1&&s.status==='active'&&steps++<300){
+  const b=s.boards.find(b=>requiredActors(b.battle).length);assert.ok(b);
+  const actor=requiredActors(b.battle)[0];let cmd=defaultCommand(b.battle,actor);if(cmd.type==='power')cmd={...cmd,shutdown:false};
+  const reserve=b.battle.ships.find(x=>x.id==='ar');
+  if(!announced&&actor==='a'&&reserve&&b.battle.phase==='jump_formation'){
+   cmd={type:'jump',shipId:'ar',open:true,q:reserve.q,r:reserve.r,facing:reserve.facing,transition:{mode:'proximity',dimension:'normal-space',locationId:primary,q:10,r:16,facing:1}};announced=true;
+  }
+  s=step(s,b,actor,cmd);
+ }
+ assert.ok(announced);assert.equal(s.turn,2);
+ const view=operationalDimensionalView(s,'b',primary).local,arrival=view.arrivalVortices.find(p=>p.shipId==='ar'),ship=view.ships.find(u=>u.id==='ar');
+ assert.ok(arrival);assert.equal(arrival.vortexRole,'exit');assert.equal(arrival.visualOnly,true);assert.equal(arrival.arrivalComplete,true);
+ assert.deepEqual([arrival.q,arrival.r,arrival.facing],[ship.q,ship.r,ship.facing]);
+ assert.ok(!view.jumpPoints.some(p=>p.id===arrival.id));assert.ok(!view.entryPoints.some(p=>p.id===arrival.id));
+ assert.ok(!Object.hasOwn(arrival,'sourceId'));assert.ok(!Object.hasOwn(arrival,'sourceEnvironment'));
+ const reserveBoard=s.boards.find(b=>b.battle.ships.some(x=>x.id==='br'));assert.equal(operationalDimensionalView(s,'a',reserveBoard.locationId).local,null);
+ s.turn=3;assert.equal(operationalDimensionalView(s,'b',primary).local.arrivalVortices.length,0);
+});

@@ -35,11 +35,11 @@ test('reconciliation retains one independently animated vortex per point and fad
  const reconcile=points=>reconcileSceneUnits(instances,points.map(unit=>({unit})),cb);
  const tick=at=>{t=at;const current=[...frames.values()];frames.clear();for(const f of current)f();};
  reconcile([p]);const first=instances.get(p.id).model,material=first.children[0].material;let disposed=0;material.addEventListener('dispose',()=>disposed++);
- t=1900;reconcile([{...p,status:'open'},{...p,id:'jump-b',status:'open'}]);
+ t=1900;reconcile([{...p,status:'open'},{...p,id:'jump-b',status:'open',vortexRole:'exit'}]);
  assert.equal(instances.get(p.id).model,first);assert.equal(a.size,2);
- const other=instances.get('jump-b').model;assert.notEqual(other.children[0].material,material);
+ const other=instances.get('jump-b').model;assert.notEqual(other.children[0].material,material);assert.equal(other.children[0].material.uniforms.exitVortex.value,1);assert.equal(material.uniforms.exitVortex.value,0);
  tick(100000);assert.equal(first.children[0].scale.x,1);assert.ok(material.uniforms.time.value>90);
- reconcile([{...p,id:'jump-b',status:'open'}]);assert.ok(scene.children.includes(first));assert.equal(a.size,2);
+ reconcile([{...p,id:'jump-b',status:'open',vortexRole:'exit'}]);assert.ok(scene.children.includes(first));assert.equal(a.size,2);
  tick(100600);assert.ok(first.children[0].scale.x<1);assert.equal(other.children[0].scale.x,1);
  tick(101200);assert.ok(!scene.children.includes(first));assert.equal(disposed,1);assert.equal(a.size,1);
  clearSceneUnits(instances,cb.remove);a.dispose();assert.equal(a.size,0);assert.equal(scene.children.length,0);assert.equal(frames.size,0);assert.equal(textureDisposals,1);assert.ok(renders>0);
@@ -68,4 +68,13 @@ test('real jump mechanics keep another ship transit open and schedule creator cl
  assert.equal(point.forcedClose,true);assert.equal(point.status,'open'); // legal until authoritative end-turn closure
  visual.sync(point,3000);assert.equal(visual.sample(100000).finished,false);
  closePoint(state,point);visual.sync(point,100000);assert.equal(visual.sample(101200).finished,true);
+});
+
+test('blue completed arrivals form, swirl and finish, while gold departure points stay open',async()=>{
+ const {jumpPointColour,ARRIVAL_VORTEX_MS}=await import('../shared/jump-point-visuals.mjs');
+ assert.equal(jumpPointColour({vortexRole:'exit'}),'blue');assert.equal(jumpPointColour({}),'gold');
+ const arrival=new JumpPointVisual({status:'open',vortexRole:'exit',arrivalComplete:true},0),departure=new JumpPointVisual({status:'open'},0);
+ assert.equal(arrival.sample(0).scale,.001);assert.ok(arrival.sample(250).ignition>.9);assert.equal(arrival.sample(2200).scale,1);
+ arrival.sync({status:'open'},3000);assert.equal(arrival.sample(ARRIVAL_VORTEX_MS).finished,true);assert.equal(arrival.sample(ARRIVAL_VORTEX_MS,true).finished,true);
+ assert.equal(departure.sample(ARRIVAL_VORTEX_MS*1000).finished,false);
 });

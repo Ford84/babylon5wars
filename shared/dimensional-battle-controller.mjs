@@ -26,7 +26,7 @@ const locBy=(s,id)=>s.topology.locations.find(l=>l.id===id);
 const shipBy=(s,id)=>s.boards.flatMap(b=>b.battle.ships).find(u=>u.id===id);
 const moves=(u)=>{const m=trial(u).movement?.state;return {q:u.q,r:u.r,facing:u.facing,speed:u.speed,motionFacing:m?.motionFacing??u.facing,rolled:!!m?.rolled}};
 function localBattle(template,loc,ships,shuttles=[],fighters=[]){
- const b=clone(template);Object.assign(b,{ships,shuttles,fighterFlights:fighters,dimensionalBoard:true,mapEnvironment:loc.dimension,scenario:{...b.scenario,terrainType:loc.dimension==='hyperspace'?'hyperspace':'clear-space'},journal:[],approaches:{},jumpPoints:[],lastHexEntry:{},locks:{},unitPhaseLocks:{}});
+ const b=clone(template);Object.assign(b,{ships,shuttles,fighterFlights:fighters,dimensionalBoard:true,mapEnvironment:loc.dimension,scenario:{...b.scenario,terrainType:loc.dimension==='hyperspace'?'hyperspace':'clear-space'},journal:[],approaches:{},jumpPoints:[],arrivalVortices:[],lastHexEntry:{},locks:{},unitPhaseLocks:{}});
  return b;
 }
 export function createOperationalDimensionalBattle(rows,players,{reserveIds=[],mapPreset='standard',maximumLocations=16,simultaneous=true,agreement=[],initialDie=rollDie}={}){
@@ -73,6 +73,8 @@ function transferShip(s,b,u,oldLocation,newLocation){
  if(t.movement?.state)Object.assign(t.movement.state,{q:u.q,r:u.r,facing:u.facing,motionFacing:u.motionFacing,speed:u.speed,rolled:u.rolled,remaining:0});
  if(u.arrivalScatter)t.dimensionalArrivalPenalty={turn:u.arrivalScatter.turn,penalty:u.arrivalScatter.penalty};else delete t.dimensionalArrivalPenalty;
  x.private_state.trial=projectTrial(t,s.turn);
+ destination.arrivalVortices=(destination.arrivalVortices??[]).filter(p=>p.arrivedTurn>=s.turn-1);
+ destination.arrivalVortices.push({id:'arrival:'+s.turn+':'+x.id,kind:'jump-point',shipId:x.id,label:'Arrival Vortex',q:u.q,r:u.r,facing:u.facing,status:'open',vortexRole:'exit',visualOnly:true,arrivalComplete:true,arrivedTurn:s.turn});
  destination.ships.push(x);for(const c of carried)destination.shuttles.push({...c,q:u.q,r:u.r,facing:u.facing,motionFacing:u.motionFacing,speed:u.speed});
  for(const f of fighters)destination.fighterFlights.push({...f,q:u.q,r:u.r,facing:u.facing,motionFacing:u.motionFacing,speed:u.speed});
 }
@@ -160,5 +162,6 @@ export function operationalDimensionalView(s,ownerId,locationId=null){
  const selected=locationId===null?available[0]:available.find(b=>b.locationId===locationId);
  // Only a live friendly unit grants the ordinary local battle projection.
  const local=selected?{locationId:selected.locationId,turn:selected.battle.turn,phaseId:selected.battle.phase,environment:locBy(s,selected.locationId).dimension,waiting:!activeBoard(s,selected),...battleView(selected.battle,ownerId)}:null;
+ if(local)local.arrivalVortices=(selected.battle.arrivalVortices??[]).filter(p=>p.arrivedTurn>=s.turn-1&&local.ships.some(u=>u.id===p.shipId&&!u.contactOnly)).map(p=>({...p}));
  return {...topology,status:s.status,turn:s.turn,winner:s.winner??null,local,actionLocations:available.filter(b=>activeBoard(s,b)&&requiredActors(b.battle).includes(ownerId)).map(b=>b.locationId)};
 }
