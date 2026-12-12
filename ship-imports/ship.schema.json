@@ -1887,7 +1887,9 @@
           "enum": [
             "minbari-cargo-flyer",
             "narn-cargo-shuttle",
-            "centauri-cargo-shuttle"
+            "centauri-cargo-shuttle",
+            "centauri-cargo-shuttle-11-thrust4",
+            "centauri-cargo-shuttle-11-thrust3"
           ],
           "description": "Source-reviewed dedicated cargo craft"
         },
@@ -1896,7 +1898,8 @@
           "enum": [
             8,
             16,
-            10
+            10,
+            11
           ]
         }
       },
