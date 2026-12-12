@@ -45,3 +45,19 @@ export function validateHistoricalCentauriFighterYear(selection,year){
  for(const f of chosen)if(year<f.serviceYear)throw new RangeError(f.name+' did not enter service until '+f.serviceYear);
  return true;
 }
+
+// Historical purchases share one explicit scenario date across the visible
+// roster and, at battle start, both sides. Unrestricted legacy fleets retain
+// their existing behaviour. Asturias is another historical date constraint.
+export function hasHistoricalCentauriFighters(selection){
+ return Object.entries(selection??{}).some(([id,n])=>n>0&&historicalCentauriFighter(id));
+}
+export function validateHistoricalCentauriFleetYear(entries){
+ const historical=entries.filter(e=>hasHistoricalCentauriFighters(e.fighterFlights));
+ if(!historical.length)return true;
+ for(const e of historical)validateHistoricalCentauriFighterYear(e.fighterFlights,e.historicalFighterYear);
+ const years=new Set(historical.map(e=>e.historicalFighterYear));
+ for(const e of entries)if(e.asturiasScenarioYear!==undefined)years.add(e.asturiasScenarioYear);
+ if(years.size!==1)throw new RangeError('Historical fighters and Asturias carriers must share one scenario year');
+ return true;
+}

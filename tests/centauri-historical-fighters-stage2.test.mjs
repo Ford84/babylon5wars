@@ -65,3 +65,21 @@ test('staged historical carrier purchase uses original service boundaries and in
  assert.equal(typed.ammunitionReserve,1);assert.equal(typed.ammunitionReserves[ammo.id],3);assert.ok(fighterReserveProfiles(hull,{stagedHistorical:true}).some(p=>p.id===ammo.id));
  assert.equal(fighterOptionsForCarrier(hull).some(f=>f.id===missile.id),false);
 });
+
+import {validateHistoricalCentauriFleetYear} from '../shared/centauri-historical-fighter-source.mjs';
+import {privateFleetPurchases} from '../shared/private-fleet.mjs';
+import {fleetEntryFromStoredShip} from '../worker/battle-persistence.mjs';
+test('historical year survives private purchases and persisted battle-start rows; both sides must agree',()=>{
+ const entry=(id,year,ownerId='p1')=>({ownerId,catalogId:'centauri-sakar-v3-2e-wcr',fighterFlights:{[id]:1},historicalFighterYear:year});
+ const a=entry(phalan.id,2001),b=entry(hot.id,2001,'p2');
+ assert.equal(validateHistoricalCentauriFleetYear([a,b]),true);
+ assert.throws(()=>validateHistoricalCentauriFleetYear([a,{...b,historicalFighterYear:2002}]),/share one scenario year/);
+ assert.throws(()=>validateHistoricalCentauriFleetYear([a,{...b,historicalFighterYear:2000}]),/until/);
+ assert.throws(()=>validateHistoricalCentauriFleetYear([{...a,historicalFighterYear:undefined}]),/scenario year/);
+ assert.throws(()=>validateHistoricalCentauriFleetYear([a,{asturiasScenarioYear:2005}]),/share one scenario year/);
+ assert.equal(validateHistoricalCentauriFleetYear([a,{asturiasScenarioYear:2001}]),true);
+ assert.equal(validateHistoricalCentauriFleetYear([{fighterFlights:{'centauri-sentri-v3-2e-sf':1}}]),true);
+ assert.equal(privateFleetPurchases(a).historicalFighterYear,2001);
+ const row={owner_id:'p1',q:4,r:4,facing:0,speed:0,public_state_json:'{}',private_state_json:JSON.stringify({trial:{libraryId:a.catalogId,...privateFleetPurchases(a)}})};
+ assert.equal(fleetEntryFromStoredShip(row).historicalFighterYear,2001);
+});
