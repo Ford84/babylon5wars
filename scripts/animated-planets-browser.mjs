@@ -113,6 +113,11 @@ try{
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
  assert.equal((await data()).terrainAnimatedPlanets,'0');
  assert.deepEqual(JSON.parse((await data()).terrainPlanetAnimations),[]);
+ stage='hyperspace rapids';await page.getByRole('button',{name:'Show Hyperspace Rapids'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainRapidsHexes==='8'&&d.terrainRapidsFields==='1'&&Number(d.terrainRapidsRibbons)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/hyperspace-rapids.png',timeout:120000});
+ await page.getByRole('button',{name:'Hide Hyperspace Rapids'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainRapidsHexes==='0'&&window.modelCacheStats().entries===0);
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);

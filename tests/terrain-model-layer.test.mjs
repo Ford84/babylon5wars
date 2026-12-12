@@ -399,3 +399,61 @@ test('placed energy clouds coexist and use the terrain scheduler; inactive turns
  f.layer.update(hazards,'high',3);assert.equal(f.host.dataset.terrainStormHexes,'0');assert.equal(f.host.dataset.terrainStormConfiguredHexes,'3');assert.equal(root.getObjectByName('Electromagnetic Storm Volume'),undefined);assert.ok(root.getObjectByName('Nebula Volume'));
  f.layer.update([]);assert.equal(f.frames.size,0);assert.equal(root.children.length,0);f.layer.dispose();
 });
+
+import {rapidsModelPlan,RAPIDS_PERIOD_SECONDS,RAPIDS_RIBBON_LIMIT,RAPIDS_CHUNK_HEXES} from '../shared/terrain-hyperspace-rapids.mjs';
+import {createHyperspaceRapidsObject} from '../src/hyperspace-rapids-object.js';
+import {hyperspaceMapObjects} from '../shared/hyperspace-map-objects.mjs';
+const rapidsObject=(id,hexes,flowDirection=1,severity=4)=>({id,kind:'zone',hyperspaceKind:'rapids',hexes,flowDirection,severity});
+test('rapids use public scenario metadata without ship-specific resistance or label parsing',()=>{
+ const s={scenario:{hyperspaceRapids:[{id:'r',hexes:[{q:8,r:12}],flowDirection:5,severity:7,resistanceByOwner:{private:2}}]}};
+ const [p]=hyperspaceMapObjects(s);assert.equal(p.hyperspaceKind,'rapids');assert.equal(p.flowDirection,5);assert.equal(p.severity,7);assert.equal(p.resistanceByOwner,undefined);
+ assert.notEqual(p.hexes,s.scenario.hyperspaceRapids[0].hexes);
+ const plan=rapidsModelPlan(MAP_PRESETS.standard,[{...p,label:'unrelated text'}]);assert.equal(plan.hexCount,1);assert.equal(plan.fieldCount,1);
+ assert.deepEqual(plan,rapidsModelPlan(MAP_PRESETS.standard,[p]));
+ assert.equal(rapidsModelPlan(MAP_PRESETS.standard,[{...p,hyperspaceKind:undefined}]).tracks.length,0);
+});
+test('rapids ribbons align with all six authoritative flow directions',()=>{
+ const map=MAP_PRESETS.standard,p={q:9,r:15},a=hexWorld(p.q,p.r);
+ for(let d=0;d<6;d++){
+  const next=advanceHex(p,d),b=hexWorld(next.q,next.r),length=Math.hypot(b.x-a.x,b.z-a.z);
+  const plan=rapidsModelPlan(map,[rapidsObject('r',[p,next],d,4)]);
+  assert.equal(plan.hexCount,2);assert.equal(plan.chunkCount,1);
+  for(const t of plan.tracks){assert.ok(Math.abs(t.dx-(b.x-a.x)/length)<1e-9);assert.ok(Math.abs(t.dz-(b.z-a.z)/length)<1e-9);assert.ok(Math.abs(t.length-2*length)<1e-9);assert.ok(Math.abs(t.y)<=4.5);}
+ }
+});
+test('rapids stay within contiguous painted runs and share lane phase at chunk boundaries',()=>{
+ const map=MAP_PRESETS.standard,start={q:3,r:5},d=Array.from({length:6},(_,i)=>i).find(i=>advanceHex(start,i).q===start.q+1&&advanceHex(start,i).r===start.r);
+ assert.notEqual(d,undefined);
+ const run=Array.from({length:12},(_,i)=>({q:3+i,r:5})),isolated={q:17,r:5};
+ const cells=[...run,isolated,run[0],{q:999,r:999}],p=rapidsModelPlan(map,[rapidsObject('r',cells,d,10)]);
+ assert.equal(p.hexCount,13);assert.equal(p.chunkCount,3);
+ const lane=p.tracks.filter(t=>t.lane===0),first=lane[0],second=lane[1];
+ assert.equal(first.hexes.length,RAPIDS_CHUNK_HEXES);assert.equal(first.tail,false);assert.equal(second.head,false);assert.equal(second.tail,true);
+ assert.equal(first.phase,second.phase);assert.equal(first.width,second.width);assert.equal(first.y,second.y);
+ assert.ok(Math.abs(first.x+first.dx*first.length/2-(second.x-second.dx*second.length/2))<1e-8);
+ assert.ok(Math.abs(first.z+first.dz*first.length/2-(second.z-second.dz*second.length/2))<1e-8);
+ assert.equal(lane[2].hexes.length,1);assert.ok(lane[2].head&&lane[2].tail);
+ assert.deepEqual(p,rapidsModelPlan(map,[rapidsObject('r',[...cells].reverse(),d,10)]));
+});
+test('rapids severity changes speed, turbulence, density and intensity; board cap is deterministic',()=>{
+ const map=MAP_PRESETS.standard,hexes=[{q:8,r:12},{q:9,r:12}],weak=rapidsModelPlan(map,[rapidsObject('r',hexes,1,1)]),strong=rapidsModelPlan(map,[rapidsObject('r',hexes,1,10)]);
+ assert.ok(strong.tracks.length>weak.tracks.length);assert.ok(strong.tracks[0].cycles>weak.tracks[0].cycles);assert.ok(strong.tracks[0].intensity>weak.tracks[0].intensity);assert.ok(strong.tracks[0].turbulence>weak.tracks[0].turbulence);
+ const huge=MAP_PRESETS['inner-rect'],cells=[...boardHexes(huge)],p=rapidsModelPlan(huge,[rapidsObject('r',cells,1,10)]);
+ assert.equal(p.hexCount,cells.length);assert.ok(p.tracks.length<=RAPIDS_RIBBON_LIMIT);assert.ok(p.tracks.length>0);
+ assert.deepEqual(p,rapidsModelPlan(huge,[rapidsObject('r',[...cells].reverse(),1,10)]));
+});
+test('rapids renderer is a batched 3D strip with exact loop and resource cleanup',()=>{
+ const p=rapidsModelPlan(MAP_PRESETS.standard,[rapidsObject('r',[{q:8,r:12}],1,6)]),obj=createHyperspaceRapidsObject(p),mesh=obj.root.children[0];
+ assert.equal(mesh.geometry.instanceCount,p.tracks.length);assert.equal(mesh.geometry.attributes.aOrigin.count,p.tracks.length);assert.equal(mesh.material.depthWrite,false);assert.equal(mesh.material.depthTest,true);
+ obj.update(3);assert.equal(mesh.material.uniforms.uCycle.value,.25);obj.update(RAPIDS_PERIOD_SECONDS-3);assert.equal(mesh.material.uniforms.uCycle.value,0);
+ let disposed=0;mesh.geometry.addEventListener('dispose',()=>disposed++);mesh.material.addEventListener('dispose',()=>disposed++);obj.dispose();obj.dispose();assert.equal(disposed,2);
+});
+test('rapids integrate with terrain scheduler, update from projected objects, and require no asset loads',()=>{
+ const f=fixture(()=>{throw Error('rapids must not acquire models');}),objects=[rapidsObject('r',[{q:8,r:12},{q:9,r:12}],1,4)];
+ f.layer.update([],'high',1,objects);assert.equal(f.host.dataset.terrainRapidsHexes,'2');assert.equal(f.host.dataset.terrainRapidsFields,'1');assert.ok(Number(f.host.dataset.terrainRapidsRibbons)>0);
+ const root=f.scene.children[0],obj=root.getObjectByName('Hyperspace Rapids');assert.ok(obj);assert.equal(f.frames.size,1);
+ f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([],'high',2,structuredClone(objects));assert.equal(root.getObjectByName('Hyperspace Rapids'),obj);
+ f.layer.update([],'high',2,[{...objects[0],severity:10,flowDirection:4}]);assert.notEqual(root.getObjectByName('Hyperspace Rapids'),obj);
+ f.layer.update([],'high',2,[]);assert.equal(f.host.dataset.terrainRapidsHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
+});
