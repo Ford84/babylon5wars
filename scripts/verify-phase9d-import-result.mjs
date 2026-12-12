@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {CENTAURI_STAGE3_CANDIDATES} from '../shared/centauri-stage3-source.mjs';
+const ids=CENTAURI_STAGE3_CANDIDATES.map(h=>h.id).sort();
+const r=JSON.parse(readFileSync(process.argv[2],'utf8'));
+const dry=process.argv.includes('--dry-run');
+assert.equal(r.applied,!dry);
+assert.equal(r.development,0,'No Phase 9D hull may be routed to development');
+assert.equal(r.ready,ids.length,'Every reviewed bundle must be ready');
+assert.equal(r.registered,dry?0:ids.length);
+assert.equal(r.enabled,dry?0:ids.length);
+assert.deepEqual(r.reports.map(x=>x.id).sort(),ids);
+assert.ok(r.reports.every(x=>x.ready===true&&x.mechanics==='supported'&&x.selectable===!dry));
+console.log('PASS exact five Phase 9D '+(dry?'ready bundles':'playable registrations'));

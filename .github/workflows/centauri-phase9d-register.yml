@@ -1,0 +1,63 @@
+name: Phase 9D reviewed historical jump ship registration
+on:
+  push:
+    branches: [centauri/phase9d-jump-ew]
+    paths: ['.github/workflows/centauri-phase9d-register.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  register:
+    if: github.ref == 'refs/heads/centauri/phase9d-jump-ew'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: centauri-stage3-source-preparation
+          run-id: 48999458776
+          github-token: ${{ github.token }}
+          path: transfer
+      - uses: actions/download-artifact@v4
+        with:
+          name: centauri-phase9d-reconstruction-review
+          run-id: 49027235912
+          github-token: ${{ github.token }}
+          path: bundles
+      - name: Verify exact reviewed sources, geometry and typography
+        run: |
+          (cd transfer && sha256sum --check SHA256SUMS)
+          python scripts/centauri-phase9d-reviewed-receipts.py
+      - name: Apply canonical importer and verify activation
+        run: |
+          node scripts/import-ship.mjs bundles --batch > /tmp/phase9d-dry-run.json
+          cat /tmp/phase9d-dry-run.json
+          node scripts/verify-phase9d-import-result.mjs /tmp/phase9d-dry-run.json --dry-run
+          node scripts/import-ship.mjs bundles --batch --apply > /tmp/phase9d-registration.json
+          cat /tmp/phase9d-registration.json
+          node scripts/verify-phase9d-import-result.mjs /tmp/phase9d-registration.json
+          node scripts/verify-ship-activation.mjs
+          PHASE9D_REQUIRE_REGISTERED=1 node --test tests/centauri-stage3-source.test.mjs tests/ship-activation-registry.test.mjs tests/solo-test-deployment.test.mjs
+      - name: Commit reviewed registrations only to this branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python - <<'PY'
+          import json,subprocess
+          entries=json.load(open('docs/centauri-phase9d-reviewed-hashes.json'))['entries']
+          for id,*_ in entries:
+           subprocess.run(['git','add','--',f'ship-imports/{id}/ship.json',f'public/images/{id}-live.svg',f'public/images/{id}-v1-schematic.svg',f'shared/ships/centauri/{id}.mjs',f'shared/ships/centauri/{id}-scs.mjs',f'docs/historical-scs/typography/{id}.json'],check=True)
+          PY
+          git add -- shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json
+          git diff --cached --check
+          git commit -m "Register five reviewed Strela and Equata historical configurations"
+          git push origin HEAD:refs/heads/centauri/phase9d-jump-ew
