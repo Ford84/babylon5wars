@@ -1,5 +1,6 @@
+import {movementOptions} from './movement-options.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
-import {aiShadowBombFire,aiShadowRecovery,aiShadowRendezvous} from './battle-ai-shadow.mjs';
+import {aiShadowBombFire,aiShadowRecovery,aiShadowRendezvous,aiOutpostPivot} from './battle-ai-shadow.mjs';
 import {shadowBombLaunchOptions,validateShadowBombOrder,shadowRecoveryOptions,shadowFighterDischargeOptions} from './shadow-fighter-bomb-battle.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
@@ -161,7 +162,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      else if(command.type==='hangar')command=aiHangarCommand(ship,hangarOptions(s,ship),command,!!decision.targetId||observation.enemyFighters.length>0,{ownFlights:(s.fighterFlights??[]).filter(f=>f.owner_id===id),validateTransfer:orders=>{try{const copy=structuredClone(s);applyHangar(copy,copy.ships.find(x=>x.id===ship.id),orders);return true;}catch(e){if(e instanceof RangeError)return false;throw e;}}});
     if(command.type==='ew')command=aiEWCommand(observation,command,decision.targetId);
     if(s.phase==='movement'&&['move','movement-done'].includes(command.type)&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)){
-     if(isShadowOutpost(hullProfile(trial(ship).libraryId))){command={type:'movement-done'};decision.reason='stationary-outpost-hold';}
+     if(isShadowOutpost(hullProfile(trial(ship).libraryId))){const hull=hullProfile(trial(ship).libraryId),e=effectiveCondition(trial(ship),s.turn),mounts=hull.weaponMounts.filter(m=>!e.destroyedSystems.includes(m.id)&&!trial(ship).powerAllocation?.deactivated?.includes(m.id));const pivot=aiOutpostPivot(observation,movementOptions(ship,s.turn,s.mapPreset),mounts,decision.targetId);command=pivot??{type:'movement-done'};decision.reason=pivot?'stationary-outpost-pivot':'stationary-outpost-hold';}
      else{const navigation=aiNavigationCommand(observation,command,decision.targetId);command=navigation.command;decision.reason=navigation.reason;}
     }
     if(command.type==='fire'){

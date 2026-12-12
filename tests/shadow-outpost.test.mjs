@@ -81,3 +81,49 @@ test('production bomb declaration and settlement independently aim four bays, en
  const saved=JSON.parse(JSON.stringify(s));saved.fighterFlights[0].fighters[0].destroyed=true;reconcileShadowBombs(saved);
  assert.equal(saved.ships[0].private_state.trial.condition.damage.tracks.primary_structure.marked,1);assert.equal(saved.ships[0].private_state.trial.condition.damage.shadowBombs.destroyedCells.length,1);
 }));
+
+import {readFileSync} from 'node:fs';
+import {OUTPOST_ID,outpostScenarioId,outpostScenarioFromRows,outpostScenarioContext} from '../shared/shadow-outpost.mjs';
+import {reviewedShadowOutpostProfile} from '../shared/shadow-outpost-source.mjs';
+import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {getBuiltinShip} from '../shared/ship-catalog.mjs';
+import {validateFleet,fleetEntryPoints} from '../shared/fleet-setup.mjs';
+import {prepareShipData} from '../scripts/import-ship.mjs';
+import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
+import {createBattle,battleView} from '../shared/automated-battle.mjs';
+import {SCENARIOS,seededDie,simulateBattle} from '../scripts/ai-battle-simulation.mjs';
+const scenarioId=outpostScenarioId(5000),F='shadow-medium-fighter-v2-2e-sf',players=['red','blue'].map(user_id=>({user_id,role:'player'}));
+test('ordinary source importer accepts the exact unpriced Outpost and registered scenario projection',()=>{
+ const raw=JSON.parse(readFileSync(new URL('../ship-imports/'+OUTPOST_ID+'/ship.json',import.meta.url),'utf8')),existing=HULL_PROFILES.filter(h=>h.id!==OUTPOST_ID);
+ const prepared=prepareShipData(raw,existing);
+ assert.ok(reviewedShadowOutpostProfile(prepared));assert.deepEqual(shipCapabilityReport(raw,{existing}).activation.blockers,[]);
+ const h=getBuiltinShip(OUTPOST_ID),priced=hullProfile(scenarioId);
+ assert.equal(h.combatPoints,null);assert.equal(h.automaticCombatReady,true);assert.ok(reviewedShadowOutpostProfile(priced));
+ assert.equal(priced.combatPoints,5000);assert.equal(priced.scsImage,h.scsImage);assert.equal(priced.activationEvidence.hullId,OUTPOST_ID);
+ for(const value of [0,-1,1.5,10000000])assert.throws(()=>outpostScenarioId(value));
+ for(const suffix of ['0','-1','1.5','05000','10000000'])assert.equal(getBuiltinShip(OUTPOST_ID+'-scenario-cp'+suffix),null);
+ assert.equal(outpostScenarioContext({}),true);
+ for(const context of [{privateFleets:true},{environment:'hyperspace'},{terrainType:'nebula'},{hazards:[{}]},{deploymentMode:'meeting'},{planetCracker:true}])assert.equal(outpostScenarioContext(context),false);
+});
+test('registered Outpost only enters an explicit stationary scenario; fighter cost is separate',()=>{
+ const entries=[{ownerId:'red',catalogId:scenarioId,q:7,r:15,facing:1,speed:0,fighterFlights:{[F]:24}},{ownerId:'blue',catalogId:'centauri-primus-v3-2e-sf',q:11,r:15,facing:4,speed:0}];
+ const allow={allowOutpostScenario:true};
+ assert.equal(fleetEntryPoints(entries[0]),8600);assert.equal(validateFleet(entries,players,'standard','free',allow).length,2);
+ assert.throws(()=>validateFleet(entries,players,'standard'));
+ for(const change of [{catalogId:OUTPOST_ID},{speed:1},{fighterFlights:{[F]:25}}])assert.throws(()=>validateFleet([{...entries[0],...change},entries[1]],players,'standard','free',allow));
+ const rows=SCENARIOS['shadow-outpost'].rows(),scenario={shadowOutpost:outpostScenarioFromRows(rows)};
+ const opts={operations:true,combatFlow:'automatic',initialDie:seededDie(42),scenario};
+ assert.throws(()=>createBattle(rows,players,'standard',{...opts,scenario:{}}));
+ assert.throws(()=>createBattle(rows,players,'standard',{...opts,operations:false}));
+ assert.throws(()=>createBattle(rows,players,'standard',{...opts,scenario:{shadowOutpost:{authorised:true,valuations:{r1:1}}}}));
+ const state=JSON.parse(JSON.stringify(createBattle(rows,players,'standard',opts))),u=state.ships.find(x=>x.id==='r1');
+ assert.equal(u.public_state.combatPoints,8600);assert.equal(u.speed,0);
+ assert.equal(u.private_state.trial.condition.damage.shadowBombs.purchased,24);
+ assert.equal(u.private_state.trial.condition.damage.specialist.diffusers.segments.length,28);
+ assert.doesNotThrow(()=>battleView(state,'red'));assert.doesNotThrow(()=>battleView(state,'blue'));
+});
+test('registered Outpost completes a live AI battle without command errors',()=>{
+ const result=simulateBattle('shadow-outpost',{seed:42,turnLimit:2});
+ assert.equal(result.error,null,JSON.stringify(result.error));assert.ok(result.completedTurns>=1||result.winner);
+ assert.ok(result.sides.red.shadowBombLaunches>0);assert.ok(result.sides.red.shots>0);
+});

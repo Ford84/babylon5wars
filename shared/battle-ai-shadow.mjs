@@ -54,3 +54,14 @@ export function aiShadowRendezvous(flight,carriers){
  const worthReturning=flight.fighters.some(f=>!f.destroyed&&!f.droppedOut&&!f.shadowSevered&&f.damage<12&&home.activeLinks.includes(f.shadowBombLink)&&f.damage+(f.shadowDiffuser?.tendrils??[]).reduce((a,b)=>a+b,0)>=5&&home.capacity>=f.damage+(f.shadowDiffuser?.tendrils??[]).reduce((a,b)=>a+b,0));
  return worthReturning?home.position:null;
 }
+
+// Stationary Outpost can only improve its facing, never translate. Reuse
+// server-validated movement choices and visible targets, without hidden orders.
+export function aiOutpostPivot(o,options,mounts,targetId){
+ const u=o.ownShip,target=enemies(o).filter(e=>e.q!==u.q||e.r!==u.r).sort((a,b)=>Number(b.id===targetId)-Number(a.id===targetId)||hexDistance(u,a)-hexDistance(u,b)||a.id.localeCompare(b.id))[0];
+ if(!target)return null;
+ const score=ship=>mounts.reduce((n,m)=>n+Number(physicalMountArc({shooter:ship,target,arc:m.arc}).allowed),0);
+ let best=score(u),action=null;
+ for(const group of options)for(const c of group.choices??[]){if(c.action.type!=='outpost-pivot')continue;const value=score(c.position);if(value>best){best=value;action=c.action;}}
+ return action?{type:'move',action}:null;
+}

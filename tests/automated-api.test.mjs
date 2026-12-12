@@ -470,3 +470,24 @@ test('Shadow enhancement purchases survive authenticated staging and battle pers
  assert.equal(t.libraryId,id);assert.deepEqual(di.systems.map(s=>s.dischargeRate),[18,18]);assert.equal(di.segments.filter(s=>s.id.endsWith(':extra-tendril')).length,2);assert.equal(t.condition.damage.shadowBombs.purchased,2);
  const enemy=(await get('p2')).ships.find(x=>x.owner_id==='p1');assert.equal(enemy.public_state.libraryId,id);assert.equal(enemy.private_state,undefined);
 });
+
+test('Outpost scenario is explicit, host-authorised and persisted with separately purchased fighters',async()=>{
+ const {get,call,gameId,sqlite}=await fixture({start:false,autoOperations:false});
+ try{
+  let d=await get();const path='/games/'+gameId,base='shadow-regeneration-outpost-v2-2e-sf',id=base+'-scenario-cp5000',F='shadow-medium-fighter-v2-2e-sf';
+  const entries=[{ownerId:'p1',catalogId:id,q:3,r:10,facing:0,speed:0,fighterFlights:{[F]:24}},{ownerId:'p2',catalogId:'centauri-vorchan-v3-2e-sf',q:6,r:7,facing:3,speed:0}];
+  const body={expectedRevision:d.game.revision,entries,deploymentMode:'free'};
+  assert.equal((await call(path+'/fleet-setup','p1','POST',body)).status,400);
+  for(const change of [{catalogId:base},{catalogId:base+'-scenario-cp0'},{speed:1}]){
+   const bad=await call(path+'/fleet-setup','p1','POST',{...body,shadowOutpostScenario:true,entries:[{...entries[0],...change},entries[1]]});
+   assert.equal(bad.status,400,JSON.stringify(bad));
+  }
+  const saved=await call(path+'/fleet-setup','p1','POST',{...body,shadowOutpostScenario:true});assert.equal(saved.status,201,JSON.stringify(saved));assert.equal(saved.body.fleets.find(f=>f.ownerId==='p1').points,8600);
+  d=await get();assert.equal((await call(path+'/start','p1','POST',{expectedRevision:d.game.revision})).status,400);
+  const started=await call(path+'/start','p1','POST',{expectedRevision:d.game.revision,shadowOutpostScenario:true});assert.equal(started.status,200,JSON.stringify(started));
+  const state=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId).state_json),u=state.ships.find(x=>x.owner_id==='p1'),t=u.private_state.trial;
+  assert.equal(u.public_state.libraryId,id);assert.equal(u.public_state.combatPoints,8600);assert.equal(u.speed,0);assert.equal(t.condition.damage.shadowBombs.purchased,24);
+  assert.equal(state.scenario.shadowOutpost.valuations[u.id],5000);
+  assert.equal((await get('p2')).ships.find(x=>x.owner_id==='p1').private_state,undefined);
+ }finally{sqlite.close();}
+});
