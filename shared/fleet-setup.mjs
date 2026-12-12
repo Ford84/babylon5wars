@@ -1,3 +1,4 @@
+import {dateFleetEntry,validateFleetBattleYear} from './battle-year.mjs';
 import {validateShadowEra,reviewedShadowDeploymentHull} from './shadow-primordial.mjs';
 import {hasFighterBombCarrier,isShadowFighter} from './shadow-fighter-bombs.mjs';
 import {fighterBombPurchaseCount,fighterBombFlightSizes,reviewedShadowFighterCarrier} from './shadow-fighter-bomb-carrier.mjs';
@@ -11,7 +12,7 @@ import {deploymentFamily} from './deployment-families.mjs';
 import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCarrierHangar} from './hangar-bays.mjs';
 import {fighterFlightData,fighterHangarBoxCost,fighterComplementBoxes} from './fighter-catalog.mjs';
 import {validateVariantCounts} from './variant-deployment.mjs';
-import {CENTAURI_HISTORICAL_CONFIGURATIONS,historicalCentauriFighter,validateHistoricalCentauriFighterYear,validateHistoricalCentauriFleetYear} from './centauri-historical-fighter-source.mjs';
+import {CENTAURI_HISTORICAL_CONFIGURATIONS,historicalCentauriFighter,hasHistoricalCentauriFighters,validateHistoricalCentauriFighterYear,validateHistoricalCentauriFleetYear} from './centauri-historical-fighter-source.mjs';
 import {isAsturiasId,asturiasDeploymentRecord,validateAsturiasDeployment} from './asturias-deployment.mjs';
 import {purchaseFighterNavigators} from './fighter-navigators.mjs';
 import {equipPurchasedFighterAmmunition,LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
@@ -167,9 +168,11 @@ export function removeFleetPurchase(entries,index){
  return entries.filter((_,i)=>!removed.has(i));
 }
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
-export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false}={}){
+export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false,battleYear=null}={}){
  const selected=ownerId===null?members:members.filter(m=>m.user_id===ownerId);
  if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<(ownerId===null?2:1)||entries.length>(ownerId===null?MAX_BATTLE_SHIPS:MAX_FLEET_SHIPS)||members.length!==2||selected.length!==(ownerId===null?2:1))throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
+ entries=entries.map(x=>dateFleetEntry(x,battleYear,{isAsturias:isAsturiasId,hasHistoricalFighters:hasHistoricalCentauriFighters}));
+ validateFleetBattleYear(entries,battleYear,{shipLookup:getBuiltinShip,fighterLookup:id=>FIGHTER_CATALOG.find(f=>f.id===id)});
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
  for(const m of selected){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
  const unique=new Set();

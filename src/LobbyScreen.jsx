@@ -1,3 +1,4 @@
+import {DEFAULT_BATTLE_YEAR} from '../shared/battle-year.mjs';
 import {OPPONENT_BEHAVIOURS,opponentBehaviour} from '../shared/opponent-behaviour.mjs';
 import React from 'react';
 import FleetSetup from './FleetSetup.jsx';
@@ -38,6 +39,8 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  const privateMode=selected?.privateFleetSetup===true;
  const editing=selected?.game.status==='setup'&&!previewOnly&&(!restricted||privateMode);
  const [newMap,setNewMap]=React.useState('standard-rect');
+ const [battleYear,setBattleYear]=React.useState(String(DEFAULT_BATTLE_YEAR));
+ const validYear=Number.isSafeInteger(Number(battleYear))&&Number(battleYear)>=1&&Number(battleYear)<=9999;
  const [opponent,setOpponent]=React.useState('passive');
  const [startFailure,setStartFailure]=React.useState(null);
  const startError=startFailure?.gameId===gameId?startFailure.message:'';
@@ -46,11 +49,12 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  return <>
  <section className="panel"><h2>Battle Lobby</h2><p>Signed In As {user?.display_name||user?.name}</p>
  <label>Battle Name<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100}/></label>
+ <label>Battle Year<input aria-label="Battle Year" type="number" min="1" max="9999" step="1" value={battleYear} disabled={busy} onChange={e=>setBattleYear(e.target.value)}/></label>
  <label>New Battle Map<select value={newMap} onChange={e=>setNewMap(e.target.value)}>{Object.entries(MAP_PRESETS).map(([id,preset])=><option key={id} value={id}>{preset.label}</option>)}</select></label>
- <button disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:newMap,modelId});openGame(g.id);})}>Create Battle</button>
- <button className="secondary" disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:newMap,modelId,privateFleets:true});openGame(g.id);})}>Create Private Fleet Battle</button>
+ <button disabled={busy||!validYear} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:newMap,modelId,battleYear:Number(battleYear)});openGame(g.id);})}>Create Battle</button>
+ <button className="secondary" disabled={busy||!validYear} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:newMap,modelId,battleYear:Number(battleYear),privateFleets:true});openGame(g.id);})}>Create Private Fleet Battle</button>
  <label>Test Battle Opponent<select value={opponent} disabled={busy} onChange={e=>setOpponent(e.target.value)}><option value="passive">Passive Opponent</option><option value="basic">Basic Combat AI (Stage 7 · Specialised Ship Behaviour)</option></select></label>
- <button className="secondary" disabled={busy} onClick={()=>action(async()=>{const g=await api('/games','POST',{title:title==='New Battle'?'Solo Test Battle':title,mapPreset:newMap,modelId,mode:'solo-test',opponentBehaviour:opponent});openGame(g.id);})}>Create Solo Test</button>
+ <button className="secondary" disabled={busy||!validYear} onClick={()=>action(async()=>{const g=await api('/games','POST',{title:title==='New Battle'?'Solo Test Battle':title,mapPreset:newMap,modelId,battleYear:Number(battleYear),mode:'solo-test',opponentBehaviour:opponent});openGame(g.id);})}>Create Solo Test</button>
  <p>Solo Test starts with two empty fleets. Select and deploy both sides yourself. Both opponents complete required actions automatically; Basic Combat AI selects targets, allocates EW, pursues enemies with predictive braking, evaluates legal tactical manoeuvres and fires conventional weapons. Ship roles, basic carrier fighter operations and reviewed Vorlon capacitor weapons have specialised policies. No second login is needed.</p>
  <label>Invitation Code<input value={joinCode} onChange={e=>setJoin(e.target.value)}/></label>
  <button disabled={busy||!joinCode.trim()} onClick={()=>action(async()=>{const r=await api('/invitations/redeem','POST',{token:joinCode.trim()});openGame(r.gameId,true);setJoin('');})}>Join Battle</button>
