@@ -21,7 +21,7 @@ test('battle setup and next turn use owned replayable fluctuations before power,
  // before the final declaration, which completes the turn without attacks.
  s.interactiveDice=false;
  for(const p of ['p1','p2'])s=executeBattle(s,p,{type:'power'});
- for(const p of ['p1','p2'])s=executeBattle(s,p,{type:'initiative'},()=>10);
+ for(const p of ['p1','p2'])s=executeBattle(s,p,{type:'initiative'},()=>p==='p1'?8:12);
  s=executeBattle(s,'p1',{type:'ew',offensive:{b:2},defensive:1});s=executeBattle(s,'p2',{type:'ew',defensive:2});
  for(const p of s.moveOrder)s=executeBattle(s,p,{type:'movement-done'});
  s=executeBattle(s,'p1',{type:'fire',fire:{shots:[]}});

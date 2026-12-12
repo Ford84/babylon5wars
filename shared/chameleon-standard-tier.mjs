@@ -8,6 +8,7 @@ import {cssReplayMode} from './chameleon-combat.mjs';
 import {rollDice} from './dice.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {attackId,resolveVorchanShipFire} from './weapon-resolution.mjs';
+import {weaponMisfireRequired} from './unreliable-systems.mjs';
 import {adjudicateVorchanShipTier} from './vorchan-tier-adjudicator.mjs';
 import {shipDamageDice} from './ship-damage-dice.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
@@ -40,6 +41,7 @@ export function prepareCSSStandardTier(s,units,die){
  const rolls=[],publicTape=[],hiddenStarts=new Map(),privateJournal={},publicJournal=[];
  // Separate hit roll from damage rolls so the immutable snapshot and all
  // interceptions are evaluated before committing any damage.
+ if(shots.some(a=>weaponMisfireRequired(hullProfile(snapshot.find(u=>u.id===a.shipId)?.public_state?.libraryId),a)))fail('Unreliable weapons require separate private CSS tape acceptance');
  for(const a of shots){
   const id=attackId(a),roll=rollDice(die,20,1,{actorId:a.playerId,unitId:a.shipId,targetId:a.targetId,label:'Attack Roll'})[0];
   rolls.push({attackId:id,playerId:a.playerId,roll});publicTape.push({turn:s.turn,sides:20,value:roll});

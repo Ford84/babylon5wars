@@ -19,6 +19,7 @@ import {commitAdvancedFire} from './advanced-fire-resolution.mjs';
 import {applyExposure} from './advanced-defences.mjs';
 import {beginGuidedCombat} from './guided-combat.mjs';
 import {resolveVorchanShipFire,attackId} from './weapon-resolution.mjs';
+import {offensiveMisfire} from './unreliable-systems.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {rollVorchanDamage} from './vorchan-damage.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
@@ -76,7 +77,7 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   for(const a of tier.attacks.filter(x=>x.shipId===ship.id&&!x.collateralFor)){
    const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId);
    const out=adjudication.outcomes.find(x=>x.attackId===a.id);
-   commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,hit:a.hit,damage:out?.advancedDamage,trace:out?.trace});
+   commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,hit:a.hit,misfired:a.misfired===true,damage:out?.advancedDamage,trace:out?.trace});
   }
   if(t.chameleon){
    const privateRows=tier.attacks.filter(a=>a.mode!=='Flash'&&a.targetId===ship.id&&a.cssComparison).map(a=>{
@@ -123,7 +124,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(s.resolution)return;
  if(!s.combatStarted){
   s.combatStarted=true;s.fireSnapshot=ships;
-  s.dice=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(shot=>({attackId:attackId(shot),playerId:d.playerId,roll:die(20),damageDice:[]})));
+  s.dice=s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive').map(shot=>{const source=ships.find(x=>x.id===shot.shipId),m=offensiveMisfire(hullProfile(source.public_state.libraryId),shot,die,{actorId:d.playerId,unitId:source.id,targetId:shot.targetId});return {attackId:attackId(shot),playerId:d.playerId,...(m.roll===null?{}:{misfireRoll:m.roll}),roll:m.misfired?null:die(20),damageDice:[]};}));
  }else if(s.damageRolled===undefined){s.damageRolled=true;} // Preserve dice in older pending battles.
  const directions=Object.assign({},...s.defences.map(d=>d.directions||{}));
  const fighterModifiers={};
@@ -167,7 +168,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   for(const a of s.defences.flatMap(d=>d.defence.assignments).filter(x=>x.shipId===ship.id)){const h=hullProfile(t.libraryId),m=h.weaponMounts.find(m=>m.id===a.mountId),card=h.weapons.find(w=>w.id===m?.weaponId);if(card?.modeProfiles&&t.advancedSystems?.sustained?.[a.mountId]&&!t.advancedSystems.sustained[a.mountId].completed)commitAdvancedFire(t,{weapon:card,mountId:a.mountId,mode:'Pulse',hit:false});}
   for(const a of fire.results.filter(x=>x.shipId===ship.id&&!x.collateralFor)){
    const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId),out=adjudication.outcomes.find(x=>x.attackId===a.id);
-   commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,conditions:a.sustainedConditions,hit:a.hit,damage:out?.advancedDamage,trace:out?.trace});
+   commitAdvancedFire(t,{weapon,mountId:a.mountId,mode:a.mode,targetId:a.targetId,conditions:a.sustainedConditions,hit:a.hit,misfired:a.misfired===true,damage:out?.advancedDamage,trace:out?.trace});
   }
   ship.private_state.trial=projectTrial(t,s.turn);
  }

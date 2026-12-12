@@ -68,10 +68,11 @@ export function unreliableTurnEffects(trial,turn){
  }
  return effects;
 }
-// Evaluate a legal offensive firing event; shot-history and guided dice
-// integration will consume the event even when it misfires.
+// Each actual offensive gun event rolls once, including sustained follow-ups.
+// Collateral damage is not a second firing event.
+export const weaponMisfireRequired=(hull,shot)=>hasShipTrait(hull,'weapon-misfirings')&&shot.role==='offensive'&&!shot.collateralFor;
 export function offensiveMisfire(hull,shot,die=rollDie,context={}){
- if(!hasShipTrait(hull,'weapon-misfirings')||shot.role!=='offensive')return {roll:null,misfired:false};
+ if(!weaponMisfireRequired(hull,shot))return {roll:null,misfired:false};
  const [roll]=rollDice(die,10,1,{...context,label:'Weapon Misfire',systemId:shot.mountId,formula:'1D10'});
  return {roll,misfired:roll===1};
 }
