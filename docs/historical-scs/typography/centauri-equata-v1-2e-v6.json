@@ -1,0 +1,49 @@
+{
+  "sourceSha256": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+  "sourceReview": "Original Variants-6/centauri equata intruder.pdf page 1 and exact source fingerprint; corrected source-vector reconstruction independently inspected in run 49027235912 artifact 16639522280. 320 cells checked at 2x in both browser renders. Five original font identities confirmed, all text uses bundled custom fonts. Source refit panels relocated without scaling and original active weapon cards retained. The 33%/10% nested limits and Rare restriction follow the existing shared fleet rules. No model; use tactical token.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body and datacard",
+      "samples": [
+        "In Service: 2003",
+        "Point Value: 430"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "title and name/counter",
+      "samples": [
+        "Centauri Equata Intruder",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "TurnCost",
+        "TurnDelay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "3",
+        "4",
+        "6"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
+      ]
+    }
+  ]
+}

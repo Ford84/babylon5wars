@@ -3091,6 +3091,66 @@
         "schematic": "74d80153c2b8140921a18a447d8f4c6b92c6e0e4442b5f8d48e6340c50c087dd",
         "editable": "bc419d673008a79ec75d23d53157fda153b549e63e5fa2326aba3d8f4f4614ba"
       }
+    },
+    "centauri-strela-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-strela-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+      "sourceReview": "Original Wars of the Centauri Republic/centauri strela light jump ship.pdf page 1 and exact source fingerprint; corrected source-vector reconstruction independently inspected in run 49027235912 artifact 16639522280. 338 cells checked at 2x in both browser renders. Five original font identities confirmed, all text uses bundled custom fonts. Source refit panels relocated without scaling and original active weapon cards retained. The 33%/10% nested limits and Rare restriction follow the existing shared fleet rules. No model; use tactical token.",
+      "recordSha256": "72893cbd6bd72faa9b33e1f52909924c194cf43c9c730b9baa6c877529ae8fae",
+      "assets": {
+        "schematic": "bb1534020498bccb989bfbbdeb88171a2305b070013112c6fd12ab50eaf47adc",
+        "editable": "c7e8cd2be99c0f6ee236571df07a99c7388f7b71cd0ed401b3c9a9f5aceb38a2"
+      }
+    },
+    "centauri-strela-v3-2e-wcr-2003": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-strela-v3-2e-wcr-2003",
+      "dataRevision": 1,
+      "sourceSha256": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+      "sourceReview": "Original Wars of the Centauri Republic/centauri strela light jump ship.pdf page 1 and exact source fingerprint; corrected source-vector reconstruction independently inspected in run 49027235912 artifact 16639522280. 334 cells checked at 2x in both browser renders. Five original font identities confirmed, all text uses bundled custom fonts. Source refit panels relocated without scaling and original active weapon cards retained. The 33%/10% nested limits and Rare restriction follow the existing shared fleet rules. No model; use tactical token.",
+      "recordSha256": "141c22d38899175c9eadfe5eb41ae0069cc987053253a08a7066bfd4f15285ec",
+      "assets": {
+        "schematic": "a71fc5a1b329448e6540736289e3c0450aebcce4a4433c769892cff46d97d016",
+        "editable": "1c81c8dfce2b358ea0bcd4f1c673b42782fe7567b4fe4decb477227c451c1842"
+      }
+    },
+    "centauri-strela-v3-2e-wcr-2008": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-strela-v3-2e-wcr-2008",
+      "dataRevision": 1,
+      "sourceSha256": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+      "sourceReview": "Original Wars of the Centauri Republic/centauri strela light jump ship.pdf page 1 and exact source fingerprint; corrected source-vector reconstruction independently inspected in run 49027235912 artifact 16639522280. 329 cells checked at 2x in both browser renders. Five original font identities confirmed, all text uses bundled custom fonts. Source refit panels relocated without scaling and original active weapon cards retained. The 33%/10% nested limits and Rare restriction follow the existing shared fleet rules. No model; use tactical token.",
+      "recordSha256": "cd93a2ad112d330005f61a0767632ae7f83b79e3d432f9aa64de6382e2291fde",
+      "assets": {
+        "schematic": "d03ec56ab865a6d1d98e83c47fca6b69ee6d096383d22848aab104f2c1de2a72",
+        "editable": "6f2b7ab7955ec331a5acde9d134c3dc5716030370746fec07f48aa3ac552a3f5"
+      }
+    },
+    "centauri-equata-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-equata-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+      "sourceReview": "Original Variants-6/centauri equata intruder.pdf page 1 and exact source fingerprint; corrected source-vector reconstruction independently inspected in run 49027235912 artifact 16639522280. 320 cells checked at 2x in both browser renders. Five original font identities confirmed, all text uses bundled custom fonts. Source refit panels relocated without scaling and original active weapon cards retained. The 33%/10% nested limits and Rare restriction follow the existing shared fleet rules. No model; use tactical token.",
+      "recordSha256": "27e080ca3824781b90f1332c9434f89ed7e6042a61f886d2b911fceb59761460",
+      "assets": {
+        "schematic": "d22abd144fbdaa016bde757ebff197e1ef6f46fe79f960f3efd42624bf5767be",
+        "editable": "fa62d1c19747f8dd39b13b9a0b3cc031ddf7844201fb4516bce24c3c6cf5086b"
+      }
+    },
+    "centauri-equata-v1-2e-v6-2008": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-equata-v1-2e-v6-2008",
+      "dataRevision": 1,
+      "sourceSha256": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+      "sourceReview": "Original Variants-6/centauri equata intruder.pdf page 1 and exact source fingerprint; corrected source-vector reconstruction independently inspected in run 49027235912 artifact 16639522280. 321 cells checked at 2x in both browser renders. Five original font identities confirmed, all text uses bundled custom fonts. Source refit panels relocated without scaling and original active weapon cards retained. The 33%/10% nested limits and Rare restriction follow the existing shared fleet rules. No model; use tactical token.",
+      "recordSha256": "d652776ae023d54c957c60af8d7d42841ef7097270ee96b71bf6a741e61999a5",
+      "assets": {
+        "schematic": "30e9d0f692985690a7db80cd019863c25010ecf8b7fcc717ef0ea877c05f60a1",
+        "editable": "69b5b2aa06864dcae21005770fdadc13c727cd4956dcca8caeaf7cf3baab4529"
+      }
     }
   }
 }
