@@ -66,6 +66,6 @@ test('Minbari Ronati and both Narn T\'Rakh pod configurations have their own sou
  assert.equal(armed.url,base.url);assert.equal(showcaseSheet(armed).craft.weapon.guns,2);assert.equal(showcaseSheet(base).craft.weapon,undefined);
 });
 
-test('Shadow fighter uses the existing mesh once and a staged reference, not a released SCS',()=>{
- const model=SHOWCASE_MODELS.filter(m=>m.id==='shadow-fighter');assert.equal(model.length,1);assert.ok(!model[0].sheetPending);const sheet=showcaseSheet(model[0]);assert.equal(sheet.kind,'fighter-reference');assert.equal(sheet.id,'shadow-medium-fighter-v2-2e-sf');assert.equal(sheet.fighter.selectable,false);assert.equal(sheet.url,undefined);
+test('Shadow fighter uses the existing mesh once and the released source SCS',()=>{
+ const model=SHOWCASE_MODELS.filter(m=>m.id==='shadow-fighter');assert.equal(model.length,1);assert.ok(!model[0].sheetPending);const sheet=showcaseSheet(model[0]);assert.equal(sheet.kind,'fighter');assert.equal(sheet.id,'shadow-medium-fighter-v2-2e-sf');assert.equal(sheet.fighter.selectable,true);assert.equal(sheet.url,'/images/shadow-medium-fighter-v2-2e-sf-v1-schematic.svg');
 });

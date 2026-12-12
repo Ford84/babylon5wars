@@ -1,4 +1,4 @@
-// Official SCS source profile; staged pending rendered artwork acceptance.
+// Official SCS source profile; enabled only through exact source-reviewed capital carriers.
 import {SHADOW_FIGHTER_TRACKS} from './shadow-fighter-sheet.mjs';
 export const SHADOW_MEDIUM_FIGHTER_SOURCE=Object.freeze({
   "id": "shadow-medium-fighter-v2-2e-sf",

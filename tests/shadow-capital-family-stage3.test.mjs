@@ -131,8 +131,12 @@ import {hullProfile} from '../shared/hull-registry.mjs';
 import {fighterPurchase} from '../shared/fleet-setup.mjs';
 import {fighterOptionsForCarrier} from '../shared/fighter-catalog.mjs';
 import {reviewedShadowCapitalProfile} from '../shared/shadow-capital-profile.mjs';
-test('ordinary imported capital hulls enable exact carrier essence purchases',()=>{
+test('ordinary imported capital hulls verify exact source, purchase, launch, recovery and linked loss',()=>{
  for(const [name,cap] of [['cruiser',6],['carrier',24],['dreadnought',12]]){
   const h=hullProfile('shadow-'+name+'-v2-2e-sf');assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');assert.equal(reviewedShadowCapitalProfile(h),true);assert.equal(reviewedShadowFighterCarrier(h),true);assert.ok(fighterOptionsForCarrier(h).some(f=>f.id===SHADOW_MEDIUM_FIGHTER_SOURCE.id));const purchase=fighterPurchase(h,{[SHADOW_MEDIUM_FIGHTER_SOURCE.id]:cap});assert.equal(purchase.points,cap*150);assert.equal(purchase.flights.reduce((n,f)=>n+f.fighters.length,0),cap);assert.throws(()=>fighterPurchase(h,{[SHADOW_MEDIUM_FIGHTER_SOURCE.id]:cap+1}));assert.equal(reviewedShadowFighterCarrier({...h,combatPoints:h.combatPoints+1}),false);
+  const u={id:'a',owner_id:'p1',q:12,r:12,facing:0,speed:0,public_state:{libraryId:h.id},private_state:{trial:{libraryId:h.id,condition:newCondition(h.id),powerAllocation:{},weaponReadiness:{},fighterComplement:purchase.flights}}};
+  const s={ships:[u],fighterFlights:[],turn:1,phase:'fire_commit',operations:true,mapPreset:'standard',declarations:[],journal:[]};
+  initialiseShadowBombCarrier(s,u);const o=shadowBombLaunchOptions(s,u);assert.equal(o.maximum,cap);const target=[{q:13,r:12},{q:12,r:13},{q:11,r:13},{q:11,r:12},{q:12,r:11},{q:13,r:11}].find(t=>physicalMountArc({shooter:u,target:t,arc:o.arc}).allowed);s.declarations=[{fire:{fighterBomb:validateShadowBombOrder(s,u,{...target,count:cap})}}];settleShadowBombOrders(s);assert.equal(s.fighterFlights.flatMap(f=>f.fighters).length,cap);
+  s.turn=2;s.phase='hangar';for(const f of s.fighterFlights){f.q=u.q;f.r=u.r;f.speed=u.speed;}const f=s.fighterFlights[0],x=f.fighters[0];x.damage=3;x.shadowDiffuser.tendrils=[2,1];const option=shadowRecoveryOptions(s,u).find(v=>v.id===x.shadowBombLink);assert.equal(option.transfer,6);applyShadowFighterRecovery(s,u,{shadowRecover:[{id:option.id,device:option.devices[0].systemId}]},()=>1);f.fighters[0].destroyed=true;reconcileShadowBombs(s);assert.equal(u.private_state.trial.condition.damage.tracks.primary_structure.marked,1);
  }
 });
