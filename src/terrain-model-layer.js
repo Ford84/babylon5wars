@@ -20,7 +20,7 @@ export function centreModel(source,diameter,layers=[]){
  if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid terrain model bounds');
  // Derive the common pivot and scale from the solid surface only.
  // Atmospheric shells must retain their original offsets and relative radii.
- const layerContents=layers.map(layer=>layer.clone(true));pivot.add(...layerContents);
+ const layerContents=layers.map(layer=>layer.clone(true));for(const layer of layerContents)pivot.add(layer);
  pivot.position.copy(c.negate());const outer=new THREE.Group();outer.add(pivot);outer.scale.setScalar(diameter/extent);return {outer,content,layerContents};
 }
 function random(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
@@ -144,7 +144,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
      if(!active())return;
      planetAssets.set(p.id,{url:choice.url,...(parts.length>1?{layers:parts.slice(1).map(part=>part.url)}:{})});loaded++;
      if(choice.quality==='ultra')ultra++;else if(choice.quality==='high')high++;else standard++;
-     if(choice.quality!==selectedQuality&&(selectedQuality==='high'||p.model.id==='planet-continental'||choice.quality==='standard'&&selectedQuality==='ultra'))fallbacks++;
+     if(choice.quality==='standard'&&selectedQuality!=='standard'||choice.quality==='high'&&selectedQuality==='ultra'&&p.model.id==='planet-continental')fallbacks++;
      note();return;
     }catch{if(!active())return;}
    }
