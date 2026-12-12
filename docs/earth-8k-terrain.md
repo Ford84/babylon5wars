@@ -1,6 +1,6 @@
 # Optional 8K Earth terrain model
 
-Ultra (8K Earth / 2K Others) is an opt-in local graphics preference. It uses Earth for the existing Continental terrain type; all saved terrain IDs, rules, footprints and default High (2K) behaviour are unchanged. Both GLBs must be present before merge.
+Ultra (8K Earth / 2K Others) is an opt-in local graphics preference. It uses Earth for the existing Continental terrain type; all saved terrain IDs, rules, footprints and default High (2K) behaviour are unchanged. Both GLBs are committed as verified raw assets; no runtime Dropbox dependency.
 
 | Path (under public/models/terrain/high/) | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -11,4 +11,4 @@ Both are raw GLB files; each is under 25 MiB. The renderer uses the surface-deri
 
 Source: [Earth & Moon (8K) — Our Only Home](https://sketchfab.com/3d-models/earth-moon-8k-our-only-home-7d4d3a2df14c4b60a2b2e3546653f94a), [ADITYA 3D](https://sketchfab.com/aditya299792), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as stated in source GLB metadata. Modification: separation into two files, Moon removed, original textures and animations retained.
 
-Validation: existing terrain-models and terrain-model-layer tests check exact asset hashes and size, shared alignment, relative rotation and fallback. The existing central CI planners already select these test files and animated-planet browser suite. Visual review must confirm both layers, independent rotation, transparency, and performance on a device supporting 8192-wide textures; no WebGL validation has yet been performed.
+Validation: existing terrain-models and terrain-model-layer tests check exact asset hashes and size, shared alignment, relative rotation and fallback. The existing central CI planners already select these test files and animated-planet browser suite. The existing animated-planets browser specialist now selects Ultra, asserts both real asset requests and successful combined rendering/animation counters, and saves earth-8k.png. Visual review must still confirm transparency and appearance; no passing WebGL run is yet recorded. Asset import run 48999591795 verified both original checksums, GLB headers, mesh and animation channel counts and the 25 MiB limit on commit ed4a88a8efca768c5a3e1d8d93cb24a73b6492c1.
