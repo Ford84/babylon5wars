@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {capitalCandidateFromLayout} from '../shared/shadow-capital-family-source.mjs';
+import {fighterBombCarrierIssues,fighterBombCarrierProfile,fighterBombPurchaseCount,fighterBombFlightSizes,reviewedShadowFighterCarrier} from '../shared/shadow-fighter-bomb-carrier.mjs';
+import {initialBombLedger,launchBomb,bombAvailability,loseBombFighter,recoverBombFighter,syncBombStructure,initialFighterDiffusers} from '../shared/shadow-fighter-bombs.mjs';
+import {slicerProfile,allocateSlicerPool,vortexAttack} from '../shared/shadow-stage6-weapons.mjs';
+import {gateImportedActivation} from '../shared/ship-activation.mjs';
+import {SHADOW_MEDIUM_FIGHTER_SOURCE} from '../shared/shadow-medium-fighter-source.mjs';
+const cases=[
+ ['cruiser',2750,6,233,40,18,150,15,2,null],
+ ['carrier',3000,24,256,50,18,150,15,1,33],
+ ['dreadnought',4250,12,343,72,24,230,25,4,33]
+];
+const originDigest=rs=>createHash('sha256').update(rs.map(r=>r.slice(0,2).map(x=>x.toFixed(3)).join(',')).sort().join('\n')).digest('hex');
+for(const [name,cp,cap,boxes,structure,thrust,tendrilCapacity,rate,mountCount,limited] of cases){
+ const layout=JSON.parse(readFileSync(new URL('../ship-imports-pending/shadow-'+name+'-v2-2e-sf/stage3-layout.json',import.meta.url)));
+ const h=capitalCandidateFromLayout(layout);
+ test(name+' original vector and physical mapping',()=>{
+  const cells=h.scs.systems.flatMap(s=>s.damageBoxes.map(b=>b.rect)),tendrils=h.shadowEquipment.segments.map(t=>t.recordRect);
+  assert.equal(cells.length,boxes);assert.equal(new Set(cells.map(JSON.stringify)).size,boxes);assert.ok(cells.every(r=>r[0]>=0&&r[1]>=0&&r[2]<=612&&r[3]<=792&&Math.abs(r[2]-r[0]-6.75)<.002&&Math.abs(r[3]-r[1]-6.75)<.002));
+  assert.equal(originDigest(cells),layout.geometryEvidence.cellOriginSha256);assert.equal(tendrils.length,20);assert.equal(originDigest(tendrils),layout.geometryEvidence.tendrilOriginSha256);
+  assert.equal(h.combatPoints,cp);assert.equal(h.hangar.fighters,cap);assert.equal(h.hangar.shuttles,0);assert.equal(h.limitedDeploymentPercent??null,limited);
+  assert.equal(h.scs.systems.filter(s=>s.kind==='thruster').reduce((n,s)=>n+s.iconValue,0),thrust);assert.equal(h.weaponMounts.length,mountCount);
+  for(const d of h.shadow.diffusers){assert.equal(d.dischargeRate,rate);assert.equal(d.tendrils.reduce((n,t)=>n+t.capacity,0),tendrilCapacity);}
+  assert.deepEqual(h.hitCharts.primary.flatMap(([lo,hi])=>Array.from({length:hi-lo+1},(_,i)=>lo+i)),Array.from({length:20},(_,i)=>i+1));
+  for(const row of h.hitCharts.primary.filter(r=>r[2]!=='shadow_reroll'))assert.ok(h.hitLocationOverrides.primary[row[2]].every(id=>h.scs.systems.some(s=>s.id===id)));
+  assert.equal(h.selectable,false);assert.equal(reviewedShadowFighterCarrier(h),false);
+  assert.equal(gateImportedActivation({...h,importContractVersion:2,selectable:true,automaticCombatReady:true}).selectable,false);
+ });
+ test(name+' source carrier capacity, launch, recovery and loss',()=>{
+  assert.deepEqual(fighterBombCarrierIssues(h),[]);const p=fighterBombCarrierProfile(h);assert.equal(p.structure.boxes,structure);assert.equal(p.capacity,cap);
+  assert.deepEqual(fighterBombPurchaseCount(h,cap),{count:cap,points:cap*150});assert.throws(()=>fighterBombPurchaseCount(h,cap+1));
+  assert.equal(fighterBombFlightSizes(cap).reduce((n,x)=>n+x,0),cap);
+  const base=initialBombLedger({carrierId:h.id,structureId:p.structure.id,structureBoxes:structure,printedCapacity:cap,purchased:cap});
+  assert.equal(bombAvailability(base,1).maximum,cap);
+  const launched=launchBomb(base,{turn:1,count:cap,range:10,inArc:true});assert.equal(launched.links.length,cap);assert.equal(bombAvailability(launched.ledger,1).maximum,0);
+  const f={damage:3,destroyed:false,droppedOut:false,shadowDiffuser:{...initialFighterDiffusers(),tendrils:[2,1]}};
+  const returned=recoverBombFighter(launched.ledger,{id:launched.links[0].id,fighter:f,turn:2,landingLegal:true});assert.equal(returned.transfer,6);assert.equal(bombAvailability(returned.ledger,2).maximum,0);assert.equal(bombAvailability(returned.ledger,3).maximum,1);
+  const lost=loseBombFighter(returned.ledger,launched.links[1].id);assert.equal(lost.marked,1);assert.equal(lost.structureLost,true);assert.equal(syncBombStructure(lost.ledger,2).ledger.destroyedCells.length,2);
+  assert.equal(reviewedShadowFighterCarrier({...h,selectable:true,automaticCombatReady:true}),false);assert.equal(SHADOW_MEDIUM_FIGHTER_SOURCE.selectable,false);
+  const invalid=structuredClone(h);invalid.hangar.fighters++;assert.ok(fighterBombCarrierIssues(invalid).length);
+ });
+}
+test('source weapon charge pools and explicit vortex source conflict',()=>{
+ assert.deepEqual([1,2,3].map(n=>{const p=slicerProfile('molecular-slicer-beam',n);return [p.dice,p.constant,p.raking]}),[[8,12,15],[12,24,15],[16,36,15]]);
+ const segments=allocateSlicerPool({weapon:'molecular-slicer-beam',charge:3,segments:[{order:1,dice:2,constant:6,role:'defensive'},{order:2,dice:14,constant:30,role:'offensive',mode:'Raking'}]});
+ assert.equal(segments[0].intercept,-6);assert.equal(segments[1].hitModifier,-1);assert.deepEqual(segments[1].formula,{count:14,sides:10,bonus:30,perHex:0});
+ assert.equal(vortexAttack({base:20,range:5,roll:19}).hit,false);assert.equal(vortexAttack({base:24,range:5,roll:19}).hit,true);
+});
