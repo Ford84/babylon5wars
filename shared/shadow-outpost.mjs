@@ -104,6 +104,8 @@ export const OUTPOST=Object.freeze({
   ],
   "structureMegaboxCount": 7,
   "structureMegaboxValue": 10,
+  "structureOrdinaryBoxes": 70,
+  "structureDamagePoints": 140,
   "source": {
     "publication": "Agents of Gaming — Ships of the Fleet",
     "revision": "Version 2: 2E/SF",
@@ -168,6 +170,6 @@ export function outpostIssues(h){
  if(h.hangar?.fighters!==24||h.hangar?.shuttles!==0||sys.filter(x=>x.kind==="hangar").length!==4)bad("hangar","Four six-fighter hangars required");
  if(sys.filter(x=>x.kind==="energy-diffuser").length!==4||h.shadow?.diffusers?.some(x=>x.dischargeRate!==20)||sys.filter(x=>x.kind==="self-repair").length!==2||sys.filter(x=>x.kind==="thruster").length!==4||sys.filter(x=>x.kind==="sensor").length!==2)bad("scs.systems","Match original physical systems");
  if((h.weaponMounts??[]).length!==4||h.weaponMounts?.some(x=>x.weaponId!=="molecular-slicer-beam"))bad("weaponMounts","Four printed standard slicers required");
- try{outpostStructureCells(h,sys.find(x=>x.kind==="structure"));}catch(e){bad("scs.systems",e.message);}
+ try{const structure=sys.find(x=>x.kind==="structure");outpostStructureCells(h,structure);if(structure.boxes!==77||structure.damageBoxes.length!==77||structure.damageBoxes.filter(b=>b.value!==10).length!==70)fail("Outpost has seven megaboxes plus seventy ordinary structure boxes (140 points)");}catch(e){bad("scs.systems",e.message);}
  return issues;
 }
