@@ -1,0 +1,21 @@
+{
+  "baseHullId": "shadow-cruiser-v2-2e-sf",
+  "baseScsImage": "/images/shadow-cruiser-v2-2e-sf-v1-schematic.svg",
+  "baseSource": {
+    "publication": "Ships of the Fleet",
+    "revision": "Version 2: 2E/SF",
+    "archiveMember": "Shadows/Ships of the Fleet/shadow cruiser.pdf",
+    "sha256": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343",
+    "page": 1
+  },
+  "ruleSource": "Wars of the Ancients printed pp57–58 (PDF pp58–59)",
+  "status": "draft-not-registered",
+  "weaponPowerIncrease": 4,
+  "baseExtraPower": 0,
+  "interpretation": "Preserve printed reactor capacity, damage geometry and mount arcs for review; extraPower is inherited, not a verified revised power budget. No inferred reactor change.",
+  "remaining": [
+    "Reconstruct dedicated live and schematic SVGs, including revised title, service label, points, initiative, replacement weapon card and power",
+    "Review power balance and exact derived profile admission; retain limited deployment family where applicable",
+    "Run ordinary source-reviewed importer and focused acceptance; no activation before review"
+  ]
+}

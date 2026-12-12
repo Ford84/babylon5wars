@@ -1,0 +1,21 @@
+{
+  "baseHullId": "shadow-patrol-cruiser-v1-2e-wa",
+  "baseScsImage": "/images/shadow-patrol-cruiser-v1-2e-wa-v1-schematic.svg",
+  "baseSource": {
+    "publication": "Wars of the Ancients",
+    "revision": "Version 1: 2E/WA",
+    "archiveMember": "Shadows/Wars of the Ancients/shadow patrol cruiser.pdf",
+    "sha256": "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1",
+    "page": 1
+  },
+  "ruleSource": "Wars of the Ancients printed pp57–58 (PDF pp58–59)",
+  "status": "draft-not-registered",
+  "weaponPowerIncrease": 2,
+  "baseExtraPower": 0,
+  "interpretation": "Preserve printed reactor capacity, damage geometry and mount arcs for review; extraPower is inherited, not a verified revised power budget. No inferred reactor change.",
+  "remaining": [
+    "Reconstruct dedicated live and schematic SVGs, including revised title, service label, points, initiative, replacement weapon card and power",
+    "Review power balance and exact derived profile admission; retain limited deployment family where applicable",
+    "Run ordinary source-reviewed importer and focused acceptance; no activation before review"
+  ]
+}
