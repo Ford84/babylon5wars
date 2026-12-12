@@ -243,3 +243,72 @@ test('dust terrain schedules animation without GLB loads, retains planet diagnos
  f.layer.update([]);assert.equal(f.frames.size,0);assert.equal(f.host.dataset.terrainDustGrains,'0');assert.equal(f.scene.children[0].children.length,0);
  f.layer.dispose();
 });
+
+import {darkMatterModelPlan} from '../shared/terrain-dust.mjs';
+import {createDarkMatterCloudObject} from '../src/dust-cloud-object.js';
+import {atmosphericPlanetPlacement,planetGlobePlacement,terrainModelPlan,planetaryEdgeHexes} from '../shared/terrain-models.mjs';
+import {boardHexes} from '../shared/battle-setup.mjs';
+import {hexWorld} from '../shared/map-camera.mjs';
+import {fitPlanetAtmosphere} from '../src/planet-atmosphere-placement.js';
+test('dark matter forms deterministic deeper purple clouds with fewer grains than dust',()=>{
+ const map=MAP_PRESETS.standard,h={type:'dark-matter-cloud',hexes:[{q:3,r:4},{q:4,r:3},{q:8,r:8},{q:999,r:999}]},overlap={type:'dark-matter-cloud',hexes:[{q:3,r:4}]},dust={type:'dust',hexes:h.hexes};
+ const p=darkMatterModelPlan(map,[h,overlap,dust]),d=dustModelPlan(map,[dust]);
+ assert.equal(p.hexCount,3);assert.equal(p.clusterCount,2);assert.ok(p.wisps.length>d.wisps.length);assert.ok(p.grains.length<d.grains.length);
+ assert.deepEqual(p,darkMatterModelPlan(map,[overlap,{...h,hexes:[...h.hexes].reverse()}]));
+ assert.ok(p.wisps.every(w=>Math.abs(w.y)<=7));
+ assert.ok(p.wisps.length<=DUST_LIMITS.wisps&&p.grains.length<=DUST_LIMITS.grains);
+ const cloud=createDarkMatterCloudObject(p),normal=createDustCloudObject(d);
+ assert.equal(cloud.root.name,'Dark Matter Cloud');assert.equal(cloud.root.children.length,2);
+ assert.ok(cloud.root.children[0].material.uniforms.uOpacity.value>normal.root.children[0].material.uniforms.uOpacity.value);
+ assert.equal(cloud.root.children[0].material.uniforms.uColour.value.getHex(),0x51445f);
+ assert.equal(cloud.root.children[0].material.depthWrite,false);
+ cloud.update(30);assert.ok(Math.abs(cloud.root.children[0].material.uniforms.uCycle.value-Math.PI/2)<1e-9);
+ cloud.update(90);assert.equal(cloud.root.children[0].material.uniforms.uCycle.value,0);
+ cloud.dispose();normal.dispose();
+});
+test('dark matter uses the terrain animation scheduler without requesting models or unit positions',()=>{
+ const f=fixture(()=>{throw Error('cloud must not request GLBs');});
+ const dark={id:'dm',type:'dark-matter-cloud',hexes:[{q:3,r:4},{q:4,r:4}]},dust={id:'dust',type:'dust',hexes:[{q:8,r:8}]};
+ f.layer.update([dark,dust]);assert.equal(f.host.dataset.terrainDarkMatterHexes,'2');assert.equal(f.host.dataset.terrainDarkMatterClusters,'1');
+ assert.equal(f.host.dataset.terrainDustHexes,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');assert.equal(f.frames.size,1);
+ f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([]);assert.equal(f.host.dataset.terrainDarkMatterHexes,'0');assert.equal(f.frames.size,0);assert.equal(f.scene.children[0].children.length,0);f.layer.dispose();
+});
+test('enlarged atmospheric placement clears every playable cell and covers linked cells on every board shape',()=>{
+ for(const map of Object.values(MAP_PRESETS))for(const edge of ['top','bottom','left','right']){
+  const body={...newTerrainZone('planet',[],map),boardEdge:edge,curvature:2};
+  // Compute the canonical edge first, independent of atmospheric placement.
+  const surface=planetaryEdgeHexes(map,edge,2);body.hexes=surface;
+  const occupied=new Set(surface.map(c=>c.q+','+c.r)),clear=[...boardHexes(map)].filter(c=>!occupied.has(c.q+','+c.r));
+  const linked={type:'atmosphere',bodyId:body.id,hexes:[clear[0],clear.at(-1)]};
+  const standard=planetGlobePlacement(map,body),partial=atmosphericPlanetPlacement(map,body,[linked]);
+  assert.ok(partial.radius>=standard.radius);assert.equal(partial.atmosphereMode,'edge');assert.equal(partial.atmosphereHexCount,2);
+  const full=atmosphericPlanetPlacement(map,body,[{...linked,hexes:clear}]);assert.equal(full.atmosphereMode,'full');
+  for(const c of clear){const p=hexWorld(c.q,c.r),d=Math.hypot(p.x-full.x,p.z-full.z);assert.ok(d>=full.radius+Math.sqrt(3)*6-1e-6);assert.ok(d+12<=full.atmosphereRadius+1e-6);}
+  assert.deepEqual(atmosphericPlanetPlacement(map,body,[{...linked,bodyId:'other'}]),standard);
+  assert.equal(terrainModelPlan(map,[body,linked]).planets[0].atmosphereMode,'edge');
+ }
+});
+test('atmospheric shell fitting preserves original animation transforms and cached geometry/materials',()=>{
+ const original=source(),material=new THREE.MeshBasicMaterial({color:0x76a9d8,transparent:true,opacity:.6});material.name='Atmosphere.002';
+ const shell=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,8),material);shell.name='Animated atmosphere';original.add(shell);
+ const c=centreModel(original,20),copy=c.content.getObjectByName(shell.name);c.outer.position.set(30,0,-20);c.outer.updateWorldMatrix(true,true);
+ const previousGeometry=copy.geometry,previousScale=copy.scale.clone(),previousPosition=copy.position.clone();
+ const fit=fitPlanetAtmosphere(c.outer,{atmosphereRadius:30});
+ assert.equal(fit.shells,1);assert.equal(fit.fallback,false);
+ assert.notEqual(copy.geometry,previousGeometry);assert.notEqual(copy.material,material);assert.equal(material.opacity,.6);
+ assert.equal(shell.geometry,previousGeometry);assert.deepEqual(copy.scale,previousScale);assert.deepEqual(copy.position,previousPosition);
+ assert.equal(copy.material.depthWrite,false);
+ const size=new THREE.Box3().setFromObject(copy,true).getSize(new THREE.Vector3());assert.ok(Math.abs(size.x-60)<1e-4);
+ for(const r of fit.resources)r.dispose();
+ const bare=centreModel(source(),20),fallback=fitPlanetAtmosphere(bare.outer,{atmosphereRadius:30});assert.equal(fallback.fallback,true);assert.equal(fallback.shells,0);assert.ok(bare.outer.getObjectByName('Atmosphere Envelope Fallback'));
+ for(const r of fallback.resources)r.dispose();
+});
+test('linked atmosphere uses existing planet assets, preserves rotation, and clears on removal',async()=>{
+ const f=fixture(()=>({ready:Promise.resolve(source()),release(){}})),body=newTerrainZone('planet',[],MAP_PRESETS.standard),zone={id:'atmo',type:'atmosphere',bodyId:body.id,hexes:[...boardHexes(MAP_PRESETS.standard)],thickness:1};
+ f.layer.update([body,zone]);await settle();
+ assert.equal(f.host.dataset.terrainAtmospherePlanets,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
+ const [fit]=JSON.parse(f.host.dataset.terrainAtmosphereEnvelopes);assert.equal(fit.mode,'full');assert.equal(fit.fallback,true);assert.ok(fit.atmosphereRadius>fit.radius);
+ f.layer.update([body]);await settle();assert.equal(f.host.dataset.terrainAtmospherePlanets,'0');assert.deepEqual(JSON.parse(f.host.dataset.terrainAtmosphereEnvelopes),[]);
+ f.layer.dispose();assert.equal(f.frames.size,0);
+});

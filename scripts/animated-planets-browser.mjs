@@ -78,6 +78,15 @@ try{
  }
  await page.getByRole('button',{name:'Single Planet'}).click();
  await planet.selectOption('planet-continental');
+ stage='full linked atmosphere';await quality.selectOption('high');await page.getByRole('button',{name:'Full Atmosphere'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainAtmospherePlanets==='1'&&d.terrainModelsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainAtmosphereEnvelopes||'[]')[0]?.mode==='full';},null,{timeout:120000});
+ const [envelope]=JSON.parse((await data()).terrainAtmosphereEnvelopes);assert.ok(envelope.atmosphereRadius>envelope.radius);assert.ok(envelope.shells>0,'Earth must reuse named model atmosphere shells');assert.equal(envelope.fallback,false);
+ await page.screenshot({path:dir+'/full-atmosphere.png',timeout:120000});
+ await page.getByRole('button',{name:'Clear Atmosphere'}).click();await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainAtmospherePlanets==='0');
+ stage='dark matter cloud';await page.getByRole('button',{name:'Show Dark Matter'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainDarkMatterHexes==='4'&&Number(d.terrainDarkMatterWisps)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/dark-matter-cloud.png',timeout:120000});await page.getByRole('button',{name:'Hide Dark Matter'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainDarkMatterHexes==='0');
  stage='standard quality';await quality.selectOption('standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
  assert.equal((await data()).terrainHighPlanetsLoaded,'0');assert.equal((await data()).earthFinalRender,'true');

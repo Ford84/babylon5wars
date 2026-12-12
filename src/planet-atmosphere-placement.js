@@ -3,7 +3,9 @@ import * as THREE from 'three';
 // Do not enlarge ground or cloud textures merely because they are transparent.
 function isAtmosphere(mesh){
  const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
- return /atmospher|inner[ _.-]*glow/i.test(mesh.name)||materials.some(m=>/atmospher|inner[ _.-]*glow/i.test(m?.name??''));
+ const named=m=>/atmospher|inner[ _.-]*glow/i.test(m?.name??'');
+ // Mixed surface/shell material groups are not safe to enlarge as a unit.
+ return materials.length>1?materials.every(named):/atmospher|inner[ _.-]*glow/i.test(mesh.name)||materials.every(named);
 }
 export function atmosphereFallback(radius,colour=0x76a9d8){
  const geometry=new THREE.SphereGeometry(radius,48,24),material=new THREE.MeshBasicMaterial({color:colour,transparent:true,opacity:.10,depthWrite:false,depthTest:true,side:THREE.BackSide});
