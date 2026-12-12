@@ -55,3 +55,51 @@ test('existing jump power rules handle the printed fifteen-box engine and twenty
   assert.equal(jumpRechargeAfterShutdown(fixture,1),251);
  }
 });
+
+import {registerHooks} from 'node:module';
+// Isolated test-module imports resolve only the source-specific hull lookup
+// through the exact disabled candidates. No production catalogue mutation,
+// public option, mocked combat result or new runtime rule is introduced.
+async function candidateCombatModules(){
+ const real=new URL('../shared/vorchar.mjs',import.meta.url).href;
+ const source=new URL('../shared/centauri-stage3-source.mjs',import.meta.url).href;
+ const e=new URL('../shared/elint.mjs?stage3-source-test',import.meta.url).href;
+ const j=new URL('../shared/jump-operations.mjs?stage3-source-test',import.meta.url).href;
+ const shim='data:text/javascript,'+encodeURIComponent(
+  'export * from '+JSON.stringify(real)+'; import {hullProfile as fallback,hullSystems as fallbackSystems} from '+JSON.stringify(real)+'; import {stage3Candidate} from '+JSON.stringify(source)+'; export const hullProfile=id=>stage3Candidate(id)??fallback(id); export const hullSystems=id=>stage3Candidate(id)?[{id:"jump_aft_centre",kind:"jump-engine",boxes:15}]:fallbackSystems(id);');
+ const hook=registerHooks({resolve(specifier,context,next){
+  if(specifier==='./vorchar.mjs'&&[e,j].includes(context.parentURL))return {url:shim,shortCircuit:true};
+  return next(specifier,context);
+ }});
+ try{return await Promise.all([import(e),import(j)]);}finally{hook.deregister();}
+}
+test('Equata ELINT and Strela exclusion exercise real allocation, loans and disruption with candidate-only lookup',async()=>{
+ const [ew]=await candidateCombatModules(),other='centauri-vorchan-v3-2e-sf';
+ const unit=(id,owner,q,libraryId,ewAllocation)=>({id,owner_id:owner,q,r:0,public_state:{libraryId},ewAllocation:{defensive:0,offensive:{},...ewAllocation}});
+ for(const h of candidates){
+  const scout=unit('scout','p1',1,h.id,{offensive:{ally:1,enemy:4}}),ally=unit('ally','p1',0,other,{offensive:{enemy:2}}),enemy=unit('enemy','p2',3,other,{offensive:{ally:2}});
+  const units=[scout,ally,enemy],args={ship:scout,units,offensive:scout.ewAllocation.offensive,elint:{}};
+  if(!h.elint){assert.throws(()=>ew.validateElint(args),/Only an ELINT/);assert.equal(ew.elintAttackEffects({shooter:ally,target:enemy,units,baseDefence:12}).offensive,0);continue;}
+  assert.deepEqual(ew.validateElint(args),{defensive:{},disruption:{},blanket:0});
+  assert.equal(ew.elintAttackEffects({shooter:ally,target:enemy,units,baseDefence:12}).offensive,2);
+  const initial=ew.ewPositionSnapshot(units);scout.q=40;
+  assert.equal(ew.elintAttackEffects({shooter:ally,target:enemy,units,initial,baseDefence:12}).offensive,0);scout.q=1;
+  scout.ewAllocation={defensive:0,offensive:{},elint:{defensive:{ally:2},disruption:{enemy:3}}};
+  assert.deepEqual(ew.validateElint({ship:scout,units,offensive:{},elint:scout.ewAllocation.elint}),{defensive:{ally:2},disruption:{enemy:3},blanket:0});
+  assert.equal(ew.elintAttackEffects({shooter:enemy,target:ally,units,baseDefence:12}).defensive,1);
+  const q=ew.disruptionQueue(units,()=>1).queue;assert.equal(q.length,1);assert.equal(q[0].capacity,1);
+  const disruptions=[{...q[0],removed:ew.selectDisruption(q[0],{ally:1})}];
+  assert.equal(ew.effectiveOwnOEW(enemy,'ally',units,initial,disruptions).value,1);
+  scout.withdrawn=true;assert.equal(ew.effectiveOwnOEW(enemy,'ally',units,initial,disruptions).value,2);
+ }
+});
+test('all five conventional jump drives use actual jump check and close-point recharge paths',async()=>{
+ const [,jump]=await candidateCombatModules();
+ for(const h of candidates){
+  const make=(marked)=>{const trial={libraryId:h.id,condition:{damage:{tracks:{jump_aft_centre:{marked}}}},jump:{readyTurn:1,maintaining:true}};const ship={id:'a',owner_id:'p1',label:h.name,private_state:{trial}};const point={id:'point',shipId:'a',status:'open'};return {trial,ship,point,s:{turn:4,phase:'operations',ships:[ship],jumpPoints:[point],journal:[]}};};
+  const good=make(3);assert.equal(jump.jumpCheck(good.s,good.ship,()=>21).risk,20);
+  assert.equal(good.trial.condition.damage.shipDestroyed,undefined);
+  jump.closePoint(good.s,good.point);assert.equal(good.point.status,'closed');assert.equal(good.trial.jump.readyTurn,29);assert.equal(good.trial.jump.maintaining,false);
+  const bad=make(3);assert.equal(jump.jumpCheck(bad.s,bad.ship,()=>20).exploded,true);assert.equal(bad.trial.condition.damage.shipDestroyed,true);assert.equal(bad.point.forcedClose,true);
+ }
+});

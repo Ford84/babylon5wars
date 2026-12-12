@@ -470,3 +470,5 @@ Second Edition Rules Compendium (2000), printed pp. 23–24 (PDF pp. 24–25), T
 
 ### Centauri Stage 3 — Strela / Equata
 Original WCR v3 and Variants-6 v1 p1, exact source digests and configuration facts in docs/centauri-stage3-jump-ew.md. Existing four conventional cards and jump power rules reused. Only Equata is ELINT. Compendium PDF p114 / Kitchen Sink §9.2.1: Rare class limit plus explicit nested 10% Equata / 33% Strela family limits (existing round-up convention); review required before canonical import. Five disabled configurations, tests/centauri-stage3-source.test.mjs covers dated equipment, shared fleet caps, weapon cards and jump power. No runtime registration.
+
+Stage 3 specialist extension: test-only scoped hull lookup in tests/centauri-stage3-source.test.mjs exercises the real existing ELINT and jump operation modules with disabled source configurations, including loss of scout support, damaged jump drive detonation and 25-turn recharge after closure. No production module modifications. Local source-coordinate partition audit passed; exact-head CI still required.
