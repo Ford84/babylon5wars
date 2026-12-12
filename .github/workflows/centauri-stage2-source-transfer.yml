@@ -1,0 +1,32 @@
+name: Centauri Stage 2 archive transfer
+on:
+  push:
+    branches:
+      - centauri/stage2-source-transfer
+    paths:
+      - '.github/workflows/centauri-stage2-source-transfer.yml'
+permissions:
+  contents: read
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/centauri/stage2-source-transfer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Retrieve and verify exact Stage 2 draft archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p transfer
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 150 'https://www.dropbox.com/scl/fi/ukisvisgtb1lcksx1d40r/centauri-stage2-source-preparation.zip?rlkey=t0mtmg3okwd1pg4j6i1lt1vd4&dl=1' -o transfer/centauri-stage2-source-preparation.zip
+          cd transfer
+          printf '%s\n' 'b5ca2b23f5baeb3929593fd402af8b2a7611ec5f203f098c2a5564826b02cc7a  centauri-stage2-source-preparation.zip' > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          unzip -tq centauri-stage2-source-preparation.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: centauri-stage2-source-preparation
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
