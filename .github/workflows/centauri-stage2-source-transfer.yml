@@ -11,8 +11,15 @@ jobs:
   transfer:
     if: github.ref == 'refs/heads/centauri/stage2-source-transfer'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/scs-requirements.txt
       - name: Retrieve and verify exact Stage 2 draft archive
         shell: bash
         run: |
@@ -23,6 +30,20 @@ jobs:
           printf '%s\n' 'b5ca2b23f5baeb3929593fd402af8b2a7611ec5f203f098c2a5564826b02cc7a  centauri-stage2-source-preparation.zip' > SHA256SUMS
           sha256sum --check SHA256SUMS
           unzip -tq centauri-stage2-source-preparation.zip
+      - name: Prepare actual-font artwork without changing the catalogue
+        run: python scripts/prepare-centauri-stage2-artwork.py transfer/centauri-stage2-source-preparation.zip artwork
+      - name: Render static drafts for visual comparison
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends librsvg2-bin
+          for f in artwork/*/draft-schematic.svg; do rsvg-convert -w 1224 -h 1584 "$f" -o "${f%.svg}.png"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: centauri-stage2-actual-font-drafts
+          path: artwork/
+          if-no-files-found: warn
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: centauri-stage2-source-preparation
