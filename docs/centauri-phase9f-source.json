@@ -2,7 +2,7 @@
   "status": "source-draft-only",
   "source": "Variants-6, Version 1: 2E/V6, p1, Historical Repair Team (2005)",
   "baseline": "5632547ad43c4dd9e635b2ed26b99d1801e2de64",
-  "groupMethod": "unique 6.45pt source rectangle items; sort y then x; connected orthogonal adjacency; group IDs one-based",
+  "groupMethod": "unique 6.45pt source rectangle items; sort y then x; connected orthogonal adjacency; group IDs one-based; near-identical rectangles within 0.01pt deduplicated as one physical source cell",
   "systemTuple": [
     "evidenceId",
     "printedIcon",
@@ -87,7 +87,7 @@
       "rateTurns": 2
     },
     "tactical-laser": {
-      "power": 2,
+      "power": 4,
       "mode": "Raking",
       "damage": "2d10+8",
       "rangePenalty": "-1 per 2 hexes",
@@ -597,6 +597,62 @@
         "baseHull": 258,
         "variantHull": 247,
         "shuttles": 9
+      },
+      "mountArcEvidence": {
+        "privateer": [
+          [
+            211,
+            300,
+            60
+          ],
+          [
+            214,
+            270,
+            90
+          ],
+          [
+            238,
+            270,
+            90
+          ],
+          [
+            11,
+            180,
+            0
+          ],
+          [
+            13,
+            0,
+            180
+          ]
+        ],
+        "raider": [
+          [
+            535,
+            270,
+            90
+          ],
+          [
+            553,
+            300,
+            60
+          ],
+          [
+            553,
+            300,
+            60
+          ],
+          [
+            507,
+            180,
+            0
+          ],
+          [
+            509,
+            0,
+            180
+          ]
+        ]
       }
     },
     {
@@ -1201,6 +1257,92 @@
         "baseHull": 428,
         "variantHull": 406,
         "shuttles": 18
+      },
+      "mountArcEvidence": {
+        "privateer": [
+          [
+            500,
+            240,
+            0
+          ],
+          [
+            502,
+            0,
+            120
+          ],
+          [
+            30,
+            270,
+            90
+          ],
+          [
+            32,
+            270,
+            90
+          ],
+          [
+            643,
+            180,
+            0
+          ],
+          [
+            647,
+            180,
+            0
+          ],
+          [
+            645,
+            0,
+            180
+          ],
+          [
+            649,
+            0,
+            180
+          ]
+        ],
+        "raider": [
+          [
+            722,
+            240,
+            0
+          ],
+          [
+            724,
+            0,
+            120
+          ],
+          [
+            736,
+            270,
+            90
+          ],
+          [
+            736,
+            270,
+            90
+          ],
+          [
+            687,
+            180,
+            0
+          ],
+          [
+            687,
+            180,
+            0
+          ],
+          [
+            689,
+            0,
+            180
+          ],
+          [
+            689,
+            0,
+            180
+          ]
+        ]
       }
     },
     {
@@ -1308,7 +1450,7 @@
         2,
         45,
         45,
-        45,
+        44,
         13,
         15,
         10,
@@ -1668,17 +1810,88 @@
         "Special Hull Arrangement (No Fwd/Aft Hits)."
       ],
       "expected": {
-        "all": 317,
-        "baseHull": 279,
-        "variantHull": 265,
+        "all": 316,
+        "baseHull": 278,
+        "variantHull": 264,
         "shuttles": 18
+      },
+      "mountArcEvidence": {
+        "privateer": [
+          [
+            131,
+            270,
+            90
+          ],
+          [
+            141,
+            240,
+            60
+          ],
+          [
+            267,
+            300,
+            120
+          ],
+          [
+            112,
+            240,
+            60
+          ],
+          [
+            115,
+            240,
+            60
+          ],
+          [
+            261,
+            300,
+            120
+          ],
+          [
+            264,
+            300,
+            120
+          ]
+        ],
+        "raider": [
+          [
+            540,
+            300,
+            60
+          ],
+          [
+            564,
+            240,
+            60
+          ],
+          [
+            577,
+            300,
+            120
+          ],
+          [
+            550,
+            300,
+            60
+          ],
+          [
+            550,
+            300,
+            60
+          ]
+        ]
       }
     }
   ],
   "blockers": [
     "Liuli original narrative for special directional chart, candidate selection, cross-section overkill and spine handling",
     "Raider faction/service eligibility, Dux restriction applicability, and permitted historical fighter complement",
-    "Exact arc bearing measurements and variant panel placement; compare all static/live actual-font artwork",
+    "Translate reviewed replacement panel geometry and verify final placement; compare all static/live actual-font artwork",
     "Canonical schema/importer checks and consolidated merge gate; no source-review receipt yet"
+  ],
+  "arcTuple": [
+    "sourcePathSequence",
+    "clockwiseStartDegrees",
+    "clockwiseEndDegrees"
   ]
 }

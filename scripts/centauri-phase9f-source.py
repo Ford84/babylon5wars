@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import zipfile
 
@@ -23,6 +24,12 @@ def groups_for(page):
         and abs(item[1].width - 6.45) < .03
         and abs(item[1].height - 6.45) < .03
     }, key=lambda r: (r[1], r[0]))
+    # PDF paths can draw the same square twice at floating point offsets.
+    unique = []
+    for cell in cells:
+        if not any(max(abs(a-b) for a,b in zip(cell, old)) <= .01 for old in unique):
+            unique.append(cell)
+    cells = unique
     groups = []
     while cells:
         group = [cells.pop(0)]
@@ -37,6 +44,37 @@ def groups_for(page):
                 group.append(b)
         groups.append(sorted(group, key=lambda r: (r[1], r[0])))
     return groups
+
+def verify_arc_evidence(page, source):
+    drawings = {drawing["seqno"]: drawing for drawing in page.get_drawings()}
+    results = {}
+    for config, mounts in source["mountArcEvidence"].items():
+        verified = []
+        for number, (seq, start, end) in enumerate(mounts, 1):
+            drawing = drawings[seq]
+            items = drawing["items"]
+            require(drawing["fill"] is not None and items[0][0] == "l" and items[-1][0] == "l", "Expected filled arc wedge")
+            centre = items[0][1]
+            require(abs(centre - items[-1][-1]) < .02, "Arc wedge not closed")
+            def bearing(point):
+                return math.degrees(math.atan2(point.x-centre.x, centre.y-point.y)) % 360
+            def distance(a, b):
+                return abs((a-b+180) % 360-180)
+            a, b = bearing(items[0][2]), bearing(items[-1][1])
+            direct = distance(a, start) < .1 and distance(b, end) < .1
+            reverse = distance(a, end) < .1 and distance(b, start) < .1
+            require(direct or reverse, "Arc endpoint mismatch")
+            width = (end-start) % 360
+            require(width > 0, "Empty arc")
+            for segment in items[1:-1]:
+                require(segment[0] == "c", "Expected curved wedge")
+                mid = segment[1]*.125+segment[2]*.375+segment[3]*.375+segment[4]*.125
+                require((bearing(mid)-start) % 360 < width, "Arc interior mismatch")
+            verified.append(dict(mountNumber=number, sourcePathSequence=seq, start=start, end=end,
+                                 coverageDegrees=width, rawEndpointBearings=[round(a, 4), round(b, 4)],
+                                 sourceCentre=[round(centre.x, 3), round(centre.y, 3)]))
+        results[config] = verified
+    return results
 
 def build_evidence(source, data, dest):
     require(hashlib.sha256(data).hexdigest() == source["sha256"], "Source digest mismatch")
@@ -100,9 +138,9 @@ def build_evidence(source, data, dest):
                       replacementPanelCells=panel, shuttleCells=shuttle,
                       counts=dict(privateer=total_base, raider=total_variant,
                                   shuttle=sum(map(len, shuttle))),
-                      sourceFonts=page.get_fonts(), warnings=[
+                      sourceFonts=page.get_fonts(), mountArcs=verify_arc_evidence(page, source), warnings=[
                         "Variant panel coordinates are original source positions, not final hull coordinates.",
-                        "No verified weapon arc bearings, source review receipt, or activation."
+                        "Original arc wedges verified; final relocated artwork, source review receipt and activation are pending."
                       ])
         (dest / "source-evidence.json").write_text(json.dumps(result, indent=2)+"\n")
         # Local-only numbered original comparison. Never add original source PDFs,
