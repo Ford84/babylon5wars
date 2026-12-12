@@ -2971,6 +2971,42 @@
         "schematic": "b74f0af7db4e1eb2130e9b0c19f53b6f7e399b505ebb9b841e3941784060a1ab",
         "editable": "1219b80a1cb0445ecb058b1ef0c621217d738fdf643a6c965bf02182126ead6f"
       }
+    },
+    "centauri-civilian-freighter-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-civilian-freighter-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "13336d5b35cd3c45a64d5a8ae86be8f1ed1c51e98f2ea970ec146d3bcd21aa33",
+      "sourceReview": "Compared original PDF rendered at 2x with actual final live and outlined static SVGs rendered in standalone Chromium at 1224 × 1584. Full sheet and native-resolution top datacard comparisons inspected; all hull/craft damage rectangle edges verified in both final browser images (minimum dark-border coverage 100% using ±2 px edge strips, threshold grayscale <150). All visible text nodes use custom fonts, confirmed with Chrome DevTools Protocol; exact PostScript identities verified. No substitutions in the static artwork, which outlines the actual bundled fonts. Title, counter, movement table, armour, system ratings, section labels, weapon numbers/arcs, hit charts and craft panels visually reviewed. Original unembedded font renderer substitutions differ from restored actual fonts. Accepted for the specific SVG byte hashes only; no registry or production change. Exact Raiders-2 PDF has incorrect Engravers Gothic ToUnicode mapping: Q–T mapped back to printed digits 1–4, a–f to cargo labels A–F, 38 positioned characters total. Verified against original rendering; no movement of glyph origins. Both final renders show correct armour, thrust, transfer and power ratings. Independently reopened exact original PDF, compared specifications, manoeuvre table, system ratings, weapon cards, charts and craft panels against the prepared record and reviewed artwork. Source records and SVGs verified by exact approved byte hashes before import. Models deferred.",
+      "recordSha256": "e0baa7959ad450193a69325674a310bef24c8f5414b6d6ac4986d72cd5c1f58d",
+      "assets": {
+        "schematic": "0db7ad88eea7112311a7402ad4aa9dbc5d12fd10df168e14764b033eb6549929",
+        "editable": "6cf0886eac892a341492245ce5cacb9dbb99cfaf086d77fbcd5c8e8f80b820c2"
+      }
+    },
+    "centauri-orto-v3-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-orto-v3-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "aa187ca0131b53bf1d2f077d592eef61cc88b462f0856429d61714b6c032b62f",
+      "sourceReview": "Compared original PDF rendered at 2x with actual final live and outlined static SVGs rendered in standalone Chromium at 1224 × 1584. Full sheet and native-resolution top datacard comparisons inspected; all hull/craft damage rectangle edges verified in both final browser images (minimum dark-border coverage 100% using ±2 px edge strips, threshold grayscale <150). All visible text nodes use custom fonts, confirmed with Chrome DevTools Protocol; exact PostScript identities verified. No substitutions in the static artwork, which outlines the actual bundled fonts. Title, counter, movement table, armour, system ratings, section labels, weapon numbers/arcs, hit charts and craft panels visually reviewed. Original unembedded font renderer substitutions differ from restored actual fonts. Accepted for the specific SVG byte hashes only; no registry or production change. Original WCR glyph labels, six numbered mounts including smaller side-projector tracks, rotated section titles, forward cargo shuttle and Lakrit panel retained. No character remapping necessary. Independently reopened exact original PDF, compared specifications, manoeuvre table, system ratings, weapon cards, charts and craft panels against the prepared record and reviewed artwork. Source records and SVGs verified by exact approved byte hashes before import. Models deferred.",
+      "recordSha256": "d290a858650636ad414b76e433436b3571c6e776865ea0f3e41608a3f4126fee",
+      "assets": {
+        "schematic": "8f095c6d44a7ecfe68a52f8cbd939f278ba42a187000f07a9d3abb5a75178e5e",
+        "editable": "02416ebf75248dbbf566a1cd0b81ce83741202c7f4e8e1d59fcdcdb338a04163"
+      }
+    },
+    "centauri-virlisi-v3-2e-s8": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-virlisi-v3-2e-s8",
+      "dataRevision": 1,
+      "sourceSha256": "e6624ed833315db1e65d15e81c8208942528808f1b835bf14b240b981647a18d",
+      "sourceReview": "Compared original PDF rendered at 2x with actual final live and outlined static SVGs rendered in standalone Chromium at 1224 × 1584. Full sheet and native-resolution top datacard comparisons inspected; all hull/craft damage rectangle edges verified in both final browser images (minimum dark-border coverage 100% using ±2 px edge strips, threshold grayscale <150). All visible text nodes use custom fonts, confirmed with Chrome DevTools Protocol; exact PostScript identities verified. No substitutions in the static artwork, which outlines the actual bundled fonts. Title, counter, movement table, armour, system ratings, section labels, weapon numbers/arcs, hit charts and craft panels visually reviewed. Original unembedded font renderer substitutions differ from restored actual fonts. Accepted for the specific SVG byte hashes only; no registry or production change. Original Showdowns-8 glyph labels, rotated port/starboard section titles, six numbered beam mounts, cargo and ordinary shuttle panels retained. No character remapping necessary. Independently reopened exact original PDF, compared specifications, manoeuvre table, system ratings, weapon cards, charts and craft panels against the prepared record and reviewed artwork. Source records and SVGs verified by exact approved byte hashes before import. Models deferred.",
+      "recordSha256": "7c11182bafeb77f58f4bfe5406bbb0b57a9a2aff14731b8c55f575a83eb4f294",
+      "assets": {
+        "schematic": "99544be0d3c69eccd885bc16a60bb75adcfef6eff76f833d3bf54b1d8d663f2f",
+        "editable": "5b05c4cbab7611e861679fb4ccd97b82fd304b14c9108dd9748017810dc8bdea"
+      }
     }
   }
 }
