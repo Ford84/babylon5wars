@@ -1,19 +1,19 @@
 {
   "earth_1k.glb": {
-    "bytes": 5395544,
-    "sha256": "0570bb379aa1592fc23e21b221569f0221d02f346e3b7bca9d47e568c6002d85"
+    "bytes": 5194612,
+    "sha256": "fbee13647ac9b7b0932eaca1a5bbc841b6d2ff0d12b695842698d5771ee2145d"
   },
   "earth_2k.glb": {
     "bytes": 7072808,
     "sha256": "e97b37a7314bc48c9135fbd46a3dce0ce5a21e7ed952d506ad4a87e89a3413a1"
   },
   "earth_4k.glb": {
-    "bytes": 13375592,
-    "sha256": "013acf41bec305b148e253834ba2c2977d5b157304e49872df80393ebb7fc1ab"
+    "bytes": 12601488,
+    "sha256": "c09f224f4eb0201246dedce9568769874303f762867767870d11c5312f8500f4"
   },
   "theia_prime_g_1k.glb": {
-    "bytes": 1254264,
-    "sha256": "525956d2ab4f92a3e77ff54d804a02feb5cebf68c508ed9c7a54b1d1fe21ad6b"
+    "bytes": 1624656,
+    "sha256": "6c82d40803ecdbe3994f4ad9ba935df9c620da27e7aa5fb92cb34c65c12e6b6c"
   },
   "theia_prime_g_2k.glb": {
     "bytes": 3517288,
