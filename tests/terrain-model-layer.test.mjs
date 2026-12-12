@@ -105,3 +105,31 @@ test('five-second planet and cloud tracks retain their relative motion at the sl
  assert.equal(original.animations[0].duration,5);
  assert.equal(original.getObjectByName('planet').rotation.y,0);
 });
+
+
+test('split Earth shares the surface pivot, preserves shell scale and animates as one planet',async()=>{
+ const urls=[],released=[];
+ const f=fixture(model=>{
+  urls.push(model.url);const root=source();
+  if(model.url.includes('atmosphere')){const shell=root.getObjectByName('planet');shell.name='cloud';shell.scale.setScalar(1.08);root.animations=[new THREE.AnimationClip('Cloud',2,[new THREE.NumberKeyframeTrack('cloud.rotation[y]',[0,2],[0,Math.PI*4])])];}
+  return {ready:Promise.resolve(root),release(){released.push(model.url);}};
+ });
+ const planet=newTerrainZone('planet',[],MAP_PRESETS.standard);
+ f.layer.update([planet],'ultra');await settle();
+ assert.deepEqual(urls,['/models/terrain/high/earth_surface_8k.glb','/models/terrain/high/earth_atmosphere_8k.glb']);
+ assert.equal(f.host.dataset.terrainUltraPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
+ const surface=f.scene.getObjectByName('planet'),cloud=f.scene.getObjectByName('cloud');
+ assert.ok(surface&&cloud);assert.ok(surface.getWorldPosition(new THREE.Vector3()).distanceTo(cloud.getWorldPosition(new THREE.Vector3()))<1e-6);
+ assert.ok(Math.abs(cloud.getWorldScale(new THREE.Vector3()).x/surface.getWorldScale(new THREE.Vector3()).x-1.08)<1e-6);
+ f.step(0);f.step(40);assert.ok(surface.rotation.y>0);assert.ok(Math.abs(cloud.rotation.y-2*surface.rotation.y)<1e-8);
+ assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[0],layers:[urls[1]]}]);
+ f.layer.update([]);assert.equal(released.length,2);assert.equal(f.frames.size,0);f.layer.dispose();
+});
+test('split Earth shell failure releases both leases and falls back to the complete 2K model',async()=>{
+ const urls=[],released=[];
+ const f=fixture(model=>{urls.push(model.url);return {ready:model.url.includes('atmosphere')?Promise.reject(Error('missing')):Promise.resolve(source()),release(){released.push(model.url);}};});
+ f.layer.update([newTerrainZone('planet',[],MAP_PRESETS.standard)],'ultra');await settle();
+ assert.equal(urls.length,3);assert.match(urls[2],/planet-continental\.glb\.gz$/);
+ assert.deepEqual(released,urls.slice(0,2));assert.equal(f.host.dataset.terrainPlanetFallbacks,'1');assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainUltraPlanetsLoaded,'0');
+ f.layer.dispose();assert.equal(released.length,3);
+});
