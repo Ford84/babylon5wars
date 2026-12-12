@@ -50,7 +50,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const {hull,points:conversionPoints}=configureCarrierHangar(hullProfile(t?.libraryId),t?.hangarConversions??{});
   if(!hull||t.shipDataRevision!==hull.dataRevision)fail('Create new ships using the corrected Vorchan data');
   if(isShadowOutpost(hull)){
-   if(!hull.automaticCombatReady||!operations)fail('Outpost requires source acceptance and a full operations scenario');
+   if(!hull.automaticCombatReady||!operations||hull.combatPoints===null||scenario.planetCracker||terrainType!=='clear-space'||(scenario.terrainHazards??[]).length)fail('Outpost requires source acceptance and an explicit clear normal-space operations scenario');
    const valuation=scenario.shadowOutpost?.valuations?.[row.id];
    outpostDeployment(hull,{speed:row.speed??0,scenarioAuthorised:scenario.shadowOutpost?.authorised===true,valuation,environment:mapEnvironment});
    if(valuation!==hull.combatPoints)fail('Outpost scenario valuation must match its accepted scenario profile');

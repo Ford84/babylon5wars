@@ -177,3 +177,17 @@ export function outpostIssues(h){
  try{const structure=sys.find(x=>x.kind==="structure");outpostStructureCells(h,structure);if(structure.boxes!==77||structure.damageBoxes.length!==77||structure.damageBoxes.filter(b=>b.value!==10).length!==70)fail("Outpost has seven megaboxes plus seventy ordinary structure boxes (140 points)");}catch(e){bad("scs.systems",e.message);}
  return issues;
 }
+
+export function outpostScenarioContext({privateFleets=false,environment='normal-space',terrainType='clear-space',hazards=[],deploymentMode='free',planetCracker=false}={}){
+ return !privateFleets&&environment==='normal-space'&&terrainType==='clear-space'&&!hazards.length&&deploymentMode==='free'&&!planetCracker;
+}
+export function outpostScenarioFromRows(rows){
+ const values={};
+ for(const row of rows){
+  const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial,id=t?.libraryId;
+  if(id===OUTPOST_ID)fail('Choose an explicit scenario valuation for the Regeneration Outpost');
+  const value=outpostScenarioValuation(id);
+  if(value!==null)values[row.id]=value;
+ }
+ return Object.keys(values).length?{authorised:true,valuations:values}:null;
+}
