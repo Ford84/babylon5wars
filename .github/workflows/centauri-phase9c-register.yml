@@ -1,0 +1,39 @@
+name: Phase 9C reviewed fighter registration
+on:
+  push:
+    branches: [centauri/phase9c-historical-fighters]
+    paths: ['.github/workflows/centauri-phase9c-register.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  register:
+    if: github.ref == 'refs/heads/centauri/phase9c-historical-fighters'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: centauri-phase9c-actual-font-drafts
+          run-id: 49023840019
+          github-token: ${{ github.token }}
+          path: bundles
+      - name: Register exact source-reviewed fighter records and artwork
+        run: node scripts/centauri-phase9c-register.mjs
+      - name: Test catalogue, fleet purchases, weapons and registration
+        run: |
+          node --test tests/centauri-phase9c-registration.test.mjs tests/centauri-historical-fighters-stage2.test.mjs tests/fighter-catalog.test.mjs tests/fleet-setup.test.mjs
+      - name: Commit only the verified registrations to the Phase 9C branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- fighter-imports/centauri public/images/centauri-glaive-v2-2e-wcr-*.svg public/images/centauri-phalan-*-*.svg shared/centauri-historical-fighter-registration.mjs shared/centauri-historical-fighter-source.mjs tests/fighter-catalog.test.mjs tests/centauri-historical-fighters-stage2.test.mjs
+          git diff --cached --check
+          git commit -m "Register five reviewed historical Centauri fighters"
+          git push origin HEAD:refs/heads/centauri/phase9c-historical-fighters
