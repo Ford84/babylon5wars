@@ -1,0 +1,52 @@
+name: Phase 9D historical jump and ELINT preflight
+on:
+  push:
+    branches: [centauri/phase9d-jump-ew]
+    paths:
+      - '.github/workflows/centauri-phase9d-preflight.yml'
+      - 'scripts/centauri-phase9d-preflight.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/scs-requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: centauri-stage3-source-preparation
+          run-id: 48999458776
+          github-token: ${{ github.token }}
+          path: transfer
+      - run: (cd transfer && sha256sum --check SHA256SUMS)
+      - name: Reconstruct five historical SCS drafts
+        run: python scripts/centauri-phase9d-preflight.py transfer/centauri-stage3-source-preparation.zip bundles
+      - name: Dry-run canonical importer
+        run: node scripts/import-ship.mjs bundles --batch
+      - name: Render static artwork
+        if: always()
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends librsvg2-bin
+          for f in bundles/*/*-v1-schematic.svg; do rsvg-convert -b white -w 1224 -h 1584 "$f" -o "${f%.svg}.png"; done
+      - name: Verify actual source fonts in Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          node scripts/centauri-phase9b-artwork-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: centauri-phase9d-reconstruction-review
+          path: bundles/
+          if-no-files-found: warn

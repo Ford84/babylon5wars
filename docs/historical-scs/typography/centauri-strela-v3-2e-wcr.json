@@ -1,0 +1,49 @@
+{
+  "sourceSha256": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+  "sourceReview": "Original Wars of the Centauri Republic/centauri strela light jump ship.pdf page 1 and exact source fingerprint; corrected source-vector reconstruction independently inspected in run 49027235912 artifact 16639522280. 338 cells checked at 2x in both browser renders. Five original font identities confirmed, all text uses bundled custom fonts. Source refit panels relocated without scaling and original active weapon cards retained. The 33%/10% nested limits and Rare restriction follow the existing shared fleet rules. No model; use tactical token.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body and datacard",
+      "samples": [
+        "In Service: 1970",
+        "Point Value: 425"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "title and name/counter",
+      "samples": [
+        "Centauri Strela Light Jump Ship",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "3",
+        "4",
+        "6"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
+      ]
+    }
+  ]
+}
