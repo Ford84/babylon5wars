@@ -1,9 +1,10 @@
+import {speedThrustCost} from './movement-rules.mjs';
 // Second Edition movement-speed rules, independent of the UI and persistence.
-export function speedChangeCost({speed,change,accelCost,freeThrust,purchasedThrust=0,engineDestroyed=false}){
- const vals=[speed,change,accelCost,freeThrust,purchasedThrust];
+export function speedChangeCost({speed,change,accelCost,decelCost=accelCost,freeThrust,purchasedThrust=0,engineDestroyed=false}){
+ const vals=[speed,change,accelCost,decelCost,freeThrust,purchasedThrust];
  if(!vals.every(Number.isInteger)||accelCost<1||freeThrust<0||purchasedThrust<0)throw new RangeError('Invalid speed/thrust inputs');
  if(engineDestroyed&&(change!==0||purchasedThrust!==0))throw new RangeError('Destroyed engine cannot alter speed or purchase thrust');
- const required=Math.abs(change)*accelCost;
+ const required=speedThrustCost({speed,change,accelCost,decelCost});
  const available=engineDestroyed?0:freeThrust+purchasedThrust;
  if(required>available)throw new RangeError('Insufficient engine thrust');
  return {speed:speed+change,required,available,remaining:available-required};

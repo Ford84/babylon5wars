@@ -2,7 +2,7 @@
 // Compendium, Movement and Speed, Acceleration/Deceleration, Normal Motion.
 // This intentionally accepts straight-line orders only. Turns/slides/pivots
 // must be handled by a verified expanded-order reducer, not silently ignored.
-import {advanceHex} from './movement-rules.mjs';
+import {advanceHex,speedThrustCost} from './movement-rules.mjs';
 const integer=n=>Number.isInteger(n);
 export function executeStraightMovement({ship,order,limits}){
  if(!ship||!order||!limits)throw new RangeError('Missing movement inputs');
@@ -11,7 +11,7 @@ export function executeStraightMovement({ship,order,limits}){
  if(!integer(order.speedChange)||!Number.isInteger(limits.accelCost)||limits.accelCost<1||!Number.isInteger(limits.availableThrust)||limits.availableThrust<0)throw new RangeError('Invalid speed order or limits');
  if(order.manoeuvres?.length)throw new RangeError('Complex manoeuvres not yet supported by authoritative executor');
  const nextSpeed=speed+order.speedChange;
- const cost=Math.abs(order.speedChange)*limits.accelCost;
+ const cost=speedThrustCost({speed,change:order.speedChange,accelCost:limits.accelCost,decelCost:limits.decelCost});
  if(cost>limits.availableThrust)throw new RangeError('Insufficient verified thrust');
  const heading=nextSpeed<0?(facing+3)%6:facing;
  let point={q,r};const path=[];

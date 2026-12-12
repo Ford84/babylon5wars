@@ -158,7 +158,7 @@ export function combinedTowingHull(source,target){
   const div=1/(1/turnChartDivisor(source,key,fallback)+1/turnChartDivisor(target,key,fallback));
   return {[key+'Divisor']:div,[key+'Ratio']:undefined,[key]:Array.from({length:12},(_,i)=>Math.max(min,Math.ceil((i+1)/div-1e-10)))};
  };
- return {...source,...combine('turnCost',2,1),...combine('turnDelay',3,0),agile:!!(source.agile&&target.agile),graviticDrive:!!(source.graviticDrive&&target.graviticDrive),accelerationCost:source.accelerationCost+target.accelerationCost,pivotCost:source.pivotCost===null||target.pivotCost===null?null:source.pivotCost.map((n,i)=>n+target.pivotCost[i]),rollCost:source.rollCost===null||target.rollCost===null?null:source.rollCost.map((n,i)=>n+target.rollCost[i]),tractorTowing:true};
+ return {...source,...combine('turnCost',2,1),...combine('turnDelay',3,0),agile:!!(source.agile&&target.agile),graviticDrive:!!(source.graviticDrive&&target.graviticDrive),accelerationCost:source.accelerationCost+target.accelerationCost,...(source.decelerationCost!==undefined||target.decelerationCost!==undefined?{decelerationCost:(source.decelerationCost??source.accelerationCost)+(target.decelerationCost??target.accelerationCost)}:{}),pivotCost:source.pivotCost===null||target.pivotCost===null?null:source.pivotCost.map((n,i)=>n+target.pivotCost[i]),rollCost:source.rollCost===null||target.rollCost===null?null:source.rollCost.map((n,i)=>n+target.rollCost[i]),tractorTowing:true};
 }
 export function movementHull(trial){
  const a=enhancementMovementHull(hullProfile(trial.libraryId),trial),b=hullProfile(trial.tractorTowTargetLibraryId);

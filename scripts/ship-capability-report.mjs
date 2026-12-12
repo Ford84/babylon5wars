@@ -96,6 +96,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(!classes.has(h.class)&&!(base&&h.class==='enormous')&&!(h.class==='enormous'&&reviewedMobileEnormousHull(h)))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
  check('movement','engineEfficiency',patrol?h.engineEfficiency===null:integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');
  check('movement','accelerationCost',(isOrbitalSatellite(h)||base)?h.accelerationCost===0:integer(h.accelerationCost,1),'Positive printed acceleration cost required');
+ if(h.decelerationCost!==undefined)check('movement','decelerationCost',!base&&!isOrbitalSatellite(h)&&integer(h.decelerationCost,1),'Separate positive printed deceleration cost required');
  for(const k of ['turnCost','turnDelay']){
   const r=h[k+'Ratio'],div=h[k+'Divisor'],values=h[k];
   check('movement',k,Array.isArray(values)&&values.length===12&&values.every(n=>integer(n)),'Twelve printed speed values required');

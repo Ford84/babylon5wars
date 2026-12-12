@@ -23,6 +23,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # Temporary offline source importer checkout kit.
+      - name: Package Destroyer-family source importer
+        if: github.event_name == 'pull_request' && github.head_ref == 'shadow-destroyer-family-stage1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/shadow-destroyer-import-kit"
+          git archive --format=tar.gz --output="$RUNNER_TEMP/shadow-destroyer-import-kit/importer.tar.gz" HEAD scripts shared modules fighter-imports ship-imports/ship.schema.json weapon-imports package.json release.json tests public/models/ships/shadow-scout-destroyer.glb.gz
+          git rev-parse HEAD > "$RUNNER_TEMP/shadow-destroyer-import-kit/revision.txt"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.head_ref == 'shadow-destroyer-family-stage1'
+        with:
+          name: shadow-destroyer-import-kit
+          path: ${{ runner.temp }}/shadow-destroyer-import-kit/
+          if-no-files-found: error
+          retention-days: 1
       - name: Focused change and dependency validation
         if: needs.scope.outputs.mode == 'fast'
         env:
