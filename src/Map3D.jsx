@@ -155,7 +155,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   const earthPass=createEarthRenderPass(renderer,scene,camera);
   const draw=()=>{const earth=Number(host.dataset.terrainEarthProfileCount||0)>0,theia=Number(host.dataset.terrainTheiaProfileCount||0)>0;earthPass.render({earth,theia});host.dataset.earthFinalRender=String(earth);host.dataset.theiaFinalRender=String(theia);};
   const render=()=>{const probe=performanceRef.current;if(!probe){draw();return;}const start=performance.now();draw();const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;probe({cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size,modelCache:modelCacheStats(),jumpVortices:jumpAnimator?.snapshot()??[]});};
-  const terrainLayer=createTerrainModelLayer({scene,map,render,host});terrainLayer.setGravityVisible(inputs.current.gravityVisible);
+  const terrainLayer=createTerrainModelLayer({scene,map,render,host});
   const updateTerrain=()=>terrainLayer.update(inputs.current.terrainHazards,inputs.current.planetQuality);
   const updateGravityVisibility=()=>terrainLayer.setGravityVisible(inputs.current.gravityVisible);
   const overlay=new THREE.Group();scene.add(overlay);
@@ -294,7 +294,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   const pickAt=(clientX,clientY)=>{const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pick.filter(mesh=>!mesh.parent?.userData.jumpVisualFinished),false);if(hits.length)inputs.current.setSelected(hits[0].object.userData.shipId);};
   const removeWheel=installViewerWheel(renderer.domElement,factor=>inputs.current.zoomBy(factor));
   jumpAnimator=createJumpPointAnimator(scene,render);
-  const weaponAnimator=createWeaponAnimator(scene,render,hexPoint);engine.current={updateCamera:refreshView,updateUnits,updateSelection,pickAt,updateScenarioOverlay,updateTerrain,updateGravityVisibility,playWeapons:weaponAnimator.play};updateUnits();updateTerrain();updateScenarioOverlay();weaponAnimator.play(volleyRef.current);
+  const weaponAnimator=createWeaponAnimator(scene,render,hexPoint);engine.current={updateCamera:refreshView,updateUnits,updateSelection,pickAt,updateScenarioOverlay,updateTerrain,updateGravityVisibility,playWeapons:weaponAnimator.play};updateUnits();updateGravityVisibility();updateTerrain();updateScenarioOverlay();weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(refreshView);resize.observe(host);refreshView();
   return()=>{alive=false;jumpAnimator.dispose();terrainLayer.dispose();earthPass.dispose();clearOverlay();weaponAnimator.dispose();resize.disconnect();removeWheel();clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);disposeDecoderWhenIdle();for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
  },[preset,modelId,environment,useTacticalModels,useGpuCompression,preferGpuTextures]);

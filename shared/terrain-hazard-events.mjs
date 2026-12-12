@@ -1,5 +1,5 @@
 import {gravityTarget,gravityDistanceTo,gravityCandidates} from './terrain-gravity-flow.mjs';
-import {resolveTerrainSurface,crashTerrainUnit,applyDebrisEntry} from './terrain-surface.mjs';
+import {resolveTerrainSurface,applyDebrisEntry} from './terrain-surface.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {electromagneticStormEffects} from './first-one-environment.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
@@ -71,7 +71,6 @@ export function resolveGravityAtTurnEnd(s,die=()=>5){
    unit.q=candidates[0].q;unit.r=candidates[0].r;moved++;
    if(isShip&&unit.private_state.trial.movement?.state)Object.assign(unit.private_state.trial.movement.state,{q:unit.q,r:unit.r});
    if(resolveTerrainSurface(s,unit,die,{forced:true}))break;
-   if(!body&&field.source&&field.physicalSource===true&&unit.q===field.source.q&&unit.r===field.source.r){crashTerrainUnit(s,unit,Math.abs(unit.speed??0),die,field.id);break;}
    const relative=((candidates[0].direction-(unit.facing??0))%6+6)%6,incoming=relative===0?'forward':relative===3?'aft':relative<=2?'port':'starboard';for(const hazard of s.scenario?.terrainHazards??[])if(hazard.type==='debris'&&hazard.hexes.some(p=>p.q===unit.q&&p.r===unit.r))applyDebrisEntry(s,unit,hazard,incoming,die);
    if(unit.private_state?.trial?.condition?.damage?.shipDestroyed||unit.status==='destroyed')break;
   }

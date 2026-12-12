@@ -22,7 +22,7 @@ export function gravityCandidates(target,p){
 }
 function rng(seed){let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 export function gravityFlowPlan(map,hazards=[]){
- const fields=hazards.filter(h=>h.type==='gravity').sort((a,b)=>a.id.localeCompare(b.id)).flatMap(h=>{
+ const fields=hazards.filter(h=>h.type==='gravity').sort((a,b)=>String(a.id??'').localeCompare(String(b.id??''))).flatMap(h=>{
   const target=gravityTarget(map,h,hazards);if(!target)return [];
   const cells=[...new Map(h.hexes.filter(c=>boardContains(map,c)).map(c=>[key(c),c])).values()].sort((a,b)=>a.q-b.q||a.r-b.r);
   return cells.length?[{h,target,cells}]:[];
@@ -32,7 +32,7 @@ export function gravityFlowPlan(map,hazards=[]){
  for(let pass=0;left>0;pass++){let used=0;for(let i=0;i<counts.length&&left>0;i++)if(pass<budgets[i]){counts[i]++;left--;used++;}if(!used)break;}
  const occupied=new Set(fields.flatMap(f=>f.cells.map(key))),tracks=[];
  fields.forEach(({h,target,cells},f)=>{
-  const count=counts[f],random=rng([...h.id].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),12345));
+  const count=counts[f],random=rng([...String(h.id??'')].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),12345));
   const candidates=new Map();
   for(let i=0;i<count;i++){
    const cell=cells[Math.floor((i+.5)*cells.length/count)],k=key(cell);
