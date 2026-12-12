@@ -33,3 +33,14 @@ test('Lias uses five dedicated Centauri cargo shuttles with the printed stats',(
  assert.throws(()=>carrierCargoFlyers(ship,{...h,hangar:{...h.hangar,cargoFlyerDamageBoxes:8}}));
  assert.equal(cargoCraftProfile('unknown-cargo-shuttle'),null);
 });
+
+
+test('Stage 1 cargo shuttle profiles retain distinct printed size, thrust and defence',()=>{
+ for(const [id,thrust,count] of [['centauri-cargo-shuttle-11-thrust4',4,3],['centauri-cargo-shuttle-11-thrust3',3,8]]){
+  const p=cargoCraftProfile(id);assert.equal(p.boxes,11);assert.equal(p.thrust,thrust);assert.equal(p.armour,0);assert.deepEqual(p.defence,{forward:13,aft:13,port:13,starboard:13});
+  const h={scs:{systems:[{id:'hangar',kind:'hangar',boxes:count}]},hangar:{cargoFlyers:count,cargoFlyerProfile:id,cargoFlyerDamageBoxes:11}};
+  const craft=carrierCargoFlyers(ship,h);assert.equal(craft.length,count);assert.ok(craft.every(c=>c.stats.thrust===thrust&&cargoCapacity(c)===11));assert.equal(cargoCapacity({...craft[0],damage:4}),7);
+  assert.throws(()=>carrierCargoFlyers(ship,{...h,hangar:{...h.hangar,cargoFlyerDamageBoxes:10}}));
+ }
+ assert.equal(CENTAURI_CARGO_SHUTTLE.boxes,10);assert.equal(CENTAURI_CARGO_SHUTTLE.thrust,4);
+});

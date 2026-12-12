@@ -51,3 +51,11 @@ test('armed shuttle attack requests D3 and applies half armour to ordinary craft
  assert.equal(exchange.shuttles[0].damage,2);
  assert.equal(applyShuttleVolleys(enemy,shuttleDamageState(enemy),{damage:3,plasma:true}).state.shuttleDamage,2);
 });
+
+
+test('Orto source permits exactly twelve Lakrit assault shuttles',()=>{
+ const h={...astur,id:'centauri-orto-v3-2e-wcr',source:{sha256:'aa187ca0131b53bf1d2f077d592eef61cc88b462f0856429d61714b6c032b62f'},hangar:{assaultShuttles:12},assaultShuttleComplement:{...astur.assaultShuttleComplement,capacity:12}};
+ assert.equal(combatFlyerCapacity(h),12);assert.equal(combatFlyerPurchase(h,12).craftCost,240);assert.equal(carrierFlyers(a,h,12).length,12);
+ assert.throws(()=>carrierFlyers(a,h,13));assert.throws(()=>combatFlyerCapacity({...h,source:{sha256:'wrong'}}));assert.throws(()=>combatFlyerCapacity({...h,assaultShuttleComplement:{...h.assaultShuttleComplement,capacity:6}}));
+ assert.equal(assaultShuttleProfileForHull({...h,faction:'Narn Regime'}),null);
+});

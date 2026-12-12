@@ -48,7 +48,9 @@ test('only Shadows have sheetless public entries; stored non-Shadow placeholder 
  const pending=SHOWCASE_MODELS.filter(m=>!showcaseSheet(m));
  assert.ok(pending.length>0);
  assert.ok(pending.every(m=>m.faction==='Shadows'&&m.sheetPending));
- assert.deepEqual(pending.map(m=>m.id).sort(),modelImports.models.filter(m=>m.faction==='Shadows'&&!Object.values(FIGHTER_MODELS).some(f=>f.id===m.id&&f.url===m.url)).map(m=>m.id).sort());
+ assert.deepEqual(pending.map(m=>m.id).sort(),modelImports.models.filter(m=>m.faction==='Shadows'&&!Object.values(FIGHTER_MODELS).some(f=>f.id===m.id&&f.url===m.url)&&m.id!=='shadow-patrol-cruiser').map(m=>m.id).sort());
+ const patrol=SHOWCASE_MODELS.find(m=>m.id==='shadow-patrol-cruiser-v1-2e-wa');
+ assert.ok(patrol&&!patrol.sheetPending);assert.equal(showcaseSheet(patrol).url,'/images/shadow-patrol-cruiser-v1-2e-wa-v1-schematic.svg');assert.equal(SHOWCASE_MODELS.some(m=>m.id==='shadow-patrol-cruiser'),false);
  for(const m of PREPARED_SHIP_MODELS.filter(m=>m.faction!=='Shadows')){
   const displayed=SHOWCASE_MODELS.find(v=>v.id===m.id);
   if(displayed)assert.ok(!displayed.sheetPending&&showcaseSheet(displayed),m.id);
