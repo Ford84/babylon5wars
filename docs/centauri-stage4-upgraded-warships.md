@@ -17,7 +17,7 @@ All three: vulnerable to criticals (+1 on critical roll); existing ship-traits.m
 Missing rules, staged only:
 - Centaurum: communications problems and sensor fluctuations. Start of each turn: temporary C&C and primary sensor critical checks with +1 and marked-box modifier, cumulative with vulnerability. Temporary effects expire at turn end even if normal critical result is permanent. Must not permanently mark/destroy a track or add repairable permanent critical entries. Primary command and sensors only; no reactor power fluctuation or sluggish trait printed.
 - Optine: weapon misfirings. D10 each offensive firing; roll 1 forces miss, but consumes ordinary firing/charge and retains the follow-up attempt for sustained fire. No defensive-fire misfire. Review independent Twin Array shot semantics; preserve simultaneous combat, manual dice ownership and replay/idempotence. Pre-existing damage: once at scenario start, D6 per physical system including structure except C&C, sensors, engine, reactor and hangar; standard-mode armour deduction, minimum one damage on a six. No ordinary critical roll merely from initial damage unless Unreliable Systems applies; clarify cumulative handling (Optine has misfirings plus vulnerability), use existing standard damage/overkill routing, and persist setup rolls once. Do not treat ablation as damage or apply these effects to other variants.
-- Talvan: engine fluctuations, same temporary start-of-turn critical rule on primary engine only. Preserve permanent critical effects and temporary layer independently. 
+- Talvan: engine fluctuations, same temporary start-of-turn critical rule on primary engine only. Preserve permanent critical effects and temporary layer independently.
 - No listed upgraded hull has power fluctuations or sluggish. No speculative blanket penalty.
 
 ## Unresolved printed contradictions
@@ -29,5 +29,5 @@ Optine: formula Turn Cost 1 x Speed, printed speed-three table entry 2. Preserve
 3. Implement offensive misfire in shared weapon declaration/resolution path, including shot history/recharge, two-shot and sustained weapons, owner dice and simultaneous resolution.
 4. Implement scenario-start pre-existing damage via existing standard damage path, exemptions, min-one-on-six, damage persistence and applicable critical modifiers; no repeated setup rolls.
 5. Focused tests: ordinary ships unaffected; each source has only its printed traits; modifiers stack; temporary effects expire without altering permanent state; misfire consumes fire but does no damage, sustained follow-up survives; pre-existing damage exact exclusions/armour/roll-six floor, replay, critical policy and saved state. Then reconstruct actual-font SVGs, confirm chart/launch contradictions, obtain independent source review, canonical importer, consolidated gate and registration. Models optional.
- 
+
 This commit only stages source metadata, proof of reuse of existing traits and preparation tests. No runtime change, no activated hull or claimed final artwork acceptance.
