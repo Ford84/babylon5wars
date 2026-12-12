@@ -12,6 +12,8 @@ import {rapidsModelPlan} from '../shared/terrain-hyperspace-rapids.mjs';
 import {createHyperspaceRapidsObject} from './hyperspace-rapids-object.js';
 import {waveformModelPlan} from '../shared/terrain-hyperspace-waveforms.mjs';
 import {createHyperspaceWaveformObject} from './hyperspace-waveform-object.js';
+import {whirlpoolModelPlan} from '../shared/terrain-hyperspace-whirlpool.mjs';
+import {createHyperspaceWhirlpoolObject} from './hyperspace-whirlpool-object.js';
 import {acquireModelAsset} from './model-loaders.js';
 import {markPlanetRenderLayer,correctEarthAtmosphere} from './earth-render-profile.js';
 import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality,BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
@@ -121,7 +123,7 @@ export function createPlanetAnimation(source,content,periodSeconds){
 }
 export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden}){
  const root=new THREE.Group();scene.add(root);
- let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true;
+ let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true,whirlpoolObject=null,whirlpoolBoundariesVisible=true;
  // Demand-driven terrain animation: no RAF loop when the board has no animated
  // planet or dust cloud; cap rendering at 30 fps and pause elapsed time in hidden tabs.
  function schedule(){if(!disposed&&animations.length&&frame===null)frame=requestFrame(tick);}
@@ -141,12 +143,13 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   for(const animation of animations)animation.dispose();animations=[];
  }
  function release(lease){if(leases.delete(lease))lease.release();}
- function clear(){revision++;stopAnimations();gravityObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
+ function clear(){revision++;stopAnimations();gravityObject=null;whirlpoolObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
  function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);if(p.atmosphereRadius){const a=atmosphereFallback(p.atmosphereRadius);mesh.add(a.mesh);owned.push(...a.resources);}root.add(mesh);return mesh;}
  function update(hazards=[],quality='high',turn=null,scenarioObjects=[]){
-  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),waveforms=waveformModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,dust,dark,gravity,energy,rapids,waveforms,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
+  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),waveforms=waveformModelPlan(map,scenarioObjects),whirlpool=whirlpoolModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,dust,dark,gravity,energy,rapids,waveforms,whirlpool,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision;let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0;
   const planetAssets=new Map(),planetAnimations=new Map(),atmospheres=new Map();
+  host.dataset.terrainWhirlpoolHexes=String(whirlpool.hexCount);host.dataset.terrainWhirlpoolBands=JSON.stringify(whirlpool.bandCounts);host.dataset.terrainWhirlpoolStreams=String(whirlpool.streams.length);host.dataset.terrainWhirlpoolDirection=whirlpool.centre?(whirlpool.centre.clockwise?'clockwise':'anticlockwise'):'';host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);
   host.dataset.terrainWaveformHexes=String(waveforms.hexCount);host.dataset.terrainWaveformFields=String(waveforms.fieldCount);host.dataset.terrainWaveformSegments=String(waveforms.segments.length);host.dataset.terrainWaveformPlacement=JSON.stringify(waveforms.segments.map(s=>({id:s.fieldId,x:s.x,z:s.z,speed:s.speed,direction:s.direction})));
   host.dataset.terrainRapidsHexes=String(rapids.hexCount);host.dataset.terrainRapidsFields=String(rapids.fieldCount);host.dataset.terrainRapidsRibbons=String(rapids.tracks.length);
   host.dataset.terrainNebulaHexes=String(energy.nebula.hexCount);host.dataset.terrainNebulaClusters=String(energy.nebula.clusterCount);host.dataset.terrainNebulaWisps=String(energy.nebula.wisps.length);
@@ -257,7 +260,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   if(energy.storm.wisps.length||energy.storm.arcs.length){const obj=createElectromagneticStormObject(energy.storm);root.add(obj.root);animations.push(obj);schedule();}
   if(rapids.tracks.length){const obj=createHyperspaceRapidsObject(rapids);root.add(obj.root);animations.push(obj);schedule();}
   if(waveforms.segments.length){const obj=createHyperspaceWaveformObject(waveforms);root.add(obj.root);animations.push(obj);schedule();}
+  if(whirlpool.centre){whirlpoolObject=createHyperspaceWhirlpoolObject(whirlpool);whirlpoolObject.setBoundariesVisible(whirlpoolBoundariesVisible);root.add(whirlpoolObject.root);animations.push(whirlpoolObject);schedule();}
   note();
  }
- return {update,setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
+ return {update,setWhirlpoolBoundariesVisible(value){whirlpoolBoundariesVisible=!!value;whirlpoolObject?.setBoundariesVisible(whirlpoolBoundariesVisible);host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);render();},setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
 }
