@@ -198,3 +198,48 @@ test('unavailable debris asset leaves a bounded visible proxy',async()=>{
  assert.equal(f.host.dataset.terrainDebrisLoaded,'0');assert.equal(f.host.dataset.terrainModelsUnavailable,'1');
  assert.equal(f.scene.children[0].children[0].count,8);f.layer.dispose();
 });
+
+import {dustModelPlan,dustBudget,DUST_LIMITS,DUST_PERIOD_SECONDS} from '../shared/terrain-dust.mjs';
+import {createDustCloudObject} from '../src/dust-cloud-object.js';
+import {boardHexAt} from '../shared/battle-setup.mjs';
+test('dust groups connected axial cells, ignores other hazards, and scatters deterministically',()=>{
+ const map=MAP_PRESETS.standard,h={type:'dust',hexes:[{q:3,r:4},{q:4,r:3},{q:8,r:8},{q:999,r:999}]},b={type:'dust',hexes:[{q:3,r:4}]};
+ const p=dustModelPlan(map,[h,b,{type:'debris',hexes:[{q:4,r:4}]}]);
+ assert.equal(p.hexCount,3);assert.equal(p.clusterCount,2);
+ assert.equal(p.wisps.length,dustBudget(2).wisps+dustBudget(1).wisps);
+ assert.equal(p.grains.length,dustBudget(2).grains+dustBudget(1).grains);
+ assert.deepEqual(p,dustModelPlan(map,[b,{...h,hexes:[...h.hexes].reverse()}]));
+ for(const particle of [...p.wisps,...p.grains])assert.ok(['3,4','4,3','8,8'].includes(particle.q+','+particle.r));
+ assert.ok(dustBudget(7).grains<7*dustBudget(1).grains);
+});
+test('dust caps both batches across a full large board',()=>{
+ const map=MAP_PRESETS.inner,hexes=[];
+ for(let q=0;q<map.columns;q++)for(let r=0;r<map.rows;r++)hexes.push(boardHexAt(map,q,r));
+ const p=dustModelPlan(map,[{type:'dust',hexes}]);
+ assert.equal(p.hexCount,hexes.length);assert.equal(p.clusterCount,1);
+ assert.ok(p.wisps.length<=DUST_LIMITS.wisps&&p.grains.length<=DUST_LIMITS.grains);
+});
+test('dust object batches particles, loops exactly and disposes resources once',()=>{
+ const p=dustModelPlan(MAP_PRESETS.standard,[{type:'dust',hexes:[{q:3,r:4}]}]),cloud=createDustCloudObject(p);
+ assert.equal(cloud.root.children.length,2);
+ let disposed=0;
+ for(const [i,mesh] of cloud.root.children.entries()){
+  assert.equal(mesh.geometry.instanceCount,i===0?p.wisps.length:p.grains.length);
+  assert.equal(mesh.material.depthWrite,false);assert.equal(mesh.material.depthTest,true);
+  mesh.geometry.addEventListener('dispose',()=>disposed++);mesh.material.addEventListener('dispose',()=>disposed++);
+ }
+ cloud.update(DUST_PERIOD_SECONDS/4);assert.ok(Math.abs(cloud.root.children[0].material.uniforms.uCycle.value-Math.PI/2)<1e-9);
+ cloud.update(DUST_PERIOD_SECONDS*3/4);assert.equal(cloud.root.children[0].material.uniforms.uCycle.value,0);
+ cloud.dispose();cloud.dispose();assert.equal(disposed,4);assert.equal(cloud.root.children.length,0);
+});
+test('dust terrain schedules animation without GLB loads, retains planet diagnostics and clears on removal',()=>{
+ const f=fixture(()=>{throw Error('dust must not fetch models');});
+ const h={id:'dust',type:'dust',hexes:[{q:3,r:4},{q:4,r:4}]};
+ f.layer.update([h]);
+ assert.equal(f.host.dataset.terrainDustHexes,'2');assert.equal(f.host.dataset.terrainDustClusters,'1');
+ assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');assert.equal(f.frames.size,1);
+ f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([h]);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([]);assert.equal(f.frames.size,0);assert.equal(f.host.dataset.terrainDustGrains,'0');assert.equal(f.scene.children[0].children.length,0);
+ f.layer.dispose();
+});

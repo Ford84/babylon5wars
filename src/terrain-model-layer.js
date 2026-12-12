@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import {debrisModelPlan,DEBRIS_LIBRARY} from '../shared/terrain-debris.mjs';
+import {dustModelPlan} from '../shared/terrain-dust.mjs';
+import {createDustCloudObject} from './dust-cloud-object.js';
 import {acquireModelAsset} from './model-loaders.js';
 import {markPlanetRenderLayer,correctEarthAtmosphere} from './earth-render-profile.js';
 import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality} from '../shared/terrain-models.mjs';
@@ -111,7 +113,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  const root=new THREE.Group();scene.add(root);
  let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null;
  // Demand-driven terrain animation: no RAF loop when the board has no animated
- // planet; cap rendering at 30 fps and pause elapsed time in hidden tabs.
+ // planet or dust cloud; cap rendering at 30 fps and pause elapsed time in hidden tabs.
  function schedule(){if(!disposed&&animations.length&&frame===null)frame=requestFrame(tick);}
  function tick(time){
   frame=null;if(disposed||!animations.length)return;
@@ -132,13 +134,14 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  function clear(){revision++;stopAnimations();root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
  function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);root.add(mesh);return mesh;}
  function update(hazards=[],quality='high'){
-  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
+  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),dust=dustModelPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,dust,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision;let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0;
   const planetAssets=new Map(),planetAnimations=new Map();
   const active=()=>!disposed&&generation===revision;
   host.dataset.terrainAnimationFrames='0';
+  host.dataset.terrainDustHexes=String(dust.hexCount);host.dataset.terrainDustClusters=String(dust.clusterCount);host.dataset.terrainDustWisps=String(dust.wisps.length);host.dataset.terrainDustGrains=String(dust.grains.length);
   host.dataset.terrainDebrisPieces=String(debris.length);host.dataset.terrainDebrisLoaded='0';
-  const note=()=>{host.dataset.terrainEarthProfileCount=String(earthCount);host.dataset.terrainTheiaProfileCount=String(theiaCount);host.dataset.terrain4KPlanetsLoaded=String(fourK);host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,asset])=>({id,...asset})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainUltraPlanetsLoaded=String(ultra);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(animations.length);render();};
+  const note=()=>{host.dataset.terrainEarthProfileCount=String(earthCount);host.dataset.terrainTheiaProfileCount=String(theiaCount);host.dataset.terrain4KPlanetsLoaded=String(fourK);host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,asset])=>({id,...asset})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainUltraPlanetsLoaded=String(ultra);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(planetAnimations.size);render();};
   const attempt=async(model,apply)=>{
    const lease=acquire(model);leases.add(lease);
    try{const source=await lease.ready;if(!active())return false;apply(source);return true;}
@@ -211,6 +214,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
    const fallback=debrisProxy(debris);root.add(fallback);owned.push(fallback,fallback.geometry,fallback.material);
    load(DEBRIS_LIBRARY,source=>{const instances=debrisInstances(source,debris);root.remove(fallback);root.add(instances);instances.traverse(o=>{if(o.isInstancedMesh)owned.push(o);});host.dataset.terrainDebrisLoaded='1';});
   }
+  if(dust.wisps.length||dust.grains.length){const cloud=createDustCloudObject(dust);root.add(cloud.root);animations.push(cloud);schedule();}
   note();
  }
  return {update,farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
