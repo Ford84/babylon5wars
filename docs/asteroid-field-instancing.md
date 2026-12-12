@@ -1,0 +1,17 @@
+# Textured asteroid field instancing
+
+The previous terrain renderer only placed the detailed field asset on three hexes, replacing every further hex with a procedural proxy. This change eliminates that cap without changing authoritative terrain footprints, rules, hazard strength or individual asteroid selection.
+
+All field hexes use asteroid 10 (1,472 triangles per rock in the existing source catalogue), reusing the same geometry and material through GPU instancing. The existing scene library is cached and shared with individually placed asteroids. No new binary asset is needed. A deterministic per-hex seed controls position, elevation, rotation and scale; growing a field retains the prefix of positions in existing hexes. A proxy is used only while the asset loads or when loading fails.
+
+| Field hexes | Rocks per hex |
+|---|---:|
+| 1–5 | 48 |
+| 6–20 | 32 |
+| 21–50 | 20 |
+| 51–100 | 12 |
+| 101+ | max(1, floor(1200 / hexes)) |
+
+The budget controls geometry workload, not just draw calls. Very large maps necessarily exceed 1,200 instances if more than 1,200 hexes are occupied; a minimum of one textured rock is retained per hex. These are provisional density targets, not measured FPS guarantees. The ten individual asteroid models and original field asset remain unchanged. Instanced buffers are disposed on terrain removal; shared resources remain owned by cache leases.
+
+Focused tests cover 1–640 hexes, shared materials and geometry, deterministic transforms, fallback and disposal. Existing animated terrain browser coverage checks actual library loading and 12/64-hex fields and captures screenshots. The central planners already route these files to the applicable regression and browser groups. No performance benchmark or browser result is claimed before CI.
