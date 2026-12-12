@@ -27,11 +27,12 @@
     "textElements": 121,
     "originalGlyphPositionsRetainedOutsideChangedLines": true,
     "fonts": {
-      "City": 76,
+      "City": 72,
       "Engravers Gothic BT": 26,
       "Badloc ICG": 2,
       "OCR-A BT": 3,
-      "Omni Black": 14
+      "Omni Black": 14,
+      "City Medium Italic": 4
     },
     "changes": [
       {
@@ -218,37 +219,37 @@
         "index": 92,
         "from": "Special: Ignores armor. Can",
         "to": "Ignores armor. Split fire.",
-        "font": "City",
-        "size": 6.636,
+        "font": "City Medium Italic",
+        "size": 6.634,
         "x": 507.4994,
         "y": -625.6903,
-        "width": 63.998
+        "width": 63.992
       },
       {
         "index": 93,
         "from": "be divided into multiple",
         "to": "Defensive fire permitted.",
-        "font": "City",
-        "size": 6.695,
+        "font": "City Medium Italic",
+        "size": 6.69,
         "x": 507.4994,
         "y": -618.9403,
-        "width": 63.998
+        "width": 63.997
       },
       {
         "index": 94,
         "from": "attacks on different targets.",
         "to": "Non-interceptable.",
-        "font": "City",
+        "font": "City Medium Italic",
         "size": 6.75,
         "x": 507.4994,
         "y": -612.1903,
-        "width": 48.215
+        "width": 48.236
       },
       {
         "index": 95,
         "from": "Non-interceptable.",
         "to": " ",
-        "font": "City",
+        "font": "City Medium Italic",
         "size": 6.75,
         "x": 507.4994,
         "y": -605.4403,
@@ -264,6 +265,7 @@
         "y": -33.0028,
         "width": 35.9
       }
-    ]
+    ],
+    "fontStyleReview": "Changed weapon card uses City for main data and actual City Medium Italic glyphs for special notes, with matching live and outlined font style."
   }
 }

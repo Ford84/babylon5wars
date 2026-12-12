@@ -38,7 +38,7 @@ export function reconstruct(raw,h,fonts,restore=restoreArtwork){
   else if(orig.startsWith('Extra Power: ')){value=extraPower<0?'Power Shortage: '+(-extraPower):'Extra Power: '+extraPower;width=95;}
   else if(orig.startsWith('Initiative Bonus: ')){value='Initiative Bonus: +'+h.initiativeBonus;width=95;}
   else if(i===cardStart-1){value=patrol?'12':'16';width=12;}
-  else if(i>=cardStart&&i<cardStart+cardLines.length){[value,size]=cardLines[i-cardStart];family='City';width=patrol?64:65;}
+  else if(i>=cardStart&&i<cardStart+cardLines.length){[value,size]=cardLines[i-cardStart];const note=i-cardStart>=(patrol?11:12);family=note?'City Medium Italic':'City';a=a.replace(/\sfont-style="[^"]*"/g,'').replace(/\sfont-weight="[^"]*"/g,'')+' font-style="'+(note?'italic':'normal')+'" font-weight="'+(note?'400':'500')+'"';width=patrol?64:65;}
   else if(orig.includes('Slicer Beam')&&x<106){value=orig.replace('Light Slicer Beam','Slicer Beam');if(!patrol)value=value.replace('Slicer Beam','Heavy Slicer');width=x<30?83:64;}
   a=rep(a,'font-family',family);
   if(value!==null){

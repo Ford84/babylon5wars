@@ -29,10 +29,10 @@
     "fonts": {
       "Engravers Gothic BT": 30,
       "Badloc ICG": 2,
-      "City": 78,
+      "City": 76,
       "OCR-A BT": 3,
       "Omni Black": 22,
-      "City Medium Italic": 1
+      "City Medium Italic": 3
     },
     "changes": [
       {
@@ -229,21 +229,21 @@
         "index": 91,
         "from": "attacks on different targets.",
         "to": "Ignores armor. Defensive fire.",
-        "font": "City",
-        "size": 5.593,
+        "font": "City Medium Italic",
+        "size": 5.59,
         "x": 510.1871,
         "y": -625.4998,
-        "width": 64.996
+        "width": 64.995
       },
       {
         "index": 92,
         "from": "Non-interceptable.",
         "to": "Non-interceptable.",
-        "font": "City",
+        "font": "City Medium Italic",
         "size": 6.75,
         "x": 510.1871,
         "y": -618.7498,
-        "width": 48.215
+        "width": 48.236
       },
       {
         "index": 126,
@@ -255,6 +255,7 @@
         "y": -614.8125,
         "width": 45.556
       }
-    ]
+    ],
+    "fontStyleReview": "Changed weapon card uses City for main data and actual City Medium Italic glyphs for special notes, with matching live and outlined font style."
   }
 }
