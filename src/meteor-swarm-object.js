@@ -1,9 +1,8 @@
 import * as THREE from 'three';
 import {ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY} from '../shared/terrain-models.mjs';
 export {ASTEROID_ROCK_LIBRARY as METEOR_SWARM_LIBRARY};
-export const METEOR_SWARM_PERIOD_SECONDS=36;
-export const METEOR_SWARM_LIMIT=600;
-export const METEOR_DETAIL_LIMIT=120;
+import {METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT} from '../shared/terrain-meteor-swarm.mjs';
+export {METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT};
 const SCENES=Object.keys(ASTEROID_MODELS).length;
 const TAU=Math.PI*2;
 const wrap=x=>((x%1)+1)%1;
