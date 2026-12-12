@@ -1,5 +1,6 @@
 import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
 import {closePoint} from './jump-operations.mjs';
+import {settleShadowBombOrders} from './shadow-fighter-bomb-battle.mjs';
 import {settleVortexOrders} from './shadow-vortex-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
 import {hasShadowLayout,shadowPiercingClass} from './shadow-stage1.mjs';
@@ -110,6 +111,9 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
  settleVortexOrders(s,die,closePoint);
+ // Fighter Bombs are committed ship weapons: settle after ballistic fire,
+ // before ordinary simultaneous ship damage, with no launch-turn fighter actions.
+ settleShadowBombOrders(s);
  preparePlanetCrackerTier(s);
  if((s.combatFlow==='guided'||attackShips(s).some(u=>hasShadowDiffusers(hullProfile(u.public_state?.libraryId)))||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
