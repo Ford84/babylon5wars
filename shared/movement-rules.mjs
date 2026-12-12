@@ -39,12 +39,20 @@ export function advanceHex({q,r},facing){
  return {q:q+vectors[facing][0],r:r+vectors[facing][1]};
 }
 
-export function accelerationOrder({speed,change,accelCost,freeThrust,purchasedThrust=0,engineEfficiency=0,engineDestroyed=false}){
+// Compendium, Acceleration/Deceleration and Moving in Reverse: determine
+// the manoeuvre from the initial signed speed and the requested change.
+// A single deceleration can pass through zero into reverse at the same rate.
+export const isDeceleration=(speed,change)=>speed<0?change>0:change<0;
+export function speedThrustCost({speed,change,accelCost,decelCost=accelCost}){
+ if(!Number.isInteger(speed)||!Number.isInteger(change)||![accelCost,decelCost].every(n=>Number.isFinite(n)&&n>0))throw new RangeError('Invalid speed change costs');
+ return Math.ceil(Math.abs(change)*(isDeceleration(speed,change)?decelCost:accelCost));
+}
+export function accelerationOrder({speed,change,accelCost,decelCost=accelCost,freeThrust,purchasedThrust=0,engineEfficiency=0,engineDestroyed=false}){
  if(!Number.isInteger(speed)||!Number.isInteger(change))throw new RangeError('signed speed/change');
- nonneg(accelCost,'accelCost');nonneg(freeThrust,'freeThrust');nonneg(purchasedThrust,'purchasedThrust');nonneg(engineEfficiency,'engineEfficiency');
+ nonneg(accelCost,'accelCost');nonneg(decelCost,'decelCost');nonneg(freeThrust,'freeThrust');nonneg(purchasedThrust,'purchasedThrust');nonneg(engineEfficiency,'engineEfficiency');
  if(accelCost===0)throw new RangeError('accelCost');
  if(engineDestroyed&&(freeThrust||purchasedThrust))throw new RangeError('Destroyed engine produces no thrust');
- const thrustCost=Math.abs(change)*accelCost;
+ const thrustCost=speedThrustCost({speed,change,accelCost,decelCost});
  if(thrustCost>freeThrust+purchasedThrust)throw new RangeError('Insufficient thrust');
  return {previousSpeed:speed,newSpeed:speed+change,hexesToMove:Math.abs(speed+change),reverse:speed+change<0,thrustCost,powerCost:purchasedThrust*engineEfficiency,thrustRemaining:freeThrust+purchasedThrust-thrustCost,requiresThrusterAllocation:thrustCost>0};
 }

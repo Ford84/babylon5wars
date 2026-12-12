@@ -21,7 +21,7 @@ export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('map-environment',/^(shared\/map-environment\.mjs|src\/(?:ScenarioMapOverlay|BattleSetupPanel)\.jsx)$/,'map-environment planet-cracker-scenario-ui'),
  entry('setup-panel',/^src\/BattleSetupPanel\.jsx$/,'fleet-setup'),
  entry('weapon-visuals',/^(shared\/weapon-effects\.mjs|src\/(?:WeaponEffects\.jsx|weapon-effects-3d\.js))$/,'weapon-effects'),
- entry('movement-primitives',/^shared\/(movement-rules|advanced-movement|movement-options|manoeuvre-thrusters|speed-integration|staged-movement|sustained-movement-history)\.mjs$/,'movement-rules advanced-movement map-camera'),
+ entry('movement-primitives',/^shared\/(movement-rules|advanced-movement|movement-options|manoeuvre-thrusters|speed-integration|staged-movement|sustained-movement-history|bio-movement-options|vorchan-stage-server|battle-ai-speed)\.mjs$/,'movement-rules advanced-movement map-camera shadow-destroyer-movement'),
  entry('movement-integration',/^(shared\/(battle-movement-phase|battle-command-movement|battle-tractors)\.mjs|src\/MovementActions\.jsx)$/,'movement-rules advanced-movement guided-combat battle-phase-registry hyperspace-currents'),
  entry('movement-rules-integration',/^shared\/(movement-options|staged-movement|speed-integration)\.mjs$/,'guided-combat hyperspace-currents'),
  entry('initiative',/^shared\/(battle-initiative|fleet-initiative|initiative-sequence|command-systems|roll-presentation)\.mjs$/,'fleet-initiative initiative-sequence'),

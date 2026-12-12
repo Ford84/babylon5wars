@@ -1,7 +1,7 @@
 // Player-directed staged movement. The engine executes only the selected
 // segment, then waits for the next player choice. Compendium: Movement and
 // Speed; Turning; Turn Cost and Turn Delay.
-import {advanceHex,movementHeading,turnIntoPivotDirection} from './movement-rules.mjs';
+import {advanceHex,movementHeading,turnIntoPivotDirection,speedThrustCost} from './movement-rules.mjs';
 const integer=Number.isInteger;
 export function newStagedMovement({q,r,facing,speed,version=0}){
  if(![q,r,facing,speed,version].every(integer)||facing<0||facing>5||version<0)throw new RangeError('Invalid ship movement state');
@@ -13,7 +13,7 @@ export function stagedMove(state,action,limits){
  if(action.type==='speed'){
   if(state.started||state.moved!==0)throw new RangeError('Speed change must precede movement and manoeuvres');
   if(!integer(action.change)||!Number.isFinite(limits.accelCost)||limits.accelCost<=0)throw new RangeError('Invalid acceleration');
-  const spent=Math.ceil(Math.abs(action.change)*limits.accelCost);
+  const spent=speedThrustCost({speed:state.speed,change:action.change,accelCost:limits.accelCost,decelCost:limits.decelCost});
   if(state.thrustSpent+spent>limits.availableThrust)throw new RangeError('Insufficient thrust');
   const speed=state.speed+action.change;
   return {...state,speed,remaining:Math.abs(speed),thrustSpent:state.thrustSpent+spent,started:true,version:state.version+1,history:[...state.history,{type:'speed',change:action.change,spent}]};
