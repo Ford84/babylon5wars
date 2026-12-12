@@ -137,3 +137,20 @@ test('six prepared planet GLBs must exist, match their verified hashes and conta
   assert.ok(json.asset.extras.license.includes('CC-BY-4.0'));
  }
 });
+
+import {debrisClusters,debrisPieceBudget,debrisModelPlan,DEBRIS_BOARD_LIMIT,DEBRIS_SCENES} from '../shared/terrain-debris.mjs';
+test('debris groups axial neighbours, deduplicates overlapping fields, and excludes off-board hexes',()=>{
+ const map=MAP_PRESETS.standard,a={type:'debris',hexes:[{q:3,r:4},{q:4,r:3},{q:4,r:4},{q:8,r:8},{q:999,r:999}]},b={type:'debris',hexes:[{q:3,r:4}]};
+ assert.deepEqual(debrisClusters(map,[a,b]).map(c=>c.length),[3,1]);
+ const pieces=debrisModelPlan(map,[a,b]);
+ assert.equal(pieces.length,debrisPieceBudget(3)+debrisPieceBudget(1));
+ assert.deepEqual(pieces,debrisModelPlan(map,[b,{...a,hexes:[...a.hexes].reverse()}]));
+ assert.ok(pieces.every(p=>p.scene>=0&&p.scene<DEBRIS_SCENES&&Number.isFinite(p.x)&&Number.isFinite(p.z)));
+ assert.equal(debrisModelPlan(map,[]).length,0);
+});
+test('debris density falls with connected footprint and is bounded',()=>{
+ assert.equal(debrisPieceBudget(1),8);assert.ok(debrisPieceBudget(4)<4*debrisPieceBudget(1));assert.equal(debrisPieceBudget(10000),48);
+ const map=MAP_PRESETS.standard,hexes=[];
+ for(let q=0;q<map.columns;q+=2)for(let r=0;r<map.rows;r+=2)if(boardContains(map,{q,r}))hexes.push({q,r});
+ assert.ok(debrisModelPlan(map,[{type:'debris',hexes}]).length<=DEBRIS_BOARD_LIMIT);
+});
