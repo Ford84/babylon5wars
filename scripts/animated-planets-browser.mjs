@@ -22,6 +22,10 @@ try{
  assert.notDeepEqual(isolation.processed.back,isolation.baseline.back,'Earth occludes background');
  assert.deepEqual(isolation.processed.outside,[0,0,0,0],'transparent background retained');
  assert.deepEqual(isolation.restored,isolation.baseline,'ordinary render restored');assert.equal(isolation.error,0);assert.equal(isolation.mask,1);
+ const pair=await page.evaluate(()=>window.checkTwoPlanetPass());
+ assert.equal(pair.error,0);assert.equal(pair.mask,1);
+ for(const sample of pair.samples){assert.deepEqual(sample.both.ice,sample.iceOnly,'Theia lighting and colour independent of Earth pass');assert.ok(Math.max(...sample.both.ice.slice(0,3))>40,'Theia visible even on reverse orbit');assert.equal(sample.both.ice[3],255);}
+ assert.ok(Math.max(...pair.samples[0].both.earth.slice(0,3))>40,'Earth remains visible with both profiles');
  const quality=page.getByRole('combobox',{name:'Planet Graphics Quality'}),planet=page.getByRole('combobox',{name:'Planet',exact:true});
  assert.equal(await quality.inputValue(),'high');
  for(const model of Object.values(PLANET_MODELS)){
@@ -64,6 +68,15 @@ try{
    await page.screenshot({path:dir+'/'+id+'-'+q+'.png',timeout:120000});
   }
  }
+ // Real asset pair on opposing battlefield edges, switching every tier.
+ await page.getByRole('button',{name:'Both Planets'}).click();
+ for(const q of ['ultra','4k','high','standard']){
+  stage='opposite planets '+q;await quality.selectOption(q);
+  await page.waitForFunction(q=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainPlanetQuality===q&&d.terrainModelsLoaded==='2'&&d.terrainAnimatedPlanets==='2'&&d.earthFinalRender==='true'&&d.theiaFinalRender==='true';},q,{timeout:120000});
+  const state=await data();assert.equal(state.terrainModelsUnavailable,'0');assert.equal(state.terrainPlanetFallbacks,'0');
+  await page.screenshot({path:dir+'/opposite-planets-'+q+'.png',timeout:120000});
+ }
+ await page.getByRole('button',{name:'Single Planet'}).click();
  await planet.selectOption('planet-continental');
  stage='standard quality';await quality.selectOption('standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
@@ -82,7 +95,7 @@ try{
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
  assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors.filter(x=>/Shader Error|VALIDATE_STATUS|FRAMEBUFFER_INCOMPLETE|GL_INVALID_OPERATION/i.test(x)),[]);
- await writeFile(dir+'/results.json',JSON.stringify({results,isolation,standardPersisted:true,fallback:true,cacheReleased:true},null,2));
+ await writeFile(dir+'/results.json',JSON.stringify({results,isolation,pair,standardPersisted:true,fallback:true,cacheReleased:true},null,2));
  console.log('PASS all six high-resolution animated planets, persistent quality, standard fallback, and cleanup');
  }catch(error){
   const dataset=await page.locator('.map3d-viewport').evaluate(el=>({...el.dataset}),undefined,{timeout:2000}).catch(()=>null);

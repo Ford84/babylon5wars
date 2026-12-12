@@ -24,9 +24,33 @@ const PROFILE_MASK=(1<<EARTH_RENDER_LAYER)|(1<<THEIA_RENDER_LAYER);
 export function markPlanetRenderLayer(object,profile){const config=profiles.find(x=>x.name===profile);if(!config)throw Error('Unknown planet render profile');object.traverse(node=>node.layers.set(config.layer));}
 export function markEarthRenderLayer(object){markPlanetRenderLayer(object,'earth');}
 
+// Keep the original cloud and ground materials. These two named GLB
+// atmosphere materials contain many concentric shells; an alpha mask
+// and compounded opacity otherwise hide the continental texture.
+export function correctEarthAtmosphere(object){
+ const clones=new Map();
+ const corrected=original=>{
+  const opacity=original?.name==='Atmosphere.002'?0.20:original?.name==='Atmosphere_Inner_Glow.007'?0.10:null;
+  if(opacity===null)return original;
+  if(clones.has(original))return clones.get(original);
+  const material=original.clone();material.transparent=true;material.alphaTest=0;material.depthWrite=false;material.opacity=opacity;
+  material.onBeforeCompile=shader=>{
+   // normal and vViewPosition are the physical material's view-space
+   // normal and view vector. Orthographic maps use a constant view axis.
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
+    'float limb = pow(1.0 - clamp(abs(dot(normalize(normal), isOrthographic ? vec3(0.0,0.0,1.0) : normalize(vViewPosition))),0.0,1.0),2.5);\n diffuseColor.a *= mix(0.025,1.0,limb);\n #include <opaque_fragment>');
+  };
+  material.customProgramCacheKey=()=> 'earth-atmosphere-limb-v1';
+  clones.set(original,material);return material;
+ };
+ object.traverse(node=>{if(node.isMesh)node.material=Array.isArray(node.material)?node.material.map(corrected):corrected(node.material);});
+ return [...clones.values()];
+}
+
 export function createEarthRenderPass(renderer,scene,camera){
  const p=EARTH_RENDER_PROFILE;
  const suns=profiles.map(({layer,profile})=>{const colour=new THREE.Color().setRGB(profile.sunColour,profile.sunColour,profile.sunColour);const sun=new THREE.DirectionalLight(colour,profile.sunlight);sun.position.set(...profile.sunDirection);sun.layers.set(layer);scene.add(sun);return sun;});
+ const viewRotation=new THREE.Quaternion();
  const screen=new THREE.Scene(),screenCamera=new THREE.Camera(),geometry=new THREE.PlaneGeometry(2,2);
  const uniforms={
   image:{value:null},depthImage:{value:null},pixel:{value:new THREE.Vector2()},
@@ -110,8 +134,14 @@ export function createEarthRenderPass(renderer,scene,camera){
    // Render each profile in isolation into one reusable target, compositing
    // depth into the battlefield framebuffer before ordinary map objects.
    renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);renderer.clear(true,true,true);
+   camera.getWorldQuaternion(viewRotation);
    for(const config of active){
     const q=config.profile;
+    // Theia's captured key is almost along the preview camera's +Z
+    // axis. Keep that relative angle as the tactical camera orbits.
+    // A fixed world-space key can leave the whole visible globe dark.
+    // Earth retains its existing world-space day/night lighting.
+    if(config.name==='theia'){const sun=suns[profiles.indexOf(config)];sun.position.set(...q.sunDirection).applyQuaternion(viewRotation);}
     for(const key of ['exposure','saturation','bloom','sharpen','brightness','bloomRadius'])uniforms[key].value=q[key];
     uniforms.threshold.value=q.bloomThreshold;uniforms.filmicMode.value=q.filmic?1:0;uniforms.aberration.value=q.chromaticAberration;
     camera.layers.mask=1<<config.layer;renderer.setRenderTarget(target);renderer.setClearColor(0,0);
