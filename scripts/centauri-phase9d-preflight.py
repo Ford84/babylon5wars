@@ -123,44 +123,54 @@ def run(z,id,expected,out):
   label(layer,str(c["sensorStrength"]),298.7,424.8,9,"Engravers Gothic BT",centre=True)
   rect(layer,[370.3,214.5,498,297.1])
   if year>=2003:
-   restore([174,538,222,590]);restore([373,538,424,590])
+   restore([169,538,223,592]);restore([373,538,427,592])
    # Paired port and starboard beams flank the existing aft structure.
    # Maintain the printed shared arc for each pair; draw it once.
    for n,seqs,dx,dy,numpos,armpos in [
-    (6,[1370,1372,1373,1374,1375,1366,1391,*range(1393,1400)],-229.7,-145,(406,689.6),(430.95,717.3)),
-    (7,[1405,1407,1408,1409,1410,1366],-229.7,-150,(405.8,727.6),(430.95,717.3)),
-    (8,[1376,1378,1379,1380,1381,1364,1382,*range(1384,1391)],-79,-145,(483.8,689.6),(467.95,717.3)),
-    (9,[1411,1413,1414,1415,1416,1364],-79,-150,(483.8,727.6),(467.95,717.3))]:
-    # Lower pair armour circles have their own position 38 points down.
-    if n in (7,9):
-     seqs=seqs[:-1];g=sub(layer,"g",transform=f"translate({dx} {dy+38})");vectors(g,[1366 if n==7 else 1364])
-     g=sub(layer,"g",transform=f"translate({dx} {dy})");vectors(g,seqs);label(g,str(n),*numpos,11.25,"Omni Black");label(g,"2",armpos[0],armpos[1]+38,10,"Engravers Gothic BT",centre=True)
-     for b in systems["weapon_"+str(n)]["damageBoxes"]:b["rect"]=move(b["rect"],dx,dy)
-     moves.append(dict(mount=n,dx=dx,dy=dy,sourcePaths=seqs))
-    else:relocate(n,seqs,dx,dy,n,2,numpos,armpos)
+    (6,[1370,1372,1373,1374,1375,1366],-229.7,-145,(401,698),(430.95,717.3)),
+    (7,[1405,1407,1408,1409,1410,1420],-229.7,-150,(401,736),(430.95,754.05)),
+    (8,[1376,1378,1379,1380,1381,1364],-79,-145,(494,698),(467.95,717.3)),
+    (9,[1411,1413,1414,1415,1416,1418],-79,-150,(494,736),(467.95,754.05))]:
+    relocate(n,seqs,dx,dy,n,2,numpos,armpos)
+   # Reuse the single shared shaded arc per pair, moved outside the hull
+   # and clear of the two weapon numbers and armour circles.
+   for seqs,dx,dy in [([1391,*range(1393,1400)],-245,-145),([1382,*range(1384,1391)],-58,-145)]:
+    vectors(sub(layer,"g",transform=f"translate({dx} {dy})"),seqs)
   if year==2008:
    # Three assault laser icons and two forward particle beams. Exact cell
    # translations are determined by the selected original panel footprints.
-   restore([185,305,233,388]);restore([367,305,411,388]);restore([270,661,329,735])
-   restore([245,255,286,331]);restore([309,255,351,331])
+   restore([185,304,235,388]);restore([367,304,411,388]);restore([270,669,329,735])
+   restore([244,260,289,332]);restore([307,260,351,332])
    for n,seqs,dx,dy,numpos,armpos,armour in [
     (1,[1256,*range(1258,1270),1296,1308,*range(1310,1317)],-304,-290,(497.9,610),(516,666.8),4),
     (2,[1242,*range(1244,1256),1293,1299,*range(1301,1308)],-198,-290,(584.9,610),(578,666.8),4),
-    (3,[d["seqno"] for d in draw if fitz.Rect(526,656,565,727).contains(d["rect"]) and d["rect"].get_area()>.01],-249,10,(528.9,680),(547,690.5),3),
+    (3,[1270,*range(1272,1284)],-248.7,40.3,(522,659),(547,690.5),3),
     (4,[1341,1343,1344,1345,1346,23,1330,*range(1332,1339)],-254.5,-437,(505,731),(526.95,754.5),2),
     (5,[1351,1353,1354,1355,1356,1347,1321,*range(1323,1330)],-250,-437,(585,731),(567.15,754.5),2)]:
     # Filter nonexistent text sequence IDs; drawings are the authoritative
     # source for component outlines and cell borders.
-    relocate(n,[a for a in seqs if a in paths],dx,dy,n,armour,numpos,armpos)
+    if n==3:
+     g=sub(layer,'g',transform=f'translate({dx} {dy})');vectors(g,seqs)
+     for b in systems['weapon_3']['damageBoxes']:b['rect']=move(b['rect'],dx,dy)
+     moves.append(dict(mount=3,dx=dx,dy=dy,sourcePaths=seqs))
+     vectors(sub(layer,'g',transform='translate(-229 11.6)'),[21]);label(layer,'3',318,701,10,'Engravers Gothic BT',centre=True)
+     vectors(sub(layer,'g',transform='translate(-266.8 49.5)'),[1284,*range(1286,1293)])
+     label(layer,'3',274.5,700,11.25,'Omni Black')
+    else:relocate(n,[a for a in seqs if a in paths],dx,dy,n,armour,numpos,armpos)
   rect(layer,[401.5,626,496.5,762.6]);rect(layer,[496.8,526.5,596,763])
+  if year==1970:rect(layer,[509,196,597,314])
+  elif year==2003:rect(layer,[509,255,597,314])
+  elif year==2008:rect(layer,[509,80,597,197])
  else:
   for x,y in [(266.75,395.1),(321.65,395.1)]:fill_circle(x,y,4 if year==2008 else 3)
   fill_circle(194.1,527.75,6 if year==2008 else 5)
   rect(layer,[396.5,222,498.5,271])
   if refit:
    restore([267,166,316,248])
-   relocate(1,[506,509,511,512,513],-250,-496,1,4,(528,687.7),(544.05,746.2))
+   relocate(1,[506,509,511,512,513],-250,-503.5,1,4,(528,687.7),(544.05,746.2))
   rect(layer,[495.5,629.5,592.7,755.5])
+  if refit:rect(layer,[508,89.7,591.1,145.6])
+  else:rect(layer,[508,202.2,591.1,259])
  # Keep only three actual hit charts, with side thrust on primary.
  for s in systems.values():
   s.pop("sourceGroups",None);s["verified"]=True
