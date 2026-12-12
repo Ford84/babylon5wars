@@ -2,7 +2,7 @@ name: Phase 9A canonical registration (one-time)
 on:
   push:
     branches: [centauri/phase9a-registration]
-    paths: ['.github/workflows/centauri-phase9a-registration.yml']
+    paths: ['.github/workflows/centauri-phase9a-registration.yml', 'tests/centauri-phase9a-registration.test.mjs']
 permissions:
   contents: write
   actions: read
