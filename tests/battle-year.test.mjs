@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {availableInBattleYear,validateBattleYear,dateFleetEntry,validateFleetBattleYear,DEFAULT_BATTLE_YEAR} from '../shared/battle-year.mjs';
+import {availableInBattleYear,fleetHullAvailableInYear,validateBattleYear,dateFleetEntry,validateFleetBattleYear,DEFAULT_BATTLE_YEAR} from '../shared/battle-year.mjs';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
 import {validateFleet} from '../shared/fleet-setup.mjs';
@@ -31,4 +31,12 @@ test('fleet validation rejects future ships and fighters even with client-crafte
  assert.equal(validateFleetBattleYear([{catalogId:optine+'-2005'}],2100,lookup),true);
  const members=[{user_id:'a'},{user_id:'b'}],entries=members.map((m,i)=>({ownerId:m.user_id,catalogId:optine+'-2005',q:i+1,r:3,facing:0,speed:0,fighterFlights:{}}));
  assert.throws(()=>validateFleet(entries,members,'standard','free',{battleYear:2258}),/not available/);
+});
+
+test('undated source-reviewed Planet-Killer remains selectable in a dated battle; scenario-only admission is separate',()=>{
+ const id='vorlon-planet-killer-v2-2e-sf',h=getBuiltinShip(id);
+ assert.ok(h?.selectable&&h.automaticCombatReady&&h.scenarioOnly);
+ assert.equal(h.serviceYear,null);
+ assert.equal(fleetHullAvailableInYear(h,2258,fighterLookup),true);
+ assert.equal(validateFleetBattleYear([{catalogId:id}],2258,lookup),true);
 });

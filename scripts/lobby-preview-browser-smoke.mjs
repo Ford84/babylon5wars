@@ -23,6 +23,8 @@ try{
  const mapSaved=page.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
  await page.getByLabel('Map Size',{exact:true}).selectOption('standard');
  assert.equal((await mapSaved).status(),200);
+ // Wait for the server-confirmed setup revision before interacting with the remounted fleet form.
+ await page.waitForFunction(()=>{const map=document.querySelector('select[aria-label="Map Size"]');return map?.value==='standard'&&!map.disabled;});
 
  assert.equal(await page.getByLabel(/Optional Local STL/i).count(),0);
  const fleet=page.locator('section.panel').filter({has:heading('Fleet Selection And Deployment')});

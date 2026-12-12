@@ -78,6 +78,8 @@ try{
  const mapSaved=host.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
  await host.getByLabel('Map Size',{exact:true}).selectOption('standard');
  assert.equal((await mapSaved).status(),200);
+ // Wait for the server-confirmed setup revision before interacting with the remounted fleet form.
+ await host.waitForFunction(()=>{const map=document.querySelector('select[aria-label="Map Size"]');return map?.value==='standard'&&!map.disabled;});
 
   await button(host,'Create Invitation').click();const invitation=host.getByLabel('Single-Use Invitation Code');await invitation.waitFor();
   await guest.getByLabel('Invitation Code').fill(await invitation.inputValue());await button(guest,'Join Battle').click();await button(guest,'Load Selected Battle').waitFor();await button(guest,'Load Selected Battle').click();
