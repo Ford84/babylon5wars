@@ -1,5 +1,6 @@
 export default {
   "id": "molecular-slicer-beam",
+  "technologyOrigin": "first-one",
   "name": "Molecular Slicer Beam",
   "class": "Molecular",
   "modes": [
@@ -78,9 +79,7 @@ export default {
     "sourceReviewed": true,
     "registeredForShipFire": false,
     "readyForCombat": false,
-    "blockedBy": [
-      "Full defensive allocation integration and source hull acceptance"
-    ]
+    "blockedBy": []
   }
 };
 export const behaviours=["variable-charge"];

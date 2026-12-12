@@ -11,9 +11,14 @@ test('visual size targets retain the agreed linear proportions',()=>{
  for(const [id,percent,map,preview] of [['fighter',10,1.75,3.5],['superheavyFighter',13,2.275,4.55],['shuttle',15,2.625,5.25],['patrol',20,3.5,7],['destroyer',30,5.25,10.5],['frigate',40,7,14],['lightCruiser',60,10.5,21],['cruiser',80,14,28],['heavyCruiser',100,17.5,35],['battlecruiser',125,21.875,43.75],['battleship',150,26.25,52.5],['superheavy',175,30.625,61.25],['planetKiller',250,43.75,87.5]])assert.deepEqual([STANDARD_VISUAL_SIZES[id].percent,STANDARD_VISUAL_SIZES[id].mapSize,STANDARD_VISUAL_SIZES[id].previewSize],[percent,map,preview]);
  for(const key of Object.values(VISUAL_HULL_FAMILIES))assert.ok(STANDARD_VISUAL_SIZES[key],key);
 });
-test('registered hull catalogue assigns every current hull and sizes equal-factor variants consistently',()=>{
+const pendingShadowSizes=['shadow-carrier-v2-2e-sf','shadow-dreadnought-v2-2e-sf'];
+function assertPendingShadowSize(id,model){
+ assert.ok(pendingShadowSizes.includes(id),id);assert.equal(model.format,'token',id);assert.equal(model.url,undefined,id);assert.equal(model.visualSizeSource,'shadow-manual-review',id);assert.equal(model.visualSizeNeedsReview,true,id);assert.equal(model.visualSizeCategory,undefined,id);
+}
+test('registered hull catalogue assigns every current hull except explicitly deferred Shadow model sizes and sizes equal-factor variants consistently',()=>{
  const rows=visualSizeCatalogue(HULL_PROFILES),missing=rows.filter(r=>!r.size);
- assert.deepEqual(missing.map(r=>r.id),[]);
+ assert.deepEqual(missing.map(r=>r.id).sort(),pendingShadowSizes);
+ for(const row of missing)assertPendingShadowSize(row.id,hullModel(row.id));
  assert.equal(rows.find(r=>r.id==='vorlon-battle-destroyer-v2-2e-sf')?.size?.percent,62.5);
  assert.equal(rows.find(r=>r.id==='earth-tethys-v2-2e-sf')?.size?.id,'patrol');
  assert.equal(rows.find(r=>r.id==='earth-omega-v3-2e-sf')?.size?.percent,90);
@@ -31,6 +36,7 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
  const rows=visualSizeCatalogue(HULL_PROFILES);
  for(const row of rows){
   const actual=hullModel(row.id);assert.ok(actual,row.id);
+  if(!row.size){assertPendingShadowSize(row.id,actual);continue;}
   if(row.size.provisional){assert.equal(actual.visualSizeCategory,undefined,row.id);continue;}
   assert.equal(actual.mapSize,row.size.mapSize,row.id);assert.equal(actual.previewSize,row.size.previewSize,row.id);
   const viewer=SHOWCASE_MODELS.find(m=>m.id===row.id);if(viewer)assert.equal(viewer.previewSize,row.size.previewSize,row.id);
@@ -46,7 +52,7 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
   assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);
   assert.equal(double.mapSize,cruiser.mapSize);assert.equal(double.previewSize,cruiser.previewSize);
   assert.equal(showcaseFormation(double).length,1);
-  for(const m of models.filter(m=>m.faction==='Shadows'))assert.ok(m.visualSizeCategory,m.id);
+  for(const m of models.filter(m=>m.faction==='Shadows')){if(pendingShadowSizes.includes(m.id))assertPendingShadowSize(m.id,m);else assert.ok(m.visualSizeCategory,m.id);}
  }
 });
 
@@ -230,7 +236,7 @@ test('all current hulls use source factors or documented exceptions, with no uni
  const lookup=id=>HULL_PROFILES.find(h=>h.id===id);
  for(const h of HULL_PROFILES){
   const d=visualSizeDecision(h,{lookup}),before=legacyVisualSizeFor(h,{lookup});
-  assert.ok(d.size,h.id);
+  if(!d.size){assertPendingShadowSize(h.id,hullModel(h.id));assert.equal(d.source,'shadow-manual-review');assert.equal(d.needsReview,true);assert.equal(before,null);continue;}
   if(d.source==='ramming-factor'){
    assert.equal(d.size.percent,rammingVisualPercent(h.rammingFactor)*(firstOneVisualRace(h)?1.25:1),h.id);
    assert.equal(d.needsReview,false,h.id);

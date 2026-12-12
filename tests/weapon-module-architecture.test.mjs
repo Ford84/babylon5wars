@@ -16,9 +16,9 @@ test('individual definition modules have unique IDs and preserve catalogue data'
 });
 test('all imported hulls resolve weapon installations at runtime without stored stats',()=>{
  for(const [i,h] of IMPORTED_SHIP_SOURCES.entries())for(const [j,w] of h.weapons.entries()){
-  assert.deepEqual(Object.keys(w).sort(),['id','mounts']);assert.deepEqual(IMPORTED_SHIPS[i].weapons[j],{...weaponRecord(w.id),mounts:w.mounts});
+  assert.deepEqual(Object.keys(w).sort(),(w.technologyOrigin?['id','mounts','technologyOrigin']:['id','mounts']));assert.deepEqual(IMPORTED_SHIPS[i].weapons[j],{...weaponRecord(w.id),mounts:w.mounts,...(w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{})});
  }
- const generated=serializeImportedShipIndex(IMPORTED_SHIP_MODULE_PATHS);assert.ok(generated.includes('shipWeapon(w.id,w.mounts)'));assert.ok(!generated.includes('"damageDice"'));
+ const generated=serializeImportedShipIndex(IMPORTED_SHIP_MODULE_PATHS);assert.ok(generated.includes('shipWeapon(w.id,w.mounts,'));assert.ok(!generated.includes('"damageDice"'));
  for(const hull of IMPORTED_SHIPS){const module=serializeImportedShipRecord(hull);assert.ok(module.files.every(f=>!f.content.includes('"damageDice"')),hull.id);}
 });
 test('ballistic and armed shuttle projections use the same weapon statistics',()=>{
