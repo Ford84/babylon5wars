@@ -7,14 +7,13 @@ import {unreliableTurnEffects,offensiveMisfire} from '../shared/unreliable-syste
 import {criticalChecksForShip} from '../shared/ship-condition.mjs';
 const ids=candidates.map(h=>h.id),registered=ids.filter(id=>getBuiltinShip(id)?.selectable);
 test('Phase 9E registration is atomic and exact',()=>{
- assert.ok(registered.length===0||registered.length===3);
- if(process.env.PHASE9E_REQUIRE_REGISTERED==='1')assert.equal(registered.length,3);
- for(const h of candidates){if(!registered.includes(h.id))continue;const live=getBuiltinShip(h.id);
+ assert.equal(registered.length,3);
+ for(const h of candidates){const live=getBuiltinShip(h.id);
   assert.equal(live.automaticCombatReady,true);assert.equal(live.source.sha256,h.source.sha256);assert.equal(live.combatPoints,h.combatPoints);assert.deepEqual(live.traits,h.traitsPrinted);assert.equal(live.serviceYear,h.serviceYear);assert.equal(live.scs.systems.reduce((n,x)=>n+x.boxes,0),h.shipBoxes);assert.equal(live.smallCraftDamageTracks.ordinaryShuttles.flat().length,h.shuttleBoxes);assert.equal(live.hangar.shuttleThrust,4);assert.equal(live.hangar.shuttleDamageBoxes,10);assert.deepEqual(live.hangar.shuttleDefence,[8,10]);assert.equal(live.hangarRate,h.hangarRateCandidate);
   assert.deepEqual(Object.fromEntries(live.weapons.map(x=>[x.id,x.mounts])),h.weaponCounts);
  }
 });
-test('actual registered upgraded ships apply only their printed malfunction traits on setup',{skip:registered.length===0},()=>{
+test('actual registered upgraded ships apply only their printed malfunction traits on setup',()=>{
  for(const [i,h] of candidates.entries()){
   const hull=hullProfile(h.id),opponent='centauri-vorchan-v3-2e-sf',calls=[];
   const row=(id,owner,lib,q,r,facing)=>({id,owner_id:owner,label:hullProfile(lib).name,q,r,facing,speed:0,private_state:{trial:{libraryId:lib,shipDataRevision:hullProfile(lib).dataRevision,fighterFlights:{}}}});
