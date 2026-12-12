@@ -1,0 +1,51 @@
+name: Import verified planet texture tiers for PR 308
+on:
+  push:
+    branches: ['asset-import/planet-tiers-pr308']
+    paths: ['.github/workflows/import-planet-tiers-pr308.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: earth-final-render-profile
+          fetch-depth: 1
+      - name: Download archive and verify every GLB before copying
+        run: |
+          set -euo pipefail
+          curl --fail --location --proto '=https' --max-time 180 'https://www.dropbox.com/scl/fi/0arjoa6zaqkzkj60ds636/planet_texture_tiers_native.zip?rlkey=9uqlg0aywdnh9g4ayuxsficyy&dl=1' -o "$RUNNER_TEMP/planet-tiers.zip"
+          python3 - <<'PY'
+          import pathlib, zipfile, hashlib, struct, json, os
+          folder=pathlib.Path('public/models/terrain/high')
+          manifest=json.loads((folder/'planet-tiers-manifest.json').read_text())
+          assert len(manifest)==6
+          validated={}
+          with zipfile.ZipFile(pathlib.Path(os.environ['RUNNER_TEMP'])/'planet-tiers.zip') as z:
+              for name,row in manifest.items():
+                  matches=[i for i in z.infolist() if not i.is_dir() and pathlib.PurePosixPath(i.filename).name==name]
+                  assert len(matches)==1, (name,'missing or duplicate')
+                  assert matches[0].file_size==row['bytes']<25*1024*1024, (name,'size mismatch',matches[0].file_size,row['bytes'])
+                  data=z.read(matches[0])
+                  assert hashlib.sha256(data).hexdigest()==row['sha256'], (name,'SHA256 mismatch')
+                  assert struct.unpack_from('<4sII',data)==(b'glTF',2,len(data)), (name,'GLB header')
+                  n=struct.unpack_from('<I',data,12)[0]
+                  j=json.loads(data[20:20+n])
+                  assert j['meshes'] and j['animations'], (name,'mesh or animation missing')
+                  validated[name]=data
+                  print(name,len(data),'bytes; SHA256 and GLB verified;',len(j['meshes']),'meshes;',sum(len(a['channels']) for a in j['animations']),'animation channels')
+          for name,data in validated.items():
+              (folder/name).write_bytes(data)
+          PY
+      - name: Commit only the six verified planet assets
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- public/models/terrain/high/earth_1k.glb public/models/terrain/high/earth_2k.glb public/models/terrain/high/earth_4k.glb public/models/terrain/high/theia_prime_g_1k.glb public/models/terrain/high/theia_prime_g_2k.glb public/models/terrain/high/theia_prime_g_4k.glb
+          git diff --cached --stat
+          git commit -m 'Import six verified Earth and Theia texture tier GLBs'
+          git push origin HEAD:refs/heads/earth-final-render-profile
