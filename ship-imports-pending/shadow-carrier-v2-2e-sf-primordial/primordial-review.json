@@ -9,13 +9,252 @@
     "page": 1
   },
   "ruleSource": "Wars of the Ancients printed pp57–58 (PDF pp58–59)",
-  "status": "draft-not-registered",
+  "status": "artwork-reconstructed-review-pending",
   "weaponPowerIncrease": 4,
   "baseExtraPower": 3,
-  "interpretation": "Preserve printed reactor capacity, damage geometry and mount arcs for review; extraPower is inherited, not a verified revised power budget. No inferred reactor change.",
+  "interpretation": "Conservative provisional interpretation of WotA pp57–58 and 2E power rules: preserve existing reactor output and subtract upgraded weapon demand from printed surplus. No reactor damage-track change.",
   "remaining": [
-    "Reconstruct dedicated live and schematic SVGs, including revised title, service label, points, initiative, replacement weapon card and power",
-    "Review power balance and exact derived profile admission; retain limited deployment family where applicable",
-    "Run ordinary source-reviewed importer and focused acceptance; no activation before review"
-  ]
+    "Inspect actual live and static renders for clipping, typography, legacy slicer icon interpretation and geometry alignment",
+    "Implement and review exact derived profile admission, shared limited deployment and importer registration",
+    "Run focused and consolidated acceptance"
+  ],
+  "power": {
+    "baseExtraPower": 3,
+    "additionalWeaponDemand": 4,
+    "extraPower": -1
+  },
+  "artwork": {
+    "textElements": 136,
+    "originalGlyphPositionsRetainedOutsideChangedLines": true,
+    "fonts": {
+      "Engravers Gothic BT": 30,
+      "Badloc ICG": 2,
+      "City": 78,
+      "OCR-A BT": 3,
+      "Omni Black": 22,
+      "City Medium Italic": 1
+    },
+    "changes": [
+      {
+        "index": 9,
+        "from": "Shadow Carrier",
+        "to": "Shadow Carrier Primordial",
+        "font": "Badloc ICG",
+        "size": 32,
+        "x": 218.25,
+        "y": -733.5,
+        "width": 226.517
+      },
+      {
+        "index": 18,
+        "from": "In Service: Ancient",
+        "to": "In Service: Primordial",
+        "font": "City",
+        "size": 9,
+        "x": 216,
+        "y": -693.25,
+        "width": 77.049
+      },
+      {
+        "index": 19,
+        "from": "Point Value: 3000",
+        "to": "Point Value: 3600",
+        "font": "City",
+        "size": 9,
+        "x": 216,
+        "y": -683.25,
+        "width": 63.945
+      },
+      {
+        "index": 32,
+        "from": "Extra Power: +3",
+        "to": "Power Shortage: 1",
+        "font": "City",
+        "size": 9,
+        "x": 405,
+        "y": -673.25,
+        "width": 65.241
+      },
+      {
+        "index": 33,
+        "from": "Initiative Bonus: +2",
+        "to": "Initiative Bonus: +3",
+        "font": "City",
+        "size": 9,
+        "x": 405,
+        "y": -663.25,
+        "width": 70.308
+      },
+      {
+        "index": 53,
+        "from": "Slicer Beam",
+        "to": "Heavy Slicer",
+        "font": "City",
+        "size": 7.593,
+        "x": 40.5,
+        "y": -26.9998,
+        "width": 37.16
+      },
+      {
+        "index": 78,
+        "from": "12",
+        "to": "16",
+        "font": "Engravers Gothic BT",
+        "size": 6,
+        "x": 582.1225,
+        "y": -655.0122,
+        "width": 8.004
+      },
+      {
+        "index": 79,
+        "from": "Molecular Slicer Beam",
+        "to": "Heavy Molecular",
+        "font": "City",
+        "size": 9,
+        "x": 510.1871,
+        "y": -706.4998,
+        "width": 58.851
+      },
+      {
+        "index": 80,
+        "from": "Class: Molecular",
+        "to": "Slicer Beam",
+        "font": "City",
+        "size": 8,
+        "x": 510.1871,
+        "y": -699.7498,
+        "width": 37.824
+      },
+      {
+        "index": 81,
+        "from": "Mode: Raking (15)",
+        "to": "Class: Molecular",
+        "font": "City",
+        "size": 6.75,
+        "x": 510.1871,
+        "y": -692.9998,
+        "width": 43.45
+      },
+      {
+        "index": 82,
+        "from": "Dmg, 1 Turn: 8d10+12",
+        "to": "1T: 8d10+12",
+        "font": "City",
+        "size": 6.75,
+        "x": 510.1871,
+        "y": -686.2498,
+        "width": 36.578
+      },
+      {
+        "index": 83,
+        "from": "Dmg, 2 Turns: 12d10+24",
+        "to": "2T: 16d10+24",
+        "font": "City",
+        "size": 6.75,
+        "x": 510.1871,
+        "y": -679.4998,
+        "width": 40.237
+      },
+      {
+        "index": 84,
+        "from": "Dmg, 3 Turns: 16d10+36",
+        "to": "1-2T: Raking (15) / Piercing",
+        "font": "City",
+        "size": 5.875,
+        "x": 510.1871,
+        "y": -672.7498,
+        "width": 64.989
+      },
+      {
+        "index": 85,
+        "from": "Range Penalty: -1 per 3 hexes",
+        "to": "3T: 24d10+36",
+        "font": "City",
+        "size": 6.75,
+        "x": 510.1871,
+        "y": -665.9998,
+        "width": 40.237
+      },
+      {
+        "index": 86,
+        "from": "Fire Control: +8/+6/+4",
+        "to": "3T: Piercing (Standard)",
+        "font": "City",
+        "size": 6.75,
+        "x": 510.1871,
+        "y": -659.2498,
+        "width": 60.743
+      },
+      {
+        "index": 87,
+        "from": "Intercept Rating: n/a",
+        "to": "FC 1-2T: +8/+6/+4",
+        "font": "City",
+        "size": 6.75,
+        "x": 510.1871,
+        "y": -652.4998,
+        "width": 54.014
+      },
+      {
+        "index": 88,
+        "from": "Rate of Fire: 1 per turn",
+        "to": "FC 3T: +4/+2/+0",
+        "font": "City",
+        "size": 6.75,
+        "x": 510.1871,
+        "y": -645.7498,
+        "width": 48.107
+      },
+      {
+        "index": 89,
+        "from": "Special: Ignores armor. Can",
+        "to": "Range: -1 per 3 hexes",
+        "font": "City",
+        "size": 6.75,
+        "x": 510.1871,
+        "y": -638.9998,
+        "width": 58.63
+      },
+      {
+        "index": 90,
+        "from": "be divided into multiple",
+        "to": "RoF: 1/turn. Split fire.",
+        "font": "City",
+        "size": 6.75,
+        "x": 510.1871,
+        "y": -632.2498,
+        "width": 57.787
+      },
+      {
+        "index": 91,
+        "from": "attacks on different targets.",
+        "to": "Ignores armor. Defensive fire.",
+        "font": "City",
+        "size": 5.593,
+        "x": 510.1871,
+        "y": -625.4998,
+        "width": 64.996
+      },
+      {
+        "index": 92,
+        "from": "Non-interceptable.",
+        "to": "Non-interceptable.",
+        "font": "City",
+        "size": 6.75,
+        "x": 510.1871,
+        "y": -618.7498,
+        "width": 48.215
+      },
+      {
+        "index": 126,
+        "from": " 13: Slicer Beam",
+        "to": " 13: Heavy Slicer",
+        "font": "City",
+        "size": 6.75,
+        "x": 20.2501,
+        "y": -614.8125,
+        "width": 45.556
+      }
+    ]
+  }
 }

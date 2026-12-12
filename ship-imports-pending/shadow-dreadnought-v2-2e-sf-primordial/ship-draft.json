@@ -24,7 +24,7 @@
   ],
   "jumpDelay": 8,
   "engineEfficiency": null,
-  "extraPower": 0,
+  "extraPower": -8,
   "sensorStrength": 14,
   "defence": {
     "forward": 18,
@@ -4144,15 +4144,16 @@
     "Atmospheric Capable",
     "Bio-Drive System",
     "Limited Deployment (33%)",
-    "Primordial: first pilot hit ignored; pain per 20 damage or destroyed tendril capacity; telepathic immunity except Triad, Mindriders and Lorien."
+    "Primordial: first pilot hit ignored; pain per 20 damage or destroyed tendril capacity; telepathic immunity except Triad, Mindriders and Lorien.",
+    "Derived power interpretation: original output unchanged; weapon replacement consumes 8 additional power."
   ],
   "verification": {
     "sourceReviewed": false,
     "readyForCombat": false,
     "activationBlocked": [
-      "Derived SCS artwork and source review outstanding",
-      "Reactor balance interpretation outstanding",
-      "Exact source-specific activation and heavy slicer admission outstanding"
+      "Independent visual comparison of changed card and retained physical icons outstanding",
+      "Exact derived source admission and ordinary importer outstanding",
+      "Integrated combat and browser checks outstanding"
     ]
   },
   "modelUrl": "/models/ships/shadow-cruiser.glb.gz",
@@ -4192,5 +4193,7 @@
     ]
   },
   "historicalRefitOf": "shadow-dreadnought-v2-2e-sf",
-  "completeForAutomaticCombat": false
+  "completeForAutomaticCombat": false,
+  "scsImage": "/images/shadow-dreadnought-v2-2e-sf-primordial-v1-schematic.svg",
+  "limitedDeploymentFamily": "shadow-dreadnought-v2-2e-sf"
 }
