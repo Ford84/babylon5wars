@@ -1,0 +1,37 @@
+// Tactical policy only. Authoritative Fighter Bomb commands still validate every order.
+import {physicalMountArc} from './weapon-targeting.mjs';
+import {hexDistance} from './phases.mjs';
+import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
+const enemies=o=>[...(o.enemies??[]).filter(e=>e.ownerId&&e.ownerId!==o.actorId&&!e.contactOnly&&!e.destroyed&&!e.withdrawn),...(o.enemyFighters??[]).filter(e=>e.owner_id!==o.actorId&&!e.contactOnly&&e.status==='deployed')].filter(e=>Number.isInteger(e.q)&&Number.isInteger(e.r));
+// Search is bounded by the printed 10-hex arc, not map size. No hidden contacts.
+export function aiShadowBombFire(o,baseline,options,preferredTargetId,{validateOrder=()=>true}={}){
+ const u=o.ownShip;
+ if(!u||u.owner_id!==o.actorId||!options?.ready||!options.maximum||options.shipId!==u.id)return baseline;
+ const targets=enemies(o).sort((a,b)=>Number(b.id===preferredTargetId)-Number(a.id===preferredTargetId)||hexDistance(u,a)-hexDistance(u,b)||a.id.localeCompare(b.id));
+ if(!targets.length)return baseline;
+ const target=targets[0],map=MAP_PRESETS[o.mapPreset]??MAP_PRESETS.standard,radius=Math.min(10,options.range),candidates=[];
+ for(let dq=-radius;dq<=radius;dq++)for(let dr=-radius;dr<=radius;dr++){
+  const p={q:u.q+dq,r:u.r+dr},distance=hexDistance(u,p);
+  if(distance<1||distance>radius||!boardContains(map,p)||!physicalMountArc({shooter:u,target:p,arc:options.arc}).allowed)continue;
+  const remaining=hexDistance(p,target);
+  if(remaining>=hexDistance(u,target))continue;
+  candidates.push({...p,remaining,distance});
+ }
+ candidates.sort((a,b)=>a.remaining-b.remaining||a.distance-b.distance||a.q-b.q||a.r-b.r);
+ for(const {q,r} of candidates){const order={q,r,count:options.maximum};if(validateOrder(order))return {...baseline,fire:{...baseline.fire,fighterBomb:order}};}
+ return baseline;
+}
+// Reabsorb only eligible linked fighters; avoid provisional overflow and leave
+// healthy fighters fighting unless there is no identified enemy remaining.
+export function aiShadowRecovery(o,baseline,options){
+ const hasEnemy=enemies(o).length>0,remaining=new Map(),orders=[];
+ for(const v of options??[])for(const d of v.devices??[])remaining.set(d.systemId,d.capacity);
+ for(const v of [...(options??[])].sort((a,b)=>b.transfer-a.transfer||a.id.localeCompare(b.id))){
+  if(hasEnemy&&v.transfer<5)continue;
+  if(!v.transfer){orders.push({id:v.id,device:null});continue;}
+  const device=(v.devices??[]).filter(d=>(remaining.get(d.systemId)??0)>=v.transfer).sort((a,b)=>remaining.get(b.systemId)-remaining.get(a.systemId)||a.systemId.localeCompare(b.systemId))[0];
+  if(!device)continue;
+  remaining.set(device.systemId,remaining.get(device.systemId)-v.transfer);orders.push({id:v.id,device:device.systemId});
+ }
+ return orders.length?{...baseline,shadowRecover:orders}:baseline;
+}

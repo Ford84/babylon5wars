@@ -1,3 +1,5 @@
+import {aiShadowBombFire,aiShadowRecovery} from './battle-ai-shadow.mjs';
+import {shadowBombLaunchOptions,validateShadowBombOrder,shadowRecoveryOptions} from './shadow-fighter-bomb-battle.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
 import {hexDistance} from './phases.mjs';
@@ -151,7 +153,8 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
     targetShipId=ship.id;const observation=aiObservation(s,id,ship,command.type);decision=decideBasicAI(observation);
     command=decision.command??command;
     if(command.type==='power')command=aiVorlonPower(observation,command);
-    if(command.type==='hangar')command=aiHangarCommand(ship,hangarOptions(s,ship),command,!!decision.targetId||observation.enemyFighters.length>0,{ownFlights:(s.fighterFlights??[]).filter(f=>f.owner_id===id),validateTransfer:orders=>{try{const copy=structuredClone(s);applyHangar(copy,copy.ships.find(x=>x.id===ship.id),orders);return true;}catch(e){if(e instanceof RangeError)return false;throw e;}}});
+    if(command.type==='hangar'&&hullProfile(trial(ship).libraryId)?.shadow?.fighterBomb)command=aiShadowRecovery(observation,command,shadowRecoveryOptions(s,ship));
+     else if(command.type==='hangar')command=aiHangarCommand(ship,hangarOptions(s,ship),command,!!decision.targetId||observation.enemyFighters.length>0,{ownFlights:(s.fighterFlights??[]).filter(f=>f.owner_id===id),validateTransfer:orders=>{try{const copy=structuredClone(s);applyHangar(copy,copy.ships.find(x=>x.id===ship.id),orders);return true;}catch(e){if(e instanceof RangeError)return false;throw e;}}});
     if(command.type==='ew')command=aiEWCommand(observation,command,decision.targetId);
     if(s.phase==='movement'&&['move','movement-done'].includes(command.type)&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)){
      const navigation=aiNavigationCommand(observation,command,decision.targetId);
@@ -164,6 +167,8 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      const validateShot=shot=>{try{validateFireDeclaration({playerId:id,ships:units,fire:{shots:[shot]},turn:s.turn,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,blockingHexes:terrainBlockingHexes(s.scenario)});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
      const validateOrders=orders=>{try{prepareModernFire({ship:units.find(x=>x.id===ship.id),ships:units,trial:trial(ship),turn:s.turn,orders,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
      command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot,validateOrders});
+      const bomb=shadowBombLaunchOptions(s,ship);
+      if(bomb?.ready)command=aiShadowBombFire(observation,command,bomb,decision.targetId,{validateOrder:order=>{try{validateShadowBombOrder(s,ship,order);return true;}catch(e){if(e instanceof RangeError)return false;throw e;}}});
     }
    }else if(!decision)decision={command:null,reason:'required-passive-action'};
   }

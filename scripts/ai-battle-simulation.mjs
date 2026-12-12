@@ -11,6 +11,8 @@ import {preferredEngagementRange} from '../shared/battle-ai-speed.mjs';
 import {MAP_PRESETS,boardContains} from '../shared/battle-setup.mjs';
 
 const V='centauri-vorchan-v3-2e-sf',P='centauri-primus-v3-2e-sf',L='vorlon-light-cruiser-v2-2e-sf';
+const SHADOW_FIGHTER='shadow-medium-fighter-v2-2e-sf';
+const SHADOW=id=>'shadow-'+id+'-v2-2e-sf';
 const owners=['red','blue'];
 const players=owners.map(user_id=>({user_id,role:'player'}));
 const row=(id,owner_id,q,r,facing,speed=0,libraryId=V,extra={})=>{
@@ -33,6 +35,11 @@ export const SCENARIOS=Object.freeze({
  'mixed-fleet':{rows:()=>[...pair({redHull:P}),row('r2','red',5,18,1),row('b2','blue',14,18,4,0,P)],operations:true,turns:12},
  'carrier':{rows:()=>pair({redQ:5,blueQ:30,redHull:P,redExtra:{fighterFlights:{'centauri-sentri-v3-2e-sf':1}}}),operations:true,map:'outer',turns:8},
  'vorlon':{rows:()=>pair({redHull:L}),operations:true,turns:8},
+ 'shadow-cruiser':{rows:()=>pair({redQ:7,blueQ:11,redHull:SHADOW('cruiser'),redExtra:{fighterFlights:{[SHADOW_FIGHTER]:6}}}),operations:true,turns:3},
+ 'shadow-carrier':{rows:()=>pair({redQ:7,blueQ:11,redHull:SHADOW('carrier'),blueHull:P,redExtra:{fighterFlights:{[SHADOW_FIGHTER]:24}}}),operations:true,turns:3},
+ 'shadow-dreadnought':{rows:()=>pair({redQ:7,blueQ:11,redHull:SHADOW('dreadnought'),blueHull:L,redExtra:{fighterFlights:{[SHADOW_FIGHTER]:12}}}),operations:true,turns:3},
+ 'shadow-mixed-fleet':{rows:()=>[...pair({redQ:6,blueQ:12,redHull:SHADOW('cruiser'),blueHull:L,redExtra:{fighterFlights:{[SHADOW_FIGHTER]:3}}}),row('r2','red',6,18,1,0,SHADOW('carrier'),{fighterFlights:{[SHADOW_FIGHTER]:7}}),row('r3','red',6,21,1,0,SHADOW('dreadnought'),{fighterFlights:{[SHADOW_FIGHTER]:2}}),row('r4','red',6,12,1,0,SHADOW('destroyer')),row('r5','red',6,9,1,0,SHADOW('scout')),row('b2','blue',12,18,4,0,P),row('b3','blue',12,21,4,0,'centauri-octurion-v2-2e-sf')],operations:true,turns:3},
+ 'shadow-destroyer-screen':{rows:()=>[...pair({redQ:7,blueQ:11,redHull:'shadow-strike-destroyer-v4-2e-v4',blueHull:SHADOW('destroyer')}),row('r2','red',7,18,1,0,'shadow-patrol-cruiser-v1-2e-wa')],operations:true,turns:3},
  'large-fleet':{rows:()=>fleet(17),operations:true,map:'outer',turns:2}
 });
 export function seededDie(seed){
@@ -41,7 +48,7 @@ export function seededDie(seed){
 const trial=s=>s.private_state.trial;
 const live=(s,t)=>!s.withdrawn&&!effectiveCondition(trial(s),t).shipDestroyed;
 const marked=s=>Object.values(trial(s).condition.damage.tracks).reduce((n,x)=>n+(x.marked??0),0);
-function metrics(){return {actions:0,shots:0,hits:0,rawDamage:0,damageMarked:0,withdrawn:0,destroyed:0,overshoots:0,fighterLaunches:0,turnsWithoutFire:0};}
+function metrics(){return {actions:0,shots:0,hits:0,rawDamage:0,damageMarked:0,withdrawn:0,destroyed:0,overshoots:0,fighterLaunches:0,shadowBombLaunches:0,shadowBombRecoveries:0,shadowBombLosses:0,shadowFighterAttacks:0,turnsWithoutFire:0};}
 function nearest(ship,ships,turn){return ships.filter(x=>x.owner_id!==ship.owner_id&&live(x,turn)).sort((a,b)=>hexDistance(ship,a)-hexDistance(ship,b)||a.id.localeCompare(b.id))[0];}
 function percentile(values,p){if(!values.length)return 0;const a=[...values].sort((a,b)=>a-b);return a[Math.min(a.length-1,Math.ceil(a.length*p)-1)];}
 export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={red:'basic',blue:'basic'}}={}){
@@ -73,6 +80,9 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
   phaseCounts[phase]=(phaseCounts[phase]??0)+1;
   for(const event of s.journal??[]){
    if(event.type==='ai_decision')reasons[event.reason]=(reasons[event.reason]??0)+1;
+   if(event.type==='shadow_fighter_bomb_launched'){const owner=ownerById.get(event.shipId);if(owner){sides[owner].fighterLaunches+=event.count;sides[owner].shadowBombLaunches+=event.count;}}
+   if(event.type==='shadow_fighter_reabsorbed'||event.type==='shadow_fighter_lost'){const owner=ownerById.get(event.shipId);if(owner)sides[owner][event.type==='shadow_fighter_reabsorbed'?'shadowBombRecoveries':'shadowBombLosses']++;}
+   if(event.type==='fighter_ship_attacks')for(const a of event.attacks??[]){const f=s.fighterFlights?.find(f=>f.id===a.attackerId);if(f?.flightType===SHADOW_FIGHTER)sides[f.owner_id].shadowFighterAttacks++;}
    if(event.type==='fighter_flight_launched'){const owner=ownerById.get(event.shipId);if(owner)sides[owner].fighterLaunches+=event.count;}
    if(event.type==='weapons_fired')for(const a of event.attacks??[]){
     const owner=ownerById.get(a.shipId);if(!owner)continue;
@@ -101,6 +111,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
  for(const x of s.ships){const m=sides[x.owner_id];m.damageMarked+=Math.max(0,marked(x)-initial[x.id]);m.withdrawn+=Number(!!x.withdrawn);m.destroyed+=Number(effectiveCondition(trial(x),s.turn).shipDestroyed);}
  for(const id of owners)sides[id].turnsWithoutFire=Math.max(0,completedTurns-[...fireTurns[id]].filter(t=>t<=completedTurns).length);
  return {scenario:name,seed,modes,stop,error,winner:s.winner??null,completedTurns,turn:s.turn,phase:s.phase,actions,sides,phaseCounts,reasons,
+  shadowFlights:(s.fighterFlights??[]).filter(f=>f.flightType===SHADOW_FIGHTER).map(f=>({id:f.id,carrierId:f.carrierId,owner:f.owner_id,count:f.fighters.length,status:f.status,launchedTurn:f.launchedTurn})),
   offBoardLive:s.ships.filter(x=>live(x,s.turn)&&!boardContains(MAP_PRESETS[s.mapPreset],x)).map(x=>x.id),
   timing:{elapsedMs:Math.round(performance.now()-started),p50Ms:Math.round(percentile(timings,.5)),p95Ms:Math.round(percentile(timings,.95)),maxMs:Math.round(Math.max(0,...timings))}};
 }
