@@ -3,9 +3,12 @@ import {debrisModelPlan,DEBRIS_LIBRARY} from '../shared/terrain-debris.mjs';
 import {dustModelPlan,darkMatterModelPlan} from '../shared/terrain-dust.mjs';
 import {createDustCloudObject,createDarkMatterCloudObject} from './dust-cloud-object.js';
 import {fitPlanetAtmosphere,atmosphereFallback} from './planet-atmosphere-placement.js';
+import {gravityFlowPlan} from '../shared/terrain-gravity-flow.mjs';
+import {createGravityFlowObject} from './gravity-flow-object.js';
+import {createBlackHoleFallback,prepareBlackHoleMaterials,BLACK_HOLE_PERIOD} from './black-hole-object.js';
 import {acquireModelAsset} from './model-loaders.js';
 import {markPlanetRenderLayer,correctEarthAtmosphere} from './earth-render-profile.js';
-import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality} from '../shared/terrain-models.mjs';
+import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality,BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
 const DETAIL_HEX_LIMIT=3;
@@ -23,7 +26,7 @@ export function centreModel(source,diameter,layers=[],surfaceOnly=false){
  const content=source.clone(true),pivot=new THREE.Group();pivot.add(content);pivot.updateMatrixWorld(true);
  // Precise bounds transform actual vertices, not the eight corners of
  // a rotated local AABB (which overestimates a sphere's diameter).
- const b=new THREE.Box3().setFromObject(surfaceOnly?(content.getObjectByName('Object_4')??content):pivot,true),c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),extent=Math.max(size.x,size.y,size.z);
+ const b=new THREE.Box3().setFromObject(surfaceOnly?(content.getObjectByName(typeof surfaceOnly==='string'?surfaceOnly:'Object_4')??content):pivot,true),c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),extent=Math.max(size.x,size.y,size.z);
  if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid terrain model bounds');
  // Derive the common pivot and scale from the solid surface only.
  // Atmospheric shells must retain their original offsets and relative radii.
@@ -112,7 +115,7 @@ export function createPlanetAnimation(source,content,periodSeconds){
 }
 export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden}){
  const root=new THREE.Group();scene.add(root);
- let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null;
+ let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true;
  // Demand-driven terrain animation: no RAF loop when the board has no animated
  // planet or dust cloud; cap rendering at 30 fps and pause elapsed time in hidden tabs.
  function schedule(){if(!disposed&&animations.length&&frame===null)frame=requestFrame(tick);}
@@ -132,12 +135,13 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   for(const animation of animations)animation.dispose();animations=[];
  }
  function release(lease){if(leases.delete(lease))lease.release();}
- function clear(){revision++;stopAnimations();root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
+ function clear(){revision++;stopAnimations();gravityObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
  function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);if(p.atmosphereRadius){const a=atmosphereFallback(p.atmosphereRadius);mesh.add(a.mesh);owned.push(...a.resources);}root.add(mesh);return mesh;}
  function update(hazards=[],quality='high'){
-  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,dust,dark,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
+  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,dust,dark,gravity,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision;let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0;
   const planetAssets=new Map(),planetAnimations=new Map(),atmospheres=new Map();
+  host.dataset.terrainGravityHexes=String(gravity.hexCount);host.dataset.terrainGravityFields=String(gravity.fieldCount);host.dataset.terrainGravityStreams=String(gravity.tracks.length);host.dataset.terrainGravityVisible=String(gravityVisible);host.dataset.terrainBlackHoles=String(plan.planets.filter(p=>p.model.id===BLACK_HOLE_MODEL.id).length);host.dataset.terrainBlackHolesLoaded='0';
   const active=()=>!disposed&&generation===revision;
   host.dataset.terrainAnimationFrames='0';
   host.dataset.terrainDarkMatterHexes=String(dark.hexCount);host.dataset.terrainDarkMatterClusters=String(dark.clusterCount);host.dataset.terrainDarkMatterWisps=String(dark.wisps.length);host.dataset.terrainDarkMatterGrains=String(dark.grains.length);
@@ -199,7 +203,22 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
    }
    if(active()){failed++;note();}
   }
-  const jobs=plan.planets.map(p=>{const fallback=proxyPlanet(p);far=Math.max(far,Math.hypot(p.x,p.z)+Math.max(p.radius*2,p.atmosphereRadius??0));return ()=>loadPlanet(p,fallback);});
+  // Independent stellar asset, not a planet texture-quality tier.
+  for(const p of plan.planets.filter(p=>p.model.id===BLACK_HOLE_MODEL.id)){
+   const fallback=createBlackHoleFallback(p.radius);fallback.root.position.set(p.x,0,p.z);root.add(fallback.root);animations.push(fallback);schedule();
+   far=Math.max(far,Math.hypot(p.x,p.z)+5*p.radius);
+   load(BLACK_HOLE_MODEL,source=>{
+    if(!source.getObjectByName('Object_5'))throw Error('Missing black-hole event horizon');
+    const {outer,content}=centreModel(source,p.radius*2,[],'Object_5');
+    outer.position.set(p.x,0,p.z);
+    const spin=createPlanetAnimation(source,content,BLACK_HOLE_PERIOD);
+    if(!spin)throw Error('Missing black-hole animation');
+    owned.push(...prepareBlackHoleMaterials(outer));
+    animations=animations.filter(a=>a!==fallback);fallback.dispose();root.add(outer);animations.push(spin);schedule();
+    host.dataset.terrainBlackHolesLoaded=String(Number(host.dataset.terrainBlackHolesLoaded)+1);
+   });
+  }
+  const jobs=plan.planets.filter(p=>p.model.id!==BLACK_HOLE_MODEL.id).map(p=>{const fallback=proxyPlanet(p);far=Math.max(far,Math.hypot(p.x,p.z)+Math.max(p.radius*2,p.atmosphereRadius??0));return ()=>loadPlanet(p,fallback);});
   let job=0;async function worker(){while(active()&&job<jobs.length)await jobs[job++]();}
   for(let i=0;i<Math.min(2,jobs.length);i++)void worker();
   if(plan.rocks.length){
@@ -223,7 +242,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   }
   if(dust.wisps.length||dust.grains.length){const cloud=createDustCloudObject(dust);root.add(cloud.root);animations.push(cloud);schedule();}
   if(dark.wisps.length||dark.grains.length){const cloud=createDarkMatterCloudObject(dark);root.add(cloud.root);animations.push(cloud);schedule();}
+  if(gravity.tracks.length){gravityObject=createGravityFlowObject(gravity);gravityObject.root.visible=gravityVisible;root.add(gravityObject.root);animations.push(gravityObject);schedule();}
   note();
  }
- return {update,farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
+ return {update,setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
 }

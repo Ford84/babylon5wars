@@ -1,0 +1,15 @@
+{
+  "id": "stellar-black-hole",
+  "title": "Theia Prime F - The Black Hole",
+  "author": "ADITYA 3D",
+  "source": "https://sketchfab.com/3d-models/theia-prime-f-the-black-hole-ebe9353f4766419e8b52ff0243e749a2",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "path": "public/models/terrain/black-hole.glb.gz",
+  "sourceSha256": "4cd539206d7e0e7807b2599ac09ade88b9ddc97a800c7c17afc297e48373391d",
+  "sha256": "39ba2e9c20e1e3a57ffa21e0e0ddbe6a15b0353324b1ae7e9415760e0209099e",
+  "bytes": 5024350,
+  "animationChannels": 38,
+  "particleCount": 30000,
+  "modifications": "Converted legacy specular-glossiness material to metallic-roughness; 1:5 deterministic particle sampling; repacked buffers. Asset transfer pending."
+}
