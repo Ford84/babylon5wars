@@ -5,7 +5,7 @@ import {PLANET_MODELS} from '../shared/terrain-models.mjs';
 const dir='browser-screens/animated-planets';await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[],url='http://127.0.0.1:5173/tests/fixtures/animated-planets.html';
-const expectedPeriods={'planet-continental':21600,'planet-gas-giant':21600,'planet-frozen':21600,'planet-lava':21600,'planet-barren':21600,'planet-smac':21600};
+const expectedPeriods={'planet-continental':3600,'planet-gas-giant':3600,'planet-frozen':3600,'planet-lava':3600,'planet-barren':3600,'planet-smac':3600};
 try{
  const page=await browser.newPage({viewport:{width:1100,height:800}}),requests=[],errors=[];
  const failures=[],consoleErrors=[];
@@ -46,7 +46,8 @@ try{
  assert.ok(requests.includes(surface)&&requests.includes(atmosphere));
  assert.equal((await data()).terrainPlanetFallbacks,'0');assert.equal((await data()).terrainModelsUnavailable,'0');
  await page.screenshot({path:dir+'/earth-8k.png',timeout:120000});
- results.push({id:'planet-continental',quality:'ultra',assetUrl:surface,atmosphereUrl:atmosphere,...JSON.parse((await data()).terrainPlanetAnimations)[0]});
+ const [earthSpin]=JSON.parse((await data()).terrainPlanetAnimations);assert.equal(earthSpin.periodSeconds,3600);assert.ok(Math.abs(earthSpin.sourceDurationSeconds/earthSpin.timeScale-3600)<1e-6);
+ results.push({id:'planet-continental',quality:'ultra',assetUrl:surface,atmosphereUrl:atmosphere,...earthSpin});
  stage='standard quality';await quality.selectOption('standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
  assert.equal((await data()).terrainHighPlanetsLoaded,'0');

@@ -7,7 +7,7 @@ Ultra (8K Earth / 2K Others) is an opt-in local graphics preference. It uses Ear
 | earth_surface_8k.glb | 5043372 | 79bac3405d29afff92c7c714030f23bdceb24063a7fec38142e5aecd1151963c |
 | earth_atmosphere_8k.glb | 25093500 | 745b190cf568954f94fbbab6225c9280e49943cdcc6e32b5a84d1307cad0f24e |
 
-Both are raw GLB files; each is under 25 MiB. The renderer uses the surface-derived common pivot and scale, independently binds the original surface and cloud animation tracks with the same six-hour cycle, and uses the existing cache leases. If either part fails, it releases the pair and tries the existing complete 2K then standard models. The Moon has been removed.
+Both are raw GLB files; each is under 25 MiB. The renderer uses the surface-derived common pivot and scale, independently binds the original surface and cloud animation tracks with the same one-hour cycle (3,600 seconds, as for all planet types and quality settings), and uses the existing cache leases. If either part fails, it releases the pair and tries the existing complete 2K then standard models. The Moon has been removed.
 
 Source: [Earth & Moon (8K) — Our Only Home](https://sketchfab.com/3d-models/earth-moon-8k-our-only-home-7d4d3a2df14c4b60a2b2e3546653f94a), [ADITYA 3D](https://sketchfab.com/aditya299792), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as stated in source GLB metadata. Modification: separation into two files, Moon removed, original textures and animations retained.
 

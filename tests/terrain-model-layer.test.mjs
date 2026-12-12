@@ -38,7 +38,7 @@ test('terrain high quality requests actual high URL and animates only while terr
  assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
  assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[0]}]);
  const animations=JSON.parse(f.host.dataset.terrainPlanetAnimations);
- assert.deepEqual(animations,[{id:planet.id,modelId:planet.modelId,periodSeconds:21600,sourceDurationSeconds:2,timeScale:2/21600}]);
+ assert.deepEqual(animations,[{id:planet.id,modelId:planet.modelId,periodSeconds:3600,sourceDurationSeconds:2,timeScale:2/3600}]);
  f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
  f.layer.update([planet],'standard');await settle();
  assert.equal(f.host.dataset.terrainPlanetQuality,'standard');assert.equal(f.host.dataset.terrainStandardPlanetsLoaded,'1');
@@ -64,8 +64,8 @@ test('high failure uses standard; two failures leave the proxy, and stale loads 
 });
 
 const expectedPeriods=Object.freeze({
- 'planet-continental':21600,'planet-gas-giant':21600,'planet-frozen':21600,
- 'planet-lava':21600,'planet-barren':21600,'planet-smac':21600
+ 'planet-continental':3600,'planet-gas-giant':3600,'planet-frozen':3600,
+ 'planet-lava':3600,'planet-barren':3600,'planet-smac':3600
 });
 test('all six planets rotate at their approved periods through the real terrain layer',async()=>{
  for(const [modelId,period] of Object.entries(expectedPeriods)){
@@ -118,6 +118,7 @@ test('split Earth shares the surface pivot, preserves shell scale and animates a
  f.layer.update([planet],'ultra');await settle();
  assert.deepEqual(urls,['/models/terrain/high/earth_surface_8k.glb','/models/terrain/high/earth_atmosphere_8k.glb']);
  assert.equal(f.host.dataset.terrainUltraPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
+ const [earthSpin]=JSON.parse(f.host.dataset.terrainPlanetAnimations);assert.equal(earthSpin.periodSeconds,3600);assert.equal(earthSpin.timeScale,2/3600);
  const surface=f.scene.getObjectByName('planet'),cloud=f.scene.getObjectByName('cloud');
  assert.ok(surface&&cloud);assert.ok(surface.getWorldPosition(new THREE.Vector3()).distanceTo(cloud.getWorldPosition(new THREE.Vector3()))<1e-6);
  assert.ok(Math.abs(cloud.getWorldScale(new THREE.Vector3()).x/surface.getWorldScale(new THREE.Vector3()).x-1.08)<1e-6);
