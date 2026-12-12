@@ -8,7 +8,7 @@ export const TERRAIN_LABELS=Object.freeze({debris:'Debris Field',planet:'Planet'
 export const TERRAIN_COLOURS=TERRAIN_DISPLAY_COLOURS;
 const prefix='battlefield-storm:';
 export const isGlobalStorm=h=>h?.type==='electromagnetic-storm'&&typeof h.id==='string'&&h.id.startsWith(prefix);
-export const isGeneratedTerrain=h=>isGlobalStorm(h)||isGeneratedBlackHoleId(h);
+export const isGeneratedTerrain=h=>typeof h?.id==='string'&&(h.id.startsWith(prefix)||isGeneratedBlackHoleId(h));
 export function battlefieldType(game){
  if(game?.map_environment==='hyperspace')return 'hyperspace';
  if(game?.terrain_hazards?.some(isGlobalBlackHole))return BLACK_HOLE_MAP;

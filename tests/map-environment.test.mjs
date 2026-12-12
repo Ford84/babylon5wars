@@ -14,7 +14,7 @@ test('map environment registry is explicit and rejects inherited or unknown valu
  assert.equal(DEFAULT_MAP_ENVIRONMENT,'normal-space');assert.equal(mapEnvironment(undefined).label,'Normal Space');
  assert.equal(mapEnvironment('hyperspace').background,'/images/maps/hyperspace.webp');
  for(const bad of ['toString','__proto__','unknown',null,42])assert.equal(isMapEnvironment(bad),false);
- assert.deepEqual(Object.keys(MAP_ENVIRONMENTS),['normal-space','hyperspace','nebula','electromagnetic-storm']);
+ assert.deepEqual(Object.keys(MAP_ENVIRONMENTS),['normal-space','hyperspace','nebula','electromagnetic-storm','black-hole']);
 });
 test('scenario terrain is separate from map artwork and First One resistance retains nebula shield terrain',()=>{
  const rowsNow=rows(),normal=createBattle(rowsNow,members),nebula=createBattle(rowsNow,members,'standard',{scenario:{id:'nebula',label:'Nebula',terrain:'Nebula',terrainType:'nebula'}});
@@ -76,7 +76,8 @@ test('map artwork migration preserves old rows and round trips every choice thro
   assert.equal(gameBoard(db.prepare("SELECT * FROM games WHERE id='map-test'").get()).map_environment,'normal-space');
   for(const artwork of Object.keys(MAP_ENVIRONMENTS)){
    const physical=artwork==='hyperspace'?'hyperspace':'normal-space';
-   db.prepare("UPDATE games SET map_environment=?,map_artwork=? WHERE id='map-test'").run(physical,artwork);
+   const hazards=artwork==='black-hole'?battlefieldSettings('black-hole','standard').terrainHazards:[];
+   db.prepare("UPDATE games SET map_environment=?,map_artwork=?,terrain_hazards_json=? WHERE id='map-test'").run(physical,storedMapArtwork(artwork),JSON.stringify(hazards));
    const row=db.prepare("SELECT * FROM games WHERE id='map-test'").get();
    assert.equal(gameBoard(row).map_environment,artwork);
   }
@@ -84,4 +85,18 @@ test('map artwork migration preserves old rows and round trips every choice thro
   assert.equal(gameBoard({map_environment:'normal-space',map_artwork:null}).map_environment,'normal-space');
   assert.equal(gameBoard({map_environment:'hyperspace',map_artwork:null}).map_environment,'hyperspace');
  }finally{db.close();}
+});
+
+import {battlefieldSettings} from '../shared/terrain-editor.mjs';
+import {storedMapArtwork,blackHoleField} from '../shared/black-hole-battlefield.mjs';
+import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
+test('Black Hole artwork requires its whole-map gravity and is preserved in the live battle',()=>{
+ let s=createBattle(rows(),members,'standard',{mapEnvironment:'black-hole'}),h=blackHoleField(s.scenario.terrainHazards);
+ assert.equal(s.mapEnvironment,'normal-space');assert.equal(s.mapArtwork,'black-hole');assert.equal(h.strength,1);assert.equal(h.hexes.length,640);
+ s=executeBattle(JSON.parse(JSON.stringify(s)),'p1',{type:'power'});
+ assert.equal(battleView(s,'p2').mapEnvironment,'black-hole');assert.deepEqual(blackHoleField(battleView(s,'p2').scenario.terrainHazards),h);
+ assert.throws(()=>validateScenarioHazards([],{environment:'black-hole'}),/configure/);
+ assert.throws(()=>validateScenarioHazards([h],{environment:'normal-space'}),/configure/);
+ assert.equal(validateScenarioHazards([h],{environment:'black-hole'}).experimental,false);
+ const deployed=rows();Object.assign(deployed[0],h.source);assert.throws(()=>createBattle(deployed,members,'standard',{mapEnvironment:'black-hole'}),/event horizon/);
 });

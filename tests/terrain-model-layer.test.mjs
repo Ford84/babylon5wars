@@ -567,3 +567,15 @@ test('whirlpool integrates with terrain scheduler and preserves boundary prefere
  f.layer.update([],'high',2,[{...o,clockwise:false}]);const second=root.getObjectByName('Hyperspace Whirlpool');assert.notEqual(second,first);assert.equal(f.host.dataset.terrainWhirlpoolDirection,'anticlockwise');assert.equal(second.getObjectByName('Whirlpool Influence Boundaries').visible,false);
  f.layer.update([],'high',3,[]);assert.equal(f.host.dataset.terrainWhirlpoolHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
 });
+
+import {makeBlackHoleField} from '../shared/black-hole-battlefield.mjs';
+import {terrainDisplayObjects} from '../shared/terrain-models.mjs';
+test('black hole map places one model at its lethal central hex with automatic full-board gravity',()=>{
+ const map=MAP_PRESETS.standard,h=makeBlackHoleField(map,4),p=terrainModelPlan(map,[h]),[body]=p.planets;
+ assert.equal(p.planets.length,1);assert.equal(body.model.id,BLACK_HOLE_MODEL.id);assert.deepEqual({x:body.x,z:body.z},hexWorld(h.source.q,h.source.r));assert.equal(body.radius,Math.sqrt(3)*6);
+ const display=terrainDisplayObjects([h]);assert.equal(display.find(o=>o.kind==='black-hole').hexes.length,1);assert.equal(display.find(o=>o.kind==='gravity').overlay,false);
+ const f=fixture(()=>({ready:Promise.reject(Error('fallback')),release(){}}));f.layer.update([h]);
+ assert.equal(f.host.dataset.terrainBlackHoles,'1');assert.equal(f.host.dataset.terrainGravityHexes,'640');assert.ok(Number(f.host.dataset.terrainGravityStreams)>0);
+ const root=f.scene.children[0],fallback=root.getObjectByName('Black Hole Fallback');assert.ok(fallback);assert.equal(fallback.position.x,body.x);assert.equal(fallback.position.z,body.z);
+ f.layer.update([]);assert.equal(f.host.dataset.terrainGravityHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
+});

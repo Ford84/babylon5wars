@@ -18,6 +18,7 @@ export function validateBlackHoleField(map,hazards){
  if(!reserved.length)return null;
  const h=reserved[0];
  if(reserved.length!==1||!isGlobalBlackHole(h)||h.physicalSource!==true||h.bodyId!==undefined||h.edge!==undefined||!same(h.source,blackHoleSource(map))||h.hexes.length!==map.columns*map.rows||h.hexes.some(p=>!boardContains(map,p))||new Set(h.hexes.map(p=>p.q+','+p.r)).size!==h.hexes.length)throw RangeError('Black hole battlefield requires a single complete gravity field and central physical source');
+ if(hazards.some(x=>x!==h&&(['planet','moon','asteroid'].includes(x.type))&&x.hexes.some(p=>same(p,h.source))))throw RangeError('Remove terrain occupying the black hole source hex');
  if(hazards.some(x=>x!==h&&(x.type==='gravity'||x.modelId==='stellar-black-hole')))throw RangeError('Remove additional gravity wells and legacy black holes before selecting the Black Hole map');
  return h;
 }

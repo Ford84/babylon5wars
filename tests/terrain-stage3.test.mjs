@@ -58,3 +58,36 @@ test('physical gravity source and black hole edge entry destroy without a surviv
  const result=resolveTerrainSurface(s,ship,()=>{throw Error('singularity cannot roll survival');});assert.equal(result.survival,0);assert.equal(ship.private_state.trial.condition.damage.shipDestroyed,true);assert.equal(ship.private_state.trial.movement.state.remaining,0);
  }
 });
+
+import {blackHoleField,blackHoleSource} from '../shared/black-hole-battlefield.mjs';
+import {gravityDistance} from '../shared/terrain-gravity-flow.mjs';
+import {resolveGravityPull} from '../shared/terrain-hazards.mjs';
+test('whole-map black hole pulls ships by exactly the selected strength without changing speed or facing',()=>{
+ const {terrainHazards}=battlefieldSettings('black-hole','standard',[],{blackHoleStrength:3}),h=blackHoleField(terrainHazards);
+ const s=createBattle(rows(),members,'standard',{mapEnvironment:'black-hole',scenario:{terrainHazards}});
+ const before=s.ships.map(u=>({id:u.id,range:gravityDistance(u,h.source),facing:u.facing,speed:u.speed}));
+ resolveGravityAtTurnEnd(s,()=>{throw Error('unexpected damage roll');});
+ for(const old of before){const u=s.ships.find(x=>x.id===old.id);assert.equal(gravityDistance(u,h.source),old.range-3);assert.equal(u.facing,old.facing);assert.equal(u.speed,old.speed);assert.equal(s.journal.filter(e=>e.type==='terrain_gravity_moved'&&e.shipId===u.id).length,1);}
+ const fo=terrainUnitProfile({kind:'fighter-flight',flightType:'vorlon-heavy-fighter-v2-2e-sf'});assert.equal(resolveGravityPull({strength:3,profile:fo}).strength,2);assert.equal(resolveGravityPull({strength:1,profile:fo}).strength,0);
+});
+test('black hole gravity stops at the central physical source and destroys without survival rolls',()=>{
+ const s=createBattle(rows(),members,'standard',{mapEnvironment:'black-hole'}),h=blackHoleField(s.scenario.terrainHazards),u=s.ships[0];
+ Object.assign(u,advanceHex(h.source,4));
+ resolveGravityAtTurnEnd(s,()=>{throw Error('black hole must not roll survival');});
+ assert.deepEqual({q:u.q,r:u.r},h.source);assert.equal(u.private_state.trial.condition.damage.shipDestroyed,true);assert.ok(s.journal.some(e=>e.type==='terrain_surface_crash'&&e.shipId===u.id&&e.singularity&&e.crewSurvivalPercent===0));
+ assert.deepEqual(terrainBlockingHexes(s.scenario),[h.source]);assert.equal(solidTerrainAt(s.scenario,h.source).kind,'black-hole');
+});
+test('voluntary movement through the central black hole cannot pass beyond it',()=>{
+ const initial=rows(),centre=blackHoleSource(MAP_PRESETS.standard),start=advanceHex(centre,4);
+ Object.assign(initial[0],start,{facing:1,speed:4});initial[0].private_state.trial={...newVorchanTrialState(initial[0].id,initial[0].owner_id,start.q,start.r,1),speed:4};
+ let s=createBattle(initial,members,'standard',{mapEnvironment:'black-hole',combatFlow:'automatic'});
+ const act=(player,command,die=()=>5)=>s=executeBattle(s,player,command,die);
+ for(const player of ['p1','p2'])act(player,{type:'power'});
+ act('p1',{type:'initiative'},()=>3);act('p2',{type:'initiative'},()=>1);
+ for(const player of ['p1','p2'])act(player,{type:'ew',offensive:{}});
+ // Complete the other unit's movement if it won the lower initiative.
+ const mover=s.moveOrder[0];if(mover!=='p1'){const other=s.ships.find(u=>u.owner_id===mover);act(mover,{type:'move',action:{type:'advance',hexes:other.private_state.trial.movement.state.remaining}});act(mover,{type:'movement-done'});}
+ act('p1',{type:'move',action:{type:'advance',hexes:4}});
+ const u=s.ships.find(x=>x.id===initial[0].id);
+ assert.deepEqual({q:u.q,r:u.r},centre);assert.equal(u.private_state.trial.condition.damage.shipDestroyed,true);assert.ok(s.journal.some(e=>e.type==='terrain_surface_crash'&&e.shipId===u.id&&e.singularity));
+});
