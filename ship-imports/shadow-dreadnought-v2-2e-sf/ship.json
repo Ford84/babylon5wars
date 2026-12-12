@@ -4158,5 +4158,22 @@
       "Vortex Disruptor executable route and explicit 20/24 source discrepancy policy",
       "Confirm association of printed power diamond 5 below reactor; do not infer sensor power"
     ]
-  }
+  },
+  "modelUrl": "/models/ships/shadow-cruiser.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {
+    "mapSize": 32.8125,
+    "previewSize": 65.625,
+    "mapRotation": [
+      0,
+      0,
+      0
+    ],
+    "previewRotation": [
+      0,
+      0,
+      0
+    ]
+  },
+  "reuseModel": true
 }

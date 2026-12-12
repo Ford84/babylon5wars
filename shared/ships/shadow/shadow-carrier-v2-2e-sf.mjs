@@ -47,5 +47,9 @@ export default {
  "specialNotes": ["Advanced Sensors","Advanced Armor","Atmospheric Capable","Bio-Drive System","Limited Deployment (33%)"],
  "scsImage": "/images/shadow-carrier-v2-2e-sf-v1-schematic.svg",
  "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":16,"damageBoxCount":256,"mountCount":1,"sourceReviewed":false,"readyForCombat":false},
+ "modelUrl": "/models/ships/shadow-cruiser.glb.gz",
+ "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":17.5,"previewSize":35,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+ "reuseModel": true,
  "importContractVersion": 2
 };
