@@ -105,8 +105,8 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   let penetrating=postArmour,shadowAbsorption=null;
   if(isShadowFighter(data)&&postArmour>0){
    const options=fighterDiffuserOptions(fighter,postArmour);
-   if(requireShadowTendrilChoice&&shadowTendrilChoices===null&&options.length)return {requiresChoice:true,choiceType:'fighterTendril',slot,volleyIndex,netDamage:postArmour,options,choices:['damage',...options.map(o=>'tendril:'+o.tendril)]};
-   const chosen=shadowTendrilChoices===null?automaticFighterTendril(fighter,postArmour):shadowTendrilChoices[volleyIndex];
+   if(requireShadowTendrilChoice&&shadowTendrilChoices?.[volleyIndex]===undefined&&options.length)return {requiresChoice:true,choiceType:'fighterTendril',slot,volleyIndex,netDamage:postArmour,options,choices:['damage',...options.map(o=>'tendril:'+o.tendril)]};
+   const chosen=shadowTendrilChoices?.[volleyIndex]===undefined?automaticFighterTendril(fighter,postArmour):shadowTendrilChoices[volleyIndex];
    shadowAbsorption=absorbFighterVolley(fighter,postArmour,chosen);penetrating=shadowAbsorption.remaining;
    next={...next,fighters:next.fighters.map(f=>f.slot===slot?shadowAbsorption.fighter:f)};
   }
@@ -130,7 +130,7 @@ export function resolveFlightAttack(flight,chanceToHit,roll,weapon=fighterFlight
  const data=fighterFlightData(flight.flightType);
  if(isVorlonAssaultFighter(data))return individualAssaultAttack(data,flight,chanceToHit,roll,weapon);
  if(weapon.snapFire){const hits=roll<=chanceToHit?1:0;return {chanceToHit,roll,activeCount:1,fraction:hits?'all':'0',hits,misses:1-hits,weapon:weapon.name,gunHits:hits,linked:false,individual:true};}
- const activeCount=eligibleFighterSlots(flight).length;
+ const activeCount=eligibleFighterSlots(flight).filter(slot=>!weapon.readySlots||weapon.readySlots.includes(slot)).length;
  const margin=chanceToHit-roll;
  const sixths=margin>=7?6:margin>=5?5:margin>=3?4:margin>=0?3:margin>=-2?2:margin>=-4?1:0;
  const hits=Math.floor((activeCount*sixths+3)/6);

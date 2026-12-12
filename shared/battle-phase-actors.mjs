@@ -1,3 +1,4 @@
+import {shadowFighterDischargeActors} from './shadow-fighter-bomb-battle.mjs';
 import {enormousEWActors} from './enormous-ew.mjs';
 import {gravityNetActors} from './battle-gravity-net.mjs';
 import {repairActors} from './battle-self-repair.mjs';
@@ -20,6 +21,7 @@ export const PHASE_ACTORS=Object.freeze({
  marine_attack:s=>marineActors(s),
  link_unlink:s=>tractorActors(s),
  adjust:s=>repairActors(s),
+ shadow_fighter_discharge:s=>shadowFighterDischargeActors(s),
  ballistic_launch:(s,{attackShips})=>ballisticLaunchActors(s,attackShips(s)),
  close_combat_ew:(s,{ccewEligible})=>distinct(ccewEligible(s).filter(x=>!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>x.owner_id)),
  combat_pivot:s=>distinct([...smallOwners(s),...(s.osatPivotOwners??[])]).filter(id=>!s.locks[id]),

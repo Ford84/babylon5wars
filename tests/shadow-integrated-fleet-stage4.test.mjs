@@ -94,7 +94,7 @@ test('actual battle commands launch, withhold launch-turn fire, fire next turn, 
   s=JSON.parse(JSON.stringify(s));
  }
  assert.ok(steps<2000);assert.equal(s.turn,5);
- const launches=events.filter(x=>x.type==='shadow_fighter_bomb_launched');assert.deepEqual(launches.map(x=>[x.turn,x.count]),[[1,2],[4,2]]);
+ const launches=events.filter(x=>x.type==='shadow_fighter_bomb_launched');assert.deepEqual(launches.map(x=>[x.turn,x.count]),[[1,2],[4,2]]);assert.ok(launches.every(x=>x.phase==='fire_resolution'),'Fighter Bombs settle during committed ship weapons fire');
  const recoveries=events.filter(x=>x.type==='shadow_fighter_reabsorbed');assert.equal(recoveries.length,2);assert.ok(recoveries.every(x=>x.turn===3&&x.reusableTurn===4));
  const attacks=events.filter(x=>x.type==='fighter_ship_attacks').flatMap(e=>e.attacks.map(a=>({turn:e.turn,...a})));
  assert.ok(attacks.some(a=>a.turn===2&&a.attackerId===launches[0].flightIds[0]),'Polarity Cannon fires after launch turn');
