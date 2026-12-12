@@ -1057,6 +1057,9 @@
         "phasingDrive": {
           "type": "boolean"
         },
+        "fighterBomb": {
+          "type": "boolean"
+        },
         "diffusers": {
           "type": "array",
           "items": {

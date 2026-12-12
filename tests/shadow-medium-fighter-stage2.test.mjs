@@ -11,7 +11,7 @@ import {recordFighterWeaponFire} from '../shared/fighter-weapons.mjs';
 const id='shadow-medium-fighter-v2-2e-sf';
 const h={faction:'Shadows',source:{sha256:'86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343'},hangar:{fighters:6,shuttles:0},shadow:{fighterBomb:true,primaryOnly:true,diffusers:[{}]},scs:{systems:[{id:'s',kind:'structure',section:'primary',verified:true,boxes:40},{id:'h',kind:'hangar',verified:true,arc:{verified:true,start:300,end:60,coverageDegrees:120}}]}};
 test('committed static and live artwork use the production URL convention and exact restored bytes',()=>{
- const f=fighterFlightData(id);assert.equal(f.selectable,false);assert.equal(f.scsImage,'/images/shadow-medium-fighter-v2-2e-sf-v1-schematic.svg');
+ const f=fighterFlightData(id);assert.equal(f.selectable,true);assert.equal(f.scsImage,'/images/shadow-medium-fighter-v2-2e-sf-v1-schematic.svg');
  const live=f.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg');assert.equal(live,'/images/shadow-medium-fighter-v2-2e-sf-live.svg');
  for(const [url,digest] of [[f.scsImage,'8a48e55f14dbc09459161d0bbdc5d2c4ed56a0855748726b74bc87555d61e4a6'],[live,'3b786fe9a9595e414103d947215f0948eb8a9b694736c2c9e907d6211b6a2b75']])assert.equal(createHash('sha256').update(readFileSync(new URL('../public'+url,import.meta.url))).digest('hex'),digest);
 });

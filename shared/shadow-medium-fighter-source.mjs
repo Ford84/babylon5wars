@@ -106,13 +106,9 @@ export const SHADOW_MEDIUM_FIGHTER_SOURCE=Object.freeze({
   "flightTracks": SHADOW_FIGHTER_TRACKS,
   "presentation": "catalogue",
   "modelDeferred": false,
-  "selectable": false,
+  "selectable": true,
   "verification": {
     "sourceReviewed": true,
-    "blockedBy": [
-      "Source-reviewed carrier registration",
-      "Final integrated battle acceptance",
-      "Source SCS/live track verification"
-    ]
+    "blockedBy": []
   }
 });

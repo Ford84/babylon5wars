@@ -39,7 +39,7 @@ for(const [name,cp,cap,boxes,structure,thrust,tendrilCapacity,rate,mountCount,li
   const f={damage:3,destroyed:false,droppedOut:false,shadowDiffuser:{...initialFighterDiffusers(),tendrils:[2,1]}};
   const returned=recoverBombFighter(launched.ledger,{id:launched.links[0].id,fighter:f,turn:2,landingLegal:true});assert.equal(returned.transfer,6);assert.equal(bombAvailability(returned.ledger,2).maximum,0);assert.equal(bombAvailability(returned.ledger,3).maximum,1);
   const lost=loseBombFighter(returned.ledger,launched.links[1].id);assert.equal(lost.marked,1);assert.equal(lost.structureLost,true);assert.equal(syncBombStructure(lost.ledger,2).ledger.destroyedCells.length,2);
-  assert.equal(reviewedShadowFighterCarrier({...h,selectable:true,automaticCombatReady:true}),false);assert.equal(SHADOW_MEDIUM_FIGHTER_SOURCE.selectable,false);
+  assert.equal(reviewedShadowFighterCarrier({...h,selectable:true,automaticCombatReady:true}),false);assert.equal(SHADOW_MEDIUM_FIGHTER_SOURCE.selectable,true);
   const invalid=structuredClone(h);invalid.hangar.fighters++;assert.ok(fighterBombCarrierIssues(invalid).length);
  });
 }
@@ -125,4 +125,14 @@ test('Cruiser Vortex uses dedicated jump-point route, printed arc, recharge and 
  state.declarations=[{fire:{vortexOrders:validateVortexOrders(state,u,[request])}}];settleVortexOrders(state,()=>1,(_s,point)=>{point.status='closed';});assert.equal(p.status,'closed');assert.equal(u.private_state.trial.weaponReadiness[request.mountId][1].lastFiredTurn,1);p.status='open';state.turn=2;assert.deepEqual(vortexDisruptorOptions(state,u),[]);state.turn=4;assert.equal(vortexDisruptorOptions(state,u).length,1);
  u.private_state.trial.condition.damage.tracks[request.mountId].marked=h.weaponMounts.find(m=>m.id===request.mountId).damageBoxes;assert.deepEqual(vortexDisruptorOptions(state,u),[]);
  }finally{setClientBattleHulls([]);}
+});
+
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {fighterPurchase} from '../shared/fleet-setup.mjs';
+import {fighterOptionsForCarrier} from '../shared/fighter-catalog.mjs';
+import {reviewedShadowCapitalProfile} from '../shared/shadow-capital-profile.mjs';
+test('ordinary imported capital hulls enable exact carrier essence purchases',()=>{
+ for(const [name,cap] of [['cruiser',6],['carrier',24],['dreadnought',12]]){
+  const h=hullProfile('shadow-'+name+'-v2-2e-sf');assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');assert.equal(reviewedShadowCapitalProfile(h),true);assert.equal(reviewedShadowFighterCarrier(h),true);assert.ok(fighterOptionsForCarrier(h).some(f=>f.id===SHADOW_MEDIUM_FIGHTER_SOURCE.id));const purchase=fighterPurchase(h,{[SHADOW_MEDIUM_FIGHTER_SOURCE.id]:cap});assert.equal(purchase.points,cap*150);assert.equal(purchase.flights.reduce((n,f)=>n+f.fighters.length,0),cap);assert.throws(()=>fighterPurchase(h,{[SHADOW_MEDIUM_FIGHTER_SOURCE.id]:cap+1}));assert.equal(reviewedShadowFighterCarrier({...h,combatPoints:h.combatPoints+1}),false);
+ }
 });
