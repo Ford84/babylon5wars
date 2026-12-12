@@ -1,6 +1,6 @@
 // Original Centauri fighter SCS, WCR v2 and V6 v1; source-reviewed preparation only.
-// This module is intentionally NOT in FIGHTER_CATALOG. Do not enable before historical
-// carrier eligibility, full combat tests and source artwork acceptance are complete.
+// Reviewed configurations become selectable only through the generated registration receipts.
+import {HISTORICAL_REGISTRATION} from './centauri-historical-fighter-registration.mjs';
 import {BASIC_FIGHTER_MISSILE} from './weapons/basic-fighter-missile.mjs';
 const source=(archiveMember,revision,sha256)=>({publication:archiveMember.split('/')[0],archiveMember,revision,page:1,sha256});
 const glaiveSource=source('Wars of the Centauri Republic/centauri glaive light fighter.pdf','Version 2: 2E/WCR','46b40116adc62bff7430e65118b2f30cecba38337e32722b62282b79bb5d00ab');
@@ -36,7 +36,7 @@ export function hotRefitPhalanI(profile=PHALAN_I_STAGED){
  return freeze({...profile,id:profile.id+'-hot',name:'Phalan-I Heavy Interceptor (H.O.T.)',armour,freeThrust:profile.freeThrust+1,combatPoints,fullFlightCombatPoints:combatPoints*profile.fighterCount,hotRefit:true});
 }
 export const PHALAN_I_HOT_STAGED=hotRefitPhalanI();
-export const CENTAURI_HISTORICAL_CONFIGURATIONS=freeze([...CENTAURI_HISTORICAL_FIGHTERS_STAGED,PHALAN_I_HOT_STAGED]);
+export const CENTAURI_HISTORICAL_CONFIGURATIONS=freeze([...CENTAURI_HISTORICAL_FIGHTERS_STAGED,PHALAN_I_HOT_STAGED].map(f=>({...f,...HISTORICAL_REGISTRATION[f.id],selectable:!!HISTORICAL_REGISTRATION[f.id]})));
 export const historicalCentauriFighter=id=>CENTAURI_HISTORICAL_CONFIGURATIONS.find(f=>f.id===id)??null;
 export function validateHistoricalCentauriFighterYear(selection,year){
  const chosen=Object.entries(selection??{}).filter(([id,n])=>n>0&&historicalCentauriFighter(id)).map(([id])=>historicalCentauriFighter(id));

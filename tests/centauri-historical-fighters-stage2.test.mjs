@@ -4,9 +4,9 @@ import {CENTAURI_HISTORICAL_FIGHTERS_STAGED as staged,GLAIVE_STAGED as glaive,PH
 import {FIGHTER_CATALOG,fighterFlightData,fighterOptionsForCarrier} from '../shared/fighter-catalog.mjs';
 import {fighterWeaponOptions,fighterWeaponReadiness,recordFighterWeaponFire,rollFighterWeaponDamage,fighterWeaponOrderSlots} from '../shared/fighter-weapons.mjs';
 import {purchaseFighterAmmunition,spendFighterAmmunition,fighterMissileLoss} from '../shared/fighter-ammunition.mjs';
-test('four historical Centauri source profiles retain printed dates, costs, tracks and linked guns without catalogue activation',()=>{
+test('four historical Centauri source profiles retain printed dates, costs, tracks and linked guns with independently registered catalogue projections',()=>{
  assert.deepEqual(staged.map(f=>[f.serviceYear,f.combatPoints,f.structureBoxes,f.weapon.guns]),[[1995,28,8,2],[1882,22,12,2],[1870,25,12,2],[2001,30,12,3]]);
- for(const f of staged){assert.equal(f.fullFlightCombatPoints,f.combatPoints*6);assert.equal(f.fighterCount,6);assert.equal(f.flightsPerPrintedSheet,8);assert.equal(f.selectable,false);assert.equal(f.source.sha256.length,64);assert.ok(!FIGHTER_CATALOG.some(x=>x.id===f.id));assert.equal(f.weapon.linked,true);}
+ for(const f of staged){assert.equal(f.fullFlightCombatPoints,f.combatPoints*6);assert.equal(f.fighterCount,6);assert.equal(f.flightsPerPrintedSheet,8);assert.equal(f.selectable,false);assert.equal(f.source.sha256.length,64);assert.equal(FIGHTER_CATALOG.find(x=>x.id===f.id)?.verification?.sourceReviewed,true);assert.equal(f.weapon.linked,true);}
  assert.equal(interceptor.variantOf,phalan.id);assert.equal(interceptor.deployment,'Uncommon');assert.equal(glaive.jinkingLimit,10);
 });
 test('existing fighter weapon port applies plasma falloff and Phalan mutually exclusive two-turn heavy gun',()=>{
@@ -43,7 +43,7 @@ import {newFighterFlight,resolveFighterVolleys} from '../shared/centauri-combat-
 import {validateVariantCounts} from '../shared/variant-deployment.mjs';
 test('H.O.T. refit changes physical profile, not the Phalan family or base source',()=>{
  assert.deepEqual(hot.armour,{forward:1,aft:0,port:0,starboard:0});assert.equal(hot.freeThrust,10);assert.equal(hot.combatPoints,30);assert.equal(hot.fullFlightCombatPoints,180);assert.equal(hot.variantOf,phalan.id);
- assert.equal(fighterFlightData(hot.id),hot);assert.equal(fighterOperationalStats(newFighterFlight(hot.id)).freeThrust,10);
+ assert.deepEqual(fighterFlightData(hot.id).armour,hot.armour);assert.equal(fighterOperationalStats(newFighterFlight(hot.id)).freeThrust,10);
  assert.throws(()=>hotRefitPhalanI(phalan),/only applies/);assert.deepEqual(interceptor.armour,{forward:2,aft:1,port:1,starboard:1});
  assert.throws(()=>validateVariantCounts([{record:phalan,count:1},{record:hot,count:1},{record:interceptor,count:1}]),/Uncommon/);
  assert.equal(validateVariantCounts([{record:phalan,count:2},{record:hot,count:1},{record:interceptor,count:1}]),true);
@@ -53,7 +53,7 @@ test('staged historical carrier purchase uses original service boundaries and in
  const opt=year=>({stagedHistorical:true,historicalFighterYear:year});
  for(const f of staged){assert.throws(()=>validateHistoricalCentauriFighterYear({[f.id]:1},f.serviceYear-1),/until/);assert.equal(validateHistoricalCentauriFighterYear({[f.id]:1},f.serviceYear),true);}
  assert.throws(()=>fighterPurchase(hull,{[missile.id]:1},{},opt(1869)),/until/);
- assert.throws(()=>fighterPurchase(hull,{[missile.id]:1},{},{historicalFighterYear:1875}),/Invalid fighter flight purchase/);
+ assert.throws(()=>fighterPurchase(hull,{[missile.id]:1}),/scenario year/);assert.equal(fighterPurchase(hull,{[missile.id]:1},{},{historicalFighterYear:1875}).points,342);
  assert.ok(fighterOptionsForCarrier(hull,{stagedHistorical:true}).some(f=>f.id===missile.id));
  const bought=fighterPurchase(hull,{[missile.id]:1},{navigatorFlights:{[missile.id]:1}},opt(1875));
  assert.equal(bought.points,402);assert.equal(bought.count,6);assert.ok(bought.flights[0].fighters.every(f=>f.navigator&&f.ammunition[ammo.id]===4));
@@ -63,7 +63,7 @@ test('staged historical carrier purchase uses original service boundaries and in
  f.fighters[0].navigator=false;assert.equal(navigatorBonus(f,missile),0);
  const typed=fighterPurchase(hull,{[missile.id]:1},{loadedPerFighter:2,reserve:1,reserves:{[ammo.id]:3}},opt(1875));
  assert.equal(typed.ammunitionReserve,1);assert.equal(typed.ammunitionReserves[ammo.id],3);assert.ok(fighterReserveProfiles(hull,{stagedHistorical:true}).some(p=>p.id===ammo.id));
- assert.equal(fighterOptionsForCarrier(hull).some(f=>f.id===missile.id),false);
+ assert.equal(fighterOptionsForCarrier(hull).some(f=>f.id===missile.id),true);
 });
 
 import {validateHistoricalCentauriFleetYear} from '../shared/centauri-historical-fighter-source.mjs';
