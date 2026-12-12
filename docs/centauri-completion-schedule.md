@@ -32,7 +32,7 @@ Planning inventory: 95 original PDFs in `centauri_official.zip`, 70 represented 
 |---|---|---:|---|---|
 | 1 | Logistics and transport | 6 | Medium | Next |
 | 2 | Historical fighters | 4 | Medium | Pending |
-| 3 | Jump ships and electronic warfare | 2 | Medium | Pending |
+| 3 | Jump ships and electronic warfare | 2 | Medium | Source candidates prepared; artwork and import pending |
 | 4 | Upgraded warships | 3 | High | Pending |
 | 5 | Remaining privateers | 3 | Medium–high | Pending |
 | 6 | Bases and orbital defences | 3 | Medium–high | Pending |
