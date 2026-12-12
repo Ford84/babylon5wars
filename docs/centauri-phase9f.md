@@ -1,0 +1,30 @@
+# Phase 9F — remaining privateers (source preparation; not registered)
+
+Baseline 5632547ad43c4dd9e635b2ed26b99d1801e2de64, merged PR #324. Original local Variants-6 PDFs for Cestus, Dux and Liuli reopened, rendered and compared with positioned source text. Each sheet also prints a distinct Raider conversion, giving six configurations to review. All are disabled source evidence, not canonical hulls.
+
+| Configuration | Printed year | CP | Hull cells (draft) |
+|---|---:|---:|---:|
+| Privateer Cestus | 1870 | 280 | 258 |
+| Raider Cestus | 2002 | 300 | 247 |
+| Privateer Dux | 1910 | 480 | 428 |
+| Raider Dux | 2002 | 460 | 406 |
+| Privateer Liuli | 1935 | 370 | 279 |
+| Raider Liuli | 1965 | 400 | 265 |
+
+The exact source SHA-256s, printed cards, movement, chart rows, source region labels, geometric group inventory and conversion panel transcriptions are in `centauri-phase9f-source.json`. The cell counts exclude shuttle tracks (Cestus 9, Dux 18, Liuli 18) and are calculated from source rectangle items; final source review remains mandatory. All three source files use approximately 6.45pt cells rather than the 6.75pt Phase 9E layout. Cestus keeps the four hatched cargo cells and excludes the four shaded reactor cells in the Privateer, reversing those conditions for the Raider. Liuli conversion replaces each pair of side plasma mounts with one medium plasma cannon and renumbers the starboard replacement to 5. The exact panel geometry must be translated into independently reviewed final artwork.
+
+## Reproducible local evidence
+
+`python scripts/centauri-phase9f-source.py /local/centauri_official.zip --output /tmp/centauri-phase9f-evidence`
+
+Requires PyMuPDF. A fresh output directory receives three source-evidence JSONs and local numbered review rasters. The script verifies exact digests, all connected-group counts, complete single ownership, shuttle counts, configuration totals and d20 chart coverage. It does not create ship.json, source-review.json or runtime assets. Original PDFs and preview images stay local.
+
+## Mechanics and unresolved items
+
+- Dux: printed Restricted Deployment (10%), 20-turn jump delay, forward hangar 12 fighters and two shuttles. Review existing deployment rules, historical fighter availability and whether the Raider conversion retains the printed restriction. Do not infer faction/service exclusivity or change the printed points.
+- Cestus: printed cargo icon rate 1 and the conversion panel's four-cell cargo/reactor swap. Use existing cargo and reactor mechanics after physical tracks, weapon arcs and source panel translation are reviewed.
+- Liuli: the source has only Side Hits and Primary Hits, despite retaining forward/aft defence 15. Its forward particle weapon occurs on both charts; the primary chart also includes Fwd/Aft Thrust. The Compendium's ordinary direction/structure rules and Kitchen Sink §5.5.1 (p43) explicitly refer special arrangements to the relevant ship description. The original Variants-6 narrative has not been located in the supplied material. Do not silently duplicate Side Hits into invented forward/aft charts. Current shared validator requires ordinary forward/aft charts for non-LCV/OSAT/Shadow hulls; ordinary resolver assumes incoming chart or a forward/aft choice. A source-specific reviewed rule and focused direction, spine, candidate selection, structure overflow and destroyed-section tests are needed.
+- Reuse the canonical weapon catalogue only after comparing the printed cards. Exact arc measurements, physical system/variant layout review, actual-font static/live reconstruction, canonical registration, integrated acceptance and deployment are not complete.
+- The existing Phase 9E registration and all current ships remain unchanged. Models deferred.
+
+Preparation evidence only. No activation, gameplay change, integrated tests or deployment claimed.
