@@ -22,5 +22,14 @@
     "registered": false
   },
   "blocker": "Original Variants-6 sheet states Uncommon/Rare but does not give the condition. No verified primary narrative located. Do not guess; keep out of imported registry and activation list until resolved.",
-  "sourceReview": "Original PDF, numbered weapons and firing arc symbols (including shared symbols 2/3 and 4/5), printed data, all damage cells, active overlay and static/live artwork compared. Embedded V6 static glyphs retained; all five actual game fonts loaded in Chromium. No source-review acceptance receipt issued because deployment remains unresolved."
+  "sourceReview": "Original PDF, numbered weapons and firing arc symbols (including shared symbols 2/3 and 4/5), printed data, all damage cells, active overlay and static/live artwork compared. Embedded V6 static glyphs retained; all five actual game fonts loaded in Chromium. No source-review acceptance receipt issued because deployment remains unresolved.",
+  "stage8Research": {
+    "date": "2026-12-12",
+    "originalSha256Verified": true,
+    "sourcePhysicalCells": 444,
+    "geometryComparison": "444 unique rounded 0.1-point coordinate tuples; matching FNV-1a 07dfaf74",
+    "narrativeLocated": false,
+    "decision": "Keep original Uncommon/Rare; no provisional policy authorised",
+    "report": "docs/centauri-stage8-soladon.md"
+  }
 }

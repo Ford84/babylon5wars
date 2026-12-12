@@ -37,7 +37,7 @@ Planning inventory: 95 original PDFs in `centauri_official.zip`, 70 represented 
 | 5 | Remaining privateers | 3 | Medium–high | Pending |
 | 6 | Bases and orbital defences | 3 | Medium–high | Pending |
 | 7 | Specialist warfare | 3 | High | Pending |
-| 8 | Soladon source resolution | 1 | Source dependent | Blocked |
+| 8 | Soladon source resolution | 1 | Source dependent | Source recheck complete; conditional rarity remains blocked |
 | **Total** | | **25** | | |
 
 ### Stage 1 — Logistics and transport
