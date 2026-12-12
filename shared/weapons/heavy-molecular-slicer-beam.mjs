@@ -1,5 +1,6 @@
 export default {
   "id": "heavy-molecular-slicer-beam",
+  "technologyOrigin": "first-one",
   "name": "Heavy Molecular Slicer Beam",
   "class": "Molecular",
   "modes": [
@@ -87,9 +88,7 @@ export default {
     "sourceReviewed": true,
     "registeredForShipFire": false,
     "readyForCombat": false,
-    "blockedBy": [
-      "Piercing (Standard) and charge-specific FC/EW integration; source discrepancy review"
-    ]
+    "blockedBy": []
   }
 };
 export const behaviours=["variable-charge"];

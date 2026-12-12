@@ -15,3 +15,15 @@ export function canonicalHexLaneArc({q,r,facing,rolled=false,arc}){
  const p=[q,r],left=cross(first,p)>=0,right=cross(p,last)>=0;
  return span<=180?left&&right:left||right;
 }
+
+// Composite source arcs preserve separated lobes instead of filling the gap.
+export function validCompositeArc(arc){
+ if(!arc||!Object.hasOwn(arc,'additionalSectors'))return true;
+ const extra=arc.additionalSectors;if(!Array.isArray(extra)||extra.length!==1)return false;
+ const sectors=[arc,...extra],parts=[];
+ for(const s of sectors){
+  if(!s||s.verified!==true||s!==arc&&Object.hasOwn(s,'additionalSectors')||![s.start,s.end,s.coverageDegrees].every(Number.isFinite)||s.start<0||s.start>=360||s.end<0||s.end>=360||s.coverageDegrees<=0||s.coverageDegrees>=360||mod(s.end-s.start,360)!==s.coverageDegrees)return false;
+  if(s.start<s.end)parts.push([s.start,s.end]);else {parts.push([s.start,360]);if(s.end>0)parts.push([0,s.end]);}
+ }
+ return sectors.reduce((n,s)=>n+s.coverageDegrees,0)<360&&parts.every((p,i)=>parts.every((q,j)=>i===j||Math.min(p[1],q[1])<=Math.max(p[0],q[0])));
+}

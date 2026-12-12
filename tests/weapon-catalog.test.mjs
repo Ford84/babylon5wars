@@ -39,6 +39,6 @@ test('Imperial Laser uses the printed five-point power demand without changing i
  assert.equal(weaponBehaviour('imperial-laser').rakingVolleySize,10);
 });
 
-test('seven reviewed Shadow development cards retain explicit origin but remain unapproved for live ship fire',()=>{
- for(const id of ["light-molecular-slicer-beam","heavy-phasing-pulse-cannon","medium-phasing-pulse-cannon","multiphased-cutter","light-multiphased-cutter","molecular-slicer-beam","vortex-disruptor"]){const w=WEAPON_CATALOG[id];assert.equal(w.technologyOrigin,'first-one',id);assert.equal(w.verification.sourceReviewed,true,id);assert.equal(w.verification.registeredForShipFire,false,id);assert.equal(w.verification.readyForCombat,false,id);}
+test('eight reviewed Shadow development cards retain explicit origin but remain unapproved for live ship fire',()=>{
+ for(const id of ["light-molecular-slicer-beam","heavy-phasing-pulse-cannon","medium-phasing-pulse-cannon","multiphased-cutter","light-multiphased-cutter","molecular-slicer-beam","heavy-molecular-slicer-beam","vortex-disruptor"]){const w=WEAPON_CATALOG[id];assert.equal(w.technologyOrigin,'first-one',id);assert.equal(w.verification.sourceReviewed,true,id);assert.equal(w.verification.registeredForShipFire,false,id);assert.equal(w.verification.readyForCombat,false,id);}
 });
