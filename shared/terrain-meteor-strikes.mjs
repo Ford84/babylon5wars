@@ -1,3 +1,4 @@
+import {scopedDice} from './dice.mjs';
 // One detected meteor at a time. No damage die is rolled until the owner
 // chooses the reserved guns (including none). Pending state is replay-safe.
 import {resolveMeteorSwarm,terrainEntries} from './terrain-hazards.mjs';
@@ -30,7 +31,7 @@ function finish(s,u,p){
  if(s.meteorPending===p)delete s.meteorPending;
 }
 function hit(s,u,p,selected,die){
- const damageRoll=die(10),rawDamage=p.speed+damageRoll;
+ const damageRoll=scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Meteor Strike Damage',formula:'1D10 + '+p.speed,...(visibility(s,u).visibleTo?{privateTo:u.owner_id}:{})})(10),rawDamage=p.speed+damageRoll;
  const defence=small(u)?{damage:rawDamage,interceptRating:0,gunIds:[]}:applyMeteorDefenceToStrike(u.private_state.trial,s.turn,rawDamage,selected);
  const damage=defence.damage;
  const result=small(u)?applyTerrainSmallCraftDamage({unit:u,damage,direction:p.incoming,die,turn:s.turn}):applyTerrainShipDamage({ship:u,damage,incoming:p.incoming,die});
@@ -53,7 +54,7 @@ export function startMeteorExposure(s,u,entry,hazard,die){
  const relative=((heading-u.facing)%6+6)%6,incoming=relative===0?'forward':relative===3?'aft':relative<=2?'port':'starboard';
  const size=small(u)?(u.kind==='fighter-flight'?'fighter':'shuttle'):['heavy_combat','capital','enormous'].includes(profile.class)?profile.class:'medium';
  const expertHelmsman=!small(u)&&officerModifiers(profile,officerState(t,profile)).helmsman;
- const roll=die(20),meteor=resolveMeteorSwarm({roll,size,speed,profile,otherModifiers:hazard.classModifier??0,expertHelmsman});
+ const roll=scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Meteor Swarm Check',...(visibility(s,u).visibleTo?{privateTo:u.owner_id}:{})})(20),meteor=resolveMeteorSwarm({roll,size,speed,profile,otherModifiers:hazard.classModifier??0,expertHelmsman});
  const p={actorId:u.owner_id,shipId:u.id,entry:{...entry},speed,heading,incoming,roll,meteor,results:[],turn:s.turn};
  return advance(s,u,p,die);
 }

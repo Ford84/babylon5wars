@@ -1,3 +1,4 @@
+import {effectiveCondition} from './ship-condition.mjs';
 import {advanceHex,movementHeading} from './movement-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {independentGunCount} from './independent-guns.mjs';
@@ -35,9 +36,11 @@ export function unspentMeteorGuns(trial,turn){
 }
 export function availableMeteorGuns(ship,hull,turn){
  const trial=ship.private_state.trial,heading=movementHeading({facing:ship.facing,motionFacing:trial.movement?.state?.motionFacing??ship.facing,speed:ship.speed}),target={...advanceHex(ship,heading),facing:0};
- return unspentMeteorGuns(trial,turn).filter(g=>{
+ const unspent=unspentMeteorGuns(trial,turn);if(!unspent.length)return [];
+ const condition=effectiveCondition(trial,turn);
+ return unspent.filter(g=>{
   const mount=hull.weaponMounts.find(m=>m.id===g.mountId);
-  if(!mount||!checkMountArc({shooter:ship,target,arc:mount.arc}).allowed)return false;
+  if(!mount||condition.destroyedSystems.includes(g.mountId)||!checkMountArc({shooter:ship,target,arc:mount.arc}).allowed)return false;
   // Reservation is the only readiness restriction intentionally waived.
   return weaponReadiness({mountId:g.mountId,gun:g.gun,turn,trial:{...trial,terrainMeteorDefence:null},mode:g.mode}).ready;
  });
