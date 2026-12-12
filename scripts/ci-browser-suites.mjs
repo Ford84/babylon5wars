@@ -8,7 +8,7 @@ export const BROWSER_SUITES=Object.freeze({
  'ship-minbari':{server:'vite',cases:['ashinta-v2-2e-sf','grey-sharlin-v2-2e-sf','neshatan-v2-2e-sf','rolentha-v2-2e-sf2','sharaal-v2-2e-sf','tigarin-v4-2e-v4','tradana-v1-2e-s3','trolata-v4-2e-v4',"esharan-v2-2e-sf","retlata-v2-2e-sf2","rogata-v2-2e-sf","shargoti-v2-2e-sf","torotha-v2-2e-sf","troligan-v2-2e-sf","shaveen-v1-2e-rpp","shaveen-police-leader-v3-2e-v4","rolatha-v1-2e-rp2"].map(x=>ship('minbari-'+x)).concat(c('stage2-browser-acceptance.mjs',['--fighter=tishat'],'tishat'))},
  'small-craft':{server:'worker',cases:[c('secundus-shuttle-browser-smoke.mjs'),c('breaching-pod-browser-smoke.mjs'),c('white-star-browser-smoke.mjs'),c('churio-boarding-browser-acceptance.mjs'),c('carrier-browser-acceptance.mjs')]},
  interface:{server:'worker',cases:[c('babylon5-font-browser.mjs'),c('scs-positioned-text-browser.mjs'),c('showcase-scs-desktop-browser.mjs'),c('self-repair-browser-smoke.mjs'),c('churio-browser-smoke.mjs'),c('map-environment-browser-smoke.mjs')]},
- tactical:{server:'vite',cases:[c('minbari-tactical-acceptance.mjs',['--regression-only']),c('small-craft-tactical-browser.mjs'),c('tactical-lod-browser.mjs')]},
+ tactical:{server:'vite',cases:[c('jump-point-browser.mjs'),c('minbari-tactical-acceptance.mjs',['--regression-only']),c('small-craft-tactical-browser.mjs'),c('tactical-lod-browser.mjs')]},
  performance:{server:'vite',cases:[c('stage3-fleet-performance.mjs'),c('stage3-worker-performance.mjs')]},
  'planet-cracker':{server:'worker',cases:[c('planet-cracker-browser.mjs'),c('planet-cracker-browser.mjs',['--victory'],'planet-cracker-victory')]},
  ai:{server:'worker',cases:[c('ai-opponent-browser-smoke.mjs')]},

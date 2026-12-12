@@ -473,5 +473,8 @@ Second Edition Rules Compendium (2000), printed pp. 23–24 (PDF pp. 24–25), T
 ### Phase 9A — Centauri logistics registration
 Raiders-2 Civilian Freighter v1, Showdowns-8 Virlisi v3, WCR Orto v3 p1; original source hashes and reviewed artwork in docs/centauri-stage1-artwork-acceptance.md. Compendium PDF pp121,135,139: existing cargo and Lakrit rules; 11-box cargo shuttle variants (thrust 3/4) and exact Orto 12-craft complement. Registration isolated from outstanding Asturias and other historical candidates.
 
+### Phase 9B — remaining Centauri logistics
+Raiders-2 Light Transport v1, Showdowns-8 Armus/Capit v2, Variants-6 Asturias v1 p1. See `docs/centauri-phase9b-logistics.md` and reviewed source digests. Capit printed jump power 3, 12 cells, armour 4, delay 40. Asturias printed Unique through 2002, Rare 2003–2008, Uncommon from 2009; retain count-based family limits and scenario-year refit selection (1985–2004, 2005–2011, 2012 onward), global uniqueness before 2003. Existing LCV, cargo-shuttle and carrier mechanics reused. Focused tests: `asturias-deployment.test.mjs`, `centauri-phase9b-registration.test.mjs`.
+
 ### Stage 6B — derived Primordial Shadow configurations (pending review)
 Wars of the Ancients printed pp57–58; preserve original reactor output and subtract upgraded weapon demand as a provisional interpretation, retain original physical layout. See [Stage 6B source and acceptance notes](shadow-primordial-stage6b.md). Four source-reviewed derived configurations are proposed for ordinary fleet selection; registered acceptance and the consolidated gate must pass on the registration revision.
