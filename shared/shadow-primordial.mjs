@@ -105,15 +105,15 @@ export function buildPrimordialShadow(h,resolveWeapon){
   counts.set(id,(counts.get(id)??0)+1);
  }
  n.weapons=[...counts].map(([id,mounts])=>({...cards.get(id),id,mounts}));
- // WotA pp57–58 specifies replacement weapons, but no revised reactor output.
- // Conservative derived power policy: keep original generation and subtract
- // the additional weapon load. Preserve every original physical track.
- if(Number.isSafeInteger(h.extraPower))n.extraPower=h.extraPower-additionalPower;
+ // WotA pp57–58 specifies replacement weapons. Project-owner rule: the
+ // upgraded reactor meets the replacement load while retaining the parent surplus.
+ // Preserve all physical tracks and any explicitly printed shortage.
+ if(Number.isSafeInteger(h.extraPower))n.extraPower=h.extraPower;
  n.historicalRefitOf=h.id;
  if(n.limitedDeploymentPercent!=null)n.limitedDeploymentFamily=h.limitedDeploymentFamily??h.id;
  n.scsImage='/images/'+n.id+'-v1-schematic.svg';
  n.specialNotes=[...(h.specialNotes??[]),'Primordial: first pilot hit ignored; pain per 20 damage or destroyed tendril capacity; telepathic immunity except Triad, Mindriders and Lorien.'];
- if(Number.isSafeInteger(h.extraPower))n.specialNotes.push('Derived power interpretation: original output unchanged; weapon replacement consumes '+additionalPower+' additional power.');
+ if(Number.isSafeInteger(h.extraPower))n.specialNotes.push('Derived power policy: reactor output increases by '+additionalPower+' power to operate replacement weapons; original extra power retained.');
  n.reuseModel=!!n.modelUrl;
  n.selectable=false;n.automaticCombatReady=false;n.completeForAutomaticCombat=false;
  n.verification={...n.verification,readyForCombat:false,activationBlocked:['Derived Primordial SCS and power balance not yet reviewed','Shadow battle acceptance outstanding']};

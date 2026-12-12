@@ -12,7 +12,7 @@
   "status": "artwork-reconstructed-review-pending",
   "weaponPowerIncrease": 8,
   "baseExtraPower": 0,
-  "interpretation": "Conservative provisional interpretation of WotA pp57–58 and 2E power rules: preserve existing reactor output and subtract upgraded weapon demand from printed surplus. No reactor damage-track change.",
+  "interpretation": "Project-owner upgrade-power rule: increase reactor output to meet additional weapon demand and preserve the printed parent surplus. Explicit published shortages take precedence; reactor damage tracks remain unchanged.",
   "remaining": [
     "Inspect actual live and static renders for clipping, typography, legacy slicer icon interpretation and geometry alignment",
     "Implement and review exact derived profile admission, shared limited deployment and importer registration",
@@ -21,7 +21,8 @@
   "power": {
     "baseExtraPower": 0,
     "additionalWeaponDemand": 8,
-    "extraPower": -8
+    "extraPower": 0,
+    "reactorOutputIncrease": 8
   },
   "artwork": {
     "textElements": 160,
@@ -74,16 +75,6 @@
         "x": 216,
         "y": -683.25,
         "width": 63.945
-      },
-      {
-        "index": 49,
-        "from": "Extra Power: 0",
-        "to": "Power Shortage: 8",
-        "font": "City",
-        "size": 9,
-        "x": 405,
-        "y": -673.25,
-        "width": 65.241
       },
       {
         "index": 50,

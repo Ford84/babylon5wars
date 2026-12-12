@@ -190,7 +190,7 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
  }
  const balance=()=>hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0))-(shieldPlan()?.totalPower??0);
  let remaining=balance();
- // Derived Primordial upgrades can create a normal-load deficit. Preserve the
+ // When damage creates a Primordial power deficit, preserve the
  // main slicers and sensors for ordinary tactical combat, shedding jump-point
  // disruption and phasing first. Still fall back to every legal system when
  // damage makes the preferred allocation insufficient. This is an automatic

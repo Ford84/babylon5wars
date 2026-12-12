@@ -20,7 +20,7 @@ export function reconstruct(raw,h,fonts,restore=restoreArtwork){
  const attr=(s,k)=>s.match(new RegExp('(?:^|\\s)'+k+'="([^"]*)"'))?.[1],rep=(s,k,v)=>s.replace(new RegExp(k+'="[^"]*"'),k+'="'+v+'"'),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),tag=/<text\b([^>]*)><tspan\b([^>]*)>([^<]*)<\/tspan><\/text>/g;
  const met=Object.fromEntries(Object.entries(fonts).map(([name,bytes])=>[name,metrics(bytes)]));
  const patrol=h.id.includes('patrol'),expected={},changes=[],delta=h.primordialUpgrade.weaponUpgrades.reduce((sum,u)=>sum+(u.from==='light-molecular-slicer-beam'?2:4),0);
- const baseExtra=h.extraPower,extraPower=baseExtra-delta;
+ const baseExtra=h.extraPower,extraPower=baseExtra;
  const cardStart=patrol?81:h.id.includes('carrier')?79:h.id.includes('dreadnought')?129:112;
  const cardLines=patrol?[
  ['Molecular',10],['Slicer Beam',10],['Class: Molecular',6.75],['Mode: Raking (15)',6.75],['Dmg, 1 Turn: 8d10+12',6.75],['Dmg, 2 Turns: 12d10+24',6.75],['Dmg, 3 Turns: 16d10+36',6.75],['Range: -1 per 3 hexes',6.75],['Fire Control: +8/+6/+4',6.75],['Intercept Rating: n/a',6.75],['Rate of Fire: 1 per turn',6.75],['Ignores armor. Split fire.',6.75],['Defensive fire permitted.',6.75],['Non-interceptable.',6.75],[' ',6.75]
@@ -35,7 +35,6 @@ export function reconstruct(raw,h,fonts,restore=restoreArtwork){
   if(family==='Badloc ICG'&&orig.startsWith('Shadow ')&&size===32){value=h.name.replace(' (Primordial)',' Primordial');width=277;}
   else if(orig==='In Service: Ancient'){value='In Service: Primordial';width=81;}
   else if(orig.startsWith('Point Value: ')){value='Point Value: '+h.combatPoints;width=81;}
-  else if(orig.startsWith('Extra Power: ')){value=extraPower<0?'Power Shortage: '+(-extraPower):'Extra Power: '+extraPower;width=95;}
   else if(orig.startsWith('Initiative Bonus: ')){value='Initiative Bonus: +'+h.initiativeBonus;width=95;}
   else if(i===cardStart-1){value=patrol?'12':'16';width=12;}
   else if(i>=cardStart&&i<cardStart+cardLines.length){[value,size]=cardLines[i-cardStart];const note=i-cardStart>=(patrol?11:12);family=note?'City Medium Italic':'City';a=a.replace(/\sfont-style="[^"]*"/g,'').replace(/\sfont-weight="[^"]*"/g,'')+' font-style="'+(note?'italic':'normal')+'" font-weight="'+(note?'400':'500')+'"';width=patrol?64:65;}
@@ -49,7 +48,7 @@ export function reconstruct(raw,h,fonts,restore=restoreArtwork){
   expected[family]=(expected[family]??0)+1;
   return '<text'+a+'><tspan'+b+'>'+c+'</tspan></text>';
  });
- for(const field of ['In Service:','Point Value:','Extra Power:','Initiative Bonus:'])if(changes.filter(x=>x.from.startsWith(field)).length!==1)throw Error('Datacard changes missing '+field);
+ for(const field of ['In Service:','Point Value:','Initiative Bonus:'])if(changes.filter(x=>x.from.startsWith(field)).length!==1)throw Error('Datacard changes missing '+field);
  const out=restore(modified,fonts,{expected});if(out.report.sourceTextElements!==index)throw Error('Lost text');
  return {out,changes,baseExtra,delta,extraPower,modified};
 }

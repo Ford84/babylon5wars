@@ -29,7 +29,7 @@ const derivedIds=['shadow-patrol-cruiser-v1-2e-wa','shadow-cruiser-v2-2e-sf','sh
 test('four independent Primordial candidates retain exact source geometry and derived power',()=>{
  for(const [i,base] of derivedIds.entries()){
   const id=base+'-primordial',dir=new URL('../ship-imports-pending/'+id+'/',import.meta.url),h=JSON.parse(readFileSync(new URL('ship-draft.json',dir),'utf8'));
-  assert.equal(h.id,id);assert.equal(h.extraPower,[-2,-4,-1,-8][i]);assert.equal(h.combatPoints,[1140,3300,3600,5100][i]);
+  assert.equal(h.id,id);assert.equal(h.extraPower,[0,0,3,0][i]);assert.equal(h.combatPoints,[1140,3300,3600,5100][i]);
   assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
   assert.equal(isDerivedPrimordialSource(h),true);assert.deepEqual(derivedPrimordialProfileIssues(h),[]);assert.deepEqual(primordialProfileIssues(h),[]);
   assert.equal(i===0?reviewedShadowPatrolProfile(h):reviewedShadowCapitalProfile(h),true);
@@ -60,22 +60,18 @@ import {fleetDeploymentLimits} from '../shared/fleet-setup.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {slicerProfile,allocateSlicerPool} from '../shared/shadow-stage6-weapons.mjs';
 const loadDerived=base=>JSON.parse(readFileSync(new URL('../ship-imports-pending/'+base+'-primordial/ship-draft.json',import.meta.url),'utf8'));
-test('all four derived hulls retain reactor output and require legal power deactivation',()=>{
+test('all four derived hulls receive weapon power and retain parent surplus',()=>{
  for(const base of derivedIds){
   const raw=loadDerived(base);delete raw.importContractVersion;
   const h=prepareShip(raw,HULL_PROFILES.filter(h=>h.id!==raw.id)),ancient=HULL_PROFILES.find(x=>x.id===base);
   assert.ok(ancient);
   const sum=x=>Object.values(generalSystemPower(x)).reduce((a,b)=>a+b,0);
-  assert.equal(sum(h)+h.extraPower,sum(ancient)+ancient.extraPower);
-  assert.throws(()=>calculateReactorBudget({hull:h}),/shortage/i);
-  const fixed=generalSystemPower(h),slicers=new Set(h.primordialUpgrade.weaponUpgrades.map(x=>x.mountId));
-  let released=0;const deactivated=[];
-  for(const [id,p] of Object.entries(fixed).filter(([id,p])=>!slicers.has(id)&&p>0)){
-   if(released>=-h.extraPower)break;deactivated.push(id);released+=p;
-  }
-  assert.ok(released>=-h.extraPower,'At least one legal power plan keeps the upgraded slicer powered: '+h.id);
-  const budget=calculateReactorBudget({hull:h,deactivated});
-  assert.equal(budget.reactorShutdown,false);assert.equal(budget.availablePower,released+h.extraPower);
+  assert.equal(h.extraPower,ancient.extraPower);
+  const demand=h.primordialUpgrade.weaponUpgrades.reduce((n,u)=>n+generalSystemPower(h)[u.mountId]-generalSystemPower(ancient)[u.mountId],0);
+  assert.equal(sum(h)+h.extraPower,sum(ancient)+ancient.extraPower+demand);
+  const budget=calculateReactorBudget({hull:h});
+  assert.equal(budget.reactorShutdown,false);
+  assert.equal(budget.availablePower,h.extraPower);
   for(const u of h.primordialUpgrade.weaponUpgrades){
    const card=h.weapons.find(w=>w.id===u.to),profile=slicerProfile(card,3);
    const mode=profile.modes[0],segments=allocateSlicerPool({weapon:card,charge:3,segments:[{role:'offensive',order:1,dice:profile.dice,constant:profile.constant,mode}]});
@@ -130,19 +126,19 @@ for(const [name,capacity] of [['shadow-primordial-patrol',0],['shadow-primordial
 }
 
 test('automatic power allocation keeps Primordial slicers and sensors online and falls back after damage',()=>{
- const expected=[['phasing_drive'],['vortex'],['phasing_drive'],['vortex_3']];
  for(const [i,base] of derivedIds.entries()){
   const h=HULL_PROFILES.find(s=>s.id===base+'-primordial'),trial={condition:{damage:{},effects:{}}};
   const normal=passivePowerChoices(h,trial,1);
-  assert.deepEqual(normal.deactivated,expected[i],h.id);
+  assert.deepEqual(normal.deactivated,[],h.id);
   assert.equal(normal.shutdown,false,h.id);
   assert.equal(calculateReactorBudget({hull:h,deactivated:normal.deactivated}).reactorShutdown,false,h.id);
   assert.ok(h.primordialUpgrade.weaponUpgrades.every(u=>!normal.deactivated.includes(u.mountId)),h.id);
   assert.ok(!normal.deactivated.includes('sensors'),h.id);
   const unavailable=h.scs.systems.filter(s=>s.kind==='phasing-drive'||s.kind==='weapon'&&s.weaponCardId==='vortex-disruptor').map(s=>s.id);
-  const damaged=passivePowerChoices(h,trial,2,unavailable);
+  const reactorLoss=h.extraPower+1;
+  const damaged=passivePowerChoices(h,trial,2,unavailable,reactorLoss);
   assert.ok(damaged.deactivated.every(id=>!unavailable.includes(id)),h.id);
   assert.ok(damaged.deactivated.includes('sensors'),h.id);
-  assert.equal(calculateReactorBudget({hull:h,deactivated:damaged.deactivated,destroyedSystems:unavailable,shutdown:damaged.shutdown,allowShutdown:true}).reactorShutdown,damaged.shutdown,h.id);
+  assert.equal(calculateReactorBudget({hull:h,deactivated:damaged.deactivated,destroyedSystems:unavailable,reactorLoss,shutdown:damaged.shutdown,allowShutdown:true}).reactorShutdown,damaged.shutdown,h.id);
  }
 });

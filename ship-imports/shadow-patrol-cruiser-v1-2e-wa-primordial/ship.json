@@ -22,7 +22,7 @@
   ],
   "jumpDelay": 8,
   "engineEfficiency": null,
-  "extraPower": -2,
+  "extraPower": 0,
   "sensorStrength": 12,
   "defence": {
     "forward": 14,
@@ -2301,7 +2301,7 @@
     "Atmospheric Capable",
     "Bio-Drive System",
     "Primordial: first pilot hit ignored; pain per 20 damage or destroyed tendril capacity; telepathic immunity except Triad, Mindriders and Lorien.",
-    "Derived power interpretation: original output unchanged; weapon replacement consumes 2 additional power."
+    "Derived power policy: reactor output increases by 2 power to operate replacement weapons; original extra power retained."
   ],
   "weapons": [
     {

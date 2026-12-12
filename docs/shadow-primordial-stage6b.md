@@ -4,12 +4,12 @@ Wars of the Ancients printed pp57–58 (PDF pp58–59) authorises 20% extra comb
 
 | Candidate | CP | Initiative | Ancient extra power | Additional weapon demand | Derived extra power | Physical boxes |
 |---|---:|---:|---:|---:|---:|---:|
-| Patrol Cruiser | 1140 | 9 | 0 | 2 | -2 | 180 |
-| Cruiser | 3300 | 3 | 0 | 4 | -4 | 233 |
-| Carrier | 3600 | 3 | 3 | 4 | -1 | 256 |
-| Dreadnought | 5100 | 3 | 0 | 8 | -8 | 343 |
+| Patrol Cruiser | 1140 | 9 | 0 | 2 | 0 | 180 |
+| Cruiser | 3300 | 3 | 0 | 4 | 0 | 233 |
+| Carrier | 3600 | 3 | 3 | 4 | 3 | 256 |
+| Dreadnought | 5100 | 3 | 0 | 8 | 0 | 343 |
 
-Interpretation, not a printed new reactor specification: maintain reactor output and reduce the signed surplus by the increased weapon demand. Retain all damage tracks, mount arcs, original model associations and tendril geometry. Carrier and Dreadnought share their original 33% deployment families. Do not reapply upgrades to the native Battle Cruiser.
+Project-owner rule (12 December 2026): added or replacement weapons receive sufficient generation to operate; preserve the source hull's signed extra power unless the publication explicitly states a different value. This supersedes the earlier unchanged-output interpretation; no new printed reactor statistic is claimed. Retain all damage tracks, mount arcs, original model associations and tendril geometry. Carrier and Dreadnought share their original 33% deployment families. Do not reapply upgrades to the native Battle Cruiser.
 
 Each pending directory contains the independent JSON candidate, its review ledger, live SVG and outlined schematic SVG. The reconstruction script uses original source artwork and approved fonts, preserves unchanged positioned text and non-text vector geometry, and reflows only the changed datacard/weapon text. The existing physical slicer icon outlines are retained and must be compared to the new card during visual review; some compact heavy card lines have smaller text. These are reconstructed unofficial derived configurations, not separate printed originals.
 
@@ -24,3 +24,7 @@ The registered fixture now tests actual public assets with no injected draft hul
 ## Registered integration regression correction
 
 Run 49021850319 on 4f4fe89: 1,199 of 1,203 tests passed; registration, dimensional and both browser engines passed. Three AI combat scenarios failed because the automatic power policy shed the largest weapon load first; the fourth failure compared the Primordial Dreadnought to its obsolete legacy size instead of its reviewed Ancient parent. The revised automatic policy prioritises Vortex Disruptors, then Phasing Drive, then other systems, sensors and upgraded slicers; it still falls back to all legal systems if necessary. This is an AI preference only, not a change to printed power requirements or manual allocation. Model regression now checks exact approved parent inheritance for all four derived configurations. Original battle firing assertions remain intact.
+
+## Upgrade-power correction
+
+The four source-derived records, live/outlined artwork and review fingerprints retain the parent power surplus. Undamaged automatic ships need not deactivate equipment. The existing damage-driven power fallback remains. Prior CI is historical; updated data and artwork require a new integrated gate.

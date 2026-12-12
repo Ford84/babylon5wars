@@ -36,6 +36,8 @@ try{
     return {fonts:out,changed,count:nodes.length};
    },{fonts:review.artwork.fonts,changes:review.artwork.changes});
    assert.equal(report.count,review.artwork.textElements);
+   const powerLabel=await art.locator('text').allTextContents();
+   assert.ok(powerLabel.includes('Extra Power: '+(h.extraPower>0?'+':'')+h.extraPower),id+' original power label');
    for(const f of report.fonts){assert.equal(f.count,f.expected);assert.ok(f.loaded&&f.bbox>0,JSON.stringify(f));}
    for(const c of report.changed){
     assert.equal(c.actual,c.expected,id+' changed line '+c.index);
