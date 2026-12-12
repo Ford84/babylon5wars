@@ -19,3 +19,25 @@ test('autonomous control is determined by actual parent presence',()=>{const f={
 
 test('enhancements combine with Primordial valuation without reapplying the age upgrade',()=>{const n=buildPrimordialShadow(baseHull,resolver),e=planShadowEnhancements(n,{diffuserIncreases:[{portId:'p',starboardId:'s',increase:3}],additionalTendrils:{portId:'p',starboardId:'s',capacity:10}});eq(e.combatPoints,3735);eq(e.id!==n.id,true);eq(primordialProfileIssues(e),[]);eq(shadowEnhancementIssues(e),[]);const changed=copy(e);changed.shadowEnhancements.points--;eq(shadowEnhancementIssues(changed).length,1);eq(primordialProfileIssues(changed).length,1);const b=planShadowEnhancements(native,{diffuserIncreases:[{portId:'p',starboardId:'s',increase:1}]});eq(b.combatPoints,5005);eq(primordialProfileIssues(b),[]);eq(shadowEnhancementIssues(b),[]);});
 test('native source cannot omit the actual pilot capability',()=>{const n=copy(native);n.shadow.integratedPilot=false;eq(primordialProfileIssues(n).length>0,true);});
+
+import {readFileSync} from 'node:fs';
+import {derivedPrimordialProfileIssues,isDerivedPrimordialSource} from '../shared/shadow-primordial-derived.mjs';
+import {reviewedShadowCapitalProfile} from '../shared/shadow-capital-profile.mjs';
+import {reviewedShadowPatrolProfile} from '../shared/shadow-patrol-profile.mjs';
+import {validateShipSchema} from '../scripts/ship-import-schema.mjs';
+const derivedIds=['shadow-patrol-cruiser-v1-2e-wa','shadow-cruiser-v2-2e-sf','shadow-carrier-v2-2e-sf','shadow-dreadnought-v2-2e-sf'];
+test('four independent Primordial candidates retain exact source geometry and derived power',()=>{
+ for(const [i,base] of derivedIds.entries()){
+  const id=base+'-primordial',dir=new URL('../ship-imports-pending/'+id+'/',import.meta.url),h=JSON.parse(readFileSync(new URL('ship-draft.json',dir),'utf8'));
+  assert.equal(h.id,id);assert.equal(h.extraPower,[-2,-4,-1,-8][i]);assert.equal(h.combatPoints,[1140,3300,3600,5100][i]);
+  assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);
+  assert.equal(isDerivedPrimordialSource(h),true);assert.deepEqual(derivedPrimordialProfileIssues(h),[]);assert.deepEqual(primordialProfileIssues(h),[]);
+  assert.equal(i===0?reviewedShadowPatrolProfile(h):reviewedShadowCapitalProfile(h),true);
+  const raw=copy(h);delete raw.importContractVersion;assert.deepEqual(validateShipSchema(raw).issues,[]);
+  assert.equal(h.scs.systems.reduce((n,s)=>n+s.boxes,0),[180,233,256,343][i]);
+  for(const alter of [n=>n.extraPower++,n=>n.weaponMounts[0].weaponId='light-molecular-slicer-beam',n=>n.scs.systems[0].damageBoxes[0].rect[0]++,n=>n.primordialUpgrade.weaponUpgrades.pop()]){
+   const n=copy(h);alter(n);assert.ok(derivedPrimordialProfileIssues(n).length,id);
+  }
+  for(const suffix of ['-live.svg','-v1-schematic.svg'])assert.match(readFileSync(new URL(id+suffix,dir),'utf8'),/viewBox="0 0 612 792"/);
+ }
+});

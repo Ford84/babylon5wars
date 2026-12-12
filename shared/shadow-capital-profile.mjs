@@ -1,3 +1,4 @@
+import {isDerivedPrimordialSource,derivedPrimordialProfileIssues} from './shadow-primordial-derived.mjs';
 import {BATTLE_CRUISER_SOURCE_ID,buildBattleCruiserCandidate} from './shadow-battle-cruiser-profile.mjs';
 // Exact capital source identities and complete physical/runtime transcription. No release approval.
 // Dreadnought's printed 5 power diamond lies below the reactor; assigned to its otherwise unlabelled sensor load (reactor supplies rather than consumes power). See Stage 3 notes.
@@ -6,6 +7,6 @@ const {selectable,automaticCombatReady,modelUrl,modelFormat,modelConfig,reuseMod
 EXPECTED[BATTLE_CRUISER_SOURCE_ID]=nativeBattleCruiser;
 const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
 const equal=(a,b)=>JSON.stringify(stable(a))===JSON.stringify(stable(b));
-export const isShadowCapitalSource=h=>!!h&&Object.hasOwn(EXPECTED,h.id)&&h.source?.sha256===EXPECTED[h.id].source.sha256;
-export function shadowCapitalProfileIssues(h){const e=EXPECTED[h?.id];if(!e)return ['Not an exact published capital hull'];const issues=[];for(const key of Object.keys(e)){const actual=key==='weapons'?h.weapons?.map(({id,mounts,technologyOrigin})=>({id,mounts,technologyOrigin})):h[key];if(!equal(actual,e[key]))issues.push('Capital source mismatch: '+key);}return issues;}
+export const isShadowCapitalSource=h=>isDerivedPrimordialSource(h,'capital')||!!h&&Object.hasOwn(EXPECTED,h.id)&&h.source?.sha256===EXPECTED[h.id].source.sha256;
+export function shadowCapitalProfileIssues(h){if(isDerivedPrimordialSource(h,'capital'))return derivedPrimordialProfileIssues(h);const e=EXPECTED[h?.id];if(!e)return ['Not an exact published capital hull'];const issues=[];for(const key of Object.keys(e)){const actual=key==='weapons'?h.weapons?.map(({id,mounts,technologyOrigin})=>({id,mounts,technologyOrigin})):h[key];if(!equal(actual,e[key]))issues.push('Capital source mismatch: '+key);}return issues;}
 export const reviewedShadowCapitalProfile=h=>isShadowCapitalSource(h)&&shadowCapitalProfileIssues(h).length===0;
