@@ -7,9 +7,9 @@ import {fighterDefensiveReserve} from '../shared/fighter-defensive-fire.mjs';
 import {finishShadowFighterDiffusers} from '../shared/shadow-fighter-bombs.mjs';
 import {fighterBombCarrierIssues,fighterBombPurchaseCount} from '../shared/shadow-fighter-bomb-carrier.mjs';
 const id='shadow-medium-fighter-v2-2e-sf',fresh=()=>({...newFighterFlight(id,2),id:'f',kind:'fighter-flight',status:'deployed',launchedTurn:1,weaponHistory:{},lastWeaponTurn:0});
-test('source profile disabled, separate three-slot cadence and reserve identities',()=>{
+test('source profile enabled for reviewed carriers only, separate three-slot cadence and reserve identities',()=>{
  const data=fighterFlightData(id),f=fresh();
- assert.equal(data.selectable,false);
+ assert.equal(data.selectable,true);
  assert.equal(fighterAllowedInHangar({faction:'Shadows',hangar:{fighters:6}},data),false);
  assert.equal(fighterOptionsForCarrier({faction:'Shadows',hangar:{fighters:6}}).some(x=>x.id===id),false);
  assert.equal(fighterWeaponReadiness(data,f,1).filter(w=>w.ready).length,0);
