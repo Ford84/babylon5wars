@@ -6,7 +6,7 @@ import {weaponRecord} from '../shared/weapon-catalog.mjs';
 import {SHIP_TRAITS,shipTraitIssues} from '../shared/ship-traits.mjs';
 import {vulnerabilityCriticalModifier} from '../shared/critical-modifiers.mjs';
 import {initialiseAblatedArmour} from '../shared/ablated-armour.mjs';
-test('three distinct upgraded variants remain disabled and retain source conflicts',()=>{
+test('three distinct upgraded variants remain disabled and preserve original and resolved source data',()=>{
  assert.equal(STAGE4_ARCHIVE_SHA256.length,64);
  assert.deepEqual(candidates.map(h=>[h.serviceYear,h.combatPoints,h.shipBoxes,h.shuttleBoxes,Object.values(h.weaponCounts).reduce((a,b)=>a+b,0)]),[[2209,1000,644,40,17],[2206,775,475,20,11],[2202,640,465,20,8]]);
  for(const h of candidates){
@@ -18,7 +18,14 @@ test('three distinct upgraded variants remain disabled and retain source conflic
  assert.equal(candidates[0].limitedDeploymentFamily,candidates[0].variantOf);
  assert.equal(candidates[1].turnCostPrinted[2],2);
  assert.equal(candidates[2].primaryHitChartPrinted.filter(([lo,hi])=>lo<=10&&hi>=10).length,2);
- assert.equal(candidates[2].hangarRateCandidate,null);
+ assert.equal(candidates[2].hangarRateCandidate,1);
+ assert.deepEqual(candidates[1].turnCostResolved,Array.from({length:12},(_,i)=>i+1));
+ assert.deepEqual(candidates[1].turnCostResolved,getBuiltinShip(candidates[1].variantOf).turnCost);
+ assert.deepEqual(candidates[2].primaryHitChartResolved,getBuiltinShip(candidates[2].variantOf).hitCharts.primary);
+ for(let roll=1;roll<=20;roll++)assert.equal(candidates[2].primaryHitChartResolved.filter(([lo,hi])=>lo<=roll&&hi>=roll).length,1);
+ assert.equal(candidates[2].sourceResolution.hangar.resolved,getBuiltinShip(candidates[2].variantOf).hangar.bays[0].launchRate);
+ assert.deepEqual(candidates[2].sourceResolution.hangar.sourceOrigin,[379.998,559]);
+ assert.match(candidates[2].sourceResolution.hangar.basis,/Original Showdowns-5/);
 });
 test('reuse existing traits; unsupported source notes remain blockers, not automatically enabled',()=>{
  assert.deepEqual(candidates.map(h=>h.traitsPrinted.filter(t=>SHIP_TRAITS.includes(t))),[['vulnerable-to-criticals','ablated-armour'],['vulnerable-to-criticals'],['vulnerable-to-criticals']]);

@@ -20,8 +20,8 @@ Missing rules, staged only:
 - Talvan: engine fluctuations, same temporary start-of-turn critical rule on primary engine only. Preserve permanent critical effects and temporary layer independently.
 - No listed upgraded hull has power fluctuations or sluggish. No speculative blanket penalty.
 
-## Unresolved printed contradictions
-Optine: formula Turn Cost 1 x Speed, printed speed-three table entry 2. Preserve both; do not silently change. Talvan: primary chart 1–10 structure and 10–12 sensors, overlapping roll 10. Parent WCR 2006 is 1–10 / 11–12, a possible correction but not authoritative erratum for this sheet. Talvan's hangar contains two ordinary shuttles but no numeric launch rating printed; resolve source rule before enabling. Review existing canonical handling and locate source-specific clarification. No assumed corrections.
+## Resolved printed discrepancies (Phase 9E)
+Optine: preserve printed entry 2 as source evidence; executable and reconstructed table use 3, matching printed 1 x Speed and canonical WCR parent. Talvan: preserve printed overlap 10; use WCR parent 1–10 structure and 11–12 sensors for executable chart and reconstructed artwork. These are documented editorial corrections, not an official erratum. Talvan hangar: original source actually prints the numeral 1 beneath the two cells (x 379.998, y 559 PDF points), confirmed at 8x. Keep it unchanged. See centauri-phase9e.md and local review manifest.
 
 ## Implementation sequence
 1. Add source-reviewed trait IDs through shared traits, schema and capability gate only when each executable behaviour is implemented. Use existing permanent critical modifier and ablated armour.
