@@ -41,10 +41,18 @@ export function prepareBlackHoleMaterials(root){
  root.traverse(o=>{
   if(!o.isMesh&&!o.isPoints)return;
   const adjust=m=>{
-   if(!m||(!m.transparent&&!o.isPoints))return m;
+   if(!m)return m;
+   const name=m.name??'';
+   const named=['EventHorizon','PhotonRing','AccretionDisk_Emissive','DiskParticles'].includes(name);
+   if(!named&&!m.transparent&&!o.isPoints)return m;
    if(clones.has(m))return clones.get(m);
-   const c=m.clone();c.depthWrite=false;c.depthTest=true;if(c.transparent)c.opacity=Math.min(c.opacity,.45);
-   if(o.isPoints){c.size=.65;c.sizeAttenuation=false;c.transparent=true;c.opacity=.75;}
+   const c=m.clone();c.depthWrite=false;c.depthTest=true;
+   if(name==='EventHorizon'){c.color?.setRGB(0,0,0);c.emissive?.setRGB(0,0,0);c.depthWrite=true;c.transparent=false;c.opacity=1;}
+   else if(name==='PhotonRing'){c.color?.setRGB(0,0,0);c.emissive?.setRGB(1,.93,.75);c.emissiveIntensity=10;c.transparent=false;c.depthWrite=true;}
+   else if(name==='AccretionDisk_Emissive'){c.emissiveIntensity=5.9891421266896625;c.transparent=true;c.opacity=.5684423869190546;}
+   else if(!named&&c.transparent)c.opacity=Math.min(c.opacity,.45);
+   if(o.isPoints){c.size=.65;c.sizeAttenuation=false;c.transparent=true;c.opacity=name==='DiskParticles'?1:.75;if(name==='DiskParticles'){c.color.setRGB(10,0,0);c.blending=THREE.AdditiveBlending;}}
+   c.needsUpdate=true;
    clones.set(m,c);return c;
   };
   o.material=Array.isArray(o.material)?o.material.map(adjust):adjust(o.material);

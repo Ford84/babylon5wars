@@ -354,3 +354,12 @@ test('missing black hole asset retains independent gravity and fallback',async()
  f.layer.update([body,{id:'g',type:'gravity',bodyId:body.id,strength:2,hexes:[{q:5,r:7}]}]);await settle();
  assert.equal(f.host.dataset.terrainBlackHolesLoaded,'0');assert.ok(f.scene.children[0].getObjectByName('Black Hole Fallback'));assert.ok(f.scene.children[0].getObjectByName('Gravity Well Flow'));f.layer.dispose();
 });
+
+import {BLACK_HOLE_RENDER_PROFILE,BLACK_HOLE_RENDER_LAYER,markPlanetRenderLayer} from '../src/earth-render-profile.js';
+test('black hole capture profile is isolated and preserves original named emissive material settings',()=>{
+ const p=BLACK_HOLE_RENDER_PROFILE;assert.equal(p.exposure,2);assert.equal(p.bloom,.23284823284823286);assert.equal(p.bloomThreshold,0);assert.equal(p.bloomRadius,1);assert.equal(p.saturation,.9757449757449758);assert.equal(p.sunlight,0);
+ const original=new THREE.MeshStandardMaterial({transparent:true,opacity:.5684423869190546});original.name='AccretionDisk_Emissive';
+ const group=new THREE.Group(),mesh=new THREE.Mesh(new THREE.PlaneGeometry(),original);group.add(mesh);
+ const resources=prepareBlackHoleMaterials(group);markPlanetRenderLayer(group,'blackHole');assert.equal(mesh.layers.mask,1<<BLACK_HOLE_RENDER_LAYER);assert.equal(mesh.material.emissiveIntensity,5.9891421266896625);assert.equal(mesh.material.opacity,.5684423869190546);assert.equal(original.emissiveIntensity,1);assert.equal(original.opacity,.5684423869190546);
+ resources.forEach(m=>m.dispose());original.dispose();mesh.geometry.dispose();
+});

@@ -141,7 +141,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,dust,dark,gravity,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision;let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0;
   const planetAssets=new Map(),planetAnimations=new Map(),atmospheres=new Map();
-  host.dataset.terrainGravityHexes=String(gravity.hexCount);host.dataset.terrainGravityFields=String(gravity.fieldCount);host.dataset.terrainGravityStreams=String(gravity.tracks.length);host.dataset.terrainGravityVisible=String(gravityVisible);host.dataset.terrainBlackHoles=String(plan.planets.filter(p=>p.model.id===BLACK_HOLE_MODEL.id).length);host.dataset.terrainBlackHolesLoaded='0';
+  host.dataset.terrainGravityHexes=String(gravity.hexCount);host.dataset.terrainGravityFields=String(gravity.fieldCount);host.dataset.terrainGravityStreams=String(gravity.tracks.length);host.dataset.terrainGravityVisible=String(gravityVisible);host.dataset.terrainBlackHoles=String(plan.planets.filter(p=>p.model.id===BLACK_HOLE_MODEL.id).length);host.dataset.terrainBlackHolesLoaded='0';host.dataset.terrainBlackHoleProfileCount='0';
   const active=()=>!disposed&&generation===revision;
   host.dataset.terrainAnimationFrames='0';
   host.dataset.terrainDarkMatterHexes=String(dark.hexCount);host.dataset.terrainDarkMatterClusters=String(dark.clusterCount);host.dataset.terrainDarkMatterWisps=String(dark.wisps.length);host.dataset.terrainDarkMatterGrains=String(dark.grains.length);
@@ -213,9 +213,9 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
     outer.position.set(p.x,0,p.z);
     const spin=createPlanetAnimation(source,content,BLACK_HOLE_PERIOD);
     if(!spin)throw Error('Missing black-hole animation');
-    owned.push(...prepareBlackHoleMaterials(outer));
+    owned.push(...prepareBlackHoleMaterials(outer));markPlanetRenderLayer(outer,'blackHole');
     animations=animations.filter(a=>a!==fallback);fallback.dispose();root.add(outer);animations.push(spin);schedule();
-    host.dataset.terrainBlackHolesLoaded=String(Number(host.dataset.terrainBlackHolesLoaded)+1);
+    host.dataset.terrainBlackHolesLoaded=String(Number(host.dataset.terrainBlackHolesLoaded)+1);host.dataset.terrainBlackHoleProfileCount=host.dataset.terrainBlackHolesLoaded;
    });
   }
   const jobs=plan.planets.filter(p=>p.model.id!==BLACK_HOLE_MODEL.id).map(p=>{const fallback=proxyPlanet(p);far=Math.max(far,Math.hypot(p.x,p.z)+Math.max(p.radius*2,p.atmosphereRadius??0));return ()=>loadPlanet(p,fallback);});
