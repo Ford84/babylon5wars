@@ -1,0 +1,71 @@
+{
+  "sourceSha256": "aa187ca0131b53bf1d2f077d592eef61cc88b462f0856429d61714b6c032b62f",
+  "sourceReview": "Compared original PDF rendered at 2x with actual final live and outlined static SVGs rendered in standalone Chromium at 1224 × 1584. Full sheet and native-resolution top datacard comparisons inspected; all hull/craft damage rectangle edges verified in both final browser images (minimum dark-border coverage 100% using ±2 px edge strips, threshold grayscale <150). All visible text nodes use custom fonts, confirmed with Chrome DevTools Protocol; exact PostScript identities verified. No substitutions in the static artwork, which outlines the actual bundled fonts. Title, counter, movement table, armour, system ratings, section labels, weapon numbers/arcs, hit charts and craft panels visually reviewed. Original unembedded font renderer substitutions differ from restored actual fonts. Accepted for the specific SVG byte hashes only; no registry or production change. Original WCR glyph labels, six numbered mounts including smaller side-projector tracks, rotated section titles, forward cargo shuttle and Lakrit panel retained. No character remapping necessary.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship name and name/counter fields",
+      "samples": [
+        "Centauri Orto Troop Transport",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour, system ratings and cargo hold letters",
+      "samples": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "8",
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Lt Particle Beam",
+        "PRIMARY HITS",
+        "Primary Struct"
+      ]
+    }
+  ],
+  "artworkAcceptance": {
+    "date": "2026-12-12",
+    "status": "accepted",
+    "liveSha256": "02416ebf75248dbbf566a1cd0b81ce83741202c7f4e8e1d59fcdcdb338a04163",
+    "staticSha256": "8f095c6d44a7ecfe68a52f8cbd939f278ba42a187000f07a9d3abb5a75178e5e",
+    "preparedRecordSha256": "108f43453915ec90a55c4b257bbe4f29accd7a9414de095357eb36670c33caca",
+    "physicalDamageCells": 829,
+    "workflow": "https://github.com/Ford84/babylon5wars/actions/runs/49009042083",
+    "artifact": "https://github.com/Ford84/babylon5wars/actions/runs/49009042083/artifacts/16631178906",
+    "registered": false
+  }
+}
