@@ -96,6 +96,12 @@ try{
  await quality.selectOption('high');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetFallbacks==='1',null,{timeout:120000});
  assert.equal((await data()).terrainModelsUnavailable,'0');assert.equal((await data()).terrainStandardPlanetsLoaded,'1');
+ stage='black hole and gravity';await planet.selectOption('stellar-black-hole');
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainBlackHolesLoaded==='1'&&d.blackHoleFinalRender==='true'&&Number(d.terrainGravityStreams)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ assert.equal((await data()).terrainModelsUnavailable,'0');assert.equal((await data()).earthFinalRender,'false');assert.equal((await data()).theiaFinalRender,'false');assert.ok(requests.includes('/models/terrain/black-hole.glb.gz'));
+ await page.screenshot({path:dir+'/black-hole-gravity.png',timeout:120000});
+ await page.getByRole('checkbox',{name:'Show Gravity Flow'}).uncheck();assert.equal((await data()).terrainGravityVisible,'false');
+ await page.getByRole('checkbox',{name:'Show Gravity Flow'}).check();
  stage='cleanup';await page.getByRole('button',{name:'Remove Planet'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
  assert.equal((await data()).terrainAnimatedPlanets,'0');

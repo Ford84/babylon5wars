@@ -1,0 +1,47 @@
+name: Import verified black hole asset
+on:
+  push:
+    branches: [terrain-dark-matter-atmospheres]
+    paths: ['.github/workflows/import-black-hole-once.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/terrain-dark-matter-atmospheres'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and validate supplied asset
+        env:
+          ASSET_URL: 'https://www.dropbox.com/scl/fi/fet7bjoh6peam9wjazu5c/black-hole.glb.gz?rlkey=kw8q9xs7gok2xk7mhzrj1czo4&dl=1'
+        run: |
+          curl --fail --location --proto '=https' --max-time 180 "$ASSET_URL" -o /tmp/black-hole.glb.gz
+          echo '39ba2e9c20e1e3a57ffa21e0e0ddbe6a15b0353324b1ae7e9415760e0209099e  /tmp/black-hole.glb.gz' | sha256sum -c -
+          python3 - <<'PY'
+          import gzip, json, struct, pathlib
+          p=pathlib.Path('/tmp/black-hole.glb.gz')
+          assert p.stat().st_size == 5024350
+          raw=gzip.decompress(p.read_bytes())
+          assert struct.unpack_from('<4sII',raw)==(b'glTF',2,len(raw))
+          n,kind=struct.unpack_from('<I4s',raw,12)
+          assert kind==b'JSON'
+          j=json.loads(raw[20:20+n])
+          assert sum(len(a['channels']) for a in j['animations'])==38
+          assert any(n.get('name')=='Object_5' for n in j['nodes'])
+          assert {m['name'] for m in j['materials']}=={'EventHorizon','PhotonRing','AccretionDisk_Emissive','DiskParticles'}
+          pathlib.Path('public/models/terrain/black-hole.glb.gz').write_bytes(p.read_bytes())
+          manifest=pathlib.Path('public/models/terrain/black-hole.json')
+          m=json.loads(manifest.read_text())
+          m['modifications']=m['modifications'].replace(' Asset transfer pending.','')
+          manifest.write_text(json.dumps(m,indent=2)+'\n')
+          PY
+      - name: Commit asset and remove one-time importer
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/import-black-hole-once.yml
+          git add public/models/terrain/black-hole.glb.gz public/models/terrain/black-hole.json
+          git commit -m "Import SHA256 verified animated black hole terrain asset"
+          git push origin HEAD:terrain-dark-matter-atmospheres
