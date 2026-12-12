@@ -81,7 +81,7 @@ function makeFighterFormation(flight,fighterGeometries){
 function makeShuttleToken(){const group=new THREE.Group(),body=new THREE.Mesh(new THREE.ConeGeometry(3,9,3),new THREE.MeshStandardMaterial({color:0xffd98a}));body.rotation.x=-Math.PI/2;body.position.y=2;group.add(body);return group;}
 function makeBallisticToken(){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(15,0.8,8,40),new THREE.MeshBasicMaterial({color:0xffb15b}));ring.rotation.x=Math.PI/2;g.add(ring);const marker=new THREE.Mesh(new THREE.OctahedronGeometry(3),new THREE.MeshBasicMaterial({color:0xffcf91}));marker.position.y=5;g.add(marker);return g;}
 
-export default function Map3D({ships,selected,setSelected,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment,onRenderAudit,onPerformanceSample,auditFighters=false,auditTokens=false,useTacticalModels=true,useGpuCompression=true,preferGpuTextures=true,scenarioObjects,planetCrackerOptions,terrainHazards=[]}){
+export default function Map3D({ships,selected,setSelected,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment,onRenderAudit,onPerformanceSample,auditFighters=false,auditTokens=false,useTacticalModels=true,useGpuCompression=true,preferGpuTextures=true,scenarioObjects,planetCrackerOptions,terrainHazards=[],turn=null}){
  const theme=mapEnvironment(environment);
  const [gravityVisible,setGravityVisible]=useState(()=>{try{return localStorage.getItem('b5w_gravity_flow')!=='off';}catch{return true;}});
  const [planetQuality,setPlanetQuality]=useState(()=>{try{return readPlanetQuality(window.localStorage);}catch{return 'high';}});
@@ -91,7 +91,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
  const map=MAP_PRESETS[preset]||MAP_PRESETS.standard,dims=[map.columns,map.rows];
  const navigation=useMapNavigation(selected,dims[1],true),viewRef=useRef(navigation.view);viewRef.current=navigation.view;
  const terrainObjects=terrainDisplayObjects(terrainHazards,scenarioObjects),scenarioCells=scenarioMapCells(map,terrainObjects,planetCrackerOptions,selected??null);
- const inputs=useRef(null);inputs.current={ships,selected,setSelected,zoomBy:navigation.zoomBy,scenarioCells,terrainHazards,planetQuality,gravityVisible};
+ const inputs=useRef(null);inputs.current={ships,selected,setSelected,zoomBy:navigation.zoomBy,scenarioCells,terrainHazards,planetQuality,gravityVisible,turn};
  const auditRef=useRef(onRenderAudit);auditRef.current=onRenderAudit;
  const performanceRef=useRef(onPerformanceSample);performanceRef.current=onPerformanceSample;
  const drag=useRef(null);
@@ -156,7 +156,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
   const draw=()=>{const earth=Number(host.dataset.terrainEarthProfileCount||0)>0,theia=Number(host.dataset.terrainTheiaProfileCount||0)>0,blackHole=Number(host.dataset.terrainBlackHoleProfileCount||0)>0;earthPass.render({earth,theia,blackHole});host.dataset.blackHoleFinalRender=String(blackHole);host.dataset.earthFinalRender=String(earth);host.dataset.theiaFinalRender=String(theia);};
   const render=()=>{const probe=performanceRef.current;if(!probe){draw();return;}const start=performance.now();draw();const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;probe({cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size,modelCache:modelCacheStats(),jumpVortices:jumpAnimator?.snapshot()??[]});};
   const terrainLayer=createTerrainModelLayer({scene,map,render,host});
-  const updateTerrain=()=>terrainLayer.update(inputs.current.terrainHazards,inputs.current.planetQuality);
+  const updateTerrain=()=>terrainLayer.update(inputs.current.terrainHazards,inputs.current.planetQuality,inputs.current.turn);
   const updateGravityVisibility=()=>terrainLayer.setGravityVisible(inputs.current.gravityVisible);
   const overlay=new THREE.Group();scene.add(overlay);
   const clearOverlay=()=>{for(const m of [...overlay.children]){overlay.remove(m);m.geometry.dispose();m.material.dispose();}};
@@ -303,7 +303,7 @@ export default function Map3D({ships,selected,setSelected,preset='standard',mode
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
  useEffect(()=>engine.current?.playWeapons(volley),[volley]);
  useEffect(()=>engine.current?.updateScenarioOverlay(),[scenarioObjects,planetCrackerOptions,selected,terrainHazards]);
- useEffect(()=>{engine.current?.updateTerrain();engine.current?.updateCamera();},[terrainHazards,planetQuality]);
+ useEffect(()=>{engine.current?.updateTerrain();engine.current?.updateCamera();},[terrainHazards,planetQuality,turn]);
  useEffect(()=>{engine.current?.updateGravityVisibility();},[gravityVisible]);
  return <div><MapNavigation navigation={navigation} ships={ships} selected={selected} setSelected={setSelected}/><label className="planet-quality-setting">Planet Graphics Quality <select aria-label="Planet Graphics Quality" value={planetQuality} onChange={changePlanetQuality}><option value="ultra">8K (Highest Available)</option><option value="4k">4K</option><option value="high">2K</option><option value="standard">1K</option></select></label>{terrainHazards.some(h=>h.type==='gravity')&&<label className="check-row"><input type="checkbox" checked={gravityVisible} onChange={e=>{const v=e.target.checked;setGravityVisible(v);try{localStorage.setItem('b5w_gravity_flow',v?'on':'off');}catch{}}}/>Show Gravity Flow</label>}<div ref={mount} className="map3d-viewport" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>finishPointer(e,true)} onPointerCancel={finishPointer} onLostPointerCapture={finishPointer} data-board-orientation="landscape" data-board-shape={map.shape||"axial"} style={{backgroundColor:theme.fallback,backgroundImage:`url(${theme.background})`,backgroundSize:"cover",backgroundPosition:"center"}} aria-label="Interactive 3D tactical hex battlefield"/><p className="hint">Click To Select · Drag To Rotate Viewpoint · Shift + Scroll To Zoom · Reset Viewpoint Restores The Default Angle · Facing Names Use The Default Map Orientation</p><p className="hint">{modelStatus}</p><ScenarioMapLegend objects={terrainObjects} cells={scenarioCells}/></div>;
 }

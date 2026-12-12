@@ -87,7 +87,7 @@ export function planetaryGravityTarget(map,body){
  return {source:[...cells].sort((a,b)=>distance(a)-distance(b)||a.q-b.q||a.r-b.r)[0]};
 }
 export const TERRAIN_DISPLAY_COLOURS=Object.freeze({debris:'#b68e80',atmosphere:'#71c6df',gravity:'#ddba68',asteroid:'#b8b9bb',dust:'#b9906a',nebula:'#b599ee','meteor-swarm':'#f59756','electromagnetic-storm':'#79a9ff','dark-matter-cloud':'#766c9d',planet:'#4c9abe',moon:'#9cb8ce'});
-const terrainLabels=Object.freeze({asteroid:'Asteroid Field',debris:'Debris Field',atmosphere:'Atmosphere',gravity:'Gravity Well',dust:'Dust Cloud',nebula:'Legacy Local Nebula (no local rules)', 'meteor-swarm':'Meteor Swarm','electromagnetic-storm':'Electromagnetic Storm','dark-matter-cloud':'Dark Matter Cloud'});
+const terrainLabels=Object.freeze({asteroid:'Asteroid Field',debris:'Debris Field',atmosphere:'Atmosphere',gravity:'Gravity Well',dust:'Dust Cloud',nebula:'Local Nebula (Visual Only)', 'meteor-swarm':'Meteor Swarm','electromagnetic-storm':'Electromagnetic Storm','dark-matter-cloud':'Dark Matter Cloud'});
 // Planet sphere tangent to a board edge. Position is calculated in world
 // coordinates so both axial and staggered rectangular boards remain stable.
 // The radius is deliberately a display convention, not a physical kilometre scale.
