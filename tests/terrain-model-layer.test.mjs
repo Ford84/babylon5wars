@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createTerrainModelLayer,centreModel,createPlanetAnimation} from '../src/terrain-model-layer.js';
-import {EARTH_RENDER_PROFILE,EARTH_RENDER_LAYER,THEIA_RENDER_PROFILE,THEIA_RENDER_LAYER} from '../src/earth-render-profile.js';
+import {EARTH_RENDER_PROFILE,EARTH_RENDER_LAYER,THEIA_RENDER_PROFILE,THEIA_RENDER_LAYER,correctEarthAtmosphere} from '../src/earth-render-profile.js';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
 import {newTerrainZone} from '../shared/terrain-editor.mjs';
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
@@ -153,4 +153,32 @@ test('all Earth and Theia tiers use the appropriate isolated profile without mut
  assert.equal(EARTH_RENDER_PROFILE.sunlight,1);
  assert.equal(EARTH_RENDER_PROFILE.environmentEnabled,false);
  f.layer.dispose();
+});
+
+test('precise vertex bounds normalise a rotated globe without counting atmospheric shells',()=>{
+ const root=new THREE.Group(),sphere=new THREE.Mesh(new THREE.SphereGeometry(150,64,32),new THREE.MeshBasicMaterial());
+ sphere.name='Object_4';sphere.rotation.set(.7,.8,.4);root.add(sphere);
+ const shell=new THREE.Mesh(new THREE.SphereGeometry(165,64,32),new THREE.MeshBasicMaterial());root.add(shell);
+ const {outer,content}=centreModel(root,300,[],true);
+ const size=new THREE.Box3().setFromObject(content.getObjectByName('Object_4'),true);
+ assert.ok(Math.abs(size.getSize(new THREE.Vector3()).x-300)<1);
+ assert.ok(size.getCenter(new THREE.Vector3()).length()<1e-6);
+ assert.ok(new THREE.Box3().setFromObject(outer,true).getSize(new THREE.Vector3()).x>325);
+ const ice=new THREE.Group();ice.add(sphere.clone());
+ const measured=centreModel(ice,300).outer;
+ assert.ok(Math.abs(new THREE.Box3().setFromObject(measured,true).getSize(new THREE.Vector3()).x-300)<1);
+});
+test('Earth atmosphere clones only the two named materials, keeps original maps and never writes depth',()=>{
+ const root=new THREE.Group(),geometry=new THREE.SphereGeometry(1,8,4),map=new THREE.Texture();
+ const outer=new THREE.MeshStandardMaterial({name:'Atmosphere.002',map,alphaTest:.057}),inner=new THREE.MeshStandardMaterial({name:'Atmosphere_Inner_Glow.007',map,transparent:true}),cloud=new THREE.MeshStandardMaterial({name:'Planet.001',map,transparent:true}),surface=new THREE.MeshStandardMaterial({name:'Planet',map});
+ for(const material of [outer,inner,cloud,surface])root.add(new THREE.Mesh(geometry,material));
+ const copy=root.clone(true),owned=correctEarthAtmosphere(copy);
+ assert.equal(owned.length,2);assert.equal(copy.children[2].material,cloud);assert.equal(copy.children[3].material,surface);
+ for(const [i,opacity] of [[0,.20],[1,.10]]){
+  const material=copy.children[i].material;
+  assert.notEqual(material,root.children[i].material);assert.equal(material.map,map);assert.equal(material.transparent,true);assert.equal(material.alphaTest,0);assert.equal(material.depthWrite,false);assert.equal(material.opacity,opacity);
+  const shader={fragmentShader:'#include <opaque_fragment>'};material.onBeforeCompile(shader);assert.match(shader.fragmentShader,/isOrthographic/);assert.match(shader.fragmentShader,/diffuseColor.a/);
+ }
+ assert.equal(outer.alphaTest,.057);assert.equal(outer.depthWrite,true);
+ for(const material of owned)material.dispose();for(const material of [outer,inner,cloud,surface])material.dispose();geometry.dispose();map.dispose();
 });

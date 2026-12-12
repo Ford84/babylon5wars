@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {acquireModelAsset} from './model-loaders.js';
-import {markPlanetRenderLayer} from './earth-render-profile.js';
+import {markPlanetRenderLayer,correctEarthAtmosphere} from './earth-render-profile.js';
 import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality} from '../shared/terrain-models.mjs';
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
@@ -17,7 +17,9 @@ export const PLANET_ROTATION_PERIOD_SECONDS=Object.freeze({
 });
 export function centreModel(source,diameter,layers=[],surfaceOnly=false){
  const content=source.clone(true),pivot=new THREE.Group();pivot.add(content);pivot.updateMatrixWorld(true);
- const b=new THREE.Box3().setFromObject(surfaceOnly?(content.getObjectByName('Object_4')??content):pivot),c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),extent=Math.max(size.x,size.y,size.z);
+ // Precise bounds transform actual vertices, not the eight corners of
+ // a rotated local AABB (which overestimates a sphere's diameter).
+ const b=new THREE.Box3().setFromObject(surfaceOnly?(content.getObjectByName('Object_4')??content):pivot,true),c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),extent=Math.max(size.x,size.y,size.z);
  if(!Number.isFinite(extent)||extent<=0)throw Error('Invalid terrain model bounds');
  // Derive the common pivot and scale from the solid surface only.
  // Atmospheric shells must retain their original offsets and relative radii.
@@ -140,7 +142,10 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       if(parts.length>1&&(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4)))throw Error('Incomplete or unsynchronised planet animation');
       const first=spins[0];
       const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>spins.forEach(spin=>spin.update(dt)),dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
-      if(choice.renderProfile){markPlanetRenderLayer(outer,choice.renderProfile);if(choice.renderProfile==='earth')earthCount++;else theiaCount++;}
+      if(choice.renderProfile){
+       if(choice.renderProfile==='earth'){owned.push(...correctEarthAtmosphere(outer));earthCount++;}else theiaCount++;
+       markPlanetRenderLayer(outer,choice.renderProfile);
+      }
       root.remove(fallback);root.add(outer);
       if(animation){animations.push(animation);planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});schedule();}
      }catch(error){for(const spin of spins)spin.dispose();for(const lease of acquired)release(lease);throw error;}
