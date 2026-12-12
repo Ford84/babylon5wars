@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {hullProfile} from '../shared/hull-registry.mjs';
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
 import {hullModel,tacticalHullModel,tacticalModelYaw,modelYawCorrection,canReuseShipModel,SHOWCASE_MODELS,PREPARED_SHIP_MODELS,fighterModel,activeFighterSlots,showcaseFormation} from '../shared/ship-assets.mjs';
 import {facingYawRadians} from '../shared/ship-facing.mjs';
 import {visualSizeDecision,visualSizeFor} from '../shared/visual-size-catalogue.mjs';
@@ -22,7 +23,7 @@ test('Stage 5 reuses the unchanged registered Cruiser GLB with exact receipt and
 for(const [name,percent,points,capacity] of [['cruiser',100,2750,6],['carrier',100,3000,24],['dreadnought',187.5,4250,12]]){
  test(name+' source identity, asset receipt, six headings, map/viewer scale and SCS association',async()=>{
   const id='shadow-'+name+'-v2-2e-sf',h=hullProfile(id),m=hullModel(id),t=tacticalHullModel({public_state:{libraryId:id}});
-  assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.combatPoints,points);assert.equal(h.hangar.fighters,capacity);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');assert.deepEqual(await verifyActivation(h),[]);
+  assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.combatPoints,points);assert.equal(h.hangar.fighters,capacity);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');const source=IMPORTED_SHIP_SOURCES.find(x=>x.id===id);assert.ok(source);assert.deepEqual(await verifyActivation(source),[]);assert.equal(source.activationEvidence.recordSha256,h.activationEvidence.recordSha256);
   const archive=JSON.parse(readFileSync(new URL('../ship-imports/'+id+'/ship.json',import.meta.url),'utf8'));assert.deepEqual(bundleDifferences(archive,h),[]);
   assert.equal(canReuseShipModel(h),true);assert.equal(m.url,url);assert.equal(t.url,url);assert.equal(m.format,'glb-gzip');
   assert.equal(visualSizeDecision(h).source,'approved-shadow');assert.equal(visualSizeFor(h).percent,percent);assert.equal(m.mapSize,17.5*percent/100);assert.equal(m.previewSize,35*percent/100);assert.equal(t.mapSize,m.mapSize);assert.deepEqual(t.mapRotation,[0,0,0]);assert.deepEqual(m.previewRotation,[0,0,0]);assert.equal(modelYawCorrection(m),0);
