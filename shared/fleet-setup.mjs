@@ -11,6 +11,7 @@ import {deploymentFamily} from './deployment-families.mjs';
 import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCarrierHangar} from './hangar-bays.mjs';
 import {fighterFlightData,fighterHangarBoxCost,fighterComplementBoxes} from './fighter-catalog.mjs';
 import {validateVariantCounts} from './variant-deployment.mjs';
+import {isAsturiasId,asturiasDeploymentRecord,validateAsturiasDeployment} from './asturias-deployment.mjs';
 import {purchaseFighterNavigators} from './fighter-navigators.mjs';
 import {equipPurchasedFighterAmmunition,LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
 import {boardingPurchase} from './breaching-pod-rules.mjs';
@@ -100,10 +101,11 @@ export function fleetEntryPoints(entry){const {hull:ship,points:conversionPoints
 // one-in-three convention (round up, including the first limited vessel).
 export const FLEET_SERVICES=['standard','interstellar-alliance'];
 export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
+ validateAsturiasDeployment(entries,lookup);
  for(const m of members){
   const fleet=entries.filter(x=>x.ownerId===m.user_id),services=new Set(fleet.map(x=>x.fleetService??'standard'));
   if(services.size!==1||!FLEET_SERVICES.includes([...services][0]))throw new RangeError('Choose one valid service for the entire fleet');
-  const service=[...services][0],hulls=fleet.map(x=>reviewedShadowDeploymentHull(reviewedVorlonDeploymentHull(lookup(x.catalogId))));
+  const service=[...services][0],hulls=fleet.map(x=>asturiasDeploymentRecord(reviewedShadowDeploymentHull(reviewedVorlonDeploymentHull(lookup(x.catalogId))),x.asturiasScenarioYear));
   const era=fleetFirstOneEra(fleet);validateVorlonFighterDeployment(fleet,era);for(const h of hulls)validateShadowEra(h,era);
   if(service==='interstellar-alliance'&&!hulls.some(h=>h?.limitedDeploymentException==='Interstellar Alliance service'))throw new RangeError('IA service requires a ship with the reviewed IA service exception');
   // Compendium Special Deployment: rare variants are one per nine of the
@@ -148,7 +150,7 @@ export function validateFleetPurchaseGroups(entries,members){
 export function addFleetPurchase(entries,{ownerId,catalogId,side,mapPreset,mode,fleetService,firstOneEra,combatFlyers}){
  const count=fleetPurchaseGroupSize(catalogId),existing=entries.filter(x=>x.ownerId===ownerId).length;
  if(existing+count>MAX_FLEET_SHIPS)throw new RangeError('Fleet ship limit exceeded');
- return [...entries,...Array.from({length:count},(_,i)=>({ownerId,catalogId,fighterFlights:{},...(fleetService?{fleetService}:{}),...(firstOneEra?{firstOneEra}:{}),...(combatFlyers!==undefined?{combatFlyers}:{}),...defaultFleetPosition(side,existing+i,mapPreset,mode)}))];
+ return [...entries,...Array.from({length:count},(_,i)=>({ownerId,catalogId,fighterFlights:{},...(fleetService?{fleetService}:{}),...(firstOneEra?{firstOneEra}:{}),...(isAsturiasId(catalogId)&&entries.find(e=>isAsturiasId(e.catalogId))?.asturiasScenarioYear!==undefined?{asturiasScenarioYear:entries.find(e=>isAsturiasId(e.catalogId)).asturiasScenarioYear}:{}),...(combatFlyers!==undefined?{combatFlyers}:{}),...defaultFleetPosition(side,existing+i,mapPreset,mode)}))];
 }
 export function removeFleetPurchase(entries,index){
  const entry=entries[index];if(!entry)return entries;
@@ -166,7 +168,7 @@ export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=nul
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
  for(const m of selected){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
  const unique=new Set();
- for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!selected.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
+ for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel&&!isAsturiasId(ship.id)){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!selected.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
   if(ship.chameleonSensors!==undefined&&!allowPrivateCSS||Object.hasOwn(x,'chameleonDisguiseHullId')||Object.hasOwn(x,'chameleonDefenderPreferences')||Object.hasOwn(x,'chameleon'))throw new RangeError('Chameleon Sensors require complete private multiplayer integration');
   validateBaseDeployment(ship,x.speed??0,x.baseRotation??'fixed');
   validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
