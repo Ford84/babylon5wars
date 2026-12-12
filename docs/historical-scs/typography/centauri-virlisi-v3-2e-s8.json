@@ -1,0 +1,69 @@
+{
+  "sourceSha256": "e6624ed833315db1e65d15e81c8208942528808f1b835bf14b240b981647a18d",
+  "sourceReview": "Compared original PDF rendered at 2x with actual final live and outlined static SVGs rendered in standalone Chromium at 1224 × 1584. Full sheet and native-resolution top datacard comparisons inspected; all hull/craft damage rectangle edges verified in both final browser images (minimum dark-border coverage 100% using ±2 px edge strips, threshold grayscale <150). All visible text nodes use custom fonts, confirmed with Chrome DevTools Protocol; exact PostScript identities verified. No substitutions in the static artwork, which outlines the actual bundled fonts. Title, counter, movement table, armour, system ratings, section labels, weapon numbers/arcs, hit charts and craft panels visually reviewed. Original unembedded font renderer substitutions differ from restored actual fonts. Accepted for the specific SVG byte hashes only; no registry or production change. Original Showdowns-8 glyph labels, rotated port/starboard section titles, six numbered beam mounts, cargo and ordinary shuttle panels retained. No character remapping necessary.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship name and name/counter fields",
+      "samples": [
+        "Centauri Virlisi Logistics Ship",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour, system ratings and cargo hold letters",
+      "samples": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "8",
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "Retro Thrust",
+        "Lt Particle Beam",
+        "Forward Hangar"
+      ]
+    }
+  ],
+  "artworkAcceptance": {
+    "date": "2026-12-12",
+    "status": "accepted",
+    "liveSha256": "5b05c4cbab7611e861679fb4ccd97b82fd304b14c9108dd9748017810dc8bdea",
+    "staticSha256": "99544be0d3c69eccd885bc16a60bb75adcfef6eff76f833d3bf54b1d8d663f2f",
+    "preparedRecordSha256": "9aa43a360e0bfa2dabccc7f6b6559d106ad19dba65b78b0a1f089e8e92ffba43",
+    "physicalDamageCells": 746,
+    "workflow": "https://github.com/Ford84/babylon5wars/actions/runs/49009042083",
+    "artifact": "https://github.com/Ford84/babylon5wars/actions/runs/49009042083/artifacts/16631178906",
+    "registered": false
+  }
+}
