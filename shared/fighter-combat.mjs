@@ -1,4 +1,4 @@
-import {isShadowFighter} from './shadow-fighter-bombs.mjs';
+import {isShadowFighter,fighterTendrilChoice} from './shadow-fighter-bombs.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {fighterPetalArmour} from './vorlon-fighter-petals.mjs';
@@ -49,19 +49,29 @@ export function prepareFighterExchange(flights,orders,geometry,die,turn=1,interc
  }
  return normaliseFighterExchange({flights:snapshot,turn,...(shuttles.length?{shuttles}:{}),attacks,collateralAttacks,attackIndex:0,volleyIndex:0,damageLog:[]});
 }
-export function advanceFighterExchange(exchange,playerId,slot){
+export function advanceFighterExchange(exchange,playerId,slot,choice){
  const s=structuredClone(exchange);
  while(s.attackIndex<s.attacks.length){
   const a=s.attacks[s.attackIndex],i=s.flights.findIndex(f=>f.id===a.targetId);
   if(s.volleyIndex>=a.volleys.length||!fighterFlightStatus(s.flights[i]).activeCount){s.attackIndex++;s.volleyIndex=0;continue;}
   if(playerId!==a.defenderId)fail('Defender must select fighter');
+  const pending=s.shadowTendrilPending;
+  if(pending){
+   if(slot!==pending.slot||!pending.choices.includes(choice))fail('Choose the pending fighter tendril');
+   (s.shadowTendrilJournal??={})[pending.volleyIndex]=choice;
+  }else if(choice!==undefined)fail('No fighter tendril choice is pending');
+  if(!fighterFlightStatus(s.flights[i]).activeSlots.includes(slot))fail('Select a surviving fighter');
   applyExchangeVolley(s,a,i,slot);
   break;
  }
  return normaliseFighterExchange(s);
 }
 function applyExchangeVolley(s,a,i,slot){
-  const r=resolveFighterVolleys(s.flights[i],{slot,direction:a.direction,volleys:a.volleys[s.volleyIndex],linked:a.result.linked,turn:s.turn,attackId:JSON.stringify([a.attackId,s.volleyIndex]),weaponCategory:a.weaponCategory??null,weaponOrigin:a.weaponOrigin??null,shieldStrength:a.shield?.strength??0,...(a.weaponCategory==='plasma'?{plasma:true}:{})});
+  const volleys=a.volleys[s.volleyIndex],shadow=isShadowFighter(s.flights[i]);
+  const journal=s.shadowTendrilJournal??{};
+  const r=resolveFighterVolleys(s.flights[i],{slot,direction:a.direction,volleys,linked:a.result.linked,turn:s.turn,attackId:JSON.stringify([a.attackId,s.volleyIndex]),weaponCategory:a.weaponCategory??null,weaponOrigin:a.weaponOrigin??null,shieldStrength:a.shield?.strength??0,...(a.weaponCategory==='plasma'?{plasma:true}:{}),...(shadow?{requireShadowTendrilChoice:true,shadowTendrilChoices:volleys.map((_,n)=>Object.hasOwn(journal,n)?fighterTendrilChoice(journal[n]):undefined)}:{})});
+  if(r.requiresChoice){s.shadowTendrilPending=r;return;}
+  delete s.shadowTendrilPending;delete s.shadowTendrilJournal;
   const prior=s.flights[i];s.flights[i]=stampFighterDamage(prior,r.flight,s.turn);s.damageLog.push({attackerId:a.attackerId,targetId:a.targetId,results:r.results});s.volleyIndex++;
 }
 export function normaliseFighterExchange(s){
@@ -81,7 +91,7 @@ export function normaliseFighterExchange(s){
 export function fighterExchangePrompt(s){
  const a=s.attacks[s.attackIndex];if(!a)return null;
  const f=s.flights.find(f=>f.id===a.targetId),data=fighterFlightData(f.flightType),slots=fighterFlightStatus(f).activeSlots;
- return {actorId:a.defenderId,targetId:a.targetId,attackerId:a.attackerId,volleys:a.volleys[s.volleyIndex],slots,direction:a.direction,linked:a.result.linked,slotDetails:slots.map(slot=>{const x=f.fighters.find(y=>y.slot===slot);return {slot,remaining:data.structureBoxes-x.damage,armour:Math.max(0,fighterPetalArmour(f,data,a.direction)-(x.armourLoss?.[a.direction]??0))};})};
+ return {actorId:a.defenderId,targetId:a.targetId,attackerId:a.attackerId,volleys:a.volleys[s.volleyIndex],slots,direction:a.direction,linked:a.result.linked,...(s.shadowTendrilPending?{shadowTendril:s.shadowTendrilPending}:{}),slotDetails:slots.map(slot=>{const x=f.fighters.find(y=>y.slot===slot);return {slot,remaining:data.structureBoxes-x.damage,armour:Math.max(0,fighterPetalArmour(f,data,a.direction)-(x.armourLoss?.[a.direction]??0))};})};
 }
 
 // Compendium: damage must be received this turn, and check after the entire exchange.

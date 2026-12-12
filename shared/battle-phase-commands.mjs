@@ -126,7 +126,7 @@ export const PHASE_COMMANDS=Object.freeze({
  fighter_damage:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,finishFighterCombat}=context;
   if(command.type!=='fighter-damage')fail('Select a fighter');
-  s.fighterExchange=advanceFighterExchange(s.fighterExchange,playerId,command.slot);
+  s.fighterExchange=advanceFighterExchange(s.fighterExchange,playerId,command.slot,command.tendrilChoice);
   if(!fighterExchangePrompt(s.fighterExchange))finishFighterCombat(s,die);
   settleAutomaticActions(s,die);return s;
 

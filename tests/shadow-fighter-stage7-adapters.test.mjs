@@ -77,3 +77,31 @@ test('Flash replay offers and persists defender tendril decisions after armour',
  const result=replayFlashAttack({...args,journal:prefix});
  assert.ok(result.trace.some(t=>t.diffuserAbsorbed===3));assert.deepEqual(result.states.f.fighters[0].shadowDiffuser.tendrils,[0,3]);assert.equal(f.fighters[0].damage,0);
 });
+
+import {advanceFighterExchange,fighterExchangePrompt} from '../shared/fighter-combat.mjs';
+import {aiShadowRendezvous} from '../shared/battle-ai-shadow.mjs';
+test('fighter exchange requires defender-owned per-volley tendril choices and resumes after persistence',()=>{
+ const f={...fresh(),owner_id:'red'};
+ const start={flights:[f],turn:2,attacks:[{attackId:'hit',attackerId:'enemy',targetId:f.id,defenderId:'red',direction:'forward',result:{linked:true},volleys:[[9,9]]}],attackIndex:0,volleyIndex:0,damageLog:[]};
+ const a=advanceFighterExchange(start,'red',1);
+ assert.equal(fighterExchangePrompt(a).shadowTendril.volleyIndex,0);
+ assert.deepEqual(a.flights[0].fighters[0].shadowDiffuser.tendrils,[0,0]);
+ assert.throws(()=>advanceFighterExchange(a,'blue',1,'tendril:0'));
+ assert.throws(()=>advanceFighterExchange(a,'red',2,'tendril:0'));
+ assert.throws(()=>advanceFighterExchange(a,'red',1,'bogus'));
+ const b=advanceFighterExchange(JSON.parse(JSON.stringify(a)),'red',1,'tendril:1');
+ assert.equal(fighterExchangePrompt(b).shadowTendril.volleyIndex,1);
+ assert.deepEqual(fighterExchangePrompt(b).shadowTendril.choices,['damage','tendril:0']);
+ const c=advanceFighterExchange(JSON.parse(JSON.stringify(b)),'red',1,'damage');
+ assert.equal(fighterExchangePrompt(c),null);
+ assert.deepEqual(c.flights[0].fighters[0].shadowDiffuser.tendrils,[0,3]);
+ assert.equal(c.flights[0].fighters[0].damage,7);
+ assert.equal(start.flights[0].fighters[0].damage,0);
+});
+test('AI rendezvous uses only the original carrier, intact link and sufficient single diffuser capacity',()=>{
+ const f={...fresh(),owner_id:'red',carrierId:'c'};f.fighters[0]={...f.fighters[0],shadowBombLink:'link',damage:4,shadowDiffuser:{tendrils:[1,0],dischargedTurn:0}};
+ const position={id:'c',q:4,r:5,speed:2,facing:1},c={id:'c',owner_id:'red',available:true,activeLinks:['link'],capacity:5,position};
+ assert.deepEqual(aiShadowRendezvous(f,[c]),position);
+ for(const bad of [{id:'other'},{owner_id:'blue'},{activeLinks:[]},{capacity:4},{available:false}])assert.equal(aiShadowRendezvous(f,[{...c,...bad}]),null);
+ f.fighters[0].shadowSevered=true;assert.equal(aiShadowRendezvous(f,[c]),null);
+});

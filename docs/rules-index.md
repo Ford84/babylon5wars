@@ -481,3 +481,6 @@ Wars of the Ancients printed pp57–58; increase reactor output by upgraded weap
 
 ### Derived weapon upgrade power — project-wide policy (12 December 2026)
 For any added or replaced weapon on a derived ship configuration, provide the incremental normal operating power and retain the parent’s signed Extra Power. An explicit source-specific surplus, shortage or power restriction overrides this default. Do not alter reactor physical damage tracks or independently published SCSs. Implemented for the four Primordial Shadow configurations (WotA pp57–58); see `tests/shadow-primordial.test.mjs` for power-budget and AI regression cases.
+
+### Shadow Stage 7 reconciliation — launch sequence and fighter tendrils
+Kitchen Sink combat sequence, §§8.5.7 and 10.18.14–14.1; Compendium Polarity Cannon and Energy Diffusers, original 2E flight damage allocation. Fighter Bomb settlement follows ordinary fire tiers; no new fighter actions on launch turn. Fighter-versus-fighter linked volleys use the existing one-tendril-or-damage defender choice, persisted and replayed without rerolling; AI recovery rendezvous uses only the original carrier and intact links. See tests/shadow-fighter-stage7-adapters.test.mjs and tests/shadow-integrated-fleet-stage4.test.mjs. No independent purchase permission or optional critical interpretation introduced. Fresh CI required.

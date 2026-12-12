@@ -1,6 +1,6 @@
 import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
-import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl} from './shadow-fighter-bomb-battle.mjs';
+import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl,settleShadowBombOrders} from './shadow-fighter-bomb-battle.mjs';
 import {pendingVortexTransits} from './shadow-vortex-battle.mjs';
 import {finishShadowPhases,reconcileShadowRescueDestruction} from './shadow-phase-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
@@ -213,6 +213,8 @@ function endTurn(s,die){
   if(!resolveFighterShipDamage(s,{},die))return;
  }
  if(s.operations)applyBattleElectroPulseDropouts(s,record);
+ // Fighter bombs launch after all ordinary fire (Kitchen Sink combat sequence).
+ if(s.operations&&!hasBattleChameleon(s))settleShadowBombOrders(s);
  if(s.operations&&marineActors(s).length){next(s,'marine_attack');return;}
  if(s.operations){resolveMarineCaptures(s,die);finishFighterCriticals(s,die,record);}
  if((s.combatFlow!=='automatic'||s.ships.some(ship=>hasShadowDiffusers(hullProfile(trial(ship).libraryId))))&&beginCriticals(s))return;

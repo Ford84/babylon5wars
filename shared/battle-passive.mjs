@@ -1,4 +1,4 @@
-import {aiShadowBombFire,aiShadowRecovery} from './battle-ai-shadow.mjs';
+import {aiShadowBombFire,aiShadowRecovery,aiShadowRendezvous} from './battle-ai-shadow.mjs';
 import {shadowBombLaunchOptions,validateShadowBombOrder,shadowRecoveryOptions} from './shadow-fighter-bomb-battle.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
@@ -70,7 +70,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='fighter_aspect')command={type:'fighter-aspect',direction:s.fighterAspects.find(x=>!x.direction).choices[0]};
   else if(s.phase==='fighter_attack_result')command={type:'fighter-attack-ok',attackId:s.fighterResultQueue[0].attackId};
   else if(s.phase==='fighter_ship_damage')command={type:'fighter-ship-damage',choice:s.fighterShipPending.choices[0]};
-  else if(s.phase==='fighter_damage')command={type:'fighter-damage',slot:fighterExchangePrompt(s.fighterExchange).slots[0]};
+  else if(s.phase==='fighter_damage'){const p=fighterExchangePrompt(s.fighterExchange),t=p.shadowTendril;command={type:'fighter-damage',slot:t?.slot??p.slots[0],...(t?{tendrilChoice:'tendril:'+([...t.options].sort((a,b)=>b.absorb-a.absorb||a.stored-b.stored||a.tendril-b.tendril)[0].tendril)}:{})};}
   else if(s.phase==='power'){const t=trial(ship),e=effectiveCondition(t,s.turn);command={type:'power',...passivePowerChoices(hullProfile(t.libraryId),t,s.turn,e.destroyedSystems,e.reactorLoss)};}
   else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
   else if(s.phase==='ballistic_launch'){const eligible=ballisticLaunchUnits(s).find(x=>x.owner_id===id&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,attackShips(s),s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType}).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
@@ -130,8 +130,10 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
     const f=currentMover(s),observation=aiObservation(s,id,null,command.type);
     const data=fighterFlightData(f.flightType),damaged=data.faction==='Vorlon Empire'&&f.fighters.some(x=>!x.destroyed&&!x.droppedOut&&(x.pilot==='injured'||x.damage>=Math.ceil(data.structureBoxes*.4)));
     const home=damaged?s.ships.filter(x=>x.owner_id===id&&live(x,s.turn)&&fighterAllowedInHangar(hullProfile(trial(x).libraryId),data)&&!effectiveCondition(trial(x),s.turn).destroyedSystems.includes('hangar')&&!effectiveCondition(trial(x),s.turn).powerOff).sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id))[0]:null;
-    const recoveryCarrier=home?{id:home.id,q:home.q,r:home.r,speed:home.speed,facing:home.facing,motionFacing:trial(home).movement?.state?.motionFacing??home.facing}:null;
-    command=aiFighterMovement(observation,f,command,{nebula:s.scenario?.terrainType==='nebula'&&!environmentalResistance(fighterOperationalStats(f)),recoveryCarrier});decision={reason:home?'specialist-fighter-rendezvous':'specialist-fighter-movement'};
+    const position=x=>({id:x.id,q:x.q,r:x.r,speed:x.speed,facing:x.facing,motionFacing:trial(x).movement?.state?.motionFacing??x.facing});
+    const shadowHome=data.specialRules?.shadowFighterBomb?aiShadowRendezvous(f,s.ships.filter(x=>x.id===f.carrierId&&x.owner_id===id&&live(x,s.turn)).map(x=>{const d=trial(x).condition.damage,di=d.specialist?.diffusers;const capacities=(di?.systems??[]).filter(y=>y.marked<y.boxes&&!y.repairLocked).map(y=>(di.segments??[]).filter(t=>t.systemId===y.id&&!t.destroyed).reduce((n,t)=>n+Math.max(0,t.capacity-t.stored),0));return {id:x.id,owner_id:x.owner_id,available:!!d.shadowBombs&&!d.shadowPhase?.escaped,activeLinks:(d.shadowBombs?.links??[]).filter(l=>l.status==='active').map(l=>l.id),capacity:Math.max(0,...capacities),position:position(x)};})):null;
+    const recoveryCarrier=shadowHome??(home?position(home):null);
+    command=aiFighterMovement(observation,f,command,{nebula:s.scenario?.terrainType==='nebula'&&!environmentalResistance(fighterOperationalStats(f)),recoveryCarrier});decision={reason:recoveryCarrier?'specialist-fighter-rendezvous':'specialist-fighter-movement'};
    }
    if(command.type==='combat-pivot-done'){
     for(const o of satellitePivotOptions(s,hullProfile,effectiveCondition).filter(x=>x.ownerId===id)){

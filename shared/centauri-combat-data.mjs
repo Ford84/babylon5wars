@@ -105,8 +105,8 @@ export function resolveFighterVolleys(flight,{slot,direction,volleys,linked=fals
   let penetrating=postArmour,shadowAbsorption=null;
   if(isShadowFighter(data)&&postArmour>0){
    const options=fighterDiffuserOptions(fighter,postArmour);
-   if(requireShadowTendrilChoice&&shadowTendrilChoices===null&&options.length)return {requiresChoice:true,choiceType:'fighterTendril',slot,volleyIndex,netDamage:postArmour,options,choices:['damage',...options.map(o=>'tendril:'+o.tendril)]};
-   const chosen=shadowTendrilChoices===null?automaticFighterTendril(fighter,postArmour):shadowTendrilChoices[volleyIndex];
+   if(requireShadowTendrilChoice&&shadowTendrilChoices?.[volleyIndex]===undefined&&options.length)return {requiresChoice:true,choiceType:'fighterTendril',slot,volleyIndex,netDamage:postArmour,options,choices:['damage',...options.map(o=>'tendril:'+o.tendril)]};
+   const chosen=shadowTendrilChoices?.[volleyIndex]===undefined?automaticFighterTendril(fighter,postArmour):shadowTendrilChoices[volleyIndex];
    shadowAbsorption=absorbFighterVolley(fighter,postArmour,chosen);penetrating=shadowAbsorption.remaining;
    next={...next,fighters:next.fighters.map(f=>f.slot===slot?shadowAbsorption.fighter:f)};
   }
