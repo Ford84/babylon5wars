@@ -18,13 +18,25 @@ try{
  await page.getByLabel('Password').fill('Local-test-only-planet-2026-Strong');
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
- await page.getByLabel('New Battle Map').selectOption('standard');
+ assert.equal(await page.getByLabel('New Battle Map',{exact:true}).count(),0);
  const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
  await page.getByRole('button',{name:'Create Solo Test'}).click();
  const game=(await (await created).json()).id;
+ await page.getByLabel('Map Size',{exact:true}).waitFor();
+ assert.equal(await page.getByLabel('Map Size',{exact:true}).inputValue(),'standard-rect');
+ const mapSaved=page.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
+ await page.getByLabel('Map Size',{exact:true}).selectOption('standard');
+ assert.equal((await mapSaved).status(),200);
+ // Wait for the server-confirmed setup revision before interacting with the remounted fleet form.
+ await page.waitForFunction(()=>{const map=document.querySelector('select[aria-label="Map Size"]');return map?.value==='standard'&&!map.disabled;});
+
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
+ const dated=await snapshot(game);assert.equal(dated.game.battle_year,2258);assert.equal(dated.game.map_preset,'standard');
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('vorlon');
- await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption(id);
+ const choices=fleet.getByLabel('Fleet Ship List',{exact:true});
+ assert.equal(await fleet.getByLabel('Fleet Race',{exact:true}).inputValue(),'vorlon','Race selection must survive the completed map update');
+ const ids=await choices.locator('option').evaluateAll(options=>options.map(o=>o.value));assert.ok(ids.includes(id),'Planet-Killer must remain available at 2258; Vorlon options: '+ids.join(', '));
+ await choices.selectOption(id);
  assert.match(await fleet.getByLabel('Fleet Ship List').locator('option:checked').textContent(),/0 Points/);
  await fleet.locator('.fleet-columns > fieldset').nth(0).getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
