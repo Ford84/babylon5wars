@@ -22,6 +22,7 @@ import {crewFor} from './crew-rules.mjs';
 import {enhancementCriticalModifier,criticalBonusBreakdown} from './ship-enhancement-rules.mjs';
 import {arrayBarrelCritical,loseArrayBarrel} from './independent-guns.mjs';
 import {rollDie} from './dice.mjs';
+import {engineCriticalOutcome,sensorCriticalLoss,commandCriticalOutcome} from './system-critical-outcomes.mjs';
 import {selfRepairCritical,selfRepairLockedSystems} from './self-repair.mjs';
 import {recordRepairableCritical,recordSpecialistDiffuserCritical} from './critical-repair.mjs';
 export {rollDie} from './dice.mjs';
@@ -162,10 +163,11 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,dif
    entry.effects=applyDefensiveCritical(n.advancedSystems,id,sys.kind,m);
   }else if(sys.kind==='engine'||sys.kind==='drive'){
    if(m>=15&&hullProfile(trial.libraryId)?.advancedEngineModule&&!n.advancedEngineModuleDestroyed){n.advancedEngineModuleDestroyed=true;entry.effects.push('Advanced Engine Module Destroyed (Cannot Be Repaired)');}
-   if(m>=15&&m<=20||m>=28){e.engineLoss+=2;entry.effects.push('Free Thrust Reduced By 2');}
-   if(m>=21){if(secondaryRoll===null){entry.effects.push('Engine Short · Secondary Roll Required');return {trial:n,result:entry,requiresSecondary:true};}const extra=secondaryRoll;e.engineShort={turn:turn+1,mode:extra<15?'off':'runaway'};entry.secondaryRoll=extra;entry.effects.push(extra<15?'Engine Offline Next Turn':'Forced Acceleration Next Turn');}
+   const outcome=engineCriticalOutcome(m);
+   if(outcome.engineLoss){e.engineLoss+=outcome.engineLoss;entry.effects.push('Free Thrust Reduced By 2');}
+   if(outcome.requiresSecondary){if(secondaryRoll===null){entry.effects.push('Engine Short · Secondary Roll Required');return {trial:n,result:entry,requiresSecondary:true};}const extra=secondaryRoll;e.engineShort={turn:turn+1,mode:extra<15?'off':'runaway'};entry.secondaryRoll=extra;entry.effects.push(extra<15?'Engine Offline Next Turn':'Forced Acceleration Next Turn');}
   }else if(sys.kind==='sensor'||sys.kind==='control'&&check.kind!=='control-destroyed'){
-   const loss=m<15?0:m<19?1:m<23?2:m<27?3:4;if(isStarbase(hullProfile(trial.libraryId))){e.baseSensorLoss??={};e.baseSensorLoss[id]=(e.baseSensorLoss[id]??0)+loss;}else if(hasMultipleSensors(hullProfile(trial.libraryId))){e.sensorArrayLoss??={};e.sensorArrayLoss[id]=(e.sensorArrayLoss[id]??0)+loss;}else e.sensorLoss+=loss;if(loss)entry.effects.push('Sensor Output Reduced By '+loss);
+   const loss=sensorCriticalLoss(m);if(isStarbase(hullProfile(trial.libraryId))){e.baseSensorLoss??={};e.baseSensorLoss[id]=(e.baseSensorLoss[id]??0)+loss;}else if(hasMultipleSensors(hullProfile(trial.libraryId))){e.sensorArrayLoss??={};e.sensorArrayLoss[id]=(e.sensorArrayLoss[id]??0)+loss;}else e.sensorLoss+=loss;if(loss)entry.effects.push('Sensor Output Reduced By '+loss);
   }else if(sys.kind==='reactor'&&isStarbase(hullProfile(trial.libraryId))){
    e.baseReactors??={};const crit=baseReactorCritical({hull:hullProfile(trial.libraryId),systemId:id,roll,marked,modifier:enhancement,previous:e.baseReactors[id]});e.baseReactors[id]=crit;entry.modifier=crit.damageModifier+enhancement;entry.total=crit.total;entry.modifierBreakdown.marked=crit.damageModifier;entry.effects=[...(crit.loss?['Section Reactor Power Reduced By '+crit.loss]:[]),...(roll===20?['Reactor Isolated']:[]),...(crit.containmentBreach?['Section Containment Breach']:[])];
   }else if(sys.kind==='reactor'){
@@ -177,11 +179,14 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,dif
   }else if(sys.kind==='command'||sys.kind==='control'&&check.kind==='control-destroyed'){
    const sensors=()=>{e.sensorLoss+=2;e.offensiveLimited=true;entry.effects.push('Sensor Controls Damaged');};
    const major=()=>{e.initiativeLoss+=2;e.majorInitiativeTurn=turn+1;entry.effects.push('Major Communications Disruption');};
-   if(m<=8){e.ewLock={turn:turn+1,defensive:n.ewAllocation?.defensive||0,offensive:n.ewAllocation?.offensive||{},elint:n.ewAllocation?.elint||{}};entry.effects.push('EW Fixed Next Turn');}
-   else if(m<=11){e.initiativeLoss++;entry.effects.push('Initiative Reduced By 1');}
-   else if(m<=14){e.fireControlLoss++;entry.effects.push('Fire Control Reduced By 1');}
-   else if(m<=17)sensors();else if(m<=20)major();else if(m<=23){sensors();major();}
-   else{e.disabledTurn=turn+1;e.fireControlLoss++;sensors();major();entry.effects.push('Systems Disabled Next Turn');}
+   const outcome=commandCriticalOutcome(m);
+   if(outcome.ewLock){e.ewLock={turn:turn+1,defensive:n.ewAllocation?.defensive||0,offensive:n.ewAllocation?.offensive||{},elint:n.ewAllocation?.elint||{}};entry.effects.push('EW Fixed Next Turn');}
+   if(outcome.disabled){e.disabledTurn=turn+1;e.fireControlLoss+=outcome.fireControlLoss;}
+   else if(outcome.fireControlLoss){e.fireControlLoss+=outcome.fireControlLoss;entry.effects.push('Fire Control Reduced By 1');}
+   if(outcome.initiativeLoss===1){e.initiativeLoss++;entry.effects.push('Initiative Reduced By 1');}
+   if(outcome.sensorLoss)sensors();
+   if(outcome.majorCommunications)major();
+   if(outcome.disabled)entry.effects.push('Systems Disabled Next Turn');
   }else if(sys.kind==='hangar'){
    if(hasIndependentBays(hullProfile(trial.libraryId))){
     e.hangarBays??={};const bay=e.hangarBays[id]??={slow:0,collapse:0};

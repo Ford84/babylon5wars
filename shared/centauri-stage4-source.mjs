@@ -1,0 +1,13 @@
+// Showdowns-5 v1 originals, p1. Source-preparation metadata only.
+// No production catalogue registration or trait promotion.
+const freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
+const record=(stem,id,name,parent,year,combatPoints,sha256,shipBoxes,shuttleBoxes,weaponCounts,traitsPrinted,blockers,extra={})=>({
+ id:'centauri-'+id+'-upgraded-v1-2e-s5',name:name+' (Upgraded)',faction:'Centauri Republic',class:'capital',variantOf:'centauri-'+parent,deployment:'Common',serviceYear:year,combatPoints,sensorStrength:8,jumpDelay:20,
+ source:{publication:'Showdowns-5',revision:'Version 1: 2E/S5',archiveMember:'Showdowns-5/'+stem+'.pdf',page:1,sha256},shipBoxes,shuttleBoxes,weaponCounts,traitsPrinted,
+ selectable:false,automaticCombatReady:false,registrationAllowed:false,blockers,...extra});
+export const CENTAURI_STAGE4_CANDIDATES=freeze([
+ record('centauri centaurum upgraded','centaurum','Centaurum Battleship','centaurum-v2-2e-wcr',2209,1000,'9c9c548e623910972d0f67e03016c118a3f6ed69f3dd6d459fe51f3d351f3b16',644,40,{'battle-laser':4,'matter-cannon':4,'twin-array':9},['vulnerable-to-criticals','communications-problems','sensor-fluctuations','ablated-armour'],['communications-problems','sensor-fluctuations'],{limitedDeploymentPercent:33,limitedDeploymentFamily:'centauri-centaurum-v2-2e-wcr',fighters:12,shuttles:4,hangarRateCandidate:6}),
+ record('centauri optine (upgraded)','optine','Optine Battlecruiser','optine-v3-2e-wcr',2206,775,'2515fdc70a5eb025c8267ea0d18be15e71e44e1e6ad58a064718c25d700dc419',475,20,{'battle-laser':4,'matter-cannon':2,'twin-array':5},['vulnerable-to-criticals','weapon-misfirings','pre-existing-damage'],['weapon-misfirings','pre-existing-damage','printed turn cost conflicts with formula'],{fighters:0,shuttles:2,hangarRateCandidate:2,turnCostFormulaPrinted:'1 x Speed',turnCostPrinted:[1,2,2,4,5,6,7,8,9,10,11,12]}),
+ record('centauri talvan upgraded','talvan','Talvan Attack Cruiser','talvan-v2-2e-wcr',2202,640,'af21659b6840007c25731af11310ffb1c85b63fc47322a3745a532672fa762f7',465,20,{'battle-laser':1,'heavy-plasma-cannon':2,'matter-cannon':2,'twin-array':3},['vulnerable-to-criticals','engine-fluctuations'],['engine-fluctuations','primary hit chart overlaps result 10','missing printed hangar launch rating'],{fighters:0,shuttles:2,hangarRateCandidate:null,primaryHitChartPrinted:[[1,10,'primary_structure'],[10,12,'sensors'],[13,15,'engine'],[16,17,'hangar'],[18,19,'reactor'],[20,20,'command']]})
+]);
+export const STAGE4_ARCHIVE_SHA256='6a770e7e6518c966d8c93591d572de5614b118ab2e29ef5370934efc84de6305';
