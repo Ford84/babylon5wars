@@ -79,7 +79,9 @@ export function settleShadowBombOrders(s){
   const u=s.ships.find(x=>x.id===order.shipId),o=shadowBombLaunchOptions(s,u);
   if(!o?.ready||o.hangarId!==order.hangarId||order.count>o.maximum){record(s,'shadow_fighter_bomb_blocked',{shipId:order.shipId,reason:'Carrier or available structure changed before Weapons Fire'});continue;}
   const target={q:order.q,r:order.r},range=hexDistance(u,target);
-  const result=launchBomb(ledgerOf(u),{turn:s.turn,count:order.count,range,inArc:range>0&&physicalMountArc({shooter:u,target,arc:o.arc}).allowed,ready:o.ready});
+  const inArc=range>0&&range<=o.range&&physicalMountArc({shooter:u,target,arc:o.arc}).allowed;
+  if(!inArc||!boardContains(MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,target)){record(s,'shadow_fighter_bomb_blocked',{shipId:u.id,reason:'Launch hex no longer within range or arc'});continue;}
+  const result=launchBomb(ledgerOf(u),{turn:s.turn,count:order.count,range,inArc,ready:o.ready});
   trialOf(u).condition.damage.shadowBombs=result.ledger;
   s.fighterFlights??=[];
   const flightIds=[];
@@ -108,7 +110,7 @@ const heading=u=>Math.abs(u.speed)===0?null:movementHeading(u);
 function recoveryDevices(h,d){
  const q=d.specialist?.diffusers;
  if(!h.shadowEquipment||!q)return [];
- return q.systems.filter(x=>x.marked<x.boxes).map(x=>({systemId:x.id,capacity:q.segments.filter(t=>t.systemId===x.id&&!t.destroyed).reduce((n,t)=>n+Math.max(0,t.capacity-t.stored),0)}));
+ return q.systems.filter(x=>x.marked<x.boxes&&!x.repairLocked).map(x=>({systemId:x.id,capacity:q.segments.filter(t=>t.systemId===x.id&&!t.destroyed).reduce((n,t)=>n+Math.max(0,t.capacity-t.stored),0)}));
 }
 export function shadowRecoveryOptions(s,u){
  if(!u?.private_state?.trial||!hasFighterBombCarrier(hull(u))||!liveShip(u,s.turn)||!ledgerOf(u))return [];

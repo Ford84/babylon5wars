@@ -38,8 +38,8 @@ export function selectFighterWeapon(data,flight,turn,id='primary'){
  return weapon;
 }
 export function recordFighterWeaponFire(data,flight,turn,id='primary'){
- if(isShadowFighter(data))return polarityFire(data,flight,turn,id);
  const weapon=selectFighterWeapon(data,flight,turn,id);
+ if(isShadowFighter(data))return polarityFire(data,flight,turn,id);
  if(weapon.snapFire)return {...flight,fighters:flight.fighters.map(x=>x.slot===weapon.slot?spendFighterAmmunition(x,data.ammunitionWeapon,1,turn):x),weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
  return {...flight,lastWeaponTurn:turn,weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
 }

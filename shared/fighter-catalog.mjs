@@ -1,3 +1,4 @@
+import {reviewedShadowFighterCarrier} from './shadow-fighter-bomb-carrier.mjs';
 import {isShadowFighter,hasFighterBombCarrier} from './shadow-fighter-bombs.mjs';
 import {SHADOW_MEDIUM_FIGHTER_SOURCE} from './shadow-medium-fighter-source.mjs';
 import {isVorlonAssaultFighter} from './vorlon-assault-fighter.mjs';
@@ -103,15 +104,19 @@ export function fighterAllowedInHangar(ship,f){
 }
 // Shared purchase-unit accounting: ordinary flight = six boxes; reviewed
 // super-heavy singleton = two. The same helper drives the fleet UI.
-export const fighterPurchaseBoxCost=f=>f.fighterCount*fighterHangarBoxCost(f);
+export const fighterPurchaseIsIndividual=f=>isShadowFighter(f)||f.fighterCount===1;
+export const fighterPurchaseBoxCost=f=>isShadowFighter(f)?1:f.fighterCount*fighterHangarBoxCost(f);
 export function fighterSelectionBoxes(selection={},exceptId=null){
  return Object.entries(selection).reduce((n,[id,count])=>id===exceptId||!count?n:n+count*fighterPurchaseBoxCost(fighterFlightData(id)),0);
 }
 export function fighterPurchaseLimit(ship,f,selection={},reserved=0){
- if(!fighterAllowedInHangar(ship,f)||!Number.isSafeInteger(reserved)||reserved<0)return 0;
+ if(!Number.isSafeInteger(reserved)||reserved<0)return 0;
+ if(isShadowFighter(f)){if(f.selectable===false||!reviewedShadowFighterCarrier(ship)||reserved!==0)return 0;return Math.max(0,ship.hangar.fighters-fighterSelectionBoxes(selection,f.id));}
+ if(!fighterAllowedInHangar(ship,f))return 0;
  return Math.max(0,Math.floor(((ship.hangar?.fighters??0)-reserved-fighterSelectionBoxes(selection,f.id))/fighterPurchaseBoxCost(f)));
 }
 export function fighterOptionsForCarrier(ship,{stagedAssault=false}={}){
+ if(hasFighterBombCarrier(ship))return reviewedShadowFighterCarrier(ship)&&SHADOW_MEDIUM_FIGHTER_SOURCE.selectable!==false?[SHADOW_MEDIUM_FIGHTER_SOURCE]:[];
  const capacity=ship?.hangar?.fighters??0;
  const available=FIGHTER_CATALOG.filter(f=>f.selectable!==false&&(f.fighterCount===6||isVorlonAssaultFighter(f))&&capacity>=fighterPurchaseBoxCost(f)&&fighterAllowedInHangar(ship,f));
  return stagedAssault&&!available.some(f=>f.id===VORLON_ASSAULT_FIGHTER_STAGED.id)&&fighterAllowedInHangar(ship,VORLON_ASSAULT_FIGHTER_STAGED)?[...available,VORLON_ASSAULT_FIGHTER_STAGED]:available;
