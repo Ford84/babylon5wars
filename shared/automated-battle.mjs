@@ -86,7 +86,7 @@ export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=
 import {privatePhaseActor} from './battle-private-phases.mjs';
 export function requiredActors(s){
  if(s.status!=='active'||s.dimensionalClosureReady===true||s.dimensionalTurnReady===true)return [];
- for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
+ for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','meteorPending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
  const privateActor=privatePhaseActor(s);if(privateActor)return [privateActor];
  const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
  return specific??members(s).filter(id=>!s.locks[id]);
@@ -258,7 +258,7 @@ function completeTurn(s,die=rollDie){
  for(const ship of s.ships.filter(x=>live(x,s.turn))){const t=trial(ship);const result=finishShipMissileTransfers(hullProfile(t.libraryId),t,s.turn,effectiveCondition(t,s.turn).destroyedSystems);ship.private_state.trial=result.trial;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
  resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
- s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
  if(s.dimensionalBoard===true)s.dimensionalTurnReady=true;
 }

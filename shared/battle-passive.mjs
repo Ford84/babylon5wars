@@ -1,3 +1,4 @@
+import {meteorPendingView} from './terrain-meteor-strikes.mjs';
 import {aiShadowBombFire,aiShadowRecovery} from './battle-ai-shadow.mjs';
 import {shadowBombLaunchOptions,validateShadowBombOrder,shadowRecoveryOptions} from './shadow-fighter-bomb-battle.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
