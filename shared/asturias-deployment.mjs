@@ -44,3 +44,6 @@ export function validateAsturiasDeployment(entries,lookup){
  if(availability==='Unique'&&carriers.length>1)throw new RangeError('Unique Asturias: maximum one per battle');
  return true;
 }
+
+// Representative legal service year for synthetic test deployments only.
+export const asturiasTestYear=id=>periods[id]?.start;
