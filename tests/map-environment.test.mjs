@@ -100,3 +100,20 @@ test('Black Hole artwork requires its whole-map gravity and is preserved in the 
  assert.equal(validateScenarioHazards([h],{environment:'black-hole'}).experimental,false);
  const deployed=rows();Object.assign(deployed[0],h.source);assert.throws(()=>createBattle(deployed,members,'standard',{mapEnvironment:'black-hole'}),/event horizon/);
 });
+
+import {gameLobbyRoute} from '../worker/lobby-routes.mjs';
+test('host setup persists and resizes the black hole map without a new database artwork enum',async()=>{
+ const db=new DatabaseSync(':memory:');
+ try{
+  for(const name of readdirSync(new URL('../migrations/',import.meta.url)).filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  db.exec("INSERT INTO users(id,display_name,password_hash) VALUES('host','Host','disabled'); INSERT INTO games(id,title,host_id,status) VALUES('map-test','Map Test','host','setup');");
+  const adapter={prepare(sql){return {bind(...args){return {async run(){const r=db.prepare(sql).run(...args);return {meta:{changes:Number(r.changes)}};}};}};}};
+  const row=()=>db.prepare("SELECT * FROM games WHERE id='map-test'").get();
+  const save=async data=>{const game=gameBoard(row()),req=new Request('https://example.test/api/games/map-test/setup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({expectedRevision:game.revision,...data})});return gameLobbyRoute({req,db:adapter,gameId:'map-test',game,route:'setup',user:{id:'host'}});};
+  let response=await save({battlefieldType:'black-hole',blackHoleStrength:4,terrainHazards:[],modelId:'attack-cruiser-rc2'});assert.equal(response.status,200,await response.clone().text());
+  assert.equal(row().map_artwork,'normal-space');assert.equal(gameBoard(row()).map_environment,'black-hole');assert.equal(blackHoleField(gameBoard(row()).terrain_hazards).strength,4);
+  response=await save({mapPreset:'inner-rect',modelId:'attack-cruiser-rc2'});assert.equal(response.status,200,await response.clone().text());
+  const resized=gameBoard(row()),h=blackHoleField(resized.terrain_hazards);assert.equal(resized.map_preset,'inner-rect');assert.equal(h.hexes.length,10240);assert.equal(h.strength,4);
+  response=await save({battlefieldType:'normal-space',modelId:'attack-cruiser-rc2'});assert.equal(response.status,200,await response.clone().text());assert.equal(gameBoard(row()).map_environment,'normal-space');assert.deepEqual(gameBoard(row()).terrain_hazards,[]);
+ }finally{db.close();}
+});

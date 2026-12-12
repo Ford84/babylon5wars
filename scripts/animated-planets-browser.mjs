@@ -138,6 +138,11 @@ try{
  await page.getByRole('checkbox',{name:'Show Whirlpool Influence Boundaries'}).check();
  await page.getByRole('button',{name:'Hide Hyperspace Whirlpool'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainWhirlpoolHexes==='0'&&window.modelCacheStats().entries===0);
+ stage='whole-map black hole';await page.getByRole('button',{name:'Show Black Hole Map'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainBlackHolesLoaded==='1'&&d.blackHoleFinalRender==='true'&&d.terrainGravityHexes==='640'&&d.terrainGravityFields==='1'&&Number(d.terrainGravityStreams)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/black-hole-map.png',timeout:120000});
+ await page.getByRole('button',{name:'Hide Black Hole Map'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainBlackHoles==='0'&&document.querySelector('.map3d-viewport')?.dataset.terrainGravityHexes==='0'&&window.modelCacheStats().entries===0);
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
