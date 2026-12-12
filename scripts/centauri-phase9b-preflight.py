@@ -120,16 +120,26 @@ def main(id,stem,src,art,out):
      sp.text="".join(code[ch] for ch in old);changed+=len(old)
   need(changed==43,"Light Transport character count differs from original")
  root=ET.Element(N+"svg",{"width":"612","height":"792","viewBox":"0 0 612 792"})
- defs=sub(root,"defs");original=sub(defs,"g",id="phase9b-original-art")
- for child in list(source):original.append(child)
- rect(root,[0,0,612,792]);layer=sub(root,"g",id="phase9b-artwork")
- sub(layer,"use").set(H,"#phase9b-original-art")
+ defs=sub(root,"defs")
+ def clone_art(g,tag):
+  prefix=id+"-"+tag+"-"
+  ids={e.get("id"):prefix+e.get("id") for e in source.iter() if e.get("id")}
+  for child in source:
+   c=copy.deepcopy(child)
+   for e in c.iter():
+    for k,v in list(e.attrib.items()):
+     if k=="id" and v in ids:e.set(k,ids[v])
+     elif v.startswith("#") and v[1:] in ids:e.set(k,"#"+ids[v[1:]])
+     elif "url(#" in v:e.set(k,re.sub(r"url\(#([^)]*)\)",lambda m:"url(#"+ids.get(m[1],m[1])+")",v))
+   g.append(c)
+ rect(root,[0,0,612,792]);layer=sub(root,"g",id=id+"-artwork")
+ clone_art(layer,"base")
  notes=[];copies=[];serial=0
  def clip(r):
   nonlocal serial
-  serial+=1;name="phase9b-clip-"+str(serial);cp=sub(defs,"clipPath",id=name,clipPathUnits="userSpaceOnUse");rect(cp,r,"black");return "url(#"+name+")"
+  serial+=1;name=id+"-clip-"+str(serial);cp=sub(defs,"clipPath",id=name,clipPathUnits="userSpaceOnUse");rect(cp,r,"black");return "url(#"+name+")"
  def paste(r,dx,dy):
-  dest=move(r,dx,dy);g=sub(layer,"g",clip_path=clip(dest));sub(g,"use",transform=f"translate({dx:.6f} {dy:.6f})").set(H,"#phase9b-original-art");copies.append({"source":r,"destination":dest})
+  dest=move(r,dx,dy);g=sub(layer,"g",clip_path=clip(dest));clone_art(sub(g,"g",transform=f"translate({dx:.6f} {dy:.6f})"),"paste-"+str(serial));copies.append({"source":r,"destination":dest})
  def restore(r):
   rect(layer,r)
   if lcv:return

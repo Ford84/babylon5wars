@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/centauri-phase9b-preflight.yml'
       - 'scripts/centauri-phase9b-preflight.py'
+      - 'scripts/centauri-phase9b-artwork-browser.mjs'
 permissions:
   contents: read
   actions: read
@@ -44,6 +45,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends librsvg2-bin
           for f in bundles/*/*-schematic.svg; do rsvg-convert -w 1224 -h 1584 "$f" -o "${f%.svg}.png"; done
+      - name: Validate live artwork with actual bundled fonts
+        run: |
+          npm install --no-save --package-lock=false playwright
+          node scripts/centauri-phase9b-artwork-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
