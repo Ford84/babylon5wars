@@ -1,7 +1,7 @@
 import {isShadowFighter as shadowPolarityFlight} from './shadow-fighter-bombs.mjs';
 import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
-import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl,settleShadowBombOrders} from './shadow-fighter-bomb-battle.mjs';
+import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl,settleShadowBombOrders,shadowFighterDischargeActors} from './shadow-fighter-bomb-battle.mjs';
 import {pendingVortexTransits} from './shadow-vortex-battle.mjs';
 import {finishShadowPhases,reconcileShadowRescueDestruction} from './shadow-phase-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
@@ -257,10 +257,14 @@ function completeTurn(s,die=rollDie){
  if(s.operations&&s.phase==='hangar'&&beginTractorPhase(s)){next(s,'link_unlink');return;}
  // All combat, critical checks, hangar and tractor orders have finished.
  // Only owners with a legal, optional repair decision enter Adjust Ship Systems.
+ if(s.shadowFighterDischargePreparedTurn!==s.turn){
  if(repairActors(s).length){if(s.phase!=='adjust'){s.combatStarted=false;next(s,'adjust');}return;}
  for(const ship of s.ships.filter(x=>live(x,s.turn))){const t=trial(ship);const result=finishShipMissileTransfers(hullProfile(t.libraryId),t,s.turn,effectiveCondition(t,s.turn).destroyedSystems);ship.private_state.trial=result.trial;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
+ resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);s.shadowFighterDischargePreparedTurn=s.turn;
+ }
+ if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
+ finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
  s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
  if(s.dimensionalBoard===true)s.dimensionalTurnReady=true;

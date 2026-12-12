@@ -8,7 +8,7 @@ import {scopedDice} from './dice.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {liveShip,trialOf,recordBattleEvent} from './battle-state-access.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
-import {hasFighterBombCarrier,isShadowFighter,initialBombLedger,bombAvailability,launchBomb,syncBombStructure,loseBombFighter,recoverBombFighter,recoveryEnergyPlan,finishShadowFighterDiffusers} from './shadow-fighter-bombs.mjs';
+import {hasFighterBombCarrier,isShadowFighter,initialBombLedger,bombAvailability,launchBomb,syncBombStructure,loseBombFighter,recoverBombFighter,recoveryEnergyPlan,finishShadowFighterDiffusers,dischargeFighter} from './shadow-fighter-bombs.mjs';
 import {fighterBombCarrierProfile,fighterBombPurchaseCount} from './shadow-fighter-bomb-carrier.mjs';
 import {SHADOW_MEDIUM_FIGHTER_SOURCE as FIGHTER} from './shadow-medium-fighter-source.mjs';
 import {newFighterFlight} from './centauri-combat-data.mjs';
@@ -180,4 +180,24 @@ export function refreshShadowFighterControl(s){
    f.shadowAutonomous=next.shadowAutonomous;
   }
  }
+}
+
+export function shadowFighterDischargeOptions(s,ownerId){
+ return (s.fighterFlights??[]).filter(f=>f.owner_id===ownerId&&isShadowFighter(f)&&f.status==='deployed'&&f.launchedTurn<s.turn).flatMap(f=>f.fighters.filter(x=>!x.destroyed&&!x.droppedOut&&x.damage<FIGHTER.structureBoxes&&x.shadowDiffuser.dischargedTurn<s.turn&&x.shadowDiffuser.tendrils.some(n=>n>0)).map(x=>({flightId:f.id,slot:x.slot,label:f.label??f.id,tendrils:x.shadowDiffuser.tendrils.map((stored,tendril)=>({stored,tendril})).filter(t=>t.stored>0)})));
+}
+export function shadowFighterDischargeActors(s){
+ return [...new Set((s.fighterFlights??[]).map(f=>f.owner_id))].filter(id=>shadowFighterDischargeOptions(s,id).length);
+}
+export function commitShadowFighterDischarge(s,ownerId,orders){
+ const options=shadowFighterDischargeOptions(s,ownerId);
+ if(s.phase!=='shadow_fighter_discharge'||!options.length||!Array.isArray(orders)||orders.length!==options.length)throw new RangeError('Choose discharge for every eligible Shadow fighter');
+ const key=o=>JSON.stringify([o.flightId,o.slot]),seen=new Set(),updates=[];
+ for(const o of orders){
+  const k=key(o),p=options.find(x=>key(x)===k);
+  if(!p||seen.has(k)||!(o.tendril===null||p.tendrils.some(t=>t.tendril===o.tendril)))throw new RangeError('Invalid Shadow fighter discharge choice');
+  seen.add(k);
+  const f=s.fighterFlights.find(x=>x.id===o.flightId),i=f.fighters.findIndex(x=>x.slot===o.slot);
+  updates.push({f,i,fighter:dischargeFighter(f.fighters[i],s.turn,o.tendril),tendril:o.tendril});
+ }
+ for(const {f,i,fighter,tendril} of updates){f.fighters[i]=fighter;record(s,'shadow_fighter_discharge',{flightId:f.id,slot:fighter.slot,tendril,stored:fighter.shadowDiffuser.tendrils});}
 }

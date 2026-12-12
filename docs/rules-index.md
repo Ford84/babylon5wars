@@ -484,3 +484,6 @@ For any added or replaced weapon on a derived ship configuration, provide the in
 
 ### Shadow Stage 7 reconciliation — launch sequence and fighter tendrils
 Kitchen Sink combat sequence, §§8.5.7 and 10.18.14–14.1; Compendium Polarity Cannon and Energy Diffusers, original 2E flight damage allocation. Fighter Bomb settlement follows ordinary fire tiers; no new fighter actions on launch turn. Fighter-versus-fighter linked volleys use the existing one-tendril-or-damage defender choice, persisted and replayed without rerolling; AI recovery rendezvous uses only the original carrier and intact links. See tests/shadow-fighter-stage7-adapters.test.mjs and tests/shadow-integrated-fleet-stage4.test.mjs. No independent purchase permission or optional critical interpretation introduced. Fresh CI required.
+
+### Shadow Stage 7 — individual Polarity charge and fighter discharge
+- Compendium pp. 86, 237–238, 243; Kitchen Sink §8.5.7: individual defensive firing consumes only that fighter's Polarity Cannon charge; flight-level resolution counts eligible shooters. Existing saves seed from flight history. Owners may discharge one stored point per eligible fighter at end of turn or retain energy. Optional generic criticals not mapped to Shadow integrated essence without explicit source support.

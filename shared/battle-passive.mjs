@@ -1,5 +1,5 @@
 import {aiShadowBombFire,aiShadowRecovery,aiShadowRendezvous} from './battle-ai-shadow.mjs';
-import {shadowBombLaunchOptions,validateShadowBombOrder,shadowRecoveryOptions} from './shadow-fighter-bomb-battle.mjs';
+import {shadowBombLaunchOptions,validateShadowBombOrder,shadowRecoveryOptions,shadowFighterDischargeOptions} from './shadow-fighter-bomb-battle.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {fighterAllowedInHangar,fighterFlightData} from './fighter-catalog.mjs';
 import {hexDistance} from './phases.mjs';
@@ -99,6 +99,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='jump_formation')command={type:'jump',open:false};
   else if(s.phase==='vortex_closure')command={type:'vortex',maintain:false};
   else if(s.phase==='link_unlink')command={type:'tractor-orders'};
+  else if(s.phase==='shadow_fighter_discharge')command={type:'shadow-fighter-discharge',orders:shadowFighterDischargeOptions(s,id).map(o=>({flightId:o.flightId,slot:o.slot,tendril:[...o.tendrils].sort((a,b)=>b.stored-a.stored||a.tendril-b.tendril)[0].tendril}))};
   else if(s.phase==='adjust')command={type:'self-repair',shipId:repairOptionsForOwner(s,id)[0].shipId,allocations:[]};
   else if(s.phase==='hangar'){const o=hangarOptions(s,ship);command={type:'hangar',loss:o.bays?o.bays.flatMap(b=>b.occupants.slice(0,b.lossRequired).map(x=>x.id)):passiveCargoLoss(o.lossOptions,o.lossRequired)};}
   else if(s.phase==='movement'&&s.operations&&['shuttle','fighter-flight'].includes(currentMover(s)?.kind))command=currentMover(s).movement.remaining?{type:'move',action:{type:'advance'}}:{type:'movement-done'};

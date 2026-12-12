@@ -124,3 +124,22 @@ test('individual polarity histories retain idle fighter charge and merge reserva
  assert.throws(()=>recordFighterWeaponFire(data,a,3,'tertiary',[1]));
  assert.deepEqual(fighterWeaponReadiness(data,{...f,lastWeaponTurn:2,weaponHistory:{primary:2}},3).find(w=>w.id==='tertiary').readySlots,[]);
 });
+
+import {shadowFighterDischargeOptions,shadowFighterDischargeActors,commitShadowFighterDischarge} from '../shared/shadow-fighter-bomb-battle.mjs';
+test('end-turn discharge is owner-only, atomic, optional and cannot be repeated after save',()=>{
+ const f={...fresh(),owner_id:'red'},b={...fresh(),id:'b',owner_id:'blue'};
+ for(const x of [f,b]){x.fighters[0].shadowDiffuser.tendrils=[2,3];x.fighters[1].shadowDiffuser.tendrils=[1,1];}
+ const s={phase:'shadow_fighter_discharge',turn:2,fighterFlights:[f,b],journal:[]};
+ assert.deepEqual(shadowFighterDischargeActors(s),['red','blue']);
+ assert.equal(shadowFighterDischargeOptions(s,'red').length,2);
+ const orders=[{flightId:'f',slot:1,tendril:1},{flightId:'f',slot:2,tendril:null}];
+ assert.throws(()=>commitShadowFighterDischarge(s,'blue',orders));
+ assert.throws(()=>commitShadowFighterDischarge(s,'red',[orders[0],orders[0]]));
+ assert.deepEqual(f.fighters[0].shadowDiffuser.tendrils,[2,3]);
+ commitShadowFighterDischarge(s,'red',orders);
+ assert.deepEqual(f.fighters[0].shadowDiffuser.tendrils,[2,2]);
+ assert.deepEqual(f.fighters[1].shadowDiffuser.tendrils,[1,1]);
+ const saved=JSON.parse(JSON.stringify(s));
+ assert.deepEqual(shadowFighterDischargeActors(saved),['blue']);
+ assert.throws(()=>commitShadowFighterDischarge(saved,'red',orders));
+});
