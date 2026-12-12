@@ -7,15 +7,27 @@ import {fleetDeploymentLimits} from '../shared/fleet-setup.mjs';
 import {validateVariantCounts} from '../shared/variant-deployment.mjs';
 import {jumpDeactivationStatus,jumpRechargeAfterShutdown} from '../shared/jump-power.mjs';
 import {crewJumpDelay} from '../shared/crew-rules.mjs';
-test('five historical source candidates preserve cumulative refits, dates, ratings and no registration',()=>{
+test('five original source records retain exact refits, dates, ratings and all-or-none canonical registration',()=>{
  assert.deepEqual(candidates.map(h=>[h.servicePeriod.start,h.combatPoints,h.sensorStrength,h.shipBoxes,h.weaponMounts.length]),[[1970,425,6,329,7],[2003,440,6,325,9],[2008,470,7,320,9],[2003,430,7,311,7],[2008,445,7,312,7]]);
  assert.equal(candidates.reduce((n,h)=>n+h.weaponMounts.length,0),39);
+ const registered=candidates.filter(h=>getBuiltinShip(h.id));assert.ok(registered.length===0||registered.length===5);
  assert.deepEqual(candidates[2].weaponMounts.slice(5),candidates[1].weaponMounts.slice(5));
  assert.deepEqual(candidates[4].weaponMounts.slice(1),candidates[3].weaponMounts.slice(1));
  assert.deepEqual(candidates.map(h=>h.elint),[false,false,false,true,true]);
  for(const h of candidates){
   assert.equal(h.source.sha256.length,64);assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);assert.equal(h.registrationAllowed,false);
-  assert.ok(!getBuiltinShip(h.id));assert.equal(h.jumpDelay,25);assert.equal(h.hangar.fighters,6);assert.equal(h.hangar.shuttles,1);
+  const live=getBuiltinShip(h.id);if(live){
+   assert.equal(live.selectable,true);assert.equal(live.automaticCombatReady,true);assert.equal(live.source.sha256,h.source.sha256);
+   for(const k of ['combatPoints','sensorStrength','jumpDelay','limitedDeploymentFamily','limitedDeploymentPercent','elint'])assert.equal(live[k],h[k],h.id+' '+k);
+   assert.deepEqual(live.servicePeriod,h.servicePeriod);assert.equal(live.scs.systems.reduce((n,s)=>n+s.boxes,0),h.shipBoxes);
+   assert.deepEqual(live.weaponMounts.map(m=>[m.mountNumber,m.weaponId,m.armour,m.damageBoxes,m.arc.start,m.arc.end]),h.weaponMounts.map(m=>[m.mountNumber,m.weaponId,m.armour,m.damageBoxes,m.arc.start,m.arc.end]));
+   assert.equal(live.scs.systems.find(s=>s.kind==='jump-engine').powerRequired,3);
+   assert.equal(live.scs.systems.find(s=>s.kind==='sensor').powerRequired,h.elint?5:3);
+   assert.equal(live.scs.systems.find(s=>s.kind==='sensor').boxes,h.elint?20:16);
+   assert.equal(live.scs.systems.find(s=>s.kind==='hangar').boxes,7);
+   assert.equal(live.smallCraftDamageTracks.ordinaryShuttles[0].length,9);
+  }else assert.equal(registered.length,0);
+  assert.equal(h.jumpDelay,25);assert.equal(h.hangar.fighters,6);assert.equal(h.hangar.shuttles,1);
   for(const m of h.weaponMounts){assert.ok(m.arc.coverageDegrees>0);assert.equal(m.arc.verified,false);assert.ok(weaponRecord(m.weaponId));}
  }
 });
@@ -29,7 +41,7 @@ test('all printed weapon cards match existing executable weapon definitions',()=
 });
 test('shared deployment cap counts Strela refits together, Equata stricter subset and rare class',()=>{
  const members=[{user_id:'p1'}],other='centauri-vorchan-v3-2e-sf';
- const lookup=id=>stage3Candidate(id)??getBuiltinShip(id);
+ const lookup=id=>getBuiltinShip(id)??stage3Candidate(id);
  const check=ids=>fleetDeploymentLimits(ids.map(catalogId=>({ownerId:'p1',catalogId})),members,lookup);
  assert.equal(check([S,other,other]),true);
  assert.throws(()=>check([S,S+'-2003',other]),/Limited Deployment/);
@@ -61,6 +73,7 @@ import {registerHooks} from 'node:module';
 // through the exact disabled candidates. No production catalogue mutation,
 // public option, mocked combat result or new runtime rule is introduced.
 async function candidateCombatModules(){
+ if(candidates.every(h=>getBuiltinShip(h.id)?.selectable))return Promise.all([import('../shared/elint.mjs'),import('../shared/jump-operations.mjs')]);
  const real=new URL('../shared/vorchar.mjs',import.meta.url).href;
  const source=new URL('../shared/centauri-stage3-source.mjs',import.meta.url).href;
  const e=new URL('../shared/elint.mjs?stage3-source-test',import.meta.url).href;
@@ -73,7 +86,7 @@ async function candidateCombatModules(){
  }});
  try{return await Promise.all([import(e),import(j)]);}finally{hook.deregister();}
 }
-test('Equata ELINT and Strela exclusion exercise real allocation, loans and disruption with candidate-only lookup',async()=>{
+test('Equata ELINT and Strela exclusion exercise actual allocation, loans and disruption before and after registration',async()=>{
  const [ew]=await candidateCombatModules(),other='centauri-vorchan-v3-2e-sf';
  const unit=(id,owner,q,libraryId,ewAllocation)=>({id,owner_id:owner,q,r:0,public_state:{libraryId},ewAllocation:{defensive:0,offensive:{},...ewAllocation}});
  for(const h of candidates){
