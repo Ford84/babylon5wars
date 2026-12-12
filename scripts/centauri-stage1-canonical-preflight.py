@@ -133,6 +133,23 @@ def make(id,src,art):
  # Source remains in runner temp; no receipt created, no apply.
  (dest/"source.pdf").write_bytes(pdf)
  live,report=scs.convert_bytes(pdf)
+ # Exact Raiders-2 PDF has a corrupt ToUnicode map in Engravers Gothic only:
+ # raw 0x31..34 are extracted as Q..T and 0x41..46 as a..f.
+ # The original rendered digits and cargo letters are independently reviewed.
+ if sha=="13336d5b35cd3c45a64d5a8ae86be8f1ed1c51e98f2ea970ec146d3bcd21aa33":
+  root=ET.fromstring(live)
+  mapping=dict(zip("QRSTabcdef","1234ABCDEF"))
+  corrected=collections.Counter()
+  for text in root.iter(NS+"text"):
+   if text.get("font-family")!="Engravers Gothic BT":continue
+   for span in text.findall(NS+"tspan"):
+    old=span.text or ""
+    need(len(old)==1 and old in mapping,"Unexpected Freighter source encoding")
+    corrected[old]+=1;span.text=mapping[old]
+  need(sum(corrected.values())==38,"Freighter source character count changed")
+  live=ET.tostring(root,encoding="utf-8",xml_declaration=True)
+  report["source_specific_encoding_correction"]=dict(corrected)
+  report["svg_sha256"]=digest(live)
  static,outline=scs.outline_positioned_text(live,ROOT/"public/fonts")
  (dest/(id+"-live.svg")).write_bytes(live)
  (dest/(id+"-v1-schematic.svg")).write_bytes(static)
