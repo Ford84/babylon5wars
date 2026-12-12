@@ -96,6 +96,13 @@ try{
  await quality.selectOption('high');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetFallbacks==='1',null,{timeout:120000});
  assert.equal((await data()).terrainModelsUnavailable,'0');assert.equal((await data()).terrainStandardPlanetsLoaded,'1');
+ stage='placed energy clouds';await page.getByRole('button',{name:'Show Energy Clouds'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainNebulaHexes==='3'&&d.terrainStormHexes==='3'&&Number(d.terrainStormArcs)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/local-nebula-and-storm.png',timeout:120000});
+ await page.getByRole('button',{name:'Inactive Storm Turn'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainStormHexes==='0'&&d.terrainStormConfiguredHexes==='3'&&d.terrainNebulaHexes==='3';});
+ await page.getByRole('button',{name:'Hide Energy Clouds'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainNebulaHexes==='0');
  stage='black hole and gravity';await planet.selectOption('stellar-black-hole');
  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainBlackHolesLoaded==='1'&&d.blackHoleFinalRender==='true'&&Number(d.terrainGravityStreams)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
  assert.equal((await data()).terrainModelsUnavailable,'0');assert.equal((await data()).earthFinalRender,'false');assert.equal((await data()).theiaFinalRender,'false');assert.ok(requests.includes('/models/terrain/black-hole.glb.gz'));

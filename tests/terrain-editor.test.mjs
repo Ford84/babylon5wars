@@ -15,3 +15,11 @@ test('linked atmosphere and gravity validate an existing physical parent and can
  assert.throws(()=>battlefieldSettings('normal-space','standard',[p,{...g,type:'asteroid'}]),/linkage/);
  assert.throws(()=>battlefieldSettings('normal-space','standard',[p,{...g,strength:0}]),/gravity source/);
 });
+
+test('local nebula and storm are paintable scenario zones without changing the battlefield environment',()=>{
+ const map=MAP_PRESETS.standard,cell=boardHexAt(map,5,5),n=newTerrainZone('nebula',[],map),s=newTerrainZone('electromagnetic-storm',[n],map);
+ n.hexes=paintTerrainHexes(map,n.hexes,cell,1);s.hexes=paintTerrainHexes(map,s.hexes,cell,0);s.turns=[2,4];
+ const result=battlefieldSettings('normal-space','standard',[n,s]);
+ assert.equal(result.mapEnvironment,'normal-space');assert.equal(result.terrainType,'clear-space');assert.deepEqual(result.terrainHazards,[n,s]);
+ assert.equal(battlefieldSettings('nebula','standard',[n]).terrainType,'nebula');
+});

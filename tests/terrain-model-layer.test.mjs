@@ -363,3 +363,39 @@ test('black hole capture profile is isolated and preserves original named emissi
  const resources=prepareBlackHoleMaterials(group);markPlanetRenderLayer(group,'blackHole');assert.equal(mesh.layers.mask,1<<BLACK_HOLE_RENDER_LAYER);assert.equal(mesh.material.emissiveIntensity,5.9891421266896625);assert.equal(mesh.material.opacity,.5684423869190546);assert.equal(original.emissiveIntensity,1);assert.equal(original.opacity,.5684423869190546);
  resources.forEach(m=>m.dispose());original.dispose();mesh.geometry.dispose();
 });
+
+import {energyCloudPlan,ENERGY_CLOUD_LIMITS,STORM_PERIOD_SECONDS} from '../shared/terrain-energy-clouds.mjs';
+import {createNebulaObject,createElectromagneticStormObject} from '../src/energy-cloud-objects.js';
+const energyCells=[{q:8,r:12},{q:9,r:12},{q:9,r:13}];
+test('local cloud plans deduplicate, clip to board, respect schedules and ignore global storm backgrounds',()=>{
+ const map=MAP_PRESETS.standard,nebula={id:'n',type:'nebula',hexes:[...energyCells,{q:999,r:999},{q:12,r:15}]},storm={id:'s',type:'electromagnetic-storm',hexes:energyCells,turns:[2,4]};
+ const hazards=[nebula,{...nebula,id:'overlap',hexes:[energyCells[0]]},storm,{id:'battlefield-storm:1',type:'electromagnetic-storm',hexes:[{q:1,r:1}]}];
+ const active=energyCloudPlan(map,hazards,2),quiet=energyCloudPlan(map,hazards,3);
+ assert.equal(active.nebula.hexCount,4);assert.equal(active.nebula.clusterCount,2);
+ assert.equal(active.storm.hexCount,3);assert.equal(active.storm.configuredHexCount,3);assert.equal(active.storm.clusterCount,1);
+ assert.ok(active.storm.arcs.length>0);assert.equal(quiet.storm.hexCount,0);assert.equal(quiet.storm.configuredHexCount,3);assert.equal(quiet.storm.arcs.length,0);
+ assert.deepEqual(active.nebula,quiet.nebula);assert.deepEqual(active,energyCloudPlan(map,[...hazards].reverse(),2));assert.deepEqual(active,energyCloudPlan(map,hazards,null));
+ for(const w of active.nebula.wisps)assert.ok(Math.abs(w.y)<=11);
+ for(const a of active.storm.arcs){
+  const p=hexWorld(a.q,a.r);
+  for(const [x,y,z] of a.points){assert.ok(Math.hypot(x-p.x,z-p.z)<=Math.sqrt(3)*6);assert.ok(Math.abs(y)<=7);}
+ }
+});
+test('clouds and lightning have independent board caps and deterministic animation',()=>{
+ const map=MAP_PRESETS['inner-rect'],hexes=[...boardHexes(map)],p=energyCloudPlan(map,[{id:'n',type:'nebula',hexes},{id:'s',type:'electromagnetic-storm',hexes}]);
+ assert.equal(p.nebula.wisps.length,ENERGY_CLOUD_LIMITS.nebulaWisps);assert.equal(p.storm.wisps.length,ENERGY_CLOUD_LIMITS.stormWisps);assert.equal(p.storm.arcs.length,ENERGY_CLOUD_LIMITS.stormArcs);
+ const nebula=createNebulaObject(p.nebula),storm=createElectromagneticStormObject(p.storm),bolt=storm.root.getObjectByName('Ambient Lightning');
+ assert.equal(bolt.geometry.attributes.position.count,p.storm.arcs.length*16);
+ assert.equal(bolt.material.depthWrite,false);assert.equal(bolt.material.depthTest,true);
+ storm.update(3);assert.equal(bolt.material.uniforms.uCycle.value,.25);storm.update(STORM_PERIOD_SECONDS-3);assert.equal(bolt.material.uniforms.uCycle.value,0);
+ const mesh=nebula.root.children[0].children[0];nebula.update(30);assert.ok(Math.abs(mesh.material.uniforms.uCycle.value-Math.PI/2)<1e-8);
+ let disposed=0;bolt.geometry.addEventListener('dispose',()=>disposed++);bolt.material.addEventListener('dispose',()=>disposed++);storm.dispose();storm.dispose();assert.equal(disposed,2);nebula.dispose();
+});
+test('placed energy clouds coexist and use the terrain scheduler; inactive turns suppress lightning',()=>{
+ const f=fixture(()=>{throw Error('energy clouds must not request external models');}),hazards=[{id:'n',type:'nebula',hexes:energyCells},{id:'s',type:'electromagnetic-storm',hexes:energyCells,turns:[2]}];
+ f.layer.update(hazards,'high',2);assert.equal(f.host.dataset.terrainNebulaHexes,'3');assert.equal(f.host.dataset.terrainStormHexes,'3');assert.equal(f.frames.size,1);
+ const root=f.scene.children[0];assert.ok(root.getObjectByName('Nebula Volume'));assert.ok(root.getObjectByName('Electromagnetic Storm Volume'));f.step(0);f.step(40);
+ assert.equal(f.host.dataset.terrainAnimationFrames,'1');f.layer.update(hazards,'high',2);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update(hazards,'high',3);assert.equal(f.host.dataset.terrainStormHexes,'0');assert.equal(f.host.dataset.terrainStormConfiguredHexes,'3');assert.equal(root.getObjectByName('Electromagnetic Storm Volume'),undefined);assert.ok(root.getObjectByName('Nebula Volume'));
+ f.layer.update([]);assert.equal(f.frames.size,0);assert.equal(root.children.length,0);f.layer.dispose();
+});
