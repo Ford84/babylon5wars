@@ -122,7 +122,7 @@ test('Cruiser Vortex uses dedicated jump-point route, printed arc, recharge and 
  state.scenario.shadowVortexBase=24;assert.equal(vortexDisruptorOptions(state,u)[0].targetNumber,24-opts[0].range);delete state.scenario.shadowVortexBase;
  const request={mountId:opts[0].mountId,pointId:p.id};assert.throws(()=>validateVortexOrders(state,u,[request,request]));
  assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[u],fire:{shots:[{shipId:u.id,mountId:request.mountId,gun:1,role:'offensive',targetId:'ship',mode:'Special',order:1}]},turn:1}),/dedicated vortex orders/);
- state.declarations=[{fire:{vortexOrders:validateVortexOrders(state,u,[request])}}];settleVortexOrders(state,()=>1,point=>{point.status='closed';});assert.equal(p.status,'closed');assert.equal(u.private_state.trial.weaponReadiness[request.mountId][1].lastFiredTurn,1);p.status='open';state.turn=2;assert.deepEqual(vortexDisruptorOptions(state,u),[]);state.turn=4;assert.equal(vortexDisruptorOptions(state,u).length,1);
+ state.declarations=[{fire:{vortexOrders:validateVortexOrders(state,u,[request])}}];settleVortexOrders(state,()=>1,(_s,point)=>{point.status='closed';});assert.equal(p.status,'closed');assert.equal(u.private_state.trial.weaponReadiness[request.mountId][1].lastFiredTurn,1);p.status='open';state.turn=2;assert.deepEqual(vortexDisruptorOptions(state,u),[]);state.turn=4;assert.equal(vortexDisruptorOptions(state,u).length,1);
  u.private_state.trial.condition.damage.tracks[request.mountId].marked=h.weaponMounts.find(m=>m.id===request.mountId).damageBoxes;assert.deepEqual(vortexDisruptorOptions(state,u),[]);
  }finally{setClientBattleHulls([]);}
 });
