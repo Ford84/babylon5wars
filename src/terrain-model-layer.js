@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import {debrisModelPlan,DEBRIS_LIBRARY} from '../shared/terrain-debris.mjs';
-import {dustModelPlan} from '../shared/terrain-dust.mjs';
-import {createDustCloudObject} from './dust-cloud-object.js';
+import {dustModelPlan,darkMatterModelPlan} from '../shared/terrain-dust.mjs';
+import {createDustCloudObject,createDarkMatterCloudObject} from './dust-cloud-object.js';
+import {fitPlanetAtmosphere,atmosphereFallback} from './planet-atmosphere-placement.js';
 import {acquireModelAsset} from './model-loaders.js';
 import {markPlanetRenderLayer,correctEarthAtmosphere} from './earth-render-profile.js';
 import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality} from '../shared/terrain-models.mjs';
@@ -132,16 +133,18 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  }
  function release(lease){if(leases.delete(lease))lease.release();}
  function clear(){revision++;stopAnimations();root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
- function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);root.add(mesh);return mesh;}
+ function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);if(p.atmosphereRadius){const a=atmosphereFallback(p.atmosphereRadius);mesh.add(a.mesh);owned.push(...a.resources);}root.add(mesh);return mesh;}
  function update(hazards=[],quality='high'){
-  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),dust=dustModelPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,dust,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
+  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,dust,dark,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision;let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0;
-  const planetAssets=new Map(),planetAnimations=new Map();
+  const planetAssets=new Map(),planetAnimations=new Map(),atmospheres=new Map();
   const active=()=>!disposed&&generation===revision;
   host.dataset.terrainAnimationFrames='0';
+  host.dataset.terrainDarkMatterHexes=String(dark.hexCount);host.dataset.terrainDarkMatterClusters=String(dark.clusterCount);host.dataset.terrainDarkMatterWisps=String(dark.wisps.length);host.dataset.terrainDarkMatterGrains=String(dark.grains.length);
+  host.dataset.terrainAtmospherePlanets=String(plan.planets.filter(p=>p.atmosphereRadius).length);
   host.dataset.terrainDustHexes=String(dust.hexCount);host.dataset.terrainDustClusters=String(dust.clusterCount);host.dataset.terrainDustWisps=String(dust.wisps.length);host.dataset.terrainDustGrains=String(dust.grains.length);
   host.dataset.terrainDebrisPieces=String(debris.length);host.dataset.terrainDebrisLoaded='0';
-  const note=()=>{host.dataset.terrainEarthProfileCount=String(earthCount);host.dataset.terrainTheiaProfileCount=String(theiaCount);host.dataset.terrain4KPlanetsLoaded=String(fourK);host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,asset])=>({id,...asset})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainUltraPlanetsLoaded=String(ultra);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(planetAnimations.size);render();};
+  const note=()=>{host.dataset.terrainAtmosphereEnvelopes=JSON.stringify([...atmospheres.values()]);host.dataset.terrainEarthProfileCount=String(earthCount);host.dataset.terrainTheiaProfileCount=String(theiaCount);host.dataset.terrain4KPlanetsLoaded=String(fourK);host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,asset])=>({id,...asset})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainUltraPlanetsLoaded=String(ultra);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(planetAnimations.size);render();};
   const attempt=async(model,apply)=>{
    const lease=acquire(model);leases.add(lease);
    try{const source=await lease.ready;if(!active())return false;apply(source);return true;}
@@ -178,8 +181,12 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>spins.forEach(spin=>spin.update(dt)),dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
       if(choice.renderProfile){
        if(choice.renderProfile==='earth'){owned.push(...correctEarthAtmosphere(outer));earthCount++;}else theiaCount++;
-       markPlanetRenderLayer(outer,choice.renderProfile);
       }
+      if(p.atmosphereRadius){
+       const fit=fitPlanetAtmosphere(outer,p);owned.push(...fit.resources);
+       atmospheres.set(p.id,{id:p.id,mode:p.atmosphereMode,hexCount:p.atmosphereHexCount,radius:p.radius,atmosphereRadius:p.atmosphereRadius,shells:fit.shells,fallback:fit.fallback});
+      }
+      if(choice.renderProfile)markPlanetRenderLayer(outer,choice.renderProfile);
       root.remove(fallback);root.add(outer);
       if(animation){animations.push(animation);planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});schedule();}
      }catch(error){for(const spin of spins)spin.dispose();for(const lease of acquired)release(lease);throw error;}
@@ -192,7 +199,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
    }
    if(active()){failed++;note();}
   }
-  const jobs=plan.planets.map(p=>{const fallback=proxyPlanet(p);far=Math.max(far,Math.hypot(p.x,p.z)+p.radius*2);return ()=>loadPlanet(p,fallback);});
+  const jobs=plan.planets.map(p=>{const fallback=proxyPlanet(p);far=Math.max(far,Math.hypot(p.x,p.z)+Math.max(p.radius*2,p.atmosphereRadius??0));return ()=>loadPlanet(p,fallback);});
   let job=0;async function worker(){while(active()&&job<jobs.length)await jobs[job++]();}
   for(let i=0;i<Math.min(2,jobs.length);i++)void worker();
   if(plan.rocks.length){
@@ -215,6 +222,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
    load(DEBRIS_LIBRARY,source=>{const instances=debrisInstances(source,debris);root.remove(fallback);root.add(instances);instances.traverse(o=>{if(o.isInstancedMesh)owned.push(o);});host.dataset.terrainDebrisLoaded='1';});
   }
   if(dust.wisps.length||dust.grains.length){const cloud=createDustCloudObject(dust);root.add(cloud.root);animations.push(cloud);schedule();}
+  if(dark.wisps.length||dark.grains.length){const cloud=createDarkMatterCloudObject(dark);root.add(cloud.root);animations.push(cloud);schedule();}
   note();
  }
  return {update,farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};

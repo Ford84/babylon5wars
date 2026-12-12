@@ -1,6 +1,6 @@
 // Terrain assets are independent of ship/SCS registration. Geometry is visual;
  // the server-owned hex lists remain the authoritative terrain footprint.
-import {boardHexAt,boardContains,boardCentre} from './battle-setup.mjs';
+import {boardHexAt,boardContains,boardCentre,boardHexes} from './battle-setup.mjs';
 import {hexWorld} from './map-camera.mjs';
 export const PLANET_MODELS=Object.freeze(Object.fromEntries([
  ['planet-continental','Continental','#467fb8'],['planet-gas-giant','Gas Giant','#bf9b72'],['planet-frozen','Frozen','#aac9e2'],['planet-lava','Lava','#af5632'],['planet-barren','Barren','#a59a87'],['planet-smac','SMAC','#718c70']
@@ -96,11 +96,38 @@ export function planetGlobePlacement(map,h){
  const half=span/2+12,sag=Math.max(12,12+18*(h.curvature??0)),radius=(half*half+sag*sag)/(2*sag),inset=sag+6;
  return {x:mid.x+nx*(radius-inset),z:mid.z+nz*(radius-inset),radius,normal:{x:nx,z:nz}};
 }
+// Fit a shallow enlarged limb to the existing surface footprint. The
+// authoritative surface and atmosphere hexes never change. The envelope
+// includes the farthest linked atmospheric cell, not an invented rule zone.
+export function atmosphericPlanetPlacement(map,h,hazards=[]){
+ const standard=planetGlobePlacement(map,h);
+ const linked=hazards.filter(a=>a.type==='atmosphere'&&a.bodyId===h.id);
+ const surface=new Set(canonicalPlanetFootprint(map,h).map(key)),affected=new Set(linked.flatMap(a=>a.hexes??[]).filter(c=>boardContains(map,c)&&!surface.has(key(c))).map(key));
+ if(!affected.size)return standard;
+ const edge=planetaryEdgeHexes(map,h.boardEdge,0),a=pos(edge[0]),b=pos(edge.at(-1)),mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2},n=standard.normal;
+ const cells=[...boardHexes(map)].filter(c=>!surface.has(key(c)));
+ if(!cells.length)return standard;
+ const span=Math.hypot(b.x-a.x,b.z-a.z)+24;
+ const depth=Math.max(...cells.map(c=>{const p=pos(c);return Math.hypot(p.x-mid.x,p.z-mid.z);}));
+ const radius=Math.max(standard.radius,2*span,2*depth);
+ // Keep all non-surface hex centres and their inscribed hex radius outside
+ // the opaque sphere; flattening the original cap must not swallow ships.
+ const margin=Math.sqrt(3)*6+.1;
+ let inset=standard.radius-Math.hypot(standard.x-mid.x,standard.z-mid.z);
+ for(const c of cells){
+  const p=pos(c),dx=p.x-mid.x,dz=p.z-mid.z,u=-(dx*n.x+dz*n.z),t=dx*(-n.z)+dz*n.x;
+  const limit=(radius+margin)**2-t*t;
+  if(limit>0)inset=Math.min(inset,radius+u-Math.sqrt(limit));
+ }
+ const x=mid.x+n.x*(radius-inset),z=mid.z+n.z*(radius-inset);
+ const atmosphereRadius=Math.max(radius+1,...cells.filter(c=>affected.has(key(c))).map(c=>{const p=pos(c);return Math.hypot(p.x-x,p.z-z)+12;}));
+ return {x,z,radius,normal:n,atmosphereRadius,atmosphereHexCount:affected.size,atmosphereMode:affected.size===cells.length?'full':'edge'};
+}
 export function terrainModelPlan(map,hazards=[]){
  const planets=[],asteroids=new Map(),rocks=[];
  for(const h of hazards){
   if(h.type==='planet'&&isPlanetModel(h.modelId)&&PLANET_EDGES.includes(h.boardEdge)){
-   planets.push({id:h.id,model:PLANET_MODELS[h.modelId],...planetGlobePlacement(map,h)});
+   planets.push({id:h.id,model:PLANET_MODELS[h.modelId],...atmosphericPlanetPlacement(map,h,hazards)});
   }else if(h.type==='moon'&&isPlanetModel(h.modelId)){
    const cells=h.hexes.filter(p=>boardContains(map,p)).map(pos);if(!cells.length)continue;
    const x=cells.reduce((n,p)=>n+p.x,0)/cells.length,z=cells.reduce((n,p)=>n+p.z,0)/cells.length,radius=Math.max(9,...cells.map(p=>Math.hypot(p.x-x,p.z-z)+9));

@@ -55,7 +55,7 @@ const fragmentShader=`
   #include <colorspace_fragment>
  }
 `;
-function batch(items,haze,colour){
+function batch(items,haze,colour,opacity,name){
  const geometry=new THREE.InstancedBufferGeometry();
  const plane=new THREE.PlaneGeometry(1,1);
  geometry.copy(plane);plane.dispose();
@@ -65,18 +65,18 @@ function batch(items,haze,colour){
  for(const [name,values] of [['aSize',sizes],['aPhase',phases],['aTint',tints],['aDrift',drifts]])geometry.setAttribute(name,new THREE.InstancedBufferAttribute(new Float32Array(values),1));
  geometry.instanceCount=items.length;
  const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms:{
-  uColour:{value:new THREE.Color(colour)},uCycle:{value:0},uHaze:{value:haze?1:0},uOpacity:{value:haze?.115:.38}
+  uColour:{value:new THREE.Color(colour)},uCycle:{value:0},uHaze:{value:haze?1:0},uOpacity:{value:opacity}
  },transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending});
  const mesh=new THREE.Mesh(geometry,material);
  // The base quad's bounding sphere does not include the per-instance centres.
  // The board cap bounds the draw even when the camera zooms out.
- mesh.frustumCulled=false;mesh.renderOrder=haze?-.2:-.1;mesh.name=haze?'Dust Wisps':'Dust Grains';
+ mesh.frustumCulled=false;mesh.renderOrder=haze?-.2:-.1;mesh.name=name+(haze?' Wisps':' Grains');
  return mesh;
 }
-export function createDustCloudObject(plan,{colour=0xb78b63}={}){
- const root=new THREE.Group();root.name='Dust Cloud';
- if(plan.wisps.length)root.add(batch(plan.wisps,true,colour));
- if(plan.grains.length)root.add(batch(plan.grains,false,colour));
+export function createDustCloudObject(plan,{colour=0xb78b63,hazeOpacity=.115,grainOpacity=.38,name='Dust Cloud'}={}){
+ const root=new THREE.Group();root.name=name;
+ if(plan.wisps.length)root.add(batch(plan.wisps,true,colour,hazeOpacity,name));
+ if(plan.grains.length)root.add(batch(plan.grains,false,colour,grainOpacity,name));
  let elapsed=0,disposed=false;
  return {root,periodSeconds:DUST_PERIOD_SECONDS,
   update(dt){if(disposed||!Number.isFinite(dt)||dt<0)return;elapsed=(elapsed+dt)%DUST_PERIOD_SECONDS;
@@ -84,3 +84,6 @@ export function createDustCloudObject(plan,{colour=0xb78b63}={}){
   dispose(){if(disposed)return;disposed=true;for(const mesh of root.children){mesh.geometry.dispose();mesh.material.dispose();}root.clear();}
  };
 }
+
+// Visual only: never infer hidden unit positions from the cloud or its opacity.
+export function createDarkMatterCloudObject(plan){return createDustCloudObject(plan,{colour:0x51445f,hazeOpacity:.34,grainOpacity:.16,name:'Dark Matter Cloud'});}
