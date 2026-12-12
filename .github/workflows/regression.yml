@@ -108,9 +108,9 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --name-only "$BASE" HEAD | grep -Eq '^scripts/validate-scs-archives\.mjs$'; then
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^scripts/validate-scs-archives\.mjs$|^shared/shadow-capital-family-source\.mjs$|^ship-imports-pending/shadow-(cruiser|carrier|dreadnought)-v2-2e-sf/'; then
             mkdir -p "$RUNNER_TEMP/scs-validation-kit"
-            git archive --format=tar.gz --output="$RUNNER_TEMP/scs-validation-kit/importer.tar.gz" HEAD scripts shared modules fighter-imports ship-imports/ship.schema.json weapon-imports package.json release.json
+            git archive --format=tar.gz --output="$RUNNER_TEMP/scs-validation-kit/importer.tar.gz" HEAD scripts shared modules fighter-imports ship-imports/ship.schema.json weapon-imports package.json release.json ship-imports-pending/shadow-cruiser-v2-2e-sf ship-imports-pending/shadow-carrier-v2-2e-sf ship-imports-pending/shadow-dreadnought-v2-2e-sf public/images/shadow-cruiser-v2-2e-sf-live.svg public/images/shadow-cruiser-v2-2e-sf-v1-schematic.svg public/images/shadow-carrier-v2-2e-sf-live.svg public/images/shadow-carrier-v2-2e-sf-v1-schematic.svg public/images/shadow-dreadnought-v2-2e-sf-live.svg public/images/shadow-dreadnought-v2-2e-sf-v1-schematic.svg
             git rev-parse HEAD > "$RUNNER_TEMP/scs-validation-kit/revision.txt"
           fi
       - uses: actions/upload-artifact@v4
