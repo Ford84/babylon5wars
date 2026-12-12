@@ -1,0 +1,104 @@
+import * as THREE from 'three';
+import {ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY} from '../shared/terrain-models.mjs';
+export {ASTEROID_ROCK_LIBRARY as METEOR_SWARM_LIBRARY};
+export const METEOR_SWARM_PERIOD_SECONDS=36;
+export const METEOR_SWARM_LIMIT=600;
+export const METEOR_DETAIL_LIMIT=120;
+const SCENES=Object.keys(ASTEROID_MODELS).length;
+const TAU=Math.PI*2;
+const wrap=x=>((x%1)+1)%1;
+function random(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
+function smooth(x){x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);}
+const vec3=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+// Standalone preview volume. Stage 2 can supply tracks clipped to its
+// authoritative connected hex footprints; this factory never reads game state.
+export function createMeteorSwarmTracks({count=60,length=20,width=16,height=6,heading=-Math.PI/4,seed=42,origin=[0,0,0]}={}){
+ if(!Number.isInteger(count)||count<0||count>METEOR_SWARM_LIMIT||![length,width,height,heading].every(Number.isFinite)||length<=0||width<=0||height<=0||!Number.isInteger(seed)||!vec3(origin))throw RangeError('Invalid meteor swarm volume');
+ const rng=random(seed),dx=Math.cos(heading),dz=Math.sin(heading),tracks=[];
+ for(let i=0;i<count;i++){
+  const cross=(rng()-.5)*width,y=origin[1]+(rng()-.5)*height;
+  const x=origin[0]-dz*cross,z=origin[2]+dx*cross,half=length/2;
+  tracks.push({scene:i%SCENES,start:[x-dx*half,y,z-dz*half],end:[x+dx*half,y,z+dz*half],radius:.18+rng()*.55,phase:rng(),cycles:1+Math.floor(rng()*3),
+   rotation:[rng()*TAU,rng()*TAU,rng()*TAU],spin:Array.from({length:3},()=>{const n=1+Math.floor(rng()*3);return rng()<.5?-n:n;})});
+ }
+ return tracks;
+}
+function validateTrack(t){
+ if(!t||!Number.isInteger(t.scene)||t.scene<0||t.scene>=SCENES||!vec3(t.start)||!vec3(t.end)||!Number.isFinite(t.radius)||t.radius<=0||!Number.isFinite(t.phase)||t.phase<0||t.phase>=1||!Number.isInteger(t.cycles)||t.cycles<1||t.cycles>8||!vec3(t.rotation)||!vec3(t.spin)||!t.spin.every(n=>Number.isInteger(n)&&Math.abs(n)<=16))throw RangeError('Invalid meteor swarm track');
+}
+// Scale smoothly to zero before recycling, so an opaque rock never jumps
+// visibly across the volume. Integer traversal and rotation cycles make the
+// entire swarm exactly periodic; no random reseeding during animation.
+export function sampleMeteorTrack(track,time,period=METEOR_SWARM_PERIOD_SECONDS){
+ const cycle=wrap(time/period),p=wrap(cycle*track.cycles+track.phase);
+ const scale=track.radius*Math.min(smooth(p/.12),smooth((1-p)/.12));
+ return {position:track.start.map((v,i)=>v+(track.end[i]-v)*p),rotation:track.rotation.map((v,i)=>v+TAU*track.spin[i]*cycle),scale};
+}
+function rockProxyGeometry(){
+ const geometry=new THREE.IcosahedronGeometry(1,0),p=geometry.getAttribute('position');
+ // Same radial adjustment for duplicated vertices: no cracks between faces.
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),s=.78+.18*Math.sin(x*19+y*13+z*7);p.setXYZ(i,x*s,y*s,z*s);}
+ geometry.computeVertexNormals();geometry.computeBoundingSphere();return geometry;
+}
+// The caller holds the asteroid library lease for this object's lifetime.
+// A missing library is supported by the owned low-poly fallback. Never
+// dispose shared geometry, textures or materials from the supplied library.
+export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTracks(),detailLimit=METEOR_DETAIL_LIMIT,periodSeconds=METEOR_SWARM_PERIOD_SECONDS}={}){
+ if(!Array.isArray(tracks)||tracks.length>METEOR_SWARM_LIMIT||!Number.isInteger(detailLimit)||detailLimit<0||detailLimit>METEOR_DETAIL_LIMIT||!Number.isFinite(periodSeconds)||periodSeconds<=0)throw RangeError('Invalid meteor swarm configuration');
+ tracks.forEach(validateTrack);
+ // Copy caller arrays so a live object's layout cannot change underneath it.
+ const particles=tracks.map(t=>({...t,start:[...t.start],end:[...t.end],rotation:[...t.rotation],spin:[...t.spin]}));
+ const root=new THREE.Group();root.name='Meteor Swarm';
+ const bindings=particles.map(()=>[]),owned=[],meshes=[];
+ const detailed=new Map(),proxy=[];
+ let elapsed=0,disposed=false,detailCount=0;
+ function batch(geometry,material,indices,transform){
+  const mesh=new THREE.InstancedMesh(geometry,material,indices.length);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // Bounds are determined by animated tracks, not the source rock at origin.
+  mesh.frustumCulled=false;root.add(mesh);meshes.push(mesh);
+  indices.forEach((index,slot)=>bindings[index].push({mesh,slot,transform}));
+ }
+ function dispose(){
+  if(disposed)return;disposed=true;
+  for(const mesh of meshes)mesh.dispose();
+  for(const r of owned)r.dispose();
+  root.clear();root.removeFromParent();
+ }
+ const dummy=new THREE.Object3D(),matrix=new THREE.Matrix4();
+ function draw(){
+  for(let i=0;i<particles.length;i++){
+   const t=sampleMeteorTrack(particles[i],elapsed,periodSeconds);
+   dummy.position.fromArray(t.position);dummy.rotation.set(...t.rotation);dummy.scale.setScalar(t.scale);dummy.updateMatrix();
+   for(const b of bindings[i])b.mesh.setMatrixAt(b.slot,matrix.multiplyMatrices(dummy.matrix,b.transform));
+  }
+  for(const mesh of meshes)mesh.instanceMatrix.needsUpdate=true;
+ }
+ try{
+  if(source)source.updateWorldMatrix(true,true);
+  const inverse=source?source.matrixWorld.clone().invert():new THREE.Matrix4();
+  const variants=new Map();
+  if(source)for(let scene=0;scene<SCENES;scene++){
+   const model=source.children[scene],parts=[];
+   model?.traverse(m=>{if(m.isMesh&&!m.isSkinnedMesh&&!m.isInstancedMesh&&m.geometry&&m.material)parts.push({geometry:m.geometry,material:m.material,transform:new THREE.Matrix4().multiplyMatrices(inverse,m.matrixWorld)});});
+   if(parts.length)variants.set(scene,parts);
+  }
+  // Spread expensive instances evenly across the population instead of
+  // privileging the first part of a future multi-hex field.
+  const wanted=Math.min(detailLimit,particles.length);
+  const picks=new Set(Array.from({length:wanted},(_,i)=>Math.floor((i+.5)*particles.length/wanted)));
+  particles.forEach((t,i)=>{
+   if(picks.has(i)&&variants.has(t.scene)){if(!detailed.has(t.scene))detailed.set(t.scene,[]);detailed.get(t.scene).push(i);detailCount++;}
+   else proxy.push(i);
+  });
+  for(const [scene,indices] of detailed)for(const part of variants.get(scene))batch(part.geometry,part.material,indices,part.transform);
+  if(proxy.length){
+   const geometry=rockProxyGeometry(),material=new THREE.MeshStandardMaterial({color:0x827f78,roughness:.9,metalness:.08,flatShading:true});
+   owned.push(geometry,material);batch(geometry,material,proxy,new THREE.Matrix4());
+  }
+  draw();
+ }catch(error){dispose();throw error;}
+ return {root,periodSeconds,rockCount:particles.length,detailCount,proxyCount:proxy.length,
+  update(dt){if(disposed||!Number.isFinite(dt)||dt<0)return;elapsed=(elapsed+dt%periodSeconds)%periodSeconds;draw();},
+  dispose};
+}
