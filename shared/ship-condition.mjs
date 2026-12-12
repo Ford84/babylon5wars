@@ -77,7 +77,7 @@ export function effectiveCondition(trial,turn){
  fireModifier:specialist.fireModifier+phasing.fireModifier-(isOrbitalSatellite(hull)&&trial.osatPivotTurn===turn?1:0)-e.fireControlLoss-(command?.fireControlLoss??0)+orientationEffects(trial.movement?.state??{},turn).fireModifier,
  offensiveLimited:e.offensiveLimited||!!command?.offensiveLimited,ewLock:command?command.ewLock:e.ewLock?.turn===turn?e.ewLock:null,
  thrusterRatings,
- hangarCapacity:hasIndependentBays(hullProfile(trial.libraryId))?hangarBayStates(hullProfile(trial.libraryId),trial,{destroyedSystems:destroyed}).reduce((n,b)=>n+b.capacity,0):dead('hangar')?0:Math.max(0,(systems.find(system=>system.id==='hangar')?.boxes??0)-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
+ hangarCapacity:hull.shadow?.regenerationOutpost===true?systems.filter(s=>s.kind==='hangar'&&!destroyed.includes(s.id)).reduce((n,s)=>n+s.boxes,0):hasIndependentBays(hullProfile(trial.libraryId))?hangarBayStates(hullProfile(trial.libraryId),trial,{destroyedSystems:destroyed}).reduce((n,b)=>n+b.capacity,0):dead('hangar')?0:Math.max(0,(systems.find(system=>system.id==='hangar')?.boxes??0)-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
  return specialCondition(trial,turn,base,isFirstOneTechnology(hull));
 }
 // Compatibility projection is derived exclusively from the canonical condition.

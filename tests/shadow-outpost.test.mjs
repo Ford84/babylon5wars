@@ -17,7 +17,7 @@ import {newSpecialistDamage} from '../shared/specialist-combat-state.mjs';
 test('original vector layout includes all 425 physical cells and 488 damage points, including 140 structure',()=>{
  const h=buildOutpostSourceLayout(),systems=h.scs.systems,structure=systems.find(s=>s.kind==='structure');
  assert.equal(h.combatPoints,null);assert.equal(h.selectable,false);assert.deepEqual(outpostIssues(h),[]);
- assert.equal(systems.length,22);assert.equal(systems.reduce((n,s)=>n+s.boxes,0),425);
+ assert.equal(systems.length,23);assert.equal(systems.reduce((n,s)=>n+s.boxes,0),425);
  assert.equal(new Set(systems.flatMap(s=>s.damageBoxes.map(b=>JSON.stringify(b.rect)))).size,425);
  assert.equal(systems.reduce((n,s)=>n+systemDamageCapacity(h,s),0),488);
  assert.equal(structure.boxes,77);assert.equal(systemDamageCapacity(h,structure),140);assert.equal(isStarbase(h),false);
@@ -31,4 +31,11 @@ test('Outpost Fighter Bombs reserve individual points and do not destroy a ten-p
  const launched=launchBomb(l,{turn:1,count:24,range:4,inArc:true});assert.equal(bombAvailability(launched.ledger,1).freeCells.length,16);
  const loss=loseBombFighter(launched.ledger,launched.links[0].id);assert.equal(loss.marked,101);assert.equal(loss.carrierDestroyed,false);
  const sync=syncBombStructure(loss.ledger,105);assert.equal(sync.severed.length,4);assert.equal(sync.ledger.destroyedCells.length,105);
+});
+
+import {fighterBombCarrierProfile,fighterBombPurchaseCount} from '../shared/shadow-fighter-bomb-carrier.mjs';
+test('Outpost carrier profile shares 140 individual points across four source-verified launch bays',()=>{
+ const h=buildOutpostSourceLayout(),p=fighterBombCarrierProfile(h);
+ assert.equal(p.structurePoints,140);assert.equal(p.hangars.length,4);assert.ok(p.multiBay);
+ assert.equal(fighterBombPurchaseCount(h,24).points,3600);assert.throws(()=>fighterBombPurchaseCount(h,25));
 });

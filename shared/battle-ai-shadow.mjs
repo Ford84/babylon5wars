@@ -5,6 +5,16 @@ import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 const enemies=o=>[...(o.enemies??[]).filter(e=>e.ownerId&&e.ownerId!==o.actorId&&!e.contactOnly&&!e.destroyed&&!e.withdrawn),...(o.enemyFighters??[]).filter(e=>e.owner_id!==o.actorId&&!e.contactOnly&&e.status==='deployed')].filter(e=>Number.isInteger(e.q)&&Number.isInteger(e.r));
 // Search is bounded by the printed 10-hex arc, not map size. No hidden contacts.
 export function aiShadowBombFire(o,baseline,options,preferredTargetId,{validateOrder=()=>true}={}){
+ if(options?.bays){
+  let remaining=options.maximum;const orders=[];
+  for(const bay of options.bays){
+   if(!remaining)break;
+   const next=aiShadowBombFire(o,baseline,{...bay,maximum:Math.min(bay.maximum,remaining)},preferredTargetId,{validateOrder:r=>validateOrder([...orders,{...r,hangarId:bay.hangarId}])});
+   const order=next!==baseline?next.fire.fighterBomb:null;
+   if(order){orders.push({...order,hangarId:bay.hangarId});remaining-=order.count;}
+  }
+  return orders.length?{...baseline,fire:{...baseline.fire,fighterBomb:orders}}:baseline;
+ }
  const u=o.ownShip;
  if(!u||u.owner_id!==o.actorId||!options?.ready||!options.maximum||options.shipId!==u.id)return baseline;
  const targets=enemies(o).sort((a,b)=>Number(b.id===preferredTargetId)-Number(a.id===preferredTargetId)||hexDistance(u,a)-hexDistance(u,b)||a.id.localeCompare(b.id));
