@@ -50,6 +50,11 @@ jobs:
             node scripts/shadow-destroyer-artwork-browser.mjs --chrome
             node scripts/shadow-destroyer-artwork-browser.mjs --webkit
           fi
+          if [ -f 'ship-imports-pending/shadow-cruiser-v2-2e-sf/source-artwork.svg' ]; then
+            node scripts/restore-shadow-capital-artwork.mjs --check
+            node scripts/shadow-capital-artwork-browser.mjs --chrome
+            node scripts/shadow-capital-artwork-browser.mjs --webkit
+          fi
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('browser-screens/shadow-patrol-artwork/*.png') != ''
         with:
@@ -69,4 +74,11 @@ jobs:
         with:
           name: shadow-fighter-artwork-review
           path: browser-screens/shadow-fighter-artwork/
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('browser-screens/shadow-capital-artwork/**/typography-report.json') != ''
+        with:
+          name: shadow-capital-artwork-review
+          path: browser-screens/shadow-capital-artwork/
           retention-days: 7
