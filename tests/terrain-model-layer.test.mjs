@@ -312,3 +312,45 @@ test('linked atmosphere uses existing planet assets, preserves rotation, and cle
  f.layer.update([body]);await settle();assert.equal(f.host.dataset.terrainAtmospherePlanets,'0');assert.deepEqual(JSON.parse(f.host.dataset.terrainAtmosphereEnvelopes),[]);
  f.layer.dispose();assert.equal(f.frames.size,0);
 });
+
+import {gravityFlowPlan,gravityTarget,gravityCandidates,gravityDistanceTo,GRAVITY_FLOW_LIMIT,GRAVITY_FLOW_PERIOD} from '../shared/terrain-gravity-flow.mjs';
+import {createGravityFlowObject} from '../src/gravity-flow-object.js';
+import {BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
+import {createBlackHoleFallback,prepareBlackHoleMaterials} from '../src/black-hole-object.js';
+import {advanceHex} from '../shared/movement-rules.mjs';
+test('gravity visual directions agree with rule candidates for edge, linked body and point',()=>{
+ const map=MAP_PRESETS.standard,hexes=[{q:5,r:7},{q:6,r:7},{q:7,r:7},{q:5,r:7}],body=newTerrainZone('black-hole',[],map);
+ const fields=[{id:'edge',type:'gravity',edge:1,strength:1,hexes},{id:'body',type:'gravity',bodyId:body.id,strength:4,hexes},{id:'point',type:'gravity',source:{q:9,r:8},strength:8,hexes}];
+ const hazards=[body,...fields],plan=gravityFlowPlan(map,hazards);
+ assert.equal(plan.hexCount,3);assert.equal(plan.fieldCount,3);assert.deepEqual(plan,gravityFlowPlan(map,[...hazards].reverse()));
+ for(const t of plan.tracks){const target=gravityTarget(map,fields.find(f=>f.id===t.fieldId),hazards),cell={q:t.q,r:t.r},next=advanceHex(cell,t.direction);
+ assert.ok(gravityCandidates(target,cell).some(c=>c.direction===t.direction));assert.ok(gravityDistanceTo(target,next)<gravityDistanceTo(target,cell));assert.ok(Math.abs(t.y)<=4);}
+ assert.ok(plan.tracks.filter(t=>t.fieldId==='point').every(t=>t.cycles>1));
+ assert.equal(gravityFlowPlan(map,[{...fields[0],bodyId:'missing'}]).tracks.length,0);
+ const large=gravityFlowPlan(map,[0,1,2].map(i=>({id:'large'+i,type:'gravity',edge:i,strength:20,hexes:[...boardHexes(map)]})));
+ assert.ok(large.tracks.length<=GRAVITY_FLOW_LIMIT);
+});
+test('gravity streams loop, dispose and toggle independently without asset requests',()=>{
+ const field={id:'g',type:'gravity',edge:1,strength:3,hexes:[{q:5,r:7},{q:6,r:7}]},plan=gravityFlowPlan(MAP_PRESETS.standard,[field]),obj=createGravityFlowObject(plan),mesh=obj.root.children[0];
+ assert.equal(mesh.geometry.instanceCount,plan.tracks.length);assert.equal(mesh.material.depthWrite,false);
+ obj.update(GRAVITY_FLOW_PERIOD/4);assert.equal(mesh.material.uniforms.uCycle.value,.25);obj.update(GRAVITY_FLOW_PERIOD*3/4);assert.equal(mesh.material.uniforms.uCycle.value,0);
+ let disposed=0;mesh.geometry.addEventListener('dispose',()=>disposed++);mesh.material.addEventListener('dispose',()=>disposed++);obj.dispose();obj.dispose();assert.equal(disposed,2);
+ const f=fixture(()=>{throw Error('gravity must not request a model');});f.layer.update([field]);assert.equal(f.host.dataset.terrainGravityHexes,'2');assert.equal(f.frames.size,1);
+ f.layer.setGravityVisible(false);assert.equal(f.scene.children[0].getObjectByName('Gravity Well Flow').visible,false);f.layer.setGravityVisible(true);
+ f.layer.update([]);assert.equal(f.frames.size,0);f.layer.dispose();
+});
+test('black hole fallback animates and swaps to supplied model without modifying cached materials',async()=>{
+ const fallback=createBlackHoleFallback(10),ring=fallback.root.children[1].children[0];fallback.update(6);assert.notEqual(ring.material.uniforms.uAngle.value,0);fallback.update(18);assert.equal(ring.material.uniforms.uAngle.value,0);fallback.dispose();
+ const src=source(),horizon=src.getObjectByName('planet');horizon.name='Object_5';src.animations=[new THREE.AnimationClip('DiskRotation',2,[new THREE.NumberKeyframeTrack('Object_5.rotation[y]',[0,2],[0,Math.PI*2])])];
+ const disc=new THREE.Mesh(new THREE.RingGeometry(1.1,4.34,16),new THREE.MeshBasicMaterial({transparent:true,opacity:.8}));src.add(disc);
+ const c=centreModel(src,20,[],'Object_5'),materials=prepareBlackHoleMaterials(c.outer);assert.equal(disc.material.opacity,.8);assert.equal(materials.length,1);assert.equal(materials[0].depthWrite,false);for(const m of materials)m.dispose();
+ let resolve,release=0;const f=fixture(model=>{assert.equal(model.url,BLACK_HOLE_MODEL.url);return {ready:new Promise(r=>resolve=r),release(){release++;}};});
+ const body=newTerrainZone('black-hole',[],MAP_PRESETS.standard);f.layer.update([body]);assert.ok(f.scene.children[0].getObjectByName('Black Hole Fallback'));
+ resolve(src);await settle();assert.equal(f.host.dataset.terrainBlackHolesLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');assert.equal(f.scene.children[0].getObjectByName('Black Hole Fallback'),undefined);
+ f.layer.update([]);assert.equal(release,1);assert.equal(f.frames.size,0);f.layer.dispose();
+});
+test('missing black hole asset retains independent gravity and fallback',async()=>{
+ const f=fixture(()=>({ready:Promise.reject(Error('missing')),release(){}})),body=newTerrainZone('black-hole',[],MAP_PRESETS.standard);
+ f.layer.update([body,{id:'g',type:'gravity',bodyId:body.id,strength:2,hexes:[{q:5,r:7}]}]);await settle();
+ assert.equal(f.host.dataset.terrainBlackHolesLoaded,'0');assert.ok(f.scene.children[0].getObjectByName('Black Hole Fallback'));assert.ok(f.scene.children[0].getObjectByName('Gravity Well Flow'));f.layer.dispose();
+});

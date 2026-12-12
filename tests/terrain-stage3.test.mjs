@@ -41,3 +41,20 @@ test('a linked planetary gravity zone pulls a real ship towards its selected boa
  assert.equal(terrainModelPlan(MAP_PRESETS.standard,view.scenario.terrainHazards).planets.length,1);
  assert.ok(terrainDisplayObjects(view.scenario.terrainHazards).some(o=>o.id==='terrain-zone:planet-gravity'));
 });
+
+import {resolveTerrainSurface} from '../shared/terrain-surface.mjs';
+import {terrainPhysicalObjects,BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
+test('black hole uses canonical edge placement and stellar classification',()=>{
+ const map=MAP_PRESETS.standard,body=newTerrainZone('black-hole',[],map),g={id:'g',type:'gravity',bodyId:body.id,strength:3,hexes:[{q:3,r:4}]};
+ const h=battlefieldSettings('normal-space','standard',[body,g]).terrainHazards;
+ assert.equal(terrainPhysicalObjects(h)[0].kind,'black-hole');assert.equal(terrainModelPlan(map,h).planets[0].model.id,BLACK_HOLE_MODEL.id);
+ assert.throws(()=>battlefieldSettings('normal-space','standard',[body,{...g,type:'atmosphere',thickness:1}]),/no planetary atmosphere/);
+});
+test('physical gravity source and black hole edge entry destroy without a survival roll',()=>{
+ const cell={q:3,r:4},body=newTerrainZone('black-hole',[],MAP_PRESETS.standard);
+ for(const hazard of [{id:'g',type:'gravity',physicalSource:true,source:cell,hexes:[cell],strength:2},{...body,hexes:[cell]}]){
+ const s={scenario:{terrainHazards:[hazard]},turn:1,phase:'movement',journal:[]},ship={id:'s',...cell,speed:2,private_state:{trial:{condition:{damage:{}},movement:{state:{remaining:2}}}}};
+ assert.ok(solidTerrainAt(s.scenario,cell));assert.ok(terrainBlockingHexes(s.scenario).some(p=>p.q===cell.q&&p.r===cell.r));
+ const result=resolveTerrainSurface(s,ship,()=>{throw Error('singularity cannot roll survival');});assert.equal(result.survival,0);assert.equal(ship.private_state.trial.condition.damage.shipDestroyed,true);assert.equal(ship.private_state.trial.movement.state.remaining,0);
+ }
+});

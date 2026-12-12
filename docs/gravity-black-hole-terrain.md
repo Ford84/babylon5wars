@@ -1,0 +1,9 @@
+# Gravity well and black hole terrain
+
+Gravity streams are independent of stellar objects. One GPU-instanced batch, board cap 1800, eight world units of depth, strength-dependent speed and intensity, persistent Show Gravity Flow toggle. The visual plan shares the server gravity target and legal neighbour logic; ambiguous paths show legal alternatives without ship information. Streams recycle within each affected hex. Pull strength and timing are unchanged.
+
+Black Hole uses the edge planet placement controls, separate asset registration, and stellar (not destructible planet) Planet-Cracker classification. Event-horizon hexes destroy entrants without landing or survival rolls; physical point gravity sources have the same correction. Separately attached or independent gravity defines pull strength and coverage. No atmosphere can attach to a black hole.
+
+Theia Prime F - The Black Hole, ADITYA 3D, CC BY 4.0: prepared gzip GLB preserves original disc geometry, texture, emissive properties and all 38 channels of its 24-second animation. Legacy material conversion and 1:5 particle sampling reduce 150,000 points to 30,000. Binary transfer pending to public/models/terrain/black-hole.glb.gz (5,024,350 bytes, SHA256 39ba2e9c20e1e3a57ffa21e0e0ddbe6a15b0353324b1ae7e9415760e0209099e). Animated procedural fallback remains available; real asset loading not yet verified. Horizon Object_5 is the scale reference rather than disc extent; the disc is not an extra collision region. Attribution and modifications are in black-hole.json.
+
+Separate post-processing settings were mentioned but not available in conversation files or GLB extras. No guessed bloom or exposure settings are imposed. A future isolated render profile should preserve ship/grid colours. Unit tests cover directions, toggle, lifecycle, fallback and synthetic asset swapping; real WebGL appearance/performance require testing. Stacked on PR #326 via PR #330.
