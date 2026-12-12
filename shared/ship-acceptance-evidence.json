@@ -3007,6 +3007,90 @@
         "schematic": "99544be0d3c69eccd885bc16a60bb75adcfef6eff76f833d3bf54b1d8d663f2f",
         "editable": "5b05c4cbab7611e861679fb4ccd97b82fd304b14c9108dd9748017810dc8bdea"
       }
+    },
+    "centauri-armus-v2-2e-s8": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-armus-v2-2e-s8",
+      "dataRevision": 1,
+      "sourceSha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+      "sourceReview": "Independent source and artwork inspection of the original PDF, candidate data, final static and live Chromium renders (run 49016510770, artifact 16633968800). Every active cell border checked at 2x on both renderings; actual bundled custom fonts confirmed. Original Armus retains eight 15-cell cargo holds, three projectors, and three 11-cell cargo shuttles. Removed inactive Capit conversion panel only. No 3D model reviewed; use tactical token.",
+      "recordSha256": "60cb4bf2ff17e42f5ff9cba3364107b0506c150a66fd6ee7388e8e45977ab6f8",
+      "assets": {
+        "schematic": "969905998ddf5bf6d69f1631d4ecbd73ade7b6238e21c7c0f352157ba3499101",
+        "editable": "f7fd5bf7973fc52a8c7a881c75d744c653b64fc9d78d1d7f791b3c7c69aeb79a"
+      }
+    },
+    "centauri-asturias-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-asturias-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "sourceReview": "Independent source and artwork inspection of the original PDF, candidate data, final static and live Chromium renders (run 49016510770, artifact 16633968800). Every active cell border checked at 2x on both renderings; actual bundled custom fonts confirmed. 1985 original seven projectors, sensor 5, armour 3 aft structure and main thrust; 30 fighters and three shuttles. No 3D model reviewed; use tactical token.",
+      "recordSha256": "697fbba67ba8c5347244b7214df0d473b4bd547925bdf0401f13449fd99be3cb",
+      "assets": {
+        "schematic": "5bf5f3d307e0d3e766a824ff0408b2478a4e1e4e02945809d58752de40ad118e",
+        "editable": "a9b6af2a7617f54f121ee077f414ea6660202cdc0d39c2ad77729a89a5a75b7e"
+      }
+    },
+    "centauri-asturias-v1-2e-v6-2005": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-asturias-v1-2e-v6-2005",
+      "dataRevision": 1,
+      "sourceSha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "sourceReview": "Independent source and artwork inspection of the original PDF, candidate data, final static and live Chromium renders (run 49016510770, artifact 16633968800). Every active cell border checked at 2x on both renderings; actual bundled custom fonts confirmed. 2005 refit replaces mounts 1–3 with beams, sensor 6 and aft/main thrust armour 4. Remaining four projectors and craft capacity unchanged. No 3D model reviewed; use tactical token.",
+      "recordSha256": "9a4ecc873649c1231e50aa659b7a2361240ee6a545feff2d76ff9cd4c5dd9d37",
+      "assets": {
+        "schematic": "1c9b3e7847936e7d8cbb4293ebbae0194f5bbe393835f85d505c4e6d13a45397",
+        "editable": "1ef12fd84cc594e01e733f19f69bdb191ac6a0c7f06929ab26b2e20f47d7d366"
+      }
+    },
+    "centauri-asturias-v1-2e-v6-2012": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-asturias-v1-2e-v6-2012",
+      "dataRevision": 1,
+      "sourceSha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "sourceReview": "Independent source and artwork inspection of the original PDF, candidate data, final static and live Chromium renders (run 49016510770, artifact 16633968800). Every active cell border checked at 2x on both renderings; actual bundled custom fonts confirmed. Cumulative 2012 refit: mounts 4/5 beam armour 3, original 6/7 each replaced by two beams numbered 6–9 with source sectors. Nine beams, sensor 6, aft/main thrust armour 4. No 3D model reviewed; use tactical token.",
+      "recordSha256": "a6fc9aa5bf4bc83eff3a4619efa223605c4b4991bd28af71fae145398403f8f0",
+      "assets": {
+        "schematic": "ca525b4511ce7c599a5baba75770e0c474f90e4a55f3a70e0427b7696bd8b5be",
+        "editable": "425e99fd6d76feeca411962634062034d781350f0728a94f8ce02908a8f71a17"
+      }
+    },
+    "centauri-capit-v2-2e-s8": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-capit-v2-2e-s8",
+      "dataRevision": 1,
+      "sourceSha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+      "sourceReview": "Independent source and artwork inspection of the original PDF, candidate data, final static and live Chromium renders (run 49016510770, artifact 16633968800). Every active cell border checked at 2x on both renderings; actual bundled custom fonts confirmed. Capit conversion removes G/H, replaces three projectors with beams, installs rotated unscaled 12-cell armour-4 power-3 jump engine in removed cargo space; delay 40. Checked symbol and all relocated borders. No 3D model reviewed; use tactical token.",
+      "recordSha256": "990d3ff40abc872c4500fe685c53de04eb05134889f13f77e806851f30365d91",
+      "assets": {
+        "schematic": "e71cad4c7cdb02b17ba03fda81d60ee9dd85010d36354806842b801cd7f4342c",
+        "editable": "fcef132158ab188633828c3bac4574ace4edc5f58e4306b8d0dac90fdfc717f1"
+      }
+    },
+    "centauri-light-transport-armed-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-light-transport-armed-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+      "sourceReview": "Independent source and artwork inspection of the original PDF, candidate data, final static and live Chromium renders (run 49016510770, artifact 16633968800). Every active cell border checked at 2x on both renderings; actual bundled custom fonts confirmed. One printed armed transport, 18 cargo cells, control rating 2, one six-cell Twin Array with original 240-degree sector; 49 active cells, atmospheric. No 3D model reviewed; use tactical token.",
+      "recordSha256": "82f2cfd6b552588449672d68622518fd07eb9ff478b6a1f28c6ffad6bce68930",
+      "assets": {
+        "schematic": "befbc4f2173659b6f8b7cd0feb37726a178bb6842af5bf9a9c8d484c0e7d5901",
+        "editable": "5244d67d55c8ce3a791e091f3736616d53fee24e8db96f78ec08cb2aca64546a"
+      }
+    },
+    "centauri-light-transport-v1-2e-rp2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-light-transport-v1-2e-rp2",
+      "dataRevision": 1,
+      "sourceSha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+      "sourceReview": "Independent source and artwork inspection of the original PDF, candidate data, final static and live Chromium renders (run 49016510770, artifact 16633968800). Every active cell border checked at 2x on both renderings; actual bundled custom fonts confirmed. One printed unarmed transport, 20 cargo cells, control rating 1, no weapons; 45 active cells, atmospheric. Multiple original diagrams are duplicate craft copies, not extra systems. No 3D model reviewed; use tactical token.",
+      "recordSha256": "88159d51f6edb8eeaf75de2663f4dc69a5a29947d429b77747d5f83e59c5576e",
+      "assets": {
+        "schematic": "74d80153c2b8140921a18a447d8f4c6b92c6e0e4442b5f8d48e6340c50c087dd",
+        "editable": "bc419d673008a79ec75d23d53157fda153b549e63e5fa2326aba3d8f4f4614ba"
+      }
     }
   }
 }
