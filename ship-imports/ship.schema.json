@@ -389,6 +389,67 @@
       "minLength": 1,
       "description": "Printed deployment restriction"
     },
+    "primordialUpgrade": {
+      "type": "object",
+      "description": "Exact derived Primordial upgrade under Wars of the Ancients pp57–58; reviewed source predicate required",
+      "properties": {
+        "baseHullId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "basePoints": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "upgradePoints": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weaponUpgrades": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "mountId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "enum": [
+                  "light-molecular-slicer-beam",
+                  "molecular-slicer-beam"
+                ]
+              },
+              "to": {
+                "enum": [
+                  "molecular-slicer-beam",
+                  "heavy-molecular-slicer-beam"
+                ]
+              }
+            },
+            "required": [
+              "mountId",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "baseHullId",
+        "basePoints",
+        "upgradePoints",
+        "source",
+        "weaponUpgrades"
+      ],
+      "additionalProperties": false
+    },
     "historicalRefitOf": {
       "type": "string",
       "minLength": 1,
@@ -1111,6 +1172,9 @@
             "additionalProperties": false
           },
           "minItems": 1
+        },
+        "primordial": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -1394,6 +1458,46 @@
           "type": "string",
           "minLength": 1,
           "description": "Arc evidence"
+        },
+        "additionalSectors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "verified": {
+                "const": true
+              },
+              "start": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 359
+              },
+              "end": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 359
+              },
+              "coverageDegrees": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 359
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "verified",
+              "start",
+              "end",
+              "coverageDegrees"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Independent source-reviewed non-overlapping firing sector."
         }
       },
       "required": [

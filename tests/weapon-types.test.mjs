@@ -10,7 +10,7 @@ test('all ten types are recognised and immutable',()=>{
 });
 test('existing catalogue armour metadata is unchanged',()=>{
  for(const w of Object.values(WEAPON_CATALOG)){
-  const expected=w.class==='Plasma'?'half':w.class==='Matter'||['light-molecular-slicer-beam','molecular-slicer-beam'].includes(w.id)?'ignore':'normal';
+  const expected=w.class==='Plasma'?'half':w.class==='Matter'||['light-molecular-slicer-beam','molecular-slicer-beam','heavy-molecular-slicer-beam'].includes(w.id)?'ignore':'normal';
   assert.equal(w.behaviour.armourMode,expected,w.id);
   assert.equal(weaponTypeForRecord(w).armourMode,expected,w.id);
  }
@@ -30,7 +30,7 @@ test('type metadata distinguishes armour, overkill and interception',()=>{
 test('all existing ship cards retain interception and overkill eligibility',()=>{
  for(const w of Object.values(WEAPON_CATALOG).filter(w=>w.firingOptions)){
   const t=weaponTypeForRecord(w);
-  assert.equal(t.interceptable,w.class!=='Laser'&&!['gravity-net','light-molecular-slicer-beam','molecular-slicer-beam'].includes(w.id),w.id);
+  assert.equal(t.interceptable,w.class!=='Laser'&&!['gravity-net','light-molecular-slicer-beam','molecular-slicer-beam','heavy-molecular-slicer-beam'].includes(w.id),w.id);
   assert.equal(t.overkill==='discard',w.class==='Matter',w.id);
  }
 });

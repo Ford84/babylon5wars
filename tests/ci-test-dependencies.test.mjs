@@ -31,7 +31,7 @@ test('Shadow hull imports and size catalogue changes require only the focused si
 test('rules changes select targeted dependency tests even when test filenames differ',()=>{
  const p=path=>domainTestPlan([path]);
  assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents','first-one-environment-completion','hyperspace-scenario-setup','map-environment','planet-killer-stage5','terrain-editor','terrain-hazards','terrain-models','terrain-stage3'));
- assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('weapon-targeting','fire-orders','guided-combat'));
+ assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('weapon-targeting','fire-orders','guided-combat','shadow-primordial-battle-cruiser-stage6'));
  assert.deepEqual(p('shared/weapon-resolution.mjs').tests,files('weapon-resolution','weapon-targeting','fire-orders','guided-combat'));
  assert.deepEqual(p('shared/terrain-hazards.mjs').tests,files('terrain-hazards','hyperspace-currents','map-environment','movement-rules','first-one-environment','first-one-environment-completion','advanced-defences','battle-scenarios','guided-combat','ballistic-integration','fighter-ew','advanced-movement-integration','terrain-editor','terrain-models','terrain-stage3','hyperspace-scenario-setup','planet-killer-stage5'));
  assert.ok(p('shared/advanced-armour.mjs').tests.includes('tests/first-one-armour-completion.test.mjs'));

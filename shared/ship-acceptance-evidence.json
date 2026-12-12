@@ -3091,6 +3091,66 @@
         "schematic": "74d80153c2b8140921a18a447d8f4c6b92c6e0e4442b5f8d48e6340c50c087dd",
         "editable": "bc419d673008a79ec75d23d53157fda153b549e63e5fa2326aba3d8f4f4614ba"
       }
+    },
+    "shadow-battle-cruiser-v1-2e-wa": {
+      "approvalMode": "source-reviewed",
+      "hullId": "shadow-battle-cruiser-v1-2e-wa",
+      "dataRevision": 1,
+      "sourceSha256": "da3fd6e96157a08b18e1712ca15e34c6d7a2ab40b88ea9306355842896f1e4aa",
+      "sourceReview": "Reviewed original Wars of the Ancients Shadow Battle Cruiser PDF page 1, Version 1: 2E/WA, against the extracted source layout, ship JSON, and rendered reconstructed schematic. Confirmed 408 physical damage cells, 28 systems and 28 tendril records, printed values, hit chart, mount IDs, separate forward and aft Heavy Molecular Slicer sectors, paired Vortex arcs, fighter capacity and native Primordial cost. Restored six identified font families and 2088 positioned glyphs; replaced 23 tab placeholders with blanks. Applied WotA pp57-59 Heavy Slicer and Primordial rules: one-turn ordinary piercing per text, three-turn standard piercing, pain divisor 20, one penetrating point ignored once (interpretation); no additional Primordial upgrade. Vortex threshold policy retained (20 rule/24 printed override). Verified model reuse and existing scale.",
+      "recordSha256": "759bf925c79604eaa98b30ad95bf57e8a7995bc96964fa232ce040d405cf51db",
+      "assets": {
+        "schematic": "c485bc050aa922633192c5be76ee6ce8bf3b9bd030e65252f4b229a0c8ea055f",
+        "editable": "7f3bdb32acab355371782264423cb32efd09f1485afc4308c36b4ed2ae58c324"
+      }
+    },
+    "shadow-patrol-cruiser-v1-2e-wa-primordial": {
+      "approvalMode": "source-reviewed",
+      "hullId": "shadow-patrol-cruiser-v1-2e-wa-primordial",
+      "dataRevision": 1,
+      "sourceSha256": "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1",
+      "sourceReview": "Reviewed the original Wars of the Ancients Shadow Patrol Cruiser PDF page 1 (Version 1: 2E/WA), locally verified SHA-256, original source vector geometry and both reconstructed browser renders (CI run 49020049910, commit 618f1e7; Chrome and WebKit). Compared printed CP, initiative, movement, defence, system and hit-chart data; retained 180 physical cells, 1 numbered mounts, 12 tendrils and original arcs. Applied Wars of the Ancients printed pp57–58: +20% cost, +1 initiative, one-tier slicer replacements and Primordial pilot/pain rules. Project-owner upgrade-power rule: reactor output increases by the replacement weapon demand, retaining the parent SCS extra power; explicit published shortages take precedence. Prior visual review was of the preceding revision; updated power line retains the original source glyph positions and requires the new consolidated gate. Retain original physical slicer outline, with corrected weapon legend, hit-chart labels and upgraded card. Original unembedded six font families restored to live and outlined assets; visually compared full static and visible live captures, browser validated all damage cells, positioned text and custom fonts. Existing model association retained. Ordinary importer preflight passed in that CI run; source review does not certify a registered battle.",
+      "recordSha256": "a5a4f3929882b33d5cddc33ab867aafa2885ca026e7e577982d66caffab81da2",
+      "assets": {
+        "schematic": "cf2e94d9ab8f668e257c566aa7860ae7b63f9e1ca7a7f215e025ddc6be2b49ed",
+        "editable": "b455e69136d3f0c4a879afefbebcf6a02ae32f520d69544e9aa9523ae6519809"
+      }
+    },
+    "shadow-cruiser-v2-2e-sf-primordial": {
+      "approvalMode": "source-reviewed",
+      "hullId": "shadow-cruiser-v2-2e-sf-primordial",
+      "dataRevision": 1,
+      "sourceSha256": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343",
+      "sourceReview": "Reviewed the original Ships of the Fleet Shadow Cruiser PDF page 1 (Version 2: 2E/SF), locally verified SHA-256, original source vector geometry and both reconstructed browser renders (CI run 49020049910, commit 618f1e7; Chrome and WebKit). Compared printed CP, initiative, movement, defence, system and hit-chart data; retained 233 physical cells, 2 numbered mounts, 20 tendrils and original arcs. Applied Wars of the Ancients printed pp57–58: +20% cost, +1 initiative, one-tier slicer replacements and Primordial pilot/pain rules. Project-owner upgrade-power rule: reactor output increases by the replacement weapon demand, retaining the parent SCS extra power; explicit published shortages take precedence. Prior visual review was of the preceding revision; updated power line retains the original source glyph positions and requires the new consolidated gate. Retain original physical slicer outline, with corrected weapon legend, hit-chart labels and upgraded card. Original unembedded six font families restored to live and outlined assets; visually compared full static and visible live captures, browser validated all damage cells, positioned text and custom fonts. Existing model association retained. Ordinary importer preflight passed in that CI run; source review does not certify a registered battle.",
+      "recordSha256": "4da4e1c0d39a82798bc947e8bc991cb99e8eb013169929d902af15958db968b5",
+      "assets": {
+        "schematic": "ab45ccf3f6d282cf3a7a47e2ea5a5c049c674db9ff6c2803385e6f90ba6d2b61",
+        "editable": "4adf9c9d37cbfdbfd1325b7dfb92d762ba0a1784ec21c68330527065ae8bab64"
+      }
+    },
+    "shadow-carrier-v2-2e-sf-primordial": {
+      "approvalMode": "source-reviewed",
+      "hullId": "shadow-carrier-v2-2e-sf-primordial",
+      "dataRevision": 1,
+      "sourceSha256": "effee1a87b508d023417c32ddd192ef3f2848d17f9a772f70f8657cb396d811d",
+      "sourceReview": "Reviewed the original Ships of the Fleet Shadow Carrier PDF page 1 (Version 2: 2E/SF), locally verified SHA-256, original source vector geometry and both reconstructed browser renders (CI run 49020049910, commit 618f1e7; Chrome and WebKit). Compared printed CP, initiative, movement, defence, system and hit-chart data; retained 256 physical cells, 1 numbered mounts, 20 tendrils and original arcs. Applied Wars of the Ancients printed pp57–58: +20% cost, +1 initiative, one-tier slicer replacements and Primordial pilot/pain rules. Project-owner upgrade-power rule: reactor output increases by the replacement weapon demand, retaining the parent SCS extra power; explicit published shortages take precedence. Prior visual review was of the preceding revision; updated power line retains the original source glyph positions and requires the new consolidated gate. Retain original physical slicer outline, with corrected weapon legend, hit-chart labels and upgraded card. Original unembedded six font families restored to live and outlined assets; visually compared full static and visible live captures, browser validated all damage cells, positioned text and custom fonts. Existing model association retained. Ordinary importer preflight passed in that CI run; source review does not certify a registered battle.",
+      "recordSha256": "b5c125fe09a40a7f42daf757da4abee5d628d3ce9400100e25a2fc00fd875c54",
+      "assets": {
+        "schematic": "361b3c2d2a70435756705a7051832aeeb8a71b19db1c34f8043d5b494bf9c8d1",
+        "editable": "251d4a73cfbf984aa734e02cb46cb0d2dc83a0f87b2cd81952aa580ae465c037"
+      }
+    },
+    "shadow-dreadnought-v2-2e-sf-primordial": {
+      "approvalMode": "source-reviewed",
+      "hullId": "shadow-dreadnought-v2-2e-sf-primordial",
+      "dataRevision": 1,
+      "sourceSha256": "252a36456329dcd7f3d5167ac31c8c1df47bd4a0bfb044581a03e0e2b3d98afa",
+      "sourceReview": "Reviewed the original Ships of the Fleet Shadow Dreadnought PDF page 1 (Version 2: 2E/SF), locally verified SHA-256, original source vector geometry and both reconstructed browser renders (CI run 49020049910, commit 618f1e7; Chrome and WebKit). Compared printed CP, initiative, movement, defence, system and hit-chart data; retained 343 physical cells, 4 numbered mounts, 20 tendrils and original arcs. Applied Wars of the Ancients printed pp57–58: +20% cost, +1 initiative, one-tier slicer replacements and Primordial pilot/pain rules. Project-owner upgrade-power rule: reactor output increases by the replacement weapon demand, retaining the parent SCS extra power; explicit published shortages take precedence. Prior visual review was of the preceding revision; updated power line retains the original source glyph positions and requires the new consolidated gate. Retain original physical slicer outline, with corrected weapon legend, hit-chart labels and upgraded card. Original unembedded six font families restored to live and outlined assets; visually compared full static and visible live captures, browser validated all damage cells, positioned text and custom fonts. Existing model association retained. Ordinary importer preflight passed in that CI run; source review does not certify a registered battle.",
+      "recordSha256": "db13c100ab2642fe871f3c3ff1b20b5c1f35e98bafe78bce8aef54c9f8ba82ad",
+      "assets": {
+        "schematic": "f57024bf89ce15daec3fae4e75e45066a8c1bff6643516d7bd82a117f4d67b51",
+        "editable": "ea946a912a1d681223376ca812aaeec9f179beb9e732f3e0c9190d696cdc87b7"
+      }
     }
   }
 }
