@@ -16,10 +16,12 @@ test('individual definition modules have unique IDs and preserve catalogue data'
 });
 test('all imported hulls resolve weapon installations at runtime without stored stats',()=>{
  for(const [i,h] of IMPORTED_SHIP_SOURCES.entries())for(const [j,w] of h.weapons.entries()){
-  assert.deepEqual(Object.keys(w).sort(),['id','mounts']);assert.deepEqual(IMPORTED_SHIPS[i].weapons[j],{...weaponRecord(w.id),mounts:w.mounts});
+  const installation=w.technologyOrigin===undefined?{}:{technologyOrigin:w.technologyOrigin};
+  assert.deepEqual(Object.keys(w).sort(),w.technologyOrigin===undefined?['id','mounts']:['id','mounts','technologyOrigin']);assert.deepEqual(IMPORTED_SHIPS[i].weapons[j],{...weaponRecord(w.id),mounts:w.mounts,...installation});
  }
- const generated=serializeImportedShipIndex(IMPORTED_SHIP_MODULE_PATHS);assert.ok(generated.includes('shipWeapon(w.id,w.mounts)'));assert.ok(!generated.includes('"damageDice"'));
- for(const hull of IMPORTED_SHIPS){const module=serializeImportedShipRecord(hull);assert.ok(module.files.every(f=>!f.content.includes('"damageDice"')),hull.id);}
+ const generated=serializeImportedShipIndex(IMPORTED_SHIP_MODULE_PATHS);assert.ok(generated.includes('shipWeapon(w.id,w.mounts,w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{})'));assert.ok(!generated.includes('"damageDice"'));
+ for(const hull of IMPORTED_SHIPS){const module=serializeImportedShipRecord(hull);assert.ok(module.files.every(f=>!f.content.includes('"damageDice"')),hull.id);if(hull.weapons.some(w=>w.technologyOrigin==='first-one'))assert.ok(module.files[0].content.includes('"technologyOrigin":"first-one"'),hull.id);}
+ const patrol=IMPORTED_SHIP_SOURCES.find(h=>h.id==='shadow-patrol-cruiser-v1-2e-wa');assert.equal(patrol.weapons[0].technologyOrigin,'first-one');
 });
 test('ballistic and armed shuttle projections use the same weapon statistics',()=>{
  const torpedo=weaponRecord('ballistic-torpedo');for(const key of ['capacity','powerRequired','maximumLaunchRange','maximumTravelRange','fireControl','damageDice'])assert.deepEqual(BALLISTIC_TORPEDO[key],torpedo[key]);
