@@ -3211,6 +3211,42 @@
         "schematic": "30e9d0f692985690a7db80cd019863c25010ecf8b7fcc717ef0ea877c05f60a1",
         "editable": "69b5b2aa06864dcae21005770fdadc13c727cd4956dcca8caeaf7cf3baab4529"
       }
+    },
+    "centauri-centaurum-upgraded-v1-2e-s5": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-centaurum-upgraded-v1-2e-s5",
+      "dataRevision": 1,
+      "sourceSha256": "9c9c548e623910972d0f67e03016c118a3f6ed69f3dd6d459fe51f3d351f3b16",
+      "sourceReview": "Original Showdowns-5/centauri centaurum upgraded.pdf p1 reopened with exact SHA256; visually compared source PDF numbered group overlay to the full reconstructed control sheet. Verified all 684 individual source rectangles exactly, 36 physical systems, printed armour, ratings, weapon types, 17 numbered shaded sectors and measured vector endpoints, hit charts, and ordinary shuttle tracks. Chromium run 49034200005 artifact 16642725338 verified both renders, all original five font identities and all cell borders; both SVG hashes match. Optine speed-3 cost 3 and Talvan sensors 11–12 are documented editorial corrections, not published errata; Talvan printed hangar 1 retained. Source printed traits use the tested unreliable-system and existing ablated armour/vulnerability modules. Model deferred.",
+      "recordSha256": "b5445fcf5ce9204e787a395da0f6de93a028cda7e935cc689e6c9a91348f008b",
+      "assets": {
+        "schematic": "f9a6bfb28b37ba337e8f56471c694b5f10d60fa1606e6cee989af5949aa11400",
+        "editable": "28e71f073c335a9232c9f35cbe8031a3f0af141f534ed3f78dd8b0e6f2ab459f"
+      }
+    },
+    "centauri-optine-upgraded-v1-2e-s5": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-optine-upgraded-v1-2e-s5",
+      "dataRevision": 1,
+      "sourceSha256": "2515fdc70a5eb025c8267ea0d18be15e71e44e1e6ad58a064718c25d700dc419",
+      "sourceReview": "Original Showdowns-5/centauri optine (upgraded).pdf p1 reopened with exact SHA256; visually compared source PDF numbered group overlay to the full reconstructed control sheet. Verified all 495 individual source rectangles exactly, 29 physical systems, printed armour, ratings, weapon types, 11 numbered shaded sectors and measured vector endpoints, hit charts, and ordinary shuttle tracks. Chromium run 49034200005 artifact 16642725338 verified both renders, all original five font identities and all cell borders; both SVG hashes match. Optine speed-3 cost 3 and Talvan sensors 11–12 are documented editorial corrections, not published errata; Talvan printed hangar 1 retained. Source printed traits use the tested unreliable-system and existing ablated armour/vulnerability modules. Model deferred.",
+      "recordSha256": "ac0c6ab7efcb1d0d0347a0ec203ee84d8bc71c8e03e0400e32e4ac993cb06016",
+      "assets": {
+        "schematic": "08695290b1521ff3791a76b843276a6de8e0f3eb375251e49f4dc93dd67fea5f",
+        "editable": "b82ad0fa49ef1d45d33107a3df5d7adc88f35e0a8110ee709c796861bbc916e5"
+      }
+    },
+    "centauri-talvan-upgraded-v1-2e-s5": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-talvan-upgraded-v1-2e-s5",
+      "dataRevision": 1,
+      "sourceSha256": "af21659b6840007c25731af11310ffb1c85b63fc47322a3745a532672fa762f7",
+      "sourceReview": "Original Showdowns-5/centauri talvan upgraded.pdf p1 reopened with exact SHA256; visually compared source PDF numbered group overlay to the full reconstructed control sheet. Verified all 485 individual source rectangles exactly, 25 physical systems, printed armour, ratings, weapon types, 8 numbered shaded sectors and measured vector endpoints, hit charts, and ordinary shuttle tracks. Chromium run 49034200005 artifact 16642725338 verified both renders, all original five font identities and all cell borders; both SVG hashes match. Optine speed-3 cost 3 and Talvan sensors 11–12 are documented editorial corrections, not published errata; Talvan printed hangar 1 retained. Source printed traits use the tested unreliable-system and existing ablated armour/vulnerability modules. Model deferred.",
+      "recordSha256": "4170ac9f3f198360790b482f18101ea3da208dcc534ded1e3bdab7add3777c79",
+      "assets": {
+        "schematic": "613488d62422b562809cc40c7f75f102a317d944670a7985d3920c61d3351138",
+        "editable": "a0d8b3359f026ed3051361fc93dfe2408976316b9adf9d8de3b5452f70a7cd50"
+      }
     }
   }
 }
