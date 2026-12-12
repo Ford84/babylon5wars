@@ -8,18 +8,20 @@ export function createWeaponAnimator(scene,render,xy){
   objects=volley.effects.map(effect=>{
    const group=new THREE.Group(),geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));
    const line=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:effect.colour,depthTest:false}));
-   const head=new THREE.Mesh(new THREE.SphereGeometry(effect.effect==='plasma'?.8:.45,8,6),new THREE.MeshBasicMaterial({color:effect.colour,depthTest:false}));
+   const rock=['meteor','meteor-fragment'].includes(effect.effect);
+   const head=new THREE.Mesh(rock?new THREE.IcosahedronGeometry(effect.effect==='meteor-fragment'?.55:1,0):new THREE.SphereGeometry(effect.effect==='plasma'?.8:.45,8,6),new THREE.MeshBasicMaterial({color:effect.colour,depthTest:false}));
+   if(rock){const a=head.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=.82+.14*Math.sin(x*14+y*11+z*19);a.setXYZ(i,x*k,y*k,z*k);}head.geometry.computeVertexNormals();}
    const impact=new THREE.Mesh(new THREE.RingGeometry(.7,1.1,24),new THREE.MeshBasicMaterial({color:effect.colour,transparent:true,side:THREE.DoubleSide,depthTest:false}));impact.rotation.x=-Math.PI/2;
    let beam=null,core=null;if(effect.effect==='planet-cracker'){beam=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,1,12),new THREE.MeshBasicMaterial({color:0xff963d,transparent:true,depthTest:false,depthWrite:false}));core=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,1,12),new THREE.MeshBasicMaterial({color:0xfff0a1,transparent:true,depthTest:false,depthWrite:false}));beam.renderOrder=21;core.renderOrder=22;group.add(beam,core);}
-   group.add(line,head,impact);group.renderOrder=20;scene.add(group);return {effect,group,line,head,impact,beam,core};
+   group.add(line,head,impact);group.renderOrder=20;scene.add(group);return {effect,group,line,head,impact,beam,core,rock};
   });
   const tick=()=>{
    const elapsed=performance.now()-volley.startedAt;
    for(const o of objects){const e=o.effect,s=sampleWeaponEffect(e,elapsed),a=xy(e.from.q,e.from.r),b=xy(e.to.q,e.to.r);o.group.visible=s.visible;if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){s.t=1;s.tail=0;}
     const head={x:a.x+(b.x-a.x)*s.t,z:a.z+(b.z-a.z)*s.t},tailT=e.effect==='beam'?0:s.tail,tail={x:a.x+(b.x-a.x)*tailT,z:a.z+(b.z-a.z)*tailT};
     if(o.beam){const direction=new THREE.Vector3(head.x-a.x,0,head.z-a.z),length=direction.length();for(const mesh of [o.beam,o.core]){mesh.visible=length>0;mesh.position.set((a.x+head.x)/2,4,(a.z+head.z)/2);mesh.scale.y=Math.max(.001,length);if(length>0)mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());mesh.material.opacity=s.beamOpacity*(mesh===o.beam?.45:1);}o.line.visible=o.head.visible=o.impact.visible=false;continue;}
-    o.line.geometry.attributes.position.array.set([tail.x,4,tail.z,head.x,4,head.z]);o.line.geometry.attributes.position.needsUpdate=true;o.line.geometry.computeBoundingSphere();o.line.visible=s.t<1;
-    o.head.position.set(head.x,4,head.z);o.head.visible=s.t<1;o.impact.position.set(b.x,4,b.z);o.impact.visible=s.impact>0;o.impact.scale.setScalar(1+(1-s.impact)*5);o.impact.material.opacity=s.impact;
+    o.line.geometry.attributes.position.array.set([tail.x,4,tail.z,head.x,4,head.z]);o.line.geometry.attributes.position.needsUpdate=true;o.line.geometry.computeBoundingSphere();o.line.visible=s.t<1&&!o.rock;
+    o.head.position.set(head.x,4,head.z);if(o.rock)o.head.rotation.set(s.t*4,s.t*5,s.t*2);o.head.visible=s.t<1;o.impact.position.set(b.x,4,b.z);o.impact.visible=s.impact>0;o.impact.scale.setScalar(1+(1-s.impact)*5);o.impact.material.opacity=s.impact;
    }
    render();if(elapsed<weaponPlaybackDuration(volley.effects))frame=requestAnimationFrame(tick);else{clear();render();}
   };tick();
