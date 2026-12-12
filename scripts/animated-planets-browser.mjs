@@ -40,6 +40,13 @@ try{
   console.log('PASS '+model.id+' '+assetUrl+' animation cycle '+animation.periodSeconds+'s (source '+animation.sourceDurationSeconds+'s, scale '+animation.timeScale+')');
   await page.screenshot({path:dir+'/'+model.id+'.png',timeout:120000});
  }
+ stage='8K split Earth';await planet.selectOption('planet-continental');await quality.selectOption('ultra');
+ const surface='/models/terrain/high/earth_surface_8k.glb',atmosphere='/models/terrain/high/earth_atmosphere_8k.glb';
+ await page.waitForFunction(({surface,atmosphere})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainUltraPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===surface&&a.layers?.includes(atmosphere));},{surface,atmosphere},{timeout:120000});
+ assert.ok(requests.includes(surface)&&requests.includes(atmosphere));
+ assert.equal((await data()).terrainPlanetFallbacks,'0');assert.equal((await data()).terrainModelsUnavailable,'0');
+ await page.screenshot({path:dir+'/earth-8k.png',timeout:120000});
+ results.push({id:'planet-continental',quality:'ultra',assetUrl:surface,atmosphereUrl:atmosphere,...JSON.parse((await data()).terrainPlanetAnimations)[0]});
  stage='standard quality';await quality.selectOption('standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
  assert.equal((await data()).terrainHighPlanetsLoaded,'0');
