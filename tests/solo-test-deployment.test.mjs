@@ -6,7 +6,7 @@ import {MAP_PRESETS} from '../shared/battle-setup.mjs';
 import {validateFleet,MAX_BATTLE_SHIPS} from '../shared/fleet-setup.mjs';
 import {advanceHex} from '../shared/movement-rules.mjs';
 import {OUTPOST_ID,isShadowOutpost} from '../shared/shadow-outpost.mjs';
-import {getBuiltinShip} from '../shared/ship-catalog.mjs';
+import {getBuiltinShip,listBuiltinShips} from '../shared/ship-catalog.mjs';
 const members=[{user_id:'p1',role:'host'},{user_id:'p2',role:'passive'}];
 for(const preset of Object.keys(MAP_PRESETS))test('all ordinary solo-test hulls covered by legal inward-facing circular batches: '+preset,()=>{
  const batches=circularTestBatches(members),all=batches.flat().map(e=>e.catalogId);
@@ -34,6 +34,8 @@ test('Dargan remains excluded from solo deployments',()=>{assert.ok(!testShips()
 
 test('registered scenario-only Outpost is excluded from ordinary solo test fleets',()=>{
  const h=getBuiltinShip(OUTPOST_ID);assert.ok(h?.selectable&&h.automaticCombatReady&&isShadowOutpost(h));
+ assert.ok(listBuiltinShips().some(h=>h.id===OUTPOST_ID&&h.selectable&&h.automaticCombatReady));
+ assert.ok(testShips().every(h=>!isShadowOutpost(getBuiltinShip(h.id))));
  assert.ok(!testShips().some(h=>h.id===OUTPOST_ID));
  assert.ok(circularTestBatches(members).flat().every(e=>e.catalogId!==OUTPOST_ID));
  assert.ok(twoShipTestFleet(members,'standard').every(e=>e.catalogId!==OUTPOST_ID));

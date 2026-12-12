@@ -50,7 +50,15 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
   assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);
   assert.equal(double.mapSize,cruiser.mapSize);assert.equal(double.previewSize,cruiser.previewSize);
   assert.equal(showcaseFormation(double).length,1);
-  for(const m of models.filter(m=>m.faction==='Shadows')){assert.ok(m.visualSizeCategory,m.id);}
+  for(const m of models.filter(m=>m.faction==='Shadows')){
+   // The reviewed Outpost is a stationary installation, not a mobile hull.
+   // Its provisional category must not override its configured token extent.
+   if(m.id===OUTPOST_ID){
+    assert.equal(models,SHOWCASE_MODELS);assert.equal(m.format,'token');
+    assert.equal(visualSizeDecision(hullProfile(m.id)).size,STANDARD_VISUAL_SIZES.starbase);
+    assert.equal(m.visualSizeCategory,undefined);assert.equal(m.visualSizeSource,'installation');assert.equal(m.visualSizeNeedsReview,true);
+   }else assert.ok(m.visualSizeCategory,m.id);
+  }
  }
 });
 
