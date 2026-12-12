@@ -1,0 +1,34 @@
+name: Centauri Stage 1 archive transfer
+on:
+  push:
+    branches:
+      - centauri/stage1-source-transfer
+    paths:
+      - '.github/workflows/centauri-stage1-source-transfer.yml'
+permissions:
+  contents: read
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/centauri/stage1-source-transfer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Retrieve the two exact draft archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p transfer
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 150 'https://www.dropbox.com/scl/fi/temrxvi45csuw25d8749h/centauri-stage1-artwork-review.zip?rlkey=kw8grrky90bggc82et0eikyep&dl=1' -o transfer/centauri-stage1-artwork-review.zip
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 150 'https://www.dropbox.com/scl/fi/vb03bj2e3p5jsi46n5qho/centauri-stage1-source-preparation.zip?rlkey=0s775ihf4xae27f40r4lo6730&dl=1' -o transfer/centauri-stage1-source-preparation.zip
+          cd transfer
+          printf '%s\n' '853d0e790e1d693f551202d6967aa9a91d71c4d96f82f89c49512f5703baf274  centauri-stage1-artwork-review.zip' '76ba4941518804c0af141b73b2d4d6ce1595eace144f7c6065072b5dce62ca92  centauri-stage1-source-preparation.zip' > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          unzip -tq centauri-stage1-artwork-review.zip
+          unzip -tq centauri-stage1-source-preparation.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: centauri-stage1-draft-archives
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
