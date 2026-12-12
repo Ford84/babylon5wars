@@ -53,6 +53,16 @@ try{
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
  assert.equal((await data()).terrainAnimatedPlanets,'0');
  assert.deepEqual(JSON.parse((await data()).terrainPlanetAnimations),[]);
+ stage='textured asteroid fields';
+ for(const [button,hexes,count] of [['Add Asteroid Field',12,384],['Expand Asteroid Field',64,768]]){
+  await page.getByRole('button',{name:button}).click();
+  await page.waitForFunction(({hexes,count})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return Number(d?.terrainTexturedAsteroidHexes)===hexes&&Number(d?.terrainAsteroidInstances)===count;},{hexes,count},{timeout:120000});
+  const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainAsteroidBatches,'1');
+  assert.ok(requests.includes('/models/terrain/asteroid-rocks.glb.gz'));
+  await page.screenshot({path:dir+'/asteroids-'+hexes+'.png',timeout:120000});
+ }
+ await page.getByRole('button',{name:'Remove Asteroid Field'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainTexturedAsteroidHexes==='0'&&window.modelCacheStats().entries===0);
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
