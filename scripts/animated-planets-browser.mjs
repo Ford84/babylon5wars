@@ -127,6 +127,17 @@ try{
  await page.screenshot({path:dir+'/hyperspace-waveform-moved.png',timeout:120000});
  await page.getByRole('button',{name:'Hide Hyperspace Waveform'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainWaveformHexes==='0'&&window.modelCacheStats().entries===0);
+ stage='hyperspace whirlpool';await page.getByRole('button',{name:'Show Hyperspace Whirlpool'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainWhirlpoolDirection==='clockwise'&&Number(d.terrainWhirlpoolHexes)>0&&Number(d.terrainWhirlpoolStreams)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/hyperspace-whirlpool-clockwise.png',timeout:120000});
+ await page.getByRole('checkbox',{name:'Show Whirlpool Influence Boundaries'}).uncheck();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainWhirlpoolBoundariesVisible==='false');
+ await page.getByRole('button',{name:'Reverse Whirlpool'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainWhirlpoolDirection==='anticlockwise'&&d.terrainWhirlpoolBoundariesVisible==='false'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/hyperspace-whirlpool-anticlockwise.png',timeout:120000});
+ await page.getByRole('checkbox',{name:'Show Whirlpool Influence Boundaries'}).check();
+ await page.getByRole('button',{name:'Hide Hyperspace Whirlpool'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainWhirlpoolHexes==='0'&&window.modelCacheStats().entries===0);
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);

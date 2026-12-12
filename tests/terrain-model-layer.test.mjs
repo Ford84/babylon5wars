@@ -510,3 +510,60 @@ test('waveform renderer relocates on authoritative updates and releases resource
  const after=JSON.parse(f.host.dataset.terrainWaveformPlacement);assert.notEqual(root.getObjectByName('Hyperspace Waveforms'),obj);assert.ok(Math.abs(after[0].x-before[0].x-Math.sqrt(3)*24)<1e-8);assert.equal(after[0].z,before[0].z);
  f.layer.update([],'high',3,[{...w,hexes:[{q:100,r:10}]}]);assert.equal(f.host.dataset.terrainWaveformHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
 });
+
+import {whirlpoolModelPlan,WHIRLPOOL_PERIOD_SECONDS,WHIRLPOOL_STREAM_LIMIT,WHIRLPOOL_BANDS} from '../shared/terrain-hyperspace-whirlpool.mjs';
+import {createHyperspaceWhirlpoolObject} from '../src/hyperspace-whirlpool-object.js';
+import {whirlpoolRange,whirlpoolStep} from '../shared/hyperspace-hazards.mjs';
+const whirlpoolObject=(centre={q:9,r:15},clockwise=true)=>({id:'hyperspace:vortex',kind:'zone',hyperspaceKind:'whirlpool',centre,clockwise,hexes:[centre]});
+test('whirlpool uses public singularity and rotation, not label or hidden unit state',()=>{
+ const w={id:'vortex',centre:{q:9,r:15},clockwise:false},s={scenario:{hyperspaceWhirlpool:w},hyperspaceWhirlpoolState:{preTurn:1,postTurn:1}};
+ const [o]=hyperspaceMapObjects(s);assert.equal(o.hyperspaceKind,'whirlpool');assert.equal(o.clockwise,false);assert.deepEqual(o.centre,w.centre);assert.notEqual(o.centre,w.centre);assert.equal(o.preTurn,undefined);
+ assert.equal(hyperspaceMapObjects({scenario:s.scenario}).length,0);
+ assert.deepEqual(whirlpoolModelPlan(MAP_PRESETS.standard,[o]),whirlpoolModelPlan(MAP_PRESETS.standard,[{...o,label:'not a direction'}]));
+ assert.equal(whirlpoolModelPlan(MAP_PRESETS.standard,[whirlpoolObject({q:-1,r:0})]).centre,null);
+});
+test('whirlpool coverage is exact for all board shapes and all three range bands',()=>{
+ for(const map of Object.values(MAP_PRESETS)){
+  const centre=boardHexAt(map,Math.floor(map.columns/2),Math.floor(map.rows/2)),o=whirlpoolObject(centre),p=whirlpoolModelPlan(map,[o]),counts=[0,0,0];
+  const expected=[...boardHexes(map)].filter(c=>{const r=whirlpoolRange(c,o);if(r<1||r>50)return false;counts[r<=10?0:r<=30?1:2]++;return true;});
+  assert.equal(p.hexCount,expected.length);assert.deepEqual(p.bandCounts,counts);assert.deepEqual(p.cells.map(c=>({q:c.q,r:c.r})),expected);
+  assert.ok(p.cells.every(c=>c.range===whirlpoolRange(c,o)&&c.band===(c.range<=10?0:c.range<=30?1:2)));
+  assert.ok(p.streams.length<=WHIRLPOOL_STREAM_LIMIT);assert.ok(p.boundaries.every(b=>b.band>=0&&b.band<3&&Math.abs(Math.hypot(b.from[0]-b.to[0],b.from[2]-b.to[2])-12)<1e-8));
+  if(map.columns===80)assert.ok(counts.every(c=>c>0));
+ }
+ assert.deepEqual(WHIRLPOOL_BANDS,[10,30,50]);
+});
+test('whirlpool streams follow the exact tangential and inward rule steps in either rotation',()=>{
+ const map=MAP_PRESETS.standard;
+ for(const clockwise of [true,false]){
+  const o=whirlpoolObject({q:9,r:15},clockwise),p=whirlpoolModelPlan(map,[o]);
+  assert.deepEqual(p,whirlpoolModelPlan(map,[structuredClone(o)]));assert.ok(p.streams.some(s=>s.inward));assert.ok(p.streams.some(s=>!s.inward));
+  for(const s of p.streams){
+   const a=hexWorld(s.q,s.r),next=whirlpoolStep(s,o.centre,{clockwise,inward:s.inward}),b=hexWorld(next.q,next.r),len=Math.hypot(b.x-a.x,b.z-a.z);
+   assert.ok(len>0);assert.ok(Math.abs(s.dx-(b.x-a.x)/len)<1e-9);assert.ok(Math.abs(s.dz-(b.z-a.z)/len)<1e-9);assert.ok(Math.abs(s.y)<=6.5);
+   if(s.inward)assert.ok(whirlpoolRange(next,o)<s.range);
+  }
+ }
+ const clockwise=whirlpoolModelPlan(map,[whirlpoolObject()]),anti=whirlpoolModelPlan(map,[whirlpoolObject({q:9,r:15},false)]);
+ assert.deepEqual(clockwise.cells,anti.cells);assert.notDeepEqual(clockwise.streams,anti.streams);
+ assert.ok(clockwise.streams.filter(s=>s.band===0).every(s=>s.cycles===6&&s.intensity===.78));
+});
+test('whirlpool core, spiral field and streams share an exact loop, with optional range boundaries',()=>{
+ const p=whirlpoolModelPlan(MAP_PRESETS.standard,[whirlpoolObject()]),o=createHyperspaceWhirlpoolObject(p);
+ const ground=o.root.getObjectByName('Whirlpool Spiral Field'),ribbons=o.root.getObjectByName('Whirlpool Directional Streams'),core=o.root.getObjectByName('Whirlpool Singularity'),boundaries=o.root.getObjectByName('Whirlpool Influence Boundaries');
+ assert.equal(ground.geometry.instanceCount,p.cells.length);assert.equal(ribbons.geometry.instanceCount,p.streams.length);assert.equal(core.position.x,p.centre.x);assert.equal(core.position.z,p.centre.z);assert.equal(core.material.uniforms.uSpin.value,1);assert.equal(core.material.depthWrite,false);
+ assert.equal(boundaries.geometry.attributes.position.count,p.boundaries.length*2);o.setBoundariesVisible(false);assert.equal(boundaries.visible,false);o.setBoundariesVisible(true);assert.equal(boundaries.visible,true);
+ o.update(6);for(const mesh of [ground,ribbons,core])assert.equal(mesh.material.uniforms.uCycle.value,.25);o.update(WHIRLPOOL_PERIOD_SECONDS-6);assert.equal(ground.material.uniforms.uCycle.value,0);
+ let disposed=0;for(const child of o.root.children){child.geometry.addEventListener('dispose',()=>disposed++);child.material.addEventListener('dispose',()=>disposed++);}o.dispose();o.dispose();assert.equal(disposed,10);
+ const reversed=createHyperspaceWhirlpoolObject(whirlpoolModelPlan(MAP_PRESETS.standard,[whirlpoolObject({q:9,r:15},false)]));assert.equal(reversed.root.getObjectByName('Whirlpool Spiral Field').material.uniforms.uSpin.value,-1);assert.equal(reversed.root.getObjectByName('Whirlpool Singularity').material.uniforms.uSpin.value,-1);reversed.dispose();
+});
+test('whirlpool integrates with terrain scheduler and preserves boundary preference on rebuild',()=>{
+ const f=fixture(()=>{throw Error('whirlpool must not load assets');}),o=whirlpoolObject();
+ f.layer.update([],'high',1,[o]);const root=f.scene.children[0],first=root.getObjectByName('Hyperspace Whirlpool');
+ assert.ok(first);assert.equal(f.host.dataset.terrainWhirlpoolDirection,'clockwise');assert.ok(Number(f.host.dataset.terrainWhirlpoolHexes)>0);assert.equal(f.frames.size,1);
+ f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.setWhirlpoolBoundariesVisible(false);assert.equal(first.getObjectByName('Whirlpool Influence Boundaries').visible,false);
+ f.layer.update([],'high',2,[structuredClone(o)]);assert.equal(root.getObjectByName('Hyperspace Whirlpool'),first);
+ f.layer.update([],'high',2,[{...o,clockwise:false}]);const second=root.getObjectByName('Hyperspace Whirlpool');assert.notEqual(second,first);assert.equal(f.host.dataset.terrainWhirlpoolDirection,'anticlockwise');assert.equal(second.getObjectByName('Whirlpool Influence Boundaries').visible,false);
+ f.layer.update([],'high',3,[]);assert.equal(f.host.dataset.terrainWhirlpoolHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
+});

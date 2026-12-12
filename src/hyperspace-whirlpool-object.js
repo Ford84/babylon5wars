@@ -66,7 +66,7 @@ const coreFragment=`
  uniform float uSpin;
  varying vec2 vUv;
  void main(){
-  float arm=pow(.5+.5*cos(6.28318530718*(vUv.x*6.-uSpin*(uCycle*6.-vUv.y*1.8))),6.);
+  float arm=pow(.5+.5*cos(6.28318530718*(vUv.x*6.+uSpin*(uCycle*6.-vUv.y*1.8))),6.);
   float edge=smoothstep(0.,.07,vUv.y)*(1.-smoothstep(.86,1.,vUv.y));
   float alpha=(.12+.75*arm)*edge;
   gl_FragColor=vec4(mix(vec3(.20,.004,.045),vec3(1.,.22,.27),arm),alpha);
