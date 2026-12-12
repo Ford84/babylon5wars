@@ -1,3 +1,4 @@
+import {isShadowEnhancementId,resolveShadowEnhancement} from './shadow-enhancement-runtime.mjs';
 import {gateImportedActivation} from './ship-activation.mjs';
 import {CHURIO_SHIPS} from './churio-ships.mjs';
 import {crewFor} from './crew-rules.mjs';
@@ -39,8 +40,18 @@ let scoped=()=>null,client=new Map();
 export function setHullScopeResolver(resolve){scoped=resolve;}
 export function setClientBattleHulls(records=[]){client=new Map(records.map(h=>[h.id,h]));}
 export function experimentalHull(id){return typeof id==='string'&&id.startsWith('custom-test:')?(scoped()?.get(id)??client.get(id)??null):null;}
-export const hullProfile=id=>registry.profile(id)??experimentalHull(id);
-const customId=id=>typeof id==='string'&&id.startsWith('custom-test:');
+// Bounded cache: deterministic configurations can be reconstructed after a
+// Worker restart or browser reload from their validated purchase identity.
+const enhanced=new Map();
+export function enhancedShadowHull(id){
+ if(!isShadowEnhancementId(id))return null;
+ if(enhanced.has(id))return enhanced.get(id);
+ const h=resolveShadowEnhancement(id,registry.profile);if(!h)return null;
+ if(enhanced.size>=128)enhanced.delete(enhanced.keys().next().value);
+ enhanced.set(id,h);return h;
+}
+export const hullProfile=id=>registry.profile(id)??enhancedShadowHull(id)??experimentalHull(id);
+const customId=id=>typeof id==='string'&&(id.startsWith('custom-test:')||isShadowEnhancementId(id));
 export const hullSystems=id=>customId(id)?hullProfile(id)?.scs.systems??[]:registry.systems(id);
 export const hullThrusters=id=>customId(id)?Object.fromEntries(hullSystems(id).filter(s=>s.kind==='thruster'&&Number.isFinite(s.iconValue)).map(s=>[s.id,s.iconValue+crewFor(hullProfile(id)).thrusterRating])):registry.thrusters(id);
 export const hullWeapon=(id,mountId)=>customId(id)?hullProfile(id)?.weapons.find(w=>w.id===hullProfile(id)?.weaponMounts.find(m=>m.id===mountId)?.weaponId):registry.weapon(id,mountId);

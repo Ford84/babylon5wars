@@ -35,3 +35,12 @@ export function aiShadowRecovery(o,baseline,options){
  }
  return orders.length?{...baseline,shadowRecover:orders}:baseline;
 }
+
+// Only rendezvous with the living original carrier of an intact linked fighter.
+// The same five-point threshold as aiShadowRecovery, and actual free capacity.
+export function aiShadowRendezvous(flight,carriers){
+ const home=carriers.find(c=>c.id===flight.carrierId&&c.owner_id===flight.owner_id&&c.available===true);
+ if(!home)return null;
+ const worthReturning=flight.fighters.some(f=>!f.destroyed&&!f.droppedOut&&!f.shadowSevered&&f.damage<12&&home.activeLinks.includes(f.shadowBombLink)&&f.damage+(f.shadowDiffuser?.tendrils??[]).reduce((a,b)=>a+b,0)>=5&&home.capacity>=f.damage+(f.shadowDiffuser?.tendrils??[]).reduce((a,b)=>a+b,0));
+ return worthReturning?home.position:null;
+}

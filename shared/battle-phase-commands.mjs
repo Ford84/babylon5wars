@@ -1,3 +1,4 @@
+import {commitShadowFighterDischarge,shadowFighterDischargeActors} from './shadow-fighter-bomb-battle.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {commitEnormousEW,enormousEWActors} from './enormous-ew.mjs';
 import {enormousBlockingHexes} from './weapon-targeting.mjs';
@@ -44,6 +45,12 @@ export const PHASE_COMMANDS=Object.freeze({
   if(!ballisticLaunchActors(s,attackShips(s)).length){record(s,'ballistic_launches_revealed',{salvos:revealBallisticLaunches(s)});if(hasDarkMatterZones(s)){s.ballisticLaunchTurn=s.turn;context.beginJump(s,die);}else next(s,'ew_commit');}
   settleAutomaticActions(s,die);return s;
 
+ },
+ shadow_fighter_discharge:(s,playerId,command,die,context)=>{
+  if(command.type!=='shadow-fighter-discharge')fail('Choose Shadow fighter discharge');
+  commitShadowFighterDischarge(s,playerId,command.orders);
+  if(!shadowFighterDischargeActors(s).length)context.completeTurn(s,die);
+  context.settleAutomaticActions(s,die);return s;
  },
  adjust:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,completeTurn}=context;
@@ -126,7 +133,7 @@ export const PHASE_COMMANDS=Object.freeze({
  fighter_damage:(s,playerId,command,die,context)=>{
   const {settleAutomaticActions,finishFighterCombat}=context;
   if(command.type!=='fighter-damage')fail('Select a fighter');
-  s.fighterExchange=advanceFighterExchange(s.fighterExchange,playerId,command.slot);
+  s.fighterExchange=advanceFighterExchange(s.fighterExchange,playerId,command.slot,command.tendrilChoice);
   if(!fighterExchangePrompt(s.fighterExchange))finishFighterCombat(s,die);
   settleAutomaticActions(s,die);return s;
 
