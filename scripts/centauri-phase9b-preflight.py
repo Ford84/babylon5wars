@@ -138,6 +138,13 @@ def main(id,stem,src,art,out):
   for n in seq:
    d=next(d for d in draw if d["seqno"]==n)
    sub(g,"path",d=pathdata(d),fill=colour(d.get("fill")),stroke=colour(d.get("color")),stroke_width=d.get("width") or 0,stroke_linejoin="round",fill_rule="evenodd")
+ def vector_copy(seqs,transform):
+  # Draw only the source symbol's actual paths, not the adjacent panel
+  # backgrounds, armour text, arc edges or conversion instructions.
+  g=sub(layer,"g",transform=transform)
+  for n in seqs:
+   d=next(d for d in draw if d["seqno"]==n)
+   sub(g,"path",d=pathdata(d),fill=colour(d.get("fill")),stroke=colour(d.get("color")),stroke_width=d.get("width") or 0,stroke_linejoin="miter",fill_rule="evenodd" if d.get("even_odd") else "nonzero")
  def relocate(g,dx,dy):g["cells"]=[move(r,dx,dy) for r in g["cells"]]
  # Replace datacard text at source positions; all added text uses measured
  # bundled glyph advances and a maximum width bounded by the printed frame.
@@ -169,45 +176,59 @@ def main(id,stem,src,art,out):
    rect(layer,[504.7,80,594.8,137.3])
    paste([504.7,137.3,594.8,196.4],0,-57.3)
    rect(layer,[504.7,137.3,595.1,197.4])
+   sub(layer,"line",x1=504.7,y1=137.2,x2=594.7,y2=137.2,stroke="#231f20",stroke_width=.65)
    for no,oldr,src_r in [(1,[287,210,314,250],[545.5,582.2,562.5,616.5]),(2,[141,491,182,518],[514.9,635.8,549.1,652.8]),(3,[419,491,465,518],[558.9,635.8,593.1,652.8])]:
     g=next(g for g in groups if g["name"]=="Light Particle Beam #"+str(no));og=sourcegroups[g["group"]];ob,nb=box(og["cells"]),box(g["cells"]);dx,dy=nb[0]-ob[0],nb[1]-ob[1]
-    restore(oldr);paste(src_r,dx,dy);g["section"]=["forward","port","starboard"][no-1]
+    restore(oldr);vector_copy({1:[4,6,7,8,9],2:[1438,1440,1441,1442,1443],3:[1444,1446,1447,1448,1449]}[no],f"translate({dx} {dy})");g["section"]=["forward","port","starboard"][no-1]
    # Rotate the actual jump icon clockwise so its 4x3 physical cells fit
    # within the G/H bay area without covering the primary structure.
    restore([219,480,385,520])
    r=[538.8,677.9,570.5,742.1];cx,cy=554.625,710.0;tx,ty=300.5,498.0
    def rot(q):return [tx-(q[3]-cy),ty+(q[0]-cx),tx-(q[1]-cy),ty+(q[2]-cx)]
-   g=sub(layer,"g",clip_path=clip(rot(r)));sub(g,"use",transform=f"translate({tx} {ty}) rotate(90) translate({-cx} {-cy})").set(H,"#phase9b-original-art")
+   vector_copy(list(range(1482,1508))+list(range(1508,1527,2)),f"translate({tx} {ty}) rotate(90) translate({-cx} {-cy})")
    jump=next(g for g in groups if g["name"]=="Jump Engine");jump["cells"]=[rot(r) for r in sourcegroups[jump["group"]]["cells"]];jump["section"]="primary";jump["printedRating"]=3
    sub(layer,"circle",cx=254,cy=498,r=6.6,fill="white",stroke="#231f20",stroke_width=1.2);label(layer,"4",254,501.4,10,"Engravers Gothic BT",centre=True)
    sub(layer,"path",d="M347 491.3L353.7 498L347 504.7L340.3 498Z",fill="white",stroke="#231f20",stroke_width=1.2);label(layer,"3",347,501.3,9,"Engravers Gothic BT",centre=True)
    notes.append("Capit jump engine: twelve exact source cells rotated clockwise 90 degrees; printed armour 4 and power 3 (corrected prior candidate 5); G/H removed. Original numbered arc glyphs retained.")
-  else:rect(layer,[504.7,137.3,595.1,197.4]);notes.append("Armus: retain all eight printed cargo holds; inactive conversion panel and Light Particle Beam card removed.")
+  else:rect(layer,[504.7,137.3,595.1,197.4]);sub(layer,"line",x1=504.7,y1=137.2,x2=594.7,y2=137.2,stroke="#231f20",stroke_width=.65);notes.append("Armus: retain all eight printed cargo holds; inactive conversion panel and Light Particle Beam card removed.")
  else:
-  rect(layer,[494,396,593,759]);rect(layer,[364,163,499,232])
+  rect(layer,[494,396,593,759]);rect(layer,[363.7,163,499,232])
   # Fill the source's three empty armour circles; do not draw new circles.
   for x,y in [(297.7,703.6),(167.9,727.5),(428.6,727.5)]:label(layer,"3" if year==1985 else "4",x,y+3.2,11,"Engravers Gothic BT",centre=True)
   if year>=2005:
    # Source refit 1–3: same arc/number/armour, replace only weapon outline.
-   for no,oldr,sr in [(1,[285,263,310,301],[535.6,442.9,552.4,477]),(2,[153,368,181,405],[519.7,485.6,536.6,519.7]),(3,[414,368,442,405],[552.3,485.6,569.1,519.7])]:
+   for no,oldr,sr in [(1,[286.4,263.1,309.1,300.5],[535.6,442.9,552.4,477]),(2,[156.4,368.5,179.1,405.9],[519.7,485.6,536.6,519.7]),(3,[417.1,368.5,439.8,405.9],[552.3,485.6,569.1,519.7])]:
     g=next(g for g in groups if g["name"]=="Light Particle Beam #"+str(no));ob,nb=box(sourcegroups[g["group"]]["cells"]),box(g["cells"])
-    restore(oldr);paste(sr,nb[0]-ob[0],nb[1]-ob[1]);g["section"]=["forward","port","starboard"][no-1]
+    restore(oldr)
+    if no in (2,3):
+     x=150.518 if no==2 else 439.019
+     restore([x-.5,363.7,x+8.2,376.8])
+    vector_copy({1:[788,790,791],2:[745,747,748],3:[757,759,760]}[no],f"translate({nb[0]-ob[0]} {nb[1]-ob[1]})")
+    if no in (2,3):label(layer,str(no),x,373.158,11.2497,"Omni Black")
+    g["section"]=["forward","port","starboard"][no-1]
   # Original sensor rating is printed as blank icon on this special sheet:
   # the sensor-refit table supplies the value, separate from the power diamond.
   label(layer,str(cfg["sensorRating"]),277.8,538.8,10,"Engravers Gothic BT",centre=True)
   if year==2012:
-   for no,oldr,sr,sec in [(4,[145,438,185,463],[503.8,666.6,537.9,683.4],"port"),(5,[411,438,450,463],[550.4,666.6,584.5,683.4],"starboard")]:
-    g=next(g for g in groups if g["name"]=="Light Particle Beam #"+str(no));ob,nb=box(sourcegroups[g["group"]]["cells"]),box(g["cells"]);restore(oldr);paste(sr,nb[0]-ob[0],nb[1]-ob[1]);g["section"]=sec
+   for no,oldr,sr,sec in [(4,[145,439.7,182.4,462.5],[503.8,666.6,537.9,683.4],"port"),(5,[413.4,439.7,450.8,462.5],[550.4,666.6,584.5,683.4],"starboard")]:
+    g=next(g for g in groups if g["name"]=="Light Particle Beam #"+str(no));ob,nb=box(sourcegroups[g["group"]]["cells"]),box(g["cells"]);restore(oldr)
+    x=145.559 if no==4 else 443.786
+    restore([x-.5,459.5,x+8.3,472.7])
+    vector_copy({4:[776,778,779],5:[780,782,783]}[no],f"translate({nb[0]-ob[0]} {nb[1]-ob[1]})")
+    label(layer,str(no),x,469.094,11.2497,"Omni Black");g["section"]=sec
    # The original side circles are armour 2; the replacement card prints 3.
    for x in [168.25,428.95]:
     rect(layer,[x-3.8,470.1,x+3.8,480.9]);label(layer,"3",x,478.2,11,"Engravers Gothic BT",centre=True)
    # The two paired source panels contain their own numbered arcs and armour.
-   for nums,oldr,sr,sec in [([6,7],[268,317,333,365],[499,600.4,589,650.1],"forward"),([8,9],[267,710,345,754],[499,703.1,589,751.4],"aft")]:
-    g=next(g for g in groups if g["name"]=="Light Particle Beam #"+str(nums[0]));ob,nb=box(sourcegroups[g["group"]]["cells"]),box(g["cells"]);restore(oldr);paste(sr,nb[0]-ob[0],nb[1]-ob[1])
-    for n in nums:next(g for g in groups if g["name"]=="Light Particle Beam #"+str(n))["section"]=sec
-  if year==1985:rect(layer,[506.5,145.7,592.2,202.8])
+   for nums,oldr,sr,sec in [([6,7],[268,318.6,333,365.5],[499,600.4,589,650.1],"forward"),([8,9],[265.8,711,345,754],[499,703.1,589,751.4],"aft")]:
+    g=next(g for g in groups if g["name"]=="Light Particle Beam #"+str(nums[0]));ob,nb=box(sourcegroups[g["group"]]["cells"]),box(g["cells"])
+    shift=5.5 if sec=="forward" else 0
+    restore(oldr);paste(sr,nb[0]-ob[0],nb[1]-ob[1]+shift)
+    for n in nums:
+     g=next(g for g in groups if g["name"]=="Light Particle Beam #"+str(n));g["section"]=sec;relocate(g,0,shift)
+  if year==1985:rect(layer,[506.5,145.7,592.2,202.8]);sub(layer,"line",x1=506.5,y1=145.6,x2=591.6,y2=145.6,stroke="#231f20",stroke_width=.65)
   elif year==2012:
-   rect(layer,[506.5,90.5,592.2,145.7]);paste([506.5,145.7,592.2,202.3],0,-55.2);rect(layer,[506.5,145.8,592.2,202.8])
+   rect(layer,[506.5,90.5,592.2,145.7]);paste([506.5,145.7,592.2,202.3],0,-55.2);rect(layer,[506.5,145.8,592.2,203.1]);sub(layer,"line",x1=506.5,y1=145.6,x2=591.6,y2=145.6,stroke="#231f20",stroke_width=.65)
   notes.append("Asturias: cumulative refit panels, source armour and sensor table applied; original hull silhouette restored from exact vector path; date-dependent deployment not inferred from refit date.")
  # Canonical-format data from the active printed configuration.
  systems=[];mounts=[];cargo=[];ordinary=[];bays=[]
