@@ -2,7 +2,7 @@
 
 The six high-resolution GLB assets imported by PR #289 are selected by default on the 3D tactical map. **Planet Graphics Quality** is a local browser preference: High (2K Animated) or Standard. It persists independently of battles, accounts, and server-owned terrain. Standard uses the existing asset paths; the map geometry and hazard hexes are identical in both modes.
 
-High models use /models/terrain/high/ and preserve the original texture dimensions (up to 2048 × 2048) and embedded GLTF animation clips. GLTF clips play at a slowed, planet-specific rate on independently cloned planet scenes; all tracks share one mixer time scale, preserving relative surface and cloud motion. Normalisation and board placement use separate wrappers so animation does not overwrite the centre or radius. Rendering is demand-driven, capped at approximately 30 FPS while animated bodies exist, and elapsed time is paused in hidden tabs. At most two planet load jobs run concurrently per map generation. The reference-counted model cache shares repeated asset URLs and releases resources when bodies are removed, quality changes, or the map closes.
+High models use /models/terrain/high/ and preserve the original texture dimensions (up to 2048 × 2048) and embedded GLTF animation clips. GLTF clips play at a common nominal six-hour cycle on independently cloned planet scenes; all tracks share one mixer time scale, preserving relative surface and cloud motion. Normalisation and board placement use separate wrappers so animation does not overwrite the centre or radius. Rendering is demand-driven, capped at approximately 30 FPS while animated bodies exist, and elapsed time is paused in hidden tabs. At most two planet load jobs run concurrently per map generation. The reference-counted model cache shares repeated asset URLs and releases resources when bodies are removed, quality changes, or the map closes.
 
 A failed high-quality load retries the existing standard GLB. If both fail, the existing coloured geometric proxy and authoritative overlay remain. No terrain rules, save formats, gravity/atmosphere mechanics, ship assets, or 2D maps change.
 
@@ -12,14 +12,14 @@ The six original high assets and their attribution/manifest remain under public/
 
 | Planet | Target cycle (seconds) | Mixer speed for a five-second source |
 |---|---:|---:|
-| Continental | 360 | 1.389% |
-| Gas Giant | 240 | 2.083% |
-| Frozen | 480 | 1.042% |
-| Lava | 300 | 1.667% |
-| Barren | 480 | 1.042% |
-| SMAC | 360 | 1.389% |
+| Continental | 21,600 | 0.023148% |
+| Gas Giant | 21,600 | 0.023148% |
+| Frozen | 21,600 | 0.023148% |
+| Lava | 21,600 | 0.023148% |
+| Barren | 21,600 | 0.023148% |
+| SMAC | 21,600 | 0.023148% |
 
-The renderer computes the mixer time scale as the longest actual source clip duration divided by the approved target cycle. This avoids hard-coding a five-second duration for future replacements. An animated Standard asset or fallback uses the same policy; a static asset remains static. These are illustrative visual cycles, not physical day lengths or game mechanics. Frame throttling and the existing large-delta clamp can make playback slower under load; they do not accelerate it. No asset binary or keyframe is modified.
+The renderer computes the mixer time scale as the longest actual source clip duration divided by the approved target cycle. This avoids hard-coding a five-second duration for future replacements. An animated Standard asset or fallback uses the same policy; a static asset remains static. The nominal six-hour rotation is a visual compromise (60 degrees per hour for a single full rotation), not a physical day length or game mechanic. Changing mixer time scale does not increase rendering frequency or asset complexity. Frame throttling and the existing large-delta clamp can make playback slower under load; they do not accelerate it. No asset binary or keyframe is modified.
 
 ## Verification
 

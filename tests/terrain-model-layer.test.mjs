@@ -22,8 +22,8 @@ test('planet clones animate independently; centring wrapper does not overwrite a
  const bounds=new THREE.Box3().setFromObject(a.outer);
  assert.ok(bounds.getCenter(new THREE.Vector3()).length()<1e-6);
  assert.ok(Math.abs(bounds.getSize(new THREE.Vector3()).x-10)<1e-6);
- const spin=createPlanetAnimation(original,a.content,360);
- spin.update(90);
+ const spin=createPlanetAnimation(original,a.content,21600);
+ spin.update(5400);
  assert.ok(Math.abs(a.content.getObjectByName('planet').rotation.y-Math.PI/2)<1e-6);
  assert.equal(b.content.getObjectByName('planet').rotation.y,0);
  assert.equal(original.getObjectByName('planet').rotation.y,0);
@@ -38,7 +38,7 @@ test('terrain high quality requests actual high URL and animates only while terr
  assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
  assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAssets),[{id:planet.id,url:urls[0]}]);
  const animations=JSON.parse(f.host.dataset.terrainPlanetAnimations);
- assert.deepEqual(animations,[{id:planet.id,modelId:planet.modelId,periodSeconds:360,sourceDurationSeconds:2,timeScale:2/360}]);
+ assert.deepEqual(animations,[{id:planet.id,modelId:planet.modelId,periodSeconds:21600,sourceDurationSeconds:2,timeScale:2/21600}]);
  f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
  f.layer.update([planet],'standard');await settle();
  assert.equal(f.host.dataset.terrainPlanetQuality,'standard');assert.equal(f.host.dataset.terrainStandardPlanetsLoaded,'1');
@@ -64,8 +64,8 @@ test('high failure uses standard; two failures leave the proxy, and stale loads 
 });
 
 const expectedPeriods=Object.freeze({
- 'planet-continental':360,'planet-gas-giant':240,'planet-frozen':480,
- 'planet-lava':300,'planet-barren':480,'planet-smac':360
+ 'planet-continental':21600,'planet-gas-giant':21600,'planet-frozen':21600,
+ 'planet-lava':21600,'planet-barren':21600,'planet-smac':21600
 });
 test('all six planets rotate at their approved periods through the real terrain layer',async()=>{
  for(const [modelId,period] of Object.entries(expectedPeriods)){
@@ -94,11 +94,11 @@ test('five-second planet and cloud tracks retain their relative motion at the sl
   new THREE.NumberKeyframeTrack('planet.rotation[y]',[0,5],[0,Math.PI*2]),
   new THREE.NumberKeyframeTrack('clouds.rotation[y]',[0,5],[0,Math.PI*4])
  ])];
- const {content}=centreModel(original,10),spin=createPlanetAnimation(original,content,360);
- assert.equal(spin.timeScale,5/360);spin.update(90);
+ const {content}=centreModel(original,10),spin=createPlanetAnimation(original,content,21600);
+ assert.equal(spin.timeScale,5/21600);spin.update(5400);
  assert.ok(Math.abs(content.getObjectByName('planet').rotation.y-Math.PI/2)<1e-6);
  assert.ok(Math.abs(content.getObjectByName('clouds').rotation.y-Math.PI)<1e-6);
- spin.update(270);
+ spin.update(16200);
  assert.ok(Math.abs(content.getObjectByName('planet').rotation.y)<1e-6);
  assert.ok(Math.abs(content.getObjectByName('clouds').rotation.y)<1e-6);
  spin.dispose();

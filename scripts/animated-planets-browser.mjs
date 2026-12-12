@@ -5,7 +5,7 @@ import {PLANET_MODELS} from '../shared/terrain-models.mjs';
 const dir='browser-screens/animated-planets';await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[],url='http://127.0.0.1:5173/tests/fixtures/animated-planets.html';
-const expectedPeriods={'planet-continental':360,'planet-gas-giant':240,'planet-frozen':480,'planet-lava':300,'planet-barren':480,'planet-smac':360};
+const expectedPeriods={'planet-continental':21600,'planet-gas-giant':21600,'planet-frozen':21600,'planet-lava':21600,'planet-barren':21600,'planet-smac':21600};
 try{
  const page=await browser.newPage({viewport:{width:1100,height:800}}),requests=[],errors=[];
  const failures=[],consoleErrors=[];
