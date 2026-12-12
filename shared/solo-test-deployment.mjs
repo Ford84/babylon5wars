@@ -1,3 +1,4 @@
+import {asturiasTestYear} from './asturias-deployment.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {listBuiltinShips} from './ship-catalog.mjs';
 import {MAP_PRESETS,boardHexes,boardCentre} from './battle-setup.mjs';
@@ -25,7 +26,7 @@ export function circularTestBatches(members){
  if(members.length!==2||catalog.length<2)throw new RangeError('Circular test requires two players and at least two playable ships');
  const host=members.find(m=>m.role==='host')??members[0],opponent=members.find(m=>m.user_id!==host.user_id),owners=[host,opponent];
  const remaining=[...catalog].sort((a,b)=>Number(b.faction==='Minbari')-Number(a.faction==='Minbari')),batches=[];
- const entry=(h,owner)=>({ownerId:owner.user_id,catalogId:h.id});
+ const entry=(h,owner)=>({ownerId:owner.user_id,catalogId:h.id,...(asturiasTestYear(h.id)!==undefined?{asturiasScenarioYear:asturiasTestYear(h.id)}:{})});
  while(remaining.length){
   const batch=[];
   while(remaining.length&&batch.length<MAX_BATTLE_SHIPS){
@@ -59,7 +60,7 @@ export function circularTestFleet(members,preset,batchIndex=0){
   const p=candidates.filter(v=>!used.has(v.q+','+v.r)).reduce((best,v)=>!best||Math.hypot(v.x-x,v.y-y)<Math.hypot(best.x-x,best.y-y)?v:best,null);
   if(!p)throw new RangeError('No free circular deployment hex');
   used.add(p.q+','+p.r);
-  return {ownerId:entry.ownerId,catalogId:h.id,q:p.q,r:p.r,facing:inwardFacing(p,centre),speed:0,fighterFlights:{},...(isOrbitalSatellite(h)?{satelliteControl:'planetary'}:{}),...(combatFlyerCapacity(h)?{combatFlyers:0}:{})};
+  return {...entry,q:p.q,r:p.r,facing:inwardFacing(p,centre),speed:0,fighterFlights:{},...(isOrbitalSatellite(h)?{satelliteControl:'planetary'}:{}),...(combatFlyerCapacity(h)?{combatFlyers:0}:{})};
  });
  return validateFleet(entries,members,preset,'free');
 }
