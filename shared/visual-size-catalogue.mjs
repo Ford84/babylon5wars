@@ -310,6 +310,8 @@ const familyGroups={
     "narn-jadul"
   ],
   "starbase": [
+    // Stationary scenario installation, not a mobile Shadow sizing assignment.
+    "shadow-regeneration-outpost",
     "centauri-kraken",
     "earth-orion",
     "narn-jastat"
