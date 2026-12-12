@@ -1,0 +1,62 @@
+name: Stage 1 single-layout canonical import preflight
+on:
+  push:
+    branches: [centauri/stage1-source-transfer]
+    paths:
+      - '.github/workflows/centauri-stage1-canonical-preflight.yml'
+      - 'scripts/centauri-stage1-canonical-preflight.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/centauri/stage1-source-transfer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/scs-requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: centauri-stage1-draft-archives
+          run-id: 48991968473
+          github-token: ${{ github.token }}
+          path: transfer
+      - name: Verify exact previously transferred archives
+        run: |
+          cd transfer
+          sha256sum --check SHA256SUMS
+          unzip -tq centauri-stage1-source-preparation.zip
+          unzip -tq centauri-stage1-artwork-review.zip
+      - name: Construct and independently match canonical data and actual-font outlines
+        run: python scripts/centauri-stage1-canonical-preflight.py transfer/centauri-stage1-source-preparation.zip transfer/centauri-stage1-artwork-review.zip bundles
+      - name: Canonical importer dry run, no registration
+        shell: bash
+        run: |
+          set -euo pipefail
+          for d in bundles/*; do
+            node scripts/import-ship.mjs "$d" | tee "$d/importer-dry-run.json"
+            node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync(process.argv[1]));if(r.development||r.mechanics!=="supported"||r.registered||r.applied)throw Error("Not a supported, unapplied canonical import");' "$d/importer-dry-run.json"
+          done
+      - name: Render exact outlined fonts for independent visual review
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends librsvg2-bin
+          for f in bundles/*/*-schematic.svg; do rsvg-convert -w 1224 -h 1584 "$f" -o "${f%.svg}.png"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: centauri-stage1-canonical-review
+          path: |
+            bundles/
+            !bundles/**/source.pdf
+          if-no-files-found: warn
+          retention-days: 30
