@@ -93,8 +93,23 @@ def main(id,stem,src,art,out):
   dx,dy=nb[0]-ob[0],nb[1]-ob[1]
   need(all(any(max(abs(a-b) for a,b in zip(move(r,dx,dy),s))<.03 for s in g["cells"]) for r in original["cells"]),"Non-rigid draft source translation")
  # Base conversion uses the canonical converter and exact bundled font names.
- live,report=scs.convert_bytes(pdf)
+ # Exact S8 source has one Times-Roman discretionary hyphen in its
+ # combined Armus/Capit title; that title is replaced in each standalone.
+ # Do not substitute the ancillary face or retain the inactive glyph.
+ if stem=="centauri armus - capit freighter":
+  spans=[s for b in p.get_text("dict")["blocks"] for l in b.get("lines",[]) for s in l["spans"] if "Times" in s["font"]]
+  need(len(spans)==1 and spans[0]["text"]=="\u00ad","Unexpected Times source content")
+  live,report=scs.convert_bytes(pdf,{"Times":"Times"})
+ else:live,report=scs.convert_bytes(pdf)
  source=ET.fromstring(live)
+ if stem=="centauri armus - capit freighter":
+  removed=0
+  for node in source.iter():
+   for ch in list(node):
+    if ch.tag==N+"text" and ch.get("font-family")=="Times":
+     need("".join(ch.itertext()).strip() in ("","\u00ad","-"),"Unexpected inactive title glyph")
+     node.remove(ch);removed+=1
+  need(removed==1,"Expected exactly one removed title glyph")
  lcv=stem=="Centauri Light Transport";capit=id.startswith("centauri-capit");ast="asturias" in id;year=cfg["serviceYear"]
  if lcv:
   code=dict(zip("QRSTa","1234A"));changed=0
