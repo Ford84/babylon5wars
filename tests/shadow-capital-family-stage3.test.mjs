@@ -100,3 +100,29 @@ for(const [name,,cap,,,thrust] of cases){
   }finally{setClientBattleHulls([]);}
  });
 }
+
+import {WEAPON_CATALOG,shipWeapon} from '../shared/weapon-catalog.mjs';
+import {shadowVortexBase,vortexDisruptorOptions,validateVortexOrders,settleVortexOrders} from '../shared/shadow-vortex-battle.mjs';
+import {validateFireDeclaration} from '../shared/fire-orders.mjs';
+test('capital weapon cards use existing shared runtime mechanics, with Vortex excluded from ordinary ship fire',()=>{
+ const slicer=WEAPON_CATALOG['molecular-slicer-beam'],vortex=WEAPON_CATALOG['vortex-disruptor'];
+ assert.equal(slicer.technologyOrigin,'first-one');assert.equal(slicer.behaviour.rakingVolleySize,15);assert.equal(slicer.behaviour.armourMode,'ignore');assert.equal(slicer.behaviour.interceptable,false);
+ assert.equal(vortex.specialRules.jumpPointTargetOnly,true);assert.equal(vortex.verification.registeredForShipFire,false);
+ assert.equal(shadowVortexBase({}),20);assert.equal(shadowVortexBase({scenario:{shadowVortexBase:24}}),24);assert.equal(shadowVortexBase({scenario:{shadowVortexBase:22}}),null);
+});
+test('Cruiser Vortex uses dedicated jump-point route, printed arc, recharge and scenario base',()=>{
+ const layout=JSON.parse(readFileSync(new URL('../ship-imports-pending/shadow-cruiser-v2-2e-sf/stage3-layout.json',import.meta.url)));
+ const h=capitalCandidateFromLayout(layout);h.id='custom-test:shadow-vortex-stage3';h.weapons=h.weapons.map(w=>shipWeapon(w.id,w.mounts,{technologyOrigin:w.technologyOrigin}));
+ setClientBattleHulls([h]);try{
+ const u={id:'a',owner_id:'p1',q:12,r:12,facing:0,speed:0,public_state:{libraryId:h.id},private_state:{trial:{libraryId:h.id,condition:newCondition(h.id),powerAllocation:{},weaponReadiness:Object.fromEntries(h.weaponMounts.map(m=>[m.id,{1:{lastFiredTurn:-2,lastActivatedTurn:-1}}]))}}};
+ const arc=h.weaponMounts.find(m=>m.weaponId==='vortex-disruptor').arc;
+ const point=[{q:12,r:11},{q:13,r:12},{q:11,r:12},{q:12,r:13},{q:13,r:11},{q:11,r:13}].find(t=>physicalMountArc({shooter:u,target:t,arc}).allowed);
+ const p={...point,id:'jump',label:'Jump Point',status:'open',activeTurn:1};const state={turn:1,phase:'fire_commit',ships:[u],jumpPoints:[p],scenario:{},journal:[],declarations:[]};
+ const opts=vortexDisruptorOptions(state,u);assert.equal(opts.length,1);assert.equal(opts[0].targetNumber,20-opts[0].range);
+ state.scenario.shadowVortexBase=24;assert.equal(vortexDisruptorOptions(state,u)[0].targetNumber,24-opts[0].range);delete state.scenario.shadowVortexBase;
+ const request={mountId:opts[0].mountId,pointId:p.id};assert.throws(()=>validateVortexOrders(state,u,[request,request]));
+ assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[u],fire:{shots:[{shipId:u.id,mountId:request.mountId,gun:1,role:'offensive',targetId:'ship',mode:'Special',order:1}]},turn:1}),/dedicated vortex orders/);
+ state.declarations=[{fire:{vortexOrders:validateVortexOrders(state,u,[request])}}];settleVortexOrders(state,()=>1,point=>{point.status='closed';});assert.equal(p.status,'closed');assert.equal(u.private_state.trial.weaponReadiness[request.mountId][1].lastFiredTurn,1);p.status='open';state.turn=2;assert.deepEqual(vortexDisruptorOptions(state,u),[]);state.turn=4;assert.equal(vortexDisruptorOptions(state,u).length,1);
+ u.private_state.trial.condition.damage.tracks[request.mountId].marked=h.weaponMounts.find(m=>m.id===request.mountId).damageBoxes;assert.deepEqual(vortexDisruptorOptions(state,u),[]);
+ }finally{setClientBattleHulls([]);}
+});

@@ -1,4 +1,5 @@
-import {isLightSlicer,slicerCharge} from './shadow-slicer.mjs';
+import {slicerCharge} from './shadow-slicer.mjs';
+import {isSlicer} from './shadow-stage6-weapons.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {aiRolePreferences} from './battle-ai-roles.mjs';
 import {aiVorlonFire} from './battle-ai-vorlon.mjs';
@@ -90,7 +91,7 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
  const shots=[],orders=new Map();let checks=0;
  for(const mount of hull.weaponMounts??[]){
   const card=hull.weapons.find(w=>w.id===mount.weaponId);
-  if(!card||card.vorlonDynamicOnly||card.weaponMovement||condition.destroyedSystems.includes(mount.id))continue;
+  if(!card||card.vorlonDynamicOnly||card.weaponMovement||card.specialRules?.jumpPointTargetOnly||condition.destroyedSystems.includes(mount.id))continue;
   // Use only conventional, engine-supported damage modes at this stage.
   const modes=(card.modes??[]).filter(supportedMode);
   for(let gun=1;gun<=independentGunCount(card);gun++){
@@ -99,7 +100,7 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
    for(const mode of modes){
     const weapon=weaponForMode(card,mode);
     if(defensiveOnly(weapon)||o.terrainType==='nebula'&&weapon.class==='Electromagnetic'&&!isFirstOneTechnology(hull))continue;
-    const rates=isLightSlicer(weapon)?[slicerCharge(trial.weaponReadiness[mount.id][gun],o.turn)].filter(Boolean):variableRate(weapon)?[...new Set(weapon.firingOptions.map(x=>x.turns))].sort((a,b)=>b-a):[null];
+    const rates=isSlicer(weapon)?[slicerCharge(trial.weaponReadiness[mount.id][gun],o.turn)].filter(Boolean):variableRate(weapon)?[...new Set(weapon.firingOptions.map(x=>x.turns))].sort((a,b)=>b-a):[null];
     for(const rate of rates){
      const readiness=weaponReadiness({trial,mountId:mount.id,gun,turn:o.turn,mode,rateOfFireTurns:rate});
      if(!readiness.ready)continue;
