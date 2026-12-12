@@ -1,0 +1,4 @@
+{
+  "sourceSha256": "5ced9c6796f807129cbbf6e11d5b239adc720e198d40e2667b05e29e469448cb",
+  "sourceReview": "Original Ships of the Fleet v2:2E/SF p1, SHA-256 matched supplied PDF. Compared source physical system geometry and printed labels, 425 cells (488 points), seven megaboxes, 28 tendril records and four slicer / four hangar arc diagrams. Source N/A preserved as unpriced scenario template; explicit positive valuation required. Original vector artwork and positioned text retained; static glyphs outlined from exact five bundled fonts. New browser rendering and integrated scenario acceptance required by this PR."
+}
