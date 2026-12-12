@@ -22,7 +22,7 @@ jobs:
         run: node scripts/prepare-centauri-phase9e-records.mjs registration-bundles
       - name: Prepare source review workspace for local original PDFs
         run: |
-          git archive --format=zip HEAD shared scripts ship-imports docs tests modules worker src package.json package-lock.json > phase9e-code.zip
+          git archive --format=zip HEAD shared scripts ship-imports ship-imports-pending/shadow-battle-cruiser-v1-2e-wa/stage6-layout.json docs tests modules worker src package.json package-lock.json > phase9e-code.zip
           zip -qr phase9e-code.zip registration-bundles
       - uses: actions/upload-artifact@v4
         with:
