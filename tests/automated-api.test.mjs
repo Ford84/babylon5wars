@@ -334,28 +334,59 @@ test('Mogratti fleet API preserves variant points, all nine gun histories and se
  }
 });
 
-test('interactive dice persist through authenticated API reload and reject stale or foreign rolls',async()=>{
+// Pin only the test's explicit dice-roll request, never production randomness.
+// Exercise both containment outcomes through the real authenticated API and DB.
+for(const containmentRoll of [100,1])test('interactive dice persist through authenticated API reload and reject stale or foreign rolls ('+(containmentRoll===1?'reactor explosion':'reactor survival')+')',async t=>{
  const {sqlite,get,send,gameId}=await fixture({autoReview:false,autoOperations:false});
+ const count=type=>sqlite.prepare('SELECT COUNT(*) n FROM events WHERE game_id=? AND event_type=?').get(gameId,type).n;
+ async function roll(requestId,value){
+  const original=globalThis.crypto.getRandomValues.bind(globalThis.crypto);
+  let draws=0;
+  const mocked=t.mock.method(globalThis.crypto,'getRandomValues',array=>{
+   if(array instanceof Uint32Array&&array.length===1){array[0]=value-1;draws++;return array;}
+   return original(array);
+  });
+  try{assert.equal((await send('p1',{type:'dice-roll',requestId})).status,200);assert.equal(draws,1);}
+  finally{mocked.mock.restore();}
+ }
  try{
   const row=sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId),state=JSON.parse(row.state_json);
-  state.ships[0].private_state.trial.condition.effects.containmentBreach=true;
-  state.ships[0].private_state.trial.condition.damage.tracks.reactor.marked=1;
+  const ship=state.ships.find(s=>s.owner_id==='p1');
+  ship.private_state.trial.condition.effects.containmentBreach=true;
+  ship.private_state.trial.condition.damage.tracks.reactor.marked=1;
   sqlite.prepare('UPDATE battle_states SET revision=revision+1,state_json=? WHERE game_id=?').run(JSON.stringify(state),gameId);
   sqlite.prepare('UPDATE games SET revision=revision+1 WHERE id=?').run(gameId);
   assert.equal((await send('p1',{type:'power'})).status,200);
   let d=await get();const request=d.diceRequest;assert.ok(request);assert.equal(request.sides,100);assert.equal(request.actorId,'p1');
-  assert.equal(d.diceTransaction,undefined);assert.equal((await get('p2')).ships[0].private_state,undefined);
+  assert.equal(d.diceTransaction,undefined);assert.equal((await get('p2')).ships.find(s=>s.id===ship.id).private_state,undefined);
   assert.equal((await send('p2',{type:'dice-roll',requestId:request.id})).status,400);
   assert.equal((await send('p1',{type:'dice-roll',requestId:'old'})).status,400);
   const revision=d.game.revision;
-  assert.equal((await send('p1',{type:'dice-roll',requestId:request.id})).status,200);
-  d=await get();assert.equal(d.diceRequest.values.length,1);const values=d.diceRequest.values;
-  assert.deepEqual((await get()).diceRequest.values,values);
+  await roll(request.id,containmentRoll);
+  d=await get();assert.deepEqual(d.diceRequest.values,[containmentRoll]);
+  assert.deepEqual((await get()).diceRequest.values,[containmentRoll]);
   assert.equal((await send('p1',{type:'dice-roll',requestId:request.id},revision)).status,409);
   assert.equal((await send('p1',{type:'dice-roll',requestId:request.id})).status,400);
-  assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM events WHERE game_id=? AND event_type='dice_rolled'").get(gameId).n,1);
+  assert.equal(count('dice_rolled'),1);
+  assert.equal(count('containment_check'),0);
   assert.equal((await send('p1',{type:'dice-ok',requestId:request.id})).status,200);
-  assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM events WHERE game_id=? AND event_type='containment_check'").get(gameId).n,1);
+  if(containmentRoll===1){
+   // An explosion suspends the original command for a further escape roll.
+   // The original command's effects must not be committed twice or partially.
+   d=await get();const escape=d.diceRequest;
+   assert.ok(escape);assert.equal(escape.label,'Carrier Escape');assert.equal(escape.sides,20);assert.equal(escape.actorId,'p1');assert.notEqual(escape.id,request.id);
+   assert.equal(count('containment_check'),0);assert.equal(count('reactor_explosion'),0);
+   assert.equal((await send('p1',{type:'dice-ok',requestId:request.id})).status,400);
+   assert.equal((await send('p2',{type:'dice-roll',requestId:escape.id})).status,400);
+   await roll(escape.id,20);
+   assert.deepEqual((await get()).diceRequest.values,[20]);
+   assert.equal(count('dice_rolled'),2);assert.equal(count('containment_check'),0);
+   assert.equal((await send('p1',{type:'dice-ok',requestId:escape.id})).status,200);
+   assert.equal(count('reactor_explosion'),1);
+  }else assert.equal(count('reactor_explosion'),0);
+  assert.equal(count('containment_check'),1);
+  assert.equal(count('power_committed'),1);
+  assert.equal((await get()).diceRequest??null,null);
  }finally{sqlite.close();}
 });
 
