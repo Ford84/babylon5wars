@@ -11,6 +11,7 @@ test('five original source records retain exact refits, dates, ratings and all-o
  assert.deepEqual(candidates.map(h=>[h.servicePeriod.start,h.combatPoints,h.sensorStrength,h.shipBoxes,h.weaponMounts.length]),[[1970,425,6,329,7],[2003,440,6,325,9],[2008,470,7,320,9],[2003,430,7,311,7],[2008,445,7,312,7]]);
  assert.equal(candidates.reduce((n,h)=>n+h.weaponMounts.length,0),39);
  const registered=candidates.filter(h=>getBuiltinShip(h.id));assert.ok(registered.length===0||registered.length===5);
+ if(process.env.PHASE9D_REQUIRE_REGISTERED==='1')assert.equal(registered.length,5,'Registration workflow must exercise all five actual hulls');
  assert.deepEqual(candidates[2].weaponMounts.slice(5),candidates[1].weaponMounts.slice(5));
  assert.deepEqual(candidates[4].weaponMounts.slice(1),candidates[3].weaponMounts.slice(1));
  assert.deepEqual(candidates.map(h=>h.elint),[false,false,false,true,true]);

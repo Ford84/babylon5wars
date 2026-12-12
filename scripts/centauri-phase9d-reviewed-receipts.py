@@ -33,4 +33,25 @@ with zipfile.ZipFile(root/'transfer/centauri-stage3-source-preparation.zip') as 
    assert all(sample in texts[f['family']] for sample in f['samples']),(id,f)
   dest=root/'docs/historical-scs/typography'/(id+'.json')
   dest.write_text(json.dumps({'sourceSha256':sha(pdf),'sourceReview':note,'requiredFonts':required},indent=2)+'\n')
+  # Verify the reviewed draft bytes above before normalising extraction-only
+  # measurements. Keep the exact raw measurements in the canonical source
+  # citation; never alter the reviewed executable bearing or coverage.
+  for mount in record['weaponMounts']:
+   arc=mount['arc']
+   raw={k:arc.pop(k) for k in ('rawStart','rawEnd','rawCoverage','sourcePathSequence')}
+   assert isinstance(raw['sourcePathSequence'],int)
+   assert all(isinstance(raw[k],(float,int)) for k in ('rawStart','rawEnd','rawCoverage'))
+   for k in ('Start','End'):
+    assert abs((raw['raw'+k]-arc[k.lower()]+180)%360-180)<=9,(id,mount['mountNumber'],k)
+   assert abs(raw['rawCoverage']-arc['coverageDegrees'])<=18
+   arc['source']+='; exact source extraction '+json.dumps(raw,sort_keys=True,separators=(',',':'))
+  (d/'ship.json').write_text(json.dumps(record,indent=2)+'\n')
+
 assert {d.name for d in bundles.iterdir() if d.is_dir()}=={e[0] for e in manifest['entries']}
+# The canonical batch importer processes directory names lexically and sees
+# previously prepared records. Order parent hulls before all dependants,
+# without changing the actual hull IDs or the reviewed asset filenames.
+order=[e[0] for e in manifest['entries']]
+assert order==['centauri-strela-v3-2e-wcr','centauri-strela-v3-2e-wcr-2003','centauri-strela-v3-2e-wcr-2008','centauri-equata-v1-2e-v6','centauri-equata-v1-2e-v6-2008']
+for i,id in enumerate(order):
+ (bundles/id).rename(bundles/(f'{i+1:02d}-'+id))

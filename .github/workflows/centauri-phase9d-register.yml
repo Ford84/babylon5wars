@@ -39,9 +39,14 @@ jobs:
           python scripts/centauri-phase9d-reviewed-receipts.py
       - name: Apply canonical importer and verify activation
         run: |
-          node scripts/import-ship.mjs bundles --batch --apply
+          node scripts/import-ship.mjs bundles --batch > /tmp/phase9d-dry-run.json
+          cat /tmp/phase9d-dry-run.json
+          node scripts/verify-phase9d-import-result.mjs /tmp/phase9d-dry-run.json --dry-run
+          node scripts/import-ship.mjs bundles --batch --apply > /tmp/phase9d-registration.json
+          cat /tmp/phase9d-registration.json
+          node scripts/verify-phase9d-import-result.mjs /tmp/phase9d-registration.json
           node scripts/verify-ship-activation.mjs
-          node --test tests/centauri-stage3-source.test.mjs tests/ship-activation-registry.test.mjs tests/solo-test-deployment.test.mjs
+          PHASE9D_REQUIRE_REGISTERED=1 node --test tests/centauri-stage3-source.test.mjs tests/ship-activation-registry.test.mjs tests/solo-test-deployment.test.mjs
       - name: Commit reviewed registrations only to this branch
         run: |
           git config user.name 'github-actions[bot]'
