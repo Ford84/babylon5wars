@@ -71,8 +71,14 @@ try{
   [h,g]=await Promise.all([login(host,'CSS Host '+uid),login(guest,'CSS Guest '+uid)]);assert.notEqual(h.id,g.id);
  });
  await check('Private fleet selection, concealment, and ordinary start through UI',async()=>{
-  await host.getByLabel('Battle Name').fill(title);await host.getByLabel('New Battle Map').selectOption('standard');
+  await host.getByLabel('Battle Name').fill(title);assert.equal(await host.getByLabel('New Battle Map',{exact:true}).count(),0);
   const created=host.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');await button(host,'Create Private Fleet Battle').click();const response=await created;assert.equal(response.status(),201);gameId=(await response.json()).id;
+ await host.getByLabel('Map Size',{exact:true}).waitFor();
+ assert.equal(await host.getByLabel('Map Size',{exact:true}).inputValue(),'standard-rect');
+ const mapSaved=host.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
+ await host.getByLabel('Map Size',{exact:true}).selectOption('standard');
+ assert.equal((await mapSaved).status(),200);
+
   await button(host,'Create Invitation').click();const invitation=host.getByLabel('Single-Use Invitation Code');await invitation.waitFor();
   await guest.getByLabel('Invitation Code').fill(await invitation.inputValue());await button(guest,'Join Battle').click();await button(guest,'Load Selected Battle').waitFor();await button(guest,'Load Selected Battle').click();
   await Promise.all([heading(host,'Your Private Fleet').waitFor(),heading(guest,'Your Private Fleet').waitFor()]);

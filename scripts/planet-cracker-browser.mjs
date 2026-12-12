@@ -18,10 +18,16 @@ try{
  await page.getByLabel('Password').fill('Local-test-only-planet-2026-Strong');
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
- await page.getByLabel('New Battle Map').selectOption('standard');
+ assert.equal(await page.getByLabel('New Battle Map',{exact:true}).count(),0);
  const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
  await page.getByRole('button',{name:'Create Solo Test'}).click();
  const game=(await (await created).json()).id;
+ await page.getByLabel('Map Size',{exact:true}).waitFor();
+ assert.equal(await page.getByLabel('Map Size',{exact:true}).inputValue(),'standard-rect');
+ const mapSaved=page.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
+ await page.getByLabel('Map Size',{exact:true}).selectOption('standard');
+ assert.equal((await mapSaved).status(),200);
+
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('vorlon');
  await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption(id);

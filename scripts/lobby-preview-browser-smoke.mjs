@@ -15,9 +15,15 @@ try{
  await heading('Battle Lobby').waitFor();
  assert.equal(await heading('Battlefield Setup').count(),0);assert.equal(await rules.count(),0);
  await page.getByLabel('Battle Name').fill('Preview Test');
- await page.getByLabel('New Battle Map').selectOption('standard');
+ assert.equal(await page.getByLabel('New Battle Map',{exact:true}).count(),0);
  await page.getByRole('button',{name:'Create Solo Test'}).click();
  await heading('Battlefield Setup').waitFor();await rules.waitFor();
+ await page.getByLabel('Map Size',{exact:true}).waitFor();
+ assert.equal(await page.getByLabel('Map Size',{exact:true}).inputValue(),'standard-rect');
+ const mapSaved=page.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
+ await page.getByLabel('Map Size',{exact:true}).selectOption('standard');
+ assert.equal((await mapSaved).status(),200);
+
  assert.equal(await page.getByLabel(/Optional Local STL/i).count(),0);
  const fleet=page.locator('section.panel').filter({has:heading('Fleet Selection And Deployment')});
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
