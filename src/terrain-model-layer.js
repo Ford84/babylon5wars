@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {debrisModelPlan,DEBRIS_LIBRARY} from '../shared/terrain-debris.mjs';
 import {acquireModelAsset} from './model-loaders.js';
 import {markPlanetRenderLayer,correctEarthAtmosphere} from './earth-render-profile.js';
 import {terrainModelPlan,ASTEROID_FIELD_MODEL,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality} from '../shared/terrain-models.mjs';
@@ -47,6 +48,35 @@ function asteroidInstances(source,cells){
   for(const cell of cells){const rotation=((cell.q*13+cell.r*7)%6+6)%6*Math.PI/3,at=new THREE.Matrix4().makeTranslation(cell.x,0,cell.z).multiply(new THREE.Matrix4().makeRotationY(rotation)).multiply(norm);for(const transform of transforms)mesh.setMatrixAt(i++,at.clone().multiply(transform));}
   mesh.computeBoundingSphere();result.add(mesh);
  }if(!result.children.length)throw Error('No asteroid meshes');return result;
+}
+// Instanced wreckage, sharing the asset's cached geometry and materials.
+function debrisTransform(p){
+ const o=new THREE.Object3D();o.position.set(p.x,p.y,p.z);o.rotation.set(...p.rotation);o.scale.setScalar(p.radius);o.updateMatrix();return o.matrix;
+}
+function debrisProxy(pieces){
+ const geometry=new THREE.BoxGeometry(1.5,.32,.9),material=new THREE.MeshStandardMaterial({color:0x8b7770,metalness:.45,roughness:.8});
+ const mesh=new THREE.InstancedMesh(geometry,material,pieces.length);
+ pieces.forEach((p,i)=>mesh.setMatrixAt(i,debrisTransform(p)));mesh.computeBoundingSphere();return mesh;
+}
+export function debrisInstances(source,pieces){
+ source.updateMatrixWorld(true);
+ const byScene=new Map();
+ for(const p of pieces){if(!byScene.has(p.scene))byScene.set(p.scene,[]);byScene.get(p.scene).push(p);}
+ const result=new THREE.Group();
+ try{
+  for(const [index,items] of byScene){
+   const model=source.children[index];if(!model)throw Error('Missing debris library scene '+index);
+   let found=false;
+   model.traverse(m=>{
+    if(!m.isMesh||m.isSkinnedMesh)return;found=true;
+    const mesh=new THREE.InstancedMesh(m.geometry,m.material,items.length);
+    items.forEach((p,i)=>mesh.setMatrixAt(i,debrisTransform(p).multiply(m.matrixWorld)));
+    mesh.computeBoundingSphere();result.add(mesh);
+   });
+   if(!found)throw Error('Empty debris library scene '+index);
+  }
+ }catch(error){result.traverse(o=>{if(o.isInstancedMesh)o.dispose();});throw error;}
+ return result;
 }
 // Each cloned planet has independent animation bindings and a single mixer.
 // Keep the source root transform untouched: animated root translations must not
@@ -102,11 +132,12 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  function clear(){revision++;stopAnimations();root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
  function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);root.add(mesh);return mesh;}
  function update(hazards=[],quality='high'){
-  const plan=terrainModelPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
+  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision;let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0;
   const planetAssets=new Map(),planetAnimations=new Map();
   const active=()=>!disposed&&generation===revision;
   host.dataset.terrainAnimationFrames='0';
+  host.dataset.terrainDebrisPieces=String(debris.length);host.dataset.terrainDebrisLoaded='0';
   const note=()=>{host.dataset.terrainEarthProfileCount=String(earthCount);host.dataset.terrainTheiaProfileCount=String(theiaCount);host.dataset.terrain4KPlanetsLoaded=String(fourK);host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,asset])=>({id,...asset})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainUltraPlanetsLoaded=String(ultra);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(animations.length);render();};
   const attempt=async(model,apply)=>{
    const lease=acquire(model);leases.add(lease);
@@ -175,7 +206,12 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   if(plan.asteroids.length){const detailed=plan.asteroids.slice(0,DETAIL_HEX_LIMIT),rest=plan.asteroids.slice(DETAIL_HEX_LIMIT),fallback=asteroidProxy(detailed);root.add(fallback);owned.push(fallback,fallback.geometry,fallback.material);
    if(rest.length){const proxy=asteroidProxy(rest);root.add(proxy);owned.push(proxy,proxy.geometry,proxy.material);}
    load(ASTEROID_FIELD_MODEL,source=>{const instances=asteroidInstances(source,detailed);root.remove(fallback);root.add(instances);instances.traverse(o=>{if(o.isInstancedMesh)owned.push(o);});});
-  }note();
+  }
+  if(debris.length){
+   const fallback=debrisProxy(debris);root.add(fallback);owned.push(fallback,fallback.geometry,fallback.material);
+   load(DEBRIS_LIBRARY,source=>{const instances=debrisInstances(source,debris);root.remove(fallback);root.add(instances);instances.traverse(o=>{if(o.isInstancedMesh)owned.push(o);});host.dataset.terrainDebrisLoaded='1';});
+  }
+  note();
  }
  return {update,farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
 }

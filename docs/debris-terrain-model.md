@@ -1,0 +1,9 @@
+# Debris terrain
+The debris layer reuses the existing terrain asset lease and draws static metallic wreckage without altering hazard strength, authoritative hex lists, combat, picking or saved state. Adjoining axial hexes (including overlaps between hazards) form one cluster. The budget is min(48, round(8 * sqrt(hex count))), with a board cap of 384 distributed round-robin. Scatter is deterministic, stays within its hex, and samples the full extent. If the asset cannot be loaded, instanced box fragments retain the visual indication. The underlying hex overlay remains authoritative.
+
+## Asset
+Extracted from the supplied two GLBs and installed at `public/models/terrain/debris-pieces.glb.gz`. SHA-256: `f918c2d851cb1814cb4e65dedad4f262136f436e2d1b89bb76121528a5c14d3b` (4,789,101 bytes). The accompanying `debris-pieces.json` records attribution and scene indices.
+Sources: SebastianSosnowski, CC BY 4.0, [part 1](https://sketchfab.com/3d-models/spaceships-junk-yard-asset-part1-c962c07f89c34e2a9d6714b3d408b878) and [part 2](https://sketchfab.com/3d-models/spaceships-junk-yard-asset-part2-f8fc1c20073448ccb4803335703c9129). Modified by extracting 13 distinct components, centring and normalising to unit bounding radius, removing unrelated geometry and reducing texture atlases to 1024px. Scene order: Panel01a, Panel01c, Ring01c, Ring00d, Scaffold01, Tank01, PentagonPlatform01, Engine01, U_Headmodule01, U_Enginesmodule01, U_Antenna01, Techbox02v2, Tank01v3.
+
+## Validation
+Existing terrain model and layer tests cover connected footprints, deterministic density, fallback, leases and removal. Binary and receipt checksums and GLB scene count verified on import. Before merge, visually inspect a single hex, a connected multi-hex field, separated clusters and live terrain removal. Run the consolidated merge gate.

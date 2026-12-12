@@ -182,3 +182,19 @@ test('Earth atmosphere clones only the two named materials, keeps original maps 
  assert.equal(outer.alphaTest,.057);assert.equal(outer.depthWrite,true);
  for(const material of owned)material.dispose();for(const material of [outer,inner,cloud,surface])material.dispose();geometry.dispose();map.dispose();
 });
+
+test('debris uses one leased scene library, replaces the proxy and clears on removal',async()=>{
+ const urls=[],released=[];
+ const f=fixture(model=>{urls.push(model.url);const library=new THREE.Group();for(let i=0;i<13;i++){const piece=new THREE.Group();piece.add(new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial()));library.add(piece);}return {ready:Promise.resolve(library),release(){released.push(model.url);}};});
+ f.layer.update([{id:'d',type:'debris',hexes:[{q:3,r:4}]}]);await settle();
+ assert.equal(urls[0],'/models/terrain/debris-pieces.glb.gz');
+ assert.equal(f.host.dataset.terrainDebrisPieces,'8');assert.equal(f.host.dataset.terrainDebrisLoaded,'1');
+ let count=0;f.scene.traverse(o=>{if(o.isInstancedMesh)count+=o.count;});assert.equal(count,8);
+ f.layer.update([]);assert.equal(f.host.dataset.terrainDebrisPieces,'0');assert.equal(released.length,1);assert.equal(f.scene.children[0].children.length,0);f.layer.dispose();
+});
+test('unavailable debris asset leaves a bounded visible proxy',async()=>{
+ const f=fixture(()=>({ready:Promise.reject(Error('missing debris asset')),release(){}}));
+ f.layer.update([{id:'d',type:'debris',hexes:[{q:3,r:4}]}]);await settle();
+ assert.equal(f.host.dataset.terrainDebrisLoaded,'0');assert.equal(f.host.dataset.terrainModelsUnavailable,'1');
+ assert.equal(f.scene.children[0].children[0].count,8);f.layer.dispose();
+});
