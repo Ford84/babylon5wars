@@ -32,7 +32,7 @@ test('real scene variants are instanced, updated and bounded by detailed/proxy b
  const swarm=createMeteorSwarmObject({source:source.root,tracks});
  assert.equal(swarm.rockCount,600);assert.equal(swarm.detailCount,METEOR_DETAIL_LIMIT);assert.equal(swarm.proxyCount,600-METEOR_DETAIL_LIMIT);
  assert.equal(swarm.root.children.reduce((n,m)=>n+m.count,0),600);
- assert.ok(swarm.root.children.length<=11);
+ assert.equal(swarm.root.children.length,11);
  const initial=snapshot(swarm);swarm.update(3);assert.notDeepEqual(snapshot(swarm),initial);
  swarm.update(METEOR_SWARM_PERIOD_SECONDS-3);assert.deepEqual(snapshot(swarm),initial);
  swarm.dispose();source.geometry.dispose();source.material.dispose();

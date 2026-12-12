@@ -83,10 +83,27 @@ export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTra
    model?.traverse(m=>{if(m.isMesh&&!m.isSkinnedMesh&&!m.isInstancedMesh&&m.geometry&&m.material)parts.push({geometry:m.geometry,material:m.material,transform:new THREE.Matrix4().multiplyMatrices(inverse,m.matrixWorld)});});
    if(parts.length)variants.set(scene,parts);
   }
-  // Spread expensive instances evenly across the population instead of
-  // privileging the first part of a future multi-hex field.
-  const wanted=Math.min(detailLimit,particles.length);
-  const picks=new Set(Array.from({length:wanted},(_,i)=>Math.floor((i+.5)*particles.length/wanted)));
+  // Allocate detail across available variants, then sample each variant's
+  // tracks evenly. A fixed stride through a repeating scene sequence could
+  // otherwise favour only two shapes at the 600-rock budget.
+  const candidates=new Map();
+  particles.forEach((t,i)=>{if(variants.has(t.scene)){if(!candidates.has(t.scene))candidates.set(t.scene,[]);candidates.get(t.scene).push(i);}});
+  const counts=new Map([...candidates.keys()].map(scene=>[scene,0]));
+  let remaining=Math.min(detailLimit,particles.length);
+  while(remaining>0){
+   let allocated=false;
+   for(const [scene,indices] of candidates){
+    if(remaining===0)break;
+    if(counts.get(scene)>=indices.length)continue;
+    counts.set(scene,counts.get(scene)+1);remaining--;allocated=true;
+   }
+   if(!allocated)break;
+  }
+  const picks=new Set();
+  for(const [scene,indices] of candidates){
+   const n=counts.get(scene);
+   for(let i=0;i<n;i++)picks.add(indices[Math.floor((i+.5)*indices.length/n)]);
+  }
   particles.forEach((t,i)=>{
    if(picks.has(i)&&variants.has(t.scene)){if(!detailed.has(t.scene))detailed.set(t.scene,[]);detailed.get(t.scene).push(i);detailCount++;}
    else proxy.push(i);
