@@ -13,7 +13,10 @@ const root=fileURLToPath(new URL('../ship-imports/',import.meta.url));
 const metadata=new Set(['$schema','schemaVersion','importContractVersion','activationEvidence','verification','selectable','automaticCombatReady','completeForAutomaticCombat','supportedScenarios','reuseModel']);
 export function comparableHull(h){return Object.fromEntries(Object.entries(h).filter(([k])=>!metadata.has(k)).map(([k,v])=>[k,k==='weapons'?v.map(w=>({id:w.id,mounts:w.mounts})):v]));}
 export function bundleDifferences(source,runtime){
- const a=comparableHull(source),b=comparableHull(runtime);
+ // Compare the preserved printed record, not the explicitly derived game policy.
+ const {historicalReactorRefit:refit,...printed}=runtime;
+ if(refit)printed.extraPower=refit.sourceExtraPower;
+ const a=comparableHull(source),b=comparableHull(printed);
  return [...new Set([...Object.keys(a),...Object.keys(b)])].sort().filter(k=>!isDeepStrictEqual(a[k],b[k])).map(k=>({field:k,status:!Object.hasOwn(a,k)?'runtime-only':!Object.hasOwn(b,k)?'archive-only':'changed'}));
 }
 export function migrationCandidate(raw,runtime){

@@ -7,6 +7,7 @@ import {CIVILIAN_LINER} from './civilian-liner.mjs';
 import {WHITE_STAR} from './white-star.mjs';
 import {WHITE_STAR_VARIANTS} from './white-star-variants.mjs';
 import {IMPORTED_SHIPS} from './imported-ships.mjs';
+import {applyHistoricalReactorRefits} from './historical-reactor-refits.mjs';
 import {PRIMUS} from './primus.mjs';
 import {MOGRATTI} from './mogratti.mjs';
 import {MOGRATH} from './mograth.mjs';
@@ -19,7 +20,7 @@ const omegaModelIds=new Set(['earth-omega-v3-2e-sf','earth-omega-pulse-v2-2e-sf'
 function attachReviewedModel(h){
  return omegaModelIds.has(h.id)?{...h,modelUrl:'/models/ships/earth-omega.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{mapRotation:[0,0,0],previewRotation:[0,0,0],...h.modelConfig}}:h;
 }
-export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...IMPORTED_SHIPS.map(gateImportedActivation).map(attachReviewedModel),CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
+export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedModel),CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
 export function createHullRegistry(records,{fallbackId}={}){
  const byId=new Map();
  for(const record of records){
