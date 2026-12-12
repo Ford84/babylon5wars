@@ -190,7 +190,22 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
  }
  const balance=()=>hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0))-(shieldPlan()?.totalPower??0);
  let remaining=balance();
- const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)&&id!=='jump_aft_centre').sort(([a,x],[b,y])=>Number(b==='jammer')-Number(a==='jammer')||y-x||a.localeCompare(b));
+ // Derived Primordial upgrades can create a normal-load deficit. Preserve the
+ // main slicers and sensors for ordinary tactical combat, shedding jump-point
+ // disruption and phasing first. Still fall back to every legal system when
+ // damage makes the preferred allocation insufficient. This is an automatic
+ // allocation preference, not a change to the player's power rules.
+ const primordials=hull.shadow?.primordial===true&&Array.isArray(hull.primordialUpgrade?.weaponUpgrades);
+ const shedPriority=id=>{
+  if(!primordials)return 0;
+  const system=hull.scs.systems.find(s=>s.id===id);
+  if(hull.weaponMounts.some(m=>m.id===id&&m.weaponId==='vortex-disruptor'))return 0;
+  if(system?.kind==='phasing-drive')return 1;
+  if(hull.primordialUpgrade.weaponUpgrades.some(u=>u.mountId===id))return 4;
+  if(system?.kind==='sensor')return 3;
+  return 2;
+ };
+ const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)&&id!=='jump_aft_centre').sort(([a,x],[b,y])=>shedPriority(a)-shedPriority(b)||Number(b==='jammer')-Number(a==='jammer')||y-x||a.localeCompare(b));
  for(const [id,n] of candidates){if(remaining>=0)break;deactivated.add(id);remaining=balance();}
  return {deactivated:[...deactivated],shutdown:dead.has('reactor')||remaining<0||reactorOverloadAllowed(hull)&&!!trial.condition?.effects?.containmentBreach};
 }

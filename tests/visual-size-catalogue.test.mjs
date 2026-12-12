@@ -12,6 +12,8 @@ test('visual size targets retain the agreed linear proportions',()=>{
  for(const key of Object.values(VISUAL_HULL_FAMILIES))assert.ok(STANDARD_VISUAL_SIZES[key],key);
 });
 const newShadowCapitalSizes=new Map([['shadow-carrier-v2-2e-sf',100],['shadow-dreadnought-v2-2e-sf',187.5]]);
+// Reviewed refits preserve the parent's approved exception, not the old mesh-based fallback.
+const approvedShadowCapitalSize=h=>newShadowCapitalSizes.get(h.id)??newShadowCapitalSizes.get(h.historicalRefitOf);
 test('registered hull catalogue assigns every current hull and sizes equal-factor variants consistently',()=>{
  const rows=visualSizeCatalogue(HULL_PROFILES),missing=rows.filter(r=>!r.size);
  assert.deepEqual(missing.map(r=>r.id).sort(),[]);
@@ -232,14 +234,14 @@ test('all current hulls use source factors or documented exceptions, with no uni
  for(const h of HULL_PROFILES){
   const d=visualSizeDecision(h,{lookup}),before=legacyVisualSizeFor(h,{lookup});
   assert.ok(d.size,h.id);
-  if(newShadowCapitalSizes.has(h.id)){assert.equal(d.source,'approved-shadow',h.id);assert.equal(d.needsReview,false,h.id);assert.equal(d.size.percent,newShadowCapitalSizes.get(h.id),h.id);}
+  if(approvedShadowCapitalSize(h)!==undefined){assert.equal(d.source,'approved-shadow',h.id);assert.equal(d.needsReview,false,h.id);assert.equal(d.size.percent,approvedShadowCapitalSize(h),h.id);}
   if(d.source==='ramming-factor'){
    assert.equal(d.size.percent,rammingVisualPercent(h.rammingFactor)*(firstOneVisualRace(h)?1.25:1),h.id);
    assert.equal(d.needsReview,false,h.id);
-  }else if(['approved-shadow','approved-planet-killer','installation','legacy-fallback'].includes(d.source)&&before&&!newShadowCapitalSizes.has(h.id)){
+  }else if(['approved-shadow','approved-planet-killer','installation','legacy-fallback'].includes(d.source)&&before&&approvedShadowCapitalSize(h)===undefined){
    assert.deepEqual(d.size,before,h.id);
   }
-  if(shadowVisualRace(h)&&before&&!newShadowCapitalSizes.has(h.id))assert.deepEqual(d.size,before,h.id);
+  if(shadowVisualRace(h)&&before&&approvedShadowCapitalSize(h)===undefined)assert.deepEqual(d.size,before,h.id);
   if(d.source==='legacy-fallback')assert.equal(d.needsReview,true,h.id);
   const model=hullModel(h.id);
   assert.equal(model.visualSizeSource,d.source,h.id);
@@ -335,4 +337,13 @@ test('Shadow manual sizes survive any source ramming factor; unknown families re
  }
  assert.equal(visualSizeFor({...unknown,variantOf:'shadow-cruiser-v1-2e-sf'}).percent,100);
  assert.equal(visualSizeFor({...unknown,faction:'Minbari'}).percent,125);
+});
+
+test('all four Primordial source refits inherit the exact approved Ancient model size',()=>{
+ const lookup=id=>HULL_PROFILES.find(h=>h.id===id);
+ for(const h of HULL_PROFILES.filter(h=>h.primordialUpgrade?.baseHullId)){
+  const parent=lookup(h.primordialUpgrade.baseHullId);assert.ok(parent,h.id);
+  assert.deepEqual(visualSizeDecision(h,{lookup}).size,visualSizeDecision(parent,{lookup}).size,h.id);
+  assert.equal(h.modelUrl,parent.modelUrl,h.id);
+ }
 });

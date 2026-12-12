@@ -54,7 +54,7 @@ test('Primordial drafts pass ordinary importer preflight without activation',()=
  }
 });
 
-import {calculateReactorBudget,generalSystemPower} from '../shared/advanced-ship-state.mjs';
+import {calculateReactorBudget,generalSystemPower,passivePowerChoices} from '../shared/advanced-ship-state.mjs';
 import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
 import {fleetDeploymentLimits} from '../shared/fleet-setup.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
@@ -128,3 +128,21 @@ for(const [name,capacity] of [['shadow-primordial-patrol',0],['shadow-primordial
   if(capacity)assert.equal(result.sides.red.shadowBombLaunches,capacity);
  });
 }
+
+test('automatic power allocation keeps Primordial slicers and sensors online and falls back after damage',()=>{
+ const expected=[['phasing_drive'],['vortex'],['phasing_drive'],['vortex_3']];
+ for(const [i,base] of derivedIds.entries()){
+  const h=HULL_PROFILES.find(s=>s.id===base+'-primordial'),trial={condition:{damage:{},effects:{}}};
+  const normal=passivePowerChoices(h,trial,1);
+  assert.deepEqual(normal.deactivated,expected[i],h.id);
+  assert.equal(normal.shutdown,false,h.id);
+  assert.equal(calculateReactorBudget({hull:h,deactivated:normal.deactivated}).reactorShutdown,false,h.id);
+  assert.ok(h.primordialUpgrade.weaponUpgrades.every(u=>!normal.deactivated.includes(u.mountId)),h.id);
+  assert.ok(!normal.deactivated.includes('sensors'),h.id);
+  const unavailable=h.scs.systems.filter(s=>s.kind==='phasing-drive'||s.kind==='weapon'&&s.weaponCardId==='vortex-disruptor').map(s=>s.id);
+  const damaged=passivePowerChoices(h,trial,2,unavailable);
+  assert.ok(damaged.deactivated.every(id=>!unavailable.includes(id)),h.id);
+  assert.ok(damaged.deactivated.includes('sensors'),h.id);
+  assert.equal(calculateReactorBudget({hull:h,deactivated:damaged.deactivated,destroyedSystems:unavailable,shutdown:damaged.shutdown,allowShutdown:true}).reactorShutdown,damaged.shutdown,h.id);
+ }
+});
