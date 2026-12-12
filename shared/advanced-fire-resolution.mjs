@@ -58,11 +58,11 @@ export function sustainedDamage({weapon,trial,mountId,targetId,damage,shield,ada
  const cat=weaponForMode(weapon,'Sustained').class.toLowerCase();
  return {...damage,mode:'Sustained',damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,cat):0,previousArmourPaid:used.filter(k=>k.startsWith('armour:'+targetId+':')).map(k=>k.slice(('armour:'+targetId+':').length)),usedDefences:r.usedDefences,exposureTurn:state.turn-(state.active?.shots??0),weaponCategory:cat};
 }
-export function commitAdvancedFire(trial,{weapon,mountId,mode,targetId,conditions,hit,damage,trace=[]}){
+export function commitAdvancedFire(trial,{weapon,mountId,mode,targetId,conditions,hit,misfired=false,damage,trace=[]}){
  const state=trial.advancedSystems?.sustained?.[mountId];if(!state)return;
  if(mode!=='Sustained'){trial.advancedSystems.sustained[mountId]=resetSustainedAfterNormalShot(state);return;}
  const cfg=prepareAdvancedWeapon(weapon).sustained;
- let n=resolveSustainedShot(cfg,state,conditions,hit);
+ let n=resolveSustainedShot(cfg,state,conditions,hit,{misfired});
  const keys=[...(damage?.usedDefences??[]),...trace.filter(x=>x.armour>0||x.adaptiveArmour>0).map(x=>'armour:'+targetId+':'+x.systemId)];
  if(hit&&keys.length)n=recordSustainedDefences(n,keys);
  trial.advancedSystems.sustained[mountId]=n;

@@ -49,7 +49,12 @@
         "enum": [
           "vulnerable-to-criticals",
           "ablated-armour",
-          "sluggish"
+          "sluggish",
+          "communications-problems",
+          "sensor-fluctuations",
+          "engine-fluctuations",
+          "weapon-misfirings",
+          "pre-existing-damage"
         ]
       },
       "description": "Registered, unconditional ship capabilities. Choose the historical service variant before battle."
