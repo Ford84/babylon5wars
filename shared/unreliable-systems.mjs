@@ -3,8 +3,8 @@ import {enhancementCriticalModifier} from './ship-enhancement-rules.mjs';
 import {rollDice,rollDie} from './dice.mjs';
 import {engineCriticalOutcome,sensorCriticalLoss,commandCriticalOutcome} from './system-critical-outcomes.mjs';
 // Kitchen Sink 10.14.2 and 10.14.4, pp200–201.
-// Source-backed fluctuation layer; misfire and pre-existing damage remain
-// staged. No trait admission until all applicable integrations are verified.
+// Source-backed unreliable effects. Admission of new traits remains gated
+// until all applicable integrations and reviewed hulls are accepted.
 const fluctuations=Object.freeze([['communications-problems','command'],['sensor-fluctuations','sensor'],['engine-fluctuations','engine']]);
 const exemptDamage=new Set(['command','sensor','engine','reactor','hangar']);
 const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
@@ -76,9 +76,9 @@ export function offensiveMisfire(hull,shot,die=rollDie,context={}){
  const [roll]=rollDice(die,10,1,{...context,label:'Weapon Misfire',systemId:shot.mountId,formula:'1D10'});
  return {roll,misfired:roll===1};
 }
-// One plan entry per physical eligible track. The normal standard-volley
-// reducer must apply the plan, including overkill and critical eligibility;
-// no direct damage mutation or initial critical policy is assumed here.
+// One plan entry per physical eligible track. The setup reducer applies
+// these standard volleys, including overflow; marked damage then contributes
+// to applicable later critical modifiers. This planner never edits tracks.
 export function preExistingDamagePlan(hull,damage,die=rollDie,context={}){
  if(!hasShipTrait(hull,'pre-existing-damage')||Object.hasOwn(damage,'preExistingDamageRolls'))return [];
  return hull.scs.systems.filter(s=>!exemptDamage.has(s.kind)).map(system=>{

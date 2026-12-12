@@ -12,6 +12,7 @@ import {isOrbitalSatellite,validateSatelliteDeployment,refreshSatelliteControl} 
 import {effectiveCondition} from './ship-condition.mjs';
 import {purchaseShipMissiles} from './ship-missile-technology.mjs';
 import {initialiseAblatedArmour} from './ablated-armour.mjs';
+import {initialisePreExistingDamage} from './pre-existing-damage.mjs';
 import {beginBattleUnreliableTurn} from './battle-unreliable.mjs';
 import {rollDie} from './dice.mjs';
 import {initialiseRecoveryObjects} from './recovery-objects.mjs';
@@ -65,6 +66,9 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const ablated=initialiseAblatedArmour(hull,n.condition.damage,initialDie,{actorId:row.owner_id,unitId:row.id});
   n.condition.damage=ablated.damage;
   if(ablated.rolls)journal.push({turn:1,phase:'power',type:'ablated_armour_initialised',shipId:row.id,rolls:ablated.rolls});
+  const existingDamage=initialisePreExistingDamage(hull,n.condition.damage,initialDie,{actorId:row.owner_id,unitId:row.id});
+  n.condition.damage=existingDamage.damage;
+  if(existingDamage.rolls)journal.push({turn:1,phase:'power',type:'pre_existing_damage_initialised',shipId:row.id,rolls:existingDamage.rolls});
   const launchers=initialiseBallisticLaunchers(hull,t.missileLoadout??{});if(Object.keys(launchers).length)n.ballisticLaunchers=launchers;
   if(isCapacitorHull(hull))Object.assign(n,initialiseVorlonTrial(hull,n,vorlonScenarioCharge(hull,scenario,row.id)));
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
