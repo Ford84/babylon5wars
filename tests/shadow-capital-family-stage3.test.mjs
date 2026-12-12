@@ -49,3 +49,54 @@ test('source weapon charge pools and explicit vortex source conflict',()=>{
  assert.equal(segments[0].intercept,-6);assert.equal(segments[1].hitModifier,-1);assert.deepEqual(segments[1].formula,{count:14,sides:10,bonus:30,perHex:0});
  assert.equal(vortexAttack({base:20,range:5,roll:19}).hit,false);assert.equal(vortexAttack({base:24,range:5,roll:19}).hit,true);
 });
+
+import {setClientBattleHulls} from '../shared/hull-registry.mjs';
+import {newCondition,effectiveCondition} from '../shared/ship-condition.mjs';
+import {STAGED_WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
+import {newFighterFlight} from '../shared/centauri-combat-data.mjs';
+import {physicalMountArc} from '../shared/weapon-targeting.mjs';
+import {initialiseShadowBombCarrier,shadowBombLaunchOptions,validateShadowBombOrder,settleShadowBombOrders,shadowRecoveryOptions,applyShadowFighterRecovery,reconcileShadowBombs} from '../shared/shadow-fighter-bomb-battle.mjs';
+for(const [name,,cap,,,thrust] of cases){
+ test(name+' actual source systems exercise authoritative Fighter Bomb battle adapters',()=>{
+  const layout=JSON.parse(readFileSync(new URL('../ship-imports-pending/shadow-'+name+'-v2-2e-sf/stage3-layout.json',import.meta.url)));
+  const carrier=capitalCandidateFromLayout(layout);
+  // Test-only scope: the real source layout, not a modified Patrol Cruiser,
+  // and the staged cards, without promoting them into the live weapon registry.
+  carrier.id='custom-test:shadow-stage3-'+name;
+  carrier.weapons=carrier.weapons.map(w=>({...structuredClone(STAGED_WEAPON_CATALOG[w.id]),...w}));
+  setClientBattleHulls([carrier]);
+  try{
+   const u={id:'carrier',owner_id:'p1',q:12,r:12,facing:0,speed:0,private_state:{trial:{
+    libraryId:carrier.id,condition:newCondition(carrier.id),
+    fighterComplement:fighterBombFlightSizes(cap).map(n=>newFighterFlight(SHADOW_MEDIUM_FIGHTER_SOURCE.id,n)),powerAllocation:{}
+   }}};
+   const s={ships:[u],fighterFlights:[],turn:1,phase:'fire_commit',operations:true,mapPreset:'standard',declarations:[],journal:[]};
+   assert.equal(effectiveCondition(u.private_state.trial,1).freeThrust,thrust);
+   initialiseShadowBombCarrier(s,u);
+   const o=shadowBombLaunchOptions(s,u);assert.equal(o.ready,true);assert.equal(o.maximum,cap);
+   const target=[{q:13,r:12},{q:12,r:13},{q:11,r:13},{q:11,r:12},{q:12,r:11},{q:13,r:11}].find(t=>physicalMountArc({shooter:u,target:t,arc:o.arc}).allowed);
+   assert.ok(target);assert.throws(()=>validateShadowBombOrder(s,u,{...target,count:cap+1}));
+   s.declarations=[{fire:{fighterBomb:validateShadowBombOrder(s,u,{...target,count:cap})}}];
+   settleShadowBombOrders(s);
+   assert.deepEqual(s.fighterFlights.map(f=>f.fighters.length),fighterBombFlightSizes(cap));
+   assert.equal(shadowBombLaunchOptions(s,u).maximum,0);
+   settleShadowBombOrders(s);assert.equal(s.fighterFlights.flatMap(f=>f.fighters).length,cap);
+   assert.deepEqual(shadowRecoveryOptions(s,u),[]);
+   s.turn=2;s.phase='hangar';
+   for(const f of s.fighterFlights){f.q=u.q;f.r=u.r;f.speed=u.speed;}
+   const f=s.fighterFlights[0],x=f.fighters[0];x.damage=3;x.shadowDiffuser.tendrils=[2,1];
+   const option=shadowRecoveryOptions(s,u).find(v=>v.id===x.shadowBombLink);
+   assert.equal(option.transfer,6);assert.equal(option.devices.length,2);
+   applyShadowFighterRecovery(s,u,{shadowRecover:[{id:option.id,device:option.devices[0].systemId}]},()=>1);
+   const d=u.private_state.trial.condition.damage;
+   assert.equal(d.specialist.diffusers.segments.reduce((n,t)=>n+t.stored,0),6);
+   assert.equal(d.tracks.primary_structure.marked,0);
+   assert.equal(shadowBombLaunchOptions(s,u).maximum,0);
+   f.fighters[0].destroyed=true;reconcileShadowBombs(s);
+   assert.equal(u.private_state.trial.condition.damage.tracks.primary_structure.marked,1);
+   s.turn=3;s.phase='fire_commit';
+   assert.equal(shadowBombLaunchOptions(s,u).maximum,1);
+   assert.equal(carrier.selectable,false);assert.equal(reviewedShadowFighterCarrier(carrier),false);
+  }finally{setClientBattleHulls([]);}
+ });
+}
