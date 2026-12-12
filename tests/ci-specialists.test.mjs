@@ -44,6 +44,7 @@ test('only changed specialist capabilities trigger automatic diagnostics',()=>{
  assert.deepEqual(p('shared/ships/centauri/centauri-lias-v2-2e-sf.mjs').jobs,['centauri']);
  assert.deepEqual(p('shared/vorlon-ship-petals.mjs').jobs,['vorlon']);
  assert.deepEqual(p('src/ScsArtwork.jsx').jobs,['positioned-text']);
+ for(const path of ['src/ShadowFighterSheet.jsx','public/images/shadow-medium-fighter-v2-2e-sf-live.svg','public/images/shadow-medium-fighter-v2-2e-sf-v1-schematic.svg','fighter-imports/shadow-medium-fighter-v2-2e-sf/source-artwork.svg'])assert.ok(p(path).jobs.includes('positioned-text'),path);
  assert.deepEqual(p('public/images/secundus-live.svg').jobs,['secundus']);
  assert.deepEqual(p('worker/index.mjs').jobs,['worker-parity']);
  assert.deepEqual(p('src/ktx2-support.js').jobs,['gpu-compression']);

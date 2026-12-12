@@ -1,6 +1,6 @@
 import {validateShadowEra,reviewedShadowDeploymentHull} from './shadow-primordial.mjs';
 import {hasFighterBombCarrier,isShadowFighter} from './shadow-fighter-bombs.mjs';
-import {fighterBombPurchaseCount} from './shadow-fighter-bomb-carrier.mjs';
+import {fighterBombPurchaseCount,fighterBombFlightSizes,reviewedShadowFighterCarrier} from './shadow-fighter-bomb-carrier.mjs';
 import {purchaseAssaultTelepaths} from './telepathic-attacks.mjs';
 import {fleetFirstOneEra,reviewedVorlonDeploymentHull,validateVorlonFighterDeployment} from './vorlon-deployment.mjs';
 import {validateBaseDeployment} from './starbase-rules.mjs';
@@ -31,10 +31,11 @@ export function fighterReserveProfiles(ship){
 }
 export function fighterPurchase(ship,selection={},ammo={}, {preview=false,stagedAssault=false,telepathSlots=[],firstOneEra='ancient',scenarioTelepaths=false}={}){
  if(hasFighterBombCarrier(ship)){
-  // Existing fleet schema purchases flights; independent per-fighter quantities need their own UI.
+  // Shadow selection counts individual essence, never conventional flights.
   if(!selection||typeof selection!=='object'||Array.isArray(selection)||Object.entries(selection).some(([id,n])=>!isShadowFighter(id)||!Number.isSafeInteger(n)||n<0)||!ammo||Object.keys(ammo).length)throw new RangeError('Only purchased Shadow Medium Fighter essence is allowed');
-  const count=Object.values(selection).reduce((n,x)=>n+6*x,0),p=fighterBombPurchaseCount(ship,count);
-  return {...p,flights:Array.from({length:count/6},()=>newFighterFlight('shadow-medium-fighter-v2-2e-sf',6))};
+  const count=Object.values(selection).reduce((n,x)=>n+x,0),p=fighterBombPurchaseCount(ship,count);
+  if(count&&(!reviewedShadowFighterCarrier(ship)||fighterFlightData('shadow-medium-fighter-v2-2e-sf').selectable===false))throw new RangeError('Shadow fighter purchase requires an accepted carrier and fighter profile');
+  return {...p,flights:fighterBombFlightSizes(count).map(n=>newFighterFlight('shadow-medium-fighter-v2-2e-sf',n))};
  }
  if(ship?.faction==='Earth Alliance'){
   if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter','yLoadedPerFighter','yReserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');

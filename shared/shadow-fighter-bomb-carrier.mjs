@@ -22,3 +22,12 @@ export function fighterBombPurchaseCount(h,count){
  if(!Number.isSafeInteger(count)||count<0||count>capacity)throw new RangeError('Fighter Bomb purchase exceeds printed complement');
  return {count,points:count*SHADOW_MEDIUM_FIGHTER_SOURCE.combatPoints};
 }
+
+// Each selection unit is one purchased essence; six is a flight size, not a purchase minimum.
+export function fighterBombFlightSizes(count){
+ if(!Number.isSafeInteger(count)||count<0||count>24)throw new RangeError('Invalid Shadow essence quantity');
+ return Array.from({length:Math.ceil(count/6)},(_,i)=>Math.min(6,count-6*i));
+}
+export function reviewedShadowFighterCarrier(h){
+ return !!(hasFighterBombCarrier(h)&&h.faction==='Shadows'&&h.selectable===true&&h.automaticCombatReady===true&&h.shadowEquipment&&h.importContractVersion===2&&h.activationEvidence?.approvalMode==='source-reviewed'&&!fighterBombCarrierIssues(h).length);
+}
