@@ -1,0 +1,51 @@
+{
+  "sourceSha256": "0f24ec9a90d6ab56493390a6eeca4e9832164dd04de0d6da0863e6b10fa66f29",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "samples": [
+        "Shadow Strike Destroyer"
+      ],
+      "role": "Title and name/counter fields"
+    },
+    {
+      "family": "OCR-A BT",
+      "samples": [
+        "Speed"
+      ],
+      "role": "Movement table"
+    },
+    {
+      "family": "City",
+      "samples": [
+        "PRIMARY HITS"
+      ],
+      "role": "Body text, weapon cards, special notes and hit chart"
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "samples": [
+        "5"
+      ],
+      "role": "Armour and system ratings"
+    },
+    {
+      "family": "Omni Black",
+      "samples": [
+        "PRIMARY"
+      ],
+      "role": "Section and weapon/tendril labels"
+    },
+    {
+      "family": "City Medium Italic",
+      "samples": [
+        "Special: Ignores armor. Can"
+      ],
+      "role": "Weapon special notes"
+    }
+  ],
+  "sourceReview": "Reopened original Variants 4, Version 4: 2E/V4, page 1; exact SHA-256 0f24ec9a90d6ab56493390a6eeca4e9832164dd04de0d6da0863e6b10fa66f29. Second source comparison of Medium Ancient ship, 1200 CP, ramming 50, initiative +14, defence 13 all sides, jump delay 8, 3/2 acceleration/deceleration, pivot and roll 1+1, turn cost 1/3 and delay 1/4, speed table, no extra power and printed N/A efficiency, four 3-point Bio-Drives, sensor rating 12, repair rating 2, two rate-10 diffusers with 90 capacity per side, pilot, reactor, phasing drive, all system armour and mount arcs, printed primary chart and second 19-20 pilot reroll. Compared the weapon cards (2 x light-molecular-slicer-beam) and notes with the transcribed record; Uncommon Destroyer variant, no carried craft. Re-extracted source vector outlines from the original PDF: 156 unique 6.75-point physical cells and all twelve 33.75 x 13.5 tendril rectangles match draft coordinates within 0.005 point. Inspected original layout and both Chrome and WebKit static renders and live damage screenshot from artwork artifact 16586616648; actual fonts (Badloc ICG, OCR-A BT, City, Engravers Gothic BT, Omni Black, City Medium Italic), 1543 positioned characters, movement table, labels, system numbers and damage geometry verified; scrollable live modal clips the viewport, not the source artwork. Static outlines use real game font glyphs. Workflow 48905582309 (head 3510843fa8c5afff619751e2985dbe3c39106189) passed source-specific movement, EW, weapon fire and damage tests plus typography in both browsers. Existing shared model hash and yaw correction verified by source test; use approved 37.5 percent scale, not a distinct replacement mesh. Retain single-map combat, no purchased thrust, existing Bio-Drive extended-turn restriction; dimensional admission remains blocked. No other hulls approved.",
+  "sourceArtworkGitBlob": "80d77f915a7eb1108ec6ecd721e3bd75bf0bfea1",
+  "sourcePositions": 1543,
+  "damageBoxes": 156
+}

@@ -3,8 +3,12 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {SHADOW_DESTROYER_IDS,reviewedShadowDestroyerProfile} from '../shared/shadow-destroyer-profile.mjs';
-import {shipWeapon} from '../shared/weapon-catalog.mjs';
-import {setClientBattleHulls,HULL_PROFILES,hullProfile} from '../shared/hull-registry.mjs';
+import {HULL_PROFILES,hullProfile} from '../shared/hull-registry.mjs';
+import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
+import {validateShipRecord} from '../shared/ship-validation.mjs';
+import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
+import {validateFleet,defaultFleetPosition,fleetTotals} from '../shared/fleet-setup.mjs';
+import {hullModel,SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
 import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
 import {validateShipSchema} from '../scripts/ship-import-schema.mjs';
 import {validateDevelopmentSource} from '../scripts/ship-development.mjs';
@@ -23,25 +27,28 @@ import {canReuseShipModel,modelYawCorrection} from '../shared/ship-assets.mjs';
 import {validateVariantCounts} from '../shared/variant-deployment.mjs';
 import {dimensionalHullAdmission} from '../shared/first-one-release-policy.mjs';
 const sources=SHADOW_DESTROYER_IDS.map(id=>JSON.parse(readFileSync(new URL('../ship-imports-pending/'+id+'/source-import-draft.json',import.meta.url))));
-const existing=[...HULL_PROFILES,...sources];
+const existing=HULL_PROFILES;
 const rate=w=>variableRate(w)?{rateOfFireTurns:w.firingOptions[0].turns}:{};
 const row=(sid,owner,h,q,r,facing,speed=0)=>({id:sid,owner_id:owner,label:h.name,q,r,facing,speed,private_state:{trial:{...newVorchanTrialState(sid,owner,q,r,facing),libraryId:h.id,shipDataRevision:h.dataRevision}}});
 const die=(n,ctx={})=>n===20?(String(ctx.label).includes('Initiative')&&ctx.actorId==='p2'?20:1):Math.min(n,5);
 for(const source of sources){
- test(source.name+': exact source admission and release hold',()=>{
+ test(source.name+': exact source admission, original evidence and registered assets',async()=>{
   assert.ok(reviewedShadowDestroyerProfile(source));assert.deepEqual(validateShipSchema(source).issues,[]);
   assert.doesNotThrow(()=>validateDevelopmentSource(source,existing.filter(h=>h.id!==source.id)));
-  assert.deepEqual(shipCapabilityReport(source,{existing}).activation.blockers.map(x=>x.path),['shadowDestroyerAcceptance']);
+  assert.deepEqual(shipCapabilityReport(source,{existing}).activation.blockers,[]);
   for(const mutate of [x=>x.source.sha256='0'.repeat(64),x=>x.decelerationCost=3,x=>x.shadowEquipment.segments[0].capacity++,x=>x.scs.systems[0].armour++,x=>x.weaponMounts[0].arc.end++]){const x=structuredClone(source);mutate(x);assert.equal(reviewedShadowDestroyerProfile(x),false);}
   assert.equal(gateImportedActivation({...source,importContractVersion:2,selectable:true,automaticCombatReady:true}).selectable,false);
-  assert.equal(hullProfile(source.id),null);assert.equal(dimensionalHullAdmission(source).allowed,false);
+  const h=hullProfile(source.id),record=IMPORTED_SHIP_SOURCES.find(h=>h.id===source.id);
+  assert.ok(h?.selectable&&h.automaticCombatReady);assert.equal(record.activationEvidence.approvalMode,'source-reviewed');
+  assert.ok(reviewedShadowDestroyerProfile(h));assert.equal(validateShipRecord(h).valid,true);assert.deepEqual(validateShipRecord(h).warnings,[]);assert.deepEqual(await verifyActivation(record),[]);
+  assert.equal(dimensionalHullAdmission(h).allowed,false);assert.ok(h.weapons.every(w=>w.technologyOrigin==='first-one'));
+  const model=hullModel(h.id);assert.equal(model.url,'/models/ships/shadow-scout-destroyer.glb.gz');assert.equal(model.mapSize,6.5625);assert.equal(model.previewSize,13.125);
+  assert.equal(SHOWCASE_MODELS.filter(m=>m.id===h.id).length,1);
   assert.ok(canReuseShipModel({...source,modelUrl:'/models/ships/shadow-scout-destroyer.glb.gz',modelFormat:'glb-gzip'},existing));
  });
- test(source.name+': source-scoped authoritative movement, EW and weapons in a full battle turn',()=>{
-  // Test-only registered ID; no unreviewed source is added to the live catalogue.
-  const h={...source,id:'custom-test:'+source.id,selectable:true,automaticCombatReady:true,weapons:source.weapons.map(w=>shipWeapon(w.id,w.mounts,{technologyOrigin:w.technologyOrigin}))};
-  setClientBattleHulls([h]);
-  try{
+ test(source.name+': registered authoritative movement, EW and weapons in a full battle turn',()=>{
+  const h=hullProfile(source.id);assert.ok(h?.selectable&&h.automaticCombatReady);
+  {
    let s=createBattle([row('a','p1',h,5,10,1),row('b','p2',hullProfile('centauri-octurion-v2-2e-sf'),8,10,4)],[{user_id:'p1'},{user_id:'p2',role:'passive'}],'standard',{operations:true,combatFlow:'automatic',passivePlayerId:'p2'});
    let moved=false,fired=0,damageSeen=false;
    for(let i=0;i<120&&s.turn===1&&s.status==='active';i++){
@@ -73,7 +80,8 @@ for(const source of sources){
     assert.doesNotThrow(()=>battleView(s,'p1'));
    }
    assert.equal(s.turn,2);assert.equal(fired,h.weaponMounts.length);assert.ok(moved&&damageSeen);assert.equal(effectiveCondition(s.ships[0].private_state.trial,2).freeThrust,12);
-  }finally{setClientBattleHulls([]);}
+  }
+  assert.equal(hullProfile(source.id),h);
  });
 }
 
@@ -86,4 +94,14 @@ test('Shared source-family model is byte-verified, and variant and size restrict
  const [base,scout,strike]=sources;
  assert.equal(validateVariantCounts([{record:base,count:2},{record:scout,count:1}]),true);
  assert.throws(()=>validateVariantCounts([{record:base,count:1},{record:scout,count:1},{record:strike,count:1}]),/Uncommon/);
+});
+
+test('registered Destroyer family validates actual fleet purchases and uncommon variants',()=>{
+ const [base,scout,strike]=sources.map(s=>hullProfile(s.id));
+ const members=[{user_id:'p1'},{user_id:'p2'}];
+ for(const v of [scout,strike]){
+  const entries=[base,base,v,hullProfile('centauri-octurion-v2-2e-sf')].map((h,i)=>({ownerId:i===3?'p2':'p1',catalogId:h.id,fighterFlights:{},...defaultFleetPosition(i===3?1:0,i===3?0:i,'standard','free')}));
+  assert.equal(validateFleet(entries,members,'standard','free').length,4);assert.equal(fleetTotals(entries,members)[0].points,2*base.combatPoints+v.combatPoints);
+ }
+ assert.equal(SHOWCASE_MODELS.some(m=>m.id==='shadow-scout-destroyer'),false);
 });

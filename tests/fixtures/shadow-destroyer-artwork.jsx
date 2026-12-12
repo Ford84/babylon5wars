@@ -1,14 +1,13 @@
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import ShipSystems from '../../src/ShipSystems.jsx';
-import {hullProfile,setClientBattleHulls} from '../../shared/hull-registry.mjs';
-import {shipWeapon} from '../../shared/weapon-catalog.mjs';
+import {hullProfile} from '../../shared/hull-registry.mjs';
 import {newCondition} from '../../shared/ship-condition.mjs';
 import '../../src/style.css';
 const id=new URLSearchParams(location.search).get('id');
 if(!['shadow-destroyer-v2-2e-sf','shadow-scout-v2-2e-sf','shadow-strike-destroyer-v4-2e-v4'].includes(id))throw Error('Unknown source fixture');
-let h=hullProfile(id);
-if(!h){const raw=await (await fetch('/ship-imports-pending/'+id+'/source-import-draft.json')).json();h={...raw,id:'custom-test:'+id,weapons:raw.weapons.map(w=>shipWeapon(w.id,w.mounts,{technologyOrigin:w.technologyOrigin}))};setClientBattleHulls([h]);}
+const h=hullProfile(id);
+if(!h?.selectable||!h.automaticCombatReady)throw Error('Registered Destroyer family hull unavailable');
 window.expectedRects=h.scs.systems.flatMap(s=>s.damageBoxes.map(b=>b.rect));
 function App(){
  const [marked,setMarked]=useState(false),condition=newCondition(h.id),damage=condition.damage;

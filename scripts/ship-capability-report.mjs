@@ -81,7 +81,8 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(isShadowDestroyerSource(h)){
   check('equipment','shadowDestroyerProfile',destroyer,'Exact printed Destroyer-family configuration required');
   if(destroyer)safe('equipment','shadowEquipment',()=>newSpecialistDamage(h));
-  unsupported('release','shadowDestroyerAcceptance','Pending source-specific combat, original typography and model acceptance');
+  // Exact source-family battle and typography acceptance passed on 3510843f, workflow 48905582309.
+  // Normal original-PDF review and immutable asset evidence remain required.
  }
  if(isShadowPatrolSource(h)){
   check('equipment','shadowPatrolProfile',patrol,'Exact physical source configuration required');
