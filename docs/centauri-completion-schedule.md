@@ -34,7 +34,7 @@ Planning inventory: 95 original PDFs in `centauri_official.zip`, 70 represented 
 | 2 | Historical fighters | 4 | Medium | Pending |
 | 3 | Jump ships and electronic warfare | 2 | Medium | Pending |
 | 4 | Upgraded warships | 3 | High | Pending |
-| 5 | Remaining privateers | 3 | Medium–high | Pending |
+| 5 | Remaining privateers | 3 | Medium–high | Six source candidates prepared; source eligibility, Liuli routing and final import pending |
 | 6 | Bases and orbital defences | 3 | Medium–high | Pending |
 | 7 | Specialist warfare | 3 | High | Pending |
 | 8 | Soladon source resolution | 1 | Source dependent | Blocked |
