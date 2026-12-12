@@ -1,0 +1,47 @@
+name: Import split Earth assets for PR 303
+on:
+  push:
+    branches: ['asset-import/earth-8k-pr303']
+    paths: ['.github/workflows/import-earth-8k-pr303.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: earth-8k-split-terrain
+          fetch-depth: 1
+      - name: Download and validate both original parts
+        run: |
+          set -euo pipefail
+          mkdir -p public/models/terrain/high
+          curl --fail --location --proto '=https' --max-time 180 'https://www.dropbox.com/scl/fi/w236b5eeorvzm7swy31vc/earth_atmosphere_8k.glb?rlkey=pcrlgevcv09rw98zh0l68vyfi&dl=1' -o public/models/terrain/high/earth_atmosphere_8k.glb
+          curl --fail --location --proto '=https' --max-time 180 'https://www.dropbox.com/scl/fi/sl61jv2s2xb9t5f0sp8iq/earth_surface_8k.glb?rlkey=o2v08zepr82alb2kji1lob6ew&dl=1' -o public/models/terrain/high/earth_surface_8k.glb
+          cd public/models/terrain/high
+          sha256sum -c <<'EOF'
+          79bac3405d29afff92c7c714030f23bdceb24063a7fec38142e5aecd1151963c  earth_surface_8k.glb
+          745b190cf568954f94fbbab6225c9280e49943cdcc6e32b5a84d1307cad0f24e  earth_atmosphere_8k.glb
+          EOF
+          python3 - <<'PY'
+          import pathlib,struct,json
+          for name,size,count in [('earth_surface_8k.glb',5043372,1),('earth_atmosphere_8k.glb',25093500,3)]:
+              data=pathlib.Path(name).read_bytes()
+              assert len(data)==size<25*1024*1024
+              assert struct.unpack_from('<4sII',data)==(b'glTF',2,size)
+              length=struct.unpack_from('<I',data,12)[0]
+              j=json.loads(data[20:20+length])
+              assert len(j['meshes'])==count and len(j['animations'][0]['channels'])==2
+              assert 'CC-BY-4.0' in j['asset']['extras']['license']
+              print(name,size,'bytes verified')
+          PY
+      - name: Commit only the verified GLBs to the draft PR branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- public/models/terrain/high/earth_surface_8k.glb public/models/terrain/high/earth_atmosphere_8k.glb
+          git diff --cached --stat
+          git commit -m 'Add exact split 8K Earth terrain assets'
+          git push origin HEAD:refs/heads/earth-8k-split-terrain
