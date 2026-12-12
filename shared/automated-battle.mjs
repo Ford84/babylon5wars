@@ -54,6 +54,7 @@ import {coordinateCombat,resolveShipTier} from './battle-combat-phase.mjs';
 import {initialiseMovementPhase} from './battle-movement-phase.mjs';
 
 import {initialiseBattle} from './battle-initialisation.mjs';
+import {beginBattleUnreliableTurn} from './battle-unreliable.mjs';
 import {closeCombatTargets,shipAegisOptions,activeAegisTargets} from './close-combat-ew.mjs';
 import {prepareFighterShipTier,advanceFighterShipTier} from './fighter-ship-tier.mjs';
 import {resolveCSSGroupedTier,prepareCSSGroupedTier,replayCSSGroupedTier} from './chameleon-grouped-tier.mjs';
@@ -260,6 +261,7 @@ function completeTurn(s,die=rollDie){
  resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
  s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
+ beginBattleUnreliableTurn(s,die);
  if(s.dimensionalBoard===true)s.dimensionalTurnReady=true;
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}

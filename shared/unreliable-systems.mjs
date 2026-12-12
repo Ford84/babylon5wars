@@ -3,8 +3,8 @@ import {enhancementCriticalModifier} from './ship-enhancement-rules.mjs';
 import {rollDice,rollDie} from './dice.mjs';
 import {engineCriticalOutcome,sensorCriticalLoss,commandCriticalOutcome} from './system-critical-outcomes.mjs';
 // Kitchen Sink 10.14.2 and 10.14.4, pp200–201.
-// Staged, source-backed calculation layer. No trait admission or gameplay
-// scheduling until the turn, damage and guided-fire integrations are verified.
+// Source-backed fluctuation layer; misfire and pre-existing damage remain
+// staged. No trait admission until all applicable integrations are verified.
 const fluctuations=Object.freeze([['communications-problems','command'],['sensor-fluctuations','sensor'],['engine-fluctuations','engine']]);
 const exemptDamage=new Set(['command','sensor','engine','reactor','hangar']);
 const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
@@ -44,7 +44,7 @@ export function unreliableCriticalOutcome(check,roll,secondaryRoll=null){
  return {systemId:check.systemId,trait:check.trait,turn:check.turn,roll,modifier:check.modifier,total,effects,requiresSecondary,...(secondaryRoll!==null?{secondaryRoll}:{})};
 }
 // Store only a completed, current-turn result; no edits to permanent damage,
-// critical records or permanent effects. Integration will apply the overlay.
+// critical records or permanent effects. The effective condition reads it.
 export function resolveUnreliableTurn(hull,trial,turn,die=rollDie,context={}){
  if(trial.unreliableTurn?.turn===turn)return {trial,results:[]};
  const checks=unreliableTurnChecks(hull,trial,turn);
@@ -55,7 +55,10 @@ export function resolveUnreliableTurn(hull,trial,turn,die=rollDie,context={}){
   const r=unreliableCriticalOutcome(check,roll);
   return r.requiresSecondary?unreliableCriticalOutcome(check,roll,rollDice(die,20,1,{...ctx,label:'Engine Short'})[0]):r;
  });
- return {trial:{...trial,unreliableTurn:{turn,results}},results};
+ // The first scenario turn has no previous EW allocation to freeze. On
+ // subsequent turns retain an immutable snapshot, not a live order object.
+ const ewLock=results.some(r=>r.effects.ewLock)&&turn>1?{turn,defensive:trial.ewAllocation?.defensive??0,offensive:structuredClone(trial.ewAllocation?.offensive??{}),elint:structuredClone(trial.ewAllocation?.elint??{})}:null;
+ return {trial:{...trial,unreliableTurn:{turn,results,...(ewLock?{ewLock}:{})}},results};
 }
 export function unreliableTurnEffects(trial,turn){
  const effects={engineLoss:0,sensorLoss:0,initiativeLoss:0,fireControlLoss:0,ewLock:false,offensiveLimited:false,commandDisabled:false,engineShort:null};

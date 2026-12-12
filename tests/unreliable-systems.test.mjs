@@ -56,3 +56,35 @@ test('pre-existing damage plan exempts printed systems, includes structure and a
  assert.deepEqual(damage,before);assert.deepEqual(preExistingDamagePlan(hull,{...damage,preExistingDamageRolls:[]},()=>{throw Error('rerolled')}),[]);
  assert.deepEqual(preExistingDamagePlan(fixture(2).hull,damage,()=>{throw Error('unexpected roll')}),[]);
 });
+
+import {newCondition,effectiveCondition,projectTrial} from '../shared/ship-condition.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+test('actual condition projection applies current-turn effects independently of permanent criticals',()=>{
+ const libraryId='centauri-vorchan-v3-2e-sf',hull={...hullProfile(libraryId),traits:['vulnerable-to-criticals','communications-problems','sensor-fluctuations']};
+ const trial={libraryId,condition:newCondition(libraryId),ewAllocation:{turn:1,defensive:2,offensive:{b:3},elint:{}}};
+ trial.condition.effects.sensorLoss=1;
+ trial.condition.effects.initiativeLoss=1;
+ const before=structuredClone(trial),baseline=effectiveCondition(trial,2),rolls=[20,17];
+ const r=resolveUnreliableTurn(hull,trial,2,()=>rolls.shift());
+ const current=effectiveCondition(r.trial,2);assert.equal(current.sensorStrength,baseline.sensorStrength-4);assert.equal(current.initiativeModifier,baseline.initiativeModifier-4);assert.equal(current.offensiveLimited,true);
+ assert.deepEqual(projectTrial(r.trial,2).condition,before.condition);
+ assert.deepEqual(effectiveCondition(r.trial,3),effectiveCondition(before,3));
+ const locked=resolveUnreliableTurn(hull,trial,2,()=>1).trial;
+ assert.deepEqual(effectiveCondition(locked,2).ewLock,{turn:2,defensive:2,offensive:{b:3},elint:{}});
+ trial.ewAllocation.offensive.b=5;assert.equal(effectiveCondition(locked,2).ewLock.offensive.b,3);
+ assert.equal(effectiveCondition(locked,3).ewLock,null);
+ assert.equal(effectiveCondition(resolveUnreliableTurn(hull,trial,1,()=>1).trial,1).ewLock,null);
+});
+test('temporary engine reduction and short combine with permanent effects; off takes precedence',()=>{
+ const libraryId='centauri-vorchan-v3-2e-sf',hull={...hullProfile(libraryId),traits:['vulnerable-to-criticals','engine-fluctuations']};
+ const trial={libraryId,condition:newCondition(libraryId)};trial.condition.effects.engineLoss=1;
+ const baseline=effectiveCondition(trial,2);
+ const r=resolveUnreliableTurn(hull,trial,2,()=>13);assert.equal(effectiveCondition(r.trial,2).freeThrust,baseline.freeThrust-2);
+ assert.equal(effectiveCondition(r.trial,3).freeThrust,baseline.freeThrust);
+ const sys=hull.scs.systems.find(s=>s.kind==='engine');trial.condition.damage.tracks[sys.id].marked=6;
+ trial.condition.effects.engineShort={turn:2,mode:'runaway'};
+ const rolls=[20,14];const short=resolveUnreliableTurn(hull,trial,2,()=>rolls.shift()).trial;
+ assert.equal(effectiveCondition(short,2).engineShort,'off');assert.equal(effectiveCondition(short,2).freeThrust,0);
+ assert.equal(effectiveCondition(short,3).engineShort,null);
+ assert.equal(short.condition.effects.engineShort.mode,'runaway');
+});
