@@ -205,6 +205,10 @@ export const REVIEWED_PREPARED_HULL_MODELS=Object.freeze({
  'shadow-destroyer-v2-2e-sf':'shadow-scout-destroyer',
  'shadow-scout-v2-2e-sf':'shadow-scout-destroyer',
  'shadow-strike-destroyer-v4-2e-v4':'shadow-scout-destroyer',
+ // All three original Ships of the Fleet capital sheets use the same ship illustration.
+ // These are visual-only proxies, never refit or size inheritance declarations.
+ 'shadow-carrier-v2-2e-sf':'shadow-cruiser',
+ 'shadow-dreadnought-v2-2e-sf':'shadow-cruiser',
 
  'vorlon-battle-destroyer-v2-2e-sf':'vorlon-battle-destroyer',
  'vorlon-destroyer-escort-v2-2e-sf':'vorlon-battle-destroyer',

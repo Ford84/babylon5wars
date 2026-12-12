@@ -47,5 +47,9 @@ export default {
  "specialNotes": ["Advanced Sensors","Advanced Armor","Atmospheric Capable","Bio-Drive System","Limited Deployment (33%)"],
  "scsImage": "/images/shadow-dreadnought-v2-2e-sf-v1-schematic.svg",
  "verification": {"valid":true,"issues":[],"warnings":[],"systemCount":22,"damageBoxCount":343,"mountCount":4,"sourceReviewed":false,"readyForCombat":false},
+ "modelUrl": "/models/ships/shadow-cruiser.glb.gz",
+ "modelFormat": "glb-gzip",
+ "modelConfig": {"mapSize":32.8125,"previewSize":65.625,"mapRotation":[0,0,0],"previewRotation":[0,0,0]},
+ "reuseModel": true,
  "importContractVersion": 2
 };

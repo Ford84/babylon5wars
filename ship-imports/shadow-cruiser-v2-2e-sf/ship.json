@@ -3041,5 +3041,22 @@
       "No purchased thrust or combined dimensional admission",
       "Vortex Disruptor executable route and explicit 20/24 source discrepancy policy"
     ]
-  }
+  },
+  "modelUrl": "/models/ships/shadow-cruiser.glb.gz",
+  "modelFormat": "glb-gzip",
+  "modelConfig": {
+    "mapSize": 17.5,
+    "previewSize": 35,
+    "mapRotation": [
+      0,
+      0,
+      0
+    ],
+    "previewRotation": [
+      0,
+      0,
+      0
+    ]
+  },
+  "reuseModel": true
 }
