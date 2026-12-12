@@ -9,8 +9,8 @@ import {slicerProfile,allocateSlicerPool,vortexAttack} from '../shared/shadow-st
 import {gateImportedActivation} from '../shared/ship-activation.mjs';
 import {SHADOW_MEDIUM_FIGHTER_SOURCE} from '../shared/shadow-medium-fighter-source.mjs';
 const cases=[
- ['cruiser',2750,6,233,40,18,150,15,2,null],
- ['carrier',3000,24,256,50,18,150,15,1,33],
+ ['cruiser',2750,6,233,40,18,160,15,2,null],
+ ['carrier',3000,24,256,50,18,160,15,1,33],
  ['dreadnought',4250,12,343,72,24,230,25,4,33]
 ];
 const originDigest=rs=>createHash('sha256').update(rs.map(r=>r.slice(0,2).map(x=>x.toFixed(3)).join(',')).sort().join('\n')).digest('hex');
