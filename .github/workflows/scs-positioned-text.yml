@@ -58,6 +58,11 @@ jobs:
             node scripts/shadow-capital-artwork-browser.mjs --chrome
             node scripts/shadow-capital-artwork-browser.mjs --webkit
           fi
+          if [ -f 'ship-imports-pending/shadow-patrol-cruiser-v1-2e-wa-primordial/ship-draft.json' ]; then
+            node scripts/reconstruct-shadow-primordial-drafts.mjs --check
+            node scripts/shadow-primordial-artwork-browser.mjs --chrome
+            node scripts/shadow-primordial-artwork-browser.mjs --webkit
+          fi
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('browser-screens/shadow-patrol-artwork/*.png') != ''
         with:
@@ -84,4 +89,11 @@ jobs:
         with:
           name: shadow-capital-artwork-review
           path: browser-screens/shadow-capital-artwork/
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('browser-screens/shadow-primordial-artwork/**/*.png') != ''
+        with:
+          name: shadow-primordial-draft-artwork-review
+          path: browser-screens/shadow-primordial-artwork/
           retention-days: 7

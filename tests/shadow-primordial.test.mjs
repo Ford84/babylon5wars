@@ -53,3 +53,43 @@ test('Primordial drafts pass ordinary importer preflight without activation',()=
   assert.deepEqual(derivedPrimordialProfileIssues(hull),[]);
  }
 });
+
+import {calculateReactorBudget,generalSystemPower} from '../shared/advanced-ship-state.mjs';
+import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
+import {fleetDeploymentLimits} from '../shared/fleet-setup.mjs';
+import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {slicerProfile,allocateSlicerPool} from '../shared/shadow-stage6-weapons.mjs';
+const loadDerived=base=>JSON.parse(readFileSync(new URL('../ship-imports-pending/'+base+'-primordial/ship-draft.json',import.meta.url),'utf8'));
+test('all four derived hulls retain reactor output and require legal power deactivation',()=>{
+ for(const base of derivedIds){
+  const raw=loadDerived(base);delete raw.importContractVersion;
+  const h=prepareShip(raw),ancient=HULL_PROFILES.find(x=>x.id===base);
+  assert.ok(ancient);
+  const sum=x=>Object.values(generalSystemPower(x)).reduce((a,b)=>a+b,0);
+  assert.equal(sum(h)+h.extraPower,sum(ancient)+ancient.extraPower);
+  assert.throws(()=>calculateReactorBudget({hull:h}),/shortage/i);
+  const fixed=generalSystemPower(h),slicers=new Set(h.primordialUpgrade.weaponUpgrades.map(x=>x.mountId));
+  let released=0;const deactivated=[];
+  for(const [id,p] of Object.entries(fixed).filter(([id,p])=>!slicers.has(id)&&p>0)){
+   if(released>=-h.extraPower)break;deactivated.push(id);released+=p;
+  }
+  assert.ok(released>=-h.extraPower,'At least one legal power plan keeps the upgraded slicer powered: '+h.id);
+  const budget=calculateReactorBudget({hull:h,deactivated});
+  assert.equal(budget.reactorShutdown,false);assert.equal(budget.availablePower,released+h.extraPower);
+  for(const u of h.primordialUpgrade.weaponUpgrades){
+   const card=h.weapons.find(w=>w.id===u.to),profile=slicerProfile(card,3);
+   const mode=profile.modes[0],segments=allocateSlicerPool({weapon:card,charge:3,segments:[{role:'offensive',order:1,dice:profile.dice,constant:profile.constant,mode}]});
+   assert.equal(segments[0].formula.count,profile.dice);assert.equal(segments[0].formula.bonus,profile.constant);
+  }
+  assert.deepEqual(shipCapabilityReport(raw,{existing:HULL_PROFILES}).activation.blockers,[],h.id);
+ }
+});
+test('Ancient and Primordial Carrier and Dreadnought share each source deployment cap',()=>{
+ for(const base of derivedIds.slice(2)){
+  const ancient=HULL_PROFILES.find(x=>x.id===base),variant=loadDerived(base),filler=HULL_PROFILES.find(x=>x.id===derivedIds[1]);
+  const lookup=id=>[ancient,variant,filler].find(h=>h.id===id),members=[{user_id:'p1'}];
+  const entries=ids=>ids.map(catalogId=>({catalogId,ownerId:'p1',firstOneEra:'ancient'}));
+  assert.throws(()=>fleetDeploymentLimits(entries([base,variant.id,filler.id]),members,lookup),/Limited Deployment/);
+  assert.equal(fleetDeploymentLimits(entries([base,variant.id,filler.id,filler.id]),members,lookup),true);
+ }
+});
