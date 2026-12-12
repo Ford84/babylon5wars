@@ -214,8 +214,12 @@ export function settleVorlonMovement(hull,trial,turn){
  let state=reconcileCapacitors(hull,trial.vorlonPower,trial.condition);
  assert(!Object.hasOwn(state.payments,'movement-thrust'),'Movement power already settled');
  state=beforeVorlonMovement(state,turn,vorlonAutonomous(hull,trial));
- state=payVorlon(state,{turn,eventId:'movement-thrust',purpose:'thrust',cost:p.thrustPower});
- return {...trial,vorlonPower:state};
+ // A newly attacking Vorlon cannot manoeuvre; autonomy can reduce the recharge
+ // below the pre-EW reservation. Release the unaffordable, now unusable reservation.
+ const release=trial.shadowTelepathControl?.turn===turn&&trial.shadowTelepathControl.autonomous&&p.thrustPower>capacitorCharge(state);
+ const allocation=release?{...p,purchasedThrust:0,thrustPower:0,availablePower:capacitorCharge(state),unusedPower:capacitorCharge(state)}:p;
+ state=payVorlon(state,{turn,eventId:'movement-thrust',purpose:'thrust',cost:allocation.thrustPower});
+ return {...trial,powerAllocation:allocation,vorlonPower:state};
 }
 export function vorlonRepairCondition(hull,trial,turn){
  if(!hasVorlonRepairModifiers(hull))return trial.condition;

@@ -32,6 +32,8 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const trial=privateState?.trial;
  if(!trial||!hullProfile(trial.libraryId))throw new RangeError('Not a Vorchan trial ship');
  const hull=movementHull(trial),ratings=hullThrusters(trial.libraryId);
+ if(trial.shadowTelepathControl?.turn===turn&&trial.shadowTelepathControl.straightLineOnly&&action?.type!=='advance')throw new RangeError('Vorlon telepath must maintain straight-line movement');
+ const psi=trial.condition?.damage?.shadowTelepathy;if(psi?.turn===turn&&psi.haltRotation&&/pivot|roll/.test(action?.type??''))throw new RangeError('Telepathic lock halts rolls and pivots');
  if(isShadowOutpost(hull))return applyOutpostStage({ship,privateState,trial,action,turn});
  const bio=hasBioDrives(hull),requestedDirections=action?.bioDriveDirections??{};
  if(action&&Object.hasOwn(action,'bioDriveDirections')){if(!bio)throw new RangeError('Bio-Drive directions unavailable');action={...action};delete action.bioDriveDirections;}

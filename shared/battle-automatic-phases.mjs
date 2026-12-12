@@ -1,3 +1,4 @@
+import {refreshShadowTelepathy} from './shadow-special-battle.mjs';
 import {liveShip as live} from './battle-state-access.mjs';
 import {phaseRule} from './battle-phase-registry.mjs';
 import {privatePhaseActor} from './battle-private-phases.mjs';
@@ -11,7 +12,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
  // Iterate only through phases whose remaining work has no player decision.
  for(let step=0;step<12&&s.status==='active'&&!s.dimensionalClosureReady&&!s.dimensionalTurnReady;step++){
   if(privatePhaseActor(s)||s.carrierEscape||s.ballisticPending||s.energyMinePending||s.pulsarPending||s.collisionPending||s.grapplePending||s.podPending||s.boardingPending)break;
-  refreshPods(s);refreshGrapples(s);
+  refreshPods(s);refreshGrapples(s);if(s.shadowTelepaths)refreshShadowTelepathy(s);
   const phase=s.phase;let changed=false;
   // Ship-only phases must not require orders from owners without operational ships.
   if(s.operations&&['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)){
