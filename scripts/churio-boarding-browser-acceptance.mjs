@@ -84,8 +84,16 @@ try{
  browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  const stamp=Date.now();host=await register('ChurioBoarding'+stamp);opponent=await register('BoardingDefender'+stamp);
  const created=host.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
- await host.getByLabel('New Battle Map').selectOption('standard');
+ assert.equal(await host.getByLabel('New Battle Map',{exact:true}).count(),0);
  await host.getByRole('button',{name:'Create Battle',exact:true}).click();id=(await (await created).json()).id;
+ await host.getByLabel('Map Size',{exact:true}).waitFor();
+ assert.equal(await host.getByLabel('Map Size',{exact:true}).inputValue(),'standard-rect');
+ const mapSaved=host.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
+ await host.getByLabel('Map Size',{exact:true}).selectOption('standard');
+ assert.equal((await mapSaved).status(),200);
+ // Wait for the server-confirmed setup revision before interacting with the remounted fleet form.
+ await host.waitForFunction(()=>{const map=document.querySelector('select[aria-label="Map Size"]');return map?.value==='standard'&&!map.disabled;});
+
  await host.getByRole('button',{name:'Create Invitation',exact:true}).click();
  const code=await host.getByLabel('Single-Use Invitation Code').inputValue();
  await opponent.getByLabel('Invitation Code',{exact:true}).fill(code);await opponent.getByRole('button',{name:'Join Battle',exact:true}).click();

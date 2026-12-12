@@ -14,7 +14,7 @@ export async function savePrivateFleet({req,db,game,gameId,members,user}){
   b=await readBody(req);
   if(b.expectedRevision!==game.revision)return fail('Battle changed; reload',409);
   if(Object.keys(b).some(k=>!['entries','expectedRevision','dimensionalMode','reserveIndices'].includes(k)))return fail('Invalid fleet order');
-  fleet=validatePrivateFleet(b.entries,members,user.id,game.map_preset,game.deployment_mode||'free',{allowCSS:CSS_PRIVATE_START_ENABLED});
+  fleet=validatePrivateFleet(b.entries,members,user.id,game.map_preset,game.deployment_mode||'free',{allowCSS:CSS_PRIVATE_START_ENABLED,battleYear:game.battle_year??null});
   validateDimensionalFleetChoice(game,fleet,b.dimensionalMode,b.reserveIndices??[]);
  }catch(e){return fail(e instanceof RangeError?e.message:'Invalid fleet order');}
  const revision=game.revision+1,ids=fleet.map(()=>uuid());

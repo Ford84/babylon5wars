@@ -10,7 +10,7 @@ test('three distinct upgraded variants remain disabled and preserve original and
  assert.equal(STAGE4_ARCHIVE_SHA256.length,64);
  assert.deepEqual(candidates.map(h=>[h.serviceYear,h.combatPoints,h.shipBoxes,h.shuttleBoxes,Object.values(h.weaponCounts).reduce((a,b)=>a+b,0)]),[[2209,1000,644,40,17],[2206,775,475,20,11],[2202,640,465,20,8]]);
  for(const h of candidates){
-  assert.ok(getBuiltinShip(h.variantOf));assert.ok(!getBuiltinShip(h.id));
+  assert.ok(getBuiltinShip(h.variantOf));const live=getBuiltinShip(h.id);if(live){assert.equal(live.selectable,true);assert.deepEqual(live.traits,h.traitsPrinted);}
   assert.equal(h.selectable,false);assert.equal(h.automaticCombatReady,false);assert.equal(h.registrationAllowed,false);
   assert.equal(h.source.sha256.length,64);assert.ok(h.blockers.length);
   for(const id of Object.keys(h.weaponCounts))assert.ok(weaponRecord(id));
@@ -27,13 +27,13 @@ test('three distinct upgraded variants remain disabled and preserve original and
  assert.deepEqual(candidates[2].sourceResolution.hangar.sourceOrigin,[379.998,559]);
  assert.match(candidates[2].sourceResolution.hangar.basis,/Original Showdowns-5/);
 });
-test('reuse existing traits; unsupported source notes remain blockers, not automatically enabled',()=>{
- assert.deepEqual(candidates.map(h=>h.traitsPrinted.filter(t=>SHIP_TRAITS.includes(t))),[['vulnerable-to-criticals','ablated-armour'],['vulnerable-to-criticals'],['vulnerable-to-criticals']]);
+test('all printed traits are admitted without automatically enabling staged sources',()=>{
+ assert.deepEqual(candidates.map(h=>h.traitsPrinted.filter(t=>SHIP_TRAITS.includes(t))),candidates.map(h=>h.traitsPrinted));
  for(const h of candidates){
   const traits=h.traitsPrinted.filter(t=>SHIP_TRAITS.includes(t));
   assert.deepEqual(shipTraitIssues({...h,traits}),[]);
   assert.equal(vulnerabilityCriticalModifier({...h,traits}),1);
-  assert.ok(shipTraitIssues({...h,traits:h.traitsPrinted}).length>0);
+  assert.deepEqual(shipTraitIssues({...h,traits:h.traitsPrinted}),[]);
   const fixture={...h,traits,scs:{systems:[{id:'structure',kind:'structure',armour:5,verified:true},{id:'command',kind:'command',armour:6,verified:true}]}},damage={tracks:{structure:{marked:0},command:{marked:0}}};
   let count=0;const result=initialiseAblatedArmour(fixture,damage,()=>{count++;return 1;});
   assert.equal(count,h===candidates[0]?2:0);

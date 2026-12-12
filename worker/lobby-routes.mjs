@@ -1,3 +1,4 @@
+import {validateBattleYear} from '../shared/battle-year.mjs';
 import {isOpponentBehaviour} from '../shared/opponent-behaviour.mjs';
 import {json,fail,readBody} from './http.mjs';
 import {uuid,bytes,hex,sha} from './auth.mjs';
@@ -16,8 +17,9 @@ export async function lobbyRoute({req,db,path,user}){
   const opponent=b.opponentBehaviour??'passive';
   if(!isOpponentBehaviour(opponent)||opponent==='basic'&&mode!=='solo-test')return fail('Invalid opponent behaviour');
   if(b.privateFleets!==undefined&&(typeof b.privateFleets!=='boolean'||b.privateFleets&&mode!=='multiplayer'))return fail('Private fleets require multiplayer');
+  let battleYear=null;try{if(b.battleYear!==undefined)battleYear=validateBattleYear(b.battleYear);}catch(e){return fail(e.message);}
   const board=storedBoard(mapPreset);
-  const create=b.privateFleets===true?db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,private_fleets) VALUES(?,?,?,'setup',?,?,?,?,1)").bind(id,title,user.id,board.size,board.shape,modelId,mode):db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,opponent_behaviour) VALUES(?,?,?,'setup',?,?,?,?,?)").bind(id,title,user.id,board.size,board.shape,modelId,mode,opponent);
+  const create=b.privateFleets===true?db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,private_fleets,battle_year) VALUES(?,?,?,'setup',?,?,?,?,1,?)").bind(id,title,user.id,board.size,board.shape,modelId,mode,battleYear):db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,opponent_behaviour,battle_year) VALUES(?,?,?,'setup',?,?,?,?,?,?)").bind(id,title,user.id,board.size,board.shape,modelId,mode,opponent,battleYear);
   const statements=[create,db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').bind(id,user.id,'host')];
   if(mode==='solo-test'){
    const passiveId='passive:'+id;
@@ -25,7 +27,7 @@ export async function lobbyRoute({req,db,path,user}){
    statements.push(db.prepare('INSERT INTO users(id,display_name,password_hash) VALUES(?,?,?)').bind(passiveId,'Passive Opponent ('+id+')','disabled:passive'));
    statements.push(db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').bind(id,passiveId,'passive'));
   }
-  await db.batch(statements);return json({id,mode,opponentBehaviour:opponent},201);
+  await db.batch(statements);return json({id,mode,opponentBehaviour:opponent,battleYear},201);
  }
  if(path==='/api/invitations/redeem'&&req.method==='POST'){const b=await readBody(req);if(typeof b.token!=='string'||b.token.length>200)return fail('Invalid invitation');const key=await sha(b.token);const invite=await db.prepare("SELECT * FROM invitations WHERE token_hash=? AND used_by IS NULL AND expires_at>datetime('now')").bind(key).first();if(!invite)return fail('Invitation expired or already used',404);const invitedGame=await db.prepare('SELECT status,mode FROM games WHERE id=?').bind(invite.game_id).first();if(invitedGame?.mode==='solo-test')return fail('Solo tests do not accept other players',409);if(invitedGame?.status!=='setup')return fail('This battle has already started',409);const result=await db.batch([db.prepare('UPDATE invitations SET used_by=? WHERE token_hash=? AND used_by IS NULL').bind(user.id,key),db.prepare('INSERT OR IGNORE INTO memberships(game_id,user_id) VALUES(?,?)').bind(invite.game_id,user.id)]);if(result[0].meta.changes!==1)return fail('Invitation already used',409);return json({gameId:invite.game_id});}
  return null;
