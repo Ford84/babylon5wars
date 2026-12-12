@@ -101,3 +101,17 @@ test('planet graphics preference defaults to high and persists standard independ
  assert.equal(readPlanetQuality({getItem(){throw Error('blocked');}}),'high');
  assert.equal(savePlanetQuality({setItem(){throw Error('blocked');}},'standard'),'standard');
 });
+
+
+test('ultra preference is opt-in and Earth assets retain the original bytes within the Cloudflare asset limit',()=>{
+ const [earth,high,standard]=planetModelChoices(PLANET_MODELS['planet-continental'],'ultra');
+ assert.equal(earth.quality,'ultra');assert.equal(earth.layers.length,1);assert.deepEqual([high,standard],planetModelChoices(PLANET_MODELS['planet-continental'],'high'));
+ assert.deepEqual(planetModelChoices(PLANET_MODELS['planet-lava'],'ultra'),planetModelChoices(PLANET_MODELS['planet-lava'],'high'));
+ assert.equal(savePlanetQuality(null,'ultra'),'ultra');
+ for(const [url,bytes,hash,meshes] of [[earth.url,5043372,'79bac3405d29afff92c7c714030f23bdceb24063a7fec38142e5aecd1151963c',1],[earth.layers[0].url,25093500,'745b190cf568954f94fbbab6225c9280e49943cdcc6e32b5a84d1307cad0f24e',3]]){
+  const data=readFileSync(new URL('../public'+url,import.meta.url));
+  assert.equal(data.length,bytes);assert.ok(bytes<25*1024*1024);assert.equal(createHash('sha256').update(data).digest('hex'),hash);
+  assert.equal(data.toString('ascii',0,4),'glTF');const json=JSON.parse(data.subarray(20,20+data.readUInt32LE(12)).toString('utf8'));
+  assert.equal(json.meshes.length,meshes);assert.equal(json.animations[0].channels.length,2);assert.ok(json.asset.extras.license.includes('CC-BY-4.0'));
+ }
+});

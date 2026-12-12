@@ -8,12 +8,16 @@ export const PLANET_MODELS=Object.freeze(Object.fromEntries([
 // Visual preference only: terrain IDs and server-owned footprints stay unchanged.
 export const PLANET_QUALITY_STORAGE_KEY='b5w_planet_quality';
 export const DEFAULT_PLANET_QUALITY='high';
-export function normalisePlanetQuality(value){return value==='standard'?'standard':DEFAULT_PLANET_QUALITY;}
+export function normalisePlanetQuality(value){return value==='standard'||value==='ultra'?value:DEFAULT_PLANET_QUALITY;}
 export function readPlanetQuality(storage){try{return normalisePlanetQuality(storage?.getItem(PLANET_QUALITY_STORAGE_KEY));}catch{return DEFAULT_PLANET_QUALITY;}}
 export function savePlanetQuality(storage,value){const quality=normalisePlanetQuality(value);try{storage?.setItem(PLANET_QUALITY_STORAGE_KEY,quality);}catch{}return quality;}
 export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
  const standard={...model,quality:'standard'};
- return normalisePlanetQuality(quality)==='standard'?[standard]:[{...model,quality:'high',url:'/models/terrain/high/'+model.id+'.glb.gz'},standard];
+ const high={...model,quality:'high',url:'/models/terrain/high/'+model.id+'.glb.gz'};
+ const selected=normalisePlanetQuality(quality);
+ if(selected==='standard')return [standard];
+ if(selected==='ultra'&&model.id==='planet-continental')return [{...model,quality:'ultra',format:'glb',url:'/models/terrain/high/earth_surface_8k.glb',layers:[{format:'glb',url:'/models/terrain/high/earth_atmosphere_8k.glb'}]},high,standard];
+ return [high,standard];
 }
 export const DEFAULT_PLANET_MODEL='planet-continental';
 export const ASTEROID_FIELD_MODEL=Object.freeze({id:'asteroid-field',label:'Asteroid Field',format:'glb-gzip',url:'/models/terrain/asteroid-field.glb.gz'});
