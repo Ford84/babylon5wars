@@ -2,6 +2,8 @@ import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {SHADOW_MEDIUM_FIGHTER_SOURCE} from '../shared/shadow-medium-fighter-source.mjs';
+const schematic=SHADOW_MEDIUM_FIGHTER_SOURCE.scsImage,live=schematic.replace(/-v\d+-schematic\.svg$/,'-live.svg');
 const engine=process.argv.includes('--webkit')?'webkit':'chrome',out='browser-screens/shadow-fighter-artwork';
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chrome'?{channel:'chrome'}:{})});
 try{
@@ -9,7 +11,9 @@ try{
  assert.equal(createHash('sha256').update(model).digest('hex'),'ad8485723d715b89424c1f5628d543da158bcd3a30d2e23afa976bb1e2a2a315');
  const page=await browser.newPage({viewport:{width:1200,height:1250},deviceScaleFactor:2}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/OTS parsing|Failed to decode downloaded font/i.test(m.text()))errors.push(m.text())});
+ const artworkResponse=page.waitForResponse(r=>new URL(r.url()).pathname===live,{timeout:60000});
  await page.goto('http://127.0.0.1:5173/tests/fixtures/shadow-fighter-artwork.html');
+ const response=await artworkResponse;assert.ok(response.ok(),'Live artwork HTTP '+response.status());assert.match(await response.text(),/<svg\b/,'Live artwork must be SVG, not an HTML fallback');
  const sheet=page.locator('svg.live-scs-page'),art=sheet.locator('g.scs-font-artwork');
  await art.waitFor({state:'attached',timeout:60000});
  const report=await art.evaluate(async g=>{
@@ -37,6 +41,6 @@ try{
  assert.equal(actual.length,912);assert.deepEqual(key(actual),key(expected));
  for(const [kind,n] of [['structure',576],['diffuser',288],['destroyed',48]])assert.equal(await sheet.locator('rect[data-kind="'+kind+'"][data-marked="true"]').count(),n);
  await sheet.screenshot({path:out+'/'+engine+'-damage.png'});
- await page.goto('http://127.0.0.1:5173/images/shadow-medium-fighter-v2-schematic.svg');await page.locator('svg').screenshot({path:out+'/'+engine+'-static.png'});
+ await page.goto('http://127.0.0.1:5173'+schematic);await page.locator('svg').screenshot({path:out+'/'+engine+'-static.png'});
  assert.deepEqual(errors,[]);console.log('PASS '+engine+' '+JSON.stringify(report));
 }finally{await browser.close();}

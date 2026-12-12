@@ -11,9 +11,9 @@ const fonts=Object.fromEntries(FONT_SPECS.filter(([family])=>family in expected)
 const r=restoreArtwork(source.toString('utf8'),fonts,{expected,transforms:['matrix(1 0 -0 1 0 793)','matrix(0 -1 1 0 0 793)']});
 if(Object.values(r.report.characterCounts).reduce((a,b)=>a+b,0)!==1845)throw Error('Source glyph count mismatch');
 mkdirSync(out,{recursive:true});
-for(const [name,data] of [['shadow-medium-fighter-v2-live.svg',r.live],['shadow-medium-fighter-v2-schematic.svg',r.schematic]]){
+for(const [name,data] of [['shadow-medium-fighter-v2-2e-sf-live.svg',r.live],['shadow-medium-fighter-v2-2e-sf-v1-schematic.svg',r.schematic]]){
  const b=Buffer.from(data),publicPath='public/images/'+name;
- if(existsSync(publicPath)){if(!readFileSync(publicPath).equals(b))throw Error('Committed artwork mismatch '+name);}else writeFileSync(publicPath,b);
+ if(!existsSync(publicPath)||!readFileSync(publicPath).equals(b))throw Error('Missing or mismatched committed artwork '+name);
  writeFileSync(out+'/'+name,b);
  r.report[name]=sha(b);
 }

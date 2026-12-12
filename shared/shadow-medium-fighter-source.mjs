@@ -102,6 +102,7 @@ export const SHADOW_MEDIUM_FIGHTER_SOURCE=Object.freeze({
     "reference": "Shadows/Ships of the Fleet/shadow medium fighters.pdf, page 1; Compendium PDF pp57,86,243",
     "sha256": "86a3f84e59fa31c45d512bffe73a0f6d839365a04529fa6bb878e9fa7b0b7664"
   },
+  "scsImage": "/images/shadow-medium-fighter-v2-2e-sf-v1-schematic.svg",
   "flightTracks": SHADOW_FIGHTER_TRACKS,
   "presentation": "catalogue",
   "modelDeferred": false,
