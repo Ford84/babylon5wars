@@ -457,3 +457,56 @@ test('rapids integrate with terrain scheduler, update from projected objects, an
  f.layer.update([],'high',2,[{...objects[0],severity:10,flowDirection:4}]);assert.notEqual(root.getObjectByName('Hyperspace Rapids'),obj);
  f.layer.update([],'high',2,[]);assert.equal(f.host.dataset.terrainRapidsHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
 });
+
+import {waveformModelPlan,WAVEFORM_PERIOD_SECONDS,WAVEFORM_HEIGHT,WAVEFORM_SEGMENT_LIMIT,WAVEFORM_CHUNK_HEXES} from '../shared/terrain-hyperspace-waveforms.mjs';
+import {createHyperspaceWaveformObject} from '../src/hyperspace-waveform-object.js';
+const waveformObject=(id,hexes,speed=0,direction=1)=>({id,kind:'zone',hyperspaceKind:'waveform',hexes,speed,direction});
+test('waveform projection uses live state, not the original scenario geometry',()=>{
+ const s={scenario:{hyperspaceWaveforms:[{id:'w',hexes:[{q:2,r:10}],speed:2,direction:1}]},hyperspaceWaveformState:{fields:[{id:'w',hexes:[{q:4,r:10}],speed:2,direction:1}]}};
+ const [w]=hyperspaceMapObjects(s);assert.equal(w.hyperspaceKind,'waveform');assert.equal(w.speed,2);assert.equal(w.direction,1);assert.deepEqual(w.hexes,[{q:4,r:10}]);assert.notEqual(w.hexes,s.hyperspaceWaveformState.fields[0].hexes);
+ const [p]=waveformModelPlan(MAP_PRESETS.standard,[w]).segments;assert.deepEqual({x:p.x,z:p.z},hexWorld(4,10));assert.equal(p.moveX,1);assert.equal(p.moveZ,0);
+});
+test('waveform plan joins all three row axes without seams and keeps movement direction independent',()=>{
+ const map=MAP_PRESETS.standard;
+ for(let d=0;d<3;d++){
+  const cells=[{q:3,r:15}];for(let i=1;i<12;i++)cells.push(advanceHex(cells.at(-1),d));
+  const obj=waveformObject('w',cells,3,(d+2)%6),p=waveformModelPlan(map,[obj]),[a,b]=p.segments;
+  assert.equal(p.hexCount,12);assert.equal(p.segmentCount,2);assert.equal(a.hexes.length,WAVEFORM_CHUNK_HEXES);assert.equal(a.head,true);assert.equal(a.tail,false);assert.equal(b.head,false);assert.equal(b.tail,true);
+  assert.equal(a.phase,b.phase);assert.ok(Math.abs(a.x+a.dx*a.length/2-b.x+b.dx*b.length/2)<1e-8);assert.ok(Math.abs(a.z+a.dz*a.length/2-b.z+b.dz*b.length/2)<1e-8);
+  assert.ok(Math.abs(a.offset+a.length/2-b.offset+b.length/2)<1e-8);
+  const step=advanceHex({q:0,r:0},obj.direction),move=hexWorld(step.q,step.r),len=Math.hypot(move.x,move.z);
+  assert.ok(Math.abs(a.moveX-move.x/len)<1e-9);assert.ok(Math.abs(a.moveZ-move.z/len)<1e-9);
+  assert.deepEqual(p,waveformModelPlan(map,[{...obj,hexes:[...cells].reverse()}]));
+ }
+});
+test('waveforms clip to both board shapes, preserve gaps and reject non-straight rows',()=>{
+ for(const map of [MAP_PRESETS.standard,MAP_PRESETS['standard-rect']]){
+  const first=boardHexAt(map,0,5),cells=[{q:-1,r:first.r},first,{q:1,r:first.r},{q:3,r:first.r},{q:3,r:first.r}],p=waveformModelPlan(map,[waveformObject('w',cells)]);
+  assert.equal(p.hexCount,3);assert.equal(p.segments.length,2);assert.deepEqual(p.segments.map(x=>x.hexes.length),[2,1]);assert.ok(p.segments.every(x=>x.head&&x.tail));
+ }
+ const map=MAP_PRESETS.standard;
+ assert.equal(waveformModelPlan(map,[waveformObject('bad',[{q:2,r:3},{q:3,r:4}])]).segments.length,0);
+ assert.equal(waveformModelPlan(map,[waveformObject('off',[{q:-2,r:0}])]).segments.length,0);
+ const p=waveformModelPlan(map,[waveformObject('a',[{q:4,r:10},{q:4,r:11}]),waveformObject('b',[{q:4,r:10},{q:5,r:10}])]);
+ assert.equal(p.fieldCount,2);assert.equal(p.hexCount,3);assert.equal(p.segments.length,2);
+ const huge=MAP_PRESETS['inner-rect'],fields=Array.from({length:32},(_,q)=>waveformObject('row'+q,Array.from({length:128},(_,i)=>boardHexAt(huge,q,i))));
+ assert.equal(waveformModelPlan(huge,fields).segments.length,WAVEFORM_SEGMENT_LIMIT);
+});
+test('waveform surfaces loop, direction markers only appear on moving fields, resources dispose once',()=>{
+ const map=MAP_PRESETS.standard,cells=[{q:4,r:10},{q:4,r:11}],staticObj=createHyperspaceWaveformObject(waveformModelPlan(map,[waveformObject('static',cells)]));
+ assert.equal(staticObj.root.children.length,2);assert.equal(staticObj.root.getObjectByName('Waveform Travel Direction'),undefined);staticObj.dispose();
+ const plan=waveformModelPlan(map,[waveformObject('moving',cells,2,1)]),obj=createHyperspaceWaveformObject(plan),fold=obj.root.children[0],ridge=obj.root.children[1],markers=obj.root.children[2];
+ assert.equal(fold.geometry.instanceCount,1);assert.equal(ridge.geometry.instanceCount,1);assert.equal(fold.geometry.attributes.aShape.getW(0),WAVEFORM_HEIGHT);
+ assert.equal(fold.material.depthWrite,false);assert.equal(ridge.material.depthTest,true);assert.equal(markers.geometry.attributes.position.count,6);
+ obj.update(3);assert.equal(fold.material.uniforms.uCycle.value,.25);assert.equal(ridge.material.uniforms.uCycle.value,.25);obj.update(WAVEFORM_PERIOD_SECONDS-3);assert.equal(fold.material.uniforms.uCycle.value,0);
+ let count=0;for(const mesh of obj.root.children){mesh.geometry.addEventListener('dispose',()=>count++);mesh.material.addEventListener('dispose',()=>count++);}obj.dispose();obj.dispose();assert.equal(count,6);
+});
+test('waveform renderer relocates on authoritative updates and releases resources when leaving the board',()=>{
+ const f=fixture(()=>{throw Error('waveform must not request models');}),w=waveformObject('w',[{q:4,r:10},{q:4,r:11}],2,1);
+ f.layer.update([],'high',1,[w]);const root=f.scene.children[0],obj=root.getObjectByName('Hyperspace Waveforms'),before=JSON.parse(f.host.dataset.terrainWaveformPlacement);
+ assert.ok(obj);assert.equal(f.host.dataset.terrainWaveformHexes,'2');assert.equal(f.frames.size,1);f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([],'high',2,[structuredClone(w)]);assert.equal(root.getObjectByName('Hyperspace Waveforms'),obj);
+ f.layer.update([],'high',2,[{...w,hexes:w.hexes.map(p=>advanceHex(advanceHex(p,1),1))}]);
+ const after=JSON.parse(f.host.dataset.terrainWaveformPlacement);assert.notEqual(root.getObjectByName('Hyperspace Waveforms'),obj);assert.ok(Math.abs(after[0].x-before[0].x-Math.sqrt(3)*24)<1e-8);assert.equal(after[0].z,before[0].z);
+ f.layer.update([],'high',3,[{...w,hexes:[{q:100,r:10}]}]);assert.equal(f.host.dataset.terrainWaveformHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
+});

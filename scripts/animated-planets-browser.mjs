@@ -118,6 +118,15 @@ try{
  await page.screenshot({path:dir+'/hyperspace-rapids.png',timeout:120000});
  await page.getByRole('button',{name:'Hide Hyperspace Rapids'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainRapidsHexes==='0'&&window.modelCacheStats().entries===0);
+ stage='hyperspace waveform';await page.getByRole('button',{name:'Show Hyperspace Waveform'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainWaveformHexes==='12'&&d.terrainWaveformFields==='1'&&d.terrainWaveformSegments==='2'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ const initialWave=JSON.parse((await data()).terrainWaveformPlacement);
+ await page.screenshot({path:dir+'/hyperspace-waveform.png',timeout:120000});
+ await page.getByRole('button',{name:'Advance Waveform'}).click();
+ await page.waitForFunction(old=>{const d=document.querySelector('.map3d-viewport')?.dataset;const next=JSON.parse(d?.terrainWaveformPlacement||'[]');return next.length===old.length&&next.every((p,i)=>Math.abs(p.x-old[i].x-Math.sqrt(3)*24)<1e-6&&p.z===old[i].z);},initialWave,{timeout:120000});
+ await page.screenshot({path:dir+'/hyperspace-waveform-moved.png',timeout:120000});
+ await page.getByRole('button',{name:'Hide Hyperspace Waveform'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainWaveformHexes==='0'&&window.modelCacheStats().entries===0);
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
