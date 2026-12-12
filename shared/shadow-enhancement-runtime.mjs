@@ -72,5 +72,5 @@ export function resolveShadowEnhancement(id,lookupBase){
 export function shadowEnhancementSheet(h,damage){
  if(!h?.shadowEnhancements)return null;
  const state=damage?.specialist?.diffusers,e=h.shadowEnhancements;
- return {points:e.points,totalPoints:h.combatPoints,ratings:h.shadowEquipment.diffusers.map(d=>({systemId:d.id,rating:d.dischargeRate,currentRate:state?.systems.find(s=>s.id===d.id)?.dischargeRate??d.dischargeRate})),tendrils:h.shadowEquipment.segments.filter(t=>t.enhancement===true).map(t=>{const a=state?.segments.find(s=>s.id===t.id);return {id:t.id,systemId:t.systemId,side:t.side,capacity:a?.capacity??t.capacity,stored:a?.stored??0,destroyed:a?.destroyed??false};})};
+ return {points:e.points,totalPoints:h.combatPoints,ratings:h.shadowEquipment.diffusers.map(d=>{const s=state?.systems.find(s=>s.id===d.id);return {systemId:d.id,rating:d.dischargeRate,currentRate:s?.dischargeRate??d.dischargeRate,online:!s||s.marked<s.boxes&&!s.repairLocked};}),tendrils:h.shadowEquipment.segments.filter(t=>t.enhancement===true).map(t=>{const a=state?.segments.find(s=>s.id===t.id);return {id:t.id,systemId:t.systemId,side:t.side,capacity:a?.capacity??t.capacity,stored:a?.stored??0,destroyed:a?.destroyed??false};})};
 }

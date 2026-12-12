@@ -16,7 +16,7 @@ export function ShadowEnhancementPurchases({hull,onChange}){
 export function ShadowEnhancementSheet({hull,damage}){
  const e=shadowEnhancementSheet(hull,damage);if(!e)return null;
  return <section className="panel" data-shadow-enhancement-sheet="true"><h3>Ship Control Sheet — Shadow Enhancement Supplement</h3><p>Purchased enhancements +{e.points} CP · Hull {e.totalPoints} CP. These ratings supersede the printed diffuser ratings; the original physical SCS is unchanged.</p>
- {e.ratings.map(d=><p key={d.systemId} data-diffuser-rating={d.systemId}>{d.systemId.replaceAll('_',' ')} · Discharge {d.currentRate}/{d.rating} per turn</p>)}
+ {e.ratings.map(d=><p key={d.systemId} data-diffuser-rating={d.systemId}>{d.systemId.replaceAll('_',' ')} · {d.online?'Discharge '+d.currentRate+'/'+d.rating+' per turn':'Offline · rated '+d.rating+' per turn'}</p>)}
  {e.tendrils.map(t=><div key={t.id} data-shadow-extra-tendril={t.id} data-destroyed={String(t.destroyed)}><p>{t.side} Extra Tendril · {t.systemId.replaceAll('_',' ')} · {t.destroyed?'Destroyed':t.stored+'/'+t.capacity+' energy stored'}</p><svg role="img" aria-label={t.side+' extra tendril '+(t.destroyed?'destroyed':t.stored+' of '+t.capacity+' stored')} viewBox="0 0 180 16" style={{width:'180px',maxWidth:'100%',height:'auto'}}>{Array.from({length:Math.max(t.capacity,t.stored)},(_,i)=><rect key={i} x={i*11+1} y="1" width="10" height="12" fill={t.destroyed?'#b91c38':i<t.stored?'#704aaa':'white'} stroke="#333" strokeWidth=".7"/>)}</svg></div>)}
  </section>;
 }
