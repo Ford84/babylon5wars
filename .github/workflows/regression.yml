@@ -120,6 +120,22 @@ jobs:
           path: ${{ runner.temp }}/scs-validation-kit/
           if-no-files-found: ignore
           retention-days: 1
+      - name: Prepare Stage 6 offline source-import kit
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          node scripts/restore-shadow-battle-cruiser-artwork.mjs
+          mkdir -p "$RUNNER_TEMP/shadow-stage6-kit"
+          git archive --format=tar HEAD scripts shared modules fighter-imports ship-imports/ship.schema.json weapon-imports package.json release.json public/fonts public/models/ships/shadow-battle-cruiser.glb.gz ship-imports-pending/shadow-battle-cruiser-v1-2e-wa > "$RUNNER_TEMP/shadow-stage6-kit/importer.tar"
+          tar --append -f "$RUNNER_TEMP/shadow-stage6-kit/importer.tar" ship-imports-pending/shadow-battle-cruiser-v1-2e-wa/shadow-battle-cruiser-v1-2e-wa-live.svg ship-imports-pending/shadow-battle-cruiser-v1-2e-wa/shadow-battle-cruiser-v1-2e-wa-v1-schematic.svg ship-imports-pending/shadow-battle-cruiser-v1-2e-wa/ship.json ship-imports-pending/shadow-battle-cruiser-v1-2e-wa/normalized-source.svg ship-imports-pending/shadow-battle-cruiser-v1-2e-wa/typography-report.json
+          gzip "$RUNNER_TEMP/shadow-stage6-kit/importer.tar"
+          git rev-parse HEAD > "$RUNNER_TEMP/shadow-stage6-kit/revision.txt"
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: shadow-stage6-import-kit
+          path: ${{ runner.temp }}/shadow-stage6-kit/
+          if-no-files-found: error
+          retention-days: 1
       - if: needs.scope.outputs.mode == 'full'
         run: npm ci --no-audit --no-fund
       - if: needs.scope.outputs.mode == 'full'
