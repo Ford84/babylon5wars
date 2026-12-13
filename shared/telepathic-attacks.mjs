@@ -38,7 +38,7 @@ export function telepathSight({source,target,effectiveRating,arcCentre=0,arcWidt
  if(!source||!target||!int(effectiveRating,1,15)||hexDistance(source,target)>2*effectiveRating)return false;
  check(int(source.facing,0,5)&&Number.isFinite(arcCentre)&&Number.isFinite(arcWidth)&&arcWidth>0&&arcWidth<=360,'Invalid telepath viewing arc');
  const b=bearingDegrees(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
- const raw=b.angle-(-60+source.facing*60),rolled=!!source.private_state?.trial?.movement?.state?.rolled;
+ const raw=b.angle-(-60+source.facing*60),rolled=!!(source.private_state?.trial?.movement?.state?.rolled??source.rolled);
  const relative=b.requiresChoice?Infinity:Math.abs((((rolled?-raw:raw)-arcCentre+540)%360)-180);
  return (arc?physicalMountArc({shooter:source,target,arc,sameHexPrevious:source.sameHexPrevious?.[target.id]}).allowed:relative<=arcWidth/2+1e-8)&&lineOfSight({shooter:source,target,blockingHexes}).clear;
 }

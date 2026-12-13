@@ -58,6 +58,7 @@ export function shuttleMovementOptions(x){
 export function newFighterMovement(x,turn){newShuttleMovement(x,turn);if(!x.flightType||!isVorlonAssaultFighter(fighterOperationalStats(x)))x.movement.turnDelay=0;x.thrustUsed=0;x.jinking=0;x.combatPivoted=false;}
 export function moveFighter(x,action,{nebula=false}={}){
  if(x.terrainLanded)fail('Landed craft cannot manoeuvre');
+ if(x.shadowTelepathControl?.straightLineOnly&&action?.type!=='advance')fail('Attacking Vorlon telepath must fly straight');
  const n=structuredClone(x),m=n.movement,d=fighterOperationalStats(n),heading=movementHeading(n);
  if(!m||!action)fail('Invalid fighter manoeuvre');
  const gravitic=d.specialRules?.graviticDrive===true,superHeavy=isVorlonAssaultFighter(d);
@@ -82,4 +83,4 @@ export function fighterMovementOptions(x){
  return actions.flatMap(action=>{try{const next=moveFighter(x,action);return [{action,next,cost:next.movement.spent-x.movement.spent}];}catch{return [];}});
 }
 
-export function fighterCombatPivot(x,steps){if(!Number.isInteger(steps)||!steps||Math.abs(steps)>3||!x.movement||x.movement.remaining!==0||x.combatPivoted)fail('Invalid combat pivot');const cost=2*Math.abs(steps);if(x.movement.spent+cost>fighterOperationalStats(x).freeThrust)fail('Insufficient fighter thrust');const n=structuredClone(x);n.facing=(n.facing+steps+6)%6;n.movement.spent+=cost;n.thrustUsed=n.movement.spent;n.combatPivoted=true;return n;}
+export function fighterCombatPivot(x,steps){if(x.shadowTelepathControl?.straightLineOnly)fail('Attacking Vorlon telepath cannot pivot');if(!Number.isInteger(steps)||!steps||Math.abs(steps)>3||!x.movement||x.movement.remaining!==0||x.combatPivoted)fail('Invalid combat pivot');const cost=2*Math.abs(steps);if(x.movement.spent+cost>fighterOperationalStats(x).freeThrust)fail('Insufficient fighter thrust');const n=structuredClone(x);n.facing=(n.facing+steps+6)%6;n.movement.spent+=cost;n.thrustUsed=n.movement.spent;n.combatPivoted=true;return n;}
