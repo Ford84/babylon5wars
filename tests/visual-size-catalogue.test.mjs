@@ -44,18 +44,18 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
  for(const m of SHOWCASE_MODELS.filter(m=>m.visualSizeCategory)){assert.equal(glbPreviewExtent(m,{x:.25,y:.1,z:.2}),.25,m.id);}
  assert.deepEqual(activeFighterSlots({fighters:Array.from({length:6},(_,i)=>({slot:i+1,destroyed:i===2}))}),[1,2,4,5,6]);
  for(const models of [PREPARED_SHIP_MODELS,SHOWCASE_MODELS]){
-  const cruiser=models.find(m=>m.id===(models===SHOWCASE_MODELS?'shadow-cruiser-v2-2e-sf':'shadow-cruiser')),double=models.find(m=>m.id==='shadow-double-cruiser');
+  const cruiser=models.find(m=>m.id===(models===SHOWCASE_MODELS?'shadow-cruiser-v2-2e-sf':'shadow-cruiser')),double=models.find(m=>m.id===(models===SHOWCASE_MODELS?'shadow-dreadnought-v2-2e-sf':'shadow-double-cruiser'));
   assert.ok(cruiser&&double);
-  assert.equal(double.visualSizeCategory,'cruiser');
-  assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);
-  assert.equal(double.mapSize,cruiser.mapSize);assert.equal(double.previewSize,cruiser.previewSize);
+  if(models===PREPARED_SHIP_MODELS){assert.equal(double.visualSizeCategory,'cruiser');assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);assert.equal(double.mapSize,cruiser.mapSize);assert.equal(double.previewSize,cruiser.previewSize);}
+  else{assert.equal(double.visualSizeCategory,'battleship');assert.equal(double.mapSize,32.8125);assert.equal(double.previewSize,65.625);assert.equal(double.url,'/models/ships/shadow-double-cruiser.glb.gz');assert.ok(!models.some(m=>m.id==='shadow-double-cruiser'));}
   assert.equal(showcaseFormation(double).length,1);
   for(const m of models.filter(m=>m.faction==='Shadows')){
    // The reviewed Outpost is a stationary installation, not a mobile hull.
-   // Its provisional category must not override its configured token extent.
-   if(m.id===OUTPOST_ID){
-    assert.equal(models,SHOWCASE_MODELS);assert.equal(m.format,'token');
-    assert.equal(visualSizeDecision(hullProfile(m.id)).size,STANDARD_VISUAL_SIZES.starbase);
+   // Its provisional category must not override its configured model extent.
+   if(m.id===OUTPOST_ID||m.id==='shadow-regeneration-outpost'){
+    assert.equal(m.id,models===SHOWCASE_MODELS?OUTPOST_ID:'shadow-regeneration-outpost');assert.equal(m.format,'glb-gzip');
+    assert.equal(m.url,'/models/ships/shadow-regeneration-outpost.glb.gz');assert.equal(m.mapSize,42);assert.equal(m.previewSize,84);
+    assert.equal(visualSizeDecision(hullProfile(OUTPOST_ID)).size,STANDARD_VISUAL_SIZES.starbase);
     assert.equal(m.visualSizeCategory,undefined);assert.equal(m.visualSizeSource,'installation');assert.equal(m.visualSizeNeedsReview,true);
    }else assert.ok(m.visualSizeCategory,m.id);
   }
@@ -324,20 +324,28 @@ test('Shadow manual sizes survive any source ramming factor; unknown families re
    assert.equal(visualSizeFor(h).percent,percent,id);
   }
   const prepared=PREPARED_SHIP_MODELS.find(x=>x.id===id);assert.ok(prepared,id);
-  // Registration replaces the prepared showcase entry with the source hull,
-  // not its approved manual size. Retain the prepared asset for future imports.
-  const showcaseId=slug==='patrol-cruiser'?'shadow-patrol-cruiser-v1-2e-wa':slug==='scout-destroyer'?'shadow-destroyer-v2-2e-sf':slug==='cruiser'?'shadow-cruiser-v2-2e-sf':slug==='battle-cruiser'?'shadow-battle-cruiser-v1-2e-wa':id;
+  // Registration replaces the prepared showcase entry with the source hull.
+  // The Double Cruiser keeps its prepared asset size, but its approved
+  // Dreadnought hull association uses the Dreadnought's own manual size.
+  const showcaseId=slug==='patrol-cruiser'?'shadow-patrol-cruiser-v1-2e-wa':slug==='scout-destroyer'?'shadow-destroyer-v2-2e-sf':slug==='cruiser'?'shadow-cruiser-v2-2e-sf':slug==='double-cruiser'?'shadow-dreadnought-v2-2e-sf':slug==='battle-cruiser'?'shadow-battle-cruiser-v1-2e-wa':id;
   const showcase=SHOWCASE_MODELS.find(x=>x.id===showcaseId);assert.ok(showcase,showcaseId);
   assert.equal(showcase.url,prepared.url,showcaseId);
-  if(['patrol-cruiser','scout-destroyer','cruiser','battle-cruiser'].includes(slug)){
+  if(['patrol-cruiser','scout-destroyer','cruiser','double-cruiser','battle-cruiser'].includes(slug)){
    assert.equal(HULL_PROFILES.find(h=>h.id===showcaseId)?.selectable,true);
    assert.equal(SHOWCASE_MODELS.some(x=>x.id===id),false,'Registered source hull must replace its prepared showcase duplicate');
    assert.equal(SHOWCASE_MODELS.filter(x=>x.id===showcaseId).length,1);
   }
   const variants=slug==='scout-destroyer'?['shadow-scout-v2-2e-sf','shadow-strike-destroyer-v4-2e-v4'].map(id=>{const m=SHOWCASE_MODELS.find(x=>x.id===id);assert.ok(m,id);assert.equal(m.url,prepared.url,id);assert.ok(HULL_PROFILES.find(h=>h.id===id)?.selectable,id);return m;}):[];
   for(const m of [prepared,showcase,...variants]){
-   assert.equal(m.visualSizePercent,percent,m.id);
-   assert.equal(m.mapSize,17.5*percent/100,m.id);assert.equal(m.previewSize,35*percent/100,m.id);
+   const approvedPercent=slug==='double-cruiser'&&m===showcase?187.5:percent;
+   assert.equal(m.visualSizePercent,approvedPercent,m.id);
+   assert.equal(m.mapSize,17.5*approvedPercent/100,m.id);assert.equal(m.previewSize,35*approvedPercent/100,m.id);
+  }
+  if(slug==='double-cruiser'){
+   const primordial=SHOWCASE_MODELS.find(m=>m.id==='shadow-dreadnought-v2-2e-sf-primordial');
+   assert.ok(primordial);assert.equal(primordial.url,prepared.url);assert.equal(primordial.visualSizePercent,187.5);
+   assert.equal(primordial.mapSize,showcase.mapSize);assert.equal(primordial.previewSize,showcase.previewSize);
+   assert.equal(hullModel('shadow-carrier-v2-2e-sf').url,'/models/ships/shadow-cruiser.glb.gz');
   }
  }
  const unknown={id:'shadow-new-family-v1-2e-sf',faction:'Shadows',rammingFactor:500,modelUrl:'/models/ships/shadow-cruiser.glb.gz'};
@@ -366,5 +374,8 @@ test('Shadow Regeneration Outpost uses a provisional installation size, never ra
   assert.equal(visualSizeFor({...h,rammingFactor:1200}),STANDARD_VISUAL_SIZES.starbase);
  }
  const model=hullModel(OUTPOST_ID);assert.equal(model.visualSizeSource,'installation');
+ assert.equal(model.format,'glb-gzip');assert.equal(model.url,'/models/ships/shadow-regeneration-outpost.glb.gz');
+ assert.equal(model.mapSize,42);assert.equal(model.previewSize,84);
+ assert.equal(hullModel(outpostScenarioId(5000)).url,model.url);
  assert.equal(model.visualSizeNeedsReview,true);assert.equal(model.visualSizeCategory,undefined);
 });

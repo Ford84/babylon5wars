@@ -1,3 +1,4 @@
+import {fighterCloudGroup} from './shadow-energy-cloud.mjs';
 import {isShadowFighter,polarityOptions,polarityReadiness,polarityFire} from './shadow-fighter-bombs.mjs';
 import {isVorlonAssaultFighter,assaultFighterWeaponOptions} from './vorlon-assault-fighter.mjs';
 import {tailGunnerBusy} from './fighter-navigators.mjs';
@@ -14,6 +15,11 @@ export function fighterWeaponOptions(data){
  return [{...data.weapon,id:'primary',rechargeTurns:data.weapon.rechargeTurns??1},...(data.alternateWeapon?[{...data.alternateWeapon,id:'alternate',rechargeTurns:data.alternateWeapon.rechargeTurns??1}]:[]),...(data.tailWeapon?[{...data.tailWeapon,id:'tail',rechargeTurns:data.tailWeapon.rechargeTurns??1}]:[]),...(data.ammunitionWeapon?.snapFire?Array.from({length:data.fighterCount},(_,i)=>({id:'snap-'+(i+1),name:data.ammunitionWeapon.name+' Snap Fire — Fighter '+(i+1),slot:i+1,snapFire:true,damage:String(data.ammunitionWeapon.fixedDamage),fixedDamage:data.ammunitionWeapon.fixedDamage,damageMode:'standard',class:'Ballistic',weaponClass:'ballistic',guns:1,linked:false,interceptable:true,interceptRating:null,fireControl:null,rangePenaltyPerHex:0,rechargeTurns:1,firingArc:'standard-fighter-forward',snapAttackBonus:data.ammunitionWeapon.snapAttackBonus})):[])];
 }
 export function fighterWeaponReadiness(data,flight,turn){
+ const cloud=flight.shadowCloud,base=ordinaryFighterWeaponReadiness(data,flight,turn);
+ if(!cloud)return base;
+ return base.map(w=>{const id=fighterCloudGroup(w.id),blocked=cloud.exposure?.consecutive>=3||cloud.disabled?.includes(id),rearm=cloud.rearm?.[id]??0;return blocked||turn<rearm?{...w,ready:false,readyOn:Math.max(turn+Number(blocked),rearm),...(w.readySlots?{readySlots:[]}:{}),cloudBlocked:true}:w;});
+}
+function ordinaryFighterWeaponReadiness(data,flight,turn){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
  if(flight.terrainLanded)return fighterWeaponOptions(data).map(weapon=>({...weapon,readyOn:turn+1,ready:false}));
  if(isShadowFighter(data))return polarityReadiness(data,flight,turn);

@@ -1,3 +1,4 @@
+import {blackHoleField,BLACK_HOLE_MAP} from '../shared/black-hole-battlefield.mjs';
 import {opponentBehaviour} from '../shared/opponent-behaviour.mjs';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
 export async function member(db,g,u){return db.prepare('SELECT role FROM memberships WHERE game_id=? AND user_id=?').bind(g,u).first();}
@@ -12,5 +13,5 @@ export function storedBoard(preset){
 export function gameBoard(row){
  if(!row)return row;
  let terrain_hazards=[];try{terrain_hazards=JSON.parse(row.terrain_hazards_json||'[]');}catch{/* Older or malformed snapshots fail closed. */}
- return {...row,map_environment:row.map_environment==='hyperspace'?'hyperspace':(row.map_artwork||row.map_environment||'normal-space'),opponent_behaviour:opponentBehaviour(row.opponent_behaviour),terrain_type:row.terrain_type||'clear-space',terrain_hazards,map_preset:row.map_shape==='rectangular'?row.map_preset+'-rect':row.map_preset};
+ return {...row,map_environment:row.map_environment==='hyperspace'?'hyperspace':(blackHoleField(terrain_hazards)?BLACK_HOLE_MAP:(row.map_artwork||row.map_environment||'normal-space')),opponent_behaviour:opponentBehaviour(row.opponent_behaviour),terrain_type:row.terrain_type||'clear-space',terrain_hazards,map_preset:row.map_shape==='rectangular'?row.map_preset+'-rect':row.map_preset};
 }

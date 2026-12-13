@@ -34,5 +34,6 @@ test('moving wave resolves after movement, persisted state prevents repeated dam
  moveBattleWaveforms(s,die);
  const event=s.journal.find(e=>e.type==='hyperspace_waveform_hit');assert.ok(event);assert.equal(event.damage,12);assert.equal(event.direction,'aft');assert.equal(event.relativeSpeed,3);
  assert.deepEqual(waveformFields(s)[0].hexes,[{q:3,r:10}]);
+ const [visual]=battleView(s,'p1').hyperspaceObjects;assert.equal(visual.hyperspaceKind,'waveform');assert.equal(visual.speed,1);assert.equal(visual.direction,1);assert.deepEqual(visual.hexes,[{q:3,r:10}]);
  const saved=JSON.parse(JSON.stringify(s));moveBattleWaveforms(saved,()=>{throw Error('Waveform must not reroll')});assert.deepEqual(saved,s);
 });
