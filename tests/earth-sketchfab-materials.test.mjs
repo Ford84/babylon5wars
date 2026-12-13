@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
+import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,earthAtmosphericResponse,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
 import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,earthSunInExportAxes} from '../src/earth-render-profile.js';
 function fixture(split=false){
  const root=new THREE.Group(),surfacePart=new THREE.Group(),atmospherePart=new THREE.Group(),mats={},meshes={};
@@ -90,4 +90,38 @@ test('Stage 3 comparison preset retains captured gloss, cloud colour and filteri
   const shader={fragmentShader:'#include <roughnessmap_fragment>'};meshes.surface.material.onBeforeCompile(shader);
   assert.match(shader.fragmentShader,/0\.6050085778189486/);
  }finally{res.forEach(r=>r.dispose());}
+});
+
+test('atmospheric radiance has no night fill, finite grazing response and a smooth twilight taper',()=>{
+ for(const gain of Object.values(EARTH_ATMOSPHERIC_MATERIAL.atmosphereRadiance)){
+  assert.equal(earthAtmosphericResponse(-1,0,gain),0);
+  assert.equal(earthAtmosphericResponse(-.22,1,gain),0);
+  assert.ok(earthAtmosphericResponse(0,1,gain)>0);
+  assert.ok(earthAtmosphericResponse(.3,1,gain)>earthAtmosphericResponse(0,1,gain));
+  near(earthAtmosphericResponse(1,1,gain),gain);
+  near(earthAtmosphericResponse(1,0,gain),1.35*gain);
+ }
+});
+test('only atmospheric shader changes; source mask, UV0, additive depth and cloud/surface programs retained',async()=>{
+ const {root,mats}=fixture(true),a=root.clone(true),b=root.clone(true);
+ const ra=await prepareEarthMaterials(a,8,{worldRadius:10,loader,calibration:EARTH_CALIBRATED_MATERIAL});
+ const rb=await prepareEarthMaterials(b,8,{worldRadius:10,loader});
+ function roleMap(o){const out={};o.traverse(n=>{if(n.isMesh)out[n.material.name]=n.material;});return out;}
+ try{
+  const old=roleMap(a),now=roleMap(b);
+  for(const role of ['surface','clouds'])assert.equal(now[C[role].name].customProgramCacheKey(),old[C[role].name].customProgramCacheKey());
+  for(const role of ['outer','inner']){
+   const mat=now[C[role].name],prior=old[C[role].name];
+   assert.equal(mat.alphaMap,prior.alphaMap);assert.equal(mat.alphaMap.channel,0);
+   assert.equal(mat.opacity,prior.opacity);assert.equal(mat.alphaTest,prior.alphaTest);
+   assert.equal(mat.depthWrite,false);assert.equal(mat.blendDst,THREE.OneFactor);
+   assert.ok(mat.color.equals(prior.color));
+   const shader={fragmentShader:'#include <alphatest_fragment>\n#include <opaque_fragment>'};
+   mat.onBeforeCompile(shader);
+   assert.match(shader.fragmentShader,/earthScattering/);assert.match(shader.fragmentShader,/smoothstep\(-0\.22,0\.55,earthSunCos\)/);
+   if(role==='outer')assert.match(shader.fragmentShader,/texture2D\(alphaMap, vAlphaMapUv\).g < alphaTest/);
+   assert.equal(mats[role].alphaMap,null);
+  }
+ }finally{ra.forEach(x=>x.dispose());rb.forEach(x=>x.dispose());}
+ assert.equal(earthTextureCacheSize(),0);
 });

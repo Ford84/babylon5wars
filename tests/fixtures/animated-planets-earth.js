@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE} from '../../src/earth-render-profile.js';
 
-import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL} from '../../src/earth-sketchfab-materials.js';
+import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,earthMaterialRole} from '../../src/earth-sketchfab-materials.js';
 import {acquireModelAsset} from '../../src/model-loaders.js';
 import {centreModel,createPlanetAnimation} from '../../src/terrain-model-layer.js';
 
@@ -114,4 +114,64 @@ export async function compareEarthCalibration(){
   }
   return samples;
  }finally{lease.release();renderer.dispose();}
+}
+
+// Isolate each component on the real split 8K model, at one fixed rotation
+// phase and identical framing. Use one renderer and one assembled clone per
+// preset, sharing decoded model resources; release before returning.
+export async function compareEarthAtmosphere8k(){
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+ const size=768;renderer.setSize(size,size);renderer.setClearColor(0,0);
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,100);
+ const leases=[],samples=[];
+ const raw={...EARTH_RENDER_PROFILE,exposure:1,brightness:0,saturation:1,bloom:0,sharpen:0,filmic:false,filmicLumaMix:0};
+ // Raw means no filmic, bloom, saturation, sharpen or exposure adjustment;
+ // normal linear-to-display conversion and framebuffer clamp still apply.
+ const cases=[
+  ['surface',['surface'],raw],
+  ['surface-clouds',['surface','clouds'],raw],
+  ['surface-inner',['surface','inner'],raw],
+  ['surface-outer',['surface','outer'],raw],
+  ['all-no-post',['surface','clouds','inner','outer'],raw],
+  ['all-final',['surface','clouds','inner','outer'],EARTH_RENDER_PROFILE]
+ ];
+ const gl=renderer.getContext();
+ function capture(name,variant,view){
+  const pixels=new Uint8Array(size*size*4);gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+  const linear=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};
+  const regions={disc:{sum:0,n:0,clip:0},limb:{sum:0,n:0,clip:0},outside:{sum:0,n:0,clip:0}};
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const radius=Math.hypot(x+.5-size/2,y+.5-size/2)/(size*10/24);
+   const region=radius<.85?regions.disc:radius<1.12?regions.limb:radius>1.17?regions.outside:null;if(!region)continue;
+   const i=(y*size+x)*4;
+   region.sum+=.2126*linear(pixels[i])+.7152*linear(pixels[i+1])+.0722*linear(pixels[i+2]);region.n++;
+   if(Math.max(pixels[i],pixels[i+1],pixels[i+2])>=254)region.clip++;
+  }
+  return {name,variant,view,regions:Object.fromEntries(Object.entries(regions).map(([k,v])=>[k,{mean:v.sum/v.n,clippedFraction:v.clip/v.n}])),error:gl.getError(),image:renderer.domElement.toDataURL('image/png')};
+ }
+ try{
+  for(const url of ['/models/terrain/high/earth_surface_8k.glb','/models/terrain/high/earth_atmosphere_8k.glb'])leases.push(acquireModelAsset({url,format:'glb'}));
+  const [surface,atmosphere]=await Promise.all(leases.map(x=>x.ready));
+  let diagnostic;
+  for(const [variant,calibration] of [['stage4',EARTH_CALIBRATED_MATERIAL],['stage4b',EARTH_ATMOSPHERIC_MATERIAL]]){
+   const {outer,content,layerContents}=centreModel(surface,20,[atmosphere],true);
+   const spins=[createPlanetAnimation(surface,content,3600),createPlanetAnimation(atmosphere,layerContents[0],3600)],resources=[];
+   try{
+    for(const spin of spins)spin.seek(3600*EARTH_MATERIAL_CAPTURE.referenceTime/EARTH_MATERIAL_CAPTURE.sourceDuration);
+    resources.push(...await prepareEarthMaterials(outer,8,{worldRadius:10,calibration,maxAnisotropy:renderer.capabilities.getMaxAnisotropy()}));
+    diagnostic=earthMaterialDiagnostics(outer);markEarthRenderLayer(outer);scene.add(outer);
+    const meshes=[];outer.traverse(n=>{if(n.isMesh){const mats=Array.isArray(n.material)?n.material:[n.material];meshes.push({mesh:n,roles:mats.map(earthMaterialRole),visible:n.visible});}});
+    for(const [name,roles,profile] of cases){
+     for(const item of meshes)item.mesh.visible=item.visible&&item.roles.some(role=>roles.includes(role));
+     const pass=createEarthRenderPass(renderer,scene,camera,{earthProfile:profile});
+     try{
+      for(const [view,position] of [['reference',[-.00099,-.000065,1]],['tactical',[-Math.sqrt(3)/2,2,.5]]]){
+       camera.position.set(...position).normalize().multiplyScalar(40);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);pass.render(true);samples.push(capture(name,variant,view));
+      }
+     }finally{pass.dispose();}
+    }
+   }finally{scene.remove(outer);for(const spin of spins)spin?.dispose();for(const resource of resources)resource.dispose();}
+  }
+  return {diagnostic,samples};
+ }finally{for(const lease of leases)lease.release();renderer.dispose();renderer.forceContextLoss();}
 }
