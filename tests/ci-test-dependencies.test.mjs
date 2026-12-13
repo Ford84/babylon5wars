@@ -4,29 +4,37 @@ import {existsSync} from 'node:fs';
 import {DOMAIN_DEPENDENCIES,domainTestPlan,directImportPaths} from '../scripts/ci-test-dependencies.mjs';
 import {planPaths} from '../scripts/ci-plan.mjs';
 const files=(...names)=>names.map(n=>'tests/'+n+'.test.mjs').sort();
+const shadowConsolidationTests=['model-registry','model-replacement','shadow-model-integration-stage5','shadow-patrol-source-acceptance','shadow-stage13-corrections','showcase-model-geometry','visual-size-catalogue'];
 test('every explicitly mapped dependency names an existing test',()=>{
  for(const domain of DOMAIN_DEPENDENCIES)for(const path of files(...domain.tests))
   assert.ok(existsSync(new URL('../'+path,import.meta.url)),domain.domain+': '+path);
 });
 test('model, camera and artwork changes do not activate unrelated gameplay or dismissal',()=>{
- const asset=planPaths(['shared/ship-assets.mjs']);assert.deepEqual(asset.domainPlan.tests,files('ship-assets'));assert.deepEqual(asset.desktopScopes,[]);
- const geometry=planPaths(['src/showcase-model-geometry.js']);assert.deepEqual(geometry.domainPlan.tests,files('ship-assets','showcase-model-geometry'));assert.deepEqual(geometry.desktopScopes,[]);
+ const asset=planPaths(['shared/ship-assets.mjs']);assert.deepEqual(asset.domainPlan.tests,files('ship-assets',...shadowConsolidationTests));assert.deepEqual(asset.desktopScopes,[]);
+ const geometry=planPaths(['src/showcase-model-geometry.js']);assert.deepEqual(geometry.domainPlan.tests,files('ship-assets',...shadowConsolidationTests));assert.deepEqual(geometry.desktopScopes,[]);
  assert.deepEqual(planPaths(['src/showcase-camera.js']).desktopScopes,['showcase']);
  assert.deepEqual(planPaths(['src/showcase-camera.js']).domainPlan.tests,[]);
  assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,['dismissal','showcase']);
  assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,['dismissal']);
- // Binary replacements alone remain narrow; registry edits can introduce a
- // new Shadow family and therefore must validate its explicit size assignment.
+ // Unrelated binary replacements remain narrow; registry edits must also
+ // validate shared Shadow geometry, registrations, and explicit sizes.
  assert.deepEqual(planPaths(['public/models/ships/example.glb.gz']).domainPlan.tests,[]);
- assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,files('showcase-model-geometry','visual-size-catalogue'));
+ assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,files(...shadowConsolidationTests));
  assert.deepEqual(planPaths(['shared/weapon-effects.mjs']).domainPlan.tests,files('weapon-effects','terrain-meteor-strikes','terrain-hazards','guided-combat','battle-dice'));
 });
 test('Shadow hull imports and size catalogue changes require only the focused sizing regressions',()=>{
  const required=files('showcase-model-geometry','visual-size-catalogue');
- for(const path of ['shared/ships/shadow/example.mjs','shared/ships/shadows/example.mjs','shared/model-imports.json','shared/visual-size-catalogue.mjs','scripts/audit-visual-sizes.mjs']){
+ for(const path of ['shared/ships/shadow/example.mjs','shared/ships/shadows/example.mjs','shared/visual-size-catalogue.mjs','scripts/audit-visual-sizes.mjs']){
   assert.deepEqual(domainTestPlan([path]).tests,required,path);
  }
  assert.deepEqual(domainTestPlan(['shared/ships/earth/example.mjs']).tests,[]);
+});
+test('Shadow consolidation changes select the complete focused model checks',()=>{
+ for(const path of ['shared/model-imports.json','scripts/model-import-review.mjs','public/models/ships/shadow-patrol-cruiser.glb.gz','public/models/ships/shadow-battle-cruiser.glb.gz','public/models/ships/shadow-double-cruiser.glb.gz']){
+  assert.deepEqual(domainTestPlan([path]).tests,files(...shadowConsolidationTests),path);
+ }
+ const map=domainTestPlan(['src/Map3D.jsx']).tests;
+ for(const name of files(...shadowConsolidationTests))assert.ok(map.includes(name),name);
 });
 test('rules changes select targeted dependency tests even when test filenames differ',()=>{
  const p=path=>domainTestPlan([path]);
