@@ -1,14 +1,14 @@
 import {isGlobalBlackHole,isGeneratedBlackHoleId,makeBlackHoleField,validateBlackHoleField,BLACK_HOLE_MAP} from './black-hole-battlefield.mjs';
 import {MAP_PRESETS,boardHexes,boardContains,boardHexAt} from './battle-setup.mjs';
 import {validateTerrainHazards} from './terrain-hazards.mjs';
-import {canonicalPlanetFootprint,isBlackHole,BLACK_HOLE_MODEL,sameFootprint,DEFAULT_PLANET_MODEL,planetaryEdgeHexes,TERRAIN_DISPLAY_COLOURS} from './terrain-models.mjs';
+import {canonicalPlanetFootprint,isBlackHole,BLACK_HOLE_MODEL,sameFootprint,DEFAULT_PLANET_MODEL,planetaryEdgeHexes,TERRAIN_DISPLAY_COLOURS,hasContinentalDistance,isPlanetAtmosphere,withPlanetAtmospheres,continentalAtmosphere} from './terrain-models.mjs';
 export {planetaryEdgeHexes};
 export const BATTLEFIELD_TYPES=Object.freeze({'normal-space':'Normal Space',hyperspace:'Hyperspace',nebula:'Nebula','electromagnetic-storm':'Electromagnetic Storm','black-hole':'Black Hole'});
 export const TERRAIN_LABELS=Object.freeze({debris:'Debris Field',planet:'Planet',moon:'Moon / Planetoid',atmosphere:'Atmosphere',gravity:'Gravity Well',asteroid:'Asteroid Field',dust:'Dust Cloud',nebula:'Nebula (Local Visual Zone)','meteor-swarm':'Meteor Swarm','electromagnetic-storm':'Electromagnetic Storm (Local Zone)','dark-matter-cloud':'Dark Matter Cloud'});
 export const TERRAIN_COLOURS=TERRAIN_DISPLAY_COLOURS;
 const prefix='battlefield-storm:';
 export const isGlobalStorm=h=>h?.type==='electromagnetic-storm'&&typeof h.id==='string'&&h.id.startsWith(prefix);
-export const isGeneratedTerrain=h=>typeof h?.id==='string'&&(h.id.startsWith(prefix)||isGeneratedBlackHoleId(h));
+export const isGeneratedTerrain=h=>typeof h?.id==='string'&&(h.id.startsWith(prefix)||isGeneratedBlackHoleId(h)||isPlanetAtmosphere(h));
 export function battlefieldType(game){
  if(game?.map_environment==='hyperspace')return 'hyperspace';
  if(game?.terrain_hazards?.some(isGlobalBlackHole))return BLACK_HOLE_MAP;
@@ -19,7 +19,7 @@ export function battlefieldType(game){
 export function battlefieldSettings(type,mapPreset,localHazards=[],{blackHoleStrength=1}={}){
  if(!Object.hasOwn(BATTLEFIELD_TYPES,type)||!Object.hasOwn(MAP_PRESETS,mapPreset))throw RangeError('Invalid battlefield type or map');
  if(!Array.isArray(localHazards)||localHazards.some(h=>isGeneratedTerrain(h)))throw RangeError('Board-wide terrain IDs are reserved');
- const map=MAP_PRESETS[mapPreset],hazards=localHazards.map(h=>h?.type==='planet'?{...h,hexes:canonicalPlanetFootprint(map,h)}:h);
+ const map=MAP_PRESETS[mapPreset],hazards=withPlanetAtmospheres(map,localHazards.map(h=>h?.type==='planet'?{...h,hexes:canonicalPlanetFootprint(map,h)}:h));
  if(type===BLACK_HOLE_MAP)hazards.push(makeBlackHoleField(map,blackHoleStrength));
  if(type==='electromagnetic-storm'){
   if(hazards.some(h=>h.type==='electromagnetic-storm'))throw RangeError('Remove local storm zones before choosing a board-wide electromagnetic storm');
@@ -32,6 +32,13 @@ export function validateMapHazards(mapPreset,hazards){
  const map=MAP_PRESETS[mapPreset];if(!map)throw RangeError('Invalid terrain map');
  const checked=validateTerrainHazards(hazards),bodies=new Set(checked.filter(h=>['planet','moon'].includes(h.type)).map(h=>h.id));
  for(const h of checked){if(h.type==='atmosphere'&&h.bodyId&&checked.some(b=>b.id===h.bodyId&&isBlackHole(b)))throw RangeError('A black hole has no planetary atmosphere');if(h.bodyId!==undefined&&!bodies.has(h.bodyId))throw RangeError('Linked hazard requires an existing planet or moon');if(h.type==='planet'&&!sameFootprint(h.hexes,canonicalPlanetFootprint(map,h)))throw RangeError('Planet hexes must match its edge footprint');if(h.hexes.some(x=>!boardContains(map,x))||h.type==='gravity'&&h.source&&!boardContains(map,h.source))throw RangeError('Terrain hazards must be inside the selected map');if(new Set(h.hexes.map(hexKey)).size!==h.hexes.length)throw RangeError('Duplicate hexes in terrain zone');}
+ // A preset is authoritative: never accept a forged/missing atmospheric footprint.
+ const presetBodies=checked.filter(hasContinentalDistance);
+ for(const body of presetBodies){
+  const expected=continentalAtmosphere(map,body),linked=checked.filter(h=>h.type==='atmosphere'&&h.bodyId===body.id);
+  if(linked.length!==Number(expected.hexes.length>0)||expected.hexes.length&&(!linked.some(h=>h.id===expected.id&&h.thickness===expected.thickness&&sameFootprint(h.hexes,expected.hexes))))throw RangeError('Atmosphere must match continental planet placement');
+ }
+ for(const air of checked.filter(isPlanetAtmosphere))if(!presetBodies.some(b=>air.bodyId===b.id&&air.id==='planet-air:'+b.id))throw RangeError('Generated atmosphere requires its continental planet');
  validateBlackHoleField(map,checked);
  return checked;
 }
@@ -67,12 +74,12 @@ export function terrainFeatureRules(zone,battlefield='normal-space'){
   case 'planet':case 'moon':
    if(zone.modelId==='planet-gas-giant'||zone.gasGiant===true)return [
     'Gas giants have no solid surface in the current simulator: their footprint does not cause surface crashes or block line of sight.',
-    'Atmospheric drag, damage and gravity require separately configured zones. Appearance alone does not set their strength.'
+    'Gravity may be configured separately; new automatic atmospheric placement is available on Continental planets.'
    ];
    return [
     'Solid surface hexes block line of sight. Ships entering the surface crash and are destroyed; crew survival is rolled separately.',
     'Fighters and shuttles may land if their remaining thrust is at least their speed and they are atmosphere-capable when atmosphere is present. Forced entry (such as gravity) causes a crash instead.',
-    'Atmosphere and gravity are separate hazards; attach those zones to this body to apply their effects.'
+    zone.type==='planet'&&zone.modelId===DEFAULT_PLANET_MODEL?'Atmospheric coverage is determined by planetary distance; gravity remains a separately configured linked hazard.':'Gravity may be configured separately. Existing legacy atmospheric hazards retain their saved effects.'
    ];
   case 'debris':return [
    'On entering each debris hex, roll 1D20 against the debris hit number: incoming defence × strength ÷ 3 (÷ 4 for agile ships; ÷ 5 for small craft), rounded to the nearest integer.',

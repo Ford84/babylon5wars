@@ -158,6 +158,17 @@ try{
  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainMeteorRocks==='0'&&d.terrainNebulaHexes==='3';});
  await page.getByRole('button',{name:'Remove Independent Nebula'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainNebulaHexes==='0'&&window.modelCacheStats().entries===0);
+ stage='continental distance presets';
+ const counts=[],radii=[];
+ for(const distance of ['distant','intermediate','close']){
+  await page.getByLabel('Continental Distance Test').selectOption(distance);
+  await page.waitForFunction(previous=>{const d=document.querySelector('.map3d-viewport')?.dataset,a=JSON.parse(d?.terrainAtmosphereEnvelopes||'[]')[0];return d?.terrainModelsLoaded==='1'&&a?.hexCount>previous;},counts.at(-1)??0,{timeout:120000});
+  const envelope=JSON.parse((await data()).terrainAtmosphereEnvelopes)[0];counts.push(envelope.hexCount);radii.push([envelope.radius,envelope.atmosphereRadius]);assert.ok(envelope.shells>0,'Continental model atmosphere shell must be reused');
+  await page.screenshot({path:dir+'/continental-'+distance+'.png',timeout:120000});
+ }
+ assert.deepEqual(radii[0],radii[1]);assert.deepEqual(radii[1],radii[2]);
+ await page.getByLabel('Continental Distance Test').selectOption('');
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
