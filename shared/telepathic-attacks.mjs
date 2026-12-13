@@ -30,11 +30,15 @@ export function purchaseAssaultTelepaths(flights,slots,{era='ancient',scenarioAu
 // not inferred from faction alone. WotA: original Shadow CPUs are immune;
 // servants are potentially vulnerable only if physiologically compatible.
 export function effectivePsi(attacker,target){
+ // WotA pp36,45: only reviewed Ancient source adapters may construct these states.
+ if(attacker?.kind==='triad')return target?.integratedPilot===true?(target.primordial===true?10:20):0;
+ if(attacker?.kind==='mindrider'&&target?.primordial===true){if(target.integratedPilot!==true||!int(attacker.primordialRating,1,5))return 0;const resistance=target.pilotPsi??0;check(int(resistance,0,15),'Invalid defending psi rating');return Math.max(0,attacker.primordialRating-resistance);}
  if(!int(attacker?.rating,1,15)||target?.integratedPilot!==true||target.telepathyCompatible!==true||target.nativeShadowCPU===true)return 0;
  const resistance=target.pilotPsi??0;check(int(resistance,0,15),'Invalid defending psi rating');
  return Math.max(0,attacker.rating-resistance);
 }
-export function telepathSight({source,target,effectiveRating,arcCentre=0,arcWidth=120,arc=null,blockingHexes=[]}){
+export function telepathSight({source,target,effectiveRating,arcCentre=0,arcWidth=120,arc=null,blockingHexes=[],kind=null}){
+ if(kind==='triad')return !!source&&!!target&&int(effectiveRating,1,20);
  if(!source||!target||!int(effectiveRating,1,15)||hexDistance(source,target)>2*effectiveRating)return false;
  check(int(source.facing,0,5)&&Number.isFinite(arcCentre)&&Number.isFinite(arcWidth)&&arcWidth>0&&arcWidth<=360,'Invalid telepath viewing arc');
  const b=bearingDegrees(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
@@ -48,6 +52,15 @@ export function newTelepathState(config){
  check(config.kind!=='vorlon'||config.rating===15,'Vorlon telepaths are P15');
  return {...empty(),...structuredClone(config),status:'ready',lock:null,nextAttemptTurn:1,lastAttemptTurn:0,controlThroughTurn:0};
 }
+// These source-reviewed rule states remain staged until the associated faction
+// and its controlling scenario actor are registered. Never accept these kinds
+// from the ordinary battle setup payload.
+export function newAncientTelepathState({kind,scenarioAuthorised=false,reviewedSource=false,primordialRating=0,commandDamaged=false}){
+ check(scenarioAuthorised===true&&reviewedSource===true&&['mindrider','triad'].includes(kind),'Reviewed Ancient scenario source required');
+ check(typeof commandDamaged==='boolean'&&int(primordialRating,0,5)&&(kind==='mindrider'||primordialRating===0),'Invalid Ancient telepath profile');
+ return {...empty(),kind,rating:kind==='triad'?20:15,location:kind==='triad'?'off-board':'mindrider',primordialRating,commandDamaged};
+}
+export function ancientTelepathCommandDamage(state,commandDamaged){check(state?.kind==='mindrider'&&typeof commandDamaged==='boolean','Reviewed Mindrider command damage required');return {...state,commandDamaged:state.commandDamaged||commandDamaged};}
 function release(state,turn,reason,{delayDamage=false,movementThroughTurn=false}={}){
  const lock=state.lock,held=lock?.heldTurns??0;
  return {...state,status:reason==='killed'?'killed':reason==='disabled'?'disabled':'exhausted',
@@ -61,12 +74,12 @@ export function telepathAttack({state,source,target,targetProfile,turn,phase,act
  const continuing=!!state.lock;
  check(!continuing||state.lock.targetId===target.id&&turn===state.lock.lastTurn+1,'Maintain the existing lock before another attack');
  const psi=effectivePsi(state,targetProfile);
- const visible=psi>0&&telepathSight({source,target,effectiveRating:psi,blockingHexes,arcCentre,arcWidth,arc});
+ const visible=psi>0&&telepathSight({source,target,effectiveRating:psi,blockingHexes,arcCentre,arcWidth,arc,kind:state.kind});
  if(!visible&&continuing)return {state:release(state,turn,'lost-sight'),result:{hit:false,reason:'lost-sight',roll:null}};
  check(visible,'Target must be susceptible and directly visible in psi range');
  check(int(roll,1,20),'Telepathic attack needs a d20 roll');
  const threshold=Math.max(0,psi-(state.lock?.heldTurns??0));
- const n={...state,lastAttemptTurn:turn,...(state.kind==='vorlon'?{controlThroughTurn:turn}:{})};
+ const n={...state,lastAttemptTurn:turn,...(state.kind==='vorlon'||state.kind==='mindrider'&&state.commandDamaged?{controlThroughTurn:turn}:{})};
  if(roll>threshold)return {state:release(n,turn,'failed'),result:{hit:false,psi,threshold,roll,continuing}};
  n.status='locked';n.lock={targetId:target.id,psi,firstTurn:state.lock?.firstTurn??turn,lastTurn:turn,heldTurns:(state.lock?.heldTurns??0)+1};
  return {state:n,result:{hit:true,psi,threshold,roll,continuing}};
@@ -78,11 +91,11 @@ export function updateTelepathLock({state,source,target,turn,blockingHexes=[],ar
  check(int(turn,1)&&typeof locationDamaged==='boolean'&&typeof locationDestroyed==='boolean','Invalid telepath status update');
  if(locationDestroyed||locationDamaged)return release(state,turn,locationDestroyed?'killed':'disabled',{delayDamage:state.lock?.lastTurn===turn,movementThroughTurn:state.lock?.lastTurn===turn});
  if(!state.lock)return state;
- if(!target||target.id!==state.lock.targetId||target.withdrawn||target.status==='destroyed'||!telepathSight({source,target,effectiveRating:state.lock.psi,blockingHexes,arcCentre,arcWidth,arc}))return release(state,turn,'lost-sight',{movementThroughTurn:state.lock.lastTurn===turn});
+ if(!target||target.id!==state.lock.targetId||target.withdrawn||target.status==='destroyed'||!telepathSight({source,target,effectiveRating:state.lock.psi,blockingHexes,arcCentre,arcWidth,arc,kind:state.kind}))return release(state,turn,'lost-sight',{movementThroughTurn:state.lock.lastTurn===turn});
  return state;
 }
 export function telepathControl(state,turn){
- const autonomous=state?.kind==='vorlon'&&(state.controlThroughTurn===turn||state.lock?.lastTurn===turn);
+ const autonomous=(state?.kind==='vorlon'||state?.kind==='mindrider'&&state.commandDamaged)&&(state.controlThroughTurn===turn||state.lock?.lastTurn===turn);
  return {autonomous,straightLineOnly:autonomous};
 }
 export function telepathTargetEffects(state,targetId,turn){

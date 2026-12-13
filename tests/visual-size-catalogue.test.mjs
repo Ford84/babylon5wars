@@ -44,11 +44,10 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
  for(const m of SHOWCASE_MODELS.filter(m=>m.visualSizeCategory)){assert.equal(glbPreviewExtent(m,{x:.25,y:.1,z:.2}),.25,m.id);}
  assert.deepEqual(activeFighterSlots({fighters:Array.from({length:6},(_,i)=>({slot:i+1,destroyed:i===2}))}),[1,2,4,5,6]);
  for(const models of [PREPARED_SHIP_MODELS,SHOWCASE_MODELS]){
-  const cruiser=models.find(m=>m.id===(models===SHOWCASE_MODELS?'shadow-cruiser-v2-2e-sf':'shadow-cruiser')),double=models.find(m=>m.id==='shadow-double-cruiser');
+  const cruiser=models.find(m=>m.id===(models===SHOWCASE_MODELS?'shadow-cruiser-v2-2e-sf':'shadow-cruiser')),double=models.find(m=>m.id===(models===SHOWCASE_MODELS?'shadow-dreadnought-v2-2e-sf':'shadow-double-cruiser'));
   assert.ok(cruiser&&double);
-  assert.equal(double.visualSizeCategory,'cruiser');
-  assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);
-  assert.equal(double.mapSize,cruiser.mapSize);assert.equal(double.previewSize,cruiser.previewSize);
+  if(models===PREPARED_SHIP_MODELS){assert.equal(double.visualSizeCategory,'cruiser');assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);assert.equal(double.mapSize,cruiser.mapSize);assert.equal(double.previewSize,cruiser.previewSize);}
+  else{assert.equal(double.visualSizeCategory,'battleship');assert.equal(double.mapSize,32.8125);assert.equal(double.previewSize,65.625);assert.equal(double.url,'/models/ships/shadow-double-cruiser.glb.gz');assert.ok(!models.some(m=>m.id==='shadow-double-cruiser'));}
   assert.equal(showcaseFormation(double).length,1);
   for(const m of models.filter(m=>m.faction==='Shadows')){
    // The reviewed Outpost is a stationary installation, not a mobile hull.
