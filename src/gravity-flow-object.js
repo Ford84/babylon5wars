@@ -8,6 +8,8 @@ const vertexShader=`
  attribute vec2 aDirection;
  attribute vec4 aFlow;
  uniform float uCycle;
+ uniform float uWidth;
+ uniform float uLengthScale;
  varying vec2 vUv;
  varying float vAlpha;
  void main(){
@@ -22,21 +24,21 @@ const vertexShader=`
   float len=length(projected);
   vec2 along=projected/max(.001,len);
   vec2 across=vec2(-along.y,along.x);
-  view.xy+=along*position.x*aFlow.w*len+across*position.y*.62;
+  view.xy+=along*position.x*aFlow.w*uLengthScale*len+across*position.y*uWidth;
   gl_Position=projectionMatrix*view;
   vUv=uv;
-  vAlpha=envelope*aFlow.z*smoothstep(.02,.25,len);
+  vAlpha=envelope*min(1.,aFlow.z*1.5)*smoothstep(.02,.25,len);
  }`;
 const fragmentShader=`
  varying vec2 vUv;
  varying float vAlpha;
  void main(){
   float across=abs(vUv.y*2.-1.);
-  float taper=mix(.14,.85,smoothstep(0.,.82,vUv.x));
-  float alpha=(1.-smoothstep(taper*.28,taper,across))*smoothstep(0.,.9,vUv.x)*vAlpha;
+  float taper=mix(.35,1.,smoothstep(0.,.82,vUv.x));
+  float alpha=(1.-smoothstep(taper*.55,taper,across))*smoothstep(0.,.45,vUv.x)*vAlpha;
   alpha*=1.-smoothstep(.94,1.,vUv.x);
   if(alpha<.005)discard;
-  gl_FragColor=vec4(mix(vec3(.52,.29,.09),vec3(1.,.78,.36),vUv.x),alpha);
+  gl_FragColor=vec4(mix(vec3(.85,.42,.10),vec3(1.,.90,.52),vUv.x),alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }`;
@@ -50,7 +52,7 @@ export function createGravityFlowObject(plan){
  geometry.setAttribute('aDirection',new THREE.InstancedBufferAttribute(new Float32Array(directions),2));
  geometry.setAttribute('aFlow',new THREE.InstancedBufferAttribute(new Float32Array(flow),4));
  geometry.instanceCount=plan.tracks.length;
- const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms:{uCycle:{value:0}},transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending});
+ const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms:{uCycle:{value:0},uWidth:{value:2.8},uLengthScale:{value:1.35}},transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending});
  const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;mesh.renderOrder=.6;root.add(mesh);
  let elapsed=0,disposed=false;
  return {root,periodSeconds:GRAVITY_FLOW_PERIOD,update(dt){if(disposed||!root.visible||!Number.isFinite(dt)||dt<0)return;elapsed=(elapsed+dt%GRAVITY_FLOW_PERIOD)%GRAVITY_FLOW_PERIOD;material.uniforms.uCycle.value=elapsed/GRAVITY_FLOW_PERIOD;},dispose(){if(disposed)return;disposed=true;geometry.dispose();material.dispose();root.clear();root.removeFromParent();}};
