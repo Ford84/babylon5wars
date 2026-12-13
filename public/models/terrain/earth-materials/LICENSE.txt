@@ -1,0 +1,2 @@
+This work is based on "Earth (8K)" (https://sketchfab.com/3d-models/earth-8k-7d4d3a2df14c4b60a2b2e3546653f94a) by ADITYA 3D (https://sketchfab.com/aditya299792), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Changes: extracted scalar channels, flipped V, resized bump tiers, reconstructed runtime materials.
