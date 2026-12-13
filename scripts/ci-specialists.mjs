@@ -39,6 +39,7 @@ export function specialistPlan(paths,{full=false}={}){
  const tests=new Set(matched.flatMap(s=>s.tests.map(n=>'tests/'+n+'.test.mjs')));
  if(paths.some(p=>/^(?:shared\/battle-year\.mjs|tests\/battle-year\.test\.mjs)$/.test(p)))tests.add('tests/battle-year.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:later-tier-defence|interception-policy|weapon-interception|ballistic-weapons|fighter-defensive-fire|fighter-ship-combat|fighter-ship-tier|fighter-combat|weapon-mode-profile|vorlon-modern-weapons|automated-battle)\.mjs|tests\/shared-weapon-coordination\.test\.mjs)$/.test(p)))tests.add('tests/shared-weapon-coordination.test.mjs');
+ if(paths.some(p=>/^(?:scripts\/stage3-installed-mechanics\.mjs|tests\/stage3-installed-mechanics\.test\.mjs)$/.test(p)))tests.add('tests/stage3-installed-mechanics.test.mjs');
  // Core test only: no standalone specialist workflow or merge-gate job.
  if(paths.some(p=>/^(?:shared\/historical-reactor-refits\.mjs|tests\/historical-reactor-refits\.test\.mjs)$/.test(p)))tests.add('tests/historical-reactor-refits.test.mjs');
  // Ordinary Worker edits retain API/version checks, not a historical benchmark.
