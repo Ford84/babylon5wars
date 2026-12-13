@@ -47,7 +47,7 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
   const cruiser=models.find(m=>m.id===(models===SHOWCASE_MODELS?'shadow-cruiser-v2-2e-sf':'shadow-cruiser')),double=models.find(m=>m.id===(models===SHOWCASE_MODELS?'shadow-dreadnought-v2-2e-sf':'shadow-double-cruiser'));
   assert.ok(cruiser&&double);
   if(models===PREPARED_SHIP_MODELS){assert.equal(double.visualSizeCategory,'cruiser');assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);assert.equal(double.mapSize,cruiser.mapSize);assert.equal(double.previewSize,cruiser.previewSize);}
-  else{assert.equal(double.visualSizeCategory,'cruiser');assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);assert.equal(double.url,'/models/ships/shadow-double-cruiser.glb.gz');assert.ok(!models.some(m=>m.id==='shadow-double-cruiser'));}
+  else{assert.equal(double.visualSizeCategory,'cruiser');assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);assert.equal(double.url,cruiser.url);assert.equal(double.assembly.length,2);assert.ok(!models.some(m=>m.id==='shadow-double-cruiser'));}
   assert.equal(showcaseFormation(double).length,1);
   for(const m of models.filter(m=>m.faction==='Shadows')){
    // The reviewed Outpost is a stationary installation, not a mobile hull.

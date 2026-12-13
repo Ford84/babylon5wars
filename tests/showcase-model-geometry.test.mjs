@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {createPreviewFormation,addGlbPreview} from '../src/showcase-model-geometry.js';
+import {createPreviewFormation,addGlbPreview,clonePresentationModel} from '../src/showcase-model-geometry.js';
 import {SMALL_CRAFT_ASSETS,FIGHTER_MODELS,modelYawCorrection,showcaseFormation,hullModel} from '../shared/ship-assets.mjs';
 const tolerance=1e-8;
 const approx=(a,b)=>assert.ok(Math.abs(a-b)<tolerance,a+' differs from '+b);
@@ -76,4 +76,22 @@ test('graduated ship sizes survive geometry normalisation, centring and shared m
  ]){
   const m=hullModel(id);assert.ok(m,id);approx(m.previewSize,extent);checkModel(m);
  }
+});
+
+test('fused Shadow Dreadnought uses exact original node transforms and shared mesh resources',()=>{
+ const source=new THREE.Group(),geometry=new THREE.BoxGeometry(84.83999633789062,17.97743034362793,37.501747131347656),material=new THREE.MeshBasicMaterial();
+ source.add(new THREE.Mesh(geometry,material));
+ try{
+  const m=hullModel('shadow-dreadnought-v2-2e-sf'),p=hullModel('shadow-dreadnought-v2-2e-sf-primordial');
+  assert.deepEqual(m.assembly,p.assembly);
+  const assembled=clonePresentationModel(source,m);
+  assert.equal(assembled.children.length,2);
+  assert.deepEqual(assembled.children.map(n=>n.position.toArray()),[[0,-8.268714904785156,0],[0,8.268714904785156,0]]);
+  assert.deepEqual(assembled.children.map(n=>n.quaternion.toArray()),[[0,0,0,1],[0,0,1,4.371138828673793e-8]]);
+  assembled.traverse(n=>{if(n.isMesh){assert.equal(n.geometry,geometry);assert.equal(n.material,material);}});
+  const reference=new THREE.Group();for(const [y,q] of [[-8.268714904785156,[0,0,0,1]],[8.268714904785156,[0,0,1,4.371138828673793e-8]]]){const n=new THREE.Mesh(geometry,material);n.position.y=y;n.quaternion.fromArray(q);reference.add(n);}
+  assert.deepEqual(new THREE.Box3().setFromObject(assembled),new THREE.Box3().setFromObject(reference));
+  assert.equal(source.children.length,1);assert.deepEqual(source.children[0].position.toArray(),[0,0,0]);
+  assert.equal(clonePresentationModel(source,hullModel('shadow-cruiser-v2-2e-sf')).children.length,1);
+ }finally{geometry.dispose();material.dispose();}
 });

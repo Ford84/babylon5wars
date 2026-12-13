@@ -118,9 +118,10 @@ test('Patrol live tendril records follow canonical energy and permanent segment 
  const m=shadowTendrilMarkers(hull,d);assert.deepEqual(m[0].rect,source.shadowEquipment.segments[0].recordRect);assert.equal(m[0].stored,8);assert.equal(m[1].capacity,18);assert.equal(m[2].destroyed,true);
  assert.equal(shadowTendrilMarkers(hull,{}).length,0);
 }));
-test('prepared Patrol Cruiser model is the exact existing textured asset and approved manual size',()=>{
- const model=draft.modelUrl,bytes=readFileSync(new URL('../public'+model,import.meta.url));
- assert.equal(createHash('sha256').update(bytes).digest('hex'),'c3da26387d7423597639e66405fa61ea5ab91e7b4b1e66a6eee50eb4b27f67ea');
+test('prepared Patrol Cruiser reuses the exact registered Cruiser textured asset',()=>{
+ const model=hullModel(draft.id).url,bytes=readFileSync(new URL('../public'+model,import.meta.url));
+ assert.equal(model,'/models/ships/shadow-cruiser.glb.gz');
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),'2d4378780b3357f73a9848ebbea4a66a5d477f30e18c888279e8427f20b608d3');
  const raw=gunzipSync(bytes);assert.equal(raw.toString('ascii',0,4),'glTF');assert.equal(raw.readUInt32LE(8),raw.length);
  const gltf=JSON.parse(raw.toString('utf8',20,20+raw.readUInt32LE(12)));assert.ok(gltf.meshes?.length>0);assert.ok(gltf.images?.length>0&&gltf.images.every(i=>Number.isInteger(i.bufferView)&&!i.uri));
 });
@@ -175,6 +176,6 @@ test('ordinary importer output activates only the exact source-reviewed Patrol w
  assert.equal(registered.weapons[0].technologyOrigin,'first-one');assert.deepEqual(shadowStage1Issues(registered),[]);
  assert.equal(validateShipRecord(registered).valid,true);assert.deepEqual(await verifyActivation(record),[]);
  assert.equal(dimensionalHullAdmission(registered).allowed,false);
- const model=hullModel(draft.id);assert.equal(model.url,draft.modelUrl);assert.equal(model.mapSize,13.125);assert.equal(model.previewSize,26.25);assert.equal(model.visualSizeSource,'approved-shadow');
+ const model=hullModel(draft.id);assert.equal(model.url,'/models/ships/shadow-cruiser.glb.gz');assert.equal(model.mapSize,14);assert.equal(model.previewSize,28);assert.equal(model.visualSizeSource,'approved-shadow');
  for(const name of [draft.id+'-live.svg',draft.id+'-v1-schematic.svg'])assert.deepEqual(readFileSync(new URL('../public/images/'+name,import.meta.url)),readFileSync(new URL('../ship-imports-pending/'+draft.id+'/'+name,import.meta.url)));
 });
