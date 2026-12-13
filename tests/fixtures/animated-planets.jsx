@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
-import {checkEarthPass,checkTwoPlanetPass,compareEarthCalibration} from './animated-planets-earth.js';
-window.checkEarthPass=checkEarthPass;window.checkTwoPlanetPass=checkTwoPlanetPass;window.compareEarthCalibration=compareEarthCalibration;
+import {checkEarthPass,checkTwoPlanetPass,compareEarthCalibration,compareEarthAtmosphere8k} from './animated-planets-earth.js';
+window.checkEarthPass=checkEarthPass;window.checkTwoPlanetPass=checkTwoPlanetPass;window.compareEarthCalibration=compareEarthCalibration;window.compareEarthAtmosphere8k=compareEarthAtmosphere8k;
 import {createRoot} from 'react-dom/client';
 import Map3D from '../../src/Map3D.jsx';
 import {modelCacheStats} from '../../src/model-loaders.js';

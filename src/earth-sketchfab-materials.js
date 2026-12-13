@@ -16,6 +16,15 @@ export const EARTH_MATERIAL_CAPTURE = Object.freeze({
 // not new source material values. The previous preset supports controlled A/B.
 export const EARTH_STAGE3_MATERIAL=Object.freeze({glossiness:EARTH_MATERIAL_CAPTURE.surface.glossiness,ior:1.5,cloudAlbedoGain:1,anisotropy:1});
 export const EARTH_CALIBRATED_MATERIAL=Object.freeze({glossiness:.75,ior:1.55,cloudAlbedoGain:1.15,anisotropy:8});
+// Stage 4 remains the comparison baseline. Change only atmosphere radiance,
+// not the captured tint, opacity, geometry, surface, clouds or post-processing.
+// These bounded gains are a scattering approximation, not Sketchfab constants.
+export const EARTH_ATMOSPHERE_RADIANCE=Object.freeze({outer:1.25,inner:1.15});
+export const EARTH_ATMOSPHERIC_MATERIAL=Object.freeze({...EARTH_CALIBRATED_MATERIAL,atmosphereRadiance:EARTH_ATMOSPHERE_RADIANCE});
+export function earthAtmosphericResponse(sunCos,viewCos,gain=1){
+ const t=THREE.MathUtils.clamp((sunCos+.22)/.77,0,1);
+ return gain*t*t*(3-2*t)*(1+.35*(1-THREE.MathUtils.clamp(viewCos,0,1))**2);
+}
 const BASE='/models/terrain/earth-materials/',cache=new Map();
 const tiers=Object.freeze({standard:1,high:2,'4k':4,ultra:8});
 const roles=new Map(Object.entries(EARTH_MATERIAL_CAPTURE).filter(([,v])=>v?.name).map(([k,v])=>[v.name,k]));
@@ -23,7 +32,7 @@ export function earthMaterialRole(material){return roles.get(material?.name)??nu
 export function earthTextureTier(choice){const k=typeof choice==='number'?choice:choice?.resolution??tiers[choice?.quality??choice];if(![1,2,4,8].includes(k))throw Error('Unknown Earth texture tier');return k;}
 export function earthRoughness(gloss,calibration=EARTH_CALIBRATED_MATERIAL){return 1-THREE.MathUtils.clamp(gloss,0,1)*calibration.glossiness;}
 function configureTexture(t){
- t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;
+ t.flipY=false;t.channel=0;t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;
  t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
 }
 // Reference-count scalar textures across instances and resolution swaps.
@@ -60,6 +69,33 @@ function surfaceMaterial(m,original,textures,worldRadius,calibration){
  m.normalMap=null;m.emissive?.setRGB(0,0,0);m.emissiveMap=null;
  m.transparent=false;m.opacity=1;m.alphaTest=0;m.depthWrite=true;m.depthTest=true;m.side=THREE.FrontSide;m.toneMapped=false;
 }
+// The source opacity UV unit is remapped to TEXCOORD_0 by glTF export:
+// every shell has a constant U=.5 and a radial-shell-specific V. Do not
+// substitute spherical surface UVs, or use a second UV attribute.
+function atmosphereShader(m,cfg,role,calibration){
+ const gain=calibration.atmosphereRadiance?.[role];
+ m.onBeforeCompile=shader=>{
+  if(cfg.mask!==undefined)shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>','if (texture2D(alphaMap, vAlphaMapUv).g < alphaTest) discard;');
+  if(gain!==undefined)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   // Optically thin additive radiance. The packed shell gradient already
+   // represents density; do not multiply by a second Lambert cosine.
+   // Smooth twilight taper and bounded oblique path length, no night fill.
+   float earthScattering = 0.0;
+   #if NUM_DIR_LIGHTS > 0
+    vec3 earthN = normalize(normal);
+    vec3 earthV = isOrthographic ? vec3(0.0,0.0,1.0) : normalize(vViewPosition);
+    float earthSunCos = dot(earthN, normalize(directionalLights[0].direction));
+    float earthViewCos = clamp(dot(earthN,earthV),0.0,1.0);
+    float earthDay = smoothstep(-0.22,0.55,earthSunCos);
+    float earthPath = 1.0 + 0.35 * pow(1.0-earthViewCos,2.0);
+    earthScattering = ${gain.toFixed(6)} * earthDay * earthPath;
+   #endif
+   outgoingLight = diffuseColor.rgb * earthScattering;
+   #include <opaque_fragment>
+  `);
+ };
+ m.customProgramCacheKey=()=> 'earth-shell-'+role+'-'+(gain===undefined?'stage4':gain.toFixed(6));
+}
 function layerMaterial(m,original,role,textures,ownedTextures,calibration,maxAnisotropy){
  const cfg=EARTH_MATERIAL_CAPTURE[role];additive(m,cfg.opacity);m.alphaTest=cfg.mask??0;
  m.metalness=0;m.roughness=1;m.roughnessMap=null;m.emissive?.setRGB(0,0,0);m.emissiveMap=null;m.map=null;
@@ -81,15 +117,11 @@ function layerMaterial(m,original,role,textures,ownedTextures,calibration,maxAni
  }else{
   m.alphaMap=textures[role];m.color.setRGB(...cfg.rgb,THREE.LinearSRGBColorSpace).multiplyScalar(cfg.albedo);
   if('specularIntensity' in m)m.specularIntensity=1;m.normalMap=null;
- }
- if(cfg.mask!==undefined){
-  // Test original mask before independent opacity multiplier.
-  m.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>','if (texture2D(alphaMap, vAlphaMapUv).g < alphaTest) discard;');};
-  m.customProgramCacheKey=()=> 'earth-sketchfab-raw-alpha-mask-v1';
+  atmosphereShader(m,cfg,role,calibration);
  }
 }
 // Operate once on the assembled clone, including both 8K GLB parts.
-export async function prepareEarthMaterials(object,choice,{worldRadius,loader=new THREE.TextureLoader(),calibration=EARTH_CALIBRATED_MATERIAL,maxAnisotropy=1}={}){
+export async function prepareEarthMaterials(object,choice,{worldRadius,loader=new THREE.TextureLoader(),calibration=EARTH_ATMOSPHERIC_MATERIAL,maxAnisotropy=1}={}){
  if(!(worldRadius>0&&Number.isFinite(worldRadius)))throw Error('Invalid Earth radius');
  const k=earthTextureTier(choice),found=new Set();
  object.traverse(n=>{if(n.isMesh)for(const m of (Array.isArray(n.material)?n.material:[n.material])){const role=earthMaterialRole(m);if(role)found.add(role);}});
@@ -122,6 +154,11 @@ export function earthMaterialDiagnostics(object){
  const describe=t=>{const image=t?.image;if(!image)return null;return {width:image.width??image.naturalWidth??null,height:image.height??image.naturalHeight??null,anisotropy:t.anisotropy};};
  object.traverse(n=>{if(!n.isMesh)return;for(const m of (Array.isArray(n.material)?n.material:[n.material])){
   const role=earthMaterialRole(m);
+  if(role==='outer'||role==='inner'){
+   const uv=n.geometry?.getAttribute('uv');const values=new Set();
+   if(uv)for(let i=0;i<uv.count;i++)values.add(Math.round(uv.getY(i)*10000)/10000);
+   out[role]={channel:m.alphaMap?.channel??null,uvLevels:values.size,gradient:describe(m.alphaMap),opacity:m.opacity,mask:m.alphaTest};
+  }
   if(role==='surface'){out.surface=describe(m.map);out.bump=describe(m.bumpMap);out.roughness=describe(m.roughnessMap);}
   if(role==='clouds')out.cloud=describe(m.alphaMap);
  }});

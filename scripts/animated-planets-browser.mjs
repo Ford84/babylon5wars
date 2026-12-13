@@ -235,6 +235,29 @@ try{
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
  await page.waitForFunction(()=>window.earthTextureCacheSize()===0,null,{timeout:120000});
+ stage='split 8K atmosphere radiance isolation';
+ const atmospheric=await page.evaluate(()=>window.compareEarthAtmosphere8k());
+ for(const sample of atmospheric.samples){
+  await writeFile(dir+'/atmosphere-'+sample.variant+'-'+sample.name+'-'+sample.view+'.png',Buffer.from(sample.image.split(',')[1],'base64'));delete sample.image;
+ }
+ await writeFile(dir+'/earth-atmosphere-radiance.json',JSON.stringify(atmospheric,null,2));
+ console.log('Earth atmosphere metrics: '+JSON.stringify(atmospheric));
+ assert.equal(atmospheric.samples.length,24);
+ assert.equal(atmospheric.diagnostic.cloud.width,8192);
+ assert.equal(atmospheric.diagnostic.outer.channel,0);assert.equal(atmospheric.diagnostic.inner.channel,0);
+ assert.equal(atmospheric.diagnostic.outer.uvLevels,20);assert.equal(atmospheric.diagnostic.inner.uvLevels,5);
+ const find=(variant,name,view)=>atmospheric.samples.find(s=>s.variant===variant&&s.name===name&&s.view===view);
+ for(const sample of atmospheric.samples)assert.equal(sample.error,0,sample.variant+' '+sample.name+' '+sample.view);
+ for(const view of ['reference','tactical']){
+  for(const name of ['surface','surface-clouds']){
+   assert.deepEqual(find('stage4b',name,view).regions,find('stage4',name,view).regions,'atmosphere-only change preserves '+name+' '+view);
+  }
+  const old=find('stage4','all-no-post',view),now=find('stage4b','all-no-post',view);
+  assert.ok(now.regions.disc.mean>old.regions.disc.mean,'atmosphere lifts disc before post-processing '+view);
+  assert.equal(now.regions.outside.mean,0,'no radiance beyond atmosphere '+view);
+ }
+ assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
+ assert.equal(await page.evaluate(()=>window.earthTextureCacheSize()),0);
  assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors.filter(x=>/Shader Error|VALIDATE_STATUS|FRAMEBUFFER_INCOMPLETE|GL_INVALID_OPERATION/i.test(x)),[]);
  await writeFile(dir+'/results.json',JSON.stringify({results,isolation,pair,tacticalPreferenceTestedSeparately:true,fallback:true,cacheReleased:true},null,2));
  console.log('PASS all six high-resolution animated planets, all asset tiers, standard fallback, and cleanup');
