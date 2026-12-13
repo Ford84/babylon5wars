@@ -3,6 +3,7 @@ import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 // Stage 3 scenario model. Not yet accepted by the live start-battle endpoint.
 // Controller policy (passive/basic) and diplomatic relationship are independent.
 export const NPC_RELATIONSHIPS=Object.freeze(['hostile','neutral','allied']);
+export const NPC_SCENARIO_RELEASED=false; // pending integrated review of all hostile action paths
 export const NPC_OBJECTIVE_TYPES=Object.freeze(['protect','escort','escape']);
 const fail=message=>{throw new RangeError(message);};
 const own=(o,k)=>Object.hasOwn(o,k);
@@ -26,7 +27,7 @@ export function validateNpcScenario(draft,members,ships,mapPreset){
  if(draft===undefined||draft===null)return null;
  const map=MAP_PRESETS[mapPreset],owners=new Map(members.map(m=>[m.user_id,m])),units=new Map(ships.map(s=>[s.id,s]));
  if(!own(MAP_PRESETS,mapPreset)||!map||owners.size!==members.length||owners.size<2||owners.size>4||!members.some(m=>m.role==='passive'))fail('NPC scenario requires a valid battle with an AI participant');
- if(!allowed(draft,['agreed','relationships','objectives'])||draft.agreed!==true||!Array.isArray(draft.relationships)||!Array.isArray(draft.objectives)||draft.relationships.length>6||draft.objectives.length>12)fail('Explicit agreed NPC scenario required');
+ if(!allowed(draft,['agreed','relationships','objectives','victoryMode','turnLimit'])||draft.agreed!==true||!Array.isArray(draft.relationships)||!Array.isArray(draft.objectives)||draft.relationships.length>6||draft.objectives.length>12)fail('Explicit agreed NPC scenario required');
  const seenPairs=new Set(),relationships=draft.relationships.map(r=>{
   if(!allowed(r,['a','b','relation'])||!idString(r.a)||!idString(r.b)||r.a===r.b||!owners.has(r.a)||!owners.has(r.b)||!NPC_RELATIONSHIPS.includes(r.relation))fail('Invalid participant relationship');
   const [a,b]=pair(r.a,r.b),key=pairKey(a,b);
@@ -34,7 +35,11 @@ export function validateNpcScenario(draft,members,ships,mapPreset){
   seenPairs.add(key);
   return {a,b,relation:r.relation};
  }).sort((a,b)=>pairKey(a.a,a.b).localeCompare(pairKey(b.a,b.b)));
- const scenario={agreed:true,relationships,objectives:[]};
+ const victoryMode=draft.victoryMode??'elimination';
+ if(!['elimination','objectives'].includes(victoryMode))fail('Invalid NPC victory mode');
+ if(victoryMode==='objectives'&&(!draft.objectives.length||!Number.isInteger(draft.turnLimit)||draft.turnLimit<1||draft.turnLimit>99))fail('Objective victory requires missions and a turn limit of 1–99');
+ if(victoryMode==='elimination'&&own(draft,'turnLimit'))fail('Turn limit requires objective victory mode');
+ const scenario={agreed:true,relationships,objectives:[],...(own(draft,'victoryMode')?{victoryMode}:{}),...(victoryMode==='objectives'?{turnLimit:draft.turnLimit}:{})};
  const seenIds=new Set();
  for(const o of draft.objectives){
   if(!allowed(o,['id','ownerId','type','shipId','escortId','destination','untilTurn'])||!idString(o.id)||o.id.length>60||seenIds.has(o.id)||owners.get(o.ownerId)?.role!=='passive'||!NPC_OBJECTIVE_TYPES.includes(o.type)||!units.has(o.shipId))fail('Invalid NPC objective or objective owner');
@@ -118,4 +123,20 @@ export function npcMissionGoal(scenario,actorId,ship,positions,previous=[]){
   const target=find(o.shipId);if(target)return waypoint(o,target,ship.id===o.shipId?0:1);
  }
  return null;
+}
+
+// Alternative victory does not transfer authority or private information.
+// In objective mode, each faction with missions succeeds only if all of
+// its assigned objectives succeed; other factions have no mission score.
+export function npcScenarioOutcome(scenario,initialOwners,survivingOwners,status,completedTurn){
+ if(!scenario)return null;
+ if(scenario.victoryMode==='objectives'){
+  if(status.some(o=>o.status==='pending')&&completedTurn<scenario.turnLimit)return null;
+  const owners=[...new Set(scenario.objectives.map(o=>o.ownerId))];
+  return {reason:completedTurn>=scenario.turnLimit?'mission-deadline':'missions-resolved',winners:owners.filter(id=>scenario.objectives.filter(o=>o.ownerId===id).every(o=>status.some(x=>x.id===o.id&&x.status==='achieved')))};
+ }
+ if(npcHostilePairs(scenario,survivingOwners).length)return null;
+ const combatants=new Set(npcHostilePairs(scenario,initialOwners).flat()),remaining=[...new Set(survivingOwners)].filter(id=>combatants.has(id));
+ const allied=remaining.every((a,i)=>remaining.slice(i+1).every(b=>npcRelationship(scenario,a,b)==='allied'));
+ return {reason:'hostilities-ended',winners:allied?remaining:[]};
 }
