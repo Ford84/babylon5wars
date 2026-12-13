@@ -48,8 +48,7 @@ import {shuttleBoxes} from './flyer-shuttle.mjs';
 import {finishSustainedMovement} from './sustained-movement-history.mjs';
 import {applyExposure} from './advanced-defences.mjs';
 import {finishAdvancedPowerTurn} from './advanced-ship-state.mjs';
-import {interceptModifiers} from './weapon-interception.mjs';
-import {fighterFlightStatus as interceptionFlightStatus} from './centauri-combat-data.mjs';
+import {laterFighterInterception} from './later-tier-defence.mjs';
 import {dispatchBattleCommand} from './battle-command-dispatch.mjs';
 import {runPassiveActions} from './battle-passive.mjs';
 import {advanceAutomaticPhases} from './battle-automatic-phases.mjs';
@@ -142,9 +141,7 @@ function endTurn(s,die){
   for(const o of flyerOrders){if(s.fighterAspects.some(a=>a.attackerId===o.attackerId&&a.targetId===o.targetId))continue;const a=small.find(x=>x.id===o.attackerId),b=small.find(x=>x.id===o.targetId),g=combatFlyerTargeting(a,b,{blockingHexes:terrainBlockingHexes(s.scenario),gun:o.gun,turn:s.turn});if(g.incoming.requiresChoice)s.fighterAspects.push({...o,actorId:b.owner_id,choices:g.incoming.choices,direction:Object.assign({},...s.defences.map(d=>d.directions||{}))[a.id+':'+b.id]??null});}
   if(s.fighterAspects.some(x=>!x.direction)){next(s,'fighter_aspect');return;}
   s.fighterResolvedTurn=s.turn;
-  {const intercepts={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=intercepts[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
-  const committed=[...new Map(s.defences.flatMap(d=>d.fighterAttacks||[]).map(a=>[a.id,a])).values()];
-  const allIntercepts=committed.length?interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks:committed,fighterModifiers:intercepts,scenario:s.scenario}):intercepts;
+  {const allIntercepts=laterFighterInterception(s,attackShips(s),false);
   s.fighterExchange=prepareFighterExchange(flights,orders,geometry,die,s.turn,allIntercepts,{shuttles,flyerOrders,aspects:s.fighterAspects,ships:s.ships.filter(x=>live(x,s.turn)),ewContext:{units:attackShips(s),initial:s.ewSnapshot,disruptions:s.elintDisruptions}});record(s,'fighter_attacks_revealed',{attacks:s.fighterExchange.attacks});if(s.combatFlow==='guided'&&s.fighterExchange.attacks.length){s.fighterResultQueue=s.fighterExchange.attacks.map(a=>({actorId:small.find(f=>f.id===a.attackerId).owner_id,attackId:a.attackId,result:a.result,intercept:a.intercept,presentation:a.presentation,attackerId:a.attackerId,targetId:a.targetId}));s.fighterResultTier='exchange';next(s,'fighter_attack_result');return;}if(fighterExchangePrompt(s.fighterExchange)){next(s,'fighter_damage');return;}finishFighterCombat(s,die);return;}
  }
  if(s.operations&&s.flyerDropoutResolvedTurn!==s.turn){for(const f of activeCombatFlyers(s)){if(armedShuttleProfile(f)!==COMBAT_FLYER||f.lastDamagedTurn!==s.turn||shuttleBoxes(f)-f.damage>=10)continue;const roll=scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Combat Flyer Drop-Out',presentation:dropoutExplanation(shuttleBoxes(f)-f.damage)})(10),n=flyerDropout({...f,kind:'combat-flyer'},{turn:s.turn,roll,phase:'dropout'});Object.assign(f,n,{kind:'shuttle'});record(s,'combat_flyer_dropout',{craftId:f.id,roll,remaining:shuttleBoxes(f)-f.damage,droppedOut:f.status==='dropped-out'});}s.flyerDropoutResolvedTurn=s.turn;}
@@ -168,10 +165,7 @@ function endTurn(s,die){
   s.fighterAspects=aspects;
   if(aspects.some(a=>!a.direction)){next(s,'fighter_aspect');return;}
   if(!s.fighterShipTier){
-   const committed=[...new Map(s.defences.flatMap(d=>d.fighterAttacks||[]).map(a=>[a.id,a])).values()];
-   const fighterAttacks=committed.map(a=>{const f=s.fighterFlights.find(f=>f.id===a.source.id)||a.source;const ready=shadowPolarityFlight(f)?currentFighterWeaponReadiness(currentFighterFlightData(f.flightType),f,s.turn).find(w=>w.id===JSON.parse(a.id).at(-1))?.readySlots?.length:null;return {...a,direction:committedDirections[a.source.id+':'+a.target.id]??a.direction,flightSize:a.individual||a.source.craftType?1:Math.max(1,ready??interceptionFlightStatus(f).activeCount)};});
-   const fighterModifiers={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
-   const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks,fighterModifiers,scenario:s.scenario});
+   const intercepts=laterFighterInterception(s,attackShips(s),true);
    const shieldChoices=Object.assign({},...s.defences.map(d=>d.shieldChoices??{}));
    if(hasBattleChameleon(s)){
     if((s.cssInteractiveResearch!==2&&flyerOrders.length)||(s.fighterCollateralAttacks??[]).length)fail('CSS combat flyer or fighter collateral resolution is not enabled');
