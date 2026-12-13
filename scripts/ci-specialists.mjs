@@ -40,6 +40,9 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:shared\/battle-year\.mjs|tests\/battle-year\.test\.mjs)$/.test(p)))tests.add('tests/battle-year.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:later-tier-defence|interception-policy|weapon-interception|ballistic-weapons|fighter-defensive-fire|fighter-ship-combat|fighter-ship-tier|fighter-combat|weapon-mode-profile|vorlon-modern-weapons|automated-battle)\.mjs|tests\/shared-weapon-coordination\.test\.mjs)$/.test(p)))tests.add('tests/shared-weapon-coordination.test.mjs');
  if(paths.some(p=>/^(?:scripts\/stage3-installed-mechanics\.mjs|tests\/stage3-installed-mechanics\.test\.mjs)$/.test(p)))tests.add('tests/stage3-installed-mechanics.test.mjs');
+ if(paths.some(p=>/^(?:shared\/(?:starbase-rules|weapon-targeting|vorchan-damage|guided-combat|vorchan-tier-adjudicator|beam-damage)\.mjs|tests\/lightning-called-shots\.test\.mjs)$/.test(p)))tests.add('tests/lightning-called-shots.test.mjs');
+ if(paths.some(p=>/^(?:shared\/(?:captured-pilot-battle|battle-tractors|carrier-operations|battle-phase-actors|battle-phase-commands|automated-battle|vorchan-damage|battle-view)\.mjs|src\/FighterActions\.jsx|tests\/captured-pilot-battle\.test\.mjs)$/.test(p)))tests.add('tests/captured-pilot-battle.test.mjs');
+ if(paths.some(p=>/^(?:tests\/stage3e-cross-faction\.test\.mjs|shared\/(?:advanced-defences|later-tier-defence|fighter-ballistic|weapon-mode-profile|captured-pilot-battle|starbase-rules|weapon-targeting)\.mjs)$/.test(p)))tests.add('tests/stage3e-cross-faction.test.mjs');
  // Core test only: no standalone specialist workflow or merge-gate job.
  if(paths.some(p=>/^(?:shared\/historical-reactor-refits\.mjs|tests\/historical-reactor-refits\.test\.mjs)$/.test(p)))tests.add('tests/historical-reactor-refits.test.mjs');
  // Ordinary Worker edits retain API/version checks, not a historical benchmark.

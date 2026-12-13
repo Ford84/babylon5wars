@@ -1,3 +1,4 @@
+import {capturedPilotOwners,validateCapturedPilotOrders} from './captured-pilot-battle.mjs';
 import {assertNpcHostileTargets} from './battle-ai-scenario.mjs';
 import {commitShadowTelepath,shadowTelepathActors} from './shadow-special-battle.mjs';
 import {commitShadowFighterDischarge,shadowFighterDischargeActors} from './shadow-fighter-bomb-battle.mjs';
@@ -106,13 +107,15 @@ export const PHASE_COMMANDS=Object.freeze({
   const {settleAutomaticActions,next}=context;
   if(command.type!=='fighter-orders')fail('Commit fighter orders');
   const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),geometry=(a,b,o)=>['fighter-flight','shuttle'].includes(b.kind)?fighterTargeting(a,b,{weaponId:o.weaponId??'primary',blockingHexes:[...terrainBlockingHexes(s.scenario),...enormousBlockingHexes(s.ships)]}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary',blockingHexes:[...terrainBlockingHexes(s.scenario),...enormousBlockingHexes(s.ships)]});
+  const captured=validateCapturedPilotOrders(s,playerId,command.capturedPilotOrders??[]);
   s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry,s.turn,[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s).filter(x=>x.kind==='shuttle')]);
+  (s.capturedPilotOrders??={})[playerId]=captured;
   const flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}}));s.flyerOrders??={};s.flyerOrders[playerId]=validateCombatFlyerOrders({flyers,targets:[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s)],playerId,turn:s.turn,blockingHexes:terrainBlockingHexes(s.scenario),orders:command.flyerOrders??[]});
   if(s.scenario?.npcScenario){
    const targets=[...(s.fighterOrders[playerId]??[]),...(s.flyerOrders[playerId]??[])].filter(o=>o.role!=='defensive'&&typeof o.targetId==='string').map(o=>o.targetId);
    assertNpcHostileTargets(s.scenario.npcScenario,playerId,targets,[...s.ships,...activeSmallCraft(s)]);
   }
-  if(fighterOrdersReady(flights,s.fighterOrders)&&flyers.every(f=>Object.hasOwn(s.flyerOrders,f.owner_id)))next(s,'fire_commit');
+  if(fighterOrdersReady(flights,s.fighterOrders)&&flyers.every(f=>Object.hasOwn(s.flyerOrders,f.owner_id))&&capturedPilotOwners(s).every(id=>Object.hasOwn(s.capturedPilotOrders,id)))next(s,'fire_commit');
   settleAutomaticActions(s,die);return s;
 
  },

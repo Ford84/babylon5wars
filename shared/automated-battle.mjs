@@ -1,3 +1,4 @@
+import {capturedPilotOwners,resolveCapturedPilotFire} from './captured-pilot-battle.mjs';
 import {npcScenarioStatus,npcScenarioOutcome} from './battle-ai-scenario.mjs';
 import {refreshShadowTelepathy,shadowTelepathActors,applyShadowPsiInitiative,startShadowPsiMovement,finishShadowPsiMovement} from './shadow-special-battle.mjs';
 import {scenarioAutonomousOwners} from './shadow-autonomous-scenario.mjs';
@@ -233,7 +234,7 @@ function endTurn(s,die){
   }
   if(!resolveFighterShipDamage(s,{},die))return;
  }
- if(s.operations)applyBattleElectroPulseDropouts(s,record);
+ if(s.operations){resolveCapturedPilotFire(s,die);applyBattleElectroPulseDropouts(s,record);}
  if(s.operations&&marineActors(s).length){next(s,'marine_attack');return;}
  if(s.operations){resolveMarineCaptures(s,die);finishFighterCriticals(s,die,record);}
  if((s.combatFlow!=='automatic'||s.ships.some(ship=>hasShadowDiffusers(hullProfile(trial(ship).libraryId))))&&beginCriticals(s))return;
@@ -320,8 +321,8 @@ function openFighterOrders(s){
 }
 function startFighterDeclarations(s){
  if(startEnormousCollisions(s)){if(s.phase!=='collision_resolution')next(s,'collision_resolution');return;}
- const flights=activeFighterFlights(s),flyers=activeCombatFlyers(s);s.fighterOrders={};s.flyerOrders={};s.fighterExchange=null;s.fighterAspects=null;s.fighterResultQueue=[];s.fighterResultTier=null;s.fighterShipChoices={};
- if(![...flights,...flyers].some(f=>s.ships.some(x=>x.owner_id!==f.owner_id&&live(x,s.turn)))&&new Set(flights.map(f=>f.owner_id)).size<2){next(s,'fire_commit');return;}
+ const flights=activeFighterFlights(s),flyers=activeCombatFlyers(s);s.fighterOrders={};s.flyerOrders={};s.capturedPilotOrders={};s.fighterExchange=null;s.fighterAspects=null;s.fighterResultQueue=[];s.fighterResultTier=null;s.fighterShipChoices={};
+ if(!capturedPilotOwners(s).length&&![...flights,...flyers].some(f=>s.ships.some(x=>x.owner_id!==f.owner_id&&live(x,s.turn)))&&new Set(flights.map(f=>f.owner_id)).size<2){next(s,'fire_commit');return;}
  s.fighterOrders={};s.fighterExchange=null;next(s,'fighter_orders');
 }
 function finishFighterCombat(s,die){
