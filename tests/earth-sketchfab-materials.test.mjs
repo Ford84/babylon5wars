@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
 function fixture(split=false){
  const root=new THREE.Group(),surfacePart=new THREE.Group(),atmospherePart=new THREE.Group(),mats={},meshes={};
@@ -43,4 +45,15 @@ test('failed texture load releases cache and leaves materials unchanged',async()
 test('incomplete split planet is rejected before loading textures',async()=>{
  const {root,meshes}=fixture(true);meshes.inner.removeFromParent();await assert.rejects(prepareEarthMaterials(root,8,{worldRadius:10,loader:{async loadAsync(){throw Error('unexpected texture request');}}}),/Earth material missing: inner/);
  assert.equal(earthTextureCacheSize(),0);
+});
+
+test('all six committed Earth scalar textures match the original-derived manifest',async()=>{
+ const base=new URL('../public/models/terrain/earth-materials/',import.meta.url);
+ const {textures}=JSON.parse(await readFile(new URL('manifest.json',base),'utf8'));
+ assert.deepEqual(Object.keys(textures).sort(),['bump-1k.jpg','bump-2k.jpg','bump-4k.jpg','bump-8k.jpg','inner-alpha.png','outer-alpha.png']);
+ for(const [name,expected] of Object.entries(textures)){
+  const bytes=await readFile(new URL(name,base));
+  assert.equal(bytes.length,expected.bytes,name);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),expected.sha256,name);
+ }
 });
