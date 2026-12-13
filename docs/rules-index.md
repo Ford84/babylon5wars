@@ -520,3 +520,6 @@ Second Edition Rules Compendium PDF p243. Sample occupied cloud hexes at turn st
 
 ### Shadow Stage 13 — fighter telepaths and exceptional Ancient rules
 2E Compendium PDF pp240–241: telepaths in fighters, direct cockpit/navigator arcs, psychic attack and exhaustion. WotA printed p56: Primordial individual Assault Fighter purchase; p36 Mindrider telepathy; p45 Triad off-board telepathy; p57 native Shadow immunity exceptions. Existing ordinary scenario route remains restricted; source-specific Ancient primitives are staged pending those factions, with no invented Lorien stats. See `tests/shadow-stage13-corrections.test.mjs` and `docs/shadow-special-scenarios.md`.
+
+### Shared weapon coordination — Stage 2
+Second Edition Rules Compendium PDF pp35–36, 47, 49, 54–57, 71–72, 77–78, 89–90. Preserve simultaneous fire within each tier; remove unavailable defensive mounts and individual defensive fighter groups between tiers, without retargeting or weakening linked damage rules. See `docs/shared-weapon-coordination.md` and `tests/shared-weapon-coordination.test.mjs`. Mixed-rating ordering retained; generic unlinked multi-gun fighter support remains incomplete. Integrated gate pending.
