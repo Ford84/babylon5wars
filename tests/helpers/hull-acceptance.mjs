@@ -6,6 +6,8 @@ import {newCondition,effectiveCondition} from '../../shared/ship-condition.mjs';
 import {initialWeaponHistory} from '../../shared/weapon-resolution.mjs';
 import {ballisticProfile} from '../../shared/ballistic-battle.mjs';
 import {weaponRecord} from '../../shared/weapon-catalog.mjs';
+import {isSlicer} from '../../shared/shadow-stage6-weapons.mjs';
+import {rateReadiness} from '../../shared/weapon-rate-of-fire.mjs';
 
 export function assertHullAcceptance(record){
  const h=hullProfile(record.id);assert.ok(h,'Registered hull');
@@ -34,6 +36,12 @@ export function assertHullAcceptance(record){
   if(ballisticProfile(m.weaponId)){assert.equal(Object.hasOwn(history,m.id),false);continue;}
   const count=Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots));
   assert.equal(Object.keys(history[m.id]).length,count);
-  for(const barrel of Object.values(history[m.id]))assert.deepEqual(barrel,{lastFiredTurn:0,lastActivatedTurn:1});
+  for(const barrel of Object.values(history[m.id])){
+   // Slicers enter turn one with a complete three-turn charge; ordinary guns retain the uncharged initial history.
+   if(isSlicer(m.weaponId)){
+    assert.deepEqual(barrel,{lastFiredTurn:-2,lastActivatedTurn:-1});
+    const weapon=weaponRecord(m.weaponId);for(const rateOfFireTurns of [1,2,3])assert.equal(rateReadiness({weapon,history:barrel,turn:1,order:{rateOfFireTurns,mode:'Raking'}}).ready,true,m.id);
+   }else assert.deepEqual(barrel,{lastFiredTurn:0,lastActivatedTurn:1});
+  }
  }
 }
