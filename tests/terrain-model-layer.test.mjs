@@ -333,6 +333,7 @@ test('gravity visual directions agree with rule candidates for edge, linked body
 test('gravity streams loop, dispose and toggle independently without asset requests',()=>{
  const field={id:'g',type:'gravity',edge:1,strength:3,hexes:[{q:5,r:7},{q:6,r:7}]},plan=gravityFlowPlan(MAP_PRESETS.standard,[field]),obj=createGravityFlowObject(plan),mesh=obj.root.children[0];
  assert.equal(mesh.geometry.instanceCount,plan.tracks.length);assert.equal(mesh.material.depthWrite,false);
+ assert.ok(mesh.material.uniforms.uWidth.value>=2.5);assert.ok(mesh.material.uniforms.uLengthScale.value>1);
  obj.update(GRAVITY_FLOW_PERIOD/4);assert.equal(mesh.material.uniforms.uCycle.value,.25);obj.update(GRAVITY_FLOW_PERIOD*3/4);assert.equal(mesh.material.uniforms.uCycle.value,0);
  let disposed=0;mesh.geometry.addEventListener('dispose',()=>disposed++);mesh.material.addEventListener('dispose',()=>disposed++);obj.dispose();obj.dispose();assert.equal(disposed,2);
  const f=fixture(()=>{throw Error('gravity must not request a model');});f.layer.update([field]);assert.equal(f.host.dataset.terrainGravityHexes,'2');assert.equal(f.frames.size,1);
@@ -385,7 +386,16 @@ test('clouds and lightning have independent board caps and deterministic animati
  const map=MAP_PRESETS['inner-rect'],hexes=[...boardHexes(map)],p=energyCloudPlan(map,[{id:'n',type:'nebula',hexes},{id:'s',type:'electromagnetic-storm',hexes}]);
  assert.equal(p.nebula.wisps.length,ENERGY_CLOUD_LIMITS.nebulaWisps);assert.equal(p.storm.wisps.length,ENERGY_CLOUD_LIMITS.stormWisps);assert.equal(p.storm.arcs.length,ENERGY_CLOUD_LIMITS.stormArcs);
  const nebula=createNebulaObject(p.nebula),storm=createElectromagneticStormObject(p.storm),bolt=storm.root.getObjectByName('Ambient Lightning');
- assert.equal(bolt.geometry.attributes.position.count,p.storm.arcs.length*16);
+ assert.equal(bolt.isMesh,true);assert.equal(bolt.isLineSegments,undefined);
+ const vertices=p.storm.arcs.reduce((n,a)=>n+a.points.length*2,0),indices=p.storm.arcs.reduce((n,a)=>n+(a.points.length-1)*6,0);
+ assert.equal(bolt.geometry.attributes.position.count,vertices);
+ assert.equal(bolt.geometry.index.count,indices);
+ assert.equal(bolt.geometry.attributes.aTangent.count,vertices);
+ assert.equal(bolt.geometry.attributes.aSide.count,vertices);
+ assert.ok(bolt.material.uniforms.uWidth.value>=3);
+ assert.ok(p.nebula.wisps.every(w=>w.size>=23));assert.ok(p.storm.wisps.every(w=>w.size>=16));
+ assert.ok(nebula.root.children.every(c=>c.children[0].material.uniforms.uOpacity.value>=.45));
+ assert.ok(storm.root.children[0].children.every(c=>c.children[0].material.uniforms.uOpacity.value>=.25));
  assert.equal(bolt.material.depthWrite,false);assert.equal(bolt.material.depthTest,true);
  storm.update(3);assert.equal(bolt.material.uniforms.uCycle.value,.25);storm.update(STORM_PERIOD_SECONDS-3);assert.equal(bolt.material.uniforms.uCycle.value,0);
  const mesh=nebula.root.children[0].children[0];nebula.update(30);assert.ok(Math.abs(mesh.material.uniforms.uCycle.value-Math.PI/2)<1e-8);

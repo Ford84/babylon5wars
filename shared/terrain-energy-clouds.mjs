@@ -28,7 +28,7 @@ function wisps(clusters,storm){
  return scatter(clusters,limit,n=>Math.min(limit,Math.ceil(n+ (storm?4:8)*Math.sqrt(n))),storm?32:31,(c,p,rng,j)=>{
   const angle=rng()*TAU,offset=Math.sqrt(rng())*3.4;
   return {q:c.q,r:c.r,x:p.x+Math.cos(angle)*offset,y:(rng()-.5)*(storm?12:22),z:p.z+Math.sin(angle)*offset,
-   size:(storm?12:17)+rng()*(storm?7:10),phase:rng()*TAU,tint:rng(),drift:storm?.9:1.25,band:j%2};
+   size:(storm?16:23)+rng()*(storm?9:11),phase:rng()*TAU,tint:rng(),drift:storm?.9:1.25,band:j%2};
  });
 }
 export function isLocalStormActive(h,turn=null){
