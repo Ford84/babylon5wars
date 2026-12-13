@@ -20,6 +20,7 @@ export function setupBattleMinefield(s,players,config){
  // This phase supports secret placement, detection and lock-ons only. Do not
  // admit a normal game with inert mines until activation/attacks are wired.
  const field=initialiseMinefieldScenario({mapPreset:s.mapPreset,scenario:s.scenario,ships:s.ships,players,config});
+ if(field.combatResearch&&(s.passivePlayerId||s.aiPlayers||s.scenario.npcScenario||s.scenario.terrainHazards.length||s.ships.some(u=>trial(u)?.chameleon)))fail('Explosive-mine combat research requires two human-controlled fleets in clear space without CSS or special terrain');
  s.minefield=field;
 }
 function detector(u,available=0,turn=null){
@@ -33,7 +34,7 @@ export function validateBattleMineEW(s,ship,command,available,{ewLocked=false,of
  mineDetectionAllocation(detector(ship,available,s.turn),mineDetection);
  const locks={};for(const [id,n] of Object.entries(mineLocks)){
   if(!integer(n,1)||!own(field.seen[ship.owner_id],id))fail('Specific lock requires a previously detected mine');
-  const mine=field.mines.find(m=>m.id===id&&!m.destroyed&&m.side!==ship.owner_id);if(!mine)fail('Specific lock requires a previously detected mine');
+  const mine=field.mines.find(m=>m.id===id&&!m.destroyed&&!m.launched&&m.side!==ship.owner_id);if(!mine)fail('Specific lock requires a previously detected mine');
   mineSpecificLock({turn:s.turn,unit:detector(ship,available,s.turn),mine,seen:field.seen,offensiveEW:n});locks[id]=n;
  }
  const lockSpent=Object.values(locks).reduce((a,b)=>a+b,0);if(mineDetection+lockSpent>available||offensiveSpent+lockSpent>offensiveLimit)fail('Mine EW exceeds remaining sensor or command limit');
@@ -46,7 +47,7 @@ export function validateBattleMineEW(s,ship,command,available,{ewLocked=false,of
 export function commitBattleMineEW(s,ship,allocation){if(!s.minefield)return;const f=s.minefield;f.committed??={};f.committed[ship.id]={turn:s.turn,...allocation};}
 function observe(s,u,d,amount){
  const f=s.minefield;if(!f||f.turn!==s.turn)return;
- for(const m of f.mines){if(m.side===u.owner_id||m.destroyed)continue;const r=mineDetectionAt(d,m,amount);if(!r.detected)continue;
+ for(const m of f.mines){if(m.side===u.owner_id||m.destroyed||m.launched)continue;const r=mineDetectionAt(d,m,amount);if(!r.detected)continue;
   const seen=f.seen[u.owner_id]??(f.seen[u.owner_id]={});const current=f.general[u.id]??(f.general[u.id]={});
   // General lock-on uses the greatest detection surplus earned during the
   // current turn; a unit may retain a revealed contact after moving away.
@@ -72,8 +73,8 @@ export function observeBattleMineMovement(s,u,path){
 export function battleMinefieldView(s,viewer){
  const f=s.minefield;if(!f)return undefined;
  const identified=Object.entries(f.identified[viewer]??{}).map(([mineId])=>({side:viewer,mineId}));
- const contacts=mineContactView({side:viewer,mines:f.mines,seen:f.seen,specificLocks:identified});
+ const contacts=mineContactView({side:viewer,mines:f.mines.filter(m=>!m.launched),seen:f.seen,specificLocks:identified});
  const options=s.phase==='ew_commit'?s.ships.filter(u=>u.owner_id===viewer&&!s.unitPhaseLocks?.[u.id]&&live(u,s.turn)).map(u=>({shipId:u.id,bonus:unitProfile(u)?.bonus??0,knownMines:contacts.filter(m=>m.side!==viewer&&f.seen[viewer]?.[m.id]?.firstSeenTurn<s.turn).map(m=>({id:m.id,q:m.q,r:m.r})),craft:activeSmallCraft(s).filter(c=>c.owner_id===viewer&&c.carrierId===u.id&&!c.terrainLanded).map(c=>({id:c.id,label:c.label,available:craftAvailable(c)}))})):[];
- return {research:true,contacts,options,ownCost:f.costByOwner[viewer]??0,generalLocks:Object.fromEntries([...s.ships,...activeSmallCraft(s)].filter(u=>u.owner_id===viewer&&f.turn===s.turn&&f.general[u.id]).map(u=>[u.id,structuredClone(f.general[u.id])]))};
+ return {research:true,combatResearch:f.combatResearch===true,contacts,options,ownCost:f.costByOwner[viewer]??0,generalLocks:Object.fromEntries([...s.ships,...activeSmallCraft(s)].filter(u=>u.owner_id===viewer&&f.turn===s.turn&&f.general[u.id]).map(u=>[u.id,structuredClone(f.general[u.id])]))};
 }
 export function resetMineDetectionSpend(s){for(const f of s.fighterFlights??[])delete f.mineDetectionSpent;if(s.minefield)delete s.minefield.committed;}

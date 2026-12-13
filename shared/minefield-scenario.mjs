@@ -26,6 +26,7 @@ export function centauriMinefieldCost(cardIds){
 export function initialiseMinefieldScenario({mapPreset,scenario,ships,players,config}){
  if(config===undefined||config===null)return null;
  check(config.research===true,'Minefield is restricted to server-authored research scenarios');
+ check(config.combatResearch===undefined||typeof config.combatResearch==='boolean','Invalid mine combat research flag');
  check(scenario?.terrainType==='clear-space','Minefields require normal space, not a nebula or hyperspace');
  const map=MAP_PRESETS[mapPreset],owners=new Set(players.map(p=>p.user_id));
  check(players.every(p=>identifier(p.user_id))&&ships.every(u=>identifier(u.id)&&owners.has(u.owner_id)),'Invalid research unit or player ID');
@@ -36,7 +37,7 @@ export function initialiseMinefieldScenario({mapPreset,scenario,ships,players,co
   check(integer(field.budget)&&Array.isArray(field.zone)&&field.zone.length>0&&field.zone.every(p=>boardContains(map,p)),'Invalid minefield budget or deployment zone');
   const zone=new Set(field.zone.map(p=>`${p.q},${p.r}`));
   check(Array.isArray(field.mines)&&field.mines.length>0&&field.mines.length<=512,'Invalid mine count');
-  const cost=centauriMinefieldCost(field.mines.map(m=>m.cardId));check(cost<=field.budget,'Minefield exceeds scenario budget');costByOwner[field.ownerId]=cost;
+  const cost=centauriMinefieldCost(field.mines.map(m=>m.cardId));if(config.combatResearch)check(field.mines.every(m=>CENTAURI_MINE_CARDS[m.cardId].kind!=='dew'),'DEW combat remains outside explosive-mine research');check(cost<=field.budget,'Minefield exceeds scenario budget');costByOwner[field.ownerId]=cost;
   for(const m of field.mines){
    check(identifier(m.id)&&!ids.has(m.id)&&boardContains(map,m)&&zone.has(`${m.q},${m.r}`),'Invalid mine placement');ids.add(m.id);
    check(!(scenario.terrainHazards??[]).some(h=>['planet','moon','planetary-surface','moon-surface','atmosphere'].includes(h.type)&&hexInHazard(h,m)),'Mines cannot occupy a surface or atmosphere');
@@ -47,7 +48,7 @@ export function initialiseMinefieldScenario({mapPreset,scenario,ships,players,co
    mines.push({...c,id:m.id,cardId:m.cardId,side:field.ownerId,q:m.q,r:m.r,targetRanges:structuredClone(targetRanges),obscured,active:false,destroyed:false,marked:0});
   }
  }
- return {research:true,mines,costByOwner,seen:{},identified:{},turn:null,general:{},allocations:{},specificLocks:[],activated:[],movementEvents:[]};
+ return {research:true,combatResearch:config.combatResearch===true,mines,costByOwner,seen:{},identified:{},turn:null,general:{},allocations:{},specificLocks:[],activated:[],movementEvents:[]};
 }
 // Source-specific minesweeping equipment. No substitute for original SCS or
 // activation receipts; the hash and physical hull identity are both required.

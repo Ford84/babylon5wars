@@ -22,7 +22,7 @@ import {stealthDefenceModifier} from './stealth-coating.mjs';
 import {applyVorchanStandardVolley,vorchanHitToken} from './vorchan-damage.mjs';
 import {rollDice} from './dice.mjs';
 const fail=m=>{throw new RangeError(m);};
-import {ballisticSalvoProfile,ballisticWeaponOrigin} from './ballistic-profiles.mjs';
+import {ballisticSalvoProfile,ballisticWeaponOrigin,isExplosiveMineSalvo} from './ballistic-profiles.mjs';
 const profile=ballisticSalvoProfile;
 export function ballisticOriginSource(salvo,source,target,lastHexEntry={}){
  const origin={...source,...salvo.origin,id:JSON.stringify(['ballistic-origin',salvo.sourceId,salvo.mountId]),sameHexPrevious:{}};
@@ -45,6 +45,13 @@ export function ballisticShipPreview({salvo,source,target,units,turn,initial=uni
  const incoming=facingDirections(origin,target,{sameHexPrevious:origin.sameHexPrevious[target.id]});
  const selected=incoming.requiresChoice?(incoming.choices?.includes(direction)?direction:null):incoming.direction;
  if(!selected)return {ready:false,impact,incoming,origin,reason:'Defender must choose a verified incoming direction'};
+ if(isExplosiveMineSalvo(salvo)){
+  const baseDefence=crewDefence(th,target)[selected]+phaseDefenceModifier(target,turn,true),ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence,turn});
+  const shield=shieldSelectionForAttack({attacker:origin,target,turn,selectedId:shieldId,range:impact.distance});
+  if(shield.requiresChoice)return {ready:false,impact,incoming,origin,direction:selected,shieldChoices:shield.choices,reason:'Defender must choose covering shield'};
+  const interception=ballisticInterception(intercepts),breakdown={baseDefence,accuracy:profile(salvo).missileAttackBonus,defensiveEW:-(target.private_state.trial.ewAllocation?.defensive??0),elintDefensive:-ew.defensive,shield:-(shield.shield?.strength??0),interceptorWeb:interceptorWebForAttack({attacker:origin,target,turn})??0,interception:interception.total+fighterModifier};
+  return {ready:true,impact,origin,targetGeometry:{id:target.id,q:target.q,r:target.r,facing:target.facing,public_state:{rolled:target.private_state?.trial?.movement?.state?.rolled??target.public_state?.rolled??false}},incoming,direction:selected,shield:shield.shield,targetNumber:Object.values(breakdown).reduce((a,b)=>a+b,0),breakdown,interception,defenderId:target.owner_id};
+ }
  const light=lightTorpedoSalvo(salvo),missile=profile(salvo).missileAttackBonus??0,guide=light?lightTorpedoGuidance(source,target,turn,{blockingHexes:enormousBlockingHexes(units)}):0,guidance=light?guide>0:ballisticGuidance(source,target,turn,units),baseDefence=crewDefence(th,target)[selected]+phaseDefenceModifier(target,turn,true),fireControl=!light&&guidance?profile(salvo).fireControl[targetFireControlIndex(th.class)]:0;
  const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence});
  if(!piercingMissileEligibility(salvo,ew.ownOffensive))return {ready:true,automaticMiss:true,impact,salvoId:salvo.id,reason:'Piercing requires 4 offensive EW'};
