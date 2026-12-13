@@ -1,5 +1,5 @@
-// B5W 2E Rules Compendium PDF pp38,49,55,73. Pure rule foundation;
-// not yet an executable weapon behaviour. No Guardian friendly protection.
+// B5W 2E Rules Compendium PDF pp38,49,73,86,153,233.
+// Shared passive EA web and active interceptor mode policy. No Guardian friendly protection.
 const modes=new Set(['offensive','defensive']);
 export const INTERCEPTOR_IDS=Object.freeze(['interceptor-prototype','interceptor-mk-i','interceptor-mk-ii','heavy-interceptor-battery']);
 export const isInterceptor=w=>INTERCEPTOR_IDS.includes(w?.id);
