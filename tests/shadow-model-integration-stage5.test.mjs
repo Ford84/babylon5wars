@@ -25,7 +25,8 @@ for(const [name,percent,points,capacity] of [['cruiser',100,2750,6],['carrier',1
   const id='shadow-'+name+'-v2-2e-sf',h=hullProfile(id),m=hullModel(id),t=tacticalHullModel({public_state:{libraryId:id}});
   assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.combatPoints,points);assert.equal(h.hangar.fighters,capacity);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');const source=IMPORTED_SHIP_SOURCES.find(x=>x.id===id);assert.ok(source);assert.deepEqual(await verifyActivation(source),[]);assert.equal(source.activationEvidence.recordSha256,h.activationEvidence.recordSha256);
   const archive=JSON.parse(readFileSync(new URL('../ship-imports/'+id+'/ship.json',import.meta.url),'utf8'));assert.deepEqual(bundleDifferences(archive,h),[]);
-  assert.equal(canReuseShipModel(h),true);assert.equal(m.url,url);assert.equal(t.url,url);assert.equal(m.format,'glb-gzip');
+  const expectedUrl=name==='dreadnought'?'/models/ships/shadow-double-cruiser.glb.gz':url;
+  assert.equal(canReuseShipModel(h),true);assert.equal(m.url,expectedUrl);assert.equal(t.url,expectedUrl);assert.equal(m.format,'glb-gzip');
   assert.equal(visualSizeDecision(h).source,'approved-shadow');assert.equal(visualSizeFor(h).percent,percent);assert.equal(m.mapSize,17.5*percent/100);assert.equal(m.previewSize,35*percent/100);assert.equal(t.mapSize,m.mapSize);assert.deepEqual(t.mapRotation,[0,0,0]);assert.deepEqual(m.previewRotation,[0,0,0]);assert.equal(modelYawCorrection(m),0);
   for(let facing=0;facing<6;facing++)assert.equal(tacticalModelYaw(facing,t),facingYawRadians(facing));
   assert.equal(SHOWCASE_MODELS.filter(x=>x.id===id).length,1);assert.equal(showcaseSheet(m).url,h.scsImage);
