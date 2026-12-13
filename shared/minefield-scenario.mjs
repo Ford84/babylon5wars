@@ -70,3 +70,11 @@ export function applyMinesweeperComplement(hull,ship,shuttles){
   return special?{...c,craftType:'minesweeping-shuttle',label:ship.label+' · Minesweeping Shuttle '+(c.slot-p.ordinary),stats:{...stats,id:hull.id+'-minesweeping-shuttle',mineDetectionBonus:4}}:{...c,stats};
  });
 }
+
+// Only the exact source-derived specialist shuttle profiles are admitted as
+// custom shuttle targets; an arbitrary craftType or client ID is insufficient.
+export function isMinesweepingShuttle(craft){
+ if(craft?.kind!=='shuttle'||craft.craftType!=='minesweeping-shuttle')return false;
+ const s=craft.stats;if(!s)return false;
+ return Object.entries(MINESWEEPER_SOURCE_PROFILES).some(([id,p])=>s.id===id+'-minesweeping-shuttle'&&s.boxes===p.boxes&&s.thrust===p.thrust&&s.armour===p.armour&&s.mineDetectionBonus===4&&s.defence?.forward===p.defence[0]&&s.defence?.aft===p.defence[0]&&s.defence?.port===p.defence[1]&&s.defence?.starboard===p.defence[1]);
+}

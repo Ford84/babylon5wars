@@ -1,6 +1,6 @@
 // Private server scenario state, shared EW commitments and detection on movement.
 // Experimental admission is kept separate from the ordinary fleet builder.
-import {initialiseMinefieldScenario,minesweeperSourceProfile} from './minefield-scenario.mjs';
+import {initialiseMinefieldScenario,minesweeperSourceProfile,isMinesweepingShuttle} from './minefield-scenario.mjs';
 import {mineDetectionAt,mineDetectionAllocation,mineSpecificLock,mineContactView,mineDistance} from './specialist-warfare.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -11,7 +11,7 @@ const integer=(n,min=0)=>Number.isSafeInteger(n)&&n>=min;
 const trial=u=>u.private_state?.trial;
 const live=(u,turn)=>!u.withdrawn&&!u.escaped&&!effectiveCondition(trial(u),turn).shipDestroyed;
 const unitProfile=u=>minesweeperSourceProfile(hullProfile(trial(u)?.libraryId));
-const craftKind=u=>u.kind==='fighter-flight'?'fighter':u.craftType==='minesweeping-shuttle'?'minesweeping-shuttle':'shuttle';
+const craftKind=u=>u.kind==='fighter-flight'?'fighter':isMinesweepingShuttle(u)?'minesweeping-shuttle':'shuttle';
 const craftAvailable=u=>u.kind==='fighter-flight'?fighterOperationalStats(u).offensiveBonus:craftKind(u)==='minesweeping-shuttle'?4:3;
 const own=(o,k)=>Object.hasOwn(o??{},k);
 export function setupBattleMinefield(s,players,config){

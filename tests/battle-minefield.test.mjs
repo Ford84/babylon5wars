@@ -79,3 +79,14 @@ test('actual movement launches a single captor salvo into existing ballistic def
 test('DEW remains explicitly blocked from explosive combat research admission',()=>{
  const cfg=structuredClone(config);cfg.combatResearch=true;cfg.fields[0].budget=140;cfg.fields[0].mines[0].cardId='acar-a';assert.throws(()=>make(cfg),/DEW combat remains outside/);
 });
+
+test('source-specific specialist craft earn full detection credit while ordinary shuttles remain half strength',()=>{
+ const s=make();s.minefield.turn=1;
+ const [id,p]=Object.entries(MINESWEEPER_SOURCE_PROFILES).find(([,p])=>p.ordinary>0);
+ const ship=s.ships[0],hull={id,source:{sha256:p.sha256}};
+ const slots=Array.from({length:p.ordinary+p.special},(_,i)=>({id:'s'+i,kind:'shuttle',slot:i+1,carrierId:ship.id,owner_id:ship.owner_id,q:11,r:1,status:'deployed',stats:{id:'ordinary'}}));
+ const craft=applyMinesweeperComplement(hull,ship,slots),ordinary=craft[0],special=craft.at(-1);
+ s.minefield.allocations[ordinary.id]=3;s.minefield.allocations[special.id]=4;
+ observeBattleMineMovement(s,ordinary,[{q:11,r:1}]);assert.deepEqual(battleMinefieldView(s,'p1').contacts,[]);
+ observeBattleMineMovement(s,special,[{q:11,r:1}]);assert.equal(battleMinefieldView(s,'p1').contacts[0].id,'hidden-rakir');
+});

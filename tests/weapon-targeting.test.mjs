@@ -82,3 +82,17 @@ test('optional advanced sensor defensive EW changes the live ship targeting thre
  const normal=vorchanTargetingPreview(args),enhanced=vorchanTargetingPreview({...args,firstOneRules:{enhancedShipDefence:true}});
  assert.equal(normal.breakdown.defensiveEW,-5);assert.equal(enhanced.breakdown.defensiveEW,-7);assert.equal(enhanced.breakdown.total,normal.breakdown.total-2);
 });
+
+import {applyMinesweeperComplement,MINESWEEPER_SOURCE_PROFILES,isMinesweepingShuttle} from '../shared/minefield-scenario.mjs';
+test('source-derived specialist shuttles are valid standard weapon targets with printed defence',()=>{
+ for(const [id,p] of Object.entries(MINESWEEPER_SOURCE_PROFILES)){
+  const hull={id,source:{sha256:p.sha256}},ship={id:'carrier',label:'Sweeper'};
+  const slots=Array.from({length:p.ordinary+p.special},(_,i)=>({id:'craft'+i,kind:'shuttle',slot:i+1,carrierId:ship.id,stats:{id:'ordinary'}}));
+  const c=applyMinesweeperComplement(hull,ship,slots).find(c=>c.craftType==='minesweeping-shuttle');
+  const unit={...c,q:3,r:0,facing:4,hullClass:'shuttle',libraryId:c.stats.id};
+  assert.equal(isMinesweepingShuttle(unit),true);
+  const preview=vorchanTargetingPreview({shooter,target:unit,mountId:'plasma_forward',attackerOffensiveEW:2});
+  assert.equal(preview.readyForHitRoll,true);assert.equal(preview.breakdown.baseDefence,p.defence[0]);
+  assert.throws(()=>vorchanTargetingPreview({shooter,target:{...unit,stats:{...unit.stats,armour:99}},mountId:'plasma_forward'}),/not verified/);
+ }
+});
