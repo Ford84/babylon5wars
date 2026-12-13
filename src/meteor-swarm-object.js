@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import {ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY} from '../shared/terrain-models.mjs';
-export {ASTEROID_ROCK_LIBRARY as METEOR_SWARM_LIBRARY};
+export {ASTEROID_ROCK_LIBRARY as LEGACY_METEOR_LIBRARY};
 import {METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT} from '../shared/terrain-meteor-swarm.mjs';
 export {METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT};
 const SCENES=Object.keys(ASTEROID_MODELS).length;
+export const METEOR_SOURCE_MODEL=Object.freeze({id:'meteor-rock',label:'Meteor Rock',url:'/models/terrain/meteor-rock.glb',format:'glb',sceneLibrary:true,scene:0,triangles:80});
+export const METEOR_SWARM_LIBRARY=METEOR_SOURCE_MODEL;
 const TAU=Math.PI*2;
 const wrap=x=>((x%1)+1)%1;
 function random(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
@@ -39,10 +41,22 @@ function rockProxyGeometry(){
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),s=.78+.18*Math.sin(x*19+y*13+z*7);p.setXYZ(i,x*s,y*s,z*s);}
  geometry.computeVertexNormals();geometry.computeBoundingSphere();return geometry;
 }
-// The caller holds the asteroid library lease for this object's lifetime.
+// Benchmark-only legacy allocation: preserve a global original-shape budget when the terrain renderer uses
+// many spatial batches. Proportional integer allocation avoids losing the
+// budget to rounding, and never allocates more slots than a batch contains.
+export function meteorDetailAllocations(sizes,limit=METEOR_DETAIL_LIMIT){
+ if(!Array.isArray(sizes)||sizes.some(n=>!Number.isInteger(n)||n<0)||!Number.isInteger(limit)||limit<0||limit>METEOR_DETAIL_LIMIT)throw RangeError('Invalid meteor detail allocation');
+ const total=sizes.reduce((a,b)=>a+b,0),budget=Math.min(total,limit);
+ if(!total)return sizes.map(()=>0);
+ const rows=sizes.map((n,i)=>{const share=n*budget/total;return {i,count:Math.floor(share),remainder:share%1};});
+ let remaining=budget-rows.reduce((n,row)=>n+row.count,0);
+ for(const row of [...rows].sort((a,b)=>b.remainder-a.remainder||a.i-b.i)){if(!remaining)break;if(row.count<sizes[row.i]){row.count++;remaining--;}}
+ return rows.map(row=>row.count);
+}
+// The caller holds the selected source asset lease for this object's lifetime.
 // A missing library is supported by the owned low-poly fallback. Never
 // dispose shared geometry, textures or materials from the supplied library.
-export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTracks(),detailLimit=METEOR_DETAIL_LIMIT,periodSeconds=METEOR_SWARM_PERIOD_SECONDS}={}){
+export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTracks(),detailLimit=METEOR_DETAIL_LIMIT,periodSeconds=METEOR_SWARM_PERIOD_SECONDS,legacyVariants=false}={}){
  if(!Array.isArray(tracks)||tracks.length>METEOR_SWARM_LIMIT||!Number.isInteger(detailLimit)||detailLimit<0||detailLimit>METEOR_DETAIL_LIMIT||!Number.isFinite(periodSeconds)||periodSeconds<=0)throw RangeError('Invalid meteor swarm configuration');
  tracks.forEach(validateTrack);
  // Copy caller arrays so a live object's layout cannot change underneath it.
@@ -50,7 +64,7 @@ export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTra
  const root=new THREE.Group();root.name='Meteor Swarm';
  const bindings=particles.map(()=>[]),owned=[],meshes=[];
  const detailed=new Map(),proxy=[];
- let elapsed=0,disposed=false,detailCount=0;
+ let elapsed=0,disposed=false,detailCount=0,originalDetailCount=0,sharedTexturedCount=0;
  function batch(geometry,material,indices,transform){
   const mesh=new THREE.InstancedMesh(geometry,material,indices.length);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -77,11 +91,22 @@ export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTra
   if(source)source.updateWorldMatrix(true,true);
   const inverse=source?source.matrixWorld.clone().invert():new THREE.Matrix4();
   const variants=new Map();
-  if(source)for(let scene=0;scene<SCENES;scene++){
+  if(source)for(const scene of legacyVariants?Array.from({length:SCENES},(_,i)=>i):[METEOR_SOURCE_MODEL.scene]){
    const model=source.children[scene],parts=[];
    model?.traverse(m=>{if(m.isMesh&&!m.isSkinnedMesh&&!m.isInstancedMesh&&m.geometry&&m.material)parts.push({geometry:m.geometry,material:m.material,transform:new THREE.Matrix4().multiplyMatrices(inverse,m.matrixWorld)});});
    if(parts.length)variants.set(scene,parts);
   }
+  if(!legacyVariants){
+   // Live renderer and standalone preview: exactly one textured source
+   // mesh for every retained track. No detailed subset or variant lottery.
+   // Fall back as a complete swarm if that source is unavailable.
+   const parts=variants.get(METEOR_SOURCE_MODEL.scene),indices=particles.map((_,i)=>i);
+   if(parts?.length===1&&indices.length){
+    detailed.set(METEOR_SOURCE_MODEL.scene,indices);detailCount=sharedTexturedCount=indices.length;
+   }else proxy.push(...indices);
+  }else{
+   // Diagnostic baseline only. Preserve the historical ten-variant path
+   // to measure the new single-source renderer on a matched workload.
   // Allocate detail across available variants, then sample each variant's
   // tracks evenly. A fixed stride through a repeating scene sequence could
   // otherwise favour only two shapes at the 600-rock budget.
@@ -104,9 +129,10 @@ export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTra
    for(let i=0;i<n;i++)picks.add(indices[Math.floor((i+.5)*indices.length/n)]);
   }
   particles.forEach((t,i)=>{
-   if(picks.has(i)&&variants.has(t.scene)){if(!detailed.has(t.scene))detailed.set(t.scene,[]);detailed.get(t.scene).push(i);detailCount++;}
+   if(picks.has(i)&&variants.has(t.scene)){if(!detailed.has(t.scene))detailed.set(t.scene,[]);detailed.get(t.scene).push(i);detailCount++;originalDetailCount++;}
    else proxy.push(i);
   });
+  }
   for(const [scene,indices] of detailed)for(const part of variants.get(scene))batch(part.geometry,part.material,indices,part.transform);
   if(proxy.length){
    const geometry=rockProxyGeometry(),material=new THREE.MeshStandardMaterial({color:0x827f78,roughness:.9,metalness:.08,flatShading:true});
@@ -114,7 +140,7 @@ export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTra
   }
   draw();
  }catch(error){dispose();throw error;}
- return {root,periodSeconds,rockCount:particles.length,detailCount,proxyCount:proxy.length,
+ return {root,periodSeconds,rockCount:particles.length,detailCount,originalDetailCount,sharedTexturedCount,sourceScenes:[...detailed.keys()],batchCount:meshes.length,proxyCount:proxy.length,
   update(dt){if(disposed||!Number.isFinite(dt)||dt<0)return;elapsed=(elapsed+dt%periodSeconds)%periodSeconds;draw();},
   dispose};
 }

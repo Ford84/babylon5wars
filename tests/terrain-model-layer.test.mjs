@@ -623,7 +623,7 @@ function meteorLibrary(){
 const meteorZone={id:'swarm',type:'meteor-swarm',hexes:[{q:3,r:4},{q:4,r:4}]};
 test('meteor swarm animates immediately, swaps to shared textured models and releases on removal',async()=>{
  const {library,geometry,material}=meteorLibrary();let resolve,leases=0,releases=0;
- const f=fixture(model=>{assert.equal(model.url,'/models/terrain/asteroid-rocks.glb.gz');leases++;return {ready:new Promise(r=>resolve=r),release(){releases++;}};});
+ const f=fixture(model=>{assert.equal(model.url,'/models/terrain/meteor-rock.glb');leases++;return {ready:new Promise(r=>resolve=r),release(){releases++;}};});
  f.layer.update([meteorZone]);assert.equal(f.host.dataset.terrainMeteorHexes,'2');assert.equal(f.host.dataset.terrainMeteorClusters,'1');assert.equal(f.host.dataset.terrainMeteorRocks,'85');assert.equal(f.host.dataset.terrainMeteorProxy,'85');assert.equal(f.frames.size,1);
  f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
  resolve(library);await settle();
@@ -797,6 +797,38 @@ test('individual asteroids retain every placement, use shared variant geometry, 
  const missing=new THREE.Group(),bad=fixture(()=>({ready:Promise.resolve(missing),release(){}}));bad.layer.update(rocks);await settle();assert.equal(bad.host.dataset.terrainModelsUnavailable,'1');assert.equal(bad.host.dataset.terrainIndividualAsteroidsLoaded,'0');assert.equal(bad.scene.children[0].children[0].children[0].count,3);bad.layer.dispose();
  const low=fixture(()=>{throw Error('performance must not load asteroid asset');},{density:.25,detailed:false,loads:1,fps:15,animateAt:100});low.layer.update(rocks);await settle();assert.equal(low.scene.children[0].children[0].children[0].count,3);assert.equal(low.host.dataset.terrainModelsUnavailable,'0');low.layer.dispose();
  let resolve,release=0;const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){release++;}}));stale.layer.update(rocks);stale.layer.update([]);resolve(lib);await settle();assert.equal(stale.scene.children[0].children.length,0);assert.equal(release,1);stale.layer.dispose();
+});
+
+test('tactical meteor swarms share one source mesh across all retained spatial batches',async()=>{
+ const library=rockLibrary(),map=MAP_PRESETS.standard,zone={id:'large-meteor',type:'meteor-swarm',hexes:[...boardHexes(map)]};
+ for(const [graphics,rocks,shared] of [
+  [null,600,600],
+  [{density:1,detailed:true,loads:2,fps:30,animateAt:100},600,600],
+  [{density:.5,detailed:true,loads:1,fps:24,animateAt:100},300,300],
+  [{density:.25,detailed:false,loads:1,fps:15,animateAt:100},150,0]
+ ]){
+  let requests=0,releases=0;const f=fixture(model=>{assert.equal(model.url,'/models/terrain/meteor-rock.glb');requests++;return {ready:Promise.resolve(library),release(){releases++;}};},graphics);
+  f.layer.update([zone]);await settle();
+  assert.equal(Number(f.host.dataset.terrainMeteorRocks),rocks);assert.equal(Number(f.host.dataset.terrainMeteorDetailed),shared);
+  assert.equal(Number(f.host.dataset.terrainMeteorOriginalDetailed),0);assert.equal(Number(f.host.dataset.terrainMeteorSharedTextured),shared);
+  assert.equal(Number(f.host.dataset.terrainMeteorProxy),rocks-shared);
+  assert.deepEqual(JSON.parse(f.host.dataset.terrainMeteorSourceScenes),shared?[0]:[]);
+  const meshes=[];f.scene.traverse(o=>{if(o.isInstancedMesh)meshes.push(o);});assert.equal(meshes.reduce((n,o)=>n+o.count,0),rocks);
+  if(shared){assert.equal(Number(f.host.dataset.terrainMeteorBatches),meshes.length);assert.ok(meshes.every(o=>o.geometry===library.children[0].children[0].geometry&&o.material===library.children[0].children[0].material));if(graphics)assert.ok(meshes.length>1);else assert.equal(meshes.length,1);}
+  assert.equal(requests,graphics?.detailed===false?0:1);
+  f.layer.update([]);assert.equal(releases,requests);assert.equal(f.scene.children[0].children.length,0);f.layer.dispose();
+ }
+});
+
+test('asteroid field and meteor swarm retain distinct model asset requests and instance geometries',async()=>{
+ const asteroids=rockLibrary(),{library:meteors,geometry:meteorGeometry}=meteorLibrary(),urls=[];
+ const f=fixture(model=>{urls.push(model.url);return {ready:Promise.resolve(model.url.endsWith('/meteor-rock.glb')?meteors:asteroids),release(){}};});
+ f.layer.update([field(12),meteorZone]);await settle();
+ assert.ok(urls.includes('/models/terrain/meteor-rock.glb'));assert.ok(urls.includes('/models/terrain/asteroid-rocks.glb.gz'));
+ const batches=[];f.scene.traverse(o=>{if(o.isInstancedMesh)batches.push(o);});
+ assert.equal(batches.filter(o=>o.geometry===meteorGeometry).reduce((n,o)=>n+o.count,0),85);
+ assert.equal(batches.filter(o=>o.geometry===asteroids.children[9].children[0].geometry).reduce((n,o)=>n+o.count,0),12*asteroidFieldDensity(12));
+ f.layer.dispose();
 });
 
 test('Earth skips unsupported 8K requests on a 4K-capable GPU and reports actual fallback',async()=>{
