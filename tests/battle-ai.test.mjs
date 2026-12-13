@@ -76,7 +76,7 @@ test('lobby accepts basic only for solo battles and persists its selection with 
  assert.equal((await post({mode:'solo-test',battleYear:0})).status,400);assert.equal(batches.length,3);
 });
 
-import {validateNpcScenario,npcRelationship,npcHostile,advanceNpcObjectives,assertNpcHostileTargets,npcScenarioStatus,npcHostilePairs,npcMissionGoal} from '../shared/battle-ai-scenario.mjs';
+import {validateNpcScenario,npcRelationship,npcHostile,advanceNpcObjectives,assertNpcHostileTargets,npcScenarioStatus,npcHostilePairs,npcMissionGoal,npcScenarioOutcome} from '../shared/battle-ai-scenario.mjs';
 const npcMembers=[{user_id:'p1',role:'host'},{user_id:'p2',role:'player'},{user_id:'escort',role:'passive'},{user_id:'raider',role:'passive'}];
 const npcShips=[{id:'convoy',owner_id:'p1',q:3,r:10},{id:'guard',owner_id:'escort',q:3,r:11},{id:'escapee',owner_id:'raider',q:6,r:7}];
 const npcDraft=()=>({agreed:true,relationships:[{a:'escort',b:'p1',relation:'allied'},{a:'p2',b:'escort',relation:'neutral'}],objectives:[{id:'protect-convoy',ownerId:'escort',type:'protect',shipId:'convoy',untilTurn:3},{id:'escort-convoy',ownerId:'escort',type:'escort',shipId:'convoy',escortId:'guard',destination:{q:5,r:10}},{id:'escape-raiders',ownerId:'raider',type:'escape',shipId:'escapee',destination:{q:6,r:9}}]});
@@ -149,4 +149,17 @@ test('AI observation excludes allied and neutral ships from target ranking, reta
  assert.deepEqual(o.enemies,[]);
  assert.deepEqual(new Set(o.nonHostilePositions.map(x=>x.id)),new Set(['a','c']));
  assert.ok(o.nonHostilePositions.every(x=>!Object.hasOwn(x,'private_state')));
+});
+
+test('NPC victory excludes non-combatant neutrals and mission scoring observes its deadline',()=>{
+ const draft=npcDraft(),cfg=validateNpcScenario(draft,npcMembers,npcShips,'standard');
+ assert.equal(npcScenarioOutcome(cfg,npcMembers.map(m=>m.user_id),['p1','raider'],[],1),null);
+ assert.deepEqual(npcScenarioOutcome(cfg,npcMembers.map(m=>m.user_id),['p1','escort'],[],1),{reason:'hostilities-ended',winners:['p1','escort']});
+ const missions=validateNpcScenario({...draft,victoryMode:'objectives',turnLimit:5},npcMembers,npcShips,'standard');
+ const pending=advanceNpcObjectives(missions,{units:npcShips,completedTurn:2});
+ assert.equal(npcScenarioOutcome(missions,npcMembers.map(m=>m.user_id),['p1','escort','raider'],pending,2),null);
+ const success=pending.map(x=>({...x,status:x.ownerId==='escort'?'achieved':'failed'}));
+ assert.deepEqual(npcScenarioOutcome(missions,npcMembers.map(m=>m.user_id),['p1','escort','raider'],success,4),{reason:'missions-resolved',winners:['escort']});
+ assert.deepEqual(npcScenarioOutcome(missions,npcMembers.map(m=>m.user_id),['p1','escort','raider'],pending,5),{reason:'mission-deadline',winners:[]});
+ assert.throws(()=>validateNpcScenario({...draft,victoryMode:'objectives',turnLimit:0},npcMembers,npcShips,'standard'),/turn limit/);
 });
