@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {createTerrainModelLayer,centreModel,createPlanetAnimation,asteroidFieldDensity,asteroidFieldInstances} from '../src/terrain-model-layer.js';
+import {createTerrainModelLayer,centreModel,createPlanetAnimation,asteroidFieldDensity,asteroidFieldInstances,individualAsteroidInstances} from '../src/terrain-model-layer.js';
 import {EARTH_RENDER_PROFILE,EARTH_RENDER_LAYER,THEIA_RENDER_PROFILE,THEIA_RENDER_LAYER,correctEarthAtmosphere} from '../src/earth-render-profile.js';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
 import {newTerrainZone} from '../shared/terrain-editor.mjs';
@@ -635,11 +635,13 @@ test('all field sizes retain textured instances with adaptive density and no thr
   f.layer.update([field(n)]);await settle();
   assert.equal(f.host.dataset.terrainTexturedAsteroidHexes,String(n));
   assert.equal(f.host.dataset.terrainAsteroidInstances,String(n*asteroidFieldDensity(n)));
-  assert.equal(f.host.dataset.terrainAsteroidBatches,'1');
   assert.equal(f.host.dataset.terrainModelsUnavailable,'0');
   const batches=[];f.scene.traverse(o=>{if(o.isInstancedMesh)batches.push(o);});
-  assert.equal(batches.length,1);const mesh=batches[0];
-  assert.equal(mesh.count,n*asteroidFieldDensity(n));assert.equal(mesh.geometry,rock.geometry);assert.equal(mesh.material,rock.material);assert.equal(mesh.material.map,rock.material.map);
+  const cells=terrainModelPlan(MAP_PRESETS.standard,[field(n)]).asteroids;
+  const expectedChunks=n<=32?1:new Set(cells.map(c=>Math.floor(c.x/192)+':'+Math.floor(c.z/192))).size;
+  assert.equal(batches.length,expectedChunks);assert.equal(f.host.dataset.terrainAsteroidBatches,String(expectedChunks));
+  assert.equal(batches.reduce((sum,m)=>sum+m.count,0),n*asteroidFieldDensity(n));
+  for(const mesh of batches){assert.equal(mesh.geometry,rock.geometry);assert.equal(mesh.material,rock.material);assert.equal(mesh.material.map,rock.material.map);assert.ok(mesh.boundingSphere&&mesh.boundingBox);}
  }
  assert.ok(urls.every(url=>url==='/models/terrain/asteroid-rocks.glb.gz'));
  f.layer.update([]);assert.equal(released.length,urls.length);assert.equal(f.host.dataset.terrainTexturedAsteroidHexes,'0');assert.equal(f.scene.children[0].children.length,0);
@@ -660,7 +662,7 @@ test('field asset failure keeps a proxy on every hex; stale loads do not restore
  const f=fixture(()=>({ready:Promise.reject(Error('missing')),release(){release++;}}));
  f.layer.update([field(12)]);await settle();
  assert.equal(f.host.dataset.terrainTexturedAsteroidHexes,'0');assert.equal(f.host.dataset.terrainModelsUnavailable,'1');
- assert.equal(f.scene.children[0].children[0].count,12*asteroidFieldDensity(12));assert.equal(release,1);f.layer.dispose();
+ assert.equal(f.scene.children[0].children[0].children[0].count,12*asteroidFieldDensity(12));assert.equal(release,1);f.layer.dispose();
  const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){release++;}}));
  stale.layer.update([field(12)]);stale.layer.update([]);resolve(rockLibrary());await settle();
  assert.equal(stale.scene.children[0].children.length,0);assert.equal(stale.host.dataset.terrainTexturedAsteroidHexes,'0');assert.equal(release,2);stale.layer.dispose();
@@ -728,4 +730,46 @@ test('failed celestial LOD keeps the high texture and does not retry while insid
  f.layer.setView(celestialCamera(50),800,600);await settle();assert.equal(urls.length,2);
  f.step(0);f.step(900000);closeAngle(old,Math.PI/2);
  f.layer.dispose();assert.equal(released.length,2);
+});
+
+function placedRock(id,index,centre,rotation=0,radius=0){return {id,type:'asteroid',modelId:'asteroid-'+String(index+1).padStart(2,'0'),asteroidCentre:centre,asteroidRadius:radius,asteroidRotation:rotation,hexes:[centre]};}
+test('individual asteroid GPU matrices reproduce the old clone placement for all ten variants and nested meshes',()=>{
+ const library=rockLibrary();library.position.set(5,6,7);library.rotation.y=.23;
+ const nested=new THREE.Group();nested.position.set(.17,.31,-.22);nested.rotation.z=.3;const first=library.children[0];const child=first.children[0];first.remove(child);nested.add(child);first.add(nested);first.scale.setScalar(.9);first.position.x=.4;
+ const extra=child.clone();extra.position.z=.8;nested.add(extra);
+ const rocks=Array.from({length:10},(_,i)=>({model:{scene:i},x:i*20,z:30-i,radius:10+i,rotation:i*.37}));
+ rocks.push({...rocks[0],x:44,z:88,rotation:1.2,radius:19});
+ const {group,count,batches}=individualAsteroidInstances(library,rocks);
+ assert.equal(count,11);assert.equal(batches,11); // ten variants plus second primitive on variant zero
+ const matrix=new THREE.Matrix4();
+ let batchIndex=0;
+ for(let scene=0;scene<10;scene++){
+  const matches=rocks.filter(p=>p.model.scene===scene),clones=matches.map(p=>{const pivot=new THREE.Group();pivot.position.set(p.x,0,p.z);pivot.rotation.y=p.rotation;pivot.scale.setScalar(p.radius);pivot.add(library.children[scene].clone(true));pivot.updateMatrixWorld(true);const meshes=[];pivot.traverse(m=>{if(m.isMesh)meshes.push(m);});return meshes;});
+  for(let j=0;j<clones[0].length;j++){
+   const batch=group.children[batchIndex++];assert.equal(batch.count,matches.length);assert.equal(batch.geometry,clones[0][j].geometry);assert.equal(batch.material,clones[0][j].material);
+   for(let i=0;i<matches.length;i++){batch.getMatrixAt(i,matrix);assert.ok(matrix.elements.every((v,k)=>Math.abs(v-clones[i][j].matrixWorld.elements[k])<1e-5),'placement '+scene+' '+i);}
+  }
+ }
+ group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
+});
+test('large asteroid fields cull spatial chunks independently without changing density or seeded matrices',()=>{
+ const library=rockLibrary(),cells=Array.from({length:40},(_,i)=>({q:i,r:0,x:(i%2)*1000+Math.floor(i/2)%5*10,z:Math.floor(i/10)*20}));
+ const a=asteroidFieldInstances(library,cells,.5),b=asteroidFieldInstances(library,[...cells].reverse(),.5);
+ assert.equal(a.batches,2);assert.equal(a.count,40*asteroidFieldDensity(40,.5));assert.equal(a.count,b.count);
+ const matrices=group=>{const all=[],m=new THREE.Matrix4();for(const mesh of group.children)for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,m);all.push(m.elements.join(','));}return all.sort();};
+ assert.deepEqual(matrices(a.group),matrices(b.group));
+ const c=celestialCamera(200),frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
+ a.group.updateMatrixWorld(true);assert.equal(a.group.children.filter(mesh=>frustum.intersectsObject(mesh)).length,1);
+ for(const group of [a.group,b.group])group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
+});
+test('individual asteroids retain every placement, use shared variant geometry, dispose buffers and preserve proxies on failure',async()=>{
+ const lib=rockLibrary(),map=MAP_PRESETS.standard,rocks=[placedRock('a',0,boardHexAt(map,5,6),35),placedRock('b',0,boardHexAt(map,8,9),210,1),placedRock('c',9,boardHexAt(map,12,12),90)];
+ const releases=[],f=fixture(model=>({ready:Promise.resolve(lib),release(){releases.push(model.url);}}));
+ f.layer.update(rocks);await settle();assert.equal(f.host.dataset.terrainIndividualAsteroidsLoaded,'3');assert.equal(f.host.dataset.terrainIndividualAsteroidBatches,'2');
+ const batches=[];f.scene.traverse(o=>{if(o.isInstancedMesh)batches.push(o);});assert.deepEqual(batches.map(m=>m.count),[2,1]);assert.equal(batches[0].geometry,lib.children[0].children[0].geometry);assert.equal(batches[1].material,lib.children[9].children[0].material);
+ let disposed=0,sharedDisposed=0;for(const m of batches)m.addEventListener('dispose',()=>disposed++);batches[0].geometry.addEventListener('dispose',()=>sharedDisposed++);
+ f.layer.update([]);assert.equal(disposed,2);assert.equal(sharedDisposed,0);assert.equal(releases.length,1);assert.equal(f.host.dataset.terrainIndividualAsteroidsLoaded,'0');f.layer.dispose();
+ const missing=new THREE.Group(),bad=fixture(()=>({ready:Promise.resolve(missing),release(){}}));bad.layer.update(rocks);await settle();assert.equal(bad.host.dataset.terrainModelsUnavailable,'1');assert.equal(bad.host.dataset.terrainIndividualAsteroidsLoaded,'0');assert.equal(bad.scene.children[0].children[0].children[0].count,3);bad.layer.dispose();
+ const low=fixture(()=>{throw Error('performance must not load asteroid asset');},{density:.25,detailed:false,loads:1,fps:15,animateAt:100});low.layer.update(rocks);await settle();assert.equal(low.scene.children[0].children[0].children[0].count,3);assert.equal(low.host.dataset.terrainModelsUnavailable,'0');low.layer.dispose();
+ let resolve,release=0;const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){release++;}}));stale.layer.update(rocks);stale.layer.update([]);resolve(lib);await settle();assert.equal(stale.scene.children[0].children.length,0);assert.equal(release,1);stale.layer.dispose();
 });

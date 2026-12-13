@@ -183,12 +183,19 @@ try{
  for(const [button,hexes,count] of [['Add Asteroid Field',12,384],['Expand Asteroid Field',64,768]]){
   await page.getByRole('button',{name:button}).click();
   await page.waitForFunction(({hexes,count})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return Number(d?.terrainTexturedAsteroidHexes)===hexes&&Number(d?.terrainAsteroidInstances)===count;},{hexes,count},{timeout:120000});
-  const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainAsteroidBatches,'1');
+  const d=await data();assert.equal(d.terrainModelsUnavailable,'0');if(hexes===12)assert.equal(d.terrainAsteroidBatches,'1');else assert.ok(Number(d.terrainAsteroidBatches)>1,'large field split into spatial GPU batches');
   assert.ok(requests.includes('/models/terrain/asteroid-rocks.glb.gz'));
   await page.screenshot({path:dir+'/asteroids-'+hexes+'.png',timeout:120000});
  }
  await page.getByRole('button',{name:'Remove Asteroid Field'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainTexturedAsteroidHexes==='0'&&window.modelCacheStats().entries===0);
+ stage='individual asteroid instancing';
+ await page.getByRole('button',{name:'Add Individual Asteroids'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainIndividualAsteroidCount==='3'&&d.terrainIndividualAsteroidsLoaded==='3'&&Number(d.terrainIndividualAsteroidBatches)>0;},null,{timeout:120000});
+ assert.equal((await data()).terrainModelsUnavailable,'0');assert.ok(requests.includes('/models/terrain/asteroid-rocks.glb.gz'));
+ await page.screenshot({path:dir+'/individual-asteroids.png',timeout:120000});
+ await page.getByRole('button',{name:'Remove Individual Asteroids'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainIndividualAsteroidCount==='0'&&window.modelCacheStats().entries===0);
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
