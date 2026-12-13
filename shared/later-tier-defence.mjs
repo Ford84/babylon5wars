@@ -5,10 +5,11 @@ import {interceptModifiers} from './weapon-interception.mjs';
 import {fighterWeaponReadiness} from './fighter-weapons.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {isShadowFighter} from './shadow-fighter-bombs.mjs';
+import {retainFighterInterception} from './interception-policy.mjs';
 
 const small=u=>['fighter-flight','shuttle','combat-flyer'].includes(u.kind);
 
-// Compendium pp. 35–36, 48, 60: assignments are locked before any dice,
+// Compendium PDF pp. 35–36, 49, 55, 57: assignments are locked before any dice,
 // but a weapon lost to an earlier firing tier cannot intercept a later one.
 // Never mutate the committed declarations or reuse the earlier damage snapshot.
 // Do not recheck arming history: committed defensive guns are already reserved.
@@ -46,14 +47,10 @@ export function laterTierDefenceInputs({turn,units,declarations,defences,shipTar
  const fighterModifiers={};
  for(const d of defences)for(const [id,m] of Object.entries(d.fighterModifiers??{})){
   if(!ids.has(id))continue;
-  const contributions=m.contributions.filter(c=>{
-   // The canonical group identity includes its flight and individual slot.
-   // Legacy contributions without a recognised group identity are retained.
-   let key;try{key=JSON.parse(c.groupId);}catch{return true;}
-   if(!Array.isArray(key)||key[0]!=='fighter-defence')return true;
-   const f=byId.get(key[1]);return live(f)&&f.kind==='fighter-flight'&&flightStatus(f).activeSlots.includes(key[3]);
+  const surviving=retainFighterInterception(m,(id,slot)=>{
+   const f=byId.get(id);return live(f)&&f.kind==='fighter-flight'&&flightStatus(f).activeSlots.includes(slot);
   });
-  const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=contributions.reduce((n,c)=>n+c.modifier,0);v.contributions.push(...contributions);
+  const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=surviving.total;v.contributions.push(...surviving.contributions);
  }
  return {declarations:reserved,defences:filtered,ships:units,fighterAttacks,fighterModifiers};
 }
