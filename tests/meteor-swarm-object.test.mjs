@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {readFileSync} from 'node:fs';
-import {createMeteorSwarmTracks,sampleMeteorTrack,createMeteorSwarmObject,METEOR_SWARM_LIBRARY,METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT,meteorDetailAllocations,METEOR_SOURCE_MODEL} from '../src/meteor-swarm-object.js';
+import {createMeteorSwarmTracks,sampleMeteorTrack,createMeteorSwarmObject,METEOR_SWARM_LIBRARY,METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT,meteorDetailAllocations,METEOR_SOURCE_MODEL,LEGACY_METEOR_LIBRARY} from '../src/meteor-swarm-object.js';
 const library=()=>{
  const root=new THREE.Group(),geometry=new THREE.BoxGeometry(1,1,1),material=new THREE.MeshStandardMaterial();
  for(let i=0;i<10;i++){const scene=new THREE.Group(),mesh=new THREE.Mesh(geometry,material);scene.add(mesh);root.add(scene);}
@@ -11,7 +11,7 @@ const library=()=>{
 function snapshot(object){return object.root.children.map(m=>Array.from(m.instanceMatrix.array));}
 test('meteor swarm uses the existing ten-scene asteroid library and deterministic stream tracks',()=>{
  const metadata=JSON.parse(readFileSync(new URL('../public/models/terrain/asteroid-rocks.json',import.meta.url),'utf8'));
- assert.equal(METEOR_SWARM_LIBRARY.url,'/models/terrain/asteroid-rocks.glb.gz');assert.equal(METEOR_SWARM_LIBRARY.sceneLibrary,true);assert.equal(metadata.models.length,10);
+ assert.equal(LEGACY_METEOR_LIBRARY.url,'/models/terrain/asteroid-rocks.glb.gz');assert.equal(METEOR_SWARM_LIBRARY.url,'/models/terrain/meteor-rock.glb');assert.equal(METEOR_SWARM_LIBRARY.sceneLibrary,true);assert.equal(metadata.models.length,10);
  const tracks=createMeteorSwarmTracks({count:60,heading:0,seed:9,length:20,width:16,height:6});
  assert.deepEqual(tracks,createMeteorSwarmTracks({count:60,heading:0,seed:9,length:20,width:16,height:6}));
  assert.notDeepEqual(tracks,createMeteorSwarmTracks({count:60,heading:0,seed:10,length:20,width:16,height:6}));
@@ -92,10 +92,10 @@ test('all 600 retained meteors use exactly one shared textured source batch by d
  const source=library(),tracks=createMeteorSwarmTracks({count:600});
  const lightweight=new THREE.IcosahedronGeometry(1,0),fieldRock=source.root.children[METEOR_SOURCE_MODEL.scene].children[0];fieldRock.geometry=lightweight;
  const swarm=createMeteorSwarmObject({source:source.root,tracks});
- assert.equal(METEOR_SOURCE_MODEL.id,'asteroid-10');assert.equal(swarm.rockCount,600);
+ assert.equal(METEOR_SOURCE_MODEL.id,'meteor-rock');assert.equal(swarm.rockCount,600);
  assert.equal(swarm.originalDetailCount,0);assert.equal(swarm.sharedTexturedCount,600);
  assert.equal(swarm.detailCount,600);assert.equal(swarm.proxyCount,0);
- assert.deepEqual(swarm.sourceScenes,[9]);assert.equal(swarm.batchCount,1);assert.equal(swarm.root.children.length,1);
+ assert.deepEqual(swarm.sourceScenes,[0]);assert.equal(swarm.batchCount,1);assert.equal(swarm.root.children.length,1);
  const batch=swarm.root.children[0];assert.equal(batch.count,600);assert.equal(batch.geometry,lightweight);assert.equal(batch.material,fieldRock.material);
  const initial=snapshot(swarm);swarm.update(11);assert.notDeepEqual(snapshot(swarm),initial);swarm.update(25);assert.deepEqual(snapshot(swarm),initial);
  let shared=0;lightweight.addEventListener('dispose',()=>shared++);swarm.dispose();assert.equal(shared,0);
@@ -118,4 +118,19 @@ test('diagnostic legacy budget is distributed exactly across spatial batches',()
  assert.deepEqual(meteorDetailAllocations([0,0],120),[0,0]);
  const sizes=Array.from({length:101},(_,i)=>i%9+1);
  for(const cap of [0,30,60,120]){const n=meteorDetailAllocations(sizes,cap);assert.equal(n.reduce((a,b)=>a+b,0),cap);assert.ok(n.every((v,i)=>v>=0&&v<=sizes[i]));}
+});
+
+test('dedicated meteor GLB contains one textured opaque primitive and exactly 80 triangles',()=>{
+ const asset=readFileSync(new URL('../public/models/terrain/meteor-rock.glb',import.meta.url));
+ assert.equal(asset.readUInt32LE(0),0x46546c67);assert.equal(asset.readUInt32LE(4),2);assert.equal(asset.readUInt32LE(8),asset.length);
+ const jsonLength=asset.readUInt32LE(12),model=JSON.parse(asset.subarray(20,20+jsonLength).toString());
+ assert.equal(model.scenes.length,1);assert.equal(model.nodes.length,1);assert.equal(model.meshes.length,1);assert.equal(model.meshes[0].primitives.length,1);assert.equal(model.materials.length,1);
+ const primitive=model.meshes[0].primitives[0],positions=model.accessors[primitive.attributes.POSITION];
+ assert.equal(primitive.mode,4);assert.equal(positions.count/3,80);assert.equal(positions.count/3,METEOR_SOURCE_MODEL.triangles);assert.equal(positions.count,model.accessors[primitive.attributes.NORMAL].count);assert.equal(positions.count,model.accessors[primitive.attributes.TEXCOORD_0].count);
+ assert.equal(model.materials[0].pbrMetallicRoughness.baseColorTexture.index,0);assert.equal(model.images[0].mimeType,'image/png');assert.ok(!model.materials[0].alphaMode||model.materials[0].alphaMode==='OPAQUE');
+ const bin=asset.subarray(28+jsonLength),view=model.bufferViews[positions.bufferView];let radius=0;
+ for(let i=0;i<positions.count;i++){const offset=(view.byteOffset??0)+i*12;radius=Math.max(radius,Math.hypot(bin.readFloatLE(offset),bin.readFloatLE(offset+4),bin.readFloatLE(offset+8)));}
+ assert.ok(Math.abs(radius-1)<1e-6);
+ const image=model.bufferViews[model.images[0].bufferView],png=bin.subarray(image.byteOffset,image.byteOffset+image.byteLength);
+ assert.equal(png.readUInt32BE(0),0x89504e47);assert.equal(png.readUInt32BE(16),128);assert.equal(png.readUInt32BE(20),128);
 });

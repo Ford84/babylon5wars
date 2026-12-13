@@ -44,6 +44,7 @@ try{
     return {config:window.benchmarkConfig,samples:window.samples,latest:window.latestSample,intervals,before,after,resources};
    });
    const {latest,after,before}=measured;
+   if(config.scene==='mixed'&&config.quality!=='performance'&&config.variant==='combined')assert.ok(measured.resources.some(x=>x.path==='/models/terrain/meteor-rock.glb'),'Dedicated meteor GLB must actually load');
    assert.ok(measured.samples.length>=8,'Insufficient actual render samples');assert.ok(measured.resources.length>0);
    assert.equal(latest.units,measured.config.expectedUnits);assert.equal(latest.fighterStats.slots,measured.config.expectedSlots);
    if(config.variant==='baseline'){assert.equal(latest.pooledUnits.units,0);assert.equal(latest.fighterStats.instancedFlights,0);}
@@ -55,7 +56,7 @@ try{
     assert.equal(original+shared+proxy,rocks);
     assert.equal(original,config.quality==='performance'||config.variant==='combined'?0:Math.min(rocks,config.quality==='balanced'?60:120));
     assert.equal(shared,config.quality==='performance'||config.variant!=='combined'?0:rocks);
-    if(shared){assert.deepEqual(scenes,[9]);assert.ok(Number(after.terrainMeteorBatches)>0);}
+    if(shared){assert.deepEqual(scenes,[0]);assert.ok(Number(after.terrainMeteorBatches)>0);}
     if(config.quality==='performance')assert.deepEqual(scenes,[]);
     const previous=JSON.parse(before.terrainCelestialPhases),current=JSON.parse(after.terrainCelestialPhases);
     assert.equal(current.length,3);for(const body of current){const old=previous.find(x=>x.id===body.id);assert.ok(old);assert.equal(body.periodSeconds,3600);assert.ok((body.phase-old.phase+1)%1>0,'Celestial phase stopped: '+body.id);}
@@ -72,6 +73,7 @@ try{
  for(const n of [24,48]){const a=find(n,'fleet','baseline'),b=find(n,'fleet','combined');assert.ok(b.calls.median<a.calls.median,'Fleet instancing did not reduce actual draw calls: '+n);comparisons.push(compare(a,b));}
  const a=find(24,'mixed','baseline'),b=find(24,'mixed','instancing'),c=find(24,'mixed','combined');
  assert.equal(a.renderer.units,b.renderer.units);assert.equal(b.renderer.units,c.renderer.units);assert.equal(a.terrain.terrainMeteorRocks,c.terrain.terrainMeteorRocks);
+ assert.ok(c.triangles.median<b.triangles.median,'Dedicated meteor should reduce the mixed-scene triangle workload versus historical variants/proxy');
  comparisons.push(compare(a,b),compare(b,c),compare(a,c));await save();
  console.log('GPU COMPARISONS '+JSON.stringify(comparisons));console.log('PASS integrated matched GPU renderer benchmark: exact active units and slots, terrain coverage, celestial clock, draw-call reduction and cache cleanup');
 }finally{await browser.close();}

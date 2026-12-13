@@ -4,7 +4,7 @@ Cumulative branch `remaining-gpu-optimisations` continues after merged asteroid 
 
 | Stage | Status |
 |---|---|
-| Meteor swarm single-source instancing | Corrected to one asteroid-10 mesh; new CI pending |
+| Meteor swarm single-source instancing | Dedicated 80-triangle meteor-rock GLB; reconciled CI pending |
 | Fighter formation instancing | Scoped regression 312/312 passed at 8d0b498; combined browser revalidation required |
 | Shuttles, breaching pods and satellites | Scoped regression passed at 3d977cf; tactical screenshot timeout requires revalidation |
 | Identical capital ship instancing | Scoped regression 316/316 passed at df7dc06; browser checks pending |
@@ -43,3 +43,7 @@ Report actual renderer calls, submitted triangles, geometry/texture object count
 ### Single-source meteor correction
 
 The previous validated head 096356f (run 49156365754) passed 317 scoped regression tests and all nine cases, with 74.2%/77.0%/62.5% fewer median draw submissions for 24 hulls, 48 hulls and mixed High respectively. However, the retained ten-variant allocation was not the requested optimisation. Normal rendering now uses only asteroid-10, without an original-shape subset. Preserve the diagnostic legacy renderer only for the matched baseline; normal preview and live gameplay use the single source. The source has 1,472 triangles per instance, so replacing procedural overflow can still increase geometry compared with the historical baseline; remeasure rather than assume a frame-rate gain. The latest main Earth atmosphere material correction is retained. All existing acceptance and final merge checks must pass again on the corrected head.
+
+### Dedicated low-polygon asset
+
+The single-source correction initially used asteroid-10 (1,472 triangles). It now uses the dedicated `meteor-rock.glb` (80 triangles, one opaque material and one embedded 128 × 128 original stone texture), registered only for meteor swarms. At 600 rocks this reduces meteor geometry from 883,200 to 48,000 triangles, without reducing track count or texture coverage. Asteroid fields and individually placed asteroids still use the previous library. The matched benchmark retains the historical diagnostic baseline and now requires lower total mixed-scene submitted triangles from the dedicated meteor. Main's newer Earth material reconstruction, texture-cache release and associated acceptance are retained. Re-run all applicable checks after reconciliation.

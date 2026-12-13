@@ -9,7 +9,8 @@ import {MAP_PRESETS,boardHexes,boardHexAt} from '../../shared/battle-setup.mjs';
 import {makeBlackHoleField} from '../../shared/black-hole-battlefield.mjs';
 import {newTerrainZone} from '../../shared/terrain-editor.mjs';
 import '../../src/style.css';
-window.modelCacheStats=modelCacheStats;
+import {earthTextureCacheSize} from '../../src/earth-sketchfab-materials.js';
+window.modelCacheStats=modelCacheStats;window.earthTextureCacheSize=earthTextureCacheSize;
 const body=newTerrainZone('planet',[],MAP_PRESETS.standard);
 function Fixture(){
  const [id,setId]=useState('planet-continental'),[visible,setVisible]=useState(true),[present,setPresent]=useState(true),[selected,setSelected]=useState(''),[pair,setPair]=useState(false),[atmosphere,setAtmosphere]=useState(false),[dark,setDark]=useState(false),[energy,setEnergy]=useState(false),[turn,setTurn]=useState(2),[rapids,setRapids]=useState(false),[wave,setWave]=useState(0),[whirlpool,setWhirlpool]=useState(0),[blackHoleMap,setBlackHoleMap]=useState(false),[meteor,setMeteor]=useState(false),[nebula,setNebula]=useState(false),[distance,setDistance]=useState(''),[tier,setTier]=useState('high'),[fieldSize,setFieldSize]=useState(0),[graphics,setGraphics]=useState('legacy'),[individual,setIndividual]=useState(false);

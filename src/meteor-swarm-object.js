@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import {ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY} from '../shared/terrain-models.mjs';
-export {ASTEROID_ROCK_LIBRARY as METEOR_SWARM_LIBRARY};
+export {ASTEROID_ROCK_LIBRARY as LEGACY_METEOR_LIBRARY};
 import {METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT} from '../shared/terrain-meteor-swarm.mjs';
 export {METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT};
 const SCENES=Object.keys(ASTEROID_MODELS).length;
-export const METEOR_SOURCE_MODEL=ASTEROID_MODELS['asteroid-10'];
+export const METEOR_SOURCE_MODEL=Object.freeze({id:'meteor-rock',label:'Meteor Rock',url:'/models/terrain/meteor-rock.glb',format:'glb',sceneLibrary:true,scene:0,triangles:80});
+export const METEOR_SWARM_LIBRARY=METEOR_SOURCE_MODEL;
 const TAU=Math.PI*2;
 const wrap=x=>((x%1)+1)%1;
 function random(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
@@ -52,7 +53,7 @@ export function meteorDetailAllocations(sizes,limit=METEOR_DETAIL_LIMIT){
  for(const row of [...rows].sort((a,b)=>b.remainder-a.remainder||a.i-b.i)){if(!remaining)break;if(row.count<sizes[row.i]){row.count++;remaining--;}}
  return rows.map(row=>row.count);
 }
-// The caller holds the asteroid library lease for this object's lifetime.
+// The caller holds the selected source asset lease for this object's lifetime.
 // A missing library is supported by the owned low-poly fallback. Never
 // dispose shared geometry, textures or materials from the supplied library.
 export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTracks(),detailLimit=METEOR_DETAIL_LIMIT,periodSeconds=METEOR_SWARM_PERIOD_SECONDS,legacyVariants=false}={}){

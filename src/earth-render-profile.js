@@ -64,7 +64,7 @@ export function createEarthRenderPass(renderer,scene,camera){
  const uniforms={
   image:{value:null},depthImage:{value:null},pixel:{value:new THREE.Vector2()},
   exposure:{value:p.exposure},saturation:{value:p.saturation},bloom:{value:p.bloom},
-  threshold:{value:p.bloomThreshold},sharpen:{value:p.sharpen},brightness:{value:p.brightness},filmicMode:{value:1},bloomRadius:{value:p.bloomRadius},aberration:{value:p.chromaticAberration}
+  threshold:{value:p.bloomThreshold},sharpen:{value:p.sharpen},brightness:{value:p.brightness},filmicMode:{value:1},earthRadiance:{value:0},bloomRadius:{value:p.bloomRadius},aberration:{value:p.chromaticAberration}
  };
  const material=new THREE.ShaderMaterial({
   uniforms,transparent:true,depthTest:true,depthWrite:true,toneMapped:false,
@@ -76,7 +76,7 @@ export function createEarthRenderPass(renderer,scene,camera){
    varying vec2 vUv;
    uniform sampler2D image,depthImage;
    uniform vec2 pixel;
-   uniform float exposure,saturation,bloom,threshold,sharpen,brightness,filmicMode,bloomRadius,aberration;
+   uniform float exposure,saturation,bloom,threshold,sharpen,brightness,filmicMode,bloomRadius,aberration,earthRadiance;
    vec3 filmic(vec3 x){
     // Optimised Cineon-style filmic curve, converted back to linear
     // before the renderer's standard output colour-space conversion.
@@ -99,17 +99,23 @@ export function createEarthRenderPass(renderer,scene,camera){
                sampleImage(vec2(2.,2.)*(1.+bloomRadius))+sampleImage(vec2(-2.,2.)*(1.+bloomRadius))+
                sampleImage(vec2(2.,-2.)*(1.+bloomRadius))+sampleImage(vec2(-2.,-2.)*(1.+bloomRadius)))*0.125;
     float coverage=max(centre.a,clamp(halo.a*bloom*0.35,0.,1.));
-    if(coverage<0.001)discard;
-    // The transparent render target holds alpha-weighted radiance.
+    if(coverage<0.001 && earthRadiance<0.5)discard;
+    // Earth HDR additive radiance must not be divided by alpha and attenuated again.
     vec3 hdr=max(vec3(0.),centre.rgb+0.25*sharpen*(centre.rgb-local)+bloom*bright(halo.rgb));
-    vec3 exposed=hdr*exposure*exp2(brightness)/max(coverage,0.001);
+    vec3 exposed=hdr*exposure*exp2(brightness)/(earthRadiance>0.5?1.0:max(coverage,0.001));
     vec3 mapped=filmicMode>0.5?filmic(exposed):clamp(exposed,0.,1.);
     float luminance=dot(mapped,vec3(0.2126,0.7152,0.0722));
     mapped=clamp(mix(vec3(luminance),mapped,saturation),0.,1.);
     // Restore opaque Earth depth so ships and grid retain ordinary
     // occlusion. Halo-only pixels retain far depth; foreground draws over them.
-    gl_FragDepth=texture2D(depthImage,vUv).r;
-    gl_FragColor=vec4(mapped,coverage);
+    float sceneDepth=texture2D(depthImage,vUv).r;
+    gl_FragDepth=sceneDepth;
+    if(earthRadiance>0.5){
+     float solid=sceneDepth<1.0?1.0:0.0;
+     float haloCoverage=max(mapped.r,max(mapped.g,mapped.b));
+     if(solid<0.5 && haloCoverage<0.0001)discard;
+     gl_FragColor=vec4(mapped,max(solid,haloCoverage));
+    }else gl_FragColor=vec4(mapped,coverage);
     #include <colorspace_fragment>
    }
   `
@@ -152,10 +158,16 @@ export function createEarthRenderPass(renderer,scene,camera){
     // Earth retains its existing world-space day/night lighting.
     if(config.name==='theia'){const sun=suns[profiles.indexOf(config)];sun.position.set(...q.sunDirection).applyQuaternion(viewRotation);}
     for(const key of ['exposure','saturation','bloom','sharpen','brightness','bloomRadius'])uniforms[key].value=q[key];
+    uniforms.earthRadiance.value=config.name==='earth'?1:0;
     uniforms.threshold.value=q.bloomThreshold;uniforms.filmicMode.value=q.filmic?1:0;uniforms.aberration.value=q.chromaticAberration;
     camera.layers.mask=1<<config.layer;renderer.setRenderTarget(target);renderer.setClearColor(0,0);
     renderer.clear(true,true,true);renderer.render(scene,camera);
-    renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);renderer.render(screen,screenCamera);
+    renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);
+    // Avoid applying SrcAlpha twice to Earth radiance. Other profiles are unchanged.
+    material.blending=config.name==='earth'?THREE.CustomBlending:THREE.NormalBlending;
+    material.blendEquation=THREE.AddEquation;material.blendSrc=THREE.OneFactor;material.blendDst=THREE.OneMinusSrcAlphaFactor;
+    material.blendEquationAlpha=THREE.AddEquation;material.blendSrcAlpha=THREE.OneFactor;material.blendDstAlpha=THREE.OneMinusSrcAlphaFactor;
+    renderer.render(screen,screenCamera);
    }
    camera.layers.mask=mask&~PROFILE_MASK;renderer.render(scene,camera);
   }finally{
