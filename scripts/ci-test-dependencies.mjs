@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('battle-music',/^src\/(?:music-playback\.mjs|useBattleMusic\.jsx|main\.jsx)$/,'music-playback'),
  entry('battle-year',/^(?:shared\/battle-year\.mjs|src\/(?:LobbyScreen|BattleSetupPanel|FleetSetup)\.jsx|worker\/(?:lobby-routes|staging-routes|private-fleet|automated-game)\.mjs)$/,'battle-year fleet-setup automated-api private-fleet'),
  entry('historical-reactor-refits',/^(?:shared\/(?:historical-reactor-refits|hull-registry|weapon-catalog)\.mjs|src\/ShipSystems\.jsx|shared\/showcase-sheets\.mjs|scripts\/audit-ship-bundles\.mjs)$/,'historical-reactor-refits guided-combat'),
  entry('first-one-armour',/^shared\/advanced-armour\.mjs$/,'first-one-armour-completion first-one-fighter-armour first-one-module-separation vorlon-armour-stage2d vorlon-destroyer-source-combat vorlon-activation-blockers molecular-disruptor-combat shock-cannon-integration shock-cannon-rules adaptive-armour ship-missile-technology ballistic-craft-impact ballistic-integration boarding-battle boarding-eligibility boarding-rules grappling-claw-lifecycle grappling-claw-rules tractor-beams battle-tractors narn-burst-replay guided-combat'),
