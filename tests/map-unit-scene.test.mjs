@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {reconcileSceneUnits,clearSceneUnits,makeInstancedFormation,disposeFormationInstances,fighterFormationAudit} from '../src/map-unit-scene.mjs';
+import {reconcileSceneUnits,clearSceneUnits,makeInstancedFormation,disposeFormationInstances,fighterFormationAudit,createUnitInstancePool,unitPickId} from '../src/map-unit-scene.mjs';
 import {FIGHTER_DISPLAY_POSITIONS} from '../shared/ship-assets.mjs';
 test('movement and selection keep model identity; new assets, formations and removed units reconcile independently',()=>{
  const instances=new Map(),removed=[],created=[];
@@ -76,4 +76,33 @@ test('formation loss and asset replacement release only the retired instance buf
  reconcileSceneUnits(instances,[entry([1,3,5,6],99)],callbacks);assert.notEqual(instances.get('f').model,old);assert.equal(freed,2);
  reconcileSceneUnits(instances,[entry([1,3,5,6],99,replacement)],callbacks);assert.equal(freed,4);
  clearSceneUnits(instances,callbacks.remove);assert.equal(freed,6);geometry.dispose();material.dispose();
+});
+
+test('shared tactical unit batches preserve independent world transforms, picking and movement',()=>{
+ const scene=new THREE.Scene(),{root,geometry,material}=craftTemplate(),pool=createUnitInstancePool(scene),factory=()=>root.clone(true);
+ const items=['shuttle-a','shuttle-b','pod-c'].map((id,i)=>{const model=factory();model.position.set(i*30,1,20);model.rotation.y=i*Math.PI/3;scene.add(model);return {id,model,key:'same-craft',asset:factory,visualOnly:false};});
+ pool.sync(items);assert.deepEqual(pool.stats(),{units:3,batches:2});assert.ok(items.every(item=>!item.model.visible));
+ const batches=pool.pickMeshes(),matrix=new THREE.Matrix4();
+ for(const [i,item] of items.entries()){
+  const parts=[];item.model.traverse(node=>{if(node.isMesh)parts.push(node);});
+  for(const [j,batch] of batches.entries()){batch.getMatrixAt(i,matrix);assert.ok(matrix.elements.every((v,k)=>Math.abs(v-parts[j].matrixWorld.elements[k])<1e-5));assert.equal(batch.geometry,geometry);assert.equal(batch.material,material);assert.equal(unitPickId({object:batch,instanceId:i}),item.id);}
+  assert.equal(pool.audit(item.id).unitInstanceId,item.id);assert.deepEqual(pool.audit(item.id).unitBatchCounts,[3,3]);
+ }
+ const ray=new THREE.Raycaster(new THREE.Vector3(30,40,20),new THREE.Vector3(0,-1,0));
+ scene.updateMatrixWorld(true);assert.equal(unitPickId(ray.intersectObjects(batches,false)[0]),'shuttle-b');
+ const version=batches[0].instanceMatrix.version;pool.sync(items);assert.equal(pool.pickMeshes()[0],batches[0]);assert.equal(batches[0].instanceMatrix.version,version);
+ items[1].model.position.x+=5;pool.sync(items);assert.equal(pool.pickMeshes()[0],batches[0]);assert.ok(batches[0].instanceMatrix.version>version);
+ let disposed=0,shared=0;for(const batch of batches)batch.addEventListener('dispose',()=>disposed++);geometry.addEventListener('dispose',()=>shared++);
+ pool.sync(items.slice(0,2));assert.equal(disposed,2);assert.equal(items[2].model.visible,true);assert.deepEqual(pool.stats(),{units:2,batches:2});
+ pool.sync(items.slice(0,1));assert.equal(items[0].model.visible,true);assert.deepEqual(pool.stats(),{units:0,batches:0});assert.equal(shared,0);pool.dispose();geometry.dispose();material.dispose();
+});
+test('cross-unit pooling keeps factories, poses and visual-only identities isolated and falls back safely',()=>{
+ const scene=new THREE.Scene(),{root,geometry,material}=craftTemplate(),pool=createUnitInstancePool(scene),a=()=>root.clone(true),b=()=>root.clone(true);
+ const items=Array.from({length:8},(_,i)=>{const model=a();scene.add(model);return {id:'u'+i,model,asset:i===6?b:a,key:i===7?'other-pose':'craft',visualOnly:i>=2&&i<=3};});
+ pool.sync(items);assert.deepEqual(pool.stats(),{units:6,batches:4});assert.equal(pool.pickMeshes().length,2);
+ assert.equal(pool.audit('u2').unitInstanced,true);assert.equal(pool.audit('u6').unitInstanced,false);assert.equal(pool.audit('u7').unitInstanced,false);
+ assert.deepEqual(pool.pickMeshes()[0].userData.unitInstanceIds,['u0','u1','u4','u5']);
+ material.transparent=true;pool.sync(items);assert.deepEqual(pool.stats(),{units:0,batches:0});assert.ok(items.every(item=>item.model.visible));
+ material.transparent=false;pool.sync(items);pool.dispose();assert.ok(items.every(item=>item.model.visible));assert.equal(scene.getObjectByName('Tactical Unit GPU Batches'),undefined);
+ geometry.dispose();material.dispose();
 });

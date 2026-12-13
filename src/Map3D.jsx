@@ -7,9 +7,11 @@ import {ScenarioMapLegend} from './ScenarioMapOverlay.jsx';
 import {installViewerWheel} from './viewer-wheel.mjs';
 import {isMapLongPress} from './map-scs-gesture.mjs';
 import {createJumpPointAnimator} from './jump-point-effects-3d.js';
-import {reconcileSceneUnits,clearSceneUnits,makeInstancedFormation,disposeFormationInstances,fighterFormationAudit} from './map-unit-scene.mjs';
+import {reconcileSceneUnits,clearSceneUnits,makeInstancedFormation,disposeFormationInstances,fighterFormationAudit,createUnitInstancePool,unitPickId} from './map-unit-scene.mjs';
 import {createEarthRenderPass} from './earth-render-profile.js';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,fighterDisplayPosition,MODEL_DEFAULTS,tacticalModelYaw,modelYawCorrection,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
 import {clonePresentationModel} from './showcase-model-geometry.js';
@@ -151,7 +153,7 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
    for(const id of fighterGeometries.keys())if(!fighters.has(id)){fighterGeometries.delete(id);fighterLoaded.delete(id);releaseAsset('f:'+id);}
    for(const id of shuttleFactories.keys())if(!shuttles.has(id)){shuttleFactories.delete(id);shuttleLoaded.delete(id);releaseAsset('s:'+id);}
   }
-  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),pick=[],instances=new Map();
+  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),pick=[],instances=new Map(),unitPool=createUnitInstancePool(scene);
   let layout=[],connectorKey='';
   const connectorGeometry=new THREE.BufferGeometry();
   connectorGeometry.setAttribute('position',new THREE.Float32BufferAttribute([],3));
@@ -161,7 +163,7 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
   let jumpAnimator=null;
   const earthPass=createEarthRenderPass(renderer,scene,camera);
   const draw=()=>{const earth=Number(host.dataset.terrainEarthProfileCount||0)>0,theia=Number(host.dataset.terrainTheiaProfileCount||0)>0,blackHole=Number(host.dataset.terrainBlackHoleProfileCount||0)>0;earthPass.render({earth,theia,blackHole});host.dataset.blackHoleFinalRender=String(blackHole);host.dataset.earthFinalRender=String(earth);host.dataset.theiaFinalRender=String(theia);};
-  const render=()=>{const probe=performanceRef.current;if(!probe){draw();return;}const start=performance.now();draw();const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;probe({cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size,modelCache:modelCacheStats(),jumpVortices:jumpAnimator?.snapshot()??[]});};
+  const render=()=>{const probe=performanceRef.current;if(!probe){draw();return;}const start=performance.now();draw();const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;probe({cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size,pooledUnits:unitPool.stats(),modelCache:modelCacheStats(),jumpVortices:jumpAnimator?.snapshot()??[]});};
   const terrainLayer=createTerrainModelLayer({scene,map,render,host,graphics});
   const updateTerrain=()=>terrainLayer.update(inputs.current.terrainHazards,inputs.current.planetQuality,inputs.current.turn,inputs.current.scenarioObjects);
   const updateGravityVisibility=()=>terrainLayer.setGravityVisible(inputs.current.gravityVisible);
@@ -214,7 +216,8 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
     },
     remove:removeUnit
    });
-   pick.length=0;for(const entry of instances.values())pick.push(...entry.meshes);
+   unitPool.sync(layout.flatMap(({unit:s},i)=>{const id=s.id??i,entry=instances.get(id);return entry&&(s.kind==='shuttle'||isOrbitalSatellite(hullProfile(s.public_state?.libraryId)))?[{id,model:entry.model,key:entry.key,asset:entry.asset,visualOnly:!!s.visualOnly}]:[];}));
+   pick.length=0;for(const [id,entry] of instances)if(!unitPool.has(id))pick.push(...entry.meshes);pick.push(...unitPool.pickMeshes());
    releaseUnused();updateCamera();
    // DOM acceptance probe reflects actual instantiated registered models, not asset requests or fallback tokens.
    host.dataset.renderedHullIds=JSON.stringify(layout.filter(({unit:s})=>hullFactories.has(tacticalHullModelKey(s))&&instances.get(s.id)?.meshes.length>0).map(({unit:s})=>s.public_state.libraryId));
@@ -229,7 +232,7 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
      if(!loaded&&!intentionalToken)return [];
      let extent=model.userData.fighterExtent;
      if(!model.userData.fighterInstanced){const copy=model.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,0,0);copy.updateMatrixWorld(true);const size=new THREE.Box3().setFromObject(copy).getSize(new THREE.Vector3());extent=Math.max(size.x,size.z);}
-     return [{id:s.id,kind:s.kind,activeSlots:s.kind==='fighter-flight'?activeFighterSlots(s):undefined,...(s.kind==='fighter-flight'?fighterFormationAudit(model):{}),assetId:asset?.id??(intentionalToken?s.flightType:undefined),url:asset?.url,...(intentionalToken?{intentionalToken:true}:{}),renderedUrl:s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s))?.url:s.kind==='shuttle'?shuttleLoaded.get(asset?.id)?.url:(detailFor(s)?asset?.url:hullLoaded.get(tacticalHullModelKey(s))?.url),detail:detailFor(s)?'full':(s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s)):s.kind==='shuttle'?shuttleLoaded.get(asset?.id):hullLoaded.get(tacticalHullModelKey(s)))?.sourceUrl?'tactical':'original',q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,z:model.position.z,yaw:model.rotation.y,extent,meshCount:entry.meshes.length,gpuTextures:[...new Set(entry.meshes.flatMap(mesh=>(Array.isArray(mesh.material)?mesh.material:[mesh.material]).flatMap(m=>Object.values(m??{}).filter(t=>t?.isTexture))))].filter(t=>t.isCompressedTexture&&t.mipmaps?.length).length}];
+     return [{id:s.id,kind:s.kind,activeSlots:s.kind==='fighter-flight'?activeFighterSlots(s):undefined,...(s.kind==='fighter-flight'?fighterFormationAudit(model):unitPool.audit(s.id)),assetId:asset?.id??(intentionalToken?s.flightType:undefined),url:asset?.url,...(intentionalToken?{intentionalToken:true}:{}),renderedUrl:s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s))?.url:s.kind==='shuttle'?shuttleLoaded.get(asset?.id)?.url:(detailFor(s)?asset?.url:hullLoaded.get(tacticalHullModelKey(s))?.url),detail:detailFor(s)?'full':(s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s)):s.kind==='shuttle'?shuttleLoaded.get(asset?.id):hullLoaded.get(tacticalHullModelKey(s)))?.sourceUrl?'tactical':'original',q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,z:model.position.z,yaw:model.rotation.y,extent,meshCount:entry.meshes.length,gpuTextures:[...new Set(entry.meshes.flatMap(mesh=>(Array.isArray(mesh.material)?mesh.material:[mesh.material]).flatMap(m=>Object.values(m??{}).filter(t=>t?.isTexture))))].filter(t=>t.isCompressedTexture&&t.mipmaps?.length).length}];
     });
     auditRef.current(entries);
    }
@@ -299,12 +302,12 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
    }).catch(()=>{releaseAsset('s:'+asset.id);if(alive)setModelStatus(asset.label+' Model Unavailable · Using Map Token');}).finally(()=>pending.delete('s:'+asset.id));
   }
   }
-  const pickAt=(clientX,clientY,openSheet=false)=>{const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pick.filter(mesh=>!mesh.parent?.userData.jumpVisualFinished),false);if(hits.length){const id=hits[0].object.userData.shipId;if(openSheet){inputs.current.onOpenShipSheet?.(id);}else inputs.current.setSelected(id);}};
+  const pickAt=(clientX,clientY,openSheet=false)=>{const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pick.filter(mesh=>!mesh.parent?.userData.jumpVisualFinished),false);if(hits.length){const id=unitPickId(hits[0]);if(id===undefined)return;if(openSheet){inputs.current.onOpenShipSheet?.(id);}else inputs.current.setSelected(id);}};
   const removeWheel=installViewerWheel(renderer.domElement,factor=>inputs.current.zoomBy(factor));
   jumpAnimator=createJumpPointAnimator(scene,render);
   const weaponAnimator=createWeaponAnimator(scene,render,hexPoint);engine.current={updateCamera:refreshView,updateUnits,updateSelection,pickAt,updateScenarioOverlay,updateTerrain,updateGravityVisibility,updateWhirlpoolBoundaries,playWeapons:weaponAnimator.play};updateUnits();updateGravityVisibility();updateWhirlpoolBoundaries();updateTerrain();updateScenarioOverlay();weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(refreshView);resize.observe(host);refreshView();
-  return()=>{alive=false;jumpAnimator.dispose();terrainLayer.dispose();earthPass.dispose();clearOverlay();weaponAnimator.dispose();resize.disconnect();removeWheel();clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);disposeDecoderWhenIdle();for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
+  return()=>{alive=false;jumpAnimator.dispose();terrainLayer.dispose();earthPass.dispose();clearOverlay();weaponAnimator.dispose();resize.disconnect();removeWheel();unitPool.dispose();clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);disposeDecoderWhenIdle();for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
  },[preset,modelId,environment,useTacticalModels,useGpuCompression,preferGpuTextures,graphicsId]);
  useEffect(()=>engine.current?.updateUnits(),[ships]);
  useEffect(()=>engine.current?.updateSelection(),[selected]);
