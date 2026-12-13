@@ -12,10 +12,10 @@ function source(){
  root.animations=[new THREE.AnimationClip('Spin',2,[new THREE.NumberKeyframeTrack('planet.rotation[y]',[0,2],[0,Math.PI*2])])];
  return root;
 }
-function fixture(acquire,graphics=null){
- const scene=new THREE.Scene(),host={dataset:{}},frames=new Map();let sequence=0,renders=0;
- const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire,graphics,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>true});
- return {scene,host,frames,layer,step(time){const tasks=[...frames.values()];frames.clear();for(const task of tasks)task(time);},renders:()=>renders};
+function fixture(acquire,graphics=null,{initialTime=0}={}){
+ const scene=new THREE.Scene(),host={dataset:{}},frames=new Map();let sequence=0,renders=0,now=initialTime,shown=true;
+ const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire,graphics,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
+ return {scene,host,frames,layer,show(value){shown=value;},step(time){now=time;const tasks=[...frames.values()];frames.clear();for(const task of tasks)task(time);},renders:()=>renders};
 }
 test('planet clones animate independently; centring wrapper does not overwrite animated content transforms',()=>{
  const original=source();original.position.set(4,0,0);
@@ -80,9 +80,9 @@ test('all six planets rotate at their approved periods through the real terrain 
    assert.equal(row.periodSeconds,period,modelId);
    assert.equal(row.sourceDurationSeconds,2,modelId);
    assert.equal(row.timeScale,2/period,modelId);
-   for(let i=0;i<=25;i++)f.step(i*40);
+   const start=quality==='high'?0:1000;for(let i=0;i<=25;i++)f.step(start+i*40);
    const actual=f.scene.getObjectByName('planet').rotation.y;
-   assert.ok(Math.abs(actual-2*Math.PI/period)<1e-6,modelId+' '+quality+' '+actual);
+   assert.ok(Math.abs(actual-2*Math.PI*(start+1000)/1000/period)<1e-6,modelId+' '+quality+' '+actual);
   }
   f.layer.update([]);
   assert.deepEqual(JSON.parse(f.host.dataset.terrainPlanetAnimations),[]);
@@ -316,7 +316,7 @@ test('linked atmosphere uses existing planet assets, preserves rotation, and cle
 import {gravityFlowPlan,gravityTarget,gravityCandidates,gravityDistanceTo,GRAVITY_FLOW_LIMIT,GRAVITY_FLOW_PERIOD} from '../shared/terrain-gravity-flow.mjs';
 import {createGravityFlowObject} from '../src/gravity-flow-object.js';
 import {BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
-import {createBlackHoleFallback,prepareBlackHoleMaterials} from '../src/black-hole-object.js';
+import {createBlackHoleFallback,prepareBlackHoleMaterials,BLACK_HOLE_PERIOD} from '../src/black-hole-object.js';
 import {advanceHex} from '../shared/movement-rules.mjs';
 test('gravity visual directions agree with rule candidates for edge, linked body and point',()=>{
  const map=MAP_PRESETS.standard,hexes=[{q:5,r:7},{q:6,r:7},{q:7,r:7},{q:5,r:7}],body=newTerrainZone('black-hole',[],map);
@@ -340,7 +340,7 @@ test('gravity streams loop, dispose and toggle independently without asset reque
  f.layer.update([]);assert.equal(f.frames.size,0);f.layer.dispose();
 });
 test('black hole fallback animates and swaps to supplied model without modifying cached materials',async()=>{
- const fallback=createBlackHoleFallback(10),ring=fallback.root.children[1].children[0];fallback.update(6);assert.notEqual(ring.material.uniforms.uAngle.value,0);fallback.update(18);assert.equal(ring.material.uniforms.uAngle.value,0);fallback.dispose();
+ const fallback=createBlackHoleFallback(10),ring=fallback.root.children[1].children[0];assert.equal(BLACK_HOLE_PERIOD,3600);fallback.update(BLACK_HOLE_PERIOD/4);assert.notEqual(ring.material.uniforms.uAngle.value,0);fallback.update(BLACK_HOLE_PERIOD*3/4);assert.equal(ring.material.uniforms.uAngle.value,0);fallback.dispose();
  const src=source(),horizon=src.getObjectByName('planet');horizon.name='Object_5';src.animations=[new THREE.AnimationClip('DiskRotation',2,[new THREE.NumberKeyframeTrack('Object_5.rotation[y]',[0,2],[0,Math.PI*2])])];
  const disc=new THREE.Mesh(new THREE.RingGeometry(1.1,4.34,16),new THREE.MeshBasicMaterial({transparent:true,opacity:.8}));src.add(disc);
  const c=centreModel(src,20,[],'Object_5'),materials=prepareBlackHoleMaterials(c.outer);assert.equal(disc.material.opacity,.8);assert.equal(materials.length,1);assert.equal(materials[0].depthWrite,false);for(const m of materials)m.dispose();
@@ -666,4 +666,46 @@ test('asteroid fields respect tactical density and performance proxy-only mode',
  performance.layer.update([field(12)]);await settle();
  assert.equal(performance.host.dataset.terrainTexturedAsteroidHexes,'0');assert.equal(performance.host.dataset.terrainModelsUnavailable,'0');assert.equal(urls.length,1);
  const batches=[];performance.scene.traverse(o=>{if(o.isInstancedMesh)batches.push(o);});assert.equal(batches.length,1);assert.equal(batches[0].count,96);performance.layer.dispose();
+});
+
+// Orthographic camera mirrors the tactical renderer; off-screen position and
+// projected physical-pixel size can be tested independently of wall time.
+function celestialCamera(span,x=0){const c=new THREE.OrthographicCamera(-span/2,span/2,span/2,-span/2,.1,1e7);c.position.set(x,10000,0);c.lookAt(x,0,0);c.updateProjectionMatrix();c.updateMatrixWorld();return c;}
+const celestialGraphics={density:.5,detailed:true,loads:1,fps:24,animateAt:100};
+const moon={id:'clock-moon',type:'moon',modelId:'planet-barren',hexes:[{q:5,r:7}]};
+const closeAngle=(object,expected)=>assert.ok(Math.abs(object.rotation.y-expected)<1e-5,object.rotation.y+' != '+expected);
+test('celestial clock advances at one hour despite distant/off-camera views, hidden time and terrain rebuild',async()=>{
+ const f=fixture(()=>({ready:Promise.resolve(source()),release(){}}),celestialGraphics);
+ f.layer.setView(celestialCamera(100000,1000000),800,600);
+ f.layer.update([moon]);await settle();assert.equal(f.host.dataset.terrainActiveAnimations,'1');
+ f.step(0);f.step(900000);closeAngle(f.scene.getObjectByName('planet'),Math.PI/2);
+ f.show(false);f.step(1800000);f.show(true);f.step(2700000);f.step(2700100);
+ closeAngle(f.scene.getObjectByName('planet'),2*Math.PI*2700.1/3600);
+ f.layer.update([moon],'standard');await settle();closeAngle(f.scene.getObjectByName('planet'),2*Math.PI*2700.1/3600);
+ f.layer.setView(celestialCamera(100000),800,600);f.step(3600000);f.step(3600100);
+ closeAngle(f.scene.getObjectByName('planet'),2*Math.PI*.1/3600);
+ f.layer.dispose();assert.equal(f.frames.size,0);
+ const recreated=fixture(()=>({ready:Promise.resolve(source()),release(){}}),celestialGraphics,{initialTime:900000});
+ recreated.layer.update([moon]);await settle();closeAngle(recreated.scene.getObjectByName('planet'),Math.PI/2);recreated.layer.dispose();
+});
+test('planet texture LOD retains the current textured object during a load, shares the clock and releases old assets',async()=>{
+ const urls=[],released=[];let resolve;const f=fixture(model=>{urls.push(model.url);return {ready:model.quality==='standard'?new Promise(r=>resolve=r):Promise.resolve(source()),release(){released.push(model.url);}};},celestialGraphics);
+ f.layer.setView(celestialCamera(40),800,600);f.layer.update([moon],'high');await settle();
+ const old=f.scene.getObjectByName('planet');assert.match(urls[0],/high/);
+ f.step(0);f.step(900000);f.layer.setView(celestialCamera(10000),800,600);await settle();
+ assert.equal(urls.length,2);assert.equal(f.scene.getObjectByName('planet'),old);
+ f.step(1800000);resolve(source());await settle();assert.notEqual(f.scene.getObjectByName('planet'),old);closeAngle(f.scene.getObjectByName('planet'),Math.PI);
+ assert.equal(f.host.dataset.terrainStandardPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'0');assert.equal(released.length,1);
+ f.layer.setView(celestialCamera(40),800,600);await settle();assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');closeAngle(f.scene.getObjectByName('planet'),Math.PI);
+ f.layer.dispose();assert.equal(released.length,3);
+});
+test('black hole fallback and loaded disc use the same continuous one-hour clock in performance mode',async()=>{
+ const src=source();src.getObjectByName('planet').name='Object_5';src.animations=[new THREE.AnimationClip('Disc',2,[new THREE.NumberKeyframeTrack('Object_5.rotation[y]',[0,2],[0,Math.PI*2])])];
+ let resolve;const f=fixture(()=>({ready:new Promise(r=>resolve=r),release(){}}),{...celestialGraphics,detailed:false,fps:15});
+ f.layer.setView(celestialCamera(100000,1000000),800,600);
+ f.layer.update([newTerrainZone('black-hole',[],MAP_PRESETS.standard)]);await settle();
+ f.step(0);f.step(900000);const [fallback]=JSON.parse(f.host.dataset.terrainCelestialPhases);assert.equal(fallback.periodSeconds,3600);assert.equal(fallback.phase,.25);
+ resolve(src);await settle();closeAngle(f.scene.getObjectByName('Object_5'),Math.PI/2);
+ f.step(1800000);closeAngle(f.scene.getObjectByName('Object_5'),Math.PI);assert.equal(f.host.dataset.terrainBlackHolesLoaded,'1');
+ f.layer.dispose();assert.equal(f.frames.size,0);
 });
