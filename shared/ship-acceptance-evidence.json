@@ -3259,6 +3259,30 @@
         "editable": "048e068151c9633ae3348cf4ede2ef74110464ac7cf7b853b72bbf86295ff297",
         "schematic": "9cc27c1586993887a00ccfa14d337cb7168fa00f204c0bfd83740c0a3e332e8c"
       }
+    },
+    "centauri-privateer-cestus-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-privateer-cestus-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+      "sourceReview": "Original Variants-6 p1 Variants-6/centauri privateer cestus attack ship.pdf, SHA-256 verified. Independent original render and source vector group partition, printed armour, ratings, weapon card values, d20 charts, movement and arcs compared. Standard configuration only: original conversion-panel cards and icon-key entries removed; active coordinates retained. Cestus reactor four shaded inactive cells removed, cargo hatched cells retained unhatched. All 267 active hull and shuttle boxes checked at 12 samples per cell on both 2x standalone Chromium images, no missing edges; five bundled custom font identities confirmed, visual source comparison complete. Generic token; no model. Raider conversion and Liuli excluded.",
+      "recordSha256": "8fd7db052aec1b6af61628aaeb8230251fce08024983f224833375e87e917509",
+      "assets": {
+        "schematic": "19aa1e18d6aba338aca38d99c93b68fe1512f1ed98ec5a565d0b1b250c33d8c5",
+        "editable": "db641dad66c1e9f11486d5e70f6a987e15b373ebde9e615293841dc34b4cc74c"
+      }
+    },
+    "centauri-privateer-dux-v1-2e-v6": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-privateer-dux-v1-2e-v6",
+      "dataRevision": 1,
+      "sourceSha256": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+      "sourceReview": "Original Variants-6 p1 Variants-6/centauri privateer dux jump cruiser.pdf, SHA-256 verified. Independent original render and source vector group partition, printed armour, ratings, weapon card values, d20 charts, movement and arcs compared. Standard configuration only: original conversion-panel cards and icon-key entries removed; active coordinates retained. Dux original 10% restricted deployment retained, 12-fighter forward hangar and 20-turn jump drive verified. Dual-purpose printed side chart selects installed Tactical Laser only; CityD restriction note preserved as exact original glyph outlines. All 446 active hull and shuttle boxes checked at 12 samples per cell on both 2x standalone Chromium images, no missing edges; five bundled custom font identities confirmed, visual source comparison complete. Generic token; no model. Raider conversion and Liuli excluded.",
+      "recordSha256": "202121dcea503269b64a7ac6ad8731f30904b7f87a59a218d1fb52de7304ce2e",
+      "assets": {
+        "schematic": "ef8a10933b6db889f62a15bbbac668899d8d97ad4682bf088062c172cec96b1f",
+        "editable": "3b11b117bfc67de389d133c86d8e0ebb7a40e8672dabe8be1448b12b63f0bd20"
+      }
     }
   }
 }

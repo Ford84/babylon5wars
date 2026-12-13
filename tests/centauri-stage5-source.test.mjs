@@ -7,10 +7,10 @@ import {fleetDeploymentLimits} from '../shared/fleet-setup.mjs';
 import {initialiseCargoHolds} from '../shared/cargo-rules.mjs';
 import {jumpDeactivationStatus,jumpRechargeAfterShutdown} from '../shared/jump-power.mjs';
 import {hitLocation,validateHitChart} from '../shared/centauri-combat-data.mjs';
-test('six source-specific configurations, exact dates, points, mounts and no automatic faction or historical obsolescence',()=>{
+test('six source-specific configurations, exact dates, points, mounts and no automatic Raider faction or historical obsolescence',()=>{
  assert.deepEqual(candidates.map(h=>[h.serviceYear,h.combatPoints,h.shipBoxes,h.shuttleBoxes,h.weaponMounts.length]),[[1870,280,258,9,5],[2002,300,247,9,5],[1910,480,428,18,8],[2002,460,406,18,8],[1935,370,278,18,7],[1965,400,264,18,5]]);
  assert.equal(candidates.reduce((n,h)=>n+h.shipBoxes+h.shuttleBoxes,0),1971);
- for(const h of candidates){assert.equal(h.selectable,false);assert.equal(h.registrationAllowed,false);assert.ok(!getBuiltinShip(h.id));assert.equal(h.source.sha256.length,64);assert.equal(h.faction,h.conversionOf?null:'Centauri Republic');assert.equal(h.servicePeriod,undefined);
+ for(const h of candidates){assert.equal(h.selectable,false);assert.equal(h.registrationAllowed,false);if([CESTUS_ID,DUX_ID].includes(h.id))assert.ok(getBuiltinShip(h.id)?.selectable);else assert.ok(!getBuiltinShip(h.id));assert.equal(h.source.sha256.length,64);assert.equal(h.faction,h.conversionOf?null:'Centauri Republic');assert.equal(h.servicePeriod,undefined);
   assert.equal(new Set(h.weaponMounts.map(m=>m.mountNumber)).size,h.weaponMounts.length);
   for(const chart of Object.values(h.hitCharts))assert.ok(validateHitChart(chart));
   for(const m of h.weaponMounts){assert.ok(weaponRecord(m.weaponId));assert.ok(m.arc.coverageDegrees>0);assert.equal(m.arc.verified,false);}
