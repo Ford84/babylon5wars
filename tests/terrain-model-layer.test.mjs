@@ -773,3 +773,21 @@ test('individual asteroids retain every placement, use shared variant geometry, 
  const low=fixture(()=>{throw Error('performance must not load asteroid asset');},{density:.25,detailed:false,loads:1,fps:15,animateAt:100});low.layer.update(rocks);await settle();assert.equal(low.scene.children[0].children[0].children[0].count,3);assert.equal(low.host.dataset.terrainModelsUnavailable,'0');low.layer.dispose();
  let resolve,release=0;const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){release++;}}));stale.layer.update(rocks);stale.layer.update([]);resolve(lib);await settle();assert.equal(stale.scene.children[0].children.length,0);assert.equal(release,1);stale.layer.dispose();
 });
+
+test('tactical meteor swarms texture all retained tracks across batches while keeping the original-shape budget',async()=>{
+ const library=rockLibrary(),map=MAP_PRESETS.standard,zone={id:'large-meteor',type:'meteor-swarm',hexes:[...boardHexes(map)]};
+ for(const [graphics,rocks,original,light] of [
+  [null,600,120,480],
+  [{density:1,detailed:true,loads:2,fps:30,animateAt:100},600,120,480],
+  [{density:.5,detailed:true,loads:1,fps:24,animateAt:100},300,60,240],
+  [{density:.25,detailed:false,loads:1,fps:15,animateAt:100},150,0,0]
+ ]){
+  let requests=0,releases=0;const f=fixture(()=>{requests++;return {ready:Promise.resolve(library),release(){releases++;}};},graphics);
+  f.layer.update([zone]);await settle();
+  assert.equal(Number(f.host.dataset.terrainMeteorRocks),rocks);assert.equal(Number(f.host.dataset.terrainMeteorDetailed),original+light);
+  assert.equal(Number(f.host.dataset.terrainMeteorOriginalDetailed),original);assert.equal(Number(f.host.dataset.terrainMeteorLightTextured),light);
+  assert.equal(Number(f.host.dataset.terrainMeteorProxy),rocks-original-light);
+  assert.equal(requests,graphics?.detailed===false?0:1);
+  f.layer.update([]);assert.equal(releases,requests);assert.equal(f.scene.children[0].children.length,0);f.layer.dispose();
+ }
+});

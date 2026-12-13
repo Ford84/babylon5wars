@@ -155,7 +155,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainBlackHoles==='0'&&document.querySelector('.map3d-viewport')?.dataset.terrainGravityHexes==='0'&&window.modelCacheStats().entries===0);
  stage='meteor swarm';await page.getByRole('button',{name:'Show Meteor Swarm'}).click();
  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainMeteorLoaded==='1'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
- const meteor=await data();assert.equal(meteor.terrainMeteorHexes,'5');assert.equal(meteor.terrainMeteorClusters,'2');assert.equal(meteor.terrainMeteorRocks,'180');assert.equal(meteor.terrainMeteorDetailed,'120');assert.equal(meteor.terrainMeteorProxy,'60');assert.equal(meteor.terrainAnimatedPlanets,'0');
+ const meteor=await data();assert.equal(meteor.terrainMeteorHexes,'5');assert.equal(meteor.terrainMeteorClusters,'2');assert.equal(meteor.terrainMeteorRocks,'180');assert.equal(meteor.terrainMeteorDetailed,'180');assert.equal(meteor.terrainMeteorOriginalDetailed,'120');assert.equal(meteor.terrainMeteorLightTextured,'60');assert.equal(meteor.terrainMeteorProxy,'0');assert.equal(meteor.terrainAnimatedPlanets,'0');
  assert.ok(requests.includes('/models/terrain/asteroid-rocks.glb.gz'));await page.screenshot({path:dir+'/meteor-swarm.png',timeout:120000});
  await page.getByRole('button',{name:'Remove Meteor Swarm'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainMeteorRocks==='0'&&window.modelCacheStats().entries===0);

@@ -4,6 +4,7 @@ export {ASTEROID_ROCK_LIBRARY as METEOR_SWARM_LIBRARY};
 import {METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT} from '../shared/terrain-meteor-swarm.mjs';
 export {METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT};
 const SCENES=Object.keys(ASTEROID_MODELS).length;
+const LIGHT_TEXTURED_SCENE=ASTEROID_MODELS['asteroid-10'].scene;
 const TAU=Math.PI*2;
 const wrap=x=>((x%1)+1)%1;
 function random(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
@@ -39,10 +40,22 @@ function rockProxyGeometry(){
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),s=.78+.18*Math.sin(x*19+y*13+z*7);p.setXYZ(i,x*s,y*s,z*s);}
  geometry.computeVertexNormals();geometry.computeBoundingSphere();return geometry;
 }
+// Preserve a global original-shape budget even when the terrain renderer uses
+// many spatial batches. Proportional integer allocation avoids losing the
+// budget to rounding, and never allocates more slots than a batch contains.
+export function meteorDetailAllocations(sizes,limit=METEOR_DETAIL_LIMIT){
+ if(!Array.isArray(sizes)||sizes.some(n=>!Number.isInteger(n)||n<0)||!Number.isInteger(limit)||limit<0||limit>METEOR_DETAIL_LIMIT)throw RangeError('Invalid meteor detail allocation');
+ const total=sizes.reduce((a,b)=>a+b,0),budget=Math.min(total,limit);
+ if(!total)return sizes.map(()=>0);
+ const rows=sizes.map((n,i)=>{const share=n*budget/total;return {i,count:Math.floor(share),remainder:share%1};});
+ let remaining=budget-rows.reduce((n,row)=>n+row.count,0);
+ for(const row of [...rows].sort((a,b)=>b.remainder-a.remainder||a.i-b.i)){if(!remaining)break;if(row.count<sizes[row.i]){row.count++;remaining--;}}
+ return rows.map(row=>row.count);
+}
 // The caller holds the asteroid library lease for this object's lifetime.
 // A missing library is supported by the owned low-poly fallback. Never
 // dispose shared geometry, textures or materials from the supplied library.
-export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTracks(),detailLimit=METEOR_DETAIL_LIMIT,periodSeconds=METEOR_SWARM_PERIOD_SECONDS}={}){
+export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTracks(),detailLimit=METEOR_DETAIL_LIMIT,periodSeconds=METEOR_SWARM_PERIOD_SECONDS,texturedOverflow=false}={}){
  if(!Array.isArray(tracks)||tracks.length>METEOR_SWARM_LIMIT||!Number.isInteger(detailLimit)||detailLimit<0||detailLimit>METEOR_DETAIL_LIMIT||!Number.isFinite(periodSeconds)||periodSeconds<=0)throw RangeError('Invalid meteor swarm configuration');
  tracks.forEach(validateTrack);
  // Copy caller arrays so a live object's layout cannot change underneath it.
@@ -50,7 +63,7 @@ export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTra
  const root=new THREE.Group();root.name='Meteor Swarm';
  const bindings=particles.map(()=>[]),owned=[],meshes=[];
  const detailed=new Map(),proxy=[];
- let elapsed=0,disposed=false,detailCount=0;
+ let elapsed=0,disposed=false,detailCount=0,originalDetailCount=0,lightTexturedCount=0;
  function batch(geometry,material,indices,transform){
   const mesh=new THREE.InstancedMesh(geometry,material,indices.length);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -104,8 +117,12 @@ export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTra
    for(let i=0;i<n;i++)picks.add(indices[Math.floor((i+.5)*indices.length/n)]);
   }
   particles.forEach((t,i)=>{
-   if(picks.has(i)&&variants.has(t.scene)){if(!detailed.has(t.scene))detailed.set(t.scene,[]);detailed.get(t.scene).push(i);detailCount++;}
-   else proxy.push(i);
+   const original=picks.has(i)&&variants.has(t.scene);
+   const scene=original?t.scene:texturedOverflow&&variants.has(LIGHT_TEXTURED_SCENE)?LIGHT_TEXTURED_SCENE:null;
+   if(scene!==null){
+    if(!detailed.has(scene))detailed.set(scene,[]);detailed.get(scene).push(i);detailCount++;
+    if(original)originalDetailCount++;else lightTexturedCount++;
+   }else proxy.push(i);
   });
   for(const [scene,indices] of detailed)for(const part of variants.get(scene))batch(part.geometry,part.material,indices,part.transform);
   if(proxy.length){
@@ -114,7 +131,7 @@ export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTra
   }
   draw();
  }catch(error){dispose();throw error;}
- return {root,periodSeconds,rockCount:particles.length,detailCount,proxyCount:proxy.length,
+ return {root,periodSeconds,rockCount:particles.length,detailCount,originalDetailCount,lightTexturedCount,proxyCount:proxy.length,
   update(dt){if(disposed||!Number.isFinite(dt)||dt<0)return;elapsed=(elapsed+dt%periodSeconds)%periodSeconds;draw();},
   dispose};
 }
