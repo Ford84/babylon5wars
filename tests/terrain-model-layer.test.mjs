@@ -679,7 +679,7 @@ test('celestial clock advances at one hour despite distant/off-camera views, hid
  f.layer.setView(celestialCamera(100000,1000000),800,600);
  f.layer.update([moon]);await settle();assert.equal(f.host.dataset.terrainActiveAnimations,'1');
  f.step(0);f.step(900000);closeAngle(f.scene.getObjectByName('planet'),Math.PI/2);
- f.show(false);f.step(1800000);f.show(true);f.step(2700000);f.step(2700100);
+ f.show(false);f.step(1800000);f.show(true);f.step(2700000);closeAngle(f.scene.getObjectByName('planet'),Math.PI*1.5);f.step(2700100);
  closeAngle(f.scene.getObjectByName('planet'),2*Math.PI*2700.1/3600);
  f.layer.update([moon],'standard');await settle();closeAngle(f.scene.getObjectByName('planet'),2*Math.PI*2700.1/3600);
  f.layer.setView(celestialCamera(100000),800,600);f.step(3600000);f.step(3600100);
@@ -708,4 +708,14 @@ test('black hole fallback and loaded disc use the same continuous one-hour clock
  resolve(src);await settle();closeAngle(f.scene.getObjectByName('Object_5'),Math.PI/2);
  f.step(1800000);closeAngle(f.scene.getObjectByName('Object_5'),Math.PI);assert.equal(f.host.dataset.terrainBlackHolesLoaded,'1');
  f.layer.dispose();assert.equal(f.frames.size,0);
+});
+
+test('failed celestial LOD keeps the high texture and does not retry while inside its hysteresis band',async()=>{
+ const urls=[],released=[];const f=fixture(model=>{urls.push(model.url);return {ready:model.quality==='standard'?Promise.reject(Error('missing standard')):Promise.resolve(source()),release(){released.push(model.url);}};},celestialGraphics);
+ f.layer.setView(celestialCamera(40),800,600);f.layer.update([moon],'high');await settle();const old=f.scene.getObjectByName('planet');
+ f.layer.setView(celestialCamera(10000),800,600);await settle();assert.equal(f.scene.getObjectByName('planet'),old);assert.equal(f.host.dataset.terrainModelsUnavailable,'0');assert.equal(urls.length,2);assert.equal(released.length,1);
+ // 216 px, between enter/exit limits. Retain desired low LOD without a retry.
+ f.layer.setView(celestialCamera(50),800,600);await settle();assert.equal(urls.length,2);
+ f.step(0);f.step(900000);closeAngle(old,Math.PI/2);
+ f.layer.dispose();assert.equal(released.length,2);
 });

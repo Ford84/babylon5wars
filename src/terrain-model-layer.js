@@ -189,7 +189,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  function tick(time){
   frame=null;if(disposed||!activeAnimations.size)return;
   if(!visible()){lastTime=null;schedule();return;}
-  if(lastTime===null)lastTime=time;
+  if(lastTime===null){lastTime=time;syncCelestial();if(animations.some(a=>boundsByAnimation.get(a)?.celestial))render();}
   else if(time-lastTime>=1000/(graphics?.fps??30)-1){
    const delta=Math.min((time-lastTime)/1000,.1);lastTime=time;
    syncCelestial();
