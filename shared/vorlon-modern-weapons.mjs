@@ -1,3 +1,4 @@
+import {cloudStateAt,cloudModeAllowed} from './shadow-special-scenarios.mjs';
 // Compendium PDF pp89–90; Ships of the Fleet Battle Destroyer and Light Cruiser v2.
 // Source-reviewed shot profiles. Planner stays behind importer activation gate.
 import {payVorlon,reconcileCapacitors,modernVorlonArmament} from './vorlon-power.mjs';
@@ -52,6 +53,7 @@ export function planVorlonFire({hull,trial,turn,orders,profiles,eligibleMounts,c
    p=dischargeLevel(profiles.discharge,o.powerLevel);check(p&&p.modes.includes(o.mode),'Invalid discharge power or mode');
    number=(counts.get(o.mountId)??0)+1;check(number<=(p.shotsPerMount??4),p.shotsPerMount===1?'Discharge Pulsar has one shot per turn':'Discharge weapon has four shots per turn');counts.set(o.mountId,number);
   }else throw new RangeError('Unknown Vorlon weapon');
+  const cloud=cloudStateAt(trial,turn);check(!cloud||cloudModeAllowed(p,o.mode,cloud.exposure),'Energy Damping Field prevents this weapon mode');
   check(mountIds.every(m=>!trial.destroyedSystems?.includes(m)&&!trial.powerAllocation?.deactivated?.includes(m)&&eligibleMounts(m,o.targetId,o.role)),'Weapon destroyed, offline or outside arc');
   check(o.role!=='defensive'||p.intercept<0,'Weapon cannot intercept');
   ledger=payVorlon(ledger,{turn,eventId:'fire:'+o.id,purpose:'weapon',cost:p.power});

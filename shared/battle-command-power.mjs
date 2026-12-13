@@ -30,6 +30,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
  if(command.type==='power'&&s.phase==='power'){
   const hull=hullProfile(t.libraryId),systemPower=systemPowerForHull(hull.id),jumpEngine=hull.scs.systems.find(x=>x.kind==='jump-engine');
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
+  if(e.shadowCloud?.consecutive>0&&(extraEW||command.extraJumpRecharge))fail('Energy Damping Field prevents extra EW and jump recharge purchases');
   if(isCapacitorHull(hull)){
    if(!Array.isArray(deactivated)||deactivated.length||command.doubleArm?.length||Object.keys(command.tractorReserve??{}).length||Object.keys(command.guardianModes??{}).length||command.missileTransfers?.length)fail('Unsupported capacitor system order');
    const prepared=prepareVorlonAllocation({hull,trial:t,turn:s.turn,condition:e,shutdown,purchasedThrust,extraEW,extraJumpRecharge:command.extraJumpRecharge??0});

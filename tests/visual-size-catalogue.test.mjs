@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {STANDARD_VISUAL_SIZES,FIRST_ONE_VISUAL_SIZES,firstOneVisualRace,shadowVisualRace,VISUAL_HULL_FAMILIES,visualSizeFor,visualSizeCatalogue,visualSizeDecision,legacyVisualSizeFor,rammingVisualPercent,RAMMING_VISUAL_BANDS} from '../shared/visual-size-catalogue.mjs';
-import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {HULL_PROFILES,hullProfile} from '../shared/hull-registry.mjs';
+import {OUTPOST_ID,outpostScenarioId} from '../shared/shadow-outpost.mjs';
 import {buildVisualSizeAudit,auditCsv} from '../scripts/audit-visual-sizes.mjs';
 import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {shipDisplayName} from '../shared/ship-races.mjs';
@@ -49,7 +50,16 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
   assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);
   assert.equal(double.mapSize,cruiser.mapSize);assert.equal(double.previewSize,cruiser.previewSize);
   assert.equal(showcaseFormation(double).length,1);
-  for(const m of models.filter(m=>m.faction==='Shadows')){assert.ok(m.visualSizeCategory,m.id);}
+  for(const m of models.filter(m=>m.faction==='Shadows')){
+   // The reviewed Outpost is a stationary installation, not a mobile hull.
+   // Its provisional category must not override its configured model extent.
+   if(m.id===OUTPOST_ID||m.id==='shadow-regeneration-outpost'){
+    assert.equal(m.id,models===SHOWCASE_MODELS?OUTPOST_ID:'shadow-regeneration-outpost');assert.equal(m.format,'glb-gzip');
+    assert.equal(m.url,'/models/ships/shadow-regeneration-outpost.glb.gz');assert.equal(m.mapSize,42);assert.equal(m.previewSize,84);
+    assert.equal(visualSizeDecision(hullProfile(OUTPOST_ID)).size,STANDARD_VISUAL_SIZES.starbase);
+    assert.equal(m.visualSizeCategory,undefined);assert.equal(m.visualSizeSource,'installation');assert.equal(m.visualSizeNeedsReview,true);
+   }else assert.ok(m.visualSizeCategory,m.id);
+  }
  }
 });
 
@@ -346,4 +356,19 @@ test('all four Primordial source refits inherit the exact approved Ancient model
   assert.deepEqual(visualSizeDecision(h,{lookup}).size,visualSizeDecision(parent,{lookup}).size,h.id);
   assert.equal(h.modelUrl,parent.modelUrl,h.id);
  }
+});
+
+test('Shadow Regeneration Outpost uses a provisional installation size, never ramming conversion',()=>{
+ const source=hullProfile(OUTPOST_ID),priced=hullProfile(outpostScenarioId(5000));
+ for(const h of [source,priced]){
+  assert.ok(h);const d=visualSizeDecision(h);
+  assert.equal(d.source,'installation');assert.equal(d.size,STANDARD_VISUAL_SIZES.starbase);
+  assert.equal(d.needsReview,true);assert.equal(d.size.provisional,true);
+  assert.equal(visualSizeFor({...h,rammingFactor:1200}),STANDARD_VISUAL_SIZES.starbase);
+ }
+ const model=hullModel(OUTPOST_ID);assert.equal(model.visualSizeSource,'installation');
+ assert.equal(model.format,'glb-gzip');assert.equal(model.url,'/models/ships/shadow-regeneration-outpost.glb.gz');
+ assert.equal(model.mapSize,42);assert.equal(model.previewSize,84);
+ assert.equal(hullModel(outpostScenarioId(5000)).url,model.url);
+ assert.equal(model.visualSizeNeedsReview,true);assert.equal(model.visualSizeCategory,undefined);
 });

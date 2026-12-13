@@ -9,9 +9,9 @@ const key=(q,r)=>q+','+r;
 const order=(a,b)=>a.q-b.q||a.r-b.r;
 function random(q,r){let x=(Math.imul(q+10000,65537)+r+10000)>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 export function debrisPieceBudget(n){return n>0?Math.min(48,Math.round(8*Math.sqrt(n))):0;}
-export function debrisClusters(map,hazards=[]){
+export function connectedTerrainClusters(map,hazards=[],type='debris'){
  const cells=new Map();
- for(const h of hazards)if(h.type==='debris')for(const p of h.hexes??[])if(boardContains(map,p))cells.set(key(p.q,p.r),{q:p.q,r:p.r});
+ for(const h of hazards)if(h.type===type)for(const p of h.hexes??[])if(boardContains(map,p))cells.set(key(p.q,p.r),{q:p.q,r:p.r});
  const clusters=[];
  for(const first of [...cells.values()].sort(order)){
   if(!cells.delete(key(first.q,first.r)))continue;
@@ -24,6 +24,7 @@ export function debrisClusters(map,hazards=[]){
  }
  return clusters;
 }
+export function debrisClusters(map,hazards=[]){return connectedTerrainClusters(map,hazards,'debris');}
 export function debrisModelPlan(map,hazards=[]){
  const clusters=debrisClusters(map,hazards),budgets=clusters.map(c=>debrisPieceBudget(c.length)),allocations=budgets.map(()=>0);
  // Round-robin allocation prevents a large early cluster consuming the board budget.

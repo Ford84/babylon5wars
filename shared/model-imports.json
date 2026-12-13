@@ -350,6 +350,26 @@
         0,
         0
       ]
+    },
+    {
+      "id": "shadow-regeneration-outpost",
+      "label": "Regeneration Outpost",
+      "faction": "Shadows",
+      "url": "/models/ships/shadow-regeneration-outpost.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 84,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ],
+      "mapSize": 42,
+      "mapRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -544,6 +564,11 @@
       "sourceSha256": "1a7defa34564c6a8492247e10be91758bb3ace2c7efdf90eb510043f883e1516",
       "previousHashes": [],
       "inputSha256": "14d5c610f61d665e3736392cb8e1e0789ee9a29d246e74b554200b2cb86ce283"
+    },
+    "/models/ships/shadow-regeneration-outpost.glb.gz": {
+      "sourceSha256": "83e2f256ff1277e3dc67d065d0add14b3ab13279418194a8b81e98ab79c4eb2c",
+      "previousHashes": [],
+      "inputSha256": "83e2f256ff1277e3dc67d065d0add14b3ab13279418194a8b81e98ab79c4eb2c"
     }
   },
   "renames": [

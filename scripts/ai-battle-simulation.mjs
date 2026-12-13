@@ -1,3 +1,4 @@
+import {outpostScenarioId,outpostScenarioFromRows} from '../shared/shadow-outpost.mjs';
 // Offline research only. Uses exactly the production opponent command policy
 // via executeResearchStep; no live accounts, database, or deployment involved.
 import {performance} from 'node:perf_hooks';
@@ -36,6 +37,7 @@ export const SCENARIOS=Object.freeze({
  'carrier':{rows:()=>pair({redQ:5,blueQ:30,redHull:P,redExtra:{fighterFlights:{'centauri-sentri-v3-2e-sf':1}}}),operations:true,map:'outer',turns:8},
  'vorlon':{rows:()=>pair({redHull:L}),operations:true,turns:8},
  'shadow-cruiser':{rows:()=>pair({redQ:7,blueQ:11,redHull:SHADOW('cruiser'),redExtra:{fighterFlights:{[SHADOW_FIGHTER]:6}}}),operations:true,turns:3},
+ 'shadow-outpost':{rows:()=>pair({redQ:7,blueQ:11,redHull:outpostScenarioId(5000),blueHull:P,redExtra:{fighterFlights:{[SHADOW_FIGHTER]:24}}}),operations:true,turns:3},
  'shadow-carrier':{rows:()=>pair({redQ:7,blueQ:11,redHull:SHADOW('carrier'),blueHull:P,redExtra:{fighterFlights:{[SHADOW_FIGHTER]:24}}}),operations:true,turns:3},
  'shadow-dreadnought':{rows:()=>pair({redQ:7,blueQ:11,redHull:SHADOW('dreadnought'),blueHull:L,redExtra:{fighterFlights:{[SHADOW_FIGHTER]:12}}}),operations:true,turns:3},
  'shadow-battle-cruiser':{rows:()=>pair({redQ:7,blueQ:11,redHull:'shadow-battle-cruiser-v1-2e-wa',blueHull:P,redExtra:{fighterFlights:{[SHADOW_FIGHTER]:24}}}),operations:true,turns:3},
@@ -61,7 +63,8 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
  const maxTurns=turnLimit??scenario.turns;
  if(!Number.isInteger(maxTurns)||maxTurns<1||!Number.isInteger(actionLimit)||actionLimit<1||owners.some(id=>!['basic','passive'].includes(modes[id])))throw new RangeError('Invalid simulation limits or modes');
  const die=seededDie(seed),started=performance.now(),timings=[],sides=Object.fromEntries(owners.map(id=>[id,metrics()]));
- let s=createBattle(scenario.rows(),players,scenario.map??'standard',{operations:scenario.operations,combatFlow:'automatic',initialDie:die,scenario:{vorlonStartingChargePolicy:'full'}});
+ const rows=scenario.rows(),shadowOutpost=outpostScenarioFromRows(rows);
+ let s=createBattle(rows,players,scenario.map??'standard',{operations:scenario.operations,combatFlow:'automatic',initialDie:die,scenario:{vorlonStartingChargePolicy:'full',...(shadowOutpost?{shadowOutpost}:{})}});
  if(scenario.damage==='engine'){
   const ship=s.ships.find(x=>x.id==='r1'),h=hullProfile(trial(ship).libraryId),engine=h.scs.systems.find(x=>x.kind==='engine');
   trial(ship).condition.damage.tracks[engine.id].marked=Math.ceil(engine.boxes/2);

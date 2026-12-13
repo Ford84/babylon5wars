@@ -98,9 +98,12 @@
       "description": "Printed year; null for reviewed Ancient or Primordial source profiles with explicit service label"
     },
     "combatPoints": {
-      "type": "integer",
+      "type": [
+        "integer",
+        "null"
+      ],
       "minimum": 0,
-      "description": "Printed combat points or reviewed game valuation; zero requires a provisional unknown value or the exact Planet-Killer N/A source with user-directed zero points"
+      "description": "Printed combat points or reviewed game valuation; zero requires a provisional unknown value or the exact Planet-Killer N/A source with user-directed zero points; null only for the exact unpriced Shadow Regeneration Outpost scenario source"
     },
     "provisionalCombatPoints": {
       "type": "boolean",
@@ -174,6 +177,7 @@
     "pivotCost": {
       "type": [
         "array",
+        "integer",
         "null"
       ],
       "items": {
@@ -733,6 +737,14 @@
           "type": "integer",
           "minimum": 0,
           "description": "Total source cargo flyer damage boxes"
+        },
+        "damagePoints": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "structurePoints": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "required": [
@@ -1180,6 +1192,9 @@
         },
         "primordial": {
           "type": "boolean"
+        },
+        "regenerationOutpost": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -1275,7 +1290,6 @@
       "required": [
         "primaryOnly",
         "pilotId",
-        "phasingDriveId",
         "diffusers",
         "segments"
       ],

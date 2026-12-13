@@ -1,3 +1,4 @@
+import {isShadowOutpost,outpostPivot} from './shadow-outpost.mjs';
 import {activeWhirlpool,whirlpoolManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
 import {activeRapids,rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
 import {hasBioDrives,assignBioDirections,bioDirectionGroups} from './shadow-stage1.mjs';
@@ -31,6 +32,9 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const trial=privateState?.trial;
  if(!trial||!hullProfile(trial.libraryId))throw new RangeError('Not a Vorchan trial ship');
  const hull=movementHull(trial),ratings=hullThrusters(trial.libraryId);
+ if(trial.shadowTelepathControl?.turn===turn&&trial.shadowTelepathControl.straightLineOnly&&action?.type!=='advance')throw new RangeError('Vorlon telepath must maintain straight-line movement');
+ const psi=trial.condition?.damage?.shadowTelepathy;if(psi?.turn===turn&&psi.haltRotation&&/pivot|roll/.test(action?.type??''))throw new RangeError('Telepathic lock halts rolls and pivots');
+ if(isShadowOutpost(hull))return applyOutpostStage({ship,privateState,trial,action,turn});
  const bio=hasBioDrives(hull),requestedDirections=action?.bioDriveDirections??{};
  if(action&&Object.hasOwn(action,'bioDriveDirections')){if(!bio)throw new RangeError('Bio-Drive directions unavailable');action={...action};delete action.bioDriveDirections;}
  if(bio&&action?.type?.startsWith('extended-'))throw new RangeError('Shadow extended turn routing pending');
@@ -193,4 +197,20 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const checks=overthrustChecksForTurn(accounted.ledger,trial.thrusterDamageBoxes??{});
  const updatedTrial={...trial,movement:{turn,purchasedThrust:nextPurchase,powerSpent:bio?0:trial.powerAllocation?.turn===turn?trial.powerAllocation.thrustPower:nextPurchase*hull.engineEfficiency.power,...(bio?{bioDirections}:{}),state:next,engineThrustSpent,thrusterLedger:accounted.ledger,pendingOverthrustChecks:checks}};
  return {nextShip:{q:next.q,r:next.r,facing:next.facing,speed:next.speed},nextPrivateState:{...privateState,trial:updatedTrial},movement:next,spent:next.thrustSpent,engineThrustSpent,powerSpent:updatedTrial.movement.powerSpent};
+}
+
+function applyOutpostStage({ship,privateState,trial,action,turn}){
+ if(!action||action.type!=='outpost-pivot'||Object.keys(action).some(k=>!['type','direction','thrusters'].includes(k)))throw new RangeError('Outpost can only pivot in place');
+ const e=effectiveCondition(trial,turn),old=trial.movement?.turn===turn?trial.movement.state:newStagedMovement(ship);
+ if(old.q!==ship.q||old.r!==ship.r||old.facing!==ship.facing||old.speed!==ship.speed||old.remaining!==0||trial.tractorTowTargetLibraryId||trial.grappleAttached||trial.grappleMovement||trial.powerAllocation?.purchasedThrust)throw new RangeError('Outpost requires stationary movement state');
+ const ledger=trial.movement?.turn===turn&&trial.movement.thrusterLedger?trial.movement.thrusterLedger:createThrusterLedger(e.thrusterRatings);
+ const effective=Object.fromEntries(Object.entries(e.thrusterRatings).map(([id,n])=>[id,Math.max(0,n-(ledger[id]?.used??0))]));
+ const spent=trial.movement?.turn===turn?(trial.movement.engineThrustSpent??0):0;
+ const next=outpostPivot({state:old,turn,direction:action.direction,freeThrust:e.freeThrust,spent,allocation:action.thrusters,ratings:effective,operational:!e.shipDestroyed&&!e.powerOff&&!e.commandDisabled});
+ const cost=manoeuvreIncrementalEngineCost(action.thrusters,ledger,trial.condition.effects.thrusters??{});
+ if(spent+cost>e.freeThrust)throw new RangeError('Insufficient Bio-Drive thrust after critical losses');
+ const accounted=allocateThrusterThrust(ledger,action.thrusters,{availableThrust:e.freeThrust,alreadySpent:old.thrustSpent});
+ Object.assign(next,{thrustSpent:old.thrustSpent+5,started:true,pivotTurn:turn,version:old.version+1,history:[...old.history,{type:'outpost-pivot',direction:action.direction,cost,path:[]}]});
+ const movement={turn,purchasedThrust:0,powerSpent:0,state:next,engineThrustSpent:spent+cost,thrusterLedger:accounted.ledger,pendingOverthrustChecks:[]};
+ return {nextShip:{q:ship.q,r:ship.r,facing:next.facing,speed:0},nextPrivateState:{...privateState,trial:{...trial,movement}},movement:next,spent:next.thrustSpent,engineThrustSpent:movement.engineThrustSpent,powerSpent:0};
 }

@@ -17,10 +17,19 @@ export const THEIA_RENDER_PROFILE=Object.freeze({
 });
 // A camera-layer-specific pass is needed because Three's light collection
 // is camera-wide, not mesh-specific. Do not change cached GLB materials.
+// Captured Theia Prime F viewer settings, 2026-12-12. The source
+// default tone curve is approximated by the existing linear/clamp pass.
+export const BLACK_HOLE_RENDER_PROFILE=Object.freeze({
+ exposure:2,saturation:0.9757449757449758,brightness:0,contrast:0,
+ bloom:0.23284823284823286,bloomThreshold:0,bloomRadius:1,sharpen:0,
+ sunlight:0,sunDirection:Object.freeze([0,1,0]),sunColour:1,
+ environmentEnabled:false,lightsEnabled:false,temporalAA:true,filmic:false,chromaticAberration:0
+});
+export const BLACK_HOLE_RENDER_LAYER=27;
 export const EARTH_RENDER_LAYER=29;
 export const THEIA_RENDER_LAYER=28;
-const profiles=[{name:'earth',layer:EARTH_RENDER_LAYER,profile:EARTH_RENDER_PROFILE},{name:'theia',layer:THEIA_RENDER_LAYER,profile:THEIA_RENDER_PROFILE}];
-const PROFILE_MASK=(1<<EARTH_RENDER_LAYER)|(1<<THEIA_RENDER_LAYER);
+const profiles=[{name:'earth',layer:EARTH_RENDER_LAYER,profile:EARTH_RENDER_PROFILE},{name:'theia',layer:THEIA_RENDER_LAYER,profile:THEIA_RENDER_PROFILE},{name:'blackHole',layer:BLACK_HOLE_RENDER_LAYER,profile:BLACK_HOLE_RENDER_PROFILE}];
+const PROFILE_MASK=(1<<EARTH_RENDER_LAYER)|(1<<THEIA_RENDER_LAYER)|(1<<BLACK_HOLE_RENDER_LAYER);
 export function markPlanetRenderLayer(object,profile){const config=profiles.find(x=>x.name===profile);if(!config)throw Error('Unknown planet render profile');object.traverse(node=>node.layers.set(config.layer));}
 export function markEarthRenderLayer(object){markPlanetRenderLayer(object,'earth');}
 
