@@ -11,9 +11,10 @@ export const BROWSER_SUITES=Object.freeze({
  tactical:{server:'vite',cases:[c('jump-point-browser.mjs'),c('minbari-tactical-acceptance.mjs',['--regression-only']),c('small-craft-tactical-browser.mjs'),c('tactical-lod-browser.mjs')]},
  performance:{server:'vite',cases:[c('stage3-fleet-performance.mjs'),c('stage3-worker-performance.mjs')]},
  'planet-cracker':{server:'worker',cases:[c('planet-cracker-browser.mjs'),c('planet-cracker-browser.mjs',['--victory'],'planet-cracker-victory')]},
- ai:{server:'worker',cases:[c('ai-opponent-browser-smoke.mjs')]},
+ ai:{server:'worker',cases:[c('ai-opponent-browser-smoke.mjs'),c('ai-npc-browser-smoke.mjs')]},
  api:{server:'worker',cases:[c('solo-circle-browser-smoke.mjs'),c('lobby-preview-browser-smoke.mjs'),c('hyperspace-current-browser-smoke.mjs')]},
  'gpu-runtime':{server:'vite',cases:[c('gpu-runtime-browser.mjs')]},
  'fleet-comparison':{server:'vite',cases:[c('stage3-fleet-performance.mjs',['--compare'],'fleet-performance-comparison')]},
- 'animated-planets':{server:'vite',cases:[c('animated-planets-browser.mjs')]}
+ 'animated-planets':{server:'vite',cases:[c('animated-planets-browser.mjs'),c('tactical-graphics-browser.mjs')]},
+ 'battle-fullscreen':{server:'worker',cases:[c('battle-fullscreen-browser.mjs')]}
 });

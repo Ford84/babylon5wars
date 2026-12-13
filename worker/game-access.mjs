@@ -1,8 +1,11 @@
 import {blackHoleField,BLACK_HOLE_MAP} from '../shared/black-hole-battlefield.mjs';
-import {opponentBehaviour} from '../shared/opponent-behaviour.mjs';
+import {opponentBehaviour,aiParticipantPolicy,visibleAiName,OPPONENT_BEHAVIOURS} from '../shared/opponent-behaviour.mjs';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
 export async function member(db,g,u){return db.prepare('SELECT role FROM memberships WHERE game_id=? AND user_id=?').bind(g,u).first();}
-export async function memberships(db,g){return (await db.prepare("SELECT m.user_id,m.role,m.faction,m.initiative_rank,CASE WHEN m.role='passive' AND g.opponent_behaviour='basic' THEN 'Basic Combat AI' WHEN m.role='passive' THEN 'Passive Opponent' ELSE u.display_name END AS display_name FROM memberships m JOIN users u ON u.id=m.user_id JOIN games g ON g.id=m.game_id WHERE m.game_id=? ORDER BY CASE WHEN m.role='host' THEN 0 ELSE 1 END,m.initiative_rank,m.user_id").bind(g).all()).results;}
+export async function memberships(db,g){
+ const rows=(await db.prepare("SELECT m.user_id,m.role,m.faction,m.initiative_rank,u.display_name,g.opponent_behaviour AS legacy_policy FROM memberships m JOIN users u ON u.id=m.user_id JOIN games g ON g.id=m.game_id WHERE m.game_id=? ORDER BY CASE WHEN m.role='host' THEN 0 WHEN m.role='passive' THEN 2 ELSE 1 END,m.initiative_rank,m.user_id").bind(g).all()).results;
+ return rows.map(({legacy_policy,...m})=>{if(m.role!=='passive')return m;const behaviour=aiParticipantPolicy(m.user_id,g,legacy_policy);return {...m,opponentBehaviour:behaviour,display_name:m.user_id==='passive:'+g?OPPONENT_BEHAVIOURS[behaviour]:visibleAiName(m.display_name,m.user_id,behaviour)};});
+}
 export async function completedOrders(db,g){return (await db.prepare('SELECT player_id,payload_json,submitted_at FROM orders WHERE game_id=? AND turn=? AND phase_id=? ORDER BY submitted_at,player_id').bind(g.id,g.turn,g.phase_id).all()).results;}
 // The database retains the original size IDs. Expose the combined logical
 // preset to the API and simulator, preserving existing battle snapshots.

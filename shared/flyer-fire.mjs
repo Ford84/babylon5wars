@@ -31,7 +31,7 @@ export function combatFlyerTargeting(flyer,target,{gun,turn,defenderDirection=nu
  check(def,'Missing verified target defence');
  const range=hexDistance(a,b),arc=checkMountArc({shooter:a,target:b,arc:arcs[gun],sameHexPrevious,collateralSupported:true}),shield=shieldForAttack({attacker:a,target:b,turn,range,selectedId:selectedShieldId});
  const advanced=defenceState(target,turn),jammer=jammerAgainst(a,b,turn);
- const interceptorWeb=interceptorWebForAttack({attacker:a,target:b,turn,sameHexPrevious});
+ const interceptorWeb=interceptorWebForAttack({attacker:a,target:b,turn,sameHexPrevious,weapon:profile.weapon});
  const loan=individualFighterLoans({attacker:flyer,target,defence:direction?def[direction]:null,turn,context:ewContext}).loanedDefensiveEW??0;
  const p=flyerAttackPreview(adapt(flyer,turn),target,{gun,turn,range,baseDefence:direction?def[direction]+phaseDefenceModifier(target,turn):0,otherModifier:havocLockOn(target,turn,jammerState(jammer)==='none')+chaffPenalty(flyer,turn),arcVerified:true,arcAllows:arc.allowed,lineOfSight:lineOfSight({shooter:a,target:b,blockingHexes}).clear,intercept,jammer,shieldModifier:sensorBypasses(a,b)?0:-(shield?.strength??0),interceptorWeb,targetJinking:target.kind==='fighter-flight'&&range>0?(target.jinking??0):0});
  const weapon={...profile.weapon,guns:profile.weapon.guns??1,linked:profile.weapon.linked===true,interceptable:true};

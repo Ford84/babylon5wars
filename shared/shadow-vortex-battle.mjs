@@ -1,3 +1,4 @@
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {DEFAULT_MAP_ENVIRONMENT} from './map-environment.mjs';
 // Dedicated Vortex Disruptor route. Compendium PDF p86 / Cruiser SCS.
 // Core Compendium base 20 is the default; an explicit scenario may use the printed 24.
@@ -31,7 +32,7 @@ export function vortexDisruptorOptions(s,u){
  return mounts(u).flatMap(m=>{
   const t=trialOf(u);if((t.condition.damage.tracks[m.id]?.marked??0)>=m.damageBoxes)return [];
   const r=weaponReadiness({trial:t,mountId:m.id,turn:s.turn,mode:'Special'});if(!r.ready)return [];
-  return points.filter(p=>checkMountArc({shooter:u,target:p,arc:m.arc}).allowed&&lineOfSight({shooter:u,target:p,units:s.ships}).clear).map(p=>({mountId:m.id,pointId:p.id,label:p.label,range:hexDistance(u,p),targetNumber:base(s)-hexDistance(u,p)}));
+  return points.filter(p=>npcAttackAllowed(s,u.owner_id,p.owner_id??p.ownerId??s.ships.find(x=>x.id===p.shipId)?.owner_id)&&checkMountArc({shooter:u,target:p,arc:m.arc}).allowed&&lineOfSight({shooter:u,target:p,units:s.ships}).clear).map(p=>({mountId:m.id,pointId:p.id,label:p.label,range:hexDistance(u,p),targetNumber:base(s)-hexDistance(u,p)}));
  });
 }
 export function validateVortexOrders(s,u,requested=[],ordinary=[]){

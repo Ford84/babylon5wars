@@ -1,3 +1,4 @@
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {fighterShieldStrength} from './fighter-advanced-defences.mjs';
 import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
 // Compendium, PDF pp74–75. Pause actual small-craft movement, not ship movement.
@@ -19,7 +20,7 @@ const slots=x=>x.kind==='fighter-flight'?fighterFlightStatus(x).activeSlots:['cr
 export function queuePulsarAttack(s,target,{hullFor=hullProfile}={}){
  if(s.phase!=='movement'||!target||target.status!=='deployed'||s.pulsarPending||!['fighter-flight','shuttle','combat-flyer'].includes(target.kind))return false;
  for(const source of s.ships){
-  if(source.withdrawn||source.owner_id===target.owner_id)continue;
+  if(source.withdrawn||source.owner_id===target.owner_id||!npcAttackAllowed(s,source.owner_id,target.owner_id))continue;
   const t=trial(source),h=hullFor(t.libraryId),mounts=h.weaponMounts.filter(m=>activeWeaponBehaviourRoute('automatic-proximity-defence',m.weaponId,'ship'));
   if(!mounts.length)continue;
   const c=effectiveCondition(t,s.turn);

@@ -46,3 +46,70 @@ test('black hole generation validates strength, reserved ids and complete covera
  const other={id:'dust',type:'dust',hexes:[{q:3,r:4}]};assert.deepEqual(battlefieldSettings('black-hole','standard',[other]).terrainHazards[0],other);
  assert.deepEqual(battlefieldSettings('normal-space','standard',[other]).terrainHazards,[other]);
 });
+
+import {TERRAIN_LABELS,terrainFeatureRules} from '../shared/terrain-editor.mjs';
+import {readFileSync} from 'node:fs';
+test('every selectable terrain feature has an implemented gameplay rules summary',()=>{
+ for(const type of [...Object.keys(TERRAIN_LABELS),'individual-asteroid']){
+  const zone=newTerrainZone(type,[]);
+  const rules=terrainFeatureRules(zone);
+  assert.ok(rules.length>=2,type);assert.ok(rules.every(x=>typeof x==='string'&&x.length>20),type);
+  assert.doesNotMatch(rules.join(' '),/No gameplay rules summary/);
+ }
+ assert.deepEqual(terrainFeatureRules(null),[]);
+});
+test('rules distinguish visual-only zones, gas giants, black holes and individual asteroid placement',()=>{
+ const n=newTerrainZone('nebula',[]),p=newTerrainZone('planet',[]),g=newTerrainZone('gravity',[]);
+ assert.match(terrainFeatureRules(n).join(' '),/visual only/);
+ assert.match(terrainFeatureRules(n,'nebula').join(' '),/already applies/);
+ assert.match(terrainFeatureRules(p).join(' '),/surface hexes block line of sight/);
+ assert.match(terrainFeatureRules({...p,modelId:'planet-gas-giant'}).join(' '),/no solid surface/);
+ assert.match(terrainFeatureRules(newTerrainZone('black-hole',[])).join(' '),/no crew survival roll/);
+ assert.match(terrainFeatureRules(newTerrainZone('individual-asteroid',[])).join(' '),/rotation is visual only/);
+ assert.doesNotMatch(terrainFeatureRules(g).join(' '),/physical source hex destroys/);
+ assert.match(terrainFeatureRules({...g,source:{q:3,r:4},physicalSource:true}).join(' '),/physical source hex destroys/);
+});
+test('selected terrain rules precede the placement controls inside the feature fieldset',()=>{
+ const source=readFileSync(new URL('../src/TerrainHazardSetup.jsx',import.meta.url),'utf8');
+ const box=source.indexOf('{zone&&<fieldset><legend>'),rules=source.indexOf('className="terrain-feature-rules"',box);
+ assert.ok(box>=0&&rules>box);
+ assert.ok(rules<source.indexOf('Planetary Appearance',box));
+ assert.ok(rules<source.indexOf('Placement Tool',box));
+ assert.match(source.slice(rules,source.indexOf('Planetary Appearance',box)),/terrainFeatureRules\(zone,type\)/);
+});
+
+import {CONTINENTAL_DISTANCES,placeContinentalPlanet,continentalPlacement,isPlanetAtmosphere,terrainModelPlan,sameFootprint} from '../shared/terrain-models.mjs';
+import {solidTerrainAt,terrainBlockingHexes} from '../shared/terrain-physical.mjs';
+test('three continental distances generate matching surface and atmospheric footprints on every board and edge',()=>{
+ for(const [preset,map] of Object.entries(MAP_PRESETS))for(const edge of ['top','bottom','left','right']){
+  const base={...newTerrainZone('planet',[],map),boardEdge:edge},counts=[],geometries=[];
+  for(const planetDistance of Object.keys(CONTINENTAL_DISTANCES)){
+   const p=placeContinentalPlanet(map,base,{planetDistance}),hazards=battlefieldSettings('normal-space',preset,[p]).terrainHazards,air=hazards.find(isPlanetAtmosphere),geometry=continentalPlacement(map,p),plan=terrainModelPlan(map,hazards).planets[0];
+   assert.ok(air?.hexes.length,preset+' '+edge+' '+planetDistance);assert.equal(air.bodyId,p.id);assert.equal(air.thickness,1);
+   assert.deepEqual(validateMapHazards(preset,hazards),hazards);
+   assert.equal(plan.radius,geometry.radius);assert.equal(plan.atmosphereRadius,geometry.atmosphereRadius);
+   assert.equal(geometry.atmosphere.length,air.hexes.length);
+   assert.equal(terrainBlockingHexes({terrainHazards:hazards}).length,p.hexes.length);
+   assert.ok(air.hexes.every(c=>!solidTerrainAt({terrainHazards:hazards},c)));
+   if(planetDistance==='close'){assert.ok(p.hexes.length>0);assert.equal(solidTerrainAt({terrainHazards:hazards},p.hexes[0]).id,p.id);}
+   else assert.equal(p.hexes.length,0);
+   counts.push(air.hexes.length);geometries.push([plan.radius,plan.atmosphereRadius]);
+  }
+  assert.ok(counts[0]<counts[1]&&counts[1]<counts[2],preset+' '+edge+' '+counts);
+  assert.deepEqual(geometries[0],geometries[1]);assert.deepEqual(geometries[1],geometries[2]);
+ }
+});
+test('generated atmosphere cannot be forged, is recomputed on resize or distance change and is absent when the planet is removed',()=>{
+ const p=placeContinentalPlanet(MAP_PRESETS.standard,newTerrainZone('planet',[]),{planetDistance:'distant'});
+ const saved=battlefieldSettings('normal-space','standard',[p]).terrainHazards,air=saved.find(isPlanetAtmosphere);
+ assert.throws(()=>validateMapHazards('standard',[p]),/Atmosphere must match/);
+ assert.throws(()=>validateMapHazards('standard',[p,{...air,thickness:2}]),/Atmosphere must match/);
+ assert.throws(()=>battlefieldSettings('normal-space','standard',saved),/reserved/);
+ const updated=battlefieldSettings('normal-space','outer-rect',[{...p,planetDistance:'close',boardEdge:'top'}]).terrainHazards;
+ assert.ok(updated[0].hexes.length);assert.ok(updated.find(isPlanetAtmosphere).hexes.every(x=>boardContains(MAP_PRESETS['outer-rect'],x)));
+ assert.deepEqual(battlefieldSettings('normal-space','standard',[]).terrainHazards,[]);
+ const legacy=newTerrainZone('planet',[]),oldAir={id:'old-air',type:'atmosphere',bodyId:legacy.id,thickness:2,hexes:[{q:2,r:8}]};
+ assert.deepEqual(battlefieldSettings('normal-space','standard',[legacy,oldAir]).terrainHazards,[legacy,oldAir]);
+ const converted=battlefieldSettings('normal-space','standard',[{...legacy,planetDistance:'distant'},oldAir]).terrainHazards;
+ assert.equal(converted.filter(h=>h.type==='atmosphere').length,1);assert.ok(converted.some(isPlanetAtmosphere));
+});

@@ -11,9 +11,9 @@ import {shadowTargetProfile} from '../shared/shadow-special-scenarios.mjs';
 const players=['red','blue'].map(user_id=>({user_id,role:'player'})),type='centauri-sentri-v3-2e-sf';
 const cfg={agreed:true,telepaths:[],pilots:[{unitId:'r1',compatible:true,nativeShadowCPU:false,rating:2}],fighterTelepaths:[{carrierId:'b1',flightType:type,flightNumber:1,slot:2,kind:'ordinary',rating:8,location:'cockpit'}]};
 function make(c=cfg){const rows=SCENARIOS['shadow-carrier'].rows();rows[1].private_state.trial.fighterFlights={[type]:1};return createBattle(rows,players,'standard',{operations:true,combatFlow:'automatic',initialDie:seededDie(57),scenario:{shadowTelepathyScenario:c}});}
-test('Dreadnought and Primordial Dreadnought use Double Cruiser, Carrier unchanged',()=>{
- const url='/models/ships/shadow-double-cruiser.glb.gz';for(const id of ['shadow-dreadnought-v2-2e-sf','shadow-dreadnought-v2-2e-sf-primordial']){assert.equal(hullModel(id).url,url);assert.equal(hullAssets(id).modelUrl,url);assert.equal(tacticalHullModel({public_state:{libraryId:id}}).url,url);assert.equal(hullModel(id).mapSize,32.8125);assert.ok(SHOWCASE_MODELS.some(x=>x.id===id&&x.url===url));}
- assert.equal(hullModel('shadow-carrier-v2-2e-sf').url,'/models/ships/shadow-cruiser.glb.gz');
+test('Dreadnoughts use Double Cruiser, Carriers use the enlarged Cruiser mesh',()=>{
+ const url='/models/ships/shadow-cruiser.glb.gz';for(const id of ['shadow-dreadnought-v2-2e-sf','shadow-dreadnought-v2-2e-sf-primordial']){assert.equal(hullModel(id).url,url);assert.equal(hullModel(id).assembly.length,2);assert.equal(hullAssets(id).modelUrl,url);assert.equal(tacticalHullModel({public_state:{libraryId:id}}).url,url);assert.equal(hullModel(id).mapSize,17.5);assert.equal(hullModel(id).previewSize,35);assert.ok(SHOWCASE_MODELS.some(x=>x.id===id&&x.url===url));}
+ for(const id of ['shadow-carrier-v2-2e-sf','shadow-carrier-v2-2e-sf-primordial']){const m=hullModel(id);assert.equal(m.url,'/models/ships/shadow-cruiser.glb.gz');assert.equal(m.mapSize,21.875);assert.equal(m.previewSize,43.75);}
 });
 test('purchased fighter telepath stays with airframe through partial launch, preserves hidden identity, locks and loses lock on damage',()=>{
  const s=make(),f=s.fighterFlights.find(x=>x.carrierId==='b1'&&x.flightType===type),carrier=s.ships.find(x=>x.id==='b1'),id=f.fighters.find(x=>x.slot===2).shadowTelepathId;
