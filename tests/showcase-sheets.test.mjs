@@ -46,7 +46,8 @@ test('registered Lias has its own live sheet and Lessara keeps its own SCS',()=>
 
 test('only Shadows have sheetless public entries; stored non-Shadow placeholder models stay off the list',()=>{
  const pending=SHOWCASE_MODELS.filter(m=>!showcaseSheet(m));
- assert.ok(pending.length>0);
+ // All previously sheetless Shadow models can now be superseded by registered hulls.
+ // The independent prepared-model inventory below remains the exact expected list.
  assert.ok(pending.every(m=>m.faction==='Shadows'&&m.sheetPending));
  assert.deepEqual(pending.map(m=>m.id).sort(),modelImports.models.filter(m=>m.faction==='Shadows'&&!preparedModelSuperseded(m)&&!Object.values(FIGHTER_MODELS).some(f=>f.id===m.id&&f.url===m.url)).map(m=>m.id).sort());
  for(const m of PREPARED_SHIP_MODELS.filter(m=>m.faction!=='Shadows')){
@@ -74,7 +75,8 @@ test('Shadow capital variants use the same registered mesh but retain separate s
  const prepared=PREPARED_SHIP_MODELS.find(m=>m.id==='shadow-cruiser');assert.ok(prepared);assert.equal(preparedModelSuperseded(prepared),true);assert.ok(!SHOWCASE_MODELS.some(m=>m.id==='shadow-cruiser'));
  const ids=['cruiser','carrier','dreadnought'].map(n=>'shadow-'+n+'-v2-2e-sf');
  for(const id of ids){const entries=SHOWCASE_MODELS.filter(m=>m.id===id);assert.equal(entries.length,1,id);const [m]=entries;assert.equal(m.url,prepared.url,id);assert.equal(m.format,'glb-gzip',id);assert.ok(!m.sheetPending,id);const sheet=showcaseSheet(m);assert.equal(sheet.id,id);assert.equal(sheet.url,'/images/'+id+'-v1-schematic.svg');assert.ok(existsSync(new URL('../public'+sheet.url,import.meta.url)));}
- for(const id of ['shadow-double-cruiser']){const m=SHOWCASE_MODELS.find(m=>m.id===id);assert.ok(m?.sheetPending,id);assert.equal(showcaseSheet(m),null);}
+ const double=PREPARED_SHIP_MODELS.find(m=>m.id==='shadow-double-cruiser');assert.ok(double);assert.equal(preparedModelSuperseded(double),true);assert.ok(!SHOWCASE_MODELS.some(m=>m.id===double.id));
+ const dreadnought=SHOWCASE_MODELS.find(m=>m.id==='shadow-dreadnought-v2-2e-sf');assert.deepEqual(dreadnought.assembly,double.assembly);assert.equal(dreadnought.assembly.length,2);
 });
 
 test('native Battle Cruiser replaces prepared showcase model with its reviewed sheet',()=>{const model=SHOWCASE_MODELS.find(m=>m.id==='shadow-battle-cruiser-v1-2e-wa');assert.ok(model);assert.ok(!model.sheetPending);assert.equal(showcaseSheet(model).id,'shadow-battle-cruiser-v1-2e-wa');assert.ok(!SHOWCASE_MODELS.some(m=>m.id==='shadow-battle-cruiser'));});
