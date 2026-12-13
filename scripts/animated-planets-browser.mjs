@@ -53,6 +53,7 @@ try{
  const surface='/models/terrain/high/earth_surface_8k.glb',atmosphere='/models/terrain/high/earth_atmosphere_8k.glb';
  await page.waitForFunction(({surface,atmosphere})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainUltraPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===surface&&a.layers?.includes(atmosphere));},{surface,atmosphere},{timeout:120000});
  assert.ok(requests.includes(surface)&&requests.includes(atmosphere));
+ for(const name of ['bump-8k.jpg','inner-alpha.png','outer-alpha.png'])assert.ok(requests.includes('/models/terrain/earth-materials/'+name),'Earth requests '+name);
  assert.equal((await data()).terrainPlanetFallbacks,'0');assert.equal((await data()).terrainModelsUnavailable,'0');
  assert.equal((await data()).earthFinalRender,'true');
  await page.screenshot({path:dir+'/earth-8k.png',timeout:120000});
@@ -65,6 +66,7 @@ try{
    stage=id+' '+q;await quality.selectOption(q);const expected=planetModelChoices(PLANET_MODELS[id],q)[0];
    await page.waitForFunction(expected=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===expected);},expected.url,{timeout:120000});
    const state=await data();assert.equal(state.terrainPlanetFallbacks,'0');assert.equal(state.earthFinalRender,String(id==='planet-continental'));assert.equal(state.theiaFinalRender,String(id==='planet-frozen'));assert.ok(requests.includes(expected.url));
+   if(id==='planet-continental')assert.ok(requests.includes('/models/terrain/earth-materials/bump-'+expected.resolution+'k.jpg'),'Earth tier requests its bump texture');
    await page.screenshot({path:dir+'/'+id+'-'+q+'.png',timeout:120000});
   }
  }
@@ -199,6 +201,7 @@ try{
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
+ await page.waitForFunction(()=>window.earthTextureCacheSize()===0,null,{timeout:120000});
  assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors.filter(x=>/Shader Error|VALIDATE_STATUS|FRAMEBUFFER_INCOMPLETE|GL_INVALID_OPERATION/i.test(x)),[]);
  await writeFile(dir+'/results.json',JSON.stringify({results,isolation,pair,tacticalPreferenceTestedSeparately:true,fallback:true,cacheReleased:true},null,2));
  console.log('PASS all six high-resolution animated planets, all asset tiers, standard fallback, and cleanup');

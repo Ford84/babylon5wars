@@ -12,9 +12,33 @@ function source(){
  root.animations=[new THREE.AnimationClip('Spin',2,[new THREE.NumberKeyframeTrack('planet.rotation[y]',[0,2],[0,Math.PI*2])])];
  return root;
 }
+// The legacy fixtures supply geometry and clips, not a GLB material set.
+ // Equip synthetic Earth assets with the same material roles and exercise the
+ // real reconstruction using an injected texture loader. Keep source() generic.
+function earthFixtureAsset(source,model){
+ const root=source.clone(true);root.animations=source.animations;
+ const mesh=root.getObjectByName('cloud')??root.getObjectByName('planet');
+ if(!mesh?.isMesh)return root;
+ const atmospherePart=model.url.includes('earth_atmosphere_8k'),surfacePart=model.url.includes('earth_surface_8k');
+ function make(name){const material=new THREE.MeshPhysicalMaterial();material.name=name;material.map=new THREE.Texture();if(name==='Planet')material.roughnessMap=new THREE.Texture();return material;}
+ mesh.material=make(atmospherePart?'Planet.001':'Planet');
+ if(!surfacePart){
+  for(const [name,scale] of [['Atmosphere.002',1.08],['Atmosphere_Inner_Glow.007',1.04],...(!atmospherePart?[['Planet.001',1.013]]:[])]){
+   const shell=new THREE.Mesh(mesh.geometry,make(name));shell.name=name;shell.scale.setScalar(scale);root.add(shell);
+  }
+ }
+ // Supply the solid surface name used by the real centred Earth asset,
+ // without renaming the animated planet node or changing its bounds.
+ if(!atmospherePart){const tag=new THREE.Group();tag.name='Object_4';const parent=mesh.parent;parent.add(tag);tag.add(mesh);}
+ return root;
+}
 function fixture(acquire,graphics=null,{initialTime=0}={}){
+ const acquireFixture=model=>{
+  const lease=acquire(model);
+  return model.url.includes('/earth_')&&model.url.endsWith('.glb')?{ready:lease.ready.then(s=>earthFixtureAsset(s,model)),release:()=>lease.release()}:lease;
+ };
  const scene=new THREE.Scene(),host={dataset:{}},frames=new Map();let sequence=0,renders=0,now=initialTime,shown=true;
- const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire,graphics,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
+ const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire:acquireFixture,earthTextureLoader:{async loadAsync(){return new THREE.Texture();}},graphics,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
  return {scene,host,frames,layer,show(value){shown=value;},step(time){now=time;const tasks=[...frames.values()];frames.clear();for(const task of tasks)task(time);},renders:()=>renders};
 }
 test('planet clones animate independently; centring wrapper does not overwrite animated content transforms',()=>{
@@ -308,7 +332,8 @@ test('linked atmosphere uses existing planet assets, preserves rotation, and cle
  const f=fixture(()=>({ready:Promise.resolve(source()),release(){}})),body=newTerrainZone('planet',[],MAP_PRESETS.standard),zone={id:'atmo',type:'atmosphere',bodyId:body.id,hexes:[...boardHexes(MAP_PRESETS.standard)],thickness:1};
  f.layer.update([body,zone]);await settle();
  assert.equal(f.host.dataset.terrainAtmospherePlanets,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
- const [fit]=JSON.parse(f.host.dataset.terrainAtmosphereEnvelopes);assert.equal(fit.mode,'full');assert.equal(fit.fallback,true);assert.ok(fit.atmosphereRadius>fit.radius);
+ const [fit]=JSON.parse(f.host.dataset.terrainAtmosphereEnvelopes);assert.equal(fit.mode,'full');assert.equal(fit.fallback,false);assert.ok(fit.shells>=2);assert.ok(fit.atmosphereRadius>fit.radius);
+ const globe=f.scene.getObjectByName('planet'),shell=f.scene.getObjectByName('Atmosphere.002');assert.ok(Math.abs(shell.getWorldScale(new THREE.Vector3()).x/globe.getWorldScale(new THREE.Vector3()).x-1.08)<1e-6,'Earth visual shell is not enlarged to rules radius');
  f.layer.update([body]);await settle();assert.equal(f.host.dataset.terrainAtmospherePlanets,'0');assert.deepEqual(JSON.parse(f.host.dataset.terrainAtmosphereEnvelopes),[]);
  f.layer.dispose();assert.equal(f.frames.size,0);
 });
