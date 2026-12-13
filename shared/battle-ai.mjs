@@ -1,3 +1,4 @@
+import {npcHostile,npcRelationship} from './battle-ai-scenario.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {survivingFighter} from './fighter-support.mjs';
 import {darkMatterViewUnit} from './dark-matter-battle.mjs';
@@ -10,13 +11,17 @@ import {advanceHex,movementHeading} from './movement-rules.mjs';
 export const AI_LIMITS=Object.freeze({actionsPerCompletion:500,candidatesPerDecision:64,searchDepth:3});
 export const TARGET_SWITCH_MARGIN=8;
 export function aiObservation(state,actorId,ship,actionType){
- const visible=[],friendlyPositions=[];
+ const visible=[],friendlyPositions=[],diplomacy=state.scenario?.npcScenario,nonHostilePositions=[];
  const revealedEW=['ew_disruption','jump_formation','movement','collision_resolution','weapon_movement','close_combat_ew','enormous_ew','combat_pivot','fighter_orders','fire_commit','fire_resolution'].includes(state.phase);
  for(const raw of state.ships){
   if(raw.owner_id===actorId){friendlyPositions.push({id:raw.id,q:raw.q,r:raw.r,libraryId:raw.public_state?.libraryId,withdrawn:!!raw.withdrawn,destroyed:!!effectiveCondition(raw.private_state.trial,state.turn).shipDestroyed});continue;}
   const unit=darkMatterViewUnit(state,actorId,raw);
   if(!unit)continue;
-  if(unit.contactOnly){visible.push({id:unit.id,q:unit.q,r:unit.r,contactOnly:true,contactType:unit.contactType,contactAge:unit.contactAge,contactCurrent:unit.contactCurrent});continue;}
+  if(unit.contactOnly){if(diplomacy&&!npcHostile(diplomacy,actorId,raw.owner_id))continue;visible.push({id:unit.id,q:unit.q,r:unit.r,contactOnly:true,contactType:unit.contactType,contactAge:unit.contactAge,contactCurrent:unit.contactCurrent});continue;}
+  if(diplomacy&&!npcHostile(diplomacy,actorId,unit.owner_id)){
+   const position={id:unit.id,q:unit.q,r:unit.r,libraryId:unit.public_state?.libraryId,withdrawn:!!unit.withdrawn,destroyed:!!unit.destroyed||!!unit.public_state?.condition?.shipDestroyed||!!(unit.private_state?.trial&&effectiveCondition(unit.private_state.trial,state.turn).shipDestroyed)};
+   friendlyPositions.push(position);nonHostilePositions.push({...position,ownerId:unit.owner_id,relationship:npcRelationship(diplomacy,actorId,unit.owner_id)});continue;
+  }
   const t=unit.private_state?.trial,condition=t?effectiveCondition(t,state.turn):null,hull=hullProfile(unit.public_state?.libraryId);
   const mounts=hull?.weaponMounts??[],destroyed=new Set(condition?.destroyedSystems??[]);
   // These are public ship-condition facts, not power orders or readiness.
@@ -36,12 +41,12 @@ export function aiObservation(state,actorId,ship,actionType){
   const d=fighterFlightData(u.flightType);
   if(!u.fighters.some(x=>survivingFighter(x,d)))continue;
   const view={id:u.id,kind:'fighter-flight',flightType:u.flightType,owner_id:u.owner_id,status:'deployed',q:u.q,r:u.r,facing:u.facing,speed:u.speed??0,vorlonPetalsOpen:u.vorlonPetalsOpen===true,jinking:u.jinking??0,flightCriticals:structuredClone(u.flightCriticals??{}),fighters:u.fighters.map(({slot,damage,destroyed,droppedOut,pilot})=>({slot,damage,destroyed,droppedOut,pilot}))};
-  (u.owner_id===actorId?friendlyFighters:fighters).push(view);
+  if(u.owner_id===actorId)friendlyFighters.push(view);else if(!diplomacy||npcHostile(diplomacy,actorId,u.owner_id))fighters.push(view);
  }
  const ownShip=ship?.owner_id===actorId?structuredClone(ship):null;
  if(ownShip)ownShip.sameHexPrevious=Object.fromEntries(visible.filter(e=>!e.contactOnly&&state.approaches?.[ownShip.id]?.[e.id]).map(e=>[e.id,structuredClone(state.approaches[ownShip.id][e.id])]));
  const previousTargetId=ownShip?state.aiTargets?.[ownShip.id]??null:null;
- return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId};
+ return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId,...(diplomacy?{nonHostilePositions}: {})};
 }
 function eligibleTarget(o,e){return e&&e.ownerId&&e.ownerId!==o.actorId&&!e.contactOnly&&!e.withdrawn&&!e.destroyed&&Number.isInteger(e.q)&&Number.isInteger(e.r)&&typeof e.id==='string';}
 function projectedDistance(ship,enemy){
