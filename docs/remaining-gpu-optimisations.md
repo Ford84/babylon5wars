@@ -51,3 +51,7 @@ The single-source correction initially used asteroid-10 (1,472 triangles). It no
 ### Validated dedicated meteor revision
 
 Run 49162931797 on 1e3388a passed all 321 scoped regression tests, all nine integrated benchmark cases, tactical and animated terrain acceptance, native desktop checks and consolidated gate. Median draw calls were 419→108 (24 ships), 809→186 (48 ships), and 501→170 (mixed High); mixed triangle submissions fell from 3,483,650 to 3,230,738. The 360 High meteors shared scene 0 in two spatial batches with no proxies. Software-renderer update latency fell from 12.26 to 11.68 seconds in that mixed workload; not a physical GPU timing. Reconcile main's subsequent Earth calibration, texture capability and diagnostics changes without undoing optimisation or reducing coverage. Fresh combined CI remains mandatory.
+
+### Particle follow-up
+
+After #364, visual feedback showed translucent terrain hexes washing out rocks below the board plane. The board is rendered as a lowered underlay, and normal meteor swarms use asset-free depth-tested particles, retaining the density/footprint and spatial activity controls. The benchmark compares against the same historical variants/proxy path; particle counts and absence of the GLB request are asserted. The 80-triangle model remains a historical asset. Final CI and visual review pending.

@@ -66,7 +66,7 @@ export function correctEarthAtmosphere(object){
  return [...clones.values()];
 }
 
-export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_RENDER_PROFILE,earthLightOrigin=null}={}){
+export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_RENDER_PROFILE,underlayScene=null,earthLightOrigin=null}={}){
  const p=earthProfile;
  const renderProfiles=profiles.map(config=>config.name==='earth'?{...config,profile:p}:config);
  // Tactical Earth receives a fixed battlefield-centred point key, with
@@ -170,8 +170,8 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
  function render(enabled){
   if(disposed)return;
   const active=renderProfiles.filter(config=>typeof enabled==='boolean'?enabled&&config.name==='earth':enabled?.[config.name]);
-  if(!active.length){releaseTarget();renderer.render(scene,camera);return;}
-  ensureTarget();
+  if(!active.length){releaseTarget();if(!underlayScene){renderer.render(scene,camera);return;}}
+  else ensureTarget();
   const mask=camera.layers.mask,autoClear=renderer.autoClear,autoReset=renderer.info.autoReset;
   const oldTarget=renderer.getRenderTarget(),oldAlpha=renderer.getClearAlpha();
   renderer.getClearColor(clearColour);
@@ -180,6 +180,10 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
    // Render each profile in isolation into one reusable target, compositing
    // depth into the battlefield framebuffer before ordinary map objects.
    renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);renderer.clear(true,true,true);
+   // The grid and translucent zone fills are an underlay, not objects
+   // that can tint or occlude a rock, hull or celestial surface. Keep
+   // the true depth buffer for all battlefield objects and planet passes.
+   if(underlayScene){renderer.render(underlayScene,camera);renderer.clearDepth();}
    camera.getWorldQuaternion(viewRotation);
    for(const config of active){
     const q=config.profile;
