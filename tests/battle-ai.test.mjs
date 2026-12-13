@@ -75,3 +75,46 @@ test('lobby accepts basic only for solo battles and persists its selection with 
  const dated=await post({mode:'solo-test',opponentBehaviour:'basic',battleYear:2258});assert.equal(dated.status,201);assert.equal((await dated.json()).battleYear,2258);assert.match(batches[2][0].sql,/battle_year/);assert.deepEqual(batches[2][0].args.slice(-2),['basic',2258]);
  assert.equal((await post({mode:'solo-test',battleYear:0})).status,400);assert.equal(batches.length,3);
 });
+
+import {validateNpcScenario,npcRelationship,npcHostile,advanceNpcObjectives} from '../shared/battle-ai-scenario.mjs';
+const npcMembers=[{user_id:'p1',role:'host'},{user_id:'p2',role:'player'},{user_id:'escort',role:'passive'},{user_id:'raider',role:'passive'}];
+const npcShips=[{id:'convoy',owner_id:'p1',q:3,r:10},{id:'guard',owner_id:'escort',q:3,r:11},{id:'escapee',owner_id:'raider',q:6,r:7}];
+const npcDraft=()=>({agreed:true,relationships:[{a:'escort',b:'p1',relation:'allied'},{a:'p2',b:'escort',relation:'neutral'}],objectives:[{id:'protect-convoy',ownerId:'escort',type:'protect',shipId:'convoy',untilTurn:3},{id:'escort-convoy',ownerId:'escort',type:'escort',shipId:'convoy',escortId:'guard',destination:{q:5,r:10}},{id:'escape-raiders',ownerId:'raider',type:'escape',shipId:'escapee',destination:{q:6,r:9}}]});
+test('NPC scenario relationships are symmetric, non-transitive and hostile by default',()=>{
+ const scenario=validateNpcScenario(npcDraft(),npcMembers,npcShips,'standard');
+ assert.equal(npcRelationship(scenario,'p1','escort'),'allied');
+ assert.equal(npcRelationship(scenario,'escort','p1'),'allied');
+ assert.equal(npcRelationship(scenario,'escort','p2'),'neutral');
+ assert.equal(npcRelationship(scenario,'p1','p2'),'hostile');
+ assert.equal(npcRelationship(scenario,'escort','escort'),'own');
+ assert.equal(npcHostile(scenario,'raider','escort'),true);
+ assert.equal(npcHostile(scenario,'p1','escort'),false);
+ assert.equal(npcHostile(null,'p1','escort'),true);
+ assert.equal(validateNpcScenario(undefined,npcMembers,npcShips,'standard'),null);
+});
+test('NPC scenario rejects duplicate pairs, unknown owners, forged objectives and invalid destinations',()=>{
+ const validate=x=>validateNpcScenario(x,npcMembers,npcShips,'standard');
+ let d=npcDraft();d.relationships.push({a:'p1',b:'escort',relation:'hostile'});assert.throws(()=>validate(d),/Duplicate/);
+ d=npcDraft();d.relationships[0].a='intruder';assert.throws(()=>validate(d),/relationship/);
+ d=npcDraft();d.relationships[0].relation='neutral';assert.throws(()=>validate(d),/allied/);
+ d=npcDraft();d.objectives[0].ownerId='p1';assert.throws(()=>validate(d),/owner/);
+ d=npcDraft();d.objectives[1].escortId='convoy';assert.throws(()=>validate(d),/distinct/);
+ d=npcDraft();d.objectives[2].destination.q=-1;assert.throws(()=>validate(d),/destination/);
+ d=npcDraft();d.agreed=false;assert.throws(()=>validate(d),/agreed/);
+ d=npcDraft();d.objectives[0].untilTurn=0;assert.throws(()=>validate(d),/deadline/);
+});
+test('NPC objectives evaluate completed turns, escort proximity, arrival and irreversible outcomes',()=>{
+ const scenario=validateNpcScenario(npcDraft(),npcMembers,npcShips,'standard');
+ const result=(units,completedTurn,previous=[])=>advanceNpcObjectives(scenario,{units,completedTurn},previous);
+ const pending=result(npcShips,2);assert.deepEqual(pending.map(x=>x.status),['pending','pending','pending']);
+ const arrival=[{...npcShips[0],q:5,r:10},{...npcShips[1],q:5,r:11},{...npcShips[2],q:6,r:9}];
+ assert.deepEqual(result([{...arrival[0]},npcShips[1],arrival[2]],2).map(x=>x.status),['pending','pending','achieved']);
+ const achieved=result(arrival,3,pending);assert.deepEqual(achieved.map(x=>x.status),['achieved','achieved','achieved']);
+ assert.deepEqual(result(arrival.map(u=>({...u,destroyed:true})),4,achieved),achieved);
+ const lost=result([{...npcShips[0],public_state:{condition:{shipDestroyed:true}}},npcShips[1],{...npcShips[2],withdrawn:true}],3);
+ assert.deepEqual(lost.map(x=>x.status),['failed','failed','failed']);
+ assert.deepEqual(result(npcShips,4,lost),lost);
+ assert.deepEqual(result(npcShips.slice(1),3).map(x=>x.status),['pending','pending','pending']);
+ const captured=result([{...npcShips[0],owner_id:'raider'},...npcShips.slice(1)],3);
+ assert.deepEqual(captured.map(x=>x.status),['failed','failed','pending']);
+});
