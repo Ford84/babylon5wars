@@ -10,6 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BUILTIN_SHIP_CATALOG,getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {validateFleet} from '../shared/fleet-setup.mjs';
+import {asturiasTestYear} from '../shared/asturias-deployment.mjs';
 import {createBattle,executeBattle,battleView,requiredActors} from '../shared/automated-battle.mjs';
 import {runPassiveActions} from '../shared/battle-passive.mjs';
 import {activeShuttles,activeFighterFlights,shuttleCombatUnit} from '../shared/vorchan-operations.mjs';
@@ -72,7 +73,7 @@ for(const h of acceptanceHulls)test((h.chameleonSensors?'Complete private automa
  const opponent=playable.find(x=>x.name==='Primus Battlecruiser')??playable.find(x=>x.id.startsWith('centauri-primus-v')&&!x.uniqueVessel)??playable.find(x=>!x.uniqueVessel&&x.id!==h.id);
  assert.ok(opponent&&!opponent.uniqueVessel);
  const requested=[
-  {ownerId:'p1',catalogId:h.id,q:14,r:13,facing:0,speed:0,fighterFlights:{},...(isOrbitalSatellite(h)?{satelliteControl:'planetary'}:{})},
+  {ownerId:'p1',catalogId:h.id,q:14,r:13,facing:0,speed:0,fighterFlights:{},...(asturiasTestYear(h.id)!==undefined?{asturiasScenarioYear:asturiasTestYear(h.id)}:{}),...(isOrbitalSatellite(h)?{satelliteControl:'planetary'}:{})},
   {ownerId:'p2',catalogId:opponent.id,q:17,r:10,facing:0,speed:1,fighterFlights:{}}
  ];
  const staged=!h.selectable||!h.automaticCombatReady;
@@ -80,7 +81,7 @@ for(const h of acceptanceHulls)test((h.chameleonSensors?'Complete private automa
  const entries=staged?requested:validateFleet(requested,players,'standard','free');
  const rows=entries.map((e,i)=>{
   const hull=getBuiltinShip(e.catalogId);
-  return {id:i?'enemy':'subject',owner_id:e.ownerId,label:hull.name,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:e.fighterFlights,...(e.satelliteControl?{satelliteControl:e.satelliteControl}:{}),...(e.combatFlyers!=null?{combatFlyers:e.combatFlyers}:{})}}};
+  return {id:i?'enemy':'subject',owner_id:e.ownerId,label:hull.name,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:e.fighterFlights,...(e.satelliteControl?{satelliteControl:e.satelliteControl}:{}),...(e.asturiasScenarioYear!==undefined?{asturiasScenarioYear:e.asturiasScenarioYear}:{}),...(e.combatFlyers!=null?{combatFlyers:e.combatFlyers}:{})}}};
  });
  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
  const phases=new Set(),events=new Set();let steps=0,shots=0,assaultShots=0,missileShots=0;

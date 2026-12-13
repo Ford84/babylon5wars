@@ -11,7 +11,8 @@ import {applyWeaponCriticalEffects} from '../shared/vorchan-criticals.mjs';
 const cases=[
  ['imperial-laser','Laser','Raking',5,4,4,8,3,[3,2,-5],null],
  ['heavy-particle-beam','Particle','Standard',2,1,2,6,1,[4,3,2],-2],
- ['light-particle-cannon','Particle','Raking',2,2,2,8,1,[4,2,0],-2]
+ // Phase 9F independent rereading of Cestus, Dux and Liuli power diamonds: 5, not the earlier 2.
+ ['light-particle-cannon','Particle','Raking',5,2,2,8,1,[4,2,0],-2]
 ];
 for(const [id,type,mode,power,turns,count,bonus,step,fc,intercept] of cases)test(id+' printed card and executable shared mechanics',()=>{
  const w=weaponRecord(id),d={count,sides:10,bonus,perHex:0};
