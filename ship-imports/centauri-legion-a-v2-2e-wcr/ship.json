@@ -1,0 +1,865 @@
+{
+  "schemaVersion": 2,
+  "id": "centauri-legion-a-v2-2e-wcr",
+  "name": "Legion-A Orbital Satellite",
+  "faction": "Centauri Republic",
+  "class": "osat",
+  "dataRevision": 1,
+  "source": {
+    "publication": "Wars of the Centauri Republic",
+    "revision": "Version 2: 2E/WCR",
+    "archiveMember": "Wars of the Centauri Republic/centauri legion orbital satellites.pdf",
+    "page": 1,
+    "sha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+    "classification": "official-aog"
+  },
+  "serviceYear": 1966,
+  "combatPoints": 175,
+  "rammingFactor": 30,
+  "jumpDelay": null,
+  "initiativeBonus": 12,
+  "extraPower": 0,
+  "sensorStrength": 6,
+  "engineEfficiency": {
+    "power": 1,
+    "thrust": 1
+  },
+  "accelerationCost": 0,
+  "pivotCost": null,
+  "rollCost": null,
+  "turnCost": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "turnDelay": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "defence": {
+    "forward": 10,
+    "aft": 10,
+    "port": 10,
+    "starboard": 10
+  },
+  "shuttles": 0,
+  "hangarRate": 0,
+  "hangar": {
+    "fighters": 0,
+    "shuttles": 0
+  },
+  "fighterComplement": [],
+  "weapons": [
+    {
+      "id": "light-particle-beam",
+      "mounts": 2
+    },
+    {
+      "id": "tactical-laser",
+      "mounts": 2
+    }
+  ],
+  "weaponMounts": [
+    {
+      "id": "weapon_1",
+      "mountNumber": 1,
+      "weaponId": "tactical-laser",
+      "section": "primary",
+      "armour": 3,
+      "damageBoxes": 5,
+      "arc": {
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Legion-A Orbital Satellite original WCR Version 2: 2E/WCR p1; Compendium PDF p127; Kitchen Sink \u00a79.8 pp171\u2013172; filled path 53; raw bearings [270.5305, 89.4695]"
+      }
+    },
+    {
+      "id": "weapon_2",
+      "mountNumber": 2,
+      "weaponId": "tactical-laser",
+      "section": "primary",
+      "armour": 3,
+      "damageBoxes": 5,
+      "arc": {
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Legion-A Orbital Satellite original WCR Version 2: 2E/WCR p1; Compendium PDF p127; Kitchen Sink \u00a79.8 pp171\u2013172; filled path 62; raw bearings [270.5305, 89.4695]"
+      }
+    },
+    {
+      "id": "weapon_3",
+      "mountNumber": 3,
+      "weaponId": "light-particle-beam",
+      "section": "primary",
+      "armour": 2,
+      "damageBoxes": 2,
+      "arc": {
+        "start": 180,
+        "end": 0,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Legion-A Orbital Satellite original WCR Version 2: 2E/WCR p1; Compendium PDF p127; Kitchen Sink \u00a79.8 pp171\u2013172; filled path 603; raw bearings [180.1222, 359.436]"
+      }
+    },
+    {
+      "id": "weapon_4",
+      "mountNumber": 4,
+      "weaponId": "light-particle-beam",
+      "section": "primary",
+      "armour": 2,
+      "damageBoxes": 2,
+      "arc": {
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180,
+        "verified": true,
+        "source": "Legion-A Orbital Satellite original WCR Version 2: 2E/WCR p1; Compendium PDF p127; Kitchen Sink \u00a79.8 pp171\u2013172; filled path 612; raw bearings [179.8778, 0.564]"
+      }
+    }
+  ],
+  "hitCharts": {
+    "primary": [
+      [
+        1,
+        9,
+        "primary_structure"
+      ],
+      [
+        10,
+        11,
+        "thruster"
+      ],
+      [
+        12,
+        14,
+        "laser"
+      ],
+      [
+        15,
+        16,
+        "light_particle_beam"
+      ],
+      [
+        17,
+        18,
+        "sensors"
+      ],
+      [
+        19,
+        20,
+        "reactor"
+      ]
+    ]
+  },
+  "hitLocationOverrides": {
+    "primary": {
+      "primary_structure": [
+        "primary_structure"
+      ],
+      "thruster": [
+        "pivot_thruster"
+      ],
+      "laser": [
+        "weapon_1",
+        "weapon_2"
+      ],
+      "light_particle_beam": [
+        "weapon_3",
+        "weapon_4"
+      ],
+      "sensors": [
+        "sensors"
+      ],
+      "reactor": [
+        "reactor"
+      ]
+    }
+  },
+  "scs": {
+    "sections": [
+      "primary"
+    ],
+    "systems": [
+      {
+        "id": "primary_structure",
+        "kind": "structure",
+        "section": "primary",
+        "armour": 4,
+        "verified": true,
+        "boxes": 24,
+        "rows": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "damageBoxes": [
+          {
+            "id": "primary_structure:1",
+            "rect": [
+              291.875,
+              481.0,
+              298.625,
+              487.75
+            ]
+          },
+          {
+            "id": "primary_structure:2",
+            "rect": [
+              298.625,
+              481.0,
+              305.375,
+              487.75
+            ]
+          },
+          {
+            "id": "primary_structure:3",
+            "rect": [
+              305.375,
+              481.0,
+              312.125,
+              487.75
+            ]
+          },
+          {
+            "id": "primary_structure:4",
+            "rect": [
+              312.125,
+              481.0,
+              318.875,
+              487.75
+            ]
+          },
+          {
+            "id": "primary_structure:5",
+            "rect": [
+              291.875,
+              487.75,
+              298.625,
+              494.5
+            ]
+          },
+          {
+            "id": "primary_structure:6",
+            "rect": [
+              298.625,
+              487.75,
+              305.375,
+              494.5
+            ]
+          },
+          {
+            "id": "primary_structure:7",
+            "rect": [
+              305.375,
+              487.75,
+              312.125,
+              494.5
+            ]
+          },
+          {
+            "id": "primary_structure:8",
+            "rect": [
+              312.125,
+              487.75,
+              318.875,
+              494.5
+            ]
+          },
+          {
+            "id": "primary_structure:9",
+            "rect": [
+              291.875,
+              494.5,
+              298.625,
+              501.25
+            ]
+          },
+          {
+            "id": "primary_structure:10",
+            "rect": [
+              298.625,
+              494.5,
+              305.375,
+              501.25
+            ]
+          },
+          {
+            "id": "primary_structure:11",
+            "rect": [
+              305.375,
+              494.5,
+              312.125,
+              501.25
+            ]
+          },
+          {
+            "id": "primary_structure:12",
+            "rect": [
+              312.125,
+              494.5,
+              318.875,
+              501.25
+            ]
+          },
+          {
+            "id": "primary_structure:13",
+            "rect": [
+              291.875,
+              501.25,
+              298.625,
+              508.0
+            ]
+          },
+          {
+            "id": "primary_structure:14",
+            "rect": [
+              298.625,
+              501.25,
+              305.375,
+              508.0
+            ]
+          },
+          {
+            "id": "primary_structure:15",
+            "rect": [
+              305.375,
+              501.25,
+              312.125,
+              508.0
+            ]
+          },
+          {
+            "id": "primary_structure:16",
+            "rect": [
+              312.125,
+              501.25,
+              318.875,
+              508.0
+            ]
+          },
+          {
+            "id": "primary_structure:17",
+            "rect": [
+              291.875,
+              508.0,
+              298.625,
+              514.75
+            ]
+          },
+          {
+            "id": "primary_structure:18",
+            "rect": [
+              298.625,
+              508.0,
+              305.375,
+              514.75
+            ]
+          },
+          {
+            "id": "primary_structure:19",
+            "rect": [
+              305.375,
+              508.0,
+              312.125,
+              514.75
+            ]
+          },
+          {
+            "id": "primary_structure:20",
+            "rect": [
+              312.125,
+              508.0,
+              318.875,
+              514.75
+            ]
+          },
+          {
+            "id": "primary_structure:21",
+            "rect": [
+              291.875,
+              514.75,
+              298.625,
+              521.5
+            ]
+          },
+          {
+            "id": "primary_structure:22",
+            "rect": [
+              298.625,
+              514.75,
+              305.375,
+              521.5
+            ]
+          },
+          {
+            "id": "primary_structure:23",
+            "rect": [
+              305.375,
+              514.75,
+              312.125,
+              521.5
+            ]
+          },
+          {
+            "id": "primary_structure:24",
+            "rect": [
+              312.125,
+              514.75,
+              318.875,
+              521.5
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sensors",
+        "kind": "sensor",
+        "section": "primary",
+        "armour": 4,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "sensors:1",
+            "rect": [
+              248.3525,
+              498.75,
+              255.1025,
+              505.5
+            ]
+          },
+          {
+            "id": "sensors:2",
+            "rect": [
+              255.1025,
+              498.75,
+              261.8525,
+              505.5
+            ]
+          },
+          {
+            "id": "sensors:3",
+            "rect": [
+              261.8525,
+              498.75,
+              268.6025,
+              505.5
+            ]
+          },
+          {
+            "id": "sensors:4",
+            "rect": [
+              248.3525,
+              505.5,
+              255.1025,
+              512.25
+            ]
+          },
+          {
+            "id": "sensors:5",
+            "rect": [
+              255.1025,
+              505.5,
+              261.8525,
+              512.25
+            ]
+          },
+          {
+            "id": "sensors:6",
+            "rect": [
+              261.8525,
+              505.5,
+              268.6025,
+              512.25
+            ]
+          }
+        ],
+        "iconValue": 6,
+        "sensorStrength": 6,
+        "powerRequired": 3
+      },
+      {
+        "id": "reactor",
+        "kind": "reactor",
+        "section": "primary",
+        "armour": 4,
+        "verified": true,
+        "boxes": 6,
+        "rows": [
+          3,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "reactor:1",
+            "rect": [
+              338.4775,
+              496.25,
+              345.2275,
+              503.0
+            ]
+          },
+          {
+            "id": "reactor:2",
+            "rect": [
+              345.2275,
+              496.25,
+              351.9775,
+              503.0
+            ]
+          },
+          {
+            "id": "reactor:3",
+            "rect": [
+              351.9775,
+              496.25,
+              358.7275,
+              503.0
+            ]
+          },
+          {
+            "id": "reactor:4",
+            "rect": [
+              338.4775,
+              503.0,
+              345.2275,
+              509.75
+            ]
+          },
+          {
+            "id": "reactor:5",
+            "rect": [
+              345.2275,
+              503.0,
+              351.9775,
+              509.75
+            ]
+          },
+          {
+            "id": "reactor:6",
+            "rect": [
+              351.9775,
+              503.0,
+              358.7275,
+              509.75
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pivot_thruster",
+        "kind": "thruster",
+        "section": "primary",
+        "armour": 3,
+        "verified": true,
+        "boxes": 4,
+        "rows": [
+          1,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "pivot_thruster:1",
+            "rect": [
+              302.103,
+              563.25,
+              308.853,
+              570.0
+            ]
+          },
+          {
+            "id": "pivot_thruster:2",
+            "rect": [
+              295.353,
+              570.0,
+              302.103,
+              576.75
+            ]
+          },
+          {
+            "id": "pivot_thruster:3",
+            "rect": [
+              302.103,
+              570.0,
+              308.853,
+              576.75
+            ]
+          },
+          {
+            "id": "pivot_thruster:4",
+            "rect": [
+              308.853,
+              570.0,
+              315.603,
+              576.75
+            ]
+          }
+        ]
+      },
+      {
+        "id": "weapon_1",
+        "kind": "weapon",
+        "section": "primary",
+        "armour": 3,
+        "verified": true,
+        "boxes": 5,
+        "rows": [
+          2,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "weapon_1:1",
+            "rect": [
+              251.0629,
+              439.333,
+              257.8129,
+              446.082
+            ]
+          },
+          {
+            "id": "weapon_1:2",
+            "rect": [
+              257.8129,
+              439.333,
+              264.5629,
+              446.082
+            ]
+          },
+          {
+            "id": "weapon_1:3",
+            "rect": [
+              247.5629,
+              446.082,
+              254.3129,
+              452.832
+            ]
+          },
+          {
+            "id": "weapon_1:4",
+            "rect": [
+              254.3129,
+              446.082,
+              261.0629,
+              452.832
+            ]
+          },
+          {
+            "id": "weapon_1:5",
+            "rect": [
+              261.0629,
+              446.082,
+              267.8129,
+              452.832
+            ]
+          }
+        ],
+        "weaponCardId": "tactical-laser",
+        "mountNumber": 1
+      },
+      {
+        "id": "weapon_2",
+        "kind": "weapon",
+        "section": "primary",
+        "armour": 3,
+        "verified": true,
+        "boxes": 5,
+        "rows": [
+          2,
+          3
+        ],
+        "damageBoxes": [
+          {
+            "id": "weapon_2:1",
+            "rect": [
+              347.0629,
+              439.333,
+              353.8129,
+              446.082
+            ]
+          },
+          {
+            "id": "weapon_2:2",
+            "rect": [
+              353.8129,
+              439.333,
+              360.5629,
+              446.082
+            ]
+          },
+          {
+            "id": "weapon_2:3",
+            "rect": [
+              343.5629,
+              446.082,
+              350.3129,
+              452.832
+            ]
+          },
+          {
+            "id": "weapon_2:4",
+            "rect": [
+              350.3129,
+              446.082,
+              357.0629,
+              452.832
+            ]
+          },
+          {
+            "id": "weapon_2:5",
+            "rect": [
+              357.0629,
+              446.082,
+              363.8129,
+              452.832
+            ]
+          }
+        ],
+        "weaponCardId": "tactical-laser",
+        "mountNumber": 2
+      },
+      {
+        "id": "weapon_3",
+        "kind": "weapon",
+        "section": "primary",
+        "armour": 2,
+        "verified": true,
+        "boxes": 2,
+        "rows": [
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "weapon_3:1",
+            "rect": [
+              255.6074,
+              559.9375,
+              262.3574,
+              566.6875
+            ]
+          },
+          {
+            "id": "weapon_3:2",
+            "rect": [
+              262.3574,
+              559.9375,
+              269.1074,
+              566.6875
+            ]
+          }
+        ],
+        "weaponCardId": "light-particle-beam",
+        "mountNumber": 3
+      },
+      {
+        "id": "weapon_4",
+        "kind": "weapon",
+        "section": "primary",
+        "armour": 2,
+        "verified": true,
+        "boxes": 2,
+        "rows": [
+          2
+        ],
+        "damageBoxes": [
+          {
+            "id": "weapon_4:1",
+            "rect": [
+              342.2324,
+              559.9375,
+              348.9824,
+              566.6875
+            ]
+          },
+          {
+            "id": "weapon_4:2",
+            "rect": [
+              348.9824,
+              559.9375,
+              355.7324,
+              566.6875
+            ]
+          }
+        ],
+        "weaponCardId": "light-particle-beam",
+        "mountNumber": 4
+      }
+    ]
+  },
+  "damageDiagram": {
+    "status": "source-vector-partition-reviewed",
+    "verifiedIndividualBoxes": true,
+    "verifiedArmour": true,
+    "totalBoxes": 54,
+    "sourceSha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73"
+  },
+  "sourceMechanics": [
+    {
+      "id": "stationary-platform",
+      "kind": "mechanic",
+      "description": "Printed movement and engine efficiency N/A; zero movement and 1:1 engine ratio are non-operative schema adapters.",
+      "sourceReference": "Legion-A Orbital Satellite original WCR Version 2: 2E/WCR p1; Compendium PDF p127; Kitchen Sink \u00a79.8 pp171\u2013172",
+      "printedData": {
+        "adapterOnly": true,
+        "engineEfficiency": null,
+        "initiativeBonus": 12
+      }
+    },
+    {
+      "id": "osat-pivot",
+      "kind": "mechanic",
+      "description": "Pivot without thrust; more than half damage restricts to one facing per turn.",
+      "sourceReference": "Legion-A Orbital Satellite original WCR Version 2: 2E/WCR p1; Compendium PDF p127; Kitchen Sink \u00a79.8 pp171\u2013172",
+      "printedData": {
+        "pivotSystem": "pivot_thruster",
+        "thrustRating": null,
+        "boxes": 4
+      }
+    },
+    {
+      "id": "osat-control",
+      "kind": "mechanic",
+      "description": "No C&C on the source; unmanned satellite using shared planetary/open-space command.",
+      "sourceReference": "Legion-A Orbital Satellite original WCR Version 2: 2E/WCR p1; Compendium PDF p127; Kitchen Sink \u00a79.8 pp171\u2013172"
+    }
+  ],
+  "scsImage": "/images/centauri-legion-a-v2-2e-wcr-v1-schematic.svg",
+  "modelDeferred": true,
+  "selectable": false,
+  "automaticCombatReady": false,
+  "specialNotes": [
+    "Source printed stationary movement N/A; schema adapters only.",
+    "No C&C: unmanned. One unit per record; printed (4) represents two copies of each variant, not a mandatory four-unit purchase."
+  ],
+  "unmanned": true
+}

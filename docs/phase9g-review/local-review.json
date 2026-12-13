@@ -1,0 +1,408 @@
+[
+  {
+    "id": "centauri-daverous-v2-2e-wcr",
+    "sourceSha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+    "hullCells": 476,
+    "allCells": 512,
+    "mounts": 14,
+    "rotatedCells": 0,
+    "artwork": {
+      "sourceSha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+      "liveSha256": "68d0cdd3ec8de6e468b01a7504452d6189f522c668f61e75847fc55d25b4b0aa",
+      "staticSha256": "3c5cd87c6985e566114032fb8fd0d06ef95fa55280072ef1a6ed9e73b1bbf8b7",
+      "outline": {
+        "fontOutlines": {
+          "Engravers Gothic BT": {
+            "file": "EngraversGothic BT Regular.ttf",
+            "postscript": "EngraversGothicBT-Regular",
+            "sha256": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed"
+          },
+          "City": {
+            "file": "city-medium.ttf",
+            "postscript": "CityMedium",
+            "sha256": "ed9e68c25817904a5a05b5418d6575c12aab99b2feb0c01fe0d0fc8e4c1bfea5"
+          },
+          "Omni Black": {
+            "file": "OmniBlackRegular.ttf",
+            "postscript": "OmniBlack",
+            "sha256": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49"
+          },
+          "Badloc ICG": {
+            "file": "Badloc ICG.ttf",
+            "postscript": "BadlocICG",
+            "sha256": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07"
+          }
+        },
+        "outlinedGlyphs": 1188
+      },
+      "review": "pending-render"
+    },
+    "fontChecks": [
+      {
+        "family": "\"Engravers Gothic BT\"",
+        "sample": "6",
+        "bbox": 6.015625,
+        "platform": [
+          {
+            "familyName": "EngraversGothic BT",
+            "postScriptName": "EngraversGothicBT-Regular",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ]
+      },
+      {
+        "family": "City",
+        "sample": "SECTION ",
+        "bbox": 36.79100036621094,
+        "platform": [
+          {
+            "familyName": "City",
+            "postScriptName": "CityMedium",
+            "isCustomFont": true,
+            "glyphCount": 8
+          }
+        ]
+      },
+      {
+        "family": "\"Badloc ICG\"",
+        "sample": "Centauri Daverous Civilian Base",
+        "bbox": 232.52593994140625,
+        "platform": [
+          {
+            "familyName": "Badloc ICG",
+            "postScriptName": "BadlocICG",
+            "isCustomFont": true,
+            "glyphCount": 31
+          }
+        ]
+      },
+      {
+        "family": "\"Omni Black\"",
+        "sample": "FORWARD",
+        "bbox": 67.40875244140625,
+        "platform": [
+          {
+            "familyName": "Omni Black",
+            "postScriptName": "OmniBlack",
+            "isCustomFont": true,
+            "glyphCount": 7
+          }
+        ]
+      }
+    ],
+    "borderSamplesPerCell": 12,
+    "missingBorderSamplesLive": 0,
+    "missingBorderSamplesStatic": 0,
+    "registration": "local canonical import passed"
+  },
+  {
+    "id": "centauri-legion-a-v2-2e-wcr",
+    "sourceSha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+    "hullCells": 54,
+    "allCells": 54,
+    "mounts": 4,
+    "rotatedCells": 0,
+    "artwork": {
+      "sourceSha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+      "liveSha256": "0093ead7346b86ffee3928cfc021d87b77ea50089adba9e72339a885f8124594",
+      "staticSha256": "9da8649d3a26faa7d2393fd08f5bd15a03f96dea49bf149dd485938e6865e766",
+      "outline": {
+        "fontOutlines": {
+          "Badloc ICG": {
+            "file": "Badloc ICG.ttf",
+            "postscript": "BadlocICG",
+            "sha256": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07"
+          },
+          "City": {
+            "file": "city-medium.ttf",
+            "postscript": "CityMedium",
+            "sha256": "ed9e68c25817904a5a05b5418d6575c12aab99b2feb0c01fe0d0fc8e4c1bfea5"
+          },
+          "Engravers Gothic BT": {
+            "file": "EngraversGothic BT Regular.ttf",
+            "postscript": "EngraversGothicBT-Regular",
+            "sha256": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed"
+          },
+          "Omni Black": {
+            "file": "OmniBlackRegular.ttf",
+            "postscript": "OmniBlack",
+            "sha256": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49"
+          }
+        },
+        "outlinedGlyphs": 2241
+      },
+      "review": "pending-render"
+    },
+    "fontChecks": [
+      {
+        "family": "City",
+        "sample": "PRIMARY HITS",
+        "bbox": 58.10449981689453,
+        "platform": [
+          {
+            "familyName": "City",
+            "postScriptName": "CityMedium",
+            "isCustomFont": true,
+            "glyphCount": 12
+          }
+        ]
+      },
+      {
+        "family": "\"Badloc ICG\"",
+        "sample": "Name:  ______________  Counter:   ____________",
+        "bbox": 166.25570678710938,
+        "platform": [
+          {
+            "familyName": "Badloc ICG",
+            "postScriptName": "BadlocICG",
+            "isCustomFont": true,
+            "glyphCount": 46
+          }
+        ]
+      },
+      {
+        "family": "\"Engravers Gothic BT\"",
+        "sample": "LEGION-A",
+        "bbox": 52.18701171875,
+        "platform": [
+          {
+            "familyName": "EngraversGothic BT",
+            "postScriptName": "EngraversGothicBT-Regular",
+            "isCustomFont": true,
+            "glyphCount": 8
+          }
+        ]
+      },
+      {
+        "family": "\"Omni Black\"",
+        "sample": "1",
+        "bbox": 7.671875,
+        "platform": [
+          {
+            "familyName": "Omni Black",
+            "postScriptName": "OmniBlack",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ]
+      }
+    ],
+    "borderSamplesPerCell": 12,
+    "missingBorderSamplesLive": 0,
+    "missingBorderSamplesStatic": 0,
+    "registration": "local canonical import passed"
+  },
+  {
+    "id": "centauri-legion-b-v2-2e-wcr",
+    "sourceSha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+    "hullCells": 52,
+    "allCells": 52,
+    "mounts": 3,
+    "rotatedCells": 0,
+    "artwork": {
+      "sourceSha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+      "liveSha256": "959563a75bdd96f7854a7988156495824eeeaac7095b90a960d03c4b4f0b40c8",
+      "staticSha256": "2bc72c9a6b00359e8cbfc37fa746322dfb6e8f5865ab7a64f642df3951714834",
+      "outline": {
+        "fontOutlines": {
+          "Badloc ICG": {
+            "file": "Badloc ICG.ttf",
+            "postscript": "BadlocICG",
+            "sha256": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07"
+          },
+          "City": {
+            "file": "city-medium.ttf",
+            "postscript": "CityMedium",
+            "sha256": "ed9e68c25817904a5a05b5418d6575c12aab99b2feb0c01fe0d0fc8e4c1bfea5"
+          },
+          "Engravers Gothic BT": {
+            "file": "EngraversGothic BT Regular.ttf",
+            "postscript": "EngraversGothicBT-Regular",
+            "sha256": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed"
+          },
+          "Omni Black": {
+            "file": "OmniBlackRegular.ttf",
+            "postscript": "OmniBlack",
+            "sha256": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49"
+          }
+        },
+        "outlinedGlyphs": 2249
+      },
+      "review": "pending-render"
+    },
+    "fontChecks": [
+      {
+        "family": "City",
+        "sample": "PRIMARY HITS",
+        "bbox": 58.10449981689453,
+        "platform": [
+          {
+            "familyName": "City",
+            "postScriptName": "CityMedium",
+            "isCustomFont": true,
+            "glyphCount": 12
+          }
+        ]
+      },
+      {
+        "family": "\"Badloc ICG\"",
+        "sample": "Name:  ______________  Counter:   ____________",
+        "bbox": 166.25570678710938,
+        "platform": [
+          {
+            "familyName": "Badloc ICG",
+            "postScriptName": "BadlocICG",
+            "isCustomFont": true,
+            "glyphCount": 46
+          }
+        ]
+      },
+      {
+        "family": "\"Engravers Gothic BT\"",
+        "sample": "LEGION-A",
+        "bbox": 52.18701171875,
+        "platform": [
+          {
+            "familyName": "EngraversGothic BT",
+            "postScriptName": "EngraversGothicBT-Regular",
+            "isCustomFont": true,
+            "glyphCount": 8
+          }
+        ]
+      },
+      {
+        "family": "\"Omni Black\"",
+        "sample": "1",
+        "bbox": 7.671875,
+        "platform": [
+          {
+            "familyName": "Omni Black",
+            "postScriptName": "OmniBlack",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ]
+      }
+    ],
+    "borderSamplesPerCell": 12,
+    "missingBorderSamplesLive": 0,
+    "missingBorderSamplesStatic": 0,
+    "registration": "local canonical import passed"
+  },
+  {
+    "id": "centauri-worthus-v2-2e-wcr",
+    "sourceSha256": "052dabfa284e97a0bb05dd2223101162da8f09fe8175e5a037ac90534c4f060c",
+    "hullCells": 750,
+    "allCells": 786,
+    "mounts": 28,
+    "rotatedCells": 72,
+    "artwork": {
+      "sourceSha256": "052dabfa284e97a0bb05dd2223101162da8f09fe8175e5a037ac90534c4f060c",
+      "liveSha256": "a875b9244c54c7872c97439477a799a2364413ccc499bdca4c6e5139101a1015",
+      "staticSha256": "cb573e6ae29b2f0d19d9160f4d97b6343f1e59c7b6c2c6b2d867e8f91e974b06",
+      "outline": {
+        "fontOutlines": {
+          "City": {
+            "file": "city-medium.ttf",
+            "postscript": "CityMedium",
+            "sha256": "ed9e68c25817904a5a05b5418d6575c12aab99b2feb0c01fe0d0fc8e4c1bfea5"
+          },
+          "Engravers Gothic BT": {
+            "file": "EngraversGothic BT Regular.ttf",
+            "postscript": "EngraversGothicBT-Regular",
+            "sha256": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed"
+          },
+          "Omni Black": {
+            "file": "OmniBlackRegular.ttf",
+            "postscript": "OmniBlack",
+            "sha256": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49"
+          },
+          "Badloc ICG": {
+            "file": "Badloc ICG.ttf",
+            "postscript": "BadlocICG",
+            "sha256": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07"
+          },
+          "City Medium Italic": {
+            "file": "City MediumItalic.ttf",
+            "postscript": "CityMediumItalic",
+            "sha256": "adecef9d2e9bc066effe93ce605ef720b74511ebe485b231c2682b9922ecb45a"
+          }
+        },
+        "outlinedGlyphs": 1663
+      },
+      "review": "pending-render"
+    },
+    "fontChecks": [
+      {
+        "family": "\"Engravers Gothic BT\"",
+        "sample": "1",
+        "bbox": 6.015625,
+        "platform": [
+          {
+            "familyName": "EngraversGothic BT",
+            "postScriptName": "EngraversGothicBT-Regular",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ]
+      },
+      {
+        "family": "\"Badloc ICG\"",
+        "sample": "Centauri Worthus Starbase",
+        "bbox": 205.16998291015625,
+        "platform": [
+          {
+            "familyName": "Badloc ICG",
+            "postScriptName": "BadlocICG",
+            "isCustomFont": true,
+            "glyphCount": 25
+          }
+        ]
+      },
+      {
+        "family": "City",
+        "sample": "MANEUVERING",
+        "bbox": 79.62591552734375,
+        "platform": [
+          {
+            "familyName": "City",
+            "postScriptName": "CityMedium",
+            "isCustomFont": true,
+            "glyphCount": 11
+          }
+        ]
+      },
+      {
+        "family": "\"Omni Black\"",
+        "sample": "FORWARD",
+        "bbox": 67.40875244140625,
+        "platform": [
+          {
+            "familyName": "Omni Black",
+            "postScriptName": "OmniBlack",
+            "isCustomFont": true,
+            "glyphCount": 7
+          }
+        ]
+      },
+      {
+        "family": "\"City Medium Italic\"",
+        "sample": "Note: This unit has only four",
+        "bbox": 76.271240234375,
+        "platform": [
+          {
+            "familyName": "City",
+            "postScriptName": "CityMediumItalic",
+            "isCustomFont": true,
+            "glyphCount": 29
+          }
+        ]
+      }
+    ],
+    "borderSamplesPerCell": 12,
+    "missingBorderSamplesLive": 0,
+    "missingBorderSamplesStatic": 0,
+    "registration": "disabled, shared section mechanics pending"
+  }
+]
