@@ -505,3 +505,8 @@ Showdowns-5 v1 sources; Kitchen Sink §§10.14.1–10.14.5 pp200–201; Compendi
 
 ### Shadow Stage 9 — source geometry and bounded adapters
 Ships of the Fleet, Shadow Regeneration Outpost v2:2E/SF p1; Compendium base Structure and Shadow Fighter Bomb, Kitchen Sink §§9.4.3, 10.18.14–14.1. 70 normal + 7 megaboxes =140 structure points; one linked fighter loss costs exactly one damage point. Four separate six-fighter hangars share the purchased essence/structure pool, independent 180° arcs and 10-hex range. Five-thrust stationary 60° pivot once per turn retained as staged interpretation. No phasing or new regeneration rule. N/A requires explicit scenario valuation; draft remains unselectable pending artwork/import and scenario acceptance. tests/shadow-outpost.test.mjs.
+
+
+## Centauri Phase 9H — specialist warfare foundation (not registered)
+
+Kitchen Sink §§9.6.3, 9.9.5–9.9.7 (PDF pp164–175), Compendium Minesweepers/Mine Detection: detection allocation, signatures, contact visibility, general and specific lock-ons, and mine damage in `shared/specialist-warfare.mjs`. Original Seltat S5 and Leevan WCR sheets provide specialist bonus and shuttle tracks. Kitchen Sink §8.7.1 pp116–117 and original Tavor WCR p1: stationary Mass Driver targeting, structure-only armour-bypassing damage and discarded excess. Pure staged rules, not connected to battle commands or promoted. Tests: `specialist-warfare` and `centauri-phase9h-source`; source review: `docs/centauri-phase9h.md`.
