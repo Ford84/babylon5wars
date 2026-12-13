@@ -242,7 +242,7 @@ try{
  }
  await writeFile(dir+'/earth-atmosphere-radiance.json',JSON.stringify(atmospheric,null,2));
  console.log('Earth atmosphere metrics: '+JSON.stringify(atmospheric));
- assert.equal(atmospheric.samples.length,24);
+ assert.equal(atmospheric.samples.length,36);
  assert.equal(atmospheric.diagnostic.cloud.width,8192);
  assert.equal(atmospheric.diagnostic.outer.channel,0);assert.equal(atmospheric.diagnostic.inner.channel,0);
  assert.equal(atmospheric.diagnostic.outer.uvLevels,20);assert.equal(atmospheric.diagnostic.inner.uvLevels,5);
@@ -255,6 +255,22 @@ try{
   const old=find('stage4','all-no-post',view),now=find('stage4b','all-no-post',view);
   assert.ok(now.regions.disc.mean>old.regions.disc.mean,'atmosphere lifts disc before post-processing '+view);
   assert.equal(now.regions.outside.mean,0,'no radiance beyond atmosphere '+view);
+  const colour=find('stage4c','all-no-post',view),baseline=find('stage4b','surface-clouds',view);
+  for(const name of ['surface','surface-clouds']){
+   assert.deepEqual(find('stage4c',name,view).regions,find('stage4b',name,view).regions,'Stage 4C preserves '+name+' '+view);
+  }
+  const excess=rgb=>rgb[2]-rgb[0];
+  assert.ok(excess(colour.regions.disc.rgb)<excess(now.regions.disc.rgb),'Stage 4C reduces disc blue excess '+view);
+  assert.ok(colour.regions.disc.mean>=.9*now.regions.disc.mean,'Stage 4C retains at least 90% of disc luminance '+view);
+  // Isolate the atmosphere by subtracting the unchanged surface/clouds
+  // baseline. Compare chromaticity rather than raw blue-red magnitude:
+  // limb and disc cover different areas and have different brightness.
+  const atmosphericRGB=region=>colour.regions[region].rgb.map((v,i)=>v-baseline.regions[region].rgb[i]);
+  const discRGB=atmosphericRGB('disc'),limbRGB=atmosphericRGB('limb');
+  const chroma=rgb=>excess(rgb)/Math.max(1e-8,rgb.reduce((a,b)=>a+b,0));
+  assert.ok(limbRGB[2]>limbRGB[0],'limb retains blue atmospheric contribution '+view);
+  assert.ok(chroma(limbRGB)>chroma(discRGB),'atmospheric limb is bluer than disc '+view);
+  assert.equal(colour.regions.outside.mean,0,'Stage 4C no radiance outside atmosphere '+view);
  }
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
  assert.equal(await page.evaluate(()=>window.earthTextureCacheSize()),0);

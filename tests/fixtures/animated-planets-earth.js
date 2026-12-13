@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE} from '../../src/earth-render-profile.js';
 
-import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,earthMaterialRole} from '../../src/earth-sketchfab-materials.js';
+import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,earthMaterialRole} from '../../src/earth-sketchfab-materials.js';
 import {acquireModelAsset} from '../../src/model-loaders.js';
 import {centreModel,createPlanetAnimation} from '../../src/terrain-model-layer.js';
 
@@ -139,21 +139,23 @@ export async function compareEarthAtmosphere8k(){
  function capture(name,variant,view){
   const pixels=new Uint8Array(size*size*4);gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
   const linear=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};
-  const regions={disc:{sum:0,n:0,clip:0},limb:{sum:0,n:0,clip:0},outside:{sum:0,n:0,clip:0}};
+  const regionStats=()=>({sum:0,n:0,clip:0,r:0,g:0,b:0});
+  const regions={disc:regionStats(),limb:regionStats(),outside:regionStats()};
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const radius=Math.hypot(x+.5-size/2,y+.5-size/2)/(size*10/24);
    const region=radius<.85?regions.disc:radius<1.12?regions.limb:radius>1.17?regions.outside:null;if(!region)continue;
    const i=(y*size+x)*4;
-   region.sum+=.2126*linear(pixels[i])+.7152*linear(pixels[i+1])+.0722*linear(pixels[i+2]);region.n++;
+   const r=linear(pixels[i]),g=linear(pixels[i+1]),b=linear(pixels[i+2]);
+   region.r+=r;region.g+=g;region.b+=b;region.sum+=.2126*r+.7152*g+.0722*b;region.n++;
    if(Math.max(pixels[i],pixels[i+1],pixels[i+2])>=254)region.clip++;
   }
-  return {name,variant,view,regions:Object.fromEntries(Object.entries(regions).map(([k,v])=>[k,{mean:v.sum/v.n,clippedFraction:v.clip/v.n}])),error:gl.getError(),image:renderer.domElement.toDataURL('image/png')};
+  return {name,variant,view,regions:Object.fromEntries(Object.entries(regions).map(([k,v])=>[k,{mean:v.sum/v.n,clippedFraction:v.clip/v.n,rgb:[v.r/v.n,v.g/v.n,v.b/v.n]}])),error:gl.getError(),image:renderer.domElement.toDataURL('image/png')};
  }
  try{
   for(const url of ['/models/terrain/high/earth_surface_8k.glb','/models/terrain/high/earth_atmosphere_8k.glb'])leases.push(acquireModelAsset({url,format:'glb'}));
   const [surface,atmosphere]=await Promise.all(leases.map(x=>x.ready));
   let diagnostic;
-  for(const [variant,calibration] of [['stage4',EARTH_CALIBRATED_MATERIAL],['stage4b',EARTH_ATMOSPHERIC_MATERIAL]]){
+  for(const [variant,calibration] of [['stage4',EARTH_CALIBRATED_MATERIAL],['stage4b',EARTH_ATMOSPHERIC_MATERIAL],['stage4c',EARTH_ATMOSPHERIC_COLOUR_MATERIAL]]){
    const {outer,content,layerContents}=centreModel(surface,20,[atmosphere],true);
    const spins=[createPlanetAnimation(surface,content,3600),createPlanetAnimation(atmosphere,layerContents[0],3600)],resources=[];
    try{
