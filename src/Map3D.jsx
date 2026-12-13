@@ -163,7 +163,7 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
   const earthPass=createEarthRenderPass(renderer,scene,camera);
   const draw=()=>{const earth=Number(host.dataset.terrainEarthProfileCount||0)>0,theia=Number(host.dataset.terrainTheiaProfileCount||0)>0,blackHole=Number(host.dataset.terrainBlackHoleProfileCount||0)>0;earthPass.render({earth,theia,blackHole});host.dataset.blackHoleFinalRender=String(blackHole);host.dataset.earthFinalRender=String(earth);host.dataset.theiaFinalRender=String(theia);};
   const render=()=>{const probe=performanceRef.current;if(!probe){draw();return;}const start=performance.now();draw();const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;probe({cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size,modelCache:modelCacheStats(),jumpVortices:jumpAnimator?.snapshot()??[]});};
-  const terrainLayer=createTerrainModelLayer({scene,map,render,host,graphics});
+  const terrainLayer=createTerrainModelLayer({scene,map,render,host,graphics,maxTextureSize:renderer.capabilities.maxTextureSize,maxAnisotropy:renderer.capabilities.getMaxAnisotropy()});
   const updateTerrain=()=>terrainLayer.update(inputs.current.terrainHazards,inputs.current.planetQuality,inputs.current.turn,inputs.current.scenarioObjects);
   const updateGravityVisibility=()=>terrainLayer.setGravityVisible(inputs.current.gravityVisible);
   const updateWhirlpoolBoundaries=()=>terrainLayer.setWhirlpoolBoundariesVisible(inputs.current.whirlpoolBoundaries);

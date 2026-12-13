@@ -3,12 +3,22 @@ import * as THREE from 'three';
 // Captured from Sketchfab Viewer API, 2026-12-12, model
 // 7d4d3a2df14c4b60a2b2e3546653f94a. Filmic curve and image kernels
 // are Three.js approximations, not the proprietary Sketchfab shader.
-export const EARTH_RENDER_PROFILE=Object.freeze({
+export const EARTH_STAGE3_RENDER_PROFILE=Object.freeze({
  exposure:0.9757449757449758,saturation:2,brightness:0,contrast:0,
  bloom:1.109,bloomThreshold:0,bloomRadius:0,sharpen:0.8876556069903263,
  sunlight:1,sunDirection:Object.freeze([0.8689373845066911,-0.13111585932005898,0.4772383610329676]),
  environmentEnabled:false,temporalAA:true,filmic:true,chromaticAberration:0,sunColour:1
 });
+// Sketchfab's scene-root +90° X transform is cancelled by the GLB wrapper.
+// Convert the captured world-space light to the exported scene axes once.
+export function earthSunInExportAxes([x,y,z]){return [x,z,-y];}
+export const EARTH_DIRECTION_PROFILE=Object.freeze({...EARTH_STAGE3_RENDER_PROFILE,sunDirection:Object.freeze(earthSunInExportAxes(EARTH_STAGE3_RENDER_PROFILE.sunDirection))});
+// Three's Lambert BRDF and Sketchfab's intensity units need not match.
+// Increase the key (not ambient fill), retain the reference night side.
+export const EARTH_LIGHT_PROFILE=Object.freeze({...EARTH_DIRECTION_PROFILE,sunlight:2});
+// Preserve the captured exposure. Threshold bloom so ordinary diffuse
+// detail isn't doubled/blurred, and use a luminance-aware filmic mix.
+export const EARTH_RENDER_PROFILE=Object.freeze({...EARTH_LIGHT_PROFILE,saturation:1.55,bloom:.45,bloomThreshold:.12,detailGain:.5,filmicLumaMix:.35});
 export const THEIA_RENDER_PROFILE=Object.freeze({
  exposure:2,saturation:1.7962577962577964,brightness:-0.644,contrast:0,
  bloom:0.14414414414414414,bloomThreshold:0,bloomRadius:1,sharpen:0.9349890430971514,
@@ -56,15 +66,16 @@ export function correctEarthAtmosphere(object){
  return [...clones.values()];
 }
 
-export function createEarthRenderPass(renderer,scene,camera){
- const p=EARTH_RENDER_PROFILE;
- const suns=profiles.map(({layer,profile})=>{const colour=new THREE.Color().setRGB(profile.sunColour,profile.sunColour,profile.sunColour);const sun=new THREE.DirectionalLight(colour,profile.sunlight);sun.position.set(...profile.sunDirection);sun.layers.set(layer);scene.add(sun);return sun;});
+export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_RENDER_PROFILE}={}){
+ const p=earthProfile;
+ const renderProfiles=profiles.map(config=>config.name==='earth'?{...config,profile:p}:config);
+ const suns=renderProfiles.map(({layer,profile})=>{const colour=new THREE.Color().setRGB(profile.sunColour,profile.sunColour,profile.sunColour);const sun=new THREE.DirectionalLight(colour,profile.sunlight);sun.position.set(...profile.sunDirection);sun.layers.set(layer);scene.add(sun);return sun;});
  const viewRotation=new THREE.Quaternion();
  const screen=new THREE.Scene(),screenCamera=new THREE.Camera(),geometry=new THREE.PlaneGeometry(2,2);
  const uniforms={
   image:{value:null},depthImage:{value:null},pixel:{value:new THREE.Vector2()},
   exposure:{value:p.exposure},saturation:{value:p.saturation},bloom:{value:p.bloom},
-  threshold:{value:p.bloomThreshold},sharpen:{value:p.sharpen},brightness:{value:p.brightness},filmicMode:{value:1},earthRadiance:{value:0},bloomRadius:{value:p.bloomRadius},aberration:{value:p.chromaticAberration}
+  threshold:{value:p.bloomThreshold},sharpen:{value:p.sharpen},brightness:{value:p.brightness},filmicMode:{value:1},earthRadiance:{value:0},detailGain:{value:.25},filmicLumaMix:{value:0},bloomRadius:{value:p.bloomRadius},aberration:{value:p.chromaticAberration}
  };
  const material=new THREE.ShaderMaterial({
   uniforms,transparent:true,depthTest:true,depthWrite:true,toneMapped:false,
@@ -76,7 +87,7 @@ export function createEarthRenderPass(renderer,scene,camera){
    varying vec2 vUv;
    uniform sampler2D image,depthImage;
    uniform vec2 pixel;
-   uniform float exposure,saturation,bloom,threshold,sharpen,brightness,filmicMode,bloomRadius,aberration,earthRadiance;
+   uniform float exposure,saturation,bloom,threshold,sharpen,brightness,filmicMode,bloomRadius,aberration,earthRadiance,detailGain,filmicLumaMix;
    vec3 filmic(vec3 x){
     // Optimised Cineon-style filmic curve, converted back to linear
     // before the renderer's standard output colour-space conversion.
@@ -101,10 +112,22 @@ export function createEarthRenderPass(renderer,scene,camera){
     float coverage=max(centre.a,clamp(halo.a*bloom*0.35,0.,1.));
     if(coverage<0.001 && earthRadiance<0.5)discard;
     // Earth HDR additive radiance must not be divided by alpha and attenuated again.
-    vec3 hdr=max(vec3(0.),centre.rgb+0.25*sharpen*(centre.rgb-local)+bloom*bright(halo.rgb));
+    vec3 weights=vec3(0.2126,0.7152,0.0722);
+    vec3 detail=centre.rgb-local;
+    // Earth candidate sharpens luminance rather than introducing coloured fringes.
+    if(earthRadiance>0.5 && filmicLumaMix>0.){
+     float centreY=dot(centre.rgb,weights);
+     detail=centre.rgb*(dot(detail,weights)/max(centreY,0.01));
+    }
+    vec3 hdr=max(vec3(0.),centre.rgb+detailGain*sharpen*detail+bloom*bright(halo.rgb));
     vec3 exposed=hdr*exposure*exp2(brightness)/(earthRadiance>0.5?1.0:max(coverage,0.001));
     vec3 mapped=filmicMode>0.5?filmic(exposed):clamp(exposed,0.,1.);
-    float luminance=dot(mapped,vec3(0.2126,0.7152,0.0722));
+    if(filmicMode>0.5 && filmicLumaMix>0.){
+     float y=dot(exposed,weights);
+     vec3 lumaMapped=exposed*filmic(vec3(y)).r/max(y,0.0001);
+     mapped=mix(mapped,lumaMapped,filmicLumaMix);
+    }
+    float luminance=dot(mapped,weights);
     mapped=clamp(mix(vec3(luminance),mapped,saturation),0.,1.);
     // Restore opaque Earth depth so ships and grid retain ordinary
     // occlusion. Halo-only pixels retain far depth; foreground draws over them.
@@ -138,7 +161,7 @@ export function createEarthRenderPass(renderer,scene,camera){
  }
  function render(enabled){
   if(disposed)return;
-  const active=profiles.filter(config=>typeof enabled==='boolean'?enabled&&config.name==='earth':enabled?.[config.name]);
+  const active=renderProfiles.filter(config=>typeof enabled==='boolean'?enabled&&config.name==='earth':enabled?.[config.name]);
   if(!active.length){releaseTarget();renderer.render(scene,camera);return;}
   ensureTarget();
   const mask=camera.layers.mask,autoClear=renderer.autoClear,autoReset=renderer.info.autoReset;
@@ -156,9 +179,10 @@ export function createEarthRenderPass(renderer,scene,camera){
     // axis. Keep that relative angle as the tactical camera orbits.
     // A fixed world-space key can leave the whole visible globe dark.
     // Earth retains its existing world-space day/night lighting.
-    if(config.name==='theia'){const sun=suns[profiles.indexOf(config)];sun.position.set(...q.sunDirection).applyQuaternion(viewRotation);}
+    if(config.name==='theia'){const sun=suns[renderProfiles.indexOf(config)];sun.position.set(...q.sunDirection).applyQuaternion(viewRotation);}
     for(const key of ['exposure','saturation','bloom','sharpen','brightness','bloomRadius'])uniforms[key].value=q[key];
     uniforms.earthRadiance.value=config.name==='earth'?1:0;
+    uniforms.detailGain.value=q.detailGain??.25;uniforms.filmicLumaMix.value=q.filmicLumaMix??0;
     uniforms.threshold.value=q.bloomThreshold;uniforms.filmicMode.value=q.filmic?1:0;uniforms.aberration.value=q.chromaticAberration;
     camera.layers.mask=1<<config.layer;renderer.setRenderTarget(target);renderer.setClearColor(0,0);
     renderer.clear(true,true,true);renderer.render(scene,camera);
