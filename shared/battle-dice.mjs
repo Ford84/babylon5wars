@@ -1,4 +1,5 @@
 import {rollDice} from './dice.mjs';
+import {aiControllerPolicy} from './opponent-behaviour.mjs';
 const explicitRolls=new Set(['initiative','combat-roll','critical-roll']);
 class AwaitDice extends Error{constructor(request){super('Dice required');this.request=request;}}
 // Presentation is public, display-only metadata; older saved checkpoints remain replayable.
@@ -49,7 +50,7 @@ export function executeWithDice(state,playerId,command,random,execute){
    if(context.privateTo){const values=rollDice(random,sides,count);tx.rolls.push({sides,count,context,values});return values;}
    const actorId=context.actorId??tx.playerId;
    const request={...(context.presentation?{presentation:context.presentation}:{}),id:String(serial+1),actorId,label:context.label??tx.command.type.replaceAll('-',' ')+' roll',sides,count,unitId:context.unitId??tx.command.unitId??tx.command.shipId,targetId:context.targetId,formula:context.formula??count+'D'+sides};
-   if(actorId===tx.base.passivePlayerId||explicitRolls.has(tx.command.type)&&!context.label){
+   if(aiControllerPolicy(tx.base,actorId)!==null||explicitRolls.has(tx.command.type)&&!context.label){
     serial++;const values=rollDice(random,sides,count);tx.rolls.push({sides,count,context,values});
     journal.push(event(tx.base,'dice_rolled',{...request,values}));return values;
    }

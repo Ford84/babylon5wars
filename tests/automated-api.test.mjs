@@ -5,7 +5,7 @@ import {readdirSync,readFileSync} from 'node:fs';
 import worker from '../worker/index.mjs';
 import {MAP_PRESETS,boardHexAt,boardContains} from '../shared/battle-setup.mjs';
 import {twoShipTestFleet} from '../shared/solo-test-deployment.mjs';
-async function fixture({solo=false,start=true,autoReview=true,autoOperations=true,aiParticipant=null}={}){
+async function fixture({solo=false,start=true,autoReview=true,autoOperations=true,aiParticipant=null,additionalAI=[],joinAfterAI=false}={}){
  const sqlite=new DatabaseSync(':memory:');
  for(const file of readdirSync(new URL('../migrations/',import.meta.url)).sort())sqlite.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
  const adapt=sql=>{
@@ -41,11 +41,12 @@ async function fixture({solo=false,start=true,autoReview=true,autoOperations=tru
  if(aiParticipant){
   const initial=(await call('/games/'+gameId)).body;
   const added=await call('/games/'+gameId+'/ai-player','p1','POST',{expectedRevision:initial.game.revision,opponentBehaviour:aiParticipant});assert.equal(added.status,201,JSON.stringify(added));
-  assert.equal((await call('/invitations/redeem','p2','POST',{token:invitation.body.token})).status,409);
+  if(joinAfterAI)assert.equal((await call('/invitations/redeem','p2','POST',{token:invitation.body.token})).status,200);
  }else{const joined=await call('/invitations/redeem','p2','POST',{token:invitation.body.token});assert.equal(joined.status,200);}
  }
+ for(const bot of additionalAI){const d=(await call('/games/'+gameId)).body;const result=await call('/games/'+gameId+'/ai-player','p1','POST',{expectedRevision:d.game.revision,...bot});assert.equal(result.status,201,JSON.stringify(result));}
  let detail=(await call('/games/'+gameId)).body;revision=detail.game.revision;
- const assigned=await call('/games/'+gameId+'/trial-vorchan','p1','POST',{expectedRevision:revision,shipCatalogId:'centauri-vorchan-v3-2e-sf',positions:[{q:3,r:10,facing:0},{q:6,r:7,facing:3}]});assert.equal(assigned.status,201);
+ const assigned=detail.members.length>2?await call('/games/'+gameId+'/fleet-setup','p1','POST',{expectedRevision:revision,deploymentMode:'free',entries:twoShipTestFleet(detail.members,detail.game.map_preset,'free').map(x=>({...x,catalogId:'centauri-vorchan-v3-2e-sf'}))}):await call('/games/'+gameId+'/trial-vorchan','p1','POST',{expectedRevision:revision,shipCatalogId:'centauri-vorchan-v3-2e-sf',positions:[{q:3,r:10,facing:0},{q:6,r:7,facing:3}]});assert.equal(assigned.status,201,JSON.stringify(assigned));
  detail=(await call('/games/'+gameId)).body;
  if(start){const started=await call('/games/'+gameId+'/start','p1','POST',{expectedRevision:detail.game.revision});assert.equal(started.status,200,JSON.stringify(started));}
  async function get(who='p1'){return (await call('/games/'+gameId,who)).body;}
@@ -508,9 +509,10 @@ test('normal battle AI participant counts as the second player and completes man
  }finally{sqlite.close();}
 });
 test('normal battle AI setup validates slot, revision, policy and host ownership',async()=>{
- const {get,call,gameId,sqlite}=await fixture({start:false});
+ const {get,call,gameId,sqlite}=await fixture({start:false,additionalAI:[{opponentBehaviour:'passive',name:'NPC One'},{opponentBehaviour:'basic',name:'NPC Two'}]});
  try{
   const d=await get(),body={expectedRevision:d.game.revision,opponentBehaviour:'basic'};
+  assert.equal(d.members.length,4);
   assert.equal((await call('/games/'+gameId+'/ai-player','p2','POST',body)).status,403);
   assert.equal((await call('/games/'+gameId+'/ai-player','p1','POST',body)).status,409);
   assert.equal((await call('/games/'+gameId+'/ai-player','p1','POST',{...body,opponentBehaviour:'invented'})).status,400);
@@ -520,4 +522,45 @@ test('normal battle AI setup validates slot, revision, policy and host ownership
 test('normal battle can select the existing Basic Combat AI policy',async()=>{
  const {get,sqlite}=await fixture({aiParticipant:'basic'});
  try{const d=await get();assert.equal(d.game.mode,'multiplayer');assert.equal(d.game.opponent_behaviour,'basic');assert.equal(d.members.find(m=>m.role==='passive').display_name,'Basic Combat AI');assert.deepEqual(d.required,['p1']);}finally{sqlite.close();}
+});
+
+test('two humans and a named AI fleet complete a full independent battle turn',async()=>{
+ const {get,send,call,gameId,sqlite}=await fixture({aiParticipant:'passive',joinAfterAI:true});
+ try{
+  let d=await get();assert.equal(d.members.length,3);const bot=d.members.find(m=>m.role==='passive');
+  assert.ok(bot);assert.equal(d.ships.length,3);assert.equal(d.readiness.find(x=>x.id===bot.user_id).submitted,true);
+  assert.equal((await get('p2')).ships.find(x=>x.owner_id===bot.user_id).private_state,undefined);
+  for(const type of ['power','initiative','ew'])for(const p of ['p1','p2']){
+   const result=await send(p,{type,...(type==='ew'?{defensive:8}:{})});assert.equal(result.status,200,JSON.stringify(result));
+  }
+  for(let i=0;i<2;i++){d=await get();assert.equal(d.game.phase_id,'movement');assert.ok(['p1','p2'].includes(d.required[0]));const result=await send(d.required[0],{type:'movement-done'});assert.equal(result.status,200,JSON.stringify(result));}
+  for(const p of ['p1','p2']){const result=await send(p,{type:'fire',fire:{shots:[]}});assert.equal(result.status,200,JSON.stringify(result));}
+  d=await get();assert.equal(d.game.turn,2);assert.equal(d.game.phase_id,'power');assert.equal(d.game.status,'active');assert.deepEqual(new Set(d.required),new Set(['p1','p2']));
+  const state=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId).state_json);assert.equal(state.aiPlayers[bot.user_id],'passive');assert.equal((await call('/games/'+gameId,'p1','DELETE')).status,200);
+ }finally{sqlite.close();}
+});
+test('one human and two passive AI fleets complete a turn with distinct owners and positions',async()=>{
+ const {get,send,call,gameId,sqlite}=await fixture({aiParticipant:'passive',additionalAI:[{name:'Civilian Convoy',opponentBehaviour:'passive'}]});
+ try{
+  let d=await get(),bots=d.members.filter(m=>m.role==='passive');assert.equal(bots.length,2);assert.ok(bots.some(m=>m.display_name==='Civilian Convoy'));
+  assert.equal(new Set(d.ships.map(s=>s.q+','+s.r)).size,3);
+  assert.deepEqual(d.required,['p1']);
+  for(const command of [{type:'power'},{type:'initiative'},{type:'ew',defensive:8},{type:'movement-done'},{type:'fire',fire:{shots:[]}}]){const result=await send('p1',command);assert.equal(result.status,200,JSON.stringify(result));}
+  d=await get();assert.equal(d.game.turn,2);assert.deepEqual(d.required,['p1']);
+  for(const bot of bots)assert.equal((await call('/games/'+gameId,bot.user_id)).status,401);
+  assert.equal((await call('/games/'+gameId,'p1','DELETE')).status,200);
+  for(const bot of bots)assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM users WHERE id=?').get(bot.user_id).n,0);
+ }finally{sqlite.close();}
+});
+test('four participants retain separate AI policies and private fleet orders',async()=>{
+ const {get,call,gameId,sqlite}=await fixture({additionalAI:[{name:'Raider Fleet',opponentBehaviour:'basic'},{name:'Civilian Fleet',opponentBehaviour:'passive'}]});
+ try{
+  const d=await get(),bots=d.members.filter(m=>m.role==='passive');assert.equal(d.members.length,4);assert.equal(d.ships.length,4);
+  assert.equal(bots.find(m=>m.display_name==='Raider Fleet').opponentBehaviour,'basic');
+  assert.equal(bots.find(m=>m.display_name==='Civilian Fleet').opponentBehaviour,'passive');
+  assert.deepEqual(new Set(d.required),new Set(['p1','p2']));
+  const state=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId).state_json);
+  for(const bot of bots){assert.equal(state.aiPlayers[bot.user_id],bot.opponentBehaviour);assert.equal(state.locks[bot.user_id],true);assert.equal((await get('p2')).ships.find(x=>x.owner_id===bot.user_id).private_state,undefined);}
+  assert.equal((await call('/games/'+gameId+'/battle-command','p1','POST',{expectedRevision:d.game.revision,command:{type:'continue-ai'}})).status,400);
+ }finally{sqlite.close();}
 });

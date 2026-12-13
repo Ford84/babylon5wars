@@ -1,3 +1,4 @@
+import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
 // UI acceptance against a test-only server response; no production hull or
 // debug endpoint. The real repair command is covered by server regression tests.
 import {chromium} from 'playwright';
@@ -15,7 +16,7 @@ try{
  await page.getByLabel('Password').fill('Local-test-only-2026-Strong');
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
- await page.getByRole('button',{name:'Create Solo Test'}).click();
+ await createPassiveBrowserBattle(page);
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
  await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');

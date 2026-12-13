@@ -52,6 +52,7 @@ import {interceptModifiers} from './weapon-interception.mjs';
 import {fighterFlightStatus as interceptionFlightStatus} from './centauri-combat-data.mjs';
 import {dispatchBattleCommand} from './battle-command-dispatch.mjs';
 import {runPassiveActions} from './battle-passive.mjs';
+import {aiControllerPolicy} from './opponent-behaviour.mjs';
 import {advanceAutomaticPhases} from './battle-automatic-phases.mjs';
 import {finishEWPhase} from './battle-ew-phase.mjs';
 import {coordinateCombat,resolveShipTier} from './battle-combat-phase.mjs';
@@ -85,8 +86,8 @@ import {buildBattleView} from './battle-view.mjs';
 import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
 export {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
-export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie}={}){
- return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie}));
+export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',aiPlayers=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie}={}){
+ return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,aiPlayers,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie}));
 }
 import {privatePhaseActor} from './battle-private-phases.mjs';
 export function requiredActors(s){
@@ -324,20 +325,22 @@ export function releaseDimensionalLocalClosure(state,die=rollDie){
 function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory:s=>checkVictory(s,die),startMovement,completeTurn:s=>completeTurn(s,die),attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat});}
 function executeCommand(state,playerId,command,die=rollDie){return executeWithDice(state,playerId,command,die,(base,actor,action,port)=>refreshBattleChameleons(dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resolveTier}),effectiveCondition));}
 // The passive opponent uses the same validated commands and rules as a player.
-// Only the server sets passivePlayerId, when creating an explicit solo test.
+// Only server-authored controller identities are permitted.
 export function completePassiveActions(state,die=rollDie){return runPassiveActions(state,die,{requiredActors,ccewEligible,attackShips,executeCommand});}
+export function canContinueAI(state){const required=requiredActors(state);return !!state.aiPlayers&&required.length>0&&required.every(id=>aiControllerPolicy(state,id)!==null);}
 export function executeBattle(state,playerId,command,die=rollDie){
- if(playerId===state.passivePlayerId)fail('The passive opponent is controlled by the server');
+ if(aiControllerPolicy(state,playerId)!==null)fail('The passive opponent is controlled by the server');
+ if(command?.type==='continue-ai'){if(!canContinueAI(state))fail('No AI-only action is waiting');return completePassiveActions({...state,journal:[]},die);}
  const next=executeCommand(state,playerId,command,die);
  // AI target memory is metadata, not an order: retain it across dice checkpoint replay.
- if(state.opponentBehaviour==='basic'&&state.aiTargets)next.aiTargets={...state.aiTargets};
+ if(state.aiTargets)next.aiTargets={...state.aiTargets};
  return completePassiveActions(next,die);
 }
 export function battleView(s,playerId){if(hasBattleChameleon(s))fail('Chameleon battle views are unavailable until private combat and journal integration is complete');return buildBattleView(s,playerId,{requiredActors,ccewEligible,ccewUnits});}
 
 // Isolated offline research only: one authoritative command, no passive actor persisted.
 export function executeResearchStep(state,actorId,policy,die){
- if(state.interactiveDice||state.passivePlayerId||!requiredActors(state).includes(actorId))fail('Invalid research step');
+ if(state.interactiveDice||state.passivePlayerId||state.aiPlayers||!requiredActors(state).includes(actorId))fail('Invalid research step');
  const nextState=runPassiveActions({...state,passivePlayerId:actorId},die,{requiredActors,ccewEligible,attackShips,executeCommand,policy,stepOnly:true});
  return {...nextState,passivePlayerId:null};
 }

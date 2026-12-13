@@ -54,3 +54,37 @@ test('Primus purchases whole six-fighter flights with verified costs and capacit
  }
  e[0].catalogId=LIB.id;e[0].fighterFlights={[sentri]:1};assert.throws(()=>validateFleet(e,members,'standard','meeting'));
 });
+
+import {aiObservation} from '../shared/battle-ai.mjs';
+import {canContinueAI} from '../shared/automated-battle.mjs';
+import {initialiseBattle} from '../shared/battle-initialisation.mjs';
+test('three independent fleets admit free deployment but reject two-sided deployment and unauthorised third humans',()=>{
+ const participants=[...members,{user_id:'npc',role:'passive'}],fleet=participants.map((m,i)=>({ownerId:m.user_id,catalogId:LIB.id,...defaultFleetPosition(i,0,'standard','free')}));
+ assert.equal(validateFleet(fleet,participants,'standard','free').length,3);
+ assert.equal(new Set(fleet.map(e=>e.q+','+e.r)).size,3);
+ assert.throws(()=>validateFleet(fleet,participants,'standard','meeting'));
+ assert.throws(()=>validateFleet(fleet,participants.map(m=>({...m,role:'player'})),'standard','free'));
+ assert.throws(()=>validateFleet(fleet.slice(0,2),participants,'standard','free'));
+});
+test('AI observes every other fleet as hostile, with no private enemy orders, and can only act through its controller',()=>{
+ const participants=[{user_id:'p1',role:'host'},{user_id:'botA',role:'passive'},{user_id:'botB',role:'passive'}];
+ const fleet=participants.map((m,i)=>{const x=defaultFleetPosition(i,0,'standard','free'),id='u'+i;return {id,owner_id:m.user_id,label:id,...x,private_state:{trial:newVorchanTrialState(id,m.user_id,x.q,x.r,x.facing)}};});
+ const s=createBattle(fleet,participants,'standard',{operations:true,aiPlayers:{botA:'basic',botB:'passive'}});
+ assert.deepEqual(requiredActors(s),['p1']);
+ const a=s.ships.find(x=>x.owner_id==='botA'),o=aiObservation(s,'botA',a,'fire');
+ assert.deepEqual(new Set(o.enemies.map(e=>e.id)),new Set(['u0','u2']));
+ assert.ok(o.enemies.every(e=>e.private_state===undefined));
+ assert.throws(()=>executeBattle(s,'botA',{type:'power'}),/controlled/);
+ assert.throws(()=>executeBattle(s,'botB',{type:'power'}),/controlled/);
+ assert.equal(canContinueAI(s),false);
+ // A real pre-power checkpoint: do not erase locks on ships that have
+ // already allocated power (createBattle runs the AI before returning).
+ const checkpoint=initialiseBattle(fleet,participants,'standard',{operations:true,aiPlayers:{botA:'passive',botB:'passive'}});
+ checkpoint.ships.find(x=>x.owner_id==='p1').withdrawn=true;
+ assert.equal(canContinueAI(checkpoint),true);
+ let roll=0;const after=executeBattle(checkpoint,'p1',{type:'continue-ai'},sides=>++roll%sides+1);
+ assert.equal(after.status,'active');assert.ok(after.turn>checkpoint.turn);
+ assert.equal(canContinueAI(after),true);
+ assert.ok(after.journal.some(e=>e.type==='passive_action_completed'&&e.playerId==='botA'));
+ assert.ok(after.journal.some(e=>e.type==='passive_action_completed'&&e.playerId==='botB'));
+});
