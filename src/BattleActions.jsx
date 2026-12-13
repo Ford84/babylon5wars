@@ -35,6 +35,7 @@ function EnormousEW({detail,send,busy}){
 export default function BattleActions(props){
  const {detail,userId,send,scsFocus}=props,[chosen,setChosen]=useState('');
  useEffect(()=>{if(scsFocus&&detail.needsAction&&!detail.unitPhaseLocks?.[scsFocus.shipId]&&detail.ships.some(s=>s.id===scsFocus.shipId&&s.owner_id===userId&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed))setChosen(scsFocus.shipId);},[scsFocus,userId]);
+ if(detail.canContinueAI)return <section className="panel battle-actions"><h2>AI Fleet Actions</h2><p>Only automated participants are currently required. Continue the battle without issuing orders for them.</p><button disabled={props.busy} onClick={()=>send({type:'continue-ai'})}>Continue AI Actions</button></section>;
  if(detail.game.phase_id==='enormous_ew')return <EnormousEW key={detail.game.turn} {...props}/>;
  if(detail.diceRequest)return <DiceRequest key={detail.diceRequest.id} {...props}/>;
  if(detail.privatePhase){const task=detail.privatePhase,own=detail.ships.find(s=>s.owner_id===userId&&s.id===task.shipId);return <section className="panel battle-actions"><h2>Private Damage Resolution</h2><p>Resolve the actual hit. The public phase is unchanged.</p>{task.choices.map(value=><button key={value} disabled={props.busy} onClick={()=>send({type:'private-phase-complete',taskId:task.id,value})}>{typeof value==='number'?'Fighter '+value:labelSystem(value,own?.public_state?.libraryId)}</button>)}</section>;}

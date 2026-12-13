@@ -125,8 +125,8 @@ export const OUTPOST=Object.freeze({
   }
 });
 export const OUTPOST_ID='shadow-regeneration-outpost-v2-2e-sf';
-export const outpostScenarioValuation=id=>{const m=typeof id==='string'&&/^shadow-regeneration-outpost-v2-2e-sf-scenario-cp([1-9][0-9]{0,6})$/.exec(id);return m?Number(m[1]):null;};
-export function outpostScenarioId(value){if(!Number.isSafeInteger(value)||value<1||value>9999999)throw new RangeError('Enter a positive whole scenario combat-point value');return OUTPOST_ID+'-scenario-cp'+value;}
+export const outpostScenarioValuation=id=>{const m=typeof id==='string'&&/^shadow-regeneration-outpost-v2-2e-sf-scenario-cp(0|[1-9][0-9]{0,6})$/.exec(id);return m?Number(m[1]):null;};
+export function outpostScenarioId(value){if(!Number.isSafeInteger(value)||value<0||value>9999999)throw new RangeError('Enter a non-negative whole scenario combat-point value');return OUTPOST_ID+'-scenario-cp'+value;}
 export const isShadowOutpost=h=>h?.source?.sha256===OUTPOST.source.sha256&&h?.shadow?.regenerationOutpost===true;
 
 const int=n=>Number.isSafeInteger(n)&&n>=0;
@@ -134,7 +134,7 @@ const int=n=>Number.isSafeInteger(n)&&n>=0;
 const fail=m=>{throw new RangeError(m)};
 
 export function outpostDeployment(h,{speed=0,scenarioAuthorised=false,valuation=null,environment="normal-space"}={}){
- if(!isShadowOutpost(h)||scenarioAuthorised!==true||!int(valuation)||valuation<1||speed!==0||environment!=="normal-space")fail("Outpost requires explicit scenario valuation and stationary normal-space deployment");
+ if(!isShadowOutpost(h)||scenarioAuthorised!==true||!int(valuation)||speed!==0||environment!=="normal-space")fail("Outpost requires explicit scenario valuation and stationary normal-space deployment");
  return {speed:0,combatPoints:valuation,scenarioOnly:true};
 }
 

@@ -1,5 +1,5 @@
 import {validateBattleYear} from '../shared/battle-year.mjs';
-import {isOpponentBehaviour} from '../shared/opponent-behaviour.mjs';
+import {isOpponentBehaviour,OPPONENT_BEHAVIOURS,aiParticipantId,aiParticipantName,MAX_BATTLE_PARTICIPANTS,MAX_HUMAN_PARTICIPANTS} from '../shared/opponent-behaviour.mjs';
 import {json,fail,readBody} from './http.mjs';
 import {uuid,bytes,hex,sha} from './auth.mjs';
 import {gameBoard,storedBoard} from './game-access.mjs';
@@ -30,7 +30,7 @@ export async function lobbyRoute({req,db,path,user}){
   }
   await db.batch(statements);return json({id,mode,opponentBehaviour:opponent,battleYear},201);
  }
- if(path==='/api/invitations/redeem'&&req.method==='POST'){const b=await readBody(req);if(typeof b.token!=='string'||b.token.length>200)return fail('Invalid invitation');const key=await sha(b.token);const invite=await db.prepare("SELECT * FROM invitations WHERE token_hash=? AND used_by IS NULL AND expires_at>datetime('now')").bind(key).first();if(!invite)return fail('Invitation expired or already used',404);const invitedGame=await db.prepare('SELECT status,mode FROM games WHERE id=?').bind(invite.game_id).first();if(invitedGame?.mode==='solo-test')return fail('Solo tests do not accept other players',409);if(invitedGame?.status!=='setup')return fail('This battle has already started',409);const result=await db.batch([db.prepare('UPDATE invitations SET used_by=? WHERE token_hash=? AND used_by IS NULL').bind(user.id,key),db.prepare('INSERT OR IGNORE INTO memberships(game_id,user_id) VALUES(?,?)').bind(invite.game_id,user.id)]);if(result[0].meta.changes!==1)return fail('Invitation already used',409);return json({gameId:invite.game_id});}
+ if(path==='/api/invitations/redeem'&&req.method==='POST'){const b=await readBody(req);if(typeof b.token!=='string'||b.token.length>200)return fail('Invalid invitation');const key=await sha(b.token);const invite=await db.prepare("SELECT * FROM invitations WHERE token_hash=? AND used_by IS NULL AND expires_at>datetime('now')").bind(key).first();if(!invite)return fail('Invitation expired or already used',404);const invitedGame=await db.prepare('SELECT status,mode FROM games WHERE id=?').bind(invite.game_id).first();if(invitedGame?.mode==='solo-test')return fail('Solo tests do not accept other players',409);if(invitedGame?.status!=='setup')return fail('This battle has already started',409);const result=await db.batch([db.prepare("UPDATE invitations SET used_by=? WHERE token_hash=? AND used_by IS NULL AND EXISTS(SELECT 1 FROM games WHERE id=? AND status='setup' AND mode='multiplayer') AND (((SELECT COUNT(*) FROM memberships WHERE game_id=?)<4 AND (SELECT COUNT(*) FROM memberships WHERE game_id=? AND role<>'passive')<2) OR EXISTS(SELECT 1 FROM memberships WHERE game_id=? AND user_id=?))").bind(user.id,key,invite.game_id,invite.game_id,invite.game_id,invite.game_id,user.id),db.prepare("UPDATE games SET revision=revision+1 WHERE id=? AND EXISTS(SELECT 1 FROM invitations WHERE token_hash=? AND used_by=?) AND NOT EXISTS(SELECT 1 FROM memberships WHERE game_id=? AND user_id=?) AND private_fleets=0 AND EXISTS(SELECT 1 FROM memberships WHERE game_id=? AND role='passive')").bind(invite.game_id,key,user.id,invite.game_id,user.id,invite.game_id),db.prepare('INSERT OR IGNORE INTO memberships(game_id,user_id) SELECT ?,? WHERE EXISTS(SELECT 1 FROM invitations WHERE token_hash=? AND used_by=?)').bind(invite.game_id,user.id,key,user.id)]);if(result[0].meta.changes!==1)return fail('Invitation already used or battle has no available player slot',409);return json({gameId:invite.game_id});}
  return null;
 }
 // Host-only deletion preserves its original pre-membership lookup and transaction.
@@ -49,14 +49,35 @@ export async function deleteGameRoute({req,db,gameId,route,user}){
    db.prepare('DELETE FROM invitations WHERE game_id=?').bind(gameId),
    db.prepare('DELETE FROM memberships WHERE game_id=?').bind(gameId),
    db.prepare('DELETE FROM games WHERE id=? AND host_id=?').bind(gameId,user.id),
-   db.prepare("DELETE FROM users WHERE id=? AND password_hash='disabled:passive'").bind('passive:'+gameId),
+   db.prepare("DELETE FROM users WHERE (id=? OR substr(id,1,length(?)+1)=?||':') AND password_hash='disabled:passive'").bind('passive:'+gameId,'passive:'+gameId,'passive:'+gameId),
   ]);
   return json({deleted:true});
  }
  return null;
 }
 // Game-scoped lobby operations are reached only after membership and automated dispatch.
-export async function gameLobbyRoute({req,db,gameId,game,route,user}){
+export async function gameLobbyRoute({req,db,gameId,game,members,route,user}){
+ if(route==='ai-player'&&req.method==='POST'){
+  if(game.host_id!==user.id)return fail('Host only',403);
+  if(game.status!=='setup'||game.mode!=='multiplayer'||game.private_fleets===1||game.shipyard_test)return fail('AI players currently require a public battle in setup',409);
+  const b=await readBody(req),behaviour=b.opponentBehaviour??'basic';
+  if(!isOpponentBehaviour(behaviour))return fail('Invalid opponent behaviour');
+  if(b.expectedRevision!==game.revision)return fail('Battle changed; refresh and try again',409);
+  if(members.length>=MAX_BATTLE_PARTICIPANTS)return fail('No available participant slot',409);
+  if(b.name!==undefined&&(typeof b.name!=='string'||b.name.trim().length<1||b.name.trim().length>60))return fail('AI name must be 1–60 characters');
+  const bot=aiParticipantId(gameId,behaviour,uuid()),name=b.name?.trim()||OPPONENT_BEHAVIOURS[behaviour];
+  // Keep the existing non-authenticatable per-battle identity and persistence
+  // contract. Conditional writes serialize admission against invitation redemption.
+  const eligible="EXISTS(SELECT 1 FROM games WHERE id=? AND revision=? AND status='setup' AND mode='multiplayer' AND private_fleets=0) AND (SELECT COUNT(*) FROM memberships WHERE game_id=?)<4";
+  let result;try{result=await db.batch([
+   db.prepare('INSERT INTO users(id,display_name,password_hash) SELECT ?,?,? WHERE '+eligible).bind(bot,aiParticipantName(name,bot),'disabled:passive',gameId,game.revision,gameId),
+   db.prepare("INSERT INTO memberships(game_id,user_id,role) SELECT ?,?,'passive' WHERE "+eligible+' AND EXISTS(SELECT 1 FROM users WHERE id=?)').bind(gameId,bot,gameId,game.revision,gameId,bot),
+   db.prepare("UPDATE games SET opponent_behaviour=CASE WHEN (SELECT COUNT(*) FROM memberships WHERE game_id=games.id AND role='passive')=1 THEN ? ELSE opponent_behaviour END,revision=revision+1 WHERE id=? AND revision=? AND status='setup' AND EXISTS(SELECT 1 FROM memberships WHERE game_id=? AND user_id=? AND role='passive')").bind(behaviour,gameId,game.revision,gameId,bot),
+  ]);}catch(e){if(/unique|constraint|revision conflict/i.test(String(e)))return fail('Battle changed; refresh and try again',409);throw e;}
+  if(result.some(x=>x.meta.changes!==1))return fail('Battle changed; refresh and try again',409);
+  return json({added:true,userId:bot,opponentBehaviour:behaviour},201);
+ }
+
  if(route==='setup'&&req.method==='POST'){
   if(game.host_id!==user.id)return fail('Only the battle host can change these settings',403);
   if(game.status!=='setup')return fail('Battle setup is locked after the battle starts',409);
@@ -79,6 +100,6 @@ export async function gameLobbyRoute({req,db,gameId,game,route,user}){
   if(updated.meta.changes!==1)return fail('Battle changed; refresh and try again',409);
   return json({updated:true,mapPreset,modelId,terrainType,terrainHazards:hazards});
  }
- if(route==='invite'&&req.method==='POST'){if(game.mode==='solo-test')return fail('Solo tests do not need invitations',409);if(game.status!=='setup')return fail('Invitations are closed after battle start',409);if(user.id!==game.host_id)return fail('Host only',403);const token=hex(bytes(24));await db.prepare("INSERT INTO invitations(token_hash,game_id,created_by,expires_at) VALUES(?,?,?,datetime('now','+7 days'))").bind(await sha(token),gameId,user.id).run();return json({token,expiresInDays:7});}
+ if(route==='invite'&&req.method==='POST'){if(game.mode==='solo-test')return fail('Solo tests do not need invitations',409);if(game.status!=='setup')return fail('Invitations are closed after battle start',409);if(user.id!==game.host_id)return fail('Host only',403);if(members.length>=MAX_BATTLE_PARTICIPANTS||members.filter(m=>m.role!=='passive').length>=MAX_HUMAN_PARTICIPANTS)return fail('No available human player slot',409);const token=hex(bytes(24));await db.prepare("INSERT INTO invitations(token_hash,game_id,created_by,expires_at) VALUES(?,?,?,datetime('now','+7 days'))").bind(await sha(token),gameId,user.id).run();return json({token,expiresInDays:7});}
  return null;
 }
