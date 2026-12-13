@@ -88,3 +88,15 @@ test('AI observes every other fleet as hostile, with no private enemy orders, an
  assert.ok(after.journal.some(e=>e.type==='passive_action_completed'&&e.playerId==='botA'));
  assert.ok(after.journal.some(e=>e.type==='passive_action_completed'&&e.playerId==='botB'));
 });
+
+import {fleetRaceOptions} from '../shared/fleet-setup-visibility.mjs';
+test('race options follow added fleet hulls rather than the catalogue choice',()=>{
+ const hulls={centauri:{faction:'Centauri Republic'},vorlon:{faction:'Vorlon Empire'},shadow:{faction:'Shadows',shadow:{integratedPilot:true}},outpost:{faction:'Shadows',shadow:{integratedPilot:true}}};
+ const options=ids=>fleetRaceOptions(ids.map(catalogId=>({catalogId})),id=>hulls[id]);
+ assert.deepEqual(options([]),{hasShadow:false,hasFirstOne:false,hasIntegratedShadow:false});
+ assert.deepEqual(options(['centauri']),options([]));
+ assert.deepEqual(options(['centauri','vorlon']),{hasShadow:false,hasFirstOne:true,hasIntegratedShadow:false});
+ assert.deepEqual(options(['shadow','vorlon']),{hasShadow:true,hasFirstOne:true,hasIntegratedShadow:true});
+ assert.deepEqual(options(['outpost']),options(['shadow']));
+ assert.deepEqual(options(['centauri']),options([]));
+});
