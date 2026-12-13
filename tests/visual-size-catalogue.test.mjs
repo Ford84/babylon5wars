@@ -324,20 +324,28 @@ test('Shadow manual sizes survive any source ramming factor; unknown families re
    assert.equal(visualSizeFor(h).percent,percent,id);
   }
   const prepared=PREPARED_SHIP_MODELS.find(x=>x.id===id);assert.ok(prepared,id);
-  // Registration replaces the prepared showcase entry with the source hull,
-  // not its approved manual size. Retain the prepared asset for future imports.
-  const showcaseId=slug==='patrol-cruiser'?'shadow-patrol-cruiser-v1-2e-wa':slug==='scout-destroyer'?'shadow-destroyer-v2-2e-sf':slug==='cruiser'?'shadow-cruiser-v2-2e-sf':slug==='battle-cruiser'?'shadow-battle-cruiser-v1-2e-wa':id;
+  // Registration replaces the prepared showcase entry with the source hull.
+  // The Double Cruiser keeps its prepared asset size, but its approved
+  // Dreadnought hull association uses the Dreadnought's own manual size.
+  const showcaseId=slug==='patrol-cruiser'?'shadow-patrol-cruiser-v1-2e-wa':slug==='scout-destroyer'?'shadow-destroyer-v2-2e-sf':slug==='cruiser'?'shadow-cruiser-v2-2e-sf':slug==='double-cruiser'?'shadow-dreadnought-v2-2e-sf':slug==='battle-cruiser'?'shadow-battle-cruiser-v1-2e-wa':id;
   const showcase=SHOWCASE_MODELS.find(x=>x.id===showcaseId);assert.ok(showcase,showcaseId);
   assert.equal(showcase.url,prepared.url,showcaseId);
-  if(['patrol-cruiser','scout-destroyer','cruiser','battle-cruiser'].includes(slug)){
+  if(['patrol-cruiser','scout-destroyer','cruiser','double-cruiser','battle-cruiser'].includes(slug)){
    assert.equal(HULL_PROFILES.find(h=>h.id===showcaseId)?.selectable,true);
    assert.equal(SHOWCASE_MODELS.some(x=>x.id===id),false,'Registered source hull must replace its prepared showcase duplicate');
    assert.equal(SHOWCASE_MODELS.filter(x=>x.id===showcaseId).length,1);
   }
   const variants=slug==='scout-destroyer'?['shadow-scout-v2-2e-sf','shadow-strike-destroyer-v4-2e-v4'].map(id=>{const m=SHOWCASE_MODELS.find(x=>x.id===id);assert.ok(m,id);assert.equal(m.url,prepared.url,id);assert.ok(HULL_PROFILES.find(h=>h.id===id)?.selectable,id);return m;}):[];
   for(const m of [prepared,showcase,...variants]){
-   assert.equal(m.visualSizePercent,percent,m.id);
-   assert.equal(m.mapSize,17.5*percent/100,m.id);assert.equal(m.previewSize,35*percent/100,m.id);
+   const approvedPercent=slug==='double-cruiser'&&m===showcase?187.5:percent;
+   assert.equal(m.visualSizePercent,approvedPercent,m.id);
+   assert.equal(m.mapSize,17.5*approvedPercent/100,m.id);assert.equal(m.previewSize,35*approvedPercent/100,m.id);
+  }
+  if(slug==='double-cruiser'){
+   const primordial=SHOWCASE_MODELS.find(m=>m.id==='shadow-dreadnought-v2-2e-sf-primordial');
+   assert.ok(primordial);assert.equal(primordial.url,prepared.url);assert.equal(primordial.visualSizePercent,187.5);
+   assert.equal(primordial.mapSize,showcase.mapSize);assert.equal(primordial.previewSize,showcase.previewSize);
+   assert.equal(hullModel('shadow-carrier-v2-2e-sf').url,'/models/ships/shadow-cruiser.glb.gz');
   }
  }
  const unknown={id:'shadow-new-family-v1-2e-sf',faction:'Shadows',rammingFactor:500,modelUrl:'/models/ships/shadow-cruiser.glb.gz'};
