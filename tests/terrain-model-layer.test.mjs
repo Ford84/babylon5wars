@@ -810,3 +810,14 @@ test('Earth skips unsupported 8K requests on a 4K-capable GPU and reports actual
   f.layer.update([]);assert.deepEqual(JSON.parse(f.host.dataset.earthTextureDiagnostics),[]);
  }finally{f.layer.dispose();}
 });
+
+test('close proximity disc meets bottom edge at large display scale without a source marker',()=>{
+ for(const map of Object.values(MAP_PRESETS)){
+  const h=makeBlackHoleField(map,3,'black-hole-close'),p=terrainModelPlan(map,[h]).planets[0];
+  assert.equal(p.model.id,BLACK_HOLE_MODEL.id);assert.ok(p.radius>Math.sqrt(3)*6*5);
+  const start=map.shape==='rectangular'?Math.floor((map.columns-1)/2):0,a=hexWorld(0,start),b=hexWorld(0,start+map.rows-1);
+  const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2};
+  assert.ok(Math.abs(Math.hypot(p.x-mid.x,p.z-mid.z)-p.discRadius-Math.sqrt(3)*6)<1e-6);
+  assert.ok(!terrainDisplayObjects([h]).some(o=>o.kind==='black-hole'));
+ }
+});

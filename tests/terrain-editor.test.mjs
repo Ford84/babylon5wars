@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {MAP_PRESETS,boardHexes,boardContains,boardHexAt} from '../shared/battle-setup.mjs';
 import {battlefieldType,battlefieldSettings,isGlobalStorm,paintTerrainHexes,hexKey,planetaryEdgeHexes,newTerrainZone} from '../shared/terrain-editor.mjs';
-test('all map types use existing storage and round trip',()=>{for(const type of ['normal-space','hyperspace','nebula','electromagnetic-storm','black-hole']){const x=battlefieldSettings(type,'standard');assert.equal(battlefieldType({map_environment:x.mapEnvironment,terrain_type:x.terrainType,terrain_hazards:x.terrainHazards}),type);}});
+test('all map types use existing storage and round trip',()=>{for(const type of ['normal-space','hyperspace','nebula','electromagnetic-storm','black-hole','black-hole-close']){const x=battlefieldSettings(type,'standard');assert.equal(battlefieldType({map_environment:x.mapEnvironment,terrain_type:x.terrainType,terrain_hazards:x.terrainHazards}),type);}});
 test('global storms cover each legal cell exactly once including largest rectangular board',()=>{for(const [preset,map] of Object.entries(MAP_PRESETS)){const x=battlefieldSettings('electromagnetic-storm',preset),cells=x.terrainHazards.flatMap(h=>h.hexes);assert.equal(cells.length,map.columns*map.rows);assert.equal(new Set(cells.map(hexKey)).size,cells.length);assert.ok(x.terrainHazards.every(h=>isGlobalStorm(h)&&h.hexes.length<=10000));assert.ok(cells.every(p=>boardContains(map,p)));}});
 test('changing battlefield types preserves local hazards and rejects double storms',()=>{const h={id:'rocks',type:'asteroid',hexes:[{q:3,r:4}]};assert.deepEqual(battlefieldSettings('nebula','standard',[h]).terrainHazards,[h]);assert.throws(()=>battlefieldSettings('electromagnetic-storm','standard',[{...h,type:'electromagnetic-storm'}]),/local storm/);assert.throws(()=>battlefieldSettings('normal-space','standard',[{...h,id:'battlefield-storm:1'}]),/reserved/);});
 test('brush is clipped to the actual board and erasing removes only matching cells',()=>{for(const map of Object.values(MAP_PRESETS)){const p=boardHexAt(map,0,0),cells=paintTerrainHexes(map,[],p,2);assert.ok(cells.every(x=>boardContains(map,x)));assert.equal(new Set(cells.map(hexKey)).size,cells.length);assert.equal(paintTerrainHexes(map,cells,p,0,true).length,cells.length-1);assert.deepEqual(paintTerrainHexes(map,cells,p,2,true),[]);}});
@@ -112,4 +112,13 @@ test('generated atmosphere cannot be forged, is recomputed on resize or distance
  assert.deepEqual(battlefieldSettings('normal-space','standard',[legacy,oldAir]).terrainHazards,[legacy,oldAir]);
  const converted=battlefieldSettings('normal-space','standard',[{...legacy,planetDistance:'distant'},oldAir]).terrainHazards;
  assert.equal(converted.filter(h=>h.type==='atmosphere').length,1);assert.ok(converted.some(isPlanetAtmosphere));
+});
+
+test('close black hole field covers each board once and is never a lethal in-board source',()=>{
+ for(const [preset,map] of Object.entries(MAP_PRESETS)){
+  const settings=battlefieldSettings('black-hole-close',preset,[],{blackHoleStrength:4}),h=blackHoleField(settings.terrainHazards);
+  assert.equal(h.id,'battlefield-black-hole:close-gravity');assert.equal(h.strength,4);assert.equal(h.hexes.length,map.rows*map.columns);assert.equal(h.source,undefined);assert.equal(h.physicalSource,undefined);
+  assert.equal(battlefieldType({terrain_hazards:[h]}),'black-hole-close');
+  assert.throws(()=>battlefieldSettings('black-hole-close',preset,[],{blackHoleStrength:0}),/strength/);
+ }
 });
