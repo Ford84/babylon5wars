@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {readFileSync} from 'node:fs';
 import {createMeteorSwarmTracks,sampleMeteorTrack,createMeteorSwarmObject,METEOR_SWARM_LIBRARY,METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT,meteorDetailAllocations,METEOR_SOURCE_MODEL,LEGACY_METEOR_LIBRARY} from '../src/meteor-swarm-object.js';
-const library=()=>{
+const library=(sceneCount=1)=>{
  const root=new THREE.Group(),geometry=new THREE.BoxGeometry(1,1,1),material=new THREE.MeshStandardMaterial();
- for(let i=0;i<10;i++){const scene=new THREE.Group(),mesh=new THREE.Mesh(geometry,material);scene.add(mesh);root.add(scene);}
+ for(let i=0;i<sceneCount;i++){const scene=new THREE.Group(),mesh=new THREE.Mesh(geometry,material);scene.add(mesh);root.add(scene);}
  return {root,geometry,material};
 };
 function snapshot(object){return object.root.children.map(m=>Array.from(m.instanceMatrix.array));}
-test('meteor swarm uses the existing ten-scene asteroid library and deterministic stream tracks',()=>{
+test('meteor swarm uses the dedicated asset, retains the diagnostic asteroid library and deterministic stream tracks',()=>{
  const metadata=JSON.parse(readFileSync(new URL('../public/models/terrain/asteroid-rocks.json',import.meta.url),'utf8'));
  assert.equal(LEGACY_METEOR_LIBRARY.url,'/models/terrain/asteroid-rocks.glb.gz');assert.equal(METEOR_SWARM_LIBRARY.url,'/models/terrain/meteor-rock.glb');assert.equal(METEOR_SWARM_LIBRARY.sceneLibrary,true);assert.equal(metadata.models.length,10);
  const tracks=createMeteorSwarmTracks({count:60,heading:0,seed:9,length:20,width:16,height:6});
@@ -28,7 +28,7 @@ test('individual meteors drift, tumble and shrink before seamless recycling',()=
  assert.deepEqual(sampleMeteorTrack(t,0),sampleMeteorTrack(t,period));
 });
 test('diagnostic baseline retains historical variant and proxy budgets',()=>{
- const source=library(),tracks=createMeteorSwarmTracks({count:600});
+ const source=library(10),tracks=createMeteorSwarmTracks({count:600});
  const swarm=createMeteorSwarmObject({source:source.root,tracks,legacyVariants:true});
  assert.equal(swarm.rockCount,600);assert.equal(swarm.detailCount,METEOR_DETAIL_LIMIT);assert.equal(swarm.proxyCount,600-METEOR_DETAIL_LIMIT);
  assert.equal(swarm.root.children.reduce((n,m)=>n+m.count,0),600);
@@ -45,7 +45,7 @@ test('source transforms are preserved, shared resources retained, and fallback d
  const pos=new THREE.Vector3().setFromMatrixPosition(m),expected=sampleMeteorTrack(track,0).position;
  assert.ok(pos.distanceTo(new THREE.Vector3(...expected).add(new THREE.Vector3(.1,.15,.2)))<1e-6);
  let shared=0;source.geometry.addEventListener('dispose',()=>shared++);source.material.addEventListener('dispose',()=>shared++);
- swarm.dispose();assert.equal(shared,0);assert.equal(source.root.children.length,10);
+ swarm.dispose();assert.equal(shared,0);assert.equal(source.root.children.length,1);
  const fallback=createMeteorSwarmObject({tracks:createMeteorSwarmTracks({count:60})});
  assert.equal(fallback.detailCount,0);assert.equal(fallback.proxyCount,60);assert.equal(fallback.root.children.length,1);
  let freed=0;for(const r of [fallback.root.children[0],fallback.root.children[0].geometry,fallback.root.children[0].material])r.addEventListener('dispose',()=>freed++);
@@ -107,6 +107,7 @@ test('single source preserves exact phase and uses complete proxy fallback if th
  const textured=createMeteorSwarmObject({source:source.root,tracks,detailLimit:0});textured.update(7);
  assert.deepEqual(snapshot(textured),snapshot(original));assert.equal(textured.detailCount,240);
  source.root.remove(source.root.children[METEOR_SOURCE_MODEL.scene]);
+ assert.equal(source.root.children.length,0);
  const missing=createMeteorSwarmObject({source:source.root,tracks});
  assert.equal(missing.originalDetailCount,0);assert.equal(missing.sharedTexturedCount,0);assert.equal(missing.proxyCount,240);
  assert.deepEqual(missing.sourceScenes,[]);assert.equal(missing.batchCount,1);
