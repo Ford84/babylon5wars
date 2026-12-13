@@ -26,3 +26,11 @@ test('targeted mine shots enforce contact visibility, lock-on and DEW armour; no
  const specific=settleShotAtMine(mine('dew'),{...args,specificEW:2});assert.equal(specific.toHit,12);assert.equal(specific.mine.marked,1);assert.equal(specific.mine.destroyed,false);
  assert.equal(settleShotAtMine(specific.mine,{...args,specificEW:2,damage:5}).mine.destroyed,true);
 });
+
+test('an activated DEW remains a stationary target while a launched captor is not',()=>{
+ const a=mineMovementEnd(mine('dew'),target(),1).mine;
+ const b=mineEntryTrigger(mine('captor'),target(),1).mine;
+ const shot={visible:true,rangePenalty:0,fireControl:[2,3,4],roll:1,damage:6};
+ assert.equal(settleShotAtMine(a,shot).mine.destroyed,true);
+ assert.throws(()=>settleShotAtMine(b,shot),/stationary target/);
+});

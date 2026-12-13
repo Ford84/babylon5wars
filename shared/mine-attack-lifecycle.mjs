@@ -29,13 +29,12 @@ export function mineEntryTrigger(mine,unit,turn,{lockOn=true}={}){
 }
 // DEW selects the first eligible unit to FINISH movement, not a unit merely
 // crossing the range. An explicit ordered caller is required.
-export function mineMovementEnd(mine,unit,turn,{lockOn=true}={}){
- valid(mine,unit,turn);need(typeof lockOn==='boolean','Invalid lock-on result');
+export function mineMovementEnd(mine,unit,turn){
+ valid(mine,unit,turn);
  if(mine.kind!=='dew')return null;
  need(int(mine.rechargeTurns,1),'DEW weapon recharge must be source-reviewed');
  if(!ready(mine,turn))return null;
- let range=targetRange(mine,unit);
- if(!lockOn)range=Math.min(range,Math.floor(mine.range/2));
+ const range=targetRange(mine,unit);
  if(!qualifies(mine,unit,range))return null;
  const pending=order(mine,unit,turn,'dew');
  return {mine:{...mine,active:true,pending},event:pending,immediate:false,interceptable:true};
@@ -74,7 +73,7 @@ export function settleDew(mine,{targetId,turn,toHit,roll=null}){
 // Enemy target visibility must come from authoritative side contact records.
 // Damage is an already rolled volley, not an amount provided by the client.
 export function settleShotAtMine(mine,{visible,rangePenalty,fireControl,generalLock=0,specificEW=0,damaging=true,proximity=false,roll,damage}){
- need(!mine.destroyed&&!mine.pending,'Mine is no longer a stationary target');
+ need(!mine.destroyed&&(!mine.pending||mine.kind==='dew'),'Mine is no longer a stationary target');
  need(int(roll,1)&&roll<=20&&int(damage),'Invalid mine-target shot');
  const toHit=mineAttackNumber({mine,visible,rangePenalty,fireControl,generalLock,specificEW,damaging,proximity});
  const hit=roll<=toHit;
