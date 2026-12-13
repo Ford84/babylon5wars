@@ -1,3 +1,4 @@
+import {cloudStateAt} from './shadow-special-scenarios.mjs';
 import {hasBioDrives} from './shadow-stage1.mjs';
 import {graviticShieldConfig,initialiseGraviticGenerators,graviticShieldPowerPlan,graviticEmitterOnline} from './gravitic-shields.mjs';
 import {isCapacitorHull,vorlonAutonomous} from './vorlon-power.mjs';
@@ -72,11 +73,13 @@ export function initialiseAdvancedState(hull){
 // included in the printed SCS deficit. Zero-power diamonds release zero.
 export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,ewPower=0,sustainedPower=0,tractorPower=0,shieldPower=0,shutdown=false,maintainingJump=false,allowShutdown=false,baseTrial=null,baseDemand=null}){
  check(!isCapacitorHull(hull),'Use capacitor power allocation');
- const fixed=generalSystemPower(hull);
+ const fixed=generalSystemPower(hull),cloud=baseTrial?.shadowCloud?.exposure?.inside?baseTrial.shadowCloud:null;
  check(Array.isArray(deactivated)&&new Set(deactivated).size===deactivated.length&&deactivated.every(id=>Object.hasOwn(fixed,id)),'Invalid power deactivation');
  check(Array.isArray(destroyedSystems)&&!deactivated.some(id=>destroyedSystems.includes(id)),'Destroyed systems cannot release power');
  check([reactorLoss,purchasedThrust,ewPower,sustainedPower,tractorPower,shieldPower].every(int),'Invalid power demand');
  check(typeof shutdown==='boolean'&&typeof maintainingJump==='boolean','Invalid power state');
+ // Cloud-damped mounts remain a spent load, never a source of spare power.
+ deactivated=deactivated.filter(id=>!cloud?.disabled.includes(id));
  if(isStarbase(hull)){
   check(!purchasedThrust&&!maintainingJump,'Bases cannot purchase thrust or maintain jump points');
   check(baseTrial?.condition?.damage,'Section reactor state required for a base');
@@ -113,7 +116,8 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  check(!initial||state?.revision===1,'Invalid advanced state revision');
  check(!initial||trial.advancedSystems||turn===1,'Advanced state missing from ongoing battle');
  check(doubleArm.every(id=>Object.hasOwn(c.sustained,id))&&Object.keys(tractorReserve).every(id=>c.tractors.includes(id)),'Unknown advanced power mount');
- const dead=new Set(destroyedSystems),inactive=new Set([...deactivated,...burstPowerConstraints(trial,turn,destroyedSystems).forced]);
+ const cloud=cloudStateAt(trial,turn),dead=new Set(destroyedSystems),inactive=new Set([...deactivated,...burstPowerConstraints(trial,turn,destroyedSystems).forced,...(cloud?.disabled??[]).filter(id=>!dead.has(id)&&Object.hasOwn(generalSystemPower(hull),id))]);
+ if(cloud?.exposure.inside&&doubleArm.length)throw new RangeError('Energy Damping Field prevents sustained double arming');
  for(const [id,sc] of Object.entries(c.sustained)){
   const prev=state.sustained[id];
   check(prev&&prev.turn===turn-1,'Missing sustained arming history');
@@ -188,7 +192,7 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
   let net;for(let i=0;i<=candidates.length;i++){net=basePowerNetwork({hull,systemPower:fixed,damage:trial.condition.damage,reactors:trial.condition.effects.baseReactors??{},deactivated:[...deactivated],...(config?{extraDemand:baseSectionPowerDemand(hull,{tractorReserve:Object.fromEntries(Object.entries(shieldPlan().byGenerator).map(([id,g])=>[id,g.extraPower]))})}:{})});if(net.valid)break;const deficit=net.sections.filter(s=>s.balance<0&&s.isolated).map(s=>s.section);const candidate=candidates.find(([id])=>!deactivated.has(id)&&(!deficit.length||deficit.includes(hull.scs.systems.find(s=>s.id===id)?.section)));if(!candidate)break;deactivated.add(candidate[0]);}
   return {deactivated:[...deactivated],shutdown:!net?.valid};
  }
- const balance=()=>hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].map(id=>fixed[id]??0))-(shieldPlan()?.totalPower??0);
+ const balance=()=>hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].filter(id=>!cloudStateAt(trial,turn)?.disabled.includes(id)).map(id=>fixed[id]??0))-(shieldPlan()?.totalPower??0);
  let remaining=balance();
  // When damage creates a Primordial power deficit, preserve the
  // main slicers and sensors for ordinary tactical combat, shedding jump-point

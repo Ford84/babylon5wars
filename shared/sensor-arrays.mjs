@@ -29,6 +29,7 @@ export function sensorPool(arrays,globalLoss=0,{boostId=null,points=0}={}){
  return Math.max(0,arrays.reduce((n,s)=>n+(s.active?Math.max(0,s.current+(s.id===boostId?points:0)):0),0)-globalLoss);
 }
 export function purchasedUsableEW(condition,allocation){
+ if(condition.shadowCloud?.consecutive>0)return 0;
  if(!condition.sensorArrays)return condition.sensorStrength>0?(allocation?.extraEW??0):0;
  if(condition.commandDisabled||condition.powerOff)return 0;
  const points=allocation?.extraEW??0,id=allocation?.sensorBoostId;

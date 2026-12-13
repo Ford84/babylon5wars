@@ -32,6 +32,7 @@ export function jumpAvailability(s,ship){
  if(e.shipDestroyed||ship.withdrawn)reasons.push('Ship Unavailable');
  if(e.powerOff||t.powerAllocation?.deactivated?.includes(engine.id))reasons.push('Jump Engine Unpowered');
  if(e.destroyedSystems.includes(engine.id))reasons.push('Jump Engine Destroyed');
+ if(e.shadowCloud?.drainJumpDrive)reasons.push('Energy Damping Field drains the jump engine');
  if(j.readyTurn>s.turn)reasons.push('Recharging Until Turn '+j.readyTurn);
  if(s.jumpPoints?.some(p=>p.shipId===ship.id&&p.status!=='closed'))reasons.push('Jump Point Already Open');
  return {ready:!reasons.length,reasons,risk:advancedJumpDetonationRisk(t.condition.damage.tracks[engine.id]?.marked??0,engine.boxes,isCapacitorHull(hull)?j.extraRechargePoints??0:0)};
