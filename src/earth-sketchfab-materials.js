@@ -12,12 +12,16 @@ export const EARTH_MATERIAL_CAPTURE = Object.freeze({
  sunExportCandidate:Object.freeze([0.8689373845066911,0.4772383610329676,0.13111585932005898]),
  outerRadiusRatio:1.1085
 });
+// Keep the capture immutable. These are renderer-specific calibration candidates,
+// not new source material values. The previous preset supports controlled A/B.
+export const EARTH_STAGE3_MATERIAL=Object.freeze({glossiness:EARTH_MATERIAL_CAPTURE.surface.glossiness,ior:1.5,cloudAlbedoGain:1,anisotropy:1});
+export const EARTH_CALIBRATED_MATERIAL=Object.freeze({glossiness:.75,ior:1.55,cloudAlbedoGain:1.15,anisotropy:8});
 const BASE='/models/terrain/earth-materials/',cache=new Map();
 const tiers=Object.freeze({standard:1,high:2,'4k':4,ultra:8});
 const roles=new Map(Object.entries(EARTH_MATERIAL_CAPTURE).filter(([,v])=>v?.name).map(([k,v])=>[v.name,k]));
 export function earthMaterialRole(material){return roles.get(material?.name)??null;}
 export function earthTextureTier(choice){const k=typeof choice==='number'?choice:choice?.resolution??tiers[choice?.quality??choice];if(![1,2,4,8].includes(k))throw Error('Unknown Earth texture tier');return k;}
-export function earthRoughness(gloss){return 1-THREE.MathUtils.clamp(gloss,0,1)*EARTH_MATERIAL_CAPTURE.surface.glossiness;}
+export function earthRoughness(gloss,calibration=EARTH_CALIBRATED_MATERIAL){return 1-THREE.MathUtils.clamp(gloss,0,1)*calibration.glossiness;}
 function configureTexture(t){
  t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;
  t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
@@ -38,31 +42,39 @@ function additive(m,opacity){
  m.blendEquationAlpha=THREE.AddEquation;m.blendSrcAlpha=THREE.OneFactor;m.blendDstAlpha=THREE.OneMinusSrcAlphaFactor;
  m.premultipliedAlpha=false;m.toneMapped=false;
 }
-function surfaceMaterial(m,original,textures,worldRadius){
+function surfaceMaterial(m,original,textures,worldRadius,calibration){
  const cfg=EARTH_MATERIAL_CAPTURE.surface;
  if(!original.roughnessMap)throw Error('Missing exported Earth roughness map');
  if((original.map?.channel??0)!==0)throw Error('Unexpected Earth surface UV channel');
  m.metalness=0;m.roughness=1;
- // Exported green channel stores 1 - source gloss. Candidate factor conversion.
- m.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor = 1.0 - (1.0 - roughnessFactor) * 0.6050085778189486;');};
- m.customProgramCacheKey=()=> 'earth-sketchfab-gloss-factor-v1';
+ // Exported green channel stores 1 - source gloss. Sharpen ocean highlights
+ // with a bounded microsurface factor while keeping rough land rough.
+ const gloss=calibration.glossiness.toFixed(16);
+ m.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor = 1.0 - (1.0 - roughnessFactor) * '+gloss+';');};
+ m.customProgramCacheKey=()=> 'earth-sketchfab-gloss-factor-'+gloss;
  m.bumpMap=textures.bump;
  // Three derivative scale is in scene units; verify this candidate in screenshots.
  m.bumpScale=cfg.bump*worldRadius/10;
  if('specularIntensity' in m)m.specularIntensity=cfg.specular;
+ if('ior' in m)m.ior=calibration.ior;
  m.normalMap=null;m.emissive?.setRGB(0,0,0);m.emissiveMap=null;
  m.transparent=false;m.opacity=1;m.alphaTest=0;m.depthWrite=true;m.depthTest=true;m.side=THREE.FrontSide;m.toneMapped=false;
 }
-function layerMaterial(m,original,role,textures,ownedTextures){
+function layerMaterial(m,original,role,textures,ownedTextures,calibration,maxAnisotropy){
  const cfg=EARTH_MATERIAL_CAPTURE[role];additive(m,cfg.opacity);m.alphaTest=cfg.mask??0;
  m.metalness=0;m.roughness=1;m.roughnessMap=null;m.emissive?.setRGB(0,0,0);m.emissiveMap=null;m.map=null;
  if(role==='clouds'){
   if(!original.map)throw Error('Missing exported cloud alpha texture');
   // Shared image; independent captured opacity UV transform. Sample alpha.
-  const alpha=original.map.clone();ownedTextures.push(alpha);alpha.offset.x=cfg.opacityOffset;alpha.updateMatrix();alpha.needsUpdate=true;m.alphaMap=alpha;
+  const alpha=original.map.clone();ownedTextures.push(alpha);alpha.offset.x=cfg.opacityOffset;alpha.updateMatrix();
+  // The original 8K alpha matches the source exactly; preserve it, with
+  // hardware-bounded anisotropy on grazing-angle cloud sampling.
+  alpha.anisotropy=Math.max(1,Math.min(calibration.anisotropy,maxAnisotropy));
+  alpha.needsUpdate=true;m.alphaMap=alpha;
   m.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>','#ifdef USE_ALPHAMAP\n diffuseColor.a *= texture2D(alphaMap, vAlphaMapUv).a;\n #endif');};
   m.customProgramCacheKey=()=> 'earth-sketchfab-cloud-alpha-v1';
-  m.color.setRGB(cfg.albedo,cfg.albedo,cfg.albedo,THREE.LinearSRGBColorSpace);
+  const albedo=Math.min(1,cfg.albedo*calibration.cloudAlbedoGain);
+  m.color.setRGB(albedo,albedo,albedo,THREE.LinearSRGBColorSpace);
   if('specularIntensity' in m)m.specularIntensity=0;
   // Exported normal texture is constant; do not invent cloud relief.
   m.normalMap=null;m.normalScale?.set(cfg.normalStrength,cfg.normalStrength);
@@ -77,7 +89,7 @@ function layerMaterial(m,original,role,textures,ownedTextures){
  }
 }
 // Operate once on the assembled clone, including both 8K GLB parts.
-export async function prepareEarthMaterials(object,choice,{worldRadius,loader=new THREE.TextureLoader()}={}){
+export async function prepareEarthMaterials(object,choice,{worldRadius,loader=new THREE.TextureLoader(),calibration=EARTH_CALIBRATED_MATERIAL,maxAnisotropy=1}={}){
  if(!(worldRadius>0&&Number.isFinite(worldRadius)))throw Error('Invalid Earth radius');
  const k=earthTextureTier(choice),found=new Set();
  object.traverse(n=>{if(n.isMesh)for(const m of (Array.isArray(n.material)?n.material:[n.material])){const role=earthMaterialRole(m);if(role)found.add(role);}});
@@ -90,7 +102,7 @@ export async function prepareEarthMaterials(object,choice,{worldRadius,loader=ne
   const replace=original=>{
    const role=earthMaterialRole(original);if(!role)return original;if(clones.has(original))return clones.get(original);
    const m=original.clone();clones.set(original,m);
-   if(role==='surface')surfaceMaterial(m,original,textures,worldRadius);else layerMaterial(m,original,role,textures,ownedTextures);
+   if(role==='surface')surfaceMaterial(m,original,textures,worldRadius,calibration);else layerMaterial(m,original,role,textures,ownedTextures,calibration,maxAnisotropy);
    m.needsUpdate=true;return m;
   };
   const assignments=[];object.traverse(n=>{if(n.isMesh)assignments.push([n,Array.isArray(n.material)?n.material.map(replace):replace(n.material)]);});
@@ -102,4 +114,16 @@ export async function prepareEarthMaterials(object,choice,{worldRadius,loader=ne
 export function describeEarthAtmosphere(object){
  let shells=0;object.traverse(n=>{if(n.isMesh){const mats=Array.isArray(n.material)?n.material:[n.material];if(mats.length&&mats.every(m=>['outer','inner'].includes(earthMaterialRole(m))))shells++;}});
  return {resources:[],shells,fallback:false};
+}
+
+// Read decoded source sizes, not the requested tier or an assumed GPU allocation.
+export function earthMaterialDiagnostics(object){
+ const out={};
+ const describe=t=>{const image=t?.image;if(!image)return null;return {width:image.width??image.naturalWidth??null,height:image.height??image.naturalHeight??null,anisotropy:t.anisotropy};};
+ object.traverse(n=>{if(!n.isMesh)return;for(const m of (Array.isArray(n.material)?n.material:[n.material])){
+  const role=earthMaterialRole(m);
+  if(role==='surface'){out.surface=describe(m.map);out.bump=describe(m.bumpMap);out.roughness=describe(m.roughnessMap);}
+  if(role==='clouds')out.cloud=describe(m.alphaMap);
+ }});
+ return out;
 }

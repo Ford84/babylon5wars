@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
+import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
+import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,earthSunInExportAxes} from '../src/earth-render-profile.js';
 function fixture(split=false){
  const root=new THREE.Group(),surfacePart=new THREE.Group(),atmospherePart=new THREE.Group(),mats={},meshes={};
  if(split)root.add(surfacePart,atmospherePart);
@@ -18,19 +19,19 @@ function fixture(split=false){
 }
 const loader={async loadAsync(){return new THREE.Texture();}};
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8);
-test('tier and gloss mapping',()=>{assert.equal(earthTextureTier({quality:'ultra'}),8);assert.equal(earthTextureTier('high'),2);near(earthRoughness(.8),1-.8*C.surface.glossiness);assert.throws(()=>earthTextureTier(3));});
+test('tier and gloss mapping',()=>{assert.equal(earthTextureTier({quality:'ultra'}),8);assert.equal(earthTextureTier('high'),2);near(earthRoughness(.8,EARTH_STAGE3_MATERIAL),1-.8*C.surface.glossiness);near(earthRoughness(.8),1-.8*EARTH_CALIBRATED_MATERIAL.glossiness);assert.throws(()=>earthTextureTier(3));});
 for(const k of [1,2,4,8])test('Earth materials and immutable source geometry, '+k+'K',async()=>{
- const {root,mats,meshes}=fixture(k===8),copy=root.clone(true),loaded=[],resources=await prepareEarthMaterials(copy,k,{worldRadius:10,loader:{async loadAsync(url){loaded.push(url);return new THREE.Texture();}}});
+ const {root,mats,meshes}=fixture(k===8),copy=root.clone(true),loaded=[],resources=await prepareEarthMaterials(copy,k,{worldRadius:10,maxAnisotropy:16,loader:{async loadAsync(url){loaded.push(url);return new THREE.Texture();}}});
  try{
   const byRole={};copy.traverse(n=>{if(n.isMesh)for(const role of Object.keys(mats))if(n.material.name===mats[role].name)byRole[role]=n;});
   const {outer,inner,clouds:cloud,surface}=Object.fromEntries(Object.entries(byRole).map(([role,n])=>[role,n.material]));
   for(const m of [outer,inner,cloud]){assert.equal(m.blending,THREE.CustomBlending);assert.equal(m.blendDst,THREE.OneFactor);assert.equal(m.side,THREE.FrontSide);assert.equal(m.depthWrite,false);}
   near(outer.opacity,C.outer.opacity);near(outer.alphaTest,C.outer.mask);near(inner.color.b,C.inner.rgb[2]*C.inner.albedo);
-  near(cloud.alphaMap.offset.x,C.clouds.opacityOffset);assert.equal(cloud.alphaMap.source,mats.clouds.map.source);near(mats.clouds.map.offset.x,-.28);
-  near(surface.bumpScale,C.surface.bump);assert.equal(surface.roughnessMap,mats.surface.roughnessMap);assert.equal(mats.surface.bumpMap,null);
+  near(cloud.alphaMap.offset.x,C.clouds.opacityOffset);near(cloud.color.r,C.clouds.albedo*EARTH_CALIBRATED_MATERIAL.cloudAlbedoGain);assert.equal(cloud.alphaMap.anisotropy,8);assert.equal(mats.clouds.map.anisotropy,1);assert.equal(cloud.alphaMap.source,mats.clouds.map.source);near(mats.clouds.map.offset.x,-.28);
+  near(surface.bumpScale,C.surface.bump);near(surface.ior,1.55);near(surface.specularIntensity,C.surface.specular);assert.equal(surface.roughnessMap,mats.surface.roughnessMap);assert.equal(mats.surface.bumpMap,null);
   for(const role of Object.keys(meshes))assert.equal(byRole[role].geometry,meshes[role].geometry);
   assert.equal(describeEarthAtmosphere(copy).shells,2);assert.ok(loaded.some(url=>url.endsWith('bump-'+k+'k.jpg')));
-  const shader={fragmentShader:'#include <roughnessmap_fragment>'};surface.onBeforeCompile(shader);assert.match(shader.fragmentShader,/0\.6050085778189486/);
+  const shader={fragmentShader:'#include <roughnessmap_fragment>'};surface.onBeforeCompile(shader);assert.match(shader.fragmentShader,/0\.7500000000000000/);
  }finally{resources.forEach(r=>r.dispose());}assert.equal(earthTextureCacheSize(),0);
 });
 test('shared leases survive disposal of one planet',async()=>{
@@ -56,4 +57,37 @@ test('all six committed Earth scalar textures match the original-derived manifes
   assert.equal(bytes.length,expected.bytes,name);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),expected.sha256,name);
  }
+});
+
+test('inverse captured root rotation maps light into GLB axes without changing its length',()=>{
+ const original=new THREE.Vector3(...C.sunSource);
+ const mapped=new THREE.Vector3(...earthSunInExportAxes(C.sunSource));
+ near(original.length(),mapped.length());
+ const roundTrip=mapped.clone().applyAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);
+ assert.ok(roundTrip.distanceTo(original)<1e-12);
+ assert.deepEqual(EARTH_DIRECTION_PROFILE.sunDirection,C.sunExportCandidate);
+ const tactical=new THREE.Vector3(-Math.sqrt(3)/2,2,.5).normalize();
+ assert.ok(original.dot(tactical)<0);assert.ok(mapped.dot(tactical)>0);
+ assert.equal(EARTH_DIRECTION_PROFILE.sunlight,EARTH_STAGE3_RENDER_PROFILE.sunlight);
+ assert.ok(EARTH_LIGHT_PROFILE.sunlight>EARTH_DIRECTION_PROFILE.sunlight);
+ assert.equal(EARTH_RENDER_PROFILE.exposure,EARTH_STAGE3_RENDER_PROFILE.exposure);
+ assert.equal(EARTH_RENDER_PROFILE.environmentEnabled,false);
+});
+test('decoded cloud dimensions and anisotropy respect hardware and do not mutate the source',async()=>{
+ const {root,mats}=fixture();mats.clouds.map.image={width:4096,height:2048};
+ const a=root.clone(true),res=await prepareEarthMaterials(a,4,{worldRadius:10,maxAnisotropy:4,loader});
+ try{
+  assert.deepEqual(earthMaterialDiagnostics(a).cloud,{width:4096,height:2048,anisotropy:4});
+  assert.equal(mats.clouds.map.anisotropy,1);
+  assert.equal(mats.clouds.map.offset.x,-.28);
+ }finally{res.forEach(r=>r.dispose());}
+});
+test('Stage 3 comparison preset retains captured gloss, cloud colour and filtering',async()=>{
+ const {root,meshes}=fixture(),res=await prepareEarthMaterials(root,2,{worldRadius:10,maxAnisotropy:16,calibration:EARTH_STAGE3_MATERIAL,loader});
+ try{
+  near(meshes.clouds.material.color.r,C.clouds.albedo);assert.equal(meshes.clouds.material.alphaMap.anisotropy,1);
+  near(meshes.surface.material.ior,1.5);
+  const shader={fragmentShader:'#include <roughnessmap_fragment>'};meshes.surface.material.onBeforeCompile(shader);
+  assert.match(shader.fragmentShader,/0\.6050085778189486/);
+ }finally{res.forEach(r=>r.dispose());}
 });
