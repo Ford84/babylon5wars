@@ -52,7 +52,7 @@ function GraphicalTerrainHazardSetup({game,busy,onSave}){
  {zone.type==='electromagnetic-storm'&&<label>Storm Turns (blank = every turn)<input value={zone.turns?.join(',')??''} onChange={e=>update(h=>{const {turns,...rest}=h;return e.target.value.trim()?{...rest,turns:e.target.value.split(',').map(Number)}:rest;})}/></label>}
  {bodies.some(b=>b.id===zone.id)&&zones.some(h=>h.bodyId===zone.id)&&<p className="hint">Removing this body also removes its attached atmosphere and gravity zones.</p>}
  {zone.type==='moon'&&<p className="hint">Paint the occupied hexes; the globe is scaled to that footprint.</p>}
- {zone.type==='nebula'&&<p className="hint">Paint or erase the nebula's footprint using the terrain brush. It creates a local animated 3D gas cloud only; choose the Nebula map type for active nebula rules.</p>}
+ {zone.type==='nebula'&&<p className="hint">Place this independent animated nebula object using the terrain brush; paint, erase or fill its footprint. It can coexist with other terrain, including meteor swarms. Local nebulae are visual only; choose the Nebula map type for active board-wide nebula rules.</p>}
  <button type="button" className="secondary" onClick={()=>{setZones(old=>old.filter(h=>h.id!==selected&&h.bodyId!==selected));setSelected('');}}>Remove Terrain Feature</button></fieldset>}
  <p className="hint">{isIndividualAsteroid(zone)?'Click a hex to position the selected asteroid. Its occupied hexes are highlighted.':'Click hexes to paint the selected zone. Different zones can overlap. Select Remove Hexes to erase.'}</p>
  <TerrainHexPicker map={map} zones={zones} selectedId={selected} source={zone?.source??(type==='black-hole'?blackHoleSource(map):undefined)} onPick={pick} disabled={busy||!zone||zone.type==='planet'}/>

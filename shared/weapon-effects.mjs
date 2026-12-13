@@ -1,6 +1,16 @@
+import {advanceHex} from './movement-rules.mjs';
 // Presentation only. Server hit/damage outcomes never depend on animation timing.
-export const isWeaponPlaybackEvent=e=>e?.event_type==='planet_cracker_fired'||e?.event_type==='weapons_fired';
+export const isWeaponPlaybackEvent=e=>e?.event_type==='planet_cracker_fired'||e?.event_type==='weapons_fired'||e?.event_type==='terrain_meteor_strike';
 export function weaponEffects(event){
+ if(event?.event_type==='terrain_meteor_strike'||event?.type==='terrain_meteor_strike'){
+  const p=event.public??event;
+  if(!Number.isSafeInteger(p.q)||!Number.isSafeInteger(p.r)||!Number.isInteger(p.heading)||p.heading<0||p.heading>5||!Number.isFinite(p.damage)||p.damage<0)return [];
+  const to={q:p.q,r:p.r},from=advanceHex(to,p.heading),mid={q:(from.q+to.q)/2,r:(from.r+to.r)/2},id=event.id??p.shipId;
+  if(!p.intercepted)return [{id:id+'-rock',from,to,effect:'meteor',delay:0,duration:760,colour:'#a49b91',hit:true}];
+  const result=[{id:id+'-rock',from,to:mid,effect:'meteor',delay:0,duration:410,colour:'#a49b91',hit:true},{id:id+'-interceptor',from:to,to:mid,effect:'meteor-interceptor',delay:240,duration:170,colour:'#8ce8ff',hit:true}];
+  if(p.damage>0)result.push({id:id+'-residue',from:mid,to,effect:'meteor-fragment',delay:410,duration:340,colour:'#a49b91',hit:true});
+  return result;
+ }
  if(event?.event_type==='planet_cracker_fired'||event?.type==='planet_cracker_fired'){
   const p=event.public??event,hexes=p.hexes;
   if(!Array.isArray(hexes)||hexes.length!==4||!hexes.every(h=>Number.isSafeInteger(h.q)&&Number.isSafeInteger(h.r)))return [];

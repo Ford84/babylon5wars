@@ -1,3 +1,4 @@
+import {meteorPendingView} from './terrain-meteor-strikes.mjs';
 import {cssConventionalDefencesSupported,apparentAdaptiveArmour} from './chameleon-defences.mjs';
 // Server-provisioned, ship-only research mode. Never enabled by a client,
 // fleet purchase, production start, or a normal CSS save. A complete ordinary
@@ -149,7 +150,7 @@ export function cssResearchView(s,playerId){
  const request=diceRequestView(s);
  const diceRequest=request?Object.fromEntries(['id','actorId','label','sides','count','unitId','targetId','formula','values'].filter(k=>Object.hasOwn(request,k)).map(k=>[k,clone(request[k])])):null;
  const privatePhase=privatePhaseView(s,playerId);
- return {...v,...(privatePhase?{privatePhase}:{}),diceRequest,interactive:true,locked:privatePhase?false:!!s.locks[playerId],needsAction:requiredActors(s).includes(playerId),unitPhaseLocks:Object.fromEntries(owns.map(u=>[u.id,!!s.unitPhaseLocks?.[u.id]])),movingUnitId:s.phase==='movement'?(s.operations?mover?.id:requiredActors(s).includes(playerId)?own.id:null):null,
+ return {...v,...(privatePhase?{privatePhase}:{}),diceRequest,meteorPending:meteorPendingView(s,playerId),interactive:true,locked:privatePhase?false:!!s.locks[playerId],needsAction:requiredActors(s).includes(playerId),unitPhaseLocks:Object.fromEntries(owns.map(u=>[u.id,!!s.unitPhaseLocks?.[u.id]])),movingUnitId:s.phase==='movement'?(s.operations?mover?.id:requiredActors(s).includes(playerId)?own.id:null):null,
   researchDefence:s.phase==='fire_resolution'&&!s.combatStarted?{incoming,reserves,fighterReserves,ballisticIncoming,shieldChoices:cssShieldOptions(s,playerId).map(shieldChoiceView),directions:incomingDirections(s,playerId,attacks)}:null,
   elintDisruption:s.phase==='ew_disruption'?clone((s.elintDisruptions??[]).find(x=>x.removed===null&&x.actorId===playerId)??null):null,
   ...(s.cssInteractiveResearch===2?cssBoardingView(s,playerId,mover,v.ships,v.shuttles):{}),ballisticOptions,ballisticSalvos,ballisticMarkers,tractorLinks:visibleTractors,...tractorView,selfRepairOptions:s.phase==='adjust'?repairOptionsForOwner(s,playerId):[],elintContext:null,closeCombatOptions,

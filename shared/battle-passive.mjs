@@ -1,4 +1,5 @@
 import {shadowTelepathOptions} from './shadow-special-battle.mjs';
+import {meteorPendingView} from './terrain-meteor-strikes.mjs';
 import {movementOptions} from './movement-options.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
 import {aiShadowBombFire,aiShadowRecovery,aiShadowRendezvous,aiOutpostPivot} from './battle-ai-shadow.mjs';
@@ -57,6 +58,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   if(s.diceRequest)command={type:s.diceRequest.values?'dice-ok':'dice-roll',requestId:s.diceRequest.id};
   else if(s.collisionPending){const p=s.collisionPending;command={type:'collision-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.energyMinePending){const p=s.energyMinePending;command={type:'energy-mine-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
+  else if(s.meteorPending){const p=meteorPendingView(s,id),gun=[...(p.guns??[])].sort((a,b)=>a.intercept-b.intercept||a.id.localeCompare(b.id))[0];command={type:'meteor-intercept',id:p.id,guns:gun?[gun.id]:[]};}
   else if(s.pulsarPending){const p=s.pulsarPending;command={type:'pulsar-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.carrierEscape)command={type:'carrier-escape',selected:s.carrierEscape.craft.slice(0,s.carrierEscape.count).map(x=>x.id)};
   else if(s.phase==='telepathic_attacks'){const o=shadowTelepathOptions(s,id)[0],target=s.opponentBehaviour==='basic'?[...o.targets].sort((a,b)=>b.threshold-a.threshold||a.targetId.localeCompare(b.targetId))[0]:null;command={type:'shadow-telepath',unitId:o.unitId,targetId:target?.targetId??null};}
