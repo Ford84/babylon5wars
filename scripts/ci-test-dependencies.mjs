@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('weapon-charge-display',/^(?:src\/(?:WeaponActions\.jsx|WeaponChargeStatus\.jsx|weapon-charge-display\.mjs)|shared\/weapon-(?:rate-of-fire|readiness)\.mjs|tests\/plasma-charge-cycle\.test\.mjs)$/,'plasma-charge-cycle weapon-resolution weapon-targeting'),
  entry('battle-music',/^src\/(?:music-playback\.mjs|useBattleMusic\.jsx|main\.jsx)$/,'music-playback'),
  entry('battle-year',/^(?:shared\/battle-year\.mjs|src\/(?:LobbyScreen|BattleSetupPanel|FleetSetup)\.jsx|worker\/(?:lobby-routes|staging-routes|private-fleet|automated-game)\.mjs)$/,'battle-year fleet-setup automated-api private-fleet'),
  entry('historical-reactor-refits',/^(?:shared\/(?:historical-reactor-refits|hull-registry|weapon-catalog)\.mjs|src\/ShipSystems\.jsx|shared\/showcase-sheets\.mjs|scripts\/audit-ship-bundles\.mjs)$/,'historical-reactor-refits guided-combat'),
