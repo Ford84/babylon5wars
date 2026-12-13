@@ -7,7 +7,7 @@ import {ScenarioMapLegend} from './ScenarioMapOverlay.jsx';
 import {installViewerWheel} from './viewer-wheel.mjs';
 import {isMapLongPress} from './map-scs-gesture.mjs';
 import {createJumpPointAnimator} from './jump-point-effects-3d.js';
-import {reconcileSceneUnits,clearSceneUnits} from './map-unit-scene.mjs';
+import {reconcileSceneUnits,clearSceneUnits,makeInstancedFormation,disposeFormationInstances,fighterFormationAudit} from './map-unit-scene.mjs';
 import {createEarthRenderPass} from './earth-render-profile.js';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
 import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,fighterDisplayPosition,MODEL_DEFAULTS,tacticalModelYaw,modelYawCorrection,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
@@ -70,15 +70,14 @@ function colourSentri(g){
  g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
 }
 function makeFighterFormation(flight,fighterGeometries){
- const group=new THREE.Group();
  const config=tacticalFighterModel(flight),positions=config.formation,loaded=fighterGeometries.get(tacticalFighterModelKey(flight,config));
- for(const slot of activeFighterSlots(flight)){
-  const p=positions[slot-1],display=fighterDisplayPosition(config,slot);if(!p||!display)continue;
-  const mesh=loaded?loaded():new THREE.Mesh(fighterGeometry,fighterMaterial);
-  if(!loaded)mesh.scale.setScalar(config.mapSize/4.8);
-  const [x,height,z,pitch,bank]=display;
-  mesh.position.set(x,1+height,z);mesh.rotation.set(pitch,0,bank);group.add(mesh);
- }
+ const slots=activeFighterSlots(flight).flatMap(slot=>{const display=fighterDisplayPosition(config,slot);return positions[slot-1]&&display?[{slot,display}]:[];});
+ const create=()=>{const mesh=loaded?loaded():new THREE.Mesh(fighterGeometry,fighterMaterial);if(!loaded)mesh.scale.setScalar(config.mapSize/4.8);return mesh;};
+ if(slots.length>1){const instanced=makeInstancedFormation(create(),slots);if(instanced)return instanced;}
+ // Single craft and unsupported special materials/mesh types retain the
+ // original presentation, including exact non-contiguous slot positions.
+ const group=new THREE.Group();
+ for(const {display} of slots){const mesh=create(),[x,height,z,pitch,bank]=display;mesh.position.set(x,1+height,z);mesh.rotation.set(pitch,0,bank);group.add(mesh);}
  return group;
 }
 
@@ -197,7 +196,7 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
    const f=model?.token==='primus'?fallback:loaded||fallback;
    return {key:'hull:'+modelKey,asset:f,create:f};
   }
-  const removeUnit=({model,ring})=>{scene.remove(ring);if(model.userData.jumpPoint&&alive)jumpAnimator.retire(model);else scene.remove(model);};
+  const removeUnit=({model,ring})=>{disposeFormationInstances(model);scene.remove(ring);if(model.userData.jumpPoint&&alive)jumpAnimator.retire(model);else scene.remove(model);};
   function redraw(){
    reconcileSceneUnits(instances,layout,{
     describe,
@@ -228,9 +227,9 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
      const loaded=s.kind==='fighter-flight'?auditFighters&&fighterGeometries.has(tacticalFighterModelKey(s)):s.kind==='shuttle'?shuttleFactories.has(asset?.id):hullFactories.has(tacticalHullModelKey(s));
      const intentionalToken=auditTokens&&asset?.format==='token'&&!asset.url;
      if(!loaded&&!intentionalToken)return [];
-     const copy=model.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,0,0);copy.updateMatrixWorld(true);
-     const size=new THREE.Box3().setFromObject(copy).getSize(new THREE.Vector3());
-     return [{id:s.id,kind:s.kind,activeSlots:s.kind==='fighter-flight'?activeFighterSlots(s):undefined,formationCount:s.kind==='fighter-flight'?model.children.length:undefined,assetId:asset?.id??(intentionalToken?s.flightType:undefined),url:asset?.url,...(intentionalToken?{intentionalToken:true}:{}),renderedUrl:s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s))?.url:s.kind==='shuttle'?shuttleLoaded.get(asset?.id)?.url:(detailFor(s)?asset?.url:hullLoaded.get(tacticalHullModelKey(s))?.url),detail:detailFor(s)?'full':(s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s)):s.kind==='shuttle'?shuttleLoaded.get(asset?.id):hullLoaded.get(tacticalHullModelKey(s)))?.sourceUrl?'tactical':'original',q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,z:model.position.z,yaw:model.rotation.y,extent:Math.max(size.x,size.z),meshCount:entry.meshes.length,gpuTextures:[...new Set(entry.meshes.flatMap(mesh=>(Array.isArray(mesh.material)?mesh.material:[mesh.material]).flatMap(m=>Object.values(m??{}).filter(t=>t?.isTexture))))].filter(t=>t.isCompressedTexture&&t.mipmaps?.length).length}];
+     let extent=model.userData.fighterExtent;
+     if(!model.userData.fighterInstanced){const copy=model.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,0,0);copy.updateMatrixWorld(true);const size=new THREE.Box3().setFromObject(copy).getSize(new THREE.Vector3());extent=Math.max(size.x,size.z);}
+     return [{id:s.id,kind:s.kind,activeSlots:s.kind==='fighter-flight'?activeFighterSlots(s):undefined,...(s.kind==='fighter-flight'?fighterFormationAudit(model):{}),assetId:asset?.id??(intentionalToken?s.flightType:undefined),url:asset?.url,...(intentionalToken?{intentionalToken:true}:{}),renderedUrl:s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s))?.url:s.kind==='shuttle'?shuttleLoaded.get(asset?.id)?.url:(detailFor(s)?asset?.url:hullLoaded.get(tacticalHullModelKey(s))?.url),detail:detailFor(s)?'full':(s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s)):s.kind==='shuttle'?shuttleLoaded.get(asset?.id):hullLoaded.get(tacticalHullModelKey(s)))?.sourceUrl?'tactical':'original',q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,z:model.position.z,yaw:model.rotation.y,extent,meshCount:entry.meshes.length,gpuTextures:[...new Set(entry.meshes.flatMap(mesh=>(Array.isArray(mesh.material)?mesh.material:[mesh.material]).flatMap(m=>Object.values(m??{}).filter(t=>t?.isTexture))))].filter(t=>t.isCompressedTexture&&t.mipmaps?.length).length}];
     });
     auditRef.current(entries);
    }

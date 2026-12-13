@@ -92,3 +92,7 @@ test('planet runtime and high asset changes select the focused browser group',()
  for(const path of ['src/terrain-model-layer.js','src/model-loaders.js','src/Map3D.jsx','shared/terrain-models.mjs','public/models/terrain/high/manifest.json','scripts/animated-planets-browser.mjs','tests/fixtures/animated-planets.jsx'])assert.ok(specialistPlan([path]).groups.includes('animated-planets'),path);
  assert.deepEqual(specialistPlan(['shared/terrain-hazards.mjs']).groups,[]);
 });
+
+test('tactical craft instancing and its acceptance select the existing tactical browser group',()=>{
+ for(const path of ['src/Map3D.jsx','src/map-unit-scene.mjs','tests/map-unit-scene.test.mjs','scripts/small-craft-tactical-browser.mjs','tests/fixtures/small-craft-tactical.jsx'])assert.ok(specialistPlan([path]).groups.includes('tactical'),path);
+});
