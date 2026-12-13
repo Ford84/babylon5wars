@@ -17,7 +17,7 @@ const live=(u,t)=>u&&!u.withdrawn&&!u.escaped&&(craft(u)?u.status==='deployed'&&
 const get=(s,id)=>[...s.ships,...(s.fighterFlights??[]),...(s.shuttles??[])].find(u=>u.id===id);
 const fail=m=>{throw new RangeError(m)};
 const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
-function targetClass(u){if(craft(u))return 'fighter';const h=hullProfile(trial(u)?.libraryId);return ['capital','enormous','base'].includes(h?.class)||h?.stationaryBase?'capital':'medium';}
+function targetClass(u){if(craft(u))return 'fighter';const h=hullProfile(trial(u)?.libraryId);return ['capital','heavy_combat','enormous','base'].includes(h?.class)||h?.stationaryBase?'capital':'medium';}
 function sourceFor(m){return {id:'mine:'+m.id,owner_id:m.side,label:m.name+' Mine',kind:'mine',q:m.q,r:m.r,facing:0,ewAllocation:{offensive:{},defensive:0}};}
 function salvoFor(s,m,u,from){
  const source=sourceFor(m);

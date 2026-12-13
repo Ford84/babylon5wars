@@ -1,3 +1,4 @@
+import {validateMineShots} from './battle-stationary-mine-fire.mjs';
 import {assertNpcHostileTargets} from './battle-ai-scenario.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {lineOfSight} from './weapon-targeting.mjs';
@@ -75,7 +76,9 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   })};
   const validationShips=ships.flatMap(unit=>{if(unit.owner_id===playerId||!inDarkMatter(s,unit))return [unit];const contact=darkMatterContact(s,playerId,unit.id);return contact?[{...unit,q:contact.q,r:contact.r}]:[];});
   const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn,blockingHexes:terrainBlockingHexes(s.scenario)});
- const vortexOrders=validateVortexOrders(s,ship,command.fire?.vortexOrders??[],fire.shots);if(vortexOrders.length)fire.vortexOrders=vortexOrders;
+ const mineShots=validateMineShots(s,ship,command.fire?.mineShots??[],fire.shots,ships);
+ if(mineShots.length)fire.mineShots=mineShots;
+ const vortexOrders=validateVortexOrders(s,ship,command.fire?.vortexOrders??[],[...fire.shots,...mineShots]);if(vortexOrders.length)fire.vortexOrders=vortexOrders;
   const fighterBomb=validateShadowBombOrder(s,ship,command.fire?.fighterBomb);if(fighterBomb)fire.fighterBomb=fighterBomb;
   if(s.scenario?.npcScenario)for(const shot of fire.shots.filter(x=>x.role==='offensive')){
    const targets=shotTargets(shot,ships);
