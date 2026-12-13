@@ -18,7 +18,7 @@ import {createHyperspaceWaveformObject} from './hyperspace-waveform-object.js';
 import {whirlpoolModelPlan} from '../shared/terrain-hyperspace-whirlpool.mjs';
 import {createHyperspaceWhirlpoolObject} from './hyperspace-whirlpool-object.js';
 import {acquireModelAsset} from './model-loaders.js';
-import {markPlanetRenderLayer,correctEarthAtmosphere} from './earth-render-profile.js';
+import {markPlanetRenderLayer} from './earth-render-profile.js';
 import {terrainModelPlan,ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality,BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
@@ -313,9 +313,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       if(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4))throw Error('Incomplete or unsynchronised planet animation');
       const first=spins[0];
       const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>spins.forEach(spin=>spin.update(dt)),seek:seconds=>spins.forEach(spin=>spin.seek(seconds)),dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
-      if(choice.renderProfile){
-       if(choice.renderProfile==='earth')resources.push(...correctEarthAtmosphere(outer));
-      }
+      // Keep the original Earth GLB atmosphere materials for Sketchfab visual parity.
       if(p.atmosphereRadius){
        const fit=fitPlanetAtmosphere(outer,p);resources.push(...fit.resources);
        atmospheres.set(p.id,{id:p.id,mode:p.atmosphereMode,hexCount:p.atmosphereHexCount,radius:p.radius,atmosphereRadius:p.atmosphereRadius,shells:fit.shells,fallback:fit.fallback});
