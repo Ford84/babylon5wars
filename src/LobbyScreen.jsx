@@ -33,7 +33,7 @@ function ScenarioRules({detail}){
  <p>{rules.scope}</p><p>Rules Terrain: {detail.game.terrain_type||'clear-space'} · {detail.game.terrain_hazards?.length||0} hazard zones</p>{detail.game.map_environment==='hyperspace'&&<p>Shared D20 current effects apply before movement. Jump points lead to normal space.</p>}
  <p>Weapon Critical 13: {rules.weaponCritical13}</p><p>Weapons start fully armed. Required dice rolls and acknowledgements use the interactive dice system. Voluntary jump engine deactivation requires more than 50% damage.</p></details>;
 }
-export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,previewOnly,invite,setInvite}){
+export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,tacticalGraphics,changeTacticalGraphics,previewOnly,invite,setInvite}){
  const selected=detail?.game.id===gameId?detail:null;
  const restricted=Array.isArray(selected?.cssProgramming);
  const privateMode=selected?.privateFleetSetup===true;
@@ -60,7 +60,7 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  {selected&&<>
  <BattleInformation detail={selected}/>
  {previewOnly&&<button disabled={busy} onClick={()=>openGame(gameId)}>Load Selected Battle</button>}
- <BattleSetupPanel game={selected.game} user={user} mapPreset={selected.game.map_preset} onMapPresetChange={value=>setup({mapPreset:value})} mapMode={mapMode} onMapModeChange={setMode} busy={busy} readOnly={!editing||!!selected.game.shipyard_test||privateMode&&selected.readiness?.some(r=>r.submitted)}/>
+ <BattleSetupPanel game={selected.game} user={user} mapPreset={selected.game.map_preset} onMapPresetChange={value=>setup({mapPreset:value})} mapMode={mapMode} onMapModeChange={setMode} tacticalGraphics={tacticalGraphics} onTacticalGraphicsChange={changeTacticalGraphics} busy={busy} readOnly={!editing||!!selected.game.shipyard_test||privateMode&&selected.readiness?.some(r=>r.submitted)}/>
  <ScenarioRules detail={selected}/>
  {editing&&selected.game.host_id===user?.id&&!selected.game.shipyard_test&&!(privateMode&&selected.readiness?.some(r=>r.submitted))&&<TerrainHazardSetup key={gameId+':terrain:'+selected.game.revision} game={selected.game} busy={busy} onSave={data=>action(async()=>{await api('/games/'+gameId+'/setup','POST',{expectedRevision:selected.game.revision,...data});})}/>}
  {restricted&&!previewOnly&&selected.cssProgramming.length>0&&<ChameleonProgramming key={gameId} orders={selected.cssProgramming} busy={busy} onSave={order=>action(async()=>{await api('/games/'+gameId+'/css-programming','POST',{...order,expectedRevision:selected.game.revision});})}/>}
