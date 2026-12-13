@@ -15,7 +15,7 @@ export const SPECIALISTS=Object.freeze([
  entry('ai',/^(shared\/(?:battle-ai[^/]*|battle-passive|opponent-behaviour)\.mjs|scripts\/ai-[^/]+\.mjs|tests\/ai-[^/]+\.mjs|\.github\/workflows\/ai-integration\.yml)$/,'battle-ai ai-battle-simulation ai-journal-pagination','ai'),
  entry('planet-cracker',/^(shared\/(?:planet-cracker-[^/]+|planet-killer-[^/]+)\.mjs|shared\/ships\/vorlon\/vorlon-planet-killer-[^/]+\.mjs|ship-imports\/vorlon-planet-killer-[^/]+\/.+|src\/(?:PlanetCrackerSetup|ScenarioMapOverlay)\.jsx|scripts\/planet-cracker-browser\.mjs|tests\/(?:planet-cracker|planet-killer)-[^/]+\.test\.mjs|\.github\/workflows\/planet-cracker-stage4\.yml)$/,'planet-cracker-beam planet-cracker-battle planet-cracker-scenario-ui planet-killer-registration weapon-effects visual-size-catalogue planet-killer-stage5','planet-cracker'),
  entry('gpu-runtime',/^(scripts\/gpu-runtime-browser\.mjs|src\/ktx2-support\.js|tests\/fixtures\/gpu-runtime\..+)$/,'gpu-models','gpu-runtime'),
- entry('animated-planets',/^(?:src\/(?:terrain-model-layer\.js|meteor-swarm-object\.js|earth-render-profile\.js|model-loaders\.js|Map3D\.jsx)|shared\/terrain-(?:models|meteor-swarm)\.mjs|public\/models\/terrain\/high\/.+|scripts\/animated-planets-browser\.mjs|tests\/fixtures\/animated-planets\..+)$/,'','animated-planets'),
+ entry('animated-planets',/^(?:src\/(?:terrain-model-layer\.js|meteor-swarm-object\.js|dust-cloud-object\.js|planet-atmosphere-placement\.js|gravity-flow-object\.js|energy-cloud-objects\.js|hyperspace-rapids-object\.js|hyperspace-waveform-object\.js|hyperspace-whirlpool-object\.js|black-hole-object\.js|earth-render-profile\.js|model-loaders\.js|Map3D\.jsx)|shared\/terrain-(?:models|dust|gravity-flow|energy-clouds|hyperspace-rapids|hyperspace-waveforms|hyperspace-whirlpool|meteor-swarm)\.mjs|public\/models\/terrain\/high\/.+|scripts\/animated-planets-browser\.mjs|tests\/fixtures\/animated-planets\..+)$/,'','animated-planets'),
  entry('fleet-comparison',/^(scripts\/stage3-fleet-performance\.mjs|tests\/fixtures\/stage3-performance\..+)$/,'','fleet-comparison'),
 ]);
 // Designer is its own module with three independent runtime checks.
@@ -36,6 +36,7 @@ export function specialistPlan(paths,{full=false}={}){
  const matched=SPECIALISTS.filter(s=>paths.some(p=>s.paths.test(p)));
  const jobs=full?[...FULL_SPECIALIST_JOBS,...matched.filter(s=>!s.group).map(s=>s.id)]:matched.filter(s=>!s.group).map(s=>s.id);
  const tests=new Set(matched.flatMap(s=>s.tests.map(n=>'tests/'+n+'.test.mjs')));
+ if(paths.some(p=>/^(?:shared\/battle-year\.mjs|tests\/battle-year\.test\.mjs)$/.test(p)))tests.add('tests/battle-year.test.mjs');
  // Core test only: no standalone specialist workflow or merge-gate job.
  if(paths.some(p=>/^(?:shared\/historical-reactor-refits\.mjs|tests\/historical-reactor-refits\.test\.mjs)$/.test(p)))tests.add('tests/historical-reactor-refits.test.mjs');
  // Ordinary Worker edits retain API/version checks, not a historical benchmark.

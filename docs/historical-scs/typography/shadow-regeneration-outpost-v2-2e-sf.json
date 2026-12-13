@@ -1,0 +1,44 @@
+{
+  "sourceSha256": "5ced9c6796f807129cbbf6e11d5b239adc720e198d40e2667b05e29e469448cb",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "Ship title and name/counter",
+      "samples": [
+        "Shadow Regeneration Outpost"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "Specifications and primary hit chart",
+      "samples": [
+        "Point Value: N/A",
+        "6 Fighters, 0 Shuttles Ea."
+      ]
+    },
+    {
+      "family": "City Medium Italic",
+      "role": "Printed italic weapon notes",
+      "samples": [
+        "(Special Structure Rules)"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Primary section and weapon numbers",
+      "samples": [
+        "PRIMARY",
+        "1"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "System armour and ratings",
+      "samples": [
+        "14",
+        "20"
+      ]
+    }
+  ],
+  "sourceReview": "Original PDF p1 reopened: five non-embedded fonts City-Medium, City-MediumItalic, BadlocICG, OmniBlack and EngraversGothicBT-Regular. Source positioned text restored with all five project font faces. Static paths generated from actual TrueType glyph contours; live retains exact positions; browser acceptance pending."
+}

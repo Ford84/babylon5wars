@@ -1,3 +1,4 @@
+import {blackHoleField,BLACK_HOLE_MAP} from './black-hole-battlefield.mjs';
 // Public scenario descriptor adapter; uses the existing revision-locked
 // terrain JSON column. No schema migration and no per-command rule switches.
 import {validateMapHazards} from './terrain-editor.mjs';
@@ -12,6 +13,8 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
  const advanced=input.filter(h=>HYPERSPACE_HAZARD_TYPES.includes(h.type)),ordinary=validateMapHazards(mapPreset,input.filter(h=>!HYPERSPACE_HAZARD_TYPES.includes(h.type))),board=MAP_PRESETS[mapPreset];
  if(!board)fail('Invalid scenario map');
  if(ordinary.some(h=>h.hexes.some(x=>!boardContains(board,x))||h.type==='gravity'&&h.source&&!boardContains(board,h.source)))fail('Terrain hazards must be inside the selected map');
+ if((environment===BLACK_HOLE_MAP)!==!!blackHoleField(ordinary))fail('Select the Black Hole map in Terrain And Hazards to configure its board-wide gravity');
+ if(environment===BLACK_HOLE_MAP&&terrainType!=='clear-space')fail('Black hole battlefield requires normal-space terrain');
  if(!advanced.length)return {hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false};
  if(environment!=='hyperspace'||terrainType!=='hyperspace'||mode!=='multiplayer'||privateFleets)fail('Hyperspace hazard trial requires public-fleet, human multiplayer hyperspace');
  if(ordinary.length||new Set(advanced.map(x=>x.type)).size!==1)fail('Combined environmental hazards are not accepted in this trial');

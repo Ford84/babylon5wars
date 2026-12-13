@@ -24,9 +24,9 @@ export function sustainedShot(config,state,{targetId,inArc,lineOfSight,movementQ
  if(!eligible)return {allowed:false,continuation:!!state.active,reason:'Power, arming, arc, LOS or movement condition failed'};
  return {allowed:true,automaticHit:!!state.active?.hasHit,damageMode:config.damageMode,shotNumber:(state.active?.shots??0)+1,targetId,requiresLockOn:!state.active?.hasHit};
 }
-export function resolveSustainedShot(config,state,conditions,hit){
+export function resolveSustainedShot(config,state,conditions,hit,{misfired=false}={}){
  const shot=sustainedShot(config,state,conditions);check(shot.allowed,'Illegal sustained shot');
- check(typeof hit==='boolean'&&(!shot.automaticHit||hit),'Invalid hit outcome');
+ check(typeof hit==='boolean'&&typeof misfired==='boolean'&&(!misfired||!hit)&&(!shot.automaticHit||hit||misfired),'Invalid hit outcome');
  const active={targetId:shot.targetId,shots:shot.shotNumber,hasHit:!!state.active?.hasHit||hit,usedDefences:[...(state.active?.usedDefences??[])]};
  return {...state,active,completed:true,cooldownTurn:active.shots===config.maxTurns?state.turn+1:null};
 }

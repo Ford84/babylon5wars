@@ -1,0 +1,113 @@
+{
+  "phase": "9E",
+  "base": "ff0bdcfac1ef29c1e919202eb98bf69c4dd17471",
+  "sourceReviewRun": 49034200005,
+  "workspaceRun": 49036022028,
+  "workspaceArtifact": 16642838012,
+  "transferSha256": "ec97f6b6abade712885b90a003a194f000bd8882aa5f956397c191d04ca45dbd",
+  "localImporter": {
+    "applied": true,
+    "registered": 3,
+    "enabled": 3,
+    "ready": 3,
+    "development": 0
+  },
+  "focusedTests": {
+    "passed": 34,
+    "total": 34
+  },
+  "files": [
+    {
+      "path": "shared/imported-ships.mjs",
+      "gitSha": "7a848e60167efbebeb3a9b7da2d1c0af1650a20c"
+    },
+    {
+      "path": "shared/ship-activations.json",
+      "gitSha": "35680ebdeef8aa1c3309d05e4b53acc1fd094e7a"
+    },
+    {
+      "path": "shared/ship-acceptance-evidence.json",
+      "gitSha": "92fe33faf260715e6ab6f88d5dd8f0e9567a7474"
+    },
+    {
+      "path": "ship-imports/centauri-centaurum-upgraded-v1-2e-s5/ship.json",
+      "gitSha": "8874f0abee1a31df50399f5322414f031f838d0a"
+    },
+    {
+      "path": "shared/ships/centauri/centauri-centaurum-upgraded-v1-2e-s5.mjs",
+      "gitSha": "5cd5f2e20a8ca1393e461431f85f30fb1c3ee172"
+    },
+    {
+      "path": "shared/ships/centauri/centauri-centaurum-upgraded-v1-2e-s5-scs.mjs",
+      "gitSha": "9bb0d8ce311565a5f35b1ebfc3de6b842b2356fd"
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-centaurum-upgraded-v1-2e-s5.json",
+      "gitSha": "007ea36b5bc541c2f49c7386fc4af10a761dd8b8"
+    },
+    {
+      "path": "ship-imports/centauri-optine-upgraded-v1-2e-s5/ship.json",
+      "gitSha": "73d3479d6157011b1b2fc3f85f296d194cc3e3bc"
+    },
+    {
+      "path": "shared/ships/centauri/centauri-optine-upgraded-v1-2e-s5.mjs",
+      "gitSha": "5a9dce84d060dc96149f0d34dc7ad5d40002a6f2"
+    },
+    {
+      "path": "shared/ships/centauri/centauri-optine-upgraded-v1-2e-s5-scs.mjs",
+      "gitSha": "3ed9c3004eb631f097a4f8cdc85e773231bbeb07"
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-optine-upgraded-v1-2e-s5.json",
+      "gitSha": "9279e04f3480786094dc115eed20824ed4df7de1"
+    },
+    {
+      "path": "ship-imports/centauri-talvan-upgraded-v1-2e-s5/ship.json",
+      "gitSha": "6df61c2a0d53324eca8dc9b25253f47ab8c63e98"
+    },
+    {
+      "path": "shared/ships/centauri/centauri-talvan-upgraded-v1-2e-s5.mjs",
+      "gitSha": "f2b85cf0800e244bc48a957fad9f67de2819f1c5"
+    },
+    {
+      "path": "shared/ships/centauri/centauri-talvan-upgraded-v1-2e-s5-scs.mjs",
+      "gitSha": "d8c1d5164b3a76bf74e9ad670ab2f8130f237fe7"
+    },
+    {
+      "path": "docs/historical-scs/typography/centauri-talvan-upgraded-v1-2e-s5.json",
+      "gitSha": "0288b968464f5c1de9bce89cbaf0efe0aba222da"
+    }
+  ],
+  "assets": [
+    {
+      "path": "public/images/centauri-centaurum-upgraded-v1-2e-s5-live.svg",
+      "existingPath": "artwork-review/centauri-phase9e/centauri-centaurum-upgraded-v1-2e-s5/centauri-centaurum-upgraded-v1-2e-s5-live.svg",
+      "gitSha": "3b5efd06e35ab1e9d3d303582c2813c00647a68e"
+    },
+    {
+      "path": "public/images/centauri-centaurum-upgraded-v1-2e-s5-v1-schematic.svg",
+      "existingPath": "artwork-review/centauri-phase9e/centauri-centaurum-upgraded-v1-2e-s5/centauri-centaurum-upgraded-v1-2e-s5-v1-schematic.svg",
+      "gitSha": "6b08ed5d4db1a24774ed3928b9625233f9441aca"
+    },
+    {
+      "path": "public/images/centauri-optine-upgraded-v1-2e-s5-live.svg",
+      "existingPath": "artwork-review/centauri-phase9e/centauri-optine-upgraded-v1-2e-s5/centauri-optine-upgraded-v1-2e-s5-live.svg",
+      "gitSha": "5f3182ff34fd030f4028a1cd6098f0e51ff21e3c"
+    },
+    {
+      "path": "public/images/centauri-optine-upgraded-v1-2e-s5-v1-schematic.svg",
+      "existingPath": "artwork-review/centauri-phase9e/centauri-optine-upgraded-v1-2e-s5/centauri-optine-upgraded-v1-2e-s5-v1-schematic.svg",
+      "gitSha": "7be4114c68929feec5cff0e1dfb7b49fb2353dcb"
+    },
+    {
+      "path": "public/images/centauri-talvan-upgraded-v1-2e-s5-live.svg",
+      "existingPath": "artwork-review/centauri-phase9e/centauri-talvan-upgraded-v1-2e-s5/centauri-talvan-upgraded-v1-2e-s5-live.svg",
+      "gitSha": "d4e4863c6aab0776c0ce9082a5384ace33c3ed09"
+    },
+    {
+      "path": "public/images/centauri-talvan-upgraded-v1-2e-s5-v1-schematic.svg",
+      "existingPath": "artwork-review/centauri-phase9e/centauri-talvan-upgraded-v1-2e-s5/centauri-talvan-upgraded-v1-2e-s5-v1-schematic.svg",
+      "gitSha": "32025c1009c538190921efc0d7999f1058331808"
+    }
+  ]
+}

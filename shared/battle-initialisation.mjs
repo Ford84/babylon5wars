@@ -1,3 +1,5 @@
+import {blackHoleField,BLACK_HOLE_MAP} from './black-hole-battlefield.mjs';
+import {isShadowOutpost,outpostDeployment} from './shadow-outpost.mjs';
 import {setupBattleWhirlpool} from './battle-hyperspace-whirlpool.mjs';
 import {setupBattleRapids} from './battle-hyperspace-rapids.mjs';
 import {setupBattleWaveforms} from './battle-hyperspace-waveforms.mjs';
@@ -12,6 +14,8 @@ import {isOrbitalSatellite,validateSatelliteDeployment,refreshSatelliteControl} 
 import {effectiveCondition} from './ship-condition.mjs';
 import {purchaseShipMissiles} from './ship-missile-technology.mjs';
 import {initialiseAblatedArmour} from './ablated-armour.mjs';
+import {initialisePreExistingDamage} from './pre-existing-damage.mjs';
+import {beginBattleUnreliableTurn} from './battle-unreliable.mjs';
 import {rollDie} from './dice.mjs';
 import {initialiseRecoveryObjects} from './recovery-objects.mjs';
 import {configureCarrierHangar} from './hangar-bays.mjs';
@@ -29,12 +33,17 @@ import {initialWeaponHistory} from './weapon-resolution.mjs';
 import {enableOperations} from './vorchan-operations.mjs';
 import {prepareChameleonTrial,refreshBattleChameleons} from './battle-chameleon.mjs';
 import {firstOneSupplementaryOptions} from './first-one-supplementary.mjs';
-import {validateMapHazards} from './terrain-editor.mjs';
+import {validateMapHazards,battlefieldSettings} from './terrain-editor.mjs';
 import {resolveElectromagneticStorms} from './terrain-hazard-events.mjs';
 const fail=m=>{throw new RangeError(m)};
 export function initialiseBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',combatFlow='guided',operations=false,interactiveDice=false,mapEnvironment=DEFAULT_MAP_ENVIRONMENT,scenario=SCENARIO_RULES,initialDie=rollDie}={}){
  if(!isMapEnvironment(mapEnvironment))fail('Invalid map environment');
  const mapArtwork=mapEnvironment;
+ if(mapArtwork===BLACK_HOLE_MAP&&!blackHoleField(scenario.terrainHazards))scenario={...scenario,terrainHazards:battlefieldSettings(BLACK_HOLE_MAP,mapPreset,scenario.terrainHazards??[]).terrainHazards};
+ const hole=blackHoleField(scenario.terrainHazards);
+ if(hole&&mapArtwork!==BLACK_HOLE_MAP)fail('Black hole gravity requires the Black Hole map');
+ if(hole&&(scenario.terrainType??'clear-space')!=='clear-space')fail('Black hole battlefield requires normal-space terrain');
+ if(hole&&rows.some(r=>r.q===hole.source.q&&r.r===hole.source.r))fail('Cannot deploy a ship in the black hole event horizon');
  mapEnvironment=mapEnvironment==='hyperspace'?'hyperspace':'normal-space';
  if(scenario?.firstOneRules?.simultaneousDimensions||scenario?.firstOneRules?.hyperspaceReserves||scenario?.firstOneRules?.crossDimensionalSensors||scenario?.firstOneRules?.dimensionalDisengagement||scenario?.firstOneRules?.concealJumpPointOrigins||scenario?.firstOneRules?.advancedDriveNoScatter)fail('Dimensional combat requires the separate research controller; single-map battle cannot enable these rules');
  const terrainType=scenario?.terrainType??(mapEnvironment==='hyperspace'?'hyperspace':'clear-space');
@@ -48,8 +57,13 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;
   const {hull,points:conversionPoints}=configureCarrierHangar(hullProfile(t?.libraryId),t?.hangarConversions??{});
   if(!hull||t.shipDataRevision!==hull.dataRevision)fail('Create new ships using the corrected Vorchan data');
-  if(hull.scenarioOnly&&(!hull.automaticCombatReady||!scenario.planetCracker))fail('Planet-Killer requires an explicit scenario');
-  if(t.condition||t.damage||t.movement)fail('Start an unplayed battle to use automated rules');
+  if(isShadowOutpost(hull)){
+   if(!hull.automaticCombatReady||!operations||hull.combatPoints===null||scenario.planetCracker||terrainType!=='clear-space'||(scenario.terrainHazards??[]).length)fail('Outpost requires source acceptance and an explicit clear normal-space operations scenario');
+   const valuation=scenario.shadowOutpost?.valuations?.[row.id];
+   outpostDeployment(hull,{speed:row.speed??0,scenarioAuthorised:scenario.shadowOutpost?.authorised===true,valuation,environment:mapEnvironment});
+   if(valuation!==hull.combatPoints)fail('Outpost scenario valuation must match its accepted scenario profile');
+  }else if(hull.scenarioOnly&&(!hull.automaticCombatReady||!scenario.planetCracker))fail('Planet-Killer requires an explicit scenario');
+  if(t.condition||t.damage||t.movement||t.unreliableTurn!==undefined)fail('Start an unplayed battle to use automated rules');
   if(isStarbase(hull)){validateBaseDeployment(hull,row.speed??0,t.baseRotation??'fixed');if(mapEnvironment!=='normal-space'||!operations)fail('Starbases require normal-space operations battles');}
   validateSatelliteDeployment(hull,row.speed??0,t.satelliteControl);
   if(isOrbitalSatellite(hull)&&mapEnvironment!=='normal-space')fail('Orbital satellites require normal space');
@@ -64,6 +78,9 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const ablated=initialiseAblatedArmour(hull,n.condition.damage,initialDie,{actorId:row.owner_id,unitId:row.id});
   n.condition.damage=ablated.damage;
   if(ablated.rolls)journal.push({turn:1,phase:'power',type:'ablated_armour_initialised',shipId:row.id,rolls:ablated.rolls});
+  const existingDamage=initialisePreExistingDamage(hull,n.condition.damage,initialDie,{actorId:row.owner_id,unitId:row.id});
+  n.condition.damage=existingDamage.damage;
+  if(existingDamage.rolls)journal.push({turn:1,phase:'power',type:'pre_existing_damage_initialised',shipId:row.id,rolls:existingDamage.rolls});
   const launchers=initialiseBallisticLaunchers(hull,t.missileLoadout??{});if(Object.keys(launchers).length)n.ballisticLaunchers=launchers;
   if(isCapacitorHull(hull))Object.assign(n,initialiseVorlonTrial(hull,n,vorlonScenarioCharge(hull,scenario,row.id)));
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
@@ -71,5 +88,5 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   for(const [mountId,guns] of Object.entries(n.weaponReadiness)){const mount=hull.weaponMounts.find(m=>m.id===mountId),weapon=modernMountCard(hull,mount)??hull.weapons.find(w=>w.id===mount.weaponId),charge=Math.max(3,...weapon.firingOptions.map(o=>o.turns));for(const h of Object.values(guns)){h.lastFiredTurn=1-charge;h.lastActivatedTurn=2-charge;}}
   return {id:row.id,owner_id:row.owner_id,label:row.label,q:row.q,r:row.r,facing:row.facing,speed:row.speed||0,...(isStarbase(hull)?{baseRotation:n.baseRotation,stable:true}:{}),public_state:{libraryId:hull.id,trial:true,...(isOrbitalSatellite(hull)?{satelliteControl:n.satelliteControl}:{}),...(isStarbase(hull)?{baseRotation:n.baseRotation}:{}),combatPoints:hull.combatPoints+conversionPoints+fighters.points+flyers.points+boarding.points+purchaseShipMissiles(hull,t.missileLoadout??{}).points,...(t.hangarConversions?{hangarConversions:t.hangarConversions}:{}),...(t.boarding?{boarding:t.boarding}:{}),fighterFlights:t.fighterFlights??{},...(t.fighterAmmo?{fighterAmmo:t.fighterAmmo}:{}),...(t.fleetService?{fleetService:t.fleetService}:{}),...(t.firstOneEra?{firstOneEra:t.firstOneEra}:{}),...(t.asturiasScenarioYear!==undefined?{asturiasScenarioYear:t.asturiasScenarioYear}:{}),...(t.historicalFighterYear!==undefined?{historicalFighterYear:t.historicalFighterYear}:{}),...(flyers.capacity?{combatFlyers:flyers.count}:{})},private_state:{trial:projectTrial(n,1)}};
  });
- const battle={interactiveDice,passivePlayerId,...(opponentBehaviour==='basic'?{opponentBehaviour}:{}),combatFlow,schema:RULES_REVISION,phase:'power',turn:1,status:'active',mapPreset,mapEnvironment,...(mapArtwork!==mapEnvironment?{mapArtwork}:{}),ships,locks:{},declarations:[],defences:[],dice:[],choices:{},approaches:{},journal,scenario:{...structuredClone(scenario),terrainType,terrainHazards:validateMapHazards(mapPreset,scenario.terrainHazards??[]),firstOneRules:firstOneSupplementaryOptions(scenario.firstOneRules??{})}};if(operations){enableOperations(battle);initialiseRecoveryObjects(battle,scenario.recoveryObjects??[]);}initialisePlanetCrackerScenario(battle);if(scenario.hyperspaceWaveforms!==undefined)setupBattleWaveforms(battle,scenario.hyperspaceWaveforms);if(scenario.hyperspaceRapids!==undefined)setupBattleRapids(battle,scenario.hyperspaceRapids,scenario.rapidsResistance??{});if(scenario.hyperspaceWhirlpool!==undefined)setupBattleWhirlpool(battle,scenario.hyperspaceWhirlpool);snapshotStructureRepairTurn(battle,{profile:hullProfile,live:(u,turn)=>!u.withdrawn&&!effectiveCondition(u.private_state.trial,turn).shipDestroyed});if(battle.scenario.terrainHazards.some(h=>h.type==='electromagnetic-storm')){const affected=resolveElectromagneticStorms(battle,initialDie);battle.terrainStormTurn=1;journal.push({turn:1,phase:'power',type:'terrain_storm_turn_started',affectedShipIds:affected});}refreshSatelliteControl(battle,hullProfile,effectiveCondition);refreshBattleChameleons(battle,effectiveCondition);return battle;
+ const battle={interactiveDice,passivePlayerId,...(opponentBehaviour==='basic'?{opponentBehaviour}:{}),combatFlow,schema:RULES_REVISION,phase:'power',turn:1,status:'active',mapPreset,mapEnvironment,...(mapArtwork!==mapEnvironment?{mapArtwork}:{}),ships,locks:{},declarations:[],defences:[],dice:[],choices:{},approaches:{},journal,scenario:{...structuredClone(scenario),terrainType,terrainHazards:validateMapHazards(mapPreset,scenario.terrainHazards??[]),firstOneRules:firstOneSupplementaryOptions(scenario.firstOneRules??{})}};if(operations){enableOperations(battle);initialiseRecoveryObjects(battle,scenario.recoveryObjects??[]);}initialisePlanetCrackerScenario(battle);beginBattleUnreliableTurn(battle,initialDie);if(scenario.hyperspaceWaveforms!==undefined)setupBattleWaveforms(battle,scenario.hyperspaceWaveforms);if(scenario.hyperspaceRapids!==undefined)setupBattleRapids(battle,scenario.hyperspaceRapids,scenario.rapidsResistance??{});if(scenario.hyperspaceWhirlpool!==undefined)setupBattleWhirlpool(battle,scenario.hyperspaceWhirlpool);snapshotStructureRepairTurn(battle,{profile:hullProfile,live:(u,turn)=>!u.withdrawn&&!effectiveCondition(u.private_state.trial,turn).shipDestroyed});if(battle.scenario.terrainHazards.some(h=>h.type==='electromagnetic-storm')){const affected=resolveElectromagneticStorms(battle,initialDie);battle.terrainStormTurn=1;journal.push({turn:1,phase:'power',type:'terrain_storm_turn_started',affectedShipIds:affected});}refreshSatelliteControl(battle,hullProfile,effectiveCondition);refreshBattleChameleons(battle,effectiveCondition);return battle;
 }

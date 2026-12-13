@@ -19,7 +19,7 @@ test('model, camera and artwork changes do not activate unrelated gameplay or di
  // new Shadow family and therefore must validate its explicit size assignment.
  assert.deepEqual(planPaths(['public/models/ships/example.glb.gz']).domainPlan.tests,[]);
  assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,files('showcase-model-geometry','visual-size-catalogue'));
- assert.deepEqual(planPaths(['shared/weapon-effects.mjs']).domainPlan.tests,files('weapon-effects'));
+ assert.deepEqual(planPaths(['shared/weapon-effects.mjs']).domainPlan.tests,files('weapon-effects','terrain-meteor-strikes','terrain-hazards','guided-combat','battle-dice'));
 });
 test('Shadow hull imports and size catalogue changes require only the focused sizing regressions',()=>{
  const required=files('showcase-model-geometry','visual-size-catalogue');
@@ -30,10 +30,10 @@ test('Shadow hull imports and size catalogue changes require only the focused si
 });
 test('rules changes select targeted dependency tests even when test filenames differ',()=>{
  const p=path=>domainTestPlan([path]);
- assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents','first-one-environment-completion','hyperspace-scenario-setup','map-environment','planet-killer-stage5','terrain-editor','terrain-hazards','terrain-models','terrain-stage3'));
+ assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents','first-one-environment-completion','hyperspace-scenario-setup','map-environment','planet-killer-stage5','terrain-editor','terrain-hazards','terrain-models','terrain-stage3','terrain-meteor-strikes','battle-dice','weapon-effects'));
  assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('weapon-targeting','fire-orders','guided-combat','shadow-primordial-battle-cruiser-stage6'));
  assert.deepEqual(p('shared/weapon-resolution.mjs').tests,files('weapon-resolution','weapon-targeting','fire-orders','guided-combat'));
- assert.deepEqual(p('shared/terrain-hazards.mjs').tests,files('terrain-hazards','hyperspace-currents','map-environment','movement-rules','first-one-environment','first-one-environment-completion','advanced-defences','battle-scenarios','guided-combat','ballistic-integration','fighter-ew','advanced-movement-integration','terrain-editor','terrain-models','terrain-stage3','hyperspace-scenario-setup','planet-killer-stage5'));
+ assert.deepEqual(p('shared/terrain-hazards.mjs').tests,files('terrain-hazards','hyperspace-currents','map-environment','movement-rules','first-one-environment','first-one-environment-completion','advanced-defences','battle-scenarios','guided-combat','ballistic-integration','fighter-ew','advanced-movement-integration','terrain-editor','terrain-models','terrain-stage3','hyperspace-scenario-setup','planet-killer-stage5','terrain-meteor-strikes','battle-dice','weapon-effects'));
  assert.ok(p('shared/advanced-armour.mjs').tests.includes('tests/first-one-armour-completion.test.mjs'));
  assert.ok(p('shared/advanced-sensors.mjs').tests.includes('tests/first-one-sensor-completion.test.mjs'));
  assert.ok(p('shared/battle-structure-repair.mjs').tests.includes('tests/structure-self-repair.test.mjs'));

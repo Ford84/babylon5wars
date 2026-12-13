@@ -1,0 +1,50 @@
+{
+  "sourceSha256": "af21659b6840007c25731af11310ffb1c85b63fc47322a3745a532672fa762f7",
+  "sourceReview": "Original Showdowns-5/centauri talvan upgraded.pdf p1 reopened with exact SHA256; visually compared source PDF numbered group overlay to the full reconstructed control sheet. Verified all 485 individual source rectangles exactly, 25 physical systems, printed armour, ratings, weapon types, 8 numbered shaded sectors and measured vector endpoints, hit charts, and ordinary shuttle tracks. Chromium run 49034200005 artifact 16642725338 verified both renders, all original five font identities and all cell borders; both SVG hashes match. Optine speed-3 cost 3 and Talvan sensors 11\u201312 are documented editorial corrections, not published errata; Talvan printed hangar 1 retained. Source printed traits use the tested unreliable-system and existing ablated armour/vulnerability modules. Model deferred.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body and datacard",
+      "samples": [
+        "In Service: 2202",
+        "Point Value: 640"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "title and name/counter",
+      "samples": [
+        "Centauri Talvan Attack Cruiser",
+        "(Upgraded)",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "3",
+        "4",
+        "6"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
+      ]
+    }
+  ]
+}
