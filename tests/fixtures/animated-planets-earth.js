@@ -177,3 +177,35 @@ export async function compareEarthAtmosphere8k(){
   return {diagnostic,samples};
  }finally{for(const lease of leases)lease.release();renderer.dispose();renderer.forceContextLoss();}
 }
+
+// Verify the actual isolated point-light path with simultaneous Earths on
+// opposite edges. Every inward-facing surface must be lit, independently
+// of world direction. The reverse view must still show a dark hemisphere.
+export function checkBattlefieldEarthLight(){
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,preserveDrawingBuffer:true});
+ renderer.setSize(128,128);renderer.setClearColor(0,0);
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-2,2,2,-2,.1,100);
+ // Non-origin board centre ensures the light isn't accidentally world zero.
+ const origin=new THREE.Vector3(17,0,23),geo=new THREE.SphereGeometry(1,48,32);
+ const material=new THREE.MeshStandardMaterial({color:0xaaaaaa,roughness:1,metalness:0});
+ const edges=[['top',0,-8],['bottom',0,8],['left',-8,0],['right',8,0]];
+ const bodies=edges.map(([edge,x,z])=>{
+  const mesh=new THREE.Mesh(geo,material);mesh.position.copy(origin).add(new THREE.Vector3(x,0,z));markEarthRenderLayer(mesh);scene.add(mesh);return {edge,mesh};
+ });
+ const pass=createEarthRenderPass(renderer,scene,camera,{earthLightOrigin:origin.toArray()});
+ const gl=renderer.getContext(),samples=[];
+ const read=()=>{const v=new Uint8Array(4);gl.readPixels(64,64,1,1,gl.RGBA,gl.UNSIGNED_BYTE,v);return [...v];};
+ try{
+  for(const {edge,mesh} of bodies){
+   const inward=origin.clone().sub(mesh.position).normalize();
+   // Look from elevated day/night directions, keeping other spheres
+   // out of the line of sight and the viewed sphere centred.
+   for(const [view,sign] of [['day',1],['night',-1]]){
+    camera.position.copy(mesh.position).addScaledVector(inward,3*sign).add(new THREE.Vector3(0,3,0));
+    camera.lookAt(mesh.position);camera.updateMatrixWorld(true);
+    pass.render(true);samples.push({edge,view,pixel:read()});
+   }
+  }
+  return {samples,error:gl.getError(),mask:camera.layers.mask};
+ }finally{pass.dispose();geo.dispose();material.dispose();renderer.dispose();}
+}

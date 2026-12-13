@@ -18,7 +18,7 @@ import {tacticalAsset,chooseDetailFocus,projectedModelPixels} from '../shared/ta
 import {compressedTacticalChoices} from '../shared/gpu-models.mjs';
 import {createKtx2Loader,supportsGpuTextures} from './ktx2-support.js';
 import MapNavigation,{useMapNavigation} from './MapNavigation.jsx';
-import {MAP_PRESETS,boardHexes,boardHexAt} from '../shared/battle-setup.mjs';
+import {MAP_PRESETS,boardHexes,boardHexAt,boardCentre} from '../shared/battle-setup.mjs';
 import {hexWorld,mapCameraTarget,orbitCameraScale,orbitCameraPosition,cameraTargetHeight,landscapeMapExtents} from '../shared/map-camera.mjs';
 import {createWeaponAnimator} from './weapon-effects-3d.js';
 import React,{useEffect,useRef,useState} from 'react';
@@ -163,7 +163,10 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
   const connectorLines=new THREE.LineSegments(connectorGeometry,connectorMaterial);scene.add(connectorLines);
   const renderSize=new THREE.Vector2(),extents=landscapeMapExtents(cols,rows,72,map.shape),minRadius=Math.hypot(extents.width,extents.depth)+100;
   let jumpAnimator=null;
-  const earthPass=createEarthRenderPass(renderer,scene,camera);
+  const boardMid=boardCentre(map),earthKey=hexPoint(boardMid.q,boardMid.r);
+  const earthLightOrigin=[earthKey.x,0,earthKey.z];
+  host.dataset.earthLightOrigin=JSON.stringify(earthLightOrigin);
+  const earthPass=createEarthRenderPass(renderer,scene,camera,{earthLightOrigin});
   const draw=()=>{const earth=Number(host.dataset.terrainEarthProfileCount||0)>0,theia=Number(host.dataset.terrainTheiaProfileCount||0)>0,blackHole=Number(host.dataset.terrainBlackHoleProfileCount||0)>0;earthPass.render({earth,theia,blackHole});host.dataset.blackHoleFinalRender=String(blackHole);host.dataset.earthFinalRender=String(earth);host.dataset.theiaFinalRender=String(theia);};
   const render=()=>{const probe=performanceRef.current;if(!probe){draw();return;}const start=performance.now();draw();const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;const fighterStats={flights:0,slots:0,instancedFlights:0,batches:0};for(const {unit:s} of layout){if(s.kind!=='fighter-flight')continue;const entry=instances.get(s.id);if(!entry)continue;const audit=fighterFormationAudit(entry.model);fighterStats.flights++;fighterStats.slots+=audit.formationCount;if(audit.fighterInstanced)fighterStats.instancedFlights++;fighterStats.batches+=audit.fighterDrawBatches;}probe({diagnosticMode,fighterStats,cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size,pooledUnits:unitPool.stats(),modelCache:modelCacheStats(),jumpVortices:jumpAnimator?.snapshot()??[]});};
   const terrainLayer=createTerrainModelLayer({scene,map,render,host,graphics,maxTextureSize:renderer.capabilities.maxTextureSize,maxAnisotropy:renderer.capabilities.getMaxAnisotropy(),legacyMeteorVariants:diagnosticMode!=='combined'});

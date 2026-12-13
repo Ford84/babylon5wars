@@ -66,10 +66,18 @@ export function correctEarthAtmosphere(object){
  return [...clones.values()];
 }
 
-export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_RENDER_PROFILE}={}){
+export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_RENDER_PROFILE,earthLightOrigin=null}={}){
  const p=earthProfile;
  const renderProfiles=profiles.map(config=>config.name==='earth'?{...config,profile:p}:config);
- const suns=renderProfiles.map(({layer,profile})=>{const colour=new THREE.Color().setRGB(profile.sunColour,profile.sunColour,profile.sunColour);const sun=new THREE.DirectionalLight(colour,profile.sunlight);sun.position.set(...profile.sunDirection);sun.layers.set(layer);scene.add(sun);return sun;});
+ // Tactical Earth receives a fixed battlefield-centred point key, with
+ // no distance attenuation: map distances are a gameplay convention.
+ // Reference/calibration renders retain their captured directional key.
+ const suns=renderProfiles.map(({name,layer,profile})=>{
+  const colour=new THREE.Color().setRGB(profile.sunColour,profile.sunColour,profile.sunColour);
+  const boardKey=name==='earth'&&earthLightOrigin!==null;
+  const sun=boardKey?new THREE.PointLight(colour,profile.sunlight,0,0):new THREE.DirectionalLight(colour,profile.sunlight);
+  sun.position.set(...(boardKey?earthLightOrigin:profile.sunDirection));sun.layers.set(layer);scene.add(sun);return sun;
+ });
  const viewRotation=new THREE.Quaternion();
  const screen=new THREE.Scene(),screenCamera=new THREE.Camera(),geometry=new THREE.PlaneGeometry(2,2);
  const uniforms={
@@ -178,7 +186,7 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
     // Theia's captured key is almost along the preview camera's +Z
     // axis. Keep that relative angle as the tactical camera orbits.
     // A fixed world-space key can leave the whole visible globe dark.
-    // Earth retains its existing world-space day/night lighting.
+    // Earth's tactical point key stays at the board centre, independent of camera.
     if(config.name==='theia'){const sun=suns[renderProfiles.indexOf(config)];sun.position.set(...q.sunDirection).applyQuaternion(viewRotation);}
     for(const key of ['exposure','saturation','bloom','sharpen','brightness','bloomRadius'])uniforms[key].value=q[key];
     uniforms.earthRadiance.value=config.name==='earth'?1:0;

@@ -39,6 +39,17 @@ try{
  const luminance=([r,g,b])=>.2126*r+.7152*g+.0722*b;
  assert.ok(Math.max(...day.slice(0,3))>40,'Earth remains visibly illuminated on the day side with both profiles');
  assert.ok(luminance(day)>luminance(night),'Earth preserves day/night lighting contrast');
+ stage='battlefield-centred Earth key';
+ const key=await page.evaluate(()=>window.checkBattlefieldEarthLight());
+ await writeFile(dir+'/earth-battlefield-light.json',JSON.stringify(key,null,2));
+ assert.equal(key.error,0);assert.equal(key.mask,1);assert.equal(key.samples.length,8);
+ for(const edge of ['top','bottom','left','right']){
+  const day=key.samples.find(x=>x.edge===edge&&x.view==='day').pixel;
+  const night=key.samples.find(x=>x.edge===edge&&x.view==='night').pixel;
+  assert.equal(day[3],255);assert.equal(night[3],255);
+  assert.ok(Math.max(...day.slice(0,3))>40,'Earth inward face illuminated '+edge);
+  assert.ok(luminance(day)>luminance(night),'Earth retains dark outward face '+edge);
+ }
  stage='controlled Earth calibration comparison';
  const calibration=await page.evaluate(()=>window.compareEarthCalibration());
  for(const sample of calibration){
@@ -73,6 +84,24 @@ try{
   console.log('PASS '+model.id+' '+assetUrl+' animation cycle '+animation.periodSeconds+'s (source '+animation.sourceDurationSeconds+'s, scale '+animation.timeScale+')');
   await page.screenshot({path:dir+'/'+model.id+'.png',timeout:120000});
  }
+ stage='actual Earth on each battlefield edge';
+ await planet.selectOption('planet-continental');
+ const edgeSelect=page.getByRole('combobox',{name:'Planet Edge'}),initialEdge=await edgeSelect.inputValue();
+ await ready(planetModelChoices(PLANET_MODELS['planet-continental'],'high')[0].url);
+ const origin=JSON.parse((await data()).earthLightOrigin);
+ assert.equal(origin.length,3);assert.equal(origin[1],0);assert.ok(origin.every(Number.isFinite));
+ const edgeResults=[];
+ for(const edge of [...['top','bottom','left','right'].filter(x=>x!==initialEdge),initialEdge]){
+  const previous=JSON.parse((await data()).earthTextureDiagnostics)[0].worldCentre;
+  await edgeSelect.selectOption(edge);
+  await page.waitForFunction(previous=>{const d=document.querySelector('.map3d-viewport')?.dataset,e=JSON.parse(d?.earthTextureDiagnostics||'[]')[0];return d?.terrainModelsLoaded==='1'&&d.earthFinalRender==='true'&&e?.worldCentre&&JSON.stringify(e.worldCentre)!==JSON.stringify(previous);},previous,{timeout:120000});
+  const d=await data(),[earth]=JSON.parse(d.earthTextureDiagnostics);
+  assert.deepEqual(JSON.parse(d.earthLightOrigin),origin);assert.equal(d.terrainPlanetFallbacks,'0');
+  assert.ok(Math.hypot(earth.worldCentre[0]-origin[0],earth.worldCentre[2]-origin[2])>0);
+  edgeResults.push({edge,origin,centre:earth.worldCentre});
+  await page.screenshot({path:dir+'/earth-edge-'+edge+'.png',timeout:120000});
+ }
+ await writeFile(dir+'/earth-edge-placements.json',JSON.stringify(edgeResults,null,2));
  stage='8K split Earth';await planet.selectOption('planet-continental');await quality.selectOption('ultra');
  const surface='/models/terrain/high/earth_surface_8k.glb',atmosphere='/models/terrain/high/earth_atmosphere_8k.glb';
  await page.waitForFunction(({surface,atmosphere})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainUltraPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===surface&&a.layers?.includes(atmosphere));},{surface,atmosphere},{timeout:120000});

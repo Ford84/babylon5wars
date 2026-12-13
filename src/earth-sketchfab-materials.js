@@ -106,10 +106,17 @@ function atmosphereShader(m,cfg,role,calibration){
    // Smooth twilight taper and bounded oblique path length, no night fill.
    float earthScattering = 0.0;
    vec3 earthAtmosphereTint = diffuseColor.rgb;
-   #if NUM_DIR_LIGHTS > 0
+   #if NUM_POINT_LIGHTS > 0 || NUM_DIR_LIGHTS > 0
     vec3 earthN = normalize(normal);
     vec3 earthV = isOrthographic ? vec3(0.0,0.0,1.0) : normalize(vViewPosition);
-    float earthSunCos = dot(earthN, normalize(directionalLights[0].direction));
+    // Point-light position and -vViewPosition are both view-space.
+    // Match Three's ordinary surface/cloud illumination on the tactical map.
+    #if NUM_POINT_LIGHTS > 0
+     vec3 earthKey = pointLights[0].position + vViewPosition;
+    #else
+     vec3 earthKey = directionalLights[0].direction;
+    #endif
+    float earthSunCos = dot(earthN, earthKey/max(length(earthKey),0.000001));
     float earthViewCos = clamp(dot(earthN,earthV),0.0,1.0);
     float earthDay = smoothstep(-0.22,0.55,earthSunCos);
     float earthPath = 1.0 + 0.35 * pow(1.0-earthViewCos,2.0);

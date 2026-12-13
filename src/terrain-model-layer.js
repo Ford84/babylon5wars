@@ -345,7 +345,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});
      }catch(error){for(const spin of spins)spin.dispose();for(const resource of resources)resource.dispose();for(const lease of acquired)release(lease);throw error;}
      if(!active())return;
-     if(choice.renderProfile==='earth')earthDiagnostics.set(p.id,{id:p.id,requestedQuality,loadedQuality:choice.quality,resolution:choice.resolution,deviceMaxTextureSize:Number.isFinite(maxTextureSize)?maxTextureSize:null,maxAnisotropy,fallback:choice!==choices[0],...earthMaterialDiagnostics(record.current.outer)});
+     if(choice.renderProfile==='earth')earthDiagnostics.set(p.id,{id:p.id,requestedQuality,loadedQuality:choice.quality,resolution:choice.resolution,worldCentre:[p.x,0,p.z],deviceMaxTextureSize:Number.isFinite(maxTextureSize)?maxTextureSize:null,maxAnisotropy,fallback:choice!==choices[0],...earthMaterialDiagnostics(record.current.outer)});
      planetAssets.set(p.id,{url:choice.url,...(parts.length>1?{layers:parts.slice(1).map(part=>part.url)}:{})});
      if(choice.quality==='ultra')ultra++;else if(choice.quality==='4k')fourK++;else if(choice.quality==='high')high++;else standard++;
      if(choice!==choices[0])fallbacks++;
