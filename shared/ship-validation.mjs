@@ -1,3 +1,4 @@
+import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
 import {validCompositeArc} from './hex-lane-arcs.mjs';
 import {isShadowCapitalSource,shadowCapitalProfileIssues,reviewedShadowCapitalProfile} from './shadow-capital-profile.mjs';
 import {isShadowDestroyerSource,shadowDestroyerProfileIssues} from './shadow-destroyer-profile.mjs';
@@ -29,7 +30,7 @@ export function validateShipRecord(ship){
  const unique=(items,path)=>{const seen=new Set();for(const item of items){if(typeof item?.id!=='string'||!item.id||seen.has(item.id))bad(path,'Missing or duplicate ID: '+item?.id);seen.add(item?.id);}return seen;};
  if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
  for(const issue of capacitorHullIssues(ship,{allowActive:reviewedVorlonCapacitorProfile(ship)&&ship.importContractVersion===2&&ship.activationEvidence?.approvalMode==='source-reviewed'&&!activationEvidenceProblems(ship).length}))bad(issue.path,issue.message);
- if(ship.serviceYear===null&&!isCapacitorHull(ship)&&!isShadowPatrolSource(ship)&&!isShadowDestroyerSource(ship)&&!isShadowCapitalSource(ship))bad('serviceYear','Null service year requires an explicitly reviewed Ancient or Primordial source');
+ if(ship.serviceYear===null&&!isCapacitorHull(ship)&&!isShadowPatrolSource(ship)&&!isShadowDestroyerSource(ship)&&!isShadowCapitalSource(ship)&&!reviewedShadowOutpostProfile(ship))bad('serviceYear','Null service year requires an explicitly reviewed Ancient or Primordial source');
  if(isShadowCapitalSource(ship))for(const message of shadowCapitalProfileIssues(ship))bad('shadowCapitalProfile',message);
  if(isShadowDestroyerSource(ship))for(const message of shadowDestroyerProfileIssues(ship))bad('shadowDestroyerProfile',message);
  if(isShadowPatrolSource(ship))for(const message of shadowPatrolProfileIssues(ship))bad('shadowPatrolProfile',message);
@@ -44,7 +45,7 @@ export function validateShipRecord(ship){
  for(const message of chameleonEquipmentIssues(ship))bad('chameleonSensors',message);
  if(ship.servicePeriod!==undefined){const p=ship.servicePeriod;if(!p||!integer(p.start,1)||!integer(ship.serviceYear,1)||p.start<ship.serviceYear||p.end!==null&&(!integer(p.end,1)||p.end<p.start))bad('servicePeriod','Invalid inclusive service period');}
  for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');
- if(!planetKillerScenarioValuation(ship)&&(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true))bad('combatPoints','Zero requires a provisional unknown printed valuation or the exact user-authorised Planet-Killer N/A source with zero game points');
+ if(!reviewedShadowOutpostProfile(ship)&&!planetKillerScenarioValuation(ship)&&(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true))bad('combatPoints','Zero requires a provisional unknown printed valuation or the exact user-authorised Planet-Killer N/A source with zero game points');
  for(const k of ['sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
  if(!ship.source?.publication||!ship.source?.revision)bad('source','Publication and revision required');
  for(const k of ['forward','aft','port','starboard'])if(!integer(ship.defence?.[k],1))bad('defence.'+k,'Missing defence value');

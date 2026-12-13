@@ -77,3 +77,69 @@ test('Flash replay offers and persists defender tendril decisions after armour',
  const result=replayFlashAttack({...args,journal:prefix});
  assert.ok(result.trace.some(t=>t.diffuserAbsorbed===3));assert.deepEqual(result.states.f.fighters[0].shadowDiffuser.tendrils,[0,3]);assert.equal(f.fighters[0].damage,0);
 });
+
+import {advanceFighterExchange,fighterExchangePrompt} from '../shared/fighter-combat.mjs';
+import {aiShadowRendezvous} from '../shared/battle-ai-shadow.mjs';
+test('fighter exchange requires defender-owned per-volley tendril choices and resumes after persistence',()=>{
+ const f={...fresh(),owner_id:'red'};
+ const start={flights:[f],turn:2,attacks:[{attackId:'hit',attackerId:'enemy',targetId:f.id,defenderId:'red',direction:'forward',result:{linked:true},volleys:[[9,9]]}],attackIndex:0,volleyIndex:0,damageLog:[]};
+ const a=advanceFighterExchange(start,'red',1);
+ assert.equal(fighterExchangePrompt(a).shadowTendril.volleyIndex,0);
+ assert.deepEqual(a.flights[0].fighters[0].shadowDiffuser.tendrils,[0,0]);
+ assert.throws(()=>advanceFighterExchange(a,'blue',1,'tendril:0'));
+ assert.throws(()=>advanceFighterExchange(a,'red',2,'tendril:0'));
+ assert.throws(()=>advanceFighterExchange(a,'red',1,'bogus'));
+ const b=advanceFighterExchange(JSON.parse(JSON.stringify(a)),'red',1,'tendril:1');
+ assert.equal(fighterExchangePrompt(b).shadowTendril.volleyIndex,1);
+ assert.deepEqual(fighterExchangePrompt(b).shadowTendril.choices,['damage','tendril:0']);
+ const c=advanceFighterExchange(JSON.parse(JSON.stringify(b)),'red',1,'damage');
+ assert.equal(fighterExchangePrompt(c),null);
+ assert.deepEqual(c.flights[0].fighters[0].shadowDiffuser.tendrils,[0,3]);
+ assert.equal(c.flights[0].fighters[0].damage,7);
+ assert.equal(start.flights[0].fighters[0].damage,0);
+});
+test('AI rendezvous uses only the original carrier, intact link and sufficient single diffuser capacity',()=>{
+ const f={...fresh(),owner_id:'red',carrierId:'c'};f.fighters[0]={...f.fighters[0],shadowBombLink:'link',damage:4,shadowDiffuser:{tendrils:[1,0],dischargedTurn:0}};
+ const position={id:'c',q:4,r:5,speed:2,facing:1},c={id:'c',owner_id:'red',available:true,activeLinks:['link'],capacity:5,position};
+ assert.deepEqual(aiShadowRendezvous(f,[c]),position);
+ for(const bad of [{id:'other'},{owner_id:'blue'},{activeLinks:[]},{capacity:4},{available:false}])assert.equal(aiShadowRendezvous(f,[{...c,...bad}]),null);
+ f.fighters[0].shadowSevered=true;assert.equal(aiShadowRendezvous(f,[c]),null);
+});
+
+import {mergeShadowPolarityHistory} from '../shared/shadow-fighter-bombs.mjs';
+import {resolveFlightAttack} from '../shared/centauri-combat-data.mjs';
+test('individual polarity histories retain idle fighter charge and merge reservations safely',()=>{
+ const data=fighterFlightData(id),f=fresh();
+ const a=recordFighterWeaponFire(data,f,2,'primary',[1]);
+ const b=recordFighterWeaponFire(data,f,2,'secondary',[2]);
+ const m=structuredClone(f);mergeShadowPolarityHistory(m,a);mergeShadowPolarityHistory(m,a);
+ assert.deepEqual(fighterWeaponReadiness(data,m,3).find(w=>w.id==='tertiary').readySlots,[2]);
+ assert.deepEqual(fighterDefensiveReserve(m,3,'tertiary').groups.map(g=>g.slot),[2]);
+ const w=fighterWeaponReadiness(data,m,3).find(w=>w.id==='tertiary');
+ assert.equal(resolveFlightAttack(m,20,1,w).activeCount,1);
+ const fired=recordFighterWeaponFire(data,JSON.parse(JSON.stringify(m)),3,'tertiary');
+ assert.deepEqual(fighterWeaponReadiness(data,fired,4).find(w=>w.id==='tertiary').readySlots,[1]);
+ mergeShadowPolarityHistory(m,b);
+ assert.equal(fighterWeaponReadiness(data,m,3).find(w=>w.id==='tertiary').ready,false);
+ assert.throws(()=>recordFighterWeaponFire(data,a,3,'tertiary',[1]));
+ assert.deepEqual(fighterWeaponReadiness(data,{...f,lastWeaponTurn:2,weaponHistory:{primary:2}},3).find(w=>w.id==='tertiary').readySlots,[]);
+});
+
+import {shadowFighterDischargeOptions,shadowFighterDischargeActors,commitShadowFighterDischarge} from '../shared/shadow-fighter-bomb-battle.mjs';
+test('end-turn discharge is owner-only, atomic, optional and cannot be repeated after save',()=>{
+ const f={...fresh(),owner_id:'red'},b={...fresh(),id:'b',owner_id:'blue'};
+ for(const x of [f,b]){x.fighters[0].shadowDiffuser.tendrils=[2,3];x.fighters[1].shadowDiffuser.tendrils=[1,1];}
+ const s={phase:'shadow_fighter_discharge',turn:2,fighterFlights:[f,b],journal:[]};
+ assert.deepEqual(shadowFighterDischargeActors(s),['red','blue']);
+ assert.equal(shadowFighterDischargeOptions(s,'red').length,2);
+ const orders=[{flightId:'f',slot:1,tendril:1},{flightId:'f',slot:2,tendril:null}];
+ assert.throws(()=>commitShadowFighterDischarge(s,'blue',orders));
+ assert.throws(()=>commitShadowFighterDischarge(s,'red',[orders[0],orders[0]]));
+ assert.deepEqual(f.fighters[0].shadowDiffuser.tendrils,[2,3]);
+ commitShadowFighterDischarge(s,'red',orders);
+ assert.deepEqual(f.fighters[0].shadowDiffuser.tendrils,[2,2]);
+ assert.deepEqual(f.fighters[1].shadowDiffuser.tendrils,[1,1]);
+ const saved=JSON.parse(JSON.stringify(s));
+ assert.deepEqual(shadowFighterDischargeActors(saved),['blue']);
+ assert.throws(()=>commitShadowFighterDischarge(saved,'red',orders));
+});

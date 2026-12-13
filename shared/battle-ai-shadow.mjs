@@ -5,6 +5,16 @@ import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 const enemies=o=>[...(o.enemies??[]).filter(e=>e.ownerId&&e.ownerId!==o.actorId&&!e.contactOnly&&!e.destroyed&&!e.withdrawn),...(o.enemyFighters??[]).filter(e=>e.owner_id!==o.actorId&&!e.contactOnly&&e.status==='deployed')].filter(e=>Number.isInteger(e.q)&&Number.isInteger(e.r));
 // Search is bounded by the printed 10-hex arc, not map size. No hidden contacts.
 export function aiShadowBombFire(o,baseline,options,preferredTargetId,{validateOrder=()=>true}={}){
+ if(options?.bays){
+  let remaining=options.maximum;const orders=[];
+  for(const bay of options.bays){
+   if(!remaining)break;
+   const next=aiShadowBombFire(o,baseline,{...bay,maximum:Math.min(bay.maximum,remaining)},preferredTargetId,{validateOrder:r=>validateOrder([...orders,{...r,hangarId:bay.hangarId}])});
+   const order=next!==baseline?next.fire.fighterBomb:null;
+   if(order){orders.push({...order,hangarId:bay.hangarId});remaining-=order.count;}
+  }
+  return orders.length?{...baseline,fire:{...baseline.fire,fighterBomb:orders}}:baseline;
+ }
  const u=o.ownShip;
  if(!u||u.owner_id!==o.actorId||!options?.ready||!options.maximum||options.shipId!==u.id)return baseline;
  const targets=enemies(o).sort((a,b)=>Number(b.id===preferredTargetId)-Number(a.id===preferredTargetId)||hexDistance(u,a)-hexDistance(u,b)||a.id.localeCompare(b.id));
@@ -34,4 +44,24 @@ export function aiShadowRecovery(o,baseline,options){
   remaining.set(device.systemId,remaining.get(device.systemId)-v.transfer);orders.push({id:v.id,device:device.systemId});
  }
  return orders.length?{...baseline,shadowRecover:orders}:baseline;
+}
+
+// Only rendezvous with the living original carrier of an intact linked fighter.
+// The same five-point threshold as aiShadowRecovery, and actual free capacity.
+export function aiShadowRendezvous(flight,carriers){
+ const home=carriers.find(c=>c.id===flight.carrierId&&c.owner_id===flight.owner_id&&c.available===true);
+ if(!home)return null;
+ const worthReturning=flight.fighters.some(f=>!f.destroyed&&!f.droppedOut&&!f.shadowSevered&&f.damage<12&&home.activeLinks.includes(f.shadowBombLink)&&f.damage+(f.shadowDiffuser?.tendrils??[]).reduce((a,b)=>a+b,0)>=5&&home.capacity>=f.damage+(f.shadowDiffuser?.tendrils??[]).reduce((a,b)=>a+b,0));
+ return worthReturning?home.position:null;
+}
+
+// Stationary Outpost can only improve its facing, never translate. Reuse
+// server-validated movement choices and visible targets, without hidden orders.
+export function aiOutpostPivot(o,options,mounts,targetId){
+ const u=o.ownShip,target=enemies(o).filter(e=>e.q!==u.q||e.r!==u.r).sort((a,b)=>Number(b.id===targetId)-Number(a.id===targetId)||hexDistance(u,a)-hexDistance(u,b)||a.id.localeCompare(b.id))[0];
+ if(!target)return null;
+ const score=ship=>mounts.reduce((n,m)=>n+Number(physicalMountArc({shooter:ship,target,arc:m.arc}).allowed),0);
+ let best=score(u),action=null;
+ for(const group of options)for(const c of group.choices??[]){if(c.action.type!=='outpost-pivot')continue;const value=score(c.position);if(value>best){best=value;action=c.action;}}
+ return action?{type:'move',action}:null;
 }

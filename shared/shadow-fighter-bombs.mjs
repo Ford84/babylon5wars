@@ -21,15 +21,49 @@ export function polarityOptions(data){
  return ['primary','secondary','tertiary'].map((id,i)=>({...data.weapon,id,name:data.weapon.name+' (Shot '+(i+1)+')',shotSlots:[i+1]}));
 }
 
-export function polarityReadiness(data,f,turn){
+// Legacy saves had only flight-level history; seed individual histories once.
+function slotHistory(f,slot){
+ return f.polarityHistoryBySlot?.[slot]??{weaponHistory:f.polarityHistoryBySlot?{}:{...f.weaponHistory},lastWeaponTurn:f.polarityHistoryBySlot?0:f.lastWeaponTurn??0};
+}
+function slotState(f,slot){return {launchedTurn:f.launchedTurn,...slotHistory(f,slot)};}
+function fireHistory(f,turn,id){
  const budget=polarityBudget(f,turn);
- return polarityOptions(data).map((w,i)=>({...w,ready:i<budget&&f.weaponHistory?.[w.id]!==turn,readyOn:i<budget&&f.weaponHistory?.[w.id]!==turn?turn:turn+1}));
+ return {lastWeaponTurn:turn,weaponHistory:{...f.weaponHistory,...(budget===2?{polarityTwoShotTurn:turn}:{}),[id]:turn}};
+}
+export function polarityReadiness(data,f,turn){
+ if(!Array.isArray(f.fighters)){
+  const budget=polarityBudget(f,turn);
+  return polarityOptions(data).map((w,i)=>({...w,ready:i<budget&&f.weaponHistory?.[w.id]!==turn,readyOn:i<budget&&f.weaponHistory?.[w.id]!==turn?turn:turn+1}));
+ }
+ const slots=f.fighters.filter(x=>!x.destroyed&&!x.droppedOut&&x.damage<12).map(x=>x.slot);
+ return polarityOptions(data).map((w,i)=>{
+  const readySlots=slots.filter(slot=>{const h=slotState(f,slot);return i<polarityBudget(h,turn)&&h.weaponHistory?.[w.id]!==turn;});
+  return {...w,readySlots,ready:readySlots.length>0,readyOn:readySlots.length?turn:turn+1};
+ });
 }
 
-export function polarityFire(data,f,turn,id){
- if(!polarityReadiness(data,f,turn).some(w=>w.id===id&&w.ready))fail('Polarity shot unavailable');
- const budget=polarityBudget(f,turn);
- return {...f,lastWeaponTurn:turn,weaponHistory:{...f.weaponHistory,...(budget===2?{polarityTwoShotTurn:turn}:{}),[id]:turn}};
+export function polarityFire(data,f,turn,id,slots=null){
+ const weapon=polarityReadiness(data,f,turn).find(w=>w.id===id&&w.ready);
+ if(!weapon)fail('Polarity shot unavailable');
+ if(!Array.isArray(f.fighters))return {...f,...fireHistory(f,turn,id)};
+ const selected=slots??weapon.readySlots;
+ if(!Array.isArray(selected)||!selected.length||new Set(selected).size!==selected.length||selected.some(s=>!weapon.readySlots.includes(s)))fail('Polarity fighter shot unavailable');
+ const bySlot=Object.fromEntries(f.fighters.map(x=>[x.slot,selected.includes(x.slot)?fireHistory(slotState(f,x.slot),turn,id):slotHistory(f,x.slot)]));
+ return {...f,lastWeaponTurn:turn,weaponHistory:{...f.weaponHistory,[id]:turn},polarityHistoryBySlot:bySlot};
+}
+
+// Merge independent defensive reservations without replacing damage or another
+// fighter's arming state. Replaying a committed reservation is idempotent.
+export function mergeShadowPolarityHistory(f,update){
+ if(!isShadowFighter(f)||!update.polarityHistoryBySlot)return;
+ const result={};
+ for(const x of f.fighters){
+  const a=slotHistory(f,x.slot),b=update.polarityHistoryBySlot[x.slot];
+  const history={...a.weaponHistory};
+  for(const [k,v] of Object.entries(b?.weaponHistory??{}))history[k]=Math.max(history[k]??0,v);
+  result[x.slot]={weaponHistory:history,lastWeaponTurn:Math.max(a.lastWeaponTurn??0,b?.lastWeaponTurn??0)};
+ }
+ f.polarityHistoryBySlot=result;
 }
 
 export function initialFighterDiffusers(){return {tendrils:[0,0],dischargedTurn:0};}

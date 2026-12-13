@@ -1,3 +1,5 @@
+import {dateFleetEntry,validateFleetBattleYear} from './battle-year.mjs';
+import {isShadowOutpost,outpostScenarioValuation} from './shadow-outpost.mjs';
 import {validateShadowEra,reviewedShadowDeploymentHull} from './shadow-primordial.mjs';
 import {hasFighterBombCarrier,isShadowFighter} from './shadow-fighter-bombs.mjs';
 import {fighterBombPurchaseCount,fighterBombFlightSizes,reviewedShadowFighterCarrier} from './shadow-fighter-bomb-carrier.mjs';
@@ -11,7 +13,7 @@ import {deploymentFamily} from './deployment-families.mjs';
 import {hasIndependentBays,hangarBayDefinitions,allocateHangarGroups,configureCarrierHangar} from './hangar-bays.mjs';
 import {fighterFlightData,fighterHangarBoxCost,fighterComplementBoxes} from './fighter-catalog.mjs';
 import {validateVariantCounts} from './variant-deployment.mjs';
-import {CENTAURI_HISTORICAL_CONFIGURATIONS,historicalCentauriFighter,validateHistoricalCentauriFighterYear,validateHistoricalCentauriFleetYear} from './centauri-historical-fighter-source.mjs';
+import {CENTAURI_HISTORICAL_CONFIGURATIONS,historicalCentauriFighter,hasHistoricalCentauriFighters,validateHistoricalCentauriFighterYear,validateHistoricalCentauriFleetYear} from './centauri-historical-fighter-source.mjs';
 import {isAsturiasId,asturiasDeploymentRecord,validateAsturiasDeployment} from './asturias-deployment.mjs';
 import {purchaseFighterNavigators} from './fighter-navigators.mjs';
 import {equipPurchasedFighterAmmunition,LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
@@ -99,7 +101,7 @@ export function validateFleetHangarAllocation(hull,fighters,flyers,boarding){
  for(const slot of ['shuttles','fighters','assault','dedicated'])add('pod',boarding[slot]??0,slot);
  return allocateHangarGroups(hull,hangarBayDefinitions(hull),groups);
 }
-export function fleetEntryPoints(entry){const {hull:ship,points:conversionPoints}=configureCarrierHangar(getBuiltinShip(entry.catalogId),entry.hangarConversions??{});const f=fighterPurchase(ship,entry.fighterFlights??{},entry.fighterAmmo??{},{preview:true,historicalFighterYear:entry.historicalFighterYear}),c=combatFlyerPurchase(ship,entry.combatFlyers??0),b=boardingPurchase(ship,entry.boarding??{},fighterComplementBoxes(f.flights),c.count);return (ship?.combatPoints||0)+conversionPoints+f.points+c.points+b.points+purchaseShipMissiles(ship,entry.missileLoadout??{}).points;}
+export function fleetEntryPoints(entry){const {hull:ship,points:conversionPoints}=configureCarrierHangar(getBuiltinShip(entry.catalogId),entry.hangarConversions??{});if(!ship&&typeof entry.catalogId==='string'&&entry.catalogId.includes('-enh-r'))throw new RangeError('Invalid Shadow enhancement');if(isShadowOutpost(ship)&&ship.combatPoints===null)throw new RangeError('Choose a scenario combat-point value for the Outpost');const f=fighterPurchase(ship,entry.fighterFlights??{},entry.fighterAmmo??{},{preview:true,historicalFighterYear:entry.historicalFighterYear}),c=combatFlyerPurchase(ship,entry.combatFlyers??0),b=boardingPurchase(ship,entry.boarding??{},fighterComplementBoxes(f.flights),c.count);return (ship?.combatPoints||0)+conversionPoints+f.points+c.points+b.points+purchaseShipMissiles(ship,entry.missileLoadout??{}).points;}
 // Source SCS: Limited Deployment (33%), except in IA service.
 // The SCS does not state a denominator. Use the Compendium's count-based
 // one-in-three convention (round up, including the first limited vessel).
@@ -167,14 +169,17 @@ export function removeFleetPurchase(entries,index){
  return entries.filter((_,i)=>!removed.has(i));
 }
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
-export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false}={}){
+export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false,allowOutpostScenario=false,battleYear=null}={}){
  const selected=ownerId===null?members:members.filter(m=>m.user_id===ownerId);
  if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<(ownerId===null?2:1)||entries.length>(ownerId===null?MAX_BATTLE_SHIPS:MAX_FLEET_SHIPS)||members.length!==2||selected.length!==(ownerId===null?2:1))throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
+ entries=entries.map(x=>dateFleetEntry(x,battleYear,{isAsturias:isAsturiasId,hasHistoricalFighters:hasHistoricalCentauriFighters}));
+ validateFleetBattleYear(entries,battleYear,{shipLookup:getBuiltinShip,fighterLookup:id=>FIGHTER_CATALOG.find(f=>f.id===id)});
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
  for(const m of selected){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
  const unique=new Set();
  for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel&&!isAsturiasId(ship.id)){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!selected.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
   if(ship.chameleonSensors!==undefined&&!allowPrivateCSS||Object.hasOwn(x,'chameleonDisguiseHullId')||Object.hasOwn(x,'chameleonDefenderPreferences')||Object.hasOwn(x,'chameleon'))throw new RangeError('Chameleon Sensors require complete private multiplayer integration');
+  if(isShadowOutpost(ship)&&(!allowOutpostScenario||ownerId!==null||mode!=='free'||outpostScenarioValuation(ship.id)!==ship.combatPoints||!Number.isSafeInteger(ship.combatPoints)||ship.combatPoints<1||(x.speed??0)!==0))throw new RangeError('Regeneration Outpost requires explicit scenario valuation and stationary free deployment');
   validateBaseDeployment(ship,x.speed??0,x.baseRotation??'fixed');
   validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
   purchaseShipMissiles(ship,x.missileLoadout??{});

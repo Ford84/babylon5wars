@@ -14,7 +14,8 @@ export default function BattleSetupPanel({game,user,mapPreset,onMapPresetChange,
  <h2 id="battle-setup-title">Battlefield Setup</h2>
  <p>{hostCanEdit?'Choose the shared board size and shape before starting. Set terrain in Terrain And Hazards and deployment in Fleet Selection.':'Saved battlefield settings. Only the host can edit an unstarted battle after loading it.'}</p>
  <div className="battle-setup-grid">
- <label>Map Size<select value={mapPreset} onChange={e=>onMapPresetChange(e.target.value)} disabled={busy||!hostCanEdit}>{Object.entries(MAP_PRESETS).map(([id,preset])=><option key={id} value={id}>{preset.label}</option>)}</select></label>
+ <label>Map Size<select aria-label="Map Size" value={mapPreset} onChange={e=>onMapPresetChange(e.target.value)} disabled={busy||!hostCanEdit}>{Object.entries(MAP_PRESETS).map(([id,preset])=><option key={id} value={id}>{preset.label}</option>)}</select></label>
+ <div>Battle Year<p>{game.battle_year??'Undated (Legacy Battle)'}</p></div>
  <div>Map Environment<p>{BATTLEFIELD_TYPES[battlefieldType(game)]}</p></div>
  <div>Deployment<p>{game.deployment_mode==='meeting'?'Meeting Engagement':'Free Deployment'}</p></div>
  <label>Battlefield View<select value={mapMode} onChange={e=>onMapModeChange(e.target.value)}><option value="3d">3D Tactical Board</option><option value="2d">Classic 2D Board</option></select></label>

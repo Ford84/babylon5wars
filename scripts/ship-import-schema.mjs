@@ -1,3 +1,4 @@
+import {reviewedShadowOutpostProfile} from '../shared/shadow-outpost-source.mjs';
 import {isShadowCapitalSource,shadowCapitalProfileIssues,reviewedShadowCapitalProfile} from '../shared/shadow-capital-profile.mjs';
 import {readFileSync} from 'node:fs';
 import {isShadowDestroyerSource} from '../shared/shadow-destroyer-profile.mjs';
@@ -26,7 +27,9 @@ export function validateShipSchema(value){
   }
  }
  check(value,SHIP_SCHEMA,'ship');
- if(value?.engineEfficiency===null&&!((isShadowPatrolSource(value)||isShadowDestroyerSource(value)||isShadowCapitalSource(value))&&value.shadow?.bioDrive===true))issues.push({path:'ship.engineEfficiency',message:'Null engine efficiency requires the reviewed N/A source and Bio-Drives'});
+ if(value?.engineEfficiency===null&&!((isShadowPatrolSource(value)||isShadowDestroyerSource(value)||isShadowCapitalSource(value)||reviewedShadowOutpostProfile(value))&&value.shadow?.bioDrive===true))issues.push({path:'ship.engineEfficiency',message:'Null engine efficiency requires the reviewed N/A source and Bio-Drives'});
+ if((value?.combatPoints===null||typeof value?.pivotCost==='number'||value?.shadow?.regenerationOutpost===true)&&!reviewedShadowOutpostProfile(value))issues.push({path:'ship',message:'Unpriced scenario valuation and scalar pivot cost require exact Regeneration Outpost source'});
+ if(value?.shadowEquipment&&!value.shadowEquipment.phasingDriveId&&!reviewedShadowOutpostProfile(value))issues.push({path:'ship.shadowEquipment.phasingDriveId',message:'Physical phasing drive mapping required outside the reviewed stationary Outpost'});
  return {valid:issues.length===0,issues};
 }
 export function validateImportVersion(input){

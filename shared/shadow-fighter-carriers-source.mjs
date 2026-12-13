@@ -18,5 +18,6 @@ export const SHADOW_FIGHTER_CARRIER_SOURCES=Object.freeze([
     "source": "Shadows/Ships of the Fleet/shadow dreadnought.pdf",
     "sha256": "252a36456329dcd7f3d5167ac31c8c1df47bd4a0bfb044581a03e0e2b3d98afa"
   },
+  {name:'Shadow Regeneration Outpost',printedCapacity:24,source:'Shadows/Ships of the Fleet/shadow regeneration outpost.pdf',sha256:'5ced9c6796f807129cbbf6e11d5b239adc720e198d40e2667b05e29e469448cb'},
   {name:'Shadow Battle Cruiser',printedCapacity:24,source:'Shadows/Wars of the Ancients/shadow battlecruiser.pdf',sha256:'da3fd6e96157a08b18e1712ca15e34c6d7a2ab40b88ea9306355842896f1e4aa'}
 ]);

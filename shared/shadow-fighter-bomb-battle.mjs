@@ -8,7 +8,7 @@ import {scopedDice} from './dice.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {liveShip,trialOf,recordBattleEvent} from './battle-state-access.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
-import {hasFighterBombCarrier,isShadowFighter,initialBombLedger,bombAvailability,launchBomb,syncBombStructure,loseBombFighter,recoverBombFighter,recoveryEnergyPlan,finishShadowFighterDiffusers} from './shadow-fighter-bombs.mjs';
+import {hasFighterBombCarrier,isShadowFighter,initialBombLedger,bombAvailability,launchBomb,syncBombStructure,loseBombFighter,recoverBombFighter,recoveryEnergyPlan,finishShadowFighterDiffusers,dischargeFighter} from './shadow-fighter-bombs.mjs';
 import {fighterBombCarrierProfile,fighterBombPurchaseCount} from './shadow-fighter-bomb-carrier.mjs';
 import {SHADOW_MEDIUM_FIGHTER_SOURCE as FIGHTER} from './shadow-medium-fighter-source.mjs';
 import {newFighterFlight} from './centauri-combat-data.mjs';
@@ -28,23 +28,39 @@ export function initialiseShadowBombCarrier(s,u){
  if(complement.some(f=>!isShadowFighter(f)||!Array.isArray(f.fighters)))throw new RangeError('Only purchased Shadow essence can equip Fighter Bomb carriers');
  const count=complement.reduce((n,f)=>n+f.fighters.length,0);
  fighterBombPurchaseCount(hull(u),count);
- d.shadowBombs=initialBombLedger({carrierId:u.id,structureId:p.structure.id,structureBoxes:p.structure.boxes,marked:d.tracks[p.structure.id].marked,printedCapacity:p.capacity,purchased:count});
+ d.shadowBombs=initialBombLedger({carrierId:u.id,structureId:p.structure.id,structureBoxes:p.structurePoints,marked:d.tracks[p.structure.id].marked,printedCapacity:p.capacity,purchased:count});
 }
 export function shadowBombLaunchOptions(s,u){
  if(!u?.private_state?.trial||!hasFighterBombCarrier(hull(u))||!s.operations)return null;
  const t=trialOf(u),d=t.condition.damage,p=fighterBombCarrierProfile(hull(u)),e=effectiveCondition(t,s.turn);
  if(!d.shadowBombs)return null;
  const a=bombAvailability(d.shadowBombs,s.turn),phase=phaseRestrictions(d,s.turn);
- const ready=liveShip(u,s.turn)&&!e.powerOff&&!e.commandDisabled&&!phase.fighterBlocked&&!phase.fireBlocked&&!e.destroyedSystems.includes(p.hangar.id)&&!t.powerAllocation?.deactivated?.includes(p.hangar.id)&&s.scenario?.terrainType!=='dark-matter';
- return {shipId:u.id,hangarId:p.hangar.id,maximum:ready?a.maximum:0,purchased:d.shadowBombs.purchased,freeStructure:a.freeCells.length,ready,range:10,arc:p.hangar.arc};
+ const operational=liveShip(u,s.turn)&&!e.powerOff&&!e.commandDisabled&&!phase.fighterBlocked&&!phase.fireBlocked&&s.scenario?.terrainType!=='dark-matter';
+ const readyFor=b=>operational&&!e.destroyedSystems.includes(b.id)&&!t.powerAllocation?.deactivated?.includes(b.id);
+ const common={shipId:u.id,purchased:d.shadowBombs.purchased,freeStructure:a.freeCells.length,range:10};
+ if(p.multiBay){
+  const bays=p.hangars.map(b=>({...common,hangarId:b.id,maximum:readyFor(b)?Math.min(6,a.maximum):0,ready:readyFor(b),arc:b.arc}));
+  return {...common,bays,maximum:Math.min(a.maximum,bays.reduce((n,b)=>n+b.maximum,0)),ready:bays.some(b=>b.ready)};
+ }
+ const ready=readyFor(p.hangar);
+ return {...common,hangarId:p.hangar.id,maximum:ready?a.maximum:0,ready,arc:p.hangar.arc};
 }
 export function validateShadowBombOrder(s,u,requested){
  if(requested==null)return null;
  const o=shadowBombLaunchOptions(s,u);
- if(s.phase!=='fire_commit'||!o||!o.ready||!Number.isSafeInteger(requested.count)||requested.count<1||requested.count>o.maximum||!Number.isSafeInteger(requested.q)||!Number.isSafeInteger(requested.r))throw new RangeError('Fighter Bomb launch unavailable');
- const target={q:requested.q,r:requested.r},map=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,range=hexDistance(u,target);
- if(!boardContains(map,target)||range<1||range>10||!physicalMountArc({shooter:u,target,arc:o.arc}).allowed)throw new RangeError('Select a hex in the verified hangar arc within ten hexes');
- return {shipId:u.id,hangarId:o.hangarId,q:target.q,r:target.r,count:requested.count};
+ if(s.phase!=='fire_commit'||!o||!o.ready)throw new RangeError('Fighter Bomb launch unavailable');
+ const orders=o.bays?requested:[requested];
+ if(!Array.isArray(orders)||!orders.length||orders.length>(o.bays?.length??1))throw new RangeError('Choose one launch per available hangar');
+ const seen=new Set(),validated=orders.map(r=>{
+  const bay=o.bays?o.bays.find(b=>b.hangarId===r?.hangarId):o;
+  if(!bay?.ready||seen.has(bay.hangarId)||!Number.isSafeInteger(r?.count)||r.count<1||r.count>bay.maximum||!Number.isSafeInteger(r.q)||!Number.isSafeInteger(r.r))throw new RangeError('Fighter Bomb launch unavailable');
+  seen.add(bay.hangarId);
+  const target={q:r.q,r:r.r},map=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,range=hexDistance(u,target);
+  if(!boardContains(map,target)||range<1||range>10||!physicalMountArc({shooter:u,target,arc:bay.arc}).allowed)throw new RangeError('Select a hex in the verified hangar arc within ten hexes');
+  return {shipId:u.id,hangarId:bay.hangarId,q:target.q,r:target.r,count:r.count};
+ });
+ if(validated.reduce((n,r)=>n+r.count,0)>o.maximum)throw new RangeError('Shared Fighter Bomb purchase or structure pool exceeded');
+ return o.bays?validated:validated[0];
 }
 export function reconcileShadowBombs(s){
  for(const u of s.ships){
@@ -73,10 +89,8 @@ export function reconcileShadowBombs(s){
 export function settleShadowBombOrders(s){
  if(s.shadowBombResolvedTurn===s.turn)return;
  reconcileShadowBombs(s);
- for(const {fire} of s.declarations??[]){
-  const order=fire.fighterBomb;
-  if(!order)continue;
-  const u=s.ships.find(x=>x.id===order.shipId),o=shadowBombLaunchOptions(s,u);
+ for(const {fire} of s.declarations??[])for(const order of (Array.isArray(fire.fighterBomb)?fire.fighterBomb:fire.fighterBomb?[fire.fighterBomb]:[])){
+  const u=s.ships.find(x=>x.id===order.shipId),options=shadowBombLaunchOptions(s,u),o=options?.bays?options.bays.find(b=>b.hangarId===order.hangarId):options;
   if(!o?.ready||o.hangarId!==order.hangarId||order.count>o.maximum){record(s,'shadow_fighter_bomb_blocked',{shipId:order.shipId,reason:'Carrier or available structure changed before Weapons Fire'});continue;}
   const target={q:order.q,r:order.r},range=hexDistance(u,target);
   const inArc=range>0&&range<=o.range&&physicalMountArc({shooter:u,target,arc:o.arc}).allowed;
@@ -180,4 +194,24 @@ export function refreshShadowFighterControl(s){
    f.shadowAutonomous=next.shadowAutonomous;
   }
  }
+}
+
+export function shadowFighterDischargeOptions(s,ownerId){
+ return (s.fighterFlights??[]).filter(f=>f.owner_id===ownerId&&isShadowFighter(f)&&f.status==='deployed'&&f.launchedTurn<s.turn).flatMap(f=>f.fighters.filter(x=>!x.destroyed&&!x.droppedOut&&x.damage<FIGHTER.structureBoxes&&x.shadowDiffuser.dischargedTurn<s.turn&&x.shadowDiffuser.tendrils.some(n=>n>0)).map(x=>({flightId:f.id,slot:x.slot,label:f.label??f.id,tendrils:x.shadowDiffuser.tendrils.map((stored,tendril)=>({stored,tendril})).filter(t=>t.stored>0)})));
+}
+export function shadowFighterDischargeActors(s){
+ return [...new Set((s.fighterFlights??[]).map(f=>f.owner_id))].filter(id=>shadowFighterDischargeOptions(s,id).length);
+}
+export function commitShadowFighterDischarge(s,ownerId,orders){
+ const options=shadowFighterDischargeOptions(s,ownerId);
+ if(s.phase!=='shadow_fighter_discharge'||!options.length||!Array.isArray(orders)||orders.length!==options.length)throw new RangeError('Choose discharge for every eligible Shadow fighter');
+ const key=o=>JSON.stringify([o.flightId,o.slot]),seen=new Set(),updates=[];
+ for(const o of orders){
+  const k=key(o),p=options.find(x=>key(x)===k);
+  if(!p||seen.has(k)||!(o.tendril===null||p.tendrils.some(t=>t.tendril===o.tendril)))throw new RangeError('Invalid Shadow fighter discharge choice');
+  seen.add(k);
+  const f=s.fighterFlights.find(x=>x.id===o.flightId),i=f.fighters.findIndex(x=>x.slot===o.slot);
+  updates.push({f,i,fighter:dischargeFighter(f.fighters[i],s.turn,o.tendril),tendril:o.tendril});
+ }
+ for(const {f,i,fighter,tendril} of updates){f.fighters[i]=fighter;record(s,'shadow_fighter_discharge',{flightId:f.id,slot:fighter.slot,tendril,stored:fighter.shadowDiffuser.tendrils});}
 }

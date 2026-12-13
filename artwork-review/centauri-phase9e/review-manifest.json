@@ -1,0 +1,40 @@
+[
+  {
+    "id": "centauri-centaurum-upgraded-v1-2e-s5",
+    "sourceSha256": "9c9c548e623910972d0f67e03016c118a3f6ed69f3dd6d459fe51f3d351f3b16",
+    "liveSha256": "28e71f073c335a9232c9f35cbe8031a3f0af141f534ed3f78dd8b0e6f2ab459f",
+    "staticSha256": "f9a6bfb28b37ba337e8f56471c694b5f10d60fa1606e6cee989af5949aa11400",
+    "cells": 684,
+    "staticBorderChecksPassed": 684,
+    "sourceCorrections": [],
+    "glyphSource": "Prior accepted Phase 9C/9D outlines and five additional glyph outlines directly extracted from repository fonts; live browser CDP check pending",
+    "geometryGroups": 51
+  },
+  {
+    "id": "centauri-optine-upgraded-v1-2e-s5",
+    "sourceSha256": "2515fdc70a5eb025c8267ea0d18be15e71e44e1e6ad58a064718c25d700dc419",
+    "liveSha256": "b82ad0fa49ef1d45d33107a3df5d7adc88f35e0a8110ee709c796861bbc916e5",
+    "staticSha256": "08695290b1521ff3791a76b843276a6de8e0f3eb375251e49f4dc93dd67fea5f",
+    "cells": 495,
+    "staticBorderChecksPassed": 495,
+    "sourceCorrections": [
+      "speed 3 turn cost 2 \u2192 3"
+    ],
+    "glyphSource": "Prior accepted Phase 9C/9D outlines and five additional glyph outlines directly extracted from repository fonts; live browser CDP check pending",
+    "geometryGroups": 42
+  },
+  {
+    "id": "centauri-talvan-upgraded-v1-2e-s5",
+    "sourceSha256": "af21659b6840007c25731af11310ffb1c85b63fc47322a3745a532672fa762f7",
+    "liveSha256": "a0d8b3359f026ed3051361fc93dfe2408976316b9adf9d8de3b5452f70a7cd50",
+    "staticSha256": "613488d62422b562809cc40c7f75f102a317d944670a7985d3920c61d3351138",
+    "cells": 485,
+    "staticBorderChecksPassed": 485,
+    "sourceCorrections": [
+      "sensor hit range 10\u201312 \u2192 11\u201312",
+      "original hangar rating 1 verified and retained"
+    ],
+    "glyphSource": "Prior accepted Phase 9C/9D outlines and five additional glyph outlines directly extracted from repository fonts; live browser CDP check pending",
+    "geometryGroups": 31
+  }
+]

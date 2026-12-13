@@ -1,4 +1,6 @@
 import {blackHoleField,storedMapArtwork} from '../shared/black-hole-battlefield.mjs';
+import {outpostScenarioContext} from '../shared/shadow-outpost.mjs';
+import {availableInBattleYear} from '../shared/battle-year.mjs';
 import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
 import {json,fail,readBody} from './http.mjs';
 import {uuid} from './auth.mjs';
@@ -17,7 +19,7 @@ export async function stagingRoute({req,db,gameId,game,members,user,route}){
   const b=await readBody(req);if(b.expectedRevision!==game.revision)return fail('Battle changed; reload',409);
   const environment=Object.hasOwn(b,'mapEnvironment')?b.mapEnvironment:(game.map_environment||DEFAULT_MAP_ENVIRONMENT);
   if(!isMapEnvironment(environment))return fail('Invalid map environment');
-  let fleet;try{validateScenarioHazards(game.terrain_hazards??[],{mapPreset:game.map_preset,environment,terrainType:game.terrain_type??'clear-space',mode:game.mode,privateFleets:game.private_fleets===1,owners:members.map(m=>m.user_id)});fleet=validateFleet(b.entries,members,game.map_preset,b.deploymentMode);const hole=blackHoleField(game.terrain_hazards);if(hole&&fleet.some(x=>x.q===hole.source.q&&x.r===hole.source.r))throw RangeError('Cannot deploy a ship in the black hole event horizon');if(game.mode!=='solo-test')validateFleetPurchaseGroups(fleet,members);}catch(e){return fail(e.message);}
+  let fleet;try{validateScenarioHazards(game.terrain_hazards??[],{mapPreset:game.map_preset,environment,terrainType:game.terrain_type??'clear-space',mode:game.mode,privateFleets:game.private_fleets===1,owners:members.map(m=>m.user_id)});fleet=validateFleet(b.entries,members,game.map_preset,b.deploymentMode,{battleYear:game.battle_year??null,allowOutpostScenario:b.shadowOutpostScenario===true&&outpostScenarioContext({privateFleets:game.private_fleets===1,environment,terrainType:game.terrain_type??'clear-space',hazards:game.terrain_hazards??[],deploymentMode:b.deploymentMode})});const hole=blackHoleField(game.terrain_hazards);if(hole&&fleet.some(x=>x.q===hole.source.q&&x.r===hole.source.r))throw RangeError('Cannot deploy a ship in the black hole event horizon');if(game.mode!=='solo-test')validateFleetPurchaseGroups(fleet,members);}catch(e){return fail(e.message);}
   const nextRevision=game.revision+1,ids=fleet.map(()=>uuid());
   let result;try{result=await db.batch([
    db.prepare('INSERT INTO fleet_setup_guards(game_id,expected_revision) VALUES(?,?)').bind(gameId,game.revision),
@@ -37,7 +39,7 @@ export async function stagingRoute({req,db,gameId,game,members,user,route}){
   const existing=await db.prepare('SELECT COUNT(*) AS n FROM ships WHERE game_id=?').bind(gameId).first();
   if(existing.n!==0)return fail('Trial requires an empty battlefield',409);
   const b=await readBody(req);
-  if(b.shipCatalogId!==VORCHAN_LIBRARY_RECORD.id||!getBuiltinShip(b.shipCatalogId)?.selectable)return fail('Select a supported ship from the catalogue',400);
+  if(b.shipCatalogId!==VORCHAN_LIBRARY_RECORD.id||!getBuiltinShip(b.shipCatalogId)?.selectable||!availableInBattleYear(getBuiltinShip(b.shipCatalogId),game.battle_year??null))return fail('Select a supported ship from the catalogue',400);
   if(b.expectedRevision!==game.revision)return fail('Game changed; reload',409);
   const map=MAP_PRESETS[game.map_preset]||MAP_PRESETS.standard;
   const positions=Array.isArray(b.positions)?b.positions:[{...boardHexAt(map,3,10),facing:0},{...boardHexAt(map,15,10),facing:3}];
