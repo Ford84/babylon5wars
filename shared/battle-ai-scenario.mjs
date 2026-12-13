@@ -80,3 +80,23 @@ export function advanceNpcObjectives(scenario,{units,completedTurn},previous=[])
   return {id:o.id,ownerId:o.ownerId,status};
  });
 }
+
+ // This validates voluntary direct attacks only. Normal rule validation must
+ // still validate the action, ownership, arcs, power, range and readiness.
+ // Incidental or compulsory damage is deliberately not treated as an attack.
+export function assertNpcHostileTargets(scenario,actorId,targetIds,units){
+ if(!scenario)return;
+ const byId=new Map(units.map(u=>[u.id,u]));
+ for(const id of targetIds){const unit=byId.get(id);if(!unit||!npcHostile(scenario,actorId,unit.owner_id))fail('Voluntary attack requires a hostile target');}
+}
+export function npcScenarioStatus(scenario,units,completedTurn,previous=[]){
+ const objectives=advanceNpcObjectives(scenario,{units,completedTurn},previous);
+ return {objectives,changes:objectives.filter(o=>o.status!=='pending'&&previous.find(p=>p.id===o.id)?.status!==o.status)};
+}
+// Scenario victory is deliberately independent of mission success; it does
+// not turn allied ships into the same owner or grant shared order authority.
+export function npcHostilePairs(scenario,ownerIds){
+ const owners=[...new Set(ownerIds)],pairs=[];
+ for(let i=0;i<owners.length;i++)for(let j=i+1;j<owners.length;j++)if(npcHostile(scenario,owners[i],owners[j]))pairs.push(pair(owners[i],owners[j]));
+ return pairs;
+}
