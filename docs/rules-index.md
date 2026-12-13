@@ -529,3 +529,6 @@ Original Worthus WCR V2 p1 note, Compendium PDF pp115–117, Kitchen Sink §§9.
 
 ### Shared weapon coordination — Stage 2
 Second Edition Rules Compendium PDF pp35–36, 47, 49, 54–57, 71–72, 77–78, 89–90. Preserve simultaneous fire within each tier; remove unavailable defensive mounts and individual defensive fighter groups between tiers, without retargeting or weakening linked damage rules. See `docs/shared-weapon-coordination.md` and `tests/shared-weapon-coordination.test.mjs`. Mixed-rating ordering retained; generic unlinked multi-gun fighter support remains incomplete. Integrated gate pending.
+
+### Phase 9F — privateer preparation
+Variants-6 original Cestus, Dux and Liuli sheets. Light Particle Cannon printed power 5. Standard privateer registration and Raider/Liuli unresolved rules tracked in docs/centauri-phase9f.md.

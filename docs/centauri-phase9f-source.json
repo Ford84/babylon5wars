@@ -1,0 +1,1897 @@
+{
+  "status": "source-draft-only",
+  "source": "Variants-6, Version 1: 2E/V6, p1, Historical Repair Team (2005)",
+  "baseline": "5632547ad43c4dd9e635b2ed26b99d1801e2de64",
+  "groupMethod": "unique 6.45pt source rectangle items; sort y then x; connected orthogonal adjacency; group IDs one-based; near-identical rectangles within 0.01pt deduplicated as one physical source cell",
+  "systemTuple": [
+    "evidenceId",
+    "printedIcon",
+    "diagramRegion",
+    "armour",
+    "sourceGroupIds",
+    "printedRatingOrWeaponId",
+    "printedPowerIfApplicable"
+  ],
+  "replacementTuple": [
+    "retiredPrintedMountNumbers",
+    "replacementWeaponId",
+    "printedArmour",
+    "panelGroupIds"
+  ],
+  "weaponCards": {
+    "medium-plasma-cannon": {
+      "power": 3,
+      "mode": "Standard",
+      "damage": "3d10+4",
+      "damageLoss": "1 per 2 hexes",
+      "rangePenalty": "-1 per hex",
+      "fireControl": [
+        3,
+        1,
+        -5
+      ],
+      "intercept": null,
+      "rateTurns": 3
+    },
+    "light-plasma-cannon": {
+      "power": 2,
+      "mode": "Standard",
+      "damage": "2d10+2",
+      "damageLoss": "1 per 2 hexes",
+      "rangePenalty": "-1 per hex",
+      "fireControl": [
+        3,
+        1,
+        -5
+      ],
+      "intercept": null,
+      "rateTurns": 2
+    },
+    "particle-projector": {
+      "power": 1,
+      "mode": "Standard",
+      "damage": "1d10+4",
+      "rangePenalty": "-1 per hex",
+      "fireControl": [
+        2,
+        2,
+        1
+      ],
+      "intercept": -2,
+      "rateTurns": 2
+    },
+    "light-particle-beam": {
+      "power": 1,
+      "mode": "Standard",
+      "damage": "1d10+4",
+      "rangePenalty": "-2 per hex",
+      "fireControl": [
+        3,
+        3,
+        3
+      ],
+      "intercept": -2,
+      "rateTurns": 1
+    },
+    "light-particle-cannon": {
+      "power": 5,
+      "mode": "Raking",
+      "damage": "2d10+8",
+      "rangePenalty": "-1 per hex",
+      "fireControl": [
+        4,
+        2,
+        0
+      ],
+      "intercept": -2,
+      "rateTurns": 2
+    },
+    "tactical-laser": {
+      "power": 4,
+      "mode": "Raking",
+      "damage": "2d10+8",
+      "rangePenalty": "-1 per 2 hexes",
+      "fireControl": [
+        2,
+        1,
+        -5
+      ],
+      "intercept": null,
+      "rateTurns": 2
+    }
+  },
+  "ships": [
+    {
+      "key": "cestus",
+      "archiveMember": "Variants-6/centauri privateer cestus attack ship.pdf",
+      "sha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+      "name": "Centauri Privateer Cestus Attack Ship",
+      "serviceYear": 1870,
+      "combatPoints": 280,
+      "class": "Hvy Combat Vsl",
+      "rammingFactor": 130,
+      "jumpDelay": null,
+      "initiativeBonus": 6,
+      "extraPower": 0,
+      "defence": {
+        "forward": 11,
+        "aft": 11,
+        "port": 13,
+        "starboard": 13
+      },
+      "accelerationCost": 2,
+      "pivotCost": [
+        2,
+        2
+      ],
+      "rollCost": [
+        2,
+        2
+      ],
+      "turnCost": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6
+      ],
+      "turnDelay": [
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        6,
+        7,
+        8,
+        8
+      ],
+      "turnCostRatio": [
+        1,
+        2
+      ],
+      "turnDelayRatio": [
+        2,
+        3
+      ],
+      "engineEfficiency": [
+        3,
+        1
+      ],
+      "fighters": 0,
+      "shuttles": 1,
+      "shuttleGroups": [
+        1
+      ],
+      "shuttleStats": {
+        "thrust": 3,
+        "armour": 0,
+        "defence": [
+          10,
+          11
+        ],
+        "boxes": 9
+      },
+      "groupCounts": [
+        9,
+        2,
+        8,
+        8,
+        3,
+        40,
+        6,
+        6,
+        10,
+        10,
+        8,
+        1,
+        16,
+        16,
+        10,
+        12,
+        36,
+        6,
+        6,
+        38,
+        2,
+        8,
+        6,
+        6,
+        6,
+        6,
+        2,
+        2
+      ],
+      "systems": [
+        [
+          "w_01",
+          "weapon",
+          "forward",
+          2,
+          [
+            2,
+            5
+          ],
+          "medium-plasma-cannon"
+        ],
+        [
+          "retro_port",
+          "thruster",
+          "forward",
+          3,
+          [
+            3
+          ],
+          2
+        ],
+        [
+          "retro_starboard",
+          "thruster",
+          "forward",
+          3,
+          [
+            4
+          ],
+          2
+        ],
+        [
+          "forward_structure",
+          "structure",
+          "forward",
+          4,
+          [
+            6
+          ]
+        ],
+        [
+          "w_02",
+          "weapon",
+          "forward",
+          2,
+          [
+            7
+          ],
+          "particle-projector"
+        ],
+        [
+          "w_03",
+          "weapon",
+          "forward",
+          2,
+          [
+            8
+          ],
+          "particle-projector"
+        ],
+        [
+          "port_thrust",
+          "thruster",
+          "primary",
+          2,
+          [
+            9
+          ],
+          4
+        ],
+        [
+          "starboard_thrust",
+          "thruster",
+          "primary",
+          2,
+          [
+            10
+          ],
+          4
+        ],
+        [
+          "cargo",
+          "cargo",
+          "primary",
+          2,
+          [
+            11
+          ],
+          1
+        ],
+        [
+          "hangar",
+          "hangar",
+          "primary",
+          4,
+          [
+            12
+          ],
+          1
+        ],
+        [
+          "engine",
+          "engine",
+          "primary",
+          4,
+          [
+            13
+          ],
+          10
+        ],
+        [
+          "reactor",
+          "reactor",
+          "primary",
+          5,
+          [
+            14
+          ]
+        ],
+        [
+          "sensors",
+          "sensor",
+          "primary",
+          4,
+          [
+            15
+          ],
+          5,
+          3
+        ],
+        [
+          "command",
+          "command",
+          "primary",
+          5,
+          [
+            16
+          ]
+        ],
+        [
+          "primary_structure",
+          "structure",
+          "primary",
+          5,
+          [
+            17
+          ]
+        ],
+        [
+          "w_04",
+          "weapon",
+          "aft",
+          2,
+          [
+            18
+          ],
+          "particle-projector"
+        ],
+        [
+          "w_05",
+          "weapon",
+          "aft",
+          2,
+          [
+            19
+          ],
+          "particle-projector"
+        ],
+        [
+          "aft_structure",
+          "structure",
+          "aft",
+          3,
+          [
+            20
+          ]
+        ],
+        [
+          "main_centre",
+          "thruster",
+          "aft",
+          2,
+          [
+            22
+          ],
+          4
+        ],
+        [
+          "main_port",
+          "thruster",
+          "aft",
+          2,
+          [
+            23
+          ],
+          3
+        ],
+        [
+          "main_starboard",
+          "thruster",
+          "aft",
+          2,
+          [
+            24
+          ],
+          3
+        ]
+      ],
+      "charts": {
+        "forward": [
+          [
+            1,
+            5,
+            "Retro Thrust"
+          ],
+          [
+            6,
+            7,
+            "Weapon #1"
+          ],
+          [
+            8,
+            10,
+            "Weapon #2 and #3"
+          ],
+          [
+            11,
+            18,
+            "Forward Structure"
+          ],
+          [
+            19,
+            20,
+            "PRIMARY Hit"
+          ]
+        ],
+        "aft": [
+          [
+            1,
+            6,
+            "Main Thrust"
+          ],
+          [
+            7,
+            9,
+            "Particle Weapon"
+          ],
+          [
+            10,
+            18,
+            "Aft Structure"
+          ],
+          [
+            19,
+            20,
+            "PRIMARY Hit"
+          ]
+        ],
+        "primary": [
+          [
+            1,
+            9,
+            "Primary Structure"
+          ],
+          [
+            10,
+            11,
+            "Port/Stb Thrust"
+          ],
+          [
+            12,
+            13,
+            "Sensors"
+          ],
+          [
+            14,
+            15,
+            "Engine"
+          ],
+          [
+            16,
+            16,
+            "Cargo"
+          ],
+          [
+            17,
+            17,
+            "Hangar"
+          ],
+          [
+            18,
+            19,
+            "Reactor"
+          ],
+          [
+            20,
+            20,
+            "C & C"
+          ]
+        ]
+      },
+      "variant": {
+        "name": "Raider Cestus",
+        "serviceYear": 2002,
+        "combatPoints": 300,
+        "replacements": [
+          [
+            [
+              1
+            ],
+            "light-particle-beam",
+            2,
+            [
+              21
+            ]
+          ],
+          [
+            [
+              2
+            ],
+            "light-particle-cannon",
+            2,
+            [
+              25
+            ]
+          ],
+          [
+            [
+              3
+            ],
+            "light-particle-cannon",
+            2,
+            [
+              26
+            ]
+          ],
+          [
+            [
+              4
+            ],
+            "light-particle-beam",
+            2,
+            [
+              27
+            ]
+          ],
+          [
+            [
+              5
+            ],
+            "light-particle-beam",
+            2,
+            [
+              28
+            ]
+          ]
+        ],
+        "cellChanges": [
+          {
+            "system": "cargo",
+            "row": "top",
+            "baseActive": true,
+            "variantActive": false,
+            "count": 4,
+            "sourceMark": "hatched"
+          },
+          {
+            "system": "reactor",
+            "row": "top",
+            "baseActive": false,
+            "variantActive": true,
+            "count": 4,
+            "sourceMark": "shaded"
+          }
+        ]
+      },
+      "sourceNotes": [
+        "See Raider Cestus description for shaded boxes in reactor and cargo."
+      ],
+      "expected": {
+        "all": 289,
+        "baseHull": 258,
+        "variantHull": 247,
+        "shuttles": 9
+      },
+      "mountArcEvidence": {
+        "privateer": [
+          [
+            211,
+            300,
+            60
+          ],
+          [
+            214,
+            270,
+            90
+          ],
+          [
+            238,
+            270,
+            90
+          ],
+          [
+            11,
+            180,
+            0
+          ],
+          [
+            13,
+            0,
+            180
+          ]
+        ],
+        "raider": [
+          [
+            535,
+            270,
+            90
+          ],
+          [
+            553,
+            300,
+            60
+          ],
+          [
+            553,
+            300,
+            60
+          ],
+          [
+            507,
+            180,
+            0
+          ],
+          [
+            509,
+            0,
+            180
+          ]
+        ]
+      }
+    },
+    {
+      "key": "dux",
+      "archiveMember": "Variants-6/centauri privateer dux jump cruiser.pdf",
+      "sha256": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+      "name": "Centauri Privateer Dux Jump Cruiser",
+      "serviceYear": 1910,
+      "combatPoints": 480,
+      "class": "Capital Ship",
+      "rammingFactor": 220,
+      "jumpDelay": 20,
+      "initiativeBonus": 0,
+      "extraPower": 0,
+      "defence": {
+        "forward": 15,
+        "aft": 15,
+        "port": 15,
+        "starboard": 15
+      },
+      "accelerationCost": 3,
+      "pivotCost": [
+        3,
+        3
+      ],
+      "rollCost": [
+        3,
+        3
+      ],
+      "turnCost": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "turnDelay": [
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        6,
+        7,
+        8,
+        8
+      ],
+      "turnCostRatio": [
+        1,
+        1
+      ],
+      "turnDelayRatio": [
+        2,
+        3
+      ],
+      "engineEfficiency": [
+        3,
+        1
+      ],
+      "fighters": 12,
+      "shuttles": 2,
+      "shuttleGroups": [
+        1,
+        2
+      ],
+      "shuttleStats": {
+        "thrust": 3,
+        "armour": 0,
+        "defence": [
+          10,
+          11
+        ],
+        "boxes": 9
+      },
+      "restrictedDeploymentPercent": 10,
+      "groupCounts": [
+        9,
+        9,
+        14,
+        6,
+        6,
+        38,
+        10,
+        10,
+        2,
+        2,
+        40,
+        40,
+        3,
+        3,
+        12,
+        20,
+        16,
+        6,
+        6,
+        40,
+        14,
+        6,
+        6,
+        12,
+        10,
+        10,
+        4,
+        4,
+        36,
+        6,
+        6,
+        10,
+        10,
+        12,
+        2,
+        2,
+        20,
+        2,
+        2,
+        2,
+        2
+      ],
+      "systems": [
+        [
+          "hangar",
+          "hangar",
+          "forward",
+          4,
+          [
+            3
+          ],
+          6
+        ],
+        [
+          "w_03",
+          "weapon",
+          "forward",
+          2,
+          [
+            4
+          ],
+          "particle-projector"
+        ],
+        [
+          "w_04",
+          "weapon",
+          "forward",
+          2,
+          [
+            5
+          ],
+          "particle-projector"
+        ],
+        [
+          "forward_structure",
+          "structure",
+          "forward",
+          4,
+          [
+            6
+          ]
+        ],
+        [
+          "retro_port",
+          "thruster",
+          "forward",
+          3,
+          [
+            7
+          ],
+          4
+        ],
+        [
+          "retro_starboard",
+          "thruster",
+          "forward",
+          3,
+          [
+            8
+          ],
+          4
+        ],
+        [
+          "w_01",
+          "weapon",
+          "port",
+          3,
+          [
+            9,
+            13
+          ],
+          "tactical-laser"
+        ],
+        [
+          "w_02",
+          "weapon",
+          "starboard",
+          3,
+          [
+            10,
+            14
+          ],
+          "tactical-laser"
+        ],
+        [
+          "port_structure",
+          "structure",
+          "port",
+          4,
+          [
+            11
+          ]
+        ],
+        [
+          "starboard_structure",
+          "structure",
+          "starboard",
+          4,
+          [
+            12
+          ]
+        ],
+        [
+          "cargo",
+          "cargo",
+          "primary",
+          3,
+          [
+            15
+          ],
+          2
+        ],
+        [
+          "engine",
+          "engine",
+          "primary",
+          5,
+          [
+            16
+          ],
+          9
+        ],
+        [
+          "sensors",
+          "sensor",
+          "primary",
+          5,
+          [
+            17
+          ],
+          6,
+          3
+        ],
+        [
+          "w_05",
+          "weapon",
+          "port",
+          2,
+          [
+            18
+          ],
+          "particle-projector"
+        ],
+        [
+          "w_07",
+          "weapon",
+          "starboard",
+          2,
+          [
+            19
+          ],
+          "particle-projector"
+        ],
+        [
+          "primary_structure",
+          "structure",
+          "primary",
+          5,
+          [
+            20
+          ]
+        ],
+        [
+          "command",
+          "command",
+          "primary",
+          6,
+          [
+            21
+          ]
+        ],
+        [
+          "w_06",
+          "weapon",
+          "port",
+          2,
+          [
+            22
+          ],
+          "particle-projector"
+        ],
+        [
+          "w_08",
+          "weapon",
+          "starboard",
+          2,
+          [
+            23
+          ],
+          "particle-projector"
+        ],
+        [
+          "reactor",
+          "reactor",
+          "primary",
+          6,
+          [
+            24
+          ]
+        ],
+        [
+          "port_thrust",
+          "thruster",
+          "port",
+          4,
+          [
+            25,
+            28
+          ],
+          5
+        ],
+        [
+          "starboard_thrust",
+          "thruster",
+          "starboard",
+          4,
+          [
+            26,
+            27
+          ],
+          5
+        ],
+        [
+          "aft_structure",
+          "structure",
+          "aft",
+          4,
+          [
+            29
+          ]
+        ],
+        [
+          "main_port",
+          "thruster",
+          "aft",
+          2,
+          [
+            32
+          ],
+          3
+        ],
+        [
+          "main_starboard",
+          "thruster",
+          "aft",
+          2,
+          [
+            33
+          ],
+          3
+        ],
+        [
+          "main_centre",
+          "thruster",
+          "aft",
+          2,
+          [
+            34
+          ],
+          3
+        ],
+        [
+          "jump_engine",
+          "jump-engine",
+          "aft",
+          4,
+          [
+            37
+          ],
+          null,
+          3
+        ]
+      ],
+      "charts": {
+        "forward": [
+          [
+            1,
+            5,
+            "Retro Thrust"
+          ],
+          [
+            6,
+            7,
+            "Particle Weapon"
+          ],
+          [
+            8,
+            10,
+            "Forward Hangar"
+          ],
+          [
+            11,
+            18,
+            "Forward Structure"
+          ],
+          [
+            19,
+            20,
+            "PRIMARY Hit"
+          ]
+        ],
+        "side": [
+          [
+            1,
+            5,
+            "Port/Stb Thrust"
+          ],
+          [
+            6,
+            8,
+            "Tac Laser/Lt Part Cannon"
+          ],
+          [
+            9,
+            10,
+            "Particle Weapon"
+          ],
+          [
+            11,
+            18,
+            "Port/Stb Structure"
+          ],
+          [
+            19,
+            20,
+            "PRIMARY Hit"
+          ]
+        ],
+        "aft": [
+          [
+            1,
+            7,
+            "Main Thrust"
+          ],
+          [
+            8,
+            12,
+            "Jump Engine"
+          ],
+          [
+            13,
+            18,
+            "Aft Structure"
+          ],
+          [
+            19,
+            20,
+            "PRIMARY Hit"
+          ]
+        ],
+        "primary": [
+          [
+            1,
+            9,
+            "Primary Structure"
+          ],
+          [
+            10,
+            12,
+            "Sensors"
+          ],
+          [
+            13,
+            15,
+            "Engine"
+          ],
+          [
+            16,
+            17,
+            "Cargo"
+          ],
+          [
+            18,
+            19,
+            "Reactor"
+          ],
+          [
+            20,
+            20,
+            "C & C"
+          ]
+        ]
+      },
+      "variant": {
+        "name": "Raider Dux",
+        "serviceYear": 2002,
+        "combatPoints": 460,
+        "replacements": [
+          [
+            [
+              1
+            ],
+            "light-particle-cannon",
+            3,
+            [
+              30
+            ]
+          ],
+          [
+            [
+              2
+            ],
+            "light-particle-cannon",
+            3,
+            [
+              31
+            ]
+          ],
+          [
+            [
+              3
+            ],
+            "light-particle-beam",
+            2,
+            [
+              35
+            ]
+          ],
+          [
+            [
+              4
+            ],
+            "light-particle-beam",
+            2,
+            [
+              36
+            ]
+          ],
+          [
+            [
+              5
+            ],
+            "light-particle-beam",
+            2,
+            [
+              38
+            ]
+          ],
+          [
+            [
+              6
+            ],
+            "light-particle-beam",
+            2,
+            [
+              40
+            ]
+          ],
+          [
+            [
+              7
+            ],
+            "light-particle-beam",
+            2,
+            [
+              39
+            ]
+          ],
+          [
+            [
+              8
+            ],
+            "light-particle-beam",
+            2,
+            [
+              41
+            ]
+          ]
+        ]
+      },
+      "sourceNotes": [
+        "Restricted Deployment (10%)."
+      ],
+      "expected": {
+        "all": 470,
+        "baseHull": 428,
+        "variantHull": 406,
+        "shuttles": 18
+      },
+      "mountArcEvidence": {
+        "privateer": [
+          [
+            500,
+            240,
+            0
+          ],
+          [
+            502,
+            0,
+            120
+          ],
+          [
+            30,
+            270,
+            90
+          ],
+          [
+            32,
+            270,
+            90
+          ],
+          [
+            643,
+            180,
+            0
+          ],
+          [
+            647,
+            180,
+            0
+          ],
+          [
+            645,
+            0,
+            180
+          ],
+          [
+            649,
+            0,
+            180
+          ]
+        ],
+        "raider": [
+          [
+            722,
+            240,
+            0
+          ],
+          [
+            724,
+            0,
+            120
+          ],
+          [
+            736,
+            270,
+            90
+          ],
+          [
+            736,
+            270,
+            90
+          ],
+          [
+            687,
+            180,
+            0
+          ],
+          [
+            687,
+            180,
+            0
+          ],
+          [
+            689,
+            0,
+            180
+          ],
+          [
+            689,
+            0,
+            180
+          ]
+        ]
+      }
+    },
+    {
+      "key": "liuli",
+      "archiveMember": "Variants-6/centauri privateer liuli destroyer.pdf",
+      "sha256": "15368a00d0fb45ddb2f1da3c4ee8f1156df3c894f583feb30a7cdf71973e830c",
+      "name": "Centauri Privateer Liuli Destroyer",
+      "serviceYear": 1935,
+      "combatPoints": 370,
+      "class": "Hvy Combat Vsl",
+      "rammingFactor": 140,
+      "jumpDelay": null,
+      "initiativeBonus": 6,
+      "extraPower": 0,
+      "defence": {
+        "forward": 15,
+        "aft": 15,
+        "port": 13,
+        "starboard": 13
+      },
+      "accelerationCost": 2,
+      "pivotCost": [
+        2,
+        2
+      ],
+      "rollCost": [
+        2,
+        2
+      ],
+      "turnCost": [
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        6,
+        7,
+        8,
+        8
+      ],
+      "turnDelay": [
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        6,
+        7,
+        8,
+        8
+      ],
+      "turnCostRatio": [
+        2,
+        3
+      ],
+      "turnDelayRatio": [
+        2,
+        3
+      ],
+      "engineEfficiency": [
+        3,
+        1
+      ],
+      "fighters": 0,
+      "shuttles": 2,
+      "shuttleGroups": [
+        1,
+        2
+      ],
+      "shuttleStats": {
+        "thrust": 3,
+        "armour": 0,
+        "defence": [
+          10,
+          11
+        ],
+        "boxes": 9
+      },
+      "groupCounts": [
+        9,
+        9,
+        6,
+        2,
+        2,
+        6,
+        2,
+        2,
+        6,
+        6,
+        3,
+        3,
+        12,
+        4,
+        4,
+        4,
+        4,
+        12,
+        12,
+        2,
+        45,
+        45,
+        44,
+        13,
+        15,
+        10,
+        10,
+        8,
+        8,
+        8
+      ],
+      "systems": [
+        [
+          "w_01",
+          "weapon",
+          "forward",
+          2,
+          [
+            6
+          ],
+          "particle-projector"
+        ],
+        [
+          "w_02",
+          "weapon",
+          "forward",
+          2,
+          [
+            9
+          ],
+          "particle-projector"
+        ],
+        [
+          "w_03",
+          "weapon",
+          "forward",
+          2,
+          [
+            10
+          ],
+          "particle-projector"
+        ],
+        [
+          "retro_centre",
+          "thruster",
+          "forward",
+          3,
+          [
+            13
+          ],
+          5
+        ],
+        [
+          "w_04",
+          "weapon",
+          "port",
+          3,
+          [
+            14
+          ],
+          "light-plasma-cannon"
+        ],
+        [
+          "w_06",
+          "weapon",
+          "starboard",
+          3,
+          [
+            15
+          ],
+          "light-plasma-cannon"
+        ],
+        [
+          "w_05",
+          "weapon",
+          "port",
+          3,
+          [
+            16
+          ],
+          "light-plasma-cannon"
+        ],
+        [
+          "w_07",
+          "weapon",
+          "starboard",
+          3,
+          [
+            17
+          ],
+          "light-plasma-cannon"
+        ],
+        [
+          "command",
+          "command",
+          "primary",
+          4,
+          [
+            18
+          ]
+        ],
+        [
+          "sensors",
+          "sensor",
+          "primary",
+          4,
+          [
+            19
+          ],
+          5,
+          3
+        ],
+        [
+          "hangar",
+          "hangar",
+          "primary",
+          4,
+          [
+            20
+          ],
+          1
+        ],
+        [
+          "port_structure",
+          "structure",
+          "port",
+          4,
+          [
+            21
+          ]
+        ],
+        [
+          "starboard_structure",
+          "structure",
+          "starboard",
+          4,
+          [
+            22
+          ]
+        ],
+        [
+          "primary_structure",
+          "structure",
+          "primary",
+          4,
+          [
+            23
+          ]
+        ],
+        [
+          "engine",
+          "engine",
+          "primary",
+          4,
+          [
+            24
+          ],
+          9
+        ],
+        [
+          "reactor",
+          "reactor",
+          "primary",
+          5,
+          [
+            25
+          ]
+        ],
+        [
+          "port_thrust",
+          "thruster",
+          "port",
+          3,
+          [
+            26
+          ],
+          4
+        ],
+        [
+          "starboard_thrust",
+          "thruster",
+          "starboard",
+          3,
+          [
+            27
+          ],
+          4
+        ],
+        [
+          "main_port",
+          "thruster",
+          "aft",
+          3,
+          [
+            28
+          ],
+          3
+        ],
+        [
+          "main_starboard",
+          "thruster",
+          "aft",
+          3,
+          [
+            29
+          ],
+          3
+        ],
+        [
+          "main_centre",
+          "thruster",
+          "aft",
+          3,
+          [
+            30
+          ],
+          3
+        ]
+      ],
+      "charts": {
+        "side": [
+          [
+            1,
+            5,
+            "Port/Stb Thrust"
+          ],
+          [
+            6,
+            9,
+            "Plasma Weapon"
+          ],
+          [
+            10,
+            10,
+            "Fwd Particle Weapon"
+          ],
+          [
+            11,
+            18,
+            "Port/Stb Structure"
+          ],
+          [
+            19,
+            20,
+            "PRIMARY Hit"
+          ]
+        ],
+        "primary": [
+          [
+            1,
+            7,
+            "Primary Structure"
+          ],
+          [
+            8,
+            10,
+            "Fwd/Aft Thrust"
+          ],
+          [
+            11,
+            13,
+            "Fwd Particle Weapon"
+          ],
+          [
+            14,
+            15,
+            "Sensors"
+          ],
+          [
+            16,
+            17,
+            "Engine"
+          ],
+          [
+            18,
+            18,
+            "Hangar"
+          ],
+          [
+            19,
+            19,
+            "Reactor"
+          ],
+          [
+            20,
+            20,
+            "C & C"
+          ]
+        ]
+      },
+      "variant": {
+        "name": "Raider Liuli",
+        "serviceYear": 1965,
+        "combatPoints": 400,
+        "replacements": [
+          [
+            [
+              1
+            ],
+            "light-particle-cannon",
+            2,
+            [
+              3
+            ]
+          ],
+          [
+            [
+              2
+            ],
+            "light-particle-beam",
+            2,
+            [
+              4
+            ]
+          ],
+          [
+            [
+              3
+            ],
+            "light-particle-beam",
+            2,
+            [
+              5
+            ]
+          ],
+          [
+            [
+              4,
+              5
+            ],
+            "medium-plasma-cannon",
+            2,
+            [
+              7,
+              11
+            ]
+          ],
+          [
+            [
+              6,
+              7
+            ],
+            "medium-plasma-cannon",
+            2,
+            [
+              8,
+              12
+            ]
+          ]
+        ],
+        "renumber": {
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 4,
+          "5": 5
+        }
+      },
+      "sourceNotes": [
+        "Special Hull Arrangement (No Fwd/Aft Hits)."
+      ],
+      "expected": {
+        "all": 316,
+        "baseHull": 278,
+        "variantHull": 264,
+        "shuttles": 18
+      },
+      "mountArcEvidence": {
+        "privateer": [
+          [
+            131,
+            270,
+            90
+          ],
+          [
+            141,
+            240,
+            60
+          ],
+          [
+            267,
+            300,
+            120
+          ],
+          [
+            112,
+            240,
+            60
+          ],
+          [
+            115,
+            240,
+            60
+          ],
+          [
+            261,
+            300,
+            120
+          ],
+          [
+            264,
+            300,
+            120
+          ]
+        ],
+        "raider": [
+          [
+            540,
+            300,
+            60
+          ],
+          [
+            564,
+            240,
+            60
+          ],
+          [
+            577,
+            300,
+            120
+          ],
+          [
+            550,
+            300,
+            60
+          ],
+          [
+            550,
+            300,
+            60
+          ]
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    "Liuli original narrative for special directional chart, candidate selection, cross-section overkill and spine handling",
+    "Raider faction/service eligibility, Dux restriction applicability, and permitted historical fighter complement",
+    "Translate reviewed replacement panel geometry and verify final placement; compare all static/live actual-font artwork",
+    "Canonical schema/importer checks and consolidated merge gate; no source-review receipt yet"
+  ],
+  "arcTuple": [
+    "sourcePathSequence",
+    "clockwiseStartDegrees",
+    "clockwiseEndDegrees"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "sourceSha256": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+  "sourceReview": "Original Variants-6 p1 Variants-6/centauri privateer dux jump cruiser.pdf, SHA-256 verified. Independent original render and source vector group partition, printed armour, ratings, weapon card values, d20 charts, movement and arcs compared. Standard configuration only: original conversion-panel cards and icon-key entries removed; active coordinates retained. Dux original 10% restricted deployment retained, 12-fighter forward hangar and 20-turn jump drive verified. Dual-purpose printed side chart selects installed Tactical Laser only; CityD restriction note preserved as exact original glyph outlines. All 446 active hull and shuttle boxes checked at 12 samples per cell on both 2x standalone Chromium images, no missing edges; five bundled custom font identities confirmed, visual source comparison complete. Generic token; no model. Raider conversion and Liuli excluded.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "printed body and data",
+      "samples": [
+        "In Service: 1910",
+        "Point Value: 480"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "title and name/counter",
+      "samples": [
+        "Centauri Privateer Dux Jump Cruiser",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "TurnCost",
+        "TurnDelay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and ratings",
+      "samples": [
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "sections and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
+      ]
+    }
+  ]
+}

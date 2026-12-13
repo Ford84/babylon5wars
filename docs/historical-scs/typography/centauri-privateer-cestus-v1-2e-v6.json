@@ -1,0 +1,49 @@
+{
+  "sourceSha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+  "sourceReview": "Original Variants-6 p1 Variants-6/centauri privateer cestus attack ship.pdf, SHA-256 verified. Independent original render and source vector group partition, printed armour, ratings, weapon card values, d20 charts, movement and arcs compared. Standard configuration only: original conversion-panel cards and icon-key entries removed; active coordinates retained. Cestus reactor four shaded inactive cells removed, cargo hatched cells retained unhatched. All 267 active hull and shuttle boxes checked at 12 samples per cell on both 2x standalone Chromium images, no missing edges; five bundled custom font identities confirmed, visual source comparison complete. Generic token; no model. Raider conversion and Liuli excluded.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "printed body and data",
+      "samples": [
+        "In Service: 1870",
+        "Point Value: 280"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "title and name/counter",
+      "samples": [
+        "Centauri Privateer Cestus Attack Ship",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "TurnCost",
+        "TurnDelay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and ratings",
+      "samples": [
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "sections and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
+      ]
+    }
+  ]
+}
