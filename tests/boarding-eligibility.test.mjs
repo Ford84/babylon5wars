@@ -93,6 +93,34 @@ test('Centauri registered hulls retain their source-designated class limits in f
   "centauri-valtor-v3-2e-wcr": 2,
   "centauri-valtor-v3-2e-wcr-1966": 2
 });
+ // Reviewed Phase 9A–9F records: class ceilings independent of replaceable hangar slots.
+ Object.assign(expected,{
+  "centauri-civilian-freighter-v1-2e-rp2": 1,
+  "centauri-orto-v3-2e-wcr": 2,
+  "centauri-virlisi-v3-2e-s8": 2,
+  "centauri-armus-v2-2e-s8": 2,
+  "centauri-asturias-v1-2e-v6": 2,
+  "centauri-asturias-v1-2e-v6-2005": 2,
+  "centauri-asturias-v1-2e-v6-2012": 2,
+  "centauri-capit-v2-2e-s8": 2,
+  "centauri-light-transport-armed-v1-2e-rp2": 0,
+  "centauri-light-transport-v1-2e-rp2": 0,
+  "centauri-strela-v3-2e-wcr": 2,
+  "centauri-strela-v3-2e-wcr-2003": 2,
+  "centauri-strela-v3-2e-wcr-2008": 2,
+  "centauri-equata-v1-2e-v6": 2,
+  "centauri-equata-v1-2e-v6-2008": 2,
+  "centauri-centaurum-upgraded-v1-2e-s5": 2,
+  "centauri-optine-upgraded-v1-2e-s5": 2,
+  "centauri-talvan-upgraded-v1-2e-s5": 2,
+  "centauri-daverous-v2-2e-wcr": 4,
+  "centauri-legion-a-v2-2e-wcr": 0,
+  "centauri-legion-b-v2-2e-wcr": 0,
+  "centauri-worthus-v2-2e-wcr": 4,
+  "centauri-privateer-cestus-v1-2e-v6": 1,
+  "centauri-privateer-dux-v1-2e-v6": 2
+});
+ const cargoOnly=new Set(['centauri-civilian-freighter-v1-2e-rp2','centauri-armus-v2-2e-s8','centauri-capit-v2-2e-s8']);
  const publicShips=listBuiltinShips();
  for(const hull of BUILTIN_SHIP_CATALOG.filter(h=>h.faction==='Centauri Republic')){
   assert.ok(Object.hasOwn(expected,hull.id),'Review newly registered Centauri hull: '+hull.id);
@@ -102,6 +130,14 @@ test('Centauri registered hulls retain their source-designated class limits in f
   assert.equal(hull.assaultShip===true,['centauri-secundus-v2-2e-sf','centauri-decurion-v2-2e-sf'].includes(hull.id));
   assert.equal(publicHull.assaultShip===true,hull.assaultShip===true);
   if(hull.id==='centauri-lias-v2-2e-sf'){assert.equal(boardingPurchase(hull,{}).count,0);assert.throws(()=>boardingPurchase(hull,{shuttles:1}));continue;}
+  if(cargoOnly.has(hull.id)){
+   for(const record of [hull,publicHull]){assert.equal(boardingPurchase(record,{}).count,0);for(const slot of ['shuttles','fighters','assault','dedicated'])assert.throws(()=>boardingPurchase(record,{[slot]:1}),undefined,hull.id+' '+slot);}
+   continue;
+  }
+  if(hull.id==='centauri-orto-v3-2e-wcr'){
+   for(const record of [hull,publicHull]){assert.equal(boardingPurchase(record,{assault:2}).count,2);assert.throws(()=>boardingPurchase(record,{assault:3}));assert.throws(()=>boardingPurchase(record,{shuttles:1}));}
+   continue;
+  }
   const selection=hull.hangar?.breachingPods?{dedicated:Math.min(limit,hull.hangar.breachingPods),assault:Math.max(0,limit-hull.hangar.breachingPods)}:hull.assaultShip?{assault:limit}:{shuttles:Math.min(limit,hull.hangar.shuttles),fighters:Math.max(0,limit-hull.hangar.shuttles)};
   assert.equal(boardingPurchase(hull,selection).count,limit,hull.id);
   assert.equal(boardingPurchase(publicHull,selection).count,limit,hull.id+' public catalogue');
