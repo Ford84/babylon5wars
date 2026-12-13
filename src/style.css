@@ -190,3 +190,12 @@ html:has(dialog.showcase-scs-modal:modal){overflow:hidden}
 .showcase-scs-toolbar .scs-header-actions a{padding:4px 8px;color:#cfe8fa}
 .live-scs .scs-live-toolbar{position:sticky;top:0;z-index:3;flex-direction:row;align-items:center;flex-wrap:wrap}
 @media(max-width:600px){.showcase-scs-modal{width:calc(100% - 12px);max-height:calc(100% - 12px)}.showcase-scs-modal .showcase-scs-toolbar{padding:6px 8px}.showcase-scs-toolbar h2,.scs-live-toolbar h2{font-size:1.05rem}.showcase-scs-modal .scs-header-actions,.scs-live-toolbar .scs-header-actions{justify-content:flex-end}.showcase-scs-content{padding:6px 8px}}
+
+.jump-vortex-swirl { transform-origin: 0 0; animation: jump-vortex-swirl 12s linear infinite; }
+.jump-arrival-visual { transform-origin: 0 0; animation: jump-arrival-visual 5.4s both; }
+@keyframes jump-vortex-swirl { to { transform: rotate(-360deg); } }
+@keyframes jump-arrival-visual { 0% { transform: scale(.001); opacity: 0; } 34%, 77% { transform: scale(1); opacity: 1; } 100% { transform: scale(.001); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .jump-vortex-swirl { animation: none; } .jump-arrival-visual { animation-timing-function: steps(1,end); } }
+
+.jump-arrival-marker { animation: jump-arrival-opacity 5.4s both; }
+@keyframes jump-arrival-opacity { 0% { opacity: 0; } 34%, 77% { opacity: 1; } 100% { opacity: 0; } }

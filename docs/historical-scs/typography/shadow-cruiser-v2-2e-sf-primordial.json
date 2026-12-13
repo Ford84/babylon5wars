@@ -1,0 +1,48 @@
+{
+  "sourceSha256": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "Datacard, hit chart, and component legend",
+      "samples": [
+        "PRIMARY HITS"
+      ]
+    },
+    {
+      "family": "City Medium Italic",
+      "role": "Weapon special notes",
+      "samples": [
+        "Non-interceptable."
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "Ship title and name/counter",
+      "samples": [
+        "Shadow Cruiser Primordial"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "Movement chart",
+      "samples": [
+        "Speed"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "Armour and system ratings",
+      "samples": [
+        "6"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "Section and mount numbers",
+      "samples": [
+        "PRIMARY"
+      ]
+    }
+  ],
+  "sourceReview": "Original PDF font table checked: City-Medium, City-MediumItalic, OmniBlack, OCR-A, BadlocICG, EngraversGothicBT-Regular, all unembedded. Restored repository faces with source-positioned glyphs, reflowed changed data only. Reviewed full static Chrome/WebKit captures and visible live views from run 49020049910; toolbar/scroll viewport crops parts of the live screenshot, not the source SVG. Corrected live/static regular and italic mapping in 618f1e7. Original weapon symbol geometry retained with relabelled legend. Browser verified custom fonts and all physical cell positions."
+}

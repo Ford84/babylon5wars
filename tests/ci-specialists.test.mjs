@@ -73,6 +73,7 @@ test('full comparisons, native typography and extended AI diagnostics are preser
  assert.match(workflow('ai-integration'),/Maximum fleet benchmark/);
  assert.match(workflow('worker-route-parity'),/B5W_COMPARE_LEGACY=1/);
  assert.match(workflow('worker-route-parity'),/stage3-worker-performance\.mjs/);
+ for(const path of ['public/images/shadow-cruiser-v2-2e-sf-live.svg','public/images/shadow-carrier-v2-2e-sf-v1-schematic.svg','ship-imports-pending/shadow-dreadnought-v2-2e-sf/source-artwork.svg','scripts/restore-shadow-capital-artwork.mjs','tests/fixtures/shadow-capital-artwork.jsx'])assert.ok(specialistPlan([path]).jobs.includes('positioned-text'),path);
  assert.match(workflow('scs-positioned-text'),/scs-positioned-text-browser\.mjs --chrome/);
  assert.match(workflow('scs-positioned-text'),/scs-positioned-text-browser\.mjs --webkit/);
  assert.match(workflow('secundus-original-artwork'),/--ship=centauri-secundus-v2-2e-sf --sheet-only/);

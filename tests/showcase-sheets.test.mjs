@@ -48,7 +48,7 @@ test('only Shadows have sheetless public entries; stored non-Shadow placeholder 
  const pending=SHOWCASE_MODELS.filter(m=>!showcaseSheet(m));
  assert.ok(pending.length>0);
  assert.ok(pending.every(m=>m.faction==='Shadows'&&m.sheetPending));
- assert.deepEqual(pending.map(m=>m.id).sort(),modelImports.models.filter(m=>m.faction==='Shadows'&&!Object.values(FIGHTER_MODELS).some(f=>f.id===m.id&&f.url===m.url)).map(m=>m.id).sort());
+ assert.deepEqual(pending.map(m=>m.id).sort(),modelImports.models.filter(m=>m.faction==='Shadows'&&!preparedModelSuperseded(m)&&!Object.values(FIGHTER_MODELS).some(f=>f.id===m.id&&f.url===m.url)).map(m=>m.id).sort());
  for(const m of PREPARED_SHIP_MODELS.filter(m=>m.faction!=='Shadows')){
   const displayed=SHOWCASE_MODELS.find(v=>v.id===m.id);
   if(displayed)assert.ok(!displayed.sheetPending&&showcaseSheet(displayed),m.id);
@@ -66,6 +66,15 @@ test('Minbari Ronati and both Narn T\'Rakh pod configurations have their own sou
  assert.equal(armed.url,base.url);assert.equal(showcaseSheet(armed).craft.weapon.guns,2);assert.equal(showcaseSheet(base).craft.weapon,undefined);
 });
 
-test('Shadow fighter uses the existing mesh once and a staged reference, not a released SCS',()=>{
- const model=SHOWCASE_MODELS.filter(m=>m.id==='shadow-fighter');assert.equal(model.length,1);assert.ok(!model[0].sheetPending);const sheet=showcaseSheet(model[0]);assert.equal(sheet.kind,'fighter-reference');assert.equal(sheet.id,'shadow-medium-fighter-v2-2e-sf');assert.equal(sheet.fighter.selectable,false);assert.equal(sheet.url,undefined);
+test('Shadow fighter uses the existing mesh once and the released source SCS',()=>{
+ const model=SHOWCASE_MODELS.filter(m=>m.id==='shadow-fighter');assert.equal(model.length,1);assert.ok(!model[0].sheetPending);const sheet=showcaseSheet(model[0]);assert.equal(sheet.kind,'fighter');assert.equal(sheet.id,'shadow-medium-fighter-v2-2e-sf');assert.equal(sheet.fighter.selectable,true);assert.equal(sheet.url,'/images/shadow-medium-fighter-v2-2e-sf-v1-schematic.svg');
 });
+
+test('Shadow capital variants use the same registered mesh but retain separate source SCSs and viewer entries',()=>{
+ const prepared=PREPARED_SHIP_MODELS.find(m=>m.id==='shadow-cruiser');assert.ok(prepared);assert.equal(preparedModelSuperseded(prepared),true);assert.ok(!SHOWCASE_MODELS.some(m=>m.id==='shadow-cruiser'));
+ const ids=['cruiser','carrier','dreadnought'].map(n=>'shadow-'+n+'-v2-2e-sf');
+ for(const id of ids){const entries=SHOWCASE_MODELS.filter(m=>m.id===id);assert.equal(entries.length,1,id);const [m]=entries;assert.equal(m.url,prepared.url,id);assert.equal(m.format,'glb-gzip',id);assert.ok(!m.sheetPending,id);const sheet=showcaseSheet(m);assert.equal(sheet.id,id);assert.equal(sheet.url,'/images/'+id+'-v1-schematic.svg');assert.ok(existsSync(new URL('../public'+sheet.url,import.meta.url)));}
+ for(const id of ['shadow-double-cruiser']){const m=SHOWCASE_MODELS.find(m=>m.id===id);assert.ok(m?.sheetPending,id);assert.equal(showcaseSheet(m),null);}
+});
+
+test('native Battle Cruiser replaces prepared showcase model with its reviewed sheet',()=>{const model=SHOWCASE_MODELS.find(m=>m.id==='shadow-battle-cruiser-v1-2e-wa');assert.ok(model);assert.ok(!model.sheetPending);assert.equal(showcaseSheet(model).id,'shadow-battle-cruiser-v1-2e-wa');assert.ok(!SHOWCASE_MODELS.some(m=>m.id==='shadow-battle-cruiser'));});

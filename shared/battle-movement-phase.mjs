@@ -1,3 +1,4 @@
+import {isShadowOutpost} from './shadow-outpost.mjs';
 import {resolveWhirlpoolDrift} from './battle-hyperspace-whirlpool.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {isCapacitorHull,settleVorlonMovement} from './vorlon-power.mjs';
@@ -23,6 +24,7 @@ import {activeShuttles,activeFighterFlights,newShuttleMovement,newFighterMovemen
 import {newStagedMovement} from './staged-movement.mjs';
 import {orientationAtMovementStart,normaliseHaltedPivot} from './orientation-stage.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
+import {unreliableTurnEffects} from './unreliable-systems.mjs';
 import {environmentalResistance} from './terrain-hazards.mjs';
 const trial=x=>x.private_state.trial;
 const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
@@ -37,8 +39,8 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   const t=trial(ship),old=t.movement?.state;
   const powerHull=hullProfile(t.libraryId);if(isCapacitorHull(powerHull))Object.assign(t,settleVorlonMovement(powerHull,t,s.turn));
   t.terrainNebulaTurn=s.scenario?.terrainType==='nebula'&&!environmentalResistance(powerHull)?s.turn:null;
-  const base=isStarbase(hullProfile(t.libraryId)),immobile=base||isOrbitalSatellite(hullProfile(t.libraryId));
-  if(base||immobile&&!t.osatTowed)ship.speed=0;
+  const base=isStarbase(hullProfile(t.libraryId)),immobile=base||isShadowOutpost(powerHull)||isOrbitalSatellite(hullProfile(t.libraryId));
+  if(base||isShadowOutpost(powerHull)||immobile&&!t.osatTowed)ship.speed=0;
   const unitCurrent=hyperspaceCurrentForUnit(current,powerHull);
   if(unitCurrent&&!immobile)t.hyperspaceCurrent=unitCurrent;
   const state=old?{...orientationAtMovementStart({...old,turn:s.turn-1},s.turn),q:ship.q,r:ship.r,speed:ship.speed,remaining:Math.abs(ship.speed),moved:0,thrustSpent:0,started:false,history:[],slideDirection:null,normalSinceSlide:true,version:0}:newStagedMovement(ship);
@@ -53,7 +55,7 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
    if(tractorTargetLink(s,ship.id))breakTractorByThrust(s,ship.id);
    if(tractorSourceLink(s,ship.id))releaseTractorForCondition(s,ship.id);
    const hull=movementHull(t)||LIB,engine=engineSystem(hull);
-   const thrust=Math.max(0,(engine?.iconValue??10)+crewFor(hull).freeThrust-t.condition.effects.engineLoss-(e.marineHavoc?.thrust??0)),groups=thrusterGroups(t.libraryId),section=hull.graviticDrive?speedThrusterSection(state,1,{graviticDrive:true}):'aft',main=groups[section].filter(id=>e.thrusterRatings[id]>0);
+   const thrust=Math.max(0,(engine?.iconValue??10)+crewFor(hull).freeThrust-t.condition.effects.engineLoss-unreliableTurnEffects(t,s.turn).engineLoss-(e.marineHavoc?.thrust??0)),groups=thrusterGroups(t.libraryId),section=hull.graviticDrive?speedThrusterSection(state,1,{graviticDrive:true}):'aft',main=groups[section].filter(id=>e.thrusterRatings[id]>0);
    if(isLightCombatVessel(hull)&&!e.destroyedSystems.includes(engine.id)){
     ship.speed+=Math.floor(thrust/hull.accelerationCost);state.speed=ship.speed;state.remaining=Math.abs(ship.speed);t.movement.engineThrustSpent=thrust;state.thrustSpent=thrust;state.started=true;record(s,'forced_acceleration',{shipId:ship.id,thrust,speed:ship.speed});
    }else if(main.length){

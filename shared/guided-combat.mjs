@@ -24,6 +24,7 @@ import {weaponRecord} from './weapon-catalog.mjs';
 import {beamPlan,piercingSections,applyBeamPart} from './beam-damage.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {resolveVorchanShipFire,attackId} from './weapon-resolution.mjs';
+import {offensiveMisfire} from './unreliable-systems.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
 import {CENTAURI_HIT_CHARTS,hitLocation,fighterFlightStatus,resolveFighterVolleys} from './centauri-combat-data.mjs';
 import {damageSystemCandidates,vorchanDamageProfile,rollVorchanDamage,applyVorchanStandardVolley} from './vorchan-damage.mjs';
@@ -158,7 +159,9 @@ export function advanceGuidedCombat(s,playerId,command,die){
    const shooter=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId),h=hullProfile(shooter.public_state.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId);
    const weapon=h.weapons.find(w=>w.id===m.weaponId);
    const auto=!!a.collateralFor||a.mode==='Sustained'&&advancedFireReadiness({weapon,trial:shooter.private_state.trial,mountId:m.id,gun:a.gun,turn:s.turn,order:a,conditions:verifiedSustainedConditions({source:shooter,target,mount:m,turn:s.turn})}).automaticHit;
-   d.roll=auto?null:die(20);const directions=Object.assign({},...s.defences.map(x=>x.directions||{}));
+   const misfire=offensiveMisfire(h,a,die,{actorId:shooter.owner_id,unitId:shooter.id,targetId:target.id});
+   if(misfire.roll!==null)d.misfireRoll=misfire.roll;
+   d.roll=auto||misfire.misfired?null:die(20);const directions=Object.assign({},...s.defences.map(x=>x.directions||{}));
    const fighterModifiers={};for(const entry of s.defences)for(const [id,m] of Object.entries(entry.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
    const fighterAttacks=[...new Map(s.defences.flatMap(x=>x.fighterAttacks||[]).map(a=>[a.id,a])).values()].map(a=>({...a,direction:directions[a.source.id+':'+a.target.id]??a.direction}));
    const fire=resolveVorchanShipFire({fighterModifiers,fighterAttacks,turn:s.turn,ships:s.fireSnapshot,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,declarations:s.declarations,defences:s.defences,rolls:s.dice,terrainVerified:true,blockingHexes:[],defenderChoices:directions,scenario:s.scenario});

@@ -1,6 +1,7 @@
+import {isGlobalBlackHole} from './black-hole-battlefield.mjs';
 // Terrain assets are independent of ship/SCS registration. Geometry is visual;
  // the server-owned hex lists remain the authoritative terrain footprint.
-import {boardHexAt,boardContains,boardCentre} from './battle-setup.mjs';
+import {boardHexAt,boardContains,boardCentre,boardHexes} from './battle-setup.mjs';
 import {hexWorld} from './map-camera.mjs';
 export const PLANET_MODELS=Object.freeze(Object.fromEntries([
  ['planet-continental','Continental','#467fb8'],['planet-gas-giant','Gas Giant','#bf9b72'],['planet-frozen','Frozen','#aac9e2'],['planet-lava','Lava','#af5632'],['planet-barren','Barren','#a59a87'],['planet-smac','SMAC','#718c70']
@@ -8,17 +9,29 @@ export const PLANET_MODELS=Object.freeze(Object.fromEntries([
 // Visual preference only: terrain IDs and server-owned footprints stay unchanged.
 export const PLANET_QUALITY_STORAGE_KEY='b5w_planet_quality';
 export const DEFAULT_PLANET_QUALITY='high';
-export function normalisePlanetQuality(value){return value==='standard'||value==='ultra'?value:DEFAULT_PLANET_QUALITY;}
+export function normalisePlanetQuality(value){return value==='standard'||value==='ultra'||value==='4k'?value:DEFAULT_PLANET_QUALITY;}
 export function readPlanetQuality(storage){try{return normalisePlanetQuality(storage?.getItem(PLANET_QUALITY_STORAGE_KEY));}catch{return DEFAULT_PLANET_QUALITY;}}
 export function savePlanetQuality(storage,value){const quality=normalisePlanetQuality(value);try{storage?.setItem(PLANET_QUALITY_STORAGE_KEY,quality);}catch{}return quality;}
 export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
  const standard={...model,quality:'standard'};
  const high={...model,quality:'high',url:'/models/terrain/high/'+model.id+'.glb.gz'};
  const selected=normalisePlanetQuality(quality);
+ // For the two replacement planets every quality uses the same source
+ // geometry/materials and corresponding captured rendering profile.
+ const rank={ultra:8,'4k':4,high:2,standard:1}[selected];
+ if(model.id==='planet-continental'||model.id==='planet-frozen'){
+  const earth=model.id==='planet-continental',profile=earth?'earth':'theia',prefix=earth?'earth':'theia_prime_g';
+  return (earth?[8,4,2,1]:[4,2,1]).filter(k=>k<=rank).map(k=>{
+   const asset={...model,quality:({8:'ultra',4:'4k',2:'high',1:'standard'})[k],resolution:k,renderProfile:profile,format:'glb',url:'/models/terrain/high/'+prefix+'_'+k+'k.glb'};
+   return k===8?{...asset,url:'/models/terrain/high/earth_surface_8k.glb',layers:[{format:'glb',url:'/models/terrain/high/earth_atmosphere_8k.glb'}]}:asset;
+  });
+ }
  if(selected==='standard')return [standard];
- if(selected==='ultra'&&model.id==='planet-continental')return [{...model,quality:'ultra',format:'glb',url:'/models/terrain/high/earth_surface_8k.glb',layers:[{format:'glb',url:'/models/terrain/high/earth_atmosphere_8k.glb'}]},high,standard];
  return [high,standard];
 }
+export const BLACK_HOLE_MODEL=Object.freeze({id:'stellar-black-hole',label:'Black Hole',colour:'#090909',format:'glb-gzip',url:'/models/terrain/black-hole.glb.gz'});
+export const EDGE_BODY_MODELS=Object.freeze({...PLANET_MODELS,[BLACK_HOLE_MODEL.id]:BLACK_HOLE_MODEL});
+export const isBlackHole=h=>h?.modelId===BLACK_HOLE_MODEL.id;
 export const DEFAULT_PLANET_MODEL='planet-continental';
 export const ASTEROID_FIELD_MODEL=Object.freeze({id:'asteroid-field',label:'Asteroid Field',format:'glb-gzip',url:'/models/terrain/asteroid-field.glb.gz'});
 export const ASTEROID_ROCK_LIBRARY=Object.freeze({id:'asteroid-rocks',format:'glb-gzip',url:'/models/terrain/asteroid-rocks.glb.gz',sceneLibrary:true});
@@ -56,12 +69,12 @@ export function planetaryEdgeHexes(map,edge,curvature=0){
 }
 const pos=p=>hexWorld(p.q,p.r),key=p=>p.q+','+p.r;
 export function canonicalPlanetFootprint(map,h){
- if(!isPlanetModel(h.modelId)||!PLANET_EDGES.includes(h.boardEdge)||!Number.isInteger(h.curvature)||h.curvature<0||h.curvature>2)throw RangeError('Invalid planet model or edge placement');
+ if(!Object.hasOwn(EDGE_BODY_MODELS,h.modelId)||!PLANET_EDGES.includes(h.boardEdge)||!Number.isInteger(h.curvature)||h.curvature<0||h.curvature>2)throw RangeError('Invalid planet model or edge placement');
  return planetaryEdgeHexes(map,h.boardEdge,h.curvature);
 }
 export function sameFootprint(a,b){const keys=new Set(a.map(key));return a.length===b.length&&keys.size===a.length&&b.every(p=>keys.has(key(p)));}
 export function terrainPhysicalObjects(hazards=[]){
- return hazards.filter(h=>h.type==='planet'||h.type==='moon').map(h=>({id:'terrain-object:'+h.id,kind:h.type,label:(PLANET_MODELS[h.modelId]?.label??'Planet')+' '+(h.type==='moon'?'Moon':'Planet'),hexes:h.hexes,hazardIds:[h.id,...hazards.filter(x=>x.bodyId===h.id&&['atmosphere','gravity'].includes(x.type)).map(x=>x.id)]}));
+ return hazards.filter(h=>h.type==='planet'||h.type==='moon').map(h=>({id:'terrain-object:'+h.id,kind:isBlackHole(h)?'black-hole':h.type,label:isBlackHole(h)?'Black Hole':(PLANET_MODELS[h.modelId]?.label??'Planet')+' '+(h.type==='moon'?'Moon':'Planet'),hexes:h.hexes,hazardIds:[h.id,...hazards.filter(x=>x.bodyId===h.id&&['atmosphere','gravity'].includes(x.type)).map(x=>x.id)]}));
 }
 // Linked gravity keeps its configured strength and coverage, but its target
 // follows the parent's current geometry. Edge planets use general gravity;
@@ -75,7 +88,7 @@ export function planetaryGravityTarget(map,body){
  return {source:[...cells].sort((a,b)=>distance(a)-distance(b)||a.q-b.q||a.r-b.r)[0]};
 }
 export const TERRAIN_DISPLAY_COLOURS=Object.freeze({debris:'#b68e80',atmosphere:'#71c6df',gravity:'#ddba68',asteroid:'#b8b9bb',dust:'#b9906a',nebula:'#b599ee','meteor-swarm':'#f59756','electromagnetic-storm':'#79a9ff','dark-matter-cloud':'#766c9d',planet:'#4c9abe',moon:'#9cb8ce'});
-const terrainLabels=Object.freeze({asteroid:'Asteroid Field',debris:'Debris Field',atmosphere:'Atmosphere',gravity:'Gravity Well',dust:'Dust Cloud',nebula:'Legacy Local Nebula (no local rules)', 'meteor-swarm':'Meteor Swarm','electromagnetic-storm':'Electromagnetic Storm','dark-matter-cloud':'Dark Matter Cloud'});
+const terrainLabels=Object.freeze({asteroid:'Asteroid Field',debris:'Debris Field',atmosphere:'Atmosphere',gravity:'Gravity Well',dust:'Dust Cloud',nebula:'Local Nebula (Visual Only)', 'meteor-swarm':'Meteor Swarm','electromagnetic-storm':'Electromagnetic Storm','dark-matter-cloud':'Dark Matter Cloud'});
 // Planet sphere tangent to a board edge. Position is calculated in world
 // coordinates so both axial and staggered rectangular boards remain stable.
 // The radius is deliberately a display convention, not a physical kilometre scale.
@@ -87,11 +100,40 @@ export function planetGlobePlacement(map,h){
  const half=span/2+12,sag=Math.max(12,12+18*(h.curvature??0)),radius=(half*half+sag*sag)/(2*sag),inset=sag+6;
  return {x:mid.x+nx*(radius-inset),z:mid.z+nz*(radius-inset),radius,normal:{x:nx,z:nz}};
 }
+// Fit a shallow enlarged limb to the existing surface footprint. The
+// authoritative surface and atmosphere hexes never change. The envelope
+// includes the farthest linked atmospheric cell, not an invented rule zone.
+export function atmosphericPlanetPlacement(map,h,hazards=[]){
+ const standard=planetGlobePlacement(map,h);
+ const linked=hazards.filter(a=>a.type==='atmosphere'&&a.bodyId===h.id);
+ const surface=new Set(canonicalPlanetFootprint(map,h).map(key)),affected=new Set(linked.flatMap(a=>a.hexes??[]).filter(c=>boardContains(map,c)&&!surface.has(key(c))).map(key));
+ if(!affected.size)return standard;
+ const edge=planetaryEdgeHexes(map,h.boardEdge,0),a=pos(edge[0]),b=pos(edge.at(-1)),mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2},n=standard.normal;
+ const cells=[...boardHexes(map)].filter(c=>!surface.has(key(c)));
+ if(!cells.length)return standard;
+ const span=Math.hypot(b.x-a.x,b.z-a.z)+24;
+ const depth=Math.max(...cells.map(c=>{const p=pos(c);return Math.hypot(p.x-mid.x,p.z-mid.z);}));
+ const radius=Math.max(standard.radius,2*span,2*depth);
+ // Keep all non-surface hex centres and their inscribed hex radius outside
+ // the opaque sphere; flattening the original cap must not swallow ships.
+ const margin=Math.sqrt(3)*6+.1;
+ let inset=standard.radius-Math.hypot(standard.x-mid.x,standard.z-mid.z);
+ for(const c of cells){
+  const p=pos(c),dx=p.x-mid.x,dz=p.z-mid.z,u=-(dx*n.x+dz*n.z),t=dx*(-n.z)+dz*n.x;
+  const limit=(radius+margin)**2-t*t;
+  if(limit>0)inset=Math.min(inset,radius+u-Math.sqrt(limit));
+ }
+ const x=mid.x+n.x*(radius-inset),z=mid.z+n.z*(radius-inset);
+ const atmosphereRadius=Math.max(radius+1,...cells.filter(c=>affected.has(key(c))).map(c=>{const p=pos(c);return Math.hypot(p.x-x,p.z-z)+12;}));
+ return {x,z,radius,normal:n,atmosphereRadius,atmosphereHexCount:affected.size,atmosphereMode:affected.size===cells.length?'full':'edge'};
+}
 export function terrainModelPlan(map,hazards=[]){
  const planets=[],asteroids=new Map(),rocks=[];
  for(const h of hazards){
-  if(h.type==='planet'&&isPlanetModel(h.modelId)&&PLANET_EDGES.includes(h.boardEdge)){
-   planets.push({id:h.id,model:PLANET_MODELS[h.modelId],...planetGlobePlacement(map,h)});
+  if(isGlobalBlackHole(h)&&boardContains(map,h.source)){
+   planets.push({id:h.id,model:BLACK_HOLE_MODEL,...pos(h.source),radius:Math.sqrt(3)*6});
+  }else if(h.type==='planet'&&Object.hasOwn(EDGE_BODY_MODELS,h.modelId)&&PLANET_EDGES.includes(h.boardEdge)){
+   planets.push({id:h.id,model:EDGE_BODY_MODELS[h.modelId],...(isBlackHole(h)?planetGlobePlacement(map,h):atmosphericPlanetPlacement(map,h,hazards))});
   }else if(h.type==='moon'&&isPlanetModel(h.modelId)){
    const cells=h.hexes.filter(p=>boardContains(map,p)).map(pos);if(!cells.length)continue;
    const x=cells.reduce((n,p)=>n+p.x,0)/cells.length,z=cells.reduce((n,p)=>n+p.z,0)/cells.length,radius=Math.max(9,...cells.map(p=>Math.hypot(p.x-x,p.z-z)+9));
@@ -106,12 +148,16 @@ export function terrainModelPlan(map,hazards=[]){
  return {planets,asteroids:[...asteroids.values()].sort((a,b)=>a.q-b.q||a.r-b.r),rocks};
 }
 export function terrainDisplayObjects(hazards=[],existing=[]){
- const bodies=terrainPhysicalObjects(hazards).map(o=>{const h=hazards.find(x=>x.id===o.hazardIds[0]);return {...o,terrainKind:h.type,...(h.modelId==='planet-gas-giant'||h.gasGiant===true?{kind:'zone',label:o.label+' (No Solid Surface)'}:{})};});
+ const bodies=terrainPhysicalObjects(hazards).map(o=>{const h=hazards.find(x=>x.id===o.hazardIds[0]);return {...o,terrainKind:isBlackHole(h)?'stellar':h.type,...(h.modelId==='planet-gas-giant'||h.gasGiant===true?{kind:'zone',label:o.label+' (No Solid Surface)'}:{})};});
  const objects=new Map(existing.map(o=>[o.id,o]));
  for(const o of bodies)objects.set(o.id,o);
  for(const h of hazards){
+  if(isGlobalBlackHole(h)){
+   objects.set('terrain-object:'+h.id,{id:'terrain-object:'+h.id,kind:'black-hole',terrainKind:'stellar',label:'Black Hole · Event Horizon',hexes:[{...h.source}]});
+   objects.set('terrain-zone:'+h.id,{id:'terrain-zone:'+h.id,kind:'gravity',terrainKind:'gravity',label:'Black Hole Gravity · Strength '+h.strength+' (Board-wide)',hexes:h.hexes,overlay:false});continue;
+  }
   if(!Object.hasOwn(terrainLabels,h.type))continue;
-  const id=(h.type==='asteroid'?'terrain-asteroid:':'terrain-zone:')+h.id,body=hazards.find(x=>x.id===h.bodyId),parent=body?PLANET_MODELS[body.modelId]?.label:null;
+  const id=(h.type==='asteroid'?'terrain-asteroid:':'terrain-zone:')+h.id,body=hazards.find(x=>x.id===h.bodyId),parent=body?EDGE_BODY_MODELS[body.modelId]?.label:null;
   const detail=h.type==='atmosphere'?' · Thickness '+h.thickness:['gravity','debris'].includes(h.type)?' · Strength '+h.strength:h.type==='electromagnetic-storm'&&h.turns?.length?' · Turns '+h.turns.join(', '):'';
   const global=h.type==='electromagnetic-storm'&&h.id.startsWith('battlefield-storm:');
   objects.set(id,{id,kind:h.type,label:(isIndividualAsteroid(h)?ASTEROID_MODELS[h.modelId]?.label??'Individual Asteroid':terrainLabels[h.type])+detail+(parent?' · '+parent:'')+(global?' (Board-wide)':''),hexes:h.hexes,terrainKind:h.type,...(global?{overlay:false}:{})});

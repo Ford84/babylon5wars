@@ -1,3 +1,4 @@
+import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
 import {segmentedAttackId} from './shadow-slicer.mjs';
 import {isFullSlicer,slicerDefensiveRating} from './shadow-stage6-weapons.mjs';
 import {releaseCancelledModernOrders} from './vorlon-combat-bridge.mjs';
@@ -170,7 +171,7 @@ export function resolveBallisticShipTier(s,units,die){
   for(const e of exposures.filter(e=>e.targetId===x.id))applyExposure(t,{...e,turn:s.turn});
   x.private_state.trial=projectTrial(t,s.turn);
  }
- for(const f of s.fighterFlights??[])if(states[f.id]){const updated=stampFighterDamage(f,states[f.id],s.turn);Object.assign(f,updated);for(const reserve of s.defences.flatMap(d=>d.fighterUpdates??[]).filter(x=>x.id===f.id)){if(reserve.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,reserve.lastWeaponTurn);for(const [key,value] of Object.entries(reserve.weaponHistory??{}))(f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
+ for(const f of s.fighterFlights??[])if(states[f.id]){const updated=stampFighterDamage(f,states[f.id],s.turn);Object.assign(f,updated);for(const reserve of s.defences.flatMap(d=>d.fighterUpdates??[]).filter(x=>x.id===f.id)){mergeShadowPolarityHistory(f,reserve);if(reserve.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,reserve.lastWeaponTurn);for(const [key,value] of Object.entries(reserve.weaponHistory??{}))(f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const f of s.shuttles??[])if(states[f.id])applyShuttleDamageState(f,states[f.id],s.turn);
  for(const x of [...(s.fighterFlights??[]),...(s.shuttles??[])])for(const a of tier.attacks.filter(a=>a.salvo.targetId===x.id&&a.salvo.missileType==='C'&&a.result.hits>0))Object.assign(x,recordChaffHit(x,a.salvo.sourceId,s.turn));
  for(const a of s.ballisticSalvos)if(!a.proximity)a.resolved=true;
@@ -209,7 +210,7 @@ function resolveCSSBallisticTier(s,units,die){
   for(const e of row.exposures??[])applyExposure(t,{...e,turn:s.turn});
   ship.private_state.trial=projectTrial(t,s.turn);
  }
- for(const f of s.fighterFlights??[])if(r.states[f.id]?.real){const updated=stampFighterDamage(f,r.states[f.id]?.real,s.turn);Object.assign(f,updated,r.states[f.id].realMissileEffects??{});for(const reserve of s.defences.flatMap(d=>d.fighterUpdates??[]).filter(x=>x.id===f.id)){if(reserve.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,reserve.lastWeaponTurn);for(const [key,value] of Object.entries(reserve.weaponHistory??{}))(f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
+ for(const f of s.fighterFlights??[])if(r.states[f.id]?.real){const updated=stampFighterDamage(f,r.states[f.id]?.real,s.turn);Object.assign(f,updated,r.states[f.id].realMissileEffects??{});for(const reserve of s.defences.flatMap(d=>d.fighterUpdates??[]).filter(x=>x.id===f.id)){mergeShadowPolarityHistory(f,reserve);if(reserve.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,reserve.lastWeaponTurn);for(const [key,value] of Object.entries(reserve.weaponHistory??{}))(f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const f of s.shuttles??[])if(r.states[f.id]?.real){applyShuttleDamageState(f,r.states[f.id].real,s.turn);Object.assign(f,r.states[f.id].realMissileEffects??{});}
  for(const a of s.ballisticSalvos)if(!a.proximity){a.resolved=true;if(a.missileType&&r.publicResults.some(x=>(x.salvoId===a.publicCSSId||x.salvoId?.startsWith(a.publicCSSId+'-spread-')||x.salvoId?.startsWith(a.publicCSSId+'-sub-')||x.salvoId===a.publicCSSId+'-collateral')&&(x.hits>0||x.collateralHit===true)))a.missileRevealed=true;}
  record(s,'css_grouped_fire',{kind:'ballistic',attacks:r.publicResults});

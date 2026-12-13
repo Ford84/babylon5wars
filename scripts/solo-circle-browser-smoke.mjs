@@ -16,8 +16,16 @@ try{
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
  const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
- await page.getByLabel('New Battle Map').selectOption('standard');
+ assert.equal(await page.getByLabel('New Battle Map',{exact:true}).count(),0);
  await page.getByRole('button',{name:'Create Solo Test'}).click();const id=(await (await created).json()).id;
+ await page.getByLabel('Map Size',{exact:true}).waitFor();
+ assert.equal(await page.getByLabel('Map Size',{exact:true}).inputValue(),'standard-rect');
+ const mapSaved=page.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
+ await page.getByLabel('Map Size',{exact:true}).selectOption('standard');
+ assert.equal((await mapSaved).status(),200);
+ // Wait for the server-confirmed setup revision before interacting with the remounted fleet form.
+ await page.waitForFunction(()=>{const map=document.querySelector('select[aria-label="Map Size"]');return map?.value==='standard'&&!map.disabled;});
+
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.getByLabel('Fleet Ship List',{exact:true}).waitFor();
  const detail=await api('/games/'+id);

@@ -47,7 +47,7 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
 export function fighterShipAttackDeclarations(flight,ship,options){
  const preview=fighterShipPreview(flight,ship,options);
  if(!preview.ready)throw new RangeError('Fighter ship attack not ready');
- return [{id:JSON.stringify(['fighter-flight',flight.id,options.turn,preview.weapon.id]),source:flight,target:ship,direction:preview.direction,interceptable:preview.weapon.interceptable===true,flightSize:preview.weapon.snapFire?1:fighterFlightStatus(flight).activeCount,...(preview.weapon.snapFire||individualFighterEW(flight)?{individual:true}:{})}];
+ return [{id:JSON.stringify(['fighter-flight',flight.id,options.turn,preview.weapon.id]),source:flight,target:ship,direction:preview.direction,interceptable:preview.weapon.interceptable===true,flightSize:preview.weapon.snapFire?1:(preview.weapon.readySlots?.length??fighterFlightStatus(flight).activeCount),...(preview.weapon.snapFire||individualFighterEW(flight)?{individual:true}:{})}];
 }
 export function fighterShipInterception({flight,ship,options,declarations,defences,ships,otherFighterAttacks=[]}){
  const attacks=fighterShipAttackDeclarations(flight,ship,options);

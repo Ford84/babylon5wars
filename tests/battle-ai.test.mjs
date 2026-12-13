@@ -69,7 +69,9 @@ test('lobby accepts basic only for solo battles and persists its selection with 
  assert.equal(batches.length,0);
  const result=await post({mode:'solo-test',opponentBehaviour:'basic'});
  assert.equal(result.status,201);assert.equal((await result.json()).opponentBehaviour,'basic');
- assert.match(batches[0][0].sql,/opponent_behaviour/);assert.equal(batches[0][0].args.at(-1),'basic');
+ assert.match(batches[0][0].sql,/opponent_behaviour/);assert.equal(batches[0][0].args.at(-2),'basic');
  assert.equal(batches[0][3].args.at(-1),'passive');assert.equal(batches[0][2].args.at(-1),'disabled:passive');
- const legacy=await post({mode:'solo-test'});assert.equal(legacy.status,201);assert.equal(batches[1][0].args.at(-1),'passive');
+ const legacy=await post({mode:'solo-test'});assert.equal(legacy.status,201);assert.equal(batches[1][0].args.at(-2),'passive');assert.equal(batches[1][0].args.at(-1),null);
+ const dated=await post({mode:'solo-test',opponentBehaviour:'basic',battleYear:2258});assert.equal(dated.status,201);assert.equal((await dated.json()).battleYear,2258);assert.match(batches[2][0].sql,/battle_year/);assert.deepEqual(batches[2][0].args.slice(-2),['basic',2258]);
+ assert.equal((await post({mode:'solo-test',battleYear:0})).status,400);assert.equal(batches.length,3);
 });

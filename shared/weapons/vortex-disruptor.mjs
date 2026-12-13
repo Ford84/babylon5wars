@@ -1,5 +1,6 @@
 export default {
   "id": "vortex-disruptor",
+  "technologyOrigin": "first-one",
   "name": "Vortex Disruptor",
   "class": "Electromagnetic",
   "modes": [
@@ -41,9 +42,7 @@ export default {
     "sourceReviewed": true,
     "registeredForShipFire": false,
     "readyForCombat": false,
-    "blockedBy": [
-      "Dedicated jump-point target and transit integration; base hit discrepancy"
-    ]
+    "blockedBy": []
   }
 };
 export const behaviours=[];

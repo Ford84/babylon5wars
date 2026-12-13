@@ -310,6 +310,8 @@ const familyGroups={
     "narn-jadul"
   ],
   "starbase": [
+    // Stationary scenario installation, not a mobile Shadow sizing assignment.
+    "shadow-regeneration-outpost",
     "centauri-kraken",
     "earth-orion",
     "narn-jastat"
@@ -423,6 +425,8 @@ export const SHADOW_VISUAL_FAMILIES=Object.freeze({
  'shadow-destroyer':'destroyer',
  'shadow-patrol-cruiser':'lightCruiser',
  'shadow-cruiser':'cruiser',
+ 'shadow-carrier':'cruiser', // Stage 5: standard carrier category, same silhouette as Cruiser.
+ 'shadow-dreadnought':'battleship', // Stage 5: explicit dreadnought category, not ramming-derived.
  'shadow-double-cruiser':'cruiser',
  'shadow-battle-cruiser':'battlecruiser'
 });

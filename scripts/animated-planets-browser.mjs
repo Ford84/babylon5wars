@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {PLANET_MODELS} from '../shared/terrain-models.mjs';
+import {PLANET_MODELS,planetModelChoices} from '../shared/terrain-models.mjs';
 const dir='browser-screens/animated-planets';await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[],url='http://127.0.0.1:5173/tests/fixtures/animated-planets.html';
@@ -17,11 +17,20 @@ try{
  const data=()=>page.locator('.map3d-viewport').evaluate(el=>({...el.dataset}));
  const ready=assetUrl=>page.waitForFunction(url=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainHighPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===url);},assetUrl,{timeout:120000});
  await page.goto(url);
+ const isolation=await page.evaluate(()=>window.checkEarthPass());
+ assert.deepEqual(isolation.processed.front,isolation.baseline.front,'foreground colour unchanged');
+ assert.notDeepEqual(isolation.processed.back,isolation.baseline.back,'Earth occludes background');
+ assert.deepEqual(isolation.processed.outside,[0,0,0,0],'transparent background retained');
+ assert.deepEqual(isolation.restored,isolation.baseline,'ordinary render restored');assert.equal(isolation.error,0);assert.equal(isolation.mask,1);
+ const pair=await page.evaluate(()=>window.checkTwoPlanetPass());
+ assert.equal(pair.error,0);assert.equal(pair.mask,1);
+ for(const sample of pair.samples){assert.deepEqual(sample.both.ice,sample.iceOnly,'Theia lighting and colour independent of Earth pass');assert.ok(Math.max(...sample.both.ice.slice(0,3))>40,'Theia visible even on reverse orbit');assert.equal(sample.both.ice[3],255);}
+ assert.ok(Math.max(...pair.samples[0].both.earth.slice(0,3))>40,'Earth remains visible with both profiles');
  const quality=page.getByRole('combobox',{name:'Planet Graphics Quality'}),planet=page.getByRole('combobox',{name:'Planet',exact:true});
  assert.equal(await quality.inputValue(),'high');
  for(const model of Object.values(PLANET_MODELS)){
   stage=model.id;
-  const index=requests.length,assetUrl='/models/terrain/high/'+model.id+'.glb.gz';
+  const index=requests.length,assetUrl=planetModelChoices(model,'high')[0].url;
   // Resource Timing has a bounded buffer (Vite loads many modules before the
   // first planet). Wait for the renderer's exact loaded URL instead, and
   // independently require the actual network request.
@@ -29,7 +38,7 @@ try{
   await ready(assetUrl);
   assert.ok(requests.includes(assetUrl),model.id);
   assert.ok(!requests.slice(index).includes(model.url),model.id+' should not use standard asset');
-  const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');
+  const d=await data();assert.equal(d.earthFinalRender,String(model.id==='planet-continental'));assert.equal(d.theiaFinalRender,String(model.id==='planet-frozen'));assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');
   const [animation]=JSON.parse(d.terrainPlanetAnimations);
   assert.equal(animation.modelId,model.id);
   assert.equal(animation.periodSeconds,expectedPeriods[model.id]);
@@ -45,27 +54,100 @@ try{
  await page.waitForFunction(({surface,atmosphere})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainUltraPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===surface&&a.layers?.includes(atmosphere));},{surface,atmosphere},{timeout:120000});
  assert.ok(requests.includes(surface)&&requests.includes(atmosphere));
  assert.equal((await data()).terrainPlanetFallbacks,'0');assert.equal((await data()).terrainModelsUnavailable,'0');
+ assert.equal((await data()).earthFinalRender,'true');
  await page.screenshot({path:dir+'/earth-8k.png',timeout:120000});
  const [earthSpin]=JSON.parse((await data()).terrainPlanetAnimations);assert.equal(earthSpin.periodSeconds,3600);assert.ok(Math.abs(earthSpin.sourceDurationSeconds/earthSpin.timeScale-3600)<1e-6);
  results.push({id:'planet-continental',quality:'ultra',assetUrl:surface,atmosphereUrl:atmosphere,...earthSpin});
+ // Exercise all distinct replacement tiers; 8K selects native 4K for Theia.
+ for(const id of ['planet-continental','planet-frozen']){
+  await planet.selectOption(id);
+  for(const q of ['4k','high','standard',...(id==='planet-frozen'?['ultra']:[])]){
+   stage=id+' '+q;await quality.selectOption(q);const expected=planetModelChoices(PLANET_MODELS[id],q)[0];
+   await page.waitForFunction(expected=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===expected);},expected.url,{timeout:120000});
+   const state=await data();assert.equal(state.terrainPlanetFallbacks,'0');assert.equal(state.earthFinalRender,String(id==='planet-continental'));assert.equal(state.theiaFinalRender,String(id==='planet-frozen'));assert.ok(requests.includes(expected.url));
+   await page.screenshot({path:dir+'/'+id+'-'+q+'.png',timeout:120000});
+  }
+ }
+ // Real asset pair on opposing battlefield edges, switching every tier.
+ await page.getByRole('button',{name:'Both Planets'}).click();
+ for(const q of ['ultra','4k','high','standard']){
+  stage='opposite planets '+q;await quality.selectOption(q);
+  await page.waitForFunction(q=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainPlanetQuality===q&&d.terrainModelsLoaded==='2'&&d.terrainAnimatedPlanets==='2'&&d.earthFinalRender==='true'&&d.theiaFinalRender==='true';},q,{timeout:120000});
+  const state=await data();assert.equal(state.terrainModelsUnavailable,'0');assert.equal(state.terrainPlanetFallbacks,'0');
+  await page.screenshot({path:dir+'/opposite-planets-'+q+'.png',timeout:120000});
+ }
+ await page.getByRole('button',{name:'Single Planet'}).click();
+ await planet.selectOption('planet-continental');
+ stage='full linked atmosphere';await quality.selectOption('high');await page.getByRole('button',{name:'Full Atmosphere'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainAtmospherePlanets==='1'&&d.terrainModelsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainAtmosphereEnvelopes||'[]')[0]?.mode==='full';},null,{timeout:120000});
+ const [envelope]=JSON.parse((await data()).terrainAtmosphereEnvelopes);assert.ok(envelope.atmosphereRadius>envelope.radius);assert.ok(envelope.shells>0,'Earth must reuse named model atmosphere shells');assert.equal(envelope.fallback,false);
+ await page.screenshot({path:dir+'/full-atmosphere.png',timeout:120000});
+ await page.getByRole('button',{name:'Clear Atmosphere'}).click();await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainAtmospherePlanets==='0');
+ stage='dark matter cloud';await page.getByRole('button',{name:'Show Dark Matter'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainDarkMatterHexes==='4'&&Number(d.terrainDarkMatterWisps)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/dark-matter-cloud.png',timeout:120000});await page.getByRole('button',{name:'Hide Dark Matter'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainDarkMatterHexes==='0');
  stage='standard quality';await quality.selectOption('standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
- assert.equal((await data()).terrainHighPlanetsLoaded,'0');
+ assert.equal((await data()).terrainHighPlanetsLoaded,'0');assert.equal((await data()).earthFinalRender,'true');
  stage='persistent quality';await page.reload();assert.equal(await quality.inputValue(),'standard');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainStandardPlanetsLoaded==='1',null,{timeout:120000});
- stage='forced fallback';await page.route('**/models/terrain/high/**',r=>r.abort());
+ stage='forced fallback';await page.route('**/models/terrain/high/earth_2k.glb',r=>r.abort());
  await quality.selectOption('high');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetFallbacks==='1',null,{timeout:120000});
  assert.equal((await data()).terrainModelsUnavailable,'0');assert.equal((await data()).terrainStandardPlanetsLoaded,'1');
+ stage='placed energy clouds';await page.getByRole('button',{name:'Show Energy Clouds'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainNebulaHexes==='3'&&d.terrainStormHexes==='3'&&Number(d.terrainStormArcs)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/local-nebula-and-storm.png',timeout:120000});
+ await page.getByRole('button',{name:'Inactive Storm Turn'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainStormHexes==='0'&&d.terrainStormConfiguredHexes==='3'&&d.terrainNebulaHexes==='3';});
+ await page.getByRole('button',{name:'Hide Energy Clouds'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainNebulaHexes==='0');
+ stage='black hole and gravity';await planet.selectOption('stellar-black-hole');
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainBlackHolesLoaded==='1'&&d.blackHoleFinalRender==='true'&&Number(d.terrainGravityStreams)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ assert.equal((await data()).terrainModelsUnavailable,'0');assert.equal((await data()).earthFinalRender,'false');assert.equal((await data()).theiaFinalRender,'false');assert.ok(requests.includes('/models/terrain/black-hole.glb.gz'));
+ await page.screenshot({path:dir+'/black-hole-gravity.png',timeout:120000});
+ await page.getByRole('checkbox',{name:'Show Gravity Flow'}).uncheck();assert.equal((await data()).terrainGravityVisible,'false');
+ await page.getByRole('checkbox',{name:'Show Gravity Flow'}).check();
  stage='cleanup';await page.getByRole('button',{name:'Remove Planet'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
  assert.equal((await data()).terrainAnimatedPlanets,'0');
  assert.deepEqual(JSON.parse((await data()).terrainPlanetAnimations),[]);
+ stage='hyperspace rapids';await page.getByRole('button',{name:'Show Hyperspace Rapids'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainRapidsHexes==='8'&&d.terrainRapidsFields==='1'&&Number(d.terrainRapidsRibbons)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/hyperspace-rapids.png',timeout:120000});
+ await page.getByRole('button',{name:'Hide Hyperspace Rapids'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainRapidsHexes==='0'&&window.modelCacheStats().entries===0);
+ stage='hyperspace waveform';await page.getByRole('button',{name:'Show Hyperspace Waveform'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainWaveformHexes==='12'&&d.terrainWaveformFields==='1'&&d.terrainWaveformSegments==='2'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ const initialWave=JSON.parse((await data()).terrainWaveformPlacement);
+ await page.screenshot({path:dir+'/hyperspace-waveform.png',timeout:120000});
+ await page.getByRole('button',{name:'Advance Waveform'}).click();
+ await page.waitForFunction(old=>{const d=document.querySelector('.map3d-viewport')?.dataset;const next=JSON.parse(d?.terrainWaveformPlacement||'[]');return next.length===old.length&&next.every((p,i)=>Math.abs(p.x-old[i].x-Math.sqrt(3)*24)<1e-6&&p.z===old[i].z);},initialWave,{timeout:120000});
+ await page.screenshot({path:dir+'/hyperspace-waveform-moved.png',timeout:120000});
+ await page.getByRole('button',{name:'Hide Hyperspace Waveform'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainWaveformHexes==='0'&&window.modelCacheStats().entries===0);
+ stage='hyperspace whirlpool';await page.getByRole('button',{name:'Show Hyperspace Whirlpool'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainWhirlpoolDirection==='clockwise'&&Number(d.terrainWhirlpoolHexes)>0&&Number(d.terrainWhirlpoolStreams)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/hyperspace-whirlpool-clockwise.png',timeout:120000});
+ await page.getByRole('checkbox',{name:'Show Whirlpool Influence Boundaries'}).uncheck();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainWhirlpoolBoundariesVisible==='false');
+ await page.getByRole('button',{name:'Reverse Whirlpool'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainWhirlpoolDirection==='anticlockwise'&&d.terrainWhirlpoolBoundariesVisible==='false'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/hyperspace-whirlpool-anticlockwise.png',timeout:120000});
+ await page.getByRole('checkbox',{name:'Show Whirlpool Influence Boundaries'}).check();
+ await page.getByRole('button',{name:'Hide Hyperspace Whirlpool'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainWhirlpoolHexes==='0'&&window.modelCacheStats().entries===0);
+ stage='whole-map black hole';await page.getByRole('button',{name:'Show Black Hole Map'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainBlackHolesLoaded==='1'&&d.blackHoleFinalRender==='true'&&d.terrainGravityHexes==='640'&&d.terrainGravityFields==='1'&&Number(d.terrainGravityStreams)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.screenshot({path:dir+'/black-hole-map.png',timeout:120000});
+ await page.getByRole('button',{name:'Hide Black Hole Map'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainBlackHoles==='0'&&document.querySelector('.map3d-viewport')?.dataset.terrainGravityHexes==='0'&&window.modelCacheStats().entries===0);
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
- assert.deepEqual(errors,[]);
- await writeFile(dir+'/results.json',JSON.stringify({results,standardPersisted:true,fallback:true,cacheReleased:true},null,2));
+ assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors.filter(x=>/Shader Error|VALIDATE_STATUS|FRAMEBUFFER_INCOMPLETE|GL_INVALID_OPERATION/i.test(x)),[]);
+ await writeFile(dir+'/results.json',JSON.stringify({results,isolation,pair,standardPersisted:true,fallback:true,cacheReleased:true},null,2));
  console.log('PASS all six high-resolution animated planets, persistent quality, standard fallback, and cleanup');
  }catch(error){
   const dataset=await page.locator('.map3d-viewport').evaluate(el=>({...el.dataset}),undefined,{timeout:2000}).catch(()=>null);

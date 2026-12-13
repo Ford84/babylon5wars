@@ -1,6 +1,6 @@
 import {DEFAULT_MAP_ENVIRONMENT} from './map-environment.mjs';
-// Dedicated, opt-in Vortex Disruptor route. Compendium PDF p86 / Cruiser SCS.
-// Scenario must expressly choose printed card base 24 or Compendium base 20.
+// Dedicated Vortex Disruptor route. Compendium PDF p86 / Cruiser SCS.
+// Core Compendium base 20 is the default; an explicit scenario may use the printed 24.
 import {hullProfile} from './hull-registry.mjs';
 import {liveShip,trialOf,recordBattleEvent} from './battle-state-access.mjs';
 import {weaponReadiness} from './weapon-readiness.mjs';
@@ -9,7 +9,8 @@ import {hexDistance} from './phases.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
 import {vortexAttack} from './shadow-stage6-weapons.mjs';
 import {scopedDice} from './dice.mjs';
-const base=s=>[20,24].includes(s.scenario?.shadowVortexBase)?s.scenario.shadowVortexBase:null;
+export const shadowVortexBase=s=>s.scenario?.shadowVortexBase===undefined?20:[20,24].includes(s.scenario.shadowVortexBase)?s.scenario.shadowVortexBase:null;
+const base=shadowVortexBase;
 const hull=u=>hullProfile(trialOf(u).libraryId);
 const mounts=u=>(hull(u)?.weaponMounts??[]).filter(m=>m.weaponId==='vortex-disruptor'&&hull(u).weapons.some(w=>w.id===m.weaponId&&w.verification?.sourceReviewed===true));
 const supported=s=>base(s)!==null&&s.ships.some(u=>mounts(u).length>0);
@@ -28,7 +29,8 @@ export function vortexDisruptorOptions(s,u){
  if(!supported(s)||!u?.private_state?.trial||!liveShip(u,s.turn)||s.scenario?.terrainType==='dark-matter'||phaseRestrictions(trialOf(u).condition.damage,s.turn,'vortex-disruptor').fireBlocked)return [];
  const points=(s.jumpPoints??[]).filter(p=>p.status==='open'&&p.activeTurn<=s.turn&&(!p.sourceEnvironment||p.sourceEnvironment===(s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT)));
  return mounts(u).flatMap(m=>{
-  const r=weaponReadiness({trial:trialOf(u),mountId:m.id,turn:s.turn,mode:'Special'});if(!r.ready)return [];
+  const t=trialOf(u);if((t.condition.damage.tracks[m.id]?.marked??0)>=m.damageBoxes)return [];
+  const r=weaponReadiness({trial:t,mountId:m.id,turn:s.turn,mode:'Special'});if(!r.ready)return [];
   return points.filter(p=>checkMountArc({shooter:u,target:p,arc:m.arc}).allowed&&lineOfSight({shooter:u,target:p,units:s.ships}).clear).map(p=>({mountId:m.id,pointId:p.id,label:p.label,range:hexDistance(u,p),targetNumber:base(s)-hexDistance(u,p)}));
  });
 }

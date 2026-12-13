@@ -1,3 +1,4 @@
+import {isShadowOutpost} from './shadow-outpost.mjs';
 import {isDeceleration,speedThrustCost} from './movement-rules.mjs';
 import {hasBioDrives} from './shadow-stage1.mjs';
 import {bioManoeuvreAllocations,BIO_DIRECTIONS} from './bio-movement-options.mjs';
@@ -19,6 +20,19 @@ import {MAP_PRESETS} from './battle-setup.mjs';
 import {turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged-movement.mjs';
 export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,{navigationOnly=false,allocationLimit=Infinity,speedChangeLimit=navigationOnly?3:10,tacticalSearch=false,previewBudget=Infinity,firstLegalOnly=false,compactAllocations=false}={}){
  const t=ship.private_state.trial,hull=movementHull(t),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
+ if(isShadowOutpost(hull)){
+  if(navigationOnly||state.outpostPivotTurn===turn||e.powerOff||e.commandDisabled||e.shipDestroyed||e.freeThrust-(t.movement.engineThrustSpent??0)<5)return [];
+  const ids=Object.keys(e.thrusterRatings).filter(id=>e.thrusterRatings[id]>0),choices=[];let attempts=0;
+  function* allocate(i,left,a){if(!left){yield a;return;}if(i>=ids.length)return;const id=ids[i],cap=Math.min(left,e.thrusterRatings[id]-(t.movement.thrusterLedger?.[id]?.used??0));for(let n=cap;n>=0;n--)yield* allocate(i+1,left-n,n?{...a,[id]:n}:a);}
+  for(const direction of [-1,1]){
+   const allowed=[];for(const thrusters of allocate(0,5,{})){
+    if(attempts++>=previewBudget||allowed.length>=allocationLimit)break;
+    const action={type:'outpost-pivot',direction,thrusters};try{const r=applyVorchanStage({ship,privateState:ship.private_state,action,turn});allowed.push({action,cost:r.engineThrustSpent-(t.movement.engineThrustSpent??0),overthrust:[],remaining:0,position:r.nextShip,turnDelayRemaining:0,...(tacticalSearch?{preview:r,motionFacing:r.movement.motionFacing}:{})});}catch(err){if(!(err instanceof RangeError))throw err;}
+    if(firstLegalOnly&&allowed.length)break;
+   }
+   if(allowed.length)choices.push({name:'Outpost Pivot 60° '+(direction===-1?'Port':'Starboard'),choices:allowed});if(firstLegalOnly&&choices.length)break;
+  }return choices;
+ }
  if(isStarbase(hull))return [];
  if(isOrbitalSatellite(hull))return [];
  const bio=hasBioDrives(hull),prior=t.movement?.turn===turn?t.movement.bioDirections??{}:{};

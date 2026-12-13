@@ -37,9 +37,9 @@ export function selectFighterWeapon(data,flight,turn,id='primary'){
  if(!weapon?.ready)throw new RangeError('Unknown or unavailable fighter weapon');
  return weapon;
 }
-export function recordFighterWeaponFire(data,flight,turn,id='primary'){
+export function recordFighterWeaponFire(data,flight,turn,id='primary',slots=null){
  const weapon=selectFighterWeapon(data,flight,turn,id);
- if(isShadowFighter(data))return polarityFire(data,flight,turn,id);
+ if(isShadowFighter(data))return polarityFire(data,flight,turn,id,slots);
  if(weapon.snapFire)return {...flight,fighters:flight.fighters.map(x=>x.slot===weapon.slot?spendFighterAmmunition(x,data.ammunitionWeapon,1,turn):x),weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
  return {...flight,lastWeaponTurn:turn,weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
 }

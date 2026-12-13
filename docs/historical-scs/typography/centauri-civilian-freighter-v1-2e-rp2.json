@@ -1,0 +1,70 @@
+{
+  "sourceSha256": "13336d5b35cd3c45a64d5a8ae86be8f1ed1c51e98f2ea970ec146d3bcd21aa33",
+  "sourceReview": "Compared original PDF rendered at 2x with actual final live and outlined static SVGs rendered in standalone Chromium at 1224 × 1584. Full sheet and native-resolution top datacard comparisons inspected; all hull/craft damage rectangle edges verified in both final browser images (minimum dark-border coverage 100% using ±2 px edge strips, threshold grayscale <150). All visible text nodes use custom fonts, confirmed with Chrome DevTools Protocol; exact PostScript identities verified. No substitutions in the static artwork, which outlines the actual bundled fonts. Title, counter, movement table, armour, system ratings, section labels, weapon numbers/arcs, hit charts and craft panels visually reviewed. Original unembedded font renderer substitutions differ from restored actual fonts. Accepted for the specific SVG byte hashes only; no registry or production change. Exact Raiders-2 PDF has incorrect Engravers Gothic ToUnicode mapping: Q–T mapped back to printed digits 1–4, a–f to cargo labels A–F, 38 positioned characters total. Verified against original rendering; no movement of glyph origins. Both final renders show correct armour, thrust, transfer and power ratings.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship name and name/counter fields",
+      "samples": [
+        "Centauri Civilian Freighter",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour, system ratings and cargo hold letters",
+      "samples": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and weapon mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT",
+        "PORT",
+        "STARBOARD"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body text",
+      "samples": [
+        "MANEUVERING",
+        "In Service: 2175",
+        "Point Value: 125"
+      ]
+    }
+  ],
+  "artworkAcceptance": {
+    "date": "2026-12-12",
+    "status": "accepted",
+    "liveSha256": "6cf0886eac892a341492245ce5cacb9dbb99cfaf086d77fbcd5c8e8f80b820c2",
+    "staticSha256": "0db7ad88eea7112311a7402ad4aa9dbc5d12fd10df168e14764b033eb6549929",
+    "preparedRecordSha256": "29777be4043e0ddb79e622642efc97e7992a772d959a1a78adaa1b8902485832",
+    "physicalDamageCells": 289,
+    "workflow": "https://github.com/Ford84/babylon5wars/actions/runs/49009042083",
+    "artifact": "https://github.com/Ford84/babylon5wars/actions/runs/49009042083/artifacts/16631178906",
+    "registered": false
+  }
+}

@@ -1,0 +1,58 @@
+name: Phase 9B reviewed logistics registration
+on:
+  push:
+    branches: [centauri/phase9b-logistics]
+    paths: ['.github/workflows/centauri-phase9b-register.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  register:
+    if: github.ref == 'refs/heads/centauri/phase9b-logistics'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: centauri-stage1-draft-archives
+          run-id: 48991968473
+          github-token: ${{ github.token }}
+          path: transfer
+      - uses: actions/download-artifact@v4
+        with:
+          name: centauri-phase9b-reconstruction-review
+          run-id: 49016510770
+          github-token: ${{ github.token }}
+          path: bundles
+      - name: Verify exact accepted source and artwork
+        run: |
+          (cd transfer && sha256sum --check SHA256SUMS)
+          python scripts/centauri-phase9b-reviewed-receipts.py
+      - name: Canonical batch registration and activation audit
+        run: |
+          node scripts/import-ship.mjs bundles --batch --apply
+          node scripts/verify-ship-activation.mjs
+          node --test tests/centauri-phase9b-registration.test.mjs tests/asturias-deployment.test.mjs tests/centauri-phase9a-registration.test.mjs
+      - name: Commit reviewed registrations to this branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python - <<'PY'
+          import json,subprocess
+          entries=json.load(open('docs/centauri-phase9b-reviewed-hashes.json'))['entries']
+          for id,*_ in entries:
+           subprocess.run(['git','add','--',f'ship-imports/{id}/ship.json',f'public/images/{id}-live.svg',f'public/images/{id}-v1-schematic.svg',f'shared/ships/centauri/{id}.mjs',f'shared/ships/centauri/{id}-scs.mjs'],check=True)
+          PY
+          git add -- shared/imported-ships.mjs shared/ship-activations.json shared/ship-acceptance-evidence.json
+          git diff --cached --check
+          git commit -m "Register seven source-reviewed Centauri logistics configurations"
+          git push origin HEAD:refs/heads/centauri/phase9b-logistics

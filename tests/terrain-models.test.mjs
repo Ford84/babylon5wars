@@ -77,7 +77,7 @@ import {createHash} from 'node:crypto';
 test('all six 2K planet models have valid manifest checksums and original animation channels; standard assets remain available',()=>{
  const manifest=JSON.parse(readFileSync(new URL('../public/models/terrain/high/manifest.json',import.meta.url),'utf8'));
  assert.equal(manifest.models.length,6);
- for(const model of Object.values(PLANET_MODELS)){
+ for(const model of Object.values(PLANET_MODELS).filter(m=>!['planet-continental','planet-frozen'].includes(m.id))){
   const [high,standard]=planetModelChoices(model);
   assert.equal(high.url,'/models/terrain/high/'+model.id+'.glb.gz');
   assert.equal(high.quality,'high');assert.equal(standard.url,model.url);
@@ -104,8 +104,8 @@ test('planet graphics preference defaults to high and persists standard independ
 
 
 test('ultra preference is opt-in and Earth assets retain the original bytes within the Cloudflare asset limit',()=>{
- const [earth,high,standard]=planetModelChoices(PLANET_MODELS['planet-continental'],'ultra');
- assert.equal(earth.quality,'ultra');assert.equal(earth.layers.length,1);assert.deepEqual([high,standard],planetModelChoices(PLANET_MODELS['planet-continental'],'high'));
+ const [earth,fourK,high,standard]=planetModelChoices(PLANET_MODELS['planet-continental'],'ultra');
+ assert.equal(earth.quality,'ultra');assert.equal(earth.layers.length,1);assert.equal(fourK.quality,'4k');assert.deepEqual([high,standard],planetModelChoices(PLANET_MODELS['planet-continental'],'high'));
  assert.deepEqual(planetModelChoices(PLANET_MODELS['planet-lava'],'ultra'),planetModelChoices(PLANET_MODELS['planet-lava'],'high'));
  assert.equal(savePlanetQuality(null,'ultra'),'ultra');
  for(const [url,bytes,hash,meshes] of [[earth.url,5043372,'79bac3405d29afff92c7c714030f23bdceb24063a7fec38142e5aecd1151963c',1],[earth.layers[0].url,25093500,'745b190cf568954f94fbbab6225c9280e49943cdcc6e32b5a84d1307cad0f24e',3]]){
@@ -114,4 +114,43 @@ test('ultra preference is opt-in and Earth assets retain the original bytes with
   assert.equal(data.toString('ascii',0,4),'glTF');const json=JSON.parse(data.subarray(20,20+data.readUInt32LE(12)).toString('utf8'));
   assert.equal(json.meshes.length,meshes);assert.equal(json.animations[0].channels.length,2);assert.ok(json.asset.extras.license.includes('CC-BY-4.0'));
  }
+});
+
+test('replacement planet quality tiers reference only the new models; 8K Theia uses its native 4K',()=>{
+ for(const [id,prefix,available] of [['planet-continental','earth',[8,4,2,1]],['planet-frozen','theia_prime_g',[4,2,1]]]){
+  for(const [quality,max] of [['ultra',8],['4k',4],['high',2],['standard',1]]){
+   const choices=planetModelChoices(PLANET_MODELS[id],quality);
+   assert.deepEqual(choices.map(c=>c.resolution),available.filter(k=>k<=max));
+   assert.ok(choices.every(c=>c.format==='glb'&&c.renderProfile===(prefix==='earth'?'earth':'theia')));
+   for(const c of choices.filter(c=>c.resolution!==8))assert.equal(c.url,'/models/terrain/high/'+prefix+'_'+c.resolution+'k.glb');
+  }
+ }
+});
+test('six prepared planet GLBs must exist, match their verified hashes and contain no moon meshes',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../public/models/terrain/high/planet-tiers-manifest.json',import.meta.url),'utf8'));
+ assert.equal(Object.keys(manifest).length,6);
+ for(const [name,row] of Object.entries(manifest)){
+  const data=readFileSync(new URL('../public/models/terrain/high/'+name,import.meta.url));
+  assert.equal(data.length,row.bytes);assert.ok(data.length<25*1024*1024);assert.equal(createHash('sha256').update(data).digest('hex'),row.sha256);
+  const json=JSON.parse(data.subarray(20,20+data.readUInt32LE(12)).toString('utf8'));
+  assert.equal(json.meshes.length,name.startsWith('earth_')?4:1);assert.equal(json.animations[0].channels.length,name.startsWith('earth_')?4:1);
+  assert.ok(json.asset.extras.license.includes('CC-BY-4.0'));
+ }
+});
+
+import {debrisClusters,debrisPieceBudget,debrisModelPlan,DEBRIS_BOARD_LIMIT,DEBRIS_SCENES} from '../shared/terrain-debris.mjs';
+test('debris groups axial neighbours, deduplicates overlapping fields, and excludes off-board hexes',()=>{
+ const map=MAP_PRESETS.standard,a={type:'debris',hexes:[{q:3,r:4},{q:4,r:3},{q:4,r:4},{q:8,r:8},{q:999,r:999}]},b={type:'debris',hexes:[{q:3,r:4}]};
+ assert.deepEqual(debrisClusters(map,[a,b]).map(c=>c.length),[3,1]);
+ const pieces=debrisModelPlan(map,[a,b]);
+ assert.equal(pieces.length,debrisPieceBudget(3)+debrisPieceBudget(1));
+ assert.deepEqual(pieces,debrisModelPlan(map,[b,{...a,hexes:[...a.hexes].reverse()}]));
+ assert.ok(pieces.every(p=>p.scene>=0&&p.scene<DEBRIS_SCENES&&Number.isFinite(p.x)&&Number.isFinite(p.z)));
+ assert.equal(debrisModelPlan(map,[]).length,0);
+});
+test('debris density falls with connected footprint and is bounded',()=>{
+ assert.equal(debrisPieceBudget(1),8);assert.ok(debrisPieceBudget(4)<4*debrisPieceBudget(1));assert.equal(debrisPieceBudget(10000),48);
+ const map=MAP_PRESETS.standard,hexes=[];
+ for(let q=0;q<map.columns;q+=2)for(let r=0;r<map.rows;r+=2)if(boardContains(map,{q,r}))hexes.push({q,r});
+ assert.ok(debrisModelPlan(map,[{type:'debris',hexes}]).length<=DEBRIS_BOARD_LIMIT);
 });

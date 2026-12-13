@@ -1,0 +1,63 @@
+{
+  "artifactRun": 49016510770,
+  "artifactId": 16633968800,
+  "sourceArchiveRun": 48991968473,
+  "entries": [
+    [
+      "centauri-armus-v2-2e-s8",
+      "centauri armus - capit freighter",
+      "d29d5fc6e4ab4a1c5bf196fdbee6781e7bd6f9233e46764b15d9304bd7efe65f",
+      "f7fd5bf7973fc52a8c7a881c75d744c653b64fc9d78d1d7f791b3c7c69aeb79a",
+      "969905998ddf5bf6d69f1631d4ecbd73ade7b6238e21c7c0f352157ba3499101",
+      "Original Armus retains eight 15-cell cargo holds, three projectors, and three 11-cell cargo shuttles. Removed inactive Capit conversion panel only."
+    ],
+    [
+      "centauri-asturias-v1-2e-v6",
+      "centauri asturias carrier",
+      "9ae2223faec914e8a9bbc9956336aa58dc750a875668b27695afe3faf8f7ae45",
+      "a9b6af2a7617f54f121ee077f414ea6660202cdc0d39c2ad77729a89a5a75b7e",
+      "5bf5f3d307e0d3e766a824ff0408b2478a4e1e4e02945809d58752de40ad118e",
+      "1985 original seven projectors, sensor 5, armour 3 aft structure and main thrust; 30 fighters and three shuttles."
+    ],
+    [
+      "centauri-asturias-v1-2e-v6-2005",
+      "centauri asturias carrier",
+      "c797c0f44f0f56f8b7a2d9e9e7c01baa61bc56211d3f0333c80e99ebd3068803",
+      "1ef12fd84cc594e01e733f19f69bdb191ac6a0c7f06929ab26b2e20f47d7d366",
+      "1c9b3e7847936e7d8cbb4293ebbae0194f5bbe393835f85d505c4e6d13a45397",
+      "2005 refit replaces mounts 1–3 with beams, sensor 6 and aft/main thrust armour 4. Remaining four projectors and craft capacity unchanged."
+    ],
+    [
+      "centauri-asturias-v1-2e-v6-2012",
+      "centauri asturias carrier",
+      "ce25a6bb07875eaecab82fa61c23a460f815c16bd8f983a0fe10a8fa6424973f",
+      "425e99fd6d76feeca411962634062034d781350f0728a94f8ce02908a8f71a17",
+      "ca525b4511ce7c599a5baba75770e0c474f90e4a55f3a70e0427b7696bd8b5be",
+      "Cumulative 2012 refit: mounts 4/5 beam armour 3, original 6/7 each replaced by two beams numbered 6–9 with source sectors. Nine beams, sensor 6, aft/main thrust armour 4."
+    ],
+    [
+      "centauri-capit-v2-2e-s8",
+      "centauri armus - capit freighter",
+      "3a19e70ff443cc5b138b1126014dd2f5073b512f5600845f2c36cd9d6c592d57",
+      "fcef132158ab188633828c3bac4574ace4edc5f58e4306b8d0dac90fdfc717f1",
+      "e71cad4c7cdb02b17ba03fda81d60ee9dd85010d36354806842b801cd7f4342c",
+      "Capit conversion removes G/H, replaces three projectors with beams, installs rotated unscaled 12-cell armour-4 power-3 jump engine in removed cargo space; delay 40. Checked symbol and all relocated borders."
+    ],
+    [
+      "centauri-light-transport-armed-v1-2e-rp2",
+      "Centauri Light Transport",
+      "4763696c176cc2b97c389c738487717ac8746d8b5c5df50d5831a0f92084010f",
+      "5244d67d55c8ce3a791e091f3736616d53fee24e8db96f78ec08cb2aca64546a",
+      "befbc4f2173659b6f8b7cd0feb37726a178bb6842af5bf9a9c8d484c0e7d5901",
+      "One printed armed transport, 18 cargo cells, control rating 2, one six-cell Twin Array with original 240-degree sector; 49 active cells, atmospheric."
+    ],
+    [
+      "centauri-light-transport-v1-2e-rp2",
+      "Centauri Light Transport",
+      "22e6984b83e6e926f7fd105c08ebc8f77210604500b0d49431d00ace75bbb887",
+      "bc419d673008a79ec75d23d53157fda153b549e63e5fa2326aba3d8f4f4614ba",
+      "74d80153c2b8140921a18a447d8f4c6b92c6e0e4442b5f8d48e6340c50c087dd",
+      "One printed unarmed transport, 20 cargo cells, control rating 1, no weapons; 45 active cells, atmospheric. Multiple original diagrams are duplicate craft copies, not extra systems."
+    ]
+  ]
+}

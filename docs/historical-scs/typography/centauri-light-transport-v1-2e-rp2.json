@@ -1,0 +1,45 @@
+{
+  "sourceSha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+  "sourceReview": "Original Raiders-2/Centauri Light Transport.pdf, page 1: exact PDF digest checked by Phase 9B preflight; source-vector conversion and positioned bundled-font reconstruction reviewed in run 49016510770. Chromium custom font checks passed for all five faces on this configuration in that run. These samples were cross-checked against the registered live SVG; integrated browser verification remains required.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body and data card",
+      "samples": [
+        "Point Value: 30"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "ship title",
+      "samples": [
+        "Centauri Light Transport (Unarmed)",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "system and armour ratings",
+      "samples": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "source weapon mount numeral",
+      "samples": [
+        "1"
+      ]
+    }
+  ]
+}

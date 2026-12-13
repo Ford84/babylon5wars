@@ -1,4 +1,5 @@
 import {hullProfile} from './hull-registry.mjs';
+import {historicalReactorRefitNote} from './historical-reactor-refits.mjs';
 import {hullAssets,SHOWCASE_MODELS,FIGHTER_MODELS} from './ship-assets.mjs';
 import {VORCHAN_MODELS} from './vorchan-models.mjs';
 import {FIGHTER_CATALOG} from './fighter-catalog.mjs';
@@ -32,7 +33,7 @@ export function showcaseSheet(model){
   const url=hullAssets(id)?.scsImage;
   // Only explicit registered artwork or the two established legacy sheets.
   if(!hull.scsImage&&!['centauri-vorchan-v3-2e-sf','centauri-vorchar-v2-2e-sf'].includes(id))return null;
-  if(url)return {kind:'hull',id,url,label:model.label,...(id==='minbari-tigara-v2-2e-sf'?{note:'Source-corrected control sheet: Molecular Disruptor fires in Raking mode only.'}:{}),...(['minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(model.id)?{note:'Alternate Morshin model geometry; shares the original Morshin Carrier SCS and combat record.'}:{}),button:id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':(hull.customRefit?'View ':'Preview Original ')+model.label+' SCS'};
+  if(url)return {kind:'hull',id,url,label:model.label,...(historicalReactorRefitNote(hull)?{note:historicalReactorRefitNote(hull)}:{}),...(id==='minbari-tigara-v2-2e-sf'?{note:'Source-corrected control sheet: Molecular Disruptor fires in Raking mode only.'}:{}),...(['minbari-morshin-side-fins','minbari-morshin-tall-fins'].includes(model.id)?{note:'Alternate Morshin model geometry; shares the original Morshin Carrier SCS and combat record.'}:{}),button:id===WHITE_STAR_SCS.id?'Preview Original White Star SCS':(hull.customRefit?'View ':'Preview Original ')+model.label+' SCS'};
  }
  if(id===WHITE_STAR_SCS.id)return {kind:'hull',id,url:WHITE_STAR_SCS.scsImage,label:model.label,button:'Preview Original White Star SCS'};
  if(id==='minbari-tigara')return {kind:'hull-reference',id,label:model.label,url:'/images/tigara-v2-schematic.svg',button:'Preview Tigara Attack Cruiser SCS',note:'Source-corrected control sheet: Molecular Disruptor fires in Raking mode only.'};

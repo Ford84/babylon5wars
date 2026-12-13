@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {shipCapabilityReport} from '../scripts/ship-capability-report.mjs';
 import {validateVariantCounts} from '../shared/variant-deployment.mjs';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {weaponRecord} from '../shared/weapon-catalog.mjs';
@@ -45,11 +46,25 @@ test('unresolved Soladon classification cannot bypass the shared variant validat
 });
 test('hypothetical resolved classifications enforce existing family limits, including refits; neither is approved',()=>{
  const parent=getBuiltinShip(record.variantOf),refit=getBuiltinShip(record.variantOf+'-2007');assert.ok(parent);assert.ok(refit);
- const uncommon={...record,deployment:'Uncommon'},rare={...record,deployment:'Rare'};
+ const synthetic={id:'hypothetical-soladon-test',name:'Hypothetical variant',variantOf:record.variantOf};
+ const uncommon={...synthetic,deployment:'Uncommon'},rare={...synthetic,deployment:'Rare'};
  const entries=r=>[{record:parent,count:1},{record:refit,count:1},{record:r,count:2}];
  assert.equal(validateVariantCounts(entries(uncommon)),true);
  assert.throws(()=>validateVariantCounts(entries(rare)),/Rare variant/);
  assert.equal(validateVariantCounts([{record:refit,count:8},{record:rare,count:1}]),true);
  assert.equal(validateVariantCounts([{record:refit,count:8},{record:rare,count:2}]),true);
  assert.throws(()=>validateVariantCounts([{record:refit,count:7},{record:rare,count:2}]),/Rare variant/);
+});
+
+
+test('unresolved source identity blocks canonical importer and fleet even after relabelling',()=>{
+ const parent=getBuiltinShip(record.variantOf);assert.ok(parent);
+ for(const deployment of ['Uncommon/Rare','Rare','Uncommon','Common']){
+  const candidate={...record,deployment};
+  assert.throws(()=>validateVariantCounts([{record:parent,count:8},{record:candidate,count:1}]),/Soladon deployment condition unresolved/);
+  const report=shipCapabilityReport(candidate,{existing:[parent]});
+  assert.ok(report.activation.blockers.some(x=>x.capability==='deployment'&&x.path==='deployment'&&x.message.includes('Soladon deployment condition unresolved')));
+ }
+ const renamed={...record,id:'renamed-source-test',deployment:'Rare'};
+ assert.throws(()=>validateVariantCounts([{record:parent,count:8},{record:renamed,count:1}]),/Soladon deployment condition unresolved/);
 });

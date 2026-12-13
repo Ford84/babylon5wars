@@ -17,6 +17,7 @@ import {weaponBehaviour,weaponRecord} from './weapon-catalog.mjs';
 import {elintAttackEffects} from './elint.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
+import {weaponMisfireRequired} from './unreliable-systems.mjs';
 import {isFirstOneTechnology} from './first-one-technology.mjs';
 // W4: deterministic, replayable Vorchan ship-weapon attack resolution.
 // B5W 2E Combat Sequence: ship tier is simultaneous; damage is a separate step.
@@ -36,7 +37,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
  const byId=new Map(ships.map(s=>[s.id,s]));
  const defenceMap=new Map(defences.flatMap(d=>(d.defence?.assignments||[]).map(a=>[a.attackId,a])));
  const shieldChoices=Object.assign({},...defences.map(d=>d.shieldChoices??{}));
- const rollMap=new Map(rolls.map(r=>[r.attackId,r.roll]));
+ const rollMap=new Map(rolls.map(r=>[r.attackId,r.roll])),misfireMap=new Map(rolls.map(r=>[r.attackId,r.misfireRoll]));
  const intercepts=interceptModifiers({declarations,defences,ships,fighterAttacks,fighterModifiers,scenario});
  const seen=new Set(),results=[];
  const shots=declarations.flatMap(d=>d.fire.shots.filter(s=>s.role==='offensive').map(s=>({...s,playerId:d.playerId})));
@@ -44,7 +45,9 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const id=attackId(shot),source=byId.get(shot.shipId),target=byId.get(shot.targetId),mount=hullProfile(source?.public_state?.libraryId)?.weaponMounts.find(m=>m.id===shot.mountId);
   if(seen.has(id)||!mount||!source||!target)throw new RangeError('Duplicate or invalid attack');
   seen.add(id);
-  const blockers=[],weapon=shot.vorlon?modernShotCard(shot,null):weaponForMode(hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),shot.mode);
+  const blockers=[],misfireRoll=misfireMap.get(id),misfireRequired=weaponMisfireRequired(hullProfile(source.public_state.libraryId),shot),misfired=misfireRequired&&misfireRoll===1,misfireFields=misfireRequired&&Number.isInteger(misfireRoll)?{misfireRoll,misfired}:{};
+  if(misfireRequired&&(!Number.isInteger(misfireRoll)||misfireRoll<1||misfireRoll>10))blockers.push('Offensive misfire D10 roll missing or invalid');
+  const weapon=shot.vorlon?modernShotCard(shot,null):weaponForMode(hullProfile(source.public_state.libraryId).weapons.find(w=>w.id===mount.weaponId),shot.mode);
   if(scenario.terrainType==='nebula'&&weapon?.class==='Electromagnetic'&&!isFirstOneTechnology(hullProfile(source.public_state.libraryId)))blockers.push('Electromagnetic weapons do not function in a nebula');
   if(weapon.weaponMovement)blockers.push('Use the dedicated Weapon-Based Movement phase');
   const trial=source.private_state?.trial;
@@ -75,9 +78,9 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const chaff=chaffPenalty(source,turn);if(chaff&&weapon.class!=='Ballistic')otherModifiers.push({value:chaff,verified:true,reason:'Chaff Missile'});
   if(shot.darkMatterBlind&&(target.q!==shot.aimHex.q||target.r!==shot.aimHex.r)){
    const defensive=defenceMap.get(id)??null,intercept=intercepts[id]??{total:0,contributions:[]},roll=rollMap.get(id);
-   if(!Number.isInteger(roll)||roll<1||roll>20)blockers.push('Attacker d20 roll missing');
+   if(!misfired&&(!Number.isInteger(roll)||roll<1||roll>20))blockers.push('Attacker d20 roll missing');
    const uniqueBlockers=[...new Set(blockers)];
-   results.push({id,tier:'ship',shipId:source.id,targetId:target.id,mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',order:shot.order,defensive,intercept,roll:Number.isInteger(roll)?roll:null,targetNumber:null,hit:uniqueBlockers.length?null:false,blockers:uniqueBlockers,aimHex:{...shot.aimHex},darkMatterBlind:true,damageApplied:false});
+   results.push({id,tier:'ship',shipId:source.id,targetId:target.id,mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',order:shot.order,defensive,intercept,roll:Number.isInteger(roll)?roll:null,targetNumber:null,hit:uniqueBlockers.length?null:false,...misfireFields,blockers:uniqueBlockers,aimHex:{...shot.aimHex},darkMatterBlind:true,damageApplied:false});
    continue;
   }
   let preview=null,pulseStack=null,apparentPreview=null;
@@ -111,12 +114,12 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const defensive=defenceMap.get(id)??null;
   const intercept=intercepts[id]??{total:0,contributions:[]};
   const roll=rollMap.get(id);
-  if(!automaticHit&&(!Number.isInteger(roll)||roll<1||roll>20))blockers.push('Attacker d20 roll missing');
+  if(!misfired&&!automaticHit&&(!Number.isInteger(roll)||roll<1||roll>20))blockers.push('Attacker d20 roll missing');
   const uniqueBlockers=[...new Set(blockers)];
   const effectivePreview=preview?.readyForHitRoll?{...preview,hitOnD20AtOrBelow:preview.hitOnD20AtOrBelow+intercept.total}:preview;
-  const result=uniqueBlockers.length?null:automaticHit?{roll:null,hit:true}:resolveToHit(effectivePreview,roll);
-  const resolved={id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',...(shot.vorlon?{vorlon:shot.vorlon}:{}),...(shot.calledShot?{calledShot:shot.calledShot}:{}),...(isSlicer(weapon)?{slicerDice:shot.slicerDice,slicerSegment:shot.slicerSegment,...(isFullSlicer(weapon)?{slicerConstant:shot.slicerConstant,slicerOffensiveIndex:shot.slicerOffensiveIndex}:{}),...(shot.slicerFighterSlot!==undefined?{slicerFighterSlot:shot.slicerFighterSlot}:{})}:{}),order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.darkMatterBlind?{aimHex:{...shot.aimHex},darkMatterBlind:true}:{}),...(shot.mode==='Sustained'?{automaticHit,sustainedConditions:conditions}:{}),damageApplied:false};
-  if(apparentPreview&&!uniqueBlockers.length){
+  const result=uniqueBlockers.length?null:misfired?{roll:null,hit:false}:automaticHit?{roll:null,hit:true}:resolveToHit(effectivePreview,roll);
+  const resolved={id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',...(shot.vorlon?{vorlon:shot.vorlon}:{}),...(shot.calledShot?{calledShot:shot.calledShot}:{}),...(isSlicer(weapon)?{slicerDice:shot.slicerDice,slicerSegment:shot.slicerSegment,...(isFullSlicer(weapon)?{slicerConstant:shot.slicerConstant,slicerOffensiveIndex:shot.slicerOffensiveIndex}:{}),...(shot.slicerFighterSlot!==undefined?{slicerFighterSlot:shot.slicerFighterSlot}:{})}:{}),order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,...misfireFields,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.darkMatterBlind?{aimHex:{...shot.aimHex},darkMatterBlind:true}:{}),...(shot.mode==='Sustained'?{automaticHit:automaticHit&&!misfired,sustainedConditions:conditions}:{}),damageApplied:false};
+  if(apparentPreview&&!uniqueBlockers.length&&!misfired){
    const p={...apparentPreview,hitOnD20AtOrBelow:apparentPreview.hitOnD20AtOrBelow+intercept.total};
    const a=resolveToHit(p,roll);
    resolved.cssComparison=compareCSSAttack({...resolved},{...resolved,targetNumber:a.targetNumber,hit:a.hit,breakdown:apparentPreview.breakdown});
@@ -124,7 +127,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   results.push(resolved);
  }
  // A collateral attack is a second damage event, never a second shot or weapon expenditure.
- for(const shot of shots)for(const c of collateralShots(shot,ships)){const original=results.find(x=>x.id===attackId(shot)),source=byId.get(c.shipId),host=byId.get(c.targetId),id=attackId(c),shield=shieldForAttack({attacker:source,target:host,turn,selectedId:shieldChoices[id],weapon:(()=>{const h=hullProfile(source.public_state.libraryId);return h.weapons.find(w=>w.id===h.weaponMounts.find(m=>m.id===c.mountId)?.weaponId);})()});const blockers=original.blockers.filter(x=>x!=='Attacker d20 roll missing');if(chameleonDisguised(cssOf(host))||original.cssComparison)blockers.push('CSS collateral requires separate dual-record adjudication');const {pulseStack,targetIds,calledShot,cssComparison,...single}=original;results.push({...single,id,targetId:c.targetId,collateralFor:c.collateralFor,collateralAspect:c.collateralAspect,defensive:null,intercept:{total:0,contributions:[]},automaticHit:true,roll:null,targetNumber:null,hit:blockers.length?null:true,blockers,breakdown:shield?{shield}:null});}
+ for(const shot of shots)for(const c of collateralShots(shot,ships)){const original=results.find(x=>x.id===attackId(shot)),source=byId.get(c.shipId),host=byId.get(c.targetId),id=attackId(c),shield=shieldForAttack({attacker:source,target:host,turn,selectedId:shieldChoices[id],weapon:(()=>{const h=hullProfile(source.public_state.libraryId);return h.weapons.find(w=>w.id===h.weaponMounts.find(m=>m.id===c.mountId)?.weaponId);})()});const blockers=original.blockers.filter(x=>x!=='Attacker d20 roll missing');if(chameleonDisguised(cssOf(host))||original.cssComparison)blockers.push('CSS collateral requires separate dual-record adjudication');const {pulseStack,targetIds,calledShot,cssComparison,...single}=original;results.push({...single,id,targetId:c.targetId,collateralFor:c.collateralFor,collateralAspect:c.collateralAspect,defensive:null,intercept:{total:0,contributions:[]},automaticHit:true,roll:null,targetNumber:null,hit:blockers.length?null:!original.misfired,blockers,breakdown:shield?{shield}:null});}
  results.sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
  return {turn,tier:'ship',simultaneous:true,results,complete:results.every(r=>r.blockers.length===0),damageApplied:false,requiresDamageResolution:true};
 }

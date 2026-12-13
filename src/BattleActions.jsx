@@ -16,7 +16,7 @@ import GuidedCombat from './GuidedCombat.jsx';
 import {Power} from './PowerActions.jsx';
 import {Movement} from './MovementActions.jsx';
 import {Weapons,Defence} from './WeaponActions.jsx';
-import {CarrierEscape,FighterOrders,FighterDamage,FighterAttackResult,FighterShipDamage,CombatPivots,FighterAspect} from './FighterActions.jsx';
+import {CarrierEscape,FighterOrders,FighterDamage,FighterAttackResult,FighterShipDamage,CombatPivots,FighterAspect,ShadowFighterDischarge} from './FighterActions.jsx';
 import {CloseCombatEW} from './CloseCombatActions.jsx';
 function EnormousEW({detail,send,busy}){
  const [choices,setChoices]=useState({});
@@ -34,6 +34,7 @@ export default function BattleActions(props){
  if(detail.ballisticPending){const p=detail.ballisticPending;return <section className="panel"><h2>Ballistic Damage Allocation</h2>{detail.needsAction?<><p>Choose {p.choiceType==='piercingRemainder'?'a section to receive one extra piercing damage point':p.choiceType==='missileFlash'?'the Flash missile '+p.flashChoice:p.choiceType==='system'?'the eligible system':p.choiceType==='fighterSlot'?'the eligible fighter':'the eligible hull section'} for this ballistic hit.</p>{p.choices.map(value=><button key={value} disabled={props.busy} onClick={()=>send({type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value})}>{typeof value==='number'?'Fighter '+value:value.replaceAll('_',' ')}</button>)}</>:<p>Waiting For Defender.</p>}</section>;}
  if(detail.carrierEscape)return <CarrierEscape key={detail.carrierEscape.carrierId} options={detail.carrierEscape} userId={userId} send={send} busy={props.busy}/>;
  if(detail.game.phase_id==='ballistic_launch')return <BallisticActions key={detail.game.turn} {...props}/>;
+ if(detail.game.phase_id==='shadow_fighter_discharge')return <ShadowFighterDischarge key={detail.game.turn} {...props}/>;
  if(detail.game.phase_id==='adjust')return <RepairActions key={detail.game.turn} {...props}/>;
  if(detail.game.phase_id==='link_unlink')return <TractorActions key={detail.game.turn} {...props}/>;
  if(detail.pods?.pending||detail.pods?.movement)return <PodMovement {...props}/>;

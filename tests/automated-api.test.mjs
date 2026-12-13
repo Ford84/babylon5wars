@@ -64,7 +64,7 @@ async function fixture({solo=false,start=true,autoReview=true,autoOperations=tru
 }
 test('authenticated staging through two turns: no manual acknowledgements, no terrain entry, persistent server dice and private EW',async()=>{
  const {get,send,call,gameId,sqlite}=await fixture();
- let d=await get();assert.equal(d.automated,true);assert.equal(d.phases.length,26);assert.ok(d.phases.some(p=>p.id==='collision_resolution'));assert.ok(d.phases.some(p=>p.id==='enormous_ew'));assert.ok(d.phases.some(p=>p.id==='marine_attack'));assert.equal(d.phases[2].id,'ballistic_launch');assert.equal(d.phases.at(-1).id,'adjust');assert.equal(d.phases.at(-2).id,'link_unlink');
+ let d=await get();assert.equal(d.automated,true);assert.equal(d.phases.length,27);assert.ok(d.phases.some(p=>p.id==='collision_resolution'));assert.ok(d.phases.some(p=>p.id==='enormous_ew'));assert.ok(d.phases.some(p=>p.id==='marine_attack'));assert.equal(d.phases[2].id,'ballistic_launch');assert.equal(d.phases.at(-1).id,'shadow_fighter_discharge');assert.equal(d.phases.at(-2).id,'adjust');assert.equal(d.phases.at(-3).id,'link_unlink');
  for(const p of ['p1','p2'])assert.equal((await send(p,{type:'power'})).status,200);
  for(const p of ['p1','p2'])assert.equal((await send(p,{type:'initiative'})).status,200);
  d=await get();const target=d.ships.find(s=>s.owner_id==='p2');
@@ -450,5 +450,44 @@ test('legacy template writes are retired, existing templates remain readable',as
   assert.deepEqual((await call('/scs/templates/'+id)).body.definition,definition);
   assert.equal((await call('/scs/templates')).body.length,1);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM scs_templates').get().n,1);
+ }finally{sqlite.close();}
+});
+
+test('Shadow enhancement purchases survive authenticated staging and battle persistence, reject forged IDs',async()=>{
+ const {get,call,gameId,sqlite}=await fixture({start:false,autoOperations:false});let d=await get();
+ const base='shadow-cruiser-v2-2e-sf',id=base+'-enh-r3-t1-c10',F='shadow-medium-fighter-v2-2e-sf',path='/games/'+gameId;
+ const entries=[{ownerId:'p1',catalogId:id,q:3,r:10,facing:0,speed:0,fighterFlights:{[F]:2}},{ownerId:'p2',catalogId:'centauri-vorchan-v3-2e-sf',q:6,r:7,facing:3,speed:0}];
+ for(const forged of [base+'-enh-r6-t1-c10',base+'-enh-r3-t1-c15',base+'-enh-r3-t0-c10']){
+  const invalid=await call(path+'/fleet-setup','p1','POST',{expectedRevision:d.game.revision,entries:[{...entries[0],catalogId:forged},entries[1]],deploymentMode:'free'});
+  assert.equal(invalid.status,400,JSON.stringify(invalid));assert.equal((await get()).game.revision,d.game.revision);
+ }
+ const saved=await call(path+'/fleet-setup','p1','POST',{expectedRevision:d.game.revision,entries,deploymentMode:'free'});
+ assert.equal(saved.status,201,JSON.stringify(saved));assert.equal(saved.body.fleets.find(f=>f.ownerId==='p1').points,3485);
+ d=await get();assert.equal(d.ships.find(x=>x.owner_id==='p1').public_state.libraryId,id);
+ const started=await call(path+'/start','p1','POST',{expectedRevision:d.game.revision});assert.equal(started.status,200,JSON.stringify(started));
+ d=await get();const own=d.ships.find(x=>x.owner_id==='p1');assert.equal(own.public_state.libraryId,id);assert.equal(own.public_state.combatPoints,3485);
+ const state=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId).state_json),t=state.ships.find(x=>x.owner_id==='p1').private_state.trial,di=t.condition.damage.specialist.diffusers;
+ assert.equal(t.libraryId,id);assert.deepEqual(di.systems.map(s=>s.dischargeRate),[18,18]);assert.equal(di.segments.filter(s=>s.id.endsWith(':extra-tendril')).length,2);assert.equal(t.condition.damage.shadowBombs.purchased,2);
+ const enemy=(await get('p2')).ships.find(x=>x.owner_id==='p1');assert.equal(enemy.public_state.libraryId,id);assert.equal(enemy.private_state,undefined);
+});
+
+test('Outpost scenario is explicit, host-authorised and persisted with separately purchased fighters',async()=>{
+ const {get,call,gameId,sqlite}=await fixture({start:false,autoOperations:false});
+ try{
+  let d=await get();const path='/games/'+gameId,base='shadow-regeneration-outpost-v2-2e-sf',id=base+'-scenario-cp5000',F='shadow-medium-fighter-v2-2e-sf';
+  const entries=[{ownerId:'p1',catalogId:id,q:3,r:10,facing:0,speed:0,fighterFlights:{[F]:24}},{ownerId:'p2',catalogId:'centauri-vorchan-v3-2e-sf',q:6,r:7,facing:3,speed:0}];
+  const body={expectedRevision:d.game.revision,entries,deploymentMode:'free'};
+  assert.equal((await call(path+'/fleet-setup','p1','POST',body)).status,400);
+  for(const change of [{catalogId:base},{catalogId:base+'-scenario-cp0'},{speed:1}]){
+   const bad=await call(path+'/fleet-setup','p1','POST',{...body,shadowOutpostScenario:true,entries:[{...entries[0],...change},entries[1]]});
+   assert.equal(bad.status,400,JSON.stringify(bad));
+  }
+  const saved=await call(path+'/fleet-setup','p1','POST',{...body,shadowOutpostScenario:true});assert.equal(saved.status,201,JSON.stringify(saved));assert.equal(saved.body.fleets.find(f=>f.ownerId==='p1').points,8600);
+  d=await get();assert.equal((await call(path+'/start','p1','POST',{expectedRevision:d.game.revision})).status,400);
+  const started=await call(path+'/start','p1','POST',{expectedRevision:d.game.revision,shadowOutpostScenario:true});assert.equal(started.status,200,JSON.stringify(started));
+  const state=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId).state_json),u=state.ships.find(x=>x.owner_id==='p1'),t=u.private_state.trial;
+  assert.equal(u.public_state.libraryId,id);assert.equal(u.public_state.combatPoints,8600);assert.equal(u.speed,0);assert.equal(t.condition.damage.shadowBombs.purchased,24);
+  assert.equal(state.scenario.shadowOutpost.valuations[u.id],5000);
+  assert.equal((await get('p2')).ships.find(x=>x.owner_id==='p1').private_state,undefined);
  }finally{sqlite.close();}
 });

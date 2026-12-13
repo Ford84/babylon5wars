@@ -77,3 +77,15 @@ test('v2 recognises a positive native Minbari model scale without allowing inval
  assert.ok(!unknownCapabilityFields(scaled).includes('ship.modelConfig.mapScale'));
  for(const mapScale of [0,-1,'0.5'])assert.equal(validateShipSchema({...scaled,modelConfig:{...scaled.modelConfig,mapScale}}).valid,false);
 });
+
+test('import schema admits both source-reviewed Centauri 11-box cargo shuttle installations',async()=>{
+ const {cargoCraftProfile}=await import('../shared/cargo-rules.mjs');
+ const h=v2('centurion');
+ for(const [id,thrust] of [['centauri-cargo-shuttle-11-thrust4',4],['centauri-cargo-shuttle-11-thrust3',3]]){
+  const p=cargoCraftProfile(id);assert.equal(p.boxes,11);assert.equal(p.thrust,thrust);
+  const input={...h,hangar:{...h.hangar,cargoFlyers:1,cargoFlyerProfile:id,cargoFlyerDamageBoxes:11}};
+  assert.equal(validateShipSchema(input).valid,true);
+  assert.equal(validateShipSchema({...input,hangar:{...input.hangar,cargoFlyerProfile:'unknown-cargo'}}).valid,false);
+  assert.equal(validateShipSchema({...input,hangar:{...input.hangar,cargoFlyerDamageBoxes:12}}).valid,false);
+ }
+});

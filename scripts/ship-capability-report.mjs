@@ -1,3 +1,7 @@
+import {unresolvedVariantDeployment} from '../shared/variant-deployment.mjs';
+import {reviewedShadowOutpostProfile} from '../shared/shadow-outpost-source.mjs';
+import {validCompositeArc} from '../shared/hex-lane-arcs.mjs';
+import {isShadowCapitalSource,shadowCapitalProfileIssues,reviewedShadowCapitalProfile} from '../shared/shadow-capital-profile.mjs';
 import {isShadowDestroyerSource,reviewedShadowDestroyerProfile} from '../shared/shadow-destroyer-profile.mjs';
 import {isShadowPatrolSource,reviewedShadowPatrolProfile} from '../shared/shadow-patrol-profile.mjs';
 import {newSpecialistDamage} from '../shared/specialist-combat-state.mjs';
@@ -34,9 +38,9 @@ const integer=(v,min=0)=>Number.isSafeInteger(v)&&v>=min;
 const finite=(v,min=0)=>Number.isFinite(v)&&v>=min;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 export const IMPORT_SYSTEM_KINDS=new Set(['weapon','thruster','structure','command','sensor','engine','reactor','hangar','jump-engine','shield','jammer','tractor','self-repair','passengers','quarters','cargo','grappling-claw','control','drive','reload-rack','capacitor','aegis-sensor-pod']);
-export const importSystemSupported=(h,kind)=>IMPORT_SYSTEM_KINDS.has(kind)||(['pilot','energy-diffuser','phasing-drive'].includes(kind)&&(reviewedShadowPatrolProfile(h)||reviewedShadowDestroyerProfile(h)));
+export const importSystemSupported=(h,kind)=>IMPORT_SYSTEM_KINDS.has(kind)||(['pilot','energy-diffuser','phasing-drive'].includes(kind)&&(reviewedShadowPatrolProfile(h)||reviewedShadowDestroyerProfile(h)||reviewedShadowCapitalProfile(h)||reviewedShadowOutpostProfile(h)));
 const classes=new Set(['capital','heavy_combat','hcv','medium','light_combat','lcv','light-combat-vessel','light_combat_vessel','osat','orbital_satellite']);
-const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360;
+const verifiedArc=a=>a?.verified===true&&[a.start,a.end].every(x=>finite(x)&&x<=360)&&finite(a.coverageDegrees)&&a.coverageDegrees>0&&a.coverageDegrees<=360&&validCompositeArc(a);
 const list=v=>Array.isArray(v)?v:[];
 // Schema metadata may contain source notes, but unrecognised mechanical fields
 // cannot pass the activation review. Dictionary keys are validated separately.
@@ -76,8 +80,10 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  check('source','source.sha256',typeof h.source?.sha256==='string'&&/^[0-9a-f]{64}$/i.test(h.source.sha256),'Original PDF fingerprint required');
  if(h.scs?.source?.sha256)check('source','scs.source.sha256',h.scs.source.sha256===h.source?.sha256,'SCS source hash differs from hull source');
  review('source','source','Original sheet transcription and rule references require human/source review');
- if(!['Centauri Republic','Minbari','Narn Regime','Earth Alliance','Vorlon Empire'].includes(h.faction)&&!reviewedShadowPatrolProfile(h)&&!reviewedShadowDestroyerProfile(h))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
- const patrol=reviewedShadowPatrolProfile(h),destroyer=reviewedShadowDestroyerProfile(h),shadow=patrol||destroyer;
+ if(!['Centauri Republic','Minbari','Narn Regime','Earth Alliance','Vorlon Empire'].includes(h.faction)&&!reviewedShadowPatrolProfile(h)&&!reviewedShadowDestroyerProfile(h)&&!reviewedShadowCapitalProfile(h)&&!reviewedShadowOutpostProfile(h))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
+ const patrol=reviewedShadowPatrolProfile(h),destroyer=reviewedShadowDestroyerProfile(h),capital=reviewedShadowCapitalProfile(h),outpost=reviewedShadowOutpostProfile(h),shadow=patrol||destroyer||capital||outpost;
+ if(outpost)safe('equipment','shadowEquipment',()=>newSpecialistDamage(h));
+ if(isShadowCapitalSource(h)){check('equipment','shadowCapitalProfile',capital,'Exact printed capital configuration required');if(capital)safe('equipment','shadowEquipment',()=>newSpecialistDamage(h));}
  if(isShadowDestroyerSource(h)){
   check('equipment','shadowDestroyerProfile',destroyer,'Exact printed Destroyer-family configuration required');
   if(destroyer)safe('equipment','shadowEquipment',()=>newSpecialistDamage(h));
@@ -100,9 +106,9 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(hasFirstOneCapability(h,'selfRepair'))check('repair','firstOne.capabilities.selfRepair',ofKind('self-repair').length>0,'Self-repair capability requires at least one printed self-repair system');
  if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));
  if(baseHasUnallocatedPrintedShortage(h))unsupported('power','baseNetwork','Printed global power shortage needs source-backed section supply or adjudicated isolation rules');
- if(!classes.has(h.class)&&!(base&&h.class==='enormous')&&!(h.class==='enormous'&&reviewedMobileEnormousHull(h)))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
+ if(!classes.has(h.class)&&!(base&&h.class==='enormous')&&!(h.class==='enormous'&&(reviewedMobileEnormousHull(h)||outpost)))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
  check('movement','engineEfficiency',shadow?h.engineEfficiency===null:integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');
- check('movement','accelerationCost',(isOrbitalSatellite(h)||base)?h.accelerationCost===0:integer(h.accelerationCost,1),'Positive printed acceleration cost required');
+ check('movement','accelerationCost',(isOrbitalSatellite(h)||base||outpost)?h.accelerationCost===0:integer(h.accelerationCost,1),'Positive printed acceleration cost required');
  if(h.decelerationCost!==undefined)check('movement','decelerationCost',!base&&!isOrbitalSatellite(h)&&integer(h.decelerationCost,1),'Separate positive printed deceleration cost required');
  for(const k of ['turnCost','turnDelay']){
   const r=h[k+'Ratio'],div=h[k+'Divisor'],values=h[k];
@@ -111,10 +117,10 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
   if(div!=null)check('movement',k+'Divisor',finite(div)&&div>0,'Invalid printed turn divisor');
   if(!base&&r==null&&div==null)review('movement',k,'Confirm high-speed extrapolation rule against printed table');
  }
- for(const k of ['pivotCost','rollCost'])check('movement',k,h[k]===null||Array.isArray(h[k])&&h[k].length===2&&h[k].every(n=>integer(n)),'Printed costs or explicit null required');
+ for(const k of ['pivotCost','rollCost'])check('movement',k,outpost&&k==='pivotCost'&&h[k]===5||h[k]===null||Array.isArray(h[k])&&h[k].length===2&&h[k].every(n=>integer(n)),'Printed costs or explicit null required');
  check('power','extraPower',Number.isSafeInteger(h.extraPower),'Printed signed extra power required');
  check('hull','initiativeBonus',Number.isSafeInteger(h.initiativeBonus),'Printed initiative modifier required');
- for(const k of shadow?['thruster','reactor','pilot','sensor','structure','self-repair','energy-diffuser','phasing-drive']:base?['reactor','command','sensor','structure']:isOrbitalSatellite(h)?['thruster','reactor','sensor','structure']:isLightCombatVessel(h)?['drive','control','reactor','structure']:['engine',capacitor?'capacitor':'reactor','command','sensor'])check('hull','scs.systems.'+k,ofKind(k).length>0,'Required physical system missing');
+ for(const k of shadow?['thruster','reactor','pilot','sensor','structure','self-repair','energy-diffuser',...(outpost?[]:['phasing-drive'])]:base?['reactor','command','sensor','structure']:isOrbitalSatellite(h)?['thruster','reactor','sensor','structure']:isLightCombatVessel(h)?['drive','control','reactor','structure']:['engine',capacitor?'capacitor':'reactor','command','sensor'])check('hull','scs.systems.'+k,ofKind(k).length>0,'Required physical system missing');
  for(const s of systems){
   const p='scs.systems.'+s.id;
   if(s.kind==='capacitor'&&capacitor)check('power',p+'.rechargeRate',integer(s.rechargeRate,1),'Printed recharge rate required');
@@ -132,7 +138,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
   if(s.kind==='passengers')check('passengers',p+'.transferRate',integer(s.transferRate,1),'Printed passenger transfer rate required');
   if(s.kind==='tractor'||s.kind==='jammer')review('equipment',p,'Confirm source power notation and specialist behaviour against rules');
  }
- check('jump','jumpDelay',shadow?integer(h.jumpDelay,1)&&ofKind('phasing-drive').length===1&&!ofKind('jump-engine').length:h.jumpDelay===null?!ofKind('jump-engine').length:integer(h.jumpDelay,1)&&ofKind('jump-engine').length>0,'Jump delay and physical jump system disagree');
+ check('jump','jumpDelay',outpost?h.jumpDelay===null&&!ofKind('phasing-drive').length&&!ofKind('jump-engine').length:shadow?integer(h.jumpDelay,1)&&ofKind('phasing-drive').length===1&&!ofKind('jump-engine').length:h.jumpDelay===null?!ofKind('jump-engine').length:integer(h.jumpDelay,1)&&ofKind('jump-engine').length>0,'Jump delay and physical jump system disagree');
  if(hasMultipleSensors(h))check('ew','sensorStrength',h.scs.systems.filter(s=>s.kind==='sensor').reduce((n,s)=>n+(s.sensorStrength??s.iconValue),0)===h.sensorStrength&&list(raw.sourceMechanics).some(r=>r.id==='multiple-sensor-arrays'),'Combined printed sensor strength must match separate arrays and declare the supported multiple-sensor mechanic');
  if(h.elint!==undefined)check('ew','elint',typeof h.elint==='boolean','ELINT flag must be explicit boolean');
  for(const w of list(h.weapons)){
@@ -161,6 +167,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.fleetInitiativeBonus!=null)check('initiative','fleetInitiativeBonus',Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0&&ofKind('command').length>0,'Fleet command bonus requires a positive integer and physical C&C');
  if(h.fleetInitiativeScope!=null)check('initiative','fleetInitiativeScope',['scenario-faction-units','scenario-faction-ships'].includes(h.fleetInitiativeScope)&&Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0,'Scenario faction initiative scope requires a positive fleet command bonus');
  if(h.initialSustainedMountIds!=null)check('power','initialSustainedMountIds',Array.isArray(h.initialSustainedMountIds)&&h.initialSustainedMountIds.length>0&&new Set(h.initialSustainedMountIds).size===h.initialSustainedMountIds.length&&h.initialSustainedMountIds.every(id=>h.weaponMounts?.some(m=>m.id===id&&h.weapons?.some(w=>w.id===m.weaponId&&w.modes?.includes('Sustained')))),'Initial sustained charge must identify unique installed sustained weapons');
+ const variantBlocker=unresolvedVariantDeployment(h);if(variantBlocker)unsupported('deployment','deployment',variantBlocker);
  if(h.deployment==='Specialty'){
   if(h.id==='centauri-emperors-transport-v2-2e-sf'&&h.uniqueVessel===true&&h.variantOf==='centauri-primus-v3-2e-sf')check('deployment','deployment',true,'');
   else unsupported('deployment','deployment','Specialty ships require individual special availability review in addition to rare limits');
@@ -174,7 +181,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  check('hangar','shuttles',integer(h.shuttles)&&h.shuttles===hangar.shuttles,'Aggregate and physical shuttle complement disagree');
  if(ofKind('hangar').length>1&&!hangar.bays?.length)review('hangar','hangar.bays','Multiple hangars need independent source-backed bay descriptors');
  if(hangar.shuttles>0){for(const k of ['shuttleThrust','shuttleDamageBoxes'])check('shuttle','hangar.'+k,integer(hangar[k],1),'Printed craft rating required');check('shuttle','hangar.shuttleArmour',integer(hangar.shuttleArmour),'Printed armour required');check('shuttle','hangar.shuttleDefence',Array.isArray(hangar.shuttleDefence)&&hangar.shuttleDefence.length===2&&hangar.shuttleDefence.every(n=>integer(n,1)),'Printed craft defence required');}
- if(hangar.fighters>0&&!FIGHTER_CATALOG.some(f=>f.selectable!==false&&fighterAllowedInHangar(h,f)))unsupported('fighters','hangar.fighters','No currently selectable compatible fighter type');
+ if(hangar.fighters>0&&!capital&&!outpost&&!FIGHTER_CATALOG.some(f=>f.selectable!==false&&fighterAllowedInHangar(h,f)))unsupported('fighters','hangar.fighters','No currently selectable compatible fighter type');
  if(h.fixedFighterComplement){const f=h.fixedFighterComplement;check('fighters','fixedFighterComplement',integer(f.count,1)&&f.count<=hangar.fighters&&FIGHTER_CATALOG.some(x=>x.id===f.id&&x.selectable!==false&&fighterAllowedInHangar(h,x)),'Invalid fixed fighter complement');}
  if(h.combatFlyers||h.assaultShuttleComplement)safe('small-craft','combatFlyers',()=>{const n=combatFlyerCapacity(h),profile=carrierArmedShuttleProfile(h),c=h.assaultShuttleComplement??h.combatFlyers;if(n!==c.capacity||c.damageBoxesEach!==profile.boxes)throw Error('Craft capacity or boxes differ from reviewed profile');});
  if(hangar.breachingPods>0&&!podProfile(h))unsupported('boarding','hangar.breachingPods','Faction has no reviewed pod profile');

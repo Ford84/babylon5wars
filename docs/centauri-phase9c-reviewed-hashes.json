@@ -1,0 +1,47 @@
+{
+  "reviewRun": 49023840019,
+  "reviewHead": "23092df36208fe1e86c454d17a59a5d2310ea732",
+  "method": "Visual review of all five live and static Chromium renders; independent source rectangle and pixel-edge review, all 3168 cells aligned in both renders; original three installed font families verified by CDP. Phalan-M uses Badloc hyphen at the source origin; embedded Phalan-I title hyphen remains its exact outline.",
+  "entries": [
+    [
+      "centauri-glaive-v2-2e-wcr",
+      "20edaa0a50ba6eff058e1511f98266b5974cb0b776867759015db9cc2ac025f3",
+      "d2d7dee882afad1b6522e6cebf8aef0586158ec558f572fccab35340f3e82a98",
+      "939f8cce385095e64b9ab4f61ef1e37b35675be892154baba4204aa9afde32cc",
+      "898312c66d3f03b248b17a32a9dc5341a37fce60b5830d52f0a5cb2c5686ff1f",
+      480
+    ],
+    [
+      "centauri-phalan-i-v1-2e-v6",
+      "d3115699bf489da4852e070dbd46048657e12e0ff6480c0aa4bbf5be1555dabc",
+      "b6d661255c43f36d3c719d5e17c323903ce5f43895abd2e7dde4b31e833c2486",
+      "e70e1114620e1cc98866521cb332223816f7a918b37214b2b57497b362e915ca",
+      "f498e3643d7d09dab739c0275c66ddb800a6037cea90747284cec67b19292770",
+      672
+    ],
+    [
+      "centauri-phalan-i-v1-2e-v6-hot",
+      "d4fff4adb0f4f06457d92241597433973fef71d2f92f79b77dfa1f05591ff70d",
+      "739f2f2a102bf58d8fc778a2356d5d872bd8d0fe426b28a75c8dbe46ddb6d35d",
+      "e70e1114620e1cc98866521cb332223816f7a918b37214b2b57497b362e915ca",
+      "4c8985299d1dd9a05be43be4a31923d52000e9da3065ad8cb4a4ed077ddf2e46",
+      672
+    ],
+    [
+      "centauri-phalan-m-v2-2e-wcr",
+      "f92a3020d52396ab1875cbc614b9396ca312e92d9fe146a9bc97d5c0d9f41dcd",
+      "01d15a4c4f4e84eeace533b3aa4f7505de706e5857ed792a2cfd2295c89a7d71",
+      "0afcb526ede485268b5762d992de1ed26a037bd5bfe45933edc1dbb79e35c297",
+      "06daf24074b691c427339d8e5ce0253f5e4785b1c0956788b483ced4a1f4e02c",
+      672
+    ],
+    [
+      "centauri-phalan-v2-2e-wcr",
+      "9a8b94a446e239e841583b2b4c940d7b5f119cb455add2bce07094df9df48d6c",
+      "5c131128a09601f9f29a28ab0ed2f736850a782fed005f7d636d40799be9c6ca",
+      "b39064c077c651e7b1e4ecdbe33ef741dd18a4f5e118c2307e3812a996e035f8",
+      "fc2a1fec77f06b1ea7c7f40cc7f6d66bce34419781bf38f10f1695b58c95245f",
+      672
+    ]
+  ]
+}

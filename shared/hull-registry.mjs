@@ -1,3 +1,6 @@
+import {OUTPOST_ID,outpostScenarioValuation} from './shadow-outpost.mjs';
+import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
+import {isShadowEnhancementId,resolveShadowEnhancement} from './shadow-enhancement-runtime.mjs';
 import {gateImportedActivation} from './ship-activation.mjs';
 import {CHURIO_SHIPS} from './churio-ships.mjs';
 import {crewFor} from './crew-rules.mjs';
@@ -7,6 +10,7 @@ import {CIVILIAN_LINER} from './civilian-liner.mjs';
 import {WHITE_STAR} from './white-star.mjs';
 import {WHITE_STAR_VARIANTS} from './white-star-variants.mjs';
 import {IMPORTED_SHIPS} from './imported-ships.mjs';
+import {applyHistoricalReactorRefits} from './historical-reactor-refits.mjs';
 import {PRIMUS} from './primus.mjs';
 import {MOGRATTI} from './mogratti.mjs';
 import {MOGRATH} from './mograth.mjs';
@@ -19,7 +23,7 @@ const omegaModelIds=new Set(['earth-omega-v3-2e-sf','earth-omega-pulse-v2-2e-sf'
 function attachReviewedModel(h){
  return omegaModelIds.has(h.id)?{...h,modelUrl:'/models/ships/earth-omega.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{mapRotation:[0,0,0],previewRotation:[0,0,0],...h.modelConfig}}:h;
 }
-export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...IMPORTED_SHIPS.map(gateImportedActivation).map(attachReviewedModel),CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
+export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedModel),CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
 export function createHullRegistry(records,{fallbackId}={}){
  const byId=new Map();
  for(const record of records){
@@ -38,8 +42,31 @@ let scoped=()=>null,client=new Map();
 export function setHullScopeResolver(resolve){scoped=resolve;}
 export function setClientBattleHulls(records=[]){client=new Map(records.map(h=>[h.id,h]));}
 export function experimentalHull(id){return typeof id==='string'&&id.startsWith('custom-test:')?(scoped()?.get(id)??client.get(id)??null):null;}
-export const hullProfile=id=>registry.profile(id)??experimentalHull(id);
-const customId=id=>typeof id==='string'&&id.startsWith('custom-test:');
+// Bounded cache: deterministic configurations can be reconstructed after a
+// Worker restart or browser reload from their validated purchase identity.
+const enhanced=new Map();
+export function enhancedShadowHull(id){
+ if(!isShadowEnhancementId(id))return null;
+ if(enhanced.has(id))return enhanced.get(id);
+ const h=resolveShadowEnhancement(id,registry.profile);if(!h)return null;
+ if(enhanced.size>=128)enhanced.delete(enhanced.keys().next().value);
+ enhanced.set(id,h);return h;
+}
+// Scenario values are chosen by the host, never taken from a client hull
+// payload. The registered source stays unpriced; the valued identity survives
+// reloads and resolves only against the exact accepted parent.
+const outpostScenarios=new Map();
+export function scenarioOutpostHull(id){
+ const points=outpostScenarioValuation(id);if(points===null)return null;
+ if(outpostScenarios.has(id))return outpostScenarios.get(id);
+ const base=registry.profile(OUTPOST_ID);
+ if(!base?.selectable||!base.automaticCombatReady||!reviewedShadowOutpostProfile(base)||base.activationEvidence?.approvalMode!=='source-reviewed')return null;
+ const h=Object.freeze({...base,id,combatPoints:points});
+ if(outpostScenarios.size>=128)outpostScenarios.delete(outpostScenarios.keys().next().value);
+ outpostScenarios.set(id,h);return h;
+}
+export const hullProfile=id=>registry.profile(id)??scenarioOutpostHull(id)??enhancedShadowHull(id)??experimentalHull(id);
+const customId=id=>typeof id==='string'&&(id.startsWith('custom-test:')||isShadowEnhancementId(id)||outpostScenarioValuation(id)!==null);
 export const hullSystems=id=>customId(id)?hullProfile(id)?.scs.systems??[]:registry.systems(id);
 export const hullThrusters=id=>customId(id)?Object.fromEntries(hullSystems(id).filter(s=>s.kind==='thruster'&&Number.isFinite(s.iconValue)).map(s=>[s.id,s.iconValue+crewFor(hullProfile(id)).thrusterRating])):registry.thrusters(id);
 export const hullWeapon=(id,mountId)=>customId(id)?hullProfile(id)?.weapons.find(w=>w.id===hullProfile(id)?.weaponMounts.find(m=>m.id===mountId)?.weaponId):registry.weapon(id,mountId);

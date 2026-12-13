@@ -1,6 +1,7 @@
+import {isShadowFighter as shadowPolarityFlight} from './shadow-fighter-bombs.mjs';
 import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
-import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl} from './shadow-fighter-bomb-battle.mjs';
+import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl,shadowFighterDischargeActors} from './shadow-fighter-bomb-battle.mjs';
 import {pendingVortexTransits} from './shadow-vortex-battle.mjs';
 import {finishShadowPhases,reconcileShadowRescueDestruction} from './shadow-phase-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
@@ -54,6 +55,7 @@ import {coordinateCombat,resolveShipTier} from './battle-combat-phase.mjs';
 import {initialiseMovementPhase} from './battle-movement-phase.mjs';
 
 import {initialiseBattle} from './battle-initialisation.mjs';
+import {beginBattleUnreliableTurn} from './battle-unreliable.mjs';
 import {closeCombatTargets,shipAegisOptions,activeAegisTargets} from './close-combat-ew.mjs';
 import {prepareFighterShipTier,advanceFighterShipTier} from './fighter-ship-tier.mjs';
 import {resolveCSSGroupedTier,prepareCSSGroupedTier,replayCSSGroupedTier} from './chameleon-grouped-tier.mjs';
@@ -144,7 +146,7 @@ function endTurn(s,die){
  if(s.operations&&s.fighterOrders&&s.fighterShipResolvedTurn!==s.turn){
   const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),ships=attackShips(s).filter(x=>s.ships.some(u=>u.id===x.id)&&live(x,s.turn));
   const flyerOrders=Object.values(s.flyerOrders??{}).flat().filter(o=>flyers.some(f=>f.id===o.attackerId)&&ships.some(x=>x.id===o.targetId));
-  const orders=Object.values(s.fighterOrders).flat().filter(o=>ships.some(x=>x.id===o.targetId)&&flights.some(x=>x.id===o.attackerId)).filter(o=>{if(!o.weaponId?.startsWith('snap-'))return true;const f=flights.find(x=>x.id===o.attackerId);return currentFighterWeaponReadiness(currentFighterFlightData(f.flightType),f,s.turn).some(w=>w.id===o.weaponId&&w.ready);});
+  const orders=Object.values(s.fighterOrders).flat().filter(o=>ships.some(x=>x.id===o.targetId)&&flights.some(x=>x.id===o.attackerId)).filter(o=>{const f=flights.find(x=>x.id===o.attackerId);if(!o.weaponId?.startsWith('snap-')&&!shadowPolarityFlight(f))return true;return currentFighterWeaponReadiness(currentFighterFlightData(f.flightType),f,s.turn).some(w=>w.id===(o.weaponId??'primary')&&w.ready);});
   const aspects=s.fighterAspects??=[];
   const committedDirections=Object.assign({},...s.defences.map(d=>d.directions||{}));
   for(const o of orders){
@@ -162,7 +164,7 @@ function endTurn(s,die){
   if(aspects.some(a=>!a.direction)){next(s,'fighter_aspect');return;}
   if(!s.fighterShipTier){
    const committed=[...new Map(s.defences.flatMap(d=>d.fighterAttacks||[]).map(a=>[a.id,a])).values()];
-   const fighterAttacks=committed.map(a=>({...a,direction:committedDirections[a.source.id+':'+a.target.id]??a.direction,flightSize:a.individual||a.source.craftType?1:Math.max(1,interceptionFlightStatus(s.fighterFlights.find(f=>f.id===a.source.id)||a.source).activeCount)}));
+   const fighterAttacks=committed.map(a=>{const f=s.fighterFlights.find(f=>f.id===a.source.id)||a.source;const ready=shadowPolarityFlight(f)?currentFighterWeaponReadiness(currentFighterFlightData(f.flightType),f,s.turn).find(w=>w.id===JSON.parse(a.id).at(-1))?.readySlots?.length:null;return {...a,direction:committedDirections[a.source.id+':'+a.target.id]??a.direction,flightSize:a.individual||a.source.craftType?1:Math.max(1,ready??interceptionFlightStatus(f).activeCount)};});
    const fighterModifiers={};for(const d of s.defences)for(const [id,m] of Object.entries(d.fighterModifiers||{})){const v=fighterModifiers[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
    const intercepts=interceptModifiers({declarations:s.declarations,defences:s.defences,ships:s.fireSnapshot||attackShips(s),fighterAttacks,fighterModifiers,scenario:s.scenario});
    const shieldChoices=Object.assign({},...s.defences.map(d=>d.shieldChoices??{}));
@@ -254,12 +256,17 @@ function completeTurn(s,die=rollDie){
  if(s.operations&&s.phase==='hangar'&&beginTractorPhase(s)){next(s,'link_unlink');return;}
  // All combat, critical checks, hangar and tractor orders have finished.
  // Only owners with a legal, optional repair decision enter Adjust Ship Systems.
+ if(s.shadowFighterDischargePreparedTurn!==s.turn){
  if(repairActors(s).length){if(s.phase!=='adjust'){s.combatStarted=false;next(s,'adjust');}return;}
  for(const ship of s.ships.filter(x=>live(x,s.turn))){const t=trial(ship);const result=finishShipMissileTransfers(hullProfile(t.libraryId),t,s.turn,effectiveCondition(t,s.turn).destroyedSystems);ship.private_state.trial=result.trial;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
+ resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);s.shadowFighterDischargePreparedTurn=s.turn;
+ }
+ if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
+ finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
  s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
+ beginBattleUnreliableTurn(s,die);
  if(s.dimensionalBoard===true)s.dimensionalTurnReady=true;
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {STANDARD_VISUAL_SIZES,FIRST_ONE_VISUAL_SIZES,firstOneVisualRace,shadowVisualRace,VISUAL_HULL_FAMILIES,visualSizeFor,visualSizeCatalogue,visualSizeDecision,legacyVisualSizeFor,rammingVisualPercent,RAMMING_VISUAL_BANDS} from '../shared/visual-size-catalogue.mjs';
-import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {HULL_PROFILES,hullProfile} from '../shared/hull-registry.mjs';
+import {OUTPOST_ID,outpostScenarioId} from '../shared/shadow-outpost.mjs';
 import {buildVisualSizeAudit,auditCsv} from '../scripts/audit-visual-sizes.mjs';
 import {isLightCombatVessel} from '../shared/reactor-survival.mjs';
 import {shipDisplayName} from '../shared/ship-races.mjs';
@@ -11,9 +12,12 @@ test('visual size targets retain the agreed linear proportions',()=>{
  for(const [id,percent,map,preview] of [['fighter',10,1.75,3.5],['superheavyFighter',13,2.275,4.55],['shuttle',15,2.625,5.25],['patrol',20,3.5,7],['destroyer',30,5.25,10.5],['frigate',40,7,14],['lightCruiser',60,10.5,21],['cruiser',80,14,28],['heavyCruiser',100,17.5,35],['battlecruiser',125,21.875,43.75],['battleship',150,26.25,52.5],['superheavy',175,30.625,61.25],['planetKiller',250,43.75,87.5]])assert.deepEqual([STANDARD_VISUAL_SIZES[id].percent,STANDARD_VISUAL_SIZES[id].mapSize,STANDARD_VISUAL_SIZES[id].previewSize],[percent,map,preview]);
  for(const key of Object.values(VISUAL_HULL_FAMILIES))assert.ok(STANDARD_VISUAL_SIZES[key],key);
 });
+const newShadowCapitalSizes=new Map([['shadow-carrier-v2-2e-sf',100],['shadow-dreadnought-v2-2e-sf',187.5]]);
+// Reviewed refits preserve the parent's approved exception, not the old mesh-based fallback.
+const approvedShadowCapitalSize=h=>newShadowCapitalSizes.get(h.id)??newShadowCapitalSizes.get(h.historicalRefitOf);
 test('registered hull catalogue assigns every current hull and sizes equal-factor variants consistently',()=>{
  const rows=visualSizeCatalogue(HULL_PROFILES),missing=rows.filter(r=>!r.size);
- assert.deepEqual(missing.map(r=>r.id),[]);
+ assert.deepEqual(missing.map(r=>r.id).sort(),[]);
  assert.equal(rows.find(r=>r.id==='vorlon-battle-destroyer-v2-2e-sf')?.size?.percent,62.5);
  assert.equal(rows.find(r=>r.id==='earth-tethys-v2-2e-sf')?.size?.id,'patrol');
  assert.equal(rows.find(r=>r.id==='earth-omega-v3-2e-sf')?.size?.percent,90);
@@ -40,13 +44,21 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
  for(const m of SHOWCASE_MODELS.filter(m=>m.visualSizeCategory)){assert.equal(glbPreviewExtent(m,{x:.25,y:.1,z:.2}),.25,m.id);}
  assert.deepEqual(activeFighterSlots({fighters:Array.from({length:6},(_,i)=>({slot:i+1,destroyed:i===2}))}),[1,2,4,5,6]);
  for(const models of [PREPARED_SHIP_MODELS,SHOWCASE_MODELS]){
-  const cruiser=models.find(m=>m.id==='shadow-cruiser'),double=models.find(m=>m.id==='shadow-double-cruiser');
+  const cruiser=models.find(m=>m.id===(models===SHOWCASE_MODELS?'shadow-cruiser-v2-2e-sf':'shadow-cruiser')),double=models.find(m=>m.id==='shadow-double-cruiser');
   assert.ok(cruiser&&double);
   assert.equal(double.visualSizeCategory,'cruiser');
   assert.equal(double.mapSize,17.5);assert.equal(double.previewSize,35);
   assert.equal(double.mapSize,cruiser.mapSize);assert.equal(double.previewSize,cruiser.previewSize);
   assert.equal(showcaseFormation(double).length,1);
-  for(const m of models.filter(m=>m.faction==='Shadows'))assert.ok(m.visualSizeCategory,m.id);
+  for(const m of models.filter(m=>m.faction==='Shadows')){
+   // The reviewed Outpost is a stationary installation, not a mobile hull.
+   // Its provisional category must not override its configured token extent.
+   if(m.id===OUTPOST_ID){
+    assert.equal(models,SHOWCASE_MODELS);assert.equal(m.format,'token');
+    assert.equal(visualSizeDecision(hullProfile(m.id)).size,STANDARD_VISUAL_SIZES.starbase);
+    assert.equal(m.visualSizeCategory,undefined);assert.equal(m.visualSizeSource,'installation');assert.equal(m.visualSizeNeedsReview,true);
+   }else assert.ok(m.visualSizeCategory,m.id);
+  }
  }
 });
 
@@ -231,13 +243,14 @@ test('all current hulls use source factors or documented exceptions, with no uni
  for(const h of HULL_PROFILES){
   const d=visualSizeDecision(h,{lookup}),before=legacyVisualSizeFor(h,{lookup});
   assert.ok(d.size,h.id);
+  if(approvedShadowCapitalSize(h)!==undefined){assert.equal(d.source,'approved-shadow',h.id);assert.equal(d.needsReview,false,h.id);assert.equal(d.size.percent,approvedShadowCapitalSize(h),h.id);}
   if(d.source==='ramming-factor'){
    assert.equal(d.size.percent,rammingVisualPercent(h.rammingFactor)*(firstOneVisualRace(h)?1.25:1),h.id);
    assert.equal(d.needsReview,false,h.id);
-  }else if(['approved-shadow','approved-planet-killer','installation','legacy-fallback'].includes(d.source)&&before){
+  }else if(['approved-shadow','approved-planet-killer','installation','legacy-fallback'].includes(d.source)&&before&&approvedShadowCapitalSize(h)===undefined){
    assert.deepEqual(d.size,before,h.id);
   }
-  if(shadowVisualRace(h)&&before)assert.deepEqual(d.size,before,h.id);
+  if(shadowVisualRace(h)&&before&&approvedShadowCapitalSize(h)===undefined)assert.deepEqual(d.size,before,h.id);
   if(d.source==='legacy-fallback')assert.equal(d.needsReview,true,h.id);
   const model=hullModel(h.id);
   assert.equal(model.visualSizeSource,d.source,h.id);
@@ -313,10 +326,10 @@ test('Shadow manual sizes survive any source ramming factor; unknown families re
   const prepared=PREPARED_SHIP_MODELS.find(x=>x.id===id);assert.ok(prepared,id);
   // Registration replaces the prepared showcase entry with the source hull,
   // not its approved manual size. Retain the prepared asset for future imports.
-  const showcaseId=slug==='patrol-cruiser'?'shadow-patrol-cruiser-v1-2e-wa':slug==='scout-destroyer'?'shadow-destroyer-v2-2e-sf':id;
+  const showcaseId=slug==='patrol-cruiser'?'shadow-patrol-cruiser-v1-2e-wa':slug==='scout-destroyer'?'shadow-destroyer-v2-2e-sf':slug==='cruiser'?'shadow-cruiser-v2-2e-sf':slug==='battle-cruiser'?'shadow-battle-cruiser-v1-2e-wa':id;
   const showcase=SHOWCASE_MODELS.find(x=>x.id===showcaseId);assert.ok(showcase,showcaseId);
   assert.equal(showcase.url,prepared.url,showcaseId);
-  if(slug==='patrol-cruiser'||slug==='scout-destroyer'){
+  if(['patrol-cruiser','scout-destroyer','cruiser','battle-cruiser'].includes(slug)){
    assert.equal(HULL_PROFILES.find(h=>h.id===showcaseId)?.selectable,true);
    assert.equal(SHOWCASE_MODELS.some(x=>x.id===id),false,'Registered source hull must replace its prepared showcase duplicate');
    assert.equal(SHOWCASE_MODELS.filter(x=>x.id===showcaseId).length,1);
@@ -333,4 +346,25 @@ test('Shadow manual sizes survive any source ramming factor; unknown families re
  }
  assert.equal(visualSizeFor({...unknown,variantOf:'shadow-cruiser-v1-2e-sf'}).percent,100);
  assert.equal(visualSizeFor({...unknown,faction:'Minbari'}).percent,125);
+});
+
+test('all four Primordial source refits inherit the exact approved Ancient model size',()=>{
+ const lookup=id=>HULL_PROFILES.find(h=>h.id===id);
+ for(const h of HULL_PROFILES.filter(h=>h.primordialUpgrade?.baseHullId)){
+  const parent=lookup(h.primordialUpgrade.baseHullId);assert.ok(parent,h.id);
+  assert.deepEqual(visualSizeDecision(h,{lookup}).size,visualSizeDecision(parent,{lookup}).size,h.id);
+  assert.equal(h.modelUrl,parent.modelUrl,h.id);
+ }
+});
+
+test('Shadow Regeneration Outpost uses a provisional installation size, never ramming conversion',()=>{
+ const source=hullProfile(OUTPOST_ID),priced=hullProfile(outpostScenarioId(5000));
+ for(const h of [source,priced]){
+  assert.ok(h);const d=visualSizeDecision(h);
+  assert.equal(d.source,'installation');assert.equal(d.size,STANDARD_VISUAL_SIZES.starbase);
+  assert.equal(d.needsReview,true);assert.equal(d.size.provisional,true);
+  assert.equal(visualSizeFor({...h,rammingFactor:1200}),STANDARD_VISUAL_SIZES.starbase);
+ }
+ const model=hullModel(OUTPOST_ID);assert.equal(model.visualSizeSource,'installation');
+ assert.equal(model.visualSizeNeedsReview,true);assert.equal(model.visualSizeCategory,undefined);
 });

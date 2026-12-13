@@ -1,3 +1,7 @@
+import {outpostScenarioContext,outpostScenarioFromRows} from '../shared/shadow-outpost.mjs';
+import {validateFleetBattleYear} from '../shared/battle-year.mjs';
+import {getBuiltinShip} from '../shared/ship-catalog.mjs';
+import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
 import {hasDimensionalAgreement,prepareDimensionalStart,dimensionalGame,dimensionalPersistenceStatements} from './dimensional-game.mjs';
 import {validateSupplementaryCombatSetup} from '../shared/first-one-supplementary.mjs';
 import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
@@ -55,6 +59,8 @@ export async function automatedGame({req,db,game,members,user,route}){
     if(members.length!==2)return error('Waiting for a second player to join the battle');
    const rows=(await db.prepare('SELECT * FROM ships WHERE game_id=?').bind(game.id).all()).results;
     if(members.some(m=>!rows.some(s=>s.owner_id===m.user_id)))return error('Both players must save their fleets before starting');
+   const datedFleet=rows.map(fleetEntryFromStoredShip);
+   try{validateFleetBattleYear(datedFleet,game.battle_year??null,{shipLookup:getBuiltinShip,fighterLookup:id=>FIGHTER_CATALOG.find(f=>f.id===id)});}catch(e){return error(game.private_fleets===1?'Saved fleets cannot begin this battle; review battle year':e.message,400);}
    if(body.dimensionalTrial===true||hasDimensionalAgreement(rows)){
     const next=prepareDimensionalStart({rows,members,game,body,actorId:user.id}),revision=game.revision+1;
     await db.batch(dimensionalPersistenceStatements(db,{gameId:game.id,state:next,revision,stored:null}));
@@ -70,10 +76,11 @@ export async function automatedGame({req,db,game,members,user,route}){
     await db.batch(statements);
     return json({ok:true,revision,phase:next.phase,turn:next.turn,status:next.status});
    }
-   const fleet=rows.map(fleetEntryFromStoredShip);
-   try{validateFleet(fleet,members,game.map_preset,game.deployment_mode||'free');}catch(e){if(game.private_fleets===1)return error('Saved fleets cannot begin this battle; review deployment and purchase limits',400);throw e;}
+   const fleet=datedFleet,shadowOutpost=outpostScenarioFromRows(rows);
+   const allowOutpostScenario=body.shadowOutpostScenario===true&&outpostScenarioContext({privateFleets:game.private_fleets===1,environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',hazards:game.terrain_hazards??[],deploymentMode:game.deployment_mode||'free',planetCracker:body.planetCrackerScenario!==undefined});
+   try{validateFleet(fleet,members,game.map_preset,game.deployment_mode||'free',{battleYear:game.battle_year??null,allowOutpostScenario});}catch(e){if(game.private_fleets===1)return error('Saved fleets cannot begin this battle; review deployment and purchase limits',400);throw e;}
    if(hazardSetup.experimental&&body.planetCrackerScenario!==undefined)throw new RangeError('Planet-Cracker cannot be combined with the hyperspace hazard trial');
-   s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,firstOneRules,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true,terrainType:game.terrain_type||'clear-space',...hazardSetup.scenario,...(body.planetCrackerScenario!==undefined?{planetCracker:body.planetCrackerScenario}:{})},terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,opponentBehaviour:game.opponent_behaviour??'passive',passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
+   s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,...(shadowOutpost?{shadowOutpost}:{}),firstOneRules,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true,terrainType:game.terrain_type||'clear-space',...hazardSetup.scenario,...(body.planetCrackerScenario!==undefined?{planetCracker:body.planetCrackerScenario}:{})},terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,opponentBehaviour:game.opponent_behaviour??'passive',passivePlayerId:game.mode==='solo-test'?members.find(m=>m.role==='passive')?.user_id:null});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
   }else{
    if(!s)return error('Start a new battle to use automated condition and rules; existing records are preserved.');
    s=executeBattle({...s,interactiveDice:true},user.id,body.command);
