@@ -1,3 +1,4 @@
+import {assertNpcHostileTargets} from './battle-ai-scenario.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {commitFighterAdaptiveEW} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,commitShieldProjectors} from './gravitic-shields.mjs';
@@ -29,6 +30,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   if(s.scenario?.terrainType==='nebula'&&(defensive>0||pingEW>0||Object.values(offensive).some(n=>n>0)||Object.keys(command.elint??{}).length||command.closeCombatReserve>0||Object.keys(command.shieldProjectors??{}).length||Object.keys(command.adaptiveArmour??{}).length||Object.keys(command.apparentAdaptiveArmour??{}).length))fail('Nebula conditions prevent EW allocations');
   const ewTargets=[...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'})),...activeFighterFlights(s).filter(x=>x.owner_id!==playerId||hullProfile(t.libraryId)?.elint&&individualFighterEW(x))];
   if(!int(defensive)||!offensive||Array.isArray(offensive)||typeof offensive!=='object'||Object.entries(offensive).some(([id,v])=>!int(v)||!ewTargets.some(x=>x.id===id&&x.id!==ship.id&&(x.owner_id!==playerId||hullProfile(t.libraryId).elint))))fail('Invalid EW allocation');
+  if(s.scenario?.npcScenario)assertNpcHostileTargets(s.scenario.npcScenario,playerId,Object.entries(offensive).filter(([id,n])=>n>0&&ewTargets.find(x=>x.id===id)?.owner_id!==playerId).map(([id])=>id),ewTargets);
   const elint=validateElint({ship,units:attackShips(s),offensive,elint:command.elint||{},fixed:!!e.ewLock});
   const attack=Object.values(offensive).reduce((a,b)=>a+b,0),attackCost=darkMatterOffensiveCost(s,playerId,offensive,ewTargets,s.turn);if(attackCost===null)fail('Cannot lock onto a unit that has not been detected in dark matter');const reserved=command.closeCombatReserve??0,spent=defensive+attackCost+elintBudget(elint)+reserved+pingEW;
   if(!int(reserved)||e.ewLock&&reserved)fail('Invalid CCEW reserve');
