@@ -255,3 +255,16 @@ html:has(.battle-fullscreen){overflow:hidden}
 /* Terrain descriptions stay above the placement controls and wrap on phones. */
 .terrain-feature-rules{min-width:0;margin:4px 0 12px;padding:8px 12px;border:1px solid #395874;border-radius:5px;background:#142437;color:inherit;overflow-wrap:anywhere;line-height:1.4}
 .terrain-feature-rules strong{display:block;margin-bottom:4px}.terrain-feature-rules ul{margin:0;padding-left:1.3em}.terrain-feature-rules li+li{margin-top:4px}
+
+/* Per-gun charge forecasts are visible on multi-turn weapon cards. */
+.weapon-charge-summary{border:1px solid #42627c;border-radius:6px;padding:9px;margin:8px 0;background:rgba(8,20,35,.45)}
+.weapon-charge-status,.weapon-charge-gun{display:grid;gap:5px;min-width:0}
+.weapon-charge-gun+.weapon-charge-gun{border-top:1px solid #42627c;padding-top:8px}
+.weapon-charge-gun h4,.weapon-charge-gun p,.weapon-charge-status p{margin:0}
+.weapon-charge-history{font-size:.85em;color:#b9cee0;overflow-wrap:anywhere}
+.weapon-charge-progress{display:block;width:100%;height:12px;accent-color:#58b88b}
+.weapon-charge-options{display:grid;gap:4px}
+.weapon-charge-option{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:5px 0;border-top:1px solid #304a63;font-size:.9em}
+.weapon-charge-option strong{overflow-wrap:anywhere}
+.weapon-charge-ready{color:#8be2b1}
+.weapon-charge-unavailable{color:#c2cbd5}
