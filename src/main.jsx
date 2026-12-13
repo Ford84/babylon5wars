@@ -7,6 +7,8 @@ import {fetchBattleSync} from './battle-sync.mjs';
 import {adjustRepairDraft} from './repair-draft.mjs';
 import PlayerAccess from './PlayerAccess.jsx';
 import LobbyScreen from './LobbyScreen.jsx';
+import {useBattleMusic} from './useBattleMusic.jsx';
+import {musicScene} from './music-playback.mjs';
 import OptionalModuleBoundary from './OptionalModuleBoundary.jsx';
 import ShipSummaries from './ShipSummaries.jsx';
 import BattleTimeline from './BattleTimeline.jsx';
@@ -95,7 +97,8 @@ function App(){
  const openShipSheet=id=>{if(!ships.some(s=>s.id===id))return false;setSelected(id);openActual(true);return true;};
  const openGame=(id,preview=false)=>{exitFullscreen();setClientBattleHulls([]);setDesignerOpen(false);syncCache.current=null;scsWindow.closeAll();setLastBattleSync(0);setRepairState({scope:'',drafts:{}});setScsFocus(null);setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setApparentSheetId(null);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
  const designing=!!(token&&user&&moduleSettings?.enabled&&designerOpen&&!active);
- return <main ref={fullscreenRoot} className={designing?'designer-shell':active?'automated-game'+(fullscreen?' battle-fullscreen':''):'staging'}><header><div><small>{designing?'CENTAURI SHIPYARD':active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>{if(designing)setDesignerOpen(false);else openGame('')}}>Battle Lobby</button>{!active&&user&&moduleSettings?.enabled&&!designing&&<button className="secondary" onClick={()=>setDesignerOpen(true)}>Starship Designer</button>}<button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button></>}</div></header>
+ const music=useBattleMusic(musicScene({signedIn:!!token,designing,previewOnly,gameId,status:detail?.game.status}));
+ return <main ref={fullscreenRoot} className={designing?'designer-shell':active?'automated-game'+(fullscreen?' battle-fullscreen':''):'staging'}><header><div><small>{designing?'CENTAURI SHIPYARD':active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>{if(designing)setDesignerOpen(false);else openGame('')}}>Battle Lobby</button>{!active&&user&&moduleSettings?.enabled&&!designing&&<button className="secondary" onClick={()=>setDesignerOpen(true)}>Starship Designer</button>}<button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button><button type="button" className="secondary" aria-label={music.muted?'Unmute Audio':'Mute Audio'} aria-pressed={music.muted} onClick={music.toggle}>{music.muted?'Unmute Audio':'Mute Audio'}</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
   {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:designing?<OptionalModuleBoundary key={user.id} onClose={()=>setDesignerOpen(false)}><React.Suspense fallback={<p role="status">Loading Starship Designer…</p>}><ShipDesigner features={moduleSettings} key={user.id} userId={user.id} api={api} onLaunch={id=>openGame(id)} onClose={()=>setDesignerOpen(false)}/></React.Suspense></OptionalModuleBoundary>:!active?<>
    <LobbyScreen {...{user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,setPositions,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,positions,previewOnly,invite,setInvite}}/>
