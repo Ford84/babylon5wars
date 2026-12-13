@@ -1,3 +1,4 @@
+import {npcHostile} from '../shared/battle-ai-scenario.mjs';
 import {terrainBlockingHexes} from '../shared/terrain-physical.mjs';
 import {isFullSlicer,slicerProfile,slicerDefensiveRating} from '../shared/shadow-stage6-weapons.mjs';
 import {isPhasingPulse,isMultiphasedCutter} from '../shared/shadow-phased-weapons.mjs';
@@ -41,7 +42,7 @@ function PlanetCrackerWeapons({ship,detail,send,busy}){
 }
 function VorlonWeapons({ship,t,turn,detail,send,busy}){
  const hull=hullProfile(t.libraryId),profiles=modernProfiles(hull),condition=effectiveCondition(t,turn),[orders,setOrders]=useState([]),[kind,setKind]=useState(profiles?.lightning?.length?'lightning':'discharge'),[role,setRole]=useState('offensive'),[prongs,setProngs]=useState([]),[mountId,setMount]=useState(''),[targetId,setTarget]=useState(''),[level,setLevel]=useState(1),[piercing,setPiercing]=useState(false);
- const targets=[...detail.ships,...(detail.fighterFlights??[]).filter(x=>x.status==='deployed'),...(detail.shuttles??[]).filter(x=>x.status==='deployed')].filter(x=>x.owner_id!==ship.owner_id&&!x.withdrawn&&!x.public_state?.condition?.shipDestroyed);
+ const targets=[...detail.ships,...(detail.fighterFlights??[]).filter(x=>x.status==='deployed'),...(detail.shuttles??[]).filter(x=>x.status==='deployed')].filter(x=>x.owner_id!==ship.owner_id&&(!detail.scenario?.npcScenario||npcHostile(detail.scenario.npcScenario,ship.owner_id,x.owner_id))&&!x.withdrawn&&!x.public_state?.condition?.shipDestroyed);
  const validMounts=hull.weaponMounts.filter(m=>!condition.destroyedSystems.includes(m.id)&&!t.powerAllocation?.deactivated?.includes(m.id));
  const nextOrder=()=>({id:'order-'+(Math.max(0,...orders.map(o=>Number(o.id.split('-').at(-1))))+1),kind,role,...(kind==='lightning'?{mountIds:prongs,mode:prongs.length===1?'Standard':piercing&&prongs.length>=3?'Piercing':'Raking'}:{mountId:mountId||validMounts.find(m=>m.weaponId===dischargeWeaponId(profiles))?.id,mode:profiles.discharge.modes[0],powerLevel:level}),...(role==='offensive'?{targetId:targetId||targets[0]?.id,order:orders.length+1}:{})});
  const eligibleMounts=(id,targetId,role)=>{const m=validMounts.find(x=>x.id===id),target=targets.find(x=>x.id===targetId);return !!m?.arc?.verified&&(role==='defensive'||!!target&&checkMountArc({shooter:ship,target,arc:m.arc,sameHexPrevious:ship.sameHexPrevious?.[target.id]}).allowed&&unitLineOfSight({shooter:ship,target,units:[ship,...targets],blockingHexes:terrainBlockingHexes(detail.scenario)}).clear);};
@@ -99,7 +100,7 @@ function FullSlicerOrders({mount,weapon,ship,t,turn,enemies,units,shots,setShots
 }
 function ConventionalWeapons({ship,t,turn,detail,send,busy}){
  const hull=hullProfile(t.libraryId)||LIB;
- const enemies=[...detail.ships,...(detail.fighterFlights||[]),...(detail.shuttles||[]).filter(x=>x.status==='deployed')].filter(s=>s.owner_id!==ship.owner_id&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed&&(!isPulseCraft(s)||s.status==='deployed')),[targetId,setTargetId]=useState(''),target=enemies.find(x=>x.id===targetId)||enemies[0];
+ const enemies=[...detail.ships,...(detail.fighterFlights||[]),...(detail.shuttles||[]).filter(x=>x.status==='deployed')].filter(s=>s.owner_id!==ship.owner_id&&(!detail.scenario?.npcScenario||npcHostile(detail.scenario.npcScenario,ship.owner_id,s.owner_id))&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed&&(!isPulseCraft(s)||s.status==='deployed')),[targetId,setTargetId]=useState(''),target=enemies.find(x=>x.id===targetId)||enemies[0];
  const [cancelBallistics,setCancelBallistics]=useState([]),[vortexOrders,setVortexOrders]=useState({}),[bomb,setBomb]=useState({count:0,q:ship.q,r:ship.r}),[shots,setShots]=useState([]),[rates,setRates]=useState({}),[modes,setModes]=useState({}),e=effectiveCondition(t,turn);
  const modeFor=(m,w)=>t.advancedSystems?.sustained?.[m.id]?.active?'Sustained':modes[m.id]||w.modes[0];
  const rateOptions=(m,w)=>variableRate(w)?[...new Set(w.firingOptions.flatMap(o=>{const r=rateReadiness({weapon:w,history:t.weaponReadiness[m.id]?.[1],turn,order:{rateOfFireTurns:o.turns}});return r.ready?[r.turns]:[];}))].sort((a,b)=>a-b):[];

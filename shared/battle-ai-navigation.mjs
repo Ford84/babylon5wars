@@ -32,6 +32,27 @@ function choose(options,predicate,{allowOverthrust=false}={}){
 const asCommand=(choice,reason)=>({command:{type:'move',action:choice.action},reason});
 const fallback=(baseline,reason)=>({command:baseline,reason});
 
+// Choose only actions returned by the existing movement-option generator.
+// Compare the resulting compulsory straight movement against the waypoint;
+// do not turn a mission hex or allied ship into a synthetic combat target.
+export function npcNavigationChoice(observation,goal,options,baseline){
+ const ship=observation.ownShip,state=ship.private_state.trial.movement.state,map=MAP_PRESETS[observation.mapPreset]??MAP_PRESETS.standard;
+ const evaluate=(position,remaining,motionFacing,cost=0)=>{
+  const heading=movementHeading({...state,...position,motionFacing:motionFacing??state.motionFacing});
+  let end={q:position.q,r:position.r};
+  for(let n=0;n<remaining;n++){end=advanceHex(end,heading);if(!boardContains(map,end))return -Infinity;}
+  const distance=Math.max(0,hexDistance(end,goal)-goal.radius);
+  const error=distance?headingError(end,goal,position.facing):0;
+  const speed=Math.abs(position.speed??state.speed);
+  return -12*distance-error/30-speed*(distance?0.4:3)-cost*0.15;
+ };
+ const current=evaluate(ship,state.remaining,state.motionFacing);
+ const choices=options.flatMap(x=>x.choices.slice(0,1)).filter(x=>['speed','turn','slide','advance','pivot','half-phase'].includes(x.action.type)&&safe(x)).map(choice=>({choice,score:evaluate(choice.position,choice.remaining,choice.motionFacing,choice.cost)}))
+ .filter(x=>Number.isFinite(x.score)&&x.score>current+0.05)
+ .sort((a,b)=>b.score-a.score||a.choice.cost-b.choice.cost||JSON.stringify(a.choice.action).localeCompare(JSON.stringify(b.choice.action)));
+ return choices.length?asCommand(choices[0].choice,'npc-'+goal.type+'-waypoint'):fallback(baseline,'npc-'+goal.type+'-maintain-course');
+}
+
 export function aiNavigationCommand(observation,baseline,targetId){
  const ship=observation.ownShip,t=ship?.private_state?.trial,move=t?.movement;
  if(!move||move.turn!==observation.turn||ship.withdrawn)return fallback(baseline,'navigation-unavailable');
@@ -43,6 +64,7 @@ export function aiNavigationCommand(observation,baseline,targetId){
   const required=choose(options,a=>a.type==='extended-complete'||a.type==='extended-cancel',{allowOverthrust:true})[0];
   if(required)return asCommand(required,'navigation-complete-existing-turn');
  }
+ if(observation.missionGoal&&((state.history??[]).filter(a=>a.type!=='advance').length<AI_NAVIGATION.maxVoluntaryActions))return npcNavigationChoice(observation,observation.missionGoal,options,baseline);
  if(!target)return fallback(baseline,'navigation-no-visible-target');
  const voluntary=(state.history??[]).filter(a=>a.type!=='advance').length;
  if(voluntary>=AI_NAVIGATION.maxVoluntaryActions)return fallback(baseline,'navigation-action-budget');

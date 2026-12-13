@@ -1,3 +1,4 @@
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 // Compendium PDF p115 / Kitchen Sink 9.3 — optional offensive EW
 // redirection to an intervening enemy enormous unit after movement.
 import {lineOfSight} from './weapon-targeting.mjs';
@@ -13,11 +14,11 @@ export function enormousEWOptions(s,ownerId=null){
   if(a?.turn!==s.turn)return [];
   return Object.entries(a.offensive??{}).flatMap(([from,points])=>{
    if(!Number.isSafeInteger(points)||points<=0)return [];
-   const targets=units.filter(u=>key(u)===from&&u.owner_id!==ship.owner_id);
+   const targets=units.filter(u=>key(u)===from&&u.owner_id!==ship.owner_id&&npcAttackAllowed(s,ship.owner_id,u.owner_id));
    if(!targets.length)return [];
    const blockers=targets.map(t=>lineOfSight({shooter:ship,target:t,units}).blockedBy?.unitId);
    if(!blockers[0]||blockers.some(id=>id!==blockers[0]))return [];
-   const target=units.find(u=>u.id===blockers[0]&&u.owner_id!==ship.owner_id);
+   const target=units.find(u=>u.id===blockers[0]&&u.owner_id!==ship.owner_id&&npcAttackAllowed(s,ship.owner_id,u.owner_id));
    if(!target)return [];
    return [{shipId:ship.id,shipLabel:ship.label,ownerId:ship.owner_id,from,fromLabel:targets[0].label,to:target.id,toLabel:target.label,points}];
   });

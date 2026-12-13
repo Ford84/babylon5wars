@@ -47,3 +47,15 @@ test('destroyed hangar and unloaded craft cannot perform crash assaults',()=>{
  const {s,c,b}=landing();c.marineLoaded=false;assert.equal(crashOptions(s,'a').length,0);c.marineLoaded=true;
  b.private_state.trial.condition.damage.tracks.hangar.marked=VARLA_PRIDO.scs.systems.find(x=>x.id==='hangar').boxes;assert.equal(crashOptions(s,'a').length,0);
 });
+
+test('NPC diplomatic relations prevent voluntary boarding against non-hostile ships',()=>{
+ for(const relation of ['neutral','allied']){
+  const {s,c,b}=landing();
+  s.scenario={...s.scenario,npcScenario:{relationships:[{a:'a',b:'b',relation}]}};
+  assert.deepEqual(crashOptions(s,'a'),[]);
+  assert.throws(()=>commitCrash(s,'a',{type:'boarding-crash',craftId:c.id,targetId:b.id},()=>20),/Illegal crash landing/);
+  assert.equal(c.marineLoaded,true);
+ }
+ const {s}=landing();s.scenario={...s.scenario,npcScenario:{relationships:[{a:'a',b:'b',relation:'hostile'}]}};
+ assert.equal(crashOptions(s,'a').length,1);
+});

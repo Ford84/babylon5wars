@@ -1,3 +1,4 @@
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {shadowTelepathOptions} from './shadow-special-battle.mjs';
 import {meteorPendingView} from './terrain-meteor-strikes.mjs';
 import {movementOptions} from './movement-options.mjs';
@@ -93,7 +94,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
     command.commandSystemId=options[0]?.id??null;
    }
    const effective=effectiveCondition(chooseCommandSystem(hull,t,command.commandSystemId),s.turn);
-   if(isLightCombatVessel(hull)&&!effective.ewLock){const target=s.ships.find(x=>x.owner_id!==id&&live(x,s.turn));const available=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);if(target&&available>2)command.offensive[target.id]=Math.min(available-2,effective.offensiveLimited?Math.floor(available/2):available);}
+   if(isLightCombatVessel(hull)&&!effective.ewLock){const target=s.ships.find(x=>x.owner_id!==id&&npcAttackAllowed(s,id,x.owner_id)&&live(x,s.turn));const available=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);if(target&&available>2)command.offensive[target.id]=Math.min(available-2,effective.offensiveLimited?Math.floor(available/2):available);}
    if(effective.ewLock){
     const previous=fixedEWForUnits(effective.ewLock,attackShips(s));
     let remaining=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);

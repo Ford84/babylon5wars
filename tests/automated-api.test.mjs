@@ -564,3 +564,37 @@ test('four participants retain separate AI policies and private fleet orders',as
   assert.equal((await call('/games/'+gameId+'/battle-command','p1','POST',{expectedRevision:d.game.revision,command:{type:'continue-ai'}})).status,400);
  }finally{sqlite.close();}
 });
+
+test('NPC scenario start persists diplomacy, blocks allied and neutral EW, resolves mission and reports winner',async()=>{
+ const {get,send,call,gameId,sqlite}=await fixture({start:false,aiParticipant:'passive',additionalAI:[{name:'Neutral Convoy',opponentBehaviour:'passive'}]});
+ try{
+  let d=await get();const own=d.ships.find(s=>s.owner_id==='p1'),bots=d.members.filter(m=>m.role==='passive'),allied=bots.find(m=>m.display_name!=='Neutral Convoy'),neutral=bots.find(m=>m.display_name==='Neutral Convoy'),a=d.ships.find(s=>s.owner_id===allied.user_id),n=d.ships.find(s=>s.owner_id===neutral.user_id);
+  const npcScenario={agreed:true,relationships:[{a:'p1',b:allied.user_id,relation:'allied'},{a:'p1',b:neutral.user_id,relation:'neutral'}],objectives:[{id:'protect',ownerId:allied.user_id,type:'protect',shipId:own.id,untilTurn:1}],victoryMode:'objectives',turnLimit:2};
+  const start=cfg=>call('/games/'+gameId+'/start','p1','POST',{expectedRevision:d.game.revision,npcScenario:cfg});
+  assert.equal((await start({...npcScenario,agreed:false})).status,400);
+  const started=await start(npcScenario);assert.equal(started.status,200,JSON.stringify(started));
+  d=await get();assert.equal(d.game.status,'active');assert.equal(d.scenario.npcScenario.victoryMode,'objectives');assert.equal(d.npcObjectiveStatus[0].status,'pending');assert.equal(d.ships.find(s=>s.id===a.id).private_state,undefined);
+  for(const command of [{type:'power'},{type:'initiative'}]){const result=await send('p1',command);assert.equal(result.status,200,JSON.stringify(result));}
+  d=await get();assert.equal(d.game.phase_id,'ew_commit');
+  const revision=d.game.revision;
+  for(const target of [a,n]){const rejected=await send('p1',{type:'ew',offensive:{[target.id]:1}});assert.equal(rejected.status,400,JSON.stringify(rejected));assert.match(JSON.stringify(rejected.body),/hostile target/);assert.equal((await get()).game.revision,revision);}
+  for(const command of [{type:'ew',defensive:8},{type:'movement-done'},{type:'fire',fire:{shots:[]}}]){const result=await send('p1',command);assert.equal(result.status,200,JSON.stringify(result));}
+  d=await get();assert.equal(d.game.status,'finished');assert.equal(d.npcObjectiveStatus[0].status,'achieved');assert.deepEqual(d.npcOutcome.winners,[allied.user_id]);assert.equal(d.winner,allied.user_id);
+  const saved=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId).state_json);
+  assert.deepEqual(saved.npcObjectiveStatus,d.npcObjectiveStatus);assert.deepEqual(saved.npcOutcome,d.npcOutcome);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM events WHERE game_id=? AND event_type='npc_objective_resolved'").get(gameId).n,1);
+ }finally{sqlite.close();}
+});
+test('NPC scenario rejects deliberate allied ship fire through real commands',async()=>{
+ const {get,send,call,gameId,sqlite}=await fixture({start:false,aiParticipant:'passive'});
+ try{
+  const d=await get(),own=d.ships.find(x=>x.owner_id==='p1'),bot=d.members.find(m=>m.role==='passive'),ally=d.ships.find(x=>x.owner_id===bot.user_id);
+  const npcScenario={agreed:true,relationships:[{a:'p1',b:bot.user_id,relation:'allied'}],objectives:[{id:'protect',ownerId:bot.user_id,type:'protect',shipId:own.id,untilTurn:2}],victoryMode:'objectives',turnLimit:3};
+  const start=await call('/games/'+gameId+'/start','p1','POST',{expectedRevision:d.game.revision,npcScenario});assert.equal(start.status,200,JSON.stringify(start));
+  for(const command of [{type:'power'},{type:'initiative'},{type:'ew',defensive:8},{type:'move',action:{type:'speed',change:3,purchasedThrust:0,thrusters:{aft_port_thrust:3,aft_starboard_thrust:3}}},{type:'move',action:{type:'advance',hexes:3}},{type:'movement-done'}]){const result=await send('p1',command);assert.equal(result.status,200,JSON.stringify(result));}
+  const before=await get();assert.equal(before.game.phase_id,'fire_commit');
+  const result=await send('p1',{type:'fire',fire:{shots:[{shipId:own.id,targetId:ally.id,mountId:'plasma_forward',gun:1,chargeTurns:3,role:'offensive',order:1}]}});
+  assert.equal(result.status,400,JSON.stringify(result));assert.match(JSON.stringify(result.body),/hostile target/);assert.equal((await get()).game.revision,before.game.revision);
+  assert.equal((await send('p1',{type:'fire',fire:{shots:[]}})).status,200);
+ }finally{sqlite.close();}
+});
