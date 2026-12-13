@@ -50,6 +50,25 @@ jobs:
           name: universal-visual-size-audit
           path: ${{ runner.temp }}/visual-size-audit/
           if-no-files-found: error
+      - name: Produce Stage 3 installed-mechanics inventory
+        id: stage3_inventory
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^(scripts/stage3-installed-mechanics\.mjs|docs/stage3-source-index\.json)$'; then
+            mkdir -p "$RUNNER_TEMP/stage3-inventory"
+            node scripts/stage3-installed-mechanics.mjs > "$RUNNER_TEMP/stage3-inventory/installed-mechanics.json"
+            node scripts/stage3-installed-mechanics.mjs --summary > "$RUNNER_TEMP/stage3-inventory/summary.json"
+            git rev-parse HEAD > "$RUNNER_TEMP/stage3-inventory/revision.txt"
+            echo "generated=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.stage3_inventory.outputs.generated == 'true'
+        with:
+          name: stage3-installed-mechanics
+          path: ${{ runner.temp }}/stage3-inventory/
+          if-no-files-found: error
       - name: Verify historical SCS typography in Chromium
         if: github.event_name == 'pull_request'
         env:
