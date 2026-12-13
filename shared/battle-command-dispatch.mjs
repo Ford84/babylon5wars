@@ -117,7 +117,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  }
  const ship=s.operations&&s.phase==='movement'&&!['shuttle','fighter-flight'].includes(currentMover(s)?.kind)?currentMover(s):command.shipId?available.find(x=>x.id===command.shipId):available.find(x=>!s.unitPhaseLocks?.[x.id])||available[0];
  if(command.shipId&&(!ship||ship.owner_id!==playerId))fail('Choose your own active ship');
- if(!ship&&scenarioAutonomousOwners(s).includes(playerId)&&s.phase==='fire_resolution'&&['defence','combat-roll','combat-ok','combat-choice','damage-choice','ballistic-choice'].includes(command.type)){
+ if(!ship&&scenarioAutonomousOwners(s).includes(playerId)&&s.phase==='fire_resolution'&&['defence','damage-choice','ballistic-choice'].includes(command.type)){
   if(!handleCombat(s,playerId,command,die,{ship:null,t:null,e:null,lock:()=>fail('No surviving ship')},context))fail('Action unavailable');settleAutomaticActions(s,die);return s;
  }
  if(!ship)fail('No surviving ship');

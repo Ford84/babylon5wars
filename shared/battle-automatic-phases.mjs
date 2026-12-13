@@ -13,6 +13,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
  for(let step=0;step<12&&s.status==='active'&&!s.dimensionalClosureReady&&!s.dimensionalTurnReady;step++){
   if(privatePhaseActor(s)||s.carrierEscape||s.ballisticPending||s.energyMinePending||s.pulsarPending||s.collisionPending||s.grapplePending||s.podPending||s.boardingPending)break;
   refreshPods(s);refreshGrapples(s);if(s.shadowTelepaths)refreshShadowTelepathy(s);
+  if(s.shadowAutonomousDeployment&&!s.combatStarted&&members(s).length<2&&checkVictory(s))break;
   const phase=s.phase;let changed=false;
   // Ship-only phases must not require orders from owners without operational ships.
   if(s.operations&&(['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)||s.shadowAutonomousDeployment&&phase==='fire_commit')){
