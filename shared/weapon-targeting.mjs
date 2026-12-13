@@ -5,7 +5,7 @@ import {phaseDefenceModifier,phaseRestrictions} from './shadow-phasing.mjs';
 import {hasShadowLayout,hasIntegratedPilot} from './shadow-stage1.mjs';
 import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
-import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster} from './starbase-rules.mjs';
+import {baseSystemInSection,isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster} from './starbase-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
@@ -150,7 +150,7 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
  }
  const facing=baseBearingSections(h,bearing.relative),options=facing.flatMap(section=>[
   {section,systemId:null,hitModifier:-8},
-  ...h.scs.systems.filter(s=>s.section===section&&s.kind!=='structure'&&(section!=='primary'||basePrimaryWeaponInArc(h,bearing.relative,s.id))&&alive(s)).map(s=>({section,systemId:s.id,hitModifier:-16}))
+  ...h.scs.systems.filter(s=>baseSystemInSection(h,s,section)&&s.kind!=='structure'&&(section!=='primary'||basePrimaryWeaponInArc(h,bearing.relative,s.id))&&alive(s)).map(s=>({section,systemId:s.id,hitModifier:-16}))
  ]);
  if(!facing.includes('primary'))options.push(...h.scs.systems.filter(s=>alive(s)&&basePrimaryWeaponInArc(h,bearing.relative,s.id)).map(s=>({section:'primary',systemId:s.id,hitModifier:-16})));
  return options;

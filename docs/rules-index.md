@@ -520,3 +520,6 @@ Second Edition Rules Compendium PDF p243. Sample occupied cloud hexes at turn st
 
 ### Shadow Stage 13 — fighter telepaths and exceptional Ancient rules
 2E Compendium PDF pp240–241: telepaths in fighters, direct cockpit/navigator arcs, psychic attack and exhaustion. WotA printed p56: Primordial individual Assault Fighter purchase; p36 Mindrider telepathy; p45 Triad off-board telepathy; p57 native Shadow immunity exceptions. Existing ordinary scenario route remains restricted; source-specific Ancient primitives are staged pending those factions, with no invented Lorien stats. See `tests/shadow-stage13-corrections.test.mjs` and `docs/shadow-special-scenarios.md`.
+
+### Centauri Phase 9G — Worthus shared sections
+Original Worthus WCR V2 p1 note, Compendium PDF pp115–117, Kitchen Sink §§9.4.4–9.4.8. Exact-source membership and polygon validation, shared normal and called hits, section-loss and selected-section overflow, integral symmetric reactor network with isolated-local supply, automatic shedding and polygon SCS markers. The 13/13/13/13/26 nominal reactor allocation and post-isolation shared supply and overflow convention are implementation interpretations (see docs/centauri-phase9g.md), not separately printed WCR ratings. Canonical importer and focused local tests passed; candidate review and integrated CI pending.

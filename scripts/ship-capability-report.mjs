@@ -5,6 +5,7 @@ import {isShadowDestroyerSource,reviewedShadowDestroyerProfile} from '../shared/
 import {isShadowPatrolSource,reviewedShadowPatrolProfile} from '../shared/shadow-patrol-profile.mjs';
 import {newSpecialistDamage} from '../shared/specialist-combat-state.mjs';
 import {reviewedPlanetKillerProfile,planetKillerSpecialMount} from '../shared/planet-killer-source-layout.mjs';
+import {isWorthusSource,WORTHUS_POWER_POLICY} from '../shared/worthus-layout.mjs';
 import {isStarbase,validateStarbaseLayout,baseHasUnallocatedPrintedShortage} from '../shared/starbase-rules.mjs';
 import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {compatibleInterceptorGeneration} from '../shared/interceptor-rules.mjs';
@@ -104,6 +105,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(hasFirstOneCapability(h,'advancedSensors'))check('ew','firstOne.capabilities.advancedSensors',true,'Shared advanced sensor targeting and EW resolution is available; source review remains required');
  if(hasFirstOneCapability(h,'selfRepair'))check('repair','firstOne.capabilities.selfRepair',ofKind('self-repair').length>0,'Self-repair capability requires at least one printed self-repair system');
  if(base)safe('hull','baseLayout',()=>validateStarbaseLayout(h));
+ if(isWorthusSource(h)&&h.sourceMechanics?.find(m=>m.id==='worthus-shared-sections')?.printedData?.implementationPowerPolicy!==WORTHUS_POWER_POLICY)unsupported('power','baseNetwork','Worthus needs explicit documented symmetric shared-reactor implementation policy');
  if(baseHasUnallocatedPrintedShortage(h))unsupported('power','baseNetwork','Printed global power shortage needs source-backed section supply or adjudicated isolation rules');
  if(!classes.has(h.class)&&!(base&&h.class==='enormous')&&!(h.class==='enormous'&&(reviewedMobileEnormousHull(h)||outpost)))unsupported('hull','class','Hull class does not have an explicitly reviewed ship import path');
  check('movement','engineEfficiency',shadow?h.engineEfficiency===null:integer(h.engineEfficiency?.power,1)&&integer(h.engineEfficiency?.thrust,1),'Positive printed power/thrust ratio required');

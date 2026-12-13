@@ -1,0 +1,44 @@
+{
+  "fonts": {
+    "Engravers Gothic BT": {
+      "nodes": 29,
+      "postscriptNames": [
+        "EngraversGothicBT-Regular"
+      ]
+    },
+    "Badloc ICG": {
+      "nodes": 2,
+      "postscriptNames": [
+        "BadlocICG"
+      ]
+    },
+    "City": {
+      "nodes": 154,
+      "postscriptNames": [
+        "CityMedium"
+      ]
+    },
+    "Omni Black": {
+      "nodes": 49,
+      "postscriptNames": [
+        "OmniBlack"
+      ]
+    },
+    "City Medium Italic": {
+      "nodes": 7,
+      "postscriptNames": [
+        "CityMediumItalic"
+      ]
+    }
+  },
+  "live": {
+    "activeCells": 786,
+    "edgeSamples": 9432,
+    "missingEdgeSamples": 0
+  },
+  "static": {
+    "activeCells": 786,
+    "edgeSamples": 9432,
+    "missingEdgeSamples": 0
+  }
+}

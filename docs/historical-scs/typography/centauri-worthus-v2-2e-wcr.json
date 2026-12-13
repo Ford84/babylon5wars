@@ -1,0 +1,48 @@
+{
+  "sourceSha256": "052dabfa284e97a0bb05dd2223101162da8f09fe8175e5a037ac90534c4f060c",
+  "sourceReview": "Second comparison of exact original Worthus WCR Version 2: 2E/WCR p1 with printed year 2001, 2000 CP, 600 ramming, defence 21, five physical reactor sections, 34 ten-point megaboxes, two sensor 8 arrays (4 power each), two C&C, four cargo 25 tracks (transfer 3), four 6-fighter bays and four ordinary shuttles. All 28 numbered mount associations and printed arcs/cards, armour and hit charts checked against original vectors and source note. Each angled system belongs to both adjacent sections and is lost only if both are lost. All 786 physical hull/shuttle cells including 72 rotated polygons aligned in both 1224x1584 Chromium artwork renders (9432 edge samples each; zero missing), five actual custom faces confirmed and both renders visually inspected. Compendium PDF pp115\u2013117 and Kitchen Sink \u00a79.4: stationary, pooled and isolated reactors, weighted structure. Implementation convention, not printed source: symmetric zero-surplus normal load yields 13 power per side and 26 primary; a shared consumer may receive its integer demand from either adjoining live reactor network without forwarding power across isolated boundaries, overkill follows selected facing chart. Candidate review only; convention disclosed before merge.",
+  "requiredFonts": [
+    {
+      "family": "Engravers Gothic BT",
+      "role": "original printed Engravers Gothic BT text",
+      "samples": [
+        "8"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "original printed Badloc ICG text",
+      "samples": [
+        "Centauri Worthus Starbase"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "original printed City text",
+      "samples": [
+        "SECTION"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "original printed Omni Black text",
+      "samples": [
+        "FORWARD"
+      ]
+    },
+    {
+      "family": "City Medium Italic",
+      "role": "original printed City Medium Italic text",
+      "samples": [
+        "Note:"
+      ]
+    }
+  ],
+  "artwork": {
+    "liveSha256": "a875b9244c54c7872c97439477a799a2364413ccc499bdca4c6e5139101a1015",
+    "schematicSha256": "cb573e6ae29b2f0d19d9160f4d97b6343f1e59c7b6c2c6b2d867e8f91e974b06"
+  },
+  "standaloneBrowserStatus": "passed-and-visually-reviewed",
+  "registeredGameBrowserStatus": "pending-consolidated-merge-gate",
+  "typographyVerified": true
+}
