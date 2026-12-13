@@ -1,0 +1,2349 @@
+[
+  {
+    "archive": "centauri_official.zip",
+    "sha256": "403bc5ec688a0a2ca176e804d791f4add0c1adfa0eb04e2563a85177285885d8",
+    "pdfs": [
+      {
+        "file": "centauri_official.zip:Raiders-2/Centauri Light Transport.pdf",
+        "sha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Raiders-2/Centauri Privateer Lessara Carrier.pdf",
+        "sha256": "68ac27f77611a60088d4cce211af26821394988e9cc5a1daacce90117f09a68c",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Raiders-2/Centauri Privateer Mogortha frigate.pdf",
+        "sha256": "9dd46ee3d58f12e5d3313742847aeb939abc7c4d1e40dfe6da0828c0a2f2538c",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Raiders-2/Centauri Privateer alzara destroyer.pdf",
+        "sha256": "1912b4d88e46b7db84d4f2542ce6358686c9210d84abbed728371c717ab2128f",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Raiders-2/Centauri civilian freighter.pdf",
+        "sha256": "13336d5b35cd3c45a64d5a8ae86be8f1ed1c51e98f2ea970ec146d3bcd21aa33",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Raiders-2/centauri javelin fast courier.pdf",
+        "sha256": "abcd6b3727d6d7564cd21a38705f771b9bcb4a36988d9cd2cf08a76bab06b9b7",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri altarian destroyer.pdf",
+        "sha256": "6d27fb59daa6e5004b0b2f2cc48bd3c95b8d7a6f44ee71b563dd5be9b6e48854",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri altarian magnus destroyer.pdf",
+        "sha256": "69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri amar fast carrier.pdf",
+        "sha256": "e3a0e32cf5649cc46d5401c4067a364759df4612e57126ed2736a05aeaacdc1b",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri balvarin carrier.pdf",
+        "sha256": "0b808b8ed9beefffca04129dd8fd6a665da1e84c8c7c28f8d47f507d760c23b0",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri balvarix strike carrier.pdf",
+        "sha256": "913cc522068749d3de103bb3407baa40b2a952d3d6b58eb8e1b81443dc50625d",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri centurion attack cruiser.pdf",
+        "sha256": "3aae5b04e5d1ac998306cb200aa033c154a45d8064c4b46ac89f8bbe9d93f783",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri covran scout.pdf",
+        "sha256": "16164d2d1c02a49d838c958d134ee172a5e3e4922214e2bb86893994b6421311",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri dargan strike cruiser.pdf",
+        "sha256": "e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri darkner fast attack frigate.pdf",
+        "sha256": "0ea28e38cf72824a506e71b7e4f5467b4ff79db2f00a32a817fb5adb3084ed47",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri darmoti escort warship.pdf",
+        "sha256": "307c43658db9f2c5aa266c8356b52d824840970ac51f56475d97717e42c3c511",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri decurion assault cruiser.pdf",
+        "sha256": "ccb96841df9ea585abb4b17b8656792f772efd5579e8a34c46f581e71ed58a25",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri demos heavy warship.pdf",
+        "sha256": "adff4d1974ce53aeb2565bc83eea33c81539e80c349fb84d88d3f8e2af7c4fd2",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri elutarian destroyer.pdf",
+        "sha256": "fb9c1677c85a56c380797b48b75b884bb1bc62316ddf0020d97251077ce6dadd",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri emperors transport.pdf",
+        "sha256": "6fff24f696937111eae377deec3625b0e7ca5aad5b2e2f0a00717b5f4c07ed73",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri haven patrol boat.pdf",
+        "sha256": "83961b3d26e09aa8a6e48aaa8494fc2e91521c3abd70d4d700dc6e8020c89d3e",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri kendari upgraded.pdf",
+        "sha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri kraken starbase.pdf",
+        "sha256": "0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri kutai gunship.pdf",
+        "sha256": "9fad3af99e4e1f28ebad4ebddd50c5b6a8899cd097585cbe343668bffc3507d8",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri lias supply ship.pdf",
+        "sha256": "8b35333c0a30145fd6e3feaeee54d555109400e3e31391d588a2b43af0c33ff0",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri marcanos civilian base.pdf",
+        "sha256": "6a449d0d1f1d159ef255e035f9a13eee8dce87bb829ad81c83dfdd0cb8e3a548",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri maximus defense frigate.pdf",
+        "sha256": "d9a3166864a71a280c8d0f21e1c3996869f440da960bd05e1ce21e343c59169a",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri mograth frigate.pdf",
+        "sha256": "432e42bdf68fe67a2e245842670a647fb27f8fecedfb50bcfc72cecff1c73ba8",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri mogratti battle frigate.pdf",
+        "sha256": "7d2e2be7b38eeb000d2de9248acef416f6daf8bd1f15889fd7513bc2f217e451",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri octurion battleship.pdf",
+        "sha256": "c98d44be090c5a7ce6a48dd1bda4be1091797c854bfa6891bfa0b0c903892287",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri phalanx osat.pdf",
+        "sha256": "1702cecd85ecbab5c8c6bca68f0bbdc67baaf97b72d56651c16acf035d6dbf32",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri primus battlecruiser.pdf",
+        "sha256": "8cd2c51fa15cd652a2b625a97c8f8c4773810d28be422dc248bdf9a2abe2c9bc",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri razarik torpedo fighter.pdf",
+        "sha256": "54e91466d02d702c4e794bf430790d532850a8ab28500eb6b86c1d892a02634c",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri razik light fighter.pdf",
+        "sha256": "050b555cdd9f5cdf462334606f86181bdc659aec2dc73ccf07d01d2bcdfd5ac5",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri rutarian strike fighter.pdf",
+        "sha256": "1387862e33af3fc73afb9c4cc378cb5fd9b0425ae7cd0fa7cbbdf3109fe11c17",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri secundus war cruiser.pdf",
+        "sha256": "50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri sentri medium fighters.pdf",
+        "sha256": "fcaadbe0f554ab0f048af8ef4706094f978fc38bf972e5a171214f1ea13e9df7",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri sitara strike fighters.pdf",
+        "sha256": "918aad27ae05a9064f173db9d004d832ef2edac257d75b4e2318f576dae15a67",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri sulust escort destroyer.pdf",
+        "sha256": "54e018cd671457d7e4d50c9a9d34e2947b1a75459d46f2466600316bfb5914f8",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri vasachi close escort.pdf",
+        "sha256": "59ff7cd785d3b603e99bce7ebaf6a0b1918465fa959193454cc36cf2204d1a1e",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri vorchan warship.pdf",
+        "sha256": "04d59dec44a446771c50aa5e617d90652ff96e758b7b4617c5e05d68a1e76af9",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Ships of the Fleet/centauri vorchar warscout.pdf",
+        "sha256": "be22e5eed91450be9d4479997d158b0a45a4434810e2d8247cdd765788a054c0",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Showdowns-5/centauri accelerator primus.pdf",
+        "sha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Showdowns-5/centauri centaurum upgraded.pdf",
+        "sha256": "9c9c548e623910972d0f67e03016c118a3f6ed69f3dd6d459fe51f3d351f3b16",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Showdowns-5/centauri optine (upgraded).pdf",
+        "sha256": "2515fdc70a5eb025c8267ea0d18be15e71e44e1e6ad58a064718c25d700dc419",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Showdowns-5/centauri plasma kutai gunship.pdf",
+        "sha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Showdowns-5/centauri seltat minesweeper.pdf",
+        "sha256": "02cdcce36f794a94ebc9cf4ec091dbba9ec561e18bd8455cc25528d6ddfc7f75",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Showdowns-5/centauri talvan upgraded.pdf",
+        "sha256": "af21659b6840007c25731af11310ffb1c85b63fc47322a3745a532672fa762f7",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Showdowns-8/centauri armus - capit freighter.pdf",
+        "sha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Showdowns-8/centauri garut survey ship.pdf",
+        "sha256": "1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Showdowns-8/centauri virlisi logistics ship.pdf",
+        "sha256": "e6624ed833315db1e65d15e81c8208942528808f1b835bf14b240b981647a18d",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-4/centauri altaron destroyer.pdf",
+        "sha256": "5c709cfd693d2166f0638ff4adc5f6d1172339ecb7a48636809cd9ab585dd7cb",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-4/centauri lupa attack boats.pdf",
+        "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-4/centauri primus maximus command cruiser.pdf",
+        "sha256": "e45aa5558f03e22d02acc54e8c860ef296d912d91e5fa23d13b695c936246fac",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri asturias carrier.pdf",
+        "sha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri aurillia cruiser.pdf",
+        "sha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri balsavor gunship.pdf",
+        "sha256": "02fa03aa47b380a0a354584f700076db38fa296976920f76f9083cb9be548c47",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri equata intruder.pdf",
+        "sha256": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri falassa escort carrier.pdf",
+        "sha256": "f5ba4dc0768d1b78552eff2a0a083fedd005994f6dd94e04611bd81a36676645",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri phalan-i hvy interceptor.pdf",
+        "sha256": "c1678606c3eac53d71748b8b9fb287e526a1e4afc66b1efd7ef0c05450f920a2",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri privateer cestus attack ship.pdf",
+        "sha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri privateer dux jump cruiser.pdf",
+        "sha256": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri privateer liuli destroyer.pdf",
+        "sha256": "15368a00d0fb45ddb2f1da3c4ee8f1156df3c894f583feb30a7cdf71973e830c",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri privateer pillum command ship.pdf",
+        "sha256": "ba804cce8be7fda511a3c7d330268a48d7f4745eea5672e4f248bb1b7993c696",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri soladon escort cruiser.pdf",
+        "sha256": "d568a9bce910ed5e96839045c6b9da21723c3755e76ce71ab4863a955b234589",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri taras strike destroyer.pdf",
+        "sha256": "d71a3fa98575fe2f9f96695e3709c217c002b0005596b0741ad4327b09bccaf1",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri varilon close escort.pdf",
+        "sha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Variants-6/centauri ventrus lt cruiser.pdf",
+        "sha256": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri astur assault ship.pdf",
+        "sha256": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri balcirax attack destroyer.pdf",
+        "sha256": "9a37fe15bc29bbe39d05f0cb4baee21ae62a376d929fda9588a5eff3c3524ea3",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri balciron destroyer.pdf",
+        "sha256": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri celerian warcruiser.pdf",
+        "sha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri centaurum battleship.pdf",
+        "sha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri daverous civilian base.pdf",
+        "sha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri falenna garrison ship.pdf",
+        "sha256": "5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri glaive light fighter.pdf",
+        "sha256": "46b40116adc62bff7430e65118b2f30cecba38337e32722b62282b79bb5d00ab",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri jenas attack frigate.pdf",
+        "sha256": "e985c41e2722109fe9fd93bb55e9c9a3604b5d4badd911d91bb505cc57ad68bd",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri kasta support carrier.pdf",
+        "sha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri kendari fleet scout.pdf",
+        "sha256": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri leevan mine sweeper.pdf",
+        "sha256": "df6fedc0612ebb5e8ad59b55c4e01da2bcd152af5e24d6a7f09008e161e2c0ce",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri legion orbital satellites.pdf",
+        "sha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri nalor armored cruiser.pdf",
+        "sha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri navask escort destroyer.pdf",
+        "sha256": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri optine battlecruiser.pdf",
+        "sha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri orto troop transport.pdf",
+        "sha256": "aa187ca0131b53bf1d2f077d592eef61cc88b462f0856429d61714b6c032b62f",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri phalan assault fighter.pdf",
+        "sha256": "ad6e2a151afa2c23d88ed4b661b06c21af6142f2490503b543d098578924e963",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri phalan-m missile fighter.pdf",
+        "sha256": "be8091d681534451462791a86a9766f84aa75ca9ec285d2c799df8bfe0b61715",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri sakar carrier.pdf",
+        "sha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri strela light jump ship.pdf",
+        "sha256": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri tacit police cruiser.pdf",
+        "sha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri talvan attack cruiser.pdf",
+        "sha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri tatros escort frigate.pdf",
+        "sha256": "dfea2711b9a7d8d4750f117f119662f84253f0ca327c9f480edf1cacf43a6f0a",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri tavor siege vessel.pdf",
+        "sha256": "123330705b271b7f8ca47794e94e58fd1e2dd21b1cddb5ad9bb234718a924040",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri valtor strike cruiser.pdf",
+        "sha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+        "pages": 1
+      },
+      {
+        "file": "centauri_official.zip:Wars of the Centauri Republic/centauri worthus starbase.pdf",
+        "sha256": "052dabfa284e97a0bb05dd2223101162da8f09fe8175e5a037ac90534c4f060c",
+        "pages": 1
+      }
+    ]
+  },
+  {
+    "archive": "minbari.zip",
+    "sha256": "0e24df3fd50cd2e67de9c5bcf668d3fbe3906f985581cf5ef4543c7d03706397",
+    "pdfs": [
+      {
+        "file": "minbari.zip:Minbari/Babcom/Archangel - enfalli.pdf",
+        "sha256": "1dfc900f381a333c116a3ad1bc655e21291b3c8ec997a71a9bd10f55a888b43f",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Babcom/Eranni.pdf",
+        "sha256": "41d9f5c68e76a8dfb9424d450f2d1e3a1440d0d668b500997e3e542fd1bef4f3",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Babcom/Liandra.pdf",
+        "sha256": "8c1e2cc9fed2cfe97b89d81c0dd1fbb54afc4a53fe1e05109e5ceb6ff946a944",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Babcom/Minbari_Drala_Fi_Dreadnought.pdf",
+        "sha256": "67452f4432994a3a0d12a1a19c6ca24258c8b99478ac21682d8203f4dd197433",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Babcom/Shahinta Frigate.pdf",
+        "sha256": "6f9f41c613d4b5d95662d35ddd6919a73122ef0f9e5ac5c86ae4ffb1c2641134",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Babcom/Sharlin War Cruiser Prototype.pdf",
+        "sha256": "51f1f78900eeddfa1cf826006f749a4124909294294da2523566c6348434e7cc",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Babcom/Sharoon War Cruiser.pdf",
+        "sha256": "cdde577ac446c486f632ebe46c33baf1da69b0aba13d9e56aee4709baf200370",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Babcom/liandra1.pdf",
+        "sha256": "039f2ca8ca39c4a4da7efc365a68dae551058e7ed5bfc63a0c519077a97304d2",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Babcom/sharan.pdf",
+        "sha256": "c6d45a13575299317adc6c34778264b67a8c0d421d6155a5fc8935c5c0531593",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Gen. Lefcourt's Shipyard/minbari_hangar.pdf",
+        "sha256": "1afa33defdf88a6415a40957e4703044c4ac844df1e7e6d9e3842643263adbab",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Gen. Lefcourt's Shipyard/minbari_hcv.pdf",
+        "sha256": "7ee3932594e7df5dfb7b9d8dfd53eeb97e12e9b177a9cc4ca7d1a579d72f7398",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Gen. Lefcourt's Shipyard/minbari_hvy.pdf",
+        "sha256": "256bb8593c72478848a306cc6ea38b1c466939ec0398e071525db163bd82af31",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Gen. Lefcourt's Shipyard/minbari_mcv.pdf",
+        "sha256": "752c051b15509e50ac54623fedecbbd7bd79f0fc8464be0ceb075439b77b6912",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Gen. Lefcourt's Shipyard/minbari_production.pdf",
+        "sha256": "1f3311dd0c97a3daa05479f76283213397f0a88b1cd6433f2dff0cb17b829516",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Gen. Lefcourt's Shipyard/minbari_sb.pdf",
+        "sha256": "fed5d3c61d38c6647f7f16d72c9d07285ed898440fc0e55880e83377ff23c48c",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Gen. Lefcourt's Shipyard/nergell_mod.pdf",
+        "sha256": "f293b9ad1047b28f39832ac1f27566b1ee22294533c1aa48341338977e63b227",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Gen. Lefcourt's Shipyard/tarath_minesweeper.pdf",
+        "sha256": "304b05505400228a81495c09183161510a73c09c524ae314307b55ef2eddd0da",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Gen. Lefcourt's Shipyard/toravi_patrol.pdf",
+        "sha256": "4e5a7e13c4ffcc12282783fe0573feeff1ee69e2eebeeee983d2927c97f3514a",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Gen. Lefcourt's Shipyard/toron_assault.pdf",
+        "sha256": "bd80d701355ade5c6328e9fc59924fa4e9658e311b096cd1361f7b8ad5aab816",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Graves and Cook/Bstar.pdf",
+        "sha256": "75f7aaf7951889c4a80fafa7c7b5b52cf93c5a9a8b375ae8e0f6ef7b93f444fa",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/Minbarisharn.pdf",
+        "sha256": "f80f1a99eba29ccdbcd102d28fad9f055d1020fc5092211b08c8805786cff865",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/Starfireattacker.pdf",
+        "sha256": "1883c2f6f012afbf69009b69748d12a5430d4d22d9bde203b05f5fcda0ceec58",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/VararTals.pdf",
+        "sha256": "8701401dbb0ae9989e46ad42e25d0cf133a356558572e98dd4eb86f03ccf6305",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/ahleoth.pdf",
+        "sha256": "b2c303b3fb0d4598a26224f4e7e9478e7822cf2504aff3b7a3ec58a4c793a3bb",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/atkasal.pdf",
+        "sha256": "5517b3da6198c5e297f6d187ab2cd2c5cd30dbec3aefc2cf239da1ba4984b630",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/bluestar.pdf",
+        "sha256": "b151e4e6a5ab806ccceb76fd2ab3850f5ca7cf4d8018779c5f55a9a568902f38",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/darshaa.pdf",
+        "sha256": "5759a95da7368343c759e21f56bedd944c73dc7dce6e6d08503997dbf5d2581e",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/delaros.pdf",
+        "sha256": "30884799382c9cbac7ff38b40b6cb675ed1badf82c18d86c8f5c03d251a0e9ff",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/denshaa.pdf",
+        "sha256": "abf95c83d3e37936743b870bde8aeda5230d90c506f4a6da04eb2d2e2585fc89",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/elosavaras.pdf",
+        "sha256": "4bb01f5f1df16d83b99e415fc57d941104791d4fff0aea731fcec7ea2ad8d765",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/emtharla.pdf",
+        "sha256": "9729d1e3dc67c3b681b5dd63f31af518f289189f1cd24c05de5ad6d9508ddcad",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/enarlla.pdf",
+        "sha256": "9e4c34b947fdd7fcb30286d8f912815543dd4cb6e028cc25d587e5d733e3dfc3",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/enesh.pdf",
+        "sha256": "ebd5f75b1a9daeb67a588e38c50efe3e70f3baac5e8bc923fbd7c92de379ba0f",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/enlisha.pdf",
+        "sha256": "49784987e337e9198f7d78178bdfbb428438c50f295512e86c30c8afa2926b5b",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/graendial.pdf",
+        "sha256": "77f56e5cf9578ecbbe3fdb261d5d4451a014e42b87e52c1ce4995f9fc1a0f35d",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/grardals.pdf",
+        "sha256": "7f5067fcc640f3a6976b543e2400d7069027289c34e8a6723d2b30139249b418",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/lannar.pdf",
+        "sha256": "949bc3c56e976bd67b20bbc78390656d62285d0ae69d7bd5a00370742884c338",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/lennon.pdf",
+        "sha256": "fd772b8ffc110b5a5f9da7265d1bf362680ad174e5616565d490123901eae6c1",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/leshodist.pdf",
+        "sha256": "b5680163ea14782e1d51770e08113dcfe1c9dad4c70255da25c4f2a29a07cf50",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/liandra.pdf",
+        "sha256": "981f2562dd3a81304d311b2488cec3897ed8fe9f508e17878ac83ff2c89d61a8",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/lisika.pdf",
+        "sha256": "82a9c5ee13621d57a31e3eefc2eacdee095082725f651578c1f15496527de13a",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/lornier.pdf",
+        "sha256": "1b85b66bdd171e9e3c3448b3a25f3aec23c5ecae8259e20dde390479a5403cdb",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/losath.pdf",
+        "sha256": "f162cbcb0e874ffa214fbb53f9ec08b400145c64a45c28cf68d554f7a372a318",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/naceran.pdf",
+        "sha256": "013c582f81b6aa1f7df00de8ca0fcc4b980ff3b11b43c35cef0da3fdc5ecff1b",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/niaron.pdf",
+        "sha256": "48ae750c0f38685ecff59d5b2a09cfc0572b1d1272e4622df98be86f76620109",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/nilzha.pdf",
+        "sha256": "1e007d168a4469ea91791523bc1d44cd79d9a521a54a73eb443e37341b2ed5e5",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/ninitan.pdf",
+        "sha256": "11c24781823601c3bbbb47dc852e524f19f3fc51c58ffaf13e0bbda06d795a0b",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/nishta.pdf",
+        "sha256": "34ed65f5f818555f2006aeaf09c077b7cbb2d50b75c940f149fa48265368836b",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/odassi.pdf",
+        "sha256": "3792d182d24843a523c6733b7bcec175ad1041929eba2dc9f0defa994a073754",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/raolis.pdf",
+        "sha256": "b8199fe861f67454e4d174c6c38f41ea975616c097ed9199b5cce44622c9a013",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/rathsona.pdf",
+        "sha256": "a0f8a63ad24c458de02d352f4cce7bc5feb4dae8a8c72022be88d12cf223b2ae",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/scoutflyer.pdf",
+        "sha256": "644ddc23ccf278fa83d75e7c1fcdbc77bbfd739c2457e26f4bdd927eac234e5a",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/seki.pdf",
+        "sha256": "bafa491d460e8e790ddf08cd693ff6f1926ea9e30a5fc546e13eb8b87e722b06",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/shafar.pdf",
+        "sha256": "8402197397ed83a83f2734361f7f45000605c7e3af9fc9c17257a46eff2d5ac3",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/shanhara.pdf",
+        "sha256": "e2b244d3f85ba6459338ef5541d52f7b17d8ffe5b77be7a9fd77107f0e42795f",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/sharan.pdf",
+        "sha256": "8a047870a37ef695777edce6aba19bca860ca9df56c4fe81911cdc14b2cf347c",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/shavtarla.pdf",
+        "sha256": "d1ec275807e4fd3903f6c161a72fefbdb53456184b69c9a919e640041843574d",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/shiva.pdf",
+        "sha256": "43490a69f7f96586030705e930f8c9d89a2473cca84b94633ec6266145fd74dc",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/sholafi.pdf",
+        "sha256": "9cb77425301f01de7a22694f701d0fb28e17c038ef4b27fdd3e5075970c1526a",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/silzha.pdf",
+        "sha256": "7f1fee576f5616a6655040ba2301982df9fb8bbede5be42b46047fbf6e28e6db",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/skannet.pdf",
+        "sha256": "2b3d26a98b9d1631d6dbe5ff4bd60186bb9ab21284b814a598b4ede717c12a14",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/skiggum.pdf",
+        "sha256": "8124bacbc1466f88ae01ff0dea2afc0c7663323e4ca416663d5760024d1ca9ca",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/socartia.pdf",
+        "sha256": "5bb939447ef0d3ceaa1f7e6abca267edc79d39ae4de9cbbcb62a5d48a52a7908",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/solando.pdf",
+        "sha256": "8f4b18a2466e5b3b8109c298eacb5bd6cf5030ddca3a1b3d36f8b9b4c9af8d9f",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/solhara.pdf",
+        "sha256": "3837f710dd64d9c19767cb72b55c10016b4800d1d6ccee9b91a737f0ab9ce860",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/starkiller.pdf",
+        "sha256": "9f4db73a5d132067483b9b13ca510e1789de1309d890a350aa5dc056013fcac3",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/starkiller2.pdf",
+        "sha256": "792d06d9e3996259d4f1061793c0759fd8cff4101d5eeb43c92b9d85f47bfe30",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/suratol.pdf",
+        "sha256": "3f8f7b1e71eade2ca86c9189f5ebd8ba7bbf5ec7ed8b6ebef4dfeeebf28879af",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/tanisfi.pdf",
+        "sha256": "36af5a74d2384de27122b76acff429ce0d782555c20a0a8363476c76c5e52d06",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/tanogan.pdf",
+        "sha256": "1a5157de9fc86b4c792946d109b99ece7cd11b57c8f497b585a229a49eb857eb",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/tinarlshi.pdf",
+        "sha256": "afb93102c7afebe4a1f1a443b895e017052b9c4a7a1a1c9e2090dcf13a7ea7f0",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/tokra.pdf",
+        "sha256": "4f0b6417219e027309643e25f6ffc4a7a0f038e30d75706945f7fe1921aba6d6",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/torgani.pdf",
+        "sha256": "9e28497e981ec8660a98c58d6aa2bf4014745b42a99e5398746aee9ff8befe60",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Hyperion/vorlen.pdf",
+        "sha256": "3788d0f5b83fdbe15956434e2ae95d4cbb8d217fa42a73791af73e28c07bc9c4",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Mr. D/Minbari_Minipack1.pdf",
+        "sha256": "d669413e27b87d8a01962c50a27df9314d4670eaba85c789e748def7c2fa77ce",
+        "pages": 7
+      },
+      {
+        "file": "minbari.zip:Minbari/Mr. Punch's Shipyard/minbari ashinar escort frigate.pdf",
+        "sha256": "3a7cb2a2e92655a1fe626149e4b1d222349344b6a589b70262d62dc2e14251b7",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Mr. Punch's Shipyard/minbari sharzha advanced cruiser.pdf",
+        "sha256": "7d55c6cc06364cc62878d147f8033b4fdfb0829d2d817813783a5ac1e0c85004",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Mr. Punch's Shipyard/minbari tinshara battle frigate.pdf",
+        "sha256": "d56978b7fd24c3469d2192d0d3ab5bb4c06db136ddb86651f9769f98d5ef6727",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Orion Station/Minbari_Shio.pdf",
+        "sha256": "c5cc139cf6b5e3d587581b69472dfc4755fa2d32651e204871b807b9df150348",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Orion Station/Nintian.pdf",
+        "sha256": "e8ad70e22a0fa91bf159b24d074aae0e7e44553fe5f84c66c50a385da6e40b58",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Orion Station/Sholan.pdf",
+        "sha256": "4cc7144f093c3ec6dcb46f59d0c310f5ad5248ae7dff44e6174c7c02b88f1200",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Orion Station/Traga.pdf",
+        "sha256": "fc45e789d2e055dcae835fbacb3699bc44df97640ab76f1390a50204877bcc79",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Raiders-1/minbari shaveen patrol cutter.pdf",
+        "sha256": "28ac7ef608c87590b7e05d21d5ab9323611dd0023d9d303a4d0e7343317be757",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Raiders-2/minbari rolatha freighter.pdf",
+        "sha256": "01442ca6838639753d39a830e8a0c266588e8552a21c037e08f7fdbe4636df33",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Reinforcements-1.1/blue dwarf standard model.pdf",
+        "sha256": "ee4266794540d2e5c970908c171386f6cb3b48e60f19f231f8b360e81586d6c9",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Reinforcements-1.1/drala fi black star flagship.pdf",
+        "sha256": "15cb3e1fbeb4ec95e4609aceae71044c1f783f3a6b548851e79058a2970261d8",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Reinforcements-1.1/neshati system defender.pdf",
+        "sha256": "0738977fcbebc2f7f920215ecb25713571b916235740fd97f97c6bfd780fff14",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Reinforcements-1.1/tishann torpedo fighters.pdf",
+        "sha256": "c96b1ee2e82d2556f1bcc6506639b338ea406ff75675c12d7efb9a66557d7073",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Reinforcements-1.1/torotha assault frigate upgraded.pdf",
+        "sha256": "3968469514fedb36b6a5e0e801ce7e3a16a43ca0ada19473d6aa0ac84c047a32",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Reinforcements-1.1/white star scout model.pdf",
+        "sha256": "9c3c5fd2690868a443814606c5b14f7a592db1841409891b167b4e5ce6c65258",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Robert Balsey's Advanced Ships/Minbari Sharlin Variant Shar'zha (Common).pdf",
+        "sha256": "c492a0396b6d547c720dc190d389510106119d1268744810d242a7f6ba7a1b08",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Robert Balsey's Advanced Ships/Minbari Tinashi Variant Advanced (Uncommon-Common).pdf",
+        "sha256": "7e5525261bdf796e2562e723917a6b2dca552d003cda42e321f44c2c82790f52",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Robert Balsey's Advanced Ships/Minbari White Star Variant Advanced  (Lim-33% Uncommon).pdf",
+        "sha256": "31ef6334ac74a9faf70c1c6328ae5fd979414e816c4a1aa58ad9af0d8f30b81c",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari ashinta close escort.pdf",
+        "sha256": "a4f3139f97b17f9e0f04815cd1875c9f438f850d51d3f3525df7e7956e29bec9",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari esharan anti-fighter frigate.pdf",
+        "sha256": "17ffd85e16e211857b5b1f468a06b7d17ebca6cce8b46df43dfb604253522d2a",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari grey sharlin.pdf",
+        "sha256": "63bf07d0775d32e9da83278fec66f3bb989e413b2529bb5858188a03838bf038",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari leshath heavy scout.pdf",
+        "sha256": "b9e254d6e01587e12c2bc8183e63ed0f6eb9375169ef04faf2dda28fead216ed",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari letann scout.pdf",
+        "sha256": "126d9fc139eb72283549c6f910a54fd4345f8f2e5138db19db5b672344fd7579",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari morshin carrier.pdf",
+        "sha256": "0659a7d4a766029a72c736203f4b6c8155df9587c83af8081efe62084caf39c4",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari neshatan gunship.pdf",
+        "sha256": "49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari nial heavy fighter.pdf",
+        "sha256": "9f1b5c92a25210489c40a1139f26473cfdda5983cb648927b778f08b26ee714f",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari norgath starbase.pdf",
+        "sha256": "d44699affd6231311dfcf385bbd5d860666bd0089e72cd6ccabdd3a2b4809c04",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari retlata transport.pdf",
+        "sha256": "e4374c6b0942546015a9d8949a1d7db0016d55f41dfac6a1d43a5bf95b4bc31d",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari rogata tug.pdf",
+        "sha256": "b938ac917396046b239d9799b28b0e0969333344ea0bfa4cd729c4ab17a7237f",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari rolentha combat tug.pdf",
+        "sha256": "616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari shantavi heavy battle frigate.pdf",
+        "sha256": "1c0157b87bacd92b5fc06e85148d57bf05bf4504f2134155492b0b55d05050bd",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari sharaal war cruiser.pdf",
+        "sha256": "6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari shargoti heavy battlecruiser.pdf",
+        "sha256": "e595ff16532f35e56ba25e0331e4b0ea9ac50f788aff4fb99ebad8861e097e8b",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari sharlin war cruiser.pdf",
+        "sha256": "706b3262da09bef3c4af114ccb7aaf8279db8c7388af50cfb39999d33572b452",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari sheganna osat.pdf",
+        "sha256": "6b0116261e4f9d05bc4c20f3cd3afa05261c027f6e5c806a8949a2244307b841",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari tigara attack cruiser.pdf",
+        "sha256": "c46a399eb6486a9e789168c204b239cd00d1f730048b0f21b92a56956ce81115",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari tinashi war frigate.pdf",
+        "sha256": "072900b062d93662d9f08e6dc9a4200f55dc664907160333c3c6d10c0f756d2b",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari tishat medium fighter.pdf",
+        "sha256": "46aae29b83d1ebffb1518de53cb2ccc49fbdbc109539578d434799e7d8acc034",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari torotha assault frigate.pdf",
+        "sha256": "d4a97d0db5f0613a6d46f106487cf6f4f9346c11c8fc31f70fcd66dcadc90e44",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari troligan armored cruiser.pdf",
+        "sha256": "42668ddc61f29181aed1fcc8982eaaba07ea464a1dc80562a0704cde56e9677d",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari white star command ship.pdf",
+        "sha256": "80578fcfd1d333534e82515910ad670033cdffbe7d8843e55350e734c91464e2",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Ships of the Fleet/minbari white star.pdf",
+        "sha256": "8ef07e110a120416172d846b6dbb775083e139af610f3fcc0290e79a00aabd7c",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Showdowns-3/minbari tradana.pdf",
+        "sha256": "032f906e7762f254b8db534660f85b221e553d7c61be34dc682fe5183eac171f",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/The Great Machine/Denshaa Super Heavy Fighter.pdf",
+        "sha256": "7d9238dc3582700eb9d611bd241f7219f6603fc9952a9dc3a0ac386786bc64ee",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/The Great Machine/IA mirror mirror white star command ship (I).pdf",
+        "sha256": "bf7fc0656bede8a2aa2b0ddca83e12b72223cd15ceda1de88f3004fb84e88a62",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/The Great Machine/IA mirror mirror white star refit.pdf",
+        "sha256": "7938999b8019237f26708f1da46288e434f8347a20058745743f76277f085741",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/The Great Machine/minbari ashraal guardpost.pdf",
+        "sha256": "9defc74965d65cc596e8aa64ae1317b9b2beb11fce7c975e82bef13efbce76c0",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/The Great Machine/minbari mirror mirror grey sharlin.pdf",
+        "sha256": "195b8b80c2c2eaf5c1b8228a54b2d42ac0a70d3dddd1b084716dbe055416a023",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/The Great Machine/minbari sharlotha war cruiser.pdf",
+        "sha256": "d9502e6fa9561cfebcbba7f976a5e1db55c6917cd764fe0c6c7e1bacd853d320",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/The Great Machine/minbari shio war frigate.pdf",
+        "sha256": "688cdf04df6226b07b648b877f4710f998e6c57f5132ff558ffc5ccd8e1c7157",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/The Great Machine/minbari tinsharra light cruiser.pdf",
+        "sha256": "3ca8e4d6efa9be0e759324966dfbd46a40c461425ba0f45f59f6a26839ee7cb1",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Tyrel Lohr/enfali patrol cruiser.pdf",
+        "sha256": "6370b8df29961863d0b8dee71eef3f7c0eff434f83b9c1aaf28b010d5fddf35b",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Variants-4/minbari shaveen police leader.pdf",
+        "sha256": "be579a536edcdfc9aa114965507cf5b7ec258785f102b7b65691cb2b917e3024",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Variants-4/minbari tigarin patrol cruiser.pdf",
+        "sha256": "b8203dc349a87b8fec65f6d5de13b43aedb8518f429867a3f06f02ea49f2bea8",
+        "pages": 1
+      },
+      {
+        "file": "minbari.zip:Minbari/Variants-4/minbari trolata armored cruiser.pdf",
+        "sha256": "dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029",
+        "pages": 1
+      }
+    ]
+  },
+  {
+    "archive": "earth_official.zip",
+    "sha256": "9920894d876e8593efcbf63396aa40ba33c3d7c5a4236b7dccf598341a2f976f",
+    "pdfs": [
+      {
+        "file": "earth_official.zip:Dilgar Invasion/earth hyperion-alpha cruiser.pdf",
+        "sha256": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Dilgar Invasion/earth olympus-alpha corvette.pdf",
+        "sha256": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/EA Big Carriers.pdf",
+        "sha256": "3d75e94cf6f24f0d7f452a7202e459a4f0ae01f9b059dd794d8c18695c469c59",
+        "pages": 8
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/EA Tyche-Alpha.pdf",
+        "sha256": "8f83cd3721118c1a302fbdc66906c600d12c13dc2729a3028aab0dc6194692bf",
+        "pages": 2
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/arctic-a.pdf",
+        "sha256": "8c0bce36f096737da97af52da994c70828aa799e463500c3064c96b4e599375f",
+        "pages": 9
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/avenger.pdf",
+        "sha256": "7b3f85fae8f98e6753f4ec655ed68908e70c72bbb093a9ba688d6a16023bfb68",
+        "pages": 3
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/cotten.pdf",
+        "sha256": "b8fe62663280867991632ef56a5cf9b7308468752e069b56dac2ee292064377b",
+        "pages": 5
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/cyclops-a.pdf",
+        "sha256": "3318e3cef99b6e53432ab6175e97edda2db664f00bda9a90b189757f64700ba1",
+        "pages": 4
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/ea epimetheus.pdf",
+        "sha256": "f3813774680ce3351530c3d073c5bf8eb1e9c43de5242fd3a02a2e1d876fcc50",
+        "pages": 7
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/earth fighters.pdf",
+        "sha256": "f30bc15d129401e7a42ba5e63913286a52077a231a2cb51e808ede07bfb2256b",
+        "pages": 21
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/hermes.pdf",
+        "sha256": "a9aad9db9967c11df3ddf2bd7bd88bc995b6494e1525778e4aaf859e17219d7d",
+        "pages": 3
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/hyperion-eta.pdf",
+        "sha256": "26c9149b0db8529a534b458011617d1dca1b95515c959d7bf51f09cc60d81905",
+        "pages": 2
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/kittyhawk.pdf",
+        "sha256": "3027429971290e58c873b63ce1ad87cd694c0d6d9c1805804f3965474f3ec164",
+        "pages": 2
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/laertes.pdf",
+        "sha256": "90d44da4de6372083fc7b08629212e8cc881f5583527d6043d9d54feef7e3d88",
+        "pages": 4
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/nova-dsx.pdf",
+        "sha256": "06edef63ad69805dc49addf5949090decebe422aa575644ac6a58b0c392b3b9e",
+        "pages": 2
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/oracle.pdf",
+        "sha256": "d9607464f573a6289ccaac89bbe7c3ab9a75042eecdd20f73777d3da2115558f",
+        "pages": 4
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/orestes.pdf",
+        "sha256": "8a3bd7888ababc30473d5884c7ce2800543945fb5e0f2ff31ee90fb109f32d42",
+        "pages": 4
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/orion.pdf",
+        "sha256": "60b92a88cac2e4c8ce66bc5ca57129c53e73e777ce63959d943dd91d482f1507",
+        "pages": 4
+      },
+      {
+        "file": "earth_official.zip:Richard Bax/xanthus-alpha.pdf",
+        "sha256": "3a79d9c75e3285e37233234dc12ca31bfc79d8ccfd0d6d0b1f36a23795a18c9f",
+        "pages": 2
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth apollo bombardment cruiser.pdf",
+        "sha256": "e0ed29fc11ef11f9ef94d3a9d472ac397cb6670cfb7e69a2128ab57017573fb4",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth artemis escort frigate.pdf",
+        "sha256": "436e2a887e1836d28a43e79a18200bb1085c6ce2ff6d15fa20ed5be1a223f260",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth artemis heavy frigate.pdf",
+        "sha256": "b40663c8448bd205989c691083310f125783240f59ddedcc93abea6eec340326",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth avenger-beta carrier.pdf",
+        "sha256": "e842ee97b2fd23a92c36f5673b150114663fef9e3bb5ab8a5d6b92e2c9b37274",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth avenger.pdf",
+        "sha256": "2d70f780b1fde687c3b23862637e8b158dd7f6eb356e9f438884df85eaf2577e",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth b5 refitted.pdf",
+        "sha256": "6ecd2897558d5f030d58ba76e514f2905ff5865f25f230480aefe08e24a5d805",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth b5 unrefitted.pdf",
+        "sha256": "fa3d57668f82be6e0840edcb6bebcacb10a04c440329a6aca84afa5170dd9875",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth badger.pdf",
+        "sha256": "1ede9d0ebd04f6246b7789bf9b0a7688daa69e650d0f7b3e9fb37500e3003c61",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth cronos attack frigate.pdf",
+        "sha256": "8bff886ccf13ae1f72122f1f1ee599c04dfe6c92cc95b37471852fff06f86d7b",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth earthforce one.pdf",
+        "sha256": "f0c17c163cb6c5e6fa912b19c9f2d1e65c3907e8e38130533322dfa0764f00a7",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth explorer.pdf",
+        "sha256": "7f717bbe724b87cbbb09ba75d2ebdd2bc28b6c74a7f3715b92436f2c2e344c2f",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth hermes.pdf",
+        "sha256": "b91646d4c672928f47e49e7bf1a2450329c0e6c2accc516a5cb1173c8d095ba8",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth hyperion aegis cruiser.pdf",
+        "sha256": "70518d2be08b13e03ee88d63f84e94756b09e986d0e0d4ca72ecaea5192cc89a",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth hyperion assault cruiser.pdf",
+        "sha256": "0c32f709ec15c10a0e020ba8b6f58198504f94cea54dd8f7ec107bdde215246b",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth hyperion command cruiser.pdf",
+        "sha256": "daa73df1f732ca12286f905983b2fa74fbe058667ac3938a75a71f22dc5a8787",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth hyperion missile cruiser.pdf",
+        "sha256": "cd31994b56077eafe4078dfa5e7a23ba433c8703ef845ef36ba8ea8bcdda3a84",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth hyperion pulse cruiser.pdf",
+        "sha256": "61e5c7b5fda3db951feeb815c1ed5adc1da09542db69d745178d9814d6dc2422",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth hyperion rail cruiser.pdf",
+        "sha256": "10ef3d65087b964dbec153f4f55092e5e32b3b394b999bb369634e2a38d8d42f",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth hyperion.pdf",
+        "sha256": "abaee77fdbfcd03a006b981cff41f82e07caa4afd35cde79ac3b593e55071e59",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth nova starfury.pdf",
+        "sha256": "d6416671ea0a2e974f96dfaa6393b0603f69c5412a034ef9482ae88baf3b3fd3",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth nova-alpha dreadnought.pdf",
+        "sha256": "9c0b2ab8bbe6c637a783870805412f41310ce8feb96c7b9c751a5c72144d3075",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth nova.pdf",
+        "sha256": "d215f237e0a582829694b2155359d6af87e51d6579cd16ad3f1fd052f51cbdf4",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth olympus gunship.pdf",
+        "sha256": "d73120eec41bab8665ae7de03df29382706654869aad6c07ca4b6538d275da02",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth olympus.pdf",
+        "sha256": "dfb73433145f521b3575cf46c90dcb81ff157d7b558a4b6d764af4bd924e9dd0",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth omega command destroyer.pdf",
+        "sha256": "e10007d9f4ea987dfb554127e16b5d6d9402b4649d759984321e699766685aa1",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth omega pulse.pdf",
+        "sha256": "fc7b18b26b01008add471475e578514dbf5385205ebe8333adc13adb646ae796",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth omega.pdf",
+        "sha256": "518ec9a6f62b6faf1e2cc7fcb49733396be39dfee913fbc0bae21894dabfe6d6",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth oracle.pdf",
+        "sha256": "e51647445377d6bae11e7965e97f082cecfaf1dd935923d26c7cd7d17972d09e",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth orestes-gamma.pdf",
+        "sha256": "e53bfc3349721a9215008a5492b9d9d22f49e043627d9e5770fa07121c04937b",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth orestes.pdf",
+        "sha256": "80cb2352ff8f3ed43878e88b1b70bd24ae4fc53551727c84e51b8155f8e41601",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth orion.pdf",
+        "sha256": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth osat heavy.pdf",
+        "sha256": "ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth osat.pdf",
+        "sha256": "4b121d2ece0ff10579fa3bfcfce240faa92c31d7863cee842c9827506a048b35",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth poseidon.pdf",
+        "sha256": "4d43134e4f96795a2cb83f08386071b874b1f201419d60cfb23e2e4baf480edd",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth sagittairus.pdf",
+        "sha256": "a1043d1ddfd34df16c8465d8dcac7070c676fc9b755b0db834c4c692daf0a99b",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth shadow omega.pdf",
+        "sha256": "9720c7b77ac4644e3e5b9a30a0e9212c7781b715e23d8f364d4688b91b12aa47",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth starfury gamma.pdf",
+        "sha256": "0102fa4166fa05afb36d8c0daf19b970d4beed15e3b162520881292c7bd9600e",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth starfury.pdf",
+        "sha256": "7d67a8d3b00c0691122c6fca069358f9cacf824965a8227d6c0e8839f094713b",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth tethys escort carrier.pdf",
+        "sha256": "2a2560fec576a8059f323686e23547f9d54f280dc8a691d9429dd7162db6bc8a",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth tethys laser variant.pdf",
+        "sha256": "9fde7971a484ecaaf53a9b36af491772f72cc7183fee4ddcb3a5ac28272d3dec",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth tethys missile boat.pdf",
+        "sha256": "87cdf4fec0c58f48505b23be5c17030d3daa2a7c425f2528193d0c442eafbda5",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth tethys police leader.pdf",
+        "sha256": "3f621f71506a2f20a458301b71c4c32653f6ad909a1c05375061d8fcf356fe35",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth tethys.pdf",
+        "sha256": "9abd7734083ad4f3b1e5ab46dbf567cec238f36e9423da7649c42453468c5ef2",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth thunderbolt.pdf",
+        "sha256": "ce55f98d43368b85898267e1f134bb5aa966c18cf024547241719a857dcf0773",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Ships of the Fleet/earth tiger starfury.pdf",
+        "sha256": "89d391b0290cf9839c9a701a302b05fb97141315362d6de5568a3bbed766948e",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Showdowns-10/earth artemis gunship.pdf",
+        "sha256": "b998223dce341d6e89780b339f1c3380ff9693bbf2f8d6c4ef4f69a9e8bf0bf5",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Showdowns-10/earth hephaestus small base.pdf",
+        "sha256": "06f7bcfca4305321841eea467684f1f6a4e10fa602f21075a0c78ed71d61d816",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Showdowns-10/earth laertes assault corvette.pdf",
+        "sha256": "d6cd10d3d2a275c87bbff49fa981a7b76578548a55d879e1ef1eee3e9ef3e032",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Showdowns-3/earth delphi advanced scout.pdf",
+        "sha256": "a2f61c8ccb9c73b677dbb8d8605cdb90fd42e0d3761ac469af94a3cb1bbf7f4f",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Showdowns-3/earth laertes corvette.pdf",
+        "sha256": "cb7a0b817368174c025f98b9277a2eab400bd7ff361e3416cab9974335e813a2",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Showdowns-3/earth warlock.pdf",
+        "sha256": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Variants-3/earth artemis alpha.pdf",
+        "sha256": "b65859b9f2da2fb4b04605429cb0633472c3ac020e30ffa0172ae36973b9c106",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Variants-3/earth hecate-alpha cruiser.pdf",
+        "sha256": "360793ed1c0f4bd0cf7914782aa834bc0554c8a58be24b425089e730960bf0f7",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Variants-3/earth hecate-beta cruiser.pdf",
+        "sha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Variants-3/earth oracle light cruiser.pdf",
+        "sha256": "44de0c798fa176cb1e2cd3fae3e0dce80ce533fbc39cc12d0dc348a154dcf22d",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Variants-3/earth tethys plasma variant.pdf",
+        "sha256": "6687f59437a4dc3cccd8d71fe46a7427832385cdf2165fa5238b264068ce3952",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Variants-4/earth hyperion patrol cruiser.pdf",
+        "sha256": "f41c5c2cbcab8f303e199c0357c4de8a8c2ef142136307c7c0f9c189f0355db1",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Variants-4/earth orion-upgraded starbase.pdf",
+        "sha256": "2b15ccbab213187fc778829d5ceb0dadc5016cc4d3ff69472d1111b52c73e471",
+        "pages": 1
+      },
+      {
+        "file": "earth_official.zip:Variants-4/earth tantalus assault transport.pdf",
+        "sha256": "6bb4aea355b1dec4b5df2a6a6189c2169c70b8e464fd7a186267860c703dc4a2",
+        "pages": 1
+      }
+    ]
+  },
+  {
+    "archive": "narn_official.zip",
+    "sha256": "38672c06b17d21469c37092f9b9775d2ec2fbd5b70249b65053b364267efd3e6",
+    "pdfs": [
+      {
+        "file": "narn_official.zip:Narn (official)/Raiders-2/Narn Privateer L'Shon class gunboats.pdf",
+        "sha256": "ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Raiders-2/Narn Privateer L'karus Raider Cruiser.pdf",
+        "sha256": "4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Raiders-2/Narn Privateer T'Laca Light Carrier.pdf",
+        "sha256": "6f295baab3cd84e6fb7d248f4fa1e6a615c021c429de2400c3de204457faec73",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Raiders-2/narn T'Lacran barge.pdf",
+        "sha256": "ecd2632c1c60aaf725bd2e4865cdc1552e03d8b00259061245b0e9008645eca4",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Raiders-2/narn TLos bulk freighter.pdf",
+        "sha256": "09c7dca2f36abac6c22ceee71110216f6e3efcbc6d768faabe16fff65dd8698b",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Raiders-2/narn dsharda freighter.pdf",
+        "sha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/SOTF2 non-CD/narn g'stor heavy cruiser.pdf",
+        "sha256": "57d950b6e9b21c81d2011d51365e147ee00195fe7b43d2119ca54b35f66d8d18",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/SOTF2 non-CD/narn heavy thentus frigate.pdf",
+        "sha256": "e793423699e916cf9631a1a092bccbecd42aeefde773ebcdeaa93363d6bb0548",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/SOTF2 non-CD/narn t'narr early cruiser.pdf",
+        "sha256": "b09680a64c2cfd8b6eb8ce649b7361059fedcbea5576367aa3123fb03c188772",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/SOTF2 non-CD/narn t'norr frigate.pdf",
+        "sha256": "43e25888ec6cc7e37a3231075f7e2766add97cc449ccc282afd43c0677e34689",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/SOTM/dagkur.pdf",
+        "sha256": "f2754b555b023a729a360ccae76f21c6d47d67c6486ab4c5b35aa49185b6b8a8",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/SOTM/lkarus.pdf",
+        "sha256": "82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn arcismus supply ship.pdf",
+        "sha256": "65937c03bb51021a5b97516b47eebc8eb29f30e022f7dc17f229af1a7060909c",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn bin'tak dreadnought.pdf",
+        "sha256": "5a809173fc65e2f625930dd0abbf4a7784dc6eb391d5e9bfcfd4e40ceb9edfe3",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn dag'kar missile frigate.pdf",
+        "sha256": "b62210cdccdb1d944269826525f8147b6d2793e45b5548123ab40274c6450e7f",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn frazi heavy fighters.pdf",
+        "sha256": "8a06cac0145ed25290d65fc2f3bd301e3599bc5b57ef6494380ef299fb041450",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn g'karith patrol cruiser.pdf",
+        "sha256": "8398e611dbc858141b0e77a0a41f1562df907221ed038f14ac565026f4561bd4",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn g'lan mag cruiser.pdf",
+        "sha256": "3ac017431f6204d922a2d5276e399c869e30958e8d7df248acca0ada44bc349d",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn g'quan heavy cruiser.pdf",
+        "sha256": "5684ae20c3aa5b9b87c92d1dd68a30ddee95031715cae9e538bceae44f595de2",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn g'quonth battlecruiser.pdf",
+        "sha256": "25cdccb709dc06115fb68eb211228963ea0fb9861abe77baec5c822d3e9a42fc",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn g'sten war cruiser.pdf",
+        "sha256": "a08b6ae1db62ff454037476850a480f6da63e8df769b06a327daa4898aba6a08",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn g'tal command cruiser.pdf",
+        "sha256": "b0f8986bbc8473173e79eefbab7d47fa35e2e4796f5cc2f005d5c07c95418452",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn gorith medium fighters.pdf",
+        "sha256": "514ffb762a9ebec246eea00c9e3648c01904bc2f66da9b8a7a43bde27aff483c",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn ja'dul civilian starbase.pdf",
+        "sha256": "87c8e445bbb1e4f84d2d4d3916d3b1ca89fea1d9e826f1c423fc1d62e23e57e8",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn ja'stat starbase.pdf",
+        "sha256": "355c407f9797fa1751e991065053c53458e124b93e2878a768a5e56cba071a91",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn ka'toc battle destroyer.pdf",
+        "sha256": "f0af104f84640279db42f62f379b0a535702d7372994ece4a0a76860cb8fa743",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn rongoth destroyer.pdf",
+        "sha256": "3c4528883aa493f8dc2a3965e19d5c801efd9af6a09726524f6c1ab54887d318",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn rothan plasma destroyer.pdf",
+        "sha256": "9c56a81273e1ec919f84b6eb03bbe18a264e8b9b3e418ab2bd795b04a3244846",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn sho'kar light scout cruiser.pdf",
+        "sha256": "eb3d3e085e0861255b29681fe7a5bc804d15052167b68c8f66bade54445e5439",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn sho'kos police cutter.pdf",
+        "sha256": "2e37075c4118d4e4acdeae45f3c45c7448b2f40e225062dbc3fe6e0742c09b4b",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn sho'kov torpedo cutter.pdf",
+        "sha256": "577b0224cd07a5a37e1749ca32bfbd32c3d3363030f57e0985b1069a464c4064",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn t'gan osat.pdf",
+        "sha256": "59edef437711f7322a3770bb35417f8d6a9d7c59c721296888434b0fdb1c9005",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn t'loth assault cruiser.pdf",
+        "sha256": "d3a76c4040dd9b2abe0263ff883e164d2487222195d319b0f26958dc8421aca3",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn t'rakk frigate.pdf",
+        "sha256": "a0fe0e86e3b455b4c7d3d162c7387970f6ffbc991e86bf90488664017bbd68ab",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn t'rann heavy carrier.pdf",
+        "sha256": "45d3614e3eadb45a520a392b4f6857821b89cd7f241f64197e9a674a39f8b6b9",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn tarza torpedo fighters.pdf",
+        "sha256": "e14e3fe3809de74f9db35e1e84aabefed4cb09ad3b721f3dec7eb41191dda3cc",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn thentus frigate.pdf",
+        "sha256": "7339d5e61388613b3ba01d1fdb5a33bbc1c388fc0f6c7b373f4fcf2f8600c6ba",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn var'loth assault destroyer.pdf",
+        "sha256": "ced31b621773748e7ae232bccdf324ff9a7a15d45e4843ea342bedfa8ca7f62e",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Ships of the Fleet/narn var'nic long range destroyer.pdf",
+        "sha256": "4a88dbd22808b800d784f24f1a3f2a466f1f0f6bfad913b35c856e3fffa46909",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Variants-4/narn d'tarn light gunboats.pdf",
+        "sha256": "7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Variants-4/narn ka'tan pulse destroyer.pdf",
+        "sha256": "0a57231a79bba26b734d6dde7f737802eeff292bde578cb5b34cd771dc198c43",
+        "pages": 1
+      },
+      {
+        "file": "narn_official.zip:Narn (official)/Variants-4/narn va'kar long range scout.pdf",
+        "sha256": "100b4118682d53b7d3dd8e95cdf99924592274296f0659d65e86453078593050",
+        "pages": 1
+      }
+    ]
+  },
+  {
+    "archive": "Vorlons.zip",
+    "sha256": "074a51f856541f279643eb816fb5c95a18b9818f25560c35649390fdffbc09c2",
+    "pdfs": [
+      {
+        "file": "Vorlons.zip:Vorlons/Gen. Lefcourt's Shipyard/vorlon_dreadnought.pdf",
+        "sha256": "047e2142259457b700e1ab813b77d6d7c2583f80709af66568e48d7fd8b88ed5",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Hyperion/vorlonbattleship.pdf",
+        "sha256": "229b989754870bbd6bf41b5722232a262c88884d6545de1a4a4f8f109260eca6",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Hyperion/vorlonbomber.pdf",
+        "sha256": "a19513d17db356a5608551e3a1b6b58f43975b3ecb1d5a5597c2973a9077b53a",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Hyperion/vorloncitadel.pdf",
+        "sha256": "6cc8c38ce3a1079a2fc6b557b4aa7e82d022f830dcd5fe46f28b6db15a3cb2c0",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Hyperion/vorloncitadelstats.pdf",
+        "sha256": "311635fd2f04bbe4c4c70590facf6f00689a8ed7b8b6fd8cea18a1b689be21c9",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Hyperion/vorlonheavydestroyer.pdf",
+        "sha256": "86d10bd900886e6cb4ab21387cdcdc9fe9a2d10c82f6e6163966d3d8c2594c2e",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Hyperion/vorlonsupercarrier.pdf",
+        "sha256": "a232a7f2b0a688660bd3d1e6337ce74385be3b158fc9fa534b0f73014bd623ad",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/SOTF2 non-CD/vorlon assault fighter.pdf",
+        "sha256": "cba32841df1264da2f0727c7e8026948de046ee04fd978c7b6998361fa5293c7",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/SOTF2 non-CD/vorlon heavy destroyer.pdf",
+        "sha256": "02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/SOTF2 non-CD/vorlon strike cruiser.pdf",
+        "sha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon battle destroyer.pdf",
+        "sha256": "0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon destroyer escort.pdf",
+        "sha256": "219f4866517f5b7d7d019815493321606ddd23d79fcb2de36c09c72fe806b785",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon dreadnought.pdf",
+        "sha256": "41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon heavy carrier.pdf",
+        "sha256": "24081edff5c0f3ab0aa92e1c0496c03f87cfb1af7f641eebcbae6323d66b963b",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon heavy cruiser.pdf",
+        "sha256": "7dbfca720ea9531f3fd5bfbaf7334fea47ced4c4ca88f4db39bb71e17b6fe6c7",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon heavy fighters.pdf",
+        "sha256": "e2cbce9ffbccc046ab3a1bfb8033cba541869b13efc75a5fe3bccf479cbb3aa9",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon light carrier.pdf",
+        "sha256": "1971fbfa8b48a8abc544e3d1fda38b2665d7de014e07ac044ab8b55cf578d9f1",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon light cruiser.pdf",
+        "sha256": "733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon observation post.pdf",
+        "sha256": "7e0a1bcafe1eeee3035f17308c5673799353a0c71b5afb79b4ad705332a71220",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon planet-killer.pdf",
+        "sha256": "5892dd5df9f4b4b6eb2084d06f03c3dcb2be8538a2a34737d43cbe0a40dc2a41",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon scout.pdf",
+        "sha256": "6a638b0af62bd9d453779c05c77ab1e3eb1026faf7dca662d9982a138d19ece8",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Ships of the Fleet/vorlon transport.pdf",
+        "sha256": "a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01",
+        "pages": 1
+      },
+      {
+        "file": "Vorlons.zip:Vorlons/Variants-4/vorlon asteroid defense grid.pdf",
+        "sha256": "d0ca56ba0da8ec13a78ba49f4bcc7a9644cd2b6a2c004164f949ec782a09f494",
+        "pages": 1
+      }
+    ]
+  },
+  {
+    "archive": "shadows.zip",
+    "sha256": "d1d614564b9de5659acca77e0c5d912d65cdbcd65d7ba6cd93ad1bfebb2bdffc",
+    "pdfs": [
+      {
+        "file": "shadows.zip:Shadows/Ships of the Fleet/shadow carrier.pdf",
+        "sha256": "effee1a87b508d023417c32ddd192ef3f2848d17f9a772f70f8657cb396d811d",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Ships of the Fleet/shadow cruiser.pdf",
+        "sha256": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Ships of the Fleet/shadow destroyer.pdf",
+        "sha256": "a83a192f6993ce7c4df4f7f8ea53ece66148e6707967adbf222828e427ed71d4",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Ships of the Fleet/shadow dreadnought.pdf",
+        "sha256": "252a36456329dcd7f3d5167ac31c8c1df47bd4a0bfb044581a03e0e2b3d98afa",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Ships of the Fleet/shadow medium fighters.pdf",
+        "sha256": "86a3f84e59fa31c45d512bffe73a0f6d839365a04529fa6bb878e9fa7b0b7664",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Ships of the Fleet/shadow regeneration outpost.pdf",
+        "sha256": "5ced9c6796f807129cbbf6e11d5b239adc720e198d40e2667b05e29e469448cb",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Ships of the Fleet/shadow scout.pdf",
+        "sha256": "599b327c64603e82e6d03cfd5e0229dc753e7cb8ddee90fee2da3ebe4d62b94a",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Babcom/ShadowAssaultFrigate1.pdf",
+        "sha256": "d19a9806c6e7fd0e62c580e72b33c517afdf7c68734d975b71c489310ad2edbd",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadcva.pdf",
+        "sha256": "83ef29d4fb4b054ceaca84cb244a3218979b0bf512a96c2542fbb001f41bc2fb",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowassault.pdf",
+        "sha256": "6785f581e8ec64e2df8caeff138a59f248c20d6e4c1b6c48af26e439a398258d",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowattackcarrier.pdf",
+        "sha256": "9f927caee6b30336e867f021b5557c5942f92a5607824cdbcb2ef543c1a13da7",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowattackcruiser.pdf",
+        "sha256": "338fab9ccaafb58eb2a5c6e6a57327116f9e8c719d1ef9f1626cbbf8b5838bba",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowattackdreadnought.pdf",
+        "sha256": "16400e7614f218156eff4844d444fdf0057fdd66a421c7767b458f2be5fd77c8",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowbattlecarrier.pdf",
+        "sha256": "c249f3625d782aa48b961ea4cadb1da1410792277d55280fd9099f0e9328cc1b",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowcruiser.pdf",
+        "sha256": "b978dd26c2403d91be50167d266f0c0b5601a63afb51cd4337ba4574e9a8410b",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowdefender.pdf",
+        "sha256": "2a6fab464a4ec6200800d854ca5953124f1b3a0ecbd1858a0952d0917f8a62db",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowdreadnought.pdf",
+        "sha256": "a064e608bf10152e3968312f8a9a755960b8dcd094e5a371ffc60cccfb52af82",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowheavyattackcruiser.pdf",
+        "sha256": "ad6c6b2c54cd39497d14c220b41436d3d99a526b99a16b94ba15a58d159ade66",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowheavycruiser.pdf",
+        "sha256": "00be1ce9f6e3db1f9e1ad77f4dafbe9297d2047814e79b792caa5f8a8360b8f3",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowheavydefender.pdf",
+        "sha256": "622310b70871c70584088a85ce75263c549024c35c9787f8509ac5d8224406ea",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowheavyosats.pdf",
+        "sha256": "67ed72e9f250e96b1669a5211ab5427a75f1f5a32852cedfb6552db301288294",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowlightcarrier.pdf",
+        "sha256": "8a64ef9dd1500ca767ff0462a2bef60191b350afb010172f6055ca545c00602b",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowlightcruiser.pdf",
+        "sha256": "63618d9a2118345a22c438842c937491c0966a7e9df4cad57afd8d7e5a0eb343",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowlightdefender.pdf",
+        "sha256": "26ff090f585fa0395eda7b8a257b9e44306a8a3aa05f262e9aa6a249347dced5",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowlightfigther.pdf",
+        "sha256": "ea9ebe2885e4735c087d68f8e84a54dca3ae1f63bdf599336aedd27212791a0d",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowlightscoutcruiser.pdf",
+        "sha256": "b394abe27d36f398961cdbeaf1fb454163c0447b5a09e91571d9df937d588865",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowosats.pdf",
+        "sha256": "1ff31809b01b4ca667d2869171d7e4c275b0efb521db6c3ea2c020c291bf7067",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowstar.pdf",
+        "sha256": "8f182dfe63b22ac448c3a158b96091a56efc8d952a3a39a01a70218ba9e66b8a",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Hyperion/shadowstrikecruiser.pdf",
+        "sha256": "4df6b51ef87a43f3dd72e9675c35c51d6e3516e4f58888bd312650bc0e95957e",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Unofficial/Kizarvexis/shadow_death_cloud.pdf",
+        "sha256": "1fa4fc124960b3574b633bf84523bdc264a51a785ba97acb284818e24cf6cdd5",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Variants-4/shadow strike destroyer.pdf",
+        "sha256": "0f24ec9a90d6ab56493390a6eeca4e9832164dd04de0d6da0863e6b10fa66f29",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Wars of the Ancients/shadow battlecruiser.pdf",
+        "sha256": "da3fd6e96157a08b18e1712ca15e34c6d7a2ab40b88ea9306355842896f1e4aa",
+        "pages": 1
+      },
+      {
+        "file": "shadows.zip:Shadows/Wars of the Ancients/shadow patrol cruiser.pdf",
+        "sha256": "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1",
+        "pages": 1
+      }
+    ]
+  },
+  {
+    "archive": "interstellar_alliance.zip",
+    "sha256": "18c1ddba548662c5144f92f721e377defc8f4edd121a975b450a3f0cab7e6cac",
+    "pdfs": [
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/Arch-Excalibur.pdf",
+        "sha256": "cfff2a04ddade48532a545d8ed1c3da7b78859038cb67bf632a1c2f88449867b",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/Arch-Victory.pdf",
+        "sha256": "b80f9685b3978c24d9fa60047d0e0d372332f5b3cdc16f9911461d37f348244b",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/Ben-Bluestar.pdf",
+        "sha256": "467336a40f6e7e0a615e093d50ae8b17b8e83b31711c8c8c100396b54325f8fe",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/Betriel.pdf",
+        "sha256": "a85276564d71c5e287073b8819cc1ef1e5ce95bc953096cb6622e84d5ffd8da3",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/CT- Excalibur.pdf",
+        "sha256": "21fa23d1edc6d574f81c801102ec6390b8a590375081f5547630928997521709",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/CT-Victory.pdf",
+        "sha256": "8aa1bd953503046c6df8ce9022a6f25982399ea08d1ed99b5d7c1e96258c1619",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/Ignacio - Valen.pdf",
+        "sha256": "db895268f4afa6ac3810f9de3172a549f50d274092bc87ee874ccec527d3a7e0",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/K&H- victory.pdf",
+        "sha256": "ac0932e7b473eb6ca2a3073adb56a0f42445b94d36ab0746bc099e61005812c9",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/Kerzadenn.pdf",
+        "sha256": "1f17605427c9558dc24c99bc73350543687ed03bc64934b7103b94d7379beb11",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/Starfire.pdf",
+        "sha256": "9a2a1d6df5fb1d65b26416f91d3040ff04712d67e5277394f06580a31884b5fd",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/Tyrel - Valen diplomatic courier.pdf",
+        "sha256": "21dd961fa834b0027e9b0025fc19f331d88669fab25acc6f498931c596d2c4f6",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/Tyrel - isa allegiance light cruiser.pdf",
+        "sha256": "a92c010629d4646ff05190afc8c97c9012ffdf11f3a846dfc7c819f5fe257bba",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/Unzadenn.pdf",
+        "sha256": "0592e10255a87ddf3c139c5acfba84809a613365c17ecf96b6c1104b6d35663c",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/gkar.pdf",
+        "sha256": "d0840cd26a123ba12b9745655ce38681eb9e3c4bc83c0718064f011ba15560bf",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/rbax-excaliber.pdf",
+        "sha256": "a003c07f352d918abcecf11939e91ded0a778ff7eced8077bfbb2337b237b978",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/rbax-victory_prototype.pdf",
+        "sha256": "4952a43041a8f02628cdf21a24fd71fceb8edd2189993a51e730cf7f449e2915",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Babcom/valen-PAKIzer.pdf",
+        "sha256": "d90ae8f744b7d85e357ff998af6ab4a48394a05f5cdebae037ae4007f901eb9c",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Crusade-1 (bondp99)/IA Blue Star.pdf",
+        "sha256": "cfc08da95dc9bf22927775aeed017b4e18ca03f64e4c39ab3e8b2038f9cd3a1c",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Crusade-1 (bondp99)/IA Denshaa Assault Fighters.pdf",
+        "sha256": "b7e638f439cedcd6de716044de7499b37da5e206d4dd5ec5d5d240747df72235",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Crusade-1 (bondp99)/IA Liandra Patrol Corvette.pdf",
+        "sha256": "b1de8210e981b7c14a38b96b0364c50f31d5fdd3567c2410e774b14086e4bf0f",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Crusade-1 (bondp99)/IA Sinclair Light Cruiser.pdf",
+        "sha256": "34636adf4f1c973c5723cf4c1da941139a62abb1820f5552c85e524de31c8663",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Crusade-1 (bondp99)/IA Valen Class Cruiser.pdf",
+        "sha256": "57a6cebabf6aa86a7f191f6e66cc001c2618026dbacc4afd7c2349af7454f76d",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Crusade-1 (bondp99)/IA Victory Class Command Destroyer.pdf",
+        "sha256": "cf21f2777032d6158ab47d846362764fcf7301d610991576a18322c0829c5b7b",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Crusade-1 (bondp99)/IA Victory Class Destroyer.pdf",
+        "sha256": "8fd3f03e035cb4290dd75fabe8f2adec1ad6f19cebf6d526ce3c47d32250617e",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Crusade-1 (bondp99)/IA White Star.pdf",
+        "sha256": "ff2e1faa247229fa8a6c0a5987433eb7c795eeb70cb583de01c0a71f25df5cf7",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/gkar.pdf",
+        "sha256": "d0840cd26a123ba12b9745655ce38681eb9e3c4bc83c0718064f011ba15560bf",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/rathdial.pdf",
+        "sha256": "edf4c4b5564b47ff689c0bab00805e2ee257601036b7f3aa01427f901675ebbb",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/rathdial2.pdf",
+        "sha256": "7eae619192bf400719d6c4c8e5f5a2f93b4d0d5d3243fae8781914878c7ca093",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/sinclair.pdf",
+        "sha256": "553eb092522a9171fae2ee487032b56142eb647ab4e311ebe87b1e7f87a3e73e",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/sinclair2.pdf",
+        "sha256": "11428209bde31be0fca3fb97cc6af0cd08daa78457eaac5c03828b3a11d2046f",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/sinclair3.pdf",
+        "sha256": "a5fa353561a8e45979ca5d2dd623ccdfd292ca36d4291e7f8b84ba54a165a536",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharkAbbai.pdf",
+        "sha256": "148ff70f90cd2b846c7d3ce6e874dc5cee7b72beb40ade0a4c73cbea489f4d4a",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharkbrak.pdf",
+        "sha256": "d28b792f5a625627143dc6757c68386c32c3ab83e249cb947e393bc6a4f2cb4e",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharkcasc.pdf",
+        "sha256": "4d6f133d887cab4c5ef03776611968478a1f9b2a4843f8c9f4b6e940cfa7d3fa",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharkdrazi.pdf",
+        "sha256": "a6813d50ab32dbec5f78b49217d0919e06b5bde0b5b4b3587308b79f0ccb13aa",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharkea.pdf",
+        "sha256": "737d0de35579b873876350b546473f290db87362b78c10eae4b0098219776236",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharkgaim.pdf",
+        "sha256": "340c3f2cb63dfb838e2f7977bfe8549e6003791cbee067fc0f2e827639243a70",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharkhyach.pdf",
+        "sha256": "a6e3a3439d90a682c0b644039e9fb1b77b5cd555379c0c47c15d4d636d29a75d",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharkmin.pdf",
+        "sha256": "bf704e10338b847e1b6d914df82701ef42aaf631770a595382fa3f9a67f4f199",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharknarn.pdf",
+        "sha256": "d4a4f9fccf6797a378dde861f1f35093bd86926b02a74ea4a5b04c928076dac2",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharkvree.pdf",
+        "sha256": "0ec8d2a4147d66e47ba40d98d562e520c049d8d40798d917db26f04e39e35056",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/tigersharkyolu.pdf",
+        "sha256": "1884d8660142b25d6f1e832e52f00a7179e16de8738b6ee96a352dfbe9f9b903",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/valen.pdf",
+        "sha256": "f3ad785ce377ed2e2542103b4850dbdfde3eb74ccbc7425a971cd8f4fbdab842",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/victory.pdf",
+        "sha256": "ac0932e7b473eb6ca2a3073adb56a0f42445b94d36ab0746bc099e61005812c9",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/whitestaramethyst.pdf",
+        "sha256": "3a3138d57054afa3266b720033b332db518bb089515209a74f10eaa0cfe1aa67",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/whitestarblue.pdf",
+        "sha256": "53c68d32aebc4d5a8d7429ac733408fefd9e3c42bde1cb9655402017883694b7",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/whitestarcrimson.pdf",
+        "sha256": "486adff2226fab24afa1824048179c04f6c2c6e798467d81b963821a73ca7692",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/whitestarcrystal.pdf",
+        "sha256": "8969720673a9882ba776b2bea7a33bf3dd36ba727979079165c6e972a6f5e727",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/whitestargreen.pdf",
+        "sha256": "5829bb302a4eaa96fef603ed2b47dfe18c5b77858b84fb5c160ee9e51595bf5d",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Hyperion/whitestaryellow.pdf",
+        "sha256": "d5385f5e6aef540ac7d773a7aba4846e7df813548502068c949c4051ee30d32b",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/Mr. D/IA Victory.pdf",
+        "sha256": "a69fc8db71c7422f412e596dbbadbb81c766d9ddb2be760348ce243d6311ad53",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/The Great Machine/Enfali Patrol Cruiser Refit.pdf",
+        "sha256": "0349606b3c11f591e584c3f4ab02dca3ed8274f2d60246410fc1f5007a32dcf3",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/The Great Machine/IA Bluestar.pdf",
+        "sha256": "eb3893f5f2b83817578f65e5dd5092800fa1514708898866c650045c5e5b139e",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/The Great Machine/IA Valen Class Cruiser Mirror Mirror.pdf",
+        "sha256": "d6a01cb394c248be4c0c6330b9fb8cc427c94092124d8718dccf8394c01cf30b",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/The Great Machine/IA mirror mirror white star command ship (I).pdf",
+        "sha256": "bf7fc0656bede8a2aa2b0ddca83e12b72223cd15ceda1de88f3004fb84e88a62",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/The Great Machine/IA mirror mirror white star refit.pdf",
+        "sha256": "7938999b8019237f26708f1da46288e434f8347a20058745743f76277f085741",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/The Great Machine/ISA Agammenon Destroyer.pdf",
+        "sha256": "5ad1d1b2f5ae3eb7a36064865befbe9768f29328ad094ba1c8051d0bf892cdb8",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/The Great Machine/Liandra Refit.pdf",
+        "sha256": "b80bfc8ee6dfec9d2b68901a61b6b2bbd08ed45680a219c1c3ab01297a63a19b",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/The Great Machine/allegiance.pdf",
+        "sha256": "545ba6686a2ec605257036c8adb259069f3ec3aa0e57fd039c00b42120953ff5",
+        "pages": 1
+      },
+      {
+        "file": "interstellar_alliance.zip:Interstellar Alliance/The Great Machine/ia mirror mirror titan advanced destroyer.pdf",
+        "sha256": "4f5c7cbb9b4202e160eaad1e7f791d7633a2a653425f13523f288c11c5ba7c1f",
+        "pages": 1
+      }
+    ]
+  }
+]
