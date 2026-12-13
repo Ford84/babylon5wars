@@ -25,6 +25,7 @@ try{
  for(const side of [0,1])await fleet.locator('.fleet-columns > fieldset').nth(side).getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
  const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
  await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();assert.equal((await saved).status(),201);
+ await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='Start Battle With Saved Fleets'&&!b.disabled));
  await page.getByText('NPC Diplomacy And Mission Objectives',{exact:true}).click();
  await page.getByLabel('Enable Agreed NPC Scenario').check();
  const relationship=page.getByLabel(/^Relationship:/);await relationship.selectOption('allied');
@@ -53,7 +54,9 @@ try{
  await command({type:'fire',fire:{shots:[]}});d=await settle();
  for(let i=0;i<8&&d.game.status==='active';i++){const type={hangar:'hangar',vortex_closure:'vortex',adjust:'self-repair',link_unlink:'tractor-orders'}[d.game.phase_id];assert.ok(type,JSON.stringify(d.game));await command({type,shipId:own.id,maintain:false});d=await settle();}
  assert.equal(d.game.status,'finished');assert.equal(d.npcObjectiveStatus[0].status,'achieved');assert.deepEqual(d.npcOutcome.winners,[ally.owner_id]);
- await page.reload({waitUntil:'domcontentloaded'});await progress.waitFor();assert.match(await progress.innerText(),/Protect · Achieved/);assert.match(await progress.innerText(),/Scenario Winners:/);
+ const battleTitle=d.game.title;await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('.battle-lobby-open').filter({hasText:battleTitle}).click();
+ await page.getByRole('button',{name:'Load Selected Battle'}).click();await progress.waitFor();assert.match(await progress.innerText(),/Protect · Achieved/);assert.match(await progress.innerText(),/Scenario Winners:/);
  await page.screenshot({path:'browser-screens/npc-scenario-result.png'});
  assert.deepEqual(errors,[]);console.log('PASS NPC diplomacy setup, hostile EW rejection, protection mission, scenario outcome and reload');
 }finally{await browser.close();}
