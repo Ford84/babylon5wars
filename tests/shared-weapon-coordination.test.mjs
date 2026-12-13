@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {laterTierDefenceInputs} from '../shared/later-tier-defence.mjs';
-import {conventionalInterception} from '../shared/interception-policy.mjs';
+import {conventionalInterception,retainFighterInterception} from '../shared/interception-policy.mjs';
 import {ballisticInterception} from '../shared/ballistic-weapons.mjs';
 import {weaponForMode} from '../shared/weapon-mode-profile.mjs';
+import {newSentriFlight,resolveFighterVolleys} from '../shared/centauri-combat-data.mjs';
 
 const gun=(shipId,mountId,gun=1,extra={})=>({shipId,mountId,gun,role:'defensive',...extra});
 const ship=(id,condition={},deactivated=[])=>({id,kind:'ship',owner_id:'defender',private_state:{trial:{condition,powerAllocation:{deactivated}}}});
@@ -56,4 +57,24 @@ test('dual-mode weapon projection selects a single mode without changing install
  assert.equal(weaponForMode(card,'Pulse').intercept,-2);
  assert.throws(()=>weaponForMode(card,'Raking+Pulse'),/Unsupported/);
  assert.deepEqual(card,original);
+});
+
+test('earlier ballistic casualties remove a defensive airframe, not the rest of its flight',()=>{
+ const m={total:-6,contributions:[group('sentri',1),group('sentri',2),group('sentri',3)]};
+ const filtered=retainFighterInterception(m,(id,slot)=>id==='sentri'&&slot!==2);
+ assert.equal(filtered.total,-4);
+ assert.deepEqual(filtered.contributions,[m.contributions[0],m.contributions[2]]);
+ assert.equal(m.total,-6);
+ assert.deepEqual(retainFighterInterception(filtered,()=>false),{total:0,contributions:[]});
+});
+test('linked fighter volleys each pay armour, then waste any later hit on the same destroyed fighter',()=>{
+ const flight=newSentriFlight();
+ const first=resolveFighterVolleys(flight,{slot:1,direction:'forward',volleys:[5,5],linked:true});
+ assert.deepEqual(first.results.map(r=>r.armourApplied),[3,3]);
+ assert.deepEqual(first.results.map(r=>r.structureDamage),[2,2]);
+ const second=resolveFighterVolleys(first.flight,{slot:1,direction:'forward',volleys:[20,20],linked:true});
+ assert.equal(second.results[0].destroyed,true);
+ assert.equal(second.results[1].wasted,true);
+ assert.equal(second.flight.fighters.find(f=>f.slot===2).damage,0);
+ assert.equal(flight.fighters.find(f=>f.slot===1).damage,0);
 });
