@@ -1,3 +1,4 @@
+import {validateCapturedPilotLoss} from './captured-pilot-battle.mjs';
 import {hasFighterBombCarrier} from './shadow-fighter-bombs.mjs';
 import {shadowHangarOptions} from './shadow-fighter-bomb-battle.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
@@ -97,6 +98,8 @@ function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighter
  const o=hangarOptions(s,ship),unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
  if(![launch,recover,loss,launchFighters,tractorRecover].every(unique))fail('Invalid hangar selection');
  if(!cargoLossValid(o.lossOptions,loss,o.lossRequired))fail('Select the craft lost with occupied hangar boxes');
+ validateCapturedPilotLoss(s,ship,o,loss);
+ if(tractorRecover.filter(id=>o.tractorRecover.some(x=>x.id===id&&x.resistingPilot)).length>1)fail('Only one resisting armed pilot in a single bay is currently supported');
  const shuttleHull=hullProfile(ship.private_state.trial.libraryId),shuttlePlan=autonomousShuttlePlan(shuttleHull,ship.private_state.trial,s.turn,o,{launch,recover,loss});
  launch=shuttlePlan.launch;recover=shuttlePlan.recover;
  if(shuttlePlan.defer||shuttlePlan.completed){
