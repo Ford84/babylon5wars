@@ -43,11 +43,23 @@ export function checkTwoPlanetPass(){
  }
  const samples=[];
  try{
-  for(const z of [10,-10]){
-   camera.position.set(0,0,z);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
+  // Retain the two original opposite views; additionally measure the
+  // illuminated and dark hemispheres along the key's YZ projection. Keeping
+  // X zero separates the two globes in every view instead of overlapping them.
+  const [,sy,sz]=EARTH_RENDER_PROFILE.sunDirection;
+  const keyYZ=new THREE.Vector3(0,sy,sz).normalize().multiplyScalar(10);
+  const views=[
+   ['forward',new THREE.Vector3(0,0,10)],
+   ['reverse',new THREE.Vector3(0,0,-10)],
+   ['day',keyYZ],
+   ['night',keyYZ.clone().negate()]
+  ];
+  for(const [view,position] of views){
+   camera.position.copy(position);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
    pass.render({earth:true,theia:true});const both={earth:pixel(earth),ice:pixel(ice)};
-   pass.render({earth:false,theia:true});const iceOnly=pixel(ice);
-   samples.push({both,iceOnly});
+   pass.render({earth:false,theia:true});const iceOnly=pixel(ice),earthAbsent=pixel(earth);
+   pass.render({earth:true,theia:false});const earthOnly=pixel(earth);
+   samples.push({view,both,iceOnly,earthOnly,earthAbsent});
   }
   return {samples,error:renderer.getContext().getError(),mask:camera.layers.mask};
  }finally{pass.dispose();for(const m of owned)m.dispose();geometry.dispose();earth.material.dispose();ice.material.dispose();sourceShellMaterial.dispose();renderer.dispose();}

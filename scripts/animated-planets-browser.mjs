@@ -23,9 +23,22 @@ try{
  assert.deepEqual(isolation.processed.outside,[0,0,0,0],'transparent background retained');
  assert.deepEqual(isolation.restored,isolation.baseline,'ordinary render restored');assert.equal(isolation.error,0);assert.equal(isolation.mask,1);
  const pair=await page.evaluate(()=>window.checkTwoPlanetPass());
+ console.log('Planet profile isolation readback: '+JSON.stringify(pair));
+ await writeFile(dir+'/planet-profile-isolation.json',JSON.stringify(pair,null,2));
  assert.equal(pair.error,0);assert.equal(pair.mask,1);
- for(const sample of pair.samples){assert.deepEqual(sample.both.ice,sample.iceOnly,'Theia lighting and colour independent of Earth pass');assert.ok(Math.max(...sample.both.ice.slice(0,3))>40,'Theia visible even on reverse orbit');assert.equal(sample.both.ice[3],255);}
- assert.ok(Math.max(...pair.samples[0].both.earth.slice(0,3))>40,'Earth remains visible with both profiles');
+ assert.equal(pair.samples.length,4);
+ for(const sample of pair.samples){
+  assert.deepEqual(sample.both.ice,sample.iceOnly,'Theia lighting and colour independent of Earth pass: '+sample.view);
+  assert.ok(Math.max(...sample.both.ice.slice(0,3))>40,'Theia visible even on reverse orbit: '+sample.view);
+  assert.equal(sample.both.ice[3],255);
+  assert.deepEqual(sample.both.earth,sample.earthOnly,'Earth lighting and colour independent of Theia pass: '+sample.view);
+  assert.equal(sample.both.earth[3],255,'Earth opaque on both day and night sides: '+sample.view);
+  assert.deepEqual(sample.earthAbsent,[0,0,0,0],'Earth absent when its pass is disabled: '+sample.view);
+ }
+ const day=pair.samples.find(x=>x.view==='day').both.earth,night=pair.samples.find(x=>x.view==='night').both.earth;
+ const luminance=([r,g,b])=>.2126*r+.7152*g+.0722*b;
+ assert.ok(Math.max(...day.slice(0,3))>40,'Earth remains visibly illuminated on the day side with both profiles');
+ assert.ok(luminance(day)>luminance(night),'Earth preserves day/night lighting contrast');
  stage='controlled Earth calibration comparison';
  const calibration=await page.evaluate(()=>window.compareEarthCalibration());
  for(const sample of calibration){
