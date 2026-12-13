@@ -51,10 +51,12 @@ try{
    assert.equal(after.terrainModelsUnavailable,'0');
    const terrain=Object.fromEntries(Object.entries(after).filter(([k])=>/^terrain(?:Meteor|Asteroid|IndividualAsteroid|Planet|BlackHole|Celestial|Animation)/.test(k)));
    if(config.scene==='mixed'){
-    const rocks=Number(after.terrainMeteorRocks),original=Number(after.terrainMeteorOriginalDetailed),light=Number(after.terrainMeteorLightTextured),proxy=Number(after.terrainMeteorProxy);
-    assert.equal(original+light+proxy,rocks);
-    assert.equal(original,config.quality==='performance'?0:Math.min(rocks,config.quality==='balanced'?60:120));
-    assert.equal(light,config.quality==='performance'||config.variant!=='combined'?0:rocks-original);
+    const rocks=Number(after.terrainMeteorRocks),original=Number(after.terrainMeteorOriginalDetailed),shared=Number(after.terrainMeteorSharedTextured),proxy=Number(after.terrainMeteorProxy),scenes=JSON.parse(after.terrainMeteorSourceScenes);
+    assert.equal(original+shared+proxy,rocks);
+    assert.equal(original,config.quality==='performance'||config.variant==='combined'?0:Math.min(rocks,config.quality==='balanced'?60:120));
+    assert.equal(shared,config.quality==='performance'||config.variant!=='combined'?0:rocks);
+    if(shared){assert.deepEqual(scenes,[9]);assert.ok(Number(after.terrainMeteorBatches)>0);}
+    if(config.quality==='performance')assert.deepEqual(scenes,[]);
     const previous=JSON.parse(before.terrainCelestialPhases),current=JSON.parse(after.terrainCelestialPhases);
     assert.equal(current.length,3);for(const body of current){const old=previous.find(x=>x.id===body.id);assert.ok(old);assert.equal(body.periodSeconds,3600);assert.ok((body.phase-old.phase+1)%1>0,'Celestial phase stopped: '+body.id);}
    }
@@ -62,7 +64,7 @@ try{
    const metrics=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
    const report={...measured.config,readyMs,cpuRenderMs:summary(measured.samples.map(s=>s.cpuRenderMs)),twoRafUpdateMs:summary(measured.intervals),calls:summary(measured.samples.map(s=>s.calls)),triangles:summary(measured.samples.map(s=>s.triangles)),renderer:latest,terrain,jsHeapUsedBytes:metrics.JSHeapUsedSize,modelRequests:measured.resources.length,modelTransferBytes:measured.resources.reduce((n,x)=>n+x.transferBytes,0),modelResources:measured.resources};
    await page.locator('#close-benchmark').click();await page.waitForFunction(()=>window.modelCacheStats().entries===0,null,{timeout:60000});report.cacheReleased=true;
-   reports.push(report);await save();console.log('GPU BENCHMARK '+JSON.stringify({ships:report.ships,scene:report.scene,quality:report.quality,variant:report.variant,calls:report.calls,triangles:report.triangles,cpuRenderMs:report.cpuRenderMs,twoRafUpdateMs:report.twoRafUpdateMs,pooled:latest.pooledUnits,fighters:latest.fighterStats,meteors:terrain.terrainMeteorRocks,original:terrain.terrainMeteorOriginalDetailed,light:terrain.terrainMeteorLightTextured,proxy:terrain.terrainMeteorProxy,cacheReleased:true}));
+   reports.push(report);await save();console.log('GPU BENCHMARK '+JSON.stringify({ships:report.ships,scene:report.scene,quality:report.quality,variant:report.variant,calls:report.calls,triangles:report.triangles,cpuRenderMs:report.cpuRenderMs,twoRafUpdateMs:report.twoRafUpdateMs,pooled:latest.pooledUnits,fighters:latest.fighterStats,meteors:terrain.terrainMeteorRocks,original:terrain.terrainMeteorOriginalDetailed,shared:terrain.terrainMeteorSharedTextured,meteorSourceScenes:terrain.terrainMeteorSourceScenes,meteorBatches:terrain.terrainMeteorBatches,proxy:terrain.terrainMeteorProxy,cacheReleased:true}));
   }finally{await context.close();}
  }
  const find=(ships,scene,variant)=>reports.find(r=>r.ships===ships&&r.scene===scene&&r.variant===variant&&r.quality==='high');

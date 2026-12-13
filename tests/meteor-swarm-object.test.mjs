@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {readFileSync} from 'node:fs';
-import {createMeteorSwarmTracks,sampleMeteorTrack,createMeteorSwarmObject,METEOR_SWARM_LIBRARY,METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT,meteorDetailAllocations} from '../src/meteor-swarm-object.js';
+import {createMeteorSwarmTracks,sampleMeteorTrack,createMeteorSwarmObject,METEOR_SWARM_LIBRARY,METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT,meteorDetailAllocations,METEOR_SOURCE_MODEL} from '../src/meteor-swarm-object.js';
 const library=()=>{
  const root=new THREE.Group(),geometry=new THREE.BoxGeometry(1,1,1),material=new THREE.MeshStandardMaterial();
  for(let i=0;i<10;i++){const scene=new THREE.Group(),mesh=new THREE.Mesh(geometry,material);scene.add(mesh);root.add(scene);}
@@ -27,9 +27,9 @@ test('individual meteors drift, tumble and shrink before seamless recycling',()=
  assert.equal(sampleMeteorTrack(t,0).scale,0);assert.ok(sampleMeteorTrack(t,period*.99999).scale<.001);
  assert.deepEqual(sampleMeteorTrack(t,0),sampleMeteorTrack(t,period));
 });
-test('real scene variants are instanced, updated and bounded by detailed/proxy budgets',()=>{
+test('diagnostic baseline retains historical variant and proxy budgets',()=>{
  const source=library(),tracks=createMeteorSwarmTracks({count:600});
- const swarm=createMeteorSwarmObject({source:source.root,tracks});
+ const swarm=createMeteorSwarmObject({source:source.root,tracks,legacyVariants:true});
  assert.equal(swarm.rockCount,600);assert.equal(swarm.detailCount,METEOR_DETAIL_LIMIT);assert.equal(swarm.proxyCount,600-METEOR_DETAIL_LIMIT);
  assert.equal(swarm.root.children.reduce((n,m)=>n+m.count,0),600);
  assert.equal(swarm.root.children.length,11);
@@ -38,7 +38,7 @@ test('real scene variants are instanced, updated and bounded by detailed/proxy b
  swarm.dispose();source.geometry.dispose();source.material.dispose();
 });
 test('source transforms are preserved, shared resources retained, and fallback disposed exactly once',()=>{
- const source=library();source.root.position.set(4,5,6);source.root.children[0].children[0].position.set(.2,.3,.4);
+ const source=library();source.root.position.set(4,5,6);source.root.children[METEOR_SOURCE_MODEL.scene].children[0].position.set(.2,.3,.4);
  const track={...createMeteorSwarmTracks({count:1})[0],phase:.5,rotation:[0,0,0],radius:.5};
  const swarm=createMeteorSwarmObject({source:source.root,tracks:[track]});
  const m=new THREE.Matrix4();swarm.root.children[0].getMatrixAt(0,m);
@@ -88,31 +88,31 @@ test('meteor density falls per hex, and a full board or many isolated swarms sha
  const sparse=meteorSwarmPlan(map,[{type:'meteor-swarm',hexes:isolated}]);assert.equal(sparse.clusterCount,isolated.length);assert.equal(sparse.tracks.length,METEOR_SWARM_LIMIT);
 });
 
-test('tactical textured overflow keeps all 600 tracks, original-shape budget and shared field-rock geometry',()=>{
+test('all 600 retained meteors use exactly one shared textured source batch by default',()=>{
  const source=library(),tracks=createMeteorSwarmTracks({count:600});
- // Distinguish the source scene used for lighter textured instances.
- const lightweight=new THREE.IcosahedronGeometry(1,0),fieldRock=source.root.children[9].children[0];fieldRock.geometry=lightweight;
- const swarm=createMeteorSwarmObject({source:source.root,tracks,texturedOverflow:true});
- assert.equal(swarm.rockCount,600);assert.equal(swarm.originalDetailCount,120);assert.equal(swarm.lightTexturedCount,480);
+ const lightweight=new THREE.IcosahedronGeometry(1,0),fieldRock=source.root.children[METEOR_SOURCE_MODEL.scene].children[0];fieldRock.geometry=lightweight;
+ const swarm=createMeteorSwarmObject({source:source.root,tracks});
+ assert.equal(METEOR_SOURCE_MODEL.id,'asteroid-10');assert.equal(swarm.rockCount,600);
+ assert.equal(swarm.originalDetailCount,0);assert.equal(swarm.sharedTexturedCount,600);
  assert.equal(swarm.detailCount,600);assert.equal(swarm.proxyCount,0);
- assert.equal(swarm.root.children.length,10);
- const batch=swarm.root.children.find(mesh=>mesh.geometry===lightweight);assert.equal(batch.count,492);assert.equal(batch.material,fieldRock.material);
+ assert.deepEqual(swarm.sourceScenes,[9]);assert.equal(swarm.batchCount,1);assert.equal(swarm.root.children.length,1);
+ const batch=swarm.root.children[0];assert.equal(batch.count,600);assert.equal(batch.geometry,lightweight);assert.equal(batch.material,fieldRock.material);
  const initial=snapshot(swarm);swarm.update(11);assert.notDeepEqual(snapshot(swarm),initial);swarm.update(25);assert.deepEqual(snapshot(swarm),initial);
  let shared=0;lightweight.addEventListener('dispose',()=>shared++);swarm.dispose();assert.equal(shared,0);
  lightweight.dispose();source.geometry.dispose();source.material.dispose();
 });
-test('textured overflow preserves fallback when the light source is missing and exact phase at swap',()=>{
+test('single source preserves exact phase and uses complete proxy fallback if the selected scene is missing',()=>{
  const source=library(),tracks=createMeteorSwarmTracks({count:240});
  const original=createMeteorSwarmObject({tracks});original.update(7);
- const textured=createMeteorSwarmObject({source:source.root,tracks,texturedOverflow:true,detailLimit:0});textured.update(7);
- // Synthetic library has identity transforms; all tracks stay in input order.
- assert.deepEqual(snapshot(textured),snapshot(original));
- source.root.remove(source.root.children[9]);
- const missing=createMeteorSwarmObject({source:source.root,tracks,texturedOverflow:true,detailLimit:60});
- assert.equal(missing.originalDetailCount,60);assert.equal(missing.lightTexturedCount,0);assert.equal(missing.proxyCount,180);
+ const textured=createMeteorSwarmObject({source:source.root,tracks,detailLimit:0});textured.update(7);
+ assert.deepEqual(snapshot(textured),snapshot(original));assert.equal(textured.detailCount,240);
+ source.root.remove(source.root.children[METEOR_SOURCE_MODEL.scene]);
+ const missing=createMeteorSwarmObject({source:source.root,tracks});
+ assert.equal(missing.originalDetailCount,0);assert.equal(missing.sharedTexturedCount,0);assert.equal(missing.proxyCount,240);
+ assert.deepEqual(missing.sourceScenes,[]);assert.equal(missing.batchCount,1);
  for(const obj of [original,textured,missing])obj.dispose();source.geometry.dispose();source.material.dispose();
 });
-test('original-shape budget is distributed exactly across spatial batches',()=>{
+test('diagnostic legacy budget is distributed exactly across spatial batches',()=>{
  assert.deepEqual(meteorDetailAllocations([0,4,4,4],5),[0,2,2,1]);
  assert.deepEqual(meteorDetailAllocations([2,0,3],120),[2,0,3]);
  assert.deepEqual(meteorDetailAllocations([0,0],120),[0,0]);
