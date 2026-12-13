@@ -25,7 +25,8 @@ export function validateBlackHoleField(map,hazards){
  if(!reserved.length)return null;
  const h=reserved[0],close=isCloseBlackHole(h);
  const sourceValid=close?h.edge===3&&h.source===undefined&&h.physicalSource===undefined:h.physicalSource===true&&h.edge===undefined&&same(h.source,blackHoleSource(map));
- if(reserved.length!==1||!isGlobalBlackHole(h)||!sourceValid||h.bodyId!==undefined||h.hexes.length!==map.columns*map.rows||h.hexes.some(p=>!boardContains(map,p))||new Set(h.hexes.map(p=>p.q+','+p.r)).size!==h.hexes.length)throw RangeError('Black hole battlefield requires a single complete gravity field and valid source');
+ if(reserved.length!==1||!isGlobalBlackHole(h)||h.bodyId!==undefined||h.hexes.length!==map.columns*map.rows||h.hexes.some(p=>!boardContains(map,p))||new Set(h.hexes.map(p=>p.q+','+p.r)).size!==h.hexes.length)throw RangeError('Black hole battlefield requires a single complete gravity field');
+ if(!sourceValid)throw RangeError(close?'Close proximity black hole requires gravity towards the bottom edge without an in-board physical source':'Black hole battlefield requires its central physical source');
  if(!close&&hazards.some(x=>x!==h&&(['planet','moon','asteroid'].includes(x.type))&&x.hexes.some(p=>same(p,h.source))))throw RangeError('Remove terrain occupying the black hole source hex');
  if(hazards.some(x=>x!==h&&(x.type==='gravity'||x.modelId==='stellar-black-hole')))throw RangeError('Remove additional gravity wells and legacy black holes before selecting the Black Hole map');
  return h;
