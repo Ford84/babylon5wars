@@ -1,0 +1,68 @@
+{
+  "modelUid": "ebe9353f4766419e8b52ff0243e749a2",
+  "capturedAt": "2026-12-12T22:55:54.306Z",
+  "viewerApiVersion": "1.12.1",
+  "postProcessing": {
+    "enable": true,
+    "bloomEnable": true,
+    "bloomFactor": 0.23284823284823286,
+    "bloomThreshold": 0,
+    "bloomRadius": 1,
+    "toneMappingEnable": true,
+    "toneMappingMethod": "default",
+    "toneMappingExposure": 2,
+    "toneMappingBrightness": 1,
+    "toneMappingContrast": 0,
+    "toneMappingSaturation": 0.9757449757449758,
+    "grainEnable": false,
+    "sharpenEnable": false,
+    "chromaticAberrationEnable": false,
+    "vignetteEnable": false,
+    "colorBalanceEnable": false,
+    "dofEnable": false,
+    "ssrEnable": false,
+    "ssaoEnable": false,
+    "taaEnable": true,
+    "taaTransparent": true
+  },
+  "environment": {
+    "enabled": false
+  },
+  "lightsEnabled": false,
+  "materials": {
+    "PhotonRing": {
+      "emission": 10,
+      "colour": [
+        1,
+        0.93,
+        0.75
+      ]
+    },
+    "EventHorizon": {
+      "emission": 1,
+      "colour": [
+        0,
+        0,
+        0
+      ]
+    },
+    "DiskParticles": {
+      "emission": 10,
+      "colour": [
+        1,
+        0,
+        0
+      ],
+      "alphaMask": true
+    },
+    "AccretionDisk_Emissive": {
+      "emission": 5.9891421266896625,
+      "opacity": 0.5684423869190546,
+      "opacityType": "dithering"
+    }
+  },
+  "animation": {
+    "name": "DiskRotation",
+    "duration": 24
+  }
+}

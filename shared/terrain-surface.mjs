@@ -1,3 +1,4 @@
+import {isBlackHole} from './terrain-models.mjs';
 import {solidTerrainAt,resolveSurfaceEntry,crashSurvival,resolveDebrisImpact} from './terrain-physical.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
@@ -10,16 +11,17 @@ import {SHUTTLE} from './small-craft-state.mjs';
 const record=(s,type,details)=>s.journal.push({type,turn:s.turn,phase:s.phase,...details});
 const small=u=>['fighter-flight','shuttle'].includes(u.kind);
 const profile=terrainUnitProfile;
-export function crashTerrainUnit(s,u,speed,die,objectId){
- const percentile=(die(10)-1)*10+die(10),survival=crashSurvival(speed,percentile);
+export function crashTerrainUnit(s,u,speed,die,objectId,{singularity=false}={}){
+ const percentile=singularity?null:(die(10)-1)*10+die(10),survival=singularity?0:crashSurvival(speed,percentile);
  if(u.kind==='fighter-flight'){const d=fighterFlightData(u.flightType);for(const f of u.fighters){f.destroyed=true;f.damage=d.structureBoxes;f.lastDamagedTurn=s.turn;}u.status='destroyed';}
  else if(u.kind==='shuttle'){u.status='destroyed';u.damage=shuttleBoxes(u);}
  else u.private_state.trial.condition.damage.shipDestroyed=true;
  if(u.movement)u.movement.remaining=0;const m=u.private_state?.trial?.movement?.state;if(m)m.remaining=0;
- record(s,'terrain_surface_crash',{shipId:u.id,objectId,speed,percentile,crewSurvivalPercent:survival});return {crashed:true,landed:false,survival};
+ record(s,'terrain_surface_crash',{shipId:u.id,objectId,speed,percentile,crewSurvivalPercent:survival,...(singularity?{singularity:true}:{})});return {crashed:true,landed:false,survival};
 }
 export function resolveTerrainSurface(s,u,die,{forced=false}={}){
  if(u.terrainLanded)return null;const body=solidTerrainAt(s.scenario,u);if(!body)return null;
+ if(isBlackHole(body)||body.kind==='black-hole')return crashTerrainUnit(s,u,Math.abs(u.speed??0),die,body.id,{singularity:true});
  const p=profile(u),nebula=s.scenario?.terrainType==='nebula'&&!environmentalResistance(p),capacity=u.kind==='fighter-flight'?fighterOperationalStats(u).freeThrust:u.kind==='shuttle'?shuttleEffectiveThrust(u,SHUTTLE.thrust):0;
  const atmosphericCapable=p?.atmosphericCapable!==false&&p?.specialRules?.atmosphericCapable!==false,atmosphere=(s.scenario?.terrainHazards??[]).some(h=>h.type==='atmosphere'&&(h.bodyId===body.id||h.hexes.some(x=>x.q===u.q&&x.r===u.r)));
  const speed=Math.abs(u.speed??0),result=resolveSurfaceEntry({speed,unspentThrust:Math.max(0,capacity-(nebula?1:0)-(u.movement?.spent??0)),smallCraft:small(u),atmosphere,atmosphericCapable,forced});

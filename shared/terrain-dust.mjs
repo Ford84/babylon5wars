@@ -19,19 +19,22 @@ function allocate(budgets,limit){
  }
  return out;
 }
-export function dustModelPlan(map,hazards=[]){
- const clusters=connectedTerrainClusters(map,hazards,'dust'),budgets=clusters.map(c=>dustBudget(c.length));
+function cloudModelPlan(map,hazards,type){
+ const dark=type==='dark-matter-cloud',clusters=connectedTerrainClusters(map,hazards,type),budgets=clusters.map(c=>{const b=dustBudget(c.length);return dark?{wisps:Math.min(512,Math.ceil(b.wisps*1.5)),grains:Math.min(600,Math.round(b.grains*.25))}:b;});
  function scatter(kind){
   const allocations=allocate(budgets.map(b=>b[kind]),DUST_LIMITS[kind]),haze=kind==='wisps';
   return clusters.flatMap((cells,index)=>{
-   const count=allocations[index],rng=rngFor(cells[0].q,cells[0].r,haze?1:2);
+   const count=allocations[index],rng=rngFor(cells[0].q,cells[0].r,(haze?1:2)+(dark?10:0));
    return Array.from({length:count},(_,i)=>{
     const cell=cells[Math.floor((i+.5)*cells.length/count)],p=hexWorld(cell.q,cell.r);
     const angle=rng()*Math.PI*2,offset=Math.sqrt(rng())*(haze?4.5:7.5);
-    return {q:cell.q,r:cell.r,x:p.x+Math.cos(angle)*offset,y:(rng()-.5)*(haze?8:9),z:p.z+Math.sin(angle)*offset,
-      size:haze?16+rng()*9:.25+rng()*.65,phase:rng()*Math.PI*2,tint:rng(),drift:haze?.65:1};
+    return {q:cell.q,r:cell.r,x:p.x+Math.cos(angle)*offset,y:(rng()-.5)*(dark?14:haze?8:9),z:p.z+Math.sin(angle)*offset,
+      size:haze?(dark?19:16)+rng()*9:.25+rng()*.65,phase:rng()*Math.PI*2,tint:rng(),drift:dark?.4:haze?.65:1};
    });
   });
  }
  return {hexCount:clusters.reduce((n,c)=>n+c.length,0),clusterCount:clusters.length,wisps:scatter('wisps'),grains:scatter('grains')};
 }
+
+export function dustModelPlan(map,hazards=[]){return cloudModelPlan(map,hazards,'dust');}
+export function darkMatterModelPlan(map,hazards=[]){return cloudModelPlan(map,hazards,'dark-matter-cloud');}
