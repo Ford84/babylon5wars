@@ -20,10 +20,6 @@ export function resolveGraphics(value,device={}){
 export function graphicsPixelRatio(profile,width,height,dpr=1){
  return Math.min(Math.max(.25,dpr),profile.pixelRatio,Math.sqrt(profile.pixelBudget/Math.max(1,width*height)));
 }
-export function capPlanetQuality(quality,profile){
- const tiers=['standard','high','4k','ultra'];
- return tiers[Math.min(Math.max(0,tiers.indexOf(quality)),tiers.indexOf(profile.planet))];
-}
 // Even deterministic sampling, not a prefix: preserve coverage across the whole footprint.
 export function visualSample(items,fraction){
  if(!items.length||fraction>=1)return items;

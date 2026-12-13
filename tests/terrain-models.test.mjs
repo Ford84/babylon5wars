@@ -72,7 +72,7 @@ test('model plan separates individual rocks from unchanged legacy fields and hon
  assert.deepEqual(asteroidFootprint({...larger,asteroidRotation:270}),larger.hexes);
 });
 
-import {planetModelChoices,readPlanetQuality,savePlanetQuality,PLANET_QUALITY_STORAGE_KEY} from '../shared/terrain-models.mjs';
+import {planetModelChoices} from '../shared/terrain-models.mjs';
 import {createHash} from 'node:crypto';
 test('all six 2K planet models have valid manifest checksums and original animation channels; standard assets remain available',()=>{
  const manifest=JSON.parse(readFileSync(new URL('../public/models/terrain/high/manifest.json',import.meta.url),'utf8'));
@@ -91,23 +91,10 @@ test('all six 2K planet models have valid manifest checksums and original animat
   assert.ok(readFileSync(new URL('../public'+standard.url,import.meta.url)).length>0);
  }
 });
-test('planet graphics preference defaults to high and persists standard independently of terrain state',()=>{
- const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
- assert.equal(readPlanetQuality(storage),'high');
- assert.equal(savePlanetQuality(storage,'standard'),'standard');
- assert.equal(values.get(PLANET_QUALITY_STORAGE_KEY),'standard');
- assert.equal(readPlanetQuality(storage),'standard');
- assert.equal(savePlanetQuality(storage,'invalid'),'high');
- assert.equal(readPlanetQuality({getItem(){throw Error('blocked');}}),'high');
- assert.equal(savePlanetQuality({setItem(){throw Error('blocked');}},'standard'),'standard');
-});
-
-
-test('ultra preference is opt-in and Earth assets retain the original bytes within the Cloudflare asset limit',()=>{
+test('highest asset tier and Earth assets retain the original bytes within the Cloudflare asset limit',()=>{
  const [earth,fourK,high,standard]=planetModelChoices(PLANET_MODELS['planet-continental'],'ultra');
  assert.equal(earth.quality,'ultra');assert.equal(earth.layers.length,1);assert.equal(fourK.quality,'4k');assert.deepEqual([high,standard],planetModelChoices(PLANET_MODELS['planet-continental'],'high'));
  assert.deepEqual(planetModelChoices(PLANET_MODELS['planet-lava'],'ultra'),planetModelChoices(PLANET_MODELS['planet-lava'],'high'));
- assert.equal(savePlanetQuality(null,'ultra'),'ultra');
  for(const [url,bytes,hash,meshes] of [[earth.url,5043372,'79bac3405d29afff92c7c714030f23bdceb24063a7fec38142e5aecd1151963c',1],[earth.layers[0].url,25093500,'745b190cf568954f94fbbab6225c9280e49943cdcc6e32b5a84d1307cad0f24e',3]]){
   const data=readFileSync(new URL('../public'+url,import.meta.url));
   assert.equal(data.length,bytes);assert.ok(bytes<25*1024*1024);assert.equal(createHash('sha256').update(data).digest('hex'),hash);

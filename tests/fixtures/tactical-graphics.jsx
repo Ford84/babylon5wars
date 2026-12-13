@@ -2,6 +2,9 @@ import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import Map3D from '../../src/Map3D.jsx';
 import '../../src/style.css';
+import {GRAPHICS_KEY,readGraphics,saveGraphics} from '../../src/tactical-graphics.mjs';
+import {MAP_PRESETS} from '../../shared/battle-setup.mjs';
+import {newTerrainZone} from '../../shared/terrain-editor.mjs';
 const zone=(id,type,coords,extra={})=>({id,type,hexes:coords.map(([q,r])=>({q,r})),...extra});
 // Reproduce the eight-feature saved-battle mix without copying accounts or private orders.
 const hazards=[
@@ -14,8 +17,9 @@ const hazards=[
  zone('debris','debris',[[5,7],[4,8],[3,9],[2,10],[1,11],[1,10],[2,9],[3,8],[4,7],[2,8],[1,9],[4,9],[3,10],[5,8],[2,11],[4,10],[3,12],[3,11],[2,12],[1,12],[1,13],[2,13],[2,14],[1,14]],{strength:1}),
  zone('gravity','gravity',[[4,37],[5,37],[7,37],[6,37],[4,38],[2,37],[3,37],[3,38],[2,38],[5,38],[3,39],[2,39],[1,39]],{strength:1,edge:0})
 ];
-function App(){const [quality,setQuality]=useState('performance'),[selected,setSelected]=useState(''),[lost,setLost]=useState(false);
+function App(){const [quality,setQuality]=useState(()=>localStorage.getItem(GRAPHICS_KEY)?readGraphics(localStorage):'performance'),[selected,setSelected]=useState(''),[lost,setLost]=useState(false),[planet,setPlanet]=useState(false);
+ const changeQuality=value=>{saveGraphics(localStorage,value);setQuality(value);};
  const ships=[{id:'focus',label:'Near Meteor',q:14,r:5,facing:0,kind:'ballistic-marker'}];
- return <>{lost?<p role="status">Graphics recovery requested</p>:<Map3D ships={ships} selected={selected} setSelected={setSelected} preset="standard-rect" terrainHazards={hazards} tacticalGraphics={quality} onTacticalGraphicsChange={setQuality} onGraphicsUnavailable={()=>setLost(true)}/>}</>;
+ return <><button onClick={()=>setPlanet(true)}>Test Planet Assets</button>{lost?<p role="status">Graphics recovery requested</p>:<Map3D ships={ships} selected={selected} setSelected={setSelected} preset="standard-rect" terrainHazards={planet?[newTerrainZone('planet',[],MAP_PRESETS['standard-rect'])]:hazards} tacticalGraphics={quality} onTacticalGraphicsChange={changeQuality} onGraphicsUnavailable={()=>setLost(true)}/>}</>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
