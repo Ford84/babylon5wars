@@ -11,7 +11,6 @@ import {reconcileSceneUnits,clearSceneUnits,makeInstancedFormation,disposeFormat
 import {createEarthRenderPass} from './earth-render-profile.js';
 import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
-import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,fighterDisplayPosition,MODEL_DEFAULTS,tacticalModelYaw,modelYawCorrection,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
 import {clonePresentationModel} from './showcase-model-geometry.js';
@@ -204,7 +203,7 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
     describe,
     create:({unit:s},descriptor,id)=>{
      const model=descriptor.create(),meshes=[];
-     model.traverse(o=>{if(o.isMesh){o.userData.shipId=id;if(!s.visualOnly)meshes.push(o);}});
+     model.traverse(o=>{if(o.isMesh){o.userData.shipId=id;meshes.push(o);}});
      const ring=new THREE.Mesh(ringGeometry.get(s.kind==='shuttle'),ringMaterial.get(false));ring.userData.mapRing=true;ring.userData.visualOnly=!!s.visualOnly;ring.rotation.x=-Math.PI/2;
      scene.add(model,ring);return {model,ring,meshes};
     },
@@ -212,15 +211,22 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
      if(s.kind==='jump-point')jumpAnimator.sync(model,s);
      model.position.set(x,1,z);
      model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(tacticalHullModelKey(s))&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?tacticalHullModel(s):null);
-     ring.position.set(x,.1,z);ring.material=ringMaterial.get(inputs.current.selected===id);
+     ring.userData.visualOnly=!!s.visualOnly;ring.position.set(x,.1,z);ring.material=ringMaterial.get(inputs.current.selected===id);
     },
     remove:removeUnit
    });
-   unitPool.sync(layout.flatMap(({unit:s},i)=>{const id=s.id??i,entry=instances.get(id);return entry&&(s.kind==='shuttle'||isOrbitalSatellite(hullProfile(s.public_state?.libraryId)))?[{id,model:entry.model,key:entry.key,asset:entry.asset,visualOnly:!!s.visualOnly}]:[];}));
-   pick.length=0;for(const [id,entry] of instances)if(!unitPool.has(id))pick.push(...entry.meshes);pick.push(...unitPool.pickMeshes());
+   // Pool registered hulls and small craft, not transient markers or
+   // fighter formations. Keep a promoted close-up hull independent of the
+   // tactical factory, and let pending/failed promotion retain its batch.
+   unitPool.sync(layout.flatMap(({unit:s},i)=>{
+    const id=s.id??i,entry=instances.get(id);
+    const eligible=s.kind==='shuttle'||(!['jump-point','ballistic-marker','fighter-flight'].includes(s.kind)&&!!hullProfile(s.public_state?.libraryId));
+    return entry&&eligible&&!detailFor(s)?[{id,model:entry.model,key:entry.key,asset:entry.asset,visualOnly:!!s.visualOnly}]:[];
+   }));
+   pick.length=0;for(const [id,entry] of instances)if(!unitPool.has(id)&&!entry.ring.userData.visualOnly)pick.push(...entry.meshes);pick.push(...unitPool.pickMeshes());
    releaseUnused();updateCamera();
    // DOM acceptance probe reflects actual instantiated registered models, not asset requests or fallback tokens.
-   host.dataset.renderedHullIds=JSON.stringify(layout.filter(({unit:s})=>hullFactories.has(tacticalHullModelKey(s))&&instances.get(s.id)?.meshes.length>0).map(({unit:s})=>s.public_state.libraryId));
+   host.dataset.renderedHullIds=JSON.stringify(layout.filter(({unit:s})=>!s.visualOnly&&hullFactories.has(tacticalHullModelKey(s))&&instances.get(s.id)?.meshes.length>0).map(({unit:s})=>s.public_state.libraryId));
    // Optional local acceptance probe: inspect actual rendered model instances.
    // No audit work or additional public data when the caller does not opt in.
    if(auditRef.current){

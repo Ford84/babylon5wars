@@ -88,10 +88,23 @@ function unitStaticParts(model){
  });
  return supported&&parts.length?parts:null;
 }
-const matchingPart=(a,b)=>a.geometry===b.geometry&&a.material===b.material&&a.layers.mask===b.layers.mask&&a.renderOrder===b.renderOrder&&a.castShadow===b.castShadow&&a.receiveShadow===b.receiveShadow&&a.frustumCulled===b.frustumCulled;
+const sameMaterials=(a,b)=>a===b||Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((mat,i)=>mat===b[i]);
+const matchingPart=(a,b)=>a.geometry===b.geometry&&sameMaterials(a.material,b.material)&&a.layers.mask===b.layers.mask&&a.renderOrder===b.renderOrder&&a.castShadow===b.castShadow&&a.receiveShadow===b.receiveShadow&&a.frustumCulled===b.frustumCulled;
 export function unitPickId(hit){
  const ids=hit.object.userData.unitInstanceIds;
  return ids?ids[hit.instanceId]:hit.object.userData.shipId;
+}
+export const UNIT_INSTANCE_CHUNK_SIZE=384;
+export function spatialUnitGroups(items){
+ if(items.length<=8)return [{chunk:'all',items}];
+ const chunks=new Map(),position=new THREE.Vector3();
+ for(const item of items){
+  position.setFromMatrixPosition(item.model.matrixWorld);
+  const chunk=Math.floor(position.x/UNIT_INSTANCE_CHUNK_SIZE)+':'+Math.floor(position.z/UNIT_INSTANCE_CHUNK_SIZE);
+  if(!chunks.has(chunk))chunks.set(chunk,[]);
+  chunks.get(chunk).push(item);
+ }
+ return [...chunks].map(([chunk,items])=>({chunk,items}));
 }
 export function createUnitInstancePool(scene){
  const root=new THREE.Group();root.name='Tactical Unit GPU Batches';scene.add(root);
@@ -112,7 +125,8 @@ export function createUnitInstancePool(scene){
   }
   root.updateWorldMatrix(true,false);
   const inverse=root.matrixWorld.clone().invert(),matrix=new THREE.Matrix4();
-  for(const [asset,keys] of buckets)for(const [key,items] of keys){
+  for(const [asset,keys] of buckets)for(const [baseKey,all] of keys)for(const {chunk,items} of spatialUnitGroups(all)){
+   const key=JSON.stringify([baseKey,chunk]);
    if(items.length<2)continue;
    const first=items[0].parts;
    if(items.some(item=>item.parts.length!==first.length||item.parts.some((part,i)=>!matchingPart(first[i],part))))continue;

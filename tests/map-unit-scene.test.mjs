@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {reconcileSceneUnits,clearSceneUnits,makeInstancedFormation,disposeFormationInstances,fighterFormationAudit,createUnitInstancePool,unitPickId} from '../src/map-unit-scene.mjs';
+import {reconcileSceneUnits,clearSceneUnits,makeInstancedFormation,disposeFormationInstances,fighterFormationAudit,createUnitInstancePool,unitPickId,UNIT_INSTANCE_CHUNK_SIZE} from '../src/map-unit-scene.mjs';
 import {FIGHTER_DISPLAY_POSITIONS} from '../shared/ship-assets.mjs';
 test('movement and selection keep model identity; new assets, formations and removed units reconcile independently',()=>{
  const instances=new Map(),removed=[],created=[];
@@ -105,4 +105,32 @@ test('cross-unit pooling keeps factories, poses and visual-only identities isola
  material.transparent=true;pool.sync(items);assert.deepEqual(pool.stats(),{units:0,batches:0});assert.ok(items.every(item=>item.model.visible));
  material.transparent=false;pool.sync(items);pool.dispose();assert.ok(items.every(item=>item.model.visible));assert.equal(scene.getObjectByName('Tactical Unit GPU Batches'),undefined);
  geometry.dispose();material.dispose();
+});
+
+test('capital hull detail promotion and pose changes split only the affected unit and restore shared tactical batches',()=>{
+ const scene=new THREE.Scene(),{root,geometry,material}=craftTemplate(),pool=createUnitInstancePool(scene),low=()=>root.clone(true),full=()=>root.clone(true),open=()=>root.clone(true);
+ const items=['a','b','c'].map((id,i)=>{const model=low();model.position.set(i*40,1,20);scene.add(model);return {id,model,asset:low,key:'hull:same',visualOnly:false};});
+ pool.sync(items);assert.deepEqual(pool.stats(),{units:3,batches:2});
+ const retired=pool.pickMeshes();let disposed=0;for(const batch of retired)batch.addEventListener('dispose',()=>disposed++);
+ // While a full asset is pending, no factory identity has changed.
+ pool.sync(items);assert.equal(pool.pickMeshes()[0],retired[0]);
+ const promoted={...items[0],model:full(),asset:full};scene.add(promoted.model);promoted.model.position.copy(items[0].model.position);
+ pool.sync([promoted,...items.slice(1)]);assert.equal(disposed,2);assert.equal(promoted.model.visible,true);assert.equal(pool.audit('a').unitInstanced,false);assert.deepEqual(pool.pickMeshes()[0].userData.unitInstanceIds,['b','c']);
+ const pose={...items[1],model:open(),asset:open,key:'hull:same:petals-open'};scene.add(pose.model);
+ pool.sync([promoted,pose,items[2]]);assert.deepEqual(pool.stats(),{units:0,batches:0});assert.equal(pose.model.visible,true);
+ pool.sync(items);assert.deepEqual(pool.stats(),{units:3,batches:2});assert.ok(items.every(item=>!item.model.visible));
+ pool.dispose();assert.ok(items.every(item=>item.model.visible));geometry.dispose();material.dispose();
+});
+test('large identical hull groups have independent frustum bounds and preserve material arrays, identity and singletons',()=>{
+ const scene=new THREE.Scene(),geometry=new THREE.BoxGeometry(4,4,8),materials=[new THREE.MeshStandardMaterial(),new THREE.MeshStandardMaterial()],factory=()=>new THREE.Mesh(geometry,[...materials]),pool=createUnitInstancePool(scene);
+ // Three spatial clusters: the final singleton must stay visible and independent.
+ const items=Array.from({length:9},(_,i)=>{const model=factory();model.position.set(i===8?3*UNIT_INSTANCE_CHUNK_SIZE:Math.floor(i/4)*UNIT_INSTANCE_CHUNK_SIZE+(i%4)*18+20,1,20);scene.add(model);return {id:'capital-'+i,model,asset:factory,key:'hull:test',visualOnly:false};});
+ pool.sync(items);assert.deepEqual(pool.stats(),{units:8,batches:2});assert.equal(items[8].model.visible,true);
+ assert.deepEqual(pool.pickMeshes().map(batch=>batch.count),[4,4]);assert.deepEqual(pool.pickMeshes()[0].material,materials);
+ const camera=new THREE.OrthographicCamera(-100,100,100,-100,.1,1000);camera.position.set(50,150,20);camera.up.set(0,0,-1);camera.lookAt(50,0,20);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+ const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ assert.equal(pool.pickMeshes().filter(batch=>frustum.intersectsObject(batch)).length,1);
+ for(const batch of pool.pickMeshes())for(let i=0;i<batch.count;i++)assert.ok(pool.has(unitPickId({object:batch,instanceId:i})));
+ const first=pool.pickMeshes()[0];items[4].model.position.x+=10;pool.sync(items);assert.equal(pool.pickMeshes()[0],first);
+ pool.dispose();geometry.dispose();materials.forEach(mat=>mat.dispose());
 });
