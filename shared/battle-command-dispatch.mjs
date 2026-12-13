@@ -1,3 +1,4 @@
+import {observeBattleMineMovement} from './battle-minefield.mjs';
 import {resolveTerrainSurface,applyDebrisEntry} from './terrain-surface.mjs';
 import {resolveWhirlpoolMovement} from './battle-hyperspace-whirlpool.mjs';
 import {resolveWaveformPath} from './battle-hyperspace-waveforms.mjs';
@@ -81,7 +82,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   const mover=currentMover(s);
   if(mover.owner_id!==playerId)fail('Wait for your unit');
   if(command.type==='move'){
-  const unit=currentMover(s),previous=structuredClone(unit),before={q:unit.q,r:unit.r},profile=terrainUnitProfile(unit),nebula=s.scenario?.terrainType==='nebula'&&!environmentalResistance(profile);Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action,{nebula}):moveShuttle(unit,command.action,{nebula}));noteDarkMatterMovement(s,unit,before,{q:unit.q,r:unit.r});noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);
+  const unit=currentMover(s),previous=structuredClone(unit),before={q:unit.q,r:unit.r},profile=terrainUnitProfile(unit),nebula=s.scenario?.terrainType==='nebula'&&!environmentalResistance(profile);Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action,{nebula}):moveShuttle(unit,command.action,{nebula}));noteDarkMatterMovement(s,unit,before,{q:unit.q,r:unit.r});noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);if(unit.q!==before.q||unit.r!==before.r)observeBattleMineMovement(s,unit,[{q:unit.q,r:unit.r}]);
   if(unit.q!==before.q||unit.r!==before.r){resolveWaveformPath(s,unit,before,[{q:unit.q,r:unit.r}],die);resolveWhirlpoolMovement(s,unit,before,die);}
   if(unit.q!==before.q||unit.r!==before.r){const direction=movementHeading(unit),offset=((direction-unit.facing)%6+6)%6,incoming=offset===0?'forward':offset===3?'aft':offset===1||offset===2?'port':'starboard';for(const entry of terrainEntries(s.scenario?.terrainHazards??[],[{q:unit.q,r:unit.r}])){const hazard=s.scenario.terrainHazards.find(h=>h.id===entry.hazardId),speed=Math.abs(unit.speed);
    if(entry.hazardType==='atmosphere'){

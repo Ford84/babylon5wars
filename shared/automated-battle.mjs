@@ -1,3 +1,4 @@
+import {resetMineDetectionSpend} from './battle-minefield.mjs';
 import {isShadowFighter as shadowPolarityFlight} from './shadow-fighter-bombs.mjs';
 import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
@@ -82,8 +83,8 @@ import {buildBattleView} from './battle-view.mjs';
 import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
 export {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
-export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie}={}){
- return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie}));
+export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie,minefieldResearch=null}={}){
+ return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie,minefieldResearch}));
 }
 import {privatePhaseActor} from './battle-private-phases.mjs';
 export function requiredActors(s){
@@ -264,7 +265,7 @@ function completeTurn(s,die=rollDie){
  }
  if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
  finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
- s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ s.turn++;resetMineDetectionSpend(s);delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
  beginBattleUnreliableTurn(s,die);
  if(s.dimensionalBoard===true)s.dimensionalTurnReady=true;

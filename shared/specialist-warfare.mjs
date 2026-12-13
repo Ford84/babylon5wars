@@ -7,7 +7,7 @@ const hex=p=>p&&Number.isSafeInteger(p.q)&&Number.isSafeInteger(p.r);
 export function mineDistance(a,b){need(hex(a)&&hex(b),'Invalid mine coordinates');const q=a.q-b.q,r=a.r-b.r;return Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));}
 export function effectiveMineSignature(mine){
  const base=mine.active&&mine.kind==='dew'?mine.activeSignature:mine.signature;
- need(integer(base),'Invalid mine signature');return mine.obscured===true?Math.ceil(base*1.5):base;
+ need(Number.isSafeInteger(base),'Invalid mine signature');return mine.obscured===true?Math.ceil(base*1.5):base;
 }
 // Bonus is independent of purchased EW and cannot be reassigned to other missions.
 // Caller must pass authoritative available EW/offensive bonus after other spending.
