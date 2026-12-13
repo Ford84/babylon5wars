@@ -200,7 +200,7 @@ export function createPlanetAnimation(source,content,periodSeconds){
  mixer.update(0);
  return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),seek:seconds=>mixer.setTime(seconds%periodSeconds),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
-export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now()}){
+export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now()}){
  const root=new THREE.Group();scene.add(root);
  let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true,whirlpoolObject=null,whirlpoolBoundariesVisible=true;
  const boundsByAnimation=new WeakMap(),activeAnimations=new Set();let view=null,refreshCelestialLOD=()=>{};
@@ -317,7 +317,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       // Apply the same materials to all four tiers after assembling all GLB parts.
       // Earth gameplay atmosphere coverage remains represented by its hex overlay.
       if(choice.renderProfile==='earth'){
-       resources.push(...await prepareEarthMaterials(outer,choice,{worldRadius:p.radius}));
+       resources.push(...await prepareEarthMaterials(outer,choice,{worldRadius:p.radius,loader:earthTextureLoader}));
        if(!active())throw Error('Stale Earth material load');
       }
       if(p.atmosphereRadius){
