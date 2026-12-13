@@ -100,3 +100,22 @@ export function npcHostilePairs(scenario,ownerIds){
  for(let i=0;i<owners.length;i++)for(let j=i+1;j<owners.length;j++)if(npcHostile(scenario,owners[i],owners[j]))pairs.push(pair(owners[i],owners[j]));
  return pairs;
 }
+
+// Navigation goals are separate from weapon targets. Only identified,
+// visible positions of own or allied vessels may inform a mission.
+export function npcMissionGoal(scenario,actorId,ship,positions,previous=[]){
+ if(!scenario||ship?.owner_id!==actorId||unavailable(ship))return null;
+ const pending=scenario.objectives.filter(o=>o.ownerId===actorId&&!previous.some(p=>p.id===o.id&&p.status!=='pending'));
+ const find=id=>positions.find(p=>p.id===id&&!unavailable(p)&&!p.contactOnly&&Number.isInteger(p.q)&&Number.isInteger(p.r));
+ const waypoint=(o,p,radius)=>({objectiveId:o.id,type:o.type,q:p.q,r:p.r,radius});
+ // An explicit escape order takes priority over general defence.
+ for(const o of pending)if(o.type==='escape'&&o.shipId===ship.id)return waypoint(o,o.destination,0);
+ for(const o of pending)if(o.type==='escort'){
+  if(o.shipId===ship.id)return waypoint(o,o.destination,0);
+  if(o.escortId===ship.id){const target=find(o.shipId);if(target)return waypoint(o,target,1);}
+ }
+ for(const o of pending)if(o.type==='protect'){
+  const target=find(o.shipId);if(target)return waypoint(o,target,ship.id===o.shipId?0:1);
+ }
+ return null;
+}
