@@ -169,13 +169,13 @@ export function removeFleetPurchase(entries,index){
  return entries.filter((_,i)=>!removed.has(i));
 }
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
-export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false,allowOutpostScenario=false,battleYear=null}={}){
+export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false,allowOutpostScenario=false,battleYear=null,autonomousOwners=[]}={}){
  const selected=ownerId===null?members:members.filter(m=>m.user_id===ownerId);
- if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<(ownerId===null?2:1)||entries.length>(ownerId===null?MAX_BATTLE_SHIPS:MAX_FLEET_SHIPS)||members.length!==2||selected.length!==(ownerId===null?2:1))throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
+ if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<(ownerId===null&&mode==='free'&&autonomousOwners.length?1:ownerId===null?2:1)||entries.length>(ownerId===null?MAX_BATTLE_SHIPS:MAX_FLEET_SHIPS)||members.length!==2||selected.length!==(ownerId===null?2:1))throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
  entries=entries.map(x=>dateFleetEntry(x,battleYear,{isAsturias:isAsturiasId,hasHistoricalFighters:hasHistoricalCentauriFighters}));
  validateFleetBattleYear(entries,battleYear,{shipLookup:getBuiltinShip,fighterLookup:id=>FIGHTER_CATALOG.find(f=>f.id===id)});
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
- for(const m of selected){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
+ for(const m of selected){const n=entries.filter(x=>x.ownerId===m.user_id).length;if((n<1&&!(ownerId===null&&mode==='free'&&autonomousOwners.includes(m.user_id)))||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships or an approved autonomous fighter force');}
  const unique=new Set();
  for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel&&!isAsturiasId(ship.id)){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!selected.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
   if(ship.chameleonSensors!==undefined&&!allowPrivateCSS||Object.hasOwn(x,'chameleonDisguiseHullId')||Object.hasOwn(x,'chameleonDefenderPreferences')||Object.hasOwn(x,'chameleon'))throw new RangeError('Chameleon Sensors require complete private multiplayer integration');

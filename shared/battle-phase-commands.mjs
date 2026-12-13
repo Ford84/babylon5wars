@@ -1,3 +1,4 @@
+import {commitShadowTelepath,shadowTelepathActors} from './shadow-special-battle.mjs';
 import {commitShadowFighterDischarge,shadowFighterDischargeActors} from './shadow-fighter-bomb-battle.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {commitEnormousEW,enormousEWActors} from './enormous-ew.mjs';
@@ -26,6 +27,12 @@ import {commitRepairOrders,repairActors} from './battle-self-repair.mjs';
 import {hasDarkMatterZones,darkMatterTargetable} from './dark-matter-battle.mjs';
 import {failBattle as fail,liveShip as live,recordBattleEvent as record} from './battle-state-access.mjs';
 export const PHASE_COMMANDS=Object.freeze({
+ telepathic_attacks:(s,playerId,command,die,context)=>{
+  if(command.type!=='shadow-telepath')fail('Choose telepathic attack, relocation or pass');
+  commitShadowTelepath(s,playerId,command,die);
+  if(!shadowTelepathActors(s).length)context.beginJump(s,die);
+  context.settleAutomaticActions(s,die);return s;
+ },
  enormous_ew:(s,playerId,command,die,context)=>{if(command.type!=='enormous-ew')fail('Choose whether to redirect blocked offensive EW');commitEnormousEW(s,playerId,command.redirects??[]);if(!enormousEWActors(s).length)context.openFighterOrders(s);context.settleAutomaticActions(s,die);return s;},
  weapon_movement:(s,playerId,command,die,context)=>{if(commitGravityNet(s,playerId,command,die))context.beginFighterOrders(s);context.settleAutomaticActions(s,die);return s;},
  boarding_approach:(s,playerId,command,die,context)=>{

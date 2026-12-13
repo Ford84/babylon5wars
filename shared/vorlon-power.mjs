@@ -199,12 +199,12 @@ export function prepareVorlonAllocation({hull,trial,turn,condition,shutdown=fals
  const thrustPower=Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const engine=hull.scs.systems.find(x=>x.kind==='jump-engine');
  const previewBefore=shutdown?state:beforeVorlonMovement(state,turn,autonomous);
- const rechargeArgs={jump:trial.jump,turn,cost:engine?.powerRequired,charge:capacitorCharge(state),available:capacitorCharge(previewBefore)-thrustPower,operational:!!engine&&!!hull.jumpDelay&&!condition.shipDestroyed&&!condition.powerOff&&!condition.destroyedSystems.includes(engine.id)&&!trial.jump?.maintaining};
+ const rechargeArgs={jump:trial.jump,turn,cost:engine?.powerRequired,charge:capacitorCharge(state),available:capacitorCharge(previewBefore)-thrustPower,operational:!!engine&&!!hull.jumpDelay&&!condition.shadowCloud?.drainJumpDrive&&!condition.shipDestroyed&&!condition.powerOff&&!condition.destroyedSystems.includes(engine.id)&&!trial.jump?.maintaining};
  const recharge=purchaseAdvancedRecharge({...rechargeArgs,extra:extraJumpRecharge}),rechargeOptions=advancedRechargeChoices(rechargeArgs);
  if(recharge.payment)state=payVorlon(state,{turn,eventId:'jump-recharge',purpose:'jump',cost:recharge.payment});
  const preview=shutdown?state:beforeVorlonMovement(state,turn,autonomous);
  assert(int(thrustPower)&&thrustPower<=capacitorCharge(preview),'Insufficient power for reserved thrust');
- const deactivated=shutdown?hull.scs.systems.filter(s=>['weapon','shield'].includes(s.kind)&&!condition.destroyedSystems.includes(s.id)).map(s=>s.id):[];
+ const deactivated=shutdown?hull.scs.systems.filter(s=>['weapon','shield'].includes(s.kind)&&!condition.destroyedSystems.includes(s.id)).map(s=>s.id):(condition.shadowCloud?.disabled??[]).filter(id=>!condition.destroyedSystems.includes(id));
  return {state,jump:recharge.jump,rechargeOptions,allocation:{turn,purchasedThrust,extraEW,deactivated,reactorShutdown:false,capacitorShutdown:shutdown,thrustPower,ewPower,...(recharge.payment?{jumpRechargePower:recharge.payment,extraJumpRecharge}:{}),availablePower:capacitorCharge(preview),unusedPower:capacitorCharge(preview)-thrustPower}};
 }
 export function settleVorlonMovement(hull,trial,turn){
@@ -214,8 +214,12 @@ export function settleVorlonMovement(hull,trial,turn){
  let state=reconcileCapacitors(hull,trial.vorlonPower,trial.condition);
  assert(!Object.hasOwn(state.payments,'movement-thrust'),'Movement power already settled');
  state=beforeVorlonMovement(state,turn,vorlonAutonomous(hull,trial));
- state=payVorlon(state,{turn,eventId:'movement-thrust',purpose:'thrust',cost:p.thrustPower});
- return {...trial,vorlonPower:state};
+ // A newly attacking Vorlon cannot manoeuvre; autonomy can reduce the recharge
+ // below the pre-EW reservation. Release the unaffordable, now unusable reservation.
+ const release=trial.shadowTelepathControl?.turn===turn&&trial.shadowTelepathControl.autonomous&&p.thrustPower>capacitorCharge(state);
+ const allocation=release?{...p,purchasedThrust:0,thrustPower:0,availablePower:capacitorCharge(state),unusedPower:capacitorCharge(state)}:p;
+ state=payVorlon(state,{turn,eventId:'movement-thrust',purpose:'thrust',cost:allocation.thrustPower});
+ return {...trial,powerAllocation:allocation,vorlonPower:state};
 }
 export function vorlonRepairCondition(hull,trial,turn){
  if(!hasVorlonRepairModifiers(hull))return trial.condition;

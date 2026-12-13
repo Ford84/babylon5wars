@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBattle} from '../shared/automated-battle.mjs';
+import {SCENARIOS,seededDie} from '../scripts/ai-battle-simulation.mjs';
+import {energyCloudContext,validateEnergyCloud,sampleEnergyCloud,cloudMapObjects} from '../shared/shadow-energy-cloud.mjs';
+import {effectiveCondition} from '../shared/ship-condition.mjs';
+import {effectiveEngineHull} from '../shared/advanced-engine-module.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {calculateReactorBudget,generalSystemPower} from '../shared/advanced-ship-state.mjs';
+import {newFighterFlight,fighterFlightData} from '../shared/centauri-combat-data.mjs';
+import {fighterOperationalStats} from '../shared/fighter-support.mjs';
+import {fighterWeaponReadiness} from '../shared/fighter-weapons.mjs';
+const players=['red','blue'].map(user_id=>({user_id,role:'player'}));
+const cfg={agreed:true,hexes:[{q:7,r:15},{q:11,r:15}]};
+const make=(enabled=true)=>createBattle(SCENARIOS['shadow-carrier'].rows(),players,'standard',{operations:true,combatFlow:'automatic',initialDie:seededDie(19),scenario:enabled?{shadowEnergyCloudScenario:cfg}:{}});
+const tr=u=>u.private_state.trial;
+test('cloud scenario is opt-in; validates actual board hexes and context',()=>{
+ assert.equal(validateEnergyCloud(undefined,'standard'),null);
+ assert.throws(()=>validateEnergyCloud({...cfg,agreed:false},'standard'));
+ assert.throws(()=>validateEnergyCloud({...cfg,hexes:[cfg.hexes[0],cfg.hexes[0]]},'standard'));
+ assert.throws(()=>validateEnergyCloud({...cfg,hexes:[{q:-1,r:0}]},'standard'));
+ assert.equal(energyCloudContext({privateFleets:true}),false);
+ assert.equal(energyCloudContext({environment:'hyperspace'}),false);
+ assert.equal(cloudMapObjects(validateEnergyCloud(cfg,'standard'))[0].hexes.length,2);
+ assert.equal(make(false).energyCloudTurn,undefined);
+});
+test('registered ship exposure progresses once per turn and resets only at outside sample',()=>{
+ const s=make(),normal=make(false),u=s.ships.find(x=>x.owner_id==='blue'),t=tr(u),base=effectiveCondition(tr(normal.ships.find(x=>x.owner_id==='blue')),1),h=hullProfile(t.libraryId);
+ assert.equal(s.energyCloudTurn,1);assert.equal(t.shadowCloud.exposure.consecutive,1);
+ assert.equal(effectiveCondition(t,1).freeThrust,Math.floor(base.freeThrust/2));
+ assert.equal(effectiveCondition(t,1).sensorStrength,Math.ceil(base.sensorStrength/2));
+ assert.equal(t.shadowCloud.disabled.length,Math.round(h.weaponMounts.length/4));
+ assert.equal(effectiveEngineHull(h,t).engineEfficiency.power,h.engineEfficiency.power*2);
+ const before=JSON.stringify(t.shadowCloud);sampleEnergyCloud(s);assert.equal(JSON.stringify(t.shadowCloud),before);
+ s.turn=2;sampleEnergyCloud(s);assert.equal(effectiveCondition(t,2).sensorStrength,Math.round(base.sensorStrength/4));
+ assert.equal(t.shadowCloud.disabled.length,Math.round(h.weaponMounts.length/2));
+ s.turn=3;sampleEnergyCloud(s);assert.equal(effectiveCondition(t,3).sensorStrength,0);assert.equal(t.shadowCloud.disabled.length,h.weaponMounts.length);
+ const disabled=[...t.shadowCloud.disabled];u.q=12;sampleEnergyCloud(s);assert.equal(t.shadowCloud.exposure.consecutive,3);
+ s.turn=4;sampleEnergyCloud(s);assert.equal(t.shadowCloud.exposure.consecutive,0);assert.equal(t.shadowCloud.disabled.length,0);
+ assert.equal(effectiveCondition(t,4).sensorStrength,base.sensorStrength);
+ for(const id of disabled)for(const w of Object.values(t.weaponReadiness[id]))assert.equal(w.lastActivatedTurn,4);
+});
+test('forced weapon shutdown never releases ordinary reactor power',()=>{
+ const s=make(),u=s.ships.find(x=>x.owner_id==='blue'),t=tr(u),h=hullProfile(t.libraryId),disabled=t.shadowCloud.disabled.filter(id=>Object.hasOwn(generalSystemPower(h),id));
+ assert.ok(disabled.length);
+ const base=calculateReactorBudget({hull:h,baseTrial:t,allowShutdown:true});
+ const damped=calculateReactorBudget({hull:h,baseTrial:t,deactivated:disabled,allowShutdown:true});
+ assert.equal(damped.availablePower,base.availablePower);assert.equal(damped.freedPower,base.freedPower);
+});
+test('deployed Shadow fighters receive damping independently of their carrier',()=>{
+ const s=make(),id='shadow-medium-fighter-v2-2e-sf',f={...newFighterFlight(id,2),id:'test-flight',owner_id:'red',kind:'fighter-flight',status:'deployed',q:7,r:15,facing:1,launchedTurn:0,weaponHistory:{},lastWeaponTurn:0};
+ s.fighterFlights.push(f);s.turn=2;sampleEnergyCloud(s);const d=fighterFlightData(id),base=fighterOperationalStats({...f,shadowCloud:undefined});
+ assert.equal(fighterOperationalStats(f).freeThrust,Math.floor(base.freeThrust/2));assert.equal(f.shadowCloud.exposure.consecutive,1);
+ s.turn=3;sampleEnergyCloud(s);assert.ok(fighterWeaponReadiness(d,f,3).every(w=>!w.ready));
+ f.q=8;s.turn=4;sampleEnergyCloud(s);assert.equal(f.shadowCloud.exposure.consecutive,0);
+ assert.equal(fighterOperationalStats(f).freeThrust,base.freeThrust);
+});

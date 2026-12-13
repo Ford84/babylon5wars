@@ -505,3 +505,12 @@ Showdowns-5 v1 sources; Kitchen Sink §§10.14.1–10.14.5 pp200–201; Compendi
 
 ### Shadow Stage 9 — source geometry and bounded adapters
 Ships of the Fleet, Shadow Regeneration Outpost v2:2E/SF p1; Compendium base Structure and Shadow Fighter Bomb, Kitchen Sink §§9.4.3, 10.18.14–14.1. 70 normal + 7 megaboxes =140 structure points; one linked fighter loss costs exactly one damage point. Four separate six-fighter hangars share the purchased essence/structure pool, independent 180° arcs and 10-hex range. Five-thrust stationary 60° pivot once per turn retained as staged interpretation. No phasing or new regeneration rule. N/A requires explicit scenario valuation; draft remains unselectable pending artwork/import and scenario acceptance. tests/shadow-outpost.test.mjs.
+
+### Shadow Stage 10A — ship telepathy
+Rules Compendium (2E), PDF pp240–241; Wars of the Ancients, printed pp57–58. Optional agreed scenarios only: reviewed ship telepaths, susceptible integrated pilots, post-EW attack/maintenance, physical viewing arcs, resistance, relocation, turn-scoped suppression and exhaustion. Native Primordials remain immune to ordinary telepathy. Individual fighter telepath purchases and exceptional Ancient powers remain outside this initial integration. See `docs/shadow-special-scenarios.md`.
+
+### Shadow Stage 10B — Autonomous Shadow Fighters
+Wars of the Ancients, printed p58 (PDF p59), supersedes the ordinary carrier-only restriction in Rules Compendium PDF p243 for an agreed scenario. A flight operating without its spawning ship loses 3 initiative and 2 offensive bonus; independent scenario deployment marks no carrier structure. Shadow Medium Fighter v2 2E/SF: 150 CP per fighter. See `docs/shadow-special-scenarios.md` and `tests/shadow-stage10b-autonomous.test.mjs`.
+
+### Shadow Stage 10C — Energy Damping Field
+Second Edition Rules Compendium PDF p243. Sample occupied cloud hexes at turn start. Half free thrust lost (round loss up), double engine power cost except First Ones, jump energy drained, sensors half/quarter/zero and weapons 25%/50%/100% offline across consecutive exposure turns. Lost weapon power cannot be reallocated; rearm on return to normal space. See `docs/shadow-special-scenarios.md` and `tests/shadow-stage10c-cloud.test.mjs`.

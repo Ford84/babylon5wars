@@ -52,10 +52,11 @@ test('runtime hull and preview entries use one catalogue, except provisional sta
   assert.equal(showcaseFormation(double).length,1);
   for(const m of models.filter(m=>m.faction==='Shadows')){
    // The reviewed Outpost is a stationary installation, not a mobile hull.
-   // Its provisional category must not override its configured token extent.
-   if(m.id===OUTPOST_ID){
-    assert.equal(models,SHOWCASE_MODELS);assert.equal(m.format,'token');
-    assert.equal(visualSizeDecision(hullProfile(m.id)).size,STANDARD_VISUAL_SIZES.starbase);
+   // Its provisional category must not override its configured model extent.
+   if(m.id===OUTPOST_ID||m.id==='shadow-regeneration-outpost'){
+    assert.equal(m.id,models===SHOWCASE_MODELS?OUTPOST_ID:'shadow-regeneration-outpost');assert.equal(m.format,'glb-gzip');
+    assert.equal(m.url,'/models/ships/shadow-regeneration-outpost.glb.gz');assert.equal(m.mapSize,42);assert.equal(m.previewSize,84);
+    assert.equal(visualSizeDecision(hullProfile(OUTPOST_ID)).size,STANDARD_VISUAL_SIZES.starbase);
     assert.equal(m.visualSizeCategory,undefined);assert.equal(m.visualSizeSource,'installation');assert.equal(m.visualSizeNeedsReview,true);
    }else assert.ok(m.visualSizeCategory,m.id);
   }
@@ -366,5 +367,8 @@ test('Shadow Regeneration Outpost uses a provisional installation size, never ra
   assert.equal(visualSizeFor({...h,rammingFactor:1200}),STANDARD_VISUAL_SIZES.starbase);
  }
  const model=hullModel(OUTPOST_ID);assert.equal(model.visualSizeSource,'installation');
+ assert.equal(model.format,'glb-gzip');assert.equal(model.url,'/models/ships/shadow-regeneration-outpost.glb.gz');
+ assert.equal(model.mapSize,42);assert.equal(model.previewSize,84);
+ assert.equal(hullModel(outpostScenarioId(5000)).url,model.url);
  assert.equal(model.visualSizeNeedsReview,true);assert.equal(model.visualSizeCategory,undefined);
 });
