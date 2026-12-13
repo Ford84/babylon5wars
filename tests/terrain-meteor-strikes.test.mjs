@@ -86,3 +86,29 @@ test('strike playback uses settled outcome, shows interception and only residual
  const blocked=weaponEffects({...base,public:{...base.public,intercepted:true,damage:0}});assert.equal(blocked.length,2);assert.ok(blocked.every(e=>e.to.q!==4||e.to.r!==5));
  assert.deepEqual(weaponEffects({...base,public:{...base.public,heading:6}}),[]);
 });
+
+import {startMeteorExposure} from '../shared/terrain-meteor-strikes.mjs';
+import {newSentriFlight,eligibleFighterSlots} from '../shared/centauri-combat-data.mjs';
+test('meteor exposure checks each active fighter slot independently, and damage cannot transfer to another fighter',()=>{
+ const flight={...newSentriFlight(4),id:'flight',owner_id:'p1',kind:'fighter-flight',status:'deployed',q:4,r:5,facing:1,motionFacing:1,speed:6};
+ flight.fighters[1].droppedOut=true;flight.fighters[3].destroyed=true;
+ const s={turn:2,phase:'movement',journal:[],scenario:{terrainHazards:[]}},entry={hazardId:'m',hazardType:'meteor-swarm',q:4,r:5,step:1},h={id:'m',type:'meteor-swarm',hexes:[{q:4,r:5}]};
+ const rolls=[1,20,10],sides=[];
+ assert.equal(startMeteorExposure(s,flight,entry,h,n=>{sides.push(n);const roll=rolls.shift();assert.ok(roll>=1&&roll<=n);return roll;}),true);
+ assert.deepEqual(sides,[20,20,10]);assert.equal(rolls.length,0);
+ const checks=s.journal.filter(e=>e.type==='terrain_hazard_resolved');
+ assert.deepEqual(checks.map(e=>[e.fighterSlot,e.roll]),[[1,1],[3,20]]);
+ assert.equal(flight.fighters[0].damage,0);assert.equal(flight.fighters[1].damage,0);assert.ok(flight.fighters[2].damage>0);assert.equal(flight.fighters[2].lastDamagedTurn,2);
+ assert.equal(s.journal.filter(e=>e.type==='terrain_meteor_strike').length,1);
+ assert.equal(s.journal.find(e=>e.type==='terrain_meteor_strike').fighterSlot,3);
+ assert.equal(s.meteorPending,undefined);
+});
+test('each fighter that survives the first hex receives its own next-hex check',()=>{
+ const flight={...newSentriFlight(3),id:'flight',owner_id:'p1',kind:'fighter-flight',status:'deployed',q:4,r:5,facing:1,motionFacing:1,speed:6};
+ const s={turn:2,phase:'movement',journal:[],scenario:{terrainHazards:[]}},h={id:'m',type:'meteor-swarm',hexes:[{q:4,r:5},{q:5,r:5}]};
+ startMeteorExposure(s,flight,{hazardId:'m',hazardType:'meteor-swarm',q:4,r:5,step:1},h,n=>n===20?20:10);
+ const survivors=eligibleFighterSlots(flight);
+ assert.equal(s.journal.filter(e=>e.type==='terrain_hazard_resolved').length,3);
+ startMeteorExposure(s,flight,{hazardId:'m',hazardType:'meteor-swarm',q:5,r:5,step:2},h,()=>1);
+ assert.deepEqual(s.journal.filter(e=>e.type==='terrain_hazard_resolved'&&e.step===2).map(e=>e.fighterSlot),survivors);
+});

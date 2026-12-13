@@ -4,6 +4,7 @@ import {scopedDice} from './dice.mjs';
 import {resolveMeteorSwarm,terrainEntries} from './terrain-hazards.mjs';
 import {availableMeteorGuns,applyMeteorDefenceToStrike} from './terrain-meteor-defence.mjs';
 import {applyTerrainShipDamage,applyTerrainSmallCraftDamage} from './terrain-hazard-damage.mjs';
+import {eligibleFighterSlots} from './centauri-combat-data.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {officerModifiers,officerState} from './officer-rules.mjs';
 import {movementHeading} from './movement-rules.mjs';
@@ -27,17 +28,18 @@ export function meteorTerrainEntries(hazards,path){
 }
 function guns(s,u){return small(u)?[]:availableMeteorGuns(u,terrainUnitProfile(u),s.turn);}
 function finish(s,u,p){
- record(s,'terrain_hazard_resolved',{shipId:u.id,...p.entry,roll:p.roll,...p.meteor,damage:p.results.reduce((n,x)=>n+x.damage,0),hits:p.results,...visibility(s,u)});
+ record(s,'terrain_hazard_resolved',{shipId:u.id,...p.entry,...(p.slot!==undefined?{fighterSlot:p.slot}:{}),roll:p.roll,...p.meteor,damage:p.results.reduce((n,x)=>n+x.damage,0),hits:p.results,...visibility(s,u)});
  if(s.meteorPending===p)delete s.meteorPending;
 }
 function hit(s,u,p,selected,die){
- const damageRoll=scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Meteor Strike Damage',formula:'1D10 + '+p.speed,...(visibility(s,u).visibleTo?{privateTo:u.owner_id}:{})})(10),rawDamage=p.speed+damageRoll;
+ const damageRoll=scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Meteor Strike Damage'+(p.slot!==undefined?' · Fighter '+p.slot:''),formula:'1D10 + '+p.speed,...(visibility(s,u).visibleTo?{privateTo:u.owner_id}:{})})(10),rawDamage=p.speed+damageRoll;
  const defence=small(u)?{damage:rawDamage,interceptRating:0,gunIds:[]}:applyMeteorDefenceToStrike(u.private_state.trial,s.turn,rawDamage,selected);
  const damage=defence.damage;
- const result=small(u)?applyTerrainSmallCraftDamage({unit:u,damage,direction:p.incoming,die,turn:s.turn}):applyTerrainShipDamage({ship:u,damage,incoming:p.incoming,die});
+ const result=small(u)?applyTerrainSmallCraftDamage({unit:u,damage,direction:p.incoming,die,turn:s.turn,slot:p.slot??null}):applyTerrainShipDamage({ship:u,damage,incoming:p.incoming,die});
+ if(p.slot!==undefined&&result.trace?.some(x=>x.structureDamage>0)){const fighter=u.fighters.find(f=>f.slot===p.slot);if(fighter)fighter.lastDamagedTurn=s.turn;}
  const strike={damageRoll,rawDamage,damage,interceptRating:defence.interceptRating,defensiveGuns:defence.gunIds,...result};
  p.results.push(strike);
- record(s,'terrain_meteor_strike',{shipId:u.id,q:p.entry.q,r:p.entry.r,heading:p.heading,damageRoll,rawDamage,damage,interceptRating:defence.interceptRating,intercepted:defence.gunIds.length>0,defensiveGunCount:defence.gunIds.length,...visibility(s,u)});
+ record(s,'terrain_meteor_strike',{shipId:u.id,q:p.entry.q,r:p.entry.r,heading:p.heading,...(p.slot!==undefined?{fighterSlot:p.slot}:{}),damageRoll,rawDamage,damage,interceptRating:defence.interceptRating,intercepted:defence.gunIds.length>0,defensiveGunCount:defence.gunIds.length,...visibility(s,u)});
 }
 function advance(s,u,p,die){
  while(p.results.length<p.meteor.hits&&!destroyed(u)){
@@ -54,9 +56,18 @@ export function startMeteorExposure(s,u,entry,hazard,die){
  const relative=((heading-u.facing)%6+6)%6,incoming=relative===0?'forward':relative===3?'aft':relative<=2?'port':'starboard';
  const size=small(u)?(u.kind==='fighter-flight'?'fighter':'shuttle'):['heavy_combat','capital','enormous'].includes(profile.class)?profile.class:'medium';
  const expertHelmsman=!small(u)&&officerModifiers(profile,officerState(t,profile)).helmsman;
- const roll=scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Meteor Swarm Check',...(visibility(s,u).visibleTo?{privateTo:u.owner_id}:{})})(20),meteor=resolveMeteorSwarm({roll,size,speed,profile,otherModifiers:hazard.classModifier??0,expertHelmsman});
- const p={actorId:u.owner_id,shipId:u.id,entry:{...entry},speed,heading,incoming,roll,meteor,results:[],turn:s.turn};
- return advance(s,u,p,die);
+ // A flight is a movement counter, but each active fighter is an individual
+ // unit for meteor exposure. Check the actual slot, never a random recipient.
+ // No unverified expert-pilot roster is manufactured from client orders.
+ const slots=u.kind==='fighter-flight'?eligibleFighterSlots(u).sort((a,b)=>a-b):[undefined];
+ for(const slot of slots){
+  if(slot!==undefined&&!eligibleFighterSlots(u).includes(slot))continue;
+  const roll=scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Meteor Swarm Check'+(slot!==undefined?' · Fighter '+slot:''),...(visibility(s,u).visibleTo?{privateTo:u.owner_id}:{})})(20);
+  const meteor=resolveMeteorSwarm({roll,size,speed,profile,otherModifiers:hazard.classModifier??0,expertHelmsman});
+  const p={actorId:u.owner_id,shipId:u.id,entry:{...entry},speed,heading,incoming,roll,meteor,results:[],turn:s.turn,...(slot!==undefined?{slot}:{})};
+  if(!advance(s,u,p,die))return false;
+ }
+ return true;
 }
 export function meteorPendingView(s,viewerId){
  const p=s.meteorPending;if(!p)return null;
