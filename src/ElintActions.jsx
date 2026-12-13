@@ -1,3 +1,4 @@
+import {npcHostile} from '../shared/battle-ai-scenario.mjs';
 import {graviticShieldConfig,graviticEmitterOnline} from '../shared/gravitic-shields.mjs';
 import {isLightCombatVessel,validateLcvEW} from '../shared/lcv-rules.mjs';
 import {purchasedUsableEW} from '../shared/sensor-arrays.mjs';
@@ -23,7 +24,7 @@ function EWAllocation({t,ship,turn,detail,send,busy}){
  const hull=hullProfile(t.libraryId),crew=crewFor(hull),e=effectiveCondition(t,turn),scout=!!hullProfile(t.libraryId)?.elint,available=e.sensorStrength+(purchasedUsableEW(e,t.powerAllocation)),limit=e.offensiveLimited?Math.floor(available/2):available;
  const units=[...detail.ships.filter(x=>!x.withdrawn&&!x.public_state.condition.shipDestroyed),...(detail.shuttles||[]).filter(x=>x.status==='deployed'),...(detail.fighterFlights||[]).filter(x=>x.status==='deployed'&&(x.owner_id!==ship.owner_id||scout&&individualFighterEW(x)))];
  const groups=[...new Map(units.map(x=>[ewKey(x),{...x,id:ewKey(x),label:x.kind==='shuttle'?'Shuttle Group · '+detail.ships.find(y=>y.id===x.carrierId)?.label:x.label}])).values()];
- const enemies=groups.filter(x=>x.owner_id!==ship.owner_id),friends=groups.filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id);
+ const enemies=groups.filter(x=>x.owner_id!==ship.owner_id&&(!detail.scenario?.npcScenario||npcHostile(detail.scenario.npcScenario,ship.owner_id,x.owner_id))),friends=groups.filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id);
  const g=graviticShieldConfig(hull),projectors=Object.values(g?.emitters??{}).filter(x=>x.projector&&graviticEmitterOnline(g,t.advancedSystems,t.powerAllocation,x.id,turn,e.destroyedSystems,t.powerAllocation?.deactivated??[]));
  const friendlyTargets=[...units,...(detail.fighterFlights??[]).filter(x=>x.status==='deployed'&&x.owner_id===ship.owner_id)].filter(x=>x.owner_id===ship.owner_id&&x.id!==ship.id&&hullProfile(x.public_state?.libraryId)?.class!=='enormous');
  const shuttleGroups=Object.values(friendlyTargets.filter(x=>x.kind==='shuttle').reduce((o,x)=>{(o[x.q+':'+x.r]??=[]).push(x);return o;},{})).filter(a=>a.length>1&&a.length<=6);

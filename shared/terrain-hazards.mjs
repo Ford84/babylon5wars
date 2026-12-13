@@ -1,8 +1,9 @@
 // Scenario-configurable environmental hazard rules.
 // Source: Babylon 5 Wars 2E Rules Compendium, terrain rules (PDF pp. 200–202)
 // and First One resistance (PDF p. 233).
+import {isGlobalBlackHole} from './black-hole-battlefield.mjs';
 import {atmosphereThickness,gravitySourceStrength,asteroidDamageSpeed,dustDamage,meteorEffectRoll,darkMatterPing,resistsEnvironment} from './first-one-environment.mjs';
-import {isPlanetModel,PLANET_EDGES,hasAsteroidPlacement,asteroidFootprint,sameFootprint} from './terrain-models.mjs';
+import {isPlanetModel,isBlackHole,PLANET_EDGES,hasAsteroidPlacement,asteroidFootprint,sameFootprint,hasContinentalDistance} from './terrain-models.mjs';
 const fail=m=>{throw new RangeError(m);};
 const int=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const HAZARD_TYPES=Object.freeze(['planet','moon','debris','atmosphere','gravity','asteroid','dust','nebula','meteor-swarm','electromagnetic-storm','dark-matter-cloud']);
@@ -14,8 +15,9 @@ export function validateTerrainHazards(input=[]){
  const ids=new Set();
  return input.map(h=>{
   if(!h||typeof h!=='object'||Array.isArray(h)||typeof h.id!=='string'||!h.id||h.id.length>80||ids.has(h.id)||!HAZARD_TYPES.includes(h.type))fail('Invalid terrain hazard');ids.add(h.id);
-  if(!Array.isArray(h.hexes)||!h.hexes.length||h.hexes.length>10000||h.hexes.some(x=>!hex(x)))fail('Terrain hazard requires valid hexes');
-  if(['planet','moon'].includes(h.type)&&!isPlanetModel(h.modelId))fail('Invalid planetary model');
+  if(h.planetDistance!==undefined&&!hasContinentalDistance(h))fail('Invalid continental planet distance');
+  if(!Array.isArray(h.hexes)||(!h.hexes.length&&!hasContinentalDistance(h))||h.hexes.length>(isGlobalBlackHole(h)?10240:10000)||h.hexes.some(x=>!hex(x)))fail('Terrain hazard requires valid hexes');
+  if(['planet','moon'].includes(h.type)&&!isPlanetModel(h.modelId)&&!(h.type==='planet'&&isBlackHole(h)))fail('Invalid planetary model');
   if(h.type==='planet'&&(!PLANET_EDGES.includes(h.boardEdge)||!int(h.curvature,0,2)))fail('Invalid planetary edge');
   if(h.type==='asteroid'&&hasAsteroidPlacement(h)&&!sameFootprint(h.hexes,asteroidFootprint(h)))fail('Individual asteroid hexes must match its footprint');
   if(h.type==='debris'&&!int(h.strength,1,20))fail('Invalid debris strength');
@@ -65,9 +67,9 @@ export function resolveNebulaEffects(profile,{thrusterPenalty=1,jinkingPenalty=1
  return {thrusterPenalty:f1?0:thrusterPenalty,jinkingPenalty:f1?0:jinkingPenalty,fireControlBonus:halves(fireControlBonus),fireControlPenalty:fireControlPenalty*2,weaponDamageDice:weaponDamageDice.map(n=>Math.max(0,n-1)),pulseDamageLoss:pulseHits,missileRange:Math.floor(missileRange/2),defensiveIntercept:Math.max(0,defensiveIntercept-1),electromagneticWeaponFunctions:emWeapon?!!firstOneWeapon:true,ewAvailable:false};
 }
 const METEOR_HITS=Object.freeze({fighter:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],shuttle:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],medium:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2],heavy_combat:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2],capital:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2],enormous:[0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,3]});
-export function resolveMeteorSwarm({roll,size,speed,profile,otherModifiers=0,damageRoll=1}){
- if(!int(roll,1,20)||!Object.hasOwn(METEOR_HITS,size)||!int(speed)||!Number.isSafeInteger(otherModifiers)||!int(damageRoll,1,10))fail('Invalid meteor-swarm roll');
- const adjustedRoll=meteorEffectRoll(roll,profile,{otherModifiers:otherModifiers+(speed<=4?-1:speed>12?1:0)}),index=Math.max(1,Math.min(20,adjustedRoll))-1;
+export function resolveMeteorSwarm({roll,size,speed,profile,otherModifiers=0,damageRoll=1,expertHelmsman=false,expertPilotSkill=0}){
+ if(!int(roll,1,20)||!Object.hasOwn(METEOR_HITS,size)||!int(speed)||!Number.isSafeInteger(otherModifiers)||!int(damageRoll,1,10)||typeof expertHelmsman!=='boolean'||!int(expertPilotSkill))fail('Invalid meteor-swarm roll');
+ const adjustedRoll=meteorEffectRoll(roll,profile,{otherModifiers:otherModifiers+(speed<=4?-1:speed>12?1:0)-Number(expertHelmsman)-Number(expertPilotSkill>=1)}),index=Math.max(1,Math.min(20,adjustedRoll))-1;
  const hits=METEOR_HITS[size][index];
  return {adjustedRoll,hits,damagePerHit:speed+damageRoll,damageRoll,armourApplies:true,mode:'standard'};
 }

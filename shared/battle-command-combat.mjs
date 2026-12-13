@@ -1,3 +1,4 @@
+import {assertNpcHostileTargets} from './battle-ai-scenario.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {lineOfSight} from './weapon-targeting.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
@@ -76,6 +77,10 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn,blockingHexes:terrainBlockingHexes(s.scenario)});
  const vortexOrders=validateVortexOrders(s,ship,command.fire?.vortexOrders??[],fire.shots);if(vortexOrders.length)fire.vortexOrders=vortexOrders;
   const fighterBomb=validateShadowBombOrder(s,ship,command.fire?.fighterBomb);if(fighterBomb)fire.fighterBomb=fighterBomb;
+  if(s.scenario?.npcScenario)for(const shot of fire.shots.filter(x=>x.role==='offensive')){
+   const targets=shotTargets(shot,ships);
+   assertNpcHostileTargets(s.scenario.npcScenario,playerId,[...new Set([shot.targetId,...targets.map(x=>x.id)])].filter(Boolean),ships);
+  }
   for(const shot of fire.shots.filter(x=>x.role==='offensive')){const target=ships.find(x=>x.id===shot.targetId);if(target&&!darkMatterTargetable(s,playerId,target,s.turn)&&!shot.darkMatterBlind)fail('Target is hidden in dark matter; obtain a sensor-ping contact first');if(target&&!shot.darkMatterBlind&&!lineOfSight({shooter:ship,target,blockingHexes:terrainBlockingHexes(s.scenario)}).clear)fail('Line of sight blocked by terrain');if(target&&shot.darkMatterBlind&&modern)fail('Modern Vorlon fire cannot target a stale dark-matter echo');}
   const cancel=command.cancelBallistics??[];
   if(!Array.isArray(cancel)||new Set(cancel).size!==cancel.length||cancel.some(id=>!s.ballisticSalvos?.some(a=>a.id===id&&a.sourceId===ship.id&&a.ownerId===playerId&&!a.cancelled&&!a.resolved)))fail('Invalid ballistic self-destruction order');

@@ -425,10 +425,16 @@ export const SHADOW_VISUAL_FAMILIES=Object.freeze({
  'shadow-destroyer':'destroyer',
  'shadow-patrol-cruiser':'lightCruiser',
  'shadow-cruiser':'cruiser',
- 'shadow-carrier':'cruiser', // Stage 5: standard carrier category, same silhouette as Cruiser.
- 'shadow-dreadnought':'battleship', // Stage 5: explicit dreadnought category, not ramming-derived.
+ 'shadow-carrier':'heavyCruiser', // 50 structure vs Cruiser's 40; shared mesh at 125%.
+ 'shadow-dreadnought':'cruiser', // Fused double Cruiser: same horizontal extent.
  'shadow-double-cruiser':'cruiser',
  'shadow-battle-cruiser':'battlecruiser'
+});
+// Effective percentages already include the racial modifier.
+const shadowSize=(category,percent)=>Object.freeze({...FIRST_ONE_VISUAL_SIZES[category],percent,mapSize:17.5*percent/100,previewSize:35*percent/100});
+const SHADOW_VISUAL_SIZES=Object.freeze({...FIRST_ONE_VISUAL_SIZES,
+ lightCruiser:shadowSize('lightCruiser',80),
+ battlecruiser:shadowSize('battlecruiser',200)
 });
 function shadowManualCategory(record,lookup=()=>null,seen=new Set()){
  if(!record||!shadowVisualRace(record)||seen.has(record.id))return null;
@@ -480,7 +486,7 @@ export function visualSizeDecision(record,options={}){
  // A new family must receive an explicit assignment or reviewed parent link.
  if(shadowVisualRace(record)){
   const category=shadowManualCategory(record,options.lookup);
-  return category?result(sizes[category],'approved-shadow'):result(null,'shadow-manual-review',true);
+  return category?result(SHADOW_VISUAL_SIZES[category],'approved-shadow'):result(null,'shadow-manual-review',true);
  }
  // Vorlon source hulls now use the same ramming bands as younger races,
  // with the existing First One multiplier applied exactly once.

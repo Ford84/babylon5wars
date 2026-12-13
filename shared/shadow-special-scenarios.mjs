@@ -24,7 +24,7 @@ export function finishTelepathRelocation(state,turn,{locationIntact=true,locatio
 
 export function shadowTargetProfile({integratedPilot=false,nativeShadowCPU=false,primordial=false,telepathyCompatible=false,pilotPsi=0}={}){
  check(integer(pilotPsi,0,15),'Invalid defending psi');
- return {integratedPilot:integratedPilot===true,telepathyCompatible:telepathyCompatible===true,pilotPsi,nativeShadowCPU:nativeShadowCPU===true||primordial===true};
+ return {integratedPilot:integratedPilot===true,telepathyCompatible:telepathyCompatible===true,pilotPsi,nativeShadowCPU:nativeShadowCPU===true||primordial===true,...(primordial===true?{primordial:true}:{})};
 }
 
 export function mergeTelepathEffects(effects){
@@ -57,7 +57,7 @@ export function cloudEffects(exposure,{freeThrust,sensors,weaponCount,firstOne=f
 
 export function cloudModeAllowed(weapon,mode,exposure){
  if(!exposure?.inside)return true;if(exposure.consecutive>=3)return false;
- check(Array.isArray(weapon?.modes)&&weapon.modes.length>0,'Reviewed weapon modes required');
+ if(!Array.isArray(weapon?.modes)||!weapon.modes.length)return mode==null||mode==='Standard';
  if(weapon.modes.length===1)return weapon.modes[0]===mode;
  return weapon.modes.includes(mode)&&['Standard','Raking','Pulse','Flash'].includes(mode);
 }

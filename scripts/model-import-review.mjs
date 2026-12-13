@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
@@ -39,9 +40,62 @@ export function verifyRegistryRenames(before,after){
   assert.deepEqual(after.imports[r.toUrl],before.imports[r.fromUrl],'Rename must preserve the exact import receipt');
   movedFrom.set(r.fromUrl,r);movedTo.set(r.toUrl,r);byId.set(r.fromId,r);
  }
- for(const m of before.models)if(!byId.has(m.id))assert.deepEqual(after.models.find(x=>x.id===m.id),m,'Existing model registration changed without a verified rename');
- for(const url of Object.keys(before.imports))assert.ok(Object.hasOwn(after.imports,url)||movedFrom.has(url),'Do not discard model history: '+url);
+ const consolidated=verifyRegistryConsolidations(before,after);
+ for(const m of before.models)if(!byId.has(m.id)&&!consolidated.some(c=>c.fromId===m.id))assert.deepEqual(after.models.find(x=>x.id===m.id),m,'Existing model registration changed without a verified rename');
+ for(const url of Object.keys(before.imports))assert.ok(Object.hasOwn(after.imports,url)||movedFrom.has(url)||consolidated.some(c=>c.fromUrl===url),'Do not discard model history: '+url);
  return {movedFrom,movedTo};
+}
+// Consolidation is not a rename or a replacement: preserve the retired receipt,
+// keep the original registration ID, and verify the removed bytes against the
+// surviving asset from the exact PR base before accepting the deletion.
+export function verifyRegistryConsolidations(before,after){
+ const previous=before.consolidations??[],history=after.consolidations??[];
+ assert.ok(Array.isArray(history));
+ assert.deepEqual(history.slice(0,previous.length),previous,'Do not rewrite consolidation history');
+ assert.equal(new Set(history.map(c=>c.fromUrl)).size,history.length,'Duplicate consolidated asset');
+ const added=history.slice(previous.length);
+ for(const c of added){
+  const m=before.models.find(x=>x.id===c.fromId);
+  assert.ok(m&&m.url===c.fromUrl&&c.fromUrl!==c.toUrl,'Consolidation must identify an existing asset');
+  assert.deepEqual(c.receipt,before.imports[c.fromUrl],'Preserve the complete retired receipt');
+  assert.ok(c.receipt&&before.imports[c.toUrl],'Both original assets must have receipts');
+  assert.deepEqual(after.imports[c.toUrl],before.imports[c.toUrl],'The shared target must be unchanged');
+  assert.ok(!Object.hasOwn(after.imports,c.fromUrl),'Retired asset must leave active imports');
+  assert.ok(Number.isFinite(c.sourceScale)&&c.sourceScale>0);
+  assert.deepEqual(after.models.find(x=>x.id===c.fromId),{...m,url:c.toUrl,...(c.assembly?{assembly:c.assembly}:{})});
+ }
+ return added;
+}
+function modelParts(bytes){
+ const raw=gunzipSync(bytes);
+ assert.equal(raw.toString('ascii',0,4),'glTF');
+ const n=raw.readUInt32LE(12),json=JSON.parse(raw.toString('utf8',20,20+n)),bin=raw.subarray(28+n);
+ assert.equal(raw.toString('ascii',24+n,28+n),'BIN\0');
+ const view=i=>{const v=json.bufferViews[i];assert.equal(v.buffer,0);return bin.subarray(v.byteOffset??0,(v.byteOffset??0)+v.byteLength);};
+ const accessor=i=>{const a=json.accessors[i],v=json.bufferViews[a.bufferView];assert.ok(!v.byteStride&&!a.sparse,'Consolidation requires packed accessors');const count={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],width={5121:1,5123:2,5125:4,5126:4}[a.componentType];assert.ok(count&&width);const offset=a.byteOffset??0;return {type:a.type,componentType:a.componentType,count:a.count,bytes:view(a.bufferView).subarray(offset,offset+a.count*count*width)};};
+ return {json,view,accessor};
+}
+export function verifyConsolidatedGeometry(retiredBytes,targetBytes,c){
+ const a=modelParts(retiredBytes),b=modelParts(targetBytes);
+ for(const {json} of [a,b]){assert.equal(json.meshes.length,1);assert.equal(json.meshes[0].primitives.length,1);}
+ const pa=a.json.meshes[0].primitives[0],pb=b.json.meshes[0].primitives[0];
+ assert.equal(pa.mode??4,pb.mode??4);assert.equal(pa.material,pb.material);
+ assert.deepEqual(Object.keys(pa.attributes).sort(),Object.keys(pb.attributes).sort());
+ for(const key of [...Object.keys(pa.attributes),'indices']){
+  const x=a.accessor(key==='indices'?pa.indices:pa.attributes[key]),y=b.accessor(key==='indices'?pb.indices:pb.attributes[key]);
+  assert.equal(x.type,y.type);assert.equal(x.componentType,y.componentType);assert.equal(x.count,y.count);assert.equal(x.bytes.length,y.bytes.length);
+  if(key==='POSITION'&&c.sourceScale!==1){
+   assert.equal(x.componentType,5126);
+   for(let i=0;i<x.bytes.length;i+=4){const actual=x.bytes.readFloatLE(i),expected=y.bytes.readFloatLE(i)*c.sourceScale;assert.ok(Math.abs(actual-expected)<=1e-5*Math.max(1,Math.abs(expected)),'Position differs after uniform rescaling');}
+  }else assert.deepEqual(x.bytes,y.bytes,key+' data must be identical');
+ }
+ for(const key of ['materials','textures','samplers'])assert.deepEqual(a.json[key],b.json[key],key+' must be identical');
+ assert.equal(a.json.images.length,b.json.images.length);
+ for(let i=0;i<a.json.images.length;i++){const x=a.json.images[i],y=b.json.images[i];assert.equal(x.mimeType,y.mimeType);assert.deepEqual(a.view(x.bufferView),b.view(y.bufferView),'Embedded texture differs');}
+ const transforms=json=>json.scenes[json.scene??0].nodes.map(i=>{const node=json.nodes[i];assert.equal(node.mesh,0);assert.ok(!node.children&&!node.matrix);return {translation:node.translation??[0,0,0],rotation:node.rotation??[0,0,0,1],scale:node.scale??[1,1,1]};});
+ const identity={translation:[0,0,0],rotation:[0,0,0,1],scale:[1,1,1]};
+ assert.deepEqual(transforms(b.json),[identity]);
+ assert.deepEqual(transforms(a.json),c.assembly?c.assembly.map(part=>({...part,scale:[1,1,1]})):[identity]);
 }
 export function verifyModelImports(base){
  assert.equal(data.version,1);
@@ -56,6 +110,12 @@ export function verifyModelImports(base){
  if(!base)return;
  const before=registryAt(base);
  const {movedFrom,movedTo}=verifyRegistryRenames(before,data);
+ for(const c of verifyRegistryConsolidations(before,data)){
+  const retired=readFileAt(base,'public'+c.fromUrl),target=readFileSync(resolve(root,'public'+c.toUrl));
+  assert.equal(sha(retired),c.receipt.sourceSha256,'Retired binary must match original receipt');
+  assert.ok(!existsSync(resolve(root,'public'+c.fromUrl)),'Retired file must be removed');
+  verifyConsolidatedGeometry(retired,target,c);
+ }
  for(const [url,r] of movedFrom){
   assert.equal(sha(readFileAt(base,'public'+url)),r.sourceSha256,'Rename source bytes must match the recorded receipt');
   assert.ok(git(['diff','--no-renames','--name-only',base,'HEAD','--','public'+r.toUrl]).trim(),'Rename must include destination bytes');

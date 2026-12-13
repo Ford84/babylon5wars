@@ -1,3 +1,4 @@
+import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
@@ -49,9 +50,7 @@ try{
   const title='Map Test '+environment;
   await page.getByLabel('Battle Name').fill(title);
   assert.equal(await page.getByLabel('New Battle Map',{exact:true}).count(),0);
-  const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
-  await page.getByRole('button',{name:'Create Solo Test'}).click();
-  const gameId=(await (await created).json()).id;
+  const gameId=await createPassiveBrowserBattle(page);
   await page.getByLabel('Map Size',{exact:true}).waitFor();assert.equal(await page.getByLabel('Map Size',{exact:true}).inputValue(),'standard-rect');
   const fleet=await visible(page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})}));
   await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');

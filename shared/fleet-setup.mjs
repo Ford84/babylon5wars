@@ -1,3 +1,4 @@
+import {validParticipantCount} from './opponent-behaviour.mjs';
 import {dateFleetEntry,validateFleetBattleYear} from './battle-year.mjs';
 import {isShadowOutpost,outpostScenarioValuation} from './shadow-outpost.mjs';
 import {validateShadowEra,reviewedShadowDeploymentHull} from './shadow-primordial.mjs';
@@ -106,11 +107,12 @@ export function fleetEntryPoints(entry){const {hull:ship,points:conversionPoints
 // The SCS does not state a denominator. Use the Compendium's count-based
 // one-in-three convention (round up, including the first limited vessel).
 export const FLEET_SERVICES=['standard','interstellar-alliance'];
-export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip){
+export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip,{autonomousOwners=[]}={}){
  validateAsturiasDeployment(entries,lookup);
  validateHistoricalCentauriFleetYear(entries);
  for(const m of members){
   const fleet=entries.filter(x=>x.ownerId===m.user_id),services=new Set(fleet.map(x=>x.fleetService??'standard'));
+  if(!fleet.length&&autonomousOwners.includes(m.user_id))continue;
   if(services.size!==1||!FLEET_SERVICES.includes([...services][0]))throw new RangeError('Choose one valid service for the entire fleet');
   const service=[...services][0],hulls=fleet.map(x=>asturiasDeploymentRecord(reviewedShadowDeploymentHull(reviewedVorlonDeploymentHull(lookup(x.catalogId))),x.asturiasScenarioYear));
   const era=fleetFirstOneEra(fleet);validateVorlonFighterDeployment(fleet,era);for(const h of hulls)validateShadowEra(h,era);
@@ -169,17 +171,17 @@ export function removeFleetPurchase(entries,index){
  return entries.filter((_,i)=>!removed.has(i));
 }
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
-export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false,allowOutpostScenario=false,battleYear=null}={}){
+export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false,allowOutpostScenario=false,battleYear=null,autonomousOwners=[]}={}){
  const selected=ownerId===null?members:members.filter(m=>m.user_id===ownerId);
- if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<(ownerId===null?2:1)||entries.length>(ownerId===null?MAX_BATTLE_SHIPS:MAX_FLEET_SHIPS)||members.length!==2||selected.length!==(ownerId===null?2:1))throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
+ if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<(ownerId===null&&mode==='free'&&autonomousOwners.length?1:ownerId===null?2:1)||entries.length>(ownerId===null?MAX_BATTLE_SHIPS:MAX_FLEET_SHIPS)||!validParticipantCount(members)||selected.length!==(ownerId===null?members.length:1)||members.length>2&&(mode!=='free'||ownerId!==null||autonomousOwners.length>0))throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
  entries=entries.map(x=>dateFleetEntry(x,battleYear,{isAsturias:isAsturiasId,hasHistoricalFighters:hasHistoricalCentauriFighters}));
  validateFleetBattleYear(entries,battleYear,{shipLookup:getBuiltinShip,fighterLookup:id=>FIGHTER_CATALOG.find(f=>f.id===id)});
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
- for(const m of selected){const n=entries.filter(x=>x.ownerId===m.user_id).length;if(n<1||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships');}
+ for(const m of selected){const n=entries.filter(x=>x.ownerId===m.user_id).length;if((n<1&&!(ownerId===null&&mode==='free'&&autonomousOwners.includes(m.user_id)))||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships or an approved autonomous fighter force');}
  const unique=new Set();
  for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel&&!isAsturiasId(ship.id)){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!selected.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
   if(ship.chameleonSensors!==undefined&&!allowPrivateCSS||Object.hasOwn(x,'chameleonDisguiseHullId')||Object.hasOwn(x,'chameleonDefenderPreferences')||Object.hasOwn(x,'chameleon'))throw new RangeError('Chameleon Sensors require complete private multiplayer integration');
-  if(isShadowOutpost(ship)&&(!allowOutpostScenario||ownerId!==null||mode!=='free'||outpostScenarioValuation(ship.id)!==ship.combatPoints||!Number.isSafeInteger(ship.combatPoints)||ship.combatPoints<1||(x.speed??0)!==0))throw new RangeError('Regeneration Outpost requires explicit scenario valuation and stationary free deployment');
+  if(isShadowOutpost(ship)&&(!allowOutpostScenario||ownerId!==null||mode!=='free'||outpostScenarioValuation(ship.id)!==ship.combatPoints||!Number.isSafeInteger(ship.combatPoints)||ship.combatPoints<0||(x.speed??0)!==0))throw new RangeError('Regeneration Outpost requires explicit scenario valuation and stationary free deployment');
   validateBaseDeployment(ship,x.speed??0,x.baseRotation??'fixed');
   validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
   purchaseShipMissiles(ship,x.missileLoadout??{});
@@ -187,11 +189,11 @@ export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=nul
   if(![x.q,x.r,x.facing,x.speed??0].every(Number.isInteger)||!boardContains(map,x)||x.facing<0||x.facing>5||Math.abs(x.speed??0)>10)throw new RangeError('Choose a starting hex, facing and speed from −10 to 10');
   if(mode==='meeting'){const side=members.findIndex(m=>m.user_id===x.ownerId);if(x.r-boardRowStart(map,x.q)!==(side===0?0:map.rows-1)||(x.speed??0)<0)throw new RangeError('Meeting Engagement deploys on opposing top and bottom edges, at speeds 0–10');}
  }
- fleetDeploymentLimits(entries,selected);
+ fleetDeploymentLimits(entries,selected,getBuiltinShip,{autonomousOwners});
  for(const m of selected){const flights=entries.filter(x=>x.ownerId===m.user_id).flatMap(x=>{const h=getBuiltinShip(x.catalogId);if(h?.faction!=='Earth Alliance')return [];return h.fixedFighterComplement?[{id:h.fixedFighterComplement.id,count:Math.ceil(h.fixedFighterComplement.count/6)}]:Object.entries(x.fighterFlights??{}).map(([id,count])=>({id,count}));});validateBadgerDeployment(flights);}
  // Count each purchased flight; shared family cap applies to rare and uncommon variants.
  for(const m of selected){const counts=entries.filter(x=>x.ownerId===m.user_id).flatMap(x=>Object.entries(x.fighterFlights??{}).filter(([,n])=>n>0).map(([id,count])=>({record:FIGHTER_CATALOG.find(f=>f.id===id),count})));validateVariantCounts(counts,id=>FIGHTER_CATALOG.find(f=>f.id===id)?.name??id);}
  if(mode==='meeting')for(const a of entries.filter(x=>x.ownerId===members[0].user_id))for(const b of entries.filter(x=>x.ownerId===members[1].user_id))if(hexDistance(a,b)<30)throw new RangeError('Meeting Engagement fleets must start at least 30 hexes apart');
  return entries.map(x=>({...x,...(x.fleetService==='interstellar-alliance'?{fleetService:x.fleetService}:{}),speed:x.speed??0,fighterFlights:{...x.fighterFlights},...(combatFlyerCapacity(configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull)?{combatFlyers:x.combatFlyers??0}:{})}));
 }
-export function defaultFleetPosition(side,index,mapPreset,mode){const m=MAP_PRESETS[mapPreset];return mode==='meeting'?{...boardHexAt(m,Math.max(0,Math.min(m.columns-1,side===0?index:m.columns-1-index)),side===0?0:m.rows-1),facing:side===0?2:5,speed:0}:{...boardHexAt(m,Math.min(m.columns-1,side===0?3:15),Math.min(m.rows-1,10+index*2)),facing:side===0?0:3,speed:0};}
+export function defaultFleetPosition(side,index,mapPreset,mode){const m=MAP_PRESETS[mapPreset];if(mode==='free'&&side>=2)return {...boardHexAt(m,Math.min(m.columns-1,2+index%Math.max(1,m.columns-4)),side===2?Math.min(2,m.rows-1):Math.max(0,m.rows-3)),facing:side===2?2:5,speed:0};return mode==='meeting'?{...boardHexAt(m,Math.max(0,Math.min(m.columns-1,side===0?index:m.columns-1-index)),side===0?0:m.rows-1),facing:side===0?2:5,speed:0}:{...boardHexAt(m,Math.min(m.columns-1,side===0?3:15),Math.min(m.rows-1,10+index*2)),facing:side===0?0:3,speed:0};}

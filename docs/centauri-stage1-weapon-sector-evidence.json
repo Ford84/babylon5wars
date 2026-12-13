@@ -1,0 +1,358 @@
+{
+  "status": "source-sector-evidence-not-registration",
+  "method": "Original page 1 filled PDF vector path, radial bearings measured from page-up clockwise; path traversal determines shaded side; endpoints quantised to nearest 30 degrees within nine-degree tolerance. PyMuPDF 1.26.7 path sequence identifies the source diagram; compare against final relocated icons before source-review acceptance.",
+  "configurationCount": 10,
+  "mountCount": 43,
+  "configurations": {
+    "centauri-civilian-freighter-v1-2e-rp2": {
+      "sourceSha256": "13336d5b35cd3c45a64d5a8ae86be8f1ed1c51e98f2ea970ec146d3bcd21aa33",
+      "mounts": [
+        {
+          "mountNumber": 1,
+          "sourcePath": 688,
+          "start": 0,
+          "end": 360,
+          "coverageDegrees": 360
+        }
+      ]
+    },
+    "centauri-light-transport-v1-2e-rp2": {
+      "sourceSha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+      "mounts": []
+    },
+    "centauri-light-transport-armed-v1-2e-rp2": {
+      "sourceSha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+      "mounts": [
+        {
+          "mountNumber": 1,
+          "sourcePath": 514,
+          "start": 240,
+          "end": 120,
+          "coverageDegrees": 240
+        }
+      ]
+    },
+    "centauri-armus-v2-2e-s8": {
+      "sourceSha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+      "mounts": [
+        {
+          "mountNumber": 1,
+          "sourcePath": 880,
+          "start": 240,
+          "end": 120,
+          "coverageDegrees": 240
+        },
+        {
+          "mountNumber": 2,
+          "sourcePath": 820,
+          "start": 180,
+          "end": 0,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 3,
+          "sourcePath": 811,
+          "start": 0,
+          "end": 180,
+          "coverageDegrees": 180
+        }
+      ]
+    },
+    "centauri-capit-v2-2e-s8": {
+      "sourceSha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+      "mounts": [
+        {
+          "mountNumber": 1,
+          "sourcePath": 1452,
+          "start": 240,
+          "end": 120,
+          "coverageDegrees": 240
+        },
+        {
+          "mountNumber": 2,
+          "sourcePath": 1461,
+          "start": 180,
+          "end": 0,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 3,
+          "sourcePath": 1470,
+          "start": 0,
+          "end": 180,
+          "coverageDegrees": 180
+        }
+      ]
+    },
+    "centauri-virlisi-v3-2e-s8": {
+      "sourceSha256": "e6624ed833315db1e65d15e81c8208942528808f1b835bf14b240b981647a18d",
+      "mounts": [
+        {
+          "mountNumber": 1,
+          "sourcePath": 1282,
+          "start": 240,
+          "end": 60,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 2,
+          "sourcePath": 1291,
+          "start": 300,
+          "end": 120,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 3,
+          "sourcePath": 1158,
+          "start": 180,
+          "end": 0,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 4,
+          "sourcePath": 1149,
+          "start": 0,
+          "end": 180,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 5,
+          "sourcePath": 1263,
+          "start": 120,
+          "end": 300,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 6,
+          "sourcePath": 1254,
+          "start": 60,
+          "end": 240,
+          "coverageDegrees": 180
+        }
+      ]
+    },
+    "centauri-orto-v3-2e-wcr": {
+      "sourceSha256": "aa187ca0131b53bf1d2f077d592eef61cc88b462f0856429d61714b6c032b62f",
+      "mounts": [
+        {
+          "mountNumber": 1,
+          "sourcePath": 928,
+          "start": 240,
+          "end": 60,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 2,
+          "sourcePath": 937,
+          "start": 300,
+          "end": 120,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 3,
+          "sourcePath": 824,
+          "start": 180,
+          "end": 0,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 4,
+          "sourcePath": 837,
+          "start": 0,
+          "end": 180,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 5,
+          "sourcePath": 955,
+          "start": 120,
+          "end": 300,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 6,
+          "sourcePath": 946,
+          "start": 60,
+          "end": 240,
+          "coverageDegrees": 180
+        }
+      ]
+    },
+    "centauri-asturias-v1-2e-v6": {
+      "sourceSha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "mounts": [
+        {
+          "mountNumber": 1,
+          "sourcePath": 18,
+          "start": 270,
+          "end": 90,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 2,
+          "sourcePath": 20,
+          "start": 240,
+          "end": 60,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 3,
+          "sourcePath": 22,
+          "start": 300,
+          "end": 120,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 4,
+          "sourcePath": 24,
+          "start": 180,
+          "end": 0,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 5,
+          "sourcePath": 26,
+          "start": 0,
+          "end": 180,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 6,
+          "sourcePath": 28,
+          "start": 270,
+          "end": 90,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 7,
+          "sourcePath": 30,
+          "start": 90,
+          "end": 270,
+          "coverageDegrees": 180
+        }
+      ]
+    },
+    "centauri-asturias-v1-2e-v6-2005": {
+      "sourceSha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "mounts": [
+        {
+          "mountNumber": 1,
+          "sourcePath": 712,
+          "start": 270,
+          "end": 90,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 2,
+          "sourcePath": 708,
+          "start": 240,
+          "end": 60,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 3,
+          "sourcePath": 716,
+          "start": 300,
+          "end": 120,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 4,
+          "sourcePath": 24,
+          "start": 180,
+          "end": 0,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 5,
+          "sourcePath": 26,
+          "start": 0,
+          "end": 180,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 6,
+          "sourcePath": 28,
+          "start": 270,
+          "end": 90,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 7,
+          "sourcePath": 30,
+          "start": 90,
+          "end": 270,
+          "coverageDegrees": 180
+        }
+      ]
+    },
+    "centauri-asturias-v1-2e-v6-2012": {
+      "sourceSha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "mounts": [
+        {
+          "mountNumber": 1,
+          "sourcePath": 712,
+          "start": 270,
+          "end": 90,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 2,
+          "sourcePath": 708,
+          "start": 240,
+          "end": 60,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 3,
+          "sourcePath": 716,
+          "start": 300,
+          "end": 120,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 4,
+          "sourcePath": 763,
+          "start": 180,
+          "end": 0,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 5,
+          "sourcePath": 765,
+          "start": 0,
+          "end": 180,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 6,
+          "sourcePath": 706,
+          "start": 240,
+          "end": 60,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 7,
+          "sourcePath": 714,
+          "start": 300,
+          "end": 120,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 8,
+          "sourcePath": 704,
+          "start": 120,
+          "end": 300,
+          "coverageDegrees": 180
+        },
+        {
+          "mountNumber": 9,
+          "sourcePath": 710,
+          "start": 60,
+          "end": 240,
+          "coverageDegrees": 180
+        }
+      ]
+    }
+  }
+}

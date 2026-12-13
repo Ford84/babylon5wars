@@ -125,3 +125,14 @@ test('zero elevation is genuinely horizontal and selected ship facing aligns the
   assert.ok(Math.hypot(dx,dz)>=1199.99);
  }
 });
+
+import {isMapLongPress} from '../src/map-scs-gesture.mjs';
+test('ship sheet long press requires a stationary touch and at least 500 ms',()=>{
+ const press={pointerType:'touch',startedAt:100,startX:30,startY:40,moved:false};
+ assert.equal(isMapLongPress(press,30,40,599),false);
+ assert.equal(isMapLongPress(press,32,41,600),true);
+ assert.equal(isMapLongPress(press,35,40,900),false);
+ assert.equal(isMapLongPress({...press,moved:true},30,40,900),false);
+ assert.equal(isMapLongPress({...press,pointerType:'mouse'},30,40,900),false);
+ assert.equal(isMapLongPress(null,30,40,900),false);
+});

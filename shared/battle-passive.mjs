@@ -1,3 +1,6 @@
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
+import {shadowTelepathOptions} from './shadow-special-battle.mjs';
+import {meteorPendingView} from './terrain-meteor-strikes.mjs';
 import {movementOptions} from './movement-options.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
 import {aiShadowBombFire,aiShadowRecovery,aiShadowRendezvous,aiOutpostPivot} from './battle-ai-shadow.mjs';
@@ -47,17 +50,23 @@ import {effectiveCondition} from './ship-condition.mjs';
 const trial=x=>x.private_state.trial;
 const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const fail=m=>{throw new RangeError(m)};
+import {aiControllerPolicy} from './opponent-behaviour.mjs';
 export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible,attackShips,executeCommand,policy=null,stepOnly=false}){
  let s=state;const journal=[...(s.journal||[])];
  for(let i=0;i<AI_LIMITS.actionsPerCompletion;i++){
-  const id=s.passivePlayerId;
-  if(!id||!requiredActors(s).includes(id)){s.journal=journal;return s;}
+  const required=requiredActors(s),ordered=s.phase==='fire_resolution'&&s.combatStarted&&!s.resolution&&s.pending?.length&&!s.diceRequest&&!s.ballisticPending;
+  const id=(ordered?required.slice(0,1):required).find(actor=>aiControllerPolicy(s,actor)!==null);
+  if(!id){s.journal=journal;return s;}
+  if(s.aiPlayers&&s.turn>state.turn&&required.every(actor=>aiControllerPolicy(s,actor)!==null)){s.journal=journal;return s;}
+  const behaviour=aiControllerPolicy(s,id);
   const candidates=s.ships.filter(x=>x.owner_id===id&&live(x,s.turn));const ship=s.operations&&s.phase==='movement'&&!['shuttle','fighter-flight'].includes(currentMover(s)?.kind)?currentMover(s):candidates.find(x=>!s.unitPhaseLocks?.[x.id])||candidates[0];let command;
   if(s.diceRequest)command={type:s.diceRequest.values?'dice-ok':'dice-roll',requestId:s.diceRequest.id};
   else if(s.collisionPending){const p=s.collisionPending;command={type:'collision-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.energyMinePending){const p=s.energyMinePending;command={type:'energy-mine-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
+  else if(s.meteorPending){const p=meteorPendingView(s,id),gun=[...(p.guns??[])].sort((a,b)=>a.intercept-b.intercept||a.id.localeCompare(b.id))[0];command={type:'meteor-intercept',id:p.id,guns:gun?[gun.id]:[]};}
   else if(s.pulsarPending){const p=s.pulsarPending;command={type:'pulsar-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.carrierEscape)command={type:'carrier-escape',selected:s.carrierEscape.craft.slice(0,s.carrierEscape.count).map(x=>x.id)};
+  else if(s.phase==='telepathic_attacks'){const o=shadowTelepathOptions(s,id)[0],target=behaviour==='basic'?[...o.targets].sort((a,b)=>b.threshold-a.threshold||a.targetId.localeCompare(b.targetId))[0]:null;command={type:'shadow-telepath',unitId:o.unitId,targetId:target?.targetId??null};}
   else if(s.phase==='enormous_ew')command={type:'enormous-ew',redirects:[]};
   else if(s.phase==='close_combat_ew')command={type:'close-combat-ew',shipId:ccewEligible(s).find(x=>x.owner_id===id&&!Object.hasOwn(s.closeCombatEW,x.id)).id,allocation:{}};
   else if(s.podPending)command={type:'pod-security',shift:2};
@@ -85,7 +94,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
     command.commandSystemId=options[0]?.id??null;
    }
    const effective=effectiveCondition(chooseCommandSystem(hull,t,command.commandSystemId),s.turn);
-   if(isLightCombatVessel(hull)&&!effective.ewLock){const target=s.ships.find(x=>x.owner_id!==id&&live(x,s.turn));const available=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);if(target&&available>2)command.offensive[target.id]=Math.min(available-2,effective.offensiveLimited?Math.floor(available/2):available);}
+   if(isLightCombatVessel(hull)&&!effective.ewLock){const target=s.ships.find(x=>x.owner_id!==id&&npcAttackAllowed(s,id,x.owner_id)&&live(x,s.turn));const available=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);if(target&&available>2)command.offensive[target.id]=Math.min(available-2,effective.offensiveLimited?Math.floor(available/2):available);}
    if(effective.ewLock){
     const previous=fixedEWForUnits(effective.ewLock,attackShips(s));
     let remaining=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);
@@ -123,7 +132,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   if(ship&&['power','ew','jump','vortex','hangar','fire'].includes(command.type))command.shipId=ship.id;
   let decision=null,targetShipId=null;
   if(policy)command=policy({state:s,actorId:id,ship,command,ships:attackShips(s)});
-  else if(s.opponentBehaviour==='basic'){
+  else if(behaviour==='basic'){
    if(command.type==='fighter-orders'){
     const observation=aiObservation(s,id,null,command.type),flights=activeSmallCraft(s).filter(f=>f.kind==='fighter-flight'&&f.owner_id===id).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]??{}}));
     const validateOrder=order=>{const a=flights.find(f=>f.id===order.attackerId),b=[...s.ships,...activeSmallCraft(s)].find(x=>x.id===order.targetId);try{return !!a&&!!b&&!inDarkMatter(s,b)&&(b.kind==='fighter-flight'?fighterTargeting: fighterShipPreview)(a,b,{turn:s.turn,weaponId:order.weaponId,blockingHexes:enormousBlockingHexes(s.ships)}).allowed;}catch(e){if(e instanceof RangeError)return false;throw e;}};
@@ -147,7 +156,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    }
    if(command.type==='combat-pivot-done'){
     const observation=aiObservation(s,id,null,command.type);
-    for(const f of activeSmallCraft(s).filter(f=>f.kind==='fighter-flight'&&f.owner_id===id&&!tractorTargetLink(s,f.id))){const pivot=aiFighterPivot(observation,f);if(pivot){command=pivot;decision={reason:'specialist-fighter-pivot'};break;}}
+    for(const f of activeSmallCraft(s).filter(f=>f.kind==='fighter-flight'&&f.owner_id===id&&!f.shadowTelepathControl?.straightLineOnly&&!tractorTargetLink(s,f.id))){const pivot=aiFighterPivot(observation,f);if(pivot){command=pivot;decision={reason:'specialist-fighter-pivot'};break;}}
    }
    if(command.type==='self-repair'){
     const option=repairOptionsForOwner(s,id).find(x=>x.shipId===command.shipId),unit=[...s.ships,...(s.fighterFlights??[])].find(x=>x.id===command.shipId&&x.owner_id===id);
@@ -178,6 +187,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    }else if(!decision)decision={command:null,reason:'required-passive-action'};
   }
   const decisionTurn=s.turn,decisionPhase=s.phase,targets=s.aiTargets;
+  if(command.type==='power'&&ship&&trial(ship).shadowCloud?.exposure?.inside)command={...command,extraEW:0,extraJumpRecharge:0,doubleArm:[]};
   s=executeCommand(s,id,command,die);journal.push(...s.journal);
   if(targetShipId){s.aiTargets={...targets};if(decision.targetId)s.aiTargets[targetShipId]=decision.targetId;else delete s.aiTargets[targetShipId];}
   else if(targets)s.aiTargets={...targets};
@@ -185,5 +195,6 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   if(stepOnly){s.journal=journal;return s;}
   journal.push({turn:s.turn,phase:s.phase,type:'passive_action_completed',playerId:id,action:command.type});
  }
+ if(s.aiPlayers){s.journal=journal;return s;}
  fail('Passive opponent action limit reached');
 }

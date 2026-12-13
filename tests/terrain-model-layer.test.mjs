@@ -243,3 +243,366 @@ test('dust terrain schedules animation without GLB loads, retains planet diagnos
  f.layer.update([]);assert.equal(f.frames.size,0);assert.equal(f.host.dataset.terrainDustGrains,'0');assert.equal(f.scene.children[0].children.length,0);
  f.layer.dispose();
 });
+
+import {darkMatterModelPlan} from '../shared/terrain-dust.mjs';
+import {createDarkMatterCloudObject} from '../src/dust-cloud-object.js';
+import {atmosphericPlanetPlacement,planetGlobePlacement,terrainModelPlan,planetaryEdgeHexes} from '../shared/terrain-models.mjs';
+import {boardHexes} from '../shared/battle-setup.mjs';
+import {hexWorld} from '../shared/map-camera.mjs';
+import {fitPlanetAtmosphere} from '../src/planet-atmosphere-placement.js';
+test('dark matter forms deterministic deeper purple clouds with fewer grains than dust',()=>{
+ const map=MAP_PRESETS.standard,h={type:'dark-matter-cloud',hexes:[{q:3,r:4},{q:4,r:3},{q:8,r:8},{q:999,r:999}]},overlap={type:'dark-matter-cloud',hexes:[{q:3,r:4}]},dust={type:'dust',hexes:h.hexes};
+ const p=darkMatterModelPlan(map,[h,overlap,dust]),d=dustModelPlan(map,[dust]);
+ assert.equal(p.hexCount,3);assert.equal(p.clusterCount,2);assert.ok(p.wisps.length>d.wisps.length);assert.ok(p.grains.length<d.grains.length);
+ assert.deepEqual(p,darkMatterModelPlan(map,[overlap,{...h,hexes:[...h.hexes].reverse()}]));
+ assert.ok(p.wisps.every(w=>Math.abs(w.y)<=7));
+ assert.ok(p.wisps.length<=DUST_LIMITS.wisps&&p.grains.length<=DUST_LIMITS.grains);
+ const cloud=createDarkMatterCloudObject(p),normal=createDustCloudObject(d);
+ assert.equal(cloud.root.name,'Dark Matter Cloud');assert.equal(cloud.root.children.length,2);
+ assert.ok(cloud.root.children[0].material.uniforms.uOpacity.value>normal.root.children[0].material.uniforms.uOpacity.value);
+ assert.equal(cloud.root.children[0].material.uniforms.uColour.value.getHex(),0x51445f);
+ assert.equal(cloud.root.children[0].material.depthWrite,false);
+ cloud.update(30);assert.ok(Math.abs(cloud.root.children[0].material.uniforms.uCycle.value-Math.PI/2)<1e-9);
+ cloud.update(90);assert.equal(cloud.root.children[0].material.uniforms.uCycle.value,0);
+ cloud.dispose();normal.dispose();
+});
+test('dark matter uses the terrain animation scheduler without requesting models or unit positions',()=>{
+ const f=fixture(()=>{throw Error('cloud must not request GLBs');});
+ const dark={id:'dm',type:'dark-matter-cloud',hexes:[{q:3,r:4},{q:4,r:4}]},dust={id:'dust',type:'dust',hexes:[{q:8,r:8}]};
+ f.layer.update([dark,dust]);assert.equal(f.host.dataset.terrainDarkMatterHexes,'2');assert.equal(f.host.dataset.terrainDarkMatterClusters,'1');
+ assert.equal(f.host.dataset.terrainDustHexes,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');assert.equal(f.frames.size,1);
+ f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([]);assert.equal(f.host.dataset.terrainDarkMatterHexes,'0');assert.equal(f.frames.size,0);assert.equal(f.scene.children[0].children.length,0);f.layer.dispose();
+});
+test('enlarged atmospheric placement clears every playable cell and covers linked cells on every board shape',()=>{
+ for(const map of Object.values(MAP_PRESETS))for(const edge of ['top','bottom','left','right']){
+  const body={...newTerrainZone('planet',[],map),boardEdge:edge,curvature:2};
+  // Compute the canonical edge first, independent of atmospheric placement.
+  const surface=planetaryEdgeHexes(map,edge,2);body.hexes=surface;
+  const occupied=new Set(surface.map(c=>c.q+','+c.r)),clear=[...boardHexes(map)].filter(c=>!occupied.has(c.q+','+c.r));
+  const linked={type:'atmosphere',bodyId:body.id,hexes:[clear[0],clear.at(-1)]};
+  const standard=planetGlobePlacement(map,body),partial=atmosphericPlanetPlacement(map,body,[linked]);
+  assert.ok(partial.radius>=standard.radius);assert.equal(partial.atmosphereMode,'edge');assert.equal(partial.atmosphereHexCount,2);
+  const full=atmosphericPlanetPlacement(map,body,[{...linked,hexes:clear}]);assert.equal(full.atmosphereMode,'full');
+  for(const c of clear){const p=hexWorld(c.q,c.r),d=Math.hypot(p.x-full.x,p.z-full.z);assert.ok(d>=full.radius+Math.sqrt(3)*6-1e-6);assert.ok(d+12<=full.atmosphereRadius+1e-6);}
+  assert.deepEqual(atmosphericPlanetPlacement(map,body,[{...linked,bodyId:'other'}]),standard);
+  assert.equal(terrainModelPlan(map,[body,linked]).planets[0].atmosphereMode,'edge');
+ }
+});
+test('atmospheric shell fitting preserves original animation transforms and cached geometry/materials',()=>{
+ const original=source(),material=new THREE.MeshBasicMaterial({color:0x76a9d8,transparent:true,opacity:.6});material.name='Atmosphere.002';
+ const shell=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,8),material);shell.name='Animated atmosphere';original.add(shell);
+ const c=centreModel(original,20),copy=c.content.getObjectByName(shell.name);c.outer.position.set(30,0,-20);c.outer.updateWorldMatrix(true,true);
+ const previousGeometry=copy.geometry,previousScale=copy.scale.clone(),previousPosition=copy.position.clone();
+ const fit=fitPlanetAtmosphere(c.outer,{atmosphereRadius:30});
+ assert.equal(fit.shells,1);assert.equal(fit.fallback,false);
+ assert.notEqual(copy.geometry,previousGeometry);assert.notEqual(copy.material,material);assert.equal(material.opacity,.6);
+ assert.equal(shell.geometry,previousGeometry);assert.deepEqual(copy.scale,previousScale);assert.deepEqual(copy.position,previousPosition);
+ assert.equal(copy.material.depthWrite,false);
+ const size=new THREE.Box3().setFromObject(copy,true).getSize(new THREE.Vector3());assert.ok(Math.abs(size.x-60)<1e-4);
+ for(const r of fit.resources)r.dispose();
+ const bare=centreModel(source(),20),fallback=fitPlanetAtmosphere(bare.outer,{atmosphereRadius:30});assert.equal(fallback.fallback,true);assert.equal(fallback.shells,0);assert.ok(bare.outer.getObjectByName('Atmosphere Envelope Fallback'));
+ for(const r of fallback.resources)r.dispose();
+});
+test('linked atmosphere uses existing planet assets, preserves rotation, and clears on removal',async()=>{
+ const f=fixture(()=>({ready:Promise.resolve(source()),release(){}})),body=newTerrainZone('planet',[],MAP_PRESETS.standard),zone={id:'atmo',type:'atmosphere',bodyId:body.id,hexes:[...boardHexes(MAP_PRESETS.standard)],thickness:1};
+ f.layer.update([body,zone]);await settle();
+ assert.equal(f.host.dataset.terrainAtmospherePlanets,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
+ const [fit]=JSON.parse(f.host.dataset.terrainAtmosphereEnvelopes);assert.equal(fit.mode,'full');assert.equal(fit.fallback,true);assert.ok(fit.atmosphereRadius>fit.radius);
+ f.layer.update([body]);await settle();assert.equal(f.host.dataset.terrainAtmospherePlanets,'0');assert.deepEqual(JSON.parse(f.host.dataset.terrainAtmosphereEnvelopes),[]);
+ f.layer.dispose();assert.equal(f.frames.size,0);
+});
+
+import {gravityFlowPlan,gravityTarget,gravityCandidates,gravityDistanceTo,GRAVITY_FLOW_LIMIT,GRAVITY_FLOW_PERIOD} from '../shared/terrain-gravity-flow.mjs';
+import {createGravityFlowObject} from '../src/gravity-flow-object.js';
+import {BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
+import {createBlackHoleFallback,prepareBlackHoleMaterials} from '../src/black-hole-object.js';
+import {advanceHex} from '../shared/movement-rules.mjs';
+test('gravity visual directions agree with rule candidates for edge, linked body and point',()=>{
+ const map=MAP_PRESETS.standard,hexes=[{q:5,r:7},{q:6,r:7},{q:7,r:7},{q:5,r:7}],body=newTerrainZone('black-hole',[],map);
+ const fields=[{id:'edge',type:'gravity',edge:1,strength:1,hexes},{id:'body',type:'gravity',bodyId:body.id,strength:4,hexes},{id:'point',type:'gravity',source:{q:9,r:8},strength:8,hexes}];
+ const hazards=[body,...fields],plan=gravityFlowPlan(map,hazards);
+ assert.equal(plan.hexCount,3);assert.equal(plan.fieldCount,3);assert.deepEqual(plan,gravityFlowPlan(map,[...hazards].reverse()));
+ for(const t of plan.tracks){const target=gravityTarget(map,fields.find(f=>f.id===t.fieldId),hazards),cell={q:t.q,r:t.r},next=advanceHex(cell,t.direction);
+ assert.ok(gravityCandidates(target,cell).some(c=>c.direction===t.direction));assert.ok(gravityDistanceTo(target,next)<gravityDistanceTo(target,cell));assert.ok(Math.abs(t.y)<=4);}
+ assert.ok(plan.tracks.filter(t=>t.fieldId==='point').every(t=>t.cycles>1));
+ assert.equal(gravityFlowPlan(map,[{...fields[0],bodyId:'missing'}]).tracks.length,0);
+ const large=gravityFlowPlan(map,[0,1,2].map(i=>({id:'large'+i,type:'gravity',edge:i,strength:20,hexes:[...boardHexes(map)]})));
+ assert.ok(large.tracks.length<=GRAVITY_FLOW_LIMIT);
+});
+test('gravity streams loop, dispose and toggle independently without asset requests',()=>{
+ const field={id:'g',type:'gravity',edge:1,strength:3,hexes:[{q:5,r:7},{q:6,r:7}]},plan=gravityFlowPlan(MAP_PRESETS.standard,[field]),obj=createGravityFlowObject(plan),mesh=obj.root.children[0];
+ assert.equal(mesh.geometry.instanceCount,plan.tracks.length);assert.equal(mesh.material.depthWrite,false);
+ obj.update(GRAVITY_FLOW_PERIOD/4);assert.equal(mesh.material.uniforms.uCycle.value,.25);obj.update(GRAVITY_FLOW_PERIOD*3/4);assert.equal(mesh.material.uniforms.uCycle.value,0);
+ let disposed=0;mesh.geometry.addEventListener('dispose',()=>disposed++);mesh.material.addEventListener('dispose',()=>disposed++);obj.dispose();obj.dispose();assert.equal(disposed,2);
+ const f=fixture(()=>{throw Error('gravity must not request a model');});f.layer.update([field]);assert.equal(f.host.dataset.terrainGravityHexes,'2');assert.equal(f.frames.size,1);
+ f.layer.setGravityVisible(false);assert.equal(f.scene.children[0].getObjectByName('Gravity Well Flow').visible,false);f.layer.setGravityVisible(true);
+ f.layer.update([]);assert.equal(f.frames.size,0);f.layer.dispose();
+});
+test('black hole fallback animates and swaps to supplied model without modifying cached materials',async()=>{
+ const fallback=createBlackHoleFallback(10),ring=fallback.root.children[1].children[0];fallback.update(6);assert.notEqual(ring.material.uniforms.uAngle.value,0);fallback.update(18);assert.equal(ring.material.uniforms.uAngle.value,0);fallback.dispose();
+ const src=source(),horizon=src.getObjectByName('planet');horizon.name='Object_5';src.animations=[new THREE.AnimationClip('DiskRotation',2,[new THREE.NumberKeyframeTrack('Object_5.rotation[y]',[0,2],[0,Math.PI*2])])];
+ const disc=new THREE.Mesh(new THREE.RingGeometry(1.1,4.34,16),new THREE.MeshBasicMaterial({transparent:true,opacity:.8}));src.add(disc);
+ const c=centreModel(src,20,[],'Object_5'),materials=prepareBlackHoleMaterials(c.outer);assert.equal(disc.material.opacity,.8);assert.equal(materials.length,1);assert.equal(materials[0].depthWrite,false);for(const m of materials)m.dispose();
+ let resolve,release=0;const f=fixture(model=>{assert.equal(model.url,BLACK_HOLE_MODEL.url);return {ready:new Promise(r=>resolve=r),release(){release++;}};});
+ const body=newTerrainZone('black-hole',[],MAP_PRESETS.standard);f.layer.update([body]);assert.ok(f.scene.children[0].getObjectByName('Black Hole Fallback'));
+ resolve(src);await settle();assert.equal(f.host.dataset.terrainBlackHolesLoaded,'1');assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');assert.equal(f.scene.children[0].getObjectByName('Black Hole Fallback'),undefined);
+ f.layer.update([]);assert.equal(release,1);assert.equal(f.frames.size,0);f.layer.dispose();
+});
+test('missing black hole asset retains independent gravity and fallback',async()=>{
+ const f=fixture(()=>({ready:Promise.reject(Error('missing')),release(){}})),body=newTerrainZone('black-hole',[],MAP_PRESETS.standard);
+ f.layer.update([body,{id:'g',type:'gravity',bodyId:body.id,strength:2,hexes:[{q:5,r:7}]}]);await settle();
+ assert.equal(f.host.dataset.terrainBlackHolesLoaded,'0');assert.ok(f.scene.children[0].getObjectByName('Black Hole Fallback'));assert.ok(f.scene.children[0].getObjectByName('Gravity Well Flow'));f.layer.dispose();
+});
+
+import {BLACK_HOLE_RENDER_PROFILE,BLACK_HOLE_RENDER_LAYER,markPlanetRenderLayer} from '../src/earth-render-profile.js';
+test('black hole capture profile is isolated and preserves original named emissive material settings',()=>{
+ const p=BLACK_HOLE_RENDER_PROFILE;assert.equal(p.exposure,2);assert.equal(p.bloom,.23284823284823286);assert.equal(p.bloomThreshold,0);assert.equal(p.bloomRadius,1);assert.equal(p.saturation,.9757449757449758);assert.equal(p.sunlight,0);
+ const original=new THREE.MeshStandardMaterial({transparent:true,opacity:.5684423869190546});original.name='AccretionDisk_Emissive';
+ const group=new THREE.Group(),mesh=new THREE.Mesh(new THREE.PlaneGeometry(),original);group.add(mesh);
+ const resources=prepareBlackHoleMaterials(group);markPlanetRenderLayer(group,'blackHole');assert.equal(mesh.layers.mask,1<<BLACK_HOLE_RENDER_LAYER);assert.equal(mesh.material.emissiveIntensity,5.9891421266896625);assert.equal(mesh.material.opacity,.5684423869190546);assert.equal(original.emissiveIntensity,1);assert.equal(original.opacity,.5684423869190546);
+ resources.forEach(m=>m.dispose());original.dispose();mesh.geometry.dispose();
+});
+
+import {energyCloudPlan,ENERGY_CLOUD_LIMITS,STORM_PERIOD_SECONDS} from '../shared/terrain-energy-clouds.mjs';
+import {createNebulaObject,createElectromagneticStormObject} from '../src/energy-cloud-objects.js';
+const energyCells=[{q:8,r:12},{q:9,r:12},{q:9,r:13}];
+test('local cloud plans deduplicate, clip to board, respect schedules and ignore global storm backgrounds',()=>{
+ const map=MAP_PRESETS.standard,nebula={id:'n',type:'nebula',hexes:[...energyCells,{q:999,r:999},{q:12,r:15}]},storm={id:'s',type:'electromagnetic-storm',hexes:energyCells,turns:[2,4]};
+ const hazards=[nebula,{...nebula,id:'overlap',hexes:[energyCells[0]]},storm,{id:'battlefield-storm:1',type:'electromagnetic-storm',hexes:[{q:1,r:1}]}];
+ const active=energyCloudPlan(map,hazards,2),quiet=energyCloudPlan(map,hazards,3);
+ assert.equal(active.nebula.hexCount,4);assert.equal(active.nebula.clusterCount,2);
+ assert.equal(active.storm.hexCount,3);assert.equal(active.storm.configuredHexCount,3);assert.equal(active.storm.clusterCount,1);
+ assert.ok(active.storm.arcs.length>0);assert.equal(quiet.storm.hexCount,0);assert.equal(quiet.storm.configuredHexCount,3);assert.equal(quiet.storm.arcs.length,0);
+ assert.deepEqual(active.nebula,quiet.nebula);assert.deepEqual(active,energyCloudPlan(map,[...hazards].reverse(),2));assert.deepEqual(active,energyCloudPlan(map,hazards,null));
+ for(const w of active.nebula.wisps)assert.ok(Math.abs(w.y)<=11);
+ for(const a of active.storm.arcs){
+  const p=hexWorld(a.q,a.r);
+  for(const [x,y,z] of a.points){assert.ok(Math.hypot(x-p.x,z-p.z)<=Math.sqrt(3)*6);assert.ok(Math.abs(y)<=7);}
+ }
+});
+test('clouds and lightning have independent board caps and deterministic animation',()=>{
+ const map=MAP_PRESETS['inner-rect'],hexes=[...boardHexes(map)],p=energyCloudPlan(map,[{id:'n',type:'nebula',hexes},{id:'s',type:'electromagnetic-storm',hexes}]);
+ assert.equal(p.nebula.wisps.length,ENERGY_CLOUD_LIMITS.nebulaWisps);assert.equal(p.storm.wisps.length,ENERGY_CLOUD_LIMITS.stormWisps);assert.equal(p.storm.arcs.length,ENERGY_CLOUD_LIMITS.stormArcs);
+ const nebula=createNebulaObject(p.nebula),storm=createElectromagneticStormObject(p.storm),bolt=storm.root.getObjectByName('Ambient Lightning');
+ assert.equal(bolt.geometry.attributes.position.count,p.storm.arcs.length*16);
+ assert.equal(bolt.material.depthWrite,false);assert.equal(bolt.material.depthTest,true);
+ storm.update(3);assert.equal(bolt.material.uniforms.uCycle.value,.25);storm.update(STORM_PERIOD_SECONDS-3);assert.equal(bolt.material.uniforms.uCycle.value,0);
+ const mesh=nebula.root.children[0].children[0];nebula.update(30);assert.ok(Math.abs(mesh.material.uniforms.uCycle.value-Math.PI/2)<1e-8);
+ let disposed=0;bolt.geometry.addEventListener('dispose',()=>disposed++);bolt.material.addEventListener('dispose',()=>disposed++);storm.dispose();storm.dispose();assert.equal(disposed,2);nebula.dispose();
+});
+test('placed energy clouds coexist and use the terrain scheduler; inactive turns suppress lightning',()=>{
+ const f=fixture(()=>{throw Error('energy clouds must not request external models');}),hazards=[{id:'n',type:'nebula',hexes:energyCells},{id:'s',type:'electromagnetic-storm',hexes:energyCells,turns:[2]}];
+ f.layer.update(hazards,'high',2);assert.equal(f.host.dataset.terrainNebulaHexes,'3');assert.equal(f.host.dataset.terrainStormHexes,'3');assert.equal(f.frames.size,1);
+ const root=f.scene.children[0];assert.ok(root.getObjectByName('Nebula Volume'));assert.ok(root.getObjectByName('Electromagnetic Storm Volume'));f.step(0);f.step(40);
+ assert.equal(f.host.dataset.terrainAnimationFrames,'1');f.layer.update(hazards,'high',2);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update(hazards,'high',3);assert.equal(f.host.dataset.terrainStormHexes,'0');assert.equal(f.host.dataset.terrainStormConfiguredHexes,'3');assert.equal(root.getObjectByName('Electromagnetic Storm Volume'),undefined);assert.ok(root.getObjectByName('Nebula Volume'));
+ f.layer.update([]);assert.equal(f.frames.size,0);assert.equal(root.children.length,0);f.layer.dispose();
+});
+
+import {rapidsModelPlan,RAPIDS_PERIOD_SECONDS,RAPIDS_RIBBON_LIMIT,RAPIDS_CHUNK_HEXES} from '../shared/terrain-hyperspace-rapids.mjs';
+import {createHyperspaceRapidsObject} from '../src/hyperspace-rapids-object.js';
+import {hyperspaceMapObjects} from '../shared/hyperspace-map-objects.mjs';
+const rapidsObject=(id,hexes,flowDirection=1,severity=4)=>({id,kind:'zone',hyperspaceKind:'rapids',hexes,flowDirection,severity});
+test('rapids use public scenario metadata without ship-specific resistance or label parsing',()=>{
+ const s={scenario:{hyperspaceRapids:[{id:'r',hexes:[{q:8,r:12}],flowDirection:5,severity:7,resistanceByOwner:{private:2}}]}};
+ const [p]=hyperspaceMapObjects(s);assert.equal(p.hyperspaceKind,'rapids');assert.equal(p.flowDirection,5);assert.equal(p.severity,7);assert.equal(p.resistanceByOwner,undefined);
+ assert.notEqual(p.hexes,s.scenario.hyperspaceRapids[0].hexes);
+ const plan=rapidsModelPlan(MAP_PRESETS.standard,[{...p,label:'unrelated text'}]);assert.equal(plan.hexCount,1);assert.equal(plan.fieldCount,1);
+ assert.deepEqual(plan,rapidsModelPlan(MAP_PRESETS.standard,[p]));
+ assert.equal(rapidsModelPlan(MAP_PRESETS.standard,[{...p,hyperspaceKind:undefined}]).tracks.length,0);
+});
+test('rapids ribbons align with all six authoritative flow directions',()=>{
+ const map=MAP_PRESETS.standard,p={q:9,r:15},a=hexWorld(p.q,p.r);
+ for(let d=0;d<6;d++){
+  const next=advanceHex(p,d),b=hexWorld(next.q,next.r),length=Math.hypot(b.x-a.x,b.z-a.z);
+  const plan=rapidsModelPlan(map,[rapidsObject('r',[p,next],d,4)]);
+  assert.equal(plan.hexCount,2);assert.equal(plan.chunkCount,1);
+  for(const t of plan.tracks){assert.ok(Math.abs(t.dx-(b.x-a.x)/length)<1e-9);assert.ok(Math.abs(t.dz-(b.z-a.z)/length)<1e-9);assert.ok(Math.abs(t.length-2*length)<1e-9);assert.ok(Math.abs(t.y)<=4.5);}
+ }
+});
+test('rapids stay within contiguous painted runs and share lane phase at chunk boundaries',()=>{
+ const map=MAP_PRESETS.standard,start={q:3,r:5},d=Array.from({length:6},(_,i)=>i).find(i=>advanceHex(start,i).q===start.q+1&&advanceHex(start,i).r===start.r);
+ assert.notEqual(d,undefined);
+ const run=Array.from({length:12},(_,i)=>({q:3+i,r:5})),isolated={q:17,r:5};
+ const cells=[...run,isolated,run[0],{q:999,r:999}],p=rapidsModelPlan(map,[rapidsObject('r',cells,d,10)]);
+ assert.equal(p.hexCount,13);assert.equal(p.chunkCount,3);
+ const lane=p.tracks.filter(t=>t.lane===0),first=lane[0],second=lane[1];
+ assert.equal(first.hexes.length,RAPIDS_CHUNK_HEXES);assert.equal(first.tail,false);assert.equal(second.head,false);assert.equal(second.tail,true);
+ assert.equal(first.phase,second.phase);assert.equal(first.width,second.width);assert.equal(first.y,second.y);
+ assert.ok(Math.abs(first.x+first.dx*first.length/2-(second.x-second.dx*second.length/2))<1e-8);
+ assert.ok(Math.abs(first.z+first.dz*first.length/2-(second.z-second.dz*second.length/2))<1e-8);
+ assert.equal(lane[2].hexes.length,1);assert.ok(lane[2].head&&lane[2].tail);
+ assert.deepEqual(p,rapidsModelPlan(map,[rapidsObject('r',[...cells].reverse(),d,10)]));
+});
+test('rapids severity changes speed, turbulence, density and intensity; board cap is deterministic',()=>{
+ const map=MAP_PRESETS.standard,hexes=[{q:8,r:12},{q:9,r:12}],weak=rapidsModelPlan(map,[rapidsObject('r',hexes,1,1)]),strong=rapidsModelPlan(map,[rapidsObject('r',hexes,1,10)]);
+ assert.ok(strong.tracks.length>weak.tracks.length);assert.ok(strong.tracks[0].cycles>weak.tracks[0].cycles);assert.ok(strong.tracks[0].intensity>weak.tracks[0].intensity);assert.ok(strong.tracks[0].turbulence>weak.tracks[0].turbulence);
+ const huge=MAP_PRESETS['inner-rect'],cells=[...boardHexes(huge)],p=rapidsModelPlan(huge,[rapidsObject('r',cells,1,10)]);
+ assert.equal(p.hexCount,cells.length);assert.ok(p.tracks.length<=RAPIDS_RIBBON_LIMIT);assert.ok(p.tracks.length>0);
+ assert.deepEqual(p,rapidsModelPlan(huge,[rapidsObject('r',[...cells].reverse(),1,10)]));
+});
+test('rapids renderer is a batched 3D strip with exact loop and resource cleanup',()=>{
+ const p=rapidsModelPlan(MAP_PRESETS.standard,[rapidsObject('r',[{q:8,r:12}],1,6)]),obj=createHyperspaceRapidsObject(p),mesh=obj.root.children[0];
+ assert.equal(mesh.geometry.instanceCount,p.tracks.length);assert.equal(mesh.geometry.attributes.aOrigin.count,p.tracks.length);assert.equal(mesh.material.depthWrite,false);assert.equal(mesh.material.depthTest,true);
+ obj.update(3);assert.equal(mesh.material.uniforms.uCycle.value,.25);obj.update(RAPIDS_PERIOD_SECONDS-3);assert.equal(mesh.material.uniforms.uCycle.value,0);
+ let disposed=0;mesh.geometry.addEventListener('dispose',()=>disposed++);mesh.material.addEventListener('dispose',()=>disposed++);obj.dispose();obj.dispose();assert.equal(disposed,2);
+});
+test('rapids integrate with terrain scheduler, update from projected objects, and require no asset loads',()=>{
+ const f=fixture(()=>{throw Error('rapids must not acquire models');}),objects=[rapidsObject('r',[{q:8,r:12},{q:9,r:12}],1,4)];
+ f.layer.update([],'high',1,objects);assert.equal(f.host.dataset.terrainRapidsHexes,'2');assert.equal(f.host.dataset.terrainRapidsFields,'1');assert.ok(Number(f.host.dataset.terrainRapidsRibbons)>0);
+ const root=f.scene.children[0],obj=root.getObjectByName('Hyperspace Rapids');assert.ok(obj);assert.equal(f.frames.size,1);
+ f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([],'high',2,structuredClone(objects));assert.equal(root.getObjectByName('Hyperspace Rapids'),obj);
+ f.layer.update([],'high',2,[{...objects[0],severity:10,flowDirection:4}]);assert.notEqual(root.getObjectByName('Hyperspace Rapids'),obj);
+ f.layer.update([],'high',2,[]);assert.equal(f.host.dataset.terrainRapidsHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
+});
+
+import {waveformModelPlan,WAVEFORM_PERIOD_SECONDS,WAVEFORM_HEIGHT,WAVEFORM_SEGMENT_LIMIT,WAVEFORM_CHUNK_HEXES} from '../shared/terrain-hyperspace-waveforms.mjs';
+import {createHyperspaceWaveformObject} from '../src/hyperspace-waveform-object.js';
+const waveformObject=(id,hexes,speed=0,direction=1)=>({id,kind:'zone',hyperspaceKind:'waveform',hexes,speed,direction});
+test('waveform projection uses live state, not the original scenario geometry',()=>{
+ const s={scenario:{hyperspaceWaveforms:[{id:'w',hexes:[{q:2,r:10}],speed:2,direction:1}]},hyperspaceWaveformState:{fields:[{id:'w',hexes:[{q:4,r:10}],speed:2,direction:1}]}};
+ const [w]=hyperspaceMapObjects(s);assert.equal(w.hyperspaceKind,'waveform');assert.equal(w.speed,2);assert.equal(w.direction,1);assert.deepEqual(w.hexes,[{q:4,r:10}]);assert.notEqual(w.hexes,s.hyperspaceWaveformState.fields[0].hexes);
+ const [p]=waveformModelPlan(MAP_PRESETS.standard,[w]).segments;assert.deepEqual({x:p.x,z:p.z},hexWorld(4,10));assert.equal(p.moveX,1);assert.equal(p.moveZ,0);
+});
+test('waveform plan joins all three row axes without seams and keeps movement direction independent',()=>{
+ const map=MAP_PRESETS.standard;
+ for(let d=0;d<3;d++){
+  const cells=[{q:3,r:15}];for(let i=1;i<12;i++)cells.push(advanceHex(cells.at(-1),d));
+  const obj=waveformObject('w',cells,3,(d+2)%6),p=waveformModelPlan(map,[obj]),[a,b]=p.segments;
+  assert.equal(p.hexCount,12);assert.equal(p.segmentCount,2);assert.equal(a.hexes.length,WAVEFORM_CHUNK_HEXES);assert.equal(a.head,true);assert.equal(a.tail,false);assert.equal(b.head,false);assert.equal(b.tail,true);
+  assert.equal(a.phase,b.phase);assert.ok(Math.abs(a.x+a.dx*a.length/2-b.x+b.dx*b.length/2)<1e-8);assert.ok(Math.abs(a.z+a.dz*a.length/2-b.z+b.dz*b.length/2)<1e-8);
+  assert.ok(Math.abs(a.offset+a.length/2-b.offset+b.length/2)<1e-8);
+  const step=advanceHex({q:0,r:0},obj.direction),move=hexWorld(step.q,step.r),len=Math.hypot(move.x,move.z);
+  assert.ok(Math.abs(a.moveX-move.x/len)<1e-9);assert.ok(Math.abs(a.moveZ-move.z/len)<1e-9);
+  assert.deepEqual(p,waveformModelPlan(map,[{...obj,hexes:[...cells].reverse()}]));
+ }
+});
+test('waveforms clip to both board shapes, preserve gaps and reject non-straight rows',()=>{
+ for(const map of [MAP_PRESETS.standard,MAP_PRESETS['standard-rect']]){
+  const first=boardHexAt(map,0,5),cells=[{q:-1,r:first.r},first,{q:1,r:first.r},{q:3,r:first.r},{q:3,r:first.r}],p=waveformModelPlan(map,[waveformObject('w',cells)]);
+  assert.equal(p.hexCount,3);assert.equal(p.segments.length,2);assert.deepEqual(p.segments.map(x=>x.hexes.length),[2,1]);assert.ok(p.segments.every(x=>x.head&&x.tail));
+ }
+ const map=MAP_PRESETS.standard;
+ assert.equal(waveformModelPlan(map,[waveformObject('bad',[{q:2,r:3},{q:3,r:4}])]).segments.length,0);
+ assert.equal(waveformModelPlan(map,[waveformObject('off',[{q:-2,r:0}])]).segments.length,0);
+ const p=waveformModelPlan(map,[waveformObject('a',[{q:4,r:10},{q:4,r:11}]),waveformObject('b',[{q:4,r:10},{q:5,r:10}])]);
+ assert.equal(p.fieldCount,2);assert.equal(p.hexCount,3);assert.equal(p.segments.length,2);
+ const huge=MAP_PRESETS['inner-rect'],fields=Array.from({length:32},(_,q)=>waveformObject('row'+q,Array.from({length:128},(_,i)=>boardHexAt(huge,q,i))));
+ assert.equal(waveformModelPlan(huge,fields).segments.length,WAVEFORM_SEGMENT_LIMIT);
+});
+test('waveform surfaces loop, direction markers only appear on moving fields, resources dispose once',()=>{
+ const map=MAP_PRESETS.standard,cells=[{q:4,r:10},{q:4,r:11}],staticObj=createHyperspaceWaveformObject(waveformModelPlan(map,[waveformObject('static',cells)]));
+ assert.equal(staticObj.root.children.length,2);assert.equal(staticObj.root.getObjectByName('Waveform Travel Direction'),undefined);staticObj.dispose();
+ const plan=waveformModelPlan(map,[waveformObject('moving',cells,2,1)]),obj=createHyperspaceWaveformObject(plan),fold=obj.root.children[0],ridge=obj.root.children[1],markers=obj.root.children[2];
+ assert.equal(fold.geometry.instanceCount,1);assert.equal(ridge.geometry.instanceCount,1);assert.equal(fold.geometry.attributes.aShape.getW(0),WAVEFORM_HEIGHT);
+ assert.equal(fold.material.depthWrite,false);assert.equal(ridge.material.depthTest,true);assert.equal(markers.geometry.attributes.position.count,6);
+ obj.update(3);assert.equal(fold.material.uniforms.uCycle.value,.25);assert.equal(ridge.material.uniforms.uCycle.value,.25);obj.update(WAVEFORM_PERIOD_SECONDS-3);assert.equal(fold.material.uniforms.uCycle.value,0);
+ let count=0;for(const mesh of obj.root.children){mesh.geometry.addEventListener('dispose',()=>count++);mesh.material.addEventListener('dispose',()=>count++);}obj.dispose();obj.dispose();assert.equal(count,6);
+});
+test('waveform renderer relocates on authoritative updates and releases resources when leaving the board',()=>{
+ const f=fixture(()=>{throw Error('waveform must not request models');}),w=waveformObject('w',[{q:4,r:10},{q:4,r:11}],2,1);
+ f.layer.update([],'high',1,[w]);const root=f.scene.children[0],obj=root.getObjectByName('Hyperspace Waveforms'),before=JSON.parse(f.host.dataset.terrainWaveformPlacement);
+ assert.ok(obj);assert.equal(f.host.dataset.terrainWaveformHexes,'2');assert.equal(f.frames.size,1);f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([],'high',2,[structuredClone(w)]);assert.equal(root.getObjectByName('Hyperspace Waveforms'),obj);
+ f.layer.update([],'high',2,[{...w,hexes:w.hexes.map(p=>advanceHex(advanceHex(p,1),1))}]);
+ const after=JSON.parse(f.host.dataset.terrainWaveformPlacement);assert.notEqual(root.getObjectByName('Hyperspace Waveforms'),obj);assert.ok(Math.abs(after[0].x-before[0].x-Math.sqrt(3)*24)<1e-8);assert.equal(after[0].z,before[0].z);
+ f.layer.update([],'high',3,[{...w,hexes:[{q:100,r:10}]}]);assert.equal(f.host.dataset.terrainWaveformHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
+});
+
+import {whirlpoolModelPlan,WHIRLPOOL_PERIOD_SECONDS,WHIRLPOOL_STREAM_LIMIT,WHIRLPOOL_BANDS} from '../shared/terrain-hyperspace-whirlpool.mjs';
+import {createHyperspaceWhirlpoolObject} from '../src/hyperspace-whirlpool-object.js';
+import {whirlpoolRange,whirlpoolStep} from '../shared/hyperspace-hazards.mjs';
+const whirlpoolObject=(centre={q:9,r:15},clockwise=true)=>({id:'hyperspace:vortex',kind:'zone',hyperspaceKind:'whirlpool',centre,clockwise,hexes:[centre]});
+test('whirlpool uses public singularity and rotation, not label or hidden unit state',()=>{
+ const w={id:'vortex',centre:{q:9,r:15},clockwise:false},s={scenario:{hyperspaceWhirlpool:w},hyperspaceWhirlpoolState:{preTurn:1,postTurn:1}};
+ const [o]=hyperspaceMapObjects(s);assert.equal(o.hyperspaceKind,'whirlpool');assert.equal(o.clockwise,false);assert.deepEqual(o.centre,w.centre);assert.notEqual(o.centre,w.centre);assert.equal(o.preTurn,undefined);
+ assert.equal(hyperspaceMapObjects({scenario:s.scenario}).length,0);
+ assert.deepEqual(whirlpoolModelPlan(MAP_PRESETS.standard,[o]),whirlpoolModelPlan(MAP_PRESETS.standard,[{...o,label:'not a direction'}]));
+ assert.equal(whirlpoolModelPlan(MAP_PRESETS.standard,[whirlpoolObject({q:-1,r:0})]).centre,null);
+});
+test('whirlpool coverage is exact for all board shapes and all three range bands',()=>{
+ for(const map of Object.values(MAP_PRESETS)){
+  const centre=boardHexAt(map,Math.floor(map.columns/2),Math.floor(map.rows/2)),o=whirlpoolObject(centre),p=whirlpoolModelPlan(map,[o]),counts=[0,0,0];
+  const expected=[...boardHexes(map)].filter(c=>{const r=whirlpoolRange(c,o);if(r<1||r>50)return false;counts[r<=10?0:r<=30?1:2]++;return true;});
+  assert.equal(p.hexCount,expected.length);assert.deepEqual(p.bandCounts,counts);assert.deepEqual(p.cells.map(c=>({q:c.q,r:c.r})),expected);
+  assert.ok(p.cells.every(c=>c.range===whirlpoolRange(c,o)&&c.band===(c.range<=10?0:c.range<=30?1:2)));
+  assert.ok(p.streams.length<=WHIRLPOOL_STREAM_LIMIT);assert.ok(p.boundaries.every(b=>b.band>=0&&b.band<3&&Math.abs(Math.hypot(b.from[0]-b.to[0],b.from[2]-b.to[2])-12)<1e-8));
+  if(map.columns===80)assert.ok(counts.every(c=>c>0));
+ }
+ assert.deepEqual(WHIRLPOOL_BANDS,[10,30,50]);
+});
+test('whirlpool streams follow the exact tangential and inward rule steps in either rotation',()=>{
+ const map=MAP_PRESETS.standard;
+ for(const clockwise of [true,false]){
+  const o=whirlpoolObject({q:9,r:15},clockwise),p=whirlpoolModelPlan(map,[o]);
+  assert.deepEqual(p,whirlpoolModelPlan(map,[structuredClone(o)]));assert.ok(p.streams.some(s=>s.inward));assert.ok(p.streams.some(s=>!s.inward));
+  for(const s of p.streams){
+   const a=hexWorld(s.q,s.r),next=whirlpoolStep(s,o.centre,{clockwise,inward:s.inward}),b=hexWorld(next.q,next.r),len=Math.hypot(b.x-a.x,b.z-a.z);
+   assert.ok(len>0);assert.ok(Math.abs(s.dx-(b.x-a.x)/len)<1e-9);assert.ok(Math.abs(s.dz-(b.z-a.z)/len)<1e-9);assert.ok(Math.abs(s.y)<=6.5);
+   if(s.inward)assert.ok(whirlpoolRange(next,o)<s.range);
+  }
+ }
+ const clockwise=whirlpoolModelPlan(map,[whirlpoolObject()]),anti=whirlpoolModelPlan(map,[whirlpoolObject({q:9,r:15},false)]);
+ assert.deepEqual(clockwise.cells,anti.cells);assert.notDeepEqual(clockwise.streams,anti.streams);
+ assert.ok(clockwise.streams.filter(s=>s.band===0).every(s=>s.cycles===6&&s.intensity===.78));
+});
+test('whirlpool core, spiral field and streams share an exact loop, with optional range boundaries',()=>{
+ const p=whirlpoolModelPlan(MAP_PRESETS.standard,[whirlpoolObject()]),o=createHyperspaceWhirlpoolObject(p);
+ const ground=o.root.getObjectByName('Whirlpool Spiral Field'),ribbons=o.root.getObjectByName('Whirlpool Directional Streams'),core=o.root.getObjectByName('Whirlpool Singularity'),boundaries=o.root.getObjectByName('Whirlpool Influence Boundaries');
+ assert.equal(ground.geometry.instanceCount,p.cells.length);assert.equal(ribbons.geometry.instanceCount,p.streams.length);assert.equal(core.position.x,p.centre.x);assert.equal(core.position.z,p.centre.z);assert.equal(core.material.uniforms.uSpin.value,1);assert.equal(core.material.depthWrite,false);
+ assert.equal(boundaries.geometry.attributes.position.count,p.boundaries.length*2);o.setBoundariesVisible(false);assert.equal(boundaries.visible,false);o.setBoundariesVisible(true);assert.equal(boundaries.visible,true);
+ o.update(6);for(const mesh of [ground,ribbons,core])assert.equal(mesh.material.uniforms.uCycle.value,.25);o.update(WHIRLPOOL_PERIOD_SECONDS-6);assert.equal(ground.material.uniforms.uCycle.value,0);
+ let disposed=0;for(const child of o.root.children){child.geometry.addEventListener('dispose',()=>disposed++);child.material.addEventListener('dispose',()=>disposed++);}o.dispose();o.dispose();assert.equal(disposed,10);
+ const reversed=createHyperspaceWhirlpoolObject(whirlpoolModelPlan(MAP_PRESETS.standard,[whirlpoolObject({q:9,r:15},false)]));assert.equal(reversed.root.getObjectByName('Whirlpool Spiral Field').material.uniforms.uSpin.value,-1);assert.equal(reversed.root.getObjectByName('Whirlpool Singularity').material.uniforms.uSpin.value,-1);reversed.dispose();
+});
+test('whirlpool integrates with terrain scheduler and preserves boundary preference on rebuild',()=>{
+ const f=fixture(()=>{throw Error('whirlpool must not load assets');}),o=whirlpoolObject();
+ f.layer.update([],'high',1,[o]);const root=f.scene.children[0],first=root.getObjectByName('Hyperspace Whirlpool');
+ assert.ok(first);assert.equal(f.host.dataset.terrainWhirlpoolDirection,'clockwise');assert.ok(Number(f.host.dataset.terrainWhirlpoolHexes)>0);assert.equal(f.frames.size,1);
+ f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.setWhirlpoolBoundariesVisible(false);assert.equal(first.getObjectByName('Whirlpool Influence Boundaries').visible,false);
+ f.layer.update([],'high',2,[structuredClone(o)]);assert.equal(root.getObjectByName('Hyperspace Whirlpool'),first);
+ f.layer.update([],'high',2,[{...o,clockwise:false}]);const second=root.getObjectByName('Hyperspace Whirlpool');assert.notEqual(second,first);assert.equal(f.host.dataset.terrainWhirlpoolDirection,'anticlockwise');assert.equal(second.getObjectByName('Whirlpool Influence Boundaries').visible,false);
+ f.layer.update([],'high',3,[]);assert.equal(f.host.dataset.terrainWhirlpoolHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
+});
+
+import {makeBlackHoleField} from '../shared/black-hole-battlefield.mjs';
+import {terrainDisplayObjects} from '../shared/terrain-models.mjs';
+test('black hole map places one model at its lethal central hex with automatic full-board gravity',()=>{
+ const map=MAP_PRESETS.standard,h=makeBlackHoleField(map,4),p=terrainModelPlan(map,[h]),[body]=p.planets;
+ assert.equal(p.planets.length,1);assert.equal(body.model.id,BLACK_HOLE_MODEL.id);assert.deepEqual({x:body.x,z:body.z},hexWorld(h.source.q,h.source.r));assert.equal(body.radius,Math.sqrt(3)*6);
+ const display=terrainDisplayObjects([h]);assert.equal(display.find(o=>o.kind==='black-hole').hexes.length,1);assert.equal(display.find(o=>o.kind==='gravity').overlay,false);
+ const f=fixture(()=>({ready:Promise.reject(Error('fallback')),release(){}}));f.layer.update([h]);
+ assert.equal(f.host.dataset.terrainBlackHoles,'1');assert.equal(f.host.dataset.terrainGravityHexes,'640');assert.ok(Number(f.host.dataset.terrainGravityStreams)>0);
+ const root=f.scene.children[0],fallback=root.getObjectByName('Black Hole Fallback');assert.ok(fallback);assert.equal(fallback.position.x,body.x);assert.equal(fallback.position.z,body.z);
+ f.layer.update([]);assert.equal(f.host.dataset.terrainGravityHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
+});
+
+function meteorLibrary(){
+ const library=new THREE.Group(),geometry=new THREE.IcosahedronGeometry(1,0),material=new THREE.MeshBasicMaterial();
+ for(let i=0;i<10;i++){const piece=new THREE.Group();piece.add(new THREE.Mesh(geometry,material));library.add(piece);}
+ return {library,geometry,material};
+}
+const meteorZone={id:'swarm',type:'meteor-swarm',hexes:[{q:3,r:4},{q:4,r:4}]};
+test('meteor swarm animates immediately, swaps to shared textured models and releases on removal',async()=>{
+ const {library,geometry,material}=meteorLibrary();let resolve,leases=0,releases=0;
+ const f=fixture(model=>{assert.equal(model.url,'/models/terrain/asteroid-rocks.glb.gz');leases++;return {ready:new Promise(r=>resolve=r),release(){releases++;}};});
+ f.layer.update([meteorZone]);assert.equal(f.host.dataset.terrainMeteorHexes,'2');assert.equal(f.host.dataset.terrainMeteorClusters,'1');assert.equal(f.host.dataset.terrainMeteorRocks,'85');assert.equal(f.host.dataset.terrainMeteorProxy,'85');assert.equal(f.frames.size,1);
+ f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ resolve(library);await settle();
+ assert.equal(f.host.dataset.terrainMeteorLoaded,'1');assert.equal(f.host.dataset.terrainMeteorDetailed,'85');assert.equal(f.host.dataset.terrainMeteorProxy,'0');assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');assert.equal(f.frames.size,1);
+ assert.equal(f.scene.children[0].children.length,1);f.layer.update([meteorZone]);assert.equal(leases,1);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([]);assert.equal(releases,1);assert.equal(f.frames.size,0);assert.equal(f.scene.children[0].children.length,0);assert.equal(f.host.dataset.terrainMeteorRocks,'0');
+ f.layer.dispose();geometry.dispose();material.dispose();
+});
+test('meteor fallback continues animating on load failure; stale completion cannot resurrect removed terrain',async()=>{
+ let releases=0;const failed=fixture(()=>({ready:Promise.reject(Error('offline')),release(){releases++;}}));
+ failed.layer.update([meteorZone]);await settle();assert.equal(failed.host.dataset.terrainMeteorLoaded,'0');assert.equal(failed.host.dataset.terrainModelsUnavailable,'1');assert.equal(failed.frames.size,1);failed.step(0);failed.step(40);assert.equal(failed.host.dataset.terrainAnimationFrames,'1');
+ failed.layer.dispose();assert.equal(releases,1);
+ const {library,geometry,material}=meteorLibrary();let resolve;
+ const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){releases++;}}));
+ stale.layer.update([meteorZone]);stale.layer.update([]);resolve(library);await settle();assert.equal(stale.scene.children[0].children.length,0);assert.equal(stale.frames.size,0);assert.equal(releases,2);
+ stale.layer.dispose();geometry.dispose();material.dispose();
+});

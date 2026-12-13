@@ -29,10 +29,10 @@ test('existing catalogue behaviour assignments retained',()=>{
  assert.equal(weaponRecord('battle-laser').behaviour.rakingVolleySize,10);
 });
 
-test('seven dedicated behaviour families expose exact reviewed scope; six genuinely unsupported remain closed',()=>{
+test('eight dedicated behaviour families expose exact reviewed scope; five unsupported remain closed',()=>{
  const delegated=Object.values(WEAPON_BEHAVIOURS).filter(b=>b.status==='delegated');
- assert.equal(delegated.length,7);
- assert.deepEqual(Object.values(WEAPON_BEHAVIOURS).filter(b=>b.status==='unsupported').map(b=>b.id).sort(),['repeat-on-hit','sustained-power-exception','combined-fire','overheat','energy-web','hybrid-mode'].sort());
+ assert.equal(delegated.length,8);
+ assert.deepEqual(Object.values(WEAPON_BEHAVIOURS).filter(b=>b.status==='unsupported').map(b=>b.id).sort(),['repeat-on-hit','sustained-power-exception','combined-fire','overheat','hybrid-mode'].sort());
  for(const b of delegated){
   assert.ok(Object.isFrozen(b.routes));assert.ok(b.routes.every(Object.isFrozen));
   for(const p of b.modules)assert.ok(existsSync(new URL('../shared/'+p,import.meta.url)),p);
@@ -40,6 +40,8 @@ test('seven dedicated behaviour families expose exact reviewed scope; six genuin
   assert.throws(()=>composeWeaponBehaviours([b.id]),/dedicated profile/);
  }
  assert.equal(activeWeaponBehaviourRoute('forced-movement','gravity-net','ship'),true);
+ for(const id of ['interceptor-prototype','interceptor-mk-i','interceptor-mk-ii','heavy-interceptor-battery'])assert.equal(activeWeaponBehaviourRoute('energy-web',id,'ship'),true);
+ for(const id of ['guardian-array','plasma-web','quad-particle-array'])assert.equal(activeWeaponBehaviourRoute('energy-web',id,'ship'),false);
  assert.equal(activeWeaponBehaviourRoute('automatic-proximity-defence','pulsar-mine','ship'),true);
  assert.equal(activeWeaponBehaviourRoute('tractor','tractor','equipment'),true);
  assert.equal(activeWeaponBehaviourRoute('tractor','tractor','ship'),false);

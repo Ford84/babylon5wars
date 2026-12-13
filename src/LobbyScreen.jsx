@@ -1,5 +1,5 @@
 import {DEFAULT_BATTLE_YEAR} from '../shared/battle-year.mjs';
-import {OPPONENT_BEHAVIOURS,opponentBehaviour} from '../shared/opponent-behaviour.mjs';
+import {OPPONENT_BEHAVIOURS,opponentBehaviour,MAX_BATTLE_PARTICIPANTS,MAX_HUMAN_PARTICIPANTS} from '../shared/opponent-behaviour.mjs';
 import React from 'react';
 import FleetSetup from './FleetSetup.jsx';
 import StartBattleControl from './StartBattleControl.jsx';
@@ -33,14 +33,14 @@ function ScenarioRules({detail}){
  <p>{rules.scope}</p><p>Rules Terrain: {detail.game.terrain_type||'clear-space'} · {detail.game.terrain_hazards?.length||0} hazard zones</p>{detail.game.map_environment==='hyperspace'&&<p>Shared D20 current effects apply before movement. Jump points lead to normal space.</p>}
  <p>Weapon Critical 13: {rules.weaponCritical13}</p><p>Weapons start fully armed. Required dice rolls and acknowledgements use the interactive dice system. Voluntary jump engine deactivation requires more than 50% damage.</p></details>;
 }
-export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,previewOnly,invite,setInvite}){
+export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,tacticalGraphics,changeTacticalGraphics,previewOnly,invite,setInvite}){
  const selected=detail?.game.id===gameId?detail:null;
  const restricted=Array.isArray(selected?.cssProgramming);
  const privateMode=selected?.privateFleetSetup===true;
  const editing=selected?.game.status==='setup'&&!previewOnly&&(!restricted||privateMode);
  const [battleYear,setBattleYear]=React.useState(String(DEFAULT_BATTLE_YEAR));
  const validYear=Number.isSafeInteger(Number(battleYear))&&Number(battleYear)>=1&&Number(battleYear)<=9999;
- const [opponent,setOpponent]=React.useState('passive');
+ const [opponent,setOpponent]=React.useState('basic'),[aiName,setAiName]=React.useState('');
  const [startFailure,setStartFailure]=React.useState(null);
  const startError=startFailure?.gameId===gameId?startFailure.message:'';
  const startBattle=options=>action(async()=>{setStartFailure(null);try{await api('/games/'+gameId+'/start','POST',{expectedRevision:selected.game.revision,...options});}catch(e){setStartFailure({gameId,message:e.message||'Unable to start the battle.'});throw e;}});
@@ -51,9 +51,7 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  <label>Battle Year<input aria-label="Battle Year" type="number" min="1" max="9999" step="1" value={battleYear} disabled={busy} onChange={e=>setBattleYear(e.target.value)}/></label>
  <button disabled={busy||!validYear} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:'standard-rect',modelId,battleYear:Number(battleYear)});openGame(g.id);})}>Create Battle</button>
  <button className="secondary" disabled={busy||!validYear} onClick={()=>action(async()=>{const g=await api('/games','POST',{title,mapPreset:'standard-rect',modelId,battleYear:Number(battleYear),privateFleets:true});openGame(g.id);})}>Create Private Fleet Battle</button>
- <label>Test Battle Opponent<select value={opponent} disabled={busy} onChange={e=>setOpponent(e.target.value)}><option value="passive">Passive Opponent</option><option value="basic">Basic Combat AI (Stage 7 · Specialised Ship Behaviour)</option></select></label>
- <button className="secondary" disabled={busy||!validYear} onClick={()=>action(async()=>{const g=await api('/games','POST',{title:title==='New Battle'?'Solo Test Battle':title,mapPreset:'standard-rect',modelId,battleYear:Number(battleYear),mode:'solo-test',opponentBehaviour:opponent});openGame(g.id);})}>Create Solo Test</button>
- <p>Solo Test starts with two empty fleets. Select and deploy both sides yourself. Both opponents complete required actions automatically; Basic Combat AI selects targets, allocates EW, pursues enemies with predictive braking, evaluates legal tactical manoeuvres and fires conventional weapons. Ship roles, basic carrier fighter operations and reviewed Vorlon capacitor weapons have specialised policies. No second login is needed.</p>
+ <p>Create a normal battle, then invite a human or add an AI player in Battle Participants. Existing Solo Test battles remain available.</p>
  <label>Invitation Code<input value={joinCode} onChange={e=>setJoin(e.target.value)}/></label>
  <button disabled={busy||!joinCode.trim()} onClick={()=>action(async()=>{const r=await api('/invitations/redeem','POST',{token:joinCode.trim()});openGame(r.gameId,true);setJoin('');})}>Join Battle</button>
  <BattleLobbyList games={games} userId={user?.id} currentGameId={gameId} previewOnly={previewOnly} busy={busy} ready={!!selected} deletingGameId={busy?'busy':''} onOpen={selectBattle} onDelete={g=>{if(window.confirm('Delete this battle and its saved records?'))action(async()=>{await api('/games/'+g.id,'DELETE');if(g.id===gameId)openGame('');});}}/>
@@ -62,18 +60,19 @@ export default function LobbyScreen({user,title,setTitle,busy,action,api,mapPres
  {selected&&<>
  <BattleInformation detail={selected}/>
  {previewOnly&&<button disabled={busy} onClick={()=>openGame(gameId)}>Load Selected Battle</button>}
- <BattleSetupPanel game={selected.game} user={user} mapPreset={selected.game.map_preset} onMapPresetChange={value=>setup({mapPreset:value})} mapMode={mapMode} onMapModeChange={setMode} busy={busy} readOnly={!editing||!!selected.game.shipyard_test||privateMode&&selected.readiness?.some(r=>r.submitted)}/>
+ <BattleSetupPanel game={selected.game} user={user} mapPreset={selected.game.map_preset} onMapPresetChange={value=>setup({mapPreset:value})} mapMode={mapMode} onMapModeChange={setMode} tacticalGraphics={tacticalGraphics} onTacticalGraphicsChange={changeTacticalGraphics} busy={busy} readOnly={!editing||!!selected.game.shipyard_test||privateMode&&selected.readiness?.some(r=>r.submitted)}/>
  <ScenarioRules detail={selected}/>
  {editing&&selected.game.host_id===user?.id&&!selected.game.shipyard_test&&!(privateMode&&selected.readiness?.some(r=>r.submitted))&&<TerrainHazardSetup key={gameId+':terrain:'+selected.game.revision} game={selected.game} busy={busy} onSave={data=>action(async()=>{await api('/games/'+gameId+'/setup','POST',{expectedRevision:selected.game.revision,...data});})}/>}
  {restricted&&!previewOnly&&selected.cssProgramming.length>0&&<ChameleonProgramming key={gameId} orders={selected.cssProgramming} busy={busy} onSave={order=>action(async()=>{await api('/games/'+gameId+'/css-programming','POST',{...order,expectedRevision:selected.game.revision});})}/>}
  {editing&&<section className="panel"><h2>Battle Participants</h2>
- {selected.game.mode==='solo-test'?<p>{selected.game.opponent_behaviour==='basic'?'Basic Combat AI · Stage 7: tactical manoeuvring, ship roles, carrier fighters and Vorlon weapons. Required actions complete automatically.':'The passive opponent holds fire and makes no voluntary moves. Required actions complete automatically.'}</p>:<p>Players · {selected.members.length}/2</p>}
- {selected.members.map(m=><p key={m.user_id}>{m.display_name}</p>)}
- {selected.game.host_id===user?.id&&selected.game.mode!=='solo-test'&&<><button disabled={busy} onClick={()=>action(async()=>{const r=await api('/games/'+gameId+'/invite','POST',{});setInvite(r.token);})}>Create Invitation</button>{invite&&<label>Single-Use Invitation Code<input readOnly value={invite} onFocus={e=>e.target.select()}/></label>}</>}
+ {selected.game.mode==='solo-test'?<p>{selected.game.opponent_behaviour==='basic'?'Basic Combat AI · Stage 7: tactical manoeuvring, ship roles, carrier fighters and Vorlon weapons. Required actions complete automatically.':'The passive opponent holds fire and makes no voluntary moves. Required actions complete automatically.'}</p>:<p>Participants · {selected.members.length}/{privateMode?2:MAX_BATTLE_PARTICIPANTS} · {selected.members.filter(m=>m.role!=='passive').length} Human · {selected.members.filter(m=>m.role==='passive').length} AI</p>}
+ {selected.members.map(m=><p key={m.user_id}>{m.display_name}{m.role==='passive'?' · '+OPPONENT_BEHAVIOURS[m.opponentBehaviour??selected.game.opponent_behaviour]+' · AI Controlled':' · Human'}</p>)}
+ {selected.game.host_id===user?.id&&selected.game.mode!=='solo-test'&&!selected.game.shipyard_test&&selected.members.length<(privateMode?2:MAX_BATTLE_PARTICIPANTS)&&selected.members.filter(m=>m.role!=='passive').length<MAX_HUMAN_PARTICIPANTS&&<><button disabled={busy} onClick={()=>action(async()=>{const r=await api('/games/'+gameId+'/invite','POST',{});setInvite(r.token);})}>Create Invitation</button>{invite&&<label>Single-Use Invitation Code<input readOnly value={invite} onFocus={e=>e.target.select()}/></label>}</>}
+ {selected.game.host_id===user?.id&&selected.game.mode==='multiplayer'&&!selected.game.shipyard_test&&!privateMode&&selected.members.length<MAX_BATTLE_PARTICIPANTS&&<><label>AI Fleet Name (Optional)<input value={aiName} maxLength={60} disabled={busy} placeholder="e.g. Raider Fleet" onChange={e=>setAiName(e.target.value)}/></label><label>AI Behaviour<select aria-label="AI Behaviour" value={opponent} disabled={busy} onChange={e=>setOpponent(e.target.value)}>{Object.entries(OPPONENT_BEHAVIOURS).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><button disabled={busy} onClick={()=>action(async()=>{await api('/games/'+gameId+'/ai-player','POST',{expectedRevision:selected.game.revision,opponentBehaviour:opponent,...(aiName.trim()?{name:aiName.trim()}:{})});setAiName('');})}>Add AI Player</button><p className="hint">Each AI controls its own independent fleet. Invite up to two humans total and add AI until there are four participants. Other fleets are hostile by default. Use free deployment for more than two sides; eligible scenarios can configure diplomacy in fleet setup.</p></>}
  </section>}
  {editing&&selected.game.shipyard_test===1&&<section className="panel"><h2>Experimental Design Duel</h2><p>The Approved Revision And Reference Opponent Are Pinned. Fleet Changes Are Disabled For This Private Test.</p><StartBattleControl label="Start Experimental Battle" reasons={[...(busy?['A battle request is being processed.']:[]),...(selected.game.host_id!==user.id?['Only the host can start this battle.']:[])]} error={startError} onStart={()=>startBattle({fighterCriticals:true})}/></section>}
- {editing&&!selected.game.shipyard_test&&selected.members.length!==2&&selected.game.host_id===user?.id&&<section className="panel"><h2>Start Battle</h2><StartBattleControl reasons={battleStartBlockers({busy,members:selected.members,ships:selected.ships})} error={startError}/></section>}
- {editing&&!selected.game.shipyard_test&&selected.members.length===2&&<FleetSetup key={privateMode?gameId+':'+selected.game.map_preset+':'+selected.game.deployment_mode+':'+selected.ships.map(s=>s.id).join(','):gameId+':'+selected.game.revision+':'+selected.members.length} detail={selected} userId={user?.id} busy={busy} startError={startError} onStart={startBattle} onSave={data=>action(async()=>{await api('/games/'+gameId+(privateMode?'/private-fleet':'/fleet-setup'),'POST',{expectedRevision:selected.game.revision,...data});})}/>}
+ {editing&&!selected.game.shipyard_test&&selected.members.length<2&&selected.game.host_id===user?.id&&<section className="panel"><h2>Start Battle</h2><StartBattleControl reasons={battleStartBlockers({busy,members:selected.members,ships:selected.ships})} error={startError}/></section>}
+ {editing&&!selected.game.shipyard_test&&selected.members.length>=2&&<FleetSetup key={privateMode?gameId+':'+selected.game.map_preset+':'+selected.game.deployment_mode+':'+selected.ships.map(s=>s.id).join(','):gameId+':'+selected.game.revision+':'+selected.members.length} detail={selected} userId={user?.id} busy={busy} startError={startError} onStart={startBattle} onSave={data=>action(async()=>{await api('/games/'+gameId+(privateMode?'/private-fleet':'/fleet-setup'),'POST',{expectedRevision:selected.game.revision,...data});})}/>}
  </>}
  </>;
 }

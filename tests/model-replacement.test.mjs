@@ -44,10 +44,10 @@ test('minimal registration derives target, accepts local source and never invent
 test('replacement history is model-specific and cannot excuse mismatched current bytes',()=>{const old='c'.repeat(64),current='d'.repeat(64),registry={imports:{[source]:{sourceSha256:current,previousHashes:[old]}}};assert.equal(priorModelHashAllowed(source,old,current,registry),true);assert.equal(priorModelHashAllowed(source,old,sha,registry),false);assert.equal(priorModelHashAllowed(source,sha,current,registry),false);assert.equal(priorModelHashAllowed('/models/other.glb.gz',old,current,registry),false);});
 
 test('Shadow cruiser, scout and fighter assets retain agreed relative display sizes in the viewer and tactical configuration',()=>{
- // 17.5/35 base extent; First One mobile ships are 1.25x, fighters retain standard size.
- const specifications=[['shadow-patrol-cruiser',13.125,26.25],['shadow-cruiser',17.5,35],['shadow-double-cruiser',17.5,35],['shadow-battle-cruiser',27.34375,54.6875],['shadow-scout-destroyer',6.5625,13.125],['shadow-fighter',1.75,3.5]];
+ // Owner-approved effective Shadow extents (17.5/35 for the standard Cruiser).
+ const specifications=[['shadow-patrol-cruiser',14,28],['shadow-cruiser',17.5,35],['shadow-double-cruiser',17.5,35],['shadow-battle-cruiser',35,70],['shadow-scout-destroyer',6.5625,13.125],['shadow-fighter',1.75,3.5]];
  for(const [id,mapSize,previewSize] of specifications){
-  const asset=PREPARED_SHIP_MODELS.find(m=>m.id===id),viewer=SHOWCASE_MODELS.find(m=>m.id===({'shadow-patrol-cruiser':'shadow-patrol-cruiser-v1-2e-wa','shadow-scout-destroyer':'shadow-destroyer-v2-2e-sf'}[id]??id));
+  const asset=PREPARED_SHIP_MODELS.find(m=>m.id===id),viewer=SHOWCASE_MODELS.find(m=>m.id===({'shadow-patrol-cruiser':'shadow-patrol-cruiser-v1-2e-wa','shadow-cruiser':'shadow-cruiser-v2-2e-sf','shadow-double-cruiser':'shadow-dreadnought-v2-2e-sf','shadow-battle-cruiser':'shadow-battle-cruiser-v1-2e-wa','shadow-scout-destroyer':'shadow-destroyer-v2-2e-sf'}[id]??id));
   assert.ok(asset,id);assert.ok(viewer,id);
   for(const model of [asset,viewer,withShadowCruiserSize({id:id+'-future-variant',faction:'Shadows',variantOf:id,url:asset.url,mapSize:99,previewSize:99,mapRotation:[0,1,0]})]){
    assert.equal(model.mapSize,mapSize);assert.equal(model.previewSize,previewSize);

@@ -1,0 +1,75 @@
+import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+await mkdir('browser-screens',{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const page=await browser.newPage({viewport:{width:1120,height:800},deviceScaleFactor:1});
+page.setDefaultTimeout(45000);
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+// Exercise the CSS viewport fallback used by iPhones without element fullscreen.
+await page.addInitScript(()=>{Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined,configurable:true});localStorage.setItem('b5w_music_muted','1');});
+async function fillsScreen(selector){
+ await page.waitForFunction(selector=>{const e=document.querySelector(selector);if(!e)return false;const r=e.getBoundingClientRect();return Math.abs(r.left)<2&&Math.abs(r.top)<2&&Math.abs(r.width-innerWidth)<2&&Math.abs(r.height-innerHeight)<2;},selector);
+}
+try{
+ await page.goto('http://localhost:5173/');
+ await page.getByLabel('Player Name').fill('HudSmoke'+Date.now());
+ await page.getByLabel('Password').fill('Local-HUD-2026-test-only');
+ await page.getByRole('button',{name:'Create Account'}).click();
+ await page.getByRole('heading',{name:'Battle Lobby',exact:true}).waitFor();
+ await createPassiveBrowserBattle(page);
+ const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
+ await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');
+ for(const side of [0,1])await fleet.locator('.fleet-columns > fieldset').nth(side).getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
+ const saved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
+ await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();assert.equal((await saved).status(),201);
+ await page.getByLabel('Battlefield View').selectOption('3d');
+ await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
+ const map=page.locator('.map3d-viewport'),canvas=await map.locator('canvas').elementHandle();
+ assert.ok(canvas);
+ const normal=await map.boundingBox();assert.ok(normal.width<1120||normal.height<800);
+ await page.getByRole('button',{name:'Fullscreen Battle',exact:true}).click();
+ await fillsScreen('.map3d-viewport');await fillsScreen('.map3d-viewport canvas');
+ const root=page.locator('.battle-fullscreen'),toolbar=root.locator('.battle-map-heading');
+ const orders=toolbar.getByRole('button',{name:'Orders',exact:true});
+ await root.locator('.battle-order-panel').waitFor();
+ assert.equal(await orders.getAttribute('aria-expanded'),'true');
+ await orders.click();await root.locator('.battle-order-panel').waitFor({state:'hidden'});
+ await fillsScreen('.map3d-viewport');
+ // Empty HUD space is still the same interactive map, not an opaque overlay.
+ assert.ok(await page.evaluate(()=>!!document.elementFromPoint(innerWidth*.25,innerHeight*.5)?.closest('.map3d-viewport')));
+ await toolbar.getByRole('button',{name:'Camera',exact:true}).click();
+ await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
+ await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.cameraZoom)>1);
+ await toolbar.getByRole('button',{name:'Journal',exact:true}).click();
+ await root.locator('.battle-journal-panel').waitFor();await fillsScreen('.map3d-viewport');
+ await toolbar.getByRole('button',{name:'Ships',exact:true}).click();await root.locator('.battle-ship-summaries').waitFor();
+ await toolbar.getByRole('button',{name:'Turn Details',exact:true}).click();await root.locator('.battle-timeline-region').waitFor();
+ await toolbar.getByRole('button',{name:'Unmute Audio',exact:true}).click();
+ assert.equal(await toolbar.getByRole('button',{name:'Mute Audio',exact:true}).getAttribute('aria-pressed'),'false');
+ await toolbar.getByRole('button',{name:'Mute Audio',exact:true}).click();
+ await orders.click();
+ assert.equal(await page.evaluate(el=>document.querySelector('.map3d-viewport canvas')===el,canvas),true,'HUD toggles preserve the WebGL canvas');
+ await page.screenshot({path:'browser-screens/immersive-3d-desktop.png'});
+ await page.setViewportSize({width:390,height:844});
+ await fillsScreen('.map3d-viewport');
+ const panel=await root.locator('.layout>aside').boundingBox();assert.ok(panel&&panel.y>400&&panel.y+panel.height<=844,'Portrait orders are a bottom overlay');
+ await page.screenshot({path:'browser-screens/immersive-3d-portrait.png'});
+ await toolbar.getByLabel('View',{exact:true}).selectOption('2d');
+ await fillsScreen('.mapviewport');await fillsScreen('.mapviewport svg');
+ await page.screenshot({path:'browser-screens/immersive-2d-portrait.png'});
+ await page.setViewportSize({width:1120,height:800});
+ await fillsScreen('.mapviewport');
+ const power=page.getByRole('button',{name:'Commit Power',exact:true});
+ await power.waitFor();
+ const committed=page.waitForResponse(r=>r.url().endsWith('/battle-command')&&r.request().method()==='POST');
+ await power.click();assert.equal((await committed).status(),200);
+ await toolbar.getByRole('button',{name:'Exit Fullscreen',exact:true}).click();
+ await root.waitFor({state:'hidden'});
+ assert.ok(await page.getByRole('button',{name:'Fullscreen Battle',exact:true}).isVisible());
+ assert.ok(await page.locator('.battle-ship-summaries').isVisible());
+ assert.deepEqual(errors,[]);
+ console.log('PASS immersive map bounds, camera, HUD switching, mute, portrait, 2D, live order and normal-layout restoration');
+}finally{await browser.close();}
