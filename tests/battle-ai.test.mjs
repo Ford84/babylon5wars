@@ -76,7 +76,7 @@ test('lobby accepts basic only for solo battles and persists its selection with 
  assert.equal((await post({mode:'solo-test',battleYear:0})).status,400);assert.equal(batches.length,3);
 });
 
-import {validateNpcScenario,npcRelationship,npcHostile,advanceNpcObjectives} from '../shared/battle-ai-scenario.mjs';
+import {validateNpcScenario,npcRelationship,npcHostile,advanceNpcObjectives,assertNpcHostileTargets,npcScenarioStatus,npcHostilePairs,npcMissionGoal} from '../shared/battle-ai-scenario.mjs';
 const npcMembers=[{user_id:'p1',role:'host'},{user_id:'p2',role:'player'},{user_id:'escort',role:'passive'},{user_id:'raider',role:'passive'}];
 const npcShips=[{id:'convoy',owner_id:'p1',q:3,r:10},{id:'guard',owner_id:'escort',q:3,r:11},{id:'escapee',owner_id:'raider',q:6,r:7}];
 const npcDraft=()=>({agreed:true,relationships:[{a:'escort',b:'p1',relation:'allied'},{a:'p2',b:'escort',relation:'neutral'}],objectives:[{id:'protect-convoy',ownerId:'escort',type:'protect',shipId:'convoy',untilTurn:3},{id:'escort-convoy',ownerId:'escort',type:'escort',shipId:'convoy',escortId:'guard',destination:{q:5,r:10}},{id:'escape-raiders',ownerId:'raider',type:'escape',shipId:'escapee',destination:{q:6,r:9}}]});
@@ -117,4 +117,36 @@ test('NPC objectives evaluate completed turns, escort proximity, arrival and irr
  assert.deepEqual(result(npcShips.slice(1),3).map(x=>x.status),['pending','pending','pending']);
  const captured=result([{...npcShips[0],owner_id:'raider'},...npcShips.slice(1)],3);
  assert.deepEqual(captured.map(x=>x.status),['failed','failed','pending']);
+});
+
+test('NPC direct attacks reject allies, neutrals and unknown targets while retaining legacy behaviour',()=>{
+ const scenario=validateNpcScenario(npcDraft(),npcMembers,npcShips,'standard');
+ assert.doesNotThrow(()=>assertNpcHostileTargets(scenario,'escort',['escapee'],npcShips));
+ assert.throws(()=>assertNpcHostileTargets(scenario,'escort',['escapee','convoy'],npcShips),/hostile/);
+ assert.throws(()=>assertNpcHostileTargets(scenario,'escort',['unknown'],npcShips),/hostile/);
+ assert.throws(()=>assertNpcHostileTargets(scenario,'p2',['guard'],npcShips),/hostile/);
+ assert.doesNotThrow(()=>assertNpcHostileTargets(null,'escort',['convoy'],npcShips));
+ assert.deepEqual(npcHostilePairs(scenario,['p1','escort']),[]);
+ assert.deepEqual(npcHostilePairs(scenario,['p1','raider']),[['p1','raider']]);
+});
+test('NPC mission goal is separate from enemy targeting and finished objectives are not replanned',()=>{
+ const scenario=validateNpcScenario(npcDraft(),npcMembers,npcShips,'standard');
+ assert.deepEqual(npcMissionGoal(scenario,'raider',npcShips[2],npcShips),{objectiveId:'escape-raiders',type:'escape',q:6,r:9,radius:0});
+ assert.deepEqual(npcMissionGoal(scenario,'escort',npcShips[1],npcShips),{objectiveId:'escort-convoy',type:'escort',q:3,r:10,radius:1});
+ assert.equal(npcMissionGoal(scenario,'escort',npcShips[1],[]),null);
+ assert.equal(npcMissionGoal(scenario,'p1',npcShips[1],npcShips),null);
+ assert.equal(npcMissionGoal(scenario,'raider',npcShips[2],npcShips,[{id:'escape-raiders',status:'achieved'}]),null);
+ const result=npcScenarioStatus(scenario,npcShips,3);
+ assert.deepEqual(result.changes.map(x=>x.id),['protect-convoy']);
+ assert.deepEqual(npcScenarioStatus(scenario,npcShips,4,result.objectives).changes,[]);
+});
+test('AI observation excludes allied and neutral ships from target ranking, retaining only public positions',()=>{
+ const participants=[{user_id:'p1',role:'host'},{user_id:'bot',role:'passive'},{user_id:'neutral',role:'passive'}];
+ const fleet=rows(),extra={...structuredClone(fleet[1]),id:'c',owner_id:'neutral',q:8,r:8,label:'Neutral',private_state:{trial:newVorchanTrialState('c','neutral',8,8,3)}};
+ const state=createBattle([...fleet,extra],participants,'standard',{operations:true,aiPlayers:{bot:'passive',neutral:'passive'}});
+ state.scenario.npcScenario=validateNpcScenario({agreed:true,relationships:[{a:'bot',b:'p1',relation:'allied'},{a:'bot',b:'neutral',relation:'neutral'}],objectives:[]},participants,state.ships,'standard');
+ const bot=state.ships.find(s=>s.owner_id==='bot'),o=aiObservation(state,'bot',bot,'fire');
+ assert.deepEqual(o.enemies,[]);
+ assert.deepEqual(new Set(o.nonHostilePositions.map(x=>x.id)),new Set(['a','c']));
+ assert.ok(o.nonHostilePositions.every(x=>!Object.hasOwn(x,'private_state')));
 });
