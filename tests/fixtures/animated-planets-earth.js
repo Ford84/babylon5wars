@@ -175,3 +175,25 @@ export async function compareEarthAtmosphere8k(){
   return {diagnostic,samples};
  }finally{for(const lease of leases)lease.release();renderer.dispose();renderer.forceContextLoss();}
 }
+
+// Read back actual pixels: a translucent board closer to the camera must
+// not wash out ordinary objects or isolated celestial surfaces behind it.
+export function checkBoardUnderlay(){
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,preserveDrawingBuffer:true});
+ renderer.setSize(64,64);renderer.setClearColor(0,0);
+ const scene=new THREE.Scene(),board=new THREE.Scene(),camera=new THREE.OrthographicCamera(-2,2,2,-2,.1,20);
+ camera.position.z=5;camera.lookAt(0,0,0);
+ const geometry=new THREE.PlaneGeometry(1,1),materials=[];
+ const mesh=(colour,x,z,scale=1,extra={})=>{const material=new THREE.MeshBasicMaterial({color:colour,...extra});materials.push(material);const object=new THREE.Mesh(geometry,material);object.position.set(x,0,z);object.scale.set(scale,scale,1);return object;};
+ const fill=mesh(0xf59756,0,2,3.5,{transparent:true,opacity:.4,depthWrite:false});board.add(fill);
+ const rock=mesh(0x74818f,-.75,0),earth=mesh(0x2864bf,.75,0),occluded=mesh(0xff0000,.75,-1);
+ markEarthRenderLayer(earth);scene.add(rock,earth,occluded);
+ const plain=createEarthRenderPass(renderer,scene,camera),pass=createEarthRenderPass(renderer,scene,camera,{underlayScene:board});
+ const pixel=(x,y)=>{const a=new Uint8Array(4),gl=renderer.getContext();gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);return [...a];};
+ const sample=()=>({rock:pixel(20,32),earth:pixel(44,32),board:pixel(32,15),outside:pixel(0,0)});
+ try{
+  plain.render(false);const baseline=sample();pass.render(false);const ordinary=sample();
+  plain.render(true);const celestialBaseline=sample();pass.render(true);const celestial=sample();
+  return {baseline,ordinary,celestialBaseline,celestial,error:renderer.getContext().getError(),mask:camera.layers.mask};
+ }finally{plain.dispose();pass.dispose();geometry.dispose();materials.forEach(m=>m.dispose());renderer.dispose();}
+}

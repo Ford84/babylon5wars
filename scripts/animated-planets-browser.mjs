@@ -17,6 +17,13 @@ try{
  const data=()=>page.locator('.map3d-viewport').evaluate(el=>({...el.dataset}));
  const ready=assetUrl=>page.waitForFunction(url=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainHighPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===url);},assetUrl,{timeout:120000});
  await page.goto(url);
+ const underlay=await page.evaluate(()=>window.checkBoardUnderlay());
+ assert.deepEqual(underlay.ordinary.rock,underlay.baseline.rock,'board must not tint ordinary rocks even behind the original plane');
+ assert.deepEqual(underlay.celestial.rock,underlay.celestialBaseline.rock,'board must not tint foreground rocks in planet pass');
+ assert.deepEqual(underlay.celestial.earth,underlay.celestialBaseline.earth,'board must not tint isolated celestial surface');
+ assert.ok(underlay.ordinary.board[3]>0&&underlay.ordinary.board[3]<255,'board visible where not covered');
+ assert.deepEqual(underlay.ordinary.outside,[0,0,0,0]);assert.equal(underlay.error,0);assert.equal(underlay.mask,1);
+ assert.equal((await data()).boardPlaneY,'-4');
  const isolation=await page.evaluate(()=>window.checkEarthPass());
  assert.deepEqual(isolation.processed.front,isolation.baseline.front,'foreground colour unchanged');
  assert.notDeepEqual(isolation.processed.back,isolation.baseline.back,'Earth occludes background');
