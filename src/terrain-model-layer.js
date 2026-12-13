@@ -227,8 +227,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
        if(choice.renderProfile==='earth'){owned.push(...correctEarthAtmosphere(outer));earthCount++;}else theiaCount++;
       }
       if(p.atmosphereRadius){
-       const fit=fitPlanetAtmosphere(outer,p);owned.push(...fit.resources);
-       atmospheres.set(p.id,{id:p.id,mode:p.atmosphereMode,hexCount:p.atmosphereHexCount,radius:p.radius,atmosphereRadius:p.atmosphereRadius,shells:fit.shells,fallback:fit.fallback});
+       const fit=fitPlanetAtmosphere(outer,p,{preserveMaterials:choice.renderProfile==='earth'});owned.push(...fit.resources);
+       atmospheres.set(p.id,{id:p.id,mode:p.atmosphereMode,hexCount:p.atmosphereHexCount,radius:p.radius,atmosphereRadius:p.atmosphereRadius,shells:fit.shells,fallback:fit.fallback,materialProfile:choice.renderProfile==='earth'?'earth-original':'generic-envelope'});
       }
       if(choice.renderProfile)markPlanetRenderLayer(outer,choice.renderProfile);
       root.remove(fallback);root.add(outer);

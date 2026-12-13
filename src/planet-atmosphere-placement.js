@@ -15,7 +15,7 @@ export function atmosphereFallback(radius,colour=0x76a9d8){
 // Operate only on a cloned, already-centred model. Scale mesh geometry
 // around the planet's world-space origin, without changing animated node
 // transforms, clip bindings, shared GLB geometry, or cached materials.
-export function fitPlanetAtmosphere(outer,placement){
+export function fitPlanetAtmosphere(outer,placement,{preserveMaterials=false}={}){
  if(!placement.atmosphereRadius)return {resources:[],shells:0,fallback:false};
  outer.updateWorldMatrix(true,true);
  const origin=outer.getWorldPosition(new THREE.Vector3()),shells=[],bounds=new THREE.Box3();
@@ -38,7 +38,9 @@ export function fitPlanetAtmosphere(outer,placement){
  for(const m of shells){
   const local=m.matrixWorld.clone().invert().multiply(transform).multiply(m.matrixWorld);
   const geometry=m.geometry.clone();geometry.applyMatrix4(local);geometry.computeBoundingBox();geometry.computeBoundingSphere();m.geometry=geometry;resources.push(geometry);
-  m.material=Array.isArray(m.material)?m.material.map(materialFor):materialFor(m.material);
+  // Earth already has its own corrected atmosphere profile from PR #313.
+  // Resize geometry only: preserve its opacity, face selection and shader.
+  if(!preserveMaterials)m.material=Array.isArray(m.material)?m.material.map(materialFor):materialFor(m.material);
  }
  return {resources,shells:shells.length,fallback:false};
 }

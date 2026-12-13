@@ -163,7 +163,7 @@ try{
  for(const distance of ['distant','intermediate','close']){
   await page.getByLabel('Continental Distance Test').selectOption(distance);
   await page.waitForFunction(previous=>{const d=document.querySelector('.map3d-viewport')?.dataset,a=JSON.parse(d?.terrainAtmosphereEnvelopes||'[]')[0];return d?.terrainModelsLoaded==='1'&&a?.hexCount>previous;},counts.at(-1)??0,{timeout:120000});
-  const envelope=JSON.parse((await data()).terrainAtmosphereEnvelopes)[0];counts.push(envelope.hexCount);radii.push([envelope.radius,envelope.atmosphereRadius]);assert.ok(envelope.shells>0,'Continental model atmosphere shell must be reused');
+  const envelope=JSON.parse((await data()).terrainAtmosphereEnvelopes)[0];counts.push(envelope.hexCount);radii.push([envelope.radius,envelope.atmosphereRadius]);assert.ok(envelope.shells>0,'Continental model atmosphere shell must be reused');assert.equal(envelope.materialProfile,'earth-original');
   await page.screenshot({path:dir+'/continental-'+distance+'.png',timeout:120000});
  }
  assert.deepEqual(radii[0],radii[1]);assert.deepEqual(radii[1],radii[2]);
