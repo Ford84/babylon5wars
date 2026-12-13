@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('stage3-installed-mechanics',/^(?:scripts\/stage3-installed-mechanics\.mjs|tests\/stage3-installed-mechanics\.test\.mjs)$/,'stage3-installed-mechanics'),
  entry('shared-weapon-coordination',/^(?:shared\/(?:later-tier-defence|interception-policy|weapon-interception|ballistic-weapons|fighter-defensive-fire|fighter-ship-combat|fighter-ship-tier|fighter-combat|weapon-mode-profile|vorlon-modern-weapons|automated-battle)\.mjs|tests\/shared-weapon-coordination\.test\.mjs)$/,'shared-weapon-coordination weapon-resolution fire-orders guided-combat fighter-combat vorlon-modern-weapons ballistic-integration'),
  entry('energy-web',/^shared\/(?:interceptor-rules|advanced-defences|weapon-targeting|fighter-ship-combat|flyer-fire|ballistic-ship-impact|weapon-behaviours|battle-view|advanced-sensors|shadow-phased-weapons)\.mjs$/,'energy-web-integration earth-alliance-phase1 earth-stage3-mechanics weapon-behaviours weapon-interception ballistic-integration combat-flyer-integration advanced-defences first-one-sensor-completion shadow-phasing'),
  entry('weapon-charge-display',/^(?:src\/(?:WeaponActions\.jsx|WeaponChargeStatus\.jsx|weapon-charge-display\.mjs)|shared\/weapon-(?:rate-of-fire|readiness)\.mjs|tests\/plasma-charge-cycle\.test\.mjs)$/,'plasma-charge-cycle weapon-resolution weapon-targeting'),
