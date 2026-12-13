@@ -36,3 +36,46 @@ test('real movement command reveals contacts along travelled hexes and survives 
  s=step(s,'p1',{type:'ew',mineDetection:8});s=step(s,'p2',{type:'ew'});for(const p of ['p1','p2'])s=step(s,p,{type:'jump',open:false});assert.equal(s.phase,'movement');assert.deepEqual(battleView(s,'p1').minefield.contacts,[]);
  s=JSON.parse(JSON.stringify(s));s=step(s,'p1',{type:'move',action:{type:'advance',hexes:6}});assert.equal(s.ships[0].q,7);assert.equal(s.ships[0].r,1);assert.deepEqual(battleView(s,'p1').minefield.contacts,[{id:'hidden-rakir',q:11,r:1}]);
 });
+
+// Real movement integration. This explicit research mode is intentionally not
+// enabled in ordinary fleet battles or the detection-only research fixture.
+function explosiveBattle(cardId){
+ const cfg=structuredClone(config);cfg.combatResearch=true;const field=cfg.fields[0];field.budget=130;field.mines[0].cardId=cardId;field.mines[0].targetRanges={capital:cardId==='rakir'?1:6,medium:cardId==='rakir'?1:6};
+ let s=make(cfg);s.ships[0].speed=10;
+ for(const p of ['p1','p2'])s=step(s,p,{type:'power'});s=step(s,'p1',{type:'initiative'},2);s=step(s,'p2',{type:'initiative'},19);
+ s=step(s,'p1',{type:'ew'});s=step(s,'p2',{type:'ew'});
+ for(const p of ['p1','p2'])s=step(s,p,{type:'jump',open:false});
+ assert.equal(s.phase,'movement');return s;
+}
+test('actual explosive research movement detonates Rakir before a later hex and commits canonical ship damage',()=>{
+ let s=explosiveBattle('rakir');
+ assert.equal(battleView(s,'p1').minefield.contacts.length,0);
+ s=step(s,'p1',{type:'move',action:{type:'advance',hexes:9}},2);
+ assert.equal(s.ships[0].q,10);
+ let decisions=0;while(s.minePending){assert.ok(++decisions<12);const p=s.minePending;assert.equal(p.actorId,'p1');assert.equal(battleView(s,'p2').minePending.waiting,true);assert.throws(()=>step(s,'p2',{type:'mine-choice',id:p.id,value:p.choices[0]}));s=JSON.parse(JSON.stringify(s));s=step(s,'p1',{type:'mine-choice',id:p.id,value:p.choices[0]},2);}
+ assert.equal(s.minefield.mines[0].destroyed,true);
+ assert.ok(Object.values(s.ships[0].private_state.trial.condition.damage.tracks).some(t=>t.marked>0));
+ assert.equal(s.ships[0].q,10);
+});
+test('actual movement launches a single captor salvo into existing ballistic defence with unlimited post-launch travel',async()=>{
+ const {incomingBallisticShips,ballisticDefenceView,resolveBallisticShipTier}=await import('../shared/ballistic-ship-tier.mjs');
+ const {ballisticSalvoProfile}=await import('../shared/ballistic-profiles.mjs');
+ let s=explosiveBattle('karan');
+ s=step(s,'p1',{type:'move',action:{type:'advance',hexes:5}},2);
+ assert.equal(s.ballisticSalvos.length,1);const salvo=s.ballisticSalvos[0];assert.equal(salvo.mineCardId,'karan');assert.equal(s.minefield.mines[0].launched,true);assert.equal(s.minefield.mines[0].destroyed,false);
+ assert.equal(battleView(s,'p1').minefield.contacts.length,0);
+ s=JSON.parse(JSON.stringify(s));
+ const current=s.ships[0];current.q=1;current.r=1; // verify a fired mine cannot be outrun
+ const entries=incomingBallisticShips(s,s.ships,'p1');assert.equal(entries.length,1);assert.equal(ballisticSalvoProfile(salvo).fixedDamage,16);
+ const view=ballisticDefenceView(s,s.ships,'p1');assert.equal(view[0].id,salvo.id);
+ const directions=view[0].requiresAspect?{[salvo.id]:view[0].aspectChoices[0]}:{};
+ s.phase='fire_resolution';s.defences=[{playerId:'p1',ballistic:{assignments:[],directions,shieldChoices:{}},defence:{assignments:[]}}];s.declarations=[];
+ let done=resolveBallisticShipTier(s,s.ships,()=>1),choices=0;
+ const {chooseBallisticDamage}=await import('../shared/ballistic-ship-tier.mjs');
+ while(!done){assert.ok(++choices<12);const p=s.ballisticPending;chooseBallisticDamage(s,p.actorId,{attackId:p.attackId,hitIndex:p.hitIndex,value:p.choices[0]});done=resolveBallisticShipTier(s,s.ships,()=>1);}
+ assert.equal(s.minefield.mines[0].destroyed,true);assert.equal(s.ballisticSalvos[0].resolved,true);
+ assert.ok(Object.values(s.ships[0].private_state.trial.condition.damage.tracks).some(t=>t.marked>0));
+});
+test('DEW remains explicitly blocked from explosive combat research admission',()=>{
+ const cfg=structuredClone(config);cfg.combatResearch=true;cfg.fields[0].budget=140;cfg.fields[0].mines[0].cardId='acar-a';assert.throws(()=>make(cfg),/DEW combat remains outside/);
+});

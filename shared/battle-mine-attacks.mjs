@@ -21,7 +21,7 @@ function targetClass(u){if(craft(u))return 'fighter';const h=hullProfile(trial(u
 function sourceFor(m){return {id:'mine:'+m.id,owner_id:m.side,label:m.name+' Mine',kind:'mine',q:m.q,r:m.r,facing:0,ewAllocation:{offensive:{},defensive:0}};}
 function salvoFor(s,m,u,from){
  const source=sourceFor(m);
- return {id:JSON.stringify(['mine',s.turn,m.id]),turn:s.turn,sourceId:source.id,ownerId:m.side,mountId:'mine',targetId:u.id,targetKind:u.kind??'ship',mode:'normal',count:1,origin:{q:m.q,r:m.r},targetAtLaunch:{q:u.q,r:u.r},...(u.q===m.q&&u.r===m.r?{launchApproach:{shooter:{q:m.q,r:m.r},target:{q:from.q,r:from.r}}}:{}),weaponId:'mine-'+m.cardId,mineCardId:m.cardId,mineId:m.id,technologyOrigin:'younger-race',sourceSnapshot:source,name:m.name+' Captor Mine'};
+ return {id:JSON.stringify(['mine',s.turn,m.id]),turn:s.turn,sourceId:source.id,ownerId:m.side,mountId:'mine',targetId:u.id,targetKind:u.kind??'ship',mode:'normal',count:1,origin:{q:m.q,r:m.r},targetAtLaunch:{q:u.q,r:u.r},...(u.q===m.q&&u.r===m.r?{launchApproach:{shooter:{q:m.q,r:m.r},target:{q:from.q,r:from.r}}}:{}),weaponId:'mine-'+m.cardId,mineCardId:m.cardId,mineId:m.id,technologyOrigin:'younger-race',sourceSnapshot:source,name:m.name+' Mine'};
 }
 function reveal(s,m,u,type){const f=s.minefield;const side=f.seen[u.owner_id]??={};side[m.id]??={firstSeenTurn:s.turn};record(s,type,{mineId:m.id,unitId:u.id,q:m.q,r:m.r,visibleTo:[m.side,u.owner_id]});}
 function pending(s,a,kind,choices){s.minePending={actorId:a.targetSide,id:a.salvo.id,targetId:a.salvo.targetId,choiceType:kind,choices:[...choices]};return false;}
@@ -31,7 +31,7 @@ function finishDamage(s,m,u,a,die){
  const direction=aspect.requiresChoice?a.direction:aspect.direction;
  if(!direction){if(!aspect.choices?.length)fail('Mine bearing needs a recorded entered hex');return pending(s,a,'direction',aspect.choices);}
  if(aspect.requiresChoice&&!aspect.choices.includes(direction))fail('Invalid mine direction');
- const shield=shieldSelectionForAttack({attacker:src,target:u,turn:s.turn,range:1,selectedId:a.shieldId});
+ const shield=shieldSelectionForAttack({attacker:src,target:u,turn:s.turn,range:Math.max(Math.abs(src.q-u.q),Math.abs(src.r-u.r),Math.abs(src.q+src.r-u.q-u.r)),selectedId:a.shieldId});
  if(shield.requiresChoice)return pending(s,a,'shield',shield.choices.map(x=>x.id));
  if(!a.attack)a.attack={salvo:a.salvo,preview:{origin:src,incoming:aspect,direction,shield:shield.shield,defenderId:u.owner_id,turn:s.turn,targetGeometry:{id:u.id,q:u.q,r:u.r,facing:u.facing,public_state:{rolled:trial(u)?.movement?.state?.rolled??false}}},result:{roll:null,hits:1},volleys:[],...(craft(u)?{craft:true}:{})};
  const state=craft(u)?u.kind==='fighter-flight'?u:shuttleDamageState(u):trial(u).condition.damage;
