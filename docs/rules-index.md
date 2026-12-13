@@ -520,3 +520,6 @@ Second Edition Rules Compendium PDF p243. Sample occupied cloud hexes at turn st
 
 ### Shadow Stage 13 — fighter telepaths and exceptional Ancient rules
 2E Compendium PDF pp240–241: telepaths in fighters, direct cockpit/navigator arcs, psychic attack and exhaustion. WotA printed p56: Primordial individual Assault Fighter purchase; p36 Mindrider telepathy; p45 Triad off-board telepathy; p57 native Shadow immunity exceptions. Existing ordinary scenario route remains restricted; source-specific Ancient primitives are staged pending those factions, with no invented Lorien stats. See `tests/shadow-stage13-corrections.test.mjs` and `docs/shadow-special-scenarios.md`.
+
+### Shared defensive mechanics Stage 1 — passive interceptor web
+2E Compendium PDF pp38,49,73,86,153,233. Register four existing Earth interceptor profiles in the delegated capability catalogue; maintain authoritative current offline coverage including forced cloud and burst-power shutdowns. Attack adapter tests cover nonstacking overlap, mode privacy, same-hex approach, ordinary/advanced/phasing attackers, ship, fighter, Combat Flyer and ballistic hit calculations. No League implementation. See `docs/weapon-rules-reference.md` and `tests/energy-web-integration.test.mjs`.

@@ -32,14 +32,21 @@ export function defenceState(unit,turn,hull=unitHull(unit)){
  }
  return t?null:unit?.public_state?.advancedDefence??null;
 }
+// Power allocation may be older than current forced shutdowns (e.g. start of
+// turn or damage during combat). Passive coverage does not require gun charge,
+// a functional command system, or an unused defensive-fire reserve.
+function webOfflineMounts(ship,turn,condition){
+ const t=trial(ship),p=ship.public_state??{};
+ return new Set([...(t?(t.powerAllocation?.turn===turn?t.powerAllocation.deactivated??[]:[]):p.deactivated??[]),...(condition?.shadowCloud?.disabled??[]),...(condition?.burstPower?.forced??[]),...(t?.shadowCloud?.exposure?.turn===turn?t.shadowCloud.disabled??[]:[]),...(!t?p.inactiveInterceptorWeb??[]:[])]);
+}
 // Web coverage is public; private offensive/defensive choices are not.
-export function publicInactiveInterceptorWeb(ship,turn,hull=unitHull(ship)){
+export function publicInactiveInterceptorWeb(ship,turn,hull=unitHull(ship),condition=null){
  if(hull?.faction!=='Earth Alliance')return [];
- const t=trial(ship);
- return (hull.weaponMounts??[]).filter(m=>isInterceptor(hull.weapons.find(w=>w.id===m.weaponId))&&t?.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn>turn).map(m=>m.id);
+ const t=trial(ship),offline=webOfflineMounts(ship,turn,condition??(t?.libraryId?effectiveCondition(t,turn):ship.public_state?.condition));
+ return (hull.weaponMounts??[]).filter(m=>isInterceptor(hull.weapons.find(w=>w.id===m.weaponId))&&(offline.has(m.id)||t?.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn>turn)).map(m=>m.id);
 }
 export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(target),sameHexPrevious=attacker?.sameHexPrevious?.[target?.id]??null,weapon=null}){
- if(hull?.faction!=='Earth Alliance'||!attacker||!target||sensorBypasses(attacker,target)||phasingBypassesField(weapon,'energy-web',isFirstOneTechnology(sensorProfile(target))))return 0;
+ if(hull?.faction!=='Earth Alliance'||!attacker||!target||sensorBypassesTechnology(sensorProfile(attacker),hull)||phasingBypassesField(weapon,'energy-web',isFirstOneTechnology(hull)))return 0;
  const mounts=(hull.weaponMounts??[]).flatMap(m=>{
   const weapon=hull.weapons.find(w=>w.id===m.weaponId);
   return isInterceptor(weapon)?[{m,weapon}]:[];
@@ -48,11 +55,14 @@ export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(targ
  const t=trial(target);
  const condition=t?effectiveCondition(t,turn):target.public_state?.condition;
  if(!condition)return 0;
- const deactivated=t?(t.powerAllocation?.turn===turn?t.powerAllocation.deactivated??[]:[]):target.public_state?.deactivated??[];
- const previous=sameHexPrevious?{shooter:sameHexPrevious.target,target:sameHexPrevious.shooter}:null;
+ const offline=new Set(publicInactiveInterceptorWeb(target,turn,hull,condition));
+ const approach=sameHexPrevious??attacker.sameHexPrevious?.[target.id];
+ const previous=approach?{shooter:approach.target,target:approach.shooter}:null;
  return interceptorWebModifier({faction:hull.faction,reactorShutdown:!!condition.powerOff||!!condition.shipDestroyed,mounts:mounts.map(({m,weapon})=>({
-  weapon,powered:!deactivated.includes(m.id),destroyed:condition.destroyedSystems?.includes(m.id)===true,
-  mode:t?(t.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn<=turn?t.guardianModes[m.id].pendingMode:t.guardianModes?.[m.id]?.mode??'defensive'):(target.public_state?.inactiveInterceptorWeb??[]).includes(m.id)?'switching':'defensive',
+  weapon,powered:!offline.has(m.id),destroyed:condition.destroyedSystems?.includes(m.id)===true,
+  // The public snapshot contains only whether coverage is offline. Active
+  // offensive and defensive mode produce exactly the same passive field.
+  mode:'defensive',
   covers:physicalMountArc({shooter:target,target:attacker,arc:m.arc,sameHexPrevious:previous}).allowed
  }))});
 }
