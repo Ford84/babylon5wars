@@ -66,9 +66,9 @@ export function resolveNebulaEffects(profile,{thrusterPenalty=1,jinkingPenalty=1
  return {thrusterPenalty:f1?0:thrusterPenalty,jinkingPenalty:f1?0:jinkingPenalty,fireControlBonus:halves(fireControlBonus),fireControlPenalty:fireControlPenalty*2,weaponDamageDice:weaponDamageDice.map(n=>Math.max(0,n-1)),pulseDamageLoss:pulseHits,missileRange:Math.floor(missileRange/2),defensiveIntercept:Math.max(0,defensiveIntercept-1),electromagneticWeaponFunctions:emWeapon?!!firstOneWeapon:true,ewAvailable:false};
 }
 const METEOR_HITS=Object.freeze({fighter:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],shuttle:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],medium:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2],heavy_combat:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2],capital:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2],enormous:[0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,3]});
-export function resolveMeteorSwarm({roll,size,speed,profile,otherModifiers=0,damageRoll=1}){
- if(!int(roll,1,20)||!Object.hasOwn(METEOR_HITS,size)||!int(speed)||!Number.isSafeInteger(otherModifiers)||!int(damageRoll,1,10))fail('Invalid meteor-swarm roll');
- const adjustedRoll=meteorEffectRoll(roll,profile,{otherModifiers:otherModifiers+(speed<=4?-1:speed>12?1:0)}),index=Math.max(1,Math.min(20,adjustedRoll))-1;
+export function resolveMeteorSwarm({roll,size,speed,profile,otherModifiers=0,damageRoll=1,expertHelmsman=false,expertPilotSkill=0}){
+ if(!int(roll,1,20)||!Object.hasOwn(METEOR_HITS,size)||!int(speed)||!Number.isSafeInteger(otherModifiers)||!int(damageRoll,1,10)||typeof expertHelmsman!=='boolean'||!int(expertPilotSkill))fail('Invalid meteor-swarm roll');
+ const adjustedRoll=meteorEffectRoll(roll,profile,{otherModifiers:otherModifiers+(speed<=4?-1:speed>12?1:0)-Number(expertHelmsman)-Number(expertPilotSkill>=1)}),index=Math.max(1,Math.min(20,adjustedRoll))-1;
  const hits=METEOR_HITS[size][index];
  return {adjustedRoll,hits,damagePerHit:speed+damageRoll,damageRoll,armourApplies:true,mode:'standard'};
 }

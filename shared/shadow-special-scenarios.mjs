@@ -24,7 +24,7 @@ export function finishTelepathRelocation(state,turn,{locationIntact=true,locatio
 
 export function shadowTargetProfile({integratedPilot=false,nativeShadowCPU=false,primordial=false,telepathyCompatible=false,pilotPsi=0}={}){
  check(integer(pilotPsi,0,15),'Invalid defending psi');
- return {integratedPilot:integratedPilot===true,telepathyCompatible:telepathyCompatible===true,pilotPsi,nativeShadowCPU:nativeShadowCPU===true||primordial===true};
+ return {integratedPilot:integratedPilot===true,telepathyCompatible:telepathyCompatible===true,pilotPsi,nativeShadowCPU:nativeShadowCPU===true||primordial===true,...(primordial===true?{primordial:true}:{})};
 }
 
 export function mergeTelepathEffects(effects){
