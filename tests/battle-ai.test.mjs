@@ -163,3 +163,26 @@ test('NPC victory excludes non-combatant neutrals and mission scoring observes i
  assert.deepEqual(npcScenarioOutcome(missions,npcMembers.map(m=>m.user_id),['p1','escort','raider'],pending,5),{reason:'mission-deadline',winners:[]});
  assert.throws(()=>validateNpcScenario({...draft,victoryMode:'objectives',turnLimit:0},npcMembers,npcShips,'standard'),/turn limit/);
 });
+
+import {advanceHex} from '../shared/movement-rules.mjs';
+test('basic NPC navigates an actual movement phase to an escape destination without attacking its ally',()=>{
+ const fleet=rows(),destination=advanceHex(fleet[1],fleet[1].facing);
+ let state=createBattle(fleet,players,'standard',{operations:true,combatFlow:'automatic',aiPlayers:{bot:'basic'},scenario:{npcScenario:{agreed:true,relationships:[{a:'p1',b:'bot',relation:'allied'}],objectives:[{id:'leave',ownerId:'bot',type:'escape',shipId:'b',destination}],victoryMode:'objectives',turnLimit:3}}});
+ const events=[];let rolls=0;const die=sides=>++rolls%sides+1;
+ const act=command=>{state=executeBattle(state,'p1',command,die);events.push(...state.journal);};
+ act({type:'power'});act({type:'initiative'});act({type:'ew',defensive:8});
+ if(state.phase==='jump_formation')act({type:'jump',open:false});
+ if(state.phase==='movement')act({type:'movement-done'});
+ if(state.status==='active'&&state.phase==='fire_commit')act({type:'fire',fire:{shots:[]}});
+ assert.ok(events.some(e=>e.type==='ai_decision'&&e.reason==='npc-escape-waypoint'),JSON.stringify(events));
+ assert.equal(state.npcObjectiveStatus[0].status,'achieved');
+ assert.ok(events.filter(e=>e.type==='fire_revealed').every(e=>e.declarations.every(d=>d.fire.shots.every(s=>s.role!=='offensive'))));
+ assert.ok(state.status==='finished'||state.turn>1);
+});
+test('objective deadline latches unresolved missions as failed',()=>{
+ const scenario=validateNpcScenario({...npcDraft(),victoryMode:'objectives',turnLimit:1},npcMembers,npcShips,'standard');
+ const before=npcScenarioStatus(scenario,npcShips,0);
+ const after=npcScenarioStatus(scenario,npcShips,1,before.objectives);
+ assert.deepEqual(after.objectives.map(o=>o.status),['failed','failed','failed']);
+ assert.equal(after.changes.length,3);
+});
