@@ -32,13 +32,13 @@ function earthFixtureAsset(source,model){
  if(!atmospherePart){const tag=new THREE.Group();tag.name='Object_4';const parent=mesh.parent;parent.add(tag);tag.add(mesh);}
  return root;
 }
-function fixture(acquire,graphics=null,{initialTime=0,maxTextureSize=Infinity,maxAnisotropy=1}={}){
+function fixture(acquire,graphics=null,{initialTime=0,maxTextureSize=Infinity,maxAnisotropy=1,legacyMeteorVariants=false}={}){
  const acquireFixture=model=>{
   const lease=acquire(model);
   return model.url.includes('/earth_')&&model.url.endsWith('.glb')?{ready:lease.ready.then(s=>earthFixtureAsset(s,model)),release:()=>lease.release()}:lease;
  };
  const scene=new THREE.Scene(),host={dataset:{}},frames=new Map();let sequence=0,renders=0,now=initialTime,shown=true;
- const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire:acquireFixture,earthTextureLoader:{async loadAsync(){return new THREE.Texture();}},graphics,maxTextureSize,maxAnisotropy,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
+ const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire:acquireFixture,earthTextureLoader:{async loadAsync(){return new THREE.Texture();}},graphics,maxTextureSize,maxAnisotropy,legacyMeteorVariants,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
  return {scene,host,frames,layer,show(value){shown=value;},step(time){now=time;const tasks=[...frames.values()];frames.clear();for(const task of tasks)task(time);},renders:()=>renders};
 }
 test('planet clones animate independently; centring wrapper does not overwrite animated content transforms',()=>{
@@ -621,9 +621,9 @@ function meteorLibrary(){
  return {library,geometry,material};
 }
 const meteorZone={id:'swarm',type:'meteor-swarm',hexes:[{q:3,r:4},{q:4,r:4}]};
-test('meteor swarm animates immediately, swaps to shared textured models and releases on removal',async()=>{
+test('diagnostic meteor baseline animates immediately, swaps to shared textured models and releases on removal',async()=>{
  const {library,geometry,material}=meteorLibrary();let resolve,leases=0,releases=0;
- const f=fixture(model=>{assert.equal(model.url,'/models/terrain/meteor-rock.glb');leases++;return {ready:new Promise(r=>resolve=r),release(){releases++;}};});
+ const f=fixture(model=>{assert.equal(model.url,'/models/terrain/asteroid-rocks.glb.gz');leases++;return {ready:new Promise(r=>resolve=r),release(){releases++;}};},null,{legacyMeteorVariants:true});
  f.layer.update([meteorZone]);assert.equal(f.host.dataset.terrainMeteorHexes,'2');assert.equal(f.host.dataset.terrainMeteorClusters,'1');assert.equal(f.host.dataset.terrainMeteorRocks,'85');assert.equal(f.host.dataset.terrainMeteorProxy,'85');assert.equal(f.frames.size,1);
  f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
  resolve(library);await settle();
@@ -633,11 +633,11 @@ test('meteor swarm animates immediately, swaps to shared textured models and rel
  f.layer.dispose();geometry.dispose();material.dispose();
 });
 test('meteor fallback continues animating on load failure; stale completion cannot resurrect removed terrain',async()=>{
- let releases=0;const failed=fixture(()=>({ready:Promise.reject(Error('offline')),release(){releases++;}}));
+ let releases=0;const failed=fixture(()=>({ready:Promise.reject(Error('offline')),release(){releases++;}}),null,{legacyMeteorVariants:true});
  failed.layer.update([meteorZone]);await settle();assert.equal(failed.host.dataset.terrainMeteorLoaded,'0');assert.equal(failed.host.dataset.terrainModelsUnavailable,'1');assert.equal(failed.frames.size,1);failed.step(0);failed.step(40);assert.equal(failed.host.dataset.terrainAnimationFrames,'1');
  failed.layer.dispose();assert.equal(releases,1);
  const {library,geometry,material}=meteorLibrary();let resolve;
- const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){releases++;}}));
+ const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){releases++;}}),null,{legacyMeteorVariants:true});
  stale.layer.update([meteorZone]);stale.layer.update([]);resolve(library);await settle();assert.equal(stale.scene.children[0].children.length,0);assert.equal(stale.frames.size,0);assert.equal(releases,2);
  stale.layer.dispose();geometry.dispose();material.dispose();
 });
@@ -799,38 +799,38 @@ test('individual asteroids retain every placement, use shared variant geometry, 
  let resolve,release=0;const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){release++;}}));stale.layer.update(rocks);stale.layer.update([]);resolve(lib);await settle();assert.equal(stale.scene.children[0].children.length,0);assert.equal(release,1);stale.layer.dispose();
 });
 
-test('tactical meteor swarms share one source mesh across all retained spatial batches',async()=>{
- const library=rockLibrary(),map=MAP_PRESETS.standard,zone={id:'large-meteor',type:'meteor-swarm',hexes:[...boardHexes(map)]};
- for(const [graphics,rocks,shared] of [
-  [null,600,600],
-  [{density:1,detailed:true,loads:2,fps:30,animateAt:100},600,600],
-  [{density:.5,detailed:true,loads:1,fps:24,animateAt:100},300,300],
-  [{density:.25,detailed:false,loads:1,fps:15,animateAt:100},150,0]
+test('tactical meteor swarms use asset-free particles across all retained spatial batches',async()=>{
+ const map=MAP_PRESETS.standard,zone={id:'large-meteor',type:'meteor-swarm',hexes:[...boardHexes(map)]};
+ for(const [graphics,rocks] of [
+  [null,600],
+  [{density:1,detailed:true,loads:2,fps:30,animateAt:100},600],
+  [{density:.5,detailed:true,loads:1,fps:24,animateAt:100},300],
+  [{density:.25,detailed:false,loads:1,fps:15,animateAt:100},150]
  ]){
-  let requests=0,releases=0;const f=fixture(model=>{assert.equal(model.url,'/models/terrain/meteor-rock.glb');requests++;return {ready:Promise.resolve(library),release(){releases++;}};},graphics);
+  let requests=0;const f=fixture(()=>{requests++;throw Error('Particles must not request a model');},graphics);
   f.layer.update([zone]);await settle();
-  assert.equal(Number(f.host.dataset.terrainMeteorRocks),rocks);assert.equal(Number(f.host.dataset.terrainMeteorDetailed),shared);
-  assert.equal(Number(f.host.dataset.terrainMeteorOriginalDetailed),0);assert.equal(Number(f.host.dataset.terrainMeteorSharedTextured),shared);
-  assert.equal(Number(f.host.dataset.terrainMeteorProxy),rocks-shared);
-  assert.deepEqual(JSON.parse(f.host.dataset.terrainMeteorSourceScenes),shared?[0]:[]);
-  const meshes=[];f.scene.traverse(o=>{if(o.isInstancedMesh)meshes.push(o);});assert.equal(meshes.reduce((n,o)=>n+o.count,0),rocks);
-  if(shared){assert.equal(Number(f.host.dataset.terrainMeteorBatches),meshes.length);assert.ok(meshes.every(o=>o.geometry===library.children[0].children[0].geometry&&o.material===library.children[0].children[0].material));if(graphics)assert.ok(meshes.length>1);else assert.equal(meshes.length,1);}
-  assert.equal(requests,graphics?.detailed===false?0:1);
-  f.layer.update([]);assert.equal(releases,requests);assert.equal(f.scene.children[0].children.length,0);f.layer.dispose();
+  assert.equal(Number(f.host.dataset.terrainMeteorRocks),rocks);assert.equal(Number(f.host.dataset.terrainMeteorParticles),rocks);
+  assert.equal(f.host.dataset.terrainMeteorRenderer,'particles');assert.equal(f.host.dataset.terrainMeteorLoaded,'0');
+  assert.equal(f.host.dataset.terrainMeteorDetailed,'0');assert.equal(f.host.dataset.terrainMeteorOriginalDetailed,'0');assert.equal(f.host.dataset.terrainMeteorSharedTextured,'0');assert.equal(f.host.dataset.terrainMeteorProxy,'0');
+  assert.deepEqual(JSON.parse(f.host.dataset.terrainMeteorSourceScenes),[]);
+  const points=[],meshes=[];f.scene.traverse(o=>{if(o.isPoints)points.push(o);if(o.isMesh)meshes.push(o);});
+  assert.equal(points.reduce((n,o)=>n+o.geometry.getAttribute('position').count,0),rocks);assert.equal(meshes.length,0);
+  assert.equal(Number(f.host.dataset.terrainMeteorBatches),points.length);if(graphics)assert.ok(points.length>1);else assert.equal(points.length,1);
+  assert.ok(points.every(o=>o.material.depthTest&&o.material.depthWrite&&!o.material.transparent));assert.equal(requests,0);
+  let disposed=0;for(const o of points){o.geometry.addEventListener('dispose',()=>disposed++);o.material.addEventListener('dispose',()=>disposed++);}
+  f.layer.update([]);assert.equal(disposed,points.length*2);assert.equal(f.scene.children[0].children.length,0);assert.equal(f.host.dataset.terrainMeteorParticles,'0');f.layer.dispose();
  }
 });
-
-test('asteroid field and meteor swarm retain distinct model asset requests and instance geometries',async()=>{
- const asteroids=rockLibrary(),{library:meteors,geometry:meteorGeometry}=meteorLibrary(),urls=[];
- const f=fixture(model=>{urls.push(model.url);return {ready:Promise.resolve(model.url.endsWith('/meteor-rock.glb')?meteors:asteroids),release(){}};});
+test('asteroid field retains its textured asset while meteor swarm is asset-free particles',async()=>{
+ const asteroids=rockLibrary(),urls=[];
+ const f=fixture(model=>{urls.push(model.url);return {ready:Promise.resolve(asteroids),release(){}};});
  f.layer.update([field(12),meteorZone]);await settle();
- assert.ok(urls.includes('/models/terrain/meteor-rock.glb'));assert.ok(urls.includes('/models/terrain/asteroid-rocks.glb.gz'));
- const batches=[];f.scene.traverse(o=>{if(o.isInstancedMesh)batches.push(o);});
- assert.equal(batches.filter(o=>o.geometry===meteorGeometry).reduce((n,o)=>n+o.count,0),85);
+ assert.deepEqual(urls,['/models/terrain/asteroid-rocks.glb.gz']);
+ const batches=[],points=[];f.scene.traverse(o=>{if(o.isInstancedMesh)batches.push(o);if(o.isPoints)points.push(o);});
+ assert.equal(points.reduce((n,o)=>n+o.geometry.getAttribute('position').count,0),85);
  assert.equal(batches.filter(o=>o.geometry===asteroids.children[9].children[0].geometry).reduce((n,o)=>n+o.count,0),12*asteroidFieldDensity(12));
  f.layer.dispose();
 });
-
 test('Earth skips unsupported 8K requests on a 4K-capable GPU and reports actual fallback',async()=>{
  const urls=[],f=fixture(model=>{urls.push(model.url);return {ready:Promise.resolve(source()),release(){}};},null,{maxTextureSize:4096,maxAnisotropy:4});
  try{

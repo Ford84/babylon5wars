@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {readFileSync} from 'node:fs';
-import {createMeteorSwarmTracks,sampleMeteorTrack,createMeteorSwarmObject,METEOR_SWARM_LIBRARY,METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT,meteorDetailAllocations,METEOR_SOURCE_MODEL,LEGACY_METEOR_LIBRARY} from '../src/meteor-swarm-object.js';
+import {createMeteorSwarmTracks,sampleMeteorTrack,createMeteorSwarmObject,METEOR_SWARM_LIBRARY,METEOR_SWARM_PERIOD_SECONDS,METEOR_SWARM_LIMIT,METEOR_DETAIL_LIMIT,meteorDetailAllocations,METEOR_SOURCE_MODEL,LEGACY_METEOR_LIBRARY,createMeteorParticleSwarm,METEOR_PARTICLE_PERIOD_SECONDS} from '../src/meteor-swarm-object.js';
 const library=(sceneCount=1)=>{
  const root=new THREE.Group(),geometry=new THREE.BoxGeometry(1,1,1),material=new THREE.MeshStandardMaterial();
  for(let i=0;i<sceneCount;i++){const scene=new THREE.Group(),mesh=new THREE.Mesh(geometry,material);scene.add(mesh);root.add(scene);}
@@ -134,4 +134,21 @@ test('dedicated meteor GLB contains one textured opaque primitive and exactly 80
  assert.ok(Math.abs(radius-1)<1e-6);
  const image=model.bufferViews[model.images[0].bufferView],png=bin.subarray(image.byteOffset,image.byteOffset+image.byteLength);
  assert.equal(png.readUInt32BE(0),0x89504e47);assert.equal(png.readUInt32BE(16),128);assert.equal(png.readUInt32BE(20),128);
+});
+
+test('particle swarm uses one opaque depth-tested point per retained track, with fast deterministic motion and seamless recycling',()=>{
+ const tracks=createMeteorSwarmTracks({count:600}),swarm=createMeteorParticleSwarm({tracks});
+ const points=swarm.root.children[0],pos=points.geometry.getAttribute('position'),life=points.geometry.getAttribute('life');
+ assert.equal(points.isPoints,true);assert.equal(swarm.batchCount,1);assert.equal(swarm.particleCount,600);assert.equal(pos.count,600);assert.equal(points.geometry.index,null);
+ assert.equal(points.material.transparent,false);assert.equal(points.material.depthTest,true);assert.equal(points.material.depthWrite,true);
+ assert.equal(swarm.periodSeconds,METEOR_SWARM_PERIOD_SECONDS/3);assert.equal(swarm.periodSeconds,METEOR_PARTICLE_PERIOD_SECONDS);
+ assert.ok(points.geometry.getAttribute('size').array.every(v=>v>0&&v<.6));
+ const initial=[...pos.array],initialLife=[...life.array];swarm.update(2);assert.notDeepEqual([...pos.array],initial);
+ const expected=sampleMeteorTrack(tracks[0],2,swarm.periodSeconds).position;
+ assert.ok(expected.every((v,i)=>Math.abs(pos.array[i]-v)<1e-5));
+ swarm.update(swarm.periodSeconds-2);assert.deepEqual([...pos.array],initial);assert.deepEqual([...life.array],initialLife);
+ let disposed=0;points.geometry.addEventListener('dispose',()=>disposed++);points.material.addEventListener('dispose',()=>disposed++);
+ swarm.dispose();swarm.dispose();swarm.update(1);assert.equal(disposed,2);assert.equal(swarm.root.children.length,0);
+ const empty=createMeteorParticleSwarm({tracks:[]});assert.equal(empty.batchCount,0);empty.dispose();
+ assert.throws(()=>createMeteorParticleSwarm({tracks:[{scene:0}]}),/Invalid/);
 });
