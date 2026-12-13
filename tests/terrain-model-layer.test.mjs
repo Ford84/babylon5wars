@@ -29,13 +29,13 @@ function earthFixtureAsset(source,model){
  }
  // Supply the solid surface name used by the real centred Earth asset,
  // without renaming the animated planet node or changing its bounds.
- if(!atmospherePart){const tag=new THREE.Group();tag.name='Object_4';const solid=new THREE.Mesh(mesh.geometry,mesh.material);tag.add(solid);mesh.add(tag);}
+ if(!atmospherePart){const tag=new THREE.Group();tag.name='Object_4';const parent=mesh.parent;parent.add(tag);tag.add(mesh);}
  return root;
 }
 function fixture(acquire,graphics=null,{initialTime=0}={}){
  const acquireFixture=model=>{
   const lease=acquire(model);
-  return /\\/earth_(?:[124]k|surface_8k|atmosphere_8k)\\.glb$/.test(model.url)?{ready:lease.ready.then(s=>earthFixtureAsset(s,model)),release:()=>lease.release()}:lease;
+  return model.url.includes('/earth_')&&model.url.endsWith('.glb')?{ready:lease.ready.then(s=>earthFixtureAsset(s,model)),release:()=>lease.release()}:lease;
  };
  const scene=new THREE.Scene(),host={dataset:{}},frames=new Map();let sequence=0,renders=0,now=initialTime,shown=true;
  const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire:acquireFixture,earthTextureLoader:{async loadAsync(){return new THREE.Texture();}},graphics,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
