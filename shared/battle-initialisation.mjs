@@ -1,3 +1,4 @@
+import {validateNpcScenario} from './battle-ai-scenario.mjs';
 import {blackHoleField,BLACK_HOLE_MAP} from './black-hole-battlefield.mjs';
 import {validateTelepathyScenario,telepathyContext,initialiseShadowTelepaths} from './shadow-special-battle.mjs';
 import {autonomousContext,validateAutonomousScenario,autonomousScenarioOwners} from './shadow-autonomous-scenario.mjs';
@@ -62,6 +63,11 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
  if(autonomous.length&&!autonomousContext({operations,environment:mapArtwork,terrainType,hazards:scenario.terrainHazards??[],planetCracker:scenario.planetCracker!==undefined}))fail('Autonomous fighters require a clear normal-space operations scenario');
  if(rows.length<(autonomous.length?1:2)||rows.length>MAX_BATTLE_SHIPS||!validParticipantCount(players)||players.some(p=>(!rows.some(x=>x.owner_id===p.user_id)&&!autonomousOwners.includes(p.user_id))||rows.filter(x=>x.owner_id===p.user_id).length>MAX_FLEET_SHIPS)||rows.some(x=>!players.some(p=>p.user_id===x.owner_id)))fail('Assign a supported fleet to each of two players');
  fleetDeploymentLimits(rows.map(row=>{const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;return {ownerId:row.owner_id,catalogId:t?.libraryId,fleetService:t?.fleetService,firstOneEra:t?.firstOneEra,asturiasScenarioYear:t?.asturiasScenarioYear,historicalFighterYear:t?.historicalFighterYear,fighterFlights:t?.fighterFlights,fighterComplement:t?.fighterComplement};}),players,hullProfile,{autonomousOwners});
+ if(scenario.npcScenario!==undefined){
+  if(!operations||!aiPlayers||mapEnvironment!=='normal-space'||terrainType!=='clear-space'||(scenario.terrainHazards??[]).length||autonomous.length||energyCloud||scenario.shadowTelepathyScenario||scenario.shadowOutpost||scenario.planetCracker)fail('NPC scenarios require ordinary public clear-space operations');
+  const npcScenario=validateNpcScenario(scenario.npcScenario,players,rows,mapPreset);
+  if(npcScenario)scenario={...scenario,npcScenario};else{scenario={...scenario};delete scenario.npcScenario;}
+ }
  const telepathy=validateTelepathyScenario(scenario.shadowTelepathyScenario);
  if(telepathy&&!telepathyContext({operations,environment:mapArtwork,terrainType,hazards:scenario.terrainHazards??[],planetCracker:scenario.planetCracker!==undefined}))fail('Telepathy requires an agreed clear normal-space operations scenario');
  const journal=[];
