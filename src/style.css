@@ -115,8 +115,9 @@ h2,h3,h4,h5,h6{letter-spacing:.015em}
 .battle-setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.battle-setup-grid label,.battle-setup-local-model>label{display:grid;gap:6px;margin:0;color:#d7e8f6;font-size:12px}.battle-setup-grid select,.battle-setup-local-model input[type=file]{width:100%;min-width:0;margin:0}.battle-setup-local-model{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #29445f}.battle-setup-local-model>label{flex:1 1 280px}.battle-setup-local-model p{flex:2 1 300px;margin:0}.battle-setup-local-model button{margin:0}.battle-lobby-list{display:grid;gap:7px;margin:8px 0 14px}.battle-lobby-row{display:flex;align-items:stretch;gap:7px}.battle-lobby-open{display:flex;justify-content:space-between;align-items:center;gap:12px;flex:1;margin:0;text-align:left}.battle-lobby-open small{font-size:10px;letter-spacing:.03em}.battle-lobby-delete{flex:0 0 auto;margin:0;border-color:#9b4c5a;background:#492333;color:#ffe4e8}.battle-lobby-delete:hover{background:#6b2e3e}.battle-lobby-delete:disabled{opacity:.65;cursor:wait}
 @media(max-width:600px){.battle-setup-grid{grid-template-columns:1fr}.battle-lobby-row{align-items:stretch}.battle-lobby-open{align-items:flex-start;flex-direction:column;gap:5px}.battle-lobby-delete{padding:8px 10px}}
 
-.starting-position{margin-top:16px;padding-top:14px;border-top:1px solid #29445f}.starting-position-grid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(220px,1.2fr);gap:12px;align-items:start}.starting-position-controls{display:grid;gap:8px}.starting-position fieldset{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;min-width:0;border:1px solid #39546f;border-radius:8px;padding:9px}.starting-position legend{padding:0 5px;color:#d7e8f6;font-size:12px}.starting-position fieldset label{display:grid;gap:3px;margin:0;font-size:11px}.starting-position fieldset label:last-child{grid-column:1/-1}.starting-position input,.starting-position select{width:100%;min-width:0;margin:0;padding:7px}.starting-map-scroll{max-height:440px;overflow:auto;border:1px solid #39546f;border-radius:8px;background:#071328}.starting-map{display:block;width:100%;min-width:200px;height:auto}.starting-map polygon{cursor:pointer}.starting-map polygon:hover{fill:#1b3e5d}
-@media(max-width:700px){.starting-position-grid{grid-template-columns:1fr}.starting-map-scroll{max-height:280px}}
+.starting-position{margin-top:16px;padding-top:14px;border-top:1px solid #29445f}.starting-position-grid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(220px,1.2fr);gap:12px;align-items:start}.starting-position-controls{display:grid;gap:8px}.starting-position fieldset{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;min-width:0;border:1px solid #39546f;border-radius:8px;padding:9px}.starting-position legend{padding:0 5px;color:#d7e8f6;font-size:12px}.starting-position fieldset label{display:grid;gap:3px;margin:0;font-size:11px}.starting-position fieldset label:last-child{grid-column:1/-1}.starting-position input,.starting-position select{width:100%;min-width:0;margin:0;padding:7px}.starting-map-scroll{width:100%;min-width:0;max-width:100%;max-height:440px;overflow:auto;contain:inline-size;border:1px solid #39546f;border-radius:8px;background:#071328}.starting-map{display:block;width:100%;min-width:200px;height:auto}.starting-map polygon{cursor:pointer}.starting-map polygon:hover{fill:#1b3e5d}
+.panel[aria-label="Terrain and Hazards"]>fieldset{min-width:0;max-width:100%}
+@media(max-width:700px){.starting-position-grid{grid-template-columns:minmax(0,1fr)}.starting-map-scroll{max-height:280px}}
 .setup-fixed-value{display:block;padding:10px;margin:4px 0;border:1px solid #45617e;border-radius:6px;background:#09182b;color:#e9f1ff}
 /* Action-driven battle screens. All controls represent validated game choices. */
 .automated-game .layout{grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);align-items:start}
@@ -199,3 +200,71 @@ html:has(dialog.showcase-scs-modal:modal){overflow:hidden}
 
 .jump-arrival-marker { animation: jump-arrival-opacity 5.4s both; }
 @keyframes jump-arrival-opacity { 0% { opacity: 0; } 34%, 77% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Immersive fullscreen: the map is the viewport; HUD layers never participate in its sizing. */
+.battle-view-buttons{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.battle-view-buttons button{margin:0}
+html:has(.battle-fullscreen){overflow:hidden}
+.automated-game.battle-fullscreen{--hud-top:96px;--hud-bottom:74px;--hud-left:max(8px,env(safe-area-inset-left));--hud-right:max(8px,env(safe-area-inset-right));--hud-safe-top:max(8px,env(safe-area-inset-top));--hud-safe-bottom:max(8px,env(safe-area-inset-bottom));position:fixed;inset:0;z-index:50;display:block;max-width:none;width:100%;height:100%;height:100dvh;margin:0;padding:0;background:#071122;overflow:hidden}
+.automated-game.battle-fullscreen>header{display:none}
+.automated-game.battle-fullscreen .layout,.battle-fullscreen .layout>.battle,.battle-fullscreen .battle-map-content{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+.battle-fullscreen .mapviewport,.battle-fullscreen .map3d-viewport{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;border:0;border-radius:0;overflow:hidden;z-index:0}
+.battle-fullscreen .mapviewport .map,.battle-fullscreen .map3d-viewport canvas{width:100%;height:100%;min-height:0}
+.battle-fullscreen .battle-map-heading{position:absolute;z-index:4;top:var(--hud-safe-top);left:var(--hud-left);right:var(--hud-right);max-height:calc(var(--hud-top) - var(--hud-safe-top) - 4px);overflow:auto;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:5px 10px;padding:6px 8px;border:1px solid #42627c;border-radius:8px;background:rgba(7,18,33,.89);overscroll-behavior:contain}
+.battle-fullscreen .battle-map-heading h2,.battle-fullscreen .battle-map-heading .battle-map-type{display:none}
+.battle-fullscreen .battle-hud-phase{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;min-width:0}
+.battle-fullscreen .battle-hud-phase span{color:#f0c66f}
+.battle-fullscreen .battle-map-heading label{display:flex;align-items:center;gap:4px;font-size:12px}
+.battle-fullscreen .battle-map-heading select,.battle-fullscreen .battle-view-buttons button{padding:5px 7px;margin:0;min-height:32px;font-size:12px;white-space:nowrap}
+.battle-fullscreen .battle-view-buttons button[aria-expanded=true]{background:#23617e;border-color:#83c9e8}
+.battle-fullscreen .battle-hud-selected{position:absolute;z-index:3;left:var(--hud-left);bottom:var(--hud-safe-bottom);max-width:calc(100% - var(--hud-left) - var(--hud-right));display:flex;flex-direction:column;gap:3px;padding:7px 10px;border:1px solid #42627c;border-radius:8px;background:rgba(7,18,33,.86);font-size:12px;pointer-events:none;overflow-wrap:anywhere}
+.battle-fullscreen .battle-hud-selected span{color:#b9d9ed}
+.battle-fullscreen .layout>aside,.battle-fullscreen .battle-map-tools,.battle-fullscreen .battle-ship-summaries,.battle-fullscreen .battle-timeline-region,.battle-fullscreen .battle-hyperspace-status{position:absolute;z-index:3;top:var(--hud-top);bottom:auto;right:var(--hud-right);left:auto;width:min(410px,42%);max-height:calc(100% - var(--hud-top) - var(--hud-bottom) - var(--hud-safe-bottom));min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:8px;border:1px solid #42627c;border-radius:9px;background:rgba(7,18,33,.89);box-shadow:0 3px 18px #0006}
+.battle-fullscreen .layout>aside .panel,.battle-fullscreen .battle-timeline-region .panel,.battle-fullscreen .battle-hyperspace-status .panel{margin-bottom:6px;min-width:0;background:rgba(16,30,51,.78)}
+.battle-fullscreen .battle-map-tools{left:var(--hud-left);right:auto;width:min(420px,44%)}
+.battle-fullscreen .map-navigation{display:block}
+.battle-fullscreen .map3d-controls{gap:3px;flex-wrap:wrap;margin:3px 0}
+.battle-fullscreen .map3d-controls button{padding:6px 8px;margin:1px;font-size:12px}
+.battle-fullscreen .battle-map-footer{position:absolute;z-index:3;right:var(--hud-right);top:var(--hud-top);width:min(410px,42%);max-height:calc(100% - var(--hud-top) - var(--hud-bottom) - var(--hud-safe-bottom));overflow:auto;padding:8px;border:1px solid #42627c;border-radius:8px;background:rgba(7,18,33,.86)}
+.battle-fullscreen .battle-map-footer p{margin:3px 0;font-size:11px}
+.battle-fullscreen .ship-status-grid{grid-template-columns:1fr}
+.battle-fullscreen>.error{position:absolute;z-index:5;bottom:var(--hud-bottom);left:var(--hud-left);right:var(--hud-right);max-height:18vh;overflow:auto;margin:0;padding:8px;background:#351c28;border:1px solid #b96770;border-radius:6px}
+.battle-fullscreen:not([data-hud-panel=orders]):not([data-hud-panel=journal]) .layout>aside,
+.battle-fullscreen:not([data-hud-panel=orders]) .battle-order-panel,
+.battle-fullscreen:not([data-hud-panel=journal]) .battle-journal-panel,
+.battle-fullscreen:not([data-hud-panel=camera]) .battle-map-tools,
+.battle-fullscreen:not([data-hud-panel=camera]) .battle-map-footer,
+.battle-fullscreen:not([data-hud-panel=ships]) .battle-ship-summaries,
+.battle-fullscreen:not([data-hud-panel=turn]) .battle-timeline-region,
+.battle-fullscreen:not([data-hud-panel=current]) .battle-hyperspace-status{display:none}
+.battle-map-content .mapviewport,.battle-map-content .map3d-viewport{-webkit-touch-callout:none;user-select:none}
+@media(max-width:700px) and (orientation:portrait){
+ .automated-game.battle-fullscreen{--hud-top:150px;--hud-bottom:67px}
+ .battle-fullscreen .battle-map-heading{gap:4px 8px}
+ .battle-fullscreen .battle-hud-phase{flex-basis:100%}
+ .battle-fullscreen .layout>aside,.battle-fullscreen .battle-map-tools,.battle-fullscreen .battle-ship-summaries,.battle-fullscreen .battle-timeline-region,.battle-fullscreen .battle-hyperspace-status{top:auto;left:var(--hud-left);right:var(--hud-right);bottom:calc(var(--hud-bottom) + var(--hud-safe-bottom));width:auto;max-height:min(42dvh,calc(100% - var(--hud-top) - var(--hud-bottom) - var(--hud-safe-bottom)))}
+ .battle-fullscreen .battle-map-footer{left:var(--hud-left);right:var(--hud-right);top:var(--hud-top);width:auto;max-height:12dvh}
+ .battle-fullscreen .battle-map-heading select,.battle-fullscreen .battle-view-buttons button{min-height:36px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .automated-game.battle-fullscreen{--hud-top:86px;--hud-bottom:46px}
+ .battle-fullscreen .battle-hud-selected{flex-direction:row;font-size:11px}
+ .battle-fullscreen .battle-map-heading{gap:3px 6px}
+ .battle-fullscreen .battle-map-heading select,.battle-fullscreen .battle-view-buttons button{min-height:30px}
+}
+
+/* Terrain descriptions stay above the placement controls and wrap on phones. */
+.terrain-feature-rules{min-width:0;margin:4px 0 12px;padding:8px 12px;border:1px solid #395874;border-radius:5px;background:#142437;color:inherit;overflow-wrap:anywhere;line-height:1.4}
+.terrain-feature-rules strong{display:block;margin-bottom:4px}.terrain-feature-rules ul{margin:0;padding-left:1.3em}.terrain-feature-rules li+li{margin-top:4px}
+
+/* Per-gun charge forecasts are visible on multi-turn weapon cards. */
+.weapon-charge-summary{border:1px solid #42627c;border-radius:6px;padding:9px;margin:8px 0;background:rgba(8,20,35,.45)}
+.weapon-charge-status,.weapon-charge-gun{display:grid;gap:5px;min-width:0}
+.weapon-charge-gun+.weapon-charge-gun{border-top:1px solid #42627c;padding-top:8px}
+.weapon-charge-gun h4,.weapon-charge-gun p,.weapon-charge-status p{margin:0}
+.weapon-charge-history{font-size:.85em;color:#b9cee0;overflow-wrap:anywhere}
+.weapon-charge-progress{display:block;width:100%;height:12px;accent-color:#58b88b}
+.weapon-charge-options{display:grid;gap:4px}
+.weapon-charge-option{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:5px 0;border-top:1px solid #304a63;font-size:.9em}
+.weapon-charge-option strong{overflow-wrap:anywhere}
+.weapon-charge-ready{color:#8be2b1}
+.weapon-charge-unavailable{color:#c2cbd5}

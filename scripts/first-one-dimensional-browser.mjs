@@ -18,7 +18,14 @@ try{
  const created=a.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');await a.getByLabel('Battle Name').fill(title);await a.getByRole('button',{name:'Create Private Fleet Battle'}).click();const game=(await (await created).json()).id,path='/games/'+game;
  const invitation=await api(a,path+'/invite','POST',{});await b.getByLabel('Invitation Code').fill(invitation.token);await b.getByRole('button',{name:'Join Battle'}).click();await b.getByRole('button',{name:'Load Selected Battle'}).click();
  for(const [side,page] of [a,b].entries()){
-  await page.getByLabel('Dimensional Rules').waitFor();
+  await page.getByLabel('Fleet Race').waitFor();
+  const rules=page.getByLabel('Dimensional Rules');
+  assert.equal(await rules.count(),0,'No dimensional options before eligible hulls are added');
+  await page.getByLabel('Fleet Race').selectOption('vorlon');
+  await page.getByLabel('Fleet Ship List').selectOption('vorlon-battle-destroyer-v2-2e-sf');
+  assert.equal(await rules.count(),0,'Browsing an eligible hull must not reveal dimensional options');
+  await page.getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
+  await rules.waitFor();
   const before=await api(page,path),user=await api(page,'/me');
   const entries=[0,1].map(i=>({ownerId:user.id,catalogId:'vorlon-battle-destroyer-v2-2e-sf',q:side?8+i:5+i,r:10,facing:side?4:1,speed:0,fighterFlights:{}}));
   await api(page,path+'/private-fleet','POST',{expectedRevision:before.game.revision,entries,dimensionalMode:'simultaneous',reserveIndices:[1]},201);

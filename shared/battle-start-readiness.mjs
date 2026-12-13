@@ -1,8 +1,9 @@
+import {validParticipantCount} from './opponent-behaviour.mjs';
 // Start button admission feedback. Server validation remains authoritative.
 export function battleStartBlockers({busy=false,dirty=false,error='',planetError='',ships=[],members=[],privateMode=false,readiness=[],cssProgramming=[]}={}){
  const reasons=[];
  if(busy)reasons.push('A battle request is being processed.');
- if(members.length!==2)reasons.push('Waiting for a second player to join the battle.');
+ if(!validParticipantCount(members)||privateMode&&members.length!==2)reasons.push('Waiting for a second player to join the battle.');
  if(!ships.length)reasons.push('Select ships and save your fleet before starting.');
  if(dirty)reasons.push('Save your fleet and deployment changes before starting.');
  if(error)reasons.push(error);

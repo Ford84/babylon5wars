@@ -3260,6 +3260,54 @@
         "schematic": "9cc27c1586993887a00ccfa14d337cb7168fa00f204c0bfd83740c0a3e332e8c"
       }
     },
+    "centauri-daverous-v2-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-daverous-v2-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+      "sourceReview": "Compared original WCR Version 2: 2E/WCR p1 (41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5) with ship record, source vector groups, numbered weapon mounts and shaded arc paths, hit charts, ratings, armour, and reconstructed live and outlined SVG. All 512 physical damage cells checked against both 1224 × 1584 browser renders, three sample points on every edge; no missing edge samples. Actual bundled custom fonts confirmed by Chromium platform font inspection; both versions visually reviewed. Source stationary movement N/A represented by non-operative schema values. Compendium PDF pp115–117 and Kitchen Sink §9.4 pp159–161: 25 ten-point megaboxes, five reactors, two six-point sensor arrays, four cargo holds, 12 light fighters and four shuttles, five damage sections.",
+      "recordSha256": "6b6271203df01cd5bc5fe9d214f9dd823375e60a55f3be7c07fb6025d4e841c3",
+      "assets": {
+        "schematic": "3c5cd87c6985e566114032fb8fd0d06ef95fa55280072ef1a6ed9e73b1bbf8b7",
+        "editable": "68d0cdd3ec8de6e468b01a7504452d6189f522c668f61e75847fc55d25b4b0aa"
+      }
+    },
+    "centauri-legion-a-v2-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-legion-a-v2-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+      "sourceReview": "Compared original WCR Version 2: 2E/WCR p1 (f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73) with ship record, source vector groups, numbered weapon mounts and shaded arc paths, hit charts, ratings, armour, and reconstructed live and outlined SVG. All 54 physical damage cells checked against both 1224 × 1584 browser renders, three sample points on every edge; no missing edge samples. Actual bundled custom fonts confirmed by Chromium platform font inspection; both versions visually reviewed. Source stationary movement N/A represented by non-operative schema values. Compendium PDF p127 and Kitchen Sink §9.8 pp171–172: no C&C printed, use unmanned satellite rules; source sheet contains two copies of each variant, represented by independent single-unit A and B records. Individual artwork crops the corresponding diagram, translates its exact damage rectangles, removes the unused weapon card and replaces title and points for the selected unit. No forced group size inferred.",
+      "recordSha256": "f66c48ac5bd061e733d6aa6a02c729904017aaeefa52aee2e4175f862a87163d",
+      "assets": {
+        "schematic": "9da8649d3a26faa7d2393fd08f5bd15a03f96dea49bf149dd485938e6865e766",
+        "editable": "0093ead7346b86ffee3928cfc021d87b77ea50089adba9e72339a885f8124594"
+      }
+    },
+    "centauri-legion-b-v2-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-legion-b-v2-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+      "sourceReview": "Compared original WCR Version 2: 2E/WCR p1 (f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73) with ship record, source vector groups, numbered weapon mounts and shaded arc paths, hit charts, ratings, armour, and reconstructed live and outlined SVG. All 52 physical damage cells checked against both 1224 × 1584 browser renders, three sample points on every edge; no missing edge samples. Actual bundled custom fonts confirmed by Chromium platform font inspection; both versions visually reviewed. Source stationary movement N/A represented by non-operative schema values. Compendium PDF p127 and Kitchen Sink §9.8 pp171–172: no C&C printed, use unmanned satellite rules; source sheet contains two copies of each variant, represented by independent single-unit A and B records. Individual artwork crops the corresponding diagram, translates its exact damage rectangles, removes the unused weapon card and replaces title and points for the selected unit. No forced group size inferred.",
+      "recordSha256": "b9ad579acc326dd9f81e738312c40066d67778ba850a0c2864f2638948109fcd",
+      "assets": {
+        "schematic": "2bc72c9a6b00359e8cbfc37fa746322dfb6e8f5865ab7a64f642df3951714834",
+        "editable": "959563a75bdd96f7854a7988156495824eeeaac7095b90a960d03c4b4f0b40c8"
+      }
+    },
+    "centauri-worthus-v2-2e-wcr": {
+      "approvalMode": "source-reviewed",
+      "hullId": "centauri-worthus-v2-2e-wcr",
+      "dataRevision": 1,
+      "sourceSha256": "052dabfa284e97a0bb05dd2223101162da8f09fe8175e5a037ac90534c4f060c",
+      "sourceReview": "Second comparison of exact original Worthus WCR Version 2: 2E/WCR p1 with printed year 2001, 2000 CP, 600 ramming, defence 21, five physical reactor sections, 34 ten-point megaboxes, two sensor 8 arrays (4 power each), two C&C, four cargo 25 tracks (transfer 3), four 6-fighter bays and four ordinary shuttles. All 28 numbered mount associations and printed arcs/cards, armour and hit charts checked against original vectors and source note. Each angled system belongs to both adjacent sections and is lost only if both are lost. All 786 physical hull/shuttle cells including 72 rotated polygons aligned in both 1224x1584 Chromium artwork renders (9432 edge samples each; zero missing), five actual custom faces confirmed and both renders visually inspected. Compendium PDF pp115–117 and Kitchen Sink §9.4: stationary, pooled and isolated reactors, weighted structure. Implementation convention, not printed source: symmetric zero-surplus normal load yields 13 power per side and 26 primary; a shared consumer may receive its integer demand from either adjoining live reactor network without forwarding power across isolated boundaries, overkill follows selected facing chart. Candidate review only; convention disclosed before merge.",
+      "recordSha256": "ee9e629108e2fef13d2ec6effd3a2140211f3fae154117703c8840e19706f919",
+      "assets": {
+        "schematic": "cb573e6ae29b2f0d19d9160f4d97b6343f1e59c7b6c2c6b2d867e8f91e974b06",
+        "editable": "a875b9244c54c7872c97439477a799a2364413ccc499bdca4c6e5139101a1015"
+      }
+    },
     "centauri-privateer-cestus-v1-2e-v6": {
       "approvalMode": "source-reviewed",
       "hullId": "centauri-privateer-cestus-v1-2e-v6",

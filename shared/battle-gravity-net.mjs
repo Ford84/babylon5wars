@@ -1,3 +1,4 @@
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {stableStarbase} from './starbase-rules.mjs';
 import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
 // 2E Compendium p.93; Kitchen Sink §8.8.2 and Appendix A p.286.
@@ -59,7 +60,7 @@ export function createGravityNetBattle({units=defaultUnits,hull=hullOf,readiness
     if(!readiness({trial:trial(source),mountId:mount.id,turn:s.turn,gun:1,mode:'Special'}).ready)continue;
     const targets=all.filter(target=>{
      // Linked bodies require separate mass/link adjudication; do not split them.
-     if(!gravityNetEligible(source,target)||target.gravityNetTurn===s.turn||linked(s,target.id)||target.podAttachment)return false;
+     if(!npcAttackAllowed(s,owner,target.owner_id)||!gravityNetEligible(source,target)||target.gravityNetTurn===s.turn||linked(s,target.id)||target.podAttachment)return false;
      const a=arc({shooter:source,target,arc:mount.arc,sameHexPrevious:source.sameHexPrevious?.[target.id]});
      if(!a.allowed||!los({shooter:source,target,blockingHexes:obstacles(s),units:all}).clear)return false;
      const d=aspect(source,target);return !!(d.direction||d.choices?.length);

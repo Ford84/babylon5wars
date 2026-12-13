@@ -40,3 +40,13 @@ test('actual registered privateers initialise in a normal battle',()=>{
  const s=createBattle([row('a','p1',CESTUS_ID,5,10,1),row('b','p2',DUX_ID,8,10,4)],[{user_id:'p1'},{user_id:'p2'}],'standard');
  assert.equal(s.ships.length,2);for(const x of s.ships){const t=x.private_state.trial;assert.equal(Object.keys(t.condition.damage.tracks).length,hullProfile(t.libraryId).scs.systems.length);}
 });
+
+test('Phase 9F and merged Phase 9G coexist in the canonical catalogue with valid activation fingerprints',async()=>{
+ const ids=[CESTUS_ID,DUX_ID,'centauri-daverous-v2-2e-wcr','centauri-legion-a-v2-2e-wcr','centauri-legion-b-v2-2e-wcr','centauri-worthus-v2-2e-wcr'];
+ for(const id of ids){
+  const entries=IMPORTED_SHIP_SOURCES.filter(s=>s.id===id);
+  assert.equal(entries.length,1,id+' must have exactly one canonical record');
+  const h=getBuiltinShip(id);assert.ok(h?.selectable&&h.automaticCombatReady,id+' must remain playable');
+  assert.deepEqual(await verifyActivation(entries[0]),[],id+' must retain its original activation fingerprints');
+ }
+});

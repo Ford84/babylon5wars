@@ -1,3 +1,4 @@
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {shuttleEffectiveThrust} from './breaching-pod-catalog.mjs';
 import {thresholdExplanation,boardingExplanation,boardingModifierParts} from './roll-presentation.mjs';
 import {isBreachingPod,podSection,podSectionLimit} from './breaching-pod-rules.mjs';
@@ -19,7 +20,7 @@ const security=b=>officerModifiers(h(b),officerState(t(b),h(b))).boardingShift;
 export const attachedPod=x=>isBreachingPod(x)&&x.status==='deployed'&&!!x.podAttachment;
 export function podOptions(s,ownerId){
  if(!s.operations||s.mapEnvironment==='hyperspace')return [];
- return (s.shuttles??[]).filter(p=>isBreachingPod(p)&&p.owner_id===ownerId&&p.marineLoaded&&!p.podAttachment&&p.attachAttemptTurn!==s.turn&&p.movement?.turn===s.turn&&p.movement.remaining===0&&!(s.tractorLinks??[]).some(l=>l.targetId===p.id)).flatMap(p=>s.ships.filter(b=>b.owner_id!==ownerId&&live(s,b)).flatMap(b=>{
+ return (s.shuttles??[]).filter(p=>isBreachingPod(p)&&p.owner_id===ownerId&&p.marineLoaded&&!p.podAttachment&&p.attachAttemptTurn!==s.turn&&p.movement?.turn===s.turn&&p.movement.remaining===0&&!(s.tractorLinks??[]).some(l=>l.targetId===p.id)).flatMap(p=>s.ships.filter(b=>b.owner_id!==ownerId&&npcAttackAllowed(s,ownerId,b.owner_id)&&live(s,b)).flatMap(b=>{
   const side=sideFor(p,b),relative=mod6(p.facing+3-b.facing),section=podSection(h(b),side,relative),sys=sectionSystem(b,section);if(!section||!sys)return [];
   if((s.grappleLinks??[]).some(l=>l.targetId===b.id&&l.section===section))return [];
   const count=(s.shuttles??[]).filter(x=>attachedPod(x)&&x.podAttachment.targetId===b.id&&x.podAttachment.section===section).length;

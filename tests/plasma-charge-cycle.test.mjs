@@ -15,3 +15,30 @@ test('plasma reactivation starts the charge cycle again instead of restoring an 
  const t=trial();t.weaponReadiness.plasma_forward[1]={lastFiredTurn:5,lastActivatedTurn:6};
  assert.deepEqual(strengths(t,6),[1]);assert.deepEqual(strengths(t,7),[1,2]);assert.deepEqual(strengths(t,8),[1,2,3]);
 });
+
+import plasma from '../shared/weapons/plasma-accelerator.mjs';
+import {weaponChargeOverview} from '../shared/weapon-rate-of-fire.mjs';
+import {chargeDisplay} from '../src/weapon-charge-display.mjs';
+function display(t,turn,powered=true){
+ const history=t.weaponReadiness.plasma_forward[1];
+ return chargeDisplay(weaponChargeOverview(plasma,history,turn,{powered}),o=>weaponReadiness({trial:t,turn,mountId:'plasma_forward',chargeTurns:o.turns}));
+}
+test('visible charge forecast starts fully armed and tracks each available damage option',()=>{
+ const t=trial();
+ let d=display(t,1);assert.equal(d.charged,3);assert.equal(d.maximum,3);assert.deepEqual(d.rows.map(o=>o.status),['Ready','Ready','Ready']);
+ t.weaponReadiness.plasma_forward[1].lastFiredTurn=1;
+ d=display(t,2);assert.equal(d.charged,1);assert.deepEqual(d.rows.map(o=>o.status),['Ready','Turn 3','Turn 4']);
+ assert.deepEqual(d.rows.map(o=>o.damage),['1D10 + 4 − 1 Per Hex','2D10 + 8 − 1 Per Hex','4D10 + 12 − 1 Per Hex']);
+ assert.deepEqual(display(t,3).rows.map(o=>o.status),['Ready','Ready','Turn 4']);
+ assert.equal(display(t,4).charged,3);
+ t.weaponReadiness.plasma_forward[1].lastFiredTurn=2;
+ assert.deepEqual(display(t,3).rows.map(o=>o.status),['Ready','Turn 4','Turn 5']);
+});
+test('offline and missing history never appear ready; fixed three-turn weapons show their next turn',()=>{
+ const t=trial();
+ assert.ok(display(t,1,false).rows.every(o=>!o.ready&&o.status==='Offline'));
+ delete t.weaponReadiness.plasma_forward[1];assert.ok(display(t,1).rows.every(o=>!o.ready&&o.status==='Arming History Unavailable'));
+ const weapon={name:'Fixed Weapon',modes:['Standard'],armingTurns:3,firingOptions:[{turns:3,damageDice:{count:2,sides:10,bonus:0}}]};
+ const d=chargeDisplay(weaponChargeOverview(weapon,{lastFiredTurn:1,lastActivatedTurn:-1},2),()=>({ready:false,reasons:['Weapon rearming']}));
+ assert.equal(d.charged,1);assert.equal(d.rows[0].status,'Turn 4');
+});

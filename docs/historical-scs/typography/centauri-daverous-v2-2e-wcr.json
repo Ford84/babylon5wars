@@ -1,0 +1,41 @@
+{
+  "sourceSha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+  "sourceReview": "Compared original WCR Version 2: 2E/WCR p1 (41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5) with ship record, source vector groups, numbered weapon mounts and shaded arc paths, hit charts, ratings, armour, and reconstructed live and outlined SVG. All 512 physical damage cells checked against both 1224 \u00d7 1584 browser renders, three sample points on every edge; no missing edge samples. Actual bundled custom fonts confirmed by Chromium platform font inspection; both versions visually reviewed. Source stationary movement N/A represented by non-operative schema values. Compendium PDF pp115\u2013117 and Kitchen Sink \u00a79.4 pp159\u2013161: 25 ten-point megaboxes, five reactors, two six-point sensor arrays, four cargo holds, 12 light fighters and four shuttles, five damage sections.",
+  "requiredFonts": [
+    {
+      "family": "Engravers Gothic BT",
+      "role": "printed source Engravers Gothic BT text",
+      "samples": [
+        "6"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "printed source City text",
+      "samples": [
+        "SECTION"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "printed source Badloc ICG text",
+      "samples": [
+        "Centauri Daverous Civilian Base"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "printed source Omni Black text",
+      "samples": [
+        "FORWARD"
+      ]
+    }
+  ],
+  "artwork": {
+    "liveSha256": "68d0cdd3ec8de6e468b01a7504452d6189f522c668f61e75847fc55d25b4b0aa",
+    "schematicSha256": "3c5cd87c6985e566114032fb8fd0d06ef95fa55280072ef1a6ed9e73b1bbf8b7"
+  },
+  "standaloneBrowserStatus": "passed-and-visually-reviewed",
+  "registeredGameBrowserStatus": "pending-consolidated-merge-gate",
+  "typographyVerified": true
+}

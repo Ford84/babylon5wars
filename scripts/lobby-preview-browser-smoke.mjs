@@ -1,3 +1,4 @@
+import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
@@ -16,7 +17,7 @@ try{
  assert.equal(await heading('Battlefield Setup').count(),0);assert.equal(await rules.count(),0);
  await page.getByLabel('Battle Name').fill('Preview Test');
  assert.equal(await page.getByLabel('New Battle Map',{exact:true}).count(),0);
- await page.getByRole('button',{name:'Create Solo Test'}).click();
+ await createPassiveBrowserBattle(page);
  await heading('Battlefield Setup').waitFor();await rules.waitFor();
  await page.getByLabel('Map Size',{exact:true}).waitFor();
  assert.equal(await page.getByLabel('Map Size',{exact:true}).inputValue(),'standard-rect');
