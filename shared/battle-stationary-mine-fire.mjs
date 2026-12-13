@@ -13,6 +13,7 @@ import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
 import {guardianAllowsRole} from './guardian-array.mjs';
 import {offensiveMisfire} from './unreliable-systems.mjs';
+import {commitAdvancedFire} from './advanced-fire-resolution.mjs';
 import {chaffPenalty} from './ship-missile-technology.mjs';
 import {shipDamageDice} from './ship-damage-dice.mjs';
 import {rollVorchanDamage} from './vorchan-damage.mjs';
@@ -103,6 +104,7 @@ export function resolveStationaryMineFire(s,die,units=s.ships){
   const next=hit?mineDamage(mine,damage):mine;
   Object.assign(mine,next);
   t.weaponReadiness[order.mountId][order.gun].lastFiredTurn=s.turn;
+  commitAdvancedFire(t,{weapon,mountId:order.mountId,mode:'Standard',targetId:'mine:'+mine.id,hit,misfired:misfire.misfired});
   s.journal.push({turn:s.turn,phase:s.phase,type:'stationary_mine_fire',shipId:ship.id,mineId:mine.id,mountId:order.mountId,gun:order.gun,roll,hit,damage,damageDice,destroyed:mine.destroyed,...(misfire.roll!==null?{misfireRoll:misfire.roll}:{}),visibleTo:[ship.owner_id,mine.side]});
  }
  s.mineShotsResolvedTurn=s.turn;
