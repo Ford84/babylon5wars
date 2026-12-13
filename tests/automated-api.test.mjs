@@ -46,7 +46,7 @@ async function fixture({solo=false,start=true,autoReview=true,autoOperations=tru
  }
  for(const bot of additionalAI){const d=(await call('/games/'+gameId)).body;const result=await call('/games/'+gameId+'/ai-player','p1','POST',{expectedRevision:d.game.revision,...bot});assert.equal(result.status,201,JSON.stringify(result));}
  let detail=(await call('/games/'+gameId)).body;revision=detail.game.revision;
- const assigned=detail.members.length>2?await call('/games/'+gameId+'/fleet-setup','p1','POST',{expectedRevision:revision,deploymentMode:'free',entries:twoShipTestFleet(detail.members,detail.game.map_preset,'free')}):await call('/games/'+gameId+'/trial-vorchan','p1','POST',{expectedRevision:revision,shipCatalogId:'centauri-vorchan-v3-2e-sf',positions:[{q:3,r:10,facing:0},{q:6,r:7,facing:3}]});assert.equal(assigned.status,201,JSON.stringify(assigned));
+ const assigned=detail.members.length>2?await call('/games/'+gameId+'/fleet-setup','p1','POST',{expectedRevision:revision,deploymentMode:'free',entries:twoShipTestFleet(detail.members,detail.game.map_preset,'free').map(x=>({...x,catalogId:'centauri-vorchan-v3-2e-sf'}))}):await call('/games/'+gameId+'/trial-vorchan','p1','POST',{expectedRevision:revision,shipCatalogId:'centauri-vorchan-v3-2e-sf',positions:[{q:3,r:10,facing:0},{q:6,r:7,facing:3}]});assert.equal(assigned.status,201,JSON.stringify(assigned));
  detail=(await call('/games/'+gameId)).body;
  if(start){const started=await call('/games/'+gameId+'/start','p1','POST',{expectedRevision:detail.game.revision});assert.equal(started.status,200,JSON.stringify(started));}
  async function get(who='p1'){return (await call('/games/'+gameId,who)).body;}
