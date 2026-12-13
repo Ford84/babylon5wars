@@ -11,5 +11,5 @@ export function aiParticipantId(gameId,behaviour,nonce){if(!isOpponentBehaviour(
 export function aiParticipantPolicy(id,gameId,legacy){const prefix='passive:'+gameId+':';return id.startsWith(prefix)?opponentBehaviour(id.slice(prefix.length).split(':')[0]):opponentBehaviour(legacy);}
 export function aiParticipantName(name,id){return name+' ('+id+')';}
 export function visibleAiName(name,id,behaviour){const suffix=' ('+id+')';return name.endsWith(suffix)?name.slice(0,-suffix.length):OPPONENT_BEHAVIOURS[behaviour];}
-export function aiControllerPolicy(state,id){return state.aiPlayers?.[id]??(id===state.passivePlayerId?opponentBehaviour(state.opponentBehaviour):null);}
+export function aiControllerPolicy(state,id){return typeof id==='string'?(state.aiPlayers&&Object.hasOwn(state.aiPlayers,id)?state.aiPlayers[id]:id===state.passivePlayerId?opponentBehaviour(state.opponentBehaviour):null):null;}
 export function validParticipantCount(players){return players.length>=2&&players.length<=MAX_BATTLE_PARTICIPANTS&&new Set(players.map(p=>p.user_id)).size===players.length&& (players.length===2||players.filter(p=>p.role!=='passive').length<=MAX_HUMAN_PARTICIPANTS&&players.some(p=>p.role!=='passive'));}
