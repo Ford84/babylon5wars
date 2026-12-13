@@ -265,7 +265,8 @@ export function applyShadowRecoveryOverflow(state,amount,systemId,turn){
 // Internal captured-pilot fire ignores all armour and stops after the
 // supporting structure; no normal location roll or additional spill.
 export function applyCapturedHangarDamage(state,hangarId,structureId,damage){
- const h=hullProfile(state?.libraryId),systems=new Map(hullSystems(state.libraryId).map(x=>[x.id,{...x,boxes:systemDamageCapacity(h,x)}])),bay=systems.get(hangarId),structure=systems.get(structureId);
+ // Legacy Vorchan damage journals intentionally omit libraryId.
+ const libraryId=state?.libraryId??LIB.id,h=hullProfile(libraryId),systems=new Map(hullSystems(libraryId).map(x=>[x.id,{...x,boxes:systemDamageCapacity(h,x)}])),bay=systems.get(hangarId),structure=systems.get(structureId);
  if(!h||state.shipDestroyed||!int(damage)||bay?.kind!=='hangar'||structure?.kind!=='structure'||bay.section!==structure.section||!bay.verified||!structure.verified||state.tracks[hangarId]?.marked>=bay.boxes||h.shadowEquipment||isStarbase(h))throw new RangeError('Verified live ordinary hangar and supporting structure required');
  const next=structuredClone(state),trace=[];
  let remaining=damage;
