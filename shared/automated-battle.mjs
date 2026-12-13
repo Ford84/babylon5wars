@@ -1,3 +1,4 @@
+import {npcScenarioStatus,npcScenarioOutcome} from './battle-ai-scenario.mjs';
 import {refreshShadowTelepathy,shadowTelepathActors,applyShadowPsiInitiative,startShadowPsiMovement,finishShadowPsiMovement} from './shadow-special-battle.mjs';
 import {scenarioAutonomousOwners} from './shadow-autonomous-scenario.mjs';
 import {sampleEnergyCloud} from './shadow-energy-cloud.mjs';
@@ -99,6 +100,13 @@ export function requiredActors(s){
 }
 function markShip(s,ship){s.unitPhaseLocks??={};s.unitPhaseLocks[ship.id]=true;if(s.ships.filter(x=>x.owner_id===ship.owner_id&&live(x,s.turn)).every(x=>s.unitPhaseLocks[x.id]))s.locks[ship.owner_id]=true;}
 function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+phase;record(s,'phase_advanced',{to:phase});}
+function updateNpcProgress(s,completedTurn=s.turn-1){
+ const cfg=s.scenario?.npcScenario;if(!cfg||s.status!=='active')return;
+ const units=s.ships.map(u=>({id:u.id,owner_id:u.owner_id,q:u.q,r:u.r,withdrawn:u.withdrawn,destroyed:effectiveCondition(trial(u),s.turn).shipDestroyed}));
+ const status=npcScenarioStatus(cfg,units,completedTurn,s.npcObjectiveStatus??[]);
+ s.npcObjectiveStatus=status.objectives;
+ for(const change of status.changes)record(s,'npc_objective_resolved',change);
+}
 function checkVictory(s,die=rollDie){
  if(s.shadowTelepaths)refreshShadowTelepathy(s);
  reconcileShadowBombs(s);
@@ -125,6 +133,14 @@ function checkVictory(s,die=rollDie){
  // The separate coordinator owns global victory and absence checks.
  if(s.dimensionalBoard===true&&alive.length>0)return false;
  const survivingOwners=[...new Set([...alive.map(x=>x.owner_id),...scenarioAutonomousOwners(s)])];
+ if(s.scenario?.npcScenario){
+  updateNpcProgress(s);
+  const cfg=s.scenario.npcScenario;
+  s.npcInitialOwners??=[...new Set(s.ships.map(x=>x.owner_id))];
+  const outcome=npcScenarioOutcome(cfg,s.npcInitialOwners,survivingOwners,s.npcObjectiveStatus??[],s.npcCompletedTurn??s.turn-1);
+  if(outcome){s.status='finished';s.npcOutcome=outcome;s.winner=outcome.winners.length===1?outcome.winners[0]:null;record(s,'battle_finished',{winner:s.winner,...outcome});return true;}
+  return false;
+ }
  if(survivingOwners.length<2){s.status='finished';s.winner=survivingOwners[0]??null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
 function startMovement(s,die=rollDie){if(s.shadowTelepaths){refreshShadowTelepathy(s);startShadowPsiMovement(s);}refreshShadowFighterControl(s);return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
@@ -269,7 +285,7 @@ function completeTurn(s,die=rollDie){
  resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);s.shadowFighterDischargePreparedTurn=s.turn;
  }
  if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
- finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
+ finishShadowFighterTurn(s);finishShadowPhases(s);if(s.scenario?.npcScenario){s.npcCompletedTurn=s.turn;updateNpcProgress(s,s.turn);}if(checkVictory(s,die))return;
  if(s.shadowTelepaths)for(const ship of s.ships)delete trial(ship).shadowTelepathControl;
  s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
@@ -323,7 +339,7 @@ export function releaseDimensionalLocalClosure(state,die=rollDie){
  const s=structuredClone(state);s.journal=[];delete s.dimensionalClosureReady;settleAutomaticActions(s,die);return s;
 }
 function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory:s=>checkVictory(s,die),startMovement,completeTurn:s=>completeTurn(s,die),attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat});}
-function executeCommand(state,playerId,command,die=rollDie){return executeWithDice(state,playerId,command,die,(base,actor,action,port)=>refreshBattleChameleons(dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resolveTier}),effectiveCondition));}
+function executeCommand(state,playerId,command,die=rollDie){const result=executeWithDice(state,playerId,command,die,(base,actor,action,port)=>refreshBattleChameleons(dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resolveTier}),effectiveCondition));if(!result.diceRequest)updateNpcProgress(result);return result;}
 // The passive opponent uses the same validated commands and rules as a player.
 // Only server-authored controller identities are permitted.
 export function completePassiveActions(state,die=rollDie){return runPassiveActions(state,die,{requiredActors,ccewEligible,attackShips,executeCommand});}
