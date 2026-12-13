@@ -6,7 +6,8 @@ import {gameBoard,storedBoard} from './game-access.mjs';
 import {isMapPreset} from '../shared/battle-setup.mjs';
 import {isVorchanModelId} from '../shared/vorchan-models.mjs';
 import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
-import {battlefieldType,battlefieldSettings,isGlobalStorm} from '../shared/terrain-editor.mjs';
+import {blackHoleField,storedMapArtwork,BLACK_HOLE_MAP} from '../shared/black-hole-battlefield.mjs';
+import {battlefieldType,battlefieldSettings,isGeneratedTerrain} from '../shared/terrain-editor.mjs';
 import {MAP_PRESETS,boardContains} from '../shared/battle-setup.mjs';
 // Called only with an authenticated user.
 export async function lobbyRoute({req,db,path,user}){
@@ -62,11 +63,12 @@ export async function gameLobbyRoute({req,db,gameId,game,route,user}){
   const b=await readBody(req),mapPreset=b.mapPreset??game.map_preset,modelId=b.modelId??game.model_id;
   if(b.expectedRevision!==game.revision)return fail('Battle changed; refresh and try again',409);
   if(!isMapPreset(mapPreset)||!isVorchanModelId(modelId))return fail('Invalid battlefield setup choice');
-  const explicitType=Object.hasOwn(b,'battlefieldType'),resizeStorm=!explicitType&&mapPreset!==game.map_preset&&game.terrain_hazards?.some(h=>isGlobalStorm(h)||h.type==='planet');
+  const explicitType=Object.hasOwn(b,'battlefieldType'),resizeStorm=!explicitType&&mapPreset!==game.map_preset&&game.terrain_hazards?.some(h=>isGeneratedTerrain(h)||h.type==='planet');
   if(explicitType||resizeStorm){
-   let settings;try{settings=battlefieldSettings(explicitType?b.battlefieldType:battlefieldType(game),mapPreset,explicitType?(b.terrainHazards??(game.terrain_hazards??[]).filter(h=>!isGlobalStorm(h))):(game.terrain_hazards??[]).filter(h=>!isGlobalStorm(h)));validateScenarioHazards(settings.terrainHazards,{mapPreset,environment:settings.mapEnvironment,terrainType:settings.terrainType,mode:game.mode,privateFleets:game.private_fleets===1});}catch(e){return fail(e.message);}
+   const type=explicitType?b.battlefieldType:battlefieldType(game),blackHoleStrength=b.blackHoleStrength??blackHoleField(game.terrain_hazards)?.strength??1;
+   let settings;try{settings=battlefieldSettings(type,mapPreset,explicitType?(b.terrainHazards??(game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h))):(game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h)),{blackHoleStrength});validateScenarioHazards(settings.terrainHazards,{mapPreset,environment:type===BLACK_HOLE_MAP?type:settings.mapEnvironment,terrainType:settings.terrainType,mode:game.mode,privateFleets:game.private_fleets===1});}catch(e){return fail(e.message);}
    const board=storedBoard(mapPreset);
-   const updated=await db.prepare("UPDATE games SET map_preset=?,map_shape=?,model_id=?,map_environment=?,map_artwork=?,terrain_type=?,terrain_hazards_json=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(board.size,board.shape,modelId,settings.mapEnvironment,explicitType?b.battlefieldType:(game.map_artwork??game.map_environment??settings.mapEnvironment),settings.terrainType,JSON.stringify(settings.terrainHazards),gameId,game.revision).run();
+   const updated=await db.prepare("UPDATE games SET map_preset=?,map_shape=?,model_id=?,map_environment=?,map_artwork=?,terrain_type=?,terrain_hazards_json=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(board.size,board.shape,modelId,settings.mapEnvironment,storedMapArtwork(explicitType?type:(game.map_artwork??game.map_environment??settings.mapEnvironment)),settings.terrainType,JSON.stringify(settings.terrainHazards),gameId,game.revision).run();
    if(updated.meta.changes!==1)return fail('Battle changed; refresh and try again',409);
    return json({updated:true,mapPreset,modelId,...settings});
   }

@@ -50,5 +50,6 @@ test('actual movement crossing stops queued movement when destroyed; Primary dam
 test('scenario admission rejects unreviewed combinations and publishes centre',()=>{
  assert.throws(()=>createBattle(rows(),players,'standard',{mapEnvironment:'normal-space',scenario:{hyperspaceWhirlpool:w}}));
  assert.throws(()=>createBattle(rows(),players,'standard',{mapEnvironment:'hyperspace',operations:true,scenario:{hyperspaceWhirlpool:w}}));
- assert.deepEqual(battleView(state(),'p1').hyperspaceWhirlpool,w);
+ const view=battleView(state(),'p1');assert.deepEqual(view.hyperspaceWhirlpool,w);
+ const [visual]=view.hyperspaceObjects;assert.equal(visual.hyperspaceKind,'whirlpool');assert.equal(visual.clockwise,w.clockwise);assert.deepEqual(visual.centre,w.centre);assert.deepEqual(visual.hexes,[w.centre]);
 });
