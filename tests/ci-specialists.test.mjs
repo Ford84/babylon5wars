@@ -96,3 +96,7 @@ test('planet runtime and high asset changes select the focused browser group',()
 test('tactical craft instancing and its acceptance select the existing tactical browser group',()=>{
  for(const path of ['src/Map3D.jsx','src/map-unit-scene.mjs','tests/map-unit-scene.test.mjs','scripts/small-craft-tactical-browser.mjs','tests/fixtures/small-craft-tactical.jsx','scripts/tactical-lod-browser.mjs','tests/fixtures/tactical-lod.jsx'])assert.ok(specialistPlan([path]).groups.includes('tactical'),path);
 });
+
+test('integrated rendering benchmark runs through the existing tactical gate',()=>{
+ for(const path of ['scripts/gpu-optimisation-benchmark.mjs','tests/fixtures/gpu-optimisation-benchmark.jsx','tests/fixtures/gpu-optimisation-benchmark.html'])assert.ok(specialistPlan([path]).groups.includes('tactical'),path);
+});

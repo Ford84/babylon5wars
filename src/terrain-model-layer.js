@@ -199,7 +199,7 @@ export function createPlanetAnimation(source,content,periodSeconds){
  mixer.update(0);
  return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),seek:seconds=>mixer.setTime(seconds%periodSeconds),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
-export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now()}){
+export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),texturedMeteorOverflow=true}){
  const root=new THREE.Group();scene.add(root);
  let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true,whirlpoolObject=null,whirlpoolBoundariesVisible=true;
  const boundsByAnimation=new WeakMap(),activeAnimations=new Set();let view=null,refreshCelestialLOD=()=>{};
@@ -416,7 +416,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
    addAnimation({update(dt){elapsed=(elapsed+dt)%swarm.periodSeconds;swarm.update(dt);},dispose(){swarm.dispose();}});
    schedule();
    load(METEOR_SWARM_LIBRARY,source=>{
-    const replacement=createMeteorSwarmObject({source,tracks:meteor.tracks,texturedOverflow:true});
+    const replacement=createMeteorSwarmObject({source,tracks:meteor.tracks,texturedOverflow:texturedMeteorOverflow});
     if(!replacement.detailCount){replacement.dispose();throw Error('Missing meteor rock scenes');}
     replacement.update(elapsed);root.add(replacement.root);swarm.dispose();swarm=replacement;
     host.dataset.terrainMeteorDetailed=String(swarm.detailCount);host.dataset.terrainMeteorOriginalDetailed=String(swarm.originalDetailCount);host.dataset.terrainMeteorLightTextured=String(swarm.lightTexturedCount);host.dataset.terrainMeteorProxy=String(swarm.proxyCount);host.dataset.terrainMeteorLoaded='1';
@@ -448,7 +448,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
     const animation={update(dt){elapsed=(elapsed+dt)%swarm.periodSeconds;swarm.update(dt);},dispose(){swarm.dispose();parent.removeFromParent();}};
     addAnimation(animation,visualBounds(group.tracks),parent,true);
     return {tracks:group.tracks,prepare(source,limit){
-     const replacement=createMeteorSwarmObject({source,tracks:group.tracks,detailLimit:limit,texturedOverflow:true});
+     const replacement=createMeteorSwarmObject({source,tracks:group.tracks,detailLimit:limit,texturedOverflow:texturedMeteorOverflow});
      replacement.update(elapsed);return replacement;
     },replace(replacement){parent.add(replacement.root);swarm.dispose();swarm=replacement;}};
    });
