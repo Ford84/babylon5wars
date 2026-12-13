@@ -26,6 +26,17 @@ try{
  assert.equal(pair.error,0);assert.equal(pair.mask,1);
  for(const sample of pair.samples){assert.deepEqual(sample.both.ice,sample.iceOnly,'Theia lighting and colour independent of Earth pass');assert.ok(Math.max(...sample.both.ice.slice(0,3))>40,'Theia visible even on reverse orbit');assert.equal(sample.both.ice[3],255);}
  assert.ok(Math.max(...pair.samples[0].both.earth.slice(0,3))>40,'Earth remains visible with both profiles');
+ stage='controlled Earth calibration comparison';
+ const calibration=await page.evaluate(()=>window.compareEarthCalibration());
+ for(const sample of calibration){
+  assert.equal(sample.glError,0,sample.name);assert.equal(sample.texture.cloud.width,2048);
+  for(const view of ['reference','tactical']){
+   const v=sample[view];assert.ok(v.p90>v.p10&&v.mean>1,sample.name+' '+view+' visible globe');
+   await writeFile(dir+'/calibration-'+sample.name+'-'+view+'.png',Buffer.from(v.image.split(',')[1],'base64'));delete v.image;
+  }
+ }
+ assert.ok(calibration[2].tactical.mean>calibration[1].tactical.mean,'key and specular lift the corrected tactical view before post-processing');
+ await writeFile(dir+'/earth-calibration.json',JSON.stringify(calibration,null,2));
  const quality=page.getByRole('combobox',{name:'Asset Verification Tier'}),planet=page.getByRole('combobox',{name:'Planet',exact:true});
  assert.equal(await quality.inputValue(),'high');
  for(const model of Object.values(PLANET_MODELS)){
@@ -56,6 +67,10 @@ try{
  for(const name of ['bump-8k.jpg','inner-alpha.png','outer-alpha.png'])assert.ok(requests.includes('/models/terrain/earth-materials/'+name),'Earth requests '+name);
  assert.equal((await data()).terrainPlanetFallbacks,'0');assert.equal((await data()).terrainModelsUnavailable,'0');
  assert.equal((await data()).earthFinalRender,'true');
+ const [earth8k]=JSON.parse((await data()).earthTextureDiagnostics);
+ assert.equal(earth8k.resolution,8);assert.equal(earth8k.cloud.width,8192);assert.equal(earth8k.cloud.height,4096);
+ assert.equal(earth8k.surface.width,8192);assert.ok(earth8k.cloud.anisotropy<=Math.max(1,earth8k.maxAnisotropy));
+ results.push({id:'earth-8k-decoded-textures',...earth8k});
  await page.screenshot({path:dir+'/earth-8k.png',timeout:120000});
  const [earthSpin]=JSON.parse((await data()).terrainPlanetAnimations);assert.equal(earthSpin.periodSeconds,3600);assert.ok(Math.abs(earthSpin.sourceDurationSeconds/earthSpin.timeScale-3600)<1e-6);
  results.push({id:'planet-continental',quality:'ultra',assetUrl:surface,atmosphereUrl:atmosphere,...earthSpin});
@@ -66,7 +81,12 @@ try{
    stage=id+' '+q;await quality.selectOption(q);const expected=planetModelChoices(PLANET_MODELS[id],q)[0];
    await page.waitForFunction(expected=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===expected);},expected.url,{timeout:120000});
    const state=await data();assert.equal(state.terrainPlanetFallbacks,'0');assert.equal(state.earthFinalRender,String(id==='planet-continental'));assert.equal(state.theiaFinalRender,String(id==='planet-frozen'));assert.ok(requests.includes(expected.url));
-   if(id==='planet-continental')assert.ok(requests.includes('/models/terrain/earth-materials/bump-'+expected.resolution+'k.jpg'),'Earth tier requests its bump texture');
+   if(id==='planet-continental'){
+    assert.ok(requests.includes('/models/terrain/earth-materials/bump-'+expected.resolution+'k.jpg'),'Earth tier requests its bump texture');
+    const [d]=JSON.parse(state.earthTextureDiagnostics);assert.equal(d.resolution,expected.resolution);
+    assert.equal(d.cloud.width,expected.resolution*1024);assert.equal(d.cloud.height,expected.resolution*512);
+    assert.equal(d.surface.width,expected.resolution*1024);results.push({id:'earth-decoded-textures',...d});
+   }
    await page.screenshot({path:dir+'/'+id+'-'+q+'.png',timeout:120000});
   }
  }

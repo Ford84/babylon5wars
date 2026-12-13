@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createTerrainModelLayer,centreModel,createPlanetAnimation,asteroidFieldDensity,asteroidFieldInstances,individualAsteroidInstances} from '../src/terrain-model-layer.js';
-import {EARTH_RENDER_PROFILE,EARTH_RENDER_LAYER,THEIA_RENDER_PROFILE,THEIA_RENDER_LAYER,correctEarthAtmosphere} from '../src/earth-render-profile.js';
+import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_RENDER_LAYER,THEIA_RENDER_PROFILE,THEIA_RENDER_LAYER,correctEarthAtmosphere} from '../src/earth-render-profile.js';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
 import {newTerrainZone} from '../shared/terrain-editor.mjs';
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
@@ -32,13 +32,13 @@ function earthFixtureAsset(source,model){
  if(!atmospherePart){const tag=new THREE.Group();tag.name='Object_4';const parent=mesh.parent;parent.add(tag);tag.add(mesh);}
  return root;
 }
-function fixture(acquire,graphics=null,{initialTime=0}={}){
+function fixture(acquire,graphics=null,{initialTime=0,maxTextureSize=Infinity,maxAnisotropy=1}={}){
  const acquireFixture=model=>{
   const lease=acquire(model);
   return model.url.includes('/earth_')&&model.url.endsWith('.glb')?{ready:lease.ready.then(s=>earthFixtureAsset(s,model)),release:()=>lease.release()}:lease;
  };
  const scene=new THREE.Scene(),host={dataset:{}},frames=new Map();let sequence=0,renders=0,now=initialTime,shown=true;
- const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire:acquireFixture,earthTextureLoader:{async loadAsync(){return new THREE.Texture();}},graphics,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
+ const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire:acquireFixture,earthTextureLoader:{async loadAsync(){return new THREE.Texture();}},graphics,maxTextureSize,maxAnisotropy,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
  return {scene,host,frames,layer,show(value){shown=value;},step(time){now=time;const tasks=[...frames.values()];frames.clear();for(const task of tasks)task(time);},renders:()=>renders};
 }
 test('planet clones animate independently; centring wrapper does not overwrite animated content transforms',()=>{
@@ -171,10 +171,10 @@ test('all Earth and Theia tiers use the appropriate isolated profile without mut
  f.layer.update([{...planet,modelId:'planet-lava'}],'ultra');await settle();assert.equal(f.scene.getObjectByName('planet').layers.mask,1);
  assert.equal(THEIA_RENDER_PROFILE.exposure,2);assert.equal(THEIA_RENDER_PROFILE.sunlight,6.9742);
  assert.equal(EARTH_RENDER_PROFILE.exposure,0.9757449757449758);
- assert.equal(EARTH_RENDER_PROFILE.saturation,2);
- assert.equal(EARTH_RENDER_PROFILE.bloom,1.109);
+ assert.equal(EARTH_STAGE3_RENDER_PROFILE.saturation,2);assert.equal(EARTH_RENDER_PROFILE.saturation,1.55);
+ assert.equal(EARTH_STAGE3_RENDER_PROFILE.bloom,1.109);assert.equal(EARTH_RENDER_PROFILE.bloom,.45);
  assert.equal(EARTH_RENDER_PROFILE.sharpen,0.8876556069903263);
- assert.equal(EARTH_RENDER_PROFILE.sunlight,1);
+ assert.equal(EARTH_STAGE3_RENDER_PROFILE.sunlight,1);assert.equal(EARTH_RENDER_PROFILE.sunlight,2);
  assert.equal(EARTH_RENDER_PROFILE.environmentEnabled,false);
  f.layer.dispose();
 });
@@ -797,4 +797,16 @@ test('individual asteroids retain every placement, use shared variant geometry, 
  const missing=new THREE.Group(),bad=fixture(()=>({ready:Promise.resolve(missing),release(){}}));bad.layer.update(rocks);await settle();assert.equal(bad.host.dataset.terrainModelsUnavailable,'1');assert.equal(bad.host.dataset.terrainIndividualAsteroidsLoaded,'0');assert.equal(bad.scene.children[0].children[0].children[0].count,3);bad.layer.dispose();
  const low=fixture(()=>{throw Error('performance must not load asteroid asset');},{density:.25,detailed:false,loads:1,fps:15,animateAt:100});low.layer.update(rocks);await settle();assert.equal(low.scene.children[0].children[0].children[0].count,3);assert.equal(low.host.dataset.terrainModelsUnavailable,'0');low.layer.dispose();
  let resolve,release=0;const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){release++;}}));stale.layer.update(rocks);stale.layer.update([]);resolve(lib);await settle();assert.equal(stale.scene.children[0].children.length,0);assert.equal(release,1);stale.layer.dispose();
+});
+
+test('Earth skips unsupported 8K requests on a 4K-capable GPU and reports actual fallback',async()=>{
+ const urls=[],f=fixture(model=>{urls.push(model.url);return {ready:Promise.resolve(source()),release(){}};},null,{maxTextureSize:4096,maxAnisotropy:4});
+ try{
+  f.layer.update([newTerrainZone('planet',[],MAP_PRESETS.standard)],'ultra');await settle();
+  assert.deepEqual(urls,['/models/terrain/high/earth_4k.glb']);
+  assert.equal(f.host.dataset.terrain4KPlanetsLoaded,'1');assert.equal(f.host.dataset.terrainPlanetFallbacks,'1');
+  const [d]=JSON.parse(f.host.dataset.earthTextureDiagnostics);
+  assert.equal(d.requestedQuality,'ultra');assert.equal(d.loadedQuality,'4k');assert.equal(d.resolution,4);assert.equal(d.deviceMaxTextureSize,4096);assert.equal(d.fallback,true);
+  f.layer.update([]);assert.deepEqual(JSON.parse(f.host.dataset.earthTextureDiagnostics),[]);
+ }finally{f.layer.dispose();}
 });
