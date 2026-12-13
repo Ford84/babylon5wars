@@ -1,5 +1,5 @@
 import {meteorSwarmPlan} from '../shared/terrain-meteor-swarm.mjs';
-import {createMeteorSwarmObject,METEOR_SWARM_LIBRARY,LEGACY_METEOR_LIBRARY,METEOR_DETAIL_LIMIT,meteorDetailAllocations} from './meteor-swarm-object.js';
+import {createMeteorParticleSwarm,createMeteorSwarmObject,LEGACY_METEOR_LIBRARY,METEOR_DETAIL_LIMIT,meteorDetailAllocations} from './meteor-swarm-object.js';
 import * as THREE from 'three';
 import {visualSample,visualBatches,visualBounds,terrainAnimationActive} from './tactical-graphics.mjs';
 import {debrisModelPlan,DEBRIS_LIBRARY} from '../shared/terrain-debris.mjs';
@@ -276,7 +276,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   host.dataset.terrainDarkMatterHexes=String(dark.hexCount);host.dataset.terrainDarkMatterClusters=String(dark.clusterCount);host.dataset.terrainDarkMatterWisps=String(dark.wisps.length);host.dataset.terrainDarkMatterGrains=String(dark.grains.length);
   host.dataset.terrainAtmospherePlanets=String(plan.planets.filter(p=>p.atmosphereRadius).length);
   host.dataset.terrainDustHexes=String(dust.hexCount);host.dataset.terrainDustClusters=String(dust.clusterCount);host.dataset.terrainDustWisps=String(dust.wisps.length);host.dataset.terrainDustGrains=String(dust.grains.length);
-  host.dataset.terrainMeteorHexes=String(meteor.hexCount);host.dataset.terrainMeteorClusters=String(meteor.clusterCount);host.dataset.terrainMeteorRocks=String(meteor.tracks.length);host.dataset.terrainMeteorDetailed='0';host.dataset.terrainMeteorOriginalDetailed='0';host.dataset.terrainMeteorSharedTextured='0';host.dataset.terrainMeteorSourceScenes='[]';host.dataset.terrainMeteorBatches='0';host.dataset.terrainMeteorProxy=String(meteor.tracks.length);host.dataset.terrainMeteorLoaded='0';
+  host.dataset.terrainMeteorHexes=String(meteor.hexCount);host.dataset.terrainMeteorClusters=String(meteor.clusterCount);host.dataset.terrainMeteorRocks=String(meteor.tracks.length);host.dataset.terrainMeteorDetailed='0';host.dataset.terrainMeteorOriginalDetailed='0';host.dataset.terrainMeteorSharedTextured='0';host.dataset.terrainMeteorSourceScenes='[]';host.dataset.terrainMeteorBatches='0';host.dataset.terrainMeteorProxy='0';host.dataset.terrainMeteorLoaded='0';host.dataset.terrainMeteorParticles='0';host.dataset.terrainMeteorRenderer='none';
   host.dataset.terrainDebrisPieces=String(debris.length);host.dataset.terrainDebrisLoaded='0';
   const note=()=>{host.dataset.terrainAtmosphereEnvelopes=JSON.stringify([...atmospheres.values()]);host.dataset.terrainEarthProfileCount=String(earthCount);host.dataset.terrainTheiaProfileCount=String(theiaCount);host.dataset.terrain4KPlanetsLoaded=String(fourK);host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainTexturedAsteroidHexes=String(fieldHexes);host.dataset.terrainAsteroidInstances=String(fieldCount);host.dataset.terrainAsteroidBatches=String(fieldBatches);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainIndividualAsteroidsLoaded=String(individualCount);host.dataset.terrainIndividualAsteroidBatches=String(individualBatches);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.earthTextureDiagnostics=JSON.stringify([...earthDiagnostics.values()]);host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,asset])=>({id,...asset})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainUltraPlanetsLoaded=String(ultra);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(planetAnimations.size);render();};
   const attempt=async(model,apply)=>{
@@ -416,14 +416,15 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   if(rapids.tracks.length){const obj=createHyperspaceRapidsObject(rapids);root.add(obj.root);addAnimation(obj);}
   if(waveforms.segments.length){const obj=createHyperspaceWaveformObject(waveforms);root.add(obj.root);addAnimation(obj);}
   if(whirlpool.centre){whirlpoolObject=createHyperspaceWhirlpoolObject(whirlpool);whirlpoolObject.setBoundariesVisible(whirlpoolBoundariesVisible);root.add(whirlpoolObject.root);addAnimation(whirlpoolObject);}
-  if(meteor.tracks.length){
-   // One object and one shared asset lease for the entire board.
+  if(meteor.tracks.length&&legacyMeteorVariants){
+   host.dataset.terrainMeteorRenderer='legacy';host.dataset.terrainMeteorProxy=String(meteor.tracks.length);
+   // Diagnostic baseline: one object and one shared asset lease for the entire board.
    // Preserve the animated proxy on failure and the phase on asset swap.
    let swarm=createMeteorSwarmObject({tracks:meteor.tracks}),elapsed=0;
    root.add(swarm.root);
    addAnimation({update(dt){elapsed=(elapsed+dt)%swarm.periodSeconds;swarm.update(dt);},dispose(){swarm.dispose();}});
    schedule();
-   load(legacyMeteorVariants?LEGACY_METEOR_LIBRARY:METEOR_SWARM_LIBRARY,source=>{
+   load(LEGACY_METEOR_LIBRARY,source=>{
     const replacement=createMeteorSwarmObject({source,tracks:meteor.tracks,legacyVariants:legacyMeteorVariants});
     if(!replacement.detailCount){replacement.dispose();throw Error('Missing meteor rock scenes');}
     replacement.update(elapsed);root.add(replacement.root);swarm.dispose();swarm=replacement;
@@ -446,7 +447,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   if(rapids.tracks.length)addEffect(sampled(rapids,['tracks']),['tracks'],createHyperspaceRapidsObject);
   if(waveforms.segments.length)addEffect(waveforms,['segments'],createHyperspaceWaveformObject);
   if(whirlpool.centre){whirlpoolObject=createHyperspaceWhirlpoolObject({...whirlpool,streams:graphics?visualSample(whirlpool.streams,graphics.density):whirlpool.streams});whirlpoolObject.setBoundariesVisible(whirlpoolBoundariesVisible);root.add(whirlpoolObject.root);addAnimation(whirlpoolObject,visualBounds(whirlpool.cells),whirlpoolObject.root,true);}
-  if(meteor.tracks.length){
+  if(meteor.tracks.length&&legacyMeteorVariants){
+   host.dataset.terrainMeteorRenderer='legacy';
    const tracks=graphics?visualSample(meteor.tracks,graphics.density):meteor.tracks;
    const groups=graphics?visualBatches({tracks},['tracks']):[{tracks}];
    host.dataset.terrainMeteorRocks=String(tracks.length);host.dataset.terrainMeteorProxy=String(tracks.length);
@@ -460,7 +462,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
      replacement.update(elapsed);return replacement;
     },replace(replacement){parent.add(replacement.root);swarm.dispose();swarm=replacement;}};
    });
-   if(!graphics||graphics.detailed)load(legacyMeteorVariants?LEGACY_METEOR_LIBRARY:METEOR_SWARM_LIBRARY,source=>{
+   if(!graphics||graphics.detailed)load(LEGACY_METEOR_LIBRARY,source=>{
     const limits=legacyMeteorVariants?meteorDetailAllocations(batches.map(batch=>batch.tracks.length),Math.round(METEOR_DETAIL_LIMIT*(graphics?.density??1))):[],replacements=[];
     // Prepare every batch before changing live objects. A malformed asset
     // must not leave a half-updated board holding released cache resources.
@@ -473,6 +475,15 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
     host.dataset.terrainMeteorDetailed=String(detail);host.dataset.terrainMeteorOriginalDetailed=String(original);host.dataset.terrainMeteorSharedTextured=String(shared);host.dataset.terrainMeteorSourceScenes=JSON.stringify([...new Set(replacements.flatMap(obj=>obj.sourceScenes))]);host.dataset.terrainMeteorBatches=String(replacements.reduce((n,obj)=>n+obj.batchCount,0));host.dataset.terrainMeteorProxy=String(tracks.length-detail);host.dataset.terrainMeteorLoaded='1';
    });
   }
+  }
+  // All live graphics profiles use the asset-free particle renderer. The
+  // old mesh renderer above is reachable only by the diagnostic benchmark.
+  if(meteor.tracks.length&&!legacyMeteorVariants){
+   const tracks=graphics?visualSample(meteor.tracks,graphics.density):meteor.tracks;
+   const groups=graphics?visualBatches({tracks},['tracks']):[{tracks}];
+   let count=0,batches=0;
+   for(const group of groups){const obj=createMeteorParticleSwarm({tracks:group.tracks});root.add(obj.root);addAnimation(obj,visualBounds(group.tracks),obj.root,true);count+=obj.particleCount;batches+=obj.batchCount;}
+   host.dataset.terrainMeteorRocks=String(tracks.length);host.dataset.terrainMeteorParticles=String(count);host.dataset.terrainMeteorBatches=String(batches);host.dataset.terrainMeteorRenderer='particles';
   }
   if(graphics)pump();
   refreshActivity();

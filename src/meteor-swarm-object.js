@@ -144,3 +144,68 @@ export function createMeteorSwarmObject({source=null,tracks=createMeteorSwarmTra
   update(dt){if(disposed||!Number.isFinite(dt)||dt<0)return;elapsed=(elapsed+dt%periodSeconds)%periodSeconds;draw();},
   dispose};
 }
+
+// Tactical particles are visual only. Three times the former drift speed,
+// with the same deterministic tracks, independent phases and smooth recycle.
+// Use one depth-tested opaque point per track, not a mesh or downloaded GLB.
+export const METEOR_PARTICLE_PERIOD_SECONDS=METEOR_SWARM_PERIOD_SECONDS/3;
+export function createMeteorParticleSwarm({tracks=createMeteorSwarmTracks(),periodSeconds=METEOR_PARTICLE_PERIOD_SECONDS}={}){
+ if(!Array.isArray(tracks)||tracks.length>METEOR_SWARM_LIMIT||!Number.isFinite(periodSeconds)||periodSeconds<=0)throw RangeError('Invalid meteor particle configuration');
+ tracks.forEach(validateTrack);
+ const particles=tracks.map(t=>({...t,start:[...t.start],end:[...t.end]}));
+ const root=new THREE.Group();root.name='Meteor Particles';
+ const geometry=new THREE.BufferGeometry(),positions=new Float32Array(particles.length*3),sizes=new Float32Array(particles.length),life=new Float32Array(particles.length),colours=new Float32Array(particles.length*3);
+ const pos=new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage),fade=new THREE.BufferAttribute(life,1).setUsage(THREE.DynamicDrawUsage);
+ geometry.setAttribute('position',pos);geometry.setAttribute('life',fade);geometry.setAttribute('size',new THREE.BufferAttribute(sizes,1));geometry.setAttribute('shade',new THREE.BufferAttribute(colours,3));
+ const palette=[0x9a9285,0xb1aba1,0x81828a,0x6e6f76].map(c=>new THREE.Color(c));
+ particles.forEach((t,i)=>{sizes[i]=t.radius*.8;palette[Math.floor(t.phase*palette.length)].toArray(colours,i*3);});
+ const uniforms={screenHeight:{value:1},pixelRatio:{value:1}};
+ const material=new THREE.ShaderMaterial({uniforms,transparent:false,depthTest:true,depthWrite:true,toneMapped:false,
+  vertexShader:`
+   attribute float life,size;
+   attribute vec3 shade;
+   uniform float screenHeight,pixelRatio;
+   varying vec3 vShade;
+   varying float vLife;
+   void main(){
+    vec4 mv=modelViewMatrix*vec4(position,1.);
+    gl_Position=projectionMatrix*mv;
+    float perspective=projectionMatrix[2][3]<-.5?max(.001,-mv.z):1.;
+    float diameter=size*screenHeight*projectionMatrix[1][1]*.5/perspective;
+    gl_PointSize=max(1.,clamp(diameter,pixelRatio,4.*pixelRatio)*life);
+    vShade=shade;vLife=life;
+   }
+  `,
+  fragmentShader:`
+   varying vec3 vShade;
+   varying float vLife;
+   void main(){
+    if(vLife<.12)discard;
+    vec2 p=gl_PointCoord*2.-1.;
+    // Opaque solid fragment, no glow or artificial atmosphere trail.
+    if(dot(p,p)>1.)discard;
+    gl_FragColor=vec4(vShade*(1.-.16*max(0.,p.y)),1.);
+    #include <colorspace_fragment>
+   }
+  `
+ });
+ const points=new THREE.Points(geometry,material),screen=new THREE.Vector2();
+ points.frustumCulled=false; // spatial groups use the terrain activity bounds
+ points.onBeforeRender=renderer=>{renderer.getDrawingBufferSize(screen);uniforms.screenHeight.value=screen.y;uniforms.pixelRatio.value=renderer.getPixelRatio();};
+ if(particles.length)root.add(points);
+ let elapsed=0,disposed=false;
+ function draw(){
+  const cycle=wrap(elapsed/periodSeconds);
+  particles.forEach((t,i)=>{
+   const p=wrap(cycle*t.cycles+t.phase);
+   for(let j=0;j<3;j++)positions[i*3+j]=t.start[j]+(t.end[j]-t.start[j])*p;
+   life[i]=Math.min(smooth(p/.12),smooth((1-p)/.12));
+  });
+  pos.needsUpdate=true;fade.needsUpdate=true;
+ }
+ draw();
+ return {root,periodSeconds,rockCount:particles.length,particleCount:particles.length,batchCount:particles.length?1:0,
+  update(dt){if(disposed||!Number.isFinite(dt)||dt<0)return;elapsed=(elapsed+dt%periodSeconds)%periodSeconds;draw();},
+  dispose(){if(disposed)return;disposed=true;geometry.dispose();material.dispose();root.clear();root.removeFromParent();}
+ };
+}
