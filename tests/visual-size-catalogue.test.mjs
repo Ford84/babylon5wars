@@ -12,7 +12,7 @@ test('visual size targets retain the agreed linear proportions',()=>{
  for(const [id,percent,map,preview] of [['fighter',10,1.75,3.5],['superheavyFighter',13,2.275,4.55],['shuttle',15,2.625,5.25],['patrol',20,3.5,7],['destroyer',30,5.25,10.5],['frigate',40,7,14],['lightCruiser',60,10.5,21],['cruiser',80,14,28],['heavyCruiser',100,17.5,35],['battlecruiser',125,21.875,43.75],['battleship',150,26.25,52.5],['superheavy',175,30.625,61.25],['planetKiller',250,43.75,87.5]])assert.deepEqual([STANDARD_VISUAL_SIZES[id].percent,STANDARD_VISUAL_SIZES[id].mapSize,STANDARD_VISUAL_SIZES[id].previewSize],[percent,map,preview]);
  for(const key of Object.values(VISUAL_HULL_FAMILIES))assert.ok(STANDARD_VISUAL_SIZES[key],key);
 });
-const newShadowCapitalSizes=new Map([['shadow-carrier-v2-2e-sf',100],['shadow-dreadnought-v2-2e-sf',100],['shadow-dreadnought-v2-2e-sf-primordial',100],['shadow-patrol-cruiser-v1-2e-wa',80],['shadow-patrol-cruiser-v1-2e-wa-primordial',80],['shadow-battle-cruiser-v1-2e-wa',200]]);
+const newShadowCapitalSizes=new Map([['shadow-carrier-v2-2e-sf',125],['shadow-carrier-v2-2e-sf-primordial',125],['shadow-dreadnought-v2-2e-sf',100],['shadow-dreadnought-v2-2e-sf-primordial',100],['shadow-patrol-cruiser-v1-2e-wa',80],['shadow-patrol-cruiser-v1-2e-wa-primordial',80],['shadow-battle-cruiser-v1-2e-wa',200]]);
 // Reviewed refits preserve the parent's approved exception, not the old mesh-based fallback.
 const approvedShadowCapitalSize=h=>newShadowCapitalSizes.get(h.id)??newShadowCapitalSizes.get(h.historicalRefitOf);
 test('registered hull catalogue assigns every current hull and sizes equal-factor variants consistently',()=>{
@@ -344,7 +344,12 @@ test('Shadow manual sizes survive any source ramming factor; unknown families re
    const primordial=SHOWCASE_MODELS.find(m=>m.id==='shadow-dreadnought-v2-2e-sf-primordial');
    assert.ok(primordial);assert.equal(primordial.url,prepared.url);assert.equal(primordial.visualSizePercent,100);
    assert.equal(primordial.mapSize,showcase.mapSize);assert.equal(primordial.previewSize,showcase.previewSize);
-   assert.equal(hullModel('shadow-carrier-v2-2e-sf').url,'/models/ships/shadow-cruiser.glb.gz');
+   for(const id of ['shadow-carrier-v2-2e-sf','shadow-carrier-v2-2e-sf-primordial']){
+    const carrier=hullModel(id),viewer=SHOWCASE_MODELS.find(m=>m.id===id);
+    assert.equal(carrier.url,'/models/ships/shadow-cruiser.glb.gz');
+    assert.equal(carrier.visualSizePercent,125);assert.equal(carrier.mapSize,21.875);assert.equal(carrier.previewSize,43.75);
+    assert.equal(tacticalHullModel({public_state:{libraryId:id}}).mapSize,21.875);assert.equal(viewer?.previewSize,43.75);
+   }
   }
  }
  const unknown={id:'shadow-new-family-v1-2e-sf',faction:'Shadows',rammingFactor:500,modelUrl:'/models/ships/shadow-cruiser.glb.gz'};

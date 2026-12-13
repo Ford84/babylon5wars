@@ -20,7 +20,7 @@ test('Stage 5 reuses the unchanged registered Cruiser GLB with exact receipt and
  const length=glb.readUInt32LE(12);assert.equal(glb.toString('ascii',16,20),'JSON');const j=JSON.parse(glb.toString('utf8',20,20+length));
  assert.ok(j.meshes.some(m=>m.primitives.some(p=>p.attributes.POSITION!==undefined)));assert.ok(j.buffers.every(b=>!b.uri||b.uri.startsWith('data:')));assert.ok((j.images??[]).every(i=>i.bufferView!==undefined||i.uri?.startsWith('data:')));
 });
-for(const [name,percent,points,capacity] of [['cruiser',100,2750,6],['carrier',100,3000,24],['dreadnought',100,4250,12]]){
+for(const [name,percent,points,capacity] of [['cruiser',100,2750,6],['carrier',125,3000,24],['dreadnought',100,4250,12]]){
  test(name+' source identity, asset receipt, six headings, map/viewer scale and SCS association',async()=>{
   const id='shadow-'+name+'-v2-2e-sf',h=hullProfile(id),m=hullModel(id),t=tacticalHullModel({public_state:{libraryId:id}});
   assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.combatPoints,points);assert.equal(h.hangar.fighters,capacity);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');const source=IMPORTED_SHIP_SOURCES.find(x=>x.id===id);assert.ok(source);assert.deepEqual(await verifyActivation(source),[]);assert.equal(source.activationEvidence.recordSha256,h.activationEvidence.recordSha256);

@@ -71,7 +71,8 @@ test('graduated ship sizes survive geometry normalisation, centring and shared m
   ['shadow-dreadnought-v2-2e-sf-primordial',35],
   ['shadow-battle-cruiser-v1-2e-wa',70],
   ['shadow-scout-v2-2e-sf',13.125],
-  ['shadow-carrier-v2-2e-sf',35]
+  ['shadow-carrier-v2-2e-sf',43.75],
+  ['shadow-carrier-v2-2e-sf-primordial',43.75]
  ]){
   const m=hullModel(id);assert.ok(m,id);approx(m.previewSize,extent);checkModel(m);
  }

@@ -425,7 +425,7 @@ export const SHADOW_VISUAL_FAMILIES=Object.freeze({
  'shadow-destroyer':'destroyer',
  'shadow-patrol-cruiser':'lightCruiser',
  'shadow-cruiser':'cruiser',
- 'shadow-carrier':'cruiser', // Stage 5: standard carrier category, same silhouette as Cruiser.
+ 'shadow-carrier':'heavyCruiser', // 50 structure vs Cruiser's 40; shared mesh at 125%.
  'shadow-dreadnought':'cruiser', // Fused double Cruiser: same horizontal extent.
  'shadow-double-cruiser':'cruiser',
  'shadow-battle-cruiser':'battlecruiser'
