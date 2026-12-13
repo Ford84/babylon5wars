@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createBattle,executeBattle} from '../shared/automated-battle.mjs';
+import {createBattle,executeBattle,requiredActors} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {aiObservation,decideBasicAI,AI_LIMITS} from '../shared/battle-ai.mjs';
 import {opponentBehaviour,isOpponentBehaviour} from '../shared/opponent-behaviour.mjs';
@@ -173,11 +173,31 @@ test('basic NPC navigates an actual movement phase to an escape destination with
  act({type:'power'});act({type:'initiative'});act({type:'ew',defensive:8});
  if(state.phase==='jump_formation')act({type:'jump',open:false});
  if(state.phase==='movement')act({type:'movement-done'});
- if(state.status==='active'&&state.phase==='fire_commit')act({type:'fire',fire:{shots:[]}});
+ // An achieved waypoint is latched during movement, but the engine may
+ // still require the ordinary human fire, hangar or other end-of-turn
+ // decisions before the next safe victory checkpoint. Drive those real
+ // commands rather than assuming a single fire submission ends the turn.
+ const finish={
+  fire_commit:{type:'fire',fire:{shots:[]}},
+  fire_resolution:{type:'defence',assignments:[],directions:{}},
+  vortex_closure:{type:'vortex',maintain:false},
+  hangar:{type:'hangar'},
+  link_unlink:{type:'tractor-orders',attach:[],release:[],consent:[]},
+  adjust:{type:'self-repair',shipId:'a',allocations:[]}
+ };
+ for(let step=0;state.status==='active'&&step<12;step++){
+  const command=finish[state.phase];
+  assert.ok(command,'Unexpected phase while completing escape mission: '+state.phase);
+  act(command);
+ }
  assert.ok(events.some(e=>e.type==='ai_decision'&&e.reason==='npc-escape-waypoint'),JSON.stringify(events));
  assert.equal(state.npcObjectiveStatus[0].status,'achieved');
+ assert.equal(events.filter(e=>e.type==='npc_objective_resolved'&&e.id==='leave'&&e.status==='achieved').length,1);
  assert.ok(events.filter(e=>e.type==='fire_revealed').every(e=>e.declarations.every(d=>d.fire.shots.every(s=>s.role!=='offensive'))));
- assert.ok(state.status==='finished'||state.turn>1);
+ assert.equal(state.status,'finished',JSON.stringify({phase:state.phase,turn:state.turn,required:requiredActors(state),objectives:state.npcObjectiveStatus}));
+ assert.deepEqual(state.npcOutcome,{reason:'missions-resolved',winners:['bot']});
+ assert.equal(state.winner,'bot');
+ assert.equal(state.turn,1);
 });
 test('objective deadline latches unresolved missions as failed',()=>{
  const scenario=validateNpcScenario({...npcDraft(),victoryMode:'objectives',turnLimit:1},npcMembers,npcShips,'standard');
