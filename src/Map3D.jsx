@@ -252,7 +252,7 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
   function refreshDetail(){
    const view=viewRef.current,width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight),scale=orbitCameraScale(cols,rows,width/height,view.zoom,view,map.shape);
    const s=layout.find(e=>e.unit.id===view.focusId)?.unit,model=s&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)&&!s.withdrawn?tacticalHullModel(s):null;
-   const next=chooseDetailFocus({focusId:model&&variant(model).url!==model.url?s.id:null,previousId:detailFocus,projectedPixels:projectedModelPixels(model?.mapSize||14,height,scale)});
+   const next=graphicsId==='performance'?null:chooseDetailFocus({focusId:model&&variant(model).url!==model.url?s.id:null,previousId:detailFocus,projectedPixels:projectedModelPixels(model?.mapSize||14,height,scale)});
    const changed=next!==detailFocus;detailFocus=next;return changed;
   }
   function ensureDetail(){

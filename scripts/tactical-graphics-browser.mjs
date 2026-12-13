@@ -14,9 +14,10 @@ try{
  await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.terrainAnimationObjects)>0);
  let d=await data();assert.equal(d.tacticalGraphics,'performance');assert.ok(Number(d.renderPixelRatio)<=1);assert.equal(d.terrainActiveAnimations,'0');assert.equal(d.terrainAnimationFrames,'0');assert.equal(d.terrainMeteorDetailed,'0');assert.ok(Number(d.terrainMeteorRocks)>0);
  await page.screenshot({path:'browser-screens/terrain-performance-overview.png'});
- for(let i=0;i<10;i++)await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
- // Pan/focus is independently validated by the spatial-batch unit tests. With a close camera, visible effects only may animate.
- await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.terrainHexPixels)>=100);
+ await page.getByRole('button',{name:'Find Near Meteor',exact:true}).click();
+ for(let i=0;i<6;i++)await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return Number(d?.terrainHexPixels)>=100&&Number(d?.terrainActiveAnimations)>0&&Number(d?.terrainActiveAnimations)<Number(d?.terrainAnimationObjects)&&Number(d?.terrainAnimationFrames)>0;});
+ await page.screenshot({path:'browser-screens/terrain-performance-close-up.png'});
  await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainActiveAnimations==='0');
  const frames=(await data()).terrainAnimationFrames;await page.waitForTimeout(500);assert.equal((await data()).terrainAnimationFrames,frames);
