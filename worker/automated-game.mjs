@@ -67,7 +67,7 @@ export async function automatedGame({req,db,game,members,user,route}){
    let npcScenario=null;
    if(body.npcScenario!==undefined){
     if(!NPC_SCENARIO_RELEASED)return error('NPC diplomacy and objectives are not released yet',409);
-    if(game.mode!=='multiplayer'||game.private_fleets===1||game.shipyard_test||game.deployment_mode!=='free'||game.map_environment!=='normal-space'||(game.terrain_type??'clear-space')!=='clear-space'||(game.terrain_hazards??[]).length||body.dimensionalTrial||body.planetCrackerScenario||body.shadowAutonomousScenario||body.shadowTelepathyScenario||body.shadowEnergyCloudScenario||body.shadowOutpostScenario)return error('NPC scenarios require public clear-space free deployment without specialist scenario agreements',400);
+    if(game.mode!=='multiplayer'||game.private_fleets===1||game.shipyard_test||game.deployment_mode!=='free'||(game.map_artwork??game.map_environment)!=='normal-space'||cssPrivateFleetPresent(rows)||hasDimensionalAgreement(rows)||(game.terrain_type??'clear-space')!=='clear-space'||(game.terrain_hazards??[]).length||body.dimensionalTrial||body.planetCrackerScenario||body.shadowAutonomousScenario||body.shadowTelepathyScenario||body.shadowEnergyCloudScenario||body.shadowOutpostScenario)return error('NPC scenarios require public clear-space free deployment without specialist scenario agreements',400);
     npcScenario=validateNpcScenario(body.npcScenario,members,rows,game.map_preset);
    }
     const autonomous=validateAutonomousScenario(body.shadowAutonomousScenario,members,game.map_preset),autonomousOwners=autonomousScenarioOwners(autonomous);

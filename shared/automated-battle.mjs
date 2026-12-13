@@ -88,7 +88,9 @@ import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs
 export {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',aiPlayers=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie}={}){
- return completePassiveActions(initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,aiPlayers,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie}));
+ const battle=initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,aiPlayers,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie});
+ if(battle.scenario?.npcScenario){updateNpcProgress(battle,0);const outcome=npcScenarioOutcome(battle.scenario.npcScenario,battle.npcInitialOwners,battle.npcInitialOwners,battle.npcObjectiveStatus,0);if(outcome){finishNpcBattle(battle,outcome);return battle;}}
+ return completePassiveActions(battle);
 }
 import {privatePhaseActor} from './battle-private-phases.mjs';
 export function requiredActors(s){
@@ -102,11 +104,12 @@ function markShip(s,ship){s.unitPhaseLocks??={};s.unitPhaseLocks[ship.id]=true;i
 function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+phase;record(s,'phase_advanced',{to:phase});}
 function updateNpcProgress(s,completedTurn=s.turn-1){
  const cfg=s.scenario?.npcScenario;if(!cfg||s.status!=='active')return;
- const units=s.ships.map(u=>({id:u.id,owner_id:u.owner_id,q:u.q,r:u.r,withdrawn:u.withdrawn,destroyed:effectiveCondition(trial(u),s.turn).shipDestroyed}));
+ const units=s.ships.map(u=>({id:u.id,owner_id:u.owner_id,q:u.q,r:u.r,withdrawn:u.withdrawn,escaped:u.escaped,destroyed:effectiveCondition(trial(u),s.turn).shipDestroyed}));
  const status=npcScenarioStatus(cfg,units,completedTurn,s.npcObjectiveStatus??[]);
  s.npcObjectiveStatus=status.objectives;
  for(const change of status.changes)record(s,'npc_objective_resolved',change);
 }
+function finishNpcBattle(s,outcome){s.status='finished';s.npcOutcome=outcome;s.winner=outcome.winners.length===1?outcome.winners[0]:null;record(s,'battle_finished',{winner:s.winner,...outcome});}
 function checkVictory(s,die=rollDie){
  if(s.shadowTelepaths)refreshShadowTelepathy(s);
  reconcileShadowBombs(s);
@@ -138,7 +141,7 @@ function checkVictory(s,die=rollDie){
   const cfg=s.scenario.npcScenario;
   s.npcInitialOwners??=[...new Set(s.ships.map(x=>x.owner_id))];
   const outcome=npcScenarioOutcome(cfg,s.npcInitialOwners,survivingOwners,s.npcObjectiveStatus??[],s.npcCompletedTurn??s.turn-1);
-  if(outcome){s.status='finished';s.npcOutcome=outcome;s.winner=outcome.winners.length===1?outcome.winners[0]:null;record(s,'battle_finished',{winner:s.winner,...outcome});return true;}
+  if(outcome){finishNpcBattle(s,outcome);return true;}
   return false;
  }
  if(survivingOwners.length<2){s.status='finished';s.winner=survivingOwners[0]??null;record(s,'battle_finished',{winner:s.winner});return true;}return false;

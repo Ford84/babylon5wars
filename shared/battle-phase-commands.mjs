@@ -79,6 +79,7 @@ export const PHASE_COMMANDS=Object.freeze({
   if(command.type!=='close-combat-ew'||!ship)fail('Choose eligible ship');
   const ordinary=allocateCloseCombatEW(ship,ccewUnits(s),effectiveCCEWReserve(ship,s.elintDisruptions,s.ships,s.ewSnapshot??s.ships),command.allocation);
   const aegis=allocateShipAegis(ship,ccewUnits(s),s.turn,command.aegis??{},ordinary.targets);
+  if(s.scenario?.npcScenario)assertNpcHostileTargets(s.scenario.npcScenario,playerId,[...Object.keys(ordinary.targets).filter(id=>ordinary.targets[id]>0),...Object.values(aegis.assignments)],ccewUnits(s));
   s.closeCombatEW[ship.id]={...ordinary,...(Object.keys(aegis.assignments).length?{aegis}:{})};
   if(ccewEligible(s).every(x=>Object.hasOwn(s.closeCombatEW,x.id))){record(s,'close_combat_ew_revealed',{allocations:s.closeCombatEW});startFighterDeclarations(s);}
   settleAutomaticActions(s,die);return s;

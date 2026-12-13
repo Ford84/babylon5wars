@@ -1,3 +1,4 @@
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 // Stage 10A ship telepathy adapters. The scenario owner must explicitly agree
 // to telepathy before battle; ordinary games never create a telepath registry.
 import {hullProfile} from './hull-registry.mjs';
@@ -101,7 +102,7 @@ export function shadowTelepathOptions(s,playerId,blockingHexes=shadowTelepathyBl
   if(!alive(s,source)||source.owner_id!==playerId||book.committedTurn[id]===s.turn||!['ready','locked','exhausted'].includes(st.status)||st.relocation)return [];
   const loc=telepathLocation(source,st,id);
   if(!loc.intact)return [];
-  const targets=s.ships.filter(t=>st.nextAttemptTurn<=s.turn&&alive(s,t)&&t.owner_id!==playerId&&(!st.lock||st.lock.targetId===t.id)).flatMap(t=>{
+  const targets=s.ships.filter(t=>st.nextAttemptTurn<=s.turn&&alive(s,t)&&t.owner_id!==playerId&&npcAttackAllowed(s,playerId,t.owner_id)&&(!st.lock||st.lock.targetId===t.id)).flatMap(t=>{
    const psi=effectivePsi(st,book.targets[t.id]);
    return psi>0&&telepathSight({source:sightUnit(s,source),target:t,effectiveRating:psi,...loc,blockingHexes})?[{targetId:t.id,label:t.label,psi,threshold:Math.max(0,psi-(st.lock?.heldTurns??0))}]:[];
   });

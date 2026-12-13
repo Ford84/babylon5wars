@@ -1,9 +1,9 @@
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 
-// Stage 3 scenario model. Not yet accepted by the live start-battle endpoint.
+// Stage 3 scenario model. Public clear-space operations only.
 // Controller policy (passive/basic) and diplomatic relationship are independent.
 export const NPC_RELATIONSHIPS=Object.freeze(['hostile','neutral','allied']);
-export const NPC_SCENARIO_RELEASED=false; // pending integrated review of all hostile action paths
+export const NPC_SCENARIO_RELEASED=true; // public clear-space operations only
 export const NPC_OBJECTIVE_TYPES=Object.freeze(['protect','escort','escape']);
 const fail=message=>{throw new RangeError(message);};
 const own=(o,k)=>Object.hasOwn(o,k);
@@ -22,6 +22,8 @@ export function npcRelationship(scenario,a,b){
  return scenario?.relationships?.find(r=>pairKey(r.a,r.b)===pairKey(a,b))?.relation??'hostile';
 }
 export function npcHostile(scenario,a,b){return npcRelationship(scenario,a,b)==='hostile';}
+// Use in existing enemy-only options without changing any legacy eligibility.
+export function npcAttackAllowed(state,a,b){return !state.scenario?.npcScenario||npcHostile(state.scenario.npcScenario,a,b);}
 
 export function validateNpcScenario(draft,members,ships,mapPreset){
  if(draft===undefined||draft===null)return null;
@@ -68,7 +70,7 @@ export function validateNpcScenario(draft,members,ships,mapPreset){
 // supply the actual completed turn, not the turn being played. A missing
 // unit is not assumed destroyed: an incomplete snapshot is not evidence.
 // Status is latched once resolved; this module does not yet decide victory.
-const unavailable=u=>!!(u.destroyed||u.withdrawn||u.public_state?.condition?.shipDestroyed);
+const unavailable=u=>!!(u.destroyed||u.withdrawn||u.escaped||u.public_state?.condition?.shipDestroyed);
 const distance=(a,b)=>(Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q-b.q+a.r-b.r))/2;
 export function advanceNpcObjectives(scenario,{units,completedTurn},previous=[]){
  if(!scenario)return [];
@@ -95,7 +97,7 @@ export function assertNpcHostileTargets(scenario,actorId,targetIds,units){
  for(const id of targetIds){const unit=byId.get(id);if(!unit||!npcHostile(scenario,actorId,unit.owner_id))fail('Voluntary attack requires a hostile target');}
 }
 export function npcScenarioStatus(scenario,units,completedTurn,previous=[]){
- const objectives=advanceNpcObjectives(scenario,{units,completedTurn},previous);
+ const objectives=advanceNpcObjectives(scenario,{units,completedTurn},previous).map(o=>o.status==='pending'&&scenario?.victoryMode==='objectives'&&completedTurn>=scenario.turnLimit?{...o,status:'failed'}:o);
  return {objectives,changes:objectives.filter(o=>o.status!=='pending'&&previous.find(p=>p.id===o.id)?.status!==o.status)};
 }
 // Scenario victory is deliberately independent of mission success; it does
@@ -131,7 +133,7 @@ export function npcMissionGoal(scenario,actorId,ship,positions,previous=[]){
 export function npcScenarioOutcome(scenario,initialOwners,survivingOwners,status,completedTurn){
  if(!scenario)return null;
  if(scenario.victoryMode==='objectives'){
-  if(status.some(o=>o.status==='pending')&&completedTurn<scenario.turnLimit)return null;
+  if(survivingOwners.length&&status.some(o=>o.status==='pending')&&completedTurn<scenario.turnLimit)return null;
   const owners=[...new Set(scenario.objectives.map(o=>o.ownerId))];
   return {reason:completedTurn>=scenario.turnLimit?'mission-deadline':'missions-resolved',winners:owners.filter(id=>scenario.objectives.filter(o=>o.ownerId===id).every(o=>status.some(x=>x.id===o.id&&x.status==='achieved')))};
  }

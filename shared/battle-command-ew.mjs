@@ -32,6 +32,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   if(!int(defensive)||!offensive||Array.isArray(offensive)||typeof offensive!=='object'||Object.entries(offensive).some(([id,v])=>!int(v)||!ewTargets.some(x=>x.id===id&&x.id!==ship.id&&(x.owner_id!==playerId||hullProfile(t.libraryId).elint))))fail('Invalid EW allocation');
   if(s.scenario?.npcScenario)assertNpcHostileTargets(s.scenario.npcScenario,playerId,Object.entries(offensive).filter(([id,n])=>n>0&&ewTargets.find(x=>x.id===id)?.owner_id!==playerId).map(([id])=>id),ewTargets);
   const elint=validateElint({ship,units:attackShips(s),offensive,elint:command.elint||{},fixed:!!e.ewLock});
+  if(s.scenario?.npcScenario)assertNpcHostileTargets(s.scenario.npcScenario,playerId,Object.keys(elint.disruption??{}),attackShips(s));
   const attack=Object.values(offensive).reduce((a,b)=>a+b,0),attackCost=darkMatterOffensiveCost(s,playerId,offensive,ewTargets,s.turn);if(attackCost===null)fail('Cannot lock onto a unit that has not been detected in dark matter');const reserved=command.closeCombatReserve??0,spent=defensive+attackCost+elintBudget(elint)+reserved+pingEW;
   if(!int(reserved)||e.ewLock&&reserved)fail('Invalid CCEW reserve');
   if(spent>available||e.offensiveLimited&&attackCost>Math.floor(available/2))fail('EW exceeds the current sensor or command limit');

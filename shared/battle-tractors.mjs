@@ -1,3 +1,4 @@
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -73,7 +74,10 @@ export function tractorOptions(s,playerId){
      const p=participants(s,a,b,false),optimistic=participants(s,a,b,true);
      // Show targets that would be legal if the other owner consents.
      const willing=tractorPowerRequired(optimistic);if(willing.requiredPower>power||!tractorLinkAvailable(links,a.id,b.id,beam.id,willing.kind))continue;
-     let resisting=null;try{resisting=tractorPowerRequired(p).requiredPower}catch{}
+     const protectedTarget=b.owner_id!==playerId&&!npcAttackAllowed(s,playerId,b.owner_id);
+     // A neutral/allied fleet can consent to a tow, never to hostile capture.
+     if(protectedTarget&&willing.kind!=='tow')continue;
+     let resisting=null;if(!protectedTarget)try{resisting=tractorPowerRequired(p).requiredPower}catch{}
      choices.push({targetId:b.id,label:b.label,ownerId:b.owner_id,kind:willing.kind,requiredPower:willing.requiredPower,resistingPower:resisting,needsConsent:resisting===null||resisting>power});
     }catch{}
    }
@@ -120,8 +124,11 @@ export function resolveTractorOrders(s){
  for(const o of all)for(const a of o.attach){
   const source=find(s,a.sourceId),target=find(s,a.targetId);
   try{
+   const protectedTarget=source.owner_id!==target.owner_id&&!npcAttackAllowed(s,source.owner_id,target.owner_id);
+   check(!protectedTarget||consent.has(target.id),'Non-hostile tow requires target owner consent');
    const p=participants(s,source,target,consent.has(target.id)),power=reservation(source,a.beamId,s.turn);
    const link=attachTractor({phase:'link-unlink',turn:s.turn,...p,beam:beams(source,s.turn).find(b=>b.id===a.beamId),allocatedPower:power,availablePower:power,links:s.tractorLinks});
+   check(!protectedTarget||link.kind==='tow','Cannot capture a non-hostile unit');
    // Mid-turn extended manoeuvres and existing offset are not safely
    // composable when mixed drive types lose their specialist capability.
    if(link.kind==='tow'){
