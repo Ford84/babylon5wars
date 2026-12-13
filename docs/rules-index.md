@@ -526,3 +526,6 @@ Original Worthus WCR V2 p1 note, Compendium PDF pp115–117, Kitchen Sink §§9.
 
 ### Shared defensive mechanics Stage 1 — passive interceptor web
 2E Compendium PDF pp38,49,73,86,153,233. Register four existing Earth interceptor profiles in the delegated capability catalogue; maintain authoritative current offline coverage including forced cloud and burst-power shutdowns. Attack adapter tests cover nonstacking overlap, mode privacy, same-hex approach, ordinary/advanced/phasing attackers, ship, fighter, Combat Flyer and ballistic hit calculations. No League implementation. See `docs/weapon-rules-reference.md` and `tests/energy-web-integration.test.mjs`.
+
+### Shared weapon coordination — Stage 2
+Second Edition Rules Compendium PDF pp35–36, 47, 49, 54–57, 71–72, 77–78, 89–90. Preserve simultaneous fire within each tier; remove unavailable defensive mounts and individual defensive fighter groups between tiers, without retargeting or weakening linked damage rules. See `docs/shared-weapon-coordination.md` and `tests/shared-weapon-coordination.test.mjs`. Mixed-rating ordering retained; generic unlinked multi-gun fighter support remains incomplete. Integrated gate pending.
