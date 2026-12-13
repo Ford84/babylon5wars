@@ -3,11 +3,12 @@ import {ScenarioHexOverlay,ScenarioMapLegend} from './ScenarioMapOverlay.jsx';
 import {landscapePoint,landscapeBoardFrame} from '../shared/map-camera.mjs';
 import {landscapeFacingDegrees,FACING_OPTIONS} from '../shared/ship-facing.mjs';
 import React, {useState} from 'react';
+import TacticalGraphicsSelect from './TacticalGraphicsSelect.jsx';
 import {MAP_PRESETS,boardHexes} from '../shared/battle-setup.mjs';
 import {mapEnvironment} from '../shared/map-environment.mjs';
 import {terrainDisplayObjects} from '../shared/terrain-models.mjs';
 import {battlefieldType,BATTLEFIELD_TYPES} from '../shared/terrain-editor.mjs';
-export default function BattleSetupPanel({game,user,mapPreset,onMapPresetChange,mapMode,onMapModeChange,busy=false,readOnly=false}){
+export default function BattleSetupPanel({game,user,mapPreset,onMapPresetChange,mapMode,onMapModeChange,tacticalGraphics,onTacticalGraphicsChange,busy=false,readOnly=false}){
  if(!game)return null;
  const hostCanEdit=!readOnly&&game.status==='setup'&&game.host_id===user?.id;
  return <section className="panel battle-setup-panel" aria-labelledby="battle-setup-title">
@@ -19,6 +20,7 @@ export default function BattleSetupPanel({game,user,mapPreset,onMapPresetChange,
  <div>Map Environment<p>{BATTLEFIELD_TYPES[battlefieldType(game)]}</p></div>
  <div>Deployment<p>{game.deployment_mode==='meeting'?'Meeting Engagement':'Free Deployment'}</p></div>
  <label>Battlefield View<select value={mapMode} onChange={e=>onMapModeChange(e.target.value)}><option value="3d">3D Tactical Board</option><option value="2d">Classic 2D Board</option></select></label>
+ {onTacticalGraphicsChange&&<TacticalGraphicsSelect value={tacticalGraphics} onChange={onTacticalGraphicsChange}/>}
  </div></section>;
 }
 
