@@ -1,3 +1,4 @@
+import {baseSystemInSection} from './worthus-layout.mjs';
 import {fighterTendrilChoice} from './shadow-fighter-bombs.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {fighterShieldStrength} from './fighter-advanced-defences.mjs';
@@ -120,10 +121,10 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
    }
    const systems=new Map(h.scs.systems.map(x=>[x.id,x])),alive=id=>systems.has(id)&&s.tracks[id]&&s.tracks[id].marked<systemDamageCapacity(h,systems.get(id));
    const chartIds=chart=>[...new Set((h.hitCharts[chart]??[]).flatMap(([, ,token])=>token==='primary'?[]:damageSystemCandidates(token,chart,h.id)))];
-   const outer=[...new Set([...chartIds(section),...h.scs.systems.filter(x=>x.section===section).map(x=>x.id)])];
+   const outer=[...new Set([...chartIds(section),...h.scs.systems.filter(x=>baseSystemInSection(h,x,section)).map(x=>x.id)])];
    // The shared damage boundary now resolves optional hardened Flash armour.
    while(amount>0&&!s.shipDestroyed){
-    const chart=section==='primary'||!outer.some(alive)?'primary':section,chartRows=h.hitCharts[chart];
+    const chart=section==='primary'||s.sectionsLost?.includes(section)||!outer.some(alive)?'primary':section,chartRows=h.hitCharts[chart];
     if(!chartRows)fail('Missing Flash hit chart');
     if(!chartIds(chart).some(alive)){if(chart==='primary')break;fail('Surviving facing systems have no verified Flash location');}
     const roll=request('location',u,[],{chart,remaining:amount,collateral});

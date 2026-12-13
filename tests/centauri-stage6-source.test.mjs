@@ -10,7 +10,7 @@ import {validateHangarBays,hangarBayStates} from '../shared/hangar-bays.mjs';
 import {initialiseCargoHolds} from '../shared/cargo-rules.mjs';
 test('four source candidates retain exact counts, weapon identities, complete charts and conservative registration',()=>{
  assert.deepEqual(c.map(h=>[h.serviceYear,h.combatPoints,h.shipBoxes,h.megaboxes,h.damagePoints,h.shuttleBoxes,h.weaponMounts.length,h.systems.length]),[[2003,850,476,25,701,36,14,32],[2001,2000,750,34,1056,36,28,51],[1966,175,54,0,54,0,4,8],[1966,125,52,0,52,0,3,7]]);
- for(const h of c){assert.equal(h.registrationAllowed,false);assert.equal(h.selectable,false);if(h.id===WORTHUS_ID)assert.ok(!getBuiltinShip(h.id));else assert.equal(getBuiltinShip(h.id)?.selectable,true);assert.equal(h.source.sha256.length,64);
+ for(const h of c){assert.equal(h.registrationAllowed,false);assert.equal(h.selectable,false);assert.equal(getBuiltinShip(h.id)?.selectable,true);assert.equal(h.source.sha256.length,64);
   assert.equal(new Set(h.systems.map(s=>s.sourceGroup)).size,h.systems.length);
   assert.equal(h.systems.filter(s=>s.kind==='sensor').reduce((n,s)=>n+s.iconValue,0),h.sensorStrength);
   for(const chart of Object.values(h.hitCharts))assert.deepEqual(chart.flatMap(([a,b])=>Array.from({length:b-a+1},(_,i)=>a+i)),Array.from({length:20},(_,i)=>i+1));

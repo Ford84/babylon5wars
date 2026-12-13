@@ -8,11 +8,10 @@ import {validateStarbaseLayout,systemDamageCapacity,destroyBaseSection} from '..
 import {validateSatelliteDeployment,satellitePivotLimit} from '../shared/orbital-satellite.mjs';
 import {typographyReview} from '../scripts/historical-scs-typography.mjs';
 const damage=h=>({tracks:Object.fromEntries(h.scs.systems.map(s=>[s.id,{marked:0}]))});
-test('three reviewed registrations retain source geometry, activation fingerprints and typography',async()=>{
- for(const [id,boxes,cp,mounts] of [[DAVEROUS_ID,476,850,14],[LEGION_A_ID,54,175,4],[LEGION_B_ID,52,125,3]]){
+test('four reviewed registrations retain source geometry, activation fingerprints and typography',async()=>{
+ for(const [id,boxes,cp,mounts] of [[DAVEROUS_ID,476,850,14],[WORTHUS_ID,750,2000,28],[LEGION_A_ID,54,175,4],[LEGION_B_ID,52,125,3]]){
   const h=getBuiltinShip(id);assert.ok(h?.selectable&&h.automaticCombatReady);assert.equal(h.scs.systems.reduce((n,s)=>n+s.boxes,0),boxes);assert.equal(h.combatPoints,cp);assert.equal(h.weaponMounts.length,mounts);assert.deepEqual(await verifyActivation(IMPORTED_SHIP_SOURCES.find(s=>s.id===id)),[]);assert.equal(typographyReview(id).sourceSha256,h.source.sha256);
  }
- assert.equal(getBuiltinShip(WORTHUS_ID),null);
 });
 test('Daverous uses registered base rules and weighted structure, not a mobile ship',()=>{
  const h=getBuiltinShip(DAVEROUS_ID);assert.equal(validateStarbaseLayout(h),true);assert.equal(h.scs.systems.reduce((n,s)=>n+systemDamageCapacity(h,s),0),701);assert.equal(h.shuttles,4);const d=destroyBaseSection(h,damage(h),'forward');assert.equal(d.tracks.forward_structure.marked,80);assert.equal(d.shipDestroyed,false);
