@@ -1,4 +1,4 @@
-import {isGlobalBlackHole} from './black-hole-battlefield.mjs';
+import {isGlobalBlackHole,isCloseBlackHole,CLOSE_BLACK_HOLE_EDGE} from './black-hole-battlefield.mjs';
 // Terrain assets are independent of ship/SCS registration. Geometry is visual;
  // the server-owned hex lists remain the authoritative terrain footprint.
 import {boardHexAt,boardContains,boardCentre,boardHexes} from './battle-setup.mjs';
@@ -169,10 +169,21 @@ export function atmosphericPlanetPlacement(map,h,hazards=[]){
  const atmosphereRadius=Math.max(radius+1,...cells.filter(c=>affected.has(key(c))).map(c=>{const p=pos(c);return Math.hypot(p.x-x,p.z-z)+12;}));
  return {x,z,radius,normal:n,atmosphereRadius,atmosphereHexCount:affected.size,atmosphereMode:affected.size===cells.length?'full':'edge'};
 }
+// Fit the outer disc (nominal GLB radius ratio 4.34) to the bottom edge, not the event horizon.
+// Model centre stays outside the grid; display scale never changes the rules footprint.
+export function closeBlackHolePlacement(map){
+ const edge=planetaryEdgeHexes(map,CLOSE_BLACK_HOLE_EDGE,0),a=pos(edge[0]),b=pos(edge.at(-1));
+ const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2},span=Math.hypot(b.x-a.x,b.z-a.z);
+ const {normal}=planetGlobePlacement(map,{boardEdge:CLOSE_BLACK_HOLE_EDGE,curvature:0});
+ const discRadius=span+12,radius=discRadius/4.34,offset=discRadius+Math.sqrt(3)*6;
+ return {x:mid.x+normal.x*offset,z:mid.z+normal.z*offset,radius,normal,discRadius};
+}
 export function terrainModelPlan(map,hazards=[]){
  const planets=[],asteroids=new Map(),rocks=[];
  for(const h of hazards){
-  if(isGlobalBlackHole(h)&&boardContains(map,h.source)){
+  if(isCloseBlackHole(h)){
+   planets.push({id:h.id,model:BLACK_HOLE_MODEL,...closeBlackHolePlacement(map)});
+  }else if(isGlobalBlackHole(h)&&boardContains(map,h.source)){
    planets.push({id:h.id,model:BLACK_HOLE_MODEL,...pos(h.source),radius:Math.sqrt(3)*6});
   }else if(h.type==='planet'&&Object.hasOwn(EDGE_BODY_MODELS,h.modelId)&&PLANET_EDGES.includes(h.boardEdge)){
    planets.push({id:h.id,model:EDGE_BODY_MODELS[h.modelId],...(isBlackHole(h)?planetGlobePlacement(map,h):atmosphericPlanetPlacement(map,h,hazards))});
@@ -195,8 +206,8 @@ export function terrainDisplayObjects(hazards=[],existing=[]){
  for(const o of bodies)objects.set(o.id,o);
  for(const h of hazards){
   if(isGlobalBlackHole(h)){
-   objects.set('terrain-object:'+h.id,{id:'terrain-object:'+h.id,kind:'black-hole',terrainKind:'stellar',label:'Black Hole · Event Horizon',hexes:[{...h.source}]});
-   objects.set('terrain-zone:'+h.id,{id:'terrain-zone:'+h.id,kind:'gravity',terrainKind:'gravity',label:'Black Hole Gravity · Strength '+h.strength+' (Board-wide)',hexes:h.hexes,overlay:false});continue;
+   if(!isCloseBlackHole(h))objects.set('terrain-object:'+h.id,{id:'terrain-object:'+h.id,kind:'black-hole',terrainKind:'stellar',label:'Black Hole · Event Horizon',hexes:[{...h.source}]});
+   objects.set('terrain-zone:'+h.id,{id:'terrain-zone:'+h.id,kind:'gravity',terrainKind:'gravity',label:'Black Hole Gravity · Strength '+h.strength+(isCloseBlackHole(h)?' (Board-wide · Bottom Edge)':' (Board-wide)'),hexes:h.hexes,overlay:false});continue;
   }
   if(!Object.hasOwn(terrainLabels,h.type))continue;
   const id=(h.type==='asteroid'?'terrain-asteroid:':'terrain-zone:')+h.id,body=hazards.find(x=>x.id===h.bodyId),parent=body?EDGE_BODY_MODELS[body.modelId]?.label:null;

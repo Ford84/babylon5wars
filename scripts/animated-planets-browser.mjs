@@ -19,6 +19,9 @@ try{
  await page.goto(url);
  const underlay=await page.evaluate(()=>window.checkBoardUnderlay());
  assert.deepEqual(underlay.ordinary.rock,underlay.baseline.rock,'board must not tint ordinary rocks even behind the original plane');
+ assert.equal(underlay.baseline.particle[3],255,'actual particle shader must draw a solid point');
+ assert.deepEqual(underlay.ordinary.particle,underlay.baseline.particle,'board must not tint a particle');
+ assert.deepEqual(underlay.celestial.particle,underlay.celestialBaseline.particle,'board must not tint particles during planet composition');
  assert.deepEqual(underlay.celestial.rock,underlay.celestialBaseline.rock,'board must not tint foreground rocks in planet pass');
  assert.deepEqual(underlay.celestial.earth,underlay.celestialBaseline.earth,'board must not tint isolated celestial surface');
  assert.ok(underlay.ordinary.board[3]>0&&underlay.ordinary.board[3]<255,'board visible where not covered');

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createMeteorParticleSwarm} from '../../src/meteor-swarm-object.js';
 import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE} from '../../src/earth-render-profile.js';
 
 import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,earthMaterialRole} from '../../src/earth-sketchfab-materials.js';
@@ -188,12 +189,13 @@ export function checkBoardUnderlay(){
  const fill=mesh(0xf59756,0,2,3.5,{transparent:true,opacity:.4,depthWrite:false});board.add(fill);
  const rock=mesh(0x74818f,-.75,0),earth=mesh(0x2864bf,.75,0),occluded=mesh(0xff0000,.75,-1);
  markEarthRenderLayer(earth);scene.add(rock,earth,occluded);
+ const swarm=createMeteorParticleSwarm({tracks:[{scene:0,start:[0,0,0],end:[0,0,0],radius:.73,phase:.5,cycles:1,rotation:[0,0,0],spin:[1,1,1]}]});scene.add(swarm.root);
  const plain=createEarthRenderPass(renderer,scene,camera),pass=createEarthRenderPass(renderer,scene,camera,{underlayScene:board});
  const pixel=(x,y)=>{const a=new Uint8Array(4),gl=renderer.getContext();gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);return [...a];};
- const sample=()=>({rock:pixel(20,32),earth:pixel(44,32),board:pixel(32,15),outside:pixel(0,0)});
+ const sample=()=>({rock:pixel(20,32),earth:pixel(44,32),board:pixel(32,15),particle:pixel(32,32),outside:pixel(0,0)});
  try{
   plain.render(false);const baseline=sample();pass.render(false);const ordinary=sample();
   plain.render(true);const celestialBaseline=sample();pass.render(true);const celestial=sample();
   return {baseline,ordinary,celestialBaseline,celestial,error:renderer.getContext().getError(),mask:camera.layers.mask};
- }finally{plain.dispose();pass.dispose();geometry.dispose();materials.forEach(m=>m.dispose());renderer.dispose();}
+ }finally{swarm.dispose();plain.dispose();pass.dispose();geometry.dispose();materials.forEach(m=>m.dispose());renderer.dispose();}
 }
