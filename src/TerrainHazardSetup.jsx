@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {MAP_PRESETS,boardHexes,boardContains} from '../shared/battle-setup.mjs';
 import {blackHoleField,blackHoleSource} from '../shared/black-hole-battlefield.mjs';
-import {BATTLEFIELD_TYPES,TERRAIN_LABELS,TERRAIN_COLOURS,battlefieldType,battlefieldSettings,isGeneratedTerrain,newTerrainZone,paintTerrainHexes,hexKey} from '../shared/terrain-editor.mjs';
+import {BATTLEFIELD_TYPES,TERRAIN_LABELS,TERRAIN_COLOURS,battlefieldType,battlefieldSettings,isGeneratedTerrain,newTerrainZone,paintTerrainHexes,hexKey,terrainFeatureRules} from '../shared/terrain-editor.mjs';
 import {FACING_OPTIONS} from '../shared/ship-facing.mjs';
 import TerrainHexPicker from './TerrainHexPicker.jsx';
 import {PLANET_MODELS,EDGE_BODY_MODELS,isBlackHole,PLANET_EDGES,planetaryEdgeHexes,ASTEROID_MODELS,isIndividualAsteroid,placeIndividualAsteroid} from '../shared/terrain-models.mjs';
@@ -32,6 +32,7 @@ function GraphicalTerrainHazardSetup({game,busy,onSave}){
  <label>New Terrain Feature<select value={newType} onChange={e=>setNewType(e.target.value)}>{Object.entries(TERRAIN_LABELS).filter(([id])=>(id!=='electromagnetic-storm'||type!=='electromagnetic-storm')&&(id!=='gravity'||type!=='black-hole')).map(([id,label])=><option key={id} value={id}>{label}</option>)}<option value="individual-asteroid">Individual Asteroid</option></select></label><button type="button" disabled={zones.length>=126||type==='electromagnetic-storm'&&newType==='electromagnetic-storm'||type==='black-hole'&&newType==='gravity'} onClick={add}>Add Terrain Feature</button>
  {zones.length>0&&<label>Selected Terrain Zone<select value={selected} onChange={e=>{setSelected(e.target.value);setTool('paint');}}><option value="">Choose Zone</option>{zones.map(h=><option key={h.id} value={h.id}>{zoneLabel(h)} · {h.id} · {h.hexes.length} Hexes</option>)}</select></label>}
  {zone&&<fieldset><legend>{zoneLabel(zone)} · {zone.hexes.length} Hexes</legend>
+ <div className="terrain-feature-rules" role="region" aria-label={zoneLabel(zone)+' Rules'}><strong>{zoneLabel(zone)} Rules</strong><ul>{terrainFeatureRules(zone,type).map(rule=><li key={rule}>{rule}</li>)}</ul></div>
  {zone.type==='planet'||zone.type==='moon'?<label>Planetary Appearance<select value={zone.modelId} onChange={e=>{const modelId=e.target.value;patch({modelId});}}>{Object.values(zone.type==='planet'&&isBlackHole(zone)?EDGE_BODY_MODELS:PLANET_MODELS).map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></label>:null}
  {isIndividualAsteroid(zone)?<>
  <label>Asteroid Shape<select value={zone.modelId} onChange={e=>rockPatch({modelId:e.target.value})}>{Object.values(ASTEROID_MODELS).map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
