@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {installedInventory} from '../scripts/stage3-installed-mechanics.mjs';
+import {installedInventory,SOURCE_INDEX} from '../scripts/stage3-installed-mechanics.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {BUILTIN_SHIP_CATALOG} from '../shared/ship-catalog.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
@@ -9,6 +9,9 @@ test('Stage 3B inventories every registered hull and fighter, preserves source a
  const report=installedInventory(),{summary,ships,fighters}=report;
  assert.equal(ships.length,HULL_PROFILES.length);assert.equal(new Set(ships.map(h=>h.id)).size,ships.length);
  assert.equal(summary.manifest,activationManifest.enabled.length);
+ assert.equal(SOURCE_INDEX.reduce((n,a)=>n+a.pdfs.length,0),461);
+ assert.ok(summary.sourceStatus['hash-and-page-match']>0);
+ assert.ok(!Object.hasOwn(summary.sourceStatus,'index-not-supplied'));
  assert.equal(summary.activeHulls,BUILTIN_SHIP_CATALOG.filter(h=>h.selectable===true&&h.automaticCombatReady===true).length);
  assert.equal(ships.find(h=>h.id==='centauri-vorchan-v3-2e-sf').active,true);
  assert.ok(FIGHTER_CATALOG.every(f=>fighters.some(x=>x.id===f.id)));

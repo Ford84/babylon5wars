@@ -19,6 +19,7 @@ import {isVorlonAssaultFighter} from '../shared/vorlon-assault-fighter.mjs';
 import {fighterWeaponOptions} from '../shared/fighter-weapons.mjs';
 import {combatFlyerCapacity,carrierArmedShuttleProfile} from '../shared/flyer-shuttle.mjs';
 import {shadowEnhancementPairs} from '../shared/shadow-enhancement-runtime.mjs';
+export const SOURCE_INDEX=JSON.parse(readFileSync(new URL('../docs/stage3-source-index.json',import.meta.url),'utf8'));
 const list=x=>Array.isArray(x)?x:[];
 const uniq=x=>[...new Set(x)].sort();
 const group=x=>x==='Centauri'?'Centauri Republic':x??'Unclassified';
@@ -52,7 +53,7 @@ function fighterRow(f,archives,carriers){
  const unresolved=groups.filter(w=>w.role!=='ammunitionWeapon'&&w.guns>1&&w.linked!==true&&special==='ordinary').map(w=>w.role);
  return {id:f.id,name:f.name,faction:group(f.faction),active:f.selectable!==false,source:sourceRef(f,archives),technology:firstOneTechnologyProfile(f),groups,fireRoute:special,unlinkedReview:unresolved,options:capture(()=>fighterWeaponOptions(f).map(w=>{const {id:option,...card}=w;return {option,...weaponRow(card,'fighter',f)}})),eligibleCarriers:carriers.filter(h=>h.active&&Array.isArray(h.carrierOptions)&&h.carrierOptions.includes(f.id)).map(h=>h.id),...fields(f,['fighterCount','class','specialRules','navigatorOption','optionalNavigator','serviceYear','deployment','hotRefit','runtimeStatus'])};
 }
-export function installedInventory({hulls=BUILTIN_SHIP_CATALOG,fighters=[...CENTAURI_HISTORICAL_CONFIGURATIONS,...EARTH_FIGHTER_SOURCES,...FIGHTER_CATALOG],expectedIds=EXPECTED_PLAYABLE_IDS,manifestIds=activationManifest.enabled,archives=null}={}){
+export function installedInventory({hulls=BUILTIN_SHIP_CATALOG,fighters=[...CENTAURI_HISTORICAL_CONFIGURATIONS,...EARTH_FIGHTER_SOURCES,...FIGHTER_CATALOG],expectedIds=EXPECTED_PLAYABLE_IDS,manifestIds=activationManifest.enabled,archives=SOURCE_INDEX}={}){
  const expected=new Set(expectedIds),manifest=new Set(manifestIds);
  const ships=hulls.map(h=>hullRow(h,archives,expected,manifest)).sort((a,b)=>a.id.localeCompare(b.id));
  const aircraft=[...new Map(fighters.map(f=>[f.id,f])).values()].map(f=>fighterRow(f,archives,ships)).sort((a,b)=>a.id.localeCompare(b.id));
@@ -69,6 +70,6 @@ export function installedInventory({hulls=BUILTIN_SHIP_CATALOG,fighters=[...CENT
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const i=process.argv.indexOf('--source-index');
  if(i>=0&&!process.argv[i+1])throw new Error('--source-index requires a JSON file');
- const report=installedInventory({archives:i<0?null:JSON.parse(readFileSync(process.argv[i+1],'utf8'))});
+ const report=installedInventory({archives:i<0?SOURCE_INDEX:JSON.parse(readFileSync(process.argv[i+1],'utf8'))});
  console.log(JSON.stringify(process.argv.includes('--summary')?report.summary:report,null,2));
 }
