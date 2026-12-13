@@ -52,3 +52,73 @@ export function newTerrainZone(type,zones,map=MAP_PRESETS.standard){
  if(type==='individual-asteroid')return {id:'terrain-'+n,type:'asteroid',modelId:'asteroid-01',asteroidRadius:0,asteroidRotation:0,hexes:[]};
  return {id:'terrain-'+n,type,hexes:[],...(type==='planet'?{modelId:DEFAULT_PLANET_MODEL,boardEdge:'bottom',curvature:0,hexes:planetaryEdgeHexes(map,'bottom',0)}:type==='moon'?{modelId:'planet-barren'}:type==='debris'?{strength:1}:type==='atmosphere'?{thickness:1}:type==='gravity'?{strength:1,edge:0}:type==='meteor-swarm'?{classModifier:0}:{})};
 }
+
+// Presentation only: describe the rules currently executed by terrain-
+// physical, terrain-hazards, terrain-surface, terrain-hazard-events and
+// dark-matter-battle. Do not imply unsupported tabletop mechanics are active.
+export function terrainFeatureRules(zone,battlefield='normal-space'){
+ if(!zone)return [];
+ const resistance='Units with First One environmental resistance';
+ if(isBlackHole(zone))return [
+  'Entering the event horizon destroys any unit, with no crew survival roll. Occupied hexes block line of sight.',
+  'Legacy black hole placement does not create a gravity field by itself. Use the dedicated Black Hole map for board-wide gravity.'
+ ];
+ switch(zone.type){
+  case 'planet':case 'moon':
+   if(zone.modelId==='planet-gas-giant'||zone.gasGiant===true)return [
+    'Gas giants have no solid surface in the current simulator: their footprint does not cause surface crashes or block line of sight.',
+    'Atmospheric drag, damage and gravity require separately configured zones. Appearance alone does not set their strength.'
+   ];
+   return [
+    'Solid surface hexes block line of sight. Ships entering the surface crash and are destroyed; crew survival is rolled separately.',
+    'Fighters and shuttles may land if their remaining thrust is at least their speed and they are atmosphere-capable when atmosphere is present. Forced entry (such as gravity) causes a crash instead.',
+    'Atmosphere and gravity are separate hazards; attach those zones to this body to apply their effects.'
+   ];
+  case 'debris':return [
+   'On entering each debris hex, roll 1D20 against the debris hit number: incoming defence × strength ÷ 3 (÷ 4 for agile ships; ÷ 5 for small craft), rounded to the nearest integer.',
+   'On a hit, damage equals 1D10 + speed + hit number − roll (1D6 instead for small craft). Fighters are checked individually.',
+   'Debris Strength increases both the chance of impact and the damage.'
+  ];
+  case 'atmosphere':return [
+   'After movement, speed is reduced by the greatest effective Atmospheric Thickness crossed that turn, to a minimum of zero.',
+   'Non-atmospheric craft take unarmoured damage equal to current speed × effective thickness for each entered atmospheric hex.',
+   resistance+' reduce effective thickness by 1 (minimum 0). Linked atmosphere also affects landing eligibility.'
+  ];
+  case 'gravity':return [
+   'At turn end, affected ships, fighters and shuttles are pulled up to Gravity Strength hexes towards the selected edge, point or attached body. This is displacement, not voluntary movement.',
+   resistance+' reduce pull strength by 1 (minimum 0). Forced contact with a solid surface causes a crash.',
+   ...(zone.source&&!zone.bodyId&&zone.physicalSource===true?['The selected physical source hex destroys units reaching it and blocks line of sight.']:[])
+  ];
+  case 'asteroid':return [
+   'Asteroid hexes obstruct line of sight. Entering them causes an impact check: speed × 1D10 damage, with armour applying (raking damage for ships).',
+   resistance+' use speed reduced by 2 for the damage calculation (minimum 0). Half-phased Shadow ships can pass through without asteroid impact.',
+   ...(zone.modelId!==undefined?['Individual asteroids use the same hazard rules across their occupied footprint; rotation is visual only.']:[])
+  ];
+  case 'dust':return [
+   'Dust damage is resolved after movement against the side facing the direction of travel. Armour applies.',
+   'Ship damage is half current speed, rounded down. Small craft take one third of speed above 10, rounded down (minimum 0).',
+   resistance+' reduce damage by 25% before rounding down.'
+  ];
+  case 'nebula':return [
+   'Local Nebula zones are visual only: painting this feature does not activate local nebula combat or movement penalties.',
+   battlefield==='nebula'?'The selected Nebula battlefield already applies its rules across the entire board, including outside this footprint.':'Select Nebula as the battlefield environment to apply nebula rules across the entire board.',
+   'Board-wide nebula rules prevent EW allocations, reduce thruster/jinking capability, penalise fire control, damage, missile range and interception, and disable ordinary electromagnetic weapons. First One exceptions apply.'
+  ];
+  case 'meteor-swarm':return [
+   'Each entered meteor hex triggers a 1D20 check against the unit-size chart (individual checks for fighters). Speed 4 or less gives −1; speed above 12 gives +1. The configured Meteor Hit Modifier also adjusts the roll.',
+   'Each detected meteor inflicts 1D10 + current speed damage, with armour applying. Ships may use eligible reserved defensive guns to intercept detected meteors.',
+   resistance+' subtract 2 from the meteor check.'
+  ];
+  case 'electromagnetic-storm':return [
+   'At the start of each scheduled turn, units inside the zone suffer storm effects. Ships lose 1D6 sensors and 2D6 initiative; eligible ships also risk temporary power loss and electromagnetic system attacks.',
+   'Small craft lose up to 1D3 offensive bonus (not below half the printed bonus, rounded up) and 2D6 initiative.',
+   resistance+' reduce each effect roll by 1 (minimum 0) and are immune to storm power loss and system attacks. Leave Storm Turns blank to activate every turn.'
+  ];
+  case 'dark-matter-cloud':return [
+   'Enemy units inside the cloud are concealed unless detected; contacts reveal limited position and class information rather than full ship details.',
+   'Allocate EW to sensor pings from inside the cloud: normal range is 5 hexes per allocated EW point. Offensive EW costs increase with the age of the contact.',
+   'Stale echoes restrict targeting; ballistic fire requires a current contact. First One environmental resistance doubles detection range while retaining normal reveal range and eligible jammer benefits.'
+  ];
+  default:return ['No gameplay rules summary is available for this terrain feature.'];
+ }
+}

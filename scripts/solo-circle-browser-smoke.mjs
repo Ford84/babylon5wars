@@ -1,3 +1,4 @@
+import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {defaultFleetPosition} from '../shared/fleet-setup.mjs';
@@ -15,9 +16,8 @@ try{
  await page.getByLabel('Password').fill('Local-test-only-fleet-2026-Strong');
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
- const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
  assert.equal(await page.getByLabel('New Battle Map',{exact:true}).count(),0);
- await page.getByRole('button',{name:'Create Solo Test'}).click();const id=(await (await created).json()).id;
+ const id=await createPassiveBrowserBattle(page);
  await page.getByLabel('Map Size',{exact:true}).waitFor();
  assert.equal(await page.getByLabel('Map Size',{exact:true}).inputValue(),'standard-rect');
  const mapSaved=page.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
