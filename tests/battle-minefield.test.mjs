@@ -30,3 +30,9 @@ test('actual battle EW commands spend normal sensor budget; hidden roster never 
 test('Leevan mixed complement and Seltat specialist-only complement preserve independent physical profiles',()=>{
  for(const [id,p] of Object.entries(MINESWEEPER_SOURCE_PROFILES)){const hull={id,source:{sha256:p.sha256}},ship={id:'a',label:'Test'},craft=Array.from({length:p.ordinary+p.special},(_,i)=>({id:'s'+i,slot:i+1,carrierId:'a',stats:{id:'ordinary'}}));const result=applyMinesweeperComplement(hull,ship,craft);assert.equal(result.length,p.ordinary+p.special);assert.equal(result.filter(c=>c.craftType==='minesweeping-shuttle').length,p.special);assert.ok(result.filter(c=>c.craftType==='minesweeping-shuttle').every(c=>c.stats.armour===p.armour&&c.stats.boxes===p.boxes&&c.stats.mineDetectionBonus===4));assert.ok(result.filter(c=>!c.craftType).every(c=>c.stats.armour===0));assert.deepEqual(applyMinesweeperComplement({...hull,source:{sha256:'fake'}},ship,craft),[]);}
 });
+test('real movement command reveals contacts along travelled hexes and survives JSON save/load',()=>{
+ let s=make();s.ships[0].speed=6;
+ for(const p of ['p1','p2'])s=step(s,p,{type:'power'});s=step(s,'p1',{type:'initiative'},2);s=step(s,'p2',{type:'initiative'},19);
+ s=step(s,'p1',{type:'ew',mineDetection:8});s=step(s,'p2',{type:'ew'});for(const p of ['p1','p2'])s=step(s,p,{type:'jump',open:false});assert.equal(s.phase,'movement');assert.deepEqual(battleView(s,'p1').minefield.contacts,[]);
+ s=JSON.parse(JSON.stringify(s));s=step(s,'p1',{type:'move',action:{type:'advance',hexes:6}});assert.equal(s.ships[0].q,7);assert.equal(s.ships[0].r,1);assert.deepEqual(battleView(s,'p1').minefield.contacts,[{id:'hidden-rakir',q:11,r:1}]);
+});
