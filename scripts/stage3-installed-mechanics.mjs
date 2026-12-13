@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {BUILTIN_SHIP_CATALOG} from '../shared/ship-catalog.mjs';
 import {EXPECTED_PLAYABLE_IDS,activationManifest} from '../shared/ship-activation-registry.mjs';
 import {FIGHTER_CATALOG,fighterOptionsForCarrier} from '../shared/fighter-catalog.mjs';
 import {CENTAURI_HISTORICAL_CONFIGURATIONS} from '../shared/centauri-historical-fighter-source.mjs';
@@ -37,12 +38,13 @@ function sourceRef(profile,archives){
 }
 function hullRow(h,archives,expected,manifest){
  const active=h.selectable===true&&h.automaticCombatReady===true;
+ const raw=HULL_PROFILES.find(x=>x.id===h.id);
  const weapons=list(h.weapons).map(w=>({...weaponRow(w,'ship',h),mounts:list(h.weaponMounts).filter(m=>m.weaponId===w.id).map(m=>fields(m,['id','mountNumber','section','arc','attachedSections','damageBoxes','armour']))}));
  const systems=list(h.scs?.systems).map(s=>fields(s,['id','kind','section','boxes','armour','arc','powerRequired','iconValue','sensorStrength','shieldFactor','rechargeRate','repairRate','transferRate','mountNumber']));
  const specialist=list(h.sourceMechanics).map(m=>({id:m.id,kind:m.kind,description:m.description,sourceReference:m.sourceReference,route:m.kind==='weapon'?WEAPON_CATALOG[m.id]?'catalogue':'review':m.kind==='system'?'equipment-review':SHIP_MECHANIC_REGISTRY[m.id]??null}));
  const flyerCapacity=capture(()=>combatFlyerCapacity(h));
  const options=capture(()=>fighterOptionsForCarrier(h).map(f=>f.id).sort());
- return {id:h.id,name:h.name,faction:group(h.faction),class:h.class,active,selectable:h.selectable===true,automaticCombatReady:h.automaticCombatReady===true,expected:expected.has(h.id),manifest:manifest.has(h.id),scenarioOnly:h.scenarioOnly??false,source:sourceRef(h,archives),activationEvidence:fields(h.activationEvidence,['approvalMode','dataRevision','sourceSha256','sourceReview','recordSha256']),activationBlocked:list(h.verification?.activationBlocked),dataRevision:h.dataRevision??null,technology:firstOneTechnologyProfile(h),weapons,systems,specialist,carrierOptions:options,flyerCapacity,flyer:typeof flyerCapacity==='number'&&flyerCapacity>0?weaponRow(carrierArmedShuttleProfile(h).weapon,'shuttle',h):null,shadowEnhancementPairs:capture(()=>shadowEnhancementPairs(h)),...fields(h,['powerModel','elint','traits','specialNotes','specialRules','hangar','shuttles','fighterComplement','fixedFighterComplement','combatFlyers','assaultShuttleComplement','marineComplement','assaultShip','adaptiveArmour','chameleonSensors','shadow','shadowEquipment','historicalReactorRefit','serviceYear','servicePeriod','deployment','variantOf','supportedScenarios','uniqueVessel','limitedDeploymentPercent','limitedDeploymentException','customRefit'])};
+ return {id:h.id,name:h.name,faction:group(h.faction),class:h.class,active,selectable:h.selectable===true,automaticCombatReady:h.automaticCombatReady===true,registryAvailability:raw?{selectable:raw.selectable===true,automaticCombatReady:raw.automaticCombatReady===true}:null,expected:expected.has(h.id),manifest:manifest.has(h.id),scenarioOnly:h.scenarioOnly??false,source:sourceRef(h,archives),activationEvidence:fields(h.activationEvidence,['approvalMode','dataRevision','sourceSha256','sourceReview','recordSha256']),activationBlocked:list(h.verification?.activationBlocked),dataRevision:h.dataRevision??null,technology:firstOneTechnologyProfile(h),weapons,systems,specialist,carrierOptions:options,flyerCapacity,flyer:typeof flyerCapacity==='number'&&flyerCapacity>0?weaponRow(carrierArmedShuttleProfile(h).weapon,'shuttle',h):null,shadowEnhancementPairs:capture(()=>shadowEnhancementPairs(h)),...fields(h,['powerModel','elint','traits','specialNotes','specialRules','hangar','shuttles','fighterComplement','fixedFighterComplement','combatFlyers','assaultShuttleComplement','marineComplement','assaultShip','adaptiveArmour','chameleonSensors','shadow','shadowEquipment','historicalReactorRefit','serviceYear','servicePeriod','deployment','variantOf','supportedScenarios','uniqueVessel','limitedDeploymentPercent','limitedDeploymentException','customRefit'])};
 }
 function fighterRow(f,archives,carriers){
  const special=isShadowFighter(f)?'shadow-polarity':isVorlonAssaultFighter(f)?'vorlon-assault':f.weapon?.fighterShotBudget===2&&f.weapon?.combinedShot?'explicit-combined-slots':'ordinary';
@@ -50,7 +52,7 @@ function fighterRow(f,archives,carriers){
  const unresolved=groups.filter(w=>w.role!=='ammunitionWeapon'&&w.guns>1&&w.linked!==true&&special==='ordinary').map(w=>w.role);
  return {id:f.id,name:f.name,faction:group(f.faction),active:f.selectable!==false,source:sourceRef(f,archives),technology:firstOneTechnologyProfile(f),groups,fireRoute:special,unlinkedReview:unresolved,options:capture(()=>fighterWeaponOptions(f).map(w=>{const {id:option,...card}=w;return {option,...weaponRow(card,'fighter',f)}})),eligibleCarriers:carriers.filter(h=>h.active&&Array.isArray(h.carrierOptions)&&h.carrierOptions.includes(f.id)).map(h=>h.id),...fields(f,['fighterCount','class','specialRules','navigatorOption','optionalNavigator','serviceYear','deployment','hotRefit','runtimeStatus'])};
 }
-export function installedInventory({hulls=HULL_PROFILES,fighters=[...CENTAURI_HISTORICAL_CONFIGURATIONS,...EARTH_FIGHTER_SOURCES,...FIGHTER_CATALOG],expectedIds=EXPECTED_PLAYABLE_IDS,manifestIds=activationManifest.enabled,archives=null}={}){
+export function installedInventory({hulls=BUILTIN_SHIP_CATALOG,fighters=[...CENTAURI_HISTORICAL_CONFIGURATIONS,...EARTH_FIGHTER_SOURCES,...FIGHTER_CATALOG],expectedIds=EXPECTED_PLAYABLE_IDS,manifestIds=activationManifest.enabled,archives=null}={}){
  const expected=new Set(expectedIds),manifest=new Set(manifestIds);
  const ships=hulls.map(h=>hullRow(h,archives,expected,manifest)).sort((a,b)=>a.id.localeCompare(b.id));
  const aircraft=[...new Map(fighters.map(f=>[f.id,f])).values()].map(f=>fighterRow(f,archives,ships)).sort((a,b)=>a.id.localeCompare(b.id));

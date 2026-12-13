@@ -2,13 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {installedInventory} from '../scripts/stage3-installed-mechanics.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {BUILTIN_SHIP_CATALOG} from '../shared/ship-catalog.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
 import {activationManifest} from '../shared/ship-activation-registry.mjs';
 test('Stage 3B inventories every registered hull and fighter, preserves source and availability distinctions',()=>{
  const report=installedInventory(),{summary,ships,fighters}=report;
  assert.equal(ships.length,HULL_PROFILES.length);assert.equal(new Set(ships.map(h=>h.id)).size,ships.length);
  assert.equal(summary.manifest,activationManifest.enabled.length);
- assert.equal(summary.activeHulls,HULL_PROFILES.filter(h=>h.selectable===true&&h.automaticCombatReady===true).length);
+ assert.equal(summary.activeHulls,BUILTIN_SHIP_CATALOG.filter(h=>h.selectable===true&&h.automaticCombatReady===true).length);
+ assert.equal(ships.find(h=>h.id==='centauri-vorchan-v3-2e-sf').active,true);
  assert.ok(FIGHTER_CATALOG.every(f=>fighters.some(x=>x.id===f.id)));
  assert.equal(new Set(fighters.map(f=>f.id)).size,fighters.length);
  for(const h of ships){const original=HULL_PROFILES.find(x=>x.id===h.id);assert.equal(h.systems.length,original.scs?.systems?.length??0);assert.equal(h.weapons.length,original.weapons?.length??0);}
