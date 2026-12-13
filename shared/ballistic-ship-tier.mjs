@@ -9,7 +9,7 @@ import {advancePiercingMissile} from './ballistic-piercing.mjs';
 import {advanceFlashMissile} from './ballistic-flash.mjs';
 import {recordHarmHit,multiwarheadCount,recordChaffHit} from './ship-missile-technology.mjs';
 import {rollDice} from './dice.mjs';
-import {nonStackingInterceptionGroup} from './interception-policy.mjs';
+import {nonStackingInterceptionGroup,retainFighterInterception} from './interception-policy.mjs';
 import {cssOf} from './chameleon-combat.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {cssImpactAlias} from './chameleon-ballistics.mjs';
@@ -119,7 +119,7 @@ export function filterAfterBallistics(s){
  for(const d of s.defences)d.fighterAttacks=(d.fighterAttacks??[]).filter(a=>fighterIds.has(a.id));
  for(const d of s.defences){
   d.defence.assignments=d.defence.assignments.filter(a=>reserveKeys.has(gunKey(a))&&(keys.has(a.attackId)||fighterIds.has(a.attackId)));
-  d.fighterModifiers=Object.fromEntries(Object.entries(d.fighterModifiers??{}).filter(([id])=>keys.has(id)||fighterIds.has(id)));
+  d.fighterModifiers=Object.fromEntries(Object.entries(d.fighterModifiers??{}).filter(([id])=>keys.has(id)||fighterIds.has(id)).map(([id,m])=>[id,retainFighterInterception(m,(flightId,slot)=>{const f=units.get(flightId);return liveUnit(flightId)&&f.kind==='fighter-flight'&&fighterFlightStatus(f).activeSlots.includes(slot);})]));
  }
  releaseCancelledModernOrders(s,spent);
 }

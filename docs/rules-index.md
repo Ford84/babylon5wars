@@ -524,5 +524,11 @@ Second Edition Rules Compendium PDF p243. Sample occupied cloud hexes at turn st
 ### Centauri Phase 9G — Worthus shared sections
 Original Worthus WCR V2 p1 note, Compendium PDF pp115–117, Kitchen Sink §§9.4.4–9.4.8. Exact-source membership and polygon validation, shared normal and called hits, section-loss and selected-section overflow, integral symmetric reactor network with isolated-local supply, automatic shedding and polygon SCS markers. The 13/13/13/13/26 nominal reactor allocation and post-isolation shared supply and overflow convention are implementation interpretations (see docs/centauri-phase9g.md), not separately printed WCR ratings. Canonical importer and focused local tests passed; candidate review and integrated CI pending.
 
+### Shared defensive mechanics Stage 1 — passive interceptor web
+2E Compendium PDF pp38,49,73,86,153,233. Register four existing Earth interceptor profiles in the delegated capability catalogue; maintain authoritative current offline coverage including forced cloud and burst-power shutdowns. Attack adapter tests cover nonstacking overlap, mode privacy, same-hex approach, ordinary/advanced/phasing attackers, ship, fighter, Combat Flyer and ballistic hit calculations. No League implementation. See `docs/weapon-rules-reference.md` and `tests/energy-web-integration.test.mjs`.
+
+### Shared weapon coordination — Stage 2
+Second Edition Rules Compendium PDF pp35–36, 47, 49, 54–57, 71–72, 77–78, 89–90. Preserve simultaneous fire within each tier; remove unavailable defensive mounts and individual defensive fighter groups between tiers, without retargeting or weakening linked damage rules. See `docs/shared-weapon-coordination.md` and `tests/shared-weapon-coordination.test.mjs`. Mixed-rating ordering retained; generic unlinked multi-gun fighter support remains incomplete. Integrated gate pending.
+
 ### Phase 9F — privateer preparation
 Variants-6 original Cestus, Dux and Liuli sheets. Light Particle Cannon printed power 5. Standard privateer registration and Raider/Liuli unresolved rules tracked in docs/centauri-phase9f.md.
