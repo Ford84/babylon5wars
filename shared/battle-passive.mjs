@@ -1,3 +1,4 @@
+import {shadowTelepathOptions} from './shadow-special-battle.mjs';
 import {meteorPendingView} from './terrain-meteor-strikes.mjs';
 import {movementOptions} from './movement-options.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
@@ -60,6 +61,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.meteorPending){const p=meteorPendingView(s,id),gun=[...(p.guns??[])].sort((a,b)=>a.intercept-b.intercept||a.id.localeCompare(b.id))[0];command={type:'meteor-intercept',id:p.id,guns:gun?[gun.id]:[]};}
   else if(s.pulsarPending){const p=s.pulsarPending;command={type:'pulsar-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.carrierEscape)command={type:'carrier-escape',selected:s.carrierEscape.craft.slice(0,s.carrierEscape.count).map(x=>x.id)};
+  else if(s.phase==='telepathic_attacks'){const o=shadowTelepathOptions(s,id)[0],target=s.opponentBehaviour==='basic'?[...o.targets].sort((a,b)=>b.threshold-a.threshold||a.targetId.localeCompare(b.targetId))[0]:null;command={type:'shadow-telepath',unitId:o.unitId,targetId:target?.targetId??null};}
   else if(s.phase==='enormous_ew')command={type:'enormous-ew',redirects:[]};
   else if(s.phase==='close_combat_ew')command={type:'close-combat-ew',shipId:ccewEligible(s).find(x=>x.owner_id===id&&!Object.hasOwn(s.closeCombatEW,x.id)).id,allocation:{}};
   else if(s.podPending)command={type:'pod-security',shift:2};
@@ -180,6 +182,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    }else if(!decision)decision={command:null,reason:'required-passive-action'};
   }
   const decisionTurn=s.turn,decisionPhase=s.phase,targets=s.aiTargets;
+  if(command.type==='power'&&ship&&trial(ship).shadowCloud?.exposure?.inside)command={...command,extraEW:0,extraJumpRecharge:0,doubleArm:[]};
   s=executeCommand(s,id,command,die);journal.push(...s.journal);
   if(targetShipId){s.aiTargets={...targets};if(decision.targetId)s.aiTargets[targetShipId]=decision.targetId;else delete s.aiTargets[targetShipId];}
   else if(targets)s.aiTargets={...targets};

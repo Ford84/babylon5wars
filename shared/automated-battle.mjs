@@ -1,3 +1,6 @@
+import {refreshShadowTelepathy,shadowTelepathActors,applyShadowPsiInitiative,startShadowPsiMovement,finishShadowPsiMovement} from './shadow-special-battle.mjs';
+import {scenarioAutonomousOwners} from './shadow-autonomous-scenario.mjs';
+import {sampleEnergyCloud} from './shadow-energy-cloud.mjs';
 import {isShadowFighter as shadowPolarityFlight} from './shadow-fighter-bombs.mjs';
 import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
@@ -96,6 +99,7 @@ export function requiredActors(s){
 function markShip(s,ship){s.unitPhaseLocks??={};s.unitPhaseLocks[ship.id]=true;if(s.ships.filter(x=>x.owner_id===ship.owner_id&&live(x,s.turn)).every(x=>s.unitPhaseLocks[x.id]))s.locks[ship.owner_id]=true;}
 function next(s,phase){s.phase=phase;s.locks={};s.unitPhaseLocks={};s.unitPhaseStamp=s.turn+':'+phase;record(s,'phase_advanced',{to:phase});}
 function checkVictory(s,die=rollDie){
+ if(s.shadowTelepaths)refreshShadowTelepathy(s);
  reconcileShadowBombs(s);
  reconcileShadowRescueDestruction(s);
  refreshShadowFighterControl(s);
@@ -119,9 +123,10 @@ function checkVictory(s,die=rollDie){
  // Local dimensional boards may legitimately contain only one fleet.
  // The separate coordinator owns global victory and absence checks.
  if(s.dimensionalBoard===true&&alive.length>0)return false;
- if(new Set(alive.map(x=>x.owner_id)).size<2){s.status='finished';s.winner=alive[0]?.owner_id||null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
+ const survivingOwners=[...new Set([...alive.map(x=>x.owner_id),...scenarioAutonomousOwners(s)])];
+ if(survivingOwners.length<2){s.status='finished';s.winner=survivingOwners[0]??null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
-function startMovement(s,die=rollDie){refreshShadowFighterControl(s);return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
+function startMovement(s,die=rollDie){if(s.shadowTelepaths){refreshShadowTelepathy(s);startShadowPsiMovement(s);}refreshShadowFighterControl(s);return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
 function attackShips(s){const units=s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};const aegis=activeAegisTargets(x,s.turn,s.closeCombatEW?.[x.id]?.aegis?.assignments);t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets,...(Object.keys(aegis).length?{aegisTargets:aegis}:{})};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);return shieldProjectionSnapshot(units,s.turn,{terrain:s.scenario?.terrainType??s.mapEnvironment});}
 function endTurn(s,die){
  reconcileShadowBombs(s);
@@ -237,7 +242,7 @@ function resolveFighterShipDamage(s,choices,die=null){
  s.fighterShipResolvedTurn=s.turn;s.fighterShipTier=null;return true;
 }
 function finishEW(s,die){return finishEWPhase(s,die,{attackShips,next,beginJump});}
-function beginJump(s,die=rollDie){if(hasDarkMatterZones(s)&&s.ballisticLaunchTurn!==s.turn&&launchPhaseRequired(s,attackShips(s))){s.ballisticOrders=[];next(s,'ballistic_launch');return;}if(!s.operations){startMovement(s,die);return;}next(s,'jump_formation');}
+function beginJump(s,die=rollDie){if(s.shadowTelepaths&&s.telepathyPhaseTurn!==s.turn){s.telepathyPhaseTurn=s.turn;next(s,'telepathic_attacks');refreshShadowTelepathy(s);if(shadowTelepathActors(s).length)return;}if(s.phase==='telepathic_attacks'&&applyShadowPsiInitiative(s))initiativeOrder(s,die);if(hasDarkMatterZones(s)&&s.ballisticLaunchTurn!==s.turn&&launchPhaseRequired(s,attackShips(s))){s.ballisticOrders=[];next(s,'ballistic_launch');return;}if(!s.operations){startMovement(s,die);return;}next(s,'jump_formation');}
 function postTurn(s,die){
  if(s.operations)reconcileBattleCargo(s);
  if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
@@ -264,14 +269,17 @@ function completeTurn(s,die=rollDie){
  }
  if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
  finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
+ if(s.shadowTelepaths)for(const ship of s.ships)delete trial(ship).shadowTelepathControl;
  s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
+ sampleEnergyCloud(s);
  beginBattleUnreliableTurn(s,die);
  if(s.dimensionalBoard===true)s.dimensionalTurnReady=true;
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
 function resolveTier(s,die){return resolveShipTier(s,die,{attackShips,members,endTurn});}
 function beginFighterOrders(s){
+ if(s.shadowTelepaths){refreshShadowTelepathy(s);finishShadowPsiMovement(s);}
  expandPlanetaryDebris(s);
  refreshShadowFighterControl(s);
  if(startGravityNet(s)){next(s,'weapon_movement');return;}

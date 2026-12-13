@@ -4,7 +4,7 @@ import {MAP_PRESETS,boardContains,boardHexAt} from './battle-setup.mjs';
 import {planetCrackerHexes,planetCrackerObjectCategory,PLANET_KILLER_ID} from './planet-cracker-beam.mjs';
 import {validatePlanetCrackerScenario} from './planet-cracker-battle.mjs';
 export const SCENARIO_OBJECT_KINDS=Object.freeze(['planet','moon','asteroid','comet','debris','physical-object','star','brown-dwarf','black-hole','neutron-star','white-dwarf','pulsar','zone','atmosphere','gravity','dust','nebula','meteor-swarm','electromagnetic-storm','dark-matter-cloud']);
-export const SCENARIO_CELL_COLOURS=Object.freeze({physical:'#a7c6ed',stellar:'#ffd17a',zone:'#b894d9',...TERRAIN_DISPLAY_COLOURS,beam:'#ff6a43'});
+export const SCENARIO_CELL_COLOURS=Object.freeze({physical:'#a7c6ed',stellar:'#ffd17a',zone:'#b894d9',...TERRAIN_DISPLAY_COLOURS,'shadow-energy-cloud':'#78b8a6',beam:'#ff6a43'});
 export function newPlanetCrackerDraft(){return {enabled:false,readyTurn:'1',objects:[]};}
 export function newScenarioObject(draft,mapPreset){
  const map=MAP_PRESETS[mapPreset];if(!map)throw RangeError('Unknown map');
@@ -34,5 +34,5 @@ export function scenarioMapCells(map,objects=[],options=[],selected){
  const at=p=>{if(!boardContains(map,p))return null;const key=p.q+','+p.r;if(!cells.has(key))cells.set(key,{q:p.q,r:p.r,objects:[],beam:false});return cells.get(key);};
  for(const object of objects){if(object.overlay===false)continue;const category=planetCrackerObjectCategory(object.kind);if(!category)continue;for(const p of object.hexes??[]){const cell=at(p);if(cell)cell.objects.push({id:object.id,label:object.label,category,...(object.terrainKind?{terrainKind:object.terrainKind}:{})});}}
  for(const option of options)if(option.ready&&(selected===undefined||option.shipId===selected))for(const p of option.hexes??[]){const cell=at(p);if(cell)cell.beam=true;}
- return [...cells.values()].map(c=>{const category=c.objects.some(o=>o.category==='stellar')?'stellar':c.objects.some(o=>o.category==='physical')?'physical':c.objects.length?'zone':null;const terrainKind=c.objects.find(o=>o.category===category&&Object.hasOwn(TERRAIN_DISPLAY_COLOURS,o.terrainKind))?.terrainKind;return {...c,category,...(terrainKind?{terrainKind}:{})};});
+ return [...cells.values()].map(c=>{const category=c.objects.some(o=>o.category==='stellar')?'stellar':c.objects.some(o=>o.category==='physical')?'physical':c.objects.length?'zone':null;const terrainKind=c.objects.find(o=>o.category===category&&Object.hasOwn(SCENARIO_CELL_COLOURS,o.terrainKind))?.terrainKind;return {...c,category,...(terrainKind?{terrainKind}:{})};});
 }

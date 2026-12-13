@@ -508,3 +508,12 @@ Ships of the Fleet, Shadow Regeneration Outpost v2:2E/SF p1; Compendium base Str
 
 ### Meteor swarms — strike decisions and playback
 2E Rules Compendium, Meteor Swarms (PDF pp.201–202); Kitchen Sink §12.5.8, Table 13, printed pp.260–261. One roll per entered hex, speed/First One resistance and active expert helmsman modifiers, Standard 1D10 + speed per meteor, armour applies. Already-reserved defensive guns are selected for the currently detected meteor, before damage; additive interception, no degradation, no reuse this turn. Expert pilot skill modifier exists in the resolver but requires authoritative roster integration; every active fighter slot checks independently and receives its own damage. The individual checks interpret each fighter as a unit even when flights share a movement counter. Overlapping scenario zones use the highest modifier once per hex and non-meteor terrain first; these are explicit implementation choices for unspecified mixed zones. See `docs/meteor-swarm-model.md` and `tests/terrain-meteor-strikes.test.mjs`.
+
+### Shadow Stage 10A — ship telepathy
+Rules Compendium (2E), PDF pp240–241; Wars of the Ancients, printed pp57–58. Optional agreed scenarios only: reviewed ship telepaths, susceptible integrated pilots, post-EW attack/maintenance, physical viewing arcs, resistance, relocation, turn-scoped suppression and exhaustion. Native Primordials remain immune to ordinary telepathy. Individual fighter telepath purchases and exceptional Ancient powers remain outside this initial integration. See `docs/shadow-special-scenarios.md`.
+
+### Shadow Stage 10B — Autonomous Shadow Fighters
+Wars of the Ancients, printed p58 (PDF p59), supersedes the ordinary carrier-only restriction in Rules Compendium PDF p243 for an agreed scenario. A flight operating without its spawning ship loses 3 initiative and 2 offensive bonus; independent scenario deployment marks no carrier structure. Shadow Medium Fighter v2 2E/SF: 150 CP per fighter. See `docs/shadow-special-scenarios.md` and `tests/shadow-stage10b-autonomous.test.mjs`.
+
+### Shadow Stage 10C — Energy Damping Field
+Second Edition Rules Compendium PDF p243. Sample occupied cloud hexes at turn start. Half free thrust lost (round loss up), double engine power cost except First Ones, jump energy drained, sensors half/quarter/zero and weapons 25%/50%/100% offline across consecutive exposure turns. Lost weapon power cannot be reallocated; rearm on return to normal space. See `docs/shadow-special-scenarios.md` and `tests/shadow-stage10c-cloud.test.mjs`.

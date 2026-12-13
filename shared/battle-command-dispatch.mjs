@@ -1,3 +1,5 @@
+import {handleCombat} from './battle-command-combat.mjs';
+import {scenarioAutonomousOwners} from './shadow-autonomous-scenario.mjs';
 import {resolveMeteorInterception,startMeteorExposure,meteorTerrainEntries} from './terrain-meteor-strikes.mjs';
 import {resolveTerrainSurface,applyDebrisEntry} from './terrain-surface.mjs';
 import {resolveWhirlpoolMovement} from './battle-hyperspace-whirlpool.mjs';
@@ -82,7 +84,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   const roll=die(20),sluggishDice=shuttle?null:rollSluggishInitiative(hullProfile(trial(unit).libraryId),die,{actorId:playerId,unitId:unit.id});
   const fleet=fleetInitiativeSupport(s,unit);
   const stormInitiativeLoss=shuttle&&unit.terrainHazardEffects?.turn===s.turn?unit.terrainHazardEffects.initiativeLoss??0:0;
-  const result=unitInitiative({roll,sluggishDice,voluntaryPenalty,fleetBonus:fleet.bonus,printedBonus:unit.kind==='fighter-flight'?fighterOperationalStats(unit).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):enhancementInitiative(hullProfile(trial(unit).libraryId),trial(unit)),speed:unit.speed,immobile:!shuttle&&isOrbitalSatellite(hullProfile(trial(unit).libraryId)),launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?-stormInitiativeLoss:effectiveCondition(trial(unit),s.turn).initiativeModifier});
+  const result=unitInitiative({roll,sluggishDice,voluntaryPenalty,fleetBonus:fleet.bonus,printedBonus:unit.kind==='fighter-flight'?fighterOperationalStats(unit).initiativeBonus:shuttle?shuttleInitiativeBonus(unit):enhancementInitiative(hullProfile(trial(unit).libraryId),trial(unit)),speed:unit.speed,immobile:!shuttle&&isOrbitalSatellite(hullProfile(trial(unit).libraryId)),launchedOrLanded:!shuttle&&trial(unit).hangarActionTurn===s.turn-1,newlyLaunched:shuttle&&!unit.scenarioDeployed&&unit.launchedTurn===s.turn-1,otherModifiers:shuttle?-stormInitiativeLoss:effectiveCondition(trial(unit),s.turn).initiativeModifier});
   if(fleet.bonus)result.fleetCommandSources=fleet.sources;
   if(!shuttle)result.bonusBreakdown=initiativeBonusBreakdown(hullProfile(trial(unit).libraryId),trial(unit));
   if(shuttle)unit.initiative={...result,turn:s.turn};else trial(unit).initiative={...result,turn:s.turn};record(s,'initiative_rolled',{shipId:unit.id,...result});
@@ -130,6 +132,9 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  }
  const ship=s.operations&&s.phase==='movement'&&!['shuttle','fighter-flight'].includes(currentMover(s)?.kind)?currentMover(s):command.shipId?available.find(x=>x.id===command.shipId):available.find(x=>!s.unitPhaseLocks?.[x.id])||available[0];
  if(command.shipId&&(!ship||ship.owner_id!==playerId))fail('Choose your own active ship');
+ if(!ship&&scenarioAutonomousOwners(s).includes(playerId)&&s.phase==='fire_resolution'&&['defence','damage-choice','ballistic-choice'].includes(command.type)){
+  if(!handleCombat(s,playerId,command,die,{ship:null,t:null,e:null,lock:()=>fail('No surviving ship')},context))fail('Action unavailable');settleAutomaticActions(s,die);return s;
+ }
  if(!ship)fail('No surviving ship');
  let t=trial(ship),e=effectiveCondition(t,s.turn);
  const lock=()=>{markShip(s,ship);};
