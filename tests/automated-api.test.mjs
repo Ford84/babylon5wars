@@ -5,7 +5,7 @@ import {readdirSync,readFileSync} from 'node:fs';
 import worker from '../worker/index.mjs';
 import {MAP_PRESETS,boardHexAt,boardContains} from '../shared/battle-setup.mjs';
 import {twoShipTestFleet} from '../shared/solo-test-deployment.mjs';
-async function fixture({solo=false,start=true,autoReview=true,autoOperations=true}={}){
+async function fixture({solo=false,start=true,autoReview=true,autoOperations=true,aiParticipant=null}={}){
  const sqlite=new DatabaseSync(':memory:');
  for(const file of readdirSync(new URL('../migrations/',import.meta.url)).sort())sqlite.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
  const adapt=sql=>{
@@ -38,7 +38,11 @@ async function fixture({solo=false,start=true,autoReview=true,autoOperations=tru
  const created=await call('/games','p1','POST',{title:'API Duel',mapPreset:'standard',modelId:'attack-cruiser-rc2',mode:solo?'solo-test':'multiplayer'});assert.equal(created.status,201);gameId=created.body.id;
  if(!solo){
  const invitation=await call('/games/'+gameId+'/invite','p1','POST',{});assert.equal(invitation.status,200);
- const joined=await call('/invitations/redeem','p2','POST',{token:invitation.body.token});assert.equal(joined.status,200);
+ if(aiParticipant){
+  const initial=(await call('/games/'+gameId)).body;
+  const added=await call('/games/'+gameId+'/ai-player','p1','POST',{expectedRevision:initial.game.revision,opponentBehaviour:aiParticipant});assert.equal(added.status,201,JSON.stringify(added));
+  assert.equal((await call('/invitations/redeem','p2','POST',{token:invitation.body.token})).status,409);
+ }else{const joined=await call('/invitations/redeem','p2','POST',{token:invitation.body.token});assert.equal(joined.status,200);}
  }
  let detail=(await call('/games/'+gameId)).body;revision=detail.game.revision;
  const assigned=await call('/games/'+gameId+'/trial-vorchan','p1','POST',{expectedRevision:revision,shipCatalogId:'centauri-vorchan-v3-2e-sf',positions:[{q:3,r:10,facing:0},{q:6,r:7,facing:3}]});assert.equal(assigned.status,201);
@@ -490,4 +494,30 @@ test('Outpost scenario is explicit, host-authorised and persisted with separatel
   assert.equal(state.scenario.shadowOutpost.valuations[u.id],5000);
   assert.equal((await get('p2')).ships.find(x=>x.owner_id==='p1').private_state,undefined);
  }finally{sqlite.close();}
+});
+
+test('normal battle AI participant counts as the second player and completes mandatory actions',async()=>{
+ const {get,call,send,gameId,sqlite}=await fixture({aiParticipant:'passive'});
+ try{
+  let d=await get();assert.equal(d.game.mode,'multiplayer');assert.equal(d.members.length,2);const bot=d.members.find(m=>m.role==='passive');assert.ok(bot);assert.equal(d.readiness.find(x=>x.id===bot.user_id).submitted,true);
+  assert.deepEqual(d.required,['p1']);assert.equal((await call('/games/'+gameId,bot.user_id)).status,401);
+  for(const command of [{type:'power'},{type:'initiative'},{type:'ew',defensive:8},{type:'movement-done'},{type:'fire',fire:{shots:[]}}])assert.equal((await send('p1',command)).status,200);
+  d=await get();assert.equal(d.game.turn,2);assert.deepEqual(d.required,['p1']);
+  assert.equal((await call('/games/'+gameId+'/ai-player','p1','POST',{expectedRevision:d.game.revision})).status,410);
+  assert.equal((await call('/games/'+gameId,'p1','DELETE')).status,200);assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM users WHERE id=?').get(bot.user_id).n,0);
+ }finally{sqlite.close();}
+});
+test('normal battle AI setup validates slot, revision, policy and host ownership',async()=>{
+ const {get,call,gameId,sqlite}=await fixture({start:false});
+ try{
+  const d=await get(),body={expectedRevision:d.game.revision,opponentBehaviour:'basic'};
+  assert.equal((await call('/games/'+gameId+'/ai-player','p2','POST',body)).status,403);
+  assert.equal((await call('/games/'+gameId+'/ai-player','p1','POST',body)).status,409);
+  assert.equal((await call('/games/'+gameId+'/ai-player','p1','POST',{...body,opponentBehaviour:'invented'})).status,400);
+  assert.equal((await call('/games/'+gameId+'/ai-player','p1','POST',{...body,expectedRevision:-1})).status,409);
+ }finally{sqlite.close();}
+});
+test('normal battle can select the existing Basic Combat AI policy',async()=>{
+ const {get,sqlite}=await fixture({aiParticipant:'basic'});
+ try{const d=await get();assert.equal(d.game.mode,'multiplayer');assert.equal(d.game.opponent_behaviour,'basic');assert.equal(d.members.find(m=>m.role==='passive').display_name,'Basic Combat AI');assert.deepEqual(d.required,['p1']);}finally{sqlite.close();}
 });
