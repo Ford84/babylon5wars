@@ -1,3 +1,4 @@
+import {resistingPilotAdmission} from './captured-pilot-battle.mjs';
 import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
@@ -196,9 +197,9 @@ export function tractorCaptureOptions(s,carrier){
   const x=find(s,l.targetId);if(!x||x.status!=='deployed'||x.q!==carrier.q||x.r!==carrier.r)return [];
   // Fixed yachts can be voluntarily returned only to their original carrier.
   if(x.craftType==='centauri-armed-yacht'&&l.willing&&x.owner_id===carrier.owner_id&&x.originalCarrierId!==carrier.id)return [];
-  // Armed resisting pilots require a dedicated boarding/fire decision.
-  if(['minbari-combat-flyer','centauri-larisi-assault-shuttle','centauri-armed-yacht'].includes(x.craftType)&&!x.disabled&&!l.willing)return [];
-  return [{id:x.id,label:x.label,willing:l.willing}];
+  const admission=resistingPilotAdmission(s,carrier,x,l);
+  if(!admission.allowed)return [];
+  return [{id:x.id,label:x.label,willing:l.willing,...(admission.pilot?{resistingPilot:true}:{})}];
  });
 }
 export function boardTractorCraft(s,carrier,id){
@@ -207,6 +208,6 @@ export function boardTractorCraft(s,carrier,id){
  const e=effectiveCondition(t(carrier),s.turn),slot='hangar:'+e.hangarCapacity;
  boardCapturedCraft({phase:'hangar-operations',turn:s.turn,link:l,source:carrier,target:{...x,disabled:!!x.disabled},openHangarSlots:[slot],hangarOperational:e.hangarCapacity>0&&!e.powerOff,slotId:slot});
  if(l.willing&&x.owner_id===carrier.owner_id)Object.assign(x,{status:'aboard',carrierId:carrier.id});
- else Object.assign(x,{status:'captured',capturedBy:carrier.id,capturedTurn:s.turn});
+ else {const admission=resistingPilotAdmission(s,carrier,x,l);check(admission.allowed,'Unsupported resisting pilot capture');Object.assign(x,{status:'captured',capturedBy:carrier.id,capturedTurn:s.turn,...(admission.pilot?{resistingPilot:admission.pilot}:{})});}
  clearLink(s,l,'voluntary');log(s,'tractor_craft_boarded',{shipId:carrier.id,craftId:id,status:x.status});
 }
