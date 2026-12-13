@@ -517,3 +517,6 @@ Wars of the Ancients, printed p58 (PDF p59), supersedes the ordinary carrier-onl
 
 ### Shadow Stage 10C — Energy Damping Field
 Second Edition Rules Compendium PDF p243. Sample occupied cloud hexes at turn start. Half free thrust lost (round loss up), double engine power cost except First Ones, jump energy drained, sensors half/quarter/zero and weapons 25%/50%/100% offline across consecutive exposure turns. Lost weapon power cannot be reallocated; rearm on return to normal space. See `docs/shadow-special-scenarios.md` and `tests/shadow-stage10c-cloud.test.mjs`.
+
+### Shadow Stage 13 — fighter telepaths and exceptional Ancient rules
+2E Compendium PDF pp240–241: telepaths in fighters, direct cockpit/navigator arcs, psychic attack and exhaustion. WotA printed p56: Primordial individual Assault Fighter purchase; p36 Mindrider telepathy; p45 Triad off-board telepathy; p57 native Shadow immunity exceptions. Existing ordinary scenario route remains restricted; source-specific Ancient primitives are staged pending those factions, with no invented Lorien stats. See `tests/shadow-stage13-corrections.test.mjs` and `docs/shadow-special-scenarios.md`.

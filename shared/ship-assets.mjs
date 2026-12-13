@@ -50,10 +50,13 @@ export const SMALL_CRAFT_ASSETS=Object.freeze(Object.fromEntries(Object.entries(
 // Both ordinary Centauri shuttles and Larisi assault shuttles reuse the existing painted asset.
 // Preserve token fallbacks for other shuttle types until their tactical models are connected.
 export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.earthPod.id)return SMALL_CRAFT_ASSETS.earthPod;if(type===SMALL_CRAFT_ASSETS.narnPod.id||type==='narn-armed-breaching-pod')return SMALL_CRAFT_ASSETS.narnPod;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer'||type==='minbari-cargo-flyer'||type==='minbari-assault-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht','centauri-lakrit-assault-shuttle','narn-tkhar-assault-shuttle','narn-cargo-shuttle','centauri-cargo-shuttle','centauri-cargo-shuttle-11-thrust3','centauri-cargo-shuttle-11-thrust4'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
+// User-confirmed model association; preserve the original source records and receipts.
+const dreadnoughtModels=new Set(['shadow-dreadnought-v2-2e-sf','shadow-dreadnought-v2-2e-sf-primordial']);
+const presentationModelUrl=h=>dreadnoughtModels.has(h?.id)?'/models/ships/shadow-double-cruiser.glb.gz':h?.modelUrl;
 export function hullAssets(id){
  const hull=hullProfile(id);
  if(!hull)return id===WHITE_STAR_SCS.id?{scsImage:WHITE_STAR_SCS.scsImage,modelUrl:null,mapToken:null}:null;
- return {scsImage:hull.scsImage||(hull.name==='Vorchar Warscout'?'/images/vorchar-v2-schematic.svg':'/images/vorchan-v3-schematic.svg'),modelUrl:hull.modelUrl||null,mapToken:hull.mapToken||null};
+ return {scsImage:hull.scsImage||(hull.name==='Vorchar Warscout'?'/images/vorchar-v2-schematic.svg':'/images/vorchan-v3-schematic.svg'),modelUrl:presentationModelUrl(hull)||null,mapToken:hull.mapToken||null};
 }
 export const SCS_FONT_ROLES=Object.freeze({title:'Badloc ICG',armour:'Engravers Gothic BT',component:'Engravers Gothic BT',section:'Omni Black',weaponNumber:'Omni Black',body:'City',italic:'City Medium Italic',movement:'OCR-A BT'});
 export const DEFAULT_HULL_MODEL=VORCHAN_MODELS[0];
@@ -127,7 +130,7 @@ export function tacticalFighterModelKey(flight,model=tacticalFighterModel(flight
 }
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
- if(h.modelUrl)return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:h.modelUrl,format:h.modelFormat||'glb-gzip',...h.modelConfig},h);
+ if(h.modelUrl)return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:presentationModelUrl(h),format:h.modelFormat||'glb-gzip',...h.modelConfig},h);
  // Model-less imported hulls use a genuine generic tactical token, even when playable.
  if(h.modelDeferred===true||h.importContractVersion===2&&!h.mapToken)return withVisualSize({id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig},h);
  if(h.mapToken)return withVisualSize({id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig},h);
@@ -208,7 +211,8 @@ export const REVIEWED_PREPARED_HULL_MODELS=Object.freeze({
  // All three original Ships of the Fleet capital sheets use the same ship illustration.
  // These are visual-only proxies, never refit or size inheritance declarations.
  'shadow-carrier-v2-2e-sf':'shadow-cruiser',
- 'shadow-dreadnought-v2-2e-sf':'shadow-cruiser',
+ 'shadow-dreadnought-v2-2e-sf':'shadow-double-cruiser',
+ 'shadow-dreadnought-v2-2e-sf-primordial':'shadow-double-cruiser',
 
  'vorlon-battle-destroyer-v2-2e-sf':'vorlon-battle-destroyer',
  'vorlon-destroyer-escort-v2-2e-sf':'vorlon-battle-destroyer',
@@ -222,7 +226,7 @@ export const REVIEWED_PREPARED_HULL_MODELS=Object.freeze({
 });
 export function matchesPreparedHullModel(ship,model){
  return typeof model?.url==='string'&&model.url.startsWith('/models/ships/')&&
-  ship.faction===model.faction&&ship.modelUrl===model.url&&
+  ship.faction===model.faction&&presentationModelUrl(ship)===model.url&&
   ship.modelFormat===model.format&&(versionedHullFamily(ship.id)===model.id||REVIEWED_PREPARED_HULL_MODELS[ship.id]===model.id);
 }
 // Explicit owner-approved visual substitutes; not historical variant declarations.

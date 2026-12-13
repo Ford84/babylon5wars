@@ -151,7 +151,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    }
    if(command.type==='combat-pivot-done'){
     const observation=aiObservation(s,id,null,command.type);
-    for(const f of activeSmallCraft(s).filter(f=>f.kind==='fighter-flight'&&f.owner_id===id&&!tractorTargetLink(s,f.id))){const pivot=aiFighterPivot(observation,f);if(pivot){command=pivot;decision={reason:'specialist-fighter-pivot'};break;}}
+    for(const f of activeSmallCraft(s).filter(f=>f.kind==='fighter-flight'&&f.owner_id===id&&!f.shadowTelepathControl?.straightLineOnly&&!tractorTargetLink(s,f.id))){const pivot=aiFighterPivot(observation,f);if(pivot){command=pivot;decision={reason:'specialist-fighter-pivot'};break;}}
    }
    if(command.type==='self-repair'){
     const option=repairOptionsForOwner(s,id).find(x=>x.shipId===command.shipId),unit=[...s.ships,...(s.fighterFlights??[])].find(x=>x.id===command.shipId&&x.owner_id===id);
