@@ -1,4 +1,4 @@
-import {npcHostile,npcRelationship} from './battle-ai-scenario.mjs';
+import {npcHostile,npcRelationship,npcMissionGoal} from './battle-ai-scenario.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {survivingFighter} from './fighter-support.mjs';
 import {darkMatterViewUnit} from './dark-matter-battle.mjs';
@@ -46,7 +46,7 @@ export function aiObservation(state,actorId,ship,actionType){
  const ownShip=ship?.owner_id===actorId?structuredClone(ship):null;
  if(ownShip)ownShip.sameHexPrevious=Object.fromEntries(visible.filter(e=>!e.contactOnly&&state.approaches?.[ownShip.id]?.[e.id]).map(e=>[e.id,structuredClone(state.approaches[ownShip.id][e.id])]));
  const previousTargetId=ownShip?state.aiTargets?.[ownShip.id]??null:null;
- return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId,...(diplomacy?{nonHostilePositions}: {})};
+ return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId,...(diplomacy?{nonHostilePositions,missionGoal:npcMissionGoal(diplomacy,actorId,ownShip,friendlyPositions,state.npcObjectiveStatus??[])}: {})};
 }
 function eligibleTarget(o,e){return e&&e.ownerId&&e.ownerId!==o.actorId&&!e.contactOnly&&!e.withdrawn&&!e.destroyed&&Number.isInteger(e.q)&&Number.isInteger(e.r)&&typeof e.id==='string';}
 function projectedDistance(ship,enemy){
