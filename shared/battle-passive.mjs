@@ -53,7 +53,8 @@ import {aiControllerPolicy} from './opponent-behaviour.mjs';
 export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible,attackShips,executeCommand,policy=null,stepOnly=false}){
  let s=state;const journal=[...(s.journal||[])];
  for(let i=0;i<AI_LIMITS.actionsPerCompletion;i++){
-  const required=requiredActors(s),id=required.find(actor=>aiControllerPolicy(s,actor)!==null);
+  const required=requiredActors(s),ordered=s.phase==='fire_resolution'&&s.combatStarted&&!s.resolution&&s.pending?.length&&!s.diceRequest&&!s.ballisticPending;
+  const id=(ordered?required.slice(0,1):required).find(actor=>aiControllerPolicy(s,actor)!==null);
   if(!id){s.journal=journal;return s;}
   if(s.aiPlayers&&s.turn>state.turn&&required.every(actor=>aiControllerPolicy(s,actor)!==null)){s.journal=journal;return s;}
   const behaviour=aiControllerPolicy(s,id);
