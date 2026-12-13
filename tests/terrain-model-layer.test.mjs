@@ -579,3 +579,30 @@ test('black hole map places one model at its lethal central hex with automatic f
  const root=f.scene.children[0],fallback=root.getObjectByName('Black Hole Fallback');assert.ok(fallback);assert.equal(fallback.position.x,body.x);assert.equal(fallback.position.z,body.z);
  f.layer.update([]);assert.equal(f.host.dataset.terrainGravityHexes,'0');assert.equal(root.children.length,0);assert.equal(f.frames.size,0);f.layer.dispose();
 });
+
+function meteorLibrary(){
+ const library=new THREE.Group(),geometry=new THREE.IcosahedronGeometry(1,0),material=new THREE.MeshBasicMaterial();
+ for(let i=0;i<10;i++){const piece=new THREE.Group();piece.add(new THREE.Mesh(geometry,material));library.add(piece);}
+ return {library,geometry,material};
+}
+const meteorZone={id:'swarm',type:'meteor-swarm',hexes:[{q:3,r:4},{q:4,r:4}]};
+test('meteor swarm animates immediately, swaps to shared textured models and releases on removal',async()=>{
+ const {library,geometry,material}=meteorLibrary();let resolve,leases=0,releases=0;
+ const f=fixture(model=>{assert.equal(model.url,'/models/terrain/asteroid-rocks.glb.gz');leases++;return {ready:new Promise(r=>resolve=r),release(){releases++;}};});
+ f.layer.update([meteorZone]);assert.equal(f.host.dataset.terrainMeteorHexes,'2');assert.equal(f.host.dataset.terrainMeteorClusters,'1');assert.equal(f.host.dataset.terrainMeteorRocks,'85');assert.equal(f.host.dataset.terrainMeteorProxy,'85');assert.equal(f.frames.size,1);
+ f.step(0);f.step(40);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ resolve(library);await settle();
+ assert.equal(f.host.dataset.terrainMeteorLoaded,'1');assert.equal(f.host.dataset.terrainMeteorDetailed,'85');assert.equal(f.host.dataset.terrainMeteorProxy,'0');assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');assert.equal(f.frames.size,1);
+ assert.equal(f.scene.children[0].children.length,1);f.layer.update([meteorZone]);assert.equal(leases,1);assert.equal(f.host.dataset.terrainAnimationFrames,'1');
+ f.layer.update([]);assert.equal(releases,1);assert.equal(f.frames.size,0);assert.equal(f.scene.children[0].children.length,0);assert.equal(f.host.dataset.terrainMeteorRocks,'0');
+ f.layer.dispose();geometry.dispose();material.dispose();
+});
+test('meteor fallback continues animating on load failure; stale completion cannot resurrect removed terrain',async()=>{
+ let releases=0;const failed=fixture(()=>({ready:Promise.reject(Error('offline')),release(){releases++;}}));
+ failed.layer.update([meteorZone]);await settle();assert.equal(failed.host.dataset.terrainMeteorLoaded,'0');assert.equal(failed.host.dataset.terrainModelsUnavailable,'1');assert.equal(failed.frames.size,1);failed.step(0);failed.step(40);assert.equal(failed.host.dataset.terrainAnimationFrames,'1');
+ failed.layer.dispose();assert.equal(releases,1);
+ const {library,geometry,material}=meteorLibrary();let resolve;
+ const stale=fixture(()=>({ready:new Promise(r=>resolve=r),release(){releases++;}}));
+ stale.layer.update([meteorZone]);stale.layer.update([]);resolve(library);await settle();assert.equal(stale.scene.children[0].children.length,0);assert.equal(stale.frames.size,0);assert.equal(releases,2);
+ stale.layer.dispose();geometry.dispose();material.dispose();
+});
