@@ -46,3 +46,34 @@ test('black hole generation validates strength, reserved ids and complete covera
  const other={id:'dust',type:'dust',hexes:[{q:3,r:4}]};assert.deepEqual(battlefieldSettings('black-hole','standard',[other]).terrainHazards[0],other);
  assert.deepEqual(battlefieldSettings('normal-space','standard',[other]).terrainHazards,[other]);
 });
+
+import {TERRAIN_LABELS,terrainFeatureRules} from '../shared/terrain-editor.mjs';
+import {readFileSync} from 'node:fs';
+test('every selectable terrain feature has an implemented gameplay rules summary',()=>{
+ for(const type of [...Object.keys(TERRAIN_LABELS),'individual-asteroid']){
+  const zone=newTerrainZone(type,[]);
+  const rules=terrainFeatureRules(zone);
+  assert.ok(rules.length>=2,type);assert.ok(rules.every(x=>typeof x==='string'&&x.length>20),type);
+  assert.doesNotMatch(rules.join(' '),/No gameplay rules summary/);
+ }
+ assert.deepEqual(terrainFeatureRules(null),[]);
+});
+test('rules distinguish visual-only zones, gas giants, black holes and individual asteroid placement',()=>{
+ const n=newTerrainZone('nebula',[]),p=newTerrainZone('planet',[]),g=newTerrainZone('gravity',[]);
+ assert.match(terrainFeatureRules(n).join(' '),/visual only/);
+ assert.match(terrainFeatureRules(n,'nebula').join(' '),/already applies/);
+ assert.match(terrainFeatureRules(p).join(' '),/surface hexes block line of sight/);
+ assert.match(terrainFeatureRules({...p,modelId:'planet-gas-giant'}).join(' '),/no solid surface/);
+ assert.match(terrainFeatureRules(newTerrainZone('black-hole',[])).join(' '),/no crew survival roll/);
+ assert.match(terrainFeatureRules(newTerrainZone('individual-asteroid',[])).join(' '),/rotation is visual only/);
+ assert.doesNotMatch(terrainFeatureRules(g).join(' '),/physical source hex destroys/);
+ assert.match(terrainFeatureRules({...g,source:{q:3,r:4},physicalSource:true}).join(' '),/physical source hex destroys/);
+});
+test('selected terrain rules precede the placement controls inside the feature fieldset',()=>{
+ const source=readFileSync(new URL('../src/TerrainHazardSetup.jsx',import.meta.url),'utf8');
+ const box=source.indexOf('{zone&&<fieldset><legend>'),rules=source.indexOf('className="terrain-feature-rules"',box);
+ assert.ok(box>=0&&rules>box);
+ assert.ok(rules<source.indexOf('Planetary Appearance',box));
+ assert.ok(rules<source.indexOf('Placement Tool',box));
+ assert.match(source.slice(rules,source.indexOf('Planetary Appearance',box)),/terrainFeatureRules\(zone,type\)/);
+});
