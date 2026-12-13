@@ -201,34 +201,56 @@ html:has(dialog.showcase-scs-modal:modal){overflow:hidden}
 .jump-arrival-marker { animation: jump-arrival-opacity 5.4s both; }
 @keyframes jump-arrival-opacity { 0% { opacity: 0; } 34%, 77% { opacity: 1; } 100% { opacity: 0; } }
 
-/* Fullscreen battle: preserve the mounted map and command controls. */
+/* Immersive fullscreen: the map is the viewport; HUD layers never participate in its sizing. */
 .battle-view-buttons{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.battle-view-buttons button{margin:0}
 html:has(.battle-fullscreen){overflow:hidden}
-.automated-game.battle-fullscreen{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;gap:6px;max-width:none;width:100%;height:100%;height:100dvh;margin:0;padding:6px;background:#071122;overflow:hidden}
+.automated-game.battle-fullscreen{--hud-top:96px;--hud-bottom:74px;--hud-left:max(8px,env(safe-area-inset-left));--hud-right:max(8px,env(safe-area-inset-right));--hud-safe-top:max(8px,env(safe-area-inset-top));--hud-safe-bottom:max(8px,env(safe-area-inset-bottom));position:fixed;inset:0;z-index:50;display:block;max-width:none;width:100%;height:100%;height:100dvh;margin:0;padding:0;background:#071122;overflow:hidden}
 .automated-game.battle-fullscreen>header{display:none}
-.battle-fullscreen>.error{flex:0 0 auto;margin:0;max-height:12vh;overflow:auto}
-.battle-fullscreen .battle-timeline-region{flex:0 0 auto;max-height:min(100px,16vh);overflow:auto;min-width:0}
-.battle-fullscreen .battle-timeline-region .panel{padding:5px 9px;margin:0 0 3px}
-.battle-fullscreen .turn-timeline .sectionhead{flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px}
-.battle-fullscreen .turn-timeline h2{margin:0;font-size:14px}
-.battle-fullscreen .turn-timeline p,.battle-fullscreen .turn-timeline .phase-nav{display:none}
-.automated-game.battle-fullscreen .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:6px;flex:1 1 0;min-height:0;min-width:0}
-.battle-fullscreen .layout>.battle{display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0;overflow:hidden;padding:5px}
-.battle-fullscreen .battle>.sectionhead{flex:0 0 auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px}.battle-fullscreen .battle>.sectionhead h2{margin:0;font-size:14px}.battle-fullscreen .battle>.sectionhead select{padding:3px 5px;margin:0}
-.battle-fullscreen .battle>div:not(.sectionhead):not(.battle-map-content):not(.battle-ship-summaries){flex:0 0 auto;max-height:12vh;overflow:auto}
-.battle-fullscreen .battle-map-content{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0}
-.battle-fullscreen .battle-map-tools{flex:0 1 auto;max-height:25%;min-height:0;overflow:auto}
-.battle-fullscreen .map-navigation{display:flex;overflow-x:auto;gap:5px;align-items:center}
-.battle-fullscreen .map3d-controls{flex:0 0 auto;flex-wrap:nowrap;gap:2px;margin:3px 0}.battle-fullscreen .map3d-controls button{white-space:nowrap;padding:4px 7px;margin:1px;font-size:12px}
-.battle-fullscreen .mapviewport,.battle-fullscreen .map3d-viewport{flex:1 1 0;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:auto}
-.battle-fullscreen .mapviewport .map{width:100%;height:100%;min-height:0}
-.battle-fullscreen .battle-map-footer{flex:0 1 auto;min-height:0;max-height:40px;overflow:auto}.battle-fullscreen .battle-map-footer p{margin:2px 0;font-size:11px}
-.battle-fullscreen .battle-ship-summaries{display:none}
-.battle-fullscreen .layout>aside{overflow:auto;min-height:0;min-width:0;overscroll-behavior:contain;padding-right:3px}
-.battle-fullscreen .layout>aside .panel{margin-bottom:6px}
+.automated-game.battle-fullscreen .layout,.battle-fullscreen .layout>.battle,.battle-fullscreen .battle-map-content{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+.battle-fullscreen .mapviewport,.battle-fullscreen .map3d-viewport{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;border:0;border-radius:0;overflow:hidden;z-index:0}
+.battle-fullscreen .mapviewport .map,.battle-fullscreen .map3d-viewport canvas{width:100%;height:100%;min-height:0}
+.battle-fullscreen .battle-map-heading{position:absolute;z-index:4;top:var(--hud-safe-top);left:var(--hud-left);right:var(--hud-right);max-height:calc(var(--hud-top) - var(--hud-safe-top) - 4px);overflow:auto;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:5px 10px;padding:6px 8px;border:1px solid #42627c;border-radius:8px;background:rgba(7,18,33,.89);overscroll-behavior:contain}
+.battle-fullscreen .battle-map-heading h2,.battle-fullscreen .battle-map-heading .battle-map-type{display:none}
+.battle-fullscreen .battle-hud-phase{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;min-width:0}
+.battle-fullscreen .battle-hud-phase span{color:#f0c66f}
+.battle-fullscreen .battle-map-heading label{display:flex;align-items:center;gap:4px;font-size:12px}
+.battle-fullscreen .battle-map-heading select,.battle-fullscreen .battle-view-buttons button{padding:5px 7px;margin:0;min-height:32px;font-size:12px;white-space:nowrap}
+.battle-fullscreen .battle-view-buttons button[aria-expanded=true]{background:#23617e;border-color:#83c9e8}
+.battle-fullscreen .battle-hud-selected{position:absolute;z-index:3;left:var(--hud-left);bottom:var(--hud-safe-bottom);max-width:calc(100% - var(--hud-left) - var(--hud-right));display:flex;flex-direction:column;gap:3px;padding:7px 10px;border:1px solid #42627c;border-radius:8px;background:rgba(7,18,33,.86);font-size:12px;pointer-events:none;overflow-wrap:anywhere}
+.battle-fullscreen .battle-hud-selected span{color:#b9d9ed}
+.battle-fullscreen .layout>aside,.battle-fullscreen .battle-map-tools,.battle-fullscreen .battle-ship-summaries,.battle-fullscreen .battle-timeline-region,.battle-fullscreen .battle-hyperspace-status{position:absolute;z-index:3;top:var(--hud-top);bottom:auto;right:var(--hud-right);left:auto;width:min(410px,42%);max-height:calc(100% - var(--hud-top) - var(--hud-bottom) - var(--hud-safe-bottom));min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:8px;border:1px solid #42627c;border-radius:9px;background:rgba(7,18,33,.89);box-shadow:0 3px 18px #0006}
+.battle-fullscreen .layout>aside .panel,.battle-fullscreen .battle-timeline-region .panel,.battle-fullscreen .battle-hyperspace-status .panel{margin-bottom:6px;min-width:0;background:rgba(16,30,51,.78)}
+.battle-fullscreen .battle-map-tools{left:var(--hud-left);right:auto;width:min(420px,44%)}
+.battle-fullscreen .map-navigation{display:block}
+.battle-fullscreen .map3d-controls{gap:3px;flex-wrap:wrap;margin:3px 0}
+.battle-fullscreen .map3d-controls button{padding:6px 8px;margin:1px;font-size:12px}
+.battle-fullscreen .battle-map-footer{position:absolute;z-index:3;right:var(--hud-right);top:var(--hud-top);width:min(410px,42%);max-height:calc(100% - var(--hud-top) - var(--hud-bottom) - var(--hud-safe-bottom));overflow:auto;padding:8px;border:1px solid #42627c;border-radius:8px;background:rgba(7,18,33,.86)}
+.battle-fullscreen .battle-map-footer p{margin:3px 0;font-size:11px}
+.battle-fullscreen .ship-status-grid{grid-template-columns:1fr}
+.battle-fullscreen>.error{position:absolute;z-index:5;bottom:var(--hud-bottom);left:var(--hud-left);right:var(--hud-right);max-height:18vh;overflow:auto;margin:0;padding:8px;background:#351c28;border:1px solid #b96770;border-radius:6px}
+.battle-fullscreen:not([data-hud-panel=orders]):not([data-hud-panel=journal]) .layout>aside,
+.battle-fullscreen:not([data-hud-panel=orders]) .battle-order-panel,
+.battle-fullscreen:not([data-hud-panel=journal]) .battle-journal-panel,
+.battle-fullscreen:not([data-hud-panel=camera]) .battle-map-tools,
+.battle-fullscreen:not([data-hud-panel=camera]) .battle-map-footer,
+.battle-fullscreen:not([data-hud-panel=ships]) .battle-ship-summaries,
+.battle-fullscreen:not([data-hud-panel=turn]) .battle-timeline-region,
+.battle-fullscreen:not([data-hud-panel=current]) .battle-hyperspace-status{display:none}
 .battle-map-content .mapviewport,.battle-map-content .map3d-viewport{-webkit-touch-callout:none;user-select:none}
-@media(orientation:portrait){.automated-game.battle-fullscreen .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,42%)}.battle-fullscreen .layout>aside{padding-right:0}.battle-fullscreen .battle>.sectionhead>span{display:none}}
-@media(orientation:landscape) and (max-width:750px){.automated-game.battle-fullscreen .layout{grid-template-columns:minmax(0,1fr) minmax(200px,38%)}.battle-fullscreen .battle>.sectionhead>span{display:none}}
+@media(max-width:700px) and (orientation:portrait){
+ .automated-game.battle-fullscreen{--hud-top:150px;--hud-bottom:67px}
+ .battle-fullscreen .battle-map-heading{gap:4px 8px}
+ .battle-fullscreen .battle-hud-phase{flex-basis:100%}
+ .battle-fullscreen .layout>aside,.battle-fullscreen .battle-map-tools,.battle-fullscreen .battle-ship-summaries,.battle-fullscreen .battle-timeline-region,.battle-fullscreen .battle-hyperspace-status{top:auto;left:var(--hud-left);right:var(--hud-right);bottom:calc(var(--hud-bottom) + var(--hud-safe-bottom));width:auto;max-height:min(42dvh,calc(100% - var(--hud-top) - var(--hud-bottom) - var(--hud-safe-bottom)))}
+ .battle-fullscreen .battle-map-footer{left:var(--hud-left);right:var(--hud-right);top:var(--hud-top);width:auto;max-height:12dvh}
+ .battle-fullscreen .battle-map-heading select,.battle-fullscreen .battle-view-buttons button{min-height:36px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .automated-game.battle-fullscreen{--hud-top:86px;--hud-bottom:46px}
+ .battle-fullscreen .battle-hud-selected{flex-direction:row;font-size:11px}
+ .battle-fullscreen .battle-map-heading{gap:3px 6px}
+ .battle-fullscreen .battle-map-heading select,.battle-fullscreen .battle-view-buttons button{min-height:30px}
+}
 
 /* Terrain descriptions stay above the placement controls and wrap on phones. */
 .terrain-feature-rules{min-width:0;margin:4px 0 12px;padding:8px 12px;border:1px solid #395874;border-radius:5px;background:#142437;color:inherit;overflow-wrap:anywhere;line-height:1.4}

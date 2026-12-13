@@ -1,0 +1,6 @@
+# Immersive fullscreen battlefield
+Fullscreen uses the existing mounted 2D or 3D map at the exact viewport bounds. Native fullscreen is requested where supported, with a CSS viewport fallback for browsers such as iPhone Safari. The normal battle layout remains available on exit.
+
+A compact toolbar shows turn/phase, action status, view selection, Orders, Camera, Ships, Journal, Turn Details, contextual hyperspace Current, selected SCS, audio mute and exit. The currently selected unit's public position and facing are displayed at the bottom. The orders panel opens on entry and new required actions. Only the selected HUD panel is shown; hidden panels stay mounted so a toggle does not reset in-progress controls. Portrait phones use a bottom overlay. No battle rules, renderer or saved data changes.
+
+The central consolidated CI gate selects the dedicated Worker browser acceptance for this change. It checks the actual 3D canvas and 2D SVG fill the viewport, HUD toggles preserve the canvas, camera controls work, orders can be committed, the portrait overlay fits, and exiting restores the standard layout. Native fullscreen and real-device touch behaviour require separate device verification.
