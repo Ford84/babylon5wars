@@ -19,6 +19,7 @@ import {whirlpoolModelPlan} from '../shared/terrain-hyperspace-whirlpool.mjs';
 import {createHyperspaceWhirlpoolObject} from './hyperspace-whirlpool-object.js';
 import {acquireModelAsset} from './model-loaders.js';
 import {markPlanetRenderLayer} from './earth-render-profile.js';
+import {prepareEarthMaterials,describeEarthAtmosphere,EARTH_MATERIAL_CAPTURE} from './earth-sketchfab-materials.js';
 import {terrainModelPlan,ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality,BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
@@ -228,7 +229,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   const box=bounds?new THREE.Box3(new THREE.Vector3(...bounds.min),new THREE.Vector3(...bounds.max)):null;
   boundsByAnimation.set(a,{box,root:object,cull,visible,active:false,celestial});animations.push(a);if(celestial)syncCelestial();refreshActivity();
  }
- function sphereBounds(p){const r=Math.max(p.model.id===BLACK_HOLE_MODEL.id?p.radius*4.34:p.radius,p.atmosphereRadius??0);return {min:[p.x-r,-r,p.z-r],max:[p.x+r,r,p.z+r]};}
+ function sphereBounds(p){const r=Math.max(p.model.id===BLACK_HOLE_MODEL.id?p.radius*4.34:p.model.id==='planet-continental'?p.radius*EARTH_MATERIAL_CAPTURE.outerRadiusRatio:p.radius,p.atmosphereRadius??0);return {min:[p.x-r,-r,p.z-r],max:[p.x+r,r,p.z+r]};}
  function addEffect(plan,keys,create){
   const groups=graphics?visualBatches(plan,keys):[plan];
   for(const group of groups){const bounds=visualBounds(keys.flatMap(k=>group[k]??[])),obj=create(group);root.add(obj.root);addAnimation(obj,bounds,obj.root,true);}
@@ -313,9 +314,14 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       if(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4))throw Error('Incomplete or unsynchronised planet animation');
       const first=spins[0];
       const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>spins.forEach(spin=>spin.update(dt)),seek:seconds=>spins.forEach(spin=>spin.seek(seconds)),dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
-      // Keep the original Earth GLB atmosphere materials for Sketchfab visual parity.
+      // Apply the same materials to all four tiers after assembling all GLB parts.
+      // Earth gameplay atmosphere coverage remains represented by its hex overlay.
+      if(choice.renderProfile==='earth'){
+       resources.push(...await prepareEarthMaterials(outer,choice,{worldRadius:p.radius}));
+       if(!active())throw Error('Stale Earth material load');
+      }
       if(p.atmosphereRadius){
-       const fit=fitPlanetAtmosphere(outer,p);resources.push(...fit.resources);
+       const fit=choice.renderProfile==='earth'?describeEarthAtmosphere(outer):fitPlanetAtmosphere(outer,p);resources.push(...fit.resources);
        atmospheres.set(p.id,{id:p.id,mode:p.atmosphereMode,hexCount:p.atmosphereHexCount,radius:p.radius,atmosphereRadius:p.atmosphereRadius,shells:fit.shells,fallback:fit.fallback});
       }
       if(choice.renderProfile)markPlanetRenderLayer(outer,choice.renderProfile);
