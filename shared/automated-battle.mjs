@@ -1,3 +1,4 @@
+import {sampleEnergyCloud} from './shadow-energy-cloud.mjs';
 import {isShadowFighter as shadowPolarityFlight} from './shadow-fighter-bombs.mjs';
 import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
@@ -266,6 +267,7 @@ function completeTurn(s,die=rollDie){
  finishShadowFighterTurn(s);finishShadowPhases(s);if(checkVictory(s,die))return;
  s.turn++;delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
+ sampleEnergyCloud(s);
  beginBattleUnreliableTurn(s,die);
  if(s.dimensionalBoard===true)s.dimensionalTurnReady=true;
 }

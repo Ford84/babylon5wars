@@ -1,3 +1,4 @@
+import {cloudMapObjects} from '../shared/shadow-energy-cloud.mjs';
 import {readApiResponse} from './api-response.mjs';
 import DimensionalBattle from './DimensionalBattle.jsx';
 import {setClientBattleHulls} from '../shared/hull-registry.mjs';
@@ -78,7 +79,7 @@ function App(){
   return {ships,shuttles,fighterFlights,mapUnits:[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[]),...(detail?.ballisticMarkers||[])]};
  },[detail]);
  const selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===(shuttles.find(x=>x.id===selected)?.carrierId??(detail?.fighterFlights??[]).find(x=>x.id===selected)?.carrierId))||ships.find(s=>s.owner_id===user?.id)||ships[0],active=!previewOnly&&detail&&detail.game.status!=='setup';
- const scenarioObjects=useMemo(()=>[...(detail?.planetCrackerObjects??[]),...(detail?.hyperspaceObjects??[])],[detail?.planetCrackerObjects,detail?.hyperspaceObjects]);
+ const scenarioObjects=useMemo(()=>[...(detail?.planetCrackerObjects??[]),...(detail?.hyperspaceObjects??[]),...cloudMapObjects(detail?.scenario?.shadowEnergyCloud)],[detail?.planetCrackerObjects,detail?.hyperspaceObjects,detail?.scenario?.shadowEnergyCloud]);
  const detachedShips=scsWindow.detached.flatMap(entry=>{const ship=ships.find(s=>s.id===entry.shipId);return ship?[{...entry,ship}]:[];});
  const scsCanFocus=s=>!previewOnly&&detail?.automated&&detail.game.status==='active'&&detail.needsAction&&['power','fire_commit'].includes(detail.game.phase_id)&&s.owner_id===user?.id&&!!s.private_state?.trial&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed&&!detail.unitPhaseLocks?.[s.id];
  const scsProps=s=>({ship:s,controlPhase:detail.game.phase_id,onFocusSystem:scsCanFocus(s)?systemId=>{setScsFocus(old=>({scope:repairScope,shipId:s.id,systemId,sequence:(old?.sequence??0)+1}));setSelected(s.id);setSCS(false);window.focus();}:undefined,shuttles:shuttles.filter(x=>x.carrierId===s.id||x.craftType==='minbari-cargo-flyer'&&x.originalCarrierId===s.id),fighterFlights:(detail.fighterFlights||[]).filter(x=>x.carrierId===s.id),turn:detail.game.turn,tractorLinks:detail.tractorLinks??[],repairOption:repairOptions.find(o=>o.shipId===s.id),repairDraft:repairDrafts[s.id]??{},onRepairAdjust:(key,delta)=>adjustRepair(s.id,key,delta),onRepairReset:()=>resetRepair(s.id),repairSend:send,repairBusy:busy,repairError:error});

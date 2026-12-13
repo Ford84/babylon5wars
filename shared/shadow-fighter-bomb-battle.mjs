@@ -36,7 +36,7 @@ export function shadowBombLaunchOptions(s,u){
  if(!d.shadowBombs)return null;
  const a=bombAvailability(d.shadowBombs,s.turn),phase=phaseRestrictions(d,s.turn);
  const operational=liveShip(u,s.turn)&&!e.powerOff&&!e.commandDisabled&&!phase.fighterBlocked&&!phase.fireBlocked&&s.scenario?.terrainType!=='dark-matter';
- const readyFor=b=>operational&&!e.destroyedSystems.includes(b.id)&&!t.powerAllocation?.deactivated?.includes(b.id);
+ const readyFor=b=>operational&&!(e.shadowCloud?.consecutive>=3)&&!e.destroyedSystems.includes(b.id)&&!t.powerAllocation?.deactivated?.includes(b.id);
  const common={shipId:u.id,purchased:d.shadowBombs.purchased,freeStructure:a.freeCells.length,range:10};
  if(p.multiBay){
   const bays=p.hangars.map(b=>({...common,hangarId:b.id,maximum:readyFor(b)?Math.min(6,a.maximum):0,ready:readyFor(b),arc:b.arc}));

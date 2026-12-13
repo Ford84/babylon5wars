@@ -178,6 +178,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    }else if(!decision)decision={command:null,reason:'required-passive-action'};
   }
   const decisionTurn=s.turn,decisionPhase=s.phase,targets=s.aiTargets;
+  if(command.type==='power'&&ship&&trial(ship).shadowCloud?.exposure?.inside)command={...command,extraEW:0,extraJumpRecharge:0,doubleArm:[]};
   s=executeCommand(s,id,command,die);journal.push(...s.journal);
   if(targetShipId){s.aiTargets={...targets};if(decision.targetId)s.aiTargets[targetShipId]=decision.targetId;else delete s.aiTargets[targetShipId];}
   else if(targets)s.aiTargets={...targets};
