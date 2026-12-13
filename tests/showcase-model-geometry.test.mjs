@@ -64,7 +64,14 @@ test('graduated ship sizes survive geometry normalisation, centring and shared m
   ['vorlon-heavy-destroyer-v1-2e-wa',24.0625],
   ['vorlon-light-cruiser-v2-2e-sf',30.625],
   ['vorlon-heavy-cruiser-v2-2e-sf',39.375],
-  ['vorlon-dreadnought-v2-2e-sf',56.875]
+  ['vorlon-dreadnought-v2-2e-sf',56.875],
+  ['shadow-patrol-cruiser-v1-2e-wa',28],
+  ['shadow-cruiser-v2-2e-sf',35],
+  ['shadow-dreadnought-v2-2e-sf',35],
+  ['shadow-dreadnought-v2-2e-sf-primordial',35],
+  ['shadow-battle-cruiser-v1-2e-wa',70],
+  ['shadow-scout-v2-2e-sf',13.125],
+  ['shadow-carrier-v2-2e-sf',35]
  ]){
   const m=hullModel(id);assert.ok(m,id);approx(m.previewSize,extent);checkModel(m);
  }

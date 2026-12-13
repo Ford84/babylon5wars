@@ -22,3 +22,6 @@ Focused checks assert exact model receipt and GLB structure, no external depende
 
 ## Stage 13 user correction
 Dreadnought and Primordial Dreadnought now resolve the registered Double Cruiser asset in tactical and preview presentation; the Carrier retains the Cruiser asset. The original SCS, source archive, activation receipt and previously approved Dreadnought sizing are unchanged. The original Cruiser-based presentation was superseded by the owner's explicit instruction.
+
+## Owner sizing revision — 13 December 2026
+The earlier Dreadnought 187.5% size is superseded by 100% (17.5 map / 35 viewer), matching the standard Cruiser and retaining the existing fused Double Cruiser mesh. Patrol Cruiser is 80% (14 / 28); Battle Cruiser is 200% (35 / 70). Primordial variants retain their respective hull sizes. Cruiser, Carrier, Scout/Destroyer, Fighter and Outpost remain unchanged. No asset bytes, SCS data or combat mechanics are changed.

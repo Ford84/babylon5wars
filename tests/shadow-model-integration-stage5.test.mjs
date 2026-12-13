@@ -20,7 +20,7 @@ test('Stage 5 reuses the unchanged registered Cruiser GLB with exact receipt and
  const length=glb.readUInt32LE(12);assert.equal(glb.toString('ascii',16,20),'JSON');const j=JSON.parse(glb.toString('utf8',20,20+length));
  assert.ok(j.meshes.some(m=>m.primitives.some(p=>p.attributes.POSITION!==undefined)));assert.ok(j.buffers.every(b=>!b.uri||b.uri.startsWith('data:')));assert.ok((j.images??[]).every(i=>i.bufferView!==undefined||i.uri?.startsWith('data:')));
 });
-for(const [name,percent,points,capacity] of [['cruiser',100,2750,6],['carrier',100,3000,24],['dreadnought',187.5,4250,12]]){
+for(const [name,percent,points,capacity] of [['cruiser',100,2750,6],['carrier',100,3000,24],['dreadnought',100,4250,12]]){
  test(name+' source identity, asset receipt, six headings, map/viewer scale and SCS association',async()=>{
   const id='shadow-'+name+'-v2-2e-sf',h=hullProfile(id),m=hullModel(id),t=tacticalHullModel({public_state:{libraryId:id}});
   assert.ok(h.selectable&&h.automaticCombatReady);assert.equal(h.combatPoints,points);assert.equal(h.hangar.fighters,capacity);assert.equal(h.activationEvidence.approvalMode,'source-reviewed');const source=IMPORTED_SHIP_SOURCES.find(x=>x.id===id);assert.ok(source);assert.deepEqual(await verifyActivation(source),[]);assert.equal(source.activationEvidence.recordSha256,h.activationEvidence.recordSha256);
@@ -33,8 +33,8 @@ for(const [name,percent,points,capacity] of [['cruiser',100,2750,6],['carrier',1
   assert.equal(visualSizeFor({...h,rammingFactor:1}).percent,percent);assert.equal(visualSizeFor({...h,rammingFactor:10000}).percent,percent);
  });
 }
-test('Existing fighter formation and dedicated non-capital Shadow meshes are unchanged',()=>{
+test('Existing fighter formation and smaller Shadow meshes retain approved sizes',()=>{
  const m=fighterModel('shadow-medium-fighter-v2-2e-sf');assert.equal(m.url,'/models/fighters/shadow-fighter.glb.gz');assert.equal(m.mapSize,1.75);assert.equal(showcaseFormation(m).length,6);assert.deepEqual(activeFighterSlots({fighters:[{slot:1},{slot:2,destroyed:true},{slot:3}]}),[1,3]);
- for(const [id,size] of [['shadow-destroyer-v2-2e-sf',6.5625],['shadow-scout-v2-2e-sf',6.5625],['shadow-strike-destroyer-v4-2e-v4',6.5625],['shadow-patrol-cruiser-v1-2e-wa',13.125]])assert.equal(hullModel(id).mapSize,size);
+ for(const [id,size] of [['shadow-destroyer-v2-2e-sf',6.5625],['shadow-scout-v2-2e-sf',6.5625],['shadow-strike-destroyer-v4-2e-v4',6.5625],['shadow-patrol-cruiser-v1-2e-wa',14]])assert.equal(hullModel(id).mapSize,size);
  assert.equal(PREPARED_SHIP_MODELS.find(m=>m.id==='shadow-double-cruiser').url,'/models/ships/shadow-double-cruiser.glb.gz');assert.equal(PREPARED_SHIP_MODELS.find(m=>m.id==='shadow-battle-cruiser').url,'/models/ships/shadow-battle-cruiser.glb.gz');
 });
