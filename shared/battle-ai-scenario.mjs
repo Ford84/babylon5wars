@@ -25,7 +25,7 @@ export function npcHostile(scenario,a,b){return npcRelationship(scenario,a,b)===
 export function validateNpcScenario(draft,members,ships,mapPreset){
  if(draft===undefined||draft===null)return null;
  const map=MAP_PRESETS[mapPreset],owners=new Map(members.map(m=>[m.user_id,m])),units=new Map(ships.map(s=>[s.id,s]));
- if(!map||owners.size!==members.length||owners.size<2||owners.size>4||!members.some(m=>m.role==='passive'))fail('NPC scenario requires a valid battle with an AI participant');
+ if(!own(MAP_PRESETS,mapPreset)||!map||owners.size!==members.length||owners.size<2||owners.size>4||!members.some(m=>m.role==='passive'))fail('NPC scenario requires a valid battle with an AI participant');
  if(!allowed(draft,['agreed','relationships','objectives'])||draft.agreed!==true||!Array.isArray(draft.relationships)||!Array.isArray(draft.objectives)||draft.relationships.length>6||draft.objectives.length>12)fail('Explicit agreed NPC scenario required');
  const seenPairs=new Set(),relationships=draft.relationships.map(r=>{
   if(!allowed(r,['a','b','relation'])||!idString(r.a)||!idString(r.b)||r.a===r.b||!owners.has(r.a)||!owners.has(r.b)||!NPC_RELATIONSHIPS.includes(r.relation))fail('Invalid participant relationship');
@@ -74,7 +74,7 @@ export function advanceNpcObjectives(scenario,{units,completedTurn},previous=[])
   if(old&&['achieved','failed'].includes(old.status))return {...old};
   const target=byId.get(o.shipId),escort=o.escortId?byId.get(o.escortId):null;
   let status='pending';
-  if(target&&unavailable(target)||escort&&unavailable(escort))status='failed';
+  if(target&&(unavailable(target)||!['own','allied'].includes(npcRelationship(scenario,o.ownerId,target.owner_id))||o.type==='escape'&&target.owner_id!==o.ownerId)||escort&&(unavailable(escort)||escort.owner_id!==o.ownerId))status='failed';
   else if(target&&o.type==='protect'&&completedTurn>=o.untilTurn)status='achieved';
   else if(target&&o.destination&&target.q===o.destination.q&&target.r===o.destination.r&&(o.type==='escape'||escort&&distance(target,escort)<=1))status='achieved';
   return {id:o.id,ownerId:o.ownerId,status};
