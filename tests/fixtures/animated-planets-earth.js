@@ -1,5 +1,9 @@
 import * as THREE from 'three';
-import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere} from '../../src/earth-render-profile.js';
+import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE} from '../../src/earth-render-profile.js';
+
+import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL} from '../../src/earth-sketchfab-materials.js';
+import {acquireModelAsset} from '../../src/model-loaders.js';
+import {centreModel,createPlanetAnimation} from '../../src/terrain-model-layer.js';
 
 // A synthetic WebGL depth/colour check independent of the actual GLB.
 export function checkEarthPass(){
@@ -39,12 +43,75 @@ export function checkTwoPlanetPass(){
  }
  const samples=[];
  try{
-  for(const z of [10,-10]){
-   camera.position.set(0,0,z);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
+  // Retain the two original opposite views; additionally measure the
+  // illuminated and dark hemispheres along the key's YZ projection. Keeping
+  // X zero separates the two globes in every view instead of overlapping them.
+  const [,sy,sz]=EARTH_RENDER_PROFILE.sunDirection;
+  const keyYZ=new THREE.Vector3(0,sy,sz).normalize().multiplyScalar(10);
+  const views=[
+   ['forward',new THREE.Vector3(0,0,10)],
+   ['reverse',new THREE.Vector3(0,0,-10)],
+   ['day',keyYZ],
+   ['night',keyYZ.clone().negate()]
+  ];
+  for(const [view,position] of views){
+   camera.position.copy(position);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
    pass.render({earth:true,theia:true});const both={earth:pixel(earth),ice:pixel(ice)};
-   pass.render({earth:false,theia:true});const iceOnly=pixel(ice);
-   samples.push({both,iceOnly});
+   pass.render({earth:false,theia:true});const iceOnly=pixel(ice),earthAbsent=pixel(earth);
+   pass.render({earth:true,theia:false});const earthOnly=pixel(earth);
+   samples.push({view,both,iceOnly,earthOnly,earthAbsent});
   }
   return {samples,error:renderer.getContext().getError(),mask:camera.layers.mask};
  }finally{pass.dispose();for(const m of owned)m.dispose();geometry.dispose();earth.material.dispose();ice.material.dispose();sourceShellMaterial.dispose();renderer.dispose();}
+}
+
+// Render the actual 2K model at a fixed phase, framing and resolution, changing
+// only one calibration group at a time. The full split 8K path is tested separately.
+export async function compareEarthCalibration(){
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+ const size=512;renderer.setSize(size,size);renderer.setClearColor(0,0);
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-12,12,12,-12,.1,100);
+ const lease=acquireModelAsset({url:'/models/terrain/high/earth_2k.glb',format:'glb'});
+ const materialLight={...EARTH_STAGE3_MATERIAL,glossiness:EARTH_CALIBRATED_MATERIAL.glossiness,ior:EARTH_CALIBRATED_MATERIAL.ior};
+ const variants=[
+  ['stage3',EARTH_STAGE3_RENDER_PROFILE,EARTH_STAGE3_MATERIAL],
+  ['direction',EARTH_DIRECTION_PROFILE,EARTH_STAGE3_MATERIAL],
+  ['light-specular',EARTH_LIGHT_PROFILE,materialLight],
+  ['clouds',EARTH_LIGHT_PROFILE,EARTH_CALIBRATED_MATERIAL],
+  ['final',EARTH_RENDER_PROFILE,EARTH_CALIBRATED_MATERIAL]
+ ];
+ const samples=[],gl=renderer.getContext();
+ function sample(view){
+  const pixels=new Uint8Array(size*size*4);gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+  const values=[];let clipped=0,detail=0,n=0;
+  for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++){
+   if(Math.hypot(x-size/2,y-size/2)>size*9.6/24)continue;
+   const i=4*(y*size+x),l=(j)=>.2126*pixels[j]+.7152*pixels[j+1]+.0722*pixels[j+2],v=l(i);
+   values.push(v);if(Math.max(pixels[i],pixels[i+1],pixels[i+2])>=254)clipped++;
+   detail+=Math.abs(v-l(i+4));n++;
+  }
+  values.sort((a,b)=>a-b);
+  return {view,mean:values.reduce((s,v)=>s+v,0)/values.length,p10:values[Math.floor(values.length*.1)],p90:values[Math.floor(values.length*.9)],clippedFraction:clipped/n,horizontalDetail:detail/n,image:renderer.domElement.toDataURL('image/png')};
+ }
+ try{
+  const source=await lease.ready;
+  for(const [name,profile,calibration] of variants){
+   const {outer,content}=centreModel(source,20,[],true);
+   const spin=createPlanetAnimation(source,content,3600),resources=[];
+   let pass;
+   try{
+    spin.seek(3600*EARTH_MATERIAL_CAPTURE.referenceTime/EARTH_MATERIAL_CAPTURE.sourceDuration);
+    resources.push(...await prepareEarthMaterials(outer,2,{worldRadius:10,calibration,maxAnisotropy:renderer.capabilities.getMaxAnisotropy()}));
+    markEarthRenderLayer(outer);scene.add(outer);pass=createEarthRenderPass(renderer,scene,camera,{earthProfile:profile});
+    // Inverse root-transformed Sketchfab camera direction; matched phase,
+    // not a pixel-exact recreation of the cropped user screenshot.
+    camera.position.set(-.00099,-.000065,1).normalize().multiplyScalar(40);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
+    pass.render(true);const reference=sample('reference-direction');
+    camera.position.set(-Math.sqrt(3)/2,2,.5).normalize().multiplyScalar(40);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
+    pass.render(true);const tactical=sample('default-tactical');
+    samples.push({name,reference,tactical,texture:earthMaterialDiagnostics(outer),glError:gl.getError()});
+   }finally{pass?.dispose();scene.remove(outer);spin?.dispose();resources.forEach(x=>x.dispose());}
+  }
+  return samples;
+ }finally{lease.release();renderer.dispose();}
 }
