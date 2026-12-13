@@ -149,58 +149,73 @@ export function createPlanetAnimation(source,content,periodSeconds){
   mixer.clipAction(bound).setLoop(THREE.LoopRepeat,Infinity).play();
  }
  mixer.update(0);
- return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
+ return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),seek:seconds=>mixer.setTime(seconds%periodSeconds),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
-export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null}){
+export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now()}){
  const root=new THREE.Group();scene.add(root);
  let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true,whirlpoolObject=null,whirlpoolBoundariesVisible=true;
- const boundsByAnimation=new WeakMap(),activeAnimations=new Set();let view=null;
+ const boundsByAnimation=new WeakMap(),activeAnimations=new Set();let view=null,refreshCelestialLOD=()=>{};
+ // Absolute monotonic tab time is independent of frame rate, terrain rebuilds,
+ // hidden tabs and renderer/graphics remounts. Never clamp a celestial delta.
+ function syncCelestial(){
+  const seconds=clock()/1000,phases=[];
+  for(const a of animations){const data=boundsByAnimation.get(a);if(!data?.celestial)continue;const phase=(seconds%a.periodSeconds)/a.periodSeconds;a.seek(phase*a.periodSeconds);phases.push({...data.celestial,periodSeconds:a.periodSeconds,phase});}
+  host.dataset.terrainCelestialPhases=JSON.stringify(phases);
+ }
  // Demand-driven terrain animation: no RAF loop when the board has no animated
- // planet or dust cloud; cap rendering at 30 fps and pause elapsed time in hidden tabs.
+ // planet or dust cloud; cap render frequency, not celestial elapsed time.
  function schedule(){if(!disposed&&activeAnimations.size&&frame===null)frame=requestFrame(tick);}
  function refreshActivity(){
   activeAnimations.clear();
   const frustum=view?new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(view.camera.projectionMatrix,view.camera.matrixWorldInverse)):null;
   const hexPixels=view?24*view.height/Math.max(.01,view.camera.top-view.camera.bottom):0;
   for(const a of animations){const data=boundsByAnimation.get(a);let inView=true;if(frustum&&data?.box)inView=frustum.intersectsBox(data.box);if(data?.root&&data.cull)data.root.visible=inView;
-   const enabled=!graphics||!!view&&terrainAnimationActive({visible:inView&&(!data?.visible||data.visible()),hexPixels,wasActive:data?.active,threshold:graphics.animateAt});
+   const enabled=!!data?.celestial||!graphics||!!view&&terrainAnimationActive({visible:inView&&(!data?.visible||data.visible()),hexPixels,wasActive:data?.active,threshold:graphics.animateAt});
    if(data)data.active=enabled;if(enabled)activeAnimations.add(a);
   }
   host.dataset.terrainActiveAnimations=String(activeAnimations.size);host.dataset.terrainAnimationObjects=String(animations.length);host.dataset.terrainHexPixels=String(hexPixels);
   if(!activeAnimations.size){if(frame!==null)cancelFrame(frame);frame=null;lastTime=null;}else schedule();
  }
- function addAnimation(a,bounds=null,object=null,cull=false,visible=null){
+ function addAnimation(a,bounds=null,object=null,cull=false,visible=null,celestial=null){
   const box=bounds?new THREE.Box3(new THREE.Vector3(...bounds.min),new THREE.Vector3(...bounds.max)):null;
-  boundsByAnimation.set(a,{box,root:object,cull,visible,active:false});animations.push(a);refreshActivity();
+  boundsByAnimation.set(a,{box,root:object,cull,visible,active:false,celestial});animations.push(a);if(celestial)syncCelestial();refreshActivity();
  }
- function sphereBounds(p){const r=Math.max(p.radius,p.atmosphereRadius??0);return {min:[p.x-r,-r,p.z-r],max:[p.x+r,r,p.z+r]};}
+ function sphereBounds(p){const r=Math.max(p.model.id===BLACK_HOLE_MODEL.id?p.radius*4.34:p.radius,p.atmosphereRadius??0);return {min:[p.x-r,-r,p.z-r],max:[p.x+r,r,p.z+r]};}
  function addEffect(plan,keys,create){
   const groups=graphics?visualBatches(plan,keys):[plan];
   for(const group of groups){const bounds=visualBounds(keys.flatMap(k=>group[k]??[])),obj=create(group);root.add(obj.root);addAnimation(obj,bounds,obj.root,true);}
  }
- function setView(camera,width,height){if(!graphics)return;view={camera,width,height};refreshActivity();}
+ function setView(camera,width,height,pixelRatio=1){view={camera,width,height,pixelRatio};syncCelestial();if(graphics){refreshActivity();refreshCelestialLOD();}}
  function tick(time){
   frame=null;if(disposed||!activeAnimations.size)return;
   if(!visible()){lastTime=null;schedule();return;}
-  if(lastTime===null)lastTime=time;
+  if(lastTime===null){lastTime=time;syncCelestial();if(animations.some(a=>boundsByAnimation.get(a)?.celestial))render();}
   else if(time-lastTime>=1000/(graphics?.fps??30)-1){
    const delta=Math.min((time-lastTime)/1000,.1);lastTime=time;
-   for(const animation of activeAnimations)animation.update(delta);
+   syncCelestial();
+   for(const animation of activeAnimations)if(!boundsByAnimation.get(animation)?.celestial)animation.update(delta);
    host.dataset.terrainAnimationFrames=String(Number(host.dataset.terrainAnimationFrames||0)+1);render();
   }
   schedule();
  }
  function stopAnimations(){
   if(frame!==null)cancelFrame(frame);frame=null;lastTime=null;
-  for(const animation of animations)animation.dispose();animations=[];activeAnimations.clear();host.dataset.terrainActiveAnimations='0';host.dataset.terrainAnimationObjects='0';
+  for(const animation of animations)animation.dispose();animations=[];activeAnimations.clear();host.dataset.terrainCelestialPhases='[]';host.dataset.terrainActiveAnimations='0';host.dataset.terrainAnimationObjects='0';
  }
  function release(lease){if(leases.delete(lease))lease.release();}
- function clear(){revision++;stopAnimations();gravityObject=null;whirlpoolObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
+ function clear(){revision++;refreshCelestialLOD=()=>{};stopAnimations();gravityObject=null;whirlpoolObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
  function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);if(p.atmosphereRadius){const a=atmosphereFallback(p.atmosphereRadius);mesh.add(a.mesh);owned.push(...a.resources);}root.add(mesh);return mesh;}
+ function lodQuality(p,selected,previous){
+  if(!graphics||!view||selected==='standard')return selected;
+  const pixels=2*Math.max(p.radius,p.atmosphereRadius??0)*view.height*view.pixelRatio/Math.max(.01,view.camera.top-view.camera.bottom);
+  return pixels<(previous==='standard'?256:192)?'standard':selected;
+ }
  function update(hazards=[],quality='high',turn=null,scenarioObjects=[]){
   const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),meteor=meteorSwarmPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),waveforms=waveformModelPlan(map,scenarioObjects),whirlpool=whirlpoolModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,meteor,dust,dark,gravity,energy,rapids,waveforms,whirlpool,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision,queue=[];let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0,fieldHexes=0,fieldCount=0,fieldBatches=0;
-  const planetAssets=new Map(),planetAnimations=new Map(),atmospheres=new Map();
+  const planetAssets=new Map(),planetAnimations=new Map(),atmospheres=new Map(),planetRecords=new Map();
+  let nextJob=0,running=0;
+  function pump(){while(active()&&running<graphics.loads&&nextJob<queue.length){const job=queue[nextJob++];running++;void Promise.resolve().then(job).finally(()=>{running--;pump();});}}
   host.dataset.terrainWhirlpoolHexes=String(whirlpool.hexCount);host.dataset.terrainWhirlpoolBands=JSON.stringify(whirlpool.bandCounts);host.dataset.terrainWhirlpoolStreams=String(whirlpool.streams.length);host.dataset.terrainWhirlpoolDirection=whirlpool.centre?(whirlpool.centre.clockwise?'clockwise':'anticlockwise'):'';host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);
   host.dataset.terrainWaveformHexes=String(waveforms.hexCount);host.dataset.terrainWaveformFields=String(waveforms.fieldCount);host.dataset.terrainWaveformSegments=String(waveforms.segments.length);host.dataset.terrainWaveformPlacement=JSON.stringify(waveforms.segments.map(s=>({id:s.fieldId,x:s.x,z:s.z,speed:s.speed,direction:s.direction})));
   host.dataset.terrainRapidsHexes=String(rapids.hexCount);host.dataset.terrainRapidsFields=String(rapids.fieldCount);host.dataset.terrainRapidsRibbons=String(rapids.tracks.length);
@@ -224,13 +239,13 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   const load=(model,apply)=>{if(graphics)queue.push(()=>loadNow(model,apply));else void loadNow(model,apply);};
   // Keep at most two distinct planet downloads in flight on this board.
   // Shared URLs still use the existing reference-counted global asset cache.
-  async function loadPlanet(p,fallback){
-   const choices=planetModelChoices(p.model,selectedQuality);
+  async function loadPlanet(p,record,requestedQuality){
+   const choices=planetModelChoices(p.model,requestedQuality);
    for(const choice of choices){
     if(!active())return;
     try{
      const acquired=[],sources=[],parts=[choice,...(choice.layers??[])];
-     const spins=[];
+     const spins=[],resources=[];
      try{
       // Load sequentially per planet to retain the existing two-worker bound.
       // Do not display a partially loaded composite.
@@ -247,32 +262,50 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
        const spin=createPlanetAnimation(sources[i],contents[i],PLANET_ROTATION_PERIOD_SECONDS[p.model.id]);
        if(spin)spins.push(spin);
       }
-      if(parts.length>1&&(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4)))throw Error('Incomplete or unsynchronised planet animation');
+      if(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4))throw Error('Incomplete or unsynchronised planet animation');
       const first=spins[0];
-      const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>spins.forEach(spin=>spin.update(dt)),dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
+      const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>spins.forEach(spin=>spin.update(dt)),seek:seconds=>spins.forEach(spin=>spin.seek(seconds)),dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
       if(choice.renderProfile){
-       if(choice.renderProfile==='earth'){owned.push(...correctEarthAtmosphere(outer));earthCount++;}else theiaCount++;
+       if(choice.renderProfile==='earth')resources.push(...correctEarthAtmosphere(outer));
       }
       if(p.atmosphereRadius){
-       const fit=fitPlanetAtmosphere(outer,p);owned.push(...fit.resources);
+       const fit=fitPlanetAtmosphere(outer,p);resources.push(...fit.resources);
        atmospheres.set(p.id,{id:p.id,mode:p.atmosphereMode,hexCount:p.atmosphereHexCount,radius:p.radius,atmosphereRadius:p.atmosphereRadius,shells:fit.shells,fallback:fit.fallback});
       }
       if(choice.renderProfile)markPlanetRenderLayer(outer,choice.renderProfile);
-      root.remove(fallback);root.add(outer);
-      if(animation){addAnimation(animation,sphereBounds(p),outer);planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});schedule();}
-     }catch(error){for(const spin of spins)spin.dispose();for(const lease of acquired)release(lease);throw error;}
+      // Swap atomically only after every replacement layer is ready. The old asset
+      // remains visible and spinning during downloads or LOD failure.
+      const previous=record.current;
+      if(previous){
+       animations=animations.filter(a=>a!==previous.animation);previous.animation.dispose();root.remove(previous.outer);
+       for(const resource of previous.resources){owned=owned.filter(x=>x!==resource);resource.dispose();}
+       for(const lease of previous.leases)release(lease);
+       if(previous.choice.quality==='ultra')ultra--;else if(previous.choice.quality==='4k')fourK--;else if(previous.choice.quality==='high')high--;else standard--;
+       if(previous.choice.renderProfile==='earth')earthCount--;else if(previous.choice.renderProfile==='theia')theiaCount--;
+       if(previous.fallback)fallbacks--;
+      }else{root.remove(record.proxy);loaded++;if(record.failed){failed--;record.failed=false;}}
+      if(choice.renderProfile==='earth')earthCount++;else if(choice.renderProfile==='theia')theiaCount++;
+      owned.push(...resources);root.add(outer);record.current={outer,animation,resources,leases:acquired,choice,fallback:choice!==choices[0]};
+      addAnimation(animation,sphereBounds(p),outer,false,null,{id:p.id,modelId:p.model.id});
+      planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});
+     }catch(error){for(const spin of spins)spin.dispose();for(const resource of resources)resource.dispose();for(const lease of acquired)release(lease);throw error;}
      if(!active())return;
-     planetAssets.set(p.id,{url:choice.url,...(parts.length>1?{layers:parts.slice(1).map(part=>part.url)}:{})});loaded++;
+     planetAssets.set(p.id,{url:choice.url,...(parts.length>1?{layers:parts.slice(1).map(part=>part.url)}:{})});
      if(choice.quality==='ultra')ultra++;else if(choice.quality==='4k')fourK++;else if(choice.quality==='high')high++;else standard++;
      if(choice!==choices[0])fallbacks++;
      note();return;
     }catch{if(!active())return;}
    }
-   if(active()){failed++;note();}
+   if(active()&&!record.current&&!record.failed){record.failed=true;failed++;note();}
+  }
+  function enqueuePlanet(p,record,requested){
+   record.requested=requested;record.pending=true;
+   const job=async()=>{try{await loadPlanet(p,record,requested);}finally{record.pending=false;if(active()&&graphics)refreshCelestialLOD();}};
+   return job;
   }
   // Independent stellar asset, not a planet texture-quality tier.
   for(const p of plan.planets.filter(p=>p.model.id===BLACK_HOLE_MODEL.id)){
-   const fallback=createBlackHoleFallback(p.radius);fallback.root.position.set(p.x,0,p.z);root.add(fallback.root);addAnimation(fallback,sphereBounds(p),fallback.root);schedule();
+   const fallback=createBlackHoleFallback(p.radius);fallback.root.position.set(p.x,0,p.z);root.add(fallback.root);addAnimation(fallback,sphereBounds(p),fallback.root,false,null,{id:p.id,modelId:p.model.id});schedule();
    far=Math.max(far,Math.hypot(p.x,p.z)+5*p.radius);
    load(BLACK_HOLE_MODEL,source=>{
     if(!source.getObjectByName('Object_5'))throw Error('Missing black-hole event horizon');
@@ -281,11 +314,16 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
     const spin=createPlanetAnimation(source,content,BLACK_HOLE_PERIOD);
     if(!spin)throw Error('Missing black-hole animation');
     owned.push(...prepareBlackHoleMaterials(outer));markPlanetRenderLayer(outer,'blackHole');
-    animations=animations.filter(a=>a!==fallback);fallback.dispose();root.add(outer);addAnimation(spin,sphereBounds(p),outer);schedule();
+    animations=animations.filter(a=>a!==fallback);fallback.dispose();root.add(outer);addAnimation(spin,sphereBounds(p),outer,false,null,{id:p.id,modelId:p.model.id});schedule();
     host.dataset.terrainBlackHolesLoaded=String(Number(host.dataset.terrainBlackHolesLoaded)+1);host.dataset.terrainBlackHoleProfileCount=host.dataset.terrainBlackHolesLoaded;
    });
   }
-  const jobs=plan.planets.filter(p=>p.model.id!==BLACK_HOLE_MODEL.id).map(p=>{const fallback=proxyPlanet(p);far=Math.max(far,Math.hypot(p.x,p.z)+Math.max(p.radius*2,p.atmosphereRadius??0));return ()=>loadPlanet(p,fallback);});
+  const jobs=plan.planets.filter(p=>p.model.id!==BLACK_HOLE_MODEL.id).map(p=>{const proxy=proxyPlanet(p),record={p,proxy,current:null,requested:null,pending:false,failed:false};planetRecords.set(p.id,record);far=Math.max(far,Math.hypot(p.x,p.z)+Math.max(p.radius*2,p.atmosphereRadius??0));return enqueuePlanet(p,record,lodQuality(p,selectedQuality,null));});
+  refreshCelestialLOD=()=>{
+   if(!graphics||!active())return;
+   for(const record of planetRecords.values()){const desired=lodQuality(record.p,selectedQuality,record.requested);if(!record.pending&&desired!==record.requested)queue.push(enqueuePlanet(record.p,record,desired));}
+   pump();
+  };
   let job=0;async function worker(){while(active()&&job<jobs.length)await jobs[job++]();}
   if(graphics)queue.push(...jobs);else for(let i=0;i<Math.min(2,jobs.length);i++)void worker();
   if(plan.rocks.length){
@@ -377,7 +415,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
    });
   }
   }
-  if(graphics){let nextJob=0;async function runQueue(){while(active()&&nextJob<queue.length)await queue[nextJob++]();}for(let i=0;i<Math.min(graphics.loads,queue.length);i++)void runQueue();}
+  if(graphics)pump();
   refreshActivity();
   note();
  }

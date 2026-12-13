@@ -109,6 +109,16 @@ try{
  await page.screenshot({path:dir+'/black-hole-gravity.png',timeout:120000});
  await page.getByRole('checkbox',{name:'Show Gravity Flow'}).uncheck();assert.equal((await data()).terrainGravityVisible,'false');
  await page.getByRole('checkbox',{name:'Show Gravity Flow'}).check();
+ stage='celestial clock in performance mode';
+ const celestial=page.getByRole('combobox',{name:'Celestial Graphics'});
+ const phase=async()=>JSON.parse((await data()).terrainCelestialPhases||'[]')[0];
+ const before=await phase();assert.equal(before.periodSeconds,3600);
+ await celestial.selectOption('performance');
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.tacticalGraphics==='performance'&&d.terrainBlackHolesLoaded==='1'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ const after=await phase();assert.equal(after.periodSeconds,3600);assert.ok((after.phase-before.phase+1)%1<.05,'black hole phase survives graphics remount');
+ await planet.selectOption('planet-continental');await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainStandardPlanetsLoaded==='1'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ assert.equal((await phase()).periodSeconds,3600);
+ await celestial.selectOption('legacy');await planet.selectOption('stellar-black-hole');
  stage='cleanup';await page.getByRole('button',{name:'Remove Planet'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
  assert.equal((await data()).terrainAnimatedPlanets,'0');

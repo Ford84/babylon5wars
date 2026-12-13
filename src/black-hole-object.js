@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 // Lightweight animated fallback until the supplied, converted GLB is available.
 // The real model has the same horizon-to-disc proportion, about 1:4.34.
-export const BLACK_HOLE_PERIOD=24;
+export const BLACK_HOLE_PERIOD=3600;
 export function createBlackHoleFallback(radius){
  const root=new THREE.Group();root.name='Black Hole Fallback';
  const geometry=new THREE.SphereGeometry(radius,48,24),material=new THREE.MeshBasicMaterial({color:0x000000});
@@ -33,7 +33,8 @@ export function createBlackHoleFallback(radius){
  }
  const rim=new THREE.Mesh(new THREE.RingGeometry(radius*1.008,radius*1.025,96),new THREE.MeshBasicMaterial({color:0xffdb9d,side:THREE.DoubleSide,transparent:true,opacity:.65,depthWrite:false}));disc.add(rim);resources.push(rim.geometry,rim.material);
  let elapsed=0,disposed=false;
- return {root,update(dt){if(disposed||!Number.isFinite(dt)||dt<0)return;elapsed=(elapsed+dt)%BLACK_HOLE_PERIOD;rings.forEach((m,i)=>m.uniforms.uAngle.value=elapsed/BLACK_HOLE_PERIOD*Math.PI*2*(6-i));},dispose(){if(disposed)return;disposed=true;root.removeFromParent();root.clear();for(const r of resources)r.dispose();}};
+ function seek(seconds){if(disposed||!Number.isFinite(seconds)||seconds<0)return;elapsed=seconds%BLACK_HOLE_PERIOD;rings.forEach((m,i)=>m.uniforms.uAngle.value=elapsed/BLACK_HOLE_PERIOD*Math.PI*2*(6-i));}
+ return {root,periodSeconds:BLACK_HOLE_PERIOD,seek,update(dt){if(!Number.isFinite(dt)||dt<0)return;seek(elapsed+dt);},dispose(){if(disposed)return;disposed=true;root.removeFromParent();root.clear();for(const r of resources)r.dispose();}};
 }
 // Clone only materials needing tactical transparency; leave source untouched.
 export function prepareBlackHoleMaterials(root){
