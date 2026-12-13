@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,cp,readFile,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,cp,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -11,6 +11,10 @@ test('White Star multi-Pulsar battle through validated declarations, interceptio
  const dir=await mkdtemp(join(tmpdir(),'b5-12ad-'));
  try{
   await cp(fileURLToPath(new URL('../shared',import.meta.url)),join(dir,'shared'),{recursive:true});
+  // The shared Shadow profile statically imports its reviewed source layout.
+  const layoutDir='ship-imports-pending/shadow-battle-cruiser-v1-2e-wa';
+  await mkdir(join(dir,layoutDir),{recursive:true});
+  await cp(fileURLToPath(new URL('../'+layoutDir+'/stage6-layout.json',import.meta.url)),join(dir,layoutDir,'stage6-layout.json'));
   const source=JSON.parse(await readFile(new URL('../ship-imports/white-star/ship.json',import.meta.url),'utf8')),hull=prepareShip(source,[]);
   assert.equal(getBuiltinShip(hull.id).selectable,true);
   const load=name=>import(pathToFileURL(join(dir,'shared',name+'.mjs')).href);
