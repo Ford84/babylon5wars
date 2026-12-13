@@ -1,4 +1,4 @@
-import {assertNpcHostileTargets} from './battle-ai-scenario.mjs';
+import {assertNpcHostileTargets,npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {commitFighterAdaptiveEW} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,commitShieldProjectors} from './gravitic-shields.mjs';
@@ -36,7 +36,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   const attack=Object.values(offensive).reduce((a,b)=>a+b,0),attackCost=darkMatterOffensiveCost(s,playerId,offensive,ewTargets,s.turn);if(attackCost===null)fail('Cannot lock onto a unit that has not been detected in dark matter');const reserved=command.closeCombatReserve??0,spent=defensive+attackCost+elintBudget(elint)+reserved+pingEW;
   if(!int(reserved)||e.ewLock&&reserved)fail('Invalid CCEW reserve');
   if(spent>available||e.offensiveLimited&&attackCost>Math.floor(available/2))fail('EW exceeds the current sensor or command limit');
-  if(isLightCombatVessel(hull)&&!e.ewLock){const weightedOffensive=Object.fromEntries(Object.entries(offensive).map(([id,n])=>[id,n*darkMatterLockMultiplier(s,playerId,ewTargets.find(x=>x.id===id),s.turn)]));validateLcvEW({available,offensive:weightedOffensive,defensive,closeCombat:reserved,other:elintBudget(elint)+pingEW,offensiveCap:e.offensiveLimited?Math.floor(available/2):available});}
+  if(isLightCombatVessel(hull)&&!e.ewLock){const weightedOffensive=Object.fromEntries(Object.entries(offensive).map(([id,n])=>[id,n*darkMatterLockMultiplier(s,playerId,ewTargets.find(x=>x.id===id),s.turn)]));validateLcvEW({available,offensive:weightedOffensive,defensive,closeCombat:reserved,other:elintBudget(elint)+pingEW,offensiveCap:s.scenario?.npcScenario&&!ewTargets.some(x=>x.owner_id!==playerId&&npcAttackAllowed(s,playerId,x.owner_id))?0:e.offensiveLimited?Math.floor(available/2):available});}
   if(e.ewLock){
    const previous=fixedEWForUnits(e.ewLock,attackShips(s)),targets=new Set(ewTargets.map(x=>x.id));
    const lost=Object.entries(previous.offensive).filter(([id])=>!targets.has(id)).reduce((n,[id,v])=>n+v*darkMatterLockMultiplier(s,playerId,ewTargets.find(x=>x.id===id),s.turn),0);

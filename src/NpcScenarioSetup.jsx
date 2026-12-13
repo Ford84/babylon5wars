@@ -23,11 +23,11 @@ export default function NpcScenarioSetup({draft,onChange,members,ships,disabled,
   onChange({...draft,objectives:draft.objectives.map((x,j)=>j===i?next:x)});
  };
  return <details className="panel"><summary>NPC Diplomacy And Mission Objectives</summary>
- <p>Choose reciprocal relationships between fleets. Allied and neutral vessels may not be deliberately targeted. Each participant retains its own orders and fleet. Incidental damage is still possible.</p>
+ <p>Confirm the players have agreed the scenario before starting. Choose reciprocal relationships between fleets. Allied and neutral vessels may not be deliberately targeted. Each participant retains its own orders and fleet. Incidental damage is still possible.</p>
  <fieldset disabled={disabled}>
  <label className="check-row"><input type="checkbox" checked={draft.agreed} onChange={e=>onChange({...draft,agreed:e.target.checked})}/>Enable Agreed NPC Scenario</label>
  {draft.agreed&&<>
- {pairs.map(([a,b])=><label key={JSON.stringify([a.user_id,b.user_id])}>{a.display_name} — {b.display_name}<select value={npcRelationship(draft,a.user_id,b.user_id)} onChange={e=>editRelation(a.user_id,b.user_id,e.target.value)}>{NPC_RELATIONSHIPS.map(r=><option key={r} value={r}>{r[0].toUpperCase()+r.slice(1)}</option>)}</select></label>)}
+ {pairs.map(([a,b])=><label key={JSON.stringify([a.user_id,b.user_id])}>{a.display_name} — {b.display_name}<select aria-label={'Relationship: '+a.display_name+' / '+b.display_name} value={npcRelationship(draft,a.user_id,b.user_id)} onChange={e=>editRelation(a.user_id,b.user_id,e.target.value)}>{NPC_RELATIONSHIPS.map(r=><option key={r} value={r}>{r[0].toUpperCase()+r.slice(1)}</option>)}</select></label>)}
  <p>Basic Combat AI follows mission waypoints; Passive AI only completes mandatory actions. Choose missions from saved ships. Escort requires a distinct NPC-owned escort.</p>
  {draft.objectives.map((o,i)=>{const targets=ships.filter(s=>s.owner_id===o.ownerId||o.type!=='escape'&&npcRelationship(draft,o.ownerId,s.owner_id)==='allied');return <fieldset key={o.id}><legend>Mission {i+1}</legend>
  <label>NPC Fleet<select value={o.ownerId} onChange={e=>update(i,{ownerId:e.target.value,shipId:'',...(o.type==='escort'?{escortId:''}:{})})}>{bots.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select></label>
@@ -38,7 +38,7 @@ export default function NpcScenarioSetup({draft,onChange,members,ships,disabled,
  <label>Destination Q<input type="number" value={o.destination.q} onChange={e=>update(i,{destination:{...o.destination,q:Number(e.target.value)}})}/></label><label>Destination R<input type="number" value={o.destination.r} onChange={e=>update(i,{destination:{...o.destination,r:Number(e.target.value)}})}/></label></>}
  <button type="button" className="secondary" onClick={()=>onChange({...draft,objectives:draft.objectives.filter((_,j)=>j!==i)})}>Remove Mission {i+1}</button></fieldset>;})}
  <button type="button" disabled={!ships.length||draft.objectives.length>=12} onClick={add}>Add NPC Mission</button>
- <label>Battle Completion<select value={draft.victoryMode} onChange={e=>{const {turnLimit,...rest}=draft;onChange({...rest,victoryMode:e.target.value,...(e.target.value==='objectives'?{turnLimit:turnLimit??10}:{})});}}><option value="elimination">Hostilities End</option><option value="objectives">All Missions Resolve Or Deadline</option></select></label>
+ <label>Battle Completion<select aria-label="Battle Completion" value={draft.victoryMode} onChange={e=>{const {turnLimit,...rest}=draft;onChange({...rest,victoryMode:e.target.value,...(e.target.value==='objectives'?{turnLimit:turnLimit??10}:{})});}}><option value="elimination">Hostilities End</option><option value="objectives">All Missions Resolve Or Deadline</option></select></label>
  {draft.victoryMode==='objectives'&&<><label>Mission Deadline Turn<input type="number" min="1" max="99" value={draft.turnLimit} onChange={e=>onChange({...draft,turnLimit:Number(e.target.value)})}/></label><p>Mission scoring: factions with assigned missions succeed only if every assigned mission succeeds. Other factions have no mission score.</p></>}
  </>}
  </fieldset>{error&&<p className="error" role="alert">{error}</p>}</details>;
