@@ -41,7 +41,7 @@ export function StartingPositions({mapPreset, positions, onChange, disabled,labe
         <p>Starting Hex: ({p.q}, {p.r})</p>
         <label>Facing<select aria-label="Facing" value={p.facing} onChange={e=>setFacing(i,Number(e.target.value))}>{FACING_OPTIONS.map(({value,label})=><option key={value} value={value}>{label}</option>)}</select></label>
       </fieldset>)}</div>
-      <div className="starting-map-scroll"><svg viewBox={`0 0 ${width} ${height}`} className="starting-map" data-board-shape={shape||"axial"} role="img" aria-label={`Starting position map, ${columns} columns by ${rows} rows`}>
+      <div className="starting-map-scroll"><svg viewBox={`0 0 ${width} ${height}`} className="starting-map" style={{minWidth:Math.min(width,1800)}} data-board-shape={shape||"axial"} role="img" aria-label={`Starting position map, ${columns} columns by ${rows} rows`}>
         <rect width={width} height={height} rx="8" fill={theme.fallback}/><image href={theme.background} width={width} height={height} preserveAspectRatio="xMidYMid slice" pointerEvents="none"/>
         {Array.from(boardHexes(map),({q,r})=>{const p=xy(q,r);return <polygon data-q={q} data-r={r} key={`${q}-${r}`} onClick={()=>!disabled&&onChange(positions.map((item,j)=>j===editing?{...item,q,r}:item))} points={Array.from({length:6},(_,k)=>`${p.x+size*Math.cos((60*k-30)*Math.PI/180)},${p.y+size*Math.sin((60*k-30)*Math.PI/180)}`).join(' ')} fill="transparent" stroke={theme.grid} strokeOpacity=".72" strokeWidth=".7"/>})}
         <ScenarioHexOverlay cells={scenarioCells} xy={xy} size={size}/>
