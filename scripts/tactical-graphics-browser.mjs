@@ -7,6 +7,7 @@ const page=await browser.newPage({viewport:{width:1024,height:768},deviceScaleFa
 page.setDefaultTimeout(45000);
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
+ await page.addInitScript(()=>localStorage.setItem('b5w_planet_quality','standard'));
  await page.goto('http://127.0.0.1:5173/tests/fixtures/tactical-graphics.html');
  const map=page.locator('.map3d-viewport');
  await map.locator('canvas').waitFor();
@@ -24,6 +25,15 @@ try{
  await page.getByLabel('Tactical Graphics Quality').selectOption('high');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.tacticalGraphics==='high');
  assert.ok(Number((await data()).terrainMeteorRocks)>Number(d.terrainMeteorRocks));
+ assert.equal(await page.getByLabel('Planet Graphics Quality').count(),0);
+ await page.getByRole('button',{name:'Test Planet Assets'}).click();
+ for(const [setting,tier,url] of [['high','ultra','/models/terrain/high/earth_surface_8k.glb'],['balanced','high','/models/terrain/high/earth_2k.glb'],['performance','standard','/models/terrain/high/earth_1k.glb']]){
+  await page.getByLabel('Tactical Graphics Quality').selectOption(setting);
+  await page.waitForFunction(({setting,tier,url})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.tacticalGraphics===setting&&d.terrainPlanetQuality===tier&&d.terrainModelsLoaded==='1'&&d.earthFinalRender==='true'&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===url);},{setting,tier,url},{timeout:120000});
+ }
+ await page.reload();assert.equal(await page.getByLabel('Tactical Graphics Quality').inputValue(),'performance');
+ await page.getByRole('button',{name:'Test Planet Assets'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainPlanetQuality==='standard';},null,{timeout:120000});
  await map.locator('canvas').evaluate(el=>el.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
  await page.getByRole('status').filter({hasText:'Graphics recovery requested'}).waitFor();
  assert.deepEqual(errors,[]);console.log('PASS performance graphics, terrain overview sleeping, quality switching and context-loss recovery');

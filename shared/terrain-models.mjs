@@ -6,12 +6,9 @@ import {hexWorld} from './map-camera.mjs';
 export const PLANET_MODELS=Object.freeze(Object.fromEntries([
  ['planet-continental','Continental','#467fb8'],['planet-gas-giant','Gas Giant','#bf9b72'],['planet-frozen','Frozen','#aac9e2'],['planet-lava','Lava','#af5632'],['planet-barren','Barren','#a59a87'],['planet-smac','SMAC','#718c70']
 ].map(([id,label,colour])=>[id,Object.freeze({id,label,colour,format:'glb-gzip',url:'/models/terrain/'+id+'.glb.gz'})])));
-// Visual preference only: terrain IDs and server-owned footprints stay unchanged.
-export const PLANET_QUALITY_STORAGE_KEY='b5w_planet_quality';
+// Internal asset tiers only: live texture choice comes from Tactical Graphics.
 export const DEFAULT_PLANET_QUALITY='high';
 export function normalisePlanetQuality(value){return value==='standard'||value==='ultra'||value==='4k'?value:DEFAULT_PLANET_QUALITY;}
-export function readPlanetQuality(storage){try{return normalisePlanetQuality(storage?.getItem(PLANET_QUALITY_STORAGE_KEY));}catch{return DEFAULT_PLANET_QUALITY;}}
-export function savePlanetQuality(storage,value){const quality=normalisePlanetQuality(value);try{storage?.setItem(PLANET_QUALITY_STORAGE_KEY,quality);}catch{}return quality;}
 export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
  const standard={...model,quality:'standard'};
  const high={...model,quality:'high',url:'/models/terrain/high/'+model.id+'.glb.gz'};

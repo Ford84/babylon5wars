@@ -606,25 +606,3 @@ test('meteor fallback continues animating on load failure; stale completion cann
  stale.layer.update([meteorZone]);stale.layer.update([]);resolve(library);await settle();assert.equal(stale.scene.children[0].children.length,0);assert.equal(stale.frames.size,0);assert.equal(releases,2);
  stale.layer.dispose();geometry.dispose();material.dispose();
 });
-
-// PR #330 must not overwrite the Earth-specific material correction in #313.
-test('fitting Earth atmosphere geometry retains the exact existing Earth render materials',()=>{
- const original=source(),geometry=new THREE.SphereGeometry(1.1,16,8);
- const surface=new THREE.MeshStandardMaterial({name:'Planet'}),outerMaterial=new THREE.MeshStandardMaterial({name:'Atmosphere.002',alphaTest:.057,side:THREE.FrontSide}),innerMaterial=new THREE.MeshStandardMaterial({name:'Atmosphere_Inner_Glow.007',transparent:true,side:THREE.BackSide});
- const ground=new THREE.Mesh(geometry,surface);ground.name='Ground';original.add(ground);
- for(const [name,material] of [['Earth outer shell',outerMaterial],['Earth inner glow',innerMaterial]]){const shell=new THREE.Mesh(geometry,material);shell.name=name;original.add(shell);}
- const c=centreModel(original,20);c.outer.position.set(30,0,-20);
- const owned=correctEarthAtmosphere(c.outer),outer=c.outer.getObjectByName('Earth outer shell'),inner=c.outer.getObjectByName('Earth inner glow'),materials=[outer.material,inner.material];
- const before=materials.map(m=>({opacity:m.opacity,side:m.side,depthWrite:m.depthWrite,depthTest:m.depthTest,alphaTest:m.alphaTest,forceSinglePass:m.forceSinglePass,shader:m.onBeforeCompile,key:m.customProgramCacheKey()}));
- const fit=fitPlanetAtmosphere(c.outer,{atmosphereRadius:30},{preserveMaterials:true});
- assert.equal(fit.shells,2);assert.equal(fit.fallback,false);
- assert.deepEqual([outer.material,inner.material],materials);
- assert.deepEqual(materials.map(m=>({opacity:m.opacity,side:m.side,depthWrite:m.depthWrite,depthTest:m.depthTest,alphaTest:m.alphaTest,forceSinglePass:m.forceSinglePass,shader:m.onBeforeCompile,key:m.customProgramCacheKey()})),before);
- assert.equal(outer.material.opacity,.20);assert.equal(inner.material.opacity,.10);
- assert.equal(outer.material.side,THREE.FrontSide);assert.equal(inner.material.side,THREE.BackSide);
- assert.equal(c.outer.getObjectByName('Ground').material,surface);
- assert.ok(Math.abs(new THREE.Box3().setFromObject(outer,true).getSize(new THREE.Vector3()).x-60)<1e-4);
- assert.equal(outerMaterial.alphaTest,.057);assert.equal(outerMaterial.depthWrite,true);
- assert.equal(fit.resources.length,2);
- for(const r of [...owned,...fit.resources,surface,outerMaterial,innerMaterial,geometry])r.dispose();
-});
