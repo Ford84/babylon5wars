@@ -45,18 +45,28 @@ export function centreModel(source,diameter,layers=[],surfaceOnly=false){
  pivot.position.copy(c.negate());const outer=new THREE.Group();outer.add(pivot);outer.scale.setScalar(diameter/extent);return {outer,content,layerContents};
 }
 function random(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
-function asteroidProxy(cells,scale=1){
- // The fallback is deliberately distinguishable from the supplied rock
- // asset. Instance a lightweight rock geometry to avoid hundreds of calls.
- const density=asteroidFieldDensity(cells.length,scale);
- const geometry=new THREE.IcosahedronGeometry(1,0),material=new THREE.MeshStandardMaterial({color:0x899099,roughness:.88,metalness:.18});
- const mesh=new THREE.InstancedMesh(geometry,material,cells.length*density),dummy=new THREE.Object3D();let index=0;
- for(const cell of cells){const rng=random((cell.q+10000)*65537+cell.r+10000);for(let i=0;i<density;i++){
-  const angle=rng()*Math.PI*2,r=Math.sqrt(rng())*10.3,k=.12+rng()*.48;dummy.position.set(cell.x+r*Math.cos(angle),(rng()-.5)*5,cell.z+r*Math.sin(angle));dummy.rotation.set(rng()*6.28,rng()*6.28,rng()*6.28);dummy.scale.set(k*(.7+rng()*.5),k,k*(.7+rng()*.7));dummy.updateMatrix();mesh.setMatrixAt(index++,dummy.matrix);
- }}mesh.computeBoundingSphere();return mesh;
+// Small groups retain one draw batch per source mesh. Larger groups use fixed
+// world-space chunks so Three.js can cull each instance buffer independently.
+// Chunk membership never enters rules or the per-cell random seed.
+export const ASTEROID_CHUNK_SIZE=192;
+function asteroidChunks(items){
+ return items.length<=32?[items]:visualBatches({items},['items'],ASTEROID_CHUNK_SIZE).map(g=>g.items);
 }
-// Bound the total detail budget while keeping at least one textured rock in
-// every occupied hex. Placement uses a stable per-hex seed, not array order.
+function finishAsteroidBatch(mesh){
+ mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.computeBoundingSphere();return mesh;
+}
+function disposeAsteroidBatches(group){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();});}
+function asteroidProxy(cells,scale=1){
+ const density=asteroidFieldDensity(cells.length,scale),geometry=new THREE.IcosahedronGeometry(1,0),material=new THREE.MeshStandardMaterial({color:0x899099,roughness:.88,metalness:.18}),group=new THREE.Group(),dummy=new THREE.Object3D();
+ for(const chunk of asteroidChunks(cells)){
+  const mesh=new THREE.InstancedMesh(geometry,material,chunk.length*density);let index=0;
+  for(const cell of chunk){const rng=random((cell.q+10000)*65537+cell.r+10000);for(let i=0;i<density;i++){
+   const angle=rng()*Math.PI*2,r=Math.sqrt(rng())*10.3,k=.12+rng()*.48;dummy.position.set(cell.x+r*Math.cos(angle),(rng()-.5)*5,cell.z+r*Math.sin(angle));dummy.rotation.set(rng()*6.28,rng()*6.28,rng()*6.28);dummy.scale.set(k*(.7+rng()*.5),k,k*(.7+rng()*.7));dummy.updateMatrix();mesh.setMatrixAt(index++,dummy.matrix);
+  }}group.add(finishAsteroidBatch(mesh));
+ }
+ return {group,resources:[...group.children,geometry,material]};
+}
+// Bound the total detail budget across the complete field, never per chunk.
 export function asteroidFieldDensity(hexCount,scale=1){
  if(!Number.isInteger(hexCount)||hexCount<0)throw RangeError('Invalid asteroid field hex count');
  if(!hexCount)return 0;
@@ -71,27 +81,65 @@ export function asteroidFieldInstances(library,cells,scale=1){
  const parts=[];source.traverse(m=>{if(m.isMesh&&!m.isSkinnedMesh)parts.push(m);});
  if(!parts.length)throw Error('No field asteroid meshes');
  const density=asteroidFieldDensity(cells.length,scale),count=cells.length*density;
- const result=new THREE.Group(),dummy=new THREE.Object3D(),placement=new THREE.Matrix4(),matrix=new THREE.Matrix4();
+ const result=new THREE.Group(),dummy=new THREE.Object3D(),matrix=new THREE.Matrix4();
  const centreOffset=new THREE.Matrix4().makeTranslation(-centre.x,-centre.y,-centre.z);
- const batches=parts.map(part=>{
-  const mesh=new THREE.InstancedMesh(part.geometry,part.material,count);
-  result.add(mesh);return {mesh,transform:centreOffset.clone().multiply(part.matrixWorld)};
- });
- let index=0;
- for(const cell of cells){
-  const rng=random((cell.q+10000)*65537+cell.r+10000);
-  for(let i=0;i<density;i++){
-   const angle=rng()*Math.PI*2,r=Math.sqrt(rng())*9,k=.28+rng()*.82;
-   dummy.position.set(cell.x+r*Math.cos(angle),(rng()-.5)*5,cell.z+r*Math.sin(angle));
-   dummy.rotation.set(rng()*Math.PI*2,rng()*Math.PI*2,rng()*Math.PI*2);
-   dummy.scale.set(k*(.8+rng()*.4),k,k*(.8+rng()*.4));dummy.updateMatrix();
-   placement.copy(dummy.matrix);
-   for(const {mesh,transform} of batches)mesh.setMatrixAt(index,matrix.multiplyMatrices(placement,transform));
-   index++;
+ const transforms=parts.map(part=>({part,transform:centreOffset.clone().multiply(part.matrixWorld)}));
+ try{
+  for(const chunk of asteroidChunks(cells)){
+   if(!chunk.length)continue;
+   const batches=transforms.map(({part,transform})=>{const mesh=new THREE.InstancedMesh(part.geometry,part.material,chunk.length*density);result.add(mesh);return {mesh,transform};});
+   let index=0;
+   for(const cell of chunk){const rng=random((cell.q+10000)*65537+cell.r+10000);for(let i=0;i<density;i++){
+    const angle=rng()*Math.PI*2,r=Math.sqrt(rng())*9,k=.28+rng()*.82;
+    dummy.position.set(cell.x+r*Math.cos(angle),(rng()-.5)*5,cell.z+r*Math.sin(angle));
+    dummy.rotation.set(rng()*Math.PI*2,rng()*Math.PI*2,rng()*Math.PI*2);
+    dummy.scale.set(k*(.8+rng()*.4),k,k*(.8+rng()*.4));dummy.updateMatrix();
+    for(const {mesh,transform} of batches)mesh.setMatrixAt(index,matrix.multiplyMatrices(dummy.matrix,transform));
+    index++;
+   }}
+   for(const {mesh} of batches)finishAsteroidBatch(mesh);
   }
+ }catch(error){disposeAsteroidBatches(result);throw error;}
+ return {group:result,count,density,batches:result.children.length};
+}
+function individualAsteroidTransform(p){
+ const pivot=new THREE.Object3D();pivot.position.set(p.x,0,p.z);pivot.rotation.y=p.rotation;pivot.scale.setScalar(p.radius);pivot.updateMatrix();return pivot.matrix;
+}
+function individualAsteroidProxy(rocks){
+ const geometry=new THREE.IcosahedronGeometry(1,1),material=new THREE.MeshStandardMaterial({color:0x899099,roughness:.88}),group=new THREE.Group();
+ for(const chunk of asteroidChunks(rocks)){
+  const mesh=new THREE.InstancedMesh(geometry,material,chunk.length);
+  chunk.forEach((p,i)=>mesh.setMatrixAt(i,individualAsteroidTransform(p)));group.add(finishAsteroidBatch(mesh));
  }
- for(const {mesh} of batches){mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();}
- return {group:result,count,density,batches:batches.length};
+ return {group,resources:[...group.children,geometry,material]};
+}
+// Preserve the original clone-under-placement transform, including scene
+// root and nested local transforms, but not the library container transform.
+// Each distinct source mesh/material is shared by every matching asteroid.
+export function individualAsteroidInstances(library,rocks){
+ library.updateMatrixWorld(true);
+ const inverseLibrary=library.matrixWorld.clone().invert(),variants=new Map(),result=new THREE.Group(),matrix=new THREE.Matrix4();
+ for(const p of rocks){
+  if(variants.has(p.model.scene))continue;
+  const source=library.children[p.model.scene];if(!source)throw Error('Missing asteroid library scene '+p.model.scene);
+  const parts=[];source.traverse(m=>{if(m.isSkinnedMesh)throw Error('Unsupported skinned asteroid');if(m.isMesh)parts.push({mesh:m,transform:inverseLibrary.clone().multiply(m.matrixWorld)});});
+  if(!parts.length)throw Error('Empty asteroid library scene '+p.model.scene);
+  variants.set(p.model.scene,parts);
+ }
+ try{
+  for(const chunk of asteroidChunks(rocks)){
+   const grouped=new Map();
+   for(const p of chunk){if(!grouped.has(p.model.scene))grouped.set(p.model.scene,[]);grouped.get(p.model.scene).push(p);}
+   for(const [index,items] of grouped){
+    const placements=items.map(individualAsteroidTransform);
+    for(const part of variants.get(index)){
+     const mesh=new THREE.InstancedMesh(part.mesh.geometry,part.mesh.material,items.length);result.add(mesh);
+     placements.forEach((placement,i)=>mesh.setMatrixAt(i,matrix.multiplyMatrices(placement,part.transform)));finishAsteroidBatch(mesh);
+    }
+   }
+  }
+ }catch(error){disposeAsteroidBatches(result);throw error;}
+ return {group:result,count:rocks.length,batches:result.children.length};
 }
 // Instanced wreckage, sharing the asset's cached geometry and materials.
 function debrisTransform(p){
@@ -212,7 +260,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  }
  function update(hazards=[],quality='high',turn=null,scenarioObjects=[]){
   const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),meteor=meteorSwarmPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),waveforms=waveformModelPlan(map,scenarioObjects),whirlpool=whirlpoolModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,meteor,dust,dark,gravity,energy,rapids,waveforms,whirlpool,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
-  const generation=revision,queue=[];let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0,fieldHexes=0,fieldCount=0,fieldBatches=0;
+  const generation=revision,queue=[];let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0,fieldHexes=0,fieldCount=0,fieldBatches=0,individualCount=0,individualBatches=0;
   const planetAssets=new Map(),planetAnimations=new Map(),atmospheres=new Map(),planetRecords=new Map();
   let nextJob=0,running=0;
   function pump(){while(active()&&running<graphics.loads&&nextJob<queue.length){const job=queue[nextJob++];running++;void Promise.resolve().then(job).finally(()=>{running--;pump();});}}
@@ -229,7 +277,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   host.dataset.terrainDustHexes=String(dust.hexCount);host.dataset.terrainDustClusters=String(dust.clusterCount);host.dataset.terrainDustWisps=String(dust.wisps.length);host.dataset.terrainDustGrains=String(dust.grains.length);
   host.dataset.terrainMeteorHexes=String(meteor.hexCount);host.dataset.terrainMeteorClusters=String(meteor.clusterCount);host.dataset.terrainMeteorRocks=String(meteor.tracks.length);host.dataset.terrainMeteorDetailed='0';host.dataset.terrainMeteorProxy=String(meteor.tracks.length);host.dataset.terrainMeteorLoaded='0';
   host.dataset.terrainDebrisPieces=String(debris.length);host.dataset.terrainDebrisLoaded='0';
-  const note=()=>{host.dataset.terrainAtmosphereEnvelopes=JSON.stringify([...atmospheres.values()]);host.dataset.terrainEarthProfileCount=String(earthCount);host.dataset.terrainTheiaProfileCount=String(theiaCount);host.dataset.terrain4KPlanetsLoaded=String(fourK);host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainTexturedAsteroidHexes=String(fieldHexes);host.dataset.terrainAsteroidInstances=String(fieldCount);host.dataset.terrainAsteroidBatches=String(fieldBatches);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,asset])=>({id,...asset})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainUltraPlanetsLoaded=String(ultra);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(planetAnimations.size);render();};
+  const note=()=>{host.dataset.terrainAtmosphereEnvelopes=JSON.stringify([...atmospheres.values()]);host.dataset.terrainEarthProfileCount=String(earthCount);host.dataset.terrainTheiaProfileCount=String(theiaCount);host.dataset.terrain4KPlanetsLoaded=String(fourK);host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainTexturedAsteroidHexes=String(fieldHexes);host.dataset.terrainAsteroidInstances=String(fieldCount);host.dataset.terrainAsteroidBatches=String(fieldBatches);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainIndividualAsteroidsLoaded=String(individualCount);host.dataset.terrainIndividualAsteroidBatches=String(individualBatches);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,asset])=>({id,...asset})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainUltraPlanetsLoaded=String(ultra);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(planetAnimations.size);render();};
   const attempt=async(model,apply)=>{
    const lease=acquire(model);leases.add(lease);
    try{const source=await lease.ready;if(!active())return false;apply(source);return true;}
@@ -326,27 +374,24 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   };
   let job=0;async function worker(){while(active()&&job<jobs.length)await jobs[job++]();}
   if(graphics)queue.push(...jobs);else for(let i=0;i<Math.min(2,jobs.length);i++)void worker();
+  function retainAsteroidProxy(proxy){root.add(proxy.group);owned.push(...proxy.resources);}
+  function replaceAsteroidProxy(proxy,group){
+   root.remove(proxy.group);for(const resource of proxy.resources){owned.splice(owned.indexOf(resource),1);resource.dispose();}
+   root.add(group);group.traverse(o=>{if(o.isInstancedMesh)owned.push(o);});
+  }
   if(plan.rocks.length){
-   const fallbacks=plan.rocks.map(p=>{
-    const geometry=new THREE.IcosahedronGeometry(p.radius,1),material=new THREE.MeshStandardMaterial({color:0x899099,roughness:.88});
-    owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);mesh.rotation.y=p.rotation;root.add(mesh);return mesh;
-   });
+   const fallback=individualAsteroidProxy(plan.rocks);retainAsteroidProxy(fallback);
    if(!graphics||graphics.detailed)load(ASTEROID_ROCK_LIBRARY,source=>{
-    // Validate the scene index before replacing any fallback.
-    const models=plan.rocks.map(p=>{const model=source.children[p.model.scene];if(!model)throw Error('Missing asteroid library scene');return model;});
-    for(let i=0;i<models.length;i++){const p=plan.rocks[i],rock=models[i].clone(true),pivot=new THREE.Group();pivot.add(rock);pivot.position.set(p.x,0,p.z);pivot.rotation.y=p.rotation;pivot.scale.setScalar(p.radius);root.remove(fallbacks[i]);root.add(pivot);}
+    const {group,count,batches}=individualAsteroidInstances(source,plan.rocks);
+    replaceAsteroidProxy(fallback,group);individualCount=count;individualBatches=batches;
    });
   }
   if(plan.asteroids.length){
-   const fallback=asteroidProxy(plan.asteroids,graphics?.density??1),resources=[fallback,fallback.geometry,fallback.material];
-   root.add(fallback);owned.push(...resources);
-   // This is the same cached library used by individually placed asteroids.
-   // Every field hex receives textured instances, or a proxy only on failure.
+   const fallback=asteroidProxy(plan.asteroids,graphics?.density??1);retainAsteroidProxy(fallback);
+   // The field-wide density and per-hex placement survive spatial batching.
    if(!graphics||graphics.detailed)load(ASTEROID_ROCK_LIBRARY,source=>{
     const {group,count,batches}=asteroidFieldInstances(source,plan.asteroids,graphics?.density??1);
-    root.remove(fallback);for(const resource of resources){owned.splice(owned.indexOf(resource),1);resource.dispose();}
-    root.add(group);group.traverse(o=>{if(o.isInstancedMesh)owned.push(o);});
-    fieldHexes=plan.asteroids.length;fieldCount=count;fieldBatches=batches;
+    replaceAsteroidProxy(fallback,group);fieldHexes=plan.asteroids.length;fieldCount=count;fieldBatches=batches;
    });
   }
   if(debris.length){
