@@ -636,7 +636,7 @@ test('all field sizes retain textured instances with adaptive density and no thr
  f.layer.dispose();
 });
 test('adaptive density is bounded for large fields, with stable per-hex transforms and varied rotations',()=>{
- assert.deepEqual([1,5,6,20,21,50,51,100,101,640,10240].map(asteroidFieldDensity),[48,48,32,32,20,20,12,12,11,1,1]);
+ assert.deepEqual([1,5,6,20,21,50,51,100,101,640,10240].map(hexCount=>asteroidFieldDensity(hexCount)),[48,48,32,32,20,20,12,12,11,1,1]);
  const library=rockLibrary(),cells=[{q:3,r:4,x:100,z:200},{q:4,r:5,x:120,z:230}];
  const a=asteroidFieldInstances(library,cells),b=asteroidFieldInstances(library,[...cells].reverse());
  const m=new THREE.Matrix4(),n=new THREE.Matrix4(),position=new THREE.Vector3();
