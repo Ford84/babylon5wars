@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hullProfile} from '../shared/hull-registry.mjs';
+import {hullProfile,setClientBattleHulls} from '../shared/hull-registry.mjs';
 import {newCondition} from '../shared/ship-condition.mjs';
 import {capturedPilotOptions,validateCapturedPilotOrders,resolveCapturedPilotFire,resistingPilotAdmission,validateCapturedPilotLoss} from '../shared/captured-pilot-battle.mjs';
 import {tractorCaptureOptions,boardTractorCraft} from '../shared/battle-tractors.mjs';
@@ -88,4 +88,26 @@ test('protected casualty choice is calculated independently for each physical ba
  const o={bays:[{systemId:bay.id,occupants:[{id:c.id},{id:'other'}],lossRequired:1},{systemId:'unrelated',occupants:[{id:'another'}],lossRequired:1}],lossOptions:[],lossRequired:2};
  assert.throws(()=>validateCapturedPilotLoss(s,carrier,o,[c.id,'another']),/last hangar box/);
  assert.doesNotThrow(()=>validateCapturedPilotLoss(s,carrier,o,['other','another']));
+});
+
+test('independent hangar destination binds damage to the actual section and leaves the other bay intact',()=>{
+ const {s,c,carrier}=fixture(),forward=h.scs.systems.find(x=>x.kind==='structure'&&x.section==='forward');
+ const extra={...bay,id:'hangar_test_forward',section:'forward',boxes:2,iconValue:1};
+ const definition=(x,rate)=>({systemId:x.id,section:x.section,capacity:x.boxes,launchRate:rate,shuttles:x.boxes,fighters:0});
+ // Test-only registered copy: no new source hull data or activation.
+ const custom={...h,id:'custom-test:stage4a-bays',hangar:{...h.hangar,shuttles:bay.boxes+extra.boxes,bays:[definition(bay,bay.iconValue??2),definition(extra,1)]},hangarRate:(bay.iconValue??2)+1,scs:{...h.scs,systems:[...h.scs.systems,extra]}};
+ setClientBattleHulls([custom]);
+ try{
+  carrier.private_state.trial.libraryId=custom.id;carrier.private_state.trial.condition=newCondition(custom.id);
+  const options=tractorCaptureOptions(s,carrier);
+  assert.ok(options[0].pilotBayIds.includes(extra.id));
+  assert.throws(()=>boardTractorCraft(s,carrier,c.id,'nonexistent'),/operational physical hangar/);
+  boardTractorCraft(s,carrier,c.id,extra.id);
+  assert.equal(c.hangarBayId,extra.id);assert.equal(c.resistingPilot.structureId,forward.id);
+  s.turn=3;s.capturedPilotOrders={p2:[{craftId:c.id,gun:1}]};
+  resolveCapturedPilotFire(s,n=>n);
+  const d=carrier.private_state.trial.condition.damage;
+  assert.equal(d.tracks[extra.id].marked,extra.boxes);assert.equal(d.tracks[bay.id].marked,0);
+  assert.ok(d.tracks[forward.id].marked>0);assert.equal(d.tracks[structure.id].marked,0);
+ }finally{setClientBattleHulls([]);}
 });
