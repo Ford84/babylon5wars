@@ -31,3 +31,23 @@ test('Pillum jump availability follows its actual primary jump engine track',()=
  t.powerAllocation.deactivated=[];t.condition.damage.tracks[engine.id].marked=engine.boxes;
  assert.ok(jumpAvailability(s,ship).reasons.includes('Jump Engine Destroyed'));
 });
+
+import {jumpPlacementAllowed,recordJumpApproach} from '../shared/jump-point-placement.mjs';
+import {MAP_PRESETS} from '../shared/battle-setup.mjs';
+test('standard jump placement includes origin, enforces range and physical restrictions',()=>{
+ const bounds=MAP_PRESETS.standard,ship={q:5,r:5},params={bounds,ship,range:4};
+ assert.equal(jumpPlacementAllowed({...params,point:ship}),true);
+ assert.equal(jumpPlacementAllowed({...params,point:{q:9,r:5}}),true);
+ assert.equal(jumpPlacementAllowed({...params,point:{q:10,r:5}}),false);
+ const point={q:6,r:5};
+ assert.equal(jumpPlacementAllowed({...params,point,hazards:[{type:'gravity',hexes:[point]}]}),true);
+ assert.equal(jumpPlacementAllowed({...params,point,hazards:[{type:'planet',hexes:[point]}]}),false);
+ assert.equal(jumpPlacementAllowed({...params,point,hazards:[{type:'gravity',physicalSource:true,source:point}]}),false);
+ assert.equal(jumpPlacementAllowed({...params,point,points:[{...point,status:'forming'}]}),false);
+ assert.equal(jumpPlacementAllowed({...params,point,enormous:[point]}),false);
+});
+test('approach records each displaced hex without fabricating a stationary approach',()=>{
+ const s={},unit={id:'ship',q:5,r:5};recordJumpApproach(s,unit,{q:5,r:5});assert.equal(s.lastHexEntry,undefined);
+ recordJumpApproach(s,unit,{q:4,r:5});assert.deepEqual(s.lastHexEntry.ship,{q:4,r:5});
+ unit.q=6;recordJumpApproach(s,unit,{q:5,r:5});assert.deepEqual(s.lastHexEntry.ship,{q:5,r:5});
+});

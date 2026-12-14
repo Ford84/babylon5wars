@@ -18,6 +18,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {observeCSSJump} from './battle-chameleon.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
+import {jumpPlacementAllowed,recordJumpApproach} from './jump-point-placement.mjs';
 
 import {failBattle as fail,recordBattleEvent as log} from './battle-state-access.mjs';
 export const jumpDestination=environment=>environment==='hyperspace'?'normal-space':'hyperspace';
@@ -53,12 +54,14 @@ export function openJumpPoint(s,ship,{q,r,facing},die){
  if(!a.ready)fail(a.reasons.join('; '));
  if(![q,r,facing].every(Number.isInteger)||facing<0||facing>5||!boardContains(bounds,{q,r})||hexDistance(ship,{q,r})>jumpPointRange(hullProfile(ship.private_state.trial.libraryId)))fail(jumpPointRange(hullProfile(ship.private_state.trial.libraryId))===4?'Choose a jump-point hex within four hexes and an entry side':'Choose a jump-point hex within the permitted range and an entry side');
  if(s.jumpPoints.some(p=>p.status!=='closed'&&p.q===q&&p.r===r))fail('A jump point already occupies that hex');
+ const enormous=s.ships.filter(u=>!u.withdrawn&&!u.private_state?.trial?.condition?.damage?.shipDestroyed&&hullProfile(u.private_state?.trial?.libraryId??u.public_state?.libraryId)?.class==='enormous');
+ if(!jumpPlacementAllowed({bounds,ship,range:jumpPointRange(hullProfile(ship.private_state.trial.libraryId)),point:{q,r},points:s.jumpPoints,hazards:s.scenario?.terrainHazards??[],enormous}))fail('Jump point formation is unavailable in that hex');
  const t=ship.private_state.trial,hull=hullProfile(t.libraryId);if(isCapacitorHull(hull)){const cost=vorlonJumpCost(hull,t,s.turn);Object.assign(t,payVorlonJump(hull,t,s.turn));t.powerAllocation={...t.powerAllocation,unusedPower:t.powerAllocation.unusedPower-cost};}
  const check=jumpCheck(s,ship,die);if(check?.exploded)return check;
  const p={id:ship.id+'-jump-'+s.turn,kind:'jump-point',shipId:ship.id,owner_id:ship.owner_id,label:ship.label+' · Jump Point',q,r,facing,openedTurn:s.turn,activeTurn:s.turn+1,status:'forming',sourceEnvironment:s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT,destinationEnvironment:jumpDestination(s.mapEnvironment)};s.jumpPoints.push(p);observeCSSJump(s,ship,p,'open',hullProfile);log(s,'jump_point_opened',{shipId:ship.id,point:{...p}});return check;
 }
 export function checkPointRange(s,ship){for(const p of s.jumpPoints||[])if(p.shipId===ship.id&&p.status!=='closed'&&hexDistance(ship,p)>jumpPointRange(hullProfile(ship.private_state.trial.libraryId)))p.forcedClose=true;}
-export function noteEntry(s,unit,from){if(unit.q!==from.q||unit.r!==from.r)s.lastHexEntry[unit.id]={q:from.q,r:from.r};}
+export function noteEntry(s,unit,from){recordJumpApproach(s,unit,from);}
 export function entryOptions(s,unit){if(isShadowFighter(unit))return [];if(phaseRestrictions(unit.private_state?.trial?.condition?.damage,s.turn).mode||unit.private_state?.trial?.condition?.damage?.shadowRescue)return [];if(attachedPod(unit))return [];if(sourceGrapple(s,unit.id))return [];if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))return [];return (s.jumpPoints||[]).filter(p=>p.status==='open'&&p.activeTurn<=s.turn&&(!p.sourceEnvironment||p.sourceEnvironment===(s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT))&&p.q===unit.q&&p.r===unit.r&&(()=>{const from=s.lastHexEntry?.[unit.id],edge=advanceHex(p,p.facing);return from&&from.q===edge.q&&from.r===edge.r;})());}
 export function enterJump(s,unit,id){
  if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))fail('Release tractor before jump entry');

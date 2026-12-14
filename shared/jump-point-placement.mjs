@@ -1,0 +1,11 @@
+import {boardContains} from './battle-setup.mjs';
+import {hexDistance} from './phases.mjs';
+const same=(a,b)=>a&&b&&a.q===b.q&&a.r===b.r;
+export function jumpPlacementAllowed({bounds,ship,range,point,points=[],hazards=[],enormous=[]}){
+ if(![point?.q,point?.r].every(Number.isInteger)||!bounds||!boardContains(bounds,point)||hexDistance(ship,point)>range)return false;
+ if(points.some(p=>p.status!=='closed'&&same(p,point))||enormous.some(p=>same(p,point)))return false;
+ return !hazards.some(h=>(['planet','moon','asteroid','black-hole','jump-gate'].includes(h.type??h.kind)&&h.hexes?.some(p=>same(p,point)))||(h.type==='gravity'&&h.physicalSource===true&&same(h.source,point)));
+}
+export function recordJumpApproach(s,unit,from){
+ if(!same(unit,from)){s.lastHexEntry??={};s.lastHexEntry[unit.id]={q:from.q,r:from.r};}
+}

@@ -1,4 +1,5 @@
 import {gravityTarget,gravityDistanceTo,gravityCandidates} from './terrain-gravity-flow.mjs';
+import {recordJumpApproach} from './jump-point-placement.mjs';
 import {resolveTerrainSurface,applyDebrisEntry} from './terrain-surface.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {electromagneticStormEffects} from './first-one-environment.mjs';
@@ -68,7 +69,8 @@ export function resolveGravityAtTurnEnd(s,die=()=>5){
    if(!candidates.length)break;
    const facing=unit.facing??unit.direction??0,heading=isShip?movementHeading({facing,motionFacing:unit.private_state.trial.movement?.state?.motionFacing??facing,speed:unit.speed}):movementHeading(unit);
    candidates.sort((a,b)=>Number(b.direction===heading)-Number(a.direction===heading)||Number(b.direction===facing)-Number(a.direction===facing)||a.direction-b.direction);
-   unit.q=candidates[0].q;unit.r=candidates[0].r;moved++;
+   const previous={q:unit.q,r:unit.r};unit.q=candidates[0].q;unit.r=candidates[0].r;moved++;
+   if(s.operations)recordJumpApproach(s,unit,previous);
    if(isShip&&unit.private_state.trial.movement?.state)Object.assign(unit.private_state.trial.movement.state,{q:unit.q,r:unit.r});
    if(resolveTerrainSurface(s,unit,die,{forced:true}))break;
    const relative=((candidates[0].direction-(unit.facing??0))%6+6)%6,incoming=relative===0?'forward':relative===3?'aft':relative<=2?'port':'starboard';for(const hazard of s.scenario?.terrainHazards??[])if(hazard.type==='debris'&&hazard.hexes.some(p=>p.q===unit.q&&p.r===unit.r))applyDebrisEntry(s,unit,hazard,incoming,die);
