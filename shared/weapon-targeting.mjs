@@ -1,4 +1,4 @@
-import {massDriverResearchMount,massDriverResearchTarget} from './specialist-warfare.mjs';
+import {massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain} from './specialist-warfare.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
@@ -193,9 +193,11 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const printedFireControl=(heavyStandard?[4,2,0]:weapon.fireControl)[targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
  const antimatterRangeExtra=weapon.class==='Antimatter'&&shooter.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.antimatterRangeReduced?3:0;
  const rangePenalty=weaponRangePenalty({range:distance+antimatterRangeExtra,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
+ const massDriverNebula=weapon.id==='mass-driver'&&terrain==='nebula';
+ if(massDriverNebula){attackerOffensiveEW=0;targetDefensiveEW=0;elintOffensive=0;elintDefensive=0;disruptedEW=0;}
  const effectiveDEW=enhancedSensorDefensiveEW({attackerProfile:shooterHull,targetProfile:targetHull,defensiveEW:targetDefensiveEW,enhancedShipDefence:firstOneRules.enhancedShipDefence===true});
  const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:effectiveDEW,rangePenalty});
- const jam=defenceRange({attacker:shooter,target,turn,baseRangePenalty:rangePenalty,offensiveEW:attackerOffensiveEW,ordinaryLockOn:ordinary.lockedOn});
+ const jam=massDriverNebula?{rangePenalty:ordinary.adjustedRangePenalty,lockOn:false,multiplier:2,state:'none'}:defenceRange({attacker:shooter,target,turn,baseRangePenalty:rangePenalty,offensiveEW:attackerOffensiveEW,ordinaryLockOn:ordinary.lockedOn});
  const rawJinking=fighter?fighterEWModifiers({attacker:shooter,target,range:distance}).targetJinking:0;
  const jammerExtra=jam.rangePenalty-ordinary.adjustedRangePenalty;
  // 4.13.7: the jammer-induced extra range penalty and jinking never stack.
@@ -218,7 +220,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
   if(!massDriverResearchMount(shooterHull,mount))blockers.push('Mass Driver mount remains research-only or has an unverified arc');
   if(!eligibility.allowed)blockers.push(eligibility.reason);
   if(calledShot!=null)blockers.push('Mass Driver cannot make called shots');
-  if(terrain!=='clear-space')blockers.push('Mass Driver research requires clear space');
+  if(!massDriverResearchTerrain(terrain))blockers.push('Mass Driver research requires clear space or a nebula');
  }
  if(phaseRestrictions(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn,weapon.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');

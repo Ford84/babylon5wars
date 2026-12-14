@@ -1,3 +1,5 @@
+import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
+import {hasHardenedAdvancedArmour} from './advanced-armour.mjs';
 // Rules Compendium: Mine Detection and Minesweepers; Kitchen Sink §§9.6.3, 9.9.3–9.9.7.
 // Pure scenario-domain operations; not yet connected to battle phase commands.
 const safeKey=s=>typeof s==='string'&&s.length>0&&!['__proto__','constructor','prototype'].includes(s);
@@ -96,10 +98,14 @@ export function massDriverTotalDerelict(target,hull){
  const systems=hull.scs?.systems??[],engines=systems.filter(s=>s.kind==='engine'),thrusters=systems.filter(s=>s.kind==='thruster');
  return engines.length>0&&thrusters.length>0&&[...engines,...thrusters].every(s=>s.verified===true&&integer(s.boxes,1)&&integer(damage.tracks[s.id]?.marked)&&damage.tracks[s.id].marked===s.boxes);
 }
+// Kitchen Sink 12.5.7 / Compendium Nebulae. Other terrain remains research-gated.
+export const massDriverResearchTerrain=terrain=>['clear-space','nebula'].includes(terrain);
 export function massDriverResearchTarget(shooter,target,hull,isBase=false){
  const e=massDriverEligibility(shooter,{...target,class:hull?.class,isBase,totalDerelict:massDriverTotalDerelict(target,hull)});if(!e.allowed)return e;
  if(!hull||['fighter-flight','shuttle','combat-flyer','planet'].includes(target.kind))return {allowed:false,reason:'Mass Driver requires a reviewed ship or base'};
  if(!['capital','heavy_combat','base','enormous'].includes(hull.class)&&!isBase)return {allowed:false,reason:'No printed Mass Driver fire control for this derelict size'};
- if(hull.shadowEquipment||hull.powerModel==='capacitor'||target.private_state?.trial?.chameleon||target.private_state?.trial?.advancedSystems?.adaptiveArmour)return {allowed:false,reason:'Mass Driver specialist defences require further research'};
+ const trial=target.private_state?.trial,adaptive=trial?.advancedSystems?.adaptiveArmour;
+ if(hull.shadowEquipment||hull.powerModel==='capacitor'||trial?.chameleon||isFirstOneTechnology(hull)||hasFirstOneCapability(hull,'advancedArmour')||hasHardenedAdvancedArmour(hull))return {allowed:false,reason:'Mass Driver specialist defences require further research'};
+ if((adaptive&&!hull.adaptiveArmour)||(trial&&hull.adaptiveArmour&&(!adaptive||!adaptive.allocated||!integer(adaptive.allocated.matter??0))))return {allowed:false,reason:'Mass Driver requires reviewed adaptive armour state'};
  return {allowed:true};
 }
