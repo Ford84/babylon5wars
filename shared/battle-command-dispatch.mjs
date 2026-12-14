@@ -1,3 +1,4 @@
+import {chooseForcedJump} from './forced-jump-entry.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {triggerBattleMineEntry,chooseMineDamage} from './battle-mine-attacks.mjs';
 import {observeBattleMineMovement} from './battle-minefield.mjs';
@@ -50,6 +51,8 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.status!=='active')fail('This battle has finished');
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
+ if(s.forcedJumpPending){const resume=chooseForcedJump(s,playerId,command);if(resume==='post-turn')postTurn(s);else if(resume==='complete-turn')completeTurn(s);else fail('Unknown forced movement continuation');settleAutomaticActions(s,die);return s;}
+ if(command.type==='forced-jump-choice')fail('No forced jump choice is pending');
  if(s.minePending){chooseMineDamage(s,playerId,command,die);if(!s.minePending){checkVictory(s);settleAutomaticActions(s,die);}return s;}
  if(command.type==='mine-choice')fail('No mine damage decision pending');
  if(s.meteorPending){

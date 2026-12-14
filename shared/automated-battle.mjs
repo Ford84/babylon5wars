@@ -96,7 +96,7 @@ export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=
 import {privatePhaseActor} from './battle-private-phases.mjs';
 export function requiredActors(s){
  if(s.status!=='active'||s.dimensionalClosureReady===true||s.dimensionalTurnReady===true)return [];
- for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','meteorPending','minePending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
+ for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','meteorPending','minePending','collisionPending','podPending','grapplePending','forcedJumpPending'])if(s[key])return [s[key].actorId];
  const privateActor=privatePhaseActor(s);if(privateActor)return [privateActor];
  const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
  return specific??members(s).filter(id=>!s.locks[id]);
@@ -260,6 +260,9 @@ function resolveFighterShipDamage(s,choices,die=null){
 function finishEW(s,die){return finishEWPhase(s,die,{attackShips,next,beginJump});}
 function beginJump(s,die=rollDie){if(s.shadowTelepaths&&s.telepathyPhaseTurn!==s.turn){s.telepathyPhaseTurn=s.turn;next(s,'telepathic_attacks');refreshShadowTelepathy(s);if(shadowTelepathActors(s).length)return;}if(s.phase==='telepathic_attacks'&&applyShadowPsiInitiative(s))initiativeOrder(s,die);if(hasDarkMatterZones(s)&&s.ballisticLaunchTurn!==s.turn&&launchPhaseRequired(s,attackShips(s))){s.ballisticOrders=[];next(s,'ballistic_launch');return;}if(!s.operations){startMovement(s,die);return;}next(s,'jump_formation');}
 function postTurn(s,die){
+ // Resolve the end-of-turn displacement before closing or activating vortices.
+ // The original end-of-turn placement is retained; no ordinary fire phase is rerun.
+ if(s.operations){if(!resolveRapidsAtTurnEnd(s,'post-turn')||!resolveGravityAtTurnEnd(s,die,'post-turn'))return;if(checkVictory(s,die))return;}
  if(s.operations)reconcileBattleCargo(s);
  if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured'))){x.status='destroyed';x.damage=shuttleBoxes(x);record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}
@@ -279,9 +282,11 @@ function completeTurn(s,die=rollDie){
  // Only owners with a legal, optional repair decision enter Adjust Ship Systems.
  if(s.shadowFighterDischargePreparedTurn!==s.turn){
  if(repairActors(s).length){if(s.phase!=='adjust'){s.combatStarted=false;next(s,'adjust');}return;}
+ // Legacy saves already beyond closure may still need their original drift.
+ if(!resolveRapidsAtTurnEnd(s,'complete-turn')||!resolveGravityAtTurnEnd(s,die,'complete-turn'))return;
  for(const ship of s.ships.filter(x=>live(x,s.turn))){const t=trial(ship);const result=finishShipMissileTransfers(hullProfile(t.libraryId),t,s.turn,effectiveCondition(t,s.turn).destroyedSystems);ship.private_state.trial=result.trial;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);s.shadowFighterDischargePreparedTurn=s.turn;
+ s.shadowFighterDischargePreparedTurn=s.turn;
  }
  if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
  finishShadowFighterTurn(s);finishShadowPhases(s);if(s.scenario?.npcScenario){s.npcCompletedTurn=s.turn;updateNpcProgress(s,s.turn);}if(checkVictory(s,die))return;

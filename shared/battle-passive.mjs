@@ -61,6 +61,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   const behaviour=aiControllerPolicy(s,id);
   const candidates=s.ships.filter(x=>x.owner_id===id&&live(x,s.turn));const ship=s.operations&&s.phase==='movement'&&!['shuttle','fighter-flight'].includes(currentMover(s)?.kind)?currentMover(s):candidates.find(x=>!s.unitPhaseLocks?.[x.id])||candidates[0];let command;
   if(s.diceRequest)command={type:s.diceRequest.values?'dice-ok':'dice-roll',requestId:s.diceRequest.id};
+  else if(s.forcedJumpPending)command={type:'forced-jump-choice',id:s.forcedJumpPending.id,enter:false};
   else if(s.collisionPending){const p=s.collisionPending;command={type:'collision-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.energyMinePending){const p=s.energyMinePending;command={type:'energy-mine-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
   else if(s.meteorPending){const p=meteorPendingView(s,id),gun=[...(p.guns??[])].sort((a,b)=>a.intercept-b.intercept||a.id.localeCompare(b.id))[0];command={type:'meteor-intercept',id:p.id,guns:gun?[gun.id]:[]};}
