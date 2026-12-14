@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {createMeteorParticleSwarm} from '../../src/meteor-swarm-object.js';
 import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE} from '../../src/earth-render-profile.js';
 
-import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,earthMaterialRole} from '../../src/earth-sketchfab-materials.js';
+import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,EARTH_RELIEF_MATERIAL,earthMaterialRole} from '../../src/earth-sketchfab-materials.js';
 import {acquireModelAsset} from '../../src/model-loaders.js';
 import {centreModel,createPlanetAnimation} from '../../src/terrain-model-layer.js';
 
@@ -79,7 +79,11 @@ export async function compareEarthCalibration(){
   ['direction',EARTH_DIRECTION_PROFILE,EARTH_STAGE3_MATERIAL],
   ['light-specular',EARTH_LIGHT_PROFILE,materialLight],
   ['clouds',EARTH_LIGHT_PROFILE,EARTH_CALIBRATED_MATERIAL],
-  ['final',EARTH_RENDER_PROFILE,EARTH_CALIBRATED_MATERIAL]
+  ['final',EARTH_RENDER_PROFILE,EARTH_CALIBRATED_MATERIAL],
+  // Keep the Stage 4C lighting, colour and surface maps fixed during
+  // this strength sweep; compare the baked source-derived relief last.
+  ...[0,.1,.25,.5,.75,1].map(gain=>['relief-bump-'+Math.round(100*gain),EARTH_RENDER_PROFILE,{...EARTH_ATMOSPHERIC_COLOUR_MATERIAL,bumpGain:gain}]),
+  ['relief-native-normal',EARTH_RENDER_PROFILE,EARTH_RELIEF_MATERIAL]
  ];
  const samples=[],gl=renderer.getContext();
  function sample(view){
@@ -156,7 +160,7 @@ export async function compareEarthAtmosphere8k(){
   for(const url of ['/models/terrain/high/earth_surface_8k.glb','/models/terrain/high/earth_atmosphere_8k.glb'])leases.push(acquireModelAsset({url,format:'glb'}));
   const [surface,atmosphere]=await Promise.all(leases.map(x=>x.ready));
   let diagnostic;
-  for(const [variant,calibration] of [['stage4',EARTH_CALIBRATED_MATERIAL],['stage4b',EARTH_ATMOSPHERIC_MATERIAL],['stage4c',EARTH_ATMOSPHERIC_COLOUR_MATERIAL]]){
+  for(const [variant,calibration] of [['stage4',EARTH_CALIBRATED_MATERIAL],['stage4b',EARTH_ATMOSPHERIC_MATERIAL],['stage4c',EARTH_ATMOSPHERIC_COLOUR_MATERIAL],['stage4e',EARTH_RELIEF_MATERIAL]]){
    const {outer,content,layerContents}=centreModel(surface,20,[atmosphere],true);
    const spins=[createPlanetAnimation(surface,content,3600),createPlanetAnimation(atmosphere,layerContents[0],3600)],resources=[];
    try{
