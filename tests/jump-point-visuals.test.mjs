@@ -78,3 +78,8 @@ test('blue completed arrivals form, swirl and finish, while gold departure point
  arrival.sync({status:'open'},3000);assert.equal(arrival.sample(ARRIVAL_VORTEX_MS).finished,true);assert.equal(arrival.sample(ARRIVAL_VORTEX_MS,true).finished,true);
  assert.equal(departure.sample(ARRIVAL_VORTEX_MS*1000).finished,false);
 });
+
+test('reverse exit mouth uses persistent blue, not timed arrival animation',async()=>{
+ const {jumpPointColour}=await import('../shared/jump-point-visuals.mjs');const {jumpFormationDirection}=await import('../shared/jump-direction.mjs');
+ const point={status:'open',...jumpFormationDirection('hyperspace',true)};assert.equal(jumpPointColour(point),'blue');assert.equal(new JumpPointVisual(point,0).sample(100000).finished,false);
+});

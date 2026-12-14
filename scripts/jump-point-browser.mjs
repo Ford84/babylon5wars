@@ -38,6 +38,12 @@ try{
  await clickProjected('handles',p=>p.facing===2);assert.equal(await facing.inputValue(),'2');
  await page.locator('#switch-map').click();assert.equal(await hex.inputValue(),'10,16');assert.equal(await facing.inputValue(),'2');
  await page.getByRole('button',{name:'Open Jump Point',exact:true}).click();assert.deepEqual(JSON.parse(await page.locator('#sent').textContent()),{type:'jump',open:true,q:10,r:16,facing:2});
- await page.locator('#lock').click();assert.equal(await page.locator('[data-jump-q]').count(),0);
+ assert.equal(await page.getByLabel('Vortex Direction').count(),0);
+ await page.locator('#switch-environment').click();const direction=page.getByLabel('Vortex Direction');assert.equal(await direction.inputValue(),'ordinary');
+ await direction.selectOption('reverse');await page.locator('[data-jump-q="11"][data-jump-r="15"]').click();await page.locator('[data-jump-facing="4"] circle').click();
+ assert.equal(await page.getByLabel('Vortex Facing · Exit Side').inputValue(),'4');assert.equal(await page.getByText(/Local Mouth Is Exit Only/).count(),1);
+ await page.locator('#switch-map').click();await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.jumpPlacementHexCount==='61');assert.equal(await direction.inputValue(),'reverse');assert.equal(await hex.inputValue(),'11,15');
+ await page.getByRole('button',{name:'Open Jump Point',exact:true}).click();assert.deepEqual(JSON.parse(await page.locator('#sent').textContent()),{type:'jump',open:true,q:11,r:15,facing:4,reverse:true});
+ await page.locator('#switch-map').click();await page.locator('#lock').click();assert.equal(await page.locator('[data-jump-q]').count(),0);
  assert.deepEqual(errors,[]);await writeFile(dir+'/results.json',JSON.stringify({status:'passed',triangles:original.triangles,textureRequests,errors},null,2));
 }finally{await browser.close();}
