@@ -14,7 +14,7 @@ import {resolveMassDriverHit,massDriverFireAdmission} from '../shared/mass-drive
 import {resolveShipTier} from '../shared/battle-combat-phase.mjs';
 import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
 import {systemDamageCapacity} from '../shared/starbase-rules.mjs';
-import {massDriverResearchMount,massDriverResearchTarget} from '../shared/specialist-warfare.mjs';
+import {massDriverResearchMount,massDriverResearchTarget,massDriverTotalDerelict} from '../shared/specialist-warfare.mjs';
 import {facingDirections,baseCalledShotOptions} from '../shared/weapon-targeting.mjs';
 import {independentGunCount} from '../shared/independent-guns.mjs';
 // Only a synthetic research mount: deliberately not the Tavor geometry.
@@ -100,7 +100,9 @@ test('automatic ship-tier coordinator fires at a stationary enormous fixture wit
 });
 
 test('HCV derelict research fixture takes quarter fire on the correct structural half; exact beam permits choice',()=>{
- const b={...unit(research,'b','p2',2,5,1),totalDerelict:true},state=b.private_state.trial.condition.damage;
+ const b=unit(research,'b','p2',2,5,1),state=b.private_state.trial.condition.damage;
+ for(const s of research.scs.systems.filter(s=>['engine','thruster'].includes(s.kind)))state.tracks[s.id].marked=s.boxes;
+ assert.equal(massDriverTotalDerelict(b,research),true);
  const hit=(q,r,sectionChoice)=>resolveMassDriverHit({shooter:{id:'a',q,r,facing:0,speed:0},target:b,state,dice:Array(8).fill(1),turn,sectionChoice});
  assert.equal(hit(2,8).section,'forward');assert.equal(hit(-1,8).section,'aft');
  assert.throws(()=>hit(2,8,'aft'),/Invalid structure section/);
@@ -112,4 +114,32 @@ test('standalone admission shares research mount, target and terrain gates',()=>
  const admission=(target,verifiedTerrain)=>massDriverFireAdmission({shooter:a,target,mount,verifiedTerrain});
  assert.equal(admission(b,true).allowed,true);assert.equal(admission(b,false).allowed,false);
  assert.equal(admission({...b,private_state:{...b.private_state,trial:{...b.private_state.trial,advancedSystems:{adaptiveArmour:{}}}}},true).allowed,false);
+});
+
+test('total derelict admission requires permanent physical propulsion destruction, not speed or an asserted flag',()=>{
+ const [a]=make(),b=unit(research,'b','p2',2,5,1),t=b.private_state.trial;
+ assert.equal(massDriverTotalDerelict(b,research),false);
+ assert.equal(massDriverResearchTarget(a,{...b,totalDerelict:true},research,false).allowed,false);
+ t.powerAllocation.reactorShutdown=true;t.condition.effects.engineLoss=999;
+ assert.equal(massDriverTotalDerelict(b,research),false);
+ const drives=research.scs.systems.filter(s=>['engine','thruster'].includes(s.kind));
+ assert.ok(drives.some(s=>s.kind==='engine')&&drives.some(s=>s.kind==='thruster'));
+ for(const s of drives)t.condition.damage.tracks[s.id].marked=s.boxes;
+ assert.equal(massDriverTotalDerelict(b,research),true);
+ assert.equal(massDriverResearchTarget(a,b,research,false).allowed,true);
+ assert.equal(massDriverResearchTarget(a,{...b,speed:1},research,false).allowed,false);
+ const view={...b,private_state:undefined,public_state:{...b.public_state,damage:structuredClone(t.condition.damage)}};
+ assert.equal(massDriverTotalDerelict(view,research),true);
+ assert.equal(massDriverTotalDerelict({...b,withdrawn:true},research),false);
+ assert.equal(massDriverTotalDerelict(b,{...research,graviticDrive:true}),false);
+ t.condition.damage.tracks[drives[0].id].marked--;
+ assert.equal(massDriverTotalDerelict(b,research),false);
+});
+test('Mass Driver physical line of sight rejects intervening solid terrain and permits an unobstructed path',()=>{
+ const [a,b]=make(),mount=research.weaponMounts.find(m=>m.id===shot.mountId);
+ const blocked=[{q:4,r:5}];
+ assert.equal(massDriverFireAdmission({shooter:a,target:b,mount,verifiedTerrain:true,blockingHexes:blocked}).allowed,false);
+ assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[a,b],turn,fire:{shots:[shot]},blockingHexes:blocked}),/Line of sight blocked/);
+ assert.equal(massDriverFireAdmission({shooter:a,target:b,mount,verifiedTerrain:true,blockingHexes:[{q:4,r:6}]}).allowed,true);
+ assert.equal(validate([a,b]).shots.length,1);
 });
