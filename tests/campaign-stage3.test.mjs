@@ -41,7 +41,7 @@ test('hyperspace travel, persisted RNG, known system and no-engine rejection',()
  assert.throws(()=>submit(fixture({alpha:'cargo'}),'p1',j),RangeError);assert.throws(()=>submit(fixture(),'p1',order('a','combat',[],{jump:{routeId:'link',destinationHexId:'missing'}})),RangeError);
 });
 test('pursuit uses resolved target, mutual movement is simultaneous; hidden targets require contacts',()=>{
- const s=fixture();s.taskForces[1].location=L('west','h-3-2');pulse(s,order('a','intercept',[],{targetId:'b'}),order('b','combat',['h-3-1']));assertLocation(s,'a','west','h-1-1');
+ const s=fixture();s.taskForces[1].location=L('west','h-0-3');pulse(s,order('a','intercept',[],{targetId:'b'}),order('b','combat',['h-1-3']));assertLocation(s,'a','west','h-1-2');
  const m=fixture();m.taskForces[1].location=L('west','h-2-2');pulse(m,order('a','intercept',[],{targetId:'b'}),order('b','intercept',[],{targetId:'a'}));assertLocation(m,'a','west','h-1-2');assertLocation(m,'b','west','h-1-2');assert.equal(m.status,'awaiting-battle');
  const sh=fixture();sh.taskForces[1].location=L('west','h-2-2');pulse(sh,order('a','shadow',[],{targetId:'b'}));assertLocation(sh,'a','west','h-0-2');
  const sec=fixture({visibility:'secret'});sec.taskForces[1].location=L('west','h-3-2');assert.throws(()=>submit(sec,'p1',order('a','intercept',[],{targetId:'b'})),RangeError);
