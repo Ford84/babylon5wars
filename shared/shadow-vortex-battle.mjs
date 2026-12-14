@@ -24,7 +24,7 @@ export function recordVortexTransit(s,u,p){
  const small=['shuttle','fighter-flight'].includes(u.kind),t=small?null:trialOf(u),m=small?0:t.movement?.state?.moved;
  if(!small&&(t.movement?.turn!==s.turn||!Number.isSafeInteger(m)||m<0))throw new RangeError('Vortex transit requires authoritative movement distance');
  if(pending(s).some(x=>x.id===u.id))throw new RangeError('Duplicate vortex transit');
- const entry={id:u.id,pointId:p.id,turn:s.turn,distanceMoved:m,vorlonEscape:!small&&hull(u)?.faction==='Vorlon Empire'&&hull(u)?.powerModel==='capacitor',resolved:false};
+ const entry={id:u.id,pointId:p.id,turn:s.turn,distanceMoved:m+(s.jumpForcedTravel?.[u.id]?.turn===s.turn?s.jumpForcedTravel[u.id].hexes:0),vorlonEscape:!small&&hull(u)?.faction==='Vorlon Empire'&&hull(u)?.powerModel==='capacitor',resolved:false};
  (s.shadowVortexTransits??=[]).push(entry);
  recordBattleEvent(s,'shadow_vortex_transit_pending',entry);return true;
 }
@@ -57,7 +57,7 @@ function destroyTransit(s,u){
 export function finishVortexTransits(s){for(const x of pending(s)){x.resolved=true;x.destroyed=false;const u=transitUnit(s,x.id);if(u)u.escaped=true;recordBattleEvent(s,'shadow_vortex_transit_completed',{shipId:x.id,pointId:x.pointId});}}
 export function settleVortexOrders(s,die){
  if(!supported(s)||s.shadowVortexResolvedTurn===s.turn)return;
- const orders=s.declarations.flatMap(d=>d.fire.vortexOrders??[]);
+ const orders=(s.declarations??[]).flatMap(d=>d.fire?.vortexOrders??[]);
  // Validate against surviving/operational source after ballistic tier, before ship fire.
  const ready=orders.flatMap(o=>{
   const u=s.ships.find(x=>x.id===o.shipId);const v=vortexDisruptorOptions(s,u).find(x=>x.mountId===o.mountId&&x.pointId===o.pointId);
@@ -70,7 +70,7 @@ export function settleVortexOrders(s,die){
   const roll=scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Vortex Disruptor'})(20);
   const transits=pending(s).filter(x=>x.pointId===p.id),escapeRolls={};
   if(roll<=v.targetNumber)for(const x of transits.filter(t=>t.vorlonEscape)){
-   const target=s.ships.find(y=>y.id===x.id);
+   const target=transitUnit(s,x.id);
    escapeRolls[x.id]=scopedDice(die,{actorId:target.owner_id,unitId:target.id,label:'Vorlon Vortex Escape'})(20);
   }
   const result=vortexAttack({base:base(s),range:v.range,roll,transits,escapeRolls});

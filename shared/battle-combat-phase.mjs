@@ -1,6 +1,5 @@
 import {resolveStationaryMineFire} from './battle-stationary-mine-fire.mjs';
 import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
-import {closePoint} from './jump-operations.mjs';
 import {settleShadowBombOrders} from './shadow-fighter-bomb-battle.mjs';
 import {settleVortexOrders} from './shadow-vortex-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';

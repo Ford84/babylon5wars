@@ -12,7 +12,7 @@ export function clearForcedApproach(s,u){if(s.lastHexEntry)delete s.lastHexEntry
 export function forcedStep(s,u,from){
  if(!s.operations)return;
  // A relocation or throw that skips hexes is not proof of crossing a particular side.
- if(hexDistance(from,u)===1)noteEntry(s,u,from);
+ if(hexDistance(from,u)===1){noteEntry(s,u,from);s.jumpForcedTravel??={};const previous=s.jumpForcedTravel[u.id];s.jumpForcedTravel[u.id]={turn:s.turn,hexes:(previous?.turn===s.turn?previous.hexes:0)+1};}
  else if(from.q!==u.q||from.r!==u.r)clearForcedApproach(s,u);
  if(u.private_state?.trial)checkPointRange(s,u);
 }
