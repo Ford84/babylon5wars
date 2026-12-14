@@ -1,3 +1,5 @@
+import {jumpCheck} from './jump-operations.mjs';
+import {isCapacitorHull,prepareVorlonAllocation,settleVorlonMovement,vorlonJumpCost,payVorlonJump,capacitorCharge} from './vorlon-power.mjs';
 // Rules Compendium pp143–144: scheduled arrivals; private dimensional trial
 // is a separate coordinator. Reserve ships remain purchased roster units, not
 // spawned units or targets. All arrival orders are agreed at setup.
@@ -17,8 +19,6 @@ const trial=u=>u.private_state.trial;
 const hull=u=>hullProfile(trial(u).libraryId);
 const live=(u,turn)=>!u.withdrawn&&!effectiveCondition(trial(u),turn).shipDestroyed;
 const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
-const norm=n=>(n+60)%6;
-const same=(a,b)=>a.q===b.q&&a.r===b.r;
 export function arrivalBlocked(s,hex,ignoreId){
  const enormous=s.ships.filter(u=>live(u,s.turn)&&(hull(u)?.class==='enormous'||isStarbase(hull(u))));
  return !jumpPlacementAllowed({bounds:MAP_PRESETS[s.mapPreset],ship:hex,range:0,point:hex,points:(s.jumpPoints??[]).filter(p=>p.id!==ignoreId),hazards:[...(s.scenario?.terrainHazards??[]),...(s.scenario?.planetCracker?.objects??[])],enormous});
@@ -38,6 +38,7 @@ export function setupJumpReinforcements(s,requested){
   assert(hull(generator)?.jumpDelay>0&&hull(generator).scs.systems.some(x=>x.kind==='jump-engine')&&!effectiveCondition(trial(generator),1).shipDestroyed,'Reinforcement generator requires a working jump engine');
   assert(ships.every(u=>integer(u.speed,-10,10)),'Invalid saved reinforcement speed');
   ships.forEach(u=>used.add(u.id));
+  if(o.historical)assert(!arrivalBlocked(s,o)&&!groups.some(g=>g.historical&&g.arrivalTurn===o.arrivalTurn&&g.desired.q===o.q&&g.desired.r===o.r),'Historical reinforcement hex must be clear and unique');
   groups.push({id:'reinforcement-'+(index+1),ownerId:generator.owner_id,shipIds:[...o.shipIds],generatorId:o.generatorId,arrivalTurn:o.arrivalTurn,desired:{q:o.q,r:o.r,facing:o.facing},historical:o.historical,status:'reserve'});
  }
  const owners=new Set(s.ships.map(u=>u.owner_id));
@@ -50,20 +51,27 @@ export function setupJumpReinforcements(s,requested){
 export function reinforcementOwners(s){return [...new Set((s.jumpReinforcements?.groups??[]).filter(g=>['reserve','forming','transit','arrived'].includes(g.status)).map(g=>g.ownerId))];}
 export function reinforcementView(s,viewer){
  const r=s.jumpReinforcements;if(!r)return [];
- return r.groups.map(g=>({id:g.id,ownerId:g.ownerId,arrivalTurn:g.arrivalTurn,status:g.status,...(g.ownerId===viewer?{shipIds:g.shipIds,ships:g.shipIds.map(id=>({id,label:r.ships.find(u=>u.id===id)?.label??s.ships.find(u=>u.id===id)?.label??id})),desired:g.desired,generatorId:g.generatorId,historical:g.historical}:{}),...(g.actual?{actual:g.actual}:{}),...(g.losses?{losses:g.losses}:{} )}));
+ return r.groups.map(g=>({id:g.id,ownerId:g.ownerId,arrivalTurn:g.arrivalTurn,status:g.status,...(g.ownerId===viewer?{shipIds:g.shipIds,ships:g.shipIds.map(id=>({id,label:r.ships.find(u=>u.id===id)?.label??s.ships.find(u=>u.id===id)?.label??id})),desired:g.desired,generatorId:g.generatorId,historical:g.historical}:{}),...(g.actual?{actual:g.actual}:{}),...(g.losses?{losses:g.losses}:{}),...(g.cancelReason?{cancelReason:g.cancelReason}:{} )}));
 }
 function scatter(s,g,generator,die){
  const h=hull(generator),e=effectiveCondition(trial(generator),s.turn),friendly=s.ships.filter(u=>u.owner_id===g.ownerId&&live(u,s.turn)),sensorOperational=u=>{const e=effectiveCondition(trial(u),s.turn);return !e.powerOff&&!e.commandDisabled&&e.sensorStrength>0;};
  if(g.historical){assert(!arrivalBlocked(s,g.desired),'Historical reinforcement vortex is blocked');return {...g.desired,motionFacing:g.desired.facing,initiativePenalty:0,scatter:null};}
  return vortexLocationScatter({arrival:g.desired,mapPreset:s.mapPreset,table:'compendium',sensorRating:e.sensorStrength,minbari:/minbari/i.test(h.faction??''),firstOne:isFirstOneTechnology(h),jumpAccelerator:h.jumpAccelerator===true,expertJumpOfficer:h.officers?.includes('expert-jump-officer')===true,nebula:s.scenario?.terrainType==='nebula',friendlyBase:friendly.some(u=>isStarbase(hull(u))&&sensorOperational(u)),friendlyElint:friendly.some(u=>hull(u)?.elint&&sensorOperational(u)),blocked:p=>arrivalBlocked(s,p),context:{actorId:g.ownerId,unitId:generator.id}},die);
 }
+function cancelArrival(s,g,reason){g.status='cancelled';g.cancelReason=reason;record(s,'reinforcement_cancelled',{pointId:g.id,reason});}
 export function prepareReinforcementFormation(s,die){
  const r=s.jumpReinforcements;if(!r||s.reinforcementFormationTurn===s.turn)return;
+ // Offboard ships use default normal allocation; no player internal-order UI yet.
+ for(const u of r.ships){const t=trial(u),h=hull(u);if(!live(u,s.turn)||!isCapacitorHull(h))continue;if(t.powerAllocation?.turn!==s.turn){const a=prepareVorlonAllocation({hull:h,trial:t,turn:s.turn,condition:effectiveCondition(t,s.turn)});u.private_state.trial={...t,jump:a.jump??t.jump,vorlonPower:a.state,powerAllocation:a.allocation};}}
  // Form on the preceding turn. The group enters at the following formation;
  // no ordinary movement, targeting or weapon declarations occur in transit.
  for(const g of r.groups){
   if(g.status==='reserve'&&g.arrivalTurn===s.turn+1){
-   const generator=r.ships.find(u=>u.id===g.generatorId),actual=scatter(s,g,generator,die);
+   const generator=r.ships.find(u=>u.id===g.generatorId),t=trial(generator),h=hull(generator),e=effectiveCondition(t,s.turn),engine=h.scs.systems.find(x=>x.kind==='jump-engine');
+   if(e.shipDestroyed||e.powerOff||e.destroyedSystems.includes(engine.id)){cancelArrival(s,g,'Generator unavailable');continue;}
+   if(isCapacitorHull(h)){const cost=vorlonJumpCost(h,t,s.turn);if(capacitorCharge(t.vorlonPower)<cost||t.powerAllocation.unusedPower<cost){cancelArrival(s,g,'Insufficient jump capacitor power');continue;}Object.assign(t,payVorlonJump(h,t,s.turn));t.powerAllocation={...t.powerAllocation,unusedPower:t.powerAllocation.unusedPower-cost};}
+   if(jumpCheck(s,generator,die)?.exploded){cancelArrival(s,g,'Jump engine exploded');continue;}
+   let actual;try{actual=scatter(s,g,generator,die);}catch(err){if(err instanceof RangeError&&/Historical reinforcement vortex is blocked|No legal vortex arrival hex/.test(err.message)){cancelArrival(s,g,err.message);continue;}throw err;}
    g.actual=actual;g.status='forming';
    const p={id:g.id,kind:'jump-point',shipId:g.generatorId,owner_id:g.ownerId,label:'Incoming Reinforcement Vortex',q:actual.q,r:actual.r,facing:actual.facing,status:'forming',openedTurn:s.turn,activeTurn:g.arrivalTurn,sourceEnvironment:'hyperspace',destinationEnvironment:'normal-space',generatorEnvironment:'hyperspace',endpointEnvironment:'normal-space',vortexRole:'exit',reinforcementArrival:true};
    s.jumpPoints.push(p);record(s,'reinforcement_vortex_formed',{pointId:p.id,arrivalTurn:g.arrivalTurn,point:{...p},scatter:actual.scatter});
@@ -75,6 +83,7 @@ export function prepareReinforcementFormation(s,die){
    record(s,'reinforcement_transit_announced',{pointId:g.id,shipIds:g.shipIds,arrivalTurn:g.arrivalTurn});
   }
  }
+ for(const u of r.ships){const t=trial(u),h=hull(u);if(live(u,s.turn)&&isCapacitorHull(h)&&t.powerAllocation?.turn===s.turn&&!Object.hasOwn(t.vorlonPower.payments,'movement-thrust'))u.private_state.trial=settleVorlonMovement(h,t,s.turn);}
  s.reinforcementFormationTurn=s.turn;
 }
 export function settleReinforcementClosure(s){

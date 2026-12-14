@@ -88,6 +88,7 @@ export function enterJump(s,unit,id){
 // Ordinary collapse is at closure; a disruptor hit stops new entries immediately.
 export function jumpClosureReason(s,p){
  if(!p||p.status==='closed')return 'Already Closed';
+ if(p.linkedProjection||p.reinforcementArrival)return p.disrupted?'Vortex Disrupted':null;
  if(p.disrupted)return 'Vortex Disrupted';
  const ship=s.ships.find(x=>x.id===p.shipId);
  if(!ship?.private_state?.trial)return 'Generator Unavailable';

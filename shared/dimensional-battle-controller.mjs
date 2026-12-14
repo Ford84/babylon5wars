@@ -101,6 +101,7 @@ function prepareReversePair(s,b,owner,ship,command){
  // Existing admission is limited to reviewed Vorlon advanced drives, whose
  // agreed supplementary rule allows exact placement. No arbitrary peer map.
  check(dimensionalDriveProfile(hullProfile(trial(ship).libraryId)).type==='advanced'&&s.topology.options.advancedDriveNoScatter,'Reverse pairing requires the reviewed advanced-drive trial');
+ check(s.boards.every(x=>x.battle.ships.every(u=>!hullProfile(trial(u).libraryId)?.weaponMounts?.some(m=>m.weaponId==='vortex-disruptor'))),'Cross-board disruptor combat is not released');
  return {dest,geometry:{q:target.q,r:target.r,facing:target.facing}};
 }
 function registerReversePair(s,b,ship,prepared){
@@ -125,7 +126,7 @@ function settleReverseLinks(s,top){
   if(link.activeTurn!==s.turn)continue;
   for(const transit of (src.linkedJumpTransits??[]).filter(t=>t.pointId===link.id&&t.turn===s.turn)){
    const x=src.ships.find(u=>u.id===transit.unitId),u=top.units.find(u=>u.id===transit.unitId);
-   if(!x||!u||effectiveCondition(trial(x),s.turn).shipDestroyed){if(u)u.active=false;continue;}
+   if(!x||!u||!x.withdrawn||effectiveCondition(trial(x),s.turn).shipDestroyed){if(u)u.active=false;continue;}
    // The trial admits no disruptor-equipped hulls. An ordinary generator
    // failure collapses at closure, but previously entered ships emerge.
    const m=moves(x);Object.assign(u,{q:p.q,r:p.r,facing:p.facing,motionFacing:(p.facing+m.motionFacing-m.facing+6)%6,speed:m.speed,rolled:m.rolled,locationId:link.destinationId,active:true,disengaged:false});
