@@ -1,3 +1,4 @@
+import {recordDewMovementEnd} from './battle-dew-mines.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {triggerBattleMineEntry,chooseMineDamage} from './battle-mine-attacks.mjs';
 import {observeBattleMineMovement} from './battle-minefield.mjs';
@@ -75,7 +76,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.carrierEscape){if(command.type!=='carrier-escape')fail('Resolve carrier escape first');const o=s.carrierEscape;applyCarrierEscape(s,o,playerId,command.selected);s.ships.find(x=>x.id===o.carrierId).escapeResolved=true;s.carrierEscape=null;record(s,'carrier_escape_resolved',{shipId:o.carrierId,selected:command.selected});checkVictory(s);if(!s.carrierEscape)settleAutomaticActions(s,die);return s;}
  if(s.collisionPending){if(advanceEnormousCollision(s,playerId,command,die)){checkVictory(s);if(s.status==='active'&&!s.carrierEscape)startFighterDeclarations(s);}settleAutomaticActions(s,die);return s;}
  if(s.energyMinePending){advanceEnergyMineAttack(s,playerId,command,die,attackShips(s));if(!s.energyMinePending)combat(s,die);settleAutomaticActions(s,die);return s;}
- if(s.pulsarPending){advancePulsarAttack(s,playerId,command,die);if(!s.pulsarPending){const resume=s.pulsarResume;s.pulsarResume=null;const unit=[...(s.fighterFlights??[]),...(s.shuttles??[])].find(x=>x.id===resume?.unitId);if(unit?.status==='deployed'){if(resume.pointId)enterJump(s,unit,resume.pointId);if(resume.done)s.unitLocks[unit.id]=true;const bounds=MAP_PRESETS[s.mapPreset];if(!boardContains(bounds,unit))unit.status='escaped';}checkVictory(s);}settleAutomaticActions(s,die);return s;}
+ if(s.pulsarPending){advancePulsarAttack(s,playerId,command,die);if(!s.pulsarPending){const resume=s.pulsarResume;s.pulsarResume=null;const unit=[...(s.fighterFlights??[]),...(s.shuttles??[])].find(x=>x.id===resume?.unitId);if(unit?.status==='deployed'){if(resume.pointId)enterJump(s,unit,resume.pointId);if(resume.done){if(!resume.pointId)recordDewMovementEnd(s,unit);s.unitLocks[unit.id]=true;}const bounds=MAP_PRESETS[s.mapPreset];if(!boardContains(bounds,unit))unit.status='escaped';}checkVictory(s);}settleAutomaticActions(s,die);return s;}
  const phaseHandler=phaseRule(s.phase)?.command;
  if(phaseHandler)return phaseHandler(s,playerId,command,die,context);
  const available=s.ships.filter(x=>x.owner_id===playerId&&(s.phase==='critical_resolution'||live(x,s.turn)));
@@ -130,7 +131,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   }else if(command.type==='movement-done'){
    if(mover.movement.remaining!==0)fail('Complete the unit’s remaining movement');
    if(queuePulsarAttack(s,mover)){s.pulsarResume={unitId:mover.id,done:true};return s;}
-   s.unitLocks[mover.id]=true;
+   recordDewMovementEnd(s,mover);s.unitLocks[mover.id]=true;
   }else if(command.type==='enter-jump'){if(queuePulsarAttack(s,mover)){s.pulsarResume={unitId:mover.id,pointId:command.pointId,done:true};return s;}enterJump(s,mover,command.pointId);s.unitLocks[mover.id]=true;checkVictory(s);}
   else fail('Choose a small craft movement action');
   settleAutomaticActions(s,die);return s;
