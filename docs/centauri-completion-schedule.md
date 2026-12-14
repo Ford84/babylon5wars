@@ -37,7 +37,7 @@ Planning inventory: 95 original PDFs in `centauri_official.zip`, 70 represented 
 | 5 | Remaining privateers | 3 | Medium–high | Cestus/Dux candidate registration; Liuli/Raiders blocked |
 | 6 | Bases and orbital defences | 3 | Medium–high | Four configurations registered on candidate; Worthus implementation convention and integrated gate require review |
 | 7 | Specialist warfare | 3 | High | Pending |
-| 8 | Soladon source resolution | 1 | Source dependent | Blocked |
+| 8 | Soladon source resolution | 1 | Source dependent | Source reviewed; conditional deployment still blocked |
 | **Total** | | **25** | | |
 
 ### Stage 1 — Logistics and transport

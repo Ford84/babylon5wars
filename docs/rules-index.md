@@ -546,3 +546,6 @@ Close Proximity Black Hole: 2E Rules Compendium printed p177/PDF p178 Gravity We
 ## Centauri Phase 9H — specialist warfare foundation (not registered)
 
 Kitchen Sink §§9.6.3, 9.9.5–9.9.7 (PDF pp164–175), Compendium Minesweepers/Mine Detection: detection allocation, signatures, contact visibility, general and specific lock-ons, and mine damage in `shared/specialist-warfare.mjs`. Original Seltat S5 and Leevan WCR sheets provide specialist bonus and shuttle tracks. Kitchen Sink §8.7.1 pp116–117 and original Tavor WCR p1: stationary Mass Driver targeting, structure-only armour-bypassing damage and discarded excess. Pure staged rules, not connected to battle commands or promoted. Tests: `specialist-warfare` and `centauri-phase9h-source`; source review: `docs/centauri-phase9h.md`.
+
+### Centauri Phase 9I — unresolved Soladon deployment
+Variants-6 V1 p1, Compendium PDF p114 and Kitchen Sink §9.2.1 pp157–158. The printed Uncommon/Rare label does not specify its condition. The exact Soladon hull ID and source hash are excluded by both the shared fleet validator and importer capability gate, even if its label is accidentally overwritten. General hypothetical family caps remain tested separately. See docs/centauri-stage8-soladon.md. No historical transition or activation claimed.

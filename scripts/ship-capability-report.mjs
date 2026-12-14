@@ -1,3 +1,4 @@
+import {unresolvedVariantDeployment} from '../shared/variant-deployment.mjs';
 import {reviewedShadowOutpostProfile} from '../shared/shadow-outpost-source.mjs';
 import {validCompositeArc} from '../shared/hex-lane-arcs.mjs';
 import {isShadowCapitalSource,shadowCapitalProfileIssues,reviewedShadowCapitalProfile} from '../shared/shadow-capital-profile.mjs';
@@ -168,6 +169,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.fleetInitiativeBonus!=null)check('initiative','fleetInitiativeBonus',Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0&&ofKind('command').length>0,'Fleet command bonus requires a positive integer and physical C&C');
  if(h.fleetInitiativeScope!=null)check('initiative','fleetInitiativeScope',['scenario-faction-units','scenario-faction-ships'].includes(h.fleetInitiativeScope)&&Number.isSafeInteger(h.fleetInitiativeBonus)&&h.fleetInitiativeBonus>0,'Scenario faction initiative scope requires a positive fleet command bonus');
  if(h.initialSustainedMountIds!=null)check('power','initialSustainedMountIds',Array.isArray(h.initialSustainedMountIds)&&h.initialSustainedMountIds.length>0&&new Set(h.initialSustainedMountIds).size===h.initialSustainedMountIds.length&&h.initialSustainedMountIds.every(id=>h.weaponMounts?.some(m=>m.id===id&&h.weapons?.some(w=>w.id===m.weaponId&&w.modes?.includes('Sustained')))),'Initial sustained charge must identify unique installed sustained weapons');
+ const variantBlocker=unresolvedVariantDeployment(h);if(variantBlocker)unsupported('deployment','deployment',variantBlocker);
  if(h.deployment==='Specialty'){
   if(h.id==='centauri-emperors-transport-v2-2e-sf'&&h.uniqueVessel===true&&h.variantOf==='centauri-primus-v3-2e-sf')check('deployment','deployment',true,'');
   else unsupported('deployment','deployment','Specialty ships require individual special availability review in addition to rare limits');
