@@ -9,3 +9,10 @@ export function jumpPlacementAllowed({bounds,ship,range,point,points=[],hazards=
 export function recordJumpApproach(s,unit,from){
  if(!same(unit,from)){s.lastHexEntry??={};s.lastHexEntry[unit.id]={q:from.q,r:from.r};}
 }
+
+export function jumpPlacementCells(options){
+ const {ship,range,bounds}=options,cells=[];
+ for(let q=Math.max(0,ship.q-range);q<=Math.min(bounds.columns-1,ship.q+range);q++)
+  for(let r=ship.r-range;r<=ship.r+range;r++)if(jumpPlacementAllowed({...options,point:{q,r}}))cells.push({q,r});
+ return cells;
+}

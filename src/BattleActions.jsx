@@ -71,10 +71,10 @@ export default function BattleActions(props){
   if(phase==='initiative')return <section className="panel"><h2>Fighter Initiative</h2><button disabled={props.busy} onClick={props.onInitiative}>Roll Initiative</button></section>;
   if(phase==='fire_resolution')return <Defence {...props} ship={{owner_id:userId}}/>;
  }
- const own=detail.ships.filter(x=>x.owner_id===userId&&!x.withdrawn&&!x.public_state.condition.shipDestroyed),movement=detail.game.phase_id==='movement',selected=movement?own.find(x=>x.id===detail.movingUnitId):own.find(x=>x.id===chosen&&!detail.unitPhaseLocks?.[x.id])||own.find(x=>!detail.unitPhaseLocks?.[x.id])||own[0];
- return <>{!movement&&own.length>1&&detail.needsAction&&!detail.resolution&&!detail.criticalResolution&&!['initiative','ew_disruption'].includes(detail.game.phase_id)&&<label>Acting Ship<select value={selected?.id} onChange={e=>setChosen(e.target.value)}>{own.filter(x=>!detail.unitPhaseLocks?.[x.id]).map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>}<UnitBattleActions key={selected?.id+':'+detail.game.phase_id} {...props} activeShipId={selected?.id} send={c=>send({...c,shipId:selected?.id})}/></>;
+ const own=detail.ships.filter(x=>x.owner_id===userId&&!x.withdrawn&&!x.public_state.condition.shipDestroyed),movement=detail.game.phase_id==='movement',selected=movement?own.find(x=>x.id===detail.movingUnitId):own.find(x=>x.id===(props.jumpControl?.shipId??chosen)&&!detail.unitPhaseLocks?.[x.id])||own.find(x=>!detail.unitPhaseLocks?.[x.id])||own[0];
+ return <>{!movement&&own.length>1&&detail.needsAction&&!detail.resolution&&!detail.criticalResolution&&!['initiative','ew_disruption'].includes(detail.game.phase_id)&&<label>Acting Ship<select value={selected?.id} onChange={e=>props.jumpControl?props.jumpControl.selectShip(e.target.value):setChosen(e.target.value)}>{own.filter(x=>!detail.unitPhaseLocks?.[x.id]).map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>}<UnitBattleActions key={selected?.id+':'+detail.game.phase_id} {...props} activeShipId={selected?.id} send={c=>send({...c,shipId:selected?.id})}/></>;
 }
-function UnitBattleActions({detail,userId,send,busy,onInitiative,onAttackRevealed,activeShipId,scsFocus}){
+function UnitBattleActions({detail,userId,send,busy,onInitiative,onAttackRevealed,activeShipId,scsFocus,jumpControl}){
  const ship=detail.ships.find(x=>x.id===activeShipId)||detail.ships.find(x=>x.owner_id===userId),t=ship?.private_state?.trial;
  useEffect(()=>{if(!scsFocus||scsFocus.shipId!==activeShipId||!detail.needsAction)return;const panel=document.getElementById('battle-actions');const target=[...(panel?.querySelectorAll('[data-scs-action]')??[])].find(el=>el.dataset.scsAction===scsFocus.systemId);if(target){target.scrollIntoView({block:'center'});const focusable=target.matches('button,input,select,[tabindex]')?target:target.querySelector('input:not(:disabled),select:not(:disabled),button:not(:disabled)');(focusable??target).focus({preventScroll:true});}},[scsFocus,activeShipId,detail.needsAction]);
  if(!t||!detail.automated||detail.game.status!=='active')return null;
@@ -84,7 +84,7 @@ function UnitBattleActions({detail,userId,send,busy,onInitiative,onAttackReveale
  if(phase==='fire_resolution'&&detail.resolution)return <GuidedCombat detail={detail} userId={userId} send={send} busy={busy} onAttackRevealed={onAttackRevealed}/>;
  if(!detail.needsAction)return <section className="panel"><h2>{detail.locked?'Orders Locked':'Waiting For Opponent'}</h2><p>{detail.locked?'Your choices are saved. The next step opens when both players are ready.':'The other player has the next required action.'}</p></section>;
  const props={ship,detail,send,busy,turn,t};
- if(phase==='jump_formation')return <JumpFormation {...props}/>;
+ if(phase==='jump_formation')return <JumpFormation {...props} jumpPicker={jumpControl?.shipId===ship.id?jumpControl.picker:null}/>;
  if(phase==='vortex_closure')return <VortexActions {...props}/>;
  if(phase==='hangar')return <HangarActions {...props}/>;
  if(phase==='movement'&&[...(detail.shuttles||[]),...(detail.fighterFlights||[])].some(x=>x.id===detail.movingUnitId))return <ShuttleMovement {...props}/>;

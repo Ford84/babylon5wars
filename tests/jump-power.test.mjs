@@ -51,3 +51,10 @@ test('approach records each displaced hex without fabricating a stationary appro
  recordJumpApproach(s,unit,{q:4,r:5});assert.deepEqual(s.lastHexEntry.ship,{q:4,r:5});
  unit.q=6;recordJumpApproach(s,unit,{q:5,r:5});assert.deepEqual(s.lastHexEntry.ship,{q:5,r:5});
 });
+
+import {jumpPlacementCells} from '../shared/jump-point-placement.mjs';
+test('complete four-hex selection has 61 cells, clips rectangular edges and excludes blocked points',()=>{
+ const ship={q:10,r:15},bounds=MAP_PRESETS.standard,cells=jumpPlacementCells({ship,bounds,range:4});assert.equal(cells.length,61);
+ const edge={q:0,r:9},rect=MAP_PRESETS['standard-rect'];assert.ok(jumpPlacementCells({ship:edge,bounds:rect,range:4}).length<61);
+ assert.equal(jumpPlacementCells({ship,bounds,range:4,points:[{...ship,status:'forming'}]}).length,60);
+});
