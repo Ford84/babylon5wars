@@ -1,3 +1,6 @@
+import {resolveWhirlpoolDrift} from './battle-hyperspace-whirlpool.mjs';
+import {resumeGravityNet} from './battle-gravity-net.mjs';
+import {finishMovementStart} from './battle-movement-phase.mjs';
 import {resetMineDetectionSpend} from './battle-minefield.mjs';
 import {capturedPilotOwners,resolveCapturedPilotFire} from './captured-pilot-battle.mjs';
 import {npcScenarioStatus,npcScenarioOutcome} from './battle-ai-scenario.mjs';
@@ -343,7 +346,15 @@ export function releaseDimensionalLocalClosure(state,die=rollDie){
  const s=structuredClone(state);s.journal=[];delete s.dimensionalClosureReady;settleAutomaticActions(s,die);return s;
 }
 function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory:s=>checkVictory(s,die),startMovement,completeTurn:s=>completeTurn(s,die),attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat});}
-function executeCommand(state,playerId,command,die=rollDie){const result=executeWithDice(state,playerId,command,die,(base,actor,action,port)=>refreshBattleChameleons(dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resolveTier}),effectiveCondition));if(!result.diceRequest)updateNpcProgress(result);return result;}
+function resumeForcedMovement(s,continuation,die){
+ if(continuation==='post-turn')postTurn(s,die);
+ else if(continuation==='complete-turn')completeTurn(s,die);
+ else if(continuation==='whirlpool-before'){if(resolveWhirlpoolDrift(s,'before',die))finishMovementStart(s,x=>checkVictory(x,die));}
+ else if(continuation==='whirlpool-after'){/* Automatic movement completion resumes the saved drift. */}
+ else if(continuation==='gravity-net'){if(resumeGravityNet(s)&&!checkVictory(s,die))beginFighterOrders(s);}
+ else fail('Unknown forced movement continuation');
+}
+function executeCommand(state,playerId,command,die=rollDie){const result=executeWithDice(state,playerId,command,die,(base,actor,action,port)=>refreshBattleChameleons(dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resumeForcedMovement:(s,kind)=>resumeForcedMovement(s,kind,port),resolveTier}),effectiveCondition));if(!result.diceRequest)updateNpcProgress(result);return result;}
 // The passive opponent uses the same validated commands and rules as a player.
 // Only server-authored controller identities are permitted.
 export function completePassiveActions(state,die=rollDie){return runPassiveActions(state,die,{requiredActors,ccewEligible,attackShips,executeCommand});}

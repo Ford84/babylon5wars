@@ -33,8 +33,9 @@ const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 function travelSide(ship){const heading=movementHeading({facing:ship.facing,motionFacing:ship.private_state.trial.movement?.state?.motionFacing??ship.facing,speed:ship.speed});const relative=((heading-ship.facing)%6+6)%6;return relative===0?'forward':relative===3?'aft':relative===1||relative===2?'port':'starboard';}
 export function resolveDustAfterMovement(s,die){
+ if(s.movementHazardsResolvedTurn===s.turn)return true;
+ if(!resolveWhirlpoolDrift(s,'after',die))return false;
  expandPlanetaryDebris(s);
- resolveWhirlpoolDrift(s,'after',die);
  moveBattleWaveforms(s,die);
  for(const ship of s.ships.filter(x=>live(x,s.turn))){
   const exposure=trial(ship).terrainAtmosphere;
@@ -55,6 +56,7 @@ export function resolveDustAfterMovement(s,die){
    record(s,'terrain_hazard_resolved',{shipId:unit.id,hazardId:hazard.id,hazardType:'dust',q:unit.q,r:unit.r,speed:Math.abs(unit.speed),...effect,damage:effect.damage,damageTrace:result.trace});
   }
  }
+ s.movementHazardsResolvedTurn=s.turn;return true;
 }
 export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
  const {checkVictory,next,beginFighterOrders}=context;
@@ -139,7 +141,7 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   const mover=s.operations?currentMover(s):ship;
   if(!mover||mover.owner_id!==playerId||command.shipId&&command.shipId!==mover.id)fail('Wait for your movement step');
   if(!tractorTargetLink(s,mover.id)&&(['shuttle','fighter-flight'].includes(mover.kind)?mover.movement.remaining:trial(mover).movement.state.remaining)!==0)fail('Complete the unit’s remaining movement');
-  if(s.operations){s.unitLocks[mover.id]=true;if(!currentMover(s)){resolveDustAfterMovement(s,die);if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&checkVictory(s,die))return true;beginFighterOrders(s);}}else{lock();if(members(s).every(p=>s.locks[p])){resolveDustAfterMovement(s,die);if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&checkVictory(s,die))return true;finishSustainedMovement(s);next(s,'fire_commit');}}
+  if(s.operations){s.unitLocks[mover.id]=true;}else{lock();if(members(s).every(p=>s.locks[p])){resolveDustAfterMovement(s,die);if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&checkVictory(s,die))return true;finishSustainedMovement(s);next(s,'fire_commit');}}
  }else return false;
  return true;
 }

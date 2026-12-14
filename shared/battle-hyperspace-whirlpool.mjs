@@ -1,3 +1,4 @@
+import {forcedUnit,forcedUnitAvailable,forcedStep,offerForcedJump} from './forced-jump-entry.mjs';
 import {directionalHyperspaceAction} from './battle-hyperspace-rapids.mjs';
 import {shuttleBoxes} from './flyer-shuttle.mjs';
 import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
@@ -100,26 +101,29 @@ export function resolveWhirlpoolMovement(s,u,from,die){
  return u.private_state?.trial?resolveWhirlpoolEntry(s,u,from,die):resolveCraftWhirlpool(s,u,from,die);
 }
 export function resolveWhirlpoolDrift(s,stage,die){
+ if(s.forcedJumpPending)return false;
  const state=s.hyperspaceWhirlpoolState,w=s.scenario?.hyperspaceWhirlpool;
- if(!state||!w)return;
+ if(!state||!w)return true;
  const marker=stage==='before'?'preTurn':stage==='after'?'postTurn':null;
  if(!marker)throw new RangeError('Invalid whirlpool stage');
- if(state[marker]===s.turn)return;
- for(const u of s.ships.filter(u=>alive(s,u))){
-  if(whirlpoolRange(u,w)>50)continue;
-  const from={q:u.q,r:u.r},to=whirlpoolStep(from,w.centre,{clockwise:w.clockwise,inward:stage==='after'});
+ if(state[marker]===s.turn)return true;
+ const cursor=state.drift?.turn===s.turn&&state.drift.stage===stage?state.drift:(state.drift={turn:s.turn,stage,ids:[...s.ships.filter(u=>alive(s,u)),...activeSmallCraft(s)].map(u=>u.id),index:0});
+ while(cursor.index<cursor.ids.length){
+  const u=forcedUnit(s,cursor.ids[cursor.index++]);
+  if(!forcedUnitAvailable(s,u)||whirlpoolRange(u,w)>50)continue;
+  const from={q:u.q,r:u.r},to=whirlpoolStep(from,w.centre,{clockwise:w.clockwise,inward:stage==='after'}),isShip=!!u.private_state?.trial;
   if(same(from,to))continue;
-  sync(u,to);
+  if(isShip)sync(u,to);else Object.assign(u,to);
+  forcedStep(s,u,from);
   record(s,'hyperspace_whirlpool_drift',{shipId:u.id,hazardId:w.id,stage,from,to});
-  if(same(to,w.centre))resolveWhirlpoolEntry(s,u,from,die);
-  else if(!boardContains(MAP_PRESETS[s.mapPreset],u))u.withdrawn=true;
+  if(same(to,w.centre)){
+   if(isShip)resolveWhirlpoolEntry(s,u,from,die);else resolveCraftWhirlpool(s,u,from,die);
+   // The singularity may relocate or destroy a unit. It is not an ordinary crossing.
+   if(!same(u,to))forcedStep(s,u,to);
+   continue;
+  }
+  if(!boardContains(MAP_PRESETS[s.mapPreset],u)){if(isShip)u.withdrawn=true;else u.status='escaped';continue;}
+  if(offerForcedJump(s,u,from,{source:'whirlpool',continuation:'whirlpool-'+stage,remaining:0}))return false;
  }
- for(const u of activeSmallCraft(s)){
-  if(whirlpoolRange(u,w)>50)continue;
-  const from={q:u.q,r:u.r},to=whirlpoolStep(from,w.centre,{clockwise:w.clockwise,inward:stage==='after'});if(same(from,to))continue;
-  Object.assign(u,to);record(s,'hyperspace_whirlpool_drift',{shipId:u.id,hazardId:w.id,stage,from,to});
-  if(same(to,w.centre))resolveCraftWhirlpool(s,u,from,die);
-  else if(!boardContains(MAP_PRESETS[s.mapPreset],u))u.status='escaped';
- }
- state[marker]=s.turn;
+ delete state.drift;state[marker]=s.turn;return true;
 }
