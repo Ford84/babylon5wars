@@ -28,6 +28,7 @@ function validateCampaign(s){
  check(record(s.definition)&&["open","secret"].includes(s.definition.visibility)&&integer(s.definition.year,1),"Invalid campaign definition");
  const players=indexed(s.participants,"participant");check(players.size>0&&players.has(s.ownerId),"Invalid campaign owner");
  for(const p of players.values()){check(["owner","player"].includes(p.role)&&(p.id===s.ownerId)===(p.role==="owner"),"Invalid participant role")}
+ if(s.setup!==undefined){check(record(s.setup)&&typeof s.setup.creationFingerprint==="string"&&/^[a-f0-9]{64}$/.test(s.setup.creationFingerprint),"Invalid setup fingerprint");const consent=indexed(s.setup.consent,"consent");check(consent.size===players.size&&[...consent.values()].every(c=>players.has(c.id)&&typeof c.accepted==="boolean"&&typeof c.ready==="boolean"&&(!c.ready||c.accepted))&&consent.get(s.ownerId)?.accepted,"Invalid setup consent");}
  const systems=indexed(s.systems,"system"), routes=indexed(s.routes,"route"), fleets=indexed(s.taskForces,"task force"), units=indexed(s.units,"unit");
  for(const system of systems.values()){check(typeof system.name==="string"&&system.name.trim().length>0,"Invalid system name");const hexes=indexed(system.hexes,"hex");const coords=new Set();for(const h of hexes.values()){check(Number.isSafeInteger(h.q)&&Number.isSafeInteger(h.r),"Invalid hex coordinates");const key=h.q+","+h.r;check(!coords.has(key),"Duplicate hex coordinates");coords.add(key)}}
  for(const route of routes.values()){check(systems.has(route.from)&&systems.has(route.to)&&route.from!==route.to&&integer(route.pulses,1),"Invalid jump route")}
@@ -53,9 +54,14 @@ function member(s,actor){return s.participants.some(p=>p.id===actor)}
 
 function campaignView(s,actor){
  validateCampaign(s);check(member(s,actor),"Campaign not found");
+ const consent=s.setup?.consent;
+ const base={id:s.id,name:s.name,revision:s.revision,pulse:s.pulse,status:s.status};
+ if(consent){const ownConsent=consent.find(c=>c.id===actor);check(ownConsent,"Missing campaign consent");if(!ownConsent.accepted)return copy({...base,invitation:{ownerId:s.ownerId,accepted:false}});}
  const own=items=>items.filter(x=>x.ownerId===actor);
  // Until Stage 4, deliberately expose only the player's own records. No inferred contacts.
- return copy({id:s.id,name:s.name,revision:s.revision,pulse:s.pulse,status:s.status,definition:{year:s.definition.year,visibility:s.definition.visibility},participants:s.participants.map(p=>({id:p.id,role:p.role})),systems:s.systems.map(x=>({id:x.id,name:x.name,hexes:x.hexes.map(h=>({id:h.id,q:h.q,r:h.r}))})),routes:s.routes.map(x=>({id:x.id,from:x.from,to:x.to,pulses:x.pulses})),taskForces:own(s.taskForces),units:own(s.units),orders:own(s.orders),contacts:own(s.contacts),queues:own(s.queues),resources:s.resources.filter(x=>x.id===actor),journal:s.journal.filter(e=>e.audience.includes(actor)).map(e=>({type:e.type,...(typeof e.message==="string"?{message:e.message}:{})}))});
+ const definition={year:s.definition.year,visibility:s.definition.visibility};
+ if(consent){for(const k of ['name','endurance','missions','maxPulses','payment','sides','facilities','objectives'])definition[k]=s.definition[k];}
+ return copy({...base,definition,participants:s.participants.map(p=>({id:p.id,role:p.role})),...(consent?{setup:{consent:consent.map(c=>({id:c.id,accepted:c.accepted,ready:c.ready}))}}:{}),systems:s.systems.map(x=>({id:x.id,name:x.name,hexes:x.hexes.map(h=>({id:h.id,q:h.q,r:h.r}))})),routes:s.routes.map(x=>({id:x.id,from:x.from,to:x.to,pulses:x.pulses})),taskForces:own(s.taskForces),units:own(s.units),orders:own(s.orders),contacts:own(s.contacts),queues:own(s.queues),resources:s.resources.filter(x=>x.id===actor),journal:s.journal.filter(e=>e.audience.includes(actor)).map(e=>({type:e.type,...(typeof e.message==="string"?{message:e.message}:{})}))});
 }
 
 function campaignRoll(s,sides){
