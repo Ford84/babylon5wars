@@ -10,6 +10,7 @@ import {weaponReadiness} from '../shared/weapon-readiness.mjs';
 import {validateFireDeclaration,validateDefensiveAssignment} from '../shared/fire-orders.mjs';
 import {interceptModifiers} from '../shared/weapon-interception.mjs';
 import {beginGuidedCombat,advanceGuidedCombat} from '../shared/guided-combat.mjs';
+import {resolveMassDriverHit,massDriverFireAdmission} from '../shared/mass-driver-combat.mjs';
 import {resolveShipTier} from '../shared/battle-combat-phase.mjs';
 import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
 import {systemDamageCapacity} from '../shared/starbase-rules.mjs';
@@ -96,4 +97,19 @@ test('automatic ship-tier coordinator fires at a stationary enormous fixture wit
  assert.equal(b.private_state.trial.condition.damage.tracks[system.id].marked,cap);
  assert.equal(a.private_state.trial.weaponReadiness[shot.mountId][1].lastFiredTurn,turn);
  assert.equal(s.journal.find(e=>e.type==='damage_resolved').outcomes[0].discarded,136);
+});
+
+test('HCV derelict research fixture takes quarter fire on the correct structural half; exact beam permits choice',()=>{
+ const b={...unit(research,'b','p2',2,5,1),totalDerelict:true},state=b.private_state.trial.condition.damage;
+ const hit=(q,r,sectionChoice)=>resolveMassDriverHit({shooter:{id:'a',q,r,facing:0,speed:0},target:b,state,dice:Array(8).fill(1),turn,sectionChoice});
+ assert.equal(hit(2,8).section,'forward');assert.equal(hit(-1,8).section,'aft');
+ assert.throws(()=>hit(2,8,'aft'),/Invalid structure section/);
+ assert.equal(hit(1,7).requiresChoice,true);assert.deepEqual(hit(1,7).choices,['forward','aft']);
+ assert.equal(hit(1,7,'aft').section,'aft');
+});
+test('standalone admission shares research mount, target and terrain gates',()=>{
+ const [a,b]=make(),mount=research.weaponMounts.find(m=>m.id===shot.mountId);
+ const admission=(target,verifiedTerrain)=>massDriverFireAdmission({shooter:a,target,mount,verifiedTerrain});
+ assert.equal(admission(b,true).allowed,true);assert.equal(admission(b,false).allowed,false);
+ assert.equal(admission({...b,private_state:{...b.private_state,trial:{...b.private_state.trial,advancedSystems:{adaptiveArmour:{}}}}},true).allowed,false);
 });
