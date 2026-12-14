@@ -11,7 +11,7 @@ import {isShadowFighter as shadowPolarityFlight} from './shadow-fighter-bombs.mj
 import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
 import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl,shadowFighterDischargeActors} from './shadow-fighter-bomb-battle.mjs';
-import {pendingVortexTransits} from './shadow-vortex-battle.mjs';
+import {pendingVortexTransits,finishVortexTransits} from './shadow-vortex-battle.mjs';
 import {finishShadowPhases,reconcileShadowRescueDestruction} from './shadow-phase-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
 import {settlePlanetCrackerTier} from './planet-cracker-battle.mjs';
@@ -79,7 +79,7 @@ import {carrierEscapeOptions,carrierEscapePresentation,applyCarrierEscape} from 
 
 import {effectiveCCEWReserve} from './elint.mjs';
 
-import {activeShuttles,activeFighterFlights,shuttleCombatUnit,hangarOptions,closePoint} from './vorchan-operations.mjs';
+import {activeShuttles,activeFighterFlights,shuttleCombatUnit,hangarOptions,closePoint,settleJumpClosure} from './vorchan-operations.mjs';
 
 import {beginCriticals} from './guided-criticals.mjs';
 import {launchPhaseRequired} from './ballistic-battle.mjs';
@@ -265,15 +265,14 @@ function beginJump(s,die=rollDie){if(s.shadowTelepaths&&s.telepathyPhaseTurn!==s
 function postTurn(s,die){
  // Resolve the end-of-turn displacement before closing or activating vortices.
  // The original end-of-turn placement is retained; no ordinary fire phase is rerun.
- if(s.operations&&(s.scenario?.hyperspaceRapids?.length||(s.scenario?.terrainHazards??[]).some(h=>h.type==='gravity'))){if(!resolveRapidsAtTurnEnd(s,'post-turn')||!resolveGravityAtTurnEnd(s,die,'post-turn'))return;if(checkVictory(s,die))return;}
+ if(s.operations&&(s.scenario?.hyperspaceRapids?.length||(s.scenario?.terrainHazards??[]).some(h=>h.type==='gravity'))){if(!resolveRapidsAtTurnEnd(s,'post-turn')||!resolveGravityAtTurnEnd(s,die,'post-turn'))return;}
+ if(s.operations)finishVortexTransits(s);
  if(s.operations)reconcileBattleCargo(s);
  if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured'))){x.status='destroyed';x.damage=shuttleBoxes(x);record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}
  if(!s.operations){completeTurn(s,die);return;}
- for(const p of s.jumpPoints){
-  if(p.status==='forming'){p.status='open';record(s,'jump_point_activated',{pointId:p.id,shipId:p.shipId,activeTurn:p.activeTurn});}
-  else if(p.status==='open'){const ship=s.ships.find(x=>x.id===p.shipId),e=effectiveCondition(trial(ship),s.turn);if(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||hullProfile(trial(ship).libraryId).scs.systems.some(x=>x.kind==='jump-engine'&&e.destroyedSystems.includes(x.id))||s.turn>=p.activeTurn+3)closePoint(s,p);}
- }
+ settleJumpClosure(s);
+ if(checkVictory(s,die))return;
  next(s,'vortex_closure');
  if(s.dimensionalBoard===true)s.dimensionalClosureReady=true;
 }
@@ -287,6 +286,7 @@ function completeTurn(s,die=rollDie){
  if(repairActors(s).length){if(s.phase!=='adjust'){s.combatStarted=false;next(s,'adjust');}return;}
  // Legacy saves already beyond closure may still need their original drift.
  if(!resolveRapidsAtTurnEnd(s,'complete-turn')||!resolveGravityAtTurnEnd(s,die,'complete-turn'))return;
+ if(s.operations)finishVortexTransits(s);
  for(const ship of s.ships.filter(x=>live(x,s.turn))){const t=trial(ship);const result=finishShipMissileTransfers(hullProfile(t.libraryId),t,s.turn,effectiveCondition(t,s.turn).destroyedSystems);ship.private_state.trial=result.trial;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
  s.shadowFighterDischargePreparedTurn=s.turn;

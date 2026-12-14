@@ -1,4 +1,4 @@
-import {entryOptions,enterJump,noteEntry} from './jump-operations.mjs';
+import {entryOptions,enterJump,noteEntry,checkPointRange} from './jump-operations.mjs';
 import {hexDistance} from './phases.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -14,6 +14,7 @@ export function forcedStep(s,u,from){
  // A relocation or throw that skips hexes is not proof of crossing a particular side.
  if(hexDistance(from,u)===1)noteEntry(s,u,from);
  else if(from.q!==u.q||from.r!==u.r)clearForcedApproach(s,u);
+ if(u.private_state?.trial)checkPointRange(s,u);
 }
 export function offerForcedJump(s,u,from,{source,continuation,remaining=0}){
  if(!s.operations||!forcedUnitAvailable(s,u)||hexDistance(from,u)!==1)return false;
