@@ -1,9 +1,9 @@
-import {isGlobalBlackHole,isGeneratedBlackHoleId,makeBlackHoleField,validateBlackHoleField,BLACK_HOLE_MAP} from './black-hole-battlefield.mjs';
+import {isGeneratedBlackHoleId,makeBlackHoleField,validateBlackHoleField,blackHoleField,blackHoleMapForField,isBlackHoleMap} from './black-hole-battlefield.mjs';
 import {MAP_PRESETS,boardHexes,boardContains,boardHexAt} from './battle-setup.mjs';
 import {validateTerrainHazards} from './terrain-hazards.mjs';
 import {canonicalPlanetFootprint,isBlackHole,BLACK_HOLE_MODEL,sameFootprint,DEFAULT_PLANET_MODEL,planetaryEdgeHexes,TERRAIN_DISPLAY_COLOURS,hasContinentalDistance,isPlanetAtmosphere,withPlanetAtmospheres,continentalAtmosphere} from './terrain-models.mjs';
 export {planetaryEdgeHexes};
-export const BATTLEFIELD_TYPES=Object.freeze({'normal-space':'Normal Space',hyperspace:'Hyperspace',nebula:'Nebula','electromagnetic-storm':'Electromagnetic Storm','black-hole':'Black Hole'});
+export const BATTLEFIELD_TYPES=Object.freeze({'normal-space':'Normal Space',hyperspace:'Hyperspace',nebula:'Nebula','electromagnetic-storm':'Electromagnetic Storm','black-hole':'Black Hole','black-hole-close':'Black Hole – Close Proximity'});
 export const TERRAIN_LABELS=Object.freeze({debris:'Debris Field',planet:'Planet',moon:'Moon / Planetoid',atmosphere:'Atmosphere',gravity:'Gravity Well',asteroid:'Asteroid Field',dust:'Dust Cloud',nebula:'Nebula (Local Visual Zone)','meteor-swarm':'Meteor Swarm','electromagnetic-storm':'Electromagnetic Storm (Local Zone)','dark-matter-cloud':'Dark Matter Cloud'});
 export const TERRAIN_COLOURS=TERRAIN_DISPLAY_COLOURS;
 const prefix='battlefield-storm:';
@@ -11,7 +11,7 @@ export const isGlobalStorm=h=>h?.type==='electromagnetic-storm'&&typeof h.id==='
 export const isGeneratedTerrain=h=>typeof h?.id==='string'&&(h.id.startsWith(prefix)||isGeneratedBlackHoleId(h)||isPlanetAtmosphere(h));
 export function battlefieldType(game){
  if(game?.map_environment==='hyperspace')return 'hyperspace';
- if(game?.terrain_hazards?.some(isGlobalBlackHole))return BLACK_HOLE_MAP;
+ const hole=blackHoleField(game?.terrain_hazards);if(hole)return blackHoleMapForField(hole);
  if(game?.terrain_type==='nebula')return 'nebula';
  if(game?.terrain_hazards?.some(isGlobalStorm))return 'electromagnetic-storm';
  return 'normal-space';
@@ -20,7 +20,7 @@ export function battlefieldSettings(type,mapPreset,localHazards=[],{blackHoleStr
  if(!Object.hasOwn(BATTLEFIELD_TYPES,type)||!Object.hasOwn(MAP_PRESETS,mapPreset))throw RangeError('Invalid battlefield type or map');
  if(!Array.isArray(localHazards)||localHazards.some(h=>isGeneratedTerrain(h)))throw RangeError('Board-wide terrain IDs are reserved');
  const map=MAP_PRESETS[mapPreset],hazards=withPlanetAtmospheres(map,localHazards.map(h=>h?.type==='planet'?{...h,hexes:canonicalPlanetFootprint(map,h)}:h));
- if(type===BLACK_HOLE_MAP)hazards.push(makeBlackHoleField(map,blackHoleStrength));
+ if(isBlackHoleMap(type))hazards.push(makeBlackHoleField(map,blackHoleStrength,type));
  if(type==='electromagnetic-storm'){
   if(hazards.some(h=>h.type==='electromagnetic-storm'))throw RangeError('Remove local storm zones before choosing a board-wide electromagnetic storm');
   const cells=[...boardHexes(map)];

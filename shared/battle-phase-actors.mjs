@@ -1,3 +1,4 @@
+import {capturedPilotOwners} from './captured-pilot-battle.mjs';
 import {shadowTelepathActors} from './shadow-special-battle.mjs';
 import {shadowFighterDischargeActors} from './shadow-fighter-bomb-battle.mjs';
 import {enormousEWActors} from './enormous-ew.mjs';
@@ -27,7 +28,7 @@ export const PHASE_ACTORS=Object.freeze({
  ballistic_launch:(s,{attackShips})=>ballisticLaunchActors(s,attackShips(s)),
  close_combat_ew:(s,{ccewEligible})=>distinct(ccewEligible(s).filter(x=>!Object.hasOwn(s.closeCombatEW,x.id)).map(x=>x.owner_id)),
  combat_pivot:s=>distinct([...smallOwners(s),...(s.osatPivotOwners??[])]).filter(id=>!s.locks[id]),
- fighter_orders:s=>smallOwners(s).filter(id=>!Object.hasOwn(s.fighterOrders||{},id)),
+ fighter_orders:s=>distinct([...smallOwners(s),...capturedPilotOwners(s)]).filter(id=>!Object.hasOwn(s.fighterOrders||{},id)),
  fighter_attack_result:s=>[s.fighterResultQueue?.[0]?.actorId].filter(Boolean),
  fighter_ship_damage:s=>[s.fighterShipPending.actorId],
  fighter_aspect:s=>[s.fighterAspects.find(x=>!x.direction)?.actorId].filter(Boolean),

@@ -17,15 +17,60 @@ try{
  const data=()=>page.locator('.map3d-viewport').evaluate(el=>({...el.dataset}));
  const ready=assetUrl=>page.waitForFunction(url=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainHighPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===url);},assetUrl,{timeout:120000});
  await page.goto(url);
+ const underlay=await page.evaluate(()=>window.checkBoardUnderlay());
+ assert.deepEqual(underlay.ordinary.rock,underlay.baseline.rock,'board must not tint ordinary rocks even behind the original plane');
+ assert.equal(underlay.baseline.particle[3],255,'actual particle shader must draw a solid point');
+ assert.deepEqual(underlay.ordinary.particle,underlay.baseline.particle,'board must not tint a particle');
+ assert.deepEqual(underlay.celestial.particle,underlay.celestialBaseline.particle,'board must not tint particles during planet composition');
+ assert.deepEqual(underlay.celestial.rock,underlay.celestialBaseline.rock,'board must not tint foreground rocks in planet pass');
+ assert.deepEqual(underlay.celestial.earth,underlay.celestialBaseline.earth,'board must not tint isolated celestial surface');
+ assert.ok(underlay.ordinary.board[3]>0&&underlay.ordinary.board[3]<255,'board visible where not covered');
+ assert.deepEqual(underlay.ordinary.outside,[0,0,0,0]);assert.equal(underlay.error,0);assert.equal(underlay.mask,1);
+ assert.equal((await data()).boardPlaneY,'-4');
  const isolation=await page.evaluate(()=>window.checkEarthPass());
  assert.deepEqual(isolation.processed.front,isolation.baseline.front,'foreground colour unchanged');
  assert.notDeepEqual(isolation.processed.back,isolation.baseline.back,'Earth occludes background');
  assert.deepEqual(isolation.processed.outside,[0,0,0,0],'transparent background retained');
  assert.deepEqual(isolation.restored,isolation.baseline,'ordinary render restored');assert.equal(isolation.error,0);assert.equal(isolation.mask,1);
  const pair=await page.evaluate(()=>window.checkTwoPlanetPass());
+ console.log('Planet profile isolation readback: '+JSON.stringify(pair));
+ await writeFile(dir+'/planet-profile-isolation.json',JSON.stringify(pair,null,2));
  assert.equal(pair.error,0);assert.equal(pair.mask,1);
- for(const sample of pair.samples){assert.deepEqual(sample.both.ice,sample.iceOnly,'Theia lighting and colour independent of Earth pass');assert.ok(Math.max(...sample.both.ice.slice(0,3))>40,'Theia visible even on reverse orbit');assert.equal(sample.both.ice[3],255);}
- assert.ok(Math.max(...pair.samples[0].both.earth.slice(0,3))>40,'Earth remains visible with both profiles');
+ assert.equal(pair.samples.length,4);
+ for(const sample of pair.samples){
+  assert.deepEqual(sample.both.ice,sample.iceOnly,'Theia lighting and colour independent of Earth pass: '+sample.view);
+  assert.ok(Math.max(...sample.both.ice.slice(0,3))>40,'Theia visible even on reverse orbit: '+sample.view);
+  assert.equal(sample.both.ice[3],255);
+  assert.deepEqual(sample.both.earth,sample.earthOnly,'Earth lighting and colour independent of Theia pass: '+sample.view);
+  assert.equal(sample.both.earth[3],255,'Earth opaque on both day and night sides: '+sample.view);
+  assert.deepEqual(sample.earthAbsent,[0,0,0,0],'Earth absent when its pass is disabled: '+sample.view);
+ }
+ const day=pair.samples.find(x=>x.view==='day').both.earth,night=pair.samples.find(x=>x.view==='night').both.earth;
+ const luminance=([r,g,b])=>.2126*r+.7152*g+.0722*b;
+ assert.ok(Math.max(...day.slice(0,3))>40,'Earth remains visibly illuminated on the day side with both profiles');
+ assert.ok(luminance(day)>luminance(night),'Earth preserves day/night lighting contrast');
+ stage='battlefield-centred Earth key';
+ const key=await page.evaluate(()=>window.checkBattlefieldEarthLight());
+ await writeFile(dir+'/earth-battlefield-light.json',JSON.stringify(key,null,2));
+ assert.equal(key.error,0);assert.equal(key.mask,1);assert.equal(key.samples.length,8);
+ for(const edge of ['top','bottom','left','right']){
+  const day=key.samples.find(x=>x.edge===edge&&x.view==='day').pixel;
+  const night=key.samples.find(x=>x.edge===edge&&x.view==='night').pixel;
+  assert.equal(day[3],255);assert.equal(night[3],255);
+  assert.ok(Math.max(...day.slice(0,3))>40,'Earth inward face illuminated '+edge);
+  assert.ok(luminance(day)>luminance(night),'Earth retains dark outward face '+edge);
+ }
+ stage='controlled Earth calibration comparison';
+ const calibration=await page.evaluate(()=>window.compareEarthCalibration());
+ for(const sample of calibration){
+  assert.equal(sample.glError,0,sample.name);assert.equal(sample.texture.cloud.width,2048);
+  for(const view of ['reference','tactical']){
+   const v=sample[view];assert.ok(v.p90>v.p10&&v.mean>1,sample.name+' '+view+' visible globe');
+   await writeFile(dir+'/calibration-'+sample.name+'-'+view+'.png',Buffer.from(v.image.split(',')[1],'base64'));delete v.image;
+  }
+ }
+ assert.ok(calibration[2].tactical.mean>calibration[1].tactical.mean,'key and specular lift the corrected tactical view before post-processing');
+ await writeFile(dir+'/earth-calibration.json',JSON.stringify(calibration,null,2));
  const quality=page.getByRole('combobox',{name:'Asset Verification Tier'}),planet=page.getByRole('combobox',{name:'Planet',exact:true});
  assert.equal(await quality.inputValue(),'high');
  for(const model of Object.values(PLANET_MODELS)){
@@ -49,12 +94,35 @@ try{
   console.log('PASS '+model.id+' '+assetUrl+' animation cycle '+animation.periodSeconds+'s (source '+animation.sourceDurationSeconds+'s, scale '+animation.timeScale+')');
   await page.screenshot({path:dir+'/'+model.id+'.png',timeout:120000});
  }
+ stage='actual Earth on each battlefield edge';
+ await planet.selectOption('planet-continental');
+ const edgeSelect=page.getByRole('combobox',{name:'Planet Edge'}),initialEdge=await edgeSelect.inputValue();
+ await ready(planetModelChoices(PLANET_MODELS['planet-continental'],'high')[0].url);
+ const origin=JSON.parse((await data()).earthLightOrigin);
+ assert.equal(origin.length,3);assert.equal(origin[1],0);assert.ok(origin.every(Number.isFinite));
+ const edgeResults=[];
+ for(const edge of [...['top','bottom','left','right'].filter(x=>x!==initialEdge),initialEdge]){
+  const previous=JSON.parse((await data()).earthTextureDiagnostics)[0].worldCentre;
+  await edgeSelect.selectOption(edge);
+  await page.waitForFunction(previous=>{const d=document.querySelector('.map3d-viewport')?.dataset,e=JSON.parse(d?.earthTextureDiagnostics||'[]')[0];return d?.terrainModelsLoaded==='1'&&d.earthFinalRender==='true'&&e?.worldCentre&&JSON.stringify(e.worldCentre)!==JSON.stringify(previous);},previous,{timeout:120000});
+  const d=await data(),[earth]=JSON.parse(d.earthTextureDiagnostics);
+  assert.deepEqual(JSON.parse(d.earthLightOrigin),origin);assert.equal(d.terrainPlanetFallbacks,'0');
+  assert.ok(Math.hypot(earth.worldCentre[0]-origin[0],earth.worldCentre[2]-origin[2])>0);
+  edgeResults.push({edge,origin,centre:earth.worldCentre});
+  await page.screenshot({path:dir+'/earth-edge-'+edge+'.png',timeout:120000});
+ }
+ await writeFile(dir+'/earth-edge-placements.json',JSON.stringify(edgeResults,null,2));
  stage='8K split Earth';await planet.selectOption('planet-continental');await quality.selectOption('ultra');
  const surface='/models/terrain/high/earth_surface_8k.glb',atmosphere='/models/terrain/high/earth_atmosphere_8k.glb';
  await page.waitForFunction(({surface,atmosphere})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainUltraPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===surface&&a.layers?.includes(atmosphere));},{surface,atmosphere},{timeout:120000});
  assert.ok(requests.includes(surface)&&requests.includes(atmosphere));
+ for(const name of ['bump-8k.jpg','inner-alpha.png','outer-alpha.png'])assert.ok(requests.includes('/models/terrain/earth-materials/'+name),'Earth requests '+name);
  assert.equal((await data()).terrainPlanetFallbacks,'0');assert.equal((await data()).terrainModelsUnavailable,'0');
  assert.equal((await data()).earthFinalRender,'true');
+ const [earth8k]=JSON.parse((await data()).earthTextureDiagnostics);
+ assert.equal(earth8k.resolution,8);assert.equal(earth8k.cloud.width,8192);assert.equal(earth8k.cloud.height,4096);
+ assert.equal(earth8k.surface.width,8192);assert.ok(earth8k.cloud.anisotropy<=Math.max(1,earth8k.maxAnisotropy));
+ results.push({id:'earth-8k-decoded-textures',...earth8k});
  await page.screenshot({path:dir+'/earth-8k.png',timeout:120000});
  const [earthSpin]=JSON.parse((await data()).terrainPlanetAnimations);assert.equal(earthSpin.periodSeconds,3600);assert.ok(Math.abs(earthSpin.sourceDurationSeconds/earthSpin.timeScale-3600)<1e-6);
  results.push({id:'planet-continental',quality:'ultra',assetUrl:surface,atmosphereUrl:atmosphere,...earthSpin});
@@ -65,6 +133,12 @@ try{
    stage=id+' '+q;await quality.selectOption(q);const expected=planetModelChoices(PLANET_MODELS[id],q)[0];
    await page.waitForFunction(expected=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===expected);},expected.url,{timeout:120000});
    const state=await data();assert.equal(state.terrainPlanetFallbacks,'0');assert.equal(state.earthFinalRender,String(id==='planet-continental'));assert.equal(state.theiaFinalRender,String(id==='planet-frozen'));assert.ok(requests.includes(expected.url));
+   if(id==='planet-continental'){
+    assert.ok(requests.includes('/models/terrain/earth-materials/bump-'+expected.resolution+'k.jpg'),'Earth tier requests its bump texture');
+    const [d]=JSON.parse(state.earthTextureDiagnostics);assert.equal(d.resolution,expected.resolution);
+    assert.equal(d.cloud.width,expected.resolution*1024);assert.equal(d.cloud.height,expected.resolution*512);
+    assert.equal(d.surface.width,expected.resolution*1024);results.push({id:'earth-decoded-textures',...d});
+   }
    await page.screenshot({path:dir+'/'+id+'-'+q+'.png',timeout:120000});
   }
  }
@@ -109,6 +183,16 @@ try{
  await page.screenshot({path:dir+'/black-hole-gravity.png',timeout:120000});
  await page.getByRole('checkbox',{name:'Show Gravity Flow'}).uncheck();assert.equal((await data()).terrainGravityVisible,'false');
  await page.getByRole('checkbox',{name:'Show Gravity Flow'}).check();
+ stage='celestial clock in performance mode';
+ const celestial=page.getByRole('combobox',{name:'Celestial Graphics'});
+ const phase=async()=>JSON.parse((await data()).terrainCelestialPhases||'[]')[0];
+ const before=await phase();assert.equal(before.periodSeconds,3600);
+ await celestial.selectOption('performance');
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.tacticalGraphics==='performance'&&d.terrainBlackHolesLoaded==='1'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ const after=await phase();assert.equal(after.periodSeconds,3600);assert.ok((after.phase-before.phase+1)%1<.05,'black hole phase survives graphics remount');
+ await planet.selectOption('planet-continental');await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainStandardPlanetsLoaded==='1'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ assert.equal((await phase()).periodSeconds,3600);
+ await celestial.selectOption('legacy');await planet.selectOption('stellar-black-hole');
  stage='cleanup';await page.getByRole('button',{name:'Remove Planet'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
  assert.equal((await data()).terrainAnimatedPlanets,'0');
@@ -144,16 +228,16 @@ try{
  await page.getByRole('button',{name:'Hide Black Hole Map'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainBlackHoles==='0'&&document.querySelector('.map3d-viewport')?.dataset.terrainGravityHexes==='0'&&window.modelCacheStats().entries===0);
  stage='meteor swarm';await page.getByRole('button',{name:'Show Meteor Swarm'}).click();
- await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainMeteorLoaded==='1'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
- const meteor=await data();assert.equal(meteor.terrainMeteorHexes,'5');assert.equal(meteor.terrainMeteorClusters,'2');assert.equal(meteor.terrainMeteorRocks,'180');assert.equal(meteor.terrainMeteorDetailed,'120');assert.equal(meteor.terrainMeteorProxy,'60');assert.equal(meteor.terrainAnimatedPlanets,'0');
- assert.ok(requests.includes('/models/terrain/asteroid-rocks.glb.gz'));await page.screenshot({path:dir+'/meteor-swarm.png',timeout:120000});
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainMeteorRenderer==='particles'&&Number(d.terrainMeteorParticles)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ const meteor=await data();assert.equal(meteor.terrainMeteorHexes,'5');assert.equal(meteor.terrainMeteorClusters,'2');assert.equal(meteor.terrainMeteorRocks,'180');assert.equal(meteor.terrainMeteorParticles,'180');assert.equal(meteor.terrainMeteorDetailed,'0');assert.equal(meteor.terrainMeteorOriginalDetailed,'0');assert.equal(meteor.terrainMeteorSharedTextured,'0');assert.deepEqual(JSON.parse(meteor.terrainMeteorSourceScenes),[]);assert.equal(meteor.terrainMeteorBatches,'1');assert.equal(meteor.terrainMeteorProxy,'0');assert.equal(meteor.terrainAnimatedPlanets,'0');
+ assert.ok(!requests.includes('/models/terrain/meteor-rock.glb'),'Live meteors must not download a mesh');await page.screenshot({path:dir+'/meteor-swarm.png',timeout:120000});
  await page.getByRole('button',{name:'Remove Meteor Swarm'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainMeteorRocks==='0'&&window.modelCacheStats().entries===0);
  stage='independent nebula';await page.getByRole('button',{name:'Show Independent Nebula'}).click();
  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainNebulaHexes==='3'&&d.terrainStormHexes==='0'&&d.terrainMeteorRocks==='0'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
  await page.screenshot({path:dir+'/independent-nebula.png',timeout:120000});
  await page.getByRole('button',{name:'Show Meteor Swarm'}).click();
- await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainMeteorLoaded==='1'&&d.terrainNebulaHexes==='3';},null,{timeout:120000});
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainMeteorRenderer==='particles'&&Number(d.terrainMeteorParticles)>0&&d.terrainNebulaHexes==='3';},null,{timeout:120000});
  await page.getByRole('button',{name:'Remove Meteor Swarm'}).click();
  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainMeteorRocks==='0'&&d.terrainNebulaHexes==='3';});
  await page.getByRole('button',{name:'Remove Independent Nebula'}).click();
@@ -169,9 +253,66 @@ try{
  assert.deepEqual(radii[0],radii[1]);assert.deepEqual(radii[1],radii[2]);
  await page.getByLabel('Continental Distance Test').selectOption('');
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
+ stage='textured asteroid fields';
+ for(const [button,hexes,count] of [['Add Asteroid Field',12,384],['Expand Asteroid Field',64,768]]){
+  await page.getByRole('button',{name:button}).click();
+  await page.waitForFunction(({hexes,count})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return Number(d?.terrainTexturedAsteroidHexes)===hexes&&Number(d?.terrainAsteroidInstances)===count;},{hexes,count},{timeout:120000});
+  const d=await data();assert.equal(d.terrainModelsUnavailable,'0');if(hexes===12)assert.equal(d.terrainAsteroidBatches,'1');else assert.ok(Number(d.terrainAsteroidBatches)>1,'large field split into spatial GPU batches');
+  assert.ok(requests.includes('/models/terrain/asteroid-rocks.glb.gz'));
+  await page.screenshot({path:dir+'/asteroids-'+hexes+'.png',timeout:120000});
+ }
+ await page.getByRole('button',{name:'Remove Asteroid Field'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainTexturedAsteroidHexes==='0'&&window.modelCacheStats().entries===0);
+ stage='individual asteroid instancing';
+ await page.getByRole('button',{name:'Add Individual Asteroids'}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainIndividualAsteroidCount==='3'&&d.terrainIndividualAsteroidsLoaded==='3'&&Number(d.terrainIndividualAsteroidBatches)>0;},null,{timeout:120000});
+ assert.equal((await data()).terrainModelsUnavailable,'0');assert.ok(requests.includes('/models/terrain/asteroid-rocks.glb.gz'));
+ await page.screenshot({path:dir+'/individual-asteroids.png',timeout:120000});
+ await page.getByRole('button',{name:'Remove Individual Asteroids'}).click();
+ await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainIndividualAsteroidCount==='0'&&window.modelCacheStats().entries===0);
  await page.getByRole('button',{name:'Close Map'}).click();
  await page.waitForFunction(()=>!document.querySelector('.map3d-viewport'));
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
+ await page.waitForFunction(()=>window.earthTextureCacheSize()===0,null,{timeout:120000});
+ stage='split 8K atmosphere radiance isolation';
+ const atmospheric=await page.evaluate(()=>window.compareEarthAtmosphere8k());
+ for(const sample of atmospheric.samples){
+  await writeFile(dir+'/atmosphere-'+sample.variant+'-'+sample.name+'-'+sample.view+'.png',Buffer.from(sample.image.split(',')[1],'base64'));delete sample.image;
+ }
+ await writeFile(dir+'/earth-atmosphere-radiance.json',JSON.stringify(atmospheric,null,2));
+ console.log('Earth atmosphere metrics: '+JSON.stringify(atmospheric));
+ assert.equal(atmospheric.samples.length,36);
+ assert.equal(atmospheric.diagnostic.cloud.width,8192);
+ assert.equal(atmospheric.diagnostic.outer.channel,0);assert.equal(atmospheric.diagnostic.inner.channel,0);
+ assert.equal(atmospheric.diagnostic.outer.uvLevels,20);assert.equal(atmospheric.diagnostic.inner.uvLevels,5);
+ const find=(variant,name,view)=>atmospheric.samples.find(s=>s.variant===variant&&s.name===name&&s.view===view);
+ for(const sample of atmospheric.samples)assert.equal(sample.error,0,sample.variant+' '+sample.name+' '+sample.view);
+ for(const view of ['reference','tactical']){
+  for(const name of ['surface','surface-clouds']){
+   assert.deepEqual(find('stage4b',name,view).regions,find('stage4',name,view).regions,'atmosphere-only change preserves '+name+' '+view);
+  }
+  const old=find('stage4','all-no-post',view),now=find('stage4b','all-no-post',view);
+  assert.ok(now.regions.disc.mean>old.regions.disc.mean,'atmosphere lifts disc before post-processing '+view);
+  assert.equal(now.regions.outside.mean,0,'no radiance beyond atmosphere '+view);
+  const colour=find('stage4c','all-no-post',view),baseline=find('stage4b','surface-clouds',view);
+  for(const name of ['surface','surface-clouds']){
+   assert.deepEqual(find('stage4c',name,view).regions,find('stage4b',name,view).regions,'Stage 4C preserves '+name+' '+view);
+  }
+  const excess=rgb=>rgb[2]-rgb[0];
+  assert.ok(excess(colour.regions.disc.rgb)<excess(now.regions.disc.rgb),'Stage 4C reduces disc blue excess '+view);
+  assert.ok(colour.regions.disc.mean>=.9*now.regions.disc.mean,'Stage 4C retains at least 90% of disc luminance '+view);
+  // Isolate the atmosphere by subtracting the unchanged surface/clouds
+  // baseline. Compare chromaticity rather than raw blue-red magnitude:
+  // limb and disc cover different areas and have different brightness.
+  const atmosphericRGB=region=>colour.regions[region].rgb.map((v,i)=>v-baseline.regions[region].rgb[i]);
+  const discRGB=atmosphericRGB('disc'),limbRGB=atmosphericRGB('limb');
+  const chroma=rgb=>excess(rgb)/Math.max(1e-8,rgb.reduce((a,b)=>a+b,0));
+  assert.ok(limbRGB[2]>limbRGB[0],'limb retains blue atmospheric contribution '+view);
+  assert.ok(chroma(limbRGB)>chroma(discRGB),'atmospheric limb is bluer than disc '+view);
+  assert.equal(colour.regions.outside.mean,0,'Stage 4C no radiance outside atmosphere '+view);
+ }
+ assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
+ assert.equal(await page.evaluate(()=>window.earthTextureCacheSize()),0);
  assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors.filter(x=>/Shader Error|VALIDATE_STATUS|FRAMEBUFFER_INCOMPLETE|GL_INVALID_OPERATION/i.test(x)),[]);
  await writeFile(dir+'/results.json',JSON.stringify({results,isolation,pair,tacticalPreferenceTestedSeparately:true,fallback:true,cacheReleased:true},null,2));
  console.log('PASS all six high-resolution animated planets, all asset tiers, standard fallback, and cleanup');

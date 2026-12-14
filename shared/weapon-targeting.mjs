@@ -5,7 +5,7 @@ import {phaseDefenceModifier,phaseRestrictions} from './shadow-phasing.mjs';
 import {hasShadowLayout,hasIntegratedPilot} from './shadow-stage1.mjs';
 import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
-import {baseSystemInSection,isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster} from './starbase-rules.mjs';
+import {baseSystemInSection,isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster,lightningCalledAspects} from './starbase-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
@@ -139,6 +139,8 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
   const reversePrevious=previous?{shooter:previous.target,target:previous.shooter}:null;
   const exposed=s=>{
    if(!alive(s)||!ordinaryCalledSystemEligible(h,s))return false;
+   const lightning=lightningCalledAspects(h,s);
+   if(lightning)return lightning.some(sec=>facing.includes(sec));
    if(s.kind==='aegis-sensor-pod')return facing.includes(s.section);
    if(s.kind==='weapon'&&(s.section==='primary'||isLightCombatVessel(h))){
     const mount=h.weaponMounts?.find(m=>m.id===s.id||(s.mountNumber!=null&&m.mountNumber===s.mountNumber));
@@ -159,7 +161,10 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
 export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,sameHexPrevious=null,allowDestroyed=false}){
  if(!calledShot||typeof calledShot!=='object'||Array.isArray(calledShot)||Object.keys(calledShot).some(k=>!['section','systemId'].includes(k))||typeof calledShot.section!=='string'||!(calledShot.systemId==null||typeof calledShot.systemId==='string'))throw new RangeError('Invalid base called shot');
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
- const candidate=allowDestroyed?{...target,private_state:undefined,public_state:{...target.public_state,damage:undefined}}:target;
+ // Remove only damage when replaying a committed shot; retain private rolled
+ // geometry, library identity and movement state for the same aspect test.
+ const trial=target.private_state?.trial;
+ const candidate=allowDestroyed?{...target,public_state:{...target.public_state,damage:undefined},...(trial?{private_state:{...target.private_state,trial:{...trial,condition:{...trial.condition,damage:undefined}}}}:{})}:target;
  const options=baseCalledShotOptions({shooter,target:candidate,weapon,mode,sameHexPrevious});
  const result=options.find(o=>o.section===calledShot.section&&o.systemId===(calledShot.systemId??null));
  if(!result)throw new RangeError('Called shot requires a facing reviewed section, eligible system and standard damage weapon');

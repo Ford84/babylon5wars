@@ -1,6 +1,6 @@
 import {setupBattleMinefield} from './battle-minefield.mjs';
 import {validateNpcScenario} from './battle-ai-scenario.mjs';
-import {blackHoleField,BLACK_HOLE_MAP} from './black-hole-battlefield.mjs';
+import {blackHoleField,isBlackHoleMap,blackHoleMapForField} from './black-hole-battlefield.mjs';
 import {validateTelepathyScenario,telepathyContext,initialiseShadowTelepaths} from './shadow-special-battle.mjs';
 import {autonomousContext,validateAutonomousScenario,autonomousScenarioOwners} from './shadow-autonomous-scenario.mjs';
 import {stageAutonomousShadowFlights} from './shadow-special-battle.mjs';
@@ -46,11 +46,11 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
  if(scenario?.minefield!==undefined||scenario?.minefieldResearch!==undefined)fail('Private minefield must be supplied through the server research input');
  if(!isMapEnvironment(mapEnvironment))fail('Invalid map environment');
  const mapArtwork=mapEnvironment;
- if(mapArtwork===BLACK_HOLE_MAP&&!blackHoleField(scenario.terrainHazards))scenario={...scenario,terrainHazards:battlefieldSettings(BLACK_HOLE_MAP,mapPreset,scenario.terrainHazards??[]).terrainHazards};
+ if(isBlackHoleMap(mapArtwork)&&!blackHoleField(scenario.terrainHazards))scenario={...scenario,terrainHazards:battlefieldSettings(mapArtwork,mapPreset,scenario.terrainHazards??[]).terrainHazards};
  const hole=blackHoleField(scenario.terrainHazards);
- if(hole&&mapArtwork!==BLACK_HOLE_MAP)fail('Black hole gravity requires the Black Hole map');
+ if(hole&&mapArtwork!==blackHoleMapForField(hole))fail('Black hole gravity requires the Black Hole map');
  if(hole&&(scenario.terrainType??'clear-space')!=='clear-space')fail('Black hole battlefield requires normal-space terrain');
- if(hole&&rows.some(r=>r.q===hole.source.q&&r.r===hole.source.r))fail('Cannot deploy a ship in the black hole event horizon');
+ if(hole?.source&&rows.some(r=>r.q===hole.source.q&&r.r===hole.source.r))fail('Cannot deploy a ship in the black hole event horizon');
  mapEnvironment=mapEnvironment==='hyperspace'?'hyperspace':'normal-space';
  if(scenario?.firstOneRules?.simultaneousDimensions||scenario?.firstOneRules?.hyperspaceReserves||scenario?.firstOneRules?.crossDimensionalSensors||scenario?.firstOneRules?.dimensionalDisengagement||scenario?.firstOneRules?.concealJumpPointOrigins||scenario?.firstOneRules?.advancedDriveNoScatter)fail('Dimensional combat requires the separate research controller; single-map battle cannot enable these rules');
  const terrainType=scenario?.terrainType??(mapEnvironment==='hyperspace'?'hyperspace':'clear-space');

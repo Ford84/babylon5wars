@@ -1,0 +1,57 @@
+{
+  "source": "Earth (8K), ADITYA 3D, CC BY 4.0",
+  "orientation": "vertical flip to match exported glTF UV0",
+  "roughnessFormula": "1 - glossiness * 0.6050085778189486 (candidate)",
+  "textures": {
+    "bump-1k.jpg": {
+      "bytes": 48457,
+      "sha256": "0ec6de1b4d67f2fc6a3633041afcc31841680447e5b2a302646cb13e291d39d4",
+      "size": [
+        1024,
+        512
+      ]
+    },
+    "bump-2k.jpg": {
+      "bytes": 149536,
+      "sha256": "f76611b3689430b103feb043fe85f34975634969a1b52ebef4a10dbb0dc61792",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    "bump-4k.jpg": {
+      "bytes": 474823,
+      "sha256": "ec4fd976274d9eab63102ed2d8dad605e036c9c098d61b54202adae3b0547604",
+      "size": [
+        4096,
+        2048
+      ]
+    },
+    "bump-8k.jpg": {
+      "bytes": 762985,
+      "sha256": "3267896c4a14600b267ce46b13febb22d8f0c909a46a49655f64d3464935c912",
+      "size": [
+        5400,
+        2700
+      ]
+    },
+    "inner-alpha.png": {
+      "bytes": 88,
+      "sha256": "a7227203647e327a379c5a5e515fa8913044c49fdf124e5d5d835b9fd759ecec",
+      "size": [
+        4,
+        5
+      ]
+    },
+    "outer-alpha.png": {
+      "bytes": 99,
+      "sha256": "8279608afbdce25810827ca10dab46fa8b9759801c7d63bab563ab806422f185",
+      "size": [
+        4,
+        16
+      ]
+    }
+  },
+  "cloud": "Use existing GLB baseColor alpha and separate captured opacity offset; 8K source match verified.",
+  "roughness": "Reuse GLB green channel, apply glossiness factor in shader; 8K source match verified."
+}

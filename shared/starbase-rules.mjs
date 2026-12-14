@@ -192,13 +192,24 @@ export function baseSensorStrength(hull,trial,destroyed=[],deactivated=[]){retur
 // systems, primary weapons bearing on the attacker, or side thrusters on
 // HCV/medium hulls. LCVs allow only weapons. Shadow systems are prohibited.
 // Geometry is checked at declaration; this predicate also protects replay.
+// Compendium printed p89: Lightning Cannons may be called from forward or
+// the mounting side. Require a physical, source-reviewed Cannon track and
+// explicit dual attachment; do not infer exposure from its firing arc.
+export function lightningCalledAspects(h,s){
+ if(h?.faction!=='Vorlon Empire'||s?.kind!=='weapon')return null;
+ const m=h.weaponMounts?.find(m=>m.id===s.id);
+ if(m?.weaponId!=='lightning-cannon'||m.arc?.verified!==true||m.section!==s.section||s.section!=='forward')return null;
+ const a=m.attachedSections;
+ if(!Array.isArray(a)||a.length!==2||!a.includes('forward')||!(a.includes('port')||a.includes('starboard')))return null;
+ return [...a];
+}
 export function ordinaryCalledSystemEligible(h,s){
  if(!h||!s||s.kind==='structure'||isStarbase(h))return false;
  if(planetCrackerSystem(h,s.id))return false; // Compendium printed p89: no called shots at the beam.
  if(/^shadow(?:s)?-/i.test(h.id??'')||/shadow/i.test(h.faction??''))return false;
  // Preserve existing special Aegis exception. Nonstandard First One hulls
  // are left to their own reviewed rules instead of inferring exposed systems.
- if(s.kind==='aegis-sensor-pod')return true;
+ if(s.kind==='aegis-sensor-pod'||lightningCalledAspects(h,s))return true;
  if(h.firstOne?.technology||h.firstOneTechnology||h.powerModel==='capacitor')return false;
  const lcv=['light_combat','light-combat-vessel','light_combat_vessel','lcv'].includes(h.class);
  if(lcv)return s.kind==='weapon';
@@ -215,9 +226,13 @@ export function ordinaryCalledSideThruster(s){
 // A primary weapon is an exception to the facing-side requirement, not a
 // licence to target internal primary equipment after that weapon is lost.
 export function baseCalledSystemLocation(hull,damage,calledShot){
- if(!hull||!calledShot?.systemId||damage.sectionsLost?.includes(calledShot.section))return null;
+ if(!hull||!calledShot?.systemId)return null;
  const s=systems(hull).find(x=>x.id===calledShot.systemId&&baseSystemInSection(hull,x,calledShot.section));
  if(!s||s.kind==='structure'||(!isStarbase(hull)&&!ordinaryCalledSystemEligible(hull,s))||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
+ // The declaration uses the real SCS track section even for a side attack.
+ // A lost forward block alone does not destroy a dual-attached Cannon.
+ const lightning=lightningCalledAspects(hull,s);
+ if(lightning?lightning.every(sec=>damage.sectionsLost?.includes(sec)):damage.sectionsLost?.includes(calledShot.section))return null;
  return {section:calledShot.section,token:s.id,systemId:s.id,candidates:[s.id],requiresChoice:false};
 }
 
