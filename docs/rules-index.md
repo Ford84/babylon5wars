@@ -557,3 +557,5 @@ Stage 4A individual fighter tractor route: Compendium p92 / PDF p93; exact survi
 - Stage 4B mixed mine combat research: Kitchen Sink §§9.9.3–9.9.8, printed pp173–176; explicit server-only mixed field, independent movement/ballistic/conventional tiers. See `docs/stage4b-centauri-specialist.md` and `tests/dew-mine-ship-combat.test.mjs`.
 
 - Stage 4B specialist shuttle lifecycle: Kitchen Sink §§9.6.3, 9.9.5–9.9.7 (pp164–165, 174–175); printed offensive allowance, spend for detection rather than combat, specialist source complement protection, real ordinary hangar transactions. See `docs/stage4b-centauri-specialist.md`, `tests/battle-minefield.test.mjs`.
+
+- Stage 4B.4 Mass Driver: Compendium printed p90/PDF p91; Kitchen Sink §8.7.1 pp116–117; Tavor v3 2E/WCR SCS p1. Executable card, stationary target gate, non-degrading interception, guided/automatic structure-only damage without location roll or overkill. Both Tavor physical arcs remain unknown and unregistered. See `docs/stage4b-centauri-specialist.md`, `tests/mass-driver-combat.test.mjs`.
