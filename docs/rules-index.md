@@ -557,3 +557,5 @@ Stage 4A individual fighter tractor route: Compendium p92 / PDF p93; exact survi
 - Stage 4B mixed mine combat research: Kitchen Sink §§9.9.3–9.9.8, printed pp173–176; explicit server-only mixed field, independent movement/ballistic/conventional tiers. See `docs/stage4b-centauri-specialist.md` and `tests/dew-mine-ship-combat.test.mjs`.
 
 - Stage 4B specialist shuttle lifecycle: Kitchen Sink §§9.6.3, 9.9.5–9.9.7 (pp164–165, 174–175); printed offensive allowance, spend for detection rather than combat, specialist source complement protection, real ordinary hangar transactions. See `docs/stage4b-centauri-specialist.md`, `tests/battle-minefield.test.mjs`.
+
+- Stage 4B.3 conventional small-craft fire at stationary mines: Kitchen Sink §§9.9.5–9.9.6 pp174–175. See `shared/battle-small-craft-mine-fire.mjs`, `tests/battle-small-craft-mine-fire.test.mjs`. Shared weapon reservations, no specific fighter lock-on, doubled range penalty, local surplus and per-gun mine armour.

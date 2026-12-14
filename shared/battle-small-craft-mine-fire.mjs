@@ -49,6 +49,8 @@ function inspect(s,u,o){
 }
 export function validateSmallCraftMineOrders(s,owner,orders=[],ordinary=[],flyerOrders=[]){
  need(Array.isArray(orders)&&orders.length<=100,'Invalid small craft mine orders');
+ if(!orders.length)return [];
+ need(Array.isArray(ordinary)&&Array.isArray(flyerOrders),'Invalid small craft orders');
  const used=new Set();
  for(const o of ordinary){const f=s.fighterFlights?.find(x=>x.id===o.attackerId);if(f)for(const k of fighterOrderKeys(f,fighterFlightData(f.flightType),o.weaponId??'primary'))used.add(k);}
  for(const o of flyerOrders)used.add(flyerKey(o.attackerId,o.gun));
@@ -95,7 +97,7 @@ export function resolveSmallCraftMineFire(s,die){
    hits=roll<=d.toHit?1:0;
    const dice=hits?Array.from({length:d.w.linked?d.w.guns:1},()=>scopedDice(die,{...ctx,label:'Small Craft Mine Damage',formula:d.w.damage})(d.w.damageDiceSides??6)):[];
    const result=resolveFlyerShot({...d.adapted,weaponHistory:u.weaponHistory},{...d.preview,threshold:d.toHit},roll,d.w.linked?dice:dice[0]);
-   volleys=hits?[result.volleys]:[];u.weaponHistory=result.craft.weaponHistory;
+   volleys=hits?[result.result.volleys??[result.result.damage]]:[];u.weaponHistory=result.craft.weaponHistory;
   }
   for(const volley of volleys)for(const damage of volley)Object.assign(d.m,mineDamage(d.m,damage));
   s.journal.push({turn:s.turn,phase:s.phase,type:'small_craft_mine_fire',attackerId:u.id,mineId:d.m.id,weaponId:o.weaponId??o.gun,roll,toHit:d.toHit,hits,volleys,destroyed:d.m.destroyed,visibleTo:[u.owner_id,d.m.side]});
