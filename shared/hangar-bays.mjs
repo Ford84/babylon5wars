@@ -66,6 +66,8 @@ export function bayAcceptsFighter(h,b,f){
  return true;
 }
 function permitted(h,b,c,k){
+ // Ordinary captured fighters are prisoners, not an operational complement.
+ if(c.kind==='prisoner')return ['fighters','shuttles','assaultShuttles'].includes(k)&&!(b.externalShuttleTracks&&k==='shuttles');
  // A printed shuttle-only bay is not a fighter, assault, cargo or pod bay.
  if(b.shuttleOnly===true)return k==='shuttles'&&['shuttle','standardArmedShuttle'].includes(c.kind);
  if(c.kind==='standardArmedShuttle')return k==='shuttles';

@@ -1,4 +1,9 @@
 import {resistingPilotAdmission} from './captured-pilot-battle.mjs';
+import {tractorFighterTargets,detachTractorFighter,canReturnFighter,friendlyFighterReturn} from './fighter-tractor-capture.mjs';
+import {fighterOperationalStats} from './fighter-support.mjs';
+import {fighterFlightStatus} from './centauri-combat-data.mjs';
+import {hasIndependentBays,hangarBayStates,configuredCarrierHull} from './hangar-bays.mjs';
+import {armedShuttleProfile} from './combat-flyers.mjs';
 import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
@@ -19,7 +24,9 @@ const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const t=x=>x?.private_state?.trial;
 const hull=x=>hullProfile(t(x)?.libraryId);
 const ship=x=>!!t(x)&&!!hull(x);
-const find=(s,id)=>[...s.ships,...(s.shuttles??[])].find(x=>x.id===id);
+export const findTractorUnit=(s,id)=>[...s.ships,...(s.shuttles??[]),...(s.fighterFlights??[])].find(x=>x.id===id)??tractorFighterTargets(s).find(x=>x.id===id);
+const find=findTractorUnit;
+export const tractorConsentTargets=s=>[...s.ships,...(s.shuttles??[]).filter(x=>x.status==='deployed'),...tractorFighterTargets(s)];
 const log=(s,type,data)=>s.journal.push({turn:s.turn,phase:s.phase,type,...data});
 export const tractorTargetLink=(s,id)=>(s.tractorLinks??[]).find(l=>l.targetId===id);
 export const tractorSourceLinks=(s,id)=>(s.tractorLinks??[]).filter(l=>l.sourceId===id);
@@ -41,7 +48,7 @@ export function currentCraftTractorThrust(u,turn,willing=false){
  if(willing||u.disabled||u.launchedTurn===turn)return 0;
  const m=u.movement;
  check(m?.turn===turn&&Number.isSafeInteger(m.spent)&&m.spent>=0,'Missing verified current-turn craft thrust');
- check(m.spent<=(u.stats?.thrust??4),'Invalid craft thrust expenditure');
+ check(m.spent<=(u.tractorThrust??(u.kind==='fighter-flight'?fighterOperationalStats(u).freeThrust:u.stats?.thrust??armedShuttleProfile(u)?.thrust??4)),'Invalid craft thrust expenditure');
  return m.spent;
 }
 function model(u,turn,willing=false,forAttachment=false){
@@ -50,7 +57,7 @@ function model(u,turn,willing=false,forAttachment=false){
   return {...u,kind:'ship',class:isOrbitalSatellite(h)?'medium':className(h.class),rammingFactor:h.rammingFactor,motionFacing:m?.motionFacing??u.facing,rolled:!!m?.rolled,
    destroyed:e.shipDestroyed||u.withdrawn,reactorDestroyed:e.destroyedSystems.includes('reactor'),commandDestroyed:e.destroyedSystems.includes('command'),engineDestroyed:isOrbitalSatellite(h)||e.destroyedSystems.includes('engine'),allThrustersDestroyed:Object.keys(e.thrusterRatings).length>0&&Object.values(e.thrusterRatings).every(n=>n===0),reactorShutdown:e.powerOff,willing};
  }
- return {...u,kind:'shuttle',destroyed:u.status!=='deployed',disabled:u.disabled===true,currentThrust:forAttachment?currentCraftTractorThrust(u,turn,willing):0,willing};
+ return {...u,kind:u.kind==='fighter-flight'?'fighter':'shuttle',destroyed:u.status!=='deployed'||u.kind==='fighter-flight'&&!fighterFlightStatus(u).activeCount,disabled:u.disabled===true,currentThrust:forAttachment?currentCraftTractorThrust(u,turn,willing):0,willing};
 }
 function beams(u,turn){
  if(!ship(u))return [];
@@ -60,11 +67,11 @@ function beams(u,turn){
 function reservation(u,id,turn){return t(u)?.powerAllocation?.turn===turn?t(u)?.advancedSystems?.tractorReservations?.[id]??0:0;}
 function participants(s,a,b,consent=false){
  const source=model(a,s.turn),target=model(b,s.turn,consent,true);
- return {source,target,velocityDifference:target.kind==='shuttle'?tractorVelocityDifference(source,target):undefined};
+ return {source,target,velocityDifference:['shuttle','fighter'].includes(target.kind)?tractorVelocityDifference(source,target):undefined};
 }
 const cssVisibleParticipant=(s,u)=>s.cssInteractiveResearch!==2||!chameleonDisguised(t(u)?.chameleon);
 export function tractorOptions(s,playerId){
- const links=s.tractorLinks??[],targets=[...s.ships,...(s.shuttles??[]).filter(x=>x.status==='deployed'&&!x.podAttachment)];
+ const links=s.tractorLinks??[],targets=[...s.ships,...(s.shuttles??[]).filter(x=>x.status==='deployed'&&!x.podAttachment),...tractorFighterTargets(s)];
  const out=[];
  for(const a of s.ships.filter(x=>x.owner_id===playerId&&cssVisibleParticipant(s,x)&&!x.public_state?.grappling&&!x.private_state?.trial?.capturedWeaponsLocked)){
   for(const beam of beams(a,s.turn)){
@@ -111,6 +118,7 @@ export function commitTractorOrders(s,playerId,{attach=[],release=[],consent=[]}
 }
 function clearLink(s,l,reason){
  const a=find(s,l.sourceId),b=find(s,l.targetId);
+ if(b?.kind==='fighter-flight')delete b.tractorHeld;
  if(b&&isOrbitalSatellite(hull(b)))satelliteReleased(b,s.turn);
  if(t(a)&&l.kind==='tow')delete t(a).tractorTowTargetLibraryId;
  s.tractorLinks=(s.tractorLinks??[]).filter(x=>x!==l);
@@ -123,7 +131,7 @@ export function resolveTractorOrders(s){
  for(const o of all)for(const id of o.release){const l=s.tractorLinks.find(l=>tractorLinkKey(l)===id)??(tractorSourceLinks(s,id).length===1?tractorSourceLink(s,id):null);if(l)clearLink(s,l,'voluntary');}
  const consent=new Set(all.flatMap(o=>o.consent));
  for(const o of all)for(const a of o.attach){
-  const source=find(s,a.sourceId),target=find(s,a.targetId);
+  const source=find(s,a.sourceId);let target=find(s,a.targetId);
   try{
    const protectedTarget=source.owner_id!==target.owner_id&&!npcAttackAllowed(s,source.owner_id,target.owner_id);
    check(!protectedTarget||consent.has(target.id),'Non-hostile tow requires target owner consent');
@@ -138,7 +146,7 @@ export function resolveTractorOrders(s){
     t(source).tractorTowTargetLibraryId=t(target).libraryId;
     if(isOrbitalSatellite(hull(target)))t(target).osatTowed=true;
    }
-   link.willing=consent.has(target.id);if(link.kind==='capture'){target.speed=source.speed;target.motionFacing=p.source.motionFacing;target.movement={...target.movement,turn:s.turn,remaining:0,spent:0,started:true,extendedTurn:null};}s.tractorLinks.push(link);log(s,'tractor_attached',{...link});
+   link.willing=consent.has(target.id);if(link.kind==='capture'){if(target.tractorOriginalFlight)target=detachTractorFighter(s,target);target.speed=source.speed;target.motionFacing=p.source.motionFacing;target.movement={...target.movement,turn:s.turn,remaining:0,spent:0,started:true,extendedTurn:null};}s.tractorLinks.push(link);log(s,'tractor_attached',{...link});
   }catch(e){log(s,'tractor_failed',{...a,reason:e.message});}
  }
  s.tractorOrders={};
@@ -197,17 +205,23 @@ export function tractorCaptureOptions(s,carrier){
   const x=find(s,l.targetId);if(!x||x.status!=='deployed'||x.q!==carrier.q||x.r!==carrier.r)return [];
   // Fixed yachts can be voluntarily returned only to their original carrier.
   if(x.craftType==='centauri-armed-yacht'&&l.willing&&x.owner_id===carrier.owner_id&&x.originalCarrierId!==carrier.id)return [];
+  if(x.kind==='fighter-flight'&&friendlyFighterReturn(carrier,x,l)&&!canReturnFighter(configuredCarrierHull(hull(carrier),t(carrier).hangarConversions),x))return [];
   const admission=resistingPilotAdmission(s,carrier,x,l);
   if(!admission.allowed)return [];
-  return [{id:x.id,label:x.label,willing:l.willing,...(admission.pilot?{resistingPilot:true}:{})}];
+  return [{id:x.id,label:x.label,willing:l.willing,...(x.kind==='fighter-flight'?{fighter:true,friendlyReturn:friendlyFighterReturn(carrier,x,l)}:{}),...(admission.pilot?{resistingPilot:true,pilotBayIds:admission.bayIds}:{})}];
  });
 }
-export function boardTractorCraft(s,carrier,id){
+export function boardTractorCraft(s,carrier,id,bayId=null){
  const l=tractorSourceLinks(s,carrier.id).find(l=>l.targetId===id),x=find(s,id);
  check(l?.targetId===id&&tractorCaptureOptions(s,carrier).some(o=>o.id===id),'Illegal tractor recovery');
- const e=effectiveCondition(t(carrier),s.turn),slot='hangar:'+e.hangarCapacity;
- boardCapturedCraft({phase:'hangar-operations',turn:s.turn,link:l,source:carrier,target:{...x,disabled:!!x.disabled},openHangarSlots:[slot],hangarOperational:e.hangarCapacity>0&&!e.powerOff,slotId:slot});
- if(l.willing&&x.owner_id===carrier.owner_id)Object.assign(x,{status:'aboard',carrierId:carrier.id});
- else {const admission=resistingPilotAdmission(s,carrier,x,l);check(admission.allowed,'Unsupported resisting pilot capture');Object.assign(x,{status:'captured',capturedBy:carrier.id,capturedTurn:s.turn,...(admission.pilot?{resistingPilot:admission.pilot}:{})});}
+ const tr=t(carrier),h=configuredCarrierHull(hull(carrier),tr.hangarConversions),e=effectiveCondition(tr,s.turn),independent=hasIndependentBays(h);
+ const selected=independent?hangarBayStates(h,tr,{destroyedSystems:e.destroyedSystems,powerOff:e.powerOff}).find(b=>b.systemId===bayId&&b.available):null;
+ check(!independent||selected,'Choose an operational physical hangar bay');
+ const admission=resistingPilotAdmission(s,carrier,x,l,bayId);check(admission.allowed,'Unsupported resisting pilot capture');
+ const slot=admission.pilot?.slotId??(selected?.systemId??'hangar')+':'+id;
+ boardCapturedCraft({phase:'hangar-operations',turn:s.turn,link:l,source:carrier,target:{...x,disabled:!!x.disabled},openHangarSlots:[slot],hangarOperational:(independent?!!selected:e.hangarCapacity>0)&&!e.powerOff,slotId:slot});
+ if(l.willing&&x.owner_id===carrier.owner_id)Object.assign(x,{status:'aboard',carrierId:carrier.id,...(x.kind==='fighter-flight'?{recoveredTurn:s.turn,hangarInterruptedTurns:0,movement:null}:{})});
+ else Object.assign(x,{status:'captured',capturedBy:carrier.id,capturedTurn:s.turn,...(admission.pilot?{resistingPilot:admission.pilot}:{})});
+ if(selected)x.hangarBayId=selected.systemId;
  clearLink(s,l,'voluntary');log(s,'tractor_craft_boarded',{shipId:carrier.id,craftId:id,status:x.status});
 }
