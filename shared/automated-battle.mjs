@@ -265,7 +265,7 @@ function beginJump(s,die=rollDie){if(s.shadowTelepaths&&s.telepathyPhaseTurn!==s
 function postTurn(s,die){
  // Resolve the end-of-turn displacement before closing or activating vortices.
  // The original end-of-turn placement is retained; no ordinary fire phase is rerun.
- if(s.operations){if(!resolveRapidsAtTurnEnd(s,'post-turn')||!resolveGravityAtTurnEnd(s,die,'post-turn'))return;if(checkVictory(s,die))return;}
+ if(s.operations&&(s.scenario?.hyperspaceRapids?.length||(s.scenario?.terrainHazards??[]).some(h=>h.type==='gravity'))){if(!resolveRapidsAtTurnEnd(s,'post-turn')||!resolveGravityAtTurnEnd(s,die,'post-turn'))return;if(checkVictory(s,die))return;}
  if(s.operations)reconcileBattleCargo(s);
  if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured'))){x.status='destroyed';x.damage=shuttleBoxes(x);record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}

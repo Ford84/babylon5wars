@@ -1,4 +1,4 @@
-import {forcedUnit,forcedUnitAvailable,forcedStep,offerForcedJump} from './forced-jump-entry.mjs';
+import {forcedUnit,forcedUnitAvailable,forcedStep,clearForcedApproach,offerForcedJump} from './forced-jump-entry.mjs';
 import {directionalHyperspaceAction} from './battle-hyperspace-rapids.mjs';
 import {shuttleBoxes} from './flyer-shuttle.mjs';
 import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
@@ -119,7 +119,7 @@ export function resolveWhirlpoolDrift(s,stage,die){
   if(same(to,w.centre)){
    if(isShip)resolveWhirlpoolEntry(s,u,from,die);else resolveCraftWhirlpool(s,u,from,die);
    // The singularity may relocate or destroy a unit. It is not an ordinary crossing.
-   if(!same(u,to))forcedStep(s,u,to);
+   if(!same(u,to))clearForcedApproach(s,u);
    continue;
   }
   if(!boardContains(MAP_PRESETS[s.mapPreset],u)){if(isShip)u.withdrawn=true;else u.status='escaped';continue;}

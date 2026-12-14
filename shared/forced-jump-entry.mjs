@@ -8,11 +8,12 @@ export function forcedUnitAvailable(s,u){
  if(!u||u.withdrawn||u.escaped||u.terrainLanded)return false;
  return u.private_state?.trial?!effectiveCondition(u.private_state.trial,s.turn).shipDestroyed:activeSmallCraft(s).some(x=>x.id===u.id);
 }
+export function clearForcedApproach(s,u){if(s.lastHexEntry)delete s.lastHexEntry[u.id];if(s.lastJumpEntry)delete s.lastJumpEntry[u.id];}
 export function forcedStep(s,u,from){
  if(!s.operations)return;
  // A relocation or throw that skips hexes is not proof of crossing a particular side.
  if(hexDistance(from,u)===1)noteEntry(s,u,from);
- else if(from.q!==u.q||from.r!==u.r){s.lastHexEntry??={};s.lastJumpEntry??={};delete s.lastHexEntry[u.id];delete s.lastJumpEntry[u.id];}
+ else if(from.q!==u.q||from.r!==u.r)clearForcedApproach(s,u);
 }
 export function offerForcedJump(s,u,from,{source,continuation,remaining=0}){
  if(!s.operations||!forcedUnitAvailable(s,u)||hexDistance(from,u)!==1)return false;

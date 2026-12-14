@@ -56,7 +56,7 @@ export function resolveGravityAtTurnEnd(s,die=()=>5,continuation='post-turn'){
  if(s.forcedJumpPending)return false;
  if(s.gravityResolvedTurn===s.turn)return true;
  const fields=(s.scenario?.terrainHazards??[]).filter(h=>h.type==='gravity'),map=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard;
- if(!fields.length){s.gravityResolvedTurn=s.turn;return true;}
+ if(!fields.length)return true;
  // Cursor is plain serialisable data. No unit is pulled twice on resume.
  const cursor=s.gravityPull?.turn===s.turn?s.gravityPull:(s.gravityPull={turn:s.turn,ids:[...s.ships.filter(x=>alive(x,s.turn)),...activeSmallCraft(s)].map(x=>x.id),unitIndex:0,fieldIndex:0,current:null});
  while(cursor.unitIndex<cursor.ids.length){
