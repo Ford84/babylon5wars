@@ -19,7 +19,7 @@ import {whirlpoolModelPlan} from '../shared/terrain-hyperspace-whirlpool.mjs';
 import {createHyperspaceWhirlpoolObject} from './hyperspace-whirlpool-object.js';
 import {acquireModelAsset} from './model-loaders.js';
 import {markPlanetRenderLayer} from './earth-render-profile.js';
-import {prepareEarthMaterials,describeEarthAtmosphere,EARTH_MATERIAL_CAPTURE,earthMaterialDiagnostics} from './earth-sketchfab-materials.js';
+import {prepareEarthMaterials,describeEarthAtmosphere,EARTH_MATERIAL_CAPTURE,earthMaterialDiagnostics,EARTH_4F_MATERIAL,applyEarth4FMaterials} from './earth-sketchfab-materials.js';
 import {terrainModelPlan,ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality,BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
@@ -200,7 +200,7 @@ export function createPlanetAnimation(source,content,periodSeconds){
  mixer.update(0);
  return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),seek:seconds=>mixer.setTime(seconds%periodSeconds),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
-export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,maxTextureSize=Infinity,maxAnisotropy=1,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),legacyMeteorVariants=false}){
+export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,earth4FSettings=null,maxTextureSize=Infinity,maxAnisotropy=1,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),legacyMeteorVariants=false}){
  const root=new THREE.Group();scene.add(root);
  let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true,whirlpoolObject=null,whirlpoolBoundariesVisible=true;
  const boundsByAnimation=new WeakMap(),activeAnimations=new Set();let view=null,refreshCelestialLOD=()=>{};
@@ -255,6 +255,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  function clear(){revision++;refreshCelestialLOD=()=>{};stopAnimations();gravityObject=null;whirlpoolObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
  function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);if(p.atmosphereRadius){const a=atmosphereFallback(p.atmosphereRadius);mesh.add(a.mesh);owned.push(...a.resources);}root.add(mesh);return mesh;}
  function lodQuality(p,selected,previous){
+  const tier=p.model.id==='planet-continental'?earth4FSettings?.()?.textureTier:0;
+  if(tier&&[1,2,4,8].includes(tier))return ({1:'standard',2:'high',4:'4k',8:'ultra'})[tier];
   if(!graphics||!view||selected==='standard')return selected;
   const pixels=2*Math.max(p.radius,p.atmosphereRadius??0)*view.height*view.pixelRatio/Math.max(.01,view.camera.top-view.camera.bottom);
   return pixels<(previous==='standard'?256:192)?'standard':selected;
@@ -320,7 +322,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       // Apply the same materials to all four tiers after assembling all GLB parts.
       // Earth gameplay atmosphere coverage remains represented by its hex overlay.
       if(choice.renderProfile==='earth'){
-       resources.push(...await prepareEarthMaterials(outer,choice,{worldRadius:p.radius,loader:earthTextureLoader,maxAnisotropy}));
+       resources.push(...await prepareEarthMaterials(outer,choice,{worldRadius:p.radius,loader:earthTextureLoader,maxAnisotropy,...(earth4FSettings?{calibration:EARTH_4F_MATERIAL}:{})}));
+        if(earth4FSettings)applyEarth4FMaterials(outer,earth4FSettings(),maxAnisotropy);
        if(!active())throw Error('Stale Earth material load');
       }
       if(p.atmosphereRadius){
@@ -328,6 +331,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
        atmospheres.set(p.id,{id:p.id,mode:p.atmosphereMode,hexCount:p.atmosphereHexCount,radius:p.radius,atmosphereRadius:p.atmosphereRadius,shells:fit.shells,fallback:fit.fallback});
       }
       if(choice.renderProfile)markPlanetRenderLayer(outer,choice.renderProfile);
+      if(choice.renderProfile==='earth')outer.userData.earthSolarRoot=true;
       // Swap atomically only after every replacement layer is ready. The old asset
       // remains visible and spinning during downloads or LOD failure.
       const previous=record.current;
@@ -489,5 +493,5 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   refreshActivity();
   note();
  }
- return {update,setView,setWhirlpoolBoundariesVisible(value){whirlpoolBoundariesVisible=!!value;whirlpoolObject?.setBoundariesVisible(whirlpoolBoundariesVisible);host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);render();},setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);refreshActivity();render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
+ return {update,setView,earthRoots:()=>root.children.filter(node=>node.userData.earthSolarRoot===true),refreshEarthQuality(){refreshCelestialLOD();},setWhirlpoolBoundariesVisible(value){whirlpoolBoundariesVisible=!!value;whirlpoolObject?.setBoundariesVisible(whirlpoolBoundariesVisible);host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);render();},setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);refreshActivity();render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
 }

@@ -60,6 +60,13 @@ try{
   assert.ok(Math.max(...day.slice(0,3))>40,'Earth inward face illuminated '+edge);
   assert.ok(luminance(day)>luminance(night),'Earth retains dark outward face '+edge);
  }
+ assert.equal(key.solarSamples.length,8);
+ for(const edge of ['top','bottom','left','right']){
+  const day=key.solarSamples.find(x=>x.edge===edge&&x.view==='day'),night=key.solarSamples.find(x=>x.edge===edge&&x.view==='night');
+  assert.equal(day.pixel[3],255);assert.equal(night.pixel[3],255);
+  assert.ok(luminance(day.pixel)>luminance(night.pixel),'Parallel sun illuminates inward hemisphere '+edge);
+  assert.equal(day.directions.length,4);assert.deepEqual(day.directions,night.directions);assert.ok(day.visibility.every(Boolean)&&night.visibility.every(Boolean));
+ }
  stage='controlled Earth calibration comparison';
  const calibration=await page.evaluate(()=>window.compareEarthCalibration());
  for(const sample of calibration){
@@ -74,6 +81,10 @@ try{
  assert.equal(normalCandidate.texture.reliefMode,'native-normal');assert.equal(normalCandidate.texture.bump,null);
  assert.equal(normalCandidate.texture.normal.width,2048);assert.equal(normalCandidate.texture.normal.height,1024);
  assert.equal(calibration.filter(x=>x.name.startsWith('relief-bump-')).length,6);
+ const combined=calibration.find(x=>x.name==='stage4f-combined'),liveBaseline=calibration.find(x=>x.name==='stage4f-live-stage4e');
+ assert.ok(combined&&liveBaseline,'Stage 4F comparisons rendered');
+ assert.notEqual(combined.reference.mean,liveBaseline.reference.mean,'live changes affect rendered globe');
+ for(const view of ['reference','tactical'])assert.ok(Math.abs(liveBaseline[view].mean-normalCandidate[view].mean)<2,'live Stage 4E preset preserves historical mean: '+view);
  await writeFile(dir+'/earth-calibration.json',JSON.stringify(calibration,null,2));
  const quality=page.getByRole('combobox',{name:'Asset Verification Tier'}),planet=page.getByRole('combobox',{name:'Planet',exact:true});
  assert.equal(await quality.inputValue(),'high');
