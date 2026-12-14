@@ -2,6 +2,7 @@ import {json,fail,readBody} from './http.mjs';
 import {sha} from './auth.mjs';
 import {id,record,canonical,campaignEnabled} from '../shared/campaign-state.mjs';
 import {testCampaignDefinition,newSetup,reduceSetup} from '../shared/campaign-setup.mjs';
+import {reduceMovement} from '../shared/campaign-movement.mjs';
 import {CampaignError,insertCampaign,loadCampaign,applyCampaignCommand} from './campaign-persistence.mjs';
 
 const exact=(o,keys)=>record(o)&&Object.keys(o).every(k=>keys.includes(k));
@@ -23,11 +24,11 @@ export async function campaignRoute({req,env,db,path,user},rules){
    const s=newSetup({campaignId,ownerId:user.id,opponentId:b.opponentId,seed:seed(),scenario,creationFingerprint:fingerprint});
    try{return json(await insertCampaign(db,s,user.id),201);}catch(e){const replay=await existing();if(replay)return replay;throw e;}
   }
-  const match=path.match(/^\/api\/campaigns\/([A-Za-z0-9_-]+)(\/setup)?$/);if(!match||!id(match[1]))return fail('Campaign route not found',404);const campaignId=match[1];
+  const match=path.match(/^\/api\/campaigns\/([A-Za-z0-9_-]+)(\/(?:setup|movement))?$/);if(!match||!id(match[1]))return fail('Campaign route not found',404);const campaignId=match[1];
   if(!match[2]&&req.method==='GET')return json(await loadCampaign(db,campaignId,user.id));
   if(match[2]&&req.method==='POST'){
    const b=await readBody(req);if(!exact(b,['commandId','expectedRevision','command'])||!record(b.command))return fail('Invalid setup command');
-   return json(await applyCampaignCommand(db,{campaignId,actorId:user.id,expectedRevision:b.expectedRevision,commandId:b.commandId,command:b.command},(s,c,a)=>reduceSetup(s,c,a,rules)));
+   return json(await applyCampaignCommand(db,{campaignId,actorId:user.id,expectedRevision:b.expectedRevision,commandId:b.commandId,command:b.command},(s,c,a)=>match[2]==='/movement'?reduceMovement(s,c,a,rules):reduceSetup(s,c,a,rules)));
   }
   return fail('Campaign route not found',404);
  }catch(e){if(e instanceof CampaignError)return fail(e.code,e.code==='not-found'?404:e.code==='forbidden'?403:e.code==='unknown-participant'?400:409);if(e instanceof RangeError||e instanceof SyntaxError||e.message==='Request too large')return fail(e.message,400);throw e;}
