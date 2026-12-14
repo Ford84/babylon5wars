@@ -10,6 +10,7 @@ import {weaponReadiness} from '../shared/weapon-readiness.mjs';
 import {validateFireDeclaration,validateDefensiveAssignment} from '../shared/fire-orders.mjs';
 import {interceptModifiers} from '../shared/weapon-interception.mjs';
 import {beginGuidedCombat,advanceGuidedCombat} from '../shared/guided-combat.mjs';
+import {resolveShipTier} from '../shared/battle-combat-phase.mjs';
 import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
 import {systemDamageCapacity} from '../shared/starbase-rules.mjs';
 import {massDriverResearchMount,massDriverResearchTarget} from '../shared/specialist-warfare.mjs';
@@ -18,7 +19,8 @@ import {independentGunCount} from '../shared/independent-guns.mjs';
 // Only a synthetic research mount: deliberately not the Tavor geometry.
 const orig=hullProfile(LIB.id),research={...orig,id:'custom-test:mass-driver-launcher',weapons:[shipWeapon('mass-driver',1),...orig.weapons.filter(w=>w.id!=='plasma-accelerator')],weaponMounts:orig.weaponMounts.map(m=>m.id==='plasma_forward'?{...m,weaponId:'mass-driver',arc:{...m.arc,source:'Synthetic research fixture, not Tavor arc'}}:m)};
 const raw=JSON.parse(readFileSync('ship-imports-pending/narn-jadul-v2-2e-sf/ship.json','utf8')),base={...raw,id:'custom-test:mass-driver-base',weapons:raw.weapons.map(w=>shipWeapon(w.id,w.mounts))};
-setClientBattleHulls([research,base]);
+const enormous={...orig,id:'custom-test:mass-driver-enormous',class:'enormous'};
+setClientBattleHulls([research,base,enormous]);
 const turn=4;
 function unit(h,id,owner_id,q,r,facing){
  const history=initialWeaponHistory(1,h.id),trial=projectTrial({id,ownerId:owner_id,libraryId:h.id,condition:newCondition(h.id),weaponReadiness:history,powerAllocation:{turn,deactivated:[],reactorShutdown:false},ewAllocation:{turn,offensive:{},defensive:0,available:h.sensorStrength??8},movement:{turn,state:{rolled:false}}},turn);
@@ -79,4 +81,19 @@ test('research target gate rejects ordinary stationary ships, mobile bases and u
  assert.equal(massDriverResearchTarget(a,b,{...base,shadowEquipment:{}},true).allowed,false);
  assert.equal(massDriverResearchTarget(a,{...b,private_state:{trial:{advancedSystems:{adaptiveArmour:{}}}}},base,true).allowed,false);
  assert.equal(massDriverResearchTarget(a,{...b,totalDerelict:false},orig,false).allowed,false);
+});
+
+test('automatic ship-tier coordinator fires at a stationary enormous fixture without location dice and commits readiness',()=>{
+ const [a]=make(),b=unit(enormous,'b','p2',2,5,1),ships=[a,b];
+ const directions=incoming(ships),state=b.private_state.trial.condition.damage;
+ const system=enormous.scs.systems.find(s=>s.id==='forward_structure'),cap=systemDamageCapacity(enormous,system);state.tracks[system.id].marked=cap-4;
+ const declarations=[{playerId:'p1',fire:validate(ships)},{playerId:'p2',fire:{shots:[]}}];
+ const s={turn,phase:'fire_resolution',combatFlow:'automatic',ships,declarations,defences:[{playerId:'p1',defence:{assignments:[]},directions:{}},{playerId:'p2',defence:{assignments:[]},directions}],ewSnapshot:structuredClone(ships),scenario,journal:[],approaches:{},baseSectionChoices:{},choices:{},locks:{p1:true,p2:true}};
+ let ended=0;const rolls=[];
+ resolveShipTier(s,n=>{rolls.push(n);return n===20?1:10;},{attackShips:x=>x.ships,members:()=>['p1','p2'],endTurn:()=>{ended++;}});
+ assert.equal(ended,1);assert.equal(s.pending.length,0);assert.deepEqual(rolls,[20,...Array(8).fill(10)]);
+ assert.equal(s.dice[0].locationRoll,undefined);assert.equal(s.dice[0].primaryRoll,undefined);
+ assert.equal(b.private_state.trial.condition.damage.tracks[system.id].marked,cap);
+ assert.equal(a.private_state.trial.weaponReadiness[shot.mountId][1].lastFiredTurn,turn);
+ assert.equal(s.journal.find(e=>e.type==='damage_resolved').outcomes[0].discarded,136);
 });
