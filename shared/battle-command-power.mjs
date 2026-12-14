@@ -10,7 +10,7 @@ import {thresholdExplanation} from './roll-presentation.mjs';
 import {commitShipMissileTransfers} from './ship-missile-technology.mjs';
 import {powerBallisticLaunchers} from './ballistic-battle.mjs';
 import {scopedDice} from './dice.mjs';
-import {jumpDeactivationStatus,jumpRechargeAfterShutdown} from './jump-power.mjs';
+import {jumpDeactivationStatus,jumpRechargeAfterShutdown,jumpMaintenanceDeactivations} from './jump-power.mjs';
 import {reactorOverloadAllowed,reactorContainmentChance} from './reactor-survival.mjs';
 import {refreshTractorLinks} from './battle-tractors.mjs';
 import {prepareShipPower,publicPowerJournal} from './advanced-ship-state.mjs';
@@ -53,7 +53,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
    if(mount.id==='guardian')t.guardianMode=mode;
    if(mode.mode==='switching')deactivated=[...new Set([...deactivated,mount.id])];
   }
-  if(s.operations&&t.jump?.maintaining){const protectedKinds=new Set(['sensor','sensors','jump-engine','engine','reactor','command','c&c','thruster']);const forced=[...hull.weaponMounts.map(x=>x.id),...hull.scs.systems.filter(x=>!protectedKinds.has(x.kind)&&(systemPower[x.id]??0)>0).map(x=>x.id)].filter(id=>Object.hasOwn(systemPower,id)&&!e.destroyedSystems.includes(id));deactivated=[...new Set([...deactivated,...forced])];if(purchasedThrust||extraEW)fail('Maintaining a jump point uses all spare power');}
+  if(s.operations&&t.jump?.maintaining){const forced=jumpMaintenanceDeactivations(hull,systemPower,e.destroyedSystems);deactivated=[...new Set([...deactivated,...forced])];if(purchasedThrust||extraEW)fail('Maintaining a jump point uses all spare power');}
   if(s.operations&&jumpEngine&&deactivated.includes(jumpEngine.id)&&!jumpDeactivationStatus(hull,t).allowed)fail(jumpDeactivationStatus(hull,t).reason);
   if(!int(purchasedThrust)||!int(extraEW)||!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length||deactivated.some(id=>!Object.hasOwn(systemPower,id)||e.destroyedSystems.includes(id))||typeof shutdown!=='boolean')fail('Invalid power allocation');
   if(purchasedThrust&&(isStarbase(hull)||isOrbitalSatellite(hull)||e.commandDisabled||e.engineShort||e.destroyedSystems.includes(engineSystem(hull)?.id??'engine')))fail('This engine cannot purchase thrust');

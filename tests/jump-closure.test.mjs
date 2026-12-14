@@ -9,7 +9,7 @@ import {recordVortexTransit,finishVortexTransits,pendingVortexTransits,settleVor
 import {physicalMountArc} from '../shared/weapon-targeting.mjs';
 import {advanceHex} from '../shared/movement-rules.mjs';
 import {forcedStep} from '../shared/forced-jump-entry.mjs';
-import {initialWeaponHistory} from '../shared/weapon-readiness.mjs';
+import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
 import {RAZIK_FLIGHT_DATA,newFighterFlight} from '../shared/centauri-combat-data.mjs';
 const players=[{user_id:'p1'},{user_id:'p2'}];
 function make(){const rows=[['a','p1',5,5],['b','p2',15,15]].map(([id,owner_id,q,r])=>({id,owner_id,label:id,q,r,facing:1,speed:0,private_state:{trial:newVorchanTrialState(id,owner_id,q,r,1)}}));return createBattle(rows,players,'standard',{operations:true});}
@@ -67,7 +67,7 @@ test('Disruptor hit destroys ordinary and small craft, Vorlon escapes on thresho
  s.declarations=[{fire:{vortexOrders:validateVortexOrders(s,shadow,[{mountId:mount.id,pointId:p.id}])}}];
  const hit=o.targetNumber-2;let n=0;settleVortexOrders(s,()=>++n===1?hit:2);
  assert.equal(ordinary.private_state.trial.condition.damage.shipDestroyed,true);assert.equal(craft.status,'destroyed');assert.ok(craft.fighters.every(f=>f.destroyed));assert.equal(vorlon.escaped,true);assert.equal(p.status,'open');assert.equal(p.disrupted,true);
- assert.equal(entryOptions(s,s.ships[0]).length,0);settleJumpClosure(s);assert.equal(p.status,'closed');assert.equal(p.closeReason,'Vortex Disrupted');
+ noteEntry(s,s.ships[0],advanceHex(p,p.facing));assert.equal(entryOptions(s,s.ships[0]).length,0);settleJumpClosure(s);assert.equal(p.status,'closed');assert.equal(p.closeReason,'Vortex Disrupted');
 });
 test('Disruptor miss does not kill occupants; late forced travel finalises safely without another fire roll',()=>{
  const {s,shadow,mount,ordinary,vorlon,p}=disruptorFixture();
@@ -77,4 +77,10 @@ test('Disruptor miss does not kill occupants; late forced travel finalises safel
  let rolls=0;settleVortexOrders(s,()=>{rolls++;return 20;});assert.equal(p.disrupted,undefined);assert.equal(ordinary.escaped,false);
  forcedStep(s,vorlon,advanceHex(p,p.facing));enterJump(s,vorlon,p.id);assert.equal(s.shadowVortexTransits.find(x=>x.id===vorlon.id).distanceMoved,1);
  finishVortexTransits(s);assert.equal(pendingVortexTransits(s),false);assert.equal(ordinary.escaped,true);assert.equal(vorlon.escaped,true);settleVortexOrders(s,()=>{rolls++;return 20;});assert.equal(rolls,1);
+});
+
+import {jumpMaintenanceDeactivations} from '../shared/jump-power.mjs';
+test('conventional maintenance shuts all powered auxiliary systems and weapons, not basic propulsion/sensors or jump engine',()=>{
+ const hull={weaponMounts:[{id:'gun'}],scs:{systems:[{id:'gun',kind:'weapon'},{id:'shield',kind:'shield'},{id:'jammer',kind:'jammer'},{id:'tractor',kind:'tractor'},{id:'sensors',kind:'sensors'},{id:'jump',kind:'jump-engine'},{id:'engine',kind:'engine'},{id:'hangar',kind:'hangar'}]}};
+ const power={gun:4,shield:2,jammer:1,tractor:3,sensors:2,jump:4,engine:4,hangar:1};assert.deepEqual(jumpMaintenanceDeactivations(hull,power,['jammer']),['gun','shield','tractor','hangar']);
 });
