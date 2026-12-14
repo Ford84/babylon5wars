@@ -9,7 +9,11 @@ const players=[{user_id:'p1'},{user_id:'p2'}];
 const rows=[{id:'a',owner_id:'p1',label:'Alpha',q:1,r:1,facing:1},{id:'b',owner_id:'p2',label:'Beta',q:14,r:14,facing:4}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
 const config={research:true,dewActivationResearch:true,dewShipCombatResearch:true,fields:[{ownerId:'p2',budget:120,zone:[{q:11,r:1}],mines:[{id:'acar',cardId:'acar-a',q:11,r:1,targetRanges:{capital:5,medium:5}}]}]};
 const make=(cfg=config)=>createBattle(rows,players,'standard',{operations:true,minefieldResearch:cfg,combatFlow:'automatic'});
-const step=(s,p,c,n=1)=>executeBattle(JSON.parse(JSON.stringify(s)),p,c,()=>n);
+const step=(s,p,c,n=1)=>executeBattle(JSON.parse(JSON.stringify(s)),p,c,typeof n==='function'?n:()=>n);
+// Keep attack and location dice at 1; vary only the DEW damage die. A
+// Vorchan forward retro thruster has armour 5: 1D10+4 with a roll of 1
+// is fully absorbed, while a roll of 3 penetrates for exactly 2 boxes.
+const penetratingDie=(sides,context)=>context?.label==='DEW Mine Damage'?3:1;
 function ready(){
  let s=make();s.ships[0].speed=8;
  for(const p of ['p1','p2'])s=step(s,p,{type:'power'});
@@ -37,18 +41,19 @@ test('DEW ship research is explicit and cannot admit fighter target instructions
 test('real DEW attack and stationary mine fire are simultaneous; destroying the mine does not cancel its committed shot',()=>{
  let s=ready();const option=battleView(s,'p1').minefield.fireOptions.find(o=>o.mountId==='plasma_forward');assert.ok(option);
  const {mountId,gun,mineId,rateOfFireTurns}=option;
- s=step(s,'p1',{type:'fire',fire:{shots:[],mineShots:[{mountId,gun,mineId,...(rateOfFireTurns!==undefined?{rateOfFireTurns}:{})}]}});
+ s=step(s,'p1',{type:'fire',fire:{shots:[],mineShots:[{mountId,gun,mineId,...(rateOfFireTurns!==undefined?{rateOfFireTurns}:{})}]}},penetratingDie);
  const events=[...s.journal];
  for(let i=0;s.turn===1&&i<24;i++){
   const actor=requiredActors(s)[0];
-  if(s.dewPending){const p=s.dewPending;assert.equal(actor,'p1');s=step(s,actor,{type:'dew-choice',attackId:p.attackId,value:p.choices[0]});}
-  else if(s.phase==='fire_commit')s=step(s,actor,{type:'fire',fire:{shots:[]}});
-  else if(s.phase==='fire_resolution'){const incoming=battleView(s,actor).dewDefence??[];s=step(s,actor,{type:'defence',assignments:[],directions:{},...choices(incoming)});}
+  if(s.dewPending){const p=s.dewPending;assert.equal(actor,'p1');s=step(s,actor,{type:'dew-choice',attackId:p.attackId,value:p.choices[0]},penetratingDie);}
+  else if(s.phase==='fire_commit')s=step(s,actor,{type:'fire',fire:{shots:[]}},penetratingDie);
+  else if(s.phase==='fire_resolution'){const incoming=battleView(s,actor).dewDefence??[];s=step(s,actor,{type:'defence',assignments:[],directions:{},...choices(incoming)},penetratingDie);}
   else break;
   events.push(...s.journal);
  }
  assert.equal(s.minefield.mines[0].destroyed,true);assert.equal(s.minefield.mines[0].lastFiredTurn,1);
- assert.ok(events.some(e=>e.type==='dew_mine_fire'&&e.hit));assert.ok(events.some(e=>e.type==='stationary_mine_fire'&&e.hit));assert.ok(events.some(e=>e.type==='dew_mine_damage'));assert.ok(damaged(s));
+ assert.ok(events.some(e=>e.type==='dew_mine_fire'&&e.hit&&e.damage===7&&e.damageDice[0]===3));assert.ok(events.some(e=>e.type==='stationary_mine_fire'&&e.hit));
+ const damage=events.find(e=>e.type==='dew_mine_damage');assert.ok(damage);assert.ok(damage.trace.some(t=>t.damageIn===7&&t.armour===5&&t.marked===2));assert.ok(damaged(s));
 });
 test('reserved ship gun validates against incoming DEW, rejects duplicate/foreign allocation, spends readiness on actual attack',()=>{
  const s=ready();s.phase='fire_resolution';s.declarations=[{playerId:'p1',fire:{shots:[reserve]}}];
@@ -64,8 +69,17 @@ test('reserved ship gun validates against incoming DEW, rejects duplicate/foreig
 });
 test('a saved committed DEW hit survives simultaneous destruction and resolves only once',()=>{
  let s=ready();s.phase='fire_resolution';s.declarations=[];const incoming=dewDefenceView(s,s.ships,'p1');s.defences=[{playerId:'p1',defence:{assignments:[]},dew:validateDewDefence(s,s.ships,'p1',choices(incoming))}];
- prepareDewShipTier(s,s.ships,()=>1);assert.equal(s.dewTier.attacks.length,1);Object.assign(s.minefield.mines[0],mineDamage(s.minefield.mines[0],6));assert.equal(s.minefield.mines[0].destroyed,true);
+ prepareDewShipTier(s,s.ships,penetratingDie);assert.equal(s.dewTier.attacks.length,1);assert.equal(s.dewTier.attacks[0].volleys[0].damage,7);Object.assign(s.minefield.mines[0],mineDamage(s.minefield.mines[0],6));assert.equal(s.minefield.mines[0].destroyed,true);
  let complete=settleDewShipTier(s,()=>1);
  for(let n=0;!complete&&n<12;n++){const p=s.dewPending;assert.ok(p);s=JSON.parse(JSON.stringify(s));assert.throws(()=>chooseDewShipDamage(s,'p2',{type:'dew-choice',attackId:p.attackId,value:p.choices[0]}));chooseDewShipDamage(s,'p1',{type:'dew-choice',attackId:p.attackId,value:p.choices[0]});complete=settleDewShipTier(s,()=>1);}
- assert.equal(complete,true);assert.ok(damaged(s));assert.equal(s.dewResolvedTurn,1);assert.equal(settleDewShipTier(s,()=>{throw Error('reroll')}),true);
+ assert.equal(complete,true);assert.ok(damaged(s));assert.ok(s.journal.find(e=>e.type==='dew_mine_damage').trace.some(t=>t.damageIn===7&&t.armour===5&&t.marked===2));assert.equal(s.dewResolvedTurn,1);assert.equal(settleDewShipTier(s,()=>{throw Error('reroll')}),true);
+});
+
+test('a minimum DEW hit is fully absorbed by Vorchan retro thruster armour without losing the shot or rearming',()=>{
+ let s=ready();s.phase='fire_resolution';s.declarations=[];const incoming=dewDefenceView(s,s.ships,'p1');s.defences=[{playerId:'p1',defence:{assignments:[]},dew:validateDewDefence(s,s.ships,'p1',choices(incoming))}];
+ prepareDewShipTier(s,s.ships,()=>1);
+ assert.equal(s.dewTier.attacks.length,1);assert.equal(s.dewTier.attacks[0].volleys[0].damage,5);assert.equal(s.minefield.mines[0].lastFiredTurn,1);
+ let complete=settleDewShipTier(s,()=>1);
+ for(let n=0;!complete&&n<12;n++){const p=s.dewPending;chooseDewShipDamage(s,'p1',{type:'dew-choice',attackId:p.attackId,value:p.choices[0]});complete=settleDewShipTier(s,()=>1);}
+ assert.equal(complete,true);assert.equal(damaged(s),false);assert.ok(s.journal.find(e=>e.type==='dew_mine_damage').trace.some(t=>t.damageIn===5&&t.armour===5&&t.marked===0));assert.equal(s.dewResolvedTurn,1);
 });
