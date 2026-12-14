@@ -112,7 +112,7 @@ export function replayBallisticShipCSS({target,comparison,realDamage,publicVolle
 }
 // Generate only the dice required for each actual hit. As with the shared
 // guided damage engine, retain dice if the defender must choose a section or system.
-export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null,baseSection=null,baseSectionLedger={},turn=attack.salvo.turn??1}={}){
+export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null,baseSection=null,baseSectionLedger={},turn=attack.salvo.turn??1,standardDamageCategory='ballistic',standardDamageOrigin=null,locationLabel='Ballistic'}={}){
  const a=structuredClone(attack),s=a.salvo,p=a.preview,actorId=s.ownerId;
  // HARM is a non-damaging sensor effect; never roll a hit location.
  if(['X','C'].includes(s.missileType))return {attack:a,state:structuredClone(state),trace:[],exposures:[],complete:true,pending:null};
@@ -122,7 +122,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
  for(let i=0;i<a.result.hits&&!current.shipDestroyed;i++){
   let v=a.volleys[i];if(!v){
    const rolled=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0});
-   const [locationRoll]=rollDice(die,20,1,{...context,label:'Ballistic Hit Location',hitIndex:i+1});
+   const [locationRoll]=rollDice(die,20,1,{...context,label:locationLabel+' Hit Location',hitIndex:i+1});
    v=a.volleys[i]={...rolled,locationRoll,primaryRoll:null};
   }
   const c=choices[i]??{},side=['port','starboard'].includes(p.direction),relative=p.incoming.relative;
@@ -138,15 +138,15 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    a.baseSection=sideChoice;ledger=picked.ledger;
   }
   const h=vorchanHitToken({incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,libraryId:current.libraryId,baseBearing:relative,shadowReroll:v.shadowReroll??null});
-  if(h.choiceType==='shadowReroll'&&v.shadowReroll==null)[v.shadowReroll]=rollDice(die,20,1,{...context,label:'Ballistic Shadow Pilot Hit Location',hitIndex:i+1});
+  if(h.choiceType==='shadowReroll'&&v.shadowReroll==null)[v.shadowReroll]=rollDice(die,20,1,{...context,label:locationLabel+' Shadow Pilot Hit Location',hitIndex:i+1});
   if(h.choiceType==='primaryRoll'||!h.requiresChoice&&current.sectionsLost?.includes(h.section)){
-   if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:'Ballistic Primary Hit Location',hitIndex:i+1});
+   if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:locationLabel+' Primary Hit Location',hitIndex:i+1});
   }
-  const defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:'ballistic'});
-  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,turn,attackerId:s.sourceId,shadowReroll:v.shadowReroll??null,diffuserJournal:c.diffuserJournal??[],damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:'ballistic',weaponOrigin:ballisticWeaponOrigin(s,sensorProfile(p.origin)),incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
+  const defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:standardDamageCategory});
+  const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,turn,attackerId:s.sourceId,shadowReroll:v.shadowReroll??null,diffuserJournal:c.diffuserJournal??[],damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:standardDamageCategory,weaponOrigin:standardDamageOrigin??ballisticWeaponOrigin(s,sensorProfile(p.origin)),incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
   if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices,...(r.diffuserPending?{diffuserPending:r.diffuserPending}:{})},baseSectionLedger:ledger};
   current=r.state;trace.push(...r.trace);
-  if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:'ballistic',damageBeforeArmour:defence.damage});
+  if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:standardDamageCategory,damageBeforeArmour:defence.damage});
  }
  return {attack:a,state:current,trace,exposures,complete:true,pending:null,baseSectionLedger:ledger};
 }
