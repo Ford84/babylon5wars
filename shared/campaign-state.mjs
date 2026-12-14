@@ -1,0 +1,75 @@
+// Stage 1: private campaign snapshot contract. No tactical rule execution.
+const SCHEMA_VERSION=1;
+function check(ok,message){if(!ok)throw new RangeError(message)}
+
+function id(value){return typeof value==="string"&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(value)}
+
+function integer(value,min=0){return Number.isSafeInteger(value)&&value>=min}
+
+function record(value){return value!==null&&typeof value==="object"&&!Array.isArray(value)&&Object.getPrototypeOf(value)===Object.prototype}
+
+function copy(value){return JSON.parse(JSON.stringify(value))}
+
+function jsonSafe(value,depth=0){
+ if(depth>40)throw new RangeError("Campaign JSON too deep");
+ if(value===null||typeof value==="string"||typeof value==="boolean"||(typeof value==="number"&&Number.isFinite(value)))return;
+ if(Array.isArray(value)){for(const v of value)jsonSafe(v,depth+1);return}
+ check(record(value),"Expected JSON data");
+ for(const [k,v] of Object.entries(value)){check(!["__proto__","prototype","constructor"].includes(k),"Unsafe JSON key");jsonSafe(v,depth+1)}
+}
+
+function indexed(list,label){check(Array.isArray(list),label+" must be an array");const map=new Map();for(const item of list){check(record(item)&&id(item.id)&&!map.has(item.id),"Invalid or duplicate "+label+" ID");map.set(item.id,item)}return map}
+
+function validateCampaign(s){
+ jsonSafe(s);check(record(s)&&s.schemaVersion===SCHEMA_VERSION&&id(s.id)&&integer(s.revision)&&integer(s.pulse),"Invalid campaign header");
+ check(typeof s.name==="string"&&s.name.trim().length>0&&s.name.length<=120,"Invalid campaign name");
+ check(["setup","active","awaiting-battle","completed"].includes(s.status),"Invalid campaign status");
+ check(integer(s.seed,1)&&s.seed<=0xffffffff&&integer(s.rngState,1)&&s.rngState<=0xffffffff,"Invalid campaign RNG");
+ check(record(s.definition)&&["open","secret"].includes(s.definition.visibility)&&integer(s.definition.year,1),"Invalid campaign definition");
+ const players=indexed(s.participants,"participant");check(players.size>0&&players.has(s.ownerId),"Invalid campaign owner");
+ for(const p of players.values()){check(["owner","player"].includes(p.role)&&(p.id===s.ownerId)===(p.role==="owner"),"Invalid participant role")}
+ const systems=indexed(s.systems,"system"), routes=indexed(s.routes,"route"), fleets=indexed(s.taskForces,"task force"), units=indexed(s.units,"unit");
+ for(const system of systems.values()){check(typeof system.name==="string"&&system.name.trim().length>0,"Invalid system name");const hexes=indexed(system.hexes,"hex");const coords=new Set();for(const h of hexes.values()){check(Number.isSafeInteger(h.q)&&Number.isSafeInteger(h.r),"Invalid hex coordinates");const key=h.q+","+h.r;check(!coords.has(key),"Duplicate hex coordinates");coords.add(key)}}
+ for(const route of routes.values()){check(systems.has(route.from)&&systems.has(route.to)&&route.from!==route.to&&integer(route.pulses,1),"Invalid jump route")}
+ for(const fleet of fleets.values()){check(players.has(fleet.ownerId)&&record(fleet.location),"Invalid task force ownership/location");const l=fleet.location;
+ if(l.kind==="system"){const system=systems.get(l.systemId);check(system&&system.hexes.some(h=>h.id===l.hexId),"Unknown task force hex")}else if(l.kind==="transit"){const route=routes.get(l.routeId);check(route&&[route.from,route.to].includes(l.destinationId)&&integer(l.remaining,1)&&l.remaining<=route.pulses,"Invalid transit")}else check(false,"Invalid location kind")}
+ for(const u of units.values()){const fleet=fleets.get(u.taskForceId);check(players.has(u.ownerId)&&fleet&&fleet.ownerId===u.ownerId&&id(u.catalogId)&&["ship","fighter"].includes(u.kind)&&record(u.condition),"Invalid unit ownership/identity/condition")}
+ for(const label of ["orders","contacts","queues"]){const items=indexed(s[label],label);for(const item of items.values())check(players.has(item.ownerId),"Invalid "+label+" ownership")}
+ const balances=indexed(s.resources,"resource");check(balances.size===players.size,"Missing participant resources");for(const b of balances.values())check(players.has(b.id)&&integer(b.ep)&&integer(b.cp),"Invalid resources");
+ const battles=indexed(s.battleLinks,"battle link");for(const b of battles.values())check(Array.isArray(b.taskForceIds)&&b.taskForceIds.length>=2&&new Set(b.taskForceIds).size===b.taskForceIds.length&&b.taskForceIds.every(f=>fleets.has(f)),"Invalid battle participants");
+ check(Array.isArray(s.rolls)&&Array.isArray(s.receipts)&&Array.isArray(s.journal),"Invalid campaign history");
+ const keys=new Set();for(const receipt of s.receipts){check(record(receipt)&&players.has(receipt.actorId)&&id(receipt.commandId)&&typeof receipt.fingerprint==="string"&&integer(receipt.revision,1)&&receipt.revision<=s.revision,"Invalid command receipt");const key=receipt.actorId+":"+receipt.commandId;check(!keys.has(key),"Duplicate command receipt");keys.add(key)}
+ for(const event of s.journal)check(record(event)&&Array.isArray(event.audience)&&event.audience.every(p=>players.has(p))&&typeof event.type==="string","Invalid journal audience");
+ return s;
+}
+
+function createCampaign({id:campaignId,name,ownerId,playerIds=[],year,visibility="secret",seed}){
+ check(Array.isArray(playerIds),"Invalid participants");
+ const participants=[ownerId,...playerIds].map((p,i)=>({id:p,role:i===0?"owner":"player"}));
+ return validateCampaign({schemaVersion:SCHEMA_VERSION,id:campaignId,name,ownerId,revision:0,pulse:0,status:"setup",seed,rngState:seed,definition:{year,visibility},participants,systems:[],routes:[],taskForces:[],units:[],orders:[],contacts:[],queues:[],resources:participants.map(p=>({id:p.id,ep:0,cp:0})),battleLinks:[],rolls:[],receipts:[],journal:[]});
+}
+
+function member(s,actor){return s.participants.some(p=>p.id===actor)}
+
+function campaignView(s,actor){
+ validateCampaign(s);check(member(s,actor),"Campaign not found");
+ const own=items=>items.filter(x=>x.ownerId===actor);
+ // Until Stage 4, deliberately expose only the player's own records. No inferred contacts.
+ return copy({id:s.id,name:s.name,revision:s.revision,pulse:s.pulse,status:s.status,definition:{year:s.definition.year,visibility:s.definition.visibility},participants:s.participants.map(p=>({id:p.id,role:p.role})),systems:s.systems.map(x=>({id:x.id,name:x.name,hexes:x.hexes.map(h=>({id:h.id,q:h.q,r:h.r}))})),routes:s.routes.map(x=>({id:x.id,from:x.from,to:x.to,pulses:x.pulses})),taskForces:own(s.taskForces),units:own(s.units),orders:own(s.orders),contacts:own(s.contacts),queues:own(s.queues),resources:s.resources.filter(x=>x.id===actor),journal:s.journal.filter(e=>e.audience.includes(actor)).map(e=>({type:e.type,...(typeof e.message==="string"?{message:e.message}:{})}))});
+}
+
+function campaignRoll(s,sides){
+ check(integer(sides,2)&&sides<=0xffffffff,"Invalid dice sides");check(integer(s.rngState,1)&&s.rngState<=0xffffffff,"Invalid RNG state");
+ // xorshift32 has 2^32-1 nonzero outputs; rejection sampling avoids modulo bias.
+ const range=0xffffffff,limit=range-range%sides;let x;
+ do{x=s.rngState>>>0;x^=x<<13;x^=x>>>17;x^=x<<5;s.rngState=x>>>0}while(s.rngState>limit);
+ const result=1+(s.rngState-1)%sides;s.rolls.push({pulse:s.pulse,sides,result});return result;
+}
+
+function canonical(value){jsonSafe(value);if(Array.isArray(value))return "["+value.map(canonical).join(",")+"]";if(record(value))return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+canonical(value[k])).join(",")+"}";return JSON.stringify(value)}
+
+function encodedState(s){validateCampaign(s);const encoded=JSON.stringify(s); // conservative cap below the D1 per-row limit
+ check(encoded.length<=450000,"Campaign snapshot limit reached");return encoded}
+
+function campaignEnabled(env={}){return env.TACTICAL_CAMPAIGN_ENABLED===true||env.TACTICAL_CAMPAIGN_ENABLED==="true"||env.TACTICAL_CAMPAIGN_ENABLED==="1"}
+export {SCHEMA_VERSION,check,id,integer,record,copy,validateCampaign,createCampaign,member,campaignView,campaignRoll,canonical,encodedState,campaignEnabled};
