@@ -36,6 +36,18 @@ function validateCampaign(s){
  if(l.kind==="system"){const system=systems.get(l.systemId);check(system&&system.hexes.some(h=>h.id===l.hexId),"Unknown task force hex")}else if(l.kind==="transit"){const route=routes.get(l.routeId);check(route&&[route.from,route.to].includes(l.destinationId)&&integer(l.remaining,1)&&l.remaining<=route.pulses,"Invalid transit")}else check(false,"Invalid location kind")}
  for(const u of units.values()){const fleet=fleets.get(u.taskForceId);check(players.has(u.ownerId)&&fleet&&fleet.ownerId===u.ownerId&&id(u.catalogId)&&["ship","fighter"].includes(u.kind)&&record(u.condition),"Invalid unit ownership/identity/condition")}
  for(const label of ["orders","contacts","queues"]){const items=indexed(s[label],label);for(const item of items.values())check(players.has(item.ownerId),"Invalid "+label+" ownership")}
+ if(s.movement!==undefined){
+  const m=s.movement;check(record(m)&&Array.isArray(m.locked)&&new Set(m.locked).size===m.locked.length&&m.locked.every(p=>players.has(p)),"Invalid movement locks");
+  const encounters=indexed(m.encounters,"encounter");
+  for(const e of encounters.values()){check(e.pulse===s.pulse&&["pending","declined","battle-requested"].includes(e.status)&&record(e.location)&&e.location.kind==="system"&&systems.get(e.location.systemId)?.hexes.some(h=>h.id===e.location.hexId),"Invalid encounter");
+   check(Array.isArray(e.taskForceIds)&&new Set(e.taskForceIds).size===e.taskForceIds.length&&e.taskForceIds.every(f=>fleets.has(f)),"Invalid encounter fleets");
+   const owners=new Set(e.taskForceIds.map(f=>fleets.get(f).ownerId));check(owners.size>=2&&Array.isArray(e.decisions)&&e.decisions.length===owners.size&&new Set(e.decisions.map(d=>d.ownerId)).size===owners.size&&e.decisions.every(d=>owners.has(d.ownerId)&&[null,"fight","decline"].includes(d.choice)),"Invalid encounter decisions");
+   check(e.status==="battle-requested"?e.decisions.some(d=>d.choice==="fight"):e.status==="declined"?e.decisions.every(d=>d.choice==="decline"):e.decisions.some(d=>d.choice===null)&&!e.decisions.some(d=>d.choice==="fight"),"Encounter status mismatch");
+  }
+  for(const o of s.orders)check(fleets.get(o.taskForceId)?.ownerId===o.ownerId&&o.id===o.taskForceId&&o.pulse===s.pulse+1&&["combat","silent-running","convoy","intercept","shadow","ambush"].includes(o.mission)&&Array.isArray(o.path),"Invalid strategic order");
+  for(const p of m.locked)check(s.taskForces.filter(f=>f.ownerId===p).every(f=>s.orders.some(o=>o.taskForceId===f.id)),"Missing locked order");
+  for(const f of fleets.values())if(f.location.kind==="transit")check(systems.get(f.location.destinationId)?.hexes.some(h=>h.id===f.location.destinationHexId),"Invalid transit destination");
+ }
  const balances=indexed(s.resources,"resource");check(balances.size===players.size,"Missing participant resources");for(const b of balances.values())check(players.has(b.id)&&integer(b.ep)&&integer(b.cp),"Invalid resources");
  const battles=indexed(s.battleLinks,"battle link");for(const b of battles.values())check(Array.isArray(b.taskForceIds)&&b.taskForceIds.length>=2&&new Set(b.taskForceIds).size===b.taskForceIds.length&&b.taskForceIds.every(f=>fleets.has(f)),"Invalid battle participants");
  check(Array.isArray(s.rolls)&&Array.isArray(s.receipts)&&Array.isArray(s.journal),"Invalid campaign history");
@@ -58,10 +70,13 @@ function campaignView(s,actor){
  const base={id:s.id,name:s.name,revision:s.revision,pulse:s.pulse,status:s.status};
  if(consent){const ownConsent=consent.find(c=>c.id===actor);check(ownConsent,"Missing campaign consent");if(!ownConsent.accepted)return copy({...base,invitation:{ownerId:s.ownerId,accepted:false}});}
  const own=items=>items.filter(x=>x.ownerId===actor);
+ const orders=own(s.orders).map(({targetId,targetRef,targetLocation,...o})=>({...o,...(targetRef?{targetId:targetRef}:{})}));
+ const movement=s.movement?{locked:[...s.movement.locked],encounters:s.movement.encounters.filter(e=>e.decisions.some(d=>d.ownerId===actor)).map(e=>({id:e.id,pulse:e.pulse,location:e.location,status:e.status,taskForceIds:e.taskForceIds.filter(id=>s.taskForces.some(f=>f.id===id&&f.ownerId===actor)),choice:e.decisions.find(d=>d.ownerId===actor).choice}))}:null;
+ const visibleFleets=s.definition.visibility==="open"?s.taskForces.filter(f=>f.ownerId!==actor).map(f=>({id:f.id,ownerId:f.ownerId,location:f.location})):[];
  // Until Stage 4, deliberately expose only the player's own records. No inferred contacts.
  const definition={year:s.definition.year,visibility:s.definition.visibility};
  if(consent){for(const k of ['name','endurance','missions','maxPulses','payment','sides','facilities','objectives'])definition[k]=s.definition[k];}
- return copy({...base,definition,participants:s.participants.map(p=>({id:p.id,role:p.role})),...(consent?{setup:{consent:consent.map(c=>({id:c.id,accepted:c.accepted,ready:c.ready}))}}:{}),systems:s.systems.map(x=>({id:x.id,name:x.name,hexes:x.hexes.map(h=>({id:h.id,q:h.q,r:h.r}))})),routes:s.routes.map(x=>({id:x.id,from:x.from,to:x.to,pulses:x.pulses})),taskForces:own(s.taskForces),units:own(s.units),orders:own(s.orders),contacts:own(s.contacts),queues:own(s.queues),resources:s.resources.filter(x=>x.id===actor),journal:s.journal.filter(e=>e.audience.includes(actor)).map(e=>({type:e.type,...(typeof e.message==="string"?{message:e.message}:{})}))});
+ return copy({...base,definition,participants:s.participants.map(p=>({id:p.id,role:p.role})),...(consent?{setup:{consent:consent.map(c=>({id:c.id,accepted:c.accepted,ready:c.ready}))}}:{}),systems:s.systems.map(x=>({id:x.id,name:x.name,hexes:x.hexes.map(h=>({id:h.id,q:h.q,r:h.r}))})),routes:s.routes.map(x=>({id:x.id,from:x.from,to:x.to,pulses:x.pulses})),taskForces:own(s.taskForces),units:own(s.units),orders,contacts:own(s.contacts),...(movement?{movement}:{}),...(s.definition.visibility==='open'?{visibleFleets}:{} ),queues:own(s.queues),resources:s.resources.filter(x=>x.id===actor),journal:s.journal.filter(e=>e.audience.includes(actor)).map(e=>({type:e.type,...(typeof e.message==="string"?{message:e.message}:{})}))});
 }
 
 function campaignRoll(s,sides){
