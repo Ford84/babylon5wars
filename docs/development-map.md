@@ -50,3 +50,6 @@ Follow testing-guide.md and ship-import-guide.md. The central activation registr
 
 ## Routine model replacement
 Use [model-replacement-guide.md](model-replacement-guide.md), `.github/workflows/replace-registered-model.yml`, `scripts/replace-model.mjs` and targeted tactical generation/review. New viewer-only model registration or replacement using shared/model-imports.json; no mechanics or activation changes. Model-only and importer maintenance PRs use fast validation without gameplay, Designer or mandatory browser suites. Actual ship imports use the ship acceptance route.
+
+## Tactical Campaign (feature branch)
+Read [tactical-campaign-roadmap.md](tactical-campaign-roadmap.md) first. Campaign state and projections: `shared/campaign-state.mjs`; scenario/map/deployment and consent reducer: `shared/campaign-setup.mjs`; shared fleet catalogue validation port: `shared/campaign-fleet.mjs`; internal persistence: `worker/campaign-persistence.mjs`; authenticated setup API: `worker/campaign-routes.mjs` via `worker/optional-modules.mjs` (default off). Focused tests: `tests/campaign-stage*.test.mjs`. Do not open a PR, deploy or run full regression for intermediate milestones.
