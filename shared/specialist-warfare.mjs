@@ -85,8 +85,19 @@ export function massDriverStructureDamage({track,damage}){
 // No public ship may mount the staged weapon. The synthetic test hull's
 // verified geometry is a fixture, never a claim about the Tavor SCS.
 export function massDriverResearchMount(hull,mount){return typeof hull?.id==='string'&&hull.id.startsWith('custom-test:mass-driver-')&&mount?.weaponId==='mass-driver'&&mount.arc?.verified===true;}
+// Compendium PDF p91: only a total derelict lacks local manoeuvring escape.
+// Conservative research interpretation: require physical destruction of every
+// reviewed engine and thruster, not a temporary shutdown, spent thrust or flag.
+// Gravitic/organic and other specialist propulsion remain unreviewed.
+export function massDriverTotalDerelict(target,hull){
+ if(target?.speed!==0||!hull||hull.graviticDrive||hull.shadowEquipment||hull.powerModel==='capacitor'||!['capital','heavy_combat'].includes(hull.class))return false;
+ const trial=target.private_state?.trial,damage=trial?trial.condition?.damage:target.public_state?.damage;
+ if(!damage?.tracks||damage.shipDestroyed||target.withdrawn)return false;
+ const systems=hull.scs?.systems??[],engines=systems.filter(s=>s.kind==='engine'),thrusters=systems.filter(s=>s.kind==='thruster');
+ return engines.length>0&&thrusters.length>0&&[...engines,...thrusters].every(s=>s.verified===true&&integer(s.boxes,1)&&integer(damage.tracks[s.id]?.marked)&&damage.tracks[s.id].marked===s.boxes);
+}
 export function massDriverResearchTarget(shooter,target,hull,isBase=false){
- const e=massDriverEligibility(shooter,{...target,class:hull?.class,isBase});if(!e.allowed)return e;
+ const e=massDriverEligibility(shooter,{...target,class:hull?.class,isBase,totalDerelict:massDriverTotalDerelict(target,hull)});if(!e.allowed)return e;
  if(!hull||['fighter-flight','shuttle','combat-flyer','planet'].includes(target.kind))return {allowed:false,reason:'Mass Driver requires a reviewed ship or base'};
  if(!['capital','heavy_combat','base','enormous'].includes(hull.class)&&!isBase)return {allowed:false,reason:'No printed Mass Driver fire control for this derelict size'};
  if(hull.shadowEquipment||hull.powerModel==='capacitor'||target.private_state?.trial?.chameleon||target.private_state?.trial?.advancedSystems?.adaptiveArmour)return {allowed:false,reason:'Mass Driver specialist defences require further research'};
