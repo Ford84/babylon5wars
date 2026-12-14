@@ -19,7 +19,7 @@ import {whirlpoolModelPlan} from '../shared/terrain-hyperspace-whirlpool.mjs';
 import {createHyperspaceWhirlpoolObject} from './hyperspace-whirlpool-object.js';
 import {acquireModelAsset} from './model-loaders.js';
 import {markPlanetRenderLayer} from './earth-render-profile.js';
-import {prepareEarthMaterials,describeEarthAtmosphere,EARTH_MATERIAL_CAPTURE,earthMaterialDiagnostics} from './earth-sketchfab-materials.js';
+import {prepareEarthMaterials,describeEarthAtmosphere,EARTH_MATERIAL_CAPTURE,earthMaterialDiagnostics,EARTH_4F_MATERIAL,applyEarth4FMaterials} from './earth-sketchfab-materials.js';
 import {terrainModelPlan,ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality,BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
@@ -200,7 +200,7 @@ export function createPlanetAnimation(source,content,periodSeconds){
  mixer.update(0);
  return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),seek:seconds=>mixer.setTime(seconds%periodSeconds),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
-export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,maxTextureSize=Infinity,maxAnisotropy=1,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),legacyMeteorVariants=false}){
+export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,earth4FSettings=null,maxTextureSize=Infinity,maxAnisotropy=1,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),legacyMeteorVariants=false}){
  const root=new THREE.Group();scene.add(root);
  let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true,whirlpoolObject=null,whirlpoolBoundariesVisible=true;
  const boundsByAnimation=new WeakMap(),activeAnimations=new Set();let view=null,refreshCelestialLOD=()=>{};
@@ -320,7 +320,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       // Apply the same materials to all four tiers after assembling all GLB parts.
       // Earth gameplay atmosphere coverage remains represented by its hex overlay.
       if(choice.renderProfile==='earth'){
-       resources.push(...await prepareEarthMaterials(outer,choice,{worldRadius:p.radius,loader:earthTextureLoader,maxAnisotropy}));
+       resources.push(...await prepareEarthMaterials(outer,choice,{worldRadius:p.radius,loader:earthTextureLoader,maxAnisotropy,...(earth4FSettings?{calibration:EARTH_4F_MATERIAL}:{})}));
+        if(earth4FSettings)applyEarth4FMaterials(outer,earth4FSettings(),maxAnisotropy);
        if(!active())throw Error('Stale Earth material load');
       }
       if(p.atmosphereRadius){

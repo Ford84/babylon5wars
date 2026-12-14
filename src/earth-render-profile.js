@@ -19,6 +19,30 @@ export const EARTH_LIGHT_PROFILE=Object.freeze({...EARTH_DIRECTION_PROFILE,sunli
 // Preserve the captured exposure. Threshold bloom so ordinary diffuse
 // detail isn't doubled/blurred, and use a luminance-aware filmic mix.
 export const EARTH_RENDER_PROFILE=Object.freeze({...EARTH_LIGHT_PROFILE,saturation:1.55,bloom:.45,bloomThreshold:.12,detailGain:.5,filmicLumaMix:.35});
+// Stage 4F is a bounded visual calibration, not a claim of identical shader units.
+// Old profiles remain unchanged for historical comparisons.
+export const EARTH_4F_BASELINE=Object.freeze({exposure:EARTH_RENDER_PROFILE.exposure,saturation:1.55,bloom:.45,bloomThreshold:.12,sharpen:EARTH_RENDER_PROFILE.sharpen,detailGain:.5,filmicLumaMix:.35,sunlight:2,directional:0,normalStrength:1,glossiness:.75,ior:1.55,specular:.781745167168436,cloudGain:1.15,outerOpacity:1,innerOpacity:1,discHaze:1,anisotropy:1,displaySharpen:0});
+export const EARTH_4F_DEFAULT=Object.freeze({...EARTH_4F_BASELINE,saturation:1.85,bloom:.65,bloomThreshold:.08,detailGain:.75,filmicLumaMix:.15,sunlight:1.6,directional:1,normalStrength:1.5,glossiness:.82,ior:1.55,cloudGain:1.2,outerOpacity:.95,innerOpacity:.9,discHaze:.65,anisotropy:8,displaySharpen:.35});
+export const EARTH_4F_FIELDS=Object.freeze([
+ ['exposure','Exposure',.25,2,.01],['saturation','Saturation',0,2.5,.05],
+ ['bloom','Bloom',0,1.5,.025],['bloomThreshold','Bloom threshold',0,.5,.01],
+ ['sharpen','Sharpening',0,1.5,.025],['detailGain','HDR detail gain',0,2,.05],
+ ['displaySharpen','Display detail gain',0,1,.05],['filmicLumaMix','Filmic luminance mix',0,1,.05],
+ ['sunlight','Sunlight intensity',0,4,.05],['directional','Captured directional sun (0 = tactical point)',0,1,1],
+ ['normalStrength','Surface relief',0,3,.05],['glossiness','Ocean gloss / land roughness',0,1,.025],
+ ['ior','Surface IOR',1,2,.025],['specular','Specular intensity',0,1,.025],
+ ['cloudGain','Cloud brightness',0,2,.05],['outerOpacity','Outer atmosphere opacity',0,1.4,.05],
+ ['innerOpacity','Inner atmosphere opacity',0,1.4,.05],['discHaze','Atmospheric disc haze',0,1,.05],
+ ['anisotropy','Surface anisotropy',1,16,1]
+].map(Object.freeze));
+export function sanitiseEarth4F(input={},fallback=EARTH_4F_DEFAULT){
+ return Object.fromEntries(EARTH_4F_FIELDS.map(([key,,min,max])=>{
+  const v=input?.[key];return [key,typeof v==='number'&&Number.isFinite(v)?THREE.MathUtils.clamp(v,min,max):fallback[key]];
+ }));
+}
+export function earth4FRenderProfile(settings=EARTH_4F_DEFAULT){
+ const s=sanitiseEarth4F(settings);return {...EARTH_RENDER_PROFILE,...s,directional:!!s.directional};
+}
 export const THEIA_RENDER_PROFILE=Object.freeze({
  exposure:2,saturation:1.7962577962577964,brightness:-0.644,contrast:0,
  bloom:0.14414414414414414,bloomThreshold:0,bloomRadius:1,sharpen:0.9349890430971514,
@@ -67,7 +91,7 @@ export function correctEarthAtmosphere(object){
 }
 
 export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_RENDER_PROFILE,underlayScene=null,earthLightOrigin=null}={}){
- const p=earthProfile;
+ const p={...earthProfile};
  const renderProfiles=profiles.map(config=>config.name==='earth'?{...config,profile:p}:config);
  // Tactical Earth receives a fixed battlefield-centred point key, with
  // no distance attenuation: map distances are a gameplay convention.
@@ -78,12 +102,16 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
   const sun=boardKey?new THREE.PointLight(colour,profile.sunlight,0,0):new THREE.DirectionalLight(colour,profile.sunlight);
   sun.position.set(...(boardKey?earthLightOrigin:profile.sunDirection));sun.layers.set(layer);scene.add(sun);return sun;
  });
+ // Only the live 4F tactical profile opts into switching between source and board keys.
+ const earthIndex=renderProfiles.findIndex(x=>x.name==='earth');
+ const alternateSun=earthLightOrigin!==null&&Object.hasOwn(p,'directional')?new THREE.DirectionalLight(0xffffff,p.sunlight):null;
+ if(alternateSun){alternateSun.position.set(...p.sunDirection);alternateSun.layers.set(EARTH_RENDER_LAYER);scene.add(alternateSun);}
  const viewRotation=new THREE.Quaternion();
  const screen=new THREE.Scene(),screenCamera=new THREE.Camera(),geometry=new THREE.PlaneGeometry(2,2);
  const uniforms={
   image:{value:null},depthImage:{value:null},pixel:{value:new THREE.Vector2()},
   exposure:{value:p.exposure},saturation:{value:p.saturation},bloom:{value:p.bloom},
-  threshold:{value:p.bloomThreshold},sharpen:{value:p.sharpen},brightness:{value:p.brightness},filmicMode:{value:1},earthRadiance:{value:0},detailGain:{value:.25},filmicLumaMix:{value:0},bloomRadius:{value:p.bloomRadius},aberration:{value:p.chromaticAberration}
+  threshold:{value:p.bloomThreshold},sharpen:{value:p.sharpen},brightness:{value:p.brightness},filmicMode:{value:1},earthRadiance:{value:0},detailGain:{value:.25},displaySharpen:{value:0},filmicLumaMix:{value:0},bloomRadius:{value:p.bloomRadius},aberration:{value:p.chromaticAberration}
  };
  const material=new THREE.ShaderMaterial({
   uniforms,transparent:true,depthTest:true,depthWrite:true,toneMapped:false,
@@ -95,7 +123,7 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
    varying vec2 vUv;
    uniform sampler2D image,depthImage;
    uniform vec2 pixel;
-   uniform float exposure,saturation,bloom,threshold,sharpen,brightness,filmicMode,bloomRadius,aberration,earthRadiance,detailGain,filmicLumaMix;
+   uniform float exposure,saturation,bloom,threshold,sharpen,brightness,filmicMode,bloomRadius,aberration,earthRadiance,detailGain,displaySharpen,filmicLumaMix;
    vec3 filmic(vec3 x){
     // Optimised Cineon-style filmic curve, converted back to linear
     // before the renderer's standard output colour-space conversion.
@@ -134,6 +162,18 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
      float y=dot(exposed,weights);
      vec3 lumaMapped=exposed*filmic(vec3(y)).r/max(y,0.0001);
      mapped=mix(mapped,lumaMapped,filmicLumaMix);
+    }
+    // Display-space high-pass restores small luminance differences compressed
+    // by the tone curve. Bound the correction to avoid halos and colour ringing.
+    if(earthRadiance>0.5 && displaySharpen>0.){
+     // Use the same transfer function on both unfiltered samples.
+     // A flat bright region must not be sharpened merely because bloom is on.
+     vec3 localExposed=max(vec3(0.),local)*exposure*exp2(brightness);
+     vec3 centreExposed=max(vec3(0.),centre.rgb)*exposure*exp2(brightness);
+     float localY=dot(filmicMode>0.5?filmic(localExposed):clamp(localExposed,0.,1.),weights);
+     float centreY=dot(filmicMode>0.5?filmic(centreExposed):clamp(centreExposed,0.,1.),weights);
+     float delta=clamp(centreY-localY,-0.08,0.08)*displaySharpen*sharpen;
+     mapped=max(vec3(0.),mapped+vec3(delta));
     }
     float luminance=dot(mapped,weights);
     mapped=clamp(mix(vec3(luminance),mapped,saturation),0.,1.);
@@ -187,6 +227,7 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
    camera.getWorldQuaternion(viewRotation);
    for(const config of active){
     const q=config.profile;
+    if(config.name==='earth'){const key=suns[earthIndex];key.intensity=q.sunlight;if(alternateSun){key.visible=!q.directional;alternateSun.visible=!!q.directional;alternateSun.intensity=q.sunlight;}}
     // Theia's captured key is almost along the preview camera's +Z
     // axis. Keep that relative angle as the tactical camera orbits.
     // A fixed world-space key can leave the whole visible globe dark.
@@ -194,7 +235,7 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
     if(config.name==='theia'){const sun=suns[renderProfiles.indexOf(config)];sun.position.set(...q.sunDirection).applyQuaternion(viewRotation);}
     for(const key of ['exposure','saturation','bloom','sharpen','brightness','bloomRadius'])uniforms[key].value=q[key];
     uniforms.earthRadiance.value=config.name==='earth'?1:0;
-    uniforms.detailGain.value=q.detailGain??.25;uniforms.filmicLumaMix.value=q.filmicLumaMix??0;
+    uniforms.detailGain.value=q.detailGain??.25;uniforms.displaySharpen.value=q.displaySharpen??0;uniforms.filmicLumaMix.value=q.filmicLumaMix??0;
     uniforms.threshold.value=q.bloomThreshold;uniforms.filmicMode.value=q.filmic?1:0;uniforms.aberration.value=q.chromaticAberration;
     camera.layers.mask=1<<config.layer;renderer.setRenderTarget(target);renderer.setClearColor(0,0);
     renderer.clear(true,true,true);renderer.render(scene,camera);
@@ -211,5 +252,5 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
    renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);
   }
  }
- return {render,dispose(){if(disposed)return;disposed=true;releaseTarget();for(const sun of suns){scene.remove(sun);sun.dispose();}geometry.dispose();material.dispose();}};
+ return {render,setEarthProfile(next){Object.assign(p,next);},dispose(){if(disposed)return;disposed=true;releaseTarget();for(const sun of [...suns,...(alternateSun?[alternateSun]:[])]){scene.remove(sun);sun.dispose();}geometry.dispose();material.dispose();}};
 }
