@@ -166,9 +166,12 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
     // Display-space high-pass restores small luminance differences compressed
     // by the tone curve. Bound the correction to avoid halos and colour ringing.
     if(earthRadiance>0.5 && displaySharpen>0.){
+     // Use the same transfer function on both unfiltered samples.
+     // A flat bright region must not be sharpened merely because bloom is on.
      vec3 localExposed=max(vec3(0.),local)*exposure*exp2(brightness);
+     vec3 centreExposed=max(vec3(0.),centre.rgb)*exposure*exp2(brightness);
      float localY=dot(filmicMode>0.5?filmic(localExposed):clamp(localExposed,0.,1.),weights);
-     float centreY=dot(mapped,weights);
+     float centreY=dot(filmicMode>0.5?filmic(centreExposed):clamp(centreExposed,0.,1.),weights);
      float delta=clamp(centreY-localY,-0.08,0.08)*displaySharpen*sharpen;
      mapped=max(vec3(0.),mapped+vec3(delta));
     }

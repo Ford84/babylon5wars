@@ -74,6 +74,10 @@ try{
  assert.equal(normalCandidate.texture.reliefMode,'native-normal');assert.equal(normalCandidate.texture.bump,null);
  assert.equal(normalCandidate.texture.normal.width,2048);assert.equal(normalCandidate.texture.normal.height,1024);
  assert.equal(calibration.filter(x=>x.name.startsWith('relief-bump-')).length,6);
+ const combined=calibration.find(x=>x.name==='stage4f-combined'),liveBaseline=calibration.find(x=>x.name==='stage4f-live-stage4e');
+ assert.ok(combined&&liveBaseline,'Stage 4F comparisons rendered');
+ assert.notEqual(combined.reference.mean,liveBaseline.reference.mean,'live changes affect rendered globe');
+ for(const view of ['reference','tactical'])assert.ok(Math.abs(liveBaseline[view].mean-normalCandidate[view].mean)<2,'live Stage 4E preset preserves historical mean: '+view);
  await writeFile(dir+'/earth-calibration.json',JSON.stringify(calibration,null,2));
  const quality=page.getByRole('combobox',{name:'Asset Verification Tier'}),planet=page.getByRole('combobox',{name:'Planet',exact:true});
  assert.equal(await quality.inputValue(),'high');

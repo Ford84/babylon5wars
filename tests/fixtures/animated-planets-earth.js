@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {createMeteorParticleSwarm} from '../../src/meteor-swarm-object.js';
-import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE,EARTH_4F_DEFAULT,earth4FRenderProfile} from '../../src/earth-render-profile.js';
+import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,earth4FRenderProfile} from '../../src/earth-render-profile.js';
 
 import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,EARTH_RELIEF_MATERIAL,earthMaterialRole,EARTH_4F_MATERIAL,applyEarth4FMaterials} from '../../src/earth-sketchfab-materials.js';
 import {acquireModelAsset} from '../../src/model-loaders.js';
@@ -118,6 +118,14 @@ export async function compareEarthCalibration(){
     camera.position.set(-Math.sqrt(3)/2,2,.5).normalize().multiplyScalar(40);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
     pass.render(true);const tactical=sample('default-tactical');
     samples.push({name,reference,tactical,texture:earthMaterialDiagnostics(outer),glError:gl.getError()});
+    if(name==='stage4f-combined'){
+     applyEarth4FMaterials(outer,EARTH_4F_BASELINE,renderer.capabilities.getMaxAnisotropy());
+     pass.setEarthProfile(earth4FRenderProfile(EARTH_4F_BASELINE));pass.render(true);
+     const tactical=sample('default-tactical');
+     camera.position.set(-.00099,-.000065,1).normalize().multiplyScalar(40);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
+     pass.render(true);const reference=sample('reference-direction');
+     samples.push({name:'stage4f-live-stage4e',reference,tactical,texture:earthMaterialDiagnostics(outer),glError:gl.getError()});
+    }
    }finally{pass?.dispose();scene.remove(outer);spin?.dispose();resources.forEach(x=>x.dispose());}
   }
   return samples;
