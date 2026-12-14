@@ -7,13 +7,16 @@ import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
+import {armedShuttleProfile} from './combat-flyers.mjs';
 const fail=m=>{throw new RangeError(m)};
 const integer=(n,min=0)=>Number.isSafeInteger(n)&&n>=min;
 const trial=u=>u.private_state?.trial;
 const live=(u,turn)=>!u.withdrawn&&!u.escaped&&!effectiveCondition(trial(u),turn).shipDestroyed;
 const unitProfile=u=>minesweeperSourceProfile(hullProfile(trial(u)?.libraryId));
 const craftKind=u=>u.kind==='fighter-flight'?'fighter':isMinesweepingShuttle(u)?'minesweeping-shuttle':'shuttle';
-const craftAvailable=u=>u.kind==='fighter-flight'?fighterOperationalStats(u).offensiveBonus:craftKind(u)==='minesweeping-shuttle'?4:3;
+// KS 9.9.5: the default three points are for ordinary shuttles only;
+// a printed armed craft offensive rating takes precedence.
+const craftAvailable=u=>u.kind==='fighter-flight'?fighterOperationalStats(u).offensiveBonus:craftKind(u)==='minesweeping-shuttle'?4:Math.max(0,(armedShuttleProfile(u)?.offensiveBonus??3)-(u.mineDetectionSpent??0));
 const own=(o,k)=>Object.hasOwn(o??{},k);
 export function setupBattleMinefield(s,players,config){
  if(config==null)return;
@@ -64,7 +67,7 @@ export function revealBattleMineEW(s){
   for(const [id,n] of Object.entries(a?.turn===s.turn?a.mineLocks:{})){const mine=f.mines.find(m=>m.id===id&&!m.destroyed);if(!mine)continue;const lock=mineSpecificLock({turn:s.turn,unit:detector(u,trial(u).ewAllocation.available,s.turn),mine,seen:f.seen,offensiveEW:n});f.specificLocks.push(lock);(f.identified[u.owner_id]??={})[id]=mine.kind;}
  }
  for(const u of s.ships.filter(x=>live(x,s.turn))){const a=f.allocations[u.id]??0;observe(s,u,detector(u,a,s.turn),a);}
- for(const u of activeSmallCraft(s)){const a=f.allocations[u.id]??0;if(a>0){observe(s,u,detector(u,0,s.turn),a);if(u.kind==='fighter-flight')u.mineDetectionSpent=a;}}
+ for(const u of activeSmallCraft(s)){const a=f.allocations[u.id]??0;if(a>0){observe(s,u,detector(u,0,s.turn),a);u.mineDetectionSpent=a;}}
 }
 export function observeBattleMineMovement(s,u,path){
  const f=s.minefield;if(!f||f.turn!==s.turn||!Array.isArray(path)||!path.length||u.withdrawn||u.escaped)return;
@@ -79,4 +82,4 @@ export function battleMinefieldView(s,viewer){
  const fireOptions=s.phase==='fire_commit'?s.ships.filter(u=>u.owner_id===viewer&&live(u,s.turn)).flatMap(u=>mineShotOptions(s,u,[...s.ships,...activeSmallCraft(s)])):[];
  return {research:true,...(f.mixedCombatResearch?{mixedCombatResearch:true}:{}),combatResearch:f.combatResearch===true,dewActivationResearch:f.dewActivationResearch===true,dewShipCombatResearch:f.dewShipCombatResearch===true,contacts,options,fireOptions,ownCost:f.costByOwner[viewer]??0,generalLocks:Object.fromEntries([...s.ships,...activeSmallCraft(s)].filter(u=>u.owner_id===viewer&&f.turn===s.turn&&f.general[u.id]).map(u=>[u.id,structuredClone(f.general[u.id])]))};
 }
-export function resetMineDetectionSpend(s){for(const f of s.fighterFlights??[])delete f.mineDetectionSpent;if(s.minefield)delete s.minefield.committed;}
+export function resetMineDetectionSpend(s){for(const f of [...(s.fighterFlights??[]),...(s.shuttles??[])])delete f.mineDetectionSpent;if(s.minefield)delete s.minefield.committed;}
