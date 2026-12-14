@@ -24,5 +24,20 @@ try{
  await page.screenshot({path:dir+'/blue-arrival.png'});await page.locator('#refresh').click();await page.waitForFunction(()=>window.sample?.jumpVortices.length===0);
  await page.locator('#refresh').click();await page.waitForTimeout(250);assert.equal((await page.evaluate(()=>window.sample.jumpVortices)).length,0,'a snapshot refresh must not replay a completed arrival');
  await page.locator('#unmount').click();await page.waitForFunction(()=>!document.querySelector('.map3d-viewport canvas'));
+ await page.locator('#placement').click();
+ const hex=page.getByLabel('Jump Point Hex'),facing=page.getByLabel('Entry Side · Approach From');
+ assert.equal(await page.locator('[data-jump-q]').count(),61);assert.equal(await hex.inputValue(),'');
+ assert.equal(await page.getByRole('button',{name:'Open Jump Point',exact:true}).isDisabled(),true);
+ await page.locator('[data-jump-q="11"][data-jump-r="15"]').click();assert.equal(await hex.inputValue(),'11,15');
+ await page.locator('[data-jump-facing="4"] circle').click();assert.equal(await facing.inputValue(),'4');
+ await page.locator('#switch-map').click();const host=page.locator('.map3d-viewport');await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.jumpPlacementHexCount==='61'&&document.querySelector('.map3d-viewport')?.dataset.jumpPlacementProbe);
+ assert.equal(await hex.inputValue(),'11,15');assert.equal(await facing.inputValue(),'4');
+ const clickProjected=async(kind,predicate)=>{const probe=JSON.parse(await host.getAttribute('data-jump-placement-probe')),point=probe[kind].find(predicate),box=await host.locator('canvas').boundingBox();assert.ok(point&&box);await page.mouse.click(box.x+point.x*box.width,box.y+point.y*box.height);};
+ await clickProjected('cells',p=>p.q===10&&p.r===16);assert.equal(await hex.inputValue(),'10,16');
+ await page.waitForFunction(()=>JSON.parse(document.querySelector('.map3d-viewport').dataset.jumpPlacementProbe).handles.length===6);
+ await clickProjected('handles',p=>p.facing===2);assert.equal(await facing.inputValue(),'2');
+ await page.locator('#switch-map').click();assert.equal(await hex.inputValue(),'10,16');assert.equal(await facing.inputValue(),'2');
+ await page.getByRole('button',{name:'Open Jump Point',exact:true}).click();assert.deepEqual(JSON.parse(await page.locator('#sent').textContent()),{type:'jump',open:true,q:10,r:16,facing:2});
+ await page.locator('#lock').click();assert.equal(await page.locator('[data-jump-q]').count(),0);
  assert.deepEqual(errors,[]);await writeFile(dir+'/results.json',JSON.stringify({status:'passed',triangles:original.triangles,textureRequests,errors},null,2));
 }finally{await browser.close();}

@@ -58,3 +58,12 @@ test('complete four-hex selection has 61 cells, clips rectangular edges and excl
  const edge={q:0,r:9},rect=MAP_PRESETS['standard-rect'];assert.ok(jumpPlacementCells({ship:edge,bounds:rect,range:4}).length<61);
  assert.equal(jumpPlacementCells({ship,bounds,range:4,points:[{...ship,status:'forming'}]}).length,60);
 });
+
+import {jumpFacingHandles,pickJumpWorld} from '../src/jump-placement-ui.mjs';
+import {hexWorld} from '../shared/map-camera.mjs';
+test('map picking resolves axial centre and all six physical entry sides; invalid/disabled clicks do nothing',()=>{
+ const chosen={q:10,r:15},cells=jumpPlacementCells({ship:chosen,bounds:MAP_PRESETS.standard,range:4});const picker={cells,chosen};
+ for(const point of cells){const w=hexWorld(point.q,point.r);assert.deepEqual(pickJumpWorld(picker,w.x,w.z),{point});}
+ for(const h of jumpFacingHandles(chosen))assert.deepEqual(pickJumpWorld(picker,h.x,h.z),{facing:h.facing});
+ const outside=hexWorld(15,15);assert.equal(pickJumpWorld(picker,outside.x,outside.z),null);const w=hexWorld(10,15);assert.equal(pickJumpWorld({...picker,disabled:true},w.x,w.z),null);
+});

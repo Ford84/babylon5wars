@@ -22,7 +22,7 @@ export function useJumpPlacement(detail,userId,busy,gameId){
  const chosen=cells.find(p=>jumpKey(p)===jumpKey(current.point))??null;
  const facing=current.facing??ship.facing;
  const update=patch=>setState(old=>({...((old.scope===scope&&old.shipId===ship.id)?old:{}),scope,shipId:ship.id,...patch}));
- const pick={shipId:ship.id,cells,chosen,facing,disabled:!!busy,choose:p=>{if(!busy&&cells.some(c=>jumpKey(c)===jumpKey(p)))update({point:{q:p.q,r:p.r}});},setFacing:value=>{if(!busy&&Number.isInteger(value)&&value>=0&&value<6)update({facing:value});}};
+ const pick={shipId:ship.id,cells,chosen,facing,disabled:!!busy,choose:p=>{if(!busy&&(p===null||cells.some(c=>jumpKey(c)===jumpKey(p))))update({point:p?{q:p.q,r:p.r}:null});},setFacing:value=>{if(!busy&&Number.isInteger(value)&&value>=0&&value<6)update({facing:value});}};
  return {shipId:ship.id,selectShip:id=>{if(!busy&&own.some(u=>u.id===id))setState({scope,shipId:id});},picker:status?.ready&&!status.phasing?pick:null};
 }
 // World-plane geometry uses the same axial lattice as both map renderers.
