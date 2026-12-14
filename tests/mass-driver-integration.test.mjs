@@ -16,6 +16,9 @@ import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs'
 import {systemDamageCapacity} from '../shared/starbase-rules.mjs';
 import {massDriverResearchMount,massDriverResearchTarget,massDriverTotalDerelict} from '../shared/specialist-warfare.mjs';
 import {facingDirections,baseCalledShotOptions} from '../shared/weapon-targeting.mjs';
+import {newSentriFlight} from '../shared/centauri-combat-data.mjs';
+import {fighterDefensiveReserve,resolveFighterDefensiveFire} from '../shared/fighter-defensive-fire.mjs';
+import {terrainBlockingHexes} from '../shared/terrain-physical.mjs';
 import {independentGunCount} from '../shared/independent-guns.mjs';
 // Only a synthetic research mount: deliberately not the Tavor geometry.
 const orig=hullProfile(LIB.id),research={...orig,id:'custom-test:mass-driver-launcher',weapons:[shipWeapon('mass-driver',1),...orig.weapons.filter(w=>w.id!=='plasma-accelerator')],weaponMounts:orig.weaponMounts.map(m=>m.id==='plasma_forward'?{...m,weaponId:'mass-driver',arc:{...m.arc,source:'Synthetic research fixture, not Tavor arc'}}:m)};
@@ -127,6 +130,7 @@ test('total derelict admission requires permanent physical propulsion destructio
  for(const s of drives)t.condition.damage.tracks[s.id].marked=s.boxes;
  assert.equal(massDriverTotalDerelict(b,research),true);
  assert.equal(massDriverResearchTarget(a,b,research,false).allowed,true);
+ assert.equal(validate([a,b]).shots.length,1);
  assert.equal(massDriverResearchTarget(a,{...b,speed:1},research,false).allowed,false);
  const view={...b,private_state:undefined,public_state:{...b.public_state,damage:structuredClone(t.condition.damage)}};
  assert.equal(massDriverTotalDerelict(view,research),true);
@@ -137,9 +141,20 @@ test('total derelict admission requires permanent physical propulsion destructio
 });
 test('Mass Driver physical line of sight rejects intervening solid terrain and permits an unobstructed path',()=>{
  const [a,b]=make(),mount=research.weaponMounts.find(m=>m.id===shot.mountId);
- const blocked=[{q:4,r:5}];
+ const blocked=terrainBlockingHexes({terrainType:'clear-space',terrainHazards:[{type:'asteroid',hexes:[{q:4,r:5}]}]});
+ assert.deepEqual(blocked,[{q:4,r:5}]);
  assert.equal(massDriverFireAdmission({shooter:a,target:b,mount,verifiedTerrain:true,blockingHexes:blocked}).allowed,false);
  assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[a,b],turn,fire:{shots:[shot]},blockingHexes:blocked}),/Line of sight blocked/);
  assert.equal(massDriverFireAdmission({shooter:a,target:b,mount,verifiedTerrain:true,blockingHexes:[{q:4,r:6}]}).allowed,true);
+ assert.equal(validate([a,b]).shots.length,1);
+});
+
+test('fighter defensive reserves cannot escort a ship against non-ballistic Mass Driver fire',()=>{
+ const [a,b]=make(),flight={...newSentriFlight(),id:'escort',owner_id:'p2',kind:'fighter-flight',status:'deployed',q:b.q,r:b.r,facing:1};
+ const reserve=fighterDefensiveReserve(flight,turn);
+ const attacks=[{id:attackId(shot),source:a,target:b,targets:[b],interceptable:true,ballistic:false,weaponCategory:'matter'}];
+ const assignments=[{flightId:flight.id,groupId:reserve.groups[0].id,attackId:attacks[0].id}];
+ assert.throws(()=>resolveFighterDefensiveFire({flight,turn,assignments,attacks}),/cannot protect this target/);
+ assert.throws(()=>resolveFighterDefensiveFire({flight,turn,assignments,attacks,defensiveInterceptMission:true}),/only engages ballistic/);
  assert.equal(validate([a,b]).shots.length,1);
 });
