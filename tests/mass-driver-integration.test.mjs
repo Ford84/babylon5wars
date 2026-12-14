@@ -69,3 +69,14 @@ test('guided Mass Driver hit skips location dice, marks facing weighted structur
  const frozen=structuredClone(s.resolution.states.b);assert.equal(step('combat-ok'),true);
  const replay=adjudicateVorchanShipTier({ships:s.fireSnapshot,attacks:s.attacks,rollJournal:JSON.parse(JSON.stringify(s.dice)),defenderChoices:s.choices,turn,scenario,baseSectionLedger:s.baseSectionInitial});assert.equal(replay.complete,true);assert.deepEqual(replay.states.b,frozen);assert.equal(replay.outcomes[0].discarded,136);
 });
+
+test('research target gate rejects ordinary stationary ships, mobile bases and unreviewed specialist defences',()=>{
+ const [a,b]=make();
+ assert.equal(massDriverResearchTarget(a,b,base,true).allowed,true);
+ assert.equal(massDriverResearchTarget(a,{...b,speed:1},base,true).allowed,false);
+ assert.equal(massDriverResearchTarget(a,{...b,kind:'fighter-flight'},base,true).allowed,false);
+ assert.equal(massDriverResearchTarget(a,b,{...base,powerModel:'capacitor'},true).allowed,false);
+ assert.equal(massDriverResearchTarget(a,b,{...base,shadowEquipment:{}},true).allowed,false);
+ assert.equal(massDriverResearchTarget(a,{...b,private_state:{trial:{advancedSystems:{adaptiveArmour:{}}}}},base,true).allowed,false);
+ assert.equal(massDriverResearchTarget(a,{...b,totalDerelict:false},orig,false).allowed,false);
+});
