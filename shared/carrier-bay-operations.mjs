@@ -35,7 +35,7 @@ export function carrierBayOptions(s,ship,hull,bays,o){
   const craft=(s.shuttles??[]).find(c=>c.id===id);if(craft)candidates[id]=shuttleBayCraft(craft);
  }
  for(const x of o.fighterSupport.recover){const f=s.fighterFlights.find(f=>f.id===x.flightId);if(f)candidates[x.id]=fighterBayCraft(f,x.slot);}
- const recoveryBays=Object.fromEntries(Object.entries(candidates).map(([id,c])=>[id,bays.filter(b=>b.available&&bayFits(hull,b,[c])).map(b=>b.systemId)]));
+ const recoveryBays=Object.fromEntries(Object.entries(candidates).map(([id,c])=>[id,bays.filter(b=>b.available&&bayFits(hull,b,[c])&&(!o.tractorRecover?.find(x=>x.id===id)?.pilotBayIds||o.tractorRecover.find(x=>x.id===id).pilotBayIds.includes(b.systemId))).map(b=>b.systemId)]));
  o.recover=o.recover.filter(id=>recoveryBays[id]?.length);o.tractorRecover=(o.tractorRecover??[]).filter(x=>recoveryBays[x.id]?.length);
  return {bays:describeHangarBays(bays,occupants),recoveryBays,recoveryCandidates:candidates,occupantBays:Object.fromEntries([...byId].map(([id,c])=>[id,c.bayId]))};
 }

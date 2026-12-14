@@ -1,4 +1,6 @@
 import {resistingPilotAdmission} from './captured-pilot-battle.mjs';
+import {hasIndependentBays,hangarBayStates,configuredCarrierHull} from './hangar-bays.mjs';
+import {armedShuttleProfile} from './combat-flyers.mjs';
 import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
@@ -41,7 +43,7 @@ export function currentCraftTractorThrust(u,turn,willing=false){
  if(willing||u.disabled||u.launchedTurn===turn)return 0;
  const m=u.movement;
  check(m?.turn===turn&&Number.isSafeInteger(m.spent)&&m.spent>=0,'Missing verified current-turn craft thrust');
- check(m.spent<=(u.stats?.thrust??4),'Invalid craft thrust expenditure');
+ check(m.spent<=(u.stats?.thrust??armedShuttleProfile(u)?.thrust??4),'Invalid craft thrust expenditure');
  return m.spent;
 }
 function model(u,turn,willing=false,forAttachment=false){
@@ -199,15 +201,20 @@ export function tractorCaptureOptions(s,carrier){
   if(x.craftType==='centauri-armed-yacht'&&l.willing&&x.owner_id===carrier.owner_id&&x.originalCarrierId!==carrier.id)return [];
   const admission=resistingPilotAdmission(s,carrier,x,l);
   if(!admission.allowed)return [];
-  return [{id:x.id,label:x.label,willing:l.willing,...(admission.pilot?{resistingPilot:true}:{})}];
+  return [{id:x.id,label:x.label,willing:l.willing,...(admission.pilot?{resistingPilot:true,pilotBayIds:admission.bayIds}:{})}];
  });
 }
-export function boardTractorCraft(s,carrier,id){
+export function boardTractorCraft(s,carrier,id,bayId=null){
  const l=tractorSourceLinks(s,carrier.id).find(l=>l.targetId===id),x=find(s,id);
  check(l?.targetId===id&&tractorCaptureOptions(s,carrier).some(o=>o.id===id),'Illegal tractor recovery');
- const e=effectiveCondition(t(carrier),s.turn),slot='hangar:'+e.hangarCapacity;
- boardCapturedCraft({phase:'hangar-operations',turn:s.turn,link:l,source:carrier,target:{...x,disabled:!!x.disabled},openHangarSlots:[slot],hangarOperational:e.hangarCapacity>0&&!e.powerOff,slotId:slot});
+ const tr=t(carrier),h=configuredCarrierHull(hull(carrier),tr.hangarConversions),e=effectiveCondition(tr,s.turn),independent=hasIndependentBays(h);
+ const selected=independent?hangarBayStates(h,tr,{destroyedSystems:e.destroyedSystems,powerOff:e.powerOff}).find(b=>b.systemId===bayId&&b.available):null;
+ check(!independent||selected,'Choose an operational physical hangar bay');
+ const admission=resistingPilotAdmission(s,carrier,x,l,bayId);check(admission.allowed,'Unsupported resisting pilot capture');
+ const slot=admission.pilot?.slotId??(selected?.systemId??'hangar')+':'+id;
+ boardCapturedCraft({phase:'hangar-operations',turn:s.turn,link:l,source:carrier,target:{...x,disabled:!!x.disabled},openHangarSlots:[slot],hangarOperational:(independent?!!selected:e.hangarCapacity>0)&&!e.powerOff,slotId:slot});
  if(l.willing&&x.owner_id===carrier.owner_id)Object.assign(x,{status:'aboard',carrierId:carrier.id});
- else {const admission=resistingPilotAdmission(s,carrier,x,l);check(admission.allowed,'Unsupported resisting pilot capture');Object.assign(x,{status:'captured',capturedBy:carrier.id,capturedTurn:s.turn,...(admission.pilot?{resistingPilot:admission.pilot}:{})});}
+ else Object.assign(x,{status:'captured',capturedBy:carrier.id,capturedTurn:s.turn,...(admission.pilot?{resistingPilot:admission.pilot}:{})});
+ if(selected)x.hangarBayId=selected.systemId;
  clearLink(s,l,'voluntary');log(s,'tractor_craft_boarded',{shipId:carrier.id,craftId:id,status:x.status});
 }

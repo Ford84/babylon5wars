@@ -99,7 +99,6 @@ function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighter
  if(![launch,recover,loss,launchFighters,tractorRecover].every(unique))fail('Invalid hangar selection');
  if(!cargoLossValid(o.lossOptions,loss,o.lossRequired))fail('Select the craft lost with occupied hangar boxes');
  validateCapturedPilotLoss(s,ship,o,loss);
- if(tractorRecover.filter(id=>o.tractorRecover.some(x=>x.id===id&&x.resistingPilot)).length>1)fail('Only one resisting armed pilot in a single bay is currently supported');
  const shuttleHull=hullProfile(ship.private_state.trial.libraryId),shuttlePlan=autonomousShuttlePlan(shuttleHull,ship.private_state.trial,s.turn,o,{launch,recover,loss});
  launch=shuttlePlan.launch;recover=shuttlePlan.recover;
  if(shuttlePlan.defer||shuttlePlan.completed){
@@ -129,7 +128,7 @@ function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighter
   for(const b of o.bays)if(!bayFits(hull,b,occupancy[b.systemId]))fail('Recombination exceeds compatible hangar space');
  }
  if(hull?.assaultShuttleComplement&&!o.bays){
-  const final=[...(s.shuttles??[]).filter(x=>x.carrierId===ship.id&&x.status==='aboard'&&!loss.includes(x.id)&&!launch.includes(x.id)),...recover.map(id=>s.shuttles.find(x=>x.id===id)),...tractorRecover.map(id=>s.shuttles.find(x=>x.id===id))];
+  const final=[...(s.shuttles??[]).filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured')&&!loss.includes(x.id)&&!launch.includes(x.id)),...recover.map(id=>s.shuttles.find(x=>x.id===id)),...tractorRecover.map(id=>s.shuttles.find(x=>x.id===id))];
   const special=final.filter(x=>isCombatFlyer(x)&&!isBreachingPod(x)&&!isEliteArmedShuttle(x)),ordinary=final.filter(x=>isBreachingPod(x)?x.podSlot==='shuttles':!isCombatFlyer(x)||isEliteArmedShuttle(x));
   if(special.some(x=>x.craftType!==carrierArmedShuttleProfile(hull).id)||special.length+final.filter(x=>isBreachingPod(x)&&x.podSlot==='assault').length>hull.hangar.assaultShuttles||ordinary.length>hull.hangar.shuttles)fail('Incompatible or full dedicated shuttle bay');
  }
@@ -143,7 +142,7 @@ function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighter
  for(const id of recover){Object.assign(s.shuttles.find(x=>x.id===id),{status:'aboard',carrierId:ship.id,recoveredTurn:s.turn,hangarInterruptedTurns:0,hangarInterruptedTurn:null,...(bayPlan?{hangarBayId:bayPlan.destinations[id]}:{})});log(s,'shuttle_recovered',{shipId:ship.id,shuttleId:id});}
  applyFighterRendezvous(s,rejoin,log);
  for(const group of fighterLaunch.groups){const launched=launchFighterGroup(s,ship,group,log);if(collectOnLaunch)collectLaunchedFighters(s,ship,launched,log);}
- for(const id of tractorRecover){boardTractorCraft(s,ship,id);if(bayPlan)s.shuttles.find(x=>x.id===id).hangarBayId=bayPlan.destinations[id];}
+ for(const id of tractorRecover)boardTractorCraft(s,ship,id,bayPlan?.destinations[id]??null);
  applyFighterHangar(s,ship,o,fighterService,log);
  commitBattleCargoTransfer(s,ship,cargoPlan);reconcileBattleCargo(s);
  if(launch.length||recover.length||fighterCount||tractorRecover.length||recoverFighters.length)ship.private_state.trial.hangarActionTurn=s.turn;

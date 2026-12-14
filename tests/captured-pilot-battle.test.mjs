@@ -26,13 +26,15 @@ test('resisting pilot uses next-turn small-craft orders, exact owner and no dupl
  const o={craftId:c.id,gun:1};
  assert.deepEqual(validateCapturedPilotOrders(s,'p2',[o]),[o]);assert.throws(()=>validateCapturedPilotOrders(s,'p1',[o]));assert.throws(()=>validateCapturedPilotOrders(s,'p2',[o,o]));assert.throws(()=>validateCapturedPilotOrders(s,'p2',[{...o,gun:99}]));
 });
-test('disabled or willing prisoners do not retaliate; second resisting pilot fails closed',()=>{
+test('disabled or willing prisoners do not retaliate; second resisting pilot has distinct occupancy',()=>{
  for(const kind of ['disabled','willing']){
   const {s,c,carrier,link}=fixture();if(kind==='disabled')c.disabled=true;else link.willing=true;
   boardTractorCraft(s,carrier,c.id);assert.equal(c.resistingPilot,undefined);s.turn=3;assert.deepEqual(capturedPilotOptions(s),[]);
  }
  const {s,c,carrier,link}=fixture();boardTractorCraft(s,carrier,c.id);
- assert.equal(resistingPilotAdmission(s,carrier,{...c,id:'c2',status:'deployed'},link).allowed,false);
+ const next={...c,id:'c2',status:'deployed'};
+ const admission=resistingPilotAdmission(s,carrier,next,link);
+ assert.equal(admission.allowed,true);assert.notEqual(admission.pilot.slotId,c.resistingPilot.slotId);
 });
 test('unarmoured internal damage hits hangar, then only its supporting structure, with critical candidates',()=>{
  const state=newCondition(h.id).damage;state.tracks[bay.id].marked=bay.boxes-1;
@@ -53,4 +55,37 @@ test('internal damage casualty selection preserves a live captive last box',()=>
  const o={lossOptions:[{id:c.id},{id:'other'}],lossRequired:1};
  assert.throws(()=>validateCapturedPilotLoss(s,carrier,o,[c.id]),/last hangar box/);
  assert.doesNotThrow(()=>validateCapturedPilotLoss(s,carrier,o,['other']));
+});
+
+test('two committed guns both damage the supporting structure after hangar destruction',()=>{
+ const {s,c,carrier}=fixture('minbari-combat-flyer');
+ boardTractorCraft(s,carrier,c.id);s.turn=3;s.phase='fire_resolution';
+ s.capturedPilotOrders={p2:[{craftId:c.id,gun:1},{craftId:c.id,gun:2}]};
+ carrier.private_state.trial.condition.damage.tracks[bay.id].marked=bay.boxes-1;
+ let rolls=0;resolveCapturedPilotFire(s,sides=>{rolls++;return sides;});
+ const event=s.journal.find(x=>x.type==='captured_pilot_fired');
+ assert.equal(rolls,2);assert.equal(event.shots.length,2);
+ assert.equal(event.damage,event.shots.reduce((n,x)=>n+x.damage,0));
+ assert.equal(event.trace.reduce((n,x)=>n+x.marked,0)+event.unallocated,event.damage);
+ assert.equal(c.status,'destroyed');
+ assert.equal(c.weaponHistory[1],3);assert.equal(c.weaponHistory[2],3);
+});
+test('two resisting prisoners can commit separately; both die only after their shared bay is destroyed',()=>{
+ const {s,c,carrier,link}=fixture();boardTractorCraft(s,carrier,c.id);
+ const c2={...c,id:'c2',status:'deployed',owner_id:'p3',weaponHistory:{}};delete c2.resistingPilot;
+ s.shuttles.push(c2);s.tractorLinks.push({...link,targetId:c2.id,beamId:'tractor2'});
+ boardTractorCraft(s,carrier,c2.id);s.turn=3;
+ assert.deepEqual(capturedPilotOptions(s,'p2').map(x=>x.craftId),['c']);
+ assert.deepEqual(capturedPilotOptions(s,'p3').map(x=>x.craftId),['c2']);
+ s.capturedPilotOrders={p2:[{craftId:c.id,gun:1}],p3:[{craftId:c2.id,gun:1}]};
+ resolveCapturedPilotFire(s,n=>n);
+ assert.deepEqual([c.status,c2.status],['destroyed','destroyed']);
+ assert.equal(s.journal.find(x=>x.type==='captured_pilot_fired').shots.length,2);
+});
+test('protected casualty choice is calculated independently for each physical bay',()=>{
+ const {s,c,carrier}=fixture();boardTractorCraft(s,carrier,c.id);s.turn=3;
+ c.resistingPilot.protectedTurn=3;c.resistingPilot.protectedMark=0;
+ const o={bays:[{systemId:bay.id,occupants:[{id:c.id},{id:'other'}],lossRequired:1},{systemId:'unrelated',occupants:[{id:'another'}],lossRequired:1}],lossOptions:[],lossRequired:2};
+ assert.throws(()=>validateCapturedPilotLoss(s,carrier,o,[c.id,'another']),/last hangar box/);
+ assert.doesNotThrow(()=>validateCapturedPilotLoss(s,carrier,o,['other','another']));
 });
