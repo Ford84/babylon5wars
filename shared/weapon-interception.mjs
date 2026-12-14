@@ -64,7 +64,8 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
  }
  const out={};
  for(const [id,group] of byAttack){
-  out[id]=conventionalInterception(group);
+  const attack=attacks.get(id),sourceHull=hullProfile(byId.get(attack?.shipId)?.public_state?.libraryId),mount=sourceHull?.weaponMounts.find(m=>m.id===attack?.mountId);
+  out[id]=conventionalInterception(group,{noDegradation:!attack?.fighter&&mount?.weaponId==='mass-driver'});
  }
  for(const [id,m] of Object.entries(fighterModifiers)){if(!attacks.has(id)||!Number.isInteger(m.total)||m.total>0)throw new RangeError('Invalid fighter interception modifier');const previous=out[id]??{total:0,contributions:[]};out[id]={total:previous.total+m.total,contributions:[...previous.contributions,...m.contributions]};}
  return out;

@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {setClientBattleHulls,hullProfile} from '../shared/hull-registry.mjs';
+import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
+import {shipWeapon,weaponRecord} from '../shared/weapon-catalog.mjs';
+import {newCondition,projectTrial} from '../shared/ship-condition.mjs';
+import {initialWeaponHistory,resolveVorchanShipFire,attackId} from '../shared/weapon-resolution.mjs';
+import {weaponReadiness} from '../shared/weapon-readiness.mjs';
+import {validateFireDeclaration,validateDefensiveAssignment} from '../shared/fire-orders.mjs';
+import {interceptModifiers} from '../shared/weapon-interception.mjs';
+import {beginGuidedCombat,advanceGuidedCombat} from '../shared/guided-combat.mjs';
+import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
+import {systemDamageCapacity} from '../shared/starbase-rules.mjs';
+import {massDriverResearchMount,massDriverResearchTarget} from '../shared/specialist-warfare.mjs';
+import {facingDirections,baseCalledShotOptions} from '../shared/weapon-targeting.mjs';
+import {independentGunCount} from '../shared/independent-guns.mjs';
+// Only a synthetic research mount: deliberately not the Tavor geometry.
+const orig=hullProfile(LIB.id),research={...orig,id:'custom-test:mass-driver-launcher',weapons:[shipWeapon('mass-driver',1),...orig.weapons.filter(w=>w.id!=='plasma-accelerator')],weaponMounts:orig.weaponMounts.map(m=>m.id==='plasma_forward'?{...m,weaponId:'mass-driver',arc:{...m.arc,source:'Synthetic research fixture, not Tavor arc'}}:m)};
+const raw=JSON.parse(readFileSync('ship-imports-pending/narn-jadul-v2-2e-sf/ship.json','utf8')),base={...raw,id:'custom-test:mass-driver-base',weapons:raw.weapons.map(w=>shipWeapon(w.id,w.mounts))};
+setClientBattleHulls([research,base]);
+const turn=4;
+function unit(h,id,owner_id,q,r,facing){
+ const history=initialWeaponHistory(1,h.id),trial=projectTrial({id,ownerId:owner_id,libraryId:h.id,condition:newCondition(h.id),weaponReadiness:history,powerAllocation:{turn,deactivated:[],reactorShutdown:false},ewAllocation:{turn,offensive:{},defensive:0,available:h.sensorStrength??8},movement:{turn,state:{rolled:false}}},turn);
+ return {id,owner_id,label:id,q,r,facing,speed:0,public_state:{libraryId:h.id},private_state:{trial},...(h===base?{baseRotation:'fixed',stable:true}:{})};
+}
+const make=()=>[unit(research,'a','p1',5,5,4),unit(base,'b','p2',2,5,1)];
+const shot={shipId:'a',mountId:'plasma_forward',gun:1,role:'offensive',mode:'Standard',order:1,targetId:'b'};
+const validate=(ships,order=shot)=>validateFireDeclaration({playerId:'p1',ships,turn,fire:{shots:[order]}});
+const incoming=(ships)=>{const a=facingDirections(ships[0],ships[1]);return a.requiresChoice?{'a:b':a.choices[0]}:{};};
+const scenario={terrainType:'clear-space',terrainHazards:[]};
+test('Mass Driver card retains printed source and stays outside public registration',()=>{
+ const w=weaponRecord('mass-driver');assert.equal(w.powerRequired,9);assert.deepEqual(w.fireControl,[2,null,null]);assert.deepEqual(w.firingOptions,[{turns:4,shots:1,damageDice:{count:8,sides:10,bonus:60,perHex:0}}]);assert.equal(w.rangeHexesPerStep,6);assert.equal(w.rangePenaltyPerHex,-1);assert.equal(w.intercept,null);assert.equal(w.verification.registeredForShipFire,false);assert.equal(w.verification.readyForCombat,false);assert.equal(massDriverResearchMount(research,research.weaponMounts[0]),true);assert.equal(massDriverResearchMount({...research,id:'centauri-tavor-v3-2e-wcr'},research.weaponMounts[0]),false);
+ assert.equal(massDriverResearchMount(research,{...research.weaponMounts[0],arc:{verified:false}}),false);
+ assert.equal(hullProfile('centauri-tavor-v3-2e-wcr'),null);
+});
+test('actual fire declaration rejects motion, ordinary stationary targets and called shots; respects printed four-turn arming',()=>{
+ const ships=make();assert.equal(validate(ships).shots.length,1);
+ assert.throws(()=>validate([{...ships[0],speed:1},ships[1]]),/speed zero/);
+ assert.throws(()=>validate([ships[0],{...ships[1],speed:1}]),/immobile/);
+ assert.throws(()=>validate([ships[0],unit(orig,'b','p2',2,5,1)]),/may still evade/);
+ assert.throws(()=>validate(ships,{...shot,calledShot:{section:'forward',systemId:'forward_structure'}}),/direct Standard/);
+ assert.throws(()=>validate(ships,{shipId:'a',mountId:'plasma_forward',gun:1,role:'defensive',mode:'Standard'}),/cannot intercept/);
+ assert.deepEqual(baseCalledShotOptions({shooter:ships[0],target:ships[1],weapon:weaponRecord('mass-driver'),mode:'Standard'}),[]);
+ const t=ships[0].private_state.trial;assert.equal(weaponReadiness({trial:t,mountId:shot.mountId,turn,mode:'Standard'}).ready,true);
+ t.weaponReadiness[shot.mountId][1].lastFiredTurn=4;
+ assert.equal(weaponReadiness({trial:t,mountId:shot.mountId,turn:7,mode:'Standard'}).ready,false);
+ assert.equal(weaponReadiness({trial:t,mountId:shot.mountId,turn:8,mode:'Standard'}).ready,true);
+});
+test('real reserved-gun allocator and interception reducer preserve full Mass Driver interception ratings',()=>{
+ const ships=make(),id=attackId(shot),directions=incoming(ships);
+ const reserves=base.weaponMounts.flatMap(m=>{const w=base.weapons.find(w=>w.id===m.weaponId);return w?.intercept<0?Array.from({length:independentGunCount(w)},(_,i)=>({shipId:'b',mountId:m.id,gun:i+1,role:'defensive',mode:'Standard'})):[];});
+ const declarations=[{playerId:'p1',fire:validate(ships)},{playerId:'p2',fire:{shots:reserves}}];
+ const allowed=reserves.flatMap(r=>{const a={shipId:r.shipId,mountId:r.mountId,gun:r.gun,attackId:id};try{return validateDefensiveAssignment({playerId:'p2',ships,declarations,assignments:[a],directions}).assignments;}catch{return [];}});
+ assert.ok(allowed.length>=2,'base has two bearing defensive guns');
+ const assignments=allowed.slice(0,2),defences=[{playerId:'p2',defence:{assignments},directions}];
+ const result=interceptModifiers({declarations,defences,ships,scenario})[id];assert.equal(result.contributions.length,2);assert.ok(result.contributions.every(c=>c.stackingPenalty===0));assert.equal(result.total,result.contributions.reduce((n,c)=>n+c.base,0));
+});
+test('guided Mass Driver hit skips location dice, marks facing weighted structure and agrees with immutable damage replay',()=>{
+ const ships=make(),state=ships[1].private_state.trial.condition.damage,cap=systemDamageCapacity(base,base.scs.systems.find(s=>s.id==='forward_structure'));state.tracks.forward_structure.marked=cap-4;
+ const declarations=[{playerId:'p1',fire:validate(ships)},{playerId:'p2',fire:{shots:[]}}],directions=incoming(ships);
+ const s={turn,phase:'fire_resolution',ships,declarations,defences:[{playerId:'p1',defence:{assignments:[]},directions:{}},{playerId:'p2',defence:{assignments:[]},directions}],ewSnapshot:structuredClone(ships),scenario,journal:[],approaches:{},baseSectionChoices:{}};
+ assert.equal(beginGuidedCombat(s,ships),true);
+ const step=(type,value,die=()=>{throw Error('Unexpected roll')})=>advanceGuidedCombat(s,s.resolution.actorId,{type,stage:s.resolution.stage,attackId:s.resolution.attack.id,...(value!==undefined?{value}:{})},die);
+ step('combat-roll',undefined,n=>{assert.equal(n,20);return 1;});assert.equal(s.resolution.attack.hit,true);step('combat-ok');assert.equal(s.resolution.stage,'damage_roll');
+ let rolls=0;step('combat-roll',undefined,n=>{assert.equal(n,10);rolls++;return 10;});assert.equal(rolls,8);
+ if(s.resolution.stage==='hull_choice')step('combat-choice',s.resolution.candidates[0]);
+ assert.equal(s.resolution.stage,'damage_result');assert.equal(s.resolution.damage.damage,140);assert.equal(s.resolution.damage.applied,4);assert.equal(s.resolution.damage.discarded,136);assert.equal(s.dice[0].locationRoll,undefined);assert.equal(s.dice[0].primaryRoll,undefined);assert.deepEqual(s.resolution.states.b.tracks.primary_structure,state.tracks.primary_structure);assert.equal(s.resolution.states.b.tracks.forward_structure.marked,cap);assert.equal(s.resolution.trace.length,1);
+ const frozen=structuredClone(s.resolution.states.b);assert.equal(step('combat-ok'),true);
+ const replay=adjudicateVorchanShipTier({ships:s.fireSnapshot,attacks:s.attacks,rollJournal:JSON.parse(JSON.stringify(s.dice)),defenderChoices:s.choices,turn,scenario,baseSectionLedger:s.baseSectionInitial});assert.equal(replay.complete,true);assert.deepEqual(replay.states.b,frozen);assert.equal(replay.outcomes[0].discarded,136);
+});

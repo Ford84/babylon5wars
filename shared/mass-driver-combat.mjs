@@ -7,7 +7,7 @@ import {isStarbase,chooseBaseSection,systemDamageCapacity} from './starbase-rule
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
 import {massDriverEligibility,massDriverDamage} from './specialist-warfare.mjs';
 import {conventionalInterception} from './interception-policy.mjs';
-const profile=u=>hullProfile(u.private_state?.trial?.libraryId??u.libraryId);
+const profile=u=>hullProfile(u.private_state?.trial?.libraryId??u.public_state?.libraryId??u.libraryId);
 const structureFor=(h,section)=>hullSystems(h.id).find(s=>s.kind==='structure'&&s.section===section);
 // A future mounted weapon must prove its bearing and ordinary LOS before fire.
 export function massDriverFireAdmission({shooter,target,mount,blockingHexes=[],units=[],verifiedTerrain=false}){
@@ -23,14 +23,15 @@ export const massDriverInterception=contributions=>conventionalInterception(cont
 // Called only for an already confirmed hit; no hit-location die is requested.
 // Base choices share the normal attacker/target/turn ledger. Boundary and
 // HCV side choices remain defender decisions, never a random default.
-export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},direction,sectionChoice}){
+export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},direction,sectionChoice,resolvedDamage}){
  const hull=profile(target);if(!hull||state?.libraryId!==hull.id||state.shipDestroyed||!Number.isSafeInteger(turn)||turn<1)throw new RangeError('Invalid Mass Driver target state');
  const eligible=massDriverEligibility(shooter,{...target,class:hull.class,isBase:isStarbase(hull)});if(!eligible.allowed)throw new RangeError(eligible.reason);
- const damage=massDriverDamage(dice),bearing=facingDirections(shooter,target);
+ const printedDamage=massDriverDamage(dice),damage=resolvedDamage??printedDamage,bearing=facingDirections(shooter,target);
+ if(!Number.isSafeInteger(damage)||damage<0)throw new RangeError('Invalid resolved Mass Driver damage');
  if(!Number.isFinite(bearing.relative))return {requiresChoice:true,choiceType:'sameHexBearing',reason:bearing.reason};
  let incoming=bearing.direction,section;
  if(isStarbase(hull)){
-  const result=chooseBaseSection({hull,bearing:bearing.relative,attackerId:shooter.id,targetId:target.id,turn,ledger,selection:sectionChoice});
+  const result=chooseBaseSection({hull,bearing:bearing.relative,attackerId:shooter.id,targetId:target.id,turn,ledger,selection:sectionChoice,allowDifferentBearing:true});
   if(result.requiresChoice)return {...result,choiceType:'baseSection'};
   section=result.section;ledger=result.ledger;incoming??=bearing.choices?.[0];
  }else{

@@ -81,3 +81,14 @@ export function massDriverStructureDamage({track,damage}){
  need(track?.kind==='structure'&&integer(track.capacity,1)&&integer(track.marked)&&track.marked<=track.capacity&&integer(damage),'Expected facing structure track');
  const applied=Math.min(damage,track.capacity-track.marked);return {track:{...track,marked:track.marked+applied},applied,discarded:damage-applied,destroyed:track.marked+applied===track.capacity};
 }
+
+// No public ship may mount the staged weapon. The synthetic test hull's
+// verified geometry is a fixture, never a claim about the Tavor SCS.
+export function massDriverResearchMount(hull,mount){return typeof hull?.id==='string'&&hull.id.startsWith('custom-test:mass-driver-')&&mount?.weaponId==='mass-driver'&&mount.arc?.verified===true;}
+export function massDriverResearchTarget(shooter,target,hull,isBase=false){
+ const e=massDriverEligibility(shooter,{...target,class:hull?.class,isBase});if(!e.allowed)return e;
+ if(!hull||['fighter-flight','shuttle','combat-flyer','planet'].includes(target.kind))return {allowed:false,reason:'Mass Driver requires a reviewed ship or base'};
+ if(!['capital','heavy_combat','base','enormous'].includes(hull.class)&&!isBase)return {allowed:false,reason:'No printed Mass Driver fire control for this derelict size'};
+ if(hull.shadowEquipment||hull.powerModel==='capacitor'||target.private_state?.trial?.chameleon||target.private_state?.trial?.advancedSystems?.adaptiveArmour)return {allowed:false,reason:'Mass Driver specialist defences require further research'};
+ return {allowed:true};
+}
