@@ -1,4 +1,5 @@
 import {mineShotOptions} from './battle-stationary-mine-fire.mjs';
+import {smallCraftMineOptions} from './battle-small-craft-mine-fire.mjs';
 // Private server scenario state, shared EW commitments and detection on movement.
 // Experimental admission is kept separate from the ordinary fleet builder.
 import {initialiseMinefieldScenario,minesweeperSourceProfile,isMinesweepingShuttle} from './minefield-scenario.mjs';
@@ -80,6 +81,6 @@ export function battleMinefieldView(s,viewer){
  const contacts=mineContactView({side:viewer,mines:f.mines.filter(m=>!m.launched),seen:f.seen,specificLocks:identified}).map(m=>f.mines.some(x=>x.id===m.id&&x.kind==='dew'&&x.active)?{...m,active:true}:m);
  const options=s.phase==='ew_commit'?s.ships.filter(u=>u.owner_id===viewer&&!s.unitPhaseLocks?.[u.id]&&live(u,s.turn)).map(u=>({shipId:u.id,bonus:unitProfile(u)?.bonus??0,knownMines:contacts.filter(m=>m.side!==viewer&&f.seen[viewer]?.[m.id]?.firstSeenTurn<s.turn).map(m=>({id:m.id,q:m.q,r:m.r})),craft:activeSmallCraft(s).filter(c=>c.owner_id===viewer&&c.carrierId===u.id&&!c.terrainLanded).map(c=>({id:c.id,label:c.label,available:craftAvailable(c)}))})):[];
  const fireOptions=s.phase==='fire_commit'?s.ships.filter(u=>u.owner_id===viewer&&live(u,s.turn)).flatMap(u=>mineShotOptions(s,u,[...s.ships,...activeSmallCraft(s)])):[];
- return {research:true,...(f.mixedCombatResearch?{mixedCombatResearch:true}:{}),combatResearch:f.combatResearch===true,dewActivationResearch:f.dewActivationResearch===true,dewShipCombatResearch:f.dewShipCombatResearch===true,contacts,options,fireOptions,ownCost:f.costByOwner[viewer]??0,generalLocks:Object.fromEntries([...s.ships,...activeSmallCraft(s)].filter(u=>u.owner_id===viewer&&f.turn===s.turn&&f.general[u.id]).map(u=>[u.id,structuredClone(f.general[u.id])]))};
+ return {research:true,...(f.mixedCombatResearch?{mixedCombatResearch:true}:{}),combatResearch:f.combatResearch===true,dewActivationResearch:f.dewActivationResearch===true,dewShipCombatResearch:f.dewShipCombatResearch===true,contacts,options,fireOptions,smallCraftFireOptions:smallCraftMineOptions(s,viewer),ownCost:f.costByOwner[viewer]??0,generalLocks:Object.fromEntries([...s.ships,...activeSmallCraft(s)].filter(u=>u.owner_id===viewer&&f.turn===s.turn&&f.general[u.id]).map(u=>[u.id,structuredClone(f.general[u.id])]))};
 }
 export function resetMineDetectionSpend(s){for(const f of [...(s.fighterFlights??[]),...(s.shuttles??[])])delete f.mineDetectionSpent;if(s.minefield)delete s.minefield.committed;}
