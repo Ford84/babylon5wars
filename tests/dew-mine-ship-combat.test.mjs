@@ -14,7 +14,7 @@ const step=(s,p,c,n=1)=>executeBattle(JSON.parse(JSON.stringify(s)),p,c,typeof n
 // Vorchan forward retro thruster has armour 5: 1D10+4 with a roll of 1
 // is fully absorbed, while a roll of 3 penetrates for exactly 2 boxes.
 const penetratingDie=(sides,context)=>context?.label==='DEW Mine Damage'?3:1;
-function ready(cfg=config,speed=8){
+function ready(cfg=config,speed=8,events=[]){
  let s=make(cfg);s.ships[0].speed=speed;
  for(const p of ['p1','p2'])s=step(s,p,{type:'power'});
  s=step(s,'p1',{type:'initiative'},2);s=step(s,'p2',{type:'initiative'},19);
@@ -28,7 +28,7 @@ function ready(cfg=config,speed=8){
   else if(s.phase==='close_combat_ew')command={type:'close-combat-ew',allocation:{}};
   else if(s.phase==='fighter_orders')command={type:'fighter-orders',orders:[],flyerOrders:[]};
   else assert.fail('Unexpected phase '+s.phase);
-  s=step(s,actor,command);
+  s=step(s,actor,command);events.push(...s.journal);
  }
  assert.equal(s.phase,'fire_commit');assert.equal(s.minefield.mines.find(m=>m.id==='acar').pending.targetId,'a');return s;
 }
@@ -97,13 +97,12 @@ test('mixed combat remains explicit, budgeted and ship-target-only for DEW',()=>
  const only=structuredClone(mixedConfig);only.fields[0].mines=only.fields[0].mines.slice(0,1);assert.throws(()=>make(only),/both explosive and DEW/);
 });
 test('mixed field actual movement and fire: proximity before movement end, captor ballistic tier, DEW conventional tier',()=>{
- let s=ready(mixedConfig,9);
+ const events=[];let s=ready(mixedConfig,9,events);
  const m=id=>s.minefield.mines.find(x=>x.id===id);
  assert.equal(s.ships[0].q,10);assert.equal(m('rakir').destroyed,true);
  assert.equal(m('karan').launched,true);assert.equal(m('acar').pending.targetId,'a');
  assert.equal(s.ballisticSalvos.filter(x=>x.mineId==='karan').length,1);
- assert.ok(s.journal.find(e=>e.type==='proximity_mine_damage'));
- const events=[...s.journal];
+ assert.ok(events.find(e=>e.type==='proximity_mine_damage'));
  for(let i=0;s.turn===1&&i<64;i++){
   const actor=requiredActors(s)[0];let command;
   if(s.ballisticPending){const p=s.ballisticPending;command={type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value:p.choices[0]};}
