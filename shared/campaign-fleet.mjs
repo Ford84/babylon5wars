@@ -13,7 +13,7 @@ const reviewed=new Set(listBuiltinShips().map(h=>h.id));
 function lookup(id){return reviewed.has(id)?getBuiltinShip(id):null;}
 function known(entries){if(entries.some(x=>!lookup(x.catalogId)))throw new RangeError('Choose a reviewed built-in hull');}
 export const campaignFleetRules={lookup,points:fleetEntryPoints,
- movementCapability(u){const h=lookup(u.catalogId);if(!h||!h.selectable||!h.automaticCombatReady||u.dataRevision!==h.dataRevision)throw new RangeError('Campaign hull revision unavailable');
+ movementCapability(u){const h=lookup(u.catalogId);if(!h||!h.selectable||!h.automaticCombatReady||u.dataRevision!==(h.dataRevision??null))throw new RangeError('Campaign hull revision unavailable');
  // Stage 5/6 must supply operational damage-derived capabilities. Until then
  // only fresh hulls are supported; do not silently treat damaged ships as intact.
  if(u.condition?.initial!==true)throw new RangeError('Damaged movement capability requires battle integration');
