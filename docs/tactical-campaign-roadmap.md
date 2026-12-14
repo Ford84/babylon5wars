@@ -2,7 +2,7 @@
 
 **Established:** 14 December 2026
 **Branch:** `feature/tactical-campaign` (created from `main`)
-**Status:** Stage 0 initiated; implementation not started.
+**Status:** Stages 0 and 1 complete for isolated development; Stage 2 next.
 **Release model:** one feature branch, milestone commits, one final PR to main, one integrated release gate; no intermediate production deployments.
 
 ## Start here in every future chat
@@ -85,8 +85,8 @@ One final PR to main (opened in stage 11), approval according to project policy,
 
 | Stage | State | Evidence / next action |
 |---|---|---|
-| 0 — planning | In progress | Branch created; roadmap and AGENTS link; confirm all deployment triggers and record baseline before runtime work. |
-| 1 — architecture | Pending | — |
+| 0 — planning | Complete for isolated development | Baseline `35b9146217bfc595cc319901b42cf271abeb8f39`; regression PR/manual only; isolated local test. Confirm remaining deployment triggers before exposing routes or previews. |
+| 1 — architecture | Complete | Implementation and tests through `14a1c5e51f3050b73d10f1bedf0949ddca549f02`; targeted Node tests 3/3 passed on hash-matched files. Stage 2 next. |
 | 2 — setup | Pending | — |
 | 3 — orders/movement | Pending | — |
 | 4 — intelligence | Pending | — |
@@ -100,3 +100,13 @@ One final PR to main (opened in stage 11), approval according to project policy,
 | 12 — release | Pending | — |
 
 At each checkpoint record: date, commit, stage status, changes, source references, targeted tests run/results, unresolved decisions or blockers, and next stage. Update this ledger on the same branch. No implementation or test results are claimed by this initial planning document.
+
+## Stage 1 implementation record — 14 December 2026
+
+- `shared/campaign-state.mjs`: versioned private snapshot, structural validation, ownership, maps/routes/task forces, persistent unit condition placeholders, orders, contacts, queues, resources, battle links, private history, deterministic xorshift32 RNG, per-member projections. Feature flag defaults off. Open-map visibility and detailed rule-specific field validation deferred. Membership immutable through ordinary commands; define invitations/consent and account lifecycle in Stage 2.
+- `worker/campaign-persistence.mjs`: internal insert/load/command API; existing-user and membership checks; synchronous trusted reducer, canonical command fingerprints and receipts; atomic compare-and-swap revision update. Replay returns current filtered view plus original applied revision. Do not accept raw client snapshot, reducer, seed or actor ID. Derive actor from authenticated currentUser; enforce per-action permissions in trusted reducers. No public route registered yet. Validate nested fields and prevent cross-player data leakage as features are added.
+- `migrations/20261214_tactical_campaigns.sql`: additive table only; JSON and ID/version/revision constraints. No deployed database migration. Snapshot limit 450,000 characters; review history/receipt archival strategy before release without silently truncating state or evicting receipts.
+- `tests/campaign-stage1.test.mjs`, `tests/campaign-stage1-sqlite.test.mjs`: `node --test tests/campaign-stage1*.test.mjs` on Node 22.16.0, 3/3 passed, zero failed/skipped. Both source modules passed node --check. All five local file hashes matched GitHub blobs. Real temporary SQLite with D1-shaped adapter, not deployed D1. An initial syntax error in the uncommitted SQLite test was fixed before commit. No full build/regression/browser tests, PR or deployment requested.
+- Source: Kitchen Sink Edition chapter 13 pp. 267–269 supplies campaign structures and simultaneous pulses, not a database schema. Storage, revision protection, private views, RNG and replay are engineering conventions, not new tactical rules.
+- Baseline: feature branch was two documentation commits ahead of main, zero behind. regression.yml PR/manual only; Wrangler preview D1/R2 bindings separate. Cloudflare build-trigger query returned empty list, not conclusive proof of complete deployment configuration; GitHub workflow directory inventory could not be fully retrieved. Confirm deployment triggers and preview bindings before registering/exposing routes or deploying. Direct Git clone blocked by DNS; tests used hash-matched isolated source files, not a complete checkout.
+- Next: Stage 2 campaign definitions, validated map/roster/economic setup, authenticated API behind default-off flag, participant consent policy, isolated D1/Worker smoke test. No production changes.
