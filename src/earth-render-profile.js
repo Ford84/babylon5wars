@@ -50,6 +50,30 @@ export function sanitiseEarth4G(input={}){
  return out;
 }
 export function earth4GRenderProfile(settings=EARTH_4G_DEFAULT){const s=sanitiseEarth4G(settings);return {...earth4FRenderProfile(s),...s,directional:!!s.directional};}
+// Stage 4H uses parallel rays towards the battlefield, not the nearby point.
+export const EARTH_4H_LIGHT_DEFAULT=Object.freeze({solarMode:1,solarAzimuth:0,solarElevation:25,atmosphereIllumination:1,terminatorSoftness:1});
+export const EARTH_4H_DEFAULT=Object.freeze({...EARTH_4G_DEFAULT,...EARTH_4H_LIGHT_DEFAULT,directional:1});
+export const EARTH_4H_FIELDS=Object.freeze([...EARTH_4G_FIELDS.filter(([key])=>key!=='directional'),
+ ['solarMode','Solar light source',0,2,1],['solarAzimuth','Solar azimuth offset (degrees)',-180,180,1],
+ ['solarElevation','Solar elevation (degrees)',-80,80,1],['atmosphereIllumination','Atmosphere illumination',0,2,.05],
+ ['terminatorSoftness','Atmospheric twilight softness',.25,2,.05]
+].map(Object.freeze));
+export function sanitiseEarth4H(input={}){
+ const s=sanitiseEarth4G(input);
+ const oldMode=typeof input?.directional==='number'?(input.directional?2:0):EARTH_4H_LIGHT_DEFAULT.solarMode;
+ for(const [key,,min,max] of EARTH_4H_FIELDS.filter(([key])=>Object.hasOwn(EARTH_4H_LIGHT_DEFAULT,key))){
+  const value=input?.[key];s[key]=typeof value==='number'&&Number.isFinite(value)?THREE.MathUtils.clamp(value,min,max):key==='solarMode'?oldMode:EARTH_4H_LIGHT_DEFAULT[key];
+ }
+ s.solarMode=Math.round(s.solarMode);s.directional=s.solarMode===0?0:1;return s;
+}
+export function earth4HRenderProfile(settings=EARTH_4H_DEFAULT){const s=sanitiseEarth4H(settings);return {...earth4GRenderProfile(s),...s,directional:s.solarMode!==0};}
+// Direction FROM the globe TO the distant sun. Fixed world axes, independent
+// of camera orbit and planet spin. Azimuth zero points towards the board.
+export function earthSolarDirection(centre,origin,azimuth=0,elevation=25){
+ const dx=origin[0]-centre[0],dz=origin[2]-centre[2],base=Math.hypot(dx,dz)>1e-9?Math.atan2(dx,dz):0;
+ const a=base+THREE.MathUtils.degToRad(azimuth),e=THREE.MathUtils.degToRad(elevation),h=Math.cos(e);
+ return [Math.sin(a)*h,Math.sin(e),Math.cos(a)*h];
+}
 export function earthRenderDimensions(width,height,scale=1,maxSize=8192){
  const k=Math.min(Math.max(1,scale),maxSize/Math.max(width,height),Math.sqrt(12000000/Math.max(1,width*height)));
  return [Math.max(1,Math.floor(width*k)),Math.max(1,Math.floor(height*k))];
@@ -125,7 +149,7 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
  const earthIndex=renderProfiles.findIndex(x=>x.name==='earth');
  const alternateSun=earthLightOrigin!==null&&Object.hasOwn(p,'directional')?new THREE.DirectionalLight(0xffffff,p.sunlight):null;
  if(alternateSun){alternateSun.position.set(...p.sunDirection);alternateSun.layers.set(EARTH_RENDER_LAYER);scene.add(alternateSun);}
- const viewRotation=new THREE.Quaternion();
+ const viewRotation=new THREE.Quaternion(),solarCentre=new THREE.Vector3();let solarDiagnostics=[];
  const screen=new THREE.Scene(),screenCamera=new THREE.Camera(),geometry=new THREE.PlaneGeometry(2,2);
  const uniforms={
   image:{value:null},depthImage:{value:null},pixel:{value:new THREE.Vector2()},outputPixel:{value:new THREE.Vector2()},sampleScale:{value:1},microcontrast:{value:0},rawRender:{value:0},
@@ -263,7 +287,10 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
     const q=config.profile;
     const activeTarget=ensureTarget(config.name==='earth'?q.renderScale??1:1);
     uniforms.microcontrast.value=config.name==='earth'?q.microcontrast??0:0;uniforms.rawRender.value=config.name==='earth'?q.rawRender??0:0;
-    if(config.name==='earth'){const key=suns[earthIndex];key.intensity=q.sunlight;if(alternateSun){key.visible=!q.directional;alternateSun.visible=!!q.directional;alternateSun.intensity=q.sunlight;}}
+    if(config.name==='earth'){
+     const key=suns[earthIndex];key.intensity=q.sunlight;solarDiagnostics=[];
+     if(alternateSun){key.visible=!q.directional;alternateSun.visible=!!q.directional;alternateSun.intensity=q.sunlight;alternateSun.position.set(...q.sunDirection);}
+    }
     // Theia's captured key is almost along the preview camera's +Z
     // axis. Keep that relative angle as the tactical camera orbits.
     // A fixed world-space key can leave the whole visible globe dark.
@@ -274,7 +301,26 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
     uniforms.detailGain.value=q.detailGain??.25;uniforms.displaySharpen.value=q.displaySharpen??0;uniforms.filmicLumaMix.value=q.filmicLumaMix??0;
     uniforms.threshold.value=q.bloomThreshold;uniforms.filmicMode.value=q.filmic?1:0;uniforms.aberration.value=q.chromaticAberration;
     camera.layers.mask=1<<config.layer;renderer.setRenderTarget(activeTarget);renderer.setClearColor(0,0);
-    renderer.clear(true,true,true);renderer.render(scene,camera);
+    renderer.clear(true,true,true);
+    const roots=config.name==='earth'&&q.solarMode===1&&alternateSun&&Array.isArray(enabled?.earthRoots)?enabled.earthRoots:[];
+    if(roots.length){
+     // Each Earth has a different direction towards the battlefield. Keep
+     // all bodies in the same HDR/depth target, with exactly one sun per draw.
+     const visibility=roots.map(root=>root.visible);
+     try{
+      roots.forEach(root=>{root.visible=false;});
+      for(let i=0;i<roots.length;i++){
+       if(!visibility[i])continue;
+       const root=roots[i];root.visible=true;root.getWorldPosition(solarCentre);
+       const centre=solarCentre.toArray(),direction=earthSolarDirection(centre,earthLightOrigin,q.solarAzimuth,q.solarElevation);
+       alternateSun.position.set(...direction);solarDiagnostics.push({centre,direction,mode:'board-directional'});
+       renderer.render(scene,camera);root.visible=false;
+      }
+     }finally{roots.forEach((root,i)=>{root.visible=visibility[i];});}
+    }else{
+     if(config.name==='earth')solarDiagnostics.push({mode:q.directional?'captured-directional':'tactical-point',direction:q.directional?q.sunDirection:null});
+     renderer.render(scene,camera);
+    }
     renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);
     // Avoid applying SrcAlpha twice to Earth radiance. Other profiles are unchanged.
     material.blending=config.name==='earth'?THREE.CustomBlending:THREE.NormalBlending;
@@ -288,5 +334,5 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
    renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);
   }
  }
- return {render,setEarthProfile(next){Object.assign(p,next);},dispose(){if(disposed)return;disposed=true;releaseTarget();for(const sun of [...suns,...(alternateSun?[alternateSun]:[])]){scene.remove(sun);sun.dispose();}geometry.dispose();material.dispose();}};
+ return {render,earthSolarDiagnostics:()=>solarDiagnostics,setEarthProfile(next){Object.assign(p,next);},dispose(){if(disposed)return;disposed=true;releaseTarget();for(const sun of [...suns,...(alternateSun?[alternateSun]:[])]){scene.remove(sun);sun.dispose();}geometry.dispose();material.dispose();}};
 }

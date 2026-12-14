@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {createMeteorParticleSwarm} from '../../src/meteor-swarm-object.js';
-import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,earth4FRenderProfile,EARTH_4G_DEFAULT,earth4GRenderProfile} from '../../src/earth-render-profile.js';
+import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,earth4FRenderProfile,EARTH_4G_DEFAULT,earth4GRenderProfile,EARTH_4H_DEFAULT,earth4HRenderProfile} from '../../src/earth-render-profile.js';
 
 import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,EARTH_RELIEF_MATERIAL,earthMaterialRole,EARTH_4F_MATERIAL,applyEarth4FMaterials} from '../../src/earth-sketchfab-materials.js';
 import {acquireModelAsset} from '../../src/model-loaders.js';
@@ -232,8 +232,8 @@ export function checkBattlefieldEarthLight(){
  const bodies=edges.map(([edge,x,z])=>{
   const mesh=new THREE.Mesh(geo,material);mesh.position.copy(origin).add(new THREE.Vector3(x,0,z));markEarthRenderLayer(mesh);scene.add(mesh);return {edge,mesh};
  });
- const pass=createEarthRenderPass(renderer,scene,camera,{earthLightOrigin:origin.toArray()});
- const gl=renderer.getContext(),samples=[];
+ const pass=createEarthRenderPass(renderer,scene,camera,{earthLightOrigin:origin.toArray(),earthProfile:{...EARTH_RENDER_PROFILE,directional:false}});
+ const gl=renderer.getContext(),samples=[],solarSamples=[];
  const read=()=>{const v=new Uint8Array(4);gl.readPixels(64,64,1,1,gl.RGBA,gl.UNSIGNED_BYTE,v);return [...v];};
  try{
   for(const {edge,mesh} of bodies){
@@ -244,8 +244,11 @@ export function checkBattlefieldEarthLight(){
     camera.position.copy(mesh.position).addScaledVector(inward,3*sign).add(new THREE.Vector3(0,3,0));
     camera.lookAt(mesh.position);camera.updateMatrixWorld(true);
     pass.render(true);samples.push({edge,view,pixel:read()});
+    pass.setEarthProfile(earth4HRenderProfile({...EARTH_4H_DEFAULT,renderScale:1}));
+    pass.render({earth:true,earthRoots:bodies.map(b=>b.mesh)});solarSamples.push({edge,view,pixel:read(),directions:pass.earthSolarDiagnostics(),visibility:bodies.map(b=>b.mesh.visible)});
+    pass.setEarthProfile({...EARTH_RENDER_PROFILE,directional:false,solarMode:0,renderScale:1,microcontrast:0});
    }
   }
-  return {samples,error:gl.getError(),mask:camera.layers.mask};
+  return {samples,solarSamples,error:gl.getError(),mask:camera.layers.mask};
  }finally{pass.dispose();geo.dispose();material.dispose();renderer.dispose();}
 }
