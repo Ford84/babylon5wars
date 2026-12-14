@@ -1,0 +1,91 @@
+{
+  "source": "Earth (8K), ADITYA 3D, CC BY 4.0",
+  "packedImage": "IMtopography_10k.png (JPEG bytes)",
+  "sourceSHA256": "87d3e0080f3eb62f6064f5b411a726fc3bd59b7abc8e9eb71560e881cbaafc1d",
+  "sourceSize": [
+    10800,
+    5400
+  ],
+  "sourceDisplacementScale": 0.02,
+  "sourceMidlevel": 0.5,
+  "effectiveRelativeRelief": 0.005,
+  "nativeGaussianSigmaPixels": 2.0,
+  "maxTangentSlope": 0.65,
+  "orientation": "vertical flip; UV0, normal X/Y follow increasing U/V",
+  "textures": {
+    "normal-1k.webp": {
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 124104,
+      "sha256": "667a0f3afeeb381ca9612f510c27e334bef61fb993eea32480c4123dc50adfdb",
+      "gitBlobSHA": "7d64ebac42a05e294ef4fd8456c02669ce2fc92a",
+      "slopeP95": 0.04950907453894615,
+      "slopeP99": 0.11468116194009781,
+      "cappedFraction": 1.9073486328125e-06
+    },
+    "normal-2k.webp": {
+      "size": [
+        2048,
+        1024
+      ],
+      "bytes": 514480,
+      "sha256": "1725c3c0961c150c647350bbdaac495fab6c894350c4487e43fb9e73b3a6309c",
+      "gitBlobSHA": "5d81f96b832ab1c21627f27479773e868aeba1c0",
+      "slopeP95": 0.06620384752750397,
+      "slopeP99": 0.15711405873298645,
+      "cappedFraction": 2.9087066650390625e-05
+    },
+    "normal-4k.webp": {
+      "size": [
+        4096,
+        2048
+      ],
+      "bytes": 1881414,
+      "sha256": "5d1771c9873769fefe597061abb1262ae95e174b2db56d415130007dae8b006c",
+      "gitBlobSHA": "7855c800465a1844f9f40c5dac66304babea804a",
+      "slopeP95": 0.0818367600440979,
+      "slopeP99": 0.19959264993667603,
+      "cappedFraction": 9.512901306152344e-05
+    },
+    "normal-8k.webp": {
+      "size": [
+        8192,
+        4096
+      ],
+      "bytes": 5579250,
+      "sha256": "c467b5f2184ab412c13675208e5a1f6eb0f95b068a9e4b4afd5c4502148d2a04",
+      "gitBlobSHA": "7b1386401ab72c76ceb28340eaab64cbd9423d40",
+      "slopeP95": 0.09035510569810867,
+      "slopeP99": 0.22394593060016632,
+      "cappedFraction": 0.00016608834266662598,
+      "parts": [
+        {
+          "name": "normal-8k.webp.part00",
+          "bytes": 1394812,
+          "sha256": "fde19ea3bb1bef0593d1ff5575396fc305f8fe2f709633e68c78ffaaafc67428",
+          "gitBlobSHA": "ccfa3241b8acf8cde8622e34de9e4178f6435258"
+        },
+        {
+          "name": "normal-8k.webp.part01",
+          "bytes": 1394813,
+          "sha256": "a0c0d50f23f0eaa4acb0e611adad995d177b4fc7bc0846865e902ee1fc7e899a",
+          "gitBlobSHA": "e1ab7961d4603aed550c30ecfd8a923613848423"
+        },
+        {
+          "name": "normal-8k.webp.part02",
+          "bytes": 1394812,
+          "sha256": "e70774e6f1dae5ca8763a04770db0624e88c825ca924e5f17fb0756a66402e6f",
+          "gitBlobSHA": "4548cecaa2ceeb5c6dcc2791ac160be4fe623357"
+        },
+        {
+          "name": "normal-8k.webp.part03",
+          "bytes": 1394813,
+          "sha256": "d57578b1f3ef7d2c6ccac695bdb966974636a3aae68bc1b7c357dedb14d13dc5",
+          "gitBlobSHA": "ce2ce70c8616624f6867f01638c7cb56a9f3e990"
+        }
+      ]
+    }
+  }
+}
