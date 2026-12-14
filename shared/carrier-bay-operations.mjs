@@ -1,6 +1,7 @@
 // Adapter between physical hangar transactions and the existing battle lifecycle.
 import {allocateHangarGroups,bayFits,describeHangarBays,hangarBayStates,hangarBayDefinitions,hasIndependentBays,planHangarTransaction} from './hangar-bays.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
+import {capturedFighter,tractorFighterBayCraft} from './fighter-tractor-capture.mjs';
 import {survivingFighter} from './fighter-support.mjs';
 import {fighterRepairOccupants} from './fighter-repair.mjs';
 import {isBreachingPod} from './breaching-pod-rules.mjs';
@@ -17,6 +18,7 @@ export function fighterBayCraft(f,slot){
 const flightOccupants=f=>[...f.fighters.filter(x=>survivingFighter(x,fighterFlightData(f.flightType))),...fighterRepairOccupants(f)].filter((x,i,a)=>a.findIndex(y=>y.slot===x.slot)===i);
 export function carrierBayGroups(s,ship){
  return [...(s.shuttles??[]).filter(c=>c.carrierId===ship.id&&c.status==='aboard'||c.capturedBy===ship.id&&c.status==='captured').map(c=>({id:c.id,bayId:c.hangarBayId,craft:[shuttleBayCraft(c)],unit:c})),
+ ...(s.fighterFlights??[]).filter(f=>capturedFighter(f)&&f.capturedBy===ship.id).map(f=>({id:f.id,bayId:f.hangarBayId,craft:[tractorFighterBayCraft(f,ship,null)],unit:f})),
  ...(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard').map(f=>({id:f.id,bayId:f.hangarBayId,craft:flightOccupants(f).map(x=>fighterBayCraft(f,x.slot)),unit:f})).filter(g=>g.craft.length)];
 }
 export function initialiseCarrierBayAssignments(s,ship,hull){
@@ -33,6 +35,7 @@ export function carrierBayOptions(s,ship,hull,bays,o){
  const candidates={};
  for(const id of [...o.recover,...(o.tractorRecover??[]).map(x=>x.id)]){
   const craft=(s.shuttles??[]).find(c=>c.id===id);if(craft)candidates[id]=shuttleBayCraft(craft);
+  else {const f=(s.fighterFlights??[]).find(c=>c.id===id),link=(s.tractorLinks??[]).find(l=>l.targetId===id&&l.sourceId===ship.id);if(f&&link)candidates[id]=tractorFighterBayCraft(f,ship,link);}
  }
  for(const x of o.fighterSupport.recover){const f=s.fighterFlights.find(f=>f.id===x.flightId);if(f)candidates[x.id]=fighterBayCraft(f,x.slot);}
  const recoveryBays=Object.fromEntries(Object.entries(candidates).map(([id,c])=>[id,bays.filter(b=>b.available&&bayFits(hull,b,[c])&&(!o.tractorRecover?.find(x=>x.id===id)?.pilotBayIds||o.tractorRecover.find(x=>x.id===id).pilotBayIds.includes(b.systemId))).map(b=>b.systemId)]));

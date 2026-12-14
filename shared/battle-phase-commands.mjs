@@ -94,7 +94,7 @@ export const PHASE_COMMANDS=Object.freeze({
    const ship=s.ships.find(x=>x.id===o.shipId),result=applySatellitePivot(hullProfile(ship.private_state.trial.libraryId),ship,s.turn,command.facing);record(s,'satellite_combat_pivot',result);
   }else if(command.type==='fighter-combat-pivot'){
    const f=activeFighterFlights(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);
-   if(!f)fail('Choose your fighter flight');
+   if(!f||tractorTargetLink(s,f.id))fail('Choose your fighter flight not held by tractor');
    Object.assign(f,fighterCombatPivot(f,command.steps));record(s,'fighter_combat_pivot',{flightId:f.id,facing:f.facing,thrustSpent:f.thrustUsed});
   }else if(command.type==='flyer-combat-pivot'){
    const f=activeCombatFlyers(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!f||tractorTargetLink(s,f.id))fail('Choose a Combat Flyer not held by tractor');Object.assign(f,flyerCombatPivotForShuttle(f,command.steps,s.turn),{combatPivoted:true});record(s,'combat_flyer_pivot',{craftId:f.id,facing:f.facing,thrustSpent:f.movement.spent});

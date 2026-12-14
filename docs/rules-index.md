@@ -551,3 +551,5 @@ Kitchen Sink §§9.6.3, 9.9.5–9.9.7 (PDF pp164–175), Compendium Minesweepers
 Variants-6 V1 p1, Compendium PDF p114 and Kitchen Sink §9.2.1 pp157–158. The printed Uncommon/Rare label does not specify its condition. The exact Soladon hull ID and source hash are excluded by both the shared fleet validator and importer capability gate, even if its label is accidentally overwritten. General hypothetical family caps remain tested separately. See docs/centauri-stage8-soladon.md. No historical transition or activation claimed.
 
 - Stage 4A capture: Compendium printed p92 (PDF p93), Hangars PDF pp135–136. Physical destination, same-bay committed fire, equal protection for simultaneous captives (explicit convention). See docs/stage4a-tractor-capture.md; tests/captured-pilot-battle.test.mjs.
+
+Stage 4A individual fighter tractor route: Compendium p92 / PDF p93; exact surviving fighter slot separation and ordinary one-box prisoner occupancy, original-owner internal direct fire. See `shared/fighter-tractor-capture.mjs`, `docs/stage4a-tractor-capture.md`. Exotic profiles and unverified dropout positions excluded.

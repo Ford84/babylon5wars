@@ -111,3 +111,44 @@ test('independent hangar destination binds damage to the actual section and leav
   assert.ok(d.tracks[forward.id].marked>0);assert.equal(d.tracks[structure.id].marked,0);
  }finally{setClientBattleHulls([]);}
 });
+
+import {newFighterFlight,fighterFlightStatus} from '../shared/centauri-combat-data.mjs';
+import {fighterFlightData} from '../shared/fighter-catalog.mjs';
+import {tractorFighterTargets,detachTractorFighter,fighterCaptureId} from '../shared/fighter-tractor-capture.mjs';
+import {moveTractorFollower} from '../shared/battle-tractors.mjs';
+import {carrierBayGroups} from '../shared/carrier-bay-operations.mjs';
+import {bayFits} from '../shared/hangar-bays.mjs';
+test('individual tractor target is one airframe, preserving damage, ammunition and shared history',()=>{
+ const {s,carrier,link}=fixture(),id='centauri-sentri-v3-2e-sf';
+ const f={...newFighterFlight(id,3),id:'flight',label:'Sentri',kind:'fighter-flight',owner_id:'p2',status:'deployed',q:4,r:4,facing:1,speed:0,weaponHistory:{primary:1},lastWeaponTurn:1,movement:{turn:2,spent:2,remaining:0}};
+ f.fighters[1].damage=1;f.fighters[1].ammunition={test:2};s.fighterFlights=[f];s.shuttles=[];s.tractorLinks=[];
+ const before=structuredClone(f),choices=tractorFighterTargets(s);
+ assert.equal(choices.length,3);assert.deepEqual(f,before);
+ const c=detachTractorFighter(s,choices.find(x=>x.id===fighterCaptureId(f.id,2)));
+ assert.deepEqual(c.fighters,[before.fighters[1]]);assert.deepEqual(c.weaponHistory,before.weaponHistory);
+ assert.deepEqual(fighterFlightStatus(f).activeSlots,[1,3]);assert.equal(c.tractorHeld,true);
+ assert.equal(tractorFighterTargets(s).length,2);
+ s.tractorLinks=[{...link,targetId:c.id,attachedTurn:2}];
+ assert.deepEqual(tractorCaptureOptions(s,carrier),[]);
+ s.turn=3;const previous=structuredClone(carrier);carrier.q=5;
+ moveTractorFollower(s,previous,carrier);assert.equal(c.q,5);assert.equal(c.movement.remaining,0);assert.equal(f.q,4);
+ assert.equal(tractorCaptureOptions(s,carrier)[0].fighter,true);
+ boardTractorCraft(s,carrier,c.id);assert.equal(c.status,'captured');assert.equal(c.tractorHeld,undefined);assert.equal(c.owner_id,'p2');
+ assert.equal(carrierBayGroups(s,carrier).find(g=>g.id===c.id).craft[0].kind,'prisoner');
+ assert.equal(s.tractorLinks.length,0);assert.equal(capturedPilotOptions(s,'p2').length,0);
+ s.turn=4;const options=capturedPilotOptions(s,'p2');
+ assert.equal(options[0].craftId,c.id);assert.deepEqual(capturedPilotOptions(s,'p1'),[]);
+ assert.throws(()=>validateCapturedPilotOrders(s,'p1',[{craftId:c.id,gun:'primary'}]));
+ s.capturedPilotOrders={p2:validateCapturedPilotOrders(s,'p2',[{craftId:c.id,gun:'primary'}])};
+ resolveCapturedPilotFire(s,n=>n);
+ const event=s.journal.find(x=>x.type==='captured_pilot_fired');
+ assert.ok(event.damage>0);assert.equal(c.weaponHistory.primary,4);assert.equal(c.status,'destroyed');
+ assert.deepEqual(f.fighters,[before.fighters[0],before.fighters[2]]);
+});
+test('a foreign captured fighter occupies one ordinary box, not a cargo or external shuttle track',()=>{
+ const captive={id:'p',kind:'prisoner'},b={capacity:1,printedCapacity:1,fighters:1};
+ assert.equal(bayFits({},b,[captive]),true);
+ assert.equal(bayFits({},{capacity:1,cargoFlyers:1},[captive]),false);
+ assert.equal(bayFits({},{capacity:1,shuttles:1,externalShuttleTracks:1},[captive]),false);
+ assert.equal(bayFits({},b,[captive,{...captive,id:'q'}]),false);
+});
