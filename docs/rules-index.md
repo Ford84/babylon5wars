@@ -549,3 +549,6 @@ Kitchen Sink §§9.6.3, 9.9.5–9.9.7 (PDF pp164–175), Compendium Minesweepers
 
 ### Centauri Phase 9I — unresolved Soladon deployment
 Variants-6 V1 p1, Compendium PDF p114 and Kitchen Sink §9.2.1 pp157–158. The printed Uncommon/Rare label does not specify its condition. The exact Soladon hull ID and source hash are excluded by both the shared fleet validator and importer capability gate, even if its label is accidentally overwritten. General hypothetical family caps remain tested separately. See docs/centauri-stage8-soladon.md. No historical transition or activation claimed.
+
+### Phase 9H.3 — Mass Driver derelict admission (research only)
+Compendium PDF p91 / Kitchen Sink §8.7.1: total derelicts are exceptions to stationary ordinary-hull evasion. Conservative implementation requires all reviewed engine and thruster tracks destroyed on a stationary conventional capital/HCV, not a submitted flag or temporary shortage. This is an explicit implementation interpretation, not a printed damage threshold. Kitchen Sink §§12.5.5 and 6.8: existing asteroid LOS and fighter defence rules tested without expanding fighter escort fire to non-ballistic attacks. See docs/centauri-phase9h3.md and tests/mass-driver-integration.test.mjs. No public registration; latest CI pending.
