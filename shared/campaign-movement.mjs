@@ -30,7 +30,7 @@ function validateOrder(s,f,o,rules){
  if(o.mission==='convoy')check(cap.commerce,'Convoy requires a reviewed commerce vessel');
  if(o.mission==='ambush')check(!path.length&&!o.jump&&!o.targetId,'Ambush is stationary');
  if(!cap.mobile)check(!path.length&&!o.jump&&!pursuit(o),'Stationary fleet cannot move');
- if(pursuit(o)){check(!path.length&&!o.jump&&id(o.targetId),'Pursuit requires a known target');const t=visibleTarget(s,f.ownerId,o.targetId);check(t?.location?.kind==='system'&&t.location.systemId===f.location.systemId&&at(s,t.location.systemId,t.location.hexId),'Choose a known local target');if(o.mission==='shadow')check(cap.shadowRange>0,'No reviewed shadowing detection range');return {mission:o.mission,path:[],targetId:t.id,targetLocation:t.location};}
+ if(pursuit(o)){check(!path.length&&!o.jump&&id(o.targetId),'Pursuit requires a known target');const t=visibleTarget(s,f.ownerId,o.targetId);check(t?.location?.kind==='system'&&t.location.systemId===f.location.systemId&&at(s,t.location.systemId,t.location.hexId),'Choose a known local target');if(o.mission==='shadow')check(cap.shadowRange>0,'No reviewed shadowing detection range');return {mission:o.mission,path:[],targetId:t.id,targetRef:o.targetId,targetLocation:t.location};}
  check(o.targetId===undefined,'Target only applies to pursuit');
  if(o.mission==='silent-running')check(!o.jump,'Silent running disables jump engines');
  let prev=at(s,f.location.systemId,f.location.hexId);for(const hexId of path){const h=at(s,f.location.systemId,hexId);check(h&&distance(prev,h)===1,'Path must use adjacent on-map hexes');prev=h;}
@@ -95,7 +95,7 @@ export function reduceMovement(s,c,actor,rules){
  }
  check(s.status==='active','Campaign movement is paused');const m=ensurePulse(s);check(s.pulse<(s.definition.maxPulses??1000),'Campaign pulse limit reached; victory evaluation pending');check(!m.locked.includes(actor),'Orders already locked');
  if(c.type==='orders'){
-  exact(c,['type','pulse','orders']);check(c.pulse===s.pulse+1&&Array.isArray(c.orders),'Wrong campaign pulse');const own=sorted(s.taskForces.filter(f=>f.ownerId===actor));check(c.orders.length===own.length&&new Set(c.orders.map(o=>o.taskForceId)).size===own.length,'Submit exactly one order per owned fleet');
+  exact(c,['type','pulse','orders']);check(c.pulse===s.pulse+1&&Array.isArray(c.orders)&&c.orders.every(record),'Wrong campaign pulse');const own=sorted(s.taskForces.filter(f=>f.ownerId===actor));check(c.orders.length===own.length&&new Set(c.orders.map(o=>o.taskForceId)).size===own.length,'Submit exactly one order per owned fleet');
   const entries=own.map(f=>{const o=c.orders.find(o=>o.taskForceId===f.id);check(o,'Missing owned fleet order');return {id:f.id,ownerId:actor,taskForceId:f.id,pulse:c.pulse,...validateOrder(s,f,o,rules)};});
   s.orders=s.orders.filter(o=>o.ownerId!==actor).concat(entries);return;
  }
