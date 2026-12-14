@@ -1,0 +1,34 @@
+import {json,fail,readBody} from './http.mjs';
+import {sha} from './auth.mjs';
+import {id,record,canonical,campaignEnabled} from '../shared/campaign-state.mjs';
+import {testCampaignDefinition,newSetup,reduceSetup} from '../shared/campaign-setup.mjs';
+import {CampaignError,insertCampaign,loadCampaign,applyCampaignCommand} from './campaign-persistence.mjs';
+
+const exact=(o,keys)=>record(o)&&Object.keys(o).every(k=>keys.includes(k));
+function seed(){return crypto.getRandomValues(new Uint32Array(1))[0]||1;}
+export async function campaignRoute({req,env,db,path,user},rules){
+ if(path!=='/api/campaigns'&&!path.startsWith('/api/campaigns/'))return null;
+ if(!campaignEnabled(env))return fail('Tactical Campaign disabled',404);
+ if(!user?.id)return fail('Sign in required',401);
+ try{
+  if(path==='/api/campaigns/template'&&req.method==='GET')return json(testCampaignDefinition());
+  if(path==='/api/campaigns'&&req.method==='GET'){
+   const result=await db.prepare("SELECT c.id,c.revision,json_extract(c.state_json,'$.name') AS name,json_extract(c.state_json,'$.status') AS status FROM tactical_campaigns c WHERE EXISTS (SELECT 1 FROM json_each(c.state_json,'$.participants') p WHERE json_extract(p.value,'$.id')=?) ORDER BY c.created_at DESC,c.id LIMIT 100").bind(user.id).all();return json(result.results);
+  }
+  if(path==='/api/campaigns'&&req.method==='POST'){
+   const b=await readBody(req);if(!exact(b,['commandId','opponentId','scenario'])||!id(b.commandId)||!id(b.opponentId))return fail('Invalid campaign creation request');
+   const scenario=b.scenario??testCampaignDefinition();const fingerprint=await sha(canonical({opponentId:b.opponentId,scenario}));const campaignId='campaign-'+await sha(user.id+':'+b.commandId);
+   const existing=async()=>{const row=await db.prepare("SELECT json_extract(state_json,'$.setup.creationFingerprint') AS fingerprint FROM tactical_campaigns WHERE id=?").bind(campaignId).first();if(!row)return null;if(row.fingerprint!==fingerprint)return fail('Creation command ID already used',409);return json(await loadCampaign(db,campaignId,user.id));};
+   const prior=await existing();if(prior)return prior;
+   const s=newSetup({campaignId,ownerId:user.id,opponentId:b.opponentId,seed:seed(),scenario,creationFingerprint:fingerprint});
+   try{return json(await insertCampaign(db,s,user.id),201);}catch(e){const replay=await existing();if(replay)return replay;throw e;}
+  }
+  const match=path.match(/^\/api\/campaigns\/([A-Za-z0-9_-]+)(\/setup)?$/);if(!match||!id(match[1]))return fail('Campaign route not found',404);const campaignId=match[1];
+  if(!match[2]&&req.method==='GET')return json(await loadCampaign(db,campaignId,user.id));
+  if(match[2]&&req.method==='POST'){
+   const b=await readBody(req);if(!exact(b,['commandId','expectedRevision','command'])||!record(b.command))return fail('Invalid setup command');
+   return json(await applyCampaignCommand(db,{campaignId,actorId:user.id,expectedRevision:b.expectedRevision,commandId:b.commandId,command:b.command},(s,c,a)=>reduceSetup(s,c,a,rules)));
+  }
+  return fail('Campaign route not found',404);
+ }catch(e){if(e instanceof CampaignError)return fail(e.code,e.code==='not-found'?404:e.code==='forbidden'?403:e.code==='unknown-participant'?400:409);if(e instanceof RangeError||e instanceof SyntaxError||e.message==='Request too large')return fail(e.message,400);throw e;}
+}
