@@ -1,3 +1,4 @@
+import {chooseDewShipDamage} from './battle-dew-ship-combat.mjs';
 import {recordDewMovementEnd} from './battle-dew-mines.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {triggerBattleMineEntry,chooseMineDamage} from './battle-mine-attacks.mjs';
@@ -51,6 +52,8 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.status!=='active')fail('This battle has finished');
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
+ if(s.dewPending){chooseDewShipDamage(s,playerId,command);endTurn(s,die);return s;}
+ if(command.type==='dew-choice')fail('No DEW defender choice pending');
  if(s.minePending){chooseMineDamage(s,playerId,command,die);if(!s.minePending){checkVictory(s);settleAutomaticActions(s,die);}return s;}
  if(command.type==='mine-choice')fail('No mine damage decision pending');
  if(s.meteorPending){

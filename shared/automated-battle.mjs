@@ -1,3 +1,4 @@
+import {settleDewShipTier} from './battle-dew-ship-combat.mjs';
 import {closeDewActivationResearchTurn} from './battle-dew-mines.mjs';
 import {resetMineDetectionSpend} from './battle-minefield.mjs';
 import {capturedPilotOwners,resolveCapturedPilotFire} from './captured-pilot-battle.mjs';
@@ -97,7 +98,7 @@ export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=
 import {privatePhaseActor} from './battle-private-phases.mjs';
 export function requiredActors(s){
  if(s.status!=='active'||s.dimensionalClosureReady===true||s.dimensionalTurnReady===true)return [];
- for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','meteorPending','minePending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
+ for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','meteorPending','minePending','dewPending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
  const privateActor=privatePhaseActor(s);if(privateActor)return [privateActor];
  const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
  return specific??members(s).filter(id=>!s.locks[id]);
@@ -151,6 +152,7 @@ function checkVictory(s,die=rollDie){
 function startMovement(s,die=rollDie){if(s.shadowTelepaths){refreshShadowTelepathy(s);startShadowPsiMovement(s);}refreshShadowFighterControl(s);return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
 function attackShips(s){const units=s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};const aegis=activeAegisTargets(x,s.turn,s.closeCombatEW?.[x.id]?.aegis?.assignments);t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets,...(Object.keys(aegis).length?{aegisTargets:aegis}:{})};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);return shieldProjectionSnapshot(units,s.turn,{terrain:s.scenario?.terrainType??s.mapEnvironment});}
 function endTurn(s,die){
+ if(!settleDewShipTier(s,die))return;
  reconcileShadowBombs(s);
  settlePlanetCrackerTier(s);
  refreshPods(s);

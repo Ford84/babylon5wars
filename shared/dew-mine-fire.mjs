@@ -22,7 +22,7 @@ export function dewWeaponProfile(cardId){
 // Accuracy is treated as a fixed bonus in addition to the referenced weapon's
 // normal FC. No-lock doubles ordinary range penalties. Both are explicitly
 // staged interpretations pending integrated source/defence acceptance.
-export function prepareDewFire(mine,{turn,targetId,targetClass,baseDefence,defensiveEW=0,lockOn=true,shieldPenalty=0,otherModifier=0,intercepts=[],fighterInterception=0}){
+export function prepareDewFire(mine,{turn,targetId,targetClass,baseDefence,defensiveEW=0,lockOn=true,shieldPenalty=0,otherModifier=0,intercepts=[],fighterInterception=0,committedInterception=null}){
  const p=mine?.pending,w=dewWeaponProfile(mine?.cardId);
  need(mine.kind==='dew'&&mine.active===true&&!mine.destroyed&&p?.kind==='dew'&&p.turn===turn&&p.targetId===targetId&&(!p.targetClass||p.targetClass===targetClass),'No current DEW target intent');
  need(Object.hasOwn(classIndex,targetClass)&&int(turn,1)&&int(baseDefence)&&int(defensiveEW)&&typeof lockOn==='boolean'&&int(shieldPenalty)&&Number.isSafeInteger(otherModifier)&&Number.isSafeInteger(fighterInterception)&&fighterInterception<=0,'Invalid conventional DEW target or defence');
@@ -30,7 +30,8 @@ export function prepareDewFire(mine,{turn,targetId,targetClass,baseDefence,defen
  const range=mineDistance(p.origin,p.entry);
  need(int(mine.targetRanges?.[targetClass],1)&&range<=mine.targetRanges[targetClass]&&range<=w.range,'DEW target was outside preset range');
  need(!mine.lastFiredTurn||turn-mine.lastFiredTurn>=w.rechargeTurns,'DEW weapon is rearming');
- const interception=conventionalInterception(intercepts);
+ need(committedInterception===null||Number.isSafeInteger(committedInterception.total)&&committedInterception.total<=0&&Array.isArray(committedInterception.contributions),'Invalid committed interception');
+ const interception=committedInterception??conventionalInterception(intercepts);
  const breakdown={baseDefence,accuracy:w.accuracy,fireControl:w.fireControl[classIndex[targetClass]],rangePenalty:range*w.rangePenaltyPerHex*(lockOn?1:2),defensiveEW:-defensiveEW,shield:-shieldPenalty,interception:interception.total+fighterInterception,otherModifier};
  return {mineId:mine.id,targetId,ownerId:mine.side,turn,targetClass,origin:{...p.origin},targetHex:{...p.entry},range,weapon:w,breakdown,toHit:Object.values(breakdown).reduce((a,b)=>a+b,0),interception};
 }

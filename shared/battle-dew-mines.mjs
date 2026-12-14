@@ -48,5 +48,6 @@ export function recordDewMovementEnd(s,u){
 export function closeDewActivationResearchTurn(s){
  const f=s.minefield;if(!f?.dewActivationResearch)return;
  for(const m of f.mines)if(m.kind==='dew'&&m.pending?.turn<=s.turn)delete m.pending;
+ if(f.dewShipCombatResearch){delete s.dewTier;delete s.dewPending;}
  delete f.dewCompleted;delete f.dewMovementTurn;
 }

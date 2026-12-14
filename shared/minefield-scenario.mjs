@@ -29,6 +29,8 @@ export function initialiseMinefieldScenario({mapPreset,scenario,ships,players,co
  check(config.combatResearch===undefined||typeof config.combatResearch==='boolean','Invalid mine combat research flag');
  check(config.dewActivationResearch===undefined||typeof config.dewActivationResearch==='boolean','Invalid DEW activation research flag');
  check(!(config.dewActivationResearch&&config.combatResearch),'DEW activation research is separate from explosive combat research');
+ check(config.dewShipCombatResearch===undefined||typeof config.dewShipCombatResearch==='boolean','Invalid DEW ship combat research flag');
+ check(!config.dewShipCombatResearch||config.dewActivationResearch===true&&!config.combatResearch,'DEW ship combat requires explicit activation research');
  check(scenario?.terrainType==='clear-space','Minefields require normal space, not a nebula or hyperspace');
  const map=MAP_PRESETS[mapPreset],owners=new Set(players.map(p=>p.user_id));
  check(players.every(p=>identifier(p.user_id))&&ships.every(u=>identifier(u.id)&&owners.has(u.owner_id)),'Invalid research unit or player ID');
@@ -44,13 +46,14 @@ export function initialiseMinefieldScenario({mapPreset,scenario,ships,players,co
    check(identifier(m.id)&&!ids.has(m.id)&&boardContains(map,m)&&zone.has(`${m.q},${m.r}`),'Invalid mine placement');ids.add(m.id);
    check(!(scenario.terrainHazards??[]).some(h=>['planet','moon','planetary-surface','moon-surface','atmosphere'].includes(h.type)&&hexInHazard(h,m)),'Mines cannot occupy a surface or atmosphere');
    const c=CENTAURI_MINE_CARDS[m.cardId],targetRanges=m.targetRanges;
+   if(config.dewShipCombatResearch)check(!Object.hasOwn(targetRanges??{},'fighter'),'DEW ship combat research excludes fighter-size targets');
    check(targetRanges&&typeof targetRanges==='object'&&!Array.isArray(targetRanges)&&Object.keys(targetRanges).length>0&&Object.entries(targetRanges).every(([k,n])=>MINE_TARGET_CLASSES.includes(k)&&integer(n,1)&&n<=c.range),'Invalid mine targeting instructions');
    check(!ships.some(u=>u.owner_id!==field.ownerId&&mineDistance(u,m)<10),'Minefield must start at least ten hexes from approaching enemy ships');
    const obscured=(scenario.terrainHazards??[]).some(h=>['asteroid','dust'].includes(h.type)&&hexInHazard(h,m));
    mines.push({...c,id:m.id,cardId:m.cardId,side:field.ownerId,q:m.q,r:m.r,targetRanges:structuredClone(targetRanges),obscured,active:false,destroyed:false,marked:0});
   }
  }
- return {research:true,combatResearch:config.combatResearch===true,dewActivationResearch:config.dewActivationResearch===true,mines,costByOwner,seen:{},identified:{},turn:null,general:{},allocations:{},specificLocks:[],activated:[],movementEvents:[]};
+ return {research:true,combatResearch:config.combatResearch===true,dewActivationResearch:config.dewActivationResearch===true,dewShipCombatResearch:config.dewShipCombatResearch===true,mines,costByOwner,seen:{},identified:{},turn:null,general:{},allocations:{},specificLocks:[],activated:[],movementEvents:[]};
 }
 // Source-specific minesweeping equipment. No substitute for original SCS or
 // activation receipts; the hash and physical hull identity are both required.
