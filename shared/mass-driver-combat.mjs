@@ -5,16 +5,16 @@ import {hullProfile,hullSystems} from './hull-registry.mjs';
 import {facingDirections,physicalMountArc,lineOfSight} from './weapon-targeting.mjs';
 import {isStarbase,chooseBaseSection,systemDamageCapacity} from './starbase-rules.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
-import {massDriverEligibility,massDriverDamage} from './specialist-warfare.mjs';
+import {massDriverEligibility,massDriverDamage,massDriverResearchMount,massDriverResearchTarget} from './specialist-warfare.mjs';
 import {conventionalInterception} from './interception-policy.mjs';
 const profile=u=>hullProfile(u.private_state?.trial?.libraryId??u.public_state?.libraryId??u.libraryId);
 const structureFor=(h,section)=>hullSystems(h.id).find(s=>s.kind==='structure'&&s.section===section);
 // A future mounted weapon must prove its bearing and ordinary LOS before fire.
 export function massDriverFireAdmission({shooter,target,mount,blockingHexes=[],units=[],verifiedTerrain=false}){
- const hull=profile(target),eligible=massDriverEligibility(shooter,{...target,class:hull?.class,isBase:isStarbase(hull)});
+ const hull=profile(target),eligible=massDriverResearchTarget(shooter,target,hull,isStarbase(hull));
  if(!eligible.allowed)return eligible;
  const source=profile(shooter),installed=source?.weaponMounts?.find(m=>m.id===mount?.id&&m.weaponId==='mass-driver');
- if(!installed)return {allowed:false,reason:'No reviewed Mass Driver mount'};
+ if(!massDriverResearchMount(source,installed))return {allowed:false,reason:'No reviewed research Mass Driver mount'};
  const arc=physicalMountArc({shooter,target,arc:installed.arc});if(!arc.allowed)return arc;
  if(!verifiedTerrain)return {allowed:false,reason:'Terrain and line of sight not verified'};
  const los=lineOfSight({shooter,target,blockingHexes,units});return los.clear?{allowed:true}:{allowed:false,reason:los.reason};
@@ -41,13 +41,16 @@ export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},d
   if(!structureFor(hull,section)){
    const sides=hullSystems(hull.id).filter(s=>s.kind==='structure'&&s.section!=='primary').map(s=>s.section);
    if(!sides.length)section='primary';
-   else if(['port','starboard'].includes(section)&&sides.includes('forward')&&sides.includes('aft')){const choices=['forward','aft'];if(sectionChoice===undefined)return {requiresChoice:true,choiceType:'hitChart',choices};if(!choices.includes(sectionChoice))throw new RangeError('Invalid structure section');section=sectionChoice;}
+   else if(['port','starboard'].includes(section)&&sides.includes('forward')&&sides.includes('aft')){const choices=['forward','aft'],beam=Math.abs(bearing.relative-90)<1e-8||Math.abs(bearing.relative-270)<1e-8;
+    // Compendium Determining What Was Hit: HCV charts represent the forward and rear halves.
+    if(beam){if(sectionChoice===undefined)return {requiresChoice:true,choiceType:'hitChart',choices};if(!choices.includes(sectionChoice))throw new RangeError('Invalid structure section');section=sectionChoice;}
+    else{section=bearing.relative<90||bearing.relative>270?'forward':'aft';if(sectionChoice!==undefined&&sectionChoice!==section)throw new RangeError('Invalid structure section');}}
    else throw new RangeError('Unreviewed facing structure layout');
   }
  }
  const system=structureFor(hull,section);if(!system)throw new RangeError('No reviewed facing structure');
  const capacity=systemDamageCapacity(hull,system),marked=state.tracks[system.id]?.marked;if(!Number.isSafeInteger(marked)||marked<0||marked>capacity)throw new RangeError('Invalid facing structure track');
- if(marked===capacity||state.sectionsLost?.includes(section))return {requiresChoice:false,state:structuredClone(state),damage,applied:0,discarded:damage,trace:[],section,ledger};
+ if(marked===capacity||(state.sectionsLost?.includes(section)||state.destroyedSections?.includes(section)))return {requiresChoice:false,state:structuredClone(state),damage,applied:0,discarded:damage,trace:[],section,ledger};
  const result=applyVorchanStandardVolley({state,damage,incoming,linkedLocation:{section,token:system.id,candidates:[system.id],systemId:system.id},forcedChart:section,matter:true,noOverkill:true,armourBypass:true,attacker:shooter,target,turn,attackerId:shooter.id,weaponCategory:'matter',weaponOrigin:'younger-race'});
  if(result.requiresChoice)return result;
  const applied=result.state.tracks[system.id].marked-marked;
