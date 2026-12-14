@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,earthAtmosphericResponse,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
+import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,earthAtmosphereLuminance,earthAtmosphereTint,earthAtmosphericResponse,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
 import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,earthSunInExportAxes} from '../src/earth-render-profile.js';
 function fixture(split=false){
  const root=new THREE.Group(),surfacePart=new THREE.Group(),atmospherePart=new THREE.Group(),mats={},meshes={};
@@ -121,6 +121,47 @@ test('only atmospheric shader changes; source mask, UV0, additive depth and clou
    assert.match(shader.fragmentShader,/earthScattering/);assert.match(shader.fragmentShader,/smoothstep\(-0\.22,0\.55,earthSunCos\)/);
    if(role==='outer')assert.match(shader.fragmentShader,/texture2D\(alphaMap, vAlphaMapUv\).g < alphaTest/);
    assert.equal(mats[role].alphaMap,null);
+  }
+ }finally{ra.forEach(x=>x.dispose());rb.forEach(x=>x.dispose());}
+ assert.equal(earthTextureCacheSize(),0);
+});
+
+test('Stage 4C disc tint is more neutral at preserved luminance; cyan limb and source values retained',()=>{
+ for(const role of ['outer','inner']){
+  const rgb=C[role].rgb.map(v=>v*C[role].albedo);
+  const disc=earthAtmosphereTint(rgb,role,1),rim=earthAtmosphereTint(rgb,role,0);
+  const cfg=EARTH_ATMOSPHERIC_COLOUR_MATERIAL.atmosphereColour[role];
+  const baseY=earthAtmosphereLuminance(rgb);
+  near(earthAtmosphereLuminance(disc),baseY*cfg.centreWhiteGain);
+  near(earthAtmosphereLuminance(rim),baseY*cfg.rimWhiteGain);
+  const excess=c=>(c[2]-c[0])/earthAtmosphereLuminance(c);
+  assert.ok(excess(disc)<excess(rim));assert.ok(excess(rim)>0);
+  assert.ok(excess(disc)<excess(rgb));
+  assert.deepEqual(earthAtmosphereTint(rgb,role,1,EARTH_ATMOSPHERIC_MATERIAL),rgb);
+  assert.deepEqual(earthAtmosphereTint(rgb,role,1,EARTH_CALIBRATED_MATERIAL),rgb);
+ }
+});
+test('Stage 4C shader uses distinct colour program and retains Stage 4B radiance, source masks and surface/clouds',async()=>{
+ const {root}=fixture(true),a=root.clone(true),b=root.clone(true);
+ const ra=await prepareEarthMaterials(a,8,{worldRadius:10,loader,calibration:EARTH_ATMOSPHERIC_MATERIAL});
+ const rb=await prepareEarthMaterials(b,8,{worldRadius:10,loader});
+ const roles=o=>{const result={};o.traverse(n=>{if(n.isMesh)result[n.material.name]=n.material;});return result;};
+ const shaderFor=m=>{const shader={fragmentShader:'#include <alphatest_fragment>\n#include <opaque_fragment>'};m.onBeforeCompile(shader);return shader.fragmentShader;};
+ try{
+  const old=roles(a),now=roles(b);
+  assert.equal(EARTH_ATMOSPHERIC_COLOUR_MATERIAL.atmosphereRadiance,EARTH_ATMOSPHERIC_MATERIAL.atmosphereRadiance);
+  for(const role of ['surface','clouds'])assert.equal(now[C[role].name].customProgramCacheKey(),old[C[role].name].customProgramCacheKey());
+  for(const role of ['outer','inner']){
+   const prior=old[C[role].name],mat=now[C[role].name],cfg=EARTH_ATMOSPHERIC_COLOUR_MATERIAL.atmosphereColour[role];
+   assert.notEqual(mat.customProgramCacheKey(),prior.customProgramCacheKey());
+   assert.ok(mat.color.equals(prior.color));assert.equal(mat.alphaMap,prior.alphaMap);
+   assert.equal(mat.opacity,prior.opacity);assert.equal(mat.alphaTest,prior.alphaTest);
+   assert.equal(mat.depthWrite,prior.depthWrite);assert.equal(mat.blendDst,prior.blendDst);
+   assert.ok(!shaderFor(prior).includes('earthNeutrality'));
+   const shader=shaderFor(mat);
+   assert.ok(shader.includes('earthNeutrality = mix('+cfg.centreNeutrality.toFixed(6)+','+cfg.rimNeutrality.toFixed(6)));
+   assert.ok(shader.includes('earthWhiteGain = mix('+cfg.centreWhiteGain.toFixed(6)+','+cfg.rimWhiteGain.toFixed(6)));
+   assert.match(shader,/outgoingLight = earthAtmosphereTint \* earthScattering/);
   }
  }finally{ra.forEach(x=>x.dispose());rb.forEach(x=>x.dispose());}
  assert.equal(earthTextureCacheSize(),0);

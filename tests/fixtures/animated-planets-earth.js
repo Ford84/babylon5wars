@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {createMeteorParticleSwarm} from '../../src/meteor-swarm-object.js';
 import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE} from '../../src/earth-render-profile.js';
 
-import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,earthMaterialRole} from '../../src/earth-sketchfab-materials.js';
+import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,earthMaterialRole} from '../../src/earth-sketchfab-materials.js';
 import {acquireModelAsset} from '../../src/model-loaders.js';
 import {centreModel,createPlanetAnimation} from '../../src/terrain-model-layer.js';
 
@@ -140,21 +140,23 @@ export async function compareEarthAtmosphere8k(){
  function capture(name,variant,view){
   const pixels=new Uint8Array(size*size*4);gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
   const linear=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};
-  const regions={disc:{sum:0,n:0,clip:0},limb:{sum:0,n:0,clip:0},outside:{sum:0,n:0,clip:0}};
+  const regionStats=()=>({sum:0,n:0,clip:0,r:0,g:0,b:0});
+  const regions={disc:regionStats(),limb:regionStats(),outside:regionStats()};
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const radius=Math.hypot(x+.5-size/2,y+.5-size/2)/(size*10/24);
    const region=radius<.85?regions.disc:radius<1.12?regions.limb:radius>1.17?regions.outside:null;if(!region)continue;
    const i=(y*size+x)*4;
-   region.sum+=.2126*linear(pixels[i])+.7152*linear(pixels[i+1])+.0722*linear(pixels[i+2]);region.n++;
+   const r=linear(pixels[i]),g=linear(pixels[i+1]),b=linear(pixels[i+2]);
+   region.r+=r;region.g+=g;region.b+=b;region.sum+=.2126*r+.7152*g+.0722*b;region.n++;
    if(Math.max(pixels[i],pixels[i+1],pixels[i+2])>=254)region.clip++;
   }
-  return {name,variant,view,regions:Object.fromEntries(Object.entries(regions).map(([k,v])=>[k,{mean:v.sum/v.n,clippedFraction:v.clip/v.n}])),error:gl.getError(),image:renderer.domElement.toDataURL('image/png')};
+  return {name,variant,view,regions:Object.fromEntries(Object.entries(regions).map(([k,v])=>[k,{mean:v.sum/v.n,clippedFraction:v.clip/v.n,rgb:[v.r/v.n,v.g/v.n,v.b/v.n]}])),error:gl.getError(),image:renderer.domElement.toDataURL('image/png')};
  }
  try{
   for(const url of ['/models/terrain/high/earth_surface_8k.glb','/models/terrain/high/earth_atmosphere_8k.glb'])leases.push(acquireModelAsset({url,format:'glb'}));
   const [surface,atmosphere]=await Promise.all(leases.map(x=>x.ready));
   let diagnostic;
-  for(const [variant,calibration] of [['stage4',EARTH_CALIBRATED_MATERIAL],['stage4b',EARTH_ATMOSPHERIC_MATERIAL]]){
+  for(const [variant,calibration] of [['stage4',EARTH_CALIBRATED_MATERIAL],['stage4b',EARTH_ATMOSPHERIC_MATERIAL],['stage4c',EARTH_ATMOSPHERIC_COLOUR_MATERIAL]]){
    const {outer,content,layerContents}=centreModel(surface,20,[atmosphere],true);
    const spins=[createPlanetAnimation(surface,content,3600),createPlanetAnimation(atmosphere,layerContents[0],3600)],resources=[];
    try{
@@ -198,4 +200,36 @@ export function checkBoardUnderlay(){
   plain.render(true);const celestialBaseline=sample();pass.render(true);const celestial=sample();
   return {baseline,ordinary,celestialBaseline,celestial,error:renderer.getContext().getError(),mask:camera.layers.mask};
  }finally{swarm.dispose();plain.dispose();pass.dispose();geometry.dispose();materials.forEach(m=>m.dispose());renderer.dispose();}
+}
+
+// Verify the actual isolated point-light path with simultaneous Earths on
+// opposite edges. Every inward-facing surface must be lit, independently
+// of world direction. The reverse view must still show a dark hemisphere.
+export function checkBattlefieldEarthLight(){
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,preserveDrawingBuffer:true});
+ renderer.setSize(128,128);renderer.setClearColor(0,0);
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-2,2,2,-2,.1,100);
+ // Non-origin board centre ensures the light isn't accidentally world zero.
+ const origin=new THREE.Vector3(17,0,23),geo=new THREE.SphereGeometry(1,48,32);
+ const material=new THREE.MeshStandardMaterial({color:0xaaaaaa,roughness:1,metalness:0});
+ const edges=[['top',0,-8],['bottom',0,8],['left',-8,0],['right',8,0]];
+ const bodies=edges.map(([edge,x,z])=>{
+  const mesh=new THREE.Mesh(geo,material);mesh.position.copy(origin).add(new THREE.Vector3(x,0,z));markEarthRenderLayer(mesh);scene.add(mesh);return {edge,mesh};
+ });
+ const pass=createEarthRenderPass(renderer,scene,camera,{earthLightOrigin:origin.toArray()});
+ const gl=renderer.getContext(),samples=[];
+ const read=()=>{const v=new Uint8Array(4);gl.readPixels(64,64,1,1,gl.RGBA,gl.UNSIGNED_BYTE,v);return [...v];};
+ try{
+  for(const {edge,mesh} of bodies){
+   const inward=origin.clone().sub(mesh.position).normalize();
+   // Look from elevated day/night directions, keeping other spheres
+   // out of the line of sight and the viewed sphere centred.
+   for(const [view,sign] of [['day',1],['night',-1]]){
+    camera.position.copy(mesh.position).addScaledVector(inward,3*sign).add(new THREE.Vector3(0,3,0));
+    camera.lookAt(mesh.position);camera.updateMatrixWorld(true);
+    pass.render(true);samples.push({edge,view,pixel:read()});
+   }
+  }
+  return {samples,error:gl.getError(),mask:camera.layers.mask};
+ }finally{pass.dispose();geo.dispose();material.dispose();renderer.dispose();}
 }

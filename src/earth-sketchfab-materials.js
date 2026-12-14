@@ -21,6 +21,22 @@ export const EARTH_CALIBRATED_MATERIAL=Object.freeze({glossiness:.75,ior:1.55,cl
 // These bounded gains are a scattering approximation, not Sketchfab constants.
 export const EARTH_ATMOSPHERE_RADIANCE=Object.freeze({outer:1.25,inner:1.15});
 export const EARTH_ATMOSPHERIC_MATERIAL=Object.freeze({...EARTH_CALIBRATED_MATERIAL,atmosphereRadiance:EARTH_ATMOSPHERE_RADIANCE});
+// Stage 4C: neutralise disc radiance independently of the cyan-blue limb.
+// These are renderer-specific candidates, not recovered Sketchfab constants.
+export const EARTH_ATMOSPHERE_COLOUR=Object.freeze({
+ outer:Object.freeze({centreNeutrality:.35,rimNeutrality:.08,centreWhiteGain:1.08,rimWhiteGain:1}),
+ inner:Object.freeze({centreNeutrality:.78,rimNeutrality:.25,centreWhiteGain:1.18,rimWhiteGain:1.02})
+});
+export const EARTH_ATMOSPHERIC_COLOUR_MATERIAL=Object.freeze({...EARTH_ATMOSPHERIC_MATERIAL,atmosphereColour:EARTH_ATMOSPHERE_COLOUR});
+export function earthAtmosphereLuminance([r,g,b]){return .2126*r+.7152*g+.0722*b;}
+export function earthAtmosphereTint(rgb,role,viewCos,calibration=EARTH_ATMOSPHERIC_COLOUR_MATERIAL){
+ const cfg=calibration.atmosphereColour?.[role];if(!cfg)return rgb.slice();
+ const rim=(1-THREE.MathUtils.clamp(viewCos,0,1))**1.6;
+ const neutrality=THREE.MathUtils.lerp(cfg.centreNeutrality,cfg.rimNeutrality,rim);
+ const whiteGain=THREE.MathUtils.lerp(cfg.centreWhiteGain,cfg.rimWhiteGain,rim);
+ const y=earthAtmosphereLuminance(rgb);
+ return rgb.map(channel=>THREE.MathUtils.lerp(channel,y,neutrality)*whiteGain);
+}
 export function earthAtmosphericResponse(sunCos,viewCos,gain=1){
  const t=THREE.MathUtils.clamp((sunCos+.22)/.77,0,1);
  return gain*t*t*(3-2*t)*(1+.35*(1-THREE.MathUtils.clamp(viewCos,0,1))**2);
@@ -73,7 +89,15 @@ function surfaceMaterial(m,original,textures,worldRadius,calibration){
 // every shell has a constant U=.5 and a radial-shell-specific V. Do not
 // substitute spherical surface UVs, or use a second UV attribute.
 function atmosphereShader(m,cfg,role,calibration){
- const gain=calibration.atmosphereRadiance?.[role];
+ const gain=calibration.atmosphereRadiance?.[role],colour=calibration.atmosphereColour?.[role];
+ // Keep the Stage 4/4B programs available, including no-colour presets.
+ const tint=colour? `
+    float earthRim = pow(1.0-earthViewCos,1.6);
+    float earthLuma = dot(diffuseColor.rgb,vec3(0.2126,0.7152,0.0722));
+    float earthNeutrality = mix(${colour.centreNeutrality.toFixed(6)},${colour.rimNeutrality.toFixed(6)},earthRim);
+    float earthWhiteGain = mix(${colour.centreWhiteGain.toFixed(6)},${colour.rimWhiteGain.toFixed(6)},earthRim);
+    earthAtmosphereTint = mix(diffuseColor.rgb,vec3(earthLuma),earthNeutrality)*earthWhiteGain;
+ `:'';
  m.onBeforeCompile=shader=>{
   if(cfg.mask!==undefined)shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>','if (texture2D(alphaMap, vAlphaMapUv).g < alphaTest) discard;');
   if(gain!==undefined)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -81,20 +105,29 @@ function atmosphereShader(m,cfg,role,calibration){
    // represents density; do not multiply by a second Lambert cosine.
    // Smooth twilight taper and bounded oblique path length, no night fill.
    float earthScattering = 0.0;
-   #if NUM_DIR_LIGHTS > 0
+   vec3 earthAtmosphereTint = diffuseColor.rgb;
+   #if NUM_POINT_LIGHTS > 0 || NUM_DIR_LIGHTS > 0
     vec3 earthN = normalize(normal);
     vec3 earthV = isOrthographic ? vec3(0.0,0.0,1.0) : normalize(vViewPosition);
-    float earthSunCos = dot(earthN, normalize(directionalLights[0].direction));
+    // Point-light position and -vViewPosition are both view-space.
+    // Match Three's ordinary surface/cloud illumination on the tactical map.
+    #if NUM_POINT_LIGHTS > 0
+     vec3 earthKey = pointLights[0].position + vViewPosition;
+    #else
+     vec3 earthKey = directionalLights[0].direction;
+    #endif
+    float earthSunCos = dot(earthN, earthKey/max(length(earthKey),0.000001));
     float earthViewCos = clamp(dot(earthN,earthV),0.0,1.0);
     float earthDay = smoothstep(-0.22,0.55,earthSunCos);
     float earthPath = 1.0 + 0.35 * pow(1.0-earthViewCos,2.0);
     earthScattering = ${gain.toFixed(6)} * earthDay * earthPath;
+    ${tint}
    #endif
-   outgoingLight = diffuseColor.rgb * earthScattering;
+   outgoingLight = earthAtmosphereTint * earthScattering;
    #include <opaque_fragment>
   `);
  };
- m.customProgramCacheKey=()=> 'earth-shell-'+role+'-'+(gain===undefined?'stage4':gain.toFixed(6));
+ m.customProgramCacheKey=()=> ['earth-shell',role,gain===undefined?'stage4':gain.toFixed(6),colour?[colour.centreNeutrality,colour.rimNeutrality,colour.centreWhiteGain,colour.rimWhiteGain].map(v=>v.toFixed(6)).join('-'):'original-tint'].join('-');
 }
 function layerMaterial(m,original,role,textures,ownedTextures,calibration,maxAnisotropy){
  const cfg=EARTH_MATERIAL_CAPTURE[role];additive(m,cfg.opacity);m.alphaTest=cfg.mask??0;
@@ -121,7 +154,7 @@ function layerMaterial(m,original,role,textures,ownedTextures,calibration,maxAni
  }
 }
 // Operate once on the assembled clone, including both 8K GLB parts.
-export async function prepareEarthMaterials(object,choice,{worldRadius,loader=new THREE.TextureLoader(),calibration=EARTH_ATMOSPHERIC_MATERIAL,maxAnisotropy=1}={}){
+export async function prepareEarthMaterials(object,choice,{worldRadius,loader=new THREE.TextureLoader(),calibration=EARTH_ATMOSPHERIC_COLOUR_MATERIAL,maxAnisotropy=1}={}){
  if(!(worldRadius>0&&Number.isFinite(worldRadius)))throw Error('Invalid Earth radius');
  const k=earthTextureTier(choice),found=new Set();
  object.traverse(n=>{if(n.isMesh)for(const m of (Array.isArray(n.material)?n.material:[n.material])){const role=earthMaterialRole(m);if(role)found.add(role);}});
