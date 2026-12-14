@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {readEarthReliefAsset,earthReliefManifest,verifyEarthReliefBytes} from '../scripts/assemble-earth-relief.mjs';
 import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,EARTH_RELIEF_MATERIAL,EARTH_4F_MATERIAL,applyEarth4FMaterials,earthAtmosphereLuminance,earthAtmosphereTint,earthAtmosphericResponse,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
-import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,earthSunInExportAxes,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,EARTH_4F_FIELDS,sanitiseEarth4F,earth4FRenderProfile,EARTH_4G_DEFAULT,sanitiseEarth4G,earthRenderDimensions} from '../src/earth-render-profile.js';
+import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,earthSunInExportAxes,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,EARTH_4F_FIELDS,sanitiseEarth4F,earth4FRenderProfile,EARTH_4G_DEFAULT,sanitiseEarth4G,earthRenderDimensions,EARTH_4H_DEFAULT,sanitiseEarth4H,earth4HRenderProfile,earthSolarDirection} from '../src/earth-render-profile.js';
 function fixture(split=false){
  const root=new THREE.Group(),surfacePart=new THREE.Group(),atmospherePart=new THREE.Group(),mats={},meshes={};
  if(split)root.add(surfacePart,atmospherePart);
@@ -226,3 +226,12 @@ test('Stage 4F live calibration only changes prepared Earth clones',async()=>{
 });
 
 test('Stage 4G keeps tactical light and bounds supersampling and mip controls',()=>{assert.equal(EARTH_4G_DEFAULT.directional,0);const s=sanitiseEarth4G({surfaceMipBias:-50,cloudContrast:100,textureTier:7,renderScale:4});assert.equal(s.surfaceMipBias,-1.5);assert.equal(s.cloudContrast,2);assert.equal(s.textureTier,8);assert.equal(s.renderScale,2);assert.deepEqual(earthRenderDimensions(1000,500,2,8192),[2000,1000]);const [w,h]=earthRenderDimensions(3840,2160,2,8192);assert.ok(w*h<=12000000);});
+
+test('Stage 4H parallel solar direction points inward on each edge, independent of distance',()=>{
+ const origin=[17,0,23];for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const centre=[17+x*100,0,23+z*100],d=earthSolarDirection(centre,origin,0,25),far=earthSolarDirection([17+x*1000,0,23+z*1000],origin,0,25);
+  near(Math.hypot(...d),1);near(d[1],Math.sin(25*Math.PI/180));assert.ok(-x*d[0]-z*d[2]>.9);d.forEach((v,i)=>near(v,far[i]));
+  const reverse=earthSolarDirection(centre,origin,180,25);assert.ok(x*reverse[0]+z*reverse[2]>.9);
+ }
+ assert.equal(earth4HRenderProfile().solarMode,1);assert.equal(earth4HRenderProfile().directional,true);assert.equal(sanitiseEarth4H({directional:0}).solarMode,0);assert.equal(sanitiseEarth4H({directional:1}).solarMode,2);assert.equal(sanitiseEarth4H({solarElevation:1000,solarMode:1}).solarElevation,80);assert.equal(EARTH_4H_DEFAULT.sunlight,2);
+});

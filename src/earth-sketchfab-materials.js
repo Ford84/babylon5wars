@@ -54,7 +54,7 @@ export function applyEarth4FMaterials(object,settings,maxAnisotropy=1){
    if(settings.textureFilter!==undefined&&m.alphaMap)earthSampler(m.alphaMap,settings,maxAnisotropy);
    const a=Math.min(1,EARTH_MATERIAL_CAPTURE.clouds.albedo*settings.cloudGain);m.color.setRGB(a,a,a,THREE.LinearSRGBColorSpace);
   }else{
-   const cfg=EARTH_MATERIAL_CAPTURE[live.role];m.opacity=cfg.opacity*(live.role==='outer'?settings.outerOpacity:settings.innerOpacity);live.haze.value=settings.discHaze;
+   const cfg=EARTH_MATERIAL_CAPTURE[live.role];m.opacity=cfg.opacity*(live.role==='outer'?settings.outerOpacity:settings.innerOpacity);live.haze.value=settings.discHaze;live.illumination.value=settings.atmosphereIllumination??1;live.twilight.value=settings.terminatorSoftness??1;
   }
  }});
  return seen.size;
@@ -137,7 +137,7 @@ function surfaceMaterial(m,original,textures,worldRadius,calibration,ownedTextur
 // substitute spherical surface UVs, or use a second UV attribute.
 function atmosphereShader(m,cfg,role,calibration){
  const gain=calibration.atmosphereRadiance?.[role],colour=calibration.atmosphereColour?.[role];
- const haze={value:1};if(calibration.live4F)liveEarthMaterials.set(m,{role,haze});
+ const haze={value:1},illumination={value:1},twilight={value:1};if(calibration.live4F)liveEarthMaterials.set(m,{role,haze,illumination,twilight});
  // Keep the Stage 4/4B programs available, including no-colour presets.
  const tint=colour? `
     float earthRim = pow(1.0-earthViewCos,1.6);
@@ -147,7 +147,7 @@ function atmosphereShader(m,cfg,role,calibration){
     earthAtmosphereTint = mix(diffuseColor.rgb,vec3(earthLuma),earthNeutrality)*earthWhiteGain;
  `:'';
  m.onBeforeCompile=shader=>{
-  if(calibration.live4F){shader.uniforms.earthDiscHaze=haze;shader.fragmentShader='uniform float earthDiscHaze;\n'+shader.fragmentShader;}
+  if(calibration.live4F){shader.uniforms.earthDiscHaze=haze;shader.uniforms.earthAtmosphereIllumination=illumination;shader.uniforms.earthTwilightSoftness=twilight;shader.fragmentShader='uniform float earthDiscHaze;\nuniform float earthAtmosphereIllumination;\nuniform float earthTwilightSoftness;\n'+shader.fragmentShader;}
   if(cfg.mask!==undefined)shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>','if (texture2D(alphaMap, vAlphaMapUv).g < alphaTest) discard;');
   if(gain!==undefined)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
    // Optically thin additive radiance. The packed shell gradient already
@@ -167,17 +167,17 @@ function atmosphereShader(m,cfg,role,calibration){
     #endif
     float earthSunCos = dot(earthN, earthKey/max(length(earthKey),0.000001));
     float earthViewCos = clamp(dot(earthN,earthV),0.0,1.0);
-    float earthDay = smoothstep(-0.22,0.55,earthSunCos);
+    float earthDay = smoothstep(${calibration.live4F?'-0.22*earthTwilightSoftness':'-0.22'},${calibration.live4F?'0.55*earthTwilightSoftness':'0.55'},earthSunCos);
     float earthPath = 1.0 + 0.35 * pow(1.0-earthViewCos,2.0);
     earthScattering = ${gain.toFixed(6)} * earthDay * earthPath;
     ${tint}
-    ${calibration.live4F?'earthScattering *= mix(earthDiscHaze,1.0,pow(1.0-earthViewCos,2.0));':''}
+    ${calibration.live4F?'earthScattering *= earthAtmosphereIllumination * mix(earthDiscHaze,1.0,pow(1.0-earthViewCos,2.0));':''}
    #endif
    outgoingLight = earthAtmosphereTint * earthScattering;
    #include <opaque_fragment>
   `);
  };
- m.customProgramCacheKey=()=> ['earth-shell',calibration.live4F?'live4f':'fixed',role,gain===undefined?'stage4':gain.toFixed(6),colour?[colour.centreNeutrality,colour.rimNeutrality,colour.centreWhiteGain,colour.rimWhiteGain].map(v=>v.toFixed(6)).join('-'):'original-tint'].join('-');
+ m.customProgramCacheKey=()=> ['earth-shell',calibration.live4F?'live4h':'fixed',role,gain===undefined?'stage4':gain.toFixed(6),colour?[colour.centreNeutrality,colour.rimNeutrality,colour.centreWhiteGain,colour.rimWhiteGain].map(v=>v.toFixed(6)).join('-'):'original-tint'].join('-');
 }
 function layerMaterial(m,original,role,textures,ownedTextures,calibration,maxAnisotropy){
  const cfg=EARTH_MATERIAL_CAPTURE[role];additive(m,cfg.opacity);m.alphaTest=cfg.mask??0;

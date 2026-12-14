@@ -60,6 +60,13 @@ try{
   assert.ok(Math.max(...day.slice(0,3))>40,'Earth inward face illuminated '+edge);
   assert.ok(luminance(day)>luminance(night),'Earth retains dark outward face '+edge);
  }
+ assert.equal(key.solarSamples.length,8);
+ for(const edge of ['top','bottom','left','right']){
+  const day=key.solarSamples.find(x=>x.edge===edge&&x.view==='day'),night=key.solarSamples.find(x=>x.edge===edge&&x.view==='night');
+  assert.equal(day.pixel[3],255);assert.equal(night.pixel[3],255);
+  assert.ok(luminance(day.pixel)>luminance(night.pixel),'Parallel sun illuminates inward hemisphere '+edge);
+  assert.equal(day.directions.length,4);assert.deepEqual(day.directions,night.directions);assert.ok(day.visibility.every(Boolean)&&night.visibility.every(Boolean));
+ }
  stage='controlled Earth calibration comparison';
  const calibration=await page.evaluate(()=>window.compareEarthCalibration());
  for(const sample of calibration){

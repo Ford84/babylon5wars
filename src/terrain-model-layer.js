@@ -331,6 +331,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
        atmospheres.set(p.id,{id:p.id,mode:p.atmosphereMode,hexCount:p.atmosphereHexCount,radius:p.radius,atmosphereRadius:p.atmosphereRadius,shells:fit.shells,fallback:fit.fallback});
       }
       if(choice.renderProfile)markPlanetRenderLayer(outer,choice.renderProfile);
+      if(choice.renderProfile==='earth')outer.userData.earthSolarRoot=true;
       // Swap atomically only after every replacement layer is ready. The old asset
       // remains visible and spinning during downloads or LOD failure.
       const previous=record.current;
@@ -492,5 +493,5 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   refreshActivity();
   note();
  }
- return {update,setView,refreshEarthQuality(){refreshCelestialLOD();},setWhirlpoolBoundariesVisible(value){whirlpoolBoundariesVisible=!!value;whirlpoolObject?.setBoundariesVisible(whirlpoolBoundariesVisible);host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);render();},setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);refreshActivity();render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
+ return {update,setView,earthRoots:()=>root.children.filter(node=>node.userData.earthSolarRoot===true),refreshEarthQuality(){refreshCelestialLOD();},setWhirlpoolBoundariesVisible(value){whirlpoolBoundariesVisible=!!value;whirlpoolObject?.setBoundariesVisible(whirlpoolBoundariesVisible);host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);render();},setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);refreshActivity();render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
 }
