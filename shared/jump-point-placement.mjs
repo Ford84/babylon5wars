@@ -19,3 +19,7 @@ export function jumpPlacementCells(options){
 
 // Old saves have only lastHexEntry; retain that evidence, never infer from facing.
 export function jumpApproach(s,unit){const entry=s.lastJumpEntry?.[unit.id];return entry?(same(entry.to,unit)?entry.from:null):s.lastHexEntry?.[unit.id]??null;}
+
+// Preserve the existing carrier-inherited approach policy on launch, replacing
+// stale evidence from a craft's previous sortie; no approach if the carrier has none.
+export function inheritJumpApproach(s,unit,carrier){const from=jumpApproach(s,carrier);s.lastHexEntry??={};s.lastJumpEntry??={};if(from){s.lastHexEntry[unit.id]={...from};s.lastJumpEntry[unit.id]={from:{...from},to:{q:unit.q,r:unit.r}};}else{delete s.lastHexEntry[unit.id];delete s.lastJumpEntry[unit.id];}}

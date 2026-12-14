@@ -63,3 +63,59 @@ test('fleet movement retains the current ship for a legal final-hex turn until e
  assert.equal(battleView(s,p).movingUnitId,id);assert.ok(!s.unitLocks[id]);
  s=run(s,p,{type:'movement-done'});assert.ok(s.unitLocks[id]);assert.notEqual(battleView(s,p).movingUnitId,id);
 });
+
+import {advanceHex} from '../shared/movement-rules.mjs';
+import {noteEntry,newFighterMovement} from '../shared/vorchan-operations.mjs';
+import {newFighterFlight,RAZIK_FLIGHT_DATA} from '../shared/centauri-combat-data.mjs';
+import {inheritJumpApproach} from '../shared/jump-point-placement.mjs';
+const activePoint=(s,ship,point,facing)=>({id:'test-vortex',shipId:ship.id,owner_id:ship.owner_id,kind:'jump-point',label:'Test Jump Point',...point,facing,status:'open',openedTurn:s.turn-1,activeTurn:s.turn,sourceEnvironment:'normal-space',destinationEnvironment:'hyperspace'});
+function transitFixture(){let s=initial(battle());for(const p of ['p1','p2'])s=run(s,p,{type:'jump',open:false});assert.equal(s.phase,'movement');return s;}
+test('all six recorded approach sides, wrong side, inactive vortex, stationary occupant, save/load and creator closure',()=>{
+ for(let facing=0;facing<6;facing++){
+  const s=battle(),ship=s.ships[0],point={q:10,r:15};Object.assign(ship,point,{facing:(facing+2)%6});const vortex=activePoint(s,ship,point,facing);s.jumpPoints=[vortex];
+  assert.equal(entryOptions(s,ship).length,0);
+  noteEntry(s,ship,advanceHex(point,(facing+1)%6));assert.equal(entryOptions(s,ship).length,0);
+  noteEntry(s,ship,advanceHex(point,facing));vortex.status='forming';assert.equal(entryOptions(s,ship).length,0);
+  vortex.status='open';vortex.activeTurn=s.turn+1;assert.equal(entryOptions(s,ship).length,0);
+  vortex.activeTurn=s.turn;const saved=JSON.parse(JSON.stringify(s)),unit=saved.ships[0];assert.equal(entryOptions(saved,unit).length,1);
+  // A stationary pivot does not erase the real recorded approach.
+  noteEntry(saved,unit,point);assert.equal(entryOptions(saved,unit).length,1);
+  enterJump(saved,unit,vortex.id);assert.equal(unit.escaped,true);assert.equal(saved.unitLocks[unit.id],true);assert.equal(saved.jumpPoints[0].forcedClose,true);assert.equal(saved.jumpPoints[0].status,'open');assert.equal(entryOptions(saved,unit).length,0);
+ }
+});
+test('ship continuous travel pauses at enemy vortex, view is owner-only, decline continues and explicit entry consumes remaining travel',()=>{
+ for(const accept of [false,true]){
+  let s=transitFixture();const player=requiredActors(s)[0],id=battleView(s,player).movingUnitId,ship=s.ships.find(u=>u.id===id),enemy=s.ships.find(u=>u.id!==id),heading=ship.facing,point=advanceHex(ship,heading);
+  ship.speed=3;Object.assign(ship.private_state.trial.movement.state,{speed:3,remaining:3,moved:0,started:false,turnDelayRemaining:0});
+  s.jumpPoints=[activePoint(s,enemy,point,(heading+3)%6)];
+  assert.throws(()=>run(s,player,{type:'move',action:{type:'advance',hexes:4}}),/Invalid movement segment/);
+  s=run(s,player,{type:'move',action:{type:'advance',hexes:3}});
+  let unit=s.ships.find(u=>u.id===id);assert.deepEqual([unit.q,unit.r],[point.q,point.r]);assert.equal(unit.private_state.trial.movement.state.remaining,2);
+  assert.equal(battleView(s,player).entryPoints.length,1);assert.equal(battleView(s,enemy.owner_id).entryPoints.length,0);
+  assert.throws(()=>run(s,enemy.owner_id,{type:'enter-jump',pointId:'test-vortex'}),/Wait/);
+  if(accept){s=run(s,player,{type:'enter-jump',pointId:'test-vortex'});unit=s.ships.find(u=>u.id===id);assert.equal(unit.escaped,true);assert.equal(unit.private_state.trial.movement.state.remaining,0);}
+  else{s=run(s,player,{type:'move',action:{type:'advance',hexes:2}});unit=s.ships.find(u=>u.id===id);assert.equal(unit.withdrawn,false);const dest=advanceHex(advanceHex(point,heading),heading);assert.deepEqual([unit.q,unit.r],[dest.q,dest.r]);assert.equal(unit.private_state.trial.movement.state.remaining,0);}
+ }
+});
+test('deployed fighters and shuttles pause straight travel on a valid active vortex; entry is optional and owner-authorised',()=>{
+ for(const kind of ['shuttle','fighter-flight'])for(const accept of [false,true]){
+  let s=transitFixture(),carrier=s.ships[0],unit;
+  if(kind==='shuttle')unit=s.shuttles.find(u=>u.carrierId===carrier.id);
+  else{unit={...newFighterFlight(RAZIK_FLIGHT_DATA.id,2),id:'test-flight',kind,owner_id:carrier.owner_id,carrierId:carrier.id,label:'Test Flight'};s.fighterFlights.push(unit);}
+  Object.assign(unit,{q:10,r:15,facing:0,motionFacing:0,speed:3,status:'deployed',scenarioDeployed:true});
+  if(kind==='shuttle')newShuttleMovement(unit,s.turn);else newFighterMovement(unit,s.turn);
+  s.unitMoveOrder=[unit.id,...s.unitMoveOrder.filter(id=>id!==unit.id)];s.unitLocks={};const id=unit.id,point=advanceHex(unit,0),player=unit.owner_id;
+  s.jumpPoints=[activePoint(s,carrier,point,3)];
+  s=run(s,player,{type:'move',action:{type:'advance',hexes:3}});
+  unit=(kind==='shuttle'?s.shuttles:s.fighterFlights).find(u=>u.id===id);
+  assert.equal(unit.movement.remaining,2);assert.deepEqual([unit.q,unit.r],[point.q,point.r]);assert.equal(battleView(s,player).entryPoints.length,1);
+  if(accept){s=run(s,player,{type:'enter-jump',pointId:'test-vortex'});unit=(kind==='shuttle'?s.shuttles:s.fighterFlights).find(u=>u.id===id);assert.equal(unit.status,'escaped');assert.equal(unit.movement.remaining,0);assert.equal(s.unitLocks[id],true);}
+  else{s=run(s,player,{type:'move',action:{type:'advance',hexes:2}});unit=(kind==='shuttle'?s.shuttles:s.fighterFlights).find(u=>u.id===id);assert.equal(unit.status,'deployed');assert.equal(unit.movement.remaining,0);}
+ }
+});
+test('old approach cannot be used after relocation; relaunch replaces prior sortie evidence',()=>{
+ const s=battle(),ship=s.ships[0],craft=s.shuttles[0],point={q:10,r:15};
+ Object.assign(ship,point);noteEntry(s,ship,advanceHex(point,3));Object.assign(craft,{...point,status:'deployed'});inheritJumpApproach(s,craft,ship);s.jumpPoints=[activePoint(s,ship,point,3)];assert.equal(entryOptions(s,craft).length,1);
+ Object.assign(craft,advanceHex(point,0));assert.equal(entryOptions(s,craft).length,0);
+ Object.assign(ship,{q:5,r:5});Object.assign(craft,{q:5,r:5});inheritJumpApproach(s,craft,ship);assert.equal(s.lastHexEntry[craft.id],undefined);assert.equal(s.lastJumpEntry[craft.id],undefined);
+});
