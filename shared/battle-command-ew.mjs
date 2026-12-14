@@ -1,3 +1,5 @@
+import {validateBattleMineEW,commitBattleMineEW} from './battle-minefield.mjs';
+import {assertNpcHostileTargets,npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {commitFighterAdaptiveEW} from './fighter-advanced-defences.mjs';
 import {graviticShieldConfig,commitShieldProjectors} from './gravitic-shields.mjs';
@@ -29,11 +31,13 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   if(s.scenario?.terrainType==='nebula'&&(defensive>0||pingEW>0||Object.values(offensive).some(n=>n>0)||Object.keys(command.elint??{}).length||command.closeCombatReserve>0||Object.keys(command.shieldProjectors??{}).length||Object.keys(command.adaptiveArmour??{}).length||Object.keys(command.apparentAdaptiveArmour??{}).length))fail('Nebula conditions prevent EW allocations');
   const ewTargets=[...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'})),...activeFighterFlights(s).filter(x=>x.owner_id!==playerId||hullProfile(t.libraryId)?.elint&&individualFighterEW(x))];
   if(!int(defensive)||!offensive||Array.isArray(offensive)||typeof offensive!=='object'||Object.entries(offensive).some(([id,v])=>!int(v)||!ewTargets.some(x=>x.id===id&&x.id!==ship.id&&(x.owner_id!==playerId||hullProfile(t.libraryId).elint))))fail('Invalid EW allocation');
+  if(s.scenario?.npcScenario)assertNpcHostileTargets(s.scenario.npcScenario,playerId,Object.entries(offensive).filter(([id,n])=>n>0&&ewTargets.find(x=>x.id===id)?.owner_id!==playerId).map(([id])=>id),ewTargets);
   const elint=validateElint({ship,units:attackShips(s),offensive,elint:command.elint||{},fixed:!!e.ewLock});
-  const attack=Object.values(offensive).reduce((a,b)=>a+b,0),attackCost=darkMatterOffensiveCost(s,playerId,offensive,ewTargets,s.turn);if(attackCost===null)fail('Cannot lock onto a unit that has not been detected in dark matter');const reserved=command.closeCombatReserve??0,spent=defensive+attackCost+elintBudget(elint)+reserved+pingEW;
+  if(s.scenario?.npcScenario)assertNpcHostileTargets(s.scenario.npcScenario,playerId,Object.keys(elint.disruption??{}),attackShips(s));
+  const attack=Object.values(offensive).reduce((a,b)=>a+b,0),attackCost=darkMatterOffensiveCost(s,playerId,offensive,ewTargets,s.turn);if(attackCost===null)fail('Cannot lock onto a unit that has not been detected in dark matter');const reserved=command.closeCombatReserve??0,mineEW=validateBattleMineEW(s,ship,command,available,{ewLocked:!!e.ewLock,offensiveLimit:e.offensiveLimited?Math.floor(available/2):available,offensiveSpent:attackCost}),spent=defensive+attackCost+elintBudget(elint)+reserved+pingEW+mineEW.spent;
   if(!int(reserved)||e.ewLock&&reserved)fail('Invalid CCEW reserve');
   if(spent>available||e.offensiveLimited&&attackCost>Math.floor(available/2))fail('EW exceeds the current sensor or command limit');
-  if(isLightCombatVessel(hull)&&!e.ewLock){const weightedOffensive=Object.fromEntries(Object.entries(offensive).map(([id,n])=>[id,n*darkMatterLockMultiplier(s,playerId,ewTargets.find(x=>x.id===id),s.turn)]));validateLcvEW({available,offensive:weightedOffensive,defensive,closeCombat:reserved,other:elintBudget(elint)+pingEW,offensiveCap:e.offensiveLimited?Math.floor(available/2):available});}
+  if(isLightCombatVessel(hull)&&!e.ewLock){const weightedOffensive=Object.fromEntries(Object.entries(offensive).map(([id,n])=>[id,n*darkMatterLockMultiplier(s,playerId,ewTargets.find(x=>x.id===id),s.turn)]));for(const [id,n] of Object.entries(mineEW.mineLocks))weightedOffensive['mine:'+id]=n;validateLcvEW({available,offensive:weightedOffensive,defensive,closeCombat:reserved,other:elintBudget(elint)+pingEW+mineEW.mineDetection,offensiveCap:s.scenario?.npcScenario&&!ewTargets.some(x=>x.owner_id!==playerId&&npcAttackAllowed(s,playerId,x.owner_id))?0:e.offensiveLimited?Math.floor(available/2):available});}
   if(e.ewLock){
    const previous=fixedEWForUnits(e.ewLock,attackShips(s)),targets=new Set(ewTargets.map(x=>x.id));
    const lost=Object.entries(previous.offensive).filter(([id])=>!targets.has(id)).reduce((n,[id,v])=>n+v*darkMatterLockMultiplier(s,playerId,ewTargets.find(x=>x.id===id),s.turn),0);
@@ -55,7 +59,8 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
    record(s,'meteor_defence_reserved',{shipId:ship.id,gunCount:reservation.guns.length});
   }
   if(t.advancedSystems?.adaptiveArmour)record(s,'adaptive_armour_allocated',{shipId:ship.id,allocated:{...t.advancedSystems.adaptiveArmour.allocated}});
-  t.ewAllocation={turn:s.turn,...(hasBackupCommand(hull)?{commandSystemId:preview.activeCommandSystemId}:{}),defensive,offensive,elint,available,closeCombatReserve:reserved,pingEW,unallocated:available-spent};record(s,'ew_committed',{shipId:ship.id});lock();
+  commitBattleMineEW(s,ship,mineEW);
+  t.ewAllocation={turn:s.turn,...(s.minefield?{mineDetection:mineEW.mineDetection,mineLockEW:mineEW.lockSpent??0}:{}),...(hasBackupCommand(hull)?{commandSystemId:preview.activeCommandSystemId}:{}),defensive,offensive,elint,available,closeCombatReserve:reserved,pingEW,unallocated:available-spent};record(s,'ew_committed',{shipId:ship.id});lock();
   if(members(s).every(p=>s.locks[p])){finishEW(s,die);}
  }else if(command.type==='elint-disrupt'&&s.phase==='ew_disruption'){
   const pending=s.elintDisruptions.find(x=>x.removed===null);

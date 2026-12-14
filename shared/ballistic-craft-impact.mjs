@@ -2,7 +2,7 @@ import {automaticBallisticCount} from './first-one-supplementary.mjs';
 import {lightTorpedoSalvo,lightTorpedoGuidance} from './fighter-ballistic.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 // Ballistic Torpedo, Compendium pp. 107–108: independent spread or saturation.
-import {ballisticSalvoProfile,ballisticWeaponOrigin} from './ballistic-profiles.mjs';
+import {ballisticSalvoProfile,ballisticWeaponOrigin,isExplosiveMineSalvo} from './ballistic-profiles.mjs';
 import {BALLISTIC_TORPEDO,saturationHits,rollBallisticDamage,ballisticInterception} from './ballistic-weapons.mjs';
 import {fighterFlightData,fighterFlightStatus,resolveFighterVolleys,fighterEWModifiers} from './centauri-combat-data.mjs';
 import {shuttleDefence,applyShuttleVolleys} from './flyer-shuttle.mjs';
@@ -27,6 +27,15 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  const incoming=aspect.requiresChoice?direction:aspect.direction;
  if(!incoming||aspect.requiresChoice&&!aspect.choices.includes(incoming))throw new RangeError('Choose ballistic incoming aspect');
  const defence=(flight?data.defence:shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10})[incoming];
+ if(isExplosiveMineSalvo(salvo)){
+  const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence:defence,turn}),shield=flight?shieldForAttack({attacker:{...source,...salvo.origin,kind:'ballistic'},target,turn,range:0}):null;
+  const targetNumber=defence+ballisticSalvoProfile(salvo).missileAttackBonus-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+(flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0)-(shield?.strength??0)+ballisticInterception(intercepts).total+fighterModifier;
+  const preview={direction:incoming,targetNumber,defenderId:target.owner_id,...(shield?{shield,turn}:{})};
+  const intercepted=automaticBallisticCount(salvo.count,intercepts);
+  if(intercepted===salvo.count)return {salvo,preview,result:{roll:null,hits:0,automaticallyIntercepted:true,automaticInterceptionCount:intercepted},volleys:[],craft:true};
+  const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:'Captor Mine Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
+  return {salvo,preview,result:{roll,hits:saturationHits({count:1,targetNumber,roll})},volleys:[],craft:true};
+ }
  const light=lightTorpedoSalvo(salvo),guide=light?lightTorpedoGuidance(source,target,turn,{blockingHexes:enormousBlockingHexes(units)}):0,guidance=light?guide>0:ballisticGuidance(source,target,turn,units),ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence:defence});
  const c=light?{fireModifier:0}:effectiveCondition(source.private_state.trial,turn),missile=ballisticSalvoProfile(salvo).missileAttackBonus??0;
  const jinking=flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0;

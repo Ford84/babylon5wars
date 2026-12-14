@@ -1,3 +1,4 @@
+import {resolveStationaryMineFire} from './battle-stationary-mine-fire.mjs';
 import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
 import {closePoint} from './jump-operations.mjs';
 import {settleShadowBombOrders} from './shadow-fighter-bomb-battle.mjs';
@@ -111,6 +112,7 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  }
  if(!resolveBallisticShipTier(s,attackShips(s),die))return;
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
+ resolveStationaryMineFire(s,die,attackShips(s));
  settleVortexOrders(s,die,closePoint);
  // Fighter Bombs are committed ship weapons: settle after ballistic fire,
  // before ordinary simultaneous ship damage, with no launch-turn fighter actions.

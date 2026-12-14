@@ -1,3 +1,5 @@
+import {resistingPilotAdmission} from './captured-pilot-battle.mjs';
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -73,7 +75,10 @@ export function tractorOptions(s,playerId){
      const p=participants(s,a,b,false),optimistic=participants(s,a,b,true);
      // Show targets that would be legal if the other owner consents.
      const willing=tractorPowerRequired(optimistic);if(willing.requiredPower>power||!tractorLinkAvailable(links,a.id,b.id,beam.id,willing.kind))continue;
-     let resisting=null;try{resisting=tractorPowerRequired(p).requiredPower}catch{}
+     const protectedTarget=b.owner_id!==playerId&&!npcAttackAllowed(s,playerId,b.owner_id);
+     // A neutral/allied fleet can consent to a tow, never to hostile capture.
+     if(protectedTarget&&willing.kind!=='tow')continue;
+     let resisting=null;if(!protectedTarget)try{resisting=tractorPowerRequired(p).requiredPower}catch{}
      choices.push({targetId:b.id,label:b.label,ownerId:b.owner_id,kind:willing.kind,requiredPower:willing.requiredPower,resistingPower:resisting,needsConsent:resisting===null||resisting>power});
     }catch{}
    }
@@ -120,8 +125,11 @@ export function resolveTractorOrders(s){
  for(const o of all)for(const a of o.attach){
   const source=find(s,a.sourceId),target=find(s,a.targetId);
   try{
+   const protectedTarget=source.owner_id!==target.owner_id&&!npcAttackAllowed(s,source.owner_id,target.owner_id);
+   check(!protectedTarget||consent.has(target.id),'Non-hostile tow requires target owner consent');
    const p=participants(s,source,target,consent.has(target.id)),power=reservation(source,a.beamId,s.turn);
    const link=attachTractor({phase:'link-unlink',turn:s.turn,...p,beam:beams(source,s.turn).find(b=>b.id===a.beamId),allocatedPower:power,availablePower:power,links:s.tractorLinks});
+   check(!protectedTarget||link.kind==='tow','Cannot capture a non-hostile unit');
    // Mid-turn extended manoeuvres and existing offset are not safely
    // composable when mixed drive types lose their specialist capability.
    if(link.kind==='tow'){
@@ -189,9 +197,9 @@ export function tractorCaptureOptions(s,carrier){
   const x=find(s,l.targetId);if(!x||x.status!=='deployed'||x.q!==carrier.q||x.r!==carrier.r)return [];
   // Fixed yachts can be voluntarily returned only to their original carrier.
   if(x.craftType==='centauri-armed-yacht'&&l.willing&&x.owner_id===carrier.owner_id&&x.originalCarrierId!==carrier.id)return [];
-  // Armed resisting pilots require a dedicated boarding/fire decision.
-  if(['minbari-combat-flyer','centauri-larisi-assault-shuttle','centauri-armed-yacht'].includes(x.craftType)&&!x.disabled&&!l.willing)return [];
-  return [{id:x.id,label:x.label,willing:l.willing}];
+  const admission=resistingPilotAdmission(s,carrier,x,l);
+  if(!admission.allowed)return [];
+  return [{id:x.id,label:x.label,willing:l.willing,...(admission.pilot?{resistingPilot:true}:{})}];
  });
 }
 export function boardTractorCraft(s,carrier,id){
@@ -200,6 +208,6 @@ export function boardTractorCraft(s,carrier,id){
  const e=effectiveCondition(t(carrier),s.turn),slot='hangar:'+e.hangarCapacity;
  boardCapturedCraft({phase:'hangar-operations',turn:s.turn,link:l,source:carrier,target:{...x,disabled:!!x.disabled},openHangarSlots:[slot],hangarOperational:e.hangarCapacity>0&&!e.powerOff,slotId:slot});
  if(l.willing&&x.owner_id===carrier.owner_id)Object.assign(x,{status:'aboard',carrierId:carrier.id});
- else Object.assign(x,{status:'captured',capturedBy:carrier.id,capturedTurn:s.turn});
+ else {const admission=resistingPilotAdmission(s,carrier,x,l);check(admission.allowed,'Unsupported resisting pilot capture');Object.assign(x,{status:'captured',capturedBy:carrier.id,capturedTurn:s.turn,...(admission.pilot?{resistingPilot:admission.pilot}:{})});}
  clearLink(s,l,'voluntary');log(s,'tractor_craft_boarded',{shipId:carrier.id,craftId:id,status:x.status});
 }

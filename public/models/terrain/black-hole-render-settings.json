@@ -64,5 +64,89 @@
   "animation": {
     "name": "DiskRotation",
     "duration": 24
+  },
+  "verification": {
+    "capturedAt": "2026-12-13T21:47:40.724Z",
+    "viewerApiVersion": "1.12.1",
+    "matchingPostProcessingFields": 21,
+    "totalComparedPostProcessingFields": 21,
+    "environmentEnabled": false,
+    "globalLightsEnabled": null,
+    "globalLightsQuery": "Method unavailable",
+    "individualLights": [
+      {
+        "index": 0,
+        "type": "DIRECTION",
+        "enabled": true,
+        "intensity": 10,
+        "colour": [
+          1,
+          1,
+          1
+        ],
+        "shadowEnabled": false
+      },
+      {
+        "index": 1,
+        "type": "DIRECTION",
+        "enabled": true,
+        "intensity": 10,
+        "colour": [
+          1,
+          1,
+          1
+        ],
+        "shadowEnabled": false
+      },
+      {
+        "index": 2,
+        "type": "DIRECTION",
+        "enabled": true,
+        "intensity": 10,
+        "colour": [
+          1,
+          1,
+          1
+        ],
+        "shadowEnabled": false
+      }
+    ],
+    "note": "Individual light settings do not establish the global lighting switch or active shading mode. Earlier lightsEnabled=false is retained as the original capture, not independently confirmed here.",
+    "camera": {
+      "position": [
+        22.050750027798212,
+        -24.716036167317643,
+        5.883175106250494
+      ],
+      "target": [
+        1.7323783151925485,
+        -1.3873640805172178,
+        -4.3928360730562375
+      ],
+      "fov": 46.6241528034504
+    },
+    "materialDetails": {
+      "matcap": {
+        "enabled": true,
+        "textureUid": "35c4d334eded44d8a657f390954a32dd",
+        "factor": 1
+      },
+      "disc": {
+        "emissionTextureUid": "849a557f47234992b932c97ebbff2537",
+        "texCoordUnit": 3,
+        "wrapS": "REPEAT",
+        "wrapT": "CLAMP_TO_EDGE",
+        "minFilter": "LINEAR_MIPMAP_LINEAR",
+        "magFilter": "LINEAR",
+        "opacityType": "dithering",
+        "thinLayer": true
+      },
+      "particles": {
+        "alphaMask": true,
+        "emissionType": "additive",
+        "emission": 10
+      }
+    },
+    "referenceAppearance": "Bright white photon ring, broad soft bloom including glow over the central region, orange-gold textured disc and faint red particles. Actual game rendering not captured in this comparison."
   }
 }

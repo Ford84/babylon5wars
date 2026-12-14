@@ -1,6 +1,7 @@
 // Rule-aligned target geometry shared by forced movement and the visual plan.
 import {boardHexes,boardContains} from './battle-setup.mjs';
-import {planetaryGravityTarget} from './terrain-models.mjs';
+import {isCloseBlackHole,CLOSE_BLACK_HOLE_EDGE} from './black-hole-battlefield.mjs';
+import {planetaryEdgeHexes,planetaryGravityTarget} from './terrain-models.mjs';
 import {advanceHex} from './movement-rules.mjs';
 import {hexWorld} from './map-camera.mjs';
 export const GRAVITY_FLOW_LIMIT=1800;
@@ -8,6 +9,7 @@ export const GRAVITY_FLOW_PERIOD=12;
 const key=p=>p.q+','+p.r;
 export const gravityDistance=(a,b)=>{const q=a.q-b.q,r=a.r-b.r;return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2;};
 export function gravityTarget(map,field,hazards){
+ if(isCloseBlackHole(field))return {edgeCells:planetaryEdgeHexes(map,CLOSE_BLACK_HOLE_EDGE,0)};
  const body=field.bodyId&&hazards.find(h=>h.id===field.bodyId&&['planet','moon'].includes(h.type));
  if(field.bodyId&&!body)return null;
  return body?planetaryGravityTarget(map,body):field.source?{source:field.source}:Number.isInteger(field.edge)&&field.edge>=0&&field.edge<6?{edgeCells:[...boardHexes(map)].filter(p=>!boardContains(map,advanceHex(p,field.edge)))}:null;

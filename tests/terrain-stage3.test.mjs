@@ -91,3 +91,13 @@ test('voluntary movement through the central black hole cannot pass beyond it',(
  const u=s.ships.find(x=>x.id===initial[0].id);
  assert.deepEqual({q:u.q,r:u.r},centre);assert.equal(u.private_state.trial.condition.damage.shipDestroyed,true);assert.ok(s.journal.some(e=>e.type==='terrain_surface_crash'&&e.shipId===u.id&&e.singularity));
 });
+
+test('close proximity gravity pulls toward the bottom edge without an invented collision',()=>{
+ const settings=battlefieldSettings('black-hole-close','standard',[],{blackHoleStrength:3});
+ const s=createBattle(rows(),members,'standard',{mapEnvironment:'black-hole-close',scenario:{terrainHazards:settings.terrainHazards}});
+ const u=s.ships[0];Object.assign(u,{q:2,r:8});const speed=u.speed,facing=u.facing;
+ resolveGravityAtTurnEnd(s,()=>{throw Error('unexpected damage roll');});
+ assert.equal(u.q,0);assert.equal(u.speed,speed);assert.equal(u.facing,facing);
+ assert.ok(!u.private_state.trial.condition.damage.shipDestroyed);
+ assert.equal(solidTerrainAt(s.scenario,{q:u.q,r:u.r}),null);assert.deepEqual(terrainBlockingHexes(s.scenario),[]);
+});

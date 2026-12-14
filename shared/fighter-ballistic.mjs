@@ -15,9 +15,11 @@ const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 export const lightTorpedoSalvo=s=>fighterBallisticProfile(s.weaponId)!==null;
 const inArc=(f,t)=>standardFighterArc(f,t,bearingDegrees(f,t,{sameHexPrevious:f.sameHexPrevious?.[t.id]}));
 export function fighterBallisticOptions(f,units,turn,{terrain='clear-space',blockingHexes=[]}={}){
+ if(f.shadowCloud?.exposure?.consecutive>=3||f.shadowCloud?.disabled?.includes('ammunition')||turn<(f.shadowCloud?.rearm?.ammunition??0))return [];
  return fighterBallisticOptionsForInstallation(f,units,turn,fighterFlightData(f.flightType),{terrain,blockingHexes});
 }
 export function fighterBallisticOptionsForInstallation(f,units,turn,data,{terrain='clear-space',blockingHexes=[]}={}){
+ if(f.shadowCloud?.exposure?.consecutive>=3||f.shadowCloud?.disabled?.includes('ammunition')||turn<(f.shadowCloud?.rearm?.ammunition??0))return [];
  if(f.status!=='deployed'||f.terrainLanded||f.ballisticCommittedTurn===turn)return [];
  const p=data.ammunitionWeapon;if(!p)return [];
  const slots=fighterFlightStatus(f).activeSlots,stored=f.fighters.filter(x=>slots.includes(x.slot)).reduce((n,x)=>n+fighterAmmoRemainingThisTurn(x,p,turn),0);

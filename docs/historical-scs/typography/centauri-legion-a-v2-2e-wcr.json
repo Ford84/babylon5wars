@@ -1,0 +1,41 @@
+{
+  "sourceSha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+  "sourceReview": "Compared original WCR Version 2: 2E/WCR p1 (f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73) with ship record, source vector groups, numbered weapon mounts and shaded arc paths, hit charts, ratings, armour, and reconstructed live and outlined SVG. All 54 physical damage cells checked against both 1224 \u00d7 1584 browser renders, three sample points on every edge; no missing edge samples. Actual bundled custom fonts confirmed by Chromium platform font inspection; both versions visually reviewed. Source stationary movement N/A represented by non-operative schema values. Compendium PDF p127 and Kitchen Sink \u00a79.8 pp171\u2013172: no C&C printed, use unmanned satellite rules; source sheet contains two copies of each variant, represented by independent single-unit A and B records. Individual artwork crops the corresponding diagram, translates its exact damage rectangles, removes the unused weapon card and replaces title and points for the selected unit. No forced group size inferred.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "printed source City text",
+      "samples": [
+        "PRIMARY HITS"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "printed source Badloc ICG text",
+      "samples": [
+        "Name:  ______________  Counter:   ____________"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "printed source Engravers Gothic BT text",
+      "samples": [
+        "LEGION-A"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "printed source Omni Black text",
+      "samples": [
+        "1"
+      ]
+    }
+  ],
+  "artwork": {
+    "liveSha256": "0093ead7346b86ffee3928cfc021d87b77ea50089adba9e72339a885f8124594",
+    "schematicSha256": "9da8649d3a26faa7d2393fd08f5bd15a03f96dea49bf149dd485938e6865e766"
+  },
+  "standaloneBrowserStatus": "passed-and-visually-reviewed",
+  "registeredGameBrowserStatus": "pending-consolidated-merge-gate",
+  "typographyVerified": true
+}

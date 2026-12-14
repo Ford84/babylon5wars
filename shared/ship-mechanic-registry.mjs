@@ -23,6 +23,7 @@ export const SHIP_MECHANIC_REGISTRY=Object.freeze({
     "tests": "tests/orbital-satellite.test.mjs; tests/hull-battle-acceptance.test.mjs",
     "sourceReference": "Compendium printed p170 (PDF p127); Kitchen Sink 9.8. Tactical open-space and planetary control; scenario-specific automatic fire policy deferred."
   },
+  'worthus-shared-sections':{implementation:'shared/worthus-layout.mjs; shared/starbase-rules.mjs; shared/vorchan-damage.mjs; shared/weapon-targeting.mjs; shared/flash-damage.mjs; shared/advanced-ship-state.mjs; src/ShipSystems.jsx',tests:'tests/worthus-layout.test.mjs',sourceReference:'Original Worthus WCR V2 p1 angled-section note; Compendium PDF pp115–117 and Kitchen Sink §9.4.7. Shared reactor allocation is a documented symmetric zero-surplus implementation convention, not a printed rating.'},
   "base-megabox-damage": {
     "implementation": "shared/starbase-rules.mjs; shared/vorchan-damage.mjs; shared/scs-markers.mjs",
     "tests": "tests/starbase-rules.test.mjs",

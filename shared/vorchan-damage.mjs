@@ -8,7 +8,7 @@ import {modernDamageProfile,rollModernDamage} from './vorlon-modern-weapons.mjs'
 import {advancedTrackArmour,hasHardenedAdvancedArmour} from './advanced-armour.mjs';
 import {hasFirstOneCapability,isFirstOneWeapon,weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {attachmentSectionsDestroyed} from './vorlon-power.mjs';
-import {isStarbase,baseSections,baseBearingSections,systemDamageCapacity,baseDestroyedSections,reconcileBaseReactorDestruction} from './starbase-rules.mjs';
+import {baseSystemLost,baseOverflowSection,isStarbase,baseSections,baseBearingSections,systemDamageCapacity,baseDestroyedSections,reconcileBaseReactorDestruction} from './starbase-rules.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {lcvFacingHitCandidates} from './lcv-hit-geometry.mjs';
@@ -190,7 +190,7 @@ function applyStandardVolley({state,damage,plasma=false,matter=false,plasmaStrea
  if(shock&&specialistPort)throw new RangeError('Specialist Shock damage route requires separate acceptance');
  if(shock){
   const actualSelected=candidates.includes(selected)?selected:null;
-  if(actualSelected){const sys=systems.get(actualSelected);structure=sys.kind==='structure'?actualSelected:sectionStructure(sys.section);}
+  if(actualSelected){const sys=systems.get(actualSelected);structure=sys.kind==='structure'?actualSelected:sectionStructure(baseOverflowSection(hull,sys,hit.section));}
   else if(hit.token.endsWith('_structure')&&systems.has(hit.token))structure=hit.token;
   if(next.tracks[structure]?.marked===systems.get(structure)?.boxes&&structure!==primary)structure=primary;
   const result=applyShockCannonHit({state:next,systems:[...systems.values()],selected:actualSelected,structure,damage,adaptiveArmour,hardened:armourContext.hardened,reactorCapacity:shockReactorCapacityForHull(hullProfile(state.libraryId??LIB.id)||LIB)});
@@ -201,14 +201,14 @@ function applyStandardVolley({state,damage,plasma=false,matter=false,plasmaStrea
  if(selected)remaining=applyToTrack(next,selected,remaining,plasma,trace,systems,{matter,plasmaStream,noOverkill,armourPaid,adaptiveArmour,...armourContext,armourBypass,specialistPort});
  else if(linkedLocation?.systemId&&systems.has(linkedLocation.systemId)){
   const original=systems.get(linkedLocation.systemId);
-  structure=sectionStructure(original.section);
+  structure=sectionStructure(baseOverflowSection(hull,original,hit.section));
  }
  else if(hit.token.endsWith('_structure')&&systems.has(hit.token))structure=hit.token;
  if(noOverkill&&!selected&&next.tracks[structure]?.marked===systems.get(structure)?.boxes)return {requiresChoice:false,state:next,trace,unallocated:damage};
  if(!selected||remaining>0){
   if(selected&&systems.get(selected).kind==='structure')structure=selected;
   // An overkill is routed to its own structural area, not necessarily the hit chart.
-  else if(selected)structure=sectionStructure(systems.get(selected).section);
+  else if(selected)structure=sectionStructure(baseOverflowSection(hull,systems.get(selected),hit.section));
   if(!selected||systems.get(selected).kind!=='structure'){
    if(next.tracks[structure]?.marked===systems.get(structure)?.boxes)structure=primary;
    if(remaining>0)remaining=applyToTrack(next,structure,remaining,plasma,trace,systems,{matter,plasmaStream,noOverkill,armourPaid,adaptiveArmour,...armourContext,armourBypass,specialistPort});
@@ -223,9 +223,10 @@ function applyStandardVolley({state,damage,plasma=false,matter=false,plasmaStrea
 }
 export function vorchanPostTurnStructureLoss(state){
  const next=structuredClone(state);
- for(const section of next.destroyedSections||[])for(const s of hullSystems(state.libraryId).filter(s=>s.section===section)){
+ const h=hullProfile(state.libraryId),lost=isStarbase(h)?[...new Set([...(next.destroyedSections??[]),...(next.sectionsLost??[])])]:next.destroyedSections??[];
+ for(const s of hullSystems(state.libraryId).filter(s=>baseSystemLost(h,s,lost))){
   if(!s.verified||!next.tracks[s.id])throw new RangeError('Unverified track prevents automatic section loss: '+s.id);
-  const h=hullProfile(state.libraryId),mount=h?.weaponMounts?.find(m=>m.id===s.id);
+  const mount=h?.weaponMounts?.find(m=>m.id===s.id);
   if(mount?.attachedSections&&!attachmentSectionsDestroyed(mount,next.destroyedSections))continue;
   next.tracks[s.id].marked=systemDamageCapacity(h,s);
  }
@@ -258,5 +259,20 @@ export function applyShadowRecoveryOverflow(state,amount,systemId,turn){
  if(remaining&&primary.id!==systemId&&!next.shipDestroyed)remaining=applyToTrack(next,primary.id,remaining,false,trace,systems,{armourBypass:true});
  next.shipDestroyed=!!next.shipDestroyed||next.tracks[primary.id].marked>=primary.boxes||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(h);
  reconcileSpecialistDamage(h,next,turn);
+ return {state:next,trace,remaining};
+}
+
+// Internal captured-pilot fire ignores all armour and stops after the
+// supporting structure; no normal location roll or additional spill.
+export function applyCapturedHangarDamage(state,hangarId,structureId,damage){
+ // Legacy Vorchan damage journals intentionally omit libraryId.
+ const libraryId=state?.libraryId??LIB.id,h=hullProfile(libraryId),systems=new Map(hullSystems(libraryId).map(x=>[x.id,{...x,boxes:systemDamageCapacity(h,x)}])),bay=systems.get(hangarId),structure=systems.get(structureId);
+ if(!h||state.shipDestroyed||!int(damage)||bay?.kind!=='hangar'||structure?.kind!=='structure'||bay.section!==structure.section||!bay.verified||!structure.verified||state.tracks[hangarId]?.marked>=bay.boxes||h.shadowEquipment||isStarbase(h))throw new RangeError('Verified live ordinary hangar and supporting structure required');
+ const next=structuredClone(state),trace=[];
+ let remaining=damage;
+ if(remaining)remaining=applyToTrack(next,hangarId,remaining,false,trace,systems,{armourBypass:true});
+ if(remaining)remaining=applyToTrack(next,structureId,remaining,false,trace,systems,{armourBypass:true});
+ next.destroyedSections=['forward','aft','port','starboard'].filter(section=>structureDestroyed(next,systems,section));
+ next.shipDestroyed=!!next.shipDestroyed||structureDestroyed(next,systems,'primary');
  return {state:next,trace,remaining};
 }

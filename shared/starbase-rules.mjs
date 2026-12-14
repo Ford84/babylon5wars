@@ -1,3 +1,5 @@
+import {isWorthusSource,baseSystemInSection,baseSystemLost,worthusAttachment,worthusMountArc,validateWorthusLayout,worthusPowerPlan,worthusCellPolygon} from './worthus-layout.mjs';
+export {baseSystemInSection,baseSystemLost,baseOverflowSection,worthusCellPolygon} from './worthus-layout.mjs';
 import {isShadowOutpost,outpostStructureCells} from './shadow-outpost.mjs';
 import {planetCrackerSystem} from './planet-cracker-beam.mjs';
 import {planetKillerMegaboxIds} from './planet-killer-source-layout.mjs';
@@ -33,7 +35,7 @@ export function systemDamageCapacity(h,s){
 export function weightedDamageMarkers(h,s,marked){
  if(!integer(marked)||marked>systemDamageCapacity(h,s))fail('Invalid damage total');
  const large=new Set(megas(h,s)),big=s.damageBoxes.filter(b=>large.has(b.id)),small=s.damageBoxes.filter(b=>!large.has(b.id)),out=[];
- const add=(b,n,capacity)=>{if(n)out.push({...b,systemId:s.id,markedDamagePoints:n,damageCapacity:capacity});};
+ const add=(b,n,capacity)=>{if(n){const polygon=worthusCellPolygon(h,b);out.push({...b,...(polygon?{polygon}:{}),systemId:s.id,markedDamagePoints:n,damageCapacity:capacity});}};
  for(const b of big)if(marked>=10){add(b,10,10);marked-=10;}
  for(const b of small)if(marked){add(b,1,1);marked--;}
  for(const b of big)if(marked&&!out.some(x=>x.id===b.id)){const n=Math.min(10,marked);add(b,n,10);marked-=n;}
@@ -43,13 +45,14 @@ export function validateStarbaseLayout(h){
  if(!isStarbase(h)||h.class!=='enormous')fail('Reviewed enormous base layout required');
  const sections=baseSections(h),s=systems(h),meta=data(h,'base-megabox-damage'),reactors=data(h,'base-reactor-network')?.reactors;
  if(sections.length<3||!sections.includes('primary')||!['stationary-platform','base-stability-rotation','base-reactor-network','base-megabox-damage'].every(id=>h.sourceMechanics?.some(m=>m.id===id))||!Array.isArray(reactors)||!meta||meta.megaboxValue!==10)fail('Incomplete source base mechanics');
- if(s.some(x=>!sections.includes(x.section)||['engine','drive','thruster'].includes(x.kind)))fail('Unreviewed base system or mobile drive');
+ if(isWorthusSource(h))validateWorthusLayout(h);
+ if(s.some(x=>!sections.includes(x.section)&&!worthusAttachment(h,x)||['engine','drive','thruster'].includes(x.kind)))fail('Unreviewed base system or mobile drive');
  for(const sec of sections){
   const a=sectionData(h)[sec],st=s.filter(x=>x.kind==='structure'&&x.section===sec),rs=s.filter(x=>x.kind==='reactor'&&x.section===sec);
   if(![a.arcStart,a.arcEnd].every(x=>Number.isFinite(x)&&x>=0&&x<=360)||a.arcStart===a.arcEnd||!integer(a.armour)||st.length!==1||rs.length!==1||st[0].id!==sec+'_structure'||!reactors.includes(rs[0].id))fail('Invalid physical section '+sec);
   if(!Array.isArray(h.hitCharts?.[sec])||!h.hitLocationOverrides?.[sec])fail('Missing printed hit chart '+sec);
-  for(const row of h.hitCharts[sec]){if(row[2]==='primary'&&sec!=='primary')continue;const ids=h.hitLocationOverrides[sec][row[2]];if(!Array.isArray(ids)||!ids.length||ids.some(id=>!s.some(x=>x.id===id&&x.section===sec)))fail('Invalid physical hit chart '+sec+': '+row[2]);}
-  if(s.some(x=>x.section===sec&&x.armour!==(x.kind==='shield'?0:a.armour)))fail('Section armour mismatch '+sec);
+  for(const row of h.hitCharts[sec]){if(row[2]==='primary'&&sec!=='primary')continue;const ids=h.hitLocationOverrides[sec][row[2]];if(!Array.isArray(ids)||!ids.length||ids.some(id=>!s.some(x=>x.id===id&&baseSystemInSection(h,x,sec))))fail('Invalid physical hit chart '+sec+': '+row[2]);}
+  if(s.some(x=>baseSystemInSection(h,x,sec)&&x.armour!==(x.kind==='shield'?0:a.armour)))fail('Section armour mismatch '+sec);
  }
  if(reactors.length!==sections.length||new Set(reactors).size!==reactors.length)fail('Invalid reactor list');
  for(const [id,ids] of Object.entries(meta.megaboxIdsBySystem??{})){
@@ -58,7 +61,7 @@ export function validateStarbaseLayout(h){
  }
  if(s.reduce((n,x)=>n+x.boxes,0)!==meta.physicalBoxes||s.reduce((n,x)=>n+systemDamageCapacity(h,x),0)!==meta.damagePoints)fail('Source cell totals differ');
  for(const m of h.weaponMounts??[]){
-  const a=sectionData(h)[m.section],width=a&&((a.arcEnd-a.arcStart===360)?360:mod(a.arcEnd-a.arcStart));
+  const a=worthusMountArc(h,m)??sectionData(h)[m.section],width=a&&((a.arcEnd-a.arcStart===360)?360:mod(a.arcEnd-a.arcStart));
   if(!a||!m.arc?.verified||m.arc.start!==a.arcStart||m.arc.end!==a.arcEnd||m.arc.coverageDegrees!==width)fail('Mount arc differs from its base section');
  }
  return true;
@@ -108,7 +111,7 @@ export function basePrimaryWeaponInArc(h,bearing,systemId){
 export function baseCalledShot(h,bearing,section,systemId=null){
  if(section==='primary'&&systemId!==null&&!basePrimaryWeaponInArc(h,bearing,systemId))fail('Called primary weapon must face incoming fire');
  if(!baseBearingSections(h,bearing).includes(section)&&!(section==='primary'&&systemId!==null&&basePrimaryWeaponInArc(h,bearing,systemId)))fail('Called section does not face incoming fire');
- if(systemId!==null&&!systems(h).some(s=>s.id===systemId&&s.section===section))fail('Called system is not in selected section');
+ if(systemId!==null&&!systems(h).some(s=>s.id===systemId&&baseSystemInSection(h,s,section)))fail('Called system is not in selected section');
  return {section,systemId,hitModifier:systemId===null?-8:-16};
 }
 export function baseDestroyedSections(h,damage){
@@ -119,7 +122,8 @@ export function baseDestroyedSections(h,damage){
 export function destroyBaseSection(h,damage,section){
  if(!baseSections(h).includes(section))fail('Unknown base section');
  const next=structuredClone(damage);
- for(const s of systems(h).filter(s=>s.section===section)){
+ const lost=[...new Set([...(next.sectionsLost??[]),section])];
+ for(const s of systems(h).filter(s=>baseSystemInSection(h,s,section)&&baseSystemLost(h,s,lost))){
   if(!next.tracks[s.id])fail('Missing physical damage track');
   next.tracks[s.id].marked=systemDamageCapacity(h,s);
  }
@@ -145,6 +149,7 @@ export function baseReactorCritical({hull,systemId,roll,marked,modifier=0,previo
 // section-level allocation; no invented division of a global rating.
 export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={}}){
  validateStarbaseLayout(hull);
+ if(isWorthusSource(hull))return worthusPowerPlan({hull,systemPower,damage,reactors,deactivated,extraDemand,extraSupply});
  if(baseHasUnallocatedPrintedShortage(hull))fail('Printed section power allocation is unresolved; this base is development only');
  const sections=baseSections(hull);
  if(!Object.values(systemPower).every(n=>integer(n))||Object.keys(systemPower).some(id=>!systems(hull).some(s=>s.id===id)))fail('Invalid installed system power');
@@ -187,13 +192,24 @@ export function baseSensorStrength(hull,trial,destroyed=[],deactivated=[]){retur
 // systems, primary weapons bearing on the attacker, or side thrusters on
 // HCV/medium hulls. LCVs allow only weapons. Shadow systems are prohibited.
 // Geometry is checked at declaration; this predicate also protects replay.
+// Compendium printed p89: Lightning Cannons may be called from forward or
+// the mounting side. Require a physical, source-reviewed Cannon track and
+// explicit dual attachment; do not infer exposure from its firing arc.
+export function lightningCalledAspects(h,s){
+ if(h?.faction!=='Vorlon Empire'||s?.kind!=='weapon')return null;
+ const m=h.weaponMounts?.find(m=>m.id===s.id);
+ if(m?.weaponId!=='lightning-cannon'||m.arc?.verified!==true||m.section!==s.section||s.section!=='forward')return null;
+ const a=m.attachedSections;
+ if(!Array.isArray(a)||a.length!==2||!a.includes('forward')||!(a.includes('port')||a.includes('starboard')))return null;
+ return [...a];
+}
 export function ordinaryCalledSystemEligible(h,s){
  if(!h||!s||s.kind==='structure'||isStarbase(h))return false;
  if(planetCrackerSystem(h,s.id))return false; // Compendium printed p89: no called shots at the beam.
  if(/^shadow(?:s)?-/i.test(h.id??'')||/shadow/i.test(h.faction??''))return false;
  // Preserve existing special Aegis exception. Nonstandard First One hulls
  // are left to their own reviewed rules instead of inferring exposed systems.
- if(s.kind==='aegis-sensor-pod')return true;
+ if(s.kind==='aegis-sensor-pod'||lightningCalledAspects(h,s))return true;
  if(h.firstOne?.technology||h.firstOneTechnology||h.powerModel==='capacitor')return false;
  const lcv=['light_combat','light-combat-vessel','light_combat_vessel','lcv'].includes(h.class);
  if(lcv)return s.kind==='weapon';
@@ -210,10 +226,14 @@ export function ordinaryCalledSideThruster(s){
 // A primary weapon is an exception to the facing-side requirement, not a
 // licence to target internal primary equipment after that weapon is lost.
 export function baseCalledSystemLocation(hull,damage,calledShot){
- if(!hull||!calledShot?.systemId||damage.sectionsLost?.includes(calledShot.section))return null;
- const s=systems(hull).find(x=>x.id===calledShot.systemId&&x.section===calledShot.section);
+ if(!hull||!calledShot?.systemId)return null;
+ const s=systems(hull).find(x=>x.id===calledShot.systemId&&baseSystemInSection(hull,x,calledShot.section));
  if(!s||s.kind==='structure'||(!isStarbase(hull)&&!ordinaryCalledSystemEligible(hull,s))||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
- return {section:s.section,token:s.id,systemId:s.id,candidates:[s.id],requiresChoice:false};
+ // The declaration uses the real SCS track section even for a side attack.
+ // A lost forward block alone does not destroy a dual-attached Cannon.
+ const lightning=lightningCalledAspects(hull,s);
+ if(lightning?lightning.every(sec=>damage.sectionsLost?.includes(sec)):damage.sectionsLost?.includes(calledShot.section))return null;
+ return {section:calledShot.section,token:s.id,systemId:s.id,candidates:[s.id],requiresChoice:false};
 }
 
 export function baseCalledSection(hull,damage,calledShot){

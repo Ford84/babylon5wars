@@ -43,11 +43,12 @@ export function initialiseMovementPhase(s,{next,checkVictory,die=rollDie}){
   if(base||isShadowOutpost(powerHull)||immobile&&!t.osatTowed)ship.speed=0;
   const unitCurrent=hyperspaceCurrentForUnit(current,powerHull);
   if(unitCurrent&&!immobile)t.hyperspaceCurrent=unitCurrent;
-  const state=old?{...orientationAtMovementStart({...old,turn:s.turn-1},s.turn),q:ship.q,r:ship.r,speed:ship.speed,remaining:Math.abs(ship.speed),moved:0,thrustSpent:0,started:false,history:[],slideDirection:null,normalSinceSlide:true,version:0}:newStagedMovement(ship);
+  const haltRotation=t.condition.damage.shadowTelepathy?.turn===s.turn&&t.condition.damage.shadowTelepathy.haltRotation||t.shadowTelepathControl?.turn===s.turn&&t.shadowTelepathControl.straightLineOnly;
+  const state=old?{...(haltRotation?{...old,turn:s.turn}:orientationAtMovementStart({...old,turn:s.turn-1},s.turn)),q:ship.q,r:ship.r,speed:ship.speed,remaining:Math.abs(ship.speed),moved:0,thrustSpent:0,started:false,history:[],slideDirection:null,normalSinceSlide:true,version:0}:newStagedMovement(ship);
   if(current&&!immobile){const previousSpeed=state.speed;Object.assign(state,currentMotion(state,unitCurrent));state.remaining=Math.abs(state.speed);
    if(previousSpeed!==state.speed&&state.turnDelayRemaining>0){const hull=movementHull(t)||LIB,delay=crewTurnDelay(vorchanTurnDelayAtSpeed(state.speed,hull.turnDelay,turnChartDivisor(hull,'turnDelay',3)),state.speed,hull);state.turnDelayRemaining=adjustTurnDelay({oldRequired:state.turnDelayOriginal??state.turnDelayRemaining,hexesSinceTurn:state.hexesSinceTurn??0,newRequired:delay}).remaining;state.turnDelayOriginal=delay;}
   }
-  Object.assign(state,normaliseHaltedPivot(state));state.turn=s.turn;ship.facing=state.facing;ship.speed=state.speed;state.remaining=Math.abs(state.speed);
+  if(!haltRotation)Object.assign(state,normaliseHaltedPivot(state));state.turn=s.turn;ship.facing=state.facing;ship.speed=state.speed;state.remaining=Math.abs(state.speed);
   t.movement={turn:s.turn,purchasedThrust:t.powerAllocation.purchasedThrust,engineThrustSpent:0,thrusterLedger:{},state};
   const e=effectiveCondition(t,s.turn);
   if(t.terrainNebulaTurn===s.turn)e.thrusterRatings=Object.fromEntries(Object.entries(e.thrusterRatings).map(([id,rating])=>[id,Math.max(0,rating-1)]));

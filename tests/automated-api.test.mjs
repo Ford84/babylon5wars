@@ -5,7 +5,7 @@ import {readdirSync,readFileSync} from 'node:fs';
 import worker from '../worker/index.mjs';
 import {MAP_PRESETS,boardHexAt,boardContains} from '../shared/battle-setup.mjs';
 import {twoShipTestFleet} from '../shared/solo-test-deployment.mjs';
-async function fixture({solo=false,start=true,autoReview=true,autoOperations=true}={}){
+async function fixture({solo=false,start=true,autoReview=true,autoOperations=true,aiParticipant=null,additionalAI=[],joinAfterAI=false}={}){
  const sqlite=new DatabaseSync(':memory:');
  for(const file of readdirSync(new URL('../migrations/',import.meta.url)).sort())sqlite.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
  const adapt=sql=>{
@@ -38,10 +38,15 @@ async function fixture({solo=false,start=true,autoReview=true,autoOperations=tru
  const created=await call('/games','p1','POST',{title:'API Duel',mapPreset:'standard',modelId:'attack-cruiser-rc2',mode:solo?'solo-test':'multiplayer'});assert.equal(created.status,201);gameId=created.body.id;
  if(!solo){
  const invitation=await call('/games/'+gameId+'/invite','p1','POST',{});assert.equal(invitation.status,200);
- const joined=await call('/invitations/redeem','p2','POST',{token:invitation.body.token});assert.equal(joined.status,200);
+ if(aiParticipant){
+  const initial=(await call('/games/'+gameId)).body;
+  const added=await call('/games/'+gameId+'/ai-player','p1','POST',{expectedRevision:initial.game.revision,opponentBehaviour:aiParticipant});assert.equal(added.status,201,JSON.stringify(added));
+  if(joinAfterAI)assert.equal((await call('/invitations/redeem','p2','POST',{token:invitation.body.token})).status,200);
+ }else{const joined=await call('/invitations/redeem','p2','POST',{token:invitation.body.token});assert.equal(joined.status,200);}
  }
+ for(const bot of additionalAI){const d=(await call('/games/'+gameId)).body;const result=await call('/games/'+gameId+'/ai-player','p1','POST',{expectedRevision:d.game.revision,...bot});assert.equal(result.status,201,JSON.stringify(result));}
  let detail=(await call('/games/'+gameId)).body;revision=detail.game.revision;
- const assigned=await call('/games/'+gameId+'/trial-vorchan','p1','POST',{expectedRevision:revision,shipCatalogId:'centauri-vorchan-v3-2e-sf',positions:[{q:3,r:10,facing:0},{q:6,r:7,facing:3}]});assert.equal(assigned.status,201);
+ const assigned=detail.members.length>2?await call('/games/'+gameId+'/fleet-setup','p1','POST',{expectedRevision:revision,deploymentMode:'free',entries:twoShipTestFleet(detail.members,detail.game.map_preset,'free').map(x=>({...x,catalogId:'centauri-vorchan-v3-2e-sf'}))}):await call('/games/'+gameId+'/trial-vorchan','p1','POST',{expectedRevision:revision,shipCatalogId:'centauri-vorchan-v3-2e-sf',positions:[{q:3,r:10,facing:0},{q:6,r:7,facing:3}]});assert.equal(assigned.status,201,JSON.stringify(assigned));
  detail=(await call('/games/'+gameId)).body;
  if(start){const started=await call('/games/'+gameId+'/start','p1','POST',{expectedRevision:detail.game.revision});assert.equal(started.status,200,JSON.stringify(started));}
  async function get(who='p1'){return (await call('/games/'+gameId,who)).body;}
@@ -64,7 +69,7 @@ async function fixture({solo=false,start=true,autoReview=true,autoOperations=tru
 }
 test('authenticated staging through two turns: no manual acknowledgements, no terrain entry, persistent server dice and private EW',async()=>{
  const {get,send,call,gameId,sqlite}=await fixture();
- let d=await get();assert.equal(d.automated,true);assert.equal(d.phases.length,27);assert.ok(d.phases.some(p=>p.id==='collision_resolution'));assert.ok(d.phases.some(p=>p.id==='enormous_ew'));assert.ok(d.phases.some(p=>p.id==='marine_attack'));assert.equal(d.phases[2].id,'ballistic_launch');assert.equal(d.phases.at(-1).id,'shadow_fighter_discharge');assert.equal(d.phases.at(-2).id,'adjust');assert.equal(d.phases.at(-3).id,'link_unlink');
+ let d=await get();assert.equal(d.automated,true);assert.equal(d.phases.length,28);assert.ok(d.phases.some(p=>p.id==='collision_resolution'));assert.ok(d.phases.some(p=>p.id==='enormous_ew'));assert.ok(d.phases.some(p=>p.id==='marine_attack'));assert.equal(d.phases[2].id,'ballistic_launch');assert.equal(d.phases.at(-1).id,'shadow_fighter_discharge');assert.equal(d.phases.at(-2).id,'adjust');assert.equal(d.phases.at(-3).id,'link_unlink');
  for(const p of ['p1','p2'])assert.equal((await send(p,{type:'power'})).status,200);
  for(const p of ['p1','p2'])assert.equal((await send(p,{type:'initiative'})).status,200);
  d=await get();const target=d.ships.find(s=>s.owner_id==='p2');
@@ -471,23 +476,125 @@ test('Shadow enhancement purchases survive authenticated staging and battle pers
  const enemy=(await get('p2')).ships.find(x=>x.owner_id==='p1');assert.equal(enemy.public_state.libraryId,id);assert.equal(enemy.private_state,undefined);
 });
 
-test('Outpost scenario is explicit, host-authorised and persisted with separately purchased fighters',async()=>{
+for(const valuation of [0,5000])test(`Outpost scenario (${valuation} CP) is explicit, host-authorised and persisted with separately purchased fighters`,async()=>{
  const {get,call,gameId,sqlite}=await fixture({start:false,autoOperations:false});
  try{
-  let d=await get();const path='/games/'+gameId,base='shadow-regeneration-outpost-v2-2e-sf',id=base+'-scenario-cp5000',F='shadow-medium-fighter-v2-2e-sf';
+  let d=await get();const path='/games/'+gameId,base='shadow-regeneration-outpost-v2-2e-sf',id=base+'-scenario-cp'+valuation,F='shadow-medium-fighter-v2-2e-sf';
   const entries=[{ownerId:'p1',catalogId:id,q:3,r:10,facing:0,speed:0,fighterFlights:{[F]:24}},{ownerId:'p2',catalogId:'centauri-vorchan-v3-2e-sf',q:6,r:7,facing:3,speed:0}];
   const body={expectedRevision:d.game.revision,entries,deploymentMode:'free'};
   assert.equal((await call(path+'/fleet-setup','p1','POST',body)).status,400);
-  for(const change of [{catalogId:base},{catalogId:base+'-scenario-cp0'},{speed:1}]){
+  for(const change of [{catalogId:base},{catalogId:base+'-scenario-cp-1'},{catalogId:base+'-scenario-cp00'},{speed:1}]){
    const bad=await call(path+'/fleet-setup','p1','POST',{...body,shadowOutpostScenario:true,entries:[{...entries[0],...change},entries[1]]});
    assert.equal(bad.status,400,JSON.stringify(bad));
   }
-  const saved=await call(path+'/fleet-setup','p1','POST',{...body,shadowOutpostScenario:true});assert.equal(saved.status,201,JSON.stringify(saved));assert.equal(saved.body.fleets.find(f=>f.ownerId==='p1').points,8600);
+  const saved=await call(path+'/fleet-setup','p1','POST',{...body,shadowOutpostScenario:true});assert.equal(saved.status,201,JSON.stringify(saved));assert.equal(saved.body.fleets.find(f=>f.ownerId==='p1').points,valuation+3600);
   d=await get();assert.equal((await call(path+'/start','p1','POST',{expectedRevision:d.game.revision})).status,400);
   const started=await call(path+'/start','p1','POST',{expectedRevision:d.game.revision,shadowOutpostScenario:true});assert.equal(started.status,200,JSON.stringify(started));
   const state=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId).state_json),u=state.ships.find(x=>x.owner_id==='p1'),t=u.private_state.trial;
-  assert.equal(u.public_state.libraryId,id);assert.equal(u.public_state.combatPoints,8600);assert.equal(u.speed,0);assert.equal(t.condition.damage.shadowBombs.purchased,24);
-  assert.equal(state.scenario.shadowOutpost.valuations[u.id],5000);
+  assert.equal(u.public_state.libraryId,id);assert.equal(u.public_state.combatPoints,valuation+3600);assert.equal(u.speed,0);assert.equal(t.condition.damage.shadowBombs.purchased,24);
+  assert.equal(state.scenario.shadowOutpost.valuations[u.id],valuation);
   assert.equal((await get('p2')).ships.find(x=>x.owner_id==='p1').private_state,undefined);
+ }finally{sqlite.close();}
+});
+
+test('normal battle AI participant counts as the second player and completes mandatory actions',async()=>{
+ const {get,call,send,gameId,sqlite}=await fixture({aiParticipant:'passive'});
+ try{
+  let d=await get();assert.equal(d.game.mode,'multiplayer');assert.equal(d.members.length,2);const bot=d.members.find(m=>m.role==='passive');assert.ok(bot);assert.equal(d.readiness.find(x=>x.id===bot.user_id).submitted,true);
+  assert.deepEqual(d.required,['p1']);assert.equal((await call('/games/'+gameId,bot.user_id)).status,401);
+  for(const command of [{type:'power'},{type:'initiative'},{type:'ew',defensive:8},{type:'movement-done'},{type:'fire',fire:{shots:[]}}])assert.equal((await send('p1',command)).status,200);
+  d=await get();assert.equal(d.game.turn,2);assert.deepEqual(d.required,['p1']);
+  assert.equal((await call('/games/'+gameId+'/ai-player','p1','POST',{expectedRevision:d.game.revision})).status,410);
+  assert.equal((await call('/games/'+gameId,'p1','DELETE')).status,200);assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM users WHERE id=?').get(bot.user_id).n,0);
+ }finally{sqlite.close();}
+});
+test('normal battle AI setup validates slot, revision, policy and host ownership',async()=>{
+ const {get,call,gameId,sqlite}=await fixture({start:false,additionalAI:[{opponentBehaviour:'passive',name:'NPC One'},{opponentBehaviour:'basic',name:'NPC Two'}]});
+ try{
+  const d=await get(),body={expectedRevision:d.game.revision,opponentBehaviour:'basic'};
+  assert.equal(d.members.length,4);
+  assert.equal((await call('/games/'+gameId+'/ai-player','p2','POST',body)).status,403);
+  assert.equal((await call('/games/'+gameId+'/ai-player','p1','POST',body)).status,409);
+  assert.equal((await call('/games/'+gameId+'/ai-player','p1','POST',{...body,opponentBehaviour:'invented'})).status,400);
+  assert.equal((await call('/games/'+gameId+'/ai-player','p1','POST',{...body,expectedRevision:-1})).status,409);
+ }finally{sqlite.close();}
+});
+test('normal battle can select the existing Basic Combat AI policy',async()=>{
+ const {get,sqlite}=await fixture({aiParticipant:'basic'});
+ try{const d=await get();assert.equal(d.game.mode,'multiplayer');assert.equal(d.game.opponent_behaviour,'basic');assert.equal(d.members.find(m=>m.role==='passive').display_name,'Basic Combat AI');assert.deepEqual(d.required,['p1']);}finally{sqlite.close();}
+});
+
+test('two humans and a named AI fleet complete a full independent battle turn',async()=>{
+ const {get,send,call,gameId,sqlite}=await fixture({aiParticipant:'passive',joinAfterAI:true});
+ try{
+  let d=await get();assert.equal(d.members.length,3);const bot=d.members.find(m=>m.role==='passive');
+  assert.ok(bot);assert.equal(d.ships.length,3);assert.equal(d.readiness.find(x=>x.id===bot.user_id).submitted,true);
+  assert.equal((await get('p2')).ships.find(x=>x.owner_id===bot.user_id).private_state,undefined);
+  for(const type of ['power','initiative','ew'])for(const p of ['p1','p2']){
+   const result=await send(p,{type,...(type==='ew'?{defensive:8}:{})});assert.equal(result.status,200,JSON.stringify(result));
+  }
+  for(let i=0;i<2;i++){d=await get();assert.equal(d.game.phase_id,'movement');assert.ok(['p1','p2'].includes(d.required[0]));const result=await send(d.required[0],{type:'movement-done'});assert.equal(result.status,200,JSON.stringify(result));}
+  for(const p of ['p1','p2']){const result=await send(p,{type:'fire',fire:{shots:[]}});assert.equal(result.status,200,JSON.stringify(result));}
+  d=await get();assert.equal(d.game.turn,2);assert.equal(d.game.phase_id,'power');assert.equal(d.game.status,'active');assert.deepEqual(new Set(d.required),new Set(['p1','p2']));
+  const state=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId).state_json);assert.equal(state.aiPlayers[bot.user_id],'passive');assert.equal((await call('/games/'+gameId,'p1','DELETE')).status,200);
+ }finally{sqlite.close();}
+});
+test('one human and two passive AI fleets complete a turn with distinct owners and positions',async()=>{
+ const {get,send,call,gameId,sqlite}=await fixture({aiParticipant:'passive',additionalAI:[{name:'Civilian Convoy',opponentBehaviour:'passive'}]});
+ try{
+  let d=await get(),bots=d.members.filter(m=>m.role==='passive');assert.equal(bots.length,2);assert.ok(bots.some(m=>m.display_name==='Civilian Convoy'));
+  assert.equal(new Set(d.ships.map(s=>s.q+','+s.r)).size,3);
+  assert.deepEqual(d.required,['p1']);
+  for(const command of [{type:'power'},{type:'initiative'},{type:'ew',defensive:8},{type:'movement-done'},{type:'fire',fire:{shots:[]}}]){const result=await send('p1',command);assert.equal(result.status,200,JSON.stringify(result));}
+  d=await get();assert.equal(d.game.turn,2);assert.deepEqual(d.required,['p1']);
+  for(const bot of bots)assert.equal((await call('/games/'+gameId,bot.user_id)).status,401);
+  assert.equal((await call('/games/'+gameId,'p1','DELETE')).status,200);
+  for(const bot of bots)assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM users WHERE id=?').get(bot.user_id).n,0);
+ }finally{sqlite.close();}
+});
+test('four participants retain separate AI policies and private fleet orders',async()=>{
+ const {get,call,gameId,sqlite}=await fixture({additionalAI:[{name:'Raider Fleet',opponentBehaviour:'basic'},{name:'Civilian Fleet',opponentBehaviour:'passive'}]});
+ try{
+  const d=await get(),bots=d.members.filter(m=>m.role==='passive');assert.equal(d.members.length,4);assert.equal(d.ships.length,4);
+  assert.equal(bots.find(m=>m.display_name==='Raider Fleet').opponentBehaviour,'basic');
+  assert.equal(bots.find(m=>m.display_name==='Civilian Fleet').opponentBehaviour,'passive');
+  assert.deepEqual(new Set(d.required),new Set(['p1','p2']));
+  const state=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId).state_json);
+  for(const bot of bots){assert.equal(state.aiPlayers[bot.user_id],bot.opponentBehaviour);assert.equal(state.locks[bot.user_id],true);assert.equal((await get('p2')).ships.find(x=>x.owner_id===bot.user_id).private_state,undefined);}
+  assert.equal((await call('/games/'+gameId+'/battle-command','p1','POST',{expectedRevision:d.game.revision,command:{type:'continue-ai'}})).status,400);
+ }finally{sqlite.close();}
+});
+
+test('NPC scenario start persists diplomacy, blocks allied and neutral EW, resolves mission and reports winner',async()=>{
+ const {get,send,call,gameId,sqlite}=await fixture({start:false,aiParticipant:'passive',additionalAI:[{name:'Neutral Convoy',opponentBehaviour:'passive'}]});
+ try{
+  let d=await get();const own=d.ships.find(s=>s.owner_id==='p1'),bots=d.members.filter(m=>m.role==='passive'),allied=bots.find(m=>m.display_name!=='Neutral Convoy'),neutral=bots.find(m=>m.display_name==='Neutral Convoy'),a=d.ships.find(s=>s.owner_id===allied.user_id),n=d.ships.find(s=>s.owner_id===neutral.user_id);
+  const npcScenario={agreed:true,relationships:[{a:'p1',b:allied.user_id,relation:'allied'},{a:'p1',b:neutral.user_id,relation:'neutral'}],objectives:[{id:'protect',ownerId:allied.user_id,type:'protect',shipId:own.id,untilTurn:1}],victoryMode:'objectives',turnLimit:2};
+  const start=cfg=>call('/games/'+gameId+'/start','p1','POST',{expectedRevision:d.game.revision,npcScenario:cfg});
+  assert.equal((await start({...npcScenario,agreed:false})).status,400);
+  const started=await start(npcScenario);assert.equal(started.status,200,JSON.stringify(started));
+  d=await get();assert.equal(d.game.status,'active');assert.equal(d.scenario.npcScenario.victoryMode,'objectives');assert.equal(d.npcObjectiveStatus[0].status,'pending');assert.equal(d.ships.find(s=>s.id===a.id).private_state,undefined);
+  for(const command of [{type:'power'},{type:'initiative'}]){const result=await send('p1',command);assert.equal(result.status,200,JSON.stringify(result));}
+  d=await get();assert.equal(d.game.phase_id,'ew_commit');
+  const revision=d.game.revision;
+  for(const target of [a,n]){const rejected=await send('p1',{type:'ew',offensive:{[target.id]:1}});assert.equal(rejected.status,400,JSON.stringify(rejected));assert.match(JSON.stringify(rejected.body),/hostile target/);assert.equal((await get()).game.revision,revision);}
+  for(const command of [{type:'ew',defensive:8},{type:'movement-done'},{type:'fire',fire:{shots:[]}}]){const result=await send('p1',command);assert.equal(result.status,200,JSON.stringify(result));}
+  d=await get();assert.equal(d.game.status,'finished');assert.equal(d.npcObjectiveStatus[0].status,'achieved');assert.deepEqual(d.npcOutcome.winners,[allied.user_id]);assert.equal(d.winner,allied.user_id);
+  const saved=JSON.parse(sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId).state_json);
+  assert.deepEqual(saved.npcObjectiveStatus,d.npcObjectiveStatus);assert.deepEqual(saved.npcOutcome,d.npcOutcome);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM events WHERE game_id=? AND event_type='npc_objective_resolved'").get(gameId).n,1);
+ }finally{sqlite.close();}
+});
+test('NPC scenario rejects deliberate allied ship fire through real commands',async()=>{
+ const {get,send,call,gameId,sqlite}=await fixture({start:false,aiParticipant:'passive'});
+ try{
+  const d=await get(),own=d.ships.find(x=>x.owner_id==='p1'),bot=d.members.find(m=>m.role==='passive'),ally=d.ships.find(x=>x.owner_id===bot.user_id);
+  const npcScenario={agreed:true,relationships:[{a:'p1',b:bot.user_id,relation:'allied'}],objectives:[{id:'protect',ownerId:bot.user_id,type:'protect',shipId:own.id,untilTurn:2}],victoryMode:'objectives',turnLimit:3};
+  const start=await call('/games/'+gameId+'/start','p1','POST',{expectedRevision:d.game.revision,npcScenario});assert.equal(start.status,200,JSON.stringify(start));
+  for(const command of [{type:'power'},{type:'initiative'},{type:'ew',defensive:8},{type:'move',action:{type:'speed',change:3,purchasedThrust:0,thrusters:{aft_port_thrust:3,aft_starboard_thrust:3}}},{type:'move',action:{type:'advance',hexes:3}},{type:'movement-done'}]){const result=await send('p1',command);assert.equal(result.status,200,JSON.stringify(result));}
+  const before=await get();assert.equal(before.game.phase_id,'fire_commit');
+  const result=await send('p1',{type:'fire',fire:{shots:[{shipId:own.id,targetId:ally.id,mountId:'plasma_forward',gun:1,chargeTurns:3,role:'offensive',order:1}]}});
+  assert.equal(result.status,400,JSON.stringify(result));assert.match(JSON.stringify(result.body),/hostile target/);assert.equal((await get()).game.revision,before.game.revision);
+  assert.equal((await send('p1',{type:'fire',fire:{shots:[]}})).status,200);
  }finally{sqlite.close();}
 });

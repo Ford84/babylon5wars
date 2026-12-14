@@ -1,3 +1,4 @@
+import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
@@ -15,8 +16,7 @@ try{
  await page.getByLabel('Password').fill('Local-test-only-churio-2026-Strong');
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
- const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
- await page.getByRole('button',{name:'Create Solo Test'}).click();const id=(await (await created).json()).id;
+ const id=await createPassiveBrowserBattle(page);
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
  await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');

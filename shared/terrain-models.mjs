@@ -1,4 +1,4 @@
-import {isGlobalBlackHole} from './black-hole-battlefield.mjs';
+import {isGlobalBlackHole,isCloseBlackHole,CLOSE_BLACK_HOLE_EDGE} from './black-hole-battlefield.mjs';
 // Terrain assets are independent of ship/SCS registration. Geometry is visual;
  // the server-owned hex lists remain the authoritative terrain footprint.
 import {boardHexAt,boardContains,boardCentre,boardHexes} from './battle-setup.mjs';
@@ -6,12 +6,9 @@ import {hexWorld} from './map-camera.mjs';
 export const PLANET_MODELS=Object.freeze(Object.fromEntries([
  ['planet-continental','Continental','#467fb8'],['planet-gas-giant','Gas Giant','#bf9b72'],['planet-frozen','Frozen','#aac9e2'],['planet-lava','Lava','#af5632'],['planet-barren','Barren','#a59a87'],['planet-smac','SMAC','#718c70']
 ].map(([id,label,colour])=>[id,Object.freeze({id,label,colour,format:'glb-gzip',url:'/models/terrain/'+id+'.glb.gz'})])));
-// Visual preference only: terrain IDs and server-owned footprints stay unchanged.
-export const PLANET_QUALITY_STORAGE_KEY='b5w_planet_quality';
+// Internal asset tiers only: live texture choice comes from Tactical Graphics.
 export const DEFAULT_PLANET_QUALITY='high';
 export function normalisePlanetQuality(value){return value==='standard'||value==='ultra'||value==='4k'?value:DEFAULT_PLANET_QUALITY;}
-export function readPlanetQuality(storage){try{return normalisePlanetQuality(storage?.getItem(PLANET_QUALITY_STORAGE_KEY));}catch{return DEFAULT_PLANET_QUALITY;}}
-export function savePlanetQuality(storage,value){const quality=normalisePlanetQuality(value);try{storage?.setItem(PLANET_QUALITY_STORAGE_KEY,quality);}catch{}return quality;}
 export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
  const standard={...model,quality:'standard'};
  const high={...model,quality:'high',url:'/models/terrain/high/'+model.id+'.glb.gz'};
@@ -58,6 +55,48 @@ export function placeIndividualAsteroid(map,h,patch={}){
 }
 export const PLANET_EDGES=Object.freeze(['top','bottom','left','right']);
 export const isPlanetModel=id=>Object.hasOwn(PLANET_MODELS,id);
+export const CONTINENTAL_DISTANCES=Object.freeze({distant:'Distant — Minimal Atmosphere',intermediate:'Intermediate — Extended Atmosphere',close:'Close — Surface And Atmosphere'});
+export const hasContinentalDistance=h=>h?.type==='planet'&&h.modelId===DEFAULT_PLANET_MODEL&&Object.hasOwn(CONTINENTAL_DISTANCES,h.planetDistance);
+export const isPlanetAtmosphere=h=>h?.type==='atmosphere'&&typeof h.id==='string'&&h.id.startsWith('planet-air:');
+// One fixed globe and shell for all three distances on a given board/edge.
+// Work in the same world coordinates as the renderer, including staggered boards.
+// The shell depth is a scenario/display convention, not a scale in kilometres.
+export function continentalPlacement(map,h){
+ if(!hasContinentalDistance(h)||!PLANET_EDGES.includes(h.boardEdge))throw RangeError('Invalid continental planet distance');
+ const edge=planetaryEdgeHexes(map,h.boardEdge,0),a=pos(edge[0]),b=pos(edge.at(-1)),mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2};
+ const span=Math.hypot(b.x-a.x,b.z-a.z),centre=pos(boardCentre(map));let nx=-(b.z-a.z)/span,nz=(b.x-a.x)/span;
+ if((centre.x-mid.x)*nx+(centre.z-mid.z)*nz>0){nx=-nx;nz=-nz;}
+ const coordinates=cell=>{const p=pos(cell),dx=p.x-mid.x,dz=p.z-mid.z;return {cell,u:dx*nx+dz*nz,t:dx*(-nz)+dz*nx};};
+ const cells=[...boardHexes(map)].map(coordinates),edgeCells=edge.map(coordinates),depth=Math.max(24,...cells.map(c=>-c.u));
+ const shellDepth=Math.max(60,depth*.42),radius=Math.max(span*2,depth*2,shellDepth/.12),atmosphereRadius=radius+shellDepth;
+ // For a centre at outward distance d, a hex is inside a sphere of radius r
+ // iff d <= u + sqrt(r²-t²) (the centre is outside the board).
+ const threshold=(c,r)=>Math.abs(c.t)<=r?c.u+Math.sqrt(r*r-c.t*c.t):-Infinity;
+ const closestSurface=Math.max(...cells.map(c=>threshold(c,radius)));
+ const firstAir=Math.max(...cells.map(c=>threshold(c,atmosphereRadius)));
+ const close=Math.min(...edgeCells.map(c=>threshold(c,radius)))-.01;
+ const distant=firstAir-8;
+ const intermediate=(closestSurface+12+distant)/2;
+ const distance={distant,intermediate,close}[h.planetDistance];
+ const surface=cells.filter(c=>threshold(c,radius)>=distance).map(c=>c.cell);
+ const atmosphere=cells.filter(c=>threshold(c,atmosphereRadius)>=distance&&threshold(c,radius)<distance).map(c=>c.cell);
+ return {x:mid.x+nx*distance,z:mid.z+nz*distance,radius,normal:{x:nx,z:nz},atmosphereRadius,atmosphereHexCount:atmosphere.length,atmosphereMode:'edge',surface,atmosphere};
+}
+export function placeContinentalPlanet(map,h,patch={}){
+ const next={...h,...patch},placement=continentalPlacement(map,next);
+ return {...next,hexes:placement.surface};
+}
+export function continentalAtmosphere(map,h){
+ const {atmosphere}=continentalPlacement(map,h);
+ return {id:'planet-air:'+h.id,type:'atmosphere',bodyId:h.id,thickness:1,hexes:atmosphere};
+}
+// Used on both setup preview and the server. Persist generated ordinary
+// hazards so all existing atmospheric movement/landing rules work unchanged.
+export function withPlanetAtmospheres(map,hazards=[]){
+ const bodies=hazards.filter(hasContinentalDistance),ids=new Set(bodies.map(h=>h.id));
+ const ordinary=hazards.filter(h=>!isPlanetAtmosphere(h)&&!(h.type==='atmosphere'&&ids.has(h.bodyId))).map(h=>hasContinentalDistance(h)?placeContinentalPlanet(map,h):h);
+ return [...ordinary,...bodies.map(h=>continentalAtmosphere(map,h)).filter(h=>h.hexes.length)];
+}
 export function planetaryEdgeHexes(map,edge,curvature=0){
  if(!PLANET_EDGES.includes(edge)||!Number.isInteger(curvature)||curvature<0||curvature>2)throw RangeError('Invalid planetary edge');
  const horizontal=edge==='top'||edge==='bottom',length=horizontal?map.rows:map.columns,depth=horizontal?map.columns:map.rows,out=[];
@@ -70,11 +109,12 @@ export function planetaryEdgeHexes(map,edge,curvature=0){
 const pos=p=>hexWorld(p.q,p.r),key=p=>p.q+','+p.r;
 export function canonicalPlanetFootprint(map,h){
  if(!Object.hasOwn(EDGE_BODY_MODELS,h.modelId)||!PLANET_EDGES.includes(h.boardEdge)||!Number.isInteger(h.curvature)||h.curvature<0||h.curvature>2)throw RangeError('Invalid planet model or edge placement');
+ if(h.planetDistance!==undefined){if(!hasContinentalDistance(h))throw RangeError('Invalid continental planet distance');return continentalPlacement(map,h).surface;}
  return planetaryEdgeHexes(map,h.boardEdge,h.curvature);
 }
 export function sameFootprint(a,b){const keys=new Set(a.map(key));return a.length===b.length&&keys.size===a.length&&b.every(p=>keys.has(key(p)));}
 export function terrainPhysicalObjects(hazards=[]){
- return hazards.filter(h=>h.type==='planet'||h.type==='moon').map(h=>({id:'terrain-object:'+h.id,kind:isBlackHole(h)?'black-hole':h.type,label:isBlackHole(h)?'Black Hole':(PLANET_MODELS[h.modelId]?.label??'Planet')+' '+(h.type==='moon'?'Moon':'Planet'),hexes:h.hexes,hazardIds:[h.id,...hazards.filter(x=>x.bodyId===h.id&&['atmosphere','gravity'].includes(x.type)).map(x=>x.id)]}));
+ return hazards.filter(h=>(h.type==='planet'||h.type==='moon')&&h.hexes?.length).map(h=>({id:'terrain-object:'+h.id,kind:isBlackHole(h)?'black-hole':h.type,label:isBlackHole(h)?'Black Hole':(PLANET_MODELS[h.modelId]?.label??'Planet')+' '+(h.type==='moon'?'Moon':'Planet'),hexes:h.hexes,hazardIds:[h.id,...hazards.filter(x=>x.bodyId===h.id&&['atmosphere','gravity'].includes(x.type)).map(x=>x.id)]}));
 }
 // Linked gravity keeps its configured strength and coverage, but its target
 // follows the parent's current geometry. Edge planets use general gravity;
@@ -93,6 +133,7 @@ const terrainLabels=Object.freeze({asteroid:'Asteroid Field',debris:'Debris Fiel
 // coordinates so both axial and staggered rectangular boards remain stable.
 // The radius is deliberately a display convention, not a physical kilometre scale.
 export function planetGlobePlacement(map,h){
+ if(hasContinentalDistance(h)){const {surface,atmosphere,...geometry}=continentalPlacement(map,h);return geometry;}
  const edge=planetaryEdgeHexes(map,h.boardEdge,0),a=pos(edge[0]),b=pos(edge.at(-1)),mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2},dx=b.x-a.x,dz=b.z-a.z,span=Math.hypot(dx,dz),centre=pos(boardCentre(map));
  let nx=-dz/span,nz=dx/span;if((centre.x-mid.x)*nx+(centre.z-mid.z)*nz>0){nx=-nx;nz=-nz;}
  // Match a shallow limb to the chosen footprint: greater curvature gives a
@@ -104,6 +145,7 @@ export function planetGlobePlacement(map,h){
 // authoritative surface and atmosphere hexes never change. The envelope
 // includes the farthest linked atmospheric cell, not an invented rule zone.
 export function atmosphericPlanetPlacement(map,h,hazards=[]){
+ if(hasContinentalDistance(h))return planetGlobePlacement(map,h);
  const standard=planetGlobePlacement(map,h);
  const linked=hazards.filter(a=>a.type==='atmosphere'&&a.bodyId===h.id);
  const surface=new Set(canonicalPlanetFootprint(map,h).map(key)),affected=new Set(linked.flatMap(a=>a.hexes??[]).filter(c=>boardContains(map,c)&&!surface.has(key(c))).map(key));
@@ -127,10 +169,21 @@ export function atmosphericPlanetPlacement(map,h,hazards=[]){
  const atmosphereRadius=Math.max(radius+1,...cells.filter(c=>affected.has(key(c))).map(c=>{const p=pos(c);return Math.hypot(p.x-x,p.z-z)+12;}));
  return {x,z,radius,normal:n,atmosphereRadius,atmosphereHexCount:affected.size,atmosphereMode:affected.size===cells.length?'full':'edge'};
 }
+// Fit the outer disc (nominal GLB radius ratio 4.34) to the bottom edge, not the event horizon.
+// Model centre stays outside the grid; display scale never changes the rules footprint.
+export function closeBlackHolePlacement(map){
+ const edge=planetaryEdgeHexes(map,CLOSE_BLACK_HOLE_EDGE,0),a=pos(edge[0]),b=pos(edge.at(-1));
+ const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2},span=Math.hypot(b.x-a.x,b.z-a.z);
+ const {normal}=planetGlobePlacement(map,{boardEdge:CLOSE_BLACK_HOLE_EDGE,curvature:0});
+ const discRadius=span+12,radius=discRadius/4.34,offset=discRadius+Math.sqrt(3)*6;
+ return {x:mid.x+normal.x*offset,z:mid.z+normal.z*offset,radius,normal,discRadius};
+}
 export function terrainModelPlan(map,hazards=[]){
  const planets=[],asteroids=new Map(),rocks=[];
  for(const h of hazards){
-  if(isGlobalBlackHole(h)&&boardContains(map,h.source)){
+  if(isCloseBlackHole(h)){
+   planets.push({id:h.id,model:BLACK_HOLE_MODEL,...closeBlackHolePlacement(map)});
+  }else if(isGlobalBlackHole(h)&&boardContains(map,h.source)){
    planets.push({id:h.id,model:BLACK_HOLE_MODEL,...pos(h.source),radius:Math.sqrt(3)*6});
   }else if(h.type==='planet'&&Object.hasOwn(EDGE_BODY_MODELS,h.modelId)&&PLANET_EDGES.includes(h.boardEdge)){
    planets.push({id:h.id,model:EDGE_BODY_MODELS[h.modelId],...(isBlackHole(h)?planetGlobePlacement(map,h):atmosphericPlanetPlacement(map,h,hazards))});
@@ -153,8 +206,8 @@ export function terrainDisplayObjects(hazards=[],existing=[]){
  for(const o of bodies)objects.set(o.id,o);
  for(const h of hazards){
   if(isGlobalBlackHole(h)){
-   objects.set('terrain-object:'+h.id,{id:'terrain-object:'+h.id,kind:'black-hole',terrainKind:'stellar',label:'Black Hole · Event Horizon',hexes:[{...h.source}]});
-   objects.set('terrain-zone:'+h.id,{id:'terrain-zone:'+h.id,kind:'gravity',terrainKind:'gravity',label:'Black Hole Gravity · Strength '+h.strength+' (Board-wide)',hexes:h.hexes,overlay:false});continue;
+   if(!isCloseBlackHole(h))objects.set('terrain-object:'+h.id,{id:'terrain-object:'+h.id,kind:'black-hole',terrainKind:'stellar',label:'Black Hole · Event Horizon',hexes:[{...h.source}]});
+   objects.set('terrain-zone:'+h.id,{id:'terrain-zone:'+h.id,kind:'gravity',terrainKind:'gravity',label:'Black Hole Gravity · Strength '+h.strength+(isCloseBlackHole(h)?' (Board-wide · Bottom Edge)':' (Board-wide)'),hexes:h.hexes,overlay:false});continue;
   }
   if(!Object.hasOwn(terrainLabels,h.type))continue;
   const id=(h.type==='asteroid'?'terrain-asteroid:':'terrain-zone:')+h.id,body=hazards.find(x=>x.id===h.bodyId),parent=body?EDGE_BODY_MODELS[body.modelId]?.label:null;

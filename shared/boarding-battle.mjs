@@ -1,3 +1,4 @@
+import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {thresholdExplanation,boardingExplanation,boardingModifierParts,CRASH_DAMAGE_TABLE} from './roll-presentation.mjs';
 // Registered racial assault-shuttle crash-landing assaults, followed by sabotage before criticals.
 // Other mission and pod tables live in boarding-rules; do not expose unsupported actions.
@@ -24,7 +25,7 @@ export function validateMarineLoad(s,carrier,load,launch,loss){
 export function loadMarines(s,carrier,ids){if(!ids.length)return;trial(carrier).marineReserve=reserve(carrier)-ids.length;for(const id of ids){s.shuttles.find(x=>x.id===id).marineLoaded=true;event(s,'marine_loaded',{carrierId:carrier.id,craftId:id});}}
 export function crashOptions(s,ownerId){
  if(!s.operations||s.mapEnvironment==='hyperspace')return [];
- return (s.shuttles??[]).filter(x=>x.owner_id===ownerId&&isAssaultShuttle(x)&&x.marineLoaded&&x.crashAttemptTurn!==s.turn&&x.status==='deployed'&&x.movement?.turn===s.turn&&x.movement.remaining===0&&!(s.tractorLinks??[]).some(l=>l.targetId===x.id)).flatMap(x=>s.ships.filter(y=>y.owner_id!==ownerId&&live(s,y)&&crashLandingGeometry(x,{...y,class:hull(y).class},{hangarIntact:effectiveCondition(trial(y),s.turn).hangarCapacity>0&&hull(y).scs.systems.some(b=>b.id==='hangar'&&b.kind==='hangar'&&trial(y).condition.damage.tracks[b.id]?.marked<b.boxes),hangarFacing:hull(y).hangarFacing??null})).map(y=>({craftId:x.id,craftLabel:x.label,targetId:y.id,targetLabel:y.label})));
+ return (s.shuttles??[]).filter(x=>x.owner_id===ownerId&&isAssaultShuttle(x)&&x.marineLoaded&&x.crashAttemptTurn!==s.turn&&x.status==='deployed'&&x.movement?.turn===s.turn&&x.movement.remaining===0&&!(s.tractorLinks??[]).some(l=>l.targetId===x.id)).flatMap(x=>s.ships.filter(y=>y.owner_id!==ownerId&&npcAttackAllowed(s,ownerId,y.owner_id)&&live(s,y)&&crashLandingGeometry(x,{...y,class:hull(y).class},{hangarIntact:effectiveCondition(trial(y),s.turn).hangarCapacity>0&&hull(y).scs.systems.some(b=>b.id==='hangar'&&b.kind==='hangar'&&trial(y).condition.damage.tracks[b.id]?.marked<b.boxes),hangarFacing:hull(y).hangarFacing??null})).map(y=>({craftId:x.id,craftLabel:x.label,targetId:y.id,targetLabel:y.label})));
 }
 export function crashActors(s){return [...new Set((s.shuttles??[]).map(x=>x.owner_id))].filter(id=>!s.locks[id]&&crashOptions(s,id).length);}
 function directDamage(s,target,id,amount,ignoreArmour){
@@ -52,7 +53,7 @@ export function commitCrash(s,ownerId,command,die){
  (s.boardingParties??=[]).push({id:c.id+':marines',ownerId,sourceId:c.carrierId,targetId:target.id,section:h.scs.systems.find(x=>x.id==='hangar').section,status:'aboard',casualties:0,enteredTurn:s.turn});
  event(s,'boarding_crash_succeeded',{...option,...result,damage});
 }
-function partyLive(s,p){return p.status==='aboard'&&live(s,ship(s,p.targetId))&&ship(s,p.targetId).owner_id!==p.ownerId;}
+function partyLive(s,p){return p.status==='aboard'&&live(s,ship(s,p.targetId))&&ship(s,p.targetId).owner_id!==p.ownerId&&npcAttackAllowed(s,p.ownerId,ship(s,p.targetId).owner_id);}
 function missionModifierInputs(s,p,target){return {casualties:p.casualties??0,attackerCanRam:!!s.scenario?.rammingPlayers?.includes(p.ownerId),defenderCanRam:!!s.scenario?.rammingPlayers?.includes(target.owner_id),attackerSoldiers:marineQuality(ship(s,p.sourceId)),defenderSoldiers:marineQuality(target)};}
 function primaryDamage(s,target,p,die){
  const context={actorId:p.ownerId,unitId:p.id,targetId:target.id},h=hull(target);

@@ -5,11 +5,12 @@ import {phaseDefenceModifier,phaseRestrictions} from './shadow-phasing.mjs';
 import {hasShadowLayout,hasIntegratedPilot} from './shadow-stage1.mjs';
 import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
-import {isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster} from './starbase-rules.mjs';
+import {baseSystemInSection,isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster,lightningCalledAspects} from './starbase-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isCargoFlyer} from './cargo-rules.mjs';
+import {isMinesweepingShuttle} from './minefield-scenario.mjs';
 import {isElectroPulse} from './weapons/electro-pulse-gun.mjs';
 import {electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
@@ -138,6 +139,8 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
   const reversePrevious=previous?{shooter:previous.target,target:previous.shooter}:null;
   const exposed=s=>{
    if(!alive(s)||!ordinaryCalledSystemEligible(h,s))return false;
+   const lightning=lightningCalledAspects(h,s);
+   if(lightning)return lightning.some(sec=>facing.includes(sec));
    if(s.kind==='aegis-sensor-pod')return facing.includes(s.section);
    if(s.kind==='weapon'&&(s.section==='primary'||isLightCombatVessel(h))){
     const mount=h.weaponMounts?.find(m=>m.id===s.id||(s.mountNumber!=null&&m.mountNumber===s.mountNumber));
@@ -150,7 +153,7 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
  }
  const facing=baseBearingSections(h,bearing.relative),options=facing.flatMap(section=>[
   {section,systemId:null,hitModifier:-8},
-  ...h.scs.systems.filter(s=>s.section===section&&s.kind!=='structure'&&(section!=='primary'||basePrimaryWeaponInArc(h,bearing.relative,s.id))&&alive(s)).map(s=>({section,systemId:s.id,hitModifier:-16}))
+  ...h.scs.systems.filter(s=>baseSystemInSection(h,s,section)&&s.kind!=='structure'&&(section!=='primary'||basePrimaryWeaponInArc(h,bearing.relative,s.id))&&alive(s)).map(s=>({section,systemId:s.id,hitModifier:-16}))
  ]);
  if(!facing.includes('primary'))options.push(...h.scs.systems.filter(s=>alive(s)&&basePrimaryWeaponInArc(h,bearing.relative,s.id)).map(s=>({section:'primary',systemId:s.id,hitModifier:-16})));
  return options;
@@ -158,7 +161,10 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
 export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,sameHexPrevious=null,allowDestroyed=false}){
  if(!calledShot||typeof calledShot!=='object'||Array.isArray(calledShot)||Object.keys(calledShot).some(k=>!['section','systemId'].includes(k))||typeof calledShot.section!=='string'||!(calledShot.systemId==null||typeof calledShot.systemId==='string'))throw new RangeError('Invalid base called shot');
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
- const candidate=allowDestroyed?{...target,private_state:undefined,public_state:{...target.public_state,damage:undefined}}:target;
+ // Remove only damage when replaying a committed shot; retain private rolled
+ // geometry, library identity and movement state for the same aspect test.
+ const trial=target.private_state?.trial;
+ const candidate=allowDestroyed?{...target,public_state:{...target.public_state,damage:undefined},...(trial?{private_state:{...target.private_state,trial:{...trial,condition:{...trial.condition,damage:undefined}}}}:{})}:target;
  const options=baseCalledShotOptions({shooter,target:candidate,weapon,mode,sameHexPrevious});
  const result=options.find(o=>o.section===calledShot.section&&o.systemId===(calledShot.systemId??null));
  if(!result)throw new RangeError('Called shot requires a facing reviewed section, eligible system and standard damage weapon');
@@ -179,7 +185,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const incoming=facingDirections(shooter,target,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
  const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes,units}):{clear:false,reason:'Terrain and LOS not verified'};
- if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target)||isCargoFlyer(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
+ if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target)||isCargoFlyer(target)||isMinesweepingShuttle(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
  const rawDefence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull,target))[direction]:null;
  const defence=rawDefence===null?null:rawDefence+phaseDefenceModifier(target,turn,weapon.class==='Ballistic');
  const heavyStandard=isHeavyStandardPiercing(weapon,mode,committedShot?.rateOfFireTurns??committedShot?.chargeTurns);

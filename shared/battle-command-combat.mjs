@@ -1,3 +1,5 @@
+import {validateMineShots} from './battle-stationary-mine-fire.mjs';
+import {assertNpcHostileTargets} from './battle-ai-scenario.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {lineOfSight} from './weapon-targeting.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
@@ -51,6 +53,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
  }else if(command.type==='shuttle-combat-pivot'&&s.phase==='fire_commit'&&s.operations){
   const x=activeShuttles(s).find(x=>x.id===command.unitId&&x.owner_id===playerId);if(!x||x.terrainLanded||tractorTargetLink(s,x.id)||isCombatFlyer(x)||podCannotCombatPivot(x)||x.podAttachment||![-1,1].includes(command.direction)||x.movement.spent+3>shuttleEffectiveThrust(x))fail('Insufficient Shuttle Thrust For Combat Pivot');x.facing=(x.facing+command.direction+6)%6;x.movement.spent+=3;record(s,'shuttle_combat_pivot',{shipId:x.id,facing:x.facing,thrustSpent:x.movement.spent});
  }else if(command.type==='fire'&&s.phase==='fire_commit'&&isPlanetCrackerHull(hullProfile(t.libraryId))){
+  if(command.fire?.mineShots!==undefined)fail('Planet-Cracker Beam cannot target stationary mines');
   const fire=planetCrackerDeclaration(s,playerId,ship,command);
   s.declarations.push({playerId,fire});lock();record(s,'fire_committed',{playerId});
   if(members(s).every(p=>s.locks[p])){for(const u of s.ships)revealForObservedGuns(s,u,s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.shipId===u.id&&x.role==='offensive')),hullProfile);next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});}
@@ -74,8 +77,14 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   })};
   const validationShips=ships.flatMap(unit=>{if(unit.owner_id===playerId||!inDarkMatter(s,unit))return [unit];const contact=darkMatterContact(s,playerId,unit.id);return contact?[{...unit,q:contact.q,r:contact.r}]:[];});
   const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn,blockingHexes:terrainBlockingHexes(s.scenario)});
- const vortexOrders=validateVortexOrders(s,ship,command.fire?.vortexOrders??[],fire.shots);if(vortexOrders.length)fire.vortexOrders=vortexOrders;
+ const mineShots=validateMineShots(s,ship,command.fire?.mineShots??[],fire.shots,ships);
+ if(mineShots.length)fire.mineShots=mineShots;
+ const vortexOrders=validateVortexOrders(s,ship,command.fire?.vortexOrders??[],[...fire.shots,...mineShots]);if(vortexOrders.length)fire.vortexOrders=vortexOrders;
   const fighterBomb=validateShadowBombOrder(s,ship,command.fire?.fighterBomb);if(fighterBomb)fire.fighterBomb=fighterBomb;
+  if(s.scenario?.npcScenario)for(const shot of fire.shots.filter(x=>x.role==='offensive')){
+   const targets=shotTargets(shot,ships);
+   assertNpcHostileTargets(s.scenario.npcScenario,playerId,[...new Set([shot.targetId,...targets.map(x=>x.id)])].filter(Boolean),ships);
+  }
   for(const shot of fire.shots.filter(x=>x.role==='offensive')){const target=ships.find(x=>x.id===shot.targetId);if(target&&!darkMatterTargetable(s,playerId,target,s.turn)&&!shot.darkMatterBlind)fail('Target is hidden in dark matter; obtain a sensor-ping contact first');if(target&&!shot.darkMatterBlind&&!lineOfSight({shooter:ship,target,blockingHexes:terrainBlockingHexes(s.scenario)}).clear)fail('Line of sight blocked by terrain');if(target&&shot.darkMatterBlind&&modern)fail('Modern Vorlon fire cannot target a stale dark-matter echo');}
   const cancel=command.cancelBallistics??[];
   if(!Array.isArray(cancel)||new Set(cancel).size!==cancel.length||cancel.some(id=>!s.ballisticSalvos?.some(a=>a.id===id&&a.sourceId===ship.id&&a.ownerId===playerId&&!a.cancelled&&!a.resolved)))fail('Invalid ballistic self-destruction order');

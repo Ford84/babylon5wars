@@ -1,0 +1,218 @@
+{
+  "centauri-privateer-cestus-v1-2e-v6": {
+    "artwork": {
+      "id": "centauri-privateer-cestus-v1-2e-v6",
+      "sourceSha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+      "activeCells": 267,
+      "eraseRegions": [
+        [
+          496.0,
+          488.2,
+          592.1,
+          754.5
+        ],
+        [
+          506.7,
+          202.4,
+          592.1,
+          315.9
+        ],
+        [
+          20.3,
+          731.0,
+          103.8,
+          772.6
+        ],
+        [
+          107.9,
+          162.7,
+          201.0,
+          208.4
+        ]
+      ],
+      "sourceNote": "",
+      "outline": {
+        "fontOutlines": {
+          "City": {
+            "file": "city-medium.ttf",
+            "postscript": "CityMedium",
+            "sha256": "ed9e68c25817904a5a05b5418d6575c12aab99b2feb0c01fe0d0fc8e4c1bfea5"
+          },
+          "Badloc ICG": {
+            "file": "Badloc ICG.ttf",
+            "postscript": "BadlocICG",
+            "sha256": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07"
+          },
+          "Omni Black": {
+            "file": "OmniBlackRegular.ttf",
+            "postscript": "OmniBlack",
+            "sha256": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49"
+          },
+          "Engravers Gothic BT": {
+            "file": "EngraversGothic BT Regular.ttf",
+            "postscript": "EngraversGothicBT-Regular",
+            "sha256": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed"
+          },
+          "OCR-A BT": {
+            "file": "OCR-a___.ttf",
+            "postscript": "OCRAbyBT-Regular",
+            "sha256": "f43b82ce5a38450288af70ec30d76a1652e6c9bb3ac93adcf25fc7944e051d35"
+          }
+        },
+        "outlinedGlyphs": 1372
+      },
+      "liveSha256": "db641dad66c1e9f11486d5e70f6a987e15b373ebde9e615293841dc34b4cc74c",
+      "staticSha256": "19aa1e18d6aba338aca38d99c93b68fe1512f1ed98ec5a565d0b1b250c33d8c5",
+      "visualAcceptance": "reviewed standalone; integrated acceptance pending"
+    },
+    "chromium": {
+      "fonts": {
+        "City": {
+          "nodes": 36,
+          "postscriptNames": [
+            "CityMedium"
+          ]
+        },
+        "Badloc ICG": {
+          "nodes": 2,
+          "postscriptNames": [
+            "BadlocICG"
+          ]
+        },
+        "Omni Black": {
+          "nodes": 2,
+          "postscriptNames": [
+            "OmniBlack"
+          ]
+        },
+        "Engravers Gothic BT": {
+          "nodes": 35,
+          "postscriptNames": [
+            "EngraversGothicBT-Regular"
+          ]
+        },
+        "OCR-A BT": {
+          "nodes": 4,
+          "postscriptNames": [
+            "OCRAbyBT-Regular"
+          ]
+        }
+      },
+      "live": {
+        "activeCells": 267,
+        "edgeSamples": 3204,
+        "missingEdgeSamples": 0
+      },
+      "static": {
+        "activeCells": 267,
+        "edgeSamples": 3204,
+        "missingEdgeSamples": 0
+      }
+    }
+  },
+  "centauri-privateer-dux-v1-2e-v6": {
+    "artwork": {
+      "id": "centauri-privateer-dux-v1-2e-v6",
+      "sourceSha256": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+      "activeCells": 446,
+      "eraseRegions": [
+        [
+          495.8,
+          488.1,
+          592,
+          753.6
+        ],
+        [
+          506.7,
+          202.3,
+          592.1,
+          315.7
+        ],
+        [
+          20.3,
+          733.5,
+          103.8,
+          771.6
+        ]
+      ],
+      "sourceNote": "SPECIAL NOTESRestricted Deployment (10%)",
+      "outline": {
+        "fontOutlines": {
+          "City": {
+            "file": "city-medium.ttf",
+            "postscript": "CityMedium",
+            "sha256": "ed9e68c25817904a5a05b5418d6575c12aab99b2feb0c01fe0d0fc8e4c1bfea5"
+          },
+          "Badloc ICG": {
+            "file": "Badloc ICG.ttf",
+            "postscript": "BadlocICG",
+            "sha256": "1b5e6c660877d0a2e01adafadb712b42dd41a39d781c1bc9988ea754bcbc9e07"
+          },
+          "Omni Black": {
+            "file": "OmniBlackRegular.ttf",
+            "postscript": "OmniBlack",
+            "sha256": "3ba69aee2f90521ad8c7dcb156c2f4daea3ecab22e3fb62b1e67eb6e3b15cf49"
+          },
+          "Engravers Gothic BT": {
+            "file": "EngraversGothic BT Regular.ttf",
+            "postscript": "EngraversGothicBT-Regular",
+            "sha256": "14fcfbb0e9ac5bbf9606f55cd72487799a20003f12d04dd1f73dfeaef88f38ed"
+          },
+          "OCR-A BT": {
+            "file": "OCR-a___.ttf",
+            "postscript": "OCRAbyBT-Regular",
+            "sha256": "f43b82ce5a38450288af70ec30d76a1652e6c9bb3ac93adcf25fc7944e051d35"
+          }
+        },
+        "outlinedGlyphs": 1471
+      },
+      "liveSha256": "3b11b117bfc67de389d133c86d8e0ebb7a40e8672dabe8be1448b12b63f0bd20",
+      "staticSha256": "ef8a10933b6db889f62a15bbbac668899d8d97ad4682bf088062c172cec96b1f",
+      "visualAcceptance": "reviewed standalone; integrated acceptance pending"
+    },
+    "chromium": {
+      "fonts": {
+        "City": {
+          "nodes": 37,
+          "postscriptNames": [
+            "CityMedium"
+          ]
+        },
+        "Badloc ICG": {
+          "nodes": 2,
+          "postscriptNames": [
+            "BadlocICG"
+          ]
+        },
+        "Omni Black": {
+          "nodes": 5,
+          "postscriptNames": [
+            "OmniBlack"
+          ]
+        },
+        "Engravers Gothic BT": {
+          "nodes": 42,
+          "postscriptNames": [
+            "EngraversGothicBT-Regular"
+          ]
+        },
+        "OCR-A BT": {
+          "nodes": 4,
+          "postscriptNames": [
+            "OCRAbyBT-Regular"
+          ]
+        }
+      },
+      "live": {
+        "activeCells": 446,
+        "edgeSamples": 5352,
+        "missingEdgeSamples": 0
+      },
+      "static": {
+        "activeCells": 446,
+        "edgeSamples": 5352,
+        "missingEdgeSamples": 0
+      }
+    }
+  }
+}
