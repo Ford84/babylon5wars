@@ -5,7 +5,7 @@ import {hullProfile,hullSystems} from './hull-registry.mjs';
 import {facingDirections,physicalMountArc,lineOfSight} from './weapon-targeting.mjs';
 import {isStarbase,chooseBaseSection,systemDamageCapacity} from './starbase-rules.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
-import {massDriverEligibility,massDriverDamage,massDriverResearchMount,massDriverResearchTarget} from './specialist-warfare.mjs';
+import {massDriverDamage,massDriverResearchMount,massDriverResearchTarget} from './specialist-warfare.mjs';
 import {conventionalInterception} from './interception-policy.mjs';
 const profile=u=>hullProfile(u.private_state?.trial?.libraryId??u.public_state?.libraryId??u.libraryId);
 const structureFor=(h,section)=>hullSystems(h.id).find(s=>s.kind==='structure'&&s.section===section);
@@ -25,7 +25,7 @@ export const massDriverInterception=contributions=>conventionalInterception(cont
 // HCV side choices remain defender decisions, never a random default.
 export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},direction,sectionChoice,resolvedDamage}){
  const hull=profile(target);if(!hull||state?.libraryId!==hull.id||state.shipDestroyed||!Number.isSafeInteger(turn)||turn<1)throw new RangeError('Invalid Mass Driver target state');
- const eligible=massDriverEligibility(shooter,{...target,class:hull.class,isBase:isStarbase(hull)});if(!eligible.allowed)throw new RangeError(eligible.reason);
+ const eligible=massDriverResearchTarget(shooter,target,hull,isStarbase(hull));if(!eligible.allowed)throw new RangeError(eligible.reason);
  const printedDamage=massDriverDamage(dice),damage=resolvedDamage??printedDamage,bearing=facingDirections(shooter,target);
  if(!Number.isSafeInteger(damage)||damage<0)throw new RangeError('Invalid resolved Mass Driver damage');
  if(!Number.isFinite(bearing.relative))return {requiresChoice:true,choiceType:'sameHexBearing',reason:bearing.reason};
