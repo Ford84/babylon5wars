@@ -108,7 +108,7 @@ export function closePoint(s,p,reason='Voluntary Closure'){
 }
 export function settleJumpClosure(s){
  for(const p of s.jumpPoints??[]){
-  if(p.status==='closed')continue;
+  if(p.status==='closed'||p.reinforcementArrival)continue;
   const reason=jumpClosureReason(s,p);
   if(reason){closePoint(s,p,reason);continue;}
   if(p.status==='forming'){p.status='open';log(s,'jump_point_activated',{pointId:p.id,shipId:p.shipId,activeTurn:p.activeTurn});}

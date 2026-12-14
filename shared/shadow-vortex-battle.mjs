@@ -20,12 +20,12 @@ const mounts=u=>(hull(u)?.weaponMounts??[]).filter(m=>m.weaponId==='vortex-disru
 const supported=s=>base(s)!==null&&s.ships.some(u=>mounts(u).length>0);
 const pending=s=>(s.shadowVortexTransits??[]).filter(t=>t.turn===s.turn&&!t.resolved);
 export const pendingVortexTransits=s=>pending(s).length>0;
-export function recordVortexTransit(s,u,p){
+export function recordVortexTransit(s,u,p,{arrival=false}={}){
  if(!supported(s))return false;
- const small=['shuttle','fighter-flight'].includes(u.kind),t=small?null:trialOf(u),m=small?0:t.movement?.state?.moved;
- if(!small&&(t.movement?.turn!==s.turn||!Number.isSafeInteger(m)||m<0))throw new RangeError('Vortex transit requires authoritative movement distance');
+ const small=['shuttle','fighter-flight'].includes(u.kind),t=small?null:trialOf(u),m=small||arrival?0:t.movement?.state?.moved;
+ if(!small&&!arrival&&(t.movement?.turn!==s.turn||!Number.isSafeInteger(m)||m<0))throw new RangeError('Vortex transit requires authoritative movement distance');
  if(pending(s).some(x=>x.id===u.id))throw new RangeError('Duplicate vortex transit');
- const entry={id:u.id,pointId:p.id,turn:s.turn,distanceMoved:m+(s.jumpForcedTravel?.[u.id]?.turn===s.turn?s.jumpForcedTravel[u.id].hexes:0),vorlonEscape:!small&&hull(u)?.faction==='Vorlon Empire'&&hull(u)?.powerModel==='capacitor',resolved:false};
+ const entry={id:u.id,pointId:p.id,turn:s.turn,arrival,distanceMoved:m+(s.jumpForcedTravel?.[u.id]?.turn===s.turn?s.jumpForcedTravel[u.id].hexes:0),vorlonEscape:!small&&hull(u)?.faction==='Vorlon Empire'&&hull(u)?.powerModel==='capacitor',resolved:false};
  (s.shadowVortexTransits??=[]).push(entry);
  recordBattleEvent(s,'shadow_vortex_transit_pending',entry);return true;
 }
@@ -48,14 +48,14 @@ export function validateVortexOrders(s,u,requested=[],ordinary=[]){
   seen.add(o.mountId);return {shipId:u.id,mountId:v.mountId,pointId:v.pointId};
  });
 }
-const transitUnit=(s,id)=>[...s.ships,...(s.shuttles??[]),...(s.fighterFlights??[])].find(u=>u.id===id);
+const transitUnit=(s,id)=>[...s.ships,...(s.shuttles??[]),...(s.fighterFlights??[]),...(s.jumpReinforcements?.ships??[]),...(s.jumpReinforcements?.shuttles??[]),...(s.jumpReinforcements?.fighterFlights??[])].find(u=>u.id===id);
 function destroyTransit(s,u){
  if(u.kind==='shuttle'){u.status='destroyed';u.damage=shuttleBoxes(u);}
  else if(u.kind==='fighter-flight'){u.status='destroyed';for(const f of u.fighters)Object.assign(f,{destroyed:true,damage:fighterFlightData(u.flightType).structureBoxes,pilot:'killed'});}
- else {trialOf(u).condition.damage.shipDestroyed=true;u.escapeResolved=true;for(const craft of [...(s.shuttles??[]),...(s.fighterFlights??[])].filter(x=>x.carrierId===u.id&&x.status==='aboard'||x.capturedBy===u.id&&x.status==='captured'))destroyTransit(s,craft);}
+ else {trialOf(u).condition.damage.shipDestroyed=true;u.escapeResolved=true;for(const craft of [...(s.shuttles??[]),...(s.fighterFlights??[]),...(s.jumpReinforcements?.shuttles??[]),...(s.jumpReinforcements?.fighterFlights??[])].filter(x=>x.carrierId===u.id&&x.status==='aboard'||x.capturedBy===u.id&&x.status==='captured'))destroyTransit(s,craft);}
  u.escaped=false;delete u.escapedTo;
 }
-export function finishVortexTransits(s){for(const x of pending(s)){x.resolved=true;x.destroyed=false;const u=transitUnit(s,x.id);if(u)u.escaped=true;recordBattleEvent(s,'shadow_vortex_transit_completed',{shipId:x.id,pointId:x.pointId});}}
+export function finishVortexTransits(s){for(const x of pending(s)){x.resolved=true;x.destroyed=false;const u=transitUnit(s,x.id);if(u&&!x.arrival)u.escaped=true;recordBattleEvent(s,'shadow_vortex_transit_completed',{shipId:x.id,pointId:x.pointId});}}
 export function settleVortexOrders(s,die){
  if(!supported(s)||s.shadowVortexResolvedTurn===s.turn)return;
  const orders=(s.declarations??[]).flatMap(d=>d.fire?.vortexOrders??[]);
@@ -80,7 +80,7 @@ export function settleVortexOrders(s,die){
   for(const outcome of result.transits){
    const x=transits.find(t=>t.id===outcome.id),target=transitUnit(s,x.id);
    x.resolved=true;x.destroyed=outcome.destroyed;
-   target.escaped=outcome.escaped;
+   if(!x.arrival)target.escaped=outcome.escaped;
    if(outcome.destroyed)destroyTransit(s,target);
   }
   p.disrupted=true;p.disruptedTurn=s.turn;p.forcedClose=true;
