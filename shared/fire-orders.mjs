@@ -4,6 +4,7 @@ import {weaponTypeForRecord} from './weapon-types.mjs';
 import {isLightSlicer,slicerSegments,normaliseFullSlicerOrders,segmentedAttackId} from './shadow-slicer.mjs';
 import {modernShotCard,modernInterceptable} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
+import {massDriverFireAdmission} from './mass-driver-combat.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isElectroPulse} from './weapons/electro-pulse-gun.mjs';
 import {electroPulseUnitEligible} from './electro-pulse-resolution.mjs';
@@ -76,6 +77,10 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    if(shot.darkMatterBlind&&mode!=='Standard')throw new RangeError('Blind fire supports ordinary single-target Standard mode only');
    if(shot.darkMatterBlind&&podCollateralHost(ship,target,ships))throw new RangeError('Blind fire cannot target an attached breaching pod');
    const aimTarget=shot.darkMatterBlind?{...target,q:shot.aimHex.q,r:shot.aimHex.r}:target;
+   if(weapon.id==='mass-driver'){
+    if(mode!=='Standard'||shot.calledShot!=null||shot.darkMatterBlind||shot.targetIds!==undefined)throw new RangeError('Mass Driver requires direct facing-structure Standard fire');
+    const admission=massDriverFireAdmission({shooter:ship,target,mount,units:ships,blockingHexes,verifiedTerrain:true});if(!admission.allowed)throw new RangeError(admission.reason);
+   }
    if(isBurstBeam(weapon)&&!burstTargetEligible(target))throw new RangeError('Burst Beam requires an eligible ship or fighter');
    if(isElectroPulse(weapon)&&!electroPulseUnitEligible(target))throw new RangeError('EP gun requires an eligible fighter or shuttle');
    if(podCollateralHost(ship,target,ships)&&!conventionalCollateralSupported(mode))throw new RangeError('This firing mode requires further attached-pod collateral rules');

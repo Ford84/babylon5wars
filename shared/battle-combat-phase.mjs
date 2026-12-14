@@ -143,7 +143,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   for(const attack of fire.results){
    const dice=s.dice.find(r=>r.attackId===attack.id);dice.hit=attack.hit;
    if(!attack.hit)continue;
-   dice.locationRoll=die(20);dice.primaryRoll=die(20);
+   if(weapon.id!=='mass-driver'){dice.locationRoll=die(20);dice.primaryRoll=die(20);}
    const hull=hullProfile(ships.find(x=>x.id===attack.shipId).public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===attack.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
    Object.assign(dice,shipDamageDice(weapon,attack,die));
   }

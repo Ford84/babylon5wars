@@ -65,12 +65,12 @@ export function mineDamage(mine,damage){
 export function minesweepingUpgradeCost(shuttlePoints){need(integer(shuttlePoints),'Invalid shuttle cost');return Math.max(10,Math.ceil(shuttlePoints*.2));}
 
 // Original Tavor WCR 3:2E/WCR p1; Kitchen Sink §8.7.1, Compendium Mass Driver.
-// Staged card: deliberately not in the ordinary weapon catalogue yet.
+// Source reference for the executable weapon; no hull or arc is implied.
 export const MASS_DRIVER_SOURCE=Object.freeze({id:'mass-driver',class:'Matter',modes:Object.freeze(['Standard']),powerRequired:9,damage:'8d10+60',rangePenaltyPerHex:-1,rangeHexesPerStep:6,fireControl:Object.freeze([2,null,null]),intercept:null,armingTurns:4,sourceSha256:'123330705b271b7f8ca47794e94e58fd1e2dd21b1cddb5ad9bb234718a924040'});
 export function massDriverEligibility(shooter,target){
  if(shooter?.speed!==0)return {allowed:false,reason:'Mass Driver launching unit must be at speed zero'};
  if(target?.kind==='planet')return {allowed:false,scenarioOnly:true,reason:'Planetary bombardment requires a dedicated scenario'};
- if(!target||target.speed!==0)return {allowed:false,reason:'Mass Driver target must be immobile'};
+ if(!target||['fighter-flight','shuttle','combat-flyer','mine'].includes(target.kind)||target.speed!==0)return {allowed:false,reason:'Mass Driver target must be an immobile eligible ship or base'};
  if(target.isBase===true||target.class==='base'||target.class==='enormous'||target.totalDerelict===true)return {allowed:true};
  return {allowed:false,reason:'A stationary ordinary ship may still evade with manoeuvring jets'};
 }

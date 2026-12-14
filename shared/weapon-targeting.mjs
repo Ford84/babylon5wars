@@ -7,6 +7,7 @@ import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
 import {baseSystemInSection,isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster,lightningCalledAspects} from './starbase-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
+import {massDriverEligibility} from './specialist-warfare.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isCargoFlyer} from './cargo-rules.mjs';
@@ -125,7 +126,7 @@ export function targetFireControlIndex(hullClass){
 // Direct standard-damage and individual pulse volleys; no ballistic or area fire.
 export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPrevious=null}){
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
- if(!h||primaryOnlyShadow(h)||hasShadowLayout(h)||hasIntegratedPilot(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
+ if(!h||primaryOnlyShadow(h)||hasShadowLayout(h)||hasIntegratedPilot(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream','mass-driver'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
  const bearing=facingDirections(shooter,target,{sameHexPrevious});
  if(!Number.isFinite(bearing.relative))return [];
  const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;
@@ -189,7 +190,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const rawDefence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull,target))[direction]:null;
  const defence=rawDefence===null?null:rawDefence+phaseDefenceModifier(target,turn,weapon.class==='Ballistic');
  const heavyStandard=isHeavyStandardPiercing(weapon,mode,committedShot?.rateOfFireTurns??committedShot?.chargeTurns);
- const printedFireControl=(heavyStandard?[4,2,0]:weapon.fireControl)[targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
+ const printedFireControl=(heavyStandard?[4,2,0]:weapon.fireControl)[weapon.id==='mass-driver'?0:targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
  const antimatterRangeExtra=weapon.class==='Antimatter'&&shooter.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.antimatterRangeReduced?3:0;
  const rangePenalty=weaponRangePenalty({range:distance+antimatterRangeExtra,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
  const effectiveDEW=enhancedSensorDefensiveEW({attackerProfile:shooterHull,targetProfile:targetHull,defensiveEW:targetDefensiveEW,enhancedShipDefence:firstOneRules.enhancedShipDefence===true});
@@ -212,6 +213,11 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const havocBonus=havocLockOn(target,turn,ew.lockedOn||elintOffensive>0);
  const total=defence===null?null:defence+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier+interceptorWeb;
  const blockers=[];
+ if(weapon.id==='mass-driver'){
+  const admission=massDriverEligibility(shooter,{...target,class:targetHull?.class,isBase:targetHull?.stationaryBase===true||targetHull?.class==='base'});
+  if(!admission.allowed)blockers.push(admission.reason);
+  if(committedShot?.calledShot||committedShot?.darkMatterBlind||committedShot?.targetIds)blockers.push('Mass Driver requires direct facing-structure fire');
+ }
  if(phaseRestrictions(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn,weapon.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');
  if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
