@@ -52,6 +52,7 @@ function activeBoard(s,b){return b.battle.status==='active'&&b.battle.turn===s.t
 function appendLocal(s,b,next){for(const e of next.journal??[])s.journal.push({...e,locationId:b.locationId});next.journal=[];b.battle=next;}
 function safeCommand(board,owner,command){
  check(command&&typeof command.type==='string','Invalid local battle command');
+ check(command.reverse===undefined||command.reverse===false,'Reverse entrance pairing is not released in this dimensional trial');
  check(!['enter-jump','pod-attach','grapple-attach','grapple-transfer','crash-attach'].includes(command.type),'Specialist movement or boarding is not released in this dimensional trial');
  if(command.type==='tractor-orders')check(Object.keys(command).every(k=>['type','shipId','attach','release','consent'].includes(k))&&['attach','release','consent'].every(k=>command[k]===undefined||Array.isArray(command[k])&&!command[k].length),'No tractor links in dimensional trial');
  if(command.type==='hangar')check(Object.keys(command).every(k=>['type','shipId','loss','launch','recover','launchFighters','launchFighterSlots','recoverFighters','rejoinFlights','recombineFlights','collectOnLaunch','recoveryBays','replacePilots','reloadAmmo'].includes(k)),'Dimensional local craft operations only; specialist transfers remain unavailable');

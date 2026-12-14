@@ -1,3 +1,4 @@
+import {jumpPointOnBoard} from './jump-direction.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {shuttleBoxes} from './flyer-shuttle.mjs';
 import {npcAttackAllowed} from './battle-ai-scenario.mjs';
@@ -30,7 +31,7 @@ export function recordVortexTransit(s,u,p){
 }
 export function vortexDisruptorOptions(s,u){
  if(!supported(s)||!u?.private_state?.trial||!liveShip(u,s.turn)||s.scenario?.terrainType==='dark-matter'||phaseRestrictions(trialOf(u).condition.damage,s.turn,'vortex-disruptor').fireBlocked)return [];
- const points=(s.jumpPoints??[]).filter(p=>p.status==='open'&&!p.disrupted&&p.activeTurn<=s.turn&&(!p.sourceEnvironment||p.sourceEnvironment===(s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT)));
+ const points=(s.jumpPoints??[]).filter(p=>p.status==='open'&&!p.disrupted&&!p.visualOnly&&p.activeTurn<=s.turn&&jumpPointOnBoard(p,s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT));
  return mounts(u).flatMap(m=>{
   const t=trialOf(u);if((t.condition.damage.tracks[m.id]?.marked??0)>=m.damageBoxes)return [];
   const r=weaponReadiness({trial:t,mountId:m.id,turn:s.turn,mode:'Special'});if(!r.ready)return [];

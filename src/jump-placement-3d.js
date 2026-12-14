@@ -13,8 +13,8 @@ export function createJumpPlacementLayer(boardScene,boardY){
  const disc=(vertices,x,z,r,n=6,angle=-Math.PI/6)=>{for(let i=0;i<n;i++){const a=angle+i*2*Math.PI/n,b=angle+(i+1)*2*Math.PI/n;vertices.push(x,0,z,x+r*Math.cos(a),0,z+r*Math.sin(a),x+r*Math.cos(b),0,z+r*Math.sin(b));}};
  return {update(picker){clear();if(!picker)return;const cells=[],selected=[],handles=[],active=[];
   for(const p of picker.cells){const c=hexWorld(p.q,p.r);disc(jumpKey(p)===jumpKey(picker.chosen)?selected:cells,c.x,c.z,11.2);}
-  mesh(cells,0x2ca6c7,.3,5);mesh(selected,0xffbf49,.65,6);
-  for(const h of jumpFacingHandles(picker.chosen)){const vertices=h.facing===picker.facing?active:handles,ux=h.dx/Math.hypot(h.dx,h.dz),uz=h.dz/Math.hypot(h.dx,h.dz);vertices.push(h.x-3*ux,0,h.z-3*uz,h.x+1.8*ux+2.2*uz,0,h.z+1.8*uz-2.2*ux,h.x+1.8*ux-2.2*uz,0,h.z+1.8*uz+2.2*ux);}
-  mesh(handles,0xb4dcea,.9,7);mesh(active,0xffed99,1,8);
+  mesh(cells,0x2ca6c7,.3,5);mesh(selected,picker.reverse?0x62bfff:0xffbf49,.65,6);
+  for(const h of jumpFacingHandles(picker.chosen)){const vertices=h.facing===picker.facing?active:handles,ux=h.dx/Math.hypot(h.dx,h.dz),uz=h.dz/Math.hypot(h.dx,h.dz),sign=picker.reverse?-1:1;vertices.push(h.x-3*sign*ux,0,h.z-3*sign*uz,h.x+1.8*sign*ux+2.2*uz,0,h.z+1.8*sign*uz-2.2*ux,h.x+1.8*sign*ux-2.2*uz,0,h.z+1.8*sign*uz+2.2*ux);}
+  mesh(handles,0xb4dcea,.9,7);mesh(active,picker.reverse?0x91dbff:0xffed99,1,8);
  },pick(ray,picker){if(!picker)return false;const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-boardY),hit=ray.ray.intersectPlane(plane,new THREE.Vector3());return !!hit&&applyJumpPick(picker,pickJumpWorld(picker,hit.x,hit.z));},dispose(){clear();boardScene.remove(group);}};
 }
