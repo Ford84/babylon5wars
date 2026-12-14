@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {readEarthReliefAsset,earthReliefManifest,verifyEarthReliefBytes} from '../scripts/assemble-earth-relief.mjs';
-import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,EARTH_RELIEF_MATERIAL,earthAtmosphereLuminance,earthAtmosphereTint,earthAtmosphericResponse,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
-import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,earthSunInExportAxes} from '../src/earth-render-profile.js';
+import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,EARTH_RELIEF_MATERIAL,EARTH_4F_MATERIAL,applyEarth4FMaterials,earthAtmosphereLuminance,earthAtmosphereTint,earthAtmosphericResponse,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
+import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,earthSunInExportAxes,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,EARTH_4F_FIELDS,sanitiseEarth4F,earth4FRenderProfile} from '../src/earth-render-profile.js';
 function fixture(split=false){
  const root=new THREE.Group(),surfacePart=new THREE.Group(),atmospherePart=new THREE.Group(),mats={},meshes={};
  if(split)root.add(surfacePart,atmospherePart);
@@ -199,4 +199,28 @@ test('Stage 4E changes only relief: source maps, colour, gloss, lighting respons
   }
  }finally{ra.forEach(x=>x.dispose());rb.forEach(x=>x.dispose());}
  assert.equal(earthTextureCacheSize(),0);
+});
+
+
+test('Stage 4F settings bounded, defaults immutable and old profile preserved',()=>{
+ const s=sanitiseEarth4F({normalStrength:50,cloudGain:-1,saturation:'2',directional:1});
+ assert.equal(s.normalStrength,3);assert.equal(s.cloudGain,0);assert.equal(s.saturation,EARTH_4F_DEFAULT.saturation);
+ assert.equal(Object.keys(s).length,EARTH_4F_FIELDS.length);assert.equal(earth4FRenderProfile(EARTH_4F_BASELINE).directional,false);
+ assert.equal(EARTH_RENDER_PROFILE.saturation,1.55);assert.equal(earth4FRenderProfile().directional,true);
+});
+test('Stage 4F live calibration only changes prepared Earth clones',async()=>{
+ const {root,mats,meshes}=fixture(),loader={async loadAsync(){return new THREE.Texture();}};
+ const res=await prepareEarthMaterials(root,2,{worldRadius:10,calibration:EARTH_4F_MATERIAL,loader,maxAnisotropy:4});
+ try{
+  const s=sanitiseEarth4F({normalStrength:2.25,cloudGain:1.5,outerOpacity:.5,discHaze:.3,anisotropy:16});
+  assert.equal(applyEarth4FMaterials(root,s,4),4);
+  const ground=meshes.surface.material,cloud=meshes.clouds.material,outer=meshes.outer.material;
+  near(ground.normalScale.x,2.25);near(cloud.color.r,C.clouds.albedo*1.5);near(outer.opacity,C.outer.opacity*.5);
+  assert.notEqual(ground.map,mats.surface.map);assert.equal(ground.map.anisotropy,4);
+  const shader={uniforms:{},fragmentShader:'#include <roughnessmap_fragment>'};ground.onBeforeCompile(shader);
+  const haze={uniforms:{},fragmentShader:'#include <alphatest_fragment>\n#include <opaque_fragment>'};outer.onBeforeCompile(haze);
+  near(haze.uniforms.earthDiscHaze.value,.3);near(shader.uniforms.earthGloss.value,s.glossiness);
+  applyEarth4FMaterials(root,EARTH_4F_BASELINE,4);near(shader.uniforms.earthGloss.value,.75);near(haze.uniforms.earthDiscHaze.value,1);
+  assert.equal(mats.surface.map.anisotropy,1);
+ }finally{res.forEach(x=>x.dispose());}
 });
