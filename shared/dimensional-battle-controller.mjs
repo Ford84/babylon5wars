@@ -1,3 +1,7 @@
+import {reverseEntranceProjection} from './jump-direction.mjs';
+import {arrivalBlocked} from './jump-reinforcements.mjs';
+import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
+import {currentMover} from './vorchan-operations.mjs';
 // Restricted operational FO8 coordinator. Reuses the original local battle
 // reducer, not a parallel movement/weapon/damage engine. Private research
 // snapshots only until Worker admission and all alternate routes are audited.
@@ -52,8 +56,11 @@ function activeBoard(s,b){return b.battle.status==='active'&&b.battle.turn===s.t
 function appendLocal(s,b,next){for(const e of next.journal??[])s.journal.push({...e,locationId:b.locationId});next.journal=[];b.battle=next;}
 function safeCommand(board,owner,command){
  check(command&&typeof command.type==='string','Invalid local battle command');
- check(command.reverse===undefined||command.reverse===false,'Reverse entrance pairing is not released in this dimensional trial');
- check(!['enter-jump','pod-attach','grapple-attach','grapple-transfer','crash-attach'].includes(command.type),'Specialist movement or boarding is not released in this dimensional trial');
+ check(command.reverse===undefined||command.reverse===false||command.type==='jump'&&command.open===true&&command.reverse===true,'Invalid reverse formation order');
+ check(command.reverseEntrance===undefined||command.reverse===true,'Reverse entrance requires a reverse formation order');
+ check(command.enterPointId===undefined,'Use the explicit linked vortex entry choice');
+ if(command.type==='enter-jump'){const u=currentMover(board);check(u?.private_state?.trial&&u.owner_id===owner&&board.jumpPoints.some(p=>p.id===command.pointId&&p.linkedProjection),'Only a linked entrance may be entered in this dimensional trial');}
+ check(!['pod-attach','grapple-attach','grapple-transfer','crash-attach'].includes(command.type),'Specialist movement or boarding is not released in this dimensional trial');
  if(command.type==='tractor-orders')check(Object.keys(command).every(k=>['type','shipId','attach','release','consent'].includes(k))&&['attach','release','consent'].every(k=>command[k]===undefined||Array.isArray(command[k])&&!command[k].length),'No tractor links in dimensional trial');
  if(command.type==='hangar')check(Object.keys(command).every(k=>['type','shipId','loss','launch','recover','launchFighters','launchFighterSlots','recoverFighters','rejoinFlights','recombineFlights','collectOnLaunch','recoveryBays','replacePilots','reloadAmmo'].includes(k)),'Dimensional local craft operations only; specialist transfers remain unavailable');
  if(command.type==='vortex')check(command.maintain===false,'Dimensional trial closes all transition points');
@@ -70,7 +77,7 @@ function transferShip(s,b,u,oldLocation,newLocation){
  const targetBoard=boardBy(s,newLocation),destination=targetBoard.battle;
  const carried=source.shuttles.filter(c=>c.carrierId===x.id&&c.status==='aboard'),fighters=source.fighterFlights.filter(f=>f.carrierId===x.id&&f.status==='aboard');
  source.ships=source.ships.filter(v=>v.id!==x.id);source.shuttles=source.shuttles.filter(c=>!carried.some(z=>z.id===c.id));source.fighterFlights=source.fighterFlights.filter(f=>!fighters.some(z=>z.id===f.id));
- Object.assign(x,{q:u.q,r:u.r,facing:u.facing,speed:u.speed});const t=trial(x);
+ Object.assign(x,{q:u.q,r:u.r,facing:u.facing,speed:u.speed});delete destination.lastHexEntry?.[x.id];delete destination.lastJumpEntry?.[x.id];const t=trial(x);
  if(t.movement?.state)Object.assign(t.movement.state,{q:u.q,r:u.r,facing:u.facing,motionFacing:u.motionFacing,speed:u.speed,rolled:u.rolled,remaining:0});
  if(u.arrivalScatter)t.dimensionalArrivalPenalty={turn:u.arrivalScatter.turn,penalty:u.arrivalScatter.penalty};else delete t.dimensionalArrivalPenalty;
  x.private_state.trial=projectTrial(t,s.turn);
@@ -80,15 +87,63 @@ function transferShip(s,b,u,oldLocation,newLocation){
  for(const f of fighters)destination.fighterFlights.push({...f,q:u.q,r:u.r,facing:u.facing,motionFacing:u.motionFacing,speed:u.speed});
 }
 function closeFormationPoints(s,b){
- for(const p of b.battle.jumpPoints)if(p.status!=='closed'&&p.openedTurn===s.turn){closePoint(b.battle,p);}
+ for(const p of b.battle.jumpPoints)if(p.status!=='closed'&&p.openedTurn===s.turn&&!p.reverse&&!p.linkedProjection){closePoint(b.battle,p);}
  for(const e of b.battle.journal??[])s.journal.push({...e,locationId:b.locationId});b.battle.journal=[];
+}
+// The paired mouth is a projection, not an independent engine. Only the
+// coordinator knows both location IDs; remote map views contain opaque IDs.
+function prepareReversePair(s,b,owner,ship,command){
+ const target=command.reverseEntrance;
+ check(s.topology.simultaneous&&b.battle.mapEnvironment==='hyperspace'&&target&&command.transition===undefined,'Reverse formation requires a known normal-space board');
+ const known=operationalDimensionalView(s,owner).locations.find(l=>l.id===target.locationId&&l.dimension==='normal-space'&&(l.local||l.scan)&&l.contacts.length);
+ const dest=known&&boardBy(s,known.id);
+ check(dest&&dest.battle.status==='active'&&dest.battle.turn===s.turn&&boardContains(MAP_PRESETS[dest.battle.mapPreset],target)&&Number.isInteger(target.facing)&&target.facing>=0&&target.facing<6&&!arrivalBlocked(dest.battle,target),'Invalid or blocked reverse entrance');
+ // Existing admission is limited to reviewed Vorlon advanced drives, whose
+ // agreed supplementary rule allows exact placement. No arbitrary peer map.
+ check(dimensionalDriveProfile(hullProfile(trial(ship).libraryId)).type==='advanced'&&s.topology.options.advancedDriveNoScatter,'Reverse pairing requires the reviewed advanced-drive trial');
+ return {dest,geometry:{q:target.q,r:target.r,facing:target.facing}};
+}
+function registerReversePair(s,b,ship,prepared){
+ const point=b.battle.jumpPoints.find(p=>p.shipId===ship.id&&p.openedTurn===s.turn&&p.reverse);
+ if(!point||point.status==='closed')return;
+ s.reverseLinkSerial=(s.reverseLinkSerial??0)+1;const id='reverse-entrance-'+s.reverseLinkSerial;
+ const entrance=reverseEntranceProjection(point,prepared.geometry);
+ Object.assign(entrance,{id,shipId:id,label:'Reverse Jump Entrance',owner_id:ship.owner_id});delete entrance.generatorLabel;
+ // Keep the destination identity and generator private in the root state.
+ prepared.dest.battle.jumpPoints.push(entrance);(s.reverseLinks??=[]).push({id,generatorId:ship.id,pointId:point.id,sourceId:prepared.dest.locationId,destinationId:b.locationId,openedTurn:s.turn,activeTurn:point.activeTurn});
+ s.journal.push({turn:s.turn,phase:'jump_formation',type:'reverse_entrance_formed',locationId:prepared.dest.locationId,pointId:id});
+}
+function linkedTransitIds(s){return new Set(s.boards.flatMap(b=>(b.battle.linkedJumpTransits??[]).filter(t=>t.turn===s.turn).map(t=>t.unitId)));}
+function settleReverseLinks(s,top){
+ for(const link of s.reverseLinks??[]){
+  const src=boardBy(s,link.sourceId)?.battle,dst=boardBy(s,link.destinationId)?.battle,p=dst?.jumpPoints.find(p=>p.id===link.pointId),entrance=src?.jumpPoints.find(p=>p.id===link.id);
+  if(!entrance||!p)continue;
+  if(link.openedTurn===s.turn){
+   if(p.status==='open'&&!p.forcedClose&&!p.disrupted){entrance.status='open';entrance.activeTurn=p.activeTurn;}else {entrance.status='closed';entrance.closeReason='Generator Failed Formation';}
+   continue;
+  }
+  if(link.activeTurn!==s.turn)continue;
+  for(const transit of (src.linkedJumpTransits??[]).filter(t=>t.pointId===link.id&&t.turn===s.turn)){
+   const x=src.ships.find(u=>u.id===transit.unitId),u=top.units.find(u=>u.id===transit.unitId);
+   if(!x||!u||effectiveCondition(trial(x),s.turn).shipDestroyed){if(u)u.active=false;continue;}
+   // The trial admits no disruptor-equipped hulls. An ordinary generator
+   // failure collapses at closure, but previously entered ships emerge.
+   const m=moves(x);Object.assign(u,{q:p.q,r:p.r,facing:p.facing,motionFacing:(p.facing+m.motionFacing-m.facing+6)%6,speed:m.speed,rolled:m.rolled,locationId:link.destinationId,active:true,disengaged:false});
+   delete u.arrivalScatter;delete u.escapedTo;delete x.withdrawn;delete x.escaped;delete x.escapedTo;
+   s.journal.push({turn:s.turn,phase:'vortex_closure',type:'reverse_entrance_transit_completed',unitId:u.id,locationId:link.destinationId,pointId:link.id});
+  }
+  entrance.status='closed';entrance.closedTurn=s.turn;entrance.closeReason='Linked Vortex Closed';
+  closePoint(dst,p,'Linked Vortex Closed');
+ }
+ s.reverseLinks=(s.reverseLinks??[]).filter(l=>l.activeTurn>s.turn&&boardBy(s,l.sourceId)?.battle.jumpPoints.some(p=>p.id===l.id&&p.status!=='closed'));
+ for(const b of s.boards)b.battle.linkedJumpTransits=(b.battle.linkedJumpTransits??[]).filter(t=>t.turn>s.turn);
 }
 function reachClosure(s,die){
  if(s.topology.phase!=='jump_formation'||!s.boards.every(b=>b.battle.status==='finished'||b.battle.dimensionalClosureReady))return;
- let top=beginDimensionalMovement(s.topology);
+ let top=beginDimensionalMovement(s.topology);const linked=linkedTransitIds(s);
  for(const u of top.units.filter(u=>u.active&&!u.disengaged)){
   const x=shipBy(s,u.id);check(x,'Missing local dimensional ship');
-  const active=live(x,s.turn);
+  const active=live(x,s.turn)||linked.has(u.id)&&!effectiveCondition(trial(x),s.turn).shipDestroyed;
   // Withdrawn/off-board units retain their last valid map hex in the
   // topology and are no longer available for transfer.
   top=recordDimensionalUnitSnapshot(top,u.id,active?{...moves(x),active:true}:{q:u.q,r:u.r,facing:u.facing,motionFacing:u.motionFacing,speed:u.speed,rolled:u.rolled,active:false});
@@ -103,6 +158,7 @@ function reachClosure(s,die){
   const elint=dest?.ships.some(v=>v.owner_id===unit.ownerId&&live(v,s.turn)&&hullProfile(trial(v).libraryId)?.elint);
   return vortexLocationScatter({arrival,mapPreset,sensorRating,advancedRace:isFirstOneTechnology(h),friendlyElint:!!elint,context:{actorId:unit.ownerId,unitId:unit.id}},die);
  }});
+ settleReverseLinks(s,top);
  for(const b of s.boards)closeFormationPoints(s,b);
  // New locations have never hosted combat. Start them sealed at the same
  // closure barrier, with fresh local transients and no copied enemy state.
@@ -136,20 +192,21 @@ export function executeOperationalDimensionalCommand(state,ownerId,locationId,co
  // Unknown and non-owned boards have identical rejection; never reveal SFA.
  check(b&&activeBoard(s,b)&&ownersAt(s,b.battle).has(ownerId)&&requiredActors(b.battle).includes(ownerId),'No available action on this local map');
  safeCommand(b.battle,ownerId,command);
- const local=clone(command),ship=command.shipId?b.battle.ships.find(x=>x.id===command.shipId&&x.owner_id===ownerId):b.battle.ships.find(x=>x.owner_id===ownerId&&!b.battle.unitPhaseLocks?.[x.id]&&live(x,s.turn));
+ const local=clone(command);let reversePair=null;const ship=command.shipId?b.battle.ships.find(x=>x.id===command.shipId&&x.owner_id===ownerId):b.battle.ships.find(x=>x.owner_id===ownerId&&!b.battle.unitPhaseLocks?.[x.id]&&live(x,s.turn));
  if(command.type==='jump'&&command.open===true){
-  check(ship&&b.battle.phase==='jump_formation'&&command.transition,'Announce dimensional destination with jump point formation');
+  check(ship&&b.battle.phase==='jump_formation'&&(command.transition||command.reverse===true),'Announce dimensional destination with jump point formation');
   const h=hullProfile(trial(ship).libraryId),drive=dimensionalDriveProfile(h);
   check(drive.operational,'Drive is not released for dimensional combat');
-  if(command.transition.mode==='proximity')check(operationalDimensionalView(s,ownerId).locations.some(l=>l.id===command.transition.locationId&&(l.local||l.scan)&&l.contacts.length),'Destination is not a known local location');
+  if(command.transition?.mode==='proximity')check(operationalDimensionalView(s,ownerId).locations.some(l=>l.id===command.transition.locationId&&(l.local||l.scan)&&l.contacts.length),'Destination is not a known local location');
   check(jumpAvailability(b.battle,ship).ready,'Jump drive unavailable');
   check(![...b.battle.shuttles,...b.battle.fighterFlights].some(c=>c.carrierId===ship.id&&c.status==='deployed')&&!trial(ship).autonomousShuttleOperation&&!trial(ship).fighterHangarOperations?.length,'Recover deployed craft and complete pending hangar operations before dimensional transition');
   // The ordinary jump command performs cost, risk and local geometry checks.
-  s.topology=announceDimensionalTransition(s.topology,ownerId,ship.id,command.transition,{resolveProfile:hullProfile,authoriseDrive:()=>({ready:true,type:drive.type})});
-  delete local.transition;
+  if(command.reverse===true){reversePair=prepareReversePair(s,b,ownerId,ship,command);b.battle.linkedReverseFormation=true;delete local.reverseEntrance;}
+  else {s.topology=announceDimensionalTransition(s.topology,ownerId,ship.id,command.transition,{resolveProfile:hullProfile,authoriseDrive:()=>({ready:true,type:drive.type})});trial(ship).dimensionalTransitionTurn=s.turn;delete local.transition;}
  }else check(command.transition===undefined,'Dimensional destination only during jump formation');
  if(command.type==='fire'&&ship&&s.topology.pending.some(o=>o.unitId===ship.id))check(!command.fire?.shots?.length&&!command.fire?.vorlonOrders?.length,'A departing non-Traveller ship cannot fire on departure turn');
  appendLocal(s,b,executeBattle(b.battle,ownerId,local,die));
+ delete b.battle.linkedReverseFormation;if(reversePair)registerReversePair(s,b,ship,reversePair);
  reachClosure(s,die);endGlobalTurn(s);return s;
 }
 export function operationalDimensionalView(s,ownerId,locationId=null){

@@ -139,7 +139,7 @@ function checkVictory(s,die=rollDie){
  const alive=s.ships.filter(x=>live(x,s.turn)&&!trial(x).osatControlLost);
  // Local dimensional boards may legitimately contain only one fleet.
  // The separate coordinator owns global victory and absence checks.
- if(s.dimensionalBoard===true&&alive.length>0)return false;
+ if(s.dimensionalBoard===true&&(alive.length>0||s.linkedJumpTransits?.some(t=>t.turn===s.turn)))return false;
  const survivingOwners=[...new Set([...alive.map(x=>x.owner_id),...scenarioAutonomousOwners(s),...(alive.length?reinforcementOwners(s):[])])];
  if(s.scenario?.npcScenario){
   updateNpcProgress(s);

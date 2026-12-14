@@ -21,7 +21,7 @@ export function handleOperations(s,playerId,command,die,{ship,t,e,lock},context)
  if(command.type==='jump'&&s.phase==='jump_formation'&&s.operations){
   if(typeof command.open!=='boolean')fail('Choose whether to open a jump point');
   if(command.reverse!==undefined&&(typeof command.reverse!=='boolean'||!command.open||hasPhasing(hullProfile(t.libraryId))))fail('Reverse direction is only an ordinary jump point formation option');
-  if(['sourceEnvironment','destinationEnvironment','generatorEnvironment','endpointEnvironment','vortexRole','linkedProjection'].some(k=>Object.hasOwn(command,k)))fail('Jump direction and endpoint ownership are server determined');
+  if(['sourceEnvironment','destinationEnvironment','generatorEnvironment','endpointEnvironment','vortexRole','linkedProjection','reverseEntrance','linkedReverseFormation'].some(k=>Object.hasOwn(command,k)))fail('Jump direction and endpoint ownership are server determined');
   if(hasPhasing(hullProfile(t.libraryId)))announceShadowPhase(s,ship,command,die);
   else if(command.open)openJumpPoint(s,ship,command,die);
   else checkMaintainedJump(s,ship,die);

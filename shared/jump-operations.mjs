@@ -55,7 +55,7 @@ export function jumpCheck(s,ship,die){
 }
 export function openJumpPoint(s,ship,{q,r,facing,reverse=false},die){
  const direction=jumpFormationDirection(s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT,reverse);
- if(reverse&&s.dimensionalBoard)fail('Reverse jump points require a linked entrance coordinator; unavailable in this dimensional trial');
+ if(reverse&&s.dimensionalBoard&&!s.linkedReverseFormation)fail('Reverse jump points require a linked entrance coordinator; unavailable in this dimensional trial');
  if(hasPhasing(hullProfile(ship.private_state.trial.libraryId)))fail('Phasing Drives do not create jump points');
  const a=jumpAvailability(s,ship),bounds=MAP_PRESETS[s.mapPreset];
  if(!a.ready)fail(a.reasons.join('; '));
@@ -69,11 +69,12 @@ export function openJumpPoint(s,ship,{q,r,facing,reverse=false},die){
 }
 export function checkPointRange(s,ship){for(const p of s.jumpPoints||[])if(p.shipId===ship.id&&p.status!=='closed'&&hexDistance(ship,p)>jumpPointRange(hullProfile(ship.private_state.trial.libraryId)))p.forcedClose=true;}
 export function noteEntry(s,unit,from){recordJumpApproach(s,unit,from);}
-export function entryOptions(s,unit){if(!unit||unit.withdrawn||unit.escaped||unit.terrainLanded||unit.private_state?.trial?.condition?.damage?.shipDestroyed)return [];if(['shuttle','fighter-flight'].includes(unit.kind)){if(unit.status!=='deployed'||unit.kind==='fighter-flight'&&fighterFlightStatus(unit).activeCount===0)return [];}else if(unit.private_state?.trial){const hull=hullProfile(unit.private_state.trial.libraryId);if(hull&&(isStarbase(hull)||isOrbitalSatellite(hull)))return [];}if(isShadowFighter(unit))return [];if(phaseRestrictions(unit.private_state?.trial?.condition?.damage,s.turn).mode||unit.private_state?.trial?.condition?.damage?.shadowRescue)return [];if(attachedPod(unit))return [];if(sourceGrapple(s,unit.id))return [];if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))return [];return (s.jumpPoints||[]).filter(p=>jumpPointAllowsEntry(p,s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT,s.turn)&&p.q===unit.q&&p.r===unit.r&&(()=>{const from=jumpApproach(s,unit),edge=advanceHex(p,p.facing);return from&&from.q===edge.q&&from.r===edge.r;})());}
+export function entryOptions(s,unit){if(!unit||unit.withdrawn||unit.escaped||unit.terrainLanded||unit.private_state?.trial?.condition?.damage?.shipDestroyed)return [];if(['shuttle','fighter-flight'].includes(unit.kind)){if(unit.status!=='deployed'||unit.kind==='fighter-flight'&&fighterFlightStatus(unit).activeCount===0)return [];}else if(unit.private_state?.trial){const hull=hullProfile(unit.private_state.trial.libraryId);if(hull&&(isStarbase(hull)||isOrbitalSatellite(hull)))return [];}if(isShadowFighter(unit))return [];if(phaseRestrictions(unit.private_state?.trial?.condition?.damage,s.turn).mode||unit.private_state?.trial?.condition?.damage?.shadowRescue)return [];if(attachedPod(unit))return [];if(sourceGrapple(s,unit.id))return [];if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))return [];return (s.jumpPoints||[]).filter(p=>(!s.dimensionalBoard||p.linkedProjection===true&&!['shuttle','fighter-flight'].includes(unit.kind)&&unit.private_state?.trial?.dimensionalTransitionTurn!==s.turn&&![...(s.shuttles??[]),...(s.fighterFlights??[])].some(c=>c.carrierId===unit.id&&c.status==='deployed')&&!unit.private_state?.trial?.autonomousShuttleOperation&&!unit.private_state?.trial?.fighterHangarOperations?.length)&&jumpPointAllowsEntry(p,s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT,s.turn)&&p.q===unit.q&&p.r===unit.r&&(()=>{const from=jumpApproach(s,unit),edge=advanceHex(p,p.facing);return from&&from.q===edge.q&&from.r===edge.r;})());}
 export function enterJump(s,unit,id){
  if(!unit)fail('No active unit to enter a jump point');
  if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))fail('Release tractor before jump entry');
  const p=entryOptions(s,unit).find(p=>p.id===id);if(!p)fail('Enter an active jump point through its marked entry side');
+ if(s.dimensionalBoard&&p.linkedProjection){s.linkedJumpTransits??=[];if(s.linkedJumpTransits.some(x=>x.unitId===unit.id&&x.turn===s.turn))fail('Duplicate linked jump transit');s.linkedJumpTransits.push({unitId:unit.id,pointId:p.id,turn:s.turn});}
  const pending=recordVortexTransit(s,unit,p);
  if(unit.kind==='shuttle'||unit.kind==='fighter-flight'){unit.status='escaped';unit.escaped=!pending;}else{unit.withdrawn=true;unit.escaped=!pending;}
  s.unitLocks??={};s.unitLocks[unit.id]=true;
@@ -108,7 +109,7 @@ export function closePoint(s,p,reason='Voluntary Closure'){
 }
 export function settleJumpClosure(s){
  for(const p of s.jumpPoints??[]){
-  if(p.status==='closed'||p.reinforcementArrival)continue;
+  if(p.status==='closed'||p.reinforcementArrival||p.linkedProjection)continue;
   const reason=jumpClosureReason(s,p);
   if(reason){closePoint(s,p,reason);continue;}
   if(p.status==='forming'){p.status='open';log(s,'jump_point_activated',{pointId:p.id,shipId:p.shipId,activeTurn:p.activeTurn});}
