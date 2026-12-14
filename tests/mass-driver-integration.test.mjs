@@ -9,7 +9,10 @@ import {initialWeaponHistory,resolveVorchanShipFire,attackId} from '../shared/we
 import {weaponReadiness} from '../shared/weapon-readiness.mjs';
 import {validateFireDeclaration,validateDefensiveAssignment} from '../shared/fire-orders.mjs';
 import {interceptModifiers} from '../shared/weapon-interception.mjs';
-import {beginGuidedCombat,advanceGuidedCombat} from '../shared/guided-combat.mjs';
+import {initialiseAdvancedState} from '../shared/advanced-ship-state.mjs';
+import {allocateAdaptiveArmour,recordAdaptiveExposure,adaptiveOptions} from '../shared/adaptive-armour.mjs';
+import {shieldDecisions,validateShieldDecisions} from '../shared/shield-decisions.mjs';
+import {beginGuidedCombat,advanceGuidedCombat,guidedCombatView} from '../shared/guided-combat.mjs';
 import {resolveMassDriverHit,massDriverFireAdmission} from '../shared/mass-driver-combat.mjs';
 import {resolveShipTier} from '../shared/battle-combat-phase.mjs';
 import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
@@ -24,7 +27,10 @@ import {independentGunCount} from '../shared/independent-guns.mjs';
 const orig=hullProfile(LIB.id),research={...orig,id:'custom-test:mass-driver-launcher',weapons:[shipWeapon('mass-driver',1),...orig.weapons.filter(w=>w.id!=='plasma-accelerator')],weaponMounts:orig.weaponMounts.map(m=>m.id==='plasma_forward'?{...m,weaponId:'mass-driver',arc:{...m.arc,source:'Synthetic research fixture, not Tavor arc'}}:m)};
 const raw=JSON.parse(readFileSync('ship-imports-pending/narn-jadul-v2-2e-sf/ship.json','utf8')),base={...raw,id:'custom-test:mass-driver-base',weapons:raw.weapons.map(w=>shipWeapon(w.id,w.mounts))};
 const enormous={...orig,id:'custom-test:mass-driver-enormous',class:'enormous'};
-setClientBattleHulls([research,base,enormous]);
+// Synthetic conventional enormous target: two overlapping powered EM shields and
+// reviewed adaptive armour schema; no claim about any historical ship SCS.
+const shielded={...enormous,id:'custom-test:mass-driver-shielded',adaptiveArmour:{pool:3,maximumPerWeaponType:2,preAvailable:2},scs:{...enormous.scs,systems:[...enormous.scs.systems,...[3,2].map((shieldFactor,i)=>({id:'test_shield_'+(i+1),kind:'shield',section:'forward',boxes:4,armour:2,verified:true,shieldFactor,arc:{verified:true,coverageDegrees:360,source:'Synthetic full coverage'}}))]}};
+setClientBattleHulls([research,base,enormous,shielded]);
 const turn=4;
 function unit(h,id,owner_id,q,r,facing){
  const history=initialWeaponHistory(1,h.id),trial=projectTrial({id,ownerId:owner_id,libraryId:h.id,condition:newCondition(h.id),weaponReadiness:history,powerAllocation:{turn,deactivated:[],reactorShutdown:false},ewAllocation:{turn,offensive:{},defensive:0,available:h.sensorStrength??8},movement:{turn,state:{rolled:false}}},turn);
@@ -61,6 +67,7 @@ test('real reserved-gun allocator and interception reducer preserve full Mass Dr
  assert.ok(allowed.length>=2,'base has two bearing defensive guns');
  const assignments=allowed.slice(0,2),defences=[{playerId:'p2',defence:{assignments},directions}];
  const result=interceptModifiers({declarations,defences,ships,scenario})[id];assert.equal(result.contributions.length,2);assert.ok(result.contributions.every(c=>c.stackingPenalty===0));assert.equal(result.total,result.contributions.reduce((n,c)=>n+c.base,0));
+ const nebula=interceptModifiers({declarations,defences,ships,scenario:{...scenario,terrainType:'nebula'}})[id];assert.ok(nebula.contributions.every(c=>c.stackingPenalty===0));assert.deepEqual(nebula.contributions.map(c=>c.base),result.contributions.map(c=>Math.min(0,c.base+1)));assert.equal(nebula.total,nebula.contributions.reduce((n,c)=>n+c.base,0));
 });
 test('guided Mass Driver hit skips location dice, marks facing weighted structure and agrees with immutable damage replay',()=>{
  const ships=make(),state=ships[1].private_state.trial.condition.damage,cap=systemDamageCapacity(base,base.scs.systems.find(s=>s.id==='forward_structure'));state.tracks.forward_structure.marked=cap-4;
@@ -157,4 +164,69 @@ test('fighter defensive reserves cannot escort a ship against non-ballistic Mass
  assert.throws(()=>resolveFighterDefensiveFire({flight,turn,assignments,attacks}),/cannot protect this target/);
  assert.throws(()=>resolveFighterDefensiveFire({flight,turn,assignments,attacks,defensiveInterceptMission:true}),/only engages ballistic/);
  assert.equal(validate([a,b]).shots.length,1);
+});
+
+test('nebula declaration and admission agree; unsupported terrain stays gated',()=>{
+ const [a,b]=make(),mount=research.weaponMounts.find(m=>m.id===shot.mountId);
+ const admission=terrain=>massDriverFireAdmission({shooter:a,target:b,mount,verifiedTerrain:true,terrain});
+ for(const terrain of ['clear-space','nebula']){
+  assert.equal(admission(terrain).allowed,true);
+  assert.equal(validateFireDeclaration({playerId:'p1',ships:[a,b],turn,fire:{shots:[shot]},terrain}).shots.length,1);
+ }
+ for(const terrain of ['dark-matter','hyperspace','electromagnetic-storm']){
+  assert.equal(admission(terrain).allowed,false);
+  assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[a,b],turn,fire:{shots:[shot]},terrain}),/requires clear space or a nebula/);
+ }
+});
+test('guided nebula fire applies shield choice, adaptive armour, and one damage penalty per die; replay agrees',()=>{
+ const [a]=make(),b=unit(shielded,'b','p2',2,5,1),ships=[a,b],t=b.private_state.trial;
+ t.advancedSystems=initialiseAdvancedState(shielded);
+ t.advancedSystems.adaptiveArmour=allocateAdaptiveArmour(t.advancedSystems.adaptiveArmour,{turn,phase:'ew',additions:{matter:2}});
+ // Stale/nonzero EW cannot affect a nebula shot.
+ a.private_state.trial.ewAllocation.offensive.b=3;t.ewAllocation.defensive=2;
+ const cap=systemDamageCapacity(shielded,shielded.scs.systems.find(s=>s.id==='forward_structure'));t.condition.damage.tracks.forward_structure.marked=cap-4;
+ assert.equal(massDriverResearchTarget(a,b,shielded,false).allowed,true);
+ assert.equal(massDriverResearchTarget(a,b,{...shielded,firstOneTechnology:true},false).allowed,false);
+ assert.equal(massDriverResearchTarget(a,b,{...shielded,hardenedAdvancedArmour:true},false).allowed,false);
+ const nebula={...scenario,terrainType:'nebula'},id=attackId(shot),directions=incoming(ships);
+ const declarations=[{playerId:'p1',fire:validateFireDeclaration({playerId:'p1',ships,turn,fire:{shots:[shot]},terrain:'nebula'})},{playerId:'p2',fire:{shots:[]}}];
+ const options=shieldDecisions({attacks:[{id,source:a,target:b,weapon:weaponRecord('mass-driver')}],playerId:'p2',turn});
+ assert.equal(options.length,1);assert.deepEqual(options[0].choices.map(x=>x.id).sort(),['test_shield_1','test_shield_2']);
+ assert.throws(()=>validateShieldDecisions(options,{}),/Select each/);
+ const shieldChoices=validateShieldDecisions(options,{[id]:'test_shield_1'});
+ const s={turn,phase:'fire_resolution',ships,declarations,defences:[{playerId:'p1',defence:{assignments:[]},directions:{}},{playerId:'p2',defence:{assignments:[]},directions,shieldChoices}],ewSnapshot:structuredClone(ships),scenario:nebula,journal:[],approaches:{},baseSectionChoices:{}};
+ assert.equal(beginGuidedCombat(s,ships),true);
+ const step=(type,value,die=()=>{throw Error('Unexpected roll')})=>advanceGuidedCombat(s,s.resolution.actorId,{type,stage:s.resolution.stage,attackId:s.resolution.attack.id,...(value!==undefined?{value}:{})},die);
+ step('combat-roll',undefined,n=>{assert.equal(n,20);return 1;});assert.equal(s.resolution.attack.hit,true);
+ const breakdown=s.resolution.attack.breakdown;
+ assert.equal(breakdown.fireControl,1);assert.equal(breakdown.offensiveEW,0);assert.equal(breakdown.defensiveEW,0);assert.equal(breakdown.elintOffensive,0);assert.equal(breakdown.elintDefensive,0);assert.equal(breakdown.lockedOn,false);assert.equal(breakdown.rangePenalty,-2);assert.equal(breakdown.shield.id,'test_shield_1');assert.equal(breakdown.shieldModifier,-3);
+ step('combat-ok');assert.equal(s.resolution.stage,'damage_roll');assert.equal(guidedCombatView(s).damagePreview.formula.damageLoss,1);
+ let rolls=0;step('combat-roll',undefined,n=>{assert.equal(n,10);rolls++;return 10;});assert.equal(rolls,8);
+ assert.equal(s.resolution.stage,'damage_result');assert.equal(s.resolution.damage.raw,132);assert.equal(s.resolution.damage.shieldAbsorbed,3);assert.equal(s.resolution.damage.damage,129);assert.equal(s.resolution.damage.adaptiveAbsorbed,2);assert.equal(s.resolution.damage.applied,4);assert.equal(s.resolution.damage.discarded,123);
+ assert.equal(s.resolution.trace[0].armour,0);assert.equal(s.resolution.trace[0].adaptiveArmour,2);assert.deepEqual(s.resolution.states.b.tracks.primary_structure,t.condition.damage.tracks.primary_structure);assert.equal(s.dice[0].locationRoll,undefined);
+ const frozen=structuredClone(s.resolution.states.b);assert.equal(step('combat-ok'),true);
+ const replay=adjudicateVorchanShipTier({ships:s.fireSnapshot,attacks:s.attacks,rollJournal:JSON.parse(JSON.stringify(s.dice)),defenderChoices:s.choices,turn,scenario:nebula,baseSectionLedger:s.baseSectionInitial});
+ assert.equal(replay.complete,true);assert.deepEqual(replay.states.b,frozen);assert.equal(replay.outcomes[0].shieldAbsorbed,3);assert.equal(replay.outcomes[0].adaptiveAbsorbed,2);assert.equal(replay.outcomes[0].discarded,123);
+ assert.equal(replay.exposures.length,1);assert.equal(replay.exposures[0].weaponCategory,'matter');assert.equal(replay.exposures[0].damageBeforeArmour,129);
+});
+test('automatic nebula fire rolls eight D10 and records the same damage as immutable replay',()=>{
+ const [a]=make(),b=unit(enormous,'b','p2',2,5,1),ships=[a,b],state=b.private_state.trial.condition.damage;
+ const system=enormous.scs.systems.find(s=>s.id==='forward_structure'),cap=systemDamageCapacity(enormous,system);state.tracks[system.id].marked=cap-4;
+ const nebula={...scenario,terrainType:'nebula'},declarations=[{playerId:'p1',fire:validateFireDeclaration({playerId:'p1',ships,turn,fire:{shots:[shot]},terrain:'nebula'})},{playerId:'p2',fire:{shots:[]}}];
+ const s={turn,phase:'fire_resolution',combatFlow:'automatic',ships,declarations,defences:[{playerId:'p1',defence:{assignments:[]},directions:{}},{playerId:'p2',defence:{assignments:[]},directions:incoming(ships)}],ewSnapshot:structuredClone(ships),scenario:nebula,journal:[],approaches:{},baseSectionChoices:{},choices:{},locks:{p1:true,p2:true}};
+ let ended=0;const rolls=[];
+ resolveShipTier(s,n=>{rolls.push(n);return n===20?1:10;},{attackShips:x=>x.ships,members:()=>['p1','p2'],endTurn:()=>{ended++;}});
+ assert.equal(ended,1);assert.equal(s.pending.length,0);assert.deepEqual(rolls,[20,...Array(8).fill(10)]);
+ assert.equal(s.dice[0].locationRoll,undefined);assert.equal(s.dice[0].primaryRoll,undefined);
+ assert.equal(s.journal.find(e=>e.type==='weapons_fired').attacks[0].damage,132);
+ const result=s.journal.find(e=>e.type==='damage_resolved').outcomes[0];assert.equal(result.damage,132);assert.equal(result.applied,4);assert.equal(result.discarded,128);
+});
+test('ordinary adaptive matter protection never diverts overkill to primary structure',()=>{
+ const [a]=make(),b=unit(shielded,'b','p2',2,5,1),t=b.private_state.trial;
+ t.advancedSystems=initialiseAdvancedState(shielded);
+ const prior=recordAdaptiveExposure(t.advancedSystems.adaptiveArmour,{attackId:'prior',weaponCategory:'matter',hit:true,damageBeforeArmour:140,turn:turn-1});
+ assert.ok(adaptiveOptions(prior,turn).available.matter>=1);
+ t.advancedSystems.adaptiveArmour=allocateAdaptiveArmour(prior,{turn,phase:'ew',additions:{matter:2}});
+ const hit=resolveMassDriverHit({shooter:a,target:b,state:t.condition.damage,dice:Array(8).fill(1),resolvedDamage:1,turn});
+ assert.equal(hit.damage,1);assert.equal(hit.adaptiveAbsorbed,1);assert.equal(hit.applied,0);assert.equal(hit.discarded,0);assert.deepEqual(hit.state.tracks,t.condition.damage.tracks);
 });
