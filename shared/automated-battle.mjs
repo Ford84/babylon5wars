@@ -1,3 +1,5 @@
+import {settleDewShipTier} from './battle-dew-ship-combat.mjs';
+import {closeDewActivationResearchTurn} from './battle-dew-mines.mjs';
 import {resetMineDetectionSpend} from './battle-minefield.mjs';
 import {capturedPilotOwners,resolveCapturedPilotFire} from './captured-pilot-battle.mjs';
 import {npcScenarioStatus,npcScenarioOutcome} from './battle-ai-scenario.mjs';
@@ -96,7 +98,7 @@ export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=
 import {privatePhaseActor} from './battle-private-phases.mjs';
 export function requiredActors(s){
  if(s.status!=='active'||s.dimensionalClosureReady===true||s.dimensionalTurnReady===true)return [];
- for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','meteorPending','minePending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
+ for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','meteorPending','minePending','dewPending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
  const privateActor=privatePhaseActor(s);if(privateActor)return [privateActor];
  const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
  return specific??members(s).filter(id=>!s.locks[id]);
@@ -150,6 +152,7 @@ function checkVictory(s,die=rollDie){
 function startMovement(s,die=rollDie){if(s.shadowTelepaths){refreshShadowTelepathy(s);startShadowPsiMovement(s);}refreshShadowFighterControl(s);return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
 function attackShips(s){const units=s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};const aegis=activeAegisTargets(x,s.turn,s.closeCombatEW?.[x.id]?.aegis?.assignments);t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets,...(Object.keys(aegis).length?{aegisTargets:aegis}:{})};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);return shieldProjectionSnapshot(units,s.turn,{terrain:s.scenario?.terrainType??s.mapEnvironment});}
 function endTurn(s,die){
+ if(!settleDewShipTier(s,die))return;
  reconcileShadowBombs(s);
  settlePlanetCrackerTier(s);
  refreshPods(s);
@@ -286,7 +289,7 @@ function completeTurn(s,die=rollDie){
  if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
  finishShadowFighterTurn(s);finishShadowPhases(s);if(s.scenario?.npcScenario){s.npcCompletedTurn=s.turn;updateNpcProgress(s,s.turn);}if(checkVictory(s,die))return;
  if(s.shadowTelepaths)for(const ship of s.ships)delete trial(ship).shadowTelepathControl;
- s.turn++;resetMineDetectionSpend(s);delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ closeDewActivationResearchTurn(s);s.turn++;resetMineDetectionSpend(s);delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
  sampleEnergyCloud(s);
  beginBattleUnreliableTurn(s,die);

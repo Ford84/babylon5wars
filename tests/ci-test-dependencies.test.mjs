@@ -39,7 +39,7 @@ test('Shadow consolidation changes select the complete focused model checks',()=
 test('rules changes select targeted dependency tests even when test filenames differ',()=>{
  const p=path=>domainTestPlan([path]);
  const minefieldTests=['battle-minefield','specialist-warfare','centauri-phase9h-source','automated-battle','fighter-ew','fighter-support','operations-module-architecture','advanced-movement-integration'];
- assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents','first-one-environment-completion','hyperspace-scenario-setup','map-environment','planet-killer-stage5','terrain-editor','terrain-hazards','terrain-models','terrain-stage3','terrain-meteor-strikes','battle-dice','weapon-effects',...minefieldTests));
+ assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents','first-one-environment-completion','hyperspace-scenario-setup','map-environment','planet-killer-stage5','terrain-editor','terrain-hazards','terrain-models','terrain-stage3','terrain-meteor-strikes','battle-dice','weapon-effects',...minefieldTests,'dew-mine-research','mine-attack-lifecycle','battle-tractors','captured-pilot-battle','carrier-registration','combat-flyer-integration','hangar-bays','shared-weapon-coordination','tractor-beams'));
  assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('weapon-targeting','fire-orders','guided-combat','shadow-primordial-battle-cruiser-stage6','plasma-charge-cycle','weapon-resolution'));
  for(const path of ['shared/weapon-rate-of-fire.mjs','src/WeaponChargeStatus.jsx','src/weapon-charge-display.mjs']){
   assert.deepEqual(p(path).tests,files('plasma-charge-cycle','weapon-resolution','weapon-targeting'),path);
@@ -89,4 +89,13 @@ test('unmapped runtime and UI changes have explicit conservative fallbacks',()=>
 
 test('direct-import scan is limited to runtime code and does not expand routine model or hull imports',()=>{
  assert.deepEqual(directImportPaths(['shared/weapon-readiness.mjs','shared/breaching-pod-battle.mjs','worker/game-routes.mjs','src/MovementActions.jsx','shared/ship-assets.mjs','src/showcase-model-geometry.js','shared/ships/earth/example.mjs','public/models/ships/example.glb.gz','docs/testing-guide.md']),['shared/weapon-readiness.mjs','shared/breaching-pod-battle.mjs','worker/game-routes.mjs','src/MovementActions.jsx']);
+});
+
+// Stage 4A: changes in the capture lifecycle must retain the existing focused
+// capture suite, including movement, physical bays and individual fighter slots.
+test('tractor capture dependencies include the complete capture regression',()=>{
+ const expected=files('captured-pilot-battle','tractor-beams','battle-tractors','hangar-bays','carrier-registration','combat-flyer-integration','battle-phase-registry','guided-combat','shared-weapon-coordination');
+ for(const name of ['fighter-tractor-capture','battle-command-movement','battle-movement-phase','carrier-bay-operations','fighter-hangar','partial-fighter-launch','hangar-bays']){
+  const plan=domainTestPlan(['shared/'+name+'.mjs']);for(const p of expected)assert.ok(plan.tests.includes(p),name+' must select '+p);
+ }
 });
