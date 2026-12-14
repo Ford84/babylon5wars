@@ -18,8 +18,8 @@ const own=(o,k)=>Object.hasOwn(o??{},k);
 export function setupBattleMinefield(s,players,config){
  if(config==null)return;
  if(!s.operations||s.mapEnvironment!=='normal-space'||s.scenario?.planetCracker||s.scenario?.terrainType!=='clear-space')fail('Minefield research requires normal-space operations');
- // This phase supports secret placement, detection and lock-ons only. Do not
- // admit a normal game with inert mines until activation/attacks are wired.
+ // Preserve server-authored admission and the human clear-space boundary;
+ // mixed research enables both independent combat lifecycles, not public play.
  const field=initialiseMinefieldScenario({mapPreset:s.mapPreset,scenario:s.scenario,ships:s.ships,players,config});
  if((field.combatResearch||field.dewActivationResearch)&&(s.passivePlayerId||s.aiPlayers||s.scenario.npcScenario||s.scenario.terrainHazards.length||s.ships.some(u=>trial(u)?.chameleon)))fail('Explosive-mine combat research requires two human-controlled fleets in clear space without CSS or special terrain');
  s.minefield=field;
@@ -77,6 +77,6 @@ export function battleMinefieldView(s,viewer){
  const contacts=mineContactView({side:viewer,mines:f.mines.filter(m=>!m.launched),seen:f.seen,specificLocks:identified}).map(m=>f.mines.some(x=>x.id===m.id&&x.kind==='dew'&&x.active)?{...m,active:true}:m);
  const options=s.phase==='ew_commit'?s.ships.filter(u=>u.owner_id===viewer&&!s.unitPhaseLocks?.[u.id]&&live(u,s.turn)).map(u=>({shipId:u.id,bonus:unitProfile(u)?.bonus??0,knownMines:contacts.filter(m=>m.side!==viewer&&f.seen[viewer]?.[m.id]?.firstSeenTurn<s.turn).map(m=>({id:m.id,q:m.q,r:m.r})),craft:activeSmallCraft(s).filter(c=>c.owner_id===viewer&&c.carrierId===u.id&&!c.terrainLanded).map(c=>({id:c.id,label:c.label,available:craftAvailable(c)}))})):[];
  const fireOptions=s.phase==='fire_commit'?s.ships.filter(u=>u.owner_id===viewer&&live(u,s.turn)).flatMap(u=>mineShotOptions(s,u,[...s.ships,...activeSmallCraft(s)])):[];
- return {research:true,combatResearch:f.combatResearch===true,dewActivationResearch:f.dewActivationResearch===true,dewShipCombatResearch:f.dewShipCombatResearch===true,contacts,options,fireOptions,ownCost:f.costByOwner[viewer]??0,generalLocks:Object.fromEntries([...s.ships,...activeSmallCraft(s)].filter(u=>u.owner_id===viewer&&f.turn===s.turn&&f.general[u.id]).map(u=>[u.id,structuredClone(f.general[u.id])]))};
+ return {research:true,...(f.mixedCombatResearch?{mixedCombatResearch:true}:{}),combatResearch:f.combatResearch===true,dewActivationResearch:f.dewActivationResearch===true,dewShipCombatResearch:f.dewShipCombatResearch===true,contacts,options,fireOptions,ownCost:f.costByOwner[viewer]??0,generalLocks:Object.fromEntries([...s.ships,...activeSmallCraft(s)].filter(u=>u.owner_id===viewer&&f.turn===s.turn&&f.general[u.id]).map(u=>[u.id,structuredClone(f.general[u.id])]))};
 }
 export function resetMineDetectionSpend(s){for(const f of s.fighterFlights??[])delete f.mineDetectionSpent;if(s.minefield)delete s.minefield.committed;}

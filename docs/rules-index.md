@@ -553,3 +553,5 @@ Variants-6 V1 p1, Compendium PDF p114 and Kitchen Sink §9.2.1 pp157–158. The 
 - Stage 4A capture: Compendium printed p92 (PDF p93), Hangars PDF pp135–136. Physical destination, same-bay committed fire, equal protection for simultaneous captives (explicit convention). See docs/stage4a-tractor-capture.md; tests/captured-pilot-battle.test.mjs.
 
 Stage 4A individual fighter tractor route: Compendium p92 / PDF p93; exact surviving fighter slot separation and ordinary one-box prisoner occupancy, original-owner internal direct fire. See `shared/fighter-tractor-capture.mjs`, `docs/stage4a-tractor-capture.md`. Exotic profiles and unverified dropout positions excluded.
+
+- Stage 4B mixed mine combat research: Kitchen Sink §§9.9.3–9.9.8, printed pp173–176; explicit server-only mixed field, independent movement/ballistic/conventional tiers. See `docs/stage4b-centauri-specialist.md` and `tests/dew-mine-ship-combat.test.mjs`.
