@@ -1,5 +1,5 @@
-import {fighterTendrilChoice} from './shadow-fighter-bombs.mjs';
 import {resolveMassDriverHit} from './mass-driver-combat.mjs';
+import {fighterTendrilChoice} from './shadow-fighter-bombs.mjs';
 import {shadowPiercingClass} from './shadow-stage1.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {modernShotCard,modernShotModifiers} from './vorlon-modern-weapons.mjs';
@@ -94,14 +94,9 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   const sh=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId||LIB.id),mount=sh.weaponMounts.find(m=>m.id===shot.mountId),weapon=modernShotCard(shot,sh.weapons.find(w=>w.id===mount.weaponId));
   const targetAdaptive=target.private_state?.trial?.advancedSystems?.adaptiveArmour;
   const targetHull=!['fighter-flight','shuttle','combat-flyer'].includes(target.kind)?hullProfile(target.public_state?.libraryId||target.private_state?.trial?.libraryId):null;
-  if(weapon.id==='mass-driver'){
-   const result=resolveMassDriverHit({shooter,target,state:states[target.id],dice:rolled.damageDice,turn,ledger,direction:incoming,sectionChoice:choice.sideChoice??undefined,damageLoss:Math.max(0,shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss??0)+(scenario.terrainType==='nebula'?rolled.damageDice.length:0)});
-   if(result.requiresChoice){pending.push({attackId:shot.id,type:result.choiceType==='direction'?'incoming':'hitChart',choices:result.choices??[]});break;}
-   ledger=result.ledger;states[target.id]=result.state;outcomes.push({attackId:shot.id,targetId:target.id,massDriver:true,damage:result.damage,applied:result.applied,discarded:result.discarded,section:result.section,trace:result.trace});continue;
-  }
   let baseSection=null;
   const calledSection=baseCalledSection(targetHull,states[target.id],shot.calledShot);
-  if(isStarbase(targetHull)&&!calledSection){
+  if(weapon.id!=='mass-driver'&&isStarbase(targetHull)&&!calledSection){
    const selection=rolled.piercingSide??choice.sideChoice??rolled.subVolleys?.[0]?.sideChoice??undefined;
    const selected=chooseBaseSection({hull:targetHull,bearing:direction.relative,attackerId:shooter.id,targetId:target.id,turn,ledger,selection:selection??undefined,allowDifferentBearing:true});
    if(selected.requiresChoice){pending.push({attackId:shot.id,type:'hitChart',choices:selected.choices});break;}
@@ -122,6 +117,11 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
    Object.assign(rolledDamage,defensiveDamage({damage:rolledDamage.damage,shield:shot.breakdown?.shield,adaptiveArmour:a.adaptiveArmour,weaponCategory}));
   }
   if(a?.adaptiveArmour&&rolledDamage.damage>0)exposures.push({targetId:target.id,attackId:shot.id,weaponCategory:weaponTypeForRecord(weapon).id,damageBeforeArmour:rolledDamage.damage,...(rolledDamage.exposureTurn?{continuationId:JSON.stringify([shot.id,rolledDamage.exposureTurn])}:{})});
+  if(weapon.id==='mass-driver'){
+   const result=resolveMassDriverHit({shooter,target,state:states[target.id],dice:rolled.damageDice,resolvedDamage:rolledDamage.damage,turn,ledger,direction:incoming,sectionChoice:choice.sideChoice??undefined});
+   if(result.requiresChoice){pending.push({attackId:shot.id,type:result.choiceType==='baseSection'?'hitChart':result.choiceType,choices:result.choices??[]});break;}
+   states[target.id]=result.state;ledger=result.ledger;outcomes.push({attackId:shot.id,targetId:target.id,damage:result.damage,applied:result.applied,discarded:result.discarded,trace:result.trace,shipDestroyed:result.state.shipDestroyed});continue;
+  }
   if(target.kind==='fighter-flight'){
    const flight=states[target.id],slots=fighterFlightStatus(flight).activeSlots;
    if(!slots.length){outcomes.push({attackId:shot.id,alreadyDestroyed:true});continue;}

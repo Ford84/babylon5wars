@@ -1,3 +1,4 @@
+import {massDriverResearchMount,massDriverResearchTarget} from './specialist-warfare.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
@@ -7,7 +8,6 @@ import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
 import {baseSystemInSection,isStarbase,baseCalledShot,baseBearingSections,basePrimaryWeaponInArc,systemDamageCapacity,ordinaryCalledSystemEligible,ordinaryCalledSideThruster,lightningCalledAspects} from './starbase-rules.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
-import {massDriverEligibility} from './specialist-warfare.mjs';
 import {isLightCombatVessel} from './reactor-survival.mjs';
 import {isBurstBeam,burstTargetEligible} from './burst-beam-resolution.mjs';
 import {isCargoFlyer} from './cargo-rules.mjs';
@@ -190,7 +190,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const rawDefence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull,target))[direction]:null;
  const defence=rawDefence===null?null:rawDefence+phaseDefenceModifier(target,turn,weapon.class==='Ballistic');
  const heavyStandard=isHeavyStandardPiercing(weapon,mode,committedShot?.rateOfFireTurns??committedShot?.chargeTurns);
- const printedFireControl=(heavyStandard?[4,2,0]:weapon.fireControl)[weapon.id==='mass-driver'?0:targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
+ const printedFireControl=(heavyStandard?[4,2,0]:weapon.fireControl)[targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
  const antimatterRangeExtra=weapon.class==='Antimatter'&&shooter.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.antimatterRangeReduced?3:0;
  const rangePenalty=weaponRangePenalty({range:distance+antimatterRangeExtra,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
  const effectiveDEW=enhancedSensorDefensiveEW({attackerProfile:shooterHull,targetProfile:targetHull,defensiveEW:targetDefensiveEW,enhancedShipDefence:firstOneRules.enhancedShipDefence===true});
@@ -214,9 +214,11 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const total=defence===null?null:defence+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier+interceptorWeb;
  const blockers=[];
  if(weapon.id==='mass-driver'){
-  const admission=massDriverEligibility(shooter,{...target,class:targetHull?.class,isBase:targetHull?.stationaryBase===true||targetHull?.class==='base'});
-  if(!admission.allowed)blockers.push(admission.reason);
-  if(committedShot?.calledShot||committedShot?.darkMatterBlind||committedShot?.targetIds)blockers.push('Mass Driver requires direct facing-structure fire');
+  const eligibility=massDriverResearchTarget(shooter,target,targetHull,isStarbase(targetHull));
+  if(!massDriverResearchMount(shooterHull,mount))blockers.push('Mass Driver mount remains research-only or has an unverified arc');
+  if(!eligibility.allowed)blockers.push(eligibility.reason);
+  if(calledShot!=null)blockers.push('Mass Driver cannot make called shots');
+  if(terrain!=='clear-space')blockers.push('Mass Driver research requires clear space');
  }
  if(phaseRestrictions(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn,weapon.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');

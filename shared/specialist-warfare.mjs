@@ -65,12 +65,12 @@ export function mineDamage(mine,damage){
 export function minesweepingUpgradeCost(shuttlePoints){need(integer(shuttlePoints),'Invalid shuttle cost');return Math.max(10,Math.ceil(shuttlePoints*.2));}
 
 // Original Tavor WCR 3:2E/WCR p1; Kitchen Sink §8.7.1, Compendium Mass Driver.
-// Source reference for the executable weapon; no hull or arc is implied.
+// Staged card: deliberately not in the ordinary weapon catalogue yet.
 export const MASS_DRIVER_SOURCE=Object.freeze({id:'mass-driver',class:'Matter',modes:Object.freeze(['Standard']),powerRequired:9,damage:'8d10+60',rangePenaltyPerHex:-1,rangeHexesPerStep:6,fireControl:Object.freeze([2,null,null]),intercept:null,armingTurns:4,sourceSha256:'123330705b271b7f8ca47794e94e58fd1e2dd21b1cddb5ad9bb234718a924040'});
 export function massDriverEligibility(shooter,target){
  if(shooter?.speed!==0)return {allowed:false,reason:'Mass Driver launching unit must be at speed zero'};
  if(target?.kind==='planet')return {allowed:false,scenarioOnly:true,reason:'Planetary bombardment requires a dedicated scenario'};
- if(!target||['fighter-flight','shuttle','combat-flyer','mine'].includes(target.kind)||target.speed!==0)return {allowed:false,reason:'Mass Driver target must be an immobile eligible ship or base'};
+ if(!target||target.speed!==0)return {allowed:false,reason:'Mass Driver target must be immobile'};
  if(target.isBase===true||target.class==='base'||target.class==='enormous'||target.totalDerelict===true)return {allowed:true};
  return {allowed:false,reason:'A stationary ordinary ship may still evade with manoeuvring jets'};
 }
@@ -80,4 +80,26 @@ export function massDriverDamage(dice){need(Array.isArray(dice)&&dice.length===8
 export function massDriverStructureDamage({track,damage}){
  need(track?.kind==='structure'&&integer(track.capacity,1)&&integer(track.marked)&&track.marked<=track.capacity&&integer(damage),'Expected facing structure track');
  const applied=Math.min(damage,track.capacity-track.marked);return {track:{...track,marked:track.marked+applied},applied,discarded:damage-applied,destroyed:track.marked+applied===track.capacity};
+}
+
+// No public ship may mount the staged weapon. The synthetic test hull's
+// verified geometry is a fixture, never a claim about the Tavor SCS.
+export function massDriverResearchMount(hull,mount){return typeof hull?.id==='string'&&hull.id.startsWith('custom-test:mass-driver-')&&mount?.weaponId==='mass-driver'&&mount.arc?.verified===true;}
+// Compendium PDF p91: only a total derelict lacks local manoeuvring escape.
+// Conservative research interpretation: require physical destruction of every
+// reviewed engine and thruster, not a temporary shutdown, spent thrust or flag.
+// Gravitic/organic and other specialist propulsion remain unreviewed.
+export function massDriverTotalDerelict(target,hull){
+ if(target?.speed!==0||!hull||hull.graviticDrive||hull.shadowEquipment||hull.powerModel==='capacitor'||!['capital','heavy_combat'].includes(hull.class))return false;
+ const trial=target.private_state?.trial,damage=trial?trial.condition?.damage:target.public_state?.damage;
+ if(!damage?.tracks||damage.shipDestroyed||target.withdrawn)return false;
+ const systems=hull.scs?.systems??[],engines=systems.filter(s=>s.kind==='engine'),thrusters=systems.filter(s=>s.kind==='thruster');
+ return engines.length>0&&thrusters.length>0&&[...engines,...thrusters].every(s=>s.verified===true&&integer(s.boxes,1)&&integer(damage.tracks[s.id]?.marked)&&damage.tracks[s.id].marked===s.boxes);
+}
+export function massDriverResearchTarget(shooter,target,hull,isBase=false){
+ const e=massDriverEligibility(shooter,{...target,class:hull?.class,isBase,totalDerelict:massDriverTotalDerelict(target,hull)});if(!e.allowed)return e;
+ if(!hull||['fighter-flight','shuttle','combat-flyer','planet'].includes(target.kind))return {allowed:false,reason:'Mass Driver requires a reviewed ship or base'};
+ if(!['capital','heavy_combat','base','enormous'].includes(hull.class)&&!isBase)return {allowed:false,reason:'No printed Mass Driver fire control for this derelict size'};
+ if(hull.shadowEquipment||hull.powerModel==='capacitor'||target.private_state?.trial?.chameleon||target.private_state?.trial?.advancedSystems?.adaptiveArmour)return {allowed:false,reason:'Mass Driver specialist defences require further research'};
+ return {allowed:true};
 }
