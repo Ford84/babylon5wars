@@ -28,6 +28,10 @@ export const EARTH_ATMOSPHERE_COLOUR=Object.freeze({
  inner:Object.freeze({centreNeutrality:.78,rimNeutrality:.25,centreWhiteGain:1.18,rimWhiteGain:1.02})
 });
 export const EARTH_ATMOSPHERIC_COLOUR_MATERIAL=Object.freeze({...EARTH_ATMOSPHERIC_MATERIAL,atmosphereColour:EARTH_ATMOSPHERE_COLOUR});
+// Stage 4E: use native Blender-derived tangent-space normals rather than
+// screen-space derivatives of the smaller, quantised JPEG height map.
+// Relief is encoded offline; avoid world-radius-dependent normal strength.
+export const EARTH_RELIEF_MATERIAL=Object.freeze({...EARTH_ATMOSPHERIC_COLOUR_MATERIAL,relief:'normal',normalStrength:1});
 export function earthAtmosphereLuminance([r,g,b]){return .2126*r+.7152*g+.0722*b;}
 export function earthAtmosphereTint(rgb,role,viewCos,calibration=EARTH_ATMOSPHERIC_COLOUR_MATERIAL){
  const cfg=calibration.atmosphereColour?.[role];if(!cfg)return rgb.slice();
@@ -76,13 +80,19 @@ function surfaceMaterial(m,original,textures,worldRadius,calibration){
  // with a bounded microsurface factor while keeping rough land rough.
  const gloss=calibration.glossiness.toFixed(16);
  m.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor = 1.0 - (1.0 - roughnessFactor) * '+gloss+';');};
- m.customProgramCacheKey=()=> 'earth-sketchfab-gloss-factor-'+gloss;
- m.bumpMap=textures.bump;
- // Three derivative scale is in scene units; verify this candidate in screenshots.
- m.bumpScale=cfg.bump*worldRadius/10;
+ m.customProgramCacheKey=()=> 'earth-sketchfab-gloss-factor-'+gloss+(calibration.relief==='normal'?'-native-normal':'');
+ if(calibration.relief==='normal'){
+  m.bumpMap=null;m.bumpScale=0;
+  m.normalMap=textures.normal;m.normalMapType=THREE.TangentSpaceNormalMap;
+  m.normalScale?.setScalar(calibration.normalStrength);
+ }else{
+  m.normalMap=null;m.bumpMap=textures.bump;
+  // Retain the captured-parameter approximation as an A/B baseline.
+  m.bumpScale=cfg.bump*worldRadius/10*(calibration.bumpGain??1);
+ }
  if('specularIntensity' in m)m.specularIntensity=cfg.specular;
  if('ior' in m)m.ior=calibration.ior;
- m.normalMap=null;m.emissive?.setRGB(0,0,0);m.emissiveMap=null;
+ m.emissive?.setRGB(0,0,0);m.emissiveMap=null;
  m.transparent=false;m.opacity=1;m.alphaTest=0;m.depthWrite=true;m.depthTest=true;m.side=THREE.FrontSide;m.toneMapped=false;
 }
 // The source opacity UV unit is remapped to TEXCOORD_0 by glTF export:
@@ -154,14 +164,15 @@ function layerMaterial(m,original,role,textures,ownedTextures,calibration,maxAni
  }
 }
 // Operate once on the assembled clone, including both 8K GLB parts.
-export async function prepareEarthMaterials(object,choice,{worldRadius,loader=new THREE.TextureLoader(),calibration=EARTH_ATMOSPHERIC_COLOUR_MATERIAL,maxAnisotropy=1}={}){
+export async function prepareEarthMaterials(object,choice,{worldRadius,loader=new THREE.TextureLoader(),calibration=EARTH_RELIEF_MATERIAL,maxAnisotropy=1}={}){
  if(!(worldRadius>0&&Number.isFinite(worldRadius)))throw Error('Invalid Earth radius');
  const k=earthTextureTier(choice),found=new Set();
  object.traverse(n=>{if(n.isMesh)for(const m of (Array.isArray(n.material)?n.material:[n.material])){const role=earthMaterialRole(m);if(role)found.add(role);}});
  for(const role of ['surface','clouds','outer','inner'])if(!found.has(role))throw Error('Earth material missing: '+role);
  const leases=[],clones=new Map(),textures={},ownedTextures=[];
  try{
-  for(const [kind,file] of [['outer','outer-alpha.png'],['inner','inner-alpha.png'],['bump','bump-'+k+'k.jpg']]){
+  const relief=calibration.relief==='normal'?['normal','normal-'+k+'k.webp']:['bump','bump-'+k+'k.jpg'];
+  for(const [kind,file] of [['outer','outer-alpha.png'],['inner','inner-alpha.png'],relief]){
    const lease=acquireTexture(BASE+file,loader);leases.push(lease);textures[kind]=await lease.ready;
   }
   const replace=original=>{
@@ -192,7 +203,7 @@ export function earthMaterialDiagnostics(object){
    if(uv)for(let i=0;i<uv.count;i++)values.add(Math.round(uv.getY(i)*10000)/10000);
    out[role]={channel:m.alphaMap?.channel??null,uvLevels:values.size,gradient:describe(m.alphaMap),opacity:m.opacity,mask:m.alphaTest};
   }
-  if(role==='surface'){out.surface=describe(m.map);out.bump=describe(m.bumpMap);out.roughness=describe(m.roughnessMap);}
+  if(role==='surface'){out.surface=describe(m.map);out.bump=describe(m.bumpMap);out.normal=describe(m.normalMap);out.reliefMode=m.normalMap?'native-normal':'legacy-bump';out.roughness=describe(m.roughnessMap);}
   if(role==='clouds')out.cloud=describe(m.alphaMap);
  }});
  return out;

@@ -70,6 +70,10 @@ try{
   }
  }
  assert.ok(calibration[2].tactical.mean>calibration[1].tactical.mean,'key and specular lift the corrected tactical view before post-processing');
+ const normalCandidate=calibration.find(x=>x.name==='relief-native-normal');
+ assert.equal(normalCandidate.texture.reliefMode,'native-normal');assert.equal(normalCandidate.texture.bump,null);
+ assert.equal(normalCandidate.texture.normal.width,2048);assert.equal(normalCandidate.texture.normal.height,1024);
+ assert.equal(calibration.filter(x=>x.name.startsWith('relief-bump-')).length,6);
  await writeFile(dir+'/earth-calibration.json',JSON.stringify(calibration,null,2));
  const quality=page.getByRole('combobox',{name:'Asset Verification Tier'}),planet=page.getByRole('combobox',{name:'Planet',exact:true});
  assert.equal(await quality.inputValue(),'high');
@@ -116,12 +120,12 @@ try{
  const surface='/models/terrain/high/earth_surface_8k.glb',atmosphere='/models/terrain/high/earth_atmosphere_8k.glb';
  await page.waitForFunction(({surface,atmosphere})=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainUltraPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===surface&&a.layers?.includes(atmosphere));},{surface,atmosphere},{timeout:120000});
  assert.ok(requests.includes(surface)&&requests.includes(atmosphere));
- for(const name of ['bump-8k.jpg','inner-alpha.png','outer-alpha.png'])assert.ok(requests.includes('/models/terrain/earth-materials/'+name),'Earth requests '+name);
+ for(const name of ['normal-8k.webp','inner-alpha.png','outer-alpha.png'])assert.ok(requests.includes('/models/terrain/earth-materials/'+name),'Earth requests '+name);
  assert.equal((await data()).terrainPlanetFallbacks,'0');assert.equal((await data()).terrainModelsUnavailable,'0');
  assert.equal((await data()).earthFinalRender,'true');
  const [earth8k]=JSON.parse((await data()).earthTextureDiagnostics);
  assert.equal(earth8k.resolution,8);assert.equal(earth8k.cloud.width,8192);assert.equal(earth8k.cloud.height,4096);
- assert.equal(earth8k.surface.width,8192);assert.ok(earth8k.cloud.anisotropy<=Math.max(1,earth8k.maxAnisotropy));
+ assert.equal(earth8k.surface.width,8192);assert.equal(earth8k.reliefMode,'native-normal');assert.equal(earth8k.bump,null);assert.equal(earth8k.normal.width,8192);assert.equal(earth8k.normal.height,4096);assert.ok(earth8k.cloud.anisotropy<=Math.max(1,earth8k.maxAnisotropy));
  results.push({id:'earth-8k-decoded-textures',...earth8k});
  await page.screenshot({path:dir+'/earth-8k.png',timeout:120000});
  const [earthSpin]=JSON.parse((await data()).terrainPlanetAnimations);assert.equal(earthSpin.periodSeconds,3600);assert.ok(Math.abs(earthSpin.sourceDurationSeconds/earthSpin.timeScale-3600)<1e-6);
@@ -134,10 +138,10 @@ try{
    await page.waitForFunction(expected=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===expected);},expected.url,{timeout:120000});
    const state=await data();assert.equal(state.terrainPlanetFallbacks,'0');assert.equal(state.earthFinalRender,String(id==='planet-continental'));assert.equal(state.theiaFinalRender,String(id==='planet-frozen'));assert.ok(requests.includes(expected.url));
    if(id==='planet-continental'){
-    assert.ok(requests.includes('/models/terrain/earth-materials/bump-'+expected.resolution+'k.jpg'),'Earth tier requests its bump texture');
+    assert.ok(requests.includes('/models/terrain/earth-materials/normal-'+expected.resolution+'k.webp'),'Earth tier requests its native normal texture');
     const [d]=JSON.parse(state.earthTextureDiagnostics);assert.equal(d.resolution,expected.resolution);
     assert.equal(d.cloud.width,expected.resolution*1024);assert.equal(d.cloud.height,expected.resolution*512);
-    assert.equal(d.surface.width,expected.resolution*1024);results.push({id:'earth-decoded-textures',...d});
+    assert.equal(d.surface.width,expected.resolution*1024);assert.equal(d.reliefMode,'native-normal');assert.equal(d.bump,null);assert.equal(d.normal.width,expected.resolution*1024);assert.equal(d.normal.height,expected.resolution*512);results.push({id:'earth-decoded-textures',...d});
    }
    await page.screenshot({path:dir+'/'+id+'-'+q+'.png',timeout:120000});
   }
@@ -281,7 +285,9 @@ try{
  }
  await writeFile(dir+'/earth-atmosphere-radiance.json',JSON.stringify(atmospheric,null,2));
  console.log('Earth atmosphere metrics: '+JSON.stringify(atmospheric));
- assert.equal(atmospheric.samples.length,36);
+ assert.equal(atmospheric.samples.length,48);
+ assert.equal(atmospheric.diagnostic.reliefMode,'native-normal');assert.equal(atmospheric.diagnostic.bump,null);
+ assert.equal(atmospheric.diagnostic.normal.width,8192);assert.equal(atmospheric.diagnostic.normal.height,4096);
  assert.equal(atmospheric.diagnostic.cloud.width,8192);
  assert.equal(atmospheric.diagnostic.outer.channel,0);assert.equal(atmospheric.diagnostic.inner.channel,0);
  assert.equal(atmospheric.diagnostic.outer.uvLevels,20);assert.equal(atmospheric.diagnostic.inner.uvLevels,5);
@@ -310,6 +316,10 @@ try{
   assert.ok(limbRGB[2]>limbRGB[0],'limb retains blue atmospheric contribution '+view);
   assert.ok(chroma(limbRGB)>chroma(discRGB),'atmospheric limb is bluer than disc '+view);
   assert.equal(colour.regions.outside.mean,0,'Stage 4C no radiance outside atmosphere '+view);
+  const relief=find('stage4e','surface',view),prior=find('stage4c','surface',view);
+  assert.ok(relief.regions.disc.mean>0,'native relief globe is visible '+view);
+  assert.notDeepEqual(relief.regions.disc,prior.regions.disc,'native normals change actual surface pixels '+view);
+  assert.equal(find('stage4e','all-no-post',view).regions.outside.mean,0,'native relief retains atmosphere bounds '+view);
  }
  assert.equal(await page.evaluate(()=>window.modelCacheStats().entries),0);
  assert.equal(await page.evaluate(()=>window.earthTextureCacheSize()),0);

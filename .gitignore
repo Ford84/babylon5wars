@@ -9,3 +9,7 @@ dist/
 
 ci-browser-results/
 browser-screens/
+
+# Reassembled, checksum-verified build asset
+/public/models/terrain/earth-materials/normal-8k.webp
+/public/models/terrain/earth-materials/normal-8k.webp.tmp-*

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,earthAtmosphereLuminance,earthAtmosphereTint,earthAtmosphericResponse,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
+import {readEarthReliefAsset,earthReliefManifest,verifyEarthReliefBytes} from '../scripts/assemble-earth-relief.mjs';
+import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,EARTH_RELIEF_MATERIAL,earthAtmosphereLuminance,earthAtmosphereTint,earthAtmosphericResponse,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
 import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,earthSunInExportAxes} from '../src/earth-render-profile.js';
 function fixture(split=false){
  const root=new THREE.Group(),surfacePart=new THREE.Group(),atmospherePart=new THREE.Group(),mats={},meshes={};
@@ -28,16 +29,16 @@ for(const k of [1,2,4,8])test('Earth materials and immutable source geometry, '+
   for(const m of [outer,inner,cloud]){assert.equal(m.blending,THREE.CustomBlending);assert.equal(m.blendDst,THREE.OneFactor);assert.equal(m.side,THREE.FrontSide);assert.equal(m.depthWrite,false);}
   near(outer.opacity,C.outer.opacity);near(outer.alphaTest,C.outer.mask);near(inner.color.b,C.inner.rgb[2]*C.inner.albedo);
   near(cloud.alphaMap.offset.x,C.clouds.opacityOffset);near(cloud.color.r,C.clouds.albedo*EARTH_CALIBRATED_MATERIAL.cloudAlbedoGain);assert.equal(cloud.alphaMap.anisotropy,8);assert.equal(mats.clouds.map.anisotropy,1);assert.equal(cloud.alphaMap.source,mats.clouds.map.source);near(mats.clouds.map.offset.x,-.28);
-  near(surface.bumpScale,C.surface.bump);near(surface.ior,1.55);near(surface.specularIntensity,C.surface.specular);assert.equal(surface.roughnessMap,mats.surface.roughnessMap);assert.equal(mats.surface.bumpMap,null);
+  assert.equal(surface.bumpMap,null);assert.equal(surface.bumpScale,0);assert.ok(surface.normalMap);assert.equal(surface.normalMap.colorSpace,THREE.NoColorSpace);assert.equal(surface.normalMap.channel,0);assert.equal(surface.normalMapType,THREE.TangentSpaceNormalMap);near(surface.normalScale.x,1);near(surface.normalScale.y,1);near(surface.ior,1.55);near(surface.specularIntensity,C.surface.specular);assert.equal(surface.roughnessMap,mats.surface.roughnessMap);assert.equal(mats.surface.bumpMap,null);
   for(const role of Object.keys(meshes))assert.equal(byRole[role].geometry,meshes[role].geometry);
-  assert.equal(describeEarthAtmosphere(copy).shells,2);assert.ok(loaded.some(url=>url.endsWith('bump-'+k+'k.jpg')));
+  assert.equal(describeEarthAtmosphere(copy).shells,2);assert.ok(loaded.some(url=>url.endsWith('normal-'+k+'k.webp')));
   const shader={fragmentShader:'#include <roughnessmap_fragment>'};surface.onBeforeCompile(shader);assert.match(shader.fragmentShader,/0\.7500000000000000/);
  }finally{resources.forEach(r=>r.dispose());}assert.equal(earthTextureCacheSize(),0);
 });
 test('shared leases survive disposal of one planet',async()=>{
  let loads=0;const l={async loadAsync(){loads++;return new THREE.Texture();}};
  const a=fixture(),b=fixture();const ra=await prepareEarthMaterials(a.root,2,{worldRadius:4,loader:l});const rb=await prepareEarthMaterials(b.root,2,{worldRadius:7,loader:l});
- try{assert.equal(loads,3);assert.equal(a.meshes.surface.material.bumpMap,b.meshes.surface.material.bumpMap);ra.forEach(r=>r.dispose());assert.equal(earthTextureCacheSize(),3);}finally{ra.forEach(r=>r.dispose());rb.forEach(r=>r.dispose());}assert.equal(earthTextureCacheSize(),0);
+ try{assert.equal(loads,3);assert.ok(a.meshes.surface.material.normalMap);assert.equal(a.meshes.surface.material.normalMap,b.meshes.surface.material.normalMap);assert.deepEqual(a.meshes.surface.material.normalScale.toArray(),b.meshes.surface.material.normalScale.toArray());ra.forEach(r=>r.dispose());assert.equal(earthTextureCacheSize(),3);}finally{ra.forEach(r=>r.dispose());rb.forEach(r=>r.dispose());}assert.equal(earthTextureCacheSize(),0);
 });
 test('failed texture load releases cache and leaves materials unchanged',async()=>{
  const {root,mats,meshes}=fixture();let loads=0;await assert.rejects(prepareEarthMaterials(root,1,{worldRadius:10,loader:{async loadAsync(){if(++loads===2)throw Error('load failed');return new THREE.Texture();}}}),/load failed/);
@@ -105,7 +106,7 @@ test('atmospheric radiance has no night fill, finite grazing response and a smoo
 test('only atmospheric shader changes; source mask, UV0, additive depth and cloud/surface programs retained',async()=>{
  const {root,mats}=fixture(true),a=root.clone(true),b=root.clone(true);
  const ra=await prepareEarthMaterials(a,8,{worldRadius:10,loader,calibration:EARTH_CALIBRATED_MATERIAL});
- const rb=await prepareEarthMaterials(b,8,{worldRadius:10,loader});
+ const rb=await prepareEarthMaterials(b,8,{worldRadius:10,loader,calibration:EARTH_ATMOSPHERIC_COLOUR_MATERIAL});
  function roleMap(o){const out={};o.traverse(n=>{if(n.isMesh)out[n.material.name]=n.material;});return out;}
  try{
   const old=roleMap(a),now=roleMap(b);
@@ -144,7 +145,7 @@ test('Stage 4C disc tint is more neutral at preserved luminance; cyan limb and s
 test('Stage 4C shader uses distinct colour program and retains Stage 4B radiance, source masks and surface/clouds',async()=>{
  const {root}=fixture(true),a=root.clone(true),b=root.clone(true);
  const ra=await prepareEarthMaterials(a,8,{worldRadius:10,loader,calibration:EARTH_ATMOSPHERIC_MATERIAL});
- const rb=await prepareEarthMaterials(b,8,{worldRadius:10,loader});
+ const rb=await prepareEarthMaterials(b,8,{worldRadius:10,loader,calibration:EARTH_ATMOSPHERIC_COLOUR_MATERIAL});
  const roles=o=>{const result={};o.traverse(n=>{if(n.isMesh)result[n.material.name]=n.material;});return result;};
  const shaderFor=m=>{const shader={fragmentShader:'#include <alphatest_fragment>\n#include <opaque_fragment>'};m.onBeforeCompile(shader);return shader.fragmentShader;};
  try{
@@ -162,6 +163,39 @@ test('Stage 4C shader uses distinct colour program and retains Stage 4B radiance
    assert.ok(shader.includes('earthNeutrality = mix('+cfg.centreNeutrality.toFixed(6)+','+cfg.rimNeutrality.toFixed(6)));
    assert.ok(shader.includes('earthWhiteGain = mix('+cfg.centreWhiteGain.toFixed(6)+','+cfg.rimWhiteGain.toFixed(6)));
    assert.match(shader,/outgoingLight = earthAtmosphereTint \* earthScattering/);
+  }
+ }finally{ra.forEach(x=>x.dispose());rb.forEach(x=>x.dispose());}
+ assert.equal(earthTextureCacheSize(),0);
+});
+
+test('all native Blender normal-map tiers and split 8K bytes match the source-derived manifest',()=>{
+ assert.deepEqual(earthReliefManifest.sourceSize,[10800,5400]);
+ assert.equal(earthReliefManifest.sourceSHA256,'87d3e0080f3eb62f6064f5b411a726fc3bd59b7abc8e9eb71560e881cbaafc1d');
+ for(const k of [1,2,4,8]){
+  const name='normal-'+k+'k.webp',entry=earthReliefManifest.textures[name],bytes=readEarthReliefAsset(name);
+  assert.deepEqual(entry.size,[1024*k,512*k]);assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  assert.equal(bytes.length,entry.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.sha256);
+  assert.ok(entry.cappedFraction<.001);
+ }
+ assert.equal(earthReliefManifest.textures['normal-8k.webp'].parts.length,4);
+ assert.throws(()=>verifyEarthReliefBytes(Buffer.alloc(1),earthReliefManifest.textures['normal-8k.webp'],'broken'),/checksum mismatch/);
+});
+test('Stage 4E changes only relief: source maps, colour, gloss, lighting response and shell/cloud programs remain intact',async()=>{
+ const a=fixture(true),b=fixture(true);
+ const ra=await prepareEarthMaterials(a.root,8,{worldRadius:10,loader,calibration:EARTH_ATMOSPHERIC_COLOUR_MATERIAL});
+ const rb=await prepareEarthMaterials(b.root,8,{worldRadius:1000,loader});
+ try{
+  const prior=a.meshes.surface.material,next=b.meshes.surface.material;
+  assert.ok(prior.bumpMap);near(prior.bumpScale,C.surface.bump);assert.equal(prior.normalMap,null);
+  assert.equal(next.bumpMap,null);assert.ok(next.normalMap);near(next.normalScale.x,1);near(next.normalScale.y,1);
+  assert.equal(next.map,b.mats.surface.map);assert.equal(next.roughnessMap,b.mats.surface.roughnessMap);
+  assert.equal(next.ior,prior.ior);assert.equal(next.specularIntensity,prior.specularIntensity);
+  assert.notEqual(next.customProgramCacheKey(),prior.customProgramCacheKey());
+  assert.equal(EARTH_RELIEF_MATERIAL.atmosphereColour,EARTH_ATMOSPHERIC_COLOUR_MATERIAL.atmosphereColour);
+  for(const role of ['outer','inner','clouds']){
+   const old=a.meshes[role].material,now=b.meshes[role].material;
+   assert.equal(now.customProgramCacheKey(),old.customProgramCacheKey());
+   assert.ok(now.color.equals(old.color));assert.equal(now.opacity,old.opacity);assert.equal(now.alphaTest,old.alphaTest);
   }
  }finally{ra.forEach(x=>x.dispose());rb.forEach(x=>x.dispose());}
  assert.equal(earthTextureCacheSize(),0);
