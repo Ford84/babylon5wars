@@ -1,3 +1,4 @@
+import {revealBattleMineEW} from './battle-minefield.mjs';
 import {revealFighterAdaptiveEW} from './fighter-advanced-defences.mjs';
 import {announceCSSAdaptiveEW,publicCSSAdaptiveArmour} from './chameleon-defences.mjs';
 import {chooseCommandSystem,hasBackupCommand} from './command-systems.mjs';
@@ -10,6 +11,7 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 export function finishEWPhase(s,die,{attackShips,next,beginJump}){
  for(const ship of s.ships){const t=trial(ship),hull=hullProfile(t.libraryId);if(hasBackupCommand(hull)&&t.ewAllocation?.turn===s.turn){ship.private_state.trial=projectTrial(chooseCommandSystem(hull,t,t.ewAllocation.commandSystemId),s.turn);}}
  const pings=resolveDarkMatterPings(s);
+ revealBattleMineEW(s);
  record(s,'ew_allocations_revealed',{allocations:s.ships.map(x=>({shipId:x.id,ownerId:x.owner_id,shipLabel:x.label,...trial(x).ewAllocation,...(inDarkMatter(s,x)?{visibleTo:[x.owner_id]}:{})}))});
  for(const allocation of revealFighterAdaptiveEW(s))record(s,'fighter_adaptive_armour_allocated',allocation);
  for(const ping of pings)record(s,'dark_matter_ping_resolved',ping);

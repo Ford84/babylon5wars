@@ -1,3 +1,6 @@
+import {fighterFlightStatus} from './centauri-combat-data.mjs';
+import {triggerBattleMineEntry,chooseMineDamage} from './battle-mine-attacks.mjs';
+import {observeBattleMineMovement} from './battle-minefield.mjs';
 import {handleCombat} from './battle-command-combat.mjs';
 import {scenarioAutonomousOwners} from './shadow-autonomous-scenario.mjs';
 import {resolveMeteorInterception,startMeteorExposure,meteorTerrainEntries} from './terrain-meteor-strikes.mjs';
@@ -47,6 +50,8 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.status!=='active')fail('This battle has finished');
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
+ if(s.minePending){chooseMineDamage(s,playerId,command,die);if(!s.minePending){checkVictory(s);settleAutomaticActions(s,die);}return s;}
+ if(command.type==='mine-choice')fail('No mine damage decision pending');
  if(s.meteorPending){
   const pending=s.meteorPending,{ship,complete}=resolveMeteorInterception(s,playerId,command,die);
   if(complete){
@@ -98,7 +103,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   const mover=currentMover(s);
   if(mover.owner_id!==playerId)fail('Wait for your unit');
   if(command.type==='move'){
-  const unit=currentMover(s),previous=structuredClone(unit),before={q:unit.q,r:unit.r},profile=terrainUnitProfile(unit),nebula=s.scenario?.terrainType==='nebula'&&!environmentalResistance(profile);Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action,{nebula}):moveShuttle(unit,command.action,{nebula}));noteDarkMatterMovement(s,unit,before,{q:unit.q,r:unit.r});noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);
+  const unit=currentMover(s),previous=structuredClone(unit),before={q:unit.q,r:unit.r},profile=terrainUnitProfile(unit),nebula=s.scenario?.terrainType==='nebula'&&!environmentalResistance(profile);Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action,{nebula}):moveShuttle(unit,command.action,{nebula}));noteDarkMatterMovement(s,unit,before,{q:unit.q,r:unit.r});noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);if(unit.q!==before.q||unit.r!==before.r)observeBattleMineMovement(s,unit,[{q:unit.q,r:unit.r}]);if(!triggerBattleMineEntry(s,unit,before,die))return s;if(s.minefield?.combatResearch&&(unit.status!=='deployed'||unit.kind==='fighter-flight'&&fighterFlightStatus(unit).activeCount===0)){s.unitLocks[unit.id]=true;checkVictory(s);settleAutomaticActions(s,die);return s;}
   if(unit.q!==before.q||unit.r!==before.r){resolveWaveformPath(s,unit,before,[{q:unit.q,r:unit.r}],die);resolveWhirlpoolMovement(s,unit,before,die);}
   if(unit.q!==before.q||unit.r!==before.r){const direction=movementHeading(unit),offset=((direction-unit.facing)%6+6)%6,incoming=offset===0?'forward':offset===3?'aft':offset===1||offset===2?'port':'starboard';for(const entry of meteorTerrainEntries(s.scenario?.terrainHazards??[],[{q:unit.q,r:unit.r}])){const hazard=s.scenario.terrainHazards.find(h=>h.id===entry.hazardId),speed=Math.abs(unit.speed);
    if(entry.hazardType==='atmosphere'){

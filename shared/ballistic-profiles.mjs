@@ -1,3 +1,4 @@
+import {CENTAURI_MINE_CARDS} from './minefield-scenario.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {weaponBehaviourRoute} from './weapon-behaviours.mjs';
 import {ballisticProfile as CLASS_LH_MISSILE_RACK} from './weapons/class-lh-missile-rack.mjs';
@@ -29,7 +30,9 @@ function checkedProfiles(profiles,domain){
 }
 export const shipBallisticProfile=checkedProfiles(ships,'ship');
 export const fighterBallisticProfile=checkedProfiles(fighterAmmo,'fighter');
+export function isExplosiveMineSalvo(salvo){return typeof salvo?.mineCardId==='string'&&Object.hasOwn(CENTAURI_MINE_CARDS,salvo.mineCardId)&&['proximity','captor'].includes(CENTAURI_MINE_CARDS[salvo.mineCardId].kind)&&salvo.weaponId==='mine-'+salvo.mineCardId;}
 export function ballisticSalvoProfile(salvo){
+ if(isExplosiveMineSalvo(salvo)){const m=CENTAURI_MINE_CARDS[salvo.mineCardId];return {id:salvo.weaponId,name:m.name+' Mine',capacity:1,maximumTravelRange:Number.MAX_SAFE_INTEGER,saturationStep:4,fixedDamage:m.damage,fireControl:[0,0,0],missileAttackBonus:m.accuracy??0,technologyOrigin:'younger-race'};}
  const fighter=fighterBallisticProfile(salvo.weaponId);
  const p=fighter?{...fighter,capacity:1,maximumLaunchRange:fighter.range,maximumTravelRange:fighter.maximumTravelRange??fighter.range,saturationStep:4}:shipBallisticProfile(salvo.weaponId??BALLISTIC_TORPEDO.id);
  if(!p)throw new RangeError('Unknown ballistic weapon '+salvo.weaponId);
