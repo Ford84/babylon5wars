@@ -7,7 +7,7 @@ export function jumpPlacementAllowed({bounds,ship,range,point,points=[],hazards=
  return !hazards.some(h=>(['planet','moon','asteroid','black-hole','jump-gate'].includes(h.type??h.kind)&&h.hexes?.some(p=>same(p,point)))||(h.type==='gravity'&&h.physicalSource===true&&same(h.source,point)));
 }
 export function recordJumpApproach(s,unit,from){
- if(!same(unit,from)){s.lastHexEntry??={};s.lastHexEntry[unit.id]={q:from.q,r:from.r};}
+ if(!same(unit,from)){s.lastHexEntry??={};s.lastHexEntry[unit.id]={q:from.q,r:from.r};s.lastJumpEntry??={};s.lastJumpEntry[unit.id]={from:{q:from.q,r:from.r},to:{q:unit.q,r:unit.r}};}
 }
 
 export function jumpPlacementCells(options){
@@ -16,3 +16,6 @@ export function jumpPlacementCells(options){
   for(let r=ship.r-range;r<=ship.r+range;r++)if(jumpPlacementAllowed({...options,point:{q,r}}))cells.push({q,r});
  return cells;
 }
+
+// Old saves have only lastHexEntry; retain that evidence, never infer from facing.
+export function jumpApproach(s,unit){const entry=s.lastJumpEntry?.[unit.id];return entry?(same(entry.to,unit)?entry.from:null):s.lastHexEntry?.[unit.id]??null;}

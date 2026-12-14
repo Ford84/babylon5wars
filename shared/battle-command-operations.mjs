@@ -29,7 +29,7 @@ export function handleOperations(s,playerId,command,die,{ship,t,e,lock},context)
  }else if(command.type==='hangar'&&s.phase==='hangar'&&s.operations){
   const start=s.journal.length;if(hasFighterBombCarrier(hullProfile(t.libraryId)))applyShadowFighterRecovery(s,ship,command,die);else{if(command.shadowRecover!==undefined)fail('Not a Fighter Bomb carrier');applyHangar(s,ship,command);}launchSurfaceCraft(s,playerId,command.terrainLaunchIds??[]);revealForObservedHangar(s,ship,s.journal.slice(start),hullProfile);lock();if(members(s).every(p=>s.locks[p]))completeTurn(s);
  }else if(command.type==='enter-jump'&&s.phase==='movement'&&s.operations){
-  const unit=currentMover(s);if(unit?.private_state?.trial&&(isOrbitalSatellite(hullProfile(unit.private_state.trial.libraryId))||isStarbase(baseHull(unit.private_state.trial.libraryId))))fail('Stationary installation cannot enter a jump point independently');enterJump(s,unit,command.pointId);s.unitLocks[unit.id]=true;checkVictory(s);
+  const unit=currentMover(s);if(!unit||unit.owner_id!==playerId||command.shipId&&command.shipId!==unit.id)fail('Wait for your unit’s movement');if(unit?.private_state?.trial&&(isOrbitalSatellite(hullProfile(unit.private_state.trial.libraryId))||isStarbase(baseHull(unit.private_state.trial.libraryId))))fail('Stationary installation cannot enter a jump point independently');enterJump(s,unit,command.pointId);s.unitLocks[unit.id]=true;checkVictory(s);
  }else return false;
  return true;
 }

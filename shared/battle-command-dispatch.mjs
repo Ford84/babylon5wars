@@ -30,7 +30,7 @@ import {applyCarrierEscape} from './carrier-escape.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 
 import {hullProfile} from './vorchar.mjs';
-import {activeSmallCraft,moveFighter,currentMover,noteEntry,enterJump,moveShuttle} from './vorchan-operations.mjs';
+import {activeSmallCraft,moveFighter,currentMover,noteEntry,entryOptions,enterJump,moveShuttle} from './vorchan-operations.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 import {movementHeading} from './movement-rules.mjs';
 import {unitInitiative,rollSluggishInitiative} from './initiative-sequence.mjs';
@@ -75,7 +75,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.carrierEscape){if(command.type!=='carrier-escape')fail('Resolve carrier escape first');const o=s.carrierEscape;applyCarrierEscape(s,o,playerId,command.selected);s.ships.find(x=>x.id===o.carrierId).escapeResolved=true;s.carrierEscape=null;record(s,'carrier_escape_resolved',{shipId:o.carrierId,selected:command.selected});checkVictory(s);if(!s.carrierEscape)settleAutomaticActions(s,die);return s;}
  if(s.collisionPending){if(advanceEnormousCollision(s,playerId,command,die)){checkVictory(s);if(s.status==='active'&&!s.carrierEscape)startFighterDeclarations(s);}settleAutomaticActions(s,die);return s;}
  if(s.energyMinePending){advanceEnergyMineAttack(s,playerId,command,die,attackShips(s));if(!s.energyMinePending)combat(s,die);settleAutomaticActions(s,die);return s;}
- if(s.pulsarPending){advancePulsarAttack(s,playerId,command,die);if(!s.pulsarPending){const resume=s.pulsarResume;s.pulsarResume=null;const unit=[...(s.fighterFlights??[]),...(s.shuttles??[])].find(x=>x.id===resume?.unitId);if(unit?.status==='deployed'){if(resume.pointId)enterJump(s,unit,resume.pointId);if(resume.done)s.unitLocks[unit.id]=true;const bounds=MAP_PRESETS[s.mapPreset];if(!boardContains(bounds,unit))unit.status='escaped';}checkVictory(s);}settleAutomaticActions(s,die);return s;}
+ if(s.pulsarPending){advancePulsarAttack(s,playerId,command,die);if(!s.pulsarPending){const resume=s.pulsarResume;s.pulsarResume=null;const unit=[...(s.fighterFlights??[]),...(s.shuttles??[])].find(x=>x.id===resume?.unitId);if(unit?.status==='deployed'){if(resume.pointId&&entryOptions(s,unit).some(p=>p.id===resume.pointId))enterJump(s,unit,resume.pointId);if(resume.done)s.unitLocks[unit.id]=true;const bounds=MAP_PRESETS[s.mapPreset];if(!boardContains(bounds,unit))unit.status='escaped';}checkVictory(s);}settleAutomaticActions(s,die);return s;}
  const phaseHandler=phaseRule(s.phase)?.command;
  if(phaseHandler)return phaseHandler(s,playerId,command,die,context);
  const available=s.ships.filter(x=>x.owner_id===playerId&&(s.phase==='critical_resolution'||live(x,s.turn)));
@@ -101,9 +101,12 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.operations&&s.phase==='movement'&&(s.grapplePending||sourceGrapple(s,currentMover(s)?.id))){commitGrappleTransfer(s,playerId,command,die,currentMover(s));settleAutomaticActions(s,die);return s;}
  if(s.operations&&s.phase==='movement'&&['shuttle','fighter-flight'].includes(currentMover(s)?.kind)){
   const mover=currentMover(s);
-  if(mover.owner_id!==playerId)fail('Wait for your unit');
+  if(mover.owner_id!==playerId||command.unitId&&command.unitId!==mover.id)fail('Wait for your unit');
   if(command.type==='move'){
-  const unit=currentMover(s),previous=structuredClone(unit),before={q:unit.q,r:unit.r},profile=terrainUnitProfile(unit),nebula=s.scenario?.terrainType==='nebula'&&!environmentalResistance(profile);Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action,{nebula}):moveShuttle(unit,command.action,{nebula}));noteDarkMatterMovement(s,unit,before,{q:unit.q,r:unit.r});noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);if(unit.q!==before.q||unit.r!==before.r)observeBattleMineMovement(s,unit,[{q:unit.q,r:unit.r}]);if(!triggerBattleMineEntry(s,unit,before,die))return s;if(s.minefield?.combatResearch&&(unit.status!=='deployed'||unit.kind==='fighter-flight'&&fighterFlightStatus(unit).activeCount===0)){s.unitLocks[unit.id]=true;checkVictory(s);settleAutomaticActions(s,die);return s;}
+  const count=command.action?.type==='advance'?command.action.hexes??1:1;
+  if(!command.action||!int(count,1)||command.action.type==='advance'&&count>mover.movement.remaining)fail('Invalid small craft movement segment');
+  for(let step=0;step<count;step++){
+  const unit=mover,previous=structuredClone(unit),before={q:unit.q,r:unit.r},profile=terrainUnitProfile(unit),nebula=s.scenario?.terrainType==='nebula'&&!environmentalResistance(profile);Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action,{nebula}):moveShuttle(unit,command.action,{nebula}));noteDarkMatterMovement(s,unit,before,{q:unit.q,r:unit.r});noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);if(unit.q!==before.q||unit.r!==before.r)observeBattleMineMovement(s,unit,[{q:unit.q,r:unit.r}]);if(!triggerBattleMineEntry(s,unit,before,die))return s;if(s.minefield?.combatResearch&&(unit.status!=='deployed'||unit.kind==='fighter-flight'&&fighterFlightStatus(unit).activeCount===0)){s.unitLocks[unit.id]=true;checkVictory(s);settleAutomaticActions(s,die);return s;}
   if(unit.q!==before.q||unit.r!==before.r){resolveWaveformPath(s,unit,before,[{q:unit.q,r:unit.r}],die);resolveWhirlpoolMovement(s,unit,before,die);}
   if(unit.q!==before.q||unit.r!==before.r){const direction=movementHeading(unit),offset=((direction-unit.facing)%6+6)%6,incoming=offset===0?'forward':offset===3?'aft':offset===1||offset===2?'port':'starboard';for(const entry of meteorTerrainEntries(s.scenario?.terrainHazards??[],[{q:unit.q,r:unit.r}])){const hazard=s.scenario.terrainHazards.find(h=>h.id===entry.hazardId),speed=Math.abs(unit.speed);
    if(entry.hazardType==='atmosphere'){
@@ -121,17 +124,21 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   refreshBattleChameleons(s,effectiveCondition);
   if(unit.q!==before.q||unit.r!==before.r)for(const other of [...s.ships,...activeSmallCraft(s)].filter(x=>x.id!==unit.id&&x.q===unit.q&&x.r===unit.r)){s.approaches[unit.id]={...s.approaches[unit.id],[other.id]:{shooter:before,target:{q:other.q,r:other.r}}};s.approaches[other.id]={...s.approaches[other.id],[unit.id]:{shooter:{q:other.q,r:other.r},target:before}};}
   record(s,unit.kind==='fighter-flight'?'fighter_moved':'shuttle_moved',{shipId:unit.id,q:unit.q,r:unit.r,facing:unit.facing,speed:unit.speed,thrustSpent:unit.movement.spent});
-  if((unit.q!==before.q||unit.r!==before.r)&&queuePulsarAttack(s,unit)){s.pulsarResume={unitId:unit.id,pointId:command.enterPointId??null,done:false};return s;}
-  if(command.enterPointId)enterJump(s,unit,command.enterPointId);
+  const eligible=entryOptions(s,unit),requested=eligible.some(p=>p.id===command.enterPointId)?command.enterPointId:null;
+  if((unit.q!==before.q||unit.r!==before.r)&&queuePulsarAttack(s,unit)){s.pulsarResume={unitId:unit.id,pointId:requested,done:false};return s;}
+  if(requested){enterJump(s,unit,requested);checkVictory(s);break;}
   const bounds=MAP_PRESETS[s.mapPreset];if(!boardContains(bounds,unit))unit.status='escaped';
-
+  if(unit.status!=='deployed'||unit.kind==='fighter-flight'&&fighterFlightStatus(unit).activeCount===0||unit.movement.remaining===0)break;
+  if(!command.enterPointId&&(unit.q!==before.q||unit.r!==before.r)&&eligible.length){record(s,'movement_paused_for_jump',{shipId:unit.id,q:unit.q,r:unit.r,remaining:unit.movement.remaining});break;}
+  }
+  if(command.enterPointId&&mover.status==='deployed'&&(mover.kind!=='fighter-flight'||fighterFlightStatus(mover).activeCount>0))fail('Selected jump point was not crossed through its entry side');
   }else if(command.type==='fighter-rejoin'&&mover.kind==='fighter-flight'){
    rejoinDuringMovement(s,mover,command.targetId,record);
   }else if(command.type==='movement-done'){
    if(mover.movement.remaining!==0)fail('Complete the unit’s remaining movement');
    if(queuePulsarAttack(s,mover)){s.pulsarResume={unitId:mover.id,done:true};return s;}
    s.unitLocks[mover.id]=true;
-  }else if(command.type==='enter-jump'){if(queuePulsarAttack(s,mover)){s.pulsarResume={unitId:mover.id,pointId:command.pointId,done:true};return s;}enterJump(s,mover,command.pointId);s.unitLocks[mover.id]=true;checkVictory(s);}
+  }else if(command.type==='enter-jump'){if(!entryOptions(s,mover).some(p=>p.id===command.pointId))fail('Enter an active jump point through its marked entry side');if(queuePulsarAttack(s,mover)){s.pulsarResume={unitId:mover.id,pointId:command.pointId,done:true};return s;}enterJump(s,mover,command.pointId);s.unitLocks[mover.id]=true;checkVictory(s);}
   else fail('Choose a small craft movement action');
   settleAutomaticActions(s,die);return s;
  }

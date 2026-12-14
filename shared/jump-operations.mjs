@@ -15,10 +15,13 @@ import {hexDistance} from './phases.mjs';
 import {advanceHex} from './movement-rules.mjs';
 import {DEFAULT_MAP_ENVIRONMENT} from './map-environment.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
+import {fighterFlightStatus} from './centauri-combat-data.mjs';
+import {isStarbase} from './starbase-rules.mjs';
+import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {chameleonDisguised} from './chameleon-sensors.mjs';
 import {observeCSSJump} from './battle-chameleon.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
-import {jumpPlacementAllowed,recordJumpApproach} from './jump-point-placement.mjs';
+import {jumpPlacementAllowed,recordJumpApproach,jumpApproach} from './jump-point-placement.mjs';
 
 import {failBattle as fail,recordBattleEvent as log} from './battle-state-access.mjs';
 export const jumpDestination=environment=>environment==='hyperspace'?'normal-space':'hyperspace';
@@ -62,12 +65,14 @@ export function openJumpPoint(s,ship,{q,r,facing},die){
 }
 export function checkPointRange(s,ship){for(const p of s.jumpPoints||[])if(p.shipId===ship.id&&p.status!=='closed'&&hexDistance(ship,p)>jumpPointRange(hullProfile(ship.private_state.trial.libraryId)))p.forcedClose=true;}
 export function noteEntry(s,unit,from){recordJumpApproach(s,unit,from);}
-export function entryOptions(s,unit){if(isShadowFighter(unit))return [];if(phaseRestrictions(unit.private_state?.trial?.condition?.damage,s.turn).mode||unit.private_state?.trial?.condition?.damage?.shadowRescue)return [];if(attachedPod(unit))return [];if(sourceGrapple(s,unit.id))return [];if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))return [];return (s.jumpPoints||[]).filter(p=>p.status==='open'&&p.activeTurn<=s.turn&&(!p.sourceEnvironment||p.sourceEnvironment===(s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT))&&p.q===unit.q&&p.r===unit.r&&(()=>{const from=s.lastHexEntry?.[unit.id],edge=advanceHex(p,p.facing);return from&&from.q===edge.q&&from.r===edge.r;})());}
+export function entryOptions(s,unit){if(!unit||unit.withdrawn||unit.escaped||unit.terrainLanded||unit.private_state?.trial?.condition?.damage?.shipDestroyed)return [];if(['shuttle','fighter-flight'].includes(unit.kind)){if(unit.status!=='deployed'||unit.kind==='fighter-flight'&&fighterFlightStatus(unit).activeCount===0)return [];}else if(unit.private_state?.trial){const hull=hullProfile(unit.private_state.trial.libraryId);if(hull&&(isStarbase(hull)||isOrbitalSatellite(hull)))return [];}if(isShadowFighter(unit))return [];if(phaseRestrictions(unit.private_state?.trial?.condition?.damage,s.turn).mode||unit.private_state?.trial?.condition?.damage?.shadowRescue)return [];if(attachedPod(unit))return [];if(sourceGrapple(s,unit.id))return [];if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))return [];return (s.jumpPoints||[]).filter(p=>p.status==='open'&&p.activeTurn<=s.turn&&(!p.sourceEnvironment||p.sourceEnvironment===(s.mapEnvironment??DEFAULT_MAP_ENVIRONMENT))&&p.q===unit.q&&p.r===unit.r&&(()=>{const from=jumpApproach(s,unit),edge=advanceHex(p,p.facing);return from&&from.q===edge.q&&from.r===edge.r;})());}
 export function enterJump(s,unit,id){
+ if(!unit)fail('No active unit to enter a jump point');
  if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))fail('Release tractor before jump entry');
  const p=entryOptions(s,unit).find(p=>p.id===id);if(!p)fail('Enter an active jump point through its marked entry side');
  const pending=recordVortexTransit(s,unit,p);
  if(unit.kind==='shuttle'||unit.kind==='fighter-flight')unit.status='escaped';else{unit.withdrawn=true;unit.escaped=!pending;}
+ s.unitLocks??={};s.unitLocks[unit.id]=true;
  unit.escapedTo=p.destinationEnvironment??jumpDestination(s.mapEnvironment);if(targetGrapples(s,unit.id).length)leaveWithGrapples(s,unit);
  if(unit.movement)unit.movement.remaining=0;
  if(unit.private_state?.trial.movement)unit.private_state.trial.movement.state.remaining=0;
