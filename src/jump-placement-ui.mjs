@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {jumpPointRange} from '../shared/vorlon-power.mjs';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
@@ -14,6 +14,8 @@ export function visibleJumpCells(detail,ship){
 }
 export function useJumpPlacement(detail,userId,busy,gameId){
  const [state,setState]=useState({});
+ const phaseScope=gameId+':'+detail?.game?.turn+':'+detail?.game?.phase_id;
+ useEffect(()=>{if(detail?.game?.phase_id!=='jump_formation')setState(old=>Object.keys(old).length?{}:old);},[phaseScope]);
  if(!detail||detail.game.status!=='active'||detail.game.phase_id!=='jump_formation'||!detail.needsAction||detail.dimensionalTrial||detail.dimensionalBattle||detail.cssPreview||detail.canContinueAI||detail.diceRequest||detail.privatePhase)return null;
  const scope=gameId+':'+detail.game.turn,own=detail.ships.filter(x=>x.owner_id===userId&&!x.withdrawn&&!x.public_state?.condition?.shipDestroyed&&!detail.unitPhaseLocks?.[x.id]);
  const ship=own.find(x=>state.scope===scope&&x.id===state.shipId)??own[0];

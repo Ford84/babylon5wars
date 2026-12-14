@@ -8,10 +8,10 @@ import '../../src/style.css';
 const point={id:'jump-a',shipId:'a',kind:'jump-point',label:'Gold Vortex',q:4,r:4,facing:0,status:'forming'};
 function PlacementFixture(){
  const [mode,setMode]=useState('2d'),[selected,setSelected]=useState('ship'),[locked,setLocked]=useState(false),[sent,setSent]=useState(null);
- const ship={id:'ship',owner_id:'player',label:'Test Ship',q:10,r:15,facing:0,public_state:{condition:{shipDestroyed:false}}};
+ const ship={id:'ship',owner_id:'player',label:'Test Ship',q:10,r:15,facing:0,public_state:{libraryId:'centauri-vorchar-v2-2e-sf',condition:{shipDestroyed:false}}};
  const detail={game:{status:'active',phase_id:'jump_formation',turn:3,map_preset:'standard',map_environment:'normal-space'},needsAction:!locked,ships:[ship],jumpStatus:{ship:{ready:true,risk:0,reasons:[]}},jumpPoints:[],scenario:{terrainHazards:[]}};
  const control=useJumpPlacement(detail,'player',false,'placement'),Map=mode==='3d'?Map3D:Map2D;
- return <><button id="switch-map" onClick={()=>setMode(m=>m==='3d'?'2d':'3d')}>Switch Map</button><button id="lock" onClick={()=>setLocked(true)}>Lock</button><Map ships={[]} selected={selected} setSelected={setSelected} jumpPicker={control?.picker} preset="standard" onPerformanceSample={()=>{}}/><JumpFormation detail={detail} ship={ship} jumpPicker={control?.picker} send={setSent} busy={locked}/><output id="sent">{JSON.stringify(sent)}</output></>;
+ return <><button id="switch-map" onClick={()=>setMode(m=>m==='3d'?'2d':'3d')}>Switch Map</button><button id="lock" onClick={()=>setLocked(true)}>Lock</button><Map ships={[]} selected={selected} setSelected={setSelected} jumpPicker={control?.picker} preset="standard" onPerformanceSample={()=>{}}/>{!locked&&<JumpFormation detail={detail} ship={ship} jumpPicker={control?.picker} send={setSent} busy={locked}/>}<output id="sent">{JSON.stringify(sent)}</output></>;
 }
 function Fixture(){const [placement,setPlacement]=useState(false),[points,setPoints]=useState([point]),[visible,setVisible]=useState(true),[selected,setSelected]=useState(point.id);
  if(placement)return <PlacementFixture/>;

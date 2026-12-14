@@ -13,3 +13,5 @@ Do not merge or deploy until mandatory integration and consolidated checks pass.
 Stage 1 source: original Compendium PDF p141, ordinary range and fixed access side; existing advanced range preserved. No movement or closure timing changes in this commit. Selected map plane is presentation only. User excludes fixed jump gates. Tests: jump-power and jump-point browser fixture.
 
 Stage 1 verification coverage: full legal range, boundary clipping, physical object exclusion, all six world-plane handle picks, disabled input, and the existing tactical browser fixture now tests 2D/3D selection continuity, actual projected 3D clicks and final command payload. These are committed tests, not yet verified results.
+
+The 2D and 3D selected access-side markers point into the selected vortex hex. Placement state clears outside formation; a new acting ship receives a fresh selection.
