@@ -36,15 +36,22 @@ export const EARTH_RELIEF_MATERIAL=Object.freeze({...EARTH_ATMOSPHERIC_COLOUR_MA
 // or shader recompilation is required for material values.
 export const EARTH_4F_MATERIAL=Object.freeze({...EARTH_RELIEF_MATERIAL,live4F:true});
 const liveEarthMaterials=new WeakMap();
+function earthSampler(t,settings,maxAnisotropy){
+ const mode=settings.textureFilter??2,a=mode===2?Math.max(1,Math.min(settings.anisotropy,maxAnisotropy)):1;
+ const filter=mode===0?THREE.LinearMipmapNearestFilter:THREE.LinearMipmapLinearFilter;
+ if(t.anisotropy!==a||t.minFilter!==filter||t.magFilter!==THREE.LinearFilter){t.anisotropy=a;t.minFilter=filter;t.magFilter=THREE.LinearFilter;t.needsUpdate=true;}
+}
 export function applyEarth4FMaterials(object,settings,maxAnisotropy=1){
  const seen=new Set();
  object.traverse(n=>{if(!n.isMesh)return;for(const m of (Array.isArray(n.material)?n.material:[n.material])){
   const live=liveEarthMaterials.get(m);if(!live||seen.has(m))continue;seen.add(m);
   if(live.role==='surface'){
-   live.gloss.value=settings.glossiness;m.normalScale.setScalar(settings.normalStrength);
+   live.gloss.value=settings.glossiness;live.mipBias.value=settings.surfaceMipBias??0;m.normalScale.setScalar(settings.normalStrength);
    if('ior' in m)m.ior=settings.ior;if('specularIntensity' in m)m.specularIntensity=settings.specular;
-   for(const t of [m.map,m.roughnessMap,m.normalMap])if(t){const a=Math.max(1,Math.min(settings.anisotropy,maxAnisotropy));if(t.anisotropy!==a){t.anisotropy=a;t.needsUpdate=true;}}
+   for(const t of [m.map,m.roughnessMap,m.normalMap])if(t)earthSampler(t,settings,maxAnisotropy);
   }else if(live.role==='clouds'){
+   live.mipBias.value=settings.cloudMipBias??0;live.contrast.value=settings.cloudContrast??1;
+   if(settings.textureFilter!==undefined&&m.alphaMap)earthSampler(m.alphaMap,settings,maxAnisotropy);
    const a=Math.min(1,EARTH_MATERIAL_CAPTURE.clouds.albedo*settings.cloudGain);m.color.setRGB(a,a,a,THREE.LinearSRGBColorSpace);
   }else{
    const cfg=EARTH_MATERIAL_CAPTURE[live.role];m.opacity=cfg.opacity*(live.role==='outer'?settings.outerOpacity:settings.innerOpacity);live.haze.value=settings.discHaze;
@@ -102,9 +109,9 @@ function surfaceMaterial(m,original,textures,worldRadius,calibration,ownedTextur
  m.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor = 1.0 - (1.0 - roughnessFactor) * '+gloss+';');};
  m.customProgramCacheKey=()=> 'earth-sketchfab-gloss-factor-'+gloss+(calibration.relief==='normal'?'-native-normal':'');
  if(calibration.live4F){
-  const uniform={value:calibration.glossiness};liveEarthMaterials.set(m,{role:'surface',gloss:uniform});
-  m.onBeforeCompile=shader=>{shader.uniforms.earthGloss=uniform;shader.fragmentShader='uniform float earthGloss;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor = 1.0 - (1.0 - roughnessFactor) * earthGloss;');};
-  m.customProgramCacheKey=()=> 'earth-4f-gloss-live';
+  const uniform={value:calibration.glossiness},mipBias={value:0};liveEarthMaterials.set(m,{role:'surface',gloss:uniform,mipBias});
+  m.onBeforeCompile=shader=>{shader.uniforms.earthGloss=uniform;shader.uniforms.earthSurfaceMipBias=mipBias;shader.fragmentShader='uniform float earthGloss;\nuniform float earthSurfaceMipBias;\n'+shader.fragmentShader.replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )','texture2D( map, vMapUv, earthSurfaceMipBias )')).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor = 1.0 - (1.0 - roughnessFactor) * earthGloss;');};
+  m.customProgramCacheKey=()=> 'earth-4g-gloss-mip-live';
  }
  if(calibration.relief==='normal'){
   m.bumpMap=null;m.bumpScale=0;
@@ -176,7 +183,7 @@ function layerMaterial(m,original,role,textures,ownedTextures,calibration,maxAni
  const cfg=EARTH_MATERIAL_CAPTURE[role];additive(m,cfg.opacity);m.alphaTest=cfg.mask??0;
  m.metalness=0;m.roughness=1;m.roughnessMap=null;m.emissive?.setRGB(0,0,0);m.emissiveMap=null;m.map=null;
  if(role==='clouds'){
-  if(calibration.live4F)liveEarthMaterials.set(m,{role});
+  const mipBias={value:0},contrast={value:1};if(calibration.live4F)liveEarthMaterials.set(m,{role,mipBias,contrast});
   if(!original.map)throw Error('Missing exported cloud alpha texture');
   // Shared image; independent captured opacity UV transform. Sample alpha.
   const alpha=original.map.clone();ownedTextures.push(alpha);alpha.offset.x=cfg.opacityOffset;alpha.updateMatrix();
@@ -186,6 +193,11 @@ function layerMaterial(m,original,role,textures,ownedTextures,calibration,maxAni
   alpha.needsUpdate=true;m.alphaMap=alpha;
   m.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>','#ifdef USE_ALPHAMAP\n diffuseColor.a *= texture2D(alphaMap, vAlphaMapUv).a;\n #endif');};
   m.customProgramCacheKey=()=> 'earth-sketchfab-cloud-alpha-v1';
+  if(calibration.live4F){
+   m.onBeforeCompile=shader=>{shader.uniforms.earthCloudMipBias=mipBias;shader.uniforms.earthCloudContrast=contrast;
+    shader.fragmentShader='uniform float earthCloudMipBias;\nuniform float earthCloudContrast;\n'+shader.fragmentShader.replace('#include <alphamap_fragment>','#ifdef USE_ALPHAMAP\n float earthAlpha=texture2D(alphaMap,vAlphaMapUv,earthCloudMipBias).a;\n float earthP=pow(earthAlpha,earthCloudContrast),earthQ=pow(1.0-earthAlpha,earthCloudContrast);\n diffuseColor.a *= earthP/max(earthP+earthQ,0.000001);\n #endif');};
+   m.customProgramCacheKey=()=> 'earth-4g-cloud-mip-contrast';
+  }
   const albedo=Math.min(1,cfg.albedo*calibration.cloudAlbedoGain);
   m.color.setRGB(albedo,albedo,albedo,THREE.LinearSRGBColorSpace);
   if('specularIntensity' in m)m.specularIntensity=0;

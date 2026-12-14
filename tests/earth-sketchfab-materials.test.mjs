@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {readEarthReliefAsset,earthReliefManifest,verifyEarthReliefBytes} from '../scripts/assemble-earth-relief.mjs';
 import {prepareEarthMaterials,earthTextureCacheSize,earthTextureTier,earthRoughness,describeEarthAtmosphere,earthMaterialDiagnostics,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,EARTH_RELIEF_MATERIAL,EARTH_4F_MATERIAL,applyEarth4FMaterials,earthAtmosphereLuminance,earthAtmosphereTint,earthAtmosphericResponse,EARTH_MATERIAL_CAPTURE as C} from '../src/earth-sketchfab-materials.js';
-import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,earthSunInExportAxes,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,EARTH_4F_FIELDS,sanitiseEarth4F,earth4FRenderProfile} from '../src/earth-render-profile.js';
+import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,earthSunInExportAxes,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,EARTH_4F_FIELDS,sanitiseEarth4F,earth4FRenderProfile,EARTH_4G_DEFAULT,sanitiseEarth4G,earthRenderDimensions} from '../src/earth-render-profile.js';
 function fixture(split=false){
  const root=new THREE.Group(),surfacePart=new THREE.Group(),atmospherePart=new THREE.Group(),mats={},meshes={};
  if(split)root.add(surfacePart,atmospherePart);
@@ -224,3 +224,5 @@ test('Stage 4F live calibration only changes prepared Earth clones',async()=>{
   assert.equal(mats.surface.map.anisotropy,1);
  }finally{res.forEach(x=>x.dispose());}
 });
+
+test('Stage 4G keeps tactical light and bounds supersampling and mip controls',()=>{assert.equal(EARTH_4G_DEFAULT.directional,0);const s=sanitiseEarth4G({surfaceMipBias:-50,cloudContrast:100,textureTier:7,renderScale:4});assert.equal(s.surfaceMipBias,-1.5);assert.equal(s.cloudContrast,2);assert.equal(s.textureTier,8);assert.equal(s.renderScale,2);assert.deepEqual(earthRenderDimensions(1000,500,2,8192),[2000,1000]);const [w,h]=earthRenderDimensions(3840,2160,2,8192);assert.ok(w*h<=12000000);});

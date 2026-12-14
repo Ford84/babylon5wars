@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mapCameraTarget,hexWorld,landscapeMapBounds,landscapeCameraScale,landscapePoint,landscapeWorldOffset,DEFAULT_CAMERA_ORBIT,dragCameraOrbit,orbitWorldOffset,orbitCameraScale,orbitCameraPosition,cameraTargetHeight,shipFacingOrbit,landscapeBoardFrame} from '../shared/map-camera.mjs';
+import {mapCameraTarget,hexWorld,landscapeMapBounds,landscapeCameraScale,landscapePoint,landscapeWorldOffset,DEFAULT_CAMERA_ORBIT,dragCameraOrbit,orbitWorldOffset,orbitCameraScale,orbitCameraPosition,cameraTargetHeight,shipFacingOrbit,landscapeBoardFrame,zoomMapView,releaseMapFocus,MAP_ZOOM_LIMITS} from '../shared/map-camera.mjs';
 const ships=[{id:'a',q:3,r:10},{id:'b',q:18,r:28}];
 const view={zoom:4,focusId:'a',panX:0,panZ:0};
 test('camera focus follows the chosen ship as it moves and supports pan offsets',()=>{
@@ -136,3 +136,6 @@ test('ship sheet long press requires a stationary touch and at least 500 ms',()=
  assert.equal(isMapLongPress({...press,pointerType:'mouse'},30,40,900),false);
  assert.equal(isMapLongPress(null,30,40,900),false);
 });
+
+test('3D zoom spans .05 to 120 and never implicitly locks selection',()=>{const v={...view,focusId:null};assert.equal(zoomMapView(v,.0001).zoom,MAP_ZOOM_LIMITS.min);assert.equal(zoomMapView(v,1000).zoom,MAP_ZOOM_LIMITS.max);assert.equal(zoomMapView(v,2).focusId,null);assert.equal(zoomMapView(view,2).focusId,'a');});
+test('releasing focus preserves camera target and stops following moving ship',()=>{const free=releaseMapFocus(view,ships,20,32);assert.equal(free.focusId,null);const a=mapCameraTarget(free,ships,20,32),b=mapCameraTarget(view,ships,20,32);assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<1e-8);assert.deepEqual(mapCameraTarget(free,[{id:'a',q:8,r:8}],20,32),a);});
