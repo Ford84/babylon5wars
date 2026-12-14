@@ -1,0 +1,40 @@
+import {check,id,integer,record,copy,validateCampaign,member,campaignView,canonical,encodedState} from '../shared/campaign-state.mjs';
+const SELECT="SELECT revision,state_json FROM tactical_campaigns WHERE id=?";
+const INSERT="INSERT INTO tactical_campaigns(id,revision,state_json) VALUES(?,?,?)";
+const UPDATE="UPDATE tactical_campaigns SET revision=?,state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=?";
+class CampaignError extends Error {constructor(code){super(code);this.name="CampaignError";this.code=code}}
+
+function decoded(row,campaignId){if(!row)throw new CampaignError("not-found");const s=validateCampaign(JSON.parse(row.state_json));if(s.id!==campaignId||s.revision!==row.revision)throw new CampaignError("corrupt-state");return s}
+
+function authorised(s,actorId){if(!member(s,actorId))throw new CampaignError("not-found");return s}
+
+async function readCampaign(db,campaignId,actorId){const row=await db.prepare(SELECT).bind(campaignId).first();return authorised(decoded(row,campaignId),actorId)}
+
+async function insertCampaign(db,s,actorId){validateCampaign(s);if(s.ownerId!==actorId)throw new CampaignError("forbidden");if(s.revision!==0||s.receipts.length||s.status!=="setup")throw new CampaignError("invalid-initial-state");
+ // Internal server API only; never accept arbitrary snapshot JSON from HTTP.
+ for(const p of s.participants){const user=await db.prepare("SELECT id FROM users WHERE id=?").bind(p.id).first();if(!user)throw new CampaignError("unknown-participant")}
+ await db.prepare(INSERT).bind(s.id,s.revision,encodedState(s)).run();return campaignView(s,actorId)
+}
+
+async function loadCampaign(db,campaignId,actorId){return campaignView(await readCampaign(db,campaignId,actorId),actorId)}
+
+function replay(s,actorId,commandId,fingerprint){const prior=s.receipts.find(r=>r.actorId===actorId&&r.commandId===commandId);if(!prior)return null;if(prior.fingerprint!==fingerprint)throw new CampaignError("command-id-reused");return {duplicate:true,appliedRevision:prior.revision,view:campaignView(s,actorId)}}
+
+async function applyCampaignCommand(db,{campaignId,actorId,expectedRevision,commandId,command},reduce){
+ check(id(commandId)&&integer(expectedRevision)&&record(command)&&typeof command.type==="string"&&typeof reduce==="function","Invalid campaign command");
+ const fingerprint=canonical(command);check(fingerprint.length<=8192,"Campaign command too large");
+ const current=await readCampaign(db,campaignId,actorId);
+ const duplicate=replay(current,actorId,commandId,fingerprint);if(duplicate)return duplicate;
+ if(current.revision!==expectedRevision)throw new CampaignError("stale-revision");
+ if(current.status==="completed")throw new CampaignError("campaign-completed");
+ const next=copy(current);
+ // Only trusted synchronous server reducers may mutate authoritative state.
+ const returned=reduce(next,copy(command),actorId);
+ if(returned!==undefined)throw new CampaignError("invalid-reducer-return");
+ if(next.id!==current.id||next.schemaVersion!==current.schemaVersion||next.revision!==current.revision||next.ownerId!==current.ownerId||canonical(next.participants)!==canonical(current.participants)||next.seed!==current.seed||canonical(next.receipts)!==canonical(current.receipts))throw new CampaignError("immutable-state");
+ next.revision=current.revision+1;next.receipts.push({actorId,commandId,fingerprint,revision:next.revision});
+ const result=await db.prepare(UPDATE).bind(next.revision,encodedState(next),campaignId,current.revision).run();
+ if(result.meta?.changes!==1){const latest=await readCampaign(db,campaignId,actorId);const prior=replay(latest,actorId,commandId,fingerprint);if(prior)return prior;throw new CampaignError("stale-revision")}
+ return {duplicate:false,appliedRevision:next.revision,view:campaignView(next,actorId)};
+}
+export {CampaignError,insertCampaign,loadCampaign,applyCampaignCommand};
