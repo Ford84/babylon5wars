@@ -555,3 +555,5 @@ Variants-6 V1 p1, Compendium PDF p114 and Kitchen Sink §9.2.1 pp157–158. The 
 Stage 4A individual fighter tractor route: Compendium p92 / PDF p93; exact surviving fighter slot separation and ordinary one-box prisoner occupancy, original-owner internal direct fire. See `shared/fighter-tractor-capture.mjs`, `docs/stage4a-tractor-capture.md`. Exotic profiles and unverified dropout positions excluded.
 
 - Stage 4B mixed mine combat research: Kitchen Sink §§9.9.3–9.9.8, printed pp173–176; explicit server-only mixed field, independent movement/ballistic/conventional tiers. See `docs/stage4b-centauri-specialist.md` and `tests/dew-mine-ship-combat.test.mjs`.
+
+- Stage 4B specialist shuttle lifecycle: Kitchen Sink §§9.6.3, 9.9.5–9.9.7 (pp164–165, 174–175); printed offensive allowance, spend for detection rather than combat, specialist source complement protection, real ordinary hangar transactions. See `docs/stage4b-centauri-specialist.md`, `tests/battle-minefield.test.mjs`.

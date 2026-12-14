@@ -99,3 +99,9 @@ test('tractor capture dependencies include the complete capture regression',()=>
   const plan=domainTestPlan(['shared/'+name+'.mjs']);for(const p of expected)assert.ok(plan.tests.includes(p),name+' must select '+p);
  }
 });
+
+test('specialist shuttle lifecycle and offensive bonus changes select the mine and carrier regressions',()=>{
+ for(const name of ['combat-flyers','breaching-pod-rules','carrier-operations','flyer-shuttle']){
+  const plan=domainTestPlan(['shared/'+name+'.mjs']);for(const p of files('battle-minefield','combat-flyer-integration','carrier-registration'))assert.ok(plan.tests.includes(p),name+' must select '+p);
+ }
+});
