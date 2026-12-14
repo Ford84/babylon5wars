@@ -1,7 +1,13 @@
 import {boardContains,boardCentre,boardCorners} from './battle-setup.mjs';
 export const hexWorld=(q,r)=>({x:Math.sqrt(3)*12*(q+r/2),z:18*r});
+export const MAP_ZOOM_LIMITS=Object.freeze({min:.05,max:120});
+export function zoomMapView(view,factor){return {...view,zoom:Math.min(MAP_ZOOM_LIMITS.max,Math.max(MAP_ZOOM_LIMITS.min,view.zoom*factor))};}
+export function releaseMapFocus(view,ships,columns,rows,shape){
+ const target=mapCameraTarget(view,ships,columns,rows,shape),base=mapCameraTarget({...view,focusId:null,panX:0,panZ:0},ships,columns,rows,shape);
+ return {...view,focusId:null,panX:target.x-base.x,panZ:target.z-base.z};
+}
 export function mapCameraTarget(view,ships,columns,rows,shape){
- const map={columns,rows,shape},ship=ships.find(s=>s.id===view.focusId&&boardContains(map,s));
+ const map={columns,rows,shape},ship=ships.find(s=>s.id===view.focusId&&!s.withdrawn&&boardContains(map,s));
  const point=ship??boardCentre(map),p=hexWorld(point.q,point.r);
  return {x:p.x+view.panX,z:p.z+view.panZ};
 }

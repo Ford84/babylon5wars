@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {createMeteorParticleSwarm} from '../../src/meteor-swarm-object.js';
-import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,earth4FRenderProfile} from '../../src/earth-render-profile.js';
+import {createEarthRenderPass,markEarthRenderLayer,markPlanetRenderLayer,correctEarthAtmosphere,EARTH_STAGE3_RENDER_PROFILE,EARTH_DIRECTION_PROFILE,EARTH_LIGHT_PROFILE,EARTH_RENDER_PROFILE,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,earth4FRenderProfile,EARTH_4G_DEFAULT,earth4GRenderProfile} from '../../src/earth-render-profile.js';
 
 import {prepareEarthMaterials,earthMaterialDiagnostics,EARTH_MATERIAL_CAPTURE,EARTH_STAGE3_MATERIAL,EARTH_CALIBRATED_MATERIAL,EARTH_ATMOSPHERIC_MATERIAL,EARTH_ATMOSPHERIC_COLOUR_MATERIAL,EARTH_RELIEF_MATERIAL,earthMaterialRole,EARTH_4F_MATERIAL,applyEarth4FMaterials} from '../../src/earth-sketchfab-materials.js';
 import {acquireModelAsset} from '../../src/model-loaders.js';
@@ -85,7 +85,8 @@ export async function compareEarthCalibration(){
   ...[0,.1,.25,.5,.75,1].map(gain=>['relief-bump-'+Math.round(100*gain),EARTH_RENDER_PROFILE,{...EARTH_ATMOSPHERIC_COLOUR_MATERIAL,bumpGain:gain}]),
   ['relief-native-normal',EARTH_RENDER_PROFILE,EARTH_RELIEF_MATERIAL],
   ['stage4f-post-only',earth4FRenderProfile(EARTH_4F_DEFAULT),EARTH_RELIEF_MATERIAL],
-  ['stage4f-combined',earth4FRenderProfile(EARTH_4F_DEFAULT),EARTH_4F_MATERIAL]
+  ['stage4f-combined',earth4FRenderProfile(EARTH_4F_DEFAULT),EARTH_4F_MATERIAL],
+  ['stage4g-sampling',earth4GRenderProfile(EARTH_4G_DEFAULT),EARTH_4F_MATERIAL]
  ];
  const samples=[],gl=renderer.getContext();
  function sample(view){
@@ -109,7 +110,7 @@ export async function compareEarthCalibration(){
    try{
     spin.seek(3600*EARTH_MATERIAL_CAPTURE.referenceTime/EARTH_MATERIAL_CAPTURE.sourceDuration);
     resources.push(...await prepareEarthMaterials(outer,2,{worldRadius:10,calibration,maxAnisotropy:renderer.capabilities.getMaxAnisotropy()}));
-    if(calibration.live4F)applyEarth4FMaterials(outer,EARTH_4F_DEFAULT,renderer.capabilities.getMaxAnisotropy());
+    if(calibration.live4F)applyEarth4FMaterials(outer,name==='stage4g-sampling'?EARTH_4G_DEFAULT:EARTH_4F_DEFAULT,renderer.capabilities.getMaxAnisotropy());
     markEarthRenderLayer(outer);scene.add(outer);pass=createEarthRenderPass(renderer,scene,camera,{earthProfile:profile});
     // Inverse root-transformed Sketchfab camera direction; matched phase,
     // not a pixel-exact recreation of the cropped user screenshot.

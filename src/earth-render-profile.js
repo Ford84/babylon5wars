@@ -23,6 +23,8 @@ export const EARTH_RENDER_PROFILE=Object.freeze({...EARTH_LIGHT_PROFILE,saturati
 // Old profiles remain unchanged for historical comparisons.
 export const EARTH_4F_BASELINE=Object.freeze({exposure:EARTH_RENDER_PROFILE.exposure,saturation:1.55,bloom:.45,bloomThreshold:.12,sharpen:EARTH_RENDER_PROFILE.sharpen,detailGain:.5,filmicLumaMix:.35,sunlight:2,directional:0,normalStrength:1,glossiness:.75,ior:1.55,specular:.781745167168436,cloudGain:1.15,outerOpacity:1,innerOpacity:1,discHaze:1,anisotropy:1,displaySharpen:0});
 export const EARTH_4F_DEFAULT=Object.freeze({...EARTH_4F_BASELINE,saturation:1.85,bloom:.65,bloomThreshold:.08,detailGain:.75,filmicLumaMix:.15,sunlight:1.6,directional:1,normalStrength:1.5,glossiness:.82,ior:1.55,cloudGain:1.2,outerOpacity:.95,innerOpacity:.9,discHaze:.65,anisotropy:8,displaySharpen:.35});
+export const EARTH_4G_NEUTRAL=Object.freeze({surfaceMipBias:0,cloudMipBias:0,cloudContrast:1,textureFilter:2,renderScale:1,textureTier:0,microcontrast:0,rawRender:0});
+export const EARTH_4G_DEFAULT=Object.freeze({...EARTH_4F_DEFAULT,...EARTH_4G_NEUTRAL,directional:0,sunlight:2,surfaceMipBias:-.5,cloudMipBias:-.5,renderScale:1.25,microcontrast:.15});
 export const EARTH_4F_FIELDS=Object.freeze([
  ['exposure','Exposure',.25,2,.01],['saturation','Saturation',0,2.5,.05],
  ['bloom','Bloom',0,1.5,.025],['bloomThreshold','Bloom threshold',0,.5,.01],
@@ -35,6 +37,23 @@ export const EARTH_4F_FIELDS=Object.freeze([
  ['innerOpacity','Inner atmosphere opacity',0,1.4,.05],['discHaze','Atmospheric disc haze',0,1,.05],
  ['anisotropy','Surface anisotropy',1,16,1]
 ].map(Object.freeze));
+export const EARTH_4G_FIELDS=Object.freeze([...EARTH_4F_FIELDS,
+ ['surfaceMipBias','Surface mipmap bias',-1.5,.5,.25],['cloudMipBias','Cloud mipmap bias',-1.5,.5,.25],
+ ['cloudContrast','Cloud alpha contrast',.5,2,.05],['textureFilter','Texture filter (0 bilinear, 1 trilinear, 2 anisotropic)',0,2,1],
+ ['renderScale','Earth render resolution',1,2,.25],['textureTier','Earth texture tier (0 automatic, 1/2/4/8K)',0,8,1],
+ ['microcontrast','Fine local contrast',0,2,.05],['rawRender','Raw render (bypass post-processing)',0,1,1]
+].map(Object.freeze));
+export function sanitiseEarth4G(input={}){
+ const out=Object.fromEntries(EARTH_4G_FIELDS.map(([key,,min,max])=>[key,typeof input?.[key]==='number'&&Number.isFinite(input[key])?THREE.MathUtils.clamp(input[key],min,max):EARTH_4G_DEFAULT[key]]));
+ for(const key of ['directional','rawRender','textureFilter'])out[key]=Math.round(out[key]);
+ out.textureTier=[0,1,2,4,8].reduce((a,b)=>Math.abs(b-out.textureTier)<Math.abs(a-out.textureTier)?b:a,0);
+ return out;
+}
+export function earth4GRenderProfile(settings=EARTH_4G_DEFAULT){const s=sanitiseEarth4G(settings);return {...earth4FRenderProfile(s),...s,directional:!!s.directional};}
+export function earthRenderDimensions(width,height,scale=1,maxSize=8192){
+ const k=Math.min(Math.max(1,scale),maxSize/Math.max(width,height),Math.sqrt(12000000/Math.max(1,width*height)));
+ return [Math.max(1,Math.floor(width*k)),Math.max(1,Math.floor(height*k))];
+}
 export function sanitiseEarth4F(input={},fallback=EARTH_4F_DEFAULT){
  return Object.fromEntries(EARTH_4F_FIELDS.map(([key,,min,max])=>{
   const v=input?.[key];return [key,typeof v==='number'&&Number.isFinite(v)?THREE.MathUtils.clamp(v,min,max):fallback[key]];
@@ -109,7 +128,7 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
  const viewRotation=new THREE.Quaternion();
  const screen=new THREE.Scene(),screenCamera=new THREE.Camera(),geometry=new THREE.PlaneGeometry(2,2);
  const uniforms={
-  image:{value:null},depthImage:{value:null},pixel:{value:new THREE.Vector2()},
+  image:{value:null},depthImage:{value:null},pixel:{value:new THREE.Vector2()},outputPixel:{value:new THREE.Vector2()},sampleScale:{value:1},microcontrast:{value:0},rawRender:{value:0},
   exposure:{value:p.exposure},saturation:{value:p.saturation},bloom:{value:p.bloom},
   threshold:{value:p.bloomThreshold},sharpen:{value:p.sharpen},brightness:{value:p.brightness},filmicMode:{value:1},earthRadiance:{value:0},detailGain:{value:.25},displaySharpen:{value:0},filmicLumaMix:{value:0},bloomRadius:{value:p.bloomRadius},aberration:{value:p.chromaticAberration}
  };
@@ -122,7 +141,8 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
   fragmentShader:`
    varying vec2 vUv;
    uniform sampler2D image,depthImage;
-   uniform vec2 pixel;
+   uniform vec2 pixel,outputPixel;
+    uniform float sampleScale,microcontrast,rawRender;
    uniform float exposure,saturation,bloom,threshold,sharpen,brightness,filmicMode,bloomRadius,aberration,earthRadiance,detailGain,displaySharpen,filmicLumaMix;
    vec3 filmic(vec3 x){
     // Optimised Cineon-style filmic curve, converted back to linear
@@ -130,10 +150,14 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
     x=max(vec3(0.),x-0.004);
     return pow((x*(6.2*x+0.5))/(x*(6.2*x+1.7)+0.06),vec3(2.2));
    }
-   vec4 sampleImage(vec2 offset){return texture2D(image,vUv+offset*pixel);}
+   vec4 sampleImage(vec2 offset){return texture2D(image,vUv+offset*outputPixel);}
    vec3 bright(vec3 c){return max(c-vec3(threshold),vec3(0.));}
    void main(){
     vec4 centre=sampleImage(vec2(0.));
+     if(sampleScale>1.01){
+      vec2 d=outputPixel*0.25;
+      centre=(texture2D(image,vUv+vec2(d.x,d.y))+texture2D(image,vUv+vec2(-d.x,d.y))+texture2D(image,vUv+vec2(d.x,-d.y))+texture2D(image,vUv-d))*0.25;
+     }
     // Approximate captured aberration with a bounded subpixel RGB shift.
     vec2 ca=vec2(aberration*100.,0.);
     if(aberration>0.){centre.r=sampleImage(ca).r;centre.b=sampleImage(-ca).b;}
@@ -175,8 +199,15 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
      float delta=clamp(centreY-localY,-0.08,0.08)*displaySharpen*sharpen;
      mapped=max(vec3(0.),mapped+vec3(delta));
     }
-    float luminance=dot(mapped,weights);
+    if(earthRadiance>0.5 && microcontrast>0. && rawRender<.5){
+      vec3 nearColour=(sampleImage(vec2(2.,0.)).rgb+sampleImage(vec2(-2.,0.)).rgb+sampleImage(vec2(0.,2.)).rgb+sampleImage(vec2(0.,-2.)).rgb)*.25;
+      float localY=dot(filmic(max(vec3(0.),nearColour)*exposure*exp2(brightness)),weights);
+      float centreY=dot(filmic(max(vec3(0.),centre.rgb)*exposure*exp2(brightness)),weights);
+      mapped=max(vec3(0.),mapped+vec3(clamp(centreY-localY,-.045,.045)*microcontrast));
+     }
+     float luminance=dot(mapped,weights);
     mapped=clamp(mix(vec3(luminance),mapped,saturation),0.,1.);
+     if(rawRender>.5)mapped=clamp(centre.rgb,0.,1.);
     // Restore opaque Earth depth so ships and grid retain ordinary
     // occlusion. Halo-only pixels retain far depth; foreground draws over them.
     float sceneDepth=texture2D(depthImage,vUv).r;
@@ -192,26 +223,29 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
   `
  });
  const quad=new THREE.Mesh(geometry,material);quad.frustumCulled=false;screen.add(quad);
- let target=null,disposed=false;
+ let target=null,earthTarget=null,disposed=false;
  const size=new THREE.Vector2(),clearColour=new THREE.Color();
- function releaseTarget(){if(target){target.dispose();target.depthTexture.dispose();target=null;uniforms.image.value=null;uniforms.depthImage.value=null;}}
- function ensureTarget(){
+ function releaseTarget(){for(const t of [target,earthTarget])if(t){t.dispose();t.depthTexture.dispose();}target=earthTarget=null;uniforms.image.value=null;uniforms.depthImage.value=null;}
+ function ensureTarget(scale=1){
   renderer.getDrawingBufferSize(size);
-  const width=Math.max(1,size.x),height=Math.max(1,size.y);
-  if(!target){
+  const [width,height]=scale===1?[Math.max(1,size.x),Math.max(1,size.y)]:earthRenderDimensions(size.x,size.y,scale,renderer.capabilities.maxTextureSize);
+  const extra=scale>1&&(width>size.x||height>size.y);let t=extra?earthTarget:target;
+  if(!t){
    const hdr=renderer.extensions.has('EXT_color_buffer_float');
-   target=new THREE.WebGLRenderTarget(width,height,{type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:true,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
-   target.texture.colorSpace=THREE.LinearSRGBColorSpace;target.texture.generateMipmaps=false;
-   target.depthTexture=new THREE.DepthTexture(width,height,THREE.UnsignedIntType);
-   uniforms.image.value=target.texture;uniforms.depthImage.value=target.depthTexture;
-  }else if(target.width!==width||target.height!==height)target.setSize(width,height);
-  uniforms.pixel.value.set(1/width,1/height);
+   t=new THREE.WebGLRenderTarget(width,height,{type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:true,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
+   t.texture.colorSpace=THREE.LinearSRGBColorSpace;t.texture.generateMipmaps=false;
+   t.depthTexture=new THREE.DepthTexture(width,height,THREE.UnsignedIntType);
+  }else if(t.width!==width||t.height!==height)t.setSize(width,height);
+  if(extra)earthTarget=t;else target=t;
+  uniforms.image.value=t.texture;uniforms.depthImage.value=t.depthTexture;
+  uniforms.pixel.value.set(1/width,1/height);uniforms.outputPixel.value.set(1/Math.max(1,size.x),1/Math.max(1,size.y));uniforms.sampleScale.value=extra?width/size.x:1;
+  return t;
  }
  function render(enabled){
   if(disposed)return;
   const active=renderProfiles.filter(config=>typeof enabled==='boolean'?enabled&&config.name==='earth':enabled?.[config.name]);
   if(!active.length){releaseTarget();if(!underlayScene){renderer.render(scene,camera);return;}}
-  else ensureTarget();
+  else if(earthTarget&&(!active.some(c=>c.name==='earth')||!(p.renderScale>1))){earthTarget.dispose();earthTarget.depthTexture.dispose();earthTarget=null;}
   const mask=camera.layers.mask,autoClear=renderer.autoClear,autoReset=renderer.info.autoReset;
   const oldTarget=renderer.getRenderTarget(),oldAlpha=renderer.getClearAlpha();
   renderer.getClearColor(clearColour);
@@ -227,6 +261,8 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
    camera.getWorldQuaternion(viewRotation);
    for(const config of active){
     const q=config.profile;
+    const activeTarget=ensureTarget(config.name==='earth'?q.renderScale??1:1);
+    uniforms.microcontrast.value=config.name==='earth'?q.microcontrast??0:0;uniforms.rawRender.value=config.name==='earth'?q.rawRender??0:0;
     if(config.name==='earth'){const key=suns[earthIndex];key.intensity=q.sunlight;if(alternateSun){key.visible=!q.directional;alternateSun.visible=!!q.directional;alternateSun.intensity=q.sunlight;}}
     // Theia's captured key is almost along the preview camera's +Z
     // axis. Keep that relative angle as the tactical camera orbits.
@@ -237,7 +273,7 @@ export function createEarthRenderPass(renderer,scene,camera,{earthProfile=EARTH_
     uniforms.earthRadiance.value=config.name==='earth'?1:0;
     uniforms.detailGain.value=q.detailGain??.25;uniforms.displaySharpen.value=q.displaySharpen??0;uniforms.filmicLumaMix.value=q.filmicLumaMix??0;
     uniforms.threshold.value=q.bloomThreshold;uniforms.filmicMode.value=q.filmic?1:0;uniforms.aberration.value=q.chromaticAberration;
-    camera.layers.mask=1<<config.layer;renderer.setRenderTarget(target);renderer.setClearColor(0,0);
+    camera.layers.mask=1<<config.layer;renderer.setRenderTarget(activeTarget);renderer.setClearColor(0,0);
     renderer.clear(true,true,true);renderer.render(scene,camera);
     renderer.setRenderTarget(oldTarget);renderer.setClearColor(clearColour,oldAlpha);
     // Avoid applying SrcAlpha twice to Earth radiance. Other profiles are unchanged.
