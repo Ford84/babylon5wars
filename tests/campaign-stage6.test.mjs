@@ -5,6 +5,7 @@ import {copy,validateCampaign,campaignView,canonical} from '../shared/campaign-s
 import {reduceAftermath} from '../shared/campaign-aftermath.mjs';
 import {reduceMovement} from '../shared/campaign-movement.mjs';
 import {encounterPlan} from '../shared/campaign-battle.mjs';
+import {applyCampaignAftermath,campaignBattleStatus} from '../worker/campaign-battle-persistence.mjs';
 import {restoreCampaignCondition} from '../shared/campaign-condition.mjs';
 const L=hexId=>({kind:'system',systemId:'west',hexId});
 const rules={destroyed:x=>!!x.private_state.trial.condition.damage.shipDestroyed,settleCraft:()=>[],detectionRank:u=>u.condition.condition?.effects.sensorLoss===8?0:1,movementCapability:u=>({mobile:u.condition.condition?.effects.engineLoss!==10,jump:true,elint:false,shadowRange:1,commerce:true})};
@@ -87,4 +88,44 @@ test('next-battle portable import preserves the exact surviving damage and ammun
  const ship={id:'next',owner_id:'p1',q:0,r:0,facing:2,speed:0,private_state:{trial:{condition:{damage:{tracks:{hull:{marked:0}}},effects:{}},ammunitionReserve:99,jump:{readyTurn:1}}}};
  restoreCampaignCondition({fighterFlights:[],shuttles:[]},ship,u.condition,u);
  assert.equal(ship.private_state.trial.condition.damage.tracks.hull.marked,3);assert.equal(ship.private_state.trial.ammunitionReserve,2);assert.equal(ship.private_state.trial.jump.readyTurn,3);
+});
+
+function persistenceFixture(){
+ const {s,handoff}=fixture();
+ const storage={campaign:copy(s),game:{id:handoff.gameId,status:'finished',revision:handoff.battleRevision},battle:{revision:handoff.battleRevision,state_json:JSON.stringify(handoff.state)},writes:0,fail:false};
+ const db={prepare(sql){return {bind(...a){return {
+  async first(){
+   if(sql.includes('FROM tactical_campaigns'))return a[0]===storage.campaign.id?{revision:storage.campaign.revision,state_json:JSON.stringify(storage.campaign)}:null;
+   if(sql.includes('FROM games'))return a[0]===storage.game.id?copy(storage.game):null;
+   if(sql.includes('FROM battle_states'))return a[0]===storage.game.id?copy(storage.battle):null;
+   throw Error('Unexpected select '+sql);
+  },
+  async run(){
+   assert.ok(sql.includes('AND EXISTS (SELECT 1 FROM games g JOIN battle_states b'));
+   if(storage.fail)throw Error('Injected storage failure');
+   const [revision,state,id,expected,gameId,battleRevision]=a;
+   if(storage.campaign.id!==id||storage.campaign.revision!==expected||storage.game.id!==gameId||storage.game.status!=='finished'||storage.game.revision!==battleRevision||storage.battle.revision!==battleRevision)return {meta:{changes:0}};
+   storage.campaign=JSON.parse(state);assert.equal(storage.campaign.revision,revision);storage.writes++;return {meta:{changes:1}};
+  }
+ };}};}};
+ return {db,storage,args:{campaignId:s.id,actorId:'p1',encounterId:s.battleLinks[0].encounterId,expectedRevision:s.revision}};
+}
+test('durable aftermath CAS: concurrent clients and retries apply one result only',async()=>{
+ const {db,storage,args}=persistenceFixture();
+ assert.equal((await campaignBattleStatus(db,args.campaignId,'p2',args.encounterId)).awaitingAftermath,true);
+ await assert.rejects(applyCampaignAftermath(db,{...args,actorId:'outsider'},rules),{code:'not-found'});
+ await assert.rejects(applyCampaignAftermath(db,{...args,expectedRevision:1},rules),{code:'stale-revision'});
+ storage.fail=true;await assert.rejects(applyCampaignAftermath(db,args,rules),/Injected storage failure/);storage.fail=false;
+ assert.equal(storage.campaign.revision,args.expectedRevision);assert.equal(storage.writes,0);
+ const [a,b]=await Promise.all([applyCampaignAftermath(db,args,rules),applyCampaignAftermath(db,{...args,actorId:'p2'},rules)]);
+ assert.equal(Number(a.duplicate)+Number(b.duplicate),1);assert.equal(storage.writes,1);assert.equal(storage.campaign.revision,args.expectedRevision+1);
+ assert.equal((await campaignBattleStatus(db,args.campaignId,'p1',args.encounterId)).aftermathApplied,true);
+ assert.equal((await applyCampaignAftermath(db,args,rules)).duplicate,true);assert.equal(storage.writes,1);
+});
+test('durable aftermath rejects unfinished and mismatched tactical revisions',async()=>{
+ const {db,storage,args}=persistenceFixture();
+ storage.game.status='active';await assert.rejects(applyCampaignAftermath(db,args,rules),RangeError);
+ storage.game.status='finished';storage.battle.revision--;
+ await assert.rejects(applyCampaignAftermath(db,args,rules),RangeError);
+ assert.equal(storage.writes,0);assert.equal(storage.campaign.status,'awaiting-battle');
 });
