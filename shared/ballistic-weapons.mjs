@@ -1,3 +1,4 @@
+import {damageFloor} from './campaign-readiness.mjs';
 import {missileCounts,missileRack,purchaseMissileMagazine,spendShipMissile,missileType,missileTargetAllowed,missileProfileForType,magazineSpaces} from './ship-missile-technology.mjs';
 import {markNonStackingInterceptors} from './interception-policy.mjs';
 import {crewDamageDice} from './crew-rules.mjs';
@@ -39,7 +40,9 @@ export function updateBallisticPower(state,{turn,powered,destroyed=false,profile
   const chargedTurns=Math.min(profile.armingTurns,state.chargedTurns+(turn>state.turn||!state.online?1:0));
   return {...state,turn,online:true,chargedTurns,stored:chargedTurns===profile.armingTurns?1:0};
  }
- return {...state,turn,online:true,stored:Math.min(profile.capacity,state.stored+(turn>state.turn?profile.chargePerPoweredTurn:0))};
+ const firstColdTurn=state.campaignColdStart===true&&!state.online;
+ const {campaignColdStart,...rest}=state;
+ return {...rest,turn,online:true,stored:Math.min(profile.capacity,state.stored+(turn>state.turn||firstColdTurn?profile.chargePerPoweredTurn:0))};
 }
 export function ballisticLaunchLimit(profile,jammed=false){
  return jammed?Math.floor(profile.maximumLaunchRange/2):profile.maximumLaunchRange;
@@ -108,12 +111,12 @@ export function rollBallisticShipSalvo({salvo,target,targetNumber,die,profile=BA
  const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:profile.magazine?'Ship Missile Attack':profile.generated||profile.id==='basic-fighter-missile'?profile.name+' Attack':'Ballistic Torpedo Attack',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id});
  return {salvoId:salvo.id,impact,roll,hits:saturationHits({count:salvo.count,targetNumber,roll,step:profile.saturationStep})};
 }
-export function rollBallisticDamage({salvo,hitIndex,die,profile=BALLISTIC_TORPEDO,damageLoss=0}){
+export function rollBallisticDamage({salvo,hitIndex,die,profile=BALLISTIC_TORPEDO,damageLoss=0,surprise=false}){
  require(int(hitIndex,1,salvo.count)&&int(damageLoss,0),'Invalid ballistic damage');
  const resolved=salvo.weaponId?ballisticSalvoProfile(salvo):profile;
  if(Number.isSafeInteger(resolved.fixedDamage))return {hitIndex,values:[],damage:Math.max(0,resolved.fixedDamage-damageLoss),independentLocation:true,independentArmour:true};
  const d=resolved.damageDice;
  const values=rollDice(die,d.sides,d.count,{actorId:salvo.ownerId,label:'Ballistic Torpedo Damage',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id,hitIndex});
- const effectiveDice=crewDamageDice(values.map(v=>Math.max(1,v-damageLoss)),d.sides,salvo.crewQuality??'standard');
+ const effectiveDice=crewDamageDice(values.map(v=>Math.max(1,damageFloor(d.sides,v,surprise)-damageLoss)),d.sides,salvo.crewQuality??'standard');
  return {hitIndex,values,...(salvo.crewQuality&&salvo.crewQuality!=='standard'?{effectiveDice}:{}),damage:effectiveDice.reduce((n,v)=>n+v,d.bonus),independentLocation:true,independentArmour:true};
 }
