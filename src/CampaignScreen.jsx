@@ -52,7 +52,7 @@ export default function CampaignScreen({api,user,campaignId,setCampaignId,onBatt
  scope.current=campaignId;
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;version.current++;};},[]);
  function accept(v){if(alive.current&&v?.id===scope.current)setView(old=>old?.id===v.id&&old.revision>v.revision?old:v);}
- const loadCatalog=()=>{setCatalogError('');api('/ships/catalog').then(c=>{if(alive.current)setCatalog(c);}).catch(e=>{if(alive.current)setCatalogError(e.message);});};
+ const loadCatalog=()=>{setCatalogError('');api('/campaigns/catalog').then(c=>{if(alive.current)setCatalog(c);}).catch(e=>{if(alive.current)setCatalogError(e.message);});};
  useEffect(()=>{loadCatalog();},[api]);
  useEffect(()=>{if(!pending&&!busy)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[pending,busy]);
  useEffect(()=>{
