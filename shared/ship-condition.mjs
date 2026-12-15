@@ -83,6 +83,7 @@ export function effectiveCondition(trial,turn){
  thrusterRatings,
  hangarCapacity:hull.shadow?.regenerationOutpost===true?systems.filter(s=>s.kind==='hangar'&&!destroyed.includes(s.id)).reduce((n,s)=>n+s.boxes,0):hasIndependentBays(hullProfile(trial.libraryId))?hangarBayStates(hullProfile(trial.libraryId),trial,{destroyedSystems:destroyed}).reduce((n,b)=>n+b.capacity,0):dead('hangar')?0:Math.max(0,(systems.find(system=>system.id==='hangar')?.boxes??0)-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
  const result=specialCondition(trial,turn,base,isFirstOneTechnology(hull));
+ if(trial.campaignEndurancePenalty){const n=trial.campaignEndurancePenalty;result.freeThrust=Math.max(0,result.freeThrust-n);result.sensorStrength=Math.max(0,result.sensorStrength-n);result.initiativeModifier-=n;}
  if(trial.campaignReadiness){
   const mode=trial.campaignReadiness.mode;
   result.initiativeModifier+=readinessEffects(mode,turn).initiative;
