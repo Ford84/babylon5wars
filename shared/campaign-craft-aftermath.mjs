@@ -8,7 +8,8 @@ import {hangarOptions} from './carrier-operations.mjs';
 const trial=x=>x.private_state.trial;
 const sorted=xs=>[...xs].sort((a,b)=>a.id.localeCompare(b.id));
 const captured=x=>x.status==='captured'||!!x.capturedBy;
-const eligible=(x,winner,owner)=>x.owner_id===owner&&(x.withdrawn||owner===winner);
+const escaped=x=>x.withdrawn===true||x.escaped===true;
+const eligible=(x,winner,owner)=>x.owner_id===owner&&(escaped(x)||owner===winner);
 function room(b,ship,f){
  const t=trial(ship),h=configuredCarrierHull(hullProfile(t.libraryId),t.hangarConversions),d=fighterFlightData(f.flightType),cost=fighterHangarBoxCost(d);
  if(!fighterAllowedInHangar(h,d))return null;
@@ -29,14 +30,14 @@ export function settleCampaignCraft(b,survivors,winner){
  for(const c of shuttles){
   const carrier=byId.get(c.carrierId),keep=c.status==='aboard'&&carrier?.owner_id===c.owner_id&&!captured(c)&&!c.podAttachment&&!c.tractorHeld;
   if(keep)b.shuttles.push(c);
-  results.push({ownerId:c.owner_id,craftId:c.id,kind:'shuttle',disposition:keep?'aboard':captured(c)?'captured':c.status==='destroyed'?'destroyed':'unrecovered'});
+  results.push({ownerId:c.owner_id,craftId:c.id,kind:'shuttle',disposition:keep?'aboard':captured(c)?'captured':c.status==='destroyed'?'destroyed':c.status==='escaped'?'escaped-awaiting-transport':'unrecovered'});
  }
  // Reserve existing aboard slots before assigning recovered fighters.
  for(const f of flights){
   const carrier=byId.get(f.carrierId);
   if(f.status==='aboard'&&carrier?.owner_id===f.owner_id&&!captured(f)&&!f.podAttachment&&!f.tractorHeld){
    const xs=f.fighters.filter(x=>!x.destroyed&&!x.lost&&(!x.droppedOut||x.repairing||x.derelictRecovered)&&x.damage<fighterFlightData(f.flightType).structureBoxes);
-   if(xs.length)b.fighterFlights.push({...copy(f),fighters:copy(xs)});
+   if(xs.length)b.fighterFlights.push({...copy(f),fighters:xs.map(x=>{const y=copy(x);delete y.recovery;return y;})});
    for(const x of f.fighters)results.push({ownerId:f.owner_id,craftId:f.id,slot:x.slot,kind:'fighter',disposition:xs.includes(x)?'aboard':x.destroyed?'destroyed':'unrecovered'});
   }
  }
@@ -60,10 +61,11 @@ export function settleCampaignCraft(b,survivors,winner){
      b.fighterFlights.push(recovered);disposition='recovered';destination=ship.id;break;
     }
     if(!destination&&f.owner_id===winner&&candidates.length)disposition='recovered-awaiting-transport';
-    else if(!destination&&candidates.some(y=>y.withdrawn))disposition='pilot-rescued';
+    else if(!destination&&candidates.some(escaped))disposition='pilot-rescued';
    }
    results.push({ownerId:f.owner_id,craftId:f.id,slot:x.slot,kind:'fighter',disposition,...(destination?{carrierId:destination}:{}),...(disposition==='recovered-awaiting-transport'?{flightType:f.flightType,fighter:copy(x)}:{})});
   }
  }
+ for(const party of b.boardingParties??[])results.push({ownerId:party.ownerId,craftId:party.id,kind:'boarding-party',disposition:party.status==='garrison'?'garrison':party.status==='killed'?'destroyed':party.status==='aboard'?'unresolved-boarding-party':party.status});
  return results;
 }
