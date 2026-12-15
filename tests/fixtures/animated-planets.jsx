@@ -28,16 +28,19 @@ window.checkHyperspaceBackground=(kind='hyperspace')=>{
    sky.setSettings(HYPERSPACE_VISUAL_DEFAULTS);
   }
   camera.position.set(3,0,0);camera.lookAt(0,0,0);camera.updateMatrixWorld();sky.refresh(renderer,camera);scene.remove(foreground);const rotated=read();
-  let orbitChanged=0,brightPixels=0,bluePixels=0,opaquePixels=0;
+  let orbitChanged=0,brightPixels=0,bluePixels=0,opaquePixels=0,crimsonPixels=0,nearBlackPixels=0,minRed=255,maxRed=0;
   for(let y=0;y<64;y++)for(let x=0;x<64;x++){
    if(x>=20&&x<44&&y>=20&&y<44)continue;
    const i=(y*64+x)*4;
    if(first[i]!==rotated[i]||first[i+1]!==rotated[i+1]||first[i+2]!==rotated[i+2])orbitChanged++;
    if(Math.max(first[i],first[i+1],first[i+2])>50)brightPixels++;
    if(first[i+2]>first[i])bluePixels++;
+   if(first[i]>first[i+1]&&first[i]>first[i+2])crimsonPixels++;
+   if(Math.max(first[i],first[i+1],first[i+2])<16)nearBlackPixels++;
+   minRed=Math.min(minRed,first[i]);maxRed=Math.max(maxRed,first[i]);
    if(first[i+3]===255)opaquePixels++;
   }
-  return {calibrationChanged,calibratedForeground,paused,baseline,foreground:centre(first),corners,changed,orbitChanged,brightPixels,bluePixels,opaquePixels,time:sky.time,animated:sky.animated,error:renderer.getContext().getError()};
+  return {calibrationChanged,calibratedForeground,paused,baseline,foreground:centre(first),corners,changed,orbitChanged,brightPixels,bluePixels,opaquePixels,crimsonPixels,nearBlackPixels,redSpan:maxRed-minRed,time:sky.time,animated:sky.animated,error:renderer.getContext().getError()};
  }finally{sky.dispose();geometry.dispose();material.dispose();target.dispose();renderer.dispose();}
 };
 
