@@ -42,12 +42,12 @@ function validateCampaign(s){
   const side=a=>a===s.ownerId?"alpha":"beta";
   for(const q of s.queues.filter(q=>q.kind==="construction")){
    const profile=s.definition.economy.construction.find(x=>x.class===q.shipClass),f=s.definition.facilities.find(x=>x.id===q.facilityId);
-   check(profile&&f?.slot===side(q.ownerId)&&f.productionCapacity>0&&id(q.catalogId)&&record(q.purchase)&&q.purchase.catalogId===q.catalogId&&integer(q.combatPoints,1)&&q.duration===profile.pulses&&q.cost===Math.ceil(q.combatPoints*profile.costPercent/100)&&integer(q.epCost)&&integer(q.cpCost)&&q.epCost+q.cpCost===q.cost&&integer(q.progress)&&q.progress<=q.duration&&integer(q.startedPulse)&&q.startedPulse<=s.pulse&&integer(q.paidEP)&&integer(q.paidCP)&&["building","ready","deployed","cancelled"].includes(q.status),"Invalid construction queue");
+   check((q.unitKind===undefined||q.unitKind==="fighter"&&q.shipClass==="fighter"&&q.purchase?.kind==="fighter"&&s.definition.independentFighters===true)&&profile&&f?.slot===side(q.ownerId)&&f.productionCapacity>0&&id(q.catalogId)&&record(q.purchase)&&q.purchase.catalogId===q.catalogId&&integer(q.combatPoints,1)&&q.duration===profile.pulses&&q.cost===Math.ceil(q.combatPoints*profile.costPercent/100)&&integer(q.epCost)&&integer(q.cpCost)&&q.epCost+q.cpCost===q.cost&&integer(q.progress)&&q.progress<=q.duration&&integer(q.startedPulse)&&q.startedPulse<=s.pulse&&integer(q.paidEP)&&integer(q.paidCP)&&["building","ready","deployed","cancelled"].includes(q.status),"Invalid construction queue");
    const upfront=s.definition.payment==="upfront";
    check(q.paidEP===(upfront?q.epCost:Math.floor(q.epCost*q.progress/q.duration))&&q.paidCP===(upfront?q.cpCost:Math.floor(q.cpCost*q.progress/q.duration)),"Invalid construction payments");
    if(["ready","deployed"].includes(q.status))check(q.progress===q.duration&&integer(q.completedPulse,1)&&q.completedPulse<=s.pulse,"Invalid completed construction");
    else check(q.progress<q.duration,"Invalid unfinished construction");
-   if(q.status==="deployed")check(q.unitId===q.id+"-ship"&&integer(q.deployedPulse)&&q.deployedPulse>=q.completedPulse&&q.deployedPulse<=s.pulse,"Invalid reinforcement receipt");
+   if(q.status==="deployed")check(q.unitId===q.id+(q.unitKind==="fighter"?"-fighter":"-ship")&&integer(q.deployedPulse)&&q.deployedPulse>=q.completedPulse&&q.deployedPulse<=s.pulse,"Invalid reinforcement receipt");
   }
   for(const f of fleets.values())if(f.convoy){
    const r=s.definition.economy.convoys.find(x=>x.id===f.convoy.routeId&&x.slot===side(f.ownerId));
