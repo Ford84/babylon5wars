@@ -34,7 +34,7 @@ export function prepareCampaignBattle(s,encounterId,actorId,gameId,engine){
  const plan=encounterPlan(s,encounterId,actorId);if(plan.existing)return plan;
  const {encounter,players,entries}=plan;
  // The adapter preflights each capability before any database writes.
- engine.validateReadiness?.(entries);
+ engine.validateReadiness?.(entries,s.definition);
  const sides=new Map(players.map((p,i)=>[p.user_id,i])),counts=new Map();
  const rows=[],flights=[],unitMap=[];
  for(const x of entries){
