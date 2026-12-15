@@ -1,4 +1,6 @@
 import {isFirstOneTechnology} from './first-one-technology.mjs';
+import {reviewedPlanetKillerProfile} from './planet-killer-source-layout.mjs';
+import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
 // Rules Compendium: Mine Detection and Minesweepers; Kitchen Sink §§9.6.3, 9.9.3–9.9.7.
 // Pure scenario-domain operations; not yet connected to battle phase commands.
 const safeKey=s=>typeof s==='string'&&s.length>0&&!['__proto__','constructor','prototype'].includes(s);
@@ -104,7 +106,14 @@ export function massDriverResearchTarget(shooter,target,hull,isBase=false){
  if(!hull||['fighter-flight','shuttle','combat-flyer','planet'].includes(target.kind))return {allowed:false,reason:'Mass Driver requires a reviewed ship or base'};
  if(!['capital','heavy_combat','base','enormous'].includes(hull.class)&&!isBase)return {allowed:false,reason:'No printed Mass Driver fire control for this derelict size'};
  const trial=target.private_state?.trial,adaptive=trial?.advancedSystems?.adaptiveArmour;
- if(hull.shadowEquipment||hull.powerModel==='capacitor'||trial?.chameleon||isFirstOneTechnology(hull))return {allowed:false,reason:'Mass Driver specialist defences require further research'};
+ // The reviewed enormous targets are exceptions to the *defence* gate only.
+ // Their motion gate still applies, and a stationary ordinary First One ship
+ // is not automatically a total derelict. No race-based geometry is inferred.
+ const shadow=!!hull.shadowEquipment,capacitor=hull.powerModel==='capacitor',firstOne=isFirstOneTechnology(hull);
+ const outpost=shadow&&reviewedShadowOutpostProfile(hull),planetKiller=capacitor&&reviewedPlanetKillerProfile(hull);
+ if(trial?.chameleon||((shadow||capacitor||firstOne)&&!outpost&&!planetKiller))return {allowed:false,reason:'Mass Driver specialist defences require further research'};
+ if(trial&&outpost&&!trial.condition?.damage?.specialist?.diffusers)return {allowed:false,reason:'Mass Driver requires authoritative Shadow diffuser damage state'};
+ if(trial&&planetKiller&&(!trial.vorlonPower?.capacitors?.power_capacitor||!trial.advancedSystems))return {allowed:false,reason:'Mass Driver requires authoritative capacitor and shield state'};
  if((adaptive&&!hull.adaptiveArmour)||(trial&&hull.adaptiveArmour&&(!adaptive||!adaptive.allocated||!integer(adaptive.allocated.matter??0))))return {allowed:false,reason:'Mass Driver requires reviewed adaptive armour state'};
  return {allowed:true};
 }

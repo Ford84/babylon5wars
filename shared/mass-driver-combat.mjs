@@ -6,6 +6,7 @@ import {facingDirections,physicalMountArc,lineOfSight} from './weapon-targeting.
 import {isStarbase,chooseBaseSection,systemDamageCapacity} from './starbase-rules.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
 import {massDriverDamage,massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain} from './specialist-warfare.mjs';
+import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {adaptiveProtection} from './adaptive-armour.mjs';
 import {conventionalInterception} from './interception-policy.mjs';
 const profile=u=>hullProfile(u.private_state?.trial?.libraryId??u.public_state?.libraryId??u.libraryId);
@@ -25,7 +26,7 @@ export const massDriverInterception=contributions=>conventionalInterception(cont
 // Called only for an already confirmed hit; no hit-location die is requested.
 // Base choices share the normal attacker/target/turn ledger. Boundary and
 // HCV side choices remain defender decisions, never a random default.
-export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},direction,sectionChoice,resolvedDamage}){
+export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},direction,sectionChoice,resolvedDamage,diffuserJournal=[]}){
  const hull=profile(target);if(!hull||state?.libraryId!==hull.id||state.shipDestroyed||!Number.isSafeInteger(turn)||turn<1)throw new RangeError('Invalid Mass Driver target state');
  const eligible=massDriverResearchTarget(shooter,target,hull,isStarbase(hull));if(!eligible.allowed)throw new RangeError(eligible.reason);
  const printedDamage=massDriverDamage(dice),damage=resolvedDamage??printedDamage,bearing=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null});
@@ -42,7 +43,7 @@ export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},d
   section=incoming;
   if(!structureFor(hull,section)){
    const sides=hullSystems(hull.id).filter(s=>s.kind==='structure'&&s.section!=='primary').map(s=>s.section);
-   if(!sides.length)section='primary';
+   if(!sides.length||primaryOnlyShadow(hull))section='primary';
    else if(['port','starboard'].includes(section)&&sides.includes('forward')&&sides.includes('aft')){const choices=['forward','aft'],beam=Math.abs(bearing.relative-90)<1e-8||Math.abs(bearing.relative-270)<1e-8;
     // Compendium Determining What Was Hit: HCV charts represent the forward and rear halves.
     if(beam){if(sectionChoice===undefined)return {requiresChoice:true,choiceType:'hitChart',choices};if(!choices.includes(sectionChoice))throw new RangeError('Invalid structure section');section=sectionChoice;}
@@ -52,12 +53,13 @@ export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},d
  }
  const system=structureFor(hull,section);if(!system)throw new RangeError('No reviewed facing structure');
  const capacity=systemDamageCapacity(hull,system),marked=state.tracks[system.id]?.marked;if(!Number.isSafeInteger(marked)||marked<0||marked>capacity)throw new RangeError('Invalid facing structure track');
- if(marked===capacity||(state.sectionsLost?.includes(section)||state.destroyedSections?.includes(section)))return {requiresChoice:false,state:structuredClone(state),damage,applied:0,permanentAbsorbed:0,adaptiveAbsorbed:0,discarded:damage,trace:[],section,ledger};
+ if(marked===capacity||(state.sectionsLost?.includes(section)||state.destroyedSections?.includes(section)))return {requiresChoice:false,state:structuredClone(state),damage,applied:0,permanentAbsorbed:0,adaptiveAbsorbed:0,diffuserAbsorbed:0,discarded:damage,trace:[],section,ledger};
  const adaptiveArmour=adaptiveProtection(target.private_state?.trial?.advancedSystems?.adaptiveArmour,'matter');
- const result=applyVorchanStandardVolley({state,damage,incoming,linkedLocation:{section,token:system.id,candidates:[system.id],systemId:system.id},forcedChart:section,matter:true,noOverkill:true,adaptiveArmour,attacker:shooter,target,turn,attackerId:shooter.id,weaponCategory:'matter',weaponOrigin:'younger-race'});
+ const result=applyVorchanStandardVolley({state,damage,incoming,linkedLocation:{section,token:system.id,candidates:[system.id],systemId:system.id},forcedChart:section,matter:true,noOverkill:true,adaptiveArmour,diffuserJournal,attacker:shooter,target,turn,attackerId:shooter.id,weaponCategory:'matter',weaponOrigin:'younger-race'});
  if(result.requiresChoice)return result;
  const applied=result.state.tracks[system.id].marked-marked;
  // Canonical advanced/hardened armour still applies to younger-race matter weapons.
  const permanentAbsorbed=Math.min(damage,result.trace[0]?.armour??0),adaptiveAbsorbed=Math.min(damage-permanentAbsorbed,result.trace[0]?.adaptiveArmour??0);
- return {...result,damage,applied,permanentAbsorbed,adaptiveAbsorbed,discarded:damage-permanentAbsorbed-adaptiveAbsorbed-applied,section,ledger};
+ const diffuserAbsorbed=result.trace.reduce((sum,t)=>sum+(t.diffuserAbsorbed??0),0);
+ return {...result,damage,applied,permanentAbsorbed,adaptiveAbsorbed,diffuserAbsorbed,discarded:damage-permanentAbsorbed-adaptiveAbsorbed-diffuserAbsorbed-applied,section,ledger};
 }
