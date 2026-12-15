@@ -65,7 +65,10 @@ export const MINESWEEPER_SOURCE_PROFILES=freeze({
  'centauri-seltat-v1-2e-s5':freeze({sha256:'02cdcce36f794a94ebc9cf4ec091dbba9ec561e18bd8455cc25528d6ddfc7f75',bonus:4,ordinary:0,special:2,boxes:10,thrust:4,armour:0,defence:freeze([8,10])}),
  'centauri-leevan-v3-2e-wcr':freeze({sha256:'df6fedc0612ebb5e8ad59b55c4e01da2bcd152af5e24d6a7f09008e161e2c0ce',bonus:3,ordinary:2,special:3,boxes:9,thrust:3,armour:2,defence:freeze([10,11])})
 });
-export function minesweeperSourceProfile(hull){const p=MINESWEEPER_SOURCE_PROFILES[hull?.id];return p&&hull.source?.sha256===p.sha256?p:null;}
+// Exact disabled source records may be exercised through the existing scoped
+// custom-test registry; never add these research hulls to the public catalogue.
+const minesweeperSourceId=hull=>typeof hull?.id==='string'&&hull.id.startsWith('custom-test:')&&hull.selectable===false&&hull.automaticCombatReady===false?hull.id.slice('custom-test:'.length):hull?.id;
+export function minesweeperSourceProfile(hull){const p=MINESWEEPER_SOURCE_PROFILES[minesweeperSourceId(hull)];return p&&hull.source?.sha256===p.sha256?p:null;}
 
 // Convert only the exact source complement, once at operations initialisation.
 // Ordinary and specialist craft use the normal shuttle lifecycle, but retain
@@ -76,7 +79,7 @@ export function applyMinesweeperComplement(hull,ship,shuttles){
  check(craft.length===p.ordinary+p.special&&new Set(craft.map(c=>c.slot)).size===craft.length,'Minesweeper complement does not match source');
  return craft.map(c=>{
   const special=c.slot>p.ordinary,stats={...c.stats,boxes:p.boxes,thrust:p.thrust,armour:special?p.armour:0,defence:{forward:p.defence[0],aft:p.defence[0],port:p.defence[1],starboard:p.defence[1]}};
-  return special?{...c,craftType:'minesweeping-shuttle',label:ship.label+' · Minesweeping Shuttle '+(c.slot-p.ordinary),stats:{...stats,id:hull.id+'-minesweeping-shuttle',mineDetectionBonus:4}}:{...c,stats};
+  return special?{...c,craftType:'minesweeping-shuttle',label:ship.label+' · Minesweeping Shuttle '+(c.slot-p.ordinary),stats:{...stats,id:minesweeperSourceId(hull)+'-minesweeping-shuttle',mineDetectionBonus:4}}:{...c,stats};
  });
 }
 
