@@ -5,9 +5,9 @@ import {SetupPanel,FleetPanel,ServicesPanel} from './CampaignFleetPanels.jsx';
 import './campaign.css';
 
 function CreateCampaign({api,create,busy}){
- const [template,setTemplate]=useState(null),[name,setName]=useState('Border Patrol'),[opponent,setOpponent]=useState(''),[year,setYear]=useState('2259'),[visibility,setVisibility]=useState('secret'),[limit,setLimit]=useState('30'),[hold,setHold]=useState('1'),[elimination,setElimination]=useState(false),[endurance,setEndurance]=useState(true),[missions,setMissions]=useState(true),[independentFighters,setIndependentFighters]=useState(false),[payment,setPayment]=useState('upfront'),[advanced,setAdvanced]=useState(false),[json,setJson]=useState(''),[error,setError]=useState('');
- useEffect(()=>{let live=true;api('/campaigns/template?progression=1').then(t=>{if(live){setTemplate(t);setName(t.name);setYear(String(t.year));setLimit(String(t.maxPulses));setHold(String(t.progression?.holdPulses??1));setElimination(t.progression?.elimination??false);setVisibility(t.visibility);setEndurance(t.endurance);setMissions(t.missions);setIndependentFighters(t.independentFighters===true);setPayment(t.payment);setJson(JSON.stringify(t,null,2));}}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[api]);
- const scenario=()=>({...template,name:name.trim(),year:Number(year),visibility,maxPulses:Number(limit),endurance,missions,independentFighters,payment,progression:{holdPulses:Number(hold),elimination}});
+ const [template,setTemplate]=useState(null),[name,setName]=useState('Border Patrol'),[opponent,setOpponent]=useState(''),[year,setYear]=useState('2259'),[visibility,setVisibility]=useState('secret'),[limit,setLimit]=useState('30'),[hold,setHold]=useState('1'),[elimination,setElimination]=useState(false),[endurance,setEndurance]=useState(true),[missions,setMissions]=useState(true),[independentFighters,setIndependentFighters]=useState(false),[specialistReady,setSpecialistReady]=useState(false),[payment,setPayment]=useState('upfront'),[advanced,setAdvanced]=useState(false),[json,setJson]=useState(''),[error,setError]=useState('');
+ useEffect(()=>{let live=true;api('/campaigns/template?progression=1').then(t=>{if(live){setTemplate(t);setName(t.name);setYear(String(t.year));setLimit(String(t.maxPulses));setHold(String(t.progression?.holdPulses??1));setElimination(t.progression?.elimination??false);setVisibility(t.visibility);setEndurance(t.endurance);setMissions(t.missions);setIndependentFighters(t.independentFighters===true);setSpecialistReady(t.specialistReady===true);setPayment(t.payment);setJson(JSON.stringify(t,null,2));}}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[api]);
+ const scenario=()=>({...template,name:name.trim(),year:Number(year),visibility,maxPulses:Number(limit),endurance,missions,independentFighters,specialistReady,payment,progression:{holdPulses:Number(hold),elimination}});
  return <section className="panel"><h2>Create Campaign</h2>
  {!template&&<p role="status">Loading Scenario Template…</p>}
  {error&&<p role="alert" className="error">{error}</p>}
@@ -20,7 +20,8 @@ function CreateCampaign({api,create,busy}){
  <label>Maximum Pulses<input required type="number" min="1" max="1000" value={limit} disabled={busy} onChange={e=>setLimit(e.target.value)}/></label>
  <label>Consecutive Objective Hold Pulses<input required type="number" min="1" max={Number(limit)||1} value={hold} disabled={busy} onChange={e=>setHold(e.target.value)}/></label>
  <label>Payment<select value={payment} disabled={busy} onChange={e=>setPayment(e.target.value)}><option value="upfront">Upfront</option><option value="instalments">Instalments</option></select></label>
- <label><input type="checkbox" checked={missions} disabled={busy} onChange={e=>setMissions(e.target.checked)}/> Optional Fleet Missions</label>
+ <label><input type="checkbox" checked={missions} disabled={busy||specialistReady} onChange={e=>setMissions(e.target.checked)}/> Optional Fleet Missions</label>
+ <label><input type="checkbox" checked={specialistReady} disabled={busy} onChange={e=>{setSpecialistReady(e.target.checked);if(e.target.checked)setMissions(false);}}/> Specialist Hulls (Development: Ready Combat Only)</label>
  <label><input type="checkbox" checked={independentFighters} disabled={busy} onChange={e=>setIndependentFighters(e.target.checked)}/> Independent Fighter Flights (Scenario Opt-In)</label>
  <label><input type="checkbox" checked={endurance} disabled={busy} onChange={e=>setEndurance(e.target.checked)}/> Endurance</label>
  <label><input type="checkbox" checked={elimination} disabled={busy} onChange={e=>setElimination(e.target.checked)}/> Elimination Victory</label>
@@ -53,8 +54,9 @@ export default function CampaignScreen({api,user,campaignId,setCampaignId,onBatt
  scope.current=campaignId;
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;version.current++;};},[]);
  function accept(v){if(alive.current&&v?.id===scope.current)setView(old=>old?.id===v.id&&old.revision>v.revision?old:v);}
- const loadCatalog=()=>{setCatalogError('');api('/campaigns/catalog').then(c=>{if(alive.current)setCatalog(c);}).catch(e=>{if(alive.current)setCatalogError(e.message);});};
- useEffect(()=>{loadCatalog();},[api]);
+ const specialistCatalogue=view?.id===campaignId&&view?.definition?.specialistReady===true;
+ const loadCatalog=()=>{setCatalogError('');setCatalog([]);const selected=scope.current;api('/campaigns/catalog'+(specialistCatalogue?'?specialistReady=1':'')).then(c=>{if(alive.current&&scope.current===selected)setCatalog(c);}).catch(e=>{if(alive.current&&scope.current===selected)setCatalogError(e.message);});};
+ useEffect(()=>{loadCatalog();},[api,campaignId,specialistCatalogue]);
  useEffect(()=>{if(!pending&&!busy)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[pending,busy]);
  useEffect(()=>{
   let live=true,reading=false;setView(null);setOnline(false);setError('');setNotice('');setHex('');setSystem('');
