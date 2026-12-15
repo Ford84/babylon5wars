@@ -14,6 +14,7 @@ import {createVorlonPower} from '../shared/vorlon-power.mjs';
 import {outpostScenarioId} from '../shared/shadow-outpost.mjs';
 import {reviewedPlanetKillerProfile} from '../shared/planet-killer-source-layout.mjs';
 import {reviewedShadowOutpostProfile} from '../shared/shadow-outpost-source.mjs';
+import {reconcileSpecialistDamage} from '../shared/specialist-combat-state.mjs';
 import {hasFirstOneCapability} from '../shared/first-one-technology.mjs';
 import {allocateAdaptiveArmour,recordAdaptiveExposure,adaptiveOptions} from '../shared/adaptive-armour.mjs';
 import {shieldDecisions,validateShieldDecisions} from '../shared/shield-decisions.mjs';
@@ -310,6 +311,8 @@ test('source-reviewed Shadow Regeneration Outpost: direct primary hit allows one
  const [a]=make(),b=specialistUnit(h),t=b.private_state.trial,state=t.condition.damage;
  const system=h.scs.systems.find(s=>s.id==='primary_structure'),cap=systemDamageCapacity(h,system);
  assert.equal(cap,140);state.tracks.primary_structure.marked=cap-4;
+ // The pre-existing damage was suffered last turn, not by the current shot.
+ reconcileSpecialistDamage(h,state,turn-1);
  assert.equal(massDriverResearchTarget(a,b,h).allowed,true);
  assert.equal(massDriverResearchTarget(a,{...b,speed:1},h).allowed,false);
  const publicView={...b,private_state:undefined,public_state:{...b.public_state,damage:structuredClone(state)}};
@@ -357,4 +360,14 @@ test('remote dark matter does not disable public Mass Driver combat, but hidden 
  for(const hexes of [[{q:a.q,r:a.r}],[{q:b.q,r:b.r}],[{q:4,r:5}]]){const blocked=check(hexes);assert.equal(blocked.admission.allowed,false);assert.throws(blocked.declare,/dark matter|Line of sight blocked/);}
  const hidden={...b,contactOnly:true,private_state:undefined,public_state:{contactOnly:true,unitClass:'enormous'}};
  assert.equal(massDriverFireAdmission({shooter:a,target:hidden,mount,verifiedTerrain:true,terrainHazards:[{type:'dark-matter-cloud',hexes:[{q:12,r:12}]}]}).allowed,false);
+});
+
+test('single-map hyperspace preserves stationary fire, dice and structural overkill',()=>{
+ const [a]=make(),b=unit(enormous,'b','p2',2,5,1),ships=[a,b],state=b.private_state.trial.condition.damage;
+ const system=enormous.scs.systems.find(s=>s.id==='forward_structure'),cap=systemDamageCapacity(enormous,system);state.tracks[system.id].marked=cap-4;
+ const hyperspace={...scenario,terrainType:'hyperspace'},declarations=[{playerId:'p1',fire:validateFireDeclaration({playerId:'p1',ships,turn,fire:{shots:[shot]},terrain:'hyperspace'})},{playerId:'p2',fire:{shots:[]}}];
+ const s={turn,phase:'fire_resolution',combatFlow:'automatic',ships,declarations,defences:[{playerId:'p1',defence:{assignments:[]},directions:{}},{playerId:'p2',defence:{assignments:[]},directions:incoming(ships)}],ewSnapshot:structuredClone(ships),scenario:hyperspace,journal:[],approaches:{},baseSectionChoices:{},choices:{},locks:{p1:true,p2:true}};
+ let ended=0;const rolls=[];resolveShipTier(s,n=>{rolls.push(n);return n===20?1:10;},{attackShips:x=>x.ships,members:()=>['p1','p2'],endTurn:()=>{ended++;}});
+ assert.equal(ended,1);assert.equal(s.pending.length,0);assert.deepEqual(rolls,[20,...Array(8).fill(10)]);
+ const hit=s.journal.find(e=>e.type==='damage_resolved').outcomes[0];assert.equal(hit.damage,140);assert.equal(hit.applied,4);assert.equal(hit.discarded,136);
 });
