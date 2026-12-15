@@ -25,6 +25,7 @@ import {createWeaponAnimator} from './weapon-effects-3d.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {mapEnvironment} from '../shared/map-environment.mjs';
 import {createTacticalSky,tacticalSkyKind} from './hyperspace-background.js';
+import {mapVisualKind} from '../shared/map-visual-settings.mjs';
 import * as THREE from 'three';
 import {DEFAULT_VORCHAN_MODEL_ID} from '../shared/vorchan-models.mjs';
 import {applyVorchanColourScheme,getVorchanMaterial} from './vorchanMaterial.js';
@@ -87,7 +88,7 @@ function makeFighterFormation(flight,fighterGeometries,instancing=true){
 function makeShuttleToken(){const group=new THREE.Group(),body=new THREE.Mesh(new THREE.ConeGeometry(3,9,3),new THREE.MeshStandardMaterial({color:0xffd98a}));body.rotation.x=-Math.PI/2;body.position.y=2;group.add(body);return group;}
 function makeBallisticToken(){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(15,0.8,8,40),new THREE.MeshBasicMaterial({color:0xffb15b}));ring.rotation.x=Math.PI/2;g.add(ring);const marker=new THREE.Mesh(new THREE.OctahedronGeometry(3),new THREE.MeshBasicMaterial({color:0xffcf91}));marker.position.y=5;g.add(marker);return g;}
 
-export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment,onRenderAudit,onPerformanceSample,auditFighters=false,auditTokens=false,useTacticalModels=true,useGpuCompression=true,preferGpuTextures=true,scenarioObjects,planetCrackerOptions,terrainHazards=[],turn=null,tacticalGraphics,onTacticalGraphicsChange,onGraphicsUnavailable,assetVerificationTier,benchmarkRenderer,hyperspaceSettings}){
+export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment,onRenderAudit,onPerformanceSample,auditFighters=false,auditTokens=false,useTacticalModels=true,useGpuCompression=true,preferGpuTextures=true,scenarioObjects,planetCrackerOptions,terrainHazards=[],turn=null,tacticalGraphics,onTacticalGraphicsChange,onGraphicsUnavailable,assetVerificationTier,benchmarkRenderer,hyperspaceSettings,mapVisualSettings}){
  // Diagnostic-only comparison switch. Ordinary game callers always use the combined renderer.
  const diagnosticMode=onPerformanceSample&&['baseline','instancing'].includes(benchmarkRenderer)?benchmarkRenderer:'combined';
  const instanceUnits=diagnosticMode!=='baseline';
@@ -98,7 +99,8 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
  const earthEditor=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('earthCalibration')==='1';
  const [earthSettings,setEarthSettings]=useState(()=>({...EARTH_4H_DEFAULT}));
  const earthSettingsRef=useRef(earthSettings);earthSettingsRef.current=earthSettings;
- const hyperspaceSettingsRef=useRef(hyperspaceSettings);hyperspaceSettingsRef.current=hyperspaceSettings;
+ const visualKind=mapVisualKind(environment,terrainHazards),settings=mapVisualSettings??(visualKind==='hyperspace'?hyperspaceSettings:undefined);
+ const visualSettingsRef=useRef(settings);visualSettingsRef.current=settings;
  const [gravityVisible,setGravityVisible]=useState(()=>{try{return localStorage.getItem('b5w_gravity_flow')!=='off';}catch{return true;}});
  // Live maps have one quality authority; standalone asset-verification fixtures may request an explicit tier only without app graphics.
  const planetQuality=graphics?.planet??normalisePlanetQuality(assetVerificationTier);
@@ -123,8 +125,8 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
   // Keep the board as a background, physically below the tactical object plane.
   // No change to ship positions, rings, weapon origins or celestial placement.
   const boardScene=new THREE.Scene(),boardY=-4;
-  const skyKind=tacticalSkyKind(environment),sky=createTacticalSky(THREE,{kind:skyKind,resolution:skyKind==='normal-space'?(graphicsId==='performance'?512:1024):(graphicsId==='performance'?256:graphicsId==='high'?640:384)});
-  if(skyKind==='hyperspace'&&hyperspaceSettingsRef.current)sky.setSettings(hyperspaceSettingsRef.current);
+  const skyKind=tacticalSkyKind(visualKind),sky=createTacticalSky(THREE,{kind:visualKind,resolution:skyKind==='normal-space'?(graphicsId==='performance'?512:1024):(graphicsId==='performance'?256:graphicsId==='high'?640:384)});
+  if(visualSettingsRef.current)sky.setSettings(visualSettingsRef.current);
   boardScene.add(sky.mesh);
   host.dataset.tacticalSky=sky.kind;host.dataset.tacticalSkyTime='0';
   host.dataset.hyperspaceBackground=sky.kind==='hyperspace'?'procedural':'off';host.dataset.hyperspaceTime='0';
@@ -184,7 +186,7 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
   const earthPass=createEarthRenderPass(renderer,scene,camera,{underlayScene:boardScene,earthLightOrigin,earthProfile:earth4HRenderProfile(earthSettingsRef.current)});
   const draw=()=>{sky.refresh(renderer,camera);host.dataset.tacticalSkyTime=String(sky.time);if(sky.kind==='hyperspace')host.dataset.hyperspaceTime=String(sky.time);const earth=Number(host.dataset.terrainEarthProfileCount||0)>0,theia=Number(host.dataset.terrainTheiaProfileCount||0)>0,blackHole=Number(host.dataset.terrainBlackHoleProfileCount||0)>0;earthPass.render({earth,theia,blackHole,earthRoots:earth?terrainLayer.earthRoots():[]});host.dataset.earthSolarDiagnostics=JSON.stringify(earth?earthPass.earthSolarDiagnostics():[]);host.dataset.blackHoleFinalRender=String(blackHole);host.dataset.earthFinalRender=String(earth);host.dataset.theiaFinalRender=String(theia);};
   const render=()=>{const probe=performanceRef.current;if(!probe){draw();return;}const start=performance.now();draw();const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;const fighterStats={flights:0,slots:0,instancedFlights:0,batches:0};for(const {unit:s} of layout){if(s.kind!=='fighter-flight')continue;const entry=instances.get(s.id);if(!entry)continue;const audit=fighterFormationAudit(entry.model);fighterStats.flights++;fighterStats.slots+=audit.formationCount;if(audit.fighterInstanced)fighterStats.instancedFlights++;fighterStats.batches+=audit.fighterDrawBatches;}probe({diagnosticMode,fighterStats,cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size,pooledUnits:unitPool.stats(),modelCache:modelCacheStats(),jumpVortices:jumpAnimator?.snapshot()??[]});};
-  const terrainLayer=createTerrainModelLayer({scene,map,render,host,graphics,maxTextureSize:renderer.capabilities.maxTextureSize,maxAnisotropy:renderer.capabilities.getMaxAnisotropy(),earth4FSettings:()=>earthSettingsRef.current,legacyMeteorVariants:diagnosticMode!=='combined'});
+  const terrainLayer=createTerrainModelLayer({scene,map,render,host,graphics,maxTextureSize:renderer.capabilities.maxTextureSize,maxAnisotropy:renderer.capabilities.getMaxAnisotropy(),earth4FSettings:()=>earthSettingsRef.current,blackHoleSettings:()=>visualSettingsRef.current,legacyMeteorVariants:diagnosticMode!=='combined'});
   const updateTerrain=()=>terrainLayer.update(inputs.current.terrainHazards,inputs.current.planetQuality,inputs.current.turn,inputs.current.scenarioObjects);
   const updateGravityVisibility=()=>terrainLayer.setGravityVisible(inputs.current.gravityVisible);
   const updateWhirlpoolBoundaries=()=>terrainLayer.setWhirlpoolBoundariesVisible(inputs.current.whirlpoolBoundaries);
@@ -332,14 +334,14 @@ export default function Map3D({ships,selected,setSelected,onOpenShipSheet,preset
   const pickAt=(clientX,clientY,openSheet=false)=>{const rect=renderer.domElement.getBoundingClientRect();mouse.set((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(pick.filter(mesh=>!mesh.parent?.userData.jumpVisualFinished),false);if(hits.length){const id=unitPickId(hits[0]);if(id===undefined)return;if(openSheet){inputs.current.onOpenShipSheet?.(id);}else inputs.current.setSelected(id===inputs.current.selected?null:id);}else if(!openSheet)inputs.current.setSelected(null);};
   const removeWheel=installViewerWheel(renderer.domElement,factor=>inputs.current.zoomBy(factor));
   jumpAnimator=createJumpPointAnimator(scene,render);
-  const weaponAnimator=createWeaponAnimator(scene,render,hexPoint);engine.current={updateHyperspaceCalibration(){if(sky.kind==='hyperspace'){sky.setSettings(hyperspaceSettingsRef.current);render();}},updateEarthCalibration(){earthPass.setEarthProfile(earth4HRenderProfile(earthSettingsRef.current));applyEarth4FMaterials(scene,earthSettingsRef.current,renderer.capabilities.getMaxAnisotropy());terrainLayer.refreshEarthQuality();render();},updateCamera:refreshView,updateUnits,updateSelection,pickAt,updateScenarioOverlay,updateTerrain,updateGravityVisibility,updateWhirlpoolBoundaries,playWeapons:weaponAnimator.play};updateUnits();updateGravityVisibility();updateWhirlpoolBoundaries();updateTerrain();updateScenarioOverlay();weaponAnimator.play(volleyRef.current);
+  const weaponAnimator=createWeaponAnimator(scene,render,hexPoint);engine.current={updateMapCalibration(){sky.setSettings(visualSettingsRef.current);terrainLayer.refreshBlackHoleCalibration();render();},updateEarthCalibration(){earthPass.setEarthProfile(earth4HRenderProfile(earthSettingsRef.current));applyEarth4FMaterials(scene,earthSettingsRef.current,renderer.capabilities.getMaxAnisotropy());terrainLayer.refreshEarthQuality();render();},updateCamera:refreshView,updateUnits,updateSelection,pickAt,updateScenarioOverlay,updateTerrain,updateGravityVisibility,updateWhirlpoolBoundaries,playWeapons:weaponAnimator.play};updateUnits();updateGravityVisibility();updateWhirlpoolBoundaries();updateTerrain();updateScenarioOverlay();weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(refreshView);resize.observe(host);refreshView();
    // The sky alone needs a continuous clock; cap its updates and suspend hidden/reduced-motion views.
    let skyLast=performance.now();const skyTimer=sky.animated?window.setInterval(()=>{const now=performance.now(),dt=(now-skyLast)/1000;skyLast=now;if(!alive||document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches||renderer.getContext().isContextLost())return;sky.advance(dt);render();},125):null;
   return()=>{alive=false;if(skyTimer!==null)window.clearInterval(skyTimer);sky?.dispose();jumpAnimator.dispose();terrainLayer.dispose();earthPass.dispose();clearOverlay();weaponAnimator.dispose();resize.disconnect();removeWheel();unitPool.dispose();clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);disposeDecoderWhenIdle();for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
- },[preset,modelId,environment,useTacticalModels,useGpuCompression,preferGpuTextures,graphicsId,diagnosticMode]);
+ },[preset,modelId,environment,visualKind,useTacticalModels,useGpuCompression,preferGpuTextures,graphicsId,diagnosticMode]);
  useEffect(()=>engine.current?.updateEarthCalibration(),[earthSettings]);
- useEffect(()=>engine.current?.updateHyperspaceCalibration(),[hyperspaceSettings]);
+ useEffect(()=>engine.current?.updateMapCalibration(),[settings]);
  useEffect(()=>engine.current?.updateUnits(),[ships]);
  useEffect(()=>engine.current?.updateSelection(),[selected]);
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
