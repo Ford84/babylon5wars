@@ -31,9 +31,9 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
  if(command.type==='power'&&s.phase==='power'){
   const hull=hullProfile(t.libraryId),systemPower=systemPowerForHull(hull.id),jumpEngine=hull.scs.systems.find(x=>x.kind==='jump-engine');
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
-  if(!Array.isArray(deactivated))fail('Invalid power deactivation');
+  if(!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length)fail('Invalid power deactivation');
   if(surpriseRestricted(t,s.turn)){if(purchasedThrust||extraEW||command.doubleArm?.length||Object.values(command.tractorReserve??{}).some(Boolean)||command.extraJumpRecharge||command.missileTransfers?.length)fail('Surprised ship has no usable reactor power');shutdown=false;deactivated=Object.keys(systemPower).filter(id=>!e.destroyedSystems.includes(id));}
-  else deactivated=[...new Set([...deactivated,...inactiveCruiseWeapons(t).filter(id=>!e.destroyedSystems.includes(id))])];
+  else if(t.campaignReadiness)deactivated=[...new Set([...deactivated,...inactiveCruiseWeapons(t).filter(id=>!e.destroyedSystems.includes(id))])];
   if(e.shadowCloud?.consecutive>0&&(extraEW||command.extraJumpRecharge))fail('Energy Damping Field prevents extra EW and jump recharge purchases');
   if(isCapacitorHull(hull)){
    if(!Array.isArray(deactivated)||deactivated.length||command.doubleArm?.length||Object.keys(command.tractorReserve??{}).length||Object.keys(command.guardianModes??{}).length||command.missileTransfers?.length)fail('Unsupported capacitor system order');
@@ -58,7 +58,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
    if(mode.mode==='switching')deactivated=[...new Set([...deactivated,mount.id])];
   }
   if(s.operations&&t.jump?.maintaining){deactivated=[...new Set([...deactivated,...hull.weaponMounts.map(x=>x.id).filter(id=>!e.destroyedSystems.includes(id)),...[]])];if(purchasedThrust||extraEW)fail('Maintaining a jump point uses all spare power');}
-  if(s.operations&&jumpEngine&&deactivated.includes(jumpEngine.id)&&!jumpDeactivationStatus(hull,t).allowed)fail(jumpDeactivationStatus(hull,t).reason);
+  if(s.operations&&jumpEngine&&deactivated.includes(jumpEngine.id)&&!surpriseRestricted(t,s.turn)&&!jumpDeactivationStatus(hull,t).allowed)fail(jumpDeactivationStatus(hull,t).reason);
   if(!int(purchasedThrust)||!int(extraEW)||!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length||deactivated.some(id=>!Object.hasOwn(systemPower,id)||e.destroyedSystems.includes(id))||typeof shutdown!=='boolean')fail('Invalid power allocation');
   if(purchasedThrust&&(isStarbase(hull)||isOrbitalSatellite(hull)||e.commandDisabled||e.engineShort||e.destroyedSystems.includes(engineSystem(hull)?.id??'engine')))fail('This engine cannot purchase thrust');
   if(extraEW&&(hasMultipleSensors(hull)?e.commandDisabled||e.powerOff||!boostableSensor(hull,sensorArrayStates(hull,t,{destroyedSystems:e.destroyedSystems,deactivated})):deactivated.includes(sensorSystem(hull)?.id??'sensors')||e.sensorStrength===0))fail('Inactive sensors cannot purchase EW');
