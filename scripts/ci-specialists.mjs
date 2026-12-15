@@ -3,6 +3,7 @@
 // the dedicated GPU compression pipeline when its own implementation changes.
 const entry=(id,paths,tests='',group=null)=>Object.freeze({id,paths,tests:tests.split(' ').filter(Boolean),group});
 export const SPECIALISTS=Object.freeze([
+ entry('tactical-campaign-interface',/^(?:src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css|main\.jsx|OptionalModuleBoundary\.jsx)|shared\/(?:module-features|campaign-[^/]+)\.mjs|worker\/campaign-[^/]+\.mjs|scripts\/campaign-browser-smoke\.mjs|tests\/campaign-stage10\.test\.mjs)$/,'campaign-stage10','interface'),
  entry('battle-fullscreen',/^(?:src\/(?:useBattleFullscreen\.jsx|battle-fullscreen\.css)|scripts\/battle-fullscreen-browser\.mjs)$/,'','battle-fullscreen'),
  entry('jump-point-visuals',/^(?:shared\/jump-point-visuals\.mjs|src\/(?:jump-point-effects-3d\.js|JumpPoint2D\.jsx|DimensionalBattle\.jsx)|public\/images\/effects\/gold-jump-vortex-v1\.jpg|tests\/(?:jump-point-visuals\.test\.mjs|fixtures\/jump-point\.(?:html|jsx))|scripts\/jump-point-browser\.mjs)$/,'jump-point-visuals','tactical'),
  entry('tactical-craft-instancing',/^(?:src\/(?:Map3D\.jsx|map-unit-scene\.mjs)|tests\/map-unit-scene\.test\.mjs|scripts\/(?:small-craft-tactical|tactical-lod)-browser\.mjs|tests\/fixtures\/(?:small-craft-tactical|tactical-lod)\.(?:jsx|html))$/,'map-unit-scene','tactical'),
