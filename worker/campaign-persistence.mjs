@@ -37,4 +37,4 @@ async function applyCampaignCommand(db,{campaignId,actorId,expectedRevision,comm
  if(result.meta?.changes!==1){const latest=await readCampaign(db,campaignId,actorId);const prior=replay(latest,actorId,commandId,fingerprint);if(prior)return prior;throw new CampaignError("stale-revision")}
  return {duplicate:false,appliedRevision:next.revision,view:campaignView(next,actorId)};
 }
-export {CampaignError,insertCampaign,loadCampaign,applyCampaignCommand};
+export {CampaignError,insertCampaign,loadCampaign,applyCampaignCommand,readCampaign};
