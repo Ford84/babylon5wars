@@ -1,0 +1,71 @@
+import {check,record,copy,integer} from './campaign-state.mjs';
+
+// Portable server-owned condition contract. Never accept this from a client.
+// Tactical geometry, target orders and phase locks are not strategic damage.
+const inventoryKeys=['ammunitionReserve','ammunitionReserves','yMissileReserve','marineReserve','replacementPilots','ballisticLaunchers','disabledOfficers','killedOfficers','cargo','vorlonPower','capturedWeaponsLocked'];
+const advancedKeys=['shields','jammers','adaptiveArmour','graviticGenerators'];
+const trial=u=>u.private_state.trial;
+const select=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(o??{},k)).map(k=>[k,copy(o[k])]));
+// Translate local battle clocks, preserving future delays and past history;
+// the campaign does not equate a strategic pulse with one tactical turn.
+const turnKeys=new Set(['turn','lastCriticalTurn','lastRepairTurn','repairLandedTurn','completedTurn','majorInitiativeTurn','disabledTurn','recoveredTurn','launchedTurn','lastWeaponTurn','lastDamagedTurn','hangarInterruptedTurn','transferTurn','cargoTransferTurn','readyTurn','committedTurn','extraRechargeTurn','cooldownTurn','stabiliseThrough','osatStabiliseThrough']);
+function rebase(value,sourceTurn,key=''){
+ if(Array.isArray(value))return value.map(v=>rebase(v,sourceTurn));
+ if(record(value)){
+  if(key==='weaponHistory')return Object.fromEntries(Object.entries(value).map(([id,n])=>[id,Number.isInteger(n)?n-sourceTurn:n]));
+  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,rebase(v,sourceTurn,k)]));
+ }
+ return turnKeys.has(key)&&Number.isInteger(value)?value-sourceTurn:value;
+}
+function craftFor(battle,ship,key){
+ const xs=(battle[key]??[]).filter(c=>c.carrierId===ship.id);
+ // Stage 6 must decide the fate of deployed/escaped/captured craft first.
+ check(xs.every(c=>['aboard','destroyed','disbanded','lost'].includes(c.status)),'Resolve non-aboard craft before recording campaign condition');
+ const aboard=xs.filter(c=>c.status==='aboard');
+ check(aboard.every(c=>c.owner_id===ship.owner_id&&!c.tractorHeld&&!c.podAttachment&&!c.capturedBy&&!c.fighters?.some(f=>f.recovery)),'Resolve captured or recovering craft before recording campaign condition');
+ return copy(aboard);
+}
+export function captureCampaignCondition(battle,ship){
+ check(battle.status==='finished'&&integer(battle.turn,1)&&battle.ships.some(x=>x.id===ship.id),'Finished battle required');
+ const t=trial(ship);check(record(t.condition)&&record(t.condition.damage)&&record(t.condition.effects),'Missing authoritative ship condition');
+ check(!t.condition.damage.shipDestroyed,'Destroyed ship cannot return to service');
+ // Target-specific EW locks cannot refer to a future battle's units.
+ check(!(t.condition.effects.ewLock?.turn>battle.turn),'Resolve pending target-specific EW lock before transfer');
+ return {version:1,initial:false,catalogId:t.libraryId,dataRevision:t.shipDataRevision??null,sourceTurn:battle.turn,condition:copy(t.condition),inventory:select(t,inventoryKeys),advanced:select(t.advancedSystems,advancedKeys),jump:t.jump?{readyTurn:t.jump.readyTurn??battle.turn,powered:t.jump.powered!==false}:null,fighterFlights:craftFor(battle,ship,'fighterFlights'),shuttles:craftFor(battle,ship,'shuttles')};
+}
+export function validateCarryover(p,u){
+ check(record(p)&&p.version===1&&p.initial===false&&p.catalogId===u.catalogId&&p.dataRevision===u.dataRevision&&integer(p.sourceTurn,1),'Invalid portable ship condition');
+ check(record(p.condition)&&record(p.condition.damage)&&record(p.condition.damage.tracks)&&record(p.condition.effects)&&!p.condition.damage.shipDestroyed,'Invalid saved damage');
+ check(record(p.inventory)&&Object.keys(p.inventory).every(k=>inventoryKeys.includes(k))&&record(p.advanced)&&Object.keys(p.advanced).every(k=>advancedKeys.includes(k)),'Invalid persistent inventory');
+ for(const k of ['fighterFlights','shuttles']){
+  check(Array.isArray(p[k])&&new Set(p[k].map(c=>c.id)).size===p[k].length&&p[k].every(c=>record(c)&&typeof c.id==='string'&&c.status==='aboard'&&!c.capturedBy&&!c.tractorHeld&&!c.podAttachment),'Invalid saved carrier complement');
+ }
+ check(p.fighterFlights.every(f=>typeof f.flightType==='string'&&Array.isArray(f.fighters)&&new Set(f.fighters.map(x=>x.slot)).size===f.fighters.length),'Invalid saved fighter flight');
+ return p;
+}
+export function restoreCampaignCondition(battle,ship,p,u){
+ validateCarryover(p,u);
+ const t=trial(ship),from=p.sourceTurn;
+ const freshTracks=t.condition.damage.tracks,old=p.condition.damage.tracks;
+ check(Object.keys(freshTracks).length===Object.keys(old).length&&Object.keys(freshTracks).every(k=>record(old[k])&&integer(old[k].marked,0)),'Saved condition does not match pinned hull tracks');
+ t.condition=rebase(copy(p.condition),from);t.condition.lastCriticalTurn=0;
+ for(const k of inventoryKeys){if(Object.hasOwn(p.inventory,k))t[k]=rebase(copy(p.inventory[k]),from);else delete t[k];}
+ for(const k of advancedKeys)if(Object.hasOwn(p.advanced,k)){check(record(t.advancedSystems),'Missing advanced system state');t.advancedSystems[k]=rebase(copy(p.advanced[k]),from);}
+ if(p.jump&&t.jump){t.jump={...t.jump,readyTurn:Math.max(1,p.jump.readyTurn-from),powered:p.jump.powered,maintaining:false};}
+ // Rebase the finite ballistic inventory without manufacturing magazines.
+ for(const l of Object.values(t.ballisticLaunchers??{})){l.turn=1;delete l.committedTurn;}
+ for(const key of ['fighterFlights','shuttles']){
+  const oldCraft=p[key],ids=new Map(oldCraft.map((c,i)=>[c.id,ship.id+'-campaign-'+key+'-'+(i+1)]));
+  const imported=oldCraft.map(c=>{
+   const n=rebase(copy(c),from);n.id=ids.get(c.id);n.carrierId=ship.id;n.owner_id=ship.owner_id;n.status='aboard';n.q=ship.q;n.r=ship.r;n.facing=ship.facing;n.motionFacing=ship.facing;n.speed=ship.speed;n.initiative=null;
+   if(c.originalCarrierId)n.originalCarrierId=ship.id;
+   if(c.partialFlightRoot)n.partialFlightRoot=ids.get(c.partialFlightRoot)??n.id;
+   delete n.movement;delete n.launchedTurn;delete n.terrainHazardEffects;delete n.hyperspaceCurrent;delete n.sameHexPrevious;
+   return n;
+  });
+  battle[key]=(battle[key]??[]).filter(c=>c.carrierId!==ship.id).concat(imported);
+ }
+ // Operations always uses the explicit surviving craft lists, never purchases.
+ t.fighterComplement=battle.fighterFlights.filter(c=>c.carrierId===ship.id).map(f=>copy(f));
+ return t;
+}
