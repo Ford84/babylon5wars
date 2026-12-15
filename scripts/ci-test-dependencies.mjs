@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('tactical-campaign-progression',/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage9[^/]*\.test\.mjs)$/,'campaign-stage9'),
  entry('tactical-campaign-logistics',/^(?:shared\/(?:campaign-[^/]+|ship-condition|critical-repair)\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage7[^/]*\.test\.mjs)$/,'campaign-stage7 campaign-stage7-catalogue'),
  entry('tactical-campaign-economy',/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage8[^/]*\.test\.mjs)$/,'campaign-stage8 campaign-stage8-catalogue'),
  entry('tactical-campaign-aftermath',/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|worker\/automated-game\.mjs|tests\/campaign-stage6[^/]*\.test\.mjs)$/,'campaign-stage6 campaign-stage6-craft campaign-stage6-engine'),
