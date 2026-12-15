@@ -39,7 +39,7 @@ test('fighter production is paid once; supply and two-pulse attrition apply',()=
 });
 test('independent encounter handoff retains active survivors without recreating a ship',()=>{
  const s=deploy(setup({near:true,endurance:false})),a=s.taskForces[0],b=s.taskForces[1];pulse(s,{[a.id]:['h-1-2'],[b.id]:['h-1-2']});
- const e=s.movement.encounters[0];e.status='battle-requested';let seq=0;
+ const e=s.movement.encounters[0];reduceMovement(s,{type:'encounter-decision',encounterId:e.id,choice:'fight'},'p1',rules);let seq=0;
  const engine={makeFighter:independentBattleFlight,newId:()=> 'tactical-'+(++seq),die:(n,s)=>campaignRoll(s,n),validateRows(rows,players,year,flights){assert.equal(rows.length,0);validateIndependentBattleFlights(flights,players,'standard');},create(rows,players,die,flights){return {status:'active',turn:1,phase:'initiative',ships:[],fighterFlights:flights,shuttles:[],journal:[],campaignIndependentFlights:true};}};
  const {battle,link}=prepareCampaignBattle(s,e.id,'p1','fighter-battle',engine);
  assert.equal(battle.ships.length,0);assert.equal(survivingIndependentOwners(battle).length,2);assert.ok(link.unitMap.every(m=>m.kind==='fighter'));
