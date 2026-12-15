@@ -6,6 +6,7 @@ import {campaignBattleEngine} from '../worker/campaign-battle-engine.mjs';
 import {prepareCampaignBattle} from '../shared/campaign-battle.mjs';
 import {campaignView,validateCampaign} from '../shared/campaign-state.mjs';
 import {jumpAvailability} from '../shared/jump-operations.mjs';
+import {jumpRechargeAfterShutdown} from '../shared/jump-power.mjs';
 
 test('real engine: reviewed Vorchan encounter starts with mission-specific charge and linked identity',()=>{
  const s=newSetup({campaignId:'real-encounter',ownerId:'p1',opponentId:'p2',seed:42,scenario:testCampaignDefinition(),creationFingerprint:'a'.repeat(64)});
@@ -20,7 +21,7 @@ test('real engine: reviewed Vorchan encounter starts with mission-specific charg
  assert.equal(battle.operations,true);assert.equal(battle.ships.length,2);assert.equal(battle.status,'active');assert.equal(link.unitMap.length,2);
  const silent=battle.ships.find(x=>x.owner_id==='p1'),ready=battle.ships.find(x=>x.owner_id==='p2');
  for(const guns of Object.values(silent.private_state.trial.weaponReadiness))for(const h of Object.values(guns)){assert.equal(h.lastFiredTurn,0);assert.equal(h.lastActivatedTurn,1);}
- assert.equal(silent.private_state.trial.jump.readyTurn,17);assert.equal(jumpAvailability(battle,silent).ready,false);
- assert.ok(ready.private_state.trial.weaponReadiness.plasma_forward[1].lastFiredTurn<0);
+ assert.equal(silent.private_state.trial.jump.readyTurn,jumpRechargeAfterShutdown(campaignBattleEngine.lookup(s.units.find(u=>u.ownerId==='p1').catalogId),1));assert.equal(jumpAvailability(battle,silent).ready,false);
+ assert.ok(Object.values(ready.private_state.trial.weaponReadiness).flatMap(Object.values).every(h=>h.lastFiredTurn<0));
  assert.equal(campaignView(s,'p1').battleLinks[0].unitMap[0].battleUnitId,silent.id);
 });
