@@ -22,12 +22,17 @@ export function reduceAftermath(s,handoff,actor,rules){
  check(integer(handoff.battleRevision,1)&&canonical(handoff.unitMap)===canonical(link.unitMap),'Invalid handoff mapping');
  const b=copy(handoff.state),owners=new Set(link.unitMap.map(m=>m.ownerId));
  check(b.status==='finished'&&integer(b.turn,1)&&(handoff.winner===null||owners.has(handoff.winner))&&(b.winner??null)===handoff.winner,'Invalid finished result');
- check(Array.isArray(b.ships)&&b.ships.length===link.unitMap.length&&new Set(b.ships.map(x=>x.id)).size===b.ships.length,'Unexpected tactical roster');
- const entries=link.unitMap.map(m=>{
+ const shipMap=link.unitMap.filter(m=>m.kind!=='fighter'),fighterMap=link.unitMap.filter(m=>m.kind==='fighter');
+ check(Array.isArray(b.ships)&&b.ships.length===shipMap.length&&new Set(b.ships.map(x=>x.id)).size===b.ships.length,'Unexpected tactical roster');
+ const entries=shipMap.map(m=>{
   const u=s.units.find(x=>x.id===m.campaignUnitId),ship=b.ships.find(x=>x.id===m.battleUnitId);
   check(u&&ship&&u.ownerId===m.ownerId&&u.taskForceId===m.taskForceId&&owners.has(ship.owner_id)&&trial(ship).libraryId===u.catalogId&&(trial(ship).shipDataRevision??null)===u.dataRevision,'Tactical hull or ownership mismatch');
   return {m,u,ship,destroyed:rules.destroyed(ship,b.turn)};
  });
+ const fighterEntries=fighterMap.map(m=>{const u=s.units.find(x=>x.id===m.campaignUnitId),flight=(b.fighterFlights??[]).find(f=>f.id===m.battleUnitId);check(u?.kind==='fighter'&&u.ownerId===m.ownerId&&u.taskForceId===m.taskForceId&&flight?.campaignIndependent===true&&typeof rules.fighterAftermath==='function','Invalid independent flight handoff');const next=rules.fighterAftermath(u,flight,handoff.winner);return {m,u,flight,next};});
+ // Independent deployed/escaped flights remain their own strategic units.
+ // Landed flights instead enter the ordinary carrier recovery path.
+ b.fighterFlights=(b.fighterFlights??[]).filter(f=>!f.campaignIndependent||f.status==='aboard');
  const surviving=entries.filter(x=>!x.destroyed);
  const craft=rules.settleCraft(b,surviving.map(x=>x.ship),handoff.winner);
  const outcomes=[];
@@ -51,8 +56,9 @@ export function reduceAftermath(s,handoff,actor,rules){
   }else{x.next=next;o.resultTaskForceId=target.id;}
   outcomes.push(o);
  }
- const involved=new Set(entries.map(x=>x.u.id));
- s.units=s.units.filter(u=>!involved.has(u.id)).concat(entries.filter(x=>x.next).map(x=>x.next));
+ for(const {m,u,flight,next} of fighterEntries){const embarked=flight.status==='aboard'&&surviving.some(x=>x.ship.id===flight.carrierId&&x.ship.owner_id===u.ownerId);outcomes.push({campaignUnitId:u.id,originalOwnerId:m.ownerId,ownerId:m.ownerId,catalogId:u.catalogId,taskForceId:m.taskForceId,disposition:next?(flight.status==='escaped'?'withdrawn':'survived'):embarked?'embarked':'destroyed',...(next?{resultTaskForceId:m.taskForceId}:{})});}
+ const involved=new Set([...entries,...fighterEntries].map(x=>x.u.id));
+ s.units=s.units.filter(u=>!involved.has(u.id)).concat([...entries,...fighterEntries].filter(x=>x.next).map(x=>x.next));
  for(const f of fleets){
   if(!s.units.some(u=>u.taskForceId===f.id))continue;
   check(same(f.location,e.location),'Encounter fleet moved before aftermath');
