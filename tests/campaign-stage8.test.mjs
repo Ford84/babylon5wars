@@ -82,3 +82,21 @@ test('hostile yard pauses construction and prevents reinforcement deployment',()
  pulse(s);pulse(s);assert.equal(s.queues[0].status,'ready');
  s.taskForces[1].location=loc('h-0-2');assert.throws(()=>command(s,{type:'deploy-reinforcement',queueId:'build-alpha-one'}),RangeError);
 });
+
+test('commerce income can fund a subsequent legal construction purchase',()=>{
+ const s=fixture();money(s).cp=0;money(s).ep=51;
+ command(s,{type:'assign-convoy',taskForceId:'a',routeId:'west-trade'});
+ assert.throws(()=>build(s,'cargo-funded',50),RangeError);
+ pulse(s,{mission:'convoy',path:['h-1-2','h-2-2']});
+ assert.equal(money(s).cp,50);build(s,'cargo-funded',50);assert.deepEqual([money(s).ep,money(s).cp],[0,0]);
+ pulse(s);pulse(s);pulse(s);command(s,{type:'deploy-reinforcement',queueId:'build-alpha-cargo-funded'});
+ assert.equal(s.units.length,3);
+});
+test('cross-system convoy advances only when hyperspace arrival matches the designated endpoint',()=>{
+ const s=fixture(),r=s.definition.economy.convoys[0];r.stops=[{systemId:'west',hexId:'h-0-2'},{systemId:'east',hexId:'h-0-0'}];
+ command(s,{type:'assign-convoy',taskForceId:'a',routeId:r.id});
+ assert.throws(()=>reduceMovement(s,{type:'orders',pulse:1,orders:[{taskForceId:'a',mission:'convoy',path:[],jump:{routeId:'link',destinationHexId:'h-0-1'}}]},'p1',rules),RangeError);
+ pulse(s,{mission:'convoy',jump:{routeId:'link',destinationHexId:'h-0-0'}});assert.equal(s.taskForces[0].location.kind,'transit');assert.equal(money(s).cp,300);
+ pulse(s,{mission:'convoy'});assert.equal(money(s).cp,300);
+ pulse(s,{mission:'convoy'});assert.equal(s.taskForces[0].location.systemId,'east');assert.equal(money(s).cp,350);
+});
