@@ -1,3 +1,4 @@
+import {independentBattleFlight,validateIndependentBattleFlights} from '../shared/campaign-fighters.mjs';
 import {check,campaignRoll} from '../shared/campaign-state.mjs';
 import {campaignFleetRules} from '../shared/campaign-fleet.mjs';
 import {validateFleet,validateFleetPurchaseGroups} from '../shared/fleet-setup.mjs';
@@ -19,9 +20,10 @@ import {fleetEntryFromStoredShip} from './battle-persistence.mjs';
 
 const lookup=campaignFleetRules.lookup;
 export const campaignBattleEngine={
- lookup,newId:()=>crypto.randomUUID(),die:(sides,s)=>campaignRoll(s,sides),
+ lookup,makeFighter:independentBattleFlight,newId:()=>crypto.randomUUID(),die:(sides,s)=>campaignRoll(s,sides),
  validateReadiness(entries){
   for(const e of entries){
+   if(e.unit.kind==='fighter'){check(e.readiness==='ready','Independent flight surprise/cruise adapter not supported');continue;}
    const h=lookup(e.unit.catalogId);check(h,'Campaign hull unavailable');
    const special=e.readiness!=='ready'||e.jumpCold||e.ambushAdvantage;
    // Specialist reactor, organic and sectional power require separate review.
@@ -48,13 +50,15 @@ export const campaignBattleEngine={
   const trial={...newVorchanTrialState(battleUnitId,unit.ownerId,position.q,position.r,position.facing),...options,libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:options.fighterFlights??{}};
   return {id:battleUnitId,owner_id:unit.ownerId,label:hull.name,...position,campaignCarryover:unit.condition.version===1,public_state_json:JSON.stringify({libraryId:hull.id,trial:true,combatPoints:unit.combatPoints}),private_state_json:JSON.stringify({trial})};
  },
- validateRows(rows,players,year){
+ validateRows(rows,players,year,flights=[]){
+  const autonomousOwners=validateIndependentBattleFlights(flights,players,'standard');
+  if(!rows.length){check(autonomousOwners.length===players.length,'Both players need a force');return;}
   const entries=rows.map(fleetEntryFromStoredShip);
   // firstOneEra is not included in the legacy stored-entry helper.
   entries.forEach((e,i)=>{const p=JSON.parse(rows[i].private_state_json).trial;if(p.firstOneEra!==undefined)e.firstOneEra=p.firstOneEra;});
-  const checked=validateFleet(entries,players,'standard','free',{battleYear:year});validateFleetPurchaseGroups(checked,players);
+  const checked=validateFleet(entries,players,'standard','free',{battleYear:year,autonomousOwners});validateFleetPurchaseGroups(checked,players);
  },
- create(rows,players,initialDie){return createBattle(rows,players,'standard',{operations:true,interactiveDice:true,mapEnvironment:'normal-space',scenario:{...SCENARIO_RULES,id:'campaign-encounter',label:'Campaign Encounter',terrainType:'clear-space'},initialDie,skipInitialDamageIds:rows.filter(r=>r.campaignCarryover).map(r=>r.id)});},
+ create(rows,players,initialDie,campaignFlights=[]){return createBattle(rows,players,'standard',{operations:true,interactiveDice:true,mapEnvironment:'normal-space',scenario:{...SCENARIO_RULES,id:'campaign-encounter',label:'Campaign Encounter',terrainType:'clear-space',vorlonStartingChargePolicy:'full'},initialDie,campaignFlights,skipInitialDamageIds:rows.filter(r=>r.campaignCarryover).map(r=>r.id)});},
  applyReadiness(ship,entry,battle,die){
   const h=lookup(entry.unit.catalogId),t=ship.private_state.trial;
   const cold=entry.readiness==='unarmed'||entry.readiness==='surprised';
