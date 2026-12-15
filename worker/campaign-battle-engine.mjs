@@ -60,7 +60,17 @@ export const campaignBattleEngine={
   const unavailable=new Set(inactiveCruiseWeapons(t));
   for(const mount of h.weaponMounts){
    const l=t.ballisticLaunchers?.[mount.id],profile=ballisticProfile(mount.weaponId);
-   if(l&&profile&&(cold||unavailable.has(mount.id)))t.ballisticLaunchers[mount.id]=updateBallisticPower(l,{turn:1,powered:false,profile});
+   if(l&&profile){
+    if(cold||unavailable.has(mount.id)||l.magazineDestroyed){
+     t.ballisticLaunchers[mount.id]={...updateBallisticPower(l,{turn:1,powered:false,profile}),...(!profile.magazine&&!profile.generated&&!l.magazineDestroyed?{campaignColdStart:true}:{})};
+    }else{
+     // Strategic battle stations restore energy arming, never spent ammunition.
+     const next={...l,turn:1,online:true};delete next.committedTurn;delete next.campaignColdStart;
+     if(profile.magazine)next.chargedTurns=next.stored?profile.armingTurns:0;
+     else{next.stored=profile.capacity;if(profile.generated)next.chargedTurns=profile.armingTurns;}
+     t.ballisticLaunchers[mount.id]=next;
+    }
+   }
   }
   const sustained=advancedSystemConfig(h).sustained;
   if(entry.ambushAdvantage)for(const [id,state] of Object.entries(t.advancedSystems?.sustained??{}))if(sustained[id])state.armed=Math.max(state.armed,sustained[id].armingTurns-1);
