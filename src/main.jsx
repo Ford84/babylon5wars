@@ -33,6 +33,7 @@ import BattleJournal from './BattleJournal.jsx';
 import {useBattleFullscreen} from './useBattleFullscreen.jsx';
 import {facingLabel} from '../shared/ship-facing.mjs';
 import './style.css';
+const TacticalCampaign=React.lazy(()=>import('./CampaignScreen.jsx'));
 const ShipDesigner=React.lazy(()=>import('../modules/starship-designer/ui/ShipDesigner.jsx'));
 
 
@@ -46,6 +47,7 @@ function App(){
  const [apparentSheetId,setApparentSheetId]=useState(null);
  const [selected,setSelected]=useState(''),[scs,setSCS]=useState(false),[initiativeOpen,setInitiativeOpen]=useState(false),[revealedAttack,setRevealedAttack]=useState(null);
  const [designerOpen,setDesignerOpen]=useState(false),[moduleSettings,setModuleSettings]=useState(null);
+ const [campaignEnabled,setCampaignEnabled]=useState(false),[campaignOpen,setCampaignOpen]=useState(false),[campaignId,setCampaignId]=useState('');
  const [repairState,setRepairState]=useState({scope:'',drafts:{}}),[scsFocus,setScsFocus]=useState(null);
  const repairScope=gameId+':'+detail?.game.turn+':'+detail?.game.phase_id;
  const repairDrafts=repairState.scope===repairScope?repairState.drafts:{};
@@ -60,7 +62,7 @@ function App(){
   return readApiResponse(response);
  },[token]);
  // Optional capability discovery fails closed without blocking the ordinary game.
- useEffect(()=>{let active=true;const refresh=async()=>{try{const f=await api('/features');if(active){setModuleSettings(f.starshipDesigner??null);if(!f.starshipDesigner?.enabled)setDesignerOpen(false);}}catch{/* Preserve the last confirmed capability during transient network errors. Initial discovery remains closed. */}};setModuleSettings(null);if(token){refresh();const timer=setInterval(refresh,15000);return()=>{active=false;clearInterval(timer);};}return()=>{active=false;};},[api,token]);
+ useEffect(()=>{let active=true;const refresh=async()=>{try{const f=await api('/features');if(active){setModuleSettings(f.starshipDesigner??null);setCampaignEnabled(f.tacticalCampaign?.enabled===true);if(!f.tacticalCampaign?.enabled)setCampaignOpen(false);if(!f.starshipDesigner?.enabled)setDesignerOpen(false);}}catch{/* Preserve the last confirmed capability during transient network errors. Initial discovery remains closed. */}};setModuleSettings(null);setCampaignEnabled(false);setCampaignOpen(false);setCampaignId('');if(token){refresh();const timer=setInterval(refresh,15000);return()=>{active=false;clearInterval(timer);};}return()=>{active=false;};},[api,token]);
  const load=useCallback(async({force=false}={})=>{
   if(!token)return;
   const scope=token+':'+gameId+':'+previewOnly;
@@ -109,12 +111,14 @@ function App(){
  const openApparent=id=>{setSelected(id);setApparentSheetId(id);setSCS(true);};
  const openActual=value=>{setApparentSheetId(null);setSCS(value);};
  const openShipSheet=id=>{if(!ships.some(s=>s.id===id))return false;setSelected(id);openActual(true);return true;};
- const openGame=(id,preview=false)=>{exitFullscreen();setClientBattleHulls([]);setDesignerOpen(false);syncCache.current=null;scsWindow.closeAll();setLastBattleSync(0);setRepairState({scope:'',drafts:{}});setScsFocus(null);setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setApparentSheetId(null);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
- const designing=!!(token&&user&&moduleSettings?.enabled&&designerOpen&&!active);
+ const openGame=(id,preview=false)=>{setCampaignOpen(false);exitFullscreen();setClientBattleHulls([]);setDesignerOpen(false);syncCache.current=null;scsWindow.closeAll();setLastBattleSync(0);setRepairState({scope:'',drafts:{}});setScsFocus(null);setGame(id);setPreviewOnly(preview);setDetail(null);setEvents([]);setSelected('');setSCS(false);setApparentSheetId(null);setInitiativeOpen(false);setRevealedAttack(null);setInvite('');setError('');};
+ const openCampaign=()=>{openGame('');setCampaignOpen(true);};
+ const campaigning=!!(token&&user&&campaignEnabled&&campaignOpen&&!active);
+ const designing=!!(token&&user&&moduleSettings?.enabled&&designerOpen&&!active&&!campaigning);
  const music=useBattleMusic(musicScene({signedIn:!!token,designing,previewOnly,gameId,status:detail?.game.status}));
- return <main ref={fullscreenRoot} data-hud-panel={fullscreen?(hudPanel??'none'):undefined} className={designing?'designer-shell':active?'automated-game'+(fullscreen?' battle-fullscreen':''):'staging'}><header><div><small>{designing?'CENTAURI SHIPYARD':active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>{if(designing)setDesignerOpen(false);else openGame('')}}>Battle Lobby</button>{!active&&user&&moduleSettings?.enabled&&!designing&&<button className="secondary" onClick={()=>setDesignerOpen(true)}>Starship Designer</button>}<button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button><button type="button" className="secondary" aria-label={music.muted?'Unmute Audio':'Mute Audio'} aria-pressed={music.muted} onClick={music.toggle}>{music.muted?'Unmute Audio':'Mute Audio'}</button></>}</div></header>
+ return <main ref={fullscreenRoot} data-hud-panel={fullscreen?(hudPanel??'none'):undefined} className={campaigning?'campaign-shell':designing?'designer-shell':active?'automated-game'+(fullscreen?' battle-fullscreen':''):'staging'}><header><div><small>{campaigning?'STRATEGIC COMMAND':designing?'CENTAURI SHIPYARD':active?'TACTICAL COMMAND':'BATTLE PREPARATION'}</small><h1>Babylon 5 Wars</h1></div><div>{token&&<><button className="secondary" onClick={()=>{if(designing)setDesignerOpen(false);else openGame('')}}>Battle Lobby</button>{campaignEnabled&&user&&!campaigning&&(!active||campaignId)&&<button className="secondary" onClick={openCampaign}>{active?'Return To Campaign':'Tactical Campaign'}</button>}{!active&&user&&moduleSettings?.enabled&&!designing&&!campaigning&&<button className="secondary" onClick={()=>setDesignerOpen(true)}>Starship Designer</button>}<button className="secondary" onClick={()=>action(async()=>{await api('/logout','POST');sessionStorage.removeItem('b5w_token');setToken('');setUser(null);openGame('');})}>Sign Out</button><button type="button" className="secondary" aria-label={music.muted?'Unmute Audio':'Mute Audio'} aria-pressed={music.muted} onClick={music.toggle}>{music.muted?'Unmute Audio':'Mute Audio'}</button></>}</div></header>
   {error&&<p role="alert" className="error">{error}</p>}
-  {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:designing?<OptionalModuleBoundary key={user.id} onClose={()=>setDesignerOpen(false)}><React.Suspense fallback={<p role="status">Loading Starship Designer…</p>}><ShipDesigner features={moduleSettings} key={user.id} userId={user.id} api={api} onLaunch={id=>openGame(id)} onClose={()=>setDesignerOpen(false)}/></React.Suspense></OptionalModuleBoundary>:!active?<>
+  {!token?<><PlayerAccess {...{name,setName,password,setPassword,login,busy,modelId,setModel}}/></>:campaigning?<OptionalModuleBoundary key={'campaign:'+user.id} onClose={()=>setCampaignOpen(false)}><React.Suspense fallback={<p role="status">Loading Tactical Campaign…</p>}><TacticalCampaign key={user.id} api={api} user={user} campaignId={campaignId} setCampaignId={setCampaignId} onBattle={id=>openGame(id)} onClose={()=>setCampaignOpen(false)}/></React.Suspense></OptionalModuleBoundary>:designing?<OptionalModuleBoundary key={user.id} onClose={()=>setDesignerOpen(false)}><React.Suspense fallback={<p role="status">Loading Starship Designer…</p>}><ShipDesigner features={moduleSettings} key={user.id} userId={user.id} api={api} onLaunch={id=>openGame(id)} onClose={()=>setDesignerOpen(false)}/></React.Suspense></OptionalModuleBoundary>:!active?<>
    <LobbyScreen {...{user,title,setTitle,busy,action,api,mapPreset,modelId,openGame,setPositions,joinCode,setJoin,games,gameId,detail,setup,mapMode,setMode,tacticalGraphics,changeTacticalGraphics,positions,previewOnly,invite,setInvite}}/>
   </>:detail.dimensionalBattle?<DimensionalBattle key={gameId} detail={detail} userId={user?.id} send={send} busy={busy} error={error}/>:detail.cssPreview?<CSSBattlePreview key={gameId} detail={detail} userId={user?.id} send={send} busy={busy}/>:!detail.automated?<section className="panel"><h2>Earlier Battle Version</h2><p>This battle’s records are preserved. Start a new battle to use automatic condition, rules and damage tracking.</p><button onClick={()=>openGame('')}>Return To Battle Lobby</button></section>:<>
    <div className="battle-timeline-region"><BattleTimeline detail={detail} ships={ships}/></div>
