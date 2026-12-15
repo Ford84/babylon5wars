@@ -1,3 +1,4 @@
+import {massDriverResearchMount,massDriverResearchTarget} from './specialist-warfare.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
@@ -125,7 +126,7 @@ export function targetFireControlIndex(hullClass){
 // Direct standard-damage and individual pulse volleys; no ballistic or area fire.
 export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPrevious=null}){
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
- if(!h||primaryOnlyShadow(h)||hasShadowLayout(h)||hasIntegratedPilot(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
+ if(!h||primaryOnlyShadow(h)||hasShadowLayout(h)||hasIntegratedPilot(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream','mass-driver'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
  const bearing=facingDirections(shooter,target,{sameHexPrevious});
  if(!Number.isFinite(bearing.relative))return [];
  const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;
@@ -212,6 +213,13 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const havocBonus=havocLockOn(target,turn,ew.lockedOn||elintOffensive>0);
  const total=defence===null?null:defence+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier+interceptorWeb;
  const blockers=[];
+ if(weapon.id==='mass-driver'){
+  const eligibility=massDriverResearchTarget(shooter,target,targetHull,isStarbase(targetHull));
+  if(!massDriverResearchMount(shooterHull,mount))blockers.push('Mass Driver mount remains research-only or has an unverified arc');
+  if(!eligibility.allowed)blockers.push(eligibility.reason);
+  if(calledShot!=null)blockers.push('Mass Driver cannot make called shots');
+  if(terrain!=='clear-space')blockers.push('Mass Driver research requires clear space');
+ }
  if(phaseRestrictions(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn,weapon.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');
  if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');

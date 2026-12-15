@@ -7,6 +7,7 @@ import {isCapacitorHull,capacitorCharge} from '../shared/vorlon-power.mjs';
 import {dischargeLevel,lightningWeaponId,dischargeWeaponId,modernProfiles,planVorlonFire,activeLightningCriticals,modernInterceptable} from '../shared/vorlon-modern-weapons.mjs';
 import {enormousBlockingHexes,lineOfSight as unitLineOfSight} from '../shared/weapon-targeting.mjs';
 import {baseCalledShotOptions} from '../shared/weapon-targeting.mjs';
+import {massDriverFireAdmission} from '../shared/mass-driver-combat.mjs';
 import {weaponForMode} from '../shared/weapon-mode-profile.mjs';
 import {electroPulseUnitEligible} from '../shared/electro-pulse-resolution.mjs';
 import {defensiveOnly} from '../shared/interception-policy.mjs';
@@ -108,7 +109,8 @@ function ConventionalWeapons({ship,t,turn,detail,send,busy}){
  const chosenRate=(m,w)=>{const opts=rateOptions(m,w);return opts.includes(rates[m.id])?rates[m.id]:opts.at(-1);};
  const rateFields=(m,w)=>variableRate(w)?{rateOfFireTurns:chosenRate(m,w)}:{};
  const targetAllowed=(m,w,enemy)=>{
-  const mode=modeFor(m,w);if(w.id==='electro-pulse-gun'&&!electroPulseUnitEligible(enemy))return false;if(mode==='Sustained'&&['shuttle','fighter-flight'].includes(enemy.kind))return false;
+  const mode=modeFor(m,w);if(w.id==='mass-driver')return mode==='Standard'&&detail.scenario?.terrainType==='clear-space'&&massDriverFireAdmission({shooter:ship,target:enemy,mount:m,units:detail.ships,blockingHexes:terrainBlockingHexes(detail.scenario),verifiedTerrain:true}).allowed;
+  if(w.id==='electro-pulse-gun'&&!electroPulseUnitEligible(enemy))return false;if(mode==='Sustained'&&['shuttle','fighter-flight'].includes(enemy.kind))return false;
   if(mode==='Sustained'){try{return advancedFireReadiness({weapon:w,trial:t,mountId:m.id,turn,order:{mode},conditions:verifiedSustainedConditions({source:ship,target:enemy,mount:m,turn})}).ready;}catch{return false;}}
   return true;
  };

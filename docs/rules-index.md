@@ -558,4 +558,9 @@ Stage 4A individual fighter tractor route: Compendium p92 / PDF p93; exact survi
 
 - Stage 4B specialist shuttle lifecycle: Kitchen Sink §§9.6.3, 9.9.5–9.9.7 (pp164–165, 174–175); printed offensive allowance, spend for detection rather than combat, specialist source complement protection, real ordinary hangar transactions. See `docs/stage4b-centauri-specialist.md`, `tests/battle-minefield.test.mjs`.
 
+### Phase 9H.3 — Mass Driver derelict admission (research only)
+Compendium PDF p91 / Kitchen Sink §8.7.1: total derelicts are exceptions to stationary ordinary-hull evasion. Conservative implementation requires all reviewed engine and thruster tracks destroyed on a stationary conventional capital/HCV, not a submitted flag or temporary shortage. This is an explicit implementation interpretation, not a printed damage threshold. Kitchen Sink §§12.5.5 and 6.8: existing asteroid LOS and fighter defence rules tested without expanding fighter escort fire to non-ballistic attacks. See docs/centauri-phase9h3.md and tests/mass-driver-integration.test.mjs. No public registration; latest CI pending.
+
+- Stage 4B.4 follow-up: Compendium p90/PDF p91, Kitchen Sink §8.7.1 pp116–117, Tavor v3 SCS p1. Retain merged research-only Mass Driver guided/automatic pipeline, use shared target gate in weapon selector, and retain verified last-entry bearing in admission and structure damage. See `docs/centauri-phase9h3.md`, `tests/mass-driver-integration.test.mjs`. Missing Tavor arc wedges and optional conversion details remain explicit blockers.
+
 - Stage 4B.3 conventional small-craft fire at stationary mines: Kitchen Sink §§9.9.5–9.9.6 pp174–175. See `shared/battle-small-craft-mine-fire.mjs`, `tests/battle-small-craft-mine-fire.test.mjs`. Shared weapon reservations, no specific fighter lock-on, doubled range penalty, local surplus and per-gun mine armour.

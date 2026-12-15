@@ -1,3 +1,5 @@
+import {isStarbase} from './starbase-rules.mjs';
+import {massDriverResearchMount,massDriverResearchTarget} from './specialist-warfare.mjs';
 import {isSlicer,isFullSlicer,isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
@@ -69,6 +71,12 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
   if(shot.role==='offensive'){
    const target=byId.get(shot.targetId);
    if(!target||target.owner_id===playerId||!isId(shot.targetId))throw new RangeError('Offensive fire needs an enemy ship target');
+   if(card.id==='mass-driver'){
+    if(!massDriverResearchMount(hullProfile(ship.public_state.libraryId),mount))throw new RangeError('Mass Driver mount remains research-only or has an unverified arc');
+    const h=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId),eligibility=massDriverResearchTarget(ship,target,h,isStarbase(h));
+    if(!eligibility.allowed)throw new RangeError(eligibility.reason);
+    if(mode!=='Standard'||shot.calledShot!=null||shot.darkMatterBlind||shot.targetIds!==undefined||podCollateralHost(ship,target,ships))throw new RangeError('Mass Driver requires direct Standard fire at facing structure');
+   }
    if(isSlicer(card)){
     if(target.kind==='fighter-flight'?!fighterFlightStatus(target).activeSlots.includes(shot.slicerFighterSlot):shot.slicerFighterSlot!==undefined)throw new RangeError('Declare the individual fighter before rolling');
     if(podCollateralHost(ship,target,ships))throw new RangeError('Divided slicer fire on attached pods requires collateral replay review');
