@@ -1,4 +1,5 @@
 import {check,id,record,integer,copy,campaignRoll,validateCampaign} from './campaign-state.mjs';
+import {refreshContacts,pursuitObservation} from './campaign-intelligence.mjs';
 
 // Strategic axial directions, numbered 1–6 for arrival scatter.
 const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
@@ -17,9 +18,9 @@ function capability(s,f,rules){const all=units(s,f).map(u=>rules.movementCapabil
 function ensurePulse(s){if(!s.movement)s.movement={locked:[],encounters:[]};return s.movement;}
 function visibleTarget(s,actor,targetId){
  if(s.definition.visibility==='open'){const f=s.taskForces.find(f=>f.id===targetId&&f.ownerId!==actor);return f?{id:f.id,location:copy(f.location)}:null;}
- // Stage 4 owns confirmed contacts. Never validate a guessed hidden fleet ID
+ // Use only this player's recorded contacts, including last-known reports. Never validate a guessed hidden fleet ID
  // by looking it up in the authoritative enemy roster.
- const c=s.contacts.find(c=>c.ownerId===actor&&c.id===targetId&&c.confirmed===true&&id(c.taskForceId)&&c.location?.kind==='system');
+ const c=s.contacts.find(c=>c.ownerId===actor&&c.id===targetId&&id(c.taskForceId)&&c.location?.kind==='system');
  return c?{id:c.taskForceId,location:copy(c.location)}:null;
 }
 function validateOrder(s,f,o,rules){
@@ -73,17 +74,18 @@ function resolvePulse(s,rules){
  markContacts(s,blocked);
  // Pursuers follow resolved targets in dependency order. Cycles (including
  // mutual pursuit) use start-of-pulse snapshots. Secret contacts use last
- // confirmed coordinates until Stage 4 supplies refreshed observations.
+ // coordinates only when observed by the player's sensors.
  const pending=new Map(pursuers.map(f=>[f.id,f]));
  while(pending.size){
-  const ready=sorted([...pending.values()]).filter(f=>!pending.has(orders.get(f.id).targetId)||s.definition.visibility!=='open');
+  const ready=sorted([...pending.values()]).filter(f=>!pending.has(orders.get(f.id).targetId));
   const batch=ready.length?ready:sorted([...pending.values()]);
-  const choices=batch.map(f=>{const o=orders.get(f.id);const target=s.definition.visibility!=='open'?o.targetLocation:ready.length?s.taskForces.find(x=>x.id===o.targetId)?.location:byId.get(o.targetId)?.location;return {f,o,target:target?copy(target):null};});
-  for(const {f,o,target} of choices){if(!blocked.has(f.id))pursue(s,f,o,target,capability(s,f,rules));pending.delete(f.id);}
+  const choices=batch.map(f=>{const o=orders.get(f.id);const raw=ready.length?s.taskForces.find(x=>x.id===o.targetId):byId.get(o.targetId);const target=raw?{...raw,mission:orders.get(raw.id)?.mission??raw.mission}:null;const observation=pursuitObservation(s,f,target,o,rules);return {f,o,target:observation.location?copy(observation.location):null,shadowRange:observation.shadowRange};});
+  for(const {f,o,target,shadowRange} of choices){if(!blocked.has(f.id))pursue(s,f,o,target,{shadowRange});pending.delete(f.id);}
   markContacts(s,blocked);
  }
  const groups=new Map();for(const f of sorted(s.taskForces)){if(f.location.kind!=='system')continue;const key=f.location.systemId+':'+f.location.hexId;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(f);}
  movement.encounters=[...groups.values()].filter(g=>new Set(g.map(f=>f.ownerId)).size>1).map((g,i)=>({id:'encounter-'+s.pulse+'-'+i,pulse:s.pulse,location:copy(g[0].location),taskForceIds:g.map(f=>f.id),decisions:[...new Set(g.map(f=>f.ownerId))].sort().map(ownerId=>({ownerId,choice:null})),status:'pending'}));
+ refreshContacts(s,rules);
  s.orders=[];movement.locked=[];if(movement.encounters.length)s.status='awaiting-battle';
  s.journal.push({type:'pulse-resolved',audience:s.participants.map(p=>p.id),message:'Campaign pulse '+s.pulse+' resolved'});
 }
