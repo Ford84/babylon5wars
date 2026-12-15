@@ -4,11 +4,12 @@ import ShipSystems from './ShipSystems.jsx';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {FIGHTER_CATALOG,fighterOptionsForCarrier,fighterPurchaseLimit,fighterPurchaseIsIndividual} from '../shared/fighter-catalog.mjs';
 import {availableInBattleYear,fleetHullAvailableInYear} from '../shared/battle-year.mjs';
+import {independentFighterCatalog} from '../shared/campaign-fighters.mjs';
 import {fleetEntryPoints} from '../shared/fleet-setup.mjs';
 const same=(a,b)=>a?.kind==='system'&&a.systemId===b?.systemId&&a.hexId===b?.hexId;
 const newId=()=>crypto.randomUUID();
 const byId=(xs,id)=>xs.find(x=>x.id===id);
-const nameFor=(catalog,id)=>byId(catalog,id)?.name??id;
+const nameFor=(catalog,id)=>byId(catalog,id)?.name??byId(independentFighterCatalog(),id)?.name??id;
 function Select({label,value,onChange,items,disabled=false,empty='Choose…'}){
  return <label>{label}<select value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}><option value="">{empty}</option>{items.map(x=><option key={x.id} value={x.id}>{x.label??x.name??x.id}</option>)}</select></label>;
 }
@@ -34,17 +35,29 @@ export function PurchaseEditor({catalog,side,year,onAdd,disabled=false,deploymen
  <button disabled={disabled||!chosen} onClick={()=>{try{const p=JSON.parse(options);if(!p||Array.isArray(p)||typeof p!=='object')throw Error('Purchase options must be an object');const allowed=['fighterFlights','fighterAmmo','combatFlyers','boarding','missileLoadout','hangarConversions','fleetService','firstOneEra','baseRotation','satelliteControl'];if(Object.keys(p).some(k=>!allowed.includes(k)))throw Error('Unknown purchase option');setError('');onAdd({...p,catalogId:hull,...(deployments.length?deployments[Number(deployment)]:{})});}catch(e){setError(e.message);}}}>{deployments.length?'Add Ship To Fleet':'Select Construction Hull'}</button>
  </div>;
 }
+function IndependentFlightEditor({side,year,onAdd,disabled,deployments=[]}){
+ const [selected,setSelected]=useState(''),[location,setLocation]=useState('0');
+ const choices=independentFighterCatalog().filter(f=>(!side.faction||side.faction===f.faction)&&availableInBattleYear(f,year));
+ const chosen=byId(choices,selected);
+ return <div className="campaign-order"><h3>Independent Fighter Flight</h3>
+ <Select label="Flight" value={selected} onChange={setSelected} items={choices.map(f=>({id:f.id,label:f.name+' · '+f.fullFlightCombatPoints+' CPV'}))} disabled={disabled}/>
+ {deployments.length>0&&<label>Starting Hex<select value={location} onChange={e=>setLocation(e.target.value)} disabled={disabled}>{deployments.map((x,i)=><option key={i} value={i}>{x.systemId} / {x.hexId}</option>)}</select></label>}
+ <button disabled={disabled||!chosen} onClick={()=>onAdd({catalogId:selected,kind:'fighter',...(deployments.length?deployments[Number(location)]:{})})}>{deployments.length?'Add Fighter Flight':'Select Fighter Construction'}</button>
+ <p className="hint">Six Fighters · Local Combat Movement Only · Two-Pulse Endurance When Enabled</p></div>;
+}
 export function SetupPanel({view,user,catalog,send,busy}){
  const side=view.definition.sides.find(x=>x.slot===ownSlot(view,user.id));
  const [drafts,setDrafts]=useState(()=>view.units.map(u=>shipDraft(u,byId(view.taskForces,u.taskForceId))));
  const [configIndex,setConfigIndex]=useState(null);
- const basePoints=drafts.reduce((n,p)=>n+(byId(catalog,p.catalogId)?.combatPoints??0),0);
+ const shipDrafts=drafts.filter(p=>p.kind!=='fighter'),flightDrafts=drafts.filter(p=>p.kind==='fighter');
+ const basePoints=drafts.reduce((n,p)=>n+(p.kind==='fighter'?byId(independentFighterCatalog(),p.catalogId)?.fullFlightCombatPoints??0:byId(catalog,p.catalogId)?.combatPoints??0),0);
  return <section className="panel"><h2>Campaign Fleet Preparation</h2><p>{titleCase(side.slot)} · {view.definition.year} · {side.budget} Point Budget</p>
  {view.setup.consent.map(p=><p key={p.id}>{p.id===user.id?'You':'Opponent'} · {p.accepted?p.ready?'Fleet Ready':'Preparing Fleet':'Invitation Pending'}</p>)}
- <PurchaseEditor catalog={catalog} side={side} year={view.definition.year} disabled={busy||drafts.length>=17} deployments={side.deployment} onAdd={p=>setDrafts(old=>[...old,p])}/>
- <h3>Deployment</h3><p>{drafts.length}/17 Ships · At Least {basePoints} Base Points (Final Cost Validated On Save)</p>
- {drafts.map((p,i)=><div className="campaign-order" key={i}><strong>{nameFor(catalog,p.catalogId)}</strong><p>{p.systemId} / {p.hexId}</p><button className="secondary" disabled={busy} onClick={()=>setDrafts(old=>old.filter((_,j)=>j!==i))}>Remove Ship</button></div>)}
- <button disabled={busy||!drafts.length} onClick={()=>send('setup',{type:'deploy',ships:drafts})}>Save Private Fleet</button>
+ <PurchaseEditor catalog={catalog} side={side} year={view.definition.year} disabled={busy||shipDrafts.length>=17} deployments={side.deployment} onAdd={p=>setDrafts(old=>[...old,p])}/>
+ {view.definition.independentFighters&&<IndependentFlightEditor side={side} year={view.definition.year} disabled={busy||flightDrafts.length>=17} deployments={side.deployment} onAdd={p=>setDrafts(old=>[...old,p])}/>}
+ <h3>Deployment</h3><p>{shipDrafts.length}/17 Ships · {flightDrafts.length}/17 Independent Flights · At Least {basePoints} Base Points (Final Cost Validated On Save)</p>
+ {drafts.map((p,i)=><div className="campaign-order" key={i}><strong>{nameFor(catalog,p.catalogId)}</strong><p>{p.systemId} / {p.hexId}</p><button className="secondary" disabled={busy} onClick={()=>setDrafts(old=>old.filter((_,j)=>j!==i))}>Remove Unit</button></div>)}
+ <button disabled={busy||!drafts.length} onClick={()=>send('setup',{type:'deploy',ships:shipDrafts,...(flightDrafts.length?{fighters:flightDrafts.map(({kind,...p})=>p)}:{})})}>Save Private Fleet</button>
  <button className="secondary" disabled={busy} onClick={()=>setDrafts(view.units.map(u=>shipDraft(u,byId(view.taskForces,u.taskForceId))))}>Restore Saved Fleet</button>
  {view.participants.find(p=>p.id===user.id)?.role==='owner'&&<button disabled={busy||!view.setup.consent.every(p=>p.accepted&&p.ready)||JSON.stringify(drafts)!==JSON.stringify(view.units.map(u=>shipDraft(u,byId(view.taskForces,u.taskForceId))))} onClick={()=>send('setup',{type:'start'})}>Start Campaign</button>}
  </section>;
@@ -57,14 +70,14 @@ export function FleetPanel({view,catalog}){
  const ship=u&&h?{id:u.id,label:h.name,owner_id:u.ownerId,public_state:{libraryId:u.catalogId,damage:p?.condition?.damage,hangarConversions:u.purchase?.hangarConversions}}:null;
  return <section className="panel"><h2>Fleet And Ship Condition</h2>
  {view.taskForces.map(f=><div key={f.id} className="campaign-order"><h3>{f.id}</h3><p>{where(f.location)} · {titleCase(f.mission??'combat')}{f.retreat?' · Retreat Required':''}</p>
- {view.units.filter(u=>u.taskForceId===f.id).map(u=>{const p=u.condition,damage=p?.condition?.damage,marks=Object.entries(damage?.tracks??{}).filter(([,x])=>x.marked>0);return <div className="campaign-unit" key={u.id}><strong>{nameFor(catalog,u.catalogId)}</strong><p>{u.combatPoints??'—'} CPV · {p?.initial?'Initial Condition':marks.length+' Damaged Tracks'} · Endurance {u.enduranceAge??0} · Fatigue −{u.endurancePenalty??0}{u.enduranceImmobile?' · Immobile':''}</p>
+ {view.units.filter(u=>u.taskForceId===f.id).map(u=>{const p=u.condition,damage=p?.condition?.damage,marks=Object.entries(damage?.tracks??{}).filter(([,x])=>x.marked>0);return <div className="campaign-unit" key={u.id}><strong>{nameFor(catalog,u.catalogId)}</strong><p>{u.combatPoints??'—'} CPV · {u.kind==='fighter'?(p?.flight?.fighters.length??6)+' Surviving Fighters':p?.initial?'Initial Condition':marks.length+' Damaged Tracks'} · Endurance {u.enduranceAge??0} · Fatigue −{u.endurancePenalty??0}{u.enduranceImmobile?' · Immobile':''}</p>
  {marks.length>0&&<details><summary>Damaged Systems</summary>{marks.map(([id,t])=><p key={id}>{titleCase(id)} · {t.marked} Boxes</p>)}</details>}
  {p?.condition?.repairCriticals?.some(c=>c.completedTurn===undefined)&&<details><summary>Recorded Critical Effects</summary>{p.condition.repairCriticals.filter(c=>c.completedTurn===undefined).map(c=><p key={c.id}>{c.label??titleCase(c.systemId)}</p>)}</details>}
- {p?.version===1&&<p>Surviving Carrier Complement: {p.fighterFlights.reduce((n,f)=>n+f.fighters.length,0)} Fighters · {p.shuttles.length} Craft</p>}
- {p?.version===1&&<details><summary>Saved Inventory</summary><pre>{JSON.stringify(p.inventory,null,2)}</pre></details>}
+ {p?.version===1&&u.kind==='ship'&&<p>Surviving Carrier Complement: {p.fighterFlights.reduce((n,f)=>n+f.fighters.length,0)} Fighters · {p.shuttles.length} Craft</p>}
+ {p?.version===1&&u.kind==='ship'&&<details><summary>Saved Inventory</summary><pre>{JSON.stringify(p.inventory,null,2)}</pre></details>}
  {byId(catalog,u.catalogId)&&<button className="secondary" onClick={()=>setSheet(u.id)}>View Ship Control Sheet</button>}</div>;})}
  </div>)}
- {!view.units.length&&<p>No Operational Ships.</p>}
+ {!view.units.length&&<p>No Operational Units.</p>}
  {ship&&<ShipSystems ship={ship} preview={true} turn={p?.sourceTurn??1} shuttles={(p?.shuttles??[]).map(x=>({...x,carrierId:u.id}))} fighterFlights={(p?.fighterFlights??[]).map(x=>({...x,carrierId:u.id}))} onClose={()=>setSheet('')}/>}
  </section>;
 }
@@ -80,20 +93,21 @@ export function ServicesPanel({view,user,catalog,send,busy,enabled}){
  return <section className="panel"><h2>Logistics And Production</h2>
  <p>{view.resources[0]?.ep??0} EP · {view.resources[0]?.cp??0} CP</p>
  {!enabled&&view.status==='active'&&<p className="hint">Service Orders Are Available Before Saving Fleet Orders.</p>}
- {view.definition.economy&&<details open><summary>Ship Construction</summary><PurchaseEditor catalog={catalog.filter(h=>view.definition.economy.construction.some(p=>p.class===h.class))} side={side} year={view.definition.year} disabled={disabled} onAdd={setPurchase}/>
+ {view.definition.economy&&<details open><summary>Construction</summary><PurchaseEditor catalog={catalog.filter(h=>view.definition.economy.construction.some(p=>p.class===h.class))} side={side} year={view.definition.year} disabled={disabled} onAdd={setPurchase}/>
+ {view.definition.independentFighters&&view.definition.economy.construction.some(p=>p.class==='fighter')&&<IndependentFlightEditor side={side} year={view.definition.year} disabled={disabled} onAdd={setPurchase}/>}
  {purchase&&<p>Selected: {nameFor(catalog,purchase.catalogId)}</p>}
  <Select label="Shipyard" value={yard} onChange={setYard} disabled={disabled} items={facilities.filter(y=>y.productionCapacity>0)}/>
  <label>Commerce Points Contribution<input type="number" min="0" step="1" value={cp} disabled={disabled} onChange={e=>setCp(e.target.value)}/></label>
  <button disabled={disabled||!purchase||!yard||!number(cp)} onClick={()=>send('economy',{type:'build',queueId:newId(),facilityId:yard,purchase,cp:Number(cp)})}>Order Construction</button>
  <p className="hint">{titleCase(view.definition.payment)} Payment · Final Price And Duration Confirmed By Server.</p></details>}
  {view.definition.economy&&view.definition.missions&&<details><summary>Commerce Convoys</summary>
- <Select label="Task Force" value={convoyFleet} onChange={setConvoyFleet} disabled={disabled} items={view.taskForces.map(f=>({id:f.id,label:f.id+' · '+where(f.location)}))}/>
+ <Select label="Task Force" value={convoyFleet} onChange={setConvoyFleet} disabled={disabled} items={view.taskForces.filter(f=>!f.fighterOnly).map(f=>({id:f.id,label:f.id+' · '+where(f.location)}))}/>
  <Select label="Trade Route" value={convoyRoute} onChange={setConvoyRoute} disabled={disabled} items={view.definition.economy.convoys.filter(r=>r.slot===slot).map(r=>({id:r.id,label:r.id+' · '+r.cp+' CP'}))}/>
  {view.definition.economy.convoys.filter(r=>r.slot===slot).map(r=><p key={r.id}>{r.id}: {r.stops.map(x=>x.systemId+'/'+x.hexId).join(' → ')}</p>)}
  <button disabled={disabled||!convoyFleet||!convoyRoute} onClick={()=>send('economy',{type:'assign-convoy',taskForceId:convoyFleet,routeId:convoyRoute})}>Assign Convoy Route</button><button className="secondary" disabled={disabled||!convoyFleet} onClick={()=>send('economy',{type:'clear-convoy',taskForceId:convoyFleet})}>Clear Route</button>
  {view.taskForces.filter(f=>f.convoy).map(f=><p key={f.id}>{f.id}: {f.convoy.routeId} · Stop {f.convoy.index+1}</p>)}</details>}
  {view.definition.logistics&&<details open><summary>Repairs And Supply</summary>
- <Select label="Ship" value={unitId} onChange={v=>{setUnitId(v);setSystemId('');setSection('');setProvider('');}} disabled={disabled} items={view.units.map(u=>({id:u.id,label:nameFor(catalog,u.catalogId)+' · '+u.id}))}/>
+ <Select label="Ship" value={unitId} onChange={v=>{setUnitId(v);setSystemId('');setSection('');setProvider('');}} disabled={disabled} items={view.units.filter(u=>u.kind==='ship').map(u=>({id:u.id,label:nameFor(catalog,u.catalogId)+' · '+u.id}))}/>
  {u&&<><p>{where(f?.location)} · Endurance {u.enduranceAge??0} · Fatigue −{u.endurancePenalty??0}</p><label>Repair Type<select disabled={disabled} value={mode} onChange={e=>setMode(e.target.value)}><option value="self">Self Repair</option><option value="facility">Facility / Repair Ship</option></select></label>
  {mode==='self'?<Select label="Surviving Damaged System" value={systemId} onChange={setSystemId} disabled={disabled} items={eligibleSystems.map(s=>({id:s.id,label:titleCase(s.id)}))}/>:<>
  <Select label="Structure Section" value={section} onChange={setSection} disabled={disabled} items={[...new Set((h?.systems??[]).filter(s=>s.kind==='structure').map(s=>s.section))].map(id=>({id,label:titleCase(id)}))}/>
@@ -106,7 +120,7 @@ export function ServicesPanel({view,user,catalog,send,busy,enabled}){
  <h3>Repair And Construction Queues</h3>
  {view.queues.map(q=><div className="campaign-order" key={q.id}><p>{titleCase(q.kind)} · {q.catalogId?nameFor(catalog,q.catalogId):q.unitId} · {titleCase(q.status)} · {q.progress}/{q.duration} Pulses</p><p>{q.paidEP??0} EP / {q.paidCP??0} CP Paid · {q.cost??0} Total</p>{['repairing','building'].includes(q.status)&&<button disabled={disabled} className="secondary" onClick={()=>{if(window.confirm('Cancel this job? Spent points are not refunded.'))send(q.kind==='repair'?'logistics':'economy',{type:q.kind==='repair'?'cancel-repair':'cancel-build',queueId:q.id});}}>Cancel Job</button>}{q.kind==='construction'&&q.status==='ready'&&<button disabled={disabled} onClick={()=>send('economy',{type:'deploy-reinforcement',queueId:q.id})}>Deploy Reinforcement</button>}</div>)}
  {view.definition.logistics&&<details><summary>Derelict Recovery</summary>
- <Select label="Recovery Fleet" value={towFleet} onChange={setTowFleet} disabled={disabled} items={view.taskForces.map(f=>({id:f.id,label:f.id+' · '+where(f.location)}))}/>
+ <Select label="Recovery Fleet" value={towFleet} onChange={setTowFleet} disabled={disabled} items={view.taskForces.filter(f=>!f.fighterOnly).map(f=>({id:f.id,label:f.id+' · '+where(f.location)}))}/>
  <Select label="Recommissioning Base" value={dockBase} onChange={setDockBase} disabled={disabled} items={facilities.filter(y=>y.repairCapacity>0||y.productionCapacity>0)}/>
  {losses.map(x=><div key={x.id} className="campaign-order"><p>{x.unitId??x.id} · {where(x.location)} · {titleCase(x.recoveryStatus??x.disposition)}</p>{x.recoveryStatus==='unclaimed'&&<button disabled={disabled||!towFleet} onClick={()=>send('logistics',{type:'claim-derelict',lossId:x.id,taskForceId:towFleet})}>Claim Derelict</button>}{x.recoveryStatus==='towing'&&<button disabled={disabled||!dockBase} onClick={()=>send('logistics',{type:'dock-derelict',lossId:x.id,facilityId:dockBase})}>Dock At Base</button>}{x.recoveryStatus==='recommissioning'&&<p>{x.progress}/{x.duration} Pulses</p>}{x.recoveryStatus==='ready'&&<button disabled={disabled} onClick={()=>send('logistics',{type:'release-derelict',lossId:x.id})}>Release Ship</button>}</div>)}
  {!losses.length&&<p>No Known Derelicts Or Endurance Losses.</p>}</details>}
