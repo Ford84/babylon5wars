@@ -51,7 +51,7 @@ function operations(sys,label,hull){
 }
 const pathKey=path=>JSON.stringify(path);
 export function recordRepairableCritical(before,after,hull,sys,turn,result){
- if(!hull?.scs?.systems.some(s=>s.kind==='self-repair'))return after;
+ if(!before.campaignReadiness&&!hull?.scs?.systems.some(s=>s.kind==='self-repair'))return after;
  const c=after.condition;
  // The severe power result applies three separate persistent C&C criticals;
  // the engine previously omitted the fire-control effect from the log.
@@ -68,7 +68,7 @@ export function recordRepairableCritical(before,after,hull,sys,turn,result){
    if(!Object.hasOwn(c.repairCriticalBases,k))c.repairCriticalBases[k]=get(before,op.path)??(op.type==='flag'?false:'none');
   }
   const id='critical-'+(c.repairCriticals.length+1);
-  c.repairCriticals.push({id,systemId:sys.id,turn,label,...(hull.powerModel==='capacitor'&&sys.kind==='weapon'&&Number.isInteger(result.total)?{criticalTotal:result.total,criticalEventId}:{}),cost:sys.kind==='command'?4:1,paid:0,operations:ops});
+  c.repairCriticals.push({id,systemId:sys.id,turn,label,...(before.campaignReadiness?{campaignCriticalEventId:criticalEventId}:{}),...(hull.powerModel==='capacitor'&&sys.kind==='weapon'&&Number.isInteger(result.total)?{criticalTotal:result.total,criticalEventId}:{}),cost:sys.kind==='command'?4:1,paid:0,operations:ops});
  }
  return after;
 }
