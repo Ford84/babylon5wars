@@ -8,13 +8,12 @@ import {PLANET_MODELS,EDGE_BODY_MODELS,isBlackHole,PLANET_EDGES,planetaryEdgeHex
 import HyperspaceHazardSetup from './HyperspaceHazardSetup.jsx';
 import {HYPERSPACE_HAZARD_TYPES} from '../shared/hyperspace-scenario-setup.mjs';
 export default function TerrainHazardSetup(props){
- const {game}=props,advanced=(game.terrain_hazards??[]).some(h=>HYPERSPACE_HAZARD_TYPES.includes(h.type));
- return <>{!advanced&&<GraphicalTerrainHazardSetup {...props}/>}{game.map_environment==='hyperspace'&&game.mode==='multiplayer'&&game.private_fleets!==1&&(advanced||!(game.terrain_hazards??[]).length)&&<HyperspaceHazardSetup {...props}/>}</>;
+ return <GraphicalTerrainHazardSetup {...props}/>;
 }
 const zoneLabel=h=>isBlackHole(h)?'Black Hole':isIndividualAsteroid(h)?ASTEROID_MODELS[h.modelId]?.label??'Individual Asteroid':TERRAIN_LABELS[h.type];
-function GraphicalTerrainHazardSetup({game,busy,onSave}){
+function GraphicalTerrainHazardSetup({game,members=[],busy,onSave}){
  const map=MAP_PRESETS[game.map_preset]??MAP_PRESETS.standard;
- const [type,setType]=useState(()=>battlefieldType(game)),[blackHoleStrength,setBlackHoleStrength]=useState(()=>blackHoleField(game.terrain_hazards)?.strength??1),[zones,setZones]=useState(()=>structuredClone((game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h)))),[selected,setSelected]=useState(''),[newType,setNewType]=useState('asteroid'),[brush,setBrush]=useState(0),[tool,setTool]=useState('paint'),[error,setError]=useState('');
+ const [type,setType]=useState(()=>battlefieldType(game)),[blackHoleStrength,setBlackHoleStrength]=useState(()=>blackHoleField(game.terrain_hazards)?.strength??1),[zones,setZones]=useState(()=>structuredClone((game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h)&&!HYPERSPACE_HAZARD_TYPES.includes(h.type)))),[selected,setSelected]=useState(''),[newType,setNewType]=useState('asteroid'),[brush,setBrush]=useState(0),[tool,setTool]=useState('paint'),[error,setError]=useState('');
  const zone=zones.find(h=>h.id===selected&&h.type!=='atmosphere'),bodies=zones.filter(h=>['planet','moon'].includes(h.type)),previewZones=withPlanetAtmospheres(map,zones),legacyAir=zones.filter(h=>h.type==='atmosphere'&&!bodies.some(b=>hasContinentalDistance(b)&&b.id===h.bodyId));
  const update=fn=>setZones(old=>old.map(h=>h.id===selected?fn(h):h));
  const patch=p=>update(h=>({...h,...p}));
@@ -25,11 +24,13 @@ function GraphicalTerrainHazardSetup({game,busy,onSave}){
  const attachBody=value=>{update(h=>{const {bodyId,source,edge,physicalSource,...rest}=h;if(value)return {...rest,bodyId:value};return h.type==='gravity'?{...rest,edge:edge??0}:rest;});setTool('paint');};
  const setEdge=value=>update(h=>{const {source,physicalSource,...rest}=h;return {...rest,edge:Number(value)};});
  const save=()=>{try{battlefieldSettings(type,game.map_preset,zones,{blackHoleStrength});setError('');onSave({battlefieldType:type,terrainHazards:zones,...(isBlackHoleMap(type)?{blackHoleStrength}:{})});}catch(e){setError(e.message);}};
- const dirty=type!==battlefieldType(game)||(isBlackHoleMap(type)&&blackHoleStrength!==(blackHoleField(game.terrain_hazards)?.strength??1))||JSON.stringify(zones)!==JSON.stringify((game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h)));
+ const dirty=type!==battlefieldType(game)||(isBlackHoleMap(type)&&blackHoleStrength!==(blackHoleField(game.terrain_hazards)?.strength??1))||JSON.stringify(zones)!==JSON.stringify((game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h)&&!HYPERSPACE_HAZARD_TYPES.includes(h.type)));
  return <section className="panel" aria-label="Terrain and Hazards"><h2>Terrain And Hazards</h2>
  <fieldset disabled={busy}><legend>Map Type</legend><label>Battlefield Environment<select value={type} onChange={e=>setType(e.target.value)}>{Object.entries(BATTLEFIELD_TYPES).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
  <p className="hint">{type==='nebula'?'Nebula rules apply to the entire battlefield.':type==='electromagnetic-storm'?'The entire board is affected by an electromagnetic storm every turn.':type==='hyperspace'?'Hyperspace currents are enabled.':type==='black-hole'?'Every hex is affected by gravity towards the central event horizon. Entry into the central hex destroys any unit.':type===CLOSE_BLACK_HOLE_MAP?'Every hex is affected by gravity towards the bottom edge; the event horizon is outside the battlefield.':'Ordinary normal-space conditions.'}</p>
  {isBlackHoleMap(type)&&<><label>Black Hole Gravity Strength<input type="number" min="1" max="20" step="1" value={blackHoleStrength} onChange={e=>setBlackHoleStrength(Number(e.target.value))}/></label><p className="hint">{type===CLOSE_BLACK_HOLE_MAP?'Source: beyond bottom map edge.':'Source hex: '+hexKey(blackHoleSource(map))+'.'} Strength sets the number of hexes pulled after movement. Advanced races reduce it by one. The gravity field is automatic and covers the entire board.</p></>}
+ {type==='hyperspace'?<HyperspaceHazardSetup game={game} members={members} busy={busy} onSave={onSave} replacingOrdinary={zones.length>0||(game.terrain_hazards??[]).some(h=>!HYPERSPACE_HAZARD_TYPES.includes(h.type))}/>:<>
+ {(game.terrain_hazards??[]).some(h=>HYPERSPACE_HAZARD_TYPES.includes(h.type))&&<p className="hint">Saving this non-hyperspace battlefield removes its saved hyperspace hazards.</p>}
  <label>New Terrain Feature<select value={newType} onChange={e=>setNewType(e.target.value)}>{Object.entries(TERRAIN_LABELS).filter(([id])=>id!=='atmosphere'&&(id!=='electromagnetic-storm'||type!=='electromagnetic-storm')&&(id!=='gravity'||!isBlackHoleMap(type))).map(([id,label])=><option key={id} value={id}>{label}</option>)}<option value="individual-asteroid">Individual Asteroid</option></select></label><button type="button" disabled={zones.length>=126||type==='electromagnetic-storm'&&newType==='electromagnetic-storm'||isBlackHoleMap(type)&&newType==='gravity'} onClick={add}>Add Terrain Feature</button>
  {zones.length>0&&<label>Selected Terrain Zone<select value={selected} onChange={e=>{setSelected(e.target.value);setTool('paint');}}><option value="">Choose Zone</option>{zones.filter(h=>h.type!=='atmosphere').map(h=><option key={h.id} value={h.id}>{zoneLabel(h)} · {h.id} · {h.hexes.length} Hexes</option>)}</select></label>}
  {zone&&<fieldset><legend>{zoneLabel(zone)} · {zone.hexes.length} Hexes</legend>
@@ -64,6 +65,6 @@ function GraphicalTerrainHazardSetup({game,busy,onSave}){
  <TerrainHexPicker map={map} zones={previewZones} selectedId={selected} source={zone?.source??(type==='black-hole'?blackHoleSource(map):undefined)} onPick={pick} disabled={busy||!zone||zone.type==='planet'}/>
  {legacyAir.length>0&&<p className="hint">Legacy atmospheric zones are retained for saved scenarios and cannot be painted or selected. Choosing a continental distance replaces its linked legacy atmosphere.</p>}
  <div className="hint">{previewZones.map(h=><span key={h.id} style={{display:'inline-block',marginRight:'1em'}}><span style={{color:TERRAIN_COLOURS[h.type]}}>■ </span>{zoneLabel(h)} · {h.hexes.length} Hexes</span>)}</div>
- {error&&<p role="alert" className="error">{error}</p>}<button type="button" disabled={busy||!dirty} onClick={save}>Save Terrain Scenario</button></fieldset>
+ {error&&<p role="alert" className="error">{error}</p>}<button type="button" disabled={busy||!dirty} onClick={save}>Save Terrain Scenario</button></>}</fieldset>
  </section>;
 }

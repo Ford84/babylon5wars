@@ -3,7 +3,7 @@ import {rapidsManoeuvreCost} from '../shared/battle-hyperspace-rapids.mjs';
 import {terrainUnitProfile} from '../shared/terrain-unit-profile.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
+import {validateScenarioHazards,hyperspaceBattlefieldSettings,HYPERSPACE_HAZARD_TYPES} from '../shared/hyperspace-scenario-setup.mjs';
 import {createBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {resolveRapidsAtTurnEnd} from '../shared/battle-hyperspace-rapids.mjs';
@@ -16,7 +16,10 @@ test('public descriptors validate, preserve ordinary format and reject mixed/pri
   assert.throws(()=>validateScenarioHazards([h],{...config,mode:'solo-test'}));assert.throws(()=>validateScenarioHazards([h],{...config,privateFleets:true}));assert.throws(()=>validateScenarioHazards([h],{...config,environment:'normal-space'}));
  }
  assert.throws(()=>validateScenarioHazards([w,wave],config));assert.throws(()=>validateScenarioHazards([{...w,centre:{q:99,r:0}}],config));assert.throws(()=>validateScenarioHazards([{...r,resistanceByOwner:{stranger:1}}],config));
- const ordinary=[{id:'dust',type:'dust',hexes:[{q:2,r:2}]}];assert.deepEqual(validateScenarioHazards(ordinary,config),{hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false});
+ const ordinary=[{id:'dust',type:'dust',hexes:[{q:2,r:2}]}];assert.throws(()=>validateScenarioHazards(ordinary,config),/Only hyperspace/);
+ assert.throws(()=>validateScenarioHazards([...ordinary,w],config),/Only hyperspace/);
+ assert.deepEqual(validateScenarioHazards(ordinary,{...config,environment:'normal-space',terrainType:'clear-space'}),{hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false});
+ assert.deepEqual(validateScenarioHazards([],config).hazards,[]);
 });
 const players=[{user_id:'p1'},{user_id:'p2'}];
 const rows=()=>players.map((p,i)=>({id:'s'+i,owner_id:p.user_id,label:'Ship '+i,q:3+i*8,r:10,facing:i?4:1,speed:2,private_state:{trial:newVorchanTrialState('s'+i,p.user_id,3+i*8,10,i?4:1)}}));
@@ -36,4 +39,23 @@ test('shuttle completion and cancellation use the same hazard-adjusted extended-
  // Regardless of the field's direction, the two choices are mutually exclusive.
  let completed=false,cancelled=false;try{moveShuttle(x,{type:'extended-complete'});completed=true;}catch(e){assert.match(e.message,/Insufficient shuttle thrust/);}try{moveShuttle(x,{type:'extended-cancel'});cancelled=true;}catch(e){assert.match(e.message,/Only An Impossible Extended Turn/);}
  assert.ok(Number.isInteger(needed));assert.notEqual(completed,cancelled);
+});
+
+import {readFileSync} from 'node:fs';
+test('hyperspace map settings save each specialist terrain type without passing through ordinary terrain validation',()=>{
+ assert.deepEqual(HYPERSPACE_HAZARD_TYPES,['hyperspace-whirlpool','hyperspace-waveform','hyperspace-rapids']);
+ for(const h of [w,wave,r]){
+  const settings=hyperspaceBattlefieldSettings([h],config);
+  assert.equal(settings.mapEnvironment,'hyperspace');assert.equal(settings.terrainType,'hyperspace');
+  assert.equal(settings.terrainHazards[0].type,h.type);
+  assert.deepEqual(validateScenarioHazards(settings.terrainHazards,config).hazards,settings.terrainHazards);
+ }
+ assert.deepEqual(hyperspaceBattlefieldSettings([],{...config,mode:'solo-test'}).terrainHazards,[]);
+ assert.throws(()=>hyperspaceBattlefieldSettings([{id:'ordinary',type:'asteroid',hexes:[{q:3,r:10}]}],config),/Only hyperspace/);
+});
+test('map setup selects the dedicated graphical hyperspace editor before normal-space terrain controls',()=>{
+ const main=readFileSync(new URL('../src/TerrainHazardSetup.jsx',import.meta.url),'utf8'),editor=readFileSync(new URL('../src/HyperspaceHazardSetup.jsx',import.meta.url),'utf8');
+ assert.match(main,/type==='hyperspace'\?<HyperspaceHazardSetup/);
+ assert.match(editor,/HYPERSPACE_HAZARD_TYPES\.map/);assert.match(editor,/<TerrainHexPicker/);
+ assert.doesNotMatch(editor,/<textarea/);assert.match(editor,/battlefieldType:'hyperspace',terrainHazards/);
 });

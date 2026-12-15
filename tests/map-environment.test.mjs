@@ -109,7 +109,7 @@ test('host setup persists and resizes the black hole map without a new database 
   db.exec("INSERT INTO users(id,display_name,password_hash) VALUES('host','Host','disabled'); INSERT INTO games(id,title,host_id,status) VALUES('map-test','Map Test','host','setup');");
   const adapter={prepare(sql){return {bind(...args){return {async run(){const r=db.prepare(sql).run(...args);return {meta:{changes:Number(r.changes)}};}};}};}};
   const row=()=>db.prepare("SELECT * FROM games WHERE id='map-test'").get();
-  const save=async data=>{const game=gameBoard(row()),req=new Request('https://example.test/api/games/map-test/setup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({expectedRevision:game.revision,...data})});return gameLobbyRoute({req,db:adapter,gameId:'map-test',game,route:'setup',user:{id:'host'}});};
+  const save=async data=>{const game=gameBoard(row()),req=new Request('https://example.test/api/games/map-test/setup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({expectedRevision:game.revision,...data})});return gameLobbyRoute({req,db:adapter,gameId:'map-test',game,members:[{user_id:'host',role:'host'}],route:'setup',user:{id:'host'}});};
   let response=await save({battlefieldType:'black-hole',blackHoleStrength:4,terrainHazards:[],modelId:'attack-cruiser-rc2'});assert.equal(response.status,200,await response.clone().text());
   assert.equal(row().map_artwork,'normal-space');assert.equal(gameBoard(row()).map_environment,'black-hole');assert.equal(blackHoleField(gameBoard(row()).terrain_hazards).strength,4);
   response=await save({mapPreset:'inner-rect',modelId:'attack-cruiser-rc2'});assert.equal(response.status,200,await response.clone().text());
