@@ -22,6 +22,7 @@ export function validateDefinition(input){
  const progression=input.progression===undefined?null:validateProgressionDefinition(input.progression,input.maxPulses);
  const logistics=input.logistics===undefined?null:validateLogisticsDefinition(input.logistics);
  const economy=input.economy===undefined?null:validateEconomyDefinition(input.economy,systems,routes);
+ check(input.independentFighters!==true||!input.endurance||logistics,'Independent fighter endurance requires the campaign logistics ledger');
  return {definition:{...(input.independentFighters===true?{independentFighters:true}:{}),...(progression?{progression}:{}),...(economy?{economy}:{}),...(logistics?{logistics}:{}),name:input.name,year:input.year,visibility:input.visibility,endurance:input.endurance,missions:input.missions,maxPulses:input.maxPulses,payment:input.payment,sides,facilities,objectives},systems,routes};
 }
 export function newSetup({campaignId,ownerId,opponentId,seed,scenario,creationFingerprint}){
