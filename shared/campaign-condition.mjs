@@ -2,7 +2,7 @@ import {check,record,copy,integer} from './campaign-state.mjs';
 
 // Portable server-owned condition contract. Never accept this from a client.
 // Tactical geometry, target orders and phase locks are not strategic damage.
-const inventoryKeys=['ammunitionReserve','ammunitionReserves','yMissileReserve','marineReserve','replacementPilots','ballisticLaunchers','disabledOfficers','killedOfficers','cargo','vorlonPower','capturedWeaponsLocked'];
+const inventoryKeys=['ammunitionReserve','ammunitionReserves','yMissileReserve','marineReserve','replacementPilots','ballisticLaunchers','disabledOfficers','killedOfficers','cargo','vorlonPower','capturedWeaponsLocked','marineCapture','originalOwnerId','osatControlLost'];
 const advancedKeys=['shields','jammers','adaptiveArmour','graviticGenerators'];
 const trial=u=>u.private_state.trial;
 const select=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(o??{},k)).map(k=>[k,copy(o[k])]));
@@ -61,6 +61,7 @@ export function restoreCampaignCondition(battle,ship,p,u){
    const n=rebase(copy(c),from);n.id=ids.get(c.id);n.carrierId=ship.id;n.owner_id=ship.owner_id;n.status='aboard';n.q=ship.q;n.r=ship.r;n.facing=ship.facing;n.motionFacing=ship.facing;n.speed=ship.speed;n.initiative=null;
    if(c.originalCarrierId)n.originalCarrierId=ship.id;
    if(c.partialFlightRoot)n.partialFlightRoot=ids.get(c.partialFlightRoot)??n.id;
+   if(c.fighters)for(const x of n.fighters)delete x.recovery;
    delete n.campaignAmbushAdvantage;delete n.movement;delete n.launchedTurn;delete n.terrainHazardEffects;delete n.hyperspaceCurrent;delete n.sameHexPrevious;
    return n;
   });
