@@ -554,6 +554,22 @@ Variants-6 V1 p1, Compendium PDF p114 and Kitchen Sink §9.2.1 pp157–158. The 
 
 Stage 4A individual fighter tractor route: Compendium p92 / PDF p93; exact surviving fighter slot separation and ordinary one-box prisoner occupancy, original-owner internal direct fire. See `shared/fighter-tractor-capture.mjs`, `docs/stage4a-tractor-capture.md`. Exotic profiles and unverified dropout positions excluded.
 
+- Stage 4B mixed mine combat research: Kitchen Sink §§9.9.3–9.9.8, printed pp173–176; explicit server-only mixed field, independent movement/ballistic/conventional tiers. See `docs/stage4b-centauri-specialist.md` and `tests/dew-mine-ship-combat.test.mjs`.
+
+- Stage 4B specialist shuttle lifecycle: Kitchen Sink §§9.6.3, 9.9.5–9.9.7 (pp164–165, 174–175); printed offensive allowance, spend for detection rather than combat, specialist source complement protection, real ordinary hangar transactions. See `docs/stage4b-centauri-specialist.md`, `tests/battle-minefield.test.mjs`.
+
+### Phase 9H.3 — Mass Driver derelict admission (research only)
+Compendium PDF p91 / Kitchen Sink §8.7.1: total derelicts are exceptions to stationary ordinary-hull evasion. Conservative implementation requires all reviewed engine and thruster tracks destroyed on a stationary conventional capital/HCV, not a submitted flag or temporary shortage. This is an explicit implementation interpretation, not a printed damage threshold. Kitchen Sink §§12.5.5 and 6.8: existing asteroid LOS and fighter defence rules tested without expanding fighter escort fire to non-ballistic attacks. See docs/centauri-phase9h3.md and tests/mass-driver-integration.test.mjs. No public registration; latest CI pending.
+
+### Phase 9H.3 — nebula and conventional defences (research only)
+Kitchen Sink §12.5.7 (p260), Compendium Nebulae: no EW, halve positive fire control, one-point interception and per-die damage loss. Mass Driver preview, declaration, automatic and guided damage and replay share a clear-space/nebula research route. Kitchen Sink §§5.9–5.10 and 8.7.1: ordinary shields and assigned matter adaptive armour protect the facing structure; permanent conventional armour is bypassed and overkill discarded. Synthetic overlap and replay tests in tests/mass-driver-integration.test.mjs; source/gate limitations in docs/centauri-phase9h3.md. No advanced/hardened/First One defence activation or historical mount registration.
+
+- Stage 4B.4 follow-up: Compendium p90/PDF p91, Kitchen Sink §8.7.1 pp116–117, Tavor v3 SCS p1. Retain merged research-only Mass Driver guided/automatic pipeline, use shared target gate in weapon selector, and retain verified last-entry bearing in admission and structure damage. See `docs/centauri-phase9h3.md`, `tests/mass-driver-integration.test.mjs`. Missing Tavor arc wedges and optional conversion details remain explicit blockers.
+
+- Phase 9H.3 further research: Compendium PDF p91 optional Centauri conversion, Advanced Armor and Nebulae; Kitchen Sink §§8.7.1.1, 10.18.1.1, 12.5.7, 12.5.13, 14.14.1–14.14.2 Table 22. Source-defined module cost, removal, obstruction, mandatory pair and separate campaign BP reducer tested. Unprinted module geometry and specialist hidden-state routes remain gated. See `docs/centauri-phase9h3.md`, `tests/mass-driver-conversions.test.mjs`, `tests/planetary-bombardment.test.mjs`.
+
+- Stage 4B.3 conventional small-craft fire at stationary mines: Kitchen Sink §§9.9.5–9.9.6 pp174–175. See `shared/battle-small-craft-mine-fire.mjs`, `tests/battle-small-craft-mine-fire.test.mjs`. Shared weapon reservations, no specific fighter lock-on, doubled range penalty, local surplus and per-gun mine armour.
+
 ## Tactical Campaign — architecture (Stage 1)
 Reference: Advent of Galactic Wars — Completely Unauthorized Kitchen Sink Edition (17 April 2013 draft), chapter 13, pp. 267–269. The chapter describes linked systems, simultaneous pulses, production, repairs and fleet missions. Stage 1 implements the private versioned campaign data and persistence contract only; no tactical rule resolution or numerical rule interpretation yet. Schema, seeded dice and command/revision protection are engineering choices, not published campaign rules. Targeted Node tests 3/3 passed on hash-matched files (implementation/test commit `14a1c5e51f3050b73d10f1bedf0949ddca549f02`). See [Tactical Campaign roadmap](tactical-campaign-roadmap.md) for verification limits and next milestones.
 

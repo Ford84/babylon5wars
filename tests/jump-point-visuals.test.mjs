@@ -45,15 +45,28 @@ test('reconciliation retains one independently animated vortex per point and fad
  clearSceneUnits(instances,cb.remove);a.dispose();assert.equal(a.size,0);assert.equal(scene.children.length,0);assert.equal(frames.size,0);assert.equal(textureDisposals,1);assert.ok(renders>0);
 });
 
-test('funnel keeps a hollow throat, bounded tactical geometry and a mouth aimed at all six entry sides',()=>{
+test('funnel has a hollow throat and horizontal axis at both ends in every entry direction',()=>{
  const g=jumpFunnelGeometry(),p=g.attributes.position;assert.equal(p.count,97*33);assert.equal(g.index.count/3,96*32*2);
  for(let i=0;i<p.count;i++){assert.ok(Number.isFinite(p.getX(i)));assert.ok(Math.hypot(p.getX(i),p.getY(i))>.45);}
- for(let facing=0;facing<6;facing++){
-  const mouth=new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(1,0,0),-2.5).applyAxisAngle(new THREE.Vector3(0,1,0),tacticalModelYaw(facing));
-  const origin=hexWorld(5,5),edge=advanceHex({q:5,r:5},facing),target=hexWorld(edge.q,edge.r),direction=new THREE.Vector3(target.x-origin.x,0,target.z-origin.z).normalize();
-  assert.ok(mouth.y>0);mouth.y=0;assert.ok(mouth.normalize().dot(direction)>.999);
- }
  g.dispose();
+ const scene=new THREE.Scene(),a=createJumpPointAnimator(scene,()=>{},{now:()=>0,schedule:()=>1,cancel:()=>{},reducedMotion:()=>false,loadTexture:()=>new THREE.Texture()});
+ try{
+  for(const role of ['entry','exit'])for(let facing=0;facing<6;facing++){
+   const group=a.create({id:role+facing,status:'open',vortexRole:role});
+   const origin=hexWorld(5,5),edge=advanceHex({q:5,r:5},facing),target=hexWorld(edge.q,edge.r);
+   group.position.set(origin.x,1,origin.z);group.rotation.y=tacticalModelYaw(facing);scene.add(group);group.updateMatrixWorld(true);
+   const body=group.children[0],throat=body.localToWorld(new THREE.Vector3(0,0,-12)),mouth=body.localToWorld(new THREE.Vector3(0,0,0));
+   const direction=new THREE.Vector3(target.x-origin.x,0,target.z-origin.z).normalize();
+   assert.ok(Math.abs(mouth.y-throat.y)<1e-9,'both ends share the ship-level centreline');
+   assert.equal(mouth.y,9,'preserve the original aperture elevation above the board');
+   assert.ok(mouth.clone().sub(throat).normalize().dot(direction)>.999,'mouth retains the legal entry facing');
+   assert.ok(Math.abs(mouth.x-origin.x)<1e-9&&Math.abs(mouth.z-origin.z)<1e-9,'aperture stays centred in its hex');
+   const rim=body.localToWorld(new THREE.Vector3(0,11,0));
+   assert.ok(Math.abs(rim.y-mouth.y)>10.99,'aperture plane is vertical');
+   assert.ok(Math.abs(rim.x-mouth.x)<1e-9&&Math.abs(rim.z-mouth.z)<1e-9);
+   const bounds=new THREE.Box3().setFromObject(body);assert.ok(bounds.min.y>-4,'funnel clears the board underlay');
+  }
+ }finally{a.dispose();}
 });
 
 test('real jump mechanics keep another ship transit open and schedule creator closure without client timers',async()=>{

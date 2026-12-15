@@ -1,3 +1,4 @@
+import {isFirstOneTechnology} from './first-one-technology.mjs';
 // Rules Compendium: Mine Detection and Minesweepers; Kitchen Sink §§9.6.3, 9.9.3–9.9.7.
 // Pure scenario-domain operations; not yet connected to battle phase commands.
 const safeKey=s=>typeof s==='string'&&s.length>0&&!['__proto__','constructor','prototype'].includes(s);
@@ -80,4 +81,30 @@ export function massDriverDamage(dice){need(Array.isArray(dice)&&dice.length===8
 export function massDriverStructureDamage({track,damage}){
  need(track?.kind==='structure'&&integer(track.capacity,1)&&integer(track.marked)&&track.marked<=track.capacity&&integer(damage),'Expected facing structure track');
  const applied=Math.min(damage,track.capacity-track.marked);return {track:{...track,marked:track.marked+applied},applied,discarded:damage-applied,destroyed:track.marked+applied===track.capacity};
+}
+
+// No public ship may mount the staged weapon. The synthetic test hull's
+// verified geometry is a fixture, never a claim about the Tavor SCS.
+export function massDriverResearchMount(hull,mount){return typeof hull?.id==='string'&&hull.id.startsWith('custom-test:mass-driver-')&&mount?.weaponId==='mass-driver'&&mount.arc?.verified===true;}
+// Compendium PDF p91: only a total derelict lacks local manoeuvring escape.
+// Conservative research interpretation: require physical destruction of every
+// reviewed engine and thruster, not a temporary shutdown, spent thrust or flag.
+// Gravitic/organic and other specialist propulsion remain unreviewed.
+export function massDriverTotalDerelict(target,hull){
+ if(target?.speed!==0||!hull||hull.graviticDrive||hull.shadowEquipment||hull.powerModel==='capacitor'||!['capital','heavy_combat'].includes(hull.class))return false;
+ const trial=target.private_state?.trial,damage=trial?trial.condition?.damage:target.public_state?.damage;
+ if(!damage?.tracks||damage.shipDestroyed||target.withdrawn)return false;
+ const systems=hull.scs?.systems??[],engines=systems.filter(s=>s.kind==='engine'),thrusters=systems.filter(s=>s.kind==='thruster');
+ return engines.length>0&&thrusters.length>0&&[...engines,...thrusters].every(s=>s.verified===true&&integer(s.boxes,1)&&integer(damage.tracks[s.id]?.marked)&&damage.tracks[s.id].marked===s.boxes);
+}
+// Kitchen Sink 12.5.7 / Compendium Nebulae. Other terrain remains research-gated.
+export const massDriverResearchTerrain=(terrain,terrainHazards=[])=>['clear-space','nebula'].includes(terrain)&&Array.isArray(terrainHazards)&&!terrainHazards.some(h=>h.type==='dark-matter-cloud');
+export function massDriverResearchTarget(shooter,target,hull,isBase=false){
+ const e=massDriverEligibility(shooter,{...target,class:hull?.class,isBase,totalDerelict:massDriverTotalDerelict(target,hull)});if(!e.allowed)return e;
+ if(!hull||['fighter-flight','shuttle','combat-flyer','planet'].includes(target.kind))return {allowed:false,reason:'Mass Driver requires a reviewed ship or base'};
+ if(!['capital','heavy_combat','base','enormous'].includes(hull.class)&&!isBase)return {allowed:false,reason:'No printed Mass Driver fire control for this derelict size'};
+ const trial=target.private_state?.trial,adaptive=trial?.advancedSystems?.adaptiveArmour;
+ if(hull.shadowEquipment||hull.powerModel==='capacitor'||trial?.chameleon||isFirstOneTechnology(hull))return {allowed:false,reason:'Mass Driver specialist defences require further research'};
+ if((adaptive&&!hull.adaptiveArmour)||(trial&&hull.adaptiveArmour&&(!adaptive||!adaptive.allocated||!integer(adaptive.allocated.matter??0))))return {allowed:false,reason:'Mass Driver requires reviewed adaptive armour state'};
+ return {allowed:true};
 }

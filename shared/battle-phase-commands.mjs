@@ -22,6 +22,7 @@ import {allocateCloseCombatEW,allocateShipAegis} from './close-combat-ew.mjs';
 import {fighterShipPreview} from './fighter-ship-combat.mjs';
 import {fighterTargeting} from './fighter-targeting.mjs';
 import {commitFighterOrders,fighterOrdersReady} from './fighter-orders.mjs';
+import {validateSmallCraftMineOrders} from './battle-small-craft-mine-fire.mjs';
 import {advanceFighterExchange,fighterExchangePrompt} from './fighter-combat.mjs';
 import {effectiveCCEWReserve} from './elint.mjs';
 import {activeSmallCraft,activeFighterFlights,fighterCombatPivot} from './vorchan-operations.mjs';
@@ -108,8 +109,10 @@ export const PHASE_COMMANDS=Object.freeze({
   if(command.type!=='fighter-orders')fail('Commit fighter orders');
   const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),geometry=(a,b,o)=>['fighter-flight','shuttle'].includes(b.kind)?fighterTargeting(a,b,{weaponId:o.weaponId??'primary',blockingHexes:[...terrainBlockingHexes(s.scenario),...enormousBlockingHexes(s.ships)]}):fighterShipPreview(a,b,{turn:s.turn,weaponId:o.weaponId??'primary',blockingHexes:[...terrainBlockingHexes(s.scenario),...enormousBlockingHexes(s.ships)]});
   const captured=validateCapturedPilotOrders(s,playerId,command.capturedPilotOrders??[]);
+  const mineOrders=validateSmallCraftMineOrders(s,playerId,command.smallCraftMineOrders??[],command.orders??[],command.flyerOrders??[]);
   s.fighterOrders=commitFighterOrders(flights,s.fighterOrders,playerId,command.orders,geometry,s.turn,[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s).filter(x=>x.kind==='shuttle')]);
   (s.capturedPilotOrders??={})[playerId]=captured;
+  (s.smallCraftMineOrders??={})[playerId]=mineOrders;
   const flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}}));s.flyerOrders??={};s.flyerOrders[playerId]=validateCombatFlyerOrders({flyers,targets:[...s.ships.filter(x=>live(x,s.turn)),...activeSmallCraft(s)],playerId,turn:s.turn,blockingHexes:terrainBlockingHexes(s.scenario),orders:command.flyerOrders??[]});
   if(s.scenario?.npcScenario){
    const targets=[...(s.fighterOrders[playerId]??[]),...(s.flyerOrders[playerId]??[])].filter(o=>o.role!=='defensive'&&typeof o.targetId==='string').map(o=>o.targetId);

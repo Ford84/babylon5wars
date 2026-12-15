@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
-import {centauriMinefieldCost,initialiseMinefieldScenario,applyMinesweeperComplement,MINESWEEPER_SOURCE_PROFILES} from '../shared/minefield-scenario.mjs';
-import {observeBattleMineMovement,validateBattleMineEW,battleMinefieldView,resetMineDetectionSpend} from '../shared/battle-minefield.mjs';
+import {centauriMinefieldCost,initialiseMinefieldScenario,applyMinesweeperComplement,MINESWEEPER_SOURCE_PROFILES,isMinesweepingShuttle} from '../shared/minefield-scenario.mjs';
+import {observeBattleMineMovement,validateBattleMineEW,battleMinefieldView,resetMineDetectionSpend,commitBattleMineEW,revealBattleMineEW} from '../shared/battle-minefield.mjs';
 const players=[{user_id:'p1'},{user_id:'p2'}],rows=[{id:'a',owner_id:'p1',label:'Alpha',q:1,r:1,facing:1},{id:'b',owner_id:'p2',label:'Beta',q:14,r:14,facing:4}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
 const config={research:true,fields:[{ownerId:'p2',budget:120,zone:[{q:11,r:1}],mines:[{id:'hidden-rakir',cardId:'rakir',q:11,r:1,targetRanges:{capital:1,medium:1}}]}]};
 const scenario={terrainType:'clear-space',terrainHazards:[]};
@@ -89,4 +89,54 @@ test('source-specific specialist craft earn full detection credit while ordinary
  s.minefield.allocations[ordinary.id]=3;s.minefield.allocations[special.id]=4;
  observeBattleMineMovement(s,ordinary,[{q:11,r:1}]);assert.deepEqual(battleMinefieldView(s,'p1').contacts,[]);
  observeBattleMineMovement(s,special,[{q:11,r:1}]);assert.equal(battleMinefieldView(s,'p1').contacts[0].id,'hidden-rakir');
+});
+
+import {boardingPurchase} from '../shared/breaching-pod-rules.mjs';
+import {applyHangar,hangarOptions} from '../shared/carrier-operations.mjs';
+import {applyShuttleVolleys,shuttleDamageState,applyShuttleDamageState} from '../shared/flyer-shuttle.mjs';
+import {LARISI,flyerAttackPreview} from '../shared/combat-flyers.mjs';
+test('printed specialist complements cannot be purchased away as ordinary shuttle pod replacements',()=>{
+ for(const [id,p] of Object.entries(MINESWEEPER_SOURCE_PROFILES)){
+  const h={id,source:{sha256:p.sha256},faction:'Centauri Republic',class:'heavy_combat',combatPoints:550,hangar:{shuttles:p.ordinary+p.special}};
+  assert.throws(()=>boardingPurchase(h,{shuttles:p.ordinary?0:1,extraMarines:0, ...(p.ordinary?{shuttles:3}:{})}),/Ordinary shuttle slots|pod limit/);
+  if(p.ordinary)assert.equal(boardingPurchase(h,{shuttles:1}).shuttles,1);
+  else assert.equal(boardingPurchase(h,{}).shuttles,0);
+ }
+});
+test('specialist source craft launch and recover on canonical hangar path with armour and state preserved',()=>{
+ // A real registered Vorchan test carrier supplies the ordinary physical
+ // hangar transaction; inject only the exact source-derived shuttle profile,
+ // not a fabricated registered Seltat or Leevan hull.
+ for(const [id,p] of Object.entries(MINESWEEPER_SOURCE_PROFILES)){
+  let s=make(),ship=s.ships[0];s.phase='hangar';
+  const existing=s.shuttles.find(x=>x.carrierId===ship.id&&x.status==='aboard');
+  const complement=Array.from({length:p.ordinary+p.special},(_,i)=>({...structuredClone(existing),id:'source-slot-'+(i+1),slot:i+1}));
+  const special=applyMinesweeperComplement({id,source:{sha256:p.sha256}},ship,complement).at(-1);
+  Object.assign(existing,{craftType:special.craftType,stats:special.stats,label:special.label});
+  assert.ok(isMinesweepingShuttle(existing));
+  assert.ok(hangarOptions(s,ship).aboard.includes(existing.id));
+  applyHangar(s,ship,{launch:[existing.id]});assert.equal(existing.status,'deployed');
+  const hit=applyShuttleVolleys(existing,shuttleDamageState(existing),{damage:p.armour+1});
+  applyShuttleDamageState(existing,hit.state,s.turn);assert.equal(existing.damage,1);
+  const craftId=existing.id;s=JSON.parse(JSON.stringify(s));ship=s.ships[0];s.turn++;s.phase='hangar';
+  const loaded=s.shuttles.find(x=>x.id===craftId);assert.ok(isMinesweepingShuttle(loaded));assert.equal(loaded.damage,1);
+  assert.ok(hangarOptions(s,ship).recover.includes(craftId));applyHangar(s,ship,{recover:[craftId]});
+  assert.equal(loaded.status,'aboard');assert.equal(loaded.damage,1);assert.equal(loaded.stats.boxes,p.boxes);assert.equal(loaded.stats.armour,p.armour);
+ }
+});
+test('armed shuttle spends its printed offensive bonus on detection and cannot use it again for fire',()=>{
+ let s=ew(),ship=s.ships[0],craft=s.shuttles.find(x=>x.carrierId===ship.id);
+ Object.assign(craft,{status:'deployed',craftType:LARISI.id,stats:structuredClone(LARISI),movement:{turn:s.turn,complete:true},q:11,r:1});
+ const target={id:'enemy',owner_id:'p2',status:'deployed'},args={gun:1,turn:s.turn,range:1,baseDefence:10,arcVerified:true,arcAllows:true,lineOfSight:true};
+ const before=flyerAttackPreview(craft,target,args);assert.equal(before.offensiveBonus,3);
+ assert.throws(()=>validateBattleMineEW(s,ship,{mineCraftDetection:{[craft.id]:4}},8),/allocation/);
+ const a=validateBattleMineEW(s,ship,{mineCraftDetection:{[craft.id]:2}},8);
+ commitBattleMineEW(s,ship,a);assert.equal(craft.mineDetectionSpent,undefined);
+ revealBattleMineEW(s);assert.equal(craft.mineDetectionSpent,2);
+ const after=flyerAttackPreview(craft,target,args);assert.equal(after.offensiveBonus,1);assert.equal(after.threshold,before.threshold-2);
+ s=JSON.parse(JSON.stringify(s));craft=s.shuttles.find(x=>x.id===craft.id);assert.equal(flyerAttackPreview(craft,target,args).offensiveBonus,1);
+ resetMineDetectionSpend(s);assert.equal(flyerAttackPreview(craft,target,args).offensiveBonus,3);
+ // Printed Lakrit 1-point bonus must not receive the ordinary 3-point allowance.
+ craft.craftType='centauri-lakrit-assault-shuttle';ship=s.ships[0];s.turn++;s.phase='ew_commit';
+ assert.throws(()=>validateBattleMineEW(s,ship,{mineCraftDetection:{[craft.id]:2}},8),/allocation/);
 });

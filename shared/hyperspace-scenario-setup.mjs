@@ -15,6 +15,7 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
  if(ordinary.some(h=>h.hexes.some(x=>!boardContains(board,x))||h.type==='gravity'&&h.source&&!boardContains(board,h.source)))fail('Terrain hazards must be inside the selected map');
  if((isBlackHoleMap(environment)?environment:null)!==blackHoleMapForField(blackHoleField(ordinary)))fail('Select the Black Hole map in Terrain And Hazards to configure its board-wide gravity');
  if(isBlackHoleMap(environment)&&terrainType!=='clear-space')fail('Black hole battlefield requires normal-space terrain');
+ if(environment==='hyperspace'&&ordinary.length)fail('Only hyperspace whirlpools, waveforms and rapids are available in hyperspace');
  if(!advanced.length)return {hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false};
  if(environment!=='hyperspace'||terrainType!=='hyperspace'||mode!=='multiplayer'||privateFleets)fail('Hyperspace hazard trial requires public-fleet, human multiplayer hyperspace');
  if(ordinary.length||new Set(advanced.map(x=>x.type)).size!==1)fail('Combined environmental hazards are not accepted in this trial');
@@ -36,4 +37,11 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
   hazards=fields.map((f,i)=>({type,...f,...(i===0&&Object.keys(declared).length?{resistanceByOwner:structuredClone(declared)}:{})}));
  }
  return {hazards,scenario,experimental:true};
+}
+
+// The map selection and specialist terrain must be persisted together; the
+// ordinary graphical terrain builder does not accept these descriptors.
+export function hyperspaceBattlefieldSettings(hazards,context){
+ const checked=validateScenarioHazards(hazards,{...context,environment:'hyperspace',terrainType:'hyperspace'});
+ return {mapEnvironment:'hyperspace',terrainType:'hyperspace',terrainHazards:checked.hazards};
 }

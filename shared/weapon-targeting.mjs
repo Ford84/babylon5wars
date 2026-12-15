@@ -1,3 +1,4 @@
+import {massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain} from './specialist-warfare.mjs';
 import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
@@ -127,7 +128,7 @@ export function targetFireControlIndex(hullClass){
 export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPrevious=null,turn=shooter?.private_state?.trial?.campaignReadiness?.checkedTurn??1}){
  const surprise=surpriseAdvantage(shooter,target,turn);
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
- if(!h||primaryOnlyShadow(h)||hasShadowLayout(h)||hasIntegratedPilot(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
+ if(!h||primaryOnlyShadow(h)||hasShadowLayout(h)||hasIntegratedPilot(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream','mass-driver'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
  const bearing=facingDirections(shooter,target,{sameHexPrevious});
  if(!Number.isFinite(bearing.relative))return [];
  const damage=target.private_state?.trial?.condition?.damage??target.public_state?.damage;
@@ -173,7 +174,7 @@ export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,same
  if(!isStarbase(h))return result;
  return baseCalledShot(h,facingDirections(shooter,target,{sameHexPrevious}).relative,result.section,result.systemId);
 }
-export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,firstOneRules={},otherModifiers=[],verifiedTerrain=true,terrain='clear-space',rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
+export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,firstOneRules={},otherModifiers=[],verifiedTerrain=true,terrain='clear-space',terrainHazards=[],rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
  const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterOperationalStats(target):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
@@ -194,16 +195,18 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const printedFireControl=(heavyStandard?[4,2,0]:weapon.fireControl)[targetFireControlIndex(target.hullClass)],fireControl=terrain==='nebula'&&printedFireControl!==null?(printedFireControl>=0?Math.trunc(printedFireControl/2):printedFireControl*2):printedFireControl;
  const antimatterRangeExtra=weapon.class==='Antimatter'&&shooter.private_state?.trial?.condition?.effects?.weapons?.[mountId]?.antimatterRangeReduced?3:0;
  const rangePenalty=weaponRangePenalty({range:distance+antimatterRangeExtra,penaltyPerStep:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,hexesPerStep:weapon.rangeHexesPerStep||1});
+ const massDriverNebula=weapon.id==='mass-driver'&&terrain==='nebula';
+ if(massDriverNebula){attackerOffensiveEW=0;targetDefensiveEW=0;elintOffensive=0;elintDefensive=0;disruptedEW=0;}
  const effectiveDEW=enhancedSensorDefensiveEW({attackerProfile:shooterHull,targetProfile:targetHull,defensiveEW:targetDefensiveEW,enhancedShipDefence:firstOneRules.enhancedShipDefence===true});
  const ordinary=ewAttackModifier({attackerOffensive:attackerOffensiveEW,targetDefensive:effectiveDEW,rangePenalty});
- const jam=defenceRange({attacker:shooter,target,turn,baseRangePenalty:rangePenalty,offensiveEW:attackerOffensiveEW,ordinaryLockOn:ordinary.lockedOn});
+ const jam=massDriverNebula?{rangePenalty:ordinary.adjustedRangePenalty,lockOn:false,multiplier:2,state:'none'}:defenceRange({attacker:shooter,target,turn,baseRangePenalty:rangePenalty,offensiveEW:attackerOffensiveEW,ordinaryLockOn:ordinary.lockedOn});
  const rawJinking=fighter?fighterEWModifiers({attacker:shooter,target,range:distance}).targetJinking:0;
  const jammerExtra=jam.rangePenalty-ordinary.adjustedRangePenalty;
  // 4.13.7: the jammer-induced extra range penalty and jinking never stack.
  const useJammer=!fighter||jammerExtra<rawJinking;
  const appliedRange=useJammer?jam.rangePenalty:ordinary.adjustedRangePenalty;
- const ew={...ordinary,lockedOn:jam.lockOn,adjustedRangePenalty:appliedRange,total:ordinary.offensiveBonus+ordinary.defensivePenalty+appliedRange};
- const shield=shieldForAttack({attacker:shooter,target,turn,range:distance,selectedId:selectedShieldId,weapon});
+ const ew={...ordinary,...(massDriverNebula?{defensivePenalty:0}:{}),lockedOn:jam.lockOn,adjustedRangePenalty:appliedRange,total:ordinary.offensiveBonus+ordinary.defensivePenalty+appliedRange};
+ const shield=shieldForAttack({attacker:shooter,target:massDriverNebula?{...target,shieldTerrain:'nebula'}:target,turn,range:distance,selectedId:selectedShieldId,weapon});
  const shieldModifier=sensorBypasses(shooter,target)?0:-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:shooter,target,turn,sameHexPrevious,weapon});
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
  const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=heavyStandard?0:modeRule?.hitModifier??0;
@@ -214,6 +217,13 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const havocBonus=havocLockOn(target,turn,ew.lockedOn||elintOffensive>0);
  const total=defence===null?null:defence+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier+interceptorWeb;
  const blockers=[];
+ if(weapon.id==='mass-driver'){
+  const eligibility=massDriverResearchTarget(shooter,target,targetHull,isStarbase(targetHull));
+  if(!massDriverResearchMount(shooterHull,mount))blockers.push('Mass Driver mount remains research-only or has an unverified arc');
+  if(!eligibility.allowed)blockers.push(eligibility.reason);
+  if(calledShot!=null)blockers.push('Mass Driver cannot make called shots');
+  if(!massDriverResearchTerrain(terrain,terrainHazards))blockers.push('Mass Driver research requires clear space or a nebula without dark matter');
+ }
  if(phaseRestrictions(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn,weapon.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');
  if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');

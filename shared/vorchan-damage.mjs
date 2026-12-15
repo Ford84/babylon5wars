@@ -122,17 +122,20 @@ export function vorchanDamageProfile({mountId,chargeTurns=3,range,damageLoss=0,m
  const diceProfile=isFullSlicer(weapon)?fullSlicerDamageFormula(weapon,committedShot?.rateOfFireTurns??chargeTurns,committedShot?.slicerDice??option.damageDice.count,committedShot?.slicerConstant??option.damageDice.bonus):isLightSlicer(weapon)?slicerFormula(committedShot?.rateOfFireTurns??chargeTurns,committedShot?.slicerDice??option.damageDice.count):option.damageDice;
  const {count,sides,bonus,rangeHexesPerStep,rangeRounding}=diceProfile;let perHex=diceProfile.perHex??0;
  if(terrain==='nebula'&&weapon.class==='Plasma')perHex*=2;
+ // Mass Driver's nebula penalty is one per die, not the number of dice per die.
+ const terrainDieLoss=terrain==='nebula'&&weapon.id==='mass-driver'?1:0;
+ damageLoss+=terrainDieLoss;
  const modeRule=executableShipMode(mode==='Sustained'&&weapon.modes.includes('Sustained')?weapon.modes[0]:mode);
  const piercingLoss=['medium','light_combat'].includes(targetClass)?modeRule.smallHullDiceLoss??0:0;damageLoss+=piercingLoss;
- return {weaponId:weapon.id,weaponOrigin:weaponTechnologyOrigin(weapon,hull),...(weapon.id==='shock-cannon'?{shock:true}:{}),mode,range,...(isSlicer(weapon)?{ignorePermanentArmour:true}:{}),...(isHeavyStandardPiercing(weapon,mode,committedShot?.rateOfFireTurns??chargeTurns)?{piercingStandard:true}:{}),formula:{count,sides,bonus,perHex,damageLoss,piercingLoss,...(option.fixedDamage!==undefined?{fixedDamage:option.fixedDamage}:{}),...(rangeHexesPerStep!==undefined?{rangeHexesPerStep,rangeRounding:rangeRounding??'ceil'}:{})},crewBonus:crewFor(hull).damagePerDie,weaponCategory:weaponTypeForRecord(weapon).id,plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
+ return {weaponId:weapon.id,weaponOrigin:weaponTechnologyOrigin(weapon,hull),...(weapon.id==='shock-cannon'?{shock:true}:{}),mode,range,...(isSlicer(weapon)?{ignorePermanentArmour:true}:{}),...(isHeavyStandardPiercing(weapon,mode,committedShot?.rateOfFireTurns??chargeTurns)?{piercingStandard:true}:{}),formula:{count,sides,bonus,perHex,damageLoss,piercingLoss,...(terrainDieLoss?{terrainDieLoss}:{}),...(option.fixedDamage!==undefined?{fixedDamage:option.fixedDamage}:{}),...(rangeHexesPerStep!==undefined?{rangeHexesPerStep,rangeRounding:rangeRounding??'ceil'}:{})},crewBonus:crewFor(hull).damagePerDie,weaponCategory:weaponTypeForRecord(weapon).id,plasma:behaviour.armourMode==='half',matter:weaponTypeForRecord(weapon).overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};
 }
 export function rollVorchanDamage({dice,...args}){
  if(args.committedShot?.vorlon)return rollModernDamage(args.committedShot,{dice,...args});
  const {crewBonus,...profile}=vorchanDamageProfile(args),{count,sides,bonus,perHex,damageLoss}=profile.formula;
  const hull=hullProfile(args.libraryId??LIB.id);
  if(!Array.isArray(dice)||dice.length!==count||dice.some(n=>!int(n,1)||n>sides))throw new RangeError('Damage dice mismatch');
- const effectiveDice=enhancementDamageDice(hull,dice,sides,damageLoss),raw=profile.formula.fixedDamage!==undefined?Math.max(1,profile.formula.fixedDamage-damageLoss):effectiveDice.reduce((a,b)=>a+b,bonus);
- return {...profile,dice:[...dice],...(crewBonus?{effectiveDice,crewBonus}:{}),raw,damage:weaponDamageAfterRange(raw,profile.range,profile.formula)};
+ const terrainDieLoss=profile.formula.terrainDieLoss??0,adjustedDice=enhancementDamageDice(hull,dice,sides,damageLoss-terrainDieLoss),effectiveDice=terrainDieLoss?adjustedDice.map(n=>Math.max(0,n-terrainDieLoss)):adjustedDice,raw=profile.formula.fixedDamage!==undefined?Math.max(1,profile.formula.fixedDamage-damageLoss):effectiveDice.reduce((a,b)=>a+b,bonus);
+ return {...profile,dice:[...dice],...(crewBonus||terrainDieLoss?{effectiveDice,crewBonus}:{}),raw,damage:weaponDamageAfterRange(raw,profile.range,profile.formula)};
 }
 function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false,ignorePermanentArmour=false,hardened=false,flash=false,rakingSubVolley=false,specialistPort=null}={}){
  const s=systems.get(id);
