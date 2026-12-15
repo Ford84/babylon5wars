@@ -1,3 +1,4 @@
+import {recordDewMovementEnd} from './battle-dew-mines.mjs';
 import {triggerBattleMineEntry} from './battle-mine-attacks.mjs';
 import {observeBattleMineMovement} from './battle-minefield.mjs';
 import {refreshShadowTelepathy} from './shadow-special-battle.mjs';
@@ -134,14 +135,14 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
   revealForObservedManoeuvre(s,ship,action,hullProfile);
   refreshBattleChameleons(s,effectiveCondition);
   const bounds=MAP_PRESETS[s.mapPreset];
-  if(!boardContains(bounds,ship)){ship.withdrawn=true;if(targetGrapples(s,ship.id).length)leaveWithGrapples(s,ship);for(const link of tractorSourceLinks(s,ship.id)){const follower=[...s.ships,...(s.shuttles??[])].find(x=>x.id===link.targetId);if(follower){if(follower.kind==='shuttle')follower.status='escaped';else follower.withdrawn=true;}}refreshTractorLinks(s);record(s,'ship_withdrew',{shipId:ship.id});checkVictory(s);}
+  if(!boardContains(bounds,ship)){ship.withdrawn=true;if(targetGrapples(s,ship.id).length)leaveWithGrapples(s,ship);for(const link of tractorSourceLinks(s,ship.id)){const follower=[...s.ships,...(s.shuttles??[]),...(s.fighterFlights??[])].find(x=>x.id===link.targetId);if(follower){if(['shuttle','fighter-flight','combat-flyer'].includes(follower.kind))follower.status='escaped';else follower.withdrawn=true;}}refreshTractorLinks(s);record(s,'ship_withdrew',{shipId:ship.id});checkVictory(s);}
   if(!s.meteorPending&&trial(ship).condition.damage.shipDestroyed){if(s.operations)s.unitLocks[ship.id]=true;else lock();checkVictory(s,die);}else if(s.operations&&ship.escaped||s.hyperspaceWhirlpoolState&&!live(ship,s.turn))checkVictory(s,die);
   record(s,'ship_moved',{shipId:ship.id,action:action.type,advanceAfter,q:ship.q,r:ship.r,facing:ship.facing,speed:ship.speed,thrustSpent:result.engineThrustSpent,actionThrust:result.engineThrustSpent-(t.movement?.engineThrustSpent??0),thrusters:action.thrusters??{},turnDelayRemaining:result.movement.turnDelayRemaining});
  }else if(command.type==='movement-done'&&s.phase==='movement'){
   const mover=s.operations?currentMover(s):ship;
   if(!mover||mover.owner_id!==playerId||command.shipId&&command.shipId!==mover.id)fail('Wait for your movement step');
   if(!tractorTargetLink(s,mover.id)&&(['shuttle','fighter-flight'].includes(mover.kind)?mover.movement.remaining:trial(mover).movement.state.remaining)!==0)fail('Complete the unit’s remaining movement');
-  if(s.operations){s.unitLocks[mover.id]=true;}else{lock();if(members(s).every(p=>s.locks[p])){resolveDustAfterMovement(s,die);if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&checkVictory(s,die))return true;finishSustainedMovement(s);next(s,'fire_commit');}}
+  if(s.operations){recordDewMovementEnd(s,mover);s.unitLocks[mover.id]=true;}else{lock();if(members(s).every(p=>s.locks[p])){resolveDustAfterMovement(s,die);if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&checkVictory(s,die))return true;finishSustainedMovement(s);next(s,'fire_commit');}}
  }else return false;
  return true;
 }

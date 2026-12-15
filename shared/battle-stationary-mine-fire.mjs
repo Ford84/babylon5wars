@@ -26,7 +26,7 @@ const stationary=m=>m&&!m.destroyed&&!m.launched&&(!m.pending||m.kind==='dew');
 const visible=(s,ship,m)=>stationary(m)&&m.side!==ship.owner_id&&Object.hasOwn(s.minefield?.seen?.[ship.owner_id]??{},m.id);
 const allowedKeys=new Set(['mountId','gun','mineId','rateOfFireTurns']);
 function inspect(s,ship,order,units){
- if(!s.minefield?.combatResearch||s.scenario?.terrainType!=='clear-space')fail('Stationary mine fire is restricted to mine combat research');
+ if(!(s.minefield?.combatResearch||s.minefield?.dewShipCombatResearch)||s.scenario?.terrainType!=='clear-space')fail('Stationary mine fire is restricted to mine combat research');
  const t=trial(ship),h=hullProfile(t?.libraryId);
  if(!t||!h||ship.withdrawn||ship.escaped||h.powerModel==='capacitor')fail('Conventional ship required for mine fire');
  if(!order||typeof order!=='object'||Array.isArray(order)||Object.keys(order).some(k=>!allowedKeys.has(k))||typeof order.mountId!=='string'||typeof order.mineId!=='string'||!Number.isSafeInteger(order.gun))fail('Invalid mine shot');
@@ -65,7 +65,7 @@ export function validateMineShots(s,ship,orders,ordinaryShots=[],units=s.ships){
 // Never expose unobserved mine IDs, type, signature, targeting instructions,
 // or a hit number that would disclose its signature before specific lock-on.
 export function mineShotOptions(s,ship,units=s.ships){
- if(!s.minefield?.combatResearch||s.phase!=='fire_commit'||!trial(ship)||s.unitPhaseLocks?.[ship.id]||s.locks?.[ship.owner_id])return [];
+ if(!(s.minefield?.combatResearch||s.minefield?.dewShipCombatResearch)||s.phase!=='fire_commit'||!trial(ship)||s.unitPhaseLocks?.[ship.id]||s.locks?.[ship.owner_id])return [];
  const h=hullProfile(trial(ship).libraryId),out=[];
  for(const m of s.minefield.mines.filter(m=>visible(s,ship,m)))for(const mount of h?.weaponMounts??[]){
   const card=h.weapons.find(w=>w.id===mount.weaponId);
@@ -79,7 +79,7 @@ export function mineShotOptions(s,ship,units=s.ships){
  return out;
 }
 export function resolveStationaryMineFire(s,die,units=s.ships){
- if(!s.minefield?.combatResearch||s.mineShotsResolvedTurn===s.turn)return;
+ if(!(s.minefield?.combatResearch||s.minefield?.dewShipCombatResearch)||s.mineShotsResolvedTurn===s.turn)return;
  const planned=[];
  // Snapshot all legal fire after the ballistic tier. Shots on the same mine
  // remain simultaneous and every surviving committed gun expends its charge.

@@ -1,3 +1,5 @@
+import {dewShipEntries} from './battle-dew-ship-combat.mjs';
+import {recordDewMovementEnd} from './battle-dew-mines.mjs';
 import {resolveDustAfterMovement} from './battle-command-movement.mjs';
 import {mineShotOptions} from './battle-stationary-mine-fire.mjs';
 import {surfaceLaunchOptions} from './terrain-surface.mjs';
@@ -124,8 +126,8 @@ export const PHASE_AUTOMATIC=Object.freeze({
   let changed=false;
   const {members,requiredActors,beginFighterOrders}=context;
    const actor=requiredActors(s)[0],ship=s.operations?currentMover(s):s.ships.find(x=>x.owner_id===actor);
-   if(ship&&sourceGrapple(s,ship.id)&&!grappleTransferOptions({...s,grappleMoverId:ship.id},ship.owner_id).some(o=>o.canDeliver||o.recover.length)){s.unitLocks[ship.id]=true;changed=true;}
-   else if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&(!s.operations||!entryOptions(s,ship).length)&&!(ship.owner_id!==s.passivePlayerId&&requiresFinalMovementDecision(ship,s.turn))&&!hasMovementOptions(ship,s.turn,s.mapPreset)&&shadowHalfOptions(s,ship).length<2&&!hangarGrappleOptions(s,ship).length){if(s.operations)s.unitLocks[ship.id]=true;else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
+   if(ship&&sourceGrapple(s,ship.id)&&!grappleTransferOptions({...s,grappleMoverId:ship.id},ship.owner_id).some(o=>o.canDeliver||o.recover.length)){recordDewMovementEnd(s,ship);s.unitLocks[ship.id]=true;changed=true;}
+   else if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&(!s.operations||!entryOptions(s,ship).length)&&!(ship.owner_id!==s.passivePlayerId&&requiresFinalMovementDecision(ship,s.turn))&&!hasMovementOptions(ship,s.turn,s.mapPreset)&&shadowHalfOptions(s,ship).length<2&&!hangarGrappleOptions(s,ship).length){if(s.operations){recordDewMovementEnd(s,ship);s.unitLocks[ship.id]=true;}else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
    if(s.operations?!currentMover(s):members(s).every(p=>s.locks[p])){if(!resolveDustAfterMovement(s,die))return false;if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&context.checkVictory(s))return true;beginFighterOrders(s);changed=true;}
 
   return changed;
@@ -148,7 +150,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
      return enemies.some(enemy=>{try{return advancedFireReadiness({weapon:w,trial:trial(ship),mountId:m.id,turn:s.turn,order:{mode:'Sustained'},conditions:verifiedSustainedConditions({source:ship,target:enemy,mount:m,turn:s.turn})}).ready;}catch{return false;}});
     });
     const ballisticChoice=(s.ballisticSalvos??[]).some(a=>a.sourceId===ship.id&&!a.cancelled&&!a.resolved)||incomingBallisticShips(s,ships,ship.owner_id).some(a=>hull.weaponMounts.some(m=>hull.weapons.find(w=>w.id===m.weaponId)?.intercept<0));
-    if(!any&&!ballisticChoice&&!mineShotOptions(s,ship,ships).length&&!(shadowBombLaunchOptions(s,ship)?.maximum>0)){s.declarations.push({playerId:ship.owner_id,fire:{shots:[]}});markShip(s,ship);record(s,'fire_automatic',{shipId:ship.id,reason:'No Legal Weapon Fire'});changed=true;}
+    if(!any&&!ballisticChoice&&!dewShipEntries(s,ships,ship.owner_id).length&&!mineShotOptions(s,ship,ships).length&&!(shadowBombLaunchOptions(s,ship)?.maximum>0)){s.declarations.push({playerId:ship.owner_id,fire:{shots:[]}});markShip(s,ship);record(s,'fire_automatic',{shipId:ship.id,reason:'No Legal Weapon Fire'});changed=true;}
    }
    if(members(s).every(p=>s.locks[p])){next(s,'fire_resolution');record(s,'fire_revealed',{declarations:s.declarations});changed=true;}
 
@@ -167,7 +169,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
     const flyerIncoming=Object.values(s.flyerOrders??{}).flat().filter(o=>ships.some(x=>x.id===o.targetId&&x.owner_id===ship.owner_id));
     const fighterOrders=Object.values(s.fighterOrders??{}).flat();
     const fighterDefence=fighterOrders.filter(o=>o.role==='defensive').some(o=>{const flight=ships.find(x=>x.id===o.attackerId&&x.owner_id===ship.owner_id);if(!flight)return false;return incoming.some(shot=>{try{const source=ships.find(x=>x.id===shot.shipId),targets=shotTargets(shot,ships),h=hullProfile(source.public_state.libraryId),w=h.weapons.find(w=>w.id===h.weaponMounts.find(m=>m.id===shot.mountId).weaponId),attack={id:attackId(shot),source,target:targets[0],targets,interceptable:weaponTypeForRecord(w).interceptable===true},g=fighterDefensiveReserve(flight,s.turn,o.weaponId).groups[0];return !!resolveFighterDefensiveFire({flight,turn:s.turn,weaponId:o.weaponId,assignments:[{groupId:g.id,attackId:attack.id}],attacks:[attack]}).modifiers[attack.id];}catch{return false;}});});
-    if(!boundary&&!canIntercept&&!fighterDefence&&!flyerIncoming.length&&!incomingBallisticShips(s,ships,ship.owner_id).length&&!battleShieldDecisions(s,ships,ship.owner_id).length){s.defences.push({playerId:ship.owner_id,defence:{assignments:[]},directions:{}});s.locks[ship.owner_id]=true;record(s,'defence_automatic',{shipId:ship.id,reason:'No Defensive Decision Required'});changed=true;}
+    if(!boundary&&!canIntercept&&!fighterDefence&&!dewShipEntries(s,ships,ship.owner_id).length&&!flyerIncoming.length&&!incomingBallisticShips(s,ships,ship.owner_id).length&&!battleShieldDecisions(s,ships,ship.owner_id).length){s.defences.push({playerId:ship.owner_id,defence:{assignments:[]},directions:{}});s.locks[ship.owner_id]=true;record(s,'defence_automatic',{shipId:ship.id,reason:'No Defensive Decision Required'});changed=true;}
    }
    if(members(s).every(p=>s.locks[p])){combat(s,die);changed=true;}
 

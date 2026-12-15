@@ -1,6 +1,7 @@
 import {vorlonHangarSlow} from './vorlon-power.mjs';
 import {hasIndependentBays,hangarBayCriticals,hangarBayStates} from './hangar-bays.mjs';
 import {hullProfile} from './hull-registry.mjs';
+import {minesweeperSourceProfile} from './minefield-scenario.mjs';
 import {crewQuality} from './crew-rules.mjs';
 import {hangarOperationTurns,fullHangarTurns,HANGAR_OPERATION_BASE_TURNS} from './hangar-duration.mjs';
 // B5W 2E, Breaching Pods; Kitchen Sink 9.7.1–9.7.5.
@@ -24,7 +25,11 @@ export function boardingPurchase(h,selection={},fighterCount=0,flyerCount=0){
  check(armedCount<=count&&(!armedCount||armedProfile),'Invalid armed pod quantity or faction');
  check(dedicated<=(h?.hangar?.breachingPods??0),'Dedicated breaching pod slots exceeded');
  check(extraMarines<=extraMarinePurchaseLimit(h),'Extra Marine purchase limit exceeded');
- check(shuttles<=(h?.hangar?.shuttles??h?.shuttles??0),'Ordinary shuttle slots exceeded');
+ // Fixed specialist craft are not ordinary shuttle replacement slots.
+ // Until an explicit specialist conversion is accepted, only the printed
+ // ordinary complement can be exchanged for pods.
+ const ordinarySlots=minesweeperSourceProfile(h)?.ordinary??h?.hangar?.shuttles??h?.shuttles??0;
+ check(shuttles<=ordinarySlots,'Ordinary shuttle slots exceeded');
  check(!fighters||fighters+fighterCount<=(h?.hangar?.fighters??0)&&!h?.fixedFighterComplement,'Fighter slots exceeded or fixed complement');
  check(!assault||assault+flyerCount<=(h?.hangar?.assaultShuttles??0),'Assault shuttle slots exceeded');
  return {shuttles,fighters,assault,...(dedicated?{dedicated}:{}),count,extraMarines,...(armedCount?{armedCount}:{}),fighterCount,flyerCount,points:count*(profile?.cost??0)+armedCount*((armedProfile?.cost??0)-(profile?.cost??0))+10*shuttles+MARINE_COST*extraMarines,marineTotal:inherentMarines(h)+2*count+extraMarines,reserve:inherentMarines(h)+count+extraMarines,profile,capacity};

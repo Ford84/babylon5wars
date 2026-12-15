@@ -1,3 +1,4 @@
+import {validateDewDefence} from './battle-dew-ship-combat.mjs';
 import {validateMineShots} from './battle-stationary-mine-fire.mjs';
 import {assertNpcHostileTargets} from './battle-ai-scenario.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
@@ -76,6 +77,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    return {...shot,aimHex:{q:aimHex.q,r:aimHex.r},darkMatterBlind:true};
   })};
   const validationShips=ships.flatMap(unit=>{if(unit.owner_id===playerId||!inDarkMatter(s,unit))return [unit];const contact=darkMatterContact(s,playerId,unit.id);return contact?[{...unit,q:contact.q,r:contact.r}]:[];});
+  if(s.scenario?.terrainType!=='clear-space'&&fireInput.shots?.some(o=>hullProfile(ship.public_state.libraryId).weaponMounts.find(m=>m.id===o.mountId)?.weaponId==='mass-driver'))fail('Mass Driver research requires clear space');
   const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn,blockingHexes:terrainBlockingHexes(s.scenario)});
  const mineShots=validateMineShots(s,ship,command.fire?.mineShots??[],fire.shots,ships);
  if(mineShots.length)fire.mineShots=mineShots;
@@ -112,7 +114,8 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    if(source&&target)fighterAttacks.push(combatFlyerInterceptionAttack(source,target,o,s.turn,directions[source.id+':'+target.id]));
   }
   const defence=validateDefensiveAssignment({playerId,ships,declarations:s.declarations,assignments:command.assignments||[],directions,fighterAttacks});
-  const ballistic=validateBallisticDefence(s,ships,playerId,{assignments:command.ballisticAssignments??[],directions:command.ballisticDirections??{},shieldChoices:command.ballisticShieldChoices??{},ordinaryAssignments:defence.assignments});
+  const dew=validateDewDefence(s,ships,playerId,command,defence.assignments);
+  const ballistic=validateBallisticDefence(s,ships,playerId,{assignments:command.ballisticAssignments??[],directions:command.ballisticDirections??{},shieldChoices:command.ballisticShieldChoices??{},ordinaryAssignments:[...defence.assignments,...dew.assignments]});
   const expected=incomingShipAspects(s.declarations,ships,playerId);
   for(const a of fighterAttacks.filter(a=>a.target.owner_id===playerId)){const f=facingDirections(a.source,a.target);if(f.requiresChoice)expected.set(a.source.id+':'+a.target.id,f.choices);}
   if(Object.keys(directions).some(id=>!expected.has(id))||[...expected].some(([id,choices])=>!choices?.includes(directions[id])))fail('Select each legal incoming boundary aspect before rolling');
@@ -138,7 +141,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    for(const [id,m] of Object.entries(result.modifiers)){const bucket=ballisticIds.has(id)?ballisticFighterModifiers:fighterModifiers;const v=bucket[id]??={total:0,contributions:[]};v.total+=m.total;v.contributions.push(...m.contributions);}
   }
   settleModernDefence({state:s,playerId,assignments:defence.assignments,ballisticAssignments:ballistic.assignments});
-  s.defences.push({playerId,defence,directions,shieldChoices,fighterModifiers,fighterUpdates,fighterAttacks,...(s.ballisticSalvos?.length?{ballistic,ballisticFighterModifiers}:{})});s.locks[playerId]=true;record(s,'defence_committed',{playerId});combat(s,die);
+  s.defences.push({playerId,defence,directions,shieldChoices,...(s.minefield?.dewShipCombatResearch?{dew}:{}),fighterModifiers,fighterUpdates,fighterAttacks,...(s.ballisticSalvos?.length?{ballistic,ballisticFighterModifiers}:{})});s.locks[playerId]=true;record(s,'defence_committed',{playerId});combat(s,die);
  }else if(['critical-roll','critical-ok','critical-choice'].includes(command.type)&&s.phase==='critical_resolution'&&s.criticalResolution){
   if(advanceCriticals(s,playerId,command,die)){for(const x of s.ships){const events=applyDeferredStructureArmourLoss(trial(x).condition.damage).events;x.private_state.trial=finishCriticalUpkeep(trial(x),s.turn);for(const event of events)record(s,'structure_armour_reduced',{shipId:x.id,...event});record(s,'critical_checks',{shipId:x.id,results:(s.criticalResults||[]).filter(r=>r.shipId===x.id)});}s.criticalResults=[];postTurn(s);}
  }else if(['combat-roll','combat-ok','combat-choice'].includes(command.type)&&s.phase==='fire_resolution'&&s.resolution){

@@ -12,8 +12,8 @@ export const CENTAURI_MINE_CARDS=freeze({
  rakir:freeze({name:'Rakir',kind:'proximity',cost:10,range:1,damage:16,signature:4}),
  karan:freeze({name:'Karan',kind:'captor',cost:14,range:6,accuracy:4,damage:16,signature:4}),
  kota:freeze({name:'Kota',kind:'captor',cost:18,range:10,accuracy:4,damage:12,signature:4}),
- 'acar-a':freeze({name:'Acar-A',kind:'dew',cost:15,range:5,accuracy:3,signature:2,activeSignature:1,armour:2,boxes:4,weaponId:'particle-projector'}),
- 'acar-b':freeze({name:'Acar-B',kind:'dew',cost:20,range:6,accuracy:4,signature:3,activeSignature:1,armour:2,boxes:4,weaponId:'light-particle-beam'})
+ 'acar-a':freeze({name:'Acar-A',kind:'dew',cost:15,range:5,accuracy:3,signature:2,activeSignature:1,armour:2,boxes:4,weaponId:'particle-projector',rechargeTurns:2}),
+ 'acar-b':freeze({name:'Acar-B',kind:'dew',cost:20,range:6,accuracy:4,signature:3,activeSignature:1,armour:2,boxes:4,weaponId:'light-particle-beam',rechargeTurns:1})
 });
 export const MINE_TARGET_CLASSES=freeze(['capital','medium','fighter']);
 export function centauriMinefieldCost(cardIds){
@@ -27,6 +27,13 @@ export function initialiseMinefieldScenario({mapPreset,scenario,ships,players,co
  if(config===undefined||config===null)return null;
  check(config.research===true,'Minefield is restricted to server-authored research scenarios');
  check(config.combatResearch===undefined||typeof config.combatResearch==='boolean','Invalid mine combat research flag');
+ check(config.dewActivationResearch===undefined||typeof config.dewActivationResearch==='boolean','Invalid DEW activation research flag');
+ check(config.mixedCombatResearch===undefined||typeof config.mixedCombatResearch==='boolean','Invalid mixed mine combat research flag');
+ const mixed=config.mixedCombatResearch===true;
+ check(!mixed||config.combatResearch===true&&config.dewActivationResearch===true&&config.dewShipCombatResearch===true,'Mixed mine combat requires explicit explosive and DEW ship combat research');
+ check(mixed||!(config.dewActivationResearch&&config.combatResearch),'DEW activation research is separate from explosive combat research');
+ check(config.dewShipCombatResearch===undefined||typeof config.dewShipCombatResearch==='boolean','Invalid DEW ship combat research flag');
+ check(!config.dewShipCombatResearch||config.dewActivationResearch===true&&(!config.combatResearch||mixed),'DEW ship combat requires explicit activation research');
  check(scenario?.terrainType==='clear-space','Minefields require normal space, not a nebula or hyperspace');
  const map=MAP_PRESETS[mapPreset],owners=new Set(players.map(p=>p.user_id));
  check(players.every(p=>identifier(p.user_id))&&ships.every(u=>identifier(u.id)&&owners.has(u.owner_id)),'Invalid research unit or player ID');
@@ -37,18 +44,20 @@ export function initialiseMinefieldScenario({mapPreset,scenario,ships,players,co
   check(integer(field.budget)&&Array.isArray(field.zone)&&field.zone.length>0&&field.zone.every(p=>boardContains(map,p)),'Invalid minefield budget or deployment zone');
   const zone=new Set(field.zone.map(p=>`${p.q},${p.r}`));
   check(Array.isArray(field.mines)&&field.mines.length>0&&field.mines.length<=512,'Invalid mine count');
-  const cost=centauriMinefieldCost(field.mines.map(m=>m.cardId));if(config.combatResearch)check(field.mines.every(m=>CENTAURI_MINE_CARDS[m.cardId].kind!=='dew'),'DEW combat remains outside explosive-mine research');check(cost<=field.budget,'Minefield exceeds scenario budget');costByOwner[field.ownerId]=cost;
+  const cost=centauriMinefieldCost(field.mines.map(m=>m.cardId));if(config.combatResearch&&!mixed)check(field.mines.every(m=>CENTAURI_MINE_CARDS[m.cardId].kind!=='dew'),'DEW combat remains outside explosive-mine research');if(config.dewActivationResearch&&!mixed)check(field.mines.every(m=>CENTAURI_MINE_CARDS[m.cardId].kind==='dew'),'DEW activation research requires DEW-only fields');check(cost<=field.budget,'Minefield exceeds scenario budget');costByOwner[field.ownerId]=cost;
   for(const m of field.mines){
    check(identifier(m.id)&&!ids.has(m.id)&&boardContains(map,m)&&zone.has(`${m.q},${m.r}`),'Invalid mine placement');ids.add(m.id);
    check(!(scenario.terrainHazards??[]).some(h=>['planet','moon','planetary-surface','moon-surface','atmosphere'].includes(h.type)&&hexInHazard(h,m)),'Mines cannot occupy a surface or atmosphere');
    const c=CENTAURI_MINE_CARDS[m.cardId],targetRanges=m.targetRanges;
+   if(config.dewShipCombatResearch&&c.kind==='dew')check(!Object.hasOwn(targetRanges??{},'fighter'),'DEW ship combat research excludes fighter-size targets');
    check(targetRanges&&typeof targetRanges==='object'&&!Array.isArray(targetRanges)&&Object.keys(targetRanges).length>0&&Object.entries(targetRanges).every(([k,n])=>MINE_TARGET_CLASSES.includes(k)&&integer(n,1)&&n<=c.range),'Invalid mine targeting instructions');
    check(!ships.some(u=>u.owner_id!==field.ownerId&&mineDistance(u,m)<10),'Minefield must start at least ten hexes from approaching enemy ships');
    const obscured=(scenario.terrainHazards??[]).some(h=>['asteroid','dust'].includes(h.type)&&hexInHazard(h,m));
    mines.push({...c,id:m.id,cardId:m.cardId,side:field.ownerId,q:m.q,r:m.r,targetRanges:structuredClone(targetRanges),obscured,active:false,destroyed:false,marked:0});
   }
  }
- return {research:true,combatResearch:config.combatResearch===true,mines,costByOwner,seen:{},identified:{},turn:null,general:{},allocations:{},specificLocks:[],activated:[],movementEvents:[]};
+ if(mixed)check(mines.some(m=>m.kind==='dew')&&mines.some(m=>m.kind!=='dew'),'Mixed research requires both explosive and DEW mines');
+ return {research:true,...(mixed?{mixedCombatResearch:true}:{}),combatResearch:config.combatResearch===true,dewActivationResearch:config.dewActivationResearch===true,dewShipCombatResearch:config.dewShipCombatResearch===true,mines,costByOwner,seen:{},identified:{},turn:null,general:{},allocations:{},specificLocks:[],activated:[],movementEvents:[]};
 }
 // Source-specific minesweeping equipment. No substitute for original SCS or
 // activation receipts; the hash and physical hull identity are both required.
