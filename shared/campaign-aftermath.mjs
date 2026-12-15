@@ -1,3 +1,4 @@
+import {settleEconomyPulse} from './campaign-economy.mjs';
 import {check,copy,integer,validateCampaign,canonical} from './campaign-state.mjs';
 import {captureCampaignCondition,validateCarryover} from './campaign-condition.mjs';
 import {refreshContacts} from './campaign-intelligence.mjs';
@@ -69,6 +70,6 @@ export function reduceAftermath(s,handoff,actor,rules){
   const own=outcomes.filter(o=>o.originalOwnerId===p||o.ownerId===p);
   s.journal.push({type:'battle-aftermath',audience:[p],message:'Encounter '+e.id+' resolved: '+(handoff.winner===null?'draw':handoff.winner===p?'victory':'defeat')+'; '+own.filter(o=>o.disposition==='destroyed').length+' destroyed, '+own.filter(o=>o.disposition==='abandoned').length+' abandoned.'});
  }
- if(encountersResolved(s))s.status='active';
+ if(encountersResolved(s)){s.status='active';settleEconomyPulse(s,rules);}
  validateCampaign(s);
 }
