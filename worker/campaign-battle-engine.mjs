@@ -58,6 +58,7 @@ export const campaignBattleEngine={
  applyReadiness(ship,entry,battle,die){
   const h=lookup(entry.unit.catalogId),t=ship.private_state.trial;
   const cold=entry.readiness==='unarmed'||entry.readiness==='surprised';
+  if(entry.unit.endurancePenalty)t.campaignEndurancePenalty=entry.unit.endurancePenalty;
   initialiseCampaignReadiness(battle,ship,{...entry,weaponMountIds:h.weaponMounts.map(m=>m.id)},die);
   if(cold){
    for(const guns of Object.values(t.weaponReadiness??{}))for(const history of Object.values(guns)){history.lastFiredTurn=0;history.lastActivatedTurn=1;}
