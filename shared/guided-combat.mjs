@@ -302,7 +302,7 @@ function applyGuidedMassDriver(s){
  const r=s.resolution,a=r.attack,d=diceFor(s),source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId);
  const result=resolveMassDriverHit({shooter:source,target,state:r.states[target.id],dice:d.damageDice,resolvedDamage:r.damage.damage,turn:s.turn,ledger:s.baseSectionChoices??{},direction:r.incoming,sectionChoice:r.sideChoice??undefined});
  if(result.requiresChoice){if(!['baseSection','hitChart'].includes(result.choiceType))fail('Unresolved Mass Driver bearing or damage choice');r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=result.choices;return false;}
- r.states[target.id]=result.state;s.baseSectionChoices=result.ledger;r.chart=result.section;r.token='structure';r.trace=result.trace;r.damage={...r.damage,applied:result.applied,adaptiveAbsorbed:result.adaptiveAbsorbed??0,discarded:result.discarded};r.stage='damage_result';r.actorId=source.owner_id;
+ r.states[target.id]=result.state;s.baseSectionChoices=result.ledger;r.chart=result.section;r.token='structure';r.trace=result.trace;r.damage={...r.damage,applied:result.applied,permanentAbsorbed:result.permanentAbsorbed??0,adaptiveAbsorbed:result.adaptiveAbsorbed??0,discarded:result.discarded};r.stage='damage_result';r.actorId=source.owner_id;
  record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;
 }
 function applyStandardDamage(s){const r=s.resolution,a=r.attack,d=diceFor(s);

@@ -120,7 +120,7 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if(weapon.id==='mass-driver'){
    const result=resolveMassDriverHit({shooter,target,state:states[target.id],dice:rolled.damageDice,resolvedDamage:rolledDamage.damage,turn,ledger,direction:incoming,sectionChoice:choice.sideChoice??undefined});
    if(result.requiresChoice){pending.push({attackId:shot.id,type:result.choiceType==='baseSection'?'hitChart':result.choiceType,choices:result.choices??[]});break;}
-   states[target.id]=result.state;ledger=result.ledger;outcomes.push({attackId:shot.id,targetId:target.id,damage:result.damage,shieldAbsorbed:rolledDamage.shieldAbsorbed??0,adaptiveAbsorbed:result.adaptiveAbsorbed??0,applied:result.applied,discarded:result.discarded,trace:result.trace,shipDestroyed:result.state.shipDestroyed});continue;
+   states[target.id]=result.state;ledger=result.ledger;outcomes.push({attackId:shot.id,targetId:target.id,damage:result.damage,shieldAbsorbed:rolledDamage.shieldAbsorbed??0,permanentAbsorbed:result.permanentAbsorbed??0,adaptiveAbsorbed:result.adaptiveAbsorbed??0,applied:result.applied,discarded:result.discarded,trace:result.trace,shipDestroyed:result.state.shipDestroyed});continue;
   }
   if(target.kind==='fighter-flight'){
    const flight=states[target.id],slots=fighterFlightStatus(flight).activeSlots;

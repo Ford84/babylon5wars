@@ -16,7 +16,7 @@ export function massDriverFireAdmission({shooter,target,mount,blockingHexes=[],u
  if(!eligible.allowed)return eligible;
  const source=profile(shooter),installed=source?.weaponMounts?.find(m=>m.id===mount?.id&&m.weaponId==='mass-driver');
  if(!massDriverResearchMount(source,installed))return {allowed:false,reason:'No reviewed research Mass Driver mount'};
- const arc=physicalMountArc({shooter,target,arc:installed.arc});if(!arc.allowed)return arc;
+ const arc=physicalMountArc({shooter,target,arc:installed.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null});if(!arc.allowed)return arc;
  if(!verifiedTerrain)return {allowed:false,reason:'Terrain and line of sight not verified'};
  if(!massDriverResearchTerrain(terrain))return {allowed:false,reason:'Mass Driver research requires clear space or a nebula'};
  const los=lineOfSight({shooter,target,blockingHexes,units});return los.clear?{allowed:true}:{allowed:false,reason:los.reason};
@@ -28,7 +28,7 @@ export const massDriverInterception=contributions=>conventionalInterception(cont
 export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},direction,sectionChoice,resolvedDamage}){
  const hull=profile(target);if(!hull||state?.libraryId!==hull.id||state.shipDestroyed||!Number.isSafeInteger(turn)||turn<1)throw new RangeError('Invalid Mass Driver target state');
  const eligible=massDriverResearchTarget(shooter,target,hull,isStarbase(hull));if(!eligible.allowed)throw new RangeError(eligible.reason);
- const printedDamage=massDriverDamage(dice),damage=resolvedDamage??printedDamage,bearing=facingDirections(shooter,target);
+ const printedDamage=massDriverDamage(dice),damage=resolvedDamage??printedDamage,bearing=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null});
  if(!Number.isSafeInteger(damage)||damage<0)throw new RangeError('Invalid resolved Mass Driver damage');
  if(!Number.isFinite(bearing.relative))return {requiresChoice:true,choiceType:'sameHexBearing',reason:bearing.reason};
  let incoming=bearing.direction,section;
@@ -52,11 +52,12 @@ export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},d
  }
  const system=structureFor(hull,section);if(!system)throw new RangeError('No reviewed facing structure');
  const capacity=systemDamageCapacity(hull,system),marked=state.tracks[system.id]?.marked;if(!Number.isSafeInteger(marked)||marked<0||marked>capacity)throw new RangeError('Invalid facing structure track');
- if(marked===capacity||(state.sectionsLost?.includes(section)||state.destroyedSections?.includes(section)))return {requiresChoice:false,state:structuredClone(state),damage,applied:0,discarded:damage,trace:[],section,ledger};
+ if(marked===capacity||(state.sectionsLost?.includes(section)||state.destroyedSections?.includes(section)))return {requiresChoice:false,state:structuredClone(state),damage,applied:0,permanentAbsorbed:0,adaptiveAbsorbed:0,discarded:damage,trace:[],section,ledger};
  const adaptiveArmour=adaptiveProtection(target.private_state?.trial?.advancedSystems?.adaptiveArmour,'matter');
  const result=applyVorchanStandardVolley({state,damage,incoming,linkedLocation:{section,token:system.id,candidates:[system.id],systemId:system.id},forcedChart:section,matter:true,noOverkill:true,adaptiveArmour,attacker:shooter,target,turn,attackerId:shooter.id,weaponCategory:'matter',weaponOrigin:'younger-race'});
  if(result.requiresChoice)return result;
  const applied=result.state.tracks[system.id].marked-marked;
- const adaptiveAbsorbed=Math.min(damage,adaptiveArmour);
- return {...result,damage,applied,adaptiveAbsorbed,discarded:damage-adaptiveAbsorbed-applied,section,ledger};
+ // Canonical advanced/hardened armour still applies to younger-race matter weapons.
+ const permanentAbsorbed=Math.min(damage,result.trace[0]?.armour??0),adaptiveAbsorbed=Math.min(damage-permanentAbsorbed,result.trace[0]?.adaptiveArmour??0);
+ return {...result,damage,applied,permanentAbsorbed,adaptiveAbsorbed,discarded:damage-permanentAbsorbed-adaptiveAbsorbed-applied,section,ledger};
 }

@@ -1,5 +1,4 @@
-import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology.mjs';
-import {hasHardenedAdvancedArmour} from './advanced-armour.mjs';
+import {isFirstOneTechnology} from './first-one-technology.mjs';
 // Rules Compendium: Mine Detection and Minesweepers; Kitchen Sink §§9.6.3, 9.9.3–9.9.7.
 // Pure scenario-domain operations; not yet connected to battle phase commands.
 const safeKey=s=>typeof s==='string'&&s.length>0&&!['__proto__','constructor','prototype'].includes(s);
@@ -105,7 +104,7 @@ export function massDriverResearchTarget(shooter,target,hull,isBase=false){
  if(!hull||['fighter-flight','shuttle','combat-flyer','planet'].includes(target.kind))return {allowed:false,reason:'Mass Driver requires a reviewed ship or base'};
  if(!['capital','heavy_combat','base','enormous'].includes(hull.class)&&!isBase)return {allowed:false,reason:'No printed Mass Driver fire control for this derelict size'};
  const trial=target.private_state?.trial,adaptive=trial?.advancedSystems?.adaptiveArmour;
- if(hull.shadowEquipment||hull.powerModel==='capacitor'||trial?.chameleon||isFirstOneTechnology(hull)||hasFirstOneCapability(hull,'advancedArmour')||hasHardenedAdvancedArmour(hull))return {allowed:false,reason:'Mass Driver specialist defences require further research'};
+ if(hull.shadowEquipment||hull.powerModel==='capacitor'||trial?.chameleon||isFirstOneTechnology(hull))return {allowed:false,reason:'Mass Driver specialist defences require further research'};
  if((adaptive&&!hull.adaptiveArmour)||(trial&&hull.adaptiveArmour&&(!adaptive||!adaptive.allocated||!integer(adaptive.allocated.matter??0))))return {allowed:false,reason:'Mass Driver requires reviewed adaptive armour state'};
  return {allowed:true};
 }
