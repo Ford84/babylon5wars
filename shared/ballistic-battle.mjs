@@ -1,3 +1,4 @@
+import {campaignGunInactive,surpriseRestricted} from './campaign-readiness.mjs';
 import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
@@ -47,7 +48,7 @@ export function powerBallisticLaunchers(t,hull,turn,allocation,destroyedSystems=
  const launchers={};
  for(const m of mounts){
   if(!t.ballisticLaunchers[m.id])fail('Missing launcher '+m.id);
-  launchers[m.id]=updateBallisticPower(t.ballisticLaunchers[m.id],{turn,powered:!allocation.reactorShutdown&&!allocation.deactivated.includes(m.id),destroyed:destroyedSystems.includes(m.id),profile:m.weaponId==='reload-rack'?{id:'reload-rack',magazine:true,capacity:80,armingTurns:0}:ballisticProfile(m.weaponId)});
+  launchers[m.id]=updateBallisticPower(t.ballisticLaunchers[m.id],{turn,powered:!allocation.reactorShutdown&&!allocation.deactivated.includes(m.id)&&!campaignGunInactive(t,m.id)&&!surpriseRestricted(t,turn),destroyed:destroyedSystems.includes(m.id),profile:m.weaponId==='reload-rack'?{id:'reload-rack',magazine:true,capacity:80,armingTurns:0}:ballisticProfile(m.weaponId)});
  }
  return {...t,ballisticLaunchers:launchers};
 }
@@ -69,7 +70,7 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
  if(!alive(ship,turn)||c.powerOff||c.commandDisabled||c.satelliteWeaponsLocked||trial(ship).capturedWeaponsLocked||phaseRestrictions(t.condition.damage,turn).fireBlocked)return [];
  return ballisticMounts(hull).flatMap(m=>{
   const l=t.ballisticLaunchers?.[m.id];
-  if(missileTransferBlocks(t,m.id,turn)||!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];
+  if(campaignGunInactive(t,m.id)||surpriseRestricted(t,turn)||missileTransferBlocks(t,m.id,turn)||!m.arc?.verified||!l?.online||!l.stored||l.turn!==turn||l.committedTurn===turn||c.destroyedSystems.includes(m.id)||t.powerAllocation?.deactivated?.includes(m.id))return [];
   const p=launcherProfile(m,t,null,terrain);
   if(p.magazine&&l.chargedTurns!==p.armingTurns)return [];
   if(p.proximity){const allowed=hex=>{const distance=ballisticDistance(ship,hex);return distance>=p.minimumRange&&distance<=p.maximumLaunchRange&&physicalMountArc({shooter:ship,target:hex,arc:m.arc}).allowed&&lineOfSight({shooter:ship,target:hex,blockingHexes}).clear;};const hexTargets=map?[...boardHexes(map)].filter(allowed):undefined;return hexTargets&&!hexTargets.length?[]:[{mountId:m.id,name:p.name,stored:1,capacity:1,proximity:true,minimumRange:p.minimumRange,maximumRange:p.maximumLaunchRange,origin:{q:ship.q,r:ship.r},targets:[],...(hexTargets?{hexTargets}:{})}];}
