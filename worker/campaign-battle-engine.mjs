@@ -39,6 +39,7 @@ export const campaignBattleEngine={
   const t=restoreCampaignCondition(battle,ship,p,u);const h=lookup(u.catalogId);
   t.condition=beginSelfRepairTurn(h,t.condition,1);
   ship.private_state.trial=projectTrial(t,1);
+  if(t.originalOwnerId)ship.public_state.capture={originalOwnerId:t.originalOwnerId,ownerId:ship.owner_id,locked:t.capturedWeaponsLocked===true,turn:1};
  },
  makeRow({unit,hull,position,battleUnitId}){
   // Only the purchase fields already validated at setup may enter a trial.
