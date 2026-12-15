@@ -9,7 +9,7 @@ const sorted=xs=>[...xs].sort((a,b)=>a.id.localeCompare(b.id));
 const active=q=>q.kind==='repair'&&q.status==='repairing';
 const primary=x=>x==='primary';
 export const ENDURANCE={fighter:2,light_combat:8,medium_combat:25,heavy_combat:40,capital:60};
-export function enduranceClass(c){return ({lcv:'light_combat',mcv:'medium_combat',hcv:'heavy_combat',enormous:'capital',enormous_ship:'capital',light_combat_vessel:'light_combat',medium_combat_vessel:'medium_combat',heavy_combat_vessel:'heavy_combat'})[c]??c;}
+export function enduranceClass(c){return ({light:'light_combat',medium:'medium_combat',heavy:'heavy_combat','light-combat-vessel':'light_combat','medium-combat-vessel':'medium_combat','heavy-combat-vessel':'heavy_combat',lcv:'light_combat',mcv:'medium_combat',hcv:'heavy_combat',enormous:'capital',enormous_ship:'capital',light_combat_vessel:'light_combat',medium_combat_vessel:'medium_combat',heavy_combat_vessel:'heavy_combat'})[c]??c;}
 export function enduranceEffects(kind,age){
  check(integer(age),'Invalid endurance age');const k=enduranceClass(kind),limit=ENDURANCE[k];
  if(limit===undefined)return {penalty:0,immobile:false,destroyed:false};
