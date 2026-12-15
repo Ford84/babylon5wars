@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import * as THREE from 'three';
 import {createTacticalSky} from '../../src/hyperspace-background.js';
 // Actual pixel readback: the background is animated, opaque, and cannot tint foreground geometry.
-import {HYPERSPACE_VISUAL_DEFAULTS} from '../../shared/hyperspace-visual-settings.mjs';
+import {defaultMapVisualSettings} from '../../shared/map-visual-settings.mjs';
 window.checkHyperspaceBackground=(kind='hyperspace')=>{
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:false});
  const target=new THREE.WebGLRenderTarget(64,64),scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,20);
@@ -20,12 +20,13 @@ window.checkHyperspaceBackground=(kind='hyperspace')=>{
   const corners=[0,63,63*64,64*64-1].map(i=>Array.from(first.slice(i*4,i*4+4)));
   let changed=0;for(let i=0;i<first.length;i+=4)if(first[i]!==next[i]||first[i+1]!==next[i+1]||first[i+2]!==next[i+2])changed++;
   let calibrationChanged=0,calibratedForeground=null,paused=false;
-  if(kind==='hyperspace'){
-   sky.setSettings({...HYPERSPACE_VISUAL_DEFAULTS,intensity:.3,scale:9,speed:0});
+  {
+   const defaults=defaultMapVisualSettings(kind);
+   sky.setSettings({...defaults,intensity:.3,...(kind==='hyperspace'?{scale:9,speed:0}:sky.animated?{scale:2,speed:0}:{starDensity:0})});
    const beforeTime=sky.time;sky.advance(.25);paused=sky.time===beforeTime;
    sky.refresh(renderer,camera);const calibrated=read();calibratedForeground=centre(calibrated);
    for(let i=0;i<next.length;i+=4)if(next[i]!==calibrated[i]||next[i+1]!==calibrated[i+1]||next[i+2]!==calibrated[i+2])calibrationChanged++;
-   sky.setSettings(HYPERSPACE_VISUAL_DEFAULTS);
+   sky.setSettings(defaults);
   }
   camera.position.set(3,0,0);camera.lookAt(0,0,0);camera.updateMatrixWorld();sky.refresh(renderer,camera);scene.remove(foreground);const rotated=read();
   let orbitChanged=0,brightPixels=0,bluePixels=0,opaquePixels=0,crimsonPixels=0,nearBlackPixels=0,minRed=255,maxRed=0;
