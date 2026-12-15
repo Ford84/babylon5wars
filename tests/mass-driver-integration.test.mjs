@@ -10,6 +10,11 @@ import {weaponReadiness} from '../shared/weapon-readiness.mjs';
 import {validateFireDeclaration,validateDefensiveAssignment} from '../shared/fire-orders.mjs';
 import {interceptModifiers} from '../shared/weapon-interception.mjs';
 import {initialiseAdvancedState} from '../shared/advanced-ship-state.mjs';
+import {createVorlonPower} from '../shared/vorlon-power.mjs';
+import {outpostScenarioId} from '../shared/shadow-outpost.mjs';
+import {reviewedPlanetKillerProfile} from '../shared/planet-killer-source-layout.mjs';
+import {reviewedShadowOutpostProfile} from '../shared/shadow-outpost-source.mjs';
+import {hasFirstOneCapability} from '../shared/first-one-technology.mjs';
 import {allocateAdaptiveArmour,recordAdaptiveExposure,adaptiveOptions} from '../shared/adaptive-armour.mjs';
 import {shieldDecisions,validateShieldDecisions} from '../shared/shield-decisions.mjs';
 import {beginGuidedCombat,advanceGuidedCombat,guidedCombatView} from '../shared/guided-combat.mjs';
@@ -271,4 +276,76 @@ test('dark matter zones fail closed even in nominal clear space; unrelated CSS b
  assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[a,b],turn,fire:{shots:[shot]},terrainHazards}),/without dark matter/);
  const c=unit(orig,'css','p2',8,8,1);c.private_state.trial.chameleon={};
  assert.throws(()=>validate([a,b,c]),/without CSS/);
+});
+
+const outpostId=outpostScenarioId(5000),planetKillerId='vorlon-planet-killer-v2-2e-sf';
+function specialistUnit(h){
+ const b=unit(h,'b','p2',2,5,1),t=b.private_state.trial;
+ t.advancedSystems=initialiseAdvancedState(h);
+ if(h.powerModel==='capacitor')t.vorlonPower=createVorlonPower(h,Object.fromEntries(h.scs.systems.filter(s=>s.kind==='capacitor').map(s=>[s.id,s.boxes])));
+ b.private_state.trial=projectTrial(t,turn);
+ return b;
+}
+function specialistGuided(ships,shieldChoices={}){
+ const declarations=[{playerId:'p1',fire:validate(ships)},{playerId:'p2',fire:{shots:[]}}];
+ const s={turn,phase:'fire_resolution',ships,declarations,defences:[{playerId:'p1',defence:{assignments:[]},directions:{}},{playerId:'p2',defence:{assignments:[]},directions:incoming(ships),shieldChoices}],ewSnapshot:structuredClone(ships),scenario,journal:[],approaches:{},baseSectionChoices:{}};
+ assert.equal(beginGuidedCombat(s,ships),true);
+ const step=(type,value,die=()=>{throw Error('Unexpected roll')})=>advanceGuidedCombat(s,s.resolution.actorId,{type,stage:s.resolution.stage,attackId:s.resolution.attack.id,...(value!==undefined?{value}:{})},die);
+ step('combat-roll',undefined,n=>{assert.equal(n,20);return 1;});assert.equal(s.resolution.attack.hit,true);
+ step('combat-ok');assert.equal(s.resolution.stage,'damage_roll');
+ let rolls=0;step('combat-roll',undefined,n=>{assert.equal(n,10);rolls++;return 10;});assert.equal(rolls,8);
+ return {s,step};
+}
+function verifySpecialistReplay(s,step){
+ assert.equal(s.resolution.stage,'damage_result');
+ const frozen=structuredClone(s.resolution.states.b);
+ assert.equal(s.dice[0].locationRoll,undefined);assert.equal(s.dice[0].primaryRoll,undefined);
+ assert.equal(step('combat-ok'),true);
+ const replay=adjudicateVorchanShipTier({ships:s.fireSnapshot,attacks:s.attacks,rollJournal:JSON.parse(JSON.stringify(s.dice)),defenderChoices:s.choices,turn,scenario,baseSectionLedger:s.baseSectionInitial});
+ assert.equal(replay.complete,true);assert.deepEqual(replay.states.b,frozen);
+ return replay;
+}
+test('source-reviewed Shadow Regeneration Outpost: direct primary hit allows one tendril and no redirected structural overflow',()=>{
+ const h=hullProfile(outpostId);assert.ok(reviewedShadowOutpostProfile(h));assert.ok(hasFirstOneCapability(h,'advancedArmour'));
+ const [a]=make(),b=specialistUnit(h),t=b.private_state.trial,state=t.condition.damage;
+ const system=h.scs.systems.find(s=>s.id==='primary_structure'),cap=systemDamageCapacity(h,system);
+ assert.equal(cap,140);state.tracks.primary_structure.marked=cap-4;
+ assert.equal(massDriverResearchTarget(a,b,h).allowed,true);
+ assert.equal(massDriverResearchTarget(a,{...b,speed:1},h).allowed,false);
+ const publicView={...b,private_state:undefined,public_state:{...b.public_state,damage:structuredClone(state)}};
+ assert.equal(massDriverResearchTarget(a,publicView,h).allowed,true);
+ const direct=resolveMassDriverHit({shooter:a,target:b,state,dice:Array(8).fill(10),turn});
+ assert.equal(direct.choiceType,'diffuser');assert.equal(direct.kind,'aspect');assert.deepEqual(direct.choices,['side:port','side:starboard']);
+ assert.equal(state.tracks.primary_structure.marked,cap-4);
+ const {s,step}=specialistGuided([a,b]);assert.equal(s.resolution.stage,'diffuser_choice');assert.equal(s.resolution.actorId,'p2');
+ assert.throws(()=>advanceGuidedCombat(s,'p1',{type:'combat-choice',stage:'diffuser_choice',attackId:s.resolution.attack.id,value:'side:port'},()=>{throw Error('Unexpected roll')}),/actor|player|choice|authori|belong|turn/i);
+ step('combat-choice','side:port');assert.equal(s.resolution.stage,'diffuser_choice');
+ const segment=s.resolution.diffuserPending.segments.find(o=>o.available===40);
+ assert.ok(segment);assert.equal(s.resolution.diffuserPending.netDamage,136);
+ step('combat-choice','segment:'+segment.id);
+ assert.equal(s.resolution.stage,'damage_result');assert.equal(s.resolution.damage.damage,140);assert.equal(s.resolution.damage.permanentAbsorbed,4);assert.equal(s.resolution.damage.diffuserAbsorbed,40);assert.equal(s.resolution.damage.applied,4);assert.equal(s.resolution.damage.discarded,92);
+ assert.equal(s.resolution.states.b.specialist.diffusers.segments.find(x=>x.id===segment.id).stored,40);
+ assert.deepEqual(s.resolution.states.b.tracks.pilot,state.tracks.pilot);
+ assert.equal(s.resolution.states.b.specialist.pilot.damageByTurn[turn],4);
+ const replay=verifySpecialistReplay(s,step);
+ assert.equal(replay.outcomes[0].diffuserAbsorbed,40);assert.equal(replay.outcomes[0].discarded,92);
+ assert.deepEqual(s.dice[0].diffuserJournal,['side:port','segment:'+segment.id]);
+});
+test('source-reviewed stationary Vorlon Planet-Killer: shields and adaptive matter armour protect weighted facing structure',()=>{
+ const h=hullProfile(planetKillerId);assert.ok(reviewedPlanetKillerProfile(h));const [a]=make(),b=specialistUnit(h),t=b.private_state.trial;
+ t.advancedSystems.adaptiveArmour=allocateAdaptiveArmour(t.advancedSystems.adaptiveArmour,{turn,phase:'ew',additions:{matter:3}});
+ const cap=systemDamageCapacity(h,h.scs.systems.find(s=>s.id==='forward_structure'));
+ assert.equal(cap,216);t.condition.damage.tracks.forward_structure.marked=cap-4;
+ assert.equal(massDriverResearchTarget(a,b,h).allowed,true);
+ assert.equal(massDriverResearchTarget(a,{...b,speed:1},h).allowed,false);
+ assert.equal(massDriverResearchTarget(a,{...b,private_state:{trial:{...t,vorlonPower:null}}},h).allowed,false);
+ const id=attackId(shot),options=shieldDecisions({attacks:[{id,source:a,target:b,weapon:weaponRecord('mass-driver')}],playerId:'p2',turn});
+ const shieldChoices=validateShieldDecisions(options,Object.fromEntries(options.map(o=>[o.attackId,o.choices[0].id])));
+ const {s,step}=specialistGuided([a,b],shieldChoices);
+ assert.equal(s.resolution.stage,'damage_result');assert.equal(s.resolution.attack.breakdown.shield.strength,6);assert.equal(s.resolution.damage.raw,140);
+ assert.equal(s.resolution.damage.shieldAbsorbed,6);assert.equal(s.resolution.damage.damage,134);assert.equal(s.resolution.damage.permanentAbsorbed,5);assert.equal(s.resolution.damage.adaptiveAbsorbed,3);assert.equal(s.resolution.damage.applied,4);assert.equal(s.resolution.damage.discarded,122);
+ const replay=verifySpecialistReplay(s,step);
+ assert.equal(replay.outcomes[0].shieldAbsorbed,6);assert.equal(replay.outcomes[0].permanentAbsorbed,5);assert.equal(replay.outcomes[0].adaptiveAbsorbed,3);
+ assert.deepEqual(replay.states.b.tracks.power_capacitor,t.condition.damage.tracks.power_capacitor);
+ assert.deepEqual(projectTrial({...t,condition:{...t.condition,damage:replay.states.b}},turn).vorlonPower,t.vorlonPower);
 });
