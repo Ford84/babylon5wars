@@ -1,3 +1,4 @@
+import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {automaticBallisticCount} from './first-one-supplementary.mjs';
 import {phaseDefenceModifier} from './shadow-phasing.mjs';
@@ -77,7 +78,7 @@ export function prepareBallisticShipAttack(args,die){
  if(intercepted===salvo.count)return {salvo,preview,result:{roll:null,hits:0,automaticallyIntercepted:true,automaticInterceptionCount:intercepted},volleys:[]};
  const result=rollBallisticShipSalvo({salvo:{...salvo,count:salvo.count-intercepted},target:args.target,targetNumber:preview.targetNumber,profile:profile(salvo),die});
  if(intercepted)result.automaticInterceptionCount=intercepted;
- return {salvo,preview,result,volleys:[]};
+ return {salvo,preview,result,volleys:[],...(surpriseAdvantage(args.source,args.target,args.turn)?{campaignSurprise:true}:{})};
 }
 // Use the same salvo roll and the existing saturation table on each signature.
 export function compareBallisticShipCSS(args,roll){
@@ -121,7 +122,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
  const context={actorId,unitId:s.sourceId,targetId:s.targetId,attackId:s.id};
  for(let i=0;i<a.result.hits&&!current.shipDestroyed;i++){
   let v=a.volleys[i];if(!v){
-   const rolled=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0});
+   const rolled=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0,surprise:a.campaignSurprise===true});
    const [locationRoll]=rollDice(die,20,1,{...context,label:locationLabel+' Hit Location',hitIndex:i+1});
    v=a.volleys[i]={...rolled,locationRoll,primaryRoll:null};
   }
