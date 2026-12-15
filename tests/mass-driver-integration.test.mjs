@@ -158,3 +158,18 @@ test('fighter defensive reserves cannot escort a ship against non-ballistic Mass
  assert.throws(()=>resolveFighterDefensiveFire({flight,turn,assignments,attacks,defensiveInterceptMission:true}),/only engages ballistic/);
  assert.equal(validate([a,b]).shots.length,1);
 });
+
+test('same-hex Mass Driver research shot requires the recorded last-entry bearing and replays the same facing structure',()=>{
+ const [a,b]=make(),m=research.weaponMounts.find(m=>m.id===shot.mountId),state=b.private_state.trial.condition.damage;
+ const separated=resolveMassDriverHit({shooter:a,target:b,state,dice:Array(8).fill(1),turn});
+ assert.equal(separated.requiresChoice,false);
+ const joined={...a,q:b.q,r:b.r};
+ assert.equal(massDriverFireAdmission({shooter:joined,target:b,mount:m,verifiedTerrain:true}).allowed,false);
+ assert.equal(resolveMassDriverHit({shooter:joined,target:b,state,dice:Array(8).fill(1),turn}).choiceType,'sameHexBearing');
+ joined.sameHexPrevious={[b.id]:{shooter:{q:a.q,r:a.r},target:{q:b.q,r:b.r}}};
+ const restored=JSON.parse(JSON.stringify(joined));
+ assert.equal(massDriverFireAdmission({shooter:restored,target:b,mount:m,verifiedTerrain:true}).allowed,true);
+ const result=resolveMassDriverHit({shooter:restored,target:b,state,dice:Array(8).fill(1),turn});
+ assert.equal(result.requiresChoice,false);assert.equal(result.section,separated.section);
+ assert.deepEqual(result.state,separated.state);assert.equal(result.applied,separated.applied);
+});
