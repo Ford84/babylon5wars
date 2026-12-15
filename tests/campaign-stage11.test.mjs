@@ -6,6 +6,7 @@ import {reduceEconomy} from '../shared/campaign-economy.mjs';
 import {reduceLogistics,enduranceEffects} from '../shared/campaign-logistics.mjs';
 import {prepareCampaignBattle,finishedBattleHandoff} from '../shared/campaign-battle.mjs';
 import {reduceAftermath} from '../shared/campaign-aftermath.mjs';
+import {gameViewRoute} from '../worker/game-view-routes.mjs';
 import {applyCampaignCommand,loadCampaign} from '../worker/campaign-persistence.mjs';
 import {validateCampaign,encodedState,campaignView,copy,campaignRoll} from '../shared/campaign-state.mjs';
 const systems=[{id:'engine',kind:'engine',section:'primary',boxes:10},{id:'primary',kind:'structure',section:'primary',boxes:30}];
@@ -66,4 +67,12 @@ test('integrated campaign lifecycle across private two-faction setup, hyperspace
 });
 test('catalogue class aliases use published MCV/LCV/HCV fatigue schedules',()=>{
  assert.equal(enduranceEffects('medium',26).penalty,1);assert.equal(enduranceEffects('light-combat-vessel',8).immobile,true);assert.equal(enduranceEffects('heavy',42).penalty,1);
+});
+
+test('legacy export fallback cannot return a campaign opponent private snapshot',async()=>{
+ let reads=0;
+ const db={prepare(){reads++;return {bind(){return {async all(){return {results:[]};}};}};}};
+ const context={req:{method:'GET'},db,gameId:'campaign-battle-fixture',game:{host_id:'p1'},members:[],user:{id:'p1'},route:'export'};
+ const denied=await gameViewRoute(context);assert.equal(denied.status,403);assert.equal(reads,0);
+ const legacy=await gameViewRoute({...context,gameId:'ordinary-skirmish'});assert.equal(legacy.status,200);assert.equal(reads,3);
 });
