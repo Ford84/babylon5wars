@@ -3,7 +3,15 @@ import {campaignFleetRules} from '../shared/campaign-fleet.mjs';
 import {validateFleet,validateFleetPurchaseGroups} from '../shared/fleet-setup.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {createBattle,SCENARIO_RULES} from '../shared/automated-battle.mjs';
-import {crewQuality,crewJumpDelay} from '../shared/crew-rules.mjs';
+import {jumpRechargeAfterShutdown} from '../shared/jump-power.mjs';
+import {isStarbase} from '../shared/starbase-rules.mjs';
+import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
+import {ballisticProfile} from '../shared/ballistic-battle.mjs';
+import {updateBallisticPower} from '../shared/ballistic-weapons.mjs';
+import {initialiseCampaignReadiness,inactiveCruiseWeapons} from '../shared/campaign-readiness.mjs';
+import {restoreCampaignCondition,validateCarryover} from '../shared/campaign-condition.mjs';
+import {beginSelfRepairTurn} from '../shared/self-repair.mjs';
+import {advancedSystemConfig} from '../shared/advanced-ship-state.mjs';
 import {isCapacitorHull} from '../shared/vorlon-power.mjs';
 import {hasPhasing} from '../shared/shadow-phasing.mjs';
 import {projectTrial} from '../shared/ship-condition.mjs';
@@ -12,12 +20,27 @@ import {fleetEntryFromStoredShip} from './battle-persistence.mjs';
 const lookup=campaignFleetRules.lookup;
 export const campaignBattleEngine={
  lookup,newId:()=>crypto.randomUUID(),die:(sides,s)=>campaignRoll(s,sides),
+ validateReadiness(entries){
+  for(const e of entries){
+   const h=lookup(e.unit.catalogId);check(h,'Campaign hull unavailable');
+   const special=e.readiness!=='ready'||e.jumpCold||e.ambushAdvantage;
+   // Specialist reactor, organic and sectional power require separate review.
+   // A normal fully ready battle remains supported by the existing engine.
+   if(special)check(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!h.scenarioOnly,'Specialist campaign readiness requires reviewed adapter');
+   if(e.unit.condition.version===1)validateCarryover(e.unit.condition,e.unit);
+  }
+ },
+ restoreCondition(battle,ship,p,u){
+  const t=restoreCampaignCondition(battle,ship,p,u);const h=lookup(u.catalogId);
+  t.condition=beginSelfRepairTurn(h,t.condition,1);
+  ship.private_state.trial=projectTrial(t,1);
+ },
  makeRow({unit,hull,position,battleUnitId}){
   // Only the purchase fields already validated at setup may enter a trial.
   const p=unit.purchase,keys=['fighterFlights','fighterAmmo','missileLoadout','fleetService','firstOneEra','asturiasScenarioYear','historicalFighterYear','baseRotation','satelliteControl','combatFlyers','boarding','hangarConversions'];
   const options=Object.fromEntries(keys.filter(k=>Object.hasOwn(p,k)).map(k=>[k,structuredClone(p[k])]));
   const trial={...newVorchanTrialState(battleUnitId,unit.ownerId,position.q,position.r,position.facing),...options,libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:options.fighterFlights??{}};
-  return {id:battleUnitId,owner_id:unit.ownerId,label:hull.name,...position,public_state_json:JSON.stringify({libraryId:hull.id,trial:true,combatPoints:unit.combatPoints}),private_state_json:JSON.stringify({trial})};
+  return {id:battleUnitId,owner_id:unit.ownerId,label:hull.name,...position,campaignCarryover:unit.condition.version===1,public_state_json:JSON.stringify({libraryId:hull.id,trial:true,combatPoints:unit.combatPoints}),private_state_json:JSON.stringify({trial})};
  },
  validateRows(rows,players,year){
   const entries=rows.map(fleetEntryFromStoredShip);
@@ -25,21 +48,23 @@ export const campaignBattleEngine={
   entries.forEach((e,i)=>{const p=JSON.parse(rows[i].private_state_json).trial;if(p.firstOneEra!==undefined)e.firstOneEra=p.firstOneEra;});
   const checked=validateFleet(entries,players,'standard','free',{battleYear:year});validateFleetPurchaseGroups(checked,players);
  },
- create(rows,players,initialDie){return createBattle(rows,players,'standard',{operations:true,interactiveDice:true,mapEnvironment:'normal-space',scenario:{...SCENARIO_RULES,id:'campaign-encounter',label:'Campaign Encounter',terrainType:'clear-space'},initialDie});},
- applyReadiness(ship,entry){
+ create(rows,players,initialDie){return createBattle(rows,players,'standard',{operations:true,interactiveDice:true,mapEnvironment:'normal-space',scenario:{...SCENARIO_RULES,id:'campaign-encounter',label:'Campaign Encounter',terrainType:'clear-space'},initialDie,skipInitialDamageIds:rows.filter(r=>r.campaignCarryover).map(r=>r.id)});},
+ applyReadiness(ship,entry,battle,die){
   const h=lookup(entry.unit.catalogId),t=ship.private_state.trial;
-  if(entry.readiness==='unarmed'){
-   // Normal gun histories represent one arming turn during turn 1, zero
-   // completed before the scenario. Specialist weapons require other stores.
-   check(!isCapacitorHull(h)&&!hasPhasing(h)&&!Object.keys(t.ballisticLaunchers??{}).length&&!Object.keys(t.advancedSystems?.sustained??{}).length&&(h.weaponMounts??[]).every(m=>Object.hasOwn(t.weaponReadiness??{},m.id)),'Silent-running specialist weapon readiness is not integrated');
-   for(const guns of Object.values(t.weaponReadiness))for(const history of Object.values(guns)){history.lastFiredTurn=0;history.lastActivatedTurn=1;}
+  const cold=entry.readiness==='unarmed'||entry.readiness==='surprised';
+  initialiseCampaignReadiness(battle,ship,{...entry,weaponMountIds:h.weaponMounts.map(m=>m.id)},die);
+  if(cold){
+   for(const guns of Object.values(t.weaponReadiness??{}))for(const history of Object.values(guns)){history.lastFiredTurn=0;history.lastActivatedTurn=1;}
+   for(const state of Object.values(t.advancedSystems?.sustained??{}))state.armed=0;
   }
-  if(entry.jumpCold&&h.jumpDelay){
-   check(!hasPhasing(h)&&!isCapacitorHull(h),'Specialist jump readiness is not integrated');
-   // Cold drive starts its printed recharge at turn 1, using the existing
-   // crew-adjusted delay and authoritative jump availability check.
-   t.jump={...t.jump,readyTurn:1+crewJumpDelay(h.jumpDelay,crewQuality(h)),powered:false};
+  const unavailable=new Set(inactiveCruiseWeapons(t));
+  for(const mount of h.weaponMounts){
+   const l=t.ballisticLaunchers?.[mount.id],profile=ballisticProfile(mount.weaponId);
+   if(l&&profile&&(cold||unavailable.has(mount.id)))t.ballisticLaunchers[mount.id]=updateBallisticPower(l,{turn:1,powered:false,profile});
   }
+  const sustained=advancedSystemConfig(h).sustained;
+  if(entry.ambushAdvantage)for(const [id,state] of Object.entries(t.advancedSystems?.sustained??{}))if(sustained[id])state.armed=Math.max(state.armed,sustained[id].armingTurns-1);
+  if(entry.jumpCold&&h.jumpDelay)t.jump={...t.jump,readyTurn:jumpRechargeAfterShutdown(h,1),powered:false};
   ship.private_state.trial=projectTrial(t,1);
  }
 };
