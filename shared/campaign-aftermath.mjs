@@ -1,0 +1,74 @@
+import {check,copy,integer,validateCampaign,canonical} from './campaign-state.mjs';
+import {captureCampaignCondition,validateCarryover} from './campaign-condition.mjs';
+import {refreshContacts} from './campaign-intelligence.mjs';
+const sorted=xs=>[...xs].sort((a,b)=>a.id.localeCompare(b.id));
+const same=(a,b)=>a?.kind==='system'&&b?.kind==='system'&&a.systemId===b.systemId&&a.hexId===b.hexId;
+const trial=x=>x.private_state.trial;
+export const encountersResolved=s=>(s.movement?.encounters??[]).every(e=>['declined','resolved'].includes(e.status));
+export function adjacentRetreatHexes(s,l){
+ const hexes=s.systems.find(x=>x.id===l.systemId)?.hexes??[],h=hexes.find(x=>x.id===l.hexId);
+ return h?hexes.filter(x=>{const q=x.q-h.q,r=x.r-h.r;return Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))===1;}).map(x=>x.id):[];
+}
+// Aftermath is derived only from an authoritative finished snapshot; no
+// player chooses casualties, winner, damage or replacement stock.
+export function reduceAftermath(s,handoff,actor,rules){
+ validateCampaign(s);
+ const link=s.battleLinks.find(b=>b.gameId===handoff.gameId&&b.unitMap.some(m=>m.ownerId===actor));
+ check(link,'Battle not found');
+ if(link.status==='resolved'){check(link.battleRevision===handoff.battleRevision,'Battle revision changed');return;}
+ const e=s.movement?.encounters.find(x=>x.id===link.encounterId);
+ check(s.status==='awaiting-battle'&&e?.status==='battle-active'&&e.battleId===link.gameId,'No active campaign encounter');
+ check(integer(handoff.battleRevision,1)&&canonical(handoff.unitMap)===canonical(link.unitMap),'Invalid handoff mapping');
+ const b=copy(handoff.state),owners=new Set(link.unitMap.map(m=>m.ownerId));
+ check(b.status==='finished'&&integer(b.turn,1)&&(handoff.winner===null||owners.has(handoff.winner))&&(b.winner??null)===handoff.winner,'Invalid finished result');
+ check(Array.isArray(b.ships)&&b.ships.length===link.unitMap.length&&new Set(b.ships.map(x=>x.id)).size===b.ships.length,'Unexpected tactical roster');
+ const entries=link.unitMap.map(m=>{
+  const u=s.units.find(x=>x.id===m.campaignUnitId),ship=b.ships.find(x=>x.id===m.battleUnitId);
+  check(u&&ship&&u.ownerId===m.ownerId&&u.taskForceId===m.taskForceId&&owners.has(ship.owner_id)&&trial(ship).libraryId===u.catalogId&&(trial(ship).shipDataRevision??null)===u.dataRevision,'Tactical hull or ownership mismatch');
+  return {m,u,ship,destroyed:rules.destroyed(ship,b.turn)};
+ });
+ const surviving=entries.filter(x=>!x.destroyed);
+ const craft=rules.settleCraft(b,surviving.map(x=>x.ship),handoff.winner);
+ const outcomes=[];
+ const fleets=s.taskForces.filter(f=>link.taskForceIds.includes(f.id));
+ // Compute all conditions before publishing any roster changes.
+ for(const x of entries){
+  const {u,ship,m}=x,ownerId=ship.owner_id;
+  const o={campaignUnitId:u.id,originalOwnerId:m.ownerId,ownerId,catalogId:u.catalogId,taskForceId:m.taskForceId,disposition:x.destroyed?'destroyed':ownerId!==m.ownerId?'captured':ship.withdrawn?'withdrawn':'survived'};
+  if(x.destroyed){outcomes.push(o);continue;}
+  // Expire target-specific tactical locks at the scenario boundary; the
+  // permanent critical modifiers stay in the canonical damage/effects.
+  const t=trial(ship);if(t.condition.effects.ewLock)delete t.condition.effects.ewLock;
+  for(const c of Object.values(t.condition.effects.commandSystems??{}))if(c.ewLock)delete c.ewLock;
+  const p=validateCarryover(captureCampaignCondition(b,ship),u);
+  const target=ownerId===m.ownerId?fleets.find(f=>f.id===m.taskForceId):sorted(fleets.filter(f=>f.ownerId===ownerId))[0];
+  check(target,'Captured ship has no receiving task force');
+  const next={...u,ownerId,taskForceId:target.id,condition:p};
+  const loser=handoff.winner===null||ownerId!==handoff.winner;
+  if(loser&&(!rules.movementCapability(next).mobile||!adjacentRetreatHexes(s,e.location).length)){
+   o.disposition='abandoned';o.condition=p;o.location=copy(e.location);
+  }else{x.next=next;o.resultTaskForceId=target.id;}
+  outcomes.push(o);
+ }
+ const involved=new Set(entries.map(x=>x.u.id));
+ s.units=s.units.filter(u=>!involved.has(u.id)).concat(entries.filter(x=>x.next).map(x=>x.next));
+ for(const f of fleets){
+  if(!s.units.some(u=>u.taskForceId===f.id))continue;
+  check(same(f.location,e.location),'Encounter fleet moved before aftermath');
+  if(handoff.winner===null||f.ownerId!==handoff.winner){
+   f.retreat={encounterId:e.id,from:copy(e.location),duePulse:s.pulse+1};f.mission='combat';delete f.silentPulses;
+  }else delete f.retreat;
+ }
+ s.taskForces=s.taskForces.filter(f=>s.units.some(u=>u.taskForceId===f.id));
+ // A removed fleet can remain as an unconfirmed last-known contact only.
+ s.orders=s.orders.filter(o=>s.taskForces.some(f=>f.id===o.taskForceId));
+ link.status='resolved';link.battleRevision=handoff.battleRevision;link.winner=handoff.winner;link.outcomes=outcomes;link.craft=craft;
+ e.status='resolved';
+ refreshContacts(s,rules);
+ for(const p of owners){
+  const own=outcomes.filter(o=>o.originalOwnerId===p||o.ownerId===p);
+  s.journal.push({type:'battle-aftermath',audience:[p],message:'Encounter '+e.id+' resolved: '+(handoff.winner===null?'draw':handoff.winner===p?'victory':'defeat')+'; '+own.filter(o=>o.disposition==='destroyed').length+' destroyed, '+own.filter(o=>o.disposition==='abandoned').length+' abandoned.'});
+ }
+ if(encountersResolved(s))s.status='active';
+ validateCampaign(s);
+}
