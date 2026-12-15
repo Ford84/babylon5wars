@@ -8,7 +8,7 @@ const trial=u=>u.private_state.trial;
 const select=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(o??{},k)).map(k=>[k,copy(o[k])]));
 // Translate local battle clocks, preserving future delays and past history;
 // the campaign does not equate a strategic pulse with one tactical turn.
-const turnKeys=new Set(['turn','lastCriticalTurn','lastRepairTurn','repairLandedTurn','completedTurn','majorInitiativeTurn','disabledTurn','recoveredTurn','launchedTurn','lastWeaponTurn','lastDamagedTurn','hangarInterruptedTurn','transferTurn','cargoTransferTurn','readyTurn','committedTurn','extraRechargeTurn','cooldownTurn','stabiliseThrough','osatStabiliseThrough']);
+const turnKeys=new Set(['turn','lastCriticalTurn','lastRepairTurn','repairLandedTurn','completedTurn','majorInitiativeTurn','disabledTurn','recoveredTurn','launchedTurn','lastWeaponTurn','lastDamagedTurn','hangarInterruptedTurn','transferTurn','cargoTransferTurn','ammoLaunchTurn','lastHitTurn','hangarActionTurn','readyTurn','committedTurn','extraRechargeTurn','cooldownTurn','stabiliseThrough','osatStabiliseThrough']);
 function rebase(value,sourceTurn,key=''){
  if(Array.isArray(value))return value.map(v=>rebase(v,sourceTurn));
  if(record(value)){
@@ -40,6 +40,7 @@ export function validateCarryover(p,u){
  for(const k of ['fighterFlights','shuttles']){
   check(Array.isArray(p[k])&&new Set(p[k].map(c=>c.id)).size===p[k].length&&p[k].every(c=>record(c)&&typeof c.id==='string'&&c.status==='aboard'&&!c.capturedBy&&!c.tractorHeld&&!c.podAttachment),'Invalid saved carrier complement');
  }
+ check(p.jump===null||record(p.jump)&&integer(p.jump.readyTurn,0)&&typeof p.jump.powered==='boolean','Invalid saved jump readiness');
  check(p.fighterFlights.every(f=>typeof f.flightType==='string'&&Array.isArray(f.fighters)&&new Set(f.fighters.map(x=>x.slot)).size===f.fighters.length),'Invalid saved fighter flight');
  return p;
 }
@@ -60,7 +61,7 @@ export function restoreCampaignCondition(battle,ship,p,u){
    const n=rebase(copy(c),from);n.id=ids.get(c.id);n.carrierId=ship.id;n.owner_id=ship.owner_id;n.status='aboard';n.q=ship.q;n.r=ship.r;n.facing=ship.facing;n.motionFacing=ship.facing;n.speed=ship.speed;n.initiative=null;
    if(c.originalCarrierId)n.originalCarrierId=ship.id;
    if(c.partialFlightRoot)n.partialFlightRoot=ids.get(c.partialFlightRoot)??n.id;
-   delete n.movement;delete n.launchedTurn;delete n.terrainHazardEffects;delete n.hyperspaceCurrent;delete n.sameHexPrevious;
+   delete n.campaignAmbushAdvantage;delete n.movement;delete n.launchedTurn;delete n.terrainHazardEffects;delete n.hyperspaceCurrent;delete n.sameHexPrevious;
    return n;
   });
   battle[key]=(battle[key]??[]).filter(c=>c.carrierId!==ship.id).concat(imported);
