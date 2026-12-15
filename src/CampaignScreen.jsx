@@ -54,6 +54,7 @@ export default function CampaignScreen({api,user,campaignId,setCampaignId,onBatt
  function accept(v){if(alive.current&&v?.id===scope.current)setView(old=>old?.id===v.id&&old.revision>v.revision?old:v);}
  const loadCatalog=()=>{setCatalogError('');api('/ships/catalog').then(c=>{if(alive.current)setCatalog(c);}).catch(e=>{if(alive.current)setCatalogError(e.message);});};
  useEffect(()=>{loadCatalog();},[api]);
+ useEffect(()=>{if(!pending&&!busy)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[pending,busy]);
  useEffect(()=>{
   let live=true,reading=false;setView(null);setOnline(false);setError('');setNotice('');setHex('');setSystem('');
   const selected=campaignId;
@@ -106,7 +107,7 @@ export default function CampaignScreen({api,user,campaignId,setCampaignId,onBatt
  {v.status==='completed'&&<CampaignResult view={v}/>}
  <div className="campaign-columns"><div>
  <StrategicMap view={v} systemId={systemId} setSystem={setSystem} hex={hex} setHex={setHex}/>
- {v.status==='setup'&&<SetupPanel key={v.id} view={v} user={user} catalog={catalog} send={send} busy={blocked}/>}
+ {v.status==='setup'&&<SetupPanel key={v.id+':'+JSON.stringify(v.units.map(u=>[u.id,u.purchase,u.taskForceId]))} view={v} user={user} catalog={catalog} send={send} busy={blocked}/>}
  {v.status==='active'&&<OrdersPanel key={v.id+':'+v.pulse} view={v} actions={actions} send={send} busy={blocked}/>}
  <EncountersPanel view={v} send={send} busy={blocked} onBattle={onBattle}/>
  </div><div><FleetPanel view={v} catalog={catalog}/>
