@@ -58,7 +58,7 @@ export function beginGuidedCombat(s,ships){
 // and volley by one attacking unit this turn, including a subsequent tier.
 function prepareBaseSection(s,source,target,direction,selection=undefined){
  const r=s.resolution,h=hullProfile(target.public_state.libraryId);
- const called=baseCalledSection(h,r.states[target.id],r.attack.calledShot,surpriseAdvantage(s.fireSnapshot.find(x=>x.id===r.attack.shipId),target,s.turn));
+ const called=baseCalledSection(h,r.states[target.id],r.attack.calledShot);
  if(called){r.sideChoice=called;return true;}
  const c=chooseBaseSection({hull:h,bearing:direction.relative,attackerId:source.id,targetId:target.id,turn:s.turn,ledger:s.baseSectionChoices??{},selection,allowDifferentBearing:true});
  if(c.requiresChoice){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=c.choices;return false;}
