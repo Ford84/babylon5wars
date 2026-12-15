@@ -41,6 +41,9 @@ export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths),scrip
  if(forceFull||!paths.length)return full();
  const runtime=paths.filter(p=>!doc(p)&&!(p==='package.json'&&scriptOnlyPackage));
  if(!runtime.length)return fast('documentation');
+ // The integrated campaign touches persistence, tactical rules and presentation.
+ // Select the existing complete merge gate for any campaign runtime change.
+ if(runtime.some(p=>/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css)|migrations\/\d+_(?:tactical_campaigns|campaign_battle_links)\.sql)$/.test(p)))return full('full',true);
  const design=runtime.some(designer);
  const isMaintenance=p=>maintenance.has(p)||modelMetadata.has(p)||MODEL.test(p)||SCS.test(p);
  // Introducing/changing a complete new power architecture is not a routine
