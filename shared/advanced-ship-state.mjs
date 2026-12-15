@@ -1,3 +1,4 @@
+import {inactiveCruiseWeapons,surpriseRestricted,recoveryPower} from './campaign-readiness.mjs';
 import {cloudStateAt} from './shadow-special-scenarios.mjs';
 import {hasBioDrives} from './shadow-stage1.mjs';
 import {graviticShieldConfig,initialiseGraviticGenerators,graviticShieldPowerPlan,graviticEmitterOnline} from './gravitic-shields.mjs';
@@ -92,12 +93,21 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
   return {freedPower:deactivated.reduce((n,id)=>n+fixed[id],0),shortage:network.shortage,reactorShutdown:shutdown,availablePower:unusedPower+requiredPower,requiredPower,unusedPower,thrustPower:0,ewPower,sustainedPower,tractorPower,shieldPower,baseNetwork:network};
  }
  const base=powerBudget({extraPower:hull.extraPower+crewFor(hull).extraPower,reactorLoss,systems:Object.entries(fixed).map(([id,power])=>({power,deactivated:deactivated.includes(id),destroyed:destroyedSystems.includes(id)}))});
+ if(baseTrial?.campaignReadiness?.mode==='surprised'){
+  const nominal=Math.max(0,hull.extraPower+crewFor(hull).extraPower+sum(Object.values(fixed)));
+  const fractionPower=recoveryPower('surprised',baseTrial.powerAllocation?.turn===undefined?1:baseTrial.powerAllocation.turn+1,nominal);
+  const available=base.available-(nominal-fractionPower);
+  // During the initial skeleton-crew period power is unavailable, but the
+  // engine still provides half free thrust. Do not model it as reactor shutdown.
+  const first=baseTrial.powerAllocation?.turn===undefined||baseTrial.powerAllocation.turn<2;
+  base.available=first?0:available;base.shortage=Math.max(0,-base.available);base.reactorShutdown=base.available<0;
+ }
  if(isStarbase(hull)&&purchasedThrust)throw new RangeError('Bases cannot purchase thrust');
  if(isOrbitalSatellite(hull)&&purchasedThrust)throw new RangeError('Orbital satellites cannot purchase thrust');
  if(hasBioDrives(hull)&&purchasedThrust)throw new RangeError('Printed N/A Bio-Drive engine efficiency does not permit purchased thrust');
  const thrustPower=hasBioDrives(hull)?0:Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower+shieldPower;
- if(base.reactorShutdown&&!shutdown&&!allowShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');
+ if(base.reactorShutdown&&!shutdown&&(!allowShutdown||baseTrial?.campaignReadiness?.mode==='surprised'))throw new RangeError('Reactor power shortage exceeds verified deactivations');
  const reactorShutdown=shutdown||base.reactorShutdown||destroyedSystems.includes('reactor');
  const availablePower=reactorShutdown||maintainingJump?0:base.available;
  check(requiredPower<=availablePower,'Insufficient reactor power: power purchases exceed available reactor power');
@@ -116,7 +126,7 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  check(!initial||state?.revision===1,'Invalid advanced state revision');
  check(!initial||trial.advancedSystems||turn===1,'Advanced state missing from ongoing battle');
  check(doubleArm.every(id=>Object.hasOwn(c.sustained,id))&&Object.keys(tractorReserve).every(id=>c.tractors.includes(id)),'Unknown advanced power mount');
- const cloud=cloudStateAt(trial,turn),dead=new Set(destroyedSystems),inactive=new Set([...deactivated,...burstPowerConstraints(trial,turn,destroyedSystems).forced,...(cloud?.disabled??[]).filter(id=>!dead.has(id)&&Object.hasOwn(generalSystemPower(hull),id))]);
+ const cloud=cloudStateAt(trial,turn),dead=new Set(destroyedSystems),inactive=new Set([...deactivated,...inactiveCruiseWeapons(trial).filter(id=>!dead.has(id)),...(surpriseRestricted(trial,turn)?Object.keys(fixedSystemPower(hull)).filter(id=>!dead.has(id)):[]),...burstPowerConstraints(trial,turn,destroyedSystems).forced,...(cloud?.disabled??[]).filter(id=>!dead.has(id)&&Object.hasOwn(generalSystemPower(hull),id))]);
  if(cloud?.exposure.inside&&doubleArm.length)throw new RangeError('Energy Damping Field prevents sustained double arming');
  for(const [id,sc] of Object.entries(c.sustained)){
   const prev=state.sustained[id];
