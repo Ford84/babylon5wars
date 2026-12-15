@@ -55,7 +55,7 @@ test('hyperspace map settings save each specialist terrain type without passing 
 });
 test('map setup selects the dedicated graphical hyperspace editor before normal-space terrain controls',()=>{
  const main=readFileSync(new URL('../src/TerrainHazardSetup.jsx',import.meta.url),'utf8'),editor=readFileSync(new URL('../src/HyperspaceHazardSetup.jsx',import.meta.url),'utf8');
- assert.match(main,/type==='hyperspace'\\?<HyperspaceHazardSetup/);
- assert.match(editor,/HYPERSPACE_HAZARD_TYPES\\.map/);assert.match(editor,/<TerrainHexPicker/);
+ assert.match(main,/type==='hyperspace'\?<HyperspaceHazardSetup/);
+ assert.match(editor,/HYPERSPACE_HAZARD_TYPES\.map/);assert.match(editor,/<TerrainHexPicker/);
  assert.doesNotMatch(editor,/<textarea/);assert.match(editor,/battlefieldType:'hyperspace',terrainHazards/);
 });
