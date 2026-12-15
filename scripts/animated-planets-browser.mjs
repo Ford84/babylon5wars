@@ -17,6 +17,13 @@ try{
  const data=()=>page.locator('.map3d-viewport').evaluate(el=>({...el.dataset}));
  const ready=assetUrl=>page.waitForFunction(url=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='1'&&d.terrainHighPlanetsLoaded==='1'&&d.terrainAnimatedPlanets==='1'&&Number(d.terrainAnimationFrames)>1&&JSON.parse(d.terrainPlanetAssets||'[]').some(a=>a.url===url);},assetUrl,{timeout:120000});
  await page.goto(url);
+ const hyper=await page.evaluate(()=>window.checkHyperspaceBackground());
+ assert.equal(hyper.error,0,'hyperspace shader WebGL error');
+ assert.deepEqual(hyper.foreground,hyper.baseline,'hyperspace must not tint foreground geometry');
+ assert.ok(hyper.corners.every(([r,g,b,a])=>a===255&&r>g&&r>b),'opaque crimson background across viewport');
+ assert.ok(hyper.changed>100,'hyperspace pixels change with time');
+ assert.ok(hyper.orbitChanged>100,'hyperspace responds to camera orbit');
+ await writeFile(dir+'/hyperspace-background-readback.json',JSON.stringify(hyper,null,2));
  const underlay=await page.evaluate(()=>window.checkBoardUnderlay());
  assert.deepEqual(underlay.ordinary.rock,underlay.baseline.rock,'board must not tint ordinary rocks even behind the original plane');
  assert.equal(underlay.baseline.particle[3],255,'actual particle shader must draw a solid point');
@@ -214,9 +221,11 @@ try{
  assert.deepEqual(JSON.parse((await data()).terrainPlanetAnimations),[]);
  stage='hyperspace rapids';await page.getByRole('button',{name:'Show Hyperspace Rapids'}).click();
  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainRapidsHexes==='8'&&d.terrainRapidsFields==='1'&&Number(d.terrainRapidsRibbons)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.hyperspaceBackground==='procedural'&&Number(d.hyperspaceTime)>0;},null,{timeout:120000});
  await page.screenshot({path:dir+'/hyperspace-rapids.png',timeout:120000});
  await page.getByRole('button',{name:'Hide Hyperspace Rapids'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainRapidsHexes==='0'&&window.modelCacheStats().entries===0);
+ assert.equal((await data()).hyperspaceBackground,'off','normal space restores existing background');
  stage='hyperspace waveform';await page.getByRole('button',{name:'Show Hyperspace Waveform'}).click();
  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainWaveformHexes==='12'&&d.terrainWaveformFields==='1'&&d.terrainWaveformSegments==='2'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
  const initialWave=JSON.parse((await data()).terrainWaveformPlacement);
