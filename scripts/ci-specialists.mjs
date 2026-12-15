@@ -45,6 +45,8 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:shared\/(?:starbase-rules|weapon-targeting|vorchan-damage|guided-combat|vorchan-tier-adjudicator|beam-damage)\.mjs|tests\/lightning-called-shots\.test\.mjs)$/.test(p)))tests.add('tests/lightning-called-shots.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:captured-pilot-battle|fighter-tractor-capture|battle-tractors|carrier-operations|carrier-bay-operations|hangar-bays|fighter-hangar|partial-fighter-launch|battle-movement-phase|battle-command-movement|battle-phase-actors|battle-phase-commands|automated-battle|vorchan-damage|battle-view)\.mjs|src\/FighterActions\.jsx|tests\/captured-pilot-battle\.test\.mjs)$/.test(p)))tests.add('tests/captured-pilot-battle.test.mjs');
  if(paths.some(p=>/^(?:tests\/stage3e-cross-faction\.test\.mjs|shared\/(?:advanced-defences|later-tier-defence|fighter-ballistic|weapon-mode-profile|captured-pilot-battle|starbase-rules|weapon-targeting)\.mjs)$/.test(p)))tests.add('tests/stage3e-cross-faction.test.mjs');
+ // Campaign tests are core tests only; no separate workflow or merge-gate job.
+ if(paths.some(p=>/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|worker\/automated-game\.mjs|tests\/campaign-stage6[^/]*\.test\.mjs)$/.test(p)))for(const n of ['campaign-stage6','campaign-stage6-craft','campaign-stage6-engine'])tests.add('tests/'+n+'.test.mjs');
  // Core test only: no standalone specialist workflow or merge-gate job.
  if(paths.some(p=>/^(?:shared\/historical-reactor-refits\.mjs|tests\/historical-reactor-refits\.test\.mjs)$/.test(p)))tests.add('tests/historical-reactor-refits.test.mjs');
  // Ordinary Worker edits retain API/version checks, not a historical benchmark.
