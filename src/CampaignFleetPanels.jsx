@@ -1,6 +1,10 @@
 import React,{useState} from 'react';
 import {ownSlot,where,titleCase,shipDraft} from './campaign-ui.mjs';
 import ShipSystems from './ShipSystems.jsx';
+import {getBuiltinShip} from '../shared/ship-catalog.mjs';
+import {FIGHTER_CATALOG,fighterOptionsForCarrier,fighterPurchaseLimit,fighterPurchaseIsIndividual} from '../shared/fighter-catalog.mjs';
+import {availableInBattleYear,fleetHullAvailableInYear} from '../shared/battle-year.mjs';
+import {fleetEntryPoints} from '../shared/fleet-setup.mjs';
 const same=(a,b)=>a?.kind==='system'&&a.systemId===b?.systemId&&a.hexId===b?.hexId;
 const newId=()=>crypto.randomUUID();
 const byId=(xs,id)=>xs.find(x=>x.id===id);
@@ -8,16 +12,21 @@ const nameFor=(catalog,id)=>byId(catalog,id)?.name??id;
 function Select({label,value,onChange,items,disabled=false,empty='Choose…'}){
  return <label>{label}<select value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}><option value="">{empty}</option>{items.map(x=><option key={x.id} value={x.id}>{x.label??x.name??x.id}</option>)}</select></label>;
 }
-export function PurchaseEditor({catalog,side,onAdd,disabled=false,deployments=[]}){
+export function PurchaseEditor({catalog,side,year,onAdd,disabled=false,deployments=[]}){
  const [faction,setFaction]=useState(side.faction??''),[hull,setHull]=useState(''),[deployment,setDeployment]=useState('0'),[options,setOptions]=useState('{}'),[error,setError]=useState('');
- const available=catalog.filter(h=>h.selectable&&h.automaticCombatReady&&(!side.faction||h.faction===side.faction));
+ const available=catalog.filter(h=>h.selectable&&h.automaticCombatReady&&(!side.faction||h.faction===side.faction)&&fleetHullAvailableInYear(getBuiltinShip(h.id),year,id=>FIGHTER_CATALOG.find(f=>f.id===id)));
  const factions=[...new Set(available.map(h=>h.faction))].sort();
- const ships=available.filter(h=>!faction||h.faction===faction),chosen=byId(ships,hull);
+ const ships=available.filter(h=>!faction||h.faction===faction),chosen=byId(ships,hull),profile=chosen&&getBuiltinShip(chosen.id);
+ let parsed=null,estimate=null;
+ try{const p=JSON.parse(options);if(p&&!Array.isArray(p)&&typeof p==='object'){parsed=p;if(chosen)estimate=fleetEntryPoints({...p,catalogId:hull});}}catch{}
+ const fighterChoices=profile?fighterOptionsForCarrier(profile).filter(f=>availableInBattleYear(f,year)):[];
+ function changeFlight(id,n){if(!parsed)return;const fighterFlights={...parsed.fighterFlights};if(n===0)delete fighterFlights[id];else fighterFlights[id]=n;setOptions(JSON.stringify({...parsed,fighterFlights},null,2));}
  return <div className="campaign-order">
  <Select label="Faction" value={faction} onChange={v=>{setFaction(v);setHull('');}} items={factions.map(id=>({id}))} disabled={disabled||!!side.faction} empty="All Eligible Factions"/>
  <Select label="Ship" value={hull} onChange={v=>{setHull(v);setOptions('{}');}} items={ships.map(h=>({id:h.id,label:h.name+' · '+h.combatPoints+' CPV'}))} disabled={disabled}/>
  {deployments.length>0&&<label>Starting Hex<select disabled={disabled} value={deployment} onChange={e=>setDeployment(e.target.value)}>{deployments.map((x,i)=><option key={i} value={i}>{x.systemId} / {x.hexId}</option>)}</select></label>}
- {chosen&&<p>{chosen.name} · {titleCase(chosen.class)} · {chosen.combatPoints} Base Points</p>}
+ {chosen&&<p>{chosen.name} · {titleCase(chosen.class)} · {estimate??chosen.combatPoints} Estimated Points</p>}
+ {parsed&&fighterChoices.length>0&&<details open><summary>Carrier Fighter Complement</summary>{fighterChoices.map(f=><label key={f.id}>{f.name} · {fighterPurchaseIsIndividual(profile,f)?'Individual Craft':'Flights'}<input type="number" min="0" max={Math.max(parsed.fighterFlights?.[f.id]??0,fighterPurchaseLimit(profile,f,parsed.fighterFlights??{}))} step="1" value={parsed.fighterFlights?.[f.id]??0} disabled={disabled} onChange={e=>{const n=Number(e.target.value);if(Number.isSafeInteger(n)&&n>=0)changeFlight(f.id,n);}}/></label>)}</details>}
  <details><summary>Optional Purchase Configuration</summary><p className="hint">For specialist carrier flights, missile loads, boarding and other reviewed purchase options, enter the existing fleet purchase fields as JSON. The server validates all options and costs. Leave as an empty object for a standard hull.</p><label>Purchase Options<textarea disabled={disabled} value={options} onChange={e=>setOptions(e.target.value)}/></label></details>
  {error&&<p role="alert" className="error">{error}</p>}
  <button disabled={disabled||!chosen} onClick={()=>{try{const p=JSON.parse(options);if(!p||Array.isArray(p)||typeof p!=='object')throw Error('Purchase options must be an object');const allowed=['fighterFlights','fighterAmmo','combatFlyers','boarding','missileLoadout','hangarConversions','fleetService','firstOneEra','baseRotation','satelliteControl'];if(Object.keys(p).some(k=>!allowed.includes(k)))throw Error('Unknown purchase option');setError('');onAdd({...p,catalogId:hull,...(deployments.length?deployments[Number(deployment)]:{})});}catch(e){setError(e.message);}}}>{deployments.length?'Add Ship To Fleet':'Select Construction Hull'}</button>
@@ -30,7 +39,7 @@ export function SetupPanel({view,user,catalog,send,busy}){
  const basePoints=drafts.reduce((n,p)=>n+(byId(catalog,p.catalogId)?.combatPoints??0),0);
  return <section className="panel"><h2>Campaign Fleet Preparation</h2><p>{titleCase(side.slot)} · {view.definition.year} · {side.budget} Point Budget</p>
  {view.setup.consent.map(p=><p key={p.id}>{p.id===user.id?'You':'Opponent'} · {p.accepted?p.ready?'Fleet Ready':'Preparing Fleet':'Invitation Pending'}</p>)}
- <PurchaseEditor catalog={catalog} side={side} disabled={busy||drafts.length>=17} deployments={side.deployment} onAdd={p=>setDrafts(old=>[...old,p])}/>
+ <PurchaseEditor catalog={catalog} side={side} year={view.definition.year} disabled={busy||drafts.length>=17} deployments={side.deployment} onAdd={p=>setDrafts(old=>[...old,p])}/>
  <h3>Deployment</h3><p>{drafts.length}/17 Ships · At Least {basePoints} Base Points (Final Cost Validated On Save)</p>
  {drafts.map((p,i)=><div className="campaign-order" key={i}><strong>{nameFor(catalog,p.catalogId)}</strong><p>{p.systemId} / {p.hexId}</p><button className="secondary" disabled={busy} onClick={()=>setDrafts(old=>old.filter((_,j)=>j!==i))}>Remove Ship</button></div>)}
  <button disabled={busy||!drafts.length} onClick={()=>send('setup',{type:'deploy',ships:drafts})}>Save Private Fleet</button>
@@ -69,7 +78,7 @@ export function ServicesPanel({view,user,catalog,send,busy,enabled}){
  return <section className="panel"><h2>Logistics And Production</h2>
  <p>{view.resources[0]?.ep??0} EP · {view.resources[0]?.cp??0} CP</p>
  {!enabled&&view.status==='active'&&<p className="hint">Service Orders Are Available Before Saving Fleet Orders.</p>}
- {view.definition.economy&&<details open><summary>Ship Construction</summary><PurchaseEditor catalog={catalog.filter(h=>view.definition.economy.construction.some(p=>p.class===h.class))} side={side} disabled={disabled} onAdd={setPurchase}/>
+ {view.definition.economy&&<details open><summary>Ship Construction</summary><PurchaseEditor catalog={catalog.filter(h=>view.definition.economy.construction.some(p=>p.class===h.class))} side={side} year={view.definition.year} disabled={disabled} onAdd={setPurchase}/>
  {purchase&&<p>Selected: {nameFor(catalog,purchase.catalogId)}</p>}
  <Select label="Shipyard" value={yard} onChange={setYard} disabled={disabled} items={facilities.filter(y=>y.productionCapacity>0)}/>
  <label>Commerce Points Contribution<input type="number" min="0" step="1" value={cp} disabled={disabled} onChange={e=>setCp(e.target.value)}/></label>
