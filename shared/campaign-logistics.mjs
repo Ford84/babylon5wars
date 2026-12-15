@@ -33,13 +33,13 @@ function service(s,u,facilityId,serviceUnitId,rules){
  const f=fleet(s,u);if(!f||f.location.kind!=='system'||hostile(s,u.ownerId,f.location))return null;
  if(facilityId){const y=s.definition.facilities.find(y=>y.id===facilityId&&y.slot===slot(s,u.ownerId));return y&&same(f.location,{kind:'system',...y})?{key:'facility:'+y.id,capacity:y.repairCapacity,shipyard:y.productionCapacity>0}:null;}
  const provider=s.units.find(x=>x.id===serviceUnitId&&x.ownerId===u.ownerId&&x.id!==u.id);
- const spec=provider&&s.definition.logistics.serviceHulls.find(x=>x.catalogId===provider.catalogId);
+ const spec=provider?.kind==='ship'&&s.definition.logistics.serviceHulls.find(x=>x.catalogId===provider.catalogId);
  return spec&&same(f.location,fleet(s,provider)?.location)&&rules.logisticsProfile(provider).serviceOperational!==false?{key:'unit:'+provider.id,capacity:spec.repairCapacity,shipyard:false}:null;
 }
 function supplies(s,u,rules){
  const f=fleet(s,u),l=f?.location;if(!l||l.kind!=='system'||hostile(s,u.ownerId,l))return false;
  if(s.definition.facilities.some(y=>y.slot===slot(s,u.ownerId)&&(y.supply||y.repairCapacity>0||y.productionCapacity>0)&&same(l,{kind:'system',...y})))return true;
- return s.units.some(v=>v.ownerId===u.ownerId&&v.id!==u.id&&same(l,fleet(s,v)?.location)&&s.logistics.stationary.includes(v.taskForceId)&&s.definition.logistics.serviceHulls.some(x=>x.catalogId===v.catalogId&&x.supply)&&rules.logisticsProfile(v).serviceOperational!==false);
+ return s.units.some(v=>v.kind==='ship'&&v.ownerId===u.ownerId&&v.id!==u.id&&same(l,fleet(s,v)?.location)&&s.logistics.stationary.includes(v.taskForceId)&&s.definition.logistics.serviceHulls.some(x=>x.catalogId===v.catalogId&&x.supply)&&rules.logisticsProfile(v).serviceOperational!==false);
 }
 function sectionCost(p,u,section,targets){
  const k=enduranceClass(p.shipClass),pct=k==='light_combat'||k==='medium_combat'?(primary(section)?80:0):k==='heavy_combat'?(primary(section)?40:25):k==='capital'?(primary(section)?30:20):0;
@@ -87,7 +87,7 @@ export function reduceLogistics(s,c,actor,rules){
  if(c.type==='repair'){
   exact(c,['type','queueId','unitId','mode','systemId','section','facilityId','serviceUnitId','cp']);
   check(id(c.queueId)&&c.queueId.length<=80,'Invalid repair ID');const qid='repair-'+slot(s,actor)+'-'+c.queueId;
-  const u=s.units.find(x=>x.id===c.unitId&&x.ownerId===actor);check(u&&!fleet(s,u)?.retreat&&!s.queues.some(q=>q.id===qid||active(q)&&q.unitId===u.id),'Unit unavailable for repair');
+  const u=s.units.find(x=>x.id===c.unitId&&x.ownerId===actor);check(u?.kind==='ship'&&!fleet(s,u)?.retreat&&!s.queues.some(q=>q.id===qid||active(q)&&q.unitId===u.id),'Unit unavailable for repair');
   check(c.mode==='self'?c.facilityId===undefined&&c.serviceUnitId===undefined&&c.section===undefined:!!c.facilityId!==!!c.serviceUnitId,'Choose one repair provider');
   const p=plan(s,u,c,rules);
   if(p.providerKey){const provider=service(s,u,p.facilityId,p.serviceUnitId,rules);check(s.queues.filter(q=>active(q)&&q.providerKey===provider.key).length<provider.capacity,'Repair capacity reached');}
@@ -116,19 +116,19 @@ export function reduceLogistics(s,c,actor,rules){
  if(c.type==='release-derelict'){
   exact(c,['type','lossId']);const x=s.logistics.losses.find(x=>x.id===c.lossId&&x.custodianId===actor&&x.recoveryStatus==='ready');
   const y=x&&s.definition.facilities.find(y=>y.id===x.facilityId&&y.slot===slot(s,actor));
-  check(x&&y&&!hostile(s,actor,{kind:'system',...y})&&!s.units.some(u=>u.id===x.unitId)&&s.units.filter(u=>u.ownerId===actor).length<17,'Recommissioned ship unavailable');
+  check(x&&y&&!hostile(s,actor,{kind:'system',...y})&&!s.units.some(u=>u.id===x.unitId)&&s.units.filter(u=>u.ownerId===actor&&u.kind==='ship').length<17,'Recommissioned ship unavailable');
   const u=copy(x.unit),h=rules.lookup(u.catalogId);check(h?.selectable&&h.automaticCombatReady&&(h.dataRevision??null)===u.dataRevision,'Hull revision unavailable');
   u.ownerId=actor;u.taskForceId='recovered-'+x.pulse+'-'+u.id;check(id(u.taskForceId)&&!s.taskForces.some(f=>f.id===u.taskForceId),'Recovery fleet ID unavailable');
   u.enduranceAge=0;u.endurancePenalty=0;u.enduranceImmobile=false;delete u.enduranceLossPolicy;
   if(u.condition.version===1&&u.condition.inventory){delete u.condition.inventory.marineCapture;delete u.condition.inventory.capturedWeaponsLocked;if(actor!==x.ownerId)u.condition.inventory.originalOwnerId=x.ownerId;for(const k of ['fighterFlights','shuttles'])for(const craft of u.condition[k]??[])craft.owner_id=actor;}
   const candidate=copy(s);candidate.units.push(u);const f={id:u.taskForceId,ownerId:actor,mission:'combat',location:{kind:'system',systemId:y.systemId,hexId:y.hexId}};candidate.taskForces.push(f);
-  rules.validate(candidate.units.filter(u=>u.ownerId===actor).map(u=>u.purchase),candidate,actor);
+  rules.validate(candidate.units.filter(u=>u.ownerId===actor&&u.kind==='ship').map(u=>u.purchase),candidate,actor);
   s.units.push(u);s.taskForces.push(f);x.recoveryStatus='released';x.releasedPulse=s.pulse;
   refreshContacts(s,rules);event(s,actor,'Derelict recommissioned: '+u.id);return;
  }
  if(c.type==='derelict-policy'){
   exact(c,['type','unitId','choice']);const u=s.units.find(x=>x.id===c.unitId&&x.ownerId===actor);
-  check(u&&['abandon','self-destruct'].includes(c.choice)&&s.definition.endurance,'Invalid endurance loss policy');u.enduranceLossPolicy=c.choice;return;
+  check(u?.kind==='ship'&&['abandon','self-destruct'].includes(c.choice)&&s.definition.endurance,'Invalid endurance loss policy');u.enduranceLossPolicy=c.choice;return;
  }
  throw new RangeError('Unknown logistics command');
 }
