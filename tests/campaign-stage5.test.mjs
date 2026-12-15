@@ -33,11 +33,11 @@ test('encounter only launches after fight and includes exactly participating fle
  assert.equal(v.battleLinks[0].unitMap.some(m=>m.campaignUnitId==='unit-1'),false);
  assert.throws(()=>reduceMovement(s,{type:'orders',pulse:2,orders:[]},'p1',{}),RangeError);
 });
-test('mission readiness classification and fail-closed unsupported surprise/cruise/damage',()=>{
+test('mission readiness classification, cruise and surprise launch, invalid damage rejection',()=>{
  const s=fixture();s.taskForces[0].mission='silent-running';let p=encounterPlan(s,'encounter-1-0','p1');assert.equal(p.entries[0].readiness,'unarmed');assert.equal(p.entries[0].jumpCold,true);
- s.taskForces[1].mission='ambush';p=encounterPlan(s,'encounter-1-0','p1');assert.equal(p.entries[0].readiness,'surprised');assert.throws(()=>prepareCampaignBattle(s,'encounter-1-0','p1','game-1',engine()),RangeError);assert.equal(s.battleLinks.length,0);
+ s.taskForces[1].mission='ambush';p=encounterPlan(s,'encounter-1-0','p1');assert.equal(p.entries[0].readiness,'surprised');assert.equal(prepareCampaignBattle(copy(s),'encounter-1-0','p1','game-1',engine()).battle.ships[0].private_state.trial.readiness,'surprised');assert.equal(s.battleLinks.length,0);
  s.taskForces[0].mission='combat';p=encounterPlan(s,'encounter-1-0','p1');assert.equal(p.entries[0].readiness,'ready');assert.equal(p.entries[0].jumpCold,true);
- s.taskForces[1].mission='convoy';assert.throws(()=>prepareCampaignBattle(s,'encounter-1-0','p1','game-1',engine()),RangeError);
+ s.taskForces[1].mission='convoy';assert.equal(prepareCampaignBattle(copy(s),'encounter-1-0','p1','game-1',engine()).battle.ships[1].private_state.trial.readiness,'cruise');
  s.taskForces[1].mission='combat';s.units[0].condition={initial:false,damage:{hull:5}};assert.throws(()=>prepareCampaignBattle(s,'encounter-1-0','p1','game-1',engine()),RangeError);assert.equal(s.battleLinks.length,0);
 });
 test('finished battle handoff requires matching revision, roster and engine outcome',()=>{
