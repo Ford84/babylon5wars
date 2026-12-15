@@ -19,7 +19,7 @@ export async function launchCampaignBattle(db,{campaignId,actorId,encounterId,ex
  const snapshot=encodedState(next);
  // All writes occur in a single atomic D1 batch. A trigger checks the
  // campaign revision and requested encounter, plus uniqueness protects retry.
- const events=[{turn:1,phase:'power',type:'battle_started',scenario:battle.scenario,mapEnvironment:battle.mapEnvironment,mode:'multiplayer'},...battle.journal];
+ const events=[{turn:1,phase:battle.phase,type:'battle_started',scenario:battle.scenario,mapEnvironment:battle.mapEnvironment,mode:'multiplayer'},...battle.journal];
  battle.journal=[];
  const statements=[
   db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,battle_year) VALUES(?,?,?,'setup','standard','axial','attack-cruiser-rc2','multiplayer',?)").bind(gameId,('Campaign encounter — '+current.name).slice(0,100),players[0].user_id,current.definition.year),
