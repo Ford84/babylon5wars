@@ -18,7 +18,7 @@ export function initialiseCampaignReadiness(battle,ship,entry,die){
  const t=trial(ship);
  t.campaignReadiness={mode:entry.readiness,ambushAdvantage:entry.ambushAdvantage===true,checkedTurn:0,weapons:{},flights:{}};
  if(entry.readiness==='cruise'){
-  for(const id of Object.keys(t.weaponReadiness??{}).sort())t.campaignReadiness.weapons[id]={active:false};
+  for(const id of (entry.weaponMountIds??Object.keys(t.weaponReadiness??{})).slice().sort())t.campaignReadiness.weapons[id]={active:false};
   for(const f of (battle.fighterFlights??[]).filter(f=>f.carrierId===ship.id))t.campaignReadiness.flights[f.id]={active:false,pilotReadyTurn:null};
  }
  advanceShipReadiness(battle,ship,die);
