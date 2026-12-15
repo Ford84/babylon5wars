@@ -29,7 +29,7 @@ export async function campaignRoute({req,env,db,path,user},rules){
   if(match[2]==='/battle'){
    const {launchCampaignBattle,campaignBattleStatus}=await import('./campaign-battle-persistence.mjs');
    if(req.method==='GET'){const encounterId=new URL(req.url).searchParams.get('encounterId');if(!id(encounterId))return fail('Invalid encounter ID');return json(await campaignBattleStatus(db,campaignId,user.id,encounterId));}
-   if(req.method==='POST'){const b=await readBody(req);if(!exact(b,['encounterId','expectedRevision'])||!id(b.encounterId))return fail('Invalid battle launch request');const {campaignBattleEngine}=await import('./campaign-battle-engine.mjs');return json(await launchCampaignBattle(db,{campaignId,actorId:user.id,encounterId:b.encounterId,expectedRevision:b.expectedRevision},campaignBattleEngine));}
+   if(req.method==='POST'){const b=await readBody(req);if(!exact(b,['encounterId','expectedRevision'])||!id(b.encounterId))return fail('Invalid battle launch request');const {campaignBattleEngine}=await import('./campaign-battle-engine.mjs');try{return json(await launchCampaignBattle(db,{campaignId,actorId:user.id,encounterId:b.encounterId,expectedRevision:b.expectedRevision},campaignBattleEngine));}catch(e){if(e instanceof RangeError)return fail('Encounter launch blocked: unsupported or invalid campaign battle capability',409);throw e;}}
    return fail('Campaign route not found',404);
   }
   if(match[2]&&req.method==='POST'){
