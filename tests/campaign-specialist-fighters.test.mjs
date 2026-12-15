@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newSetup,testProgressionCampaignDefinition,reduceSetup} from '../shared/campaign-setup.mjs';
+import {newSetup,testProgressionCampaignDefinition,validateDefinition,reduceSetup} from '../shared/campaign-setup.mjs';
 import {reduceMovement} from '../shared/campaign-movement.mjs';
 import {reduceEconomy} from '../shared/campaign-economy.mjs';
 import {prepareCampaignBattle,finishedBattleHandoff} from '../shared/campaign-battle.mjs';
 import {reduceAftermath} from '../shared/campaign-aftermath.mjs';
 import {captureCampaignCondition,restoreCampaignCondition} from '../shared/campaign-condition.mjs';
+import {recordRepairableCritical,recordSpecialistDiffuserCritical,restoreCompletedCriticals} from '../shared/critical-repair.mjs';
 import {campaignView,validateCampaign,copy,canonical,campaignRoll} from '../shared/campaign-state.mjs';
 import {campaignFighterPurchase,newCampaignFighter,validateIndependentFighterRoster,independentMovementCapability,independentBattleFlight,validateIndependentBattleFlights,independentAftermath,survivingIndependentOwners} from '../shared/campaign-fighters.mjs';
 const sentri='centauri-sentri-v3-2e-sf',gorith='narn-gorith-v2-2e-sf';
@@ -57,4 +58,25 @@ test('specialist carryover resets local clocks without restoring charge, ratings
  const t=restoreCampaignCondition({fighterFlights:[],shuttles:[]},fresh,p,u);
  assert.equal(t.vorlonPower.turn,0);assert.deepEqual(t.vorlonPower.payments,{});assert.equal(t.vorlonPower.capacitors.cap.charge,3);assert.equal(t.vorlonPower.capacitors.cap.penalty,1);assert.equal(t.condition.damage.tracks.cap.marked,2);
  assert.equal(t.condition.damage.specialist.pilot.wounds,2);assert.deepEqual(t.condition.damage.specialist.pilot.damageByTurn,{'-1':6,'0':3});assert.equal(t.condition.damage.specialist.diffusers.systems[0].lastDischargeTurn,0);assert.deepEqual(t.condition.damage.specialist.diffusers.indeterminateAspects,{});
+});
+
+test('ready-only specialist option cannot be combined with optional missions',()=>{
+ const d=testProgressionCampaignDefinition();d.specialistReady=true;d.missions=true;assert.throws(()=>validateDefinition(d),RangeError);
+ d.missions=false;const result=validateDefinition(d);assert.equal(result.definition.specialistReady,true);assert.equal(result.definition.missions,false);
+});
+test('strategic repair reverses only recorded sectional and capacitor penalties',()=>{
+ const h={sourceMechanics:[{id:'base-section-arcs',printedData:{sections:{primary:{}}}}],scs:{systems:[]}};
+ const prior={campaignReadiness:{mode:'ready'},condition:{damage:{},effects:{baseSensorLoss:{sensor:1},baseReactors:{reactor:{powerLoss:2,isolated:false}}}},vorlonPower:{capacitors:{cap:{penalty:1,charge:3}}}};
+ const t=copy(prior);t.condition.effects.baseSensorLoss.sensor=3;t.condition.effects.baseReactors.reactor={powerLoss:6,isolated:true};t.vorlonPower.capacitors.cap.penalty=3;
+ recordRepairableCritical(prior,t,h,{kind:'sensor',id:'sensor'},2,{effects:['Sensor Output Reduced By 2']});
+ recordRepairableCritical(prior,t,h,{kind:'reactor',id:'reactor'},2,{effects:['Section Reactor Power Reduced By 4','Reactor Isolated']});
+ recordRepairableCritical(prior,t,h,{kind:'capacitor',id:'cap'},2,{effects:['Capacitor Recharge Reduced By 2']});
+ const before=copy(t);for(const r of t.condition.repairCriticals)r.completedTurn=3;
+ restoreCompletedCriticals(before,t);assert.equal(t.condition.effects.baseSensorLoss.sensor,1);assert.equal(t.condition.effects.baseReactors.reactor.powerLoss,2);assert.equal(t.condition.effects.baseReactors.reactor.isolated,false);assert.equal(t.vorlonPower.capacitors.cap.penalty,1);assert.equal(t.vorlonPower.capacitors.cap.charge,3);
+});
+test('specialist diffuser repair restores ratings without restoring energy or destroyed segments',()=>{
+ const h={scs:{systems:[]}},prior={campaignReadiness:{mode:'ready'},condition:{damage:{specialist:{diffusers:{systems:[{id:'d',dischargeRate:4}],segments:[{id:'a',systemId:'d',capacity:6,stored:4},{id:'b',systemId:'d',capacity:5}]}}}}};
+ const t=copy(prior),d=t.condition.damage.specialist.diffusers;d.systems[0].dischargeRate=2;d.segments[0].capacity=4;d.segments[0].stored=1;d.segments[1].destroyed=true;d.segments[1].capacity=0;
+ recordSpecialistDiffuserCritical(prior,t,h,{id:'d'},2);const before=copy(t);assert.equal(t.condition.repairCriticals.length,1);t.condition.repairCriticals[0].completedTurn=3;restoreCompletedCriticals(before,t);
+ assert.equal(d.systems[0].dischargeRate,4);assert.equal(d.segments[0].capacity,6);assert.equal(d.segments[0].stored,1);assert.equal(d.segments[1].capacity,0);assert.equal(d.segments[1].destroyed,true);
 });
