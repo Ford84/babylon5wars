@@ -203,7 +203,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  // 4.13.7: the jammer-induced extra range penalty and jinking never stack.
  const useJammer=!fighter||jammerExtra<rawJinking;
  const appliedRange=useJammer?jam.rangePenalty:ordinary.adjustedRangePenalty;
- const ew={...ordinary,lockedOn:jam.lockOn,adjustedRangePenalty:appliedRange,total:ordinary.offensiveBonus+ordinary.defensivePenalty+appliedRange};
+ const ew={...ordinary,...(massDriverNebula?{defensivePenalty:0}:{}),lockedOn:jam.lockOn,adjustedRangePenalty:appliedRange,total:ordinary.offensiveBonus+ordinary.defensivePenalty+appliedRange};
  const shield=shieldForAttack({attacker:shooter,target:massDriverNebula?{...target,shieldTerrain:'nebula'}:target,turn,range:distance,selectedId:selectedShieldId,weapon});
  const shieldModifier=sensorBypasses(shooter,target)?0:-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:shooter,target,turn,sameHexPrevious,weapon});
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
