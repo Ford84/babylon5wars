@@ -36,6 +36,13 @@ function validateCampaign(s){
  if(l.kind==="system"){const system=systems.get(l.systemId);check(system&&system.hexes.some(h=>h.id===l.hexId),"Unknown task force hex")}else if(l.kind==="transit"){const route=routes.get(l.routeId);check(route&&[route.from,route.to].includes(l.destinationId)&&integer(l.remaining,1)&&l.remaining<=route.pulses,"Invalid transit")}else check(false,"Invalid location kind")}
  for(const u of units.values()){const fleet=fleets.get(u.taskForceId);check(players.has(u.ownerId)&&fleet&&fleet.ownerId===u.ownerId&&id(u.catalogId)&&["ship","fighter"].includes(u.kind)&&record(u.condition),"Invalid unit ownership/identity/condition")}
  for(const label of ["orders","contacts","queues"]){const items=indexed(s[label],label);for(const item of items.values())check(players.has(item.ownerId),"Invalid "+label+" ownership")}
+ const contactPairs=new Set();
+ for(const c of s.contacts){
+  const target=fleets.get(c.taskForceId);
+  check(id(c.taskForceId)&&(!target||target.ownerId!==c.ownerId)&&typeof c.confirmed==="boolean"&&(!c.confirmed||target)&&integer(c.firstSeen)&&integer(c.lastSeen)&&c.firstSeen<=c.lastSeen&&c.lastSeen<=s.pulse&&(!c.confirmed||c.lastSeen===s.pulse),"Invalid intelligence contact");
+  check(record(c.location)&&c.location.kind==="system"&&systems.get(c.location.systemId)?.hexes.some(h=>h.id===c.location.hexId)&&Array.isArray(c.types)&&c.types.length>0&&new Set(c.types).size===c.types.length&&c.types.every(t=>["ship","fighter"].includes(t)),"Invalid contact observation");
+  const pair=c.ownerId+":"+c.taskForceId;check(!contactPairs.has(pair),"Duplicate intelligence contact");contactPairs.add(pair);
+ }
  if(s.movement!==undefined){
   const m=s.movement;check(record(m)&&Array.isArray(m.locked)&&new Set(m.locked).size===m.locked.length&&m.locked.every(p=>players.has(p)),"Invalid movement locks");
   const encounters=indexed(m.encounters,"encounter");
@@ -72,11 +79,11 @@ function campaignView(s,actor){
  const own=items=>items.filter(x=>x.ownerId===actor);
  const orders=own(s.orders).map(({targetId,targetRef,targetLocation,...o})=>({...o,...(targetRef?{targetId:targetRef}:{})}));
  const movement=s.movement?{locked:[...s.movement.locked],encounters:s.movement.encounters.filter(e=>e.decisions.some(d=>d.ownerId===actor)).map(e=>({id:e.id,pulse:e.pulse,location:e.location,status:e.status,taskForceIds:e.taskForceIds.filter(id=>s.taskForces.some(f=>f.id===id&&f.ownerId===actor)),choice:e.decisions.find(d=>d.ownerId===actor).choice}))}:null;
- const visibleFleets=s.definition.visibility==="open"?s.taskForces.filter(f=>f.ownerId!==actor).map(f=>({id:f.id,ownerId:f.ownerId,location:f.location})):[];
- // Until Stage 4, deliberately expose only the player's own records. No inferred contacts.
+ const visibleFleets=s.definition.visibility==="open"&&s.status!=="setup"?s.taskForces.filter(f=>f.ownerId!==actor).map(f=>({id:f.id,ownerId:f.ownerId,location:f.location,...(f.mission==="ambush"?{}:{composition:s.units.filter(u=>u.taskForceId===f.id&&u.condition?.destroyed!==true&&u.condition?.derelict!==true).map(u=>({catalogId:u.catalogId,kind:u.kind}))})})):[];
+ // Intelligence is an explicit allowlist: never send internal enemy fleet IDs.
  const definition={year:s.definition.year,visibility:s.definition.visibility};
  if(consent){for(const k of ['name','endurance','missions','maxPulses','payment','sides','facilities','objectives'])definition[k]=s.definition[k];}
- return copy({...base,definition,participants:s.participants.map(p=>({id:p.id,role:p.role})),...(consent?{setup:{consent:consent.map(c=>({id:c.id,accepted:c.accepted,ready:c.ready}))}}:{}),systems:s.systems.map(x=>({id:x.id,name:x.name,hexes:x.hexes.map(h=>({id:h.id,q:h.q,r:h.r}))})),routes:s.routes.map(x=>({id:x.id,from:x.from,to:x.to,pulses:x.pulses})),taskForces:own(s.taskForces),units:own(s.units),orders,contacts:own(s.contacts),...(movement?{movement}:{}),...(s.definition.visibility==='open'?{visibleFleets}:{} ),queues:own(s.queues),resources:s.resources.filter(x=>x.id===actor),journal:s.journal.filter(e=>e.audience.includes(actor)).map(e=>({type:e.type,...(typeof e.message==="string"?{message:e.message}:{})}))});
+ return copy({...base,definition,participants:s.participants.map(p=>({id:p.id,role:p.role})),...(consent?{setup:{consent:consent.map(c=>({id:c.id,accepted:c.accepted,ready:c.ready}))}}:{}),systems:s.systems.map(x=>({id:x.id,name:x.name,hexes:x.hexes.map(h=>({id:h.id,q:h.q,r:h.r}))})),routes:s.routes.map(x=>({id:x.id,from:x.from,to:x.to,pulses:x.pulses})),taskForces:own(s.taskForces),units:own(s.units),orders,contacts:own(s.contacts).map(c=>({id:c.id,location:c.location,types:c.types,confirmed:c.confirmed,firstSeen:c.firstSeen,lastSeen:c.lastSeen})),...(movement?{movement}:{}),...(s.definition.visibility==='open'?{visibleFleets}:{} ),queues:own(s.queues),resources:s.resources.filter(x=>x.id===actor),journal:s.journal.filter(e=>e.audience.includes(actor)).map(e=>({type:e.type,...(typeof e.message==="string"?{message:e.message}:{})}))});
 }
 
 function campaignRoll(s,sides){
