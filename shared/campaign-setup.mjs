@@ -1,4 +1,5 @@
 import {check,id,integer,record,copy,createCampaign,validateCampaign} from './campaign-state.mjs';
+import {refreshContacts} from './campaign-intelligence.mjs';
 
 const exact=(o,keys)=>check(record(o)&&Object.keys(o).every(k=>keys.includes(k)),'Unexpected or invalid setup field');
 const label=(s,n=100)=>check(typeof s==='string'&&s.trim().length>0&&s.length<=n,'Invalid label');
@@ -33,6 +34,6 @@ export function reduceSetup(s,command,actor,rules){
   const fleets=[],units=[];const prefix=actor===s.ownerId?'alpha':'beta';for(let i=0;i<entries.length;i++){const {systemId,hexId}=entries[i];let fleet=fleets.find(f=>f.location.systemId===systemId&&f.location.hexId===hexId);if(!fleet){fleet={id:prefix+'-fleet-'+fleets.length,ownerId:actor,location:{kind:'system',systemId,hexId}};fleets.push(fleet)}const purchase=validated[i];units.push({id:prefix+'-ship-'+i,ownerId:actor,taskForceId:fleet.id,catalogId:purchase.catalogId,kind:'ship',condition:{initial:true},purchase:copy(purchase),combatPoints:rules.points(purchase),dataRevision:rules.lookup(purchase.catalogId).dataRevision??null});}
   s.taskForces=s.taskForces.filter(f=>f.ownerId!==actor).concat(fleets);s.units=s.units.filter(u=>u.ownerId!==actor).concat(units);consent.ready=true;return;
  }
- if(command.type==='start'){exact(command,['type']);check(actor===s.ownerId,'Only the campaign owner can start');check(s.setup.consent.every(c=>c.accepted&&c.ready),'Both players must accept and deploy');rules.validateCombined(s);s.status='active';return;}
+ if(command.type==='start'){exact(command,['type']);check(actor===s.ownerId,'Only the campaign owner can start');check(s.setup.consent.every(c=>c.accepted&&c.ready),'Both players must accept and deploy');rules.validateCombined(s);s.status='active';refreshContacts(s,rules);return;}
  throw new RangeError('Unknown setup command');
 }
