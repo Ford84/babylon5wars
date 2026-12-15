@@ -1,7 +1,8 @@
 import {json,fail,readBody} from './http.mjs';
 import {sha} from './auth.mjs';
 import {id,record,canonical,campaignEnabled} from '../shared/campaign-state.mjs';
-import {testCampaignDefinition,testEconomicCampaignDefinition,testLogisticsCampaignDefinition,newSetup,reduceSetup} from '../shared/campaign-setup.mjs';
+import {testCampaignDefinition,testEconomicCampaignDefinition,testLogisticsCampaignDefinition,testProgressionCampaignDefinition,newSetup,reduceSetup} from '../shared/campaign-setup.mjs';
+import {reduceProgression} from '../shared/campaign-progression.mjs';
 import {reduceLogistics} from '../shared/campaign-logistics.mjs';
 import {reduceEconomy} from '../shared/campaign-economy.mjs';
 import {reduceMovement} from '../shared/campaign-movement.mjs';
@@ -14,19 +15,19 @@ export async function campaignRoute({req,env,db,path,user},rules){
  if(!campaignEnabled(env))return fail('Tactical Campaign disabled',404);
  if(!user?.id)return fail('Sign in required',401);
  try{
-  if(path==='/api/campaigns/template'&&req.method==='GET')return json(new URL(req.url).searchParams.get('logistics')==='1'?testLogisticsCampaignDefinition():new URL(req.url).searchParams.get('economy')==='1'?testEconomicCampaignDefinition():testCampaignDefinition());
+  if(path==='/api/campaigns/template'&&req.method==='GET')return json(new URL(req.url).searchParams.get('progression')==='1'?testProgressionCampaignDefinition():new URL(req.url).searchParams.get('logistics')==='1'?testLogisticsCampaignDefinition():new URL(req.url).searchParams.get('economy')==='1'?testEconomicCampaignDefinition():testCampaignDefinition());
   if(path==='/api/campaigns'&&req.method==='GET'){
    const result=await db.prepare("SELECT c.id,c.revision,json_extract(c.state_json,'$.name') AS name,json_extract(c.state_json,'$.status') AS status FROM tactical_campaigns c WHERE EXISTS (SELECT 1 FROM json_each(c.state_json,'$.participants') p WHERE json_extract(p.value,'$.id')=?) ORDER BY c.created_at DESC,c.id LIMIT 100").bind(user.id).all();return json(result.results);
   }
   if(path==='/api/campaigns'&&req.method==='POST'){
    const b=await readBody(req);if(!exact(b,['commandId','opponentId','scenario'])||!id(b.commandId)||!id(b.opponentId))return fail('Invalid campaign creation request');
-   const scenario=b.scenario??testCampaignDefinition();const fingerprint=await sha(canonical({opponentId:b.opponentId,scenario}));const campaignId='campaign-'+await sha(user.id+':'+b.commandId);
+   const scenario=b.scenario??testProgressionCampaignDefinition();const fingerprint=await sha(canonical({opponentId:b.opponentId,scenario}));const campaignId='campaign-'+await sha(user.id+':'+b.commandId);
    const existing=async()=>{const row=await db.prepare("SELECT json_extract(state_json,'$.setup.creationFingerprint') AS fingerprint FROM tactical_campaigns WHERE id=?").bind(campaignId).first();if(!row)return null;if(row.fingerprint!==fingerprint)return fail('Creation command ID already used',409);return json(await loadCampaign(db,campaignId,user.id));};
    const prior=await existing();if(prior)return prior;
    const s=newSetup({campaignId,ownerId:user.id,opponentId:b.opponentId,seed:seed(),scenario,creationFingerprint:fingerprint});
    try{return json(await insertCampaign(db,s,user.id),201);}catch(e){const replay=await existing();if(replay)return replay;throw e;}
   }
-  const match=path.match(/^\/api\/campaigns\/([A-Za-z0-9_-]+)(\/(?:setup|movement|battle|aftermath|economy|logistics))?$/);if(!match||!id(match[1]))return fail('Campaign route not found',404);const campaignId=match[1];
+  const match=path.match(/^\/api\/campaigns\/([A-Za-z0-9_-]+)(\/(?:setup|movement|battle|aftermath|economy|logistics|progression))?$/);if(!match||!id(match[1]))return fail('Campaign route not found',404);const campaignId=match[1];
   if(!match[2]&&req.method==='GET')return json(await loadCampaign(db,campaignId,user.id));
   if(match[2]==='/aftermath'&&req.method==='POST'){
    const b=await readBody(req);if(!exact(b,['encounterId','expectedRevision'])||!id(b.encounterId))return fail('Invalid aftermath request');
@@ -42,7 +43,7 @@ export async function campaignRoute({req,env,db,path,user},rules){
   }
   if(match[2]&&req.method==='POST'){
    const b=await readBody(req);if(!exact(b,['commandId','expectedRevision','command'])||!record(b.command))return fail('Invalid setup command');
-   const applied=await applyCampaignCommand(db,{campaignId,actorId:user.id,expectedRevision:b.expectedRevision,commandId:b.commandId,command:b.command},(s,c,a)=>match[2]==='/movement'?reduceMovement(s,c,a,rules):match[2]==='/economy'?reduceEconomy(s,c,a,rules):match[2]==='/logistics'?reduceLogistics(s,c,a,rules):reduceSetup(s,c,a,rules));
+   const applied=await applyCampaignCommand(db,{campaignId,actorId:user.id,expectedRevision:b.expectedRevision,commandId:b.commandId,command:b.command},(s,c,a)=>match[2]==='/movement'?reduceMovement(s,c,a,rules):match[2]==='/economy'?reduceEconomy(s,c,a,rules):match[2]==='/logistics'?reduceLogistics(s,c,a,rules):match[2]==='/progression'?reduceProgression(s,c,a,rules):reduceSetup(s,c,a,rules));
    if(match[2]==='/movement'&&b.command.type==='encounter-decision'&&b.command.choice==='fight'){
     // A committed decision remains durable even if the tactical engine
     // cannot launch yet. Explicit /battle retry is idempotent.
