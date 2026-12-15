@@ -63,7 +63,6 @@ export function resetCampaignSpecialistClocks(t){
  // physical damage. A completed withdrawal re-enters from normal space.
  delete d.shadowPhase;delete d.shadowRescue;delete d.shadowTelepathy;
  if(d.specialist)delete d.specialist.phasing;
- delete d.criticalCandidates;
  delete t.condition.vorlonRepairModifiers;
  return t;
 }
