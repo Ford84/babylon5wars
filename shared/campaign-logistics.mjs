@@ -59,7 +59,7 @@ function plan(s,u,c,rules){
   if(marked)targets.push({id:sys.id,marked});
   const hits=criticalRecords.filter(x=>x.systemId===sys.id&&x.completedTurn===undefined);
   criticalIds=hits.map(x=>x.id);
-  duration=Math.ceil(marked/5)+new Set(hits.map(x=>x.criticalEventId??x.id)).size;check(duration>0,'System has no repairable damage');
+  duration=Math.ceil(marked/5)+new Set(hits.map(x=>x.campaignCriticalEventId??x.criticalEventId??x.id)).size;check(duration>0,'System has no repairable damage');
  }else{
   check(c.mode==='facility'&&id(c.section),'Invalid repair mode');
   const sys=p.systems.filter(x=>x.section===c.section),structure=sys.filter(x=>x.kind==='structure');
@@ -112,11 +112,14 @@ export function ageLogisticsPulse(s,rules,prior,orders){
   return same(old?.location,f.location)&&!o?.jump&&!o?.path?.length;
  }).map(f=>f.id);
  const removed=new Set();
+ const ages=[];
  if(s.definition.endurance)for(const u of sorted(s.units)){
-  const p=profile(rules,u),f=fleet(s,u),k=u.kind==='fighter'?'fighter':enduranceClass(p.shipClass);
+  const p=u.kind==='fighter'?{shipClass:'fighter',freeThrust:0}:profile(rules,u),f=fleet(s,u),k=u.kind==='fighter'?'fighter':enduranceClass(p.shipClass);
   if(!ENDURANCE[k])continue;
   const age=s.logistics.stationary.includes(f.id)&&supplies(s,u,rules)?0:(u.enduranceAge??0)+1;
-  const e=enduranceEffects(k,age);u.enduranceAge=age;u.endurancePenalty=e.penalty;u.enduranceImmobile=e.immobile;
+  const e=enduranceEffects(k,age);ages.push({u,p,f,age,e});
+ }
+ for(const {u,p,f,age,e} of ages){u.enduranceAge=age;u.endurancePenalty=e.penalty;u.enduranceImmobile=e.immobile;
   if(e.destroyed||e.penalty>0&&p.freeThrust>0&&p.freeThrust<=e.penalty){
    const destroyed=e.destroyed||u.enduranceLossPolicy==='self-destruct';
    s.logistics.losses.push({id:u.id,ownerId:u.ownerId,pulse:s.pulse,location:copy(f.location),disposition:destroyed?'destroyed':'derelict',...(destroyed?{catalogId:u.catalogId}:{unit:copy(u)})});
