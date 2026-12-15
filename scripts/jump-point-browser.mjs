@@ -25,6 +25,7 @@ try{
  await page.locator('#refresh').click();await page.waitForTimeout(250);assert.equal((await page.evaluate(()=>window.sample.jumpVortices)).length,0,'a snapshot refresh must not replay a completed arrival');
  await page.locator('#unmount').click();await page.waitForFunction(()=>!document.querySelector('.map3d-viewport canvas'));
  await page.locator('#placement').click();
+ // Match dropdown roles rather than the similarly labelled tactical map overlay.
  const hex=page.getByRole('combobox',{name:/Jump Point Hex/}),facing=page.getByRole('combobox',{name:/Entry Side · Approach From/});
  assert.equal(await page.locator('[data-jump-q]').count(),61);assert.equal(await hex.inputValue(),'');
  assert.equal(await page.getByRole('button',{name:'Open Jump Point',exact:true}).isDisabled(),true);
