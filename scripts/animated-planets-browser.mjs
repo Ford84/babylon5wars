@@ -45,6 +45,9 @@ try{
    assert.equal(sky.animated,false,kind);assert.equal(sky.changed,0,kind+' stable starfield');assert.equal(sky.time,0,kind);
    assert.ok(sky.orbitChanged>0,kind+' stars respond to orbit');
   }
+  assert.ok(sky.calibrationChanged>100,kind+' live calibration changes background');
+  assert.deepEqual(sky.calibratedForeground,sky.baseline,kind+' calibration preserves foreground');
+  assert.equal(sky.paused,true,kind+' zero speed or static sky does not advance');
   skyReadbacks[kind]=sky;
  }
  await writeFile(dir+'/tactical-sky-readbacks.json',JSON.stringify(skyReadbacks,null,2));
