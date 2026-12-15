@@ -84,7 +84,7 @@ export function restoreCampaignCondition(battle,ship,p,u){
    if(c.originalCarrierId)n.originalCarrierId=ship.id;
    if(c.partialFlightRoot)n.partialFlightRoot=ids.get(c.partialFlightRoot)??n.id;
    if(c.fighters)for(const x of n.fighters)delete x.recovery;
-   delete n.campaignAmbushAdvantage;delete n.movement;delete n.launchedTurn;delete n.terrainHazardEffects;delete n.hyperspaceCurrent;delete n.sameHexPrevious;
+   delete n.campaignAmbushAdvantage;delete n.campaignIndependent;delete n.campaignReadiness;delete n.movement;delete n.launchedTurn;delete n.terrainHazardEffects;delete n.hyperspaceCurrent;delete n.sameHexPrevious;
    return n;
   });
   battle[key]=(battle[key]??[]).filter(c=>c.carrierId!==ship.id).concat(imported);
