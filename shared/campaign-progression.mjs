@@ -44,10 +44,14 @@ export function evaluateCampaign(s){
  if(!policy&&s.pulse<s.definition.maxPulses)return;
  if(!s.progression)s.progression={evaluatedPulse:Math.max(0,s.pulse-1),objectives:s.definition.objectives.map(o=>({slot:o.slot,held:false,streak:0}))};
  const p=s.progression;
- if(p.evaluatedPulse===s.pulse&&s.pulse!==0)return;
+ if(p.evaluatedPulse===s.pulse&&s.pulse!==0){
+  // A previous settlement may already have evaluated the final pulse;
+  // do not increment any streak again when repairing a stuck save.
+  if(s.pulse<s.definition.maxPulses)return;
+ }
  if(s.pulse===0)return; // deployment is not a completed pulse
- check(p.evaluatedPulse===s.pulse-1,'Victory pulse sequence mismatch');
- for(const o of s.definition.objectives){
+ check(p.evaluatedPulse===s.pulse||p.evaluatedPulse===s.pulse-1,'Victory pulse sequence mismatch');
+ if(p.evaluatedPulse!==s.pulse)for(const o of s.definition.objectives){
   const x=p.objectives.find(x=>x.slot===o.slot);
   x.held=holds(s,o);x.streak=x.held?x.streak+1:0;
  }
