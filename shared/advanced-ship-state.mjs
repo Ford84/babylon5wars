@@ -95,11 +95,11 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
  const base=powerBudget({extraPower:hull.extraPower+crewFor(hull).extraPower,reactorLoss,systems:Object.entries(fixed).map(([id,power])=>({power,deactivated:deactivated.includes(id),destroyed:destroyedSystems.includes(id)}))});
  if(baseTrial?.campaignReadiness?.mode==='surprised'){
   const nominal=Math.max(0,hull.extraPower+crewFor(hull).extraPower+sum(Object.values(fixed)));
-  const fractionPower=recoveryPower('surprised',baseTrial.powerAllocation?.turn===undefined?1:baseTrial.powerAllocation.turn+1,nominal);
+  const fractionPower=recoveryPower('surprised',baseTrial.campaignReadiness.checkedTurn||1,nominal);
   const available=base.available-(nominal-fractionPower);
   // During the initial skeleton-crew period power is unavailable, but the
   // engine still provides half free thrust. Do not model it as reactor shutdown.
-  const first=baseTrial.powerAllocation?.turn===undefined||baseTrial.powerAllocation.turn<2;
+  const first=(baseTrial.campaignReadiness.checkedTurn||1)<=2;
   base.available=first?0:available;base.shortage=Math.max(0,-base.available);base.reactorShutdown=base.available<0;
  }
  if(isStarbase(hull)&&purchasedThrust)throw new RangeError('Bases cannot purchase thrust');
