@@ -41,6 +41,10 @@ function spend(b,ep,cp){check(integer(ep)&&integer(cp)&&b.ep>=ep&&b.cp>=cp,'Insu
 function costToDate(total,progress,duration){return Math.floor(total*progress/duration);}
 function routeFor(s,f){return s.definition.economy?.convoys.find(r=>r.id===f.convoy?.routeId&&r.slot===slot(s,f.ownerId));}
 function buildProfile(s,p,rules,actor){
+ if(p?.kind==='fighter'){
+  check(typeof rules.fighterPurchase==='function','Independent fighter production unavailable');const v=rules.fighterPurchase(s,actor,p),profile=s.definition.economy.construction.find(x=>x.class==='fighter');check(profile,'Scenario has no fighter production profile');bound(v.combatPoints,1,100000);
+  return {purchase:copy(p),catalogId:v.catalogId,dataRevision:v.dataRevision,shipClass:'fighter',unitKind:'fighter',combatPoints:v.combatPoints,cost:Math.ceil(v.combatPoints*profile.costPercent/100),duration:profile.pulses,limit:profile.limit};
+ }
  exact(p,purchaseKeys);check(id(p.catalogId),'Choose a reviewed hull');
  const list=rules.validate([p],s,actor);check(list.length===1&&list[0].catalogId===p.catalogId,'Invalid production purchase');const purchase=list[0],h=rules.lookup(purchase.catalogId);
  const side=s.definition.sides.find(x=>x.slot===slot(s,actor));
@@ -73,13 +77,13 @@ export function reduceEconomy(s,c,actor,rules){
  if(c.type==='deploy-reinforcement'){
   exact(c,['type','queueId']);const q=s.queues.find(q=>q.id===c.queueId&&q.ownerId===actor&&q.kind==='construction'&&q.status==='ready');check(q,'Completed construction not found');
   const f=yard(s,q);check(f&&usable(s,f),'Production facility unavailable');
-  const h=rules.lookup(q.catalogId);check(h?.selectable&&h.automaticCombatReady&&(h.dataRevision??null)===q.dataRevision,'Hull revision unavailable');
-  const u={id:q.id+'-ship',ownerId:actor,taskForceId:q.id+'-fleet',catalogId:q.catalogId,kind:'ship',condition:{initial:true},purchase:copy(q.purchase),combatPoints:q.combatPoints,dataRevision:q.dataRevision};
-  check(ownUnits(s,actor).length<17&&!s.units.some(x=>x.id===u.id)&&!s.taskForces.some(x=>x.id===u.taskForceId),'Reinforcement limit reached');
-  const candidate=copy(s);candidate.units.push(u);candidate.taskForces.push({id:u.taskForceId,ownerId:actor,location:{kind:'system',systemId:f.systemId,hexId:f.hexId},mission:'combat'});
+  const fighter=q.unitKind==='fighter',h=fighter?rules.fighterPurchase(s,actor,q.purchase):rules.lookup(q.catalogId);check(fighter?h.dataRevision===q.dataRevision&&h.combatPoints===q.combatPoints:h?.selectable&&h.automaticCombatReady&&(h.dataRevision??null)===q.dataRevision,'Hull revision unavailable');
+  const u=fighter?rules.newFighter(s,actor,q.purchase,q.id+'-fighter',q.id+'-fleet'):{id:q.id+'-ship',ownerId:actor,taskForceId:q.id+'-fleet',catalogId:q.catalogId,kind:'ship',condition:{initial:true},purchase:copy(q.purchase),combatPoints:q.combatPoints,dataRevision:q.dataRevision};
+  check(ownUnits(s,actor).filter(x=>x.kind===u.kind).length<17&&!s.units.some(x=>x.id===u.id)&&!s.taskForces.some(x=>x.id===u.taskForceId),'Reinforcement limit reached');
+  const candidate=copy(s);candidate.units.push(u);candidate.taskForces.push({id:u.taskForceId,ownerId:actor,...(fighter?{fighterOnly:true}:{}),location:{kind:'system',systemId:f.systemId,hexId:f.hexId},mission:'combat'});
   // Reuse the actual fleet legality validator on the receiving side only.
-  rules.validate(ownUnits(candidate,actor).map(x=>x.purchase),candidate,actor);
-  s.taskForces.push({id:u.taskForceId,ownerId:actor,location:{kind:'system',systemId:f.systemId,hexId:f.hexId},mission:'combat'});
+  if(fighter)rules.validateFighters(candidate,actor,ownUnits(candidate,actor).filter(x=>x.kind==='fighter').map(x=>x.purchase));else rules.validate(ownUnits(candidate,actor).filter(x=>x.kind==='ship').map(x=>x.purchase),candidate,actor);
+  s.taskForces.push({id:u.taskForceId,ownerId:actor,...(fighter?{fighterOnly:true}:{}),location:{kind:'system',systemId:f.systemId,hexId:f.hexId},mission:'combat'});
   s.units.push(u);q.status='deployed';q.unitId=u.id;q.deployedPulse=s.pulse;
   refreshContacts(s,rules);event(s,actor,'Reinforcement deployed: '+q.catalogId);return;
  }
