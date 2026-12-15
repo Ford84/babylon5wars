@@ -18,7 +18,10 @@ const entry=(p,ownerId,i)=>({...p,ownerId,q:i,r:0,facing:0,speed:0});
 function strip(x){const {ownerId,q,r,facing,speed,...purchase}=x;return purchase;}
 const reviewed=new Set(listBuiltinShips().map(h=>h.id));
 function lookup(id){return reviewed.has(id)?getBuiltinShip(id):null;}
-function known(entries){if(entries.some(x=>!lookup(x.catalogId)))throw new RangeError('Choose a reviewed built-in hull');}
+// Fail at admission rather than allow a ship that cannot survive a second encounter.
+// This is a provisional safety boundary, not completion of specialist adapters.
+export function campaignHullSupported(h){return !!(h?.selectable&&h.automaticCombatReady&&!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!h.scenarioOnly&&h.chameleonSensors===undefined);}
+function known(entries){for(const x of entries){const h=lookup(x.catalogId);if(!h)throw new RangeError('Choose a reviewed built-in hull');if(!campaignHullSupported(h))throw new RangeError('Campaign adapter not yet supported: '+h.name);}}
 function reviewedHull(u){const h=lookup(u.catalogId);if(!h||!h.selectable||!h.automaticCombatReady||u.dataRevision!==(h.dataRevision??null))throw new RangeError('Campaign hull revision unavailable');if(u.condition?.initial!==true)validateCarryover(u.condition,u);return h;}
 function strategicCondition(u){
  if(u.condition.initial===true)return null;
@@ -28,7 +31,7 @@ function strategicCondition(u){
  return effectiveCondition({libraryId:u.catalogId,condition:p.condition,...p.inventory,advancedSystems:p.advanced},p.sourceTurn+2);
 }
 function rank(u){const h=reviewedHull(u),e=strategicCondition(u),ew=Math.max(0,(e?e.sensorStrength:h.sensorStrength??0)-(u.endurancePenalty??0));return ew===0?0:detectionRank({kind:u.kind,ew,base:isStarbase(h),elint:!!h.elint,advanced:hasFirstOneCapability(h,'advancedSensors')});}
-export const campaignFleetRules={lookup,points:fleetEntryPoints,
+export const campaignFleetRules={lookup,catalog:()=>listBuiltinShips().filter(h=>campaignHullSupported(lookup(h.id))),points:fleetEntryPoints,
  logisticsProfile(u){const h=reviewedHull(u),e=strategicCondition(u)??effectiveCondition({libraryId:u.catalogId},1);return {shipClass:h.class,freeThrust:e.freeThrust,systems:h.scs.systems.map(x=>({id:x.id,kind:x.kind,section:x.section,boxes:systemDamageCapacity(h,x)})),repairSupported:!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h),serviceOperational:!e.shipDestroyed&&!e.commandDisabled&&!e.powerOff&&!u.enduranceImmobile&&(isStarbase(h)||e.freeThrust>(u.endurancePenalty??0))};},
  repairCriticals(u,ids){const p=validateCarryover(u.condition,u);const before={condition:structuredClone(p.condition),advancedSystems:structuredClone(p.advanced),...structuredClone(p.inventory)},after=structuredClone(before);for(const x of after.condition.repairCriticals??[])if(ids.includes(x.id)){x.completedTurn=p.sourceTurn;x.paid=x.cost;}restoreCompletedCriticals(before,after);p.condition=after.condition;p.advanced=after.advancedSystems;for(const k of Object.keys(p.inventory))p.inventory[k]=after[k];},detectionRank:rank,destroyed:(ship,turn)=>effectiveCondition(ship.private_state.trial,turn).shipDestroyed,settleCraft:settleCampaignCraft,
  movementCapability(u){const h=reviewedHull(u);
