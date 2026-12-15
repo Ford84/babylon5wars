@@ -38,7 +38,7 @@ test('damaged maintained engine checks once in formation; final usable turn stil
  s.turn=6;assert.equal(checkMaintainedJump(s,ship,()=>1).exploded,true);assert.equal(p.forcedClose,true);settleJumpClosure(s);assert.equal(p.status,'closed');
 });
 test('Vorlon paid maintenance can continue beyond four turns; autonomous generator cannot maintain',()=>{
- const s=make(),v=unit('v','p1','vorlon-transport-v2-2e-sf',5,5);s.ships[0]=v;const p=point(s,v);s.turn=8;
+ const s=make(),v=unit('v','p1','vorlon-battle-destroyer-v2-2e-sf',5,5);s.ships[0]=v;const p=point(s,v);s.turn=8;
  assert.equal(jumpClosureReason(s,p),null);vortexClosure(s,v,true);settleJumpClosure(s);assert.equal(p.status,'open');
  v.private_state.trial.vorlonAutonomous=true;assert.match(jumpClosureReason(s,p),/Autonomous/);settleJumpClosure(s);assert.equal(p.status,'closed');
 });

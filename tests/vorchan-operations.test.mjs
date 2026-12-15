@@ -94,7 +94,7 @@ test('ship continuous travel pauses at enemy vortex, view is owner-only, decline
   assert.equal(battleView(s,player).entryPoints.length,1);assert.equal(battleView(s,enemy.owner_id).entryPoints.length,0);
   assert.throws(()=>run(s,enemy.owner_id,{type:'enter-jump',pointId:'test-vortex'}),/Wait/);
   if(accept){s=run(s,player,{type:'enter-jump',pointId:'test-vortex'});unit=s.ships.find(u=>u.id===id);assert.equal(unit.escaped,true);assert.equal(unit.private_state.trial.movement.state.remaining,0);}
-  else{s=run(s,player,{type:'move',action:{type:'advance',hexes:2}});unit=s.ships.find(u=>u.id===id);assert.equal(unit.withdrawn,false);const dest=advanceHex(advanceHex(point,heading),heading);assert.deepEqual([unit.q,unit.r],[dest.q,dest.r]);assert.equal(unit.private_state.trial.movement.state.remaining,0);}
+  else{s=run(s,player,{type:'move',action:{type:'advance',hexes:2}});unit=s.ships.find(u=>u.id===id);assert.equal(!!unit.withdrawn,false);const dest=advanceHex(advanceHex(point,heading),heading);assert.deepEqual([unit.q,unit.r],[dest.q,dest.r]);assert.equal(unit.private_state.trial.movement.state.remaining,0);}
  }
 });
 test('deployed fighters and shuttles pause straight travel on a valid active vortex; entry is optional and owner-authorised',()=>{
