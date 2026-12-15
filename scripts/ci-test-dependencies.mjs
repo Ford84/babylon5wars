@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('tactical-campaign-integration',/^(?:shared\/campaign-[^/]+\.mjs|worker\/(?:campaign-[^/]+|game-view-routes)\.mjs|src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css)|migrations\/\d+_(?:tactical_campaigns|campaign_battle_links)\.sql|tests\/campaign-stage11[^/]*\.test\.mjs)$/,'campaign-stage11 campaign-stage11-worker'),
  entry('tactical-campaign-interface',/^(?:src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css|main\.jsx|OptionalModuleBoundary\.jsx)|shared\/(?:module-features|campaign-[^/]+)\.mjs|worker\/campaign-[^/]+\.mjs|scripts\/campaign-browser-smoke\.mjs|tests\/campaign-stage10\.test\.mjs)$/,'campaign-stage10'),
  entry('tactical-campaign-progression',/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage9[^/]*\.test\.mjs)$/,'campaign-stage9'),
  entry('tactical-campaign-logistics',/^(?:shared\/(?:campaign-[^/]+|ship-condition|critical-repair)\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage7[^/]*\.test\.mjs)$/,'campaign-stage7 campaign-stage7-catalogue'),
