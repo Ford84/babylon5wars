@@ -24,8 +24,14 @@ export async function campaignRoute({req,env,db,path,user},rules){
    const s=newSetup({campaignId,ownerId:user.id,opponentId:b.opponentId,seed:seed(),scenario,creationFingerprint:fingerprint});
    try{return json(await insertCampaign(db,s,user.id),201);}catch(e){const replay=await existing();if(replay)return replay;throw e;}
   }
-  const match=path.match(/^\/api\/campaigns\/([A-Za-z0-9_-]+)(\/(?:setup|movement|battle))?$/);if(!match||!id(match[1]))return fail('Campaign route not found',404);const campaignId=match[1];
+  const match=path.match(/^\/api\/campaigns\/([A-Za-z0-9_-]+)(\/(?:setup|movement|battle|aftermath))?$/);if(!match||!id(match[1]))return fail('Campaign route not found',404);const campaignId=match[1];
   if(!match[2]&&req.method==='GET')return json(await loadCampaign(db,campaignId,user.id));
+  if(match[2]==='/aftermath'&&req.method==='POST'){
+   const b=await readBody(req);if(!exact(b,['encounterId','expectedRevision'])||!id(b.encounterId))return fail('Invalid aftermath request');
+   const {applyCampaignAftermath}=await import('./campaign-battle-persistence.mjs');
+   try{return json(await applyCampaignAftermath(db,{campaignId,actorId:user.id,encounterId:b.encounterId,expectedRevision:b.expectedRevision},rules));}catch(e){if(e instanceof RangeError)return fail('Aftermath blocked: battle unfinished or unsupported condition',409);throw e;}
+  }
+  if(match[2]==='/aftermath')return fail('Campaign route not found',404);
   if(match[2]==='/battle'){
    const {launchCampaignBattle,campaignBattleStatus}=await import('./campaign-battle-persistence.mjs');
    if(req.method==='GET'){const encounterId=new URL(req.url).searchParams.get('encounterId');if(!id(encounterId))return fail('Invalid encounter ID');return json(await campaignBattleStatus(db,campaignId,user.id,encounterId));}
