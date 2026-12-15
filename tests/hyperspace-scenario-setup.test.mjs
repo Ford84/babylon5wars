@@ -3,7 +3,7 @@ import {rapidsManoeuvreCost} from '../shared/battle-hyperspace-rapids.mjs';
 import {terrainUnitProfile} from '../shared/terrain-unit-profile.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
+import {validateScenarioHazards,hyperspaceBattlefieldSettings,HYPERSPACE_HAZARD_TYPES} from '../shared/hyperspace-scenario-setup.mjs';
 import {createBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {resolveRapidsAtTurnEnd} from '../shared/battle-hyperspace-rapids.mjs';
@@ -39,4 +39,23 @@ test('shuttle completion and cancellation use the same hazard-adjusted extended-
  // Regardless of the field's direction, the two choices are mutually exclusive.
  let completed=false,cancelled=false;try{moveShuttle(x,{type:'extended-complete'});completed=true;}catch(e){assert.match(e.message,/Insufficient shuttle thrust/);}try{moveShuttle(x,{type:'extended-cancel'});cancelled=true;}catch(e){assert.match(e.message,/Only An Impossible Extended Turn/);}
  assert.ok(Number.isInteger(needed));assert.notEqual(completed,cancelled);
+});
+
+import {readFileSync} from 'node:fs';
+test('hyperspace map settings save each specialist terrain type without passing through ordinary terrain validation',()=>{
+ assert.deepEqual(HYPERSPACE_HAZARD_TYPES,['hyperspace-whirlpool','hyperspace-waveform','hyperspace-rapids']);
+ for(const h of [w,wave,r]){
+  const settings=hyperspaceBattlefieldSettings([h],config);
+  assert.equal(settings.mapEnvironment,'hyperspace');assert.equal(settings.terrainType,'hyperspace');
+  assert.equal(settings.terrainHazards[0].type,h.type);
+  assert.deepEqual(validateScenarioHazards(settings.terrainHazards,config).hazards,settings.terrainHazards);
+ }
+ assert.deepEqual(hyperspaceBattlefieldSettings([],{...config,mode:'solo-test'}).terrainHazards,[]);
+ assert.throws(()=>hyperspaceBattlefieldSettings([{id:'ordinary',type:'asteroid',hexes:[{q:3,r:10}]}],config),/Only hyperspace/);
+});
+test('map setup selects the dedicated graphical hyperspace editor before normal-space terrain controls',()=>{
+ const main=readFileSync(new URL('../src/TerrainHazardSetup.jsx',import.meta.url),'utf8'),editor=readFileSync(new URL('../src/HyperspaceHazardSetup.jsx',import.meta.url),'utf8');
+ assert.match(main,/type==='hyperspace'\\?<HyperspaceHazardSetup/);
+ assert.match(editor,/HYPERSPACE_HAZARD_TYPES\\.map/);assert.match(editor,/<TerrainHexPicker/);
+ assert.doesNotMatch(editor,/<textarea/);assert.match(editor,/battlefieldType:'hyperspace',terrainHazards/);
 });
