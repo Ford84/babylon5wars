@@ -105,3 +105,9 @@ test('specialist shuttle lifecycle and offensive bonus changes select the mine a
   const plan=domainTestPlan(['shared/'+name+'.mjs']);for(const p of files('battle-minefield','combat-flyer-integration','carrier-registration'))assert.ok(plan.tests.includes(p),name+' must select '+p);
  }
 });
+
+test('Mass Driver conversion and strategic campaign modules select their dedicated regression suites',()=>{
+ assert.ok(domainTestPlan(['shared/mass-driver-conversions.mjs']).tests.includes('tests/mass-driver-conversions.test.mjs'));
+ assert.ok(domainTestPlan(['shared/planetary-bombardment.mjs']).tests.includes('tests/planetary-bombardment.test.mjs'));
+ assert.ok(domainTestPlan(['src/WeaponActions.jsx']).tests.includes('tests/mass-driver-integration.test.mjs'));
+});

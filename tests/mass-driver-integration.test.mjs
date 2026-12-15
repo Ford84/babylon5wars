@@ -17,6 +17,7 @@ import {resolveMassDriverHit,massDriverFireAdmission} from '../shared/mass-drive
 import {resolveShipTier} from '../shared/battle-combat-phase.mjs';
 import {adjudicateVorchanShipTier} from '../shared/vorchan-tier-adjudicator.mjs';
 import {systemDamageCapacity} from '../shared/starbase-rules.mjs';
+import {rollVorchanDamage} from '../shared/vorchan-damage.mjs';
 import {massDriverResearchMount,massDriverResearchTarget,massDriverTotalDerelict} from '../shared/specialist-warfare.mjs';
 import {facingDirections,baseCalledShotOptions} from '../shared/weapon-targeting.mjs';
 import {newSentriFlight} from '../shared/centauri-combat-data.mjs';
@@ -243,4 +244,31 @@ test('advanced and hardened permanent armour applies to younger-race matter befo
   assert.deepEqual(hit.state.tracks.primary_structure,state.tracks.primary_structure);
   assert.equal(hit.trace[0].armour,Math.max(0,system.armour-2));
  }
+});
+
+test('same-hex Mass Driver research shot requires the recorded last-entry bearing and replays the same facing structure',()=>{
+ const [a,b]=make(),m=research.weaponMounts.find(m=>m.id===shot.mountId),state=b.private_state.trial.condition.damage;
+ const separated=resolveMassDriverHit({shooter:a,target:b,state,dice:Array(8).fill(1),turn});
+ assert.equal(separated.requiresChoice,false);
+ const joined={...a,q:b.q,r:b.r};
+ assert.equal(massDriverFireAdmission({shooter:joined,target:b,mount:m,verifiedTerrain:true}).allowed,false);
+ assert.equal(resolveMassDriverHit({shooter:joined,target:b,state,dice:Array(8).fill(1),turn}).choiceType,'sameHexBearing');
+ joined.sameHexPrevious={[b.id]:{shooter:{q:a.q,r:a.r},target:{q:b.q,r:b.r}}};
+ const restored=JSON.parse(JSON.stringify(joined));
+ assert.equal(massDriverFireAdmission({shooter:restored,target:b,mount:m,verifiedTerrain:true}).allowed,true);
+ const result=resolveMassDriverHit({shooter:restored,target:b,state,dice:Array(8).fill(1),turn});
+ assert.equal(result.requiresChoice,false);assert.equal(result.section,separated.section);
+ assert.deepEqual(result.state,separated.state);assert.equal(result.applied,separated.applied);
+});
+
+test('nebula damage floor allows zero on a die but never reduces the fixed Mass Driver bonus',()=>{
+ const result=rollVorchanDamage({libraryId:research.id,mountId:shot.mountId,chargeTurns:4,range:3,mode:'Standard',terrain:'nebula',dice:Array(8).fill(1)});
+ assert.equal(result.damage,60);assert.deepEqual(result.effectiveDice,Array(8).fill(0));assert.equal(result.formula.terrainDieLoss,1);
+});
+test('dark matter zones fail closed even in nominal clear space; unrelated CSS battle path is gated',()=>{
+ const [a,b]=make(),mount=research.weaponMounts.find(m=>m.id===shot.mountId),terrainHazards=[{type:'dark-matter-cloud',hexes:[{q:2,r:5}]}];
+ assert.equal(massDriverFireAdmission({shooter:a,target:b,mount,verifiedTerrain:true,terrain:'clear-space',terrainHazards}).allowed,false);
+ assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[a,b],turn,fire:{shots:[shot]},terrainHazards}),/without dark matter/);
+ const c=unit(orig,'css','p2',8,8,1);c.private_state.trial.chameleon={};
+ assert.throws(()=>validate([a,b,c]),/without CSS/);
 });
