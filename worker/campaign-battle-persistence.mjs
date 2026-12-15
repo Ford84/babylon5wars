@@ -29,8 +29,8 @@ export async function launchCampaignBattle(db,{campaignId,actorId,encounterId,ex
   db.prepare('UPDATE tactical_campaigns SET revision=?,state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=?').bind(next.revision,snapshot,campaignId,current.revision)
  ];
  try{await db.batch(statements);}catch(e){
-  const latest=await readCampaign(db,campaignId,actorId),retry=encounterPlan(latest,encounterId,actorId);
-  if(retry.existing)return result(latest,actorId,retry.existing,true);
+  const latest=await readCampaign(db,campaignId,actorId),retry=latest.battleLinks.find(b=>b.encounterId===encounterId&&b.unitMap.some(m=>m.ownerId===actorId));
+  if(retry)return result(latest,actorId,retry,true);
   if(latest.revision!==current.revision)throw new CampaignError('stale-revision');
   throw e;
  }
