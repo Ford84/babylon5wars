@@ -1,4 +1,4 @@
-import {check,integer,record,copy} from './campaign-state.mjs';
+import {check,integer,copy} from './campaign-state.mjs';
 
 // Table 16, Kitchen Sink p.267. The printed base rows both say <12;
 // treat low-EW bases as rank 2 and EW 12+ as rank 3 (provisional).
@@ -65,7 +65,8 @@ export function refreshContacts(s,rules){
  s.contacts=sorted(old);
 }
 export function pursuitObservation(s,f,target,order,rules){
- if(!target)return {location:order.targetLocation,shadowRange:0};
+ const last=s.contacts.find(c=>c.ownerId===f.ownerId&&c.taskForceId===order.targetId)?.location??order.targetLocation;
+ if(!target)return {location:last,shadowRange:0};
  const own=observeFleet(s,f,target,rules);
  const shared=own??observeForPlayer(s,f.ownerId,target,rules);
  if(s.definition.visibility==='open'){
@@ -73,5 +74,5 @@ export function pursuitObservation(s,f,target,order,rules){
   // Shadow can hold only when this fleet actually has sensor contact.
   return {location:copy(target.location),shadowRange:own?fleetRanges(s,f,rules).ships:0};
  }
- return {location:shared?.location??order.targetLocation,shadowRange:own?fleetRanges(s,f,rules).ships:0};
+ return {location:shared?.location??last,shadowRange:own?fleetRanges(s,f,rules).ships:0};
 }
