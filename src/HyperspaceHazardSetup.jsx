@@ -1,18 +1,38 @@
+import React,{useState} from 'react';
 import {HYPERSPACE_HAZARD_TYPES,validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
-import React from 'react';
-import {TERRAIN_HAZARD_TYPES} from '../shared/terrain-hazards.mjs';
+import {MAP_PRESETS,boardHexAt} from '../shared/battle-setup.mjs';
 
-export default function HyperspaceHazardSetup({game,busy,onSave}){
- const [terrainType,setTerrainType]=React.useState(game.terrain_type||'clear-space');
- const [source,setSource]=React.useState(JSON.stringify(game.terrain_hazards||[],null,2));
- const [error,setError]=React.useState('');
- React.useEffect(()=>{setTerrainType(game.terrain_type||'clear-space');setSource(JSON.stringify(game.terrain_hazards||[],null,2));setError('');},[game.revision,game.terrain_type,game.terrain_hazards]);
- const save=()=>{try{const terrainHazards=validateScenarioHazards(JSON.parse(source),{mapPreset:game.map_preset,environment:game.map_environment??'normal-space',terrainType,mode:game.mode,privateFleets:game.private_fleets===1}).hazards;setError('');onSave({terrainType,terrainHazards});}catch(e){setError(e.message||'Invalid hazard configuration');}};
- return <details className="panel"><summary>Terrain and Hazards</summary><p>Configure scenario terrain and hex-based hazard zones. Hexes use axial coordinates, for example <code>{'{"q":3,"r":4}'}</code>. Each zone needs a unique id, type and non-empty hexes list.</p>
- <label>Terrain Type<select value={terrainType} onChange={e=>setTerrainType(e.target.value)}><option value="clear-space">Clear Space</option><option value="hyperspace">Hyperspace</option><option value="nebula">Nebula</option></select></label>
- <p>Hazard types: {TERRAIN_HAZARD_TYPES.join(', ')}. Type-specific fields follow the shared rules schema, such as atmosphere thickness, gravity strength/source or edge, and optional storm turns.</p>
- {game.map_environment==='hyperspace'&&<><p>Experimental Hyperspace Hazard Trial · Human Multiplayer, Public Fleets, One Hazard Type. Linked/Boarding Equipment And Unsupported Waveform Sizes Are Rejected At Start. Save Hyperspace As Terrain Type. Rapids Resistance Defaults To Two Levels; The Host May Record Each Player's Announced Choice In resistanceByOwner Before Start.</p><div className="actions">{HYPERSPACE_HAZARD_TYPES.map((type,i)=><button key={type} type="button" className="secondary" onClick={()=>{setTerrainType('hyperspace');const q=3,r=10,id='hyperspace-hazard';setSource(JSON.stringify([i===0?{id,type,centre:{q,r},clockwise:true}:i===1?{id,type,hexes:[{q,r},{q,r:r+1}],speed:0,direction:1}:{id,type,hexes:[{q,r}],severity:3,flowDirection:1}],null,2));}}>Example {type.replace('hyperspace-','')}</button>)}</div></>}
+const labels={'hyperspace-whirlpool':'Hyperspace Whirlpool','hyperspace-waveform':'Hyperspace Waveform','hyperspace-rapids':'Hyperspace Rapids'};
+export default function HyperspaceHazardSetup({game,busy,onSave,replacingOrdinary=false}){
+ const eligible=game.mode==='multiplayer'&&game.private_fleets!==1;
+ const saved=(game.terrain_hazards??[]).filter(h=>HYPERSPACE_HAZARD_TYPES.includes(h.type));
+ const [source,setSource]=useState(()=>JSON.stringify(saved,null,2));
+ const [choice,setChoice]=useState(()=>saved[0]?.type??HYPERSPACE_HAZARD_TYPES[0]);
+ const [error,setError]=useState('');
+ const map=MAP_PRESETS[game.map_preset]??MAP_PRESETS.standard;
+ const addExample=()=>{try{
+  const previous=JSON.parse(source);
+  if(!Array.isArray(previous))throw Error('Hazards must be an array');
+  if(previous.length&&previous.some(h=>h.type!==choice))throw Error('Remove the existing hazard category before adding a different one');
+  if(choice==='hyperspace-whirlpool'&&previous.length)throw Error('Only one whirlpool is supported');
+  let n=1;while(previous.some(h=>h.id==='hyperspace-hazard-'+n))n++;
+  const id='hyperspace-hazard-'+n,type=choice,q=Math.floor(map.columns/2),row=Math.floor(map.rows/2),centre=boardHexAt(map,q,row);
+  const field=type==='hyperspace-whirlpool'?{id,type,centre,clockwise:true}:type==='hyperspace-waveform'?{id,type,hexes:[centre,boardHexAt(map,q,row+1)],speed:0,direction:1}:{id,type,hexes:[centre],severity:3,flowDirection:1};
+  setSource(JSON.stringify([...previous,field],null,2));setError('');
+ }catch(e){setError(e.message);}};
+ const save=()=>{try{
+  const terrainHazards=validateScenarioHazards(eligible?JSON.parse(source):saved,{mapPreset:game.map_preset,environment:'hyperspace',terrainType:'hyperspace',mode:game.mode,privateFleets:game.private_fleets===1}).hazards;
+  setError('');onSave({battlefieldType:'hyperspace',terrainHazards});
+ }catch(e){setError(e.message||'Invalid hazard configuration');}};
+ return <div aria-label="Hyperspace terrain">
+ <h3>Hyperspace Terrain</h3>
+ {replacingOrdinary&&<p className="hint">Saving this hyperspace scenario replaces the existing normal-space terrain. No planets, asteroids or other normal-space terrain will be carried across.</p>}
+ {eligible?<><p>Only these three hyperspace hazard types are available. The current rules support one hazard category per public-fleet human multiplayer battle. Rapids resistance defaults to two levels; agreed declarations can be entered as resistanceByOwner.</p>
+ <label>New Terrain Feature<select aria-label="New Terrain Feature" value={choice} onChange={e=>setChoice(e.target.value)}>{HYPERSPACE_HAZARD_TYPES.map(type=><option key={type} value={type}>{labels[type]}</option>)}</select></label>
+ <button type="button" disabled={busy} onClick={addExample}>Add Terrain Feature</button> <button type="button" className="secondary" disabled={busy} onClick={()=>{setSource('[]');setError('');}}>Remove All Hyperspace Terrain</button>
  <label>Hazard Zones (JSON)<textarea aria-label="Terrain hazard zones JSON" rows="12" spellCheck="false" value={source} onChange={e=>setSource(e.target.value)}/></label>
- {error&&<p role="alert" className="error">{error}</p>}<button disabled={busy} onClick={save}>Save Terrain Scenario</button>
- </details>;
+ <p className="hint">Adjust the generated zone's axial hex coordinates and type-specific settings above. Waveform rows must be straight and contiguous; rapids fields may not overlap.</p>
+ </>:<p className="hint">Hyperspace hazards are currently available only in public-fleet human multiplayer. Other battle modes can use hyperspace currents without additional terrain.</p>}
+ {error&&<p role="alert" className="error">{error}</p>}<button type="button" disabled={busy} onClick={save}>Save Terrain Scenario</button>
+ </div>;
 }
