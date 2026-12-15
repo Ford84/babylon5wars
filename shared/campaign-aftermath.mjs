@@ -47,7 +47,7 @@ export function reduceAftermath(s,handoff,actor,rules){
   const t=trial(ship);if(t.condition.effects.ewLock)delete t.condition.effects.ewLock;
   for(const c of Object.values(t.condition.effects.commandSystems??{}))if(c.ewLock)delete c.ewLock;
   const p=validateCarryover(captureCampaignCondition(b,ship),u);
-  const target=ownerId===m.ownerId?fleets.find(f=>f.id===m.taskForceId):sorted(fleets.filter(f=>f.ownerId===ownerId))[0];
+  const target=ownerId===m.ownerId?fleets.find(f=>f.id===m.taskForceId):sorted(fleets.filter(f=>f.ownerId===ownerId&&!f.fighterOnly))[0];
   check(target,'Captured ship has no receiving task force');
   const next={...u,ownerId,taskForceId:target.id,condition:p};
   const loser=handoff.winner===null||ownerId!==handoff.winner;
@@ -56,7 +56,7 @@ export function reduceAftermath(s,handoff,actor,rules){
   }else{x.next=next;o.resultTaskForceId=target.id;}
   outcomes.push(o);
  }
- for(const {m,u,flight,next} of fighterEntries){const embarked=flight.status==='aboard'&&surviving.some(x=>x.ship.id===flight.carrierId&&x.ship.owner_id===u.ownerId);outcomes.push({campaignUnitId:u.id,originalOwnerId:m.ownerId,ownerId:m.ownerId,catalogId:u.catalogId,taskForceId:m.taskForceId,disposition:next?(flight.status==='escaped'?'withdrawn':'survived'):embarked?'embarked':'destroyed',...(next?{resultTaskForceId:m.taskForceId}:{})});}
+ for(const x of fighterEntries){const {m,u,flight}=x;const embarked=b.fighterFlights.some(f=>f.id===flight.id&&f.status==='aboard'&&f.fighters.length>0);const stranded=x.next&&(handoff.winner===null||u.ownerId!==handoff.winner)&&!adjacentRetreatHexes(s,e.location).length;const disposition=stranded?'abandoned':x.next?(flight.status==='escaped'?'withdrawn':'survived'):embarked?'embarked':flight.capturedBy||flight.status==='captured'?'captured':'destroyed';if(stranded)delete x.next;outcomes.push({campaignUnitId:u.id,originalOwnerId:m.ownerId,ownerId:m.ownerId,catalogId:u.catalogId,taskForceId:m.taskForceId,disposition,...(x.next?{resultTaskForceId:m.taskForceId}:{})});}
  const involved=new Set([...entries,...fighterEntries].map(x=>x.u.id));
  s.units=s.units.filter(u=>!involved.has(u.id)).concat([...entries,...fighterEntries].filter(x=>x.next).map(x=>x.next));
  for(const f of fleets){
