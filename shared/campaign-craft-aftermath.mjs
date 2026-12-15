@@ -23,7 +23,7 @@ function room(b,ship,f){
 }
 // Kitchen Sink §6.9: dropped craft recovered by field holder or compatible
 // surviving escape carrier. Never make additional fighters from purchase data.
-export function settleCampaignCraft(b,survivors,winner){
+export function settleCampaignCraft(b,survivors,winner,spaceFor=room){
  const results=[],byId=new Map(survivors.map(x=>[x.id,x]));
  const flights=sorted(b.fighterFlights??[]),shuttles=sorted(b.shuttles??[]);
  b.fighterFlights=[];b.shuttles=[];
@@ -52,7 +52,7 @@ export function settleCampaignCraft(b,survivors,winner){
    else if(!f.tractorHeld&&!f.podAttachment&&x.pilot!=='killed'){
     const candidates=sorted(survivors.filter(y=>eligible(y,winner,f.owner_id))).sort((a,b)=>Number(b.id===f.carrierId)-Number(a.id===f.carrierId));
     for(const ship of candidates){
-     const space=room(b,ship,f);if(!space)continue;
+     const space=spaceFor(b,ship,f);if(!space)continue;
      const fighter=copy(x);delete fighter.recovery;
      if(fighter.droppedOut){fighter.repairing=true;fighter.repairLandedTurn=b.turn;fighter.repairTurns=0;}
      const recovered={...copy(f),id:f.id+'-aftermath-'+x.slot,carrierId:ship.id,status:'aboard',fighters:[fighter]};
