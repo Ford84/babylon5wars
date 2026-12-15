@@ -6,15 +6,16 @@ import {check,record,integer,copy} from './campaign-state.mjs';
 import {FIGHTER_CATALOG,fighterFlightData} from './fighter-catalog.mjs';
 import {newFighterFlight,fighterFlightStatus} from './centauri-combat-data.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
+import {availableInBattleYear} from './battle-year.mjs';
 import {validateVariantCounts} from './variant-deployment.mjs';
 export function independentFighterSupported(f){
- return !!(f&&f.selectable!==false&&f.fighterCount===6&&integer(f.combatPoints,1)&&f.fullFlightCombatPoints===6*f.combatPoints&&integer(f.serviceYear,1)&&!f.ammunitionWeapon&&!f.optionalNavigator&&!f.specialRules?.individualCombat&&!['Shadow','Shadows','Vorlon','Vorlon Empire'].includes(f.faction));
+ return !!(f&&f.selectable!==false&&f.fighterCount===6&&integer(f.combatPoints,1)&&f.fullFlightCombatPoints===6*f.combatPoints&&integer(f.serviceYear,1)&&!f.ammunitionWeapon&&!f.optionalNavigator&&!f.hardpoints&&!f.hardpointAmmo&&!f.missileLoadout&&!f.specialRules?.individualCombat&&!['Shadow','Shadows','Vorlon','Vorlon Empire'].includes(f.faction));
 }
 export const independentFighterCatalog=()=>FIGHTER_CATALOG.filter(independentFighterSupported);
 export function campaignFighterPurchase(s,actor,p){
  check(s.definition.independentFighters===true&&record(p)&&Object.keys(p).every(k=>['catalogId','kind'].includes(k))&&p.kind==='fighter','Independent fighter purchases are not enabled');
  const f=independentFighterCatalog().find(f=>f.id===p.catalogId),side=s.definition.sides.find(x=>x.slot===(actor===s.ownerId?'alpha':'beta'));
- check(f&&side&&(side.faction===null||side.faction===f.faction)&&s.definition.year>=f.serviceYear&&(f.servicePeriod?.end==null||s.definition.year<=f.servicePeriod.end),'Unavailable independent fighter or wrong faction/date');
+ check(f&&side&&(side.faction===null||side.faction===f.faction)&&availableInBattleYear(f,s.definition.year),'Unavailable independent fighter or wrong faction/date');
  return {catalogId:f.id,kind:'fighter',combatPoints:f.fullFlightCombatPoints,dataRevision:f.dataRevision??null};
 }
 export function validateIndependentFighterRoster(s,actor,ps){
@@ -63,7 +64,7 @@ export function survivingIndependentOwners(s){
 export function independentAftermath(u,flight,winner){
  check(flight&&flight.campaignIndependent===true&&flight.owner_id===u.ownerId&&flight.flightType===u.catalogId,'Independent flight handoff mismatch');
  const d=fighterFlightData(u.catalogId);
- const recoverable=flight.status==='escaped'||flight.status==='deployed'&&winner===u.ownerId;
+ const recoverable=!flight.capturedBy&&!flight.tractorHeld&&(flight.status==='escaped'||flight.status==='deployed'&&winner===u.ownerId);
  if(!recoverable)return null;
  const fighters=flight.fighters.filter(x=>!x.destroyed&&!x.lost&&!x.droppedOut&&x.damage<d.structureBoxes).map(x=>copy(x));
  if(!fighters.length)return null;
