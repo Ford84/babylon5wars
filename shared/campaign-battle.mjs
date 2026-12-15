@@ -26,21 +26,20 @@ export function encounterPlan(s,encounterId,actorId){
   const f=fleets.find(f=>f.id===u.taskForceId),m=mission(f),opponents=fleets.filter(x=>x.ownerId!==f.ownerId);
   const ambushed=opponents.some(x=>mission(x)==='ambush');
   const surprised=ambushed&&!READY.has(m);
-  return {unit:u,mission:m,readiness:surprised?'surprised':m==='convoy'?'cruise':m==='silent-running'?'unarmed':'ready',jumpCold:ambushed||m==='silent-running'};
+  return {unit:u,mission:m,readiness:surprised?'surprised':m==='convoy'?'cruise':m==='silent-running'?'unarmed':'ready',ambushAdvantage:m==='ambush'&&!surprised,jumpCold:ambushed||m==='silent-running'||m==='ambush'};
  });
  return {encounter:e,players,entries};
 }
 export function prepareCampaignBattle(s,encounterId,actorId,gameId,engine){
  const plan=encounterPlan(s,encounterId,actorId);if(plan.existing)return plan;
  const {encounter,players,entries}=plan;
- // The actual battle engine must implement these states, not simply label
- // a fully armed battle "surprised" or "cruise". Fail before any DB writes.
- check(entries.every(x=>!['surprised','cruise'].includes(x.readiness)),'Encounter requires tactical-surprise or cruise-station rules not yet integrated');
+ // The adapter preflights each capability before any database writes.
+ engine.validateReadiness?.(entries);
  const sides=new Map(players.map((p,i)=>[p.user_id,i])),counts=new Map();
  const rows=[],unitMap=[];
  for(const x of entries){
   const u=x.unit;check(record(u.purchase)&&u.purchase.catalogId===u.catalogId,'Campaign ship purchase missing');
-  check(u.condition.initial===true&&Object.keys(u.condition).length===1,'Persistent combat condition import requires the aftermath adapter; cannot reset damage or consumables');
+  check(u.condition.initial===true&&Object.keys(u.condition).length===1||u.condition.version===1&&engine.restoreCondition,'Unsupported persistent combat condition');
   const hull=engine.lookup(u.catalogId);check(hull?.selectable&&hull.automaticCombatReady&&u.dataRevision===(hull.dataRevision??null),'Campaign hull revision unavailable');
   const i=counts.get(u.ownerId)??0;counts.set(u.ownerId,i+1);const side=sides.get(u.ownerId);
   const position={q:i,r:side===0?0:31,facing:side===0?2:5,speed:0};
@@ -51,7 +50,8 @@ export function prepareCampaignBattle(s,encounterId,actorId,gameId,engine){
  engine.validateRows(rows,players,s.definition.year);
  const battle=engine.create(rows,players,sides=>engine.die(sides,s));
  check(battle.status==='active'&&battle.turn===1&&battle.phase==='power'&&battle.ships.length===rows.length,'Invalid tactical battle initialisation');
- for(const x of entries){const map=unitMap.find(m=>m.campaignUnitId===x.unit.id),ship=battle.ships.find(u=>u.id===map.battleUnitId);check(ship&&ship.owner_id===x.unit.ownerId,'Battle ship mapping mismatch');engine.applyReadiness(ship,x);}
+ for(const x of entries){const map=unitMap.find(m=>m.campaignUnitId===x.unit.id),ship=battle.ships.find(u=>u.id===map.battleUnitId);check(ship&&ship.owner_id===x.unit.ownerId,'Battle ship mapping mismatch');if(x.unit.condition.version===1)engine.restoreCondition(battle,ship,x.unit.condition,x.unit);
+ engine.applyReadiness(ship,x,battle,sides=>engine.die(sides,s));}
  const link={id:encounter.id,encounterId:encounter.id,gameId,pulse:s.pulse,taskForceIds:[...encounter.taskForceIds],unitMap,status:'active'};
  s.battleLinks.push(link);encounter.battleId=gameId;encounter.status='battle-active';s.journal.push({type:'campaign-battle-created',audience:players.map(p=>p.user_id),message:'Tactical battle created for this encounter'});
  return {battle,link,players,rows};
