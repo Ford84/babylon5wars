@@ -5,7 +5,7 @@ import {newSetup,testCampaignDefinition} from '../shared/campaign-setup.mjs';
 import {reduceMovement} from '../shared/campaign-movement.mjs';
 import {insertCampaign,loadCampaign,applyCampaignCommand} from '../worker/campaign-persistence.mjs';
 
-const rules={movementCapability:u=>({mobile:u.catalogId!=='base',jump:u.catalogId==='jump'||u.catalogId==='scout',elint:u.catalogId==='scout',shadowRange:2,commerce:u.catalogId==='cargo'})};
+const rules={detectionRank:()=>2,movementCapability:u=>({mobile:u.catalogId!=='base',jump:u.catalogId==='jump'||u.catalogId==='scout',elint:u.catalogId==='scout',shadowRange:2,commerce:u.catalogId==='cargo'})};
 const L=(systemId,hexId)=>({kind:'system',systemId,hexId});
 function fixture({visibility='open',alpha='jump',beta='jump',seed=12345,missions=true}={}){
  const s=newSetup({campaignId:'fixture',ownerId:'p1',opponentId:'p2',seed,scenario:{...testCampaignDefinition(),visibility,missions},creationFingerprint:'a'.repeat(64)});
@@ -45,7 +45,7 @@ test('pursuit uses resolved target, mutual movement is simultaneous; hidden targ
  const m=fixture();m.taskForces[1].location=L('west','h-2-2');pulse(m,order('a','intercept',[],{targetId:'b'}),order('b','intercept',[],{targetId:'a'}));assertLocation(m,'a','west','h-1-2');assertLocation(m,'b','west','h-1-2');assert.equal(m.status,'awaiting-battle');
  const sh=fixture();sh.taskForces[1].location=L('west','h-2-2');pulse(sh,order('a','shadow',[],{targetId:'b'}));assertLocation(sh,'a','west','h-0-2');
  const sec=fixture({visibility:'secret'});sec.taskForces[1].location=L('west','h-3-2');assert.throws(()=>submit(sec,'p1',order('a','intercept',[],{targetId:'b'})),RangeError);
- sec.contacts.push({id:'contact-1',ownerId:'p1',confirmed:true,taskForceId:'b',location:L('west','h-3-2')});submit(sec,'p1',order('a','intercept',[],{targetId:'contact-1'}));assert.equal(campaignView(sec,'p1').orders[0].targetId,'contact-1');
+ sec.contacts.push({id:'contact-1',ownerId:'p1',confirmed:true,taskForceId:'b',firstSeen:0,lastSeen:0,types:['ship'],location:L('west','h-3-2')});submit(sec,'p1',order('a','intercept',[],{targetId:'contact-1'}));assert.equal(campaignView(sec,'p1').orders[0].targetId,'contact-1');
 });
 test('first convoy contact pauses at the occupied hex; decline or request battle',()=>{
  const s=fixture({alpha:'cargo',visibility:'secret'});s.taskForces[1].location=L('west','h-1-2');pulse(s,order('a','convoy',['h-1-2','h-2-2']));assertLocation(s,'a','west','h-1-2');assert.equal(s.status,'awaiting-battle');const e=s.movement.encounters[0];assert.deepEqual(campaignView(s,'p1').movement.encounters[0].taskForceIds,['a']);assert.throws(()=>submit(s,'p1',order('a')),RangeError);
