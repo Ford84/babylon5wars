@@ -1,3 +1,4 @@
+import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
@@ -123,7 +124,8 @@ export function targetFireControlIndex(hullClass){
 }
 // Compendium Called Shots (printed p47) and Bases (PDF p116).
 // Direct standard-damage and individual pulse volleys; no ballistic or area fire.
-export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPrevious=null}){
+export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPrevious=null,turn=shooter?.private_state?.trial?.campaignReadiness?.checkedTurn??1}){
+ const surprise=surpriseAdvantage(shooter,target,turn);
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
  if(!h||primaryOnlyShadow(h)||hasShadowLayout(h)||hasIntegratedPilot(h)||!['Standard','Pulse'].includes(mode)||weapon?.class==='Ballistic'||weapon?.weaponMovement||['shock-cannon','plasma-stream'].includes(weapon?.id)||!weapon?.firingOptions?.some(o=>mode==='Pulse'?o.pulse:(o.damageDice||Number.isFinite(o.fixedDamage)))||weapon?.modes?.includes('Special')||weapon?.modes?.includes('Linked'))return [];
  const bearing=facingDirections(shooter,target,{sameHexPrevious});
@@ -149,7 +151,7 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
    if(s.section==='primary')return s.kind==='thruster'&&facing.includes(ordinaryCalledSideThruster(s));
    return facing.includes(s.section);
   };
-  return (h.scs?.systems??[]).filter(exposed).map(s=>({section:s.section,systemId:s.id,hitModifier:-8+aegisCalledShotBonus(s)}));
+  return (h.scs?.systems??[]).filter(s=>exposed(s)||surprise&&s.kind==='structure'&&alive(s)&&facing.includes(s.section)).map(s=>({section:s.section,systemId:s.id,hitModifier:s.kind==='structure'?-8:surprise?Math.ceil((-8+aegisCalledShotBonus(s))/2):-8+aegisCalledShotBonus(s)}));
  }
  const facing=baseBearingSections(h,bearing.relative),options=facing.flatMap(section=>[
   {section,systemId:null,hitModifier:-8},
@@ -158,14 +160,14 @@ export function baseCalledShotOptions({shooter,target,weapon,mode,sameHexPreviou
  if(!facing.includes('primary'))options.push(...h.scs.systems.filter(s=>alive(s)&&basePrimaryWeaponInArc(h,bearing.relative,s.id)).map(s=>({section:'primary',systemId:s.id,hitModifier:-16})));
  return options;
 }
-export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,sameHexPrevious=null,allowDestroyed=false}){
+export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,sameHexPrevious=null,allowDestroyed=false,turn=shooter?.private_state?.trial?.campaignReadiness?.checkedTurn??1}){
  if(!calledShot||typeof calledShot!=='object'||Array.isArray(calledShot)||Object.keys(calledShot).some(k=>!['section','systemId'].includes(k))||typeof calledShot.section!=='string'||!(calledShot.systemId==null||typeof calledShot.systemId==='string'))throw new RangeError('Invalid base called shot');
  const h=hullProfile(target?.libraryId??target?.public_state?.libraryId??target?.private_state?.trial?.libraryId);
  // Remove only damage when replaying a committed shot; retain private rolled
  // geometry, library identity and movement state for the same aspect test.
  const trial=target.private_state?.trial;
  const candidate=allowDestroyed?{...target,public_state:{...target.public_state,damage:undefined},...(trial?{private_state:{...target.private_state,trial:{...trial,condition:{...trial.condition,damage:undefined}}}}:{})}:target;
- const options=baseCalledShotOptions({shooter,target:candidate,weapon,mode,sameHexPrevious});
+ const options=baseCalledShotOptions({shooter,target:candidate,weapon,mode,sameHexPrevious,turn});
  const result=options.find(o=>o.section===calledShot.section&&o.systemId===(calledShot.systemId??null));
  if(!result)throw new RangeError('Called shot requires a facing reviewed section, eligible system and standard damage weapon');
  if(!isStarbase(h))return result;
@@ -205,7 +207,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const shieldModifier=sensorBypasses(shooter,target)?0:-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:shooter,target,turn,sameHexPrevious,weapon});
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
  const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=heavyStandard?0:modeRule?.hitModifier??0;
- const called=calledShot==null?null:verifyBaseCalledShot({shooter,target,weapon,mode:firingMode,calledShot,sameHexPrevious,allowDestroyed:true});
+ const called=calledShot==null?null:verifyBaseCalledShot({shooter,target,weapon,mode:firingMode,calledShot,sameHexPrevious,allowDestroyed:true,turn});
  const extra=otherModifiers.reduce((n,m)=>n+m.value,0)+(called?.hitModifier??0);
  const fighterJinking=fighter&&useJammer?0:rawJinking;
  const stealthModifier=sensorBypasses(shooter,target)?0:stealthDefenceModifier({stealth:(fighter||targetHull)?.specialRules?.stealth===true,lockedOn:ew.lockedOn||elintOffensive>0});
