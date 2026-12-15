@@ -93,3 +93,31 @@ test('facility repair pauses away from provider and cannot be paid twice; econom
  reduceEconomy(s,{type:'build',queueId:'ship',facilityId:'west-yard',purchase:{catalogId:'heavy_combat'}},'p1',rules);
  assert.equal(balance(s).ep,470);assert.equal(s.queues.length,2);validateCampaign(s);
 });
+
+test('enemy discovers and claims derelict, tows to base, then releases after seeded 2d6 without duplicating hull',()=>{
+ const s=fixture('heavy_combat');s.taskForces[0].location=L('h-2-2');s.taskForces[1].location=L('h-2-2');
+ s.definition.facilities[1].systemId='west';s.definition.facilities[1].hexId='h-3-2';
+ s.units[0].enduranceAge=47;s.units[0].endurancePenalty=3;s.units[0].enduranceImmobile=false;
+ pulse(s);const x=s.logistics.losses[0];assert.equal(x.recoveryStatus,'unclaimed');assert.equal(s.units.length,1);
+ assert.deepEqual(campaignView(s,'p2').logistics.discoveredDerelicts,[{id:x.id,location:L('h-2-2')}]);
+ assert.throws(()=>cmd(s,{type:'claim-derelict',lossId:x.id,taskForceId:'b'},'p1'),RangeError);
+ cmd(s,{type:'claim-derelict',lossId:x.id,taskForceId:'b'},'p2');assert.equal(x.recoveryStatus,'towing');
+ assert.throws(()=>reduceMovement(s,{type:'orders',pulse:2,orders:[{taskForceId:'b',mission:'convoy',path:['h-3-2']}]},'p2',rules),RangeError);
+ pulse(s,{}, {path:['h-3-2']});assert.deepEqual(x.location,L('h-3-2'));
+ cmd(s,{type:'dock-derelict',lossId:x.id,facilityId:'east-yard'},'p2');
+ assert.ok(x.duration>=2&&x.duration<=12);assert.equal(s.rolls.length,2);
+ assert.throws(()=>cmd(s,{type:'release-derelict',lossId:x.id},'p2'),RangeError);
+ for(let i=0;i<x.duration;i++)pulse(s);
+ assert.equal(x.recoveryStatus,'ready');
+ cmd(s,{type:'release-derelict',lossId:x.id},'p2');assert.equal(s.units.length,2);assert.equal(s.units.find(u=>u.id==='u0').ownerId,'p2');assert.equal(s.units.find(u=>u.id==='u0').enduranceAge,0);
+ assert.throws(()=>cmd(s,{type:'release-derelict',lossId:x.id},'p2'),RangeError);assert.equal(x.recoveryStatus,'released');
+});
+test('designated repair and supply ship must remain co-located for a full pulse',()=>{
+ const s=fixture();s.definition.facilities[0].supply=false;s.taskForces[0].location=L('h-1-2');
+ s.definition.logistics.serviceHulls=[{catalogId:'capital',repairCapacity:1,supply:true}];
+ s.taskForces.push({id:'repairer',ownerId:'p1',mission:'combat',location:L('h-1-2')});
+ const u=copy(s.units[1]);u.id='service';u.ownerId='p1';u.taskForceId='repairer';s.units.push(u);
+ s.units[0].condition=condition('heavy_combat',{forward:10});s.units[0].enduranceAge=12;s.units[0].endurancePenalty=0;s.units[0].enduranceImmobile=false;
+ repair(s,{mode:'facility',section:'forward',serviceUnitId:'service'});pulse(s);assert.equal(s.units[0].enduranceAge,0);assert.equal(s.queues[0].progress,1);
+ pulse(s,{path:['h-2-2']});assert.equal(s.units[0].enduranceAge,1);assert.equal(s.queues[0].progress,1);
+});
