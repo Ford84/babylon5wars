@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newSetup,testProgressionCampaignDefinition,reduceSetup} from '../shared/campaign-setup.mjs';
+import {reduceMovement} from '../shared/campaign-movement.mjs';
+import {reduceEconomy} from '../shared/campaign-economy.mjs';
+import {prepareCampaignBattle,finishedBattleHandoff} from '../shared/campaign-battle.mjs';
+import {reduceAftermath} from '../shared/campaign-aftermath.mjs';
+import {captureCampaignCondition,restoreCampaignCondition} from '../shared/campaign-condition.mjs';
+import {campaignView,validateCampaign,copy,canonical,campaignRoll} from '../shared/campaign-state.mjs';
+import {campaignFighterPurchase,newCampaignFighter,validateIndependentFighterRoster,independentMovementCapability,independentBattleFlight,validateIndependentBattleFlights,independentAftermath,survivingIndependentOwners} from '../shared/campaign-fighters.mjs';
+const sentri='centauri-sentri-v3-2e-sf',gorith='narn-gorith-v2-2e-sf';
+const rules={fighterPurchase:campaignFighterPurchase,newFighter:newCampaignFighter,validateFighters:validateIndependentFighterRoster,movementCapability:independentMovementCapability,fighterAftermath:independentAftermath,validateCombined(){},detectionRank:()=>0,settleCraft:()=>[]};
+function setup({near=false,endurance=true,enabled=true}={}){
+ const scenario=testProgressionCampaignDefinition();scenario.independentFighters=enabled;scenario.endurance=endurance;scenario.economy.income.forEach(i=>i.ep=0);
+ scenario.economy.construction.push({class:'fighter',pulses:1,costPercent:100,limit:2});
+ scenario.sides[0].faction='Centauri';scenario.sides[1].faction='Narn Regime';
+ if(near)scenario.sides[1].deployment=[{systemId:'west',hexId:'h-2-2'}];
+ const s=newSetup({campaignId:'fighter-test',ownerId:'p1',opponentId:'p2',seed:42,scenario,creationFingerprint:'a'.repeat(64)});
+ reduceSetup(s,{type:'accept'},'p2',rules);return s;
+}
+function deploy(s){for(const [actor,catalogId,side] of [['p1',sentri,0],['p2',gorith,1]])reduceSetup(s,{type:'deploy',ships:[],fighters:[{catalogId,...s.definition.sides[side].deployment[0]}]},actor,rules);reduceSetup(s,{type:'start'},'p1',rules);return validateCampaign(s);}
+function pulse(s,paths={}){for(const actor of ['p1','p2']){const orders=s.taskForces.filter(f=>f.ownerId===actor).map(f=>({taskForceId:f.id,mission:'combat',path:paths[f.id]??[]}));reduceMovement(s,{type:'orders',pulse:s.pulse+1,orders},actor,rules);reduceMovement(s,{type:'lock-orders',pulse:s.pulse+1},actor,rules);}validateCampaign(s);}
+test('fighter-only deployment validates scenario, faction, points and dates',()=>{
+ const s=setup();assert.throws(()=>campaignFighterPurchase(s,'p1',{kind:'fighter',catalogId:gorith}),RangeError);
+ assert.throws(()=>campaignFighterPurchase(setup({enabled:false}),'p1',{kind:'fighter',catalogId:sentri}),RangeError);
+ const early=setup();early.definition.year=2000;assert.throws(()=>campaignFighterPurchase(early,'p1',{kind:'fighter',catalogId:sentri}),RangeError);
+ s.definition.sides[0].budget=1;assert.throws(()=>reduceSetup(s,{type:'deploy',ships:[],fighters:[{catalogId:sentri,...s.definition.sides[0].deployment[0]}]},'p1',rules),RangeError);
+ s.definition.sides[0].budget=1500;deploy(s);assert.equal(s.units.length,2);assert.ok(s.taskForces.every(f=>f.fighterOnly));assert.equal(campaignView(s,'p1').contacts.length,0);
+ assert.throws(()=>reduceMovement(s,{type:'orders',pulse:1,orders:[{taskForceId:s.taskForces[0].id,mission:'combat',path:[],jump:{routeId:'link',destinationHexId:'h-0-2'}}]},'p1',rules),RangeError);
+});
+test('fighter production is paid once; supply and two-pulse attrition apply',()=>{
+ const s=deploy(setup());const f=s.taskForces.find(x=>x.ownerId==='p1'),cost=campaignFighterPurchase(s,'p1',{kind:'fighter',catalogId:sentri}).combatPoints;
+ reduceEconomy(s,{type:'build',queueId:'flight',facilityId:'west-yard',purchase:{catalogId:sentri,kind:'fighter'},cp:0},'p1',rules);
+ assert.equal(s.resources.find(x=>x.id==='p1').ep,1000-cost);pulse(s);assert.equal(s.queues[0].status,'ready');
+ reduceEconomy(s,{type:'deploy-reinforcement',queueId:'build-alpha-flight'},'p1',rules);assert.equal(s.units.filter(u=>u.ownerId==='p1').length,2);
+ assert.throws(()=>reduceEconomy(s,{type:'deploy-reinforcement',queueId:'build-alpha-flight'},'p1',rules),RangeError);
+ pulse(s,{[f.id]:['h-1-2']});assert.equal(s.units.find(u=>u.taskForceId===f.id).enduranceAge,1);
+ pulse(s,{[f.id]:['h-2-2']});assert.ok(!s.units.some(u=>u.taskForceId===f.id));assert.equal(s.units.find(u=>u.id==='build-alpha-flight-fighter').enduranceAge,0);
+});
+test('independent encounter handoff retains active survivors without recreating a ship',()=>{
+ const s=deploy(setup({near:true,endurance:false})),a=s.taskForces[0],b=s.taskForces[1];pulse(s,{[a.id]:['h-1-2'],[b.id]:['h-1-2']});
+ const e=s.movement.encounters[0];e.status='battle-requested';let seq=0;
+ const engine={makeFighter:independentBattleFlight,newId:()=> 'tactical-'+(++seq),die:(n,s)=>campaignRoll(s,n),validateRows(rows,players,year,flights){assert.equal(rows.length,0);validateIndependentBattleFlights(flights,players,'standard');},create(rows,players,die,flights){return {status:'active',turn:1,phase:'initiative',ships:[],fighterFlights:flights,shuttles:[],journal:[],campaignIndependentFlights:true};}};
+ const {battle,link}=prepareCampaignBattle(s,e.id,'p1','fighter-battle',engine);
+ assert.equal(battle.ships.length,0);assert.equal(survivingIndependentOwners(battle).length,2);assert.ok(link.unitMap.every(m=>m.kind==='fighter'));
+ const winner=battle.fighterFlights.find(f=>f.owner_id==='p1'),loser=battle.fighterFlights.find(f=>f.owner_id==='p2');winner.fighters[0].damage=2;winner.fighters[1].destroyed=true;loser.status='escaped';
+ battle.status='finished';battle.winner='p1';battle.turn=4;
+ const handoff=finishedBattleHandoff(link,{revision:7,state_json:JSON.stringify(battle)},{id:link.gameId,revision:7,status:'finished'});
+ reduceAftermath(s,handoff,'p1',rules);validateCampaign(s);const u=s.units.find(u=>u.ownerId==='p1');assert.equal(u.condition.flight.fighters.length,5);assert.equal(u.condition.flight.fighters[0].damage,2);assert.equal(s.taskForces.find(f=>f.ownerId==='p2').retreat.duePulse,s.pulse+1);
+ const next=independentBattleFlight(u,'next',{q:0,r:0,facing:2,speed:0});assert.equal(next.fighters.length,5);assert.equal(next.fighters[0].damage,2);
+ const before=canonical(s);reduceAftermath(s,handoff,'p1',rules);assert.equal(canonical(s),before);
+});
+test('specialist carryover resets local clocks without restoring charge, ratings or pilot wounds',()=>{
+ const u={catalogId:'specialist',dataRevision:1},old={id:'old',owner_id:'p1',private_state:{trial:{libraryId:u.catalogId,shipDataRevision:1,condition:{damage:{tracks:{cap:{marked:2}},specialist:{pilot:{wounds:2,damageByTurn:{4:6,5:3}},diffusers:{systems:[{lastDischargeTurn:5,rating:2}],indeterminateAspects:{old:'front'}}}},effects:{}},vorlonPower:{turn:5,recharged:true,payments:{spent:4},capacitors:{cap:{charge:3,intact:8,penalty:1}}}}}};
+ const p=captureCampaignCondition({status:'finished',turn:5,ships:[old],fighterFlights:[],shuttles:[]},old);
+ const fresh={id:'new',owner_id:'p1',q:0,r:0,facing:2,speed:0,private_state:{trial:{condition:{damage:{tracks:{cap:{marked:0}}},effects:{}}}}};
+ const t=restoreCampaignCondition({fighterFlights:[],shuttles:[]},fresh,p,u);
+ assert.equal(t.vorlonPower.turn,0);assert.deepEqual(t.vorlonPower.payments,{});assert.equal(t.vorlonPower.capacitors.cap.charge,3);assert.equal(t.vorlonPower.capacitors.cap.penalty,1);assert.equal(t.condition.damage.tracks.cap.marked,2);
+ assert.equal(t.condition.damage.specialist.pilot.wounds,2);assert.deepEqual(t.condition.damage.specialist.pilot.damageByTurn,{'-1':6,'0':3});assert.equal(t.condition.damage.specialist.diffusers.systems[0].lastDischargeTurn,0);assert.deepEqual(t.condition.damage.specialist.diffusers.indeterminateAspects,{});
+});
