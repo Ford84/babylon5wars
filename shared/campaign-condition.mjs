@@ -2,16 +2,17 @@ import {check,record,copy,integer} from './campaign-state.mjs';
 
 // Portable server-owned condition contract. Never accept this from a client.
 // Tactical geometry, target orders and phase locks are not strategic damage.
-const inventoryKeys=['ammunitionReserve','ammunitionReserves','yMissileReserve','marineReserve','replacementPilots','ballisticLaunchers','disabledOfficers','killedOfficers','cargo','vorlonPower','capturedWeaponsLocked','marineCapture','originalOwnerId','osatControlLost'];
+const inventoryKeys=['ammunitionReserve','ammunitionReserves','yMissileReserve','marineReserve','replacementPilots','ballisticLaunchers','disabledOfficers','killedOfficers','cargo','vorlonPower','capturedWeaponsLocked','marineCapture','originalOwnerId','osatControlLost','osatStabiliseThrough','vorlonAutonomous'];
 const advancedKeys=['shields','jammers','adaptiveArmour','graviticGenerators'];
 const trial=u=>u.private_state.trial;
 const select=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(o??{},k)).map(k=>[k,copy(o[k])]));
 // Translate local battle clocks, preserving future delays and past history;
 // the campaign does not equate a strategic pulse with one tactical turn.
-const turnKeys=new Set(['turn','lastCriticalTurn','lastRepairTurn','repairLandedTurn','completedTurn','majorInitiativeTurn','disabledTurn','recoveredTurn','launchedTurn','lastWeaponTurn','lastDamagedTurn','hangarInterruptedTurn','transferTurn','cargoTransferTurn','ammoLaunchTurn','lastHitTurn','hangarActionTurn','readyTurn','committedTurn','extraRechargeTurn','cooldownTurn','stabiliseThrough','osatStabiliseThrough']);
+const turnKeys=new Set(['turn','lastCriticalTurn','lastRepairTurn','repairLandedTurn','completedTurn','majorInitiativeTurn','disabledTurn','recoveredTurn','launchedTurn','lastWeaponTurn','lastDamagedTurn','hangarInterruptedTurn','transferTurn','cargoTransferTurn','ammoLaunchTurn','lastHitTurn','hangarActionTurn','readyTurn','committedTurn','extraRechargeTurn','cooldownTurn','stabiliseThrough','osatStabiliseThrough','lastDischargeTurn','dischargedTurn','lastHitTurn','lastFiredTurn','lastActivatedTurn']);
 function rebase(value,sourceTurn,key=''){
  if(Array.isArray(value))return value.map(v=>rebase(v,sourceTurn));
  if(record(value)){
+  if(key==='damageByTurn')return Object.fromEntries(Object.entries(value).filter(([k])=>Number.isInteger(Number(k))).map(([k,v])=>[String(Number(k)-sourceTurn),v]));
   if(key==='weaponHistory')return Object.fromEntries(Object.entries(value).map(([id,n])=>[id,Number.isInteger(n)?n-sourceTurn:n]));
   return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,rebase(v,sourceTurn,k)]));
  }
@@ -44,6 +45,28 @@ export function validateCarryover(p,u){
  check(p.fighterFlights.every(f=>typeof f.flightType==='string'&&Array.isArray(f.fighters)&&new Set(f.fighters.map(x=>x.slot)).size===f.fighters.length),'Invalid saved fighter flight');
  return p;
 }
+// New encounter clock: do not replay paid power, attack aspect choices or
+// damage already observed. Keep physical damage, charge, critical penalties,
+// repair expenditure and permanent pilot wounds. A strategic pulse is not a
+// tactical turn, so this does not grant free capacitor recharge or healing.
+export function resetCampaignSpecialistClocks(t){
+ if(t.vorlonPower){
+  t.vorlonPower={...t.vorlonPower,turn:0,shutdown:false,recharged:false,payments:{}};
+  delete t.vorlonPower.petalsOpen;
+ }
+ const d=t.condition.damage;
+ if(d.specialist?.diffusers){
+  d.specialist.diffusers.indeterminateAspects={};
+  for(const sys of d.specialist.diffusers.systems)sys.lastDischargeTurn=0;
+ }
+ // Phase and rescue orders reference the old battlefield, not permanent
+ // physical damage. A completed withdrawal re-enters from normal space.
+ delete d.shadowPhase;delete d.shadowRescue;delete d.shadowTelepathy;
+ if(d.specialist)delete d.specialist.phasing;
+ delete d.criticalCandidates;
+ delete t.condition.vorlonRepairModifiers;
+ return t;
+}
 export function restoreCampaignCondition(battle,ship,p,u){
  validateCarryover(p,u);
  const t=trial(ship),from=p.sourceTurn;
@@ -69,5 +92,5 @@ export function restoreCampaignCondition(battle,ship,p,u){
  }
  // Operations always uses the explicit surviving craft lists, never purchases.
  t.fighterComplement=battle.fighterFlights.filter(c=>c.carrierId===ship.id).map(f=>copy(f));
- return t;
+ return resetCampaignSpecialistClocks(t);
 }
