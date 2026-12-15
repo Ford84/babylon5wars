@@ -1,4 +1,29 @@
 import React,{useState} from 'react';
+import * as THREE from 'three';
+import {createHyperspaceBackground} from '../../src/hyperspace-background.js';
+// Actual pixel readback: the background is animated, opaque, and cannot tint foreground geometry.
+window.checkHyperspaceBackground=()=>{
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:false});
+ const target=new THREE.WebGLRenderTarget(64,64),scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,20);
+ camera.position.z=3;camera.updateMatrixWorld();
+ const sky=createHyperspaceBackground(THREE,{resolution:64});
+ const geometry=new THREE.PlaneGeometry(.6,.6),material=new THREE.MeshBasicMaterial({color:0x00ff00});
+ const foreground=new THREE.Mesh(geometry,material);
+ const read=()=>{const pixels=new Uint8Array(64*64*4);renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.readRenderTargetPixels(target,0,0,64,64,pixels);return pixels;};
+ const centre=p=>Array.from(p.slice((32*64+32)*4,(32*64+32)*4+4));
+ try{
+  scene.add(foreground);const baseline=centre(read());scene.add(sky.mesh);
+  sky.refresh(renderer,camera);const first=read();
+  for(let i=0;i<16;i++)sky.advance(.25);
+  sky.refresh(renderer,camera);const next=read();
+  const corners=[0,63,63*64,64*64-1].map(i=>Array.from(first.slice(i*4,i*4+4)));
+  let changed=0;for(let i=0;i<first.length;i+=4)if(first[i]!==next[i])changed++;
+  camera.position.set(3,0,0);camera.lookAt(0,0,0);camera.updateMatrixWorld();sky.refresh(renderer,camera);scene.remove(foreground);const rotated=read();
+  let orbitChanged=0;for(let i=0;i<first.length;i+=4)if(first[i]!==rotated[i])orbitChanged++;
+  return {baseline,foreground:centre(first),corners,changed,orbitChanged,error:renderer.getContext().getError()};
+ }finally{sky.dispose();geometry.dispose();material.dispose();target.dispose();renderer.dispose();}
+};
+
 import {checkEarthPass,checkTwoPlanetPass,compareEarthCalibration,compareEarthAtmosphere8k,checkBattlefieldEarthLight,checkBoardUnderlay} from './animated-planets-earth.js';
 window.checkBoardUnderlay=checkBoardUnderlay;window.checkEarthPass=checkEarthPass;window.checkTwoPlanetPass=checkTwoPlanetPass;window.compareEarthCalibration=compareEarthCalibration;window.compareEarthAtmosphere8k=compareEarthAtmosphere8k;window.checkBattlefieldEarthLight=checkBattlefieldEarthLight;
 import {createRoot} from 'react-dom/client';
