@@ -18,6 +18,22 @@ function place(u,p){
  if(trial(u)?.movement?.state)Object.assign(trial(u).movement.state,p);
 }
 function leave(u){if(trial(u))u.withdrawn=true;else u.status='escaped';}
+function applyWaveform(s,u,field,heading,die){
+ if(!active(s,u))return;
+ resolveWaveformContact(s,u,field,heading,scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Hyperspace Waveform'}));
+ if(!active(s,u)){
+  const m=trial(u)?.movement?.state??u.movement;if(m)m.remaining=0;
+  if(s.operations){s.unitLocks??={};s.unitLocks[u.id]=true;}
+ }
+}
+// Moving waveforms contact stationary units rather than creating unit
+// movement. Use the same damage work item and survival gate, without
+// incorrectly re-triggering a singularity merely because a wave moved.
+export function resolveMovingWaveformContacts(s,units,field,heading,die){
+ drainEnvironmentalEffects(units.map(unit=>({unit,field,heading})),effect=>{
+  applyWaveform(s,effect.unit,effect.field,effect.heading,die);
+ });
+}
 export function drainEnvironmentalEffects(initial,resolve,{limit=100000}={}){
  const stack=[...initial].reverse();let count=0;
  while(stack.length){
@@ -62,8 +78,7 @@ export function resolveHyperspaceEntry(s,unit,from,die){
    return hits;
   }
   if(effect.kind==='waveform'){
-   resolveWaveformContact(s,u,effect.field,effect.heading,scopedDice(die,{actorId:u.owner_id,unitId:u.id,label:'Hyperspace Waveform'}));
-   if(!active(s,u)){const m=trial(u)?.movement?.state??u.movement;if(m)m.remaining=0;}
+   applyWaveform(s,u,effect.field,effect.heading,die);
    return;
   }
   if(effect.kind==='singularity'){
