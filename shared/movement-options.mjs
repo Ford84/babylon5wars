@@ -2,8 +2,7 @@ import {isShadowOutpost} from './shadow-outpost.mjs';
 import {isDeceleration,speedThrustCost} from './movement-rules.mjs';
 import {hasBioDrives} from './shadow-stage1.mjs';
 import {bioManoeuvreAllocations,BIO_DIRECTIONS} from './bio-movement-options.mjs';
-import {whirlpoolManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
-import {rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
+import {combinedHyperspaceManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {largeAllocationSpace,representativeThrusterAllocations} from './thruster-allocation-preview.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
@@ -41,7 +40,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
  const templates=[];let previews=0;
  const add=(name,action,cost,groups)=>{
   if(firstLegalOnly&&templates.length)return;
-  try{cost=whirlpoolManoeuvreCost(t,state,action,rapidsManoeuvreCost(t,state,hull,action,cost));}catch(e){diagnostics?.push({name,reason:e.message});return;}
+  try{cost=combinedHyperspaceManoeuvreCost(t,state,hull,action,cost);}catch(e){diagnostics?.push({name,reason:e.message});return;}
   if(tacticalSearch&&(!['advance','turn','slide','pivot-start','pivot-halt','agile-pivot','agile-roll','roll-halt','extended-start','extended-complete','extended-cancel'].includes(action.type)||previews>=previewBudget))return;
   if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0)){diagnostics?.push({name,reason:'Manoeuvre cost exceeds total engine thrust'});return;}
   // Lazy allocation enumeration preserves the human UI's original ordering.
