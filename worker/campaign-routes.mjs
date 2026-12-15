@@ -34,7 +34,18 @@ export async function campaignRoute({req,env,db,path,user},rules){
   }
   if(match[2]&&req.method==='POST'){
    const b=await readBody(req);if(!exact(b,['commandId','expectedRevision','command'])||!record(b.command))return fail('Invalid setup command');
-   return json(await applyCampaignCommand(db,{campaignId,actorId:user.id,expectedRevision:b.expectedRevision,commandId:b.commandId,command:b.command},(s,c,a)=>match[2]==='/movement'?reduceMovement(s,c,a,rules):reduceSetup(s,c,a,rules)));
+   const applied=await applyCampaignCommand(db,{campaignId,actorId:user.id,expectedRevision:b.expectedRevision,commandId:b.commandId,command:b.command},(s,c,a)=>match[2]==='/movement'?reduceMovement(s,c,a,rules):reduceSetup(s,c,a,rules));
+   if(match[2]==='/movement'&&b.command.type==='encounter-decision'&&b.command.choice==='fight'){
+    // A committed decision remains durable even if the tactical engine
+    // cannot launch yet. Explicit /battle retry is idempotent.
+    try{
+     const {launchCampaignBattle}=await import('./campaign-battle-persistence.mjs');
+     const {campaignBattleEngine}=await import('./campaign-battle-engine.mjs');
+     const launched=await launchCampaignBattle(db,{campaignId,actorId:user.id,encounterId:b.command.encounterId,expectedRevision:applied.view.revision},campaignBattleEngine);
+     return json({...applied,view:launched.view,battleId:launched.gameId});
+    }catch(e){return json({...applied,battleLaunchPending:true,battleLaunchReason:e instanceof CampaignError&&e.code==='stale-revision'?'Campaign changed; retry battle launch':'Battle launch requires further validation or an unsupported campaign capability'});}
+   }
+   return json(applied);
   }
   return fail('Campaign route not found',404);
  }catch(e){if(e instanceof CampaignError)return fail(e.code,e.code==='not-found'?404:e.code==='forbidden'?403:e.code==='unknown-participant'?400:409);if(e instanceof RangeError||e instanceof SyntaxError||e.message==='Request too large')return fail(e.message,400);throw e;}
