@@ -1,3 +1,4 @@
+import {reduceAftermath} from '../shared/campaign-aftermath.mjs';
 import {CampaignError,readCampaign} from './campaign-persistence.mjs';
 import {check,encodedState,copy,integer,campaignView} from '../shared/campaign-state.mjs';
 import {encounterPlan,prepareCampaignBattle,finishedBattleHandoff} from '../shared/campaign-battle.mjs';
@@ -51,5 +52,33 @@ export async function campaignBattleStatus(db,campaignId,actorId,encounterId){
  const game=await db.prepare('SELECT id,status,revision FROM games WHERE id=?').bind(link.gameId).first();
  if(!game)throw new CampaignError('not-found');
  // Never send raw tactical snapshots or opponent mappings to a client.
- return {gameId:link.gameId,encounterId,status:game.status,revision:game.revision,awaitingAftermath:game.status==='finished'};
+ return {gameId:link.gameId,encounterId,status:game.status,revision:game.revision,awaitingAftermath:game.status==='finished'&&link.status==='active',aftermathApplied:link.status==='resolved'};
+}
+
+
+// Read the immutable finished tactical revision, then CAS the campaign.
+// A concurrent retry cannot apply the same casualties or recovery twice.
+export async function applyCampaignAftermath(db,{campaignId,actorId,encounterId,expectedRevision},rules){
+ check(integer(expectedRevision),'Invalid expected revision');
+ const current=await readCampaign(db,campaignId,actorId);
+ const link=current.battleLinks.find(b=>b.encounterId===encounterId&&b.unitMap.some(m=>m.ownerId===actorId));
+ if(!link)throw new CampaignError('not-found');
+ if(link.status==='resolved')return result(current,actorId,link,true);
+ if(current.revision!==expectedRevision)throw new CampaignError('stale-revision');
+ const handoff=await readCampaignBattleHandoff(db,campaignId,actorId,encounterId);
+ const next=copy(current);reduceAftermath(next,handoff,actorId,rules);next.revision=current.revision+1;
+ // Both the campaign and finished tactical revision must still match.
+ const write=await db.prepare("UPDATE tactical_campaigns SET revision=?,state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND EXISTS (SELECT 1 FROM games g JOIN battle_states b ON b.game_id=g.id WHERE g.id=? AND g.status='finished' AND g.revision=? AND b.revision=g.revision)").bind(next.revision,encodedState(next),campaignId,current.revision,link.gameId,handoff.battleRevision).run();
+ if(write.meta?.changes!==1){
+  const latest=await readCampaign(db,campaignId,actorId),prior=latest.battleLinks.find(b=>b.encounterId===encounterId&&b.unitMap.some(m=>m.ownerId===actorId));
+  if(prior?.status==='resolved')return result(latest,actorId,prior,true);
+  throw new CampaignError('stale-revision');
+ }
+ return result(next,actorId,next.battleLinks.find(b=>b.id===link.id),false);
+}
+export async function settleFinishedCampaignBattle(db,gameId,actorId,rules){
+ const row=await db.prepare('SELECT campaign_id,encounter_id FROM campaign_battle_links WHERE game_id=?').bind(gameId).first();
+ if(!row)return null;
+ const s=await readCampaign(db,row.campaign_id,actorId);
+ return applyCampaignAftermath(db,{campaignId:s.id,actorId,encounterId:row.encounter_id,expectedRevision:s.revision},rules);
 }
