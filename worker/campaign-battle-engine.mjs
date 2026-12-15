@@ -1,6 +1,6 @@
 import {independentBattleFlight,validateIndependentBattleFlights} from '../shared/campaign-fighters.mjs';
 import {check,campaignRoll} from '../shared/campaign-state.mjs';
-import {campaignFleetRules} from '../shared/campaign-fleet.mjs';
+import {campaignFleetRules,campaignHullSupported} from '../shared/campaign-fleet.mjs';
 import {validateFleet,validateFleetPurchaseGroups} from '../shared/fleet-setup.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {createBattle,SCENARIO_RULES} from '../shared/automated-battle.mjs';
@@ -21,17 +21,18 @@ import {fleetEntryFromStoredShip} from './battle-persistence.mjs';
 const lookup=campaignFleetRules.lookup;
 export const campaignBattleEngine={
  lookup,makeFighter:independentBattleFlight,newId:()=>crypto.randomUUID(),die:(sides,s)=>campaignRoll(s,sides),
- validateReadiness(entries){
+ validateReadiness(entries,definition={}){
   for(const e of entries){
    if(e.unit.kind==='fighter'){check(e.readiness==='ready','Independent flight surprise/cruise adapter not supported');continue;}
    const h=lookup(e.unit.catalogId);check(h,'Campaign hull unavailable');
+   check(campaignHullSupported(h,definition.specialistReady===true&&definition.missions===false),'Specialist campaign hull unavailable for this scenario');
    const special=e.readiness!=='ready'||e.jumpCold||e.ambushAdvantage;
    // Specialist reactor, organic and sectional power require separate review.
    // A normal fully ready battle remains supported by the existing engine.
    if(special)check(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!h.scenarioOnly,'Specialist campaign readiness requires reviewed adapter');
    if(e.unit.condition.version===1){
     const p=validateCarryover(e.unit.condition,e.unit);
-    check(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!h.scenarioOnly,'Specialist persistent condition requires reviewed adapter');
+    check(campaignHullSupported(h,definition.specialistReady===true&&definition.missions===false),'Specialist persistent condition requires reviewed adapter');
     const systems=h.scs.systems;
     check(Object.keys(p.condition.damage.tracks).length===systems.length&&systems.every(sys=>Number.isSafeInteger(p.condition.damage.tracks[sys.id]?.marked)&&p.condition.damage.tracks[sys.id].marked>=0&&p.condition.damage.tracks[sys.id].marked<=systemDamageCapacity(h,sys)),'Saved damage exceeds pinned hull tracks');
    }
