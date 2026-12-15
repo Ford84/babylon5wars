@@ -98,7 +98,7 @@ export function massDriverTotalDerelict(target,hull){
  return engines.length>0&&thrusters.length>0&&[...engines,...thrusters].every(s=>s.verified===true&&integer(s.boxes,1)&&integer(damage.tracks[s.id]?.marked)&&damage.tracks[s.id].marked===s.boxes);
 }
 // Kitchen Sink 12.5.7 / Compendium Nebulae. Other terrain remains research-gated.
-export const massDriverResearchTerrain=terrain=>['clear-space','nebula'].includes(terrain);
+export const massDriverResearchTerrain=(terrain,terrainHazards=[])=>['clear-space','nebula'].includes(terrain)&&Array.isArray(terrainHazards)&&!terrainHazards.some(h=>h.type==='dark-matter-cloud');
 export function massDriverResearchTarget(shooter,target,hull,isBase=false){
  const e=massDriverEligibility(shooter,{...target,class:hull?.class,isBase,totalDerelict:massDriverTotalDerelict(target,hull)});if(!e.allowed)return e;
  if(!hull||['fighter-flight','shuttle','combat-flyer','planet'].includes(target.kind))return {allowed:false,reason:'Mass Driver requires a reviewed ship or base'};

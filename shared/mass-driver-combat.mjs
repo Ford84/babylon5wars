@@ -11,14 +11,14 @@ import {conventionalInterception} from './interception-policy.mjs';
 const profile=u=>hullProfile(u.private_state?.trial?.libraryId??u.public_state?.libraryId??u.libraryId);
 const structureFor=(h,section)=>hullSystems(h.id).find(s=>s.kind==='structure'&&s.section===section);
 // A future mounted weapon must prove its bearing and ordinary LOS before fire.
-export function massDriverFireAdmission({shooter,target,mount,blockingHexes=[],units=[],verifiedTerrain=false,terrain='clear-space'}){
+export function massDriverFireAdmission({shooter,target,mount,blockingHexes=[],units=[],verifiedTerrain=false,terrain='clear-space',terrainHazards=[]}){
  const hull=profile(target),eligible=massDriverResearchTarget(shooter,target,hull,isStarbase(hull));
  if(!eligible.allowed)return eligible;
  const source=profile(shooter),installed=source?.weaponMounts?.find(m=>m.id===mount?.id&&m.weaponId==='mass-driver');
  if(!massDriverResearchMount(source,installed))return {allowed:false,reason:'No reviewed research Mass Driver mount'};
  const arc=physicalMountArc({shooter,target,arc:installed.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null});if(!arc.allowed)return arc;
  if(!verifiedTerrain)return {allowed:false,reason:'Terrain and line of sight not verified'};
- if(!massDriverResearchTerrain(terrain))return {allowed:false,reason:'Mass Driver research requires clear space or a nebula'};
+ if(!massDriverResearchTerrain(terrain,terrainHazards))return {allowed:false,reason:'Mass Driver research requires clear space or a nebula without dark matter'};
  const los=lineOfSight({shooter,target,blockingHexes,units});return los.clear?{allowed:true}:{allowed:false,reason:los.reason};
 }
 export const massDriverInterception=contributions=>conventionalInterception(contributions,{noDegradation:true});

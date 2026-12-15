@@ -77,7 +77,7 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
    return {...shot,aimHex:{q:aimHex.q,r:aimHex.r},darkMatterBlind:true};
   })};
   const validationShips=ships.flatMap(unit=>{if(unit.owner_id===playerId||!inDarkMatter(s,unit))return [unit];const contact=darkMatterContact(s,playerId,unit.id);return contact?[{...unit,q:contact.q,r:contact.r}]:[];});
-  const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn,blockingHexes:terrainBlockingHexes(s.scenario),terrain:s.scenario?.terrainType??'clear-space'});
+  const fire=prepared?.fire??validateFireDeclaration({ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,playerId,ships:validationShips,fire:fireInput,turn:s.turn,blockingHexes:terrainBlockingHexes(s.scenario),terrain:s.scenario?.terrainType??'clear-space',terrainHazards:s.scenario?.terrainHazards??[]});
  const mineShots=validateMineShots(s,ship,command.fire?.mineShots??[],fire.shots,ships);
  if(mineShots.length)fire.mineShots=mineShots;
  const vortexOrders=validateVortexOrders(s,ship,command.fire?.vortexOrders??[],[...fire.shots,...mineShots]);if(vortexOrders.length)fire.vortexOrders=vortexOrders;

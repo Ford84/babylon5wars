@@ -172,7 +172,7 @@ export function verifyBaseCalledShot({shooter,target,weapon,mode,calledShot,same
  if(!isStarbase(h))return result;
  return baseCalledShot(h,facingDirections(shooter,target,{sameHexPrevious}).relative,result.section,result.systemId);
 }
-export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,firstOneRules={},otherModifiers=[],verifiedTerrain=true,terrain='clear-space',rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
+export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexes=[],units=[],sameHexPrevious=null,defenderDirection=null,attackerOffensiveEW=0,targetDefensiveEW=0,firstOneRules={},otherModifiers=[],verifiedTerrain=true,terrain='clear-space',terrainHazards=[],rangePenaltyAdjustment=0,elintOffensive=0,elintDefensive=0,disruptedEW=0,mode=null,calledShot=null,selectedShieldId=null,committedShot=null,turn=shooter?.private_state?.trial?.ewAllocation?.turn??target?.private_state?.trial?.powerAllocation?.turn??1}){
  if(!shooter||!target||shooter.id===target.id)throw new RangeError('Distinct ships required');
  const shooterHull=hullProfile(shooter.libraryId),targetHull=hullProfile(target.libraryId),fighter=target.kind==='fighter-flight'?fighterOperationalStats(target):null;
  if(!shooterHull||shooter.hullClass!==shooterHull.class)throw new RangeError('Shooter SCS weapon profile is not verified');
@@ -220,7 +220,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
   if(!massDriverResearchMount(shooterHull,mount))blockers.push('Mass Driver mount remains research-only or has an unverified arc');
   if(!eligibility.allowed)blockers.push(eligibility.reason);
   if(calledShot!=null)blockers.push('Mass Driver cannot make called shots');
-  if(!massDriverResearchTerrain(terrain))blockers.push('Mass Driver research requires clear space or a nebula');
+  if(!massDriverResearchTerrain(terrain,terrainHazards))blockers.push('Mass Driver research requires clear space or a nebula without dark matter');
  }
  if(phaseRestrictions(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn,weapon.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');
