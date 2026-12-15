@@ -1,3 +1,4 @@
+import {advanceCampaignReadiness} from './campaign-readiness.mjs';
 import {settleDewShipTier} from './battle-dew-ship-combat.mjs';
 import {closeDewActivationResearchTurn} from './battle-dew-mines.mjs';
 import {resetMineDetectionSpend} from './battle-minefield.mjs';
@@ -293,6 +294,7 @@ function completeTurn(s,die=rollDie){
  next(s,'power');
  sampleEnergyCloud(s);
  beginBattleUnreliableTurn(s,die);
+ if(s.scenario?.id==='campaign-encounter')advanceCampaignReadiness(s,die);
  if(s.dimensionalBoard===true)s.dimensionalTurnReady=true;
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}
