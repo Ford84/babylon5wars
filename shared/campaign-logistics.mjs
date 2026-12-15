@@ -152,16 +152,17 @@ export function ageLogisticsPulse(s,rules,prior,orders){
  for(const {u,p,f,age,e} of ages){u.enduranceAge=age;u.endurancePenalty=e.penalty;u.enduranceImmobile=e.immobile;
   if(e.destroyed||e.penalty>0&&p.freeThrust>0&&p.freeThrust<=e.penalty){
    const destroyed=e.destroyed||u.enduranceLossPolicy==='self-destruct';
-   s.logistics.losses.push({id:'loss-'+s.pulse+'-'+u.id,unitId:u.id,ownerId:u.ownerId,pulse:s.pulse,location:copy(f.location),disposition:destroyed?'destroyed':'derelict',...(destroyed?{catalogId:u.catalogId}:{unit:copy(u),recoveryStatus:'unclaimed'})});
+   s.logistics.losses.push({id:'loss-'+s.pulse+'-'+s.logistics.losses.length,unitId:u.id,ownerId:u.ownerId,pulse:s.pulse,location:copy(f.location),disposition:destroyed?'destroyed':'derelict',...(destroyed?{catalogId:u.catalogId}:{unit:copy(u),recoveryStatus:'unclaimed'})});
    removed.add(u.id);event(s,u.ownerId,'Endurance loss: '+u.id+' ('+(destroyed?'destroyed':'derelict')+')');
   }
  }
+ const towPositions=new Map(s.taskForces.map(f=>[f.id,copy(f.location)]));
  s.units=s.units.filter(u=>!removed.has(u.id));
  s.taskForces=s.taskForces.filter(f=>s.units.some(u=>u.taskForceId===f.id));
  for(const q of s.queues.filter(active))if(removed.has(q.unitId)||removed.has(q.serviceUnitId))q.status='cancelled';
  for(const x of s.logistics.losses.filter(x=>x.recoveryStatus==='towing')){
   const f=s.taskForces.find(f=>f.id===x.towFleetId&&f.ownerId===x.custodianId);
-  if(f&&f.location.kind==='system')x.location=copy(f.location);
+  const position=towPositions.get(x.towFleetId);if(position?.kind==='system')x.location=position;
   if(!f||hostile(s,x.custodianId,x.location)){if(f)delete f.towLossId;x.recoveryStatus='unclaimed';delete x.towFleetId;delete x.custodianId;}
  }
  s.logistics.agedPulse=s.pulse;
