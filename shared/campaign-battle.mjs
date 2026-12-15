@@ -9,10 +9,10 @@ const sorted=xs=>[...xs].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
 export function encounterPlan(s,encounterId,actorId){
  validateCampaign(s);
  check(s.setup?.consent?.some(c=>c.id===actorId&&c.accepted),'Encounter not found');
+ const existing=s.battleLinks.find(b=>b.encounterId===encounterId&&b.unitMap.some(m=>m.ownerId===actorId));
+ if(existing)return {existing};
  const e=s.movement?.encounters.find(e=>e.id===encounterId&&e.decisions.some(d=>d.ownerId===actorId));
  check(e,'Encounter not found');
- const existing=s.battleLinks.find(b=>b.encounterId===e.id);
- if(existing)return {existing};
  check(s.status==='awaiting-battle'&&e.status==='battle-requested','Encounter has not requested combat');
  const fleets=sorted(s.taskForces.filter(f=>e.taskForceIds.includes(f.id)));
  check(fleets.length===e.taskForceIds.length&&fleets.every(f=>sameHex(f.location,e.location)),'Encounter fleets no longer occupy the same hex');
