@@ -54,7 +54,7 @@ function plan(s,u,c,rules){
  const tracks=d.damage.tracks,criticalRecords=d.repairCriticals??[];
  const targets=[];let criticalIds=[],duration=0,cost=0;
  if(c.mode==='self'){
-  const sys=p.systems.find(x=>x.id===c.systemId);check(sys&&sys.kind!=='structure','Cannot self-repair structure');
+  const sys=p.systems.find(x=>x.id===c.systemId);check(sys&&sys.kind!=='structure','Cannot self-repair structure');check(sys.repairAllowed!==false,'Specialist system cannot be repaired');
   const marked=tracks[sys.id]?.marked;check(integer(marked)&&marked<sys.boxes,'Cannot self-repair destroyed system');
   if(marked)targets.push({id:sys.id,marked});
   const hits=criticalRecords.filter(x=>x.systemId===sys.id&&x.completedTurn===undefined);
@@ -64,12 +64,12 @@ function plan(s,u,c,rules){
   check(c.mode==='facility'&&id(c.section),'Invalid repair mode');
   const sys=p.systems.filter(x=>x.section===c.section),structure=sys.filter(x=>x.kind==='structure');
   check(structure.length===1,'Section repair requires one reviewed structure block');
-  const block=structure[0];const marked=tracks[block.id]?.marked;check(integer(marked),'Missing structure track');
+  const block=structure[0];check(block.repairAllowed!==false,'Specialist structure cannot be repaired');const marked=tracks[block.id]?.marked;check(integer(marked),'Missing structure track');
   check(primary(c.section)||p.systems.filter(x=>x.section==='primary'&&x.kind==='structure').every(x=>tracks[x.id]?.marked===0),'Repair primary structure before external structure');
   const destroyed=marked>=block.boxes||d.damage.destroyedSections?.includes(c.section);
   const provider=service(s,u,c.facilityId,c.serviceUnitId,rules);check(provider&&provider.capacity>0,'Repair provider unavailable');
   if(marked)targets.push({id:block.id,marked});
-  for(const x of sys.filter(x=>x.kind!=='structure'&&tracks[x.id]?.marked>=x.boxes))targets.push({id:x.id,marked:tracks[x.id].marked});
+  for(const x of sys.filter(x=>x.kind!=='structure'&&tracks[x.id]?.marked>=x.boxes)){check(x.repairAllowed!==false,'Section contains an irreparable specialist system');targets.push({id:x.id,marked:tracks[x.id].marked});}
   check(targets.length>0,'Section has no repairable damage');
   if(destroyed){
    check(provider.shipyard,'Destroyed section requires shipyard');const k=enduranceClass(p.shipClass),pct=k==='heavy_combat'?25:k==='capital'?15:0;
@@ -186,6 +186,7 @@ export function settleLogisticsPulse(s,rules){
    for(const t of q.targets)d.damage.tracks[t.id].marked=0;
    if(q.replaceSection)d.damage.destroyedSections=(d.damage.destroyedSections??[]).filter(x=>x!==q.section);
    if(q.criticalIds.length)rules.repairCriticals(u,q.criticalIds);
+   rules.reconcileRepair?.(u);
    q.status='completed';q.completedPulse=s.pulse;event(s,q.ownerId,'Repair complete: '+u.id);
   }
  }
