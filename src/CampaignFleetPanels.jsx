@@ -65,7 +65,7 @@ export function FleetPanel({view,catalog}){
  {byId(catalog,u.catalogId)&&<button className="secondary" onClick={()=>setSheet(u.id)}>View Ship Control Sheet</button>}</div>;})}
  </div>)}
  {!view.units.length&&<p>No Operational Ships.</p>}
- {ship&&<ShipSystems ship={ship} preview={true} turn={p?.sourceTurn??1} onClose={()=>setSheet('')}/>}
+ {ship&&<ShipSystems ship={ship} preview={true} turn={p?.sourceTurn??1} shuttles={(p?.shuttles??[]).map(x=>({...x,carrierId:u.id}))} fighterFlights={(p?.fighterFlights??[]).map(x=>({...x,carrierId:u.id}))} onClose={()=>setSheet('')}/>}
  </section>;
 }
 export function ServicesPanel({view,user,catalog,send,busy,enabled}){
