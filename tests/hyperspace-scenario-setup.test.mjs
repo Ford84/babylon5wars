@@ -62,10 +62,9 @@ test('map setup selects the dedicated graphical hyperspace editor before normal-
 
 import {drainEnvironmentalEffects,resolveHyperspaceEntry} from '../shared/hyperspace-effect-stack.mjs';
 import {resolveWhirlpoolDrift,combinedHyperspaceManoeuvreCost,whirlpoolManoeuvreCost} from '../shared/battle-hyperspace-whirlpool.mjs';
-import {moveBattleWaveforms} from '../shared/battle-hyperspace-waveforms.mjs';
 import {movementOptions} from '../shared/movement-options.mjs';
 import {whirlpoolStep} from '../shared/hyperspace-hazards.mjs';
-import {advanceHex} from '../shared/movement-rules.mjs';
+import {executeWithDice} from '../shared/battle-dice.mjs';
 const combined=(descriptors=[w,wave,r],operations=false)=>createBattle(rows(),players,'standard',{operations,mapEnvironment:'hyperspace',scenario:{...validateScenarioHazards(descriptors,config).scenario,terrainType:'hyperspace'}});
 const trial=u=>u.private_state.trial;
 const hex=u=>({q:u.q,r:u.r});
@@ -124,4 +123,33 @@ test('combined ship manoeuvre cost uses the same order for preview and commit',(
  assert.equal(Object.values(option.action.thrusters).reduce((n,v)=>n+v,0),expected);
  s=executeBattle(s,'p1',{type:'move',shipId:a.id,action:option.action},()=>1);
  assert.equal(trial(s.ships[0]).movement.state.thrustSpent,expected);
+});
+
+test('interactive dice checkpoint resumes nested rapids and singularity effects without duplicate movement or rolls',()=>{
+ let s=combined([w,{...wave,hexes:[{q:4,r:10},{q:5,r:10}],speed:0},r]);
+ s.ships[0].speed=0;s.interactiveDice=true;s.phase='adjust';let calls=0;
+ const rng=()=>{calls++;return 4;};
+ const execute=(base,actor,command,die)=>{const state=structuredClone(base);resolveRapidsAtTurnEnd(state,die);return state;};
+ s=executeWithDice(s,'p2',{type:'finish-turn'},rng,execute);
+ assert.equal(s.diceRequest.label,'Hyperspace Whirlpool');assert.equal(s.diceRequest.actorId,'p1');assert.equal(calls,0);
+ assert.deepEqual(hex(s.ships[0]),{q:3,r:10},'unacknowledged effect stack must not commit partial displacement');
+ s=executeWithDice(JSON.parse(JSON.stringify(s)),'p1',{type:'dice-roll',requestId:s.diceRequest.id},rng,execute);
+ s=executeWithDice(JSON.parse(JSON.stringify(s)),'p1',{type:'dice-ok',requestId:s.diceRequest.id},rng,execute);
+ assert.equal(s.diceRequest,null);assert.equal(calls,1);assert.deepEqual(hex(s.ships[0]),{q:4,r:10});
+ assert.equal(s.journal.filter(e=>e.type==='hyperspace_whirlpool_singularity').length,1);
+ assert.equal(s.journal.filter(e=>e.type==='hyperspace_waveform_hit').length,3);
+ assert.equal(s.hyperspaceRapidsDriftTurn,s.turn);
+});
+test('actual multi-hex command stops at the singularity after waveform damage',()=>{
+ let s=combined([w,{...wave,hexes:[w.centre],speed:0},r]);
+ for(const p of players)s=executeBattle(s,p.user_id,{type:'power'});
+ for(const p of players)s=executeBattle(s,p.user_id,{type:'initiative'},()=>p.user_id==='p1'?1:20);
+ s=executeBattle(s,'p1',{type:'ew'});s=executeBattle(s,'p2',{type:'ew'},()=>1);
+ const a=s.ships[0],m=trial(a).movement.state;
+ Object.assign(a,{q:4,r:10,facing:1,speed:2});Object.assign(m,{q:4,r:10,facing:1,motionFacing:1,speed:2,remaining:2});
+ s=executeBattle(s,'p1',{type:'move',shipId:a.id,action:{type:'advance',hexes:2}},sides=>Math.min(sides,16));
+ assert.deepEqual(hex(s.ships[0]),w.centre);
+ assert.equal(trial(s.ships[0]).condition.damage.shipDestroyed,true);
+ const effects=s.journal.filter(e=>e.shipId===a.id&&['hyperspace_waveform_hit','hyperspace_whirlpool_singularity'].includes(e.type));
+ assert.deepEqual(effects.map(e=>e.type),['hyperspace_waveform_hit','hyperspace_whirlpool_singularity']);
 });
