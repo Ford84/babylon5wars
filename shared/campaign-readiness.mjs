@@ -51,3 +51,10 @@ export function flightReady(t,id,turn){const f=t.campaignReadiness?.flights?.[id
 export function surpriseRestricted(t,turn){return t?.campaignReadiness?.mode==='surprised'&&turn<=2;}
 export function surpriseAdvantage(source,target,turn){return turn<=2&&source?.private_state?.trial?.campaignReadiness?.ambushAdvantage===true&&surpriseRestricted(target?.private_state?.trial,turn);}
 export function damageFloor(sides,n,advantage){return advantage?Math.max(sides===10?3:sides===6?2:1,n):n;}
+
+export function recoveryPower(mode,turn,nominal){
+ check(Number.isInteger(nominal)&&nominal>=0,'Invalid nominal reactor power');
+ return Math.round(nominal*readinessEffects(mode,turn).powerFraction);
+}
+export function surpriseInitiativeGroup(unit,turn){return readinessEffects(unit.private_state?.trial?.campaignReadiness?.mode,turn).automaticLoss?0:1;}
+export function campaignGunInactive(t,mountId){return t.campaignReadiness?.weapons?.[mountId]?.active===false;}
