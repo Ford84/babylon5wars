@@ -42,7 +42,7 @@ import {firstOneSupplementaryOptions} from './first-one-supplementary.mjs';
 import {validateMapHazards,battlefieldSettings} from './terrain-editor.mjs';
 import {resolveElectromagneticStorms} from './terrain-hazard-events.mjs';
 const fail=m=>{throw new RangeError(m)};
-export function initialiseBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',aiPlayers=null,combatFlow='guided',operations=false,interactiveDice=false,mapEnvironment=DEFAULT_MAP_ENVIRONMENT,scenario=SCENARIO_RULES,initialDie=rollDie,minefieldResearch=null}={}){
+export function initialiseBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',aiPlayers=null,combatFlow='guided',operations=false,interactiveDice=false,mapEnvironment=DEFAULT_MAP_ENVIRONMENT,scenario=SCENARIO_RULES,initialDie=rollDie,minefieldResearch=null,skipInitialDamageIds=[]}={}){
  if(scenario?.minefield!==undefined||scenario?.minefieldResearch!==undefined)fail('Private minefield must be supplied through the server research input');
  if(!isMapEnvironment(mapEnvironment))fail('Invalid map environment');
  const mapArtwork=mapEnvironment;
@@ -95,12 +95,14 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
   const css=prepareChameleonTrial(hull,t.chameleonDisguiseHullId,hullProfile,id=>newCondition(id).damage);
   if(css)n.chameleon={...css,...(Array.isArray(t.chameleonDefenderPreferences)?{defenderPreferences:[...t.chameleonDefenderPreferences]}:{})};
   delete n.chameleonDisguiseHullId;delete n.chameleonDefenderPreferences;delete n.hyperspaceRapids;delete n.hyperspaceWhirlpool;
+  if(!skipInitialDamageIds.includes(row.id)){
   const ablated=initialiseAblatedArmour(hull,n.condition.damage,initialDie,{actorId:row.owner_id,unitId:row.id});
   n.condition.damage=ablated.damage;
   if(ablated.rolls)journal.push({turn:1,phase:'power',type:'ablated_armour_initialised',shipId:row.id,rolls:ablated.rolls});
   const existingDamage=initialisePreExistingDamage(hull,n.condition.damage,initialDie,{actorId:row.owner_id,unitId:row.id});
   n.condition.damage=existingDamage.damage;
   if(existingDamage.rolls)journal.push({turn:1,phase:'power',type:'pre_existing_damage_initialised',shipId:row.id,rolls:existingDamage.rolls});
+  }
   const launchers=initialiseBallisticLaunchers(hull,t.missileLoadout??{});if(Object.keys(launchers).length)n.ballisticLaunchers=launchers;
   if(isCapacitorHull(hull))Object.assign(n,initialiseVorlonTrial(hull,n,vorlonScenarioCharge(hull,scenario,row.id)));
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
