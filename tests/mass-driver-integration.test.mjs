@@ -30,7 +30,9 @@ const enormous={...orig,id:'custom-test:mass-driver-enormous',class:'enormous'};
 // Synthetic conventional enormous target: two overlapping powered EM shields and
 // reviewed adaptive armour schema; no claim about any historical ship SCS.
 const shielded={...enormous,id:'custom-test:mass-driver-shielded',adaptiveArmour:{pool:3,maximumPerWeaponType:2,preAvailable:2},scs:{...enormous.scs,systems:[...enormous.scs.systems,...[3,2].map((shieldFactor,i)=>({id:'test_shield_'+(i+1),kind:'shield',section:'forward',boxes:4,armour:2,verified:true,shieldFactor,arc:{verified:true,coverageDegrees:360,source:'Synthetic full coverage'}}))]}};
-setClientBattleHulls([research,base,enormous,shielded]);
+const advanced={...enormous,id:'custom-test:mass-driver-advanced-armour',specialRules:{...enormous.specialRules,advancedArmour:true}};
+const hardened={...enormous,id:'custom-test:mass-driver-hardened-armour',hardenedAdvancedArmour:true};
+setClientBattleHulls([research,base,enormous,shielded,advanced,hardened]);
 const turn=4;
 function unit(h,id,owner_id,q,r,facing){
  const history=initialWeaponHistory(1,h.id),trial=projectTrial({id,ownerId:owner_id,libraryId:h.id,condition:newCondition(h.id),weaponReadiness:history,powerAllocation:{turn,deactivated:[],reactorShutdown:false},ewAllocation:{turn,offensive:{},defensive:0,available:h.sensorStrength??8},movement:{turn,state:{rolled:false}}},turn);
@@ -187,7 +189,7 @@ test('guided nebula fire applies shield choice, adaptive armour, and one damage 
  const cap=systemDamageCapacity(shielded,shielded.scs.systems.find(s=>s.id==='forward_structure'));t.condition.damage.tracks.forward_structure.marked=cap-4;
  assert.equal(massDriverResearchTarget(a,b,shielded,false).allowed,true);
  assert.equal(massDriverResearchTarget(a,b,{...shielded,firstOneTechnology:true},false).allowed,false);
- assert.equal(massDriverResearchTarget(a,b,{...shielded,hardenedAdvancedArmour:true},false).allowed,false);
+ assert.equal(massDriverResearchTarget(a,b,{...shielded,hardenedAdvancedArmour:true},false).allowed,true);
  const nebula={...scenario,terrainType:'nebula'},id=attackId(shot),directions=incoming(ships);
  const declarations=[{playerId:'p1',fire:validateFireDeclaration({playerId:'p1',ships,turn,fire:{shots:[shot]},terrain:'nebula'})},{playerId:'p2',fire:{shots:[]}}];
  const options=shieldDecisions({attacks:[{id,source:a,target:b,weapon:weaponRecord('mass-driver')}],playerId:'p2',turn});
@@ -229,4 +231,16 @@ test('ordinary adaptive matter protection never diverts overkill to primary stru
  t.advancedSystems.adaptiveArmour=allocateAdaptiveArmour(prior,{turn,phase:'ew',additions:{matter:2}});
  const hit=resolveMassDriverHit({shooter:a,target:b,state:t.condition.damage,dice:Array(8).fill(1),resolvedDamage:1,turn});
  assert.equal(hit.damage,1);assert.equal(hit.adaptiveAbsorbed,1);assert.equal(hit.applied,0);assert.equal(hit.discarded,0);assert.deepEqual(hit.state.tracks,t.condition.damage.tracks);
+});
+
+test('advanced and hardened permanent armour applies to younger-race matter before overflow is discarded',()=>{
+ const [a]=make();
+ for(const h of [advanced,hardened]){
+  const b=unit(h,'b','p2',2,5,1),state=b.private_state.trial.condition.damage,system=h.scs.systems.find(s=>s.id==='forward_structure'),cap=systemDamageCapacity(h,system);
+  state.tracks[system.id].marked=cap-4;
+  const hit=resolveMassDriverHit({shooter:a,target:b,state,dice:Array(8).fill(10),turn});
+  assert.equal(hit.damage,140);assert.equal(hit.permanentAbsorbed,Math.max(0,system.armour-2));assert.equal(hit.adaptiveAbsorbed,0);assert.equal(hit.applied,4);assert.equal(hit.discarded,140-hit.permanentAbsorbed-4);
+  assert.deepEqual(hit.state.tracks.primary_structure,state.tracks.primary_structure);
+  assert.equal(hit.trace[0].armour,Math.max(0,system.armour-2));
+ }
 });
