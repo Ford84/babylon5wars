@@ -8,7 +8,7 @@ import {scenarioAutonomousOwners} from './shadow-autonomous-scenario.mjs';
 import {resolveMeteorInterception,startMeteorExposure,meteorTerrainEntries} from './terrain-meteor-strikes.mjs';
 import {resolveTerrainSurface,applyDebrisEntry} from './terrain-surface.mjs';
 import {resolveWhirlpoolMovement} from './battle-hyperspace-whirlpool.mjs';
-import {resolveWaveformPath} from './battle-hyperspace-waveforms.mjs';
+import {resolveHyperspaceEntry} from './hyperspace-effect-stack.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {noteEnormousEntry,advanceEnormousCollision} from './enormous-collision.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
@@ -108,7 +108,7 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
   if(mover.owner_id!==playerId)fail('Wait for your unit');
   if(command.type==='move'){
   const unit=currentMover(s),previous=structuredClone(unit),before={q:unit.q,r:unit.r},profile=terrainUnitProfile(unit),nebula=s.scenario?.terrainType==='nebula'&&!environmentalResistance(profile);Object.assign(unit,unit.kind==='fighter-flight'?moveFighter(unit,command.action,{nebula}):moveShuttle(unit,command.action,{nebula}));noteDarkMatterMovement(s,unit,before,{q:unit.q,r:unit.r});noteEnormousEntry(s,previous,unit);noteEntry(s,unit,before);if(unit.q!==before.q||unit.r!==before.r)observeBattleMineMovement(s,unit,[{q:unit.q,r:unit.r}]);if(!triggerBattleMineEntry(s,unit,before,die))return s;if(s.minefield?.combatResearch&&(unit.status!=='deployed'||unit.kind==='fighter-flight'&&fighterFlightStatus(unit).activeCount===0)){s.unitLocks[unit.id]=true;checkVictory(s);settleAutomaticActions(s,die);return s;}
-  if(unit.q!==before.q||unit.r!==before.r){resolveWaveformPath(s,unit,before,[{q:unit.q,r:unit.r}],die);resolveWhirlpoolMovement(s,unit,before,die);}
+  if(unit.q!==before.q||unit.r!==before.r){resolveHyperspaceEntry(s,unit,before,die);}
   if(unit.q!==before.q||unit.r!==before.r){const direction=movementHeading(unit),offset=((direction-unit.facing)%6+6)%6,incoming=offset===0?'forward':offset===3?'aft':offset===1||offset===2?'port':'starboard';for(const entry of meteorTerrainEntries(s.scenario?.terrainHazards??[],[{q:unit.q,r:unit.r}])){const hazard=s.scenario.terrainHazards.find(h=>h.id===entry.hazardId),speed=Math.abs(unit.speed);
    if(entry.hazardType==='atmosphere'){
     const atmosphericCapable=unit.kind==='fighter-flight'?(profile.atmosphericCapable!==false&&profile.specialRules?.atmosphericCapable!==false):(unit.stats?.atmosphericCapable!==false),effect=resolveAtmospherePass({thickness:hazard.thickness,speed,profile,atmosphericCapable});
