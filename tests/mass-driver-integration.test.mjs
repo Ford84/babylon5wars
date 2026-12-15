@@ -318,7 +318,7 @@ test('source-reviewed Shadow Regeneration Outpost: direct primary hit allows one
  assert.equal(direct.choiceType,'diffuser');assert.equal(direct.kind,'aspect');assert.deepEqual(direct.choices,['side:port','side:starboard']);
  assert.equal(state.tracks.primary_structure.marked,cap-4);
  const {s,step}=specialistGuided([a,b]);assert.equal(s.resolution.stage,'diffuser_choice');assert.equal(s.resolution.actorId,'p2');
- assert.throws(()=>advanceGuidedCombat(s,'p1',{type:'combat-choice',stage:'diffuser_choice',attackId:s.resolution.attack.id,value:'side:port'},()=>{throw Error('Unexpected roll')}),/actor|player|choice|authori|belong|turn/i);
+ assert.throws(()=>advanceGuidedCombat(s,'p1',{type:'combat-choice',stage:'diffuser_choice',attackId:s.resolution.attack.id,value:'side:port'},()=>{throw Error('Unexpected roll')}),/combat prompt has changed/i);
  step('combat-choice','side:port');assert.equal(s.resolution.stage,'diffuser_choice');
  const segment=s.resolution.diffuserPending.segments.find(o=>o.available===40);
  assert.ok(segment);assert.equal(s.resolution.diffuserPending.netDamage,136);
