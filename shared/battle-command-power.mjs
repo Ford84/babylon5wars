@@ -1,3 +1,4 @@
+import {inactiveCruiseWeapons,surpriseRestricted} from './campaign-readiness.mjs';
 import {commitCSSDefencePower} from './chameleon-defences.mjs';
 import {setChameleonSignature,chameleonDisguised} from './chameleon-sensors.mjs';
 import {closePoint} from './jump-operations.mjs';
@@ -30,6 +31,9 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
  if(command.type==='power'&&s.phase==='power'){
   const hull=hullProfile(t.libraryId),systemPower=systemPowerForHull(hull.id),jumpEngine=hull.scs.systems.find(x=>x.kind==='jump-engine');
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
+  if(!Array.isArray(deactivated))fail('Invalid power deactivation');
+  if(surpriseRestricted(t,s.turn)){if(purchasedThrust||extraEW||command.doubleArm?.length||Object.values(command.tractorReserve??{}).some(Boolean)||command.extraJumpRecharge||command.missileTransfers?.length)fail('Surprised ship has no usable reactor power');shutdown=false;deactivated=Object.keys(systemPower).filter(id=>!e.destroyedSystems.includes(id));}
+  else deactivated=[...new Set([...deactivated,...inactiveCruiseWeapons(t).filter(id=>!e.destroyedSystems.includes(id))])];
   if(e.shadowCloud?.consecutive>0&&(extraEW||command.extraJumpRecharge))fail('Energy Damping Field prevents extra EW and jump recharge purchases');
   if(isCapacitorHull(hull)){
    if(!Array.isArray(deactivated)||deactivated.length||command.doubleArm?.length||Object.keys(command.tractorReserve??{}).length||Object.keys(command.guardianModes??{}).length||command.missileTransfers?.length)fail('Unsupported capacitor system order');
