@@ -62,6 +62,7 @@ export function reduceAftermath(s,handoff,actor,rules){
   }else delete f.retreat;
  }
  s.taskForces=s.taskForces.filter(f=>s.units.some(u=>u.taskForceId===f.id));
+ for(const q of s.queues.filter(q=>q.kind==='repair'&&q.status==='repairing'))if(!s.units.some(u=>u.id===q.unitId&&u.ownerId===q.ownerId)||q.serviceUnitId&&!s.units.some(u=>u.id===q.serviceUnitId&&u.ownerId===q.ownerId))q.status='cancelled';
  // A removed fleet can remain as an unconfirmed last-known contact only.
  s.orders=s.orders.filter(o=>s.taskForces.some(f=>f.id===o.taskForceId));
  link.status='resolved';link.battleRevision=handoff.battleRevision;link.winner=handoff.winner;link.outcomes=outcomes;link.craft=craft;
