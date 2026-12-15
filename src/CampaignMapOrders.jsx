@@ -28,7 +28,7 @@ function FleetOrder({view,f,order,setOrder,disabled}){
  const system=view.systems.find(s=>s.id===f.location.systemId),missions=missionsFor(view,f),mission=order.mission;
  const routes=view.routes.filter(r=>[r.from,r.to].includes(f.location.systemId));
  const route=routes.find(r=>r.id===order.jump?.routeId),destination=route&&view.systems.find(s=>s.id===(route.from===system?.id?route.to:route.from));
- const pursuit=['intercept','shadow'].includes(mission),canJump=!f.retreat&&!f.towLossId&&['combat','convoy'].includes(mission)&&routes.length>0;
+ const pursuit=['intercept','shadow'].includes(mission),canJump=!f.fighterOnly&&!f.retreat&&!f.towLossId&&['combat','convoy'].includes(mission)&&routes.length>0;
  const changeMission=mission=>setOrder({taskForceId:f.id,mission,path:[]});
  if(f.location.kind==='transit')return <div className="campaign-order"><h3>{f.id}</h3><p>{where(f.location)} · {titleCase(mission)}</p></div>;
  return <div className="campaign-order"><h3>{f.id}</h3><p>{where(f.location)}{f.retreat?' · Mandatory Retreat':''}{f.towLossId?' · Towing Derelict':''}</p>
