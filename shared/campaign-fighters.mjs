@@ -64,7 +64,7 @@ export function survivingIndependentOwners(s){
 export function independentAftermath(u,flight,winner){
  check(flight&&flight.campaignIndependent===true&&flight.owner_id===u.ownerId&&flight.flightType===u.catalogId,'Independent flight handoff mismatch');
  const d=fighterFlightData(u.catalogId);
- const recoverable=!flight.capturedBy&&!flight.tractorHeld&&(flight.status==='escaped'||flight.status==='deployed'&&winner===u.ownerId);
+ const recoverable=!flight.capturedBy&&!flight.tractorHeld&&(flight.status==='escaped'||flight.status==='deployed'&&(winner===u.ownerId||winner===null));
  if(!recoverable)return null;
  const fighters=flight.fighters.filter(x=>!x.destroyed&&!x.lost&&!x.droppedOut&&x.damage<d.structureBoxes).map(x=>copy(x));
  if(!fighters.length)return null;
