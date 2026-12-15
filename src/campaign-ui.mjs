@@ -24,7 +24,7 @@ export function targetsFor(view,f){
 }
 export function missionsFor(view,f){
  if(f.location.kind==='transit')return [f.mission??'combat'];
- if(f.retreat||f.towLossId||!view.definition.missions)return ['combat'];
+ if(f.fighterOnly||f.retreat||f.towLossId||!view.definition.missions)return ['combat'];
  return ['combat','silent-running','convoy','intercept','shadow','ambush'];
 }
 export function shipDraft(u,f){return {...u.purchase,catalogId:u.catalogId,systemId:f.location.systemId,hexId:f.location.hexId};}
