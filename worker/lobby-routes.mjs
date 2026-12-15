@@ -5,7 +5,7 @@ import {uuid,bytes,hex,sha} from './auth.mjs';
 import {gameBoard,storedBoard} from './game-access.mjs';
 import {isMapPreset} from '../shared/battle-setup.mjs';
 import {isVorchanModelId} from '../shared/vorchan-models.mjs';
-import {validateScenarioHazards} from '../shared/hyperspace-scenario-setup.mjs';
+import {validateScenarioHazards,hyperspaceBattlefieldSettings} from '../shared/hyperspace-scenario-setup.mjs';
 import {blackHoleField,storedMapArtwork,isBlackHoleMap} from '../shared/black-hole-battlefield.mjs';
 import {battlefieldType,battlefieldSettings,isGeneratedTerrain} from '../shared/terrain-editor.mjs';
 import {MAP_PRESETS,boardContains} from '../shared/battle-setup.mjs';
@@ -91,8 +91,7 @@ export async function gameLobbyRoute({req,db,gameId,game,members,route,user}){
     const hazards=explicitType&&Object.hasOwn(b,'terrainHazards')?b.terrainHazards:(game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h));
     const context={mapPreset,mode:game.mode,privateFleets:game.private_fleets===1,owners:members.map(m=>m.user_id)};
     if(type==='hyperspace'){
-     const {hazards:checked}=validateScenarioHazards(hazards,{...context,environment:'hyperspace',terrainType:'hyperspace'});
-     settings={mapEnvironment:'hyperspace',terrainType:'hyperspace',terrainHazards:checked};
+     settings=hyperspaceBattlefieldSettings(hazards,context);
     }else{
      settings=battlefieldSettings(type,mapPreset,hazards,{blackHoleStrength});
      validateScenarioHazards(settings.terrainHazards,{...context,environment:isBlackHoleMap(type)?type:settings.mapEnvironment,terrainType:settings.terrainType});
