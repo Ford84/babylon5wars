@@ -1,4 +1,4 @@
-import {check,id,integer,record,copy} from './campaign-state.mjs';
+import {check,id,integer,record,copy,campaignRoll} from './campaign-state.mjs';
 import {spendCampaignResources} from './campaign-economy.mjs';
 import {refreshContacts} from './campaign-intelligence.mjs';
 const exact=(o,ks)=>check(record(o)&&Object.keys(o).every(k=>ks.includes(k)),'Invalid logistics field');
@@ -38,7 +38,7 @@ function service(s,u,facilityId,serviceUnitId,rules){
 }
 function supplies(s,u,rules){
  const f=fleet(s,u),l=f?.location;if(!l||l.kind!=='system'||hostile(s,u.ownerId,l))return false;
- if(s.definition.facilities.some(y=>y.slot===slot(s,u.ownerId)&&y.supply&&same(l,{kind:'system',...y})))return true;
+ if(s.definition.facilities.some(y=>y.slot===slot(s,u.ownerId)&&(y.supply||y.repairCapacity>0||y.productionCapacity>0)&&same(l,{kind:'system',...y})))return true;
  return s.units.some(v=>v.ownerId===u.ownerId&&v.id!==u.id&&same(l,fleet(s,v)?.location)&&s.logistics.stationary.includes(v.taskForceId)&&s.definition.logistics.serviceHulls.some(x=>x.catalogId===v.catalogId&&x.supply)&&rules.logisticsProfile(v).serviceOperational!==false);
 }
 function sectionCost(p,u,section,targets){
@@ -96,6 +96,36 @@ export function reduceLogistics(s,c,actor,rules){
   event(s,actor,'Repair scheduled: '+u.id);return;
  }
  if(c.type==='cancel-repair'){exact(c,['type','queueId']);const q=s.queues.find(x=>x.id===c.queueId&&x.ownerId===actor&&active(x));check(q,'Repair not found');q.status='cancelled';event(s,actor,'Repair cancelled; paid costs retained');return;}
+ if(c.type==='claim-derelict'){
+  exact(c,['type','lossId','taskForceId']);
+  const f=s.taskForces.find(x=>x.id===c.taskForceId&&x.ownerId===actor),x=s.logistics.losses.find(x=>x.id===c.lossId);
+  check(f&&!f.retreat&&!f.towLossId&&x?.disposition==='derelict'&&x.recoveryStatus==='unclaimed'&&same(f.location,x.location)&&!hostile(s,actor,f.location),'Derelict unavailable');
+  check(s.units.some(u=>u.taskForceId===f.id&&u.kind==='ship'&&rules.movementCapability(u).mobile),'Recovery requires mobile ship');
+  x.custodianId=actor;x.recoveryStatus='towing';x.towFleetId=f.id;f.towLossId=x.id;
+  event(s,actor,'Derelict secured for recovery: '+x.unitId);return;
+ }
+ if(c.type==='dock-derelict'){
+  exact(c,['type','lossId','facilityId']);
+  const x=s.logistics.losses.find(x=>x.id===c.lossId&&x.custodianId===actor&&x.recoveryStatus==='towing'),f=x&&s.taskForces.find(f=>f.id===x.towFleetId&&f.ownerId===actor);
+  const y=s.definition.facilities.find(y=>y.id===c.facilityId&&y.slot===slot(s,actor)&&(y.repairCapacity>0||y.productionCapacity>0));
+  check(x&&f&&y&&same(f.location,{kind:'system',...y})&&!hostile(s,actor,f.location),'Recovery base unavailable');
+  check(s.logistics.losses.filter(x=>x.recoveryStatus==='recommissioning'&&x.facilityId===y.id).length<Math.max(1,y.repairCapacity),'Recovery base capacity reached');
+  x.recoveryStatus='recommissioning';x.facilityId=y.id;x.progress=0;x.duration=campaignRoll(s,6)+campaignRoll(s,6);delete x.towFleetId;delete f.towLossId;
+  event(s,actor,'Derelict recommissioning: '+x.duration+' pulses');return;
+ }
+ if(c.type==='release-derelict'){
+  exact(c,['type','lossId']);const x=s.logistics.losses.find(x=>x.id===c.lossId&&x.custodianId===actor&&x.recoveryStatus==='ready');
+  const y=x&&s.definition.facilities.find(y=>y.id===x.facilityId&&y.slot===slot(s,actor));
+  check(x&&y&&!hostile(s,actor,{kind:'system',...y})&&!s.units.some(u=>u.id===x.unitId)&&s.units.filter(u=>u.ownerId===actor).length<17,'Recommissioned ship unavailable');
+  const u=copy(x.unit),h=rules.lookup(u.catalogId);check(h?.selectable&&h.automaticCombatReady&&(h.dataRevision??null)===u.dataRevision,'Hull revision unavailable');
+  u.ownerId=actor;u.taskForceId='recovered-'+x.pulse+'-'+u.id;check(id(u.taskForceId)&&!s.taskForces.some(f=>f.id===u.taskForceId),'Recovery fleet ID unavailable');
+  u.enduranceAge=0;u.endurancePenalty=0;u.enduranceImmobile=false;delete u.enduranceLossPolicy;
+  if(u.condition.version===1&&u.condition.inventory){delete u.condition.inventory.marineCapture;delete u.condition.inventory.capturedWeaponsLocked;if(actor!==x.ownerId)u.condition.inventory.originalOwnerId=x.ownerId;for(const k of ['fighterFlights','shuttles'])for(const craft of u.condition[k]??[])craft.owner_id=actor;}
+  const candidate=copy(s);candidate.units.push(u);const f={id:u.taskForceId,ownerId:actor,mission:'combat',location:{kind:'system',systemId:y.systemId,hexId:y.hexId}};candidate.taskForces.push(f);
+  rules.validate(candidate.units.filter(u=>u.ownerId===actor).map(u=>u.purchase),candidate,actor);
+  s.units.push(u);s.taskForces.push(f);x.recoveryStatus='released';x.releasedPulse=s.pulse;
+  refreshContacts(s,rules);event(s,actor,'Derelict recommissioned: '+u.id);return;
+ }
  if(c.type==='derelict-policy'){
   exact(c,['type','unitId','choice']);const u=s.units.find(x=>x.id===c.unitId&&x.ownerId===actor);
   check(u&&['abandon','self-destruct'].includes(c.choice)&&s.definition.endurance,'Invalid endurance loss policy');u.enduranceLossPolicy=c.choice;return;
@@ -122,13 +152,18 @@ export function ageLogisticsPulse(s,rules,prior,orders){
  for(const {u,p,f,age,e} of ages){u.enduranceAge=age;u.endurancePenalty=e.penalty;u.enduranceImmobile=e.immobile;
   if(e.destroyed||e.penalty>0&&p.freeThrust>0&&p.freeThrust<=e.penalty){
    const destroyed=e.destroyed||u.enduranceLossPolicy==='self-destruct';
-   s.logistics.losses.push({id:u.id,ownerId:u.ownerId,pulse:s.pulse,location:copy(f.location),disposition:destroyed?'destroyed':'derelict',...(destroyed?{catalogId:u.catalogId}:{unit:copy(u)})});
+   s.logistics.losses.push({id:'loss-'+s.pulse+'-'+u.id,unitId:u.id,ownerId:u.ownerId,pulse:s.pulse,location:copy(f.location),disposition:destroyed?'destroyed':'derelict',...(destroyed?{catalogId:u.catalogId}:{unit:copy(u),recoveryStatus:'unclaimed'})});
    removed.add(u.id);event(s,u.ownerId,'Endurance loss: '+u.id+' ('+(destroyed?'destroyed':'derelict')+')');
   }
  }
  s.units=s.units.filter(u=>!removed.has(u.id));
  s.taskForces=s.taskForces.filter(f=>s.units.some(u=>u.taskForceId===f.id));
  for(const q of s.queues.filter(active))if(removed.has(q.unitId)||removed.has(q.serviceUnitId))q.status='cancelled';
+ for(const x of s.logistics.losses.filter(x=>x.recoveryStatus==='towing')){
+  const f=s.taskForces.find(f=>f.id===x.towFleetId&&f.ownerId===x.custodianId);
+  if(f&&f.location.kind==='system')x.location=copy(f.location);
+  if(!f||hostile(s,x.custodianId,x.location)){if(f)delete f.towLossId;x.recoveryStatus='unclaimed';delete x.towFleetId;delete x.custodianId;}
+ }
  s.logistics.agedPulse=s.pulse;
 }
 export function settleLogisticsPulse(s,rules){
@@ -152,6 +187,11 @@ export function settleLogisticsPulse(s,rules){
    if(q.criticalIds.length)rules.repairCriticals(u,q.criticalIds);
    q.status='completed';q.completedPulse=s.pulse;event(s,q.ownerId,'Repair complete: '+u.id);
   }
+ }
+ for(const x of s.logistics.losses.filter(x=>x.recoveryStatus==='recommissioning')){
+  const y=s.definition.facilities.find(y=>y.id===x.facilityId&&y.slot===slot(s,x.custodianId));
+  if(!y||hostile(s,x.custodianId,{kind:'system',...y}))continue;
+  x.progress++;if(x.progress===x.duration){x.recoveryStatus='ready';event(s,x.custodianId,'Recommissioning complete: '+x.unitId);}
  }
  s.logistics.settledPulse=s.pulse;refreshContacts(s,rules);
 }
