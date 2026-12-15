@@ -1,4 +1,4 @@
-import {directionalHyperspaceAction} from './battle-hyperspace-rapids.mjs';
+import {directionalHyperspaceAction,rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
 import {resolveHyperspaceEntry} from './hyperspace-effect-stack.mjs';
 import {shuttleBoxes} from './flyer-shuttle.mjs';
 import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
@@ -47,6 +47,12 @@ export function whirlpoolManoeuvreCost(t,state,action,base){
  const w=activeWhirlpool(t,state);if(!w)return base;
  const a=directionalHyperspaceAction(state,action);if(!a)return base;
  return whirlpoolThrustCost({base,range:w.range,withSpiral:rapidsManoeuvreWithFlow(state,a,w.flowDirection)});
+}
+// The source does not specify how simultaneous cost modifiers combine.
+// Use the existing craft convention: whirlpool first (round), then rapids
+// (round). All movement previews and authoritative commits use this order.
+export function combinedHyperspaceManoeuvreCost(t,state,profile,action,base){
+ return rapidsManoeuvreCost(t,state,profile,action,whirlpoolManoeuvreCost(t,state,action,base));
 }
 function sync(u,position){
  Object.assign(u,position);
