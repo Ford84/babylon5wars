@@ -2,6 +2,7 @@
 // A conversion plan records source-defined consequences. It is NOT a registered
 // hull or a claim about unprinted module geometry, damage track or hit chart.
 import {hullProfile} from './hull-registry.mjs';
+import {shipWeapon} from './weapon-catalog.mjs';
 import {MASS_DRIVER_SOURCE} from './specialist-warfare.mjs';
 import {physicalMountArc} from './weapon-targeting.mjs';
 import {MASS_DRIVER_ADJUDICATION,approvedMassDriverArc} from './mass-driver-conventions.mjs';
@@ -91,5 +92,40 @@ export function approvedMassDriverConversion(libraryId){
  // laser's power couplings as well as the extra module load.
  const availableExtraPower=h.extraPower-plan.addedPowerRequired;
  const weaponMounts=[...plan.weaponMounts,...modules.map(({id,mountNumber,section,armour,damageBoxes,arc})=>({id,mountNumber,section,armour,damageBoxes,arc,weaponId:'mass-driver'}))];
- return {...plan,status:'approved-convention-plan',adjudication:MASS_DRIVER_ADJUDICATION.id,modules,hitCharts,hitLocationOverrides,weaponMounts,availableExtraPower,nominalGenerationChange:-plan.removedPowerCouplings,unresolved:['module-damage-track-artwork','revised-scs-typography-and-geometry','registration-and-acceptance']};
+ return {...plan,status:'approved-convention-plan',adjudication:MASS_DRIVER_ADJUDICATION.id,modules,hitCharts,hitLocationOverrides,weaponMounts,availableExtraPower,nominalGenerationChange:0-plan.removedPowerCouplings,unresolved:['module-damage-track-artwork','revised-scs-typography-and-geometry','registration-and-acceptance']};
+}
+
+// Complete mechanical draft for a reviewed addendum layout. The artwork
+// preparer supplies one explicit 612x792 origin per added module; the
+// original damage rectangles are retained, removed laser cells are retired.
+// No source registration or artwork acceptance is inferred from a valid draft.
+export function buildApprovedMassDriverDraft(libraryId,{moduleTrackOrigins}={}){
+ const plan=approvedMassDriverConversion(libraryId),parent=hullProfile(libraryId);
+ check(Array.isArray(moduleTrackOrigins)&&moduleTrackOrigins.length===plan.moduleCount,'Supply one reviewed module track origin per module');
+ const systems=structuredClone(parent.scs.systems).filter(s=>!plan.removedSystemIds.includes(s.id));
+ const occupied=systems.flatMap(s=>s.damageBoxes.map(b=>b.rect));
+ const intersects=(a,b)=>Math.min(a[2],b[2])-Math.max(a[0],b[0])>0.001&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>0.001;
+ for(let i=0;i<plan.modules.length;i++){
+  const m=plan.modules[i],origin=moduleTrackOrigins[i];check(Array.isArray(origin)&&origin.length===2&&origin.every(Number.isFinite),'Invalid module origin');
+  let n=0;const rows=m.damageTrack.rows,damageBoxes=rows.flatMap((count,row)=>Array.from({length:count},(_,col)=>{
+   const x=origin[0]+(col+(count===2?1:0))*6.75,y=origin[1]+row*6.75,rect=[x,y,x+6.75,y+6.75];
+   check(rect[0]>=0&&rect[1]>=0&&rect[2]<=612&&rect[3]<=792&&!occupied.some(b=>intersects(b,rect)),'Overlapping or out-of-bounds module track');
+   occupied.push(rect);return{id:m.id+':'+(++n),rect};
+  }));
+  systems.push({id:m.id,kind:'weapon',section:m.section,armour:m.armour,boxes:m.damageBoxes,rows:[...rows],damageBoxes,verified:true,weaponCardId:'mass-driver',mountNumber:m.mountNumber,powerRequired:m.powerRequired,displayName:'Mass Driver · Mount '+m.mountNumber,geometrySource:'Owner-approved simulator addendum; not original SCS'});
+ }
+ const weaponMounts=plan.weaponMounts.map(m=>{
+  const a=structuredClone(m);
+  if(a.moduleObstruction)a.arc={...a.arc,excludedSector:structuredClone(a.moduleObstruction)};
+  return a;
+ });
+ const weapons=[...new Set(weaponMounts.map(m=>m.weaponId))].map(id=>{
+  const existing=parent.weapons.find(w=>w.id===id),mounts=weaponMounts.filter(m=>m.weaponId===id).length;
+  return existing?{...structuredClone(existing),mounts}:shipWeapon(id,mounts);
+ });
+ const h=structuredClone(parent);
+ // Retain the parent as historical evidence; this is a distinct simulator
+ // variant, not a new published SCS or a forged source-review approval.
+ for(const k of ['activationEvidence','importContractVersion','verification','scsImage','scsLiveImage','scsLiveUrl','completeForAutomaticCombat'])delete h[k];
+ return {...h,id:libraryId+'-mass-driver-adjudicated',name:parent.name+' (Mass Driver Conversion)',dataRevision:1,combatPoints:plan.combatPoints,extraPower:plan.availableExtraPower,powerShortage:Math.max(0,-plan.availableExtraPower),weapons,weaponMounts,scs:{...h.scs,systems},hitCharts:plan.hitCharts,hitLocationOverrides:plan.hitLocationOverrides,damageDiagram:{status:'simulator-addendum-draft',verifiedIndividualBoxes:true,verifiedArmour:true,totalBoxes:systems.reduce((n,s)=>n+s.boxes,0)},massDriverAdjudication:plan.adjudication,derivedFrom:libraryId,selectable:false,automaticCombatReady:false};
 }

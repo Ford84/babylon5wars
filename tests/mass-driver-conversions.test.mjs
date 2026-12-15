@@ -1,6 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {hullProfile} from '../shared/hull-registry.mjs';
-import {massDriverConversionOptions,massDriverConversionPlan,approvedMassDriverConversion,convertedConventionalMountAdmission} from '../shared/mass-driver-conversions.mjs';
+import {hullProfile,setClientBattleHulls} from '../shared/hull-registry.mjs';
+import {massDriverConversionOptions,massDriverConversionPlan,approvedMassDriverConversion,buildApprovedMassDriverDraft,convertedConventionalMountAdmission} from '../shared/mass-driver-conversions.mjs';
+import {physicalMountArc} from '../shared/weapon-targeting.mjs';
+import {damageSystemCandidates,initialVorchanDamage} from '../shared/vorchan-damage.mjs';
+import {fixedSystemPower} from '../shared/advanced-ship-state.mjs';
 const primus='centauri-primus-v3-2e-sf',centurion='centauri-centurion-v2-2e-sf',octurion='centauri-octurion-v2-2e-sf';
 test('Compendium p91: Primus module costs 75 CP and obstructs exactly two explicitly adjudicated forward twin arrays',()=>{
  const h=hullProfile(primus),o=massDriverConversionOptions(primus);
@@ -64,4 +67,24 @@ test('approved retrofit conventions preserve the original parent and produce com
  assert.equal(convertedConventionalMountAdmission({plan:p,mountId:'twin_6',shooter,target}).allowed,false);
  assert.equal(convertedConventionalMountAdmission({plan:p,mountId:'twin_5',shooter,target}).allowed,true);
  assert.equal(convertedConventionalMountAdmission({plan:p,mountId:'mass_driver_module_1',shooter,target}).allowed,true);
+});
+
+test('approved retrofit draft enters ordinary damage, power and arc reducers without claiming registration',()=>{
+ for(const [id,origins,shortage,removed] of [[primus,[[5,5]],9,0],[centurion,[[5,5]],9,6],[octurion,[[5,5],[45,5]],18,0]]){
+  const h=hullProfile(id),draft=buildApprovedMassDriverDraft(id,{moduleTrackOrigins:origins}),plan=approvedMassDriverConversion(id);
+  assert.equal(draft.selectable,false);assert.equal(draft.extraPower,-shortage);assert.equal(draft.powerShortage,shortage);
+  assert.equal(draft.scs.systems.reduce((n,s)=>n+s.boxes,0),h.scs.systems.reduce((n,s)=>n+s.boxes,0)+18*origins.length-h.scs.systems.filter(s=>plan.removedSystemIds.includes(s.id)).reduce((n,s)=>n+s.boxes,0));
+  const sum=obj=>Object.values(obj).reduce((a,b)=>a+b,0);
+  assert.equal(sum(fixedSystemPower(draft))+draft.extraPower,sum(fixedSystemPower(h))+h.extraPower-removed);
+  const mounted=draft.weaponMounts.filter(m=>m.weaponId==='mass-driver');
+  assert.ok(mounted.every(m=>fixedSystemPower(draft)[m.id]===9));
+  const fixture={...draft,id:'custom-test:mass-driver-retrofit-'+id};setClientBattleHulls([fixture]);
+  try{const d=initialVorchanDamage(fixture.id);assert.ok(mounted.every(m=>d.tracks[m.id].marked===0));
+   assert.deepEqual(damageSystemCandidates('mass_driver_module','forward',fixture.id),mounted.map(m=>m.id));
+   if(id===primus){const a={q:2,r:5,facing:1},b={q:5,r:5};
+    assert.equal(physicalMountArc({shooter:a,target:b,arc:fixture.weaponMounts.find(m=>m.id==='twin_6').arc}).allowed,false);
+    assert.equal(physicalMountArc({shooter:a,target:b,arc:fixture.weaponMounts.find(m=>m.id==='twin_5').arc}).allowed,true);}
+  }finally{setClientBattleHulls([]);}
+ }
+ assert.throws(()=>buildApprovedMassDriverDraft(primus,{moduleTrackOrigins:[[610,790]]}),/out-of-bounds/);
 });

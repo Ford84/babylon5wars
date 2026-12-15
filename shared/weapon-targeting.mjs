@@ -69,6 +69,15 @@ export function facingDirections(shooter,target,options={}){
 }
 export function physicalMountArc({shooter,target,arc,sameHexPrevious=null}){
  if(!int(shooter?.facing)||shooter.facing<0||shooter.facing>5)throw new RangeError('Invalid shooter facing');
+ // A retrofit can obstruct a reviewed part of an existing physical arc.
+ // Apply the exclusion before resolving composite sectors or ordinary lanes.
+ if(arc&&Object.hasOwn(arc,'excludedSector')){
+  const {excludedSector,...original}=arc;
+  if(!excludedSector||excludedSector.verified!==true||excludedSector.start!==300||excludedSector.end!==60||excludedSector.coverageDegrees!==120||Object.hasOwn(excludedSector,'additionalSectors')||Object.hasOwn(excludedSector,'excludedSector'))return {allowed:false,verified:false,reason:'Invalid Mass Driver obstruction sector'};
+  const p=physicalMountArc({shooter,target,arc:original,sameHexPrevious});if(!p.allowed)return p;
+  const blocked=physicalMountArc({shooter,target,arc:excludedSector,sameHexPrevious});
+  return blocked.allowed||blocked.requiresChoice?{...p,allowed:false,reason:'Forward 120 degrees obstructed by Mass Driver module'}:p;
+ }
  if(arc&&Object.hasOwn(arc,'additionalSectors')){
   if(!validCompositeArc(arc))return {allowed:false,verified:false,reason:'Invalid composite weapon arc'};
   const {additionalSectors,...primary}=arc;
