@@ -1,0 +1,45 @@
+/* Strategic command inherits the existing City and Babylon5 typefaces. */
+.campaign-shell{max-width:1450px}
+.campaign-page{min-width:0}
+.campaign-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.campaign-toolbar h2{margin:0 auto 0 0}
+.campaign-toolbar [role=status]{font-size:12px;color:#a8c5da}
+.campaign-columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.campaign-columns>div{min-width:0}
+.campaign-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 12px}
+.campaign-page label{display:block;margin:7px 0;font-size:13px}
+.campaign-page input:not([type=checkbox]),.campaign-page select{display:block;width:100%;min-width:0;margin:4px 0 0}
+.campaign-page input[type=checkbox]{vertical-align:middle}
+.campaign-page button:disabled{opacity:.48;cursor:not-allowed}
+.campaign-page button:focus-visible,.campaign-page select:focus-visible,.campaign-page input:focus-visible,.campaign-page textarea:focus-visible,.campaign-map svg [role=button]:focus-visible{outline:2px solid #e6c981;outline-offset:2px}
+.campaign-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.campaign-metrics>div{padding:12px;background:#0a1829;border:1px solid #39546f;border-radius:7px}
+.campaign-metrics small{display:block;letter-spacing:.06em}
+.campaign-metrics strong{display:block;margin-top:7px;font-size:22px;color:#e9f1ff}
+.campaign-order{border:1px solid #324d68;background:#101f32;border-radius:7px;padding:10px;margin:10px 0;overflow-wrap:anywhere}
+.campaign-unit{padding:8px 0;border-top:1px solid #36516d}
+.campaign-unit p,.campaign-order p{margin:5px 0}
+.campaign-page details{margin:12px 0;padding:8px;border:1px solid #2c4661;border-radius:6px}
+.campaign-page summary{cursor:pointer;color:#d9ecff}
+.campaign-page pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#09182b;padding:8px}
+.campaign-json{min-height:320px;font-family:monospace}
+.campaign-map svg{display:block;width:100%;background:#091727;border:1px solid #385675;border-radius:8px}
+.campaign-overview{max-height:250px}
+.campaign-map svg text{fill:#bbd0e5;font-family:City,sans-serif;font-size:10px;pointer-events:none}
+.campaign-map svg line{stroke:#6386a2;stroke-width:1.5;stroke-dasharray:5 3}
+.campaign-map svg polygon,.campaign-map svg circle{fill:#172c43;stroke:#466987;stroke-width:1}
+.campaign-map svg .selected{fill:#294f6e;stroke:#e6c981;stroke-width:2}
+.campaign-map svg [role=button]{cursor:pointer}
+.campaign-map svg [role=button]:hover polygon,.campaign-map svg [role=button]:hover circle{stroke:#a8d9f1}
+.campaign-map-scroll{max-height:530px;overflow:auto}
+.campaign-map .hex-label{font-size:8px}
+.campaign-map .friendly{color:#8ed9ff;fill:#8ed9ff}
+.campaign-map .contact{color:#ffab9a;fill:#ffab9a}
+.campaign-map .stale{color:#a5b2c0;fill:#a5b2c0}
+.campaign-inspection{border-left:3px solid #d5bd77;padding:8px}
+.campaign-result{border-color:#bca16a}
+.campaign-result h2{color:#e7ca8a}
+.campaign-journal{max-height:360px;overflow:auto;padding-left:24px;font-size:13px;color:#c6d9e9}
+.campaign-journal li{padding:5px 0;border-bottom:1px solid #29435b}
+@media(max-width:850px){.campaign-columns{grid-template-columns:1fr}.campaign-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.campaign-fields{grid-template-columns:1fr}.campaign-metrics strong{font-size:18px}}
