@@ -3,6 +3,9 @@ import {getBuiltinShip,listBuiltinShips} from './ship-catalog.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {hasFirstOneCapability} from './first-one-technology.mjs';
+import {effectiveCondition} from './ship-condition.mjs';
+import {validateCarryover} from './campaign-condition.mjs';
+import {settleCampaignCraft} from './campaign-craft-aftermath.mjs';
 import {detectionRank} from './campaign-intelligence.mjs';
 
 // Strategic hexes are not combat coordinates. Temporary legal positions are
@@ -13,13 +16,20 @@ function strip(x){const {ownerId,q,r,facing,speed,...purchase}=x;return purchase
 const reviewed=new Set(listBuiltinShips().map(h=>h.id));
 function lookup(id){return reviewed.has(id)?getBuiltinShip(id):null;}
 function known(entries){if(entries.some(x=>!lookup(x.catalogId)))throw new RangeError('Choose a reviewed built-in hull');}
-function reviewedHull(u){const h=lookup(u.catalogId);if(!h||!h.selectable||!h.automaticCombatReady||u.dataRevision!==(h.dataRevision??null))throw new RangeError('Campaign hull revision unavailable');if(u.condition?.initial!==true)throw new RangeError('Damaged movement or sensors require battle integration');return h;}
-function rank(u){const h=reviewedHull(u);return detectionRank({kind:u.kind,ew:h.sensorStrength??0,base:isStarbase(h),elint:!!h.elint,advanced:hasFirstOneCapability(h,'advancedSensors')});}
-export const campaignFleetRules={lookup,points:fleetEntryPoints,detectionRank:rank,
+function reviewedHull(u){const h=lookup(u.catalogId);if(!h||!h.selectable||!h.automaticCombatReady||u.dataRevision!==(h.dataRevision??null))throw new RangeError('Campaign hull revision unavailable');if(u.condition?.initial!==true)validateCarryover(u.condition,u);return h;}
+function strategicCondition(u){
+ if(u.condition.initial===true)return null;
+ const p=validateCarryover(u.condition,u);
+ // Exclude temporary readiness, phase orders and tactical power allocations.
+ // No invented conversion of a tactical turn to a strategic pulse.
+ return effectiveCondition({libraryId:u.catalogId,condition:p.condition,...p.inventory,advancedSystems:p.advanced},p.sourceTurn+2);
+}
+function rank(u){const h=reviewedHull(u),e=strategicCondition(u),ew=e?e.sensorStrength:h.sensorStrength??0;return ew===0?0:detectionRank({kind:u.kind,ew,base:isStarbase(h),elint:!!h.elint,advanced:hasFirstOneCapability(h,'advancedSensors')});}
+export const campaignFleetRules={lookup,points:fleetEntryPoints,detectionRank:rank,destroyed:(ship,turn)=>effectiveCondition(ship.private_state.trial,turn).shipDestroyed,settleCraft:settleCampaignCraft,
  movementCapability(u){const h=reviewedHull(u);
- const mobile=!isStarbase(h)&&!isOrbitalSatellite(h),elint=!!h.elint,shadowRange=rank(u);
+ const e=strategicCondition(u),mobile=!isStarbase(h)&&!isOrbitalSatellite(h)&&(!e||!e.shipDestroyed&&e.freeThrust>0&&Object.values(e.thrusterRatings).some(n=>n>0)),elint=!!h.elint&&(!e||e.sensorStrength>0),shadowRange=rank(u);
  const commerce=h.faction==='Civilian'||h.scs?.systems?.some(s=>s.kind==='cargo')===true;
- return {mobile,jump:mobile&&Number.isFinite(h.jumpDelay)&&h.jumpDelay>0,elint,shadowRange,commerce};
+ return {mobile,jump:mobile&&Number.isFinite(h.jumpDelay)&&h.jumpDelay>0&&(!e||h.scs.systems.some(x=>x.kind==='jump-engine'&&!e.destroyedSystems.includes(x.id))),elint,shadowRange,commerce};
  },
  validate(purchases,s,actor){known(purchases);const m=members(s);const e=validateFleet(purchases.map((p,i)=>entry(p,actor,i)),m,'standard','free',{ownerId:actor,battleYear:s.definition.year});validateFleetPurchaseGroups(e,m.filter(x=>x.user_id===actor));return e.map(strip);},
  validateCombined(s){const m=members(s);const e=s.units.map((u,i)=>entry(u.purchase,u.ownerId,i%17));known(e);try{const v=validateFleet(e,m,'standard','free',{battleYear:s.definition.year});validateFleetPurchaseGroups(v,m);}catch{throw new RangeError('Combined fleets no longer meet campaign deployment restrictions');}}
