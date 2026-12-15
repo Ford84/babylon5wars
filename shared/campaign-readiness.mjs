@@ -49,7 +49,7 @@ export function advanceCampaignReadiness(battle,die){for(const ship of battle.sh
 export const inactiveCruiseWeapons=t=>Object.entries(t.campaignReadiness?.weapons??{}).filter(([,w])=>!w.active).map(([id])=>id);
 export function flightReady(t,id,turn){const f=t.campaignReadiness?.flights?.[id];return !f||f.active&&turn>=f.pilotReadyTurn;}
 export function surpriseRestricted(t,turn){return t?.campaignReadiness?.mode==='surprised'&&turn<=2;}
-export function surpriseAdvantage(source,target,turn){return turn<=2&&source?.private_state?.trial?.campaignReadiness?.ambushAdvantage===true&&surpriseRestricted(target?.private_state?.trial,turn);}
+export function surpriseAdvantage(source,target,turn){return turn<=2&&(source?.private_state?.trial?.campaignReadiness?.ambushAdvantage===true||source?.campaignAmbushAdvantage===true)&&surpriseRestricted(target?.private_state?.trial,turn);}
 export function damageFloor(sides,n,advantage){return advantage?Math.max(sides===10?3:sides===6?2:1,n):n;}
 
 export function recoveryPower(mode,turn,nominal){
