@@ -1,6 +1,9 @@
 import {validateFleet,validateFleetPurchaseGroups,fleetEntryPoints} from './fleet-setup.mjs';
 import {getBuiltinShip,listBuiltinShips} from './ship-catalog.mjs';
-import {isStarbase} from './starbase-rules.mjs';
+import {restoreCompletedCriticals} from './critical-repair.mjs';
+import {isCapacitorHull} from './vorlon-power.mjs';
+import {hasPhasing} from './shadow-phasing.mjs';
+import {isStarbase,systemDamageCapacity} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {hasFirstOneCapability} from './first-one-technology.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -24,10 +27,12 @@ function strategicCondition(u){
  // No invented conversion of a tactical turn to a strategic pulse.
  return effectiveCondition({libraryId:u.catalogId,condition:p.condition,...p.inventory,advancedSystems:p.advanced},p.sourceTurn+2);
 }
-function rank(u){const h=reviewedHull(u),e=strategicCondition(u),ew=e?e.sensorStrength:h.sensorStrength??0;return ew===0?0:detectionRank({kind:u.kind,ew,base:isStarbase(h),elint:!!h.elint,advanced:hasFirstOneCapability(h,'advancedSensors')});}
-export const campaignFleetRules={lookup,points:fleetEntryPoints,detectionRank:rank,destroyed:(ship,turn)=>effectiveCondition(ship.private_state.trial,turn).shipDestroyed,settleCraft:settleCampaignCraft,
+function rank(u){const h=reviewedHull(u),e=strategicCondition(u),ew=Math.max(0,(e?e.sensorStrength:h.sensorStrength??0)-(u.endurancePenalty??0));return ew===0?0:detectionRank({kind:u.kind,ew,base:isStarbase(h),elint:!!h.elint,advanced:hasFirstOneCapability(h,'advancedSensors')});}
+export const campaignFleetRules={lookup,points:fleetEntryPoints,
+ logisticsProfile(u){const h=reviewedHull(u),e=strategicCondition(u)??effectiveCondition({libraryId:u.catalogId},1);return {shipClass:h.class,freeThrust:e.freeThrust,systems:h.scs.systems.map(x=>({id:x.id,kind:x.kind,section:x.section,boxes:systemDamageCapacity(h,x)})),repairSupported:!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h),serviceOperational:!e.shipDestroyed&&!e.commandDisabled&&!e.powerOff&&!u.enduranceImmobile&&e.freeThrust>(u.endurancePenalty??0)};},
+ repairCriticals(u,ids){const p=validateCarryover(u.condition,u);const before={condition:structuredClone(p.condition),advancedSystems:structuredClone(p.advanced),...structuredClone(p.inventory)},after=structuredClone(before);for(const x of after.condition.repairCriticals??[])if(ids.includes(x.id)){x.completedTurn=p.sourceTurn;x.paid=x.cost;}restoreCompletedCriticals(before,after);p.condition=after.condition;p.advanced=after.advancedSystems;for(const k of Object.keys(p.inventory))p.inventory[k]=after[k];},detectionRank:rank,destroyed:(ship,turn)=>effectiveCondition(ship.private_state.trial,turn).shipDestroyed,settleCraft:settleCampaignCraft,
  movementCapability(u){const h=reviewedHull(u);
- const e=strategicCondition(u),mobile=!isStarbase(h)&&!isOrbitalSatellite(h)&&(!e||!e.shipDestroyed&&e.freeThrust>0&&Object.values(e.thrusterRatings).some(n=>n>0)),elint=!!h.elint&&(!e||e.sensorStrength>0),shadowRange=rank(u);
+ const e=strategicCondition(u),mobile=!u.enduranceImmobile&&!isStarbase(h)&&!isOrbitalSatellite(h)&&(!e||!e.shipDestroyed&&e.freeThrust>(u.endurancePenalty??0)&&Object.values(e.thrusterRatings).some(n=>n>0)),elint=!!h.elint&&((e?.sensorStrength??h.sensorStrength??0)>(u.endurancePenalty??0)),shadowRange=rank(u);
  const commerce=h.faction==='Civilian'||h.scs?.systems?.some(s=>s.kind==='cargo')===true;
  return {mobile,jump:mobile&&Number.isFinite(h.jumpDelay)&&h.jumpDelay>0&&(!e||h.scs.systems.some(x=>x.kind==='jump-engine'&&!e.destroyedSystems.includes(x.id))),elint,shadowRange,commerce};
  },
