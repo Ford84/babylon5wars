@@ -91,8 +91,8 @@ import {buildBattleView} from './battle-view.mjs';
 import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
 export {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
-export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',aiPlayers=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie,minefieldResearch=null}={}){
- const battle=initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,aiPlayers,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie,minefieldResearch});
+export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',aiPlayers=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie,minefieldResearch=null,skipInitialDamageIds=[]}={}){
+ const battle=initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,aiPlayers,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie,minefieldResearch,skipInitialDamageIds});
  if(battle.scenario?.npcScenario){updateNpcProgress(battle,0);const outcome=npcScenarioOutcome(battle.scenario.npcScenario,battle.npcInitialOwners,battle.npcInitialOwners,battle.npcObjectiveStatus,0);if(outcome){finishNpcBattle(battle,outcome);return battle;}}
  return completePassiveActions(battle);
 }
