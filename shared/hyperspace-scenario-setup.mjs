@@ -38,3 +38,10 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
  }
  return {hazards,scenario,experimental:true};
 }
+
+// The map selection and specialist terrain must be persisted together; the
+// ordinary graphical terrain builder does not accept these descriptors.
+export function hyperspaceBattlefieldSettings(hazards,context){
+ const checked=validateScenarioHazards(hazards,{...context,environment:'hyperspace',terrainType:'hyperspace'});
+ return {mapEnvironment:'hyperspace',terrainType:'hyperspace',terrainHazards:checked.hazards};
+}
