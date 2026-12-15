@@ -26,7 +26,7 @@ function visibleTarget(s,actor,targetId){
 function validateOrder(s,f,o,rules){
  exact(o,['taskForceId','mission','path','jump','targetId']);check(o.taskForceId===f.id&&MISSIONS.includes(o.mission),'Invalid fleet order');
  check(s.definition.missions===true||o.mission==='combat','Optional missions disabled');const cap=capability(s,f,rules);
- const path=o.path??[];check(Array.isArray(path)&&path.every(id)&&path.length<=(o.mission==='convoy'?2:1),'Invalid movement path');
+ const path=o.path??[];if(f.retreat)check(f.retreat.duePulse===s.pulse+1&&o.mission==='combat'&&Array.isArray(path)&&path.length===1&&!o.jump&&!o.targetId,'Defeated fleet must retreat one adjacent hex this pulse');check(Array.isArray(path)&&path.every(id)&&path.length<=(o.mission==='convoy'?2:1),'Invalid movement path');
  if(f.location.kind==='transit'){check(o.mission===(f.mission??'combat')&&!path.length&&!o.jump&&!o.targetId,'Fleet is in hyperspace transit');return {mission:o.mission,path:[]};}
  if(o.mission==='convoy')check(cap.commerce,'Convoy requires a reviewed commerce vessel');
  if(o.mission==='ambush')check(!path.length&&!o.jump&&!o.targetId,'Ambush is stationary');
@@ -67,6 +67,7 @@ function resolvePulse(s,rules){
    if(f.silentPulses%2===0)continue;
   }else delete f.silentPulses;
   if(o.path.length)f.location=loc(f.location.systemId,o.path[0]);
+  if(f.retreat)delete f.retreat;
  }
  markContacts(s,blocked);
  refreshContacts(s,rules);
@@ -96,7 +97,7 @@ export function reduceMovement(s,c,actor,rules){
  check(s.setup?.consent?.some(x=>x.id===actor&&x.accepted),'Campaign not found');check(record(c),'Invalid campaign command');
  if(c.type==='encounter-decision'){
   exact(c,['type','encounterId','choice']);check(s.status==='awaiting-battle'&&['fight','decline'].includes(c.choice),'No encounter decision available');const m=ensurePulse(s),e=m.encounters.find(x=>x.id===c.encounterId&&x.status==='pending'&&x.decisions.some(d=>d.ownerId===actor));check(e,'Encounter not found');const d=e.decisions.find(x=>x.ownerId===actor);check(d.choice===null,'Decision already submitted');d.choice=c.choice;if(c.choice==='fight')e.status='battle-requested';else if(e.decisions.every(x=>x.choice==='decline'))e.status='declined';
-  if(m.encounters.every(x=>x.status==='declined'))s.status='active';return;
+  if(m.encounters.every(x=>['declined','resolved'].includes(x.status)))s.status='active';return;
  }
  check(s.status==='active','Campaign movement is paused');const m=ensurePulse(s);check(s.pulse<(s.definition.maxPulses??1000),'Campaign pulse limit reached; victory evaluation pending');check(!m.locked.includes(actor),'Orders already locked');
  if(c.type==='orders'){
