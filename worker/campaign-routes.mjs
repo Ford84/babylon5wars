@@ -24,8 +24,14 @@ export async function campaignRoute({req,env,db,path,user},rules){
    const s=newSetup({campaignId,ownerId:user.id,opponentId:b.opponentId,seed:seed(),scenario,creationFingerprint:fingerprint});
    try{return json(await insertCampaign(db,s,user.id),201);}catch(e){const replay=await existing();if(replay)return replay;throw e;}
   }
-  const match=path.match(/^\/api\/campaigns\/([A-Za-z0-9_-]+)(\/(?:setup|movement))?$/);if(!match||!id(match[1]))return fail('Campaign route not found',404);const campaignId=match[1];
+  const match=path.match(/^\/api\/campaigns\/([A-Za-z0-9_-]+)(\/(?:setup|movement|battle))?$/);if(!match||!id(match[1]))return fail('Campaign route not found',404);const campaignId=match[1];
   if(!match[2]&&req.method==='GET')return json(await loadCampaign(db,campaignId,user.id));
+  if(match[2]==='/battle'){
+   const {launchCampaignBattle,campaignBattleStatus}=await import('./campaign-battle-persistence.mjs');
+   if(req.method==='GET'){const encounterId=new URL(req.url).searchParams.get('encounterId');if(!id(encounterId))return fail('Invalid encounter ID');return json(await campaignBattleStatus(db,campaignId,user.id,encounterId));}
+   if(req.method==='POST'){const b=await readBody(req);if(!exact(b,['encounterId','expectedRevision'])||!id(b.encounterId))return fail('Invalid battle launch request');const {campaignBattleEngine}=await import('./campaign-battle-engine.mjs');return json(await launchCampaignBattle(db,{campaignId,actorId:user.id,encounterId:b.encounterId,expectedRevision:b.expectedRevision},campaignBattleEngine));}
+   return fail('Campaign route not found',404);
+  }
   if(match[2]&&req.method==='POST'){
    const b=await readBody(req);if(!exact(b,['commandId','expectedRevision','command'])||!record(b.command))return fail('Invalid setup command');
    return json(await applyCampaignCommand(db,{campaignId,actorId:user.id,expectedRevision:b.expectedRevision,commandId:b.commandId,command:b.command},(s,c,a)=>match[2]==='/movement'?reduceMovement(s,c,a,rules):reduceSetup(s,c,a,rules)));
