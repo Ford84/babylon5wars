@@ -1,3 +1,4 @@
+import {damageFloor} from './campaign-readiness.mjs';
 import {fighterCloudGroup} from './shadow-energy-cloud.mjs';
 import {isShadowFighter,polarityOptions,polarityReadiness,polarityFire} from './shadow-fighter-bombs.mjs';
 import {isVorlonAssaultFighter,assaultFighterWeaponOptions} from './vorlon-assault-fighter.mjs';
@@ -49,7 +50,7 @@ export function recordFighterWeaponFire(data,flight,turn,id='primary',slots=null
  if(weapon.snapFire)return {...flight,fighters:flight.fighters.map(x=>x.slot===weapon.slot?spendFighterAmmunition(x,data.ammunitionWeapon,1,turn):x),weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
  return {...flight,lastWeaponTurn:turn,weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
 }
-export function rollFighterWeaponDamage(weapon,die,range=0){
+export function rollFighterWeaponDamage(weapon,die,range=0,{surprise=false}={}){
  if(!Number.isSafeInteger(range)||range<0)throw new RangeError('Invalid weapon damage range');
  if(Number.isSafeInteger(weapon.fixedDamage)&&weapon.fixedDamage>=0)return weapon.fixedDamage;
  const match=/^(\d+)d(\d+)([+-]\d+)?$/i.exec(weapon.damage);
@@ -57,7 +58,7 @@ export function rollFighterWeaponDamage(weapon,die,range=0){
  const count=Number(match[1]),sides=Number(match[2]);
  if(count<1||count>100||sides<2||sides>1000)throw new RangeError('Invalid damage dice');
  let total=Number(match[3]||0);
- for(const roll of rollDice(die,sides,count))total+=roll;
+ for(const roll of rollDice(die,sides,count))total+=damageFloor(sides,roll,surprise);
  return Math.max(0,total-(weapon.damageLossPerHex??0)*range);
 }
 
