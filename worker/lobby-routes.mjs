@@ -87,7 +87,17 @@ export async function gameLobbyRoute({req,db,gameId,game,members,route,user}){
   const explicitType=Object.hasOwn(b,'battlefieldType'),resizeStorm=!explicitType&&mapPreset!==game.map_preset&&game.terrain_hazards?.some(h=>isGeneratedTerrain(h)||h.type==='planet');
   if(explicitType||resizeStorm){
    const type=explicitType?b.battlefieldType:battlefieldType(game),blackHoleStrength=b.blackHoleStrength??blackHoleField(game.terrain_hazards)?.strength??1;
-   let settings;try{settings=battlefieldSettings(type,mapPreset,explicitType?(b.terrainHazards??(game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h))):(game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h)),{blackHoleStrength});validateScenarioHazards(settings.terrainHazards,{mapPreset,environment:isBlackHoleMap(type)?type:settings.mapEnvironment,terrainType:settings.terrainType,mode:game.mode,privateFleets:game.private_fleets===1});}catch(e){return fail(e.message);}
+   let settings;try{
+    const hazards=explicitType&&Object.hasOwn(b,'terrainHazards')?b.terrainHazards:(game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h));
+    const context={mapPreset,mode:game.mode,privateFleets:game.private_fleets===1,owners:members.map(m=>m.user_id)};
+    if(type==='hyperspace'){
+     const {hazards:checked}=validateScenarioHazards(hazards,{...context,environment:'hyperspace',terrainType:'hyperspace'});
+     settings={mapEnvironment:'hyperspace',terrainType:'hyperspace',terrainHazards:checked};
+    }else{
+     settings=battlefieldSettings(type,mapPreset,hazards,{blackHoleStrength});
+     validateScenarioHazards(settings.terrainHazards,{...context,environment:isBlackHoleMap(type)?type:settings.mapEnvironment,terrainType:settings.terrainType});
+    }
+   }catch(e){return fail(e.message);}
    const board=storedBoard(mapPreset);
    const updated=await db.prepare("UPDATE games SET map_preset=?,map_shape=?,model_id=?,map_environment=?,map_artwork=?,terrain_type=?,terrain_hazards_json=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(board.size,board.shape,modelId,settings.mapEnvironment,storedMapArtwork(explicitType?type:(game.map_artwork??game.map_environment??settings.mapEnvironment)),settings.terrainType,JSON.stringify(settings.terrainHazards),gameId,game.revision).run();
    if(updated.meta.changes!==1)return fail('Battle changed; refresh and try again',409);
