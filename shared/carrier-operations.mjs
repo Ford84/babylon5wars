@@ -39,7 +39,7 @@ export function hangarOptions(s,ship){
  const reasons=[];
  if(e.shipDestroyed||ship.withdrawn)reasons.push('Carrier Unavailable');
  if(phaseRestrictions(t.condition.damage,s.turn).fighterBlocked)reasons.push('Shadow phasing prevents launch and recovery');
- if(e.powerOff||t.jump?.maintaining&&!isCapacitorHull(hull)||!independent&&t.powerAllocation?.deactivated?.includes('hangar'))reasons.push('Hangar Unpowered');
+ if(e.powerOff||t.jump?.maintaining&&!isCapacitorHull(hull)||!independent&&!surpriseRestricted(t,s.turn)&&t.powerAllocation?.deactivated?.includes('hangar'))reasons.push('Hangar Unpowered');
  if(!capacity)reasons.push(!independent&&!hangar?'No Hangar':'Hangar Destroyed');
  if(m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)reasons.push('Carrier Pivoted Or Rolled This Turn');
  const baseRate=damagedHangarRate(hull?.hangarRate??2,t.condition.effects.hangarCollapse),quality=crewQuality(hull);
@@ -65,6 +65,7 @@ export function hangarOptions(s,ship){
  const cargo=cargoHangarView(s,ship,result.available,bays);if(cargo)result.cargo=cargo;
  if(t.campaignReadiness){
   result.fighterAboard=result.fighterAboard.filter(f=>flightReady(t,f.id,s.turn));
+  result.fighterSupport.combine=result.fighterSupport.combine.filter(g=>g.flightIds.every(id=>flightReady(t,id,s.turn)));
   if(surpriseRestricted(t,s.turn)){
    // Recovery remains permitted; no launches or other hangar service.
    result.aboard=[];result.fighterAboard=[];result.rejoinFlights=[];result.podReload=[];result.marineLoad=[];result.tractorRecover=[];
