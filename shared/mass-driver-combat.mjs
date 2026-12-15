@@ -15,7 +15,7 @@ export function massDriverFireAdmission({shooter,target,mount,blockingHexes=[],u
  if(!eligible.allowed)return eligible;
  const source=profile(shooter),installed=source?.weaponMounts?.find(m=>m.id===mount?.id&&m.weaponId==='mass-driver');
  if(!massDriverResearchMount(source,installed))return {allowed:false,reason:'No reviewed research Mass Driver mount'};
- const arc=physicalMountArc({shooter,target,arc:installed.arc});if(!arc.allowed)return arc;
+ const arc=physicalMountArc({shooter,target,arc:installed.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null});if(!arc.allowed)return arc;
  if(!verifiedTerrain)return {allowed:false,reason:'Terrain and line of sight not verified'};
  const los=lineOfSight({shooter,target,blockingHexes,units});return los.clear?{allowed:true}:{allowed:false,reason:los.reason};
 }
@@ -26,7 +26,7 @@ export const massDriverInterception=contributions=>conventionalInterception(cont
 export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},direction,sectionChoice,resolvedDamage}){
  const hull=profile(target);if(!hull||state?.libraryId!==hull.id||state.shipDestroyed||!Number.isSafeInteger(turn)||turn<1)throw new RangeError('Invalid Mass Driver target state');
  const eligible=massDriverResearchTarget(shooter,target,hull,isStarbase(hull));if(!eligible.allowed)throw new RangeError(eligible.reason);
- const printedDamage=massDriverDamage(dice),damage=resolvedDamage??printedDamage,bearing=facingDirections(shooter,target);
+ const printedDamage=massDriverDamage(dice),damage=resolvedDamage??printedDamage,bearing=facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null});
  if(!Number.isSafeInteger(damage)||damage<0)throw new RangeError('Invalid resolved Mass Driver damage');
  if(!Number.isFinite(bearing.relative))return {requiresChoice:true,choiceType:'sameHexBearing',reason:bearing.reason};
  let incoming=bearing.direction,section;
