@@ -1,3 +1,4 @@
+import {readinessEffects,surpriseThrust,surpriseRestricted} from './campaign-readiness.mjs';
 import {isFirstOneTechnology} from './first-one-technology.mjs';
 import {specialCondition} from './shadow-special-scenarios.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
@@ -81,7 +82,14 @@ export function effectiveCondition(trial,turn){
  offensiveLimited:e.offensiveLimited||!!command?.offensiveLimited||temporary.offensiveLimited,ewLock:(command?command.ewLock:e.ewLock?.turn===turn?e.ewLock:null)??(temporary.ewLock?trial.unreliableTurn?.ewLock??null:null),
  thrusterRatings,
  hangarCapacity:hull.shadow?.regenerationOutpost===true?systems.filter(s=>s.kind==='hangar'&&!destroyed.includes(s.id)).reduce((n,s)=>n+s.boxes,0):hasIndependentBays(hullProfile(trial.libraryId))?hangarBayStates(hullProfile(trial.libraryId),trial,{destroyedSystems:destroyed}).reduce((n,b)=>n+b.capacity,0):dead('hangar')?0:Math.max(0,(systems.find(system=>system.id==='hangar')?.boxes??0)-(d.tracks.hangar?.marked||0)),weapons:e.weapons};
- return specialCondition(trial,turn,base,isFirstOneTechnology(hull));
+ const result=specialCondition(trial,turn,base,isFirstOneTechnology(hull));
+ if(trial.campaignReadiness){
+  const mode=trial.campaignReadiness.mode;
+  result.initiativeModifier+=readinessEffects(mode,turn).initiative;
+  result.freeThrust=surpriseThrust(result.freeThrust,mode,turn);
+  if(surpriseRestricted(trial,turn))result.sensorStrength=0;
+ }
+ return result;
 }
 // Compatibility projection is derived exclusively from the canonical condition.
 // The existing movement reducer consumes this projection, never editable fields.
