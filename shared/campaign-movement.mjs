@@ -1,3 +1,4 @@
+import {ageLogisticsPulse,settleLogisticsPulse} from './campaign-logistics.mjs';
 import {validateConvoyOrder,advanceConvoy,settleEconomyPulse} from './campaign-economy.mjs';
 import {check,id,record,integer,copy,campaignRoll,validateCampaign} from './campaign-state.mjs';
 import {refreshContacts,pursuitObservation} from './campaign-intelligence.mjs';
@@ -89,17 +90,18 @@ function resolvePulse(s,rules){
   markContacts(s,blocked);
   refreshContacts(s,rules);
  }
+ ageLogisticsPulse(s,rules,prior,orders);
  const groups=new Map();for(const f of sorted(s.taskForces)){if(f.location.kind!=='system')continue;const key=f.location.systemId+':'+f.location.hexId;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(f);}
  movement.encounters=[...groups.values()].filter(g=>new Set(g.map(f=>f.ownerId)).size>1).map((g,i)=>({id:'encounter-'+s.pulse+'-'+i,pulse:s.pulse,location:copy(g[0].location),taskForceIds:g.map(f=>f.id),decisions:[...new Set(g.map(f=>f.ownerId))].sort().map(ownerId=>({ownerId,choice:null})),status:'pending'}));
  refreshContacts(s,rules);
- s.orders=[];movement.locked=[];if(movement.encounters.length)s.status='awaiting-battle';else settleEconomyPulse(s,rules);
+ s.orders=[];movement.locked=[];if(movement.encounters.length)s.status='awaiting-battle';else {settleLogisticsPulse(s,rules);settleEconomyPulse(s,rules);}
  s.journal.push({type:'pulse-resolved',audience:s.participants.map(p=>p.id),message:'Campaign pulse '+s.pulse+' resolved'});
 }
 export function reduceMovement(s,c,actor,rules){
  check(s.setup?.consent?.some(x=>x.id===actor&&x.accepted),'Campaign not found');check(record(c),'Invalid campaign command');
  if(c.type==='encounter-decision'){
   exact(c,['type','encounterId','choice']);check(s.status==='awaiting-battle'&&['fight','decline'].includes(c.choice),'No encounter decision available');const m=ensurePulse(s),e=m.encounters.find(x=>x.id===c.encounterId&&x.status==='pending'&&x.decisions.some(d=>d.ownerId===actor));check(e,'Encounter not found');const d=e.decisions.find(x=>x.ownerId===actor);check(d.choice===null,'Decision already submitted');d.choice=c.choice;if(c.choice==='fight')e.status='battle-requested';else if(e.decisions.every(x=>x.choice==='decline'))e.status='declined';
-  if(m.encounters.every(x=>['declined','resolved'].includes(x.status))){s.status='active';settleEconomyPulse(s,rules);}return;
+  if(m.encounters.every(x=>['declined','resolved'].includes(x.status))){s.status='active';settleLogisticsPulse(s,rules);settleEconomyPulse(s,rules);}return;
  }
  check(s.status==='active','Campaign movement is paused');const m=ensurePulse(s);check(s.pulse<(s.definition.maxPulses??1000),'Campaign pulse limit reached; victory evaluation pending');check(!m.locked.includes(actor),'Orders already locked');
  if(c.type==='orders'){
