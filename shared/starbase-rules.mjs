@@ -225,10 +225,10 @@ export function ordinaryCalledSideThruster(s){
 }
 // A primary weapon is an exception to the facing-side requirement, not a
 // licence to target internal primary equipment after that weapon is lost.
-export function baseCalledSystemLocation(hull,damage,calledShot){
+export function baseCalledSystemLocation(hull,damage,calledShot,allowSurpriseStructure=false){
  if(!hull||!calledShot?.systemId)return null;
  const s=systems(hull).find(x=>x.id===calledShot.systemId&&baseSystemInSection(hull,x,calledShot.section));
- if(!s||s.kind==='structure'||(!isStarbase(hull)&&!ordinaryCalledSystemEligible(hull,s))||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
+ if(!s||s.kind==='structure'&&!allowSurpriseStructure||(!isStarbase(hull)&&s.kind!=='structure'&&!ordinaryCalledSystemEligible(hull,s))||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
  // The declaration uses the real SCS track section even for a side attack.
  // A lost forward block alone does not destroy a dual-attached Cannon.
  const lightning=lightningCalledAspects(hull,s);
