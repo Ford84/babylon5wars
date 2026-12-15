@@ -33,7 +33,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
   if(!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length)fail('Invalid power deactivation');
   if(surpriseRestricted(t,s.turn)){if(purchasedThrust||extraEW||command.doubleArm?.length||Object.values(command.tractorReserve??{}).some(Boolean)||command.extraJumpRecharge||command.missileTransfers?.length)fail('Surprised ship has no usable reactor power');shutdown=false;deactivated=Object.keys(systemPower).filter(id=>!e.destroyedSystems.includes(id));}
-  else if(t.campaignReadiness)deactivated=[...new Set([...deactivated,...inactiveCruiseWeapons(t).filter(id=>!e.destroyedSystems.includes(id))])];
+  else if(t.campaignReadiness)deactivated=[...new Set([...deactivated,...inactiveCruiseWeapons(t).filter(id=>!e.destroyedSystems.includes(id)&&Object.hasOwn(systemPower,id))])];
   if(e.shadowCloud?.consecutive>0&&(extraEW||command.extraJumpRecharge))fail('Energy Damping Field prevents extra EW and jump recharge purchases');
   if(isCapacitorHull(hull)){
    if(!Array.isArray(deactivated)||deactivated.length||command.doubleArm?.length||Object.keys(command.tractorReserve??{}).length||Object.keys(command.guardianModes??{}).length||command.missileTransfers?.length)fail('Unsupported capacitor system order');
