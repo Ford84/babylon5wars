@@ -5,7 +5,7 @@ import {hullProfile,hullSystems} from './hull-registry.mjs';
 import {facingDirections,physicalMountArc,lineOfSight} from './weapon-targeting.mjs';
 import {isStarbase,chooseBaseSection,systemDamageCapacity} from './starbase-rules.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
-import {massDriverDamage,massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain} from './specialist-warfare.mjs';
+import {massDriverDamage,massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain,massDriverDarkMatterHexes} from './specialist-warfare.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {adaptiveProtection} from './adaptive-armour.mjs';
 import {conventionalInterception} from './interception-policy.mjs';
@@ -19,8 +19,8 @@ export function massDriverFireAdmission({shooter,target,mount,blockingHexes=[],u
  if(!massDriverResearchMount(source,installed))return {allowed:false,reason:'No reviewed research Mass Driver mount'};
  const arc=physicalMountArc({shooter,target,arc:installed.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null});if(!arc.allowed)return arc;
  if(!verifiedTerrain)return {allowed:false,reason:'Terrain and line of sight not verified'};
- if(!massDriverResearchTerrain(terrain,terrainHazards))return {allowed:false,reason:'Mass Driver research requires clear space or a nebula without dark matter'};
- const los=lineOfSight({shooter,target,blockingHexes,units});return los.clear?{allowed:true}:{allowed:false,reason:los.reason};
+ if(!massDriverResearchTerrain(terrain,terrainHazards,shooter,target))return {allowed:false,reason:'Mass Driver requires a reviewed single-map environment without dark matter at either endpoint'};
+ const los=lineOfSight({shooter,target,blockingHexes:[...blockingHexes,...massDriverDarkMatterHexes(terrainHazards)],units});return los.clear?{allowed:true}:{allowed:false,reason:los.reason??'Line of sight blocked by terrain or dark matter'};
 }
 export const massDriverInterception=contributions=>conventionalInterception(contributions,{noDegradation:true});
 // Called only for an already confirmed hit; no hit-location die is requested.

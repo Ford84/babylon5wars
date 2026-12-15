@@ -177,13 +177,13 @@ test('fighter defensive reserves cannot escort a ship against non-ballistic Mass
 test('nebula declaration and admission agree; unsupported terrain stays gated',()=>{
  const [a,b]=make(),mount=research.weaponMounts.find(m=>m.id===shot.mountId);
  const admission=terrain=>massDriverFireAdmission({shooter:a,target:b,mount,verifiedTerrain:true,terrain});
- for(const terrain of ['clear-space','nebula']){
+ for(const terrain of ['clear-space','nebula','hyperspace']){
   assert.equal(admission(terrain).allowed,true);
   assert.equal(validateFireDeclaration({playerId:'p1',ships:[a,b],turn,fire:{shots:[shot]},terrain}).shots.length,1);
  }
- for(const terrain of ['dark-matter','hyperspace','electromagnetic-storm']){
+ for(const terrain of ['dark-matter','electromagnetic-storm']){
   assert.equal(admission(terrain).allowed,false);
-  assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[a,b],turn,fire:{shots:[shot]},terrain}),/requires clear space or a nebula/);
+  assert.throws(()=>validateFireDeclaration({playerId:'p1',ships:[a,b],turn,fire:{shots:[shot]},terrain}),/requires a reviewed single-map environment/);
  }
 });
 test('guided nebula fire applies shield choice, adaptive armour, and one damage penalty per die; replay agrees',()=>{
@@ -348,4 +348,13 @@ test('source-reviewed stationary Vorlon Planet-Killer: shields and adaptive matt
  assert.equal(replay.outcomes[0].shieldAbsorbed,6);assert.equal(replay.outcomes[0].permanentAbsorbed,5);assert.equal(replay.outcomes[0].adaptiveAbsorbed,3);
  assert.deepEqual(replay.states.b.tracks.power_capacitor,t.condition.damage.tracks.power_capacitor);
  assert.deepEqual(projectTrial({...t,condition:{...t.condition,damage:replay.states.b}},turn).vorlonPower,t.vorlonPower);
+});
+
+test('remote dark matter does not disable public Mass Driver combat, but hidden endpoints and intervening cloud cells remain gated',()=>{
+ const [a,b]=make(),mount=research.weaponMounts.find(m=>m.id===shot.mountId);
+ const check=hexes=>{const terrainHazards=[{type:'dark-matter-cloud',hexes}];return {admission:massDriverFireAdmission({shooter:a,target:b,mount,verifiedTerrain:true,terrain:'clear-space',terrainHazards}),declare:()=>validateFireDeclaration({playerId:'p1',ships:[a,b],turn,fire:{shots:[shot]},terrainHazards})};};
+ const remote=check([{q:12,r:12}]);assert.equal(remote.admission.allowed,true);assert.equal(remote.declare().shots.length,1);
+ for(const hexes of [[{q:a.q,r:a.r}],[{q:b.q,r:b.r}],[{q:4,r:5}]]){const blocked=check(hexes);assert.equal(blocked.admission.allowed,false);assert.throws(blocked.declare,/dark matter|Line of sight blocked/);}
+ const hidden={...b,contactOnly:true,private_state:undefined,public_state:{contactOnly:true,unitClass:'enormous'}};
+ assert.equal(massDriverFireAdmission({shooter:a,target:hidden,mount,verifiedTerrain:true,terrainHazards:[{type:'dark-matter-cloud',hexes:[{q:12,r:12}]}]}).allowed,false);
 });

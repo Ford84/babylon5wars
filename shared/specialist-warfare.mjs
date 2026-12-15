@@ -99,8 +99,16 @@ export function massDriverTotalDerelict(target,hull){
  const systems=hull.scs?.systems??[],engines=systems.filter(s=>s.kind==='engine'),thrusters=systems.filter(s=>s.kind==='thruster');
  return engines.length>0&&thrusters.length>0&&[...engines,...thrusters].every(s=>s.verified===true&&integer(s.boxes,1)&&integer(damage.tracks[s.id]?.marked)&&damage.tracks[s.id].marked===s.boxes);
 }
-// Kitchen Sink 12.5.7 / Compendium Nebulae. Other terrain remains research-gated.
-export const massDriverResearchTerrain=(terrain,terrainHazards=[])=>['clear-space','nebula'].includes(terrain)&&Array.isArray(terrainHazards)&&!terrainHazards.some(h=>h.type==='dark-matter-cloud');
+// Compendium Hyperspace Travel, Kitchen Sink §§12.5.7, 12.5.13. Single-map
+// hyperspace uses ordinary weapon rules and the actual post-current positions.
+// Hidden endpoints cannot use the public damage/target-eligibility path.
+export const massDriverDarkMatterHexes=hazards=>(hazards??[]).filter(h=>h.type==='dark-matter-cloud').flatMap(h=>h.hexes??[]);
+export function massDriverResearchTerrain(terrain,terrainHazards=[],shooter=null,target=null){
+ if(!['clear-space','nebula','hyperspace'].includes(terrain)||!Array.isArray(terrainHazards)||shooter?.contactOnly||target?.contactOnly)return false;
+ const clouds=massDriverDarkMatterHexes(terrainHazards);
+ if(!clouds.length)return !terrainHazards.some(h=>h.type==='dark-matter-cloud');
+ return [shooter,target].every(u=>u&&integer(u.q,-Number.MAX_SAFE_INTEGER)&&integer(u.r,-Number.MAX_SAFE_INTEGER)&&!clouds.some(p=>p.q===u.q&&p.r===u.r));
+}
 export function massDriverResearchTarget(shooter,target,hull,isBase=false){
  const e=massDriverEligibility(shooter,{...target,class:hull?.class,isBase,totalDerelict:massDriverTotalDerelict(target,hull)});if(!e.allowed)return e;
  if(!hull||['fighter-flight','shuttle','combat-flyer','planet'].includes(target.kind))return {allowed:false,reason:'Mass Driver requires a reviewed ship or base'};
