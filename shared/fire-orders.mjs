@@ -1,5 +1,5 @@
 import {isStarbase} from './starbase-rules.mjs';
-import {massDriverResearchMount,massDriverResearchTarget} from './specialist-warfare.mjs';
+import {massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain} from './specialist-warfare.mjs';
 import {isSlicer,isFullSlicer,isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
@@ -28,7 +28,7 @@ import {checkMountArc,lineOfSight,verifyBaseCalledShot} from './weapon-targeting
 const mounts=new Map(LIB.weaponMounts.map(m=>[m.id,m]));
 const isId=x=>typeof x==='string'&&x.length>0&&x.length<=128;
 const integer=x=>Number.isInteger(x);
-export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,elintDisruptions=[],blockingHexes=[]}){
+export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,elintDisruptions=[],blockingHexes=[],terrain='clear-space',terrainHazards=[]}){
  if(!Array.isArray(ships)||!isId(playerId)||!integer(turn)||turn<1||!fire||typeof fire!=='object'||Array.isArray(fire))throw new RangeError('Invalid fire declaration');
  if(!Array.isArray(fire.shots)||fire.shots.length>ships.reduce((n,s)=>n+(hullProfile(s.public_state?.libraryId)?.weaponMounts.reduce((a,m)=>a+(isSlicer(m.weaponId)?30:independentGunCount(hullProfile(s.public_state?.libraryId)?.weapons.find(w=>w.id===m.weaponId))),0)||0),0)||fire.shots.length>1000)throw new RangeError('Invalid fire shots');
  const byId=new Map(ships.map(s=>[s.id,s])),used=new Set(),out=[];
@@ -72,6 +72,8 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    const target=byId.get(shot.targetId);
    if(!target||target.owner_id===playerId||!isId(shot.targetId))throw new RangeError('Offensive fire needs an enemy ship target');
    if(card.id==='mass-driver'){
+     if(!massDriverResearchTerrain(terrain,terrainHazards))throw new RangeError('Mass Driver research requires clear space or a nebula without dark matter');
+     if(ships.some(u=>u.private_state?.trial?.chameleon))throw new RangeError('Mass Driver research requires a battle without CSS dual-record combat');
     if(!massDriverResearchMount(hullProfile(ship.public_state.libraryId),mount))throw new RangeError('Mass Driver mount remains research-only or has an unverified arc');
     const h=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId),eligibility=massDriverResearchTarget(ship,target,h,isStarbase(h));
     if(!eligibility.allowed)throw new RangeError(eligibility.reason);

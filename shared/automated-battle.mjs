@@ -78,6 +78,7 @@ import {fighterFlightData as currentFighterFlightData} from './fighter-catalog.m
 import {fighterTargeting} from './fighter-targeting.mjs';
 
 import {prepareFighterExchange,fighterExchangePrompt,finishFighterExchange} from './fighter-combat.mjs';
+import {resolveSmallCraftMineFire} from './battle-small-craft-mine-fire.mjs';
 import {carrierEscapeOptions,carrierEscapePresentation,applyCarrierEscape} from './carrier-escape.mjs';
 
 import {effectiveCCEWReserve} from './elint.mjs';
@@ -174,6 +175,7 @@ function endTurn(s,die){
   s.fighterExchange=prepareFighterExchange(flights,orders,geometry,die,s.turn,allIntercepts,{shuttles,flyerOrders,aspects:s.fighterAspects,ships:s.ships.filter(x=>live(x,s.turn)),ewContext:{units:attackShips(s),initial:s.ewSnapshot,disruptions:s.elintDisruptions}});record(s,'fighter_attacks_revealed',{attacks:s.fighterExchange.attacks});if(s.combatFlow==='guided'&&s.fighterExchange.attacks.length){s.fighterResultQueue=s.fighterExchange.attacks.map(a=>({actorId:small.find(f=>f.id===a.attackerId).owner_id,attackId:a.attackId,result:a.result,intercept:a.intercept,presentation:a.presentation,attackerId:a.attackerId,targetId:a.targetId}));s.fighterResultTier='exchange';next(s,'fighter_attack_result');return;}if(fighterExchangePrompt(s.fighterExchange)){next(s,'fighter_damage');return;}finishFighterCombat(s,die);return;}
  }
  if(s.operations&&s.flyerDropoutResolvedTurn!==s.turn){for(const f of activeCombatFlyers(s)){if(armedShuttleProfile(f)!==COMBAT_FLYER||f.lastDamagedTurn!==s.turn||shuttleBoxes(f)-f.damage>=10)continue;const roll=scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Combat Flyer Drop-Out',presentation:dropoutExplanation(shuttleBoxes(f)-f.damage)})(10),n=flyerDropout({...f,kind:'combat-flyer'},{turn:s.turn,roll,phase:'dropout'});Object.assign(f,n,{kind:'shuttle'});record(s,'combat_flyer_dropout',{craftId:f.id,roll,remaining:shuttleBoxes(f)-f.damage,droppedOut:f.status==='dropped-out'});}s.flyerDropoutResolvedTurn=s.turn;}
+ if(s.operations)resolveSmallCraftMineFire(s,die);
  if(s.operations&&s.fighterOrders&&s.fighterShipResolvedTurn!==s.turn){
   const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),ships=attackShips(s).filter(x=>s.ships.some(u=>u.id===x.id)&&live(x,s.turn));
   const flyerOrders=Object.values(s.flyerOrders??{}).flat().filter(o=>flyers.some(f=>f.id===o.attackerId)&&ships.some(x=>x.id===o.targetId));
@@ -334,7 +336,7 @@ function openFighterOrders(s){
 }
 function startFighterDeclarations(s){
  if(startEnormousCollisions(s)){if(s.phase!=='collision_resolution')next(s,'collision_resolution');return;}
- const flights=activeFighterFlights(s),flyers=activeCombatFlyers(s);s.fighterOrders={};s.flyerOrders={};s.capturedPilotOrders={};s.fighterExchange=null;s.fighterAspects=null;s.fighterResultQueue=[];s.fighterResultTier=null;s.fighterShipChoices={};
+ const flights=activeFighterFlights(s),flyers=activeCombatFlyers(s);s.fighterOrders={};s.flyerOrders={};s.capturedPilotOrders={};s.smallCraftMineOrders={};s.fighterExchange=null;s.fighterAspects=null;s.fighterResultQueue=[];s.fighterResultTier=null;s.fighterShipChoices={};
  if(!capturedPilotOwners(s).length&&![...flights,...flyers].some(f=>s.ships.some(x=>x.owner_id!==f.owner_id&&live(x,s.turn)))&&new Set(flights.map(f=>f.owner_id)).size<2){next(s,'fire_commit');return;}
  s.fighterOrders={};s.fighterExchange=null;next(s,'fighter_orders');
 }

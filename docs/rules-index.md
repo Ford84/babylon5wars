@@ -561,7 +561,14 @@ Stage 4A individual fighter tractor route: Compendium p92 / PDF p93; exact survi
 ### Phase 9H.3 — Mass Driver derelict admission (research only)
 Compendium PDF p91 / Kitchen Sink §8.7.1: total derelicts are exceptions to stationary ordinary-hull evasion. Conservative implementation requires all reviewed engine and thruster tracks destroyed on a stationary conventional capital/HCV, not a submitted flag or temporary shortage. This is an explicit implementation interpretation, not a printed damage threshold. Kitchen Sink §§12.5.5 and 6.8: existing asteroid LOS and fighter defence rules tested without expanding fighter escort fire to non-ballistic attacks. See docs/centauri-phase9h3.md and tests/mass-driver-integration.test.mjs. No public registration; latest CI pending.
 
+### Phase 9H.3 — nebula and conventional defences (research only)
+Kitchen Sink §12.5.7 (p260), Compendium Nebulae: no EW, halve positive fire control, one-point interception and per-die damage loss. Mass Driver preview, declaration, automatic and guided damage and replay share a clear-space/nebula research route. Kitchen Sink §§5.9–5.10 and 8.7.1: ordinary shields and assigned matter adaptive armour protect the facing structure; permanent conventional armour is bypassed and overkill discarded. Synthetic overlap and replay tests in tests/mass-driver-integration.test.mjs; source/gate limitations in docs/centauri-phase9h3.md. No advanced/hardened/First One defence activation or historical mount registration.
+
 - Stage 4B.4 follow-up: Compendium p90/PDF p91, Kitchen Sink §8.7.1 pp116–117, Tavor v3 SCS p1. Retain merged research-only Mass Driver guided/automatic pipeline, use shared target gate in weapon selector, and retain verified last-entry bearing in admission and structure damage. See `docs/centauri-phase9h3.md`, `tests/mass-driver-integration.test.mjs`. Missing Tavor arc wedges and optional conversion details remain explicit blockers.
+
+- Phase 9H.3 further research: Compendium PDF p91 optional Centauri conversion, Advanced Armor and Nebulae; Kitchen Sink §§8.7.1.1, 10.18.1.1, 12.5.7, 12.5.13, 14.14.1–14.14.2 Table 22. Source-defined module cost, removal, obstruction, mandatory pair and separate campaign BP reducer tested. Unprinted module geometry and specialist hidden-state routes remain gated. See `docs/centauri-phase9h3.md`, `tests/mass-driver-conversions.test.mjs`, `tests/planetary-bombardment.test.mjs`.
+
+- Stage 4B.3 conventional small-craft fire at stationary mines: Kitchen Sink §§9.9.5–9.9.6 pp174–175. See `shared/battle-small-craft-mine-fire.mjs`, `tests/battle-small-craft-mine-fire.test.mjs`. Shared weapon reservations, no specific fighter lock-on, doubled range penalty, local surplus and per-gun mine armour.
 
 
 ### Jump-point formation, entry, closure and arrival (PR #379)

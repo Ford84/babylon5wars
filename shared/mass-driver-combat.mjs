@@ -5,18 +5,20 @@ import {hullProfile,hullSystems} from './hull-registry.mjs';
 import {facingDirections,physicalMountArc,lineOfSight} from './weapon-targeting.mjs';
 import {isStarbase,chooseBaseSection,systemDamageCapacity} from './starbase-rules.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
-import {massDriverDamage,massDriverResearchMount,massDriverResearchTarget} from './specialist-warfare.mjs';
+import {massDriverDamage,massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain} from './specialist-warfare.mjs';
+import {adaptiveProtection} from './adaptive-armour.mjs';
 import {conventionalInterception} from './interception-policy.mjs';
 const profile=u=>hullProfile(u.private_state?.trial?.libraryId??u.public_state?.libraryId??u.libraryId);
 const structureFor=(h,section)=>hullSystems(h.id).find(s=>s.kind==='structure'&&s.section===section);
 // A future mounted weapon must prove its bearing and ordinary LOS before fire.
-export function massDriverFireAdmission({shooter,target,mount,blockingHexes=[],units=[],verifiedTerrain=false}){
+export function massDriverFireAdmission({shooter,target,mount,blockingHexes=[],units=[],verifiedTerrain=false,terrain='clear-space',terrainHazards=[]}){
  const hull=profile(target),eligible=massDriverResearchTarget(shooter,target,hull,isStarbase(hull));
  if(!eligible.allowed)return eligible;
  const source=profile(shooter),installed=source?.weaponMounts?.find(m=>m.id===mount?.id&&m.weaponId==='mass-driver');
  if(!massDriverResearchMount(source,installed))return {allowed:false,reason:'No reviewed research Mass Driver mount'};
  const arc=physicalMountArc({shooter,target,arc:installed.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null});if(!arc.allowed)return arc;
  if(!verifiedTerrain)return {allowed:false,reason:'Terrain and line of sight not verified'};
+ if(!massDriverResearchTerrain(terrain,terrainHazards))return {allowed:false,reason:'Mass Driver research requires clear space or a nebula without dark matter'};
  const los=lineOfSight({shooter,target,blockingHexes,units});return los.clear?{allowed:true}:{allowed:false,reason:los.reason};
 }
 export const massDriverInterception=contributions=>conventionalInterception(contributions,{noDegradation:true});
@@ -50,9 +52,12 @@ export function resolveMassDriverHit({shooter,target,state,dice,turn,ledger={},d
  }
  const system=structureFor(hull,section);if(!system)throw new RangeError('No reviewed facing structure');
  const capacity=systemDamageCapacity(hull,system),marked=state.tracks[system.id]?.marked;if(!Number.isSafeInteger(marked)||marked<0||marked>capacity)throw new RangeError('Invalid facing structure track');
- if(marked===capacity||(state.sectionsLost?.includes(section)||state.destroyedSections?.includes(section)))return {requiresChoice:false,state:structuredClone(state),damage,applied:0,discarded:damage,trace:[],section,ledger};
- const result=applyVorchanStandardVolley({state,damage,incoming,linkedLocation:{section,token:system.id,candidates:[system.id],systemId:system.id},forcedChart:section,matter:true,noOverkill:true,armourBypass:true,attacker:shooter,target,turn,attackerId:shooter.id,weaponCategory:'matter',weaponOrigin:'younger-race'});
+ if(marked===capacity||(state.sectionsLost?.includes(section)||state.destroyedSections?.includes(section)))return {requiresChoice:false,state:structuredClone(state),damage,applied:0,permanentAbsorbed:0,adaptiveAbsorbed:0,discarded:damage,trace:[],section,ledger};
+ const adaptiveArmour=adaptiveProtection(target.private_state?.trial?.advancedSystems?.adaptiveArmour,'matter');
+ const result=applyVorchanStandardVolley({state,damage,incoming,linkedLocation:{section,token:system.id,candidates:[system.id],systemId:system.id},forcedChart:section,matter:true,noOverkill:true,adaptiveArmour,attacker:shooter,target,turn,attackerId:shooter.id,weaponCategory:'matter',weaponOrigin:'younger-race'});
  if(result.requiresChoice)return result;
  const applied=result.state.tracks[system.id].marked-marked;
- return {...result,damage,applied,discarded:damage-applied,section,ledger};
+ // Canonical advanced/hardened armour still applies to younger-race matter weapons.
+ const permanentAbsorbed=Math.min(damage,result.trace[0]?.armour??0),adaptiveAbsorbed=Math.min(damage-permanentAbsorbed,result.trace[0]?.adaptiveArmour??0);
+ return {...result,damage,applied,permanentAbsorbed,adaptiveAbsorbed,discarded:damage-permanentAbsorbed-adaptiveAbsorbed-applied,section,ledger};
 }
