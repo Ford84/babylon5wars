@@ -333,3 +333,6 @@ Earth Stage 4H solar illumination candidate (14 December 2026): Stage 4G visual 
 
 ## Hyperspace visual calibration candidate
 Separate `/?hyperspaceCalibration=1` preview, authenticated global publication, revision-locked D1 row and bounded presentation uniforms. Existing defaults retained; live 3D hyperspace battles poll published settings every 15 seconds. No 2D or rules changes. Deployment requires the new migration and a Worker secret or variable `HYPERSPACE_EDITOR_USER_IDS` containing the comma-separated existing game-account IDs allowed to publish (default deny). The editor displays the signed-in user's own ID to simplify setup. Tests and deployment not yet verified.
+
+## Combined hyperspace terrain — effect-stack candidate
+Mixed categories are accepted by the terrain editor and authoritative setup adapter. `shared/hyperspace-effect-stack.mjs` drains per-hex contact work and child displacement before movement resumes; moving waveforms use the same contact reducer. Ship and craft thrust previews/commits share the same cost order. Existing checkpoint replay and once-per-turn markers remain authoritative. See rules index for combination conventions. Existing public multiplayer admission limits remain. Local full runtime verification unavailable; candidate requires CI and visual setup acceptance.
