@@ -15,6 +15,11 @@ export async function campaignRoute({req,env,db,path,user},rules){
  if(!campaignEnabled(env))return fail('Tactical Campaign disabled',404);
  if(!user?.id)return fail('Sign in required',401);
  try{
+  if(path==='/api/campaigns/opponent'&&req.method==='POST'){
+   const b=await readBody(req);if(!exact(b,['name'])||typeof b.name!=='string'||!b.name.trim()||b.name.length>100)return fail('Enter the exact player name');
+   const p=await db.prepare('SELECT id,display_name FROM users WHERE display_name=? COLLATE NOCASE AND id<>?').bind(b.name.trim(),user.id).first();
+   return p?json({id:p.id,name:p.display_name}):fail('Player not found',404);
+  }
   if(path==='/api/campaigns/template'&&req.method==='GET'){
    const q=new URL(req.url).searchParams;
    return json(q.get('progression')==='1'?testProgressionCampaignDefinition():q.get('basic')==='1'?testCampaignDefinition():q.get('logistics')==='1'?testLogisticsCampaignDefinition():q.get('economy')==='1'?testEconomicCampaignDefinition():testProgressionCampaignDefinition());
