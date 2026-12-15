@@ -4,7 +4,7 @@ import {validateFleet,validateFleetPurchaseGroups} from '../shared/fleet-setup.m
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {createBattle,SCENARIO_RULES} from '../shared/automated-battle.mjs';
 import {jumpRechargeAfterShutdown} from '../shared/jump-power.mjs';
-import {isStarbase} from '../shared/starbase-rules.mjs';
+import {isStarbase,systemDamageCapacity} from '../shared/starbase-rules.mjs';
 import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {ballisticProfile} from '../shared/ballistic-battle.mjs';
 import {updateBallisticPower} from '../shared/ballistic-weapons.mjs';
@@ -27,7 +27,12 @@ export const campaignBattleEngine={
    // Specialist reactor, organic and sectional power require separate review.
    // A normal fully ready battle remains supported by the existing engine.
    if(special)check(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!h.scenarioOnly,'Specialist campaign readiness requires reviewed adapter');
-   if(e.unit.condition.version===1)validateCarryover(e.unit.condition,e.unit);
+   if(e.unit.condition.version===1){
+    const p=validateCarryover(e.unit.condition,e.unit);
+    check(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!h.scenarioOnly,'Specialist persistent condition requires reviewed adapter');
+    const systems=h.scs.systems;
+    check(Object.keys(p.condition.damage.tracks).length===systems.length&&systems.every(sys=>Number.isSafeInteger(p.condition.damage.tracks[sys.id]?.marked)&&p.condition.damage.tracks[sys.id].marked>=0&&p.condition.damage.tracks[sys.id].marked<=systemDamageCapacity(h,sys)),'Saved damage exceeds pinned hull tracks');
+   }
   }
  },
  restoreCondition(battle,ship,p,u){
