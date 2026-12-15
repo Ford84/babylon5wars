@@ -16,7 +16,10 @@ test('public descriptors validate, preserve ordinary format and reject mixed/pri
   assert.throws(()=>validateScenarioHazards([h],{...config,mode:'solo-test'}));assert.throws(()=>validateScenarioHazards([h],{...config,privateFleets:true}));assert.throws(()=>validateScenarioHazards([h],{...config,environment:'normal-space'}));
  }
  assert.throws(()=>validateScenarioHazards([w,wave],config));assert.throws(()=>validateScenarioHazards([{...w,centre:{q:99,r:0}}],config));assert.throws(()=>validateScenarioHazards([{...r,resistanceByOwner:{stranger:1}}],config));
- const ordinary=[{id:'dust',type:'dust',hexes:[{q:2,r:2}]}];assert.deepEqual(validateScenarioHazards(ordinary,config),{hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false});
+ const ordinary=[{id:'dust',type:'dust',hexes:[{q:2,r:2}]}];assert.throws(()=>validateScenarioHazards(ordinary,config),/Only hyperspace/);
+ assert.throws(()=>validateScenarioHazards([...ordinary,w],config),/Only hyperspace/);
+ assert.deepEqual(validateScenarioHazards(ordinary,{...config,environment:'normal-space',terrainType:'clear-space'}),{hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false});
+ assert.deepEqual(validateScenarioHazards([],config).hazards,[]);
 });
 const players=[{user_id:'p1'},{user_id:'p2'}];
 const rows=()=>players.map((p,i)=>({id:'s'+i,owner_id:p.user_id,label:'Ship '+i,q:3+i*8,r:10,facing:i?4:1,speed:2,private_state:{trial:newVorchanTrialState('s'+i,p.user_id,3+i*8,10,i?4:1)}}));
