@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {JumpPointVisual} from '../shared/jump-point-visuals.mjs';
-import {createJumpPointAnimator,jumpFunnelGeometry} from '../src/jump-point-effects-3d.js';
+import {createJumpPointAnimator,jumpFunnelGeometry,createJumpSpiralTexture,jumpSpiralDensity} from '../src/jump-point-effects-3d.js';
 import {reconcileSceneUnits,clearSceneUnits} from '../src/map-unit-scene.mjs';
 import {tacticalModelYaw} from '../shared/ship-assets.mjs';
 import {hexWorld} from '../shared/map-camera.mjs';
@@ -90,4 +90,27 @@ test('blue completed arrivals form, swirl and finish, while gold departure point
  assert.equal(arrival.sample(0).scale,.001);assert.ok(arrival.sample(250).ignition>.9);assert.equal(arrival.sample(2200).scale,1);
  arrival.sync({status:'open'},3000);assert.equal(arrival.sample(ARRIVAL_VORTEX_MS).finished,true);assert.equal(arrival.sample(ARRIVAL_VORTEX_MS,true).finished,true);
  assert.equal(departure.sample(ARRIVAL_VORTEX_MS*1000).finished,false);
+});
+
+test('one deterministic seamless density sheet is shared across gold and blue vortices',()=>{
+ const texture=createJumpSpiralTexture();
+ assert.equal(texture.isDataTexture,true);assert.equal(texture.image.width,512);assert.equal(texture.image.height,256);
+ assert.equal(texture.wrapS,THREE.RepeatWrapping);assert.equal(texture.wrapT,THREE.ClampToEdgeWrapping);
+ assert.equal(texture.generateMipmaps,true);
+ for(const v of [0,.13,.48,.81,1])for(const u of [-.37,0,.18,.92]){
+  const n=jumpSpiralDensity(u,v);assert.ok(n>=0&&n<=1);
+  assert.ok(Math.abs(n-jumpSpiralDensity(u+1,v))<1e-9,'circumferential seam must be continuous');
+ }
+ const values=Array.from({length:128},(_,i)=>jumpSpiralDensity(i/128,.5));
+ assert.ok(Math.max(...values)-Math.min(...values)>.4,'density sheet has visible streak contrast');
+ const scene=new THREE.Scene(),animator=createJumpPointAnimator(scene,()=>{},{now:()=>0,schedule:()=>1,cancel:()=>{},reducedMotion:()=>false,loadTexture:()=>texture});
+ try{
+  const a=animator.create({id:'gold',status:'open'}),b=animator.create({id:'blue',status:'open',vortexRole:'exit'});
+  const am=a.children[0].material,bm=b.children[0].material;
+  assert.equal(am.uniforms.vortexTex.value,texture);assert.equal(bm.uniforms.vortexTex.value,texture);
+  assert.equal(am.uniforms.exitVortex.value,0);assert.equal(bm.uniforms.exitVortex.value,1);
+  assert.equal((am.fragmentShader.match(/texture2D\(/g)||[]).length,1,'one texture lookup, no independently animated layers');
+  assert.equal(animator.snapshot()[0].textureKind,'continuous-spiral');
+  assert.equal(animator.snapshot()[0].textureId,animator.snapshot()[1].textureId);
+ }finally{animator.dispose();}
 });

@@ -1,5 +1,6 @@
 // Background-only procedural environments; no scene fog or ship material changes.
 // A low-resolution GPU target bounds noise cost even on high-DPI tactical maps.
+import {HYPERSPACE_VISUAL_DEFAULTS,readHyperspaceVisualSettings} from '../shared/hyperspace-visual-settings.mjs';
 export function tacticalSkyKind(environment){
  if(['hyperspace','nebula','electromagnetic-storm'].includes(environment))return environment;
  return 'normal-space';
@@ -18,20 +19,36 @@ float fbm(vec3 p) {
   for(int i=0;i<4;i++){s+=a*noise3(p);p=p*2.04+vec3(3.7,8.1,5.2);a*=0.49;}
   return s;
 }
+uniform float uScale,uTurbulence,uDensity,uContrast,uGlow;
+uniform vec3 uTint;
 vec3 hyperspace(vec3 ray,float time,float strength) {
-  vec3 d=normalize(ray); float t=time*.065;
-  vec3 p=d*5.3+vec3(t,-t*.45,t*.27);
-  vec3 warp=vec3(fbm(p+vec3(0.,0.,t*.22)),fbm(p+vec3(6.2,1.8,4.3)),fbm(p+vec3(2.9,8.1,1.2)));
-  vec3 q=p+2.5*(warp-.5);
-  float large=fbm(q);
-  float inner=fbm(q*1.65+vec3(9.,-t*.22,2.));
-  float folds=1.0-abs(2.0*large-1.0);
-  float body=smoothstep(.25,.69,large*.78+inner*.22);
-  float edge=pow(clamp(folds,0.0,1.0),5.0)*smoothstep(.29,.53,inner);
-  vec3 c=mix(vec3(.012,.002,.004),vec3(.38,.012,.018),body);
-  c+=vec3(.48,.029,.009)*edge*.72;
-  c+=vec3(.21,.025,.008)*smoothstep(.59,.82,inner)*body;
-  return clamp(c*strength,0.0,1.0);
+  // World-space current: compressed along the flow and stretched across it.
+  vec3 d=normalize(ray);
+  float t=time*.035;
+  vec3 axis=vec3(.9396926,0.,.3420201);
+  vec3 across=vec3(-.3420201,0.,.9396926);
+  vec3 p=vec3(dot(d,axis)*.32,dot(d,across)*1.25,d.y*.92)*uScale;
+  p.x-=t;
+  // Bend sheets together with a broad, slowly advected warp. A small
+  // secondary displacement gives folds depth without isotropic blotches.
+  float bend=fbm(p*vec3(.72,.48,.65)+vec3(4.1,2.3,7.2));
+  float shear=fbm(p*vec3(.62,.78,.55)+vec3(8.4,5.1,1.7));
+  vec3 q=p+uTurbulence*vec3((shear-.5)*.28,(bend-.5)*1.05,(shear-.5)*.48);
+  float broad=fbm(q*vec3(.85,.72,.78)+vec3(1.7,6.2,3.9));
+  float detail=fbm(q*vec3(.94,2.1,1.35)+vec3(9.1,2.2,5.3));
+  // Uneven layered sheets, with thinner ridges running along their folds.
+  float phase=q.y*1.9+q.z*.85+2.8*broad+1.1*detail;
+  float sheet=.5+.5*sin(phase);
+  float body=smoothstep(.12,.91,sheet*.56+broad*.44+uDensity);
+  body=clamp((body-.5)*uContrast+.5,0.,1.);
+  float ridge=pow(.5+.5*sin(phase+.65),7.0);
+  float fine=pow(.5+.5*sin(phase*2.0+detail*3.2),12.0);
+  float filaments=(ridge*.68+fine*.24)*smoothstep(.23,.72,detail)*uGlow;
+  // Deep burgundy instead of black, broad scarlet sheets, warm thin edges.
+  vec3 c=mix(vec3(.105,.009,.022),vec3(.36,.025,.035),body);
+  c+=vec3(.25,.016,.014)*body*smoothstep(.3,.78,broad);
+  c+=vec3(.32,.105,.030)*filaments;
+  return clamp(c*strength*uTint,0.,1.);
 }
 // Cube-face directional star sampling: stable in world space, independent of pan and zoom.
 vec3 stars(vec3 d){
@@ -77,7 +94,8 @@ export function createTacticalSky(THREE,{kind='hyperspace',resolution=384,intens
  kind=tacticalSkyKind(kind);
  const animated=kind!=='normal-space';
  const expression=kind==='hyperspace'?'hyperspace(ray,uTime,uIntensity)':kind==='nebula'?'nebula(normalize(ray),uTime)':kind==='electromagnetic-storm'?'storm(normalize(ray),uTime)':'vec3(.004,.007,.018)+stars(normalize(ray))';
- const uniforms={uTime:{value:0},uIntensity:{value:intensity},uAspect:{value:1},uRotation:{value:new THREE.Matrix3()}};
+ const uniforms={uTime:{value:0},uIntensity:{value:intensity},uAspect:{value:1},uRotation:{value:new THREE.Matrix3()},uScale:{value:HYPERSPACE_VISUAL_DEFAULTS.scale},uTurbulence:{value:HYPERSPACE_VISUAL_DEFAULTS.turbulence},uDensity:{value:0},uContrast:{value:1},uGlow:{value:1},uTint:{value:new THREE.Vector3(1,1,1)}};
+ let animationSpeed=speed;
  const target=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
  const geometry=new THREE.PlaneGeometry(2,2);
  const common={vertexShader,depthTest:false,depthWrite:false,fog:false,toneMapped:false};
@@ -91,7 +109,8 @@ export function createTacticalSky(THREE,{kind='hyperspace',resolution=384,intens
  mesh.name='Tactical sky: '+kind;mesh.frustumCulled=false;mesh.renderOrder=-10000;
  let dirty=true,lastView='',disposed=false;
  return {mesh,kind,animated,get time(){return uniforms.uTime.value;},
-  advance(dt){if(animated&&dt>0&&!disposed){uniforms.uTime.value+=Math.min(dt,.25)*speed;dirty=true;}},
+  setSettings(value){if(kind!=='hyperspace'||disposed)return;const v=readHyperspaceVisualSettings(value);uniforms.uIntensity.value=v.intensity;animationSpeed=v.speed;uniforms.uScale.value=v.scale;uniforms.uTurbulence.value=v.turbulence;uniforms.uDensity.value=v.density;uniforms.uContrast.value=v.contrast;uniforms.uGlow.value=v.glow;uniforms.uTint.value.set(v.red,v.green,v.blue);dirty=true;},
+  advance(dt){if(animated&&dt>0&&!disposed&&animationSpeed>0){uniforms.uTime.value+=Math.min(dt,.25)*animationSpeed;dirty=true;}},
   refresh(renderer,camera){
    if(disposed)return;
    // The orthographic tactical camera still samples a directional 360-degree sky.
