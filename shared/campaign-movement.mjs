@@ -69,9 +69,11 @@ function resolvePulse(s,rules){
   if(o.path.length)f.location=loc(f.location.systemId,o.path[0]);
  }
  markContacts(s,blocked);
+ refreshContacts(s,rules);
  // Convoy second step is simultaneous; a first-step contact stops it.
  for(const f of sorted(s.taskForces)){const o=orders.get(f.id);if(!blocked.has(f.id)&&o.mission==='convoy'&&o.path.length===2&&f.location.kind==='system')f.location=loc(f.location.systemId,o.path[1]);}
  markContacts(s,blocked);
+ refreshContacts(s,rules);
  // Pursuers follow resolved targets in dependency order. Cycles (including
  // mutual pursuit) use start-of-pulse snapshots. Secret contacts use last
  // coordinates only when observed by the player's sensors.
@@ -82,6 +84,7 @@ function resolvePulse(s,rules){
   const choices=batch.map(f=>{const o=orders.get(f.id);const raw=ready.length?s.taskForces.find(x=>x.id===o.targetId):byId.get(o.targetId);const target=raw?{...raw,mission:orders.get(raw.id)?.mission??raw.mission}:null;const observation=pursuitObservation(s,f,target,o,rules);return {f,o,target:observation.location?copy(observation.location):null,shadowRange:observation.shadowRange};});
   for(const {f,o,target,shadowRange} of choices){if(!blocked.has(f.id))pursue(s,f,o,target,{shadowRange});pending.delete(f.id);}
   markContacts(s,blocked);
+  refreshContacts(s,rules);
  }
  const groups=new Map();for(const f of sorted(s.taskForces)){if(f.location.kind!=='system')continue;const key=f.location.systemId+':'+f.location.hexId;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(f);}
  movement.encounters=[...groups.values()].filter(g=>new Set(g.map(f=>f.ownerId)).size>1).map((g,i)=>({id:'encounter-'+s.pulse+'-'+i,pulse:s.pulse,location:copy(g[0].location),taskForceIds:g.map(f=>f.id),decisions:[...new Set(g.map(f=>f.ownerId))].sort().map(ownerId=>({ownerId,choice:null})),status:'pending'}));
