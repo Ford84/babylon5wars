@@ -5,9 +5,9 @@ import {SetupPanel,FleetPanel,ServicesPanel} from './CampaignFleetPanels.jsx';
 import './campaign.css';
 
 function CreateCampaign({api,create,busy}){
- const [template,setTemplate]=useState(null),[name,setName]=useState('Border Patrol'),[opponent,setOpponent]=useState(''),[year,setYear]=useState('2259'),[visibility,setVisibility]=useState('secret'),[limit,setLimit]=useState('30'),[hold,setHold]=useState('1'),[elimination,setElimination]=useState(false),[endurance,setEndurance]=useState(true),[missions,setMissions]=useState(true),[payment,setPayment]=useState('upfront'),[advanced,setAdvanced]=useState(false),[json,setJson]=useState(''),[error,setError]=useState('');
- useEffect(()=>{let live=true;api('/campaigns/template?progression=1').then(t=>{if(live){setTemplate(t);setName(t.name);setYear(String(t.year));setLimit(String(t.maxPulses));setHold(String(t.progression?.holdPulses??1));setElimination(t.progression?.elimination??false);setVisibility(t.visibility);setEndurance(t.endurance);setMissions(t.missions);setPayment(t.payment);setJson(JSON.stringify(t,null,2));}}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[api]);
- const scenario=()=>({...template,name:name.trim(),year:Number(year),visibility,maxPulses:Number(limit),endurance,missions,payment,progression:{holdPulses:Number(hold),elimination}});
+ const [template,setTemplate]=useState(null),[name,setName]=useState('Border Patrol'),[opponent,setOpponent]=useState(''),[year,setYear]=useState('2259'),[visibility,setVisibility]=useState('secret'),[limit,setLimit]=useState('30'),[hold,setHold]=useState('1'),[elimination,setElimination]=useState(false),[endurance,setEndurance]=useState(true),[missions,setMissions]=useState(true),[independentFighters,setIndependentFighters]=useState(false),[payment,setPayment]=useState('upfront'),[advanced,setAdvanced]=useState(false),[json,setJson]=useState(''),[error,setError]=useState('');
+ useEffect(()=>{let live=true;api('/campaigns/template?progression=1').then(t=>{if(live){setTemplate(t);setName(t.name);setYear(String(t.year));setLimit(String(t.maxPulses));setHold(String(t.progression?.holdPulses??1));setElimination(t.progression?.elimination??false);setVisibility(t.visibility);setEndurance(t.endurance);setMissions(t.missions);setIndependentFighters(t.independentFighters===true);setPayment(t.payment);setJson(JSON.stringify(t,null,2));}}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[api]);
+ const scenario=()=>({...template,name:name.trim(),year:Number(year),visibility,maxPulses:Number(limit),endurance,missions,independentFighters,payment,progression:{holdPulses:Number(hold),elimination}});
  return <section className="panel"><h2>Create Campaign</h2>
  {!template&&<p role="status">Loading Scenario Template…</p>}
  {error&&<p role="alert" className="error">{error}</p>}
@@ -21,11 +21,12 @@ function CreateCampaign({api,create,busy}){
  <label>Consecutive Objective Hold Pulses<input required type="number" min="1" max={Number(limit)||1} value={hold} disabled={busy} onChange={e=>setHold(e.target.value)}/></label>
  <label>Payment<select value={payment} disabled={busy} onChange={e=>setPayment(e.target.value)}><option value="upfront">Upfront</option><option value="instalments">Instalments</option></select></label>
  <label><input type="checkbox" checked={missions} disabled={busy} onChange={e=>setMissions(e.target.checked)}/> Optional Fleet Missions</label>
+ <label><input type="checkbox" checked={independentFighters} disabled={busy} onChange={e=>setIndependentFighters(e.target.checked)}/> Independent Fighter Flights (Scenario Opt-In)</label>
  <label><input type="checkbox" checked={endurance} disabled={busy} onChange={e=>setEndurance(e.target.checked)}/> Endurance</label>
  <label><input type="checkbox" checked={elimination} disabled={busy} onChange={e=>setElimination(e.target.checked)}/> Elimination Victory</label>
  </div>}
  <label><input type="checkbox" checked={advanced} disabled={busy||!template} onChange={e=>{if(e.target.checked)setJson(JSON.stringify(scenario(),null,2));setAdvanced(e.target.checked);}}/> Advanced Scenario JSON Editor</label>
- {advanced&&<><label>Scenario Definition<textarea className="campaign-json" spellCheck={false} value={json} disabled={busy} onChange={e=>setJson(e.target.value)}/></label><p className="hint">Edit Systems, Routes, Starting Fleets' Budgets, Facilities, Objectives And Economy. Switching Back To Simple Setup Discards Advanced Edits.</p></>}
+ {advanced&&<><label>Scenario Definition<textarea className="campaign-json" spellCheck={false} value={json} disabled={busy} onChange={e=>setJson(e.target.value)}/></label><p className="hint">Edit Systems, Routes, Starting Fleets' Budgets, Facilities, Objectives And Economy. Independent Fighter Construction Requires A Scenario-Specific Construction Profile With Class fighter. Switching Back To Simple Setup Discards Advanced Edits.</p></>}
  <button type="submit" disabled={busy||!template||!opponent.trim()}>Create Campaign And Invite Player</button>
  </form><p className="hint">Two Human Players. The Default Border Patrol Is A Fictional Test Campaign; All Values Are Scenario-Specific.</p>
  </section>;
@@ -39,7 +40,7 @@ function CampaignResult({view}){
 function Overview({view,user,send,busy}){
  const own=view.participants.find(p=>p.id===user.id),slot=own?.role==='owner'?'alpha':'beta',obj=view.definition.objectives?.find(o=>o.slot===slot),progress=view.progression?.objectives?.find(o=>o.slot===slot);
  return <section className="panel"><div className="sectionhead"><h2>{view.name}</h2><span className="pill">{campaignResultLabel(view)}</span></div>
- <div className="campaign-metrics"><div><small>CAMPAIGN PULSE</small><strong>{view.pulse} / {view.definition.maxPulses}</strong></div><div><small>ECONOMIC POINTS</small><strong>{view.resources[0]?.ep??0}</strong></div><div><small>COMMERCE POINTS</small><strong>{view.resources[0]?.cp??0}</strong></div><div><small>OWN SHIPS</small><strong>{view.units.length}</strong></div></div>
+ <div className="campaign-metrics"><div><small>CAMPAIGN PULSE</small><strong>{view.pulse} / {view.definition.maxPulses}</strong></div><div><small>ECONOMIC POINTS</small><strong>{view.resources[0]?.ep??0}</strong></div><div><small>COMMERCE POINTS</small><strong>{view.resources[0]?.cp??0}</strong></div><div><small>OWN UNITS</small><strong>{view.units.length}</strong></div></div>
  <p>{titleCase(slot)} · {view.definition.year} · {titleCase(view.definition.visibility)} Movement · Revision {view.revision}</p>
  {obj&&<p>Objective: Hold {obj.systemId} / {obj.hexId}{progress?' · '+progress.streak+'/'+(view.definition.progression?.holdPulses??1)+' Settled Pulses':''}</p>}
  {view.status==='active'&&view.pulse===view.definition.maxPulses&&<button disabled={busy} onClick={()=>send('progression',{type:'finalise'})}>Finalise Campaign</button>}
