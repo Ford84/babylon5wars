@@ -1,3 +1,4 @@
+import {validateConvoyOrder,advanceConvoy,settleEconomyPulse} from './campaign-economy.mjs';
 import {check,id,record,integer,copy,campaignRoll,validateCampaign} from './campaign-state.mjs';
 import {refreshContacts,pursuitObservation} from './campaign-intelligence.mjs';
 
@@ -28,7 +29,7 @@ function validateOrder(s,f,o,rules){
  check(s.definition.missions===true||o.mission==='combat','Optional missions disabled');const cap=capability(s,f,rules);
  const path=o.path??[];if(f.retreat)check(f.retreat.duePulse===s.pulse+1&&o.mission==='combat'&&Array.isArray(path)&&path.length===1&&!o.jump&&!o.targetId,'Defeated fleet must retreat one adjacent hex this pulse');check(Array.isArray(path)&&path.every(id)&&path.length<=(o.mission==='convoy'?2:1),'Invalid movement path');
  if(f.location.kind==='transit'){check(o.mission===(f.mission??'combat')&&!path.length&&!o.jump&&!o.targetId,'Fleet is in hyperspace transit');return {mission:o.mission,path:[]};}
- if(o.mission==='convoy')check(cap.commerce,'Convoy requires a reviewed commerce vessel');
+ if(o.mission==='convoy'){check(cap.commerce,'Convoy requires a reviewed commerce vessel');validateConvoyOrder(s,f,o);}
  if(o.mission==='ambush')check(!path.length&&!o.jump&&!o.targetId,'Ambush is stationary');
  if(!cap.mobile)check(!path.length&&!o.jump&&!pursuit(o),'Stationary fleet cannot move');
  if(pursuit(o)){check(!path.length&&!o.jump&&id(o.targetId),'Pursuit requires a known target');const t=visibleTarget(s,f.ownerId,o.targetId);check(t?.location?.kind==='system'&&t.location.systemId===f.location.systemId&&at(s,t.location.systemId,t.location.hexId),'Choose a known local target');if(o.mission==='shadow')check(cap.shadowRange>0,'No reviewed shadowing detection range');return {mission:o.mission,path:[],targetId:t.id,targetRef:o.targetId,targetLocation:t.location};}
@@ -58,9 +59,9 @@ function resolvePulse(s,rules){
  const movement=ensurePulse(s),prior=copy(s.taskForces),byId=new Map(prior.map(f=>[f.id,f])),orders=new Map(s.orders.map(o=>[o.taskForceId,o])),blocked=new Set(),pursuers=[];
  s.pulse+=1;
  for(const f of sorted(s.taskForces)){
-  const o=orders.get(f.id);check(o,'Missing locked fleet order');const oldMission=f.mission;f.mission=o.mission;
-  if(f.location.kind==='transit'){const l=f.location;if(l.remaining===1)arrival(s,f,l,rules,prior);else l.remaining-=1;continue;}
-  if(o.jump){const route=s.routes.find(r=>r.id===o.jump.routeId);const l={kind:'transit',...copy(o.jump),remaining:route.pulses-1};if(route.pulses===1)arrival(s,f,l,rules,prior);else f.location=l;continue;}
+  const o=orders.get(f.id);check(o,'Missing locked fleet order');const oldMission=f.mission;f.mission=o.mission;if(o.mission!=='convoy'&&f.convoy)delete f.convoy;
+  if(f.location.kind==='transit'){const l=f.location;if(l.remaining===1)arrival(s,f,l,rules,prior);else l.remaining-=1;advanceConvoy(s,f);continue;}
+  if(o.jump){const route=s.routes.find(r=>r.id===o.jump.routeId);const l={kind:'transit',...copy(o.jump),remaining:route.pulses-1};if(route.pulses===1)arrival(s,f,l,rules,prior);else f.location=l;advanceConvoy(s,f);continue;}
   if(pursuit(o)){pursuers.push(f);continue;}
   if(o.mission==='silent-running'){// Count consecutive silent pulses, first may move.
    f.silentPulses=oldMission==='silent-running'?(f.silentPulses??0)+1:1;
@@ -68,11 +69,12 @@ function resolvePulse(s,rules){
   }else delete f.silentPulses;
   if(o.path.length)f.location=loc(f.location.systemId,o.path[0]);
   if(f.retreat)delete f.retreat;
+  advanceConvoy(s,f);
  }
  markContacts(s,blocked);
  refreshContacts(s,rules);
  // Convoy second step is simultaneous; a first-step contact stops it.
- for(const f of sorted(s.taskForces)){const o=orders.get(f.id);if(!blocked.has(f.id)&&o.mission==='convoy'&&o.path.length===2&&f.location.kind==='system')f.location=loc(f.location.systemId,o.path[1]);}
+ for(const f of sorted(s.taskForces)){const o=orders.get(f.id);if(!blocked.has(f.id)&&o.mission==='convoy'&&o.path.length===2&&f.location.kind==='system'){f.location=loc(f.location.systemId,o.path[1]);advanceConvoy(s,f);}}
  markContacts(s,blocked);
  refreshContacts(s,rules);
  // Pursuers follow resolved targets in dependency order. Cycles (including
@@ -90,14 +92,14 @@ function resolvePulse(s,rules){
  const groups=new Map();for(const f of sorted(s.taskForces)){if(f.location.kind!=='system')continue;const key=f.location.systemId+':'+f.location.hexId;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(f);}
  movement.encounters=[...groups.values()].filter(g=>new Set(g.map(f=>f.ownerId)).size>1).map((g,i)=>({id:'encounter-'+s.pulse+'-'+i,pulse:s.pulse,location:copy(g[0].location),taskForceIds:g.map(f=>f.id),decisions:[...new Set(g.map(f=>f.ownerId))].sort().map(ownerId=>({ownerId,choice:null})),status:'pending'}));
  refreshContacts(s,rules);
- s.orders=[];movement.locked=[];if(movement.encounters.length)s.status='awaiting-battle';
+ s.orders=[];movement.locked=[];if(movement.encounters.length)s.status='awaiting-battle';else settleEconomyPulse(s,rules);
  s.journal.push({type:'pulse-resolved',audience:s.participants.map(p=>p.id),message:'Campaign pulse '+s.pulse+' resolved'});
 }
 export function reduceMovement(s,c,actor,rules){
  check(s.setup?.consent?.some(x=>x.id===actor&&x.accepted),'Campaign not found');check(record(c),'Invalid campaign command');
  if(c.type==='encounter-decision'){
   exact(c,['type','encounterId','choice']);check(s.status==='awaiting-battle'&&['fight','decline'].includes(c.choice),'No encounter decision available');const m=ensurePulse(s),e=m.encounters.find(x=>x.id===c.encounterId&&x.status==='pending'&&x.decisions.some(d=>d.ownerId===actor));check(e,'Encounter not found');const d=e.decisions.find(x=>x.ownerId===actor);check(d.choice===null,'Decision already submitted');d.choice=c.choice;if(c.choice==='fight')e.status='battle-requested';else if(e.decisions.every(x=>x.choice==='decline'))e.status='declined';
-  if(m.encounters.every(x=>['declined','resolved'].includes(x.status)))s.status='active';return;
+  if(m.encounters.every(x=>['declined','resolved'].includes(x.status))){s.status='active';settleEconomyPulse(s,rules);}return;
  }
  check(s.status==='active','Campaign movement is paused');const m=ensurePulse(s);check(s.pulse<(s.definition.maxPulses??1000),'Campaign pulse limit reached; victory evaluation pending');check(!m.locked.includes(actor),'Orders already locked');
  if(c.type==='orders'){
