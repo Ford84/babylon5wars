@@ -334,3 +334,6 @@ Earth Stage 4H solar illumination candidate (14 December 2026): Stage 4G visual 
 
 ## Tactical campaign — Stage 11 checkpoint, 15 December 2026
 Feature branch only; latest inspected main integrated at `7c939e9784fa59b2097ea600f2ba86aa14bf9aa3`. Campaign admission, class aliases, legacy export privacy and full gate selection hardened. 32 isolated JavaScript cases passed; actual Worker/SQLite fixture committed but not executed, browser/build/full regression still outstanding. Specialist/independent-fighter/recovery limitations require implementation or explicit scope agreement before final PR. Migration/rollback plan and evidence recorded in [tactical campaign roadmap](tactical-campaign-roadmap.md). No production change or release acceptance.
+
+### Campaign Stage 11 continuation — 2026-12-15
+Independent conventional fighter campaign lifecycle and ready-only specialist development scenarios added on feature/tactical-campaign. Portable specialist charge/damage and recorded repairs implemented. 36/36 isolated fixture tests passed; real-engine acceptance tests committed but unrun (checkout DNS failure). Full specialist readiness, ordnance, fighter recovery/transport and integrated runtime verification remain open. No PR, main merge or deployment. See tactical-campaign-roadmap.md.
