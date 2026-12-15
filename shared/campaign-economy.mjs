@@ -35,6 +35,8 @@ export function validateEconomyDefinition(input,systems,routes){
  return copy(input);
 }
 export function exampleEconomyDefinition(){return {income:[{slot:'alpha',ep:100},{slot:'beta',ep:100}],construction:[{class:'heavy_combat',pulses:5,limit:2,costPercent:100},{class:'capital',pulses:10,limit:1,costPercent:100}],convoys:[{id:'west-trade',slot:'alpha',cp:50,stops:[{systemId:'west',hexId:'h-0-2'},{systemId:'west',hexId:'h-1-2'},{systemId:'west',hexId:'h-2-2'}]},{id:'east-trade',slot:'beta',cp:50,stops:[{systemId:'east',hexId:'h-4-2'},{systemId:'east',hexId:'h-3-2'},{systemId:'east',hexId:'h-2-2'}]}]};}
+// Reused by future logistics transactions; callers still enforce ownership and rule costs.
+export function spendCampaignResources(s,actor,ep,cp){const b=balance(s,actor);check(b,'Unknown resource owner');spend(b,ep,cp);}
 function spend(b,ep,cp){check(integer(ep)&&integer(cp)&&b.ep>=ep&&b.cp>=cp,'Insufficient economic or commerce points');b.ep-=ep;b.cp-=cp;}
 function costToDate(total,progress,duration){return Math.floor(total*progress/duration);}
 function routeFor(s,f){return s.definition.economy?.convoys.find(r=>r.id===f.convoy?.routeId&&r.slot===slot(s,f.ownerId));}
@@ -74,7 +76,7 @@ export function reduceEconomy(s,c,actor,rules){
   const h=rules.lookup(q.catalogId);check(h?.selectable&&h.automaticCombatReady&&(h.dataRevision??null)===q.dataRevision,'Hull revision unavailable');
   const u={id:q.id+'-ship',ownerId:actor,taskForceId:q.id+'-fleet',catalogId:q.catalogId,kind:'ship',condition:{initial:true},purchase:copy(q.purchase),combatPoints:q.combatPoints,dataRevision:q.dataRevision};
   check(ownUnits(s,actor).length<17&&!s.units.some(x=>x.id===u.id)&&!s.taskForces.some(x=>x.id===u.taskForceId),'Reinforcement limit reached');
-  const candidate=copy(s);candidate.units.push(u);
+  const candidate=copy(s);candidate.units.push(u);candidate.taskForces.push({id:u.taskForceId,ownerId:actor,location:{kind:'system',systemId:f.systemId,hexId:f.hexId},mission:'combat'});
   // Reuse the actual fleet legality validator on the receiving side only.
   rules.validate(ownUnits(candidate,actor).map(x=>x.purchase),candidate,actor);
   s.taskForces.push({id:u.taskForceId,ownerId:actor,location:{kind:'system',systemId:f.systemId,hexId:f.hexId},mission:'combat'});
