@@ -24,6 +24,24 @@ try{
  assert.ok(hyper.changed>100,'hyperspace pixels change with time');
  assert.ok(hyper.orbitChanged>100,'hyperspace responds to camera orbit');
  await writeFile(dir+'/hyperspace-background-readback.json',JSON.stringify(hyper,null,2));
+ const skyReadbacks={hyperspace:hyper};
+ for(const kind of ['normal-space','nebula','electromagnetic-storm','black-hole','black-hole-close']){
+  const sky=await page.evaluate(kind=>window.checkHyperspaceBackground(kind),kind);
+  assert.equal(sky.error,0,kind+' shader WebGL error');
+  assert.deepEqual(sky.foreground,sky.baseline,kind+' must not tint foreground geometry');
+  assert.equal(sky.opaquePixels,64*64-24*24,kind+' opaque sky');
+  assert.ok(sky.bluePixels>1000,kind+' predominantly cool background');
+  assert.ok(sky.brightPixels>0,kind+' visible stars or clouds');
+  if(kind==='nebula'||kind==='electromagnetic-storm'){
+   assert.equal(sky.animated,true,kind);assert.ok(sky.changed>100,kind+' animated pixels');
+   assert.ok(sky.orbitChanged>100,kind+' responds to orbit');
+  }else{
+   assert.equal(sky.animated,false,kind);assert.equal(sky.changed,0,kind+' stable starfield');assert.equal(sky.time,0,kind);
+   assert.ok(sky.orbitChanged>0,kind+' stars respond to orbit');
+  }
+  skyReadbacks[kind]=sky;
+ }
+ await writeFile(dir+'/tactical-sky-readbacks.json',JSON.stringify(skyReadbacks,null,2));
  const underlay=await page.evaluate(()=>window.checkBoardUnderlay());
  assert.deepEqual(underlay.ordinary.rock,underlay.baseline.rock,'board must not tint ordinary rocks even behind the original plane');
  assert.equal(underlay.baseline.particle[3],255,'actual particle shader must draw a solid point');
@@ -219,6 +237,14 @@ try{
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);
  assert.equal((await data()).terrainAnimatedPlanets,'0');
  assert.deepEqual(JSON.parse((await data()).terrainPlanetAnimations),[]);
+ stage='procedural environment switching';
+ const skySelect=page.getByRole('combobox',{name:'Background Sky'});
+ for(const kind of ['nebula','electromagnetic-storm','hyperspace','black-hole-close','normal-space']){
+  await skySelect.selectOption(kind);
+  const expected=kind==='black-hole-close'?'normal-space':kind;
+  await page.waitForFunction(expected=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.tacticalSky===expected&&(expected==='normal-space'?Number(d.tacticalSkyTime)===0:Number(d.tacticalSkyTime)>0);},expected,{timeout:120000});
+  await page.screenshot({path:dir+'/sky-'+kind+'.png',timeout:120000});
+ }
  stage='hyperspace rapids';await page.getByRole('button',{name:'Show Hyperspace Rapids'}).click();
  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainRapidsHexes==='8'&&d.terrainRapidsFields==='1'&&Number(d.terrainRapidsRibbons)>0&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.hyperspaceBackground==='procedural'&&Number(d.hyperspaceTime)>0;},null,{timeout:120000});
