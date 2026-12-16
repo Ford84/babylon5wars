@@ -122,3 +122,24 @@ test('close black hole field covers each board once and is never a lethal in-boa
   assert.throws(()=>battlefieldSettings('black-hole-close',preset,[],{blackHoleStrength:0}),/strength/);
  }
 });
+
+test('all three selectable hyperspace features have specific gameplay rules summaries',()=>{
+ const examples=[
+  ['hyperspace-whirlpool',/50 hexes/,/1D20/,/subtracts 4/],
+  ['hyperspace-waveform',/waveform speed/,/armour applies/,/next smaller size/],
+  ['hyperspace-rapids',/10%/,/At turn end/,/default 2/]
+ ];
+ for(const [type,...patterns] of examples){
+  const rules=terrainFeatureRules({type},'hyperspace');
+  assert.ok(rules.length>=3,type);
+  assert.doesNotMatch(rules.join(' '),/No gameplay rules summary/);
+  for(const pattern of patterns)assert.match(rules.join(' '),pattern);
+ }
+});
+test('selected hyperspace terrain uses the existing rules box before placement controls',()=>{
+ const source=readFileSync(new URL('../src/HyperspaceHazardSetup.jsx',import.meta.url),'utf8');
+ const box=source.indexOf('{zone&&<fieldset><legend>'),rules=source.indexOf('className="terrain-feature-rules"',box);
+ assert.ok(box>=0&&rules>box);
+ assert.ok(rules<source.indexOf('Click a hex to set the singularity centre',box));
+ assert.match(source.slice(rules,source.indexOf('Click a hex to set the singularity centre',box)),/terrainFeatureRules\(zone,'hyperspace'\)/);
+});

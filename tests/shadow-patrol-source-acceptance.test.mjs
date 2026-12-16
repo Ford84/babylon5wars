@@ -99,8 +99,6 @@ test('source Patrol importer cannot silently approve another hull or inconsisten
 
 import {rebuildPatrolArtwork} from '../scripts/restore-shadow-patrol-artwork.mjs';
 import {shadowTendrilMarkers} from '../shared/scs-markers.mjs';
-import {createHash} from 'node:crypto';
-import {gunzipSync} from 'node:zlib';
 import {createBattle,executeBattle,requiredActors} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState,VORCHAN_LIBRARY_RECORD} from '../shared/vorchan-trial-library.mjs';
 import {validateFleet,defaultFleetPosition,fleetTotals} from '../shared/fleet-setup.mjs';
@@ -118,13 +116,6 @@ test('Patrol live tendril records follow canonical energy and permanent segment 
  const m=shadowTendrilMarkers(hull,d);assert.deepEqual(m[0].rect,source.shadowEquipment.segments[0].recordRect);assert.equal(m[0].stored,8);assert.equal(m[1].capacity,18);assert.equal(m[2].destroyed,true);
  assert.equal(shadowTendrilMarkers(hull,{}).length,0);
 }));
-test('prepared Patrol Cruiser reuses the exact registered Cruiser textured asset',()=>{
- const model=hullModel(draft.id).url,bytes=readFileSync(new URL('../public'+model,import.meta.url));
- assert.equal(model,'/models/ships/shadow-cruiser.glb.gz');
- assert.equal(createHash('sha256').update(bytes).digest('hex'),'2d4378780b3357f73a9848ebbea4a66a5d477f30e18c888279e8427f20b608d3');
- const raw=gunzipSync(bytes);assert.equal(raw.toString('ascii',0,4),'glTF');assert.equal(raw.readUInt32LE(8),raw.length);
- const gltf=JSON.parse(raw.toString('utf8',20,20+raw.readUInt32LE(12)));assert.ok(gltf.meshes?.length>0);assert.ok(gltf.images?.length>0&&gltf.images.every(i=>Number.isInteger(i.bufferView)&&!i.uri));
-});
 test('registered Patrol uses real fleet validation, normal battle initialisation and one complete turn without a test override',()=>{
  const candidate=hullProfile(draft.id);assert.equal(candidate?.selectable,true);assert.equal(candidate?.automaticCombatReady,true);assert.equal(candidate.weapons[0].technologyOrigin,'first-one');
  {

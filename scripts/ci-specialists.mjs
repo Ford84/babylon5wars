@@ -37,6 +37,9 @@ export const WORKFLOW_JOBS=Object.freeze({
  'gpu-compression':'gpu-compression'
 });
 export function specialistPlan(paths,{full=false}={}){
+ // Unit test edits are selected by the domain runner, not by browser/job fan-out.
+ // Browser fixtures, scripts, workflows and actual runtime code remain triggers.
+ paths=paths.filter(p=>!/^tests\/[^/]+\.test\.mjs$/.test(p));
  const matched=SPECIALISTS.filter(s=>paths.some(p=>s.paths.test(p)));
  const jobs=full?[...FULL_SPECIALIST_JOBS,...matched.filter(s=>!s.group).map(s=>s.id)]:matched.filter(s=>!s.group).map(s=>s.id);
  const tests=new Set(matched.flatMap(s=>s.tests.map(n=>'tests/'+n+'.test.mjs')));

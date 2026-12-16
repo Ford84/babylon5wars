@@ -2,20 +2,6 @@
   "version": 1,
   "models": [
     {
-      "id": "minbari-sharlin-banded",
-      "label": "Sharlin (Banded Variant)",
-      "faction": "Minbari",
-      "url": "/models/ships/minbari-sharlin-banded-textured.glb.gz",
-      "format": "glb-gzip",
-      "sheetPending": true,
-      "previewSize": 28,
-      "previewRotation": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
       "id": "shadow-battle-cruiser",
       "label": "Battle Cruiser",
       "faction": "Shadows",
@@ -443,11 +429,6 @@
       ],
       "inputSha256": "d8e516d9b2054ec3f6f6e87d3b717ee625c08fa67cb1755e53f8e1faf4720cf8"
     },
-    "/models/ships/minbari-sharlin-banded-textured.glb.gz": {
-      "sourceSha256": "112d658404d57367fd4350b8dcca2b3625882b65db43a4e36c49d8da165f076a",
-      "previousHashes": [],
-      "inputSha256": "112d658404d57367fd4350b8dcca2b3625882b65db43a4e36c49d8da165f076a"
-    },
     "/models/ships/minbari-sharlin-textured.glb.gz": {
       "sourceSha256": "d5c553f2ef5bfbd2b6c768036ca9c3175a5d06acadc3a801b784fe36ee24d39d",
       "previousHashes": [
@@ -687,6 +668,31 @@
           ]
         }
       ]
+    }
+  ],
+  "retirements": [
+    {
+      "model": {
+        "id": "minbari-sharlin-banded",
+        "label": "Sharlin (Banded Variant)",
+        "faction": "Minbari",
+        "url": "/models/ships/minbari-sharlin-banded-textured.glb.gz",
+        "format": "glb-gzip",
+        "sheetPending": true,
+        "previewSize": 28,
+        "previewRotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "receipt": {
+        "sourceSha256": "112d658404d57367fd4350b8dcca2b3625882b65db43a4e36c49d8da165f076a",
+        "previousHashes": [],
+        "inputSha256": "112d658404d57367fd4350b8dcca2b3625882b65db43a4e36c49d8da165f076a"
+      },
+      "reason": "Owner-approved removal of hidden alternative without terrain or SCS association; standard Sharlin remains.",
+      "archiveRevision": "5de9ff54705ff69be2c3cca99be6fca7686aa70a"
     }
   ]
 }

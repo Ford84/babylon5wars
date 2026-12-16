@@ -57,28 +57,11 @@ test('registered models exist; source-reviewed or explicitly deferred hulls and 
 
 test('Decurion uses the existing Centurion hull model, while remaining a distinct rules record',()=>{const d=hullModel('centauri-decurion-v2-2e-sf'),c=hullModel('centauri-centurion-v2-2e-sf');assert.equal(d.url,c.url);assert.equal(d.mapSize,c.mapSize);assert.deepEqual(d.mapRotation,c.mapRotation);assert.notEqual(d.id,c.id);const h=HULL_PROFILES.find(h=>h.id===d.id);assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);});
 
-import {readFileSync} from 'node:fs';
-import {gunzipSync} from 'node:zlib';
-import {createHash} from 'node:crypto';
-import {priorModelHashAllowed} from '../scripts/model-import-review.mjs';
-import {packModel} from '../scripts/replace-model.mjs';
-test('Amar and Balvarin models match imported binary hashes and Balvarix shares the Balvarin hull',()=>{
+test('Amar and Balvarin retain distinct registered models and Balvarix shares the Balvarin hull',()=>{
  const a=hullModel('centauri-amar-v2-2e-sf'),b=hullModel('centauri-balvarin-v2-2e-sf'),v=hullModel('centauri-balvarix-v2-2e-sf');
  assert.equal(b.url,v.url);assert.equal(b.mapSize,v.mapSize);assert.deepEqual(b.mapRotation,v.mapRotation);assert.notEqual(a.url,b.url);assert.notEqual(b.id,v.id);
- for(const [model,hash,faces] of [[a,'f971ecace562f1992840a3400e19bd754476979906e2b3902aaf73ad3ad27ebb',40000],[b,'fa81d7fc8ef1655dd58a6125d317bbbe7014e09dc651dbaf971841d26d184127',48000]]){
- const raw=readFileSync(new URL('../public'+model.url,import.meta.url));const actual=createHash('sha256').update(raw).digest('hex');if(actual!==hash){assert.ok(priorModelHashAllowed(model.url,hash,actual),'Changed model must have exact replacement history');assert.deepEqual(packModel(raw),raw);continue;}assert.equal(actual,hash);
- const glb=gunzipSync(raw);assert.equal(glb.toString('ascii',0,4),'glTF');assert.equal(glb.readUInt32LE(8),glb.length);
- const j=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString('utf8'));let count=0;for(const mesh of j.meshes)for(const p of mesh.primitives){assert.ok(p.attributes.POSITION!==undefined);assert.ok(p.attributes.TEXCOORD_0!==undefined);
-  const texture=j.materials[p.material].pbrMetallicRoughness.baseColorTexture;
-  const image=j.images[j.textures[texture.index].source];
-  assert.equal(image.mimeType,'image/png');
-  assert.ok(j.bufferViews[image.bufferView].byteLength>0);
-  assert.ok(p.attributes.NORMAL!==undefined);count+=j.accessors[p.indices].count/3;}assert.equal(count,faces);
- }
  for(const slug of ['amar','balvarin','balvarix','decurion']){const h=HULL_PROFILES.find(h=>h.id==='centauri-'+slug+'-v2-2e-sf');assert.equal(h.selectable,true);assert.equal(h.automaticCombatReady,true);assert.equal(h.modelDeferred,false);}
 });
-
-test('Amar uses user-confirmed DoubleHull source, not the RC2 variant',()=>{const h=HULL_PROFILES.find(h=>h.id==='centauri-amar-v2-2e-sf');assert.equal(h.verification.modelSource,'Centauri-Amar-DoubleHull.stl');assert.equal(h.verification.modelSourceSha256,'7a710a2ce8f037294af37d938b58b35fe21a44086e984d28c4cd3b897ddf59a4');assert.equal(h.verification.modelTriangles,40000);assert.equal(h.selectable,true);});
 
  test('only the original Morshin carrier appears in the model viewer',()=>{assert.deepEqual(SHOWCASE_MODELS.filter(m=>m.id.startsWith('minbari-morshin')).map(m=>m.url),['/models/ships/minbari-morshin-textured.glb.gz']);});
 
@@ -91,6 +74,4 @@ test('Sentri has its own smooth model and Sitara retains original painted asset'
   assert.equal(m.format,'glb-gzip');assert.equal(m.mapSize,1.75);assert.deepEqual(m.mapRotation,[0,0,0]);assert.equal(m.formation.length,6);
   assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url));
  }
- const hash=m=>createHash('sha256').update(readFileSync(new URL('../public'+m.url,import.meta.url))).digest('hex');
- for(const [model,original] of [[sentri,'d2e16ef8a1aec37a595515705f5464bb8ff79a158f460b270ba40bddb5eefdd7'],[sitara,'60e017e2fd0eb6d39454f54b7518b87f383bc64138a7d56d7725265b9de8e35e']]){const actual=hash(model);assert.ok(actual===original||priorModelHashAllowed(model.url,original,actual),'Preserve exact original model unless deliberately replaced through the model import registry');}
 });

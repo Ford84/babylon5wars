@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {SPECIALISTS,SPECIALIST_JOBS,WORKFLOW_JOBS,MANUAL_ONLY_WORKFLOWS,specialistPlan} from '../scripts/ci-specialists.mjs';
 import {planPaths,GROUPS} from '../scripts/ci-plan.mjs';
+import {domainTestPlan} from '../scripts/ci-test-dependencies.mjs';
 const workflow=name=>readFileSync(new URL('../.github/workflows/'+name+'.yml',import.meta.url),'utf8');
 test('all specialist unit dependencies exist and all called workflows are gated',()=>{
  const gate=workflow('regression');
@@ -98,10 +99,18 @@ test('planet runtime and high asset changes select the focused browser group',()
  assert.deepEqual(specialistPlan(['shared/terrain-hazards.mjs']).groups,[]);
 });
 
-test('tactical craft instancing and its acceptance select the existing tactical browser group',()=>{
- for(const path of ['src/Map3D.jsx','src/map-unit-scene.mjs','tests/map-unit-scene.test.mjs','scripts/small-craft-tactical-browser.mjs','tests/fixtures/small-craft-tactical.jsx','scripts/tactical-lod-browser.mjs','tests/fixtures/tactical-lod.jsx'])assert.ok(specialistPlan([path]).groups.includes('tactical'),path);
+test('tactical craft runtime and browser acceptance select the existing tactical browser group; unit-only edits stay focused',()=>{
+ for(const path of ['src/Map3D.jsx','src/map-unit-scene.mjs','scripts/small-craft-tactical-browser.mjs','tests/fixtures/small-craft-tactical.jsx','scripts/tactical-lod-browser.mjs','tests/fixtures/tactical-lod.jsx'])assert.ok(specialistPlan([path]).groups.includes('tactical'),path);
+ const unit='tests/map-unit-scene.test.mjs';
+ assert.deepEqual(specialistPlan([unit]).groups,[]);
+ assert.deepEqual(domainTestPlan([unit]).tests,[unit]);
+ const mixed=specialistPlan([unit,'src/map-unit-scene.mjs']);
+ assert.ok(mixed.groups.includes('tactical'));
+ assert.ok(mixed.tests.includes(unit));
 });
 
 test('integrated rendering benchmark runs through the existing tactical gate',()=>{
  for(const path of ['scripts/gpu-optimisation-benchmark.mjs','tests/fixtures/gpu-optimisation-benchmark.jsx','tests/fixtures/gpu-optimisation-benchmark.html'])assert.ok(specialistPlan([path]).groups.includes('tactical'),path);
 });
+
+test('unit-test maintenance does not schedule unrelated specialist browser jobs',()=>{for(const path of ['tests/shadow-patrol-source-acceptance.test.mjs','tests/planet-killer-stage5.test.mjs','tests/earth-sketchfab-materials.test.mjs']){const p=specialistPlan([path]);assert.deepEqual(p.jobs,[]);assert.deepEqual(p.groups,[]);assert.deepEqual(p.tests,[]);}});
