@@ -21,6 +21,9 @@ export function campaignFighterPurchase(s,actor,p){
 export function validateIndependentFighterRoster(s,actor,ps){
  check(ps.length<=17,'Maximum 17 independent flights per side');
  const entries=ps.map(p=>{campaignFighterPurchase(s,actor,p);return {record:fighterFlightData(p.catalogId),count:1};});
+ // Count purchased carrier variants together with independent purchases; do not
+ // turn a carrier purchase into a second source of rare deployment allowance.
+ for(const u of s.units.filter(u=>u.ownerId===actor&&u.kind==='ship'))for(const [id,count] of Object.entries(u.purchase?.fighterFlights??{}))if(count>0)entries.push({record:fighterFlightData(id),count});
  validateVariantCounts(entries,id=>fighterFlightData(id).name);
 }
 export function newCampaignFighter(s,actor,p,id,taskForceId){
