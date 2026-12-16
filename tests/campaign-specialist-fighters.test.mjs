@@ -1,3 +1,5 @@
+import {settleShadowCampaignBombs,expireShadowCampaignLinks,validateShadowCampaignCondition,restoreShadowCampaignCondition} from '../shared/campaign-shadow-bombs.mjs';
+import {initialBombLedger,launchBomb,bombAvailability,syncBombStructure} from '../shared/shadow-fighter-bombs.mjs';
 import {refreshSatelliteControl} from '../shared/orbital-satellite.mjs';
 import {reduceLogistics} from '../shared/campaign-logistics.mjs';
 import test from 'node:test';
@@ -142,4 +144,20 @@ test('satellite control refresh uses saved C&C, does not restore lost control, a
  refreshSatelliteControl(s,lookup,effective);assert.equal(a.private_state.trial.osatControlLost,true);assert.equal(!!b.private_state.trial.osatControlLost,false);assert.equal(s.journal.length,1);
  c.private_state.trial.destroyedSystems=[];refreshSatelliteControl(s,lookup,effective);assert.equal(a.private_state.trial.osatControlLost,true);assert.equal(s.journal.length,1);
  s.scenario.planetaryControlLostOwners=['p1'];refreshSatelliteControl(s,lookup,effective);assert.equal(b.private_state.trial.osatControlLost,true);assert.equal(s.journal.length,2);
+});
+
+test('integrated Shadow fighters retain original structure links, losses, finite allowance and stored diffuser energy',()=>{
+ const l=initialBombLedger({carrierId:'old',structureId:'structure',structureBoxes:8,printedCapacity:4,purchased:4});const launched=launchBomb(l,{turn:2,count:3,range:3,inArc:true});
+ const u={id:'carrier',ownerId:'p1',catalogId:'shadow',dataRevision:1},old={id:'old',owner_id:'p1',private_state:{trial:{libraryId:'shadow',shipDataRevision:1,condition:{damage:{tracks:{structure:{marked:0}},shadowBombs:launched.ledger},effects:{}}}}};
+ const f={id:'flight',carrierId:'old',owner_id:'p1',flightType:'shadow-medium-fighter-v2-2e-sf',status:'deployed',fighters:launched.links.map((x,i)=>({slot:i+1,shadowBombLink:x.id,damage:i,shadowDiffuser:{tendrils:[1,2],dischargedTurn:2},destroyed:i===1}))};
+ const b={status:'finished',turn:5,ships:[old],fighterFlights:[f],shuttles:[]};const result=settleShadowCampaignBombs(b,3,'p1');assert.equal(result.filter(x=>x.disposition==='shadow-linked').length,2);assert.equal(old.private_state.trial.condition.damage.tracks.structure.marked,1);assert.equal(b.fighterFlights.length,0);
+ const p=captureCampaignCondition(b,old);validateShadowCampaignCondition(p,u);assert.equal(p.shadowFlights[0].fighters.length,2);assert.equal(bombAvailability(p.condition.damage.shadowBombs,5).maximum,1);
+ const next={id:'new',owner_id:'p1',q:0,r:0,facing:2,speed:0,private_state:{trial:{condition:{damage:{tracks:{structure:{marked:0}}},effects:{}}}}},nb={fighterFlights:[],shuttles:[]};restoreCampaignCondition(nb,next,p,u);
+ assert.equal(nb.fighterFlights[0].carrierId,'new');assert.equal(nb.fighterFlights[0].fighters[1].damage,2);assert.deepEqual(nb.fighterFlights[0].fighters[1].shadowDiffuser.tendrils,[1,2]);assert.equal(nb.fighterFlights[0].launchedTurn,0);assert.equal(bombAvailability(next.private_state.trial.condition.damage.shadowBombs,1).maximum,1);
+ u.condition=p;assert.equal(expireShadowCampaignLinks(u,4,2).lost,0);assert.equal(expireShadowCampaignLinks(u,5,2).lost,2);assert.equal(p.shadowFlights.length,0);assert.equal(p.condition.damage.tracks.structure.marked,3);assert.equal(bombAvailability(p.condition.damage.shadowBombs,5).maximum,1);assert.equal(expireShadowCampaignLinks(u,6,2).lost,0);
+});
+test('severed integrated fighter expires at scenario end without a second structure loss',()=>{
+ const l=launchBomb(initialBombLedger({carrierId:'old',structureId:'structure',structureBoxes:5,printedCapacity:2,purchased:2}),{turn:1,count:1,range:1,inArc:true});
+ const ship={id:'old',owner_id:'p1',private_state:{trial:{condition:{damage:{tracks:{structure:{marked:1}},shadowBombs:l.ledger}}}}};const b={ships:[ship],fighterFlights:[{id:'flight',owner_id:'p1',carrierId:'old',flightType:'shadow-medium-fighter-v2-2e-sf',status:'escaped',fighters:[{slot:1,damage:0,shadowBombLink:l.links[0].id}]}]};
+ settleShadowCampaignBombs(b,1,'p1');assert.equal(ship.private_state.trial.condition.damage.tracks.structure.marked,1);assert.equal(ship.private_state.trial.condition.damage.shadowBombs.links[0].status,'lost');assert.equal(b.campaignShadowFlights.length,0);
 });

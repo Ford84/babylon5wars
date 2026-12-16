@@ -1,3 +1,4 @@
+import {expireShadowCampaignLinks} from './campaign-shadow-bombs.mjs';
 import {planFighterMaintenance,fighterMaintenanceFacility,fighterMaintenanceStillValid,completeFighterMaintenance,combineCampaignFighters} from './campaign-fighter-maintenance.mjs';
 import {prepareCarrierComplement} from './campaign-carrier-transfer.mjs';
 import {check,id,integer,record,copy,campaignRoll} from './campaign-state.mjs';
@@ -19,7 +20,8 @@ export function enduranceEffects(kind,age){
  return {penalty:k==='fighter'||k==='light_combat'?0:Math.floor(excess/(k==='medium_combat'?1:2)),immobile:k==='light_combat'&&age>=limit,destroyed:k==='fighter'&&age>=limit||k==='light_combat'&&age>=limit+2};
 }
 export function validateLogisticsDefinition(x){
- exact(x,['serviceHulls','constructionTimes','fighterMaintenance']);
+ exact(x,['serviceHulls','constructionTimes','fighterMaintenance','shadowBombLinkPulses']);
+ if(x.shadowBombLinkPulses!==undefined)check(integer(x.shadowBombLinkPulses,1)&&x.shadowBombLinkPulses<=1000,'Invalid scenario Shadow link endurance');
  if(x.fighterMaintenance!==undefined){const p=x.fighterMaintenance;exact(p,['boxesPerPulse','epPerBox']);check(integer(p.boxesPerPulse,1)&&p.boxesPerPulse<=100&&integer(p.epPerBox)&&p.epPerBox<=1000,'Invalid scenario fighter maintenance rates');}
  check(Array.isArray(x.serviceHulls)&&x.serviceHulls.length<=60&&new Set(x.serviceHulls.map(h=>h.catalogId)).size===x.serviceHulls.length,'Invalid service hulls');
  for(const h of x.serviceHulls){exact(h,['catalogId','repairCapacity','supply']);check(id(h.catalogId)&&integer(h.repairCapacity)&&h.repairCapacity<=100&&typeof h.supply==='boolean','Invalid service hull');}
@@ -153,8 +155,13 @@ export function ageLogisticsPulse(s,rules,prior,orders){
   return same(old?.location,f.location)&&!o?.jump&&!o?.path?.length;
  }).map(f=>f.id);
  const removed=new Set();
+ for(const u of sorted(s.units)){
+  const loss=expireShadowCampaignLinks(u,s.pulse,s.definition.logistics.shadowBombLinkPulses);
+  if(loss.lost)event(s,u.ownerId,'Integrated fighters lost after link endurance: '+loss.lost+' ('+u.id+')');
+  if(loss.destroyed){const f=fleet(s,u);removed.add(u.id);s.logistics.losses.push({id:'loss-'+s.pulse+'-'+s.logistics.losses.length,unitId:u.id,ownerId:u.ownerId,pulse:s.pulse,location:copy(f.location),disposition:'destroyed',catalogId:u.catalogId});}
+ }
  const ages=[];
- if(s.definition.endurance)for(const u of sorted(s.units)){
+ if(s.definition.endurance)for(const u of sorted(s.units).filter(x=>!removed.has(x.id))){
   const p=u.kind==='fighter'?{shipClass:'fighter',freeThrust:0}:profile(rules,u),f=fleet(s,u),k=u.kind==='fighter'?'fighter':enduranceClass(p.shipClass);
   if(!ENDURANCE[k])continue;
   const age=s.logistics.stationary.includes(f.id)&&supplies(s,u,rules)?0:(u.enduranceAge??0)+1;

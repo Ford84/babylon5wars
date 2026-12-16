@@ -108,7 +108,7 @@ function copyLedger(l){
  const cells=l.destroyedCells,validCell=n=>uint(n)&&n>=1&&n<=l.structureBoxes,ids=new Set(),active=new Set();
  if(cells.some(n=>!validCell(n))||new Set(cells).size!==cells.length)fail('Invalid destroyed structure cells');
  for(const x of l.links){
-  if(!x||typeof x.id!=='string'||ids.has(x.id)||!validCell(x.cell)||!uint(x.launchedTurn)||x.launchedTurn<1||!['active','severed','lost','recovered'].includes(x.status))fail('Invalid Fighter Bomb link');
+  if(!x||typeof x.id!=='string'||ids.has(x.id)||!validCell(x.cell)||!uint(x.launchedTurn)||!['active','severed','lost','recovered'].includes(x.status))fail('Invalid Fighter Bomb link');
   ids.add(x.id);
   if(x.status==='active'){if(cells.includes(x.cell)||active.has(x.cell))fail('Duplicate or destroyed active link');active.add(x.cell);}
   if(['lost','severed'].includes(x.status)&&!cells.includes(x.cell))fail('Lost or severed link requires destroyed structure');

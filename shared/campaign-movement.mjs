@@ -38,7 +38,7 @@ function validateOrder(s,f,o,rules){
  check(o.targetId===undefined,'Target only applies to pursuit');
  if(o.mission==='silent-running')check(!o.jump,'Silent running disables jump engines');
  let prev=at(s,f.location.systemId,f.location.hexId);for(const hexId of path){const h=at(s,f.location.systemId,hexId);check(h&&distance(prev,h)===1,'Path must use adjacent on-map hexes');prev=h;}
- if(o.jump!==undefined){exact(o.jump,['routeId','destinationHexId']);check(!path.length&&cap.jump&&cap.mobile,'Jump requires a mobile fleet with an operative jump engine');const route=s.routes.find(r=>r.id===o.jump.routeId&&[r.from,r.to].includes(f.location.systemId));check(route,'No connected jump route');const dest=route.from===f.location.systemId?route.to:route.from;check(at(s,dest,o.jump.destinationHexId),'Unknown jump destination');return {mission:o.mission,path:[],jump:{routeId:route.id,destinationId:dest,destinationHexId:o.jump.destinationHexId}};}
+ if(o.jump!==undefined){check(!units(s,f).some(u=>u.condition?.shadowFlights?.length),'Recover integrated fighters before hyperspace transit');exact(o.jump,['routeId','destinationHexId']);check(!path.length&&cap.jump&&cap.mobile,'Jump requires a mobile fleet with an operative jump engine');const route=s.routes.find(r=>r.id===o.jump.routeId&&[r.from,r.to].includes(f.location.systemId));check(route,'No connected jump route');const dest=route.from===f.location.systemId?route.to:route.from;check(at(s,dest,o.jump.destinationHexId),'Unknown jump destination');return {mission:o.mission,path:[],jump:{routeId:route.id,destinationId:dest,destinationHexId:o.jump.destinationHexId}};}
  return {mission:o.mission,path:[...path]};
 }
 function arrival(s,f,l,rules,prior){

@@ -31,6 +31,7 @@ export const campaignBattleEngine={
    if(isOrbitalSatellite(h)&&h.unmanned===true&&(e.unit.purchase.satelliteControl??'open-space')==='planetary'){
     check(location?.kind==='system'&&definition.facilities?.some(f=>f.slot===(e.unit.ownerId===ownerId?'alpha':'beta')&&f.systemId===location.systemId&&f.hexId===location.hexId),'Planetary satellite requires an explicitly friendly planetary control site (campaign facility)');
    }
+   if(h.shadow?.fighterBomb)check(Number.isSafeInteger(definition.logistics?.shadowBombLinkPulses)&&definition.logistics.shadowBombLinkPulses>=1,'Configure Shadow Fighter Bomb link endurance');
    const special=e.readiness!=='ready'||e.jumpCold||e.ambushAdvantage;
    // Specialist reactor, organic and sectional power require separate review.
    // A normal fully ready battle remains supported by the existing engine.

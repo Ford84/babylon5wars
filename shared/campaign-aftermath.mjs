@@ -1,3 +1,4 @@
+import {settleShadowCampaignBombs} from './campaign-shadow-bombs.mjs';
 import {settleCampaignPulse} from './campaign-progression.mjs';
 import {check,copy,integer,validateCampaign,canonical} from './campaign-state.mjs';
 import {captureCampaignCondition,validateCarryover} from './campaign-condition.mjs';
@@ -22,6 +23,7 @@ export function reduceAftermath(s,handoff,actor,rules){
  check(integer(handoff.battleRevision,1)&&canonical(handoff.unitMap)===canonical(link.unitMap),'Invalid handoff mapping');
  const b=copy(handoff.state),owners=new Set(link.unitMap.map(m=>m.ownerId));
  check(b.status==='finished'&&integer(b.turn,1)&&(handoff.winner===null||owners.has(handoff.winner))&&(b.winner??null)===handoff.winner,'Invalid finished result');
+ const shadowCraft=settleShadowCampaignBombs(b,s.pulse,handoff.winner);
  const shipMap=link.unitMap.filter(m=>m.kind!=='fighter'),fighterMap=link.unitMap.filter(m=>m.kind==='fighter');
  check(Array.isArray(b.ships)&&b.ships.length===shipMap.length&&new Set(b.ships.map(x=>x.id)).size===b.ships.length,'Unexpected tactical roster');
  const entries=shipMap.map(m=>{
@@ -42,7 +44,7 @@ export function reduceAftermath(s,handoff,actor,rules){
   return remaining.length?[{...f,fighters:remaining}]:[];
  });
  const surviving=entries.filter(x=>!x.destroyed);
- const craft=rules.settleCraft(b,surviving.map(x=>x.ship),handoff.winner);
+ const craft=[...shadowCraft,...rules.settleCraft(b,surviving.map(x=>x.ship),handoff.winner)];
  const outcomes=[];
  const fleets=s.taskForces.filter(f=>link.taskForceIds.includes(f.id));
  // Compute all conditions before publishing any roster changes.
@@ -64,7 +66,7 @@ export function reduceAftermath(s,handoff,actor,rules){
    // A surviving, mobile-class derelict is not a destroyed wreck. Where
    // strategic logistics are configured, preserve its exact finite condition
    // in the existing tow/recommission ledger rather than discard it.
-   if(s.logistics&&!rules.stationaryHull?.(u.catalogId)){
+   if(s.logistics&&!rules.stationaryHull?.(u.catalogId)&&!p.condition.damage.shadowBombs){
     s.logistics.losses.push({id:'loss-'+s.pulse+'-'+s.logistics.losses.length,unitId:u.id,ownerId,pulse:s.pulse,location:copy(e.location),disposition:'derelict',cause:'battle',encounterId:e.id,unit:copy(next),recoveryStatus:'unclaimed'});
    }
   }else{x.next=next;o.resultTaskForceId=target.id;}

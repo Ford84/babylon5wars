@@ -1,3 +1,4 @@
+import {reviewedShadowFighterCarrier} from './shadow-fighter-bomb-carrier.mjs';
 import {campaignFighterPurchase,independentFighterCatalog,newCampaignFighter,validateIndependentFighterRoster,independentMovementCapability,independentAftermath} from './campaign-fighters.mjs';
 import {validateFleet,validateFleetPurchaseGroups,fleetEntryPoints} from './fleet-setup.mjs';
 import {getBuiltinShip,listBuiltinShips} from './ship-catalog.mjs';
@@ -29,9 +30,9 @@ export function campaignHullSupported(h,specialistReady=false){
  if(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h))return true;
  // Optional ready-only development scenarios keep unimplemented surprise,
  // cruise and bomb-carrier adapters fail-closed.
- return specialistReady===true&&!h.shadow?.fighterBomb&&(!isCapacitorHull(h)||reviewedVorlonCapacitorProfile(h));
+ return specialistReady===true&&(!h.shadow?.fighterBomb||reviewedShadowFighterCarrier(h))&&(!isCapacitorHull(h)||reviewedVorlonCapacitorProfile(h));
 }
-function known(entries,s){for(const x of entries){const h=lookup(x.catalogId);if(!h)throw new RangeError('Choose a reviewed built-in hull');if(!campaignHullSupported(h,s?.definition?.specialistReady===true&&s.definition.missions===false))throw new RangeError('Campaign adapter not yet supported: '+h.name);}}
+function known(entries,s){for(const x of entries){const h=lookup(x.catalogId);if(!h)throw new RangeError('Choose a reviewed built-in hull');if(!campaignHullSupported(h,s?.definition?.specialistReady===true&&s.definition.missions===false))throw new RangeError('Campaign adapter not yet supported: '+h.name);if(h.shadow?.fighterBomb&&!s.definition.logistics?.shadowBombLinkPulses)throw new RangeError('Configure Shadow Fighter Bomb link endurance in campaign logistics');}}
 function reviewedHull(u){const h=lookup(u.catalogId);if(!h||!h.selectable||!h.automaticCombatReady||u.dataRevision!==(h.dataRevision??null))throw new RangeError('Campaign hull revision unavailable');if(u.condition?.initial!==true)validateCarryover(u.condition,u);return h;}
 function strategicCondition(u){
  if(u.condition.initial===true)return null;

@@ -1,3 +1,4 @@
+import {validateShadowCampaignCondition,restoreShadowCampaignCondition} from './campaign-shadow-bombs.mjs';
 import {check,record,copy,integer} from './campaign-state.mjs';
 
 // Portable server-owned condition contract. Never accept this from a client.
@@ -40,7 +41,7 @@ function capturePortableShip(battle,ship){
  check(!t.condition.damage.shipDestroyed,'Destroyed ship cannot return to service');
  // Target-specific EW locks cannot refer to a future battle's units.
  check(!(t.condition.effects.ewLock?.turn>battle.turn),'Resolve pending target-specific EW lock before transfer');
- return {version:1,initial:false,catalogId:t.libraryId,dataRevision:t.shipDataRevision??null,sourceTurn:battle.turn,condition:copy(t.condition),inventory:select(t,inventoryKeys),advanced:select(t.advancedSystems,advancedKeys),jump:t.jump?{readyTurn:t.jump.readyTurn??battle.turn,powered:t.jump.powered!==false}:null,fighterFlights:craftFor(battle,ship,'fighterFlights'),shuttles:craftFor(battle,ship,'shuttles')};
+ return {version:1,initial:false,catalogId:t.libraryId,dataRevision:t.shipDataRevision??null,sourceTurn:battle.turn,condition:copy(t.condition),inventory:select(t,inventoryKeys),advanced:select(t.advancedSystems,advancedKeys),jump:t.jump?{readyTurn:t.jump.readyTurn??battle.turn,powered:t.jump.powered!==false}:null,fighterFlights:craftFor(battle,ship,'fighterFlights'),shuttles:craftFor(battle,ship,'shuttles'),...(t.condition.damage.shadowBombs?{shadowFlights:copy((battle.campaignShadowFlights??[]).filter(f=>f.carrierId===ship.id))}:{})};
 }
 export function validateCarryover(p,u){
  check(record(p)&&p.version===1&&p.initial===false&&p.catalogId===u.catalogId&&p.dataRevision===u.dataRevision&&integer(p.sourceTurn,1),'Invalid portable ship condition');
@@ -51,6 +52,7 @@ export function validateCarryover(p,u){
  }
  check(p.jump===null||record(p.jump)&&integer(p.jump.readyTurn,0)&&typeof p.jump.powered==='boolean','Invalid saved jump readiness');
  check(p.fighterFlights.every(f=>typeof f.flightType==='string'&&Array.isArray(f.fighters)&&new Set(f.fighters.map(x=>x.slot)).size===f.fighters.length),'Invalid saved fighter flight');
+ validateShadowCampaignCondition(p,u);
  return p;
 }
 // New encounter clock: do not replay paid power, attack aspect choices or
@@ -99,5 +101,6 @@ export function restoreCampaignCondition(battle,ship,p,u){
  }
  // Operations always uses the explicit surviving craft lists, never purchases.
  t.fighterComplement=battle.fighterFlights.filter(c=>c.carrierId===ship.id).map(f=>copy(f));
+ restoreShadowCampaignCondition(battle,ship,p);
  return resetCampaignSpecialistClocks(t);
 }
