@@ -337,3 +337,7 @@ Feature branch only; latest inspected main integrated at `7c939e9784fa59b2097ea6
 
 ### Campaign Stage 11 continuation — 2026-12-15
 Independent conventional fighter campaign lifecycle and ready-only specialist development scenarios added on feature/tactical-campaign. Portable specialist charge/damage and recorded repairs implemented. 36/36 isolated fixture tests passed; real-engine acceptance tests committed but unrun (checkout DNS failure). Full specialist readiness, ordnance, fighter recovery/transport and integrated runtime verification remain open. No PR, main merge or deployment. See tactical-campaign-roadmap.md.
+
+### 16 December — campaign continuation
+
+Fighter transport and recovery checkpoint committed on feature/tactical-campaign; 8/8 focused isolated fixture tests passed. Saved carrier embark/disembark, UI logistics controls, independent dropout recovery, scenario flags, combined fighter roster checks and stationary reinforcement metadata updated. Full specialist readiness, Shadow Fighter Bomb/ordnance, unmanned satellite control, fighter strategic repair/replenishment and overflow/captive recovery remain outstanding; initial carrier transfer and real runtime acceptance remain outstanding. Checkout DNS blocks integrated testing. No final PR, merge, full regression or deployment. See tactical-campaign-roadmap.md for scope and decisions.
