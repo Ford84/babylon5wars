@@ -30,12 +30,12 @@ function propose(state,actor,policy){
 }
 const tracks=ship=>ship.private_state.trial.condition.damage.tracks;
 const totalDamage=ship=>Object.values(tracks(ship)).reduce((n,x)=>n+x.marked,0);
-function repairChoice(h,ship){
- const d=tracks(ship),sys=h.scs.systems;
- const partial=sys.find(x=>x.kind!=='structure'&&d[x.id]?.marked>0&&d[x.id].marked<x.boxes);
+function repairChoice(h,ship,initial={}){
+ const d=tracks(ship),sys=h.scs.systems,changed=x=>d[x.id]?.marked>(initial[x.id]?.marked??0);
+ const partial=sys.find(x=>x.kind!=='structure'&&changed(x)&&d[x.id].marked<x.boxes);
  if(partial)return {mode:'self',systemId:partial.id,trackId:partial.id};
- const primary=sys.find(x=>x.kind==='structure'&&x.section==='primary'&&d[x.id]?.marked>0);
- const damaged=primary??sys.find(x=>x.kind==='structure'&&d[x.id]?.marked>0)??sys.find(x=>x.kind!=='structure'&&d[x.id]?.marked>=x.boxes);
+ const primary=sys.find(x=>x.kind==='structure'&&x.section==='primary'&&changed(x));
+ const damaged=primary??sys.find(x=>x.kind==='structure'&&changed(x))??sys.find(x=>x.kind!=='structure'&&changed(x)&&d[x.id]?.marked>=x.boxes);
  return damaged?{mode:'facility',section:damaged.section,facilityId:'forward-base',trackId:damaged.id}:null;
 }
 function policy(ctx,exercise){
@@ -141,17 +141,19 @@ test('Stage 11C: actual two-player interactive combat, withdrawal, campaign repa
   const exercise={retreat:false,alphaShots:0,shots:0,dice:0,actions:0,phases:new Set(),actors:new Set()};
   let state,finishedResponse=null;
   const readBattle=()=>{const row=sqlite.prepare('SELECT revision,state_json FROM battle_states WHERE game_id=?').get(gameId);return {revision:row.revision,state:JSON.parse(row.state_json)};};
+  const initial=structuredClone(tracks(readBattle().state.ships.find(x=>x.owner_id==='p1')));
   try{
    for(let i=0;i<1800;i++){
     const stored=readBattle();state=stored.state;
     if(state.status==='finished')break;
-    assert.ok(state.turn<=32,'Tactical exercise failed to finish by turn 32');
+    assert.ok(state.turn<=32,JSON.stringify({error:'Tactical exercise exceeded turn 32',shots:exercise.shots,dice:exercise.dice,retreat:exercise.retreat,ships:state.ships.map(x=>({q:x.q,r:x.r,speed:x.speed,facing:x.facing,damage:totalDamage(x)}))}));
     const alphaShip=state.ships.find(x=>x.owner_id==='p1');
-    if(totalDamage(alphaShip)>0&&repairChoice(campaignFleetRules.lookup(alpha),alphaShip))exercise.retreat=true;
+    if(exercise.shots>0&&repairChoice(campaignFleetRules.lookup(alpha),alphaShip,initial))exercise.retreat=true;
     const actor=requiredActors(state)[0];assert.ok(actor,'Active battle lacks an actor');
     const command=propose(state,actor,ctx=>policy(ctx,exercise));
     exercise.actions++;exercise.actors.add(actor);exercise.phases.add(state.phase);
     if(command.type==='dice-roll')exercise.dice++;
+    if(command.type==='fire')console.log('Stage 11C fire: '+JSON.stringify({turn:state.turn,actor,shots:command.fire.shots.length,ships:state.ships.map(x=>({r:x.r,speed:x.speed,damage:totalDamage(x)}))}));
     if(i===1){const wrong=actor==='p1'?'p2':'p1';assert.notEqual((await call('/games/'+gameId+'/battle-command',wrong,'POST',{expectedRevision:stored.revision-1,command})).status,200);}
     const response=await call('/games/'+gameId+'/battle-command',actor,'POST',{expectedRevision:stored.revision,command});
     assert.equal(response.status,200,JSON.stringify({turn:state.turn,phase:state.phase,actor,command,body:response.body}));
@@ -163,11 +165,11 @@ test('Stage 11C: actual two-player interactive combat, withdrawal, campaign repa
   assert.equal(state.status,'finished','Battle exceeded command budget without a genuine finish');
   assert.equal(state.winner,'p1','The scripted beta withdrawal must leave alpha holding the field');
   assert.ok(state.ships.find(x=>x.owner_id==='p2').withdrawn,'Beta must withdraw by engine movement');
-  assert.ok(exercise.shots>0&&exercise.dice>0&&exercise.actors.size===2,'Combat and interactive dice must actually execute');
+  assert.ok(exercise.shots>0&&exercise.dice>0&&exercise.actors.size===2,JSON.stringify({error:'Combat and interactive dice must actually execute',shots:exercise.shots,dice:exercise.dice,actors:[...exercise.actors],turn:state.turn}));
   for(const phase of ['power','initiative','ew_commit','movement','fire_commit','fire_resolution'])assert.ok(exercise.phases.has(phase),'Missing '+phase);
   assert.ok(sqlite.prepare("SELECT count(*) AS n FROM events WHERE game_id=? AND event_type='ship_withdrew'").get(gameId).n>0);
   assert.ok(sqlite.prepare("SELECT count(*) AS n FROM events WHERE game_id=? AND event_type='dice_rolled'").get(gameId).n>0);
-  const alphaShip=state.ships.find(x=>x.owner_id==='p1'),repair=repairChoice(campaignFleetRules.lookup(alpha),alphaShip);
+  const alphaShip=state.ships.find(x=>x.owner_id==='p1'),repair=repairChoice(campaignFleetRules.lookup(alpha),alphaShip,initial);
   assert.ok(repair&&totalDamage(alphaShip)>0,'Actual tactical fire must leave repairable damage');
   const result=await ok(path+'/aftermath','p1','POST',{encounterId,expectedRevision:(await view('p1')).revision});
   assert.equal(result.view.status,'active');
