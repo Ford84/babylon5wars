@@ -25,14 +25,14 @@ const reviewed=new Set(listBuiltinShips().map(h=>h.id));
 function lookup(id){return reviewed.has(id)?getBuiltinShip(id):null;}
 // Fail at admission rather than allow a ship that cannot survive a second encounter.
 // This is a provisional safety boundary, not completion of specialist adapters.
-export function campaignHullSupported(h,specialistReady=false){
+export function campaignHullSupported(h,specialistReady=false,missions=false){
  if(!h?.selectable||!h.automaticCombatReady||h.scenarioOnly||h.chameleonSensors!==undefined)return false;
  if(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h))return true;
- // Optional ready-only development scenarios keep unimplemented surprise,
- // cruise and bomb-carrier adapters fail-closed.
+ // Ordinary-reactor installations can use the printed recovery ramp.
+ if(missions&&(isCapacitorHull(h)||hasPhasing(h)||h.shadowEquipment||h.shadow?.fighterBomb))return false;
  return specialistReady===true&&(!h.shadow?.fighterBomb||reviewedShadowFighterCarrier(h))&&(!isCapacitorHull(h)||reviewedVorlonCapacitorProfile(h));
 }
-function known(entries,s){for(const x of entries){const h=lookup(x.catalogId);if(!h)throw new RangeError('Choose a reviewed built-in hull');if(!campaignHullSupported(h,s?.definition?.specialistReady===true&&s.definition.missions===false))throw new RangeError('Campaign adapter not yet supported: '+h.name);if(h.shadow?.fighterBomb&&!s.definition.logistics?.shadowBombLinkPulses)throw new RangeError('Configure Shadow Fighter Bomb link endurance in campaign logistics');}}
+function known(entries,s){for(const x of entries){const h=lookup(x.catalogId);if(!h)throw new RangeError('Choose a reviewed built-in hull');if(!campaignHullSupported(h,s?.definition?.specialistReady===true,s?.definition?.missions===true))throw new RangeError('Campaign adapter not yet supported: '+h.name);if(h.shadow?.fighterBomb&&!s.definition.logistics?.shadowBombLinkPulses)throw new RangeError('Configure Shadow Fighter Bomb link endurance in campaign logistics');}}
 function reviewedHull(u){const h=lookup(u.catalogId);if(!h||!h.selectable||!h.automaticCombatReady||u.dataRevision!==(h.dataRevision??null))throw new RangeError('Campaign hull revision unavailable');if(u.condition?.initial!==true)validateCarryover(u.condition,u);return h;}
 function strategicCondition(u){
  if(u.condition.initial===true)return null;
@@ -42,7 +42,7 @@ function strategicCondition(u){
  return effectiveCondition({libraryId:u.catalogId,condition:p.condition,...p.inventory,advancedSystems:p.advanced},p.sourceTurn+2);
 }
 function rank(u){if(u.kind==='fighter'||u.condition?.inventory?.osatControlLost===true)return 0;const h=reviewedHull(u),e=strategicCondition(u),ew=Math.max(0,(e?e.sensorStrength:h.sensorStrength??0)-(u.endurancePenalty??0));return ew===0?0:detectionRank({kind:u.kind,ew,base:isStarbase(h),elint:!!h.elint,advanced:hasFirstOneCapability(h,'advancedSensors')});}
-export const campaignFleetRules={lookup,fighterCatalog:independentFighterCatalog,fighterPurchase:campaignFighterPurchase,newFighter:newCampaignFighter,validateFighters:validateIndependentFighterRoster,fighterAftermath:independentAftermath,catalog:(specialistReady=false)=>listBuiltinShips().filter(h=>campaignHullSupported(lookup(h.id),specialistReady)),stationaryHull:id=>isStarbase(lookup(id))||isOrbitalSatellite(lookup(id)),points:fleetEntryPoints,
+export const campaignFleetRules={lookup,fighterCatalog:independentFighterCatalog,fighterPurchase:campaignFighterPurchase,newFighter:newCampaignFighter,validateFighters:validateIndependentFighterRoster,fighterAftermath:independentAftermath,catalog:(specialistReady=false,missions=false)=>listBuiltinShips().filter(h=>campaignHullSupported(lookup(h.id),specialistReady,missions)),stationaryHull:id=>isStarbase(lookup(id))||isOrbitalSatellite(lookup(id)),points:fleetEntryPoints,
  logisticsProfile(u){const h=reviewedHull(u),e=strategicCondition(u)??effectiveCondition({libraryId:u.catalogId},1);return {shipClass:h.class,freeThrust:e.freeThrust,systems:h.scs.systems.map(x=>({id:x.id,kind:x.kind,section:x.section,boxes:systemDamageCapacity(h,x),repairAllowed:!shadowRepairForbidden(h,x)&&!['pilot','tendril'].includes(x.kind)&&!(h.shadow?.fighterBomb&&x.kind==='structure')})),repairSupported:!h.scenarioOnly,serviceOperational:!e.shipDestroyed&&!e.commandDisabled&&!e.powerOff&&!u.enduranceImmobile&&(isStarbase(h)||e.freeThrust>(u.endurancePenalty??0))};},
  repairCriticals(u,ids){const p=validateCarryover(u.condition,u);const before={condition:structuredClone(p.condition),advancedSystems:structuredClone(p.advanced),...structuredClone(p.inventory)},after=structuredClone(before);for(const x of after.condition.repairCriticals??[])if(ids.includes(x.id)){x.completedTurn=p.sourceTurn;x.paid=x.cost;}restoreCompletedCriticals(before,after);p.condition=after.condition;p.advanced=after.advancedSystems;for(const k of Object.keys(p.inventory))p.inventory[k]=after[k];},
  reconcileRepair(u,q){const h=reviewedHull(u),p=validateCarryover(u.condition,u);reconcileRebuiltCampaignMagazines(p,h,q);if(h.shadowEquipment)reconcileSpecialistDamage(h,p.condition.damage,p.sourceTurn+1);if(isCapacitorHull(h)&&p.inventory.vorlonPower)p.inventory.vorlonPower=reconcileCapacitors(h,p.inventory.vorlonPower,p.condition);},detectionRank:rank,destroyed:(ship,turn)=>effectiveCondition(ship.private_state.trial,turn).shipDestroyed,settleCraft:settleCampaignCraft,transferFighters:transferCampaignFighters,

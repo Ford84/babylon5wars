@@ -58,3 +58,10 @@ export function recoveryPower(mode,turn,nominal){
 }
 export function surpriseInitiativeGroup(unit,turn){return readinessEffects(unit.private_state?.trial?.campaignReadiness?.mode,turn).automaticLoss?0:1;}
 export function campaignGunInactive(t,mountId){return t.campaignReadiness?.weapons?.[mountId]?.active===false;}
+
+// Sectional reactors recover nominal generation before critical loss.
+export function sectionalRecoverySupply(nominal,loss,turn=null){
+ check(Number.isSafeInteger(nominal)&&nominal>=0&&Number.isSafeInteger(loss)&&loss>=0,'Invalid sectional reactor rating');
+ return Math.max(0,(turn===null?nominal:recoveryPower('surprised',turn,nominal))-loss);
+}
+export const surpriseReactorTurn=t=>t?.campaignReadiness?.mode==='surprised'?(t.campaignReadiness.checkedTurn||1):null;

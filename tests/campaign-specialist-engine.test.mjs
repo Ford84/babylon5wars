@@ -1,3 +1,7 @@
+import {sectionalRecoverySupply} from '../shared/campaign-readiness.mjs';
+import {basePowerNetwork,isStarbase} from '../shared/starbase-rules.mjs';
+import {generalSystemPower} from '../shared/advanced-ship-state.mjs';
+import {newCondition} from '../shared/ship-condition.mjs';
 import {reduceLogistics} from '../shared/campaign-logistics.mjs';
 import {testLogisticsCampaignDefinition} from '../shared/campaign-setup.mjs';
 import test from 'node:test';
@@ -85,4 +89,15 @@ test('actual ready-only unmanned open-space satellite loses control from restore
  reduceAftermath(s,{gameId:link.gameId,battleRevision:7,winner:'p1',state:battle,unitMap:copy(link.unitMap)},'p1',rules);
  const next=encounter(s).battle,ns=next.ships.find(x=>x.private_state.trial.libraryId===h.id);
  assert.equal(ns.private_state.trial.osatControlLost,true);
+});
+
+test('sectional reactor surprise restores actual generation in 25 percent steps without clearing permanent loss',()=>{
+ assert.deepEqual([1,2,3,4,5,6,7].map(t=>sectionalRecoverySupply(47,3,t)),[0,0,9,21,32,44,44]);
+ const h=listBuiltinShips().map(x=>getBuiltinShip(x.id)).find(x=>isStarbase(x)&&campaignHullSupported(x,true,true)&&x.extraPower===0);
+ assert.ok(h,'reviewed reactor base available');
+ const fixed=generalSystemPower(h),damage=newCondition(h.id).damage,deactivated=Object.keys(fixed);
+ const full=basePowerNetwork({hull:h,systemPower:fixed,damage,deactivated}),cold=basePowerNetwork({hull:h,systemPower:fixed,damage,deactivated,surpriseTurn:1}),quarter=basePowerNetwork({hull:h,systemPower:fixed,damage,deactivated,surpriseTurn:3});
+ assert.ok(full.valid&&cold.valid&&quarter.valid);assert.ok(cold.sections.every(x=>x.supply===0));assert.ok(quarter.sections.every(x=>x.supply===Math.round(full.sections.find(y=>y.reactorId===x.reactorId).supply/4)));
+ const organic=getBuiltinShip('vorlon-battle-destroyer-v2-2e-sf');assert.equal(campaignHullSupported(organic,true,true),false);assert.equal(campaignHullSupported(organic,true,false),true);
+ const s=create({...testCampaignDefinition(),specialistReady:true,missions:true});assert.equal(s.definition.missions,true);assert.equal(s.definition.specialistReady,true);
 });

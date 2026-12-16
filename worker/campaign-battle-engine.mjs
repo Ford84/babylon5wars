@@ -27,7 +27,7 @@ export const campaignBattleEngine={
   for(const e of entries){
    if(e.unit.kind==='fighter'){check(e.readiness==='ready','Independent flight surprise/cruise adapter not supported');continue;}
    const h=lookup(e.unit.catalogId);check(h,'Campaign hull unavailable');
-   check(campaignHullSupported(h,definition.specialistReady===true&&definition.missions===false),'Specialist campaign hull unavailable for this scenario');
+   check(campaignHullSupported(h,definition.specialistReady===true,definition.missions===true),'Specialist campaign hull unavailable for this scenario');
    if(isOrbitalSatellite(h)&&h.unmanned===true&&(e.unit.purchase.satelliteControl??'open-space')==='planetary'){
     check(location?.kind==='system'&&definition.facilities?.some(f=>f.slot===(e.unit.ownerId===ownerId?'alpha':'beta')&&f.systemId===location.systemId&&f.hexId===location.hexId),'Planetary satellite requires an explicitly friendly planetary control site (campaign facility)');
    }
@@ -35,10 +35,10 @@ export const campaignBattleEngine={
    const special=e.readiness!=='ready'||e.jumpCold||e.ambushAdvantage;
    // Specialist reactor, organic and sectional power require separate review.
    // A normal fully ready battle remains supported by the existing engine.
-   if(special)check(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h)&&!h.scenarioOnly,'Specialist campaign readiness requires reviewed adapter');
+   if(special)check(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!h.shadow?.fighterBomb&&!h.scenarioOnly,'Specialist campaign readiness requires reviewed adapter');
    if(e.unit.condition.version===1){
     const p=validateCarryover(e.unit.condition,e.unit);
-    check(campaignHullSupported(h,definition.specialistReady===true&&definition.missions===false),'Specialist persistent condition requires reviewed adapter');
+    check(campaignHullSupported(h,definition.specialistReady===true,definition.missions===true),'Specialist persistent condition requires reviewed adapter');
     const systems=h.scs.systems;
     check(Object.keys(p.condition.damage.tracks).length===systems.length&&systems.every(sys=>Number.isSafeInteger(p.condition.damage.tracks[sys.id]?.marked)&&p.condition.damage.tracks[sys.id].marked>=0&&p.condition.damage.tracks[sys.id].marked<=systemDamageCapacity(h,sys)),'Saved damage exceeds pinned hull tracks');
    }
@@ -106,7 +106,7 @@ export const campaignBattleEngine={
 // Materialise a purchased complement without creating a game or an opponent.
 export function prepareCampaignCarrier(s,u){
  const h=lookup(u.catalogId);
- check(u.kind==='ship'&&u.condition.initial===true&&campaignHullSupported(h,s.definition.specialistReady===true&&s.definition.missions===false)&&u.dataRevision===(h.dataRevision??null),'Unavailable initial carrier');
+ check(u.kind==='ship'&&u.condition.initial===true&&campaignHullSupported(h,s.definition.specialistReady===true,s.definition.missions===true)&&u.dataRevision===(h.dataRevision??null),'Unavailable initial carrier');
  // Limit this adapter to conventional mobile hulls: the ordinary constructor
  // handles printed starting damage and purchased equipment with campaign RNG.
  check(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h),'Specialist carrier preparation not yet reviewed');

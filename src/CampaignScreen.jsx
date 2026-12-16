@@ -20,8 +20,8 @@ function CreateCampaign({api,create,busy}){
  <label>Maximum Pulses<input required type="number" min="1" max="1000" value={limit} disabled={busy} onChange={e=>setLimit(e.target.value)}/></label>
  <label>Consecutive Objective Hold Pulses<input required type="number" min="1" max={Number(limit)||1} value={hold} disabled={busy} onChange={e=>setHold(e.target.value)}/></label>
  <label>Payment<select value={payment} disabled={busy} onChange={e=>setPayment(e.target.value)}><option value="upfront">Upfront</option><option value="instalments">Instalments</option></select></label>
- <label><input type="checkbox" checked={missions} disabled={busy||specialistReady} onChange={e=>setMissions(e.target.checked)}/> Optional Fleet Missions</label>
- <label><input type="checkbox" checked={specialistReady} disabled={busy} onChange={e=>{setSpecialistReady(e.target.checked);if(e.target.checked)setMissions(false);}}/> Specialist Hulls (Development: Ready Combat Only)</label>
+ <label><input type="checkbox" checked={missions} disabled={busy} onChange={e=>setMissions(e.target.checked)}/> Optional Fleet Missions</label>
+ <label><input type="checkbox" checked={specialistReady} disabled={busy} onChange={e=>setSpecialistReady(e.target.checked)}/> Specialist Hulls (Development: Organic And Capacitor Hulls Require Missions Off)</label>
  <label><input type="checkbox" checked={independentFighters} disabled={busy} onChange={e=>setIndependentFighters(e.target.checked)}/> Independent Fighter Flights (Scenario Opt-In)</label>
  <label><input type="checkbox" checked={endurance} disabled={busy} onChange={e=>setEndurance(e.target.checked)}/> Endurance</label>
  <label><input type="checkbox" checked={elimination} disabled={busy} onChange={e=>setElimination(e.target.checked)}/> Elimination Victory</label>
@@ -55,8 +55,9 @@ export default function CampaignScreen({api,user,campaignId,setCampaignId,onBatt
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;version.current++;};},[]);
  function accept(v){if(alive.current&&v?.id===scope.current)setView(old=>old?.id===v.id&&old.revision>v.revision?old:v);}
  const specialistCatalogue=view?.id===campaignId&&view?.definition?.specialistReady===true;
- const loadCatalog=()=>{setCatalogError('');setCatalog([]);const selected=scope.current;api('/campaigns/catalog'+(specialistCatalogue?'?specialistReady=1':'')).then(c=>{if(alive.current&&scope.current===selected)setCatalog(c);}).catch(e=>{if(alive.current&&scope.current===selected)setCatalogError(e.message);});};
- useEffect(()=>{loadCatalog();},[api,campaignId,specialistCatalogue]);
+ const missionCatalogue=view?.id===campaignId&&view?.definition?.missions===true;
+ const loadCatalog=()=>{setCatalogError('');setCatalog([]);const selected=scope.current;api('/campaigns/catalog'+('?specialistReady='+(specialistCatalogue?'1':'0')+'&missions='+(missionCatalogue?'1':'0'))).then(c=>{if(alive.current&&scope.current===selected)setCatalog(c);}).catch(e=>{if(alive.current&&scope.current===selected)setCatalogError(e.message);});};
+ useEffect(()=>{loadCatalog();},[api,campaignId,specialistCatalogue,missionCatalogue]);
  useEffect(()=>{if(!pending&&!busy)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[pending,busy]);
  useEffect(()=>{
   let live=true,reading=false;setView(null);setOnline(false);setError('');setNotice('');setHex('');setSystem('');

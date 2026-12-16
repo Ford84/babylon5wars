@@ -351,3 +351,5 @@ Initial carrier preparation using canonical battle setup, abandoned battle hull 
 - Campaign Stage 11A: field-held fighter overflow can now be loaded later at its original uncontested hex into a compatible prepared carrier, with one-time receipt and preserved damage/ammo. Focused test authored; actual runtime remains pending. No release or scope exclusion.
 
 - Tactical campaign Stage 11A: captive custody, recapture liberation, empty magazine rebuild and specialist non-structure repair continuation committed; focused verification and integrated acceptance remain required. No deployment.
+
+- Stage 11A: reviewed ordinary-reactor bases/OSATs may join optional-mission campaigns; sectional reactor surprise ramp and catalogue/creation gating added. Organic/capacitor/phasing readiness remains guarded. Full engine/browser verification pending.
