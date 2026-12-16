@@ -1,13 +1,14 @@
 import {forcedUnit,forcedUnitAvailable,forcedStep,clearForcedApproach,offerForcedJump} from './forced-jump-entry.mjs';
-import {directionalHyperspaceAction} from './battle-hyperspace-rapids.mjs';
+import {directionalHyperspaceAction,rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
+import {resolveHyperspaceEntry} from './hyperspace-effect-stack.mjs';
 import {shuttleBoxes} from './flyer-shuttle.mjs';
 import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
 import {resolveCraftWhirlpool} from './hyperspace-craft-whirlpool.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
 import {officerModifiers,officerState} from './officer-rules.mjs';
 // Kitchen Sink §12.5.9/Table 14 pp261–262 and §12.5.14 p265.
-// Server-owned, single-map, ship-only acceptance slice. Traveller choices,
-// split fighter flights, tethers and overlapping terrain remain gated.
+// Server-owned single-map acceptance slice. Traveller choices and
+// tethered units remain gated; mixed hyperspace contacts use the effect stack.
 import {validateWhirlpool,whirlpoolRange,whirlpoolFlowDirection,whirlpoolStep,whirlpoolSingularity,whirlpoolThrustCost,rapidsManoeuvreWithFlow,waveformClass} from './hyperspace-hazards.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -24,7 +25,7 @@ const directionBetween=(a,b)=>Array.from({length:6},(_,d)=>d).find(d=>same(advan
 const side=(facing,d)=>{const r=mod(d-facing);return r===0?'forward':r===3?'aft':r<=2?'port':'starboard';};
 export function setupBattleWhirlpool(s,input){
  const w=validateWhirlpool(input),bounds=MAP_PRESETS[s.mapPreset];
- if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.hyperspaceWaveforms?.length||s.scenario.hyperspaceRapids?.length||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))throw new RangeError('Whirlpool requires a human-controlled, ship-only hyperspace scenario without other hazards');
+ if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))throw new RangeError('Whirlpool requires a human-controlled hyperspace scenario without normal-space hazards');
  validateHyperspaceCraftTrial(s);
  if(!boardContains(bounds,w.centre)||s.ships.some(u=>same(u,w.centre)))throw new RangeError('Place the singularity on the map away from deployed ships');
  for(const u of s.ships){
@@ -47,6 +48,12 @@ export function whirlpoolManoeuvreCost(t,state,action,base){
  const w=activeWhirlpool(t,state);if(!w)return base;
  const a=directionalHyperspaceAction(state,action);if(!a)return base;
  return whirlpoolThrustCost({base,range:w.range,withSpiral:rapidsManoeuvreWithFlow(state,a,w.flowDirection)});
+}
+// The source does not specify how simultaneous cost modifiers combine.
+// Use the existing craft convention: whirlpool first (round), then rapids
+// (round). All movement previews and authoritative commits use this order.
+export function combinedHyperspaceManoeuvreCost(t,state,profile,action,base){
+ return rapidsManoeuvreCost(t,state,profile,action,whirlpoolManoeuvreCost(t,state,action,base));
 }
 function sync(u,position){
  Object.assign(u,position);
@@ -116,13 +123,11 @@ export function resolveWhirlpoolDrift(s,stage,die){
   if(isShip)sync(u,to);else Object.assign(u,to);
   forcedStep(s,u,from);
   record(s,'hyperspace_whirlpool_drift',{shipId:u.id,hazardId:w.id,stage,from,to});
-  if(same(to,w.centre)){
-   if(isShip)resolveWhirlpoolEntry(s,u,from,die);else resolveCraftWhirlpool(s,u,from,die);
-   // The singularity may relocate or destroy a unit. It is not an ordinary crossing.
-   if(!same(u,to))clearForcedApproach(s,u);
-   continue;
-  }
   if(!boardContains(MAP_PRESETS[s.mapPreset],u)){if(isShip)u.withdrawn=true;else u.status='escaped';continue;}
+  const flightCount=s.fighterFlights?.length??0;
+  resolveHyperspaceEntry(s,u,from,die);
+  if(!same(u,to)||(s.fighterFlights?.length??0)!==flightCount){clearForcedApproach(s,u);continue;}
+  if(same(to,w.centre))continue;
   if(offerForcedJump(s,u,from,{source:'whirlpool',continuation:'whirlpool-'+stage,remaining:0}))return false;
  }
  delete state.drift;state[marker]=s.turn;return true;

@@ -1,5 +1,6 @@
 import {json,fail,originOk} from './http.mjs';
 import {currentUser} from './auth.mjs';
+import {mapVisualRoute,isPublicMapVisualRead} from './map-visual-settings.mjs';
 import {hyperspaceVisualRoute} from './hyperspace-visual-settings.mjs';
 import {publicAccountRoute,accountRoute} from './account-routes.mjs';
 import {optionalModuleRoute} from './optional-modules.mjs';
@@ -14,6 +15,7 @@ export default {async fetch(req,env){try{
  if(!path.startsWith('/api/'))return env.ASSETS.fetch(req);
  if(req.method!=='GET'&&!originOk(req))return fail('Cross-origin requests are not allowed',403);
  if(path==='/api/hyperspace-visuals'&&req.method==='GET')return hyperspaceVisualRoute({req,path,db,env});
+ if(isPublicMapVisualRead(req,path))return mapVisualRoute({req,path,db,env});
  if(path==='/api/health')return json({ok:true,phaseCount:PLAY_PHASES.length});
  const publicAccount=await publicAccountRoute({req,db,path});if(publicAccount)return publicAccount;
  if(path==='/api/features'&&req.method==='GET')return json(moduleFeatures(env));
@@ -23,6 +25,7 @@ export default {async fetch(req,env){try{
  const user=await currentUser(req,db);if(!user)return fail('Sign in required',401);
  const context={req,env,db,url,path,user};
  const visual=await hyperspaceVisualRoute(context);if(visual)return visual;
+ const mapVisual=await mapVisualRoute(context);if(mapVisual)return mapVisual;
  const reference=await referenceRoute(context);if(reference)return reference;
  const account=await accountRoute(context);if(account)return account;
  const optional=await optionalModuleRoute(context);if(optional)return optional;

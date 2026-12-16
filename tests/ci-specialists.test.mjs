@@ -71,7 +71,12 @@ test('full comparisons, native typography and extended AI diagnostics are preser
  assert.match(css,/node scripts\/css-final-browser\.mjs/);
  assert.match(workflow('ai-integration'),/Extended seeded simulation matrix/);
  assert.match(workflow('ai-integration'),/Maximum fleet benchmark/);
- assert.match(workflow('worker-route-parity'),/B5W_COMPARE_LEGACY=1/);
+ const parity=workflow('worker-route-parity');
+ // Compare an independent checkout of the actual PR base, not an obsolete monolith.
+ assert.match(parity,/BASE_SHA:.*github\.event\.pull_request\.base\.sha/);
+ assert.match(parity,/git worktree add --detach "\$BASE_DIR" "\$BASE_SHA"/);
+ assert.match(parity,/B5W_PARITY_BASE_WORKER="\$BASE_DIR\/worker\/index\.mjs" node --test tests\/worker-route-parity\.test\.mjs/);
+ assert.match(parity,/trap 'git worktree remove --force "\$BASE_DIR"' EXIT/);
  assert.match(workflow('worker-route-parity'),/stage3-worker-performance\.mjs/);
  for(const path of ['public/images/shadow-cruiser-v2-2e-sf-live.svg','public/images/shadow-carrier-v2-2e-sf-v1-schematic.svg','ship-imports-pending/shadow-dreadnought-v2-2e-sf/source-artwork.svg','scripts/restore-shadow-capital-artwork.mjs','tests/fixtures/shadow-capital-artwork.jsx'])assert.ok(specialistPlan([path]).jobs.includes('positioned-text'),path);
  assert.match(workflow('scs-positioned-text'),/scs-positioned-text-browser\.mjs --chrome/);

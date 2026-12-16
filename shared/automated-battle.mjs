@@ -271,7 +271,7 @@ function beginJump(s,die=rollDie){if(s.shadowTelepaths&&s.telepathyPhaseTurn!==s
 function postTurn(s,die){
  // Resolve the end-of-turn displacement before closing or activating vortices.
  // The original end-of-turn placement is retained; no ordinary fire phase is rerun.
- if(s.operations&&(s.scenario?.hyperspaceRapids?.length||(s.scenario?.terrainHazards??[]).some(h=>h.type==='gravity'))){if(!resolveRapidsAtTurnEnd(s,'post-turn')||!resolveGravityAtTurnEnd(s,die,'post-turn'))return;}
+ if(s.operations&&(s.scenario?.hyperspaceRapids?.length||(s.scenario?.terrainHazards??[]).some(h=>h.type==='gravity'))){if(!resolveRapidsAtTurnEnd(s,'post-turn',die)||!resolveGravityAtTurnEnd(s,die,'post-turn'))return;}
  if(s.operations)finishVortexTransits(s);
  if(s.operations)reconcileBattleCargo(s);
  if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
@@ -291,7 +291,7 @@ function completeTurn(s,die=rollDie){
  if(s.shadowFighterDischargePreparedTurn!==s.turn){
  if(repairActors(s).length){if(s.phase!=='adjust'){s.combatStarted=false;next(s,'adjust');}return;}
  // Legacy saves already beyond closure may still need their original drift.
- if(!resolveRapidsAtTurnEnd(s,'complete-turn')||!resolveGravityAtTurnEnd(s,die,'complete-turn'))return;
+ if(!resolveRapidsAtTurnEnd(s,'complete-turn',die)||!resolveGravityAtTurnEnd(s,die,'complete-turn'))return;
  if(s.operations)finishVortexTransits(s);
  for(const ship of s.ships.filter(x=>live(x,s.turn))){const t=trial(ship);const result=finishShipMissileTransfers(hullProfile(t.libraryId),t,s.turn,effectiveCondition(t,s.turn).destroyedSystems);ship.private_state.trial=result.trial;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);

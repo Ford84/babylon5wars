@@ -1,7 +1,9 @@
-import {forcedUnit,forcedUnitAvailable,forcedStep,offerForcedJump} from './forced-jump-entry.mjs';
-import {advanceHex} from './movement-rules.mjs';
+import {forcedUnit,forcedUnitAvailable,forcedStep,clearForcedApproach,offerForcedJump} from './forced-jump-entry.mjs';
 import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
+import {advanceHex} from './movement-rules.mjs';
+import {resolveHyperspaceEntry} from './hyperspace-effect-stack.mjs';
+import {rollDie} from './dice.mjs';
 // Single-map hyperspace scenario adapter, including reviewed operations craft.
 import {validateRapidsFields,validateRapidsResistance,rapidsManoeuvreWithFlow,rapidsThrustCost,rapidsDrift} from './hyperspace-hazards.mjs';
 import {hyperspaceRapidsSeverity} from './hyperspace-currents.mjs';
@@ -14,9 +16,8 @@ const same=(a,b)=>a.q===b.q&&a.r===b.r;
 export function setupBattleRapids(s,input,choices={}){
  const fields=validateRapidsFields(input);
  if(!fields.length)return;
- // The experimental Worker scenario route validates this descriptor before
- // start; keep combinations outside the reviewed slice disabled.
- if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.hyperspaceWaveforms?.length||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))fail('Experimental rapids require a human-controlled, single-hazard hyperspace scenario');
+ // Public scenario admission still excludes unsupported linked craft and modes.
+ if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))fail('Rapids require a human-controlled hyperspace scenario without normal-space hazards');
  validateHyperspaceCraftTrial(s);
  const resistance=validateRapidsResistance(choices,[...new Set(s.ships.map(u=>u.owner_id))]);
  s.scenario.hyperspaceRapids=fields;s.scenario.rapidsResistance=resistance;
@@ -38,7 +39,8 @@ export function rapidsManoeuvreCost(trial,state,profile,action,base){
  if(!a)return base; // axial roll/jink have no planar heading
  return rapidsThrustCost({base,severity:field.severity,profile,resistanceLevels:field.resistanceLevels,withFlow:rapidsManoeuvreWithFlow(state,a,field.flowDirection)}).cost;
 }
-export function resolveRapidsAtTurnEnd(s,continuation='post-turn'){
+export function resolveRapidsAtTurnEnd(s,continuation='post-turn',die=rollDie){
+ if(typeof continuation==='function'){die=continuation;continuation='post-turn';}
  if(s.forcedJumpPending)return false;
  if(!s.scenario?.hyperspaceRapids?.length||s.hyperspaceRapidsDriftTurn===s.turn)return true;
  const cursor=s.rapidsPull?.turn===s.turn?s.rapidsPull:(s.rapidsPull={turn:s.turn,ids:[...s.ships,...activeSmallCraft(s)].map(u=>u.id),index:0,current:null});
@@ -55,6 +57,9 @@ export function resolveRapidsAtTurnEnd(s,continuation='post-turn'){
    const from={q:u.q,r:u.r},to=advanceHex(from,pull.direction);Object.assign(u,to);pull.moved++;forcedStep(s,u,from);
    if(isShip&&trial(u).movement?.state)Object.assign(trial(u).movement.state,to);
    const bounds=MAP_PRESETS[s.mapPreset];if(bounds&&!boardContains(bounds,u)){if(isShip)u.withdrawn=true;else u.status='escaped';break;}
+   const flightCount=s.fighterFlights?.length??0;
+   resolveHyperspaceEntry(s,u,from,die);
+   if(!same(u,to)||(s.fighterFlights?.length??0)!==flightCount){clearForcedApproach(s,u);break;}
    if(offerForcedJump(s,u,from,{source:'rapids',continuation,remaining:pull.strength-pull.moved}))return false;
   }
   if(u)s.journal.push({turn:s.turn,phase:s.phase,type:'hyperspace_rapids_drift',shipId:u.id,hazardId:pull.fieldId,from:pull.from,to:{q:u.q,r:u.r},strength:pull.strength,moved:pull.moved,withdrawn:isShip?!!u.withdrawn:u.status==='escaped'});

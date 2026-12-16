@@ -1,6 +1,6 @@
 import {isShadowOutpost,outpostPivot} from './shadow-outpost.mjs';
-import {activeWhirlpool,whirlpoolManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
-import {activeRapids,rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
+import {activeWhirlpool,combinedHyperspaceManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
+import {activeRapids} from './battle-hyperspace-rapids.mjs';
 import {hasBioDrives,assignBioDirections,bioDirectionGroups} from './shadow-stage1.mjs';
 import {isCapacitorHull} from './vorlon-power.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -100,7 +100,7 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  if(action.type==='extended-cancel'){
   const ext=old.extendedTurn;
   if(!ext||ext.startedTurn!==turn-1||old.moved!==0||old.thrustSpent!==0)throw new RangeError('No extended turn requiring cancellation');
-  const nominalNeeded=ext.totalCost-ext.initialThrust,needed=whirlpool?whirlpoolManoeuvreCost(trial,old,{type:'extended-complete'},nominalNeeded):rapids?rapidsManoeuvreCost(trial,old,hull,{type:'extended-complete'},nominalNeeded):nominalNeeded;
+  const nominalNeeded=ext.totalCost-ext.initialThrust,needed=combinedHyperspaceManoeuvreCost(trial,old,hull,{type:'extended-complete'},nominalNeeded);
   const damage=trial.thrusterCriticalEffects??{};
   const dead=new Set(trial.destroyedSystems??[]);
   const groups=thrusterGroups(trial.libraryId),mainIds=old.speed<0?groups.forward:groups.aft,sideIds=groups[(old.speed<0?-ext.direction:ext.direction)===1?'port':'starboard'];
@@ -152,8 +152,8 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
   next=stagedMove(old,moveAction,limits);
  }
  if((rapids||whirlpool)&&action.type!=='advance'){
-  const nominal=next.thrustSpent-old.thrustSpent,adjusted=whirlpool?whirlpoolManoeuvreCost(trial,old,action,nominal):rapidsManoeuvreCost(trial,old,hull,action,nominal),last=next.history.at(-1);
-  next={...next,thrustSpent:old.thrustSpent+adjusted,history:[...next.history.slice(0,-1),{...last,...(Object.hasOwn(last,'spent')?{spent:adjusted}:{}),...(Object.hasOwn(last,'cost')?{cost:adjusted}:{}),nominalThrust:nominal,...(whirlpool?{whirlpoolThrust:adjusted}:{rapidsThrust:adjusted})}]};
+  const nominal=next.thrustSpent-old.thrustSpent,adjusted=combinedHyperspaceManoeuvreCost(trial,old,hull,action,nominal),last=next.history.at(-1);
+  next={...next,thrustSpent:old.thrustSpent+adjusted,history:[...next.history.slice(0,-1),{...last,...(Object.hasOwn(last,'spent')?{spent:adjusted}:{}),...(Object.hasOwn(last,'cost')?{cost:adjusted}:{}),nominalThrust:nominal,...(whirlpool&&rapids?{combinedHyperspaceThrust:adjusted}:whirlpool?{whirlpoolThrust:adjusted}:{rapidsThrust:adjusted})}]};
  }
  limits.availableThrust=power.availableThrust;
  if((rapids||whirlpool)&&next.thrustSpent>limits.availableThrust)throw new RangeError('Insufficient thrust after rapids adjustment');
