@@ -105,6 +105,9 @@ const exemptUI=new Set(['src/VorchanShowcase.jsx','src/ModelViewport.jsx','src/S
 export function domainTestPlan(paths){
  const domains=new Set(),tests=new Set(),unmapped=new Set(),unmappedUI=new Set();
  for(const p of paths){
+  // A unit test edit validates that test itself. A runtime or fixture edit
+  // selects dependent tests; a test filename alone does not fan out.
+  if(/^tests\/[^/]+\.test\.mjs$/.test(p)){tests.add(p);continue;}
   const matches=DOMAIN_DEPENDENCIES.filter(d=>d.paths.test(p));
   for(const d of matches){domains.add(d.domain);for(const t of d.tests)tests.add('tests/'+t+'.test.mjs');}
   // Data-only hull imports retain their own source-review gate. New or unknown

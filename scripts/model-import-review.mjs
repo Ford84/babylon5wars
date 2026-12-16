@@ -136,7 +136,8 @@ export function verifyModelImports(base){
  const {movedFrom,movedTo}=verifyRegistryRenames(before,data);
  for(const r of verifyRegistryRetirements(before,data)){
   const m=r.model,url=m.url;
-  assert.equal(r.archiveRevision,base,'Retirement records the exact previous revision');
+  assert.equal(git(['merge-base',r.archiveRevision,base]).trim(),r.archiveRevision,'Archive revision must be an ancestor of the PR base');
+  assert.equal(sha(readFileAt(r.archiveRevision,'public'+url)),r.receipt.sourceSha256,'Archived bytes must match the receipt');
   assert.equal(sha(readFileAt(base,'public'+url)),r.receipt.sourceSha256,'Retired bytes must match the receipt');
   assert.ok(!existsSync(resolve(root,'public'+url)),'Retired binary must be removed');
   const active=[...HULL_PROFILES.map(h=>hullModel(h.id)),...SHOWCASE_MODELS,...PREPARED_SHIP_MODELS,...Object.values(SMALL_CRAFT_ASSETS),...Object.values(FIGHTER_MODELS)];

@@ -119,3 +119,5 @@ test('jump placement, forced transit and reinforcements select their integrated 
  }
  assert.ok(planPaths(['scripts/jump-point-browser.mjs']).groups.includes('tactical'));
 });
+
+test('unit-test changes select only the edited unit tests, without implicit domain expansion',()=>{const paths=['tests/centurion-preparation.test.mjs','tests/shadow-patrol-source-acceptance.test.mjs','tests/planet-killer-stage5.test.mjs'];assert.deepEqual(domainTestPlan(paths).tests,[...paths].sort());});

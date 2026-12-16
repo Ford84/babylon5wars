@@ -46,10 +46,11 @@ test('Planet-Cracker automatic acceptance is centrally scoped and original diagn
  assert.doesNotMatch(workflow,/^  pull_request:/m);
  assert.match(workflow,/workflow_dispatch:/);
  assert.match(workflow,/node scripts\/run-ci-browser\.mjs planet-cracker/);
- for(const path of ['shared/planet-cracker-beam.mjs','shared/planet-killer-state.mjs','shared/ships/vorlon/vorlon-planet-killer-v1.mjs','ship-imports/vorlon-planet-killer-v1/ship.json','src/PlanetCrackerSetup.jsx','src/ScenarioMapOverlay.jsx','scripts/planet-cracker-browser.mjs','tests/planet-cracker-battle.test.mjs','tests/planet-killer-stage5.test.mjs','.github/workflows/planet-cracker-stage4.yml']){
+ for(const path of ['shared/planet-cracker-beam.mjs','shared/planet-killer-state.mjs','shared/ships/vorlon/vorlon-planet-killer-v1.mjs','ship-imports/vorlon-planet-killer-v1/ship.json','src/PlanetCrackerSetup.jsx','src/ScenarioMapOverlay.jsx','scripts/planet-cracker-browser.mjs','.github/workflows/planet-cracker-stage4.yml']){
   const p=planPaths([path]);assert.ok(p.groups.includes('planet-cracker'),path);assert.ok(p.specialists.tests.includes('tests/planet-killer-stage5.test.mjs'),path);
  }
  for(const path of ['shared/weapon-effects.mjs','shared/visual-size-catalogue.mjs','src/Map3D.jsx','src/FleetSetup.jsx'])assert.ok(!planPaths([path]).groups.includes('planet-cracker'),path);
+ for(const path of ['tests/planet-cracker-battle.test.mjs','tests/planet-killer-stage5.test.mjs']){const p=planPaths([path]);assert.deepEqual(p.groups,[]);assert.deepEqual(p.domainPlan.tests,[path]);}
  assert.equal(planPaths(['.github/workflows/planet-cracker-stage4.yml']).route,'maintenance');
 });
 
