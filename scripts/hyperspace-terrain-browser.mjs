@@ -11,8 +11,8 @@ try{
  assert.equal(await add.isDisabled(),true,'second singularity remains gated');
  await choice.selectOption('hyperspace-waveform');assert.equal(await add.isEnabled(),true);await add.click();await pick(4,10);
  await choice.selectOption('hyperspace-rapids');assert.equal(await add.isEnabled(),true);await add.click();await pick(3,10);
- await page.getByLabel('Player One',{exact:true}).selectOption('1');
- await page.getByLabel('Player Two',{exact:true}).selectOption('0');
+ await page.getByRole('combobox',{name:'Player One',exact:true}).selectOption('1');
+ await page.getByRole('combobox',{name:'Player Two',exact:true}).selectOption('0');
  await page.getByRole('button',{name:'Save Terrain Scenario'}).click();
  await page.waitForFunction(()=>window.savedTerrain?.terrainHazards?.length===3);
  const patch=await page.evaluate(()=>window.savedTerrain);
@@ -24,7 +24,7 @@ try{
  assert.deepEqual(patch.terrainHazards[2].resistanceByOwner,{p1:1,p2:0});
  await page.getByRole('button',{name:'Reopen Saved Terrain'}).click();
  assert.equal(await page.getByLabel('Selected Terrain Zone').locator('option').count(),4);
- assert.equal(await page.getByLabel('Player One',{exact:true}).inputValue(),'1');
+ assert.equal(await page.getByRole('combobox',{name:'Player One',exact:true}).inputValue(),'1');
  assert.deepEqual(errors,[]);
  console.log('PASS add all three categories, save validated descriptors and reopen with correct resistance declarations');
 }finally{await browser.close();}
