@@ -10,6 +10,7 @@ test('ordinary ship imports use focused checks; manual full acceptance remains a
  fast(['scripts/replace-model.mjs','scripts/model-import-review.mjs','.github/workflows/regression.yml','shared/ship-assets.mjs','shared/ship-races.mjs','shared/model-imports.json','tests/model-replacement.test.mjs','package.json'],'model-import',false,{scriptOnlyPackage:true});
  fast(['public/models/ships/new.glb.gz','shared/model-imports.json','shared/tactical-variant-manifest.mjs'],'model-import');
  fast(['public/images/ship-live.svg'],'model-import');
+ fast(['ship-imports/centurion/centauri-centurion-painted.glb.gz'],'model-import');
  fast(['src/style.css'],'presentation');
  fast(['modules/starship-designer/core.mjs'],'designer',true);
  fast(['tests/automated-api.test.mjs'],'test-maintenance');

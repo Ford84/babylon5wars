@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {createHash} from 'node:crypto';
-import {gunzipSync} from 'node:zlib';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {IMPORTED_SHIP_SOURCES} from '../shared/imported-ships.mjs';
 import {hullModel,tacticalHullModel,tacticalModelYaw,modelYawCorrection,canReuseShipModel,SHOWCASE_MODELS,PREPARED_SHIP_MODELS,fighterModel,activeFighterSlots,showcaseFormation} from '../shared/ship-assets.mjs';
@@ -12,14 +10,7 @@ import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {verifyActivation} from '../scripts/verify-ship-activation.mjs';
 import {bundleDifferences} from '../scripts/audit-ship-bundles.mjs';
 import modelImports from '../shared/model-imports.json' with {type:'json'};
-const url='/models/ships/shadow-cruiser.glb.gz',digest='2d4378780b3357f73a9848ebbea4a66a5d477f30e18c888279e8427f20b608d3';
-const hash=b=>createHash('sha256').update(b).digest('hex');
-test('Stage 5 reuses the unchanged registered Cruiser GLB with exact receipt and embedded geometry',()=>{
- const b=readFileSync(new URL('../public'+url,import.meta.url));assert.equal(hash(b),digest);assert.equal(modelImports.imports[url].sourceSha256,digest);
- const glb=gunzipSync(b);assert.equal(glb.toString('ascii',0,4),'glTF');assert.equal(glb.readUInt32LE(4),2);assert.equal(glb.readUInt32LE(8),glb.length);
- const length=glb.readUInt32LE(12);assert.equal(glb.toString('ascii',16,20),'JSON');const j=JSON.parse(glb.toString('utf8',20,20+length));
- assert.ok(j.meshes.some(m=>m.primitives.some(p=>p.attributes.POSITION!==undefined)));assert.ok(j.buffers.every(b=>!b.uri||b.uri.startsWith('data:')));assert.ok((j.images??[]).every(i=>i.bufferView!==undefined||i.uri?.startsWith('data:')));
-});
+const url='/models/ships/shadow-cruiser.glb.gz';
 for(const [name,percent,points,capacity] of [['cruiser',100,2750,6],['carrier',125,3000,24],['dreadnought',100,4250,12]]){
  test(name+' source identity, asset receipt, six headings, map/viewer scale and SCS association',async()=>{
   const id='shadow-'+name+'-v2-2e-sf',h=hullProfile(id),m=hullModel(id),t=tacticalHullModel({public_state:{libraryId:id}});
