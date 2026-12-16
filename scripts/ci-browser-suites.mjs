@@ -16,5 +16,6 @@ export const BROWSER_SUITES=Object.freeze({
  'gpu-runtime':{server:'vite',cases:[c('gpu-runtime-browser.mjs')]},
  'fleet-comparison':{server:'vite',cases:[c('stage3-fleet-performance.mjs',['--compare'],'fleet-performance-comparison')]},
  'animated-planets':{server:'vite',cases:[c('animated-planets-browser.mjs'),c('tactical-graphics-browser.mjs')]},
- 'battle-fullscreen':{server:'worker',cases:[c('battle-fullscreen-browser.mjs')]}
+ 'battle-fullscreen':{server:'worker',cases:[c('battle-fullscreen-browser.mjs')]},
+ 'hyperspace-terrain':{server:'vite',cases:[c('hyperspace-terrain-browser.mjs')]}
 });

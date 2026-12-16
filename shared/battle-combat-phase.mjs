@@ -1,7 +1,6 @@
 import {prepareDewShipTier} from './battle-dew-ship-combat.mjs';
 import {resolveStationaryMineFire} from './battle-stationary-mine-fire.mjs';
 import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
-import {closePoint} from './jump-operations.mjs';
 import {settleShadowBombOrders} from './shadow-fighter-bomb-battle.mjs';
 import {settleVortexOrders} from './shadow-vortex-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
@@ -115,7 +114,7 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  if(!resolveEnergyMineTier(s,attackShips(s)))return;
  prepareDewShipTier(s,attackShips(s),die);
  resolveStationaryMineFire(s,die,attackShips(s));
- settleVortexOrders(s,die,closePoint);
+ settleVortexOrders(s,die);
  // Fighter Bombs are committed ship weapons: settle after ballistic fire,
  // before ordinary simultaneous ship damage, with no launch-turn fighter actions.
  settleShadowBombOrders(s);

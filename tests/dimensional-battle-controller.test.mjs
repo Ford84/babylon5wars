@@ -106,3 +106,23 @@ test('reserve arrival creates a public blue visual at the actual destination, wi
  const reserveBoard=s.boards.find(b=>b.battle.ships.some(x=>x.id==='br'));assert.equal(operationalDimensionalView(s,'a',reserveBoard.locationId).local,null);
  s.turn=3;assert.equal(operationalDimensionalView(s,'b',primary).local.arrivalVortices.length,0);
 });
+
+import {advanceHex} from '../shared/movement-rules.mjs';
+import {noteEntry,entryOptions} from '../shared/jump-operations.mjs';
+test('linked reverse mouth forms on a known primary board, admits an eligible ship next turn, and transfers only at the global barrier',()=>{
+ let s=make(),n=0,opened=false,entered=false;const home=s.boards.find(b=>b.battle.ships.some(u=>u.id==='ar')).locationId,primary=s.topology.primaryLocationId;
+ while(s.turn<=2&&s.status==='active'&&n++<700){
+  const board=s.boards.find(b=>requiredActors(b.battle).length);assert.ok(board,'Local action required');
+  const actor=requiredActors(board.battle)[0];let cmd=defaultCommand(board.battle,actor);
+  if(cmd.type==='power')cmd={...cmd,shutdown:false};
+  if(!opened&&board.locationId===home&&actor==='a'&&board.battle.phase==='jump_formation'){
+   const u=board.battle.ships.find(x=>x.id==='ar');cmd={type:'jump',shipId:'ar',open:true,q:u.q,r:u.r,facing:u.facing,reverse:true,reverseEntrance:{locationId:primary,q:5,r:10,facing:3}};opened=true;
+  }
+  if(s.turn===2&&!entered&&board.locationId===primary&&board.battle.phase==='movement'&&actor==='a'){
+   const u=board.battle.ships.find(x=>x.id==='a1'),p=board.battle.jumpPoints.find(p=>p.linkedProjection&&p.status==='open');
+   if(u&&p&&p.q===u.q&&p.r===u.r){noteEntry(board.battle,u,advanceHex(p,p.facing));assert.equal(entryOptions(board.battle,u).length,1);cmd={type:'enter-jump',pointId:p.id};entered=true;}
+  }
+  s=step(s,board,actor,cmd);
+ }
+ assert.ok(opened&&entered);assert.equal(s.topology.units.find(u=>u.id==='a1').locationId,home);assert.equal(s.topology.units.find(u=>u.id==='ar').locationId,home);assert.ok(!s.boards.find(b=>b.locationId===primary).battle.ships.some(u=>u.id==='a1'));assert.equal(s.reverseLinks.length,0);
+});

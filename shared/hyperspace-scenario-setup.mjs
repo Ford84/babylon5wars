@@ -18,24 +18,30 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
  if(environment==='hyperspace'&&ordinary.length)fail('Only hyperspace whirlpools, waveforms and rapids are available in hyperspace');
  if(!advanced.length)return {hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false};
  if(environment!=='hyperspace'||terrainType!=='hyperspace'||mode!=='multiplayer'||privateFleets)fail('Hyperspace hazard trial requires public-fleet, human multiplayer hyperspace');
- if(ordinary.length||new Set(advanced.map(x=>x.type)).size!==1)fail('Combined environmental hazards are not accepted in this trial');
- const type=advanced[0].type,plain=advanced.map(({type,...h})=>h);
- let scenario={terrainHazards:[],hyperspaceCraftTrial:true},hazards;
- if(type==='hyperspace-whirlpool'){
-  if(plain.length!==1)fail('Only one singularity is accepted');
-  const w=validateWhirlpool(plain[0]);if(!boardContains(board,w.centre))fail('Whirlpool centre must be on the map');scenario.hyperspaceWhirlpool=w;hazards=[{type,...w}];
- }else if(type==='hyperspace-waveform'){
-  const fields=validateHyperspaceWaveforms(plain);if(fields.some(f=>f.hexes.some(h=>!boardContains(board,h))))fail('Initial waveform hexes must be on the map');scenario.hyperspaceWaveforms=fields;hazards=fields.map(f=>({type,...f}));
- }else{
-  // Published declarations are scenario-wide, announced by the players to
-  // the host. Host records agreed declarations before Start; no live edits.
-  const declared=plain[0].resistanceByOwner??{};
-  if(!declared||Array.isArray(declared)||typeof declared!=='object'||Object.values(declared).some(n=>![0,1,2].includes(n)))fail('Invalid announced rapids resistance');
-  if(plain.slice(1).some(f=>Object.hasOwn(f,'resistanceByOwner')))fail('Record resistance declarations once, on the first rapids field');
-  const fields=validateRapidsFields(plain.map(({resistanceByOwner,...f})=>f));if(fields.some(f=>f.hexes.some(h=>!boardContains(board,h))))fail('Rapids hexes must be on the map');
-  scenario.hyperspaceRapids=fields;scenario.rapidsResistance=owners?validateRapidsResistance(declared,owners):structuredClone(declared);
-  hazards=fields.map((f,i)=>({type,...f,...(i===0&&Object.keys(declared).length?{resistanceByOwner:structuredClone(declared)}:{})}));
+ if(ordinary.length)fail('Ordinary terrain cannot coexist with hyperspace hazards');
+ const scenario={terrainHazards:[],hyperspaceCraftTrial:true},byId=new Map();
+ // Validate each category independently, retaining descriptor order and IDs.
+ // Only one singularity and non-overlapping rapids fields are still supported.
+ for(const type of HYPERSPACE_HAZARD_TYPES){
+  const plain=advanced.filter(h=>h.type===type).map(({type,...h})=>h);
+  if(!plain.length)continue;
+  let hazards;
+  if(type==='hyperspace-whirlpool'){
+   if(plain.length!==1)fail('Only one singularity is accepted');
+   const w=validateWhirlpool(plain[0]);if(!boardContains(board,w.centre))fail('Whirlpool centre must be on the map');scenario.hyperspaceWhirlpool=w;hazards=[{type,...w}];
+  }else if(type==='hyperspace-waveform'){
+   const fields=validateHyperspaceWaveforms(plain);if(fields.some(f=>f.hexes.some(h=>!boardContains(board,h))))fail('Initial waveform hexes must be on the map');scenario.hyperspaceWaveforms=fields;hazards=fields.map(f=>({type,...f}));
+  }else{
+   const declared=plain[0].resistanceByOwner??{};
+   if(!declared||Array.isArray(declared)||typeof declared!=='object'||Object.values(declared).some(n=>![0,1,2].includes(n)))fail('Invalid announced rapids resistance');
+   if(plain.slice(1).some(f=>Object.hasOwn(f,'resistanceByOwner')))fail('Record resistance declarations once, on the first rapids field');
+   const fields=validateRapidsFields(plain.map(({resistanceByOwner,...f})=>f));if(fields.some(f=>f.hexes.some(h=>!boardContains(board,h))))fail('Rapids hexes must be on the map');
+   scenario.hyperspaceRapids=fields;scenario.rapidsResistance=owners?validateRapidsResistance(declared,owners):structuredClone(declared);
+   hazards=fields.map((f,i)=>({type,...f,...(i===0&&Object.keys(declared).length?{resistanceByOwner:structuredClone(declared)}:{})}));
+  }
+  for(const h of hazards)byId.set(h.id,h);
  }
+ const hazards=advanced.map(h=>byId.get(h.id));
  return {hazards,scenario,experimental:true};
 }
 

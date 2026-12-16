@@ -9,6 +9,7 @@ import {movementHeading} from '../shared/movement-rules.mjs';
 import {moveTractorFollower} from '../shared/battle-tractors.mjs';
 import {openJumpPoint,entryOptions,enterJump,closePoint,moveShuttle,newShuttleMovement,shuttleMovementOptions} from '../shared/vorchan-operations.mjs';
 import {hullProfile} from '../shared/vorchar.mjs';
+import {jumpPointColour} from '../shared/jump-point-visuals.mjs';
 const players=[{user_id:'p1'},{user_id:'p2'}],trial=x=>x.private_state.trial;
 function state(env='hyperspace'){
  const rows=players.map((p,i)=>({id:'s'+i,owner_id:p.user_id,label:'Ship '+i,q:5,r:5,facing:i?4:1,speed:i?-10:10,private_state:{trial:newVorchanTrialState('s'+i,p.user_id,5,5,i?4:1)}}));
@@ -51,6 +52,17 @@ test('shuttle extended turn carries original cost through a current change',()=>
  assert.ok(shuttleMovementOptions(craft).some(o=>o.action.type==='extended-complete'&&o.cost===2));
  assert.throws(()=>moveShuttle(craft,{type:'extended-cancel'}));craft=moveShuttle(craft,{type:'extended-complete'});
  assert.equal(craft.facing,2);assert.equal(craft.movement.spent,2);
+});
+test('player-created jump points retain destination colour in the public battle view',()=>{
+ for(const [environment,destination,colour] of [['normal-space','hyperspace','gold'],['hyperspace','normal-space','blue']]){
+  const s=state(environment),a=s.ships[0];
+  openJumpPoint(s,a,{q:5,r:5,facing:1},()=>{throw Error('Undamaged jump engine should not roll');});
+  const point=battleView(s,'p1').jumpPoints[0];
+  assert.equal(point.sourceEnvironment,environment);assert.equal(point.destinationEnvironment,destination);
+  assert.equal(point.status,'forming');assert.equal(jumpPointColour(point),colour);
+  s.turn=2;s.jumpPoints[0].status='open';
+  assert.equal(jumpPointColour(battleView(s,'p1').jumpPoints[0]),colour);
+ }
 });
 test('hyperspace vortex stays fixed through current shift, rejects wrong side, exits to normal space and recharges using SCS',()=>{
  const s=state(),[a,b]=s.ships;

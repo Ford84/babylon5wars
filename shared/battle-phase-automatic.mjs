@@ -1,9 +1,8 @@
 import {dewShipEntries} from './battle-dew-ship-combat.mjs';
 import {recordDewMovementEnd} from './battle-dew-mines.mjs';
+import {resolveDustAfterMovement} from './battle-command-movement.mjs';
 import {mineShotOptions} from './battle-stationary-mine-fire.mjs';
 import {surfaceLaunchOptions} from './terrain-surface.mjs';
-import {resolveWhirlpoolDrift} from './battle-hyperspace-whirlpool.mjs';
-import {moveBattleWaveforms} from './battle-hyperspace-waveforms.mjs';
 import {shadowBombLaunchOptions} from './shadow-fighter-bomb-battle.mjs';
 import {vortexDisruptorOptions} from './shadow-vortex-battle.mjs';
 import {shadowHalfOptions} from './shadow-phase-battle.mjs';
@@ -34,7 +33,7 @@ import {battleShieldDecisions} from './shield-decisions.mjs';
 import {tractorTargetLink} from './battle-tractors.mjs';
 import {advancedFireReadiness,verifiedSustainedConditions} from './advanced-fire-resolution.mjs';
 import {adaptiveDecisionRequired,commitAdaptiveDecision} from './advanced-defences.mjs';
-import {jumpAvailability,jumpCheck,hangarOptions,currentMover} from './vorchan-operations.mjs';
+import {jumpAvailability,checkMaintainedJump,hangarOptions,currentMover,entryOptions} from './vorchan-operations.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {fixedEWForUnits,elintBudget} from './elint.mjs';
 import {resolveElectromagneticStorms} from './terrain-hazard-events.mjs';
@@ -75,7 +74,7 @@ export const PHASE_AUTOMATIC=Object.freeze({
    // is absent, destroyed or recharging. The same risk checks occur when
    // the owner commits, but are not an opposing readiness signal.
    if(s.cssInteractiveResearch===2){if(members(s).every(p=>s.locks[p])){startMovement(s,die);return true;}return false;}
-   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id]))if(!jumpAvailability(s,ship).ready){const p=s.jumpPoints.find(p=>p.shipId===ship.id&&p.status==='open');if(p&&hullProfile(trial(ship).libraryId).jumpDelay&&!effectiveCondition(trial(ship),s.turn).powerOff&&!hullProfile(trial(ship).libraryId).scs.systems.some(x=>x.kind==='jump-engine'&&effectiveCondition(trial(ship),s.turn).destroyedSystems.includes(x.id)))jumpCheck(s,ship,die);markShip(s,ship);changed=true;}
+   for(const ship of s.ships.filter(x=>!['shuttle','fighter-flight'].includes(x.kind)&&live(x,s.turn)&&!s.locks[x.owner_id]&&!s.unitPhaseLocks?.[x.id]))if(!jumpAvailability(s,ship).ready){checkMaintainedJump(s,ship,die);markShip(s,ship);changed=true;}
    if(checkVictory(s)){changed=true;}else if(members(s).every(p=>s.locks[p])){startMovement(s,die);changed=true;}
 
   return changed;
@@ -128,8 +127,8 @@ export const PHASE_AUTOMATIC=Object.freeze({
   const {members,requiredActors,beginFighterOrders}=context;
    const actor=requiredActors(s)[0],ship=s.operations?currentMover(s):s.ships.find(x=>x.owner_id===actor);
    if(ship&&sourceGrapple(s,ship.id)&&!grappleTransferOptions({...s,grappleMoverId:ship.id},ship.owner_id).some(o=>o.canDeliver||o.recover.length)){recordDewMovementEnd(s,ship);s.unitLocks[ship.id]=true;changed=true;}
-   else if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&!(ship.owner_id!==s.passivePlayerId&&requiresFinalMovementDecision(ship,s.turn))&&!hasMovementOptions(ship,s.turn,s.mapPreset)&&shadowHalfOptions(s,ship).length<2&&!hangarGrappleOptions(s,ship).length){if(s.operations){recordDewMovementEnd(s,ship);s.unitLocks[ship.id]=true;}else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
-   if(s.operations?!currentMover(s):members(s).every(p=>s.locks[p])){resolveWhirlpoolDrift(s,'after',die);moveBattleWaveforms(s,die);if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&context.checkVictory(s))return true;beginFighterOrders(s);changed=true;}
+   else if(ship&&(!s.operations||!['shuttle','fighter-flight'].includes(currentMover(s)?.kind))&&!tractorTargetLink(s,ship.id)&&!sourceGrapple(s,ship.id)&&trial(ship).movement.state.remaining===0&&(!s.operations||!entryOptions(s,ship).length)&&!(ship.owner_id!==s.passivePlayerId&&requiresFinalMovementDecision(ship,s.turn))&&!hasMovementOptions(ship,s.turn,s.mapPreset)&&shadowHalfOptions(s,ship).length<2&&!hangarGrappleOptions(s,ship).length){if(s.operations){recordDewMovementEnd(s,ship);s.unitLocks[ship.id]=true;}else s.locks[actor]=true;record(s,'movement_automatic',{shipId:ship.id,reason:'No Remaining Movement Or Working Manoeuvre'});changed=true;}
+   if(s.operations?!currentMover(s):members(s).every(p=>s.locks[p])){if(!resolveDustAfterMovement(s,die))return false;if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&context.checkVictory(s))return true;beginFighterOrders(s);changed=true;}
 
   return changed;
  },

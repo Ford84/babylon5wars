@@ -8,7 +8,7 @@ import {createDustCloudObject,createDarkMatterCloudObject} from './dust-cloud-ob
 import {fitPlanetAtmosphere,atmosphereFallback} from './planet-atmosphere-placement.js';
 import {gravityFlowPlan} from '../shared/terrain-gravity-flow.mjs';
 import {createGravityFlowObject} from './gravity-flow-object.js';
-import {createBlackHoleFallback,prepareBlackHoleMaterials,BLACK_HOLE_PERIOD} from './black-hole-object.js';
+import {createBlackHoleFallback,prepareBlackHoleMaterials,applyBlackHoleCalibration,BLACK_HOLE_PERIOD} from './black-hole-object.js';
 import {energyCloudPlan} from '../shared/terrain-energy-clouds.mjs';
 import {createNebulaObject,createElectromagneticStormObject} from './energy-cloud-objects.js';
 import {rapidsModelPlan} from '../shared/terrain-hyperspace-rapids.mjs';
@@ -200,7 +200,7 @@ export function createPlanetAnimation(source,content,periodSeconds){
  mixer.update(0);
  return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),seek:seconds=>mixer.setTime(seconds%periodSeconds),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
-export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,earth4FSettings=null,maxTextureSize=Infinity,maxAnisotropy=1,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),legacyMeteorVariants=false}){
+export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,earth4FSettings=null,blackHoleSettings=()=>undefined,maxTextureSize=Infinity,maxAnisotropy=1,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),legacyMeteorVariants=false}){
  const root=new THREE.Group();scene.add(root);
  let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true,whirlpoolObject=null,whirlpoolBoundariesVisible=true;
  const boundsByAnimation=new WeakMap(),activeAnimations=new Set();let view=null,refreshCelestialLOD=()=>{};
@@ -365,7 +365,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   }
   // Independent stellar asset, not a planet texture-quality tier.
   for(const p of plan.planets.filter(p=>p.model.id===BLACK_HOLE_MODEL.id)){
-   const fallback=createBlackHoleFallback(p.radius);fallback.root.position.set(p.x,0,p.z);root.add(fallback.root);addAnimation(fallback,sphereBounds(p),fallback.root,false,null,{id:p.id,modelId:p.model.id});schedule();
+   const fallback=createBlackHoleFallback(p.radius);fallback.root.position.set(p.x,0,p.z);root.add(fallback.root);applyBlackHoleCalibration(fallback.root,blackHoleSettings());addAnimation(fallback,sphereBounds(p),fallback.root,false,null,{id:p.id,modelId:p.model.id});schedule();
    far=Math.max(far,Math.hypot(p.x,p.z)+5*p.radius);
    load(BLACK_HOLE_MODEL,source=>{
     if(!source.getObjectByName('Object_5'))throw Error('Missing black-hole event horizon');
@@ -373,7 +373,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
     outer.position.set(p.x,0,p.z);
     const spin=createPlanetAnimation(source,content,BLACK_HOLE_PERIOD);
     if(!spin)throw Error('Missing black-hole animation');
-    owned.push(...prepareBlackHoleMaterials(outer));markPlanetRenderLayer(outer,'blackHole');
+    owned.push(...prepareBlackHoleMaterials(outer));applyBlackHoleCalibration(outer,blackHoleSettings());markPlanetRenderLayer(outer,'blackHole');
     animations=animations.filter(a=>a!==fallback);fallback.dispose();root.add(outer);addAnimation(spin,sphereBounds(p),outer,false,null,{id:p.id,modelId:p.model.id});schedule();
     host.dataset.terrainBlackHolesLoaded=String(Number(host.dataset.terrainBlackHolesLoaded)+1);host.dataset.terrainBlackHoleProfileCount=host.dataset.terrainBlackHolesLoaded;
    });
@@ -493,5 +493,5 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   refreshActivity();
   note();
  }
- return {update,setView,earthRoots:()=>root.children.filter(node=>node.userData.earthSolarRoot===true),refreshEarthQuality(){refreshCelestialLOD();},setWhirlpoolBoundariesVisible(value){whirlpoolBoundariesVisible=!!value;whirlpoolObject?.setBoundariesVisible(whirlpoolBoundariesVisible);host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);render();},setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);refreshActivity();render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
+ return {update,setView,earthRoots:()=>root.children.filter(node=>node.userData.earthSolarRoot===true),refreshEarthQuality(){refreshCelestialLOD();},refreshBlackHoleCalibration(){applyBlackHoleCalibration(root,blackHoleSettings());},setWhirlpoolBoundariesVisible(value){whirlpoolBoundariesVisible=!!value;whirlpoolObject?.setBoundariesVisible(whirlpoolBoundariesVisible);host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);render();},setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);refreshActivity();render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
 }

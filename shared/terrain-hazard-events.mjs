@@ -1,4 +1,5 @@
 import {gravityTarget,gravityDistanceTo,gravityCandidates} from './terrain-gravity-flow.mjs';
+import {forcedUnit,forcedUnitAvailable,forcedStep,offerForcedJump} from './forced-jump-entry.mjs';
 import {resolveTerrainSurface,applyDebrisEntry} from './terrain-surface.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {electromagneticStormEffects} from './first-one-environment.mjs';
@@ -51,32 +52,43 @@ function resolveStormSystemAttacks(s,ship,field,die){
  }
  return events;
 }
-export function resolveGravityAtTurnEnd(s,die=()=>5){
- const fields=(s.scenario?.terrainHazards??[]).filter(h=>h.type==='gravity');
- const map=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard;
- const units=[...s.ships.filter(x=>alive(x,s.turn)),...activeSmallCraft(s)];
- for(const unit of units)for(const field of fields)if(!unit.terrainLanded&&(unit.private_state?.trial?!unit.private_state.trial.condition.damage.shipDestroyed:unit.status==='deployed')&&field.hexes.some(p=>p.q===unit.q&&p.r===unit.r)){
-  const isShip=unit.kind!=='fighter-flight'&&unit.kind!=='shuttle',profile=terrainUnitProfile(unit),effect=resolveGravityPull({strength:field.strength,profile}),from={q:unit.q,r:unit.r};let moved=0;
-  const body=field.bodyId&&(s.scenario?.terrainHazards??[]).find(h=>h.id===field.bodyId&&['planet','moon'].includes(h.type));
-  // Fail closed if an attached body no longer exists in a legacy snapshot.
-  if(field.bodyId&&!body)continue;
-  const target=gravityTarget(map,field,s.scenario.terrainHazards);if(!target)continue;
-  const toTarget=p=>gravityDistanceTo(target,p);
-  if(!body&&field.source&&field.physicalSource===true&&toTarget(unit)===0){resolveTerrainSurface(s,unit,die,{forced:true});continue;}
-  while(moved<effect.strength&&toTarget(unit)>0){
-   const candidates=gravityCandidates(target,unit);
-   if(!candidates.length)break;
+export function resolveGravityAtTurnEnd(s,die=()=>5,continuation='post-turn'){
+ if(s.forcedJumpPending)return false;
+ if(s.gravityResolvedTurn===s.turn)return true;
+ const fields=(s.scenario?.terrainHazards??[]).filter(h=>h.type==='gravity'),map=MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard;
+ if(!fields.length)return true;
+ // Cursor is plain serialisable data. No unit is pulled twice on resume.
+ const cursor=s.gravityPull?.turn===s.turn?s.gravityPull:(s.gravityPull={turn:s.turn,ids:[...s.ships.filter(x=>alive(x,s.turn)),...activeSmallCraft(s)].map(x=>x.id),unitIndex:0,fieldIndex:0,current:null});
+ while(cursor.unitIndex<cursor.ids.length){
+  const unit=forcedUnit(s,cursor.ids[cursor.unitIndex]);
+  if(cursor.fieldIndex>=fields.length){cursor.unitIndex++;cursor.fieldIndex=0;continue;}
+  const field=fields[cursor.fieldIndex],body=field.bodyId&&(s.scenario?.terrainHazards??[]).find(h=>h.id===field.bodyId&&['planet','moon'].includes(h.type));
+  const target=field.bodyId&&!body?null:gravityTarget(map,field,s.scenario.terrainHazards);
+  if(!cursor.current){
+   if(!forcedUnitAvailable(s,unit)||!target||!field.hexes.some(p=>p.q===unit.q&&p.r===unit.r)){cursor.fieldIndex++;continue;}
+   const profile=terrainUnitProfile(unit),effect=resolveGravityPull({strength:field.strength,profile});
+   cursor.current={from:{q:unit.q,r:unit.r},moved:0,strength:effect.strength,resistant:environmentalResistance(profile)};
+   if(!body&&field.source&&field.physicalSource===true&&gravityDistanceTo(target,unit)===0)resolveTerrainSurface(s,unit,die,{forced:true});
+  }
+  const pull=cursor.current,isShip=!!unit?.private_state?.trial;
+  while(target&&forcedUnitAvailable(s,unit)&&pull.moved<pull.strength&&gravityDistanceTo(target,unit)>0){
+   const candidates=gravityCandidates(target,unit);if(!candidates.length)break;
    const facing=unit.facing??unit.direction??0,heading=isShip?movementHeading({facing,motionFacing:unit.private_state.trial.movement?.state?.motionFacing??facing,speed:unit.speed}):movementHeading(unit);
    candidates.sort((a,b)=>Number(b.direction===heading)-Number(a.direction===heading)||Number(b.direction===facing)-Number(a.direction===facing)||a.direction-b.direction);
-   unit.q=candidates[0].q;unit.r=candidates[0].r;moved++;
+   const previous={q:unit.q,r:unit.r};unit.q=candidates[0].q;unit.r=candidates[0].r;pull.moved++;
+   forcedStep(s,unit,previous);
    if(isShip&&unit.private_state.trial.movement?.state)Object.assign(unit.private_state.trial.movement.state,{q:unit.q,r:unit.r});
+   noteDarkMatterMovement(s,unit,previous,unit);
    if(resolveTerrainSurface(s,unit,die,{forced:true}))break;
-   const relative=((candidates[0].direction-(unit.facing??0))%6+6)%6,incoming=relative===0?'forward':relative===3?'aft':relative<=2?'port':'starboard';for(const hazard of s.scenario?.terrainHazards??[])if(hazard.type==='debris'&&hazard.hexes.some(p=>p.q===unit.q&&p.r===unit.r))applyDebrisEntry(s,unit,hazard,incoming,die);
-   if(unit.private_state?.trial?.condition?.damage?.shipDestroyed||unit.status==='destroyed')break;
+   const relative=((candidates[0].direction-(unit.facing??0))%6+6)%6,incoming=relative===0?'forward':relative===3?'aft':relative<=2?'port':'starboard';
+   for(const hazard of s.scenario?.terrainHazards??[])if(hazard.type==='debris'&&hazard.hexes.some(p=>p.q===unit.q&&p.r===unit.r))applyDebrisEntry(s,unit,hazard,incoming,die);
+   if(!forcedUnitAvailable(s,unit))break;
+   if(offerForcedJump(s,unit,previous,{source:'gravity',continuation,remaining:pull.strength-pull.moved}))return false;
   }
-  if(moved)noteDarkMatterMovement(s,unit,from,unit);
-  if(moved)record(s,'terrain_gravity_moved',{shipId:unit.id,hazardId:field.id,from,to:{q:unit.q,r:unit.r},strength:effect.strength,...(body?{bodyId:body.id,...(target.source?{source:target.source}:{boardEdge:body.boardEdge})}:field.source?{source:field.source}:{edge:field.edge}),firstOneResistance:environmentalResistance(profile)});
+  if(pull.moved&&unit)record(s,'terrain_gravity_moved',{shipId:unit.id,hazardId:field.id,from:pull.from,to:{q:unit.q,r:unit.r},strength:pull.strength,moved:pull.moved,...(body?{bodyId:body.id,...(target?.source?{source:target.source}:{boardEdge:body.boardEdge})}:field.source?{source:field.source}:{edge:field.edge}),firstOneResistance:pull.resistant});
+  cursor.current=null;cursor.fieldIndex++;
  }
+ delete s.gravityPull;s.gravityResolvedTurn=s.turn;return true;
 }
 export function resolveElectromagneticStorms(s,die){
  const fields=(s.scenario?.terrainHazards??[]).filter(h=>h.type==='electromagnetic-storm'&&(!h.turns||h.turns.includes(s.turn)));

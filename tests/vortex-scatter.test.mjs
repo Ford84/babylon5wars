@@ -17,3 +17,9 @@ test('blocked arrival rotates before reducing the scatter distance',()=>{
 test('unavailable destination fails closed rather than appearing off board',()=>{
  assert.throws(()=>vortexLocationScatter({...base,blocked:()=>true},dice(3,2,2,6)),/No legal vortex/);
 });
+
+test('Compendium middle band adds one and source-specific modifiers do not change Kitchen Sink default',()=>{
+ const x=vortexLocationScatter({...base,table:'compendium'},dice(9,4,2,1));assert.deepEqual([x.q,x.facing,x.initiativePenalty],[15,0,7]);
+ const p=vortexLocationScatter({...base,table:'compendium',firstOne:true,minbari:true},dice(6));assert.equal(p.initiativePenalty,0);assert.equal(p.scatter.modifier,-6);
+ const a=vortexLocationScatter({...base,table:'compendium',firstOne:true,nebula:true,friendlyBase:true,friendlyElint:true,jumpAccelerator:true,expertJumpOfficer:true},dice(6));assert.equal(a.scatter.modifier,-7);assert.equal(a.initiativePenalty,0);
+});

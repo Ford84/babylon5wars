@@ -78,7 +78,7 @@ export function createJumpPointAnimator(scene,render,{now=()=>performance.now(),
   const group=new THREE.Group(),body=new THREE.Mesh(geometry,new THREE.ShaderMaterial({uniforms:{vortexTex:{value:texture},time:{value:0},opacity:{value:1},ignition:{value:0},exitVortex:{value:jumpPointColour(point)==='blue'?1:0}},vertexShader,fragmentShader,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
   // The funnel is authored along local Z. Reverse its mouth toward the entry side
   // without pitching it: the throat and aperture share the existing mouth height.
-  body.rotation.x=-Math.PI;body.position.y=8;body.name=jumpPointColour(point)==='blue'?'Blue Exit Vortex':'Gold Jump Vortex';group.add(body);const entryMarker=new THREE.Mesh(entryGeometry,entryMaterial);entryMarker.rotation.x=-Math.PI/2;entryMarker.position.set(0,1,-16);group.add(entryMarker);group.userData.jumpPoint=true;group.userData.shipId=point.id;
+  body.rotation.x=-Math.PI;body.position.y=8;body.name=jumpPointColour(point)==='blue'?'Blue Exit Vortex':'Gold Jump Vortex';group.add(body);const entryMarker=new THREE.Mesh(entryGeometry,entryMaterial);entryMarker.rotation.x=point.vortexRole==='exit'?Math.PI/2:-Math.PI/2;entryMarker.position.set(0,1,-16);group.add(entryMarker);group.userData.jumpPoint=true;group.userData.shipId=point.id;
   const entry={group,body,visual:new JumpPointVisual(point,now()),retired:false,colour:jumpPointColour(point)};entries.set(group,entry);apply(entry,now());wake();return group;
  }
  function sync(group,point){const e=entries.get(group);if(!e)return;e.visual.sync(point,now());apply(e,now());wake();}

@@ -7,20 +7,21 @@ const check=(ok,m)=>{if(!ok)throw new RangeError(m)};
 const mod6=n=>(n+60)%6;
 const dir=n=>Number.isInteger(n)&&n>=0&&n<6;
 const along=(hex,d,n)=>{let p={q:hex.q,r:hex.r};for(let i=0;i<n;i++)p=advanceHex(p,d);return p};
-export function vortexLocationScatter({arrival,mapPreset,sensorRating,advancedRace=false,massSensors=false,jumpAccelerator=false,expertJumpOfficer=false,nebula=false,friendlyBase=false,friendlyElint=false,blocked=()=>false,context={}},die){
+export function vortexLocationScatter({arrival,mapPreset,sensorRating,table='kitchen-sink',minbari=false,firstOne=false,advancedRace=false,massSensors=false,jumpAccelerator=false,expertJumpOfficer=false,nebula=false,friendlyBase=false,friendlyElint=false,blocked=()=>false,context={}},die){
  const map=MAP_PRESETS[mapPreset];check(boardContains(map,arrival)&&dir(arrival.facing)&&dir(arrival.motionFacing??arrival.facing),'Invalid vortex arrival');
  check(Number.isSafeInteger(sensorRating)&&sensorRating>=0&&typeof blocked==='function','Invalid vortex sensor rating or obstacle predicate');
  const roll=(sides,label,count=1)=>rollDice(die,sides,count,{...context,label});
  const [raw]=roll(20,'Vortex Location');
  // The printed table repeats "Advanced Race" at -1 and -5. §10.9
  // specifically assigns -5 to mass sensors; do not double grant it.
- const modifier=-(advancedRace?1:0)-(massSensors?5:0)-(jumpAccelerator?1:0)-(expertJumpOfficer?1:0)+(nebula?3:0)-(friendlyBase?3:friendlyElint?1:0);
+ check(['kitchen-sink','compendium'].includes(table),'Unknown vortex scatter table');
+ const modifier=(table==='compendium'?-(minbari?1:0)-(firstOne?5:0):-(advancedRace?1:0)-(massSensors?5:0))-(jumpAccelerator?1:0)-(expertJumpOfficer?1:0)+(nebula?3:0)-(friendlyBase?3:friendlyElint?1:0);
  const adjusted=raw+modifier;
  let distance=0,direction=null,facing=arrival.facing,band='precise';
  if(adjusted>=1){
   if(adjusted<=3){distance=roll(3,'Vortex Scatter Distance')[0];band='short';}
   else if(adjusted<=sensorRating){distance=roll(6,'Vortex Scatter Distance')[0];band='sensor';}
-  else if(adjusted<2*sensorRating){distance=roll(10,'Vortex Scatter Distance')[0];band='shift';}
+  else if(adjusted<2*sensorRating){distance=roll(10,'Vortex Scatter Distance')[0]+(table==='compendium'?1:0);band='shift';}
   else{distance=roll(10,'Vortex Scatter Distance',2).reduce((n,x)=>n+x,2);band='severe';}
   direction=roll(6,'Vortex Scatter Direction')[0]-1;
   if(band==='shift'){const n=roll(6,'Vortex Facing Shift')[0];facing=mod6(facing+(n<=2?-1:n>=5?1:0));}
