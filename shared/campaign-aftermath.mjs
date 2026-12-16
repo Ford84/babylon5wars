@@ -32,7 +32,15 @@ export function reduceAftermath(s,handoff,actor,rules){
  const fighterEntries=fighterMap.map(m=>{const u=s.units.find(x=>x.id===m.campaignUnitId),flight=(b.fighterFlights??[]).find(f=>f.id===m.battleUnitId);check(u?.kind==='fighter'&&u.ownerId===m.ownerId&&u.taskForceId===m.taskForceId&&flight?.campaignIndependent===true&&typeof rules.fighterAftermath==='function','Invalid independent flight handoff');const next=rules.fighterAftermath(u,flight,handoff.winner);return {m,u,flight,next};});
  // Independent deployed/escaped flights remain their own strategic units.
  // Landed flights instead enter the ordinary carrier recovery path.
- b.fighterFlights=(b.fighterFlights??[]).filter(f=>!f.campaignIndependent||f.status==='aboard');
+ b.fighterFlights=(b.fighterFlights??[]).flatMap(f=>{
+  if(!f.campaignIndependent||f.status==='aboard')return [f];
+  const entry=fighterEntries.find(x=>x.flight.id===f.id);
+  // Active independent survivors remain on the strategic map. Only the
+  // remaining dropped-out airframes enter ordinary field/escape recovery.
+  const kept=new Set(entry?.next?.condition.flight.fighters.map(x=>x.slot)??[]);
+  const remaining=f.fighters.filter(x=>!kept.has(x.slot));
+  return remaining.length?[{...f,fighters:remaining}]:[];
+ });
  const surviving=entries.filter(x=>!x.destroyed);
  const craft=rules.settleCraft(b,surviving.map(x=>x.ship),handoff.winner);
  const outcomes=[];
@@ -56,7 +64,7 @@ export function reduceAftermath(s,handoff,actor,rules){
   }else{x.next=next;o.resultTaskForceId=target.id;}
   outcomes.push(o);
  }
- for(const x of fighterEntries){const {m,u,flight}=x;const embarked=b.fighterFlights.some(f=>f.id===flight.id&&f.status==='aboard'&&f.fighters.length>0);const stranded=x.next&&(handoff.winner===null||u.ownerId!==handoff.winner)&&!adjacentRetreatHexes(s,e.location).length;const disposition=stranded?'abandoned':x.next?(flight.status==='escaped'?'withdrawn':'survived'):embarked?'embarked':flight.capturedBy||flight.status==='captured'?'captured':'destroyed';if(stranded)delete x.next;outcomes.push({campaignUnitId:u.id,originalOwnerId:m.ownerId,ownerId:m.ownerId,catalogId:u.catalogId,taskForceId:m.taskForceId,disposition,...(x.next?{resultTaskForceId:m.taskForceId}:{})});}
+ for(const x of fighterEntries){const {m,u,flight}=x;const embarked=b.fighterFlights.some(f=>(f.id===flight.id||f.id.startsWith(flight.id+'-aftermath-'))&&f.status==='aboard'&&f.fighters.length>0);const stranded=x.next&&(handoff.winner===null||u.ownerId!==handoff.winner)&&!adjacentRetreatHexes(s,e.location).length;const disposition=stranded?'abandoned':x.next?(flight.status==='escaped'?'withdrawn':'survived'):embarked?'embarked':flight.capturedBy||flight.status==='captured'?'captured':'destroyed';if(stranded)delete x.next;outcomes.push({campaignUnitId:u.id,originalOwnerId:m.ownerId,ownerId:m.ownerId,catalogId:u.catalogId,taskForceId:m.taskForceId,disposition,...(x.next?{resultTaskForceId:m.taskForceId}:{})});}
  const involved=new Set([...entries,...fighterEntries].map(x=>x.u.id));
  s.units=s.units.filter(u=>!involved.has(u.id)).concat([...entries,...fighterEntries].filter(x=>x.next).map(x=>x.next));
  for(const f of fleets){
