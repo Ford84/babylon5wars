@@ -1,3 +1,4 @@
+import {campaignFighterMaintenanceSupported,planFighterMaintenance,completeFighterMaintenance} from '../shared/campaign-fighter-maintenance.mjs';
 import {independentFighterReadyOn,advanceCampaignReadiness,surpriseInitiativeGroup,surpriseAdvantage} from '../shared/campaign-readiness.mjs';
 import {fighterFlightData} from '../shared/fighter-catalog.mjs';
 import {fighterOperationalStats} from '../shared/fighter-support.mjs';
@@ -218,4 +219,11 @@ test('liberated captive is transferred only once to a friendly compatible carrie
  assert.throws(()=>recoverCampaignCaptiveFighter(s,c,'p2',rules,()=>({})),RangeError);
  assert.throws(()=>recoverCampaignCaptiveFighter(s,c,'p1',rules,()=>null),RangeError);assert.equal(canonical(s),before);
  recoverCampaignCaptiveFighter(s,c,'p1',rules,()=>({bayId:'bay'}));assert.equal(donor.condition.captives,undefined);assert.equal(carrier.condition.fighterFlights[0].fighters[0].damage,2);assert.equal(carrier.condition.fighterFlights[0].fighters[0].ammunition,0);assert.throws(()=>recoverCampaignCaptiveFighter(s,c,'p1',rules,()=>({})),RangeError);validateCampaign(s);
+});
+
+test('carried conventional specialist ordnance persists through paid airframe overhaul without independent flights enabled',()=>{
+ const s=deploy(setup({endurance:false})),d=fighterFlightData(sentri),l=copy(s.taskForces.find(f=>f.ownerId==='p1').location);s.definition.independentFighters=false;s.definition.logistics.fighterMaintenance={boxesPerPulse:2,epPerBox:3};s.definition.facilities=[{id:'base',slot:'alpha',...l,repairCapacity:1}];
+ const u={id:'carrier',ownerId:'p1',kind:'ship',taskForceId:'carrier-fleet',condition:{version:1,fighterFlights:[{id:'f',owner_id:'p1',status:'aboard',flightType:sentri,fighters:[{slot:1,damage:2,ammunition:{test:0},pilot:'wounded'}]}]}};s.units.push(u);s.taskForces.push({id:u.taskForceId,ownerId:'p1',location:l});
+ assert.equal(campaignFighterMaintenanceSupported({...d,ammunitionWeapon:{id:'specialist'}}),true);assert.equal(campaignFighterMaintenanceSupported({...d,faction:'Shadow'}),false);
+ const q=planFighterMaintenance(s,{type:'repair-fighters',queueId:'q',unitId:u.id,flightId:'f',facilityId:'base'},'p1');assert.equal(q.duration,1);assert.equal(q.cost,6);completeFighterMaintenance(u,q);const x=u.condition.fighterFlights[0].fighters[0];assert.equal(x.damage,0);assert.deepEqual(x.ammunition,{test:0});assert.equal(x.pilot,'wounded');
 });

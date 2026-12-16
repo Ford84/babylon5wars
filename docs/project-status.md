@@ -355,3 +355,5 @@ Initial carrier preparation using canonical battle setup, abandoned battle hull 
 - Stage 11A: reviewed ordinary-reactor bases/OSATs may join optional-mission campaigns; sectional reactor surprise ramp and catalogue/creation gating added. Organic/capacitor/phasing readiness remains guarded. Full engine/browser verification pending.
 
 - Stage 11A independent fighter mission readiness added for combat, intercept, silent running and ambush; no unsupported commerce or remote shadow range. Updated obsolete ready-only scenario test. Integration pending.
+
+- Stage 11A checkpoint (16 December): field/captive recovery, specialist repair, sectional reactor readiness, independent conventional fighter missions, and carried conventional airframe overhaul committed through `84ae18bf0f24fe7270f472a00bc31aa82b4cd73e`. 83 focused isolated assertions passed across five implementation commits; not full-engine tests. Organic/capacitor surprise interpretation and guarded specialist deployment/repair remain outstanding; checkout DNS blocks integrated verification. Stage 11A open; no PR or deployment.
