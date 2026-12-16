@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readdirSync,readFileSync} from 'node:fs';
 import worker from '../worker/index.mjs';
+import {applyCampaignCommand} from '../worker/campaign-persistence.mjs';
 import {testProgressionCampaignDefinition} from '../shared/campaign-setup.mjs';
 import {campaignFleetRules,campaignHullSupported} from '../shared/campaign-fleet.mjs';
 import {listBuiltinShips,getBuiltinShip} from '../shared/ship-catalog.mjs';
@@ -30,6 +31,13 @@ test('Worker/SQLite: two factions, campaign battle launch, private views, afterm
   const profile=scenario.economy.construction.find(p=>p.class===campaignFleetRules.lookup(alpha).class);assert.ok(profile);profile.pulses=2;
   const created=await ok('/campaigns','p1','POST',{commandId:'worker-create',opponentId:'p2',scenario},201);
   const path='/campaigns/'+created.id;let seq=0;
+  // Force the real Worker launch, aftermath, repair and victory through
+  // the paged representation; this is synthetic history, not a second battle.
+  await applyCampaignCommand(DB,{campaignId:created.id,actorId:'p1',expectedRevision:created.revision,commandId:'long-history-fixture',command:{type:'fixture'}},s=>{s.journal.push({type:'fixture',audience:['p1'],message:'🛰️'.repeat(100000)});});
+  assert.ok(JSON.parse(sqlite.prepare('SELECT state_json FROM tactical_campaigns WHERE id=?').get(created.id).state_json)._storage);
+  assert.ok((await ok('/campaigns','p1')).some(c=>c.id===created.id&&c.name===scenario.name));
+  assert.equal((await ok('/campaigns','p3')).some(c=>c.id===created.id),false);
+  assert.equal((await ok('/campaigns','p1','POST',{commandId:'worker-create',opponentId:'p2',scenario})).id,created.id);
   const view=who=>ok(path,who);
   const send=async(who,area,command,commandId='worker-'+(++seq))=>ok(path+'/'+area,who,'POST',{commandId,expectedRevision:(await view(who)).revision,command});
   assert.equal((await call(path,'p3')).status,404);
