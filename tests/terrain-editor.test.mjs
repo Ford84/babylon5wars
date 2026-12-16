@@ -84,7 +84,7 @@ test('moon / planetoid appearance choices exclude Earth while planetary and save
  assert.equal(newTerrainZone('planet',[]).modelId,'planet-continental');
  assert.equal(newTerrainZone('moon',[]).modelId,'planet-barren');
  assert.ok(!Object.hasOwn(PLANETOID_MODELS,'planet-continental'));
- assert.deepEqual(Object.keys(PLANETOID_MODELS),Object.keys(PLANET_MODELS).filter(id=>id!=='planet-continental'));
+ assert.deepEqual(Object.keys(PLANETOID_MODELS),[...Object.keys(PLANET_MODELS).filter(id=>id!=='planet-continental'),'planet-moon']);
  for(const quality of ['standard','high','4k','ultra']){
   assert.ok(planetModelChoices(PLANET_MODELS['planet-continental'],quality).some(asset=>asset.renderProfile==='earth'));
   for(const model of Object.values(PLANETOID_MODELS))assert.ok(planetModelChoices(model,quality).every(asset=>asset.renderProfile!=='earth'));

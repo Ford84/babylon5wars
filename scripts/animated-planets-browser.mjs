@@ -143,6 +143,12 @@ try{
   console.log('PASS '+model.id+' '+assetUrl+' animation cycle '+animation.periodSeconds+'s (source '+animation.sourceDurationSeconds+'s, scale '+animation.timeScale+')');
   await page.screenshot({path:dir+'/'+model.id+'.png',timeout:120000});
  }
+ stage='Luna planetoid';
+ await page.getByRole('button',{name:'Show Luna',exact:true}).click();
+ await ready('/models/terrain/high/luna_2k.glb');
+ {const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');assert.equal(d.earthFinalRender,'false');assert.equal(JSON.parse(d.terrainPlanetAnimations)[0].modelId,'planet-moon');assert.equal(JSON.parse(d.terrainPlanetAnimations)[0].periodSeconds,3600);assert.ok(requests.includes('/models/terrain/high/luna_2k.glb'));}
+ await page.screenshot({path:dir+'/luna-planetoid.png',timeout:120000});
+ await page.getByRole('button',{name:'Hide Luna',exact:true}).click();
  stage='actual Earth on each battlefield edge';
  await planet.selectOption('planet-continental');
  const edgeSelect=page.getByRole('combobox',{name:'Planet Edge'}),initialEdge=await edgeSelect.inputValue();
