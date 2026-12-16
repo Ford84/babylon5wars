@@ -126,6 +126,24 @@ export function terrainFeatureRules(zone,battlefield='normal-space'){
    'Allocate EW to sensor pings from inside the cloud: normal range is 5 hexes per allocated EW point. Offensive EW costs increase with the age of the contact.',
    'Stale echoes restrict targeting; ballistic fire requires a current contact. First One environmental resistance doubles detection range while retaining normal reveal range and eligible jammer benefits.'
   ];
+  case 'hyperspace-whirlpool':return [
+   'Within 50 hexes of the singularity, units drift with the selected rotation before movement and one hex inward after movement.',
+   'Directional manoeuvre thrust costs with/against the spiral are multiplied by ½/2 at range 1–10, ⅔/1.5 at range 11–30 and ¾/1.25 at range 31–50, rounded to the nearest integer.',
+   'Entering the singularity triggers a modified 1D20 check: 4 or less rides the edge; 5–8 is flung away; 9–15 is expelled from the battle; 16+ is destroyed. Surviving outcomes can inflict speed- and size-based damage; fighters roll individually.',
+   'First One hyperspace resistance subtracts 4 from the singularity roll. Only one whirlpool is supported.'
+  ];
+  case 'hyperspace-waveform':return [
+   'A waveform occupies a straight row of hexes. It can remain stationary or move at its configured speed and direction after unit movement.',
+   'Contact causes standard damage equal to (absolute unit speed + waveform speed) × size multiplier, rounded to the nearest integer; armour applies.',
+   'Size multipliers: light fighter 0.5, medium fighter 0.75, heavy fighter or shuttle 1, medium ship 2, heavy combat vessel 4, capital ship 6, enormous unit 10.',
+   'Units with First One hyperspace resistance use the next smaller size category; light fighters with this resistance take no waveform damage.'
+  ];
+  case 'hyperspace-rapids':return [
+   'Severity ranges from 1 to 10. Eligible directional acceleration, deceleration, slides and ordinary turns cost 10% less thrust per effective severity level with the flow, or 10% more against it, rounded to the nearest integer.',
+   'At turn end, units in the field drift a number of hexes equal to effective severity in the selected flow direction. This is forced displacement, not voluntary movement.',
+   'First One hyperspace resistance reduces effective severity by the agreed 0–2 levels for that owner (default 2, minimum severity 0). Other units use the full severity.',
+   'Rapids fields cannot overlap one another.'
+  ];
   default:return ['No gameplay rules summary is available for this terrain feature.'];
  }
 }
