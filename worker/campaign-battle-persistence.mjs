@@ -1,9 +1,10 @@
 import {reduceAftermath} from '../shared/campaign-aftermath.mjs';
 import {CampaignError,readCampaign} from './campaign-persistence.mjs';
-import {check,encodedState,copy,integer,campaignView} from '../shared/campaign-state.mjs';
+import {check,copy,integer,campaignView} from '../shared/campaign-state.mjs';
 import {encounterPlan,prepareCampaignBattle,finishedBattleHandoff} from '../shared/campaign-battle.mjs';
 import {battlePersistenceStatements} from './battle-persistence.mjs';
 import {sha} from './auth.mjs';
+import {encodeCampaignStorage,campaignSnapshotStatements,writeCampaignSnapshot} from './campaign-snapshot-storage.mjs';
 
 const result=(s,actor,link,duplicate)=>({gameId:link.gameId,encounterId:link.encounterId,duplicate,view:campaignView(s,actor)});
 export async function launchCampaignBattle(db,{campaignId,actorId,encounterId,expectedRevision},engine){
@@ -16,7 +17,7 @@ export async function launchCampaignBattle(db,{campaignId,actorId,encounterId,ex
  const next=copy(current);
  const prepared=prepareCampaignBattle(next,encounterId,actorId,gameId,engine);
  const {battle,link,players}=prepared;next.revision=current.revision+1;
- const snapshot=encodedState(next);
+ const snapshot=await encodeCampaignStorage(next);
  // All writes occur in a single atomic D1 batch. A trigger checks the
  // campaign revision and requested encounter, plus uniqueness protects retry.
  const events=[{turn:1,phase:battle.phase,type:'battle_started',scenario:battle.scenario,mapEnvironment:battle.mapEnvironment,mode:'multiplayer'},...battle.journal];
@@ -27,7 +28,7 @@ export async function launchCampaignBattle(db,{campaignId,actorId,encounterId,ex
   ...players.map(p=>db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').bind(gameId,p.user_id,p.role)),
   ...battle.ships.map(ship=>db.prepare('INSERT INTO ships(id,game_id,owner_id,label,q,r,facing,speed,public_state_json,private_state_json) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(ship.id,gameId,ship.owner_id,ship.label,ship.q,ship.r,ship.facing,ship.speed,JSON.stringify(ship.public_state),JSON.stringify(ship.private_state))),
   ...battlePersistenceStatements(db,{gameId,state:battle,revision:1,stored:null,events,actorId}),
-  db.prepare('UPDATE tactical_campaigns SET revision=?,state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=?').bind(next.revision,snapshot,campaignId,current.revision)
+  ...campaignSnapshotStatements(db,next,current.revision,snapshot)
  ];
  try{await db.batch(statements);}catch(e){
   const latest=await readCampaign(db,campaignId,actorId),retry=latest.battleLinks.find(b=>b.encounterId===encounterId&&b.unitMap.some(m=>m.ownerId===actorId));
@@ -68,7 +69,7 @@ export async function applyCampaignAftermath(db,{campaignId,actorId,encounterId,
  const handoff=await readCampaignBattleHandoff(db,campaignId,actorId,encounterId);
  const next=copy(current);reduceAftermath(next,handoff,actorId,rules);next.revision=current.revision+1;
  // Both the campaign and finished tactical revision must still match.
- const write=await db.prepare("UPDATE tactical_campaigns SET revision=?,state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=? AND EXISTS (SELECT 1 FROM games g JOIN battle_states b ON b.game_id=g.id WHERE g.id=? AND g.status='finished' AND g.revision=? AND b.revision=g.revision)").bind(next.revision,encodedState(next),campaignId,current.revision,link.gameId,handoff.battleRevision).run();
+ const write=await writeCampaignSnapshot(db,next,current.revision,await encodeCampaignStorage(next),{gameId:link.gameId,battleRevision:handoff.battleRevision});
  if(write.meta?.changes!==1){
   const latest=await readCampaign(db,campaignId,actorId),prior=latest.battleLinks.find(b=>b.encounterId===encounterId&&b.unitMap.some(m=>m.ownerId===actorId));
   if(prior?.status==='resolved')return result(latest,actorId,prior,true);

@@ -359,3 +359,5 @@ Initial carrier preparation using canonical battle setup, abandoned battle hull 
 - Stage 11A checkpoint (16 December): field/captive recovery, specialist repair, sectional reactor readiness, independent conventional fighter missions, and carried conventional airframe overhaul committed through `84ae18bf0f24fe7270f472a00bc31aa82b4cd73e`. 83 focused isolated assertions passed across five implementation commits; not full-engine tests. Organic/capacitor surprise interpretation and guarded specialist deployment/repair remain outstanding; checkout DNS blocks integrated verification. Stage 11A open; no PR or deployment.
 
 - Stage 11A: user-approved organic/capacitor surprise convention implemented; specialist missions admitted with reviewed hull/profile gates. Actual tactical/UI/Worker full regression remains pending.
+
+- Stage 11B: lossless revision-paged snapshots, atomic CAS/launch/aftermath writes, manifest integrity, additive migration, and central regression routing implemented. Legacy inline saves supported; 12 MB aggregate safety bound. Stage 11A remaining guarded mechanics and integrated testing remain open. No deployment.
