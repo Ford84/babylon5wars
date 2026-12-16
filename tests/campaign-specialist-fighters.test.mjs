@@ -1,3 +1,4 @@
+import {reduceLogistics} from '../shared/campaign-logistics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {transferCampaignFighters,prepareCarrierComplement} from '../shared/campaign-carrier-transfer.mjs';
@@ -118,4 +119,17 @@ test('initial carrier preparation is owner/facility gated, atomic on adapter rej
  const good={...rules,prepareCarrier(draft,du){campaignRoll(draft,10);return {version:1,initial:false,catalogId:du.catalogId,dataRevision:du.dataRevision,sourceTurn:1,condition:{damage:{tracks:{}},effects:{}},inventory:{},advanced:{},jump:null,fighterFlights:[],shuttles:[]};}};
  prepareCarrierComplement(s,cmd,'p1',good);assert.equal(carrier.condition.version,1);assert.equal(s.rolls.length,1);assert.equal(s.battleLinks.length,0);
  assert.throws(()=>prepareCarrierComplement(s,cmd,'p1',good),RangeError);assert.equal(s.rolls.length,1);validateCampaign(s);
+});
+
+test('scenario-defined overhaul and replenishment conserve fighter inventory, cost, and stationary pulse timing',()=>{
+ const s=deploy(setup({endurance:false}));s.definition.logistics.fighterMaintenance={boxesPerPulse:2,epPerBox:3};
+ const u=s.units.find(x=>x.ownerId==='p1');u.condition={version:1,initial:false,flight:{flightType:sentri,fighters:[{slot:1,damage:2,repairedBoxes:1},{slot:3,damage:1}]}};
+ const cmd={type:'repair-fighters',queueId:'overhaul',unitId:u.id,facilityId:'west-yard',cp:2};
+ const balance=copy(s.resources.find(x=>x.id==='p1'));assert.throws(()=>reduceLogistics(s,cmd,'p2',rules),RangeError);
+ reduceLogistics(s,cmd,'p1',rules);assert.equal(s.queues[0].duration,2);assert.equal(s.queues[0].cost,12);assert.equal(s.resources.find(x=>x.id==='p1').ep,balance.ep-10);assert.equal(s.resources.find(x=>x.id==='p1').cp,balance.cp-2);
+ assert.throws(()=>reduceLogistics(s,cmd,'p1',rules),RangeError);pulse(s);assert.equal(u.condition.flight.fighters[0].damage,2);pulse(s);assert.equal(s.queues[0].status,'completed');assert.equal(u.condition.flight.fighters[0].damage,0);assert.equal(u.condition.flight.fighters[0].repairedBoxes,undefined);assert.equal(u.condition.flight.fighters.length,2);
+ const l=copy(s.taskForces.find(f=>f.id===u.taskForceId).location),v=newCampaignFighter(s,'p1',{catalogId:sentri,kind:'fighter'},'donor','donor-fleet');v.condition={version:1,initial:false,flight:{flightType:sentri,fighters:[{slot:1,damage:1},{slot:2,damage:0},{slot:3,damage:0},{slot:4,damage:0},{slot:5,damage:0}]}};
+ s.units.push(v);s.taskForces.push({id:v.taskForceId,ownerId:'p1',fighterOnly:true,location:l,mission:'combat'});const before=copy(s.resources);
+ reduceLogistics(s,{type:'combine-fighters',unitId:u.id,donorId:v.id,facilityId:'west-yard'},'p1',rules);assert.equal(u.condition.flight.fighters.length,6);assert.equal(v.condition.flight.fighters.length,1);assert.equal(u.condition.flight.fighters.reduce((n,x)=>n+x.damage,0),1);assert.deepEqual(s.resources,before);validateCampaign(s);
+ assert.throws(()=>reduceLogistics(s,{type:'combine-fighters',unitId:u.id,donorId:v.id,facilityId:'west-yard'},'p1',rules),RangeError);
 });

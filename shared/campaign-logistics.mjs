@@ -1,3 +1,4 @@
+import {planFighterMaintenance,fighterMaintenanceFacility,fighterMaintenanceStillValid,completeFighterMaintenance,combineCampaignFighters} from './campaign-fighter-maintenance.mjs';
 import {prepareCarrierComplement} from './campaign-carrier-transfer.mjs';
 import {check,id,integer,record,copy,campaignRoll} from './campaign-state.mjs';
 import {spendCampaignResources} from './campaign-economy.mjs';
@@ -18,7 +19,8 @@ export function enduranceEffects(kind,age){
  return {penalty:k==='fighter'||k==='light_combat'?0:Math.floor(excess/(k==='medium_combat'?1:2)),immobile:k==='light_combat'&&age>=limit,destroyed:k==='fighter'&&age>=limit||k==='light_combat'&&age>=limit+2};
 }
 export function validateLogisticsDefinition(x){
- exact(x,['serviceHulls','constructionTimes']);
+ exact(x,['serviceHulls','constructionTimes','fighterMaintenance']);
+ if(x.fighterMaintenance!==undefined){const p=x.fighterMaintenance;exact(p,['boxesPerPulse','epPerBox']);check(integer(p.boxesPerPulse,1)&&p.boxesPerPulse<=100&&integer(p.epPerBox)&&p.epPerBox<=1000,'Invalid scenario fighter maintenance rates');}
  check(Array.isArray(x.serviceHulls)&&x.serviceHulls.length<=60&&new Set(x.serviceHulls.map(h=>h.catalogId)).size===x.serviceHulls.length,'Invalid service hulls');
  for(const h of x.serviceHulls){exact(h,['catalogId','repairCapacity','supply']);check(id(h.catalogId)&&integer(h.repairCapacity)&&h.repairCapacity<=100&&typeof h.supply==='boolean','Invalid service hull');}
  check(record(x.constructionTimes)&&Object.keys(x.constructionTimes).length<=40,'Invalid repair construction times');
@@ -87,6 +89,12 @@ export function reduceLogistics(s,c,actor,rules){
  check(!s.movement?.locked.includes(actor)&&!s.orders.some(o=>o.ownerId===actor),'Complete logistics before submitting movement orders');
  if(c.type==='prepare-carrier'){prepareCarrierComplement(s,c,actor,rules);return;}
  if(['embark-fighters','disembark-fighters'].includes(c.type)){check(typeof rules.transferFighters==='function','Fighter transfer adapter unavailable');rules.transferFighters(s,c,actor,rules);return;}
+ if(c.type==='combine-fighters'){combineCampaignFighters(s,c,actor,rules);refreshContacts(s,rules);return;}
+ if(c.type==='repair-fighters'){
+  check(id(c.queueId)&&c.queueId.length<=80,'Invalid repair ID');const qid='repair-'+slot(s,actor)+'-'+c.queueId;
+  check(!s.queues.some(q=>q.id===qid),'Repair ID already used');const p=planFighterMaintenance(s,c,actor),cp=c.cp??0;check(integer(cp)&&cp<=p.cost,'Invalid repair commerce contribution');spendCampaignResources(s,actor,p.cost-cp,cp);
+  s.queues.push({id:qid,kind:'repair',ownerId:actor,unitId:c.unitId,...p,paidEP:p.cost-cp,paidCP:cp,progress:0,status:'repairing',startedPulse:s.pulse});event(s,actor,'Fighter overhaul scheduled: '+c.unitId);return;
+ }
  if(c.type==='repair'){
   exact(c,['type','queueId','unitId','mode','systemId','section','facilityId','serviceUnitId','cp']);
   check(id(c.queueId)&&c.queueId.length<=80,'Invalid repair ID');const qid='repair-'+slot(s,actor)+'-'+c.queueId;
@@ -177,6 +185,11 @@ export function settleLogisticsPulse(s,rules){
  for(const q of sorted(s.queues.filter(active))){
   const u=s.units.find(x=>x.id===q.unitId&&x.ownerId===q.ownerId),f=u&&fleet(s,u);
   if(!u||!f||u.condition.version!==1){q.status='cancelled';continue;}
+  if(q.mode==='fighter'){
+   if(!fighterMaintenanceStillValid(u,q)){q.status='cancelled';event(s,q.ownerId,'Fighter overhaul cancelled after condition changed');continue;}
+   if(combatFleets.has(f.id)||f.retreat||!s.logistics.stationary.includes(f.id)||!fighterMaintenanceFacility(s,q.ownerId,u,q.facilityId))continue;
+   q.progress++;if(q.progress===q.duration){completeFighterMaintenance(u,q);q.status='completed';q.completedPulse=s.pulse;event(s,q.ownerId,'Fighter overhaul complete: '+u.id);}continue;
+  }
   const d=u.condition.condition,records=d.repairCriticals??[];
   if(q.targets.some(t=>d.damage.tracks[t.id]?.marked!==t.marked)||q.criticalIds.some(id=>!records.some(x=>x.id===id&&x.completedTurn===undefined))){q.status='cancelled';event(s,q.ownerId,'Repair cancelled after condition changed');continue;}
   if(combatFleets.has(f.id)||f.retreat)continue;
