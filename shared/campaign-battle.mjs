@@ -39,9 +39,9 @@ export function prepareCampaignBattle(s,encounterId,actorId,gameId,engine){
  const rows=[],flights=[],unitMap=[];
  for(const x of entries){
   const u=x.unit;if(u.kind==='fighter'){
-   check(typeof engine.makeFighter==='function'&&x.readiness==='ready','Independent fighter tactical readiness not supported');
+   check(typeof engine.makeFighter==='function'&&['ready','unarmed','surprised'].includes(x.readiness),'Independent fighter tactical readiness not supported');
    const key=u.ownerId+':fighter',i=counts.get(key)??0;counts.set(key,i+1);const side=sides.get(u.ownerId),battleUnitId=engine.newId();
-   flights.push(engine.makeFighter(u,battleUnitId,{q:i,r:side===0?0:31,facing:side===0?2:5,speed:0},x.readiness));
+   flights.push(engine.makeFighter(u,battleUnitId,{q:i,r:side===0?0:31,facing:side===0?2:5,speed:0},x.readiness,x.ambushAdvantage));
    unitMap.push({campaignUnitId:u.id,battleUnitId,ownerId:u.ownerId,taskForceId:u.taskForceId,kind:'fighter'});continue;
   }check(record(u.purchase)&&u.purchase.catalogId===u.catalogId,'Campaign ship purchase missing');
   check(u.condition.initial===true&&Object.keys(u.condition).length===1||u.condition.version===1&&engine.restoreCondition,'Unsupported persistent combat condition');

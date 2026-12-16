@@ -1,3 +1,7 @@
+import {independentFighterReadyOn,advanceCampaignReadiness,surpriseInitiativeGroup,surpriseAdvantage} from '../shared/campaign-readiness.mjs';
+import {fighterFlightData} from '../shared/fighter-catalog.mjs';
+import {fighterOperationalStats} from '../shared/fighter-support.mjs';
+import {fighterWeaponReadiness} from '../shared/fighter-weapons.mjs';
 import {settleCampaignCraft} from '../shared/campaign-craft-aftermath.mjs';
 import {reconcileRebuiltCampaignMagazines} from '../shared/campaign-fleet.mjs';
 import {settleShadowCampaignBombs,expireShadowCampaignLinks,validateShadowCampaignCondition,restoreShadowCampaignCondition} from '../shared/campaign-shadow-bombs.mjs';
@@ -67,8 +71,8 @@ test('specialist carryover resets local clocks without restoring charge, ratings
  assert.equal(t.condition.damage.specialist.pilot.wounds,2);assert.deepEqual(t.condition.damage.specialist.pilot.damageByTurn,{'-1':6,'0':3});assert.equal(t.condition.damage.specialist.diffusers.systems[0].lastDischargeTurn,0);assert.deepEqual(t.condition.damage.specialist.diffusers.indeterminateAspects,{});
 });
 
-test('ready-only specialist option cannot be combined with optional missions',()=>{
- const d=testProgressionCampaignDefinition();d.specialistReady=true;d.missions=true;assert.throws(()=>validateDefinition(d),RangeError);
+test('specialist reactor option can coexist with optional missions; organic admission is separately guarded',()=>{
+ const d=testProgressionCampaignDefinition();d.specialistReady=true;d.missions=true;assert.equal(validateDefinition(d).definition.missions,true);
  d.missions=false;const result=validateDefinition(d);assert.equal(result.definition.specialistReady,true);assert.equal(result.definition.missions,false);
 });
 test('strategic repair reverses only recorded sectional and capacitor penalties',()=>{
@@ -195,4 +199,12 @@ test('facility replacement of a destroyed magazine retains zero stock',()=>{
  const h={scs:{systems:[{id:'rack',kind:'weapon',boxes:4,section:'primary'},{id:'intact',kind:'weapon',boxes:4,section:'primary'}]}},p={inventory:{ballisticLaunchers:{rack:{magazineDestroyed:true,stored:0,missileCounts:{},online:false,chargedTurns:0},intact:{stored:2,missileCounts:{standard:2}}}}};
  reconcileRebuiltCampaignMagazines(p,h,{mode:'self',targets:[{id:'rack',marked:4}]});assert.equal(p.inventory.ballisticLaunchers.rack.magazineDestroyed,true);
  reconcileRebuiltCampaignMagazines(p,h,{mode:'facility',targets:[{id:'rack',marked:4}]});assert.equal(p.inventory.ballisticLaunchers.rack.magazineDestroyed,false);assert.equal(p.inventory.ballisticLaunchers.rack.stored,0);assert.deepEqual(p.inventory.ballisticLaunchers.rack.missileCounts,{});assert.equal(p.inventory.ballisticLaunchers.intact.stored,2);
+});
+
+test('independent fighters use printed surprise restrictions and cold weapon arming without carrier pilots',()=>{
+ const s=deploy(setup({endurance:false})),u=s.units.find(x=>x.ownerId==='p1'),d=fighterFlightData(sentri),f=independentBattleFlight(u,'flight',{q:0,r:0,facing:2,speed:0},'surprised'),ambusher=independentBattleFlight(u,'ambusher',{q:0,r:0,facing:2,speed:0},'ready',true);
+ const b={ships:[],fighterFlights:[f],turn:1};assert.equal(surpriseInitiativeGroup(f,1),0);assert.equal(surpriseInitiativeGroup({...f,private_state:{trial:{initiative:{}}}},1),0);assert.equal(surpriseAdvantage(ambusher,f,1),true);
+ assert.equal(fighterOperationalStats(f).freeThrust,Math.ceil(d.freeThrust/2));assert.equal(fighterOperationalStats(f).offensiveBonus,Math.ceil(d.offensiveBonus/2));assert.ok(fighterWeaponReadiness(d,f,1).every(w=>!w.ready));assert.ok(fighterWeaponReadiness(d,f,2).every(w=>!w.ready));
+ b.turn=3;advanceCampaignReadiness(b,()=>1);assert.equal(fighterOperationalStats(f).initiativeBonus,d.initiativeBonus-4);assert.equal(fighterOperationalStats(f).freeThrust,Math.min(d.freeThrust,Math.ceil(d.freeThrust/2)+2));assert.equal(fighterOperationalStats(f).offensiveBonus,d.offensiveBonus);assert.equal(surpriseInitiativeGroup(f,3),1);assert.equal(independentFighterReadyOn(f,3),5);assert.equal(surpriseAdvantage(ambusher,f,3),false);
+ const cold=independentBattleFlight(u,'cold',{q:0,r:0,facing:2,speed:0},'unarmed');assert.equal(independentFighterReadyOn(cold,3),3);assert.equal(independentFighterReadyOn(ambusher,3),1);
 });

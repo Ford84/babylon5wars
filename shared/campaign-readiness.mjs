@@ -45,18 +45,18 @@ export function advanceShipReadiness(battle,ship,die){
  }
  r.checkedTurn=turn;
 }
-export function advanceCampaignReadiness(battle,die){for(const ship of battle.ships)if(!ship.withdrawn&&!trial(ship).condition?.damage?.shipDestroyed)advanceShipReadiness(battle,ship,die);}
+export function advanceCampaignReadiness(battle,die){for(const ship of battle.ships)if(!ship.withdrawn&&!trial(ship).condition?.damage?.shipDestroyed)advanceShipReadiness(battle,ship,die);for(const f of battle.fighterFlights??[])if(f.campaignIndependent&&f.campaignReadiness)f.campaignReadiness.checkedTurn=battle.turn;}
 export const inactiveCruiseWeapons=t=>Object.entries(t.campaignReadiness?.weapons??{}).filter(([,w])=>!w.active).map(([id])=>id);
 export function flightReady(t,id,turn){const f=t.campaignReadiness?.flights?.[id];return !f||f.active&&turn>=f.pilotReadyTurn;}
 export function surpriseRestricted(t,turn){return t?.campaignReadiness?.mode==='surprised'&&turn<=2;}
-export function surpriseAdvantage(source,target,turn){return turn<=2&&(source?.private_state?.trial?.campaignReadiness?.ambushAdvantage===true||source?.campaignAmbushAdvantage===true)&&surpriseRestricted(target?.private_state?.trial,turn);}
+export function surpriseAdvantage(source,target,turn){return turn<=2&&(source?.private_state?.trial?.campaignReadiness?.ambushAdvantage===true||source?.campaignAmbushAdvantage===true)&&surpriseRestricted(target?.private_state?.trial??target,turn);}
 export function damageFloor(sides,n,advantage){return advantage?Math.max(sides===10?3:sides===6?2:1,n):n;}
 
 export function recoveryPower(mode,turn,nominal){
  check(Number.isInteger(nominal)&&nominal>=0,'Invalid nominal reactor power');
  return Math.round(nominal*readinessEffects(mode,turn).powerFraction);
 }
-export function surpriseInitiativeGroup(unit,turn){return readinessEffects(unit.private_state?.trial?.campaignReadiness?.mode,turn).automaticLoss?0:1;}
+export function surpriseInitiativeGroup(unit,turn){return readinessEffects(unit.private_state?.trial?.campaignReadiness?.mode??unit.campaignReadiness?.mode,turn).automaticLoss?0:1;}
 export function campaignGunInactive(t,mountId){return t.campaignReadiness?.weapons?.[mountId]?.active===false;}
 
 // Sectional reactors recover nominal generation before critical loss.
@@ -65,3 +65,16 @@ export function sectionalRecoverySupply(nominal,loss,turn=null){
  return Math.max(0,(turn===null?nominal:recoveryPower('surprised',turn,nominal))-loss);
 }
 export const surpriseReactorTurn=t=>t?.campaignReadiness?.mode==='surprised'?(t.campaignReadiness.checkedTurn||1):null;
+
+// Independently deployed fighters are already in play, so no carrier-launch
+// or pilot-arrival test applies. Cold weapons arm from turn 1, or turn 3
+// following the printed two-turn surprise prohibition.
+export function independentFighterReadinessEffects(f,turn=f.campaignReadiness?.checkedTurn??1){
+ const mode=f.campaignIndependent?f.campaignReadiness?.mode:undefined;
+ return {initiative:readinessEffects(mode,turn).initiative,restricted:mode==='surprised'&&turn<=2,mode,turn};
+}
+export function independentFighterReadyOn(f,rechargeTurns=1){
+ if(!f.campaignIndependent)return 1;
+ const mode=f.campaignReadiness?.mode;
+ return mode==='surprised'?2+Math.max(1,rechargeTurns):mode==='unarmed'?Math.max(1,rechargeTurns):1;
+}

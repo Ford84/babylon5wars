@@ -25,7 +25,7 @@ export const campaignBattleEngine={
  lookup,makeFighter:independentBattleFlight,newId:()=>crypto.randomUUID(),die:(sides,s)=>campaignRoll(s,sides),
  validateReadiness(entries,definition={},location=null,ownerId=null){
   for(const e of entries){
-   if(e.unit.kind==='fighter'){check(e.readiness==='ready','Independent flight surprise/cruise adapter not supported');continue;}
+   if(e.unit.kind==='fighter'){check(['ready','unarmed','surprised'].includes(e.readiness),'Independent flights cannot enter at convoy cruise stations');continue;}
    const h=lookup(e.unit.catalogId);check(h,'Campaign hull unavailable');
    check(campaignHullSupported(h,definition.specialistReady===true,definition.missions===true),'Specialist campaign hull unavailable for this scenario');
    if(isOrbitalSatellite(h)&&h.unmanned===true&&(e.unit.purchase.satelliteControl??'open-space')==='planetary'){

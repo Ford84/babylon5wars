@@ -28,7 +28,7 @@ function visibleTarget(s,actor,targetId){
 }
 function validateOrder(s,f,o,rules){
  exact(o,['taskForceId','mission','path','jump','targetId']);check(o.taskForceId===f.id&&MISSIONS.includes(o.mission),'Invalid fleet order');
- check(s.definition.missions===true||o.mission==='combat','Optional missions disabled');const cap=capability(s,f,rules);if(units(s,f).some(u=>u.kind==='fighter'))check(o.mission==='combat','Independent flight mission adapter currently supports combat only');
+ check(s.definition.missions===true||o.mission==='combat','Optional missions disabled');const cap=capability(s,f,rules);if(units(s,f).some(u=>u.kind==='fighter'))check(['combat','silent-running','intercept','ambush'].includes(o.mission),'Independent flights have no convoy or remote shadow capability');
  const path=o.path??[];if(f.towLossId)check(o.mission==='combat'&&Array.isArray(path)&&path.length<=1&&!o.jump&&!o.targetId,'Towing is limited to normal local movement');if(f.retreat)check(f.retreat.duePulse===s.pulse+1&&o.mission==='combat'&&Array.isArray(path)&&path.length===1&&!o.jump&&!o.targetId,'Defeated fleet must retreat one adjacent hex this pulse');check(Array.isArray(path)&&path.every(id)&&path.length<=(o.mission==='convoy'?2:1),'Invalid movement path');
  if(f.location.kind==='transit'){check(o.mission===(f.mission??'combat')&&!path.length&&!o.jump&&!o.targetId,'Fleet is in hyperspace transit');return {mission:o.mission,path:[]};}
  if(o.mission==='convoy'){check(cap.commerce,'Convoy requires a reviewed commerce vessel');validateConvoyOrder(s,f,o);}

@@ -50,17 +50,17 @@ export function independentMovementCapability(u){
 }
 // The trusted battle initializer receives this separately from client scenario
 // options. Geometry and tactical phase orders never survive the encounter.
-export function independentBattleFlight(u,battleUnitId,position,readiness='ready'){
+export function independentBattleFlight(u,battleUnitId,position,readiness='ready',ambushAdvantage=false){
  const f=validateIndependentCondition(u),d=fighterFlightData(u.catalogId);
  const xs=f.fighters.map(x=>{const n=copy(x);for(const k of ['lastDamagedTurn','lastWeaponTurn','repairLandedTurn','recovery','repairing','repairTurns'])delete n[k];return n;});
- return {...newFighterFlight(u.catalogId,xs.length),fighters:xs,id:battleUnitId,kind:'fighter-flight',owner_id:u.ownerId,carrierId:null,label:d.name,status:'deployed',...position,motionFacing:position.facing,scenarioDeployed:true,campaignIndependent:true,campaignReadiness:{mode:readiness},launchedTurn:0,weaponHistory:{},lastWeaponTurn:0,movement:null};
+ return {...newFighterFlight(u.catalogId,xs.length),fighters:xs,id:battleUnitId,kind:'fighter-flight',owner_id:u.ownerId,carrierId:null,label:d.name,status:'deployed',...position,motionFacing:position.facing,scenarioDeployed:true,campaignIndependent:true,campaignReadiness:{mode:readiness,checkedTurn:1},campaignAmbushAdvantage:ambushAdvantage===true,launchedTurn:0,weaponHistory:{},lastWeaponTurn:0,movement:null};
 }
 export function validateIndependentBattleFlights(flights,players,mapPreset){
  check(Array.isArray(flights)&&flights.length<=34,'Invalid campaign flight count');
  const map=MAP_PRESETS[mapPreset],owners=new Set(players.map(p=>p.user_id)),ids=new Set();
  for(const f of flights){
   check(record(f)&&f.campaignIndependent===true&&f.kind==='fighter-flight'&&f.status==='deployed'&&f.carrierId===null&&owners.has(f.owner_id)&&typeof f.id==='string'&&!ids.has(f.id)&&boardContains(map,f)&&integer(f.facing)&&f.facing<6&&f.speed===0,'Invalid independent tactical deployment');
-  ids.add(f.id);check(independentFighterSupported(fighterFlightData(f.flightType))&&fighterFlightStatus(f).activeCount>0,'Invalid independent tactical flight');
+  check(['ready','unarmed','surprised'].includes(f.campaignReadiness?.mode),'Invalid independent readiness');ids.add(f.id);check(independentFighterSupported(fighterFlightData(f.flightType))&&fighterFlightStatus(f).activeCount>0,'Invalid independent tactical flight');
  }
  for(const owner of owners)check(flights.filter(f=>f.owner_id===owner).length<=17,'Too many independent flights');
  return [...new Set(flights.map(f=>f.owner_id))];

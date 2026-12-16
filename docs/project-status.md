@@ -353,3 +353,5 @@ Initial carrier preparation using canonical battle setup, abandoned battle hull 
 - Tactical campaign Stage 11A: captive custody, recapture liberation, empty magazine rebuild and specialist non-structure repair continuation committed; focused verification and integrated acceptance remain required. No deployment.
 
 - Stage 11A: reviewed ordinary-reactor bases/OSATs may join optional-mission campaigns; sectional reactor surprise ramp and catalogue/creation gating added. Organic/capacitor/phasing readiness remains guarded. Full engine/browser verification pending.
+
+- Stage 11A independent fighter mission readiness added for combat, intercept, silent running and ambush; no unsupported commerce or remote shadow range. Updated obsolete ready-only scenario test. Integration pending.
