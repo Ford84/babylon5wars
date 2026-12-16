@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  playthrough:
+  persistence:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -16,5 +16,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Actual interactive campaign playthrough
-        run: node --test tests/campaign-stage11-playthrough.test.mjs
+      - run: node --test tests/campaign-stage11-storage.test.mjs tests/campaign-stage11-worker.test.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: bash scripts/install-ci-playwright.sh 1.51.1
+      - run: npm run build
+      - name: Two-player campaign browser playthroughs only
+        run: |
+          TACTICAL_CAMPAIGN_ENABLED=1 node scripts/dev.mjs --port 5173 > /tmp/campaign-local.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/campaign-local.log' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5173/api/health > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/campaign-browser-smoke.mjs
+          node scripts/campaign-battle-browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campaign-stage11c-browser-screens
+          path: browser-screens/
+          if-no-files-found: ignore
