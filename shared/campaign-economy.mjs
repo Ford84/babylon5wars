@@ -82,8 +82,9 @@ export function reduceEconomy(s,c,actor,rules){
   check(ownUnits(s,actor).filter(x=>x.kind===u.kind).length<17&&!s.units.some(x=>x.id===u.id)&&!s.taskForces.some(x=>x.id===u.taskForceId),'Reinforcement limit reached');
   const candidate=copy(s);candidate.units.push(u);candidate.taskForces.push({id:u.taskForceId,ownerId:actor,...(fighter?{fighterOnly:true}:rules.stationaryHull?.(q.catalogId)?{stationaryOnly:true}:{}),location:{kind:'system',systemId:f.systemId,hexId:f.hexId},mission:'combat'});
   // Reuse the actual fleet legality validator on the receiving side only.
-  if(fighter)rules.validateFighters(candidate,actor,ownUnits(candidate,actor).filter(x=>x.kind==='fighter').map(x=>x.purchase));else rules.validate(ownUnits(candidate,actor).filter(x=>x.kind==='ship').map(x=>x.purchase),candidate,actor);
-  s.taskForces.push({id:u.taskForceId,ownerId:actor,...(fighter?{fighterOnly:true}:{}),location:{kind:'system',systemId:f.systemId,hexId:f.hexId},mission:'combat'});
+  if(!fighter)rules.validate(ownUnits(candidate,actor).filter(x=>x.kind==='ship').map(x=>x.purchase),candidate,actor);
+  if(fighter||s.definition.independentFighters)rules.validateFighters(candidate,actor,ownUnits(candidate,actor).filter(x=>x.kind==='fighter').map(x=>x.purchase));
+  s.taskForces.push(candidate.taskForces.at(-1));
   s.units.push(u);q.status='deployed';q.unitId=u.id;q.deployedPulse=s.pulse;
   refreshContacts(s,rules);event(s,actor,'Reinforcement deployed: '+q.catalogId);return;
  }
