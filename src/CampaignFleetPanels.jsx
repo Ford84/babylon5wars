@@ -90,7 +90,7 @@ export function ServicesPanel({view,user,catalog,send,busy,enabled}){
  const providers=[...facilities.filter(y=>y.repairCapacity>0&&same(f?.location,y)).map(y=>({id:'facility:'+y.id,label:y.id})),...view.units.filter(v=>v.id!==unitId&&serviceHulls.some(x=>x.catalogId===v.catalogId&&x.repairCapacity>0)&&same(f?.location,byId(view.taskForces,v.taskForceId)?.location)).map(v=>({id:'unit:'+v.id,label:nameFor(catalog,v.catalogId)+' · '+v.id}))];
  const disabled=busy||!enabled,number=x=>x!==''&&Number.isSafeInteger(Number(x))&&Number(x)>=0;
  const eligibleSystems=(h?.systems??[]).filter(s=>s.kind!=='structure'&&(u.condition.condition?.damage?.tracks?.[s.id]?.marked??0)<s.boxes&&((u.condition.condition?.damage?.tracks?.[s.id]?.marked??0)>0||u.condition.condition?.repairCriticals?.some(c=>c.systemId===s.id&&c.completedTurn===undefined)));
- const carrier=view.units.find(u=>u.id===transferCarrier&&u.kind==='ship'&&u.condition.version===1),carrierFleet=carrier&&byId(view.taskForces,carrier.taskForceId);
+ const carrier=view.units.find(u=>u.id===transferCarrier&&u.kind==='ship'),carrierFleet=carrier&&byId(view.taskForces,carrier.taskForceId);
  const localFlights=view.units.filter(u=>u.kind==='fighter'&&same(byId(view.taskForces,u.taskForceId)?.location,carrierFleet?.location));
  const carriedFlights=carrier?.condition.fighterFlights?.filter(f=>independentFighterCatalog().some(d=>d.id===f.flightType)&&f.fighters.length&&f.fighters.every(x=>!x.destroyed&&!x.lost&&!x.droppedOut&&!x.repairing))??[];
  const losses=[...(view.logistics?.losses??[]),...(view.logistics?.discoveredDerelicts??[]).map(x=>({...x,recoveryStatus:'unclaimed'}))];
@@ -122,10 +122,11 @@ export function ServicesPanel({view,user,catalog,send,busy,enabled}){
  </>}
  <p className="hint">Remain Stationary At A Friendly Supply Point For One Full Pulse. Resupply Is Automatic; Finite Ammunition Is Not Restored.</p></details>}
  {view.definition.logistics&&view.definition.independentFighters&&<details><summary>Fighter Transport</summary>
- <p className="hint">Embark Or Disembark At A Friendly Facility. Saved Carrier Complement And Hangar Capacity Are Validated By The Server. Transfers Do Not Repair Or Replace Fighters.</p>
- <Select label="Carrier" value={transferCarrier} onChange={v=>{setTransferCarrier(v);setTransferFlight('');setTransportUnit('');}} disabled={disabled} items={view.units.filter(u=>u.kind==='ship'&&u.condition.version===1).map(u=>({id:u.id,label:nameFor(catalog,u.catalogId)+' · '+u.id}))}/>
+ <p className="hint">Embark Or Disembark At A Friendly Facility. Prepare An Initial Carrier Before Its First Transfer. Saved Complement And Hangar Capacity Are Validated By The Server. Transfers Do Not Repair Or Replace Fighters.</p>
+ <Select label="Carrier" value={transferCarrier} onChange={v=>{setTransferCarrier(v);setTransferFlight('');setTransportUnit('');}} disabled={disabled} items={view.units.filter(u=>u.kind==='ship').map(u=>({id:u.id,label:nameFor(catalog,u.catalogId)+' · '+u.id}))}/>
+ {carrier?.condition.initial===true&&<button disabled={disabled} onClick={()=>send('logistics',{type:'prepare-carrier',carrierId:transferCarrier})}>Prepare Carrier Complement</button>}
  <Select label="Local Independent Flight" value={transportUnit} onChange={setTransportUnit} disabled={disabled} items={localFlights.map(u=>({id:u.id,label:nameFor(catalog,u.catalogId)+' · '+u.id}))}/>
- <button disabled={disabled||!carrier||!transportUnit} onClick={()=>send('logistics',{type:'embark-fighters',carrierId:transferCarrier,unitId:transportUnit})}>Embark Flight</button>
+ <button disabled={disabled||!carrier||carrier.condition.version!==1||!transportUnit} onClick={()=>send('logistics',{type:'embark-fighters',carrierId:transferCarrier,unitId:transportUnit})}>Embark Flight</button>
  <Select label="Carried Flight" value={transferFlight} onChange={setTransferFlight} disabled={disabled} items={carriedFlights.map(f=>({id:f.id,label:nameFor(catalog,f.flightType)+' · '+f.fighters.length+' Fighters'}))}/>
  <button disabled={disabled||!carrier||!transferFlight} onClick={()=>send('logistics',{type:'disembark-fighters',carrierId:transferCarrier,flightId:transferFlight,transferId:newId()})}>Disembark Flight</button>
  </details>}

@@ -28,6 +28,14 @@ function craftFor(battle,ship,key){
 }
 export function captureCampaignCondition(battle,ship){
  check(battle.status==='finished'&&integer(battle.turn,1)&&battle.ships.some(x=>x.id===ship.id),'Finished battle required');
+ return capturePortableShip(battle,ship);
+}
+// Only the trusted preparation adapter calls this before any combat occurs.
+export function captureInitialCampaignCondition(battle,ship){
+ check(battle.status==='active'&&battle.turn===1&&battle.phase==='power'&&battle.ships.length===1&&battle.ships[0]===ship,'Initial ship preparation required');
+ return capturePortableShip(battle,ship);
+}
+function capturePortableShip(battle,ship){
  const t=trial(ship);check(record(t.condition)&&record(t.condition.damage)&&record(t.condition.effects),'Missing authoritative ship condition');
  check(!t.condition.damage.shipDestroyed,'Destroyed ship cannot return to service');
  // Target-specific EW locks cannot refer to a future battle's units.

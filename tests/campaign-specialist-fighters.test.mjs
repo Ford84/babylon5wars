@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {transferCampaignFighters} from '../shared/campaign-carrier-transfer.mjs';
+import {transferCampaignFighters,prepareCarrierComplement} from '../shared/campaign-carrier-transfer.mjs';
 import {newSetup,testProgressionCampaignDefinition,validateDefinition,reduceSetup} from '../shared/campaign-setup.mjs';
 import {reduceMovement} from '../shared/campaign-movement.mjs';
 import {reduceEconomy} from '../shared/campaign-economy.mjs';
@@ -106,4 +106,16 @@ test('strategic transfer conserves airframes, requires capacity, and preserves d
  assert.deepEqual(s.taskForces.find(f=>f.id===released.taskForceId).location,other);
  assert.throws(()=>transferCampaignFighters(s,off,'p1',rules,()=>({})),RangeError);
  assert.equal(campaignView(s,'p1').definition.independentFighters,true);
+});
+
+test('initial carrier preparation is owner/facility gated, atomic on adapter rejection and irreversible',()=>{
+ const s=deploy(setup({endurance:false})),u=s.units.find(x=>x.ownerId==='p1'),l=copy(s.taskForces.find(f=>f.id===u.taskForceId).location);
+ const carrier={id:'carrier',ownerId:'p1',taskForceId:'carrier-fleet',kind:'ship',catalogId:'carrier-profile',purchase:{catalogId:'carrier-profile'},dataRevision:1,combatPoints:100,condition:{initial:true}};
+ s.units.push(carrier);s.taskForces.push({id:carrier.taskForceId,ownerId:'p1',location:l,mission:'combat'});
+ const cmd={type:'prepare-carrier',carrierId:carrier.id},before=canonical(s);
+ const bad={...rules,prepareCarrier(draft){campaignRoll(draft,10);throw new RangeError('failed')}};
+ assert.throws(()=>prepareCarrierComplement(s,cmd,'p2',bad),RangeError);assert.throws(()=>prepareCarrierComplement(s,cmd,'p1',bad),RangeError);assert.equal(canonical(s),before);
+ const good={...rules,prepareCarrier(draft,du){campaignRoll(draft,10);return {version:1,initial:false,catalogId:du.catalogId,dataRevision:du.dataRevision,sourceTurn:1,condition:{damage:{tracks:{}},effects:{}},inventory:{},advanced:{},jump:null,fighterFlights:[],shuttles:[]};}};
+ prepareCarrierComplement(s,cmd,'p1',good);assert.equal(carrier.condition.version,1);assert.equal(s.rolls.length,1);assert.equal(s.battleLinks.length,0);
+ assert.throws(()=>prepareCarrierComplement(s,cmd,'p1',good),RangeError);assert.equal(s.rolls.length,1);validateCampaign(s);
 });

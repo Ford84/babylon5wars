@@ -1,8 +1,10 @@
+import {reduceLogistics} from '../shared/campaign-logistics.mjs';
+import {testLogisticsCampaignDefinition} from '../shared/campaign-setup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSetup,testCampaignDefinition,reduceSetup} from '../shared/campaign-setup.mjs';
 import {campaignFleetRules as rules,campaignHullSupported} from '../shared/campaign-fleet.mjs';
-import {campaignBattleEngine} from '../worker/campaign-battle-engine.mjs';
+import {campaignBattleEngine,prepareCampaignCarrier} from '../worker/campaign-battle-engine.mjs';
 import {prepareCampaignBattle} from '../shared/campaign-battle.mjs';
 import {reduceAftermath} from '../shared/campaign-aftermath.mjs';
 import {requiredActors,executeBattle,battleView} from '../shared/automated-battle.mjs';
@@ -50,4 +52,19 @@ test('actual ready-only Vorlon capacitor persists charge and damage into another
  const next=encounter(s).battle,restored=next.ships.find(x=>x.owner_id==='p1').private_state.trial;
  assert.equal(restored.vorlonPower.capacitors[cap.id].charge,3);assert.equal(restored.vorlonPower.capacitors[cap.id].intact,cap.boxes-2);assert.equal(restored.vorlonPower.turn,0);
  assert.deepEqual(restored.vorlonPower.payments,{});assert.equal(restored.condition.damage.tracks[cap.id].marked,2);
+});
+
+test('actual Primus initial preparation and strategic disembark preserve purchased fighter slots and do not create a battle',()=>{
+ const id='centauri-primus-v3-2e-sf',fighter='centauri-sentri-v3-2e-sf';
+ const s=create({...testLogisticsCampaignDefinition(),independentFighters:true,endurance:false});
+ reduceSetup(s,{type:'deploy',ships:[{catalogId:id,systemId:'west',hexId:'h-0-2',fighterFlights:{[fighter]:1}}]},'p1',rules);
+ reduceSetup(s,{type:'accept'},'p2',rules);
+ reduceSetup(s,{type:'deploy',ships:[{catalogId:'centauri-vorchan-v3-2e-sf',systemId:'east',hexId:'h-4-2'}]},'p2',rules);
+ reduceSetup(s,{type:'start'},'p1',rules);
+ const carrier=s.units.find(u=>u.ownerId==='p1'),r={...rules,prepareCarrier:prepareCampaignCarrier};
+ reduceLogistics(s,{type:'prepare-carrier',carrierId:carrier.id},'p1',r);
+ assert.equal(carrier.condition.fighterFlights.length,1);assert.equal(carrier.condition.fighterFlights[0].fighters.length,6);assert.equal(s.battleLinks.length,0);
+ assert.throws(()=>reduceLogistics(s,{type:'prepare-carrier',carrierId:carrier.id},'p1',r),RangeError);
+ const f=carrier.condition.fighterFlights[0];reduceLogistics(s,{type:'disembark-fighters',carrierId:carrier.id,flightId:f.id,transferId:'first-flight'},'p1',r);
+ assert.equal(carrier.condition.fighterFlights.length,0);assert.equal(s.units.find(u=>u.id==='transfer-alpha-first-flight').condition.flight.fighters.length,6);validateCampaign(s);
 });

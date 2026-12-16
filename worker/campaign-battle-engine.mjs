@@ -1,3 +1,5 @@
+import {initialiseBattleShip} from '../shared/battle-initialisation.mjs';
+import {enableOperations} from '../shared/vorchan-operations.mjs';
 import {independentBattleFlight,validateIndependentBattleFlights} from '../shared/campaign-fighters.mjs';
 import {check,campaignRoll} from '../shared/campaign-state.mjs';
 import {campaignFleetRules,campaignHullSupported} from '../shared/campaign-fleet.mjs';
@@ -10,7 +12,7 @@ import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
 import {ballisticProfile} from '../shared/ballistic-battle.mjs';
 import {updateBallisticPower} from '../shared/ballistic-weapons.mjs';
 import {initialiseCampaignReadiness,inactiveCruiseWeapons} from '../shared/campaign-readiness.mjs';
-import {restoreCampaignCondition,validateCarryover} from '../shared/campaign-condition.mjs';
+import {restoreCampaignCondition,validateCarryover,captureInitialCampaignCondition} from '../shared/campaign-condition.mjs';
 import {beginSelfRepairTurn} from '../shared/self-repair.mjs';
 import {advancedSystemConfig} from '../shared/advanced-ship-state.mjs';
 import {isCapacitorHull} from '../shared/vorlon-power.mjs';
@@ -90,3 +92,19 @@ export const campaignBattleEngine={
   ship.private_state.trial=projectTrial(t,1);
  }
 };
+
+// Materialise a purchased complement without creating a game or an opponent.
+export function prepareCampaignCarrier(s,u){
+ const h=lookup(u.catalogId);
+ check(u.kind==='ship'&&u.condition.initial===true&&campaignHullSupported(h,s.definition.specialistReady===true&&s.definition.missions===false)&&u.dataRevision===(h.dataRevision??null),'Unavailable initial carrier');
+ // Limit this adapter to conventional mobile hulls: the ordinary constructor
+ // handles printed starting damage and purchased equipment with campaign RNG.
+ check(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h),'Specialist carrier preparation not yet reviewed');
+ check(h.scs.systems.some(x=>x.kind==='hangar'),'Ship has no hangar');
+ const scenario={...SCENARIO_RULES,id:'campaign-encounter',label:'Campaign Encounter',terrainType:'clear-space',vorlonStartingChargePolicy:'full'},journal=[];
+ const row=campaignBattleEngine.makeRow({unit:u,hull:h,position:{q:0,r:0,facing:0,speed:0},battleUnitId:u.id});
+ const ship=initialiseBattleShip(row,{operations:true,mapEnvironment:'normal-space',terrainType:'clear-space',scenario,initialDie:sides=>campaignRoll(s,sides),journal});
+ const b={status:'active',phase:'power',turn:1,ships:[ship],scenario,mapEnvironment:'normal-space',mapPreset:'standard',journal};
+ enableOperations(b);
+ return validateCarryover(captureInitialCampaignCondition(b,ship),u);
+}

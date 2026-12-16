@@ -11,11 +11,27 @@ import {refreshContacts} from './campaign-intelligence.mjs';
 const same=(a,b)=>a?.kind==='system'&&b?.kind==='system'&&a.systemId===b.systemId&&a.hexId===b.hexId;
 const fleet=(s,u)=>s.taskForces.find(f=>f.id===u?.taskForceId);
 const available=(s,a,u)=>u?.ownerId===a&&!fleet(s,u)?.retreat&&fleet(s,u)?.location.kind==='system'&&!s.queues.some(q=>q.unitId===u.id&&q.status==='repairing');
-function carrierContext(s,a,u){
- check(available(s,a,u)&&u.kind==='ship'&&u.condition.version===1,'Carrier must have a saved operational complement');
- const p=validateCarryover(u.condition,u),f=fleet(s,u),l=f.location;
+function carrierFacility(s,a,u){
+ check(available(s,a,u)&&u.kind==='ship','Carrier unavailable');
+ const f=fleet(s,u),l=f.location;
  check(s.definition.facilities.some(x=>x.slot===(a===s.ownerId?'alpha':'beta')&&x.systemId===l.systemId&&x.hexId===l.hexId&&(x.supply||x.repairCapacity||x.productionCapacity)),'Transfer requires friendly facility');
  check(!s.taskForces.some(x=>x.ownerId!==a&&same(x.location,l)),'Contested transfer location');
+ return f;
+}
+export function prepareCarrierComplement(s,c,a,rules){
+ check(s.definition.independentFighters===true&&Object.keys(c).every(k=>['type','carrierId'].includes(k)),'Invalid carrier preparation');
+ const u=s.units.find(x=>x.id===c.carrierId);carrierFacility(s,a,u);
+ check(u.condition.initial===true&&typeof rules.prepareCarrier==='function','Carrier already prepared or adapter unavailable');
+ // No mutation until the trusted initialiser and portable condition validate.
+ const draft=copy(s),du=draft.units.find(x=>x.id===u.id),p=validateCarryover(rules.prepareCarrier(draft,du),du);
+ u.condition=p;s.rngState=draft.rngState;s.rolls=draft.rolls;
+ s.journal.push({type:'campaign-logistics',audience:[a],message:'Carrier complement prepared: '+u.id});
+ validateCampaign(s);
+}
+function carrierContext(s,a,u){
+ const f=carrierFacility(s,a,u);
+ check(u.condition.version===1,'Prepare the carrier complement first');
+ const p=validateCarryover(u.condition,u);
  const ship={id:u.id,owner_id:a,q:0,r:0,facing:0,speed:0,private_state:{trial:{...copy(u.purchase),...copy(p.inventory),libraryId:u.catalogId,condition:copy(p.condition),advancedSystems:copy(p.advanced)}}};
  const b={turn:p.sourceTurn+2,ships:[ship],fighterFlights:p.fighterFlights.map(f=>({...copy(f),carrierId:u.id})),shuttles:p.shuttles.map(f=>({...copy(f),carrierId:u.id}))};
  return {p,f,ship,b};

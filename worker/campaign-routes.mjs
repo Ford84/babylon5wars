@@ -52,7 +52,8 @@ export async function campaignRoute({req,env,db,path,user},rules){
   }
   if(match[2]&&req.method==='POST'){
    const b=await readBody(req);if(!exact(b,['commandId','expectedRevision','command'])||!record(b.command))return fail('Invalid setup command');
-   const applied=await applyCampaignCommand(db,{campaignId,actorId:user.id,expectedRevision:b.expectedRevision,commandId:b.commandId,command:b.command},(s,c,a)=>match[2]==='/movement'?reduceMovement(s,c,a,rules):match[2]==='/economy'?reduceEconomy(s,c,a,rules):match[2]==='/logistics'?reduceLogistics(s,c,a,rules):match[2]==='/progression'?reduceProgression(s,c,a,rules):reduceSetup(s,c,a,rules));
+   const commandRules=match[2]==='/logistics'&&b.command.type==='prepare-carrier'?{...rules,prepareCarrier:(await import('./campaign-battle-engine.mjs')).prepareCampaignCarrier}:rules;
+   const applied=await applyCampaignCommand(db,{campaignId,actorId:user.id,expectedRevision:b.expectedRevision,commandId:b.commandId,command:b.command},(s,c,a)=>match[2]==='/movement'?reduceMovement(s,c,a,rules):match[2]==='/economy'?reduceEconomy(s,c,a,rules):match[2]==='/logistics'?reduceLogistics(s,c,a,commandRules):match[2]==='/progression'?reduceProgression(s,c,a,rules):reduceSetup(s,c,a,rules));
    if(match[2]==='/movement'&&b.command.type==='encounter-decision'&&b.command.choice==='fight'){
     // A committed decision remains durable even if the tactical engine
     // cannot launch yet. Explicit /battle retry is idempotent.
