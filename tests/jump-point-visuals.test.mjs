@@ -86,6 +86,8 @@ test('real jump mechanics keep another ship transit open and schedule creator cl
 test('blue completed arrivals form, swirl and finish, while gold departure points stay open',async()=>{
  const {jumpPointColour,ARRIVAL_VORTEX_MS}=await import('../shared/jump-point-visuals.mjs');
  assert.equal(jumpPointColour({vortexRole:'exit'}),'blue');assert.equal(jumpPointColour({}),'gold');
+ assert.equal(jumpPointColour({destinationEnvironment:'normal-space'}),'blue');assert.equal(jumpPointColour({destinationEnvironment:'hyperspace'}),'gold');
+ assert.equal(jumpPointColour({vortexRole:'entry',destinationEnvironment:'normal-space'}),'gold');
  const arrival=new JumpPointVisual({status:'open',vortexRole:'exit',arrivalComplete:true},0),departure=new JumpPointVisual({status:'open'},0);
  assert.equal(arrival.sample(0).scale,.001);assert.ok(arrival.sample(250).ignition>.9);assert.equal(arrival.sample(2200).scale,1);
  arrival.sync({status:'open'},3000);assert.equal(arrival.sample(ARRIVAL_VORTEX_MS).finished,true);assert.equal(arrival.sample(ARRIVAL_VORTEX_MS,true).finished,true);
@@ -105,7 +107,7 @@ test('one deterministic seamless density sheet is shared across gold and blue vo
  assert.ok(Math.max(...values)-Math.min(...values)>.4,'density sheet has visible streak contrast');
  const scene=new THREE.Scene(),animator=createJumpPointAnimator(scene,()=>{},{now:()=>0,schedule:()=>1,cancel:()=>{},reducedMotion:()=>false,loadTexture:()=>texture});
  try{
-  const a=animator.create({id:'gold',status:'open'}),b=animator.create({id:'blue',status:'open',vortexRole:'exit'});
+  const a=animator.create({id:'gold',status:'open',destinationEnvironment:'hyperspace'}),b=animator.create({id:'blue',status:'open',destinationEnvironment:'normal-space'});
   const am=a.children[0].material,bm=b.children[0].material;
   assert.equal(am.uniforms.vortexTex.value,texture);assert.equal(bm.uniforms.vortexTex.value,texture);
   assert.equal(am.uniforms.exitVortex.value,0);assert.equal(bm.uniforms.exitVortex.value,1);
