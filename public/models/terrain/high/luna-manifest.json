@@ -1,0 +1,38 @@
+{
+  "luna_1k.glb": {
+    "bytes": 428556,
+    "sha256": "dcf1d3dc2ad88d9cd4d6e5bbe8895a313c49c10de4f4be954338dfc96c7eee6b",
+    "resolution": 1,
+    "texture": [
+      1024,
+      512
+    ]
+  },
+  "luna_2k.glb": {
+    "bytes": 1179900,
+    "sha256": "29a28cffab83d580c4fcf57c621a6eb9e02816edbb6466e9b6878a6dc23da71b",
+    "resolution": 2,
+    "texture": [
+      2048,
+      1024
+    ]
+  },
+  "luna_4k.glb": {
+    "bytes": 4142804,
+    "sha256": "4afda18c7c8f5500e83336d0f2c2ea451042d079d16f72356a0822424b62b7cd",
+    "resolution": 4,
+    "texture": [
+      4096,
+      2048
+    ]
+  },
+  "luna_8k.glb": {
+    "bytes": 11243012,
+    "sha256": "51ed1d32f70251b8522b87d608c47cb0cd00fe6b0ce219936e75016e21f4961b",
+    "resolution": 8,
+    "texture": [
+      8192,
+      4096
+    ]
+  }
+}

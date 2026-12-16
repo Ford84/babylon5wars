@@ -150,3 +150,36 @@ test('superseded terrain bytes are absent while historical manifests retain thei
  for(const path of ["public/models/terrain/asteroid-field.glb.gz","public/models/terrain/planet-continental.glb.gz","public/models/terrain/planet-frozen.glb.gz","public/models/terrain/high/planet-continental.glb.gz","public/models/terrain/high/planet-frozen.glb.gz"])assert.equal(existsSync(new URL('../'+path,import.meta.url)),false,path);
  for(const row of original.assets)assert.ok(existsSync(new URL('../'+row.path,import.meta.url)),row.path);
 });
+
+test('Luna is moon-only and uses the authoritative painted footprint, including legacy compatibility',()=>{
+ const map=MAP_PRESETS.standard,moon={...newTerrainZone('moon',[],map),modelId:'planet-moon',hexes:[{q:8,r:8}]};
+ const validated=battlefieldSettings('normal-space','standard',[moon]).terrainHazards;
+ assert.deepEqual(validated,[moon]);
+ const [one]=terrainModelPlan(map,validated).planets;
+ assert.equal(one.model.id,'planet-moon');assert.equal(one.radius,9);
+ assert.match(terrainPhysicalObjects(validated)[0].label,/Luna/);
+ const larger={...moon,hexes:[...moon.hexes,{q:9,r:8},{q:9,r:7},{q:8,r:7},{q:7,r:8},{q:7,r:9},{q:8,r:9}]};
+ const [seven]=terrainModelPlan(map,battlefieldSettings('normal-space','standard',[larger]).terrainHazards).planets;
+ assert.ok(seven.radius>one.radius);assert.ok(Math.abs(seven.x-one.x)<1e-8&&Math.abs(seven.z-one.z)<1e-8);
+ assert.throws(()=>battlefieldSettings('normal-space','standard',[{...newTerrainZone('planet',[],map),modelId:'planet-moon'}]),/model/);
+ assert.ok(!Object.hasOwn(PLANET_MODELS,'planet-moon'));
+ assert.deepEqual(terrainModelPlan(map,[]).planets,[]);
+});
+test('all four Luna GLBs exist, match import receipts, retain one lunar mesh and local spin',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../public/models/terrain/high/luna-manifest.json',import.meta.url),'utf8'));
+ const moon=terrainModelPlan(MAP_PRESETS.standard,[{...newTerrainZone('moon',[]),modelId:'planet-moon',hexes:[{q:8,r:8}]}]).planets[0].model;
+ assert.deepEqual(Object.keys(manifest),['luna_1k.glb','luna_2k.glb','luna_4k.glb','luna_8k.glb']);
+ for(const [quality,rank] of [['standard',1],['high',2],['4k',4],['ultra',8]]){
+  const choices=planetModelChoices(moon,quality);
+  assert.deepEqual(choices.map(c=>c.resolution),[8,4,2,1].filter(k=>k<=rank));
+  const choice=choices[0],receipt=manifest['luna_'+rank+'k.glb'],data=readFileSync(new URL('../public'+choice.url,import.meta.url));
+  assert.equal(data.length,receipt.bytes);assert.ok(data.length<25*1024*1024);assert.equal(createHash('sha256').update(data).digest('hex'),receipt.sha256);
+  assert.equal(data.toString('ascii',0,4),'glTF');assert.equal(data.readUInt32LE(8),data.length);
+  const json=JSON.parse(data.subarray(20,20+data.readUInt32LE(12)).toString('utf8'));
+  assert.equal(json.meshes.length,1);assert.equal(json.nodes.length,1);assert.equal(json.materials[0].name,'moon_1');assert.equal(json.images.length,1);
+  assert.equal(json.nodes[0].translation,undefined);
+  assert.deepEqual(json.animations[0].channels.map(c=>c.target),[{node:0,path:'rotation'}]);
+  assert.equal(json.accessors[json.meshes[0].primitives[0].attributes.POSITION].count,2143);
+  assert.deepEqual(receipt.texture,[rank*1024,rank*512]);
+ }
+});

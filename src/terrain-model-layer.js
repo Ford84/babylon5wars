@@ -32,7 +32,8 @@ export const PLANET_ROTATION_PERIOD_SECONDS=Object.freeze({
  'planet-frozen':3600,
  'planet-lava':3600,
  'planet-barren':3600,
- 'planet-smac':3600
+ 'planet-smac':3600,
+ 'planet-moon':3600
 });
 export function centreModel(source,diameter,layers=[],surfaceOnly=false){
  const content=source.clone(true),pivot=new THREE.Group();pivot.add(content);pivot.updateMatrixWorld(true);
@@ -297,7 +298,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
     if(!active())return;
     // Do not request a split Earth texture tier the GPU cannot hold.
     // Existing lower-tier fallbacks still apply; no progressive LOD change.
-    if(choice.renderProfile==='earth'&&choice.resolution*1024>maxTextureSize)continue;
+    if((choice.renderProfile==='earth'||p.model.id==='planet-moon')&&choice.resolution*1024>maxTextureSize)continue;
     try{
      const acquired=[],sources=[],parts=[choice,...(choice.layers??[])];
      const spins=[],resources=[];

@@ -16,6 +16,7 @@ export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
  // For the two replacement planets every quality uses the same source
  // geometry/materials and corresponding captured rendering profile.
  const rank={ultra:8,'4k':4,high:2,standard:1}[selected];
+ if(model.id==='planet-moon')return [8,4,2,1].filter(k=>k<=rank).map(k=>({...model,quality:({8:'ultra',4:'4k',2:'high',1:'standard'})[k],resolution:k,format:'glb',url:'/models/terrain/high/luna_'+k+'k.glb'}));
  if(model.id==='planet-continental'||model.id==='planet-frozen'){
   const earth=model.id==='planet-continental',profile=earth?'earth':'theia',prefix=earth?'earth':'theia_prime_g';
   return (earth?[8,4,2,1]:[4,2,1]).filter(k=>k<=rank).map(k=>{
@@ -28,7 +29,10 @@ export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
 }
 // Moon / Planetoid appearance choices exclude Earth-backed models at every
 // quality tier. Keep the full catalogue for edge planets and legacy saves.
-export const PLANETOID_MODELS=Object.freeze(Object.fromEntries(Object.entries(PLANET_MODELS).filter(([,model])=>!planetModelChoices(model,'ultra').some(asset=>asset.renderProfile==='earth'))));
+export const LUNA_MODEL=Object.freeze({id:'planet-moon',label:'Luna',colour:'#aaa9a7',format:'glb',url:'/models/terrain/high/luna_1k.glb'});
+export const PLANETOID_MODELS=Object.freeze({...Object.fromEntries(Object.entries(PLANET_MODELS).filter(([,model])=>!planetModelChoices(model,'ultra').some(asset=>asset.renderProfile==='earth'))),[LUNA_MODEL.id]:LUNA_MODEL});
+// Continental moons saved before its retirement remain valid, but cannot be selected again.
+export const moonModel=id=>Object.hasOwn(PLANETOID_MODELS,id)?PLANETOID_MODELS[id]:Object.hasOwn(PLANET_MODELS,id)?PLANET_MODELS[id]:undefined;
 export const BLACK_HOLE_MODEL=Object.freeze({id:'stellar-black-hole',label:'Black Hole',colour:'#090909',format:'glb-gzip',url:'/models/terrain/black-hole.glb.gz'});
 export const EDGE_BODY_MODELS=Object.freeze({...PLANET_MODELS,[BLACK_HOLE_MODEL.id]:BLACK_HOLE_MODEL});
 export const isBlackHole=h=>h?.modelId===BLACK_HOLE_MODEL.id;
@@ -118,7 +122,7 @@ export function canonicalPlanetFootprint(map,h){
 }
 export function sameFootprint(a,b){const keys=new Set(a.map(key));return a.length===b.length&&keys.size===a.length&&b.every(p=>keys.has(key(p)));}
 export function terrainPhysicalObjects(hazards=[]){
- return hazards.filter(h=>(h.type==='planet'||h.type==='moon')&&h.hexes?.length).map(h=>({id:'terrain-object:'+h.id,kind:isBlackHole(h)?'black-hole':h.type,label:isBlackHole(h)?'Black Hole':(PLANET_MODELS[h.modelId]?.label??'Planet')+' '+(h.type==='moon'?'Moon':'Planet'),hexes:h.hexes,hazardIds:[h.id,...hazards.filter(x=>x.bodyId===h.id&&['atmosphere','gravity'].includes(x.type)).map(x=>x.id)]}));
+ return hazards.filter(h=>(h.type==='planet'||h.type==='moon')&&h.hexes?.length).map(h=>({id:'terrain-object:'+h.id,kind:isBlackHole(h)?'black-hole':h.type,label:isBlackHole(h)?'Black Hole':((h.type==='moon'?moonModel(h.modelId):PLANET_MODELS[h.modelId])?.label??'Planet')+' '+(h.type==='moon'?'Moon':'Planet'),hexes:h.hexes,hazardIds:[h.id,...hazards.filter(x=>x.bodyId===h.id&&['atmosphere','gravity'].includes(x.type)).map(x=>x.id)]}));
 }
 // Linked gravity keeps its configured strength and coverage, but its target
 // follows the parent's current geometry. Edge planets use general gravity;
@@ -191,10 +195,10 @@ export function terrainModelPlan(map,hazards=[]){
    planets.push({id:h.id,model:BLACK_HOLE_MODEL,...pos(h.source),radius:Math.sqrt(3)*6});
   }else if(h.type==='planet'&&Object.hasOwn(EDGE_BODY_MODELS,h.modelId)&&PLANET_EDGES.includes(h.boardEdge)){
    planets.push({id:h.id,model:EDGE_BODY_MODELS[h.modelId],...(isBlackHole(h)?planetGlobePlacement(map,h):atmosphericPlanetPlacement(map,h,hazards))});
-  }else if(h.type==='moon'&&isPlanetModel(h.modelId)){
+  }else if(h.type==='moon'&&moonModel(h.modelId)){
    const cells=h.hexes.filter(p=>boardContains(map,p)).map(pos);if(!cells.length)continue;
    const x=cells.reduce((n,p)=>n+p.x,0)/cells.length,z=cells.reduce((n,p)=>n+p.z,0)/cells.length,radius=Math.max(9,...cells.map(p=>Math.hypot(p.x-x,p.z-z)+9));
-   planets.push({id:h.id,model:PLANET_MODELS[h.modelId],x,z,radius});
+   planets.push({id:h.id,model:moonModel(h.modelId),x,z,radius});
   }else if(isIndividualAsteroid(h)){
    if(!isAsteroidModel(h.modelId)||!boardContains(map,h.asteroidCentre))continue;
    // Unit bounding radius from the extracted library; use the inscribed
