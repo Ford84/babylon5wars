@@ -148,6 +148,30 @@ try{
  await ready('/models/terrain/high/luna_2k.glb');
  {const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');assert.equal(d.earthFinalRender,'false');assert.equal(JSON.parse(d.terrainPlanetAnimations)[0].modelId,'planet-moon');assert.equal(JSON.parse(d.terrainPlanetAnimations)[0].periodSeconds,3600);assert.ok(requests.includes('/models/terrain/high/luna_2k.glb'));const [bounds]=JSON.parse(d.terrainMoonBounds);const expected=2*(9+12*Math.sqrt(3));assert.ok(Math.abs(bounds.targetDiameter-expected)<1e-5);assert.ok(Math.abs(bounds.actualDiameter-expected)<1e-5,'Actual animated Luna exceeds its seven-hex footprint');assert.ok(bounds.centre.every((v,i)=>Math.abs(v-bounds.targetCentre[i])<1e-5),'Luna is not centred on its footprint');}
  await page.screenshot({path:dir+'/luna-planetoid.png',timeout:120000});
+
+ stage='five Luna placements through actual terrain editor';
+ await page.getByRole('button',{name:'Edit Luna Placements',exact:true}).click();
+ await page.getByLabel('New Terrain Feature').selectOption('moon');
+ await page.getByRole('button',{name:'Add Terrain Feature',exact:true}).click();
+ await page.getByLabel('Planetary Appearance').selectOption('planet-moon');
+ assert.equal(await page.getByLabel('Placement Tool').inputValue(),'place-moon');
+ const lunarCentres=[[3,3],[10,4],[4,14],[13,17],[10,27]];
+ for(const [radius,[q,r]] of lunarCentres.entries()){
+  await page.getByLabel('Brush Radius').selectOption(String(radius));
+  await page.locator('[aria-label="Terrain hex map"] polygon[data-q="'+q+'"][data-r="'+r+'"]').click();
+ }
+ assert.equal(await page.getByLabel('Selected Terrain Zone').locator('option').count(),6);
+ await page.getByRole('button',{name:'Save Terrain Scenario',exact:true}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='5'&&d.terrainAnimatedPlanets==='5'&&JSON.parse(d.terrainMoonBounds||'[]').length===5;},null,{timeout:120000});
+ {const d=await data(),bounds=JSON.parse(d.terrainMoonBounds);assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');
+  for(const [radius,[q,r]] of lunarCentres.entries()){
+   const b=bounds.find(x=>x.id==='terrain-'+(radius+1));assert.ok(b);
+   const expected=2*(9+12*Math.sqrt(3)*radius),centre=[Math.sqrt(3)*12*(q+r/2),0,18*r];
+   assert.ok(Math.abs(b.targetDiameter-expected)<1e-5);assert.ok(Math.abs(b.actualDiameter-expected)<1e-5);
+   assert.ok(b.centre.every((v,i)=>Math.abs(v-centre[i])<1e-5));
+  }
+ }
+ await page.screenshot({path:dir+'/five-luna-planetoids.png',timeout:120000});
  await page.getByRole('button',{name:'Hide Luna',exact:true}).click();
  stage='actual Earth on each battlefield edge';
  await planet.selectOption('planet-continental');

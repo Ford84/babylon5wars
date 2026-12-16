@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {MAP_PRESETS,boardHexes,boardContains,boardHexAt} from '../shared/battle-setup.mjs';
-import {battlefieldType,battlefieldSettings,isGlobalStorm,paintTerrainHexes,hexKey,planetaryEdgeHexes,newTerrainZone} from '../shared/terrain-editor.mjs';
+import {battlefieldType,battlefieldSettings,isGlobalStorm,paintTerrainHexes,hexKey,planetaryEdgeHexes,newTerrainZone,placeMoonInstance} from '../shared/terrain-editor.mjs';
 test('all map types use existing storage and round trip',()=>{for(const type of ['normal-space','hyperspace','nebula','electromagnetic-storm','black-hole','black-hole-close']){const x=battlefieldSettings(type,'standard');assert.equal(battlefieldType({map_environment:x.mapEnvironment,terrain_type:x.terrainType,terrain_hazards:x.terrainHazards}),type);}});
 test('global storms cover each legal cell exactly once including largest rectangular board',()=>{for(const [preset,map] of Object.entries(MAP_PRESETS)){const x=battlefieldSettings('electromagnetic-storm',preset),cells=x.terrainHazards.flatMap(h=>h.hexes);assert.equal(cells.length,map.columns*map.rows);assert.equal(new Set(cells.map(hexKey)).size,cells.length);assert.ok(x.terrainHazards.every(h=>isGlobalStorm(h)&&h.hexes.length<=10000));assert.ok(cells.every(p=>boardContains(map,p)));}});
 test('changing battlefield types preserves local hazards and rejects double storms',()=>{const h={id:'rocks',type:'asteroid',hexes:[{q:3,r:4}]};assert.deepEqual(battlefieldSettings('nebula','standard',[h]).terrainHazards,[h]);assert.throws(()=>battlefieldSettings('electromagnetic-storm','standard',[{...h,type:'electromagnetic-storm'}]),/local storm/);assert.throws(()=>battlefieldSettings('normal-space','standard',[{...h,id:'battlefield-storm:1'}]),/reserved/);});
@@ -160,4 +160,34 @@ test('selected hyperspace terrain uses the existing rules box before placement c
  assert.ok(box>=0&&rules>box);
  assert.ok(rules<source.indexOf('Click a hex to set the singularity centre',box));
  assert.match(source.slice(rules,source.indexOf('Click a hex to set the singularity centre',box)),/terrainFeatureRules\(zone,'hyperspace'\)/);
+});
+
+test('five Luna placements have unique IDs, footprints and independent linked hazards through save and edit',()=>{
+ const map=MAP_PRESETS.standard,first={...newTerrainZone('moon',[],map),modelId:'planet-moon'};
+ const centres=[{q:3,r:3},{q:10,r:4},{q:4,r:14},{q:13,r:17},{q:10,r:27}];
+ let state={zones:[first],selectedId:first.id};
+ for(const [radius,centre] of centres.entries())state=placeMoonInstance(map,state.zones,state.selectedId,centre,radius);
+ const moons=state.zones;
+ assert.equal(moons.length,5);assert.equal(new Set(moons.map(h=>h.id)).size,5);
+ assert.deepEqual(moons.map(h=>h.hexes.length),[1,7,19,37,61]);
+ assert.ok(moons.every(h=>h.modelId==='planet-moon'));
+ const gravity={id:'moon-gravity',type:'gravity',bodyId:moons[0].id,strength:1,hexes:[centres[0]]};
+ const saved=battlefieldSettings('normal-space','standard',[...moons,gravity]).terrainHazards;
+ const reopened=JSON.parse(JSON.stringify(saved));
+ assert.deepEqual(reopened,[...moons,gravity]);
+ const plan=terrainModelPlan(map,reopened).planets;
+ assert.equal(plan.length,5);
+ for(const [i,body] of plan.entries()){
+  assert.equal(body.id,moons[i].id);
+  assert.ok(Math.abs(body.radius-(9+12*Math.sqrt(3)*i))<1e-8);
+ }
+ const edited=reopened.map(h=>h.id===moons[2].id?{...h,hexes:paintTerrainHexes(map,[],centres[2],1)}:h);
+ assert.deepEqual(edited.filter(h=>h.id!==moons[2].id),reopened.filter(h=>h.id!==moons[2].id));
+ const afterRemove=edited.filter(h=>h.id!==moons[1].id&&h.bodyId!==moons[1].id);
+ assert.equal(terrainModelPlan(map,battlefieldSettings('normal-space','standard',afterRemove).terrainHazards).planets.length,4);
+ // Even adjacent or overlapping placements remain independent in placement mode.
+ const overlap=placeMoonInstance(map,reopened,moons[0].id,centres[0],0);
+ assert.equal(overlap.zones.filter(h=>h.type==='moon').length,6);
+ assert.deepEqual(overlap.zones.slice(0,reopened.length),reopened);
+ assert.notEqual(overlap.selectedId,moons[0].id);
 });

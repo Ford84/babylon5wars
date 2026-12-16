@@ -60,6 +60,19 @@ export function newTerrainZone(type,zones,map=MAP_PRESETS.standard){
  return {id:'terrain-'+n,type,hexes:[],...(type==='planet'?{modelId:DEFAULT_PLANET_MODEL,boardEdge:'bottom',curvature:0,hexes:planetaryEdgeHexes(map,'bottom',0)}:type==='moon'?{modelId:'planet-barren'}:type==='debris'?{strength:1}:type==='atmosphere'?{thickness:1}:type==='gravity'?{strength:1,edge:0}:type==='meteor-swarm'?{classModifier:0}:{})};
 }
 
+ // A placement is a new physical body, not another patch of the selected body.
+ // Reuse an empty draft on its first click; subsequent clicks get fresh IDs.
+ // Appearance may be shared, but linked gravity/atmosphere and hexes are not.
+export function placeMoonInstance(map,zones,selectedId,centre,radius=0){
+ const selected=zones.find(h=>h.id===selectedId&&h.type==='moon');
+ if(!selected)throw RangeError('Select a Moon / Planetoid first');
+ const hexes=paintTerrainHexes(map,[],centre,radius);
+ if(!selected.hexes.length)return {zones:zones.map(h=>h.id===selectedId?{...h,hexes}:h),selectedId};
+ if(zones.length>=126)throw RangeError('Maximum number of local terrain features reached');
+ const moon={...newTerrainZone('moon',zones,map),modelId:selected.modelId,hexes};
+ return {zones:[...zones,moon],selectedId:moon.id};
+}
+
 // Presentation only: describe the rules currently executed by terrain-
 // physical, terrain-hazards, terrain-surface, terrain-hazard-events and
 // dark-matter-battle. Do not imply unsupported tabletop mechanics are active.

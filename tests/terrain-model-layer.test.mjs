@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {createTerrainModelLayer,centreModel,createPlanetAnimation,asteroidFieldDensity,asteroidFieldInstances,individualAsteroidInstances} from '../src/terrain-model-layer.js';
 import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_RENDER_LAYER,THEIA_RENDER_PROFILE,THEIA_RENDER_LAYER,correctEarthAtmosphere} from '../src/earth-render-profile.js';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
-import {newTerrainZone} from '../shared/terrain-editor.mjs';
+import {newTerrainZone,placeMoonInstance,paintTerrainHexes} from '../shared/terrain-editor.mjs';
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 function source(){
  const root=new THREE.Group(),globe=new THREE.Mesh(new THREE.SphereGeometry(1,8,4),new THREE.MeshBasicMaterial());
@@ -905,4 +905,37 @@ test('close proximity disc meets bottom edge at large display scale without a so
   assert.ok(Math.abs(Math.hypot(p.x-mid.x,p.z-mid.z)-p.discRadius-Math.sqrt(3)*6)<1e-6);
   assert.ok(!terrainDisplayObjects([h]).some(o=>o.kind==='black-hole'));
  }
+});
+
+test('five Luna instances share one cached model but preserve distinct world bounds on resize, removal and quality change',async()=>{
+ const map=MAP_PRESETS.standard,original=source(),first={...newTerrainZone('moon',[],map),modelId:'planet-moon'};
+ let state={zones:[first],selectedId:first.id};
+ const centres=[{q:3,r:3},{q:10,r:4},{q:4,r:14},{q:13,r:17},{q:10,r:27}];
+ for(const [radius,centre] of centres.entries())state=placeMoonInstance(map,state.zones,state.selectedId,centre,radius);
+ const f=fixture(()=>({ready:Promise.resolve(original),release(){}}));
+ async function verify(zones,quality){
+  f.layer.update(zones,quality);await settle();
+  const plan=terrainModelPlan(map,zones).planets;
+  const bounds=JSON.parse(f.host.dataset.terrainMoonBounds),assets=JSON.parse(f.host.dataset.terrainPlanetAssets);
+  assert.equal(f.host.dataset.terrainModelsUnavailable,'0');
+  assert.equal(Number(f.host.dataset.terrainPlanetCount),plan.length);
+  assert.equal(bounds.length,plan.length);assert.equal(assets.length,plan.length);
+  assert.equal(Number(f.host.dataset.terrainAnimatedPlanets),plan.length);
+  for(const body of plan){
+   const b=bounds.find(x=>x.id===body.id);assert.ok(b,body.id);
+   assert.ok(Math.abs(b.actualDiameter-2*body.radius)<1e-5,body.id);
+   assert.ok(b.centre.every((v,i)=>Math.abs(v-[body.x,0,body.z][i])<1e-5),body.id);
+  }
+  const meshes=[];f.scene.traverse(o=>{if(o.isMesh&&o.name==='planet')meshes.push(o);});
+  assert.equal(meshes.length,plan.length);assert.equal(new Set(meshes.map(m=>m.uuid)).size,plan.length);
+  assert.ok(meshes.every(m=>m.geometry===original.getObjectByName('planet').geometry));
+  assert.ok(assets.every(a=>a.url.endsWith(quality==='high'?'luna_2k.glb':'luna_1k.glb')));
+ }
+ try{
+  await verify(state.zones,'high');f.step(900000);
+  const edited=state.zones.map((h,i)=>i===2?{...h,hexes:paintTerrainHexes(map,[],centres[2],1)}:h);
+  await verify(edited,'standard');
+  await verify(edited.filter((_,i)=>i!==1),'standard');
+  assert.equal(original.getObjectByName('planet').scale.x,1);
+ }finally{f.layer.dispose();}
 });
