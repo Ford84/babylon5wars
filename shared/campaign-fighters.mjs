@@ -23,7 +23,11 @@ export function validateIndependentFighterRoster(s,actor,ps){
  const entries=ps.map(p=>{campaignFighterPurchase(s,actor,p);return {record:fighterFlightData(p.catalogId),count:1};});
  // Count purchased carrier variants together with independent purchases; do not
  // turn a carrier purchase into a second source of rare deployment allowance.
- for(const u of s.units.filter(u=>u.ownerId===actor&&u.kind==='ship'))for(const [id,count] of Object.entries(u.purchase?.fighterFlights??{}))if(count>0)entries.push({record:fighterFlightData(id),count});
+ for(const u of s.units.filter(u=>u.ownerId===actor&&u.kind==='ship')){
+  if(u.condition?.version===1){
+   for(const f of u.condition.fighterFlights??[]){const d=fighterFlightData(f.flightType),n=f.fighters.filter(x=>!x.destroyed&&!x.lost).length;if(n)entries.push({record:d,count:Math.ceil(n/d.fighterCount)});}
+  }else for(const [id,count] of Object.entries(u.purchase?.fighterFlights??{}))if(count>0)entries.push({record:fighterFlightData(id),count});
+ }
  validateVariantCounts(entries,id=>fighterFlightData(id).name);
 }
 export function newCampaignFighter(s,actor,p,id,taskForceId){
