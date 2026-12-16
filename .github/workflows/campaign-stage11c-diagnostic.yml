@@ -1,0 +1,20 @@
+name: Campaign Stage 11C focused diagnostic
+on:
+  push:
+    branches:
+      - diagnostics/campaign-stage11c
+permissions:
+  contents: read
+jobs:
+  playthrough:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual interactive campaign playthrough
+        run: node --test tests/campaign-stage11-playthrough.test.mjs
