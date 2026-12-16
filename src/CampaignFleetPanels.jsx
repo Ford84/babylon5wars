@@ -83,12 +83,16 @@ export function FleetPanel({view,catalog}){
 }
 export function ServicesPanel({view,user,catalog,send,busy,enabled}){
  const slot=ownSlot(view,user.id),side=view.definition.sides.find(x=>x.slot===slot),facilities=view.definition.facilities.filter(f=>f.slot===slot);
+ const [transferCarrier,setTransferCarrier]=useState(''),[transferFlight,setTransferFlight]=useState(''),[transportUnit,setTransportUnit]=useState('');
  const [purchase,setPurchase]=useState(null),[yard,setYard]=useState(''),[cp,setCp]=useState('0'),[unitId,setUnitId]=useState(''),[mode,setMode]=useState('self'),[systemId,setSystemId]=useState(''),[section,setSection]=useState(''),[provider,setProvider]=useState(''),[repairCp,setRepairCp]=useState('0'),[convoyFleet,setConvoyFleet]=useState(''),[convoyRoute,setConvoyRoute]=useState(''),[towFleet,setTowFleet]=useState(''),[dockBase,setDockBase]=useState('');
  const u=byId(view.units,unitId),f=u&&byId(view.taskForces,u.taskForceId),h=u&&byId(catalog,u.catalogId);
  const serviceHulls=view.definition.logistics?.serviceHulls??[];
  const providers=[...facilities.filter(y=>y.repairCapacity>0&&same(f?.location,y)).map(y=>({id:'facility:'+y.id,label:y.id})),...view.units.filter(v=>v.id!==unitId&&serviceHulls.some(x=>x.catalogId===v.catalogId&&x.repairCapacity>0)&&same(f?.location,byId(view.taskForces,v.taskForceId)?.location)).map(v=>({id:'unit:'+v.id,label:nameFor(catalog,v.catalogId)+' · '+v.id}))];
  const disabled=busy||!enabled,number=x=>x!==''&&Number.isSafeInteger(Number(x))&&Number(x)>=0;
  const eligibleSystems=(h?.systems??[]).filter(s=>s.kind!=='structure'&&(u.condition.condition?.damage?.tracks?.[s.id]?.marked??0)<s.boxes&&((u.condition.condition?.damage?.tracks?.[s.id]?.marked??0)>0||u.condition.condition?.repairCriticals?.some(c=>c.systemId===s.id&&c.completedTurn===undefined)));
+ const carrier=view.units.find(u=>u.id===transferCarrier&&u.kind==='ship'&&u.condition.version===1),carrierFleet=carrier&&byId(view.taskForces,carrier.taskForceId);
+ const localFlights=view.units.filter(u=>u.kind==='fighter'&&same(byId(view.taskForces,u.taskForceId)?.location,carrierFleet?.location));
+ const carriedFlights=carrier?.condition.fighterFlights?.filter(f=>independentFighterCatalog().some(d=>d.id===f.flightType)&&f.fighters.length&&f.fighters.every(x=>!x.destroyed&&!x.lost&&!x.droppedOut&&!x.repairing))??[];
  const losses=[...(view.logistics?.losses??[]),...(view.logistics?.discoveredDerelicts??[]).map(x=>({...x,recoveryStatus:'unclaimed'}))];
  return <section className="panel"><h2>Logistics And Production</h2>
  <p>{view.resources[0]?.ep??0} EP · {view.resources[0]?.cp??0} CP</p>
@@ -117,6 +121,14 @@ export function ServicesPanel({view,user,catalog,send,busy,enabled}){
  {view.definition.endurance&&<><p>Endurance Loss Policy: {titleCase(u.enduranceLossPolicy??'abandon')}</p><button className="secondary" disabled={disabled} onClick={()=>send('logistics',{type:'derelict-policy',unitId,choice:'abandon'})}>Abandon If Exhausted</button><button className="secondary" disabled={disabled} onClick={()=>send('logistics',{type:'derelict-policy',unitId,choice:'self-destruct'})}>Self-Destruct If Exhausted</button></>}
  </>}
  <p className="hint">Remain Stationary At A Friendly Supply Point For One Full Pulse. Resupply Is Automatic; Finite Ammunition Is Not Restored.</p></details>}
+ {view.definition.logistics&&view.definition.independentFighters&&<details><summary>Fighter Transport</summary>
+ <p className="hint">Embark Or Disembark At A Friendly Facility. Saved Carrier Complement And Hangar Capacity Are Validated By The Server. Transfers Do Not Repair Or Replace Fighters.</p>
+ <Select label="Carrier" value={transferCarrier} onChange={v=>{setTransferCarrier(v);setTransferFlight('');setTransportUnit('');}} disabled={disabled} items={view.units.filter(u=>u.kind==='ship'&&u.condition.version===1).map(u=>({id:u.id,label:nameFor(catalog,u.catalogId)+' · '+u.id}))}/>
+ <Select label="Local Independent Flight" value={transportUnit} onChange={setTransportUnit} disabled={disabled} items={localFlights.map(u=>({id:u.id,label:nameFor(catalog,u.catalogId)+' · '+u.id}))}/>
+ <button disabled={disabled||!carrier||!transportUnit} onClick={()=>send('logistics',{type:'embark-fighters',carrierId:transferCarrier,unitId:transportUnit})}>Embark Flight</button>
+ <Select label="Carried Flight" value={transferFlight} onChange={setTransferFlight} disabled={disabled} items={carriedFlights.map(f=>({id:f.id,label:nameFor(catalog,f.flightType)+' · '+f.fighters.length+' Fighters'}))}/>
+ <button disabled={disabled||!carrier||!transferFlight} onClick={()=>send('logistics',{type:'disembark-fighters',carrierId:transferCarrier,flightId:transferFlight,transferId:newId()})}>Disembark Flight</button>
+ </details>}
  <h3>Repair And Construction Queues</h3>
  {view.queues.map(q=><div className="campaign-order" key={q.id}><p>{titleCase(q.kind)} · {q.catalogId?nameFor(catalog,q.catalogId):q.unitId} · {titleCase(q.status)} · {q.progress}/{q.duration} Pulses</p><p>{q.paidEP??0} EP / {q.paidCP??0} CP Paid · {q.cost??0} Total</p>{['repairing','building'].includes(q.status)&&<button disabled={disabled} className="secondary" onClick={()=>{if(window.confirm('Cancel this job? Spent points are not refunded.'))send(q.kind==='repair'?'logistics':'economy',{type:q.kind==='repair'?'cancel-repair':'cancel-build',queueId:q.id});}}>Cancel Job</button>}{q.kind==='construction'&&q.status==='ready'&&<button disabled={disabled} onClick={()=>send('economy',{type:'deploy-reinforcement',queueId:q.id})}>Deploy Reinforcement</button>}</div>)}
  {view.definition.logistics&&<details><summary>Derelict Recovery</summary>
