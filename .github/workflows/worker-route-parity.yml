@@ -21,11 +21,18 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - name: Compare original and modular Worker
+      - name: Compare base and candidate Worker
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '8a393f4a5bac6d3ede6b3bc3217a7d8d87e021ab' }}
         run: |
-          git show 6a9b9ca46fdd968a0d1f11d7bde03e555b9834c3:worker/index.mjs > worker/.stage36-legacy.mjs
-          trap 'rm -f worker/.stage36-legacy.mjs' EXIT
-          B5W_COMPARE_LEGACY=1 node --test tests/worker-route-parity.test.mjs
+          # Compare the complete pre-PR implementation, not a historical
+          # monolith importing today's incompatible helpers.
+          BASE_DIR="$RUNNER_TEMP/b5w-parity-base"
+          git worktree add --detach "$BASE_DIR" "$BASE_SHA"
+          trap 'git worktree remove --force "$BASE_DIR"' EXIT
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$BASE_DIR/node_modules"
+          echo "Worker parity baseline: $BASE_SHA"
+          B5W_PARITY_BASE_WORKER="$BASE_DIR/worker/index.mjs" node --test tests/worker-route-parity.test.mjs
       - run: node --test tests/worker-smoke.test.mjs tests/automated-api.test.mjs tests/worker-ship-data-version.test.mjs
         if: ${{ !inputs.consolidated }}
       - run: node scripts/stage3-worker-performance.mjs

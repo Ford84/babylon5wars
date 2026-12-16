@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import * as THREE from 'three';
 import {createTacticalSky} from '../../src/hyperspace-background.js';
 // Actual pixel readback: the background is animated, opaque, and cannot tint foreground geometry.
+import {HYPERSPACE_VISUAL_DEFAULTS} from '../../shared/hyperspace-visual-settings.mjs';
 window.checkHyperspaceBackground=(kind='hyperspace')=>{
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:false});
  const target=new THREE.WebGLRenderTarget(64,64),scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,20);
@@ -18,17 +19,28 @@ window.checkHyperspaceBackground=(kind='hyperspace')=>{
   sky.refresh(renderer,camera);const next=read();
   const corners=[0,63,63*64,64*64-1].map(i=>Array.from(first.slice(i*4,i*4+4)));
   let changed=0;for(let i=0;i<first.length;i+=4)if(first[i]!==next[i]||first[i+1]!==next[i+1]||first[i+2]!==next[i+2])changed++;
+  let calibrationChanged=0,calibratedForeground=null,paused=false;
+  if(kind==='hyperspace'){
+   sky.setSettings({...HYPERSPACE_VISUAL_DEFAULTS,intensity:.3,scale:9,speed:0});
+   const beforeTime=sky.time;sky.advance(.25);paused=sky.time===beforeTime;
+   sky.refresh(renderer,camera);const calibrated=read();calibratedForeground=centre(calibrated);
+   for(let i=0;i<next.length;i+=4)if(next[i]!==calibrated[i]||next[i+1]!==calibrated[i+1]||next[i+2]!==calibrated[i+2])calibrationChanged++;
+   sky.setSettings(HYPERSPACE_VISUAL_DEFAULTS);
+  }
   camera.position.set(3,0,0);camera.lookAt(0,0,0);camera.updateMatrixWorld();sky.refresh(renderer,camera);scene.remove(foreground);const rotated=read();
-  let orbitChanged=0,brightPixels=0,bluePixels=0,opaquePixels=0;
+  let orbitChanged=0,brightPixels=0,bluePixels=0,opaquePixels=0,crimsonPixels=0,nearBlackPixels=0,minRed=255,maxRed=0;
   for(let y=0;y<64;y++)for(let x=0;x<64;x++){
    if(x>=20&&x<44&&y>=20&&y<44)continue;
    const i=(y*64+x)*4;
    if(first[i]!==rotated[i]||first[i+1]!==rotated[i+1]||first[i+2]!==rotated[i+2])orbitChanged++;
    if(Math.max(first[i],first[i+1],first[i+2])>50)brightPixels++;
    if(first[i+2]>first[i])bluePixels++;
+   if(first[i]>first[i+1]&&first[i]>first[i+2])crimsonPixels++;
+   if(Math.max(first[i],first[i+1],first[i+2])<16)nearBlackPixels++;
+   minRed=Math.min(minRed,first[i]);maxRed=Math.max(maxRed,first[i]);
    if(first[i+3]===255)opaquePixels++;
   }
-  return {baseline,foreground:centre(first),corners,changed,orbitChanged,brightPixels,bluePixels,opaquePixels,time:sky.time,animated:sky.animated,error:renderer.getContext().getError()};
+  return {calibrationChanged,calibratedForeground,paused,baseline,foreground:centre(first),corners,changed,orbitChanged,brightPixels,bluePixels,opaquePixels,crimsonPixels,nearBlackPixels,redSpan:maxRed-minRed,time:sky.time,animated:sky.animated,error:renderer.getContext().getError()};
  }finally{sky.dispose();geometry.dispose();material.dispose();target.dispose();renderer.dispose();}
 };
 

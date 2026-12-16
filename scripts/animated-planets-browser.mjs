@@ -21,8 +21,14 @@ try{
  assert.equal(hyper.error,0,'hyperspace shader WebGL error');
  assert.deepEqual(hyper.foreground,hyper.baseline,'hyperspace must not tint foreground geometry');
  assert.ok(hyper.corners.every(([r,g,b,a])=>a===255&&r>g&&r>b),'opaque crimson background across viewport');
+ assert.ok(hyper.crimsonPixels/hyper.opaquePixels>.99,'default hyperspace remains crimson across the sky');
+ assert.ok(hyper.nearBlackPixels/hyper.opaquePixels<.02,'deep maroon recesses replace near-black gaps');
+ assert.ok(hyper.redSpan>40,'default hyperspace retains visible variation between recesses and bright sheets');
  assert.ok(hyper.changed>100,'hyperspace pixels change with time');
  assert.ok(hyper.orbitChanged>100,'hyperspace responds to camera orbit');
+ assert.ok(hyper.calibrationChanged>100,'calibration changes the background pixels');
+ assert.deepEqual(hyper.calibratedForeground,hyper.baseline,'calibration preserves foreground colour');
+ assert.equal(hyper.paused,true,'zero animation speed pauses the shader clock');
  await writeFile(dir+'/hyperspace-background-readback.json',JSON.stringify(hyper,null,2));
  const skyReadbacks={hyperspace:hyper};
  for(const kind of ['normal-space','nebula','electromagnetic-storm','black-hole','black-hole-close']){

@@ -10,11 +10,19 @@ try{
  await page.waitForFunction(()=>window.sample?.jumpVortices[0]?.textureLoaded&&window.sample.jumpVortices[0].scale===1);
  await page.getByRole('button',{name:'Find Gold Vortex',exact:true}).click();
  await page.locator('#activate').click();await page.waitForFunction(()=>window.sample?.jumpVortices[0]?.status==='open');
- const original=await page.evaluate(()=>window.sample.jumpVortices[0]);assert.equal(original.triangles,6144);assert.deepEqual(textureRequests,[200]);
+ const original=await page.evaluate(()=>window.sample.jumpVortices[0]);assert.equal(original.triangles,6144);assert.equal(original.textureKind,'continuous-spiral');assert.deepEqual(textureRequests,[],'3D uses a generated shared sheet, not the legacy JPG');
+ const material=await page.evaluate(()=>window.checkJumpSpiralMaterial());
+ assert.equal(material.error,0);assert.ok(material.gold[0]>material.gold[1]&&material.gold[1]>material.gold[2],'gold palette');
+ assert.ok(material.blue[2]>material.blue[1]&&material.blue[1]>material.blue[0],'blue palette');
+ assert.ok(material.throat[2]<material.blue[2]*.12,'throat fades into darkness');
+ assert.ok(material.lip[2]<material.blue[2]*.12,'mouth fades into space');
+ assert.ok(material.motion>100,'spiral visibly rotates');
+ assert.ok(material.loopMeanDifference<1,'entire sheet returns after one rotation');
  const before=await page.locator('.map3d-viewport canvas').screenshot();
  await page.locator('#refresh').click();await page.waitForFunction(t=>window.sample.jumpVortices[0].time>t+1,original.time);
  const after=await page.locator('.map3d-viewport canvas').screenshot();assert.notDeepEqual(before,after,'the rendered shader must visibly animate');
  assert.equal((await page.evaluate(()=>window.sample.jumpVortices[0])).materialId,original.materialId,'polling retains the vortex');
+ assert.equal((await page.evaluate(()=>window.sample.jumpVortices[0])).textureId,original.textureId,'polling retains the shared sheet');
  await page.screenshot({path:dir+'/open.png'});
  await page.locator('#close').click();await page.waitForFunction(()=>window.sample?.jumpVortices[0]?.status==='closing');await page.waitForFunction(()=>window.sample?.jumpVortices.length===0);
  await page.locator('#reopen').click();await page.waitForFunction(()=>window.sample?.jumpVortices[0]?.status==='open');assert.equal((await page.evaluate(()=>window.sample.jumpVortices[0])).scale,1);
@@ -46,5 +54,5 @@ try{
  await page.locator('#switch-map').click();await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.jumpPlacementHexCount==='61');assert.equal(await direction.inputValue(),'reverse');assert.equal(await hex.inputValue(),'11,15');
  await page.getByRole('button',{name:'Open Jump Point',exact:true}).click();assert.deepEqual(JSON.parse(await page.locator('#sent').textContent()),{type:'jump',open:true,q:11,r:15,facing:4,reverse:true});
  await page.locator('#switch-map').click();await page.locator('#lock').click();assert.equal(await page.locator('[data-jump-q]').count(),0);
- assert.deepEqual(errors,[]);await writeFile(dir+'/results.json',JSON.stringify({status:'passed',triangles:original.triangles,textureRequests,errors},null,2));
+ assert.deepEqual(errors,[]);await writeFile(dir+'/results.json',JSON.stringify({status:'passed',triangles:original.triangles,textureRequests,material,errors},null,2));
 }finally{await browser.close();}
