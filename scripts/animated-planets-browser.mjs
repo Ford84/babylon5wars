@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {PLANET_MODELS,planetModelChoices} from '../shared/terrain-models.mjs';
+import {PLANET_MODELS,PLANETOID_MODELS,planetModelChoices} from '../shared/terrain-models.mjs';
 const dir='browser-screens/animated-planets';await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[],url='http://127.0.0.1:5173/tests/fixtures/animated-planets.html';
@@ -173,6 +173,36 @@ try{
  }
  await page.screenshot({path:dir+'/five-luna-planetoids.png',timeout:120000});
  await page.getByRole('button',{name:'Hide Luna',exact:true}).click();
+
+ stage='mixed repeated placements for every selectable planetoid';
+ await quality.selectOption('standard');
+ await page.getByRole('button',{name:'Edit Luna Placements',exact:true}).click();
+ await page.getByLabel('New Terrain Feature').selectOption('moon');
+ await page.getByRole('button',{name:'Add Terrain Feature',exact:true}).click();
+ const moonModels=Object.values(PLANETOID_MODELS);
+ for(const [i,model] of moonModels.entries()){
+  await page.getByLabel('Planetary Appearance').selectOption(model.id);
+  for(const radius of [0,1]){
+   const q=3+6*(i%3),r=4+12*Math.floor(i/3)+5*radius;
+   await page.getByLabel('Brush Radius').selectOption(String(radius));
+   await page.locator('[aria-label="Terrain hex map"] polygon[data-q="'+q+'"][data-r="'+r+'"]').click();
+  }
+ }
+ assert.equal(await page.getByLabel('Selected Terrain Zone').locator('option').count(),13);
+ await page.getByRole('button',{name:'Save Terrain Scenario',exact:true}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='12'&&d.terrainAnimatedPlanets==='12';},null,{timeout:120000});
+ {const d=await data(),assets=JSON.parse(d.terrainPlanetAssets),animations=JSON.parse(d.terrainPlanetAnimations);
+  assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');assert.equal(d.theiaFinalRender,'true');assert.equal(d.earthFinalRender,'false');
+  assert.equal(new Set(assets.map(a=>a.id)).size,12);
+  for(const [i,model] of moonModels.entries())for(const j of [0,1]){
+   const instance='terrain-'+(i*2+j+1);
+   assert.equal(assets.find(a=>a.id===instance)?.url,planetModelChoices(model,'standard')[0].url,instance);
+   assert.equal(animations.find(a=>a.id===instance)?.modelId,model.id,instance);
+  }
+ }
+ await page.screenshot({path:dir+'/all-mixed-planetoids.png',timeout:120000});
+ await page.getByRole('button',{name:'Hide Luna',exact:true}).click();
+ await quality.selectOption('high');
  stage='actual Earth on each battlefield edge';
  await planet.selectOption('planet-continental');
  const edgeSelect=page.getByRole('combobox',{name:'Planet Edge'}),initialEdge=await edgeSelect.inputValue();

@@ -191,3 +191,35 @@ test('five Luna placements have unique IDs, footprints and independent linked ha
  assert.deepEqual(overlap.zones.slice(0,reopened.length),reopened);
  assert.notEqual(overlap.selectedId,moons[0].id);
 });
+
+test('all selectable planetoid appearances support repeated and mixed placement without changing earlier bodies',()=>{
+ const map=MAP_PRESETS.standard,centres=[{q:3,r:3},{q:10,r:4},{q:4,r:14},{q:13,r:17},{q:10,r:27}];
+ for(const modelId of Object.keys(PLANETOID_MODELS)){
+  const draft={...newTerrainZone('moon',[],map),modelId};
+  let state={zones:[draft],selectedId:draft.id};
+  for(const [radius,centre] of centres.entries())state=placeMoonInstance(map,state.zones,state.selectedId,centre,radius);
+  const saved=battlefieldSettings('normal-space','standard',JSON.parse(JSON.stringify(state.zones))).terrainHazards;
+  assert.equal(new Set(saved.map(h=>h.id)).size,5,modelId);
+  assert.deepEqual(saved.map(h=>h.hexes.length),[1,7,19,37,61]);
+  assert.ok(saved.every(h=>h.modelId===modelId));
+  const plan=terrainModelPlan(map,saved).planets;
+  assert.equal(plan.length,5);
+  for(const [i,body] of plan.entries()){
+   assert.ok(Math.abs(body.radius-(9+12*Math.sqrt(3)*i))<1e-8,modelId);
+   assert.equal(solidTerrainAt({terrainHazards:saved},centres[i])?.id,modelId==='planet-gas-giant'?undefined:saved[i].id,modelId);
+  }
+ }
+ const draft=newTerrainZone('moon',[],map);
+ let state={zones:[draft],selectedId:draft.id};
+ const models=Object.keys(PLANETOID_MODELS);
+ for(const [i,modelId] of models.entries()){
+  const previous=structuredClone(state.zones.filter(h=>h.hexes.length));
+  state=placeMoonInstance(map,state.zones,state.selectedId,{q:2+i*2,r:6},0,modelId);
+  assert.deepEqual(state.zones.slice(0,previous.length),previous);
+ }
+ assert.deepEqual(state.zones.map(h=>h.modelId),models);
+ const legacy={...draft,modelId:'planet-continental',hexes:[centres[0]]};
+ assert.throws(()=>placeMoonInstance(map,[legacy],legacy.id,centres[1]),/selectable/);
+ const replacement=placeMoonInstance(map,[legacy],legacy.id,centres[1],0,'planet-moon');
+ assert.deepEqual(replacement.zones[0],legacy);assert.equal(replacement.zones[1].modelId,'planet-moon');
+});

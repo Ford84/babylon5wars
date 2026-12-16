@@ -1,7 +1,7 @@
 import {isGeneratedBlackHoleId,makeBlackHoleField,validateBlackHoleField,blackHoleField,blackHoleMapForField,isBlackHoleMap} from './black-hole-battlefield.mjs';
 import {MAP_PRESETS,boardHexes,boardContains,boardHexAt} from './battle-setup.mjs';
 import {validateTerrainHazards} from './terrain-hazards.mjs';
-import {canonicalPlanetFootprint,isBlackHole,BLACK_HOLE_MODEL,sameFootprint,DEFAULT_PLANET_MODEL,planetaryEdgeHexes,TERRAIN_DISPLAY_COLOURS,hasContinentalDistance,isPlanetAtmosphere,withPlanetAtmospheres,continentalAtmosphere} from './terrain-models.mjs';
+import {canonicalPlanetFootprint,isBlackHole,BLACK_HOLE_MODEL,sameFootprint,DEFAULT_PLANET_MODEL,planetaryEdgeHexes,TERRAIN_DISPLAY_COLOURS,hasContinentalDistance,isPlanetAtmosphere,withPlanetAtmospheres,continentalAtmosphere,PLANETOID_MODELS} from './terrain-models.mjs';
 export {planetaryEdgeHexes};
 export const BATTLEFIELD_TYPES=Object.freeze({'normal-space':'Normal Space',hyperspace:'Hyperspace',nebula:'Nebula','electromagnetic-storm':'Electromagnetic Storm','black-hole':'Black Hole','black-hole-close':'Black Hole – Close Proximity'});
 export const TERRAIN_LABELS=Object.freeze({debris:'Debris Field',planet:'Planet',moon:'Moon / Planetoid',atmosphere:'Atmosphere',gravity:'Gravity Well',asteroid:'Asteroid Field',dust:'Dust Cloud',nebula:'Nebula (Local Visual Zone)','meteor-swarm':'Meteor Swarm','electromagnetic-storm':'Electromagnetic Storm (Local Zone)','dark-matter-cloud':'Dark Matter Cloud'});
@@ -63,13 +63,15 @@ export function newTerrainZone(type,zones,map=MAP_PRESETS.standard){
  // A placement is a new physical body, not another patch of the selected body.
  // Reuse an empty draft on its first click; subsequent clicks get fresh IDs.
  // Appearance may be shared, but linked gravity/atmosphere and hexes are not.
-export function placeMoonInstance(map,zones,selectedId,centre,radius=0){
+export function placeMoonInstance(map,zones,selectedId,centre,radius=0,appearance){
  const selected=zones.find(h=>h.id===selectedId&&h.type==='moon');
  if(!selected)throw RangeError('Select a Moon / Planetoid first');
+ const modelId=appearance??selected.modelId;
+ if(!Object.hasOwn(PLANETOID_MODELS,modelId))throw RangeError('Choose a selectable Moon / Planetoid appearance');
  const hexes=paintTerrainHexes(map,[],centre,radius);
- if(!selected.hexes.length)return {zones:zones.map(h=>h.id===selectedId?{...h,hexes}:h),selectedId};
+ if(!selected.hexes.length)return {zones:zones.map(h=>h.id===selectedId?{...h,modelId,hexes}:h),selectedId};
  if(zones.length>=126)throw RangeError('Maximum number of local terrain features reached');
- const moon={...newTerrainZone('moon',zones,map),modelId:selected.modelId,hexes};
+ const moon={...newTerrainZone('moon',zones,map),modelId,hexes};
  return {zones:[...zones,moon],selectedId:moon.id};
 }
 

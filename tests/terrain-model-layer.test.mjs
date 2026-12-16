@@ -304,7 +304,7 @@ test('dust terrain schedules animation without GLB loads, retains planet diagnos
 
 import {darkMatterModelPlan} from '../shared/terrain-dust.mjs';
 import {createDarkMatterCloudObject} from '../src/dust-cloud-object.js';
-import {atmosphericPlanetPlacement,planetGlobePlacement,terrainModelPlan,planetaryEdgeHexes} from '../shared/terrain-models.mjs';
+import {atmosphericPlanetPlacement,planetGlobePlacement,terrainModelPlan,planetaryEdgeHexes,PLANETOID_MODELS,planetModelChoices} from '../shared/terrain-models.mjs';
 import {boardHexes} from '../shared/battle-setup.mjs';
 import {hexWorld} from '../shared/map-camera.mjs';
 import {fitPlanetAtmosphere} from '../src/planet-atmosphere-placement.js';
@@ -938,4 +938,34 @@ test('five Luna instances share one cached model but preserve distinct world bou
   await verify(edited.filter((_,i)=>i!==1),'standard');
   assert.equal(original.getObjectByName('planet').scale.x,1);
  }finally{f.layer.dispose();}
+});
+
+test('every planetoid shares its cached geometry but preserves five independent animated clones at two qualities',async()=>{
+ const map=MAP_PRESETS.standard,centres=[{q:3,r:3},{q:10,r:4},{q:4,r:14},{q:13,r:17},{q:10,r:27}];
+ for(const model of Object.values(PLANETOID_MODELS)){
+  const original=source(),draft={...newTerrainZone('moon',[],map),modelId:model.id};
+  let state={zones:[draft],selectedId:draft.id};
+  for(const [radius,centre] of centres.entries())state=placeMoonInstance(map,state.zones,state.selectedId,centre,radius);
+  const f=fixture(()=>({ready:Promise.resolve(original),release(){}}));
+  try{
+   for(const quality of ['high','standard']){
+    f.layer.update(state.zones,quality);await settle();
+    const plan=terrainModelPlan(map,state.zones).planets,assets=JSON.parse(f.host.dataset.terrainPlanetAssets),animations=JSON.parse(f.host.dataset.terrainPlanetAnimations);
+    assert.equal(f.host.dataset.terrainModelsUnavailable,'0',model.id);
+    assert.equal(assets.length,5,model.id);assert.equal(animations.length,5,model.id);
+    assert.ok(assets.every(a=>a.url===planetModelChoices(model,quality)[0].url),model.id);
+    assert.ok(animations.every(a=>a.modelId===model.id&&a.periodSeconds===3600),model.id);
+    const meshes=[];f.scene.traverse(o=>{if(o.isMesh&&o.name==='planet')meshes.push(o);});
+    assert.equal(meshes.length,5,model.id);assert.equal(new Set(meshes.map(m=>m.uuid)).size,5,model.id);
+    for(const body of plan){
+     const mesh=meshes.find(m=>m.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(body.x,0,body.z))<1e-5);
+     assert.ok(mesh,model.id+' '+body.id);
+     assert.ok(mesh.geometry===original.getObjectByName('planet').geometry);
+     assert.ok(Math.abs(mesh.getWorldScale(new THREE.Vector3()).x-body.radius)<1e-5,model.id+' '+body.id);
+    }
+   }
+   f.layer.update(state.zones.slice(1),'standard');await settle();
+   assert.equal(Number(f.host.dataset.terrainAnimatedPlanets),4,model.id);
+  }finally{f.layer.dispose();}
+ }
 });
