@@ -26,6 +26,9 @@ export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
  if(selected==='standard')return [standard];
  return [high,standard];
 }
+// Moon / Planetoid appearance choices exclude Earth-backed models at every
+// quality tier. Keep the full catalogue for edge planets and legacy saves.
+export const PLANETOID_MODELS=Object.freeze(Object.fromEntries(Object.entries(PLANET_MODELS).filter(([,model])=>!planetModelChoices(model,'ultra').some(asset=>asset.renderProfile==='earth'))));
 export const BLACK_HOLE_MODEL=Object.freeze({id:'stellar-black-hole',label:'Black Hole',colour:'#090909',format:'glb-gzip',url:'/models/terrain/black-hole.glb.gz'});
 export const EDGE_BODY_MODELS=Object.freeze({...PLANET_MODELS,[BLACK_HOLE_MODEL.id]:BLACK_HOLE_MODEL});
 export const isBlackHole=h=>h?.modelId===BLACK_HOLE_MODEL.id;
