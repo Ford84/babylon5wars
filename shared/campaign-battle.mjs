@@ -34,7 +34,7 @@ export function prepareCampaignBattle(s,encounterId,actorId,gameId,engine){
  const plan=encounterPlan(s,encounterId,actorId);if(plan.existing)return plan;
  const {encounter,players,entries}=plan;
  // The adapter preflights each capability before any database writes.
- engine.validateReadiness?.(entries,s.definition);
+ engine.validateReadiness?.(entries,s.definition,encounter.location,s.ownerId);
  const sides=new Map(players.map((p,i)=>[p.user_id,i])),counts=new Map();
  const rows=[],flights=[],unitMap=[];
  for(const x of entries){
@@ -57,6 +57,8 @@ export function prepareCampaignBattle(s,encounterId,actorId,gameId,engine){
  check(battle.status==='active'&&battle.turn===1&&(battle.phase==='power'||!rows.length&&flights.length&&battle.phase==='initiative')&&battle.ships.length===rows.length,'Invalid tactical battle initialisation');
  for(const x of entries){if(x.unit.kind==='fighter')continue;const map=unitMap.find(m=>m.campaignUnitId===x.unit.id),ship=battle.ships.find(u=>u.id===map.battleUnitId);check(ship&&ship.owner_id===x.unit.ownerId,'Battle ship mapping mismatch');if(x.unit.condition.version===1)engine.restoreCondition(battle,ship,x.unit.condition,x.unit);
  engine.applyReadiness(ship,x,battle,sides=>engine.die(sides,s));}
+ // Control and other cross-unit conditions must use the fully restored roster.
+ engine.finaliseRestoredRoster?.(battle);
  const link={id:encounter.id,encounterId:encounter.id,gameId,pulse:s.pulse,taskForceIds:[...encounter.taskForceIds],unitMap,status:'active'};
  s.battleLinks.push(link);encounter.battleId=gameId;encounter.status='battle-active';s.journal.push({type:'campaign-battle-created',audience:players.map(p=>p.user_id),message:'Tactical battle created for this encounter'});
  return {battle,link,players,rows};

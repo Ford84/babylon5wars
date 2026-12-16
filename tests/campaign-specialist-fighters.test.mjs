@@ -1,3 +1,4 @@
+import {refreshSatelliteControl} from '../shared/orbital-satellite.mjs';
 import {reduceLogistics} from '../shared/campaign-logistics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -132,4 +133,13 @@ test('scenario-defined overhaul and replenishment conserve fighter inventory, co
  s.units.push(v);s.taskForces.push({id:v.taskForceId,ownerId:'p1',fighterOnly:true,location:l,mission:'combat'});const before=copy(s.resources);
  reduceLogistics(s,{type:'combine-fighters',unitId:u.id,donorId:v.id,facilityId:'west-yard'},'p1',rules);assert.equal(u.condition.flight.fighters.length,6);assert.equal(v.condition.flight.fighters.length,1);assert.equal(u.condition.flight.fighters.reduce((n,x)=>n+x.damage,0),1);assert.deepEqual(s.resources,before);validateCampaign(s);
  assert.throws(()=>reduceLogistics(s,{type:'combine-fighters',unitId:u.id,donorId:v.id,facilityId:'west-yard'},'p1',rules),RangeError);
+});
+
+test('satellite control refresh uses saved C&C, does not restore lost control, and distinguishes planetary sites',()=>{
+ const hulls={sat:{class:'osat',unmanned:true,scs:{systems:[]}},ship:{class:'capital',scs:{systems:[{id:'command',kind:'command'}]}}},lookup=id=>hulls[id],effective=t=>({shipDestroyed:false,destroyedSystems:t.destroyedSystems??[]});
+ const u=(id,lib,extra={})=>({id,owner_id:'p1',private_state:{trial:{libraryId:lib,...extra}}});
+ const a=u('a','sat'),b=u('b','sat',{satelliteControl:'planetary'}),c=u('c','ship',{destroyedSystems:['command']}),s={ships:[a,b,c],turn:1,phase:'power',scenario:{},journal:[]};
+ refreshSatelliteControl(s,lookup,effective);assert.equal(a.private_state.trial.osatControlLost,true);assert.equal(!!b.private_state.trial.osatControlLost,false);assert.equal(s.journal.length,1);
+ c.private_state.trial.destroyedSystems=[];refreshSatelliteControl(s,lookup,effective);assert.equal(a.private_state.trial.osatControlLost,true);assert.equal(s.journal.length,1);
+ s.scenario.planetaryControlLostOwners=['p1'];refreshSatelliteControl(s,lookup,effective);assert.equal(b.private_state.trial.osatControlLost,true);assert.equal(s.journal.length,2);
 });

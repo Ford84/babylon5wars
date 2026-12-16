@@ -9,7 +9,7 @@ import {prepareCampaignBattle} from '../shared/campaign-battle.mjs';
 import {reduceAftermath} from '../shared/campaign-aftermath.mjs';
 import {requiredActors,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {copy,validateCampaign} from '../shared/campaign-state.mjs';
-import {getBuiltinShip} from '../shared/ship-catalog.mjs';
+import {getBuiltinShip,listBuiltinShips} from '../shared/ship-catalog.mjs';
 function create(scenario){return newSetup({campaignId:'specialist-engine',ownerId:'p1',opponentId:'p2',seed:42,scenario,creationFingerprint:'e'.repeat(64)});}
 function encounter(s){
  s.status='awaiting-battle';s.pulse++;const location={kind:'system',systemId:'west',hexId:'h-1-2'};
@@ -67,4 +67,22 @@ test('actual Primus initial preparation and strategic disembark preserve purchas
  assert.throws(()=>reduceLogistics(s,{type:'prepare-carrier',carrierId:carrier.id},'p1',r),RangeError);
  const f=carrier.condition.fighterFlights[0];reduceLogistics(s,{type:'disembark-fighters',carrierId:carrier.id,flightId:f.id,transferId:'first-flight'},'p1',r);
  assert.equal(carrier.condition.fighterFlights.length,0);assert.equal(s.units.find(u=>u.id==='transfer-alpha-first-flight').condition.flight.fighters.length,6);validateCampaign(s);
+});
+
+test('actual ready-only unmanned open-space satellite loses control from restored command damage; no reset next encounter',()=>{
+ const h=listBuiltinShips().map(x=>getBuiltinShip(x.id)).find(x=>['osat','orbital_satellite'].includes(x.class)&&x.unmanned===true&&x.selectable&&x.automaticCombatReady&&!x.scenarioOnly);
+ assert.ok(h,'reviewed unmanned satellite exists');assert.equal(campaignHullSupported(h,true),true);
+ const s=create({...testCampaignDefinition(),specialistReady:true,missions:false,endurance:false,sides:testCampaignDefinition().sides.map(x=>({...x,budget:10000}))});
+ const a={systemId:'west',hexId:'h-0-2'},b={systemId:'east',hexId:'h-4-2'},controller='centauri-vorchan-v3-2e-sf';
+ reduceSetup(s,{type:'deploy',ships:[{catalogId:h.id,satelliteControl:'open-space',...a},{catalogId:controller,...a}]},'p1',rules);
+ reduceSetup(s,{type:'accept'},'p2',rules);reduceSetup(s,{type:'deploy',ships:[{catalogId:controller,...b}]},'p2',rules);reduceSetup(s,{type:'start'},'p1',rules);
+ const {battle,link}=encounter(s),sat=battle.ships.find(x=>x.private_state.trial.libraryId===h.id),command=battle.ships.find(x=>x.owner_id==='p1'&&x!==sat),t=command.private_state.trial;
+ assert.equal(!!sat.private_state.trial.osatControlLost,false);
+ for(const sys of getBuiltinShip(controller).scs.systems.filter(x=>x.kind==='command'))t.condition.damage.tracks[sys.id].marked=sys.boxes;
+ battle.status='finished';battle.winner='p1';battle.turn=3;battle.ships.find(x=>x.owner_id==='p2').withdrawn=true;
+ // Simulate a saved command-damaged controller without relying on fresh
+ // hulls at the next encounter to decide command authority.
+ reduceAftermath(s,{gameId:link.gameId,battleRevision:7,winner:'p1',state:battle,unitMap:copy(link.unitMap)},'p1',rules);
+ const next=encounter(s).battle,ns=next.ships.find(x=>x.private_state.trial.libraryId===h.id);
+ assert.equal(ns.private_state.trial.osatControlLost,true);
 });

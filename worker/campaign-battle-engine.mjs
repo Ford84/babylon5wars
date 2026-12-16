@@ -8,7 +8,7 @@ import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {createBattle,SCENARIO_RULES} from '../shared/automated-battle.mjs';
 import {jumpRechargeAfterShutdown} from '../shared/jump-power.mjs';
 import {isStarbase,systemDamageCapacity} from '../shared/starbase-rules.mjs';
-import {isOrbitalSatellite} from '../shared/orbital-satellite.mjs';
+import {isOrbitalSatellite,refreshSatelliteControl} from '../shared/orbital-satellite.mjs';
 import {ballisticProfile} from '../shared/ballistic-battle.mjs';
 import {updateBallisticPower} from '../shared/ballistic-weapons.mjs';
 import {initialiseCampaignReadiness,inactiveCruiseWeapons} from '../shared/campaign-readiness.mjs';
@@ -17,17 +17,20 @@ import {beginSelfRepairTurn} from '../shared/self-repair.mjs';
 import {advancedSystemConfig} from '../shared/advanced-ship-state.mjs';
 import {isCapacitorHull} from '../shared/vorlon-power.mjs';
 import {hasPhasing} from '../shared/shadow-phasing.mjs';
-import {projectTrial} from '../shared/ship-condition.mjs';
+import {projectTrial,effectiveCondition} from '../shared/ship-condition.mjs';
 import {fleetEntryFromStoredShip} from './battle-persistence.mjs';
 
 const lookup=campaignFleetRules.lookup;
 export const campaignBattleEngine={
  lookup,makeFighter:independentBattleFlight,newId:()=>crypto.randomUUID(),die:(sides,s)=>campaignRoll(s,sides),
- validateReadiness(entries,definition={}){
+ validateReadiness(entries,definition={},location=null,ownerId=null){
   for(const e of entries){
    if(e.unit.kind==='fighter'){check(e.readiness==='ready','Independent flight surprise/cruise adapter not supported');continue;}
    const h=lookup(e.unit.catalogId);check(h,'Campaign hull unavailable');
    check(campaignHullSupported(h,definition.specialistReady===true&&definition.missions===false),'Specialist campaign hull unavailable for this scenario');
+   if(isOrbitalSatellite(h)&&h.unmanned===true&&(e.unit.purchase.satelliteControl??'open-space')==='planetary'){
+    check(location?.kind==='system'&&definition.facilities?.some(f=>f.slot===(e.unit.ownerId===ownerId?'alpha':'beta')&&f.systemId===location.systemId&&f.hexId===location.hexId),'Planetary satellite requires an explicitly friendly planetary control site (campaign facility)');
+   }
    const special=e.readiness!=='ready'||e.jumpCold||e.ambushAdvantage;
    // Specialist reactor, organic and sectional power require separate review.
    // A normal fully ready battle remains supported by the existing engine.
@@ -39,6 +42,12 @@ export const campaignBattleEngine={
     check(Object.keys(p.condition.damage.tracks).length===systems.length&&systems.every(sys=>Number.isSafeInteger(p.condition.damage.tracks[sys.id]?.marked)&&p.condition.damage.tracks[sys.id].marked>=0&&p.condition.damage.tracks[sys.id].marked<=systemDamageCapacity(h,sys)),'Saved damage exceeds pinned hull tracks');
    }
   }
+ },
+ finaliseRestoredRoster(battle){
+  // Battle creation checked fresh hulls. The saved damage and captures can
+  // change command coverage; never clear a previously lost control flag.
+  refreshSatelliteControl(battle,lookup,effectiveCondition);
+  for(const ship of battle.ships)ship.private_state.trial=projectTrial(ship.private_state.trial,battle.turn);
  },
  restoreCondition(battle,ship,p,u){
   const t=restoreCampaignCondition(battle,ship,p,u);const h=lookup(u.catalogId);
