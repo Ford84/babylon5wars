@@ -50,5 +50,6 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:shared\/historical-reactor-refits\.mjs|tests\/historical-reactor-refits\.test\.mjs)$/.test(p)))tests.add('tests/historical-reactor-refits.test.mjs');
  // Ordinary Worker edits retain API/version checks, not a historical benchmark.
  if(paths.some(p=>/^worker\/.+\.mjs$/.test(p)))for(const n of ['worker-smoke','automated-api','worker-ship-data-version'])tests.add('tests/'+n+'.test.mjs');
+ if(paths.some(p=>/^(?:ship-imports-prepared\/centauri-(?:seltat|leevan|soladon)[^/]*\/[^/]+|docs\/centauri-phase9h-source\.json|shared\/(?:minefield-scenario|operations-initialisation|battle-minefield|carrier-operations|breaching-pod-rules|variant-deployment|mass-driver-combat)\.mjs|tests\/centauri-stage4b5-acceptance\.test\.mjs)$/.test(p)))tests.add('tests/centauri-stage4b5-acceptance.test.mjs');
  return {jobs:[...new Set(jobs)],groups:[...new Set(matched.filter(s=>s.group).map(s=>s.group))],tests:[...tests].sort()};
 }

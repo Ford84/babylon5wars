@@ -1,0 +1,27 @@
+{
+  "status": "source-record-prepared-research-only",
+  "source": {
+    "publication": "Showdowns-5",
+    "revision": "Version 1: 2E/S5",
+    "page": 1,
+    "archiveMember": "Showdowns-5/centauri seltat minesweeper.pdf",
+    "sha256": "02cdcce36f794a94ebc9cf4ec091dbba9ec561e18bd8455cc25528d6ddfc7f75"
+  },
+  "selectable": false,
+  "automaticCombatReady": false,
+  "sourceCells": 340,
+  "sourceHullBoxes": 320,
+  "sourceShuttleBoxes": 20,
+  "weaponMounts": 7,
+  "printedHangarRate": 1,
+  "printedComplement": {
+    "ordinary": 0,
+    "specialist": 2
+  },
+  "sourceReview": "Original archive PDF p1 re-rendered and inspected; source data and vector rectangles from matching exact source evidence. No source-review acceptance receipt, registered SVG or browser acceptance.",
+  "blockers": [
+    "Source-matched live/static artwork and registered typography acceptance outstanding",
+    "Public mine combat remains disabled; DEW small-craft and optional paid upgrades not accepted",
+    "Source-review import and activation gate not executed"
+  ]
+}

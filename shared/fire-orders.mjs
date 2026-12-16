@@ -1,5 +1,5 @@
 import {isStarbase} from './starbase-rules.mjs';
-import {massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain} from './specialist-warfare.mjs';
+import {massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain,massDriverDarkMatterHexes} from './specialist-warfare.mjs';
 import {isSlicer,isFullSlicer,isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
 import {fighterFlightStatus} from './centauri-combat-data.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
@@ -72,7 +72,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    const target=byId.get(shot.targetId);
    if(!target||target.owner_id===playerId||!isId(shot.targetId))throw new RangeError('Offensive fire needs an enemy ship target');
    if(card.id==='mass-driver'){
-     if(!massDriverResearchTerrain(terrain,terrainHazards))throw new RangeError('Mass Driver research requires clear space or a nebula without dark matter');
+     if(!massDriverResearchTerrain(terrain,terrainHazards,ship,target))throw new RangeError('Mass Driver requires a reviewed single-map environment without dark matter at either endpoint');
      if(ships.some(u=>u.private_state?.trial?.chameleon))throw new RangeError('Mass Driver research requires a battle without CSS dual-record combat');
     if(!massDriverResearchMount(hullProfile(ship.public_state.libraryId),mount))throw new RangeError('Mass Driver mount remains research-only or has an unverified arc');
     const h=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId),eligibility=massDriverResearchTarget(ship,target,h,isStarbase(h));
@@ -93,7 +93,8 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    const arc=checkMountArc({shooter:ship,target:aimTarget,arc:mount.arc,sameHexPrevious:shot.darkMatterBlind?null:ship.sameHexPrevious?.[target.id]??null});
    if(!arc.allowed)throw new RangeError(arc.reason||'Target outside weapon arc');
    const aimUnits=shot.darkMatterBlind?ships.map(x=>x.id===target.id?aimTarget:x):ships;
-   if(!lineOfSight({shooter:ship,target:aimTarget,units:aimUnits,blockingHexes}).clear)throw new RangeError(blockingHexes.length?'Line of sight blocked by terrain or enormous unit':'Line of sight blocked by enormous unit');
+   const shotBlockingHexes=card.id==='mass-driver'?[...blockingHexes,...massDriverDarkMatterHexes(terrainHazards)]:blockingHexes;
+   if(!lineOfSight({shooter:ship,target:aimTarget,units:aimUnits,blockingHexes:shotBlockingHexes}).clear)throw new RangeError(shotBlockingHexes.length?'Line of sight blocked by terrain or enormous unit':'Line of sight blocked by enormous unit');
    if(shot.mode!==undefined&&!weapon.modes.includes(shot.mode))throw new RangeError('Unsupported firing mode');
    if(shot.mode==='Piercing'){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||(!isHeavyStandardPiercing(card,shot.mode,shot.rateOfFireTurns)&&ew.ownOffensive+ew.offensive<4))throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
    // Advanced weapons remain gated until their remaining movement and

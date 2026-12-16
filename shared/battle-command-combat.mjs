@@ -68,6 +68,9 @@ export function handleCombat(s,playerId,command,die,{ship,t,e,lock},context){
   const fireInput=modern?command.fire:{...command.fire,shots:(command.fire?.shots??[]).map(shot=>{
    if(shot?.darkMatterBlind!==undefined)fail('Dark-matter blind-fire markers are server generated');
    const target=ships.find(x=>x.id===shot?.targetId);
+   // Check authoritative positions before substituting the public contact hex.
+   // Otherwise a stale echo could expose hidden speed, eligibility or facing.
+   if(hullProfile(t.libraryId)?.weaponMounts.find(m=>m.id===shot?.mountId)?.weaponId==='mass-driver'&&(inDarkMatter(s,ship)||target&&inDarkMatter(s,target)))fail('Mass Driver requires visible endpoints; hidden-contact combat is not supported');
    if(!target||target.owner_id===playerId||!inDarkMatter(s,target)){if(shot?.aimHex!==undefined)fail('An aim hex is only valid for a stale dark-matter contact');return shot;}
    const contact=darkMatterContact(s,playerId,target.id);if(!contact)fail('Target has not been detected in dark matter');
    const stale=contact.current!==true||contact.lastSeenTurn!==s.turn;
