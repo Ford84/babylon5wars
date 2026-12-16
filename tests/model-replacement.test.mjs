@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
-import {priorModelHashAllowed} from '../scripts/model-import-review.mjs';
+import {priorModelHashAllowed,verifyRegistryRetirements,verifyRegistryRenames} from '../scripts/model-import-review.mjs';
 import {PREPARED_SHIP_MODELS,SHOWCASE_MODELS,withShadowCruiserSize,glbPreviewExtent} from '../shared/ship-assets.mjs';
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -61,4 +61,14 @@ test('Shadow cruiser, scout and fighter assets retain agreed relative display si
  const manual=withShadowCruiserSize(unknown);assert.equal(manual.visualSizeSource,'shadow-manual-review');assert.equal(manual.visualSizeNeedsReview,true);assert.equal(manual.visualSizeCategory,undefined);assert.equal(manual.mapSize,99);assert.equal(manual.previewSize,99);
  const other={url:'/models/ships/unclassified-example.glb.gz',mapSize:18,previewSize:28};
  assert.deepEqual(withShadowCruiserSize(other),{...other,visualSizeSource:'missing-data',visualSizeNeedsReview:true});assert.equal(glbPreviewExtent(other,{x:.5,y:.2,z:.3}),1);
+});
+
+test('unused prepared model retirement preserves registration and exact receipt, never silently erases history',()=>{
+ const model={id:'test-model',url:source,format:'glb-gzip',sheetPending:true},receipt={sourceSha256:sha,inputSha256:sha,previousHashes:[]},before={models:[model],imports:{[source]:receipt}};
+ const retirement={model,receipt,reason:'Unused alternative',archiveRevision:rev},after={models:[],imports:{},retirements:[retirement]};
+ assert.deepEqual(verifyRegistryRetirements(before,after),[retirement]);assert.doesNotThrow(()=>verifyRegistryRenames(before,after));
+ assert.throws(()=>verifyRegistryRenames(before,{models:[],imports:{}}));
+ assert.throws(()=>verifyRegistryRetirements(before,{...after,retirements:[{...retirement,receipt:{...receipt,sourceSha256:'c'.repeat(64)}}]}));
+ assert.throws(()=>verifyRegistryRetirements(before,{...after,models:[model]}));
+ assert.throws(()=>verifyRegistryRetirements(after,{...after,retirements:[]}));
 });

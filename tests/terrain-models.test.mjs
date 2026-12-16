@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {MAP_PRESETS,boardContains} from '../shared/battle-setup.mjs';
 import {PLANET_MODELS,ASTEROID_FIELD_MODEL,planetaryEdgeHexes,planetGlobePlacement,terrainModelPlan,terrainPhysicalObjects,terrainDisplayObjects} from '../shared/terrain-models.mjs';
 import {battlefieldSettings,newTerrainZone,validateMapHazards} from '../shared/terrain-editor.mjs';
-test('all six planets and dense asteroid asset are registered separately from ship models',()=>{assert.equal(Object.keys(PLANET_MODELS).length,6);assert.equal(ASTEROID_FIELD_MODEL.url,'/models/terrain/asteroid-field.glb.gz');assert.ok(Object.values(PLANET_MODELS).every(m=>m.url.endsWith('.glb.gz')));});
+test('all six planets and shared asteroid library resolve active asset paths',()=>{assert.equal(Object.keys(PLANET_MODELS).length,6);assert.equal(ASTEROID_FIELD_MODEL.url,'/models/terrain/asteroid-rocks.glb.gz');assert.equal(ASTEROID_FIELD_MODEL.sceneLibrary,true);for(const model of Object.values(PLANET_MODELS)){assert.ok(readFileSync(new URL('../public'+model.url,import.meta.url)).length>0);for(const quality of ['standard','high','4k','ultra'])for(const choice of planetModelChoices(model,quality))for(const asset of [choice,...(choice.layers??[])])assert.ok(existsSync(new URL('../public'+asset.url,import.meta.url)),asset.url);}});
 test('planet edge is server-generated and regenerated after map resize',()=>{const h=newTerrainZone('planet',[],MAP_PRESETS.standard);const out=battlefieldSettings('normal-space','outer-rect',[{...h,hexes:[{q:1,r:1}],boardEdge:'top',curvature:2}]).terrainHazards[0];assert.deepEqual(out.hexes,planetaryEdgeHexes(MAP_PRESETS['outer-rect'],'top',2));assert.throws(()=>validateMapHazards('standard',[{...h,hexes:[{q:1,r:1}]}]),/footprint/);});
 test('edge globe has a finite outward offset and a stable display radius on every board',()=>{for(const map of Object.values(MAP_PRESETS))for(const boardEdge of ['top','bottom','left','right'])for(const curvature of [0,1,2]){const h={...newTerrainZone('planet',[],map),boardEdge,curvature},p=planetGlobePlacement(map,h);assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.radius>0);assert.ok(planetaryEdgeHexes(map,boardEdge,curvature).every(x=>boardContains(map,x)));}});
 test('model plan uses authoritative live terrain, deduplicates asteroid hexes and removes destroyed bodies',()=>{const map=MAP_PRESETS.standard,p=newTerrainZone('planet',[],map),a={id:'a',type:'asteroid',hexes:[{q:3,r:4}]},b={...a,id:'b'};const plan=terrainModelPlan(map,[p,a,b]);assert.equal(plan.planets.length,1);assert.equal(plan.asteroids.length,1);assert.deepEqual(terrainModelPlan(map,[]),{planets:[],asteroids:[],rocks:[]});const [o]=terrainPhysicalObjects([p]);assert.deepEqual(o.hazardIds,[p.id]);assert.equal(terrainDisplayObjects([p],[o]).length,1);});
@@ -37,7 +37,7 @@ import {ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY,placeIndividualAsteroid,asteroidFo
 import {validateTerrainHazards,terrainEntries} from '../shared/terrain-hazards.mjs';
 import {boardHexAt} from '../shared/battle-setup.mjs';
 import {hexWorld} from '../shared/map-camera.mjs';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 test('all ten model choices map to the actual shared GLB scene indices',()=>{
  const catalogue=JSON.parse(readFileSync(new URL('../public/models/terrain/asteroid-rocks.json',import.meta.url),'utf8'));
@@ -74,9 +74,10 @@ test('model plan separates individual rocks from unchanged legacy fields and hon
 
 import {planetModelChoices} from '../shared/terrain-models.mjs';
 import {createHash} from 'node:crypto';
-test('all six 2K planet models have valid manifest checksums and original animation channels; standard assets remain available',()=>{
+test('four retained original 2K planet models have valid manifest checksums and original animation channels; standard assets remain available',()=>{
  const manifest=JSON.parse(readFileSync(new URL('../public/models/terrain/high/manifest.json',import.meta.url),'utf8'));
- assert.equal(manifest.models.length,6);
+ assert.equal(manifest.models.length,4);
+ assert.deepEqual(manifest.retiredModels.map(m=>m.id).sort(),['planet-continental','planet-frozen']);
  for(const model of Object.values(PLANET_MODELS).filter(m=>!['planet-continental','planet-frozen'].includes(m.id))){
   const [high,standard]=planetModelChoices(model);
   assert.equal(high.url,'/models/terrain/high/'+model.id+'.glb.gz');
@@ -140,4 +141,12 @@ test('debris density falls with connected footprint and is bounded',()=>{
  const map=MAP_PRESETS.standard,hexes=[];
  for(let q=0;q<map.columns;q+=2)for(let r=0;r<map.rows;r+=2)if(boardContains(map,{q,r}))hexes.push({q,r});
  assert.ok(debrisModelPlan(map,[{type:'debris',hexes}]).length<=DEBRIS_BOARD_LIMIT);
+});
+
+test('superseded terrain bytes are absent while historical manifests retain their receipts',()=>{
+ const original=JSON.parse(readFileSync(new URL('../public/models/terrain/manifest.json',import.meta.url),'utf8'));
+ const high=JSON.parse(readFileSync(new URL('../public/models/terrain/high/manifest.json',import.meta.url),'utf8'));
+ assert.equal(original.retiredAssets.length,3);assert.equal(high.retiredModels.length,2);
+ for(const path of ["public/models/terrain/asteroid-field.glb.gz","public/models/terrain/planet-continental.glb.gz","public/models/terrain/planet-frozen.glb.gz","public/models/terrain/high/planet-continental.glb.gz","public/models/terrain/high/planet-frozen.glb.gz"])assert.equal(existsSync(new URL('../'+path,import.meta.url)),false,path);
+ for(const row of original.assets)assert.ok(existsSync(new URL('../'+row.path,import.meta.url)),row.path);
 });
