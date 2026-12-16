@@ -10,7 +10,7 @@ import {refreshSatelliteControl} from '../shared/orbital-satellite.mjs';
 import {reduceLogistics} from '../shared/campaign-logistics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {transferCampaignFighters,prepareCarrierComplement,recoverCampaignFieldFighter} from '../shared/campaign-carrier-transfer.mjs';
+import {transferCampaignFighters,prepareCarrierComplement,recoverCampaignFieldFighter,recoverCampaignCaptiveFighter} from '../shared/campaign-carrier-transfer.mjs';
 import {newSetup,testProgressionCampaignDefinition,validateDefinition,reduceSetup} from '../shared/campaign-setup.mjs';
 import {reduceMovement} from '../shared/campaign-movement.mjs';
 import {reduceEconomy} from '../shared/campaign-economy.mjs';
@@ -207,4 +207,15 @@ test('independent fighters use printed surprise restrictions and cold weapon arm
  assert.equal(fighterOperationalStats(f).freeThrust,Math.ceil(d.freeThrust/2));assert.equal(fighterOperationalStats(f).offensiveBonus,Math.ceil(d.offensiveBonus/2));assert.ok(fighterWeaponReadiness(d,f,1).every(w=>!w.ready));assert.ok(fighterWeaponReadiness(d,f,2).every(w=>!w.ready));
  b.turn=3;advanceCampaignReadiness(b,()=>1);assert.equal(fighterOperationalStats(f).initiativeBonus,d.initiativeBonus-4);assert.equal(fighterOperationalStats(f).freeThrust,Math.min(d.freeThrust,Math.ceil(d.freeThrust/2)+2));assert.equal(fighterOperationalStats(f).offensiveBonus,d.offensiveBonus);assert.equal(surpriseInitiativeGroup(f,3),1);assert.equal(independentFighterReadyOn(f,3),5);assert.equal(surpriseAdvantage(ambusher,f,3),false);
  const cold=independentBattleFlight(u,'cold',{q:0,r:0,facing:2,speed:0},'unarmed');assert.equal(independentFighterReadyOn(cold,3),3);assert.equal(independentFighterReadyOn(ambusher,3),1);
+});
+
+test('liberated captive is transferred only once to a friendly compatible carrier',()=>{
+ const s=deploy(setup({endurance:false})),l=copy(s.taskForces.find(f=>f.ownerId==='p1').location);
+ const make=id=>({id,ownerId:'p1',taskForceId:id+'-fleet',kind:'ship',catalogId:'carrier-profile',purchase:{catalogId:'carrier-profile'},dataRevision:1,combatPoints:100,condition:{version:1,initial:false,catalogId:'carrier-profile',dataRevision:1,sourceTurn:4,condition:{damage:{tracks:{}},effects:{}},inventory:{},advanced:{},jump:null,fighterFlights:[],shuttles:[]}});
+ const donor=make('donor'),carrier=make('recipient');donor.condition.captives=[{kind:'fighter',craft:{id:'liberated',owner_id:'p1',carrierId:donor.id,capturedBy:donor.id,status:'captured',flightType:sentri,fighters:[{slot:1,damage:2,ammunition:0}]}}];
+ for(const u of [donor,carrier]){s.units.push(u);s.taskForces.push({id:u.taskForceId,ownerId:'p1',location:l,mission:'combat'});}
+ const c={type:'recover-captive-fighter',carrierId:carrier.id,donorId:donor.id,craftId:'liberated'},before=canonical(s);
+ assert.throws(()=>recoverCampaignCaptiveFighter(s,c,'p2',rules,()=>({})),RangeError);
+ assert.throws(()=>recoverCampaignCaptiveFighter(s,c,'p1',rules,()=>null),RangeError);assert.equal(canonical(s),before);
+ recoverCampaignCaptiveFighter(s,c,'p1',rules,()=>({bayId:'bay'}));assert.equal(donor.condition.captives,undefined);assert.equal(carrier.condition.fighterFlights[0].fighters[0].damage,2);assert.equal(carrier.condition.fighterFlights[0].fighters[0].ammunition,0);assert.throws(()=>recoverCampaignCaptiveFighter(s,c,'p1',rules,()=>({})),RangeError);validateCampaign(s);
 });

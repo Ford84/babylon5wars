@@ -3,7 +3,7 @@
 // service. Strategic work rate and cost must be explicitly scenario-defined.
 import {check,integer,copy,canonical,id} from './campaign-state.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
-import {independentFighterSupported,validateIndependentCondition} from './campaign-fighters.mjs';
+import {validateIndependentCondition} from './campaign-fighters.mjs';
 const same=(a,b)=>a?.kind==='system'&&a.systemId===b?.systemId&&a.hexId===b?.hexId;
 const fleet=(s,u)=>s.taskForces.find(f=>f.id===u?.taskForceId);
 const policy=s=>s.definition.logistics?.fighterMaintenance;
@@ -25,13 +25,16 @@ function savedFlight(u,flightId){
  check(f&&f.owner_id===u.ownerId&&f.status==='aboard'&&!f.capturedBy&&!f.tractorHeld&&!f.podAttachment,'Carried flight unavailable');
  return f;
 }
+// Carried conventional flights may retain specialist equipment. Overhaul only
+// repairs the airframe, never ammunition, crew, or special equipment.
+export function campaignFighterMaintenanceSupported(d){return !!(d&&d.selectable!==false&&d.fighterCount===6&&integer(d.structureBoxes,1)&&!d.specialRules?.individualCombat&&!['Shadow','Shadows','Vorlon','Vorlon Empire'].includes(d.faction));}
 function repairWork(f){
  const d=fighterFlightData(f.flightType);
- check(independentFighterSupported(d),'Specialist fighter maintenance not reviewed');
+ check(campaignFighterMaintenanceSupported(d),'Specialist fighter maintenance not reviewed');
  check(f.fighters.length>0&&f.fighters.length<=d.fighterCount&&new Set(f.fighters.map(x=>x.slot)).size===f.fighters.length,'Invalid fighter complement');
  const targets=[];
  for(const x of f.fighters){
-  check(integer(x.slot,1)&&x.slot<=d.fighterCount&&integer(x.damage)&&x.damage<d.structureBoxes&&integer(x.repairedBoxes??0)&&!x.destroyed&&!x.lost&&!x.recovery&&x.pilot!=='killed','Unrecoverable fighter or pilot replacement required');
+  check(integer(x.slot,1)&&x.slot<=d.fighterCount&&integer(x.damage)&&x.damage<d.structureBoxes&&integer(x.repairedBoxes??0)&&!x.destroyed&&!x.lost&&!x.recovery&&!x.shadowBombLink&&x.pilot!=='killed','Unrecoverable fighter or pilot replacement required');
   // Temporary repairs are permanent overhaul work, not additional damage.
   const marked=Math.max(x.damage+(x.repairedBoxes??0),x.repairing||x.droppedOut||x.derelictRecovered?1:0);
   if(marked)targets.push({id:'fighter-'+x.slot,marked});
@@ -40,8 +43,9 @@ function repairWork(f){
 }
 export function planFighterMaintenance(s,c,a){
  exact(c,['type','queueId','unitId','flightId','facilityId','cp']);
- const p=policy(s);check(p&&s.definition.independentFighters===true,'Fighter maintenance not configured');
+ const p=policy(s);check(p,'Fighter maintenance not configured');
  const u=s.units.find(x=>x.id===c.unitId&&x.ownerId===a);
+ check(u?.kind!=='fighter'||s.definition.independentFighters===true,'Independent fighter maintenance not configured');
  const y=fighterMaintenanceFacility(s,a,u,c.facilityId);
  check(y&&u&&!s.queues.some(q=>active(q)&&q.unitId===u.id),'Fighter maintenance unavailable');
  const key='facility:'+y.id;check(s.queues.filter(q=>active(q)&&q.providerKey===key).length<y.repairCapacity,'Repair capacity reached');

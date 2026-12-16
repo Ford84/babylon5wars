@@ -4,12 +4,13 @@ import ShipSystems from './ShipSystems.jsx';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {FIGHTER_CATALOG,fighterOptionsForCarrier,fighterPurchaseLimit,fighterPurchaseIsIndividual} from '../shared/fighter-catalog.mjs';
 import {availableInBattleYear,fleetHullAvailableInYear} from '../shared/battle-year.mjs';
+import {campaignFighterMaintenanceSupported} from '../shared/campaign-fighter-maintenance.mjs';
 import {independentFighterCatalog} from '../shared/campaign-fighters.mjs';
 import {fleetEntryPoints} from '../shared/fleet-setup.mjs';
 const same=(a,b)=>a?.kind==='system'&&a.systemId===b?.systemId&&a.hexId===b?.hexId;
 const newId=()=>crypto.randomUUID();
 const byId=(xs,id)=>xs.find(x=>x.id===id);
-const nameFor=(catalog,id)=>byId(catalog,id)?.name??byId(independentFighterCatalog(),id)?.name??id;
+const nameFor=(catalog,id)=>byId(catalog,id)?.name??byId(FIGHTER_CATALOG,id)?.name??id;
 function Select({label,value,onChange,items,disabled=false,empty='Choose…'}){
  return <label>{label}<select value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}><option value="">{empty}</option>{items.map(x=><option key={x.id} value={x.id}>{x.label??x.name??x.id}</option>)}</select></label>;
 }
@@ -92,11 +93,12 @@ export function ServicesPanel({view,user,catalog,send,busy,enabled}){
  const disabled=busy||!enabled,number=x=>x!==''&&Number.isSafeInteger(Number(x))&&Number(x)>=0;
  const eligibleSystems=(h?.systems??[]).filter(s=>s.kind!=='structure'&&(u.condition.condition?.damage?.tracks?.[s.id]?.marked??0)<s.boxes&&((u.condition.condition?.damage?.tracks?.[s.id]?.marked??0)>0||u.condition.condition?.repairCriticals?.some(c=>c.systemId===s.id&&c.completedTurn===undefined)));
  const carrier=view.units.find(u=>u.id===transferCarrier&&u.kind==='ship'),carrierFleet=carrier&&byId(view.taskForces,carrier.taskForceId);
+ const liberatedFighters=view.units.flatMap(u=>(u.condition.captives??[]).filter(x=>x.kind==='fighter'&&x.craft.owner_id===u.ownerId).map(x=>({...x.craft,donorId:u.id,location:byId(view.taskForces,u.taskForceId)?.location})));
  const fieldFighters=view.battleLinks.flatMap(b=>(b.craft??[]).filter(x=>x.disposition==='recovered-awaiting-transport'&&x.flight&&x.location&&!x.transportReceipt).map(x=>({...x,encounterId:b.encounterId})));
  const localFlights=view.units.filter(u=>u.kind==='fighter'&&same(byId(view.taskForces,u.taskForceId)?.location,carrierFleet?.location));
  const carriedFlights=carrier?.condition.fighterFlights?.filter(f=>independentFighterCatalog().some(d=>d.id===f.flightType)&&f.fighters.length&&f.fighters.every(x=>!x.destroyed&&!x.lost&&!x.droppedOut&&!x.repairing))??[];
  const mu=byId(view.units,maintenanceUnit),ml=mu&&byId(view.taskForces,mu.taskForceId)?.location,mp=view.definition.logistics?.fighterMaintenance;
- const maintenanceFlights=(mu?.condition.fighterFlights??[]).filter(f=>independentFighterCatalog().some(d=>d.id===f.flightType));
+ const maintenanceFlights=(mu?.condition.fighterFlights??[]).filter(f=>FIGHTER_CATALOG.some(d=>d.id===f.flightType&&campaignFighterMaintenanceSupported(d)));
  const maintenanceBases=facilities.filter(y=>y.repairCapacity>0&&same(ml,y));
  const donors=view.units.filter(v=>mu?.kind==='fighter'&&v.kind==='fighter'&&v.id!==mu.id&&v.catalogId===mu.catalogId&&same(byId(view.taskForces,v.taskForceId)?.location,ml));
  const losses=[...(view.logistics?.losses??[]),...(view.logistics?.discoveredDerelicts??[]).map(x=>({...x,recoveryStatus:'unclaimed'}))];
@@ -127,7 +129,7 @@ export function ServicesPanel({view,user,catalog,send,busy,enabled}){
  {view.definition.endurance&&<><p>Endurance Loss Policy: {titleCase(u.enduranceLossPolicy??'abandon')}</p><button className="secondary" disabled={disabled} onClick={()=>send('logistics',{type:'derelict-policy',unitId,choice:'abandon'})}>Abandon If Exhausted</button><button className="secondary" disabled={disabled} onClick={()=>send('logistics',{type:'derelict-policy',unitId,choice:'self-destruct'})}>Self-Destruct If Exhausted</button></>}
  </>}
  <p className="hint">Remain Stationary At A Friendly Supply Point For One Full Pulse. Resupply Is Automatic; Finite Ammunition Is Not Restored.</p></details>}
- {mp&&view.definition.independentFighters&&<details><summary>Fighter Overhaul And Replenishment</summary>
+ {mp&&<details><summary>Fighter Overhaul And Replenishment</summary>
  <p className="hint">Scenario Rate: {mp.boxesPerPulse} Work Points Per Pulse · {mp.epPerBox} EP Or CP Per Work Point. Recombine Existing Airframes Without Creating Replacements.</p>
  <Select label="Fighter Unit Or Prepared Carrier" value={maintenanceUnit} onChange={v=>{setMaintenanceUnit(v);setMaintenanceFlight('');setMaintenanceBase('');setMaintenanceDonor('');}} disabled={disabled} items={view.units.filter(v=>v.kind==='fighter'||v.condition.version===1&&v.condition.fighterFlights?.length).map(v=>({id:v.id,label:nameFor(catalog,v.catalogId)+' · '+v.id}))}/>
  <Select label="Fighter Maintenance Base" value={maintenanceBase} onChange={setMaintenanceBase} disabled={disabled} items={maintenanceBases}/>
@@ -135,9 +137,10 @@ export function ServicesPanel({view,user,catalog,send,busy,enabled}){
  <button disabled={disabled||!mu||mu.condition.version!==1||!maintenanceBase||mu.kind==='ship'&&!maintenanceFlight} onClick={()=>send('logistics',{type:'repair-fighters',queueId:newId(),unitId:maintenanceUnit,facilityId:maintenanceBase,...(mu.kind==='ship'?{flightId:maintenanceFlight}:{})})}>Schedule Fighter Overhaul</button>
  {mu?.kind==='fighter'&&<><Select label="Donor Flight" value={maintenanceDonor} onChange={setMaintenanceDonor} disabled={disabled} items={donors.map(v=>({id:v.id,label:nameFor(catalog,v.catalogId)+' · '+v.id}))}/><button disabled={disabled||!maintenanceBase||!maintenanceDonor} onClick={()=>send('logistics',{type:'combine-fighters',unitId:maintenanceUnit,donorId:maintenanceDonor,facilityId:maintenanceBase})}>Replenish From Donor Flight</button></>}
  </details>}
- {view.definition.logistics&&fieldFighters.length>0&&<details open><summary>Field Fighter Recovery</summary>
+ {view.definition.logistics&&(fieldFighters.length>0||liberatedFighters.length>0)&&<details open><summary>Field Fighter Recovery</summary>
  <p>Recover Saved Aircraft At Their Battle Hex. Aircraft Retain Damage And Spent Ammunition.</p>
  <Select label="Recovery Carrier" value={transferCarrier} onChange={setTransferCarrier} disabled={disabled} items={view.units.filter(v=>v.kind==='ship'&&v.condition.version===1).map(v=>({id:v.id,label:nameFor(catalog,v.catalogId)+' · '+v.id}))}/>
+ {liberatedFighters.map(x=><div className="campaign-order" key={x.donorId+':'+x.id}><p>{nameFor(catalog,x.flightType)} · Liberated · {where(x.location)}</p><button disabled={disabled||!carrier||!same(carrierFleet?.location,x.location)} onClick={()=>send('logistics',{type:'recover-captive-fighter',carrierId:transferCarrier,donorId:x.donorId,craftId:x.id})}>Recover Liberated Fighter</button></div>)}
  {fieldFighters.map(x=><div className="campaign-order" key={x.encounterId+':'+x.craftId+':'+x.slot}><p>{nameFor(catalog,x.flightType)} · Slot {x.slot} · {where(x.location)} · Damage {x.fighter.damage}</p><button disabled={disabled||!carrier||!same(carrierFleet?.location,x.location)} onClick={()=>send('logistics',{type:'recover-field-fighter',carrierId:transferCarrier,encounterId:x.encounterId,craftId:x.craftId,slot:x.slot})}>Recover Fighter</button></div>)}</details>}
  {view.definition.logistics&&view.definition.independentFighters&&<details><summary>Fighter Transport</summary>
  <p className="hint">Embark Or Disembark At A Friendly Facility. Prepare An Initial Carrier Before Its First Transfer. Saved Complement And Hangar Capacity Are Validated By The Server. Transfers Do Not Repair Or Replace Fighters.</p>

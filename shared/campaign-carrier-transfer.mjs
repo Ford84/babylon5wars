@@ -94,3 +94,24 @@ export function recoverCampaignFieldFighter(s,c,a,rules,room=campaignCarrierRoom
  s.journal.push({type:'campaign-logistics',audience:[a],message:'Field fighter recovered aboard '+carrier.id});
  validateCampaign(s);
 }
+
+ // A captured host may have returned to the fighter's own side, but lacked
+ // a compatible bay when combat ended. Transfer its actual captive once.
+export function recoverCampaignCaptiveFighter(s,c,a,rules,room=campaignCarrierRoom){
+ check(Object.keys(c).every(k=>['type','carrierId','donorId','craftId'].includes(k))&&typeof c.craftId==='string','Invalid captive recovery command');
+ const carrier=s.units.find(u=>u.id===c.carrierId),donor=s.units.find(u=>u.id===c.donorId),dst=carrierContext(s,a,carrier,true),src=donor===carrier?dst:carrierContext(s,a,donor,true);
+ check(same(src.f.location,dst.f.location),'Both ships must occupy the recovery hex');
+ const p=copy(dst.p),q=donor===carrier?p:copy(src.p),entry=q.captives?.find(z=>z.kind==='fighter'&&z.craft.id===c.craftId&&z.craft.owner_id===a);
+ check(entry,'Liberated fighter unavailable');
+ const original=entry.craft,d=fighterFlightData(original.flightType),x=original.fighters[0];
+ check(d&&x&&Number.isSafeInteger(x.damage)&&x.damage>=0&&x.damage<d.structureBoxes&&!x.destroyed&&!x.lost&&x.pilot!=='killed'&&!x.shadowBombLink,'Unrecoverable airframe');
+ if(donor===carrier)dst.b.fighterFlights=dst.b.fighterFlights.filter(z=>z.id!==original.id);
+ const flight=rebaseCampaignClocks(original,q.sourceTurn-p.sourceTurn),fighter=rebaseCampaignClocks(x,q.sourceTurn-p.sourceTurn),space=room(dst.b,dst.ship,flight);
+ check(space,'Insufficient compatible operational hangar capacity');
+ let n=p.fighterFlights.length;while(p.fighterFlights.some(z=>z.id==='captive-recovery-'+n)||p.captives?.some(z=>z.craft.id==='captive-recovery-'+n))n++;
+ p.fighterFlights.push(recoveredCampaignFlight(flight,fighter,dst.ship,space,p.sourceTurn,'captive-recovery-'+n));
+ q.captives=q.captives.filter(z=>z!==entry);if(!q.captives.length)delete q.captives;
+ validateCarryover(p,carrier);if(donor!==carrier)validateCarryover(q,donor);
+ carrier.condition=p;if(donor!==carrier)donor.condition=q;
+ s.journal.push({type:'campaign-logistics',audience:[a],message:'Liberated fighter recovered aboard '+carrier.id});validateCampaign(s);
+}
