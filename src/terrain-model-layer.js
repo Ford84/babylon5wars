@@ -210,6 +210,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   const seconds=clock()/1000,phases=[];
   for(const a of animations){const data=boundsByAnimation.get(a);if(!data?.celestial)continue;const phase=(seconds%a.periodSeconds)/a.periodSeconds;a.seek(phase*a.periodSeconds);phases.push({...data.celestial,periodSeconds:a.periodSeconds,phase});}
   host.dataset.terrainCelestialPhases=JSON.stringify(phases);
+  host.dataset.terrainCelestialSampleSeconds=String(seconds);
  }
  // Demand-driven terrain animation: no RAF loop when the board has no animated
  // planet or dust cloud; cap render frequency, not celestial elapsed time.
@@ -249,7 +250,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  }
  function stopAnimations(){
   if(frame!==null)cancelFrame(frame);frame=null;lastTime=null;
-  for(const animation of animations)animation.dispose();animations=[];activeAnimations.clear();host.dataset.terrainCelestialPhases='[]';host.dataset.terrainActiveAnimations='0';host.dataset.terrainAnimationObjects='0';
+  for(const animation of animations)animation.dispose();animations=[];activeAnimations.clear();host.dataset.terrainCelestialPhases='[]';delete host.dataset.terrainCelestialSampleSeconds;host.dataset.terrainActiveAnimations='0';host.dataset.terrainAnimationObjects='0';
  }
  function release(lease){if(leases.delete(lease))lease.release();}
  function clear(){revision++;refreshCelestialLOD=()=>{};stopAnimations();gravityObject=null;whirlpoolObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
