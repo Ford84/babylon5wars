@@ -46,6 +46,26 @@ export function centreModel(source,diameter,layers=[],surfaceOnly=false){
  const layerContents=layers.map(layer=>layer.clone(true));for(const layer of layerContents)pivot.add(layer);
  pivot.position.copy(c.negate());const outer=new THREE.Group();outer.add(pivot);outer.scale.setScalar(diameter/extent);return {outer,content,layerContents};
 }
+// Luna is a single solid globe. Fit its actual mesh sphere after the animated
+// pose is applied, rather than trusting an import-time AABB or source scale.
+// Keep the board anchor and size on the independent presentation wrapper.
+function lunaFootprintFit(outer,content,p){
+ const meshes=[];content.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ if(meshes.length!==1)throw Error('Luna must contain one solid globe');
+ const mesh=meshes[0],pivot=content.parent;
+ if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere();
+ const sphere=new THREE.Sphere(),centre=new THREE.Vector3();
+ const measure=()=>sphere.copy(mesh.geometry.boundingSphere).applyMatrix4(mesh.matrixWorld);
+ function fit(){
+  outer.scale.setScalar(1);pivot.position.set(0,0,0);outer.updateWorldMatrix(true,true);
+  measure();
+  if(!Number.isFinite(sphere.radius)||sphere.radius<=0)throw Error('Invalid Luna surface radius');
+  pivot.position.copy(outer.worldToLocal(centre.copy(sphere.center))).negate();
+  outer.scale.setScalar(p.radius/sphere.radius);outer.updateWorldMatrix(true,true);
+ }
+ fit();
+ return {fit,bounds(){outer.updateWorldMatrix(true,true);measure();return {id:p.id,targetDiameter:2*p.radius,actualDiameter:2*sphere.radius,centre:sphere.center.toArray(),targetCentre:[p.x,0,p.z]};}};
+}
 function random(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 // Small groups retain one draw batch per source mesh. Larger groups use fixed
 // world-space chunks so Three.js can cull each instance buffer independently.
@@ -282,7 +302,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   host.dataset.terrainDustHexes=String(dust.hexCount);host.dataset.terrainDustClusters=String(dust.clusterCount);host.dataset.terrainDustWisps=String(dust.wisps.length);host.dataset.terrainDustGrains=String(dust.grains.length);
   host.dataset.terrainMeteorHexes=String(meteor.hexCount);host.dataset.terrainMeteorClusters=String(meteor.clusterCount);host.dataset.terrainMeteorRocks=String(meteor.tracks.length);host.dataset.terrainMeteorDetailed='0';host.dataset.terrainMeteorOriginalDetailed='0';host.dataset.terrainMeteorSharedTextured='0';host.dataset.terrainMeteorSourceScenes='[]';host.dataset.terrainMeteorBatches='0';host.dataset.terrainMeteorProxy='0';host.dataset.terrainMeteorLoaded='0';host.dataset.terrainMeteorParticles='0';host.dataset.terrainMeteorRenderer='none';
   host.dataset.terrainDebrisPieces=String(debris.length);host.dataset.terrainDebrisLoaded='0';
-  const note=()=>{host.dataset.terrainAtmosphereEnvelopes=JSON.stringify([...atmospheres.values()]);host.dataset.terrainEarthProfileCount=String(earthCount);host.dataset.terrainTheiaProfileCount=String(theiaCount);host.dataset.terrain4KPlanetsLoaded=String(fourK);host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainTexturedAsteroidHexes=String(fieldHexes);host.dataset.terrainAsteroidInstances=String(fieldCount);host.dataset.terrainAsteroidBatches=String(fieldBatches);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainIndividualAsteroidsLoaded=String(individualCount);host.dataset.terrainIndividualAsteroidBatches=String(individualBatches);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.earthTextureDiagnostics=JSON.stringify([...earthDiagnostics.values()]);host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,asset])=>({id,...asset})));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainUltraPlanetsLoaded=String(ultra);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(planetAnimations.size);render();};
+  const note=()=>{host.dataset.terrainAtmosphereEnvelopes=JSON.stringify([...atmospheres.values()]);host.dataset.terrainEarthProfileCount=String(earthCount);host.dataset.terrainTheiaProfileCount=String(theiaCount);host.dataset.terrain4KPlanetsLoaded=String(fourK);host.dataset.terrainModelsLoaded=String(loaded);host.dataset.terrainModelsUnavailable=String(failed);host.dataset.terrainAsteroidHexes=String(plan.asteroids.length);host.dataset.terrainTexturedAsteroidHexes=String(fieldHexes);host.dataset.terrainAsteroidInstances=String(fieldCount);host.dataset.terrainAsteroidBatches=String(fieldBatches);host.dataset.terrainPlanetCount=String(plan.planets.length);host.dataset.terrainIndividualAsteroidCount=String(plan.rocks.length);host.dataset.terrainIndividualAsteroidsLoaded=String(individualCount);host.dataset.terrainIndividualAsteroidBatches=String(individualBatches);host.dataset.terrainPlanetQuality=selectedQuality;host.dataset.earthTextureDiagnostics=JSON.stringify([...earthDiagnostics.values()]);host.dataset.terrainPlanetAssets=JSON.stringify([...planetAssets].map(([id,asset])=>({id,...asset})));host.dataset.terrainMoonBounds=JSON.stringify([...planetRecords.values()].flatMap(record=>record.current?.lunaFit?[record.current.lunaFit.bounds()]:[]));host.dataset.terrainPlanetAnimations=JSON.stringify([...planetAnimations.values()]);host.dataset.terrainHighPlanetsLoaded=String(high);host.dataset.terrainUltraPlanetsLoaded=String(ultra);host.dataset.terrainStandardPlanetsLoaded=String(standard);host.dataset.terrainPlanetFallbacks=String(fallbacks);host.dataset.terrainAnimatedPlanets=String(planetAnimations.size);render();};
   const attempt=async(model,apply)=>{
    const lease=acquire(model);leases.add(lease);
    try{const source=await lease.ready;if(!active())return false;apply(source);return true;}
@@ -319,8 +339,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
        if(spin)spins.push(spin);
       }
       if(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4))throw Error('Incomplete or unsynchronised planet animation');
-      const first=spins[0];
-      const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>spins.forEach(spin=>spin.update(dt)),seek:seconds=>spins.forEach(spin=>spin.seek(seconds)),dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
+      const first=spins[0],lunaFit=p.model.id==='planet-moon'?lunaFootprintFit(outer,content,p):null;
+      const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>{spins.forEach(spin=>spin.update(dt));lunaFit?.fit();},seek:seconds=>{spins.forEach(spin=>spin.seek(seconds));lunaFit?.fit();},dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
       // Apply the same materials to all four tiers after assembling all GLB parts.
       // Earth gameplay atmosphere coverage remains represented by its hex overlay.
       if(choice.renderProfile==='earth'){
@@ -346,7 +366,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
        if(previous.fallback)fallbacks--;
       }else{root.remove(record.proxy);loaded++;if(record.failed){failed--;record.failed=false;}}
       if(choice.renderProfile==='earth')earthCount++;else if(choice.renderProfile==='theia')theiaCount++;
-      owned.push(...resources);root.add(outer);record.current={outer,animation,resources,leases:acquired,choice,fallback:choice!==choices[0]};
+      owned.push(...resources);root.add(outer);record.current={outer,animation,resources,leases:acquired,choice,lunaFit,fallback:choice!==choices[0]};
       addAnimation(animation,sphereBounds(p),outer,false,null,{id:p.id,modelId:p.model.id});
       planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});
      }catch(error){for(const spin of spins)spin.dispose();for(const resource of resources)resource.dispose();for(const lease of acquired)release(lease);throw error;}

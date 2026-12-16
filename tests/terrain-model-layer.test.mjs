@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {createTerrainModelLayer,centreModel,createPlanetAnimation,asteroidFieldDensity,asteroidFieldInstances,individualAsteroidInstances} from '../src/terrain-model-layer.js';
 import {EARTH_RENDER_PROFILE,EARTH_STAGE3_RENDER_PROFILE,EARTH_RENDER_LAYER,THEIA_RENDER_PROFILE,THEIA_RENDER_LAYER,correctEarthAtmosphere} from '../src/earth-render-profile.js';
 import {MAP_PRESETS} from '../shared/battle-setup.mjs';
-import {newTerrainZone} from '../shared/terrain-editor.mjs';
+import {newTerrainZone,placeMoonInstance,paintTerrainHexes} from '../shared/terrain-editor.mjs';
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 function source(){
  const root=new THREE.Group(),globe=new THREE.Mesh(new THREE.SphereGeometry(1,8,4),new THREE.MeshBasicMaterial());
@@ -53,6 +53,40 @@ test('planet clones animate independently; centring wrapper does not overwrite a
  assert.equal(b.content.getObjectByName('planet').rotation.y,0);
  assert.equal(original.getObjectByName('planet').rotation.y,0);
  spin.dispose();
+});
+test('Luna rendered sphere remains centred and footprint-sized at every tier and animated pose',async()=>{
+ const original=source(),globe=original.getObjectByName('planet');
+ // Simulate an imported transform growing and moving the moon during its spin.
+ // The presentation layer must enforce the painted footprint, not the source scale.
+ original.animations=[new THREE.AnimationClip('Moon pose',2,[
+  new THREE.NumberKeyframeTrack('planet.rotation[y]',[0,2],[0,Math.PI*2]),
+  new THREE.VectorKeyframeTrack('planet.scale',[0,1,2],[1,1,1,12,12,12,1,1,1]),
+  new THREE.VectorKeyframeTrack('planet.position',[0,1,2],[0,0,0,30,4,-20,0,0,0])
+ ])];
+ const f=fixture(()=>({ready:Promise.resolve(original),release(){}}));
+ const centre={q:8,r:8},ring=[centre,{q:9,r:8},{q:9,r:7},{q:8,r:7},{q:7,r:8},{q:7,r:9},{q:8,r:9}];
+ try{
+  for(const [quality,tier] of [['standard',1],['high',2],['4k',4],['ultra',8]]){
+   for(const hexes of [[centre],ring]){
+    const moon={...newTerrainZone('moon',[],MAP_PRESETS.standard),id:'luna-fit',modelId:'planet-moon',hexes};
+    f.layer.update([moon],quality);await settle();
+    assert.equal(f.host.dataset.terrainModelsUnavailable,'0');
+    assert.equal(JSON.parse(f.host.dataset.terrainPlanetAssets)[0].url,'/models/terrain/high/luna_'+tier+'k.glb');
+    const [diagnostic]=JSON.parse(f.host.dataset.terrainMoonBounds);
+    const radius=hexes.length===1?9:9+12*Math.sqrt(3),expectedCentre=new THREE.Vector3(Math.sqrt(3)*12*(centre.q+centre.r/2),0,18*centre.r);
+    assert.ok(Math.abs(diagnostic.actualDiameter-2*radius)<1e-5);
+    for(const seconds of [0,900,1800,2700]){
+     f.step(seconds*1000);
+     const rendered=f.scene.getObjectByName('planet');
+     rendered.updateWorldMatrix(true,true);
+     const sphere=rendered.geometry.boundingSphere.clone().applyMatrix4(rendered.matrixWorld);
+     assert.ok(Math.abs(sphere.radius-radius)<1e-5,quality+' '+hexes.length+' '+seconds);
+     assert.ok(sphere.center.distanceTo(expectedCentre)<1e-5);
+    }
+   }
+  }
+  assert.equal(globe.scale.x,1,'shared cached source is unchanged');
+ }finally{f.layer.dispose();}
 });
 test('terrain high quality requests actual high URL and animates only while terrain exists',async()=>{
  const urls=[],released=[];
@@ -270,7 +304,7 @@ test('dust terrain schedules animation without GLB loads, retains planet diagnos
 
 import {darkMatterModelPlan} from '../shared/terrain-dust.mjs';
 import {createDarkMatterCloudObject} from '../src/dust-cloud-object.js';
-import {atmosphericPlanetPlacement,planetGlobePlacement,terrainModelPlan,planetaryEdgeHexes} from '../shared/terrain-models.mjs';
+import {atmosphericPlanetPlacement,planetGlobePlacement,terrainModelPlan,planetaryEdgeHexes,PLANETOID_MODELS,planetModelChoices} from '../shared/terrain-models.mjs';
 import {boardHexes} from '../shared/battle-setup.mjs';
 import {hexWorld} from '../shared/map-camera.mjs';
 import {fitPlanetAtmosphere} from '../src/planet-atmosphere-placement.js';
@@ -870,5 +904,68 @@ test('close proximity disc meets bottom edge at large display scale without a so
   const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2};
   assert.ok(Math.abs(Math.hypot(p.x-mid.x,p.z-mid.z)-p.discRadius-Math.sqrt(3)*6)<1e-6);
   assert.ok(!terrainDisplayObjects([h]).some(o=>o.kind==='black-hole'));
+ }
+});
+
+test('five Luna instances share one cached model but preserve distinct world bounds on resize, removal and quality change',async()=>{
+ const map=MAP_PRESETS.standard,original=source(),first={...newTerrainZone('moon',[],map),modelId:'planet-moon'};
+ let state={zones:[first],selectedId:first.id};
+ const centres=[{q:3,r:3},{q:10,r:4},{q:4,r:14},{q:13,r:17},{q:10,r:27}];
+ for(const [radius,centre] of centres.entries())state=placeMoonInstance(map,state.zones,state.selectedId,centre,radius);
+ const f=fixture(()=>({ready:Promise.resolve(original),release(){}}));
+ async function verify(zones,quality){
+  f.layer.update(zones,quality);await settle();
+  const plan=terrainModelPlan(map,zones).planets;
+  const bounds=JSON.parse(f.host.dataset.terrainMoonBounds),assets=JSON.parse(f.host.dataset.terrainPlanetAssets);
+  assert.equal(f.host.dataset.terrainModelsUnavailable,'0');
+  assert.equal(Number(f.host.dataset.terrainPlanetCount),plan.length);
+  assert.equal(bounds.length,plan.length);assert.equal(assets.length,plan.length);
+  assert.equal(Number(f.host.dataset.terrainAnimatedPlanets),plan.length);
+  for(const body of plan){
+   const b=bounds.find(x=>x.id===body.id);assert.ok(b,body.id);
+   assert.ok(Math.abs(b.actualDiameter-2*body.radius)<1e-5,body.id);
+   assert.ok(b.centre.every((v,i)=>Math.abs(v-[body.x,0,body.z][i])<1e-5),body.id);
+  }
+  const meshes=[];f.scene.traverse(o=>{if(o.isMesh&&o.name==='planet')meshes.push(o);});
+  assert.equal(meshes.length,plan.length);assert.equal(new Set(meshes.map(m=>m.uuid)).size,plan.length);
+  assert.ok(meshes.every(m=>m.geometry===original.getObjectByName('planet').geometry));
+  assert.ok(assets.every(a=>a.url.endsWith(quality==='high'?'luna_2k.glb':'luna_1k.glb')));
+ }
+ try{
+  await verify(state.zones,'high');f.step(900000);
+  const edited=state.zones.map((h,i)=>i===2?{...h,hexes:paintTerrainHexes(map,[],centres[2],1)}:h);
+  await verify(edited,'standard');
+  await verify(edited.filter((_,i)=>i!==1),'standard');
+  assert.equal(original.getObjectByName('planet').scale.x,1);
+ }finally{f.layer.dispose();}
+});
+
+test('every planetoid shares its cached geometry but preserves five independent animated clones at two qualities',async()=>{
+ const map=MAP_PRESETS.standard,centres=[{q:3,r:3},{q:10,r:4},{q:4,r:14},{q:13,r:17},{q:10,r:27}];
+ for(const model of Object.values(PLANETOID_MODELS)){
+  const original=source(),draft={...newTerrainZone('moon',[],map),modelId:model.id};
+  let state={zones:[draft],selectedId:draft.id};
+  for(const [radius,centre] of centres.entries())state=placeMoonInstance(map,state.zones,state.selectedId,centre,radius);
+  const f=fixture(()=>({ready:Promise.resolve(original),release(){}}));
+  try{
+   for(const quality of ['high','standard']){
+    f.layer.update(state.zones,quality);await settle();
+    const plan=terrainModelPlan(map,state.zones).planets,assets=JSON.parse(f.host.dataset.terrainPlanetAssets),animations=JSON.parse(f.host.dataset.terrainPlanetAnimations);
+    assert.equal(f.host.dataset.terrainModelsUnavailable,'0',model.id);
+    assert.equal(assets.length,5,model.id);assert.equal(animations.length,5,model.id);
+    assert.ok(assets.every(a=>a.url===planetModelChoices(model,quality)[0].url),model.id);
+    assert.ok(animations.every(a=>a.modelId===model.id&&a.periodSeconds===3600),model.id);
+    const meshes=[];f.scene.traverse(o=>{if(o.isMesh&&o.name==='planet')meshes.push(o);});
+    assert.equal(meshes.length,5,model.id);assert.equal(new Set(meshes.map(m=>m.uuid)).size,5,model.id);
+    for(const body of plan){
+     const mesh=meshes.find(m=>m.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(body.x,0,body.z))<1e-5);
+     assert.ok(mesh,model.id+' '+body.id);
+     assert.ok(mesh.geometry===original.getObjectByName('planet').geometry);
+     assert.ok(Math.abs(mesh.getWorldScale(new THREE.Vector3()).x-body.radius)<1e-5,model.id+' '+body.id);
+    }
+   }
+   f.layer.update(state.zones.slice(1),'standard');await settle();
+   assert.equal(Number(f.host.dataset.terrainAnimatedPlanets),4,model.id);
+  }finally{f.layer.dispose();}
  }
 });
