@@ -9,7 +9,7 @@ const trial=u=>u.private_state.trial;
 const select=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(o??{},k)).map(k=>[k,copy(o[k])]));
 // Translate local battle clocks, preserving future delays and past history;
 // the campaign does not equate a strategic pulse with one tactical turn.
-const turnKeys=new Set(['turn','lastCriticalTurn','lastRepairTurn','repairLandedTurn','completedTurn','majorInitiativeTurn','disabledTurn','recoveredTurn','launchedTurn','lastWeaponTurn','lastDamagedTurn','hangarInterruptedTurn','transferTurn','cargoTransferTurn','ammoLaunchTurn','lastHitTurn','hangarActionTurn','readyTurn','committedTurn','extraRechargeTurn','cooldownTurn','stabiliseThrough','osatStabiliseThrough','lastDischargeTurn','dischargedTurn','lastHitTurn','lastFiredTurn','lastActivatedTurn']);
+const turnKeys=new Set(['turn','lastCriticalTurn','lastRepairTurn','repairLandedTurn','completedTurn','majorInitiativeTurn','disabledTurn','recoveredTurn','launchedTurn','lastWeaponTurn','lastDamagedTurn','hangarInterruptedTurn','transferTurn','cargoTransferTurn','ammoLaunchTurn','lastAmmoReloadTurn','lastDropoutTurn','shockDropoutTurn','capturedTurn','escapedTurn','lastHitTurn','hangarActionTurn','readyTurn','committedTurn','extraRechargeTurn','cooldownTurn','stabiliseThrough','osatStabiliseThrough','lastDischargeTurn','dischargedTurn','lastHitTurn','lastFiredTurn','lastActivatedTurn']);
 export function rebaseCampaignClocks(value,sourceTurn,key=''){
  if(Array.isArray(value))return value.map(v=>rebaseCampaignClocks(v,sourceTurn));
  if(record(value)){
@@ -37,11 +37,11 @@ export function captureInitialCampaignCondition(battle,ship){
  return capturePortableShip(battle,ship);
 }
 function capturePortableShip(battle,ship){
- const t=trial(ship);check(record(t.condition)&&record(t.condition.damage)&&record(t.condition.effects),'Missing authoritative ship condition');
+ const t=trial(ship),captives=(battle.campaignCaptives??[]).filter(x=>x.craft.capturedBy===ship.id);check(record(t.condition)&&record(t.condition.damage)&&record(t.condition.effects),'Missing authoritative ship condition');
  check(!t.condition.damage.shipDestroyed,'Destroyed ship cannot return to service');
  // Target-specific EW locks cannot refer to a future battle's units.
  check(!(t.condition.effects.ewLock?.turn>battle.turn),'Resolve pending target-specific EW lock before transfer');
- return {version:1,initial:false,catalogId:t.libraryId,dataRevision:t.shipDataRevision??null,sourceTurn:battle.turn,condition:copy(t.condition),inventory:select(t,inventoryKeys),advanced:select(t.advancedSystems,advancedKeys),jump:t.jump?{readyTurn:t.jump.readyTurn??battle.turn,powered:t.jump.powered!==false}:null,fighterFlights:craftFor(battle,ship,'fighterFlights'),shuttles:craftFor(battle,ship,'shuttles'),...(t.condition.damage.shadowBombs?{shadowFlights:copy((battle.campaignShadowFlights??[]).filter(f=>f.carrierId===ship.id))}:{})};
+ return {version:1,initial:false,catalogId:t.libraryId,dataRevision:t.shipDataRevision??null,sourceTurn:battle.turn,condition:copy(t.condition),inventory:select(t,inventoryKeys),advanced:select(t.advancedSystems,advancedKeys),jump:t.jump?{readyTurn:t.jump.readyTurn??battle.turn,powered:t.jump.powered!==false}:null,fighterFlights:craftFor(battle,ship,'fighterFlights'),shuttles:craftFor(battle,ship,'shuttles'),...(captives.length?{captives:copy(captives)}:{}),...(t.condition.damage.shadowBombs?{shadowFlights:copy((battle.campaignShadowFlights??[]).filter(f=>f.carrierId===ship.id))}:{})};
 }
 export function validateCarryover(p,u){
  check(record(p)&&p.version===1&&p.initial===false&&p.catalogId===u.catalogId&&p.dataRevision===u.dataRevision&&integer(p.sourceTurn,1),'Invalid portable ship condition');
@@ -52,6 +52,9 @@ export function validateCarryover(p,u){
  }
  check(p.jump===null||record(p.jump)&&integer(p.jump.readyTurn,0)&&typeof p.jump.powered==='boolean','Invalid saved jump readiness');
  check(p.fighterFlights.every(f=>typeof f.flightType==='string'&&Array.isArray(f.fighters)&&new Set(f.fighters.map(x=>x.slot)).size===f.fighters.length),'Invalid saved fighter flight');
+ if(p.captives!==undefined){
+  check(Array.isArray(p.captives)&&new Set(p.captives.map(x=>x.craft?.id)).size===p.captives.length&&p.captives.every(x=>record(x)&&['fighter','shuttle'].includes(x.kind)&&record(x.craft)&&typeof x.craft.id==='string'&&typeof x.craft.owner_id==='string'&&typeof x.craft.capturedBy==='string'&&x.craft.status==='captured'&&!x.craft.tractorHeld&&!x.craft.podAttachment&&(x.kind!=='fighter'||typeof x.craft.flightType==='string'&&Array.isArray(x.craft.fighters)&&x.craft.fighters.length===1&&!x.craft.fighters[0].destroyed&&!x.craft.fighters[0].lost)),'Invalid saved captive complement');
+ }
  validateShadowCampaignCondition(p,u);
  return p;
 }
@@ -99,8 +102,15 @@ export function restoreCampaignCondition(battle,ship,p,u){
   });
   battle[key]=(battle[key]??[]).filter(c=>c.carrierId!==ship.id).concat(imported);
  }
+ for(const [i,{kind,craft}] of (p.captives??[]).entries()){
+  const n=rebaseCampaignClocks(copy(craft),from);n.id=ship.id+'-campaign-captive-'+i;n.carrierId=ship.id;n.capturedBy=ship.id;n.capturedTurn=0;n.q=ship.q;n.r=ship.r;n.facing=ship.facing;n.motionFacing=ship.facing;n.speed=ship.speed;n.initiative=null;
+  for(const k of ['campaignIndependent','campaignReadiness','campaignAmbushAdvantage','movement','partialFlightRoot','originalCarrierId'])delete n[k];
+  if(n.owner_id===ship.owner_id)delete n.resistingPilot;
+  if(n.resistingPilot){n.resistingPilot.slotId=n.resistingPilot.hangarId+':captive:'+n.id;delete n.resistingPilot.protectedTurn;delete n.resistingPilot.protectedMark;}
+  battle[kind==='fighter'?'fighterFlights':'shuttles'].push(n);
+ }
  // Operations always uses the explicit surviving craft lists, never purchases.
- t.fighterComplement=battle.fighterFlights.filter(c=>c.carrierId===ship.id).map(f=>copy(f));
+ t.fighterComplement=battle.fighterFlights.filter(c=>c.carrierId===ship.id&&c.status==='aboard').map(f=>copy(f));
  restoreShadowCampaignCondition(battle,ship,p);
  return resetCampaignSpecialistClocks(t);
 }

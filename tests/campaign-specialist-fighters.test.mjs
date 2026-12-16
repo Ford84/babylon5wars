@@ -1,3 +1,5 @@
+import {settleCampaignCraft} from '../shared/campaign-craft-aftermath.mjs';
+import {reconcileRebuiltCampaignMagazines} from '../shared/campaign-fleet.mjs';
 import {settleShadowCampaignBombs,expireShadowCampaignLinks,validateShadowCampaignCondition,restoreShadowCampaignCondition} from '../shared/campaign-shadow-bombs.mjs';
 import {initialBombLedger,launchBomb,bombAvailability,syncBombStructure} from '../shared/shadow-fighter-bombs.mjs';
 import {refreshSatelliteControl} from '../shared/orbital-satellite.mjs';
@@ -176,4 +178,21 @@ test('field overflow is recovered once at its original hex without repairing or 
  recoverCampaignFieldFighter(s,cmd,'p1',rules,()=>({}));const x=carrier.condition.fighterFlights[0].fighters[0];
  assert.equal(x.damage,2);assert.equal(x.ammunition,0);assert.equal(x.repairing,true);assert.equal(x.repairLandedTurn,4);assert.equal(entry.transportReceipt.carrierId,carrier.id);
  assert.throws(()=>recoverCampaignFieldFighter(s,cmd,'p1',rules,()=>({})),RangeError);validateCampaign(s);
+});
+
+test('boarded prisoners survive on the actual host, occupy capacity and retain original allegiance on restoration',()=>{
+ const host={id:'host',owner_id:'p2',q:1,r:2,facing:3,speed:0,private_state:{trial:{libraryId:'test',shipDataRevision:1,condition:{damage:{tracks:{}},effects:{}}}}};
+ const prisoner={id:'prisoner',owner_id:'p1',carrierId:'enemy',capturedBy:'host',status:'captured',flightType:sentri,capturedTurn:2,hangarBayId:'bay',resistingPilot:{hangarId:'bay',structureId:'structure',slotId:'old',protectedTurn:3},fighters:[{slot:1,damage:2,ammunition:{test:0}}]};
+ const b={status:'finished',turn:4,ships:[host],fighterFlights:[prisoner],shuttles:[]};
+ const result=settleCampaignCraft(b,[host],'p2',()=>null);assert.equal(result[0].disposition,'captured');assert.equal(b.fighterFlights.length,0);assert.equal(b.campaignCaptives.length,1);
+ const u={catalogId:'test',dataRevision:1},p=captureCampaignCondition(b,host);assert.equal(p.captives[0].craft.owner_id,'p1');
+ const next={...copy(host),id:'next'},nb={fighterFlights:[],shuttles:[]};restoreCampaignCondition(nb,next,p,u);
+ const captive=nb.fighterFlights[0];assert.equal(captive.capturedBy,'next');assert.equal(captive.carrierId,'next');assert.equal(captive.owner_id,'p1');assert.equal(captive.fighters[0].damage,2);assert.deepEqual(captive.fighters[0].ammunition,{test:0});assert.equal(captive.resistingPilot.protectedTurn,undefined);assert.equal(next.private_state.trial.fighterComplement.length,0);
+ next.owner_id='p1';nb.turn=3;settleCampaignCraft(nb,[next],'p1',()=>({bayId:'bay'}));assert.equal(nb.campaignCaptives.length,0);assert.equal(nb.fighterFlights[0].status,'aboard');assert.equal(nb.fighterFlights[0].fighters[0].damage,2);assert.equal(nb.fighterFlights[0].capturedBy,undefined);
+});
+
+test('facility replacement of a destroyed magazine retains zero stock',()=>{
+ const h={scs:{systems:[{id:'rack',kind:'weapon',boxes:4,section:'primary'},{id:'intact',kind:'weapon',boxes:4,section:'primary'}]}},p={inventory:{ballisticLaunchers:{rack:{magazineDestroyed:true,stored:0,missileCounts:{},online:false,chargedTurns:0},intact:{stored:2,missileCounts:{standard:2}}}}};
+ reconcileRebuiltCampaignMagazines(p,h,{mode:'self',targets:[{id:'rack',marked:4}]});assert.equal(p.inventory.ballisticLaunchers.rack.magazineDestroyed,true);
+ reconcileRebuiltCampaignMagazines(p,h,{mode:'facility',targets:[{id:'rack',marked:4}]});assert.equal(p.inventory.ballisticLaunchers.rack.magazineDestroyed,false);assert.equal(p.inventory.ballisticLaunchers.rack.stored,0);assert.deepEqual(p.inventory.ballisticLaunchers.rack.missileCounts,{});assert.equal(p.inventory.ballisticLaunchers.intact.stored,2);
 });

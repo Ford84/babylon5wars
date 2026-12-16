@@ -35,6 +35,7 @@ function carrierContext(s,a,u,field=false){
  const p=validateCarryover(u.condition,u);
  const ship={id:u.id,owner_id:a,q:0,r:0,facing:0,speed:0,private_state:{trial:{...copy(u.purchase),...copy(p.inventory),libraryId:u.catalogId,condition:copy(p.condition),advancedSystems:copy(p.advanced)}}};
  const b={turn:p.sourceTurn+2,ships:[ship],fighterFlights:p.fighterFlights.map(f=>({...copy(f),carrierId:u.id})),shuttles:p.shuttles.map(f=>({...copy(f),carrierId:u.id}))};
+ for(const {kind,craft} of p.captives??[])b[kind==='fighter'?'fighterFlights':'shuttles'].push({...copy(craft),carrierId:u.id,capturedBy:u.id});
  return {p,f,ship,b};
 }
 export function transferCampaignFighters(s,c,a,rules,room=campaignCarrierRoom){

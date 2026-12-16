@@ -609,3 +609,5 @@ Kitchen Sink §§6.9, 6.11 (pp60–61) distinguish recovered airframes, survivin
 
 ### Campaign field fighter overflow (16 December)
 Kitchen Sink §6.9 p60 defines field-holder recovery and escape carrier capacity; §6.11 p61 distinguishes temporary tactical repair. A strategic same-hex later loading command is the explicit logistics convention for recovered aircraft without an immediate hangar slot. Exact airframe and ammo retained, one claim only, dropout repair still required. No published time conversion assumed. Focused specialist fighter regression added; actual engine/CI pending.
+
+- Campaign captive custody: Kitchen Sink §6.9 (p.60) leaves captured-pilot fate to campaign rules; retained actual tactical boarding records and host capacity rather than inventing exchange terms. §13.5: facility replacement restores rebuilt systems, not finite consumed stock. Shadow integrated structure exclusions retained.

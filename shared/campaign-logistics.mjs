@@ -76,6 +76,9 @@ function plan(s,u,c,rules){
   if(marked)targets.push({id:block.id,marked});
   for(const x of sys.filter(x=>x.kind!=='structure'&&tracks[x.id]?.marked>=x.boxes)){check(x.repairAllowed!==false,'Section contains an irreparable specialist system');targets.push({id:x.id,marked:tracks[x.id].marked});}
   check(targets.length>0,'Section has no repairable damage');
+  // A rebuilt system does not retain the critical faults of the destroyed hardware.
+  const rebuilt=new Set(targets.filter(t=>sys.some(x=>x.id===t.id&&x.kind!=='structure'&&t.marked>=x.boxes)).map(t=>t.id));
+  criticalIds=criticalRecords.filter(x=>rebuilt.has(x.systemId)&&x.completedTurn===undefined).map(x=>x.id);
   if(destroyed){
    check(provider.shipyard,'Destroyed section requires shipyard');const k=enduranceClass(p.shipClass),pct=k==='heavy_combat'?25:k==='capital'?15:0;
    const time=s.definition.economy?.construction.find(x=>x.class===p.shipClass)?.pulses??s.definition.logistics.constructionTimes[p.shipClass];
@@ -210,7 +213,7 @@ export function settleLogisticsPulse(s,rules){
    for(const t of q.targets)d.damage.tracks[t.id].marked=0;
    if(q.replaceSection)d.damage.destroyedSections=(d.damage.destroyedSections??[]).filter(x=>x!==q.section);
    if(q.criticalIds.length)rules.repairCriticals(u,q.criticalIds);
-   rules.reconcileRepair?.(u);
+   rules.reconcileRepair?.(u,q);
    q.status='completed';q.completedPulse=s.pulse;event(s,q.ownerId,'Repair complete: '+u.id);
   }
  }
