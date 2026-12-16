@@ -35,7 +35,7 @@ export const campaignBattleEngine={
    const special=e.readiness!=='ready'||e.jumpCold||e.ambushAdvantage;
    // Specialist reactor, organic and sectional power require separate review.
    // A normal fully ready battle remains supported by the existing engine.
-   if(special)check(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!h.shadow?.fighterBomb&&!h.scenarioOnly,'Specialist campaign readiness requires reviewed adapter');
+   if(special)check(!h.scenarioOnly,'Scenario-only hull readiness unavailable');
    if(e.unit.condition.version===1){
     const p=validateCarryover(e.unit.condition,e.unit);
     check(campaignHullSupported(h,definition.specialistReady===true,definition.missions===true),'Specialist persistent condition requires reviewed adapter');
@@ -77,6 +77,8 @@ export const campaignBattleEngine={
   const cold=entry.readiness==='unarmed'||entry.readiness==='surprised';
   if(entry.unit.endurancePenalty)t.campaignEndurancePenalty=entry.unit.endurancePenalty;
   initialiseCampaignReadiness(battle,ship,{...entry,weaponMountIds:h.weaponMounts.map(m=>m.id)},die);
+  // Previously deployed linked fighters share the fleet's initial readiness.
+  for(const f of battle.fighterFlights??[])if(f.carrierId===ship.id&&f.status==='deployed'&&f.fighters?.some(x=>x.shadowBombLink)){f.campaignLinkedReadiness=true;f.campaignReadiness={mode:entry.readiness==='cruise'?'ready':entry.readiness,checkedTurn:1};f.campaignAmbushAdvantage=entry.ambushAdvantage===true;}
   if(cold){
    for(const guns of Object.values(t.weaponReadiness??{}))for(const history of Object.values(guns)){history.lastFiredTurn=0;history.lastActivatedTurn=1;}
    for(const state of Object.values(t.advancedSystems?.sustained??{}))state.armed=0;

@@ -65,7 +65,7 @@ export function validateCarryover(p,u){
 export function resetCampaignSpecialistClocks(t){
  if(t.vorlonPower){
   t.vorlonPower={...t.vorlonPower,turn:0,shutdown:false,recharged:false,payments:{}};
-  delete t.vorlonPower.petalsOpen;
+  delete t.vorlonPower.petalsOpen;delete t.vorlonPower.campaignRestricted;
  }
  const d=t.condition.damage;
  if(d.specialist?.diffusers){

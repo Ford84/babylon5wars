@@ -1,3 +1,4 @@
+import {surpriseRestricted} from './campaign-readiness.mjs';
 // Authoritative bridge from client intent into ordinary fire declaration records.
 import {modernMountCard,modernProfiles,planVorlonFire,canonicalModernShots,activeLightningCriticals,settleVorlonDefensiveReservations,releaseUnfiredVorlonShots} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull,capacitorCharge,reconcileCapacitors} from './vorlon-power.mjs';
@@ -13,7 +14,7 @@ export function prepareModernFire({ship,ships,trial,turn,orders,ewSnapshot,elint
  check(!trial.vorlonFirePlan||trial.vorlonFirePlan.turn!==turn,'Vorlon fire already committed');
  check(Array.isArray(orders),'Specify Vorlon orders');
  if(!orders.length)return {fire:{shots:[]},trial};
- check(!condition.shipDestroyed&&!condition.commandDisabled&&!condition.powerOff&&!trial.capturedWeaponsLocked&&trial.powerAllocation?.turn===turn,'Weapons unavailable or power not committed');
+ check(!surpriseRestricted(trial,turn)&&!condition.shipDestroyed&&!condition.commandDisabled&&!condition.powerOff&&!trial.capturedWeaponsLocked&&trial.powerAllocation?.turn===turn,'Weapons unavailable or power not committed');
  const eligibleMounts=(mountId,targetId,role)=>{
   const m=hull.weaponMounts.find(x=>x.id===mountId);
   if(!m?.arc?.verified||condition.destroyedSystems.includes(mountId)||trial.powerAllocation?.deactivated?.includes(mountId))return false;
@@ -64,7 +65,7 @@ export function releaseCancelledModernOrders(state,spentBallisticKeys){
 // reserve an intercept even if its current target is outside the firing arc.
 export function modernFireAvailable(ship,turn){
  const t=ship.private_state.trial,h=hullProfile(t.libraryId),p=modernProfiles(h),c=effectiveCondition(t,turn);
- if(!p||t.vorlonPower?.turn!==turn||!t.vorlonPower.recharged||t.vorlonPower.shutdown||c.shipDestroyed||c.commandDisabled||c.powerOff||t.capturedWeaponsLocked)return false;
+ if(surpriseRestricted(t,turn)||!p||t.vorlonPower?.turn!==turn||!t.vorlonPower.recharged||t.vorlonPower.shutdown||c.shipDestroyed||c.commandDisabled||c.powerOff||t.capturedWeaponsLocked)return false;
  const charge=capacitorCharge(reconcileCapacitors(h,t.vorlonPower,t.condition));
  return h.weaponMounts.some(m=>m.arc?.verified&&!c.destroyedSystems.includes(m.id)&&!t.powerAllocation?.deactivated?.includes(m.id)&&charge>=(modernMountCard(h,m)?.powerRequired??Infinity));
 }

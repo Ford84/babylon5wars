@@ -1,3 +1,4 @@
+import {createVorlonPower,prepareVorlonAllocation,settleVorlonMovement,capacitorCharge,payVorlon} from '../shared/vorlon-power.mjs';
 import {sectionalRecoverySupply} from '../shared/campaign-readiness.mjs';
 import {basePowerNetwork,isStarbase} from '../shared/starbase-rules.mjs';
 import {generalSystemPower} from '../shared/advanced-ship-state.mjs';
@@ -98,6 +99,23 @@ test('sectional reactor surprise restores actual generation in 25 percent steps 
  const fixed=generalSystemPower(h),damage=newCondition(h.id).damage,deactivated=Object.keys(fixed);
  const full=basePowerNetwork({hull:h,systemPower:fixed,damage,deactivated}),cold=basePowerNetwork({hull:h,systemPower:fixed,damage,deactivated,surpriseTurn:1}),quarter=basePowerNetwork({hull:h,systemPower:fixed,damage,deactivated,surpriseTurn:3});
  assert.ok(full.valid&&cold.valid&&quarter.valid);assert.ok(cold.sections.every(x=>x.supply===0));assert.ok(quarter.sections.every(x=>x.supply===Math.round(full.sections.find(y=>y.reactorId===x.reactorId).supply/4)));
- const organic=getBuiltinShip('vorlon-battle-destroyer-v2-2e-sf');assert.equal(campaignHullSupported(organic,true,true),false);assert.equal(campaignHullSupported(organic,true,false),true);
+ const organic=getBuiltinShip('vorlon-battle-destroyer-v2-2e-sf');assert.equal(campaignHullSupported(organic,true,true),true);assert.equal(campaignHullSupported(organic,true,false),true);
  const s=create({...testCampaignDefinition(),specialistReady:true,missions:true});assert.equal(s.definition.missions,true);assert.equal(s.definition.specialistReady,true);
+});
+
+test('approved capacitor surprise preserves charge for two turns, then resumes ordinary recharge and spending',()=>{
+ const h=getBuiltinShip('vorlon-battle-destroyer-v2-2e-sf'),cap=h.scs.systems.find(x=>x.kind==='capacitor');
+ let t={libraryId:h.id,condition:newCondition(h.id),campaignReadiness:{mode:'surprised',checkedTurn:1},vorlonPower:createVorlonPower(h,{[cap.id]:3})};
+ const e={freeThrust:5,sensorStrength:0,destroyedSystems:[]};
+ for(const turn of [1,2]){
+  assert.throws(()=>prepareVorlonAllocation({hull:h,trial:t,turn,condition:e,purchasedThrust:1}),RangeError);
+  const p=prepareVorlonAllocation({hull:h,trial:t,turn,condition:e,shutdown:true});
+  assert.equal(capacitorCharge(p.state),3);assert.equal(p.allocation.availablePower,0);assert.equal(p.allocation.reactorShutdown,false);assert.equal(p.state.shutdown,false);
+  assert.throws(()=>payVorlon(p.state,{turn,eventId:'shot',purpose:'weapon',cost:1}),RangeError);
+  t=settleVorlonMovement(h,{...t,vorlonPower:p.state,powerAllocation:p.allocation},turn);assert.equal(capacitorCharge(t.vorlonPower),3);
+ }
+ t.campaignReadiness.checkedTurn=3;const p=prepareVorlonAllocation({hull:h,trial:t,turn:3,condition:{...e,sensorStrength:5}});
+ t=settleVorlonMovement(h,{...t,vorlonPower:p.state,powerAllocation:p.allocation},3);
+ assert.equal(capacitorCharge(t.vorlonPower),Math.min(cap.boxes,3+cap.rechargeRate));assert.equal(t.vorlonPower.campaignRestricted,undefined);
+ assert.equal(capacitorCharge(payVorlon(t.vorlonPower,{turn:3,eventId:'shot',purpose:'weapon',cost:1})),capacitorCharge(t.vorlonPower)-1);
 });

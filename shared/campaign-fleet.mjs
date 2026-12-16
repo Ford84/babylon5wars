@@ -28,8 +28,7 @@ function lookup(id){return reviewed.has(id)?getBuiltinShip(id):null;}
 export function campaignHullSupported(h,specialistReady=false,missions=false){
  if(!h?.selectable||!h.automaticCombatReady||h.scenarioOnly||h.chameleonSensors!==undefined)return false;
  if(!isCapacitorHull(h)&&!hasPhasing(h)&&!h.shadowEquipment&&!isStarbase(h)&&!isOrbitalSatellite(h))return true;
- // Ordinary-reactor installations can use the printed recovery ramp.
- if(missions&&(isCapacitorHull(h)||hasPhasing(h)||h.shadowEquipment||h.shadow?.fighterBomb))return false;
+ // Specialist readiness uses the approved campaign-only stored-energy convention.
  return specialistReady===true&&(!h.shadow?.fighterBomb||reviewedShadowFighterCarrier(h))&&(!isCapacitorHull(h)||reviewedVorlonCapacitorProfile(h));
 }
 function known(entries,s){for(const x of entries){const h=lookup(x.catalogId);if(!h)throw new RangeError('Choose a reviewed built-in hull');if(!campaignHullSupported(h,s?.definition?.specialistReady===true,s?.definition?.missions===true))throw new RangeError('Campaign adapter not yet supported: '+h.name);if(h.shadow?.fighterBomb&&!s.definition.logistics?.shadowBombLinkPulses)throw new RangeError('Configure Shadow Fighter Bomb link endurance in campaign logistics');}}

@@ -93,7 +93,7 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
   return {freedPower:deactivated.reduce((n,id)=>n+fixed[id],0),shortage:network.shortage,reactorShutdown:shutdown,availablePower:unusedPower+requiredPower,requiredPower,unusedPower,thrustPower:0,ewPower,sustainedPower,tractorPower,shieldPower,baseNetwork:network};
  }
  const base=powerBudget({extraPower:hull.extraPower+crewFor(hull).extraPower,reactorLoss,systems:Object.entries(fixed).map(([id,power])=>({power,deactivated:deactivated.includes(id),destroyed:destroyedSystems.includes(id)}))});
- if(baseTrial?.campaignReadiness?.mode==='surprised'&&(baseTrial.campaignReadiness.checkedTurn||1)<=5){
+ if(baseTrial?.campaignReadiness?.mode==='surprised'&&(baseTrial.campaignReadiness.checkedTurn||1)<=5&&(!hull.shadowEquipment||surpriseRestricted(baseTrial,baseTrial.campaignReadiness.checkedTurn||1))){
   const nominal=Math.max(0,hull.extraPower+crewFor(hull).extraPower+sum(Object.values(fixed)));
   const fractionPower=recoveryPower('surprised',baseTrial.campaignReadiness.checkedTurn||1,nominal);
   const available=base.available-(nominal-fractionPower);
@@ -107,7 +107,7 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
  if(hasBioDrives(hull)&&purchasedThrust)throw new RangeError('Printed N/A Bio-Drive engine efficiency does not permit purchased thrust');
  const thrustPower=hasBioDrives(hull)?0:Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower+shieldPower;
- if(base.reactorShutdown&&!shutdown&&(!allowShutdown||baseTrial?.campaignReadiness?.mode==='surprised'&&(baseTrial.campaignReadiness.checkedTurn||1)<=5))throw new RangeError('Reactor power shortage exceeds verified deactivations');
+ if(base.reactorShutdown&&!shutdown&&(!allowShutdown||baseTrial?.campaignReadiness?.mode==='surprised'&&!hull.shadowEquipment&&(baseTrial.campaignReadiness.checkedTurn||1)<=5))throw new RangeError('Reactor power shortage exceeds verified deactivations');
  const reactorShutdown=shutdown||base.reactorShutdown||destroyedSystems.includes('reactor');
  const availablePower=reactorShutdown||maintainingJump?0:base.available;
  check(requiredPower<=availablePower,'Insufficient reactor power: power purchases exceed available reactor power');

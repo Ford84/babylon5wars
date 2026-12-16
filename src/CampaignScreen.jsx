@@ -21,7 +21,7 @@ function CreateCampaign({api,create,busy}){
  <label>Consecutive Objective Hold Pulses<input required type="number" min="1" max={Number(limit)||1} value={hold} disabled={busy} onChange={e=>setHold(e.target.value)}/></label>
  <label>Payment<select value={payment} disabled={busy} onChange={e=>setPayment(e.target.value)}><option value="upfront">Upfront</option><option value="instalments">Instalments</option></select></label>
  <label><input type="checkbox" checked={missions} disabled={busy} onChange={e=>setMissions(e.target.checked)}/> Optional Fleet Missions</label>
- <label><input type="checkbox" checked={specialistReady} disabled={busy} onChange={e=>setSpecialistReady(e.target.checked)}/> Specialist Hulls (Development: Organic And Capacitor Hulls Require Missions Off)</label>
+ <label><input type="checkbox" checked={specialistReady} disabled={busy} onChange={e=>setSpecialistReady(e.target.checked)}/> Specialist Hulls (Development: Campaign Readiness Supported)</label>
  <label><input type="checkbox" checked={independentFighters} disabled={busy} onChange={e=>setIndependentFighters(e.target.checked)}/> Independent Fighter Flights (Scenario Opt-In)</label>
  <label><input type="checkbox" checked={endurance} disabled={busy} onChange={e=>setEndurance(e.target.checked)}/> Endurance</label>
  <label><input type="checkbox" checked={elimination} disabled={busy} onChange={e=>setElimination(e.target.checked)}/> Elimination Victory</label>

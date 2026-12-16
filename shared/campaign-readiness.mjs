@@ -45,7 +45,7 @@ export function advanceShipReadiness(battle,ship,die){
  }
  r.checkedTurn=turn;
 }
-export function advanceCampaignReadiness(battle,die){for(const ship of battle.ships)if(!ship.withdrawn&&!trial(ship).condition?.damage?.shipDestroyed)advanceShipReadiness(battle,ship,die);for(const f of battle.fighterFlights??[])if(f.campaignIndependent&&f.campaignReadiness)f.campaignReadiness.checkedTurn=battle.turn;}
+export function advanceCampaignReadiness(battle,die){for(const ship of battle.ships)if(!ship.withdrawn&&!trial(ship).condition?.damage?.shipDestroyed)advanceShipReadiness(battle,ship,die);for(const f of battle.fighterFlights??[])if((f.campaignIndependent||f.campaignLinkedReadiness)&&f.campaignReadiness)f.campaignReadiness.checkedTurn=battle.turn;}
 export const inactiveCruiseWeapons=t=>Object.entries(t.campaignReadiness?.weapons??{}).filter(([,w])=>!w.active).map(([id])=>id);
 export function flightReady(t,id,turn){const f=t.campaignReadiness?.flights?.[id];return !f||f.active&&turn>=f.pilotReadyTurn;}
 export function surpriseRestricted(t,turn){return t?.campaignReadiness?.mode==='surprised'&&turn<=2;}
@@ -70,11 +70,11 @@ export const surpriseReactorTurn=t=>t?.campaignReadiness?.mode==='surprised'?(t.
 // or pilot-arrival test applies. Cold weapons arm from turn 1, or turn 3
 // following the printed two-turn surprise prohibition.
 export function independentFighterReadinessEffects(f,turn=f.campaignReadiness?.checkedTurn??1){
- const mode=f.campaignIndependent?f.campaignReadiness?.mode:undefined;
+ const mode=f.campaignIndependent||f.campaignLinkedReadiness?f.campaignReadiness?.mode:undefined;
  return {initiative:readinessEffects(mode,turn).initiative,restricted:mode==='surprised'&&turn<=2,mode,turn};
 }
 export function independentFighterReadyOn(f,rechargeTurns=1){
- if(!f.campaignIndependent)return 1;
+ if(!f.campaignIndependent&&!f.campaignLinkedReadiness)return 1;
  const mode=f.campaignReadiness?.mode;
  return mode==='surprised'?2+Math.max(1,rechargeTurns):mode==='unarmed'?Math.max(1,rechargeTurns):1;
 }
