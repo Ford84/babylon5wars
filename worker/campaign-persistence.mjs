@@ -24,10 +24,12 @@ function replay(s,actorId,commandId,canonicalCommand,fingerprint){const prior=s.
 
 async function applyCampaignCommand(db,{campaignId,actorId,expectedRevision,commandId,command},reduce){
  check(id(commandId)&&integer(expectedRevision)&&record(command)&&typeof command.type==="string"&&typeof reduce==="function","Invalid campaign command");
- const canonicalCommand=canonical(command);check(new TextEncoder().encode(canonicalCommand).length<=8192,"Campaign command too large");
+ const canonicalCommand=canonical(command);check(canonicalCommand.length<=8192,"Campaign command too large");
  const fingerprint=await fingerprintOf(canonicalCommand);
  const current=await readCampaign(db,campaignId,actorId);
  const duplicate=replay(current,actorId,commandId,canonicalCommand,fingerprint);if(duplicate)return duplicate;
+ // Legacy receipts admitted by the old character cap remain replayable.
+ check(new TextEncoder().encode(canonicalCommand).length<=8192,"Campaign command too large");
  if(current.revision!==expectedRevision)throw new CampaignError("stale-revision");
  if(current.status==="completed")throw new CampaignError("campaign-completed");
  const next=copy(current);

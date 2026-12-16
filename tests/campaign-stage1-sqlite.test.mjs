@@ -46,12 +46,13 @@ test('real SQLite: persistence roundtrip, reopen, CAS and access control',async(
  test('real SQLite: compact command receipts retain legacy replay, ownership and payload mismatch checks',async()=>{
  const db=new DatabaseSync(':memory:');try{
  db.exec("CREATE TABLE users(id TEXT PRIMARY KEY); INSERT INTO users VALUES('p1'),('p2');"+migration);
- const store=adapter(db),s=fixture(),command={type:'fixture',payload:'x'.repeat(7000)},args={campaignId:'c1',actorId:'p1',expectedRevision:0,commandId:'legacy',command};
+ const store=adapter(db),s=fixture(),command={type:'fixture',payload:'é'.repeat(5000)},args={campaignId:'c1',actorId:'p1',expectedRevision:0,commandId:'legacy',command};
  await insertCampaign(store,s,'p1');const old={...s,revision:1,receipts:[{actorId:'p1',commandId:'legacy',fingerprint:canonical(command),revision:1}]};
  db.prepare('UPDATE tactical_campaigns SET revision=?,state_json=? WHERE id=?').run(1,encodedState(old),s.id);
  const reduce=x=>{x.resources[0].ep++};
  assert.equal((await applyCampaignCommand(store,args,reduce)).duplicate,true);
- const fresh={...args,expectedRevision:1,commandId:'fresh'};await applyCampaignCommand(store,fresh,reduce);
+ await assert.rejects(applyCampaignCommand(store,{...args,expectedRevision:1,commandId:'too-large'},reduce),/command too large/);
+ const fresh={...args,command:{type:'fixture',payload:'x'.repeat(7000)},expectedRevision:1,commandId:'fresh'};await applyCampaignCommand(store,fresh,reduce);
  const saved=JSON.parse(db.prepare('SELECT state_json FROM tactical_campaigns WHERE id=?').get(s.id).state_json);
  assert.equal(saved.receipts.length,2);assert.ok(saved.receipts.every(r=>/^sha256:[a-f0-9]{64}$/.test(r.fingerprint)));assert.equal(saved.receipts[0].revision,1);
  assert.equal((await applyCampaignCommand(store,args,reduce)).duplicate,true);
