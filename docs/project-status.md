@@ -361,3 +361,5 @@ Initial carrier preparation using canonical battle setup, abandoned battle hull 
 - Stage 11A: user-approved organic/capacitor surprise convention implemented; specialist missions admitted with reviewed hull/profile gates. Actual tactical/UI/Worker full regression remains pending.
 
 - Stage 11B: lossless revision-paged snapshots, atomic CAS/launch/aftermath writes, manifest integrity, additive migration, and central regression routing implemented. Legacy inline saves supported; 12 MB aggregate safety bound. Stage 11A remaining guarded mechanics and integrated testing remain open. No deployment.
+
+- Stage 11B implementation checkpoint: paged storage + real SQLite/Worker regression files committed through `7115c543f9d23b75847fbe48cc69d152990a185a`; 47 actual SQLite focused assertions passed using hash-verified codec/persistence/migrations and fixture campaign-state dependency. 2.56 MB synthetic history and 11.9996 MB near-boundary round trips verified. Full repository/Worker/D1 performance and browser acceptance pending; main reconciliation still needed; Stage 11A outstanding work retained. No PR, main merge or deployment.

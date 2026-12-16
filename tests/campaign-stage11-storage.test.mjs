@@ -44,7 +44,7 @@ test('real SQLite: legacy migration, multi-megabyte Unicode history, reopen, pri
   assert.equal(raw.prepare('SELECT count(DISTINCT revision) AS n FROM campaign_snapshot_pages').get().n,1);
   const before=await readCampaign(store,'long-save','p1');const saved=copy(row(raw));
   await assert.rejects(applyCampaignCommand(adapter(raw,{failAt:1}),args(3,'failed'),step),/Injected page write failure/);
-  assert.deepEqual(row(raw),saved);assert.deepEqual(await readCampaign(store,'long-save','p1'),before);
+  assert.deepEqual(copy(row(raw)),saved);assert.deepEqual(await readCampaign(store,'long-save','p1'),before);
   // Logical history is never discarded by the storage layer. A trusted
   // fixture can deliberately replace it to exercise the inline return path.
   await applyCampaignCommand(store,args(3,'fixture-shrink'),s=>{s.journal=[];});
@@ -84,5 +84,6 @@ test('real SQLite: paged encounter manifest preserves SQL battle link guard and 
   assert.equal((await writeCampaignSnapshot(adapter(raw),after,4,afterEncoded,{gameId:'game',battleRevision:1})).meta.changes,0);
   assert.equal((await writeCampaignSnapshot(adapter(raw),after,4,afterEncoded,{gameId:'game',battleRevision:2})).meta.changes,1);assert.equal(row(raw).revision,5);assert.deepEqual(await readCampaign(adapter(raw),s.id,'p1'),after);
   const oversized=copy(s);oversized.journal.push({type:'fixture',audience:['p1'],message:'x'.repeat(MAX_SNAPSHOT_BYTES)});await assert.rejects(encodeCampaignStorage(oversized),/storage safety limit/);
+  const near=copy(after);near.revision++;near.journal=[{type:'fixture',audience:['p1'],message:'x'.repeat(11998000)}];const nearEncoded=await encodeCampaignStorage(near);assert.ok(nearEncoded.pages.length>=30);assert.equal((await writeCampaignSnapshot(adapter(raw),near,5,nearEncoded)).meta.changes,1);assert.deepEqual(await readCampaign(adapter(raw),near.id,'p1'),near);
  }finally{raw.close();}
 });
