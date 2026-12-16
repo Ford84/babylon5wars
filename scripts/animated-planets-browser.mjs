@@ -146,7 +146,7 @@ try{
  stage='Luna planetoid';
  await page.getByRole('button',{name:'Show Luna',exact:true}).click();
  await ready('/models/terrain/high/luna_2k.glb');
- {const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');assert.equal(d.earthFinalRender,'false');assert.equal(JSON.parse(d.terrainPlanetAnimations)[0].modelId,'planet-moon');assert.equal(JSON.parse(d.terrainPlanetAnimations)[0].periodSeconds,3600);assert.ok(requests.includes('/models/terrain/high/luna_2k.glb'));const [bounds]=JSON.parse(d.terrainMoonBounds);const expected=2*(9+12*Math.sqrt(3));assert.ok(Math.abs(bounds.targetDiameter-expected)<1e-5);assert.ok(Math.abs(bounds.actualDiameter-expected)<1e-5,'Actual animated Luna exceeds its seven-hex footprint');assert.ok(bounds.centre.every((v,i)=>Math.abs(v-bounds.targetCentre[i])<1e-5),'Luna is not centred on its footprint');}
+ {const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');assert.equal(d.earthFinalRender,'false');assert.equal(JSON.parse(d.terrainPlanetAnimations)[0].modelId,'planet-moon');assert.equal(JSON.parse(d.terrainPlanetAnimations)[0].periodSeconds,3600);assert.ok(requests.includes('/models/terrain/high/luna_2k.glb'));const [bounds]=JSON.parse(d.terrainMoonBounds);const expected=2*(9+12*Math.sqrt(3));assert.ok(Math.abs(bounds.footprintDiameter-expected)<1e-5);assert.ok(Math.abs(bounds.targetDiameter-expected*1.25)<1e-5);assert.ok(Math.abs(bounds.actualDiameter-expected*1.25)<1e-5,'Actual animated Luna misses its calibrated seven-hex diameter');assert.ok(bounds.centre.every((v,i)=>Math.abs(v-bounds.targetCentre[i])<1e-5),'Luna is not centred on its footprint');}
  await page.screenshot({path:dir+'/luna-planetoid.png',timeout:120000});
 
  stage='five Luna placements through actual terrain editor';
@@ -167,7 +167,7 @@ try{
   for(const [radius,[q,r]] of lunarCentres.entries()){
    const b=bounds.find(x=>x.id==='terrain-'+(radius+1));assert.ok(b);
    const expected=2*(9+12*Math.sqrt(3)*radius),centre=[Math.sqrt(3)*12*(q+r/2),0,18*r];
-   assert.ok(Math.abs(b.targetDiameter-expected)<1e-5);assert.ok(Math.abs(b.actualDiameter-expected)<1e-5);
+   assert.ok(Math.abs(b.footprintDiameter-expected)<1e-5);assert.ok(Math.abs(b.targetDiameter-expected*1.25)<1e-5);assert.ok(Math.abs(b.actualDiameter-expected*1.25)<1e-5);
    assert.ok(b.centre.every((v,i)=>Math.abs(v-centre[i])<1e-5));
   }
  }

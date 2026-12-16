@@ -54,10 +54,10 @@ test('planet clones animate independently; centring wrapper does not overwrite a
  assert.equal(original.getObjectByName('planet').rotation.y,0);
  spin.dispose();
 });
-test('Luna rendered sphere remains centred and footprint-sized at every tier and animated pose',async()=>{
+test('Luna rendered sphere remains centred and calibrated to 125% of nominal diameter at every tier and animated pose',async()=>{
  const original=source(),globe=original.getObjectByName('planet');
  // Simulate an imported transform growing and moving the moon during its spin.
- // The presentation layer must enforce the painted footprint, not the source scale.
+ // The presentation layer must enforce the calibrated visual diameter, not the source scale.
  original.animations=[new THREE.AnimationClip('Moon pose',2,[
   new THREE.NumberKeyframeTrack('planet.rotation[y]',[0,2],[0,Math.PI*2]),
   new THREE.VectorKeyframeTrack('planet.scale',[0,1,2],[1,1,1,12,12,12,1,1,1]),
@@ -74,13 +74,15 @@ test('Luna rendered sphere remains centred and footprint-sized at every tier and
     assert.equal(JSON.parse(f.host.dataset.terrainPlanetAssets)[0].url,'/models/terrain/high/luna_'+tier+'k.glb');
     const [diagnostic]=JSON.parse(f.host.dataset.terrainMoonBounds);
     const radius=hexes.length===1?9:9+12*Math.sqrt(3),expectedCentre=new THREE.Vector3(Math.sqrt(3)*12*(centre.q+centre.r/2),0,18*centre.r);
-    assert.ok(Math.abs(diagnostic.actualDiameter-2*radius)<1e-5);
+    assert.ok(Math.abs(diagnostic.footprintDiameter-2*radius)<1e-5);
+    assert.ok(Math.abs(diagnostic.targetDiameter-2*radius*1.25)<1e-5);
+    assert.ok(Math.abs(diagnostic.actualDiameter-2*radius*1.25)<1e-5);
     for(const seconds of [0,900,1800,2700]){
      f.step(seconds*1000);
      const rendered=f.scene.getObjectByName('planet');
      rendered.updateWorldMatrix(true,true);
      const sphere=rendered.geometry.boundingSphere.clone().applyMatrix4(rendered.matrixWorld);
-     assert.ok(Math.abs(sphere.radius-radius)<1e-5,quality+' '+hexes.length+' '+seconds);
+     assert.ok(Math.abs(sphere.radius-radius*1.25)<1e-5,quality+' '+hexes.length+' '+seconds);
      assert.ok(sphere.center.distanceTo(expectedCentre)<1e-5);
     }
    }
@@ -923,7 +925,9 @@ test('five Luna instances share one cached model but preserve distinct world bou
   assert.equal(Number(f.host.dataset.terrainAnimatedPlanets),plan.length);
   for(const body of plan){
    const b=bounds.find(x=>x.id===body.id);assert.ok(b,body.id);
-   assert.ok(Math.abs(b.actualDiameter-2*body.radius)<1e-5,body.id);
+   assert.ok(Math.abs(b.footprintDiameter-2*body.radius)<1e-5,body.id);
+    assert.ok(Math.abs(b.targetDiameter-2*body.radius*1.25)<1e-5,body.id);
+    assert.ok(Math.abs(b.actualDiameter-2*body.radius*1.25)<1e-5,body.id);
    assert.ok(b.centre.every((v,i)=>Math.abs(v-[body.x,0,body.z][i])<1e-5),body.id);
   }
   const meshes=[];f.scene.traverse(o=>{if(o.isMesh&&o.name==='planet')meshes.push(o);});
@@ -961,7 +965,8 @@ test('every planetoid shares its cached geometry but preserves five independent 
      const mesh=meshes.find(m=>m.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(body.x,0,body.z))<1e-5);
      assert.ok(mesh,model.id+' '+body.id);
      assert.ok(mesh.geometry===original.getObjectByName('planet').geometry);
-     assert.ok(Math.abs(mesh.getWorldScale(new THREE.Vector3()).x-body.radius)<1e-5,model.id+' '+body.id);
+     const expectedRadius=body.radius*(model.id==='planet-moon'?1.25:1);
+      assert.ok(Math.abs(mesh.getWorldScale(new THREE.Vector3()).x-expectedRadius)<1e-5,model.id+' '+body.id);
     }
    }
    f.layer.update(state.zones.slice(1),'standard');await settle();

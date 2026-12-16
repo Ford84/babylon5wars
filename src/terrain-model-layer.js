@@ -49,6 +49,10 @@ export function centreModel(source,diameter,layers=[],surfaceOnly=false){
 // Luna is a single solid globe. Fit its actual mesh sphere after the animated
 // pose is applied, rather than trusting an import-time AABB or source scale.
 // Keep the board anchor and size on the independent presentation wrapper.
+// Visual calibration: the reported Luna silhouette is about 80% of the
+// intended size. Do not modify the authoritative terrain footprint.
+const LUNA_VISUAL_SCALE=1.25;
+const planetVisualRadius=p=>p.model.id==='planet-moon'?p.radius*LUNA_VISUAL_SCALE:p.radius;
 function lunaFootprintFit(outer,content,p){
  const meshes=[];content.traverse(o=>{if(o.isMesh)meshes.push(o);});
  if(meshes.length!==1)throw Error('Luna must contain one solid globe');
@@ -61,10 +65,10 @@ function lunaFootprintFit(outer,content,p){
   measure();
   if(!Number.isFinite(sphere.radius)||sphere.radius<=0)throw Error('Invalid Luna surface radius');
   pivot.position.copy(outer.worldToLocal(centre.copy(sphere.center))).negate();
-  outer.scale.setScalar(p.radius/sphere.radius);outer.updateWorldMatrix(true,true);
+  outer.scale.setScalar(planetVisualRadius(p)/sphere.radius);outer.updateWorldMatrix(true,true);
  }
  fit();
- return {fit,bounds(){outer.updateWorldMatrix(true,true);measure();return {id:p.id,targetDiameter:2*p.radius,actualDiameter:2*sphere.radius,centre:sphere.center.toArray(),targetCentre:[p.x,0,p.z]};}};
+ return {fit,bounds(){outer.updateWorldMatrix(true,true);measure();return {id:p.id,footprintDiameter:2*p.radius,targetDiameter:2*planetVisualRadius(p),actualDiameter:2*sphere.radius,centre:sphere.center.toArray(),targetCentre:[p.x,0,p.z]};}};
 }
 function random(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 // Small groups retain one draw batch per source mesh. Larger groups use fixed
@@ -251,7 +255,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   const box=bounds?new THREE.Box3(new THREE.Vector3(...bounds.min),new THREE.Vector3(...bounds.max)):null;
   boundsByAnimation.set(a,{box,root:object,cull,visible,active:false,celestial});animations.push(a);if(celestial)syncCelestial();refreshActivity();
  }
- function sphereBounds(p){const r=Math.max(p.model.id===BLACK_HOLE_MODEL.id?p.radius*4.34:p.model.id==='planet-continental'?p.radius*EARTH_MATERIAL_CAPTURE.outerRadiusRatio:p.radius,p.atmosphereRadius??0);return {min:[p.x-r,-r,p.z-r],max:[p.x+r,r,p.z+r]};}
+ function sphereBounds(p){const r=Math.max(p.model.id===BLACK_HOLE_MODEL.id?p.radius*4.34:p.model.id==='planet-continental'?p.radius*EARTH_MATERIAL_CAPTURE.outerRadiusRatio:planetVisualRadius(p),p.atmosphereRadius??0);return {min:[p.x-r,-r,p.z-r],max:[p.x+r,r,p.z+r]};}
  function addEffect(plan,keys,create){
   const groups=graphics?visualBatches(plan,keys):[plan];
   for(const group of groups){const bounds=visualBounds(keys.flatMap(k=>group[k]??[])),obj=create(group);root.add(obj.root);addAnimation(obj,bounds,obj.root,true);}
@@ -275,12 +279,12 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  }
  function release(lease){if(leases.delete(lease))lease.release();}
  function clear(){revision++;refreshCelestialLOD=()=>{};stopAnimations();gravityObject=null;whirlpoolObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
- function proxyPlanet(p){const geometry=new THREE.SphereGeometry(p.radius,48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);if(p.atmosphereRadius){const a=atmosphereFallback(p.atmosphereRadius);mesh.add(a.mesh);owned.push(...a.resources);}root.add(mesh);return mesh;}
+ function proxyPlanet(p){const geometry=new THREE.SphereGeometry(planetVisualRadius(p),48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);if(p.atmosphereRadius){const a=atmosphereFallback(p.atmosphereRadius);mesh.add(a.mesh);owned.push(...a.resources);}root.add(mesh);return mesh;}
  function lodQuality(p,selected,previous){
   const tier=p.model.id==='planet-continental'?earth4FSettings?.()?.textureTier:0;
   if(tier&&[1,2,4,8].includes(tier))return ({1:'standard',2:'high',4:'4k',8:'ultra'})[tier];
   if(!graphics||!view||selected==='standard')return selected;
-  const pixels=2*Math.max(p.radius,p.atmosphereRadius??0)*view.height*view.pixelRatio/Math.max(.01,view.camera.top-view.camera.bottom);
+  const pixels=2*Math.max(planetVisualRadius(p),p.atmosphereRadius??0)*view.height*view.pixelRatio/Math.max(.01,view.camera.top-view.camera.bottom);
   return pixels<(previous==='standard'?256:192)?'standard':selected;
  }
  function update(hazards=[],quality='high',turn=null,scenarioObjects=[]){
