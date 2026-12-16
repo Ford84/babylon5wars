@@ -54,6 +54,40 @@ test('planet clones animate independently; centring wrapper does not overwrite a
  assert.equal(original.getObjectByName('planet').rotation.y,0);
  spin.dispose();
 });
+test('Luna rendered sphere remains centred and footprint-sized at every tier and animated pose',async()=>{
+ const original=source(),globe=original.getObjectByName('planet');
+ // Simulate an imported transform growing and moving the moon during its spin.
+ // The presentation layer must enforce the painted footprint, not the source scale.
+ original.animations=[new THREE.AnimationClip('Moon pose',2,[
+  new THREE.NumberKeyframeTrack('planet.rotation[y]',[0,2],[0,Math.PI*2]),
+  new THREE.VectorKeyframeTrack('planet.scale',[0,1,2],[1,1,1,12,12,12,1,1,1]),
+  new THREE.VectorKeyframeTrack('planet.position',[0,1,2],[0,0,0,30,4,-20,0,0,0])
+ ])];
+ const f=fixture(()=>({ready:Promise.resolve(original),release(){}}));
+ const centre={q:8,r:8},ring=[centre,{q:9,r:8},{q:9,r:7},{q:8,r:7},{q:7,r:8},{q:7,r:9},{q:8,r:9}];
+ try{
+  for(const [quality,tier] of [['standard',1],['high',2],['4k',4],['ultra',8]]){
+   for(const hexes of [[centre],ring]){
+    const moon={...newTerrainZone('moon',[],MAP_PRESETS.standard),id:'luna-fit',modelId:'planet-moon',hexes};
+    f.layer.update([moon],quality);await settle();
+    assert.equal(f.host.dataset.terrainModelsUnavailable,'0');
+    assert.equal(JSON.parse(f.host.dataset.terrainPlanetAssets)[0].url,'/models/terrain/high/luna_'+tier+'k.glb');
+    const [diagnostic]=JSON.parse(f.host.dataset.terrainMoonBounds);
+    const radius=hexes.length===1?9:9+12*Math.sqrt(3),expectedCentre=new THREE.Vector3(Math.sqrt(3)*12*(centre.q+centre.r/2),0,18*centre.r);
+    assert.ok(Math.abs(diagnostic.actualDiameter-2*radius)<1e-5);
+    for(const seconds of [0,900,1800,2700]){
+     f.step(seconds*1000);
+     const rendered=f.scene.getObjectByName('planet');
+     rendered.updateWorldMatrix(true,true);
+     const sphere=rendered.geometry.boundingSphere.clone().applyMatrix4(rendered.matrixWorld);
+     assert.ok(Math.abs(sphere.radius-radius)<1e-5,quality+' '+hexes.length+' '+seconds);
+     assert.ok(sphere.center.distanceTo(expectedCentre)<1e-5);
+    }
+   }
+  }
+  assert.equal(globe.scale.x,1,'shared cached source is unchanged');
+ }finally{f.layer.dispose();}
+});
 test('terrain high quality requests actual high URL and animates only while terrain exists',async()=>{
  const urls=[],released=[];
  const f=fixture(model=>{urls.push(model.url);return {ready:Promise.resolve(source()),release(){released.push(model.url);}};});
