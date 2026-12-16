@@ -78,7 +78,25 @@ test('selected terrain rules precede the placement controls inside the feature f
  assert.match(source.slice(rules,source.indexOf('Planetary Appearance',box)),/terrainFeatureRules\(zone,type\)/);
 });
 
-import {CONTINENTAL_DISTANCES,placeContinentalPlanet,continentalPlacement,isPlanetAtmosphere,terrainModelPlan,sameFootprint} from '../shared/terrain-models.mjs';
+import {PLANET_MODELS,PLANETOID_MODELS,planetModelChoices,CONTINENTAL_DISTANCES,placeContinentalPlanet,continentalPlacement,isPlanetAtmosphere,terrainModelPlan,sameFootprint} from '../shared/terrain-models.mjs';
+test('moon / planetoid appearance choices exclude Earth while planetary and saved Earth placements stay valid',()=>{
+ assert.ok(PLANET_MODELS['planet-continental']);
+ assert.equal(newTerrainZone('planet',[]).modelId,'planet-continental');
+ assert.equal(newTerrainZone('moon',[]).modelId,'planet-barren');
+ assert.ok(!Object.hasOwn(PLANETOID_MODELS,'planet-continental'));
+ assert.deepEqual(Object.keys(PLANETOID_MODELS),Object.keys(PLANET_MODELS).filter(id=>id!=='planet-continental'));
+ for(const quality of ['standard','high','4k','ultra']){
+  assert.ok(planetModelChoices(PLANET_MODELS['planet-continental'],quality).some(asset=>asset.renderProfile==='earth'));
+  for(const model of Object.values(PLANETOID_MODELS))assert.ok(planetModelChoices(model,quality).every(asset=>asset.renderProfile!=='earth'));
+ }
+ const legacy={...newTerrainZone('moon',[]),modelId:'planet-continental',hexes:[{q:3,r:4}]};
+ assert.deepEqual(battlefieldSettings('normal-space','standard',[legacy]).terrainHazards,[legacy]);
+ assert.equal(terrainModelPlan(MAP_PRESETS.standard,[legacy]).planets[0].model.id,'planet-continental');
+ const source=readFileSync(new URL('../src/TerrainHazardSetup.jsx',import.meta.url),'utf8');
+ assert.match(source,/zone\?\.type==='moon'\?PLANETOID_MODELS:zone\?\.type==='planet'&&isBlackHole\(zone\)\?EDGE_BODY_MODELS:PLANET_MODELS/);
+ assert.match(source,/Object\.values\(appearanceModels\)\.map/);
+ assert.match(source,/Legacy Appearance \(Choose A Replacement\)/);
+});
 import {solidTerrainAt,terrainBlockingHexes} from '../shared/terrain-physical.mjs';
 test('three continental distances generate matching surface and atmospheric footprints on every board and edge',()=>{
  for(const [preset,map] of Object.entries(MAP_PRESETS))for(const edge of ['top','bottom','left','right']){

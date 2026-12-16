@@ -4,7 +4,7 @@ import {blackHoleField,blackHoleSource,isBlackHoleMap,CLOSE_BLACK_HOLE_MAP} from
 import {BATTLEFIELD_TYPES,TERRAIN_LABELS,TERRAIN_COLOURS,battlefieldType,battlefieldSettings,isGeneratedTerrain,newTerrainZone,paintTerrainHexes,hexKey,terrainFeatureRules} from '../shared/terrain-editor.mjs';
 import {FACING_OPTIONS} from '../shared/ship-facing.mjs';
 import TerrainHexPicker from './TerrainHexPicker.jsx';
-import {PLANET_MODELS,EDGE_BODY_MODELS,isBlackHole,PLANET_EDGES,planetaryEdgeHexes,ASTEROID_MODELS,isIndividualAsteroid,placeIndividualAsteroid,CONTINENTAL_DISTANCES,hasContinentalDistance,placeContinentalPlanet,withPlanetAtmospheres,canonicalPlanetFootprint,DEFAULT_PLANET_MODEL} from '../shared/terrain-models.mjs';
+import {PLANET_MODELS,PLANETOID_MODELS,EDGE_BODY_MODELS,isBlackHole,PLANET_EDGES,planetaryEdgeHexes,ASTEROID_MODELS,isIndividualAsteroid,placeIndividualAsteroid,CONTINENTAL_DISTANCES,hasContinentalDistance,placeContinentalPlanet,withPlanetAtmospheres,canonicalPlanetFootprint,DEFAULT_PLANET_MODEL} from '../shared/terrain-models.mjs';
 import HyperspaceHazardSetup from './HyperspaceHazardSetup.jsx';
 import {HYPERSPACE_HAZARD_TYPES} from '../shared/hyperspace-scenario-setup.mjs';
 export default function TerrainHazardSetup(props){
@@ -15,6 +15,7 @@ function GraphicalTerrainHazardSetup({game,members=[],busy,onSave}){
  const map=MAP_PRESETS[game.map_preset]??MAP_PRESETS.standard;
  const [type,setType]=useState(()=>battlefieldType(game)),[blackHoleStrength,setBlackHoleStrength]=useState(()=>blackHoleField(game.terrain_hazards)?.strength??1),[zones,setZones]=useState(()=>structuredClone((game.terrain_hazards??[]).filter(h=>!isGeneratedTerrain(h)&&!HYPERSPACE_HAZARD_TYPES.includes(h.type)))),[selected,setSelected]=useState(''),[newType,setNewType]=useState('asteroid'),[brush,setBrush]=useState(0),[tool,setTool]=useState('paint'),[error,setError]=useState('');
  const zone=zones.find(h=>h.id===selected&&h.type!=='atmosphere'),bodies=zones.filter(h=>['planet','moon'].includes(h.type)),previewZones=withPlanetAtmospheres(map,zones),legacyAir=zones.filter(h=>h.type==='atmosphere'&&!bodies.some(b=>hasContinentalDistance(b)&&b.id===h.bodyId));
+ const appearanceModels=zone?.type==='moon'?PLANETOID_MODELS:zone?.type==='planet'&&isBlackHole(zone)?EDGE_BODY_MODELS:PLANET_MODELS;
  const update=fn=>setZones(old=>old.map(h=>h.id===selected?fn(h):h));
  const patch=p=>update(h=>({...h,...p}));
  const add=()=>{let z=newTerrainZone(newType,zones,map);if(z.type==='planet'&&z.modelId===DEFAULT_PLANET_MODEL)z=placeContinentalPlanet(map,z,{planetDistance:'close'});setZones(old=>[...old,z]);setSelected(z.id);setTool('paint');};
@@ -35,7 +36,7 @@ function GraphicalTerrainHazardSetup({game,members=[],busy,onSave}){
  {zones.length>0&&<label>Selected Terrain Zone<select value={selected} onChange={e=>{setSelected(e.target.value);setTool('paint');}}><option value="">Choose Zone</option>{zones.filter(h=>h.type!=='atmosphere').map(h=><option key={h.id} value={h.id}>{zoneLabel(h)} · {h.id} · {h.hexes.length} Hexes</option>)}</select></label>}
  {zone&&<fieldset><legend>{zoneLabel(zone)} · {zone.hexes.length} Hexes</legend>
  <div className="terrain-feature-rules" role="region" aria-label={zoneLabel(zone)+' Rules'}><strong>{zoneLabel(zone)} Rules</strong><ul>{terrainFeatureRules(zone,type).map(rule=><li key={rule}>{rule}</li>)}</ul></div>
- {zone.type==='planet'||zone.type==='moon'?<label>Planetary Appearance<select value={zone.modelId} onChange={e=>{const modelId=e.target.value;if(zone.type==='planet')planetPatch({modelId});else patch({modelId});}}>{Object.values(zone.type==='planet'&&isBlackHole(zone)?EDGE_BODY_MODELS:PLANET_MODELS).map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></label>:null}
+ {zone.type==='planet'||zone.type==='moon'?<label>Planetary Appearance<select value={zone.type==='moon'&&!Object.hasOwn(appearanceModels,zone.modelId)?'':zone.modelId} onChange={e=>{const modelId=e.target.value;if(zone.type==='planet')planetPatch({modelId});else if(Object.hasOwn(PLANETOID_MODELS,modelId))patch({modelId});}}>{zone.type==='moon'&&!Object.hasOwn(appearanceModels,zone.modelId)&&<option value="" disabled>Legacy Appearance (Choose A Replacement)</option>}{Object.values(appearanceModels).map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></label>:null}
  {isIndividualAsteroid(zone)?<>
  <label>Asteroid Shape<select value={zone.modelId} onChange={e=>rockPatch({modelId:e.target.value})}>{Object.values(ASTEROID_MODELS).map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
  <label>Hex Coverage<select value={zone.asteroidRadius} onChange={e=>rockPatch({asteroidRadius:Number(e.target.value)})}>{[0,1,2,3,4].map(n=><option key={n} value={n}>{1+3*n*(n+1)} Hexes ({2*n+1} Across)</option>)}</select></label>
