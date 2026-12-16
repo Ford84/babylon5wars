@@ -738,12 +738,16 @@ test('planet texture LOD retains the current textured object during a load, shar
 });
 test('black hole fallback and loaded disc retain the same continuous 24-second clock alongside one-hour moons',async()=>{
  const src=source();src.getObjectByName('planet').name='Object_5';src.animations=[new THREE.AnimationClip('Disc',24,[new THREE.NumberKeyframeTrack('Object_5.rotation[y]',[0,24],[0,Math.PI*2])])];
- let resolve;const f=fixture(model=>({ready:model.id===BLACK_HOLE_MODEL.id?new Promise(r=>resolve=r):Promise.resolve(source()),release(){}}),{...celestialGraphics,detailed:false,fps:15});
+ // Keep the delayed black-hole GLB pending while the moon loads independently.
+ // A single load slot serialises both assets and leaves the moon unanimated until resolve().
+ let resolve;const f=fixture(model=>({ready:model.id===BLACK_HOLE_MODEL.id?new Promise(r=>resolve=r):Promise.resolve(source()),release(){}}),{...celestialGraphics,loads:2,detailed:false,fps:15});
  f.layer.setView(celestialCamera(100000,1000000),800,600);
  const hole=newTerrainZone('black-hole',[],MAP_PRESETS.standard);
  const phases=()=>JSON.parse(f.host.dataset.terrainCelestialPhases);
  const phase=id=>phases().find(row=>row.id===id);
  f.layer.update([hole,moon]);await settle();
+ assert.equal(typeof resolve,'function');assert.equal(f.host.dataset.terrainBlackHolesLoaded,'0');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
+ assert.ok(f.scene.getObjectByName('Black Hole Fallback'));assert.ok(f.scene.getObjectByName('planet'));
  f.step(0);f.step(6000);
  assert.equal(phase(hole.id).periodSeconds,24);assert.equal(phase(hole.id).phase,.25);
  assert.equal(phase(moon.id).periodSeconds,3600);assert.ok(Math.abs(phase(moon.id).phase-6/3600)<1e-12);
