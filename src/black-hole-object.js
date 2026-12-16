@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 // Lightweight animated fallback until the supplied, converted GLB is available.
 // The real model has the same horizon-to-disc proportion, about 1:4.34.
-export const BLACK_HOLE_PERIOD=3600;
+// Restore the imported accretion-disc animation's native 24-second cycle.
+// Ordinary planets/moons retain the independent one-hour rotation period.
+export const BLACK_HOLE_PERIOD=24;
 export function createBlackHoleFallback(radius){
  const root=new THREE.Group();root.name='Black Hole Fallback';
  const geometry=new THREE.SphereGeometry(radius,48,24),material=new THREE.MeshBasicMaterial({color:0x000000});

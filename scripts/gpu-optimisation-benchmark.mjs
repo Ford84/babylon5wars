@@ -29,7 +29,7 @@ try{
     if(!s||!c||!d||s.diagnosticMode!==variant||s.units!==c.expectedUnits||s.hullFactories!==c.hulls.length||s.fighterFactories!==1||s.shuttleFactories!==1||s.fighterStats.slots!==c.expectedSlots||!s.calls||!s.triangles)return false;
     if(scene==='fleet')return true;
     const phases=JSON.parse(d.terrainCelestialPhases||'[]');
-    return d.terrainPlanetCount==='3'&&d.terrainBlackHolesLoaded==='1'&&d.terrainAnimatedPlanets==='2'&&phases.length===3&&phases.every(x=>x.periodSeconds===3600)&&d.terrainAsteroidHexes==='64'&&d.terrainIndividualAsteroidCount==='6'&&Number(d.terrainMeteorRocks)>0&&d.terrainModelsUnavailable==='0'&&(variant==='combined'?d.terrainMeteorRenderer==='particles'&&Number(d.terrainMeteorParticles)===Number(d.terrainMeteorRocks):d.terrainMeteorLoaded==='1')&&(quality==='performance'||d.terrainTexturedAsteroidHexes==='64'&&d.terrainIndividualAsteroidsLoaded==='6');
+    return d.terrainPlanetCount==='3'&&d.terrainBlackHolesLoaded==='1'&&d.terrainAnimatedPlanets==='2'&&phases.length===3&&phases.every(x=>x.periodSeconds===(x.modelId==='stellar-black-hole'?24:3600))&&d.terrainAsteroidHexes==='64'&&d.terrainIndividualAsteroidCount==='6'&&Number(d.terrainMeteorRocks)>0&&d.terrainModelsUnavailable==='0'&&(variant==='combined'?d.terrainMeteorRenderer==='particles'&&Number(d.terrainMeteorParticles)===Number(d.terrainMeteorRocks):d.terrainMeteorLoaded==='1')&&(quality==='performance'||d.terrainTexturedAsteroidHexes==='64'&&d.terrainIndividualAsteroidsLoaded==='6');
    },config,{timeout:180000});
    const readyMs=Date.now()-start,canvas=await page.locator('.map3d-viewport canvas').elementHandle();
    const measured=await page.evaluate(async()=>{
@@ -59,7 +59,7 @@ try{
     assert.equal(particles,config.variant==='combined'?rocks:0);
     if(particles){assert.deepEqual(scenes,[]);assert.ok(Number(after.terrainMeteorBatches)>0);assert.equal(after.terrainMeteorLoaded,'0');}
     const previous=JSON.parse(before.terrainCelestialPhases),current=JSON.parse(after.terrainCelestialPhases);
-    assert.equal(current.length,3);for(const body of current){const old=previous.find(x=>x.id===body.id);assert.ok(old);assert.equal(body.periodSeconds,3600);assert.ok((body.phase-old.phase+1)%1>0,'Celestial phase stopped: '+body.id);}
+    assert.equal(current.length,3);for(const body of current){const old=previous.find(x=>x.id===body.id);assert.ok(old);const period=body.modelId==='stellar-black-hole'?24:3600;assert.equal(body.periodSeconds,period);const elapsed=Number(after.terrainCelestialSampleSeconds)-Number(before.terrainCelestialSampleSeconds);assert.ok(elapsed>0,'Celestial clock stopped');const expected=(old.phase+elapsed/period)%1;assert.ok(Math.min(Math.abs(body.phase-expected),1-Math.abs(body.phase-expected))<1e-9,'Celestial phase drift: '+body.id);}
    }
    assert.ok(await canvas.evaluate(n=>n===document.querySelector('.map3d-viewport canvas')));assert.deepEqual(errors,[]);
    const metrics=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));

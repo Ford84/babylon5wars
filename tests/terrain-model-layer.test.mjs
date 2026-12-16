@@ -366,7 +366,7 @@ test('gravity streams loop, dispose and toggle independently without asset reque
  f.layer.update([]);assert.equal(f.frames.size,0);f.layer.dispose();
 });
 test('black hole fallback animates and swaps to supplied model without modifying cached materials',async()=>{
- const fallback=createBlackHoleFallback(10),ring=fallback.root.children[1].children[0];assert.equal(BLACK_HOLE_PERIOD,3600);fallback.update(BLACK_HOLE_PERIOD/4);assert.notEqual(ring.material.uniforms.uAngle.value,0);fallback.update(BLACK_HOLE_PERIOD*3/4);assert.equal(ring.material.uniforms.uAngle.value,0);fallback.dispose();
+ const fallback=createBlackHoleFallback(10),ring=fallback.root.children[1].children[0];assert.equal(BLACK_HOLE_PERIOD,24);fallback.update(BLACK_HOLE_PERIOD/4);assert.notEqual(ring.material.uniforms.uAngle.value,0);fallback.update(BLACK_HOLE_PERIOD*3/4);assert.equal(ring.material.uniforms.uAngle.value,0);fallback.dispose();
  const src=source(),horizon=src.getObjectByName('planet');horizon.name='Object_5';src.animations=[new THREE.AnimationClip('DiskRotation',2,[new THREE.NumberKeyframeTrack('Object_5.rotation[y]',[0,2],[0,Math.PI*2])])];
  const disc=new THREE.Mesh(new THREE.RingGeometry(1.1,4.34,16),new THREE.MeshBasicMaterial({transparent:true,opacity:.8}));src.add(disc);
  const c=centreModel(src,20,[],'Object_5'),materials=prepareBlackHoleMaterials(c.outer);assert.equal(disc.material.opacity,.8);assert.equal(materials.length,1);assert.equal(materials[0].depthWrite,false);for(const m of materials)m.dispose();
@@ -736,15 +736,34 @@ test('planet texture LOD retains the current textured object during a load, shar
  f.layer.setView(celestialCamera(40),800,600);await settle();assert.equal(f.host.dataset.terrainHighPlanetsLoaded,'1');closeAngle(f.scene.getObjectByName('planet'),Math.PI);
  f.layer.dispose();assert.equal(released.length,3);
 });
-test('black hole fallback and loaded disc use the same continuous one-hour clock in performance mode',async()=>{
- const src=source();src.getObjectByName('planet').name='Object_5';src.animations=[new THREE.AnimationClip('Disc',2,[new THREE.NumberKeyframeTrack('Object_5.rotation[y]',[0,2],[0,Math.PI*2])])];
- let resolve;const f=fixture(()=>({ready:new Promise(r=>resolve=r),release(){}}),{...celestialGraphics,detailed:false,fps:15});
+test('black hole fallback and loaded disc retain the same continuous 24-second clock alongside one-hour moons',async()=>{
+ const src=source();src.getObjectByName('planet').name='Object_5';src.animations=[new THREE.AnimationClip('Disc',24,[new THREE.NumberKeyframeTrack('Object_5.rotation[y]',[0,24],[0,Math.PI*2])])];
+ // Keep the delayed black-hole GLB pending while the moon loads independently.
+ // A single load slot serialises both assets and leaves the moon unanimated until resolve().
+ let resolve;const f=fixture(model=>({ready:model.id===BLACK_HOLE_MODEL.id?new Promise(r=>resolve=r):Promise.resolve(source()),release(){}}),{...celestialGraphics,loads:2,detailed:false,fps:15});
  f.layer.setView(celestialCamera(100000,1000000),800,600);
- f.layer.update([newTerrainZone('black-hole',[],MAP_PRESETS.standard)]);await settle();
- f.step(0);f.step(900000);const [fallback]=JSON.parse(f.host.dataset.terrainCelestialPhases);assert.equal(fallback.periodSeconds,3600);assert.equal(fallback.phase,.25);
+ const hole=newTerrainZone('black-hole',[],MAP_PRESETS.standard);
+ const phases=()=>JSON.parse(f.host.dataset.terrainCelestialPhases);
+ const phase=id=>phases().find(row=>row.id===id);
+ f.layer.update([hole,moon]);await settle();
+ assert.equal(typeof resolve,'function');assert.equal(f.host.dataset.terrainBlackHolesLoaded,'0');assert.equal(f.host.dataset.terrainAnimatedPlanets,'1');
+ assert.ok(f.scene.getObjectByName('Black Hole Fallback'));assert.ok(f.scene.getObjectByName('planet'));
+ f.step(0);f.step(6000);
+ assert.equal(phase(hole.id).periodSeconds,24);assert.equal(phase(hole.id).phase,.25);
+ assert.equal(phase(moon.id).periodSeconds,3600);assert.ok(Math.abs(phase(moon.id).phase-6/3600)<1e-12);
+ assert.equal(f.host.dataset.terrainCelestialSampleSeconds,'6');
+ const ring=f.scene.getObjectByName('Black Hole Fallback').children[1].children[0];
+ assert.ok(Math.abs(ring.material.uniforms.uAngle.value-Math.PI*3)<1e-10);
  resolve(src);await settle();closeAngle(f.scene.getObjectByName('Object_5'),Math.PI/2);
- f.step(1800000);closeAngle(f.scene.getObjectByName('Object_5'),Math.PI);assert.equal(f.host.dataset.terrainBlackHolesLoaded,'1');
+ f.show(false);f.step(12000);f.show(true);f.step(18000);
+ closeAngle(f.scene.getObjectByName('Object_5'),Math.PI*1.5);assert.equal(phase(hole.id).phase,.75);
+ f.step(24000);closeAngle(f.scene.getObjectByName('Object_5'),0);
+ f.step(30000);closeAngle(f.scene.getObjectByName('Object_5'),Math.PI/2);
+ assert.equal(f.host.dataset.terrainBlackHolesLoaded,'1');assert.equal(phase(moon.id).periodSeconds,3600);
+ closeAngle(f.scene.getObjectByName('planet'),2*Math.PI*30/3600);
  f.layer.dispose();assert.equal(f.frames.size,0);
+ const recreated=fixture(()=>({ready:Promise.resolve(src),release(){}}),celestialGraphics,{initialTime:30000});
+ recreated.layer.update([hole]);await settle();closeAngle(recreated.scene.getObjectByName('Object_5'),Math.PI/2);recreated.layer.dispose();
 });
 
 test('failed celestial LOD keeps the high texture and does not retry while inside its hysteresis band',async()=>{
