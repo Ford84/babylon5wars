@@ -79,6 +79,9 @@ function policy(ctx,exercise){
 test('Stage 11C: actual two-player interactive combat, withdrawal, campaign repair, reinforcement and victory',async(t)=>{
  const dir=mkdtempSync(join(tmpdir(),'b5w-playthrough-')),database=join(dir,'campaign.sqlite');let sqlite=new DatabaseSync(database);
  const reopen=()=>{sqlite.close();sqlite=new DatabaseSync(database);};
+ // Test-only deterministic campaign seed and ordinary tactical dice stream.
+ let rng=0x1738fda3;const next=()=>{rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;return rng>>>0;};
+ t.mock.method(crypto,'getRandomValues',array=>{for(let i=0;i<array.length;i++)array[i]=next();return array;});
  try{
   for(const file of readdirSync(new URL('../migrations/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
   const DB={prepare(sql){const query=sqlite.prepare(sql);let args=[];function run(){return {meta:{changes:Number(query.run(...args).changes)}};}return {bind(...v){args=v;return this;},async first(){return query.get(...args)||null;},async all(){return {results:query.all(...args)};},async run(){return run();},runSync:run};},async batch(statements){sqlite.exec('BEGIN');try{const result=statements.map(s=>s.runSync());sqlite.exec('COMMIT');return result;}catch(e){sqlite.exec('ROLLBACK');throw e;}}};
@@ -136,13 +139,12 @@ test('Stage 11C: actual two-player interactive combat, withdrawal, campaign repa
   assert.equal((await call(path+'/aftermath','p1','POST',{encounterId,expectedRevision:launch.view.revision})).status,409);
   // Use a reproducible stream of ordinary, in-range random dice only in
   // this test process. The Worker still owns dice requests and every result.
-  let rng=0x72a4cd91;const next=()=>{rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;return rng>>>0;};
-  const mocked=t.mock.method(crypto,'getRandomValues',array=>{for(let i=0;i<array.length;i++)array[i]=next();return array;});
-  const exercise={retreat:false,alphaShots:0,shots:0,dice:0,actions:0,phases:new Set(),actors:new Set()};
+  rng=0x72a4cd91;
+  const exercise={retreat:false,alphaShots:0,shots:0,dice:0,queuedDice:0,combatRolls:0,acknowledgements:0,actions:0,phases:new Set(),actors:new Set()};
   let state,finishedResponse=null;
   const readBattle=()=>{const row=sqlite.prepare('SELECT revision,state_json FROM battle_states WHERE game_id=?').get(gameId);return {revision:row.revision,state:JSON.parse(row.state_json)};};
   const initial=structuredClone(tracks(readBattle().state.ships.find(x=>x.owner_id==='p1')));
-  try{
+  {
    for(let i=0;i<1800;i++){
     const stored=readBattle();state=stored.state;
     if(state.status==='finished')break;
@@ -152,7 +154,10 @@ test('Stage 11C: actual two-player interactive combat, withdrawal, campaign repa
     const actor=requiredActors(state)[0];assert.ok(actor,'Active battle lacks an actor');
     const command=propose(state,actor,ctx=>policy(ctx,exercise));
     exercise.actions++;exercise.actors.add(actor);exercise.phases.add(state.phase);
-    if(command.type==='dice-roll')exercise.dice++;
+    if(['dice-roll','initiative','combat-roll','critical-roll'].includes(command.type))exercise.dice++;
+    if(command.type==='dice-roll')exercise.queuedDice++;
+    if(command.type==='combat-roll')exercise.combatRolls++;
+    if(['dice-ok','combat-ok','critical-ok'].includes(command.type))exercise.acknowledgements++;
     if(command.type==='fire')console.log('Stage 11C fire: '+JSON.stringify({turn:state.turn,actor,shots:command.fire.shots.length,ships:state.ships.map(x=>({r:x.r,speed:x.speed,damage:totalDamage(x)}))}));
     if(i===1){const wrong=actor==='p1'?'p2':'p1';assert.notEqual((await call('/games/'+gameId+'/battle-command',wrong,'POST',{expectedRevision:stored.revision-1,command})).status,200);}
     const response=await call('/games/'+gameId+'/battle-command',actor,'POST',{expectedRevision:stored.revision,command});
@@ -160,12 +165,12 @@ test('Stage 11C: actual two-player interactive combat, withdrawal, campaign repa
     if(response.body.status==='finished'){finishedResponse=response.body;break;}
     if(i%25===24)reopen();
    }
-  }finally{mocked.mock.restore();}
+  }
   const stored=readBattle();state=stored.state;
   assert.equal(state.status,'finished','Battle exceeded command budget without a genuine finish');
   assert.equal(state.winner,'p1','The scripted beta withdrawal must leave alpha holding the field');
   assert.ok(state.ships.find(x=>x.owner_id==='p2').withdrawn,'Beta must withdraw by engine movement');
-  assert.ok(exercise.shots>0&&exercise.dice>0&&exercise.actors.size===2,JSON.stringify({error:'Combat and interactive dice must actually execute',shots:exercise.shots,dice:exercise.dice,actors:[...exercise.actors],turn:state.turn}));
+  assert.ok(exercise.shots>0&&exercise.combatRolls>0&&exercise.acknowledgements>0&&exercise.actors.size===2,JSON.stringify({error:'Combat and interactive dice must actually execute',shots:exercise.shots,dice:exercise.dice,actors:[...exercise.actors],turn:state.turn}));
   for(const phase of ['power','initiative','ew_commit','movement','fire_commit','fire_resolution'])assert.ok(exercise.phases.has(phase),'Missing '+phase);
   assert.ok(sqlite.prepare("SELECT count(*) AS n FROM events WHERE game_id=? AND event_type='ship_withdrew'").get(gameId).n>0);
   assert.ok(sqlite.prepare("SELECT count(*) AS n FROM events WHERE game_id=? AND event_type='dice_rolled'").get(gameId).n>0);
@@ -196,7 +201,7 @@ test('Stage 11C: actual two-player interactive combat, withdrawal, campaign repa
   assert.equal((await view('p1')).result.winner,'p1');assert.equal((await view('p2')).status,'completed');
   assert.equal((await view('p1')).result.summary.repairs,1);assert.equal((await view('p1')).result.summary.reinforcements,1);
   reopen();assert.equal((await view('p1')).result.outcome,'victory');assert.equal((await view('p2')).result.outcome,'defeat');
-  console.log('Stage 11C evidence: '+JSON.stringify({tacticalTurns:state.turn,commands:exercise.actions,shotDeclarations:exercise.shots,diceRequestsRolled:exercise.dice,phases:[...exercise.phases],damage:totalDamage(alphaShip),repairTrack:trackId,repairBoxes:marked,repairPulses:scheduled.duration,campaignPulses:(await view('p1')).pulse,automaticAftermath:finishedResponse?.campaignAftermath?.applied===true}));
+  console.log('Stage 11C evidence: '+JSON.stringify({tacticalTurns:state.turn,commands:exercise.actions,shotDeclarations:exercise.shots,rollCommands:exercise.dice,queuedDiceRequestsRolled:exercise.queuedDice,combatRollCommands:exercise.combatRolls,acknowledgements:exercise.acknowledgements,phases:[...exercise.phases],damage:totalDamage(alphaShip),repairTrack:trackId,repairBoxes:marked,repairPulses:scheduled.duration,campaignPulses:(await view('p1')).pulse,automaticAftermath:finishedResponse?.campaignAftermath?.applied===true}));
   env.TACTICAL_CAMPAIGN_ENABLED='0';assert.equal((await call('/campaigns')).status,404);
   assert.equal((await call('/ships/catalog')).status,200);
  }finally{sqlite.close();rmSync(dir,{recursive:true,force:true});}
