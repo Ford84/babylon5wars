@@ -120,17 +120,19 @@ export function verifyConsolidatedGeometry(retiredBytes,targetBytes,c){
  assert.deepEqual(transforms(a.json),c.assembly?c.assembly.map(part=>({...part,scale:[1,1,1]})):[identity]);
 }
 export function verifyModelImports(base){
+ const before=base?registryAt(base):null;
+ const changed=base?new Set(git(['diff','--no-renames','--name-only','-z',base,'HEAD']).split('\0').filter(Boolean)):null;
  assert.equal(data.version,1);
  assert.equal(new Set(data.models.map(m=>m.id)).size,data.models.length);
  for(const [url,e] of Object.entries(data.imports)){
   assert.match(url,/^\/models\/(?!tactical\/|compressed\/|gpu-candidates\/)[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.glb\.gz$/);
   assert.match(e.sourceSha256,hashPattern);assert.ok(Array.isArray(e.previousHashes)&&e.previousHashes.every(h=>hashPattern.test(h)));
-  assert.equal(sha(readFileSync(resolve(root,'public'+url))),e.sourceSha256,url);
+  const file=resolve(root,'public'+url);assert.ok(existsSync(file),'Registered model missing: '+url);
+  if(!changed||changed.has('public'+url)||JSON.stringify(before.imports[url])!==JSON.stringify(e))assert.equal(sha(readFileSync(file)),e.sourceSha256,url);
   assert.match(e.inputSha256,hashPattern);assert.ok([...SHOWCASE_MODELS,...PREPARED_SHIP_MODELS].some(m=>m.url===url&&m.format==='glb-gzip'),'Receipt must identify a registered original model: '+url);
  }
  for(const m of data.models){assert.ok(data.imports[m.url]);assert.ok(m.sheetPending&&m.format==='glb-gzip'&&shipRaceId(m));assert.ok(PREPARED_SHIP_MODELS.some(v=>v.id===m.id&&v.url===m.url)||SHOWCASE_MODELS.some(v=>v.url===m.url),m.id);}
  if(!base)return;
- const before=registryAt(base);
  const {movedFrom,movedTo}=verifyRegistryRenames(before,data);
  for(const r of verifyRegistryRetirements(before,data)){
   const m=r.model,url=m.url;

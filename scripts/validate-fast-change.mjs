@@ -28,9 +28,11 @@ const modelTool=paths.some(p=>/^(?:scripts\/(?:replace-model|model-import-review
 if(model||modelTool){
  const {verifyModelImports}=await import('./model-import-review.mjs');
  const {packModel}=await import('./replace-model.mjs');
- const {validateAssetBytes}=await import('./audit-assets.mjs');
+ const {validateAssetBytes,assetManifest}=await import('./audit-assets.mjs');
  verifyModelImports(base);
- for(const path of paths.filter(p=>p.startsWith('public/models/')&&existsSync(p))){
+ const deleted=new Set(paths.filter(p=>p.startsWith('public/models/')&&!existsSync(p)));
+ if(deleted.size)for(const entry of assetManifest())assert.ok(!deleted.has('public'+entry.url),'Cannot remove active asset '+entry.url);
+ for(const path of paths.filter(p=>p.startsWith('public/models/')&&/\.(?:glb(?:\.gz)?|stl)$/.test(p)&&existsSync(p))){
   const bytes=readFileSync(path);
   if(path.endsWith('.glb.gz')&&!/^public\/models\/(?:tactical|compressed|gpu-candidates)\//.test(path))packModel(bytes);
   else if(path.endsWith('.glb.gz'))validateAssetBytes(bytes,'glb-gzip');
