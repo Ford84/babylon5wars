@@ -1,4 +1,4 @@
-import {massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain} from './specialist-warfare.mjs';
+import {massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain,massDriverDarkMatterHexes} from './specialist-warfare.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
@@ -69,6 +69,15 @@ export function facingDirections(shooter,target,options={}){
 }
 export function physicalMountArc({shooter,target,arc,sameHexPrevious=null}){
  if(!int(shooter?.facing)||shooter.facing<0||shooter.facing>5)throw new RangeError('Invalid shooter facing');
+ // A retrofit can obstruct a reviewed part of an existing physical arc.
+ // Apply the exclusion before resolving composite sectors or ordinary lanes.
+ if(arc&&Object.hasOwn(arc,'excludedSector')){
+  const {excludedSector,...original}=arc;
+  if(!excludedSector||excludedSector.verified!==true||excludedSector.start!==300||excludedSector.end!==60||excludedSector.coverageDegrees!==120||Object.hasOwn(excludedSector,'additionalSectors')||Object.hasOwn(excludedSector,'excludedSector'))return {allowed:false,verified:false,reason:'Invalid Mass Driver obstruction sector'};
+  const p=physicalMountArc({shooter,target,arc:original,sameHexPrevious});if(!p.allowed)return p;
+  const blocked=physicalMountArc({shooter,target,arc:excludedSector,sameHexPrevious});
+  return blocked.allowed||blocked.requiresChoice?{...p,allowed:false,reason:'Forward 120 degrees obstructed by Mass Driver module'}:p;
+ }
  if(arc&&Object.hasOwn(arc,'additionalSectors')){
   if(!validCompositeArc(arc))return {allowed:false,verified:false,reason:'Invalid composite weapon arc'};
   const {additionalSectors,...primary}=arc;
@@ -185,7 +194,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(committedShot?.vorlon&&committedShot.vorlon.mountIds.some(id=>!checkMountArc({shooter,target,arc:shooterHull.weaponMounts.find(m=>m.id===id)?.arc,sameHexPrevious}).allowed)){attackArc.allowed=false;attackArc.reason='All combined prongs must bear on the target';}
  const incoming=facingDirections(shooter,target,{sameHexPrevious});
  const direction=incoming.requiresChoice?(incoming.choices?.includes(defenderDirection)?defenderDirection:null):incoming.direction;
- const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes,units}):{clear:false,reason:'Terrain and LOS not verified'};
+ const los=verifiedTerrain?lineOfSight({shooter,target,blockingHexes:weapon.id==='mass-driver'?[...blockingHexes,...massDriverDarkMatterHexes(terrainHazards)]:blockingHexes,units}):{clear:false,reason:'Terrain and LOS not verified'};
  if(!fighter&&!((target.libraryId===SHUTTLE.id||(isCombatFlyer(target)||isLifeboat(target)||isBreachingPod(target)||isCargoFlyer(target)||isMinesweepingShuttle(target))&&target.libraryId===target.stats?.id)&&target.hullClass==='shuttle')&&(!targetHull||target.hullClass!==targetHull.class))throw new RangeError('Target SCS defence and hull class are not verified');
  const rawDefence=direction?(fighter?fighter.defence:target.hullClass==='shuttle'?(shuttleDefence(target)??SHUTTLE.defence):crewDefence(targetHull,target))[direction]:null;
  const defence=rawDefence===null?null:rawDefence+phaseDefenceModifier(target,turn,weapon.class==='Ballistic');
@@ -220,7 +229,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
   if(!massDriverResearchMount(shooterHull,mount))blockers.push('Mass Driver mount remains research-only or has an unverified arc');
   if(!eligibility.allowed)blockers.push(eligibility.reason);
   if(calledShot!=null)blockers.push('Mass Driver cannot make called shots');
-  if(!massDriverResearchTerrain(terrain,terrainHazards))blockers.push('Mass Driver research requires clear space or a nebula without dark matter');
+  if(!massDriverResearchTerrain(terrain,terrainHazards,shooter,target))blockers.push('Mass Driver requires a reviewed single-map environment without dark matter at either endpoint');
  }
  if(phaseRestrictions(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn,weapon.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');

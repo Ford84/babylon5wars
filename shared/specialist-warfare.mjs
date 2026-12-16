@@ -1,4 +1,6 @@
 import {isFirstOneTechnology} from './first-one-technology.mjs';
+import {reviewedPlanetKillerProfile} from './planet-killer-source-layout.mjs';
+import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
 // Rules Compendium: Mine Detection and Minesweepers; Kitchen Sink §§9.6.3, 9.9.3–9.9.7.
 // Pure scenario-domain operations; not yet connected to battle phase commands.
 const safeKey=s=>typeof s==='string'&&s.length>0&&!['__proto__','constructor','prototype'].includes(s);
@@ -97,14 +99,29 @@ export function massDriverTotalDerelict(target,hull){
  const systems=hull.scs?.systems??[],engines=systems.filter(s=>s.kind==='engine'),thrusters=systems.filter(s=>s.kind==='thruster');
  return engines.length>0&&thrusters.length>0&&[...engines,...thrusters].every(s=>s.verified===true&&integer(s.boxes,1)&&integer(damage.tracks[s.id]?.marked)&&damage.tracks[s.id].marked===s.boxes);
 }
-// Kitchen Sink 12.5.7 / Compendium Nebulae. Other terrain remains research-gated.
-export const massDriverResearchTerrain=(terrain,terrainHazards=[])=>['clear-space','nebula'].includes(terrain)&&Array.isArray(terrainHazards)&&!terrainHazards.some(h=>h.type==='dark-matter-cloud');
+// Compendium Hyperspace Travel, Kitchen Sink §§12.5.7, 12.5.13. Single-map
+// hyperspace uses ordinary weapon rules and the actual post-current positions.
+// Hidden endpoints cannot use the public damage/target-eligibility path.
+export const massDriverDarkMatterHexes=hazards=>(hazards??[]).filter(h=>h.type==='dark-matter-cloud').flatMap(h=>h.hexes??[]);
+export function massDriverResearchTerrain(terrain,terrainHazards=[],shooter=null,target=null){
+ if(!['clear-space','nebula','hyperspace'].includes(terrain)||!Array.isArray(terrainHazards)||shooter?.contactOnly||target?.contactOnly)return false;
+ const clouds=massDriverDarkMatterHexes(terrainHazards);
+ if(!clouds.length)return !terrainHazards.some(h=>h.type==='dark-matter-cloud');
+ return [shooter,target].every(u=>u&&integer(u.q,-Number.MAX_SAFE_INTEGER)&&integer(u.r,-Number.MAX_SAFE_INTEGER)&&!clouds.some(p=>p.q===u.q&&p.r===u.r));
+}
 export function massDriverResearchTarget(shooter,target,hull,isBase=false){
  const e=massDriverEligibility(shooter,{...target,class:hull?.class,isBase,totalDerelict:massDriverTotalDerelict(target,hull)});if(!e.allowed)return e;
  if(!hull||['fighter-flight','shuttle','combat-flyer','planet'].includes(target.kind))return {allowed:false,reason:'Mass Driver requires a reviewed ship or base'};
  if(!['capital','heavy_combat','base','enormous'].includes(hull.class)&&!isBase)return {allowed:false,reason:'No printed Mass Driver fire control for this derelict size'};
  const trial=target.private_state?.trial,adaptive=trial?.advancedSystems?.adaptiveArmour;
- if(hull.shadowEquipment||hull.powerModel==='capacitor'||trial?.chameleon||isFirstOneTechnology(hull))return {allowed:false,reason:'Mass Driver specialist defences require further research'};
+ // The reviewed enormous targets are exceptions to the *defence* gate only.
+ // Their motion gate still applies, and a stationary ordinary First One ship
+ // is not automatically a total derelict. No race-based geometry is inferred.
+ const shadow=!!hull.shadowEquipment,capacitor=hull.powerModel==='capacitor',firstOne=isFirstOneTechnology(hull);
+ const outpost=shadow&&reviewedShadowOutpostProfile(hull),planetKiller=capacitor&&reviewedPlanetKillerProfile(hull);
+ if(trial?.chameleon||((shadow||capacitor||firstOne)&&!outpost&&!planetKiller))return {allowed:false,reason:'Mass Driver specialist defences require further research'};
+ if(trial&&outpost&&!trial.condition?.damage?.specialist?.diffusers)return {allowed:false,reason:'Mass Driver requires authoritative Shadow diffuser damage state'};
+ if(trial&&planetKiller&&(!trial.vorlonPower?.capacitors?.power_capacitor||!trial.advancedSystems))return {allowed:false,reason:'Mass Driver requires authoritative capacitor and shield state'};
  if((adaptive&&!hull.adaptiveArmour)||(trial&&hull.adaptiveArmour&&(!adaptive||!adaptive.allocated||!integer(adaptive.allocated.matter??0))))return {allowed:false,reason:'Mass Driver requires reviewed adaptive armour state'};
  return {allowed:true};
 }
