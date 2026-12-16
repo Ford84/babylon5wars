@@ -6,7 +6,11 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import data from '../shared/model-imports.json' with {type:'json'};
 import {shipRaceId} from '../shared/ship-races.mjs';
-import {SHOWCASE_MODELS,PREPARED_SHIP_MODELS} from '../shared/ship-assets.mjs';
+import {SHOWCASE_MODELS,PREPARED_SHIP_MODELS,SMALL_CRAFT_ASSETS,FIGHTER_MODELS,hullModel} from '../shared/ship-assets.mjs';
+import {HULL_PROFILES} from '../shared/hull-registry.mjs';
+import {showcaseSheet} from '../shared/showcase-sheets.mjs';
+import {TACTICAL_VARIANTS} from '../shared/tactical-variant-manifest.mjs';
+import {GPU_VARIANTS} from '../shared/gpu-variant-manifest.mjs';
 import {git} from './acceptance-revision.mjs';
 const path='shared/model-imports.json',root=fileURLToPath(new URL('../',import.meta.url));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -40,9 +44,9 @@ export function verifyRegistryRenames(before,after){
   assert.deepEqual(after.imports[r.toUrl],before.imports[r.fromUrl],'Rename must preserve the exact import receipt');
   movedFrom.set(r.fromUrl,r);movedTo.set(r.toUrl,r);byId.set(r.fromId,r);
  }
- const consolidated=verifyRegistryConsolidations(before,after);
- for(const m of before.models)if(!byId.has(m.id)&&!consolidated.some(c=>c.fromId===m.id))assert.deepEqual(after.models.find(x=>x.id===m.id),m,'Existing model registration changed without a verified rename');
- for(const url of Object.keys(before.imports))assert.ok(Object.hasOwn(after.imports,url)||movedFrom.has(url)||consolidated.some(c=>c.fromUrl===url),'Do not discard model history: '+url);
+ const consolidated=verifyRegistryConsolidations(before,after),retired=verifyRegistryRetirements(before,after);
+ for(const m of before.models)if(!byId.has(m.id)&&!consolidated.some(c=>c.fromId===m.id)&&!retired.some(r=>r.model.id===m.id))assert.deepEqual(after.models.find(x=>x.id===m.id),m,'Existing model registration changed without a verified rename or retirement');
+ for(const url of Object.keys(before.imports))assert.ok(Object.hasOwn(after.imports,url)||movedFrom.has(url)||consolidated.some(c=>c.fromUrl===url)||retired.some(r=>r.model.url===url),'Do not discard model history: '+url);
  return {movedFrom,movedTo};
 }
 // Consolidation is not a rename or a replacement: preserve the retired receipt,
@@ -63,6 +67,24 @@ export function verifyRegistryConsolidations(before,after){
   assert.ok(!Object.hasOwn(after.imports,c.fromUrl),'Retired asset must leave active imports');
   assert.ok(Number.isFinite(c.sourceScale)&&c.sourceScale>0);
   assert.deepEqual(after.models.find(x=>x.id===c.fromId),{...m,url:c.toUrl,...(c.assembly?{assembly:c.assembly}:{})});
+ }
+ return added;
+}
+// An unused prepared model may leave active registration only with its complete historical receipt.
+export function verifyRegistryRetirements(before,after){
+ const previous=before.retirements??[],history=after.retirements??[];
+ assert.ok(Array.isArray(history));
+ assert.deepEqual(history.slice(0,previous.length),previous,'Do not rewrite retirement history');
+ assert.equal(new Set(history.map(r=>r.model.url)).size,history.length,'Duplicate retirement');
+ const added=history.slice(previous.length);
+ for(const r of added){
+  const m=r.model,url=m.url;
+  assert.ok(m.sheetPending===true&&m.format==='glb-gzip','Only a prepared model may be retired');
+  assert.deepEqual(before.models.find(x=>x.id===m.id),m,'Preserve the original model registration');
+  assert.ok(before.imports[url],'Retirement requires an existing receipt');
+  assert.deepEqual(r.receipt,before.imports[url],'Preserve the complete original receipt');
+  assert.match(r.archiveRevision,/^[a-f0-9]{40}$/);assert.ok(typeof r.reason==='string'&&r.reason.trim());
+  assert.ok(!after.models.some(x=>x.id===m.id||x.url===url)&&!Object.hasOwn(after.imports,url),'Retired model must leave active registration');
  }
  return added;
 }
@@ -98,18 +120,31 @@ export function verifyConsolidatedGeometry(retiredBytes,targetBytes,c){
  assert.deepEqual(transforms(a.json),c.assembly?c.assembly.map(part=>({...part,scale:[1,1,1]})):[identity]);
 }
 export function verifyModelImports(base){
+ const before=base?registryAt(base):null;
+ const changed=base?new Set(git(['diff','--no-renames','--name-only','-z',base,'HEAD']).split('\0').filter(Boolean)):null;
  assert.equal(data.version,1);
  assert.equal(new Set(data.models.map(m=>m.id)).size,data.models.length);
  for(const [url,e] of Object.entries(data.imports)){
   assert.match(url,/^\/models\/(?!tactical\/|compressed\/|gpu-candidates\/)[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.glb\.gz$/);
   assert.match(e.sourceSha256,hashPattern);assert.ok(Array.isArray(e.previousHashes)&&e.previousHashes.every(h=>hashPattern.test(h)));
-  assert.equal(sha(readFileSync(resolve(root,'public'+url))),e.sourceSha256,url);
+  const file=resolve(root,'public'+url);assert.ok(existsSync(file),'Registered model missing: '+url);
+  if(!changed||changed.has('public'+url)||JSON.stringify(before.imports[url])!==JSON.stringify(e))assert.equal(sha(readFileSync(file)),e.sourceSha256,url);
   assert.match(e.inputSha256,hashPattern);assert.ok([...SHOWCASE_MODELS,...PREPARED_SHIP_MODELS].some(m=>m.url===url&&m.format==='glb-gzip'),'Receipt must identify a registered original model: '+url);
  }
  for(const m of data.models){assert.ok(data.imports[m.url]);assert.ok(m.sheetPending&&m.format==='glb-gzip'&&shipRaceId(m));assert.ok(PREPARED_SHIP_MODELS.some(v=>v.id===m.id&&v.url===m.url)||SHOWCASE_MODELS.some(v=>v.url===m.url),m.id);}
  if(!base)return;
- const before=registryAt(base);
  const {movedFrom,movedTo}=verifyRegistryRenames(before,data);
+ for(const r of verifyRegistryRetirements(before,data)){
+  const m=r.model,url=m.url;
+  assert.equal(git(['merge-base',r.archiveRevision,base]).trim(),r.archiveRevision,'Archive revision must be an ancestor of the PR base');
+  assert.equal(sha(readFileAt(r.archiveRevision,'public'+url)),r.receipt.sourceSha256,'Archived bytes must match the receipt');
+  assert.equal(sha(readFileAt(base,'public'+url)),r.receipt.sourceSha256,'Retired bytes must match the receipt');
+  assert.ok(!existsSync(resolve(root,'public'+url)),'Retired binary must be removed');
+  const active=[...HULL_PROFILES.map(h=>hullModel(h.id)),...SHOWCASE_MODELS,...PREPARED_SHIP_MODELS,...Object.values(SMALL_CRAFT_ASSETS),...Object.values(FIGHTER_MODELS)];
+  assert.ok(!HULL_PROFILES.some(h=>h.modelUrl===url)&&!active.some(x=>x?.url===url),'Retired model must not have an active hull or viewer reference');
+  assert.equal(showcaseSheet(m),null,'Retired model must have no SCS association');
+  assert.ok(!Object.hasOwn(TACTICAL_VARIANTS,url)&&!Object.hasOwn(GPU_VARIANTS,url),'Retired model must have no quality variants');
+ }
  for(const c of verifyRegistryConsolidations(before,data)){
   const retired=readFileAt(base,'public'+c.fromUrl),target=readFileSync(resolve(root,'public'+c.toUrl));
   assert.equal(sha(retired),c.receipt.sourceSha256,'Retired binary must match original receipt');

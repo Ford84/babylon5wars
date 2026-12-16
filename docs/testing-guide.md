@@ -1,11 +1,12 @@
 # Testing and deployment — focused checks
 
-**Current policy (6 December 2026):** a ship import is source transcription, reusable mechanical integration, SVG preparation and one independent source double-check. Import and enable together. A model is optional.
+**Current policy (16 December 2026):** a ship import is source transcription, reusable mechanical integration, SVG preparation and one independent source double-check. Import and enable together. A model is optional.
 
 - Ship data imports and source-reviewed availability: targeted source/registration, structure, capability and changed-asset checks. Test newly implemented/changed mechanics only. No mandatory complete battle, browser, converter regression or Designer suite.
 - Importer/CI maintenance: fast diff, syntax, JSON and directly relevant importer tests.
-- Model-only changes: technical asset and registry checks, no ship acceptance.
-- Other gameplay changes: directly relevant tests; full game/browser testing is a manual release diagnostic.
+- Model-only changes: generic technical checks on changed assets/receipts and live dependency validation for deletion. No historical polygon counts, texture composition or original geometry checks as permanent regression constraints. Use generated minimal fixtures for loader algorithms. Historical metrics stay in import records; explicit comparison is only for the actual model being optimised or consolidated.
+- Archive model removal is asset maintenance, not a ship-rule import. Mixed changes select the union of relevant rule, code and asset dependencies. Graphics registries do not run historical combat acceptance, and visual renderer edits do not run unrelated movement, terrain damage or Planet-Killer rules.
+- Other gameplay changes: directly relevant rule/code tests, including integration tests that exercise shared changes. Even cross-engine or multi-ship changes use the affected-domain union. Full game/browser testing is an explicit manual release diagnostic (or conservative fallback when an exact change scope cannot be established).
 - Deployment: build and deploy, without repeating acceptance.
 
 The Consolidated merge gate retains its name and must pass. Manual workflow dispatch retains full regression; do not run it merely to import a ship. A source review declaration is not a test result. Check the actual original SCS/FCS rather than deriving an expected value from the runtime record. Existing historical approvals are retained. See [ship-import-guide.md](ship-import-guide.md).

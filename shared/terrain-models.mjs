@@ -4,8 +4,8 @@ import {isGlobalBlackHole,isCloseBlackHole,CLOSE_BLACK_HOLE_EDGE} from './black-
 import {boardHexAt,boardContains,boardCentre,boardHexes} from './battle-setup.mjs';
 import {hexWorld} from './map-camera.mjs';
 export const PLANET_MODELS=Object.freeze(Object.fromEntries([
- ['planet-continental','Continental','#467fb8'],['planet-gas-giant','Gas Giant','#bf9b72'],['planet-frozen','Frozen','#aac9e2'],['planet-lava','Lava','#af5632'],['planet-barren','Barren','#a59a87'],['planet-smac','SMAC','#718c70']
-].map(([id,label,colour])=>[id,Object.freeze({id,label,colour,format:'glb-gzip',url:'/models/terrain/'+id+'.glb.gz'})])));
+ ['planet-continental','Continental','#467fb8','earth'],['planet-gas-giant','Gas Giant','#bf9b72'],['planet-frozen','Frozen','#aac9e2','theia_prime_g'],['planet-lava','Lava','#af5632'],['planet-barren','Barren','#a59a87'],['planet-smac','SMAC','#718c70']
+].map(([id,label,colour,replacement])=>[id,Object.freeze({id,label,colour,...(replacement?{format:'glb',url:'/models/terrain/high/'+replacement+'_1k.glb'}:{format:'glb-gzip',url:'/models/terrain/'+id+'.glb.gz'})})])));
 // Internal asset tiers only: live texture choice comes from Tactical Graphics.
 export const DEFAULT_PLANET_QUALITY='high';
 export function normalisePlanetQuality(value){return value==='standard'||value==='ultra'||value==='4k'?value:DEFAULT_PLANET_QUALITY;}
@@ -30,8 +30,9 @@ export const BLACK_HOLE_MODEL=Object.freeze({id:'stellar-black-hole',label:'Blac
 export const EDGE_BODY_MODELS=Object.freeze({...PLANET_MODELS,[BLACK_HOLE_MODEL.id]:BLACK_HOLE_MODEL});
 export const isBlackHole=h=>h?.modelId===BLACK_HOLE_MODEL.id;
 export const DEFAULT_PLANET_MODEL='planet-continental';
-export const ASTEROID_FIELD_MODEL=Object.freeze({id:'asteroid-field',label:'Asteroid Field',format:'glb-gzip',url:'/models/terrain/asteroid-field.glb.gz'});
 export const ASTEROID_ROCK_LIBRARY=Object.freeze({id:'asteroid-rocks',format:'glb-gzip',url:'/models/terrain/asteroid-rocks.glb.gz',sceneLibrary:true});
+// Legacy metadata name now resolves to the shared rock library used by the renderer.
+export const ASTEROID_FIELD_MODEL=Object.freeze({...ASTEROID_ROCK_LIBRARY,id:'asteroid-field',label:'Asteroid Field'});
 export const ASTEROID_MODELS=Object.freeze(Object.fromEntries(Array.from({length:10},(_,scene)=>{
  const number=String(scene+1).padStart(2,'0'),id='asteroid-'+number;
  return [id,Object.freeze({id,label:'Asteroid '+number,scene})];

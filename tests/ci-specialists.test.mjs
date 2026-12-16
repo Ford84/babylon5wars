@@ -105,3 +105,5 @@ test('tactical craft instancing and its acceptance select the existing tactical 
 test('integrated rendering benchmark runs through the existing tactical gate',()=>{
  for(const path of ['scripts/gpu-optimisation-benchmark.mjs','tests/fixtures/gpu-optimisation-benchmark.jsx','tests/fixtures/gpu-optimisation-benchmark.html'])assert.ok(specialistPlan([path]).groups.includes('tactical'),path);
 });
+
+test('unit-test maintenance does not schedule unrelated specialist browser jobs',()=>{for(const path of ['tests/shadow-patrol-source-acceptance.test.mjs','tests/planet-killer-stage5.test.mjs','tests/earth-sketchfab-materials.test.mjs']){const p=specialistPlan([path]);assert.deepEqual(p.jobs,[]);assert.deepEqual(p.groups,[]);assert.deepEqual(p.tests,[]);}});
