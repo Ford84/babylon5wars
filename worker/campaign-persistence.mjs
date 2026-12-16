@@ -1,4 +1,6 @@
 import {check,id,integer,record,copy,validateCampaign,member,campaignView,canonical,encodedState} from '../shared/campaign-state.mjs';
+import {sha} from './auth.mjs';
+const fingerprintOf=async canonicalCommand=>'sha256:'+await sha(canonicalCommand);
 const SELECT="SELECT revision,state_json FROM tactical_campaigns WHERE id=?";
 const INSERT="INSERT INTO tactical_campaigns(id,revision,state_json) VALUES(?,?,?)";
 const UPDATE="UPDATE tactical_campaigns SET revision=?,state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=?";
@@ -18,13 +20,14 @@ async function insertCampaign(db,s,actorId){validateCampaign(s);if(s.ownerId!==a
 
 async function loadCampaign(db,campaignId,actorId){return campaignView(await readCampaign(db,campaignId,actorId),actorId)}
 
-function replay(s,actorId,commandId,fingerprint){const prior=s.receipts.find(r=>r.actorId===actorId&&r.commandId===commandId);if(!prior)return null;if(prior.fingerprint!==fingerprint)throw new CampaignError("command-id-reused");return {duplicate:true,appliedRevision:prior.revision,view:campaignView(s,actorId)}}
+function replay(s,actorId,commandId,canonicalCommand,fingerprint){const prior=s.receipts.find(r=>r.actorId===actorId&&r.commandId===commandId);if(!prior)return null;if(prior.fingerprint!==(prior.fingerprint.startsWith('sha256:')?fingerprint:canonicalCommand))throw new CampaignError("command-id-reused");return {duplicate:true,appliedRevision:prior.revision,view:campaignView(s,actorId)}}
 
 async function applyCampaignCommand(db,{campaignId,actorId,expectedRevision,commandId,command},reduce){
  check(id(commandId)&&integer(expectedRevision)&&record(command)&&typeof command.type==="string"&&typeof reduce==="function","Invalid campaign command");
- const fingerprint=canonical(command);check(fingerprint.length<=8192,"Campaign command too large");
+ const canonicalCommand=canonical(command);check(new TextEncoder().encode(canonicalCommand).length<=8192,"Campaign command too large");
+ const fingerprint=await fingerprintOf(canonicalCommand);
  const current=await readCampaign(db,campaignId,actorId);
- const duplicate=replay(current,actorId,commandId,fingerprint);if(duplicate)return duplicate;
+ const duplicate=replay(current,actorId,commandId,canonicalCommand,fingerprint);if(duplicate)return duplicate;
  if(current.revision!==expectedRevision)throw new CampaignError("stale-revision");
  if(current.status==="completed")throw new CampaignError("campaign-completed");
  const next=copy(current);
@@ -32,9 +35,11 @@ async function applyCampaignCommand(db,{campaignId,actorId,expectedRevision,comm
  const returned=reduce(next,copy(command),actorId);
  if(returned!==undefined)throw new CampaignError("invalid-reducer-return");
  if(next.id!==current.id||next.schemaVersion!==current.schemaVersion||next.revision!==current.revision||next.ownerId!==current.ownerId||canonical(next.participants)!==canonical(current.participants)||next.seed!==current.seed||canonical(next.receipts)!==canonical(current.receipts))throw new CampaignError("immutable-state");
+  // Preserve every idempotency key and revision while compacting legacy receipt payloads.
+ next.receipts=await Promise.all(next.receipts.map(async r=>r.fingerprint.startsWith('sha256:')?r:{...r,fingerprint:await fingerprintOf(r.fingerprint)}));
  next.revision=current.revision+1;next.receipts.push({actorId,commandId,fingerprint,revision:next.revision});
  const result=await db.prepare(UPDATE).bind(next.revision,encodedState(next),campaignId,current.revision).run();
- if(result.meta?.changes!==1){const latest=await readCampaign(db,campaignId,actorId);const prior=replay(latest,actorId,commandId,fingerprint);if(prior)return prior;throw new CampaignError("stale-revision")}
+ if(result.meta?.changes!==1){const latest=await readCampaign(db,campaignId,actorId);const prior=replay(latest,actorId,commandId,canonicalCommand,fingerprint);if(prior)return prior;throw new CampaignError("stale-revision")}
  return {duplicate:false,appliedRevision:next.revision,view:campaignView(next,actorId)};
 }
 export {CampaignError,insertCampaign,loadCampaign,applyCampaignCommand,readCampaign};

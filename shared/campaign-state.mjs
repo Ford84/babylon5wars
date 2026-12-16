@@ -165,7 +165,7 @@ function campaignRoll(s,sides){
 function canonical(value){jsonSafe(value);if(Array.isArray(value))return "["+value.map(canonical).join(",")+"]";if(record(value))return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+canonical(value[k])).join(",")+"}";return JSON.stringify(value)}
 
 function encodedState(s){validateCampaign(s);const encoded=JSON.stringify(s); // conservative cap below the D1 per-row limit
- check(encoded.length<=450000,"Campaign snapshot limit reached");return encoded}
+ check(new TextEncoder().encode(encoded).length<=450000,"Campaign snapshot limit reached");return encoded}
 
 function campaignEnabled(env={}){return env.TACTICAL_CAMPAIGN_ENABLED===true||env.TACTICAL_CAMPAIGN_ENABLED==="true"||env.TACTICAL_CAMPAIGN_ENABLED==="1"}
 export {SCHEMA_VERSION,check,id,integer,record,copy,validateCampaign,createCampaign,member,campaignView,campaignRoll,canonical,encodedState,campaignEnabled};
