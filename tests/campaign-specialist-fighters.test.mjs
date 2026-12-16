@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {transferCampaignFighters} from '../shared/campaign-carrier-transfer.mjs';
 import {newSetup,testProgressionCampaignDefinition,validateDefinition,reduceSetup} from '../shared/campaign-setup.mjs';
 import {reduceMovement} from '../shared/campaign-movement.mjs';
 import {reduceEconomy} from '../shared/campaign-economy.mjs';
@@ -79,4 +80,30 @@ test('specialist diffuser repair restores ratings without restoring energy or de
  const t=copy(prior),d=t.condition.damage.specialist.diffusers;d.systems[0].dischargeRate=2;d.segments[0].capacity=4;d.segments[0].stored=1;d.segments[1].destroyed=true;d.segments[1].capacity=0;
  recordSpecialistDiffuserCritical(prior,t,h,{id:'d'},2);const before=copy(t);assert.equal(t.condition.repairCriticals.length,1);t.condition.repairCriticals[0].completedTurn=3;restoreCompletedCriticals(before,t);
  assert.equal(d.systems[0].dischargeRate,4);assert.equal(d.segments[0].capacity,6);assert.equal(d.segments[0].stored,1);assert.equal(d.segments[1].capacity,0);assert.equal(d.segments[1].destroyed,true);
+});
+
+test('strategic transfer conserves airframes, requires capacity, and preserves damage through a carrier relocation',()=>{
+ const s=deploy(setup({endurance:false})),u=s.units.find(x=>x.ownerId==='p1'),l=copy(s.taskForces.find(f=>f.id===u.taskForceId).location);
+ u.condition={version:1,initial:false,flight:{flightType:sentri,fighters:[{slot:1,damage:2},{slot:3,damage:0}]}};
+ const carrier={id:'carrier',ownerId:'p1',taskForceId:'carrier-fleet',kind:'ship',catalogId:'carrier-profile',purchase:{catalogId:'carrier-profile'},dataRevision:1,combatPoints:100,condition:{version:1,initial:false,catalogId:'carrier-profile',dataRevision:1,sourceTurn:4,condition:{damage:{tracks:{}},effects:{}},inventory:{},advanced:{},jump:null,fighterFlights:[],shuttles:[]}};
+ s.units.push(carrier);s.taskForces.push({id:carrier.taskForceId,ownerId:'p1',location:l,mission:'combat'});
+ const cmd={type:'embark-fighters',carrierId:carrier.id,unitId:u.id},before=canonical(s);
+ assert.throws(()=>transferCampaignFighters(s,cmd,'p2',rules,()=>({})),RangeError);
+ assert.throws(()=>transferCampaignFighters(s,cmd,'p1',rules,b=>b.fighterFlights.length?null:{}),RangeError);
+ assert.equal(canonical(s),before);
+ transferCampaignFighters(s,cmd,'p1',rules,()=>({}));
+ assert.ok(!s.units.some(x=>x.id===u.id));assert.equal(carrier.condition.fighterFlights[0].fighters.length,2);
+ assert.equal(carrier.condition.fighterFlights[0].fighters[0].damage,2);
+ assert.throws(()=>transferCampaignFighters(s,cmd,'p1',rules,()=>({})),RangeError);
+ // Simulate the carrier arriving at a second friendly facility after its jump.
+ const other={kind:'system',systemId:'east',hexId:'h-0-0'};
+ s.definition.facilities.push({id:'arrival-yard',slot:'alpha',systemId:'east',hexId:'h-0-0',repairCapacity:1,productionCapacity:1,supply:true});
+ s.taskForces.find(f=>f.id===carrier.taskForceId).location=other;
+ const off={type:'disembark-fighters',carrierId:carrier.id,flightId:carrier.condition.fighterFlights[0].id,transferId:'release'};
+ transferCampaignFighters(s,off,'p1',rules,()=>({}));
+ const released=s.units.find(x=>x.id==='transfer-alpha-release');
+ assert.equal(carrier.condition.fighterFlights.length,0);assert.equal(released.condition.flight.fighters[0].damage,2);
+ assert.deepEqual(s.taskForces.find(f=>f.id===released.taskForceId).location,other);
+ assert.throws(()=>transferCampaignFighters(s,off,'p1',rules,()=>({})),RangeError);
+ assert.equal(campaignView(s,'p1').definition.independentFighters,true);
 });
