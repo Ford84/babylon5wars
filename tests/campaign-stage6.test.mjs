@@ -1,3 +1,4 @@
+import {reduceLogistics,exampleLogisticsDefinition} from '../shared/campaign-logistics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSetup,testCampaignDefinition} from '../shared/campaign-setup.mjs';
@@ -128,4 +129,21 @@ test('durable aftermath rejects unfinished and mismatched tactical revisions',as
  storage.game.status='finished';storage.battle.revision--;
  await assert.rejects(applyCampaignAftermath(db,args,rules),RangeError);
  assert.equal(storage.writes,0);assert.equal(storage.campaign.status,'awaiting-battle');
+});
+
+test('battle-abandoned conventional hull enters the existing derelict ledger once and can be secured by the field holder',()=>{
+ const {s,handoff}=fixture();s.definition.logistics=exampleLogisticsDefinition();s.logistics={agedPulse:1,settledPulse:0,stationary:[],losses:[]};
+ handoff.state.ships[1].private_state.trial.condition.effects.engineLoss=10;
+ reduceAftermath(s,handoff,'p1',rules);const x=s.logistics.losses[0];assert.equal(x.cause,'battle');assert.equal(x.encounterId,'encounter-1-0');assert.equal(x.unitId,'u1');assert.equal(x.unit.condition.inventory.ammunitionReserve,1);assert.equal(x.unit.condition.condition.damage.tracks.hull.marked,4);assert.equal(s.units.length,1);
+ assert.equal(campaignView(s,'p1').logistics.losses.length,0);assert.deepEqual(campaignView(s,'p1').logistics.discoveredDerelicts,[{id:x.id,location:L('h-1-2')}]);
+ const before=canonical(s);reduceAftermath(s,handoff,'p2',rules);assert.equal(canonical(s),before);
+ reduceLogistics(s,{type:'claim-derelict',lossId:x.id,taskForceId:'a'},'p1',rules);assert.equal(x.recoveryStatus,'towing');assert.equal(x.custodianId,'p1');assert.equal(s.taskForces[0].towLossId,x.id);validateCampaign(s);
+ assert.throws(()=>reduceLogistics(s,{type:'claim-derelict',lossId:x.id,taskForceId:'a'},'p1',rules),RangeError);
+});
+test('destroyed or stationary defeated units do not become towable battle derelicts',()=>{
+ for(const destroyed of [false,true]){
+  const {s,handoff}=fixture();s.definition.logistics=exampleLogisticsDefinition();s.logistics={agedPulse:1,settledPulse:0,stationary:[],losses:[]};
+  const t=handoff.state.ships[1].private_state.trial;t.condition.effects.engineLoss=10;if(destroyed)t.condition.damage.shipDestroyed=true;
+  reduceAftermath(s,handoff,'p1',{...rules,stationaryHull:id=>!destroyed&&id==='hull-1'});assert.equal(s.logistics.losses.length,0);validateCampaign(s);
+ }
 });

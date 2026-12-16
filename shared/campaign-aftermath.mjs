@@ -61,6 +61,12 @@ export function reduceAftermath(s,handoff,actor,rules){
   const loser=handoff.winner===null||ownerId!==handoff.winner;
   if(loser&&(!rules.movementCapability(next).mobile||!adjacentRetreatHexes(s,e.location).length)){
    o.disposition='abandoned';o.condition=p;o.location=copy(e.location);
+   // A surviving, mobile-class derelict is not a destroyed wreck. Where
+   // strategic logistics are configured, preserve its exact finite condition
+   // in the existing tow/recommission ledger rather than discard it.
+   if(s.logistics&&!rules.stationaryHull?.(u.catalogId)){
+    s.logistics.losses.push({id:'loss-'+s.pulse+'-'+s.logistics.losses.length,unitId:u.id,ownerId,pulse:s.pulse,location:copy(e.location),disposition:'derelict',cause:'battle',encounterId:e.id,unit:copy(next),recoveryStatus:'unclaimed'});
+   }
   }else{x.next=next;o.resultTaskForceId=target.id;}
   outcomes.push(o);
  }
@@ -75,6 +81,13 @@ export function reduceAftermath(s,handoff,actor,rules){
   }else delete f.retreat;
  }
  s.taskForces=s.taskForces.filter(f=>s.units.some(u=>u.taskForceId===f.id));
+ // A lost or defeated tow cannot retain custody of a derelict.
+ for(const loss of s.logistics?.losses??[])if(loss.recoveryStatus==='towing'){
+  const f=s.taskForces.find(f=>f.id===loss.towFleetId&&f.ownerId===loss.custodianId);
+  if(!f||f.retreat||!s.units.some(u=>u.taskForceId===f.id&&u.kind==='ship'&&rules.movementCapability(u).mobile)){
+   if(f)delete f.towLossId;loss.recoveryStatus='unclaimed';delete loss.towFleetId;delete loss.custodianId;
+  }
+ }
  for(const q of s.queues.filter(q=>q.kind==='repair'&&q.status==='repairing'))if(!s.units.some(u=>u.id===q.unitId&&u.ownerId===q.ownerId)||q.serviceUnitId&&!s.units.some(u=>u.id===q.serviceUnitId&&u.ownerId===q.ownerId))q.status='cancelled';
  // A removed fleet can remain as an unconfirmed last-known contact only.
  s.orders=s.orders.filter(o=>s.taskForces.some(f=>f.id===o.taskForceId));
