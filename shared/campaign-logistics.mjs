@@ -84,6 +84,7 @@ function plan(s,u,c,rules){
 export function reduceLogistics(s,c,actor,rules){
  check(s.status==='active'&&s.logistics&&s.logistics.settledPulse===s.pulse&&s.setup?.consent?.some(x=>x.id===actor&&x.accepted),'Logistics unavailable');
  check(!s.movement?.locked.includes(actor)&&!s.orders.some(o=>o.ownerId===actor),'Complete logistics before submitting movement orders');
+ if(['embark-fighters','disembark-fighters'].includes(c.type)){check(typeof rules.transferFighters==='function','Fighter transfer adapter unavailable');rules.transferFighters(s,c,actor,rules);return;}
  if(c.type==='repair'){
   exact(c,['type','queueId','unitId','mode','systemId','section','facilityId','serviceUnitId','cp']);
   check(id(c.queueId)&&c.queueId.length<=80,'Invalid repair ID');const qid='repair-'+slot(s,actor)+'-'+c.queueId;
