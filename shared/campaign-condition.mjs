@@ -10,12 +10,12 @@ const select=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(o??{},k))
 // Translate local battle clocks, preserving future delays and past history;
 // the campaign does not equate a strategic pulse with one tactical turn.
 const turnKeys=new Set(['turn','lastCriticalTurn','lastRepairTurn','repairLandedTurn','completedTurn','majorInitiativeTurn','disabledTurn','recoveredTurn','launchedTurn','lastWeaponTurn','lastDamagedTurn','hangarInterruptedTurn','transferTurn','cargoTransferTurn','ammoLaunchTurn','lastHitTurn','hangarActionTurn','readyTurn','committedTurn','extraRechargeTurn','cooldownTurn','stabiliseThrough','osatStabiliseThrough','lastDischargeTurn','dischargedTurn','lastHitTurn','lastFiredTurn','lastActivatedTurn']);
-function rebase(value,sourceTurn,key=''){
- if(Array.isArray(value))return value.map(v=>rebase(v,sourceTurn));
+export function rebaseCampaignClocks(value,sourceTurn,key=''){
+ if(Array.isArray(value))return value.map(v=>rebaseCampaignClocks(v,sourceTurn));
  if(record(value)){
   if(key==='damageByTurn')return Object.fromEntries(Object.entries(value).filter(([k])=>Number.isInteger(Number(k))).map(([k,v])=>[String(Number(k)-sourceTurn),v]));
   if(key==='weaponHistory')return Object.fromEntries(Object.entries(value).map(([id,n])=>[id,Number.isInteger(n)?n-sourceTurn:n]));
-  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,rebase(v,sourceTurn,k)]));
+  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,rebaseCampaignClocks(v,sourceTurn,k)]));
  }
  return turnKeys.has(key)&&Number.isInteger(value)?value-sourceTurn:value;
 }
@@ -81,16 +81,16 @@ export function restoreCampaignCondition(battle,ship,p,u){
  const t=trial(ship),from=p.sourceTurn;
  const freshTracks=t.condition.damage.tracks,old=p.condition.damage.tracks;
  check(Object.keys(freshTracks).length===Object.keys(old).length&&Object.keys(freshTracks).every(k=>record(old[k])&&integer(old[k].marked,0)),'Saved condition does not match pinned hull tracks');
- t.condition=rebase(copy(p.condition),from);t.condition.lastCriticalTurn=0;
- for(const k of inventoryKeys){if(Object.hasOwn(p.inventory,k))t[k]=rebase(copy(p.inventory[k]),from);else delete t[k];}
- for(const k of advancedKeys)if(Object.hasOwn(p.advanced,k)){check(record(t.advancedSystems),'Missing advanced system state');t.advancedSystems[k]=rebase(copy(p.advanced[k]),from);}
+ t.condition=rebaseCampaignClocks(copy(p.condition),from);t.condition.lastCriticalTurn=0;
+ for(const k of inventoryKeys){if(Object.hasOwn(p.inventory,k))t[k]=rebaseCampaignClocks(copy(p.inventory[k]),from);else delete t[k];}
+ for(const k of advancedKeys)if(Object.hasOwn(p.advanced,k)){check(record(t.advancedSystems),'Missing advanced system state');t.advancedSystems[k]=rebaseCampaignClocks(copy(p.advanced[k]),from);}
  if(p.jump&&t.jump){t.jump={...t.jump,readyTurn:Math.max(1,p.jump.readyTurn-from),powered:p.jump.powered,maintaining:false};}
  // Rebase the finite ballistic inventory without manufacturing magazines.
  for(const l of Object.values(t.ballisticLaunchers??{})){l.turn=1;delete l.committedTurn;}
  for(const key of ['fighterFlights','shuttles']){
   const oldCraft=p[key],ids=new Map(oldCraft.map((c,i)=>[c.id,ship.id+'-campaign-'+key+'-'+(i+1)]));
   const imported=oldCraft.map(c=>{
-   const n=rebase(copy(c),from);n.id=ids.get(c.id);n.carrierId=ship.id;n.owner_id=ship.owner_id;n.status='aboard';n.q=ship.q;n.r=ship.r;n.facing=ship.facing;n.motionFacing=ship.facing;n.speed=ship.speed;n.initiative=null;
+   const n=rebaseCampaignClocks(copy(c),from);n.id=ids.get(c.id);n.carrierId=ship.id;n.owner_id=ship.owner_id;n.status='aboard';n.q=ship.q;n.r=ship.r;n.facing=ship.facing;n.motionFacing=ship.facing;n.speed=ship.speed;n.initiative=null;
    if(c.originalCarrierId)n.originalCarrierId=ship.id;
    if(c.partialFlightRoot)n.partialFlightRoot=ids.get(c.partialFlightRoot)??n.id;
    if(c.fighters)for(const x of n.fighters)delete x.recovery;

@@ -3,10 +3,10 @@
 // This is a campaign logistics convention: no conversion of tactical turns to
 // pulses, no repair or ammunition replenishment during transfer.
 import {check,id,copy,validateCampaign} from './campaign-state.mjs';
-import {validateCarryover} from './campaign-condition.mjs';
+import {validateCarryover,rebaseCampaignClocks} from './campaign-condition.mjs';
 import {validateIndependentCondition,independentFighterSupported,newCampaignFighter} from './campaign-fighters.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
-import {campaignCarrierRoom} from './campaign-craft-aftermath.mjs';
+import {campaignCarrierRoom,recoveredCampaignFlight} from './campaign-craft-aftermath.mjs';
 import {refreshContacts} from './campaign-intelligence.mjs';
 const same=(a,b)=>a?.kind==='system'&&b?.kind==='system'&&a.systemId===b.systemId&&a.hexId===b.hexId;
 const fleet=(s,u)=>s.taskForces.find(f=>f.id===u?.taskForceId);
@@ -28,8 +28,9 @@ export function prepareCarrierComplement(s,c,a,rules){
  s.journal.push({type:'campaign-logistics',audience:[a],message:'Carrier complement prepared: '+u.id});
  validateCampaign(s);
 }
-function carrierContext(s,a,u){
- const f=carrierFacility(s,a,u);
+function carrierContext(s,a,u,field=false){
+ const f=field?fleet(s,u):carrierFacility(s,a,u);
+ if(field){check(available(s,a,u)&&u.kind==='ship'&&!s.taskForces.some(x=>x.ownerId!==a&&same(x.location,f.location)),'Recovery requires a friendly carrier in an uncontested hex');}
  check(u.condition.version===1,'Prepare the carrier complement first');
  const p=validateCarryover(u.condition,u);
  const ship={id:u.id,owner_id:a,q:0,r:0,facing:0,speed:0,private_state:{trial:{...copy(u.purchase),...copy(p.inventory),libraryId:u.catalogId,condition:copy(p.condition),advancedSystems:copy(p.advanced)}}};
@@ -67,5 +68,28 @@ export function transferCampaignFighters(s,c,a,rules,room=campaignCarrierRoom){
  }else throw new RangeError('Unknown fighter transfer');
  refreshContacts(s,rules);
  s.journal.push({type:'campaign-logistics',audience:[a],message:c.type==='embark-fighters'?'Fighters embarked on '+carrier.id:'Fighters disembarked from '+carrier.id});
+ validateCampaign(s);
+}
+
+// Field-held overflow is not a new purchase. The historical disposition stays
+// archived; a separate receipt prevents repeated loading of the same aircraft.
+export function recoverCampaignFieldFighter(s,c,a,rules,room=campaignCarrierRoom){
+ check(Object.keys(c).every(k=>['type','carrierId','encounterId','craftId','slot'].includes(k))&&typeof c.craftId==='string'&&Number.isSafeInteger(c.slot)&&c.slot>0,'Invalid field recovery command');
+ const link=s.battleLinks.find(x=>x.encounterId===c.encounterId&&x.status==='resolved'&&x.winner===a);
+ const item=link?.craft.find(x=>x.ownerId===a&&x.kind==='fighter'&&x.craftId===c.craftId&&x.slot===c.slot&&x.disposition==='recovered-awaiting-transport');
+ check(item?.flight&&item.location&&!item.transportReceipt,'Field fighter unavailable');
+ const carrier=s.units.find(u=>u.id===c.carrierId),{p,f,ship,b}=carrierContext(s,a,carrier,true);
+ check(same(f.location,item.location),'Carrier must occupy the recovery hex');
+ const d=fighterFlightData(item.flightType),x=item.fighter;
+ check(d&&x&&Number.isSafeInteger(x.damage)&&x.damage>=0&&x.damage<d.structureBoxes&&!x.destroyed&&!x.lost&&x.pilot!=='killed'&&!x.shadowBombLink,'Unrecoverable airframe');
+ const flight=rebaseCampaignClocks(item.flight,item.sourceTurn-p.sourceTurn);
+ const fighter=rebaseCampaignClocks(x,item.sourceTurn-p.sourceTurn);
+ const space=room(b,ship,flight);check(space,'Insufficient compatible operational hangar capacity');
+ // Use an ID scoped to the saved complement; do not trust player-supplied IDs.
+ let n=p.fighterFlights.length;while(p.fighterFlights.some(f=>f.id==='field-recovery-'+n))n++;
+ const recovered=recoveredCampaignFlight(flight,fighter,ship,space,p.sourceTurn,'field-recovery-'+n);
+ p.fighterFlights.push(recovered);validateCarryover(p,carrier);
+ item.transportReceipt={carrierId:carrier.id,pulse:s.pulse};
+ s.journal.push({type:'campaign-logistics',audience:[a],message:'Field fighter recovered aboard '+carrier.id});
  validateCampaign(s);
 }

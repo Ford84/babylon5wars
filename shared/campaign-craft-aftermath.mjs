@@ -21,6 +21,16 @@ export function campaignCarrierRoom(b,ship,f){
  const o=hangarOptions(b,ship),used=o.fighterSlots.reduce((n,x)=>n+(x.boxes??1),0);
  return used+cost<=o.fighterSupport.capacity&&(o.occupiedBoxes??o.lossOptions.length)+cost<=o.capacity?{}:null;
 }
+// A recovered aircraft retains all finite ammunition and damage, but not
+// old targeting/geometry or an unresolved dropout-recovery order.
+export function recoveredCampaignFlight(f,x,ship,space,turn,id){
+ const fighter=copy(x);delete fighter.recovery;
+ if(fighter.droppedOut){fighter.repairing=true;fighter.repairLandedTurn=turn;fighter.repairTurns=0;}
+ const recovered={...copy(f),id,carrierId:ship.id,owner_id:ship.owner_id,status:'aboard',fighters:[fighter]};
+ for(const key of ['campaignIndependent','campaignReadiness','campaignAmbushAdvantage','hangarBayId','capturedBy','tractorHeld','podAttachment','movement','originalCarrierId','partialFlightRoot','terrainHazardEffects','hyperspaceCurrent','sameHexPrevious'])delete recovered[key];
+ if(space.bayId)recovered.hangarBayId=space.bayId;
+ return recovered;
+}
 // Kitchen Sink §6.9: dropped craft recovered by field holder or compatible
 // surviving escape carrier. Never make additional fighters from purchase data.
 export function settleCampaignCraft(b,survivors,winner,spaceFor=campaignCarrierRoom){
@@ -53,17 +63,13 @@ export function settleCampaignCraft(b,survivors,winner,spaceFor=campaignCarrierR
     const candidates=sorted(survivors.filter(y=>eligible(y,winner,f.owner_id))).sort((a,b)=>Number(b.id===f.carrierId)-Number(a.id===f.carrierId));
     for(const ship of candidates){
      const space=spaceFor(b,ship,f);if(!space)continue;
-     const fighter=copy(x);delete fighter.recovery;
-     if(fighter.droppedOut){fighter.repairing=true;fighter.repairLandedTurn=b.turn;fighter.repairTurns=0;}
-     const recovered={...copy(f),id:f.id+'-aftermath-'+x.slot,carrierId:ship.id,status:'aboard',fighters:[fighter]};
-     delete recovered.campaignIndependent;delete recovered.campaignReadiness;delete recovered.hangarBayId;delete recovered.capturedBy;delete recovered.tractorHeld;delete recovered.podAttachment;
-     if(space.bayId)recovered.hangarBayId=space.bayId;
+     const recovered=recoveredCampaignFlight(f,x,ship,space,b.turn,f.id+'-aftermath-'+x.slot);
      b.fighterFlights.push(recovered);disposition='recovered';destination=ship.id;break;
     }
     if(!destination&&f.owner_id===winner&&candidates.length)disposition='recovered-awaiting-transport';
     else if(!destination&&candidates.some(escaped))disposition='pilot-rescued';
    }
-   results.push({ownerId:f.owner_id,craftId:f.id,slot:x.slot,kind:'fighter',disposition,...(destination?{carrierId:destination}:{}),...(disposition==='recovered-awaiting-transport'?{flightType:f.flightType,fighter:copy(x)}:{})});
+   results.push({ownerId:f.owner_id,craftId:f.id,slot:x.slot,kind:'fighter',disposition,...(destination?{carrierId:destination}:{}),...(disposition==='recovered-awaiting-transport'?{flightType:f.flightType,fighter:copy(x),sourceTurn:b.turn,flight:{...copy(f),fighters:[]}}:{})});
   }
  }
  for(const party of b.boardingParties??[])results.push({ownerId:party.ownerId,craftId:party.id,kind:'boarding-party',disposition:party.status==='garrison'?'garrison':party.status==='killed'?'destroyed':party.status==='aboard'?'unresolved-boarding-party':party.status});

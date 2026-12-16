@@ -4,7 +4,7 @@ import {refreshSatelliteControl} from '../shared/orbital-satellite.mjs';
 import {reduceLogistics} from '../shared/campaign-logistics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {transferCampaignFighters,prepareCarrierComplement} from '../shared/campaign-carrier-transfer.mjs';
+import {transferCampaignFighters,prepareCarrierComplement,recoverCampaignFieldFighter} from '../shared/campaign-carrier-transfer.mjs';
 import {newSetup,testProgressionCampaignDefinition,validateDefinition,reduceSetup} from '../shared/campaign-setup.mjs';
 import {reduceMovement} from '../shared/campaign-movement.mjs';
 import {reduceEconomy} from '../shared/campaign-economy.mjs';
@@ -160,4 +160,20 @@ test('severed integrated fighter expires at scenario end without a second struct
  const l=launchBomb(initialBombLedger({carrierId:'old',structureId:'structure',structureBoxes:5,printedCapacity:2,purchased:2}),{turn:1,count:1,range:1,inArc:true});
  const ship={id:'old',owner_id:'p1',private_state:{trial:{condition:{damage:{tracks:{structure:{marked:1}},shadowBombs:l.ledger}}}}};const b={ships:[ship],fighterFlights:[{id:'flight',owner_id:'p1',carrierId:'old',flightType:'shadow-medium-fighter-v2-2e-sf',status:'escaped',fighters:[{slot:1,damage:0,shadowBombLink:l.links[0].id}]}]};
  settleShadowCampaignBombs(b,1,'p1');assert.equal(ship.private_state.trial.condition.damage.tracks.structure.marked,1);assert.equal(ship.private_state.trial.condition.damage.shadowBombs.links[0].status,'lost');assert.equal(b.campaignShadowFlights.length,0);
+});
+
+test('field overflow is recovered once at its original hex without repairing or replacing ammunition',()=>{
+ const s=deploy(setup({endurance:false})),l=copy(s.taskForces.find(f=>f.ownerId==='p1').location);
+ const carrier={id:'field-carrier',ownerId:'p1',taskForceId:'field-fleet',kind:'ship',catalogId:'carrier-profile',purchase:{catalogId:'carrier-profile'},dataRevision:1,combatPoints:100,condition:{version:1,initial:false,catalogId:'carrier-profile',dataRevision:1,sourceTurn:4,condition:{damage:{tracks:{}},effects:{}},inventory:{},advanced:{},jump:null,fighterFlights:[],shuttles:[]}};
+ s.units.push(carrier);s.taskForces.push({id:carrier.taskForceId,ownerId:'p1',location:l,mission:'combat'});
+ const maps=s.units.filter(u=>u.kind==='fighter').map((u,i)=>({campaignUnitId:u.id,battleUnitId:'old-'+i,ownerId:u.ownerId,taskForceId:u.taskForceId,kind:'fighter'}));
+ const entry={ownerId:'p1',craftId:'old-0',slot:1,kind:'fighter',disposition:'recovered-awaiting-transport',flightType:sentri,fighter:{slot:1,damage:2,droppedOut:true,ammunition:0},sourceTurn:8,flight:{id:'old-0',owner_id:'p1',flightType:sentri,kind:'fighter-flight',fighters:[]},location:l};
+ s.battleLinks.push({id:'field-battle',encounterId:'field-battle',gameId:'field-game',pulse:s.pulse,status:'resolved',winner:'p1',battleRevision:1,taskForceIds:maps.map(m=>m.taskForceId),unitMap:maps,outcomes:maps.map(m=>({campaignUnitId:m.campaignUnitId,originalOwnerId:m.ownerId,ownerId:m.ownerId,taskForceId:m.taskForceId,disposition:'survived'})),craft:[entry]});
+ const cmd={type:'recover-field-fighter',carrierId:carrier.id,encounterId:'field-battle',craftId:entry.craftId,slot:1},before=canonical(s);
+ assert.throws(()=>recoverCampaignFieldFighter(s,cmd,'p2',rules,()=>({})),RangeError);
+ assert.throws(()=>recoverCampaignFieldFighter(s,cmd,'p1',rules,()=>null),RangeError);assert.equal(canonical(s),before);
+ assert.equal(campaignView(s,'p2').battleLinks[0].craft.length,0);
+ recoverCampaignFieldFighter(s,cmd,'p1',rules,()=>({}));const x=carrier.condition.fighterFlights[0].fighters[0];
+ assert.equal(x.damage,2);assert.equal(x.ammunition,0);assert.equal(x.repairing,true);assert.equal(x.repairLandedTurn,4);assert.equal(entry.transportReceipt.carrierId,carrier.id);
+ assert.throws(()=>recoverCampaignFieldFighter(s,cmd,'p1',rules,()=>({})),RangeError);validateCampaign(s);
 });

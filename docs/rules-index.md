@@ -606,3 +606,6 @@ Kitchen Sink §§13.1–13.8 pp267–269, §6.9–11 pp59–60, §10.18.7 pp208�
 ### Campaign fighter transport/recovery (16 December)
 
 Kitchen Sink §§6.9, 6.11 (pp60–61) distinguish recovered airframes, surviving pilots and tactical repairs; §§13.1–13.8 (pp267–269) define strategic movement, endurance and production but do not establish a tactical-turn-to-pulse repair or loading conversion. Campaign transport therefore uses an explicit friendly-facility logistics convention, saved carrier capacity and existing aircraft damage; no automatic repair or replenishment. Integrated Shadow fighters (§10.18.14–14.1, p215) remain outside conventional transfer. Surprise (§12.4.2, pp254–255) has no verified capacitor-specific conversion; existing guard retained.
+
+### Campaign field fighter overflow (16 December)
+Kitchen Sink §6.9 p60 defines field-holder recovery and escape carrier capacity; §6.11 p61 distinguishes temporary tactical repair. A strategic same-hex later loading command is the explicit logistics convention for recovered aircraft without an immediate hangar slot. Exact airframe and ammo retained, one claim only, dropout repair still required. No published time conversion assumed. Focused specialist fighter regression added; actual engine/CI pending.

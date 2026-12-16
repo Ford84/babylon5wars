@@ -1,6 +1,6 @@
 import {expireShadowCampaignLinks} from './campaign-shadow-bombs.mjs';
 import {planFighterMaintenance,fighterMaintenanceFacility,fighterMaintenanceStillValid,completeFighterMaintenance,combineCampaignFighters} from './campaign-fighter-maintenance.mjs';
-import {prepareCarrierComplement} from './campaign-carrier-transfer.mjs';
+import {prepareCarrierComplement,recoverCampaignFieldFighter} from './campaign-carrier-transfer.mjs';
 import {check,id,integer,record,copy,campaignRoll} from './campaign-state.mjs';
 import {spendCampaignResources} from './campaign-economy.mjs';
 import {refreshContacts} from './campaign-intelligence.mjs';
@@ -89,6 +89,7 @@ function plan(s,u,c,rules){
 export function reduceLogistics(s,c,actor,rules){
  check(s.status==='active'&&s.logistics&&s.logistics.settledPulse===s.pulse&&s.setup?.consent?.some(x=>x.id===actor&&x.accepted),'Logistics unavailable');
  check(!s.movement?.locked.includes(actor)&&!s.orders.some(o=>o.ownerId===actor),'Complete logistics before submitting movement orders');
+ if(c.type==='recover-field-fighter'){recoverCampaignFieldFighter(s,c,actor,rules);return;}
  if(c.type==='prepare-carrier'){prepareCarrierComplement(s,c,actor,rules);return;}
  if(['embark-fighters','disembark-fighters'].includes(c.type)){check(typeof rules.transferFighters==='function','Fighter transfer adapter unavailable');rules.transferFighters(s,c,actor,rules);return;}
  if(c.type==='combine-fighters'){combineCampaignFighters(s,c,actor,rules);refreshContacts(s,rules);return;}

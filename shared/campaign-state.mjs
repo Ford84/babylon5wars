@@ -127,6 +127,10 @@ function validateCampaign(s){
   check(Array.isArray(b.unitMap)&&b.unitMap.length>=2&&new Set(b.unitMap.map(m=>m.campaignUnitId)).size===b.unitMap.length&&new Set(b.unitMap.map(m=>m.battleUnitId)).size===b.unitMap.length&&b.unitMap.every(m=>(m.kind===undefined||m.kind==="fighter")&&id(m.battleUnitId)&&b.taskForceIds.includes(m.taskForceId)&&id(m.campaignUnitId)&&players.has(m.ownerId)&&(b.status==="resolved"||units.get(m.campaignUnitId)?.ownerId===m.ownerId&&units.get(m.campaignUnitId)?.taskForceId===m.taskForceId)),"Invalid battle unit mapping");
  }
  for(const b of battles.values())if(b.status==="resolved"){
+  for(const o of b.craft??[])if(o.flight&&o.disposition==='recovered-awaiting-transport'){
+   check(o.kind==='fighter'&&b.winner===o.ownerId&&typeof o.craftId==='string'&&integer(o.slot,1)&&integer(o.sourceTurn,1)&&record(o.flight)&&o.flight.flightType===o.flightType&&o.flight.owner_id===o.ownerId&&Array.isArray(o.flight.fighters)&&o.flight.fighters.length===0&&record(o.fighter)&&o.fighter.slot===o.slot&&o.location?.kind==='system'&&systems.get(o.location.systemId)?.hexes.some(h=>h.id===o.location.hexId),'Invalid field recovery record');
+   if(o.transportReceipt)check(record(o.transportReceipt)&&id(o.transportReceipt.carrierId)&&integer(o.transportReceipt.pulse,b.pulse)&&o.transportReceipt.pulse<=s.pulse,'Invalid field recovery receipt');
+  }
   check(integer(b.battleRevision,1)&&(b.winner===null||b.unitMap.some(m=>m.ownerId===b.winner))&&Array.isArray(b.outcomes)&&b.outcomes.length===b.unitMap.length&&new Set(b.outcomes.map(o=>o.campaignUnitId)).size===b.outcomes.length&&b.outcomes.every(o=>b.unitMap.some(m=>m.campaignUnitId===o.campaignUnitId&&m.ownerId===o.originalOwnerId&&m.taskForceId===o.taskForceId)&&players.has(o.ownerId)&&["destroyed","captured","withdrawn","survived","abandoned","embarked"].includes(o.disposition))&&Array.isArray(b.craft)&&b.craft.every(o=>players.has(o.ownerId)),"Invalid resolved battle");
  }
  for(const e of s.movement?.encounters??[])if(["battle-active","resolved"].includes(e.status))check(battles.get(e.id)?.status===(e.status==="resolved"?"resolved":"active"),"Missing campaign battle link");
