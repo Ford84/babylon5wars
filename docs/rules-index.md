@@ -602,3 +602,7 @@ Kitchen Sink Edition §13.0–13.4 p.267, §13.5/optional endurance p.268 and §
 
 ### Campaign specialist and independent fighter continuation (2026-12-15)
 Kitchen Sink §§13.1–13.8 pp267–269, §6.9–11 pp59–60, §10.18.7 pp208–209 and §12.4.2 pp254–255 reopened. Implemented scenario-opt-in conventional independent flights (local movement, same-hex detection, two-pulse endurance, scenario production), portable capacitor/diffuser/pilot condition, recorded specialist repairs, and a provisional ready-only specialist scenario. Capacitor surprise fraction interpretation, specialist fighter/ordnance and full recovery remain unresolved; see roadmap for restrictions and exact test evidence.
+
+### Campaign fighter transport/recovery (16 December)
+
+Kitchen Sink §§6.9, 6.11 (pp60–61) distinguish recovered airframes, surviving pilots and tactical repairs; §§13.1–13.8 (pp267–269) define strategic movement, endurance and production but do not establish a tactical-turn-to-pulse repair or loading conversion. Campaign transport therefore uses an explicit friendly-facility logistics convention, saved carrier capacity and existing aircraft damage; no automatic repair or replenishment. Integrated Shadow fighters (§10.18.14–14.1, p215) remain outside conventional transfer. Surprise (§12.4.2, pp254–255) has no verified capacitor-specific conversion; existing guard retained.
