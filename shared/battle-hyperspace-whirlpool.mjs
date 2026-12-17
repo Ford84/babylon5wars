@@ -130,4 +130,3 @@ export function resolveWhirlpoolDrift(s,stage,die){
  }
  delete state.drift;state[marker]=s.turn;return true;
 }
-
