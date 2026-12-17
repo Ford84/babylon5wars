@@ -49,3 +49,5 @@ jobs:
           name: campaign-stage11c-browser-results
           path: ci-browser-results/
           if-no-files-found: warn
+
+# Re-run the reconciliation and browser diagnostics after the campaign fixes.
