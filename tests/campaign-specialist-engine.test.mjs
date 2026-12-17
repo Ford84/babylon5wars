@@ -1,3 +1,4 @@
+import {refreshContacts} from '../shared/campaign-intelligence.mjs';
 import {createVorlonPower,prepareVorlonAllocation,settleVorlonMovement,capacitorCharge,payVorlon} from '../shared/vorlon-power.mjs';
 import {sectionalRecoverySupply} from '../shared/campaign-readiness.mjs';
 import {basePowerNetwork,isStarbase} from '../shared/starbase-rules.mjs';
@@ -20,6 +21,7 @@ function encounter(s){
  s.status='awaiting-battle';s.pulse++;const location={kind:'system',systemId:'west',hexId:'h-1-2'};
  for(const f of s.taskForces){f.location=copy(location);f.mission='combat';delete f.retreat;}
  const id='encounter-'+s.pulse+'-0';s.movement={locked:[],encounters:[{id,pulse:s.pulse,location,taskForceIds:s.taskForces.map(f=>f.id),decisions:[{ownerId:'p1',choice:'fight'},{ownerId:'p2',choice:null}],status:'battle-requested'}]};
+ refreshContacts(s,rules);
  return prepareCampaignBattle(s,id,'p1','game-'+s.pulse,campaignBattleEngine);
 }
 test('actual independent Sentri and Gorith flights initialise a fighter-only engine encounter, with no fictitious ship',()=>{

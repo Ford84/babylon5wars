@@ -9,6 +9,7 @@ import {BROWSER_SUITES} from './ci-browser-suites.mjs';
 const group=process.argv[2],registered=BROWSER_SUITES[group];
 const suite=registered?{...registered,cases:[...registered.cases]}:null;
 if(!suite)throw Error('Unknown browser suite: '+group);
+if(process.argv[3]==='--campaign'){suite.cases=suite.cases.filter(c=>c.script.startsWith('campaign-'));if(!suite.cases.length)throw Error('No campaign cases in '+group);}
 if(group==='ship-scs'&&process.env.CI_PR_BASE){
  const imported=changedModelImports(process.env.CI_PR_BASE);
  if(process.env.CI_ROUTE==='model-import'){if(!imported.length)throw Error('Model-only import route requires changed model receipts');suite.cases=[];}

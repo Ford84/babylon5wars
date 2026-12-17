@@ -4,8 +4,8 @@ const check=(ok,m)=>{if(!ok)throw new RangeError(m)};
 const trial=u=>u.private_state.trial;
 export function readinessEffects(mode,turn){
  check(Number.isInteger(turn)&&turn>=1,'Invalid readiness turn');
- if(mode==='cruise')return {initiative:-Math.max(0,7-turn),automaticLoss:false,powerFraction:1,thrustRecovery:null};
- if(mode==='surprised')return {initiative:turn<=2?0:-Math.max(0,7-turn),automaticLoss:turn<=2,powerFraction:Math.min(1,Math.max(0,turn-2)/4),thrustRecovery:Math.max(0,turn-2)*2};
+ if(mode==='cruise')return {initiative:(-Math.max(0,7-turn)||0),automaticLoss:false,powerFraction:1,thrustRecovery:null};
+ if(mode==='surprised')return {initiative:turn<=2?0:(-Math.max(0,7-turn)||0),automaticLoss:turn<=2,powerFraction:Math.min(1,Math.max(0,turn-2)/4),thrustRecovery:Math.max(0,turn-2)*2};
  return {initiative:0,automaticLoss:false,powerFraction:1,thrustRecovery:null};
 }
 export function surpriseThrust(n,mode,turn){

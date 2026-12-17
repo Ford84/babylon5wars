@@ -1,3 +1,4 @@
+import {refreshContacts} from '../shared/campaign-intelligence.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSetup,testCampaignDefinition,reduceSetup} from '../shared/campaign-setup.mjs';
@@ -13,6 +14,7 @@ function encounter(s){
  for(const f of s.taskForces){f.location=copy(location);f.mission='combat';delete f.retreat;}
  const id='encounter-'+s.pulse+'-0';
  s.movement={locked:[],encounters:[{id,pulse:s.pulse,location,taskForceIds:s.taskForces.map(f=>f.id),decisions:[{ownerId:'p1',choice:'fight'},{ownerId:'p2',choice:null}],status:'battle-requested'}]};
+ refreshContacts(s,rules);
  return prepareCampaignBattle(s,id,'p1','game-'+s.pulse,campaignBattleEngine);
 }
 test('actual Primus carrier and Vorchan: damaged sensors and recovered fighters survive a second battle creation',()=>{
