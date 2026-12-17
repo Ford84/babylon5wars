@@ -47,9 +47,9 @@ test('actual movement crossing stops queued movement when destroyed; Primary dam
  const other=movement(),b=other.ships[0],n=trial(b).movement.state;Object.assign(b,w.centre,{speed:1});Object.assign(n,w.centre,{speed:1});
  const result=resolveWhirlpoolEntry(other,b,{q:4,r:10},sides=>sides===20?9:1);assert.equal(result.primaryDamage,4);assert.equal(b.whirlpoolExpelled,true);
 });
-test('scenario admission rejects unreviewed combinations and publishes centre',()=>{
+test('scenario admission supports operations and publishes centre',()=>{
  assert.throws(()=>createBattle(rows(),players,'standard',{mapEnvironment:'normal-space',scenario:{hyperspaceWhirlpool:w}}));
- assert.throws(()=>createBattle(rows(),players,'standard',{mapEnvironment:'hyperspace',operations:true,scenario:{hyperspaceWhirlpool:w}}));
+ assert.doesNotThrow(()=>createBattle(rows(),players,'standard',{mapEnvironment:'hyperspace',operations:true,scenario:{hyperspaceWhirlpool:w}}));
  const view=battleView(state(),'p1');assert.deepEqual(view.hyperspaceWhirlpool,w);
  const [visual]=view.hyperspaceObjects;assert.equal(visual.hyperspaceKind,'whirlpool');assert.equal(visual.clockwise,w.clockwise);assert.deepEqual(visual.centre,w.centre);assert.deepEqual(visual.hexes,[w.centre]);
 });
