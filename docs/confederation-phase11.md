@@ -73,3 +73,7 @@ The completion criteria above remain open. In particular, shield-facing adjudica
 ### Verification at the fighter integration revision
 
 The complete source archive and assets were verified locally. After the pre-battle sacrifice addition, `npm test` passed 4,029 tests with no failures. `npm run build` passed on a separate run with the existing Vite chunk-size warning. A concurrent build attempt was killed during rendering; the standalone build passed. The tested source matches the PR implementation. No production deployment was performed.
+
+### Propulsion and power follow-up
+
+The permanent power-loss checkpoint now feeds shared effective-condition and power allocation calculations. It persists across turns and caps loss at nominal capacity. The source-specific damage event routing and ionically disabled nacelle recovery remain pending. No hull was activated.
