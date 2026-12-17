@@ -1,3 +1,4 @@
+import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
