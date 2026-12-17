@@ -1,3 +1,5 @@
+import {purchaseFighterRocketSacrifice} from '../shared/fighter-prebattle-options.mjs';
+import {fighterWeaponReadiness,selectFighterWeapon} from '../shared/fighter-weapons.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fighterFlightData,setFighterScopeResolver} from '../shared/fighter-catalog.mjs';
@@ -38,5 +40,25 @@ test('ship power commits uniform fighter shields through the battle dispatcher',
   commitFighterShieldOrders([off],'p1',2,{flight:true},fighterFlightData);
   assert.equal(fighterOperationalStats(off).freeThrust,base.freeThrust);
   assert.deepEqual(fighterOperationalStats(off).defence,data.fighterShield.activeDefence);
+ }finally{setFighterScopeResolver(()=>null);}
+});
+
+test('pre-battle rocket sacrifice persists and stacks with voluntary shield thrust',()=>{
+ const id='custom-test:confederation-sacrifice',base=fighterFlightData('centauri-sentri-v3-2e-sf');
+ const data={...structuredClone(base),id,alternateWeapon:structuredClone(base.weapon),
+  rocketSacrifice:{verified:true,weaponId:'alternate',thrustBonus:1,initiativeBonus:1},
+  fighterShield:{verified:true,armourDelta:2,thrustBonus:2,activeDefence:Object.fromEntries(Object.entries(base.defence).map(([k,v])=>[k,v-2]))}};
+ setFighterScopeResolver(()=>new Map([[id,data]]));
+ try{
+  const flights=purchaseFighterRocketSacrifice([newFighterFlight(id,1),newFighterFlight(id,1)],{[id]:1},fighterFlightData);
+  assert.equal(flights[1].rocketPodsSacrificed,undefined);
+  const f={...flights[0],id:'flight',owner_id:'p1',status:'deployed'};
+  assert.throws(()=>purchaseFighterRocketSacrifice(flights,{[id]:3},fighterFlightData),/Invalid/);
+  assert.equal(fighterWeaponReadiness(data,f,1).some(w=>w.id==='alternate'),false);
+  assert.throws(()=>selectFighterWeapon(data,f,1,'alternate'),/unavailable/);
+  assert.equal(fighterOperationalStats(f).initiativeBonus,base.initiativeBonus+1);
+  const off={...f,fighterShieldOrder:{turn:1,active:false}};
+  assert.equal(fighterOperationalStats(off).freeThrust,base.freeThrust+3);
+  assert.equal(fighterOperationalStats({...off,flightCriticals:{specialLost:true}}).freeThrust,base.freeThrust+1);
  }finally{setFighterScopeResolver(()=>null);}
 });
