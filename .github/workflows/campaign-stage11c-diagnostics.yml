@@ -44,7 +44,7 @@ jobs:
         run: bash scripts/install-ci-playwright.sh 1.51.1
       - name: Campaign two-browser acceptance suite
         if: success() || failure()
-        run: node scripts/run-ci-browser.mjs campaign
+        run: node scripts/run-ci-browser.mjs interface --campaign
       - uses: actions/upload-artifact@v4
         if: always()
         with:
