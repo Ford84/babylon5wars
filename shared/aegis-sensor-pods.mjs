@@ -5,7 +5,7 @@ const int=n=>Number.isSafeInteger(n)&&n>0;
 export function aegisPodOptions(hull,trial,condition,turn){
  if(!hull||!trial||!condition||condition.shipDestroyed||condition.powerOff||condition.commandDisabled)return [];
  const inactive=trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated??[]:[];
- return (hull.scs?.systems??[]).filter(s=>s.kind==='aegis-sensor-pod'&&s.armour===0&&int(s.iconValue)&&int(s.powerRequired)&&!condition.destroyedSystems?.includes(s.id)&&!inactive.includes(s.id)&&!trial.condition?.effects?.aegisPods?.[s.id]?.disabled).map(s=>({systemId:s.id,rating:s.iconValue,power:s.powerRequired}));
+ return (hull.scs?.systems??[]).filter(s=>s.kind==='aegis-sensor-pod'&&(s.armour===0||s.verified===true&&Number.isSafeInteger(s.armour)&&s.armour>=0)&&int(s.iconValue)&&int(s.powerRequired)&&!condition.destroyedSystems?.includes(s.id)&&!inactive.includes(s.id)&&!trial.condition?.effects?.aegisPods?.[s.id]?.disabled).map(s=>({systemId:s.id,rating:s.iconValue,power:s.powerRequired}));
 }
 export function aegisEligibleTargets(ship,flights){return flights.filter(f=>f.kind==='fighter-flight'&&f.status==='deployed'&&f.owner_id!==ship.owner_id&&hexDistance(ship,f)<=10);}
 export function allocateAegisPods({ship,flights,pods,assignments={},offensive={},ordinaryCCEW={}}){

@@ -26,7 +26,7 @@ export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},
  if(state?.cooldownTurn===turn||state&&state.turn===turn&&!state.online)return {ready:false,reason:'Sustained weapon offline or cooling down'};
  return rateReadiness({weapon,history:trial.weaponReadiness?.[mountId]?.[gun],turn,order});
 }
-export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false,sourceProfile=null}){
+export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,pulseDamageDice=null,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false,sourceProfile=null}){
  const hybrid=!!weapon.modeProfiles;weapon=weaponForMode(weapon,'Pulse');if(hybrid)rateOfFireTurns??=weapon.armingTurns;
  const profile=prepareAdvancedWeapon(weapon).pulse;
  if(!profile)fail('Not a pulse weapon');
@@ -40,10 +40,20 @@ export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll
  // Automatic collateral hits have no to-hit margin; roll the base pulse count.
  const result=resolvePulse({profile,option:kind,targetNumber:automaticHit?1:targetNumber,attackRoll:automaticHit?1:attackRoll,volleyRoll});
  if(!Number.isInteger(damageLoss)||damageLoss<0)fail('Invalid pulse damage critical');
- const raw=result.volleys.map(v=>Math.max(1,v.damage-damageLoss));
- const defence=shield?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};
+ // Linked pulse mounts share the attack and count roll. The printed pulse
+ // maximum applies to each gun, and every resulting pulse is a separate volley.
+ const guns=weapon.linkedGuns??1;
+ if(!Number.isSafeInteger(guns)||guns<1)fail('Invalid linked gun count');
+ let perPulse=result.volleys.map(v=>Math.max(1,v.damage-damageLoss));
+ if(option.damageDice){
+  const {count,sides,bonus}=option.damageDice,expected=result.count*guns;
+  if(!Array.isArray(pulseDamageDice)||pulseDamageDice.length!==expected||pulseDamageDice.some(row=>!Array.isArray(row)||row.length!==count||row.some(n=>!Number.isSafeInteger(n)||n<1||n>sides)))fail('Invalid pulse damage dice journal');
+  perPulse=pulseDamageDice.map(row=>bonus+row.reduce((n,v)=>n+Math.max(1,v-damageLoss),0));
+ }
+ const raw=option.damageDice?perPulse:Array.from({length:guns},()=>perPulse).flat();
+ const defence=shield&&weapon.shieldBypass!=='tri-phasic'?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};
  const type=weaponTypeForRecord(weapon),category=type.classes??type.id;
- return {weaponId:weapon.id,...(sourceProfile?{weaponOrigin:weaponTechnologyOrigin(weapon,sourceProfile)}:{}),mode:'Pulse',pulse:true,rateOfFireTurns:resolvedTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category,{triPhasic:weapon.shieldBypass==='tri-phasic'}):0,weaponCategory:type.id,...(type.classes?{weaponClasses:type.classes}:{}),raking:null,piercing:false,plasma:type.armourMode==='half',matter:type.overkill==='discard'};
+ return {weaponId:weapon.id,...(sourceProfile?{weaponOrigin:weaponTechnologyOrigin(weapon,sourceProfile)}:{}),mode:'Pulse',pulse:true,rateOfFireTurns:resolvedTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:raw.length,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category,{triPhasic:weapon.shieldBypass==='tri-phasic'}):0,weaponCategory:type.id,...(type.classes?{weaponClasses:type.classes}:{}),raking:null,piercing:false,plasma:type.armourMode==='half',matter:type.overkill==='discard'};
 }
 export function sustainedConditions({targetId,inArc,lineOfSight,movementQualified}){
  return {targetId,inArc:inArc===true,lineOfSight:lineOfSight===true,movementQualified:movementQualified===true};

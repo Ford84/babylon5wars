@@ -2,7 +2,8 @@ import {fighterFlightData} from './fighter-catalog.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
 import {isVorlonAssaultFighter} from './vorlon-assault-fighter.mjs';
 import {lineOfSight,enormousBlockingHexes} from './weapon-targeting.mjs';
-import {sensorBypasses} from './advanced-defences.mjs';
+import {hasAdvancedElint} from './advanced-sensors.mjs';
+import {sensorProfile,sensorBypasses} from './advanced-defences.mjs';
 import {jammerBlocksLink,defenceState} from './advanced-defences.mjs';
 // Second Edition Rules Compendium: Offensive / Defensive / Disruption ELINT,
 // Blanket Protection and Identification. Clear-space LOS; no guessed hidden units.
@@ -13,6 +14,15 @@ const sum=m=>Object.values(m||{}).reduce((a,b)=>a+b,0);
 export const individualFighterEW=u=>u?.kind==='fighter-flight'&&u.flightType==='vorlon-assault-fighter-v2-2e-sf2'&&isVorlonAssaultFighter(fighterFlightData(u.flightType));
 export const ewKey=u=>u.kind==='shuttle'?u.carrierId+'-shuttle-flight':u.id;
 const alloc=u=>u.private_state?.trial?.ewAllocation||u.ewAllocation||u.public_state?.ew||{offensive:{},defensive:0};
+// Advanced ELINT overrides sensor immunity only while its physical pod operates.
+const advancedElint=u=>{
+ const h=sensorProfile(u),cfg=h?.confederationSensors,t=u.private_state?.trial;
+ if(!hasAdvancedElint(h)||!cfg.elintPodId||!t)return false;
+ const pod=h.scs?.systems.find(x=>x.id===cfg.elintPodId&&x.kind==='elint-sensor-pod');
+ const track=pod&&t.condition?.damage?.tracks?.[pod.id];
+ return !!pod&&!!track&&track.marked<pod.boxes&&!(t.powerAllocation?.deactivated??[]).includes(pod.id)&&!t.condition?.effects?.elintPods?.[pod.id]?.disabled;
+};
+const immuneToScout=(target,scout)=>sensorBypasses(target,scout)&&!advancedElint(scout);
 const scouts=units=>units.filter(u=>hullProfile(u.private_state?.trial?.libraryId||u.public_state?.libraryId)?.elint&&!u.withdrawn&&!u.private_state?.trial?.condition?.damage?.shipDestroyed);
 const snap=(u,units)=>units.find(x=>x.id===u.id);
 const within=(a,b,n)=>!!a&&!!b&&hexDistance(a,b)<=n;
@@ -29,7 +39,7 @@ export function validateElint({ship,units,offensive,elint={},fixed=false}){
    if(!Number.isInteger(n)||n<0)fail('ELINT allocations must be non-negative integers');if(!n)continue;
    const targets=units.filter(u=>ewKey(u)===key);if(!targets.length)fail('Unknown ELINT target');
    if(field==='defensive'&&(!fixed&&n<2||targets.some(u=>u.owner_id!==ship.owner_id||u.id===ship.id||!fixed&&!within(ship,u,50))))fail('Defensive ELINT needs two EW and another friendly unit within 50 hexes');
-   if(field==='disruption'&&(!fixed&&n<3||targets.some(u=>u.owner_id===ship.owner_id||u.kind==='shuttle'||!fixed&&(!within(ship,u,30)||sensorBypasses(u,ship)))))fail('Disruption needs three EW and an enemy ship within 30 hexes');
+   if(field==='disruption'&&(!fixed&&n<3||targets.some(u=>u.owner_id===ship.owner_id||u.kind==='shuttle'||!fixed&&(!within(ship,u,30)||immuneToScout(u,ship)))))fail('Disruption needs three EW and an enemy ship within 30 hexes');
    out[field][key]=n;
   }
  }
@@ -43,7 +53,7 @@ export function ewPositionSnapshot(units){return units.map(({id,kind,carrierId,o
 export function disruptionQueue(units,die){
  const queue=[],journal=[];
  for(const target of units.filter(u=>u.kind!=='shuttle')){
-  const candidates=scouts(units).filter(u=>u.owner_id!==target.owner_id&&!sensorBypasses(target,u)&&alloc(u).elint?.disruption?.[target.id]>=3&&within(u,target,30));
+  const candidates=scouts(units).filter(u=>u.owner_id!==target.owner_id&&!immuneToScout(target,u)&&alloc(u).elint?.disruption?.[target.id]>=3&&within(u,target,30));
   if(!candidates.length)continue;
   const best=Math.max(...candidates.map(u=>alloc(u).elint.disruption[target.id])),tied=candidates.filter(u=>alloc(u).elint.disruption[target.id]===best);
   const roll=tied.length>1?die(tied.length):1,scout=tied[roll-1];if(!scout)fail('Invalid ELINT tie-break roll');
@@ -60,7 +70,7 @@ export function selectDisruption(record,removed){
 }
 export function effectiveOwnOEW(unit,key,units,initial,disruptions=[]){
  let removed=0;const active=[];
- for(const r of disruptions){const scout=scouts(units).find(x=>x.id===r.scoutId);if(r.targetId===unit.id&&r.removed&&scout&&!sensorBypasses(unit,scout)&&rangeAtBoth(scout,unit,initial,30)){removed+=r.removed[key]||0;if(r.removed[key])active.push(r.scoutId);}}
+ for(const r of disruptions){const scout=scouts(units).find(x=>x.id===r.scoutId);if(r.targetId===unit.id&&r.removed&&scout&&!immuneToScout(unit,scout)&&rangeAtBoth(scout,unit,initial,30)){removed+=r.removed[key]||0;if(r.removed[key])active.push(r.scoutId);}}
  return {value:Math.max(0,(alloc(unit).offensive?.[key]||0)-removed),removed,scoutIds:active};
 }
 export function elintAttackEffects({shooter,target,units,initial=units,disruptions=[],baseDefence,turn:attackTurn}){
@@ -107,6 +117,6 @@ export function fixedEWForUnits(lock,units){
 }
 
 export function effectiveCCEWReserve(unit,disruptions=[],units=null,initial=units){
- const active=disruptions.filter(r=>r.targetId===unit.id&&(!units||scouts(units).some(s=>s.id===r.scoutId&&!sensorBypasses(unit,s)&&rangeAtBoth(s,unit,initial,30))));
+ const active=disruptions.filter(r=>r.targetId===unit.id&&(!units||scouts(units).some(s=>s.id===r.scoutId&&!immuneToScout(unit,s)&&rangeAtBoth(s,unit,initial,30))));
  return Math.max(0,(alloc(unit).closeCombatReserve||0)-active.reduce((n,r)=>n+(r.removed?.['@ccew']||0),0));
 }

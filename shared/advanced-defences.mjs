@@ -20,7 +20,16 @@ import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology
 import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR,HADES} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
-export const sensorProfile=u=>u?.kind==='fighter-flight'?fighterFlightData(u.flightType):unitHull(u)??hullProfile(u?.libraryId);
+export function sensorProfile(u){
+ if(u?.kind==='fighter-flight')return fighterFlightData(u.flightType);
+ const h=unitHull(u)??hullProfile(u?.libraryId),cfg=h?.confederationSensors,t=trial(u);
+ if(!cfg?.verified||!cfg.advancedSensors||!t)return h;
+ const active=(cfg.sensorIds??[]).some(id=>{
+  const system=h.scs?.systems.find(s=>s.id===id&&s.kind==='sensor'),track=t.condition?.damage?.tracks?.[id];
+  return system&&track&&track.marked<system.boxes&&!(t.powerAllocation?.deactivated??[]).includes(id);
+ });
+ return active?h:{...h,confederationSensors:{...cfg,advancedSensors:false}};
+}
 export const sensorBypasses=(attacker,defender)=>sensorBypassesTechnology(sensorProfile(attacker),sensorProfile(defender));
 const faction=u=>breachingPodProfileById(u?.craftType)?.factions[0]??([COMBAT_FLYER,ASSAULT_FLYER].includes(armedShuttleProfile(u))?'Minbari':armedShuttleProfile(u)===LARISI?'Centauri':armedShuttleProfile(u)===TKHAR?'Narn Regime':armedShuttleProfile(u)===HADES?'Earth Alliance':u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction);
 export function defenceState(unit,turn,hull=unitHull(unit)){

@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('confederation-sensors',/^shared\/confederation-(?:sensors|weapon-profiles)\.mjs$/,'confederation-runtime confederation-defence-mechanics advanced-fire-resolution advanced-defences elint close-combat-ew weapon-targeting guided-combat'),
  entry('confederation-runtime',/^(?:shared\/(?:battle-warp|impulse-drive|regenerative-combat)\.mjs|tests\/confederation-runtime\.test\.mjs|src\/(?:ConfederationPowerActions|PowerActions)\.jsx)$/,'confederation-runtime confederation-defence-mechanics warp-drive'),
  entry('confederation-defences',/^(?:shared\/(?:ablative-reserves|regenerative-shields|adaptive-armour|weapon-types|advanced-fire-resolution|vorchan-damage|vorchan-tier-adjudicator)\.mjs|tests\/confederation-(?:defence-mechanics|baseline)\.test\.mjs|research\/confederation\/.+)$/,'confederation-baseline confederation-defence-mechanics adaptive-armour weapon-types advanced-fire-resolution vorchan-damage'),
  entry('warp-drive',/^(?:shared\/warp-drive\.mjs|tests\/warp-drive\.test\.mjs)$/,'warp-drive'),

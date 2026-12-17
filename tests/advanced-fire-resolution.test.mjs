@@ -96,3 +96,29 @@ test('staged resolution adapters cannot add a fake firing mode to a card',()=>{
  assert.equal(advancedModeForCard(laser,'Sustained').resolution,'sustained');
  assert.equal(advancedModeForCard(plasma,'Pulse'),null);
 });
+
+test('linked pulse guns multiply the shared count before independent protection',()=>{
+ const weapon={...pulsar,linkedGuns:2};
+ const d=buildPulseDamage({weapon,rateOfFireTurns:2,targetNumber:20,attackRoll:8,volleyRoll:5,shield:{id:'s',strength:2}});
+ assert.equal(d.pulseCount,14);
+ assert.deepEqual(d.pulseVolleys,Array(14).fill(8));
+ assert.equal(d.shieldAbsorbed,28);
+ assert.equal(beamPlan(d,LIB.id,'forward').length,14);
+ assert.throws(()=>buildPulseDamage({weapon:{...weapon,linkedGuns:0},rateOfFireTurns:2,targetNumber:20,attackRoll:8,volleyRoll:5}),/linked gun/);
+});
+
+test('reviewed tri-phasic cards journal each linked pulse and bypass shield protection',async()=>{
+ const {confederationTriPhasicCard}=await import('../shared/confederation-weapon-profiles.mjs');
+ const {shipDamageDice}=await import('../shared/ship-damage-dice.mjs');
+ for(const [mark,base,maximum] of [['XV',14,6],['XXI',20,7]]){
+  const weapon=confederationTriPhasicCard(mark);
+  const rolls=[];
+  const journal=shipDamageDice(weapon,{mode:'Pulse',rateOfFireTurns:2,targetNumber:30,roll:1},sides=>{rolls.push(sides);return 1;});
+  assert.equal(journal.pulseDamageDice.length,maximum*2);
+  assert.equal(rolls.length,1+maximum*2);
+  const result=buildPulseDamage({weapon,rateOfFireTurns:2,targetNumber:30,attackRoll:1,...journal,shield:{strength:100},damageLoss:2});
+  assert.deepEqual(result.pulseVolleys,Array(maximum*2).fill(base+1));
+  assert.throws(()=>buildPulseDamage({weapon,rateOfFireTurns:2,targetNumber:30,attackRoll:1,volleyRoll:1,pulseDamageDice:[]}),/journal/);
+ }
+ assert.throws(()=>confederationTriPhasicCard('unknown'),/Unreviewed/);
+});

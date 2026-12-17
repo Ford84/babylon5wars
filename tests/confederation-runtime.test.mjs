@@ -134,3 +134,78 @@ test('automatic battle turn resolves a declared warp through the command dispatc
   assert.ok(s.journal.some(x=>x.type==='ship_warp_departed'));
  }finally{setHullScopeResolver(()=>null);}
 });
+
+test('automatic battle resolves linked tri-phasic pulse damage from installed test equipment',async()=>{
+ const {createBattle,executeBattle}=await import('../shared/automated-battle.mjs');
+ const {newVorchanTrialState}=await import('../shared/vorchan-trial-library.mjs');
+ const {confederationTriPhasicCard}=await import('../shared/confederation-weapon-profiles.mjs');
+ const id='custom-test:confederation-pulse',hull=structuredClone(hullProfile(base.id));
+ hull.id=id;hull.extraPower=100;
+ const card=confederationTriPhasicCard('XV');
+ hull.weapons.push(card);
+ hull.weaponMounts.find(m=>m.id==='plasma_forward').weaponId=card.id;
+ setHullScopeResolver(()=>new Map([[id,hull]]));
+ try{
+  let s=createBattle([{id:'a',owner_id:'p1',q:3,r:10,facing:0},{id:'b',owner_id:'p2',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}})),[{user_id:'p1'},{user_id:'p2'}],'standard',{combatFlow:'automatic'});
+  const a=s.ships.find(x=>x.id==='a');
+  a.public_state.libraryId=id;
+  a.private_state.trial=projectTrial({libraryId:id,condition:newCondition(id),advancedSystems:initialiseAdvancedState(hull),weaponReadiness:initialWeaponHistory(1,id)},1);
+  const send=(p,c)=>{s=executeBattle(s,p,c,()=>c.type==='initiative'?(p==='p1'?2:7):1);};
+  for(const p of ['p1','p2'])send(p,{type:'power'});
+  for(const p of ['p1','p2'])send(p,{type:'initiative'});
+  for(const p of ['p1','p2'])send(p,{type:'ew',offensive:{[p==='p1'?'b':'a']:8}});
+  for(const p of s.moveOrder)send(p,{type:'movement-done'});
+  send('p1',{type:'fire',fire:{shots:[{shipId:'a',targetId:'b',mountId:'plasma_forward',gun:1,role:'offensive',mode:'Pulse',rateOfFireTurns:1,order:1}]}});
+  send('p2',{type:'fire',fire:{shots:[]}});
+  for(let i=0;s.resolution&&i<80;i++){
+   const r=s.resolution;
+   const type=r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice';
+   s=executeBattle(s,r.actorId,{type,stage:r.stage,attackId:r.attack.id,...(type==='combat-choice'?{value:r.candidates[0]}:{})},()=>1);
+  }
+  const outcome=s.journal.find(e=>e.type==='damage_resolved')?.outcomes[0];
+  assert.ok(outcome,JSON.stringify({phase:s.phase,stage:s.resolution?.stage}));
+  assert.equal(outcome.damage,30);
+  assert.equal(outcome.trace.filter(t=>t.damageIn===15).length,2);
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('battle EW preserves ELINT pod provenance and loses capacity when the pod is destroyed',async()=>{
+ const {createBattle,executeBattle}=await import('../shared/automated-battle.mjs');
+ const {newVorchanTrialState}=await import('../shared/vorchan-trial-library.mjs');
+ const id='custom-test:confederation-elint',hull=structuredClone(hullProfile(base.id));
+ hull.id=id;hull.extraPower=100;hull.elint=true;
+ hull.scs.systems.push({id:'elint_pod',kind:'elint-sensor-pod',section:'primary',verified:true,boxes:5,armour:2,powerRequired:2,iconValue:7});
+ hull.confederationSensors={verified:true,advancedSensors:true,advancedElint:true,sensorIds:['sensors'],elintPodId:'elint_pod'};
+ setHullScopeResolver(()=>new Map([[id,hull]]));
+ try{
+  let s=createBattle([{id:'a',owner_id:'p1',q:3,r:10,facing:0},{id:'b',owner_id:'p2',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}})),[{user_id:'p1'},{user_id:'p2'}],'standard');
+  const a=s.ships[0];a.public_state.libraryId=id;
+  a.private_state.trial=projectTrial({libraryId:id,condition:newCondition(id),advancedSystems:initialiseAdvancedState(hull),weaponReadiness:initialWeaponHistory(1,id)},1);
+  const b=s.ships[1];b.public_state.libraryId=id;
+  b.private_state.trial=projectTrial({libraryId:id,condition:newCondition(id),advancedSystems:initialiseAdvancedState(hull),weaponReadiness:initialWeaponHistory(1,id)},1);
+  for(const p of ['p1','p2'])s=executeBattle(s,p,{type:'power'});
+  s=executeBattle(s,'p1',{type:'initiative'},()=>2);s=executeBattle(s,'p2',{type:'initiative'},()=>7);
+  const t=s.ships[0].private_state.trial,e=effectiveCondition(t,1);
+  assert.equal(e.elintSensorStrength,7);
+  assert.throws(()=>executeBattle(s,'p1',{type:'ew',defensive:e.sensorStrength+1}),/restricted to scout support/);
+  s=executeBattle(s,'p1',{type:'ew',defensive:e.sensorStrength,elint:{disruption:{b:3}}});
+  s=executeBattle(s,'p2',{type:'ew'});
+  assert.equal(s.ships[0].private_state.trial.ewAllocation.elint.disruption.b,3);
+  const damaged=s.ships[0].private_state.trial;damaged.condition.damage.tracks.elint_pod.marked=5;
+  assert.equal(effectiveCondition(damaged,1).elintSensorStrength,0);
+  const {validateElint}=await import('../shared/elint.mjs');
+  assert.throws(()=>validateElint({ship:s.ships[0],units:s.ships,offensive:{},elint:{disruption:{b:3}}}),/Disruption needs/);
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('verified AEGIS armour does not change independent pod allocation',async()=>{
+ const {aegisPodOptions,allocateAegisPods,aegisCalledShotBonus}=await import('../shared/aegis-sensor-pods.mjs');
+ const pod={id:'pod',kind:'aegis-sensor-pod',verified:true,armour:4,boxes:5,iconValue:6,powerRequired:2};
+ const hull={scs:{systems:[pod,{...pod,id:'unverified',verified:false}]}};
+ const pods=aegisPodOptions(hull,{powerAllocation:{turn:1,deactivated:[]},condition:{effects:{}}},{destroyedSystems:[]},1);
+ assert.deepEqual(pods,[{systemId:'pod',rating:6,power:2}]);
+ assert.equal(aegisCalledShotBonus(pod),2);
+ const ship={owner_id:'p1',q:0,r:0},flight={id:'flight',kind:'fighter-flight',status:'deployed',owner_id:'p2',q:1,r:0};
+ assert.equal(allocateAegisPods({ship,flights:[flight],pods,assignments:{pod:'flight'}}).targets.flight,6);
+ assert.throws(()=>allocateAegisPods({ship,flights:[flight],pods,assignments:{pod:'flight'},offensive:{flight:1}}),/cannot combine/);
+});

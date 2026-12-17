@@ -52,6 +52,10 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:shared\/(?:ablative-reserves|regenerative-shields|adaptive-armour|weapon-types|advanced-fire-resolution|vorchan-damage|vorchan-tier-adjudicator)\.mjs|tests\/confederation-defence-mechanics\.test\.mjs)$/.test(p)))tests.add('tests/confederation-defence-mechanics.test.mjs');
  if(paths.some(p=>/^(?:research\/confederation\/.+|tests\/confederation-baseline\.test\.mjs)$/.test(p)))tests.add('tests/confederation-baseline.test.mjs');
  if(paths.some(p=>/^(?:shared\/warp-drive\.mjs|tests\/warp-drive\.test\.mjs)$/.test(p)))tests.add('tests/warp-drive.test.mjs');
+ if(paths.some(p=>/^(?:shared\/(?:confederation-(?:sensors|weapon-profiles)|advanced-sensors|aegis-sensor-pods|elint|battle-command-ew|ship-damage-dice)\.mjs|tests\/advanced-fire-resolution\.test\.mjs)$/.test(p))) {
+  tests.add('tests/confederation-runtime.test.mjs');
+  tests.add('tests/advanced-fire-resolution.test.mjs');
+ }
  if(paths.some(p=>/^(?:shared\/(?:battle-warp|impulse-drive|regenerative-combat|advanced-ship-state|battle-command-power|ship-condition|manoeuvre-thrusters|movement-options|guided-combat|ballistic-ship-impact|fighter-ship-combat|flash-damage|automated-battle|weapon-resolution|weapon-targeting|starbase-rules)\.mjs|tests\/confederation-runtime\.test\.mjs|src\/(?:ConfederationPowerActions|PowerActions)\.jsx)$/.test(p)))tests.add('tests/confederation-runtime.test.mjs');
  // Core test only: no standalone specialist workflow or merge-gate job.
  if(paths.some(p=>/^(?:shared\/historical-reactor-refits\.mjs|tests\/historical-reactor-refits\.test\.mjs)$/.test(p)))tests.add('tests/historical-reactor-refits.test.mjs');

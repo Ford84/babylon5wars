@@ -21,13 +21,19 @@ Source SHA-256 values
 - Section ablative reserves follow armour in the shared damage path. Phase 10 corrections remain in the research baseline.
 - Power controls expose the opt-in warp and regenerative orders. Synthetic test hulls exercise the runtime without registering or activating ships.
 
+### Additional integration
+
+- Phase 9 §§10–11 and Phase 10 W-039/W-040 define the linked tri-phasic pulse cards. The shared fire path journals each pulse's damage die, applies linked counts and separate protection, and bypasses shield technologies while retaining armour. These definitions are available only to explicitly installed test equipment.
+- Phase 9 §16 permits advanced sensors and advanced ELINT as separate capabilities. The shared EW command validates ordinary and pod capacity separately, restricts pod capacity to scout support, and removes it when the pod is destroyed. Advanced ELINT bypasses sensor disruption immunity only while its pod operates. AEGIS accepts explicitly verified nonzero armour and retains independent, non-stacking targeting.
+- Runtime tests exercise the command dispatcher, guided fire, damage replay and EW allocation with synthetic hulls. No playable hull or fighter is registered by these changes.
+
 ## Outstanding completion criteria
 
 | Area | Remaining work |
 | --- | --- |
 | Registration and propulsion | Complete verified hull adapters, power-loss and ionically disabled engine recovery; validate all timing and source-specific cases. |
 | Shielding and fighters | Verify First One, ramming and energy-drain interactions; integrate fighter shield state, mixed flights and restoration. |
-| Weapons | Complete linked and sustained/piercing fire, phaser and tri-phasic profiles, adaptation awards, interceptor modes and energy webs. |
+| Weapons | Complete sustained/piercing fire, remaining phaser profiles, adaptation awards, interceptor modes and energy webs. Linked tri-phasic pulses have a runtime test; other linked modes remain open. |
 | Special damage | Integrate ionic and EM shutdown, repair and power loss, immediate rocket criticals, and remaining critical categories. |
 | Ballistics | Integrate finite stocks, reload, RF capacity, variable damage and flak spillover using the existing ballistic and carrier paths. |
 | EW and boarding | Integrate advanced sensors, ELINT and AEGIS eligibility and accounting, Chopper attachment and replenishment. |
@@ -38,7 +44,18 @@ Unresolved specifications remain in the Phase 9 register and Phase 10 baseline. 
 
 `tests/confederation-runtime.test.mjs` covers shared power, damage replay, criticals, movement and an automatic battle turn with synthetic equipment. Existing focused defence, warp, firing and battle tests also run. The full asset build uses a complete checkout. Record final regression results and the reviewed commit in the PR before declaring completion.
 
+### Latest focused verification
+
+- `node --test tests/confederation-runtime.test.mjs tests/advanced-fire-resolution.test.mjs tests/*elint*.test.mjs tests/*aegis*.test.mjs` passed 27 tests.
+- The synthetic battle tests cover a linked tri-phasic shot and ELINT allocation against advanced sensors, including loss of pod capacity and disruption immunity after pod destruction.
+- Phase 11A–11F remains incomplete. The remaining rows above are required before this draft can be marked ready.
+
 ### Verification results
+
+- Latest full `npm test` passed 4,026 tests and `npm run build` passed. Vite reports its existing large-chunk warning.
+- The focused 27-test run and 24 CI planner tests passed after the final test additions.
+
+#### Earlier verification
 
 - Scoped CI domain and specialist selection ran 98 test files, 756 tests passed.
 - Full asset build `npm run build` passed in a complete checkout. Vite reported its existing large-chunk warning.

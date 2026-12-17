@@ -1,3 +1,4 @@
+import {validateElintSensorSpend} from './confederation-sensors.mjs';
 import {validateBattleMineEW,commitBattleMineEW} from './battle-minefield.mjs';
 import {assertNpcHostileTargets,npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {individualFighterEW} from './elint.mjs';
@@ -26,7 +27,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
  if(command.type==='ew'&&s.phase==='ew_commit'){
   const hull=hullProfile(t.libraryId),preview=chooseCommandSystem(hull,t,command.commandSystemId);
   e=effectiveCondition(preview,s.turn);
-  const defensive=command.defensive??0,offensive=command.offensive??{},pingEW=command.pingEW??0,available=e.sensorStrength+purchasedUsableEW(e,t.powerAllocation);
+  const defensive=command.defensive??0,offensive=command.offensive??{},pingEW=command.pingEW??0,ordinaryAvailable=e.sensorStrength+purchasedUsableEW(e,t.powerAllocation),available=ordinaryAvailable+(e.elintSensorStrength??0);
   if(!int(pingEW)||pingEW>available||pingEW>0&&!inDarkMatter(s,ship))fail('Invalid dark-matter ping allocation');
   if(s.scenario?.terrainType==='nebula'&&(defensive>0||pingEW>0||Object.values(offensive).some(n=>n>0)||Object.keys(command.elint??{}).length||command.closeCombatReserve>0||Object.keys(command.shieldProjectors??{}).length||Object.keys(command.adaptiveArmour??{}).length||Object.keys(command.apparentAdaptiveArmour??{}).length))fail('Nebula conditions prevent EW allocations');
   const ewTargets=[...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'})),...activeFighterFlights(s).filter(x=>x.owner_id!==playerId||hullProfile(t.libraryId)?.elint&&individualFighterEW(x))];
@@ -36,6 +37,10 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   if(s.scenario?.npcScenario)assertNpcHostileTargets(s.scenario.npcScenario,playerId,Object.keys(elint.disruption??{}),attackShips(s));
   const attack=Object.values(offensive).reduce((a,b)=>a+b,0),attackCost=darkMatterOffensiveCost(s,playerId,offensive,ewTargets,s.turn);if(attackCost===null)fail('Cannot lock onto a unit that has not been detected in dark matter');const reserved=command.closeCombatReserve??0,mineEW=validateBattleMineEW(s,ship,command,available,{ewLocked:!!e.ewLock,offensiveLimit:e.offensiveLimited?Math.floor(available/2):available,offensiveSpent:attackCost}),spent=defensive+attackCost+elintBudget(elint)+reserved+pingEW+mineEW.spent;
   if(!int(reserved)||e.ewLock&&reserved)fail('Invalid CCEW reserve');
+  if(hull.confederationSensors?.verified){
+   const support=elintBudget(elint)+Object.entries(offensive).filter(([id])=>ewTargets.some(u=>u.id===id&&u.owner_id===playerId)).reduce((n,[,v])=>n+v,0);
+   validateElintSensorSpend({ordinary:ordinaryAvailable,pod:e.elintSensorStrength??0,personal:spent-support,support});
+  }
   if(spent>available||e.offensiveLimited&&attackCost>Math.floor(available/2))fail('EW exceeds the current sensor or command limit');
   if(isLightCombatVessel(hull)&&!e.ewLock){const weightedOffensive=Object.fromEntries(Object.entries(offensive).map(([id,n])=>[id,n*darkMatterLockMultiplier(s,playerId,ewTargets.find(x=>x.id===id),s.turn)]));for(const [id,n] of Object.entries(mineEW.mineLocks))weightedOffensive['mine:'+id]=n;validateLcvEW({available,offensive:weightedOffensive,defensive,closeCombat:reserved,other:elintBudget(elint)+pingEW+mineEW.mineDetection,offensiveCap:s.scenario?.npcScenario&&!ewTargets.some(x=>x.owner_id!==playerId&&npcAttackAllowed(s,playerId,x.owner_id))?0:e.offensiveLimited?Math.floor(available/2):available});}
   if(e.ewLock){
