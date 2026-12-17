@@ -125,11 +125,15 @@ try{
 
   assert.equal(await page.evaluate(el=>document.querySelector('.map3d-viewport canvas')===el,originalCanvas),true,'Camera navigation and periodic refresh retain the WebGL canvas');
   await originalCanvas.dispose();
-  await page.locator('.map3d-viewport').screenshot({path:'browser-screens/map-'+environment+'-3d.png'});
+  // Animated WebGL scenery can prevent Playwright's element stability check.
+  // Capture the visible viewport after scrolling; the camera and canvas assertions above remain authoritative.
+  await map.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.screenshot({path:'browser-screens/map-'+environment+'-3d.png',animations:'disabled'});
   await page.getByLabel('View',{exact:true}).selectOption('2d');
   await checkBackground('.mapviewport',environment);
   await checkBoardAxis('svg.map');
-  await page.locator('.mapviewport').screenshot({path:'browser-screens/map-'+environment+'-2d.png'});
+  await page.locator('.mapviewport').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.screenshot({path:'browser-screens/map-'+environment+'-2d.png',animations:'disabled'});
   await page.getByRole('button',{name:'Battle Lobby',exact:true}).click();
   await visible(page.getByRole('heading',{name:'Battle Lobby'}));
   console.log('PASS '+environment+' deployment, saved setup reopen, active battle state, 2D and 3D backgrounds');
