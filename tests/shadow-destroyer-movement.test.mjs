@@ -60,3 +60,32 @@ test('compact Bio-Drive feasibility and minimum cost match exhaustive small allo
   if(full.length)assert.equal(Math.min(...compact.map(costOf)),Math.min(...full.map(costOf)));
  }
 });
+
+import {createBattle,executeResearchStep,requiredActors} from '../shared/automated-battle.mjs';
+import {SCENARIOS,seededDie} from '../scripts/ai-battle-simulation.mjs';
+import {manualMovementOptions} from '../shared/movement-options.mjs';
+import {commitMovement} from '../shared/movement-commit.mjs';
+test('actual mixed Shadow fleet: Dreadnought speed and next actions remain bounded across reload',()=>{
+ const players=['red','blue'].map(user_id=>({user_id,role:'player'})),die=seededDie(42);
+ let battle=createBattle(SCENARIOS['shadow-mixed-fleet'].rows(),players,'standard',{operations:true,combatFlow:'automatic',initialDie:die});
+ for(let i=0;battle.phase!=='movement'&&i<100;i++)battle=executeResearchStep(battle,requiredActors(battle)[0],({command})=>command,die);
+ assert.equal(battle.phase,'movement');
+ let ship=battle.ships.find(x=>x.id==='r3');assert.equal(ship.private_state.trial.libraryId,'shadow-dreadnought-v2-2e-sf');
+ assert.equal(Object.keys(ship.private_state.trial.movement.thrusterLedger).length,8);
+ const speed=manualMovementOptions(ship,1,'standard',null,{speedOnly:true});
+ assert.ok(speed.length);assert.ok(speed.every(o=>o.choices.length===1));
+ const chosen=manualMovementOptions(ship,1,'standard',null,{speedOnly:true,selectedName:'Accelerate +1'});
+ assert.equal(chosen.length,1);assert.ok(chosen[0].choices.length<=2);
+ const a=commitMovement({ship,turn:1,action:chosen[0].choices[0].action});
+ ship=JSON.parse(JSON.stringify({...ship,...a.nextShip,private_state:a.nextPrivateState}));
+ const summary=manualMovementOptions(ship,1);assert.ok(summary.length);assert.ok(summary.every(o=>o.choices.length===1));
+ assert.deepEqual(manualMovementOptions(ship,1,'standard',null,{speedOnly:true}),[]);
+ for(const o of summary){
+  const selected=manualMovementOptions(ship,1,'standard',null,{selectedName:o.name});
+  assert.equal(selected.length,1);assert.ok(selected[0].choices.length<=4);
+  for(const c of selected[0].choices)assert.doesNotThrow(()=>commitMovement({ship,turn:1,action:c.action}));
+ }
+ const travel=commitMovement({ship,turn:1,action:{type:'advance',hexes:1}});
+ assert.equal(travel.nextPrivateState.trial.movement.state.remaining,Math.abs(ship.speed)-1);
+ assert.deepEqual(travel.nextPrivateState.trial.movement.bioDirections,ship.private_state.trial.movement.bioDirections);
+});

@@ -17,19 +17,22 @@ import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged-movement.mjs';
-export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,{navigationOnly=false,allocationLimit=Infinity,speedChangeLimit=navigationOnly?3:10,tacticalSearch=false,previewBudget=Infinity,firstLegalOnly=false,compactAllocations=false,speedOnly=false,excludeSpeed=false}={}){
+export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,{navigationOnly=false,allocationLimit=Infinity,speedChangeLimit=navigationOnly?3:10,tacticalSearch=false,previewBudget=Infinity,firstLegalOnly=false,compactAllocations=false,speedOnly=false,excludeSpeed=false,manualStep=false,summaryOnly=false,selectedName=null}={}){
  const t=ship.private_state.trial,hull=movementHull(t),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
  if(isShadowOutpost(hull)){
   if(speedOnly||navigationOnly||state.outpostPivotTurn===turn||e.powerOff||e.commandDisabled||e.shipDestroyed||e.freeThrust-(t.movement.engineThrustSpent??0)<5)return [];
   const ids=Object.keys(e.thrusterRatings).filter(id=>e.thrusterRatings[id]>0),choices=[];let attempts=0;
   function* allocate(i,left,a){if(!left){yield a;return;}if(i>=ids.length)return;const id=ids[i],cap=Math.min(left,e.thrusterRatings[id]-(t.movement.thrusterLedger?.[id]?.used??0));for(let n=cap;n>=0;n--)yield* allocate(i+1,left-n,n?{...a,[id]:n}:a);}
   for(const direction of [-1,1]){
-   const allowed=[];for(const thrusters of allocate(0,5,{})){
+   const name='Outpost Pivot 60° '+(direction===-1?'Port':'Starboard');if(selectedName!==null&&name!==selectedName)continue;
+   const ledger=t.movement.thrusterLedger??Object.fromEntries(ids.map(id=>[id,{rating:e.thrusterRatings[id],used:0}]));
+   const proposals=manualStep?representativeThrusterAllocations([ids],5,ledger,t.condition.effects.thrusters??{},{maxMultiplier:1}):allocate(0,5,{});
+   const allowed=[];for(const thrusters of proposals){
     if(attempts++>=previewBudget||allowed.length>=allocationLimit)break;
     const action={type:'outpost-pivot',direction,thrusters};try{const r=applyVorchanStage({ship,privateState:ship.private_state,action,turn});allowed.push({action,cost:r.engineThrustSpent-(t.movement.engineThrustSpent??0),overthrust:[],remaining:0,position:r.nextShip,turnDelayRemaining:0,...(tacticalSearch?{preview:r,motionFacing:r.movement.motionFacing}:{})});}catch(err){if(!(err instanceof RangeError))throw err;}
-    if(firstLegalOnly&&allowed.length)break;
+    if((firstLegalOnly||summaryOnly)&&allowed.length)break;
    }
-   if(allowed.length)choices.push({name:'Outpost Pivot 60° '+(direction===-1?'Port':'Starboard'),choices:allowed});if(firstLegalOnly&&choices.length)break;
+   if(allowed.length)choices.push({name,choices:allowed,...(manualStep?{compact:true,thrusterIds:ids,maxMultiplier:1}:{})});if(firstLegalOnly&&choices.length)break;
   }return choices;
  }
  if(isStarbase(hull))return [];
@@ -39,7 +42,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
  const side=d=>all[(reverse?-d:d)===1?'port':'starboard'];
  const templates=[];let previews=0;
  const add=(name,action,cost,groups)=>{
-  if(firstLegalOnly&&templates.length)return;
+  if(firstLegalOnly&&templates.length||selectedName!==null&&name!==selectedName)return;
   try{cost=combinedHyperspaceManoeuvreCost(t,state,hull,action,cost);}catch(e){diagnostics?.push({name,reason:e.message});return;}
   if(tacticalSearch&&(!['advance','turn','slide','pivot-start','pivot-halt','agile-pivot','agile-roll','roll-halt','extended-start','extended-complete','extended-cancel'].includes(action.type)||previews>=previewBudget))return;
   if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0)-(compactAllocations||firstLegalOnly?(t.movement.engineThrustSpent??0):0)){diagnostics?.push({name,reason:'Manoeuvre cost exceeds total engine thrust'});return;}
@@ -52,7 +55,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
    else if(groups.length===1)yield* distribute(groups[0],cost);
    else for(const n of new Set([Math.ceil(cost/2),Math.floor(cost/2)]))for(const a of distribute(groups[0],n))for(const b of distribute(groups[1],cost-n))yield {...a,...b};
   }
-  const ledger=t.movement.thrusterLedger??{},bioCompact=bio&&(compactAllocations||firstLegalOnly)&&cost>0,compact=!bio&&(firstLegalOnly||compactAllocations)&&!isLightCombatVessel(hull)&&(speedOnly||largeAllocationSpace(groups,cost))&&groups.flat().every(id=>Object.hasOwn(ledger,id));
+  const ledger=t.movement.thrusterLedger??{},bioCompact=bio&&(manualStep||compactAllocations||firstLegalOnly)&&cost>0,compact=!bio&&!isLightCombatVessel(hull)&&groups.length>0&&cost>0&&(manualStep||(firstLegalOnly||compactAllocations)&&(speedOnly||largeAllocationSpace(groups,cost)))&&groups.flat().every(id=>Object.hasOwn(ledger,id));
   const choices=[],reasons=new Set();
   let attempted=0;
   const bioGroups=groups.map(ids=>BIO_DIRECTIONS.find(d=>all[d]===ids)??'any');
@@ -63,7 +66,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
    previews++;
    const c={...action,...(action.type!=='advance'?{thrusters:Object.fromEntries(Object.entries(allocation).filter(([,n])=>n))}:{}) ,...(bio&&Object.keys(proposal.directions).length?{bioDriveDirections:proposal.directions}:{})};
    try{const r=applyVorchanStage({ship,privateState:ship.private_state,action:c,turn,mapBounds:MAP_PRESETS[mapPreset],allowExit:true});const ledger=r.nextPrivateState.trial.movement.thrusterLedger;choices.push({action:c,cost:r.engineThrustSpent-(t.movement.engineThrustSpent||0),overthrust:Object.entries(ledger).filter(([,l])=>l.used>l.rating).map(([id,l])=>({id,excess:l.used-l.rating})),remaining:r.nextPrivateState.trial.movement.state.remaining,position:r.nextShip,turnDelayRemaining:r.movement.turnDelayRemaining,...(navigationOnly||tacticalSearch?{motionFacing:r.movement.motionFacing}: {}),...(tacticalSearch?{preview:r}: {})});}catch(err){if(diagnostics)reasons.add(err.message);}
-   if(firstLegalOnly&&choices.length)break;
+   if((firstLegalOnly||summaryOnly)&&choices.length)break;
   }
   choices.sort((a,b)=>a.overthrust.reduce((n,x)=>n+x.excess,0)-b.overthrust.reduce((n,x)=>n+x.excess,0)||a.cost-b.cost);
   if(choices.length)templates.push({name,choices,...(compact||bioCompact?{compact:true,thrusterIds:[...new Set(groups.flat())],...(bioCompact?{bioGroups}: {})}:{})});else if(diagnostics)diagnostics.push({name,reason:[...reasons].join('; ')||'No eligible thruster distribution'});
@@ -136,3 +139,10 @@ export function requiresFinalMovementDecision(ship,turn){
 
 // Automatic progression requires existence, not a full catalogue of distributions.
 export function hasMovementOptions(ship,turn,mapPreset){return movementOptions(ship,turn,mapPreset,null,{firstLegalOnly:true}).length>0;}
+
+// Human discovery validates one representative per immediately available
+// primitive, not a tree of future routes or a list of thrust permutations.
+// Expand the named action only after the player chooses it.
+export function manualMovementOptions(ship,turn,mapPreset='standard',diagnostics=null,{speedOnly=false,selectedName=null}={}){
+ return movementOptions(ship,turn,mapPreset,diagnostics,{compactAllocations:true,manualStep:true,speedOnly,excludeSpeed:!speedOnly,summaryOnly:selectedName===null,selectedName});
+}
