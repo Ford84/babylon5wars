@@ -1,3 +1,5 @@
+import {fighterFlightData} from '../shared/fighter-catalog.mjs';
+import {fighterShieldState} from '../shared/fighter-shield-configuration.mjs';
 import {graviticShieldPowerPlan} from '../shared/gravitic-shields.mjs';
 import {isCapacitorHull,prepareVorlonAllocation,capacitorCharge} from '../shared/vorlon-power.mjs';
 import {isStarbase,baseSectionPowerDemand} from '../shared/starbase-rules.mjs';
@@ -19,7 +21,18 @@ import {SYSTEMS,systemPowerForHull,effectiveCondition,labelSystem} from '../shar
 import {extraEWCost} from '../shared/preturn.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
 import {Amount,numbers} from './BattleActionInputs.jsx';
-export function Power(props){const cloud=props.t.shadowCloud;return <>{cloud?.exposure?.inside&&<p className="hint">Energy Damping Field · Exposure Turn {cloud.exposure.consecutive} · Forced Offline: {cloud.disabled.map(id=>labelSystem(id,props.t.libraryId)).join(', ')||'None'} · Disabled Power Is Lost</p>}{isCapacitorHull(hullProfile(props.t.libraryId))?<VorlonPowerActions {...props}/>:<ReactorPowerActions {...props}/>}</>;}
+export function Power(props){
+ const {t,ship,turn,detail,send,busy}=props,cloud=t.shadowCloud;
+ const [orders,setOrders]=useState({});
+ const flights=(detail?.fighterFlights??[]).filter(f=>f.owner_id===ship.owner_id&&['deployed','aboard'].includes(f.status)&&f.flightType&&f.fighterShieldOrder?.turn!==turn)
+  .map(f=>({flight:f,state:fighterShieldState(f,fighterFlightData(f.flightType))})).filter(x=>x.state.configured&&!x.state.forced);
+ const selected=Object.fromEntries(flights.filter(x=>Object.hasOwn(orders,turn+':'+x.flight.id)).map(x=>[x.flight.id,orders[turn+':'+x.flight.id]]));
+ const sendPower=command=>send(command.type==='power'&&Object.keys(selected).length?{...command,fighterShieldOrders:selected}:command);
+ const childProps={...props,send:sendPower};
+ return <>{cloud?.exposure?.inside&&<p className="hint">Energy Damping Field · Exposure Turn {cloud.exposure.consecutive} · Forced Offline: {cloud.disabled.map(id=>labelSystem(id,t.libraryId)).join(', ')||'None'} · Disabled Power Is Lost</p>}
+ {!!flights.length&&<fieldset disabled={busy}><legend>Fighter Shields</legend>{flights.map(({flight,state})=><label key={flight.id}><input type="checkbox" checked={selected[flight.id]??state.active} onChange={ev=>setOrders(old=>({...old,[turn+':'+flight.id]:ev.target.checked}))}/>{flight.label??flight.id} · Shields Active</label>)}</fieldset>}
+ {isCapacitorHull(hullProfile(t.libraryId))?<VorlonPowerActions {...childProps}/>:<ReactorPowerActions {...childProps}/>}</>;
+}
 function VorlonPowerActions({t,ship,turn,send,busy}){
  const hull=hullProfile(t.libraryId),condition=effectiveCondition(t,turn);
  const [shutdown,setShutdown]=useState(false),[purchasedThrust,setThrust]=useState(0),[extraEW,setEW]=useState(0),[extraJumpRecharge,setJumpRecharge]=useState(0);
@@ -61,6 +74,7 @@ function ReactorPowerActions({t,ship,turn,send,busy,detail}){
   {Object.entries(specialist.sustained).map(([id,cfg])=><div key={id}><label className="check-row"><input type="checkbox" disabled={off||!!t.jump?.maintaining||inactive.includes(id)||e.destroyedSystems.includes(id)||!!sustained[id]?.active} checked={doubleIds.includes(id)} onChange={ev=>setDoubleArm(old=>ev.target.checked?[...old,id]:old.filter(x=>x!==id))}/>Double Arm {labelSystem(id,t.libraryId)} · +{cfg.power} Power</label><p>Armed {sustained[id]?.armed??0}/{cfg.armingTurns} Turns{sustained[id]?.cooldownTurn===turn?' · Mandatory Offline Turn':''}{sustained[id]?.active?' · Continuing Beam':''}</p></div>)}
   {tractors.map(b=><label key={b.id} data-scs-action={b.id} tabIndex={-1}>Tractor Power Reservation · {labelSystem(b.id,t.libraryId)}<input type="number" min="0" max={available} step="1" disabled={off||!!t.jump?.maintaining} value={tractorReserve[b.id]??0} onChange={e=>setTractorReserve(old=>({...old,[b.id]:Math.max(0,Math.floor(Number(e.target.value)||0))}))}/>{(detail.tractorLinks??[]).filter(l=>l.sourceId===ship.id&&l.beamId===b.id).map(l=><span key={l.targetId}>Maintain Link: {l.requiredPower} Power Required</span>)}</label>)}
   {off?<p className="error">Reactor Shutdown: No Powered Systems Or Purchased Thrust This Turn.{forced?' Deactivate more systems to cover the shortage, or commit shutdown.':''}</p>:<>{bioDrive?<div className="thrust-purchase"><p><strong>Current Bio-Drive Thrust: {e.freeThrust}</strong><br/>Additional Thrust Cannot Be Purchased</p></div>:<div className="thrust-purchase"><Amount label={'Extra Thrust · '+powerPerThrust+' Power Each'} value={thrust} max={maxThrust} onChange={setThrust}/><p><strong>Current Thrust: {e.freeThrust+thrust}</strong><br/>{e.freeThrust} Available + {thrust} Extra</p></div>}{maxEW>0&&<Amount label={'Extra EW · '+(baseSensors+1)+' Power For The First Point'} value={ew} max={maxEW} onChange={setEW}/>}</>}
+
   <ConfederationPowerActions hull={hull} trial={t} turn={turn} off={off} dead={e.destroyedSystems} inactive={inactive} orders={regenOrders} setOrders={setRegenOrders} depart={warpDeparture} setDepart={v=>{setWarpDeparture(v);if(v)setShutdownWarpEngine('');}} shutdownEngine={shutdownWarpEngine} setShutdownEngine={setShutdownWarpEngine}/>
   {regenError&&<p className="error">{regenError}</p>}
   <MissileTransfers hull={hull} trial={t} turn={turn} destroyed={e.destroyedSystems} deactivated={inactive} disabled={off||!!t.jump?.maintaining||e.commandDisabled||busy} orders={missileTransfers} onChange={setMissileTransfers}/>
