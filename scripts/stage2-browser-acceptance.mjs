@@ -54,16 +54,19 @@ try{
   const substitutions=await art.locator('[data-source-font-family]').evaluateAll(nodes=>nodes.map(n=>({source:n.getAttribute('data-source-font-family'),rendered:n.getAttribute('font-family')})));
   for(const f of substitutions){assert.match(f.source,/^[\"']?(Arial|Myriad Pro)[\"']?(?:,|$)/);assert.equal(f.rendered,'City');}
   if(substitutions.length)console.log('Explicit SCS ancillary font substitutions '+id+': '+JSON.stringify([...new Set(substitutions.map(f=>f.source))]));
-  const marks=sheet.locator('g > rect[fill="#df1538"]');
+  const marks=sheet.locator('g > rect[fill="#df1538"], g > polygon[fill="#df1538"]');
   assert.equal(await marks.count(),0);
   await page.locator('#damage-all').click();
   const expected=await page.evaluate(()=>window.expectedRects);
   assert.ok(expected.length>0);
-  const actual=await marks.evaluateAll(nodes=>nodes.map(n=>['x','y','width','height'].map(k=>Number(n.getAttribute(k)))));
+  const actual=await marks.evaluateAll(nodes=>nodes.map(n=>{
+   if(n.tagName.toLowerCase()==='polygon'){const p=Array.from(n.points,n=>[n.x,n.y]),xs=p.map(v=>v[0]),ys=p.map(v=>v[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)];}
+   return ['x','y','width','height'].map(k=>Number(n.getAttribute(k)));
+  }));
   assert.equal(actual.length,expected.length);
   expected.forEach(([x,y,r,b],i)=>{
    assert.ok([x,y,r,b].every(Number.isFinite)&&x>=0&&y>=0&&r<=612&&b<=792&&r>x&&b>y,id+' invalid rectangle '+i);
-   assert.ok(actual[i].every((n,j)=>close(n,[x,y,r-x,b-y][j])),id+' rectangle mismatch '+i);
+   assert.ok(actual[i].every((n,j)=>close(n,[x,y,r-x,b-y][j],0.003)),id+' rectangle mismatch '+i);
   });
   await page.screenshot({path:dir+'/'+id+'-damage.png'});
   await page.locator('#damage-all').click();assert.equal(await marks.count(),0);
