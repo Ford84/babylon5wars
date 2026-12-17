@@ -206,3 +206,23 @@ test('passive opponent also chooses boundary aspects before the server rolls att
  s=command(s,'p1',{type:'fire',fire:{shots:[{shipId:'a',targetId:'b',mountId:'plasma_forward',gun:1,chargeTurns:3,role:'offensive',order:1}]}},sequence([1,10,1,3,3,3,3]));
  assert.equal(s.turn,2);assert.equal(s.phase,'power');assert.ok(s.journal.some(e=>e.type==='passive_action_completed'&&e.action==='defence'));
 });
+
+test('final movement waits for explicit finish, preserves final manoeuvres and rejects premature or stale completion',()=>{
+ let s=fresh();s.ships[0].speed=2;
+ for(const p of ['p1','p2'])s=command(s,p,{type:'power'});
+ s=command(s,'p1',{type:'initiative'},()=>1);s=command(s,'p2',{type:'initiative'},()=>20);
+ for(const p of ['p1','p2'])s=command(s,p,{type:'ew',defensive:8});
+ assert.equal(s.phase,'movement');assert.equal(s.moveOrder[0],'p1');
+ assert.throws(()=>command(s,'p1',{type:'movement-done',shipId:'a'}),/remaining movement/);
+ s=command(s,'p1',{type:'move',action:{type:'advance',hexes:1}});
+ assert.throws(()=>command(s,'p1',{type:'movement-done',shipId:'a'}),/remaining movement/);
+ s=command(s,'p1',{type:'move',action:{type:'advance',hexes:1}});
+ s=JSON.parse(JSON.stringify(s));
+ assert.ok(!s.locks.p1);assert.equal(s.ships[0].private_state.trial.movement.state.remaining,0);
+ const {q,r}=s.ships[0];
+ s=command(s,'p1',{type:'move',action:{type:'turn',direction:1,thrusters:{aft_port_thrust:1}}});
+ assert.equal(s.ships[0].facing,1);assert.deepEqual([s.ships[0].q,s.ships[0].r],[q,r]);assert.ok(!s.locks.p1);
+ s=command(s,'p1',{type:'movement-done',shipId:'a'});assert.equal(s.locks.p1,true);
+ assert.throws(()=>command(s,'p1',{type:'movement-done',shipId:'a'}));
+ s=command(s,'p2',{type:'movement-done',shipId:'b'});assert.equal(s.phase,'fire_commit');
+});

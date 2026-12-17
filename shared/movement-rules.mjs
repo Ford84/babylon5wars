@@ -56,3 +56,11 @@ export function accelerationOrder({speed,change,accelCost,decelCost=accelCost,fr
  if(thrustCost>freeThrust+purchasedThrust)throw new RangeError('Insufficient thrust');
  return {previousSpeed:speed,newSpeed:speed+change,hexesToMove:Math.abs(speed+change),reverse:speed+change<0,thrustCost,powerCost:purchasedThrust*engineEfficiency,thrustRemaining:freeThrust+purchasedThrust-thrustCost,requiresThrusterAllocation:thrustCost>0};
 }
+
+// A ship must exhaust compulsory travel before finishing, except where the
+// existing tractor hold rule permits it. Orientation manoeuvres are optional.
+export function movementCompletionStatus(state,{held=false}={}){
+ const remaining=state?.remaining;
+ const travelComplete=remaining===0;
+ return {travelComplete,canFinish:held||travelComplete,remaining,held:!!held};
+}

@@ -118,10 +118,11 @@ if(has('tests/centauri-fleet-review.test.mjs')){
 for(const path of related)assert.ok(existsSync(path),'Missing planned test: '+path);
 const npm=args=>{const r=spawnSync('npm',args,{stdio:'inherit'});if(r.error)throw r.error;assert.equal(r.status,0,'npm '+args.join(' ')+' failed');};
 // Geometry and React rendering checks use locked dependencies, without launching a browser.
-if(related.has('tests/power-actions-render.test.mjs')||related.has('tests/showcase-model-geometry.test.mjs')||related.has('tests/model-loader.test.mjs')||related.has('tests/jump-point-visuals.test.mjs')||related.has('tests/terrain-model-layer.test.mjs')||domainPlan.unmappedUI.length||specialists.tests.length)npm(['ci','--no-audit','--no-fund']);
+const movementUI=paths.includes('src/MovementActions.jsx');
+if(movementUI||related.has('tests/jump-power.test.mjs')||related.has('tests/power-actions-render.test.mjs')||related.has('tests/showcase-model-geometry.test.mjs')||related.has('tests/model-loader.test.mjs')||related.has('tests/jump-point-visuals.test.mjs')||related.has('tests/terrain-model-layer.test.mjs')||domainPlan.unmappedUI.length||specialists.tests.length)npm(['ci','--no-audit','--no-fund']);
 if(related.size)run(['--test',...related]);
-if(domainPlan.unmappedUI.length){
- console.log('Unmapped UI modules require a frontend compile: '+domainPlan.unmappedUI.join(', '));
+if(movementUI||domainPlan.unmappedUI.length){
+ console.log('Changed UI modules require a frontend compile: '+[...(movementUI?['src/MovementActions.jsx']:[]),...domainPlan.unmappedUI].join(', '));
  npm(['run','build']);
 }
 console.log('Fast validation complete: '+route+'; '+related.size+' relevant test files; no full acceptance.');
