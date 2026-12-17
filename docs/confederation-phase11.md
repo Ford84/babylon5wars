@@ -32,7 +32,7 @@ Source SHA-256 values
 | Area | Remaining work |
 | --- | --- |
 | Registration and propulsion | Complete verified hull adapters, power-loss and ionically disabled engine recovery; validate all timing and source-specific cases. |
-| Shielding and fighters | Verify First One, ramming and energy-drain interactions; integrate fighter shield state, mixed flights and restoration. |
+| Shielding and fighters | Verify First One, ramming and energy-drain interactions; complete mixed flights and restoration. |
 | Weapons | Complete sustained/piercing fire, remaining phaser profiles, adaptation awards, interceptor modes and energy webs. Linked tri-phasic pulses have a runtime test; other linked modes remain open. |
 | Special damage | Integrate ionic and EM shutdown, repair and power loss, immediate rocket criticals, and remaining critical categories. |
 | Ballistics | Integrate finite stocks, reload, RF capacity, variable damage and flak spillover using the existing ballistic and carrier paths. |
@@ -49,6 +49,12 @@ Unresolved specifications remain in the Phase 9 register and Phase 10 baseline. 
 - `node --test tests/confederation-runtime.test.mjs tests/advanced-fire-resolution.test.mjs tests/*elint*.test.mjs tests/*aegis*.test.mjs` passed 27 tests.
 - The synthetic battle tests cover a linked tri-phasic shot and ELINT allocation against advanced sensors, including loss of pod capacity and disruption immunity after pod destruction.
 - Phase 11A–11F remains incomplete. The remaining rows above are required before this draft can be marked ready.
+
+### Fighter shielding
+
+Phase 9 §8 and the Phase 10 reconciled fighter records distinguish active defence from normal defence and printed armour from shield-off armour. The shared fighter path now supports explicitly verified, uniform flight orders. Voluntary shutdown grants the printed thrust bonus. Forced loss removes protection without granting that bonus. Both reactor and capacitor power controls expose the order for eligible owned flights. No catalogue entries or ships have been activated.
+
+The runtime test `tests/confederation-fighter-shields.test.mjs` uses a synthetic flight through the battle dispatcher and checks ownership, per-turn orders, armour, defence, thrust and special-system loss. Mixed flights and restoration remain unimplemented.
 
 ### Verification results
 
