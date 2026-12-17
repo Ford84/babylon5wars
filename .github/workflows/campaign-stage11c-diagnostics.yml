@@ -48,3 +48,5 @@ jobs:
 # Re-run the reconciliation and browser diagnostics after the campaign fixes.
 
 # Verify the reconciled campaign branch.
+
+# Run after correcting the merged initialisation syntax.
