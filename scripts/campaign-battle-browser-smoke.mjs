@@ -91,7 +91,7 @@ try{
  await a.screenshot({path:'browser-screens/campaign-linked-encounter.png'});
  await button(a,'Open Tactical Battle').click();await button(b,'Open Tactical Battle').click();
  await button(a,'Return To Campaign').waitFor();await button(b,'Return To Campaign').waitFor();
- await a.getByLabel('Battlefield View').selectOption('2d');await b.getByLabel('Battlefield View').selectOption('2d');
+ await a.getByLabel('View',{exact:true}).selectOption('2d');await b.getByLabel('View',{exact:true}).selectOption('2d');
  // At least one real tactical command is submitted by each browser's UI.
  for(const p of pages){
   const current=await api(p,'/games/'+gameId);await p.waitForResponse(async r=>{if(r.request().method()!=='GET'||new URL(r.url()).pathname!=='/api/games/'+gameId||r.status()!==200)return false;try{const data=await r.json();return (data.unchanged?data.revision:data.game?.revision)===current.game.revision;}catch{return false;}});
