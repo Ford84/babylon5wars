@@ -26,7 +26,7 @@ import {applyTerrainShipDamage,applyTerrainSmallCraftDamage} from './terrain-haz
 import {resolveDustPass} from './terrain-hazards.mjs';
 import {startMeteorExposure,meteorTerrainEntries} from './terrain-meteor-strikes.mjs';
 import {noteDarkMatterMovement} from './dark-matter-battle.mjs';
-import {movementHeading} from './movement-rules.mjs';
+import {movementHeading,movementCompletionStatus} from './movement-rules.mjs';
 import {hasBattleChameleon,refreshBattleChameleons,revealForObservedManoeuvre} from './battle-chameleon.mjs';
 const fail=m=>{throw new RangeError(m)};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
@@ -143,7 +143,8 @@ export function handleMovement(s,playerId,command,die,{ship,t,e,lock},context){
  }else if(command.type==='movement-done'&&s.phase==='movement'){
   const mover=s.operations?currentMover(s):ship;
   if(!mover||mover.owner_id!==playerId||command.shipId&&command.shipId!==mover.id)fail('Wait for your movement step');
-  if(!tractorTargetLink(s,mover.id)&&(['shuttle','fighter-flight'].includes(mover.kind)?mover.movement.remaining:trial(mover).movement.state.remaining)!==0)fail('Complete the unit’s remaining movement');
+  const completion=movementCompletionStatus(['shuttle','fighter-flight'].includes(mover.kind)?mover.movement:trial(mover).movement.state,{held:!!tractorTargetLink(s,mover.id)});
+  if(!completion.canFinish)fail('Complete the unit’s remaining movement');
   if(s.operations){recordDewMovementEnd(s,mover);s.unitLocks[mover.id]=true;}else{lock();if(members(s).every(p=>s.locks[p])){resolveDustAfterMovement(s,die);if((s.hyperspaceWhirlpoolState||s.hyperspaceWaveformState)&&checkVictory(s,die))return true;finishSustainedMovement(s);next(s,'fire_commit');}}
  }else return false;
  return true;
