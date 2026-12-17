@@ -40,11 +40,22 @@ try{
  await fillsScreen('.map3d-viewport');
  // Empty HUD space is still the same interactive map, not an opaque overlay.
  assert.ok(await page.evaluate(()=>!!document.elementFromPoint(innerWidth*.25,innerHeight*.5)?.closest('.map3d-viewport')));
- await toolbar.getByRole('button',{name:'Camera',exact:true}).click();
- await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
+ const nav=toolbar.getByRole('group',{name:'Map Navigation',exact:true});
+ await nav.getByRole('button',{name:'+ Zoom In',exact:true}).click();
  await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.cameraZoom)>1);
+ await page.keyboard.press('Home');
+ await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.cameraZoom)===1);
+ await page.keyboard.press('Equal');
+ await page.waitForFunction(()=>Number(document.querySelector('.map3d-viewport')?.dataset.cameraZoom)>1);
+ const yaw=await map.getAttribute('data-camera-yaw');
+ await page.keyboard.press('q');
+ await page.waitForFunction(y=>document.querySelector('.map3d-viewport')?.dataset.cameraYaw!==y,yaw);
+ assert.equal(await toolbar.getByRole('button',{name:'Camera',exact:true}).count(),0,'no separate Camera panel');
+ await toolbar.getByRole('group',{name:'Find Ships',exact:true}).waitFor();
+ await toolbar.getByText('Map Help & Legend',{exact:true}).waitFor();
+ assert.equal(await nav.count(),1);
  await toolbar.getByRole('button',{name:'Journal',exact:true}).click();
- await root.locator('.battle-journal-panel').waitFor();await fillsScreen('.map3d-viewport');
+ await root.locator('.battle-journal-panel').waitFor();await fillsScreen('.map3d-viewport');assert.ok(await nav.isVisible());
  await toolbar.getByRole('button',{name:'Ships',exact:true}).click();await root.locator('.battle-ship-summaries').waitFor();
  await toolbar.getByRole('button',{name:'Turn Details',exact:true}).click();await root.locator('.battle-timeline-region').waitFor();
  await toolbar.getByRole('button',{name:'Unmute Audio',exact:true}).click();
@@ -59,6 +70,17 @@ try{
  await page.screenshot({path:'browser-screens/immersive-3d-portrait.png'});
  await toolbar.getByLabel('View',{exact:true}).selectOption('2d');
  await fillsScreen('.mapviewport');await fillsScreen('.mapviewport svg');
+ assert.ok(await nav.isVisible());
+ const svg=page.locator('.mapviewport svg');
+ const initialView=await svg.getAttribute('viewBox');
+ await nav.getByRole('button',{name:'Pan Right',exact:true}).click();
+ await page.waitForFunction(v=>document.querySelector('.mapviewport svg')?.getAttribute('viewBox')!==v,initialView);
+ const pannedView=await svg.getAttribute('viewBox');
+ await page.keyboard.press('ArrowUp');
+ await page.waitForFunction(v=>document.querySelector('.mapviewport svg')?.getAttribute('viewBox')!==v,pannedView);
+ const keyboardView=await svg.getAttribute('viewBox');
+ await toolbar.getByLabel('View',{exact:true}).focus();await page.keyboard.press('Equal');
+ assert.equal(await svg.getAttribute('viewBox'),keyboardView,'focused select does not trigger camera shortcuts');
  await page.screenshot({path:'browser-screens/immersive-2d-portrait.png'});
  await page.setViewportSize({width:1120,height:800});
  await fillsScreen('.mapviewport');
@@ -70,6 +92,10 @@ try{
  await root.waitFor({state:'hidden'});
  assert.ok(await page.getByRole('button',{name:'Fullscreen Battle',exact:true}).isVisible());
  assert.ok(await page.locator('.battle-ship-summaries').isVisible());
+ const normalView=await page.locator('.mapviewport svg').getAttribute('viewBox');
+ await page.locator('.mapviewport svg').evaluate(el=>{el.setAttribute('tabindex','0');el.focus();});
+ await page.keyboard.press('Equal');
+ assert.equal(await page.locator('.mapviewport svg').getAttribute('viewBox'),normalView,'shortcuts disabled outside fullscreen');
  assert.deepEqual(errors,[]);
  console.log('PASS immersive map bounds, camera, HUD switching, mute, portrait, 2D, live order and normal-layout restoration');
 }finally{await browser.close();}
