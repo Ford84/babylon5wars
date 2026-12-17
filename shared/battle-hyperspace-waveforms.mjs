@@ -63,4 +63,3 @@ export function moveBattleWaveforms(s,die){
  }
  state.lastMovedTurn=s.turn;
 }
-
