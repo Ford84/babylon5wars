@@ -12,7 +12,7 @@ const newId=()=>crypto.randomUUID();
 const byId=(xs,id)=>xs.find(x=>x.id===id);
 const nameFor=(catalog,id)=>byId(catalog,id)?.name??byId(FIGHTER_CATALOG,id)?.name??id;
 function Select({label,value,onChange,items,disabled=false,empty='Choose…'}){
- return <label>{label}<select value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}><option value="">{empty}</option>{items.map(x=><option key={x.id} value={x.id}>{x.label??x.name??x.id}</option>)}</select></label>;
+ return <label>{label}<select aria-label={label} value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}><option value="">{empty}</option>{items.map(x=><option key={x.id} value={x.id}>{x.label??x.name??x.id}</option>)}</select></label>;
 }
 export function PurchaseEditor({catalog,side,year,onAdd,disabled=false,deployments=[]}){
  const [faction,setFaction]=useState(side.faction??''),[hull,setHull]=useState(''),[deployment,setDeployment]=useState('0'),[options,setOptions]=useState('{}'),[error,setError]=useState('');

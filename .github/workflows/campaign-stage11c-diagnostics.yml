@@ -16,9 +16,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Inspect main reconciliation without changing branches
+        run: |
+          git fetch --no-tags https://github.com/Ford84/babylon5wars.git main
+          git config user.name 'Campaign diagnostics'
+          git config user.email 'campaign-diagnostics@users.noreply.github.com'
+          git merge --no-commit --no-ff FETCH_HEAD || true
+          echo 'Unresolved merge paths:'
+          git diff --name-only --diff-filter=U
+          git merge --abort || true
       - run: git rev-parse HEAD
       - run: npm ci --no-audit --no-fund
       - name: Interactive Worker and SQLite playthrough
