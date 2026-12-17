@@ -31,6 +31,8 @@ jobs:
           git merge-base --is-ancestor FETCH_HEAD HEAD
       - run: git rev-parse HEAD
       - run: npm ci --no-audit --no-fund
+      - name: Campaign and reconciliation regression tests
+        run: node --test --test-concurrency=2 tests/campaign-*.test.mjs tests/automated-battle.test.mjs tests/ci-plan.test.mjs tests/ci-specialists.test.mjs tests/ci-test-dependencies.test.mjs
       - name: Interactive Worker and SQLite playthrough
         id: playthrough
         run: node --test tests/campaign-stage11-playthrough.test.mjs
