@@ -1,0 +1,18 @@
+/* The existing HUD top bar owns the camera controls in fullscreen. */
+.battle-fullscreen .battle-hud-map-navigation,.battle-fullscreen .battle-hud-map-tools,.battle-fullscreen .battle-hud-map-tools .map-navigation{display:contents}
+.battle-fullscreen .battle-hud-map-tools .map3d-controls{display:flex;flex-wrap:wrap;gap:3px;margin:0;min-width:0;max-width:100%}
+.battle-fullscreen .battle-hud-map-tools .map3d-controls button{margin:0;padding:5px 7px;min-height:32px;white-space:nowrap}
+.battle-fullscreen .battle-hud-map-tools .map3d-controls[aria-label="Find Ships"]{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior:contain}
+.battle-fullscreen .battle-hud-map-tools .map3d-controls[aria-label="Find Ships"] button{flex:none}
+.battle-fullscreen .battle-hud-map-help{font-size:12px;max-width:100%}
+.battle-fullscreen .battle-hud-map-help summary{cursor:pointer}
+.battle-fullscreen .battle-hud-map-help[open]{flex-basis:100%}
+.automated-game.battle-fullscreen{--hud-top:156px}
+@media(max-width:700px) and (orientation:portrait){
+ .automated-game.battle-fullscreen{--hud-top:220px}
+ .battle-fullscreen .battle-hud-map-tools .map3d-controls button{min-height:36px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .automated-game.battle-fullscreen{--hud-top:120px}
+ .battle-fullscreen .battle-hud-map-tools .map3d-controls button{min-height:30px}
+}
