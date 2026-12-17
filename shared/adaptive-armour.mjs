@@ -1,7 +1,7 @@
 // B5W 2E Adaptive Armor; Kitchen Sink 5.10. Pure, serializable per-ship state.
-import {WEAPON_TYPES,weaponType,weaponTypeForRecord} from './weapon-types.mjs';
+import {WEAPON_TYPES,weaponType,weaponTypeForRecord,weaponClasses} from './weapon-types.mjs';
 export const CATEGORIES=Object.freeze(Object.keys(WEAPON_TYPES));
-export const adaptiveCategoryForWeapon=record=>weaponTypeForRecord(record).id;
+export const adaptiveCategoryForWeapon=record=>{const type=weaponTypeForRecord(record);return type.classes??type.id;};
 const check=(v,m)=>{if(!v)throw new RangeError(m)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const category=c=>weaponType(c).id;
@@ -16,10 +16,10 @@ export function createAdaptiveArmour({pool=3,maximumPerCategory=1,categoryLimits
 // One event per individual weapon attack against this ship, AFTER non-armour defences.
 // A stable event ID must be shared by all sub-volleys/pulses of the same attack.
 export function recordAdaptiveExposure(state,{attackId,weaponCategory,hit,damageBeforeArmour,turn}){
- weaponCategory=category(weaponCategory);check(typeof attackId==='string'&&attackId.length>0&&int(turn)&&turn>0&&typeof hit==='boolean'&&int(damageBeforeArmour),'Invalid exposure event');
+ const classes=weaponClasses(weaponCategory);weaponCategory=classes.length===1?classes[0]:classes;check(typeof attackId==='string'&&attackId.length>0&&int(turn)&&turn>0&&typeof hit==='boolean'&&int(damageBeforeArmour),'Invalid exposure event');
  if(!hit||damageBeforeArmour===0)return state;
  const key=JSON.stringify([turn,attackId]);
- if(Object.hasOwn(state.seen,key)){check(state.seen[key]===weaponCategory,'Conflicting attack category');return state;}
+ if(Object.hasOwn(state.seen,key)){check(JSON.stringify(state.seen[key])===JSON.stringify(weaponCategory),'Conflicting attack category');return state;}
  return {...state,seen:{...state.seen,[key]:weaponCategory}};
 }
 // At EW, release only hits from earlier turns. Exposure is category-specific;
@@ -27,7 +27,7 @@ export function recordAdaptiveExposure(state,{attackId,weaponCategory,hit,damage
 export function adaptiveOptions(state,turn){
  check(int(turn)&&turn>0,'Invalid EW turn');
  const exposure={...state.exposure};
- for(const [key,c] of Object.entries(state.seen)){if(JSON.parse(key)[0]<turn)exposure[c]=Math.min(state.categoryLimits?.[c]??state.maximumPerCategory,state.pool,(exposure[c]??0)+1)}
+ for(const [key,classes] of Object.entries(state.seen)){if(JSON.parse(key)[0]<turn)for(const c of weaponClasses(classes))exposure[c]=Math.min(state.categoryLimits?.[c]??state.maximumPerCategory,state.pool,(exposure[c]??0)+1)}
  const remaining=state.pool-total(state.allocated);
  const preRemaining=(state.preAvailable??0)-(state.preUsed??0);
  const learned=Object.fromEntries(CATEGORIES.map(c=>[c,Math.max(0,(exposure[c]??0)-(state.learnedAllocated?.[c]??state.allocated[c]??0))]));
@@ -43,7 +43,7 @@ export function allocateAdaptiveArmour(state,{turn,phase,additions}){
  check(preUsed<=(state.preAvailable??0),'Starting allowance exceeded');
  return {...state,allocated,learnedAllocated,preUsed,lastEWTurn:turn};
 }
-export function adaptiveProtection(state,weaponCategory){return state?.allocated?.[category(weaponCategory)]??0;}
+export function adaptiveProtection(state,weaponCategory){return Math.min(...weaponClasses(weaponCategory).map(c=>state?.allocated?.[c]??0));}
 // Caller supplies effective permanent armour after class modifiers/erosion and
 // determines the correct armour boundary (standard, raking, pulse, sustained).
 export function absorbAdaptiveArmour(state,{weaponCategory,damage,effectivePermanentArmour,applyAdaptive=true}){

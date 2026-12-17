@@ -113,10 +113,10 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if(shot.mode==='Sustained')rolledDamage=sustainedDamage({weapon,trial:shooter.private_state.trial,mountId:shot.mountId,targetId:target.id,damage:rolledDamage,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive});
   if(a&&shot.mode!=='Pulse'&&shot.mode!=='Sustained'){
    const h=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId);
-   const weaponCategory=weaponTypeForRecord(weapon,shot.mode).id;
+   const type=weaponTypeForRecord(weapon,shot.mode),weaponCategory=type.classes??type.id;
    Object.assign(rolledDamage,defensiveDamage({damage:rolledDamage.damage,shield:shot.breakdown?.shield,adaptiveArmour:a.adaptiveArmour,weaponCategory}));
   }
-  if(a?.adaptiveArmour&&rolledDamage.damage>0)exposures.push({targetId:target.id,attackId:shot.id,weaponCategory:weaponTypeForRecord(weapon).id,damageBeforeArmour:rolledDamage.damage,...(rolledDamage.exposureTurn?{continuationId:JSON.stringify([shot.id,rolledDamage.exposureTurn])}:{})});
+  if(a?.adaptiveArmour&&rolledDamage.damage>0)exposures.push({targetId:target.id,attackId:shot.id,weaponCategory:weaponTypeForRecord(weapon,shot.mode).classes??weaponTypeForRecord(weapon,shot.mode).id,damageBeforeArmour:rolledDamage.damage,...(rolledDamage.exposureTurn?{continuationId:JSON.stringify([shot.id,rolledDamage.exposureTurn])}:{})});
   if(weapon.id==='mass-driver'){
    const result=resolveMassDriverHit({shooter,target,state:states[target.id],dice:rolled.damageDice,resolvedDamage:rolledDamage.damage,turn,ledger,direction:incoming,sectionChoice:choice.sideChoice??undefined,diffuserJournal:rolled.diffuserJournal??[]});
    if(result.requiresChoice){pending.push({attackId:shot.id,type:result.choiceType==='baseSection'?'hitChart':result.choiceType,choices:result.choices??[]});break;}
