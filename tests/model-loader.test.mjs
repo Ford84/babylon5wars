@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import {gunzipSync,gzipSync} from 'node:zlib';
+import {gzipSync} from 'node:zlib';
 import {decodeCompressedGlb} from '../src/model-loaders.js';
-const model=await readFile(new URL('../public/models/ships/centauri-kendari-ventrus.glb.gz',import.meta.url));
-const decoded=gunzipSync(model);
+// Minimal valid GLB generated in memory: test decoding, not a specific ship.
+const json=Buffer.from('{"asset":{"version":"2.0"}}'.padEnd(28,' '));
+const decoded=Buffer.alloc(20+json.length);decoded.write('glTF');decoded.writeUInt32LE(2,4);decoded.writeUInt32LE(decoded.length,8);decoded.writeUInt32LE(json.length,12);decoded.writeUInt32LE(0x4e4f534a,16);json.copy(decoded,20);
+const model=gzipSync(decoded);
 test('model loader decodes opaque compressed GLB assets exactly once',async()=>{
  const bytes=await decodeCompressedGlb(new Response(model));
  assert.deepEqual(Buffer.from(bytes),decoded);

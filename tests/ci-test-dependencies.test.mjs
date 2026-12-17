@@ -4,22 +4,21 @@ import {existsSync} from 'node:fs';
 import {DOMAIN_DEPENDENCIES,domainTestPlan,directImportPaths} from '../scripts/ci-test-dependencies.mjs';
 import {planPaths} from '../scripts/ci-plan.mjs';
 const files=(...names)=>names.map(n=>'tests/'+n+'.test.mjs').sort();
-const shadowConsolidationTests=['model-registry','model-replacement','shadow-model-integration-stage5','shadow-patrol-source-acceptance','shadow-stage13-corrections','showcase-model-geometry','visual-size-catalogue'];
+const modelRegistrationTests=['model-registry','model-replacement'];
 test('every explicitly mapped dependency names an existing test',()=>{
  for(const domain of DOMAIN_DEPENDENCIES)for(const path of files(...domain.tests))
   assert.ok(existsSync(new URL('../'+path,import.meta.url)),domain.domain+': '+path);
 });
 test('model, camera and artwork changes do not activate unrelated gameplay or dismissal',()=>{
- const asset=planPaths(['shared/ship-assets.mjs']);assert.deepEqual(asset.domainPlan.tests,files('ship-assets',...shadowConsolidationTests));assert.deepEqual(asset.desktopScopes,[]);
- const geometry=planPaths(['src/showcase-model-geometry.js']);assert.deepEqual(geometry.domainPlan.tests,files('ship-assets',...shadowConsolidationTests));assert.deepEqual(geometry.desktopScopes,[]);
+ const asset=planPaths(['shared/ship-assets.mjs']);assert.deepEqual(asset.domainPlan.tests,files('ship-assets',...modelRegistrationTests));assert.deepEqual(asset.desktopScopes,[]);
+ const geometry=planPaths(['src/showcase-model-geometry.js']);assert.deepEqual(geometry.domainPlan.tests,files('ship-assets','showcase-model-geometry'));assert.deepEqual(geometry.desktopScopes,[]);
  assert.deepEqual(planPaths(['src/showcase-camera.js']).desktopScopes,['showcase']);
  assert.deepEqual(planPaths(['src/showcase-camera.js']).domainPlan.tests,[]);
  assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,['dismissal','showcase']);
  assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,['dismissal']);
- // Unrelated binary replacements remain narrow; registry edits must also
- // validate shared Shadow geometry, registrations, and explicit sizes.
+ // Registry edits validate model associations and sizes, not historical battle tests.
  assert.deepEqual(planPaths(['public/models/ships/example.glb.gz']).domainPlan.tests,[]);
- assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,files(...shadowConsolidationTests));
+ assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,files(...modelRegistrationTests,'showcase-model-geometry','visual-size-catalogue'));
  assert.deepEqual(planPaths(['shared/weapon-effects.mjs']).domainPlan.tests,files('weapon-effects','terrain-meteor-strikes','terrain-hazards','guided-combat','battle-dice'));
 });
 test('Shadow hull imports and size catalogue changes require only the focused sizing regressions',()=>{
@@ -29,17 +28,16 @@ test('Shadow hull imports and size catalogue changes require only the focused si
  }
  assert.deepEqual(domainTestPlan(['shared/ships/earth/example.mjs']).tests,[]);
 });
-test('Shadow consolidation changes select the complete focused model checks',()=>{
- for(const path of ['shared/model-imports.json','scripts/model-import-review.mjs','public/models/ships/shadow-patrol-cruiser.glb.gz','public/models/ships/shadow-battle-cruiser.glb.gz','public/models/ships/shadow-double-cruiser.glb.gz']){
-  assert.deepEqual(domainTestPlan([path]).tests,files(...shadowConsolidationTests),path);
- }
+test('model registration and Shadow asset retirement do not schedule historical combat suites',()=>{
+ assert.deepEqual(domainTestPlan(['scripts/model-import-review.mjs']).tests,files(...modelRegistrationTests));
+ for(const name of ['patrol','battle','double'])assert.deepEqual(domainTestPlan(['public/models/ships/shadow-'+name+'-cruiser.glb.gz']).tests,files('shadow-model-integration-stage5','model-registry'));
  const map=domainTestPlan(['src/Map3D.jsx']).tests;
- for(const name of files(...shadowConsolidationTests))assert.ok(map.includes(name),name);
+ for(const n of files('shadow-patrol-source-acceptance','shadow-stage13-corrections','model-replacement','model-registry'))assert.ok(!map.includes(n),n);
 });
 test('rules changes select targeted dependency tests even when test filenames differ',()=>{
  const p=path=>domainTestPlan([path]);
  const minefieldTests=['battle-minefield','specialist-warfare','centauri-phase9h-source','automated-battle','fighter-ew','fighter-support','operations-module-architecture','advanced-movement-integration'];
- assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents','first-one-environment-completion','hyperspace-scenario-setup','map-environment','planet-killer-stage5','terrain-editor','terrain-hazards','terrain-models','terrain-stage3','terrain-meteor-strikes','battle-dice','weapon-effects',...minefieldTests,'dew-mine-research','mine-attack-lifecycle','battle-tractors','captured-pilot-battle','carrier-registration','combat-flyer-integration','hangar-bays','shared-weapon-coordination','tractor-beams'));
+ assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents','movement-legal-options-audit','shadow-destroyer-movement','first-one-environment-completion','hyperspace-scenario-setup','map-environment','planet-killer-stage5','terrain-editor','terrain-hazards','terrain-models','terrain-stage3','terrain-meteor-strikes','battle-dice','weapon-effects',...minefieldTests,'dew-mine-research','mine-attack-lifecycle','battle-tractors','captured-pilot-battle','carrier-registration','combat-flyer-integration','hangar-bays','shared-weapon-coordination','tractor-beams','jump-power','vorchan-operations'));
  assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('weapon-targeting','fire-orders','guided-combat','shadow-primordial-battle-cruiser-stage6','plasma-charge-cycle','weapon-resolution'));
  for(const path of ['shared/weapon-rate-of-fire.mjs','src/WeaponChargeStatus.jsx','src/weapon-charge-display.mjs']){
   assert.deepEqual(p(path).tests,files('plasma-charge-cycle','weapon-resolution','weapon-targeting'),path);
@@ -53,12 +51,13 @@ test('rules changes select targeted dependency tests even when test filenames di
  assert.ok(p('shared/shadow-equipment.mjs').tests.includes('tests/specialist-combat-integration.test.mjs'));
  assert.deepEqual(p('shared/battle-command-ew.mjs').tests,files('elint','close-combat-ew','weapon-targeting','guided-combat',...minefieldTests));
  assert.deepEqual(p('shared/fighter-orders.mjs').tests,files('fighter-combat','fighter-catalog','fire-orders','battle-dice'));
- assert.deepEqual(p('shared/battle-command-power.mjs').tests,files('guided-combat','battle-phase-registry','vorlon-power-stage2'));
+ assert.deepEqual(p('shared/battle-command-power.mjs').tests,files('guided-combat','battle-phase-registry','vorlon-power-stage2','jump-closure','jump-power','vorchan-operations','shadow-stage6-weapons','shadow-capital-family-stage3','advanced-jump-recharge','forced-jump-entry','automated-battle','power-actions-render'));
+ assert.ok(p('src/PowerActions.jsx').tests.includes('tests/power-actions-render.test.mjs'));
  assert.deepEqual(p('worker/battle-persistence.mjs').tests,files('battle-persistence','automated-api','worker-smoke'));
 });
 test('physical terrain and scenario entry points select consolidated terrain and FO interoperability tests',()=>{
  const required=files('terrain-editor','terrain-models','terrain-stage3','first-one-environment-completion','hyperspace-scenario-setup','planet-killer-stage5');
- for(const path of ['shared/terrain-physical.mjs','shared/terrain-surface.mjs','shared/terrain-hazard-damage.mjs','shared/planet-cracker-battle.mjs','shared/battle-command-movement.mjs','shared/hyperspace-scenario-setup.mjs','worker/lobby-routes.mjs','src/TerrainHazardSetup.jsx','src/terrain-model-layer.js','src/Map3D.jsx']){
+ for(const path of ['shared/terrain-physical.mjs','shared/terrain-surface.mjs','shared/terrain-hazard-damage.mjs','shared/planet-cracker-battle.mjs','shared/battle-command-movement.mjs','shared/hyperspace-scenario-setup.mjs','worker/lobby-routes.mjs','src/TerrainHazardSetup.jsx']){
   const plan=domainTestPlan([path]);for(const name of required)assert.ok(plan.tests.includes(name),path+' must select '+name);
  }
 });
@@ -66,8 +65,9 @@ test('model loading and terrain scene rendering select the loader and resource o
  const required=files('model-loader','model-lease-cache');
  for(const path of ['src/model-loaders.js','src/model-lease-cache.mjs'])assert.deepEqual(domainTestPlan([path]).tests,required);
  const terrain=domainTestPlan(['src/terrain-model-layer.js']).tests;
- for(const name of [...required,...files('terrain-models','terrain-editor')])assert.ok(terrain.includes(name),name);
+ for(const name of [...required,...files('terrain-models','terrain-model-layer')])assert.ok(terrain.includes(name),name);
  for(const path of ['shared/terrain-hazards.mjs','shared/battle-command-movement.mjs'])assert.ok(!domainTestPlan([path]).tests.includes('tests/model-loader.test.mjs'));
+ for(const n of files('terrain-hazards','movement-rules','planet-killer-stage5','guided-combat'))assert.ok(!terrain.includes(n),n);
 });
 test('mixed changes union all relevant dependencies and keep source-only imports narrow',()=>{
  const paths=['shared/weapon-readiness.mjs','shared/terrain-hazards.mjs','src/showcase-camera.js'];
@@ -111,3 +111,14 @@ test('Mass Driver conversion and strategic campaign modules select their dedicat
  assert.ok(domainTestPlan(['shared/planetary-bombardment.mjs']).tests.includes('tests/planetary-bombardment.test.mjs'));
  assert.ok(domainTestPlan(['src/WeaponActions.jsx']).tests.includes('tests/mass-driver-integration.test.mjs'));
 });
+
+// Stage 8: require the actual jump rules and integration tests while retaining
+// the established specialist dependencies and central tactical browser route.
+test('jump placement, forced transit and reinforcements select their integrated regressions',()=>{
+ for(const [path,names] of [['shared/jump-operations.mjs',['jump-power','jump-closure','jump-direction','jump-reinforcements','vorchan-operations','forced-jump-entry']],['shared/forced-jump-entry.mjs',['forced-jump-entry','gravity-net-phase','terrain-hazards','hyperspace-rapids-battle','hyperspace-whirlpool-battle']],['shared/jump-reinforcements.mjs',['jump-reinforcements','vortex-scatter','automated-api','dimensional-battle-controller']]]){
+  const actual=domainTestPlan([path]).tests;for(const name of files(...names))assert.ok(actual.includes(name),path+' must select '+name);
+ }
+ assert.ok(planPaths(['scripts/jump-point-browser.mjs']).groups.includes('tactical'));
+});
+
+test('unit-test changes select only the edited unit tests, without implicit domain expansion',()=>{const paths=['tests/centurion-preparation.test.mjs','tests/shadow-patrol-source-acceptance.test.mjs','tests/planet-killer-stage5.test.mjs'];assert.deepEqual(domainTestPlan(paths).tests,[...paths].sort());});

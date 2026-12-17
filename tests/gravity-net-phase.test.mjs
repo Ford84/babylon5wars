@@ -35,3 +35,21 @@ test('miss consumes charge without displacement or subsequent dice',()=>{
  miss.start(s);let count=0;assert.equal(miss.commit(s,'p1',{type:'gravity-net-orders',orders:[{sourceId:'a',mountId:'net',targetId:'b'}]},()=>{count++;return 20;}),true);
  assert.equal(count,1);assert.equal(b.q,5);assert.equal(a.private_state.trial.weaponReadiness.net[1].lastFiredTurn,2);
 });
+
+import {createBattle} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+import {chooseForcedJump} from '../shared/forced-jump-entry.mjs';
+test('Gravity Net preserves a selected path across an owner-only intermediate vortex choice',()=>{
+ for(const enter of [true,false]){
+  const {api}=fixture(),players=[{user_id:'p1'},{user_id:'p2'}],rows=players.map((p,i)=>({id:i?'b':'a',owner_id:p.user_id,label:'Unit '+i,q:i?5:2,r:5,facing:1,speed:2,private_state:{trial:newVorchanTrialState(i?'b':'a',p.user_id,i?5:2,5,1)}}));
+  const s=createBattle(rows,players,'standard',{operations:true});s.turn=2;s.phase='weapon_movement';
+  // Inject an already adjudicated path, as the normal Gravity Net reducer does after all destination contests.
+  s.gravityNet={turn:2,stage:'moving',moves:[{targetId:'b',from:{q:5,r:5},destination:{q:7,r:5},path:[{q:6,r:5},{q:7,r:5}]}],moveCursor:{index:0,step:0,before:{a:{q:2,r:5},b:{q:5,r:5}},previous:{}}};
+  s.jumpPoints=[{id:'v',shipId:'a',owner_id:'p1',label:'Vortex',q:6,r:5,facing:4,status:'open',activeTurn:2,sourceEnvironment:'normal-space',destinationEnvironment:'hyperspace'}];
+  assert.equal(api.resume(s),false);assert.equal(s.ships[1].q,6);assert.equal(s.forcedJumpPending.actorId,'p2');assert.equal(s.forcedJumpPending.remaining,1);
+  const c={type:'forced-jump-choice',id:s.forcedJumpPending.id,enter,...(enter?{pointId:'v'}:{})};
+  assert.throws(()=>chooseForcedJump(s,'p1',c),/current forced jump/);
+  assert.equal(chooseForcedJump(s,'p2',c),'gravity-net');assert.equal(api.resume(s),true);
+  assert.equal(s.ships[1].q,enter?6:7);assert.equal(!!s.ships[1].withdrawn,enter);assert.equal(s.ships[1].gravityNetTurn,2);assert.equal(s.gravityNet.stage,'done');
+ }
+});

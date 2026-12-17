@@ -226,7 +226,9 @@ export function advanceGuidedCombat(s,playerId,command,die){
   if(r.stage==='diffuser_choice'){
    if(!r.candidates.includes(command.value))fail('Choose a legal diffuser or physical damage');
    const journal=r.raking?(r.subVolleys[r.rakeIndex].diffuserJournal??=[]):(d.diffuserJournal??=[]);journal.push(command.value);
-   if(r.raking){applyRake(s);return false;}return applyStandardDamage(s);
+   if(r.raking){applyRake(s);return false;}
+    if(hullWeapon(s.fireSnapshot.find(x=>x.id===a.shipId).public_state.libraryId,a.mountId)?.id==='mass-driver')return applyGuidedMassDriver(s);
+    return applyStandardDamage(s);
   }
   if(r.stage==='flash_choice'){
    const p=r.flashPending;if(!p.choices.includes(command.value))fail('Invalid Flash choice');d.flashJournal.push({type:p.type,targetId:p.targetId,value:command.value});record(s,'flash_defender_choice',{attackId:a.id,targetId:p.targetId,kind:p.type,value:command.value});return advanceFlashPrompt(s);
@@ -301,9 +303,10 @@ export function guidedCombatView(s){
 
 function applyGuidedMassDriver(s){
  const r=s.resolution,a=r.attack,d=diceFor(s),source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId);
- const result=resolveMassDriverHit({shooter:source,target,state:r.states[target.id],dice:d.damageDice,resolvedDamage:r.damage.damage,turn:s.turn,ledger:s.baseSectionChoices??{},direction:r.incoming,sectionChoice:r.sideChoice??undefined});
+ const result=resolveMassDriverHit({shooter:source,target,state:r.states[target.id],dice:d.damageDice,resolvedDamage:r.damage.damage,turn:s.turn,ledger:s.baseSectionChoices??{},direction:r.incoming,sectionChoice:r.sideChoice??undefined,diffuserJournal:d.diffuserJournal??[]});
+ if(result.requiresChoice&&result.choiceType==='diffuser'){r.diffuserPending=result;r.stage='diffuser_choice';r.actorId=target.owner_id;r.candidates=result.choices;return false;}
  if(result.requiresChoice){if(!['baseSection','hitChart'].includes(result.choiceType))fail('Unresolved Mass Driver bearing or damage choice');r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=result.choices;return false;}
- r.states[target.id]=result.state;s.baseSectionChoices=result.ledger;r.chart=result.section;r.token='structure';r.trace=result.trace;r.damage={...r.damage,applied:result.applied,permanentAbsorbed:result.permanentAbsorbed??0,adaptiveAbsorbed:result.adaptiveAbsorbed??0,discarded:result.discarded};r.stage='damage_result';r.actorId=source.owner_id;
+ r.diffuserPending=null;r.states[target.id]=result.state;s.baseSectionChoices=result.ledger;r.chart=result.section;r.token='structure';r.trace=result.trace;r.damage={...r.damage,applied:result.applied,permanentAbsorbed:result.permanentAbsorbed??0,adaptiveAbsorbed:result.adaptiveAbsorbed??0,diffuserAbsorbed:result.diffuserAbsorbed??0,discarded:result.discarded};r.stage='damage_result';r.actorId=source.owner_id;
  record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;
 }
 function applyStandardDamage(s){const r=s.resolution,a=r.attack,d=diceFor(s);

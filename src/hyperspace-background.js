@@ -1,6 +1,7 @@
 // Background-only procedural environments; no scene fog or ship material changes.
 // A low-resolution GPU target bounds noise cost even on high-DPI tactical maps.
-import {HYPERSPACE_VISUAL_DEFAULTS,readHyperspaceVisualSettings} from '../shared/hyperspace-visual-settings.mjs';
+import {defaultMapVisualSettings,readMapVisualSettings} from '../shared/map-visual-settings.mjs';
+import {isMapEnvironment} from '../shared/map-environment.mjs';
 export function tacticalSkyKind(environment){
  if(['hyperspace','nebula','electromagnetic-storm'].includes(environment))return environment;
  return 'normal-space';
@@ -19,7 +20,7 @@ float fbm(vec3 p) {
   for(int i=0;i<4;i++){s+=a*noise3(p);p=p*2.04+vec3(3.7,8.1,5.2);a*=0.49;}
   return s;
 }
-uniform float uScale,uTurbulence,uDensity,uContrast,uGlow;
+uniform float uScale,uTurbulence,uDensity,uContrast,uGlow,uStarDensity,uStarBrightness;
 uniform vec3 uTint;
 vec3 hyperspace(vec3 ray,float time,float strength) {
   // World-space current: compressed along the flow and stretched across it.
@@ -60,41 +61,43 @@ vec3 stars(vec3 d){
  float h=hash3(vec3(id,face*13.0));
  vec2 pos=.27+.46*vec2(hash3(vec3(id,face+27.0)),hash3(vec3(id,face+51.0)));
  float radius=mix(.09,.21,pow(h,8.0));
- float point=(1.0-smoothstep(radius*.22,radius,length(f-pos)))*step(.91,h);
+ float point=(1.0-smoothstep(radius*.22,radius,length(f-pos)))*step(1.0-.09*uStarDensity,h)*step(.001,uStarDensity);
  vec3 tint=mix(vec3(.62,.76,1.),vec3(1.,.85,.66),hash3(vec3(id,face+83.0)));
- return tint*point*mix(.38,.92,h);
+ return tint*point*mix(.38,.92,h)*uStarBrightness;
 }
 vec3 nebula(vec3 d,float time){
  float t=time*.027;
- vec3 p=d*4.8+vec3(t*.4,-t*.18,t*.3);
+ vec3 p=d*4.8*uScale+vec3(t*.4,-t*.18,t*.3);
  vec3 warp=vec3(fbm(p),fbm(p+vec3(8.,3.,2.)),fbm(p+vec3(1.,9.,7.)));
- float a=fbm(p+2.9*(warp-.5));
- float b=fbm(d*8.2+vec3(3.,6.,2.)+t*vec3(-.4,.3,.15));
- float cloud=smoothstep(.28,.72,a);
+ float a=fbm(p+2.9*uTurbulence*(warp-.5));
+ float b=fbm(d*8.2*uScale+vec3(3.,6.,2.)+t*vec3(-.4,.3,.15));
+ float cloud=clamp((smoothstep(.28,.72,a+uDensity)-.5)*uContrast+.5,0.,1.);
  float wisps=pow(smoothstep(.28,.67,b),2.0)*cloud;
  vec3 c=vec3(.008,.012,.032)+cloud*mix(vec3(.07,.025,.17),vec3(.035,.17,.28),smoothstep(.27,.66,b));
- c+=wisps*vec3(.15,.085,.22);
+ c+=wisps*vec3(.15,.085,.22)*uGlow;
  return c+stars(d)*(.65-.42*cloud);
 }
 vec3 storm(vec3 d,float time){
  float t=time*.05;
- vec3 p=d*5.6+vec3(t,-t*.2,t*.5);
- float a=fbm(p+2.2*vec3(fbm(p+4.),fbm(p+9.),fbm(p+15.)));
- float cloud=smoothstep(.24,.72,a);
- float field=fbm(d*12.0+vec3(3.,4.,7.)+t*.11);
+ vec3 p=d*5.6*uScale+vec3(t,-t*.2,t*.5);
+ float a=fbm(p+2.2*uTurbulence*vec3(fbm(p+4.),fbm(p+9.),fbm(p+15.)));
+ float cloud=clamp((smoothstep(.24,.72,a+uDensity)-.5)*uContrast+.5,0.,1.);
+ float field=fbm(d*12.0*uScale+vec3(3.,4.,7.)+t*.11);
  float vein=1.0-smoothstep(.008,.04,abs(field-.48));
  float pulse=pow(.5+.5*sin(time*.9+fbm(d*3.0)*16.0),6.0);
  float glow=vein*pulse*smoothstep(.37,.67,a);
  vec3 c=vec3(.006,.012,.035)+cloud*mix(vec3(.055,.035,.16),vec3(.025,.12,.25),smoothstep(.25,.7,field));
- c+=vec3(.20,.36,.65)*glow*.7;
+ c+=vec3(.20,.36,.65)*glow*.7*uGlow;
  return clamp(c+stars(d)*.18,0.0,1.0);
 }`;
 const vertexShader=`varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.999,1.0);}`;
 export function createTacticalSky(THREE,{kind='hyperspace',resolution=384,intensity=.85,speed=.65}={}){
+ const profileKind=isMapEnvironment(kind)?kind:'normal-space';
  kind=tacticalSkyKind(kind);
+ const defaults=defaultMapVisualSettings(profileKind);
  const animated=kind!=='normal-space';
- const expression=kind==='hyperspace'?'hyperspace(ray,uTime,uIntensity)':kind==='nebula'?'nebula(normalize(ray),uTime)':kind==='electromagnetic-storm'?'storm(normalize(ray),uTime)':'vec3(.004,.007,.018)+stars(normalize(ray))';
- const uniforms={uTime:{value:0},uIntensity:{value:intensity},uAspect:{value:1},uRotation:{value:new THREE.Matrix3()},uScale:{value:HYPERSPACE_VISUAL_DEFAULTS.scale},uTurbulence:{value:HYPERSPACE_VISUAL_DEFAULTS.turbulence},uDensity:{value:0},uContrast:{value:1},uGlow:{value:1},uTint:{value:new THREE.Vector3(1,1,1)}};
+ const expression=kind==='hyperspace'?'hyperspace(ray,uTime,uIntensity)':kind==='nebula'?'nebula(normalize(ray),uTime)*uIntensity*uTint':kind==='electromagnetic-storm'?'storm(normalize(ray),uTime)*uIntensity*uTint':'(vec3(.004,.007,.018)+stars(normalize(ray)))*uIntensity*uTint';
+ const uniforms={uTime:{value:0},uIntensity:{value:kind==='hyperspace'?intensity:defaults.intensity},uAspect:{value:1},uRotation:{value:new THREE.Matrix3()},uScale:{value:defaults.scale??1},uTurbulence:{value:defaults.turbulence??1},uDensity:{value:0},uContrast:{value:1},uGlow:{value:1},uStarDensity:{value:1},uStarBrightness:{value:1},uTint:{value:new THREE.Vector3(1,1,1)}};
  let animationSpeed=speed;
  const target=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
  const geometry=new THREE.PlaneGeometry(2,2);
@@ -109,7 +112,7 @@ export function createTacticalSky(THREE,{kind='hyperspace',resolution=384,intens
  mesh.name='Tactical sky: '+kind;mesh.frustumCulled=false;mesh.renderOrder=-10000;
  let dirty=true,lastView='',disposed=false;
  return {mesh,kind,animated,get time(){return uniforms.uTime.value;},
-  setSettings(value){if(kind!=='hyperspace'||disposed)return;const v=readHyperspaceVisualSettings(value);uniforms.uIntensity.value=v.intensity;animationSpeed=v.speed;uniforms.uScale.value=v.scale;uniforms.uTurbulence.value=v.turbulence;uniforms.uDensity.value=v.density;uniforms.uContrast.value=v.contrast;uniforms.uGlow.value=v.glow;uniforms.uTint.value.set(v.red,v.green,v.blue);dirty=true;},
+  setSettings(value){if(disposed)return;const v=readMapVisualSettings(profileKind,value);uniforms.uIntensity.value=v.intensity;animationSpeed=v.speed??0;uniforms.uScale.value=v.scale??1;uniforms.uTurbulence.value=v.turbulence??1;uniforms.uDensity.value=v.density??0;uniforms.uContrast.value=v.contrast??1;uniforms.uGlow.value=v.glow??1;uniforms.uStarDensity.value=v.starDensity??1;uniforms.uStarBrightness.value=v.starBrightness??1;uniforms.uTint.value.set(v.red,v.green,v.blue);dirty=true;},
   advance(dt){if(animated&&dt>0&&!disposed&&animationSpeed>0){uniforms.uTime.value+=Math.min(dt,.25)*animationSpeed;dirty=true;}},
   refresh(renderer,camera){
    if(disposed)return;

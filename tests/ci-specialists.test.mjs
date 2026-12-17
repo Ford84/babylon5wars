@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {SPECIALISTS,SPECIALIST_JOBS,WORKFLOW_JOBS,MANUAL_ONLY_WORKFLOWS,specialistPlan} from '../scripts/ci-specialists.mjs';
 import {planPaths,GROUPS} from '../scripts/ci-plan.mjs';
+import {domainTestPlan} from '../scripts/ci-test-dependencies.mjs';
 const workflow=name=>readFileSync(new URL('../.github/workflows/'+name+'.yml',import.meta.url),'utf8');
 test('all specialist unit dependencies exist and all called workflows are gated',()=>{
  const gate=workflow('regression');
@@ -71,7 +72,12 @@ test('full comparisons, native typography and extended AI diagnostics are preser
  assert.match(css,/node scripts\/css-final-browser\.mjs/);
  assert.match(workflow('ai-integration'),/Extended seeded simulation matrix/);
  assert.match(workflow('ai-integration'),/Maximum fleet benchmark/);
- assert.match(workflow('worker-route-parity'),/B5W_COMPARE_LEGACY=1/);
+ const parity=workflow('worker-route-parity');
+ // Compare an independent checkout of the actual PR base, not an obsolete monolith.
+ assert.match(parity,/BASE_SHA:.*github\.event\.pull_request\.base\.sha/);
+ assert.match(parity,/git worktree add --detach "\$BASE_DIR" "\$BASE_SHA"/);
+ assert.match(parity,/B5W_PARITY_BASE_WORKER="\$BASE_DIR\/worker\/index\.mjs" node --test tests\/worker-route-parity\.test\.mjs/);
+ assert.match(parity,/trap 'git worktree remove --force "\$BASE_DIR"' EXIT/);
  assert.match(workflow('worker-route-parity'),/stage3-worker-performance\.mjs/);
  for(const path of ['public/images/shadow-cruiser-v2-2e-sf-live.svg','public/images/shadow-carrier-v2-2e-sf-v1-schematic.svg','ship-imports-pending/shadow-dreadnought-v2-2e-sf/source-artwork.svg','scripts/restore-shadow-capital-artwork.mjs','tests/fixtures/shadow-capital-artwork.jsx'])assert.ok(specialistPlan([path]).jobs.includes('positioned-text'),path);
  assert.match(workflow('scs-positioned-text'),/scs-positioned-text-browser\.mjs --chrome/);
@@ -93,10 +99,18 @@ test('planet runtime and high asset changes select the focused browser group',()
  assert.deepEqual(specialistPlan(['shared/terrain-hazards.mjs']).groups,[]);
 });
 
-test('tactical craft instancing and its acceptance select the existing tactical browser group',()=>{
- for(const path of ['src/Map3D.jsx','src/map-unit-scene.mjs','tests/map-unit-scene.test.mjs','scripts/small-craft-tactical-browser.mjs','tests/fixtures/small-craft-tactical.jsx','scripts/tactical-lod-browser.mjs','tests/fixtures/tactical-lod.jsx'])assert.ok(specialistPlan([path]).groups.includes('tactical'),path);
+test('tactical craft runtime and browser acceptance select the existing tactical browser group; unit-only edits stay focused',()=>{
+ for(const path of ['src/Map3D.jsx','src/map-unit-scene.mjs','scripts/small-craft-tactical-browser.mjs','tests/fixtures/small-craft-tactical.jsx','scripts/tactical-lod-browser.mjs','tests/fixtures/tactical-lod.jsx'])assert.ok(specialistPlan([path]).groups.includes('tactical'),path);
+ const unit='tests/map-unit-scene.test.mjs';
+ assert.deepEqual(specialistPlan([unit]).groups,[]);
+ assert.deepEqual(domainTestPlan([unit]).tests,[unit]);
+ const mixed=specialistPlan([unit,'src/map-unit-scene.mjs']);
+ assert.ok(mixed.groups.includes('tactical'));
+ assert.ok(mixed.tests.includes(unit));
 });
 
 test('integrated rendering benchmark runs through the existing tactical gate',()=>{
  for(const path of ['scripts/gpu-optimisation-benchmark.mjs','tests/fixtures/gpu-optimisation-benchmark.jsx','tests/fixtures/gpu-optimisation-benchmark.html'])assert.ok(specialistPlan([path]).groups.includes('tactical'),path);
 });
+
+test('unit-test maintenance does not schedule unrelated specialist browser jobs',()=>{for(const path of ['tests/shadow-patrol-source-acceptance.test.mjs','tests/planet-killer-stage5.test.mjs','tests/earth-sketchfab-materials.test.mjs']){const p=specialistPlan([path]);assert.deepEqual(p.jobs,[]);assert.deepEqual(p.groups,[]);assert.deepEqual(p.tests,[]);}});

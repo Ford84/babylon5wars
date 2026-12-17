@@ -1,0 +1,27 @@
+{
+  "status": "source-record-prepared-research-only",
+  "source": {
+    "publication": "Wars of the Centauri Republic",
+    "revision": "Version 3: 2E/WCR",
+    "page": 1,
+    "archiveMember": "Wars of the Centauri Republic/centauri leevan mine sweeper.pdf",
+    "sha256": "df6fedc0612ebb5e8ad59b55c4e01da2bcd152af5e24d6a7f09008e161e2c0ce"
+  },
+  "selectable": false,
+  "automaticCombatReady": false,
+  "sourceCells": 341,
+  "sourceHullBoxes": 296,
+  "sourceShuttleBoxes": 45,
+  "weaponMounts": 7,
+  "printedHangarRate": 2,
+  "printedComplement": {
+    "ordinary": 2,
+    "specialist": 3
+  },
+  "sourceReview": "Original archive PDF p1 re-rendered and inspected; source data and vector rectangles from matching exact source evidence. No source-review acceptance receipt, registered SVG or browser acceptance.",
+  "blockers": [
+    "Source-matched live/static artwork and registered typography acceptance outstanding",
+    "Public mine combat remains disabled; DEW small-craft and optional paid upgrades not accepted",
+    "Source-review import and activation gate not executed"
+  ]
+}

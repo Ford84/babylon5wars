@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {PLANET_MODELS,planetModelChoices} from '../shared/terrain-models.mjs';
+import {PLANET_MODELS,PLANETOID_MODELS,planetModelChoices} from '../shared/terrain-models.mjs';
 const dir='browser-screens/animated-planets';await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[],url='http://127.0.0.1:5173/tests/fixtures/animated-planets.html';
@@ -45,6 +45,9 @@ try{
    assert.equal(sky.animated,false,kind);assert.equal(sky.changed,0,kind+' stable starfield');assert.equal(sky.time,0,kind);
    assert.ok(sky.orbitChanged>0,kind+' stars respond to orbit');
   }
+  assert.ok(sky.calibrationChanged>100,kind+' live calibration changes background');
+  assert.deepEqual(sky.calibratedForeground,sky.baseline,kind+' calibration preserves foreground');
+  assert.equal(sky.paused,true,kind+' zero speed or static sky does not advance');
   skyReadbacks[kind]=sky;
  }
  await writeFile(dir+'/tactical-sky-readbacks.json',JSON.stringify(skyReadbacks,null,2));
@@ -140,6 +143,66 @@ try{
   console.log('PASS '+model.id+' '+assetUrl+' animation cycle '+animation.periodSeconds+'s (source '+animation.sourceDurationSeconds+'s, scale '+animation.timeScale+')');
   await page.screenshot({path:dir+'/'+model.id+'.png',timeout:120000});
  }
+ stage='Luna planetoid';
+ await page.getByRole('button',{name:'Show Luna',exact:true}).click();
+ await ready('/models/terrain/high/luna_2k.glb');
+ {const d=await data();assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');assert.equal(d.earthFinalRender,'false');assert.equal(JSON.parse(d.terrainPlanetAnimations)[0].modelId,'planet-moon');assert.equal(JSON.parse(d.terrainPlanetAnimations)[0].periodSeconds,3600);assert.ok(requests.includes('/models/terrain/high/luna_2k.glb'));const [bounds]=JSON.parse(d.terrainMoonBounds);const expected=2*(9+12*Math.sqrt(3));assert.ok(Math.abs(bounds.footprintDiameter-expected)<1e-5);assert.ok(Math.abs(bounds.targetDiameter-expected*1.25)<1e-5);assert.ok(Math.abs(bounds.actualDiameter-expected*1.25)<1e-5,'Actual animated Luna misses its calibrated seven-hex diameter');assert.ok(bounds.centre.every((v,i)=>Math.abs(v-bounds.targetCentre[i])<1e-5),'Luna is not centred on its footprint');}
+ await page.screenshot({path:dir+'/luna-planetoid.png',timeout:120000});
+
+ stage='five Luna placements through actual terrain editor';
+ await page.getByRole('button',{name:'Edit Luna Placements',exact:true}).click();
+ await page.getByLabel('New Terrain Feature').selectOption('moon');
+ await page.getByRole('button',{name:'Add Terrain Feature',exact:true}).click();
+ await page.getByLabel('Planetary Appearance').selectOption('planet-moon');
+ assert.equal(await page.getByLabel('Placement Tool').inputValue(),'place-moon');
+ const lunarCentres=[[3,3],[10,4],[4,14],[13,17],[10,27]];
+ for(const [radius,[q,r]] of lunarCentres.entries()){
+  await page.getByLabel('Brush Radius').selectOption(String(radius));
+  await page.locator('[aria-label="Terrain hex map"] polygon[data-q="'+q+'"][data-r="'+r+'"]').click();
+ }
+ assert.equal(await page.getByLabel('Selected Terrain Zone').locator('option').count(),6);
+ await page.getByRole('button',{name:'Save Terrain Scenario',exact:true}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='5'&&d.terrainAnimatedPlanets==='5'&&JSON.parse(d.terrainMoonBounds||'[]').length===5;},null,{timeout:120000});
+ {const d=await data(),bounds=JSON.parse(d.terrainMoonBounds);assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');
+  for(const [radius,[q,r]] of lunarCentres.entries()){
+   const b=bounds.find(x=>x.id==='terrain-'+(radius+1));assert.ok(b);
+   const expected=2*(9+12*Math.sqrt(3)*radius),centre=[Math.sqrt(3)*12*(q+r/2),0,18*r];
+   assert.ok(Math.abs(b.footprintDiameter-expected)<1e-5);assert.ok(Math.abs(b.targetDiameter-expected*1.25)<1e-5);assert.ok(Math.abs(b.actualDiameter-expected*1.25)<1e-5);
+   assert.ok(b.centre.every((v,i)=>Math.abs(v-centre[i])<1e-5));
+  }
+ }
+ await page.screenshot({path:dir+'/five-luna-planetoids.png',timeout:120000});
+ await page.getByRole('button',{name:'Hide Luna',exact:true}).click();
+
+ stage='mixed repeated placements for every selectable planetoid';
+ await quality.selectOption('standard');
+ await page.getByRole('button',{name:'Edit Luna Placements',exact:true}).click();
+ await page.getByLabel('New Terrain Feature').selectOption('moon');
+ await page.getByRole('button',{name:'Add Terrain Feature',exact:true}).click();
+ const moonModels=Object.values(PLANETOID_MODELS);
+ for(const [i,model] of moonModels.entries()){
+  await page.getByLabel('Planetary Appearance').selectOption(model.id);
+  for(const radius of [0,1]){
+   const q=3+6*(i%3),r=4+12*Math.floor(i/3)+5*radius;
+   await page.getByLabel('Brush Radius').selectOption(String(radius));
+   await page.locator('[aria-label="Terrain hex map"] polygon[data-q="'+q+'"][data-r="'+r+'"]').click();
+  }
+ }
+ assert.equal(await page.getByLabel('Selected Terrain Zone').locator('option').count(),13);
+ await page.getByRole('button',{name:'Save Terrain Scenario',exact:true}).click();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainModelsLoaded==='12'&&d.terrainAnimatedPlanets==='12';},null,{timeout:120000});
+ {const d=await data(),assets=JSON.parse(d.terrainPlanetAssets),animations=JSON.parse(d.terrainPlanetAnimations);
+  assert.equal(d.terrainModelsUnavailable,'0');assert.equal(d.terrainPlanetFallbacks,'0');assert.equal(d.theiaFinalRender,'true');assert.equal(d.earthFinalRender,'false');
+  assert.equal(new Set(assets.map(a=>a.id)).size,12);
+  for(const [i,model] of moonModels.entries())for(const j of [0,1]){
+   const instance='terrain-'+(i*2+j+1);
+   assert.equal(assets.find(a=>a.id===instance)?.url,planetModelChoices(model,'standard')[0].url,instance);
+   assert.equal(animations.find(a=>a.id===instance)?.modelId,model.id,instance);
+  }
+ }
+ await page.screenshot({path:dir+'/all-mixed-planetoids.png',timeout:120000});
+ await page.getByRole('button',{name:'Hide Luna',exact:true}).click();
+ await quality.selectOption('high');
  stage='actual Earth on each battlefield edge';
  await planet.selectOption('planet-continental');
  const edgeSelect=page.getByRole('combobox',{name:'Planet Edge'}),initialEdge=await edgeSelect.inputValue();
@@ -231,13 +294,16 @@ try{
  await page.getByRole('checkbox',{name:'Show Gravity Flow'}).check();
  stage='celestial clock in performance mode';
  const celestial=page.getByRole('combobox',{name:'Celestial Graphics'});
- const phase=async()=>JSON.parse((await data()).terrainCelestialPhases||'[]')[0];
- const before=await phase();assert.equal(before.periodSeconds,3600);
+ const phase=async()=>{const d=await data();return {...JSON.parse(d.terrainCelestialPhases||'[]')[0],seconds:Number(d.terrainCelestialSampleSeconds)};};
+ const assertClock=(sample,period)=>{assert.equal(sample.periodSeconds,period);assert.ok(Number.isFinite(sample.seconds));assert.ok(Math.abs(sample.phase-(sample.seconds%period)/period)<1e-9,'absolute celestial phase matches monotonic sample time');};
+ const before=await phase();assertClock(before,24);
  await celestial.selectOption('performance');
  await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.tacticalGraphics==='performance'&&d.terrainBlackHolesLoaded==='1'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
- const after=await phase();assert.equal(after.periodSeconds,3600);assert.ok((after.phase-before.phase+1)%1<.05,'black hole phase survives graphics remount');
+ const after=await phase();assertClock(after,24);assert.ok(after.seconds>before.seconds,'clock advances across graphics remount');
+ const expected=(before.phase+(after.seconds-before.seconds)/24)%1;
+ assert.ok(Math.min(Math.abs(after.phase-expected),1-Math.abs(after.phase-expected))<1e-9,'black hole phase survives graphics remount even across complete cycles');
  await planet.selectOption('planet-continental');await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d?.terrainStandardPlanetsLoaded==='1'&&Number(d.terrainAnimationFrames)>1;},null,{timeout:120000});
- assert.equal((await phase()).periodSeconds,3600);
+ assertClock(await phase(),3600);
  await celestial.selectOption('legacy');await planet.selectOption('stellar-black-hole');
  stage='cleanup';await page.getByRole('button',{name:'Remove Planet'}).click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.terrainPlanetCount==='0'&&window.modelCacheStats().entries===0);

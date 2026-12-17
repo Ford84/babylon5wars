@@ -2,6 +2,10 @@ import {survivingIndependentOwners} from './campaign-fighters.mjs';
 import {advanceCampaignReadiness} from './campaign-readiness.mjs';
 import {settleDewShipTier} from './battle-dew-ship-combat.mjs';
 import {closeDewActivationResearchTurn} from './battle-dew-mines.mjs';
+import {reinforcementOwners,prepareReinforcementFormation,settleReinforcementClosure,deployArrivedReinforcements} from './jump-reinforcements.mjs';
+import {resolveWhirlpoolDrift} from './battle-hyperspace-whirlpool.mjs';
+import {resumeGravityNet} from './battle-gravity-net.mjs';
+import {finishMovementStart} from './battle-movement-phase.mjs';
 import {resetMineDetectionSpend} from './battle-minefield.mjs';
 import {capturedPilotOwners,resolveCapturedPilotFire} from './captured-pilot-battle.mjs';
 import {npcScenarioStatus,npcScenarioOutcome} from './battle-ai-scenario.mjs';
@@ -12,7 +16,7 @@ import {isShadowFighter as shadowPolarityFlight} from './shadow-fighter-bombs.mj
 import {expandPlanetaryDebris,terrainBlockingHexes} from './terrain-physical.mjs';
 import {resolveRapidsAtTurnEnd} from './battle-hyperspace-rapids.mjs';
 import {reconcileShadowBombs,finishShadowFighterTurn,refreshShadowFighterControl,shadowFighterDischargeActors} from './shadow-fighter-bomb-battle.mjs';
-import {pendingVortexTransits} from './shadow-vortex-battle.mjs';
+import {pendingVortexTransits,finishVortexTransits} from './shadow-vortex-battle.mjs';
 import {finishShadowPhases,reconcileShadowRescueDestruction} from './shadow-phase-battle.mjs';
 import {hasShadowDiffusers} from './shadow-diffusers.mjs';
 import {settlePlanetCrackerTier} from './planet-cracker-battle.mjs';
@@ -81,7 +85,7 @@ import {carrierEscapeOptions,carrierEscapePresentation,applyCarrierEscape} from 
 
 import {effectiveCCEWReserve} from './elint.mjs';
 
-import {activeShuttles,activeFighterFlights,shuttleCombatUnit,hangarOptions,closePoint} from './vorchan-operations.mjs';
+import {activeShuttles,activeFighterFlights,shuttleCombatUnit,hangarOptions,closePoint,settleJumpClosure} from './vorchan-operations.mjs';
 
 import {beginCriticals} from './guided-criticals.mjs';
 import {launchPhaseRequired} from './ballistic-battle.mjs';
@@ -101,7 +105,7 @@ export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=
 import {privatePhaseActor} from './battle-private-phases.mjs';
 export function requiredActors(s){
  if(s.status!=='active'||s.dimensionalClosureReady===true||s.dimensionalTurnReady===true)return [];
- for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','meteorPending','minePending','dewPending','collisionPending','podPending','grapplePending'])if(s[key])return [s[key].actorId];
+ for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','meteorPending','minePending','dewPending','collisionPending','podPending','grapplePending','forcedJumpPending'])if(s[key])return [s[key].actorId];
  const privateActor=privatePhaseActor(s);if(privateActor)return [privateActor];
  const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
  return specific??members(s).filter(id=>!s.locks[id]);
@@ -141,7 +145,7 @@ function checkVictory(s,die=rollDie){
  // Local dimensional boards may legitimately contain only one fleet.
  // The separate coordinator owns global victory and absence checks.
  if(s.dimensionalBoard===true&&alive.length>0)return false;
- const survivingOwners=[...new Set([...alive.map(x=>x.owner_id),...scenarioAutonomousOwners(s),...survivingIndependentOwners(s)])];
+ const survivingOwners=[...new Set([...alive.map(x=>x.owner_id),...scenarioAutonomousOwners(s),...survivingIndependentOwners(s),...(alive.length?reinforcementOwners(s):[])])];
  if(s.scenario?.npcScenario){
   updateNpcProgress(s);
   const cfg=s.scenario.npcScenario;
@@ -152,7 +156,7 @@ function checkVictory(s,die=rollDie){
  }
  if(survivingOwners.length<2){s.status='finished';s.winner=survivingOwners[0]??null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
-function startMovement(s,die=rollDie){if(s.shadowTelepaths){refreshShadowTelepathy(s);startShadowPsiMovement(s);}refreshShadowFighterControl(s);return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
+function startMovement(s,die=rollDie){prepareReinforcementFormation(s,die);if(s.shadowTelepaths){refreshShadowTelepathy(s);startShadowPsiMovement(s);}refreshShadowFighterControl(s);return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
 function attackShips(s){const units=s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};const aegis=activeAegisTargets(x,s.turn,s.closeCombatEW?.[x.id]?.aegis?.assignments);t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets,...(Object.keys(aegis).length?{aegisTargets:aegis}:{})};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);return shieldProjectionSnapshot(units,s.turn,{terrain:s.scenario?.terrainType??s.mapEnvironment});}
 function endTurn(s,die){
  if(!settleDewShipTier(s,die))return;
@@ -267,14 +271,16 @@ function resolveFighterShipDamage(s,choices,die=null){
 function finishEW(s,die){return finishEWPhase(s,die,{attackShips,next,beginJump});}
 function beginJump(s,die=rollDie){if(s.shadowTelepaths&&s.telepathyPhaseTurn!==s.turn){s.telepathyPhaseTurn=s.turn;next(s,'telepathic_attacks');refreshShadowTelepathy(s);if(shadowTelepathActors(s).length)return;}if(s.phase==='telepathic_attacks'&&applyShadowPsiInitiative(s))initiativeOrder(s,die);if(hasDarkMatterZones(s)&&s.ballisticLaunchTurn!==s.turn&&launchPhaseRequired(s,attackShips(s))){s.ballisticOrders=[];next(s,'ballistic_launch');return;}if(!s.operations){startMovement(s,die);return;}next(s,'jump_formation');}
 function postTurn(s,die){
+ // Resolve the end-of-turn displacement before closing or activating vortices.
+ // The original end-of-turn placement is retained; no ordinary fire phase is rerun.
+ if(s.operations&&(s.scenario?.hyperspaceRapids?.length||(s.scenario?.terrainHazards??[]).some(h=>h.type==='gravity'))){if(!resolveRapidsAtTurnEnd(s,'post-turn',die)||!resolveGravityAtTurnEnd(s,die,'post-turn'))return;}
+ if(s.operations)finishVortexTransits(s);
  if(s.operations)reconcileBattleCargo(s);
  if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured'))){x.status='destroyed';x.damage=shuttleBoxes(x);record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}
  if(!s.operations){completeTurn(s,die);return;}
- for(const p of s.jumpPoints){
-  if(p.status==='forming'){p.status='open';record(s,'jump_point_activated',{pointId:p.id,shipId:p.shipId,activeTurn:p.activeTurn});}
-  else if(p.status==='open'){const ship=s.ships.find(x=>x.id===p.shipId),e=effectiveCondition(trial(ship),s.turn);if(p.forcedClose||ship.withdrawn||e.shipDestroyed||e.powerOff||hullProfile(trial(ship).libraryId).scs.systems.some(x=>x.kind==='jump-engine'&&e.destroyedSystems.includes(x.id))||s.turn>=p.activeTurn+3)closePoint(s,p);}
- }
+ settleReinforcementClosure(s);settleJumpClosure(s);
+ if(checkVictory(s,die))return;
  next(s,'vortex_closure');
  if(s.dimensionalBoard===true)s.dimensionalClosureReady=true;
 }
@@ -286,14 +292,17 @@ function completeTurn(s,die=rollDie){
  // Only owners with a legal, optional repair decision enter Adjust Ship Systems.
  if(s.shadowFighterDischargePreparedTurn!==s.turn){
  if(repairActors(s).length){if(s.phase!=='adjust'){s.combatStarted=false;next(s,'adjust');}return;}
+ // Legacy saves already beyond closure may still need their original drift.
+ if(!resolveRapidsAtTurnEnd(s,'complete-turn',die)||!resolveGravityAtTurnEnd(s,die,'complete-turn'))return;
+ if(s.operations)finishVortexTransits(s);
  for(const ship of s.ships.filter(x=>live(x,s.turn))){const t=trial(ship);const result=finishShipMissileTransfers(hullProfile(t.libraryId),t,s.turn,effectiveCondition(t,s.turn).destroyedSystems);ship.private_state.trial=result.trial;}
  for(const ship of s.ships.filter(x=>live(x,s.turn)))if(trial(ship).advancedSystems)ship.private_state.trial=finishAdvancedPowerTurn(trial(ship),s.turn);
- resolveRapidsAtTurnEnd(s);resolveGravityAtTurnEnd(s,die);s.shadowFighterDischargePreparedTurn=s.turn;
+ s.shadowFighterDischargePreparedTurn=s.turn;
  }
  if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
  finishShadowFighterTurn(s);finishShadowPhases(s);if(s.scenario?.npcScenario){s.npcCompletedTurn=s.turn;updateNpcProgress(s,s.turn);}if(checkVictory(s,die))return;
  if(s.shadowTelepaths)for(const ship of s.ships)delete trial(ship).shadowTelepathControl;
- closeDewActivationResearchTurn(s);s.turn++;resetMineDetectionSpend(s);delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ closeDewActivationResearchTurn(s);s.turn++;deployArrivedReinforcements(s);resetMineDetectionSpend(s);delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
  sampleEnergyCloud(s);
  beginBattleUnreliableTurn(s,die);
@@ -346,7 +355,15 @@ export function releaseDimensionalLocalClosure(state,die=rollDie){
  const s=structuredClone(state);s.journal=[];delete s.dimensionalClosureReady;settleAutomaticActions(s,die);return s;
 }
 function settleAutomaticActions(s,die){return advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory:s=>checkVictory(s,die),startMovement,completeTurn:s=>completeTurn(s,die),attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat});}
-function executeCommand(state,playerId,command,die=rollDie){const result=executeWithDice(state,playerId,command,die,(base,actor,action,port)=>refreshBattleChameleons(dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resolveTier}),effectiveCondition));if(!result.diceRequest)updateNpcProgress(result);return result;}
+function resumeForcedMovement(s,continuation,die){
+ if(continuation==='post-turn')postTurn(s,die);
+ else if(continuation==='complete-turn')completeTurn(s,die);
+ else if(continuation==='whirlpool-before'){if(resolveWhirlpoolDrift(s,'before',die))finishMovementStart(s,x=>checkVictory(x,die));}
+ else if(continuation==='whirlpool-after'){/* Automatic movement completion resumes the saved drift. */}
+ else if(continuation==='gravity-net'){if(resumeGravityNet(s)&&!checkVictory(s,die))beginFighterOrders(s);}
+ else fail('Unknown forced movement continuation');
+}
+function executeCommand(state,playerId,command,die=rollDie){const result=executeWithDice(state,playerId,command,die,(base,actor,action,port)=>refreshBattleChameleons(dispatchBattleCommand(base,actor,action,port,{requiredActors,checkVictory:s=>checkVictory(s,port),settleAutomaticActions,ccewEligible,ccewUnits,startFighterDeclarations,openFighterOrders,next,endTurn,finishFighterCombat,resolveFighterShipDamage:(s,c)=>resolveFighterShipDamage(s,c,port),markShip,attackShips,finishEW,beginJump,startMovement,completeTurn:s=>completeTurn(s,port),beginFighterOrders,combat,postTurn:s=>postTurn(s,port),resumeForcedMovement:(s,kind)=>resumeForcedMovement(s,kind,port),resolveTier}),effectiveCondition));if(!result.diceRequest)updateNpcProgress(result);return result;}
 // The passive opponent uses the same validated commands and rules as a player.
 // Only server-authored controller identities are permitted.
 export function completePassiveActions(state,die=rollDie){return runPassiveActions(state,die,{requiredActors,ccewEligible,attackShips,executeCommand});}

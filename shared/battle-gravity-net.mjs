@@ -1,3 +1,4 @@
+import {forcedUnitAvailable,forcedStep,offerForcedJump} from './forced-jump-entry.mjs';
 import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {stableStarbase} from './starbase-rules.mjs';
 import {activeWeaponBehaviourRoute} from './weapon-behaviours.mjs';
@@ -147,25 +148,40 @@ export function createGravityNetBattle({units=defaultUnits,hull=hullOf,readiness
     g.moves.push({targetId:target.id,from:pos(target),destination:chosen.destination,path:chosen.path});
     g.targetIndex++;g.proposals=[];
    }
-   // All decisions use the pre-displacement geometry. Apply simultaneously.
-   const before=new Map(all.map(x=>[x.id,pos(x)])),previous=new Map();
-   for(const m of g.moves){
-    const actual=find(s,m.targetId);
-    Object.assign(actual,applyGravityNetPosition(actual,m.destination,[m.destination],s.turn));
-    if(m.path.length)previous.set(actual.id,m.path.length>1?m.path[m.path.length-2]:m.from);
-    record(s,'gravity_net_moved',{...m,damage:0});
-   }
-   const after=units(s);
-   for(const a of after)for(const b of after){
-    if(a.id===b.id||!same(a,b)||!previous.has(a.id)&&!previous.has(b.id))continue;
-    let pa=previous.get(a.id)??before.get(a.id),pb=previous.get(b.id)??before.get(b.id);
-    if(same(pa,pb)){pa=before.get(a.id);pb=before.get(b.id);}
-    if(same(pa,pb))continue;
-    s.approaches??={};(s.approaches[a.id]??={})[b.id]={shooter:pa,target:pb};
-   }
-   afterMove(s);g.stage='done';g.pending=null;return true;
+   // Freeze all targeting/destination choices on the pre-displacement geometry.
+   // Only the resolution of the already chosen paths can pause.
+   g.stage='moving';g.moveCursor={index:0,step:0,before:Object.fromEntries(all.map(x=>[x.id,pos(x)])),previous:{}};
   }
+  if(g.stage==='moving')return resume(s);
   return false;
+ }
+ function resume(s){
+  const g=s.gravityNet,c=g?.moveCursor;if(g?.stage!=='moving'||!c)return false;
+  if(s.forcedJumpPending)return false;
+  while(c.index<g.moves.length){
+   const m=g.moves[c.index],actual=find(s,m.targetId);
+   if(!actual){c.index++;c.step=0;continue;}
+   while(c.step<m.path.length&&(!s.operations||forcedUnitAvailable(s,actual))){
+    const from=pos(actual),to=m.path[c.step++];Object.assign(actual,to);
+    if(actual.private_state?.trial?.movement?.state)Object.assign(actual.private_state.trial.movement.state,to);
+    if(actual.movement&&Number.isInteger(actual.movement.q)&&Number.isInteger(actual.movement.r))Object.assign(actual.movement,to);
+    c.previous[actual.id]=from;forcedStep(s,actual,from);
+    if(offerForcedJump(s,actual,from,{source:'gravity-net',continuation:'gravity-net',remaining:m.path.length-c.step}))return false;
+   }
+   const destination=pos(actual);Object.assign(actual,applyGravityNetPosition(actual,destination,[destination],s.turn));
+   record(s,'gravity_net_moved',{...m,destination,path:m.path.slice(0,c.step),damage:0});
+   c.index++;c.step=0;
+  }
+  const after=units(s);
+  for(const a of after)for(const b of after){
+   if(a.id===b.id||!same(a,b)||!c.previous[a.id]&&!c.previous[b.id])continue;
+   let pa=c.previous[a.id]??c.before[a.id],pb=c.previous[b.id]??c.before[b.id];
+   if(!pa||!pb)continue;
+   if(same(pa,pb)){pa=c.before[a.id];pb=c.before[b.id];}
+   if(!pa||!pb||same(pa,pb))continue;
+   s.approaches??={};(s.approaches[a.id]??={})[b.id]={shooter:pa,target:pb};
+  }
+  delete g.moveCursor;afterMove(s);g.stage='done';g.pending=null;return true;
  }
  function commit(s,actor,command,die){
   const g=s.gravityNet;require(g?.turn===s.turn&&actors(s).includes(actor),'Wait for your Gravity Net action');
@@ -196,10 +212,10 @@ export function createGravityNetBattle({units=defaultUnits,hull=hullOf,readiness
   }
   return advance(s,die);
  }
- return {start,actors,view,commit,options};
+ return {start,actors,view,commit,options,resume};
 }
 const battle=createGravityNetBattle();
-export const startGravityNet=battle.start,gravityNetActors=battle.actors,gravityNetView=battle.view,commitGravityNet=battle.commit;
+export const startGravityNet=battle.start,gravityNetActors=battle.actors,gravityNetView=battle.view,commitGravityNet=battle.commit,resumeGravityNet=battle.resume;
 export function passiveGravityNetCommand(s,owner){
  const g=gravityNetView(s,owner);
  if(g?.stage==='orders')return {type:'gravity-net-orders',orders:[]};

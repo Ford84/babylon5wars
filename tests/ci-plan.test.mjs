@@ -10,6 +10,7 @@ test('ordinary ship imports use focused checks; manual full acceptance remains a
  fast(['scripts/replace-model.mjs','scripts/model-import-review.mjs','.github/workflows/regression.yml','shared/ship-assets.mjs','shared/ship-races.mjs','shared/model-imports.json','tests/model-replacement.test.mjs','package.json'],'model-import',false,{scriptOnlyPackage:true});
  fast(['public/models/ships/new.glb.gz','shared/model-imports.json','shared/tactical-variant-manifest.mjs'],'model-import');
  fast(['public/images/ship-live.svg'],'model-import');
+ fast(['ship-imports/centurion/centauri-centurion-painted.glb.gz'],'model-import');
  fast(['src/style.css'],'presentation');
  fast(['modules/starship-designer/core.mjs'],'designer',true);
  fast(['tests/automated-api.test.mjs'],'test-maintenance');
@@ -36,8 +37,8 @@ test('all distinct legacy and new browser cases are registered exactly once, wit
  for(const script of ['showcase-scs-browser','minbari-scs-browser','minbari-tactical-acceptance','small-craft-tactical-browser','tactical-lod-browser','stage3-fleet-performance','stage3-worker-performance','carrier-browser-acceptance','self-repair-browser-smoke','secundus-shuttle-browser-smoke','breaching-pod-browser-smoke','churio-browser-smoke','churio-boarding-browser-acceptance','white-star-browser-smoke','map-environment-browser-smoke','solo-circle-browser-smoke','lobby-preview-browser-smoke','hyperspace-current-browser-smoke'])assert.ok(cases.some(c=>c.script===script+'.mjs'),script);
 });
 
-test('new capacitor power architecture plus ship data needs full integrated release verification',()=>{
- const p=planPaths(['shared/vorlon-power.mjs','shared/vorlon-combat-bridge.mjs','ship-imports/vorlon-stage2/battle-destroyer.draft.json']);assert.equal(p.mode,'full');assert.deepEqual(p.groups,GROUPS);assert.equal(p.designer,true);
+test('capacitor architecture plus ship data uses the affected power and Vorlon checks, not full release verification',()=>{
+ const p=planPaths(['shared/vorlon-power.mjs','shared/vorlon-combat-bridge.mjs','ship-imports/vorlon-stage2/battle-destroyer.draft.json']);assert.equal(p.mode,'fast');assert.equal(p.route,'ship-import');assert.ok(p.specialists.jobs.includes('vorlon'));assert.ok(p.domainPlan.tests.includes('tests/vorlon-power-stage2.test.mjs'));assert.ok(!p.designer);assert.ok(!p.converter);assert.ok(!p.groups.includes('ship-centauri'));
 });
 
 test('Planet-Cracker automatic acceptance is centrally scoped and original diagnostic remains manual',()=>{
@@ -45,10 +46,11 @@ test('Planet-Cracker automatic acceptance is centrally scoped and original diagn
  assert.doesNotMatch(workflow,/^  pull_request:/m);
  assert.match(workflow,/workflow_dispatch:/);
  assert.match(workflow,/node scripts\/run-ci-browser\.mjs planet-cracker/);
- for(const path of ['shared/planet-cracker-beam.mjs','shared/planet-killer-state.mjs','shared/ships/vorlon/vorlon-planet-killer-v1.mjs','ship-imports/vorlon-planet-killer-v1/ship.json','src/PlanetCrackerSetup.jsx','src/ScenarioMapOverlay.jsx','scripts/planet-cracker-browser.mjs','tests/planet-cracker-battle.test.mjs','tests/planet-killer-stage5.test.mjs','.github/workflows/planet-cracker-stage4.yml']){
+ for(const path of ['shared/planet-cracker-beam.mjs','shared/planet-killer-state.mjs','shared/ships/vorlon/vorlon-planet-killer-v1.mjs','ship-imports/vorlon-planet-killer-v1/ship.json','src/PlanetCrackerSetup.jsx','src/ScenarioMapOverlay.jsx','scripts/planet-cracker-browser.mjs','.github/workflows/planet-cracker-stage4.yml']){
   const p=planPaths([path]);assert.ok(p.groups.includes('planet-cracker'),path);assert.ok(p.specialists.tests.includes('tests/planet-killer-stage5.test.mjs'),path);
  }
  for(const path of ['shared/weapon-effects.mjs','shared/visual-size-catalogue.mjs','src/Map3D.jsx','src/FleetSetup.jsx'])assert.ok(!planPaths([path]).groups.includes('planet-cracker'),path);
+ for(const path of ['tests/planet-cracker-battle.test.mjs','tests/planet-killer-stage5.test.mjs']){const p=planPaths([path]);assert.deepEqual(p.groups,[]);assert.deepEqual(p.domainPlan.tests,[path]);}
  assert.equal(planPaths(['.github/workflows/planet-cracker-stage4.yml']).route,'maintenance');
 });
 
@@ -83,9 +85,9 @@ test('native desktop checks are scoped to the changed interaction domain',()=>{
  assert.match(gate,/\["CONVERTER","BROWSER","DESKTOP","DESIGNER"\]/);
 });
 
- test('cross-engine Shadow consolidation requires full gate, unlike routine hull imports',()=>{
+ test('cross-engine Shadow consolidation uses relevant shared and Shadow rules, not full release checks',()=>{
  const p=planPaths(['shared/shadow-phasing.mjs','shared/vorchan-damage.mjs','shared/automated-battle.mjs','shared/fighter-catalog.mjs']);
- assert.equal(p.mode,'full');assert.deepEqual(p.groups,GROUPS);assert.equal(p.converter,true);assert.equal(p.designer,true);
+ assert.equal(p.mode,'fast');assert.ok(p.specialists.jobs.includes('first-one-dimensional'));assert.ok(p.domainPlan.tests.includes('tests/shadow-phasing.test.mjs'));assert.ok(p.domainPlan.tests.includes('tests/guided-combat.test.mjs'));assert.ok(!p.converter);assert.ok(!p.designer);
  assert.equal(planPaths(['shared/shadow-phasing.mjs']).mode,'fast');
  });
 

@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch({headless:true});
+try{
+ const page=await browser.newPage({viewport:{width:1100,height:900}}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:5173/tests/fixtures/hyperspace-terrain.html');
+ const choice=page.getByLabel('New Terrain Feature',{exact:true}),add=page.getByRole('button',{name:'Add Terrain Feature',exact:true});
+ const pick=(q,r)=>page.locator('svg[aria-label="Hyperspace terrain hex map"] polygon[data-q="'+q+'"][data-r="'+r+'"]').click();
+ await choice.selectOption('hyperspace-whirlpool');await add.click();await pick(5,10);
+ assert.equal(await add.isDisabled(),true,'second singularity remains gated');
+ await choice.selectOption('hyperspace-waveform');assert.equal(await add.isEnabled(),true);await add.click();await pick(4,10);
+ await choice.selectOption('hyperspace-rapids');assert.equal(await add.isEnabled(),true);await add.click();await pick(3,10);
+ await page.getByRole('combobox',{name:'Player One',exact:true}).selectOption('1');
+ await page.getByRole('combobox',{name:'Player Two',exact:true}).selectOption('0');
+ await page.getByRole('button',{name:'Save Terrain Scenario'}).click();
+ await page.waitForFunction(()=>window.savedTerrain?.terrainHazards?.length===3);
+ const patch=await page.evaluate(()=>window.savedTerrain);
+ assert.equal(patch.battlefieldType,'hyperspace');
+ assert.deepEqual(patch.terrainHazards.map(h=>h.type),['hyperspace-whirlpool','hyperspace-waveform','hyperspace-rapids']);
+ assert.deepEqual(patch.terrainHazards[0].centre,{q:5,r:10});
+ assert.deepEqual(patch.terrainHazards[1].hexes,[{q:4,r:10}]);
+ assert.deepEqual(patch.terrainHazards[2].hexes,[{q:3,r:10}]);
+ assert.deepEqual(patch.terrainHazards[2].resistanceByOwner,{p1:1,p2:0});
+ await page.getByRole('button',{name:'Reopen Saved Terrain'}).click();
+ assert.equal(await page.getByLabel('Selected Terrain Zone').locator('option').count(),4);
+ assert.equal(await page.getByRole('combobox',{name:'Player One',exact:true}).inputValue(),'1');
+ assert.deepEqual(errors,[]);
+ console.log('PASS add all three categories, save validated descriptors and reopen with correct resistance declarations');
+}finally{await browser.close();}

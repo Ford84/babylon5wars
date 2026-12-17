@@ -28,9 +28,11 @@ const modelTool=paths.some(p=>/^(?:scripts\/(?:replace-model|model-import-review
 if(model||modelTool){
  const {verifyModelImports}=await import('./model-import-review.mjs');
  const {packModel}=await import('./replace-model.mjs');
- const {validateAssetBytes}=await import('./audit-assets.mjs');
+ const {validateAssetBytes,assetManifest}=await import('./audit-assets.mjs');
  verifyModelImports(base);
- for(const path of paths.filter(p=>p.startsWith('public/models/')&&existsSync(p))){
+ const deleted=new Set(paths.filter(p=>p.startsWith('public/models/')&&!existsSync(p)));
+ if(deleted.size)for(const entry of assetManifest())assert.ok(!deleted.has('public'+entry.url),'Cannot remove active asset '+entry.url);
+ for(const path of paths.filter(p=>p.startsWith('public/models/')&&/\.(?:glb(?:\.gz)?|stl)$/.test(p)&&existsSync(p))){
   const bytes=readFileSync(path);
   if(path.endsWith('.glb.gz')&&!/^public\/models\/(?:tactical|compressed|gpu-candidates)\//.test(path))packModel(bytes);
   else if(path.endsWith('.glb.gz'))validateAssetBytes(bytes,'glb-gzip');
@@ -115,11 +117,12 @@ if(has('tests/centauri-fleet-review.test.mjs')){
 }
 for(const path of related)assert.ok(existsSync(path),'Missing planned test: '+path);
 const npm=args=>{const r=spawnSync('npm',args,{stdio:'inherit'});if(r.error)throw r.error;assert.equal(r.status,0,'npm '+args.join(' ')+' failed');};
-// Three.js geometry checks use the locked dependencies, but never launch a browser.
-if(related.has('tests/showcase-model-geometry.test.mjs')||related.has('tests/model-loader.test.mjs')||related.has('tests/jump-point-visuals.test.mjs')||related.has('tests/terrain-model-layer.test.mjs')||domainPlan.unmappedUI.length||specialists.tests.length)npm(['ci','--no-audit','--no-fund']);
+// Geometry and React rendering checks use locked dependencies, without launching a browser.
+const movementUI=paths.includes('src/MovementActions.jsx');
+if(movementUI||related.has('tests/jump-power.test.mjs')||related.has('tests/power-actions-render.test.mjs')||related.has('tests/showcase-model-geometry.test.mjs')||related.has('tests/model-loader.test.mjs')||related.has('tests/jump-point-visuals.test.mjs')||related.has('tests/terrain-model-layer.test.mjs')||domainPlan.unmappedUI.length||specialists.tests.length)npm(['ci','--no-audit','--no-fund']);
 if(related.size)run(['--test',...related]);
-if(domainPlan.unmappedUI.length){
- console.log('Unmapped UI modules require a frontend compile: '+domainPlan.unmappedUI.join(', '));
+if(movementUI||domainPlan.unmappedUI.length){
+ console.log('Changed UI modules require a frontend compile: '+[...(movementUI?['src/MovementActions.jsx']:[]),...domainPlan.unmappedUI].join(', '));
  npm(['run','build']);
 }
 console.log('Fast validation complete: '+route+'; '+related.size+' relevant test files; no full acceptance.');

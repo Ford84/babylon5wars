@@ -1,5 +1,6 @@
+import {resolveMovingWaveformContacts} from './hyperspace-effect-stack.mjs';
 import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
-// Experimental scenario adapter, not exposed by normal Worker battle setup.
+// Public single-map scenario adapter for reviewed hulls and craft.
 // Kitchen Sink §12.5.10/Table 15. Damage uses existing physical armour reducers.
 import {waveformClass,waveformDamage,validateHyperspaceWaveforms} from './hyperspace-hazards.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
@@ -59,7 +60,7 @@ export function moveBattleWaveforms(s,die){
   if(!w.speed)continue;
   for(let i=0;i<w.speed;i++){
    w.hexes=w.hexes.map(p=>advanceHex(p,w.direction));
-   for(const unit of units)if(alive(unit,s.turn)&&intersects(w,unit))resolveWaveformContact(s,unit,w,(w.direction+3)%6,die);
+   resolveMovingWaveformContacts(s,units.filter(unit=>alive(unit,s.turn)&&intersects(w,unit)),w,(w.direction+3)%6,die);
   }
   s.journal.push({turn:s.turn,phase:s.phase,type:'hyperspace_waveform_moved',hazardId:w.id,hexes:structuredClone(w.hexes)});
  }

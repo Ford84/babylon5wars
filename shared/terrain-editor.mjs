@@ -1,7 +1,7 @@
 import {isGeneratedBlackHoleId,makeBlackHoleField,validateBlackHoleField,blackHoleField,blackHoleMapForField,isBlackHoleMap} from './black-hole-battlefield.mjs';
 import {MAP_PRESETS,boardHexes,boardContains,boardHexAt} from './battle-setup.mjs';
 import {validateTerrainHazards} from './terrain-hazards.mjs';
-import {canonicalPlanetFootprint,isBlackHole,BLACK_HOLE_MODEL,sameFootprint,DEFAULT_PLANET_MODEL,planetaryEdgeHexes,TERRAIN_DISPLAY_COLOURS,hasContinentalDistance,isPlanetAtmosphere,withPlanetAtmospheres,continentalAtmosphere} from './terrain-models.mjs';
+import {canonicalPlanetFootprint,isBlackHole,BLACK_HOLE_MODEL,sameFootprint,DEFAULT_PLANET_MODEL,planetaryEdgeHexes,TERRAIN_DISPLAY_COLOURS,hasContinentalDistance,isPlanetAtmosphere,withPlanetAtmospheres,continentalAtmosphere,PLANETOID_MODELS} from './terrain-models.mjs';
 export {planetaryEdgeHexes};
 export const BATTLEFIELD_TYPES=Object.freeze({'normal-space':'Normal Space',hyperspace:'Hyperspace',nebula:'Nebula','electromagnetic-storm':'Electromagnetic Storm','black-hole':'Black Hole','black-hole-close':'Black Hole – Close Proximity'});
 export const TERRAIN_LABELS=Object.freeze({debris:'Debris Field',planet:'Planet',moon:'Moon / Planetoid',atmosphere:'Atmosphere',gravity:'Gravity Well',asteroid:'Asteroid Field',dust:'Dust Cloud',nebula:'Nebula (Local Visual Zone)','meteor-swarm':'Meteor Swarm','electromagnetic-storm':'Electromagnetic Storm (Local Zone)','dark-matter-cloud':'Dark Matter Cloud'});
@@ -58,6 +58,21 @@ export function newTerrainZone(type,zones,map=MAP_PRESETS.standard){
  if(type==='black-hole')return {id:'terrain-'+n,type:'planet',modelId:BLACK_HOLE_MODEL.id,boardEdge:'bottom',curvature:0,hexes:planetaryEdgeHexes(map,'bottom',0)};
  if(type==='individual-asteroid')return {id:'terrain-'+n,type:'asteroid',modelId:'asteroid-01',asteroidRadius:0,asteroidRotation:0,hexes:[]};
  return {id:'terrain-'+n,type,hexes:[],...(type==='planet'?{modelId:DEFAULT_PLANET_MODEL,boardEdge:'bottom',curvature:0,hexes:planetaryEdgeHexes(map,'bottom',0)}:type==='moon'?{modelId:'planet-barren'}:type==='debris'?{strength:1}:type==='atmosphere'?{thickness:1}:type==='gravity'?{strength:1,edge:0}:type==='meteor-swarm'?{classModifier:0}:{})};
+}
+
+ // A placement is a new physical body, not another patch of the selected body.
+ // Reuse an empty draft on its first click; subsequent clicks get fresh IDs.
+ // Appearance may be shared, but linked gravity/atmosphere and hexes are not.
+export function placeMoonInstance(map,zones,selectedId,centre,radius=0,appearance){
+ const selected=zones.find(h=>h.id===selectedId&&h.type==='moon');
+ if(!selected)throw RangeError('Select a Moon / Planetoid first');
+ const modelId=appearance??selected.modelId;
+ if(!Object.hasOwn(PLANETOID_MODELS,modelId))throw RangeError('Choose a selectable Moon / Planetoid appearance');
+ const hexes=paintTerrainHexes(map,[],centre,radius);
+ if(!selected.hexes.length)return {zones:zones.map(h=>h.id===selectedId?{...h,modelId,hexes}:h),selectedId};
+ if(zones.length>=126)throw RangeError('Maximum number of local terrain features reached');
+ const moon={...newTerrainZone('moon',zones,map),modelId,hexes};
+ return {zones:[...zones,moon],selectedId:moon.id};
 }
 
 // Presentation only: describe the rules currently executed by terrain-
@@ -125,6 +140,24 @@ export function terrainFeatureRules(zone,battlefield='normal-space'){
    'Enemy units inside the cloud are concealed unless detected; contacts reveal limited position and class information rather than full ship details.',
    'Allocate EW to sensor pings from inside the cloud: normal range is 5 hexes per allocated EW point. Offensive EW costs increase with the age of the contact.',
    'Stale echoes restrict targeting; ballistic fire requires a current contact. First One environmental resistance doubles detection range while retaining normal reveal range and eligible jammer benefits.'
+  ];
+  case 'hyperspace-whirlpool':return [
+   'Within 50 hexes of the singularity, units drift with the selected rotation before movement and one hex inward after movement.',
+   'Directional manoeuvre thrust costs with/against the spiral are multiplied by ½/2 at range 1–10, ⅔/1.5 at range 11–30 and ¾/1.25 at range 31–50, rounded to the nearest integer.',
+   'Entering the singularity triggers a modified 1D20 check: 4 or less rides the edge; 5–8 is flung away; 9–15 is expelled from the battle; 16+ is destroyed. Surviving outcomes can inflict speed- and size-based damage; fighters roll individually.',
+   'First One hyperspace resistance subtracts 4 from the singularity roll. Only one whirlpool is supported.'
+  ];
+  case 'hyperspace-waveform':return [
+   'A waveform occupies a straight row of hexes. It can remain stationary or move at its configured speed and direction after unit movement.',
+   'Contact causes standard damage equal to (absolute unit speed + waveform speed) × size multiplier, rounded to the nearest integer; armour applies.',
+   'Size multipliers: light fighter 0.5, medium fighter 0.75, heavy fighter or shuttle 1, medium ship 2, heavy combat vessel 4, capital ship 6, enormous unit 10.',
+   'Units with First One hyperspace resistance use the next smaller size category; light fighters with this resistance take no waveform damage.'
+  ];
+  case 'hyperspace-rapids':return [
+   'Severity ranges from 1 to 10. Eligible directional acceleration, deceleration, slides and ordinary turns cost 10% less thrust per effective severity level with the flow, or 10% more against it, rounded to the nearest integer.',
+   'At turn end, units in the field drift a number of hexes equal to effective severity in the selected flow direction. This is forced displacement, not voluntary movement.',
+   'First One hyperspace resistance reduces effective severity by the agreed 0–2 levels for that owner (default 2, minimum severity 0). Other units use the full severity.',
+   'Rapids fields cannot overlap one another.'
   ];
   default:return ['No gameplay rules summary is available for this terrain feature.'];
  }

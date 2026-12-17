@@ -164,7 +164,20 @@ test('modular Worker route contract: account, session, lobby, membership, stagin
   const {default:baseline}=await import(pathToFileURL(process.env.B5W_PARITY_BASE_WORKER).href);
   const expected=await exercise(baseline);
   assert.equal(actual.length,expected.length);
-  for(let i=0;i<actual.length;i++)assert.deepEqual(actual[i],expected[i],'Route parity: '+actual[i].name);
+  // The jump-point release intentionally extends only full active battle snapshots.
+  // Verify the new fields in this no-reinforcements/no-forced-jump scenario,
+  // then compare every other field (including status, headers and SQL) exactly.
+  const extendedSnapshots=new Set(['active host snapshot','active guest snapshot','active guest after power']);
+  for(let i=0;i<actual.length;i++){
+   const candidate=actual[i],prior=expected[i];
+   if(extendedSnapshots.has(candidate.name)){
+    assert.equal(candidate.body.forcedJumpPending,null,candidate.name+' forced jump state');
+    assert.deepEqual(candidate.body.jumpReinforcements,[],candidate.name+' reinforcement state');
+    const body={...candidate.body};
+    for(const key of ['forcedJumpPending','jumpReinforcements'])if(!Object.hasOwn(prior.body,key))delete body[key];
+    assert.deepEqual({...candidate,body},prior,'Route parity: '+candidate.name);
+   }else assert.deepEqual(candidate,prior,'Route parity: '+candidate.name);
+  }
   console.log('PASS '+actual.length+' base/candidate route comparisons including HTTP status, headers, response and ordered SQL statements');
  }
 });
