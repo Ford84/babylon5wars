@@ -123,4 +123,3 @@ export function domainTestPlan(paths){
  if(unmappedUI.size)domains.add('unmapped-ui');
  return {domains:[...domains].sort(),tests:[...tests].sort(),unmapped:[...unmapped].sort(),unmappedUI:[...unmappedUI].sort()};
 }
-
