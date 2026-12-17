@@ -1,3 +1,4 @@
+import {validateHyperspaceHull} from './hyperspace-fleet-admission.mjs';
 import {forcedUnit,forcedUnitAvailable,forcedStep,clearForcedApproach,offerForcedJump} from './forced-jump-entry.mjs';
 import {directionalHyperspaceAction,rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
 import {resolveHyperspaceEntry} from './hyperspace-effect-stack.mjs';
@@ -28,10 +29,7 @@ export function setupBattleWhirlpool(s,input){
  if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))throw new RangeError('Whirlpool requires a human-controlled hyperspace scenario without normal-space hazards');
  validateHyperspaceCraftTrial(s);
  if(!boardContains(bounds,w.centre)||s.ships.some(u=>same(u,w.centre)))throw new RangeError('Place the singularity on the map away from deployed ships');
- for(const u of s.ships){
-  const h=terrainUnitProfile(u);waveformClass(h);
-  if(!Number.isSafeInteger(h.pivotCost?.[1])||h.pivotCost[1]<=0||/travell?er/i.test(JSON.stringify(h.specialRules??{}))||/travell?er/i.test(String(h.driveType??h.jumpDriveType??'')))throw new RangeError('Unreviewed whirlpool pivot or Traveller drive');
- }
+ for(const u of s.ships)validateHyperspaceHull(terrainUnitProfile(u),{whirlpool:true});
  s.scenario.hyperspaceWhirlpool=w;
  s.hyperspaceWhirlpoolState={preTurn:0,postTurn:0};
  for(const u of s.ships)trial(u).hyperspaceWhirlpool=structuredClone(w);
