@@ -1,0 +1,41 @@
+name: Campaign Stage 11C diagnostics
+on:
+  push:
+    branches: ['feature/tactical-campaign']
+    paths:
+      - '.github/workflows/campaign-stage11c-diagnostics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    if: github.ref == 'refs/heads/feature/tactical-campaign'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: git rev-parse HEAD
+      - run: npm ci --no-audit --no-fund
+      - name: Interactive Worker and SQLite playthrough
+        id: playthrough
+        run: node --test tests/campaign-stage11-playthrough.test.mjs
+      - name: Build integrated frontend
+        if: success() || failure()
+        run: npm run build
+      - name: Install browser tooling
+        if: success() || failure()
+        run: bash scripts/install-ci-playwright.sh 1.51.1
+      - name: Existing interface acceptance suite
+        if: success() || failure()
+        run: node scripts/run-ci-browser.mjs interface
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campaign-stage11c-browser-results
+          path: ci-browser-results/
+          if-no-files-found: warn
