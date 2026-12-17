@@ -11,7 +11,7 @@ import {resolveWhirlpoolMovement} from './battle-hyperspace-whirlpool.mjs';
 const pos=u=>({q:u.q,r:u.r});
 const same=(a,b)=>a.q===b.q&&a.r===b.r;
 const trial=u=>u.private_state?.trial;
-const active=(s,u)=>!u.withdrawn&&!u.escaped&&(trial(u)?!effectiveCondition(trial(u),s.turn).shipDestroyed:u.status==='deployed'&&(u.kind!=='fighter-flight'||eligibleFighterSlots(u).length>0));
+const active=(s,u)=>!u.podAttachment&&!u.withdrawn&&!u.escaped&&(trial(u)?!effectiveCondition(trial(u),s.turn).shipDestroyed:u.status==='deployed'&&(u.kind!=='fighter-flight'||eligibleFighterSlots(u).length>0));
 const direction=(a,b)=>Array.from({length:6},(_,d)=>d).find(d=>same(advanceHex(a,d),b));
 function place(u,p){
  Object.assign(u,p);
