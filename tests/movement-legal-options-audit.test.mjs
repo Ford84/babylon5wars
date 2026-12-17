@@ -49,7 +49,7 @@ test('manual speed-only previews are separate from travel and manoeuvres and pre
 
 test('manual next-action discovery matches full small-hull legality and expands only the chosen action',()=>{
  let s=ship();
- const full=()=>movementOptions(s,1).filter(o=>o.choices[0].action.type!=='speed').map(o=>o.name);
+ const full=()=>[...new Set(movementOptions(s,1).filter(o=>o.choices[0].action.type!=='speed').map(o=>o.name))];
  const summary=()=>manualMovementOptions(s,1);
  const check=()=>{
   const opts=summary();assert.ok(opts.every(o=>o.choices.length===1));

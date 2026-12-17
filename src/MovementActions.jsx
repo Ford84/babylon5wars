@@ -22,6 +22,7 @@ export function Movement({t,ship,turn,detail,send,busy}){
  const manualKey=ship.id+':'+turn+':'+t.movement.state.version+':'+current?.name,custom=current?.compact&&manual?.key===manualKey;
  const customAllocation=custom?Object.fromEntries(Object.entries(manual.allocation).filter(([,n])=>n!==0)):null;
  const pick=basePick&&custom?{...basePick,action:{...basePick.action,thrusters:customAllocation,...(current.bioGroups?{bioDriveDirections:Object.fromEntries(Object.keys(customAllocation).map(id=>[id,t.movement.bioDirections?.[id]??manual.directions[id]??(current.bioGroups[0]==='any'?'aft':current.bioGroups[0])]))}:{})}}:basePick;
+ if(custom&&pick?.action.oddTo&&current.nominalCost%2){const main=Object.entries(customAllocation).filter(([id])=>current.bioGroups?pick.action.bioDriveDirections[id]===current.bioGroups[0]:current.mainThrusterIds.includes(id)).reduce((n,[,v])=>n+v,0);pick.action.oddTo=main>current.nominalCost/2?'main':'side';}
  const {turns,port,starboard,advance}=manualTurnControls(allOptions,state);
  const finalTravel=state.remaining===0&&state.moved>0;
  const canAdvance=!speedStage&&allOptions.some(o=>o.choices[0]?.action.type==='advance'&&o.choices[0].action.hexes===1);

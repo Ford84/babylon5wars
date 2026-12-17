@@ -65,11 +65,12 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
    if(attempted++>=allocationLimit||previews>=previewBudget)break;
    previews++;
    const c={...action,...(action.type!=='advance'?{thrusters:Object.fromEntries(Object.entries(allocation).filter(([,n])=>n))}:{}) ,...(bio&&Object.keys(proposal.directions).length?{bioDriveDirections:proposal.directions}:{})};
+   if(manualStep&&action.oddTo&&cost%2){const main=Object.entries(allocation).filter(([id])=>bio?proposal.directions[id]===bioGroups[0]:groups[0].includes(id)).reduce((n,[,v])=>n+v,0);c.oddTo=main>cost/2?'main':'side';}
    try{const r=applyVorchanStage({ship,privateState:ship.private_state,action:c,turn,mapBounds:MAP_PRESETS[mapPreset],allowExit:true});const ledger=r.nextPrivateState.trial.movement.thrusterLedger;choices.push({action:c,cost:r.engineThrustSpent-(t.movement.engineThrustSpent||0),overthrust:Object.entries(ledger).filter(([,l])=>l.used>l.rating).map(([id,l])=>({id,excess:l.used-l.rating})),remaining:r.nextPrivateState.trial.movement.state.remaining,position:r.nextShip,turnDelayRemaining:r.movement.turnDelayRemaining,...(navigationOnly||tacticalSearch?{motionFacing:r.movement.motionFacing}: {}),...(tacticalSearch?{preview:r}: {})});}catch(err){if(diagnostics)reasons.add(err.message);}
    if((firstLegalOnly||summaryOnly)&&choices.length)break;
   }
   choices.sort((a,b)=>a.overthrust.reduce((n,x)=>n+x.excess,0)-b.overthrust.reduce((n,x)=>n+x.excess,0)||a.cost-b.cost);
-  if(choices.length)templates.push({name,choices,...(compact||bioCompact?{compact:true,thrusterIds:[...new Set(groups.flat())],...(bioCompact?{bioGroups}: {})}:{})});else if(diagnostics)diagnostics.push({name,reason:[...reasons].join('; ')||'No eligible thruster distribution'});
+  if(choices.length)templates.push({name,choices,...(compact||bioCompact?{compact:true,thrusterIds:[...new Set(groups.flat())],...(bioCompact?{bioGroups}: {}),...(manualStep&&action.oddTo?{mainThrusterIds:groups[0],nominalCost:cost}:{})}:{})});else if(diagnostics)diagnostics.push({name,reason:[...reasons].join('; ')||'No eligible thruster distribution'});
  };
  const delaySegment=Math.min(state.remaining,state.turnDelayRemaining);
  if(!speedOnly)for(const hexes of new Set([1,...(tacticalSearch||compactAllocations&&!navigationOnly&&!firstLegalOnly?[delaySegment]:[]),state.remaining]))if(hexes>0)add(hexes===1?'Advance One Hex':hexes===state.remaining?'Complete Straight Movement':'Advance Until Turn Delay Satisfied',{type:'advance',hexes},0,[]);
@@ -98,8 +99,8 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
  if(hull.pivotCost!==null)for(const pair of ['forward-port','aft-starboard','forward-starboard','aft-port']){
   const [main,sideName]=pair.split('-');const direction=['forward-port','aft-starboard'].includes(pair)?1:-1;
   if(hull.agile)for(const steps of [1,2,3])add('Pivot '+steps*60+'° '+(direction===1?'Clockwise':'Anticlockwise')+' · '+pair,{type:'agile-pivot',direction,steps,thrusterPair:pair},hull.pivotCost[0]*steps,[main==='forward'?forward:aft,all[sideName]]);
-  if(!hull.agile)for(const oddTo of ['main','side'])add('Start Pivot '+(direction===1?'Clockwise':'Anticlockwise')+' · '+pair,{type:'pivot-start',direction,thrusterPair:pair,oddTo},hull.pivotCost[0],[main==='forward'?forward:aft,all[sideName]]);
-  if(!hull.agile||state.involuntaryWhirlpoolPivot)for(const oddTo of ['main','side'])add('Halt Pivot · '+pair,{type:'pivot-halt',thrusterPair:pair,oddTo},hull.pivotCost[1],[main==='forward'?forward:aft,all[sideName]]);
+  if(!hull.agile)for(const oddTo of (manualStep?['main']:['main','side']))add('Start Pivot '+(direction===1?'Clockwise':'Anticlockwise')+' · '+pair,{type:'pivot-start',direction,thrusterPair:pair,oddTo},hull.pivotCost[0],[main==='forward'?forward:aft,all[sideName]]);
+  if(!hull.agile||state.involuntaryWhirlpoolPivot)for(const oddTo of (manualStep?['main']:['main','side']))add('Halt Pivot · '+pair,{type:'pivot-halt',thrusterPair:pair,oddTo},hull.pivotCost[1],[main==='forward'?forward:aft,all[sideName]]);
  }
  if(hull.rollCost!==null){
   if(hull.agile)add('Roll 180° Immediately',{type:'agile-roll'},hull.rollCost[0],[Object.keys(e.thrusterRatings)]);
