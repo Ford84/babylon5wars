@@ -1,3 +1,5 @@
+import {commitFighterShieldOrders} from './fighter-shield-configuration.mjs';
+import {fighterFlightData} from './fighter-catalog.mjs';
 import {commitCSSDefencePower} from './chameleon-defences.mjs';
 import {setChameleonSignature,chameleonDisguised} from './chameleon-sensors.mjs';
 import {closePoint} from './jump-operations.mjs';
@@ -29,6 +31,7 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
  const {checkVictory,next}=context;
  if(command.type==='power'&&s.phase==='power'){
+  if(Object.hasOwn(command,'fighterShieldOrders'))commitFighterShieldOrders(s.fighterFlights??[],playerId,s.turn,command.fighterShieldOrders,fighterFlightData);
   const hull=hullProfile(t.libraryId),systemPower=systemPowerForHull(hull.id),jumpEngine=hull.scs.systems.find(x=>x.kind==='jump-engine');
   t=commitBattleWarp(hull,t,s.turn,{depart:command.warpDeparture??false,shutdownEngine:command.shutdownWarpEngine??null});
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
