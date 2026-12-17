@@ -70,6 +70,8 @@ try{
  await a.getByLabel('Consecutive Objective Hold Pulses',{exact:true}).fill('2');
  await a.getByLabel('Advanced Scenario JSON Editor').check();
  const editor=a.getByLabel('Scenario Definition'),scenario=JSON.parse(await editor.inputValue());
+ // A friendly forward facility prevents random arrival scatter in this scenario.
+ scenario.facilities.push({id:'alpha-forward',slot:'alpha',systemId:'east',hexId:'h-0-0',repairCapacity:0,productionCapacity:0,supply:false});
  scenario.routes[0].pulses=1;scenario.objectives[0]={slot:'alpha',kind:'hold-hex',systemId:'east',hexId:'h-3-2'};scenario.objectives[1]={slot:'beta',kind:'hold-hex',systemId:'west',hexId:'h-4-4'};
  await editor.fill(JSON.stringify(scenario));
  const created=a.waitForResponse(r=>r.url().endsWith('/api/campaigns')&&r.request().method()==='POST');
