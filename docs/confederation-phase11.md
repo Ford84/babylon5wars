@@ -52,9 +52,9 @@ Unresolved specifications remain in the Phase 9 register and Phase 10 baseline. 
 
 ### Fighter shielding
 
-Phase 9 §8 and the Phase 10 reconciled fighter records distinguish active defence from normal defence and printed armour from shield-off armour. The shared fighter path now supports explicitly verified, uniform flight orders. Voluntary shutdown grants the printed thrust bonus. Forced loss removes protection without granting that bonus. Both reactor and capacitor power controls expose the order for eligible owned flights. No catalogue entries or ships have been activated.
+Phase 9 §8 and the Phase 10 reconciled fighter records distinguish active defence from normal defence and printed armour from shield-off armour. The shared fighter path now supports explicitly verified, uniform flight orders. Voluntary shutdown grants the printed thrust bonus. Forced loss removes protection without granting that bonus. Both reactor and capacitor power controls expose the order for eligible owned flights. Reviewed pre-battle rocket-pod sacrifice is supported through fleet purchase, weapon availability and flight statistics. Its thrust bonus stacks with voluntary shield shutdown. No catalogue entries or ships have been activated.
 
-The runtime test `tests/confederation-fighter-shields.test.mjs` uses a synthetic flight through the battle dispatcher and checks ownership, per-turn orders, armour, defence, thrust and special-system loss. Mixed flights and restoration remain unimplemented.
+The runtime test `tests/confederation-fighter-shields.test.mjs` uses a synthetic flight through the battle dispatcher and checks ownership, per-turn orders, armour, defence, thrust and special-system loss. The test also checks pre-battle sacrifice and its interaction with shielding. Mixed flights and restoration remain unimplemented.
 
 ### Verification results
 
@@ -69,3 +69,7 @@ The runtime test `tests/confederation-fighter-shields.test.mjs` uses a synthetic
 - Earlier full-suite failures exposed missing optional fighter geometry in the new adapter. The adapter was corrected and the affected carrier, Chameleon and fighter regression tests passed.
 
 The completion criteria above remain open. In particular, shield-facing adjudication for ambiguous geometry and unsupported special interactions need a live decision path before any hull can use these shields. The current synthetic fixtures are for verification only.
+
+### Verification at the fighter integration revision
+
+The full source archive was built with `npm run build` and the complete assets. The build passed with the existing Vite chunk-size warning. The full suite passed 4,028 tests before the pre-battle sacrifice addition. See the PR for the final revision's regression result.
