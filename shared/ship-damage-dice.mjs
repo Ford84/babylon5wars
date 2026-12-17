@@ -3,6 +3,8 @@ import {isLightSlicer,slicerFormula} from './shadow-slicer.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {rollDice} from './dice.mjs';
+import {resolvePulse} from './pulse-fire.mjs';
+import {prepareAdvancedWeapon} from './advanced-weapon-profiles.mjs';
 import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 // Single server-owned damage journal contract for guided and automatic fire.
 export function shipDamageDice(weapon,attack,die){
@@ -12,6 +14,14 @@ export function shipDamageDice(weapon,attack,die){
  if(pulse){
   if(!option?.pulse||option.pulse.baseDice.count!==1)throw new RangeError('Missing reviewed pulse count profile');
   const volleyRoll=checked(option.pulse.baseDice.sides);
+  if(option.pulse.damageDice){
+   const profile=prepareAdvancedWeapon(weapon).pulse,rapid=option.pulse.volleyCountBonus===false;
+   const count=resolvePulse({profile,option:rapid?'rapid':'normal',targetNumber:attack.collateralFor?1:attack.targetNumber,attackRoll:attack.collateralFor?1:attack.roll,volleyRoll}).count;
+   const guns=weapon.linkedGuns??1;
+   if(!Number.isSafeInteger(guns)||guns<1)throw new RangeError('Invalid linked gun count');
+   const d=option.pulse.damageDice,pulseDamageDice=Array.from({length:count*guns},()=>Array.from({length:d.count},()=>checked(d.sides)));
+   return {volleyRoll,pulseDamageDice,damageDice:[volleyRoll,...pulseDamageDice.flat()]};
+  }
   return {volleyRoll,damageDice:[volleyRoll]};
  }
  if(attack.mode==='Flash'&&option?.accuracyDamage)return {damageDice:[]};

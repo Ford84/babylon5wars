@@ -582,3 +582,16 @@ Source review: Agents of Gaming Kitchen Sink §§12.5.9–11, Tables 14–15, pr
 - Phase 9H.3 specialist target integration: Compendium Mass Driver PDF p91, Advanced Armor, Shadow Ship Layout, Energy Diffusers and Tendrils, Power Capacitors; Kitchen Sink §§8.7.1, 10.18.1, 10.18.7, 10.18.9. Reviewed stationary Outpost and Planet-Killer admit structure-only matter fire with actual defender-selected tendril and shield/armour accounting, weighted track capacities and immutable replay. See `docs/centauri-phase9h3.md` and `tests/mass-driver-integration.test.mjs`. No historical mount activation or arbitrary specialist derelict admission.
 - Phase 9H.3 terrain extension: Compendium Hyperspace Travel/Movement within Hyperspace; Kitchen Sink §§12.5.13 and 12.6. Research Mass Driver can fire on the same single hyperspace map and between visible endpoints outside remote dark-matter zones. Intervening cloud exclusion is a conservative explicit privacy convention; hidden endpoints and cross-dimensional fire remain gated. See `docs/centauri-phase9h3.md` and `tests/mass-driver-integration.test.mjs`.
 - Phase 9H.3 user adjudication 2026-12-15: approved 120° Tavor arcs and matching retrofit arcs, armour 2, 18 boxes, Primus 6/8 underside pair, explicit retrofit d20 chart adaptation. Preserve printed Tavor 399-cell source data and all original parent charts. See `shared/mass-driver-conventions.mjs`, `shared/mass-driver-tavor-source.mjs`, `shared/mass-driver-conversions.mjs` and dedicated tests. Derived plans/records remain unregistered until artwork and import acceptance; not official source errata.
+
+## Confederation Phase 11
+
+- See [Phase 11 integration status](confederation-phase11.md) for source review, implemented coverage and outstanding work.
+
+## Confederation shared propulsion and shields
+
+Reopened the supplied Second Edition Rules Compendium and Kitchen Sink and the STW Conversion Rules Guide v2.5.2 §§2.1–2.3 (pp. 2–6), alongside the Phase 9 compendium §§3, 5–7 and Phase 10 reconciled data. The STW guide is the inherited propulsion and regenerative-shield reference. The Confederation decisions take precedence for absorption, hyperspace departure and independent timers.
+
+- Impulse drives distribute thrust across operational impulse thrusters. The loss of all thrusters doubles manoeuvre cost and imposes a scenario-long initiative penalty. Impulse thrusters are excluded from ordinary called shots. Tests exercise movement allocation and the persistent penalty.
+- Warp departure is declared in Ship Power, blocks offensive and defensive fire while permitting arming, and resolves after criticals. Damage is measured in destroyed boxes for percentile checks. Destruction on the departure turn can cause a breach. Tests exercise power, firing, failure and a complete automatic battle turn.
+- Regenerative projections use four independent facings and a separate absorption rating. The shared damage paths apply protection before location splitting and track each linked volley independently. Projector criticals and coverage collapse use the shared critical and upkeep paths. Tests exercise power, fire replay, criticals and upkeep.
+- Special First One, energy drain and ramming interactions remain unverified. No Confederation hull is enabled. See `docs/confederation-phase11.md` for remaining work and tests.

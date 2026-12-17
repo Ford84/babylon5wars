@@ -3,6 +3,7 @@ import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
 import {phaseDefenceModifier,phaseRestrictions} from './shadow-phasing.mjs';
+import {warpFiringBlocked} from './battle-warp.mjs';
 import {hasShadowLayout,hasIntegratedPilot} from './shadow-stage1.mjs';
 import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
@@ -222,7 +223,8 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const fighterJinking=fighter&&useJammer?0:rawJinking;
  const stealthModifier=sensorBypasses(shooter,target)?0:stealthDefenceModifier({stealth:(fighter||targetHull)?.specialRules?.stealth===true,lockedOn:ew.lockedOn||elintOffensive>0});
  const havocBonus=havocLockOn(target,turn,ew.lockedOn||elintOffensive>0);
- const total=defence===null?null:defence+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier+interceptorWeb;
+ const fighterHitBonus=fighter?(weapon.fighterHitBonus??0):0;
+ const total=defence===null?null:defence+fighterHitBonus+havocBonus+stealthModifier+fighterJinking+fireControl+ew.total+extra+elintOffensive-elintDefensive+modeModifier+shieldModifier+interceptorWeb;
  const blockers=[];
  if(weapon.id==='mass-driver'){
   const eligibility=massDriverResearchTarget(shooter,target,targetHull,isStarbase(targetHull));
@@ -232,6 +234,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
   if(!massDriverResearchTerrain(terrain,terrainHazards,shooter,target))blockers.push('Mass Driver requires a reviewed single-map environment without dark matter at either endpoint');
  }
  if(phaseRestrictions(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn,weapon.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
+ if(warpFiringBlocked(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn))blockers.push('Warp departure prevents firing');
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');
  if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
  if(modeRule?.excludedTargets?.includes(target.hullClass))blockers.push('Piercing cannot target fighters or shuttles');
@@ -242,6 +245,6 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  if(!attackArc.allowed)blockers.push(attackArc.reason||'Arc decision pending');
  if(!los.clear)blockers.push(los.reason||'Line of sight blocked');
  if(!direction)blockers.push('Defender must choose incoming boundary direction');
- return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,...(interceptorWeb?{interceptorWeb}:{}),...(called?{calledShot:called.hitModifier,calledSection:called.section,calledSystem:called.systemId}:{}),...(shield?{shield,shieldModifier}:{}),...(jam.state!=='none'?{jammer:jam.state}:{}),stealthModifier,...(havocBonus?{havocBonus}:{}),fighterJinking,...(antimatterRangeExtra?{antimatterRangeExtra}:{}),rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*(useJammer?jam.multiplier:ordinary.lockedOn?1:2),elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
+ return {readyForHitRoll:blockers.length===0,blockers,mountId,weaponId:weapon.id,distance,attackArc,incoming,chosenDirection:direction,los,breakdown:{baseDefence:defence,...(fighterHitBonus?{fighterHitBonus}:{}),...(interceptorWeb?{interceptorWeb}:{}),...(called?{calledShot:called.hitModifier,calledSection:called.section,calledSystem:called.systemId}:{}),...(shield?{shield,shieldModifier}:{}),...(jam.state!=='none'?{jammer:jam.state}:{}),stealthModifier,...(havocBonus?{havocBonus}:{}),fighterJinking,...(antimatterRangeExtra?{antimatterRangeExtra}:{}),rangeStepHexes:weapon.rangeHexesPerStep||1,rangeStepPenalty:(weapon.rangePenaltyPerHex-rangePenaltyAdjustment)*(useJammer?jam.multiplier:ordinary.lockedOn?1:2),elintOffensive,elintDefensive,disruptedEW,distance,rangePerHex:distance?ew.adjustedRangePenalty/distance:weapon.rangePenaltyPerHex-rangePenaltyAdjustment,lockedOn:ew.lockedOn,offensiveEW:ew.offensiveBonus,defensiveEW:ew.defensivePenalty,fireControl,rangePenalty:ew.adjustedRangePenalty,extra,modeModifier,total},hitOnD20AtOrBelow:total};
 }
 export function resolveToHit(preview,roll){if(!preview?.readyForHitRoll)throw new RangeError('Targeting preview not validated');if(!int(roll)||roll<1||roll>20)throw new RangeError('d20 must be 1–20');return {roll,hit:roll<=preview.hitOnD20AtOrBelow,targetNumber:preview.hitOnD20AtOrBelow,breakdown:preview.breakdown};}

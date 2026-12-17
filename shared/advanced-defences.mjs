@@ -20,7 +20,16 @@ import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology
 import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR,HADES} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
-export const sensorProfile=u=>u?.kind==='fighter-flight'?fighterFlightData(u.flightType):unitHull(u)??hullProfile(u?.libraryId);
+export function sensorProfile(u){
+ if(u?.kind==='fighter-flight')return fighterFlightData(u.flightType);
+ const h=unitHull(u)??hullProfile(u?.libraryId),cfg=h?.confederationSensors,t=trial(u);
+ if(!cfg?.verified||!cfg.advancedSensors||!t)return h;
+ const active=(cfg.sensorIds??[]).some(id=>{
+  const system=h.scs?.systems.find(s=>s.id===id&&s.kind==='sensor'),track=t.condition?.damage?.tracks?.[id];
+  return system&&track&&track.marked<system.boxes&&!(t.powerAllocation?.deactivated??[]).includes(id);
+ });
+ return active?h:{...h,confederationSensors:{...cfg,advancedSensors:false}};
+}
 export const sensorBypasses=(attacker,defender)=>sensorBypassesTechnology(sensorProfile(attacker),sensorProfile(defender));
 const faction=u=>breachingPodProfileById(u?.craftType)?.factions[0]??([COMBAT_FLYER,ASSAULT_FLYER].includes(armedShuttleProfile(u))?'Minbari':armedShuttleProfile(u)===LARISI?'Centauri':armedShuttleProfile(u)===TKHAR?'Narn Regime':armedShuttleProfile(u)===HADES?'Earth Alliance':u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction);
 export function defenceState(unit,turn,hull=unitHull(unit)){
@@ -83,6 +92,10 @@ export function defenceRange({attacker,target,turn,baseRangePenalty,offensiveEW,
 // Shield coverage is authoritative. Preview-only callers may use the strongest
 // shield; committed defence orders require a defender choice at overlaps.
 export function shieldSelectionForAttack({attacker,target,turn,hull=unitHull(target),range=hexDistance(attacker,target),selectedId,weapon=null}){
+ if(weapon?.shieldBypass==='tri-phasic'){
+  if(selectedId!=null)throw new RangeError('Tri-phasic fire bypasses shielding');
+  return {shield:null,choices:[],requiresChoice:false,bypassed:true};
+ }
  if(target.kind==='fighter-flight')return fighterShieldSelection(target,{range,attackerKind:attacker.kind??'ship',selectedId});
  const d=defenceState(target,turn,hull);
  if(!d?.shields?.length||!hull){if(selectedId!=null)throw new RangeError('Shield selection unavailable');return {shield:null,choices:[],requiresChoice:false};}
@@ -99,9 +112,9 @@ export function shieldForAttack(args){
  }
  return selection.shield;
 }
-export function defensiveDamage({damage,shield,adaptiveArmour,weaponCategory}){
+export function defensiveDamage({damage,shield,adaptiveArmour,weaponCategory,triPhasic=false}){
  const r=shield?absorbShieldVolleys({shield},[damage]):{damage:[damage],absorbed:[0]};
- const adaptive=adaptiveArmour?adaptiveProtection(adaptiveArmour,weaponCategory):0;
+ const adaptive=adaptiveArmour?adaptiveProtection(adaptiveArmour,weaponCategory,{triPhasic}):0;
  return {damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptive};
 }
 export function adaptiveDecisionRequired(t,turn){

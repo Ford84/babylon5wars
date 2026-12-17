@@ -298,7 +298,7 @@ function completeTurn(s,die=rollDie){
  s.shadowFighterDischargePreparedTurn=s.turn;
  }
  if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
- finishShadowFighterTurn(s);finishShadowPhases(s);if(s.scenario?.npcScenario){s.npcCompletedTurn=s.turn;updateNpcProgress(s,s.turn);}if(checkVictory(s,die))return;
+ finishShadowFighterTurn(s);finishShadowPhases(s);for(const ship of s.ships.filter(x=>live(x,s.turn)))finishBattleWarp(ship,s.turn,die,(type,details)=>record(s,type,details));if(s.scenario?.npcScenario){s.npcCompletedTurn=s.turn;updateNpcProgress(s,s.turn);}if(checkVictory(s,die))return;
  if(s.shadowTelepaths)for(const ship of s.ships)delete trial(ship).shadowTelepathControl;
  closeDewActivationResearchTurn(s);s.turn++;deployArrivedReinforcements(s);resetMineDetectionSpend(s);delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
@@ -381,3 +381,4 @@ export function executeResearchStep(state,actorId,policy,die){
  const nextState=runPassiveActions({...state,passivePlayerId:actorId},die,{requiredActors,ccewEligible,attackShips,executeCommand,policy,stepOnly:true});
  return {...nextState,passivePlayerId:null};
 }
+import {finishBattleWarp} from './battle-warp.mjs';

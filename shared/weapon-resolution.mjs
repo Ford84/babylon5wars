@@ -2,6 +2,7 @@ import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {isSlicer,isFullSlicer,slicerSweepModifier} from './shadow-stage6-weapons.mjs';
 import {isLightSlicer,slicerPenalty,segmentedAttackId} from './shadow-slicer.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
+import {warpFiringBlocked} from './battle-warp.mjs';
 import {modernShotCard,modernShotModifiers,modernProfiles} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {chaffPenalty} from './ship-missile-technology.mjs';
@@ -29,7 +30,7 @@ const mountById=new Map(LIB.weaponMounts.map(x=>[x.id,x]));
 export const attackId=s=>s.collateralFor?collateralKey(s):segmentedAttackId(s);
 export function initialWeaponHistory(turn=1,libraryId=LIB.id){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
- return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>m.weaponId!=="planet-cracker-beam"&&!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:(modernProfiles(hullProfile(libraryId))&&['lightning-cannon','discharge-gun'].includes(m.weaponId)?(m.weaponId==='discharge-gun'?4:1):Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots)))},(_,i)=>[i+1,{lastFiredTurn:isSlicer(m.weaponId)?turn-3:0,lastActivatedTurn:isSlicer(m.weaponId)?turn-2:turn}]))]));
+ return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>m.weaponId!=="planet-cracker-beam"&&!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:(modernProfiles(hullProfile(libraryId))&&['lightning-cannon','discharge-gun'].includes(m.weaponId)?(m.weaponId==='discharge-gun'?4:1):Math.max(...(hullProfile(libraryId).weapons.find(w=>w.id===m.weaponId)??weaponRecord(m.weaponId)).firingOptions.map(o=>o.shots)))},(_,i)=>[i+1,{lastFiredTurn:isSlicer(m.weaponId)?turn-3:0,lastActivatedTurn:isSlicer(m.weaponId)?turn-2:turn}]))]));
 }
 export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={},compareChameleon=false,scenario={}}){
  if(!Number.isInteger(turn)||turn<1||!Array.isArray(ships)||!Array.isArray(declarations)||!Array.isArray(defences)||!Array.isArray(rolls))throw new RangeError('Invalid fire resolution');
@@ -67,6 +68,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const condition=trial?.condition?effectiveCondition(trial,turn):null;
   if(condition?.shipDestroyed)blockers.push('Ship destroyed');
   if(phaseRestrictions(trial?.condition?.damage,turn,weapon?.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
+  if(warpFiringBlocked(trial?.condition?.damage,turn))blockers.push('Warp departure prevents firing');
   if(condition?.satelliteWeaponsLocked)blockers.push('Satellite towed, stabilising or deactivated');
   if(condition?.commandDisabled)blockers.push('Command systems disabled');
   if(condition?.powerOff)blockers.push('Reactor shut down');

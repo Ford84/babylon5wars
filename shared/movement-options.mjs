@@ -1,6 +1,7 @@
 import {isShadowOutpost} from './shadow-outpost.mjs';
 import {isDeceleration,speedThrustCost} from './movement-rules.mjs';
 import {hasBioDrives} from './shadow-stage1.mjs';
+import {impulseConfig,impulseEmergency} from './impulse-drive.mjs';
 import {bioManoeuvreAllocations,BIO_DIRECTIONS} from './bio-movement-options.mjs';
 import {combinedHyperspaceManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
 import {isStarbase} from './starbase-rules.mjs';
@@ -34,7 +35,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
  }
  if(isStarbase(hull))return [];
  if(isOrbitalSatellite(hull))return [];
- const bio=hasBioDrives(hull),prior=t.movement?.turn===turn?t.movement.bioDirections??{}:{};
+ const bio=hasBioDrives(hull),impulse=impulseConfig(hull),emergency=impulseEmergency(hull,t),prior=t.movement?.turn===turn?t.movement.bioDirections??{}:{};
  const all=bio?Object.fromEntries(BIO_DIRECTIONS.map(d=>[d,Object.keys(e.thrusterRatings).filter(id=>e.thrusterRatings[id]>0&&(!prior[id]||prior[id]===d))])):thrusterGroups(t.libraryId),{forward,aft}=all;
  const side=d=>all[(reverse?-d:d)===1?'port':'starboard'];
  const templates=[];let previews=0;
@@ -42,7 +43,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
   if(firstLegalOnly&&templates.length)return;
   try{cost=combinedHyperspaceManoeuvreCost(t,state,hull,action,cost);}catch(e){diagnostics?.push({name,reason:e.message});return;}
   if(tacticalSearch&&(!['advance','turn','slide','pivot-start','pivot-halt','agile-pivot','agile-roll','roll-halt','extended-start','extended-complete','extended-cancel'].includes(action.type)||previews>=previewBudget))return;
-  if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0)){diagnostics?.push({name,reason:'Manoeuvre cost exceeds total engine thrust'});return;}
+  if(cost*(emergency?2:1)>e.freeThrust+(t.powerAllocation?.purchasedThrust||0)){diagnostics?.push({name,reason:'Manoeuvre cost exceeds total engine thrust'});return;}
   // Lazy allocation enumeration preserves the human UI's original ordering.
   // AI callers can cap work without materialising large combinatorial arrays.
   function* distribute(ids,n){if(!ids.length){if(n===0)yield {};return;}if(ids.length===1){yield {[ids[0]]:n};return;}for(let i=0;i<=n;i++)for(const rest of distribute(ids.slice(1),n-i))yield {[ids[0]]:i,...rest};}
@@ -55,9 +56,9 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
   const ledger=t.movement.thrusterLedger??{},compact=!bio&&(firstLegalOnly||compactAllocations)&&!isLightCombatVessel(hull)&&largeAllocationSpace(groups,cost)&&groups.flat().every(id=>Object.hasOwn(ledger,id));
   const choices=[],reasons=new Set();
   let attempted=0;
-  const proposals=bio?bioManoeuvreAllocations({cost,groups:groups.map(ids=>BIO_DIRECTIONS.find(d=>all[d]===ids)??'any'),ratings:e.thrusterRatings,prior,ledger}):null;
-  for(const proposal of bio?proposals:compact?representativeThrusterAllocations(groups,cost,ledger,t.thrusterCriticalEffects):allocations()){
-   const allocation=bio?proposal.allocation:proposal;
+  const proposals=emergency?[{allocation:{},directions:{}}]:impulse?bioManoeuvreAllocations({cost,groups:['any'],ratings:Object.fromEntries(impulse.thrusterIds.map(id=>[id,e.thrusterRatings[id]])),ledger}):bio?bioManoeuvreAllocations({cost,groups:groups.map(ids=>BIO_DIRECTIONS.find(d=>all[d]===ids)??'any'),ratings:e.thrusterRatings,prior,ledger}):null;
+  for(const proposal of bio||impulse?proposals:compact?representativeThrusterAllocations(groups,cost,ledger,t.thrusterCriticalEffects):allocations()){
+   const allocation=bio||impulse?proposal.allocation:proposal;
    if(attempted++>=allocationLimit||previews>=previewBudget)break;
    previews++;
    const c={...action,...(action.type!=='advance'?{thrusters:Object.fromEntries(Object.entries(allocation).filter(([,n])=>n))}:{}) ,...(bio&&Object.keys(proposal.directions).length?{bioDriveDirections:proposal.directions}:{})};

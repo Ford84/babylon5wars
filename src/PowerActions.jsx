@@ -13,6 +13,8 @@ import {advancedSystemConfig,calculateReactorBudget,prepareShipPower,generalSyst
 import {guardianModeForMount,guardianPowerMode,modeSwitchingMounts,isGuardianArray} from '../shared/guardian-array.mjs';
 import {hullProfile} from '../shared/vorchar.mjs';
 import React,{useState} from 'react';
+import ConfederationPowerActions from './ConfederationPowerActions.jsx';
+import {regenerativeConfig,planRegenerativePower} from '../shared/regenerative-shields.mjs';
 import {SYSTEMS,systemPowerForHull,effectiveCondition,labelSystem} from '../shared/ship-condition.mjs';
 import {extraEWCost} from '../shared/preturn.mjs';
 import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs';
@@ -31,6 +33,7 @@ function ReactorPowerActions({t,ship,turn,send,busy,detail}){
  const specialist=advancedSystemConfig(hull),sustained=t.advancedSystems?.sustained??{};
  const e=effectiveCondition(t,turn),tractors=hull.scs.systems.filter(x=>x.kind==='tractor'&&!e.destroyedSystems.includes(x.id)),guardians=modeSwitchingMounts(hull).filter(m=>!e.destroyedSystems.includes(m.id));
  const [shieldChoice,setShieldChoice]=useState(null);
+ const [regenOrders,setRegenOrders]=useState({}),[warpDeparture,setWarpDeparture]=useState(false),[shutdownWarpEngine,setShutdownWarpEngine]=useState('');
  const [guardianModes,setGuardianModes]=useState(()=>Object.fromEntries(guardians.map(m=>{const mode=guardianModeForMount(t,m.id);return [m.id,mode.pendingMode||mode.mode];})));
  const modes=Object.fromEntries(guardians.map(m=>[m.id,guardianPowerMode(t,turn,guardianModes[m.id],m.id,hull.weapons.find(w=>w.id===m.weaponId))]));
  const forcedCloud=(t.shadowCloud?.exposure?.inside?t.shadowCloud.disabled:[]).filter(id=>Object.hasOwn(systemPower,id)&&!e.destroyedSystems.includes(id));
@@ -40,7 +43,9 @@ function ReactorPowerActions({t,ship,turn,send,busy,detail}){
  const forced=basePower-e.reactorLoss+inactive.filter(id=>!forcedCloud.includes(id)).reduce((n,id)=>n+systemPower[id],0)<0,off=shutdown||forced||e.shockReactorDrained||e.destroyedSystems.includes('reactor');
  const g=specialist.gravitic,emitters=Object.values(g?.emitters??{}).filter(x=>!e.destroyedSystems.includes(x.id)&&!e.destroyedSystems.includes(x.generatorId)&&!inactive.includes(x.generatorId));
  const gravitic=g?graviticShieldPowerPlan(g,t.advancedSystems,{turn,selected:off?[]:shieldChoice===null?undefined:shieldChoice.filter(id=>emitters.some(x=>x.id===id)),dead:e.destroyedSystems,deactivated:inactive,shutdown:off}):null;
- const shieldPower=gravitic?.totalPower??0;
+ const regen=regenerativeConfig(hull);let regenPower=0,regenError='';
+ try{if(regen)regenPower=planRegenerativePower(regen,t.condition.damage.regenerativeShields,{turn,dead:e.destroyedSystems,deactivated:inactive,shutdown:off||!!t.jump?.maintaining,orders:off||t.jump?.maintaining?{}:regenOrders}).power;}catch(err){regenError=err.message;}
+ const shieldPower=(gravitic?.totalPower??0)+regenPower;
  const reserved=off||t.jump?.maintaining?{}:Object.fromEntries(tractors.map(x=>[x.id,Math.max(0,Number(tractorReserve[x.id]??0))]));
  const doubleIds=off||t.jump?.maintaining?[]:Object.keys(specialist.sustained).filter(id=>!inactive.includes(id)&&!e.destroyedSystems.includes(id)&&(doubleArm.includes(id)||sustained[id]?.active));
  const sustainedPower=doubleIds.reduce((n,id)=>n+specialist.sustained[id].power,0),tractorPower=Object.values(reserved).reduce((a,b)=>a+b,0),spare=Math.max(0,available-tractorPower-sustainedPower-shieldPower);
@@ -56,7 +61,9 @@ function ReactorPowerActions({t,ship,turn,send,busy,detail}){
   {Object.entries(specialist.sustained).map(([id,cfg])=><div key={id}><label className="check-row"><input type="checkbox" disabled={off||!!t.jump?.maintaining||inactive.includes(id)||e.destroyedSystems.includes(id)||!!sustained[id]?.active} checked={doubleIds.includes(id)} onChange={ev=>setDoubleArm(old=>ev.target.checked?[...old,id]:old.filter(x=>x!==id))}/>Double Arm {labelSystem(id,t.libraryId)} · +{cfg.power} Power</label><p>Armed {sustained[id]?.armed??0}/{cfg.armingTurns} Turns{sustained[id]?.cooldownTurn===turn?' · Mandatory Offline Turn':''}{sustained[id]?.active?' · Continuing Beam':''}</p></div>)}
   {tractors.map(b=><label key={b.id} data-scs-action={b.id} tabIndex={-1}>Tractor Power Reservation · {labelSystem(b.id,t.libraryId)}<input type="number" min="0" max={available} step="1" disabled={off||!!t.jump?.maintaining} value={tractorReserve[b.id]??0} onChange={e=>setTractorReserve(old=>({...old,[b.id]:Math.max(0,Math.floor(Number(e.target.value)||0))}))}/>{(detail.tractorLinks??[]).filter(l=>l.sourceId===ship.id&&l.beamId===b.id).map(l=><span key={l.targetId}>Maintain Link: {l.requiredPower} Power Required</span>)}</label>)}
   {off?<p className="error">Reactor Shutdown: No Powered Systems Or Purchased Thrust This Turn.{forced?' Deactivate more systems to cover the shortage, or commit shutdown.':''}</p>:<>{bioDrive?<div className="thrust-purchase"><p><strong>Current Bio-Drive Thrust: {e.freeThrust}</strong><br/>Additional Thrust Cannot Be Purchased</p></div>:<div className="thrust-purchase"><Amount label={'Extra Thrust · '+powerPerThrust+' Power Each'} value={thrust} max={maxThrust} onChange={setThrust}/><p><strong>Current Thrust: {e.freeThrust+thrust}</strong><br/>{e.freeThrust} Available + {thrust} Extra</p></div>}{maxEW>0&&<Amount label={'Extra EW · '+(baseSensors+1)+' Power For The First Point'} value={ew} max={maxEW} onChange={setEW}/>}</>}
+  <ConfederationPowerActions hull={hull} trial={t} turn={turn} off={off} dead={e.destroyedSystems} inactive={inactive} orders={regenOrders} setOrders={setRegenOrders} depart={warpDeparture} setDepart={v=>{setWarpDeparture(v);if(v)setShutdownWarpEngine('');}} shutdownEngine={shutdownWarpEngine} setShutdownEngine={setShutdownWarpEngine}/>
+  {regenError&&<p className="error">{regenError}</p>}
   <MissileTransfers hull={hull} trial={t} turn={turn} destroyed={e.destroyedSystems} deactivated={inactive} disabled={off||!!t.jump?.maintaining||e.commandDisabled||busy} orders={missileTransfers} onChange={setMissileTransfers}/>
-  <button disabled={busy||tractorPower+sustainedPower+shieldPower>available||isStarbase(hull)&&!!budgetError} onClick={()=>send({type:'power',deactivated:inactive,...(guardians.length?{guardianModes}:{}),purchasedThrust:off?0:thrust,extraEW:off?0:ew,...(tractors.length?{tractorReserve:reserved}:{}),...(gravitic?{activeGraviticShields:gravitic.active}:{}),...(Object.keys(specialist.sustained).length?{doubleArm:doubleIds}:{}),...(!off&&!t.jump?.maintaining&&!e.commandDisabled&&missileTransfers.length?{missileTransfers}:{}),shutdown:shutdown||!!e.shockReactorDrained})}>Commit Power</button>
+  <button disabled={busy||!!regenError||tractorPower+sustainedPower+shieldPower>available||isStarbase(hull)&&!!budgetError} onClick={()=>send({type:'power',...(hull.warpDrive?{warpDeparture:!off&&warpDeparture,shutdownWarpEngine:shutdownWarpEngine||null}:{}),...(regen?{regenerativeOrders:off||t.jump?.maintaining?{}:regenOrders}:{}),deactivated:inactive,...(guardians.length?{guardianModes}:{}),purchasedThrust:off?0:thrust,extraEW:off?0:ew,...(tractors.length?{tractorReserve:reserved}:{}),...(gravitic?{activeGraviticShields:gravitic.active}:{}),...(Object.keys(specialist.sustained).length?{doubleArm:doubleIds}:{}),...(!off&&!t.jump?.maintaining&&!e.commandDisabled&&missileTransfers.length?{missileTransfers}:{}),shutdown:shutdown||!!e.shockReactorDrained})}>Commit Power</button>
  </>;
 }
