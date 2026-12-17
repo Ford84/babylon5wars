@@ -1,5 +1,7 @@
 import {primordialPilotProtection} from './shadow-primordial.mjs';
 import {initialAblativeReserves,consumeAblativeReserve,discardAblativeSections} from './ablative-reserves.mjs';
+import {regenerativeConfig,initialRegenerativeShields} from './regenerative-shields.mjs';
+import {initialBattleWarp} from './battle-warp.mjs';
 import {isSlicer,isFullSlicer,fullSlicerDamageFormula,isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
 import {isLightSlicer,slicerFormula} from './shadow-slicer.mjs';
 import {phaseDamageFatal} from './shadow-phasing.mjs';
@@ -54,7 +56,8 @@ function structureDestroyed(state,systems,section){
 }
 
 export function initialVorchanDamage(libraryId){
- return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),...newSpecialistDamage(hullProfile(libraryId)),...(hullProfile(libraryId)?.ablativeReserves?{ablativeReserves:initialAblativeReserves(hullProfile(libraryId).ablativeReserves)}:{}),tracks:Object.fromEntries(hullSystems(libraryId).filter(s=>s.verified&&int(s.boxes)&&int(s.armour)).map(s=>[s.id,{marked:0}])),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};
+ const hull=hullProfile(libraryId),regenerative=regenerativeConfig(hull),warp=initialBattleWarp(hull);
+ return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),...newSpecialistDamage(hull),...(hull?.ablativeReserves?{ablativeReserves:initialAblativeReserves(hull.ablativeReserves)}:{}),...(regenerative?{regenerativeShields:initialRegenerativeShields(regenerative)}:{}),...(warp?{warpDrive:warp}:{}),tracks:Object.fromEntries(hullSystems(libraryId).filter(s=>s.verified&&int(s.boxes)&&int(s.armour)).map(s=>[s.id,{marked:0}])),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};
 }
 export function damageSystemCandidates(token,section,libraryId){
  const systems=new Map(hullSystems(libraryId).map(s=>[s.id,s]));

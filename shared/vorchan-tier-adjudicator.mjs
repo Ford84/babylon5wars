@@ -27,6 +27,7 @@ import {initialVorchanDamage,applyVorchanStandardVolley,rollVorchanDamage} from 
 import {facingDirections} from './weapon-targeting.mjs';
 import {attackId} from './weapon-resolution.mjs';
 import {hexDistance} from './phases.mjs';
+import {applyRegenerativeAttack} from './regenerative-combat.mjs';
 export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={},cssDamageJournal={},cssDefenderChoices={},cssTrackReplay=false,cssBeamJournal=null,cssBurstJournal=null,cssEPJournal=null,cssFlashJournal=null,scenario={}}){
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
@@ -114,7 +115,11 @@ export function adjudicateVorchanShipTier({ships,attacks,rollJournal,defenderCho
   if(a&&shot.mode!=='Pulse'&&shot.mode!=='Sustained'){
    const h=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId);
    const type=weaponTypeForRecord(weapon,shot.mode),weaponCategory=type.classes??type.id;
-   Object.assign(rolledDamage,defensiveDamage({damage:rolledDamage.damage,shield:shot.breakdown?.shield,adaptiveArmour:a.adaptiveArmour,weaponCategory}));
+   Object.assign(rolledDamage,defensiveDamage({damage:rolledDamage.damage,shield:shot.breakdown?.shield,adaptiveArmour:a.adaptiveArmour,weaponCategory,triPhasic:weapon.shieldBypass==='tri-phasic'}));
+  }
+  if(targetHull?.regenerativeShields&&weapon.id!=='mass-driver'){
+   const regen=applyRegenerativeAttack({state:states[target.id],hull:targetHull,damage:rolledDamage,relative:direction.relative,attackerKind:shooter.kind??'ship',range:hexDistance(shooter,target),weapon,faceChoice:choice.regenerativeFacing});
+   states[target.id]=regen.state;rolledDamage=regen.damage;
   }
   if(a?.adaptiveArmour&&rolledDamage.damage>0)exposures.push({targetId:target.id,attackId:shot.id,weaponCategory:weaponTypeForRecord(weapon,shot.mode).classes??weaponTypeForRecord(weapon,shot.mode).id,damageBeforeArmour:rolledDamage.damage,...(rolledDamage.exposureTurn?{continuationId:JSON.stringify([shot.id,rolledDamage.exposureTurn])}:{})});
   if(weapon.id==='mass-driver'){

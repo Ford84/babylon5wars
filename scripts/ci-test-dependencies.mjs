@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('confederation-runtime',/^(?:shared\/(?:battle-warp|impulse-drive|regenerative-combat)\.mjs|tests\/confederation-runtime\.test\.mjs|src\/(?:ConfederationPowerActions|PowerActions)\.jsx)$/,'confederation-runtime confederation-defence-mechanics warp-drive'),
  entry('confederation-defences',/^(?:shared\/(?:ablative-reserves|regenerative-shields|adaptive-armour|weapon-types|advanced-fire-resolution|vorchan-damage|vorchan-tier-adjudicator)\.mjs|tests\/confederation-(?:defence-mechanics|baseline)\.test\.mjs|research\/confederation\/.+)$/,'confederation-baseline confederation-defence-mechanics adaptive-armour weapon-types advanced-fire-resolution vorchan-damage'),
  entry('warp-drive',/^(?:shared\/warp-drive\.mjs|tests\/warp-drive\.test\.mjs)$/,'warp-drive'),
  entry('map-visual-settings',/^(?:(?:shared|worker)\/map-visual-settings\.mjs|src\/(?:HyperspaceCalibration\.jsx|hyperspace-background\.js|black-hole-object\.js|Map3D\.jsx)|migrations\/20261215_map_visual_settings\.sql)$/,'map-visual-settings hyperspace-visual-settings'),

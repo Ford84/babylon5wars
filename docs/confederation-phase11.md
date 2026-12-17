@@ -1,39 +1,48 @@
-# Confederation Phase 11 — integration status
+# Confederation Phase 11 integration status
 
-This is an incomplete integration. No Confederation ship, fighter or weapon is enabled for combat. The Phase 10 transcription in `research/confederation/phase10-baseline.json` is research data and is not a runtime catalogue.
+**In progress.** The existing draft remains unready for review. No Confederation hull, fighter or weapon is enabled for combat. The Phase 10 transcription is research data, not a runtime catalogue.
 
-## Authority and review
+## Authority
 
-The Phase 9 compendium is the designer-approved interpretation. Phase 10 reconciles the source data and retains unresolved specifications. The Phase 11 offline package contains partial contracts and explicitly leaves host integration outstanding. Its tests alone cannot establish simulator compatibility.
+Use the Phase 9 Rules Compendium, Phase 10 reconciled baseline and approved decisions, and the Phase 11 offline package. The latter provides partial deterministic contracts and does not establish host integration. Original sources reviewed include the Second Edition Rules Compendium, Kitchen Sink, supplied Confederation design and weapon tables, and STW Conversion Rules Guide v2.5.2. See [rules index](rules-index.md) for inherited propulsion and shield rules and tests.
 
-The source documents reviewed for this change were the Second Edition Rules Compendium, Agents of Gaming Kitchen Sink, the supplied Confederation design and weapon tables, and the STW Conversion Rules Guide v2.5.2. The review covered the following selected clauses.
+Source SHA-256 values
 
-| Subject | Source and decision |
+- Second Edition Rules Compendium `3fabcf1ef4f89bc26c3395f7e1a9a3f6077d091e0f1c6ce4df01aa4c0dfb3cd3`
+- Kitchen Sink `5d233f73b3a1aff701d9d157417ab29ced8080d887e5aad25b4e8c7b2ed7faf2`
+- [STW guide](https://planetside.firenebula.com/startrek/resources/strulesv252.pdf) `5029c1d87e8e7221b32a99e444057ac12605764632469273faf55e5da9f5deb4`
+- Confederation weapon table `c5c2697b7a45a48055f0ff7ca04ce59393d743234152eb564128e1b6a6f8b8f8`
+- Confederation design notes `a71dcd5ba6198ce866f92b57411051a21327dda54cfca2d7186461ccc25fdac5`
+
+## Integrated so far
+
+- Explicit, verified configuration gates impulse allocation and emergency manoeuvres, warp orders and departure, and regenerative shield power and damage. Existing hulls retain their original rules.
+- Regenerative shield criticals, coverage collapse and independent volleys use shared damage, power and upkeep paths. Hybrid shield bypass and combined-class adaptive protection use the existing defence modules.
+- Section ablative reserves follow armour in the shared damage path. Phase 10 corrections remain in the research baseline.
+- Power controls expose the opt-in warp and regenerative orders. Synthetic test hulls exercise the runtime without registering or activating ships.
+
+## Outstanding completion criteria
+
+| Area | Remaining work |
 | --- | --- |
-| Regenerative shields | STW §§2.2.1–2.2.8 and Phase 9 §6. Confederation absorption is a separate designer rule. Special interactions with First Ones, energy drain and ramming still require verification before live use. |
-| Warp | STW §2.3 and Phase 9 §3. Confederation permits hyperspace departure and independent jump and warp timers. The standalone state machine takes externally supplied rolls. Departure timing, failure boundaries and reactor consequences require integration review. |
-| Ablative reserves | Phase 9 §7 and the supplied design decisions. Section reserves follow applicable armour, with internal damage bypassing them. The shared ship damage path supports explicit reserve configuration. |
-| Combined classes | Phase 9 §9 and the supplied weapon table. Class properties are retained and adaptive protection uses the lowest constituent allocation. Full firing-mode and special-weapon coverage remains outstanding. |
+| Registration and propulsion | Complete verified hull adapters, power-loss and ionically disabled engine recovery; validate all timing and source-specific cases. |
+| Shielding and fighters | Verify First One, ramming and energy-drain interactions; integrate fighter shield state, mixed flights and restoration. |
+| Weapons | Complete linked and sustained/piercing fire, phaser and tri-phasic profiles, adaptation awards, interceptor modes and energy webs. |
+| Special damage | Integrate ionic and EM shutdown, repair and power loss, immediate rocket criticals, and remaining critical categories. |
+| Ballistics | Integrate finite stocks, reload, RF capacity, variable damage and flak spillover using the existing ballistic and carrier paths. |
+| EW and boarding | Integrate advanced sensors, ELINT and AEGIS eligibility and accounting, Chopper attachment and replenishment. |
 
-Source SHA-256 values for the reviewed copies
-
-- Second Edition Rules Compendium: `3fabcf1ef4f89bc26c3395f7e1a9a3f6077d091e0f1c6ce4df01aa4c0dfb3cd3`
-- Kitchen Sink: `5d233f73b3a1aff701d9d157417ab29ced8080d887e5aad25b4e8c7b2ed7faf2`
-- [STW guide](https://planetside.firenebula.com/startrek/resources/strulesv252.pdf): `5029c1d87e8e7221b32a99e444057ac12605764632469273faf55e5da9f5deb4`
-- Confederation weapon table: `c5c2697b7a45a48055f0ff7ca04ce59393d743234152eb564128e1b6a6f8b8f8`
-- Confederation design notes: `a71dcd5ba6198ce866f92b57411051a21327dda54cfca2d7186461ccc25fdac5`
-
-This is a selected source review. A complete clause-level audit of inherited procedures remains outstanding.
-
-## Implemented and outstanding
-
-- Shared damage handling consumes explicitly configured section reserves after armour. Section destruction discards the reserve. Combined classification metadata and adaptive allocation are shared with existing mechanics.
-- Regenerative shield and warp modules expose deterministic calculations. Live power, movement, departure, critical and damage events do not yet invoke these modules. No hull has been given these capabilities.
-- Approved Phase 10 corrections, including linked power and SWAC sensor distinctions, remain in the research baseline. Missing points, locations and equipment details remain unresolved.
-- The Phase 11 package's remaining work includes registration and event adapters, impulse allocation and warp timers, conventional and regenerative shield routing, fighter state and repair, linked and sustained firing, interception modes, ionic and EM effects, ballistic stocks and spillover, EW and AEGIS, boarding and replenishment, and critical execution. These need source-backed integration and focused tests before any activation.
+Unresolved specifications remain in the Phase 9 register and Phase 10 baseline. The omitted basic critical result 13, special shield composition, EM transition and incomplete ship data require authoritative decisions or verification. No missing statistics have been inferred.
 
 ## Verification
 
-Run the focused tests with `node --test tests/confederation-*.test.mjs tests/warp-drive.test.mjs` and the existing CI planning tests. The focused regression run also covered shared damage, movement, shields, firing, interception, fighters, White Star and Vorlon defences. The offline package's 38 tests passed separately.
+`tests/confederation-runtime.test.mjs` covers shared power, damage replay, criticals, movement and an automatic battle turn with synthetic equipment. Existing focused defence, warp, firing and battle tests also run. The full asset build uses a complete checkout. Record final regression results and the reviewed commit in the PR before declaring completion.
 
-A Vite build completed in a sparse checkout. Assets outside the checkout were unresolved at build time, so a complete asset build and the repository's required merge checks remain necessary. No deployment or activation was performed.
+### Verification results
+
+- Scoped CI domain and specialist selection ran 98 test files, 756 tests passed.
+- Full asset build `npm run build` passed in a complete checkout. Vite reported its existing large-chunk warning.
+- Full `npm test` ran 4,022 tests with 4,021 passing and one failure in `automated-api.test.mjs` at the same-hex scenario, reporting “Resolve carrier escape first”. The affected test and the complete API test file passed on isolated reruns. The failure remains recorded pending investigation of the random scenario.
+- Earlier full-suite failures exposed missing optional fighter geometry in the new adapter. The adapter was corrected and the affected carrier, Chameleon and fighter regression tests passed.
+
+The completion criteria above remain open. In particular, shield-facing adjudication for ambiguous geometry and unsupported special interactions need a live decision path before any hull can use these shields. The current synthetic fixtures are for verification only.

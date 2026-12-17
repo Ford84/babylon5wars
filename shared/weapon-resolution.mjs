@@ -2,6 +2,7 @@ import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {isSlicer,isFullSlicer,slicerSweepModifier} from './shadow-stage6-weapons.mjs';
 import {isLightSlicer,slicerPenalty,segmentedAttackId} from './shadow-slicer.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
+import {warpFiringBlocked} from './battle-warp.mjs';
 import {modernShotCard,modernShotModifiers,modernProfiles} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {chaffPenalty} from './ship-missile-technology.mjs';
@@ -67,6 +68,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const condition=trial?.condition?effectiveCondition(trial,turn):null;
   if(condition?.shipDestroyed)blockers.push('Ship destroyed');
   if(phaseRestrictions(trial?.condition?.damage,turn,weapon?.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
+  if(warpFiringBlocked(trial?.condition?.damage,turn))blockers.push('Warp departure prevents firing');
   if(condition?.satelliteWeaponsLocked)blockers.push('Satellite towed, stabilising or deactivated');
   if(condition?.commandDisabled)blockers.push('Command systems disabled');
   if(condition?.powerOff)blockers.push('Reactor shut down');

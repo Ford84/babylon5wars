@@ -2,6 +2,7 @@ import {hasBioDrives} from './shadow-stage1.mjs';
 import {isLightCombatVessel,validateLcvDriveAllocation} from './lcv-rules.mjs';
 import {hullProfile} from './vorchar.mjs';
 import {speedThrusterSection} from './advanced-movement.mjs';
+import {impulseConfig} from './impulse-drive.mjs';
 import {hullSystems} from './vorchar.mjs';
 export const thrusterGroupsForSystems=systems=>Object.fromEntries(['aft','forward','port','starboard'].map(section=>[section,systems.filter(s=>s.kind==='thruster'&&(s.thrustSection??(s.id==='port_retro_thrust'||s.id==='starboard_retro_thrust'?'forward':s.section))===section).map(s=>s.id)]));
 export const thrusterGroups=id=>thrusterGroupsForSystems(hullSystems(id));
@@ -13,6 +14,11 @@ const total=a=>Object.values(a).reduce((n,v)=>n+v,0);
 export function validateManoeuvreThrusters({action,oldState,cost,allocation,libraryId,graviticDrive=hullProfile(libraryId)?.graviticDrive===true,bioGroups=null}){
  if(!action||!oldState||!Number.isInteger(cost)||cost<0||!allocation||typeof allocation!=='object'||Array.isArray(allocation))throw new RangeError('Invalid manoeuvre allocation');
  if(Object.values(allocation).some(v=>!Number.isInteger(v)||v<0)||total(allocation)!==cost)throw new RangeError('Thruster allocation must exactly equal manoeuvre cost');
+ const impulse=impulseConfig(hullProfile(libraryId));
+ if(impulse){
+  if(Object.keys(allocation).some(id=>!impulse.thrusterIds.includes(id)))throw new RangeError('Unknown impulse thruster');
+  return true;
+ }
  if(isLightCombatVessel(hullProfile(libraryId)))return validateLcvDriveAllocation(hullProfile(libraryId),allocation,cost);
  if(cost===0)return true;
  if(hasBioDrives(hullProfile(libraryId))&&!bioGroups)throw new RangeError('Bio-Drive directional groups required');

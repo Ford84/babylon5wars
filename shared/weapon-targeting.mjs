@@ -3,6 +3,7 @@ import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
 import {phaseDefenceModifier,phaseRestrictions} from './shadow-phasing.mjs';
+import {warpFiringBlocked} from './battle-warp.mjs';
 import {hasShadowLayout,hasIntegratedPilot} from './shadow-stage1.mjs';
 import {aegisCalledShotBonus} from './aegis-sensor-pods.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
@@ -232,6 +233,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
   if(!massDriverResearchTerrain(terrain,terrainHazards,shooter,target))blockers.push('Mass Driver requires a reviewed single-map environment without dark matter at either endpoint');
  }
  if(phaseRestrictions(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn,weapon.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
+ if(warpFiringBlocked(shooter.private_state?.trial?.condition?.damage??shooter.public_state?.damage,turn))blockers.push('Warp departure prevents firing');
  if(firingMode==='Flash'&&target.podAttachment&&shooter.owner_id===target.podAttachment.targetOwnerId)blockers.push('Flash fire on attached hostile pods requires combined collateral review');
  if(!modeRule||!weapon.modes.includes(firingMode))blockers.push('Unsupported firing mode');
  if(modeRule?.excludedTargets?.includes(target.hullClass))blockers.push('Piercing cannot target fighters or shuttles');

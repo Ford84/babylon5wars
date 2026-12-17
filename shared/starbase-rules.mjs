@@ -205,6 +205,7 @@ export function lightningCalledAspects(h,s){
 }
 export function ordinaryCalledSystemEligible(h,s){
  if(!h||!s||s.kind==='structure'||isStarbase(h))return false;
+ if(h.impulseDrive?.verified===true&&h.impulseDrive.thrusterIds.includes(s.id))return false;
  if(planetCrackerSystem(h,s.id))return false; // Compendium printed p89: no called shots at the beam.
  if(/^shadow(?:s)?-/i.test(h.id??'')||/shadow/i.test(h.faction??''))return false;
  // Preserve existing special Aegis exception. Nonstandard First One hulls

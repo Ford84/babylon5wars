@@ -586,3 +586,12 @@ Source review: Agents of Gaming Kitchen Sink §§12.5.9–11, Tables 14–15, pr
 ## Confederation Phase 11
 
 - See [Phase 11 integration status](confederation-phase11.md) for source review, implemented coverage and outstanding work.
+
+## Confederation shared propulsion and shields
+
+Reopened the supplied Second Edition Rules Compendium and Kitchen Sink and the STW Conversion Rules Guide v2.5.2 §§2.1–2.3 (pp. 2–6), alongside the Phase 9 compendium §§3, 5–7 and Phase 10 reconciled data. The STW guide is the inherited propulsion and regenerative-shield reference. The Confederation decisions take precedence for absorption, hyperspace departure and independent timers.
+
+- Impulse drives distribute thrust across operational impulse thrusters. The loss of all thrusters doubles manoeuvre cost and imposes a scenario-long initiative penalty. Impulse thrusters are excluded from ordinary called shots. Tests exercise movement allocation and the persistent penalty.
+- Warp departure is declared in Ship Power, blocks offensive and defensive fire while permitting arming, and resolves after criticals. Damage is measured in destroyed boxes for percentile checks. Destruction on the departure turn can cause a breach. Tests exercise power, firing, failure and a complete automatic battle turn.
+- Regenerative projections use four independent facings and a separate absorption rating. The shared damage paths apply protection before location splitting and track each linked volley independently. Projector criticals and coverage collapse use the shared critical and upkeep paths. Tests exercise power, fire replay, criticals and upkeep.
+- Special First One, energy drain and ramming interactions remain unverified. No Confederation hull is enabled. See `docs/confederation-phase11.md` for remaining work and tests.

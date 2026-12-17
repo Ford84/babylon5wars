@@ -17,6 +17,7 @@ import {selectedFiringOption} from './weapon-rate-of-fire.mjs';
 import {enhancementDamageDice} from './ship-enhancement-rules.mjs';
 import {weaponDamageAfterRange} from './weapon-damage-range.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
+import {applyRegenerativeAttack,regenerativeFacing} from './regenerative-combat.mjs';
 const dirs=['forward','aft','port','starboard'],fail=m=>{throw new RangeError(m)},int=n=>Number.isSafeInteger(n);
 const hull=u=>hullProfile(u.public_state?.libraryId??u.private_state?.trial?.libraryId);
 const active=(u,s)=>s&&!s.shipDestroyed&&!u.withdrawn&&(u.kind!=='fighter-flight'||fighterFlightStatus(s).activeCount>0);
@@ -98,8 +99,23 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
    let shield;
    if(areaPlan){const args={attacker:originFor(u),target:u,turn},selection=shieldSelectionForAttack(args);shield=selection.requiresChoice?shieldSelectionForAttack({...args,selectedId:request('shield',u,selection.choices.map(x=>x.id),{amount})}).shield:selection.shield;}
    else if(missileFlash&&u.id!==target.id){const args={attacker:originFor(u),target:u,turn},selection=shieldSelectionForAttack(args);shield=selection.requiresChoice?shieldSelectionForAttack({...args,selectedId:request('shield',u,selection.choices.map(x=>x.id),{amount})}).shield:selection.shield;}
-   else shield=u.id===target.id?attack.breakdown?.shield:u.id===source.id?null:shieldForAttack({attacker:source,target:u,turn});
-   const protection=defensiveDamage({damage:amount,shield,adaptiveArmour:adaptive,weaponCategory:category});
+   else shield=u.id===target.id?attack.breakdown?.shield:u.id===source.id?null:shieldForAttack({attacker:source,target:u,turn,weapon});
+   let protection=defensiveDamage({damage:amount,shield,adaptiveArmour:adaptive,weaponCategory:category});
+   if(h.regenerativeShields){
+    const origin=originFor(u),geometry=facingDirections(origin,u,{sameHexPrevious:origin.sameHexPrevious?.[u.id]});
+    let relative=geometry.relative,faceChoice;
+    if(!Number.isFinite(relative)){
+     faceChoice=request('regenerative',u,dirs,{collateral,amount});
+     relative=({forward:0,starboard:90,aft:180,port:270})[faceChoice];
+    }else{
+     try{regenerativeFacing(relative);}catch{
+      const index=Math.floor((((relative%360)+360)%360+45)/90)%4,faces=['forward','starboard','aft','port'];
+      faceChoice=request('regenerative',u,[faces[(index+3)%4],faces[index]],{collateral,amount});
+     }
+    }
+    const regen=applyRegenerativeAttack({state:s,hull:h,damage:protection,relative,faceChoice,attackerKind:source.kind??'ship',range:Math.max(Math.abs(origin.q-u.q),Math.abs(origin.r-u.r),Math.abs(origin.q+origin.r-u.q-u.r)),weapon});
+    s=regen.state;protection=regen.damage;
+   }
    if(adaptive&&protection.damage>0)exposures.push({targetId:u.id,attackId:attack.id,weaponCategory:category,damageBeforeArmour:protection.damage});
    amount=protection.damage;
    let section=direction;

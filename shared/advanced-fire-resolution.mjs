@@ -43,7 +43,7 @@ export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll
  const raw=result.volleys.map(v=>Math.max(1,v.damage-damageLoss));
  const defence=shield?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};
  const type=weaponTypeForRecord(weapon),category=type.classes??type.id;
- return {weaponId:weapon.id,...(sourceProfile?{weaponOrigin:weaponTechnologyOrigin(weapon,sourceProfile)}:{}),mode:'Pulse',pulse:true,rateOfFireTurns:resolvedTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category):0,weaponCategory:type.id,...(type.classes?{weaponClasses:type.classes}:{}),raking:null,piercing:false,plasma:!!type.classes&&type.armourMode==='half',matter:!!type.classes&&type.overkill==='discard'};
+ return {weaponId:weapon.id,...(sourceProfile?{weaponOrigin:weaponTechnologyOrigin(weapon,sourceProfile)}:{}),mode:'Pulse',pulse:true,rateOfFireTurns:resolvedTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category,{triPhasic:weapon.shieldBypass==='tri-phasic'}):0,weaponCategory:type.id,...(type.classes?{weaponClasses:type.classes}:{}),raking:null,piercing:false,plasma:type.armourMode==='half',matter:type.overkill==='discard'};
 }
 export function sustainedConditions({targetId,inArc,lineOfSight,movementQualified}){
  return {targetId,inArc:inArc===true,lineOfSight:lineOfSight===true,movementQualified:movementQualified===true};
@@ -57,7 +57,7 @@ export function sustainedDamage({weapon,trial,mountId,targetId,damage,shield,ada
  const key=id=>'shield:'+targetId+':'+id;
  const r=shield?absorbShieldVolleys({shield},[damage.damage],{mode:'sustained',usedDefences:used,targetId}):{damage:[damage.damage],absorbed:[0],usedDefences:used};
  const type=weaponTypeForRecord(weapon,'Sustained'),cat=type.classes??type.id;
- return {...damage,mode:'Sustained',damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,cat):0,previousArmourPaid:used.filter(k=>k.startsWith('armour:'+targetId+':')).map(k=>k.slice(('armour:'+targetId+':').length)),usedDefences:r.usedDefences,exposureTurn:state.turn-(state.active?.shots??0),weaponCategory:type.id,...(type.classes?{weaponClasses:type.classes}:{})};
+ return {...damage,mode:'Sustained',damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,cat,{triPhasic:weapon.shieldBypass==='tri-phasic'}):0,previousArmourPaid:used.filter(k=>k.startsWith('armour:'+targetId+':')).map(k=>k.slice(('armour:'+targetId+':').length)),usedDefences:r.usedDefences,exposureTurn:state.turn-(state.active?.shots??0),weaponCategory:type.id,...(type.classes?{weaponClasses:type.classes}:{})};
 }
 export function commitAdvancedFire(trial,{weapon,mountId,mode,targetId,conditions,hit,misfired=false,damage,trace=[]}){
  const state=trial.advancedSystems?.sustained?.[mountId];if(!state)return;

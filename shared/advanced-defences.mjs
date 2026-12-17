@@ -83,6 +83,10 @@ export function defenceRange({attacker,target,turn,baseRangePenalty,offensiveEW,
 // Shield coverage is authoritative. Preview-only callers may use the strongest
 // shield; committed defence orders require a defender choice at overlaps.
 export function shieldSelectionForAttack({attacker,target,turn,hull=unitHull(target),range=hexDistance(attacker,target),selectedId,weapon=null}){
+ if(weapon?.shieldBypass==='tri-phasic'){
+  if(selectedId!=null)throw new RangeError('Tri-phasic fire bypasses shielding');
+  return {shield:null,choices:[],requiresChoice:false,bypassed:true};
+ }
  if(target.kind==='fighter-flight')return fighterShieldSelection(target,{range,attackerKind:attacker.kind??'ship',selectedId});
  const d=defenceState(target,turn,hull);
  if(!d?.shields?.length||!hull){if(selectedId!=null)throw new RangeError('Shield selection unavailable');return {shield:null,choices:[],requiresChoice:false};}
@@ -99,9 +103,9 @@ export function shieldForAttack(args){
  }
  return selection.shield;
 }
-export function defensiveDamage({damage,shield,adaptiveArmour,weaponCategory}){
+export function defensiveDamage({damage,shield,adaptiveArmour,weaponCategory,triPhasic=false}){
  const r=shield?absorbShieldVolleys({shield},[damage]):{damage:[damage],absorbed:[0]};
- const adaptive=adaptiveArmour?adaptiveProtection(adaptiveArmour,weaponCategory):0;
+ const adaptive=adaptiveArmour?adaptiveProtection(adaptiveArmour,weaponCategory,{triPhasic}):0;
  return {damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptive};
 }
 export function adaptiveDecisionRequired(t,turn){

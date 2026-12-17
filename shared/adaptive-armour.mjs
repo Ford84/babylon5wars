@@ -43,7 +43,10 @@ export function allocateAdaptiveArmour(state,{turn,phase,additions}){
  check(preUsed<=(state.preAvailable??0),'Starting allowance exceeded');
  return {...state,allocated,learnedAllocated,preUsed,lastEWTurn:turn};
 }
-export function adaptiveProtection(state,weaponCategory){return Math.min(...weaponClasses(weaponCategory).map(c=>state?.allocated?.[c]??0));}
+export function adaptiveProtection(state,weaponCategory,{triPhasic=false}={}){
+ const amount=Math.min(...weaponClasses(weaponCategory).map(c=>state?.allocated?.[c]??0));
+ return triPhasic?Math.floor(amount/2):amount;
+}
 // Caller supplies effective permanent armour after class modifiers/erosion and
 // determines the correct armour boundary (standard, raking, pulse, sustained).
 export function absorbAdaptiveArmour(state,{weaponCategory,damage,effectivePermanentArmour,applyAdaptive=true}){

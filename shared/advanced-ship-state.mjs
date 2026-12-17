@@ -15,6 +15,7 @@ import {reactorOverloadAllowed} from './reactor-survival.mjs';
 import {createAdaptiveArmour} from './adaptive-armour.mjs';
 import {initialSustainedState,beginSustainedTurn,endSustainedWithoutShot,sustainedConfig} from './sustained-fire.mjs';
 import {shieldSnapshot} from './shields.mjs';
+import {regenerativeConfig,planRegenerativePower} from './regenerative-shields.mjs';
 import {powerBudget,extraEWCost} from './preturn.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
@@ -105,7 +106,7 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
 }
 // Accept only mount IDs (double arming) and explicit reservations (tractor).
 // The actual tractor cost will be determined by server geometry in Stage 11G.
-export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,extraEW=0,shutdown=false,maintainingJump=false,doubleArm=[],tractorReserve={},activeGraviticShields}){
+export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,extraEW=0,shutdown=false,maintainingJump=false,doubleArm=[],tractorReserve={},activeGraviticShields,regenerativeOrders}){
  check(int(turn)&&turn>0&&trial.powerAllocation?.turn!==turn,'Power already committed or invalid turn');
  if(((trial.condition?.damage?.shockPowerLoss??0)+(trial.condition?.damage?.burstBeam?.permanentLoss??0))>0&&reactorLoss>=shockReactorCapacityForHull(hull))shutdown=true;
  check(Array.isArray(deactivated)&&new Set(deactivated).size===deactivated.length,'Invalid power allocation');
@@ -130,12 +131,15 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  check(!(baseBudget.reactorShutdown||maintainingJump)||(!doubleArm.length&&!Object.values(tractorReserve).some(Boolean)),'Insufficient reactor power: offline reactor or jump maintenance cannot reserve specialist power');
  const sustainedPower=sum(doubleIds.map(id=>c.sustained[id].power)),tractorPower=sum(Object.values(tractorReserve));
  const gravitic=graviticShieldPowerPlan(c.gravitic,state,{turn,selected:activeGraviticShields,dead:destroyedSystems,deactivated:[...inactive],shutdown:baseBudget.reactorShutdown});
- const shieldPower=gravitic?.totalPower??0;
+ const regenerative=regenerativeConfig(hull);
+ check(regenerative||regenerativeOrders===undefined,'No regenerative shields installed');
+ const regenPlan=regenerative?planRegenerativePower(regenerative,trial.condition?.damage?.regenerativeShields,{turn,dead:destroyedSystems,deactivated:[...inactive],shutdown:baseBudget.reactorShutdown||maintainingJump,orders:regenerativeOrders??{}}):null;
+ const shieldPower=(gravitic?.totalPower??0)+(regenPlan?.power??0);
  const boost=sensorBoostPlan(hull,trial,{destroyedSystems,deactivated:[...inactive],crewBonus:crewFor(hull).sensorStrength,points:extraEW});
  const b=calculateReactorBudget({hull:effectiveEngineHull(hull,trial),deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:boost.power,sustainedPower,tractorPower,shieldPower,shutdown,maintainingJump,allowShutdown:true,baseTrial:trial,...(isStarbase(hull)?{baseDemand:baseSectionPowerDemand(hull,{ewPower:boost.power,doubleMountPower:Object.fromEntries(doubleIds.map(id=>[id,c.sustained[id].power])),tractorReserve:{...tractorReserve,...Object.fromEntries(Object.entries(gravitic?.byGenerator??{}).map(([id,g])=>[id,g.extraPower]))}})}:{})});
  const actualInactive=b.reactorShutdown?Object.keys(fixedSystemPower(hull)).filter(id=>!dead.has(id)):[...inactive];
  const allocation={turn,purchasedThrust,extraEW,...(hasMultipleSensors(hull)&&extraEW?{sensorBoostId:boost.arrayId}:{}),deactivated:actualInactive,reactorShutdown:b.reactorShutdown,unusedPower:b.unusedPower,availablePower:b.availablePower,thrustPower:b.thrustPower,ewPower:b.ewPower,...(b.baseNetwork?{baseNetwork:b.baseNetwork}:{})};
- if(!state)return {allocation,advancedSystems:null,budget:b};
+ if(!state)return {allocation,advancedSystems:null,budget:b,...(regenPlan?{regenerativeShields:regenPlan.state}:{})};
  const next=structuredClone(state);
  for(const [id,sc] of Object.entries(c.sustained)){
   const prev=state.sustained[id],online=!b.reactorShutdown&&!maintainingJump&&!dead.has(id)&&!actualInactive.includes(id);
@@ -147,7 +151,7 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  if(gravitic){next.graviticPower=gravitic;next.projectorOrders=null;allocation.activeGraviticShields=[...gravitic.active];}
  allocation.advancedPower={sustained:b.sustainedPower,tractor:b.tractorPower,...(gravitic?{shield:b.shieldPower}:{})};
  allocation.doubleArmed=b.reactorShutdown?[]:doubleIds;
- return {allocation,advancedSystems:next,budget:b};
+ return {allocation,advancedSystems:next,budget:b,...(regenPlan?{regenerativeShields:regenPlan.state}:{})};
 }
 // End-of-turn hook: unspent sustained fire is not carried into the next turn
 // as a phantom shot. Stage 11D records actual shots before this hook.
