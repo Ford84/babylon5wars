@@ -51,7 +51,7 @@ test('rules changes select targeted dependency tests even when test filenames di
  assert.ok(p('shared/shadow-equipment.mjs').tests.includes('tests/specialist-combat-integration.test.mjs'));
  assert.deepEqual(p('shared/battle-command-ew.mjs').tests,files('elint','close-combat-ew','weapon-targeting','guided-combat',...minefieldTests));
  assert.deepEqual(p('shared/fighter-orders.mjs').tests,files('fighter-combat','fighter-catalog','fire-orders','battle-dice'));
- assert.deepEqual(p('shared/battle-command-power.mjs').tests,files('guided-combat','battle-phase-registry','vorlon-power-stage2','jump-closure','jump-power','vorchan-operations','shadow-stage6-weapons','shadow-capital-family-stage3','advanced-jump-recharge','forced-jump-entry','automated-battle','power-actions-render'));
+ assert.deepEqual(p('shared/battle-command-power.mjs').tests,files('guided-combat','battle-phase-registry','vorlon-power-stage2','jump-closure','jump-power','vorchan-operations','shadow-stage6-weapons','shadow-capital-family-stage3','advanced-jump-recharge','forced-jump-entry','automated-battle','power-actions-render','confederation-fighter-shields','confederation-runtime','fighter-combat','fighter-support','vorlon-fighter-petals'));
  assert.ok(p('src/PowerActions.jsx').tests.includes('tests/power-actions-render.test.mjs'));
  assert.deepEqual(p('worker/battle-persistence.mjs').tests,files('battle-persistence','automated-api','worker-smoke'));
 });
