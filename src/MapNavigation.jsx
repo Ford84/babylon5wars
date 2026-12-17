@@ -2,6 +2,15 @@ import {orbitWorldOffset,DEFAULT_CAMERA_ORBIT,dragCameraOrbit,shipFacingOrbit,zo
 import React,{createContext,useContext,useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 export const FullscreenMapNavigation=createContext(null);
+// Portal only the presentation controls; camera state and canvas stay in the map.
+export function MapTools({children}){
+ const fullscreen=useContext(FullscreenMapNavigation);
+ return fullscreen?.enabled&&fullscreen.target?createPortal(<div className="battle-hud-map-tools">{children}</div>,fullscreen.target):<div className="battle-map-tools">{children}</div>;
+}
+export function MapFooter({children}){
+ const fullscreen=useContext(FullscreenMapNavigation);
+ return fullscreen?.enabled&&fullscreen.target?createPortal(<details className="battle-hud-map-help"><summary>Map Help &amp; Legend</summary>{children}</details>,fullscreen.target):<div className="battle-map-footer">{children}</div>;
+}
 export function useMapNavigation(selected,rows,allowOrbit=false,ships=[],columns=20,shape){
  const [view,setView]=useState({zoom:1,focusId:null,panX:0,panZ:0,...DEFAULT_CAMERA_ORBIT});
  const zoomBy=factor=>setView(v=>allowOrbit?zoomMapView(v,factor):({...v,zoom:Math.min(12,Math.max(.4,v.zoom*factor))}));
@@ -30,5 +39,5 @@ export default function MapNavigation({navigation:n,ships,selected,setSelected})
   return()=>window.removeEventListener('keydown',key);
  },[fullscreen,n,ship]);
  const controls=<div className="map3d-controls" role="group" aria-label="Map Navigation" title={fullscreen?.enabled?'Arrows / WASD: pan · + / −: zoom · Home: whole map · F: focus selected ship'+(n.rotate?' · Q/E: orbit · PgUp/PgDn: tilt · R: reset viewpoint':''):undefined}><button type="button" onClick={()=>n.zoomBy(1/1.3)}>− Zoom Out</button><button type="button" onClick={()=>n.zoomBy(1.3)}>+ Zoom In</button><button type="button" onClick={n.reset}>Show Whole Map</button><button type="button" className="secondary" disabled={selected==null&&!n.view.focusId} onClick={()=>{n.releaseFocus();setSelected(null);}}>Unselect Ship</button>{n.view.focusId&&<button type="button" className="secondary" onClick={n.releaseFocus}>Release Focus</button>}{n.resetViewpoint&&<button type="button" className="secondary" onClick={n.resetViewpoint}>Reset Viewpoint</button>}{n.alongShip&&<button type="button" className="secondary" disabled={!ship} onClick={()=>n.alongShip(ship)}>Along Ship Facing</button>}{[['Pan Left',-1,0],['Pan Right',1,0],['Pan Up',0,-1],['Pan Down',0,1]].map(([label,x,z])=><button className="secondary" key={label} type="button" onClick={()=>n.pan(x,z)}>{label}</button>)}</div>;
- return <div className="map-navigation">{fullscreen?.enabled&&fullscreen.target?createPortal(controls,fullscreen.target):controls}<div className="map3d-controls" role="group" aria-label="Find Ships">{ships.filter(s=>!s.withdrawn&&!s.visualOnly).map(s=><button type="button" className="secondary" key={s.id} aria-pressed={n.view.focusId===s.id} onClick={()=>{if(n.view.focusId===s.id){n.releaseFocus();setSelected(null);}else{setSelected(s.id);n.focus(s.id);}}}>Find {s.label}</button>)}</div></div>;
+ return <div className="map-navigation">{controls}<div className="map3d-controls" role="group" aria-label="Find Ships">{ships.filter(s=>!s.withdrawn&&!s.visualOnly).map(s=><button type="button" className="secondary" key={s.id} aria-pressed={n.view.focusId===s.id} onClick={()=>{if(n.view.focusId===s.id){n.releaseFocus();setSelected(null);}else{setSelected(s.id);n.focus(s.id);}}}>Find {s.label}</button>)}</div></div>;
 }

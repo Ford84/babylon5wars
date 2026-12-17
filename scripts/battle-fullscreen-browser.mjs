@@ -50,8 +50,9 @@ try{
  const yaw=await map.getAttribute('data-camera-yaw');
  await page.keyboard.press('q');
  await page.waitForFunction(y=>document.querySelector('.map3d-viewport')?.dataset.cameraYaw!==y,yaw);
- await toolbar.getByRole('button',{name:'Camera',exact:true}).click();
- await root.getByRole('group',{name:'Find Ships',exact:true}).waitFor();
+ assert.equal(await toolbar.getByRole('button',{name:'Camera',exact:true}).count(),0,'no separate Camera panel');
+ await toolbar.getByRole('group',{name:'Find Ships',exact:true}).waitFor();
+ await toolbar.getByText('Map Help & Legend',{exact:true}).waitFor();
  assert.equal(await nav.count(),1);
  await toolbar.getByRole('button',{name:'Journal',exact:true}).click();
  await root.locator('.battle-journal-panel').waitFor();await fillsScreen('.map3d-viewport');assert.ok(await nav.isVisible());
@@ -92,6 +93,7 @@ try{
  assert.ok(await page.getByRole('button',{name:'Fullscreen Battle',exact:true}).isVisible());
  assert.ok(await page.locator('.battle-ship-summaries').isVisible());
  const normalView=await page.locator('.mapviewport svg').getAttribute('viewBox');
+ await page.locator('.mapviewport svg').evaluate(el=>{el.setAttribute('tabindex','0');el.focus();});
  await page.keyboard.press('Equal');
  assert.equal(await page.locator('.mapviewport svg').getAttribute('viewBox'),normalView,'shortcuts disabled outside fullscreen');
  assert.deepEqual(errors,[]);
