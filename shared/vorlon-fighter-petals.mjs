@@ -1,3 +1,4 @@
+import {fighterShieldArmour} from './fighter-shield-configuration.mjs';
 // Wars of the Ancients, printed p56 (PDF p57): one pose per flight.
 // Explicit reviewed fighter sources; no catalogue activation or point changes.
 const sources=Object.freeze({
@@ -12,7 +13,7 @@ export function fighterPetalDefence(f,data,values=data.defence){
  return fighterPetalsOpen(f,data)?Object.fromEntries(Object.entries(values).map(([k,v])=>[k,v+1])):values;
 }
 export function fighterPetalArmour(f,data,direction){
- return Math.max(0,data.armour[direction]-(fighterPetalsOpen(f,data)&&['port','starboard','side'].includes(direction)?2:0));
+ return Math.max(0,fighterShieldArmour(f,data,direction)-(fighterPetalsOpen(f,data)&&['port','starboard','side'].includes(direction)?2:0));
 }
 export function fighterPetalThrust(f,data){return fighterPetalsOpen(f,data)?2:0;}
 export function setFighterPetals(f,data,open,turn){
