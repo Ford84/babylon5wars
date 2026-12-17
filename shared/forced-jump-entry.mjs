@@ -5,7 +5,7 @@ import {effectiveCondition} from './ship-condition.mjs';
 import {recordBattleEvent as record,failBattle as fail} from './battle-state-access.mjs';
 export const forcedUnit=(s,id)=>[...s.ships,...(s.shuttles??[]),...(s.fighterFlights??[])].find(u=>u.id===id);
 export function forcedUnitAvailable(s,u){
- if(!u||u.withdrawn||u.escaped||u.terrainLanded)return false;
+ if(!u||u.withdrawn||u.escaped||u.terrainLanded||u.podAttachment)return false;
  return u.private_state?.trial?!effectiveCondition(u.private_state.trial,s.turn).shipDestroyed:activeSmallCraft(s).some(x=>x.id===u.id);
 }
 export function clearForcedApproach(s,u){if(s.lastHexEntry)delete s.lastHexEntry[u.id];if(s.lastJumpEntry)delete s.lastJumpEntry[u.id];}
