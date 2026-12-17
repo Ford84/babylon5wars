@@ -35,7 +35,8 @@ function EnormousEW({detail,send,busy}){
  return <section className="panel"><h2>Blocked Offensive EW</h2><p>An enormous enemy unit is blocking the original target. Redirect the existing offensive EW to that unit, or retain the original allocation.</p>{detail.enormousEW.map(o=>{const k=JSON.stringify([o.shipId,o.from]);return <label className="check-row" key={k}><input type="checkbox" checked={!!choices[k]} onChange={e=>setChoices(old=>({...old,[k]:e.target.checked}))}/>{o.shipLabel} · {o.points} EW: {o.fromLabel} → {o.toLabel}</label>})}<button disabled={busy||!detail.needsAction} onClick={()=>send({type:'enormous-ew',redirects:detail.enormousEW.filter(o=>choices[JSON.stringify([o.shipId,o.from])]).map(({shipId,from,to})=>({shipId,from,to}))})}>Confirm EW Redirection</button></section>;
 }
 export default function BattleActions(props){
- const {detail,userId,send,scsFocus,chosen,setChosen}=props;
+ const {detail,userId,send,scsFocus}=props,[localChosen,setLocalChosen]=useState('');
+ const chosen=props.chosen??localChosen,setChosen=props.setChosen??setLocalChosen;
  useEffect(()=>{if(scsFocus&&detail.needsAction&&!detail.unitPhaseLocks?.[scsFocus.shipId]&&detail.ships.some(s=>s.id===scsFocus.shipId&&s.owner_id===userId&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed))setChosen(scsFocus.shipId);},[scsFocus,userId]);
  if(detail.canContinueAI)return <section className="panel battle-actions"><h2>AI Fleet Actions</h2><p>Only automated participants are currently required. Continue the battle without issuing orders for them.</p><button disabled={props.busy} onClick={()=>send({type:'continue-ai'})}>Continue AI Actions</button></section>;
  if(detail.game.phase_id==='enormous_ew')return <EnormousEW key={detail.game.turn} {...props}/>;
