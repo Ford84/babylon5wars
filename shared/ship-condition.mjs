@@ -65,7 +65,7 @@ export function effectiveCondition(trial,turn){
  const command=commandEffects(hullProfile(trial.libraryId),trial,turn);
  const autonomous=vorlonAutonomous(hull,trial);
  const commandDisabled=temporary.commandDisabled||(command?command.disabled:(!autonomous&&dead('command'))||e.disabledTurn===turn)||satelliteOffline(trial,turn)||(isOrbitalSatellite(hull)&&(trial.osatControlLost||trial.osatStabiliseThrough>=turn));
- const hazardEffects=trial.terrainHazardEffects?.turn===turn?trial.terrainHazardEffects:{},burst=burstPowerConstraints(trial,turn,destroyed),specialLoss=(d.shockPowerLoss??0)+burst.permanentLoss,shockPowerLoss=d.shockPowerLoss??0,capacity=specialLoss?shockReactorCapacityForHull(hullProfile(trial.libraryId)||LIB):null;
+ const hazardEffects=trial.terrainHazardEffects?.turn===turn?trial.terrainHazardEffects:{},burst=burstPowerConstraints(trial,turn,destroyed),specialLoss=(d.shockPowerLoss??0)+burst.permanentLoss+(d.permanentPowerLoss??0),shockPowerLoss=d.shockPowerLoss??0,capacity=specialLoss?shockReactorCapacityForHull(hullProfile(trial.libraryId)||LIB):null;
  const baseLoss=specialLoss?Math.min(capacity,e.reactorLoss+specialLoss):e.reactorLoss,reactorLoss=baseLoss+burst.brownout+(hazardEffects.powerLoss??0),shockReactorDrained=specialLoss>0&&baseLoss>=capacity;
  const powerOff=!isCapacitorHull(hull)&&(shockReactorDrained||dead('reactor')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true);
  const permanentShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
