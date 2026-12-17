@@ -22,6 +22,9 @@ Public projection contains only the scenario centre and clockwise flag, not ship
 
 The catalogue audit exercises each selectable, automatically ready hull against a Vorchan with whirlpools, waveforms, rapids and all three combined. It uses the production scenario defaults and the actual battle constructor. The 279 hulls produced 1,116 combinations. Admission accepted 977 and rejected 139 before construction. Every accepted combination started successfully in the local audit.
 
-Fleet saving and battle start now share the hazard eligibility checks. Rejections name the ship and identify unsupported hull classes, normal-space-only installations, scenario-only hulls, unreviewed whirlpool movement or deployment on the singularity. These checks preserve existing runtime restrictions. Reserved Marines are permitted, while pod purchases and active disguises remain outside this trial.
+Fleet saving and battle start now share the hazard eligibility checks. Rejections name the ship and identify unsupported hull classes, normal-space-only installations, scenario-only hulls, unreviewed whirlpool movement or deployment on the singularity. These checks preserve existing runtime restrictions. The former hyperspace trial flag and purchase restrictions have been removed. Boarding, pod attachment, grappling and tractor phases use the standard operations rules on hyperspace maps. Attached pods follow their host and do not independently drift. Separate private Chameleon release controls and specialist scenario requirements remain in force.
 
 The audit uses synthetic fleets and default purchases. It does not verify a particular saved match, authentication, browser interaction or deployed production state.
+
+
+The hyperspace operations regression test starts a battle with a purchased pod and a rapids field, attaches the pod through the command handler and verifies host-following behaviour. Hull-specific hazard eligibility remains checked at deployment.

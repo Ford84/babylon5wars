@@ -19,7 +19,7 @@ const destroyed=(b,id)=>{const x=h(b).scs.systems.find(x=>x.id===id);return !!x&
 const security=b=>officerModifiers(h(b),officerState(t(b),h(b))).boardingShift;
 export const attachedPod=x=>isBreachingPod(x)&&x.status==='deployed'&&!!x.podAttachment;
 export function podOptions(s,ownerId){
- if(!s.operations||s.mapEnvironment==='hyperspace')return [];
+ if(!s.operations)return [];
  return (s.shuttles??[]).filter(p=>isBreachingPod(p)&&p.owner_id===ownerId&&p.marineLoaded&&!p.podAttachment&&p.attachAttemptTurn!==s.turn&&p.movement?.turn===s.turn&&p.movement.remaining===0&&!(s.tractorLinks??[]).some(l=>l.targetId===p.id)).flatMap(p=>s.ships.filter(b=>b.owner_id!==ownerId&&npcAttackAllowed(s,ownerId,b.owner_id)&&live(s,b)).flatMap(b=>{
   const side=sideFor(p,b),relative=mod6(p.facing+3-b.facing),section=podSection(h(b),side,relative),sys=sectionSystem(b,section);if(!section||!sys)return [];
   if((s.grappleLinks??[]).some(l=>l.targetId===b.id&&l.section===section))return [];

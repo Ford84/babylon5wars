@@ -31,16 +31,3 @@ test('small craft movement options and reducer use adjusted whirlpool thrust; ma
  const s={scenario:{hyperspaceWhirlpool:w,hyperspaceRapids:[{id:'r',severity:3,flowDirection:1,hexes:[{q:2,r:2}]}]},hyperspaceWhirlpoolState:{preTurn:1},hyperspaceWaveformState:{fields:[{id:'wave',speed:1,hexes:[{q:9,r:9}]}]}};
  assert.deepEqual(hyperspaceMapObjects(s).map(x=>x.hexes),[[w.centre],[{q:9,r:9}],[{q:2,r:2}]]);
 });
-
-import {validateHyperspaceCraftTrial} from '../shared/hyperspace-craft-admission.mjs';
-test('hyperspace admission permits reserve Marines and rejects active links and pod purchases',()=>{
- const state={operations:true,scenario:{hyperspaceCraftTrial:true},ships:[{private_state:{trial:{}}}]};
- const withTrial=trial=>({...state,ships:[{private_state:{trial}}]});
- assert.doesNotThrow(()=>validateHyperspaceCraftTrial(withTrial({boarding:{extraMarines:1}})));
- assert.doesNotThrow(()=>validateHyperspaceCraftTrial(withTrial({chameleon:{disguiseHullId:null,revealed:true}})));
- assert.throws(()=>validateHyperspaceCraftTrial({...state,tractorLinks:[{}]}),/Active linked/);
- assert.throws(()=>validateHyperspaceCraftTrial({...state,grappleLinks:[{}]}),/Active linked/);
- assert.throws(()=>validateHyperspaceCraftTrial(withTrial({boarding:{shuttles:1}})),/Breaching pod/);
- assert.throws(()=>validateHyperspaceCraftTrial(withTrial({chameleon:{disguiseHullId:'other',revealed:false}})),/Active Chameleon/);
- assert.throws(()=>validateHyperspaceCraftTrial({...state,shuttles:[{kind:'shuttle',podAttachment:{}}]}),/attached craft/);
-});

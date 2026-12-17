@@ -11,7 +11,6 @@ const colours={'hyperspace-whirlpool':'#b187ff','hyperspace-waveform':'#ffb14b',
 const line=(map,start,direction,length)=>{const cells=[start];for(let i=1;i<length;i++){const p=advanceHex(cells.at(-1),direction);if(!boardContains(map,p))break;cells.push(p);}return cells;};
 const rowDirection=cells=>cells.length>1?Array.from({length:6},(_,d)=>d).find(d=>hexKey(advanceHex(cells[0],d))===hexKey(cells[1]))??1:1;
 export default function HyperspaceHazardSetup({game,members=[],busy,onSave,replacingOrdinary=false}){
- const eligible=game.mode==='multiplayer'&&game.private_fleets!==1;
  const saved=(game.terrain_hazards??[]).filter(h=>HYPERSPACE_HAZARD_TYPES.includes(h.type));
  const [zones,setZones]=useState(()=>structuredClone(saved)),[choice,setChoice]=useState(()=>saved[0]?.type??HYPERSPACE_HAZARD_TYPES[0]),[selected,setSelected]=useState(()=>saved[0]?.id??''),[rowHeading,setRowHeading]=useState(1),[brush,setBrush]=useState(0),[erase,setErase]=useState(false),[error,setError]=useState('');
  const map=MAP_PRESETS[game.map_preset]??MAP_PRESETS.standard;
@@ -41,7 +40,7 @@ export default function HyperspaceHazardSetup({game,members=[],busy,onSave,repla
  return <div aria-label="Hyperspace terrain">
  <h3>Hyperspace Terrain</h3>
  {replacingOrdinary&&<p className="hint">Saving this hyperspace scenario replaces the existing normal-space terrain. No planets, asteroids or other normal-space terrain will be carried across.</p>}
- {eligible?<><p>Choose a hyperspace terrain feature and place it on the map. Combine waveforms, rapids and one whirlpool in the same public-fleet multiplayer battle.</p>
+ {<><p>Choose a hyperspace terrain feature and place it on the map. Combine waveforms, rapids and one whirlpool in the same battle.</p>
  <label>New Terrain Feature<select aria-label="New Terrain Feature" value={choice} onChange={e=>setChoice(e.target.value)}>{HYPERSPACE_HAZARD_TYPES.map(type=><option key={type} value={type}>{labels[type]}</option>)}</select></label>
  <button type="button" disabled={busy||zones.length>=128||zones.filter(h=>h.type===choice).length>=(choice==='hyperspace-whirlpool'?1:32)} onClick={add}>Add Terrain Feature</button>
  {zones.length>0&&<><label>Selected Terrain Zone<select value={selected} onChange={e=>{setSelected(e.target.value);setRowHeading(1);setErase(false);setError('');}}><option value="">Choose Zone</option>{zones.map(h=><option key={h.id} value={h.id}>{labels[h.type]} · {h.id}</option>)}</select></label><button type="button" className="secondary" disabled={busy||!zone} onClick={remove}>Remove Terrain Feature</button></>}
@@ -52,7 +51,7 @@ export default function HyperspaceHazardSetup({game,members=[],busy,onSave,repla
  </fieldset>}
  <TerrainHexPicker map={map} zones={zones.map(h=>({...h,hexes:h.centre?[h.centre]:h.hexes,colour:colours[h.type]}))} selectedId={selected} source={zone?.centre} onPick={pick} disabled={busy||!zone} label="Hyperspace terrain hex map"/>
  {firstRapids&&<fieldset><legend>Agreed Rapids Resistance</legend><p className="hint">Defaults to two levels. Record each player's agreed declaration before saving.</p>{members.map(m=><label key={m.user_id}>{m.display_name??m.user_id}<select aria-label={m.display_name??m.user_id} value={firstRapids.resistanceByOwner?.[m.user_id]??2} onChange={e=>{const value=Number(e.target.value);setZones(old=>old.map(h=>h.id===firstRapids.id?{...h,resistanceByOwner:{...h.resistanceByOwner,[m.user_id]:value}}:h));}}>{[0,1,2].map(n=><option key={n} value={n}>{n}</option>)}</select></label>)}</fieldset>}
- </>:<p className="hint">Hyperspace hazards are currently available only in public-fleet multiplayer. Other battle modes can use hyperspace currents without additional terrain.</p>}
+ </>}
  {error&&<p role="alert" className="error">{error}</p>}<button type="button" disabled={busy} onClick={save}>Save Terrain Scenario</button>
  </div>;
 }
