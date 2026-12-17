@@ -1,5 +1,4 @@
 import {forcedUnit,forcedUnitAvailable,forcedStep,clearForcedApproach,offerForcedJump} from './forced-jump-entry.mjs';
-import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
 import {advanceHex} from './movement-rules.mjs';
 import {resolveHyperspaceEntry} from './hyperspace-effect-stack.mjs';
@@ -16,9 +15,7 @@ const same=(a,b)=>a.q===b.q&&a.r===b.r;
 export function setupBattleRapids(s,input,choices={}){
  const fields=validateRapidsFields(input);
  if(!fields.length)return;
- // Public scenario admission still excludes unsupported linked craft and modes.
- if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))fail('Rapids require a human-controlled hyperspace scenario without normal-space hazards');
- validateHyperspaceCraftTrial(s);
+ if(s.mapEnvironment!=='hyperspace'||s.scenario.terrainHazards?.length)fail('Rapids require a hyperspace scenario without normal-space hazards');
  const resistance=validateRapidsResistance(choices,[...new Set(s.ships.map(u=>u.owner_id))]);
  s.scenario.hyperspaceRapids=fields;s.scenario.rapidsResistance=resistance;
  for(const ship of s.ships)trial(ship).hyperspaceRapids={fields:structuredClone(fields),resistanceLevels:resistance[ship.owner_id]};
