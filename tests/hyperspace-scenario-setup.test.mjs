@@ -11,14 +11,14 @@ const config={mapPreset:'standard',environment:'hyperspace',terrainType:'hypersp
 const w={id:'w',type:'hyperspace-whirlpool',centre:{q:5,r:10},clockwise:true},wave={id:'wave',type:'hyperspace-waveform',hexes:[{q:5,r:9},{q:5,r:10}],speed:1,direction:1},r={id:'r',type:'hyperspace-rapids',hexes:[{q:3,r:10}],severity:3,flowDirection:1,resistanceByOwner:{p1:1,p2:0}};
 test('hyperspace descriptors accept all battle modes and reject normal-space maps',()=>{
  for(const h of [w,wave,r]){
-  const v=validateScenarioHazards([h],config);assert.equal(v.scenario.hyperspaceCraftTrial,undefined);assert.deepEqual(v.scenario.terrainHazards,[]);
+  const v=validateScenarioHazards([h],config);assert.equal(v.experimental,false);assert.equal(v.scenario.hyperspaceCraftTrial,undefined);assert.deepEqual(v.scenario.terrainHazards,[]);
   assert.deepEqual(validateScenarioHazards(v.hazards,config).hazards,v.hazards);
   assert.doesNotThrow(()=>validateScenarioHazards([h],{...config,mode:'solo-test'}));assert.doesNotThrow(()=>validateScenarioHazards([h],{...config,privateFleets:true}));assert.throws(()=>validateScenarioHazards([h],{...config,environment:'normal-space'}));
  }
  assert.deepEqual(validateScenarioHazards([w,wave,r],config).hazards.map(h=>h.type),HYPERSPACE_HAZARD_TYPES);assert.throws(()=>validateScenarioHazards([w,{...w,id:'w2'}],config),/one singularity/);assert.throws(()=>validateScenarioHazards([{...w,centre:{q:99,r:0}}],config));assert.throws(()=>validateScenarioHazards([{...r,resistanceByOwner:{stranger:1}}],config));
  const ordinary=[{id:'dust',type:'dust',hexes:[{q:2,r:2}]}];assert.throws(()=>validateScenarioHazards(ordinary,config),/Only hyperspace/);
  assert.throws(()=>validateScenarioHazards([...ordinary,w],config),/Only hyperspace/);
- assert.deepEqual(validateScenarioHazards(ordinary,{...config,environment:'normal-space',terrainType:'clear-space'}),{hazards:ordinary,scenario:{terrainHazards:ordinary}});
+ assert.deepEqual(validateScenarioHazards(ordinary,{...config,environment:'normal-space',terrainType:'clear-space'}),{hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false});
  assert.deepEqual(validateScenarioHazards([],config).hazards,[]);
 });
 const players=[{user_id:'p1'},{user_id:'p2'}];
