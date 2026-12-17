@@ -4,6 +4,11 @@ on:
     branches: ['feature/tactical-campaign']
     paths:
       - '.github/workflows/campaign-stage11c-diagnostics.yml'
+      - 'scripts/campaign-*-browser-smoke.mjs'
+      - 'tests/campaign-stage11-playthrough.test.mjs'
+      - 'shared/campaign-*.mjs'
+      - 'worker/campaign-*.mjs'
+      - 'src/Campaign*.jsx'
   workflow_dispatch:
 permissions:
   contents: read
