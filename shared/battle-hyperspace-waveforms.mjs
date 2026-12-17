@@ -1,3 +1,4 @@
+import {validateHyperspaceHull} from './hyperspace-fleet-admission.mjs';
 import {resolveMovingWaveformContacts} from './hyperspace-effect-stack.mjs';
 import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
 // Public single-map scenario adapter for reviewed hulls and craft.
@@ -9,7 +10,6 @@ import {applyTerrainShipDamage,applyTerrainSmallCraftDamage} from './terrain-haz
 import {eligibleFighterSlots,resolveFighterVolleys} from './centauri-combat-data.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
-import {isLightCombatVessel} from './lcv-rules.mjs';
 const eq=(a,b)=>a.q===b.q&&a.r===b.r;
 const intersects=(w,p)=>w.hexes.some(h=>eq(h,p));
 const alive=(u,turn)=>!u.withdrawn&&!u.escaped&&(u.private_state?.trial?!effectiveCondition(u.private_state.trial,turn).shipDestroyed:u.status==='deployed');
@@ -22,10 +22,7 @@ export function setupBattleWaveforms(s,input){
  validateHyperspaceCraftTrial(s,{waveforms:true});
  // No public activation of unresolved super-heavy, light-combat, linked-unit
  // or CSS paths. The internal damage adapter also supports reviewed fighters.
- for(const unit of s.ships){
-  const h=terrainUnitProfile(unit);if(isLightCombatVessel(h))throw new RangeError('Unreviewed waveform light combat vessel');
-  waveformClass(h);
- }
+ for(const unit of s.ships)validateHyperspaceHull(terrainUnitProfile(unit),{waveform:true});
  s.scenario.hyperspaceWaveforms=fields;
  s.hyperspaceWaveformState={fields:structuredClone(fields),lastMovedTurn:0};
 }
@@ -66,3 +63,4 @@ export function moveBattleWaveforms(s,die){
  }
  state.lastMovedTurn=s.turn;
 }
+
