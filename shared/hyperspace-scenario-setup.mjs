@@ -51,3 +51,13 @@ export function hyperspaceBattlefieldSettings(hazards,context){
  const checked=validateScenarioHazards(hazards,{...context,environment:'hyperspace',terrainType:'hyperspace'});
  return {mapEnvironment:'hyperspace',terrainType:'hyperspace',terrainHazards:checked.hazards};
 }
+
+export function validateHyperspaceFleetPurchases(fleet){
+ for(const x of fleet){
+  const b=x.boarding??{};
+  if(b.count||b.shuttles||b.fighters||b.assault||b.dedicated)
+   fail('Remove breaching pod purchases from '+x.catalogId+' to save a hyperspace hazard fleet');
+  if(x.chameleonDisguiseHullId!=null)
+   fail('Chameleon disguises require a private normal-space battle');
+ }
+}
