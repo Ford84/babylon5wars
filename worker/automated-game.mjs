@@ -1,3 +1,4 @@
+import {validateHyperspaceFleetAdmission} from '../shared/hyperspace-fleet-admission.mjs';
 import {NPC_SCENARIO_RELEASED,validateNpcScenario} from '../shared/battle-ai-scenario.mjs';
 import {telepathyContext} from '../shared/shadow-special-battle.mjs';
 import {autonomousContext,validateAutonomousScenario,autonomousScenarioOwners} from '../shared/shadow-autonomous-scenario.mjs';
@@ -84,6 +85,7 @@ export async function automatedGame({req,db,game,members,user,route}){
     return json({ok:true,revision,phase:next.topology.phase,turn:next.turn,status:next.status});
    }
    const hazardSetup=validateScenarioHazards(game.terrain_hazards??[],{mapPreset:game.map_preset,environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',mode:game.mode,privateFleets:game.private_fleets===1,owners:members.map(m=>m.user_id)});
+   if(hazardSetup.experimental)validateHyperspaceFleetAdmission(datedFleet,game.terrain_hazards,getBuiltinShip);
    const firstOneRules=validateSupplementaryCombatSetup(body.firstOneRules??{},{mode:game.mode,privateFleets:game.private_fleets===1||cssPrivateFleetPresent(rows),environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',hazards:game.terrain_hazards??[],planetCracker:body.planetCrackerScenario!==undefined});
    if(cssPrivateFleetPresent(rows)){
     if(!CSS_PRIVATE_START_ENABLED||game.private_fleets!==1)return error('One or more battle capabilities are not released',409);
@@ -110,3 +112,4 @@ export async function automatedGame({req,db,game,members,user,route}){
   return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,events:events.map(e=>darkMatterEventForViewer(e,user.id)).filter(Boolean)});
  }catch(e){if(/constraint|revision conflict|unique/i.test(String(e)))return error('Battle changed; refresh before trying again');if(e instanceof RangeError||e instanceof TypeError)return error(e.message,400);throw e;}
 }
+
