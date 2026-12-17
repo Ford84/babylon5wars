@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {SHOWCASE_MODELS,REVIEWED_PREPARED_HULL_MODELS} from '../shared/ship-assets.mjs';
+import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -94,19 +94,14 @@ try{
  // must retain the user's zoom, including the stacked Double Cruiser.
  await page.locator('#model-race-choice').selectOption('shadows');
  async function selectShadow(id){
-  const candidates=[id,...Object.keys(REVIEWED_PREPARED_HULL_MODELS).filter(key=>REVIEWED_PREPARED_HULL_MODELS[key]===id)];
-  await page.waitForFunction(ids=>Array.from(document.querySelector('#vorchan-model-choice').options).some(o=>ids.includes(o.value)),candidates);
-  const options=await choices.locator('option').evaluateAll(os=>os.map(o=>o.value));
-  const resolved=options.includes(id)?id:options.find(key=>REVIEWED_PREPARED_HULL_MODELS[key]===id);
-  assert.ok(resolved,'Missing Shadow model '+id);await choices.selectOption(resolved);
-  return SHOWCASE_MODELS.find(m=>m.id===resolved);
+  await choices.selectOption(id);return SHOWCASE_MODELS.find(m=>m.id===id);
  }
- await selectShadow('shadow-cruiser');await modelButton.click();
+ await selectShadow('shadow-cruiser-v2-2e-sf');await modelButton.click();
  await status.getByText(/drag to rotate/).waitFor();
  assert.equal(await view.getAttribute('data-camera-projection'),'orthographic');
  await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
  const shadowZoom=await view.getAttribute('data-camera-zoom');assert.ok(Number(shadowZoom)>1);
- for(const id of ['shadow-double-cruiser','shadow-battle-cruiser','shadow-fighter','shadow-patrol-cruiser-v1-2e-wa','shadow-destroyer-v2-2e-sf','shadow-scout-v2-2e-sf','shadow-strike-destroyer-v4-2e-v4','shadow-cruiser']){
+ for(const id of ['shadow-dreadnought-v2-2e-sf','shadow-battle-cruiser-v1-2e-wa','shadow-fighter','shadow-patrol-cruiser-v1-2e-wa','shadow-destroyer-v2-2e-sf','shadow-scout-v2-2e-sf','shadow-strike-destroyer-v4-2e-v4','shadow-cruiser-v2-2e-sf']){
   const model=await selectShadow(id);
   await page.waitForFunction(({label})=>document.querySelector('.model-viewer-status')?.textContent.startsWith(label)&&document.querySelector('.model-viewer-status')?.textContent.includes('drag to rotate'),{label:model.label});
   assert.equal(await view.getAttribute('data-camera-projection'),'orthographic',id);
