@@ -31,3 +31,14 @@ test('small craft movement options and reducer use adjusted whirlpool thrust; ma
  const s={scenario:{hyperspaceWhirlpool:w,hyperspaceRapids:[{id:'r',severity:3,flowDirection:1,hexes:[{q:2,r:2}]}]},hyperspaceWhirlpoolState:{preTurn:1},hyperspaceWaveformState:{fields:[{id:'wave',speed:1,hexes:[{q:9,r:9}]}]}};
  assert.deepEqual(hyperspaceMapObjects(s).map(x=>x.hexes),[[w.centre],[{q:9,r:9}],[{q:2,r:2}]]);
 });
+
+import {validateHyperspaceCraftTrial} from '../shared/hyperspace-craft-admission.mjs';
+test('hyperspace admission permits unlinked ships and rejects actual links and boarding',()=>{
+ const state={operations:true,scenario:{hyperspaceCraftTrial:true},ships:[{private_state:{trial:{}}}]};
+ assert.doesNotThrow(()=>validateHyperspaceCraftTrial(state));
+ assert.throws(()=>validateHyperspaceCraftTrial({...state,tractorLinks:[{sourceId:'a',targetId:'b'}]}),/Active linked/);
+ assert.throws(()=>validateHyperspaceCraftTrial({...state,grappleLinks:[{}]}),/Active linked/);
+ assert.throws(()=>validateHyperspaceCraftTrial({...state,ships:[{private_state:{trial:{boarding:{count:1}}}}]}),/Boarding/);
+ assert.throws(()=>validateHyperspaceCraftTrial({...state,ships:[{private_state:{trial:{chameleon:{}}}}]}),/Boarding/);
+ assert.throws(()=>validateHyperspaceCraftTrial({...state,shuttles:[{kind:'shuttle',podAttachment:{}}]}),/attached craft/);
+});
