@@ -3,13 +3,11 @@ import {forcedUnit,forcedUnitAvailable,forcedStep,clearForcedApproach,offerForce
 import {directionalHyperspaceAction,rapidsManoeuvreCost} from './battle-hyperspace-rapids.mjs';
 import {resolveHyperspaceEntry} from './hyperspace-effect-stack.mjs';
 import {shuttleBoxes} from './flyer-shuttle.mjs';
-import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
 import {resolveCraftWhirlpool} from './hyperspace-craft-whirlpool.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
 import {officerModifiers,officerState} from './officer-rules.mjs';
 // Kitchen Sink §12.5.9/Table 14 pp261–262 and §12.5.14 p265.
-// Server-owned single-map acceptance slice. Traveller choices and
-// tethered units remain gated; mixed hyperspace contacts use the effect stack.
+// Mixed hyperspace contacts use the shared effect stack.
 import {validateWhirlpool,whirlpoolRange,whirlpoolFlowDirection,whirlpoolStep,whirlpoolSingularity,whirlpoolThrustCost,rapidsManoeuvreWithFlow,waveformClass} from './hyperspace-hazards.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
@@ -26,8 +24,7 @@ const directionBetween=(a,b)=>Array.from({length:6},(_,d)=>d).find(d=>same(advan
 const side=(facing,d)=>{const r=mod(d-facing);return r===0?'forward':r===3?'aft':r<=2?'port':'starboard';};
 export function setupBattleWhirlpool(s,input){
  const w=validateWhirlpool(input),bounds=MAP_PRESETS[s.mapPreset];
- if(s.mapEnvironment!=='hyperspace'||s.passivePlayerId||s.scenario.terrainHazards?.length||s.ships.some(u=>trial(u).chameleon))throw new RangeError('Whirlpool requires a human-controlled hyperspace scenario without normal-space hazards');
- validateHyperspaceCraftTrial(s);
+ if(s.mapEnvironment!=='hyperspace'||s.scenario.terrainHazards?.length)throw new RangeError('Whirlpool requires a hyperspace scenario without normal-space hazards');
  if(!boardContains(bounds,w.centre)||s.ships.some(u=>same(u,w.centre)))throw new RangeError('Place the singularity on the map away from deployed ships');
  for(const u of s.ships)validateHyperspaceHull(terrainUnitProfile(u),{whirlpool:true});
  s.scenario.hyperspaceWhirlpool=w;
@@ -112,7 +109,7 @@ export function resolveWhirlpoolDrift(s,stage,die){
  const marker=stage==='before'?'preTurn':stage==='after'?'postTurn':null;
  if(!marker)throw new RangeError('Invalid whirlpool stage');
  if(state[marker]===s.turn)return true;
- const cursor=state.drift?.turn===s.turn&&state.drift.stage===stage?state.drift:(state.drift={turn:s.turn,stage,ids:[...s.ships.filter(u=>alive(s,u)),...activeSmallCraft(s)].map(u=>u.id),index:0});
+ const cursor=state.drift?.turn===s.turn&&state.drift.stage===stage?state.drift:(state.drift={turn:s.turn,stage,ids:[...s.ships.filter(u=>alive(s,u)),...activeSmallCraft(s).filter(u=>!u.podAttachment)].map(u=>u.id),index:0});
  while(cursor.index<cursor.ids.length){
   const u=forcedUnit(s,cursor.ids[cursor.index++]);
   if(!forcedUnitAvailable(s,u)||whirlpoolRange(u,w)>50)continue;

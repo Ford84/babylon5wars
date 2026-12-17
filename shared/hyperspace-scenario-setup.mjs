@@ -17,9 +17,9 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
  if(isBlackHoleMap(environment)&&terrainType!=='clear-space')fail('Black hole battlefield requires normal-space terrain');
  if(environment==='hyperspace'&&ordinary.length)fail('Only hyperspace whirlpools, waveforms and rapids are available in hyperspace');
  if(!advanced.length)return {hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false};
- if(environment!=='hyperspace'||terrainType!=='hyperspace'||mode!=='multiplayer'||privateFleets)fail('Hyperspace hazard trial requires public-fleet, human multiplayer hyperspace');
+ if(environment!=='hyperspace'||terrainType!=='hyperspace')fail('Hyperspace hazards require a hyperspace map');
  if(ordinary.length)fail('Ordinary terrain cannot coexist with hyperspace hazards');
- const scenario={terrainHazards:[],hyperspaceCraftTrial:true},byId=new Map();
+ const scenario={terrainHazards:[]},byId=new Map();
  // Validate each category independently, retaining descriptor order and IDs.
  // Only one singularity and non-overlapping rapids fields are still supported.
  for(const type of HYPERSPACE_HAZARD_TYPES){
@@ -42,7 +42,7 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
   for(const h of hazards)byId.set(h.id,h);
  }
  const hazards=advanced.map(h=>byId.get(h.id));
- return {hazards,scenario,experimental:true};
+ return {hazards,scenario,experimental:false};
 }
 
 // The map selection and specialist terrain must be persisted together; the
@@ -50,14 +50,4 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
 export function hyperspaceBattlefieldSettings(hazards,context){
  const checked=validateScenarioHazards(hazards,{...context,environment:'hyperspace',terrainType:'hyperspace'});
  return {mapEnvironment:'hyperspace',terrainType:'hyperspace',terrainHazards:checked.hazards};
-}
-
-export function validateHyperspaceFleetPurchases(fleet){
- for(const x of fleet){
-  const b=x.boarding??{};
-  if(b.count||b.shuttles||b.fighters||b.assault||b.dedicated)
-   fail('Remove breaching pod purchases from '+x.catalogId+' to save a hyperspace hazard fleet');
-  if(x.chameleonDisguiseHullId!=null)
-   fail('Chameleon disguises require a private normal-space battle');
- }
 }

@@ -8,12 +8,12 @@ const players=[{user_id:'p1'},{user_id:'p2'}];
 const rows=()=>players.map((p,i)=>({id:'s'+i,owner_id:p.user_id,label:'Ship '+i,q:3+i*8,r:10,facing:i?4:1,speed:2,private_state:{trial:newVorchanTrialState('s'+i,p.user_id,3+i*8,10,i?4:1)}}));
 const staticWave={id:'w',hexes:[{q:4,r:9},{q:4,r:10},{q:4,r:11}]};
 function state(wave=staticWave){return createBattle(rows(),players,'standard',{mapEnvironment:'hyperspace',scenario:{hyperspaceWaveforms:[wave]}})}
-test('internal scenario validates finite contiguous waveform and rejects unsupported map and operations',()=>{
+test('internal scenario validates finite contiguous waveform and supports operations and rejects normal space',()=>{
  assert.equal(validateHyperspaceWaveforms([staticWave])[0].speed,0);
  assert.throws(()=>validateHyperspaceWaveforms([{...staticWave,hexes:[{q:1,r:1},{q:2,r:2}]}]));
  assert.throws(()=>validateHyperspaceWaveforms([{...staticWave,hexes:[{q:1,r:1},{q:1,r:3}]}]));
  assert.throws(()=>createBattle(rows(),players,'standard',{mapEnvironment:'normal-space',scenario:{hyperspaceWaveforms:[staticWave]}}));
- assert.throws(()=>createBattle(rows(),players,'standard',{mapEnvironment:'hyperspace',operations:true,scenario:{hyperspaceWaveforms:[staticWave]}}));
+ assert.doesNotThrow(()=>createBattle(rows(),players,'standard',{mapEnvironment:'hyperspace',operations:true,scenario:{hyperspaceWaveforms:[staticWave]}}));
  const plain=createBattle(rows(),players,'standard',{mapEnvironment:'hyperspace'});
  assert.equal(plain.hyperspaceWaveformState,undefined);
 });
