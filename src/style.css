@@ -268,3 +268,13 @@ html:has(.battle-fullscreen){overflow:hidden}
 .weapon-charge-option strong{overflow-wrap:anywhere}
 .weapon-charge-ready{color:#8be2b1}
 .weapon-charge-unavailable{color:#c2cbd5}
+
+/* Keep camera navigation visible even while the orders or journal HUD is open. */
+.battle-hud-main-row{display:contents}
+.battle-fullscreen .battle-map-heading{flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow:hidden;gap:3px}
+.battle-fullscreen .battle-hud-main-row{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;min-height:0;overflow:auto;overscroll-behavior:contain}
+.battle-fullscreen .battle-hud-map-navigation{flex:0 0 auto;min-width:0;overflow-x:auto;overscroll-behavior:contain}
+.battle-fullscreen .battle-hud-map-navigation .map3d-controls{flex-wrap:nowrap;width:max-content;min-width:100%;margin:0}
+.battle-fullscreen .battle-hud-map-navigation button{white-space:nowrap;margin:0;padding:4px 7px;min-height:30px}
+@media(min-width:701px) and (min-height:501px){.automated-game.battle-fullscreen{--hud-top:120px}}
+@media(max-width:700px) and (orientation:portrait){.automated-game.battle-fullscreen{--hud-top:190px}.battle-fullscreen .battle-hud-map-navigation button{min-height:36px}}
