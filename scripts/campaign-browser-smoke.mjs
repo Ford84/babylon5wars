@@ -13,6 +13,7 @@ async function register(p,name){
  await button(p,'Create Account').click();await heading(p,'Battle Lobby').waitFor();
  await button(p,'Tactical Campaign').click();await heading(p,'Saved Campaigns And Invitations').waitFor();
 }
+async function sync(p,id){const revision=await p.evaluate(async id=>{const r=await fetch('/api/campaigns/'+id,{headers:{authorization:'Bearer '+sessionStorage.getItem('b5w_token')}});return (await r.json()).revision;},id);await p.getByText(new RegExp('Revision '+revision+'(?:\\D|$)')).waitFor();}
 async function saveFleet(p){
  await heading(p,'Campaign Fleet Preparation').waitFor();
  const section=p.locator('section.panel').filter({has:heading(p,'Campaign Fleet Preparation')});
@@ -37,7 +38,8 @@ try{
  await b.getByText('Campaign UI Smoke',{exact:true}).waitFor();
  await b.locator('.campaign-order').filter({hasText:'Campaign UI Smoke'}).getByRole('button',{name:'Open Campaign'}).click();
  await button(b,'Accept Invitation').click();await heading(b,'Campaign Fleet Preparation').waitFor();
- await saveFleet(a);await saveFleet(b);
+ const campaignId=await a.evaluate(async()=>{const r=await fetch('/api/campaigns',{headers:{authorization:'Bearer '+sessionStorage.getItem('b5w_token')}});return (await r.json()).find(c=>c.name==='Campaign UI Smoke').id;});
+ await sync(a,campaignId);await saveFleet(a);await sync(b,campaignId);await saveFleet(b);await sync(a,campaignId);
  await a.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='Start Campaign'&&!b.disabled));
  await button(a,'Start Campaign').click();await heading(a,'Fleet Orders · Pulse 1').waitFor();await heading(b,'Fleet Orders · Pulse 1').waitFor();
  // Secret campaign view must not expose opposing hull IDs or orders.

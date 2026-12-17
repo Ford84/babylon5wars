@@ -16,6 +16,7 @@ try{
  await page.getByLabel('Password').fill('Local-test-only-2026-Strong');
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
+ await page.getByLabel('Battle Year',{exact:true}).fill('2260');
  await createPassiveBrowserBattle(page);
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
