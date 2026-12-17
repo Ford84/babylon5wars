@@ -60,6 +60,7 @@ export function specialistPlan(paths,{full=false}={}){
   tests.add('tests/advanced-fire-resolution.test.mjs');
  }
  if(paths.some(p=>/^(?:shared\/(?:battle-warp|impulse-drive|regenerative-combat|advanced-ship-state|battle-command-power|ship-condition|manoeuvre-thrusters|movement-options|guided-combat|ballistic-ship-impact|fighter-ship-combat|flash-damage|automated-battle|weapon-resolution|weapon-targeting|starbase-rules)\.mjs|tests\/confederation-runtime\.test\.mjs|src\/(?:ConfederationPowerActions|PowerActions)\.jsx)$/.test(p)))tests.add('tests/confederation-runtime.test.mjs');
+ if(paths.some(p=>/^(?:shared\/(?:permanent-power-loss|ship-condition|advanced-ship-state)\.mjs|tests\/confederation-power-loss\.test\.mjs)$/.test(p)))tests.add('tests/confederation-power-loss.test.mjs');
  // Core test only: no standalone specialist workflow or merge-gate job.
  if(paths.some(p=>/^(?:shared\/historical-reactor-refits\.mjs|tests\/historical-reactor-refits\.test\.mjs)$/.test(p)))tests.add('tests/historical-reactor-refits.test.mjs');
  // Ordinary Worker edits retain API/version checks, not a historical benchmark.
