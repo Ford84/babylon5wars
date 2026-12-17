@@ -35,3 +35,14 @@ test('halting a one-hexside pivot exposes the turn towards the hull and redirect
   s=act(s,{type:'advance',hexes:1});assert.deepEqual([s.q,s.r],direction===1?[4,10]:[3,9]);
  }
 });
+
+test('manual speed-only previews are separate from travel and manoeuvres and preserve legacy validation',()=>{
+ const start=ship(),options=movementOptions(start,1,'standard',null,{speedOnly:true,compactAllocations:true});
+ assert.ok(options.length);assert.ok(options.every(o=>o.choices.every(c=>c.action.type==='speed')));
+ const other=movementOptions(start,1,'standard',null,{excludeSpeed:true,compactAllocations:true});
+ assert.ok(other.some(o=>o.choices[0].action.type==='advance'));assert.ok(other.every(o=>o.choices[0].action.type!=='speed'));
+ const committed=act(start,options.find(o=>o.name==='Accelerate +1').choices[0].action);
+ assert.equal(committed.q,start.q);assert.equal(committed.r,start.r);assert.equal(committed.speed,start.speed+1);
+ assert.deepEqual(movementOptions(committed,1,'standard',null,{speedOnly:true,compactAllocations:true}),[]);
+ assert.deepEqual(movementOptions(JSON.parse(JSON.stringify(committed)),1,'standard',null,{speedOnly:true,compactAllocations:true}),[]);
+});

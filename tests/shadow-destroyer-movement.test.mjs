@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {speedThrustCost,accelerationOrder} from '../shared/movement-rules.mjs';
 import {newStagedMovement,stagedMove} from '../shared/staged-movement.mjs';
-import {bioManoeuvreAllocations} from '../shared/bio-movement-options.mjs';
+import {bioManoeuvreAllocations,representativeBioManoeuvreAllocations} from '../shared/bio-movement-options.mjs';
 import {assignBioDirections,bioDirectionGroups} from '../shared/shadow-stage1.mjs';
 test('Destroyer 3/2 costs follow initial signed motion, including reversal',()=>{
  for(const [speed,change,expected] of [[5,2,6],[5,-2,4],[5,-8,16],[-5,-2,6],[-5,2,4],[-5,8,16],[0,-2,4],[0,2,6],[0,0,0]]){
@@ -30,4 +30,33 @@ test('Bio-Drive previews use each physical drive in only one direction and retai
  assert.deepEqual([...bioManoeuvreAllocations({cost:2,groups:['aft','port'],ratings:{a:3},prior:{},ledger:{}})],[]);
  const roll=[...bioManoeuvreAllocations({cost:1,groups:['any'],ratings:{a:3},prior:{},ledger:{}})];
  assert.equal(new Set(roll.map(x=>x.directions.a)).size,4);
+});
+
+test('compact Dreadnought previews preserve legal directional choices without enumerating permutations',()=>{
+ const ratings=Object.fromEntries(Array.from({length:8},(_,i)=>['b'+i,3]));
+ const ledger=Object.fromEntries(Object.keys(ratings).map(id=>[id,{rating:3,used:0}]));
+ const candidates=representativeBioManoeuvreAllocations({cost:24,groups:['aft'],ratings,ledger});
+ assert.ok(candidates.length>0&&candidates.length<=2);
+ assert.ok(candidates.some(c=>Object.keys(ratings).every(id=>c.allocation[id]===3)));
+ const prior={b0:'aft',b1:'forward'},used={...ledger,b0:{rating:3,used:2},b1:{rating:3,used:1}};
+ const turns=representativeBioManoeuvreAllocations({cost:9,groups:['aft','port'],ratings,prior,ledger:used});
+ assert.ok(turns.length>0&&turns.length<=4);
+ for(const c of turns){
+  const dirs=assignBioDirections({ratings,prior,requested:c.directions,allocation:c.allocation});
+  assert.equal(dirs.b0,'aft');assert.equal(dirs.b1,'forward');assert.equal(c.allocation.b1??0,0);
+  assert.equal(Object.values(c.allocation).reduce((a,b)=>a+b,0),9);
+  const aft=Object.keys(c.allocation).filter(id=>dirs[id]==='aft').reduce((n,id)=>n+c.allocation[id],0);
+  assert.ok(aft===4||aft===5);
+ }
+ assert.deepEqual(representativeBioManoeuvreAllocations({cost:2,groups:['aft','port'],ratings:{a:3}}),[]);
+});
+test('compact Bio-Drive feasibility and minimum cost match exhaustive small allocations',()=>{
+ const ratings={a:2,b:3,c:2},prior={a:'aft'},ledger={a:{rating:2,used:1},b:{rating:3,used:0},c:{rating:2,used:0}},effects={a:{efficiencyLosses:1},b:{outletFailures:2}};
+ const costOf=c=>Object.entries(c.allocation).reduce((n,[id,v])=>n+v*(1+(effects[id]?.efficiencyLosses??0))+(ledger[id].used===0?(effects[id]?.outletFailures??0):0),0);
+ for(const groups of [['aft'],['any'],['aft','port']])for(let cost=0;cost<=12;cost++){
+  const input={cost,groups,ratings,prior,ledger,effects};
+  const full=[...bioManoeuvreAllocations(input)],compact=representativeBioManoeuvreAllocations(input);
+  assert.equal(!!compact.length,!!full.length);
+  if(full.length)assert.equal(Math.min(...compact.map(costOf)),Math.min(...full.map(costOf)));
+ }
 });

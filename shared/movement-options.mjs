@@ -1,7 +1,7 @@
 import {isShadowOutpost} from './shadow-outpost.mjs';
 import {isDeceleration,speedThrustCost} from './movement-rules.mjs';
 import {hasBioDrives} from './shadow-stage1.mjs';
-import {bioManoeuvreAllocations,BIO_DIRECTIONS} from './bio-movement-options.mjs';
+import {bioManoeuvreAllocations,representativeBioManoeuvreAllocations,BIO_DIRECTIONS} from './bio-movement-options.mjs';
 import {combinedHyperspaceManoeuvreCost} from './battle-hyperspace-whirlpool.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {largeAllocationSpace,representativeThrusterAllocations} from './thruster-allocation-preview.mjs';
@@ -17,10 +17,10 @@ import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {turnCostAtSpeed,vorchanTurnDelayAtSpeed,turnChartDivisor} from './staged-movement.mjs';
-export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,{navigationOnly=false,allocationLimit=Infinity,speedChangeLimit=navigationOnly?3:10,tacticalSearch=false,previewBudget=Infinity,firstLegalOnly=false,compactAllocations=false}={}){
+export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,{navigationOnly=false,allocationLimit=Infinity,speedChangeLimit=navigationOnly?3:10,tacticalSearch=false,previewBudget=Infinity,firstLegalOnly=false,compactAllocations=false,speedOnly=false,excludeSpeed=false}={}){
  const t=ship.private_state.trial,hull=movementHull(t),state=t.movement.state,e=effectiveCondition(t,turn),speed=ship.speed,reverse=speed<0;
  if(isShadowOutpost(hull)){
-  if(navigationOnly||state.outpostPivotTurn===turn||e.powerOff||e.commandDisabled||e.shipDestroyed||e.freeThrust-(t.movement.engineThrustSpent??0)<5)return [];
+  if(speedOnly||navigationOnly||state.outpostPivotTurn===turn||e.powerOff||e.commandDisabled||e.shipDestroyed||e.freeThrust-(t.movement.engineThrustSpent??0)<5)return [];
   const ids=Object.keys(e.thrusterRatings).filter(id=>e.thrusterRatings[id]>0),choices=[];let attempts=0;
   function* allocate(i,left,a){if(!left){yield a;return;}if(i>=ids.length)return;const id=ids[i],cap=Math.min(left,e.thrusterRatings[id]-(t.movement.thrusterLedger?.[id]?.used??0));for(let n=cap;n>=0;n--)yield* allocate(i+1,left-n,n?{...a,[id]:n}:a);}
   for(const direction of [-1,1]){
@@ -42,7 +42,7 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
   if(firstLegalOnly&&templates.length)return;
   try{cost=combinedHyperspaceManoeuvreCost(t,state,hull,action,cost);}catch(e){diagnostics?.push({name,reason:e.message});return;}
   if(tacticalSearch&&(!['advance','turn','slide','pivot-start','pivot-halt','agile-pivot','agile-roll','roll-halt','extended-start','extended-complete','extended-cancel'].includes(action.type)||previews>=previewBudget))return;
-  if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0)){diagnostics?.push({name,reason:'Manoeuvre cost exceeds total engine thrust'});return;}
+  if(cost>e.freeThrust+(t.powerAllocation?.purchasedThrust||0)-(compactAllocations||firstLegalOnly?(t.movement.engineThrustSpent??0):0)){diagnostics?.push({name,reason:'Manoeuvre cost exceeds total engine thrust'});return;}
   // Lazy allocation enumeration preserves the human UI's original ordering.
   // AI callers can cap work without materialising large combinatorial arrays.
   function* distribute(ids,n){if(!ids.length){if(n===0)yield {};return;}if(ids.length===1){yield {[ids[0]]:n};return;}for(let i=0;i<=n;i++)for(const rest of distribute(ids.slice(1),n-i))yield {[ids[0]]:i,...rest};}
@@ -52,10 +52,11 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
    else if(groups.length===1)yield* distribute(groups[0],cost);
    else for(const n of new Set([Math.ceil(cost/2),Math.floor(cost/2)]))for(const a of distribute(groups[0],n))for(const b of distribute(groups[1],cost-n))yield {...a,...b};
   }
-  const ledger=t.movement.thrusterLedger??{},compact=!bio&&(firstLegalOnly||compactAllocations)&&!isLightCombatVessel(hull)&&largeAllocationSpace(groups,cost)&&groups.flat().every(id=>Object.hasOwn(ledger,id));
+  const ledger=t.movement.thrusterLedger??{},bioCompact=bio&&(compactAllocations||firstLegalOnly)&&cost>0,compact=!bio&&(firstLegalOnly||compactAllocations)&&!isLightCombatVessel(hull)&&(speedOnly||largeAllocationSpace(groups,cost))&&groups.flat().every(id=>Object.hasOwn(ledger,id));
   const choices=[],reasons=new Set();
   let attempted=0;
-  const proposals=bio?bioManoeuvreAllocations({cost,groups:groups.map(ids=>BIO_DIRECTIONS.find(d=>all[d]===ids)??'any'),ratings:e.thrusterRatings,prior,ledger}):null;
+  const bioGroups=groups.map(ids=>BIO_DIRECTIONS.find(d=>all[d]===ids)??'any');
+  const proposals=bio?(bioCompact?representativeBioManoeuvreAllocations:bioManoeuvreAllocations)({cost,groups:bioGroups,ratings:e.thrusterRatings,prior,ledger,effects:t.thrusterCriticalEffects}):null;
   for(const proposal of bio?proposals:compact?representativeThrusterAllocations(groups,cost,ledger,t.thrusterCriticalEffects):allocations()){
    const allocation=bio?proposal.allocation:proposal;
    if(attempted++>=allocationLimit||previews>=previewBudget)break;
@@ -65,16 +66,17 @@ export function movementOptions(ship,turn,mapPreset='standard',diagnostics=null,
    if(firstLegalOnly&&choices.length)break;
   }
   choices.sort((a,b)=>a.overthrust.reduce((n,x)=>n+x.excess,0)-b.overthrust.reduce((n,x)=>n+x.excess,0)||a.cost-b.cost);
-  if(choices.length)templates.push({name,choices,...(compact?{compact:true,thrusterIds:[...new Set(groups.flat())]}:{})});else if(diagnostics)diagnostics.push({name,reason:[...reasons].join('; ')||'No eligible thruster distribution'});
+  if(choices.length)templates.push({name,choices,...(compact||bioCompact?{compact:true,thrusterIds:[...new Set(groups.flat())],...(bioCompact?{bioGroups}: {})}:{})});else if(diagnostics)diagnostics.push({name,reason:[...reasons].join('; ')||'No eligible thruster distribution'});
  };
  const delaySegment=Math.min(state.remaining,state.turnDelayRemaining);
- for(const hexes of new Set([1,...(tacticalSearch||compactAllocations&&!navigationOnly&&!firstLegalOnly?[delaySegment]:[]),state.remaining]))if(hexes>0)add(hexes===1?'Advance One Hex':hexes===state.remaining?'Complete Straight Movement':'Advance Until Turn Delay Satisfied',{type:'advance',hexes},0,[]);
+ if(!speedOnly)for(const hexes of new Set([1,...(tacticalSearch||compactAllocations&&!navigationOnly&&!firstLegalOnly?[delaySegment]:[]),state.remaining]))if(hexes>0)add(hexes===1?'Advance One Hex':hexes===state.remaining?'Complete Straight Movement':'Advance Until Turn Delay Satisfied',{type:'advance',hexes},0,[]);
  if(e.commandDisabled||e.powerOff)return templates;
- if(!tacticalSearch&&!state.started)for(const change of Array.from({length:Math.min(10,Math.max(0,speedChangeLimit))},(_,i)=>[i+1,-i-1]).flat()){
+ if(!excludeSpeed&&!tacticalSearch&&!state.started)for(const change of Array.from({length:Math.min(10,Math.max(0,speedChangeLimit))},(_,i)=>[i+1,-i-1]).flat()){
   let ids=change>0?aft:forward;
   if(hull.graviticDrive){try{ids=all[speedThrusterSection(state,change,{graviticDrive:true})];}catch{continue;}}
   add((isDeceleration(speed,change)?'Decelerate ':'Accelerate ')+(change>0?'+':'')+change,{type:'speed',change,purchasedThrust:t.powerAllocation.purchasedThrust},speedThrustCost({speed,change,accelCost:hull.accelerationCost,decelCost:hull.decelerationCost}),[ids]);
  }
+ if(speedOnly)return templates;
  for(const d of [-1,1]){
   const name=d===-1?'Port':'Starboard';
   if(!navigationOnly)add('Slide '+name,{type:'slide',direction:d},Math.ceil(Math.abs(speed)/5)*(hull.tractorTowing?2:1),[side(d)]);
