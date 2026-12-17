@@ -1,3 +1,4 @@
+import {purchaseFighterRocketSacrifice} from './fighter-prebattle-options.mjs';
 import {validParticipantCount} from './opponent-behaviour.mjs';
 import {dateFleetEntry,validateFleetBattleYear} from './battle-year.mjs';
 import {isShadowOutpost,outpostScenarioValuation} from './shadow-outpost.mjs';
@@ -46,7 +47,7 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false,staged
   if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','navigator','dummyPerFighter','yLoadedPerFighter','yReserve'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
  }
  const prepareMain=()=>{
- if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','reserves','navigatorFlights'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
+ if(!ammo||typeof ammo!=='object'||Array.isArray(ammo)||Object.keys(ammo).some(k=>!['loadedPerFighter','reserve','reserves','navigatorFlights','rocketSacrificeFlights'].includes(k)))throw new RangeError('Invalid fighter ammunition selection');
  const loaded=ammo.loadedPerFighter??4,reserve=ammo.reserve??0,stocks=ammo.reserves??{},navs=ammo.navigatorFlights??{};
  const quantity=n=>Number.isSafeInteger(n)&&n>=0&&n<=10000;
  if(!Number.isInteger(loaded)||loaded<0||loaded>4||!quantity(reserve)||!stocks||typeof stocks!=='object'||Array.isArray(stocks)||!navs||typeof navs!=='object'||Array.isArray(navs))throw new RangeError('Invalid fighter ammunition quantity');
@@ -75,7 +76,7 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false,staged
  if(!selection||typeof selection!=='object'||Array.isArray(selection))throw new RangeError('Invalid fighter selection');
  if(stagedHistorical||!preview)validateHistoricalCentauriFighterYear(selection,historicalFighterYear);
  const capacity=ship?.hangar?.fighters||0;
- if(ship?.fixedFighterComplement){const {id,count}=ship.fixedFighterComplement,data=fighterOptionsForCarrier(ship).find(x=>x.id===id);if(Object.values(selection).some(n=>n!==0)||!data||!Number.isInteger(count)||count<1||count>capacity)throw new RangeError('This vessel has a fixed fighter complement');const flights=Array.from({length:Math.ceil(count/6)},(_,i)=>newFighterFlight(id,Math.min(6,count-i*6)));return finish(count,count*data.combatPoints,flights);}
+ if(ship?.fixedFighterComplement){if(Object.keys(ammo.rocketSacrificeFlights??{}).length)throw new RangeError('Fixed complement cannot change rocket pods');const {id,count}=ship.fixedFighterComplement,data=fighterOptionsForCarrier(ship).find(x=>x.id===id);if(Object.values(selection).some(n=>n!==0)||!data||!Number.isInteger(count)||count<1||count>capacity)throw new RangeError('This vessel has a fixed fighter complement');const flights=Array.from({length:Math.ceil(count/6)},(_,i)=>newFighterFlight(id,Math.min(6,count-i*6)));return finish(count,count*data.combatPoints,flights);}
  let count=0,points=0,occupied=0;const flights=[];
  for(const [id,n] of Object.entries(selection)){
   const data=fighterOptionsForCarrier(ship,{stagedAssault,stagedHistorical}).find(x=>x.id===id);
@@ -87,6 +88,7 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false,staged
  }
  if(!preview&&stagedHistorical)validateVariantCounts(Object.entries(selection).filter(([,n])=>n>0).map(([id,count])=>({record:fighterFlightData(id),count})));
  const result=finish(count,points,flights);
+ result.flights=purchaseFighterRocketSacrifice(result.flights,ammo.rocketSacrificeFlights??{},fighterFlightData);
  if(!Array.isArray(telepathSlots)||telepathSlots.length&&!stagedAssault)throw new RangeError('Telepath purchases require a staged scenario');
  const bought=purchaseAssaultTelepaths(result.flights,telepathSlots,{era:firstOneEra,scenarioAuthorised:scenarioTelepaths,assaultId:'vorlon-assault-fighter-v2-2e-sf2'});
  const equipped=bought.points?{...result,flights:bought.flights,points:result.points+bought.points}:result;
