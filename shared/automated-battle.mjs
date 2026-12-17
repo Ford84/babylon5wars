@@ -285,7 +285,7 @@ function postTurn(s,die){
 function completeTurn(s,die=rollDie){
  if(s.operations)reconcileBattleCargo(s);
  if(checkVictory(s,die))return;
- if(s.operations&&s.phase==='hangar'&&beginTractorPhase(s)){next(s,'link_unlink');return;}
+ if(s.operations&&!s.scenario?.hyperspaceCraftTrial&&s.phase==='hangar'&&beginTractorPhase(s)){next(s,'link_unlink');return;}
  // All combat, critical checks, hangar and tractor orders have finished.
  // Only owners with a legal, optional repair decision enter Adjust Ship Systems.
  if(s.shadowFighterDischargePreparedTurn!==s.turn){
@@ -329,7 +329,7 @@ function openFighterOrders(s){
  // radius. Resolve contact before generating actual-hull boarding options.
  refreshBattleChameleons(s,effectiveCondition);
  if(s.enormousEWTurn!==s.turn){s.enormousEWTurn=s.turn;s.locks={};if(enormousEWActors(s).length){next(s,'enormous_ew');return;}}
- if(s.operations&&s.boardingApproachTurn!==s.turn){s.boardingApproachTurn=s.turn;if(crashActors({...s,locks:{}}).length||grappleActors({...s,locks:{}}).length||podActors({...s,locks:{}}).length){next(s,'boarding_approach');return;}}
+ if(s.operations&&!s.scenario?.hyperspaceCraftTrial&&s.boardingApproachTurn!==s.turn){s.boardingApproachTurn=s.turn;if(crashActors({...s,locks:{}}).length||grappleActors({...s,locks:{}}).length||podActors({...s,locks:{}}).length){next(s,'boarding_approach');return;}}
  s.closeCombatEW={};
  if(ccewEligible(s).length){s.closeCombatEW={};next(s,'close_combat_ew');return;}
  startFighterDeclarations(s);
