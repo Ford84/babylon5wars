@@ -16,7 +16,7 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
  if((isBlackHoleMap(environment)?environment:null)!==blackHoleMapForField(blackHoleField(ordinary)))fail('Select the Black Hole map in Terrain And Hazards to configure its board-wide gravity');
  if(isBlackHoleMap(environment)&&terrainType!=='clear-space')fail('Black hole battlefield requires normal-space terrain');
  if(environment==='hyperspace'&&ordinary.length)fail('Only hyperspace whirlpools, waveforms and rapids are available in hyperspace');
- if(!advanced.length)return {hazards:ordinary,scenario:{terrainHazards:ordinary}};
+ if(!advanced.length)return {hazards:ordinary,scenario:{terrainHazards:ordinary},experimental:false};
  if(environment!=='hyperspace'||terrainType!=='hyperspace')fail('Hyperspace hazards require a hyperspace map');
  if(ordinary.length)fail('Ordinary terrain cannot coexist with hyperspace hazards');
  const scenario={terrainHazards:[]},byId=new Map();
@@ -42,7 +42,7 @@ export function validateScenarioHazards(input=[],{mapPreset='standard',environme
   for(const h of hazards)byId.set(h.id,h);
  }
  const hazards=advanced.map(h=>byId.get(h.id));
- return {hazards,scenario};
+ return {hazards,scenario,experimental:false};
 }
 
 // The map selection and specialist terrain must be persisted together; the
