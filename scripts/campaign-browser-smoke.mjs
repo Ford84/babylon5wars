@@ -49,7 +49,7 @@ try{
  }
  await button(a,'View Ship Control Sheet').click();await a.getByRole('dialog',{name:/Ship Systems/}).waitFor();await a.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
  await saveOrders(a);await button(a,'Lock Orders').click();await a.getByText(/Your Orders Are Locked/).waitFor();
- await saveOrders(b);await button(b,'Lock Orders').click();
+ await sync(b,campaignId);await saveOrders(b);await button(b,'Lock Orders').click();
  await heading(a,'Campaign Draw').waitFor();await heading(b,'Campaign Draw').waitFor();
  assert.equal(await button(a,'Save Fleet Orders').count(),0);assert.equal(await button(b,'Lock Orders').count(),0);
  await a.getByRole('button',{name:'Campaign List',exact:true}).click();await a.locator('.campaign-order').filter({hasText:'Campaign UI Smoke'}).getByRole('button',{name:'Open Campaign'}).click();await heading(a,'Campaign Draw').waitFor();
