@@ -36,7 +36,7 @@ Source SHA-256 values
 | Weapons | Complete sustained/piercing fire, remaining phaser profiles, adaptation awards, interceptor modes and energy webs. Linked tri-phasic pulses have a runtime test; other linked modes remain open. |
 | Special damage | Integrate ionic and EM shutdown, repair and power loss, immediate rocket criticals, and remaining critical categories. |
 | Ballistics | Integrate finite stocks, reload, RF capacity, variable damage and flak spillover using the existing ballistic and carrier paths. |
-| EW and boarding | Integrate advanced sensors, ELINT and AEGIS eligibility and accounting, Chopper attachment and replenishment. |
+| EW and boarding | Complete remaining EW interactions and Chopper attachment and replenishment. |
 
 Unresolved specifications remain in the Phase 9 register and Phase 10 baseline. The omitted basic critical result 13, special shield composition, EM transition and incomplete ship data require authoritative decisions or verification. No missing statistics have been inferred.
 
@@ -72,4 +72,4 @@ The completion criteria above remain open. In particular, shield-facing adjudica
 
 ### Verification at the fighter integration revision
 
-The full source archive was built with `npm run build` and the complete assets. The build passed with the existing Vite chunk-size warning. The full suite passed 4,028 tests before the pre-battle sacrifice addition. See the PR for the final revision's regression result.
+The complete source archive and assets were verified locally. After the pre-battle sacrifice addition, `npm test` passed 4,029 tests with no failures. `npm run build` passed on a separate run with the existing Vite chunk-size warning. A concurrent build attempt was killed during rendering; the standalone build passed. The tested source matches the PR implementation. No production deployment was performed.
