@@ -20,15 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Inspect main reconciliation without changing branches
+      - name: Verify main is included in campaign history
         run: |
           git fetch --no-tags https://github.com/Ford84/babylon5wars.git main
-          git config user.name 'Campaign diagnostics'
-          git config user.email 'campaign-diagnostics@users.noreply.github.com'
-          git merge --no-commit --no-ff FETCH_HEAD || true
-          echo 'Unresolved merge paths:'
-          git diff --name-only --diff-filter=U
-          git merge --abort || true
+          git merge-base --is-ancestor FETCH_HEAD HEAD
       - run: git rev-parse HEAD
       - run: npm ci --no-audit --no-fund
       - name: Interactive Worker and SQLite playthrough
@@ -40,9 +35,9 @@ jobs:
       - name: Install browser tooling
         if: success() || failure()
         run: bash scripts/install-ci-playwright.sh 1.51.1
-      - name: Existing interface acceptance suite
+      - name: Campaign two-browser acceptance suite
         if: success() || failure()
-        run: node scripts/run-ci-browser.mjs interface
+        run: node scripts/run-ci-browser.mjs campaign
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -51,3 +46,5 @@ jobs:
           if-no-files-found: warn
 
 # Re-run the reconciliation and browser diagnostics after the campaign fixes.
+
+# Verify the reconciled campaign branch.
