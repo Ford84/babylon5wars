@@ -69,6 +69,7 @@ try{
  db=new DatabaseSync('.local-dev/battle.sqlite',{readOnly:true});db.exec('PRAGMA busy_timeout=5000');
  browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  const stamp=Date.now();host=await register('CarrierCommander'+stamp);opponent=await register('CarrierOpponent'+stamp);
+ await host.getByLabel('Battle Year',{exact:true}).fill('2262');
  const created=host.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
  assert.equal(await host.getByLabel('New Battle Map',{exact:true}).count(),0);
  await host.getByRole('button',{name:'Create Battle',exact:true}).click();id=(await (await created).json()).id;
