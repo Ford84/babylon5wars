@@ -45,3 +45,9 @@ Keep the feature disabled by default. Use isolated preview databases and account
 ## 13B implementation boundary
 
 The grand campaign state module validates stable empire, system, body and member IDs. The owner creates a two-empire example and the second account must accept its invitation. Pending members see only the invitation summary. Accepted members see the example's public territory map. Ownership decisions use an internal, idempotent adjudication interface with revision-guarded persistence; no player-facing transfer endpoint is available. Database tables are additive. Runtime routes are opt-in through GRAND_CAMPAIGN_ENABLED. Later intelligence rules must introduce audience-specific projections before hidden territories are enabled.
+
+## 13C persistence and execution
+
+Economic state is optional for legacy snapshots. New bundled scenarios initialise it explicitly. The internal operation boundary applies consecutive strategic upkeep, ratified agreements and charges through revision-guarded persistence. Replays do not post twice. The API exposes only the member's empire account, owned body details and ledger. No public endpoint can advance time or issue arbitrary credits.
+
+Economic ownership follows the system owner at upkeep. Mixed populations and contested colony administration remain for 13I. Upkeep does not yet advance the tactical clock or run automatically. Use a future authorised scheduler to coordinate these boundaries. Long ledger history will require pagination or archival before large-scale release.

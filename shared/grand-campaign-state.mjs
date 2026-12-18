@@ -1,3 +1,4 @@
+import {validateGrandEconomy,initialiseGrandEconomy,exampleGrandEconomy,grandEconomyView} from './grand-campaign-economy.mjs';
 // Strategic identity and territorial records. No tactical or economic resolution.
 const key = v => typeof v === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(v);
 const object = v => v !== null && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;
@@ -59,18 +60,21 @@ export function validateGrandCampaign(s) {
       (t.fromEmpireId === null || empires.has(t.fromEmpireId)) && (t.toEmpireId === null || empires.has(t.toEmpireId)) && label(t.reason), 'Invalid ownership receipt');
     receipts.add(t.id);
   }
+  if (s.economy !== undefined) validateGrandEconomy(s);
   return s;
 }
 
-export function createGrandCampaign({ id, ownerId, playerId, definition = exampleGrandCampaign() }) {
+export function createGrandCampaign({ id, ownerId, playerId, definition = exampleGrandCampaign(), economyDefinition = undefined }) {
   requireValue(key(id) && key(ownerId) && key(playerId) && ownerId !== playerId, 'Two distinct accounts required');
   requireValue(object(definition) && Array.isArray(definition.empires) && definition.empires.length === 2, 'Two empire definition required');
   const d = structuredClone(definition);
-  return validateGrandCampaign({ schemaVersion: 1, id, ownerId, name: d.name, revision: 0,
+  const state = { schemaVersion: 1, id, ownerId, name: d.name, revision: 0,
     empires: d.empires, systems: d.systems, members: [
       { id: ownerId, role: 'owner', status: 'accepted', empireId: d.empires[0].id },
       { id: playerId, role: 'player', status: 'pending', empireId: d.empires[1].id }
-    ], transfers: [] });
+    ], transfers: [] };
+  const economic = economyDefinition ?? (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) ? exampleGrandEconomy() : null);
+  return validateGrandCampaign(economic ? initialiseGrandEconomy(state,economic) : state);
 }
 
 // Internal adjudication boundary. No public ownership-transfer endpoint in 13B.
@@ -99,7 +103,7 @@ export function grandCampaignView(state, actorId) {
   // 13B's example map is public to participants. Private orders and intelligence
   // require separate audience projections in later stages.
   return structuredClone({ id: state.id, name: state.name, revision: state.revision,
-    empireId: member.empireId, empires: state.empires, systems: state.systems });
+    empireId: member.empireId, empires: state.empires, systems: state.systems, economy: grandEconomyView(state,member.empireId) });
 }
 
 export function acceptGrandInvitation(state, actorId) {

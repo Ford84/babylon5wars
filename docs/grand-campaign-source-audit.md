@@ -60,3 +60,12 @@ No runtime implementation is authorised by a source citation alone. Decisions ma
 ## Approved conventions — 18 December 2026
 
 The designer approved all three recommendations. One strategic turn contains four tactical turns; campaign pulses remain separate until a duration is defined. Retain exact fractional intermediate values, round income down and costs up when posting, and preserve fractional carryover where practical. Distinct ratified trade agreements each add 10% of the original economic value from the next strategic turn; duplicate agreements do not add bonuses. These conventions are versioned scenario policies for the forthcoming economy and clock stages.
+
+## 13C economic implementation
+
+- Profiles and population caps follow 14.1.3–14.1.9, pp. 270–271. Scenario inputs retain economic and farming die results. The sample uses fixed rolls. Deposit quantity follows 14.1.4. Extraction capacity is an explicit scenario input.
+- Ordinary ore output applies the body mineral modifier. HA ore is kept separate. Reserves decrease by the raw extraction amount. This is a scenario convention pending any more specific source interpretation.
+- Table 14.22 starting credits, ore, HA ore and facility entitlements are available as presets. Facilities are instantiated in 13D.
+- Upkeep consumes pooled food and records shortages. Population growth, starvation consequences, civil unrest and colony status are deferred to 13I. Facility maintenance expenditure belongs to 13D.
+- The approved trade bonus applies additively to base economic value after ratification, beginning on the next strategic turn. Distinct treaty keys prevent duplicate agreement records.
+- Credits, ordinary ore, HA ore, food and maintenance have separate ledger balances. Income carries fractional hundredths; charges round up. Current 13C rates are exactly representable in hundredths. Future fractions such as thirds require an exact rational representation before those costs are enabled.

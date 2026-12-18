@@ -60,3 +60,31 @@ export async function recordGrandTerritoryDecision(db,id,expectedRevision,decisi
   if (result.meta.changes !== 1) throw new GrandStoreError('stale-revision');
   return next.revision;
 }
+
+import {initialiseGrandEconomy,resolveGrandUpkeep,chargeGrandResource,ratifyGrandTrade} from '../shared/grand-campaign-economy.mjs';
+
+// Server-only boundary for the strategic scheduler and future authorised orders.
+// No HTTP endpoint accepts these operations directly.
+export async function applyGrandEconomyOperation(db,id,expectedRevision,operation) {
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const state=validateGrandCampaign(JSON.parse(r.state_json));
+ if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ let next;
+ switch(operation?.type){
+  case 'initialise':
+   if(state.economy)throw new GrandStoreError('economy-already-initialised');
+   next=initialiseGrandEconomy(state,operation.definition);next.revision++;break;
+  case 'upkeep': next=resolveGrandUpkeep(state,operation.turn);break;
+  case 'charge': next=chargeGrandResource(state,operation.expense);break;
+  case 'ratify-trade': next=ratifyGrandTrade(state,operation.agreement);break;
+  default: throw new GrandStoreError('invalid-operation');
+ }
+ if(next===state)return state.revision;
+ validateGrandCampaign(next);
+ if(state.revision!==expectedRevision||next.revision!==expectedRevision+1)throw new GrandStoreError('stale-revision');
+ const result=await db.prepare('UPDATE grand_campaigns SET revision=?,state_json=? WHERE id=? AND revision=?')
+  .bind(next.revision,JSON.stringify(next),id,expectedRevision).run();
+ if(result.meta.changes!==1)throw new GrandStoreError('stale-revision');
+ return next.revision;
+}

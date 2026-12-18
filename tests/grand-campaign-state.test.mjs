@@ -89,3 +89,18 @@ test('adjudicated ownership persists and cannot be applied twice',async()=>{
   assert.equal((await loadGrandCampaign(db,'grand-test','player')).systems[2].ownerEmpireId,'beta');
  }finally{db.close();}
 });
+test('economic operations persist with revision and replay protection',async()=>{
+ const {applyGrandEconomyOperation}=await import('../worker/grand-campaign-persistence.mjs');
+ const db=database();
+ try{
+  await insertGrandCampaign(db,fresh(),'hash');
+  await acceptGrandCampaign(db,'grand-test','player',0);
+  assert.equal(await applyGrandEconomyOperation(db,'grand-test',1,{type:'upkeep',turn:1}),2);
+  assert.equal(await applyGrandEconomyOperation(db,'grand-test',1,{type:'upkeep',turn:1}),2);
+  await assert.rejects(applyGrandEconomyOperation(db,'grand-test',1,{type:'upkeep',turn:2}),/stale-revision/);
+  const view=await loadGrandCampaign(db,'grand-test','owner');
+  assert.equal(view.economy.turn,1);
+  assert.equal(view.economy.account.balance.credits,2300);
+  assert.ok(view.economy.ledger.every(l=>l.empireId==='alpha'));
+ }finally{db.close();}
+});

@@ -12,7 +12,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 |---|---|---|
 | 13A | Source audit, boundaries, decisions and architecture | Complete |
 | 13B | Persistent empires and territories | Complete |
-| 13C | Planetary economy and resource ledger | Pending |
+| 13C | Planetary economy and resource ledger | Complete |
 | 13D | Industry and production queues | Pending |
 | 13E | Strategic geography and routes | Pending |
 | 13F | Diplomacy and trade | Pending |
@@ -44,3 +44,9 @@ Detailed source reconciliation and architecture decisions are recorded in the so
 ## 13B checkpoint
 
 Persistent empire identities, system ownership, member consent, invitation and participant views are implemented behind GRAND_CAMPAIGN_ENABLED (default off). The additive migration and revision-guarded store preserve ownership rulings and replay receipts. The test scenario is fictional. No economy, diplomacy, tactical clock advancement or public ownership mutation is enabled yet. Focused Node/SQLite tests passed 5/5 locally. The implementation commit is the commit containing this checkpoint. Next is 13C.
+
+## 13C checkpoint
+
+Planetary profiles, economic tiers, finite deposits, strategic upkeep, food consumption, additive trade bonuses and resource receipts are implemented. Focused Node/SQLite tests passed 15/15 locally. New examples use fictional scenario values. Existing 13B snapshots remain readable; an explicit server-side initialisation is required to add an economic definition to a legacy snapshot. The feature remains opt-in. No production deployment was made.
+
+Next is 13D, industry and production queues. The strategic scheduler and diplomacy interface are later integration stages.
