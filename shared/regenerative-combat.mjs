@@ -42,3 +42,17 @@ export function applyRegenerativeFromGeometry({state,hull,damage,attacker,target
  const direction=facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]});
  return applyRegenerativeAttack({state,hull,damage,relative:direction.relative,attackerKind,range,weapon,faceChoice});
 }
+
+// Return a decision rather than guessing when a live attack straddles two
+// projections. Unknown bearings remain unverified and must be adjudicated by
+// the existing geometry path.
+export function regenerativeGeometryChoices({hull,attacker,target,attackerKind=attacker?.kind,weapon,choice}){
+ if(!regenerativeConfig(hull)||weapon?.shieldBypass==='tri-phasic')return null;
+ if(!attacker||!target)throw new RangeError('Verified shield geometry required');
+ if(hexDistance(attacker,target)===0&&['fighter-flight','fighter','shuttle'].includes(attackerKind))return null;
+ const direction=facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]});
+ if(!Number.isFinite(direction.relative))throw new RangeError('Shield bearing requires source adjudication');
+ const choices=regenerativeFacingChoices(direction.relative);
+ if(choice!==undefined&&choice!==null&&!choices.includes(choice))throw new RangeError('Invalid regenerative facing');
+ return choices.length>1&&!choice?choices:null;
+}

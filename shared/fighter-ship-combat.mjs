@@ -1,3 +1,4 @@
+import {regenerativeGeometryChoices} from './regenerative-combat.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {phaseDefenceModifier} from './shadow-phasing.mjs';
 import {individualFighterEW} from './elint.mjs';
@@ -108,6 +109,9 @@ export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[]
 }
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
+ const geometry=preview.hitGeometry;
+ const facingChoices=regenerativeGeometryChoices({hull:hullProfile(state.libraryId),attacker:geometry?.attacker,target:geometry?.target,attackerKind:'fighter-flight',weapon:preview.weapon,choice:choices.regenerativeFacing});
+ if(facingChoices)return {requiresChoice:true,choiceType:'regenerative',choices:facingChoices};
  let d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
  const g=preview.hitGeometry,regen=applyRegenerativeFromGeometry({state,hull:hullProfile(state.libraryId),damage:d,attacker:g?.attacker,target:g?.target,attackerKind:'fighter-flight',weapon:preview.weapon,faceChoice:choices.regenerativeFacing});
  state=regen.state;d=regen.damage;
@@ -116,6 +120,9 @@ export function applyFighterShipVolley(state,preview,volley,choices={}){
 
  // Resolve one successful fighter's linked group. Replay from original state if a choice is pending.
 export function applyFighterShipGroup(state,preview,group,choices={}){
+ const g0=preview.hitGeometry;
+ const facingChoices=regenerativeGeometryChoices({hull:hullProfile(state.libraryId),attacker:g0?.attacker,target:g0?.target,attackerKind:'fighter-flight',weapon:preview.weapon,choice:choices.regenerativeFacing});
+ if(facingChoices)return {requiresChoice:true,choiceType:'regenerative',choices:facingChoices};
  if(!Array.isArray(group?.volleys)||group.volleys.length!==preview.weapon.guns)throw new RangeError('Invalid fighter volley group');
  if(group.volleys.length>1&&!preview.weapon.linked)throw new RangeError('Unlinked weapons require separate groups');
  const first=group.volleys[0];

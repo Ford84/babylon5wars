@@ -1,3 +1,4 @@
+import {regenerativeGeometryChoices} from './regenerative-combat.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {automaticBallisticCount} from './first-one-supplementary.mjs';
 import {phaseDefenceModifier} from './shadow-phasing.mjs';
@@ -144,6 +145,8 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:locationLabel+' Primary Hit Location',hitIndex:i+1});
   }
   let defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:standardDamageCategory});
+  const facingChoices=regenerativeGeometryChoices({hull:hullProfile(current.libraryId),attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',choice:c.regenerativeFacing});
+  if(facingChoices)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'regenerative',choices:facingChoices},baseSectionLedger:ledger};
   const regen=applyRegenerativeFromGeometry({state:current,hull:hullProfile(current.libraryId),damage:defence,attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',faceChoice:c.regenerativeFacing});
   current=regen.state;defence=regen.damage;
   const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,turn,attackerId:s.sourceId,shadowReroll:v.shadowReroll??null,diffuserJournal:c.diffuserJournal??[],damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:standardDamageCategory,weaponOrigin:standardDamageOrigin??ballisticWeaponOrigin(s,sensorProfile(p.origin)),incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});

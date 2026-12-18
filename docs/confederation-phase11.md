@@ -81,3 +81,20 @@ The permanent power-loss checkpoint now feeds shared effective-condition and pow
 ### Shield-facing follow-up
 
 Guided ship-fire resolution now pauses for the defender to choose between adjacent regenerative facings at an exact 45-degree boundary. The rolled damage is retained while the choice is made. The facing helper tests cover all four boundaries and numerical tolerance. Fighter and ballistic resolution still require equivalent live choices, and same-hex bearing and special protection interactions remain unverified.
+
+### Shield-facing follow-up
+
+The shared shield geometry helper now returns an explicit defender choice at
+equal-facing boundaries. Fighter and standard ballistic damage resolution
+can pause for that choice and replay with the selected facing. The focused
+synthetic test checks the pause, legal selection and retained shield state.
+Unknown same-hex bearings remain subject to existing geometry adjudication.
+
+Local full regression passed 4,032 tests and the full asset build passed
+with the existing Vite chunk-size warning. The final additional assertions
+in the focused shield test passed separately. These results are local.
+
+Propulsion, power and shielding are still not fully closed. Source-specific
+permanent-loss routing, ionically disabled nacelle recovery, special shield
+composition and other unverified interactions remain deferred. Piercing
+and other specialised paths require separate verification. No hull is enabled.
