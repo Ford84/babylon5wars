@@ -19,7 +19,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13G | Intelligence and private information | Privacy subset complete |
 | 13H | Research and availability | Accounting and scenario eligibility complete |
 | 13I | Colonies and administration | Administration implemented |
-| 13J | Tactical campaign and battle-record integration | Administration and clock checkpoint complete; operational adapters pending |
+| 13J | Tactical campaign and battle-record integration | Administrative validation complete; operational adapters pending |
 | 13K | Grand campaign interface and turn management | Pending |
 | 13L | Multiplayer persistence and acceptance | Pending |
 | 13M | Integrated validation and release preparation | Pending |
@@ -147,3 +147,12 @@ Approval records a decision only. Asset configuration and identity remain unchan
 Private salvage dossiers link a settled unit outcome to an externally reviewed decision. Approved records require a unique recovery reference. A unit cannot receive a second approved attribution, even through a different linked campaign. Replays, stale source revisions and conflicting decisions are checked.
 
 The adapter records attribution only. It creates no assets or credits and changes no unit condition. Legacy generic cases require separate reconciliation. Focused Node/SQLite tests passed 80/80 locally. Operational salvage remains unimplemented. No merge or deployment occurred.
+
+
+### 13J.6 — end-to-end validation
+
+The administrative integration test exercises a file-backed SQLite save, close and reopen. It links two participants, certifies a strategic boundary from persisted turn metadata, settles a seeded result, posts experience and records restoration, conversion and salvage reviews. It verifies private HTTP projections, replay protection, stale evidence rejection and disabled-feature access.
+
+The battle boundary is a seeded fixture. This test does not execute battle actions, change unit condition or create recovered assets. The full 13J operational lifecycle remains open. Browser acceptance, Cloudflare D1 integration and release validation remain for later stages.
+
+Focused Node/SQLite tests passed 81/81 locally. No merge or deployment occurred.

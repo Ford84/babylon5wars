@@ -119,3 +119,8 @@ The references are external attestations. This adapter does not validate asset c
 A trusted reviewer records eligibility and an external recovery reference against a settled unit outcome. The revision-guarded write checks the source campaign and battle revisions. Approved attributions are unique by unit identity and recovery reference. Player projections expose only the owner's records.
 
 Attribution does not create assets, credit resources or change unit condition. Those effects remain outside this administrative adapter.
+
+
+## 13J.6 validation boundary
+
+The end-to-end administrative test uses the real persistence and route handlers against a file-backed SQLite adapter. It seeds authoritative battle metadata and reopens the database between phases. It verifies clock coordination, settlement, experience, private review records and rejection of stale evidence. The fixture does not exercise the battle engine, physical lifecycle operations or Cloudflare bindings.
