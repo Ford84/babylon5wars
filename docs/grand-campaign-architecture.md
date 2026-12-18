@@ -98,3 +98,10 @@ Authenticated game requests retry reconciliation after successful writes and on 
 The link records the crew assignment at activation. Legacy links require a reviewed backfill. The trusted adjudicator reads the settled tactical snapshot, derives participation and the winner, and requires reviewed facts for exceptional modifiers and rolls. A change of ownership that invalidates the recorded assignment requires separate reconciliation.
 
 The write checks the settled link, tactical revision and finished battle revisions. Stable receipts prevent repeated awards. Player projections retain private crew balances. Expert-roll records track chart results without applying officer effects.
+
+
+## 13J.3 restoration review records
+
+A private review dossier links an administrative case to a settled unit outcome. A trusted reviewer records the eligibility decision and evidence reference. The write checks the settled campaign and battle revisions. A source outcome can have only one dossier for the same unit and link.
+
+The review does not alter unit condition, create assets or execute work. Legacy generic cases require separate reconciliation.

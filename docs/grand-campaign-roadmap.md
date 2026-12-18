@@ -126,3 +126,10 @@ Implemented verified experience posting for settled linked campaigns. Activation
 Awards are posted once with stable receipts and private crew balances. Expert-roll entitlements and recorded chart results are tracked separately. The local policy counts positive earnings towards each 1,000-point entitlement, without re-earning thresholds after penalties or reassignment. No officer ability effects are applied.
 
 Focused Node/SQLite tests passed 71/71 locally. The trusted assessment and roster-review boundaries require an authorised adjudicator. Operational lifecycle work remains open. No merge or deployment occurred.
+
+
+### 13J.3 — restoration record checkpoint
+
+Restoration review records now reference a settled unit outcome and its source revision. Trusted decisions record eligibility evidence and preserve a private audit trail. Duplicate cases, stale revisions and mismatched battle evidence are rejected. Approval records a decision only and leaves unit condition unchanged.
+
+Focused Node/SQLite tests passed 74/74 locally. Operational restoration remains unimplemented. Existing generic cases require separate review before migration. No merge or deployment occurred.

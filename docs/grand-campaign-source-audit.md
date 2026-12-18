@@ -144,3 +144,8 @@ Appendix C defines four tactical turns per strategic turn. The approved policy k
 Kitchen Sink pp. 279–280, §14.10 and Tables 19–21, provides experience awards, penalties, grades and expert chart rolls. Participation and victory use stored results. Exceptional classifications and rolls require reviewed evidence. Ship chart duplicates are rejected for reroll.
 
 The implementation counts positive earnings towards each 1,000-point entitlement and preserves consumed entitlements after penalties or reassignment. Applying the same threshold to fighter crews is a scenario convention. Expert chart effects remain outside this accounting adapter.
+
+
+## 13J.3 restoration boundary
+
+Section 14.11 concerns restoration eligibility and processing. The administrative checkpoint preserves source provenance and external review decisions. It does not determine operational eligibility from unit condition or execute restoration. The review decision requires an external evidence reference.
