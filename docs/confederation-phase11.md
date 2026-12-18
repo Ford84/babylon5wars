@@ -77,3 +77,7 @@ The complete source archive and assets were verified locally. After the pre-batt
 ### Propulsion and power follow-up
 
 The permanent power-loss checkpoint now feeds shared effective-condition and power allocation calculations. It persists across turns and caps loss at nominal capacity. The source-specific damage event routing and ionically disabled nacelle recovery remain pending. No hull was activated.
+
+### Shield-facing follow-up
+
+Guided ship-fire resolution now pauses for the defender to choose between adjacent regenerative facings at an exact 45-degree boundary. The rolled damage is retained while the choice is made. The facing helper tests cover all four boundaries and numerical tolerance. Fighter and ballistic resolution still require equivalent live choices, and same-hex bearing and special protection interactions remain unverified.
