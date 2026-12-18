@@ -133,3 +133,8 @@ Kitchen Sink pp. 279–281, §14.10 and Table 19, establish crew experience and 
 Sections 14.11–14.13 have distinct eligibility requirements. The current case records preserve external decisions only. No restoration, conversion or salvage execution is enabled by closing a case.
 
 Appendix C specifies four tactical turns per strategic turn. The approved convention leaves campaign pulses independent. The clock therefore requires a trusted tactical-turn certification and never infers one from a pulse.
+
+
+## 13J.1 timing implementation
+
+Appendix C defines four tactical turns per strategic turn. The approved policy keeps campaign pulses independent. For scenarios with a designated linked battle, the persisted battle turn counter provides completion evidence. The designation, exclusion of partial turns and explicit handover are implementation conventions. No elapsed time is inferred from pulses or unrelated battles.

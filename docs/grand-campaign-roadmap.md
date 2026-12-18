@@ -107,4 +107,13 @@ Crew identity, exact experience balances, grade thresholds, trusted experience a
 
 The optional strategic clock accepts trusted, consecutive tactical-turn certifications. Every fourth certification resolves the existing strategic boundary atomically. Campaign pulses do not certify turns. The direct strategic scheduler is disabled for clock-managed campaigns. Clock activation and certifications require trusted integration.
 
-Focused Node/SQLite tests passed 63/63 locally. Operational lifecycle adapters, automatic certification from an authoritative tactical-turn source and end-to-end experience adjudication remain pending. The full 13J milestone remains open. No merge or deployment occurred.
+Focused Node/SQLite tests passed 63/63 locally. Operational lifecycle adapters and end-to-end experience adjudication remain pending. The full 13J milestone remains open. No merge or deployment occurred.
+
+
+### 13J.1 — automatic tactical-turn certification
+
+Implemented for an explicitly designated linked battle. The adapter reads the persisted battle turn and revision, checks the matching snapshot, and certifies only local turns that have advanced. Successful game requests reconcile the clock, with reads also retrying deferred work. The fourth certification commits the strategic boundary with the clock. Source revisions are rechecked on write.
+
+Binding and handover are trusted scenario operations. A mid-turn binding excludes that partial turn. A finished battle's final turn is not counted unless the persisted counter advanced. Handover requires the previous source to be finished and fully reconciled. Other battles and campaign pulses do not advance this clock. Long backlogs reconcile in batches of 64 turns.
+
+Focused Node/SQLite tests passed 66/66 locally. No deployment or merge occurred. Remaining 13J work includes end-to-end experience adjudication and operational lifecycle integration.

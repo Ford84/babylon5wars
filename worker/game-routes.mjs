@@ -1,3 +1,10 @@
+import {syncGrandBattleClockForGame} from './grand-campaign-persistence.mjs';
+import {grandCampaignEnabled} from '../shared/grand-campaign-state.mjs';
+async function refreshGrandClock(env,db,gameId,userId){
+ if(!grandCampaignEnabled(env))return;
+ try{await syncGrandBattleClockForGame(db,gameId,userId);}
+ catch{console.warn('Grand campaign clock reconciliation deferred');}
+}
 import {withBattleHulls} from './battle-hull-scope.mjs';
 import {json,fail} from './http.mjs';
 import {member,memberships,gameBoard} from './game-access.mjs';
@@ -15,6 +22,7 @@ export async function gameRoute({req,env,db,url,path,user}){
  const game=gameBoard(await db.prepare('SELECT * FROM games WHERE id=?').bind(gameId).first());if(!game)return fail('Not found',404);
  // Membership and authentication are checked above; never cache a private view across users.
  // Only active/finished battles have revision-locked command state; setup membership may change independently.
+ if(req.method==='GET')await refreshGrandClock(env,db,gameId,user.id);
  if(req.method==='GET'&&!route&&['active','finished'].includes(game.status)&&url.searchParams.get('knownRevision')===String(game.revision))return json({unchanged:true,revision:game.revision});
  if(game.shipyard_test){
   if(game.mode!=='solo-test'||game.host_id!==user.id)return fail('Experimental battle is private',403);
@@ -28,7 +36,9 @@ export async function gameRoute({req,env,db,url,path,user}){
    return response;
   });
  }
- return dispatch({req,env,db,url,gameId,game,user,route});
+ const response=await dispatch({req,env,db,url,gameId,game,user,route});
+ if(req.method==='POST'&&response.ok)await refreshGrandClock(env,db,gameId,user.id);
+ return response;
 }
 async function dispatch({req,env,db,url,gameId,game,user,route}){
  const members=await memberships(db,gameId),phase=phaseById(game.phase_id);
@@ -42,3 +52,4 @@ async function dispatch({req,env,db,url,gameId,game,user,route}){
  const view=await gameViewRoute(context);if(view)return view;
  return fail('Not found',404);
 }
+

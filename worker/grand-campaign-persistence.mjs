@@ -394,7 +394,68 @@ export async function initialiseGrandCampaignClock(db,id,expected){
  return saveGrandIndustry(db,id,s,n,expected);
 }
 export async function certifyGrandCampaignTacticalTurn(db,id,expected,receipt){
- const s=await trustedGrandState(db,id),n=certifyGrandTacticalTurn(s,receipt,resolveGrandStrategicBoundary);
+ const s=await trustedGrandState(db,id);
+ if(s.clock?.sources?.length)throw new GrandStoreError('battle-clock-coordination-required');
+ const n=certifyGrandTacticalTurn(s,receipt,resolveGrandStrategicBoundary);
  if(n===s)return s.revision;
  return saveGrandIndustry(db,id,s,n,expected);
+}
+
+
+import {bindGrandBattleClock,applyGrandBattleClock} from '../shared/grand-campaign-battle-clock.mjs';
+
+async function battleClockObservation(db,id,gameId){
+ const r=await db.prepare(`SELECT g.id,g.turn,g.status,g.revision,b.revision AS snapshot_revision,
+  json_extract(b.state_json,'$.turn') AS snapshot_turn,
+  json_extract(b.state_json,'$.status') AS snapshot_status
+  FROM games g JOIN battle_states b ON b.game_id=g.id
+  JOIN campaign_battle_links l ON l.game_id=g.id
+  JOIN grand_campaign_tactical_links t ON t.tactical_campaign_id=l.campaign_id
+  WHERE t.grand_campaign_id=? AND g.id=?`).bind(id,gameId).first();
+ if(!r||r.revision!==r.snapshot_revision||r.turn!==r.snapshot_turn||r.status!==r.snapshot_status||
+  !['active','finished'].includes(r.status))throw new GrandStoreError('battle-clock-source-unavailable');
+ return {gameId:r.id,turn:r.turn,revision:r.revision,status:r.status};
+}
+// Recheck source revisions in the same statement that commits the clock.
+async function saveBattleClock(db,id,s,n,observations){
+ validateGrandCampaign(n);
+ if(n.revision!==s.revision+1)throw new GrandStoreError('stale-revision');
+ const guard=observations.map(()=>` AND EXISTS(SELECT 1 FROM games g
+  JOIN battle_states b ON b.game_id=g.id JOIN campaign_battle_links l ON l.game_id=g.id
+  JOIN grand_campaign_tactical_links t ON t.tactical_campaign_id=l.campaign_id
+  WHERE t.grand_campaign_id=? AND g.id=? AND g.revision=? AND b.revision=g.revision
+   AND g.turn=? AND g.status=? AND json_extract(b.state_json,'$.turn')=g.turn
+   AND json_extract(b.state_json,'$.status')=g.status)`).join('');
+ const args=observations.flatMap(o=>[id,o.gameId,o.revision,o.turn,o.status]);
+ const r=await db.prepare('UPDATE grand_campaigns SET revision=?,state_json=? WHERE id=? AND revision=?'+guard)
+  .bind(n.revision,JSON.stringify(n),id,s.revision,...args).run();
+ if(r.meta.changes!==1)throw new GrandStoreError('stale-revision');
+ return n.revision;
+}
+// Trusted scenario binding. A handover requires a finished and fully synced source.
+export async function bindGrandCampaignBattleClock(db,id,expected,gameId){
+ const s=await trustedGrandState(db,id);
+ if(s.revision!==expected)throw new GrandStoreError('stale-revision');
+ const o=await battleClockObservation(db,id,gameId);
+ const last=s.clock?.sources?.at(-1);
+ const previous=last&&last.gameId!==gameId?await battleClockObservation(db,id,last.gameId):null;
+ const n=bindGrandBattleClock(s,o,previous);
+ if(n===s)return s.revision;
+ return saveBattleClock(db,id,s,n,previous?[o,previous]:[o]);
+}
+// Internal reconciliation. No caller supplies a turn number or a result.
+export async function syncGrandCampaignBattleClock(db,id){
+ const s=await trustedGrandState(db,id),last=s.clock?.sources?.at(-1);
+ if(!last)return s.revision;
+ const o=await battleClockObservation(db,id,last.gameId);
+ const n=applyGrandBattleClock(s,o,resolveGrandStrategicBoundary);
+ if(n===s)return s.revision;
+ return saveBattleClock(db,id,s,n,[o]);
+}
+// Invoked after an authenticated game request. The binding must already exist.
+export async function syncGrandBattleClockForGame(db,gameId,actor){
+ const rows=await db.prepare(`SELECT g.id FROM grand_campaigns g
+  JOIN grand_campaign_members m ON m.campaign_id=g.id
+  WHERE m.user_id=? AND json_extract(g.state_json,'$.clock.sources[#-1].gameId')=?`).bind(actor,gameId).all();
+ for(const r of rows.results)await syncGrandCampaignBattleClock(db,r.id);
 }

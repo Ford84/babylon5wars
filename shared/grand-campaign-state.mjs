@@ -1,3 +1,4 @@
+import {validateGrandBattleClock} from './grand-campaign-battle-clock.mjs';
 import {initialiseGrandAdministration,validateGrandAdministration,grandAdministrationView} from './grand-campaign-administration.mjs';
 import {validateGrandClock,grandClockView} from './grand-campaign-clock.mjs';
 import {initialiseGrandTacticalRecords,validateGrandTacticalRecords,grandTacticalRecordView} from './grand-campaign-tactical-records.mjs';
@@ -78,7 +79,7 @@ export function validateGrandCampaign(s) {
   if (s.colonies !== undefined) validateGrandColonies(s);
   if (s.tacticalRecords !== undefined) validateGrandTacticalRecords(s);
   if (s.administration !== undefined) validateGrandAdministration(s);
-  if (s.clock !== undefined) validateGrandClock(s);
+  if (s.clock !== undefined) validateGrandBattleClock(s);
   return s;
 }
 

@@ -83,3 +83,12 @@ The adapter currently accepts local single-system campaigns. It records disposit
 Crew records remain distinct from unit records. Experience uses exact rational balances for reassignment. Trusted decisions carry source references and replay protection. Case records preserve decisions and do not execute work or modify unit condition. Player views contain only the player's administrative records.
 
 An opt-in clock stores certified tactical-turn ordinals and unique source references. The fourth certification invokes the existing strategic boundary in the same revision-guarded write. A pulse has no implicit duration. Certification is an internal integration boundary, and the direct scheduler cannot bypass an enabled clock. Legacy saves require explicit initialisation.
+
+
+## 13J.1 designated battle clock
+
+A trusted scenario binding designates one linked battle as the clock source. Persisted local turn increments certify completed turns. Matching game and snapshot revisions and turn counters are required, and the same evidence is guarded during the strategic write. Campaign pulses remain independent.
+
+The first persisted battle revision at turn one can be bound from its start. Later bindings begin with the next full turn. A handover requires the previous source to be finished and all advanced turns reconciled. Other battles do not contribute to this source. This policy requires explicit scenario selection and does not establish a universal simultaneous-battle clock.
+
+Authenticated game requests retry reconciliation after successful writes and on reads. A reconciliation failure leaves the game response intact and is retried on a later request or by the trusted reconciliation function. No public endpoint accepts turn certificates.
