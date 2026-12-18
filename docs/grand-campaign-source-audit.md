@@ -56,3 +56,7 @@ The source allows referee judgement and contains ambiguous rounding and timing. 
 | Long campaigns | Paginate history and bound per-request data. Preserve receipts and private history. | Architecture fixed |
 
 No runtime implementation is authorised by a source citation alone. Decisions marked proposed or requiring confirmation remain gated. Further source verification is required for each detailed table before coding.
+
+## Approved conventions — 18 December 2026
+
+The designer approved all three recommendations. One strategic turn contains four tactical turns; campaign pulses remain separate until a duration is defined. Retain exact fractional intermediate values, round income down and costs up when posting, and preserve fractional carryover where practical. Distinct ratified trade agreements each add 10% of the original economic value from the next strategic turn; duplicate agreements do not add bonuses. These conventions are versioned scenario policies for the forthcoming economy and clock stages.

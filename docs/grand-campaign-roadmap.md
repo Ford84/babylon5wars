@@ -10,8 +10,8 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 
 | Stage | Deliverable | Status |
 |---|---|---|
-| 13A | Source audit, boundaries, decisions and architecture | Documented; decisions pending review |
-| 13B | Persistent empires and territories | Pending |
+| 13A | Source audit, boundaries, decisions and architecture | Complete |
+| 13B | Persistent empires and territories | Complete |
 | 13C | Planetary economy and resource ledger | Pending |
 | 13D | Industry and production queues | Pending |
 | 13E | Strategic geography and routes | Pending |
@@ -40,3 +40,7 @@ Initial checkpoint on 18 December 2026. Branch created from PR #408 candidate. S
 ## 13A reconciliation checkpoint
 
 Detailed source reconciliation and architecture decisions are recorded in the source audit and [architecture decisions](grand-campaign-architecture.md). Runtime implementation has not begun. Confirm the clock mapping, rounding and trade stacking before enabling affected rules. The implementation sequence remains subject to these decisions.
+
+## 13B checkpoint
+
+Persistent empire identities, system ownership, member consent, invitation and participant views are implemented behind GRAND_CAMPAIGN_ENABLED (default off). The additive migration and revision-guarded store preserve ownership rulings and replay receipts. The test scenario is fictional. No economy, diplomacy, tactical clock advancement or public ownership mutation is enabled yet. Focused Node/SQLite tests passed 5/5 locally. The implementation commit is the commit containing this checkpoint. Next is 13C.

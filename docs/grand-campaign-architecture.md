@@ -41,3 +41,7 @@ Each milestone requires targeted tests, source references and a recorded commit.
 ## Release safeguards
 
 Keep the feature disabled by default. Use isolated preview databases and accounts. Never alter production campaign records for testing. A rollback must retain readers for any persisted new format. No automatic merge or deployment.
+
+## 13B implementation boundary
+
+The grand campaign state module validates stable empire, system, body and member IDs. The owner creates a two-empire example and the second account must accept its invitation. Pending members see only the invitation summary. Accepted members see the example's public territory map. Ownership decisions use an internal, idempotent adjudication interface with revision-guarded persistence; no player-facing transfer endpoint is available. Database tables are additive. Runtime routes are opt-in through GRAND_CAMPAIGN_ENABLED. Later intelligence rules must introduce audience-specific projections before hidden territories are enabled.

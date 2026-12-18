@@ -1,0 +1,38 @@
+import {json,fail,readBody} from './http.mjs';
+import {sha} from './auth.mjs';
+import {createGrandCampaign,grandCampaignEnabled,grandCampaignId} from '../shared/grand-campaign-state.mjs';
+import {GrandStoreError,insertGrandCampaign,loadGrandCampaign,listGrandCampaigns,acceptGrandCampaign} from './grand-campaign-persistence.mjs';
+
+const exact = (o,keys) => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(k => keys.includes(k));
+export async function grandCampaignRoute({req,env,db,path,user}) {
+  if (path !== '/api/grand-campaigns' && !path.startsWith('/api/grand-campaigns/')) return null;
+  if (!grandCampaignEnabled(env)) return fail('Grand Campaign disabled',404);
+  if (!user?.id) return fail('Sign in required',401);
+  try {
+    if (path === '/api/grand-campaigns' && req.method === 'GET') return json(await listGrandCampaigns(db,user.id));
+    if (path === '/api/grand-campaigns' && req.method === 'POST') {
+      const b = await readBody(req);
+      if (!exact(b,['commandId','playerId']) || !grandCampaignId(b.commandId) || !grandCampaignId(b.playerId) || b.playerId === user.id) return fail('Invalid campaign request');
+      const id = 'grand-' + await sha(user.id + ':' + b.commandId);
+      const fingerprint = await sha(JSON.stringify({ownerId:user.id,playerId:b.playerId,scenario:'border-systems-v1'}));
+      const state = createGrandCampaign({id,ownerId:user.id,playerId:b.playerId});
+      return json(await insertGrandCampaign(db,state,fingerprint),201);
+    }
+    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept)?$/);
+    if (!match || !grandCampaignId(match[1])) return fail('Not found',404);
+    if (!match[2] && req.method === 'GET') return json(await loadGrandCampaign(db,match[1],user.id));
+    if (match[2] && req.method === 'POST') {
+      const b = await readBody(req);
+      if (!exact(b,['expectedRevision']) || !Number.isSafeInteger(b.expectedRevision) || b.expectedRevision < 0) return fail('Invalid revision');
+      return json(await acceptGrandCampaign(db,match[1],user.id,b.expectedRevision));
+    }
+    return fail('Not found',404);
+  } catch (e) {
+    if (e instanceof GrandStoreError) {
+      if (e.message === 'not-found' || e.message === 'unknown-member') return fail('Not found',404);
+      if (['stale-revision','command-id-reused'].includes(e.message)) return fail(e.message,409);
+    }
+    if (e instanceof RangeError || e instanceof SyntaxError) return fail('Invalid campaign request');
+    throw e;
+  }
+}
