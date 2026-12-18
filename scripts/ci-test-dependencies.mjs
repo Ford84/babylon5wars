@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('confederation-shield-facing',/^shared\/(?:regenerative-combat|guided-combat)\.mjs$|^src\/GuidedCombat\.jsx$/,'confederation-shield-facing confederation-runtime'),
  entry('confederation-power-loss',/^shared\/(?:permanent-power-loss|ship-condition|advanced-ship-state)\.mjs$/,'confederation-power-loss'),
  entry('confederation-fighter-shields',/^(?:shared\/(?:fighter-shield-configuration|fighter-prebattle-options|fighter-weapons|fighter-support|vorlon-fighter-petals|fighter-catalog|battle-command-power)\.mjs|src\/PowerActions\.jsx)$/,'confederation-fighter-shields fighter-support fighter-combat vorlon-fighter-petals confederation-runtime'),
  entry('confederation-sensors',/^shared\/confederation-(?:sensors|weapon-profiles)\.mjs$/,'confederation-runtime confederation-defence-mechanics advanced-fire-resolution advanced-defences elint close-combat-ew weapon-targeting guided-combat'),
