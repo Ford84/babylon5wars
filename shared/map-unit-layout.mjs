@@ -1,6 +1,9 @@
 import {boardContains} from './battle-setup.mjs';
 import {hexWorld} from './map-camera.mjs';
 
+// Tactical display magnification shared with browser footprint checks.
+export const MAP_MODEL_SCALE=2;
+
 const isMarker = unit => unit.kind === 'ballistic-marker' || unit.kind === 'jump-point';
 const defaultSize = unit => unit.kind === 'fighter-flight' ? 2 : unit.kind === 'shuttle' ? 3 : 14;
 

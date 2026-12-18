@@ -93,14 +93,17 @@ try{
  // All Shadow models share orthographic comparison scale. Switching models
  // must retain the user's zoom, including the stacked Double Cruiser.
  await page.locator('#model-race-choice').selectOption('shadows');
- await choices.selectOption('shadow-cruiser');await modelButton.click();
+ async function selectShadow(id){
+  await choices.selectOption(id);return SHOWCASE_MODELS.find(m=>m.id===id);
+ }
+ await selectShadow('shadow-cruiser-v2-2e-sf');await modelButton.click();
  await status.getByText(/drag to rotate/).waitFor();
  assert.equal(await view.getAttribute('data-camera-projection'),'orthographic');
  await page.getByRole('button',{name:'+ Zoom In',exact:true}).click();
  const shadowZoom=await view.getAttribute('data-camera-zoom');assert.ok(Number(shadowZoom)>1);
- for(const id of ['shadow-double-cruiser','shadow-battle-cruiser','shadow-fighter','shadow-patrol-cruiser-v1-2e-wa','shadow-destroyer-v2-2e-sf','shadow-scout-v2-2e-sf','shadow-strike-destroyer-v4-2e-v4','shadow-cruiser']){
-  await choices.selectOption(id);
-  await page.waitForFunction(({label})=>document.querySelector('.model-viewer-status')?.textContent.startsWith(label)&&document.querySelector('.model-viewer-status')?.textContent.includes('drag to rotate'),{label:SHOWCASE_MODELS.find(m=>m.id===id).label});
+ for(const id of ['shadow-dreadnought-v2-2e-sf','shadow-battle-cruiser-v1-2e-wa','shadow-fighter','shadow-patrol-cruiser-v1-2e-wa','shadow-destroyer-v2-2e-sf','shadow-scout-v2-2e-sf','shadow-strike-destroyer-v4-2e-v4','shadow-cruiser-v2-2e-sf']){
+  const model=await selectShadow(id);
+  await page.waitForFunction(({label})=>document.querySelector('.model-viewer-status')?.textContent.startsWith(label)&&document.querySelector('.model-viewer-status')?.textContent.includes('drag to rotate'),{label:model.label});
   assert.equal(await view.getAttribute('data-camera-projection'),'orthographic',id);
   assert.equal(await view.getAttribute('data-camera-zoom'),shadowZoom,id);
  }

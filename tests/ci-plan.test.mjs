@@ -90,3 +90,9 @@ test('native desktop checks are scoped to the changed interaction domain',()=>{
  assert.equal(p.mode,'fast');assert.ok(p.specialists.jobs.includes('first-one-dimensional'));assert.ok(p.domainPlan.tests.includes('tests/shadow-phasing.test.mjs'));assert.ok(p.domainPlan.tests.includes('tests/guided-combat.test.mjs'));assert.ok(!p.converter);assert.ok(!p.designer);
  assert.equal(planPaths(['shared/shadow-phasing.mjs']).mode,'fast');
  });
+
+test('campaign runtime selects complete existing merge gate, including interface and ordinary game suites',()=>{
+ for(const path of ['shared/campaign-movement.mjs','worker/campaign-routes.mjs','src/CampaignScreen.jsx','migrations/20261214_tactical_campaigns.sql']){
+  const p=planPaths([path]);assert.equal(p.mode,'full');assert.deepEqual(p.groups,GROUPS);assert.equal(p.designer,true);assert.deepEqual(p.desktopScopes,DESKTOP_SCOPES);assert.ok(p.groups.includes('interface'));
+ }
+});

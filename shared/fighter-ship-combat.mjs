@@ -1,3 +1,4 @@
+import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {phaseDefenceModifier} from './shadow-phasing.mjs';
 import {individualFighterEW} from './elint.mjs';
@@ -71,7 +72,7 @@ export function prepareFighterShipAttack(flight,ship,options,die){
  const result=resolveFlightAttack(flight,targetNumber,roll,weapon);
  const shots=Array.from({length:result.hits},(_,i)=>{
   const locationRoll=scopedDice(die,{...context,label:'Fighter Hit Location'})(20),primaryRoll=die.interactive?null:scopedDice(die,{...context,label:'Fighter Primary Location'})(20);
-  return {hitIndex:i+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,scopedDice(die,{...context,label:'Fighter Weapon Damage',formula:weapon.damage})),locationRoll,primaryRoll}))};
+  return {hitIndex:i+1,volleys:Array.from({length:weapon.guns},()=>({damage:rollFighterWeaponDamage(weapon,scopedDice(die,{...context,label:'Fighter Weapon Damage',formula:weapon.damage}),0,{surprise:surpriseAdvantage(flight,ship,options.turn)}),locationRoll,primaryRoll}))};
  });
  return {attackId:attack.id,preview,presentation,roll,targetNumber,intercept:structuredClone(intercept),result,shots,flight:recordFighterWeaponFire(fighterFlightData(flight.flightType),flight,options.turn,weapon.id),targetId:ship.id};
 }

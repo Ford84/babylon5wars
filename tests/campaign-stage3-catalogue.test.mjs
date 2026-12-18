@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {campaignFleetRules} from '../shared/campaign-fleet.mjs';
+import {newSetup,testCampaignDefinition,reduceSetup} from '../shared/campaign-setup.mjs';
+import {reduceMovement} from '../shared/campaign-movement.mjs';
+const VORCHAN='centauri-vorchan-v3-2e-sf',PRIMUS='centauri-primus-v3-2e-sf';
+test('reviewed campaign hull movement capability and strategic jump',()=>{
+ const s=newSetup({campaignId:'stage3-real',ownerId:'p1',opponentId:'p2',seed:42,scenario:testCampaignDefinition(),creationFingerprint:'a'.repeat(64)});
+ const r=campaignFleetRules;
+ reduceSetup(s,{type:'deploy',ships:[{catalogId:VORCHAN,systemId:'west',hexId:'h-0-2'}]},'p1',r);
+ reduceSetup(s,{type:'accept'},'p2',r);
+ reduceSetup(s,{type:'deploy',ships:[{catalogId:PRIMUS,systemId:'east',hexId:'h-4-2'}]},'p2',r);
+ reduceSetup(s,{type:'start'},'p1',r);
+ const u=s.units.find(x=>x.ownerId==='p1'),cap=r.movementCapability(u);assert.equal(cap.mobile,true);assert.equal(cap.jump,true);
+ assert.throws(()=>r.movementCapability({...u,dataRevision:-1}),RangeError);
+ assert.throws(()=>r.movementCapability({...u,condition:{initial:false}}),RangeError);
+ const a=s.taskForces.find(x=>x.ownerId==='p1').id,b=s.taskForces.find(x=>x.ownerId==='p2').id;
+ reduceMovement(s,{type:'orders',pulse:1,orders:[{taskForceId:a,mission:'combat',jump:{routeId:'link',destinationHexId:'h-1-1'}}]},'p1',r);
+ reduceMovement(s,{type:'orders',pulse:1,orders:[{taskForceId:b,mission:'combat'}]},'p2',r);
+ reduceMovement(s,{type:'lock-orders',pulse:1},'p1',r);reduceMovement(s,{type:'lock-orders',pulse:1},'p2',r);
+ assert.equal(s.taskForces.find(x=>x.id===a).location.remaining,2);
+});

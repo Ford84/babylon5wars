@@ -1,3 +1,4 @@
+import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
@@ -51,7 +52,8 @@ try{
  await page.getByLabel('Password').fill('Local-test-only-2026-Strong');
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
- await page.getByRole('button',{name:'Create Solo Test'}).click();
+ await page.getByLabel('Battle Year',{exact:true}).fill('2262');
+ await createPassiveBrowserBattle(page);
  const fleet=await visible(page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})}));
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
  await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');

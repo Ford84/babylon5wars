@@ -108,6 +108,15 @@ export async function automatedGame({req,db,game,members,user,route}){
   const revision=game.revision+1,events=s.journal;s.journal=[];
   const statements=battlePersistenceStatements(db,{gameId:game.id,state:s,revision,stored,events,actorId:user.id});
   await db.batch(statements);
-  return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,events:events.map(e=>darkMatterEventForViewer(e,user.id)).filter(Boolean)});
+  let campaignAftermath;
+  if(s.status==='finished'&&s.scenario?.id==='campaign-encounter'){
+   try{
+    const {settleFinishedCampaignBattle}=await import('./campaign-battle-persistence.mjs');
+    const {campaignFleetRules}=await import('../shared/campaign-fleet.mjs');
+    const applied=await settleFinishedCampaignBattle(db,game.id,user.id,campaignFleetRules);
+    if(applied)campaignAftermath={applied:true,encounterId:applied.encounterId,revision:applied.view.revision};
+   }catch{campaignAftermath={applied:false,retryRequired:true};}
+  }
+  return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,...(campaignAftermath?{campaignAftermath}:{}),events:events.map(e=>darkMatterEventForViewer(e,user.id)).filter(Boolean)});
  }catch(e){if(/constraint|revision conflict|unique/i.test(String(e)))return error('Battle changed; refresh before trying again');if(e instanceof RangeError||e instanceof TypeError)return error(e.message,400);throw e;}
 }

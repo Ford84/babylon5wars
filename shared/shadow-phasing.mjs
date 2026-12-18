@@ -1,3 +1,4 @@
+import {surpriseRestricted} from './campaign-readiness.mjs';
 import {advancedJumpDetonationRisk} from './advanced-jump-recharge.mjs';
 import {psiEffectsAt} from './shadow-special-scenarios.mjs';
 // Compendium PDF pp238–239 (Phasing Drive, Half-Phasing), p240 (telepathy).
@@ -47,7 +48,7 @@ export function phaseAvailability(h,trial,turn,{mode='out',telepathLocked=false,
  if(!int(marked)||marked>p.boxes)fail('Missing verified Phasing Drive track');
  if(d.shipDestroyed)reasons.push('Ship Destroyed');
  if(telepathLocked||psiEffectsAt(d,turn)?.driveBlocked)reasons.push('Telepathic Lock');
- if(powerOff||trial.powerAllocation?.deactivated?.includes(p.id))reasons.push('Phasing Drive Unpowered');
+ if(surpriseRestricted(trial,turn)||powerOff||trial.powerAllocation?.deactivated?.includes(p.id))reasons.push('Phasing Drive Unpowered');
  if(linked)reasons.push('Release External Links First');
  if(phaseMode(d,turn))reasons.push('Phasing Drive Already Used This Turn');
  if(lockedSystems.includes(p.id)||marked>=p.boxes)reasons.push('Phasing Drive Destroyed Or Offline');

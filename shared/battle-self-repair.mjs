@@ -1,3 +1,4 @@
+import {surpriseRestricted} from './campaign-readiness.mjs';
 import {psiEffectsAt} from './shadow-special-scenarios.mjs';
 import {dischargeDiffuser} from './shadow-equipment.mjs';
 import {snapshotStructureRepairTurn,structureRepairEntries,commitStructureRepairOrders} from './battle-structure-repair.mjs';
@@ -23,14 +24,14 @@ export function snapshotRepairTurn(s,deps=defaults){
  }
 }
 function dischargeOptions(h,t,turn){
- if(!h.shadowEquipment||!t.condition.damage.specialist||psiEffectsAt(t.condition.damage,turn)?.diffuserBleedBlocked)return [];
+ if(surpriseRestricted(t,turn)||!h.shadowEquipment||!t.condition.damage.specialist||psiEffectsAt(t.condition.damage,turn)?.diffuserBleedBlocked)return [];
  const d=t.condition.damage.specialist.diffusers;
  return d.systems.filter(x=>x.marked<x.boxes&&!x.repairLocked&&x.lastDischargeTurn<turn&&x.dischargeRate>0).map(x=>({systemId:x.id,available:x.dischargeRate,segments:d.segments.filter(t=>t.systemId===x.id&&!t.destroyed&&t.stored>0).map(({id,stored})=>({id,stored}))})).filter(x=>x.segments.length);
 }
 function eligibleShips(s,deps){
  return s.ships.filter(ship=>deps.live(ship,s.turn)).flatMap(ship=>{
   const t=trial(ship),h=deps.profile(t.libraryId);
-  if(!h)return [];
+  if(!h||surpriseRestricted(t,s.turn))return [];
   // A legacy battle without a current snapshot cannot repair this turn.
   const options=selfRepairOptions(h,vorlonRepairCondition(h,t,s.turn),s.turn).filter(o=>o.available>0&&(o.targets.length||o.criticals.length));
   const petals=hasVorlonShipPetals(h)&&t.condition.selfRepair?.turn===s.turn&&!t.condition.selfRepair.committed;

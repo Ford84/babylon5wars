@@ -1,3 +1,4 @@
+import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {drawFirePlayerOrder} from './fire-player-order.mjs';
 import {prepareDewShipTier} from './battle-dew-ship-combat.mjs';
 import {resolveStationaryMineFire} from './battle-stationary-mine-fire.mjs';
@@ -151,7 +152,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
    if(!attack.hit)continue;
    const hull=hullProfile(ships.find(x=>x.id===attack.shipId).public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===attack.mountId),weapon=hull.weapons.find(w=>w.id===mount.weaponId);
    if(weapon.id!=='mass-driver'){dice.locationRoll=die(20);dice.primaryRoll=die(20);}
-   Object.assign(dice,shipDamageDice(weapon,attack,die));
+   Object.assign(dice,shipDamageDice(weapon,attack,die,{surprise:surpriseAdvantage(ships.find(x=>x.id===attack.shipId),ships.find(x=>x.id===attack.targetId),s.turn)}));
   }
   s.damageRolled=true;record(s,'combat_dice',{rolls:s.dice});
   record(s,'weapons_fired',{attacks:fire.results.map(attack=>{

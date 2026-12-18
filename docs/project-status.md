@@ -331,6 +331,17 @@ Earth Stage 4G pixel fidelity and camera candidate (14 December 2026): user zoom
 
 Earth Stage 4H solar illumination candidate (14 December 2026): Stage 4G visual report shows a concentrated pool of illumination. Replace the nearby board-centred point with parallel directional sunlight towards the board, fixed world direction per Earth, default azimuth offset 0°, elevation 25°, intensity 2 (candidate, not a source equivalence). Preserve night side and avoid camera-following light. Multiple Earth roots use isolated draws into a shared HDR/depth target, restoring visibility; other render profiles and assets untouched. Live controls for source (point/board directional/captured directional), azimuth, elevation, atmospheric illumination and twilight width; existing cloud brightness and specular sliders retained. JSON v3 exports actual solar directions and imports prior presets. Extend existing four-edge fixture to compare legacy and parallel day/night samples and restored visibility, unit direction/angle and compatibility checks. No visual/runtime acceptance or production deployment yet.
 
+
+## Tactical campaign — Stage 11 checkpoint, 15 December 2026
+Feature branch only; latest inspected main integrated at `7c939e9784fa59b2097ea600f2ba86aa14bf9aa3`. Campaign admission, class aliases, legacy export privacy and full gate selection hardened. 32 isolated JavaScript cases passed; actual Worker/SQLite fixture committed but not executed, browser/build/full regression still outstanding. Specialist/independent-fighter/recovery limitations require implementation or explicit scope agreement before final PR. Migration/rollback plan and evidence recorded in [tactical campaign roadmap](tactical-campaign-roadmap.md). No production change or release acceptance.
+
+### Campaign Stage 11 continuation — 2026-12-15
+Independent conventional fighter campaign lifecycle and ready-only specialist development scenarios added on feature/tactical-campaign. Portable specialist charge/damage and recorded repairs implemented. 36/36 isolated fixture tests passed; real-engine acceptance tests committed but unrun (checkout DNS failure). Full specialist readiness, ordnance, fighter recovery/transport and integrated runtime verification remain open. No PR, main merge or deployment. See tactical-campaign-roadmap.md.
+
+### 16 December — campaign continuation
+
+Fighter transport and recovery checkpoint committed on feature/tactical-campaign; 8/8 focused isolated fixture tests passed. Saved carrier embark/disembark, UI logistics controls, independent dropout recovery, scenario flags, combined fighter roster checks and stationary reinforcement metadata updated. Full specialist readiness, Shadow Fighter Bomb/ordnance, unmanned satellite control, fighter strategic repair/replenishment and overflow/captive recovery remain outstanding; initial carrier transfer and real runtime acceptance remain outstanding. Checkout DNS blocks integrated testing. No final PR, merge, full regression or deployment. See tactical-campaign-roadmap.md for scope and decisions.
+
 ## Hyperspace visual calibration candidate
 Separate `/?hyperspaceCalibration=1` preview, authenticated global publication, revision-locked D1 row and bounded presentation uniforms. Existing defaults retained; live 3D hyperspace battles poll published settings every 15 seconds. No 2D or rules changes. Deployment requires the new migration and a Worker secret or variable `HYPERSPACE_EDITOR_USER_IDS` containing the comma-separated existing game-account IDs allowed to publish (default deny). The editor displays the signed-in user's own ID to simplify setup. Tests and deployment not yet verified.
 
@@ -339,3 +350,26 @@ The existing `/?hyperspaceCalibration=1` entry becomes a six-map editor, with `m
 
 ## Combined hyperspace terrain — effect-stack candidate
 Mixed categories are accepted by the terrain editor and authoritative setup adapter. `shared/hyperspace-effect-stack.mjs` drains per-hex contact work and child displacement before movement resumes; moving waveforms use the same contact reducer. Ship and craft thrust previews/commits share the same cost order. Existing checkpoint replay and once-per-turn markers remain authoritative. See rules index for combination conventions. Existing public multiplayer admission limits remain. Local full runtime verification unavailable; candidate requires CI and visual setup acceptance.
+
+### Campaign Stage 11 continuation — 16 December 2026
+Initial carrier preparation using canonical battle setup, abandoned battle hull recovery and optional scenario-defined fighter overhaul/replenishment committed. Isolated checks against committed module bodies: 9 initial-carrier, 11 abandoned-hull, 12 fighter-maintenance assertions passed with fixture dependencies; prior compact receipt checks remain historical. Actual catalogue/engine, Worker/D1, browser/build and consolidated full regression remain unverified. Main 8c98823c9794d91385fed1c4304bd39884b48b95 reconciled by a genuine two-parent merge; unrelated hyperspace visual changes retained. Stage 11 remains incomplete; no production change or scope exclusion.
+
+- Campaign Stage 11A: field-held fighter overflow can now be loaded later at its original uncontested hex into a compatible prepared carrier, with one-time receipt and preserved damage/ammo. Focused test authored; actual runtime remains pending. No release or scope exclusion.
+
+- Tactical campaign Stage 11A: captive custody, recapture liberation, empty magazine rebuild and specialist non-structure repair continuation committed; focused verification and integrated acceptance remain required. No deployment.
+
+- Stage 11A: reviewed ordinary-reactor bases/OSATs may join optional-mission campaigns; sectional reactor surprise ramp and catalogue/creation gating added. Organic/capacitor/phasing readiness remains guarded. Full engine/browser verification pending.
+
+- Stage 11A independent fighter mission readiness added for combat, intercept, silent running and ambush; no unsupported commerce or remote shadow range. Updated obsolete ready-only scenario test. Integration pending.
+
+- Stage 11A checkpoint (16 December): field/captive recovery, specialist repair, sectional reactor readiness, independent conventional fighter missions, and carried conventional airframe overhaul committed through `84ae18bf0f24fe7270f472a00bc31aa82b4cd73e`. 83 focused isolated assertions passed across five implementation commits; not full-engine tests. Organic/capacitor surprise interpretation and guarded specialist deployment/repair remain outstanding; checkout DNS blocks integrated verification. Stage 11A open; no PR or deployment.
+
+- Stage 11A: user-approved organic/capacitor surprise convention implemented; specialist missions admitted with reviewed hull/profile gates. Actual tactical/UI/Worker full regression remains pending.
+
+- Stage 11B: lossless revision-paged snapshots, atomic CAS/launch/aftermath writes, manifest integrity, additive migration, and central regression routing implemented. Legacy inline saves supported; 12 MB aggregate safety bound. Stage 11A remaining guarded mechanics and integrated testing remain open. No deployment.
+
+- Stage 11B implementation checkpoint: paged storage + real SQLite/Worker regression files committed through `7115c543f9d23b75847fbe48cc69d152990a185a`; 47 actual SQLite focused assertions passed using hash-verified codec/persistence/migrations and fixture campaign-state dependency. 2.56 MB synthetic history and 11.9996 MB near-boundary round trips verified. Full repository/Worker/D1 performance and browser acceptance pending; main reconciliation still needed; Stage 11A outstanding work retained. No PR, main merge or deployment.
+
+- Stage 11C: authored and centrally routed real two-player interactive Worker/SQLite playthrough with legal firing and withdrawal, no injected tactical finish, strategic repair/supply/construction/victory and database reopen. Execution still required; no deployment.
+
+- Stage 11C linked-battle browser scenario added to existing interface suite; separate from the real Worker firing/repair playthrough. Runtime verification pending.

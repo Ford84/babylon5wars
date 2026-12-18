@@ -1,3 +1,4 @@
+import {sectionalRecoverySupply} from './campaign-readiness.mjs';
 // Exact WCR V2 p1 special note: angled systems belong to both adjoining
 // physical sections and fall off only after both are lost. No fictitious
 // fifth/eighth side chart or duplicated damage track is permitted.
@@ -34,7 +35,7 @@ export function validateWorthusLayout(h){
 // only. Integral max flow prevents duplicate demand and power transfer via
 // a shared device. No arbitrary choice of a preferred side is made.
 export const WORTHUS_POWER_POLICY='worthus-symmetric-shared-reactors-v1';
-export function worthusPowerPlan({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={}}){
+export function worthusPowerPlan({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={},surpriseTurn=null}){
  validateWorthusLayout(hull);
  const sections=['forward','port','starboard','aft','primary'],ss=hull.scs.systems;
  const nonnegative=n=>Number.isSafeInteger(n)&&n>=0;
@@ -42,7 +43,7 @@ export function worthusPowerPlan({hull,systemPower,damage,reactors={},deactivate
  const fixed=Object.fromEntries(sections.map(sec=>[sec,ss.filter(s=>s.section===sec).reduce((n,s)=>n+(systemPower[s.id]??0),0)]));
  const angled=ss.filter(s=>worthusAttachment(hull,s)),sharedNormal=angled.reduce((n,s)=>n+(systemPower[s.id]??0),0);
  if(new Set(sections.slice(0,4).map(sec=>fixed[sec])).size!==1||sharedNormal%4!==0||new Set(groups.map(([region])=>angled.filter(s=>s.section===region).reduce((n,s)=>n+(systemPower[s.id]??0),0))).size!==1)throw new RangeError('Worthus normal reactor supply must retain source symmetry');
- const rows=sections.map(section=>{const r=ss.find(s=>s.kind==='reactor'&&s.section===section),e=reactors[r.id]??{},dead=(damage.tracks[r.id]?.marked??0)>=r.boxes,normal=fixed[section]+(section==='primary'?0:sharedNormal/4),powerLoss=e.powerLoss??0;if(!nonnegative(powerLoss))throw new RangeError('Invalid reactor power loss');return {section,reactorId:r.id,normal,supply:dead?0:Math.max(0,normal-powerLoss),demand:0,isolated:dead||!!e.isolated||!!e.containmentBreach||!!powerLoss,destroyed:dead,balance:0};});
+ const rows=sections.map(section=>{const r=ss.find(s=>s.kind==='reactor'&&s.section===section),e=reactors[r.id]??{},dead=(damage.tracks[r.id]?.marked??0)>=r.boxes,normal=fixed[section]+(section==='primary'?0:sharedNormal/4),powerLoss=e.powerLoss??0;if(!nonnegative(powerLoss))throw new RangeError('Invalid reactor power loss');return {section,reactorId:r.id,normal,supply:dead?0:sectionalRecoverySupply(normal,powerLoss,surpriseTurn),demand:0,isolated:dead||!!e.isolated||!!e.containmentBreach||!!powerLoss,destroyed:dead,balance:0};});
  const demands=ss.filter(s=>(systemPower[s.id]??0)>0&&!deactivated.includes(s.id)&&(damage.tracks[s.id]?.marked??0)<s.boxes).map(s=>({id:s.id,power:systemPower[s.id],sections:baseSystemSections(hull,s)}));
  for(const [sec,power] of Object.entries(extraDemand))if(power)demands.push({id:'extra:'+sec,power,sections:[sec]});
  // Max flow: source -> suppliers -> consumers -> sink, integer capacities.

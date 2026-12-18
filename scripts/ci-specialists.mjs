@@ -3,6 +3,9 @@
 // the dedicated GPU compression pipeline when its own implementation changes.
 const entry=(id,paths,tests='',group=null)=>Object.freeze({id,paths,tests:tests.split(' ').filter(Boolean),group});
 export const SPECIALISTS=Object.freeze([
+ entry('tactical-campaign-integration',/^(?:shared\/campaign-[^/]+\.mjs|worker\/(?:campaign-[^/]+|game-view-routes)\.mjs|src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css)|migrations\/\d+_(?:tactical_campaigns|campaign_battle_links|campaign_snapshot_pages)\.sql|tests\/campaign-(?:stage11|specialist)[^/]*\.test\.mjs)$/,'campaign-stage11 campaign-stage11-worker campaign-stage11-playthrough campaign-stage11-storage campaign-specialist-fighters campaign-specialist-engine','interface'),
+ entry('tactical-campaign-interface',/^(?:src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css|main\.jsx|OptionalModuleBoundary\.jsx)|shared\/(?:module-features|campaign-[^/]+)\.mjs|worker\/campaign-[^/]+\.mjs|scripts\/campaign-browser-smoke\.mjs|tests\/campaign-stage10\.test\.mjs)$/,'campaign-stage10','interface'),
+ entry('battle-fullscreen',/^(?:src\/(?:useBattleFullscreen\.jsx|battle-fullscreen\.css)|scripts\/battle-fullscreen-browser\.mjs)$/,'','battle-fullscreen'),
  entry('battle-fullscreen',/^(?:src\/(?:useBattleFullscreen\.jsx|MapNavigation\.jsx|battle-fullscreen\.css)|scripts\/battle-fullscreen-browser\.mjs)$/,'','battle-fullscreen'),
  entry('jump-point-visuals',/^(?:shared\/jump-point-visuals\.mjs|src\/(?:jump-point-effects-3d\.js|JumpPoint2D\.jsx|DimensionalBattle\.jsx)|public\/images\/effects\/gold-jump-vortex-v1\.jpg|tests\/(?:jump-point-visuals\.test\.mjs|fixtures\/jump-point\.(?:html|jsx))|scripts\/jump-point-browser\.mjs)$/,'jump-point-visuals','tactical'),
  entry('tactical-craft-instancing',/^(?:src\/(?:Map3D\.jsx|map-unit-scene\.mjs)|tests\/map-unit-scene\.test\.mjs|scripts\/(?:small-craft-tactical|tactical-lod)-browser\.mjs|tests\/fixtures\/(?:small-craft-tactical|tactical-lod)\.(?:jsx|html))$/,'map-unit-scene','tactical'),
@@ -49,6 +52,12 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:shared\/(?:starbase-rules|weapon-targeting|vorchan-damage|guided-combat|vorchan-tier-adjudicator|beam-damage)\.mjs|tests\/lightning-called-shots\.test\.mjs)$/.test(p)))tests.add('tests/lightning-called-shots.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:captured-pilot-battle|fighter-tractor-capture|battle-tractors|carrier-operations|carrier-bay-operations|hangar-bays|fighter-hangar|partial-fighter-launch|battle-movement-phase|battle-command-movement|battle-phase-actors|battle-phase-commands|automated-battle|vorchan-damage|battle-view)\.mjs|src\/FighterActions\.jsx|tests\/captured-pilot-battle\.test\.mjs)$/.test(p)))tests.add('tests/captured-pilot-battle.test.mjs');
  if(paths.some(p=>/^(?:tests\/stage3e-cross-faction\.test\.mjs|shared\/(?:advanced-defences|later-tier-defence|fighter-ballistic|weapon-mode-profile|captured-pilot-battle|starbase-rules|weapon-targeting)\.mjs)$/.test(p)))tests.add('tests/stage3e-cross-faction.test.mjs');
+ if(paths.some(p=>/^(?:shared\/(?:campaign-[^/]+|ship-condition|critical-repair)\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage7[^/]*\.test\.mjs)$/.test(p)))for(const n of ['campaign-stage7','campaign-stage7-catalogue'])tests.add('tests/'+n+'.test.mjs');
+ if(paths.some(p=>/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage9[^/]*\.test\.mjs)$/.test(p)))tests.add('tests/campaign-stage9.test.mjs');
+ // Economy tests are core tests only; no separate workflow or merge-gate job.
+ if(paths.some(p=>/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage8[^/]*\.test\.mjs)$/.test(p)))for(const n of ['campaign-stage8','campaign-stage8-catalogue'])tests.add('tests/'+n+'.test.mjs');
+ // Campaign tests are core tests only; no separate workflow or merge-gate job.
+ if(paths.some(p=>/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|worker\/automated-game\.mjs|tests\/campaign-stage6[^/]*\.test\.mjs)$/.test(p)))for(const n of ['campaign-stage6','campaign-stage6-craft','campaign-stage6-engine'])tests.add('tests/'+n+'.test.mjs');
  // Core test only: no standalone specialist workflow or merge-gate job.
  if(paths.some(p=>/^(?:shared\/historical-reactor-refits\.mjs|tests\/historical-reactor-refits\.test\.mjs)$/.test(p)))tests.add('tests/historical-reactor-refits.test.mjs');
  // Ordinary Worker edits retain API/version checks, not a historical benchmark.
