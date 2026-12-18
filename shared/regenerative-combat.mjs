@@ -3,18 +3,18 @@ import {facingDirections} from './weapon-targeting.mjs';
 import {hexDistance} from './phases.mjs';
 // Four equal projections use the ship-relative bearing, including rolled hulls.
 // The defender must adjudicate an exact boundary. Never silently pick a side.
-export function regenerativeFacing(relative,choice){
+export function regenerativeFacingChoices(relative){
  if(!Number.isFinite(relative))throw new RangeError('Verified shield bearing required');
- const angle=((relative%360)+360)%360;
- const faces=['forward','starboard','aft','port'];
+ const angle=((relative%360)+360)%360,faces=['forward','starboard','aft','port'];
  const index=Math.floor((angle+45)/90)%4;
- const boundary=Math.abs((angle+45)%90)<1e-8;
- if(boundary){
-  const choices=[faces[(index+3)%4],faces[index]];
-  if(!choices.includes(choice))throw new RangeError('Regenerative shield boundary requires defender choice');
-  return choice;
- }
- return faces[index];
+ const boundary=[45,135,225,315].findIndex(n=>Math.abs(angle-n)<1e-8);
+ return boundary>=0?[faces[boundary],faces[(boundary+1)%4]]:[faces[index]];
+}
+export function regenerativeFacing(relative,choice){
+ const choices=regenerativeFacingChoices(relative);
+ if(choices.length===1)return choices[0];
+ if(!choices.includes(choice))throw new RangeError('Regenerative shield boundary requires defender choice');
+ return choice;
 }
 // Called after conventional protection and before hit-location splitting.
 // Rakes and piercing are one volley; individual pulses remain independent.
