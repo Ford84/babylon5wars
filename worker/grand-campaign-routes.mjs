@@ -1,3 +1,4 @@
+import {submitGrandTacticalRecordCommand,settleGrandCampaignTacticalRecord} from './grand-campaign-persistence.mjs';
 import {json,fail,readBody} from './http.mjs';
 import {sha} from './auth.mjs';
 import {createGrandCampaign,grandCampaignEnabled,grandCampaignId} from '../shared/grand-campaign-state.mjs';
@@ -18,9 +19,26 @@ export async function grandCampaignRoute({req,env,db,path,user}) {
       const state = createGrandCampaign({id,ownerId:user.id,playerId:b.playerId});
       return json(await insertGrandCampaign(db,state,fingerprint),201);
     }
-    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept|\/production|\/geography|\/route-quote|\/diplomacy|\/research|\/colonies)?$/);
+    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept|\/production|\/geography|\/route-quote|\/diplomacy|\/research|\/colonies|\/tactical-records)?$/);
     if (!match || !grandCampaignId(match[1])) return fail('Not found',404);
     if (!match[2] && req.method === 'GET') return json(await loadGrandCampaign(db,match[1],user.id));
+    if (match[2] === '/tactical-records' && req.method === 'POST') {
+      const b=await readBody(req);
+      if(!exact(b,['expectedRevision','command'])||!Number.isSafeInteger(b.expectedRevision)||b.expectedRevision<0)
+        return fail('Invalid tactical record request');
+      if(b.command?.type==='settle'){
+        if(!exact(b.command,['type','linkId'])||!grandCampaignId(b.command.linkId))return fail('Invalid settlement request');
+        await settleGrandCampaignTacticalRecord(db,match[1],user.id,b.expectedRevision,b.command.linkId);
+        return json(await loadGrandCampaign(db,match[1],user.id));
+      }
+      if(!exact(b.command,['id','type','campaignId','systemId','linkId','accept','unitMap'])||
+        !Array.isArray(b.command.unitMap)||b.command.unitMap.length>500||
+        !b.command.unitMap.every(m=>exact(m,['unitId','tacticalUnitId'])))return fail('Invalid tactical record request');
+      const c=b.command;
+      if(c.type==='propose'?(c.linkId!==undefined||c.accept!==undefined):
+        c.type==='answer'?(c.campaignId!==undefined||c.systemId!==undefined):true)return fail('Invalid tactical record request');
+      return json(await submitGrandTacticalRecordCommand(db,match[1],user.id,b.expectedRevision,c));
+    }
     if (match[2] === '/colonies' && req.method === 'POST') {
       const b=await readBody(req);
       if(!exact(b,['expectedRevision','command'])||!Number.isSafeInteger(b.expectedRevision)||b.expectedRevision<0||

@@ -280,3 +280,89 @@ export async function initialiseGrandCampaignColonies(db,id,expectedRevision,def
  const next=initialiseGrandColonies(state,definition);next.revision++;
  return saveGrandIndustry(db,id,state,next,expectedRevision);
 }
+
+// The tactical store validates the full snapshot and enforces participant access.
+import {readCampaign,CampaignError} from './campaign-persistence.mjs';
+import {initialiseGrandTacticalRecords,registerGrandTacticalUnit,proposeGrandTacticalLink,
+ answerGrandTacticalLink,settleGrandTacticalLink} from '../shared/grand-campaign-tactical-records.mjs';
+
+async function tacticalSnapshot(db,id,actor){
+ try{return await readCampaign(db,id,actor);}
+ catch(e){if(e instanceof CampaignError&&e.code==='not-found')throw new GrandStoreError('not-found');throw e;}
+}
+async function writeTacticalRecord(db,id,state,next,expected,statement=null){
+ validateGrandCampaign(next);
+ if(state.revision!==expected||next.revision!==expected+1)throw new GrandStoreError('stale-revision');
+ const update=db.prepare('UPDATE grand_campaigns SET revision=?,state_json=? WHERE id=? AND revision=?')
+  .bind(next.revision,JSON.stringify(next),id,expected);
+ if(!statement){const r=await update.run();if(r.meta.changes!==1)throw new GrandStoreError('stale-revision');return;}
+ try{const results=await db.batch([statement,update]);
+  if(results[1].meta.changes!==1)throw new GrandStoreError('stale-revision');
+ }catch(e){
+  if(String(e).includes('grand tactical revision conflict')||String(e).includes('UNIQUE constraint failed'))
+   throw new GrandStoreError('stale-revision');
+  throw e;
+ }
+}
+// Trusted scenario setup only. No player endpoint can register identities.
+export async function registerGrandCampaignTacticalUnit(db,id,expected,unit){
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const s=validateGrandCampaign(JSON.parse(r.state_json));
+ if(s.id!==id||s.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ const next=registerGrandTacticalUnit(s,unit);
+ if(next!==s)await writeTacticalRecord(db,id,s,next,expected);
+ return next.revision;
+}
+export async function submitGrandTacticalRecordCommand(db,id,actor,expected,cmd){
+ const {state:s}=await row(db,id,actor);
+ const m=s.members.find(x=>x.id===actor);
+ if(m.status!=='accepted'||!s.tacticalRecords)throw new GrandStoreError('not-found');
+ const link=cmd.type==='answer'?s.tacticalRecords.links.find(l=>l.id===cmd.linkId):null;
+ if(cmd.type==='answer'&&!link)throw new GrandStoreError('not-found');
+ const campaignId=cmd.type==='propose'?cmd.campaignId:link?.campaignId;
+ if(!campaignId||!['propose','answer'].includes(cmd.type))throw new GrandStoreError('invalid-operation');
+ const c=await tacticalSnapshot(db,campaignId,actor);
+ const next=cmd.type==='propose'?proposeGrandTacticalLink(s,m.empireId,cmd,c):answerGrandTacticalLink(s,m.empireId,cmd,c);
+ if(next!==s){
+  const activated=next.tacticalRecords.links.find(l=>l.status==='active'&&
+   !s.tacticalRecords.links.some(old=>old.id===l.id&&old.status==='active'));
+  const stmt=activated?db.prepare('INSERT INTO grand_campaign_tactical_links(grand_campaign_id,link_id,tactical_campaign_id,source_revision,expected_grand_revision,status) VALUES(?,?,?,?,?,?)')
+   .bind(id,activated.id,c.id,activated.sourceRevision,expected,'active'):null;
+  await writeTacticalRecord(db,id,s,next,expected,stmt);
+ }
+ return grandCampaignView(next,actor);
+}
+// Internal settlement only. Battle revisions and the completed snapshot are read
+// from storage; requests cannot supply outcomes or adjudicate results.
+export async function settleGrandCampaignTacticalRecord(db,id,actor,expected,linkId){
+ const {state:s}=await row(db,id,actor);
+ if(s.members.find(m=>m.id===actor)?.status!=='accepted')throw new GrandStoreError('not-found');
+ const l=s.tacticalRecords?.links.find(x=>x.id===linkId);
+ if(!l)throw new GrandStoreError('not-found');
+ const c=await tacticalSnapshot(db,l.campaignId,actor);
+ const battles=[];
+ for(const b of c.battleLinks){
+  const r=await db.prepare('SELECT g.revision,g.status,s.revision AS state_revision FROM games g JOIN battle_states s ON s.game_id=g.id WHERE g.id=?').bind(b.gameId).first();
+  if(!r||r.status!=='finished'||r.revision!==b.battleRevision||r.state_revision!==r.revision)
+   throw new GrandStoreError('stale-revision');
+  battles.push({gameId:b.gameId,revision:r.revision});
+ }
+ const next=settleGrandTacticalLink(s,linkId,c,battles);
+ if(next!==s){
+  const stmt=db.prepare("UPDATE grand_campaign_tactical_links SET status='settled',final_revision=?,battles_json=?,expected_grand_revision=? WHERE grand_campaign_id=? AND link_id=? AND status='active'")
+   .bind(c.revision,JSON.stringify(battles),expected,id,linkId);
+  await writeTacticalRecord(db,id,s,next,expected,stmt);
+ }
+ return next.revision;
+}
+
+// Explicit upgrade for legacy saves. Existing snapshots are never silently rewritten.
+export async function initialiseGrandCampaignTacticalRecords(db,id,expected){
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const s=validateGrandCampaign(JSON.parse(r.state_json));
+ if(s.id!==id||s.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ const next=initialiseGrandTacticalRecords(s);next.revision++;
+ await writeTacticalRecord(db,id,s,next,expected);return next.revision;
+}

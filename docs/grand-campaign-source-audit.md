@@ -121,3 +121,7 @@ Population groups and colony control are stored separately from system ownership
 Growth progresses once per strategic turn while the empire has sufficient pooled food. Shortages pause growth without inventing population losses. This is a scenario convention. Production adjustments affect extraction, food and research-centre output, with fractional carry retained. Economic value and maintenance capacity remain separate from production throughput.
 
 Unrest events are applied at the end of the strategic turn. The source's thresholds determine production percentages and civil-war checks. An active civil administration record is created on a successful check. Its outcome requires an explicit ruling. No combat or automatic political partition is simulated here. Historical events are not replayed when a legacy save is initialised.
+
+## 13J implementation boundary
+
+Sections 14.9–14.13 require persistent identity and distinct records for experience, restoration, conversion and salvage. The administrative adapter preserves linked identities, recorded dispositions and result revisions. It does not award experience or infer eligibility for subsequent work. Those interpretations remain pending. Appendix C clock coordination remains separate from record settlement.

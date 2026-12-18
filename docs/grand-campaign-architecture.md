@@ -71,3 +71,9 @@ Research state records per-empire years and remainder points, scenario catalogue
 ## 13I colony boundary
 
 Colony records own population groups, growth progress and control. System ownership remains a separate geographic record. The economy uses the colony controller for income and food. The strategic turn resolves growth and civic events after upkeep, diplomacy and research. Player growth choices use the authenticated membership and revision guard. Founding, control changes and civil administration outcomes use trusted rulings. Legacy initialisation captures a historical event baseline.
+
+## 13J administrative record adapter
+
+Strategic identities are registered by trusted scenario setup. Each participant maps only their own tactical units. Activation requires an unchanged tactical revision and complete mappings. A unique database link prevents a tactical campaign being attached twice. The settled result is derived from the validated tactical snapshot and finished battle revisions. SQL guards recheck revisions in the same transaction as the strategic update. Player-facing projections include only the viewer's unit mappings and outcomes.
+
+The adapter currently accepts local single-system campaigns. It records dispositions without inferring missing outcomes, crew awards or facility work. Unmapped units and changes to linked results fail closed. Separate reviewed adapters are required for strategic clock coordination, crew records, restoration, conversion and salvage.

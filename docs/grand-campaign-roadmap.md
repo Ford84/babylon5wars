@@ -19,7 +19,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13G | Intelligence and private information | Privacy subset complete |
 | 13H | Research and availability | Accounting and scenario eligibility complete |
 | 13I | Colonies and administration | Administration implemented |
-| 13J | Tactical campaign and battle-record integration | Pending |
+| 13J | Tactical campaign and battle-record integration | Record subset complete |
 | 13K | Grand campaign interface and turn management | Pending |
 | 13L | Multiplayer persistence and acceptance | Pending |
 | 13M | Integrated validation and release preparation | Pending |
@@ -90,3 +90,13 @@ Focused Node/SQLite tests passed 46/46 locally. The example catalogue is fiction
 Colony control, population groups, growth, mixed-population choices, belt eligibility and civic unrest are implemented. Economic ownership follows the colony controller. End-of-turn events and production adjustments are recorded, including civil administration checks. Founding and control changes require trusted rulings.
 
 Focused Node/SQLite tests passed 55/55 locally. Food shortages pause growth by scenario convention. Civil administration outcomes require explicit rulings; no combat or automatic political partition is simulated. Legacy saves require explicit colony initialisation. No merge or deployment occurred. Next is 13J, tactical campaign and battle-record integration. Earlier 13D and 13G exclusions remain open.
+
+## 13J record integration checkpoint
+
+A consent-based adapter links a local tactical campaign to strategic unit identities. Both participants supply their own mappings. Registration is a trusted scenario operation. Tactical snapshots remain authoritative and are read through the existing membership-checked storage interface. Link activation and settlement use additive SQL guards and revision-checked atomic writes. Settlements retain battle revision references and copy recorded dispositions once. Player projections omit the other participant's unit mappings.
+
+The authenticated tactical-records endpoint accepts propose, answer and settle requests. Settlement reads stored results and cannot accept player-supplied outcomes. Legacy saves require explicit initialisation. Only single-system campaigns without routes are supported. Unmapped reinforcements and other unrecognised identities require reconciliation. Reusing a previously linked strategic identity in another campaign is currently blocked.
+
+The full 13J milestone remains open. Crew experience, restoration, conversion, salvage and strategic clock coordination require their own reviewed adapters. The record adapter does not advance strategic turns or simulate tactical actions. Later interface and multiplayer acceptance stages remain pending.
+
+Focused local Node/SQLite tests passed 59/59. No merge or deployment was performed.
