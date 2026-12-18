@@ -97,17 +97,19 @@ import {initialiseGrandGeography,advanceGrandGeography,changeGrandGateAccess,ord
 import {initialiseGrandIndustry,placeGrandFactoryOrder,changeGrandFactoryStatus,advanceGrandIndustry} from '../shared/grand-campaign-industry.mjs';
 
 // Trusted scheduler boundary. Economic income and industry are committed together.
-export async function advanceGrandCampaignTurn(db,id,expectedRevision,turn) {
- const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
- if(!r)throw new GrandStoreError('not-found');
- const state=validateGrandCampaign(JSON.parse(r.state_json));
- if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+function resolveGrandStrategicBoundary(state,turn){
  let next=resolveGrandUpkeep(state,turn);
  next=advanceGrandIndustry(next,turn);
  if(next.geography)next=advanceGrandGeography(next,turn);
  if(next.diplomacy)next=advanceGrandDiplomacy(next,turn);
  if(next.research)next=advanceGrandResearch(next,turn);
  if(next.colonies)next=advanceGrandColonies(next,turn);
+ return next;
+}
+export async function advanceGrandCampaignTurn(db,id,expectedRevision,turn) {
+ const state=await trustedGrandState(db,id);
+ if(state.clock)throw new GrandStoreError('clock-coordination-required');
+ let next=resolveGrandStrategicBoundary(state,turn);
  if(next===state)return state.revision;
  next.revision=state.revision+1;
  return saveGrandIndustry(db,id,state,next,expectedRevision);
@@ -365,4 +367,34 @@ export async function initialiseGrandCampaignTacticalRecords(db,id,expected){
  if(s.id!==id||s.revision!==r.revision)throw new GrandStoreError('corrupt-state');
  const next=initialiseGrandTacticalRecords(s);next.revision++;
  await writeTacticalRecord(db,id,s,next,expected);return next.revision;
+}
+
+import {initialiseGrandAdministration,recordGrandAdministration} from '../shared/grand-campaign-administration.mjs';
+import {initialiseGrandClock,certifyGrandTacticalTurn} from '../shared/grand-campaign-clock.mjs';
+
+async function trustedGrandState(db,id){
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const s=validateGrandCampaign(JSON.parse(r.state_json));
+ if(s.id!==id||s.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ return s;
+}
+// Trusted administration and scheduler entry points. No player route accepts rulings.
+export async function initialiseGrandCampaignAdministration(db,id,expected){
+ const s=await trustedGrandState(db,id),n=initialiseGrandAdministration(s);n.revision++;
+ return saveGrandIndustry(db,id,s,n,expected);
+}
+export async function recordGrandCampaignAdministration(db,id,expected,ruling){
+ const s=await trustedGrandState(db,id),n=recordGrandAdministration(s,ruling);
+ if(n===s)return s.revision;
+ return saveGrandIndustry(db,id,s,n,expected);
+}
+export async function initialiseGrandCampaignClock(db,id,expected){
+ const s=await trustedGrandState(db,id),n=initialiseGrandClock(s);n.revision++;
+ return saveGrandIndustry(db,id,s,n,expected);
+}
+export async function certifyGrandCampaignTacticalTurn(db,id,expected,receipt){
+ const s=await trustedGrandState(db,id),n=certifyGrandTacticalTurn(s,receipt,resolveGrandStrategicBoundary);
+ if(n===s)return s.revision;
+ return saveGrandIndustry(db,id,s,n,expected);
 }

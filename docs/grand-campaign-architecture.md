@@ -76,4 +76,10 @@ Colony records own population groups, growth progress and control. System owners
 
 Strategic identities are registered by trusted scenario setup. Each participant maps only their own tactical units. Activation requires an unchanged tactical revision and complete mappings. A unique database link prevents a tactical campaign being attached twice. The settled result is derived from the validated tactical snapshot and finished battle revisions. SQL guards recheck revisions in the same transaction as the strategic update. Player-facing projections include only the viewer's unit mappings and outcomes.
 
-The adapter currently accepts local single-system campaigns. It records dispositions without inferring missing outcomes, crew awards or facility work. Unmapped units and changes to linked results fail closed. Separate reviewed adapters are required for strategic clock coordination, crew records, restoration, conversion and salvage.
+The adapter currently accepts local single-system campaigns. It records dispositions without inferring missing outcomes, crew awards or facility work. Unmapped units and changes to linked results fail closed. Administrative and clock boundaries are described below.
+
+## 13J administration and clock
+
+Crew records remain distinct from unit records. Experience uses exact rational balances for reassignment. Trusted decisions carry source references and replay protection. Case records preserve decisions and do not execute work or modify unit condition. Player views contain only the player's administrative records.
+
+An opt-in clock stores certified tactical-turn ordinals and unique source references. The fourth certification invokes the existing strategic boundary in the same revision-guarded write. A pulse has no implicit duration. Certification is an internal integration boundary, and the direct scheduler cannot bypass an enabled clock. Legacy saves require explicit initialisation.

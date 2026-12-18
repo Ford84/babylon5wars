@@ -80,6 +80,11 @@ test('completed records settle once with guarded revision and no public outcome 
  const view=await loadGrandCampaign(db,'grand','owner');
  assert.equal(view.tactical.links[0].status,'settled');
  assert.equal(view.tactical.links[0].result.outcomes.length,1);
+ const second=local();second.id='local-two';
+ db.sql.prepare('INSERT INTO tactical_campaigns(id,revision,state_json) VALUES(?,?,?)').run(second.id,second.revision,JSON.stringify(second));
+ const next=await submitGrandTacticalRecordCommand(db,'grand','owner',6,{...propose,id:'proposal-two',campaignId:'local-two'});
+ assert.equal(next.revision,7);
+
  }finally{db.close();}
 });
 test('database guard rejects stale finished battle references atomically',async()=>{

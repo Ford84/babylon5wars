@@ -1,3 +1,5 @@
+import {initialiseGrandAdministration,validateGrandAdministration,grandAdministrationView} from './grand-campaign-administration.mjs';
+import {validateGrandClock,grandClockView} from './grand-campaign-clock.mjs';
 import {initialiseGrandTacticalRecords,validateGrandTacticalRecords,grandTacticalRecordView} from './grand-campaign-tactical-records.mjs';
 import {validateGrandEconomy,initialiseGrandEconomy,exampleGrandEconomy,grandEconomyView} from './grand-campaign-economy.mjs';
 import {validateGrandIndustry,initialiseGrandIndustry,exampleGrandIndustry,grandIndustryView} from './grand-campaign-industry.mjs';
@@ -75,6 +77,8 @@ export function validateGrandCampaign(s) {
   if (s.research !== undefined) validateGrandResearch(s);
   if (s.colonies !== undefined) validateGrandColonies(s);
   if (s.tacticalRecords !== undefined) validateGrandTacticalRecords(s);
+  if (s.administration !== undefined) validateGrandAdministration(s);
+  if (s.clock !== undefined) validateGrandClock(s);
   return s;
 }
 
@@ -94,7 +98,7 @@ export function createGrandCampaign({ id, ownerId, playerId, definition = exampl
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next = initialiseGrandDiplomacy(next,exampleGrandDiplomacy());
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next=initialiseGrandResearch(next,exampleGrandResearch());
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next=initialiseGrandColonies(next,exampleGrandColonies());
-  return validateGrandCampaign(initialiseGrandTacticalRecords(initialiseGrandVisibility(next)));
+  return validateGrandCampaign(initialiseGrandAdministration(initialiseGrandTacticalRecords(initialiseGrandVisibility(next))));
 }
 
 // Internal adjudication boundary. No public ownership-transfer endpoint in 13B.
@@ -125,7 +129,7 @@ export function grandCampaignView(state, actorId) {
   // require separate audience projections in later stages.
   const map=filterGrandMapViews(state,member.empireId,grandGeographyView(state,member.empireId),grandDiplomacyView(state,member.empireId));
   return structuredClone({ id: state.id, name: state.name, revision: state.revision,
-    empireId: member.empireId, empires: state.empires, ...map, tactical:grandTacticalRecordView(state,member.empireId), economy: grandEconomyView(state,member.empireId),
+    empireId: member.empireId, empires: state.empires, ...map, tactical:grandTacticalRecordView(state,member.empireId), administration:grandAdministrationView(state,member.empireId), clock:grandClockView(state), economy: grandEconomyView(state,member.empireId),
     industry: grandIndustryView(state,member.empireId), research:grandResearchView(state,member.empireId), colonies:grandColonyView(state,member.empireId), notices:grandVisibilityView(state,member.empireId)?.notices??[] });
 }
 

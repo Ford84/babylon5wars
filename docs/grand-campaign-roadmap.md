@@ -19,7 +19,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13G | Intelligence and private information | Privacy subset complete |
 | 13H | Research and availability | Accounting and scenario eligibility complete |
 | 13I | Colonies and administration | Administration implemented |
-| 13J | Tactical campaign and battle-record integration | Record subset complete |
+| 13J | Tactical campaign and battle-record integration | Administration and clock checkpoint complete; operational adapters pending |
 | 13K | Grand campaign interface and turn management | Pending |
 | 13L | Multiplayer persistence and acceptance | Pending |
 | 13M | Integrated validation and release preparation | Pending |
@@ -100,3 +100,11 @@ The authenticated tactical-records endpoint accepts propose, answer and settle r
 The full 13J milestone remains open. Crew experience, restoration, conversion, salvage and strategic clock coordination require their own reviewed adapters. The record adapter does not advance strategic turns or simulate tactical actions. Later interface and multiplayer acceptance stages remain pending.
 
 Focused local Node/SQLite tests passed 59/59. No merge or deployment was performed.
+
+## 13J administration and clock checkpoint
+
+Crew identity, exact experience balances, grade thresholds, trusted experience awards and reassignment records are implemented. Administrative cases track restoration, conversion and salvage decisions without changing unit condition or producing assets. Previously settled unit identities can be linked to a later local campaign.
+
+The optional strategic clock accepts trusted, consecutive tactical-turn certifications. Every fourth certification resolves the existing strategic boundary atomically. Campaign pulses do not certify turns. The direct strategic scheduler is disabled for clock-managed campaigns. Clock activation and certifications require trusted integration.
+
+Focused Node/SQLite tests passed 63/63 locally. Operational lifecycle adapters, automatic certification from an authoritative tactical-turn source and end-to-end experience adjudication remain pending. The full 13J milestone remains open. No merge or deployment occurred.

@@ -125,3 +125,11 @@ Unrest events are applied at the end of the strategic turn. The source's thresho
 ## 13J implementation boundary
 
 Sections 14.9–14.13 require persistent identity and distinct records for experience, restoration, conversion and salvage. The administrative adapter preserves linked identities, recorded dispositions and result revisions. It does not award experience or infer eligibility for subsequent work. Those interpretations remain pending. Appendix C clock coordination remains separate from record settlement.
+
+## 13J administrative reconciliation
+
+Kitchen Sink pp. 279–281, §14.10 and Table 19, establish crew experience and grade thresholds. The administrative ledger supports trusted award facts and recorded rolls. The implementation treats multipliers as applying to positive earnings, applies penalties separately and floors the balance at zero. These ordering and floor conventions are implementation choices. Transfers to an unrelated unit halve experience using exact fractions. Individual officer effects and automatic award adjudication remain outside this checkpoint.
+
+Sections 14.11–14.13 have distinct eligibility requirements. The current case records preserve external decisions only. No restoration, conversion or salvage execution is enabled by closing a case.
+
+Appendix C specifies four tactical turns per strategic turn. The approved convention leaves campaign pulses independent. The clock therefore requires a trusted tactical-turn certification and never infers one from a pulse.

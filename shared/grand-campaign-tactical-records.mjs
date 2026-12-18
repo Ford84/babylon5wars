@@ -20,14 +20,14 @@ export function validateGrandTacticalRecords(s){
    (u.crewId===null||key(u.crewId))&&['available','linked','destroyed','unavailable'].includes(u.status),'Invalid strategic unit');units.add(u.id);
  }
  for(const l of t.links){
-  check(key(l.id)&&!links.has(l.id)&&key(l.campaignId)&&!campaigns.has(l.campaignId)&&system(s,l.systemId)&&
+  check(key(l.id)&&!links.has(l.id)&&key(l.campaignId)&&(l.status==='declined'||!campaigns.has(l.campaignId))&&system(s,l.systemId)&&
    empire(s,l.proposer)&&['proposed','active','declined','settled'].includes(l.status)&&Array.isArray(l.unitMap)&&
    nat(l.sourceRevision)&&(l.status==='settled'?nat(l.finalRevision)&&l.result&&Array.isArray(l.result.battles):l.finalRevision===null&&l.result===null),'Invalid tactical link');
-  links.add(l.id);campaigns.add(l.campaignId);
+  links.add(l.id);if(l.status!=='declined')campaigns.add(l.campaignId);
   const local=new Set();
   for(const m of l.unitMap){
-   check(units.has(m.unitId)&&key(m.tacticalUnitId)&&!local.has(m.tacticalUnitId)&&!mapped.has(m.unitId),'Duplicate tactical unit mapping');
-   local.add(m.tacticalUnitId);mapped.add(m.unitId);
+   check(units.has(m.unitId)&&key(m.tacticalUnitId)&&!local.has(m.tacticalUnitId)&&(!['proposed','active'].includes(l.status)||!mapped.has(m.unitId)),'Duplicate tactical unit mapping');
+   local.add(m.tacticalUnitId);if(['proposed','active'].includes(l.status))mapped.add(m.unitId);
   }
  }
  for(const r of t.receipts){check(key(r.id)&&!receipts.has(r.id)&&empire(s,r.empireId)&&typeof r.fingerprint==='string','Invalid tactical receipt');receipts.add(r.id);}
@@ -65,7 +65,7 @@ export function proposeGrandTacticalLink(s,empireId,cmd,c){
  const fp=JSON.stringify(['propose',cmd.campaignId,cmd.systemId,cmd.unitMap]);
  if(replay(t,cmd.id,empireId,fp))return s;
  verifyParticipants(s,c);verifyLocalCampaign(c);
- check(c.id===cmd.campaignId&&system(s,cmd.systemId)&&!t.links.some(l=>l.campaignId===c.id||l.id===cmd.id),'Campaign already linked');
+ check(c.id===cmd.campaignId&&system(s,cmd.systemId)&&!t.links.some(l=>l.campaignId===c.id&&l.status!=='declined'||l.id===cmd.id),'Campaign already linked');
  const actor=s.members.find(m=>m.empireId===empireId).id;
  validateMappings(s,t,cmd.systemId,cmd.unitMap,c,actor);
  const n=structuredClone(s);
@@ -80,7 +80,7 @@ function validateMappings(s,t,systemId,maps,c,actor){
  for(const m of maps){
   const u=t.units.find(x=>x.id===m.unitId),cu=c.units.find(x=>x.id===m.tacticalUnitId);
   check(u&&u.empireId===owner&&u.systemId===systemId&&u.status==='available'&&cu&&cu.ownerId===actor&&
-   !t.links.some(l=>l.unitMap.some(x=>x.unitId===u.id)),'Unit mapping unavailable');
+   !t.links.some(l=>['proposed','active'].includes(l.status)&&l.unitMap.some(x=>x.unitId===u.id)),'Unit mapping unavailable');
  }
 }
 export function answerGrandTacticalLink(s,empireId,cmd,c){
