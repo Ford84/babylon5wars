@@ -1,6 +1,6 @@
 import {applyReactorCritical} from './reactor-critical-effects.mjs';
 import {hullProfile as warpHullFor} from './hull-registry.mjs';
-import {initialWarpDrive,updateWarpEngines,shutdownWarpEngine,declareWarp,resolveWarpDeparture,disableWarpEngine} from './warp-drive.mjs';
+import {initialWarpDrive,updateWarpEngines,shutdownWarpEngine,declareWarp,resolveWarpDeparture,disableWarpEngine,reconcileWarpTracks} from './warp-drive.mjs';
 import {scopedDice} from './dice.mjs';
 // Only a source-reviewed hull may opt in. Nacelles use canonical damage tracks.
 export function warpConfig(hull){
@@ -22,6 +22,17 @@ export function disableBattleWarpEngine(trial,{id,turn}){
  const next=structuredClone(trial),d=next.condition?.damage;
  if(!d?.warpDrive)throw new RangeError('Missing warp checkpoint');
  d.warpDrive=disableWarpEngine(d.warpDrive,{id,turn});return next;
+}
+// Reconcile physical damage as soon as a trial is projected. Waiting until
+// the end of the turn can lose a destruction event if the track changes
+// before the departure checkpoint is processed.
+export function reconcileBattleWarpDamage(trial,turn){
+ const d=trial.condition?.damage,w=d?.warpDrive;
+ if(!w)return trial;
+ if(!Number.isSafeInteger(turn)||turn<1)throw new RangeError('Invalid warp reconciliation turn');
+ const next=structuredClone(trial);
+ next.condition.damage.warpDrive=reconcileWarpTracks(w,d.tracks,turn);
+ return next;
 }
 export function warpFiringBlocked(damage,turn){return Number.isSafeInteger(turn)&&damage?.warpDrive?.declaredTurn===turn;}
 export function commitBattleWarp(hull,trial,turn,{depart=false,shutdownEngine=null}={}){
@@ -60,3 +71,4 @@ export function finishBattleWarp(ship,turn,die,record=()=>{}){
  }
  w.lastResolvedTurn=turn;d.warpDrive=w;
 }
+

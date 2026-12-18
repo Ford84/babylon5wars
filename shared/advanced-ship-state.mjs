@@ -99,7 +99,7 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
  const thrustPower=hasBioDrives(hull)?0:Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower+shieldPower;
  if(base.reactorShutdown&&!shutdown&&!allowShutdown)throw new RangeError('Reactor power shortage exceeds verified deactivations');
- const reactorShutdown=shutdown||base.reactorShutdown||destroyedSystems.includes('reactor');
+ const reactorShutdown=shutdown||base.reactorShutdown||destroyedSystems.includes(hull.scs.systems.find(s=>s.kind==='reactor')?.id??'reactor');
  const availablePower=reactorShutdown||maintainingJump?0:base.available;
  check(requiredPower<=availablePower,'Insufficient reactor power: power purchases exceed available reactor power');
  return {freedPower:base.recovered,shortage:base.shortage,reactorShutdown,availablePower,requiredPower,unusedPower:availablePower-requiredPower,thrustPower,ewPower,sustainedPower,tractorPower,shieldPower};
@@ -217,3 +217,4 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
  for(const [id,n] of candidates){if(remaining>=0)break;deactivated.add(id);remaining=balance();}
  return {deactivated:[...deactivated],shutdown:dead.has('reactor')||remaining<0||reactorOverloadAllowed(hull)&&!!trial.condition?.effects?.containmentBreach};
 }
+

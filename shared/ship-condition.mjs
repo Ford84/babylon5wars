@@ -1,3 +1,4 @@
+import {reconcileBattleWarpDamage} from './battle-warp.mjs';
 import {applyReactorCritical} from './reactor-critical-effects.mjs';
 import {elintPodCapacity} from './confederation-sensors.mjs';
 import {isFirstOneTechnology} from './first-one-technology.mjs';
@@ -61,14 +62,15 @@ export function effectiveCondition(trial,turn){
  const locked=new Set(selfRepairLockedSystems(c));
  const destroyed=systems.filter(s=>(d.tracks[s.id]?.marked||0)>=systemDamageCapacity(hull,s)||locked.has(s.id)).map(s=>s.id);
  const dead=id=>destroyed.includes(id);
+ const reactorId=systems.find(s=>s.kind==='reactor')?.id??'reactor';
  const specialist=specialistCondition(hull,d,turn);
- const shipDestroyed=specialist.shipDestroyed||!!d.shipDestroyed||dead('primary_structure')||dead('primary-structure')||dead('reactor')&&reactorDestroysHull(hullProfile(trial.libraryId));
+ const shipDestroyed=specialist.shipDestroyed||!!d.shipDestroyed||dead('primary_structure')||dead('primary-structure')||dead(reactorId)&&reactorDestroysHull(hullProfile(trial.libraryId));
  const command=commandEffects(hullProfile(trial.libraryId),trial,turn);
  const autonomous=vorlonAutonomous(hull,trial);
  const commandDisabled=temporary.commandDisabled||(command?command.disabled:(!autonomous&&dead('command'))||e.disabledTurn===turn)||satelliteOffline(trial,turn)||(isOrbitalSatellite(hull)&&(trial.osatControlLost||trial.osatStabiliseThrough>=turn));
  const hazardEffects=trial.terrainHazardEffects?.turn===turn?trial.terrainHazardEffects:{},burst=burstPowerConstraints(trial,turn,destroyed),specialLoss=(d.shockPowerLoss??0)+burst.permanentLoss+(d.permanentPowerLoss??0),shockPowerLoss=d.shockPowerLoss??0,capacity=specialLoss?shockReactorCapacityForHull(hullProfile(trial.libraryId)||LIB):null;
  const baseLoss=specialLoss?Math.min(capacity,e.reactorLoss+specialLoss):e.reactorLoss,reactorLoss=baseLoss+burst.brownout+(hazardEffects.powerLoss??0),shockReactorDrained=specialLoss>0&&baseLoss>=capacity;
- const powerOff=!isCapacitorHull(hull)&&(shockReactorDrained||dead('reactor')||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true);
+ const powerOff=!isCapacitorHull(hull)&&(shockReactorDrained||dead(reactorId)||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true);
  const permanentShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  const engineShort=permanentShort==='off'||temporary.engineShort==='off'?'off':permanentShort??temporary.engineShort;
  const multi=hasMultipleSensors(hull),sensorArrays=multi?sensorArrayStates(hull,trial,{destroyedSystems:destroyed,deactivated:trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated:[],crewBonus:crew.sensorStrength}):null;
@@ -91,7 +93,7 @@ export function effectiveCondition(trial,turn){
 // Compatibility projection is derived exclusively from the canonical condition.
 // The existing movement reducer consumes this projection, never editable fields.
 export function projectTrial(trial,turn){
- const n=structuredClone(trial),h=hullProfile(n.libraryId);
+ const n=reconcileBattleWarpDamage(structuredClone(trial),turn),h=hullProfile(n.libraryId);
  if(impulseEmergency(h,n))n.condition.effects.impulseEmergency=true;
  if(h?.shadowEquipment){
   reconcileSpecialistDamage(h,n.condition.damage,turn);
@@ -247,3 +249,4 @@ export function finishShipTurn(trial,turn,die=rollDie){
  }
  return {trial:finishCriticalUpkeep(n,turn),results};
 }
+

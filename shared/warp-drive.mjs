@@ -21,7 +21,7 @@ export function updateWarpEngines(state,{turn,marked}){
  for(const [id,n] of Object.entries(marked)){
   const e=next.engines[id];check(e&&nat(n)&&n<=e.boxes,'Invalid warp engine damage');
   if(e.marked<e.boxes&&n===e.boxes){
-   if(Object.keys(next.engines).length>2)next.readyTurn+=2;
+   if(Object.keys(next.engines).length>2)next.readyTurn=Math.max(next.readyTurn,turn)+2;
    if(next.declaredTurn===turn)next.departureDestruction=true;
   }
   e.marked=n;
@@ -40,7 +40,7 @@ export function shutdownWarpEngine(state,{id,turn}){
  check(state&&nat(turn)&&turn>0&&!state.departed&&state.declaredTurn===null,'Invalid warp shutdown');
  const next=structuredClone(state),e=next.engines[id];
  check(e&&!e.shutdown&&!e.disabled&&Object.values(next.engines).filter(x=>!x.shutdown&&!x.disabled&&x.marked<x.boxes).length>2&&next.shutdownTurn!==turn,'Warp shutdown unavailable');
- e.shutdown=true;next.readyTurn++;next.shutdownTurn=turn;return next;
+ e.shutdown=true;next.readyTurn=Math.max(next.readyTurn,turn)+1;next.shutdownTurn=turn;return next;
 }
 export function declareWarp(state,{turn,phase,authorized,hyperspace=false}){
  check(state&&Object.values(state.engines).some(e=>!e.shutdown&&!e.disabled)&&nat(turn)&&turn>0&&phase==='turn-start'&&authorized===true&&!state.departed&&state.declaredTurn===null&&!state.breached&&turn>=state.readyTurn,'Warp departure unavailable');
@@ -64,4 +64,17 @@ export function resolveWarpDeparture(state,{turn,rolls}){
  else next.departed=true;
  next.declaredTurn=null;delete next.departureDestruction;
  return {state:next,checks,reactorCritical:breach?{powerLoss:10,containment:true}:null,departed:!failed};
+}
+
+
+// Synchronise the checkpoint at each physical damage transition, including
+// transitions that may be repaired before the end-of-turn warp segment.
+export function reconcileWarpTracks(state,tracks,turn){
+ check(state&&tracks&&nat(turn)&&turn>0,'Invalid warp reconciliation');
+ const marked=Object.fromEntries(Object.keys(state.engines).map(id=>{
+  const track=tracks[id];
+  check(track&&nat(track.marked),'Missing warp damage track');
+  return [id,track.marked];
+ }));
+ return updateWarpEngines(state,{turn,marked});
 }
