@@ -13,7 +13,7 @@ import {createJumpPointAnimator} from './jump-point-effects-3d.js';
 import {reconcileSceneUnits,clearSceneUnits,makeInstancedFormation,disposeFormationInstances,fighterFormationAudit,createUnitInstancePool,unitPickId} from './map-unit-scene.mjs';
 import {createEarthRenderPass,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,EARTH_4G_DEFAULT,EARTH_4G_NEUTRAL,EARTH_4H_DEFAULT,EARTH_4H_FIELDS,EARTH_4H_LIGHT_DEFAULT,earth4HRenderProfile,sanitiseEarth4H} from './earth-render-profile.js';
 import {applyEarth4FMaterials} from './earth-sketchfab-materials.js';
-import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
+import {mapUnitLayout,MAP_MODEL_SCALE} from '../shared/map-unit-layout.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,fighterDisplayPosition,MODEL_DEFAULTS,tacticalModelYaw,modelYawCorrection,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
@@ -34,7 +34,6 @@ import {DEFAULT_VORCHAN_MODEL_ID} from '../shared/vorchan-models.mjs';
 import {applyVorchanColourScheme,getVorchanMaterial} from './vorchanMaterial.js';
 const hexPoint=hexWorld;
 // Presentation scale only; game hexes and unit statistics remain unchanged.
-const MAP_MODEL_SCALE=2;
 // Wrap, rather than overwrite, existing transforms and keep the tactical hex anchor.
 function normaliseMapObject(object,target){
  const pivot=new THREE.Group();pivot.add(object);pivot.updateMatrixWorld(true);

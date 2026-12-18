@@ -39,7 +39,7 @@ test('simultaneous damage commits once, preserves opposing shots and immediately
  let s=readyForFire(sequence([2,7]));
  const shot=(shipId,targetId)=>({shipId,targetId,mountId:'plasma_forward',gun:1,role:'offensive',chargeTurns:3,order:1});
  s=command(s,'p1',{type:'fire',fire:{shots:[shot('a','b')]}});// Both attack rolls first, then location=4 (plasma), primary=1 and four d10=10 for each hit.
- s=command(s,'p2',{type:'fire',fire:{shots:[shot('b','a')]}},sequence([1,1,4,1,10,10,10,10,4,1,10,10,10,10]));
+ s=command(s,'p2',{type:'fire',fire:{shots:[shot('b','a')]}},sequence([2,1,1,4,1,10,10,10,10,4,1,10,10,10,10]));
  assert.equal(s.turn,2);
  for(const x of s.ships){assert.equal(x.private_state.trial.condition.damage.tracks.plasma_forward.marked,10);assert.ok(effectiveCondition(x.private_state.trial,2).destroyedSystems.includes('plasma_forward'));}
  assert.equal(s.journal.find(e=>e.type==='damage_resolved').outcomes.length,2);
@@ -161,7 +161,7 @@ test('reactors destroyed in the same ship-fire step do not cancel mutual return 
  for(const ship of s.ships)ship.private_state.trial.condition.damage.tracks.reactor.marked=11;
  const shot=(shipId,targetId)=>({shipId,targetId,mountId:'plasma_forward',gun:1,role:'offensive',chargeTurns:3,order:1});
  s=command(s,'p1',{type:'fire',fire:{shots:[shot('a','b')]}});
- s=command(s,'p2',{type:'fire',fire:{shots:[shot('b','a')]}},sequence([1,1,19,18,10,10,10,10,19,18,10,10,10,10]));
+ s=command(s,'p2',{type:'fire',fire:{shots:[shot('b','a')]}},sequence([2,1,1,19,18,10,10,10,10,19,18,10,10,10,10]));
  assert.equal(s.status,'finished');assert.equal(s.winner,null);
  assert.equal(s.journal.find(e=>e.type==='damage_resolved').outcomes.length,2);
  assert.ok(s.ships.every(ship=>ship.private_state.trial.condition.damage.tracks.reactor.marked===12));

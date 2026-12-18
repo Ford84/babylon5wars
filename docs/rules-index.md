@@ -641,3 +641,16 @@ Kitchen Sink §6.9 p60 defines field-holder recovery and escape carrier capacity
 - Stage 11A carried conventional airframe overhaul and deferred liberation: Kitchen Sink §§6.9–6.11 (pp.60–61), §13.5 (p.268). Explicit strategic logistics convention: friendly same-hex recovery with compatible space, no duplicate airframe; scenario-priced permanent airframe maintenance retains finite ordnance and crew/equipment state. Organic linked craft excluded from conventional overhaul adapter pending review. Focused recovery and maintenance assertions passed against isolated committed module bodies at `84ae18b`; integration pending.
 
 - Approved campaign interpretation (user, 16 December): §12.4.2 surprise plus §10.18.7 stored energy. Turns 1–2 freeze discretionary capacitor expenditure/recharge and diffuser discharge (actual damage and absorption still apply); no voluntary shutdown bonus. Turn 3 normal power/recharge resumes; published thrust and initiative recovery applies throughout. Organic Shadow power uses normal budget from turn 3 rather than a reactor fraction. Existing jump and weapon readiness constraints remain. Campaign-only, no standalone rule change.
+## Conventional firing presentation and player order
+
+The Second Edition Rules Compendium, PDF page 10, Weapons Fire Step,
+specifies simultaneous declarations and a separate ballistic, ship and fighter
+resolution sequence. The requested simulator preference randomises the order
+of players within conventional ship fire and groups their committed shots.
+It leaves declarations locked and retains the separate ballistic and fighter
+tiers. This is a simulator presentation and sequencing preference.
+
+Destroyed-target conventional attacks are rolled and acknowledged automatically
+by the server. The battle log records the result without further damage rolls.
+See `tests/fire-player-order.test.mjs` and
+`tests/fire-player-integration.test.mjs`.

@@ -1,3 +1,4 @@
+import {MAP_MODEL_SCALE} from '../shared/map-unit-layout.mjs';
 import {visualSizeFor} from '../shared/visual-size-catalogue.mjs';
 import {hullModel} from '../shared/ship-assets.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
@@ -158,7 +159,7 @@ try{
   },only);
   const size=visualSizeFor(hullProfile(only),{lookup:hullProfile});
   assert.ok(Number.isFinite(expected.nativeExtent)&&expected.nativeExtent>0,'Invalid source geometry');
-  const footprint=size&&!size.provisional?size.mapSize*expected.nativeExtent/expected.maxAxisExtent:expected.nativeExtent*expected.scale;
+  const footprint=MAP_MODEL_SCALE*(size&&!size.provisional?size.mapSize*expected.nativeExtent/expected.maxAxisExtent:expected.nativeExtent*expected.scale);
   assert.ok(Number.isFinite(footprint)&&footprint>0,'Invalid registered asset footprint');
   assert.ok(Math.abs(initial.row.extent-footprint)<.05,'Incorrect tactical footprint: '+JSON.stringify({actual:initial.row.extent,expected:footprint,...expected}));
   console.log('CANDIDATE_TACTICAL_FOOTPRINT '+JSON.stringify({id:only,actual:initial.row.extent,expected:footprint,...expected}));
