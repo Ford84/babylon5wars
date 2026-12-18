@@ -1,5 +1,6 @@
 import {validateGrandEconomy,ratifyGrandTrade,endGrandTrade,exchangeGrandCargo} from './grand-campaign-economy.mjs';
 import {validateGrandGeography} from './grand-campaign-geography.mjs';
+import {knownGrandSystems} from './grand-campaign-visibility.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 const key=s=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(s);
@@ -145,7 +146,7 @@ export function grandDiplomacyCommand(s,actor,cmd){
  if(cmd.type==='travel'){
   const prior=d.receipts.find(r=>r.id===cmd.id);
   if(prior){check(prior.actor===actor&&prior.fingerprint===JSON.stringify(['travel-request',cmd.to]),'Diplomacy command ID reused');return s;}
-  check(system(s,cmd.to),'Invalid travel destination');
+  check(knownGrandSystems(s,actor).has(cmd.to),'Invalid travel destination');
   const a=ambassador(d,actor),time=d.travelTimes.find(t=>pair(t.from,t.to)===pair(a.systemId,cmd.to));
   check(time,'No approved ambassador itinerary');
   const n=scheduleGrandAmbassadorTravel(s,actor,{id:cmd.id,to:cmd.to,arrivalTurn:d.turn+time.turns});
@@ -155,7 +156,7 @@ export function grandDiplomacyCommand(s,actor,cmd){
  if(receipt(d,cmd.id,actor,fp))return s;
  const n=structuredClone(s),nd=n.diplomacy;
  if(cmd.type==='meeting'){
-  ids(s,actor,cmd.other);check(canTalk(d,actor,cmd.other)&&system(s,cmd.systemId),'Diplomatic contact unavailable');
+  ids(s,actor,cmd.other);check(canTalk(d,actor,cmd.other)&&knownGrandSystems(s,actor).has(cmd.systemId)&&knownGrandSystems(s,cmd.other).has(cmd.systemId),'Diplomatic contact unavailable');
   const base=cmd.neutralBaseId??null;
   check(base===null||d.neutralBases.some(b=>b.id===base&&b.systemId===cmd.systemId),'Invalid meeting base');
   check(!d.meetings.some(m=>m.id===cmd.id),'Meeting ID reused');

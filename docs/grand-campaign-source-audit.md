@@ -97,3 +97,9 @@ First contact uses a recorded d10 roll with +1 for communications problems, −1
 Ambassadors travel to an agreed meeting system before offers can be accepted. Meetings without a neutral base require a return home after closure. The source supplies no ambassador speed, so scenarios provide explicit itineraries and durations. The example durations are fictional.
 
 Trade and peace require bilateral consent. A war declaration ends existing trade at the next unposted boundary as an implementation convention. Public news announces effective trade and declarations of war or peace. Cargo agreements support credits, ore and HA ore at one box per unit. Both sides' stock is checked before an atomic delivery posting. Physical delivery and capacity verification require a trusted movement ruling. These are implementation boundaries for later integration.
+
+## 13G private-information checkpoint
+
+Section 14.19 (p. 284) distinguishes public news from private information. The application now supports explicit audience restrictions on administrative notices and system-map records. Existing scenarios retain public map visibility unless a trusted scenario ruling changes it. Current owners retain access to their own systems. Restricted map entries, associated links and itinerary references are filtered from participant views. Route quotes use the participant's visible map.
+
+Audience changes are trusted administrative rulings with revision checks and replay receipts. They cannot be submitted through player routes. Revocation affects future responses and cannot erase information already received. This checkpoint does not implement observation generation or espionage adjudication.

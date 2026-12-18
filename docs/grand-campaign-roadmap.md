@@ -16,7 +16,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13D | Industry and production queues | Factory subset complete |
 | 13E | Strategic geography and routes | Complete |
 | 13F | Diplomacy and trade | Complete |
-| 13G | Intelligence and private information | Pending |
+| 13G | Intelligence and private information | Privacy subset complete |
 | 13H | Research and availability | Pending |
 | 13I | Colonies and administration | Pending |
 | 13J | Tactical campaign and battle-record integration | Pending |
@@ -72,3 +72,9 @@ First-contact rolls and communications guards, ambassador rendezvous, travel, tr
 The example scenario supplies explicit ambassador travel times. Travel requires an approved itinerary. A meeting without a neutral base requires ambassadors to return home after closure. War ends existing trade at the next unposted boundary and retains previous ledger entries. Cargo transfers require both parties to have their agreed stock at delivery.
 
 Focused Node/SQLite tests passed 36/36 locally. Actual encounter completion and physical cargo delivery still require the later tactical and movement adapters. Legacy snapshots need explicit diplomacy initialisation. No merge or deployment occurred. Stage 13D's earlier exclusions remain open. Next is 13G, intelligence and private information.
+
+## 13G privacy checkpoint
+
+Audience-controlled administrative notices and restricted map projections are implemented. Participant route quotes, diplomatic meeting requests and travel requests respect map disclosure. Trusted rulings support grants, revocation and replay-safe persistence. Legacy maps remain public by default.
+
+Focused Node/SQLite tests passed 41/41 locally. Observation generation and espionage adjudication remain unimplemented, so the full 13G milestone remains open. No merge or deployment occurred. Stage 13D exclusions also remain open.

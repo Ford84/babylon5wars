@@ -89,6 +89,7 @@ export async function applyGrandEconomyOperation(db,id,expectedRevision,operatio
  return next.revision;
 }
 
+import {initialiseGrandVisibility,applyGrandVisibilityRuling,knownGrandSystems} from '../shared/grand-campaign-visibility.mjs';
 import {initialiseGrandDiplomacy,advanceGrandDiplomacy,grandDiplomacyCommand,resolveGrandFirstContact,settleGrandContact,scheduleGrandAmbassadorTravel,deliverGrandCargo} from '../shared/grand-campaign-diplomacy.mjs';
 import {initialiseGrandGeography,advanceGrandGeography,changeGrandGateAccess,orderGrandGateWorks,quoteGrandBeaconRoute,linkGrandBeacons,recordGrandGateTransit} from '../shared/grand-campaign-geography.mjs';
 import {initialiseGrandIndustry,placeGrandFactoryOrder,changeGrandFactoryStatus,advanceGrandIndustry} from '../shared/grand-campaign-industry.mjs';
@@ -153,7 +154,9 @@ export async function getGrandRouteQuote(db,id,actor,from,to){
  const {state}=await row(db,id,actor);
  const member=state.members.find(m=>m.id===actor);
  if(member.status!=='accepted'||!state.geography)throw new GrandStoreError('not-found');
- return quoteGrandBeaconRoute(state,member.empireId,from,to);
+ const known=knownGrandSystems(state,member.empireId);
+ if(!known.has(from)||!known.has(to))throw new GrandStoreError('not-found');
+ return quoteGrandBeaconRoute(state,member.empireId,from,to,known);
 }
 export async function initialiseGrandCampaignGeography(db,id,expectedRevision,definition){
  const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
@@ -208,5 +211,24 @@ export async function initialiseGrandCampaignDiplomacy(db,id,expectedRevision,de
  const state=validateGrandCampaign(JSON.parse(r.state_json));
  if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
  const next=initialiseGrandDiplomacy(state,definition);next.revision++;
+ return saveGrandIndustry(db,id,state,next,expectedRevision);
+}
+
+// Trusted administrative disclosures only. Never accept audience changes from a player.
+export async function recordGrandVisibilityRuling(db,id,expectedRevision,ruling){
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const state=validateGrandCampaign(JSON.parse(r.state_json));
+ if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ const next=applyGrandVisibilityRuling(state,ruling);
+ if(next===state)return state.revision;
+ return saveGrandIndustry(db,id,state,next,expectedRevision);
+}
+export async function initialiseGrandCampaignVisibility(db,id,expectedRevision){
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const state=validateGrandCampaign(JSON.parse(r.state_json));
+ if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ const next=initialiseGrandVisibility(state);next.revision++;
  return saveGrandIndustry(db,id,state,next,expectedRevision);
 }

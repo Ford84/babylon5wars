@@ -2,6 +2,7 @@ import {validateGrandEconomy,initialiseGrandEconomy,exampleGrandEconomy,grandEco
 import {validateGrandIndustry,initialiseGrandIndustry,exampleGrandIndustry,grandIndustryView} from './grand-campaign-industry.mjs';
 import {validateGrandGeography,initialiseGrandGeography,exampleGrandGeography,grandGeographyView,resetGrandGateAccess} from './grand-campaign-geography.mjs';
 import {validateGrandDiplomacy,initialiseGrandDiplomacy,exampleGrandDiplomacy,grandDiplomacyView} from './grand-campaign-diplomacy.mjs';
+import {validateGrandVisibility,initialiseGrandVisibility,grandVisibilityView,filterGrandMapViews} from './grand-campaign-visibility.mjs';
 // Strategic identity and territorial records. No tactical or economic resolution.
 const key = v => typeof v === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(v);
 const object = v => v !== null && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;
@@ -67,6 +68,7 @@ export function validateGrandCampaign(s) {
   if (s.industry !== undefined) validateGrandIndustry(s);
   if (s.geography !== undefined) validateGrandGeography(s);
   if (s.diplomacy !== undefined) validateGrandDiplomacy(s);
+  if (s.visibility !== undefined) validateGrandVisibility(s);
   return s;
 }
 
@@ -84,7 +86,7 @@ export function createGrandCampaign({ id, ownerId, playerId, definition = exampl
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next = initialiseGrandIndustry(next,exampleGrandIndustry());
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next = initialiseGrandGeography(next,exampleGrandGeography());
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next = initialiseGrandDiplomacy(next,exampleGrandDiplomacy());
-  return validateGrandCampaign(next);
+  return validateGrandCampaign(initialiseGrandVisibility(next));
 }
 
 // Internal adjudication boundary. No public ownership-transfer endpoint in 13B.
@@ -113,8 +115,10 @@ export function grandCampaignView(state, actorId) {
   if (member.status === 'pending') return { id: state.id, name: state.name, revision: state.revision, invitation: true };
   // 13B's example map is public to participants. Private orders and intelligence
   // require separate audience projections in later stages.
+  const map=filterGrandMapViews(state,member.empireId,grandGeographyView(state,member.empireId),grandDiplomacyView(state,member.empireId));
   return structuredClone({ id: state.id, name: state.name, revision: state.revision,
-    empireId: member.empireId, empires: state.empires, systems: state.systems, economy: grandEconomyView(state,member.empireId), industry: grandIndustryView(state,member.empireId), geography: grandGeographyView(state,member.empireId), diplomacy: grandDiplomacyView(state,member.empireId) });
+    empireId: member.empireId, empires: state.empires, ...map, economy: grandEconomyView(state,member.empireId),
+    industry: grandIndustryView(state,member.empireId), notices:grandVisibilityView(state,member.empireId)?.notices??[] });
 }
 
 export function acceptGrandInvitation(state, actorId) {

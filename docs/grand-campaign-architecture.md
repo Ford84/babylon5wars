@@ -59,3 +59,7 @@ Geography is an optional versioned snapshot section. New bundled campaigns initi
 ## 13F diplomacy boundary
 
 Diplomacy stores contact outcomes, ambassadors, meeting consent, offers, wars and public news in a versioned snapshot. Player commands use membership-derived identity and revision guards. Private offers and contacts are projected only to the participating empires. Travel uses scenario-defined times. Trusted adjudicators record encounter completion and physical cargo delivery. Trade income remains in the existing economic ledger and is not posted twice.
+
+## 13G audience boundary
+
+Versioned visibility policies govern system-map disclosure and administrative notices. Participant projections filter map references and route quotes using the authenticated empire. Trusted rulings change audiences through the existing revision-guarded store. Legacy snapshots retain the public-map default until explicitly initialised. Public news remains separate from restricted notices.

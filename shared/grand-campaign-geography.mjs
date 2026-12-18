@@ -182,9 +182,10 @@ function exitAvailable(state,gate){
 }
 // A route is a quote, not a movement order. Minimise hops, then entry fees,
 // then stable lane IDs. Locked gates still allow exit from hyperspace.
-export function quoteGrandBeaconRoute(state,empireId,from,to){
+export function quoteGrandBeaconRoute(state,empireId,from,to,allowedSystems=null){
  const g=validateGrandGeography(state);
  check(state.empires.some(e=>e.id===empireId)&&g.systems.some(s=>s.id===from)&&g.systems.some(s=>s.id===to),'Invalid route');
+ if(allowedSystems&&(!allowedSystems.has(from)||!allowedSystems.has(to)))return null;
  if(from===to)return {systems:[from],legs:[],feePerShip:0};
  const gates=new Map(g.gates.map(x=>[x.id,x])),queue=[{systems:[from],legs:[],feePerShip:0}],seen=new Set();
  while(queue.length){
@@ -196,7 +197,7 @@ export function quoteGrandBeaconRoute(state,empireId,from,to){
    const a=gates.get(lane.a),b=gates.get(lane.b),origin=a.systemId===current?a:b.systemId===current?b:null;
    if(!origin)continue;
    const dest=origin===a?b:a,fee=entryFee(state,origin,empireId);
-   if(fee===null||!exitAvailable(state,dest)||seen.has(dest.systemId))continue;
+   if(fee===null||!exitAvailable(state,dest)||seen.has(dest.systemId)||(allowedSystems&&!allowedSystems.has(dest.systemId)))continue;
    queue.push({systems:[...path.systems,dest.systemId],legs:[...path.legs,{laneId:lane.id,fromGateId:origin.id,toGateId:dest.id,fee}],feePerShip:path.feePerShip+fee});
   }
  }
