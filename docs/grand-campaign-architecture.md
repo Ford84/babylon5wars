@@ -92,3 +92,9 @@ A trusted scenario binding designates one linked battle as the clock source. Per
 The first persisted battle revision at turn one can be bound from its start. Later bindings begin with the next full turn. A handover requires the previous source to be finished and all advanced turns reconciled. Other battles do not contribute to this source. This policy requires explicit scenario selection and does not establish a universal simultaneous-battle clock.
 
 Authenticated game requests retry reconciliation after successful writes and on reads. A reconciliation failure leaves the game response intact and is retried on a later request or by the trusted reconciliation function. No public endpoint accepts turn certificates.
+
+## 13J.2 experience adjudication
+
+The link records the crew assignment at activation. Legacy links require a reviewed backfill. The trusted adjudicator reads the settled tactical snapshot, derives participation and the winner, and requires reviewed facts for exceptional modifiers and rolls. A change of ownership that invalidates the recorded assignment requires separate reconciliation.
+
+The write checks the settled link, tactical revision and finished battle revisions. Stable receipts prevent repeated awards. Player projections retain private crew balances. Expert-roll records track chart results without applying officer effects.

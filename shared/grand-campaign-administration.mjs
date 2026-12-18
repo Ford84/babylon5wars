@@ -16,6 +16,13 @@ export function validateGrandAdministration(s){
  for(const c of a.crews){
   check(key(c.id)&&!crews.has(c.id)&&empire(s,c.empireId)&&nat(c.experience)&&
    (c.experienceDenominator===undefined||nat(c.experienceDenominator)&&c.experienceDenominator>0)&&
+   (c.lifetimeEarned===undefined||nat(c.lifetimeEarned))&&
+   (c.profile===undefined||c.profile===null||['ship','fighter'].includes(c.profile))&&
+   (c.expertAwards===undefined||Array.isArray(c.expertAwards)&&c.expertAwards.every((x,i)=>
+    x.ordinal===i+1&&nat(x.roll)&&x.roll>0&&x.roll<=(c.profile==='ship'?10:8)&&key(x.authorityRef))&&
+    (c.expertAwards.length===0||['ship','fighter'].includes(c.profile))&&
+    c.expertAwards.length<=Math.min(c.profile==='ship'?10:4,Math.floor((c.lifetimeEarned??0)/1000))&&
+    (c.profile!=='ship'||new Set(c.expertAwards.map(x=>x.roll)).size===c.expertAwards.length))&&
    (c.unitId===null||unit(s,c.unitId)?.crewId===c.id),'Invalid crew record');
   crews.add(c.id);
  }
@@ -65,11 +72,14 @@ export function recordGrandAdministration(s,r){
   check(key(r.crewId)&&empire(s,r.empireId)&&!d.crews.some(c=>c.id===r.crewId)&&
    (r.unitId===null||unit(s,r.unitId)?.empireId===r.empireId&&unit(s,r.unitId)?.crewId===r.crewId),
    'Invalid crew registration');
-  d.crews.push({id:r.crewId,empireId:r.empireId,unitId:r.unitId,experience:0});
+  check(r.profile===undefined||['ship','fighter'].includes(r.profile),'Invalid crew profile');
+  d.crews.push({id:r.crewId,empireId:r.empireId,unitId:r.unitId,experience:0,
+   lifetimeEarned:0,profile:r.profile??null,expertAwards:[]});
  }else if(r.type==='experience'){
   const c=d.crews.find(x=>x.id===r.crewId);
   check(c&&nat(r.points)&&r.points>0&&Number.isSafeInteger(c.experience+r.points),'Invalid experience award');
   addExperience(c,r.points);
+  if(c.lifetimeEarned!==undefined){check(nat(c.lifetimeEarned+r.points),'Experience exceeds exact range');c.lifetimeEarned+=r.points;}
  }else if(r.type==='battle-experience'){
   const c=d.crews.find(x=>x.id===r.crewId);
   check(c&&typeof r.won==='boolean'&&typeof r.enemyOutclassed==='boolean'&&
@@ -80,6 +90,23 @@ export function recordGrandAdministration(s,r){
   const multiplier=(r.outclassed?2:1)*(r.defendedRefugees?2:1);
   const earned=r.enemyOutclassed?0:base*multiplier;
   addExperience(c,earned-100*r.crippledRoll);
+  if(c.lifetimeEarned!==undefined){check(nat(c.lifetimeEarned+earned),'Experience exceeds exact range');c.lifetimeEarned+=earned;}
+ }else if(r.type==='crew-profile'){
+  const c=d.crews.find(x=>x.id===r.crewId);
+  check(c&&!c.profile&&['ship','fighter'].includes(r.profile),'Invalid crew profile');
+  c.profile=r.profile;
+ }else if(r.type==='experience-history'){
+  const c=d.crews.find(x=>x.id===r.crewId);
+  check(c&&c.lifetimeEarned===undefined&&nat(r.lifetimeEarned)&&Array.isArray(r.expertAwards),
+   'Invalid reviewed experience history');
+  c.lifetimeEarned=r.lifetimeEarned;c.expertAwards=structuredClone(r.expertAwards);
+ }else if(r.type==='expert-roll'){
+  const c=d.crews.find(x=>x.id===r.crewId),awards=c?.expertAwards;
+  check(c&&['ship','fighter'].includes(c.profile)&&nat(c.lifetimeEarned)&&Array.isArray(awards)&&
+   awards.length<Math.min(c.profile==='ship'?10:4,Math.floor(c.lifetimeEarned/1000))&&
+   nat(r.roll)&&r.roll>0&&r.roll<=(c.profile==='ship'?10:8)&&
+   (c.profile!=='ship'||!awards.some(x=>x.roll===r.roll)),'Invalid expert roll or no entitlement');
+  awards.push({ordinal:awards.length+1,roll:r.roll,authorityRef:r.authorityRef});
  }else if(r.type==='crew-transfer'){
   const c=d.crews.find(x=>x.id===r.crewId),from=unit(n,c?.unitId),to=unit(n,r.unitId);
   check(c&&from&&to&&from.id!==to.id&&from.status==='available'&&to.status==='available'&&
@@ -105,3 +132,4 @@ export function grandAdministrationView(s,empireId){
  const a=validateGrandAdministration(s);
  return structuredClone({crews:a.crews.filter(c=>c.empireId===empireId).map(c=>({...c,grade:grandCrewGrade(c)})),cases:a.cases.filter(c=>c.empireId===empireId)});
 }
+

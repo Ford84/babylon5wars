@@ -107,7 +107,7 @@ Crew identity, exact experience balances, grade thresholds, trusted experience a
 
 The optional strategic clock accepts trusted, consecutive tactical-turn certifications. Every fourth certification resolves the existing strategic boundary atomically. Campaign pulses do not certify turns. The direct strategic scheduler is disabled for clock-managed campaigns. Clock activation and certifications require trusted integration.
 
-Focused Node/SQLite tests passed 63/63 locally. Operational lifecycle adapters and end-to-end experience adjudication remain pending. The full 13J milestone remains open. No merge or deployment occurred.
+Focused Node/SQLite tests passed 63/63 locally. Operational lifecycle adapters remain pending. The full 13J milestone remains open. No merge or deployment occurred.
 
 
 ### 13J.1 — automatic tactical-turn certification
@@ -117,3 +117,12 @@ Implemented for an explicitly designated linked battle. The adapter reads the pe
 Binding and handover are trusted scenario operations. A mid-turn binding excludes that partial turn. A finished battle's final turn is not counted unless the persisted counter advanced. Handover requires the previous source to be finished and fully reconciled. Other battles and campaign pulses do not advance this clock. Long backlogs reconcile in batches of 64 turns.
 
 Focused Node/SQLite tests passed 66/66 locally. No deployment or merge occurred. Remaining 13J work includes end-to-end experience adjudication and operational lifecycle integration.
+
+
+### 13J.2 — battle experience adjudication
+
+Implemented verified experience posting for settled linked campaigns. Activation captures the crew roster; older links require an explicitly reviewed roster backfill. Participation and winners come from the validated campaign result. Exceptional modifiers and recorded rolls require trusted assessments. Missing or contradictory assessments, changed ownership requiring crew reconciliation and stale battle revisions fail closed.
+
+Awards are posted once with stable receipts and private crew balances. Expert-roll entitlements and recorded chart results are tracked separately. The local policy counts positive earnings towards each 1,000-point entitlement, without re-earning thresholds after penalties or reassignment. No officer ability effects are applied.
+
+Focused Node/SQLite tests passed 71/71 locally. The trusted assessment and roster-review boundaries require an authorised adjudicator. Operational lifecycle work remains open. No merge or deployment occurred.

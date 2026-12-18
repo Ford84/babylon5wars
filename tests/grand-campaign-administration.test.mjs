@@ -85,3 +85,15 @@ test('experience thresholds, duplicate sources and exact crew reassignment',()=>
  assert.equal(c.experience,2501);assert.equal(c.experienceDenominator,2);
  assert.equal(grandCrewGrade(c),'standard');validateGrandCampaign(s);
 });
+
+test('expert entitlements use earned experience and reject duplicate ship rolls',()=>{
+ let s=registerGrandTacticalUnit(fresh(),{id:'unit',empireId:'alpha',systemId:'west',crewId:'crew'});
+ const apply=r=>{s=recordGrandAdministration(s,{crewId:'crew',...r});};
+ apply({id:'register',type:'crew',authorityRef:'setup',empireId:'alpha',unitId:'unit',profile:'ship'});
+ apply({id:'award',type:'experience',authorityRef:'result',points:2100});
+ apply({id:'roll-one',type:'expert-roll',authorityRef:'chart-one',roll:2});
+ assert.throws(()=>apply({id:'duplicate',type:'expert-roll',authorityRef:'chart-two',roll:2}));
+ apply({id:'roll-two',type:'expert-roll',authorityRef:'chart-two',roll:4});
+ assert.throws(()=>apply({id:'extra',type:'expert-roll',authorityRef:'chart-three',roll:5}));
+ assert.equal(s.administration.crews[0].expertAwards.length,2);
+});

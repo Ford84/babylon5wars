@@ -138,3 +138,9 @@ Appendix C specifies four tactical turns per strategic turn. The approved conven
 ## 13J.1 timing implementation
 
 Appendix C defines four tactical turns per strategic turn. The approved policy keeps campaign pulses independent. For scenarios with a designated linked battle, the persisted battle turn counter provides completion evidence. The designation, exclusion of partial turns and explicit handover are implementation conventions. No elapsed time is inferred from pulses or unrelated battles.
+
+## 13J.2 experience interpretation
+
+Kitchen Sink pp. 279–280, §14.10 and Tables 19–21, provides experience awards, penalties, grades and expert chart rolls. Participation and victory use stored results. Exceptional classifications and rolls require reviewed evidence. Ship chart duplicates are rejected for reroll.
+
+The implementation counts positive earnings towards each 1,000-point entitlement and preserves consumed entitlements after penalties or reassignment. Applying the same threshold to fighter crews is a scenario convention. Expert chart effects remain outside this accounting adapter.

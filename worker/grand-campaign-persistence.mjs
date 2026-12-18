@@ -385,6 +385,7 @@ export async function initialiseGrandCampaignAdministration(db,id,expected){
  return saveGrandIndustry(db,id,s,n,expected);
 }
 export async function recordGrandCampaignAdministration(db,id,expected,ruling){
+ if(ruling?.type==='battle-experience')throw new GrandStoreError('verified-battle-required');
  const s=await trustedGrandState(db,id),n=recordGrandAdministration(s,ruling);
  if(n===s)return s.revision;
  return saveGrandIndustry(db,id,s,n,expected);
@@ -458,4 +459,51 @@ export async function syncGrandBattleClockForGame(db,gameId,actor){
   JOIN grand_campaign_members m ON m.campaign_id=g.id
   WHERE m.user_id=? AND json_extract(g.state_json,'$.clock.sources[#-1].gameId')=?`).bind(actor,gameId).all();
  for(const r of rows.results)await syncGrandCampaignBattleClock(db,r.id);
+}
+
+
+import {grandBattleExperiencePlan,applyGrandBattleExperience} from '../shared/grand-campaign-battle-experience.mjs';
+import {backfillGrandTacticalCrewRoster} from '../shared/grand-campaign-tactical-records.mjs';
+import {sha} from './auth.mjs';
+
+// Trusted, evidence-based migration for older links without an activation roster.
+export async function backfillGrandCampaignCrewRoster(db,id,expected,linkId,roster,authorityRef){
+ const s=await trustedGrandState(db,id);
+ const n=backfillGrandTacticalCrewRoster(s,linkId,roster,authorityRef);
+ return saveGrandIndustry(db,id,s,n,expected);
+}
+// Internal adjudication only. The caller supplies reviewed exceptional facts and
+// recorded rolls. Participation and winners come from the validated stored result.
+export async function adjudicateGrandCampaignBattleExperience(db,id,actor,expected,linkId,assessments){
+ const {state:s}=await row(db,id,actor);
+ if(s.members.find(m=>m.id===actor)?.status!=='accepted')throw new GrandStoreError('not-found');
+ const l=s.tacticalRecords?.links.find(x=>x.id===linkId);
+ if(!l||l.status!=='settled')throw new GrandStoreError('not-found');
+ const c=await tacticalSnapshot(db,l.campaignId,actor);
+ const plan=grandBattleExperiencePlan(s,linkId,c,assessments);
+ const receipts=[];
+ for(const p of plan)receipts.push({
+  id:'xp-'+await sha(JSON.stringify([id,linkId,p.gameId,p.crewId])),
+  authorityRef:'battle-'+await sha(p.gameId)
+ });
+ for(const b of l.result.battles){
+  const evidence=await db.prepare(`SELECT g.revision FROM games g JOIN battle_states b ON b.game_id=g.id
+   WHERE g.id=? AND g.status='finished' AND g.revision=? AND b.revision=g.revision`).bind(b.gameId,b.revision).first();
+  if(!evidence)throw new GrandStoreError('stale-revision');
+ }
+ const n=applyGrandBattleExperience(s,linkId,plan,receipts);
+ if(n===s)return s.revision;
+ validateGrandCampaign(n);
+ if(s.revision!==expected)throw new GrandStoreError('stale-revision');
+ const guards=l.result.battles.map(()=>` AND EXISTS(SELECT 1 FROM games g JOIN battle_states b ON b.game_id=g.id
+  WHERE g.id=? AND g.status='finished' AND g.revision=? AND b.revision=g.revision)`).join('');
+ const args=l.result.battles.flatMap(b=>[b.gameId,b.revision]);
+ const r=await db.prepare(`UPDATE grand_campaigns SET revision=?,state_json=? WHERE id=? AND revision=?
+  AND EXISTS(SELECT 1 FROM grand_campaign_tactical_links t JOIN tactical_campaigns c ON c.id=t.tactical_campaign_id
+   WHERE t.grand_campaign_id=? AND t.link_id=? AND t.status='settled'
+    AND t.final_revision=? AND c.revision=t.final_revision
+    AND json_extract(c.state_json,'$.status')='completed')`+guards)
+  .bind(n.revision,JSON.stringify(n),id,expected,id,linkId,c.revision,...args).run();
+ if(r.meta.changes!==1)throw new GrandStoreError('stale-revision');
+ return n.revision;
 }

@@ -29,6 +29,17 @@ export function validateGrandTacticalRecords(s){
    check(units.has(m.unitId)&&key(m.tacticalUnitId)&&!local.has(m.tacticalUnitId)&&(!['proposed','active'].includes(l.status)||!mapped.has(m.unitId)),'Duplicate tactical unit mapping');
    local.add(m.tacticalUnitId);if(['proposed','active'].includes(l.status))mapped.add(m.unitId);
   }
+  if(l.crewRoster!==undefined){
+   check(Array.isArray(l.crewRoster)&&key(l.crewRosterRef),'Invalid crew roster');
+   const crewIds=new Set(),unitIds=new Set();
+   for(const r of l.crewRoster){
+    const m=l.unitMap.find(x=>x.unitId===r.unitId),owner=member(s,r.ownerId);
+    check(m&&m.tacticalUnitId===r.tacticalUnitId&&owner?.empireId===r.empireId&&
+     s.administration?.crews.some(c=>c.id===r.crewId&&c.empireId===r.empireId)&&
+     !crewIds.has(r.crewId)&&!unitIds.has(r.unitId),'Invalid crew roster entry');
+    crewIds.add(r.crewId);unitIds.add(r.unitId);
+   }
+  }
  }
  for(const r of t.receipts){check(key(r.id)&&!receipts.has(r.id)&&empire(s,r.empireId)&&typeof r.fingerprint==='string','Invalid tactical receipt');receipts.add(r.id);}
  return t;
@@ -105,7 +116,17 @@ export function answerGrandTacticalLink(s,empireId,cmd,c){
   check(new Set(target.unitMap.map(m=>m.tacticalUnitId)).size===target.unitMap.length&&
    c.units.every(u=>target.unitMap.some(m=>m.tacticalUnitId===u.id)),'All tactical units must be mapped');
   target.status='active';
-  for(const m of target.unitMap)n.tacticalRecords.units.find(u=>u.id===m.unitId).status='linked';
+  target.crewRoster=[];target.crewRosterRef='activation';
+  for(const m of target.unitMap){
+   const u=n.tacticalRecords.units.find(u=>u.id===m.unitId);
+   if(u.crewId!==null){
+    const crew=n.administration?.crews.find(x=>x.id===u.crewId&&x.unitId===u.id&&x.empireId===u.empireId);
+    check(crew,'Register crew before linking the unit');
+    target.crewRoster.push({unitId:u.id,tacticalUnitId:m.tacticalUnitId,crewId:crew.id,empireId:u.empireId,
+     ownerId:c.units.find(x=>x.id===m.tacticalUnitId).ownerId});
+   }
+   u.status='linked';
+  }
  }else{check(cmd.unitMap.length===0,'Decline cannot map units');target.status='declined';target.unitMap=[];}
  record(n.tacticalRecords,cmd.id,empireId,fp);bump(n,s);validateGrandTacticalRecords(n);return n;
 }
@@ -152,4 +173,15 @@ export function grandTacticalRecordView(s,empireId){
   unitMap:l.unitMap.filter(m=>own.has(m.unitId)),...(l.status==='settled'?{result:{reason:l.result.reason,winner:l.result.winner,
    outcomes:l.result.outcomes.filter(o=>own.has(o.unitId))}}:{})
  }))});
+}
+
+
+// Explicit reviewed backfill for links created before roster capture existed.
+export function backfillGrandTacticalCrewRoster(s,linkId,roster,authorityRef){
+ const t=validateGrandTacticalRecords(s),l=t.links.find(x=>x.id===linkId);
+ check(l&&['active','settled'].includes(l.status)&&l.crewRoster===undefined&&
+  Array.isArray(roster)&&key(authorityRef),'Crew roster cannot be backfilled');
+ const n=structuredClone(s),target=n.tacticalRecords.links.find(x=>x.id===linkId);
+ target.crewRoster=structuredClone(roster);target.crewRosterRef=authorityRef;
+ bump(n,s);validateGrandTacticalRecords(n);return n;
 }
