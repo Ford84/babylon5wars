@@ -112,3 +112,10 @@ The review does not alter unit condition, create assets or execute work. Legacy 
 A private conversion dossier links an administrative case to a settled unit outcome and opaque source and target references. A trusted reviewer records the eligibility decision. The write checks the settled campaign and battle revisions. A source outcome can have only one conversion dossier per unit and link.
 
 The references are external attestations. This adapter does not validate asset configuration or modify the asset. Legacy generic cases require separate reconciliation.
+
+
+## 13J.5 salvage attribution records
+
+A trusted reviewer records eligibility and an external recovery reference against a settled unit outcome. The revision-guarded write checks the source campaign and battle revisions. Approved attributions are unique by unit identity and recovery reference. Player projections expose only the owner's records.
+
+Attribution does not create assets, credit resources or change unit condition. Those effects remain outside this administrative adapter.

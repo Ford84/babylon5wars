@@ -140,3 +140,10 @@ Focused Node/SQLite tests passed 74/74 locally. Operational restoration remains 
 Private conversion dossiers record the settled source identity and distinct externally reviewed source and target references. Trusted decisions require eligibility evidence. Duplicate dossiers, stale source revisions and mismatched battle evidence are rejected.
 
 Approval records a decision only. Asset configuration and identity remain unchanged. Existing generic cases require separate reconciliation. Focused Node/SQLite tests passed 77/77 locally. Operational conversion remains unimplemented. No merge or deployment occurred.
+
+
+### 13J.5 — salvage attribution checkpoint
+
+Private salvage dossiers link a settled unit outcome to an externally reviewed decision. Approved records require a unique recovery reference. A unit cannot receive a second approved attribution, even through a different linked campaign. Replays, stale source revisions and conflicting decisions are checked.
+
+The adapter records attribution only. It creates no assets or credits and changes no unit condition. Legacy generic cases require separate reconciliation. Focused Node/SQLite tests passed 80/80 locally. Operational salvage remains unimplemented. No merge or deployment occurred.

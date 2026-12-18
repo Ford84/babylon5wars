@@ -386,11 +386,11 @@ export async function initialiseGrandCampaignAdministration(db,id,expected){
 }
 export async function recordGrandCampaignAdministration(db,id,expected,ruling){
  if(ruling?.type==='battle-experience')throw new GrandStoreError('verified-battle-required');
- if(ruling?.type==='case-open'&&['restoration','conversion'].includes(ruling.kind))throw new GrandStoreError('restoration-review-required');
+ if(ruling?.type==='case-open'&&['restoration','conversion','salvage'].includes(ruling.kind))throw new GrandStoreError('asset-review-required');
 
  const s=await trustedGrandState(db,id);
- if(ruling?.type==='case-close'&&(s.restorationRecords?.cases.some(c=>c.id===ruling.caseId)||s.conversionRecords?.cases.some(c=>c.id===ruling.caseId)))
-  throw new GrandStoreError('restoration-review-required');
+ if(ruling?.type==='case-close'&&(s.restorationRecords?.cases.some(c=>c.id===ruling.caseId)||s.conversionRecords?.cases.some(c=>c.id===ruling.caseId)||s.salvageRecords?.cases.some(c=>c.id===ruling.caseId)))
+  throw new GrandStoreError('asset-review-required');
  const n=recordGrandAdministration(s,ruling);
  if(n===s)return s.revision;
  return saveGrandIndustry(db,id,s,n,expected);
@@ -566,4 +566,33 @@ export async function reviewGrandCampaignConversionRecord(db,id,expected,command
  if(r.meta.changes!==1)throw new GrandStoreError('stale-revision');
  return n.revision;
 }
+
+
+
+import {initialiseGrandSalvageRecords,recordGrandSalvageReview} from '../shared/grand-campaign-salvage-records.mjs';
+// Explicit legacy initialisation and trusted review. Neither changes unit condition.
+export async function initialiseGrandCampaignSalvageRecords(db,id,expected){
+ const s=await trustedGrandState(db,id),n=initialiseGrandSalvageRecords(s);n.revision++;
+ return saveGrandIndustry(db,id,s,n,expected);
+}
+export async function reviewGrandCampaignSalvageRecord(db,id,expected,command){
+ const s=await trustedGrandState(db,id),n=recordGrandSalvageReview(s,command);
+ const caseRecord=n.salvageRecords.cases.find(x=>x.id===command.caseId);
+ const l=n.tacticalRecords.links.find(x=>x.id===caseRecord.linkId);
+ // Recheck the settled source and its battle revisions in the write itself.
+ const guards=l.result.battles.map(()=>` AND EXISTS(SELECT 1 FROM games g JOIN battle_states b ON b.game_id=g.id
+  WHERE g.id=? AND g.status='finished' AND g.revision=? AND b.revision=g.revision)`).join('');
+ const args=l.result.battles.flatMap(b=>[b.gameId,b.revision]);
+ if(n===s)return s.revision;
+ if(s.revision!==expected)throw new GrandStoreError('stale-revision');
+ const r=await db.prepare(`UPDATE grand_campaigns SET revision=?,state_json=? WHERE id=? AND revision=?
+  AND EXISTS(SELECT 1 FROM grand_campaign_tactical_links t JOIN tactical_campaigns c ON c.id=t.tactical_campaign_id
+   WHERE t.grand_campaign_id=? AND t.link_id=? AND t.status='settled'
+    AND t.final_revision=? AND c.revision=t.final_revision
+    AND json_extract(c.state_json,'$.status')='completed')`+guards)
+  .bind(n.revision,JSON.stringify(n),id,expected,id,l.id,caseRecord.sourceRevision,...args).run();
+ if(r.meta.changes!==1)throw new GrandStoreError('stale-revision');
+ return n.revision;
+}
+
 

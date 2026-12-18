@@ -3,8 +3,8 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
- entry('grand-clock-hook',/^worker\/game-routes\.mjs$/,'grand-campaign-battle-clock grand-campaign-battle-experience grand-campaign-restoration-records grand-campaign-conversion-records'),
- entry('grand-campaign',/^(?:shared|worker)\/grand-campaign-[^/]+\.mjs$|^tests\/grand-campaign-[^/]+\.test\.mjs$|^migrations\/\d+_(?:grand_campaigns|grand_campaign_tactical_links)\.sql$/,'grand-campaign-state grand-campaign-economy grand-campaign-industry grand-campaign-geography grand-campaign-diplomacy grand-campaign-visibility grand-campaign-research grand-campaign-colonies grand-campaign-tactical-records grand-campaign-administration grand-campaign-battle-clock grand-campaign-battle-experience grand-campaign-restoration-records grand-campaign-conversion-records'),
+ entry('grand-clock-hook',/^worker\/game-routes\.mjs$/,'grand-campaign-battle-clock grand-campaign-battle-experience grand-campaign-restoration-records grand-campaign-conversion-records grand-campaign-salvage-records'),
+ entry('grand-campaign',/^(?:shared|worker)\/grand-campaign-[^/]+\.mjs$|^tests\/grand-campaign-[^/]+\.test\.mjs$|^migrations\/\d+_(?:grand_campaigns|grand_campaign_tactical_links)\.sql$/,'grand-campaign-state grand-campaign-economy grand-campaign-industry grand-campaign-geography grand-campaign-diplomacy grand-campaign-visibility grand-campaign-research grand-campaign-colonies grand-campaign-tactical-records grand-campaign-administration grand-campaign-battle-clock grand-campaign-battle-experience grand-campaign-restoration-records grand-campaign-conversion-records grand-campaign-salvage-records'),
  entry('tactical-campaign-integration',/^(?:shared\/campaign-[^/]+\.mjs|worker\/(?:campaign-[^/]+|game-view-routes)\.mjs|src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css)|migrations\/\d+_(?:tactical_campaigns|campaign_battle_links|campaign_snapshot_pages)\.sql|tests\/campaign-(?:stage11|specialist)[^/]*\.test\.mjs)$/,'campaign-stage11 campaign-stage11-worker campaign-stage11-playthrough campaign-stage11-storage campaign-specialist-fighters campaign-specialist-engine'),
  entry('tactical-campaign-interface',/^(?:src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css|main\.jsx|OptionalModuleBoundary\.jsx)|shared\/(?:module-features|campaign-[^/]+)\.mjs|worker\/campaign-[^/]+\.mjs|scripts\/campaign-browser-smoke\.mjs|tests\/campaign-stage10\.test\.mjs)$/,'campaign-stage10'),
  entry('tactical-campaign-progression',/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage9[^/]*\.test\.mjs)$/,'campaign-stage9'),
@@ -133,6 +133,7 @@ export function domainTestPlan(paths){
  if(unmappedUI.size)domains.add('unmapped-ui');
  return {domains:[...domains].sort(),tests:[...tests].sort(),unmapped:[...unmapped].sort(),unmappedUI:[...unmappedUI].sort()};
 }
+
 
 
 

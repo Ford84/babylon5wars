@@ -154,3 +154,8 @@ Section 14.11 concerns restoration eligibility and processing. The administrativ
 ## 13J.4 conversion boundary
 
 Section 14.12 concerns conversion. The administrative checkpoint records reviewed source and target references and an eligibility decision. It does not infer eligibility or execute configuration changes.
+
+
+## 13J.5 salvage boundary
+
+Section 14.13 concerns salvage. The administrative record preserves externally reviewed eligibility and attribution against the settled source. It does not calculate yields or perform recovery. Unique attribution is an implementation safeguard against duplicate records.

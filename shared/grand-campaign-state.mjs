@@ -1,3 +1,4 @@
+import {initialiseGrandSalvageRecords,validateGrandSalvageRecords,grandSalvageRecordView} from './grand-campaign-salvage-records.mjs';
 import {initialiseGrandConversionRecords,validateGrandConversionRecords,grandConversionRecordView} from './grand-campaign-conversion-records.mjs';
 import {initialiseGrandRestorationRecords,validateGrandRestorationRecords,grandRestorationRecordView} from './grand-campaign-restoration-records.mjs';
 import {validateGrandBattleClock} from './grand-campaign-battle-clock.mjs';
@@ -83,6 +84,7 @@ export function validateGrandCampaign(s) {
   if (s.administration !== undefined) validateGrandAdministration(s);
   if (s.restorationRecords !== undefined) validateGrandRestorationRecords(s);
   if (s.conversionRecords !== undefined) validateGrandConversionRecords(s);
+  if (s.salvageRecords !== undefined) validateGrandSalvageRecords(s);
   if (s.clock !== undefined) validateGrandBattleClock(s);
   return s;
 }
@@ -103,7 +105,7 @@ export function createGrandCampaign({ id, ownerId, playerId, definition = exampl
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next = initialiseGrandDiplomacy(next,exampleGrandDiplomacy());
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next=initialiseGrandResearch(next,exampleGrandResearch());
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next=initialiseGrandColonies(next,exampleGrandColonies());
-  return validateGrandCampaign(initialiseGrandConversionRecords(initialiseGrandRestorationRecords(initialiseGrandAdministration(initialiseGrandTacticalRecords(initialiseGrandVisibility(next))))));
+  return validateGrandCampaign(initialiseGrandSalvageRecords(initialiseGrandConversionRecords(initialiseGrandRestorationRecords(initialiseGrandAdministration(initialiseGrandTacticalRecords(initialiseGrandVisibility(next)))))));
 }
 
 // Internal adjudication boundary. No public ownership-transfer endpoint in 13B.
@@ -134,7 +136,7 @@ export function grandCampaignView(state, actorId) {
   // require separate audience projections in later stages.
   const map=filterGrandMapViews(state,member.empireId,grandGeographyView(state,member.empireId),grandDiplomacyView(state,member.empireId));
   return structuredClone({ id: state.id, name: state.name, revision: state.revision,
-    empireId: member.empireId, empires: state.empires, ...map, tactical:grandTacticalRecordView(state,member.empireId), administration:grandAdministrationView(state,member.empireId), restoration:grandRestorationRecordView(state,member.empireId), conversion:grandConversionRecordView(state,member.empireId), clock:grandClockView(state), economy: grandEconomyView(state,member.empireId),
+    empireId: member.empireId, empires: state.empires, ...map, tactical:grandTacticalRecordView(state,member.empireId), administration:grandAdministrationView(state,member.empireId), restoration:grandRestorationRecordView(state,member.empireId), conversion:grandConversionRecordView(state,member.empireId), salvage:grandSalvageRecordView(state,member.empireId), clock:grandClockView(state), economy: grandEconomyView(state,member.empireId),
     industry: grandIndustryView(state,member.empireId), research:grandResearchView(state,member.empireId), colonies:grandColonyView(state,member.empireId), notices:grandVisibilityView(state,member.empireId)?.notices??[] });
 }
 
@@ -148,5 +150,6 @@ export function acceptGrandInvitation(state, actorId) {
   next.revision++;
   return validateGrandCampaign(next);
 }
+
 
 
