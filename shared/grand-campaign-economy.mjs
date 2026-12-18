@@ -181,3 +181,23 @@ export function mineralDepositQuantity(grade,population,roll){
  check(Number.isInteger(roll)&&roll>=1&&roll<=(grade==='rich'?6:3),'Invalid deposit roll');
  return safe((grade==='poor'?50:100)*(population+roll));
 }
+
+// Atomic, whole-credit transfer for authorised gate transit. No income is
+// created by the transfer. The expense receipt and matching credit identify it.
+export function transferGrandCredits(state,{id,from,to,amount,source}){
+ validateGrandEconomy(state);
+ check(key(id)&&from!==to&&nat(amount)&&amount>0&&Number.isSafeInteger(amount*100),'Invalid credit transfer');
+ const recipient=state.economy.accounts.find(a=>a.empireId===to);
+ check(recipient,'Unknown recipient');
+ const prior=state.economy.expenses.find(x=>x.id===id);
+ const creditId='transfer:'+id;
+ if(prior){
+  check(prior.empireId===from&&prior.resource==='credits'&&prior.exact100===amount*100&&prior.source===source&&
+   state.economy.ledger.some(l=>l.id===creditId&&l.empireId===to&&l.amount===amount),'Transfer ID reused');
+  return state;
+ }
+ const next=chargeGrandResource(state,{id,empireId:from,resource:'credits',exact100:amount*100,source});
+ const account=next.economy.accounts.find(a=>a.empireId===to);
+ post(next.economy,account,'credits',amount*100,'income',creditId,next.economy.turn,source);
+ validateGrandEconomy(next);return next;
+}

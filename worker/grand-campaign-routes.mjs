@@ -1,7 +1,7 @@
 import {json,fail,readBody} from './http.mjs';
 import {sha} from './auth.mjs';
 import {createGrandCampaign,grandCampaignEnabled,grandCampaignId} from '../shared/grand-campaign-state.mjs';
-import {GrandStoreError,insertGrandCampaign,loadGrandCampaign,listGrandCampaigns,acceptGrandCampaign,submitGrandIndustryCommand} from './grand-campaign-persistence.mjs';
+import {GrandStoreError,insertGrandCampaign,loadGrandCampaign,listGrandCampaigns,acceptGrandCampaign,submitGrandIndustryCommand,submitGrandGeographyCommand,getGrandRouteQuote} from './grand-campaign-persistence.mjs';
 
 const exact = (o,keys) => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(k => keys.includes(k));
 export async function grandCampaignRoute({req,env,db,path,user}) {
@@ -18,9 +18,25 @@ export async function grandCampaignRoute({req,env,db,path,user}) {
       const state = createGrandCampaign({id,ownerId:user.id,playerId:b.playerId});
       return json(await insertGrandCampaign(db,state,fingerprint),201);
     }
-    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept|\/production)?$/);
+    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept|\/production|\/geography|\/route-quote)?$/);
     if (!match || !grandCampaignId(match[1])) return fail('Not found',404);
     if (!match[2] && req.method === 'GET') return json(await loadGrandCampaign(db,match[1],user.id));
+    if (match[2] === '/route-quote' && req.method === 'POST') {
+      const b=await readBody(req);
+      if(!exact(b,['from','to'])||!grandCampaignId(b.from)||!grandCampaignId(b.to))return fail('Invalid route request');
+      return json(await getGrandRouteQuote(db,match[1],user.id,b.from,b.to));
+    }
+    if (match[2] === '/geography' && req.method === 'POST') {
+      const b=await readBody(req);
+      if(!exact(b,['expectedRevision','type','change'])||!Number.isSafeInteger(b.expectedRevision)||b.expectedRevision<0)return fail('Invalid geography request');
+      if(b.type==='access'){
+        if(!exact(b.change,['id','gateId','access'])||!exact(b.change.access,['mode','beaconOnline','permits'])||
+          !Array.isArray(b.change.access.permits)||!b.change.access.permits.every(p=>exact(p,['empireId','fee'])))return fail('Invalid access request');
+      }else if(b.type==='works'){
+        if(!exact(b.change,['id','action','gateId','systemId','bodyId']))return fail('Invalid works request');
+      }else return fail('Invalid geography request');
+      return json(await submitGrandGeographyCommand(db,match[1],user.id,b.expectedRevision,b));
+    }
     if (match[2] === '/production' && req.method === 'POST') {
       const b = await readBody(req);
       if (!exact(b,['expectedRevision','type','order','change']) || !Number.isSafeInteger(b.expectedRevision) || b.expectedRevision < 0 ||

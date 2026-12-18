@@ -644,3 +644,6 @@ Kitchen Sink §6.9 p60 defines field-holder recovery and escape carrier capacity
 
 
 - Grand campaign 13D factory subset: Kitchen Sink §§14.3.1.1–14.3.1.3, 14.3.4 (pp. 272–273). Published profiles and lifecycle timing are recorded in grand-campaign-source-audit.md. Serial queues and up-front reservation are implementation conventions. Other facility adapters remain pending.
+
+
+- Grand campaign 13E: Kitchen Sink §§14.1–14.1.2, 14.2.2–14.2.3 (pp. 270–272) and §§14.6.1, 14.6.3 (pp. 277–278). Seeded geography, gate access, construction, route quotes and fee accounting are documented in grand-campaign-source-audit.md. Movement adjudication remains separate.

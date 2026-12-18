@@ -51,3 +51,7 @@ The grand campaign state module validates stable empire, system, body and member
 Economic state is optional for legacy snapshots. New bundled scenarios initialise it explicitly. The internal operation boundary applies consecutive strategic upkeep, ratified agreements and charges through revision-guarded persistence. Replays do not post twice. The API exposes only the member's empire account, owned body details and ledger. No public endpoint can advance time or issue arbitrary credits.
 
 Economic ownership follows the system owner at upkeep. Mixed populations and contested colony administration remain for 13I. Upkeep does not yet advance the tactical clock or run automatically. Use a future authorised scheduler to coordinate these boundaries. Long ledger history will require pagination or archival before large-scale release.
+
+## 13E geography boundary
+
+Geography is an optional versioned snapshot section. New bundled campaigns initialise a fixed example map. The generator returns scenario definitions and rolled link requests for review. Existing snapshots require an explicit trusted initialisation. Gate policies, works and route quotes use the authenticated membership projection. Link rulings and transit receipts are internal interfaces for future scenario and movement adjudicators. Gate upkeep is included in the atomic strategic turn operation. The public quote does not execute movement.

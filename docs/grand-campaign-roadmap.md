@@ -14,7 +14,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13B | Persistent empires and territories | Complete |
 | 13C | Planetary economy and resource ledger | Complete |
 | 13D | Industry and production queues | Factory subset complete |
-| 13E | Strategic geography and routes | Pending |
+| 13E | Strategic geography and routes | Complete |
 | 13F | Diplomacy and trade | Pending |
 | 13G | Intelligence and private information | Pending |
 | 13H | Research and availability | Pending |
@@ -56,3 +56,11 @@ Next is 13D, industry and production queues. The strategic scheduler and diploma
 Source-defined factory construction, serial queues, resource reservation, facility closure and reactivation, maintenance and turn resolution are implemented. Commands are authenticated, revision guarded and replay safe. Participant views expose only their own industry records. The scheduler commits upkeep and production together.
 
 Focused Node/SQLite tests passed 20/20 locally. This checkpoint covers factory construction only. Shipyard, dry dock and training facility production, captured facility retooling, other products and full scenario setup remain unavailable pending their authoritative adapters. No production deployment or merge was made. The complete 13D milestone remains open until those capabilities are reconciled and tested.
+
+## 13E checkpoint
+
+Strategic axial coordinates, seeded galaxy generation, unknown hex markers, beacon topology, access policies, route quotes, gate works and maintenance are implemented. The turn boundary resolves economy, industry and gate upkeep in one revision-guarded write. Gate fees transfer credits atomically through the ledger. Private access lists remain owner-only.
+
+The bundled map is fictional. Generated maps require a scenario ruling for home systems and valid initial links. Impossible link rolls are rejected for scenario review. Actual fleet movement, off-beacon navigation, exploration results and encounter resolution remain for later integration. Route quotes do not move fleets. No deployment or merge was made.
+
+Focused Node/SQLite tests passed 29/29 locally. Next is 13F, diplomacy and trade. The earlier 13D factory-only exclusions remain open.

@@ -1,5 +1,6 @@
 import {validateGrandEconomy,initialiseGrandEconomy,exampleGrandEconomy,grandEconomyView} from './grand-campaign-economy.mjs';
 import {validateGrandIndustry,initialiseGrandIndustry,exampleGrandIndustry,grandIndustryView} from './grand-campaign-industry.mjs';
+import {validateGrandGeography,initialiseGrandGeography,exampleGrandGeography,grandGeographyView,resetGrandGateAccess} from './grand-campaign-geography.mjs';
 // Strategic identity and territorial records. No tactical or economic resolution.
 const key = v => typeof v === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(v);
 const object = v => v !== null && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;
@@ -63,6 +64,7 @@ export function validateGrandCampaign(s) {
   }
   if (s.economy !== undefined) validateGrandEconomy(s);
   if (s.industry !== undefined) validateGrandIndustry(s);
+  if (s.geography !== undefined) validateGrandGeography(s);
   return s;
 }
 
@@ -78,6 +80,7 @@ export function createGrandCampaign({ id, ownerId, playerId, definition = exampl
   const economic = economyDefinition ?? (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) ? exampleGrandEconomy() : null);
   let next = economic ? initialiseGrandEconomy(state,economic) : state;
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next = initialiseGrandIndustry(next,exampleGrandIndustry());
+  if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next = initialiseGrandGeography(next,exampleGrandGeography());
   return validateGrandCampaign(next);
 }
 
@@ -95,6 +98,7 @@ export function applyTerritoryDecision(state, decision) {
   requireValue(system && (decision.toEmpireId === null || next.empires.some(e => e.id === decision.toEmpireId)) && system.ownerEmpireId !== decision.toEmpireId, 'Invalid territory transfer');
   next.transfers.push({ id: decision.id, systemId: system.id, fromEmpireId: system.ownerEmpireId, toEmpireId: decision.toEmpireId, reason: decision.reason });
   system.ownerEmpireId = decision.toEmpireId;
+  resetGrandGateAccess(next,system.id);
   next.revision++;
   return validateGrandCampaign(next);
 }
@@ -107,7 +111,7 @@ export function grandCampaignView(state, actorId) {
   // 13B's example map is public to participants. Private orders and intelligence
   // require separate audience projections in later stages.
   return structuredClone({ id: state.id, name: state.name, revision: state.revision,
-    empireId: member.empireId, empires: state.empires, systems: state.systems, economy: grandEconomyView(state,member.empireId), industry: grandIndustryView(state,member.empireId) });
+    empireId: member.empireId, empires: state.empires, systems: state.systems, economy: grandEconomyView(state,member.empireId), industry: grandIndustryView(state,member.empireId), geography: grandGeographyView(state,member.empireId) });
 }
 
 export function acceptGrandInvitation(state, actorId) {

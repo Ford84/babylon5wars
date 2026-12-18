@@ -89,6 +89,7 @@ export async function applyGrandEconomyOperation(db,id,expectedRevision,operatio
  return next.revision;
 }
 
+import {initialiseGrandGeography,advanceGrandGeography,changeGrandGateAccess,orderGrandGateWorks,quoteGrandBeaconRoute,linkGrandBeacons,recordGrandGateTransit} from '../shared/grand-campaign-geography.mjs';
 import {initialiseGrandIndustry,placeGrandFactoryOrder,changeGrandFactoryStatus,advanceGrandIndustry} from '../shared/grand-campaign-industry.mjs';
 
 // Trusted scheduler boundary. Economic income and industry are committed together.
@@ -99,6 +100,7 @@ export async function advanceGrandCampaignTurn(db,id,expectedRevision,turn) {
  if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
  let next=resolveGrandUpkeep(state,turn);
  next=advanceGrandIndustry(next,turn);
+ if(next.geography)next=advanceGrandGeography(next,turn);
  if(next===state)return state.revision;
  next.revision=state.revision+1;
  return saveGrandIndustry(db,id,state,next,expectedRevision);
@@ -130,5 +132,47 @@ export async function initialiseGrandCampaignIndustry(db,id,expectedRevision,def
  const state=validateGrandCampaign(JSON.parse(r.state_json));
  if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
  const next=initialiseGrandIndustry(state,definition);next.revision++;
+ return saveGrandIndustry(db,id,state,next,expectedRevision);
+}
+
+// Gate commands use the authenticated member's empire, never a supplied owner.
+export async function submitGrandGeographyCommand(db,id,actor,expectedRevision,command){
+ const {state}=await row(db,id,actor);
+ const member=state.members.find(m=>m.id===actor);
+ if(member.status!=='accepted'||!state.geography)throw new GrandStoreError('not-found');
+ const next=command.type==='access'?changeGrandGateAccess(state,member.empireId,command.change):
+  command.type==='works'?orderGrandGateWorks(state,member.empireId,command.change):null;
+ if(!next)throw new GrandStoreError('invalid-operation');
+ if(next!==state)await saveGrandIndustry(db,id,state,next,expectedRevision);
+ return grandCampaignView(next,actor);
+}
+// Quotes contain only the caller's applicable fees and public lane topology.
+export async function getGrandRouteQuote(db,id,actor,from,to){
+ const {state}=await row(db,id,actor);
+ const member=state.members.find(m=>m.id===actor);
+ if(member.status!=='accepted'||!state.geography)throw new GrandStoreError('not-found');
+ return quoteGrandBeaconRoute(state,member.empireId,from,to);
+}
+export async function initialiseGrandCampaignGeography(db,id,expectedRevision,definition){
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const state=validateGrandCampaign(JSON.parse(r.state_json));
+ if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ const next=initialiseGrandGeography(state,definition);next.revision++;
+ return saveGrandIndustry(db,id,state,next,expectedRevision);
+}
+
+// Internal only. The future movement adjudicator validates locations, timing
+// and fleet membership before recording transit. Link rulings require scenario authority.
+export async function recordGrandGeographyRuling(db,id,expectedRevision,ruling){
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const state=validateGrandCampaign(JSON.parse(r.state_json));
+ if(state.id!==id||state.revision!==r.revision||!state.geography)throw new GrandStoreError('corrupt-state');
+ let next;
+ if(ruling?.type==='link')next=linkGrandBeacons(state,ruling.link);
+ else if(ruling?.type==='transit')next=recordGrandGateTransit(state,ruling.empireId,ruling.transit);
+ else throw new GrandStoreError('invalid-operation');
+ if(next===state)return state.revision;
  return saveGrandIndustry(db,id,state,next,expectedRevision);
 }

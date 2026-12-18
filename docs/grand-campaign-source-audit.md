@@ -77,3 +77,13 @@ Kitchen Sink, chapter 14, pp. 272–273, §§14.3.1.1–14.3.1.3 and 14.3.4. Fac
 Implementation conventions: one job per facility at a time, costs reserved on acceptance, maintenance paid each active or transitional turn, and work paused when maintenance or territorial ownership is unavailable. Facilities and jobs retain their original owner. These queue and reservation conventions are implementation decisions. Focused tests cover eligibility, atomic costs, replay, serial processing, closure, reopening, shortages, ownership, privacy and SQLite persistence.
 
 Shipyards, dry docks, training facilities, retooling and other products remain disabled pending dedicated adapters and source reconciliation.
+
+## 13E geography implementation
+
+Kitchen Sink pp. 270–272, §§14.1–14.1.2 and 14.2.2–14.2.3: hex rolls, body counts and categories, gate placement, beacon capacity, access and gate works. Sections 14.6.1 and 14.6.3, pp. 277–278, establish hex distance, coherent speed, local body order and half-speed rounding. The generator stores results and leaves unknown hexes without contents.
+
+The implementation uses axial hexes, deterministic seed rolls and stable ID tie breaks. Initial lane generation rejects unsatisfiable rolled degrees. Links between a system pair are unique. Route quotes minimise hops, then fees, then stable leg IDs. Gate entry locks permit exits; offline beacons prohibit both. The suggested fee range is capped at 10 in this implementation. Gate construction and upgrades reserve resources on acceptance. Upgrading gates remain unavailable until complete. Maintenance shortages leave gates unavailable for that turn. A change of territorial control locks entry pending a new policy.
+
+Scenario adjudication creates links. A separate authorised movement resolver must validate fleet position, timing and ship count before recording transit. No movement, sensor checks or exploration adjudication is inferred from a route quote. Unknown hexes and the example map are public markers in the current scenario projection. Private intelligence belongs to 13G.
+
+Focused tests cover generation, geometry, links, restrictions, fee conservation, construction, upgrades, shortage, ownership changes, replay and SQLite persistence.
