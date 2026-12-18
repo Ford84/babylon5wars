@@ -21,7 +21,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13I | Colonies and administration | Administration implemented |
 | 13J | Tactical campaign and battle-record integration | Administrative validation complete; operational adapters pending |
 | 13K | Grand campaign interface and turn management | Interface and advisory readiness implemented |
-| 13L | Multiplayer persistence and acceptance | Pending |
+| 13L | Multiplayer persistence and acceptance | Local SQLite, D1 and two-browser acceptance complete |
 | 13M | Integrated validation and release preparation | Pending |
 
 ## Standing instructions
@@ -165,3 +165,24 @@ The opt-in campaign dashboard provides campaign creation and invitation acceptan
 Players can mark themselves ready or reopen readiness for the current strategic turn. Signals use command receipts and revision checks. Readiness is advisory and does not freeze orders or advance the clock. Strategic advancement continues to depend on trusted tactical-turn certification.
 
 The dashboard does not implement the operational restoration, conversion or salvage lifecycle described in the 13J checkpoints. Multiplayer persistence and full acceptance remain in 13L. No deployment or merge is implied.
+
+### 13L — multiplayer persistence and acceptance
+
+Completed the persistence and interface acceptance scope on top of
+`96507adde6fd56550e08ee1ec2403424b3e43836`. Two independent browser contexts
+exercise invitation acceptance, readiness, replay, stale revisions, private
+research views, outsider denial and reopening a file-backed database. The
+fixture uses the production screen and Worker route with test identities.
+
+Independent SQLite connections exercise competing writes and replay after
+reopen. A separate Miniflare D1 test applies the additive migration, writes
+through the Worker route, restarts the local D1 runtime and checks persistence,
+privacy and replay. The central CI planner selects the focused browser and
+persistence checks for grand campaign changes.
+
+Local validation passed for the grand campaign Node/SQLite and D1 tests and the
+two-player Chromium acceptance. The browser fixture supplies identities at the
+route boundary, so production authentication and a hosted D1 deployment are
+outside this evidence. The 13J operational lifecycle remains open. No merge,
+remote migration or deployment occurred. 13M remains the integrated release
+validation and preparation stage.

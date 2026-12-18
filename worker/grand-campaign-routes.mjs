@@ -29,7 +29,8 @@ export async function grandCampaignRoute({req,env,db,path,user}) {
         !exact(b.command,['id','type','turn']))return fail('Invalid turn signal');
       if(b.command.turn!==undefined&&!Number.isSafeInteger(b.command.turn))return fail('Invalid turn signal');
       try{return json(await submitGrandTurnSignal(db,match[1],user.id,b.expectedRevision,b.command));}
-      catch(e){if(e instanceof RangeError&&e.message==='Strategic turn changed')return fail('stale-revision',409);throw e;}
+      catch(e){if(e instanceof RangeError&&e.message==='Strategic turn changed')return fail('stale-revision',409);
+       if(e instanceof RangeError&&e.message==='Turn command ID reused')return fail('command-id-reused',409);throw e;}
     }
     if (match[2] === '/tactical-records' && req.method === 'POST') {
       const b=await readBody(req);

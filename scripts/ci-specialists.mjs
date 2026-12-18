@@ -3,6 +3,7 @@
 // the dedicated GPU compression pipeline when its own implementation changes.
 const entry=(id,paths,tests='',group=null)=>Object.freeze({id,paths,tests:tests.split(' ').filter(Boolean),group});
 export const SPECIALISTS=Object.freeze([
+ entry('grand-campaign-acceptance',/^(?:(?:shared|worker)\/grand-campaign-[^/]+\.mjs|src\/(?:GrandCampaignScreen\.jsx|grand-campaign-ui\.mjs|grand-campaign\.css)|scripts\/grand-campaign-browser-acceptance\.mjs|tests\/fixtures\/grand-campaign\.(?:html|jsx)|migrations\/\d+_(?:grand_campaigns|grand_campaign_tactical_links)\.sql)$/,'','grand-campaign'),
  entry('tactical-campaign-integration',/^(?:shared\/campaign-[^/]+\.mjs|worker\/(?:campaign-[^/]+|game-view-routes)\.mjs|src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css)|migrations\/\d+_(?:tactical_campaigns|campaign_battle_links|campaign_snapshot_pages)\.sql|tests\/campaign-(?:stage11|specialist)[^/]*\.test\.mjs)$/,'campaign-stage11 campaign-stage11-worker campaign-stage11-playthrough campaign-stage11-storage campaign-specialist-fighters campaign-specialist-engine','interface'),
  entry('tactical-campaign-interface',/^(?:src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css|main\.jsx|OptionalModuleBoundary\.jsx)|shared\/(?:module-features|campaign-[^/]+)\.mjs|worker\/campaign-[^/]+\.mjs|scripts\/campaign-browser-smoke\.mjs|tests\/campaign-stage10\.test\.mjs)$/,'campaign-stage10','interface'),
  entry('battle-fullscreen',/^(?:src\/(?:useBattleFullscreen\.jsx|battle-fullscreen\.css)|scripts\/battle-fullscreen-browser\.mjs)$/,'','battle-fullscreen'),
@@ -65,3 +66,4 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:ship-imports-prepared\/centauri-(?:seltat|leevan|soladon)[^/]*\/[^/]+|docs\/centauri-phase9h-source\.json|shared\/(?:minefield-scenario|operations-initialisation|battle-minefield|carrier-operations|breaching-pod-rules|variant-deployment|mass-driver-combat)\.mjs|tests\/centauri-stage4b5-acceptance\.test\.mjs)$/.test(p)))tests.add('tests/centauri-stage4b5-acceptance.test.mjs');
  return {jobs:[...new Set(jobs)],groups:[...new Set(matched.filter(s=>s.group).map(s=>s.group))],tests:[...tests].sort()};
 }
+

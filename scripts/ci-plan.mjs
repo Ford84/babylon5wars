@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {git,classifyPaths} from './acceptance-revision.mjs';
 import {domainTestPlan} from './ci-test-dependencies.mjs';
 import {specialistPlan} from './ci-specialists.mjs';
-export const GROUPS=Object.freeze(['ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance','planet-cracker','ai','api','gpu-runtime','fleet-comparison','animated-planets','battle-fullscreen','hyperspace-terrain']);
+export const GROUPS=Object.freeze(['grand-campaign','ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance','planet-cracker','ai','api','gpu-runtime','fleet-comparison','animated-planets','battle-fullscreen','hyperspace-terrain']);
 export const FOCUSED_TESTS=Object.freeze(['acceptance-revision','ci-plan','ship-activation-registry','ship-capability-report','imported-ship-modules','ship-catalog','fleet-setup','fighter-catalog','worker-smoke','minbari-existing-batch'].map(x=>'tests/'+x+'.test.mjs'));
 export const DESKTOP_SCOPES=Object.freeze(['dismissal','showcase','map']);
 // Native desktop tests are planned by affected interaction domain, not by model asset changes.
@@ -78,3 +78,4 @@ export function planRevision(base,event,options={}){
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [base,event]=process.argv.slice(2);console.log(JSON.stringify(planRevision(base,event)));
 }
+
