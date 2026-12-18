@@ -1,3 +1,5 @@
+import {rollDice,rollDie} from './dice.mjs';
+import {drawFirePlayerOrder,fireSequenceComparator} from './fire-player-order.mjs';
 import {resolveMassDriverHit} from './mass-driver-combat.mjs';
 import {fighterTendrilChoice} from './shadow-fighter-bombs.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
@@ -41,16 +43,19 @@ function nextAttack(s){
  const shot=r.queue[r.index];
  Object.assign(r,{stage:'attack_roll',actorId:owner(s,shot.shipId),attack:{...shot,id:attackId(shot)},incoming:null,sideChoice:null,chart:null,token:null,candidates:[],selected:null,damage:null,trace:[],locationResults:[],raking:false,rakeIndex:0,rakeTrace:[],subVolleys:[],beamPlan:null,armourPaid:[],piercingExtras:[],awaitingPlan:false,awaitingBaseOpposite:false,baseOpposite:undefined,pulseBase:null,pulseChoices:[],pulsePending:null,burstPending:null,burstEffect:null,flashPending:null,flashBase:null,flashLastRoll:null,diffuserPending:null,skipDamage:shot.mode!=='Flash'&&!(shot.mode==='Pulse'&&isPulseCraft(s.fireSnapshot.find(x=>x.id===shot.targetId)))&&(!!r.states[shot.targetId].shipDestroyed||(r.states[shot.targetId].fighters&&(!fighterFlightStatus(r.states[shot.targetId]).activeCount||(shot.slicerFighterSlot!==undefined&&!fighterFlightStatus(r.states[shot.targetId]).activeSlots.includes(shot.slicerFighterSlot)))))});
  const d={attackId:r.attack.id,playerId:r.actorId,damageDice:[]};s.dice.push(d);
- if(shot.mode==='Special'&&!isBurstBeam(hullWeapon(s.fireSnapshot.find(x=>x.id===shot.shipId).public_state?.libraryId,shot.mountId))){
+ if(!r.skipDamage&&shot.mode==='Special'&&!isBurstBeam(hullWeapon(s.fireSnapshot.find(x=>x.id===shot.shipId).public_state?.libraryId,shot.mountId))){
   const target=s.fireSnapshot.find(x=>x.id===shot.targetId),slots=electroPulseCandidates(target,r.states[target.id],r.epEffects??[],electroPulseWeaponOrigin(s.fireSnapshot.find(x=>x.id===shot.shipId),shot));
   if(!slots.length){d.epSkipped=true;r.skipDamage=true;}else if(target.kind==='fighter-flight'){r.stage='ep_choice';r.candidates=slots;}
   r.epEffect=null;
  }
  return false;
 }
-export function beginGuidedCombat(s,ships){
- const queue=shipFireQueue(s.declarations,ships).sort((a,b)=>Number(a.mode==='Special')-Number(b.mode==='Special')||a.order-b.order||attackId(a).localeCompare(attackId(b)));
+export function beginGuidedCombat(s,ships,die=rollDie){
+ const shots=shipFireQueue(s.declarations,ships);
+ const queue=shots.map(x=>({...x,id:attackId(x)}));
  if(!queue.length)return false;
+ s.autoDestroyedAttacks=[];s.firePlayerOrder=drawFirePlayerOrder(queue,ships,die);queue.sort(fireSequenceComparator(s.firePlayerOrder,ships));
+ record(s,'fire_player_order',{playerIds:s.firePlayerOrder});
  s.baseSectionInitial=structuredClone(s.baseSectionChoices??{});s.combatStarted=true;s.fireSnapshot=structuredClone(ships);s.dice=[];s.choices={};s.pending=[];s.attacks=[];
  s.resolution={queue,index:-1,epEffects:[],states:Object.fromEntries(ships.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):x.private_state.trial.condition.damage)]))};nextAttack(s);return true;
 }
@@ -143,7 +148,7 @@ function prepareSystem(s){
  r.candidates=candidates;r.selected=candidates[0]||null;
  if(candidates.length>1){r.stage='system_choice';r.actorId=owner(s,r.attack.targetId);}else if(r.raking)applyRake(s);else{r.stage='damage_roll';r.actorId=owner(s,r.attack.shipId);}
 }
-export function advanceGuidedCombat(s,playerId,command,die){
+function advanceGuidedCombatStep(s,playerId,command,die){
  const r=s.resolution;
  if(!r||r.actorId!==playerId||command.attackId!==r.attack.id||command.stage!==r.stage)fail('This combat prompt has changed');
  r.armourPaid??=[];r.piercingExtras??=[];if(r.raking&&r.damage?.plasmaStream&&!r.beamPlan)r.beamPlan=beamPlan(r.damage,r.states[r.attack.targetId].libraryId,r.incoming,r.sideChoice,r.piercingExtras);
@@ -317,3 +322,21 @@ function applyStandardDamage(s){const r=s.resolution,a=r.attack,d=diceFor(s);
 }
 
 function applyGuidedFighterDamage(s){const r=s.resolution,a=r.attack,d=diceFor(s),target=s.fireSnapshot.find(x=>x.id===a.targetId);const source=s.fireSnapshot.find(x=>x.id===a.shipId),sourceHull=hullProfile(source.public_state?.libraryId??source.private_state?.trial?.libraryId),mount=sourceHull?.weaponMounts.find(x=>x.id===a.mountId),weapon=mount?weaponRecord(mount.weaponId):null;const result=resolveFighterVolleys(r.states[target.id],{slot:r.selected,direction:r.incoming,volleys:[r.damage.damage],plasma:r.damage.plasma,matter:r.damage.matter,armourErosion:r.damage.plasmaStream,ignorePermanentArmour:r.damage.ignorePermanentArmour===true,shock:r.damage.shock===true,turn:s.turn,weaponCategory:r.damage.weaponCategory??null,weaponOrigin:weaponTechnologyOrigin(weapon,sourceHull),attackId:a.id,requireShadowTendrilChoice:true,shadowTendrilChoices:Object.hasOwn(d,'shadowFighterTendril')?[fighterTendrilChoice(d.shadowFighterTendril)]:null,shieldStrength:['Pulse','Sustained'].includes(a.mode)?0:(a.breakdown?.shield?.absorptionDisabled?0:a.breakdown?.shield?.strength??0)});if(result.requiresChoice){r.diffuserPending=result;r.stage='fighter_tendril_choice';r.actorId=target.owner_id;r.candidates=result.choices;return false;}r.diffuserPending=null;r.actorId=source.owner_id;r.states[target.id]=result.flight;r.trace=result.results;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;}
+
+
+// Destroyed targets need no further player interaction. Preserve the normal
+// server roll and journal format so replay and final adjudication still agree.
+export function advanceGuidedCombat(s,playerId,command,die){
+ const automaticDie=sides=>rollDice(die,sides,1,{privateTo:'server'})[0];
+ automaticDie.roll=(sides,count,context={})=>rollDice(die,sides,count,{...context,privateTo:'server'});
+ let completed=advanceGuidedCombatStep(s,playerId,command,die);
+ while(!completed&&s.resolution?.skipDamage&&['attack_roll','attack_result'].includes(s.resolution.stage)){
+  const r=s.resolution;
+  const automatic=r.stage==='attack_roll';
+  const attackId=r.attack.id,targetId=r.attack.targetId;
+  completed=advanceGuidedCombatStep(s,r.actorId,{type:automatic?'combat-roll':'combat-ok',attackId,stage:r.stage},automaticDie);
+  if(automatic&&r.states[targetId]?.shipDestroyed)(s.autoDestroyedAttacks??=[]).push({attackId,targetId,hit:s.dice.find(d=>d.attackId===attackId)?.hit??false});
+ }
+ if(completed&&s.autoDestroyedAttacks?.length){record(s,'destroyed_target_attacks_resolved',{attacks:s.autoDestroyedAttacks});delete s.autoDestroyedAttacks;}
+ return completed;
+}
