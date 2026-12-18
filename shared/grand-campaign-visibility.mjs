@@ -37,9 +37,10 @@ export function initialiseGrandVisibility(s){
 export function knownGrandSystems(s,empireId){
  if(!empire(s,empireId))return new Set();
  const policies=new Map((s.visibility?.systems??[]).map(p=>[p.systemId,p.audience]));
+ const controlled=new Set((s.colonies?.bodies??[]).filter(b=>b.controllerEmpireId===empireId).map(b=>b.id));
  return new Set(s.systems.filter(x=>{
   const a=policies.get(x.id);
-  return x.ownerEmpireId===empireId||!a||a.mode==='public'||a.empires.includes(empireId);
+  return x.ownerEmpireId===empireId||x.bodies.some(b=>controlled.has(b.id))||!a||a.mode==='public'||a.empires.includes(empireId);
  }).map(x=>x.id));
 }
 export function grandVisibilityView(s,empireId){

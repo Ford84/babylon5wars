@@ -203,7 +203,7 @@ export function grandDiplomacyCommand(s,actor,cmd){
     nd.wars=nd.wars.filter(w=>pair(...w.empires)!==pair(o.from,o.to));
     nd.news.push({id:'peace-'+cmd.id,kind:'peace',empires:[o.from,o.to].sort(),turn:d.turn});
    }
-   o.status='accepted';
+   o.status='accepted';o.acceptedTurn=d.turn;
   }
  }else{
   ids(s,actor,cmd.other);check(canTalk(d,actor,cmd.other),'Diplomatic contact unavailable');
@@ -213,7 +213,7 @@ export function grandDiplomacyCommand(s,actor,cmd){
   n.economy=endGrandTrade(n,actor,cmd.other).economy;
   for(const m of nd.meetings)if(m.status==='agreed'&&m.empires.includes(actor)&&m.empires.includes(cmd.other))closeMeeting(nd,m);
   for(const o of nd.offers)if(o.status==='open'&&pair(o.from,o.to)===pair(actor,cmd.other))o.status='void';
-  nd.news.push({id:'war-'+cmd.id,kind:'war',empires:[actor,cmd.other].sort(),turn:d.turn});
+  nd.news.push({id:'war-'+cmd.id,kind:'war',empires:[actor,cmd.other].sort(),initiator:actor,turn:d.turn});
  }
  record(nd,cmd.id,actor,fp);bump(n,s);validateGrandDiplomacy(n);return n;
 }

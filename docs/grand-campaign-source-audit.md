@@ -111,3 +111,13 @@ Kitchen Sink §14.16 and §§14.16.1–14.16.2, p. 283, define research year adv
 The implementation retains remainder points, records rolls and uses a persisted scenario random stream. A centre may first produce on its completion turn. Unfunded centres pause. Joint agreements require bilateral diplomatic consent, begin on the next strategic turn and pause during war. Either participant may withdraw. These timing and withdrawal conventions are implementation decisions. A centre whose system changes hands pauses pending a future ownership ruling.
 
 Availability entries are opaque scenario catalogue IDs with first-year values. The example IDs and years are fictional. The availability check is available to production adapters at order acceptance and completion. Published asset-specific catalogue data and production adapters remain separate work.
+
+## 13I colonies and administration
+
+Kitchen Sink §§14.1.3–14.1.9 (pp. 270–271) provide population caps and growth intervals. Section 14.14.5 (p. 282) requires separate native and occupying populations, with the first growth point going to the occupier and later points chosen by the controller. Sections 14.17–14.17.2 (pp. 283–284) define civic unrest, production adjustments and civil administration checks.
+
+Population groups and colony control are stored separately from system ownership. The economic controller receives the colony's outputs and supplies its food. Occupation preserves existing groups. A controller chooses subsequent mixed-population growth. Founding and changes of control require trusted rulings. Belt colonies require an explicit capable-empire profile.
+
+Growth progresses once per strategic turn while the empire has sufficient pooled food. Shortages pause growth without inventing population losses. This is a scenario convention. Production adjustments affect extraction, food and research-centre output, with fractional carry retained. Economic value and maintenance capacity remain separate from production throughput.
+
+Unrest events are applied at the end of the strategic turn. The source's thresholds determine production percentages and civil-war checks. An active civil administration record is created on a successful check. Its outcome requires an explicit ruling. No combat or automatic political partition is simulated here. Historical events are not replayed when a legacy save is initialised.

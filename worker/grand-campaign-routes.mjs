@@ -1,7 +1,7 @@
 import {json,fail,readBody} from './http.mjs';
 import {sha} from './auth.mjs';
 import {createGrandCampaign,grandCampaignEnabled,grandCampaignId} from '../shared/grand-campaign-state.mjs';
-import {GrandStoreError,insertGrandCampaign,loadGrandCampaign,listGrandCampaigns,acceptGrandCampaign,submitGrandIndustryCommand,submitGrandGeographyCommand,getGrandRouteQuote,submitGrandDiplomacyCommand,submitGrandResearchCommand} from './grand-campaign-persistence.mjs';
+import {GrandStoreError,insertGrandCampaign,loadGrandCampaign,listGrandCampaigns,acceptGrandCampaign,submitGrandIndustryCommand,submitGrandGeographyCommand,getGrandRouteQuote,submitGrandDiplomacyCommand,submitGrandResearchCommand,submitGrandColonyChoice} from './grand-campaign-persistence.mjs';
 
 const exact = (o,keys) => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(k => keys.includes(k));
 export async function grandCampaignRoute({req,env,db,path,user}) {
@@ -18,9 +18,15 @@ export async function grandCampaignRoute({req,env,db,path,user}) {
       const state = createGrandCampaign({id,ownerId:user.id,playerId:b.playerId});
       return json(await insertGrandCampaign(db,state,fingerprint),201);
     }
-    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept|\/production|\/geography|\/route-quote|\/diplomacy|\/research)?$/);
+    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept|\/production|\/geography|\/route-quote|\/diplomacy|\/research|\/colonies)?$/);
     if (!match || !grandCampaignId(match[1])) return fail('Not found',404);
     if (!match[2] && req.method === 'GET') return json(await loadGrandCampaign(db,match[1],user.id));
+    if (match[2] === '/colonies' && req.method === 'POST') {
+      const b=await readBody(req);
+      if(!exact(b,['expectedRevision','command'])||!Number.isSafeInteger(b.expectedRevision)||b.expectedRevision<0||
+        !exact(b.command,['id','bodyId','groupEmpireId']))return fail('Invalid colony request');
+      return json(await submitGrandColonyChoice(db,match[1],user.id,b.expectedRevision,b.command));
+    }
     if (match[2] === '/research' && req.method === 'POST') {
       const b=await readBody(req);
       if(!exact(b,['expectedRevision','command'])||!Number.isSafeInteger(b.expectedRevision)||b.expectedRevision<0||

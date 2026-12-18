@@ -1,4 +1,5 @@
 import {validateGrandEconomy,chargeGrandResource} from './grand-campaign-economy.mjs';
+import {scaleGrandUnits} from './grand-campaign-colony-rules.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 const key=s=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(s);
@@ -134,7 +135,8 @@ export function advanceGrandResearch(s,turn){
   const a=n.economy.accounts.find(x=>x.empireId===c.empireId);
   if(a.balance.maintenance<50)continue;
   n=pay(n,'research_maint_'+turn+'_'+c.id,c.empireId,'maintenance',50,'research centre upkeep '+c.id);
-  grant(n,c.empireId,roll(n.research,6),'center','center:'+turn+':'+c.id);
+  const points=scaleGrandUnits(n,c.empireId,c.id,'research',roll(n.research,6));
+  if(points)grant(n,c.empireId,points,'center','center:'+turn+':'+c.id);
  }
  for(const j of [...n.research.joints].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)){
   if(turn<=j.ratifiedTurn||(j.endedTurn!==null&&turn>=j.endedTurn)||

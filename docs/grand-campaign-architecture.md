@@ -67,3 +67,7 @@ Versioned visibility policies govern system-map disclosure and administrative no
 ## 13H research boundary
 
 Research state records per-empire years and remainder points, scenario catalogue eligibility, centres, joint agreements, ledger entries and private random state. Purchases use the economic ledger. Joint agreements originate through bilateral diplomacy. Strategic turn resolution advances research in the same revision-guarded write. The participant projection contains only the participant's research records and omits the random stream. Production adapters must check eligibility at acceptance and completion using the shared research boundary.
+
+## 13I colony boundary
+
+Colony records own population groups, growth progress and control. System ownership remains a separate geographic record. The economy uses the colony controller for income and food. The strategic turn resolves growth and civic events after upkeep, diplomacy and research. Player growth choices use the authenticated membership and revision guard. Founding, control changes and civil administration outcomes use trusted rulings. Legacy initialisation captures a historical event baseline.

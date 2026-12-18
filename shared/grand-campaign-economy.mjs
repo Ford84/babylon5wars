@@ -1,3 +1,4 @@
+import {scaleGrandProduction,scaleGrandUnits} from './grand-campaign-colony-rules.mjs';
 // Chapter 14 economic profiles. Quantities use integer hundredths until posting.
 const profiles = Object.freeze({
  terrestrial:{cap:60,credit:100,die:6,farm:'population6',mineral:100,maintenance:100,growth:5},
@@ -124,25 +125,28 @@ export function resolveGrandUpkeep(state,turn){
  check(turn===current+1,'Strategic turns must be consecutive');
  const next=structuredClone(state),e=next.economy,accounts=byId(e.accounts,'empireId'),bodies=byId(e.bodies,'id');
  const shortages=[];
+ const controllers=next.colonies?new Map(next.colonies.bodies.map(b=>[b.id,b.controllerEmpireId])):null;
  for(const system of [...next.systems].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)){
-  if(system.ownerEmpireId===null)continue;
-  const account=accounts.get(system.ownerEmpireId);let foodNeeded=0;
+  const foodByEmpire=new Map();
   for(const body of [...system.bodies].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)){
-   const b=bodies.get(body.id),p=profiles[body.kind];
+   const controller=controllers?(controllers.get(body.id)??null):system.ownerEmpireId;
+   if(controller===null)continue;
+   const account=accounts.get(controller),b=bodies.get(body.id),p=profiles[body.kind];
    if(!p.cap||!b.population)continue;
    const farm=p.farm==='population6'?b.population+b.farmRoll:p.farm==='d3'?b.farmRoll:p.farm==='d3minus1'?b.farmRoll-1:0;
    const credits=safe(p.credit*(b.population+b.economicRoll));
    const deals=e.agreements.filter(a=>a.empires.includes(account.empireId)&&turn>a.ratifiedTurn&&(a.endedTurn===null||turn<a.endedTurn)).length;
-   // Integer credits times 10 hundredths per agreement.
    const credit100=safe(credits*100+credits*10*deals);
-   const ore=Math.min(b.oreRate,b.oreReserve),ha=Math.min(b.haRate,b.haReserve);
+   const ore=Math.min(scaleGrandUnits(next,controller,body.id,'ore-extraction',b.oreRate),b.oreReserve);
+   const ha=Math.min(scaleGrandUnits(next,controller,body.id,'ha-extraction',b.haRate),b.haReserve);
    b.oreReserve-=ore;b.haReserve-=ha;
-   const outputs={credits:credit100,ore:safe(ore*p.mineral),haOre:safe(ha*100),food:safe(farm*100),maintenance:safe(p.maintenance*b.population*100)};
+   const produced=(r,n)=>scaleGrandProduction(next,controller,body.id,r,n);
+   const outputs={credits:credit100,ore:safe(ore*p.mineral),haOre:safe(ha*100),
+    food:produced('food',safe(farm*100)),maintenance:safe(p.maintenance*b.population*100)};
    for(const r of resources)post(e,account,r,outputs[r],'income','upkeep:'+turn+':'+body.id+':'+r,turn,body.id);
-   foodNeeded=safe(foodNeeded+b.population);
+   foodByEmpire.set(controller,safe((foodByEmpire.get(controller)??0)+b.population));
   }
-  // Food is pooled per empire below, allowing inter-system support.
-  if(foodNeeded)shortages.push({empireId:account.empireId,needed:foodNeeded});
+  for(const [empireId,needed] of foodByEmpire)shortages.push({empireId,needed});
  }
  const foodShortages=[];
  for(const account of e.accounts){
@@ -159,7 +163,8 @@ export function grandEconomyView(state,empireId){
  if(!state.economy)return null;
  const e=validateGrandEconomy(state);
  const a=e.accounts.find(x=>x.empireId===empireId);if(!a)return null;
- const owned=new Set(state.systems.filter(s=>s.ownerEmpireId===empireId).flatMap(s=>s.bodies.map(b=>b.id)));
+ const owned=state.colonies?new Set(state.colonies.bodies.filter(b=>b.controllerEmpireId===empireId).map(b=>b.id)):
+  new Set(state.systems.filter(s=>s.ownerEmpireId===empireId).flatMap(s=>s.bodies.map(b=>b.id)));
  return structuredClone({version:e.version,turn:e.turn,account:a,bodies:e.bodies.filter(b=>owned.has(b.id)),
   ledger:e.ledger.filter(x=>x.empireId===empireId),foodShortages:e.upkeeps.flatMap(x=>x.foodShortages.filter(f=>f.empireId===empireId).map(f=>({...f,turn:x.turn})))});
 }
