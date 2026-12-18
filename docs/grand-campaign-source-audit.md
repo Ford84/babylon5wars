@@ -69,3 +69,11 @@ The designer approved all three recommendations. One strategic turn contains fou
 - Upkeep consumes pooled food and records shortages. Population growth, starvation consequences, civil unrest and colony status are deferred to 13I. Facility maintenance expenditure belongs to 13D.
 - The approved trade bonus applies additively to base economic value after ratification, beginning on the next strategic turn. Distinct treaty keys prevent duplicate agreement records.
 - Credits, ordinary ore, HA ore, food and maintenance have separate ledger balances. Income carries fractional hundredths; charges round up. Current 13C rates are exactly representable in hundredths. Future fractions such as thirds require an exact rational representation before those costs are enabled.
+
+## 13D factory implementation
+
+Kitchen Sink, chapter 14, pp. 272–273, §§14.3.1.1–14.3.1.3 and 14.3.4. Factory profiles retain the published production values, costs, maintenance and build times. Medium factories build small factories and large factories build medium factories. The factory build time governs construction of facilities. Closure takes half the build time rounded up, with a minimum of one turn. Reactivation takes one turn for small facilities and two for medium and large facilities.
+
+Implementation conventions: one job per facility at a time, costs reserved on acceptance, maintenance paid each active or transitional turn, and work paused when maintenance or territorial ownership is unavailable. Facilities and jobs retain their original owner. These queue and reservation conventions are implementation decisions. Focused tests cover eligibility, atomic costs, replay, serial processing, closure, reopening, shortages, ownership, privacy and SQLite persistence.
+
+Shipyards, dry docks, training facilities, retooling and other products remain disabled pending dedicated adapters and source reconciliation.

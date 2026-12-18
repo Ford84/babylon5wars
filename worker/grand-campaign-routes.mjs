@@ -1,7 +1,7 @@
 import {json,fail,readBody} from './http.mjs';
 import {sha} from './auth.mjs';
 import {createGrandCampaign,grandCampaignEnabled,grandCampaignId} from '../shared/grand-campaign-state.mjs';
-import {GrandStoreError,insertGrandCampaign,loadGrandCampaign,listGrandCampaigns,acceptGrandCampaign} from './grand-campaign-persistence.mjs';
+import {GrandStoreError,insertGrandCampaign,loadGrandCampaign,listGrandCampaigns,acceptGrandCampaign,submitGrandIndustryCommand} from './grand-campaign-persistence.mjs';
 
 const exact = (o,keys) => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(k => keys.includes(k));
 export async function grandCampaignRoute({req,env,db,path,user}) {
@@ -18,10 +18,17 @@ export async function grandCampaignRoute({req,env,db,path,user}) {
       const state = createGrandCampaign({id,ownerId:user.id,playerId:b.playerId});
       return json(await insertGrandCampaign(db,state,fingerprint),201);
     }
-    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept)?$/);
+    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept|\/production)?$/);
     if (!match || !grandCampaignId(match[1])) return fail('Not found',404);
     if (!match[2] && req.method === 'GET') return json(await loadGrandCampaign(db,match[1],user.id));
-    if (match[2] && req.method === 'POST') {
+    if (match[2] === '/production' && req.method === 'POST') {
+      const b = await readBody(req);
+      if (!exact(b,['expectedRevision','type','order','change']) || !Number.isSafeInteger(b.expectedRevision) || b.expectedRevision < 0 ||
+        !((b.type === 'build' && exact(b.order,['id','facilityId','outputId','size','systemId']) && b.change === undefined) ||
+          (b.type === 'status' && exact(b.change,['id','facilityId','action']) && b.order === undefined))) return fail('Invalid production request');
+      return json(await submitGrandIndustryCommand(db,match[1],user.id,b.expectedRevision,b));
+    }
+    if (match[2] === '/accept' && req.method === 'POST') {
       const b = await readBody(req);
       if (!exact(b,['expectedRevision']) || !Number.isSafeInteger(b.expectedRevision) || b.expectedRevision < 0) return fail('Invalid revision');
       return json(await acceptGrandCampaign(db,match[1],user.id,b.expectedRevision));

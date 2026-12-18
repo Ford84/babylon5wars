@@ -13,7 +13,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13A | Source audit, boundaries, decisions and architecture | Complete |
 | 13B | Persistent empires and territories | Complete |
 | 13C | Planetary economy and resource ledger | Complete |
-| 13D | Industry and production queues | Pending |
+| 13D | Industry and production queues | Factory subset complete |
 | 13E | Strategic geography and routes | Pending |
 | 13F | Diplomacy and trade | Pending |
 | 13G | Intelligence and private information | Pending |
@@ -50,3 +50,9 @@ Persistent empire identities, system ownership, member consent, invitation and p
 Planetary profiles, economic tiers, finite deposits, strategic upkeep, food consumption, additive trade bonuses and resource receipts are implemented. Focused Node/SQLite tests passed 15/15 locally. New examples use fictional scenario values. Existing 13B snapshots remain readable; an explicit server-side initialisation is required to add an economic definition to a legacy snapshot. The feature remains opt-in. No production deployment was made.
 
 Next is 13D, industry and production queues. The strategic scheduler and diplomacy interface are later integration stages.
+
+## 13D checkpoint
+
+Source-defined factory construction, serial queues, resource reservation, facility closure and reactivation, maintenance and turn resolution are implemented. Commands are authenticated, revision guarded and replay safe. Participant views expose only their own industry records. The scheduler commits upkeep and production together.
+
+Focused Node/SQLite tests passed 20/20 locally. This checkpoint covers factory construction only. Shipyard, dry dock and training facility production, captured facility retooling, other products and full scenario setup remain unavailable pending their authoritative adapters. No production deployment or merge was made. The complete 13D milestone remains open until those capabilities are reconciled and tested.

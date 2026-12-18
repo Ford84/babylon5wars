@@ -104,3 +104,28 @@ test('economic operations persist with revision and replay protection',async()=>
   assert.ok(view.economy.ledger.every(l=>l.empireId==='alpha'));
  }finally{db.close();}
 });
+test('production routes enforce membership, revision, persistence and atomic turn advance',async()=>{
+ const {advanceGrandCampaignTurn}=await import('../worker/grand-campaign-persistence.mjs');
+ const db=database();
+ try{
+  await insertGrandCampaign(db,fresh(),'hash');
+  await acceptGrandCampaign(db,'grand-test','player',0);
+  const route=async(actor,body)=>grandCampaignRoute({
+   req:new Request('https://example.test/',{method:'POST',body:JSON.stringify(body)}),
+   path:'/api/grand-campaigns/grand-test/production',user:{id:actor},env:{GRAND_CAMPAIGN_ENABLED:'1'},db
+  });
+  const command={expectedRevision:1,type:'build',order:{id:'build1',facilityId:'west-large',outputId:'new-medium',size:'medium',systemId:'west'}};
+  assert.equal((await route('other',command)).status,404);
+  assert.equal((await route('player',command)).status,400);
+  assert.equal((await route('owner',command)).status,200);
+  assert.equal((await route('owner',command)).status,200);
+  const stale={...command,order:{...command.order,id:'build2',outputId:'newer-medium'}};
+  assert.equal((await route('owner',stale)).status,409);
+  assert.equal(await advanceGrandCampaignTurn(db,'grand-test',2,1),3);
+  assert.equal(await advanceGrandCampaignTurn(db,'grand-test',2,1),3);
+  const view=await loadGrandCampaign(db,'grand-test','owner');
+  assert.equal(view.economy.turn,1);assert.equal(view.industry.turn,1);
+  assert.equal(view.industry.jobs[0].remaining,1);
+  assert.equal((await loadGrandCampaign(db,'grand-test','player')).industry.jobs.length,0);
+ }finally{db.close();}
+});

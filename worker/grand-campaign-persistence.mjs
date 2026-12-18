@@ -88,3 +88,47 @@ export async function applyGrandEconomyOperation(db,id,expectedRevision,operatio
  if(result.meta.changes!==1)throw new GrandStoreError('stale-revision');
  return next.revision;
 }
+
+import {initialiseGrandIndustry,placeGrandFactoryOrder,changeGrandFactoryStatus,advanceGrandIndustry} from '../shared/grand-campaign-industry.mjs';
+
+// Trusted scheduler boundary. Economic income and industry are committed together.
+export async function advanceGrandCampaignTurn(db,id,expectedRevision,turn) {
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const state=validateGrandCampaign(JSON.parse(r.state_json));
+ if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ let next=resolveGrandUpkeep(state,turn);
+ next=advanceGrandIndustry(next,turn);
+ if(next===state)return state.revision;
+ next.revision=state.revision+1;
+ return saveGrandIndustry(db,id,state,next,expectedRevision);
+}
+async function saveGrandIndustry(db,id,state,next,expectedRevision) {
+ validateGrandCampaign(next);
+ if(state.revision!==expectedRevision||next.revision!==expectedRevision+1)throw new GrandStoreError('stale-revision');
+ const result=await db.prepare('UPDATE grand_campaigns SET revision=?,state_json=? WHERE id=? AND revision=?')
+  .bind(next.revision,JSON.stringify(next),id,expectedRevision).run();
+ if(result.meta.changes!==1)throw new GrandStoreError('stale-revision');
+ return next.revision;
+}
+// Actor identity is resolved from the persisted membership, never from the request.
+export async function submitGrandIndustryCommand(db,id,actor,expectedRevision,command) {
+ const {state}=await row(db,id,actor);
+ const member=state.members.find(m=>m.id===actor);
+ if(member.status!=='accepted'||!state.industry)throw new GrandStoreError('not-found');
+ const next=command.type==='build'
+  ?placeGrandFactoryOrder(state,member.empireId,command.order)
+  :command.type==='status'?changeGrandFactoryStatus(state,member.empireId,command.change):null;
+ if(!next)throw new GrandStoreError('invalid-operation');
+ if(next!==state)await saveGrandIndustry(db,id,state,next,expectedRevision);
+ return grandCampaignView(next,actor);
+}
+// Explicit migration for older snapshots. Definitions are supplied by trusted code.
+export async function initialiseGrandCampaignIndustry(db,id,expectedRevision,definition) {
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const state=validateGrandCampaign(JSON.parse(r.state_json));
+ if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ const next=initialiseGrandIndustry(state,definition);next.revision++;
+ return saveGrandIndustry(db,id,state,next,expectedRevision);
+}
