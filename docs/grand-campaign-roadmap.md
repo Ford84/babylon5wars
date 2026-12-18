@@ -1,0 +1,38 @@
+# Grand Campaign Roadmap
+
+## Scope and branch
+
+Branch `feature/grand-campaign` starts at tactical campaign candidate `ab4ca38bdc6bfc214442aa94ff95855d2067f7cd` (PR #408). That PR remains unmerged at the initial checkpoint. This branch includes its dependencies. Reconcile with main after PR #408 lands and preserve any intervening changes. No production deployment is authorised.
+
+Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter 14 and Appendix C. The tactical campaign remains a separate subsystem. Strategic turns and tactical pulses have distinct clocks. Appendix C describes four tactical turns per strategic turn. The mapping to existing campaign pulses requires explicit source and scenario review.
+
+## Milestones
+
+| Stage | Deliverable | Status |
+|---|---|---|
+| 13A | Source audit, boundaries, decisions and architecture | In progress |
+| 13B | Persistent empires and territories | Pending |
+| 13C | Planetary economy and resource ledger | Pending |
+| 13D | Industry and production queues | Pending |
+| 13E | Strategic geography and routes | Pending |
+| 13F | Diplomacy and trade | Pending |
+| 13G | Intelligence and private information | Pending |
+| 13H | Research and availability | Pending |
+| 13I | Colonies and administration | Pending |
+| 13J | Tactical campaign and battle-record integration | Pending |
+| 13K | Grand campaign interface and turn management | Pending |
+| 13L | Multiplayer persistence and acceptance | Pending |
+| 13M | Integrated validation and release preparation | Pending |
+
+## Standing instructions
+
+1. Resume the first incomplete milestone. Read AGENTS.md, the source audit, development map and architecture. Verify branch and actual code before relying on status.
+2. Review original source sections before implementing. Record page, interpretation, test coverage and unresolved decisions in the source audit and rules index. Avoid invented values.
+3. Reuse shared identity, authentication, persistence and campaign interfaces. Keep strategic state authoritative, versioned and private by audience. Use idempotent commands and deterministic resolution.
+4. Use additive migrations and isolated test data. Preserve existing saves and standalone games. Never use live games for destructive testing.
+5. Commit coherent changes on this branch. Update this document after each milestone with commit, tests, limitations and decisions. Run targeted checks while developing and the integrated gate for the final candidate. Do not weaken required checks.
+6. Obtain designer input for consequential ambiguities. Keep unsupported features unavailable with explicit reasons. No automatic merge, deployment or production data changes.
+
+## Progress
+
+Initial checkpoint on 18 December 2026. Branch created from PR #408 candidate. Source audit started in [grand-campaign-source-audit.md](grand-campaign-source-audit.md). No runtime implementation or deployment yet.
