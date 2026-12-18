@@ -133,3 +133,10 @@ Focused Node/SQLite tests passed 71/71 locally. The trusted assessment and roste
 Restoration review records now reference a settled unit outcome and its source revision. Trusted decisions record eligibility evidence and preserve a private audit trail. Duplicate cases, stale revisions and mismatched battle evidence are rejected. Approval records a decision only and leaves unit condition unchanged.
 
 Focused Node/SQLite tests passed 74/74 locally. Operational restoration remains unimplemented. Existing generic cases require separate review before migration. No merge or deployment occurred.
+
+
+### 13J.4 — conversion review checkpoint
+
+Private conversion dossiers record the settled source identity and distinct externally reviewed source and target references. Trusted decisions require eligibility evidence. Duplicate dossiers, stale source revisions and mismatched battle evidence are rejected.
+
+Approval records a decision only. Asset configuration and identity remain unchanged. Existing generic cases require separate reconciliation. Focused Node/SQLite tests passed 77/77 locally. Operational conversion remains unimplemented. No merge or deployment occurred.

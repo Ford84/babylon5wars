@@ -149,3 +149,8 @@ The implementation counts positive earnings towards each 1,000-point entitlement
 ## 13J.3 restoration boundary
 
 Section 14.11 concerns restoration eligibility and processing. The administrative checkpoint preserves source provenance and external review decisions. It does not determine operational eligibility from unit condition or execute restoration. The review decision requires an external evidence reference.
+
+
+## 13J.4 conversion boundary
+
+Section 14.12 concerns conversion. The administrative checkpoint records reviewed source and target references and an eligibility decision. It does not infer eligibility or execute configuration changes.

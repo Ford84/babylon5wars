@@ -105,3 +105,10 @@ The write checks the settled link, tactical revision and finished battle revisio
 A private review dossier links an administrative case to a settled unit outcome. A trusted reviewer records the eligibility decision and evidence reference. The write checks the settled campaign and battle revisions. A source outcome can have only one dossier for the same unit and link.
 
 The review does not alter unit condition, create assets or execute work. Legacy generic cases require separate reconciliation.
+
+
+## 13J.4 conversion review records
+
+A private conversion dossier links an administrative case to a settled unit outcome and opaque source and target references. A trusted reviewer records the eligibility decision. The write checks the settled campaign and battle revisions. A source outcome can have only one conversion dossier per unit and link.
+
+The references are external attestations. This adapter does not validate asset configuration or modify the asset. Legacy generic cases require separate reconciliation.
