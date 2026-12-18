@@ -33,6 +33,8 @@ import * as THREE from 'three';
 import {DEFAULT_VORCHAN_MODEL_ID} from '../shared/vorchan-models.mjs';
 import {applyVorchanColourScheme,getVorchanMaterial} from './vorchanMaterial.js';
 const hexPoint=hexWorld;
+// Presentation scale only; game hexes and unit statistics remain unchanged.
+const MAP_MODEL_SCALE=2;
 // Wrap, rather than overwrite, existing transforms and keep the tactical hex anchor.
 function normaliseMapObject(object,target){
  const pivot=new THREE.Group();pivot.add(object);pivot.updateMatrixWorld(true);
@@ -231,6 +233,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
     describe,
     create:({unit:s},descriptor,id)=>{
      const model=descriptor.create(),meshes=[];
+     if(!['jump-point','ballistic-marker'].includes(s.kind))model.scale.multiplyScalar(MAP_MODEL_SCALE);
      model.traverse(o=>{if(o.isMesh){o.userData.shipId=id;meshes.push(o);}});
      const ring=new THREE.Mesh(ringGeometry.get(s.kind==='shuttle'),ringMaterial.get(false));ring.userData.mapRing=true;ring.userData.visualOnly=!!s.visualOnly;ring.rotation.x=-Math.PI/2;
      scene.add(model,ring);return {model,ring,meshes};
@@ -273,7 +276,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
   }
   function updateSelection(){for(const [id,{ring}] of instances)ring.material=inputs.current.actingId===id?actingRingMaterial:ringMaterial.get(inputs.current.selected===id);updateCamera();}
   function updateUnits(){
-   layout=mapUnitLayout(inputs.current.ships,cols,rows,map.shape,mapUnitSize);
+   layout=mapUnitLayout(inputs.current.ships,cols,rows,map.shape,u=>mapUnitSize(u)*(['jump-point','ballistic-marker'].includes(u.kind)?1:MAP_MODEL_SCALE));
    const connectors=[];for(const {x,z,anchor,stackHeight} of layout)if(stackHeight||x!==anchor.x||z!==anchor.z)connectors.push(anchor.x,.2,anchor.z,x,.2+stackHeight,z);
    const key=connectors.join(',');
    if(key!==connectorKey){connectorGeometry.dispose();connectorGeometry.setAttribute('position',new THREE.Float32BufferAttribute(connectors,3));connectorGeometry.computeBoundingSphere();connectorKey=key;}
@@ -288,7 +291,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
   function refreshDetail(){
    const view=viewRef.current,width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight),scale=orbitCameraScale(cols,rows,width/height,view.zoom,view,map.shape);
    const s=layout.find(e=>e.unit.id===view.focusId)?.unit,model=s&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)&&!s.withdrawn?tacticalHullModel(s):null;
-   const next=graphicsId==='performance'?null:chooseDetailFocus({focusId:model&&variant(model).url!==model.url?s.id:null,previousId:detailFocus,projectedPixels:projectedModelPixels(model?.mapSize||14,height,scale)});
+   const next=graphicsId==='performance'?null:chooseDetailFocus({focusId:model&&variant(model).url!==model.url?s.id:null,previousId:detailFocus,projectedPixels:projectedModelPixels((model?.mapSize||14)*MAP_MODEL_SCALE,height,scale)});
    const changed=next!==detailFocus;detailFocus=next;return changed;
   }
   function ensureDetail(){
