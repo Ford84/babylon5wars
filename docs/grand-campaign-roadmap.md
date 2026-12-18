@@ -22,7 +22,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13J | Tactical campaign and battle-record integration | Administrative validation complete; operational adapters pending |
 | 13K | Grand campaign interface and turn management | Interface and advisory readiness implemented |
 | 13L | Multiplayer persistence and acceptance | Local SQLite, D1 and two-browser acceptance complete |
-| 13M | Integrated validation and release preparation | Pending |
+| 13M | Integrated validation and release preparation | Branch validation passed; main reconciliation and final gate pending |
 
 ## Standing instructions
 
@@ -186,3 +186,16 @@ route boundary, so production authentication and a hosted D1 deployment are
 outside this evidence. The 13J operational lifecycle remains open. No merge,
 remote migration or deployment occurred. 13M remains the integrated release
 validation and preparation stage.
+
+### 13M — integrated validation and release preparation
+
+The full local test suite and production build passed on the campaign
+candidate. The D1 test now supports the installed Miniflare API. The browser
+suite also exercises the built application with real local account routes
+and an isolated database. See [release preparation](grand-campaign-release.md)
+for evidence, the current main conflicts, deployment safeguards and rollback.
+
+The trial integration with main has unresolved conflicts. The final
+Consolidated merge gate must run on the reconciled candidate. No merge,
+remote migration or deployment occurred. The operational lifecycle noted in
+13J remains open.

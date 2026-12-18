@@ -10,13 +10,14 @@ const require=createRequire(import.meta.url);
 let miniflare;
 try{miniflare=require('miniflare');}
 catch{miniflare=createRequire(require.resolve('wrangler'))('miniflare');}
-const {Miniflare}=miniflare;
+const {Miniflare,convertV4MiniflareOptions}=miniflare;
 test('13L Cloudflare D1 preserves campaign state across runtime restarts',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'grand-d1-'));
  let mf,db;
  const start=async()=>{
-  mf=new Miniflare({modules:true,script:'export default { fetch() { return new Response("ok"); } }',
-   d1Databases:{DB:'grand-campaign-test'},d1Persist:dir});
+  const options={modules:true,script:'export default { fetch() { return new Response("ok"); } }',
+   d1Databases:{DB:'grand-campaign-test'},d1Persist:dir};
+  mf=new Miniflare(convertV4MiniflareOptions?{...convertV4MiniflareOptions(options),resourcePersistencePath:dir}:options);
   db=await mf.getD1Database('DB');
  };
  async function call(user,path,body){
