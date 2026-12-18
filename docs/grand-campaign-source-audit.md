@@ -1,36 +1,58 @@
-# Grand Campaign Source Audit
+# Grand Campaign Rule Reconciliation
 
-## Authority
+## Authority and interpretation
 
-*Advent of Galactic Wars — Completely Unauthorized Kitchen Sink Edition*, draft 17 April 2013, chapter 14 (PDF pp. 270–285) and Appendix C (PDF p. 288). This is an unofficial source. Chapter 13 is the tactical campaign reference. Existing B5W 2E rules govern tactical resolution. Page numbers here refer to PDF pages.
+Source: Advent of Galactic Wars — Completely Unauthorized Kitchen Sink Edition, draft 17 April 2013, chapter 14 (PDF pp. 270–285), Appendix C (p. 288). Unofficial campaign rules. B5W 2E remains authoritative for existing tactical resolution. This document separates printed rules from implementation conventions. No missing ship statistics are inferred.
 
-## Initial inventory
+## Source decisions
 
-| Source | Area | Planned stage |
+| Reference | Printed rule or subject | Implementation decision |
 |---|---|---|
-| 14.1–14.2, pp. 270–272 | Galaxy generation, celestial bodies, resources and routes | 13E, 13C |
-| 14.3, pp. 272–274 | Production, facilities and construction | 13D |
-| 14.4–14.8, pp. 274–277 | Strategic orders, movement and operational context | 13E, 13J |
-| 14.9–14.13, pp. 277–280 | Encounter handoff and persistent outcomes | 13J |
-| 14.14–14.15, pp. 280–282 | Colony administration and first contact | 13I, 13F |
-| 14.16–14.22, pp. 282–285 | Research, government, diplomacy and economic tiers | 13H, 13F, 13C |
-| Appendix C, p. 288 | Strategic and tactical phase ordering | 13A, 13J |
+| 14.1, pp. 270–271 | Hex generation, bodies, populations, deposits and gates | Seed generation once and persist results. Support authored maps too. Keep physical bodies distinct from system ownership. Store initial die results and derived values. |
+| 14.1.2, p. 270 | Up to four beacon links, closest eligible gates, no duplicate intersystem lane | Model gates and lanes separately. Validate capacities and connectivity. Home systems require an external link. Do not silently regenerate a map on reload. |
+| 14.1.3–14.1.9, pp. 270–271 | Body types have distinct population caps, growth, food, economic and maintenance values | Store type, population, growth progress, deposits and generated values separately. Enforce belt eligibility by faction profile. Use a versioned table for each body type. |
+| 14.2–14.2.1, p. 271 | Credits, devaluation and mutually agreed trade; trade bonus begins on the next strategic turn | Use integer ledger entries and explicit treaty effective turns. Referee-dependent devaluation is a scenario event, never an automatic judgement. |
+| 14.2.2–14.2.3, pp. 271–272 | Gate access, closure, construction and upgrades | Distinguish access policy from operational status. Reserve costs on acceptance, mark upgrades unavailable for their printed duration. Resolve route availability at the authoritative turn boundary. |
+| 14.3.1–14.3.2, pp. 272–273 | Facilities have capabilities, costs, maintenance and production rates; ship construction duration uses rounded-up factor/rate | Version facility profiles. Queue jobs against specific facilities; reserve inputs once. Validate size eligibility and source costs before enqueueing. |
+| 14.3.2.4–14.3.2.5, p. 273 | Dry docks and retooling have distinct costs, prerequisites and time | Represent these as separate job kinds. Do not treat a dry dock as an ordinary construction yard. Preserve original ownership and retool status. |
+| 14.3.3–14.3.6, pp. 273–274 | Training facilities, decommissioning, base construction and capacity | Keep facility capacities and maintenance explicit. Decommissioned assets retain location and identity. Apply source-specific reactivation requirements. |
+| 14.3.7–14.3.9, p. 274 | Fleet-wide availability, exploration exception and vessel decommissioning | Apply restrictions to the whole eligible fleet. Exploration is an explicit scenario setting. Retain service-date validation and archived assets. |
+| 14.4, pp. 274–275 | Maintenance, endurance and supply are distinct | Track separate due dates, reserve stores and maintenance status. Supply range is four hyperspace hexes, with eligible depots extending it. Persist out-of-maintenance duration and pass its effects to existing rules interfaces. |
+| 14.5–14.6, pp. 276–278 | Orders and movement operate across hyperspace and local space | Store order intent, origin, destination, route and progress. Use slowest eligible ship for coherent force speed. Local movement uses half speed rounded up. Validate restrictions before accepting orders. Delegate encounter resolution to existing systems. |
+| 14.7–14.8, pp. 278–279 | Local theaters and intelligence have separate scopes | Represent theater membership explicitly. Keep private observations separate from authoritative positions. Publish only authorised projections and retain observation timestamps. |
+| 14.9–14.10, pp. 279–280 | Encounters and experience affect persistent units and crews | Use existing encounter interfaces and persistent result receipts. Track crew identity and experience separately from hull identity. Apply source eligibility and awards once. |
+| 14.11–14.13, pp. 280–281 | Restoration, variant conversion and salvage have distinct eligibility | Separate facility jobs, conversion and salvage receipts. Preserve unit identity and condition; never recreate a lost unit from a replay. Use reviewed catalogue relationships. |
+| 14.14, pp. 281–282 | Ownership changes can leave mixed populations and continuing unrest | Model colony ownership, population groups and occupation separately. Preserve historic population and ownership records. Consequential contested outcomes require reviewed scenario rules and explicit adjudication. |
+| 14.15, p. 283 | First contact uses a modified roll and communications restrictions | Store one contact record per empire pair. Persist modifiers and result. Keep diplomatic access separate from general visibility. Route unresolved encounters through the existing adjudication boundary. |
+| 14.16, p. 283 | Research advances availability by a technology year; 100 points per year at 30 credits per point | Track each empire's year and research balance. Joint agreements produce separate recorded rolls for each party. Validate availability at order time and completion. |
+| 14.17, pp. 283–284 | Empire-wide unrest, production modifiers and possible civil war | Store unrest and event history. Evaluate at strategic upkeep. Use source thresholds and explicit event receipts. Referee-discretion modifiers require scenario policy. |
+| 14.18–14.20, p. 284 | Espionage, news and cargo | Separate private intelligence from public news. Cargo uses typed quantities and capacity. Trade transfers must be atomic and cannot spend the same stock twice. |
+| 14.21–14.22, pp. 284–285 | Diplomacy requires ambassador travel; four economic starting tiers | Track ambassador location, meeting and agreement effective dates. Use source tier packages as scenario presets, with explicit overrides recorded. |
+| Appendix C, p. 288 | Strategic upkeep and orders; four tactical turns per strategic turn | Use a durable strategic phase and four tactical turn slots. Preserve Appendix C ordering. The existing campaign pulse is not yet proven equivalent to a tactical turn. |
 
-## Turn boundary
+## Economic reconciliation
 
-Appendix C places upkeep and strategic orders on the strategic turn, with four tactical turns per strategic turn. Upkeep covers completion, production, trade, food, maintenance and supply checks. The order phase covers production, training and government choices. The tactical sequence has separate order and action phases. The existing tactical campaign uses pulses, so equivalence is not yet established. Record the mapping before implementing clock advancement.
+Body profiles are source-derived. Population cap, growth interval and farming differ by type. Terrestrial and oceanic bodies have a cap of 60 and 40 respectively. Barren, irradiated and asteroid bodies have a cap of 20, while gas giants have no colony population capacity. Growth intervals are 5, 15, 10 and 20 strategic turns for terrestrial, oceanic, barren and irradiated bodies. Asteroid eligibility is faction-specific. Consult 14.1.5–14.1.9 for the complete profile before implementation.
 
-## Architecture proposal
+Trade requires both parties' agreement and adds 10% to economic value beginning the following strategic turn. Maintain separate credit, ore, HA ore, food and maintenance balances. Do not equate economic value with maintenance capacity. Deposit quantity is generated once under 14.1.4 and remains a persistent resource.
 
-Use a separately versioned grand campaign aggregate linked to tactical campaigns by stable IDs. Keep strategic orders and private projections server-side. Store resolved turn receipts and resource ledger entries atomically. Reuse the existing authentication, ownership, migration and campaign persistence patterns. Design a narrow adapter for tactical handoff and return without duplicating the tactical engine. Grand campaign availability remains opt-in.
+Production is constrained by facility type and rate. Ship build duration is the ceiling of the source factor divided by production rate. Costs, eligibility and capacity must be validated together. Facility maintenance failure halts work. Research and government effects have their own scheduled completion/effective turns.
 
-## Open decisions
+The source allows referee judgement and contains ambiguous rounding and timing. Proposed conventions are recorded below and must be confirmed before affected runtime behaviour is enabled.
 
-- Confirm how strategic turns map to existing pulses and how to pause for unresolved encounters.
-- Review resource rounding, facility capacity, upkeep timing and scenario defaults against the source before coding.
-- Establish visibility and simultaneous-order rules for diplomacy and intelligence.
-- Audit the remaining chapter subsections individually and record exclusions before marking 13A complete.
+## Decisions and unresolved interpretations
 
-## Evidence
+| Topic | Decision | Status |
+|---|---|---|
+| Clocks | Keep strategic turns, tactical turns and campaign pulses separate. Store integer counters and an explicit mapping policy. | Architecture fixed; mapping needs designer confirmation |
+| Rounding | Keep exact fractional intermediate values; round only at a documented rule boundary. Reject fractional stock until a scenario policy is approved. | Proposed convention |
+| Resource timing | Reserve at order acceptance, consume on completion or according to a documented cancellation policy. Apply upkeep in a single deterministic phase. | Proposed convention |
+| Parallel orders | Validate against a frozen phase snapshot; resolve in stable order with persisted random receipts. Never expose another player's pending orders. | Architecture fixed |
+| Trade stacking | Track each agreement separately. The source does not settle multiple concurrent bonuses or caps. | Designer decision required |
+| Devaluation and discretionary events | Only explicit scenario/referee events can trigger discretionary effects. | Architecture fixed |
+| Encounter handoff | Link to the existing tactical campaign using stable IDs and immutable result receipts. Pause affected strategic progression until resolved. | Architecture fixed |
+| Contested ownership | Maintain provisional status until an authoritative result or referee ruling is recorded. | Architecture fixed |
+| Optional rules | Enable only reviewed scenario policies. Unsupported cases produce a clear validation error. | Architecture fixed |
+| Long campaigns | Paginate history and bound per-request data. Preserve receipts and private history. | Architecture fixed |
 
-Initial source review on 18 December 2026. No runtime tests have been run for Stage 13A. This inventory is a starting audit, not a completed rules specification.
+No runtime implementation is authorised by a source citation alone. Decisions marked proposed or requiring confirmation remain gated. Further source verification is required for each detailed table before coding.

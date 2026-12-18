@@ -10,7 +10,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 
 | Stage | Deliverable | Status |
 |---|---|---|
-| 13A | Source audit, boundaries, decisions and architecture | In progress |
+| 13A | Source audit, boundaries, decisions and architecture | Documented; decisions pending review |
 | 13B | Persistent empires and territories | Pending |
 | 13C | Planetary economy and resource ledger | Pending |
 | 13D | Industry and production queues | Pending |
@@ -36,3 +36,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 ## Progress
 
 Initial checkpoint on 18 December 2026. Branch created from PR #408 candidate. Source audit started in [grand-campaign-source-audit.md](grand-campaign-source-audit.md). No runtime implementation or deployment yet.
+
+## 13A reconciliation checkpoint
+
+Detailed source reconciliation and architecture decisions are recorded in the source audit and [architecture decisions](grand-campaign-architecture.md). Runtime implementation has not begun. Confirm the clock mapping, rounding and trade stacking before enabling affected rules. The implementation sequence remains subject to these decisions.

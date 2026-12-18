@@ -1,0 +1,43 @@
+# Grand Campaign Architecture Decisions
+
+## Boundaries
+
+- Add a distinct grand campaign domain under shared modules. Keep versioned definitions, state validation, order validation, phase resolution and projections separate. Avoid dependencies from standalone battle code to the grand campaign.
+- Add Worker routes behind a new opt-in flag. Reuse authentication and membership checks. Every mutation checks campaign membership, expected revision, phase and an idempotency key.
+- Use additive database migrations for campaign metadata, membership, revision-bound state, private orders, ledger and resolution receipts. Use atomic compare-and-swap batches. Retain existing tactical snapshot readers and migrations unchanged.
+- Keep immutable source profiles separate from campaign instances. Persist generated values, random outcomes, phase receipts and scenario policy versions. Do not reroll on load.
+- Expose public, owner and referee projections independently. Filter all API responses and event feeds. Treat inaccessible objects as absent in player views.
+- Use a narrow tactical adapter with stable campaign/unit IDs, linked battle IDs, revision checks and exactly-once result application. Reuse existing battle services. Pause only the affected strategic scope where supported.
+- UI routes include an empire overview, map, economy ledger, production queues, diplomacy and orders. Show phase readiness, outstanding decisions and the last committed revision. Avoid changing standalone navigation.
+
+## Interfaces and invariants
+
+| Boundary | Contract |
+|---|---|
+| Definitions | Versioned scenario, body/facility profiles, initial state and explicit optional policies |
+| Commands | Actor, campaign ID, expected revision, request ID and validated intent |
+| Resolver | Immutable phase snapshot plus persisted random stream produces next state and events |
+| Ledger | Typed debit/credit entries balance against inventory; no negative spendable stock |
+| Persistence | Atomic revision update, receipts and ledger; replay returns previous result |
+| Projection | Audience-specific read model; no private order or intelligence leakage |
+| Tactical adapter | Stable identity, legal transfer, immutable result and idempotent return |
+
+## Turn lifecycle
+
+1. Resolve strategic upkeep once, including completions, income, maintenance and status checks.
+2. Accept private strategic orders and government choices under phase guards.
+3. Freeze the order set at the defined boundary. Resolve tactical order and action phases in the published sequence.
+4. Persist encounter handoffs and wait for valid receipts before advancing affected state.
+5. After four tactical turns, advance to the next strategic boundary under the approved clock policy.
+
+The sequence above is a proposed software lifecycle. The source does not define how existing tactical campaign pulses map to Appendix C turns. No automatic conversion is enabled until the mapping is approved.
+
+## Delivery and verification
+
+13B establishes identity, membership and persistence. 13C adds a pure economic ledger with source fixtures. 13D adds facility queues and resource reservation. 13E adds map and route validation; its geometry contract must be available to 13B fixtures. 13F and 13G add agreements and private information. 13H and 13I add research and colony state. 13J connects existing tactical records through the adapter. 13K builds the interface. 13L exercises two independent accounts, save/reopen, replay and privacy. 13M runs the integrated gate and prepares release documentation.
+
+Each milestone requires targeted tests, source references and a recorded commit. Include migration rollback compatibility, duplicate requests, stale revisions, deterministic replay, insufficient funds, visibility and concurrent updates. Full release validation belongs at 13M.
+
+## Release safeguards
+
+Keep the feature disabled by default. Use isolated preview databases and accounts. Never alter production campaign records for testing. A rollback must retain readers for any persisted new format. No automatic merge or deployment.
