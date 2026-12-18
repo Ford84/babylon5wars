@@ -91,7 +91,8 @@ try{
    assert.equal(p.renderedUrl,scion.url,'Expected actual Scion model, not fallback');
    assert.ok(p.meshCount>0&&close(p.extent,scion.mapSize*MAP_MODEL_SCALE)&&p.q===10&&p.r===10,'Incorrect Scion footprint or hex: '+JSON.stringify(p));
   }
-  assert.ok(Math.hypot(pods[0].x-pods[1].x,pods[0].z-pods[1].z)>=16-1e-5);
+  assert.ok(close(pods[0].x,pods[1].x)&&close(pods[0].z,pods[1].z),'Same-hex pods must share the horizontal anchor');
+  assert.ok(Math.abs(pods[0].y-pods[1].y)>=4-1e-5,'Same-hex pods must be separated vertically');
   for(const u of initial.entries){assert.ok(close(u.anchor.x,initial.anchors[u.id].x)&&close(u.anchor.z,initial.anchors[u.id].z));}
   const whiteStar=initial.entries.find(u=>u.id==='white-star');
   assert.equal(whiteStar.url,'/models/ships/minbari-white-star-textured.glb.gz');
