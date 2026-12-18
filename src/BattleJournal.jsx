@@ -67,5 +67,3 @@ export default function BattleJournal({events,ships,members,loadOlder}){
   {e.event_type==='combat_dice'&&<details><summary>Server Dice Journal</summary>{p.rolls.map(r=><p key={r.attackId}>{label(r.attackId.split(':')[0])}: Attack {r.roll} · Location {r.locationRoll} · Primary {r.primaryRoll} · {r.hit===false?'Miss · No Damage Roll':'Damage '+r.damageDice.join(', ')}</p>)}</details>}
  </li>;})}</ol>{error&&<p className="error" role="alert">{error}</p>}{loadOlder&&all.length>=100&&!exhausted&&<button className="secondary" disabled={loading} onClick={more}>{loading?'Loading…':'Load Earlier Log Entries'}</button>}</details>;
 }
-
-

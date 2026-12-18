@@ -169,4 +169,3 @@ export function adjudicateVorchanShipTier({firePlayerOrder,ships,attacks,rollJou
  }
  return {simultaneousTier:'ship',states,outcomes,pending,exposures,...(cssActive&&!cssTrackReplay?{cssStates,cssPublicOutcomes,cssPrivateOutcomes}:{}),baseSectionLedger:ledger,...(epEffects.length?{epEffects}:{}),complete:pending.length===0&&attacks.every(a=>a.blockers?.length===0),criticalChecksDeferred:true};
 }
-

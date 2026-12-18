@@ -99,4 +99,3 @@ function UnitBattleActions({detail,userId,send,busy,onInitiative,onAttackReveale
   {phase==='fire_commit'&&<Weapons {...props}/>}{phase==='fire_resolution'&&(detail.privateDefence||detail.damageChoice?<PrivateDefence {...props}/>:<Defence {...props}/>)}
  </section>;
 }
-

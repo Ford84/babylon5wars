@@ -14,4 +14,3 @@ export function DamageRollResult({result,volley,formula}){
  const d=volley?ballisticVolleyPresentation(formula,volley):damageCalculation(result);if(!d)return null;
  return <div className="server-dice"><p><strong>Damage Dice: {d.formula}</strong></p>{d.penalty&&<p>{d.penalty}</p>}<p>{d.arithmetic} · <strong>{volley?volley.damage:result.damage} Before Armour</strong></p>{damageRuleNotes(result).map(note=><p key={note}>{note}</p>)}</div>;
 }
-

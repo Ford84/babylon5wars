@@ -189,4 +189,3 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(adjudication.epEffects?.length)s.electroPulseDropouts={turn:s.turn,shots:[],index:0,effects:adjudication.epEffects,applied:false};
  record(s,'damage_resolved',{outcomes:adjudication.outcomes,attacks:fire.results.map(darkMatterPublicAttack)});endTurn(s,die);
 }
-

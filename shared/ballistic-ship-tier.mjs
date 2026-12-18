@@ -231,4 +231,3 @@ export function chooseBallisticDamage(s,playerId,command){
  if(p.choiceType==='hitChart')hit.sideChoice=command.value;else if(p.choiceType==='system')hit.systemChoice=command.value;else if(p.choiceType==='fighterSlot')hit.fighterSlot=command.value;else if(p.choiceType==='diffuser')(hit.diffuserJournal??=[]).push(command.value);else fail('Unsupported ballistic damage choice');
  s.ballisticPending=null;
 }
-
