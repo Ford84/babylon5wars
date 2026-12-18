@@ -1,3 +1,4 @@
+import {hasConfederationRules} from './confederation-rules.mjs';
 import {isRepairLocked} from './repair-restoration.mjs';
 import {eligiblePhasingShields,phasingBypassesField} from './shadow-phased-weapons.mjs';
 import {fighterShieldSelection} from './fighter-advanced-defences.mjs';
@@ -102,7 +103,7 @@ export function shieldSelectionForAttack({attacker,target,turn,hull=unitHull(tar
  const previous=attacker.sameHexPrevious?.[target.id];
  const coveringIds=hull.scs.systems.filter(s=>['shield','shield-projector'].includes(s.kind)&&checkMountArc({shooter:target,target:attacker,arc:s.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed).map(s=>s.id);
  const eligible=eligiblePhasingShields(weapon,hull,d.shields,isFirstOneTechnology(sensorProfile(target)));
- return selectShield(eligible,{range,attackerKind:attacker.kind??'ship',coveringIds:coveringIds.filter(id=>eligible.some(s=>s.id===id)),selectedId});
+ return selectShield(eligible,{range,attackerKind:attacker.kind??'ship',coveringIds:coveringIds.filter(id=>eligible.some(s=>s.id===id)),selectedId,sameHexFighterProtection:hasConfederationRules(hull)});
 }
 export function shieldForAttack(args){
  let selection=shieldSelectionForAttack(args);

@@ -1,3 +1,4 @@
+import {hasConfederationRules} from './confederation-rules.mjs';
 import {regenerativeGeometryChoices} from './regenerative-combat.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {phaseDefenceModifier} from './shadow-phasing.mjs';
@@ -38,7 +39,7 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  // Fighters have an offensive bonus, not allocated OEW. Partial burnout does
  // not grant the ship-OEW exception to fighters.
  if(!weapon.snapFire&&jammer==='partial'&&!targetJammer){modifiers.rangePenalty+=modifiers.baseRangePenalty;modifiers.jammerPenalty=modifiers.baseRangePenalty;if(modifiers.chanceToHit!==null)modifiers.chanceToHit+=modifiers.baseRangePenalty;}
- const shield=weapon.snapFire?null:shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId,weapon});
+ const shield=weapon.snapFire&&!(range===0&&hasConfederationRules(hull))?null:shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId,weapon});
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
  const weaponCategory=category?.toLowerCase(),weaponOrigin=weaponTechnologyOrigin(weapon,fighterFlightData(flight.flightType)),firstOneWeapon=weaponOrigin==='first-one';

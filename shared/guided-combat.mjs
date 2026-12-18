@@ -1,3 +1,4 @@
+import {hasConfederationRules,isFighterAttack} from './confederation-rules.mjs';
 import {resolveMassDriverHit} from './mass-driver-combat.mjs';
 import {fighterTendrilChoice} from './shadow-fighter-bombs.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
@@ -326,8 +327,8 @@ function finishGuidedDamage(s,weapon,source,target,targetHull){
  const r=s.resolution,a=r.attack,d=diceFor(s);
    if(targetHull?.regenerativeShields&&weapon.id!=='mass-driver'){
     const direction=a.collateralAspect??facingDirections(source,target,{sameHexPrevious:source.sameHexPrevious?.[target.id]});
-    if(weapon.shieldBypass!=='tri-phasic'&&!(hexDistance(source,target)===0&&['fighter-flight','fighter','shuttle'].includes(source.kind))){
-     const choices=regenerativeFacingChoices(direction.relative);
+    if(weapon.shieldBypass!=='tri-phasic'&&!(hexDistance(source,target)===0&&(source.kind==='shuttle'||isFighterAttack(source.kind)&&!hasConfederationRules(targetHull)))){
+     const choices=regenerativeFacingChoices(direction.relative,{allowUnknown:hasConfederationRules(targetHull)&&hexDistance(source,target)===0&&isFighterAttack(source.kind)});
      if(choices.length>1&&!s.choices[a.id]?.regenerativeFacing){
       r.stage='regenerative_choice';r.actorId=target.owner_id;r.candidates=choices;return false;
      }

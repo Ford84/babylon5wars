@@ -1,3 +1,4 @@
+import {hasConfederationRules} from './confederation-rules.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {createAdaptiveArmour,adaptiveOptions,allocateAdaptiveArmour,recordAdaptiveExposure,adaptiveProtection} from './adaptive-armour.mjs';
 import {selectShield} from './shields.mjs';
@@ -8,7 +9,7 @@ export function fighterShieldStrength(flight){
 }
 export function fighterShieldSelection(flight,{range,attackerKind,selectedId}){
  const strength=fighterShieldStrength(flight),id='fighter-em-shield';
- return selectShield(strength?[{id,strength,absorptionDisabled:false}]:[],{range,attackerKind,coveringIds:strength?[id]:[],selectedId});
+ return selectShield(strength?[{id,strength,absorptionDisabled:false}]:[],{range,attackerKind,coveringIds:strength?[id]:[],selectedId,sameHexFighterProtection:hasConfederationRules(fighterFlightData(flight.flightType))});
 }
 // No preassigned adaptation is printed on the FCS. Each fighter has its own pool.
 export function fighterAdaptiveState(data,fighter){

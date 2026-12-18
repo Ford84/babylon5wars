@@ -1,4 +1,6 @@
-import {initialWarpDrive,updateWarpEngines,shutdownWarpEngine,declareWarp,resolveWarpDeparture} from './warp-drive.mjs';
+import {applyReactorCritical} from './reactor-critical-effects.mjs';
+import {hullProfile as warpHullFor} from './hull-registry.mjs';
+import {initialWarpDrive,updateWarpEngines,shutdownWarpEngine,declareWarp,resolveWarpDeparture,disableWarpEngine} from './warp-drive.mjs';
 import {scopedDice} from './dice.mjs';
 // Only a source-reviewed hull may opt in. Nacelles use canonical damage tracks.
 export function warpConfig(hull){
@@ -13,6 +15,13 @@ export function warpConfig(hull){
 }
 export function initialBattleWarp(hull){
  const c=warpConfig(hull);return c?initialWarpDrive({...c,readyTurn:1}):null;
+}
+// Called by a source-reviewed system-disable event, not by voluntary power
+// deactivation. The checkpoint persists through turn changes and repairs.
+export function disableBattleWarpEngine(trial,{id,turn}){
+ const next=structuredClone(trial),d=next.condition?.damage;
+ if(!d?.warpDrive)throw new RangeError('Missing warp checkpoint');
+ d.warpDrive=disableWarpEngine(d.warpDrive,{id,turn});return next;
 }
 export function warpFiringBlocked(damage,turn){return Number.isSafeInteger(turn)&&damage?.warpDrive?.declaredTurn===turn;}
 export function commitBattleWarp(hull,trial,turn,{depart=false,shutdownEngine=null}={}){
@@ -37,11 +46,13 @@ export function finishBattleWarp(ship,turn,die,record=()=>{}){
  let w=updateWarpEngines(d.warpDrive,{turn,marked});
  if(w.declaredTurn===turn){
   const roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Warp Departure',privateTo:ship.owner_id});
-  const rolls=Object.fromEntries(Object.entries(w.engines).filter(([,e])=>!e.shutdown).map(([id])=>[id,roll(100)]));
+  const rolls=Object.fromEntries(Object.entries(w.engines).filter(([,e])=>!e.shutdown&&!e.disabled).map(([id])=>[id,roll(100)]));
   const result=resolveWarpDeparture(w,{turn,rolls});w=result.state;
   if(result.reactorCritical){
-   if(t.condition.effects.containmentBreach)d.shipDestroyed=true;
-   else {t.condition.effects.reactorLoss+=result.reactorCritical.powerLoss;t.condition.effects.containmentBreach=true;}
+   const hull=warpHullFor(t.libraryId),alreadyBreached=t.condition.effects.containmentBreach;
+   const outcome=applyReactorCritical(t.condition,hull,27);
+   t.condition.effects=outcome.condition.effects;
+   if(outcome.destroyed||alreadyBreached)d.shipDestroyed=true;
    record('warp_containment_breach',{shipId:ship.id});
   }
   if(result.departed){ship.withdrawn=true;ship.escaped=true;record('ship_warp_departed',{shipId:ship.id});}

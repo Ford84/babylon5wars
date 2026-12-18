@@ -12,10 +12,10 @@ export function shieldSnapshot(systems){
   return Object.freeze({id:s.id,absorptionDisabled:s.absorptionDisabled===true,strength:s.destroyed||s.deactivated?0:Math.max(0,s.strength-(s.criticalLoss??0))});
  }));
 }
-export function selectShield(snapshot,{range,attackerKind,coveringIds,selectedId}){
+export function selectShield(snapshot,{range,attackerKind,coveringIds,selectedId,sameHexFighterProtection=false}){
  require(integer(range)&&typeof attackerKind==='string'&&Array.isArray(coveringIds),'Verified attack geometry required');
  require(coveringIds.every(id=>snapshot.some(s=>s.id===id)),'Unknown covering shield');
- if(range===0&&['fighter','fighter-flight','shuttle','combat-flyer'].includes(attackerKind))return {shield:null,choices:[],bypassed:true};
+ if(range===0&&['fighter','fighter-flight','shuttle','combat-flyer'].includes(attackerKind)&&!(sameHexFighterProtection&&['fighter','fighter-flight'].includes(attackerKind)))return {shield:null,choices:[],bypassed:true};
  const choices=snapshot.filter(s=>s.strength>0&&coveringIds.includes(s.id));
  if(selectedId!=null)require(choices.some(s=>s.id===selectedId),'Shield selection unavailable');
  const shield=selectedId!=null?choices.find(s=>s.id===selectedId):choices.length===1?choices[0]:null;

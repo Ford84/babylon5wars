@@ -15,12 +15,12 @@ export default function ConfederationPowerActions({hull,trial,turn,off,dead,inac
  });
  const transfers=orders.transfers??[];
  const setTransfer=(index,patch)=>setOrders(old=>({...old,transfers:(old.transfers??[]).map((t,i)=>i===index?{...t,...patch}:t)}));
- const canDepart=warp&&ws&&turn>=ws.readyTurn&&!ws.breached&&!trial.condition.effects.containmentBreach&&!off;
+ const canDepart=warp&&ws&&Object.values(ws.engines).some(e=>!e.shutdown&&!e.disabled)&&turn>=ws.readyTurn&&!ws.breached&&!trial.condition.effects.containmentBreach&&!off;
  return <>
  {warp&&<fieldset disabled={off}><legend>Warp Drive</legend>
  <p>Departure Ready Turn {ws?.readyTurn??'Unavailable'}</p>
  <label className="check-row"><input type="checkbox" checked={depart} disabled={!canDepart} onChange={e=>setDepart(e.target.checked)}/>Declare Warp Departure</label>
- <label>Shut Down Nacelle<select value={shutdownEngine} disabled={depart} onChange={e=>setShutdownEngine(e.target.value)}><option value="">None</option>{warp.engineIds.filter(id=>!dead.includes(id)&&!ws?.engines[id]?.shutdown).map(id=><option key={id} value={id}>{id}</option>)}</select></label>
+ <label>Shut Down Nacelle<select value={shutdownEngine} disabled={depart} onChange={e=>setShutdownEngine(e.target.value)}><option value="">None</option>{warp.engineIds.filter(id=>!dead.includes(id)&&!ws?.engines[id]?.shutdown&&!ws?.engines[id]?.disabled).map(id=><option key={id} value={id}>{id}</option>)}</select></label>
  </fieldset>}
  {regen&&<fieldset disabled={off||inactive.includes(regen.generatorId)||dead.includes(regen.generatorId)}><legend>Regenerative Shields</legend>
  {faces.map(f=><label key={f}>{f} · {rs?.strength[f]??0}/{rs?.maximum[f]??regen.maxStrength[f]} · Extra Capacity<input type="number" min="0" max={Math.floor(regen.maxStrength[f]/2)} value={orders.capacityPurchases?.[f]??0} onChange={e=>patch('capacityPurchases',f,number(e.target.value))}/></label>)}

@@ -1,3 +1,4 @@
+import {applyReactorCritical} from './reactor-critical-effects.mjs';
 import {elintPodCapacity} from './confederation-sensors.mjs';
 import {isFirstOneTechnology} from './first-one-technology.mjs';
 import {specialCondition} from './shadow-special-scenarios.mjs';
@@ -185,9 +186,11 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,dif
   }else if(sys.kind==='reactor'&&isStarbase(hullProfile(trial.libraryId))){
    e.baseReactors??={};const crit=baseReactorCritical({hull:hullProfile(trial.libraryId),systemId:id,roll,marked,modifier:enhancement,previous:e.baseReactors[id]});e.baseReactors[id]=crit;entry.modifier=crit.damageModifier+enhancement;entry.total=crit.total;entry.modifierBreakdown.marked=crit.damageModifier;entry.effects=[...(crit.loss?['Section Reactor Power Reduced By '+crit.loss]:[]),...(roll===20?['Reactor Isolated']:[]),...(crit.containmentBreach?['Section Containment Breach']:[])];
   }else if(sys.kind==='reactor'){
-   const loss=m<11?0:m<15?2:m<19?4:m<27?8:10;e.reactorLoss+=loss;
-   if(loss)entry.effects.push('Reactor Power Reduced By '+loss);
-   if(m>=27&&reactorOverloadAllowed(hullProfile(trial.libraryId))){e.containmentBreach=true;entry.effects.push('Containment Breach');}
+   const outcome=applyReactorCritical(c,hullProfile(trial.libraryId),m);
+   Object.assign(c,outcome.condition);
+   if(outcome.loss)entry.effects.push('Reactor Power Reduced By '+outcome.loss);
+   if(outcome.breach)entry.effects.push('Containment Breach');
+   if(outcome.destroyed)entry.effects.push('Ship Destroyed');
   }else if(sys.kind==='command'&&hasBackupCommand(hullProfile(trial.libraryId))){
    entry.effects=applyCommandCritical(e,id,m,turn,n.ewAllocation);
   }else if(sys.kind==='command'||sys.kind==='control'&&check.kind==='control-destroyed'){

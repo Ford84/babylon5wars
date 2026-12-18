@@ -98,3 +98,37 @@ Propulsion, power and shielding are still not fully closed. Source-specific
 permanent-loss routing, ionically disabled nacelle recovery, special shield
 composition and other unverified interactions remain deferred. Piercing
 and other specialised paths require separate verification. No hull is enabled.
+
+### Designer decisions — propulsion, power and shields
+
+The designer confirmed that ordinary rules govern destroyed systems and power
+loss unless a Confederation exception is explicitly stated. Disabled warp
+nacelles remain offline for the battle. A maximum reactor critical uses the
+normal reactor procedure, including destruction risk. Same-hex fighters do
+not bypass Confederation shielding.
+
+The shared reactor-critical path now handles the Confederation repeat-breach
+consequence. Warp checkpoints retain disabled nacelles and exclude them from
+departure checks. Same-hex fighter protection is opt-in through the reviewed
+`confederationRules.verified` profile flag. Existing races retain their rules.
+Where no exact regenerative bearing is available, the defender must choose
+a facing; the code does not assign a fabricated angle.
+
+The normal power budget already accounts for destroyed systems. The separate
+permanent-loss checkpoint is retained for explicit permanent-loss exceptions.
+No new power loss is inferred merely from destruction.
+
+Focused tests cover persistent nacelle disable, battle warp resolution,
+ordinary reactor critical resolution, and same-hex protection. The disable
+checkpoint is available to source-reviewed system-disable events. Event
+routing for specialised effects remains part of the special-damage stage.
+No Confederation hulls or fighters have been enabled.
+
+Special shield interactions and same-hex cases without a verified approach
+still need source-specific verification. Keep the PR draft until the remaining
+Phase 11 criteria are met.
+
+Verification for the designer-decision follow-up: full local `npm test`
+passed 4,035 tests and `npm run build` passed with the existing Vite chunk
+warning. The final focused run passed 39 tests, including two additional
+battle/critical assertions added after the full run began.

@@ -11,7 +11,7 @@ export function initialWarpDrive({delay,engines,readyTurn}){
   ids.add(e.id);
  }
  return {delay,readyTurn,declaredTurn:null,breached:false,departed:false,
-  engines:Object.fromEntries(engines.map(e=>[e.id,{boxes:e.boxes,marked:0,shutdown:false}]))};
+  engines:Object.fromEntries(engines.map(e=>[e.id,{boxes:e.boxes,marked:0,shutdown:false,disabled:false}]))};
 }
 // Damage is reconciled from the physical system tracks. Destruction on the
 // departure turn is retained even if the next delay would otherwise increase.
@@ -28,23 +28,31 @@ export function updateWarpEngines(state,{turn,marked}){
  }
  return next;
 }
+// A disabled nacelle stays offline for the battle. This is distinct from
+// voluntary shutdown and physical destruction.
+export function disableWarpEngine(state,{id,turn}){
+ check(state&&nat(turn)&&turn>0&&!state.departed,'Invalid warp disable');
+ const next=structuredClone(state),e=next.engines[id];
+ check(e,'Unknown warp engine');
+ e.disabled=true;return next;
+}
 export function shutdownWarpEngine(state,{id,turn}){
  check(state&&nat(turn)&&turn>0&&!state.departed&&state.declaredTurn===null,'Invalid warp shutdown');
  const next=structuredClone(state),e=next.engines[id];
- check(e&&!e.shutdown&&e.marked<e.boxes&&Object.values(next.engines).filter(x=>!x.shutdown&&x.marked<x.boxes).length>2&&next.shutdownTurn!==turn,'Warp shutdown unavailable');
+ check(e&&!e.shutdown&&!e.disabled&&Object.values(next.engines).filter(x=>!x.shutdown&&!x.disabled&&x.marked<x.boxes).length>2&&next.shutdownTurn!==turn,'Warp shutdown unavailable');
  e.shutdown=true;next.readyTurn++;next.shutdownTurn=turn;return next;
 }
 export function declareWarp(state,{turn,phase,authorized,hyperspace=false}){
- check(state&&nat(turn)&&turn>0&&phase==='turn-start'&&authorized===true&&!state.departed&&state.declaredTurn===null&&!state.breached&&turn>=state.readyTurn,'Warp departure unavailable');
+ check(state&&Object.values(state.engines).some(e=>!e.shutdown&&!e.disabled)&&nat(turn)&&turn>0&&phase==='turn-start'&&authorized===true&&!state.departed&&state.declaredTurn===null&&!state.breached&&turn>=state.readyTurn,'Warp departure unavailable');
  // Confederation explicitly permits departure in hyperspace.
  return {...structuredClone(state),declaredTurn:turn,hyperspace:!!hyperspace};
 }
 export function resolveWarpDeparture(state,{turn,rolls}){
  check(state&&state.declaredTurn===turn&&!state.departed&&rolls&&typeof rolls==='object','No declared warp departure');
  const next=structuredClone(state),checks=[];
- const engines=Object.entries(next.engines).filter(([,e])=>!e.shutdown);
+ const engines=Object.entries(next.engines).filter(([,e])=>!e.shutdown&&!e.disabled);
  check(Object.keys(rolls).length===engines.length&&engines.every(([id])=>Number.isSafeInteger(rolls[id])&&rolls[id]>=1&&rolls[id]<=100),'One percentile roll per applicable engine required');
- let failed=false,breach=!!next.departureDestruction;
+ let failed=engines.length===0,breach=!!next.departureDestruction;
  for(const [id,e] of engines){
   const chance=Math.min(100,e.marked),roll=rolls[id],failure=roll<=chance;
   // A failure within half the failure range causes a breach.
