@@ -647,3 +647,6 @@ Kitchen Sink §6.9 p60 defines field-holder recovery and escape carrier capacity
 
 
 - Grand campaign 13E: Kitchen Sink §§14.1–14.1.2, 14.2.2–14.2.3 (pp. 270–272) and §§14.6.1, 14.6.3 (pp. 277–278). Seeded geography, gate access, construction, route quotes and fee accounting are documented in grand-campaign-source-audit.md. Movement adjudication remains separate.
+
+
+- Grand campaign 13F: Kitchen Sink §14.2.1 (p. 271) and §§14.15, 14.19–14.21 (pp. 283–285). Contact, ambassador travel, trade consent, news and cargo accounting are documented in grand-campaign-source-audit.md. Physical delivery and encounter completion require trusted adjudication.

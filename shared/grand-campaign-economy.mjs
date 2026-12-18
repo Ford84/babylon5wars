@@ -201,3 +201,44 @@ export function transferGrandCredits(state,{id,from,to,amount,source}){
  post(next.economy,account,'credits',amount*100,'income',creditId,next.economy.turn,source);
  validateGrandEconomy(next);return next;
 }
+
+// A declaration of war ends trade at the next unposted strategic boundary.
+export function endGrandTrade(state,a,b){
+ validateGrandEconomy(state);
+ const n=structuredClone(state);let changed=false;
+ for(const t of n.economy.agreements){
+  if(t.endedTurn===null&&t.empires.includes(a)&&t.empires.includes(b)){
+   t.endedTurn=Math.max(n.economy.turn,t.ratifiedTurn+1);changed=true;
+  }
+ }
+ if(!changed)return state;
+ n.revision++;validateGrandEconomy(n);return n;
+}
+
+// Authorised cargo delivery exchanges both sides' existing stock atomically.
+// Check both balances before posting either side, including same-resource trades.
+export function exchangeGrandCargo(state,{id,from,to,give,receive}){
+ validateGrandEconomy(state);
+ const allowed=['credits','ore','haOre'];
+ const valid=m=>m&&Object.getPrototypeOf(m)===Object.prototype&&Object.keys(m).length>0&&
+  Object.entries(m).every(([r,n])=>allowed.includes(r)&&nat(n)&&n>0&&Number.isSafeInteger(n*100));
+ check(key(id)&&from!==to&&valid(give)&&valid(receive),'Invalid cargo exchange');
+ const a=state.economy.accounts.find(x=>x.empireId===from),b=state.economy.accounts.find(x=>x.empireId===to);
+ check(a&&b&&Object.entries(give).every(([r,n])=>a.balance[r]>=n)&&Object.entries(receive).every(([r,n])=>b.balance[r]>=n),'Insufficient cargo');
+ let n=state;
+ const entries=[];
+ for(const [sender,recipient,goods,side] of [[from,to,give,'a'],[to,from,receive,'b']]){
+  for(const r of allowed){
+   const amount=goods[r]??0;if(!amount)continue;
+   const expenseId='cargo_'+id+'_'+side+'_'+r,source='cargo exchange '+id;
+   check(!n.economy.expenses.some(x=>x.id===expenseId),'Cargo expense ID reused');
+   n=chargeGrandResource(n,{id:expenseId,empireId:sender,resource:r,exact100:amount*100,source});
+   entries.push({recipient,r,amount,expenseId,source});
+  }
+ }
+ for(const e of entries){
+  const account=n.economy.accounts.find(x=>x.empireId===e.recipient);
+  post(n.economy,account,e.r,e.amount*100,'income','cargo-credit:'+e.expenseId,n.economy.turn,e.source);
+ }
+ n.revision=state.revision+1;validateGrandEconomy(n);return n;
+}

@@ -55,3 +55,7 @@ Economic ownership follows the system owner at upkeep. Mixed populations and con
 ## 13E geography boundary
 
 Geography is an optional versioned snapshot section. New bundled campaigns initialise a fixed example map. The generator returns scenario definitions and rolled link requests for review. Existing snapshots require an explicit trusted initialisation. Gate policies, works and route quotes use the authenticated membership projection. Link rulings and transit receipts are internal interfaces for future scenario and movement adjudicators. Gate upkeep is included in the atomic strategic turn operation. The public quote does not execute movement.
+
+## 13F diplomacy boundary
+
+Diplomacy stores contact outcomes, ambassadors, meeting consent, offers, wars and public news in a versioned snapshot. Player commands use membership-derived identity and revision guards. Private offers and contacts are projected only to the participating empires. Travel uses scenario-defined times. Trusted adjudicators record encounter completion and physical cargo delivery. Trade income remains in the existing economic ledger and is not posted twice.

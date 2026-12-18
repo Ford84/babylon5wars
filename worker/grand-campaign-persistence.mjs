@@ -89,6 +89,7 @@ export async function applyGrandEconomyOperation(db,id,expectedRevision,operatio
  return next.revision;
 }
 
+import {initialiseGrandDiplomacy,advanceGrandDiplomacy,grandDiplomacyCommand,resolveGrandFirstContact,settleGrandContact,scheduleGrandAmbassadorTravel,deliverGrandCargo} from '../shared/grand-campaign-diplomacy.mjs';
 import {initialiseGrandGeography,advanceGrandGeography,changeGrandGateAccess,orderGrandGateWorks,quoteGrandBeaconRoute,linkGrandBeacons,recordGrandGateTransit} from '../shared/grand-campaign-geography.mjs';
 import {initialiseGrandIndustry,placeGrandFactoryOrder,changeGrandFactoryStatus,advanceGrandIndustry} from '../shared/grand-campaign-industry.mjs';
 
@@ -101,6 +102,7 @@ export async function advanceGrandCampaignTurn(db,id,expectedRevision,turn) {
  let next=resolveGrandUpkeep(state,turn);
  next=advanceGrandIndustry(next,turn);
  if(next.geography)next=advanceGrandGeography(next,turn);
+ if(next.diplomacy)next=advanceGrandDiplomacy(next,turn);
  if(next===state)return state.revision;
  next.revision=state.revision+1;
  return saveGrandIndustry(db,id,state,next,expectedRevision);
@@ -174,5 +176,37 @@ export async function recordGrandGeographyRuling(db,id,expectedRevision,ruling){
  else if(ruling?.type==='transit')next=recordGrandGateTransit(state,ruling.empireId,ruling.transit);
  else throw new GrandStoreError('invalid-operation');
  if(next===state)return state.revision;
+ return saveGrandIndustry(db,id,state,next,expectedRevision);
+}
+
+export async function submitGrandDiplomacyCommand(db,id,actor,expectedRevision,command){
+ const {state}=await row(db,id,actor);
+ const member=state.members.find(m=>m.id===actor);
+ if(member.status!=='accepted'||!state.diplomacy)throw new GrandStoreError('not-found');
+ const next=grandDiplomacyCommand(state,member.empireId,command);
+ if(next!==state)await saveGrandIndustry(db,id,state,next,expectedRevision);
+ return grandCampaignView(next,actor);
+}
+// Trusted encounter and travel adjudication only. No HTTP endpoint accepts rulings.
+export async function recordGrandDiplomacyRuling(db,id,expectedRevision,ruling){
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const state=validateGrandCampaign(JSON.parse(r.state_json));
+ if(state.id!==id||state.revision!==r.revision||!state.diplomacy)throw new GrandStoreError('corrupt-state');
+ let next;
+ if(ruling?.type==='contact')next=resolveGrandFirstContact(state,ruling.contact);
+ else if(ruling?.type==='contact-resolved')next=settleGrandContact(state,ruling.resolution);
+ else if(ruling?.type==='cargo-delivered')next=deliverGrandCargo(state,ruling.delivery);
+ else if(ruling?.type==='travel')next=scheduleGrandAmbassadorTravel(state,ruling.empireId,ruling.travel);
+ else throw new GrandStoreError('invalid-operation');
+ if(next===state)return state.revision;
+ return saveGrandIndustry(db,id,state,next,expectedRevision);
+}
+export async function initialiseGrandCampaignDiplomacy(db,id,expectedRevision,definition){
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const state=validateGrandCampaign(JSON.parse(r.state_json));
+ if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ const next=initialiseGrandDiplomacy(state,definition);next.revision++;
  return saveGrandIndustry(db,id,state,next,expectedRevision);
 }

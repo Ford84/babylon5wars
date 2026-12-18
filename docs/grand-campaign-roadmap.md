@@ -15,7 +15,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13C | Planetary economy and resource ledger | Complete |
 | 13D | Industry and production queues | Factory subset complete |
 | 13E | Strategic geography and routes | Complete |
-| 13F | Diplomacy and trade | Pending |
+| 13F | Diplomacy and trade | Complete |
 | 13G | Intelligence and private information | Pending |
 | 13H | Research and availability | Pending |
 | 13I | Colonies and administration | Pending |
@@ -64,3 +64,11 @@ Strategic axial coordinates, seeded galaxy generation, unknown hex markers, beac
 The bundled map is fictional. Generated maps require a scenario ruling for home systems and valid initial links. Impossible link rolls are rejected for scenario review. Actual fleet movement, off-beacon navigation, exploration results and encounter resolution remain for later integration. Route quotes do not move fleets. No deployment or merge was made.
 
 Focused Node/SQLite tests passed 29/29 locally. Next is 13F, diplomacy and trade. The earlier 13D factory-only exclusions remain open.
+
+## 13F checkpoint
+
+First-contact rolls and communications guards, ambassador rendezvous, travel, treaty consent, trade bonuses, peace and war records, public news and cargo exchanges are implemented. The authenticated API accepts diplomatic intent. Trusted adjudicators record first contact, encounter completion and cargo delivery. Strategic turns advance diplomacy alongside economy, industry and geography.
+
+The example scenario supplies explicit ambassador travel times. Travel requires an approved itinerary. A meeting without a neutral base requires ambassadors to return home after closure. War ends existing trade at the next unposted boundary and retains previous ledger entries. Cargo transfers require both parties to have their agreed stock at delivery.
+
+Focused Node/SQLite tests passed 36/36 locally. Actual encounter completion and physical cargo delivery still require the later tactical and movement adapters. Legacy snapshots need explicit diplomacy initialisation. No merge or deployment occurred. Stage 13D's earlier exclusions remain open. Next is 13G, intelligence and private information.

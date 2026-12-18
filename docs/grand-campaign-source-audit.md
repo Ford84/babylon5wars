@@ -87,3 +87,13 @@ The implementation uses axial hexes, deterministic seed rolls and stable ID tie 
 Scenario adjudication creates links. A separate authorised movement resolver must validate fleet position, timing and ship count before recording transit. No movement, sensor checks or exploration adjudication is inferred from a route quote. Unknown hexes and the example map are public markers in the current scenario projection. Private intelligence belongs to 13G.
 
 Focused tests cover generation, geometry, links, restrictions, fee conservation, construction, upgrades, shortage, ownership changes, replay and SQLite persistence.
+
+## 13F diplomacy and trade
+
+Kitchen Sink p. 271, §14.2.1, grants each willing empire a 10% economic bonus from the next strategic turn. The approved policy adds distinct agreements against base economic value. Sections 14.15, 14.19–14.21, pp. 283–285, cover first contact, news, cargo and ambassador negotiations.
+
+First contact uses a recorded d10 roll with +1 for communications problems, −1 when both are exploring, and cumulative temperament modifiers of +2 aggressive or −2 pacifist per empire. A result of 5 or less is peaceful. Hostile contact blocks communication until a trusted encounter completion is recorded. No battle is simulated by this module.
+
+Ambassadors travel to an agreed meeting system before offers can be accepted. Meetings without a neutral base require a return home after closure. The source supplies no ambassador speed, so scenarios provide explicit itineraries and durations. The example durations are fictional.
+
+Trade and peace require bilateral consent. A war declaration ends existing trade at the next unposted boundary as an implementation convention. Public news announces effective trade and declarations of war or peace. Cargo agreements support credits, ore and HA ore at one box per unit. Both sides' stock is checked before an atomic delivery posting. Physical delivery and capacity verification require a trusted movement ruling. These are implementation boundaries for later integration.
