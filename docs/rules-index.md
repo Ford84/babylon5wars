@@ -591,3 +591,17 @@ Same source pp. 22–25 (PDF pp. 23–26): mandatory travel determined by speed;
 
 ### Stage 3 — explicit movement completion
 Second Edition Rules Compendium printed pp. 22–23: compulsory speed-based travel; a turn changes facing independently of displacement and may be performed in the final hex. The human UI now shows a separate final stage when travel reaches zero, with committed position, facing, heading, speed, movement, thrust and carried turn delay. Other legal non-travel manoeuvres remain available, including at speed zero. Finish explicitly sends the current ship ID; server uses the same completion predicate, preserving the existing tractor-hold exception, ownership checks, automatic powerless-ship progression, and post-turn roll/pivot/overthrust processing. No mandatory expenditure of unused thrust or automatic orientation change. Regression covers premature finish, reload, final in-place turn, duplicate/stale completion and progression. Previous Stage 2 CI: 310 passed, two CI infrastructure failures (test-selection expectation and missing React for jump-power); update dependency expectation, install locked dependencies when needed and compile the changed movement UI. New CI pending; no deployment.
+
+## Conventional firing presentation and player order
+
+The Second Edition Rules Compendium, PDF page 10, Weapons Fire Step,
+specifies simultaneous declarations and a separate ballistic, ship and fighter
+resolution sequence. The requested simulator preference randomises the order
+of players within conventional ship fire and groups their committed shots.
+It leaves declarations locked and retains the separate ballistic and fighter
+tiers. This is a simulator presentation and sequencing preference.
+
+Destroyed-target conventional attacks are rolled and acknowledged automatically
+by the server. The battle log records the result without further damage rolls.
+See `tests/fire-player-order.test.mjs` and
+`tests/fire-player-integration.test.mjs`.

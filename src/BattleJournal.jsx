@@ -1,6 +1,6 @@
 import {missileType} from '../shared/ship-missile-technology.mjs';
 import React,{useState,useEffect} from 'react';
-import {attackCalculation,damageCalculation,traceCalculation,initiativeCalculation,criticalCalculation,operationalResult,elintExplanation} from '../shared/roll-presentation.mjs';
+import {ballisticAttackCalculation,attackCalculation,damageCalculation,traceCalculation,initiativeCalculation,criticalCalculation,operationalResult,elintExplanation} from '../shared/roll-presentation.mjs';
 import {InterceptionDetails} from './RollResults.jsx';
 import {PLAY_PHASES} from '../shared/automated-battle.mjs';
 import {labelSystem} from '../shared/ship-condition.mjs';
@@ -26,6 +26,10 @@ export default function BattleJournal({events,ships,members,loadOlder}){
   {e.event_type==='hyperspace_whirlpool_craft'&&<details><summary>Individual Craft Results</summary>{(p.members??[]).map((m,i)=><div key={i}><p>{m.slot?'Fighter '+m.slot:'Shuttle'} · D20 {m.roll} → {m.adjustedRoll} · {m.outcome} · {m.status}</p>{traceRows(m.damageTrace,p.shipId)}</div>)}</details>}
   {['hyperspace_whirlpool_drift','hyperspace_rapids_drift'].includes(e.event_type)&&<p>{p.stage??'End Turn'} · ({p.from?.q}, {p.from?.r}) → ({p.to?.q}, {p.to?.r})</p>}
   {e.event_type==='hyperspace_waveform_hit'&&<details><summary>Waveform · {p.relativeSpeed} × {p.factor} = {p.damage} Damage</summary>{traceRows(p.trace,p.shipId)}</details>}
+  {e.event_type==='fire_player_order'&&<p>{p.playerIds.map(label).join(' Then ')}</p>}
+  {e.event_type==='destroyed_target_attacks_resolved'&&<details><summary>{p.attacks.length} Remaining Attacks Automatically Resolved</summary>{p.attacks.map(a=><p key={a.attackId}>{label(a.targetId)} · Already Destroyed · {a.hit?'Hit':'Miss'} · No Further Damage</p>)}</details>}
+  {e.event_type==='ballistic_attacks_rolled'&&p.attacks?.map(a=><details key={a.id}><summary>{label(a.shipId)} → {label(a.targetId)} · {a.roll===null?'Automatic Result':'D20 '+a.roll+' Against '+a.targetNumber} · {a.hits} Hits</summary><p>{ballisticAttackCalculation(a.breakdown).join(' · ')||'Target '+a.targetNumber}</p>{a.automaticallyIntercepted&&<p>Automatically Intercepted</p>}</details>)}
+  {e.event_type==='ballistic_damage_resolved'&&p.outcomes?.map((o,i)=><details key={o.attackId??i}><summary>{label(o.targetId)} · Ballistic Damage</summary>{o.volleys?.length?o.volleys.map((v,j)=><p key={j}>Hit {v.hitIndex??j+1} · {o.damageFormula&&v.values?.length?o.damageFormula.count+'D'+o.damageFormula.sides+(o.damageFormula.bonus?' + '+o.damageFormula.bonus:'')+' · ':''}{v.values?.length?v.values.join(' + ')+' · ':''}{v.effectiveDice?'Adjusted '+v.effectiveDice.join(' + ')+' · ':''}{v.damage} Damage Before Armour</p>):<p>No Damage Dice Recorded</p>}{o.trace?.length?traceRows(o.trace,o.targetId):null}</details>)}
   {e.event_type==='attack_rolled'&&p.attack&&<details><summary>Attack Calculation</summary>{attackRows(p.attack)}</details>}
   {e.event_type==='damage_rolled'&&<details><summary>Damage Calculation · {p.damage??'—'} Before Armour</summary>{damageCalculation(p)&&<><p>{damageCalculation(p).formula} · {damageCalculation(p).arithmetic}</p>{damageCalculation(p).penalty&&<p>{damageCalculation(p).penalty}</p>}</>}{traceRows(p.trace,p.targetId)}</details>}
   {e.event_type==='pulse_damage_resolved'&&<details><summary>Pulse Damage Allocation</summary>{traceRows(p.trace,p.targetId)}</details>}
@@ -63,3 +67,4 @@ export default function BattleJournal({events,ships,members,loadOlder}){
   {e.event_type==='combat_dice'&&<details><summary>Server Dice Journal</summary>{p.rolls.map(r=><p key={r.attackId}>{label(r.attackId.split(':')[0])}: Attack {r.roll} · Location {r.locationRoll} · Primary {r.primaryRoll} · {r.hit===false?'Miss · No Damage Roll':'Damage '+r.damageDice.join(', ')}</p>)}</details>}
  </li>;})}</ol>{error&&<p className="error" role="alert">{error}</p>}{loadOlder&&all.length>=100&&!exhausted&&<button className="secondary" disabled={loading} onClick={more}>{loading?'Loading…':'Load Earlier Log Entries'}</button>}</details>;
 }
+

@@ -204,3 +204,13 @@ export function elintExplanation(e,label=id=>id){
  else if(e.loanedDefence+e.blanket>0)lines.push('Effective ELINT DEW: 0 (Capped By Target Defence)');
  return lines;
 }
+
+
+// Format the authoritative ballistic preview without recalculating its result.
+export function ballisticAttackCalculation(breakdown){
+ if(!breakdown)return [];
+ return Object.entries(breakdown).filter(([,n])=>Number.isFinite(n)).map(([key,n])=>{
+  const label=key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
+  return label+' '+(n<0?'−'+Math.abs(n):'+'+n);
+ });
+}

@@ -93,9 +93,10 @@ function UnitBattleActions({detail,userId,send,busy,onInitiative,onAttackReveale
  if(phase==='vortex_closure')return <VortexActions {...props}/>;
  if(phase==='hangar')return <HangarActions {...props}/>;
  if(phase==='movement'&&[...(detail.shuttles||[]),...(detail.fighterFlights||[])].some(x=>x.id===detail.movingUnitId))return <ShuttleMovement {...props}/>;
- return <section className="panel battle-actions" id="battle-actions"><h2>{detail.phase.label}</h2><p className="acting-unit-label">Acting Ship · <strong>{orderUnitLabel(ship,hullProfile)}</strong></p>
+ return <section className="panel battle-actions" id="battle-actions"><h2>{phase==='movement'?orderUnitLabel(ship,hullProfile):detail.phase.label}</h2><p className="acting-unit-label">Acting Ship · <strong>{orderUnitLabel(ship,hullProfile)}</strong></p>
   {phase==='power'&&(t.chameleon?<SignaturePower {...props}/>:<Power {...props}/>)}{phase==='initiative'&&<><p>Roll this ship’s initiative. The server applies speed and command modifiers and resolves opposing ties.</p><button disabled={busy} onClick={onInitiative}>Roll Initiative</button></>}
   {phase==='ew_commit'&&(t.chameleon?<ApparentEW {...props}/>:<EWActions {...props}/>)}{phase==='movement'&&<Movement {...props}/>}
   {phase==='fire_commit'&&<Weapons {...props}/>}{phase==='fire_resolution'&&(detail.privateDefence||detail.damageChoice?<PrivateDefence {...props}/>:<Defence {...props}/>)}
  </section>;
 }
+

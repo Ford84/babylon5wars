@@ -1,3 +1,4 @@
+import {drawFirePlayerOrder} from './fire-player-order.mjs';
 import {prepareDewShipTier} from './battle-dew-ship-combat.mjs';
 import {resolveStationaryMineFire} from './battle-stationary-mine-fire.mjs';
 import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
@@ -119,14 +120,20 @@ export function coordinateCombat(s,die,{attackShips,members,endTurn}){
  // before ordinary simultaneous ship damage, with no launch-turn fighter actions.
  settleShadowBombOrders(s);
  preparePlanetCrackerTier(s);
- if((s.combatFlow==='guided'||attackShips(s).some(u=>hasShadowDiffusers(hullProfile(u.public_state?.libraryId)))||shipFireQueue(s.declarations,attackShips(s)).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(attackShips(s).find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&!s.combatStarted&&beginGuidedCombat(s,attackShips(s)))return;
  resolveShipTier(s,die,{attackShips,members,endTurn});
 }
 export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(!members(s).every(p=>s.locks[p]))return;
  if(hasBattleChameleon(s))return resolveCSSStandardBattleTier(s,die,{attackShips,endTurn});
  const ships=attackShips(s);
- if(!s.combatStarted&&(ships.some(u=>hasShadowDiffusers(hullProfile(u.public_state?.libraryId)))||shipFireQueue(s.declarations,ships).some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(ships.find(u=>u.id===x.targetId)?.public_state?.libraryId))))&&beginGuidedCombat(s,ships))return;
+ if(!s.combatStarted){
+  const shots=shipFireQueue(s.declarations,ships);
+  if(s.combatFlow!=='automatic'||ships.some(u=>hasShadowDiffusers(hullProfile(u.public_state?.libraryId)))||shots.some(x=>x.collateralFor||requiresGuidedShipDamage(x)||isStarbase(baseHullProfile(ships.find(u=>u.id===x.targetId)?.public_state?.libraryId)))){
+   if(beginGuidedCombat(s,ships,die))return;
+  }
+  s.firePlayerOrder=drawFirePlayerOrder(shots,ships,die);
+  if(s.firePlayerOrder.length)record(s,'fire_player_order',{playerIds:s.firePlayerOrder});
+ }
  if(s.resolution)return;
  if(!s.combatStarted){
   s.combatStarted=true;s.fireSnapshot=ships;
@@ -161,7 +168,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
   const direction=attack.collateralAspect??facingDirections(shooter,target,{sameHexPrevious:shooter.sameHexPrevious?.[target.id]});
   choices[attack.id]={...choices[attack.id],incoming:direction.requiresChoice?directions[shooter.id+':'+target.id]:direction.direction};
  }
- const adjudication=adjudicateVorchanShipTier({turn:s.turn,ships:s.fireSnapshot,attacks:fire.results,rollJournal:s.dice,defenderChoices:choices,scenario:s.scenario,baseSectionLedger:s.baseSectionInitial??s.baseSectionChoices??{},initialDamage:Object.fromEntries(ships.map(x=>[x.id,x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):trial(x).condition.damage]))});
+ const adjudication=adjudicateVorchanShipTier({firePlayerOrder:s.firePlayerOrder,turn:s.turn,ships:s.fireSnapshot,attacks:fire.results,rollJournal:s.dice,defenderChoices:choices,scenario:s.scenario,baseSectionLedger:s.baseSectionInitial??s.baseSectionChoices??{},initialDamage:Object.fromEntries(ships.map(x=>[x.id,x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):trial(x).condition.damage]))});
  if(adjudication.complete&&s.operations)for(const x of activeShuttles(s)){const d=adjudication.states[x.id];if(d){applyShuttleDamageState(x,d,s.turn);}}
  s.attacks=fire.results;s.pending=adjudication.pending.map(x=>({...x,targetId:fire.results.find(a=>a.id===x.attackId).targetId}));
  if(!adjudication.complete)return;
@@ -182,3 +189,4 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(adjudication.epEffects?.length)s.electroPulseDropouts={turn:s.turn,shots:[],index:0,effects:adjudication.epEffects,applied:false};
  record(s,'damage_resolved',{outcomes:adjudication.outcomes,attacks:fire.results.map(darkMatterPublicAttack)});endTurn(s,die);
 }
+
