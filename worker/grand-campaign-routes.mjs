@@ -1,3 +1,4 @@
+import {submitGrandTurnSignal} from './grand-campaign-persistence.mjs';
 import {submitGrandTacticalRecordCommand,settleGrandCampaignTacticalRecord} from './grand-campaign-persistence.mjs';
 import {json,fail,readBody} from './http.mjs';
 import {sha} from './auth.mjs';
@@ -19,9 +20,17 @@ export async function grandCampaignRoute({req,env,db,path,user}) {
       const state = createGrandCampaign({id,ownerId:user.id,playerId:b.playerId});
       return json(await insertGrandCampaign(db,state,fingerprint),201);
     }
-    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept|\/production|\/geography|\/route-quote|\/diplomacy|\/research|\/colonies|\/tactical-records)?$/);
+    const match = path.match(/^\/api\/grand-campaigns\/([A-Za-z0-9_-]+)(\/accept|\/production|\/geography|\/route-quote|\/diplomacy|\/research|\/colonies|\/tactical-records|\/turn)?$/);
     if (!match || !grandCampaignId(match[1])) return fail('Not found',404);
     if (!match[2] && req.method === 'GET') return json(await loadGrandCampaign(db,match[1],user.id));
+    if (match[2] === '/turn' && req.method === 'POST') {
+      const b=await readBody(req);
+      if(!exact(b,['expectedRevision','command'])||!Number.isSafeInteger(b.expectedRevision)||b.expectedRevision<0||
+        !exact(b.command,['id','type','turn']))return fail('Invalid turn signal');
+      if(b.command.turn!==undefined&&!Number.isSafeInteger(b.command.turn))return fail('Invalid turn signal');
+      try{return json(await submitGrandTurnSignal(db,match[1],user.id,b.expectedRevision,b.command));}
+      catch(e){if(e instanceof RangeError&&e.message==='Strategic turn changed')return fail('stale-revision',409);throw e;}
+    }
     if (match[2] === '/tactical-records' && req.method === 'POST') {
       const b=await readBody(req);
       if(!exact(b,['expectedRevision','command'])||!Number.isSafeInteger(b.expectedRevision)||b.expectedRevision<0)
@@ -95,3 +104,4 @@ export async function grandCampaignRoute({req,env,db,path,user}) {
     throw e;
   }
 }
+

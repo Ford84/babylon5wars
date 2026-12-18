@@ -596,3 +596,13 @@ export async function reviewGrandCampaignSalvageRecord(db,id,expected,command){
 }
 
 
+
+
+import {recordGrandTurnSignal} from '../shared/grand-campaign-turn-board.mjs';
+export async function submitGrandTurnSignal(db,id,actor,expected,command){
+ const {state:s}=await row(db,id,actor),m=s.members.find(x=>x.id===actor);
+ if(m.status!=='accepted')throw new GrandStoreError('not-found');
+ const next=recordGrandTurnSignal(s,m.empireId,command);
+ if(next!==s)await saveGrandIndustry(db,id,s,next,expected);
+ return grandCampaignView(next,actor);
+}

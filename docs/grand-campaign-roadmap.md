@@ -20,7 +20,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13H | Research and availability | Accounting and scenario eligibility complete |
 | 13I | Colonies and administration | Administration implemented |
 | 13J | Tactical campaign and battle-record integration | Administrative validation complete; operational adapters pending |
-| 13K | Grand campaign interface and turn management | Pending |
+| 13K | Grand campaign interface and turn management | Interface and advisory readiness implemented |
 | 13L | Multiplayer persistence and acceptance | Pending |
 | 13M | Integrated validation and release preparation | Pending |
 
@@ -156,3 +156,12 @@ The administrative integration test exercises a file-backed SQLite save, close a
 The battle boundary is a seeded fixture. This test does not execute battle actions, change unit condition or create recovered assets. The full 13J operational lifecycle remains open. Browser acceptance, Cloudflare D1 integration and release validation remain for later stages.
 
 Focused Node/SQLite tests passed 81/81 locally. No merge or deployment occurred.
+
+
+### 13K — interface and turn management
+
+The opt-in campaign dashboard provides campaign creation and invitation acceptance, a known-space map, route quotes, gate controls, economic records, industrial queues, research, diplomacy, colony priorities and private administrative records. The server remains responsible for command validation and privacy.
+
+Players can mark themselves ready or reopen readiness for the current strategic turn. Signals use command receipts and revision checks. Readiness is advisory and does not freeze orders or advance the clock. Strategic advancement continues to depend on trusted tactical-turn certification.
+
+The dashboard does not implement the operational restoration, conversion or salvage lifecycle described in the 13J checkpoints. Multiplayer persistence and full acceptance remain in 13L. No deployment or merge is implied.
