@@ -1,5 +1,6 @@
 import {validateGrandEconomy,ratifyGrandTrade,endGrandTrade,exchangeGrandCargo} from './grand-campaign-economy.mjs';
 import {validateGrandGeography} from './grand-campaign-geography.mjs';
+import {ratifyGrandResearch} from './grand-campaign-research.mjs';
 import {knownGrandSystems} from './grand-campaign-visibility.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
@@ -68,7 +69,7 @@ export function validateGrandDiplomacy(s){
  }
  const offers=new Set();
  for(const o of d.offers){
-  check(key(o.id)&&!offers.has(o.id)&&meetings.has(o.meetingId)&&['trade','peace','cargo'].includes(o.kind)&&
+  check(key(o.id)&&!offers.has(o.id)&&meetings.has(o.meetingId)&&['trade','peace','cargo','research'].includes(o.kind)&&
    ['open','accepted','declined','void'].includes(o.status)&&empire(s,o.from)&&empire(s,o.to)&&o.from!==o.to&&key(o.treatyKey),'Invalid treaty offer');
   if(o.kind==='cargo'){
    check(cargoValid(o.give)&&cargoValid(o.receive)&&['pending','delivered'].includes(o.delivery)&&
@@ -172,7 +173,7 @@ export function grandDiplomacyCommand(s,actor,cmd){
   if(m.status==='proposed')m.status='declined';else closeMeeting(nd,m);
  }else if(cmd.type==='offer'){
   const m=meeting(nd,cmd.meetingId,actor);
-  check(present(d,m)&&canTalk(d,...m.empires)&&['trade','peace','cargo'].includes(cmd.kind)&&key(cmd.treatyKey),'Negotiations unavailable');
+  check(present(d,m)&&canTalk(d,...m.empires)&&['trade','peace','cargo','research'].includes(cmd.kind)&&key(cmd.treatyKey),'Negotiations unavailable');
   const target=other(m,actor),war=d.wars.some(w=>pair(...w.empires)===pair(actor,target));
   check(cmd.kind==='peace'?war:!war,'Treaty incompatible with relationship');
   check(!d.offers.some(o=>o.id===cmd.id),'Offer ID reused');
@@ -195,6 +196,9 @@ export function grandDiplomacyCommand(s,actor,cmd){
     const agreement={id:o.id,treatyKey:o.treatyKey,empires:[o.from,o.to].sort(),ratifiedTurn:d.turn,endedTurn:null};
     const result=ratifyGrandTrade(n,agreement);
     n.economy=result.economy;
+   }else if(o.kind==='research'){
+    const result=ratifyGrandResearch(n,{id:o.id,empires:[o.from,o.to]});
+    n.research=result.research;
    }else if(o.kind==='peace'){
     nd.wars=nd.wars.filter(w=>pair(...w.empires)!==pair(o.from,o.to));
     nd.news.push({id:'peace-'+cmd.id,kind:'peace',empires:[o.from,o.to].sort(),turn:d.turn});

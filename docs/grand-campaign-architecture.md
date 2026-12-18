@@ -63,3 +63,7 @@ Diplomacy stores contact outcomes, ambassadors, meeting consent, offers, wars an
 ## 13G audience boundary
 
 Versioned visibility policies govern system-map disclosure and administrative notices. Participant projections filter map references and route quotes using the authenticated empire. Trusted rulings change audiences through the existing revision-guarded store. Legacy snapshots retain the public-map default until explicitly initialised. Public news remains separate from restricted notices.
+
+## 13H research boundary
+
+Research state records per-empire years and remainder points, scenario catalogue eligibility, centres, joint agreements, ledger entries and private random state. Purchases use the economic ledger. Joint agreements originate through bilateral diplomacy. Strategic turn resolution advances research in the same revision-guarded write. The participant projection contains only the participant's research records and omits the random stream. Production adapters must check eligibility at acceptance and completion using the shared research boundary.

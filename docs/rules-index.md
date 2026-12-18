@@ -650,3 +650,6 @@ Kitchen Sink §6.9 p60 defines field-holder recovery and escape carrier capacity
 
 
 - Grand campaign 13F: Kitchen Sink §14.2.1 (p. 271) and §§14.15, 14.19–14.21 (pp. 283–285). Contact, ambassador travel, trade consent, news and cargo accounting are documented in grand-campaign-source-audit.md. Physical delivery and encounter completion require trusted adjudication.
+
+
+- Grand campaign 13H: Kitchen Sink §14.16 and §§14.16.1–14.16.2 (p. 283). Research purchases, centres, joint programmes and scenario eligibility are documented in grand-campaign-source-audit.md.

@@ -103,3 +103,11 @@ Trade and peace require bilateral consent. A war declaration ends existing trade
 Section 14.19 (p. 284) distinguishes public news from private information. The application now supports explicit audience restrictions on administrative notices and system-map records. Existing scenarios retain public map visibility unless a trusted scenario ruling changes it. Current owners retain access to their own systems. Restricted map entries, associated links and itinerary references are filtered from participant views. Route quotes use the participant's visible map.
 
 Audience changes are trusted administrative rulings with revision checks and replay receipts. They cannot be submitted through player routes. Revocation affects future responses and cannot erase information already received. This checkpoint does not implement observation generation or espionage adjudication.
+
+## 13H research and availability
+
+Kitchen Sink §14.16 and §§14.16.1–14.16.2, p. 283, define research year advancement, purchases, research centres and joint programmes. Each 100 points advances the empire's year by one. Purchased points cost 30 credits each. Centres cost 500 ore and 1,500 credits, take four strategic turns and require 50 maintenance points per turn. Each funded centre generates 1d6 points. Joint programmes between empires not at war generate separate 1d3 rolls per participant per strategic turn.
+
+The implementation retains remainder points, records rolls and uses a persisted scenario random stream. A centre may first produce on its completion turn. Unfunded centres pause. Joint agreements require bilateral diplomatic consent, begin on the next strategic turn and pause during war. Either participant may withdraw. These timing and withdrawal conventions are implementation decisions. A centre whose system changes hands pauses pending a future ownership ruling.
+
+Availability entries are opaque scenario catalogue IDs with first-year values. The example IDs and years are fictional. The availability check is available to production adapters at order acceptance and completion. Published asset-specific catalogue data and production adapters remain separate work.

@@ -3,6 +3,7 @@ import {validateGrandIndustry,initialiseGrandIndustry,exampleGrandIndustry,grand
 import {validateGrandGeography,initialiseGrandGeography,exampleGrandGeography,grandGeographyView,resetGrandGateAccess} from './grand-campaign-geography.mjs';
 import {validateGrandDiplomacy,initialiseGrandDiplomacy,exampleGrandDiplomacy,grandDiplomacyView} from './grand-campaign-diplomacy.mjs';
 import {validateGrandVisibility,initialiseGrandVisibility,grandVisibilityView,filterGrandMapViews} from './grand-campaign-visibility.mjs';
+import {validateGrandResearch,initialiseGrandResearch,exampleGrandResearch,grandResearchView} from './grand-campaign-research.mjs';
 // Strategic identity and territorial records. No tactical or economic resolution.
 const key = v => typeof v === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(v);
 const object = v => v !== null && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;
@@ -69,6 +70,7 @@ export function validateGrandCampaign(s) {
   if (s.geography !== undefined) validateGrandGeography(s);
   if (s.diplomacy !== undefined) validateGrandDiplomacy(s);
   if (s.visibility !== undefined) validateGrandVisibility(s);
+  if (s.research !== undefined) validateGrandResearch(s);
   return s;
 }
 
@@ -86,6 +88,7 @@ export function createGrandCampaign({ id, ownerId, playerId, definition = exampl
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next = initialiseGrandIndustry(next,exampleGrandIndustry());
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next = initialiseGrandGeography(next,exampleGrandGeography());
   if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next = initialiseGrandDiplomacy(next,exampleGrandDiplomacy());
+  if (JSON.stringify(d) === JSON.stringify(exampleGrandCampaign()) && economic) next=initialiseGrandResearch(next,exampleGrandResearch());
   return validateGrandCampaign(initialiseGrandVisibility(next));
 }
 
@@ -118,7 +121,7 @@ export function grandCampaignView(state, actorId) {
   const map=filterGrandMapViews(state,member.empireId,grandGeographyView(state,member.empireId),grandDiplomacyView(state,member.empireId));
   return structuredClone({ id: state.id, name: state.name, revision: state.revision,
     empireId: member.empireId, empires: state.empires, ...map, economy: grandEconomyView(state,member.empireId),
-    industry: grandIndustryView(state,member.empireId), notices:grandVisibilityView(state,member.empireId)?.notices??[] });
+    industry: grandIndustryView(state,member.empireId), research:grandResearchView(state,member.empireId), notices:grandVisibilityView(state,member.empireId)?.notices??[] });
 }
 
 export function acceptGrandInvitation(state, actorId) {

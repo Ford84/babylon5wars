@@ -89,6 +89,7 @@ export async function applyGrandEconomyOperation(db,id,expectedRevision,operatio
  return next.revision;
 }
 
+import {initialiseGrandResearch,advanceGrandResearch,grandResearchCommand} from '../shared/grand-campaign-research.mjs';
 import {initialiseGrandVisibility,applyGrandVisibilityRuling,knownGrandSystems} from '../shared/grand-campaign-visibility.mjs';
 import {initialiseGrandDiplomacy,advanceGrandDiplomacy,grandDiplomacyCommand,resolveGrandFirstContact,settleGrandContact,scheduleGrandAmbassadorTravel,deliverGrandCargo} from '../shared/grand-campaign-diplomacy.mjs';
 import {initialiseGrandGeography,advanceGrandGeography,changeGrandGateAccess,orderGrandGateWorks,quoteGrandBeaconRoute,linkGrandBeacons,recordGrandGateTransit} from '../shared/grand-campaign-geography.mjs';
@@ -104,6 +105,7 @@ export async function advanceGrandCampaignTurn(db,id,expectedRevision,turn) {
  next=advanceGrandIndustry(next,turn);
  if(next.geography)next=advanceGrandGeography(next,turn);
  if(next.diplomacy)next=advanceGrandDiplomacy(next,turn);
+ if(next.research)next=advanceGrandResearch(next,turn);
  if(next===state)return state.revision;
  next.revision=state.revision+1;
  return saveGrandIndustry(db,id,state,next,expectedRevision);
@@ -230,5 +232,22 @@ export async function initialiseGrandCampaignVisibility(db,id,expectedRevision){
  const state=validateGrandCampaign(JSON.parse(r.state_json));
  if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
  const next=initialiseGrandVisibility(state);next.revision++;
+ return saveGrandIndustry(db,id,state,next,expectedRevision);
+}
+
+export async function submitGrandResearchCommand(db,id,actor,expectedRevision,command){
+ const {state}=await row(db,id,actor);
+ const member=state.members.find(m=>m.id===actor);
+ if(member.status!=='accepted'||!state.research)throw new GrandStoreError('not-found');
+ const next=grandResearchCommand(state,member.empireId,command);
+ if(next!==state)await saveGrandIndustry(db,id,state,next,expectedRevision);
+ return grandCampaignView(next,actor);
+}
+export async function initialiseGrandCampaignResearch(db,id,expectedRevision,definition){
+ const r=await db.prepare('SELECT revision,state_json FROM grand_campaigns WHERE id=?').bind(id).first();
+ if(!r)throw new GrandStoreError('not-found');
+ const state=validateGrandCampaign(JSON.parse(r.state_json));
+ if(state.id!==id||state.revision!==r.revision)throw new GrandStoreError('corrupt-state');
+ const next=initialiseGrandResearch(state,definition);next.revision++;
  return saveGrandIndustry(db,id,state,next,expectedRevision);
 }
