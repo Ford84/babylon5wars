@@ -233,3 +233,24 @@ The scheduler uses reviewed scenario profiles. Tactical component state,
 armour replacement, tug execution, cross-empire custody and battlefield
 cleanup remain open. The full operational lifecycle therefore remains
 incomplete. No merge or deployment occurred.
+
+### 13J operational completion stages
+
+| Stage | Scope | Status |
+|---|---|---|
+| 13J.7 | Single-battle battlefield cleanup scheduling and evidence | Complete |
+| 13J.8 | Cross-empire strategic custody and salvage disposition | Pending |
+| 13J.9 | Tactical condition provenance and structural restoration integration | Pending |
+| 13J.10 | Strategic variant eligibility and return-to-service validation | Pending |
+| 13J.11 | Integrated lifecycle, persistence, privacy and release acceptance | Pending |
+
+13J.7 schedules cleanup for a settled local campaign containing exactly one
+battle. The trusted adjudicator supplies a complete reviewed derelict inventory
+and combat-point values. Cleanup takes one strategic turn plus one for each
+complete 4,000 points. This rounding convention is recorded in the source
+audit. Duplicate fields and stale battle evidence are rejected. Completion
+does not transfer ownership or recover an asset. Multi-battle field evidence
+requires a separate review.
+
+The campaign suite passed 98/98 locally. The updated PR must pass its
+Consolidated merge gate. No merge or deployment was performed.

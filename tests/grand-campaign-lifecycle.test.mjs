@@ -228,3 +228,40 @@ test('changed battle evidence prevents automatic completion without partial writ
   assert.equal(v.operations.jobs[0].status,'working');
  }finally{db.close();}
 });
+
+import {applyGrandCampaignBattlefieldCleanup,advanceGrandCampaignTurn} from '../worker/grand-campaign-persistence.mjs';
+test('battlefield cleanup schedules complete reviewed inventory and persists once',async()=>{
+ const db=await setup();
+ try{
+  const order={id:'cleanup-order',jobId:'cleanup-job',authorityRef:'review',
+   empireId:'alpha',linkId:'proposal',
+   derelicts:[{unitId:'strategic-0',combatPoints:4000,evidenceRef:'catalogue-review'}]};
+  await assert.rejects(applyGrandCampaignBattlefieldCleanup(db,'grand',8,{...order,derelicts:[]}));
+  await assert.rejects(applyGrandCampaignBattlefieldCleanup(db,'grand',8,{...order,derelicts:[...order.derelicts,...order.derelicts]}));
+  assert.equal(await applyGrandCampaignBattlefieldCleanup(db,'grand',8,order),9);
+  assert.equal(await applyGrandCampaignBattlefieldCleanup(db,'grand',0,order),9);
+  await assert.rejects(applyGrandCampaignBattlefieldCleanup(db,'grand',9,{...order,jobId:'other',id:'other'}));
+  await assert.rejects(applyGrandEconomyOperation(db,'grand',9,{type:'upkeep',turn:1}));
+  await advanceGrandCampaignTurn(db,'grand',9,1);
+  let view=await loadGrandCampaign(db,'grand','owner');
+  assert.deepEqual(view.battlefieldCleanup.jobs,[{id:'cleanup-job',status:'working',dueTurn:2}]);
+  assert.deepEqual((await loadGrandCampaign(db,'grand','player')).battlefieldCleanup.jobs,[]);
+  await advanceGrandCampaignTurn(db,'grand',10,2);
+  view=await loadGrandCampaign(db,'grand','owner');
+  assert.equal(view.battlefieldCleanup.jobs[0].status,'completed');
+  assert.equal(view.tactical.units[0].status,'unavailable');
+ }finally{db.close();}
+});
+test('cleanup completion rejects changed battle evidence atomically',async()=>{
+ const db=await setup();
+ try{
+  await applyGrandCampaignBattlefieldCleanup(db,'grand',8,{id:'order',jobId:'cleanup',
+   authorityRef:'review',empireId:'alpha',linkId:'proposal',
+   derelicts:[{unitId:'strategic-0',combatPoints:0,evidenceRef:'review'}]});
+  db.sql.exec("UPDATE battle_states SET revision=3 WHERE game_id='game'");
+  await assert.rejects(advanceGrandCampaignTurn(db,'grand',9,1));
+  const view=await loadGrandCampaign(db,'grand','owner');
+  assert.equal(view.revision,9);
+  assert.equal(view.battlefieldCleanup.jobs[0].status,'working');
+ }finally{db.close();}
+});

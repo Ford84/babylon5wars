@@ -198,3 +198,14 @@ The scheduler records strategic structural work and classification changes.
 It does not write tactical component state, execute tug movement, calculate
 whole-location armour replacement, or implement cross-empire custody and
 battlefield cleanup. These remain open for operational integration.
+
+### 13J.7 battlefield cleanup
+
+Kitchen Sink p. 281 §14.13 specifies one strategic turn after combat plus
+one strategic turn for every 4,000 combat points of derelict ships in the
+field. The scheduler counts complete 4,000-point groups. This is an
+implementation convention for partial groups. It accepts reviewed values for
+every abandoned unit in a single settled battle and rechecks the tactical and
+battle revisions when scheduling and completing. Multi-battle fields remain
+unsupported pending a reviewed field inventory. Cleanup completion leaves
+custody and individual salvage decisions unchanged.
