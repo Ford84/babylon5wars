@@ -3,6 +3,7 @@
 const c=(script,args=[],id=script.replace(/\.mjs$/,''))=>({script,args,id});
 const ship=(id,period)=>c('stage2-browser-acceptance.mjs',['--ship='+id,...(period?['--period='+period]:[])],id);
 export const BROWSER_SUITES=Object.freeze({
+ 'grand-campaign':{server:'vite',cases:[c('grand-campaign-browser-acceptance.mjs'),c('grand-campaign-release-smoke.mjs')]},
  'ship-scs':{server:'vite',cases:[c('stage2-browser-acceptance.mjs'),c('showcase-scs-browser.mjs'),c('minbari-scs-browser.mjs')]},
  'ship-centauri':{server:'vite',cases:[ship('centauri-altaron-v2-2e-v4'),ship('centauri-emperors-transport-v2-2e-sf'),ship('centauri-primus-maximus-v2-2e-v4'),ship('centauri-accelerator-primus-v1-2e-s5','2090-2205'),ship('centauri-accelerator-primus-v1-2e-s5-2206','2206+'),ship('centauri-kendari-upgraded-v2-2e-sf2','2193-2195'),ship('centauri-kendari-upgraded-v2-2e-sf2-2196','2196+')]},
  'ship-minbari':{server:'vite',cases:['ashinta-v2-2e-sf','grey-sharlin-v2-2e-sf','neshatan-v2-2e-sf','rolentha-v2-2e-sf2','sharaal-v2-2e-sf','tigarin-v4-2e-v4','tradana-v1-2e-s3','trolata-v4-2e-v4',"esharan-v2-2e-sf","retlata-v2-2e-sf2","rogata-v2-2e-sf","shargoti-v2-2e-sf","torotha-v2-2e-sf","troligan-v2-2e-sf","shaveen-v1-2e-rpp","shaveen-police-leader-v3-2e-v4","rolatha-v1-2e-rp2"].map(x=>ship('minbari-'+x)).concat(c('stage2-browser-acceptance.mjs',['--fighter=tishat'],'tishat'))},

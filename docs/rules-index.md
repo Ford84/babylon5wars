@@ -641,6 +641,21 @@ Kitchen Sink §6.9 p60 defines field-holder recovery and escape carrier capacity
 - Stage 11A carried conventional airframe overhaul and deferred liberation: Kitchen Sink §§6.9–6.11 (pp.60–61), §13.5 (p.268). Explicit strategic logistics convention: friendly same-hex recovery with compatible space, no duplicate airframe; scenario-priced permanent airframe maintenance retains finite ordnance and crew/equipment state. Organic linked craft excluded from conventional overhaul adapter pending review. Focused recovery and maintenance assertions passed against isolated committed module bodies at `84ae18b`; integration pending.
 
 - Approved campaign interpretation (user, 16 December): §12.4.2 surprise plus §10.18.7 stored energy. Turns 1–2 freeze discretionary capacitor expenditure/recharge and diffuser discharge (actual damage and absorption still apply); no voluntary shutdown bonus. Turn 3 normal power/recharge resumes; published thrust and initiative recovery applies throughout. Organic Shadow power uses normal budget from turn 3 rather than a reactor fraction. Existing jump and weapon readiness constraints remain. Campaign-only, no standalone rule change.
+
+
+- Grand campaign 13D factory subset: Kitchen Sink §§14.3.1.1–14.3.1.3, 14.3.4 (pp. 272–273). Published profiles and lifecycle timing are recorded in grand-campaign-source-audit.md. Serial queues and up-front reservation are implementation conventions. Other facility adapters remain pending.
+
+
+- Grand campaign 13E: Kitchen Sink §§14.1–14.1.2, 14.2.2–14.2.3 (pp. 270–272) and §§14.6.1, 14.6.3 (pp. 277–278). Seeded geography, gate access, construction, route quotes and fee accounting are documented in grand-campaign-source-audit.md. Movement adjudication remains separate.
+
+
+- Grand campaign 13F: Kitchen Sink §14.2.1 (p. 271) and §§14.15, 14.19–14.21 (pp. 283–285). Contact, ambassador travel, trade consent, news and cargo accounting are documented in grand-campaign-source-audit.md. Physical delivery and encounter completion require trusted adjudication.
+
+
+- Grand campaign 13H: Kitchen Sink §14.16 and §§14.16.1–14.16.2 (p. 283). Research purchases, centres, joint programmes and scenario eligibility are documented in grand-campaign-source-audit.md.
+
+
+- Grand campaign 13I: Kitchen Sink §§14.1.3–14.1.9, 14.14.5 and 14.17–14.17.2 (pp. 270–271, 282–284). Colony growth, population groups, civic unrest and production adjustments are documented in grand-campaign-source-audit.md.
 ## Conventional firing presentation and player order
 
 The Second Edition Rules Compendium, PDF page 10, Weapons Fire Step,
