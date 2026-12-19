@@ -1,0 +1,137 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {constellationTestHull} from '../shared/confederation-constellation-test.mjs';
+import {setHullScopeResolver} from '../shared/hull-registry.mjs';
+import {newCondition,projectTrial} from '../shared/ship-condition.mjs';
+import {initialiseAdvancedState} from '../shared/advanced-ship-state.mjs';
+import {initialWeaponHistory} from '../shared/weapon-resolution.mjs';
+import {initialiseBallisticLaunchers} from '../shared/ballistic-battle.mjs';
+import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+
+test('provisional Constellation launches an independent photon hit through a battle turn',()=>{
+ const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
+ try{
+  const rows=[{id:'a',owner_id:'p1',q:3,r:10,facing:0},{id:'b',owner_id:'p2',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+  let s=createBattle(rows,[{user_id:'p1'},{user_id:'p2'}],'standard',{combatFlow:'automatic'});
+  const ship=s.ships.find(x=>x.id==='a');ship.public_state.libraryId=h.id;
+  ship.private_state.trial=projectTrial({libraryId:h.id,condition:newCondition(h.id),advancedSystems:initialiseAdvancedState(h),weaponReadiness:initialWeaponHistory(1,h.id),ballisticLaunchers:initialiseBallisticLaunchers(h),jump:{readyTurn:1,powered:true}},1);
+  ship.private_state.trial.weaponReadiness.phaser_0[1]={lastFiredTurn:-2,lastActivatedTurn:-1};
+  const send=(p,c)=>{s=executeBattle(s,p,c,()=>1);};
+  send('p1',{type:'power'});send('p2',{type:'power'});
+  send('p1',{type:'initiative'});send('p2',{type:'initiative'});
+  assert.equal(s.phase,'ballistic_launch');
+  const opts=battleView(s,'p1').ballisticOptions;
+  assert.equal(opts.find(x=>x.mountId==='photon_forward')?.stored,4);
+  send('p1',{type:'ballistic-launch',shipId:'a',orders:[{mountId:'photon_forward',salvos:[{targetId:'b',count:1,mode:'normal'}]}]});
+  assert.equal(s.ships.find(x=>x.id==='a').private_state.trial.ballisticLaunchers.photon_forward.stored,3);
+  for(const p of ['p1','p2'])send(p,{type:'ew',offensive:{[p==='p1'?'b':'a']:6}});
+  for(const p of s.moveOrder)send(p,{type:'movement-done'});
+  send('p1',{type:'fire',fire:{shots:[{shipId:'a',targetId:'b',mountId:'phaser_0',gun:1,role:'offensive',mode:'Piercing',order:1}]}});
+  send('p2',{type:'fire',fire:{shots:[]}});
+  if(s.phase==='fire_resolution'&&!s.journal.some(x=>x.type==='ballistic_attacks_rolled'))send('p2',{type:'defence',ballisticAssignments:[]});
+  for(let i=0;i<50&&s.ballisticPending;i++){
+   const p=s.ballisticPending;send(p.actorId,{type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value:p.choices[0]});
+  }
+  const event=s.journal.find(x=>x.type==='ballistic_damage_resolved');
+  for(let i=0;s.resolution&&i<100;i++){
+   const r=s.resolution,type=r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice';
+   send(r.actorId,{type,stage:r.stage,attackId:r.attack.id,...(type==='combat-choice'?{value:r.candidates[0]}:{})});
+  }
+  assert.ok(event,JSON.stringify({phase:s.phase,pending:s.ballisticPending,types:s.journal.map(x=>x.type)}));
+  assert.equal(event.outcomes[0].trace[0].damageIn,30);
+  assert.equal(s.ships.find(x=>x.id==='b').private_state.trial.condition.damage.tracks.forward_port_thrust.marked,10);
+  assert.ok(s.journal.some(x=>x.type==='weapons_fired'&&x.attacks?.some(a=>a.mountId==='phaser_0')),JSON.stringify({phase:s.phase,resolution:s.resolution?.stage,events:s.journal.slice(-6)}));
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('provisional charts expose each installed system and cover every roll',async()=>{
+ const {damageSystemCandidates}=await import('../shared/vorchan-damage.mjs');
+ const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
+ try{
+  const reached=new Set();
+  for(const [section,chart] of Object.entries(h.hitCharts)){
+   let next=1;
+   for(const [lo,hi,token] of chart){assert.equal(lo,next);next=hi+1;if(token!=='primary')for(const id of damageSystemCandidates(token,section,h.id))reached.add(id);}
+   assert.equal(next,21);
+  }
+  assert.deepEqual(h.scs.systems.filter(s=>!reached.has(s.id)).map(s=>s.id),[]);
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('sustained phaser retains the piercing targeting requirement and modifier',async()=>{
+ const {vorchanTargetingPreview}=await import('../shared/weapon-targeting.mjs');
+ const {VORCHAN_LIBRARY_RECORD}=await import('../shared/vorchan-trial-library.mjs');
+ const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
+ try{
+  const shooter={id:'a',q:0,r:0,facing:1,libraryId:h.id,hullClass:'heavy_combat'};
+  const target={id:'b',q:3,r:0,facing:4,libraryId:VORCHAN_LIBRARY_RECORD.id,hullClass:'heavy_combat'};
+  const args={shooter,target,mountId:'phaser_0',attackerOffensiveEW:6};
+  const piercing=vorchanTargetingPreview({...args,mode:'Piercing'}),sustained=vorchanTargetingPreview({...args,mode:'Sustained'});
+  assert.equal(sustained.breakdown.modeModifier,-4);assert.equal(sustained.breakdown.total,piercing.breakdown.total);
+  const noEW=vorchanTargetingPreview({...args,attackerOffensiveEW:0,mode:'Sustained'});
+  assert.ok(noEW.blockers.some(x=>x.includes('Piercing requires')));
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('interceptors apply their printed fire control to target classes',async()=>{
+ const {guardianAllowsRole}=await import('../shared/guardian-array.mjs');
+ const {confederationConstellationCards}=await import('../shared/confederation-weapon-profiles.mjs');
+ const {hullProfile}=await import('../shared/hull-registry.mjs');
+ const {VORCHAN_LIBRARY_RECORD}=await import('../shared/vorchan-trial-library.mjs');
+ const h=constellationTestHull(),medium={...hullProfile(VORCHAN_LIBRARY_RECORD.id),id:'custom-test:medium-target',class:'medium'};
+ setHullScopeResolver(()=>new Map([[h.id,h],[medium.id,medium]]));
+ try{
+  const {interceptor,heavyInterceptor}=confederationConstellationCards();
+  const trial={guardianModes:{m:{mode:'offensive'}}},target={kind:'ship',public_state:{libraryId:medium.id}};
+  const args={trial,mountId:'m',role:'offensive',target};
+  assert.equal(guardianAllowsRole({...args,weapon:interceptor}),false);
+  assert.equal(guardianAllowsRole({...args,weapon:heavyInterceptor}),true);
+  assert.equal(guardianAllowsRole({...args,weapon:heavyInterceptor,target:{kind:'ship',public_state:{libraryId:VORCHAN_LIBRARY_RECORD.id}}}),false);
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('Constellation provisional hybrid and regenerative layers apply in sequence',async()=>{
+ const {hullProfile}=await import('../shared/hull-registry.mjs');
+ const {VORCHAN_LIBRARY_RECORD}=await import('../shared/vorchan-trial-library.mjs');
+ const {adjudicateVorchanShipTier}=await import('../shared/vorchan-tier-adjudicator.mjs');
+ const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
+ try{
+  const make=(id,lib,q,facing)=>{const hull=hullProfile(lib),trial=projectTrial({libraryId:lib,condition:newCondition(lib),advancedSystems:initialiseAdvancedState(hull),weaponReadiness:initialWeaponHistory(1,lib)},1);return {id,owner_id:id,q,r:0,facing,public_state:{libraryId:lib},private_state:{trial}};};
+  const source=make('source',VORCHAN_LIBRARY_RECORD.id,0,1),target=make('target',h.id,3,4);
+  const attack={id:'shield-shot',shipId:'source',targetId:'target',mountId:'twin_nose_port',mode:'Standard',order:1,hit:true,blockers:[],breakdown:{shield:{id:'hybrid_0',strength:4}}};
+  const result=adjudicateVorchanShipTier({ships:[source,target],attacks:[attack],rollJournal:[{attackId:attack.id,roll:1,locationRoll:10,damageDice:[10]}],turn:1});
+  assert.equal(result.complete,true,JSON.stringify(result.pending));
+  const state=result.states.target;
+  assert.equal(state.regenerativeShields.strength.forward,36);
+  assert.equal(state.tracks.forward_structure.marked,0);
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('Constellation phaser arms sustained fire with piercing damage',async()=>{
+ const {sustainedConfig,initialSustainedState,beginSustainedTurn,endSustainedWithoutShot}=await import('../shared/sustained-fire.mjs');
+ const {advancedFireReadiness}=await import('../shared/advanced-fire-resolution.mjs');
+ const {rollVorchanDamage}=await import('../shared/vorchan-damage.mjs');
+ const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
+ try{
+  const weapon=h.weapons.find(w=>w.id==='confederation-mk-xviii-phaser'),cfg=sustainedConfig({power:9,armingTurns:3,maxTurns:3,damageMode:'standard'});
+  let state=initialSustainedState();
+  for(let turn=1;turn<=3;turn++){state=beginSustainedTurn(cfg,state,{turn,power:18});if(turn<3)state=endSustainedWithoutShot(state);}
+  const trial={advancedSystems:{sustained:{phaser_0:state}}};
+  const ready=advancedFireReadiness({weapon,trial,mountId:'phaser_0',turn:3,order:{mode:'Sustained'},conditions:{targetId:'b',inArc:true,lineOfSight:true,movementQualified:true}});
+  assert.equal(ready.ready,true);
+  const damage=rollVorchanDamage({libraryId:h.id,mountId:'phaser_0',mode:'Sustained',range:1,targetClass:'heavy_combat',dice:[10,10,10]});
+  assert.equal(damage.piercing,true);assert.equal(damage.damage,45);
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('sustained piercing continuation retains paid armour by system',async()=>{
+ const {applyBeamPart}=await import('../shared/beam-damage.mjs');
+ const {initialVorchanDamage}=await import('../shared/vorchan-damage.mjs');
+ const {VORCHAN_LIBRARY_RECORD}=await import('../shared/vorchan-trial-library.mjs');
+ const state=initialVorchanDamage(VORCHAN_LIBRARY_RECORD.id),base={damage:10,piercing:true,mode:'Sustained',weaponCategory:'molecular',previousArmourPaid:[]};
+ const args={state,damage:base,part:{chart:'forward',damage:10},location:{locationRoll:10},incoming:'forward',turn:1,armourPaid:[]};
+ const first=applyBeamPart(args);assert.equal(first.trace[0].armour,5);
+ const next=applyBeamPart({...args,damage:{...base,previousArmourPaid:['forward_structure']}});
+ assert.equal(next.trace[0].armour,0);assert.equal(next.trace[0].marked,10);
+});

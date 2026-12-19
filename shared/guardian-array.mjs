@@ -1,9 +1,9 @@
 import {isInterceptor,interceptorPowerMode,interceptorAllowsRole} from './interceptor-rules.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
 import {hasWeaponBehaviour} from './weapon-behaviours.mjs';
-import {hullWeapon} from './vorchar.mjs';
+import {hullWeapon,hullProfile} from './vorchar.mjs';
 import {hexDistance} from './phases.mjs';
-import {facingDirections,checkMountArc} from './weapon-targeting.mjs';
+import {facingDirections,checkMountArc,targetFireControlIndex} from './weapon-targeting.mjs';
 // Guardian arrays follow Interceptor mode-switch timing, without an energy web.
 export const isGuardianArray=weapon=>hasWeaponBehaviour(weapon,'guardianInterception');
 export function guardianMounts(hull){
@@ -15,7 +15,15 @@ export const modeSwitchingWeapon=weapon=>isGuardianArray(weapon)||isInterceptor(
 export function modeSwitchingMounts(hull){return (hull?.weaponMounts??[]).filter(m=>modeSwitchingWeapon(hull.weapons?.find(w=>w.id===m.weaponId)));}
 export function guardianAllowsRole({weapon,trial,mountId,role,target}){
  if(defensiveOnly(weapon))return role==='defensive';
- if(isInterceptor(weapon))return interceptorAllowsRole({mode:guardianModeForMount(trial,mountId).mode,role,targetKind:target?.kind});
+ if(isInterceptor(weapon)){
+  const mode=guardianModeForMount(trial,mountId).mode;
+  if(weapon.confederationInterceptor===true&&role==='offensive'){
+   const kind=target?.kind,cls=['fighter-flight','shuttle','combat-flyer'].includes(kind)?'fighter':hullProfile(target?.public_state?.libraryId??target?.private_state?.trial?.libraryId)?.class;
+   if(!cls||mode!=='offensive')return false;
+   return weapon.fireControl[targetFireControlIndex(cls)]!==null;
+  }
+  return interceptorAllowsRole({mode,role,targetKind:target?.kind});
+ }
  if(!isGuardianArray(weapon))return true;
  const mode=guardianModeForMount(trial,mountId).mode;
  if(role==='defensive')return mode==='defensive';

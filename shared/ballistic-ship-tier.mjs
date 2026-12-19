@@ -131,7 +131,10 @@ function ballisticIntercepts(s,d,id){
 }
 export function resolveBallisticShipTier(s,units,die){
  if(!(s.ballisticSalvos??[]).length||s.ballisticResolvedTurn===s.turn)return true;
- if(hasBattleChameleon(s))return resolveCSSBallisticTier(s,units,die);
+ if(hasBattleChameleon(s)){
+  if((s.ballisticSalvos??[]).some(a=>a.weaponId==='confederation-photon-torpedo'&&!a.cancelled&&!a.resolved))fail('Confederation photon Flash damage against Chameleon systems requires separate replay integration');
+  return resolveCSSBallisticTier(s,units,die);
+ }
 
  if(!s.ballisticTier){
   const entries=incomingBallisticShips(s,units),attacks=[];
@@ -140,8 +143,8 @@ export function resolveBallisticShipTier(s,units,die){
    const prepare=isBallisticCraft(e.target)?prepareBallisticCraftAttack:prepareBallisticShipAttack;
    const fighterModifier=s.defences.reduce((n,d)=>n+(d.ballisticFighterModifiers?.[e.salvo.id]?.total??0),0);
    attacks.push(prepare({aspect:e.aspect,fighterModifier,salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,firstOneRules:s.scenario?.firstOneRules??{},initial:s.ewSnapshot??units,disruptions:s.elintDisruptions??[],lastHexEntry:s.lastHexEntry??{},direction:d.directions?.[e.salvo.id],shieldId:d.shieldChoices?.[e.salvo.id],intercepts:ballisticIntercepts(s,d,e.salvo.id)},die));
-   if(e.salvo.missileType==='F'){const a=attacks.at(-1);a.flashOrigin={q:e.origin.q,r:e.origin.r,sameHexPrevious:e.origin.sameHexPrevious};a.flashJournal=[];}
-   const host=isExplosiveMineSalvo(e.salvo)||['F','P','X','C'].includes(e.salvo.missileType)?null:podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});if(host&&attacks.at(-1)?.result?.automaticInterceptionCount!==e.salvo.count){const count=e.salvo.count-(attacks.at(-1)?.result?.automaticInterceptionCount??0);const a=ballisticCollateralAttack({...e,salvo:{...e.salvo,count}},units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));attacks.push(a);record(s,'pod_ballistic_collateral',{salvoId:e.salvo.id,targetId:host.id,podId:e.target.id,hits:a.result.hits});}
+   if(e.salvo.missileType==='F'||e.salvo.weaponId==='confederation-photon-torpedo'){const a=attacks.at(-1);a.flashOrigin={q:e.origin.q,r:e.origin.r,sameHexPrevious:e.origin.sameHexPrevious};a.flashJournal=[];}
+   const host=isExplosiveMineSalvo(e.salvo)||e.salvo.weaponId==='confederation-photon-torpedo'||['F','P','X','C'].includes(e.salvo.missileType)?null:podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});if(host&&attacks.at(-1)?.result?.automaticInterceptionCount!==e.salvo.count){const count=e.salvo.count-(attacks.at(-1)?.result?.automaticInterceptionCount??0);const a=ballisticCollateralAttack({...e,salvo:{...e.salvo,count}},units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));attacks.push(a);record(s,'pod_ballistic_collateral',{salvoId:e.salvo.id,targetId:host.id,podId:e.target.id,hits:a.result.hits});}
   }
   for(const a of attacks)if(a.salvo.missileType==='X'&&a.result.hits>0){[a.harmRoll]=rollDice(die,6,1,{actorId:a.salvo.ownerId,unitId:a.salvo.sourceId,targetId:a.salvo.targetId,attackId:a.salvo.id,label:'HARM Sensor Disruption'});}
   s.ballisticTier={attacks,choices:{},baseSectionInitial:structuredClone(s.baseSectionChoices??{}),initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
@@ -151,7 +154,7 @@ export function resolveBallisticShipTier(s,units,die){
  const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[],used=new Map();let ledger=structuredClone(tier.baseSectionInitial??{});
  for(let i=0;i<tier.attacks.length;i++){
   const a=tier.attacks[i],target=s.ships.find(x=>x.id===a.salvo.targetId)??tier.targets[a.salvo.targetId],key=JSON.stringify([a.salvo.sourceId,a.salvo.mountId,a.salvo.targetId]);
-  if(a.salvo.missileType==='F'){
+  if(a.salvo.missileType==='F'||a.salvo.weaponId==='confederation-photon-torpedo'){
    const r=advanceFlashMissile(a,units,states,s.turn,die,ledger);if(r.baseSectionLedger)ledger=r.baseSectionLedger;tier.attacks[i]=r.attack;Object.assign(states,r.states);outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace});exposures.push(...r.exposures);
    if(!r.complete){s.ballisticPending=r.pending;return false;}continue;
   }

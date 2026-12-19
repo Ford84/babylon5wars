@@ -120,7 +120,7 @@ export function vorchanDamageProfile({mountId,chargeTurns=3,range,damageLoss=0,m
  const mount=hull.weaponMounts.find(m=>m.id===mountId);
  if(!mount||!int(range)||!hull.weapons.find(w=>w.id===mount.weaponId).modes.includes(mode))throw new RangeError('Invalid weapon or range');
  const weapon=weaponForMode(hull.weapons.find(w=>w.id===mount.weaponId),mode);
- const behaviour=weaponBehaviour(weapon.id);
+ const behaviour=weapon.id==='confederation-mk-xviii-phaser'&&weapon.verification?.sourceReviewed===true?weapon.behaviour:weaponBehaviour(weapon.id);
  const option=selectedFiringOption(weapon,variableRate(weapon)?{chargeTurns}:{});
  if(!option)throw new RangeError('Invalid plasma charge');
  if(!option.damageDice)throw new RangeError('Weapon has no offensive damage profile');

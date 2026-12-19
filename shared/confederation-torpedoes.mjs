@@ -1,10 +1,11 @@
 import {antimatterDamage} from './flash-damage.mjs';
+import {ballisticProfile} from './weapons/confederation-photon-torpedo.mjs';
 // Confederation Rules Compendium §14. Source-specific generated torpedoes.
 // Launcher and battle adapters own targeting, hit resolution and damage dice.
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 // Test-only launch profile, not registered for battle selection. The
 // original SCS supplies the otherwise blank fire-control values.
-export function constellationPhotonLaunchProfile(){return {id:'confederation-photon-torpedo',name:'Photon Torpedo Launcher',class:'Ballistic/Antimatter',capacity:4,chargePerPoweredTurn:2,confederationGenerated:true,maximumLaunchRange:45,maximumTravelRange:45,fireControl:[4,2,-3],rangePenaltyPerHex:0,intercept:null,saturationStep:4};}
+export function constellationPhotonLaunchProfile(){return structuredClone(ballisticProfile);}
 export function newGeneratedTorpedoLauncher({capacity,reload,initialStock=capacity}){
  if(!nat(capacity)||capacity<1||!nat(reload)||!nat(initialStock)||initialStock>capacity)throw new RangeError('Invalid generated torpedo configuration');
  return {capacity,reload,stock:initialStock,turn:0,launched:0,powered:false,destroyed:false};

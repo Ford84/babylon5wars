@@ -232,3 +232,42 @@ unpowered, reloads by two for the Constellation candidate and expands multiple
 shots into independent single-shot salvos. Existing launcher behaviour remains
 unchanged for other profiles. This profile is not registered for battle setup,
 and the ballistic impact-to-Flash bridge remains outstanding.
+
+### Provisional Constellation battle candidate
+
+The test-only hull in `shared/confederation-constellation-test.mjs` now
+assembles the documented systems and weapons and adapts the original three
+hit charts. Every installed test track has a possible result. Original
+forward and aft category ranges are retained, with new weapon and shield
+tracks added to the relevant defender choices. Primary result 9 provisionally
+selects the original tractor or the added jump engine. Projector coverage,
+hybrid shield positions, and placement of new side/turret mounts are working
+assumptions for this test and need independent review against a finished SCS.
+The fixture has no verified physical damage diagram and is not selectable.
+
+The source-reviewed photon profile now uses the ballistic launcher and the
+existing Flash replay for real battle turns. Hit-margin damage and the
+combined ballistic/antimatter class are carried into replay. Chameleon damage
+replay for this projectile remains explicitly unsupported. An attached pod
+uses the Flash replay's own collateral path rather than a second conventional
+ballistic collateral hit. The Mk XVIII's sustained mode retains piercing's
+attack modifier, EW requirement and damage routing. The heavy interceptor
+accepts the target sizes shown in its fire-control row.
+
+`tests/confederation-constellation-battle.test.mjs` runs a battle turn with
+power, photon launch, movement, photon Flash damage and a piercing Phaser
+shot. It also checks chart coverage, sustained arming and targeting, the
+interceptor target classes, and a synthetic hybrid-plus-regenerative damage
+interaction. Focused local regression passed 169 tests. These results do not
+establish complete three-turn sustained continuation, all photon small-craft
+and specialist interactions, all shield combinations, visual SCS acceptance,
+or multiplayer fleet selection. Full GitHub CI has not been verified.
+
+A follow-up fixes sustained piercing so previously paid system armour is not
+charged again on continuation. The Constellation battle test covers the
+piercing attack modifier and EW requirement, three-turn arming and retained
+armour history. A full three-turn live battle continuation is still pending.
+
+Final focused regression after the sustained piercing follow-up passed 170
+tests, including the provisional integrated Constellation battle. No full
+GitHub CI, browser test, deployment or fleet registration was performed.

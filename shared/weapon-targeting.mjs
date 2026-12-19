@@ -217,7 +217,7 @@ export function vorchanTargetingPreview({shooter,target,mountId,arc,blockingHexe
  const shield=shieldForAttack({attacker:shooter,target:massDriverNebula?{...target,shieldTerrain:'nebula'}:target,turn,range:distance,selectedId:selectedShieldId,weapon});
  const shieldModifier=sensorBypasses(shooter,target)?0:-(shield?.strength??0),interceptorWeb=interceptorWebForAttack({attacker:shooter,target,turn,sameHexPrevious,weapon});
  if(!Array.isArray(otherModifiers)||otherModifiers.some(x=>!x||!int(x.value)||x.verified!==true||typeof x.reason!=='string'))throw new RangeError('Unverified additional modifier');
- const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=heavyStandard?0:modeRule?.hitModifier??0;
+ const firingMode=mode||weapon.modes[0],modeRule=shipModeOrNull(firingMode==='Sustained'&&weapon.sustainedPiercing===true?'Piercing':firingMode)??advancedModeForCard(weapon,firingMode),modeModifier=heavyStandard?0:modeRule?.hitModifier??0;
  const called=calledShot==null?null:verifyBaseCalledShot({shooter,target,weapon,mode:firingMode,calledShot,sameHexPrevious,allowDestroyed:true});
  const extra=otherModifiers.reduce((n,m)=>n+m.value,0)+(called?.hitModifier??0);
  const fighterJinking=fighter&&useJammer?0:rawJinking;

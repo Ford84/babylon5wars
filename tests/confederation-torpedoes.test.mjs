@@ -35,3 +35,12 @@ test('existing ballistic launch reducer keeps generated stock and makes independ
  state=updateBallisticPower(state,{profile,turn:3,powered:true});assert.equal(state.stored,3);
  assert.throws(()=>commitBallisticLaunch({state,profile,turn:3,source,mountId:'tube',targets,geometry,orders:[{targetId:'a',mode:'saturation',count:2}]}),RangeError);
 });
+
+test('photon ballistic hit enters flash replay with hit-margin damage',async()=>{
+ const {flashMissileReplayArgs}=await import('../shared/ballistic-flash.mjs');
+ const attack={salvo:{id:'p',sourceId:'s',targetId:'t',mountId:'tube',weaponId:'confederation-photon-torpedo',origin:{q:1,r:2}},preview:{direction:'forward',targetNumber:15,shield:null},result:{hits:1,roll:10}};
+ const args=flashMissileReplayArgs(attack);
+ assert.equal(args.missileFlash.damage,20);assert.deepEqual(args.missileFlash.category,['ballistic','antimatter']);
+ assert.equal(flashMissileReplayArgs({...attack,salvo:{...attack.salvo,antimatterDamageReduced:true}}).missileFlash.damage,16);
+ const ordinary=flashMissileReplayArgs({...attack,salvo:{...attack.salvo,weaponId:'class-s-missile-rack'}});assert.equal(ordinary.missileFlash.damage,20);
+});

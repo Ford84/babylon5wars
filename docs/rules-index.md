@@ -641,3 +641,14 @@ Generated-torpedo lifecycle uses Confederation Rules Compendium §14. Tests
 `confederation-constellation-source`, `confederation-runtime` and
 `confederation-torpedoes` cover source values, candidate profiles and lifecycle.
 Integrated sustained piercing, ballistics and full hull acceptance remain open.
+
+The provisional Constellation chart preserves original d20 intervals and
+maps the new equipment into defender-selected categories. Primary 9 is shared
+between the original tractor and added jump engine. Projector facing, hybrid
+shield location and new mount placement are provisional design decisions,
+not facts recovered from the original SCS. The test-only hull is
+`shared/confederation-constellation-test.mjs` and is excluded from fleet
+selection. `tests/confederation-constellation-battle.test.mjs` checks all
+installed tracks are reachable and runs a photon/Phaser battle turn. The
+Constellation photon Flash bridge is unavailable against Chameleon CSS pending
+separate private replay coverage.
