@@ -51,12 +51,12 @@ function webOfflineMounts(ship,turn,condition){
 }
 // Web coverage is public; private offensive/defensive choices are not.
 export function publicInactiveInterceptorWeb(ship,turn,hull=unitHull(ship),condition=null){
- if(hull?.faction!=='Earth Alliance')return [];
+ if(hull?.faction!=='Earth Alliance'&&!hasConfederationRules(hull))return [];
  const t=trial(ship),offline=webOfflineMounts(ship,turn,condition??(t?.libraryId?effectiveCondition(t,turn):ship.public_state?.condition));
- return (hull.weaponMounts??[]).filter(m=>isInterceptor(hull.weapons.find(w=>w.id===m.weaponId))&&(offline.has(m.id)||t?.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn>turn)).map(m=>m.id);
+ return (hull.weaponMounts??[]).filter(m=>isInterceptor(hull.weapons.find(w=>w.id===m.weaponId))&&(offline.has(m.id)||!hasConfederationRules(hull)&&t?.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn>turn)).map(m=>m.id);
 }
 export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(target),sameHexPrevious=attacker?.sameHexPrevious?.[target?.id]??null,weapon=null}){
- if(hull?.faction!=='Earth Alliance'||!attacker||!target||sensorBypassesTechnology(sensorProfile(attacker),hull)||phasingBypassesField(weapon,'energy-web',isFirstOneTechnology(hull)))return 0;
+ if(hull?.faction!=='Earth Alliance'&&!hasConfederationRules(hull)||!attacker||!target||sensorBypassesTechnology(sensorProfile(attacker),hull)||phasingBypassesField(weapon,'energy-web',isFirstOneTechnology(hull)))return 0;
  const mounts=(hull.weaponMounts??[]).flatMap(m=>{
   const weapon=hull.weapons.find(w=>w.id===m.weaponId);
   return isInterceptor(weapon)?[{m,weapon}]:[];
@@ -66,6 +66,11 @@ export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(targ
  const condition=t?effectiveCondition(t,turn):target.public_state?.condition;
  if(!condition)return 0;
  const offline=new Set(publicInactiveInterceptorWeb(target,turn,hull,condition));
+ if(hasConfederationRules(hull)){
+  const rating=hull.confederationRules.interceptorWebRating;
+  if(!Number.isSafeInteger(rating)||rating<0)throw new RangeError('Verified Confederation interceptor web rating required');
+  return !condition.powerOff&&!condition.shipDestroyed&&mounts.some(({m})=>!offline.has(m.id)&&!condition.destroyedSystems?.includes(m.id))?-rating:0;
+ }
  const approach=sameHexPrevious??attacker.sameHexPrevious?.[target.id];
  const previous=approach?{shooter:approach.target,target:approach.shooter}:null;
  return interceptorWebModifier({faction:hull.faction,reactorShutdown:!!condition.powerOff||!!condition.shipDestroyed,mounts:mounts.map(({m,weapon})=>({

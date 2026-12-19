@@ -3,6 +3,9 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('confederation-constellation-interceptors',/^shared\/(?:interceptor-rules|guardian-array|advanced-defences)\.mjs$/,'confederation-runtime'),
+ entry('confederation-torpedoes',/^(?:shared\/(?:confederation-torpedoes|ballistic-weapons)\.mjs|tests\/confederation-torpedoes\.test\.mjs)$/,'confederation-torpedoes'),
+ entry('confederation-constellation-source',/^(?:research\/confederation\/constellation-test-profile\.json|shared\/confederation-weapon-profiles\.mjs|tests\/confederation-constellation-source\.test\.mjs)$/,'confederation-constellation-source'),
  entry('confederation-shield-facing',/^shared\/(?:regenerative-combat|guided-combat)\.mjs$|^src\/GuidedCombat\.jsx$/,'confederation-shield-facing confederation-runtime'),
  entry('confederation-power-loss',/^(?:shared\/(?:permanent-power-loss|ship-condition|advanced-ship-state|vorchan-damage|vorchan-tier-adjudicator|guided-combat|fighter-ship-combat|burst-beam-rules|self-repair|weapon-readiness|weapon-resolution|guided-criticals)\.mjs|tests\/confederation-power-loss\.test\.mjs)$/,'confederation-power-loss'),
  entry('confederation-fighter-shields',/^(?:shared\/(?:fighter-shield-configuration|fighter-prebattle-options|fighter-weapons|fighter-support|vorlon-fighter-petals|fighter-catalog|battle-command-power)\.mjs|src\/PowerActions\.jsx)$/,'confederation-fighter-shields fighter-support fighter-combat vorlon-fighter-petals confederation-runtime'),

@@ -26,7 +26,7 @@ export function guardianModeForMount(trial,mountId='guardian'){
 }
 export function guardianPowerMode(trial,turn,requested,mountId='guardian',weapon=null){
  const old=guardianModeForMount(trial,mountId);
- if(isInterceptor(weapon))return interceptorPowerMode(old,turn,requested,{heavyBattery:weapon.id==='heavy-interceptor-battery'});
+ if(isInterceptor(weapon))return interceptorPowerMode(old,turn,requested,{heavyBattery:weapon.id==='heavy-interceptor-battery'||weapon.heavyInterceptor===true});
  const current=old.mode==='switching'&&old.readyTurn<=turn?{mode:old.pendingMode}:old;
  const desired=requested??(current.mode==='switching'?current.pendingMode:current.mode);
  if(!['offensive','defensive'].includes(desired))throw new RangeError('Choose a Guardian Array mode');

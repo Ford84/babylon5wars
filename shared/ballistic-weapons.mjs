@@ -19,21 +19,21 @@ export function ballisticDistance(a,b){
 }
 function stateValid(state,profile){
  require(state&&int(state.stored,0,profile.capacity)&&int(state.turn,1)&&typeof state.online==='boolean','Invalid launcher state');
- require(profile.magazine||state.online||state.stored===0,'Offline launcher cannot store torpedoes');
+ require(profile.magazine||profile.confederationGenerated||state.online||state.stored===0,'Offline launcher cannot store torpedoes');
  if(profile.magazine){require(int(state.chargedTurns,0,profile.armingTurns)&& (state.online||state.chargedTurns===0),'Invalid missile rack charge state');if(state.missileCounts)require(magazineSpaces(state.missileCounts)===state.stored,'Invalid missile inventory');}
  if(profile.generated)require(int(state.chargedTurns,0,profile.armingTurns)&&state.stored===(state.chargedTurns===profile.armingTurns?1:0)&& (state.online||state.chargedTurns===0),'Invalid generated torpedo charge state');
 }
 export function newBallisticLauncher({profile=BALLISTIC_TORPEDO,turn=1,stored=profile.capacity,online=true,loadout=null}={}){
  const load=profile.magazine?purchaseMissileMagazine(profile.id,loadout??{[missileRack(profile.id).defaultType]:stored},{executableOnly:true}):null;
  if(load)stored=load.stored;
- const state={turn,stored:online||profile.magazine?stored:0,online,...(load?{missileCounts:load.counts}:{}),...(profile.generated||profile.magazine?{chargedTurns:online&&stored?profile.armingTurns:0}: {})};stateValid(state,profile);return state;
+ const state={turn,stored:online||profile.magazine||profile.confederationGenerated?stored:0,online,...(load?{missileCounts:load.counts}:{}),...(profile.generated||profile.magazine?{chargedTurns:online&&stored?profile.armingTurns:0}: {})};stateValid(state,profile);return state;
 }
 // One charge per powered turn. Reapplying the same power command cannot create
 // charge. A deactivation loses stored shots immediately, not shots in flight.
 export function updateBallisticPower(state,{turn,powered,destroyed=false,profile=BALLISTIC_TORPEDO}){
  stateValid(state,profile);require(int(turn,state.turn,state.turn+1)&&typeof powered==='boolean'&&typeof destroyed==='boolean','Invalid ballistic power transition');
  const online=powered&&!destroyed&&!state.magazineDestroyed;
- if(!online)return {...state,turn,online:false,stored:profile.magazine?state.stored:0,...(profile.generated||profile.magazine?{chargedTurns:0}:{})};
+ if(!online)return {...state,turn,online:false,stored:profile.magazine||profile.confederationGenerated?state.stored:0,...(profile.generated||profile.magazine?{chargedTurns:0}:{})};
  if(profile.magazine)return {...state,turn,online:true,chargedTurns:Math.min(profile.armingTurns,state.chargedTurns+(turn>state.turn||!state.online?1:0))};
  if(profile.generated){
   const chargedTurns=Math.min(profile.armingTurns,state.chargedTurns+(turn>state.turn||!state.online?1:0));
@@ -52,13 +52,14 @@ export function commitBallisticLaunch({state,profile=BALLISTIC_TORPEDO,turn,sour
  require(source?.id&&source.owner_id&&hex(source)&&typeof mountId==='string'&&mountId,'Invalid launch identity');
  require(Array.isArray(orders)&&Array.isArray(targets)&&typeof geometry==='function','Invalid launch orders');
  const byId=new Map(targets.map(t=>[t.id,t])),seen=new Set();let spent=0,next=state;
- const salvos=orders.map((order,i)=>{
+ const salvos=orders.flatMap((order,i)=>{
   require(order&&typeof order.targetId==='string'&&!seen.has(order.targetId),'Combine same-target shots into one order');
   const target=byId.get(order.targetId);
   require(target&&target.owner_id!==source.owner_id&&!target.withdrawn&&hex(target),'Invalid enemy target');
   require(int(order.count,1,profile.capacity),'Invalid salvo size');
   require(['normal','saturation'].includes(order.mode)&&(!(profile.generated||profile.magazine)||order.mode==='normal'&&order.count===1),'Invalid salvo mode');
-  require(order.count===1||order.mode==='saturation'||target.kind==='fighter-flight','Multiple normal shots require a fighter flight');
+  require(order.count===1||order.mode==='saturation'||target.kind==='fighter-flight'||profile.confederationGenerated&&order.mode==='normal','Multiple normal shots require a fighter flight');
+  if(profile.confederationGenerated)require(order.mode==='normal','Confederation torpedoes use independent attacks');
   const code=profile.magazine?(order.missileType??missileRack(profile.id).defaultType):null;
   require(profile.magazine||order.missileType===undefined,'Missile type only applies to missile racks');
   const rawShot=code?missileProfileForType(profile,code):profile;
@@ -70,7 +71,8 @@ export function commitBallisticLaunch({state,profile=BALLISTIC_TORPEDO,turn,sour
   require(g?.arcAllowed===true&&g.losClear===true&&typeof g.jammed==='boolean','Launch geometry not verified');
   require(ballisticDistance(source,target)<=ballisticLaunchLimit(shot,g.jammed),'Target outside launch range');
   seen.add(target.id);spent+=order.count;
-  return {id:JSON.stringify(['ballistic',turn,source.id,mountId,i]),turn,sourceId:source.id,ownerId:source.owner_id,mountId,targetId:target.id,targetKind:target.kind??'ship',mode:order.mode,count:order.count,origin:{q:source.q,r:source.r},weaponId:profile.id,technologyOrigin:weaponTechnologyOrigin(profile,source.public_state),...(profile.magazine?{ammunitionId:shot.ammunitionId,missileType:code,maximumTravelRange:shot.maximumTravelRange}:{})};
+  const salvo={id:JSON.stringify(['ballistic',turn,source.id,mountId,i]),turn,sourceId:source.id,ownerId:source.owner_id,mountId,targetId:target.id,targetKind:target.kind??'ship',mode:order.mode,count:order.count,origin:{q:source.q,r:source.r},weaponId:profile.id,technologyOrigin:weaponTechnologyOrigin(profile,source.public_state),...(profile.magazine?{ammunitionId:shot.ammunitionId,missileType:code,maximumTravelRange:shot.maximumTravelRange}:{})};
+  return profile.confederationGenerated?Array.from({length:order.count},(_,j)=>({...salvo,id:JSON.stringify(['ballistic',turn,source.id,mountId,i,j]),count:1})):[salvo];
  });
  require(spent<=state.stored,'Insufficient stored torpedoes or missiles');
  if(profile.magazine)require(spent<=1&&(!spent||state.chargedTurns===profile.armingTurns),'Missile rack not ready');

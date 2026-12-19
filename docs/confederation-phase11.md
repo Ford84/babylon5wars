@@ -190,3 +190,45 @@ A checked EM Missile structure-loss reducer now applies a server-supplied
 D10 to the permanent power pool without physical damage. It requires a
 verified structure ID. It is not yet called by the ballistic battle path,
 which still needs source-specific protection, hit-location and dice replay.
+
+### Constellation preparation
+
+The Confederation design explicitly installs a jump engine, and the original
+Constellation SCS installs four warp nacelles. Per designer direction, the
+candidate uses the original five-turn warp delay and listed 24-turn jump delay.
+The original SCS supplies the otherwise missing reactor track (15 boxes,
+armour 4), photon tube track size (eight boxes) and photon fire control
+(+4/+2/−3). The Confederation document takes priority for its changed values.
+`research/confederation/constellation-test-profile.json` records the source
+values, original hit charts and the remaining review items. It is a test-only
+research fixture, not a playable hull or a complete import.
+
+Three candidate weapon cards now transcribe Mk XVIII Phaser, Mk VIII/IX Pulse
+Interceptor and Mk XII Heavy Pulse Interceptor values. The phaser-bank wording
+is treated as the Phaser as directed. Their core dice and pulse profile tests
+pass. Mode switching recognises both interceptor cards, and an explicitly
+configured Confederation passive web remains at its rated strength while an
+interceptor is operational. Generated torpedo spread, per-turn launch limits,
+reload and preservation while offline have a tested standalone state machine.
+
+The test fixture is not yet usable in fleet setup or battles. Photon launcher
+state is not yet connected to live battle launch and flash-damage resolution.
+Sustained piercing, complete interceptor attack and defence behaviour, the
+hybrid/regenerative interactions, revised physical hit charts, and integrated
+battle acceptance remain open. No unreviewed hull is enabled. The original SCS
+charts are a source basis and do not automatically include the newly added
+jump engine, hybrid shields or interceptor mounts.
+
+The standalone photon damage calculation now uses the shared antimatter hit
+margin routine with the source's 2X+10 and X maximum ten. The launcher state
+and calculation are not yet connected to live ballistic or Flash replay.
+Focused local Constellation, interceptor, existing Earth/Guardian and CI
+planner regression passed 97 tests; the additional photon-damage test passed
+separately. GitHub CI has not been verified for this revision.
+
+The existing ballistic launcher primitive now also accepts the explicit
+Confederation generated-torpedo profile. It retains stored torpedoes while
+unpowered, reloads by two for the Constellation candidate and expands multiple
+shots into independent single-shot salvos. Existing launcher behaviour remains
+unchanged for other profiles. This profile is not registered for battle setup,
+and the ballistic impact-to-Flash bridge remains outstanding.

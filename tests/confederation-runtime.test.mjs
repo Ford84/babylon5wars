@@ -209,3 +209,44 @@ test('verified AEGIS armour does not change independent pod allocation',async()=
  assert.equal(allocateAegisPods({ship,flights:[flight],pods,assignments:{pod:'flight'}}).targets.flight,6);
  assert.throws(()=>allocateAegisPods({ship,flights:[flight],pods,assignments:{pod:'flight'},offensive:{flight:1}}),/cannot combine/);
 });
+
+test('Constellation candidate weapon profiles preserve source dice and operating values',async()=>{
+ const {confederationConstellationCards}=await import('../shared/confederation-weapon-profiles.mjs');
+ const {prepareAdvancedWeapon}=await import('../shared/advanced-weapon-profiles.mjs');
+ const {shipDamageDice}=await import('../shared/ship-damage-dice.mjs');
+ const {phaser,interceptor,heavyInterceptor}=confederationConstellationCards();
+ const sustain=prepareAdvancedWeapon(phaser);assert.equal(sustain.sustained.maxTurns,3);assert.equal(sustain.sustained.power,9);
+ assert.deepEqual(shipDamageDice(phaser,{mode:'Piercing'},()=>10).damageDice,[10,10,10]);
+ for(const [card,count,bonus,maximum,grouping] of [[interceptor,3,2,4,3],[heavyInterceptor,4,4,6,4]]){
+  const pulse=prepareAdvancedWeapon(card).pulse;
+  assert.equal(pulse.maximum,maximum);assert.equal(pulse.grouping,grouping);
+  const dice=shipDamageDice(card,{mode:'Pulse',targetNumber:1,roll:1},sides=>sides===count?count:10);
+  assert.equal(dice.volleyRoll,count);assert.ok(dice.pulseDamageDice.length>0);
+  assert.equal(card.firingOptions[0].pulse.damageDice.bonus,bonus);
+ }
+});
+
+test('Constellation interceptor modes and passive web remain independent',async()=>{
+ const {confederationConstellationCards}=await import('../shared/confederation-weapon-profiles.mjs');
+ const {guardianPowerMode,modeSwitchingMounts}=await import('../shared/guardian-array.mjs');
+ const {interceptorWebForAttack}=await import('../shared/advanced-defences.mjs');
+ const id='custom-test:constellation-interceptors',h=structuredClone(hullProfile(base.id));h.id=id;
+ h.confederationRules={verified:true,interceptorWebRating:4};
+ const {interceptor,heavyInterceptor}=confederationConstellationCards();h.weapons.push(interceptor,heavyInterceptor);
+ h.weaponMounts.find(m=>m.id==='twin_nose_port').weaponId=interceptor.id;
+ h.weaponMounts.find(m=>m.id==='twin_nose_starboard').weaponId=heavyInterceptor.id;
+ setHullScopeResolver(()=>new Map([[id,h]]));
+ try{
+  const trial=projectTrial({libraryId:id,condition:newCondition(id),weaponReadiness:initialWeaponHistory(1,id),guardianModes:{twin_nose_port:{mode:'offensive'},twin_nose_starboard:{mode:'defensive'}}},1);
+  const target={id:'t',owner_id:'p1',q:2,r:0,facing:4,public_state:{libraryId:id},private_state:{trial}};
+  const attacker={id:'a',owner_id:'p2',q:0,r:0,facing:1,public_state:{libraryId:base.id}};
+  assert.equal(modeSwitchingMounts(h).length,2);
+  assert.equal(guardianPowerMode(trial,2,'defensive','twin_nose_port',interceptor).mode,'switching');
+  assert.equal(guardianPowerMode(trial,2,'offensive','twin_nose_starboard',heavyInterceptor).mode,'offensive');
+  assert.equal(interceptorWebForAttack({attacker,target,turn:1}),-4);
+  trial.powerAllocation={turn:1,deactivated:['twin_nose_port']};
+  assert.equal(interceptorWebForAttack({attacker,target,turn:1}),-4);
+  trial.powerAllocation.deactivated.push('twin_nose_starboard');
+  assert.equal(interceptorWebForAttack({attacker,target,turn:1}),0);
+ }finally{setHullScopeResolver(()=>null);}
+});

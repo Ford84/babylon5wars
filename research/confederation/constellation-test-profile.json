@@ -1,0 +1,35 @@
+{
+  "id": "confederation-constellation-candidate",
+  "status": "test-only-incomplete",
+  "combat_enabled": false,
+  "sources": {
+    "confederationDesign": {"name":"CONFEDERATION B5 wars.docx","sha256":"a71dcd5ba6198ce866f92b57411051a21327dda54cfca2d7186461ccc25fdac5","section":"Constellation Class Patrol Cruiser"},
+    "weapons": {"name":"Confed Weapon Table.docx","sha256":"c5c2697b7a45a48055f0ff7ca04ce59393d743234152eb564128e1b6a6f8b8f8"},
+    "originalSCS": {"url":"https://ships.firenebula.com/startrek/federation/constellation.pdf","revision":"Version 4: 2E/ST","sha256":"b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be"}
+  },
+  "statistics": {"class":"heavy_combat","points":1175,"year":2247,"initiative":7,"extraPower":0,"ramming":222,"turnCost":"1/4 speed","turnDelay":"1/2 speed","accelerationCost":2,"pivotCost":"2+2","rollCost":"2+2","engineEfficiency":"4/1","defence":{"forwardAft":"12 (8) [4]","portStarboard":"19 (15) [11]"}},
+  "drives": {"gravitic":true,"impulse":true,"warp":{"delay":5,"nacelles":4,"boxesEach":45,"armour":2,"delaySource":"original SCS"},"jump":{"delay":24,"boxes":28,"armour":5,"delaySource":"Confederation design"}},
+  "systems": {
+    "forwardStructure":{"boxes":60,"armour":2},"aftStructure":{"boxes":60,"armour":2},"primaryStructure":{"boxes":96,"armour":3},
+    "engine":{"freeThrust":14,"maximumPower":56,"boxes":16,"armour":2},
+    "reactor":{"outputDesignNote":98,"boxes":15,"armour":4,"boxAndArmourSource":"original SCS"},
+    "sensors":{"rating":9,"boxes":6,"armour":3,"power":6},"command":{"boxes":4,"armour":4},
+    "hangar":{"boxes":6,"armour":3,"launchRate":6,"originalShuttles":6},
+    "aftThrusters":{"count":2,"ratingEach":12,"boxesEach":20,"armour":2},
+    "regenerativeGenerator":{"boxes":24,"armour":4,"support":4,"power":36},
+    "regenerativeProjectors":{"count":4,"boxesEach":7,"armour":3,"regenerationEach":4,"facingStrength":36,"absorption":10,"bleedthrough":true},
+    "hybridShields":{"count":4,"boxesEach":12,"armour":2,"strength":4}
+  },
+  "weapons": [
+    {"profile":"W-024","name":"Mk XVIII Phaser","count":8,"mounts":"2x2 forward 90 degrees, 2x2 aft 90 degrees","boxesEach":6,"armour":2,"power":9},
+    {"profile":"W-005","name":"Mk VIII/IX Pulse Interceptor","count":10,"mounts":"4 forward, 2 aft, 2 port, 2 starboard, each 180 degrees","boxesEach":3,"armour":2,"power":2},
+    {"profile":"W-006","name":"Mk XII Heavy Pulse Interceptor","count":4,"mounts":"1 port 180 degrees, 1 starboard 180 degrees, 2 turret 360 degrees","boxesEach":4,"armour":2,"power":3},
+    {"profile":"W-048","name":"Photon Torpedo Launcher","count":2,"mounts":"1 forward 180 degrees, 1 aft 180 degrees","spread":4,"reloadPerTurn":2,"boxesEach":8,"boxesSource":"original SCS","armour":2,"power":4,"fireControl":[4,2,-3],"fireControlSource":"original SCS"}
+  ],
+  "originalHitCharts": {
+    "forward":[[1,3,"deflector_shield"],[4,5,"photon_torpedo"],[6,9,"medium_phaser"],[10,18,"forward_structure"],[19,20,"primary"]],
+    "aft":[[1,3,"impulse_thruster"],[4,5,"deflector_shield"],[6,7,"photon_torpedo"],[8,8,"light_phaser"],[9,12,"warp_engine"],[13,18,"aft_structure"],[19,20,"primary"]],
+    "primary":[[1,8,"primary_structure"],[9,9,"tractor_beam"],[10,11,"shield_generator"],[12,13,"sensors"],[14,15,"hangar"],[16,17,"engine"],[18,19,"reactor"],[20,20,"command"]]
+  },
+  "openItems": ["Assign the added hybrid shields, jump engine and interceptor mounts to reviewed physical locations and hit charts.","Verify projectile and hybrid shield coverage and inherited shuttle complement.","Complete phaser sustained-piercing, interceptor mode and energy-web integration, generated photon torpedo ammunition and flash resolution.","Test shield special interactions and full battle integration before registering a playable hull."]
+}
