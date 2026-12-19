@@ -19,7 +19,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13G | Intelligence and private information | Privacy subset complete |
 | 13H | Research and availability | Accounting and scenario eligibility complete |
 | 13I | Colonies and administration | Administration implemented |
-| 13J | Tactical campaign and battle-record integration | Administrative validation complete; operational adapters pending |
+| 13J | Tactical campaign and battle-record integration | Strategic lifecycle accounting implemented; physical operations pending |
 | 13K | Grand campaign interface and turn management | Interface and advisory readiness implemented |
 | 13L | Multiplayer persistence and acceptance | Local SQLite, D1 and two-browser acceptance complete |
 | 13M | Integrated validation and release preparation | Integrated local validation passed; final gate pending |
@@ -206,3 +206,16 @@ Merged main `3970ae343a67d510f3b3166418abbdafb7c9547c` into the campaign
 branch. The rules-index documentation conflict retained both changes. The
 integrated Node suite passed 4,240 tests. The published candidate requires
 the final Consolidated merge gate. See the release preparation record.
+
+### 13J strategic lifecycle accounting
+
+Trusted lifecycle commands reserve strategic availability, post approved
+costs, and record certified completion or cancellation. Conversion changes
+only an opaque strategic classification reference. Reviewed abandoned assets
+can be disposed of with approved proceeds or discarded. Replays, stale
+source revisions, duplicate jobs and insufficient funds fail closed.
+
+The adapter does not implement physical repairs, equipment changes or
+tactical recovery. Completion requires external certification. The full
+operational lifecycle remains open. Four focused lifecycle tests and the
+grand campaign suite passed locally. No deployment occurred.

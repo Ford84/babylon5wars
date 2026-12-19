@@ -159,3 +159,21 @@ Section 14.12 concerns conversion. The administrative checkpoint records reviewe
 ## 13J.5 salvage boundary
 
 Section 14.13 concerns salvage. The administrative record preserves externally reviewed eligibility and attribution against the settled source. It does not calculate yields or perform recovery. Unique attribution is an implementation safeguard against duplicate records.
+
+## 13J strategic lifecycle accounting
+
+Kitchen Sink pp. 280–281, §§14.11–14.13, distinguish restoration,
+refits and salvage. The strategic adapter records externally authorised terms
+and certificates, reserves availability, posts approved costs and disposal
+proceeds, and preserves the original settled identity and revision. It never
+infers eligibility, pricing, duration or proceeds from missing data.
+
+A conversion records an opaque strategic classification reference. It does
+not change equipment or component state. Restoration changes strategic
+availability only after external certification. Salvage disposal accepts a
+reviewed abandoned asset and records either sale proceeds or discard.
+Cancellation retains posted costs as an implementation convention.
+
+Physical repair, equipment changes and tactical recovery are outside this
+adapter. These actions require separate authorised evidence and are not
+simulated here. Consequently the complete operational lifecycle remains open.

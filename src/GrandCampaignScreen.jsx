@@ -188,6 +188,7 @@ export default function GrandCampaignScreen({api,user,campaignId,setCampaignId,o
       <button disabled={busy} onClick={()=>send('tactical-records',{linkId:l.id},(id,v)=>({id,type:'answer',...v,accept:false,unitMap:[]}))}>Decline / Cancel</button>
      </section>)}
      {(view.tactical?.links??[]).filter(l=>l.status==='active').map(l=><button key={l.id} disabled={busy} onClick={()=>send('tactical-records',{linkId:l.id},(id,v)=>({type:'settle',...v}))}>Settle {l.id}</button>)}
+     <Table title="Asset Lifecycle" rows={view.lifecycle?.jobs} columns={cols('id','kind','unitId','status','dueTurn','awaitingCertificate')}/>
      {['restoration','conversion','salvage'].map(k=><Table key={k} title={label(k)+' Reviews'} rows={view[k]?.cases} columns={cols('id','unitId','status')}/>)}
     </>}
     </>}

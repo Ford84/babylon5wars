@@ -247,3 +247,19 @@ export function exchangeGrandCargo(state,{id,from,to,give,receive}){
  }
  n.revision=state.revision+1;validateGrandEconomy(n);return n;
 }
+
+// Trusted, externally valued disposal proceeds. No public endpoint can mint credits.
+export function creditGrandDisposal(state,{id,empireId,exact100,source}){
+ validateGrandEconomy(state);
+ check(key(id)&&nat(exact100)&&typeof source==='string'&&source.length>0&&source.length<=120,'Invalid disposal proceeds');
+ const ledgerId='disposal:'+id,prior=state.economy.ledger.find(x=>x.id===ledgerId);
+ if(prior){
+  check(prior.empireId===empireId&&prior.resource==='credits'&&prior.kind==='income'&&
+   prior.exact100===exact100&&prior.source===source,'Disposal proceeds ID reused');
+  return state;
+ }
+ const n=structuredClone(state),a=n.economy.accounts.find(x=>x.empireId===empireId);
+ check(a,'Unknown empire');
+ post(n.economy,a,'credits',exact100,'income',ledgerId,n.economy.turn,source);
+ n.revision++;validateGrandEconomy(n);return n;
+}

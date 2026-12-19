@@ -45,7 +45,7 @@ export function recordGrandSalvageReview(s,command){
  let n=structuredClone(s);
  if(c.type==='open'){
   const l=link(s,c.linkId),u=unit(s,c.unitId),o=l?.result?.outcomes.find(x=>x.unitId===c.unitId);
-  check(key(c.linkId)&&key(c.unitId)&&key(c.empireId)&&l?.status==='settled'&&u&&u.status!=='linked'&&
+  check(key(c.linkId)&&key(c.unitId)&&key(c.empireId)&&l?.status==='settled'&&u&&!['linked','disposed'].includes(u.status)&&
    u.empireId===c.empireId&&o?.empireId===c.empireId&&
    !r.cases.some(x=>x.id===c.caseId||x.linkId===c.linkId&&x.unitId===c.unitId),
    'Salvage source unavailable or already recorded');
@@ -60,7 +60,7 @@ export function recordGrandSalvageReview(s,command){
    'Reviewed salvage decision required');
   if(c.decision==='approved'){
    const u=unit(s,target.unitId);
-   check(u&&u.status!=='linked'&&u.empireId===target.empireId&&key(c.recoveryRef)&&
+   check(u&&!['linked','disposed'].includes(u.status)&&u.empireId===target.empireId&&key(c.recoveryRef)&&
     !r.cases.some(x=>x.status==='approved'&&(x.unitId===target.unitId||x.recoveryRef===c.recoveryRef)),
     'Salvage attribution unavailable or duplicated');
   }else check(c.recoveryRef===undefined||c.recoveryRef===null,'Rejected case cannot attribute salvage');

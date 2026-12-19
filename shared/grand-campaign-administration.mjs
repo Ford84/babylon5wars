@@ -116,13 +116,13 @@ export function recordGrandAdministration(s,r){
   if(r.relation==='other')setExperience(c,c.experience,(c.experienceDenominator??1)*2);
  }else if(r.type==='case-open'){
   check(key(r.caseId)&&!d.cases.some(c=>c.id===r.caseId)&&
-   unit(s,r.unitId)?.empireId===r.empireId&&unit(s,r.unitId)?.status!=='linked'&&['restoration','conversion','salvage'].includes(r.kind)&&
+   unit(s,r.unitId)?.empireId===r.empireId&&!['linked','disposed'].includes(unit(s,r.unitId)?.status)&&['restoration','conversion','salvage'].includes(r.kind)&&
    !d.cases.some(c=>c.unitId===r.unitId&&c.status==='open'),'Invalid case opening');
   d.cases.push({id:r.caseId,unitId:r.unitId,empireId:r.empireId,kind:r.kind,status:'open',
    authorityRef:r.authorityRef,decisionRef:null});
  }else if(r.type==='case-close'){
   const c=d.cases.find(x=>x.id===r.caseId);
-  check(c?.status==='open'&&unit(s,c.unitId)?.status!=='linked'&&['closed','void'].includes(r.status),'Invalid case decision');
+  check(c?.status==='open'&&!['linked','disposed'].includes(unit(s,c.unitId)?.status)&&['closed','void'].includes(r.status),'Invalid case decision');
   c.status=r.status;c.decisionRef=r.authorityRef;
  }else throw new RangeError('Unknown administrative ruling');
  save(n,r.id,fp,awardKey);bump(n,s);validateGrandAdministration(n);return n;

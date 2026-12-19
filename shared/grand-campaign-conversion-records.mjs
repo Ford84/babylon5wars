@@ -48,7 +48,7 @@ export function recordGrandConversionReview(s,command){
   const l=link(s,c.linkId),u=unit(s,c.unitId),o=l?.result?.outcomes.find(x=>x.unitId===c.unitId);
   check(key(c.linkId)&&key(c.unitId)&&key(c.empireId)&&key(c.sourceAssetRef)&&key(c.targetAssetRef)&&
    c.sourceAssetRef!==c.targetAssetRef&&l?.status==='settled'&&
-   u&&u.status!=='linked'&&u.empireId===c.empireId&&o?.empireId===c.empireId&&
+   u&&!['linked','disposed'].includes(u.status)&&u.empireId===c.empireId&&o?.empireId===c.empireId&&
    !r.cases.some(x=>x.id===c.caseId||x.linkId===c.linkId&&x.unitId===c.unitId),
    'Conversion source unavailable or already recorded');
   n=recordGrandAdministration(n,{id:c.id,type:'case-open',authorityRef:c.authorityRef,
@@ -63,7 +63,7 @@ export function recordGrandConversionReview(s,command){
    'Reviewed eligibility decision required');
   if(c.decision==='approved'){
    const u=unit(s,target.unitId);
-   check(u&&u.status!=='linked'&&u.empireId===target.empireId,'Unit ownership requires review');
+   check(u&&!['linked','disposed'].includes(u.status)&&u.empireId===target.empireId,'Unit ownership requires review');
   }
   n=recordGrandAdministration(n,{id:c.id,type:'case-close',authorityRef:c.authorityRef,
    caseId:c.caseId,status:c.decision==='approved'?'closed':'void'});

@@ -1,3 +1,4 @@
+import {validateGrandLifecycle,grandLifecycleView} from './grand-campaign-lifecycle.mjs';
 import {validateGrandTurnBoard,grandTurnBoardView} from './grand-campaign-turn-board.mjs';
 import {initialiseGrandSalvageRecords,validateGrandSalvageRecords,grandSalvageRecordView} from './grand-campaign-salvage-records.mjs';
 import {initialiseGrandConversionRecords,validateGrandConversionRecords,grandConversionRecordView} from './grand-campaign-conversion-records.mjs';
@@ -86,6 +87,7 @@ export function validateGrandCampaign(s) {
   if (s.restorationRecords !== undefined) validateGrandRestorationRecords(s);
   if (s.conversionRecords !== undefined) validateGrandConversionRecords(s);
   if (s.salvageRecords !== undefined) validateGrandSalvageRecords(s);
+  if (s.assetLifecycle !== undefined) validateGrandLifecycle(s);
   if (s.turnBoard !== undefined) validateGrandTurnBoard(s);
   if (s.clock !== undefined) validateGrandBattleClock(s);
   return s;
@@ -138,7 +140,7 @@ export function grandCampaignView(state, actorId) {
   // require separate audience projections in later stages.
   const map=filterGrandMapViews(state,member.empireId,grandGeographyView(state,member.empireId),grandDiplomacyView(state,member.empireId));
   return structuredClone({ id: state.id, name: state.name, revision: state.revision,
-    empireId: member.empireId, empires: state.empires, ...map, tactical:grandTacticalRecordView(state,member.empireId), administration:grandAdministrationView(state,member.empireId), restoration:grandRestorationRecordView(state,member.empireId), conversion:grandConversionRecordView(state,member.empireId), salvage:grandSalvageRecordView(state,member.empireId), clock:grandClockView(state), turnBoard:grandTurnBoardView(state), economy: grandEconomyView(state,member.empireId),
+    empireId: member.empireId, empires: state.empires, ...map, tactical:grandTacticalRecordView(state,member.empireId), administration:grandAdministrationView(state,member.empireId), restoration:grandRestorationRecordView(state,member.empireId), conversion:grandConversionRecordView(state,member.empireId), salvage:grandSalvageRecordView(state,member.empireId), clock:grandClockView(state), turnBoard:grandTurnBoardView(state), lifecycle:grandLifecycleView(state,member.empireId), economy: grandEconomyView(state,member.empireId),
     industry: grandIndustryView(state,member.empireId), research:grandResearchView(state,member.empireId), colonies:grandColonyView(state,member.empireId), notices:grandVisibilityView(state,member.empireId)?.notices??[] });
 }
 

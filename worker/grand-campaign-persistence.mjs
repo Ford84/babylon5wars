@@ -606,3 +606,27 @@ export async function submitGrandTurnSignal(db,id,actor,expected,command){
  if(next!==s)await saveGrandIndustry(db,id,s,next,expected);
  return grandCampaignView(next,actor);
 }
+
+import {recordGrandLifecycle} from '../shared/grand-campaign-lifecycle.mjs';
+// Trusted strategic scheduler only. Certificates and terms must be reviewed
+// outside the player API. Recheck source revisions in the same write.
+export async function applyGrandCampaignLifecycle(db,id,expected,command){
+ const s=await trustedGrandState(db,id),n=recordGrandLifecycle(s,command);
+ if(n===s)return s.revision;
+ if(s.revision!==expected)throw new GrandStoreError('stale-revision');
+ validateGrandCampaign(n);
+ const job=n.assetLifecycle.jobs.find(j=>j.id===command.jobId);
+ const review=n[job.kind+'Records'].cases.find(c=>c.id===job.caseId);
+ const link=n.tacticalRecords.links.find(l=>l.id===review.linkId);
+ const guards=link.result.battles.map(()=>` AND EXISTS(SELECT 1 FROM games g JOIN battle_states b ON b.game_id=g.id
+  WHERE g.id=? AND g.status='finished' AND g.revision=? AND b.revision=g.revision)`).join('');
+ const args=link.result.battles.flatMap(b=>[b.gameId,b.revision]);
+ const r=await db.prepare(`UPDATE grand_campaigns SET revision=?,state_json=? WHERE id=? AND revision=?
+  AND EXISTS(SELECT 1 FROM grand_campaign_tactical_links t JOIN tactical_campaigns c ON c.id=t.tactical_campaign_id
+   WHERE t.grand_campaign_id=? AND t.link_id=? AND t.status='settled'
+    AND t.final_revision=? AND c.revision=t.final_revision
+    AND json_extract(c.state_json,'$.status')='completed')`+guards)
+  .bind(n.revision,JSON.stringify(n),id,expected,id,link.id,review.sourceRevision,...args).run();
+ if(r.meta.changes!==1)throw new GrandStoreError('stale-revision');
+ return n.revision;
+}

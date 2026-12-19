@@ -17,7 +17,7 @@ export function validateGrandTacticalRecords(s){
  const units=new Set(),links=new Set(),campaigns=new Set(),receipts=new Set(),mapped=new Set();
  for(const u of t.units){
   check(key(u.id)&&!units.has(u.id)&&empire(s,u.empireId)&&system(s,u.systemId)&&
-   (u.crewId===null||key(u.crewId))&&['available','linked','destroyed','unavailable'].includes(u.status),'Invalid strategic unit');units.add(u.id);
+   (u.crewId===null||key(u.crewId))&&['available','linked','destroyed','unavailable','disposed'].includes(u.status),'Invalid strategic unit');units.add(u.id);
  }
  for(const l of t.links){
   check(key(l.id)&&!links.has(l.id)&&key(l.campaignId)&&(l.status==='declined'||!campaigns.has(l.campaignId))&&system(s,l.systemId)&&
