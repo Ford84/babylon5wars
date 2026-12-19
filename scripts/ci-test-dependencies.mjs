@@ -12,6 +12,7 @@ export const DOMAIN_DEPENDENCIES=Object.freeze([
  entry('tactical-campaign-logistics',/^(?:shared\/(?:campaign-[^/]+|ship-condition|critical-repair)\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage7[^/]*\.test\.mjs)$/,'campaign-stage7 campaign-stage7-catalogue'),
  entry('tactical-campaign-economy',/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|tests\/campaign-stage8[^/]*\.test\.mjs)$/,'campaign-stage8 campaign-stage8-catalogue'),
  entry('tactical-campaign-aftermath',/^(?:shared\/campaign-[^/]+\.mjs|worker\/campaign-[^/]+\.mjs|worker\/automated-game\.mjs|tests\/campaign-stage6[^/]*\.test\.mjs)$/,'campaign-stage6 campaign-stage6-craft campaign-stage6-engine'),
+ entry('fire-player-order',/^(?:shared\/(?:fire-player-order|roll-presentation|firing-result-presentation)\.mjs|src\/(?:BattleJournal|ShipSummaries|OperationsActions|RollResults|FighterActions)\.jsx)$/,'fire-player-order fire-player-integration guided-combat ballistic-integration firing-result-presentation'),
  entry('map-visual-settings',/^(?:(?:shared|worker)\/map-visual-settings\.mjs|src\/(?:HyperspaceCalibration\.jsx|hyperspace-background\.js|black-hole-object\.js|Map3D\.jsx)|migrations\/20261215_map_visual_settings\.sql)$/,'map-visual-settings hyperspace-visual-settings'),
  entry('jump-reinforcements',/^(?:shared\/(?:jump-reinforcements|vortex-scatter|battle-initialisation|automated-battle|jump-operations|shadow-vortex-battle|battle-view)\.mjs|src\/(?:ReinforcementSetup|FleetSetup|main)\.jsx|worker\/automated-game\.mjs|tests\/jump-reinforcements\.test\.mjs)$/,'jump-reinforcements vortex-scatter jump-direction jump-closure automated-battle automated-api dimensional-battle-controller'),
  entry('jump-direction',/^(?:shared\/(?:jump-direction|jump-operations|battle-command-operations|shadow-vortex-battle|battle-view|dimensional-battle-controller)\.mjs|src\/(?:OperationsActions|JumpPlacementOverlay|Map2D)\.jsx|src\/(?:jump-placement-ui\.mjs|jump-placement-3d\.js|jump-point-effects-3d\.js)|tests\/jump-direction\.test\.mjs)$/,'jump-direction jump-power vorchan-operations forced-jump-entry jump-closure jump-point-visuals dimensional-battle-controller'),
@@ -134,9 +135,3 @@ export function domainTestPlan(paths){
  if(unmappedUI.size)domains.add('unmapped-ui');
  return {domains:[...domains].sort(),tests:[...tests].sort(),unmapped:[...unmapped].sort(),unmappedUI:[...unmappedUI].sort()};
 }
-
-
-
-
-
-

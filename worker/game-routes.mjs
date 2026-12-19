@@ -52,4 +52,3 @@ async function dispatch({req,env,db,url,gameId,game,user,route}){
  const view=await gameViewRoute(context);if(view)return view;
  return fail('Not found',404);
 }
-

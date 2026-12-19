@@ -656,3 +656,16 @@ Kitchen Sink §6.9 p60 defines field-holder recovery and escape carrier capacity
 
 
 - Grand campaign 13I: Kitchen Sink §§14.1.3–14.1.9, 14.14.5 and 14.17–14.17.2 (pp. 270–271, 282–284). Colony growth, population groups, civic unrest and production adjustments are documented in grand-campaign-source-audit.md.
+## Conventional firing presentation and player order
+
+The Second Edition Rules Compendium, PDF page 10, Weapons Fire Step,
+specifies simultaneous declarations and a separate ballistic, ship and fighter
+resolution sequence. The requested simulator preference randomises the order
+of players within conventional ship fire and groups their committed shots.
+It leaves declarations locked and retains the separate ballistic and fighter
+tiers. This is a simulator presentation and sequencing preference.
+
+Destroyed-target conventional attacks are rolled and acknowledged automatically
+by the server. The battle log records the result without further damage rolls.
+See `tests/fire-player-order.test.mjs` and
+`tests/fire-player-integration.test.mjs`.

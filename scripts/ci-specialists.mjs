@@ -66,4 +66,3 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:ship-imports-prepared\/centauri-(?:seltat|leevan|soladon)[^/]*\/[^/]+|docs\/centauri-phase9h-source\.json|shared\/(?:minefield-scenario|operations-initialisation|battle-minefield|carrier-operations|breaching-pod-rules|variant-deployment|mass-driver-combat)\.mjs|tests\/centauri-stage4b5-acceptance\.test\.mjs)$/.test(p)))tests.add('tests/centauri-stage4b5-acceptance.test.mjs');
  return {jobs:[...new Set(jobs)],groups:[...new Set(matched.filter(s=>s.group).map(s=>s.group))],tests:[...tests].sort()};
 }
-

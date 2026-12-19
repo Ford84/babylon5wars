@@ -13,7 +13,7 @@ import {createJumpPointAnimator} from './jump-point-effects-3d.js';
 import {reconcileSceneUnits,clearSceneUnits,makeInstancedFormation,disposeFormationInstances,fighterFormationAudit,createUnitInstancePool,unitPickId} from './map-unit-scene.mjs';
 import {createEarthRenderPass,EARTH_4F_DEFAULT,EARTH_4F_BASELINE,EARTH_4G_DEFAULT,EARTH_4G_NEUTRAL,EARTH_4H_DEFAULT,EARTH_4H_FIELDS,EARTH_4H_LIGHT_DEFAULT,earth4HRenderProfile,sanitiseEarth4H} from './earth-render-profile.js';
 import {applyEarth4FMaterials} from './earth-sketchfab-materials.js';
-import {mapUnitLayout} from '../shared/map-unit-layout.mjs';
+import {mapUnitLayout,MAP_MODEL_SCALE} from '../shared/map-unit-layout.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,fighterDisplayPosition,MODEL_DEFAULTS,tacticalModelYaw,modelYawCorrection,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
@@ -34,7 +34,6 @@ import {DEFAULT_VORCHAN_MODEL_ID} from '../shared/vorchan-models.mjs';
 import {applyVorchanColourScheme,getVorchanMaterial} from './vorchanMaterial.js';
 const hexPoint=hexWorld;
 // Presentation scale only; game hexes and unit statistics remain unchanged.
-const MAP_MODEL_SCALE=2;
 // Wrap, rather than overwrite, existing transforms and keep the tactical hex anchor.
 function normaliseMapObject(object,target){
  const pivot=new THREE.Group();pivot.add(object);pivot.updateMatrixWorld(true);
@@ -269,7 +268,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
      if(!loaded&&!intentionalToken)return [];
      let extent=model.userData.fighterExtent;
      if(!model.userData.fighterInstanced){const copy=model.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,0,0);copy.updateMatrixWorld(true);const size=new THREE.Box3().setFromObject(copy).getSize(new THREE.Vector3());extent=Math.max(size.x,size.z);}
-     return [{id:s.id,kind:s.kind,activeSlots:s.kind==='fighter-flight'?activeFighterSlots(s):undefined,...(s.kind==='fighter-flight'?fighterFormationAudit(model):unitPool.audit(s.id)),assetId:asset?.id??(intentionalToken?s.flightType:undefined),url:asset?.url,...(intentionalToken?{intentionalToken:true}:{}),renderedUrl:s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s))?.url:s.kind==='shuttle'?shuttleLoaded.get(asset?.id)?.url:(detailFor(s)?asset?.url:hullLoaded.get(tacticalHullModelKey(s))?.url),detail:detailFor(s)?'full':(s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s)):s.kind==='shuttle'?shuttleLoaded.get(asset?.id):hullLoaded.get(tacticalHullModelKey(s)))?.sourceUrl?'tactical':'original',q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,z:model.position.z,yaw:model.rotation.y,extent,meshCount:entry.meshes.length,gpuTextures:[...new Set(entry.meshes.flatMap(mesh=>(Array.isArray(mesh.material)?mesh.material:[mesh.material]).flatMap(m=>Object.values(m??{}).filter(t=>t?.isTexture))))].filter(t=>t.isCompressedTexture&&t.mipmaps?.length).length}];
+     return [{id:s.id,kind:s.kind,activeSlots:s.kind==='fighter-flight'?activeFighterSlots(s):undefined,...(s.kind==='fighter-flight'?fighterFormationAudit(model):unitPool.audit(s.id)),assetId:asset?.id??(intentionalToken?s.flightType:undefined),url:asset?.url,...(intentionalToken?{intentionalToken:true}:{}),renderedUrl:s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s))?.url:s.kind==='shuttle'?shuttleLoaded.get(asset?.id)?.url:(detailFor(s)?asset?.url:hullLoaded.get(tacticalHullModelKey(s))?.url),detail:detailFor(s)?'full':(s.kind==='fighter-flight'?fighterLoaded.get(tacticalFighterModelKey(s)):s.kind==='shuttle'?shuttleLoaded.get(asset?.id):hullLoaded.get(tacticalHullModelKey(s)))?.sourceUrl?'tactical':'original',q:s.q,r:s.r,anchor:{...anchor},x:model.position.x,y:model.position.y,z:model.position.z,yaw:model.rotation.y,extent,meshCount:entry.meshes.length,gpuTextures:[...new Set(entry.meshes.flatMap(mesh=>(Array.isArray(mesh.material)?mesh.material:[mesh.material]).flatMap(m=>Object.values(m??{}).filter(t=>t?.isTexture))))].filter(t=>t.isCompressedTexture&&t.mipmaps?.length).length}];
     });
     auditRef.current(entries);
    }

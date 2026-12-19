@@ -2,14 +2,16 @@
 
 ## Candidate and evidence
 
-Validation started from `d88ef0bc38672caab4e8d6074ea7c4c8ca058660`.
-The tested working tree includes the D1 compatibility correction, local
-preview options and release smoke test in the accompanying commit.
+The integrated candidate combines campaign revision
+`592af0a6906bb3fdcf569df13d8158733a213019` with main
+`3970ae343a67d510f3b3166418abbdafb7c9547c`. The merge preserves both
+sets of CI dependencies and rules-index entries. The tested tree includes
+whitespace cleanup for the repository diff check.
 
 | Check | Result |
 |---|---|
 | Clean dependency installation and production build | Passed |
-| Full Node test suite | 4,232 / 4,232 passed after the D1 test correction |
+| Full Node test suite | 4,240 / 4,240 passed on the integrated candidate |
 | Grand Campaign tests on CI Node 22 | 88 / 88 passed |
 | Focused campaign and CI planner tests | 120 / 120 passed |
 | Two-browser campaign acceptance | Passed with isolated test identities |
@@ -21,12 +23,10 @@ have not been exercised.
 
 ## Release blockers
 
-The candidate was five commits behind `main` at
-`e7eb37c5577be33a96d2973f4d532f2043265659`. A read-only trial merge reported
-conflicts in `docs/rules-index.md`, `scripts/ci-test-dependencies.mjs` and
-`shared/battle-combat-phase.mjs`. No merge was performed. Reconcile with
-current main, review the integrated result and rerun the required checks on
-that exact revision before declaring it merge-ready.
+Main was merged into the campaign branch. The rules-index conflict was
+resolved by retaining both documentation changes. The CI dependency planner
+and workflow merged cleanly. The final Consolidated merge gate must pass
+on the published candidate before merge approval. Recheck main if it advances.
 
 The 13J operational restoration, conversion and salvage lifecycle remains
 open. The implemented records and review decisions do not execute those
@@ -35,8 +35,8 @@ review of the implemented scope, not a claim of full operational coverage.
 
 ## Release sequence
 
-1. Resolve the integration blockers on the campaign branch with maintainer
-   review. Preserve both branches' test dependencies and existing save readers.
+1. Review the reconciled candidate and preserve both branches' test
+   dependencies and existing save readers.
 2. Run the Consolidated merge gate and full integrated acceptance on the final
    pull request. Record the exact tested SHA and review the results.
 3. Obtain separate approval for merge and deployment. Verify a current database
@@ -69,5 +69,5 @@ Disable the feature flag first if campaign access needs to be stopped.
 Retain the additive schema and a compatible reader for saved campaign data.
 Use the established Worker version rollback process for the application if
 needed. Any database restore requires separate review because the database
-also contains unrelated application data. No remote migration, deployment or
+also contains unrelated application data. No merge into main, remote migration, deployment or
 production data change was made during this validation.

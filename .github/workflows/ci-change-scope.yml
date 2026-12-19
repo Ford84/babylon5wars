@@ -47,8 +47,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          filter: blob:none
           persist-credentials: false
+      - name: Fetch exact base for comparison
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git -c http.version=HTTP/1.1 fetch --no-tags --depth=1 --filter=blob:none origin "$BASE"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

@@ -78,4 +78,3 @@ export function planRevision(base,event,options={}){
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [base,event]=process.argv.slice(2);console.log(JSON.stringify(planRevision(base,event)));
 }
-

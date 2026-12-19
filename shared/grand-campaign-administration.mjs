@@ -132,4 +132,3 @@ export function grandAdministrationView(s,empireId){
  const a=validateGrandAdministration(s);
  return structuredClone({crews:a.crews.filter(c=>c.empireId===empireId).map(c=>({...c,grade:grandCrewGrade(c)})),cases:a.cases.filter(c=>c.empireId===empireId)});
 }
-

@@ -152,7 +152,3 @@ export function acceptGrandInvitation(state, actorId) {
   next.revision++;
   return validateGrandCampaign(next);
 }
-
-
-
-

@@ -78,4 +78,3 @@ export function grandConversionRecordView(s,empireId){
  const r=validateGrandConversionRecords(s);
  return structuredClone({cases:r.cases.filter(c=>c.empireId===empireId)});
 }
-

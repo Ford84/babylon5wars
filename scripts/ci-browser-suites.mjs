@@ -20,4 +20,3 @@ export const BROWSER_SUITES=Object.freeze({
  'battle-fullscreen':{server:'worker',cases:[c('battle-fullscreen-browser.mjs')]},
  'hyperspace-terrain':{server:'vite',cases:[c('hyperspace-terrain-browser.mjs')]}
 });
-

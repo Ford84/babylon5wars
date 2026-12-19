@@ -54,4 +54,3 @@ try{
  stop();await Promise.race([closed,sleep(5000)]);if(server.exitCode===null&&server.signalCode===null)server.kill('SIGKILL');
  process.off('SIGINT',stop);process.off('SIGTERM',stop);
 }
-

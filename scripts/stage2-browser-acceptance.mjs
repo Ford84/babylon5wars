@@ -1,3 +1,4 @@
+import {MAP_MODEL_SCALE} from '../shared/map-unit-layout.mjs';
 import {visualSizeFor} from '../shared/visual-size-catalogue.mjs';
 import {hullModel} from '../shared/ship-assets.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
@@ -88,14 +89,15 @@ try{
   for(const p of pods){
    assert.equal(p.url,scion.url,'Wrong registered Scion asset');
    assert.equal(p.renderedUrl,scion.url,'Expected actual Scion model, not fallback');
-   assert.ok(p.meshCount>0&&close(p.extent,scion.mapSize)&&p.q===10&&p.r===10,'Incorrect Scion footprint or hex: '+JSON.stringify(p));
+   assert.ok(p.meshCount>0&&close(p.extent,scion.mapSize*MAP_MODEL_SCALE)&&p.q===10&&p.r===10,'Incorrect Scion footprint or hex: '+JSON.stringify(p));
   }
-  assert.ok(Math.hypot(pods[0].x-pods[1].x,pods[0].z-pods[1].z)>=16-1e-5);
+  assert.ok(close(pods[0].x,pods[1].x)&&close(pods[0].z,pods[1].z),'Same-hex pods must share the horizontal anchor');
+  assert.ok(Math.abs(pods[0].y-pods[1].y)>=4-1e-5,'Same-hex pods must be separated vertically');
   for(const u of initial.entries){assert.ok(close(u.anchor.x,initial.anchors[u.id].x)&&close(u.anchor.z,initial.anchors[u.id].z));}
   const whiteStar=initial.entries.find(u=>u.id==='white-star');
   assert.equal(whiteStar.url,'/models/ships/minbari-white-star-textured.glb.gz');
   const whiteStarSize=visualSizeFor(hullProfile('minbari-white-star-v3-2e-sf'),{lookup:hullProfile});
-  assert.ok(close(whiteStar.extent,whiteStarSize.mapSize,0.05),'White Star must fit its standard tactical footprint: '+JSON.stringify(whiteStar));
+  assert.ok(close(whiteStar.extent,whiteStarSize.mapSize*MAP_MODEL_SCALE,0.05),'White Star must fit its standard tactical footprint: '+JSON.stringify(whiteStar));
   assert.ok(close(whiteStar.yaw,facingYawRadians(3)-Math.PI/2),'White Star must use the negative-X source nose correction');
   assert.ok(close(whiteStar.x,whiteStar.anchor.x)&&close(whiteStar.z,whiteStar.anchor.z),'White Star tactical anchor shifted');
   const handle=await canvas.elementHandle();
@@ -158,7 +160,7 @@ try{
   },only);
   const size=visualSizeFor(hullProfile(only),{lookup:hullProfile});
   assert.ok(Number.isFinite(expected.nativeExtent)&&expected.nativeExtent>0,'Invalid source geometry');
-  const footprint=size&&!size.provisional?size.mapSize*expected.nativeExtent/expected.maxAxisExtent:expected.nativeExtent*expected.scale;
+  const footprint=MAP_MODEL_SCALE*(size&&!size.provisional?size.mapSize*expected.nativeExtent/expected.maxAxisExtent:expected.nativeExtent*expected.scale);
   assert.ok(Number.isFinite(footprint)&&footprint>0,'Invalid registered asset footprint');
   assert.ok(Math.abs(initial.row.extent-footprint)<.05,'Incorrect tactical footprint: '+JSON.stringify({actual:initial.row.extent,expected:footprint,...expected}));
   console.log('CANDIDATE_TACTICAL_FOOTPRINT '+JSON.stringify({id:only,actual:initial.row.extent,expected:footprint,...expected}));

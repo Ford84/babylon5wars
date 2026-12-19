@@ -22,7 +22,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13J | Tactical campaign and battle-record integration | Administrative validation complete; operational adapters pending |
 | 13K | Grand campaign interface and turn management | Interface and advisory readiness implemented |
 | 13L | Multiplayer persistence and acceptance | Local SQLite, D1 and two-browser acceptance complete |
-| 13M | Integrated validation and release preparation | Branch validation passed; main reconciliation and final gate pending |
+| 13M | Integrated validation and release preparation | Integrated local validation passed; final gate pending |
 
 ## Standing instructions
 
@@ -199,3 +199,10 @@ The trial integration with main has unresolved conflicts. The final
 Consolidated merge gate must run on the reconciled candidate. No merge,
 remote migration or deployment occurred. The operational lifecycle noted in
 13J remains open.
+
+### Main reconciliation
+
+Merged main `3970ae343a67d510f3b3166418abbdafb7c9547c` into the campaign
+branch. The rules-index documentation conflict retained both changes. The
+integrated Node suite passed 4,240 tests. The published candidate requires
+the final Consolidated merge gate. See the release preparation record.

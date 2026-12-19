@@ -164,4 +164,3 @@ function App(){
  </main>;
 }
 createRoot(document.getElementById('root')).render((new URLSearchParams(window.location.search).get('hyperspaceCalibration')==='1'||new URLSearchParams(window.location.search).get('mapCalibration')==='1')?<React.Suspense fallback={<p role="status">Loading Map Visual Editors…</p>}><HyperspaceCalibration/></React.Suspense>:<App/>);
-
