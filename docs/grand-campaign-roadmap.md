@@ -219,3 +219,17 @@ The adapter does not implement physical repairs, equipment changes or
 tactical recovery. Completion requires external certification. The full
 operational lifecycle remains open. Four focused lifecycle tests and the
 grand campaign suite passed locally. No deployment occurred.
+
+### 13J operational scheduling follow-up
+
+Added optional strategic facility scheduling, repair-point stock purchases,
+structural work accounting, variant timing and reviewed salvage dispositions.
+Completed work rechecks settled tactical evidence in the database write.
+The interface displays owned facilities and work. Focused campaign tests
+cover scheduling, recovery followed by restoration, conversion timing,
+replay and changed battle evidence.
+
+The scheduler uses reviewed scenario profiles. Tactical component state,
+armour replacement, tug execution, cross-empire custody and battlefield
+cleanup remain open. The full operational lifecycle therefore remains
+incomplete. No merge or deployment occurred.

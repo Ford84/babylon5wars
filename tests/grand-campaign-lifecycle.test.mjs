@@ -128,3 +128,103 @@ test('failed costs, cancelled jobs and changed evidence cannot partially settle'
   assert.equal((await loadGrandCampaign(db,'grand','owner')).lifecycle.jobs[0].status,'cancelled');
  }finally{db.close();}
 });
+
+import {applyGrandCampaignOperation} from '../worker/grand-campaign-persistence.mjs';
+const operationDefinition={
+ facilities:[
+  {id:'yard',empireId:'alpha',systemId:'west',kind:'shipyard',classes:['cruiser']},
+  {id:'factory',empireId:'alpha',systemId:'west',kind:'factory',classes:[]},
+  {id:'base',empireId:'alpha',systemId:'west',kind:'base',classes:['cruiser']}
+ ],
+ assets:[{unitId:'strategic-0',shipClass:'cruiser',structuralBlocks:5,constructionTurns:5,
+  evidenceRef:'condition-review',assetRef:'original',primaryIntact:true,reactorIntact:true,floatingDerelict:true,variants:[{targetRef:'variant',relationshipRef:'variant-review'}]}]
+};
+test('operational scheduler purchases stock and completes structural work at a strategic boundary',async()=>{
+ const db=await setup();
+ try{
+  await applyGrandCampaignOperation(db,'grand',8,{type:'initialise',definition:operationDefinition});
+  await reviewGrandCampaignRestorationRecord(db,'grand',9,{...base,id:'ro',type:'open',caseId:'rest'});
+  await reviewGrandCampaignRestorationRecord(db,'grand',10,{...decide,id:'rd',caseId:'rest'});
+  const buy={type:'buy-points',id:'buy',authorityRef:'factory-review',empireId:'alpha',facilityId:'factory',points:5};
+  await applyGrandCampaignOperation(db,'grand',11,buy);
+  assert.equal(await applyGrandCampaignOperation(db,'grand',0,buy),12);
+  await assert.rejects(applyGrandCampaignOperation(db,'grand',12,{...buy,points:4}));
+  const start={type:'start',id:'start',jobId:'repair',kind:'restoration',caseId:'rest',
+   authorityRef:'order',facilityId:'yard'};
+  await applyGrandCampaignOperation(db,'grand',12,start);
+  await assert.rejects(applyGrandCampaignLifecycle(db,'grand',13,{id:'bypass',type:'complete',jobId:'repair',authorityRef:'x'}));
+  await assert.rejects(applyGrandEconomyOperation(db,'grand',13,{type:'upkeep',turn:1}));
+  const {advanceGrandCampaignTurn}=await import('../worker/grand-campaign-persistence.mjs');
+  await advanceGrandCampaignTurn(db,'grand',13,1);
+  const v=await loadGrandCampaign(db,'grand','owner'),other=await loadGrandCampaign(db,'grand','player');
+  assert.equal(v.operations.points,0);
+  assert.equal(v.operations.jobs[0].status,'completed');
+  assert.equal(v.tactical.units[0].status,'available');
+  assert.deepEqual(other.operations.jobs,[]);
+ }finally{db.close();}
+});
+test('recovered asset remains unavailable until restoration and cannot be disposed twice',async()=>{
+ const db=await setup();
+ try{
+  await applyGrandCampaignOperation(db,'grand',8,{type:'initialise',definition:operationDefinition});
+  await reviewGrandCampaignSalvageRecord(db,'grand',9,{...base,id:'so',type:'open',caseId:'sal'});
+  await reviewGrandCampaignSalvageRecord(db,'grand',10,{...decide,id:'sd',caseId:'sal',recoveryRef:'recovery'});
+  const start={type:'start',id:'sal-start',jobId:'sal-job',kind:'salvage',caseId:'sal',
+   authorityRef:'order',disposition:'recover',proceeds100:0,tugReceipt:'tug-receipt'};
+  await applyGrandCampaignOperation(db,'grand',11,start);
+  const {advanceGrandCampaignTurn}=await import('../worker/grand-campaign-persistence.mjs');
+  await advanceGrandCampaignTurn(db,'grand',12,1);
+  const v=await loadGrandCampaign(db,'grand','owner');
+  assert.equal(v.tactical.units[0].status,'unavailable');
+  assert.equal(v.operations.jobs[0].status,'completed');
+  await assert.rejects(applyGrandCampaignOperation(db,'grand',13,{...start,id:'again',jobId:'again'}));
+  await reviewGrandCampaignRestorationRecord(db,'grand',13,{...base,id:'ro',type:'open',caseId:'rest'});
+  await reviewGrandCampaignRestorationRecord(db,'grand',14,{...decide,id:'rd',caseId:'rest'});
+  await applyGrandCampaignOperation(db,'grand',15,{type:'buy-points',id:'buy',authorityRef:'factory-review',
+   empireId:'alpha',facilityId:'factory',points:5});
+  await applyGrandCampaignOperation(db,'grand',16,{type:'start',id:'restore-start',jobId:'restore-job',
+   kind:'restoration',caseId:'rest',authorityRef:'order',facilityId:'yard'});
+  await advanceGrandCampaignTurn(db,'grand',17,2);
+  assert.equal((await loadGrandCampaign(db,'grand','owner')).tactical.units[0].status,'available');
+ }finally{db.close();}
+});
+test('variant work uses reviewed relationships and rounds half construction time up',async()=>{
+ const db=await setup();
+ try{
+  const def=structuredClone(operationDefinition);
+  def.facilities.push({id:'beta-dock',empireId:'beta',systemId:'east',kind:'drydock',classes:['cruiser']});
+  def.assets.push({unitId:'strategic-1',shipClass:'cruiser',structuralBlocks:0,constructionTurns:5,
+   evidenceRef:'condition-beta',assetRef:'original',primaryIntact:true,reactorIntact:true,floatingDerelict:false,variants:[{targetRef:'variant',relationshipRef:'variant-review'}]});
+  await applyGrandCampaignOperation(db,'grand',8,{type:'initialise',definition:def});
+  await reviewGrandCampaignConversionRecord(db,'grand',9,{...base,unitId:'strategic-1',empireId:'beta',
+   sourceAssetRef:'original',targetAssetRef:'variant',id:'co',type:'open',caseId:'conv'});
+  await reviewGrandCampaignConversionRecord(db,'grand',10,{...decide,id:'cd',caseId:'conv'});
+  const start={type:'start',id:'start',jobId:'convert',kind:'conversion',caseId:'conv',authorityRef:'order',
+   facilityId:'beta-dock',targetRef:'variant',relationshipRef:'variant-review'};
+  await assert.rejects(applyGrandCampaignOperation(db,'grand',11,{...start,relationshipRef:'unreviewed'}));
+  await applyGrandCampaignOperation(db,'grand',11,start);
+  const {advanceGrandCampaignTurn}=await import('../worker/grand-campaign-persistence.mjs');
+  for(let turn=1;turn<=3;turn++)await advanceGrandCampaignTurn(db,'grand',11+turn,turn);
+  const v=await loadGrandCampaign(db,'grand','player');
+  assert.equal(v.operations.jobs[0].status,'completed');
+  assert.equal(v.lifecycle.jobs[0].dueTurn,3);
+  assert.equal(v.tactical.units[0].assetRef,'variant');
+ }finally{db.close();}
+});
+test('changed battle evidence prevents automatic completion without partial writes',async()=>{
+ const db=await setup();
+ try{
+  await applyGrandCampaignOperation(db,'grand',8,{type:'initialise',definition:operationDefinition});
+  await reviewGrandCampaignRestorationRecord(db,'grand',9,{...base,id:'ro',type:'open',caseId:'rest'});
+  await reviewGrandCampaignRestorationRecord(db,'grand',10,{...decide,id:'rd',caseId:'rest'});
+  await applyGrandCampaignOperation(db,'grand',11,{type:'buy-points',id:'buy',authorityRef:'factory-review',empireId:'alpha',facilityId:'factory',points:5});
+  await applyGrandCampaignOperation(db,'grand',12,{type:'start',id:'start',jobId:'repair',kind:'restoration',
+   caseId:'rest',authorityRef:'order',facilityId:'yard'});
+  db.sql.exec("UPDATE battle_states SET revision=3 WHERE game_id='game'");
+  const {advanceGrandCampaignTurn}=await import('../worker/grand-campaign-persistence.mjs');
+  await assert.rejects(advanceGrandCampaignTurn(db,'grand',13,1));
+  const v=await loadGrandCampaign(db,'grand','owner');
+  assert.equal(v.revision,13);
+  assert.equal(v.operations.jobs[0].status,'working');
+ }finally{db.close();}
+});

@@ -188,6 +188,11 @@ export default function GrandCampaignScreen({api,user,campaignId,setCampaignId,o
       <button disabled={busy} onClick={()=>send('tactical-records',{linkId:l.id},(id,v)=>({id,type:'answer',...v,accept:false,unitMap:[]}))}>Decline / Cancel</button>
      </section>)}
      {(view.tactical?.links??[]).filter(l=>l.status==='active').map(l=><button key={l.id} disabled={busy} onClick={()=>send('tactical-records',{linkId:l.id},(id,v)=>({type:'settle',...v}))}>Settle {l.id}</button>)}
+     {view.operations&&<>
+      <p>Repair points in stock: {view.operations.points}</p>
+      <Table title="Operational Facilities" rows={view.operations.facilities} columns={cols('id','kind','systemId')}/>
+      <Table title="Facility Work" rows={view.operations.jobs} columns={cols('id','facilityId','remaining','status')}/>
+     </>}
      <Table title="Asset Lifecycle" rows={view.lifecycle?.jobs} columns={cols('id','kind','unitId','status','dueTurn','awaitingCertificate')}/>
      {['restoration','conversion','salvage'].map(k=><Table key={k} title={label(k)+' Reviews'} rows={view[k]?.cases} columns={cols('id','unitId','status')}/>)}
     </>}

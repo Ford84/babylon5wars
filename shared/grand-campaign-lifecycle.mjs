@@ -16,7 +16,7 @@ function termsValid(kind,t){
  return t&&key(t.authorityRef)&&nat(t.turns)&&t.turns>=1&&Array.isArray(t.costs)&&
   t.costs.length<=5&&new Set(t.costs.map(x=>x.resource)).size===t.costs.length&&
   t.costs.every(x=>['credits','ore','haOre','food','maintenance'].includes(x.resource)&&nat(x.exact100)&&x.exact100>0)&&
-  (kind==='salvage'?['sell','discard'].includes(t.disposition)&&nat(t.proceeds100)&&
+  (kind==='salvage'?['sell','discard','recover'].includes(t.disposition)&&nat(t.proceeds100)&&
    (t.disposition==='sell'?t.proceeds100>0:t.proceeds100===0):t.disposition===undefined&&t.proceeds100===undefined);
 }
 export function validateGrandLifecycle(s){
@@ -75,7 +75,7 @@ export function recordGrandLifecycle(s,command){
    sourceRevision:review.sourceRevision,terms:structuredClone(c.terms),startTurn:s.economy.turn,
    dueTurn:s.economy.turn+c.terms.turns,status:'active',certificate:null,authorityRef:c.authorityRef,
    previousStatus:unit(s,review.unitId)?.status};
-  check(nat(j.dueTurn)&&!d.jobs.some(x=>x.unitId===j.unitId&&(x.status==='active'||x.status==='completed'&&x.kind==='salvage')),
+  check(nat(j.dueTurn)&&!d.jobs.some(x=>x.unitId===j.unitId&&(x.status==='active'||x.status==='completed'&&x.kind==='salvage'&&x.terms.disposition!=='recover')),
    'Asset already reserved or disposed');
   check(!s.tacticalRecords.links.some(l=>['proposed','active'].includes(l.status)&&
    l.unitMap.some(m=>m.unitId===j.unitId)),'Asset has a pending tactical link');
@@ -100,7 +100,7 @@ export function recordGrandLifecycle(s,command){
      check(id.length<=128&&!n.economy.ledger.some(x=>x.id==='disposal:'+id),'Disposal receipt reused');
      n=creditGrandDisposal(n,{id,empireId:j.empireId,exact100:j.terms.proceeds100,source:'Disposal '+j.id});
     }
-    unit(n,j.unitId).status='disposed';
+    unit(n,j.unitId).status=j.terms.disposition==='recover'?'unavailable':'disposed';
    }else{
     if(j.kind==='conversion')unit(n,j.unitId).assetRef=review.targetAssetRef;
     unit(n,j.unitId).status='available';

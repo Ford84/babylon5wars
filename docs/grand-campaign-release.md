@@ -71,3 +71,11 @@ Use the established Worker version rollback process for the application if
 needed. Any database restore requires separate review because the database
 also contains unrelated application data. No merge into main, remote migration, deployment or
 production data change was made during this validation.
+
+## Operational scheduling follow-up
+
+The strategic scheduler now supports reviewed facility work and salvage
+accounting. It requires trusted scenario initialization and does not
+automatically enable tactical condition changes. The remaining operational
+limits are listed in the roadmap and source audit. Run the Consolidated
+merge gate on the updated PR revision before any merge decision.

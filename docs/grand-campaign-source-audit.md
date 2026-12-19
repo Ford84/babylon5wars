@@ -177,3 +177,24 @@ Cancellation retains posted costs as an implementation convention.
 Physical repair, equipment changes and tactical recovery are outside this
 adapter. These actions require separate authorised evidence and are not
 simulated here. Consequently the complete operational lifecycle remains open.
+
+## 13J strategic operations follow-up
+
+Kitchen Sink pp. 280–281 gives one repair point per damaged block, one
+credit and one ore per point, a shipyard limit of 50 blocks per tactical
+turn and a base limit of 20. Refits require a compatible shipyard or dry
+dock and take half the original construction time, with a minimum of one
+strategic turn. Salvage requires a floating derelict with intact primary
+and reactor and a tug for one tactical turn.
+
+The optional strategic scheduler uses reviewed asset and facility profiles,
+reserves purchased points and allocates four tactical slots per strategic
+boundary. It rounds fractional refit turns up and treats factory point
+purchases as immediate. Facility queues run in insertion order. Salvage
+requires a unique externally verified tug receipt. The existing review
+boundary remains responsible for eligibility and sale proceeds.
+
+The scheduler records strategic structural work and classification changes.
+It does not write tactical component state, execute tug movement, calculate
+whole-location armour replacement, or implement cross-empire custody and
+battlefield cleanup. These remain open for operational integration.
