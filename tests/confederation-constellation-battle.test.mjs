@@ -108,6 +108,33 @@ test('Constellation provisional hybrid and regenerative layers apply in sequence
  }finally{setHullScopeResolver(()=>null);}
 });
 
+test('Constellation conventional shields apply coverage, criticals and same-hex fighter protection',async()=>{
+ const {shieldSelectionForAttack,applyDefensiveCritical}=await import('../shared/advanced-defences.mjs');
+ const {absorbShieldVolleys,shieldHitModifier}=await import('../shared/shields.mjs');
+ const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
+ try{
+  const t=projectTrial({libraryId:h.id,condition:newCondition(h.id),advancedSystems:initialiseAdvancedState(h)},1);
+  const target={id:'target',kind:'ship',q:0,r:0,facing:0,public_state:{libraryId:h.id},private_state:{trial:t}};
+  const attacker={id:'attacker',kind:'ship',q:0,r:-3,facing:3};
+  const selection=shieldSelectionForAttack({attacker,target,turn:1,hull:h});
+  assert.ok(selection.choices.length>0);
+  const chosen=shieldSelectionForAttack({attacker,target,turn:1,hull:h,selectedId:selection.choices[0].id});
+  assert.equal(shieldHitModifier(chosen),-4);
+  assert.deepEqual(absorbShieldVolleys(chosen,[10,8],{mode:'pulse'}).damage,[6,4]);
+  assert.deepEqual(absorbShieldVolleys(chosen,[30],{mode:'raking'}).damage,[26]);
+  applyDefensiveCritical(t.advancedSystems,chosen.shield.id,'shield',20);
+  const damaged=shieldSelectionForAttack({attacker,target,turn:1,hull:h,selectedId:chosen.shield.id});
+  assert.equal(shieldHitModifier(damaged),-4);
+  assert.deepEqual(absorbShieldVolleys(damaged,[10]).damage,[10]);
+  applyDefensiveCritical(t.advancedSystems,chosen.shield.id,'shield',16);
+  assert.equal(shieldSelectionForAttack({attacker,target,turn:1,hull:h,selectedId:chosen.shield.id}).shield.strength,3);
+  const fighter={...attacker,kind:'fighter-flight',q:0,r:0};
+  const fighterSelection=shieldSelectionForAttack({attacker:fighter,target,turn:1,hull:h,range:0});
+  assert.equal(fighterSelection.bypassed,false);
+  assert.equal(shieldSelectionForAttack({attacker:{...fighter,kind:'shuttle'},target,turn:1,hull:h,range:0}).bypassed,true);
+ }finally{setHullScopeResolver(()=>null);}
+});
+
 test('Constellation phaser arms sustained fire with piercing damage',async()=>{
  const {sustainedConfig,initialSustainedState,beginSustainedTurn,endSustainedWithoutShot}=await import('../shared/sustained-fire.mjs');
  const {advancedFireReadiness}=await import('../shared/advanced-fire-resolution.mjs');
