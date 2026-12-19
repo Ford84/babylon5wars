@@ -66,6 +66,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
    firingRate=rate.turns??null;automaticHit=rate.automaticHit===true;if(!rate.ready)blockers.push(rate.reason);
   }catch(err){blockers.push(err.message);}}
   const condition=trial?.condition?effectiveCondition(trial,turn):null;
+  if(condition?.burstPower?.forced?.includes(shot.mountId))blockers.push('Weapon deactivated');
   if(condition?.shipDestroyed)blockers.push('Ship destroyed');
   if(phaseRestrictions(trial?.condition?.damage,turn,weapon?.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
   if(warpFiringBlocked(trial?.condition?.damage,turn))blockers.push('Warp departure prevents firing');

@@ -47,6 +47,7 @@ export function weaponReadiness({mountId,turn,trial,gun=1,chargeTurns=null,rateO
  if(trial?.condition?.effects.weapons[mountId]?.destroyedGuns?.includes(gun))reasons.push('Gun destroyed by a critical hit');
  if(trial?.destroyedSystems?.includes(mountId))reasons.push('Mount destroyed');
  if(trial?.powerAllocation?.deactivated?.includes(mountId))reasons.push('Mount deactivated');
+ if(trial?.condition&&effectiveCondition(trial,turn)?.burstPower?.forced?.includes(mountId))reasons.push('Mount deactivated');
  if(!mount.firingArcVerified)reasons.push('Physical SCS firing arc unverified');
  const printed=hull.weapons.find(w=>w.id===mount.weaponId),cloud=cloudStateAt(trial,turn);
  if(cloud&&(cloud.disabled.includes(mountId)||cloud.exposure.consecutive>=3||mode!=null&&!cloudModeAllowed(printed,mode,cloud.exposure)))reasons.push('Energy Damping Field prevents this shot');

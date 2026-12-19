@@ -60,7 +60,7 @@ export function specialistPlan(paths,{full=false}={}){
   tests.add('tests/advanced-fire-resolution.test.mjs');
  }
  if(paths.some(p=>/^(?:shared\/(?:battle-warp|impulse-drive|regenerative-combat|advanced-ship-state|battle-command-power|ship-condition|manoeuvre-thrusters|movement-options|guided-combat|ballistic-ship-impact|fighter-ship-combat|flash-damage|automated-battle|weapon-resolution|weapon-targeting|starbase-rules)\.mjs|tests\/confederation-runtime\.test\.mjs|src\/(?:ConfederationPowerActions|PowerActions)\.jsx)$/.test(p)))tests.add('tests/confederation-runtime.test.mjs');
- if(paths.some(p=>/^(?:shared\/(?:permanent-power-loss|ship-condition|advanced-ship-state|vorchan-damage|vorchan-tier-adjudicator|guided-combat|fighter-ship-combat)\.mjs|tests\/confederation-power-loss\.test\.mjs)$/.test(p)))tests.add('tests/confederation-power-loss.test.mjs');
+ if(paths.some(p=>/^(?:shared\/(?:permanent-power-loss|ship-condition|advanced-ship-state|vorchan-damage|vorchan-tier-adjudicator|guided-combat|fighter-ship-combat|burst-beam-rules|self-repair|weapon-readiness|weapon-resolution|guided-criticals)\.mjs|tests\/confederation-power-loss\.test\.mjs)$/.test(p)))tests.add('tests/confederation-power-loss.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:regenerative-combat|guided-combat)\.mjs|src\/GuidedCombat\.jsx|tests\/confederation-shield-facing\.test\.mjs)$/.test(p)))tests.add('tests/confederation-shield-facing.test.mjs');
  // Core test only: no standalone specialist workflow or merge-gate job.
  if(paths.some(p=>/^(?:shared\/historical-reactor-refits\.mjs|tests\/historical-reactor-refits\.test\.mjs)$/.test(p)))tests.add('tests/historical-reactor-refits.test.mjs');

@@ -610,3 +610,17 @@ is explicitly selected by a reviewed weapon profile and uses post-protection
 marked boxes. `tests/confederation-power-loss.test.mjs` checks physical hit
 routing, profiles, persistence and ship-fire replay. Rocket and EM missile
 routing and the remaining ionic effects are not completed by this change.
+
+The ionic system shutdown follow-up uses Confederation Rules Compendium §13
+and the supplied weapon table. It records a power-icon system as offline,
+keeps its printed power unavailable, resets weapon charge, and applies +5 or
++6 to same-turn non-powered-system criticals. Self-repair restoring all boxes
+is treated as completing repair of the ionic shutdown. The permanent nacelle
+disable follows the designer's separate clarification. General damage control,
+jump reset and source-specific rocket and EM missile routes remain open.
+
+For a tagged Ionic Rocket Pod volley, a positive non-primary structure hit
+loses two power, while a primary structure hit loses three. If one volley
+reaches both, this implementation applies the primary value once. Immediate
+rocket criticals and ballistic launch integration are separate outstanding
+work, so this helper does not make the pod combat-ready.

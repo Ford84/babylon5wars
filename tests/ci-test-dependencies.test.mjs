@@ -38,11 +38,11 @@ test('rules changes select targeted dependency tests even when test filenames di
  const p=path=>domainTestPlan([path]);
  const minefieldTests=['battle-minefield','specialist-warfare','centauri-phase9h-source','automated-battle','fighter-ew','fighter-support','operations-module-architecture','advanced-movement-integration'];
  assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents','first-one-environment-completion','hyperspace-scenario-setup','map-environment','planet-killer-stage5','terrain-editor','terrain-hazards','terrain-models','terrain-stage3','terrain-meteor-strikes','battle-dice','weapon-effects',...minefieldTests,'dew-mine-research','mine-attack-lifecycle','battle-tractors','captured-pilot-battle','carrier-registration','combat-flyer-integration','hangar-bays','shared-weapon-coordination','tractor-beams','jump-power','vorchan-operations'));
- assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('weapon-targeting','fire-orders','guided-combat','shadow-primordial-battle-cruiser-stage6','plasma-charge-cycle','weapon-resolution'));
+ assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('confederation-power-loss','weapon-targeting','fire-orders','guided-combat','shadow-primordial-battle-cruiser-stage6','plasma-charge-cycle','weapon-resolution'));
  for(const path of ['shared/weapon-rate-of-fire.mjs','src/WeaponChargeStatus.jsx','src/weapon-charge-display.mjs']){
   assert.deepEqual(p(path).tests,files('plasma-charge-cycle','weapon-resolution','weapon-targeting'),path);
  }
- assert.deepEqual(p('shared/weapon-resolution.mjs').tests,files('weapon-resolution','weapon-targeting','fire-orders','guided-combat','mass-driver-combat','mass-driver-integration'));
+ assert.deepEqual(p('shared/weapon-resolution.mjs').tests,files('confederation-power-loss','weapon-resolution','weapon-targeting','fire-orders','guided-combat','mass-driver-combat','mass-driver-integration'));
  assert.deepEqual(p('shared/terrain-hazards.mjs').tests,files('terrain-hazards','hyperspace-currents','map-environment','movement-rules','first-one-environment','first-one-environment-completion','advanced-defences','battle-scenarios','guided-combat','ballistic-integration','fighter-ew','advanced-movement-integration','terrain-editor','terrain-models','terrain-stage3','hyperspace-scenario-setup','planet-killer-stage5','terrain-meteor-strikes','battle-dice','weapon-effects'));
  assert.ok(p('shared/advanced-armour.mjs').tests.includes('tests/first-one-armour-completion.test.mjs'));
  assert.ok(p('shared/advanced-sensors.mjs').tests.includes('tests/first-one-sensor-completion.test.mjs'));

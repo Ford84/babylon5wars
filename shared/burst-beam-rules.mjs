@@ -32,13 +32,16 @@ export function applyBurstBeamHit({trial,hull,turn,systemId,systemPower,activeEm
 }
 export function burstPowerConstraints(trial,turn,destroyedSystems=[]){
  const s=trial?.condition?.damage?.burstBeam;
- if(!s)return {permanentLoss:0,brownout:0,forced:[]};
- const entries=Object.entries(s.poweredHits??{}).filter(([id,x])=>x.forceTurn===turn&&!destroyedSystems.includes(id));
- return {permanentLoss:s.permanentLoss??0,brownout:entries.reduce((n,[,x])=>n+x.brownout,0),forced:entries.map(([id])=>id)};
+ const entries=Object.entries(s?.poweredHits??{}).filter(([id,x])=>x.forceTurn===turn&&!destroyedSystems.includes(id));
+ const ionic=Object.entries(trial?.condition?.damage?.ionicShutdown??{}).filter(([id,x])=>x.turn<=turn&&!destroyedSystems.includes(id));
+ const costs=new Map(entries.map(([id,x])=>[id,x.brownout]));
+ for(const [id,x] of ionic)costs.set(id,Math.max(costs.get(id)??0,x.power));
+ return {permanentLoss:s?.permanentLoss??0,brownout:[...costs.values()].reduce((n,x)=>n+x,0),forced:[...costs.keys()]};
 }
 export function burstCriticalModifier(trial,turn,systemId){
  const s=trial?.condition?.damage?.burstBeam;return s?.criticalTurn===turn?s.criticals?.[systemId]??0:0;
 }
+export function ionicCriticalModifier(trial,turn,systemId){const i=trial?.condition?.damage?.ionicCriticals;return i?.turn===turn?i.systems?.[systemId]??0:0;}
 export function burstFighterChoices({activeSlots,alreadyForced=[],superHeavy=false}){
  if(superHeavy)return [];
  check(Array.isArray(activeSlots)&&Array.isArray(alreadyForced),'Invalid burst fighter slots');

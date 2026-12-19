@@ -39,3 +39,12 @@ test('repair system rate criticals can be repaired without restoring its physica
  assert.throws(()=>applySelfRepair(hull,c,2,[request('repair',1)]));
  const n=applySelfRepair(hull,c,2,[{repairSystemId:'repair',criticalId:'rate',points:1}]);assert.equal(n.repairCriticals[0].completedTurn,2);assert.equal(n.damage.tracks.repair.marked,1);
 });
+
+test('self-repair clears ionic shutdown only after the damaged system is fully repaired',()=>{
+ const initial=state({weapon:2});initial.damage.ionicShutdown={weapon:{turn:1,power:2}};
+ const first=applySelfRepair(hull,beginSelfRepairTurn(hull,initial,2),2,[request('weapon',1)]);
+ assert.ok(first.damage.ionicShutdown.weapon);
+ const second=applySelfRepair(hull,beginSelfRepairTurn(hull,first,3),3,[request('weapon',1)]);
+ assert.equal(second.damage.ionicShutdown.weapon,undefined);
+ assert.ok(initial.damage.ionicShutdown.weapon);
+});

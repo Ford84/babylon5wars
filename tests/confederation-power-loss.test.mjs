@@ -76,3 +76,51 @@ test('ship-fire replay carries the weapon profile into actual structure damage',
   assert.equal(r.states.target.permanentPowerLoss,Math.max(1,Math.floor(actual/3)));
  }finally{setHullScopeResolver(()=>null);}
 });
+
+test('ionic system shutdown reaches power projection and survives into later turns',async()=>{
+ const {applyVorchanStandardVolley}=await import('../shared/vorchan-damage.mjs');
+ const {projectTrial}=await import('../shared/ship-condition.mjs');
+ const {initialWeaponHistory}=await import('../shared/weapon-resolution.mjs');
+ const hull=hullProfile(base.id),initial={libraryId:base.id,condition:newCondition(base.id),weaponReadiness:initialWeaponHistory(1,base.id)};
+ const system=hull.scs.systems.find(s=>s.id==='twin_nose_port');
+ const hit=applyVorchanStandardVolley({state:initial.condition.damage,damage:system.armour+1,incoming:'forward',locationRoll:4,turn:1,ionicProfile:'capital-ionic-lascannon',linkedLocation:{section:'forward',token:'twin_array',systemId:system.id}});
+ initial.condition.damage=hit.state;
+ const trial=projectTrial(initial,1),condition=effectiveCondition(trial,2);
+ assert.ok(condition.burstPower.forced.includes(system.id));
+ assert.equal(condition.burstPower.brownout,hull.weapons.find(w=>w.id===hull.weaponMounts.find(m=>m.id===system.id).weaponId).powerRequired);
+ assert.equal(trial.weaponReadiness[system.id][1].lastActivatedTurn,2);
+ assert.equal(trial.weaponReadiness[system.id][1].lastFiredTurn,1);
+ assert.equal(effectiveCondition(trial,3).burstPower.forced.includes(system.id),true);
+});
+
+test('ionic critical bonuses stack only on non-powered systems during the hit turn',async()=>{
+ const {applyIonicPowerAndNacelleHit}=await import('../shared/permanent-power-loss.mjs');
+ const {ionicCriticalModifier}=await import('../shared/burst-beam-rules.mjs');
+ const state={tracks:{command:{marked:1}},criticalCandidates:['command']},systems=[{id:'command',kind:'command'}],trace=[{systemId:'command',marked:1}];
+ const a=applyIonicPowerAndNacelleHit(state,{profile:'capital-ionic-lascannon',trace,systems,capacity:30,turn:1});
+ const b=applyIonicPowerAndNacelleHit(a,{profile:'fighter-ionic-lascannon',trace,systems,capacity:30,turn:1});
+ const trial={condition:{damage:b}};
+ assert.equal(ionicCriticalModifier(trial,1,'command'),11);
+ assert.equal(ionicCriticalModifier(trial,2,'command'),0);
+});
+
+test('ionic rockets remove power once for each damaging structure volley',async()=>{
+ const {applyIonicPowerAndNacelleHit}=await import('../shared/permanent-power-loss.mjs');
+ const state={tracks:{f:{marked:1},p:{marked:1},w:{marked:1}}},systems=[{id:'f',kind:'structure',section:'forward'},{id:'p',kind:'structure',section:'primary'},{id:'w',kind:'weapon'}];
+ const hit=trace=>applyIonicPowerAndNacelleHit(state,{profile:'ionic-rocket-pod',trace,systems,systemPower:{w:5},capacity:20,turn:1});
+ assert.equal(hit([{systemId:'f',marked:1}]).permanentPowerLoss,2);
+ assert.equal(hit([{systemId:'p',marked:1}]).permanentPowerLoss,3);
+ assert.equal(hit([{systemId:'f',marked:1},{systemId:'p',marked:1}]).permanentPowerLoss,3);
+ const weapon=hit([{systemId:'w',marked:1}]);assert.equal(weapon.permanentPowerLoss,0);assert.equal(weapon.ionicShutdown,undefined);
+});
+
+test('EM missile structure loss uses a checked d10 and causes no physical damage',async()=>{
+ const {applyEmMissileStructureLoss}=await import('../shared/permanent-power-loss.mjs');
+ const hull=hullProfile(base.id),capacity=shockReactorCapacityForHull(hull),trial={libraryId:base.id,condition:newCondition(base.id)};
+ const next=applyEmMissileStructureLoss(trial,{systemId:'forward_structure',hull,roll:7,capacity});
+ assert.equal(next.condition.damage.permanentPowerLoss,7);
+ assert.equal(next.condition.damage.tracks.forward_structure.marked,0);
+ assert.equal(trial.condition.damage.permanentPowerLoss,undefined);
+ for(const roll of [0,11])assert.throws(()=>applyEmMissileStructureLoss(trial,{systemId:'forward_structure',hull,roll,capacity}),RangeError);
+ assert.throws(()=>applyEmMissileStructureLoss(trial,{systemId:'reactor',hull,roll:1,capacity}),RangeError);
+});

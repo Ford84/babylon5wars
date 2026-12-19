@@ -171,7 +171,8 @@ export function advancedDefenceCondition(hull,trial,turn,destroyedSystems=[],ter
  const c=advancedSystemConfig(hull),a=trial.advancedSystems,dead=new Set(destroyedSystems);
  const p=trial.powerAllocation,off=dead.has('reactor')||p?.turn===turn&&p.reactorShutdown;
  const autonomous=vorlonAutonomous(hull,trial);
- const inactive=id=>!!off||p?.turn===turn&&p.deactivated.includes(id);
+ const forced=new Set(burstPowerConstraints(trial,turn,destroyedSystems).forced);
+ const inactive=id=>!!off||forced.has(id)||p?.turn===turn&&p.deactivated.includes(id);
  const shieldInactive=id=>inactive(id)||!!c.gravitic&&(!graviticEmitterOnline(c.gravitic,a,p,id,turn,destroyedSystems,p?.deactivated??[])||a.projectorOrders?.turn===turn&&Object.hasOwn(a.projectorOrders.targets,id));
  return {shields:shieldSnapshot(c.shields.map(s=>({...s,strength:Math.max(0,s.strength-(autonomous?1:0)-(c.gravitic&&terrain==='nebula'?1:0)),...a.shields[s.id],destroyed:dead.has(s.id),deactivated:!!shieldInactive(s.id)}))),
  jammers:Object.fromEntries(c.jammers.map(id=>[id,{installed:true,powered:!inactive(id),destroyed:dead.has(id),critical:a.jammers[id].critical}])),

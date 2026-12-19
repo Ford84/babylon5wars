@@ -157,3 +157,36 @@ are not a substitute for source-verified hull acceptance.
 Focused local verification passed 44 propulsion, power, damage, guided-fire
 and fighter-ship tests. The central CI planner tests passed 24 tests. Full
 GitHub CI has not been verified for this follow-up.
+
+### Ionic shutdown and hull source audit
+
+A physically damaged powered system hit by an explicitly tagged ionic
+Lascannon or interceptor now records a persistent shutdown. The existing
+power and defensive condition paths consume the shutdown, preserve its power
+cost while offline, and block firing. Weapon charge history is reset on the
+hit turn. Non-powered physical systems receive the source-specific stacking
+critical modifier during the hit turn. Ordinary self-repair clears the
+shutdown after all physical boxes on the system have been repaired. This is
+an explicit interpretation of the source phrase “until repaired”. A nacelle's
+separate battle-long disable remains in place after repair.
+
+The implementation does not cover general damage control for hulls without
+self-repair, ionic jump reset or every specialist system. The source-specific
+Ionic Rocket Pod and EM Missile battle routes remain open. In particular the
+EM missile's immediate-to-next-turn transition and hybrid shield targeting
+remain flagged for source reconciliation. No weapon or hull was activated.
+See `confederation-hull-acceptance-audit.md` for the SWAC source review and a
+correction to the earlier claim that its printed points and movement values
+were missing.
+
+A source-tagged Ionic Rocket Pod standard volley can now apply the listed
+flat structure power loss after actual damage, using two for a non-primary
+structure hit and three when primary is reached. The per-volley choice of
+three if an overkill damages both structure areas is an interpretation. This
+does not implement the pod's immediate critical or its ballistic launcher and
+therefore does not enable the pod.
+
+A checked EM Missile structure-loss reducer now applies a server-supplied
+D10 to the permanent power pool without physical damage. It requires a
+verified structure ID. It is not yet called by the ballistic battle path,
+which still needs source-specific protection, hit-location and dice replay.
