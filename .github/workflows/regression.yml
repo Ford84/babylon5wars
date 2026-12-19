@@ -18,8 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-          filter: blob:none
+          # PR merge commits include the exact base as a parent. Fetch its blobs
+          # up front so diff checks do not depend on a later promisor fetch.
+          fetch-depth: ${{ needs.scope.outputs.mode == 'full' && '0' || '2' }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
