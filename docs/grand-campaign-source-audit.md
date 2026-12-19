@@ -209,3 +209,13 @@ every abandoned unit in a single settled battle and rechecks the tactical and
 battle revisions when scheduling and completing. Multi-battle fields remain
 unsupported pending a reviewed field inventory. Cleanup completion leaves
 custody and individual salvage decisions unchanged.
+
+### 13J.8 cross-empire custody
+
+Kitchen Sink p. 281 §14.13 permits salvage of floating derelicts with intact
+primary and reactor sections. Retention for subsequent restoration or refit
+requires reviewed recipient eligibility. Other dispositions are sale or
+destruction. The trusted custody boundary records the tug receipt and
+eligibility decision, preserves the original battle provenance and detaches
+the original crew. Proceeds are externally valued and credited once to the
+recipient. No player endpoint can supply custody decisions or valuations.

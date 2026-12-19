@@ -193,6 +193,7 @@ export default function GrandCampaignScreen({api,user,campaignId,setCampaignId,o
       <Table title="Operational Facilities" rows={view.operations.facilities} columns={cols('id','kind','systemId')}/>
       <Table title="Facility Work" rows={view.operations.jobs} columns={cols('id','facilityId','remaining','status')}/>
      </>}
+     <Table title="Custody Decisions" rows={view.custody?.transfers} columns={cols('id','unitId','disposition','role')}/>
      <Table title="Asset Lifecycle" rows={view.lifecycle?.jobs} columns={cols('id','kind','unitId','status','dueTurn','awaitingCertificate')}/>
      {['restoration','conversion','salvage'].map(k=><Table key={k} title={label(k)+' Reviews'} rows={view[k]?.cases} columns={cols('id','unitId','status')}/>)}
     </>}

@@ -265,3 +265,64 @@ test('cleanup completion rejects changed battle evidence atomically',async()=>{
   assert.equal(view.battlefieldCleanup.jobs[0].status,'working');
  }finally{db.close();}
 });
+
+import {applyGrandCampaignCustody} from '../worker/grand-campaign-persistence.mjs';
+async function reviewedForeignWreck(db){
+ const definition=structuredClone(operationDefinition);
+ definition.facilities.push({id:'beta-yard',empireId:'beta',systemId:'east',kind:'shipyard',classes:['cruiser']},
+  {id:'beta-factory',empireId:'beta',systemId:'east',kind:'factory',classes:[]});
+ await applyGrandCampaignOperation(db,'grand',8,{type:'initialise',definition});
+ await reviewGrandCampaignSalvageRecord(db,'grand',9,{...base,id:'so',type:'open',caseId:'sal'});
+ await reviewGrandCampaignSalvageRecord(db,'grand',10,{...decide,id:'sd',caseId:'sal',recoveryRef:'recovery'});
+}
+const custodyOrder={id:'custody-order',transferId:'transfer',authorityRef:'review',
+ caseId:'sal',recipient:'beta',tugReceipt:'tug',disposition:'retain',proceeds100:0,retentionRef:'eligible'};
+test('foreign retention transfers strategic custody without transferring the original crew',async()=>{
+ const db=await setup();
+ try{
+  await reviewedForeignWreck(db);
+  await assert.rejects(applyGrandCampaignCustody(db,'grand',11,{...custodyOrder,recipient:'alpha'}));
+  await assert.rejects(applyGrandCampaignCustody(db,'grand',11,{...custodyOrder,retentionRef:null}));
+  await applyGrandCampaignCustody(db,'grand',11,custodyOrder);
+  assert.equal(await applyGrandCampaignCustody(db,'grand',0,custodyOrder),12);
+  await assert.rejects(applyGrandCampaignCustody(db,'grand',12,{...custodyOrder,id:'again',transferId:'again'}));
+  const original=await loadGrandCampaign(db,'grand','owner'),recipient=await loadGrandCampaign(db,'grand','player');
+  assert.equal(original.tactical.units.length,0);
+  const transferred=recipient.tactical.units.find(u=>u.id==='strategic-0');
+  assert.equal(transferred.status,'unavailable');assert.equal(transferred.crewId,null);
+  assert.equal(original.administration.crews.find(c=>c.id==='crew-0').unitId,null);
+  assert.equal(recipient.custody.transfers[0].role,'recipient');
+  assert.equal(original.custody.transfers[0].retentionRef,undefined);
+  await reviewGrandCampaignRestorationRecord(db,'grand',12,{...base,empireId:'beta',id:'ro',type:'open',caseId:'rest'});
+  await reviewGrandCampaignRestorationRecord(db,'grand',13,{...decide,id:'rd',caseId:'rest'});
+  assert.equal((await loadGrandCampaign(db,'grand','player')).restoration.cases[0].empireId,'beta');
+  await applyGrandCampaignOperation(db,'grand',14,{type:'buy-points',id:'buy-beta',
+   authorityRef:'factory-review',empireId:'beta',facilityId:'beta-factory',points:5});
+  await applyGrandCampaignOperation(db,'grand',15,{type:'start',id:'restore-start',jobId:'restore',
+   kind:'restoration',caseId:'rest',authorityRef:'order',facilityId:'beta-yard'});
+  await advanceGrandCampaignTurn(db,'grand',16,1);
+  assert.equal((await loadGrandCampaign(db,'grand','player')).tactical.units.find(u=>u.id==='strategic-0').status,'available');
+ }finally{db.close();}
+});
+test('foreign sale credits only the recipient and prevents later recovery',async()=>{
+ const db=await setup();
+ try{
+  await reviewedForeignWreck(db);
+  await applyGrandCampaignCustody(db,'grand',11,{...custodyOrder,disposition:'sell',proceeds100:250,retentionRef:null});
+  const recipient=await loadGrandCampaign(db,'grand','player'),original=await loadGrandCampaign(db,'grand','owner');
+  assert.equal(recipient.tactical.units.find(u=>u.id==='strategic-0').status,'disposed');
+  assert.equal(recipient.economy.ledger.filter(x=>x.id==='disposal:custody_transfer').length,1);
+  assert.equal(original.economy.ledger.some(x=>x.id==='disposal:custody_transfer'),false);
+  await assert.rejects(reviewGrandCampaignRestorationRecord(db,'grand',12,{...base,empireId:'beta',id:'ro',type:'open',caseId:'rest'}));
+ }finally{db.close();}
+});
+test('custody rejects stale battle evidence without posting proceeds',async()=>{
+ const db=await setup();
+ try{
+  await reviewedForeignWreck(db);
+  db.sql.exec("UPDATE battle_states SET revision=3 WHERE game_id='game'");
+  await assert.rejects(applyGrandCampaignCustody(db,'grand',11,{...custodyOrder,disposition:'sell',proceeds100:250,retentionRef:null}));
+  const original=await loadGrandCampaign(db,'grand','owner');
+  assert.equal(original.revision,11);assert.equal(original.custody,null);
+ }finally{db.close();}
+});

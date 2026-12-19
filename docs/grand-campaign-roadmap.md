@@ -254,3 +254,19 @@ requires a separate review.
 
 The campaign suite passed 98/98 locally. The updated PR must pass its
 Consolidated merge gate. No merge or deployment was performed.
+
+### 13J.8 cross-empire strategic custody
+
+Trusted adjudication transfers a reviewed abandoned asset to a different
+empire following a verified tug receipt. Retention requires an explicit
+eligibility decision. Sale posts proceeds to the recipient once, while
+disposal posts no proceeds. The original crew stays with its original empire
+and is detached from the transferred asset. Retained assets remain unavailable
+until their restoration and return-to-service checks are satisfied.
+
+The transfer rechecks settled tactical and battle revisions atomically.
+Historical records retain their original provenance. The recipient may open
+restoration or conversion reviews against the retained asset. Participant
+projections exclude the other empire's private evidence and financial details.
+
+The campaign suite passed 101/101 locally. Stage 13J.9 remains pending.

@@ -1,3 +1,4 @@
+import {adjudicateGrandCustody} from '../shared/grand-campaign-custody.mjs';
 import {scheduleGrandBattlefieldCleanup,advanceGrandBattlefieldCleanup} from '../shared/grand-campaign-battlefield-cleanup.mjs';
 import {initialiseGrandOperations,validateGrandOperations,buyGrandRepairPoints,startGrandOperation,cancelGrandOperation,advanceGrandOperations} from '../shared/grand-campaign-operations.mjs';
 import {validateGrandCampaign,grandCampaignView,acceptGrandInvitation,applyTerritoryDecision} from '../shared/grand-campaign-state.mjs';
@@ -157,11 +158,28 @@ function grandCleanupGuards(id,before,after){
  }
  return {sql,args};
 }
+function grandCustodyGuards(id,before,after){
+ const transfers=(after.custody?.transfers??[]).filter(t=>!before.custody?.transfers.some(x=>x.id===t.id));
+ let sql='',args=[];
+ for(const t of transfers){
+  const l=after.tacticalRecords.links.find(x=>x.id===t.linkId);
+  sql+=` AND EXISTS(SELECT 1 FROM grand_campaign_tactical_links t JOIN tactical_campaigns c ON c.id=t.tactical_campaign_id
+   WHERE t.grand_campaign_id=? AND t.link_id=? AND t.status='settled' AND t.final_revision=?
+    AND c.revision=t.final_revision AND json_extract(c.state_json,'$.status')='completed')`;
+  args.push(id,l.id,t.sourceRevision);
+  for(const b of l.result.battles){
+   sql+=` AND EXISTS(SELECT 1 FROM games g JOIN battle_states b ON b.game_id=g.id
+    WHERE g.id=? AND g.status='finished' AND g.revision=? AND b.revision=g.revision)`;
+   args.push(b.gameId,b.revision);
+  }
+ }
+ return {sql,args};
+}
 async function saveGrandIndustry(db,id,state,next,expectedRevision) {
  validateGrandCampaign(next);
  if(state.revision!==expectedRevision||next.revision!==expectedRevision+1)throw new GrandStoreError('stale-revision');
- const operations=grandOperationGuards(id,state,next),cleanup=grandCleanupGuards(id,state,next);
- const guard={sql:operations.sql+cleanup.sql,args:[...operations.args,...cleanup.args]};
+ const operations=grandOperationGuards(id,state,next),cleanup=grandCleanupGuards(id,state,next),custody=grandCustodyGuards(id,state,next);
+ const guard={sql:operations.sql+cleanup.sql+custody.sql,args:[...operations.args,...cleanup.args,...custody.args]};
  const result=await db.prepare('UPDATE grand_campaigns SET revision=?,state_json=? WHERE id=? AND revision=?'+guard.sql)
   .bind(next.revision,JSON.stringify(next),id,expectedRevision,...guard.args).run();
  if(result.meta.changes!==1)throw new GrandStoreError('stale-revision');
@@ -704,6 +722,13 @@ export async function applyGrandCampaignOperation(db,id,expected,command){
 // Trusted adjudication boundary. No player route accepts cleanup inventories.
 export async function applyGrandCampaignBattlefieldCleanup(db,id,expected,command){
  const s=await trustedGrandState(db,id),n=scheduleGrandBattlefieldCleanup(s,command);
+ if(n===s)return s.revision;
+ return saveGrandIndustry(db,id,s,n,expected);
+}
+
+// Trusted adjudication only. Recipient and valuation are never player inputs.
+export async function applyGrandCampaignCustody(db,id,expected,command){
+ const s=await trustedGrandState(db,id),n=adjudicateGrandCustody(s,command);
  if(n===s)return s.revision;
  return saveGrandIndustry(db,id,s,n,expected);
 }

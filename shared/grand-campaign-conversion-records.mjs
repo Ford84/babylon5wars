@@ -1,3 +1,4 @@
+import {grandRetainedCustodian} from './grand-campaign-custody.mjs';
 // Administrative provenance for externally reviewed conversion cases.
 // No unit condition, inventory or equipment is modified by this module.
 import {recordGrandAdministration} from './grand-campaign-administration.mjs';
@@ -20,7 +21,7 @@ export function validateGrandConversionRecords(s){
   const source=JSON.stringify([c.linkId,c.unitId]);
   check(key(c.id)&&!ids.has(c.id)&&!sources.has(source)&&key(c.empireId)&&
    l?.status==='settled'&&nat(c.sourceRevision)&&l.finalRevision===c.sourceRevision&&
-   outcome?.empireId===c.empireId&&outcome.disposition===c.disposition&&
+   outcome&&(outcome.empireId===c.empireId||grandRetainedCustodian(s,c.linkId,c.unitId,outcome.empireId)===c.empireId)&&outcome.disposition===c.disposition&&
    a?.kind==='conversion'&&a.unitId===c.unitId&&a.empireId===c.empireId&&
    key(c.sourceAssetRef)&&key(c.targetAssetRef)&&c.sourceAssetRef!==c.targetAssetRef&&
    key(c.authorityRef)&&['pending','approved','rejected'].includes(c.status)&&
@@ -48,7 +49,7 @@ export function recordGrandConversionReview(s,command){
   const l=link(s,c.linkId),u=unit(s,c.unitId),o=l?.result?.outcomes.find(x=>x.unitId===c.unitId);
   check(key(c.linkId)&&key(c.unitId)&&key(c.empireId)&&key(c.sourceAssetRef)&&key(c.targetAssetRef)&&
    c.sourceAssetRef!==c.targetAssetRef&&l?.status==='settled'&&
-   u&&!['linked','disposed'].includes(u.status)&&u.empireId===c.empireId&&o?.empireId===c.empireId&&
+   u&&!['linked','disposed'].includes(u.status)&&u.empireId===c.empireId&&o&&grandRetainedCustodian(s,c.linkId,c.unitId,o.empireId)===c.empireId&&
    !r.cases.some(x=>x.id===c.caseId||x.linkId===c.linkId&&x.unitId===c.unitId),
    'Conversion source unavailable or already recorded');
   n=recordGrandAdministration(n,{id:c.id,type:'case-open',authorityRef:c.authorityRef,

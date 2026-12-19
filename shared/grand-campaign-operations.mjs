@@ -94,7 +94,8 @@ export function startGrandOperation(s,c){
   check(a.floatingDerelict&&a.primaryIntact&&a.reactorIntact&&['recover','sell','discard'].includes(c.disposition)&&
    (c.disposition==='sell'?nat(c.proceeds100)&&c.proceeds100>0:c.proceeds100===0)&&key(c.tugReceipt),
    'Reviewed salvage disposition and tug receipt required');
-  check(!s.operations.jobs.some(j=>j.tugReceipt===c.tugReceipt),'Tug receipt reused');
+  check(!s.operations.jobs.some(j=>j.tugReceipt===c.tugReceipt)&&
+   !s.custody?.transfers.some(t=>t.tugReceipt===c.tugReceipt),'Tug receipt reused');
   disposition=c.disposition;proceeds100=c.proceeds100;total=1;rate=1;
  }
  const terms={authorityRef:c.authorityRef,turns:Math.max(1,Math.ceil(total/(rate*4))),costs:[],
@@ -156,5 +157,6 @@ export function advanceGrandOperations(s,turn){
 export function grandOperationsView(s,empireId){
  if(!s.operations)return null;
  const o=validateGrandOperations(s),jobs=o.jobs.filter(j=>s.assetLifecycle.jobs.find(x=>x.id===j.id)?.empireId===empireId);
- return structuredClone({turn:o.turn,points:o.points[empireId],assets:o.assets.filter(a=>unit(s,a.unitId)?.empireId===empireId),facilities:o.facilities.filter(f=>f.empireId===empireId),jobs});
+ return structuredClone({turn:o.turn,points:o.points[empireId],assets:o.assets.filter(a=>unit(s,a.unitId)?.empireId===empireId)
+  .map(({unitId,shipClass,structuralBlocks,assetRef})=>({unitId,shipClass,structuralBlocks,assetRef})),facilities:o.facilities.filter(f=>f.empireId===empireId),jobs});
 }
