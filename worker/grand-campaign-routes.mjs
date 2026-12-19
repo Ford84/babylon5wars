@@ -41,12 +41,15 @@ export async function grandCampaignRoute({req,env,db,path,user}) {
         await settleGrandCampaignTacticalRecord(db,match[1],user.id,b.expectedRevision,b.command.linkId);
         return json(await loadGrandCampaign(db,match[1],user.id));
       }
+      if(b.command?.type==='prepare-structure'&&
+        !exact(b.command,['id','type','campaignId','unitMap']))return fail('Invalid structural preparation request');
       if(!exact(b.command,['id','type','campaignId','systemId','linkId','accept','unitMap'])||
         !Array.isArray(b.command.unitMap)||b.command.unitMap.length>500||
         !b.command.unitMap.every(m=>exact(m,['unitId','tacticalUnitId'])))return fail('Invalid tactical record request');
       const c=b.command;
       if(c.type==='propose'?(c.linkId!==undefined||c.accept!==undefined):
-        c.type==='answer'?(c.campaignId!==undefined||c.systemId!==undefined):true)return fail('Invalid tactical record request');
+        c.type==='answer'?(c.campaignId!==undefined||c.systemId!==undefined):
+        c.type==='prepare-structure'?(c.systemId!==undefined||c.linkId!==undefined||c.accept!==undefined):true)return fail('Invalid tactical record request');
       return json(await submitGrandTacticalRecordCommand(db,match[1],user.id,b.expectedRevision,c));
     }
     if (match[2] === '/colonies' && req.method === 'POST') {

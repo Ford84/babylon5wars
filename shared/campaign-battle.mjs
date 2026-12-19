@@ -1,3 +1,4 @@
+import {applyCampaignStructuralSeed} from './campaign-structural-seed.mjs';
 import {check,record,copy,integer,validateCampaign} from './campaign-state.mjs';
 
 const READY=new Set(['combat','intercept','shadow']);
@@ -56,6 +57,7 @@ export function prepareCampaignBattle(s,encounterId,actorId,gameId,engine){
  const battle=engine.create(rows,players,sides=>engine.die(sides,s),flights);
  check(battle.status==='active'&&battle.turn===1&&(battle.phase==='power'||!rows.length&&flights.length&&battle.phase==='initiative')&&battle.ships.length===rows.length,'Invalid tactical battle initialisation');
  for(const x of entries){if(x.unit.kind==='fighter')continue;const map=unitMap.find(m=>m.campaignUnitId===x.unit.id),ship=battle.ships.find(u=>u.id===map.battleUnitId);check(ship&&ship.owner_id===x.unit.ownerId,'Battle ship mapping mismatch');if(x.unit.condition.version===1)engine.restoreCondition(battle,ship,x.unit.condition,x.unit);
+ applyCampaignStructuralSeed(x.unit,ship,engine.lookup(x.unit.catalogId));
  engine.applyReadiness(ship,x,battle,sides=>engine.die(sides,s));}
  // Control and other cross-unit conditions must use the fully restored roster.
  engine.finaliseRestoredRoster?.(battle);

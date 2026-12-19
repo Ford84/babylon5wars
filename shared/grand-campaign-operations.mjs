@@ -1,3 +1,4 @@
+import {grandStructuralBlocks,applyGrandStructuralWork} from './grand-campaign-structures.mjs';
 // Strategic facility scheduling. Tactical condition and catalogue changes remain
 // the responsibility of their authoritative adapters.
 import {recordGrandLifecycle,validateGrandLifecycle} from './grand-campaign-lifecycle.mjs';
@@ -35,6 +36,8 @@ export function validateGrandOperations(s){
    nat(a.constructionTurns)&&a.constructionTurns>0&&key(a.evidenceRef)&&Array.isArray(a.variants)&&
    a.variants.every(v=>key(v.targetRef)&&key(v.relationshipRef))&&key(a.assetRef)&&
    typeof a.primaryIntact==='boolean'&&typeof a.reactorIntact==='boolean'&&typeof a.floatingDerelict==='boolean','Invalid strategic asset profile');as.add(a.unitId);
+  const blocks=grandStructuralBlocks(s,a.unitId);
+  check(blocks===undefined||blocks===a.structuralBlocks,'Structural stock differs from tactical evidence');
  }
  for(const j of o.jobs){
   const life=s.assetLifecycle.jobs.find(x=>x.id===j.id);
@@ -141,7 +144,10 @@ export function advanceGrandOperations(s,turn){
    }
    const before=j.remaining;
    j.remaining=Math.max(0,j.remaining-j.rate);
-   if(life.kind==='restoration')asset(n,life.unitId).structuralBlocks-=before-j.remaining;
+   if(life.kind==='restoration'){
+    applyGrandStructuralWork(n,life.unitId,before-j.remaining);
+    asset(n,life.unitId).structuralBlocks-=before-j.remaining;
+   }
    if(j.remaining===0)finished.add(j.id);
   }
  }

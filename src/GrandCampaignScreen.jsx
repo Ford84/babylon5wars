@@ -177,6 +177,10 @@ export default function GrandCampaignScreen({api,user,campaignId,setCampaignId,o
     {tab==='Records'&&<>
      <Table title="Units" rows={view.tactical?.units} columns={cols('id','systemId','crewId','status')}/>
      <Table title="Crews" rows={view.administration?.crews} columns={cols('id','unitId','experience','grade')}/>
+     <Table title="Structural Condition" rows={view.structures??[]} columns={cols('unitId','catalogId','structuralBlocks')}/>
+     {form('Prepare Structural Condition',[{name:'campaignId',title:'Tactical Campaign ID'},
+      {name:'mappings',title:'Unit Mappings',placeholder:'strategic-id=tactical-id'}],'tactical-records',
+      (id,v)=>({id,type:'prepare-structure',campaignId:v.campaignId,unitMap:parseUnitMap(v.mappings)}))}
      <Table title="Linked Campaigns" rows={view.tactical?.links} columns={cols('id','campaignId','status')}/>
      {form('Propose Linked Campaign',[{name:'campaignId',title:'Tactical Campaign ID'},field('systemId','Strategic System',mine),
       {name:'mappings',title:'Unit Mappings',placeholder:'strategic-id=tactical-id'}],'tactical-records',

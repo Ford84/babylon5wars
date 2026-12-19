@@ -1,3 +1,4 @@
+import {hullProfile} from '../shared/hull-registry.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -27,7 +28,7 @@ function tactical(){
  c.units=['owner','player'].map((ownerId,i)=>({id:'unit-'+i,ownerId,taskForceId:'force-'+i,catalogId:'opaque',kind:'ship',condition:{initial:true}}));
  return validateCampaign(c);
 }
-async function setup(){
+async function setup({structural=false}={}){
  const db=database();
  await insertGrandCampaign(db,createGrandCampaign({id:'grand',ownerId:'owner',playerId:'player'}),'hash');
  await acceptGrandCampaign(db,'grand','player',0);
@@ -48,6 +49,17 @@ async function setup(){
   taskForceIds:['force-0','force-1'],battleRevision:4,winner:'owner',craft:[],
   unitMap:c.units.map((u,i)=>({campaignUnitId:u.id,battleUnitId:'battle-unit-'+i,taskForceId:u.taskForceId,ownerId:u.ownerId})),
   outcomes:c.units.map(u=>({campaignUnitId:u.id,originalOwnerId:u.ownerId,ownerId:u.ownerId,taskForceId:u.taskForceId,disposition:u.id==='unit-0'?'abandoned':'survived'}))}];
+ if(structural){
+  const catalogId='centauri-primus-v3-2e-sf',profile=hullProfile(catalogId);
+  c.units[0].catalogId=catalogId;c.units[0].dataRevision=profile.dataRevision??null;
+  c.units[0].condition={version:1,condition:{damage:{tracks:Object.fromEntries(
+   profile.scs.systems.filter(x=>x.kind==='structure').map(x=>[x.id,{marked:x.section==='primary'?3:x.section==='forward'?2:0}])
+  )},otherState:'preserve'}};
+  c.battleLinks[0].outcomes[0].catalogId=catalogId;
+  c.battleLinks[0].outcomes[0].condition={...structuredClone(c.units[0].condition),
+   catalogId,dataRevision:c.units[0].dataRevision};
+  c.units[0].condition={initial:true};
+ }
  validateCampaign(c);
  db.sql.prepare('UPDATE tactical_campaigns SET revision=?,state_json=? WHERE id=?').run(c.revision,JSON.stringify(c),c.id);
  db.sql.exec("INSERT INTO games VALUES('game','finished',4); INSERT INTO battle_states VALUES('game',4,'{}');");
@@ -325,4 +337,62 @@ test('custody rejects stale battle evidence without posting proceeds',async()=>{
   const original=await loadGrandCampaign(db,'grand','owner');
   assert.equal(original.revision,11);assert.equal(original.custody,null);
  }finally{db.close();}
+});
+test('tactical structural evidence survives restoration and is prepared for the next campaign',async()=>{
+ const db=await setup({structural:true});
+ try{
+  const snapshot=()=>JSON.parse(db.sql.prepare('SELECT state_json FROM grand_campaigns WHERE id=?').get('grand').state_json);
+  let s=snapshot();
+  assert.equal(s.structures.records[0].original.reduce((n,t)=>n+t.marked,0),5);
+  assert.equal(s.structures.records[0].sourceRevision,1);
+  const next=tactical();next.id='next';
+  const old=JSON.parse(db.sql.prepare('SELECT state_json FROM tactical_campaigns WHERE id=?').get('local').state_json);
+  next.units[0].catalogId=old.units[0].catalogId;next.units[0].dataRevision=old.units[0].dataRevision;
+  next.units[0].condition=structuredClone(old.battleLinks[0].outcomes[0].condition);
+  for(const t of Object.values(next.units[0].condition.condition.damage.tracks))t.marked=0;
+  db.sql.prepare('INSERT INTO tactical_campaigns(id,revision,state_json) VALUES(?,?,?)').run(next.id,next.revision,JSON.stringify(next));
+  const mapping=[{unitId:'strategic-0',tacticalUnitId:'unit-0'}];
+  await assert.rejects(submitGrandTacticalRecordCommand(db,'grand','owner',8,
+   {id:'proposal-next',type:'propose',campaignId:'next',systemId:'west',unitMap:mapping}));
+  await submitGrandTacticalRecordCommand(db,'grand','owner',8,
+   {id:'prepare',type:'prepare-structure',campaignId:'next',unitMap:mapping});
+  let prepared=JSON.parse(db.sql.prepare('SELECT state_json FROM tactical_campaigns WHERE id=?').get('next').state_json);
+  assert.equal(prepared.units[0].condition.condition.damage.tracks.primary_structure.marked,3);
+  assert.equal(prepared.units[0].condition.condition.otherState,'preserve');
+  const definition=structuredClone(operationDefinition);
+  await applyGrandCampaignOperation(db,'grand',8,{type:'initialise',definition});
+  await reviewGrandCampaignRestorationRecord(db,'grand',9,{...base,id:'ro',type:'open',caseId:'rest'});
+  await reviewGrandCampaignRestorationRecord(db,'grand',10,{...decide,id:'rd',caseId:'rest'});
+  await applyGrandCampaignOperation(db,'grand',11,{type:'buy-points',id:'buy',authorityRef:'factory',
+   empireId:'alpha',facilityId:'factory',points:5});
+  await applyGrandCampaignOperation(db,'grand',12,{type:'start',id:'start',jobId:'rest-job',
+   kind:'restoration',caseId:'rest',authorityRef:'order',facilityId:'yard'});
+  await advanceGrandCampaignTurn(db,'grand',13,1);
+  s=snapshot();
+  assert.equal(s.structures.records[0].tracks.reduce((n,t)=>n+t.marked,0),0);
+  assert.equal(s.structures.records[0].original.reduce((n,t)=>n+t.marked,0),5);
+  await submitGrandTacticalRecordCommand(db,'grand','owner',14,
+   {id:'prepare-again',type:'prepare-structure',campaignId:'next',unitMap:mapping});
+  prepared=JSON.parse(db.sql.prepare('SELECT state_json FROM tactical_campaigns WHERE id=?').get('next').state_json);
+  assert.equal(prepared.units[0].condition.condition.damage.tracks.primary_structure.marked,0);
+  assert.equal(prepared.units[0].condition.condition.otherState,'preserve');
+  await submitGrandTacticalRecordCommand(db,'grand','owner',14,
+   {id:'proposal-next',type:'propose',campaignId:'next',systemId:'west',unitMap:mapping});
+ }finally{db.close();}
+});
+
+import {applyCampaignStructuralSeed} from '../shared/campaign-structural-seed.mjs';
+test('fresh tactical hull seed applies only verified structural marks',()=>{
+ const hull=hullProfile('centauri-primus-v3-2e-sf');
+ const tracks=hull.scs.systems.filter(x=>x.kind==='structure').map(x=>({
+  id:x.id,section:x.section,boxes:x.boxes,marked:x.section==='primary'?3:0
+ }));
+ const u={catalogId:hull.id,dataRevision:hull.dataRevision,structuralSeed:{
+  version:1,catalogId:hull.id,dataRevision:hull.dataRevision,tracks}};
+ const ship={private_state:{trial:{condition:{damage:{tracks:Object.fromEntries(
+  tracks.map(t=>[t.id,{marked:0}]))},unrelated:'preserve'}}}};
+ applyCampaignStructuralSeed(u,ship,hull);
+ assert.equal(ship.private_state.trial.condition.damage.tracks.primary_structure.marked,3);
+ assert.equal(ship.private_state.trial.condition.unrelated,'preserve');
+ assert.throws(()=>applyCampaignStructuralSeed({...u,dataRevision:99},ship,hull));
 });

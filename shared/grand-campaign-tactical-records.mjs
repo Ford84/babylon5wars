@@ -1,3 +1,4 @@
+import {checkGrandStructuralMapping} from './grand-campaign-structures.mjs';
 // Administrative links to existing tactical campaign records. No tactical
 // commands or simulation are executed here.
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
@@ -92,6 +93,7 @@ function validateMappings(s,t,systemId,maps,c,actor){
   const u=t.units.find(x=>x.id===m.unitId),cu=c.units.find(x=>x.id===m.tacticalUnitId);
   check(u&&u.empireId===owner&&u.systemId===systemId&&u.status==='available'&&cu&&cu.ownerId===actor&&
    !t.links.some(l=>['proposed','active'].includes(l.status)&&l.unitMap.some(x=>x.unitId===u.id)),'Unit mapping unavailable');
+  checkGrandStructuralMapping(s,u.id,cu);
  }
 }
 export function answerGrandTacticalLink(s,empireId,cmd,c){

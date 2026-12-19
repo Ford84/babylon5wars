@@ -60,6 +60,7 @@ export function reduceAftermath(s,handoff,actor,rules){
   const target=ownerId===m.ownerId?fleets.find(f=>f.id===m.taskForceId):sorted(fleets.filter(f=>f.ownerId===ownerId&&!f.fighterOnly))[0];
   check(target,'Captured ship has no receiving task force');
   const next={...u,ownerId,taskForceId:target.id,condition:p};
+  delete next.structuralSeed;
   const loser=handoff.winner===null||ownerId!==handoff.winner;
   if(loser&&(!rules.movementCapability(next).mobile||!adjacentRetreatHexes(s,e.location).length)){
    o.disposition='abandoned';o.condition=p;o.location=copy(e.location);

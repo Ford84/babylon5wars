@@ -270,3 +270,17 @@ restoration or conversion reviews against the retained asset. Participant
 projections exclude the other empire's private evidence and financial details.
 
 The campaign suite passed 101/101 locally. Stage 13J.9 remains pending.
+
+### 13J.9 structural condition integration
+
+Complete for source-backed ship hull structures. Settled tactical snapshots
+supply version-bound structural tracks, including abandoned-ship condition
+from battle outcomes. Scheduled structural work updates the strategic track
+ledger primary first. Original evidence remains immutable. Preparing a fresh
+local campaign carries the structural marks into its tactical hull; linking
+rejects mismatched condition or catalogue revisions.
+
+Legacy or unrecognised hulls without structural evidence retain their
+existing reviewed-profile path. Structural preparation never changes other
+condition fields. Whole-location armour replacement and return-to-service
+decisions remain for 13J.10. The campaign suite passed 103/103 locally.

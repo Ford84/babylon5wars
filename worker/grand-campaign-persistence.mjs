@@ -1,7 +1,10 @@
+import {captureGrandStructures,prepareGrandStructuralMapping} from '../shared/grand-campaign-structures.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+import {applyCampaignCommand} from './campaign-persistence.mjs';
 import {adjudicateGrandCustody} from '../shared/grand-campaign-custody.mjs';
 import {scheduleGrandBattlefieldCleanup,advanceGrandBattlefieldCleanup} from '../shared/grand-campaign-battlefield-cleanup.mjs';
 import {initialiseGrandOperations,validateGrandOperations,buyGrandRepairPoints,startGrandOperation,cancelGrandOperation,advanceGrandOperations} from '../shared/grand-campaign-operations.mjs';
-import {validateGrandCampaign,grandCampaignView,acceptGrandInvitation,applyTerritoryDecision} from '../shared/grand-campaign-state.mjs';
+import {validateGrandCampaign,grandCampaignView,grandCampaignId,acceptGrandInvitation,applyTerritoryDecision} from '../shared/grand-campaign-state.mjs';
 
 export class GrandStoreError extends Error {}
 async function row(db,id,actor) {
@@ -383,6 +386,18 @@ export async function submitGrandTacticalRecordCommand(db,id,actor,expected,cmd)
  const {state:s}=await row(db,id,actor);
  const m=s.members.find(x=>x.id===actor);
  if(m.status!=='accepted'||!s.tacticalRecords)throw new GrandStoreError('not-found');
+ if(cmd.type==='prepare-structure'){
+  if(s.revision!==expected||!grandCampaignId(cmd.id)||!grandCampaignId(cmd.campaignId))throw new GrandStoreError('stale-revision');
+  const current=await tacticalSnapshot(db,cmd.campaignId,actor);
+  const mappings=structuredClone(cmd.unitMap);
+  // Validate the complete mapping before committing the tactical snapshot.
+  prepareGrandStructuralMapping(s,actor,structuredClone(current),mappings);
+  await applyCampaignCommand(db,{campaignId:current.id,actorId:actor,expectedRevision:current.revision,
+   commandId:'grand_'+cmd.id,command:{type:'grand-structural-preparation',grandId:id,revision:expected,mappings}},
+   draft=>{prepareGrandStructuralMapping(s,actor,draft,mappings);});
+  return grandCampaignView(s,actor);
+ }
+
  const link=cmd.type==='answer'?s.tacticalRecords.links.find(l=>l.id===cmd.linkId):null;
  if(cmd.type==='answer'&&!link)throw new GrandStoreError('not-found');
  const campaignId=cmd.type==='propose'?cmd.campaignId:link?.campaignId;
@@ -413,7 +428,8 @@ export async function settleGrandCampaignTacticalRecord(db,id,actor,expected,lin
    throw new GrandStoreError('stale-revision');
   battles.push({gameId:b.gameId,revision:r.revision});
  }
- const next=settleGrandTacticalLink(s,linkId,c,battles);
+ const settled=settleGrandTacticalLink(s,linkId,c,battles);
+ const next=settled===s?s:captureGrandStructures(settled,linkId,c,hullProfile);
  if(next!==s){
   const stmt=db.prepare("UPDATE grand_campaign_tactical_links SET status='settled',final_revision=?,battles_json=?,expected_grand_revision=? WHERE grand_campaign_id=? AND link_id=? AND status='active'")
    .bind(c.revision,JSON.stringify(battles),expected,id,linkId);

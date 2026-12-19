@@ -219,3 +219,13 @@ destruction. The trusted custody boundary records the tug receipt and
 eligibility decision, preserves the original battle provenance and detaches
 the original crew. Proceeds are externally valued and credited once to the
 recipient. No player endpoint can supply custody decisions or valuations.
+
+### 13J.9 structural provenance
+
+The campaign's portable condition provides hull structure marks at the
+settled tactical revision. Abandoned ships use the outcome's portable
+condition because they may no longer appear in the local unit roster.
+The strategic ledger retains the original marks and records structural
+work against those tracks in primary-first order. A fresh tactical campaign
+can receive a version-bound structural seed. Other condition fields remain
+unchanged. Unrecognised hulls require reviewed legacy evidence.
