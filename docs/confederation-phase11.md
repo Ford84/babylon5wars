@@ -132,3 +132,28 @@ Verification for the designer-decision follow-up: full local `npm test`
 passed 4,035 tests and `npm run build` passed with the existing Vite chunk
 warning. The final focused run passed 39 tests, including two additional
 battle/critical assertions added after the full run began.
+
+### Ionic propulsion and power routing follow-up
+
+For explicitly tagged, source-reviewed fighter Ionic Lascannon, capital-ship
+Ionic Lascannon and Ionic Interceptor standard volleys, the ship-fire replay
+and fighter-to-ship damage paths now pass the weapon's own ionic profile into
+the shared physical damage resolver. It applies the profile's divisor to the
+actual structure boxes marked after armour and protection, with a minimum loss
+of one for positive damage. A damaged warp nacelle is latched offline for the
+battle. The source profile is required so ordinary Ion or EM attacks do not
+inherit Confederation effects. The existing common power checkpoint retains
+losses and the reactor budget reads them on subsequent projections.
+
+This is partial integration. The ionic weapon cards are not enabled, and the
+other effects of these weapons still require implementation. Fighter-origin
+routing has not yet been exercised with a registered Confederation fighter.
+Ionic Rocket Pod, EM Missile, generic system shutdown, repair, charge loss,
+critical modifiers and other special effects remain open. The reviewed source
+also lacks complete hit-location charts for the Phase 10 ship candidates, so
+no actual Confederation hull has been accepted or activated. Synthetic tests
+are not a substitute for source-verified hull acceptance.
+
+Focused local verification passed 44 propulsion, power, damage, guided-fire
+and fighter-ship tests. The central CI planner tests passed 24 tests. Full
+GitHub CI has not been verified for this follow-up.

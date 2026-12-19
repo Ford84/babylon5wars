@@ -1,4 +1,5 @@
 import {primordialPilotProtection} from './shadow-primordial.mjs';
+import {applyIonicPowerAndNacelleHit} from './permanent-power-loss.mjs';
 import {initialAblativeReserves,consumeAblativeReserve,discardAblativeSections} from './ablative-reserves.mjs';
 import {regenerativeConfig,initialRegenerativeShields} from './regenerative-shields.mjs';
 import {initialBattleWarp} from './battle-warp.mjs';
@@ -172,7 +173,7 @@ function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaSt
 }
 export function applyVorchanStandardVolley(args){
  const h=hullProfile(args.state?.libraryId),port=specialistDamagePort(h,{turn:args.turn,attackerId:args.attackerId??args.attacker?.id,incoming:args.incoming,journal:args.diffuserJournal??[]});
- try{const result=applyStandardVolley({...args,specialistPort:port});if(port&&!result.requiresChoice)port.finish(result.state);return result;}catch(error){if(port)return port.pending(error);throw error;}
+ try{const result=applyStandardVolley({...args,specialistPort:port});if(!result.requiresChoice&&args.ionicProfile)result.state=applyIonicPowerAndNacelleHit(result.state,{profile:args.ionicProfile,trace:result.trace,systems:hullSystems(args.state?.libraryId),capacity:shockReactorCapacityForHull(h??hullProfile(LIB.id)),turn:args.turn});if(port&&!result.requiresChoice)port.finish(result.state);return result;}catch(error){if(port)return port.pending(error);throw error;}
 }
 function applyStandardVolley({state,damage,plasma=false,matter=false,plasmaStream=false,incoming,locationRoll,primaryRoll=null,sideChoice=null,systemChoice=null,shieldChoice=null,eligibleSystemIds=null,forcedChart=null,noOverkill=false,armourPaid=[],linkedLocation=null,adaptiveArmour=0,shock=false,attacker=null,target=null,weaponCategory=null,attackerProfile=null,weaponOrigin=null,armourBypass=false,ignorePermanentArmour=false,rakingSubVolley=false,shadowReroll=null,specialistPort=null,turn,attackerId,diffuserJournal}){
  if(!state||!int(damage)||!int(adaptiveArmour)||!['forward','aft','port','starboard'].includes(incoming)||typeof plasma!=='boolean')throw new RangeError('Invalid volley');

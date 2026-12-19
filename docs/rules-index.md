@@ -597,3 +597,16 @@ Reopened the supplied Second Edition Rules Compendium and Kitchen Sink and the S
 - Special First One, energy drain and ramming interactions remain unverified. No Confederation hull is enabled. See `docs/confederation-phase11.md` for remaining work and tests.
 
 - Phase 9 §4, Second Edition Rules Compendium reactor and power rules, and STW v2.5.2 §2.1: printed Extra Power is the tactical surplus. Permanent loss reduces the shared pool cumulatively to zero. The opt-in checkpoint in `shared/permanent-power-loss.mjs` feeds the common power projection; `tests/confederation-power-loss.test.mjs` checks persistence and exhaustion. Source-specific damage event routing remains pending.
+
+### Confederation ionic power and nacelle events
+
+The supplied `Confed Weapon Table.docx`, Ionic Lascannon notes and tables 11
+and 14, and Phase 9 Confederation Rules Compendium §13 specify permanent
+structure power loss. The fighter Lascannon and Ionic Interceptor use actual
+structure damage divided by five, and the capital-ship Lascannon by three,
+rounding down with a minimum of one for positive damage. User clarification
+makes disabled nacelles offline for the battle. The standard-volley integration
+is explicitly selected by a reviewed weapon profile and uses post-protection
+marked boxes. `tests/confederation-power-loss.test.mjs` checks physical hit
+routing, profiles, persistence and ship-fire replay. Rocket and EM missile
+routing and the remaining ionic effects are not completed by this change.
