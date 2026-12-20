@@ -158,7 +158,8 @@ export const CHURIO_BATTLE_DAMAGE = [
   }
 ];
 
-// Churio Battle, last saved snapshot: start of turn 7, power phase.
+// Initially captured from Churio Battle at the start of turn 7, power phase.
+// Refresh with scripts/update-churio-preset.mjs after a finished battle.
 // The game was still active. These are the recorded marks and critical effects,
 // with no repair or unrecorded surrender damage inferred.
 export function churioBattleDamage(slot,hullId){
