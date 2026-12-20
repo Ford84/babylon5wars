@@ -5,6 +5,10 @@ import {DOMAIN_DEPENDENCIES,domainTestPlan,directImportPaths} from '../scripts/c
 import {planPaths} from '../scripts/ci-plan.mjs';
 const files=(...names)=>names.map(n=>'tests/'+n+'.test.mjs').sort();
 const modelRegistrationTests=['model-registry','model-replacement'];
+test('hybrid shield and storm edits select the Constellation battle regression',()=>{
+ for(const path of ['shared/confederation-rules.mjs','shared/burst-beam-resolution.mjs','shared/terrain-hazard-events.mjs'])
+  assert.ok(domainTestPlan([path]).tests.includes('tests/confederation-constellation-battle.test.mjs'),path);
+});
 test('every explicitly mapped dependency names an existing test',()=>{
  for(const domain of DOMAIN_DEPENDENCIES)for(const path of files(...domain.tests))
   assert.ok(existsSync(new URL('../'+path,import.meta.url)),domain.domain+': '+path);

@@ -135,6 +135,45 @@ test('Constellation conventional shields apply coverage, criticals and same-hex 
  }finally{setHullScopeResolver(()=>null);}
 });
 
+test('Constellation hybrid shield avoids automatic Burst Beam targeting and may absorb a storm strike',async()=>{
+ const {replayBurstBeamHit}=await import('../shared/burst-beam-resolution.mjs');
+ const {resolveElectromagneticStorms}=await import('../shared/terrain-hazard-events.mjs');
+ const {VORCHAN_LIBRARY_RECORD}=await import('../shared/vorchan-trial-library.mjs');
+ const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
+ try{
+  const t=projectTrial({libraryId:h.id,condition:newCondition(h.id),advancedSystems:initialiseAdvancedState(h)},1);
+  t.powerAllocation={turn:1,deactivated:[],reactorShutdown:false};
+  const target={id:'target',owner_id:'p2',kind:'ship',q:5,r:5,facing:0,public_state:{libraryId:h.id},private_state:{trial:t}};
+  const source={id:'source',owner_id:'p1',kind:'ship',q:5,r:4,facing:3,public_state:{libraryId:VORCHAN_LIBRARY_RECORD.id}};
+  const attack={id:'burst',breakdown:{shield:{id:'hybrid_0',strength:4}}};
+  const direct=replayBurstBeamHit({source,target,state:t.condition.damage,attack,turn:1});
+  assert.equal(direct.complete,false);assert.equal(direct.pending.kind,'location');
+  const chart=direct.pending.chart,structure=h.hitCharts[chart].find(row=>row[2]===chart+'_structure');
+  assert.ok(structure);
+  const resolved=replayBurstBeamHit({source,target,state:t.condition.damage,attack,turn:1,journal:[{kind:'location',value:structure[0]}]});
+  assert.equal(resolved.complete,true);assert.equal(resolved.result.kind,'permanent-power-loss');
+  assert.equal(resolved.result.systemId,chart+'_structure');
+  const s={turn:1,phase:'power',ships:[target],fighterFlights:[],shuttles:[],journal:[],mapPreset:'standard',scenario:{terrainHazards:[{id:'storm',type:'electromagnetic-storm',hexes:[{q:5,r:5}]}]}};
+  resolveElectromagneticStorms(s,()=>1);
+  assert.ok(s.journal.some(e=>e.type==='terrain_storm_system_attack'&&e.kind==='storm-shield-absorbed'),JSON.stringify(s.journal));
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('ordinary EM shields retain Burst Beam automatic targeting',async()=>{
+ const {replayBurstBeamHit}=await import('../shared/burst-beam-resolution.mjs');
+ const {VORCHAN_LIBRARY_RECORD}=await import('../shared/vorchan-trial-library.mjs');
+ const h=constellationTestHull();h.scs.systems.find(s=>s.id==='hybrid_0').shieldType='electromagnetic';
+ setHullScopeResolver(()=>new Map([[h.id,h]]));
+ try{
+  const trial=projectTrial({libraryId:h.id,condition:newCondition(h.id),advancedSystems:initialiseAdvancedState(h)},1);
+  trial.powerAllocation={turn:1,deactivated:[],reactorShutdown:false};
+  const target={id:'t',owner_id:'p2',kind:'ship',q:5,r:5,facing:0,public_state:{libraryId:h.id},private_state:{trial}};
+  const source={id:'s',owner_id:'p1',kind:'ship',q:5,r:4,facing:3,public_state:{libraryId:VORCHAN_LIBRARY_RECORD.id}};
+  const result=replayBurstBeamHit({source,target,state:trial.condition.damage,attack:{id:'burst',breakdown:{shield:{id:'hybrid_0',strength:4}}},turn:1});
+  assert.equal(result.complete,true);assert.equal(result.result.systemId,'hybrid_0');
+ }finally{setHullScopeResolver(()=>null);}
+});
+
 test('Constellation phaser arms sustained fire with piercing damage',async()=>{
  const {sustainedConfig,initialSustainedState,beginSustainedTurn,endSustainedWithoutShot}=await import('../shared/sustained-fire.mjs');
  const {advancedFireReadiness}=await import('../shared/advanced-fire-resolution.mjs');

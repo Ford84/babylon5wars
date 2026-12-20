@@ -282,3 +282,16 @@ test-only candidate. The upgraded design does not provide combat points or a
 jump delay; these are not inferred. Its 98 reactor output and revised systems
 come from the Confederation design, while the original source supplies the
 reactor and torpedo tracks. This correction does not activate the hull.
+
+### Hybrid shielding and Burst Beam / storm interaction
+
+The Constellation test hull identifies its four hybrid systems explicitly.
+Applying Phase 9 §5's beneficial EM/gravitic properties, the standard Burst
+Beam does not automatically select the hybrid field, following the gravitic
+shield exception in Second Edition Rules Compendium PDF pp. 87–88. A physical
+hit still follows the ordinary component procedure. A hybrid may accept an
+electromagnetic storm strike as an EM shield when eligible. These two choices
+are interpretations of the combined-field rule, not additional shield layers.
+`tests/confederation-constellation-battle.test.mjs` checks both battle paths
+and an ordinary EM shield regression. This does not settle the missing hybrid
+power and arcs, EM missile effects, or full hybrid shield acceptance.

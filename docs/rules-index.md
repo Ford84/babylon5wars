@@ -642,6 +642,14 @@ Generated-torpedo lifecycle uses Confederation Rules Compendium §14. Tests
 `confederation-torpedoes` cover source values, candidate profiles and lifecycle.
 Integrated sustained piercing, ballistics and full hull acceptance remain open.
 
+The test fixture now tags its hybrid emitters explicitly. Under Phase 9 §5
+and the Burst Beam EM/gravitic distinction in the Rules Compendium PDF
+pp. 87–88, a Burst Beam resolves a physical location instead of automatically
+selecting a hybrid shield. As a working interpretation of the beneficial
+combined properties, an eligible hybrid can absorb an electromagnetic storm
+strike using the ordinary EM shield option. The test-only hull exercises
+both interactions; shield power, arcs, and EM missile effects remain open.
+
 The provisional Constellation chart preserves original d20 intervals and
 maps the new equipment into defender-selected categories. Primary 9 is shared
 between the original tractor and added jump engine. Projector facing, hybrid
