@@ -3,7 +3,7 @@ import scs from "./narn-dsharda-v1-2e-rp2-scs.mjs";
 export default {
  "schemaVersion": 2,
  "id": "narn-dsharda-v1-2e-rp2",
- "name": "D'Sharda Freighter",
+ "name": "D'Sharda Freighter (2216)",
  "faction": "Narn Regime",
  "class": "light_combat",
  "dataRevision": 1,
