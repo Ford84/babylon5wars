@@ -1,0 +1,30 @@
+{
+  "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
+  "sourceReview": "Source PDF page 1 font resource inventory: City-Medium and BadlocICG and OmniBlack Type 1 plus Arial TrueType, all reported unembedded. Source text and original glyph origins were compared with the editable source; City, Badloc ICG and Omni Black use bundled matching CSS families. Arial text is provisionally rendered as City in accordance with src/scs-font-substitutions.mjs; source Arial differs from the selected substitute and its per-role appearance requires manual review. Static fallback is generated with scripts/import-scs.py outline_positioned_text using the actual bundled City, Badloc ICG and Omni Black TrueType faces at recorded glyph origins. Browser font loading, actual viewer, overlay visuals, and user acceptance remain pending; do not treat this draft as a completed visual review.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body text, diagrams, source Arial display substitution",
+      "samples": [
+        "HIT LOCATIONS",
+        "MANEUVERING"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "sheet title and name/counter fields",
+      "samples": [
+        "Narn D'Sharda Stock Freighters (4)",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "weapon mount numbers",
+      "samples": [
+        "1",
+        "2"
+      ]
+    }
+  ]
+}
