@@ -22,7 +22,7 @@ import {hasBackupCommand,commandEffects,applyCommandCritical} from './command-sy
 import {hasIndependentBays,hangarBayStates} from './hangar-bays.mjs';
 import {officerRoster} from './officer-rules.mjs';
 import {havocEffects,satelliteOffline} from './marine-mission-effects.mjs';
-import {crewFor} from './crew-rules.mjs';
+import {crewFor,crewQuality,crewJumpDelay} from './crew-rules.mjs';
 import {enhancementCriticalModifier,criticalBonusBreakdown} from './ship-enhancement-rules.mjs';
 import {arrayBarrelCritical,loseArrayBarrel} from './independent-guns.mjs';
 import {rollDie} from './dice.mjs';
@@ -104,10 +104,17 @@ export function effectiveCondition(trial,turn){
 // The existing movement reducer consumes this projection, never editable fields.
 export function projectTrial(trial,turn){
  const n=reconcileBattleWarpDamage(structuredClone(trial),turn),h=hullProfile(n.libraryId);
+ const resetTurn=n.condition.damage.ionicJumpResetTurn;
+ if(Number.isSafeInteger(resetTurn)&&resetTurn<=turn&&resetTurn!==(n.ionicJumpResetAppliedTurn??0)&&Number.isSafeInteger(h?.jumpDelay)&&h.jumpDelay>0){
+  n.jump??={readyTurn:1};
+  n.jump.readyTurn=Math.max(n.jump.readyTurn??1,resetTurn+crewJumpDelay(h.jumpDelay,crewQuality(h)));
+  delete n.jump.extraRechargePoints;delete n.jump.extraRechargeTurn;
+  n.ionicJumpResetAppliedTurn=resetTurn;
+ }
  for(const [id,hit] of Object.entries(n.condition.damage.ionicShutdown??{})){
-  if(hit.turn!==turn||n.ionicChargeReset?.[id]===turn)continue;
-  for(const gun of Object.values(n.weaponReadiness?.[id]??{})){gun.lastActivatedTurn=turn+1;gun.lastFiredTurn=turn;}
-  n.ionicChargeReset??={};n.ionicChargeReset[id]=turn;
+  if(hit.turn>turn||n.ionicChargeReset?.[id]===hit.turn)continue;
+  for(const gun of Object.values(n.weaponReadiness?.[id]??{})){gun.lastActivatedTurn=hit.turn+1;gun.lastFiredTurn=hit.turn;}
+  n.ionicChargeReset??={};n.ionicChargeReset[id]=hit.turn;
  }
  if(impulseEmergency(h,n))n.condition.effects.impulseEmergency=true;
  if(h?.shadowEquipment){

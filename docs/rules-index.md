@@ -616,8 +616,15 @@ and the supplied weapon table. It records a power-icon system as offline,
 keeps its printed power unavailable, resets weapon charge, and applies +5 or
 +6 to same-turn non-powered-system criticals. Self-repair restoring all boxes
 is treated as completing repair of the ionic shutdown. The permanent nacelle
-disable follows the designer's separate clarification. General damage control,
-jump reset and source-specific rocket and EM missile routes remain open.
+disable follows the designer's separate clarification. A physically damaging
+Lascannon or interceptor hit on a jump engine resets its normal, crew-adjusted
+recharge from the hit turn; it cannot shorten a longer existing delay. This
+interprets the weapon table's jump-timer reset as applying when the jump drive
+itself is hit. Projection consumes the checkpoint once; an unknown jump delay
+remains unknown. A forced ionic shutdown also blocks jump availability.
+`tests/confederation-power-loss.test.mjs` covers the damage, projection and
+availability paths. General damage control and source-specific rocket and EM
+missile routes remain open.
 
 For a tagged Ionic Rocket Pod volley, a positive non-primary structure hit
 loses two power, while a primary structure hit loses three. If one volley

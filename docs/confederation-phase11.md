@@ -295,3 +295,14 @@ are interpretations of the combined-field rule, not additional shield layers.
 `tests/confederation-constellation-battle.test.mjs` checks both battle paths
 and an ordinary EM shield regression. This does not settle the missing hybrid
 power and arcs, EM missile effects, or full hybrid shield acceptance.
+
+### Ionic jump-engine follow-up
+
+For a source-tagged Lascannon or interceptor, a damaging hit to a jump engine
+records a recharge reset. Projection applies the ordinary crew-adjusted jump
+delay from the hit turn once, without shortening a longer existing delay.
+An ionically shut-down jump engine is unavailable to jump commands. This
+interprets the supplied weapon table's timer reset as applying to a hit on the
+drive. Unknown jump delays remain unknown. General damage control, EM missile
+and ionic rocket battle routing, and other special effects remain open; this
+does not complete stage 1 or enable a hull.

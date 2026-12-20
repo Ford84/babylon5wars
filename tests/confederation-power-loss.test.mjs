@@ -91,6 +91,9 @@ test('ionic system shutdown reaches power projection and survives into later tur
  assert.equal(trial.weaponReadiness[system.id][1].lastActivatedTurn,2);
  assert.equal(trial.weaponReadiness[system.id][1].lastFiredTurn,1);
  assert.equal(effectiveCondition(trial,3).burstPower.forced.includes(system.id),true);
+ const delayed=projectTrial(initial,3);
+ assert.equal(delayed.weaponReadiness[system.id][1].lastFiredTurn,1);
+ assert.equal(delayed.ionicChargeReset[system.id],1);
 });
 
 test('ionic critical bonuses stack only on non-powered systems during the hit turn',async()=>{
@@ -123,4 +126,27 @@ test('EM missile structure loss uses a checked d10 and causes no physical damage
  assert.equal(trial.condition.damage.permanentPowerLoss,undefined);
  for(const roll of [0,11])assert.throws(()=>applyEmMissileStructureLoss(trial,{systemId:'forward_structure',hull,roll,capacity}),RangeError);
  assert.throws(()=>applyEmMissileStructureLoss(trial,{systemId:'reactor',hull,roll:1,capacity}),RangeError);
+});
+
+test('ionic hits reset jump recharge once and make a shut-down jump engine unavailable',async()=>{
+ const {applyVorchanStandardVolley}=await import('../shared/vorchan-damage.mjs');
+ const {projectTrial}=await import('../shared/ship-condition.mjs');
+ const {jumpAvailability}=await import('../shared/jump-operations.mjs');
+ const {crewQuality,crewJumpDelay}=await import('../shared/crew-rules.mjs');
+ const hull=hullProfile(base.id),engine=hull.scs.systems.find(s=>s.kind==='jump-engine');
+ const trial={libraryId:base.id,condition:newCondition(base.id),jump:{readyTurn:1,extraRechargePoints:2,extraRechargeTurn:1}};
+ const result=applyVorchanStandardVolley({state:trial.condition.damage,damage:engine.armour+1,incoming:'aft',locationRoll:1,turn:2,ionicProfile:'capital-ionic-lascannon',linkedLocation:{section:'aft',token:engine.id,systemId:engine.id}});
+ trial.condition.damage=result.state;
+ const projected=projectTrial(trial,2),expected=2+crewJumpDelay(hull.jumpDelay,crewQuality(hull));
+ assert.equal(projected.jump.readyTurn,expected);
+ assert.equal(projected.jump.extraRechargePoints,undefined);
+ const availability=jumpAvailability({turn:expected,jumpPoints:[]},{id:'target',private_state:{trial:projected}});
+ assert.ok(availability.reasons.includes('Jump Engine Unpowered'));
+ const replay=projectTrial(projected,expected);
+ assert.equal(replay.jump.readyTurn,expected);
+ assert.equal(trial.jump.readyTurn,1);
+ const longer=structuredClone(trial);longer.jump.readyTurn=expected+10;
+ assert.equal(projectTrial(longer,2).jump.readyTurn,expected+10);
+ const ordinary=applyVorchanStandardVolley({state:newCondition(base.id).damage,damage:engine.armour+1,incoming:'aft',locationRoll:1,turn:2,linkedLocation:{section:'aft',token:engine.id,systemId:engine.id}});
+ assert.equal(ordinary.state.ionicJumpResetTurn,undefined);
 });

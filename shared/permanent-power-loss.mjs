@@ -42,6 +42,9 @@ export function applyIonicPowerAndNacelleHit(state,{profile,trace,systems,capaci
  for(const entry of trace){
   const system=byId.get(entry.systemId),id=entry.systemId;
   if(!entry.marked||system.kind==='structure')continue;
+  // The ionic card resets a jump drive's recharge when that drive is hit.
+  // Projection applies the event to the ship-level jump state exactly once.
+  if(system.kind==='jump-engine')next.ionicJumpResetTurn=turn;
   if(system.kind==='warp-engine'&&next.warpDrive?.engines?.[id])next.warpDrive=disableWarpEngine(next.warpDrive,{id,turn});
   if(Object.hasOwn(systemPower,id)){
    const power=systemPower[id];

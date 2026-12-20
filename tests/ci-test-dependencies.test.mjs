@@ -119,7 +119,7 @@ test('Mass Driver conversion and strategic campaign modules select their dedicat
 // Stage 8: require the actual jump rules and integration tests while retaining
 // the established specialist dependencies and central tactical browser route.
 test('jump placement, forced transit and reinforcements select their integrated regressions',()=>{
- for(const [path,names] of [['shared/jump-operations.mjs',['jump-power','jump-closure','jump-direction','jump-reinforcements','vorchan-operations','forced-jump-entry']],['shared/forced-jump-entry.mjs',['forced-jump-entry','gravity-net-phase','terrain-hazards','hyperspace-rapids-battle','hyperspace-whirlpool-battle']],['shared/jump-reinforcements.mjs',['jump-reinforcements','vortex-scatter','automated-api','dimensional-battle-controller']]]){
+ for(const [path,names] of [['shared/jump-operations.mjs',['confederation-power-loss','jump-power','jump-closure','jump-direction','jump-reinforcements','vorchan-operations','forced-jump-entry']],['shared/forced-jump-entry.mjs',['forced-jump-entry','gravity-net-phase','terrain-hazards','hyperspace-rapids-battle','hyperspace-whirlpool-battle']],['shared/jump-reinforcements.mjs',['jump-reinforcements','vortex-scatter','automated-api','dimensional-battle-controller']]]){
   const actual=domainTestPlan([path]).tests;for(const name of files(...names))assert.ok(actual.includes(name),path+' must select '+name);
  }
  assert.ok(planPaths(['scripts/jump-point-browser.mjs']).groups.includes('tactical'));
