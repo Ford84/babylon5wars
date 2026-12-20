@@ -1,3 +1,4 @@
+import {applyGrandCampaignService} from '../worker/grand-campaign-persistence.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -151,6 +152,9 @@ const operationDefinition={
  assets:[{unitId:'strategic-0',shipClass:'cruiser',structuralBlocks:5,constructionTurns:5,
   evidenceRef:'condition-review',assetRef:'original',primaryIntact:true,reactorIntact:true,floatingDerelict:true,variants:[{targetRef:'variant',relationshipRef:'variant-review'}]}]
 };
+const certifyService=(db,revision,reviewId)=>applyGrandCampaignService(db,'grand',revision,{
+ id:'cert-'+reviewId,reviewId,authorityRef:'service-authority',conditionRef:'condition-certified',eligibilityRef:'eligibility-certified',catalogueRef:'catalogue-certified'
+});
 test('operational scheduler purchases stock and completes structural work at a strategic boundary',async()=>{
  const db=await setup();
  try{
@@ -171,8 +175,12 @@ test('operational scheduler purchases stock and completes structural work at a s
   const v=await loadGrandCampaign(db,'grand','owner'),other=await loadGrandCampaign(db,'grand','player');
   assert.equal(v.operations.points,0);
   assert.equal(v.operations.jobs[0].status,'completed');
-  assert.equal(v.tactical.units[0].status,'available');
+  assert.equal(v.tactical.units[0].status,'unavailable');
+  assert.equal(v.service.reviews[0].status,'pending');
   assert.deepEqual(other.operations.jobs,[]);
+  assert.deepEqual(other.service.reviews,[]);
+  await certifyService(db,14,'service_job_repair');
+  assert.equal((await loadGrandCampaign(db,'grand','owner')).tactical.units[0].status,'available');
  }finally{db.close();}
 });
 test('recovered asset remains unavailable until restoration and cannot be disposed twice',async()=>{
@@ -197,6 +205,8 @@ test('recovered asset remains unavailable until restoration and cannot be dispos
   await applyGrandCampaignOperation(db,'grand',16,{type:'start',id:'restore-start',jobId:'restore-job',
    kind:'restoration',caseId:'rest',authorityRef:'order',facilityId:'yard'});
   await advanceGrandCampaignTurn(db,'grand',17,2);
+  assert.equal((await loadGrandCampaign(db,'grand','owner')).tactical.units[0].status,'unavailable');
+  await certifyService(db,18,'service_job_restore-job');
   assert.equal((await loadGrandCampaign(db,'grand','owner')).tactical.units[0].status,'available');
  }finally{db.close();}
 });
@@ -221,6 +231,9 @@ test('variant work uses reviewed relationships and rounds half construction time
   assert.equal(v.operations.jobs[0].status,'completed');
   assert.equal(v.lifecycle.jobs[0].dueTurn,3);
   assert.equal(v.tactical.units[0].assetRef,'variant');
+  assert.equal(v.tactical.units[0].status,'unavailable');
+  await certifyService(db,15,'service_job_convert');
+  assert.equal((await loadGrandCampaign(db,'grand','player')).tactical.units[0].status,'available');
  }finally{db.close();}
 });
 test('changed battle evidence prevents automatic completion without partial writes',async()=>{
@@ -313,6 +326,8 @@ test('foreign retention transfers strategic custody without transferring the ori
   await applyGrandCampaignOperation(db,'grand',15,{type:'start',id:'restore-start',jobId:'restore',
    kind:'restoration',caseId:'rest',authorityRef:'order',facilityId:'beta-yard'});
   await advanceGrandCampaignTurn(db,'grand',16,1);
+  assert.equal((await loadGrandCampaign(db,'grand','player')).tactical.units.find(u=>u.id==='strategic-0').status,'unavailable');
+  await certifyService(db,17,'service_job_restore');
   assert.equal((await loadGrandCampaign(db,'grand','player')).tactical.units.find(u=>u.id==='strategic-0').status,'available');
  }finally{db.close();}
 });
@@ -368,15 +383,16 @@ test('tactical structural evidence survives restoration and is prepared for the 
   await applyGrandCampaignOperation(db,'grand',12,{type:'start',id:'start',jobId:'rest-job',
    kind:'restoration',caseId:'rest',authorityRef:'order',facilityId:'yard'});
   await advanceGrandCampaignTurn(db,'grand',13,1);
+  await certifyService(db,14,'service_job_rest-job');
   s=snapshot();
   assert.equal(s.structures.records[0].tracks.reduce((n,t)=>n+t.marked,0),0);
   assert.equal(s.structures.records[0].original.reduce((n,t)=>n+t.marked,0),5);
-  await submitGrandTacticalRecordCommand(db,'grand','owner',14,
+  await submitGrandTacticalRecordCommand(db,'grand','owner',15,
    {id:'prepare-again',type:'prepare-structure',campaignId:'next',unitMap:mapping});
   prepared=JSON.parse(db.sql.prepare('SELECT state_json FROM tactical_campaigns WHERE id=?').get('next').state_json);
   assert.equal(prepared.units[0].condition.condition.damage.tracks.primary_structure.marked,0);
   assert.equal(prepared.units[0].condition.condition.otherState,'preserve');
-  await submitGrandTacticalRecordCommand(db,'grand','owner',14,
+  await submitGrandTacticalRecordCommand(db,'grand','owner',15,
    {id:'proposal-next',type:'propose',campaignId:'next',systemId:'west',unitMap:mapping});
  }finally{db.close();}
 });
@@ -395,4 +411,77 @@ test('fresh tactical hull seed applies only verified structural marks',()=>{
  assert.equal(ship.private_state.trial.condition.damage.tracks.primary_structure.marked,3);
  assert.equal(ship.private_state.trial.condition.unrelated,'preserve');
  assert.throws(()=>applyCampaignStructuralSeed({...u,dataRevision:99},ship,hull));
+});
+
+test('service certification rejects incomplete evidence, stale sources and reused decisions',async()=>{
+ const db=await setup();
+ try{
+  await applyGrandCampaignOperation(db,'grand',8,{type:'initialise',definition:operationDefinition});
+  await reviewGrandCampaignRestorationRecord(db,'grand',9,{...base,id:'ro',type:'open',caseId:'rest'});
+  await reviewGrandCampaignRestorationRecord(db,'grand',10,{...decide,id:'rd',caseId:'rest'});
+  await applyGrandCampaignOperation(db,'grand',11,{type:'buy-points',id:'buy',authorityRef:'factory',
+   empireId:'alpha',facilityId:'factory',points:5});
+  await applyGrandCampaignOperation(db,'grand',12,{type:'start',id:'start',jobId:'repair',
+   kind:'restoration',caseId:'rest',authorityRef:'order',facilityId:'yard'});
+  await advanceGrandCampaignTurn(db,'grand',13,1);
+  const command={id:'cert',reviewId:'service_job_repair',authorityRef:'authority',
+   conditionRef:'condition',eligibilityRef:'eligibility',catalogueRef:'catalogue'};
+  await assert.rejects(applyGrandCampaignService(db,'grand',14,{...command,conditionRef:null}));
+  db.sql.exec("UPDATE battle_states SET revision=3 WHERE game_id='game'");
+  await assert.rejects(applyGrandCampaignService(db,'grand',14,command));
+  assert.equal((await loadGrandCampaign(db,'grand','owner')).tactical.units[0].status,'unavailable');
+  db.sql.exec("UPDATE battle_states SET revision=4 WHERE game_id='game'");
+  assert.equal(await applyGrandCampaignService(db,'grand',14,command),15);
+  assert.equal(await applyGrandCampaignService(db,'grand',0,command),15);
+  await assert.rejects(applyGrandCampaignService(db,'grand',15,{...command,conditionRef:'changed'}));
+ }finally{db.close();}
+});
+test('retained derelict cannot be certified while structural work remains',async()=>{
+ const db=await setup();
+ try{
+  await reviewedForeignWreck(db);
+  await applyGrandCampaignCustody(db,'grand',11,custodyOrder);
+  await assert.rejects(certifyService(db,12,'service_custody_transfer'));
+  assert.equal((await loadGrandCampaign(db,'grand','player')).service.reviews[0].status,'pending');
+ }finally{db.close();}
+});
+
+import {grandVariantEligibility} from '../shared/grand-campaign-service.mjs';
+test('variant relationships are directional and bound to the reviewed source',async()=>{
+ const db=await setup();
+ try{
+  await applyGrandCampaignOperation(db,'grand',8,{type:'initialise',definition:operationDefinition});
+  const snapshot=()=>JSON.parse(db.sql.prepare('SELECT state_json FROM grand_campaigns WHERE id=?').get('grand').state_json);
+  const s=snapshot();
+  assert.equal(grandVariantEligibility(s,'strategic-0','original','variant','variant-review'),true);
+  assert.equal(grandVariantEligibility(s,'strategic-0','variant','original','variant-review'),false);
+  assert.equal(grandVariantEligibility(s,'strategic-0','original','original','variant-review'),false);
+  s.operations.assets[0].assetRef='variant';
+  assert.equal(grandVariantEligibility(s,'strategic-0','variant','variant','variant-review'),false);
+  assert.equal(grandVariantEligibility(s,'strategic-0','variant','original','variant-review'),false);
+ }finally{db.close();}
+});
+test('legacy conversion pauses until its relationship is reviewed',async()=>{
+ const db=await setup();
+ try{
+  const def=structuredClone(operationDefinition);
+  def.facilities.push({id:'beta-dock',empireId:'beta',systemId:'east',kind:'drydock',classes:['cruiser']});
+  def.assets.push({...structuredClone(def.assets[0]),unitId:'strategic-1',floatingDerelict:false});
+  await applyGrandCampaignOperation(db,'grand',8,{type:'initialise',definition:def});
+  await reviewGrandCampaignConversionRecord(db,'grand',9,{...base,unitId:'strategic-1',empireId:'beta',
+   sourceAssetRef:'original',targetAssetRef:'variant',id:'co',type:'open',caseId:'conv'});
+  await reviewGrandCampaignConversionRecord(db,'grand',10,{...decide,id:'cd',caseId:'conv'});
+  await applyGrandCampaignOperation(db,'grand',11,{type:'start',id:'start',jobId:'convert',kind:'conversion',
+   caseId:'conv',authorityRef:'order',facilityId:'beta-dock',targetRef:'variant',relationshipRef:'variant-review'});
+  const row=db.sql.prepare('SELECT state_json FROM grand_campaigns WHERE id=?').get('grand');
+  const state=JSON.parse(row.state_json);delete state.operations.jobs[0].variant;
+  db.sql.prepare('UPDATE grand_campaigns SET state_json=? WHERE id=?').run(JSON.stringify(state),'grand');
+  await advanceGrandCampaignTurn(db,'grand',12,1);
+  await assert.rejects(applyGrandCampaignOperation(db,'grand',13,{type:'review-variant',id:'bad',
+   jobId:'convert',authorityRef:'review',relationshipRef:'unknown'}));
+  await applyGrandCampaignOperation(db,'grand',13,{type:'review-variant',id:'review',
+   jobId:'convert',authorityRef:'review',relationshipRef:'variant-review'});
+  for(let turn=2;turn<=4;turn++)await advanceGrandCampaignTurn(db,'grand',12+turn,turn);
+  assert.equal((await loadGrandCampaign(db,'grand','player')).operations.jobs[0].status,'completed');
+ }finally{db.close();}
 });

@@ -1,3 +1,4 @@
+import {openGrandServiceHold} from './grand-campaign-service.mjs';
 // Trusted strategic custody decisions for reviewed foreign derelicts.
 import {creditGrandDisposal} from './grand-campaign-economy.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
@@ -81,6 +82,8 @@ export function adjudicateGrandCustody(s,c){
  n.custody.transfers.push({id:c.transferId,caseId:r.id,unitId:u.id,linkId:l.id,
   sourceRevision:l.finalRevision,original,recipient:c.recipient,authorityRef:c.authorityRef,
   tugReceipt:c.tugReceipt,disposition:c.disposition,proceeds100:c.proceeds100,retentionRef:c.retentionRef??null});
+ if(c.disposition==='retain')openGrandServiceHold(n,{sourceKind:'custody',sourceId:c.transferId,
+  unitId:u.id,empireId:c.recipient,linkId:l.id});
  n.custody.receipts.push({id:c.id,fingerprint:fp});n.revision=s.revision+1;
  validateGrandCustody(n);return n;
 }

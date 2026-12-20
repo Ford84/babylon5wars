@@ -1,3 +1,4 @@
+import {grandVariantEligibility,openGrandServiceHold} from './grand-campaign-service.mjs';
 import {grandStructuralBlocks,applyGrandStructuralWork} from './grand-campaign-structures.mjs';
 // Strategic facility scheduling. Tactical condition and catalogue changes remain
 // the responsibility of their authoritative adapters.
@@ -18,6 +19,7 @@ export function initialiseGrandOperations(s,definition){
  n.assetLifecycle??={version:1,jobs:[],receipts:[]};
  n.operations={version:1,turn:s.economy.turn,facilities:structuredClone(definition.facilities),
   assets:structuredClone(definition.assets),points:Object.fromEntries(s.empires.map(e=>[e.id,0])),jobs:[],receipts:[]};
+ for(const a of n.operations.assets)a.variantSourceRef??=a.assetRef;
  n.revision++;validateGrandOperations(n);return n;
 }
 export function validateGrandOperations(s){
@@ -35,6 +37,7 @@ export function validateGrandOperations(s){
   check(key(a.unitId)&&!as.has(a.unitId)&&unit(s,a.unitId)&&key(a.shipClass)&&nat(a.structuralBlocks)&&
    nat(a.constructionTurns)&&a.constructionTurns>0&&key(a.evidenceRef)&&Array.isArray(a.variants)&&
    a.variants.every(v=>key(v.targetRef)&&key(v.relationshipRef))&&key(a.assetRef)&&
+   (a.variantSourceRef===undefined||key(a.variantSourceRef))&&
    typeof a.primaryIntact==='boolean'&&typeof a.reactorIntact==='boolean'&&typeof a.floatingDerelict==='boolean','Invalid strategic asset profile');as.add(a.unitId);
   const blocks=grandStructuralBlocks(s,a.unitId);
   check(blocks===undefined||blocks===a.structuralBlocks,'Structural stock differs from tactical evidence');
@@ -45,7 +48,10 @@ export function validateGrandOperations(s){
    nat(j.total)&&j.total>0&&nat(j.remaining)&&j.remaining<=j.total&&nat(j.rate)&&j.rate>0&&
    ['working','completed','cancelled'].includes(j.status)&&
    (j.status==='working'?life.status==='active':life.status===j.status)&&
-   (life.kind==='salvage'?j.facilityId===null:fs.has(j.facilityId)),'Invalid operational job');
+   (life.kind==='salvage'?j.facilityId===null:fs.has(j.facilityId))&&
+   (life.kind!=='conversion'||j.variant===undefined||j.variant&&j.variant.sourceRef===s.conversionRecords.cases.find(c=>c.id===life.caseId)?.sourceAssetRef&&
+    j.variant.targetRef===s.conversionRecords.cases.find(c=>c.id===life.caseId)?.targetAssetRef&&key(j.variant.relationshipRef)),
+   'Invalid operational job');
   js.add(j.id);
  }
  for(const r of o.receipts){check(key(r.id)&&!rs.has(r.id)&&typeof r.fingerprint==='string','Invalid operation receipt');rs.add(r.id);}
@@ -91,7 +97,7 @@ export function startGrandOperation(s,c){
   facilityId=f.id;total=a.structuralBlocks;rate=f.kind==='shipyard'?50:20;
  }else if(c.kind==='conversion'){
   const f=owned(s,c.facilityId,r.empireId,['shipyard','drydock'],a.shipClass);
-  check(a.assetRef===r.sourceAssetRef&&c.targetRef===r.targetAssetRef&&a.variants.some(v=>v.targetRef===c.targetRef&&v.relationshipRef===c.relationshipRef),'Verified variant relationship required');
+  check(c.targetRef===r.targetAssetRef&&grandVariantEligibility(s,r.unitId,r.sourceAssetRef,c.targetRef,c.relationshipRef),'Verified variant relationship required');
   facilityId=f.id;total=Math.max(1,Math.ceil(a.constructionTurns/2))*4;rate=1;
  }else{
   check(a.floatingDerelict&&a.primaryIntact&&a.reactorIntact&&['recover','sell','discard'].includes(c.disposition)&&
@@ -108,7 +114,8 @@ export function startGrandOperation(s,c){
  n=structuredClone(n);
  if(c.kind==='restoration')n.operations.points[r.empireId]-=total;
  n.operations.jobs.push({id:c.jobId,facilityId,total,remaining:total,rate,status:'working',
-  ...(c.kind==='salvage'?{tugReceipt:c.tugReceipt}:{})});
+  ...(c.kind==='salvage'?{tugReceipt:c.tugReceipt}:{}),
+  ...(c.kind==='conversion'?{variant:{sourceRef:r.sourceAssetRef,targetRef:r.targetAssetRef,relationshipRef:c.relationshipRef}}:{})});
  n.operations.receipts.push({id:c.id,fingerprint:fp});n.revision=s.revision+1;
  validateGrandOperations(n);return n;
 }
@@ -137,6 +144,7 @@ export function advanceGrandOperations(s,turn){
   for(const j of n.operations.jobs.filter(active)){
    if(finished.has(j.id))continue;
    const life=n.assetLifecycle.jobs.find(x=>x.id===j.id);
+   if(life.kind==='conversion'&&(!j.variant||!grandVariantEligibility(n,life.unitId,j.variant.sourceRef,j.variant.targetRef,j.variant.relationshipRef)))continue;
    if(j.facilityId){
     const f=facility(n,j.facilityId);
     if(occupied.has(f.id)||!n.systems.some(x=>x.id===f.systemId&&x.ownerEmpireId===f.empireId))continue;
@@ -157,6 +165,10 @@ export function advanceGrandOperations(s,turn){
   n=recordGrandLifecycle(n,{id:'opdone_'+id,type:'complete',jobId:id,authorityRef:'scheduler'});
   n.operations.jobs.find(x=>x.id===id).status='completed';
   if(life.kind==='conversion')asset(n,life.unitId).assetRef=unit(n,life.unitId).assetRef;
+  if(life.kind!=='salvage'||life.terms.disposition==='recover'){
+   const review=n[life.kind+'Records'].cases.find(c=>c.id===life.caseId);
+   openGrandServiceHold(n,{sourceKind:'job',sourceId:id,unitId:life.unitId,empireId:life.empireId,linkId:review.linkId});
+  }
  }
  n.operations.turn=turn;validateGrandOperations(n);return n;
 }
@@ -165,4 +177,20 @@ export function grandOperationsView(s,empireId){
  const o=validateGrandOperations(s),jobs=o.jobs.filter(j=>s.assetLifecycle.jobs.find(x=>x.id===j.id)?.empireId===empireId);
  return structuredClone({turn:o.turn,points:o.points[empireId],assets:o.assets.filter(a=>unit(s,a.unitId)?.empireId===empireId)
   .map(({unitId,shipClass,structuralBlocks,assetRef})=>({unitId,shipClass,structuralBlocks,assetRef})),facilities:o.facilities.filter(f=>f.empireId===empireId),jobs});
+}
+
+// Trusted backfill for an in-progress conversion created before variant
+// provenance was recorded. Work stays paused until the relationship is reviewed.
+export function reconcileGrandVariantJob(s,c){
+ const fp=begin(s,c);if(fp===false)return s;
+ const j=s.operations.jobs.find(x=>x.id===c.jobId),life=s.assetLifecycle.jobs.find(x=>x.id===c.jobId);
+ const r=life&&review(s,'conversion',life.caseId);
+ check(j&&active(j)&&j.variant===undefined&&life?.kind==='conversion'&&r&&
+  grandVariantEligibility(s,life.unitId,r.sourceAssetRef,r.targetAssetRef,c.relationshipRef),
+  'Reviewed variant backfill required');
+ const n=structuredClone(s);
+ n.operations.jobs.find(x=>x.id===j.id).variant={sourceRef:r.sourceAssetRef,targetRef:r.targetAssetRef,
+  relationshipRef:c.relationshipRef};
+ n.operations.receipts.push({id:c.id,fingerprint:fp});n.revision=s.revision+1;
+ validateGrandOperations(n);return n;
 }

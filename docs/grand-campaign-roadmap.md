@@ -241,7 +241,7 @@ incomplete. No merge or deployment occurred.
 | 13J.7 | Single-battle battlefield cleanup scheduling and evidence | Complete |
 | 13J.8 | Cross-empire strategic custody and salvage disposition | Pending |
 | 13J.9 | Tactical condition provenance and structural restoration integration | Pending |
-| 13J.10 | Strategic variant eligibility and return-to-service validation | Pending |
+| 13J.10 | Strategic variant eligibility and return-to-service validation | Complete |
 | 13J.11 | Integrated lifecycle, persistence, privacy and release acceptance | Pending |
 
 13J.7 schedules cleanup for a settled local campaign containing exactly one
@@ -282,5 +282,26 @@ rejects mismatched condition or catalogue revisions.
 
 Legacy or unrecognised hulls without structural evidence retain their
 existing reviewed-profile path. Structural preparation never changes other
-condition fields. Whole-location armour replacement and return-to-service
-decisions remain for 13J.10. The campaign suite passed 103/103 locally.
+condition fields. Whole-location armour replacement remains outside the
+structural adapter. Return-to-service decisions are covered in 13J.10. The campaign suite passed 103/103 locally.
+
+### 13J.10 strategic eligibility and service certification
+
+Directional variant relationships are checked against the asset's reviewed
+source classification at start and during scheduling. Legacy in-progress
+conversions without relationship evidence pause until a trusted backfill.
+Completion of restoration, conversion or retained salvage creates a service
+hold. A separate trusted certificate must identify condition, eligibility and
+catalogue evidence before the asset becomes available. Structural work must
+be complete and no tactical link or work may remain active. Later work
+supersedes the earlier hold.
+
+Service certification rechecks the settled source revisions atomically.
+Participants see only their own review records. No player route accepts
+certificates. This is strategic certification of externally reviewed condition
+and catalogue evidence; it does not change tactical equipment or implement
+whole-location armour replacement. Those limits require separate integration
+before claiming complete tactical conversion or armour support.
+
+The campaign suite passed 107/107 locally. 13J.11 integrated acceptance remains
+pending. No merge or deployment occurred.

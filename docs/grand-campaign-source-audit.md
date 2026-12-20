@@ -229,3 +229,17 @@ The strategic ledger retains the original marks and records structural
 work against those tracks in primary-first order. A fresh tactical campaign
 can receive a version-bound structural seed. Other condition fields remain
 unchanged. Unrecognised hulls require reviewed legacy evidence.
+
+### 13J.10 strategic variant and service decisions
+
+Kitchen Sink pp. 280–281 §§14.11–14.13 distinguish restoration, compatible
+shipyard or dry-dock refits, and salvage. The strategic adapter requires a
+reviewed directional source-to-target relationship and rechecks it during
+work. Completion creates a hold until an authorised condition, eligibility
+and catalogue certificate is recorded. Zero structural marks alone do not
+establish return-to-service readiness. Legacy work without relationship
+evidence pauses for review.
+
+The certificate records external verification. This stage does not execute
+tactical equipment changes or whole-location armour replacement. A tactical
+target catalogue binding still needs integrated acceptance.

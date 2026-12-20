@@ -1,9 +1,10 @@
+import {approveGrandService} from '../shared/grand-campaign-service.mjs';
 import {captureGrandStructures,prepareGrandStructuralMapping} from '../shared/grand-campaign-structures.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {applyCampaignCommand} from './campaign-persistence.mjs';
 import {adjudicateGrandCustody} from '../shared/grand-campaign-custody.mjs';
 import {scheduleGrandBattlefieldCleanup,advanceGrandBattlefieldCleanup} from '../shared/grand-campaign-battlefield-cleanup.mjs';
-import {initialiseGrandOperations,validateGrandOperations,buyGrandRepairPoints,startGrandOperation,cancelGrandOperation,advanceGrandOperations} from '../shared/grand-campaign-operations.mjs';
+import {initialiseGrandOperations,validateGrandOperations,reconcileGrandVariantJob,buyGrandRepairPoints,startGrandOperation,cancelGrandOperation,advanceGrandOperations} from '../shared/grand-campaign-operations.mjs';
 import {validateGrandCampaign,grandCampaignView,grandCampaignId,acceptGrandInvitation,applyTerritoryDecision} from '../shared/grand-campaign-state.mjs';
 
 export class GrandStoreError extends Error {}
@@ -178,11 +179,29 @@ function grandCustodyGuards(id,before,after){
  }
  return {sql,args};
 }
+function grandServiceGuards(id,before,after){
+ const changed=(after.serviceRecords?.reviews??[]).filter(r=>r.status==='approved'&&
+  before.serviceRecords?.reviews.find(x=>x.id===r.id)?.status!=='approved');
+ let sql='',args=[];
+ for(const r of changed){
+  const l=after.tacticalRecords.links.find(x=>x.id===r.linkId);
+  sql+=` AND EXISTS(SELECT 1 FROM grand_campaign_tactical_links t JOIN tactical_campaigns c ON c.id=t.tactical_campaign_id
+   WHERE t.grand_campaign_id=? AND t.link_id=? AND t.status='settled' AND t.final_revision=?
+    AND c.revision=t.final_revision AND json_extract(c.state_json,'$.status')='completed')`;
+  args.push(id,l.id,r.sourceRevision);
+  for(const b of l.result.battles){
+   sql+=` AND EXISTS(SELECT 1 FROM games g JOIN battle_states b ON b.game_id=g.id
+    WHERE g.id=? AND g.status='finished' AND g.revision=? AND b.revision=g.revision)`;
+   args.push(b.gameId,b.revision);
+  }
+ }
+ return {sql,args};
+}
 async function saveGrandIndustry(db,id,state,next,expectedRevision) {
  validateGrandCampaign(next);
  if(state.revision!==expectedRevision||next.revision!==expectedRevision+1)throw new GrandStoreError('stale-revision');
- const operations=grandOperationGuards(id,state,next),cleanup=grandCleanupGuards(id,state,next),custody=grandCustodyGuards(id,state,next);
- const guard={sql:operations.sql+cleanup.sql+custody.sql,args:[...operations.args,...cleanup.args,...custody.args]};
+ const operations=grandOperationGuards(id,state,next),cleanup=grandCleanupGuards(id,state,next),custody=grandCustodyGuards(id,state,next),service=grandServiceGuards(id,state,next);
+ const guard={sql:operations.sql+cleanup.sql+custody.sql+service.sql,args:[...operations.args,...cleanup.args,...custody.args,...service.args]};
  const result=await db.prepare('UPDATE grand_campaigns SET revision=?,state_json=? WHERE id=? AND revision=?'+guard.sql)
   .bind(next.revision,JSON.stringify(next),id,expectedRevision,...guard.args).run();
  if(result.meta.changes!==1)throw new GrandStoreError('stale-revision');
@@ -693,6 +712,9 @@ import {recordGrandLifecycle} from '../shared/grand-campaign-lifecycle.mjs';
 export async function applyGrandCampaignLifecycle(db,id,expected,command){
  const s=await trustedGrandState(db,id);
  if(command?.terms?.disposition==='recover')throw new GrandStoreError('scheduler-required');
+ if(s.operations&&(command?.kind&&['restoration','conversion'].includes(command.kind)||
+  s.assetLifecycle?.jobs.some(j=>j.id===command.jobId&&['restoration','conversion'].includes(j.kind))))
+  throw new GrandStoreError('scheduler-required');
  if(s.operations?.jobs.some(j=>j.id===command.jobId))throw new GrandStoreError('scheduler-owned-job');
  const n=recordGrandLifecycle(s,command);
  if(n===s)return s.revision;
@@ -725,6 +747,7 @@ export async function applyGrandCampaignOperation(db,id,expected,command){
  switch(command?.type){
   case 'initialise': n=initialiseGrandOperations(s,command.definition);break;
   case 'buy-points': n=buyGrandRepairPoints(s,command);break;
+  case 'review-variant': n=reconcileGrandVariantJob(s,command);break;
   case 'start': n=startGrandOperation(s,command);break;
   case 'cancel': n=cancelGrandOperation(s,command);break;
   default: throw new GrandStoreError('invalid-operation');
@@ -745,6 +768,15 @@ export async function applyGrandCampaignBattlefieldCleanup(db,id,expected,comman
 // Trusted adjudication only. Recipient and valuation are never player inputs.
 export async function applyGrandCampaignCustody(db,id,expected,command){
  const s=await trustedGrandState(db,id),n=adjudicateGrandCustody(s,command);
+ if(n===s)return s.revision;
+ return saveGrandIndustry(db,id,s,n,expected);
+}
+
+// Trusted service certification. No player route accepts readiness evidence.
+export async function applyGrandCampaignService(db,id,expected,command){
+ const s=await trustedGrandState(db,id);
+ if(!s.serviceRecords)throw new GrandStoreError('service-review-unavailable');
+ const n=approveGrandService(s,command);
  if(n===s)return s.revision;
  return saveGrandIndustry(db,id,s,n,expected);
 }
