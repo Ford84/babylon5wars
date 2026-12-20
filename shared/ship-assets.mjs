@@ -281,4 +281,3 @@ export const SHOWCASE_MODELS=Object.freeze([
  // may currently appear in the public viewer without an associated sheet.
  ...PREPARED_SHIP_MODELS.filter(m=>m.faction==='Shadows'&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!Object.values(FIGHTER_MODELS).some(f=>f.id===m.id&&f.url===m.url))
 ]);
-
