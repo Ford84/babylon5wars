@@ -3,7 +3,7 @@ import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {HULL_PROFILES} from '../shared/vorchar.mjs';
-import {hullModel,fighterModel,activeFighterSlots,SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
+import {hullModel,hullAssets,fighterModel,activeFighterSlots,SHOWCASE_MODELS} from '../shared/ship-assets.mjs';
 test('all existing hulls resolve model configurations',()=>{
  for(const h of HULL_PROFILES){const m=hullModel(h.id);assert.ok(m);assert.ok(m.url||m.format==='token');}
  assert.equal(hullModel('unknown'),null);
@@ -37,7 +37,7 @@ test('registered models exist; source-reviewed or explicitly deferred hulls and 
    }else assert.ok(h.modelDeferred===true||h.importContractVersion===2&&!h.modelUrl||h.mapToken,h.id);
    assert.ok(h.modelDeferred===true||!h.modelUrl,h.id);
    assert.ok(m.token,h.id);
-  }else{assert.ok(!h.modelDeferred,h.id);assert.ok(m.url&&existsSync(new URL('../public'+m.url,import.meta.url)),h.id);}
+  }else{if(h.modelDeferred)assert.equal(hullAssets(h.id).modelUrl,m.url,h.id);assert.ok(m.url&&existsSync(new URL('../public'+m.url,import.meta.url)),h.id);}
  }
  const knownUnmodelled=new Set(['narn-gorith-v2-2e-sf','narn-frazi-v3-2e-sf','narn-tarza-v2-2e-sf']);
  for(const f of FIGHTER_CATALOG){
@@ -73,5 +73,23 @@ test('Sentri has its own smooth model and Sitara retains original painted asset'
  for(const m of [sentri,sitara]){
   assert.equal(m.format,'glb-gzip');assert.equal(m.mapSize,1.75);assert.deepEqual(m.mapRotation,[0,0,0]);assert.equal(m.formation.length,6);
   assert.ok(SHOWCASE_MODELS.some(v=>v.id===m.id&&v.url===m.url));
+ }
+});
+
+test('Narn presentation assignments override deferred source models and appear in the viewer',()=>{
+ const assignments={
+  'narn-dsharda-v1-2e-rp2':'narn-dsharda',
+  'narn-dsharda-pulse-v1-2e-rp2':'narn-dsharda',
+  'narn-tlos-v1-2e-rp2':'narn-tlos',
+  'narn-tlos-early-v1-2e-rp2':'narn-tlos',
+  'narn-tloth-v3-2e-sf':'narn-tloth'
+ };
+ for(const [id,asset] of Object.entries(assignments)){
+  const m=hullModel(id),url='/models/ships/'+asset+'.glb.gz';
+  assert.equal(m.url,url,id);assert.equal(m.format,'glb-gzip',id);
+  assert.equal(hullAssets(id).modelUrl,url,id);
+  assert.deepEqual(m.mapRotation,[0,Math.PI,0],id);
+  assert.deepEqual(m.previewRotation,[0,Math.PI,0],id);
+  assert.ok(SHOWCASE_MODELS.some(entry=>entry.id===id&&entry.url===url),id);
  }
 });

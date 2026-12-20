@@ -52,8 +52,15 @@ export const SMALL_CRAFT_ASSETS=Object.freeze(Object.fromEntries(Object.entries(
 export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.earthPod.id)return SMALL_CRAFT_ASSETS.earthPod;if(type===SMALL_CRAFT_ASSETS.narnPod.id||type==='narn-armed-breaching-pod')return SMALL_CRAFT_ASSETS.narnPod;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer'||type==='minbari-cargo-flyer'||type==='minbari-assault-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht','centauri-lakrit-assault-shuttle','narn-tkhar-assault-shuttle','narn-cargo-shuttle','centauri-cargo-shuttle','centauri-cargo-shuttle-11-thrust3','centauri-cargo-shuttle-11-thrust4'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
 // User-confirmed model association; preserve the original source records and receipts.
 const dreadnoughtModels=new Set(['shadow-dreadnought-v2-2e-sf','shadow-dreadnought-v2-2e-sf-primordial']);
+const NARN_HULL_MODELS=Object.freeze({
+ 'narn-dsharda-v1-2e-rp2':'/models/ships/narn-dsharda.glb.gz',
+ 'narn-dsharda-pulse-v1-2e-rp2':'/models/ships/narn-dsharda.glb.gz',
+ 'narn-tlos-v1-2e-rp2':'/models/ships/narn-tlos.glb.gz',
+ 'narn-tlos-early-v1-2e-rp2':'/models/ships/narn-tlos.glb.gz',
+ 'narn-tloth-v3-2e-sf':'/models/ships/narn-tloth.glb.gz'
+});
 // The archive retains its historical model URL; only presentation resolves the shared asset.
-const originalPresentationUrl=h=>dreadnoughtModels.has(h?.id)?'/models/ships/shadow-double-cruiser.glb.gz':h?.modelUrl;
+const originalPresentationUrl=h=>NARN_HULL_MODELS[h?.id]??(dreadnoughtModels.has(h?.id)?'/models/ships/shadow-double-cruiser.glb.gz':h?.modelUrl);
 const consolidatedModel=h=>modelImports.consolidations?.find(m=>m.fromUrl===originalPresentationUrl(h));
 const presentationModelUrl=h=>consolidatedModel(h)?.toUrl??originalPresentationUrl(h);
 export function hullAssets(id){
@@ -133,6 +140,8 @@ export function tacticalFighterModelKey(flight,model=tacticalFighterModel(flight
 }
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
+ // These authored GLBs have a +Z bow; both views use the canonical -Z nose.
+ if(NARN_HULL_MODELS[id])return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:presentationModelUrl(h),format:'glb-gzip',...h.modelConfig,mapRotation:[0,Math.PI,0],previewRotation:[0,Math.PI,0]},h);
  if(h.modelUrl)return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:presentationModelUrl(h),format:h.modelFormat||'glb-gzip',...h.modelConfig,...(consolidatedModel(h)?.assembly?{assembly:consolidatedModel(h).assembly}:{})},h);
  // Model-less imported hulls use a genuine generic tactical token, even when playable.
  if(h.modelDeferred===true||h.importContractVersion===2&&!h.mapToken)return withVisualSize({id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig},h);
@@ -208,6 +217,8 @@ export function versionedHullFamily(id){
 // Explicit visual substitutes requested for the currently integrated Vorlon hulls.
 // They do not establish a historical refit relationship or change combat data.
 export const REVIEWED_PREPARED_HULL_MODELS=Object.freeze({
+ 'narn-dsharda-pulse-v1-2e-rp2':'narn-dsharda',
+ 'narn-tlos-early-v1-2e-rp2':'narn-tlos',
  'shadow-destroyer-v2-2e-sf':'shadow-scout-destroyer',
  'shadow-scout-v2-2e-sf':'shadow-scout-destroyer',
  'shadow-strike-destroyer-v4-2e-v4':'shadow-scout-destroyer',
@@ -258,7 +269,7 @@ export function preparedModelSuperseded(model,hulls=HULL_PROFILES){
 export const SHOWCASE_MODELS=Object.freeze([
  ...VORCHAN_MODELS.map(m=>withVisualSize({...MODEL_DEFAULTS,...m,...TEXTURED_VORCHAN,faction:'Centauri Republic',label:'Vorchan Attack Cruiser'},hullProfile('centauri-vorchan-v3-2e-sf'))),
  withVisualSize({...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout',faction:'Centauri Republic'},hullProfile('centauri-vorchar-v2-2e-sf')),
- ...HULL_PROFILES.filter(h=>(h.modelUrl||h.mapToken||h.importContractVersion===2&&h.selectable)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
+ ...HULL_PROFILES.filter(h=>(NARN_HULL_MODELS[h.id]||h.modelUrl||h.mapToken||h.importContractVersion===2&&h.selectable)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,SMALL_CRAFT_ASSETS.scion,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer, SMALL_CRAFT_ASSETS.minbariPod, SMALL_CRAFT_ASSETS.earthPod, SMALL_CRAFT_ASSETS.narnPod,
  {...SMALL_CRAFT_ASSETS.narnPod,id:'narn-armed-breaching-pod',label:"Armed T'Rakh Breaching Pod"},
