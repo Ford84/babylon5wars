@@ -121,6 +121,22 @@ test('ionic rockets remove power once for each damaging structure volley',async(
  const weapon=hit([{systemId:'w',marked:1}]);assert.equal(weapon.permanentPowerLoss,0);assert.equal(weapon.ionicShutdown,undefined);
 });
 
+test('ionic rocket critical uses 2D10+2 without ordinary damage modifiers',async()=>{
+ const {resolveShipCritical}=await import('../shared/ship-condition.mjs');
+ const trial={libraryId:base.id,condition:newCondition(base.id)};
+ trial.condition.damage.tracks.twin_nose_port.marked=5;
+ const noEffect=resolveShipCritical(trial,1,{systemId:'twin_nose_port',kind:'ionic-rocket'},10);
+ assert.equal(noEffect.result.total,12);
+ assert.equal(noEffect.result.modifierBreakdown.ionicRocket,2);
+ assert.equal(noEffect.trial.condition.effects.weapons.twin_nose_port.rangeLoss,0);
+ const range=resolveShipCritical(trial,1,{systemId:'twin_nose_port',kind:'ionic-rocket'},12);
+ assert.equal(range.result.total,14);
+ assert.equal(range.trial.condition.effects.weapons.twin_nose_port.rangeLoss,1);
+ trial.condition.damage.ionicCriticals={turn:1,systems:{twin_nose_port:6}};
+ assert.equal(resolveShipCritical(trial,1,{systemId:'twin_nose_port',kind:'ionic-rocket'},10).result.total,18);
+ assert.throws(()=>resolveShipCritical(trial,1,{systemId:'twin_nose_port',kind:'ionic-rocket'},1),/Invalid critical die/);
+});
+
 test('ionic rocket ballistic impact routes the reviewed structure effect once',async()=>{
  const {advanceBallisticShipAttack}=await import('../shared/ballistic-ship-impact.mjs');
  const state=newCondition(base.id).damage;

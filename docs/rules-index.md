@@ -637,6 +637,11 @@ Projection clears ionic shutdown once a track has no marked boxes, regardless
 of which authoritative repair path restored it. This does not introduce a
 general damage-control action. `tests/confederation-power-loss.test.mjs`
 covers the staged ammunition, ship impact and repaired-track projection.
+The Confederation Rules Compendium p. 15 specifies the separate rocket critical
+as 2D10+2 without ordinary damage modifiers. The shared critical resolver
+accepts the two-die sum for this check and applies the +2 without accumulated
+damage modifiers. The live ballistic route still needs the immediate
+dice, choice and effect integration.
 
 ### Confederation Constellation source and candidates
 

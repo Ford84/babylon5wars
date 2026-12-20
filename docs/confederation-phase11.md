@@ -319,3 +319,9 @@ repair path restores all marked boxes; this does not create a new general
 damage-control action. Nacelle battle-long disable remains separate. EM missile
 impact, general damage-control actions and the remaining special critical and
 shutdown paths are still outstanding; Stage 1 remains incomplete.
+
+The shared critical resolver can now evaluate a separate ionic rocket critical
+as the sum of two D10s plus two, excluding ordinary damage modifiers.
+The ballistic battle path does not yet roll or apply that critical immediately.
+EM missile timing and hybrid shield targeting remain unresolved in the
+Confederation Rules Compendium, chapter 13.
