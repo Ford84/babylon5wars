@@ -1261,11 +1261,11 @@
       "hullId": "narn-dsharda-v1-2e-rp2",
       "dataRevision": 1,
       "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 60 CP, service 2216, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained.",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 60 CP, service 2216, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained.",
       "recordSha256": "d59938fe7ad951a1ca58bf8e22ea5fd56831eb9a2373d9880f588dd967117974",
       "assets": {
-        "schematic": "4fd40a8f22564f17c62344d3cbd66c0e931ce26ef685c603d5d30d2dd9824cc8",
-        "editable": "20168db2c6e6f5e62831fce89786e128be00493e70fe1ca405883d84c787509c"
+        "schematic": "005925fb7d9cc2b440e2b8b44e6d182940abfc306dca0b2ceb278e21b830031b",
+        "editable": "7439780a1a0677b70275683e84d06ec4fc53fd704e8e30db9d657cc181da1243"
       }
     },
     "narn-dsharda-pulse-v1-2e-rp2": {
@@ -1273,11 +1273,11 @@
       "hullId": "narn-dsharda-pulse-v1-2e-rp2",
       "dataRevision": 1,
       "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 80 CP, service 2241, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 67 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained.",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 80 CP, service 2241, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 67 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained.",
       "recordSha256": "7629c15653df9b1972998562eb1173c47a17c57905367fc39d2a16071ac4a611",
       "assets": {
-        "schematic": "1c82ca1c3bd1f98598ace8bfa053e0b3271a85f873f27aa9f994ffd714ee946a",
-        "editable": "9dea6bdb08802c8571658506ff0311c0e50d5fac4ceb2ff1b2e22f87b3fd2fb9"
+        "schematic": "c3d9076b382c76f972bc46da4f75f618d7c5a5c7405a477e9f30bf06b2e7dc1e",
+        "editable": "3fd33776bf0f147015976c14774b8c89b141a891c6b7c89c88ccf65b79c52eb9"
       }
     },
     "narn-dtarn-plasma-v4-2e-v4": {
