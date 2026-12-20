@@ -1,9 +1,11 @@
+import {useUiWorkspace} from './UiWorkspace.jsx';
 import React, {useEffect, useRef, useState} from 'react';
 
 // Legacy local-only presentation; live battle rolls use DiceRequest.
 import {rollDie as secureDie} from '../shared/dice.mjs';
 
 export default function DiceRoller({dice, onRoll, disabled = false, label = 'Roll dice'}) {
+  const {preferences}=useUiWorkspace();
   const [faces, setFaces] = useState(() => dice.map(die => ({...die, value: null})));
   const [rolling, setRolling] = useState(false);
   const [error, setError] = useState('');
@@ -28,7 +30,8 @@ export default function DiceRoller({dice, onRoll, disabled = false, label = 'Rol
     setError('');
     setRolling(true);
     const results = dice.map(die => ({...die, value: secureDie(die.sides)}));
-    ticker.current = window.setInterval(() => {
+    const instant=preferences.animation==='instant'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if(!instant) ticker.current = window.setInterval(() => {
       setFaces(dice.map(die => ({...die, value: secureDie(die.sides)})));
     }, 85);
     timer.current = window.setTimeout(async () => {
@@ -41,7 +44,7 @@ export default function DiceRoller({dice, onRoll, disabled = false, label = 'Rol
       } finally {
         setRolling(false);
       }
-    }, 1150);
+    }, instant?0:preferences.animation==='fast'?400:1150);
   }
 
   return <div className="dice-roll-group">

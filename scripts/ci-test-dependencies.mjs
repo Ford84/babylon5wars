@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('ui-quality-of-life',/^(?:shared\/(?:ui-preferences|journal-filters|movement-map-preview)\.mjs|src\/(?:UiWorkspace|OrderStatusPanel|MovementPreview2D|MovementActions|BattleJournal|AnimatedDice|DiceRoller|ShipSummaries)\.jsx|src\/movement-preview-3d\.js|tests\/ui-quality-of-life\.test\.mjs)$/,'ui-quality-of-life map-motion-cues ship-map-indicators map-camera map-unit-scene map-unit-stacking'),
  entry('map-motion-cues',/^(?:shared\/(?:map-motion-presentation|battle-view|private-multiplayer-view)\.mjs|src\/(?:ShipMotionCues|MapNavigation|Map[23]D)\.jsx|tests\/map-motion-cues\.test\.mjs)$/,'map-motion-cues map-unit-stacking map-unit-scene'),
  entry('ship-map-indicators',/^(?:shared\/ship-map-indicators\.mjs|src\/(?:ShipMapIndicators|Map[23]D)\.jsx|tests\/ship-map-indicators\.test\.mjs)$/ ,'ship-map-indicators map-camera map-unit-scene'),
  entry('fleet-selection-slots',/^(?:shared\/fleet-setup\.mjs|src\/FleetSetup\.jsx|worker\/(?:staging-routes|private-fleet)\.mjs|tests\/fleet-selection-slots\.test\.mjs)$/,'fleet-selection-slots blue-dwarf-purchase'),

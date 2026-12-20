@@ -96,3 +96,17 @@ test('campaign runtime selects complete existing merge gate, including interface
   const p=planPaths([path]);assert.equal(p.mode,'full');assert.deepEqual(p.groups,GROUPS);assert.equal(p.designer,true);assert.deepEqual(p.desktopScopes,DESKTOP_SCOPES);assert.ok(p.groups.includes('interface'));
  }
 });
+
+test('every browser group downloading the frontend has a matching build and upload',()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/regression.yml',import.meta.url),'utf8');
+ const build=workflow.match(/- name: Build candidate for scoped Worker browser tests\n\s+if: ([^\n]+)/)?.[1];
+ const upload=workflow.match(/- uses: actions\/upload-artifact@v4\n\s+if: ([^\n]+)\n\s+with:\n\s+name: b5w-frontend/)?.[1];
+ const download=workflow.match(/- name: Reuse build from the exact tested revision\n\s+if: ([^\n]+)/)?.[1];
+ assert.ok(build&&upload&&download);
+ const groups=[...download.matchAll(/"([^"]+)"/g)].map(m=>m[1]);
+ assert.ok(groups.length);
+ for(const group of groups){
+  assert.ok(build.includes("'"+group+"'"),group+' must build the frontend in fast mode');
+  assert.ok(upload.includes("'"+group+"'"),group+' must upload the frontend');
+ }
+});

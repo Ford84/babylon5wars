@@ -1,3 +1,4 @@
+import {filterJournalEvents} from '../shared/journal-filters.mjs';
 import {missileType} from '../shared/ship-missile-technology.mjs';
 import React,{useState,useEffect} from 'react';
 import {damageCalculation,traceCalculation,initiativeCalculation,criticalCalculation,operationalResult} from '../shared/roll-presentation.mjs';
@@ -7,6 +8,7 @@ import {labelSystem} from '../shared/ship-condition.mjs';
 import {describeHyperspaceCurrent} from '../shared/hyperspace-currents.mjs';
 
 export default function BattleJournal({events,ships,members,loadOlder}){
+ const [filters,setFilters]=useState({turn:'',ship:'',player:'',type:''});
  const [older,setOlder]=useState([]),[loading,setLoading]=useState(false),[exhausted,setExhausted]=useState(false),[error,setError]=useState('');
  useEffect(()=>{if(events.length)setOlder(previous=>[...new Map([...events,...previous].map(e=>[e.id,e])).values()]);},[events]);
  const all=[...new Map([...events,...older].map(e=>[e.id,e])).values()];
@@ -16,7 +18,18 @@ export default function BattleJournal({events,ships,members,loadOlder}){
  const label=id=>names.get(id)||players.get(id)||'Ship';
  const traceRows=(trace,targetId)=>(trace??[]).map((t,i)=><p key={i}>{t.discarded?'Excess Damage Discarded':(t.targetId?label(t.targetId)+' · ':'')+(t.slot?'Fighter '+t.slot:systemLabel(t.systemId,t.targetId??targetId))+' · '+traceCalculation(t).join(' · ')}</p>);
  const attackRows=a=><><p>{label(a.shipId)} · {systemLabel(a.mountId,a.shipId)} → {label(a.targetId)}</p><AttackRollResult attack={a} units={ships}/></>;
- return <details className="panel battle-log" open><summary>Battle Log</summary><ol>{all.filter(e=>!['ew_committed','fire_committed','defence_committed','weapons_fired'].includes(e.event_type)).map(e=>{const p=e.public||{};return <li key={e.id}><strong>Turn {e.turn} · {e.event_type.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}</strong>
+ const filtered=filterJournalEvents(all,filters,ships);
+ const change=(key,value)=>setFilters(old=>({...old,[key]:value}));
+ return <details className="panel battle-log" open><summary>Battle Log</summary>
+  <div className="journal-filters">
+   <label>Turn<select value={filters.turn} onChange={e=>change('turn',e.target.value)}><option value="">All turns</option>{[...new Set(all.map(e=>e.turn))].sort((a,b)=>b-a).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+   <label>Ship<select value={filters.ship} onChange={e=>change('ship',e.target.value)}><option value="">All ships</option>{ships.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+   <label>Player<select value={filters.player} onChange={e=>change('player',e.target.value)}><option value="">All players</option>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select></label>
+   <label>Event type<select value={filters.type} onChange={e=>change('type',e.target.value)}><option value="">All events</option>{[...new Set(all.map(e=>e.event_type))].sort().map(t=><option key={t} value={t}>{t.replaceAll('_',' ')}</option>)}</select></label>
+   <button type="button" className="secondary" onClick={()=>setFilters({turn:'',ship:'',player:'',type:''})}>Clear Filters</button>
+  </div>
+  {!filtered.length&&<p>No loaded events match these filters.</p>}
+  <ol>{filtered.filter(e=>!['ew_committed','fire_committed','defence_committed','weapons_fired'].includes(e.event_type)).map(e=>{const p=e.public||{};return <li key={e.id}><strong>Turn {e.turn} · {e.event_type.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}</strong>
   {p.shipId&&<span> · {label(p.shipId)}</span>}
   {e.event_type==='planet_cracker_fired'&&<><p>Beam Fired · {(p.hexes??[]).map(h=>'('+h.q+','+h.r+')').join(' → ')}</p><p>{(p.removedUnits??[]).length} Units And {(p.removedObjects??[]).length} Scenario Objects Removed · Beam Expended</p></>}
   {e.event_type==='planet_cracker_cancelled'&&<p>Beam Not Expended · {p.reason}</p>}
