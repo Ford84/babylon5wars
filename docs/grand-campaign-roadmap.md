@@ -363,3 +363,13 @@ campaign. Completed structural work updates the corresponding saved tracks.
 This is an initial handoff and does not implement general SCS repair,
 whole-location armour replacement or differing-hull condition reconciliation.
 Those requirements remain open, as does integrated battle acceptance.
+
+### Priority 1 Stage 1 — persistent SCS contract
+
+The condition inventory, capture and restore boundary, privacy, provenance,
+legacy-save handling and required acceptance are documented in
+[the persistent SCS contract](grand-campaign-persistent-scs.md). The existing
+portable adapter copies the full condition object but selects inventory and
+advanced fields. Full specialist coverage, immutable full-condition evidence,
+general repairs, armour replacement and differing-hull reconciliation remain
+open. The existing partial handoff is not a complete persistent SCS lifecycle.
