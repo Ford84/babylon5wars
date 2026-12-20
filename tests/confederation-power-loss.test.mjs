@@ -148,6 +148,42 @@ test('ionic rocket ballistic impact routes the reviewed structure effect once',a
  assert.equal(state.permanentPowerLoss,undefined);
 });
 
+test('ionic rocket ballistic replay immediately applies its separate recorded critical',async()=>{
+ const {advanceBallisticShipAttack}=await import('../shared/ballistic-ship-impact.mjs');
+ const trial={libraryId:base.id,condition:newCondition(base.id)},state=trial.condition.damage;
+ const attack={salvo:{id:'rocket-critical',sourceId:'source',targetId:'target',ownerId:'p1',weaponId:'confederation-ionic-rocket-pod',count:1},preview:{origin:{id:'source',q:0,r:1},targetGeometry:{id:'target',q:0,r:0,facing:1},direction:'forward',incoming:{relative:0},defenderId:'p2'},result:{hits:1},volleys:[{damage:4,locationRoll:6,primaryRoll:null,rocketCriticalDice:[6,6]}]};
+ const noDice=()=>{throw Error('Recorded critical dice must be reused');};
+ const pending=advanceBallisticShipAttack(attack,state,{turn:1,die:noDice,targetTrial:trial});
+ assert.equal(pending.pending.choiceType,'system');
+ const hit=advanceBallisticShipAttack(pending.attack,state,{turn:1,die:noDice,targetTrial:trial,choices:{0:{systemChoice:'twin_nose_port'}}});
+ assert.equal(hit.complete,true);assert.equal(hit.state.tracks.twin_nose_port.marked,1);
+ const critical=hit.trace.find(x=>x.kind==='ionic-rocket-critical');
+ assert.equal(critical.total,14);assert.deepEqual(critical.dice,[6,6]);
+ assert.equal(hit.targetTrial.condition.effects.weapons.twin_nose_port.rangeLoss,1);
+ assert.equal(trial.condition.effects.weapons.twin_nose_port,undefined);
+});
+
+test('ionic rocket critical survives authoritative ballistic tier replay',async()=>{
+ const {initialiseBattle}=await import('../shared/battle-initialisation.mjs');
+ const {newVorchanTrialState}=await import('../shared/vorchan-trial-library.mjs');
+ const {resolveBallisticShipTier,chooseBallisticDamage}=await import('../shared/ballistic-ship-tier.mjs');
+ const row=(id,owner,q,r,facing)=>({id,owner_id:owner,q,r,facing,speed:0,private_state:{trial:newVorchanTrialState(id,owner,q,r,facing)}});
+ const s=initialiseBattle([row('source','p1',0,1,0),row('target','p2',0,0,1)],[{user_id:'p1'},{user_id:'p2'}],'standard');
+ const source=s.ships.find(x=>x.id==='source'),target=s.ships.find(x=>x.id==='target'),trial=target.private_state.trial;
+ const salvo={id:'rocket-tier',sourceId:'source',targetId:'target',ownerId:'p1',weaponId:'confederation-ionic-rocket-pod',count:1,turn:1};
+ const attack={salvo,preview:{origin:{id:'source',q:0,r:1},targetGeometry:{id:'target',q:0,r:0,facing:1},direction:'forward',incoming:{relative:0},defenderId:'p2'},result:{hits:1},volleys:[{damage:4,locationRoll:6,primaryRoll:null,rocketCriticalDice:[6,6]}]};
+ s.ballisticSalvos=[salvo];s.defences=[];s.declarations=[];
+ s.ballisticTier={attacks:[attack],choices:{},baseSectionInitial:{},initial:Object.fromEntries(s.ships.map(x=>[x.id,structuredClone(x.private_state.trial.condition.damage)])),initialTrials:Object.fromEntries(s.ships.map(x=>[x.id,structuredClone(x.private_state.trial)])),targets:{}};
+ const noDice=()=>{throw Error('Recorded dice must be reused');};
+ assert.equal(resolveBallisticShipTier(s,[source,target],noDice),false);
+ const p=s.ballisticPending;assert.equal(p.choiceType,'system');
+ chooseBallisticDamage(s,'p2',{attackId:p.attackId,hitIndex:p.hitIndex,value:'twin_nose_port'});
+ assert.equal(resolveBallisticShipTier(s,[source,target],noDice),true);
+ assert.equal(target.private_state.trial.condition.effects.weapons.twin_nose_port.rangeLoss,1);
+ assert.equal(target.private_state.trial.condition.damage.tracks.twin_nose_port.marked,1);
+ assert.ok(s.journal.some(e=>e.type==='ballistic_damage_resolved'&&e.outcomes.some(o=>o.trace.some(x=>x.kind==='ionic-rocket-critical'&&x.total===14))));
+});
+
 test('ionic rocket pods retain finite ammunition and launch once per turn',async()=>{
  const {ballisticProfile}=await import('../shared/weapons/confederation-ionic-rocket-pod.mjs');
  const {newBallisticLauncher,updateBallisticPower,commitBallisticLaunch}=await import('../shared/ballistic-weapons.mjs');
@@ -264,6 +300,39 @@ test('EM missile ballistic replay stops at shields and replays unshielded struct
  assert.equal(picked.complete,true);assert.equal(picked.state.tracks.twin_nose_port.marked,0);
  assert.equal(picked.state.emMissileShutdown.twin_nose_port.turn,1);
  assert.throws(()=>newBallisticLauncher({profile:ballisticProfile}),/Projectile-only/);
+});
+
+test('EM missile launcher requires a reviewed mount-specific stock and rate',async()=>{
+ const {ballisticMountProfile,initialiseBallisticLaunchers}=await import('../shared/ballistic-battle.mjs');
+ const {newBallisticLauncher,updateBallisticPower,commitBallisticLaunch}=await import('../shared/ballistic-weapons.mjs');
+ const mount={id:'em_mount',weaponId:'confederation-em-missile'};
+ assert.throws(()=>newBallisticLauncher({profile:ballisticMountProfile(mount)}),/Projectile-only/);
+ const profile=ballisticMountProfile({...mount,emMissileLauncher:{verified:true,capacity:3,maximumShotsPerTurn:1}});
+ const hull=structuredClone(hullProfile(base.id));hull.weaponMounts.push({...mount,emMissileLauncher:{verified:true,capacity:3,maximumShotsPerTurn:1}});
+ assert.equal(initialiseBallisticLaunchers(hull).em_mount.stored,3);
+ const initial=newBallisticLauncher({profile});assert.equal(initial.stored,3);
+ const source={id:'s',owner_id:'a',q:0,r:0},target={id:'t',owner_id:'b',q:1,r:0};
+ const fired=commitBallisticLaunch({state:initial,profile,turn:1,source,mountId:mount.id,targets:[target],orders:[{targetId:'t',count:1,mode:'normal'}],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})});
+ assert.equal(fired.state.stored,2);assert.equal(fired.salvos[0].weaponId,'confederation-em-missile');
+ const offline=updateBallisticPower(fired.state,{turn:2,powered:false,profile});
+ assert.equal(updateBallisticPower(offline,{turn:3,powered:true,profile}).stored,2);
+});
+
+test('EM fighter impacts queue separate non-physical dropout checks and respect shields',async()=>{
+ const {newSentriFlight}=await import('../shared/centauri-combat-data.mjs');
+ const {advanceBallisticCraftAttack}=await import('../shared/ballistic-craft-impact.mjs');
+ const {resolveEmMissileFighterDropouts}=await import('../shared/confederation-em-fighter.mjs');
+ const flight={...newSentriFlight(1),id:'f',kind:'fighter-flight',owner_id:'p2',status:'deployed'};
+ const attack={salvo:{id:'em',sourceId:'s',targetId:'f',ownerId:'p1',weaponId:'confederation-em-missile',count:1,mode:'normal',turn:1},preview:{direction:'forward',defenderId:'p2'},result:{hits:1},volleys:[]};
+ const noDice=()=>{throw Error('Fighter impact must not roll physical damage');};
+ const blocked=advanceBallisticCraftAttack({...attack,preview:{...attack.preview,shield:{strength:2}}},flight,flight,{die:noDice,turn:3});
+ assert.equal(blocked.trace[0].kind,'shielded');assert.deepEqual(blocked.state,flight);
+ const hit=advanceBallisticCraftAttack(attack,flight,flight,{die:noDice,turn:3});
+ assert.equal(hit.state.fighters[0].damage,0);assert.equal(hit.state.fighters[0].emMissileChecks[0].turn,3);
+ const resolved=resolveEmMissileFighterDropouts([hit.state],3,()=>6);
+ assert.equal(resolved.events[0].modifier,5);assert.equal(resolved.events[0].droppedOut,true);
+ assert.equal(resolved.flights[0].status,'dropped-out');
+ assert.equal(resolveEmMissileFighterDropouts(resolved.flights,3,noDice).events.length,0);
 });
 
 test('ionic hits reset jump recharge once and make a shut-down jump engine unavailable',async()=>{

@@ -654,6 +654,18 @@ damaged shield's disabled absorption is treated as not providing protection.
 shield protection, recorded structure dice and nacelle disable. Fighter and
 specialist impacts and launcher acceptance remain open.
 
+Confederation Rules Compendium p. 15 specifies the EM missile's fighter D10
+dropout check with +5, including super-heavy fighters. Staged ballistic
+fighter replay records the check without physical damage, and end-turn
+resolution combines it with existing repair and fighter dropout modifiers.
+Working shields and ordinary First One EM immunity prevent the effect.
+Rocket Pod ship replay journals its separate 2D10+2 critical and preserves
+secondary dice and diffuser choices across ballistic replay. A reviewed EM
+launcher mount must provide its own verified capacity and rate; neither is
+inferred from the projectile card. See
+`tests/confederation-power-loss.test.mjs`; complete battle and launcher
+acceptance remain open.
+
 ### Confederation Constellation source and candidates
 
 The source SCS is Federation Constellation Patrol Cruiser v4 2E/ST,

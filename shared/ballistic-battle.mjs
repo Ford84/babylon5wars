@@ -28,8 +28,17 @@ const fail=m=>{throw new RangeError(m);};
 const trial=s=>s.private_state.trial;
 export const ballisticProfile=shipBallisticProfile;
 export const ballisticMounts=hull=>(hull?.weaponMounts??[]).filter(m=>ballisticProfile(m.weaponId));
+// The missile card says rate is per launcher and supplies no magazine size.
+// A reviewed mount must supply its own stock and firing rate before use.
+export function ballisticMountProfile(mount){
+ const profile=ballisticProfile(mount.weaponId);
+ if(!profile?.impactOnly)return profile;
+ const config=mount.emMissileLauncher;
+ if(config?.verified!==true||!Number.isSafeInteger(config.capacity)||config.capacity<1||!Number.isSafeInteger(config.maximumShotsPerTurn)||config.maximumShotsPerTurn<1||config.maximumShotsPerTurn>config.capacity)return profile;
+ return {...profile,impactOnly:false,finiteAmmo:true,capacity:config.capacity,maximumShotsPerTurn:config.maximumShotsPerTurn};
+}
 export function launcherProfile(mount,t,code=null,terrain='clear-space'){
- const original=ballisticProfile(mount.weaponId),base=code&&original?.magazine?missileProfileForType(original,code):original;
+ const original=ballisticMountProfile(mount),base=code&&original?.magazine?missileProfileForType(original,code):original;
  if(!base)fail('Unknown ballistic weapon');
  // Compendium basic weapon criticals: reduce maximum range by 20% per range critical, rounding half up.
  const loss=t.condition?.effects?.weapons?.[mount.id]?.rangeLoss??0;
@@ -38,7 +47,7 @@ export function launcherProfile(mount,t,code=null,terrain='clear-space'){
 }
 export function initialiseBallisticLaunchers(hull,loadouts={}){
  const {magazines}=purchaseShipMissiles(hull,loadouts);
- const states=Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticProfile(m.weaponId),loadout:hull?.faction==='Earth Alliance'?(magazines[m.id]??null):null})]));
+ const states=Object.fromEntries(ballisticMounts(hull).map(m=>[m.id,newBallisticLauncher({profile:ballisticMountProfile(m),loadout:hull?.faction==='Earth Alliance'?(magazines[m.id]??null):null})]));
  if(hull?.faction!=='Earth Alliance')for(const m of ballisticMounts(hull))if(m.weaponId==='class-s-missile-rack')delete states[m.id].missileCounts;
  for(const [id,kind] of Object.entries(shipMagazineRackIds(hull)))if(kind==='reload-rack')states[id]=newBallisticLauncher({profile:{id:kind,magazine:true,capacity:80,armingTurns:0},loadout:magazines[id]??null});
  return states;
@@ -49,7 +58,7 @@ export function powerBallisticLaunchers(t,hull,turn,allocation,destroyedSystems=
  const launchers={};
  for(const m of mounts){
   if(!t.ballisticLaunchers[m.id])fail('Missing launcher '+m.id);
-  launchers[m.id]=updateBallisticPower(t.ballisticLaunchers[m.id],{turn,powered:!allocation.reactorShutdown&&!allocation.deactivated.includes(m.id)&&!campaignGunInactive(t,m.id)&&!surpriseRestricted(t,turn),destroyed:destroyedSystems.includes(m.id),profile:m.weaponId==='reload-rack'?{id:'reload-rack',magazine:true,capacity:80,armingTurns:0}:ballisticProfile(m.weaponId)});
+  launchers[m.id]=updateBallisticPower(t.ballisticLaunchers[m.id],{turn,powered:!allocation.reactorShutdown&&!allocation.deactivated.includes(m.id)&&!campaignGunInactive(t,m.id)&&!surpriseRestricted(t,turn),destroyed:destroyedSystems.includes(m.id),profile:m.weaponId==='reload-rack'?{id:'reload-rack',magazine:true,capacity:80,armingTurns:0}:ballisticMountProfile(m)});
  }
  return {...t,ballisticLaunchers:launchers};
 }

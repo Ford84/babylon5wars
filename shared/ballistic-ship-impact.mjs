@@ -1,4 +1,5 @@
 import {regenerativeGeometryChoices,regenerativeFacing} from './regenerative-combat.mjs';
+import {advancedEMImmune} from './advanced-armour.mjs';
 import {resolveEmMissileImpact} from './permanent-power-loss.mjs';
 import {fixedSystemPower,shockReactorCapacityForHull} from './advanced-ship-state.mjs';
 import {VORCHAN_LIBRARY_RECORD} from './vorchan-trial-library.mjs';
@@ -19,7 +20,7 @@ import {ballisticGuidance} from './ballistic-craft-impact.mjs';
 // ordinary ship-fire engine. All positions, EW and defensive choices are server-owned.
 import {BALLISTIC_TORPEDO,ballisticImpact,ballisticInterception,rollBallisticShipSalvo,rollBallisticDamage,saturationHits} from './ballistic-weapons.mjs';
 import {hullProfile} from './hull-registry.mjs';
-import {effectiveCondition} from './ship-condition.mjs';
+import {effectiveCondition,resolveShipCritical} from './ship-condition.mjs';
 import {facingDirections,targetFireControlIndex,enormousBlockingHexes} from './weapon-targeting.mjs';
 import {elintAttackEffects} from './elint.mjs';
 import {shieldSelectionForAttack,defensiveDamage,jammerBlocksLink,interceptorWebForAttack,sensorBypasses,sensorProfile} from './advanced-defences.mjs';
@@ -118,11 +119,11 @@ export function replayBallisticShipCSS({target,comparison,realDamage,publicVolle
 }
 // Generate only the dice required for each actual hit. As with the shared
 // guided damage engine, retain dice if the defender must choose a section or system.
-export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null,baseSection=null,baseSectionLedger={},turn=attack.salvo.turn??1,standardDamageCategory='ballistic',standardDamageOrigin=null,locationLabel='Ballistic'}={}){
+export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptiveArmour=null,baseSection=null,baseSectionLedger={},turn=attack.salvo.turn??1,standardDamageCategory='ballistic',standardDamageOrigin=null,locationLabel='Ballistic',targetTrial=null}={}){
  const a=structuredClone(attack),s=a.salvo,p=a.preview,actorId=s.ownerId;
  // HARM is a non-damaging sensor effect; never roll a hit location.
  if(['X','C'].includes(s.missileType))return {attack:a,state:structuredClone(state),trace:[],exposures:[],complete:true,pending:null};
- let current=structuredClone(state);
+ let current=structuredClone(state),criticalTrial=targetTrial?structuredClone(targetTrial):null;
  const trace=[],exposures=[];let ledger=structuredClone(baseSectionLedger);
  const context={actorId,unitId:s.sourceId,targetId:s.targetId,attackId:s.id};
  for(let i=0;i<a.result.hits&&!current.shipDestroyed;i++){
@@ -130,6 +131,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
   let emFace=null;
   if(isEm){
    const targetHull=hullProfile(current.libraryId??VORCHAN_LIBRARY_RECORD.id);
+   if(advancedEMImmune(targetHull,sensorProfile(p.origin),{technologyOrigin:ballisticWeaponOrigin(s,sensorProfile(p.origin))})){trace.push({hitIndex:i+1,kind:'em-immune'});continue;}
    if(p.shield?.strength>0&&!p.shield.absorptionDisabled){trace.push({hitIndex:i+1,kind:'shielded'});continue;}
    if(current.regenerativeShields){
     const facingChoices=regenerativeGeometryChoices({hull:targetHull,attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',choice:c.regenerativeFacing});
@@ -177,7 +179,24 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
   const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,turn,attackerId:s.sourceId,shadowReroll:v.shadowReroll??null,diffuserJournal:c.diffuserJournal??[],damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:standardDamageCategory,weaponOrigin:standardDamageOrigin??ballisticWeaponOrigin(s,sensorProfile(p.origin)),ionicProfile:profile(s).confederationIonicProfile,incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
   if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices,...(r.diffuserPending?{diffuserPending:r.diffuserPending}:{})},baseSectionLedger:ledger};
   current=r.state;trace.push(...r.trace);
+  if(s.weaponId==='confederation-ionic-rocket-pod'&&defence.damage>0&&r.hit?.systemId){
+   const targetHull=hullProfile(current.libraryId??VORCHAN_LIBRARY_RECORD.id),system=targetHull.scs.systems.find(x=>x.id===r.hit.systemId);
+   if(system&&system.kind!=='structure'){
+    if(!criticalTrial)fail('Ionic rocket critical requires the target trial');
+    criticalTrial.condition.damage=current;
+    v.rocketCriticalDice??=rollDice(die,10,2,{...context,label:'Ionic Rocket Critical',hitIndex:i+1});
+    const roll=v.rocketCriticalDice[0]+v.rocketCriticalDice[1],check={systemId:system.id,kind:'ionic-rocket'};
+    let critical=resolveShipCritical(criticalTrial,turn,check,roll,v.rocketSecondaryRoll??null);
+    if(critical.requiresSecondary&&v.rocketSecondaryRoll==null){[v.rocketSecondaryRoll]=rollDice(die,20,1,{...context,label:'Ionic Rocket Secondary Critical',hitIndex:i+1});critical=resolveShipCritical(criticalTrial,turn,check,roll,v.rocketSecondaryRoll);}
+    if(critical.diffuserPending){
+     const selected=c.rocketDiffusers??[],remaining=critical.diffuserPending.choices.filter(id=>!selected.includes(id));
+     if(selected.length<critical.diffuserPending.required)return {attack:a,state:current,targetTrial:criticalTrial,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'rocketDiffuser',choices:remaining},baseSectionLedger:ledger};
+     critical=resolveShipCritical(criticalTrial,turn,check,roll,v.rocketSecondaryRoll??null,selected);
+    }
+    criticalTrial=critical.trial;current=criticalTrial.condition.damage;trace.push({...critical.result,kind:'ionic-rocket-critical',dice:v.rocketCriticalDice});
+   }
+  }
   if(defence.damage>0)exposures.push({attackId:JSON.stringify([s.id,i]),targetId:s.targetId,weaponCategory:standardDamageCategory,damageBeforeArmour:defence.damage});
  }
- return {attack:a,state:current,trace,exposures,complete:true,pending:null,baseSectionLedger:ledger};
+ return {attack:a,state:current,...(criticalTrial?{targetTrial:criticalTrial}:{}),trace,exposures,complete:true,pending:null,baseSectionLedger:ledger};
 }

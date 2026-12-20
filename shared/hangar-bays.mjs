@@ -38,7 +38,7 @@ export function hangarBayDefinitions(h){
 export function hangarBayCriticals(h,e,id){
  return hasIndependentBays(h)?{slow:e?.hangarBays?.[id]?.slow??0,collapse:e?.hangarBays?.[id]?.collapse??0}:{slow:e?.hangarSlow??0,collapse:e?.hangarCollapse??0};
 }
-export function hangarBayStates(h,trial,{destroyedSystems=[],powerOff=false,blocked=false,complementByBay={}}={}){
+export function hangarBayStates(h,trial,{destroyedSystems=[],inactiveSystems=[],powerOff=false,blocked=false,complementByBay={}}={}){
  return hangarBayDefinitions(h).map(b=>{
   const id=b.systemId,track=trial.condition?.damage?.tracks?.[id],critical=hangarBayCriticals(h,trial.condition?.effects,id);
   const marked=track?.marked??0,capacity=destroyedSystems.includes(id)||critical.collapse>=3?0:Math.max(0,b.capacity-marked);
@@ -46,7 +46,7 @@ export function hangarBayStates(h,trial,{destroyedSystems=[],powerOff=false,bloc
   const effectiveRate=quality==='standard'?rate:crewHangarRate(rate,complementByBay[id]??b.capacity,quality);
   const reasons=[];
   if(!capacity)reasons.push('Hangar Destroyed');
-  if(powerOff||trial.jump?.maintaining||trial.powerAllocation?.deactivated?.includes(id))reasons.push('Hangar Unpowered');
+  if(powerOff||trial.jump?.maintaining||trial.powerAllocation?.deactivated?.includes(id)||inactiveSystems.includes(id))reasons.push('Hangar Unpowered');
   if(blocked)reasons.push('Carrier Unavailable Or Pivoted / Rolled');
   if(!effectiveRate)reasons.push('Launch / Recovery Rate Reduced To Zero');
   return {...b,printedCapacity:b.capacity,capacity,marked,slow:critical.slow,collapse:critical.collapse,rate:reasons.length?0:effectiveRate,available:!reasons.length,reasons,

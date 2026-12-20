@@ -40,6 +40,7 @@ import {phaseRule} from './battle-phase-registry.mjs';
 import {failBattle as fail,trialOf as trial,liveShip as live,livingShipOwners as members,recordBattleEvent as record} from './battle-state-access.mjs';
 import {loseRecoveredObjects} from './recovery-objects.mjs';
 import {dropoutExplanation} from './roll-presentation.mjs';
+import {resolveEmMissileFighterDropouts} from './confederation-em-fighter.mjs';
 import {processFighterRepairs} from './fighter-repair.mjs';
 import {repairActors,snapshotRepairTurn} from './battle-self-repair.mjs';
 import {finishFighterCriticals} from './fighter-support.mjs';
@@ -246,7 +247,10 @@ function endTurn(s,die){
   }
   if(!resolveFighterShipDamage(s,{},die))return;
  }
- if(s.operations){resolveCapturedPilotFire(s,die);applyBattleElectroPulseDropouts(s,record);}
+ if(s.operations){
+  resolveCapturedPilotFire(s,die);applyBattleElectroPulseDropouts(s,record);
+  if(s.emMissileDropoutsResolvedTurn!==s.turn){const r=resolveEmMissileFighterDropouts(s.fighterFlights??[],s.turn,die);s.fighterFlights=r.flights;for(const event of r.events)record(s,'em_missile_fighter_dropout',event);s.emMissileDropoutsResolvedTurn=s.turn;}
+ }
  if(s.operations&&marineActors(s).length){next(s,'marine_attack');return;}
  if(s.operations){resolveMarineCaptures(s,die);finishFighterCriticals(s,die,record);}
  if((s.combatFlow!=='automatic'||s.ships.some(ship=>hasShadowDiffusers(hullProfile(trial(ship).libraryId))))&&beginCriticals(s))return;

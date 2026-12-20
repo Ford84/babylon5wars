@@ -340,3 +340,21 @@ create a launcher or infer an ammunition capacity. Fighter dropout, specialist
 systems and complete launcher registration remain unverified. Ionic Rocket
 Pod immediate critical routing and general damage-control actions also remain
 open; Stage 1 is not complete.
+
+### EM fighter and ionic rocket follow-up
+
+Staged EM missile fighter impacts now queue a non-physical D10 dropout check
+with the source's +5 modifier, resolved at end of turn. Working shields stop
+the hit, and the ordinary First One EM immunity remains in force. The staged
+Ionic Rocket Pod ship-impact replay now rolls and journals its separate
+2D10+2 critical, excluding the ordinary damage modifier; secondary rolls and
+diffuser choices remain in the ballistic replay checkpoint. Its normal
+end-turn damage check is still separate. Forced shutdown also blocks the
+affected independent hangar without destroying its capacity.
+
+The staged projectile now supports a reviewed launcher mount that explicitly
+supplies magazine capacity and rate; it still cannot create a launcher without
+those values. This is not complete Stage 1 acceptance: actual EM launcher
+magazine and purchase data remain unverified; fighter and specialist paths
+require integrated battle acceptance, including Chameleon and shuttle cases;
+general damage control is not implemented. No hull or weapon is enabled.

@@ -40,12 +40,12 @@ export function hangarOptions(s,ship){
  const reasons=[];
  if(e.shipDestroyed||ship.withdrawn)reasons.push('Carrier Unavailable');
  if(phaseRestrictions(t.condition.damage,s.turn).fighterBlocked)reasons.push('Shadow phasing prevents launch and recovery');
- if(e.powerOff||t.jump?.maintaining&&!isCapacitorHull(hull)||!independent&&!surpriseRestricted(t,s.turn)&&t.powerAllocation?.deactivated?.includes('hangar'))reasons.push('Hangar Unpowered');
+ if(e.powerOff||t.jump?.maintaining&&!isCapacitorHull(hull)||!independent&&((e.burstPower?.forced??[]).includes('hangar')||!surpriseRestricted(t,s.turn)&&t.powerAllocation?.deactivated?.includes('hangar')))reasons.push('Hangar Unpowered');
  if(!capacity)reasons.push(!independent&&!hangar?'No Hangar':'Hangar Destroyed');
  if(m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)reasons.push('Carrier Pivoted Or Rolled This Turn');
  const baseRate=damagedHangarRate(hull?.hangarRate??2,t.condition.effects.hangarCollapse),quality=crewQuality(hull);
  const complement=(s.shuttles??[]).filter(x=>x.carrierId===ship.id&&['aboard','deployed'].includes(x.status)).length+(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&['aboard','deployed'].includes(f.status)).reduce((n,f)=>n+fighterFlightStatus(f).activeCount,0);
- const bays=independent?hangarBayStates(hull,t,{destroyedSystems:e.destroyedSystems,powerOff:e.powerOff,blocked:reasons.length>0}):null;
+ const bays=independent?hangarBayStates(hull,t,{destroyedSystems:e.destroyedSystems,inactiveSystems:e.burstPower?.forced??[],powerOff:e.powerOff,blocked:reasons.length>0}):null;
  if(bays&&t.automaticRecovery?.turn===s.turn)for(const b of bays){b.automaticRecoveries=t.automaticRecovery.bays[b.systemId]??0;b.rate=Math.max(0,b.rate-b.automaticRecoveries);}
  const rate=bays?bays.reduce((n,b)=>n+b.rate,0):quality==='standard'?baseRate:crewHangarRate(baseRate,complement,quality);
  if(!rate&&(!bays||!bays.some(b=>b.available)))reasons.push('Launch / Recovery Rate Reduced To Zero');
