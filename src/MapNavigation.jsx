@@ -1,5 +1,5 @@
 import {orbitWorldOffset,DEFAULT_CAMERA_ORBIT,dragCameraOrbit,shipFacingOrbit,zoomMapView,releaseMapFocus} from '../shared/map-camera.mjs';
-import React,{createContext,useContext,useEffect,useState} from 'react';
+import React,{createContext,useContext,useEffect,useState,useRef} from 'react';
 import {createPortal} from 'react-dom';
 export const FullscreenMapNavigation=createContext(null);
 // Portal only the presentation controls; camera state and canvas stay in the map.
@@ -11,16 +11,31 @@ export function MapFooter({children}){
  const fullscreen=useContext(FullscreenMapNavigation);
  return fullscreen?.enabled&&fullscreen.target?createPortal(<details className="battle-hud-map-help"><summary>Map Help &amp; Legend</summary>{children}</details>,fullscreen.target):<div className="battle-map-footer">{children}</div>;
 }
-export function useMapNavigation(selected,rows,allowOrbit=false,ships=[],columns=20,shape){
+export function useMapNavigation(selected,rows,allowOrbit=false,ships=[],columns=20,shape,actingId){
  const [view,setView]=useState({zoom:1,focusId:null,panX:0,panZ:0,...DEFAULT_CAMERA_ORBIT});
+ const viewRef=useRef(view),autoFocus=useRef(null);
+ viewRef.current=view;
+ const actingAvailable=!!actingId&&ships.some(s=>s.id===actingId&&!s.withdrawn);
+ // Follow the order recipient when it changes. Manual navigation remains
+ // available until the next recipient takes orders.
+ useEffect(()=>{
+  if(actingAvailable){
+   if(!autoFocus.current)autoFocus.current={previous:viewRef.current,id:actingId};
+   else autoFocus.current.id=actingId;
+   setView(v=>({...v,focusId:actingId,zoom:Math.max(4,v.zoom),panX:0,panZ:0}));
+  }else if(autoFocus.current){
+   const {previous,id}=autoFocus.current;autoFocus.current=null;
+   setView(v=>v.focusId===id?previous:v);
+  }
+ },[actingId,actingAvailable]);
  const zoomBy=factor=>setView(v=>allowOrbit?zoomMapView(v,factor):({...v,zoom:Math.min(12,Math.max(.4,v.zoom*factor))}));
- const releaseFocus=()=>setView(v=>releaseMapFocus(v,ships,columns,rows,shape));
- const focus=id=>setView(v=>({...v,zoom:Math.max(4,v.zoom),focusId:id,panX:0,panZ:0}));
- const pan=(x,z)=>setView(v=>{const p=orbitWorldOffset(x,z,allowOrbit?v.yaw:0),step=rows*19/v.zoom*.2;return {...v,panX:v.panX+p.x*step,panZ:v.panZ+p.z*step};});
+ const releaseFocus=()=>{autoFocus.current=null;setView(v=>releaseMapFocus(v,ships,columns,rows,shape));};
+ const focus=id=>{autoFocus.current=null;setView(v=>({...v,zoom:Math.max(4,v.zoom),focusId:id,panX:0,panZ:0}));};
+ const pan=(x,z)=>{autoFocus.current=null;setView(v=>{const p=orbitWorldOffset(x,z,allowOrbit?v.yaw:0),step=rows*19/v.zoom*.2;return {...v,panX:v.panX+p.x*step,panZ:v.panZ+p.z*step};});};
  const rotate=allowOrbit?(dx,dy)=>setView(v=>({...v,...dragCameraOrbit(v,dx,dy)})):null;
  const resetViewpoint=allowOrbit?()=>setView(v=>({...v,...DEFAULT_CAMERA_ORBIT})):null;
- const alongShip=allowOrbit?ship=>setView(v=>({...v,...shipFacingOrbit(ship.facing),focusId:ship.id,zoom:Math.max(4,v.zoom),panX:0,panZ:0})):null;
- return {view,zoomBy,focus,releaseFocus,pan,rotate,resetViewpoint,alongShip,reset:()=>setView(v=>({...v,zoom:1,focusId:null,panX:0,panZ:0}))};
+ const alongShip=allowOrbit?ship=>{autoFocus.current=null;setView(v=>({...v,...shipFacingOrbit(ship.facing),focusId:ship.id,zoom:Math.max(4,v.zoom),panX:0,panZ:0}));}:null;
+ return {view,zoomBy,focus,releaseFocus,pan,rotate,resetViewpoint,alongShip,reset:()=>{autoFocus.current=null;setView(v=>({...v,zoom:1,focusId:null,panX:0,panZ:0}));}};
 }
 export default function MapNavigation({navigation:n,ships,selected,setSelected}){
  const ship=ships.find(s=>s.id===selected&&!s.withdrawn&&Number.isInteger(s.facing)&&!['ballistic-marker','jump-point'].includes(s.kind));
