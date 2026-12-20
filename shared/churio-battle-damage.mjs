@@ -1,0 +1,190 @@
+export const CHURIO_BATTLE_DAMAGE = [
+  {
+    "hullId": "centauri-primus-varla-prido",
+    "label": "Varla Prido",
+    "marked": {
+      "port_structure": 27,
+      "starboard_structure": 9,
+      "primary_structure": 26,
+      "laser_1": 6,
+      "twin_10": 6,
+      "twin_12": 2
+    },
+    "effects": {
+      "weapons": {
+        "twin_12": {
+          "rangeLoss": 0,
+          "damageLoss": 0
+        }
+      },
+      "thrusters": {},
+      "engineLoss": 0,
+      "sensorLoss": 0,
+      "reactorLoss": 0,
+      "initiativeLoss": 0,
+      "fireControlLoss": 0,
+      "offensiveLimited": false,
+      "hangarSlow": 0,
+      "hangarCollapse": 0
+    },
+    "destroyedSections": [],
+    "sectionsLost": []
+  },
+  {
+    "hullId": "centauri-demos-v3-2e-sf",
+    "label": "Demos 1",
+    "marked": {
+      "plasma_accelerator": 6,
+      "heavy_starboard": 8,
+      "forward_structure": 23,
+      "forward_port_thrust": 10
+    },
+    "effects": {
+      "weapons": {
+        "plasma_accelerator": {
+          "rangeLoss": 0,
+          "damageLoss": 2
+        }
+      },
+      "thrusters": {
+        "forward_starboard_thrust": {
+          "outletFailures": 1,
+          "efficiencyLosses": 0
+        }
+      },
+      "engineLoss": 0,
+      "sensorLoss": 0,
+      "reactorLoss": 0,
+      "initiativeLoss": 0,
+      "fireControlLoss": 0,
+      "offensiveLimited": false,
+      "hangarSlow": 0,
+      "hangarCollapse": 0
+    },
+    "destroyedSections": [],
+    "sectionsLost": []
+  },
+  {
+    "hullId": "centauri-demos-v3-2e-sf",
+    "label": "Demos 2",
+    "marked": {},
+    "effects": {
+      "weapons": {},
+      "thrusters": {
+        "aft_starboard_thrust": {
+          "outletFailures": 1,
+          "efficiencyLosses": 0
+        },
+        "port_thrust": {
+          "outletFailures": 0,
+          "efficiencyLosses": 0
+        }
+      },
+      "engineLoss": 0,
+      "sensorLoss": 0,
+      "reactorLoss": 0,
+      "initiativeLoss": 0,
+      "fireControlLoss": 0,
+      "offensiveLimited": false,
+      "hangarSlow": 0,
+      "hangarCollapse": 0
+    },
+    "destroyedSections": [],
+    "sectionsLost": []
+  },
+  {
+    "hullId": "centauri-mograth-churio",
+    "label": "Mograth",
+    "marked": {
+      "matter_port": 7,
+      "matter_starboard": 7,
+      "twin_port": 6,
+      "twin_starboard": 5,
+      "primary_structure": 41,
+      "forward_starboard_thrust": 3,
+      "port_thrust": 6,
+      "engine": 3
+    },
+    "effects": {
+      "weapons": {
+        "twin_starboard": {
+          "rangeLoss": 0,
+          "damageLoss": 0,
+          "destroyedGuns": [
+            2
+          ]
+        }
+      },
+      "thrusters": {
+        "forward_starboard_thrust": {
+          "outletFailures": 0,
+          "efficiencyLosses": 1
+        },
+        "port_thrust": {
+          "outletFailures": 0,
+          "efficiencyLosses": 0
+        }
+      },
+      "engineLoss": 0,
+      "sensorLoss": 0,
+      "reactorLoss": 0,
+      "initiativeLoss": 0,
+      "fireControlLoss": 0,
+      "offensiveLimited": false,
+      "hangarSlow": 0,
+      "hangarCollapse": 0
+    },
+    "destroyedSections": [],
+    "sectionsLost": []
+  },
+  {
+    "hullId": "centauri-maximus-v2-2e-sf",
+    "label": "Maximus",
+    "marked": {},
+    "effects": {
+      "weapons": {},
+      "thrusters": {},
+      "engineLoss": 0,
+      "sensorLoss": 0,
+      "reactorLoss": 0,
+      "initiativeLoss": 0,
+      "fireControlLoss": 0,
+      "offensiveLimited": false,
+      "hangarSlow": 0,
+      "hangarCollapse": 0
+    },
+    "destroyedSections": [],
+    "sectionsLost": []
+  }
+];
+
+// Churio Battle, last saved snapshot: start of turn 7, power phase.
+// The game was still active. These are the recorded marks and critical effects,
+// with no repair or unrecorded surrender damage inferred.
+export function churioBattleDamage(slot,hullId){
+ if(!Number.isInteger(slot)||slot<0||slot>=CHURIO_BATTLE_DAMAGE.length)return null;
+ const entry=CHURIO_BATTLE_DAMAGE[slot];
+ return entry.hullId===hullId?entry:null;
+}
+export function validateChurioDamageSlots(entries){
+ const used=new Set();
+ for(const e of entries){
+  if(e.churioDamageSlot===undefined)continue;
+  if(!churioBattleDamage(e.churioDamageSlot,e.catalogId)||used.has(e.churioDamageSlot))throw new RangeError('Invalid or duplicate Churio battle damage slot');
+  used.add(e.churioDamageSlot);
+ }
+}
+export function applyChurioBattleDamage(condition,hull,slot){
+ const entry=churioBattleDamage(slot,hull.id);
+ if(!entry)throw new RangeError('Invalid Churio battle damage slot');
+ const result=structuredClone(condition);
+ for(const [id,marked] of Object.entries(entry.marked)){
+  const system=hull.scs.systems.find(s=>s.id===id),track=result.damage.tracks[id];
+  if(!system||!track||!Number.isInteger(marked)||marked<0||marked>system.boxes)throw new RangeError('Invalid recorded Churio damage: '+id);
+  track.marked=marked;
+ }
+ result.effects=structuredClone(entry.effects);
+ result.damage.destroyedSections=[...entry.destroyedSections];
+ result.damage.sectionsLost=[...entry.sectionsLost];
+ return result;
+}
