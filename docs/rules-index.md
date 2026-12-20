@@ -643,6 +643,17 @@ accepts the two-die sum for this check and applies the +2 without accumulated
 damage modifiers. The live ballistic route still needs the immediate
 dice, choice and effect integration.
 
+The supplied Confederation weapon table, EM Missile entry (table 19 column 4),
+specifies non-physical shutdown and D10 structure power loss. The designer
+confirmed shutdown lasts the battle and any operating shield, including the
+hybrid, prevents hull contact. The staged ship ballistic replay checks
+protection first and records unshielded effects without physical damage. A
+damaged shield's disabled absorption is treated as not providing protection.
+`tests/confederation-power-loss.test.mjs` and
+`tests/confederation-constellation-battle.test.mjs` cover state persistence,
+shield protection, recorded structure dice and nacelle disable. Fighter and
+specialist impacts and launcher acceptance remain open.
+
 ### Confederation Constellation source and candidates
 
 The source SCS is Federation Constellation Patrol Cruiser v4 2E/ST,

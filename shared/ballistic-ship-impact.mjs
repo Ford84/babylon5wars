@@ -1,4 +1,7 @@
-import {regenerativeGeometryChoices} from './regenerative-combat.mjs';
+import {regenerativeGeometryChoices,regenerativeFacing} from './regenerative-combat.mjs';
+import {resolveEmMissileImpact} from './permanent-power-loss.mjs';
+import {fixedSystemPower,shockReactorCapacityForHull} from './advanced-ship-state.mjs';
+import {VORCHAN_LIBRARY_RECORD} from './vorchan-trial-library.mjs';
 import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {automaticBallisticCount} from './first-one-supplementary.mjs';
@@ -123,12 +126,25 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
  const trace=[],exposures=[];let ledger=structuredClone(baseSectionLedger);
  const context={actorId,unitId:s.sourceId,targetId:s.targetId,attackId:s.id};
  for(let i=0;i<a.result.hits&&!current.shipDestroyed;i++){
+  const c=choices[i]??{},isEm=s.weaponId==='confederation-em-missile';
+  let emFace=null;
+  if(isEm){
+   const targetHull=hullProfile(current.libraryId??VORCHAN_LIBRARY_RECORD.id);
+   if(p.shield?.strength>0&&!p.shield.absorptionDisabled){trace.push({hitIndex:i+1,kind:'shielded'});continue;}
+   if(current.regenerativeShields){
+    const facingChoices=regenerativeGeometryChoices({hull:targetHull,attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',choice:c.regenerativeFacing});
+    if(facingChoices)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'regenerative',choices:facingChoices},baseSectionLedger:ledger};
+    emFace=regenerativeFacing(p.incoming.relative,c.regenerativeFacing);
+   }
+   const protectedHit=resolveEmMissileImpact({condition:{damage:current}},{hull:targetHull,turn,shield:p.shield,regenerativeFacing:emFace,protectionOnly:true});
+   if(protectedHit.effect.kind==='shielded'){trace.push({hitIndex:i+1,...protectedHit.effect});continue;}
+  }
   let v=a.volleys[i];if(!v){
    const rolled=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0,surprise:a.campaignSurprise===true});
    const [locationRoll]=rollDice(die,20,1,{...context,label:locationLabel+' Hit Location',hitIndex:i+1});
    v=a.volleys[i]={...rolled,locationRoll,primaryRoll:null};
   }
-  const c=choices[i]??{},side=['port','starboard'].includes(p.direction),relative=p.incoming.relative;
+  const side=['port','starboard'].includes(p.direction),relative=p.incoming.relative;
   const targetHull=hullProfile(current.libraryId),automaticSide=!isStarbase(targetHull)&&side&&!targetHull?.hitCharts?.[p.direction]&&Number.isFinite(relative)&&Math.abs(relative-90)>1e-8&&Math.abs(relative-270)>1e-8?(relative<90||relative>270?'forward':'aft'):null;
   let sideChoice=automaticSide??c.sideChoice??null;
   if(isStarbase(targetHull)){
@@ -144,6 +160,14 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
   if(h.choiceType==='shadowReroll'&&v.shadowReroll==null)[v.shadowReroll]=rollDice(die,20,1,{...context,label:locationLabel+' Shadow Pilot Hit Location',hitIndex:i+1});
   if(h.choiceType==='primaryRoll'||!h.requiresChoice&&current.sectionsLost?.includes(h.section)){
    if(v.primaryRoll===null)[v.primaryRoll]=rollDice(die,20,1,{...context,label:locationLabel+' Primary Hit Location',hitIndex:i+1});
+  }
+  if(isEm){
+   const hit=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,turn,damage:0,incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
+   if(hit.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:hit.choiceType,choices:hit.choices},baseSectionLedger:ledger};
+   const targetHull=hullProfile(current.libraryId??VORCHAN_LIBRARY_RECORD.id),section=hit.hit.section,id=hit.hit.systemId??targetHull.scs.systems.find(x=>x.kind==='structure'&&x.section===section)?.id??targetHull.scs.systems.find(x=>x.kind==='structure'&&x.section==='primary')?.id,system=targetHull.scs.systems.find(x=>x.id===id);
+   if(system?.kind==='structure'&&v.structureRoll==null)[v.structureRoll]=rollDice(die,10,1,{...context,label:'EM Missile Power Loss',hitIndex:i+1});
+   const result=resolveEmMissileImpact({condition:{damage:current}},{hull:targetHull,turn,regenerativeFacing:emFace,systemId:id,systemPower:fixedSystemPower(targetHull),structureRoll:v.structureRoll,capacity:system?.kind==='structure'?shockReactorCapacityForHull(targetHull):null});
+   current=result.trial.condition.damage;trace.push({hitIndex:i+1,...result.effect});continue;
   }
   let defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:standardDamageCategory});
   const facingChoices=regenerativeGeometryChoices({hull:hullProfile(current.libraryId),attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',choice:c.regenerativeFacing});

@@ -25,6 +25,7 @@ function stateValid(state,profile){
  if(profile.generated)require(int(state.chargedTurns,0,profile.armingTurns)&&state.stored===(state.chargedTurns===profile.armingTurns?1:0)&& (state.online||state.chargedTurns===0),'Invalid generated torpedo charge state');
 }
 export function newBallisticLauncher({profile=BALLISTIC_TORPEDO,turn=1,stored=profile.capacity,online=true,loadout=null}={}){
+ require(!profile.impactOnly,'Projectile-only profile cannot create a launcher');
  const load=profile.magazine?purchaseMissileMagazine(profile.id,loadout??{[missileRack(profile.id).defaultType]:stored},{executableOnly:true}):null;
  if(load)stored=load.stored;
  const state={turn,stored:online||profile.magazine||profile.confederationGenerated||profile.finiteAmmo?stored:0,online,...(load?{missileCounts:load.counts}:{}),...(profile.generated||profile.magazine?{chargedTurns:online&&stored?profile.armingTurns:0}: {})};stateValid(state,profile);return state;

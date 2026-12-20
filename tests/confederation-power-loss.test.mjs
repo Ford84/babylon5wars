@@ -173,6 +173,99 @@ test('EM missile structure loss uses a checked d10 and causes no physical damage
  assert.throws(()=>applyEmMissileStructureLoss(trial,{systemId:'reactor',hull,roll:1,capacity}),RangeError);
 });
 
+test('EM missile shutdown persists for battle without physical damage or ionic repair recovery',async()=>{
+ const {applyEmMissileSystemHit}=await import('../shared/permanent-power-loss.mjs');
+ const {fixedSystemPower}=await import('../shared/advanced-ship-state.mjs');
+ const {projectTrial}=await import('../shared/ship-condition.mjs');
+ const {initialWeaponHistory}=await import('../shared/weapon-resolution.mjs');
+ const hull=hullProfile(base.id),power=fixedSystemPower(hull),id='twin_nose_port';
+ const trial={libraryId:base.id,condition:newCondition(base.id),weaponReadiness:initialWeaponHistory(1,base.id)};
+ const hit=applyEmMissileSystemHit(trial,{systemId:id,hull,turn:2,systemPower:power});
+ assert.equal(hit.condition.damage.tracks[id].marked,0);
+ const projected=projectTrial(hit,2);
+ assert.equal(projected.weaponReadiness[id][1].lastFiredTurn,2);
+ assert.ok(effectiveCondition(projected,2).burstPower.forced.includes(id));
+ assert.ok(effectiveCondition(projectTrial(projected,6),6).burstPower.forced.includes(id));
+ assert.equal(projected.condition.damage.emMissileShutdown[id].power,power[id]);
+ assert.equal(trial.condition.damage.emMissileShutdown,undefined);
+ const reactor=hull.scs.systems.find(s=>s.kind==='reactor');
+ const disabled=applyEmMissileSystemHit(trial,{systemId:reactor.id,hull,turn:2,systemPower:power});
+ assert.equal(effectiveCondition(disabled,2).powerOff,true);
+ assert.equal(effectiveCondition(disabled,5).shipDestroyed,false);
+ assert.throws(()=>applyEmMissileSystemHit(trial,{systemId:'forward_structure',hull,turn:2,systemPower:power}),/Invalid/);
+});
+
+test('EM missile disables a verified warp nacelle for the battle without physical damage',async()=>{
+ const {setHullScopeResolver}=await import('../shared/hull-registry.mjs');
+ const {applyEmMissileSystemHit}=await import('../shared/permanent-power-loss.mjs');
+ const {projectTrial}=await import('../shared/ship-condition.mjs');
+ const id='custom-test:em-warp',h=structuredClone(hullProfile(base.id));h.id=id;
+ h.scs.systems.push({id:'warp_a',kind:'warp-engine',section:'aft',verified:true,boxes:8,armour:0,powerRequired:0});
+ h.warpDrive={verified:true,delay:3,engineIds:['warp_a']};
+ setHullScopeResolver(()=>new Map([[id,h]]));
+ try{
+  const trial={libraryId:id,condition:newCondition(id)};
+  const hit=applyEmMissileSystemHit(trial,{hull:h,systemId:'warp_a',turn:1,systemPower:{warp_a:0}});
+  assert.equal(hit.condition.damage.tracks.warp_a.marked,0);
+  assert.equal(projectTrial(hit,4).condition.damage.warpDrive.engines.warp_a.disabled,true);
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('EM shutdown of one command system leaves an available backup',async()=>{
+ const {availableCommandSystems}=await import('../shared/command-systems.mjs');
+ const hull=structuredClone(hullProfile(base.id)),command=hull.scs.systems.find(s=>s.kind==='command');
+ hull.scs.systems.push({...command,id:'backup_command'});
+ const trial={condition:newCondition(base.id)};
+ trial.condition.damage.tracks.backup_command={marked:0};
+ trial.condition.damage.emMissileShutdown={[command.id]:{turn:1,power:0}};
+ assert.deepEqual(availableCommandSystems(hull,trial).map(s=>s.id),['backup_command']);
+});
+
+test('EM missile is stopped by active shields or applies the chosen unshielded hit',async()=>{
+ const {resolveEmMissileImpact}=await import('../shared/permanent-power-loss.mjs');
+ const {fixedSystemPower}=await import('../shared/advanced-ship-state.mjs');
+ const hull=hullProfile(base.id),trial={libraryId:base.id,condition:newCondition(base.id)},systemPower=fixedSystemPower(hull),capacity=shockReactorCapacityForHull(hull);
+ for(const shieldType of ['em','gravitic','confederation-em-gravitic']){
+  const result=resolveEmMissileImpact(trial,{hull,turn:1,shield:{id:'shield',shieldType,strength:3}});
+  assert.equal(result.effect.kind,'shielded');
+  assert.deepEqual(result.trial,trial);
+ }
+ const regen=structuredClone(trial);regen.condition.damage.regenerativeShields={covered:{forward:true},strength:{forward:4}};
+ assert.equal(resolveEmMissileImpact(regen,{hull,turn:1,regenerativeFacing:'forward'}).effect.kind,'shielded');
+ assert.throws(()=>resolveEmMissileImpact(regen,{hull,turn:1}),/facing/);
+ regen.condition.damage.regenerativeShields.strength.forward=0;
+ const loss=resolveEmMissileImpact(regen,{hull,turn:1,regenerativeFacing:'forward',systemId:'forward_structure',structureRoll:7,capacity});
+ assert.equal(loss.trial.condition.damage.permanentPowerLoss,7);
+ assert.equal(loss.trial.condition.damage.tracks.forward_structure.marked,0);
+ const hit=resolveEmMissileImpact(trial,{hull,turn:1,shield:{strength:3,absorptionDisabled:true},systemId:'twin_nose_port',systemPower});
+ assert.equal(hit.effect.kind,'shutdown');
+ assert.ok(effectiveCondition(hit.trial,4).burstPower.forced.includes('twin_nose_port'));
+});
+
+test('EM missile ballistic replay stops at shields and replays unshielded structure loss',async()=>{
+ const {advanceBallisticShipAttack}=await import('../shared/ballistic-ship-impact.mjs');
+ const {newBallisticLauncher}=await import('../shared/ballistic-weapons.mjs');
+ const {ballisticProfile}=await import('../shared/weapons/confederation-em-missile.mjs');
+ const state=newCondition(base.id).damage;
+ const attack={salvo:{id:'em',sourceId:'source',targetId:'target',ownerId:'p1',weaponId:ballisticProfile.id,count:1},preview:{origin:{id:'source',q:0,r:1},targetGeometry:{id:'target',q:0,r:0,facing:1},direction:'forward',incoming:{relative:0},defenderId:'p2',shield:{id:'hybrid',shieldType:'confederation-em-gravitic',strength:3}},result:{hits:1},volleys:[]};
+ const noDice=()=>{throw Error('Shielded missile must not roll a hit location');};
+ const blocked=advanceBallisticShipAttack(attack,state,{turn:1,die:noDice});
+ assert.equal(blocked.complete,true);assert.equal(blocked.trace[0].kind,'shielded');
+ assert.deepEqual(blocked.state,state);
+ attack.preview.shield=null;attack.volleys=[{damage:0,locationRoll:10,primaryRoll:null,structureRoll:7}];
+ const hit=advanceBallisticShipAttack(attack,state,{turn:1,die:noDice});
+ assert.equal(hit.complete,true);assert.equal(hit.state.permanentPowerLoss,7);
+ assert.equal(hit.state.tracks.forward_structure.marked,0);
+ assert.equal(advanceBallisticShipAttack(hit.attack,state,{turn:1,die:noDice}).state.permanentPowerLoss,7);
+ attack.volleys=[{damage:0,locationRoll:6,primaryRoll:null}];
+ const pending=advanceBallisticShipAttack(attack,state,{turn:1,die:noDice});
+ assert.equal(pending.pending.choiceType,'system');
+ const picked=advanceBallisticShipAttack(pending.attack,state,{turn:1,die:noDice,choices:{0:{systemChoice:'twin_nose_port'}}});
+ assert.equal(picked.complete,true);assert.equal(picked.state.tracks.twin_nose_port.marked,0);
+ assert.equal(picked.state.emMissileShutdown.twin_nose_port.turn,1);
+ assert.throws(()=>newBallisticLauncher({profile:ballisticProfile}),/Projectile-only/);
+});
+
 test('ionic hits reset jump recharge once and make a shut-down jump engine unavailable',async()=>{
  const {applyVorchanStandardVolley}=await import('../shared/vorchan-damage.mjs');
  const {projectTrial}=await import('../shared/ship-condition.mjs');

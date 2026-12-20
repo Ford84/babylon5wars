@@ -34,8 +34,9 @@ export function burstPowerConstraints(trial,turn,destroyedSystems=[]){
  const s=trial?.condition?.damage?.burstBeam;
  const entries=Object.entries(s?.poweredHits??{}).filter(([id,x])=>x.forceTurn===turn&&!destroyedSystems.includes(id));
  const ionic=Object.entries(trial?.condition?.damage?.ionicShutdown??{}).filter(([id,x])=>x.turn<=turn&&!destroyedSystems.includes(id));
+ const missile=Object.entries(trial?.condition?.damage?.emMissileShutdown??{}).filter(([id,x])=>x.turn<=turn&&!destroyedSystems.includes(id));
  const costs=new Map(entries.map(([id,x])=>[id,x.brownout]));
- for(const [id,x] of ionic)costs.set(id,Math.max(costs.get(id)??0,x.power));
+ for(const [id,x] of [...ionic,...missile])costs.set(id,Math.max(costs.get(id)??0,x.power));
  return {permanentLoss:s?.permanentLoss??0,brownout:[...costs.values()].reduce((n,x)=>n+x,0),forced:[...costs.keys()]};
 }
 export function burstCriticalModifier(trial,turn,systemId){

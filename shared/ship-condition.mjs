@@ -68,10 +68,11 @@ export function effectiveCondition(trial,turn){
  const shipDestroyed=specialist.shipDestroyed||!!d.shipDestroyed||dead('primary_structure')||dead('primary-structure')||dead(reactorId)&&reactorDestroysHull(hullProfile(trial.libraryId));
  const command=commandEffects(hullProfile(trial.libraryId),trial,turn);
  const autonomous=vorlonAutonomous(hull,trial);
- const commandDisabled=temporary.commandDisabled||(command?command.disabled:(!autonomous&&dead('command'))||e.disabledTurn===turn)||satelliteOffline(trial,turn)||(isOrbitalSatellite(hull)&&(trial.osatControlLost||trial.osatStabiliseThrough>=turn));
+ const emOff=id=>(d.emMissileShutdown?.[id]?.turn??Infinity)<=turn;
+ const commandDisabled=temporary.commandDisabled||(!hasBackupCommand(hull)&&systems.some(s=>s.kind==='command'&&emOff(s.id)))||(command?command.disabled:(!autonomous&&dead('command'))||e.disabledTurn===turn)||satelliteOffline(trial,turn)||(isOrbitalSatellite(hull)&&(trial.osatControlLost||trial.osatStabiliseThrough>=turn));
  const hazardEffects=trial.terrainHazardEffects?.turn===turn?trial.terrainHazardEffects:{},burst=burstPowerConstraints(trial,turn,destroyed),specialLoss=(d.shockPowerLoss??0)+burst.permanentLoss+(d.permanentPowerLoss??0),shockPowerLoss=d.shockPowerLoss??0,capacity=specialLoss?shockReactorCapacityForHull(hullProfile(trial.libraryId)||LIB):null;
  const baseLoss=specialLoss?Math.min(capacity,e.reactorLoss+specialLoss):e.reactorLoss,reactorLoss=baseLoss+burst.brownout+(hazardEffects.powerLoss??0),shockReactorDrained=specialLoss>0&&baseLoss>=capacity;
- const powerOff=!isCapacitorHull(hull)&&(shockReactorDrained||dead(reactorId)||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true);
+ const powerOff=!isCapacitorHull(hull)&&(shockReactorDrained||dead(reactorId)||emOff(reactorId)||trial.powerAllocation?.turn===turn&&trial.powerAllocation.reactorShutdown===true);
  const permanentShort=e.engineShort?.turn===turn?e.engineShort.mode:null;
  const engineShort=permanentShort==='off'||temporary.engineShort==='off'?'off':permanentShort??temporary.engineShort;
  const inactiveSystems=[...new Set([...(trial.powerAllocation?.turn===turn?trial.powerAllocation.deactivated??[]:[]),...burst.forced])];
@@ -116,8 +117,8 @@ export function projectTrial(trial,turn){
   delete n.jump.extraRechargePoints;delete n.jump.extraRechargeTurn;
   n.ionicJumpResetAppliedTurn=resetTurn;
  }
- for(const [id,hit] of Object.entries(n.condition.damage.ionicShutdown??{})){
-  if(hit.turn>turn||n.ionicChargeReset?.[id]===hit.turn)continue;
+ for(const [id,hit] of [...Object.entries(n.condition.damage.ionicShutdown??{}),...Object.entries(n.condition.damage.emMissileShutdown??{})]){
+  if(hit.turn>turn||(n.ionicChargeReset?.[id]??0)>=hit.turn)continue;
   for(const gun of Object.values(n.weaponReadiness?.[id]??{})){gun.lastActivatedTurn=hit.turn+1;gun.lastFiredTurn=hit.turn;}
   n.ionicChargeReset??={};n.ionicChargeReset[id]=hit.turn;
  }

@@ -9,6 +9,18 @@ import {initialiseBallisticLaunchers} from '../shared/ballistic-battle.mjs';
 import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 
+test('Constellation regenerative shield stops an EM missile before hit location',async()=>{
+ const {advanceBallisticShipAttack}=await import('../shared/ballistic-ship-impact.mjs');
+ const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
+ try{
+  const state=newCondition(h.id).damage;
+  const attack={salvo:{id:'em',sourceId:'source',targetId:'target',ownerId:'p1',weaponId:'confederation-em-missile',count:1},preview:{origin:{id:'source',q:0,r:1},targetGeometry:{id:'target',q:0,r:0,facing:1},direction:'forward',incoming:{relative:0},defenderId:'p2'},result:{hits:1},volleys:[]};
+  const result=advanceBallisticShipAttack(attack,state,{turn:1,die:()=>{throw Error('No hit location should be rolled');}});
+  assert.equal(result.complete,true);assert.equal(result.trace[0].kind,'shielded');
+  assert.deepEqual(result.state,state);
+ }finally{setHullScopeResolver(()=>null);}
+});
+
 test('provisional Constellation launches an independent photon hit through a battle turn',()=>{
  const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
  try{

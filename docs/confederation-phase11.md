@@ -325,3 +325,18 @@ as the sum of two D10s plus two, excluding ordinary damage modifiers.
 The ballistic battle path does not yet roll or apply that critical immediately.
 EM missile timing and hybrid shield targeting remain unresolved in the
 Confederation Rules Compendium, chapter 13.
+
+### EM missile designer decision and staged impact
+
+The designer has ruled that an EM missile's system shutdown lasts for the
+remainder of the battle, and that any operating shield, including the hybrid,
+prevents contact with the hull. The staged ship ballistic impact path now
+checks a covering conventional or regenerative shield before rolling a hit
+location. An unshielded hit applies the non-physical system shutdown or the
+server-rolled D10 permanent structure power loss. An affected warp nacelle is
+disabled for the battle, and weapon charge is reset. The shutdown is not
+cleared by ordinary physical repair. The projectile-only profile does not
+create a launcher or infer an ammunition capacity. Fighter dropout, specialist
+systems and complete launcher registration remain unverified. Ionic Rocket
+Pod immediate critical routing and general damage-control actions also remain
+open; Stage 1 is not complete.

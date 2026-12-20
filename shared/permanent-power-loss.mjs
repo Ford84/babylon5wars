@@ -19,6 +19,38 @@ export function applyEmMissileStructureLoss(trial,{systemId,hull,roll,capacity})
  return applyPermanentPowerLoss(trial,{amount:roll,capacity});
 }
 
+// Designer decision: an unshielded EM missile hit shuts the selected system
+// down for the battle, without marking any physical damage boxes.
+export function applyEmMissileSystemHit(trial,{systemId,hull,turn,systemPower}){
+ const system=hull?.scs?.systems?.find(s=>s.id===systemId),track=trial?.condition?.damage?.tracks?.[systemId];
+ if(!system?.verified||system.kind==='structure'||!track||track.marked>=system.boxes||!Number.isSafeInteger(turn)||turn<1||!systemPower||typeof systemPower!=='object')throw new RangeError('Invalid EM missile system hit');
+ const power=systemPower[systemId]??0;
+ if(!Number.isSafeInteger(power)||power<0)throw new RangeError('Invalid system power');
+ const next=structuredClone(trial),damage=next.condition.damage;
+ damage.emMissileShutdown??={};
+ if(!damage.emMissileShutdown[systemId])damage.emMissileShutdown[systemId]={turn,power};
+ if(system.kind==='warp-engine'&&damage.warpDrive?.engines?.[systemId])damage.warpDrive=disableWarpEngine(damage.warpDrive,{id:systemId,turn});
+ return next;
+}
+
+// The battle caller supplies its authoritative covering shield and selected
+// regenerative facing. A working shield stops this non-physical missile.
+// Dice and hit location are required only after protection fails.
+export function resolveEmMissileImpact(trial,{hull,turn,shield=null,regenerativeFacing=null,systemId=null,systemPower={},structureRoll=null,capacity=null,protectionOnly=false}){
+ if(!trial?.condition?.damage||!hull?.scs?.systems||!Number.isSafeInteger(turn)||turn<1)throw new RangeError('Invalid EM missile impact');
+ if(shield&&Number.isFinite(shield.strength)&&shield.strength>0&&!shield.absorptionDisabled)return {trial:structuredClone(trial),effect:{kind:'shielded'}};
+ const regen=trial.condition.damage.regenerativeShields;
+ if(regen){
+  if(!['forward','aft','port','starboard'].includes(regenerativeFacing))throw new RangeError('Regenerative facing required');
+  if(regen.covered?.[regenerativeFacing]&&regen.strength?.[regenerativeFacing]>0)return {trial:structuredClone(trial),effect:{kind:'shielded',facing:regenerativeFacing}};
+ }
+ if(protectionOnly)return {trial:structuredClone(trial),effect:{kind:'unshielded'}};
+ const system=hull.scs.systems.find(s=>s.id===systemId);
+ if(!system?.verified)throw new RangeError('Verified EM missile hit location required');
+ if(system.kind==='structure')return {trial:applyEmMissileStructureLoss(trial,{systemId,hull,roll:structureRoll,capacity}),effect:{kind:'power-loss',systemId,roll:structureRoll}};
+ return {trial:applyEmMissileSystemHit(trial,{systemId,hull,turn,systemPower}),effect:{kind:'shutdown',systemId}};
+}
+
 // Apply the reviewed ionic effects to the actual tracks reached by one
 // resolved standard volley. The source profile is supplied by the firing
 // weapon, never inferred from a generic Ion or EM damage category.

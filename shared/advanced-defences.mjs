@@ -27,7 +27,7 @@ export function sensorProfile(u){
  if(!cfg?.verified||!cfg.advancedSensors||!t)return h;
  const active=(cfg.sensorIds??[]).some(id=>{
   const system=h.scs?.systems.find(s=>s.id===id&&s.kind==='sensor'),track=t.condition?.damage?.tracks?.[id];
-  return system&&track&&track.marked<system.boxes&&!(t.powerAllocation?.deactivated??[]).includes(id)&&!t.condition?.damage?.ionicShutdown?.[id];
+  return system&&track&&track.marked<system.boxes&&!(t.powerAllocation?.deactivated??[]).includes(id)&&!t.condition?.damage?.ionicShutdown?.[id]&&!t.condition?.damage?.emMissileShutdown?.[id];
  });
  return active?h:{...h,confederationSensors:{...cfg,advancedSensors:false}};
 }
