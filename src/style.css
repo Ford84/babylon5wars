@@ -275,3 +275,13 @@ html:has(.battle-fullscreen){overflow:hidden}
   padding: 0.4rem;
   margin-block: 0.5rem;
 }
+
+@keyframes ship-pivot-clockwise { to { transform: rotate(360deg); } }
+@keyframes ship-pivot-counterclockwise { to { transform: rotate(-360deg); } }
+@keyframes ship-roll-profile { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+.ship-pivot-clockwise { transform-origin: 0 0; animation: ship-pivot-clockwise 1.4s linear infinite; }
+.ship-pivot-counterclockwise { transform-origin: 0 0; animation: ship-pivot-counterclockwise 1.4s linear infinite; }
+.ship-profile-rolling { transform-origin: 0 0; animation: ship-roll-profile 1.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+ .ship-pivot-clockwise,.ship-pivot-counterclockwise,.ship-profile-rolling { animation: none; }
+}

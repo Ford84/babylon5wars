@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('map-motion-cues',/^(?:shared\/(?:map-motion-presentation|battle-view|private-multiplayer-view)\.mjs|src\/(?:ShipMotionCues|MapNavigation|Map[23]D)\.jsx|tests\/map-motion-cues\.test\.mjs)$/,'map-motion-cues map-unit-stacking map-unit-scene'),
  entry('ship-map-indicators',/^(?:shared\/ship-map-indicators\.mjs|src\/(?:ShipMapIndicators|Map[23]D)\.jsx|tests\/ship-map-indicators\.test\.mjs)$/ ,'ship-map-indicators map-camera map-unit-scene'),
  entry('fleet-selection-slots',/^(?:shared\/fleet-setup\.mjs|src\/FleetSetup\.jsx|worker\/(?:staging-routes|private-fleet)\.mjs|tests\/fleet-selection-slots\.test\.mjs)$/,'fleet-selection-slots blue-dwarf-purchase'),
  entry('tactical-campaign-integration',/^(?:shared\/campaign-[^/]+\.mjs|worker\/(?:campaign-[^/]+|game-view-routes)\.mjs|src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css)|migrations\/\d+_(?:tactical_campaigns|campaign_battle_links|campaign_snapshot_pages)\.sql|tests\/campaign-(?:stage11|specialist)[^/]*\.test\.mjs)$/,'campaign-stage11 campaign-stage11-worker campaign-stage11-playthrough campaign-stage11-storage campaign-specialist-fighters campaign-specialist-engine'),
