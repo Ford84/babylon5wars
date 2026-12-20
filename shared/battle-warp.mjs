@@ -71,4 +71,3 @@ export function finishBattleWarp(ship,turn,die,record=()=>{}){
  }
  w.lastResolvedTurn=turn;d.warpDrive=w;
 }
-

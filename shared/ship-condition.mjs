@@ -264,4 +264,3 @@ export function finishShipTurn(trial,turn,die=rollDie){
  }
  return {trial:finishCriticalUpkeep(n,turn),results};
 }
-

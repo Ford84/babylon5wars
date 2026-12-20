@@ -229,4 +229,3 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
  for(const [id,n] of candidates){if(remaining>=0)break;deactivated.add(id);remaining=balance();}
  return {deactivated:[...deactivated],shutdown:dead.has('reactor')||remaining<0||reactorOverloadAllowed(hull)&&!!trial.condition?.effects?.containmentBreach};
 }
-
