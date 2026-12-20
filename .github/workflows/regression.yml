@@ -173,12 +173,12 @@ jobs:
         if: needs.scope.outputs.mode == 'full'
         run: npm run build
       - name: Build candidate for scoped Worker browser tests
-        if: needs.scope.outputs.mode == 'fast' && (contains(fromJSON(needs.scope.outputs.matrix), 'ai') || contains(fromJSON(needs.scope.outputs.matrix), 'planet-cracker') || contains(fromJSON(needs.scope.outputs.matrix), 'battle-fullscreen'))
+        if: needs.scope.outputs.mode == 'fast' && (contains(fromJSON(needs.scope.outputs.matrix), 'small-craft') || contains(fromJSON(needs.scope.outputs.matrix), 'interface') || contains(fromJSON(needs.scope.outputs.matrix), 'api') || contains(fromJSON(needs.scope.outputs.matrix), 'ai') || contains(fromJSON(needs.scope.outputs.matrix), 'planet-cracker') || contains(fromJSON(needs.scope.outputs.matrix), 'battle-fullscreen'))
         run: |
           if [ ! -d node_modules ]; then npm ci --no-audit --no-fund; fi
           npm run build
       - uses: actions/upload-artifact@v4
-        if: needs.scope.outputs.mode == 'full' || contains(fromJSON(needs.scope.outputs.matrix), 'ai') || contains(fromJSON(needs.scope.outputs.matrix), 'planet-cracker') || contains(fromJSON(needs.scope.outputs.matrix), 'battle-fullscreen')
+        if: needs.scope.outputs.mode == 'full' || contains(fromJSON(needs.scope.outputs.matrix), 'small-craft') || contains(fromJSON(needs.scope.outputs.matrix), 'interface') || contains(fromJSON(needs.scope.outputs.matrix), 'api') || contains(fromJSON(needs.scope.outputs.matrix), 'ai') || contains(fromJSON(needs.scope.outputs.matrix), 'planet-cracker') || contains(fromJSON(needs.scope.outputs.matrix), 'battle-fullscreen')
         with:
           name: b5w-frontend
           path: dist/
