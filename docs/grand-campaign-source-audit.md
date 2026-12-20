@@ -243,3 +243,13 @@ evidence pauses for review.
 The certificate records external verification. This stage does not execute
 tactical equipment changes or whole-location armour replacement. A tactical
 target catalogue binding still needs integrated acceptance.
+
+
+### 13J.11 acceptance evidence
+
+A file-backed SQLite test follows cleanup, retained custody, structural
+restoration and service certification across database reopenings. It checks
+participant projections, command replay, immutable original structural marks
+and service holds. This is strategic acceptance using reviewed fixture evidence.
+Tactical target catalogue binding and whole-location armour replacement remain
+outside the implemented adapter.

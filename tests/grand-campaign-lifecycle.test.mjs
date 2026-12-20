@@ -3,18 +3,23 @@ import {hullProfile} from '../shared/hull-registry.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {createGrandCampaign} from '../shared/grand-campaign-state.mjs';
 import {createCampaign,validateCampaign} from '../shared/campaign-state.mjs';
 import {insertGrandCampaign,acceptGrandCampaign,registerGrandCampaignTacticalUnit,
  recordGrandCampaignAdministration,submitGrandTacticalRecordCommand,settleGrandCampaignTacticalRecord,
  adjudicateGrandCampaignBattleExperience,backfillGrandCampaignCrewRoster,loadGrandCampaign,reviewGrandCampaignRestorationRecord} from '../worker/grand-campaign-persistence.mjs';
 
-function database(){
- const sql=new DatabaseSync(':memory:');
+function database(path=':memory:',initialise=true){
+ const sql=new DatabaseSync(path);
+ sql.exec('PRAGMA foreign_keys=ON');
+ if(initialise) {
  sql.exec("PRAGMA foreign_keys=ON; CREATE TABLE users(id TEXT PRIMARY KEY); INSERT INTO users VALUES('owner'),('player'),('other'); CREATE TABLE games(id TEXT PRIMARY KEY,status TEXT,revision INTEGER); CREATE TABLE battle_states(game_id TEXT PRIMARY KEY,revision INTEGER,state_json TEXT);");
  for(const f of ['20261218_grand_campaigns.sql','20261214_tactical_campaigns.sql','20261219_grand_campaign_tactical_links.sql'])
   sql.exec(readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8'));
+ }
  function prepare(q){
   function bound(a=[]){return {bind:(...x)=>bound(x),first:async()=>sql.prepare(q).get(...a)??null,
    all:async()=>({results:sql.prepare(q).all(...a)}),run:async()=>({meta:{changes:Number(sql.prepare(q).run(...a).changes)}})};}
@@ -29,8 +34,8 @@ function tactical(){
  c.units=['owner','player'].map((ownerId,i)=>({id:'unit-'+i,ownerId,taskForceId:'force-'+i,catalogId:'opaque',kind:'ship',condition:{initial:true}}));
  return validateCampaign(c);
 }
-async function setup({structural=false}={}){
- const db=database();
+async function setup({structural=false,path=':memory:'}={}){
+ const db=database(path);
  await insertGrandCampaign(db,createGrandCampaign({id:'grand',ownerId:'owner',playerId:'player'}),'hash');
  await acceptGrandCampaign(db,'grand','player',0);
  for(const [i,empireId] of ['alpha','beta'].entries()){
@@ -484,4 +489,60 @@ test('legacy conversion pauses until its relationship is reviewed',async()=>{
   for(let turn=2;turn<=4;turn++)await advanceGrandCampaignTurn(db,'grand',12+turn,turn);
   assert.equal((await loadGrandCampaign(db,'grand','player')).operations.jobs[0].status,'completed');
  }finally{db.close();}
+});
+
+test('13J.11 file-backed lifecycle survives reopen with private views and one settlement',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'grand-acceptance-')),path=join(dir,'campaign.sqlite');
+ let db;
+ const reopen=()=>{db.close();db=database(path,false);};
+ const state=()=>JSON.parse(db.sql.prepare('SELECT state_json FROM grand_campaigns WHERE id=?').get('grand').state_json);
+ const view=async user=>loadGrandCampaign(db,'grand',user);
+ try{
+  db=await setup({structural:true,path});
+  const cleanup={id:'cleanup-order',jobId:'cleanup-job',authorityRef:'review',empireId:'alpha',
+   linkId:'proposal',derelicts:[{unitId:'strategic-0',combatPoints:4000,evidenceRef:'catalogue-review'}]};
+  await applyGrandCampaignBattlefieldCleanup(db,'grand',8,cleanup);
+  reopen();
+  assert.equal((await view('owner')).revision,9);
+  assert.equal(await applyGrandCampaignBattlefieldCleanup(db,'grand',0,cleanup),9);
+  assert.deepEqual((await view('player')).battlefieldCleanup.jobs,[]);
+  await advanceGrandCampaignTurn(db,'grand',9,1);
+  await advanceGrandCampaignTurn(db,'grand',10,2);
+  const definition=structuredClone(operationDefinition);
+  definition.facilities.push({id:'beta-yard',empireId:'beta',systemId:'east',kind:'shipyard',classes:['cruiser']},
+   {id:'beta-factory',empireId:'beta',systemId:'east',kind:'factory',classes:[]});
+  await applyGrandCampaignOperation(db,'grand',11,{type:'initialise',definition});
+  await reviewGrandCampaignSalvageRecord(db,'grand',12,{...base,id:'so',type:'open',caseId:'sal'});
+  await reviewGrandCampaignSalvageRecord(db,'grand',13,{...decide,id:'sd',caseId:'sal',recoveryRef:'recovery'});
+  await applyGrandCampaignCustody(db,'grand',14,custodyOrder);
+  reopen();
+  assert.equal((await view('owner')).administration.crews.find(c=>c.id==='crew-0').unitId,null);
+  assert.equal((await view('player')).tactical.units.find(u=>u.id==='strategic-0').crewId,null);
+  assert.equal((await view('owner')).custody.transfers[0].retentionRef,undefined);
+  await assert.rejects(certifyService(db,15,'service_custody_transfer'));
+  await reviewGrandCampaignRestorationRecord(db,'grand',15,{...base,empireId:'beta',id:'ro',type:'open',caseId:'rest'});
+  await reviewGrandCampaignRestorationRecord(db,'grand',16,{...decide,id:'rd',caseId:'rest'});
+  await applyGrandCampaignOperation(db,'grand',17,{type:'buy-points',id:'buy-beta',authorityRef:'factory-review',
+   empireId:'beta',facilityId:'beta-factory',points:5});
+  await applyGrandCampaignOperation(db,'grand',18,{type:'start',id:'restore-start',jobId:'restore',
+   kind:'restoration',caseId:'rest',authorityRef:'order',facilityId:'beta-yard'});
+  await advanceGrandCampaignTurn(db,'grand',19,3);
+  reopen();
+  assert.equal(state().structures.records[0].tracks.reduce((n,t)=>n+t.marked,0),0);
+  assert.equal(state().structures.records[0].original.reduce((n,t)=>n+t.marked,0),5);
+  assert.equal((await view('player')).tactical.units.find(u=>u.id==='strategic-0').status,'unavailable');
+  assert.deepEqual((await view('owner')).service.reviews,[]);
+  const certificate={id:'cert-restore',reviewId:'service_job_restore',authorityRef:'authority',
+   conditionRef:'condition',eligibilityRef:'eligibility',catalogueRef:'catalogue'};
+  assert.equal(await applyGrandCampaignService(db,'grand',20,certificate),21);
+  reopen();
+  assert.equal(await applyGrandCampaignService(db,'grand',0,certificate),21);
+  const recipient=await view('player'),original=await view('owner');
+  assert.equal(recipient.tactical.units.find(u=>u.id==='strategic-0').status,'available');
+  assert.equal(recipient.economy.ledger.filter(x=>x.id==='expense:op_buy-beta').length,0);
+  assert.equal(original.tactical.units.some(u=>u.id==='strategic-0'),false);
+  assert.equal(state().serviceRecords.reviews.find(r=>r.id==='service_job_restore').status,'approved');
+  assert.equal(state().custody.transfers.length,1);
+  assert.equal(state().operations.jobs.filter(j=>j.id==='restore'&&j.status==='completed').length,1);
+ }finally{if(db)db.close();rmSync(dir,{recursive:true,force:true});}
 });

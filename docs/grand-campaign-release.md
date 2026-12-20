@@ -79,3 +79,16 @@ accounting. It requires trusted scenario initialization and does not
 automatically enable tactical condition changes. The remaining operational
 limits are listed in the roadmap and source audit. Run the Consolidated
 merge gate on the updated PR revision before any merge decision.
+
+
+## 13J.11 acceptance evidence
+
+The campaign suite passed 108/108 locally and the production build passed.
+The new file-backed test covers cleanup, custody, restoration, service
+certification, replay and private views across database reopenings.
+
+The full Node suite passed 4,260/4,260. Two-player browser acceptance and
+the local Worker release smoke passed using isolated Chromium. Run the
+Consolidated merge gate on the published revision. Tactical target catalogue binding
+and whole-location armour replacement remain outstanding. No merge or deployment
+was performed.

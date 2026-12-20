@@ -239,10 +239,10 @@ incomplete. No merge or deployment occurred.
 | Stage | Scope | Status |
 |---|---|---|
 | 13J.7 | Single-battle battlefield cleanup scheduling and evidence | Complete |
-| 13J.8 | Cross-empire strategic custody and salvage disposition | Pending |
-| 13J.9 | Tactical condition provenance and structural restoration integration | Pending |
+| 13J.8 | Cross-empire strategic custody and salvage disposition | Complete |
+| 13J.9 | Tactical condition provenance and structural restoration integration | Complete |
 | 13J.10 | Strategic variant eligibility and return-to-service validation | Complete |
-| 13J.11 | Integrated lifecycle, persistence, privacy and release acceptance | Pending |
+| 13J.11 | Integrated lifecycle, persistence, privacy and release acceptance | Complete for strategic scope; final CI required |
 
 13J.7 schedules cleanup for a settled local campaign containing exactly one
 battle. The trusted adjudicator supplies a complete reviewed derelict inventory
@@ -269,7 +269,7 @@ Historical records retain their original provenance. The recipient may open
 restoration or conversion reviews against the retained asset. Participant
 projections exclude the other empire's private evidence and financial details.
 
-The campaign suite passed 101/101 locally. Stage 13J.9 remains pending.
+The campaign suite passed 101/101 locally at that checkpoint. Stage 13J.9 follows.
 
 ### 13J.9 structural condition integration
 
@@ -305,3 +305,21 @@ before claiming complete tactical conversion or armour support.
 
 The campaign suite passed 107/107 locally. 13J.11 integrated acceptance remains
 pending. No merge or deployment occurred.
+
+
+### 13J.11 integrated acceptance
+
+The file-backed acceptance test exercises cleanup, foreign retention,
+restoration, certification, repeated commands and private participant views.
+It closes and reopens SQLite at multiple boundaries. It verifies the original
+crew remains detached, structural evidence remains immutable, the recipient
+cannot use the asset before certification, and completed work is recorded once.
+
+The campaign suite passed 108/108 and the full Node suite passed 4,260/4,260.
+The production build, two-player browser acceptance and local Worker release
+smoke passed. Run the Consolidated merge gate on the published revision before
+release approval.
+
+This validates the strategic lifecycle. Tactical target catalogue binding for
+converted assets and whole-location armour replacement remain outstanding.
+No merge or deployment has been performed.
