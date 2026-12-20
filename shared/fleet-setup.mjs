@@ -150,6 +150,43 @@ export const DEPLOYMENT_MODES=['free','meeting'];
 // Keep the existing reviewed per-vessel CP and all individual combat state.
 export const BLUE_DWARF_ID='minbari-blue-dwarf-v1-4-r1';
 export function fleetPurchaseGroupSize(catalogId){return catalogId===BLUE_DWARF_ID?4:1;}
+// Variable LCV purchases expand into independently deployed and damaged ships.
+export function lcvPurchaseLimit(hull){
+ return hull?.class==='light_combat'&&hull.id!==BLUE_DWARF_ID&&!hull.uniqueVessel?4:1;
+}
+export function addFleetSelection(entries,options,quantity=1){
+ const hull=getBuiltinShip(options.catalogId),limit=lcvPurchaseLimit(hull);
+ if(!Number.isSafeInteger(quantity)||quantity<1||quantity>limit)throw new RangeError('Invalid light combat vessel quantity');
+ let result=entries;
+ for(let i=0;i<quantity;i++)result=addFleetPurchase(result,options);
+ return result;
+}
+// Adjacent identical LCVs are presented as one purchase slot, in groups of four.
+// Each vessel retains its own deployment, systems and cost.
+export function lcvSlot(entries,index){
+ const entry=entries[index];
+ if(!entry||lcvPurchaseLimit(getBuiltinShip(entry.catalogId))===1)return null;
+ const same=i=>entries[i]?.ownerId===entry.ownerId&&entries[i]?.catalogId===entry.catalogId;
+ let start=index;while(start>0&&same(start-1))start--;
+ start+=Math.floor((index-start)/4)*4;
+ let count=1;while(count<4&&same(start+count))count++;
+ return {start,count};
+}
+export function resizeLcvSlot(entries,index,quantity,{side,mapPreset,mode}){
+ const slot=lcvSlot(entries,index);
+ if(!slot||!Number.isSafeInteger(quantity)||quantity<1||quantity>4)throw new RangeError('Invalid light combat vessel slot');
+ const entry=entries[slot.start];
+ if(entries.filter(x=>x.ownerId===entry.ownerId).length-slot.count+quantity>MAX_FLEET_SHIPS)throw new RangeError('Fleet ship limit exceeded');
+ if(quantity<=slot.count)return entries.filter((_,i)=>i<slot.start+quantity||i>=slot.start+slot.count);
+ const expanded=addFleetSelection(entries,{ownerId:entry.ownerId,catalogId:entry.catalogId,side,mapPreset,mode,fleetService:entry.fleetService,firstOneEra:entry.firstOneEra},quantity-slot.count);
+ const added=expanded.slice(entries.length);
+ return [...entries.slice(0,slot.start+slot.count),...added,...entries.slice(slot.start+slot.count)];
+}
+export function playerShipNumber(entries,index){
+ if(!entries[index])throw new RangeError('Unknown fleet ship');
+ return entries.slice(0,index+1).filter(x=>x.ownerId===entries[index].ownerId).length;
+}
+
 export function validateFleetPurchaseGroups(entries,members){
  for(const m of members){
   const count=entries.filter(x=>x.ownerId===m.user_id&&x.catalogId===BLUE_DWARF_ID).length;
