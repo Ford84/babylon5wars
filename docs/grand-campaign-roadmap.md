@@ -354,3 +354,12 @@ rejected. No condition records are rewritten.
 This does not complete Priority 1. Differing-hull condition reconciliation
 and whole-location armour support remain unresolved. The campaign suite passed
 108/108 locally. The published revision requires the Consolidated merge gate.
+
+### Full condition handoff checkpoint
+
+For newly settled recognised hulls with a complete portable condition, the
+structural record retains that condition and prepares it for the next local
+campaign. Completed structural work updates the corresponding saved tracks.
+This is an initial handoff and does not implement general SCS repair,
+whole-location armour replacement or differing-hull condition reconciliation.
+Those requirements remain open, as does integrated battle acceptance.

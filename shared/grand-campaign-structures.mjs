@@ -1,4 +1,5 @@
 import {validateCampaignStructuralSeed} from './campaign-structural-seed.mjs';
+import {validateCarryover} from './campaign-condition.mjs';
 // Structural hull evidence only. Other condition fields are never copied or
 // modified by this adapter.
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
@@ -37,7 +38,9 @@ export function captureGrandStructures(s,linkId,c,profileFor){
   const tracks=tracksFor(live,profile);
   if(!tracks)continue;
   check(!n.structures.records.some(r=>r.linkId===linkId&&r.unitId===m.unitId),'Duplicate structural evidence');
-  n.structures.records.push({unitId:m.unitId,linkId,sourceRevision:c.revision,catalogId:live.catalogId,
+  const full=live.condition?.inventory!==undefined?structuredClone(validateCarryover(live.condition,{
+   catalogId:live.catalogId,dataRevision:live.dataRevision??null})):null;
+  n.structures.records.push({...(full?{portableCondition:full}:{}),unitId:m.unitId,linkId,sourceRevision:c.revision,catalogId:live.catalogId,
    dataRevision:live.dataRevision??null,tracks:structuredClone(tracks),original:structuredClone(tracks)});
   const a=n.operations?.assets.find(x=>x.unitId===m.unitId);
   if(a)a.structuralBlocks=tracks.reduce((v,t)=>v+t.marked,0);
@@ -53,6 +56,7 @@ export function validateGrandStructures(s){
   check(!seen.has(k)&&l?.status==='settled'&&l.finalRevision===r.sourceRevision&&
    l.unitMap.some(m=>m.unitId===r.unitId)&&key(r.catalogId)&&(r.dataRevision===null||nat(r.dataRevision))&&Array.isArray(r.tracks)&&r.tracks.length>0&&
    Array.isArray(r.original)&&r.original.length===r.tracks.length,'Invalid structural provenance');
+  if(r.portableCondition)validateCarryover(r.portableCondition,{catalogId:r.catalogId,dataRevision:r.dataRevision});
   const ids=new Set();
   for(const [i,t] of r.tracks.entries()){
    const o=r.original[i];
@@ -70,13 +74,16 @@ export function applyGrandStructuralWork(s,unitId,amount){
  if(!r)return false;
  check(nat(amount)&&amount<=r.tracks.reduce((n,t)=>n+t.marked,0),'Invalid structural work');
  let left=amount;
- for(const t of r.tracks){const work=Math.min(left,t.marked);t.marked-=work;left-=work;}
+ for(const t of r.tracks){const work=Math.min(left,t.marked);t.marked-=work;left-=work;
+  if(r.portableCondition)r.portableCondition.condition.damage.tracks[t.id].marked=t.marked;}
  return true;
 }
 export function checkGrandStructuralMapping(s,unitId,live){
  const r=latest(s,unitId);if(!r)return;
  check(live?.catalogId===r.catalogId&&(live.dataRevision??null)===r.dataRevision,'Structural catalogue identity changed');
  const d=live.condition;
+ if(r.portableCondition)check(JSON.stringify(d)===JSON.stringify(r.portableCondition),
+  'Prepare complete saved condition before linking');
  check(d?.initial===true?(live.structuralSeed?JSON.stringify(validateCampaignStructuralSeed(live).tracks)===JSON.stringify(r.tracks):r.tracks.every(t=>t.marked===0)):
   d?.version===1&&r.tracks.every(t=>d.condition?.damage?.tracks?.[t.id]?.marked===t.marked),
   'Prepare structural condition before linking');
@@ -94,6 +101,9 @@ export function prepareGrandStructuralMapping(s,actor,c,maps){
   check(u?.empireId===empire&&['available','unavailable'].includes(u.status)&&live?.ownerId===actor&&r&&live.catalogId===r.catalogId&&(live.dataRevision??null)===r.dataRevision&&
    !s.tacticalRecords.links.some(l=>['proposed','active'].includes(l.status)&&l.unitMap.some(x=>x.unitId===u.id)),
    'Structural mapping unavailable');
+  if(r.portableCondition){
+   live.condition=structuredClone(r.portableCondition);delete live.structuralSeed;changed++;continue;
+  }
   if(live.condition?.initial===true){
    live.structuralSeed={version:1,catalogId:r.catalogId,dataRevision:r.dataRevision,tracks:structuredClone(r.tracks)};
    validateCampaignStructuralSeed(live);changed++;continue;

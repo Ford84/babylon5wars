@@ -567,3 +567,25 @@ test('13J.11 file-backed lifecycle survives reopen with private views and one se
   assert.equal(state().operations.jobs.filter(j=>j.id==='restore'&&j.status==='completed').length,1);
  }finally{if(db)db.close();rmSync(dir,{recursive:true,force:true});}
 });
+
+test('portable condition persists during structural work and preparation',async()=>{
+ const {captureGrandStructures,applyGrandStructuralWork,prepareGrandStructuralMapping,checkGrandStructuralMapping}=await import('../shared/grand-campaign-structures.mjs');
+ const hull=hullProfile('centauri-primus-v3-2e-sf');
+ const tracks=Object.fromEntries(hull.scs.systems.map(x=>[x.id,{marked:x.id==='primary_structure'?3:0}]));
+ const portable={version:1,initial:false,catalogId:hull.id,dataRevision:hull.dataRevision??null,sourceTurn:1,
+  condition:{damage:{tracks,armourLoss:{primary_structure:1}},effects:{}},inventory:{cargo:{ore:2}},advanced:{},jump:null,fighterFlights:[],shuttles:[]};
+ const c=tactical();c.units[0].catalogId=hull.id;c.units[0].dataRevision=hull.dataRevision??null;c.units[0].condition=portable;c.revision=1;
+ const s={members:[{id:'owner',empireId:'alpha',status:'accepted'}],tacticalRecords:{units:[{id:'ship',empireId:'alpha',status:'available'}],
+  links:[{id:'link',status:'settled',finalRevision:1,unitMap:[{unitId:'ship',tacticalUnitId:'unit-0'}]}]}};
+ const saved=captureGrandStructures(s,'link',c,id=>id===hull.id?hull:null);
+ assert.equal(saved.structures.records[0].portableCondition.condition.damage.armourLoss.primary_structure,1);
+ applyGrandStructuralWork(saved,'ship',2);
+ const next=tactical();next.units[0].catalogId=hull.id;next.units[0].dataRevision=hull.dataRevision??null;
+ prepareGrandStructuralMapping(saved,'owner',next,[{unitId:'ship',tacticalUnitId:'unit-0'}]);
+ assert.equal(next.units[0].condition.condition.damage.tracks.primary_structure.marked,1);
+ assert.equal(next.units[0].condition.condition.damage.armourLoss.primary_structure,1);
+ assert.equal(next.units[0].condition.inventory.cargo.ore,2);
+ assert.doesNotThrow(()=>checkGrandStructuralMapping(saved,'ship',next.units[0]));
+ next.units[0].condition.condition.damage.armourLoss.primary_structure=0;
+ assert.throws(()=>checkGrandStructuralMapping(saved,'ship',next.units[0]));
+});
