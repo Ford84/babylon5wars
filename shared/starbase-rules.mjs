@@ -1,3 +1,4 @@
+import {sectionalRecoverySupply} from './campaign-readiness.mjs';
 import {isWorthusSource,baseSystemInSection,baseSystemLost,worthusAttachment,worthusMountArc,validateWorthusLayout,worthusPowerPlan,worthusCellPolygon} from './worthus-layout.mjs';
 export {baseSystemInSection,baseSystemLost,baseOverflowSection,worthusCellPolygon} from './worthus-layout.mjs';
 import {isShadowOutpost,outpostStructureCells} from './shadow-outpost.mjs';
@@ -147,9 +148,9 @@ export function baseReactorCritical({hull,systemId,roll,marked,modifier=0,previo
 // Installed normal demand defines each zero-surplus source reactor's nominal
 // supply. Any future base with printed extra power must supply an explicit
 // section-level allocation; no invented division of a global rating.
-export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={}}){
+export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={},surpriseTurn=null}){
  validateStarbaseLayout(hull);
- if(isWorthusSource(hull))return worthusPowerPlan({hull,systemPower,damage,reactors,deactivated,extraDemand,extraSupply});
+ if(isWorthusSource(hull))return worthusPowerPlan({hull,systemPower,damage,reactors,deactivated,extraDemand,extraSupply,surpriseTurn});
  if(baseHasUnallocatedPrintedShortage(hull))fail('Printed section power allocation is unresolved; this base is development only');
  const sections=baseSections(hull);
  if(!Object.values(systemPower).every(n=>integer(n))||Object.keys(systemPower).some(id=>!systems(hull).some(s=>s.id===id)))fail('Invalid installed system power');
@@ -159,7 +160,7 @@ export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivate
   const list=systems(hull).filter(s=>s.section===section),r=list.find(s=>s.kind==='reactor'),e=reactors[r.id]??{},dead=list.some(s=>s.id===r.id&&(damage.tracks[s.id]?.marked??0)>=s.boxes);
   const intact=s=>(damage.tracks[s.id]?.marked??0)<systemDamageCapacity(hull,s),normal=list.reduce((n,s)=>n+(systemPower[s.id]??0),0);
   const demand=list.reduce((n,s)=>n+(intact(s)&&!deactivated.includes(s.id)?systemPower[s.id]??0:0),0)+(extraDemand[section]??0);
-  const supply=dead?0:Math.max(0,normal+(extraSupply[section]??0)-(e.powerLoss??0));
+  const supply=dead?0:sectionalRecoverySupply(normal+(extraSupply[section]??0),e.powerLoss??0,surpriseTurn);
   const isolated=dead||!!e.isolated||!!e.containmentBreach||!!e.powerLoss;
   return {section,reactorId:r.id,normal,supply,demand,isolated,destroyed:dead,balance:supply-demand};
  });
@@ -226,10 +227,10 @@ export function ordinaryCalledSideThruster(s){
 }
 // A primary weapon is an exception to the facing-side requirement, not a
 // licence to target internal primary equipment after that weapon is lost.
-export function baseCalledSystemLocation(hull,damage,calledShot){
+export function baseCalledSystemLocation(hull,damage,calledShot,allowSurpriseStructure=false){
  if(!hull||!calledShot?.systemId)return null;
  const s=systems(hull).find(x=>x.id===calledShot.systemId&&baseSystemInSection(hull,x,calledShot.section));
- if(!s||s.kind==='structure'||(!isStarbase(hull)&&!ordinaryCalledSystemEligible(hull,s))||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
+ if(!s||s.kind==='structure'&&!allowSurpriseStructure||(!isStarbase(hull)&&s.kind!=='structure'&&!ordinaryCalledSystemEligible(hull,s))||(damage.tracks[s.id]?.marked??0)>=systemDamageCapacity(hull,s))return null;
  // The declaration uses the real SCS track section even for a side attack.
  // A lost forward block alone does not destroy a dual-attached Cannon.
  const lightning=lightningCalledAspects(hull,s);

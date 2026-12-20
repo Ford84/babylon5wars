@@ -1,5 +1,8 @@
 import {hasConfederationRules,isFighterAttack} from './confederation-rules.mjs';
+import {rollDice,rollDie} from './dice.mjs';
+import {drawFirePlayerOrder,fireSequenceComparator} from './fire-player-order.mjs';
 import {resolveMassDriverHit} from './mass-driver-combat.mjs';
+import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {fighterTendrilChoice} from './shadow-fighter-bombs.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {individualFighterEW} from './elint.mjs';
@@ -44,16 +47,19 @@ function nextAttack(s){
  const shot=r.queue[r.index];
  Object.assign(r,{stage:'attack_roll',actorId:owner(s,shot.shipId),attack:{...shot,id:attackId(shot)},incoming:null,sideChoice:null,chart:null,token:null,candidates:[],selected:null,damage:null,trace:[],locationResults:[],raking:false,rakeIndex:0,rakeTrace:[],subVolleys:[],beamPlan:null,armourPaid:[],piercingExtras:[],awaitingPlan:false,awaitingBaseOpposite:false,baseOpposite:undefined,pulseBase:null,pulseChoices:[],pulsePending:null,burstPending:null,burstEffect:null,flashPending:null,flashBase:null,flashLastRoll:null,diffuserPending:null,skipDamage:shot.mode!=='Flash'&&!(shot.mode==='Pulse'&&isPulseCraft(s.fireSnapshot.find(x=>x.id===shot.targetId)))&&(!!r.states[shot.targetId].shipDestroyed||(r.states[shot.targetId].fighters&&(!fighterFlightStatus(r.states[shot.targetId]).activeCount||(shot.slicerFighterSlot!==undefined&&!fighterFlightStatus(r.states[shot.targetId]).activeSlots.includes(shot.slicerFighterSlot)))))});
  const d={attackId:r.attack.id,playerId:r.actorId,damageDice:[]};s.dice.push(d);
- if(shot.mode==='Special'&&!isBurstBeam(hullWeapon(s.fireSnapshot.find(x=>x.id===shot.shipId).public_state?.libraryId,shot.mountId))){
+ if(!r.skipDamage&&shot.mode==='Special'&&!isBurstBeam(hullWeapon(s.fireSnapshot.find(x=>x.id===shot.shipId).public_state?.libraryId,shot.mountId))){
   const target=s.fireSnapshot.find(x=>x.id===shot.targetId),slots=electroPulseCandidates(target,r.states[target.id],r.epEffects??[],electroPulseWeaponOrigin(s.fireSnapshot.find(x=>x.id===shot.shipId),shot));
   if(!slots.length){d.epSkipped=true;r.skipDamage=true;}else if(target.kind==='fighter-flight'){r.stage='ep_choice';r.candidates=slots;}
   r.epEffect=null;
  }
  return false;
 }
-export function beginGuidedCombat(s,ships){
- const queue=shipFireQueue(s.declarations,ships).sort((a,b)=>Number(a.mode==='Special')-Number(b.mode==='Special')||a.order-b.order||attackId(a).localeCompare(attackId(b)));
+export function beginGuidedCombat(s,ships,die=rollDie){
+ const shots=shipFireQueue(s.declarations,ships);
+ const queue=shots.map(x=>({...x,id:attackId(x)}));
  if(!queue.length)return false;
+ s.autoDestroyedAttacks=[];s.firePlayerOrder=drawFirePlayerOrder(queue,ships,die);queue.sort(fireSequenceComparator(s.firePlayerOrder,ships));
+ record(s,'fire_player_order',{playerIds:s.firePlayerOrder});
  s.baseSectionInitial=structuredClone(s.baseSectionChoices??{});s.combatStarted=true;s.fireSnapshot=structuredClone(ships);s.dice=[];s.choices={};s.pending=[];s.attacks=[];
  s.resolution={queue,index:-1,epEffects:[],states:Object.fromEntries(ships.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):x.private_state.trial.condition.damage)]))};nextAttack(s);return true;
 }
@@ -77,11 +83,11 @@ function prepareLocation(s){
  if(target.kind!=='shuttle'&&(['Pulse','Sustained'].includes(r.attack.mode)||['raking','piercing'].includes(shipModeOrNull(r.attack.mode)?.resolution))){r.raking=true;r.stage='damage_roll';r.actorId=source.owner_id;return;}
  if(target.kind==='shuttle'){r.chart=null;r.stage='damage_roll';r.actorId=source.owner_id;return;}
  if(isStarbase(hullProfile(target.public_state.libraryId))){if(prepareBaseSection(s,source,target,direction)){
-  const loc=baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot);
+  const loc=baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot,surpriseAdvantage(s.fireSnapshot.find(x=>x.id===r.attack.shipId),target,s.turn));
   if(loc){r.chart=loc.section;r.token=loc.token;r.selected=loc.systemId;s.choices[r.attack.id].sideChoice=r.sideChoice;s.choices[r.attack.id].systemChoice=loc.systemId;r.stage='damage_roll';r.actorId=source.owner_id;}
   else prepareChart(s);
  }return;}
- const podLocation=baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot);
+ const podLocation=baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot,surpriseAdvantage(s.fireSnapshot.find(x=>x.id===r.attack.shipId),target,s.turn));
  if(podLocation){r.chart=podLocation.section;r.token=podLocation.token;r.selected=podLocation.systemId;s.choices[r.attack.id].systemChoice=podLocation.systemId;r.stage='damage_roll';r.actorId=source.owner_id;return;}
  const side=!primaryOnlyShadow(hullProfile(target.public_state.libraryId))&&['port','starboard'].includes(r.incoming)&&!hullProfile(target.public_state.libraryId)?.hitCharts?.[r.incoming]&&!hullProfile(target.public_state.libraryId)?.hitCharts?.side&&!isLightCombatVessel(hullProfile(target.public_state.libraryId)),beam=Math.abs(direction.relative-90)<1e-8||Math.abs(direction.relative-270)<1e-8;
  if(side&&beam){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=['forward','aft'];return;}
@@ -93,11 +99,11 @@ function prepareRakeLocation(s){
  if(r.damage.piercing&&(!part.damage||r.states[target.id].sectionsLost?.includes(part.chart))){r.subVolleys[r.rakeIndex]={};applyRake(s);return;}
  if(part.chart){r.chart=part.chart;r.stage='location_roll';r.actorId=source.owner_id;return;}
  if(isStarbase(hullProfile(target.public_state.libraryId))){if(prepareBaseSection(s,source,target,direction)){
-  const loc=r.damage.pulse?baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot):null;
+  const loc=r.damage.pulse?baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot,surpriseAdvantage(s.fireSnapshot.find(x=>x.id===r.attack.shipId),target,s.turn)):null;
   if(loc){r.chart=loc.section;r.token=loc.token;r.selected=loc.systemId;r.subVolleys[r.rakeIndex]={};applyRake(s);}
   else prepareChart(s);
  }return;}
- const podLocation=r.damage.pulse?baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot):null;
+ const podLocation=r.damage.pulse?baseCalledSystemLocation(hullProfile(target.public_state.libraryId),r.states[target.id],r.attack.calledShot,surpriseAdvantage(s.fireSnapshot.find(x=>x.id===r.attack.shipId),target,s.turn)):null;
  if(podLocation){r.chart=podLocation.section;r.token=podLocation.token;r.selected=podLocation.systemId;r.subVolleys[r.rakeIndex]={};applyRake(s);return;}
  const side=!primaryOnlyShadow(hullProfile(target.public_state.libraryId))&&['port','starboard'].includes(r.incoming)&&!hullProfile(target.public_state.libraryId)?.hitCharts?.[r.incoming]&&!hullProfile(target.public_state.libraryId)?.hitCharts?.side&&!isLightCombatVessel(hullProfile(target.public_state.libraryId)),beam=Math.abs(direction.relative-90)<1e-8||Math.abs(direction.relative-270)<1e-8;
  if(side&&beam){r.stage='hull_choice';r.actorId=target.owner_id;r.candidates=['forward','aft'];return;}
@@ -125,7 +131,7 @@ function prepareBeamPlan(s){
 function applyRake(s){
  const r=s.resolution,a=r.attack,d=diceFor(s),location=r.subVolleys[r.rakeIndex];
  const part=r.beamPlan[r.rakeIndex],chunk=part.damage;
- const result=applyBeamPart({attacker:s.fireSnapshot.find(x=>x.id===a.shipId),target:s.fireSnapshot.find(x=>x.id===a.targetId),state:r.states[a.targetId],damage:r.damage,part,turn:s.turn,location:{...location,sideChoice:r.sideChoice,systemChoice:r.selected},incoming:r.incoming,armourPaid:r.armourPaid,linkedLocation:r.damage.pulse?baseCalledSystemLocation(hullProfile(r.states[a.targetId].libraryId),r.states[a.targetId],a.calledShot):null});
+ const result=applyBeamPart({attacker:s.fireSnapshot.find(x=>x.id===a.shipId),target:s.fireSnapshot.find(x=>x.id===a.targetId),state:r.states[a.targetId],damage:r.damage,part,turn:s.turn,location:{...location,sideChoice:r.sideChoice,systemChoice:r.selected},incoming:r.incoming,armourPaid:r.armourPaid,linkedLocation:r.damage.pulse?baseCalledSystemLocation(hullProfile(r.states[a.targetId].libraryId),r.states[a.targetId],a.calledShot,surpriseAdvantage(s.fireSnapshot.find(x=>x.id===a.shipId),s.fireSnapshot.find(x=>x.id===a.targetId),s.turn)):null});
  if(result.requiresChoice&&result.choiceType==='diffuser'){r.diffuserPending=result;r.stage='diffuser_choice';r.actorId=owner(s,a.targetId);r.candidates=result.choices;return;}
  if(result.requiresChoice)fail('Raking location is incomplete');r.diffuserPending=null;
  Object.assign(location,{incoming:r.incoming,sideChoice:r.sideChoice,systemChoice:r.selected,damage:chunk});d.subVolleys=structuredClone(r.subVolleys);
@@ -146,7 +152,7 @@ function prepareSystem(s){
  r.candidates=candidates;r.selected=candidates[0]||null;
  if(candidates.length>1){r.stage='system_choice';r.actorId=owner(s,r.attack.targetId);}else if(r.raking)applyRake(s);else{r.stage='damage_roll';r.actorId=owner(s,r.attack.shipId);}
 }
-export function advanceGuidedCombat(s,playerId,command,die){
+function advanceGuidedCombatStep(s,playerId,command,die){
  const r=s.resolution;
  if(!r||r.actorId!==playerId||command.attackId!==r.attack.id||command.stage!==r.stage)fail('This combat prompt has changed');
  r.armourPaid??=[];r.piercingExtras??=[];if(r.raking&&r.damage?.plasmaStream&&!r.beamPlan)r.beamPlan=beamPlan(r.damage,r.states[r.attack.targetId].libraryId,r.incoming,r.sideChoice,r.piercingExtras);
@@ -183,7 +189,7 @@ export function advanceGuidedCombat(s,playerId,command,die){
    record(s,'location_rolled',{attackId:a.id,chart:r.chart,roll,token:r.token});
   }else if(r.stage==='damage_roll'){
    const hull=hullProfile(s.fireSnapshot.find(x=>x.id===a.shipId).public_state.libraryId),mount=hull.weaponMounts.find(m=>m.id===a.mountId),weapon=modernShotCard(a,hull.weapons.find(w=>w.id===mount.weaponId));
-   Object.assign(d,shipDamageDice(weapon,a,die));
+   Object.assign(d,shipDamageDice(weapon,a,die,{surprise:surpriseAdvantage(s.fireSnapshot.find(x=>x.id===a.shipId),s.fireSnapshot.find(x=>x.id===a.targetId),s.turn)}));
    const source=s.fireSnapshot.find(x=>x.id===a.shipId),target=s.fireSnapshot.find(x=>x.id===a.targetId),range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r));
    const targetAdaptive=target.private_state?.trial?.advancedSystems?.adaptiveArmour;
    if(a.mode==='Flash'){
@@ -316,7 +322,7 @@ function applyGuidedMassDriver(s){
  record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;
 }
 function applyStandardDamage(s){const r=s.resolution,a=r.attack,d=diceFor(s);
-   const result=applyVorchanStandardVolley({attacker:s.fireSnapshot.find(x=>x.id===a.shipId),target:s.fireSnapshot.find(x=>x.id===a.targetId),state:r.states[a.targetId],turn:s.turn,shadowReroll:d.shadowReroll??null,diffuserJournal:d.diffuserJournal??[],damage:r.damage.damage,adaptiveArmour:r.damage.adaptiveArmour??0,plasma:r.damage.plasma,matter:r.damage.matter,plasmaStream:r.damage.plasmaStream,ignorePermanentArmour:r.damage.ignorePermanentArmour===true,weaponCategory:r.damage.weaponCategory,weaponOrigin:r.damage.weaponOrigin,ionicProfile:hullWeapon(s.fireSnapshot.find(x=>x.id===a.shipId).public_state.libraryId,a.mountId)?.confederationIonicProfile,shock:r.damage.shock===true,incoming:r.incoming,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll??null,sideChoice:r.sideChoice,systemChoice:r.selected,linkedLocation:baseCalledSystemLocation(hullProfile(r.states[a.targetId].libraryId),r.states[a.targetId],a.calledShot),eligibleSystemIds:r.chart==='primary'&&r.token==='side_thrust'&&['port','starboard'].includes(r.incoming)?[r.incoming==='port'?'port_thrust':'starboard_thrust']:null});
+   const result=applyVorchanStandardVolley({attacker:s.fireSnapshot.find(x=>x.id===a.shipId),target:s.fireSnapshot.find(x=>x.id===a.targetId),state:r.states[a.targetId],turn:s.turn,shadowReroll:d.shadowReroll??null,diffuserJournal:d.diffuserJournal??[],damage:r.damage.damage,adaptiveArmour:r.damage.adaptiveArmour??0,plasma:r.damage.plasma,matter:r.damage.matter,plasmaStream:r.damage.plasmaStream,ignorePermanentArmour:r.damage.ignorePermanentArmour===true,weaponCategory:r.damage.weaponCategory,weaponOrigin:r.damage.weaponOrigin,ionicProfile:hullWeapon(s.fireSnapshot.find(x=>x.id===a.shipId).public_state.libraryId,a.mountId)?.confederationIonicProfile,shock:r.damage.shock===true,incoming:r.incoming,locationRoll:d.locationRoll,primaryRoll:d.primaryRoll??null,sideChoice:r.sideChoice,systemChoice:r.selected,linkedLocation:baseCalledSystemLocation(hullProfile(r.states[a.targetId].libraryId),r.states[a.targetId],a.calledShot,surpriseAdvantage(s.fireSnapshot.find(x=>x.id===a.shipId),s.fireSnapshot.find(x=>x.id===a.targetId),s.turn)),eligibleSystemIds:r.chart==='primary'&&r.token==='side_thrust'&&['port','starboard'].includes(r.incoming)?[r.incoming==='port'?'port_thrust':'starboard_thrust']:null});
    if(result.requiresChoice&&result.choiceType==='diffuser'){r.diffuserPending=result;r.stage='diffuser_choice';r.actorId=owner(s,a.targetId);r.candidates=result.choices;return false;}
    if(result.requiresChoice)fail('Location selection is incomplete');r.diffuserPending=null;r.actorId=owner(s,a.shipId);r.armourPaid.push(...result.trace.map(t=>t.systemId));r.states[a.targetId]=result.state;r.trace=result.trace;r.stage='damage_result';
    record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);
@@ -344,3 +350,20 @@ function finishGuidedDamage(s,weapon,source,target,targetHull){
    return applyStandardDamage(s);
  }
 function applyGuidedFighterDamage(s){const r=s.resolution,a=r.attack,d=diceFor(s),target=s.fireSnapshot.find(x=>x.id===a.targetId);const source=s.fireSnapshot.find(x=>x.id===a.shipId),sourceHull=hullProfile(source.public_state?.libraryId??source.private_state?.trial?.libraryId),mount=sourceHull?.weaponMounts.find(x=>x.id===a.mountId),weapon=mount?(sourceHull.weapons.find(w=>w.id===mount.weaponId)??weaponRecord(mount.weaponId)):null;const result=resolveFighterVolleys(r.states[target.id],{slot:r.selected,direction:r.incoming,volleys:[r.damage.damage],plasma:r.damage.plasma,matter:r.damage.matter,armourErosion:r.damage.plasmaStream,ignorePermanentArmour:r.damage.ignorePermanentArmour===true,shock:r.damage.shock===true,turn:s.turn,weaponCategory:r.damage.weaponCategory??null,weaponOrigin:weaponTechnologyOrigin(weapon,sourceHull),attackId:a.id,requireShadowTendrilChoice:true,shadowTendrilChoices:Object.hasOwn(d,'shadowFighterTendril')?[fighterTendrilChoice(d.shadowFighterTendril)]:null,shieldStrength:['Pulse','Sustained'].includes(a.mode)?0:(a.breakdown?.shield?.absorptionDisabled?0:a.breakdown?.shield?.strength??0)});if(result.requiresChoice){r.diffuserPending=result;r.stage='fighter_tendril_choice';r.actorId=target.owner_id;r.candidates=result.choices;return false;}r.diffuserPending=null;r.actorId=source.owner_id;r.states[target.id]=result.flight;r.trace=result.results;r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage,trace:r.trace});emit(s);return false;}
+
+// Destroyed targets need no further player interaction. Preserve the normal
+// server roll and journal format so replay and final adjudication still agree.
+export function advanceGuidedCombat(s,playerId,command,die){
+ const automaticDie=sides=>rollDice(die,sides,1,{privateTo:'server'})[0];
+ automaticDie.roll=(sides,count,context={})=>rollDice(die,sides,count,{...context,privateTo:'server'});
+ let completed=advanceGuidedCombatStep(s,playerId,command,die);
+ while(!completed&&s.resolution?.skipDamage&&['attack_roll','attack_result'].includes(s.resolution.stage)){
+  const r=s.resolution;
+  const automatic=r.stage==='attack_roll';
+  const attackId=r.attack.id,targetId=r.attack.targetId;
+  completed=advanceGuidedCombatStep(s,r.actorId,{type:automatic?'combat-roll':'combat-ok',attackId,stage:r.stage},automaticDie);
+  if(automatic&&r.states[targetId]?.shipDestroyed)(s.autoDestroyedAttacks??=[]).push({attackId,targetId,hit:s.dice.find(d=>d.attackId===attackId)?.hit??false});
+ }
+ if(completed&&s.autoDestroyedAttacks?.length){record(s,'destroyed_target_attacks_resolved',{attacks:s.autoDestroyedAttacks});delete s.autoDestroyedAttacks;}
+ return completed;
+}

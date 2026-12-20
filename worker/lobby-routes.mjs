@@ -36,6 +36,7 @@ export async function lobbyRoute({req,db,path,user}){
 // Host-only deletion preserves its original pre-membership lookup and transaction.
 export async function deleteGameRoute({req,db,gameId,route,user}){
  if(!route&&req.method==='DELETE'){
+  if(gameId.startsWith('campaign-battle-'))return fail('Campaign battles cannot be deleted independently',409);
   const existing=await db.prepare('SELECT host_id FROM games WHERE id=?').bind(gameId).first();
   if(!existing)return fail('Battle not found',404);
   if(existing.host_id!==user.id)return fail('Only the battle host can delete this battle',403);

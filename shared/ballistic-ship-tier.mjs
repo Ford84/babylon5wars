@@ -149,7 +149,7 @@ export function resolveBallisticShipTier(s,units,die){
   for(const a of attacks)if(a.salvo.missileType==='X'&&a.result.hits>0){[a.harmRoll]=rollDice(die,6,1,{actorId:a.salvo.ownerId,unitId:a.salvo.sourceId,targetId:a.salvo.targetId,attackId:a.salvo.id,label:'HARM Sensor Disruption'});}
   s.ballisticTier={attacks,choices:{},baseSectionInitial:structuredClone(s.baseSectionChoices??{}),initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
   for(const a of attacks)if(a.result.hits>0&&a.salvo.missileType){const original=s.ballisticSalvos.find(x=>x.id===a.salvo.id);if(original)original.missileRevealed=true;}
-  record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber,...(a.result.automaticallyIntercepted?{automaticallyIntercepted:true}:{}),...(a.result.automaticInterceptionCount?{automaticInterceptionCount:a.result.automaticInterceptionCount}:{}),...(a.result.hits>0&&a.salvo.missileType?{missileType:a.salvo.missileType}:{})}))});
+  record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,shipId:a.salvo.sourceId,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber,breakdown:a.preview.breakdown??null,...(a.result.automaticallyIntercepted?{automaticallyIntercepted:true}:{}),...(a.result.automaticInterceptionCount?{automaticInterceptionCount:a.result.automaticInterceptionCount}:{}),...(a.result.hits>0&&a.salvo.missileType?{missileType:a.salvo.missileType}:{})}))});
  }
  const tier=s.ballisticTier,states=structuredClone(tier.initial),outcomes=[],exposures=[],used=new Map();let ledger=structuredClone(tier.baseSectionInitial??{});
  for(let i=0;i<tier.attacks.length;i++){
@@ -178,7 +178,13 @@ export function resolveBallisticShipTier(s,units,die){
  for(const f of s.shuttles??[])if(states[f.id])applyShuttleDamageState(f,states[f.id],s.turn);
  for(const x of [...(s.fighterFlights??[]),...(s.shuttles??[])])for(const a of tier.attacks.filter(a=>a.salvo.targetId===x.id&&a.salvo.missileType==='C'&&a.result.hits>0))Object.assign(x,recordChaffHit(x,a.salvo.sourceId,s.turn));
  for(const a of s.ballisticSalvos)if(!a.proximity){a.resolved=true;if(isExplosiveMineSalvo(a)){const m=s.minefield?.mines.find(m=>m.id===a.mineId);if(m){m.destroyed=true;delete m.pending;}}}
- record(s,'ballistic_damage_resolved',{outcomes});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
+ const presented=outcomes.map(o=>{
+  const a=tier.attacks.find(x=>x.salvo.id===o.attackId);
+  if(!a)return o;
+  const profile=ballisticSalvoProfile(a.salvo);
+  return {...o,shipId:a.salvo.sourceId,damageFormula:profile.damageDice??null,volleys:(a.volleys??[]).map(v=>({hitIndex:v.hitIndex,values:v.values??[],effectiveDice:v.effectiveDice??null,damage:v.damage}))};
+ });
+ record(s,'ballistic_damage_resolved',{outcomes:presented});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  filterAfterBallistics(s);return true;
 }
 // All launched salvos remain simultaneous. A private umpire resolves legal

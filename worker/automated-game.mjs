@@ -1,3 +1,4 @@
+import {validateHyperspaceFleetAdmission} from '../shared/hyperspace-fleet-admission.mjs';
 import {NPC_SCENARIO_RELEASED,validateNpcScenario} from '../shared/battle-ai-scenario.mjs';
 import {telepathyContext} from '../shared/shadow-special-battle.mjs';
 import {autonomousContext,validateAutonomousScenario,autonomousScenarioOwners} from '../shared/shadow-autonomous-scenario.mjs';
@@ -84,6 +85,7 @@ export async function automatedGame({req,db,game,members,user,route}){
     return json({ok:true,revision,phase:next.topology.phase,turn:next.turn,status:next.status});
    }
    const hazardSetup=validateScenarioHazards(game.terrain_hazards??[],{mapPreset:game.map_preset,environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',mode:game.mode,privateFleets:game.private_fleets===1,owners:members.map(m=>m.user_id)});
+   validateHyperspaceFleetAdmission(datedFleet,game.terrain_hazards,getBuiltinShip);
    const firstOneRules=validateSupplementaryCombatSetup(body.firstOneRules??{},{mode:game.mode,privateFleets:game.private_fleets===1||cssPrivateFleetPresent(rows),environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',hazards:game.terrain_hazards??[],planetCracker:body.planetCrackerScenario!==undefined});
    if(cssPrivateFleetPresent(rows)){
     if(!CSS_PRIVATE_START_ENABLED||game.private_fleets!==1)return error('One or more battle capabilities are not released',409);
@@ -96,7 +98,6 @@ export async function automatedGame({req,db,game,members,user,route}){
    const fleet=datedFleet,shadowOutpost=outpostScenarioFromRows(rows);
    const allowOutpostScenario=body.shadowOutpostScenario===true&&outpostScenarioContext({privateFleets:game.private_fleets===1,environment:game.map_environment??DEFAULT_MAP_ENVIRONMENT,terrainType:game.terrain_type??'clear-space',hazards:game.terrain_hazards??[],deploymentMode:game.deployment_mode||'free',planetCracker:body.planetCrackerScenario!==undefined});
    try{validateFleet(fleet,members,game.map_preset,game.deployment_mode||'free',{battleYear:game.battle_year??null,allowOutpostScenario,autonomousOwners});}catch(e){if(game.private_fleets===1)return error('Saved fleets cannot begin this battle; review deployment and purchase limits',400);throw e;}
-   if(hazardSetup.experimental&&body.planetCrackerScenario!==undefined)throw new RangeError('Planet-Cracker cannot be combined with the hyperspace hazard trial');
    if(body.jumpReinforcements!==undefined&&(game.private_fleets===1||(game.deployment_mode??'free')!=='free'||(game.map_environment??DEFAULT_MAP_ENVIRONMENT)!=='normal-space'||body.dimensionalTrial||body.npcScenario||body.planetCrackerScenario||body.shadowOutpostScenario||body.shadowAutonomousScenario||body.shadowTelepathyScenario||body.shadowEnergyCloudScenario))return error('Reinforcements require public normal-space free deployment without specialist scenarios',400);
    s=createBattle(rows,members,game.map_preset,{interactiveDice:true,operations:true,scenario:{...SCENARIO_RULES,...(body.jumpReinforcements!==undefined?{jumpReinforcements:body.jumpReinforcements}:{}),...(npcScenario?{npcScenario}:{}),...(shadowOutpost?{shadowOutpost}:{}),...(body.shadowTelepathyScenario!==undefined?{shadowTelepathyScenario:body.shadowTelepathyScenario}:{}),...(autonomous.length?{shadowAutonomousScenario:body.shadowAutonomousScenario}:{}),...(body.shadowEnergyCloudScenario!==undefined?{shadowEnergyCloudScenario:body.shadowEnergyCloudScenario}:{}),firstOneRules,fighterCriticals:body.fighterCriticals===true,fighterRepair:body.fighterRepair===true,terrainType:game.terrain_type||'clear-space',...hazardSetup.scenario,...(body.planetCrackerScenario!==undefined?{planetCracker:body.planetCrackerScenario}:{})},terrainType:game.terrain_type||'clear-space',terrainHazards:game.terrain_hazards||[],mapEnvironment:game.map_environment||DEFAULT_MAP_ENVIRONMENT,...(game.mode==='solo-test'?{opponentBehaviour:game.opponent_behaviour??'passive',passivePlayerId:members.find(m=>m.role==='passive')?.user_id??null}:{aiPlayers:members.some(m=>m.role==='passive')?Object.fromEntries(members.filter(m=>m.role==='passive').map(m=>[m.user_id,m.opponentBehaviour??game.opponent_behaviour??'passive'])):null})});s.journal=[{turn:1,phase:'power',type:'battle_started',scenario:s.scenario,mapEnvironment:s.mapEnvironment,mode:game.mode},...s.journal];
   }else{
@@ -107,6 +108,15 @@ export async function automatedGame({req,db,game,members,user,route}){
   const revision=game.revision+1,events=s.journal;s.journal=[];
   const statements=battlePersistenceStatements(db,{gameId:game.id,state:s,revision,stored,events,actorId:user.id});
   await db.batch(statements);
-  return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,events:events.map(e=>darkMatterEventForViewer(e,user.id)).filter(Boolean)});
+  let campaignAftermath;
+  if(s.status==='finished'&&s.scenario?.id==='campaign-encounter'){
+   try{
+    const {settleFinishedCampaignBattle}=await import('./campaign-battle-persistence.mjs');
+    const {campaignFleetRules}=await import('../shared/campaign-fleet.mjs');
+    const applied=await settleFinishedCampaignBattle(db,game.id,user.id,campaignFleetRules);
+    if(applied)campaignAftermath={applied:true,encounterId:applied.encounterId,revision:applied.view.revision};
+   }catch{campaignAftermath={applied:false,retryRequired:true};}
+  }
+  return json({ok:true,revision,phase:s.phase,turn:s.turn,status:s.status,...(campaignAftermath?{campaignAftermath}:{}),events:events.map(e=>darkMatterEventForViewer(e,user.id)).filter(Boolean)});
  }catch(e){if(/constraint|revision conflict|unique/i.test(String(e)))return error('Battle changed; refresh before trying again');if(e instanceof RangeError||e instanceof TypeError)return error(e.message,400);throw e;}
 }

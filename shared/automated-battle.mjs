@@ -1,3 +1,5 @@
+import {survivingIndependentOwners} from './campaign-fighters.mjs';
+import {advanceCampaignReadiness} from './campaign-readiness.mjs';
 import {settleDewShipTier} from './battle-dew-ship-combat.mjs';
 import {closeDewActivationResearchTurn} from './battle-dew-mines.mjs';
 import {reinforcementOwners,prepareReinforcementFormation,settleReinforcementClosure,deployArrivedReinforcements} from './jump-reinforcements.mjs';
@@ -95,8 +97,8 @@ import {buildBattleView} from './battle-view.mjs';
 import {hasBattleChameleon,refreshBattleChameleons} from './battle-chameleon.mjs';
 export {PLAY_PHASES,RULES_REVISION,SCENARIO_RULES};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
-export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',aiPlayers=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie,minefieldResearch=null}={}){
- const battle=initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,aiPlayers,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie,minefieldResearch});
+export function createBattle(rows,players,mapPreset='standard',{passivePlayerId=null,opponentBehaviour='passive',aiPlayers=null,combatFlow='guided',operations=false,mapEnvironment,interactiveDice=false,scenario=SCENARIO_RULES,initialDie,minefieldResearch=null,skipInitialDamageIds=[],campaignFlights=[]}={}){
+ const battle=initialiseBattle(rows,players,mapPreset,{passivePlayerId,opponentBehaviour,aiPlayers,combatFlow,operations,mapEnvironment,interactiveDice,scenario,initialDie,minefieldResearch,skipInitialDamageIds,campaignFlights});
  if(battle.scenario?.npcScenario){updateNpcProgress(battle,0);const outcome=npcScenarioOutcome(battle.scenario.npcScenario,battle.npcInitialOwners,battle.npcInitialOwners,battle.npcObjectiveStatus,0);if(outcome){finishNpcBattle(battle,outcome);return battle;}}
  return completePassiveActions(battle);
 }
@@ -143,7 +145,7 @@ function checkVictory(s,die=rollDie){
  // Local dimensional boards may legitimately contain only one fleet.
  // The separate coordinator owns global victory and absence checks.
  if(s.dimensionalBoard===true&&alive.length>0)return false;
- const survivingOwners=[...new Set([...alive.map(x=>x.owner_id),...scenarioAutonomousOwners(s),...(alive.length?reinforcementOwners(s):[])])];
+ const survivingOwners=[...new Set([...alive.map(x=>x.owner_id),...scenarioAutonomousOwners(s),...survivingIndependentOwners(s),...(alive.length?reinforcementOwners(s):[])])];
  if(s.scenario?.npcScenario){
   updateNpcProgress(s);
   const cfg=s.scenario.npcScenario;
@@ -304,6 +306,7 @@ function completeTurn(s,die=rollDie){
  next(s,'power');
  sampleEnergyCloud(s);
  beginBattleUnreliableTurn(s,die);
+ if(s.scenario?.id==='campaign-encounter')advanceCampaignReadiness(s,die);
  if(s.dimensionalBoard===true)s.dimensionalTurnReady=true;
 }
 function combat(s,die){return coordinateCombat(s,die,{attackShips,members,endTurn});}

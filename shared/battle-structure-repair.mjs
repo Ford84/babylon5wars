@@ -1,3 +1,4 @@
+import {surpriseRestricted} from './campaign-readiness.mjs';
 // Server-owned, separate structure-only substep of Adjust Ship Systems.
 // No registered ship receives this capability implicitly.
 import {structureRepairSystems,beginStructureRepairTurn,structureRepairBudgets,structureRepairTargets,applyStructureRepair} from './structure-self-repair.mjs';
@@ -21,6 +22,7 @@ export function structureRepairEntries(s,deps){
  // Source hull activation remains separately gated by importer review.
  if(s.ships.some(u=>trial(u)?.chameleon))return [];
  return s.ships.filter(u=>live(s,u,deps)).flatMap(ship=>{
+  if(surpriseRestricted(trial(ship),s.turn))return [];
   const h=deps.profile(trial(ship).libraryId),condition=trial(ship).condition,budgets=structureRepairBudgets(h,condition,s.turn);
   if(!budgets.length)return [];
   const canLoan=h.class==='capital';

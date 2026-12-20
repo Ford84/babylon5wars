@@ -54,6 +54,7 @@ async function fixture({solo=false,start=true,autoReview=true,autoOperations=tru
   const d=await get(who),result=await call('/games/'+gameId+'/battle-command',who,'POST',{expectedRevision:expected??d.game.revision,command});
   if(result.status===200)for(let i=0;i<100;i++){
    const now=await get(),r=now.criticalResolution||now.resolution;
+   if(now.carrierEscape&&autoOperations){const e=now.carrierEscape;const response=await call('/games/'+gameId+'/battle-command',e.actorId,'POST',{expectedRevision:now.game.revision,command:{type:'carrier-escape',selected:e.craft.slice(0,e.count).map(x=>x.id)}});assert.equal(response.status,200,JSON.stringify(response));continue;}
    if(now.diceRequest&&(autoReview||now.diceRequest.label==='Initiative Tie-Break')){const d=now.diceRequest;const response=await call('/games/'+gameId+'/battle-command',d.actorId,'POST',{expectedRevision:now.game.revision,command:{type:d.values?'dice-ok':'dice-roll',requestId:d.id}});assert.equal(response.status,200,JSON.stringify(response));continue;}
    // Manual review owns every outstanding contextual request, even when the
    // saved transaction base still reports a routine operation phase.
@@ -226,6 +227,7 @@ test('guided API preserves prompts through reload and rejects repeat rolls and t
  // A contextual dice request takes priority over the previous guided prompt
   // retained in the saved transaction base.
   async function serviceDice(detail){
+   if(detail.carrierEscape){const e=detail.carrierEscape;assert.equal((await send(e.actorId,{type:'carrier-escape',selected:e.craft.slice(0,e.count).map(x=>x.id)},detail.game.revision)).status,200);return true;}
    const request=detail.diceRequest;if(!request)return false;
    const command={type:request.values?'dice-ok':'dice-roll',requestId:request.id};
    const wrong=request.actorId==='p1'?'p2':'p1';

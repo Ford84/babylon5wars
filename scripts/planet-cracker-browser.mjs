@@ -1,3 +1,4 @@
+import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
@@ -19,9 +20,8 @@ try{
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
  assert.equal(await page.getByLabel('New Battle Map',{exact:true}).count(),0);
- const created=page.waitForResponse(r=>r.url().endsWith('/api/games')&&r.request().method()==='POST');
- await page.getByRole('button',{name:'Create Solo Test'}).click();
- const game=(await (await created).json()).id;
+ await page.getByLabel('Battle Year',{exact:true}).fill('2258');
+ const game=await createPassiveBrowserBattle(page);
  await page.getByLabel('Map Size',{exact:true}).waitFor();
  assert.equal(await page.getByLabel('Map Size',{exact:true}).inputValue(),'standard-rect');
  const mapSaved=page.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
@@ -71,7 +71,7 @@ try{
  const own=d.ships.find(s=>s.public_state.libraryId===id);
  assert.equal(own.public_state.combatPoints,0);assert.ok(own.private_state.trial.vorlonPower);
  assert.equal(await page.locator('svg.map [data-scenario-category]').count(),3);
- await page.locator('.battle .sectionhead select').selectOption('3d');
+ await page.getByLabel('View',{exact:true}).selectOption('3d');
  const map=page.locator('.map3d-viewport');await map.locator('canvas').waitFor();
  await page.waitForFunction(id=>JSON.parse(document.querySelector('.map3d-viewport')?.dataset.renderedHullIds||'[]').includes(id),id,{timeout:90000});
  assert.equal(await map.getAttribute('data-scenario-hex-count'),'3');

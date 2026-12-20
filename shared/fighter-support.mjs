@@ -1,5 +1,6 @@
 import {fighterRocketSacrifice} from './fighter-prebattle-options.mjs';
 import {fighterShieldDefence,fighterShieldThrust,fighterShieldConfig} from './fighter-shield-configuration.mjs';
+import {independentFighterReadinessEffects,surpriseThrust} from './campaign-readiness.mjs';
 import {autonomousShadowModifiers} from './shadow-primordial.mjs';
 import {isShadowFighter} from './shadow-fighter-bombs.mjs';
 import {fighterPetalDefence,fighterPetalThrust} from './vorlon-fighter-petals.mjs';
@@ -17,7 +18,8 @@ export function fighterOperationalStats(f,d=fighterFlightData(f.flightType)){
  const c=f.flightCriticals??{},injured=(f.fighters??[]).filter(x=>survivingFighter(x,d)&&x.pilot==='injured').length;
  const hazard=f.terrainHazardEffects??{},shadow=autonomousShadowModifiers(f),cloud=f.shadowCloud?.exposure?.consecutive??0;
  const thrust=Math.max(1,d.freeThrust+fighterPetalThrust(f,d)+fighterShieldThrust(f,d)+(fighterRocketSacrifice(f,d)?.thrustBonus??0)-(c.thrustLoss??0)-2*injured),offensive=Math.max(0,Math.max(Math.ceil(d.offensiveBonus/2),d.offensiveBonus-(c.offensiveLoss??0)-injured-(hazard.offensiveLoss??0))+shadow.offensive);
- return {...d,defence:fighterPetalDefence(f,d,fighterShieldDefence(f,d)),...(d.shieldedDefence?{shieldedDefence:fighterPetalDefence(f,d,d.shieldedDefence)}:{}),navigatorActive:fighterNavigatorActive(f,d),initiativeBonus:d.initiativeBonus+(fighterRocketSacrifice(f,d)?.initiativeBonus??0)+shadow.initiative+(d.navigatorOption?navigatorBonus(f,d):fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0),freeThrust:cloud?Math.floor(thrust/2):thrust,offensiveBonus:Math.max(0,(cloud>=3?0:cloud===2?Math.round(offensive/4):cloud===1?Math.ceil(offensive/2):offensive)-(f.mineDetectionSpent??0)),rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false,...(d.specialRules?.emShield?{emShield:0}:{})}:{})}};
+ const readiness=independentFighterReadinessEffects(f),baseThrust=cloud?Math.floor(thrust/2):thrust,baseOffensive=Math.max(0,(cloud>=3?0:cloud===2?Math.round(offensive/4):cloud===1?Math.ceil(offensive/2):offensive)-(f.mineDetectionSpent??0));
+ return {...d,defence:fighterPetalDefence(f,d,fighterShieldDefence(f,d)),...(d.shieldedDefence?{shieldedDefence:fighterPetalDefence(f,d,d.shieldedDefence)}:{}),navigatorActive:fighterNavigatorActive(f,d),initiativeBonus:d.initiativeBonus+(fighterRocketSacrifice(f,d)?.initiativeBonus??0)+readiness.initiative+shadow.initiative+(d.navigatorOption?navigatorBonus(f,d):fighterNavigatorActive(f,d)?d.optionalNavigator.initiativeBonus:0),freeThrust:surpriseThrust(baseThrust,readiness.mode,readiness.turn),offensiveBonus:readiness.restricted?Math.ceil(baseOffensive/2):baseOffensive,rechargeLoss:c.rechargeLoss??0,specialRules:{...d.specialRules,...(c.specialLost?{stealth:false,jammer:false,...(d.specialRules?.emShield?{emShield:0}:{})}:{})}};
 }
 export function resolveFighterCritical(f,turn,die){
  const n=structuredClone(f),d=fighterFlightData(f.flightType),damaged=n.fighters.filter(x=>x.lastDamagedTurn===turn);

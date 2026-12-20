@@ -1,3 +1,4 @@
+import {surpriseRestricted,inactiveCruiseWeapons} from './campaign-readiness.mjs';
 import {purchaseAdvancedRecharge,advancedRechargeChoices} from './advanced-jump-recharge.mjs';
 import {isRepairLocked} from './repair-restoration.mjs';
 import {reviewedPlanetKillerProfile} from './planet-killer-source-layout.mjs';
@@ -121,12 +122,14 @@ function rechargeVorlon(state,autonomous=false){
 export function beginVorlonPower(state,turn,shutdown=false,autonomous=false,openPetals=false){
  assert(int(turn)&&turn===state.turn+1&&typeof shutdown==='boolean','Invalid or duplicate power turn');
  const n={...clone(state),turn,shutdown,recharged:false,payments:{}};
+ delete n.campaignRestricted;
  if(openPetals)n.petalsOpen=true;else delete n.petalsOpen;
  return shutdown?rechargeVorlon(n,autonomous):n;
 }
 
 export function beforeVorlonMovement(state,turn,autonomous=false){
  assert(state.turn===turn&&turn>0,'Power turn mismatch');
+ if(state.campaignRestricted){assert(state.recharged,'Restricted power turn not settled');return state;}
  if(state.shutdown){assert(state.recharged,'Shutdown recharge missing');return state}
  return rechargeVorlon(state,autonomous);
 }
@@ -134,6 +137,7 @@ export function beforeVorlonMovement(state,turn,autonomous=false){
 export function debitVorlon(state,{turn,eventId,purpose,cost,payment}){
  assert(state.turn===turn&&turn>0&&typeof eventId==='string'&&eventId.length>0&&!Object.hasOwn(state.payments,eventId),'Invalid or duplicate power event');
  assert(['weapon','thrust','ew','jump','system'].includes(purpose)&&int(cost),'Invalid payment purpose or cost');
+ assert(!state.campaignRestricted||purpose==='thrust'&&cost===0,'Surprised capacitor cannot spend power');
  assert(!state.shutdown||purpose!=='weapon','Weapons offline this turn');
  assert(payment&&typeof payment==='object'&&!Array.isArray(payment)&&Object.keys(payment).every(id=>Object.hasOwn(state.capacitors,id)),'Invalid routing');
  const n=clone(state);let paid=0;
@@ -191,6 +195,14 @@ export function prepareVorlonAllocation({hull,trial,turn,condition,shutdown=fals
  assert(!purchasedThrust||condition.freeThrust>0&&!condition.engineShort&&!condition.commandDisabled,'Engine unavailable');
  assert(!extraEW||condition.sensorStrength>0&&!condition.commandDisabled,'Sensors unavailable');
  const autonomous=vorlonAutonomous(hull,trial);
+ if(surpriseRestricted(trial,turn)){
+  assert(!purchasedThrust&&!extraEW&&!extraJumpRecharge,'Surprised capacitor cannot purchase power');
+  const state=beginVorlonPower(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),turn,false,autonomous,petalsOpen(hull,trial.condition.damage));
+  state.campaignRestricted=true;state.recharged=true;
+  const deactivated=hull.scs.systems.filter(s=>['weapon','shield','shield-projector','sensor','jump-engine','hangar','tractor','self-repair'].includes(s.kind)&&!condition.destroyedSystems.includes(s.id)).map(s=>s.id);
+  // Not voluntary shutdown: no doubled recharge, no spending, retain half free thrust.
+  return {state,jump:trial.jump,rechargeOptions:{remaining:Math.max(0,(trial.jump?.readyTurn??1)-turn),maximum:0,cost:0},allocation:{turn,purchasedThrust:0,extraEW:0,deactivated,reactorShutdown:false,capacitorShutdown:false,campaignRestricted:true,thrustPower:0,ewPower:0,availablePower:0,unusedPower:0}};
+ }
  let state=beginVorlonPower(reconcileCapacitors(hull,trial.vorlonPower,trial.condition),turn,shutdown,autonomous,petalsOpen(hull,trial.condition.damage));
  const ewPower=extraEW*hull.sensorStrength+extraEW*(extraEW+1)/2;
  // EW is committed before ordinary recharge. Thrust is reserved now and
@@ -204,7 +216,8 @@ export function prepareVorlonAllocation({hull,trial,turn,condition,shutdown=fals
  if(recharge.payment)state=payVorlon(state,{turn,eventId:'jump-recharge',purpose:'jump',cost:recharge.payment});
  const preview=shutdown?state:beforeVorlonMovement(state,turn,autonomous);
  assert(int(thrustPower)&&thrustPower<=capacitorCharge(preview),'Insufficient power for reserved thrust');
- const deactivated=shutdown?hull.scs.systems.filter(s=>['weapon','shield'].includes(s.kind)&&!condition.destroyedSystems.includes(s.id)).map(s=>s.id):(condition.shadowCloud?.disabled??[]).filter(id=>!condition.destroyedSystems.includes(id));
+ const normalInactive=shutdown?hull.scs.systems.filter(s=>['weapon','shield'].includes(s.kind)&&!condition.destroyedSystems.includes(s.id)).map(s=>s.id):(condition.shadowCloud?.disabled??[]).filter(id=>!condition.destroyedSystems.includes(id));
+ const deactivated=[...new Set([...normalInactive,...inactiveCruiseWeapons(trial).filter(id=>!condition.destroyedSystems.includes(id))])];
  return {state,jump:recharge.jump,rechargeOptions,allocation:{turn,purchasedThrust,extraEW,deactivated,reactorShutdown:false,capacitorShutdown:shutdown,thrustPower,ewPower,...(recharge.payment?{jumpRechargePower:recharge.payment,extraJumpRecharge}:{}),availablePower:capacitorCharge(preview),unusedPower:capacitorCharge(preview)-thrustPower}};
 }
 export function settleVorlonMovement(hull,trial,turn){
@@ -234,7 +247,7 @@ export function attachmentSectionsDestroyed(mount,sections){
 export function vorlonJumpCost(hull,trial,turn){
  const engine=hull?.scs?.systems?.find(s=>s.kind==='jump-engine');
  assert(isCapacitorHull(hull)&&engine&&int(engine.powerRequired)&&engine.powerRequired>0,'Verified jump engine power required');
- assert(trial.vorlonPower?.turn===turn&&trial.condition?.damage?.tracks?.[engine.id]?.marked<engine.boxes,'Jump engine unavailable');
+ assert(!surpriseRestricted(trial,turn)&&trial.vorlonPower?.turn===turn&&trial.condition?.damage?.tracks?.[engine.id]?.marked<engine.boxes,'Jump engine unavailable');
  return engine.powerRequired;
 }
 export function payVorlonJump(hull,trial,turn){

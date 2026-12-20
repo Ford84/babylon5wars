@@ -1,3 +1,4 @@
+import {isStarbase} from './starbase-rules.mjs';
 import {hasMultipleSensors} from './sensor-arrays.mjs';
 import {hasBackupCommand} from './command-systems.mjs';
 import {hasIndependentBays} from './hangar-bays.mjs';
@@ -38,10 +39,12 @@ function operations(sys,label,hull){
   case 'Shield Damage Absorption Disabled':return [flag(shield(id,'absorptionDisabled'))];
   case 'Complete Jammer Burnout':return [level(jammer(id),'burnout')];
   case 'Partial Jammer Burnout':return [level(jammer(id),'partial')];
+  case 'Reactor Isolated':return [flag([...root,'baseReactors',id,'isolated'])];
   case 'Self-Repair Rate Halved':return [number([...root,'selfRepair',id,'halvings'],1)];
   default:
    if(/^Capacitor Recharge Reduced By (1|2|4)$/.test(label))return [number(['vorlonPower','capacitors',id,'penalty'],Number(label.split(' ').at(-1)))];
-   if(/^Sensor Output Reduced By [1-4]$/.test(label))return [number(hasMultipleSensors(hull)?[...root,'sensorArrayLoss',id]:e('sensorLoss'),Number(label.split(' ').at(-1)))];
+   if(/^Sensor Output Reduced By [1-4]$/.test(label))return [number(isStarbase(hull)?[...root,'baseSensorLoss',id]:hasMultipleSensors(hull)?[...root,'sensorArrayLoss',id]:e('sensorLoss'),Number(label.split(' ').at(-1)))];
+   if(/^Section Reactor Power Reduced By (2|4|8|10)$/.test(label))return [number([...root,'baseReactors',id,'powerLoss'],Number(label.split(' ').at(-1)))];
    if(/^Reactor Power Reduced By (2|4|8|10)$/.test(label))return [number(e('reactorLoss'),Number(label.split(' ').at(-1)))];
    if(/^Gun \d+ Destroyed$/.test(label))return [{type:'gun',path:weapon(id,'destroyedGuns'),value:Number(label.split(' ')[1])}];
    // Transient next-turn effects, officers, irreversible destruction and
@@ -51,7 +54,7 @@ function operations(sys,label,hull){
 }
 const pathKey=path=>JSON.stringify(path);
 export function recordRepairableCritical(before,after,hull,sys,turn,result){
- if(!hull?.scs?.systems.some(s=>s.kind==='self-repair'))return after;
+ if(!before.campaignReadiness&&!hull?.scs?.systems.some(s=>s.kind==='self-repair'))return after;
  const c=after.condition;
  // The severe power result applies three separate persistent C&C criticals;
  // the engine previously omitted the fire-control effect from the log.
@@ -68,7 +71,7 @@ export function recordRepairableCritical(before,after,hull,sys,turn,result){
    if(!Object.hasOwn(c.repairCriticalBases,k))c.repairCriticalBases[k]=get(before,op.path)??(op.type==='flag'?false:'none');
   }
   const id='critical-'+(c.repairCriticals.length+1);
-  c.repairCriticals.push({id,systemId:sys.id,turn,label,...(hull.powerModel==='capacitor'&&sys.kind==='weapon'&&Number.isInteger(result.total)?{criticalTotal:result.total,criticalEventId}:{}),cost:sys.kind==='command'?4:1,paid:0,operations:ops});
+  c.repairCriticals.push({id,systemId:sys.id,turn,label,...(before.campaignReadiness?{campaignCriticalEventId:criticalEventId}:{}),...(hull.powerModel==='capacitor'&&sys.kind==='weapon'&&Number.isInteger(result.total)?{criticalTotal:result.total,criticalEventId}:{}),cost:sys.kind==='command'?4:1,paid:0,operations:ops});
  }
  return after;
 }
@@ -77,7 +80,7 @@ export function recordRepairableCritical(before,after,hull,sys,turn,result){
 // One table result is one repairable critical; destroyed segments are permanent.
 // Store actual lost rating (including clamping), never restore stored energy or pain.
 export function recordSpecialistDiffuserCritical(before,after,hull,sys,turn){
- if(!hull?.scs?.systems.some(s=>s.kind==='self-repair'))return after;
+ if(!before.campaignReadiness&&!hull?.scs?.systems.some(s=>s.kind==='self-repair'))return after;
  const old=before.condition.damage.specialist.diffusers,next=after.condition.damage.specialist.diffusers;
  const prev=old.systems.find(d=>d.id===sys.id),now=next.systems.find(d=>d.id===sys.id);
  const operations=[];

@@ -1,6 +1,6 @@
+import {validateHyperspaceHull} from './hyperspace-fleet-admission.mjs';
 import {resolveMovingWaveformContacts} from './hyperspace-effect-stack.mjs';
-import {validateHyperspaceCraftTrial} from './hyperspace-craft-admission.mjs';
-// Public single-map scenario adapter for reviewed hulls and craft.
+// Hyperspace waveform scenario adapter.
 // Kitchen Sink §12.5.10/Table 15. Damage uses existing physical armour reducers.
 import {waveformClass,waveformDamage,validateHyperspaceWaveforms} from './hyperspace-hazards.mjs';
 import {terrainUnitProfile} from './terrain-unit-profile.mjs';
@@ -9,7 +9,6 @@ import {applyTerrainShipDamage,applyTerrainSmallCraftDamage} from './terrain-haz
 import {eligibleFighterSlots,resolveFighterVolleys} from './centauri-combat-data.mjs';
 import {activeSmallCraft} from './small-craft-state.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
-import {isLightCombatVessel} from './lcv-rules.mjs';
 const eq=(a,b)=>a.q===b.q&&a.r===b.r;
 const intersects=(w,p)=>w.hexes.some(h=>eq(h,p));
 const alive=(u,turn)=>!u.withdrawn&&!u.escaped&&(u.private_state?.trial?!effectiveCondition(u.private_state.trial,turn).shipDestroyed:u.status==='deployed');
@@ -18,14 +17,8 @@ const stepDirection=(a,b)=>Array.from({length:6},(_,d)=>d).find(d=>eq(advanceHex
 export function setupBattleWaveforms(s,input){
  const fields=validateHyperspaceWaveforms(input);
  if(!fields.length)return;
- if(s.mapEnvironment!=='hyperspace'||s.ships.some(u=>u.private_state?.trial?.chameleon))throw new RangeError('Experimental waveforms require a single-map hyperspace ship-only scenario');
- validateHyperspaceCraftTrial(s,{waveforms:true});
- // No public activation of unresolved super-heavy, light-combat, linked-unit
- // or CSS paths. The internal damage adapter also supports reviewed fighters.
- for(const unit of s.ships){
-  const h=terrainUnitProfile(unit);if(isLightCombatVessel(h))throw new RangeError('Unreviewed waveform light combat vessel');
-  waveformClass(h);
- }
+ if(s.mapEnvironment!=='hyperspace')throw new RangeError('Waveforms require a hyperspace map');
+ for(const unit of s.ships)validateHyperspaceHull(terrainUnitProfile(unit),{waveform:true});
  s.scenario.hyperspaceWaveforms=fields;
  s.hyperspaceWaveformState={fields:structuredClone(fields),lastMovedTurn:0};
 }
@@ -55,7 +48,7 @@ export function resolveWaveformPath(s,unit,from,path,die){
 }
 export function moveBattleWaveforms(s,die){
  const state=s.hyperspaceWaveformState;if(!state||state.lastMovedTurn===s.turn)return;
- const units=[...s.ships,...activeSmallCraft(s)];
+ const units=[...s.ships,...activeSmallCraft(s).filter(u=>!u.podAttachment)];
  for(const w of state.fields){
   if(!w.speed)continue;
   for(let i=0;i<w.speed;i++){

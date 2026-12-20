@@ -1,3 +1,4 @@
+import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
@@ -9,7 +10,8 @@ try{
  await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
  await page.getByLabel('Player Name').fill('PodsSmoke'+Date.now());await page.getByLabel('Password').fill('Local-pods-test-only-2026');
  await page.getByRole('button',{name:'Create Account'}).click();await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
- await page.getByRole('button',{name:'Create Solo Test'}).click();
+ await page.getByLabel('Battle Year',{exact:true}).fill('2262');
+ await createPassiveBrowserBattle(page);
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
  await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');

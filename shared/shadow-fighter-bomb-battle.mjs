@@ -1,3 +1,4 @@
+import {surpriseRestricted} from './campaign-readiness.mjs';
 import {shadowFighterControl} from './shadow-primordial.mjs';
 import {reconcileSpecialistDamage} from './specialist-combat-state.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
@@ -35,7 +36,7 @@ export function shadowBombLaunchOptions(s,u){
  const t=trialOf(u),d=t.condition.damage,p=fighterBombCarrierProfile(hull(u)),e=effectiveCondition(t,s.turn);
  if(!d.shadowBombs)return null;
  const a=bombAvailability(d.shadowBombs,s.turn),phase=phaseRestrictions(d,s.turn);
- const operational=liveShip(u,s.turn)&&!e.powerOff&&!e.commandDisabled&&!phase.fighterBlocked&&!phase.fireBlocked&&s.scenario?.terrainType!=='dark-matter';
+ const operational=liveShip(u,s.turn)&&!surpriseRestricted(t,s.turn)&&!e.powerOff&&!e.commandDisabled&&!phase.fighterBlocked&&!phase.fireBlocked&&s.scenario?.terrainType!=='dark-matter';
  const readyFor=b=>operational&&!(e.shadowCloud?.consecutive>=3)&&!e.destroyedSystems.includes(b.id)&&!t.powerAllocation?.deactivated?.includes(b.id);
  const common={shipId:u.id,purchased:d.shadowBombs.purchased,freeStructure:a.freeCells.length,range:10};
  if(p.multiBay){
@@ -112,7 +113,7 @@ export function settleShadowBombOrders(s){
 export function finishShadowFighterTurn(s){
  for(let i=0;i<(s.fighterFlights??[]).length;i++){
   const f=s.fighterFlights[i];
-  if(!isShadowFighter(f)||f.status!=='deployed'||f.launchedTurn>=s.turn)continue;
+  if(!isShadowFighter(f)||surpriseRestricted(f,s.turn)||f.status!=='deployed'||f.launchedTurn>=s.turn)continue;
   s.fighterFlights[i]=finishShadowFighterDiffusers(f,s.turn);
  }
 }
@@ -129,7 +130,7 @@ function recoveryDevices(h,d){
 export function shadowRecoveryOptions(s,u){
  if(!u?.private_state?.trial||!hasFighterBombCarrier(hull(u))||!liveShip(u,s.turn)||!ledgerOf(u))return [];
  const t=trialOf(u),d=t.condition.damage,m=t.movement?.state??{},r=phaseRestrictions(d,s.turn);
- if(r.fighterBlocked||r.fireBlocked||m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)return [];
+ if(surpriseRestricted(t,s.turn)||r.fighterBlocked||r.fireBlocked||m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)return [];
  const devices=recoveryDevices(hull(u),d);
  return (s.fighterFlights??[]).filter(f=>isShadowFighter(f)&&f.carrierId===u.id&&f.owner_id===u.owner_id&&f.status==='deployed'&&f.launchedTurn<s.turn&&f.q===u.q&&f.r===u.r&&heading(f)===heading({...u,motionFacing:m.motionFacing??u.facing})&&Math.abs(f.speed)>=Math.abs(u.speed)&&Math.abs(f.speed)<=Math.abs(u.speed)+fighterOperationalStats(f).freeThrust).flatMap(f=>f.fighters.filter(x=>!x.destroyed&&!x.droppedOut&&x.damage<FIGHTER.structureBoxes&&ledgerOf(u).links.some(l=>l.id===x.shadowBombLink&&l.status==='active')).map(x=>({id:x.shadowBombLink,flightId:f.id,slot:x.slot,label:f.label+' · Fighter '+x.slot,transfer:x.damage+x.shadowDiffuser.tendrils.reduce((n,v)=>n+v,0),devices})));
 }
@@ -197,7 +198,7 @@ export function refreshShadowFighterControl(s){
 }
 
 export function shadowFighterDischargeOptions(s,ownerId){
- return (s.fighterFlights??[]).filter(f=>f.owner_id===ownerId&&isShadowFighter(f)&&f.status==='deployed'&&f.launchedTurn<s.turn).flatMap(f=>f.fighters.filter(x=>!x.destroyed&&!x.droppedOut&&x.damage<FIGHTER.structureBoxes&&x.shadowDiffuser.dischargedTurn<s.turn&&x.shadowDiffuser.tendrils.some(n=>n>0)).map(x=>({flightId:f.id,slot:x.slot,label:f.label??f.id,tendrils:x.shadowDiffuser.tendrils.map((stored,tendril)=>({stored,tendril})).filter(t=>t.stored>0)})));
+ return (s.fighterFlights??[]).filter(f=>f.owner_id===ownerId&&isShadowFighter(f)&&!surpriseRestricted(f,s.turn)&&f.status==='deployed'&&f.launchedTurn<s.turn).flatMap(f=>f.fighters.filter(x=>!x.destroyed&&!x.droppedOut&&x.damage<FIGHTER.structureBoxes&&x.shadowDiffuser.dischargedTurn<s.turn&&x.shadowDiffuser.tendrils.some(n=>n>0)).map(x=>({flightId:f.id,slot:x.slot,label:f.label??f.id,tendrils:x.shadowDiffuser.tendrils.map((stored,tendril)=>({stored,tendril})).filter(t=>t.stored>0)})));
 }
 export function shadowFighterDischargeActors(s){
  return [...new Set((s.fighterFlights??[]).map(f=>f.owner_id))].filter(id=>shadowFighterDischargeOptions(s,id).length);

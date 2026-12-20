@@ -1,3 +1,4 @@
+import {damageFloor} from './campaign-readiness.mjs';
 import {isFullSlicer,fullSlicerDamageFormula} from './shadow-stage6-weapons.mjs';
 import {isLightSlicer,slicerFormula} from './shadow-slicer.mjs';
 import {modernShotCard} from './vorlon-modern-weapons.mjs';
@@ -7,7 +8,7 @@ import {resolvePulse} from './pulse-fire.mjs';
 import {prepareAdvancedWeapon} from './advanced-weapon-profiles.mjs';
 import {selectedFiringOption,variableRate} from './weapon-rate-of-fire.mjs';
 // Single server-owned damage journal contract for guided and automatic fire.
-export function shipDamageDice(weapon,attack,die){
+export function shipDamageDice(weapon,attack,die,{surprise=false}={}){
  weapon=attack.vorlon?modernShotCard(attack,null):weaponForMode(weapon,attack.mode);
  const option=selectedFiringOption(weapon,variableRate(weapon)?{rateOfFireTurns:attack.rateOfFireTurns??attack.chargeTurns}:{}),pulse=attack.mode==='Pulse';
  const checked=sides=>{const n=die(sides);if(!Number.isInteger(n)||n<1||n>sides)throw new RangeError('Invalid server damage die');return n;};
@@ -31,6 +32,6 @@ export function shipDamageDice(weapon,attack,die){
   return {damageDice:[]};
  }
  if(!d||!Number.isInteger(d.count)||d.count<1||!Number.isInteger(d.sides)||d.sides<2)throw new RangeError('Missing conventional damage dice profile');
- return {damageDice:rollDice(die,d.sides,d.count)};
+ return {damageDice:rollDice(die,d.sides,d.count).map(n=>damageFloor(d.sides,n,surprise))};
 }
 export const requiresGuidedShipDamage=shot=>!!shot.calledShot||shot.mountId==='plasma_stream'||['Raking','Piercing','Pulse','Sustained','Special','Flash'].includes(shot.mode);

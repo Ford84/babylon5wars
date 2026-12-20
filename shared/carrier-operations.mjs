@@ -1,3 +1,4 @@
+import {flightReady,surpriseRestricted} from './campaign-readiness.mjs';
 import {inheritJumpApproach} from './jump-point-placement.mjs';
 import {validateCapturedPilotLoss} from './captured-pilot-battle.mjs';
 import {capturedFighter,destroyCapturedFighter} from './fighter-tractor-capture.mjs';
@@ -39,7 +40,7 @@ export function hangarOptions(s,ship){
  const reasons=[];
  if(e.shipDestroyed||ship.withdrawn)reasons.push('Carrier Unavailable');
  if(phaseRestrictions(t.condition.damage,s.turn).fighterBlocked)reasons.push('Shadow phasing prevents launch and recovery');
- if(e.powerOff||t.jump?.maintaining&&!isCapacitorHull(hull)||!independent&&t.powerAllocation?.deactivated?.includes('hangar'))reasons.push('Hangar Unpowered');
+ if(e.powerOff||t.jump?.maintaining&&!isCapacitorHull(hull)||!independent&&!surpriseRestricted(t,s.turn)&&t.powerAllocation?.deactivated?.includes('hangar'))reasons.push('Hangar Unpowered');
  if(!capacity)reasons.push(!independent&&!hangar?'No Hangar':'Hangar Destroyed');
  if(m.pivotTurn===s.turn||m.agileRollTurn===s.turn||m.rollStartedTurn===s.turn||m.history?.some(x=>x.type?.startsWith('roll')||x.type==='agile-roll')||m.pivotInProgress||m.rollInProgress||m.pivotActive)reasons.push('Carrier Pivoted Or Rolled This Turn');
  const baseRate=damagedHangarRate(hull?.hangarRate??2,t.condition.effects.hangarCollapse),quality=crewQuality(hull);
@@ -63,6 +64,15 @@ export function hangarOptions(s,ship){
  }
  if(t.autonomousShuttleOperation)result.autonomousShuttleOperation=structuredClone(t.autonomousShuttleOperation);
  const cargo=cargoHangarView(s,ship,result.available,bays);if(cargo)result.cargo=cargo;
+ if(t.campaignReadiness){
+  result.fighterAboard=result.fighterAboard.filter(f=>flightReady(t,f.id,s.turn));
+  result.fighterSupport.combine=result.fighterSupport.combine.filter(g=>g.flightIds.every(id=>flightReady(t,id,s.turn)));
+  if(surpriseRestricted(t,s.turn)){
+   // Recovery remains permitted; no launches or other hangar service.
+   result.aboard=[];result.fighterAboard=[];result.rejoinFlights=[];result.podReload=[];result.marineLoad=[];result.tractorRecover=[];
+   result.fighterSupport={...result.fighterSupport,pilots:[],combine:[],ammo:[]};
+  }
+ }
  return result;
 }
 // Stage 3: a transfer under limited autonomy spans two consecutive hangar
@@ -96,6 +106,7 @@ export function applyHangar(s,ship,orders={}){
  log(s,'autonomous_carrier_transfer_started',{shipId:ship.id,completeTurn:s.turn+1});
 }
 function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],launchFighterSlots=[],rejoinFlights=[],collectOnLaunch=false,tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],recoveryBays={},cargoTransfers=[]}){
+ if(surpriseRestricted(ship.private_state.trial,s.turn)&&(launch.length||launchFighters.length||launchFighterSlots.length||rejoinFlights.length||collectOnLaunch||tractorRecover.length||marineLoad.length||podReload.length||replacePilots.length||recombineFlights.length||reloadAmmo.length||cargoTransfers.length))fail('Surprised carrier may only recover craft and settle mandatory losses');
  reconcileBattleCargo(s);
  const o=hangarOptions(s,ship),unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
  if(![launch,recover,loss,launchFighters,tractorRecover].every(unique))fail('Invalid hangar selection');

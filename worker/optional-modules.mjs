@@ -1,8 +1,14 @@
 import {fail} from './http.mjs';
 import {moduleFeatures} from '../shared/module-features.mjs';
+import {campaignEnabled} from '../shared/campaign-state.mjs';
 // Only catalogue/approval routes go through this switch. Saved battle runtime is core.
 export async function optionalModuleRoute(context){
  const {path,req,env}=context;
+ if(path==='/api/campaigns'||path.startsWith('/api/campaigns/')){
+  if(!campaignEnabled(env))return fail('Tactical Campaign disabled',404);
+  const [{campaignRoute},{campaignFleetRules}]=await Promise.all([import('./campaign-routes.mjs'),import('../shared/campaign-fleet.mjs')]);
+  return campaignRoute(context,campaignFleetRules);
+ }
  if(path!=='/api/shipyard'&&!path.startsWith('/api/shipyard/'))return null;
  const f=moduleFeatures(env).starshipDesigner;
  if(!f.enabled)return fail('Starship Designer disabled',403);

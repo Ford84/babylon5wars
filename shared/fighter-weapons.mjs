@@ -1,4 +1,5 @@
 import {fighterRocketSacrifice} from './fighter-prebattle-options.mjs';
+import {damageFloor,independentFighterReadyOn} from './campaign-readiness.mjs';
 import {fighterCloudGroup} from './shadow-energy-cloud.mjs';
 import {isShadowFighter,polarityOptions,polarityReadiness,polarityFire} from './shadow-fighter-bombs.mjs';
 import {isVorlonAssaultFighter,assaultFighterWeaponOptions} from './vorlon-assault-fighter.mjs';
@@ -16,7 +17,7 @@ export function fighterWeaponOptions(data){
  return [{...data.weapon,id:'primary',rechargeTurns:data.weapon.rechargeTurns??1},...(data.alternateWeapon?[{...data.alternateWeapon,id:'alternate',rechargeTurns:data.alternateWeapon.rechargeTurns??1}]:[]),...(data.tailWeapon?[{...data.tailWeapon,id:'tail',rechargeTurns:data.tailWeapon.rechargeTurns??1}]:[]),...(data.ammunitionWeapon?.snapFire?Array.from({length:data.fighterCount},(_,i)=>({id:'snap-'+(i+1),name:data.ammunitionWeapon.name+' Snap Fire — Fighter '+(i+1),slot:i+1,snapFire:true,damage:String(data.ammunitionWeapon.fixedDamage),fixedDamage:data.ammunitionWeapon.fixedDamage,damageMode:'standard',class:'Ballistic',weaponClass:'ballistic',guns:1,linked:false,interceptable:true,interceptRating:null,fireControl:null,rangePenaltyPerHex:0,rechargeTurns:1,firingArc:'standard-fighter-forward',snapAttackBonus:data.ammunitionWeapon.snapAttackBonus})):[])];
 }
 export function fighterWeaponReadiness(data,flight,turn){
- const cloud=flight.shadowCloud,base=ordinaryFighterWeaponReadiness(data,flight,turn).filter(w=>w.id!==fighterRocketSacrifice(flight,data)?.weaponId);
+ const cloud=flight.shadowCloud,base=ordinaryFighterWeaponReadiness(data,flight,turn).filter(w=>w.id!==fighterRocketSacrifice(flight,data)?.weaponId).map(w=>{const readyOn=Math.max(w.readyOn??1,independentFighterReadyOn(flight,w.rechargeTurns??1));return turn<readyOn?{...w,ready:false,readyOn,...(w.readySlots?{readySlots:[]}:{} )}:w;});
  if(!cloud)return base;
  return base.map(w=>{const id=fighterCloudGroup(w.id),blocked=cloud.exposure?.consecutive>=3||cloud.disabled?.includes(id),rearm=cloud.rearm?.[id]??0;return blocked||turn<rearm?{...w,ready:false,readyOn:Math.max(turn+Number(blocked),rearm),...(w.readySlots?{readySlots:[]}:{}),cloudBlocked:true}:w;});
 }
@@ -50,7 +51,7 @@ export function recordFighterWeaponFire(data,flight,turn,id='primary',slots=null
  if(weapon.snapFire)return {...flight,fighters:flight.fighters.map(x=>x.slot===weapon.slot?spendFighterAmmunition(x,data.ammunitionWeapon,1,turn):x),weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
  return {...flight,lastWeaponTurn:turn,weaponHistory:{...flight.weaponHistory,[weapon.id]:turn}};
 }
-export function rollFighterWeaponDamage(weapon,die,range=0){
+export function rollFighterWeaponDamage(weapon,die,range=0,{surprise=false}={}){
  if(!Number.isSafeInteger(range)||range<0)throw new RangeError('Invalid weapon damage range');
  if(Number.isSafeInteger(weapon.fixedDamage)&&weapon.fixedDamage>=0)return weapon.fixedDamage;
  const match=/^(\d+)d(\d+)([+-]\d+)?$/i.exec(weapon.damage);
@@ -58,7 +59,7 @@ export function rollFighterWeaponDamage(weapon,die,range=0){
  const count=Number(match[1]),sides=Number(match[2]);
  if(count<1||count>100||sides<2||sides>1000)throw new RangeError('Invalid damage dice');
  let total=Number(match[3]||0);
- for(const roll of rollDice(die,sides,count))total+=roll;
+ for(const roll of rollDice(die,sides,count))total+=damageFloor(sides,roll,surprise);
  return Math.max(0,total-(weapon.damageLossPerHex??0)*range);
 }
 

@@ -39,7 +39,7 @@ test('simultaneous damage commits once, preserves opposing shots and immediately
  let s=readyForFire(sequence([2,7]));
  const shot=(shipId,targetId)=>({shipId,targetId,mountId:'plasma_forward',gun:1,role:'offensive',chargeTurns:3,order:1});
  s=command(s,'p1',{type:'fire',fire:{shots:[shot('a','b')]}});// Both attack rolls first, then location=4 (plasma), primary=1 and four d10=10 for each hit.
- s=command(s,'p2',{type:'fire',fire:{shots:[shot('b','a')]}},sequence([1,1,4,1,10,10,10,10,4,1,10,10,10,10]));
+ s=command(s,'p2',{type:'fire',fire:{shots:[shot('b','a')]}},sequence([2,1,1,4,1,10,10,10,10,4,1,10,10,10,10]));
  assert.equal(s.turn,2);
  for(const x of s.ships){assert.equal(x.private_state.trial.condition.damage.tracks.plasma_forward.marked,10);assert.ok(effectiveCondition(x.private_state.trial,2).destroyedSystems.includes('plasma_forward'));}
  assert.equal(s.journal.find(e=>e.type==='damage_resolved').outcomes.length,2);
@@ -161,7 +161,7 @@ test('reactors destroyed in the same ship-fire step do not cancel mutual return 
  for(const ship of s.ships)ship.private_state.trial.condition.damage.tracks.reactor.marked=11;
  const shot=(shipId,targetId)=>({shipId,targetId,mountId:'plasma_forward',gun:1,role:'offensive',chargeTurns:3,order:1});
  s=command(s,'p1',{type:'fire',fire:{shots:[shot('a','b')]}});
- s=command(s,'p2',{type:'fire',fire:{shots:[shot('b','a')]}},sequence([1,1,19,18,10,10,10,10,19,18,10,10,10,10]));
+ s=command(s,'p2',{type:'fire',fire:{shots:[shot('b','a')]}},sequence([2,1,1,19,18,10,10,10,10,19,18,10,10,10,10]));
  assert.equal(s.status,'finished');assert.equal(s.winner,null);
  assert.equal(s.journal.find(e=>e.type==='damage_resolved').outcomes.length,2);
  assert.ok(s.ships.every(ship=>ship.private_state.trial.condition.damage.tracks.reactor.marked===12));
@@ -205,4 +205,24 @@ test('passive opponent also chooses boundary aspects before the server rolls att
  s=command(s,'p1',{type:'power'});s=command(s,'p1',{type:'initiative'},()=>1);s=command(s,'p1',{type:'ew',offensive:{b:8}});s=command(s,'p1',{type:'movement-done'});
  s=command(s,'p1',{type:'fire',fire:{shots:[{shipId:'a',targetId:'b',mountId:'plasma_forward',gun:1,chargeTurns:3,role:'offensive',order:1}]}},sequence([1,10,1,3,3,3,3]));
  assert.equal(s.turn,2);assert.equal(s.phase,'power');assert.ok(s.journal.some(e=>e.type==='passive_action_completed'&&e.action==='defence'));
+});
+
+test('final movement waits for explicit finish, preserves final manoeuvres and rejects premature or stale completion',()=>{
+ let s=fresh();s.ships[0].speed=2;
+ for(const p of ['p1','p2'])s=command(s,p,{type:'power'});
+ s=command(s,'p1',{type:'initiative'},()=>1);s=command(s,'p2',{type:'initiative'},()=>20);
+ for(const p of ['p1','p2'])s=command(s,p,{type:'ew',defensive:8});
+ assert.equal(s.phase,'movement');assert.equal(s.moveOrder[0],'p1');
+ assert.throws(()=>command(s,'p1',{type:'movement-done',shipId:'a'}),/remaining movement/);
+ s=command(s,'p1',{type:'move',action:{type:'advance',hexes:1}});
+ assert.throws(()=>command(s,'p1',{type:'movement-done',shipId:'a'}),/remaining movement/);
+ s=command(s,'p1',{type:'move',action:{type:'advance',hexes:1}});
+ s=JSON.parse(JSON.stringify(s));
+ assert.ok(!s.locks.p1);assert.equal(s.ships[0].private_state.trial.movement.state.remaining,0);
+ const {q,r}=s.ships[0];
+ s=command(s,'p1',{type:'move',action:{type:'turn',direction:1,thrusters:{aft_port_thrust:1}}});
+ assert.equal(s.ships[0].facing,1);assert.deepEqual([s.ships[0].q,s.ships[0].r],[q,r]);assert.ok(!s.locks.p1);
+ s=command(s,'p1',{type:'movement-done',shipId:'a'});assert.equal(s.locks.p1,true);
+ assert.throws(()=>command(s,'p1',{type:'movement-done',shipId:'a'}));
+ s=command(s,'p2',{type:'movement-done',shipId:'b'});assert.equal(s.phase,'fire_commit');
 });
