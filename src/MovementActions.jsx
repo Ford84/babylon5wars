@@ -1,11 +1,17 @@
+import {useUiWorkspace} from './UiWorkspace.jsx';
+import {movementMapPreview} from '../shared/movement-map-preview.mjs';
+import {MAP_PRESETS} from '../shared/battle-setup.mjs';
+import {terrainDisplayObjects} from '../shared/terrain-models.mjs';
 import {movementHeading,turnIntoPivotDirection,movementCompletionStatus} from '../shared/movement-rules.mjs';
 import {facingLabel} from '../shared/ship-facing.mjs';
-import React,{useMemo,useState} from 'react';
+import React,{useMemo,useState,useEffect} from 'react';
 import {effectiveCondition,labelSystem} from '../shared/ship-condition.mjs';
 import {commitMovement} from '../shared/movement-commit.mjs';
 import {manualMovementOptions,manualTurnControls} from '../shared/movement-options.mjs';
 import JumpEntryChoice from './JumpEntryChoice.jsx';
-export function Movement({t,ship,turn,detail,send,busy}){
+export function Movement({t,ship,turn,detail,send,busy,previewObjects=[]}){
+ const {preferences,setPreview}=useUiWorkspace();
+ const [showPreview,setShowPreview]=useState(true);
  const [phaseDrives,setPhaseDrives]=useState([]),[maintained,setMaintained]=useState(null),[selected,setSelected]=useState(''),[choice,setChoice]=useState(0),[travel,setTravel]=useState(1),[manual,setManual]=useState(null);
  const held=(detail.tractorLinks??[]).find(x=>x.targetId===ship.id),towing=(detail.tractorLinks??[]).find(x=>x.sourceId===ship.id);
  const mapPreset=detail.game.map_preset,state=t.movement.state,speedKey=ship.id+':'+turn,canSetSpeed=!state.started&&maintained!==speedKey&&!t.condition.damage.shadowRescue;
@@ -32,10 +38,25 @@ export function Movement({t,ship,turn,detail,send,busy}){
  const advanceHexes=n=>{if(canAdvance&&Number.isInteger(n)&&n>0&&n<=state.remaining)submitMovement({type:'advance',hexes:n});};
  const turningReason=t.condition.damage.shadowRescue?'Rescue State Permits Inertial Travel Only':e.commandDisabled||e.powerOff?'Powered Manoeuvres Unavailable':state.rollInProgress?'Halt The Roll Before Turning':state.pivotInProgress?'Halt The Pivot Before Turning':state.extendedTurn?'Resolve The Extended Turn First':state.pivotActive&&turnIntoPivotDirection(state)===null?'A Turn Into Pivot Requires A Halted 60° Pivot':state.turnDelayRemaining>0?`Move ${state.turnDelayRemaining} More ${state.turnDelayRemaining===1?'Hex':'Hexes'} To Satisfy Turn Delay`:'Insufficient Thrust Or Working Thruster Capacity';
  let destination=pick?.position,destinationTravel=null,projected=null,previewError='';try{if(pick){const result=commitMovement({ship,turn,action:pick.action,advanceAfter:0,mapPreset});projected=result.nextPrivateState.trial.movement;destination=result.nextShip;destinationTravel=destination.speed===0?null:movementHeading(result.nextPrivateState.trial.movement.state);}}catch(err){previewError=err.message;}
+ let previewState=projected?.state,previewAction=pick?.action;
+ if(!pick&&canAdvance&&showPreview&&preferences.preview){
+  try{previewAction={type:'advance',hexes};previewState=commitMovement({ship,turn,action:previewAction,mapPreset}).nextPrivateState.trial.movement.state;}catch{previewState=null;}
+ }
+ const previewData=showPreview&&preferences.preview&&previewState&&!previewError
+  ?movementMapPreview(ship,previewState,previewAction,MAP_PRESETS[mapPreset],
+    terrainDisplayObjects(detail.scenario?.terrainHazards??[],previewObjects).filter(o=>o.overlay!==false))
+  :null;
+ const previewKey=JSON.stringify(previewData);
+ useEffect(()=>{setPreview(JSON.parse(previewKey));return()=>setPreview(null);},[setPreview,previewKey]);
  const totalThrust=e.freeThrust+(t.powerAllocation?.purchasedThrust??0),ledger=t.movement.thrusterLedger??{},after=projected?.thrusterLedger??ledger;
  const rejected=blocked.reduce((m,o)=>{const names=m.get(o.reason)??[];names.push(o.name);m.set(o.reason,names);return m;},new Map());
  return <>{!held&&!towing&&<JumpEntryChoice points={detail.entryPoints} busy={busy} send={send}/>} {(detail.shadowHalfDrives??[]).length>=2&&<fieldset><legend>Half-Phasing</legend><p>Reserve Two Undamaged Bio-Drives · −10 Fire · −4 Defence, −8 Against Ballistics</p>{detail.shadowHalfDrives.map(d=><label key={d.id}><input type="checkbox" checked={phaseDrives.includes(d.id)} disabled={busy||!phaseDrives.includes(d.id)&&phaseDrives.length>=2} onChange={e=>setPhaseDrives(old=>e.target.checked?[...old,d.id]:old.filter(id=>id!==d.id))}/>{labelSystem(d.id,t.libraryId)} · {d.rating} Thrust</label>)}<button disabled={busy||phaseDrives.length!==2||detail.shadowHalfDrives.filter(d=>phaseDrives.includes(d.id)).reduce((n,d)=>n+d.rating,0)>e.freeThrust} onClick={()=>send({type:'half-phase',drives:phaseDrives})}>Declare Half-Phasing</button></fieldset>}{e.shadowPhase?.half&&<p>Half-Phasing Active · Reserved Bio-Drives Unavailable</p>}{held&&<p>Held By Tractor: Hold Position In The Movement Order, Or Commit A Powered Manoeuvre To Break The Tow.</p>}{towing&&<p>Tractor Attached · Combined Manoeuvre Costs Apply When Towing.</p>}<p>Speed <strong>{ship.speed}</strong> · {t.movement.state.remaining} Hexes Remaining · Thrust <strong>{spent}/{e.freeThrust+t.powerAllocation.purchasedThrust}</strong> · Turn Delay {t.movement.state.turnDelayRemaining}</p>
   <details><summary>Thrust And Manoeuvre Accounting</summary><p>Effective Free Thrust {e.freeThrust} + Purchased {t.powerAllocation?.purchasedThrust??0} = {totalThrust} · Spent {spent} · Remaining {totalThrust-spent}</p>{pick&&projected&&<p>Selected Manoeuvre Costs {projected.engineThrustSpent-spent} Engine Thrust · Remaining After Action {totalThrust-projected.engineThrustSpent} · Turn Delay After Action {projected.state.turnDelayRemaining}</p>}<table><thead><tr><th>Thruster</th><th>Used / Rating</th><th>After Action</th></tr></thead><tbody>{Object.entries(after).map(([id,l])=><tr key={id}><td>{labelSystem(id,t.libraryId)}</td><td>{ledger[id]?.used??0} / {l.rating}</td><td>{l.used}{l.used>l.rating?' · Overthrust +'+(l.used-l.rating):''}</td></tr>)}</tbody></table></details>{rejected.size>0&&<details><summary>Unavailable Manoeuvres And Reasons</summary>{[...rejected].map(([reason,names])=><p key={reason}><strong>{reason}</strong> · {names.join(', ')}</p>)}</details>}<p>Speed Sets This Turn’s Total Travel. Normal Movement Uses Remaining Hexes; Extra Thrust Is For Manoeuvres.</p>
+  {preferences.preview&&<div className="movement-preview-controls"><label className="check-row"><input type="checkbox" checked={showPreview} onChange={e=>setShowPreview(e.target.checked)}/>Show Movement Preview</label>
+   {previewData&&<><p className="hint">Dashed route forecasts straight travel after this action. Terrain may interrupt it.</p>
+   {previewData.warnings.length>0&&<p className="warning" role="status">Terrain Along Preview: {previewData.warnings.map(w=>w.label+' ('+w.hexes+' hexes)').join(' · ')}</p>}</>}
+  </div>}
+  {!speedStage&&selected&&<button type="button" className="secondary" onClick={()=>{setSelected('');setChoice(0);setManual(null);}}>Clear Uncommitted Manoeuvre</button>}
   <p>Facing: {facingLabel(t.movement.state.facing)} · Travel Direction: {ship.public_state.travelFacing===null?'Stationary':facingLabel(ship.public_state.travelFacing)}</p>
   {speedStage?<><h3>Stage 1 — Set Speed</h3><p>Change Speed Before Travel Or Other Manoeuvres. Commit The Thrust For The Speed Change Only, Or Maintain Current Speed At No Thrust Cost.</p><button className="secondary" disabled={busy} onClick={()=>{setMaintained(speedKey);setSelected('');setChoice(0);setManual(null);}}>Maintain Current Speed</button></>:<><h3>{finalTravel?'Stage 3 — Finish Movement':'Stage 2 — Movement And Manoeuvre'}</h3>{!state.started&&maintained===speedKey?<button className="secondary" disabled={busy} onClick={()=>{setMaintained(null);setSelected('');setChoice(0);setManual(null);}}>Change Speed Before Moving</button>:null}<p>{state.started?'Speed Is Fixed For This Turn.':'Starting Travel Or A Manoeuvre Keeps Your Current Speed And Closes Acceleration For This Turn.'}</p></>}
   {e.commandDisabled&&<p>Command Systems Disabled: Inertial Movement Only</p>}

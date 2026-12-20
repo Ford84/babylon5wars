@@ -285,3 +285,23 @@ html:has(.battle-fullscreen){overflow:hidden}
 @media (prefers-reduced-motion: reduce) {
  .ship-pivot-clockwise,.ship-pivot-counterclockwise,.ship-profile-rolling { animation: none; }
 }
+
+.ui-settings-grid,.journal-filters,.order-status-grid,.order-status-actions {
+ display:flex; flex-wrap:wrap; gap:.5rem .85rem; align-items:center;
+}
+.ui-settings-grid,.journal-filters { padding:.6rem 0; }
+.ui-settings-grid label,.journal-filters label { min-width:0; }
+.order-status-grid span { padding:.25rem .45rem; background:#17283e; border-radius:4px; }
+.order-status-grid b { display:block; }
+.order-status-actions { margin-top:.5rem; }
+.movement-preview-controls { border-left:3px solid #87ddff; padding-left:.6rem; }
+.warning { color:#ffc45c; }
+.active-ship-pulse { transform-origin:0 0; animation:active-ship-pulse 1.5s ease-in-out infinite; }
+@keyframes active-ship-pulse { 50% { stroke-width:4; opacity:.7; } }
+[data-ui-animation="fast"] .active-ship-pulse { animation-duration:.75s; }
+[data-ui-animation="fast"] .ship-pivot-clockwise,[data-ui-animation="fast"] .ship-pivot-counterclockwise { animation-duration:.7s; }
+[data-ui-animation="instant"] .active-ship-pulse,[data-ui-animation="instant"] .ship-pivot-clockwise,[data-ui-animation="instant"] .ship-pivot-counterclockwise,[data-ui-animation="instant"] .ship-profile-rolling,[data-ui-animation="instant"] .animated-d20 { animation:none!important; }
+[data-hud-size="compact"] .battle-hud-selected,[data-hud-size="compact"] .battle-order-panel, [data-hud-size="compact"] .battle-journal-panel, [data-hud-size="compact"] .battle-ship-summaries { font-size:.85rem; }
+[data-hud-size="large"] .battle-hud-selected,[data-hud-size="large"] .battle-order-panel, [data-hud-size="large"] .battle-journal-panel, [data-hud-size="large"] .battle-ship-summaries { font-size:1.1rem; }
+.battle-fullscreen .battle-hud-selected, .battle-fullscreen .battle-map-tools, .battle-fullscreen .battle-map-footer, .battle-fullscreen .battle-ship-summaries, .battle-fullscreen .layout>aside, .battle-fullscreen .battle-timeline-region, .battle-fullscreen .battle-hyperspace-status { background:rgba(7,18,33,var(--hud-opacity,.95)); }
+@media (prefers-reduced-motion:reduce) { .active-ship-pulse { animation:none; } }
