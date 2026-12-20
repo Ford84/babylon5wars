@@ -29,7 +29,10 @@ export const jumpDestination=oppositeJumpEnvironment;
 export function jumpAvailability(s,ship){
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn),j=t.jump||{readyTurn:1};
  if(hasPhasing(hullProfile(t.libraryId)))return shadowPhaseAvailability(s,ship);
- if(!hullProfile(t.libraryId)?.jumpDelay)return {ready:false,reasons:['No Jump Engine'],risk:0};
+ if(!hullProfile(t.libraryId)?.jumpDelay){
+  const installed=hullProfile(t.libraryId)?.scs?.systems?.some(system=>system.kind==='jump-engine');
+  return {ready:false,reasons:[installed?'Jump Engine Delay Unspecified':'No Jump Engine'],risk:0};
+ }
  const reasons=[];
  const hull=hullProfile(t.libraryId),engine=hullSystems(t.libraryId).find(x=>x.kind==='jump-engine');
  if(!engine)return {ready:false,reasons:['No Jump Engine'],risk:0};

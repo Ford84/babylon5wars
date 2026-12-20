@@ -7,8 +7,8 @@
     "weapons": {"name":"Confed Weapon Table.docx","sha256":"c5c2697b7a45a48055f0ff7ca04ce59393d743234152eb564128e1b6a6f8b8f8"},
     "originalSCS": {"url":"https://ships.firenebula.com/startrek/federation/constellation.pdf","revision":"Version 4: 2E/ST","sha256":"b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be"}
   },
-  "statistics": {"class":"heavy_combat","points":1175,"year":2247,"initiative":7,"extraPower":0,"ramming":222,"turnCost":"1/4 speed","turnDelay":"1/2 speed","accelerationCost":2,"pivotCost":"2+2","rollCost":"2+2","engineEfficiency":"4/1","defence":{"forwardAft":"12 (8) [4]","portStarboard":"19 (15) [11]"}},
-  "drives": {"gravitic":true,"impulse":true,"warp":{"delay":5,"nacelles":4,"boxesEach":45,"armour":2,"delaySource":"original SCS"},"jump":{"delay":24,"boxes":28,"armour":5,"delaySource":"Confederation design"}},
+  "statistics": {"class":"heavy_combat","points":null,"year":2285,"initiative":6,"extraPower":0,"ramming":130,"turnCost":"2/3 speed","turnDelay":"2/3 speed","accelerationCost":3,"pivotCost":"2+2","rollCost":"3+3","engineEfficiency":"4/1","defence":{"forwardAft":"14","portStarboard":"16"}},
+  "drives": {"gravitic":true,"impulse":true,"warp":{"delay":5,"nacelles":4,"boxesEach":45,"armour":2,"delaySource":"original SCS"},"jump":{"delay":null,"boxes":28,"armour":5,"delaySource":"Not specified in the Confederation design or original SCS"}},
   "systems": {
     "forwardStructure":{"boxes":60,"armour":2},"aftStructure":{"boxes":60,"armour":2},"primaryStructure":{"boxes":96,"armour":3},
     "engine":{"freeThrust":14,"maximumPower":56,"boxes":16,"armour":2},
@@ -31,5 +31,5 @@
     "aft":[[1,3,"impulse_thruster"],[4,5,"deflector_shield"],[6,7,"photon_torpedo"],[8,8,"light_phaser"],[9,12,"warp_engine"],[13,18,"aft_structure"],[19,20,"primary"]],
     "primary":[[1,8,"primary_structure"],[9,9,"tractor_beam"],[10,11,"shield_generator"],[12,13,"sensors"],[14,15,"hangar"],[16,17,"engine"],[18,19,"reactor"],[20,20,"command"]]
   },
-  "openItems": ["Assign the added hybrid shields, jump engine and interceptor mounts to reviewed physical locations and hit charts.","Verify projectile and hybrid shield coverage and inherited shuttle complement.","Complete phaser sustained-piercing, interceptor mode and energy-web integration, generated photon torpedo ammunition and flash resolution.","Test shield special interactions and full battle integration before registering a playable hull."]
+  "openItems": ["Assign the added hybrid shields, jump engine and interceptor mounts to reviewed physical locations and hit charts.","Verify projectile and hybrid shield coverage and inherited shuttle complement.","Complete phaser sustained-piercing, interceptor mode and energy-web integration, generated photon torpedo ammunition and flash resolution.","Test shield special interactions and full battle integration before registering a playable hull.","Determine the Confederation jump delay and upgraded combat points from authoritative sources."]
 }

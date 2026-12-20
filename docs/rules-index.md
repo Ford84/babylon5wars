@@ -632,8 +632,8 @@ The source SCS is Federation Constellation Patrol Cruiser v4 2E/ST,
 `b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be`.
 The Confederation document's Constellation table and inventory override it.
 Per designer direction, SCS values fill gaps, Phaser Bank means Phaser, and
-both warp and jump systems operate. Original warp delay is five turns and
-Confederation jump delay is 24. The original SCS reactor has 15 boxes and
+both warp and jump engines are installed. Original warp delay is five turns;
+the Confederation jump delay is not specified, so jump operation is unverified. The original SCS reactor has 15 boxes and
 armour 4, and its photon tubes have eight boxes and FC +4/+2/−3. Original
 charts require adaptation for newly installed Confederation equipment.
 The candidate and its limits are in `research/confederation/constellation-test-profile.json`.
