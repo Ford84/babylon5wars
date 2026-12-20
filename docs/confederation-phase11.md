@@ -306,3 +306,16 @@ interprets the supplied weapon table's timer reset as applying to a hit on the
 drive. Unknown jump delays remain unknown. General damage control, EM missile
 and ionic rocket battle routing, and other special effects remain open; this
 does not complete stage 1 or enable a hull.
+
+### Ionic rocket and repair follow-up
+
+The supplied weapon table gives the Ionic Rocket Pod four rounds, one shot per
+turn, range 10, fire control +6/+6/+6 and 1D8+9 damage. A staged ballistic
+profile preserves its ammunition when unpowered and routes its physical hit to
+the existing ionic structure power-loss reducer. It does not implement the
+additional immediate 2D10+2 system critical, and is not enabled for a hull.
+The standard projection now clears an ionic shutdown when any authoritative
+repair path restores all marked boxes; this does not create a new general
+damage-control action. Nacelle battle-long disable remains separate. EM missile
+impact, general damage-control actions and the remaining special critical and
+shutdown paths are still outstanding; Stage 1 remains incomplete.

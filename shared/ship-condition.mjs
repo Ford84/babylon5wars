@@ -104,6 +104,11 @@ export function effectiveCondition(trial,turn){
 // The existing movement reducer consumes this projection, never editable fields.
 export function projectTrial(trial,turn){
  const n=reconcileBattleWarpDamage(structuredClone(trial),turn),h=hullProfile(n.libraryId);
+ // Any authoritative repair path may restore the damaged track. Do not tie
+ // ionic recovery exclusively to a hull's automatic self-repair system.
+ for(const id of Object.keys(n.condition.damage.ionicShutdown??{})){
+  if(n.condition.damage.tracks[id]?.marked===0)delete n.condition.damage.ionicShutdown[id];
+ }
  const resetTurn=n.condition.damage.ionicJumpResetTurn;
  if(Number.isSafeInteger(resetTurn)&&resetTurn<=turn&&resetTurn!==(n.ionicJumpResetAppliedTurn??0)&&Number.isSafeInteger(h?.jumpDelay)&&h.jumpDelay>0){
   n.jump??={readyTurn:1};

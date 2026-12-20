@@ -629,8 +629,14 @@ missile routes remain open.
 For a tagged Ionic Rocket Pod volley, a positive non-primary structure hit
 loses two power, while a primary structure hit loses three. If one volley
 reaches both, this implementation applies the primary value once. Immediate
-rocket criticals and ballistic launch integration are separate outstanding
-work, so this helper does not make the pod combat-ready.
+rocket criticals remain outstanding. A staged ballistic profile uses the
+supplied Confederation weapon table's four-round stock, rate of fire, range,
+fire control and damage. Its ship-impact route supplies the explicit ionic
+profile to the shared damage resolver; this does not make the pod combat-ready.
+Projection clears ionic shutdown once a track has no marked boxes, regardless
+of which authoritative repair path restored it. This does not introduce a
+general damage-control action. `tests/confederation-power-loss.test.mjs`
+covers the staged ammunition, ship impact and repaired-track projection.
 
 ### Confederation Constellation source and candidates
 

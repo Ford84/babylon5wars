@@ -94,6 +94,10 @@ test('ionic system shutdown reaches power projection and survives into later tur
  const delayed=projectTrial(initial,3);
  assert.equal(delayed.weaponReadiness[system.id][1].lastFiredTurn,1);
  assert.equal(delayed.ionicChargeReset[system.id],1);
+ const repaired=structuredClone(trial);repaired.condition.damage.tracks[system.id].marked=0;
+ const restored=projectTrial(repaired,3);
+ assert.equal(restored.condition.damage.ionicShutdown[system.id],undefined);
+ assert.equal(effectiveCondition(restored,3).burstPower?.forced.includes(system.id)??false,false);
 });
 
 test('ionic critical bonuses stack only on non-powered systems during the hit turn',async()=>{
@@ -115,6 +119,31 @@ test('ionic rockets remove power once for each damaging structure volley',async(
  assert.equal(hit([{systemId:'p',marked:1}]).permanentPowerLoss,3);
  assert.equal(hit([{systemId:'f',marked:1},{systemId:'p',marked:1}]).permanentPowerLoss,3);
  const weapon=hit([{systemId:'w',marked:1}]);assert.equal(weapon.permanentPowerLoss,0);assert.equal(weapon.ionicShutdown,undefined);
+});
+
+test('ionic rocket ballistic impact routes the reviewed structure effect once',async()=>{
+ const {advanceBallisticShipAttack}=await import('../shared/ballistic-ship-impact.mjs');
+ const state=newCondition(base.id).damage;
+ const attack={salvo:{id:'rocket',sourceId:'source',targetId:'target',ownerId:'p1',weaponId:'confederation-ionic-rocket-pod'},preview:{origin:{id:'source',q:0,r:1},targetGeometry:{id:'target',q:0,r:0,facing:1},direction:'forward',incoming:{relative:0},defenderId:'p2'},result:{hits:1},volleys:[{damage:15,locationRoll:10,primaryRoll:null}]};
+ const result=advanceBallisticShipAttack(attack,state,{turn:1,standardDamageOrigin:'ordinary'});
+ assert.equal(result.complete,true);
+ assert.ok(result.trace.some(t=>t.systemId==='forward_structure'&&t.marked>0));
+ assert.equal(result.state.permanentPowerLoss,2);
+ assert.equal(state.permanentPowerLoss,undefined);
+});
+
+test('ionic rocket pods retain finite ammunition and launch once per turn',async()=>{
+ const {ballisticProfile}=await import('../shared/weapons/confederation-ionic-rocket-pod.mjs');
+ const {newBallisticLauncher,updateBallisticPower,commitBallisticLaunch}=await import('../shared/ballistic-weapons.mjs');
+ const source={id:'s',owner_id:'p1',q:0,r:0},target={id:'t',owner_id:'p2',q:1,r:0};
+ const initial=newBallisticLauncher({profile:ballisticProfile});
+ const args={profile:ballisticProfile,turn:1,source,mountId:'pod',targets:[target],geometry:()=>({arcAllowed:true,losClear:true,jammed:false})};
+ const result=commitBallisticLaunch({...args,state:initial,orders:[{targetId:'t',count:1,mode:'normal'}]});
+ assert.equal(result.state.stored,3);
+ const offline=updateBallisticPower(result.state,{turn:2,powered:false,profile:ballisticProfile});
+ assert.equal(offline.stored,3);
+ assert.equal(updateBallisticPower(offline,{turn:3,powered:true,profile:ballisticProfile}).stored,3);
+ assert.throws(()=>commitBallisticLaunch({...args,state:initial,orders:[{targetId:'t',count:2,mode:'saturation'}]}),/rate of fire/);
 });
 
 test('EM missile structure loss uses a checked d10 and causes no physical damage',async()=>{
