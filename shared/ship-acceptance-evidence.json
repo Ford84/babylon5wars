@@ -1261,11 +1261,11 @@
       "hullId": "narn-dsharda-v1-2e-rp2",
       "dataRevision": 1,
       "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 60 CP, service 2216, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "3138f9dad0486a838312ed2085f73fd8a15a5c85ba87997e3cde3bd34894be7a",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 60 CP, service 2216, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained.",
+      "recordSha256": "d59938fe7ad951a1ca58bf8e22ea5fd56831eb9a2373d9880f588dd967117974",
       "assets": {
-        "schematic": "07ed6d6612a1c499f4b94d2af3928c47bc2d242ee13f7c95c92b7d644e8c3552",
-        "editable": "456fbef2ea12bfe2384511cc7c9223b9ef2edd10c92470f62993c504ae479a19"
+        "schematic": "4fd40a8f22564f17c62344d3cbd66c0e931ce26ef685c603d5d30d2dd9824cc8",
+        "editable": "20168db2c6e6f5e62831fce89786e128be00493e70fe1ca405883d84c787509c"
       }
     },
     "narn-dsharda-pulse-v1-2e-rp2": {
@@ -1273,11 +1273,11 @@
       "hullId": "narn-dsharda-pulse-v1-2e-rp2",
       "dataRevision": 1,
       "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 80 CP, service 2241, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 67 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "561a473ae98ac69c2232884a1013dc8df51a485eac06c20c2f2ff784fef43b02",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 80 CP, service 2241, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 67 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained.",
+      "recordSha256": "7629c15653df9b1972998562eb1173c47a17c57905367fc39d2a16071ac4a611",
       "assets": {
-        "schematic": "07ed6d6612a1c499f4b94d2af3928c47bc2d242ee13f7c95c92b7d644e8c3552",
-        "editable": "456fbef2ea12bfe2384511cc7c9223b9ef2edd10c92470f62993c504ae479a19"
+        "schematic": "1c82ca1c3bd1f98598ace8bfa053e0b3271a85f873f27aa9f994ffd714ee946a",
+        "editable": "9dea6bdb08802c8571658506ff0311c0e50d5fac4ceb2ff1b2e22f87b3fd2fb9"
       }
     },
     "narn-dtarn-plasma-v4-2e-v4": {
