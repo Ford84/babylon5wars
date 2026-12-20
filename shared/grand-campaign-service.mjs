@@ -28,6 +28,16 @@ export function checkGrandCatalogueMapping(s,unitId,live){
  check(b&&live?.catalogId===b.catalogId&&(live.dataRevision??null)===b.dataRevision,
   'Reviewed target catalogue identity required');
 }
+// Compare catalogue metadata only. A conflict cannot be resolved by relabelling
+// historical evidence, even when both catalogue entries are registered.
+export function assessGrandCatalogueIdentity(s,unitId,catalogId,dataRevision){
+ const record=s.structures?.records.findLast(r=>r.unitId===unitId);
+ if(!key(catalogId)||!(dataRevision==null||Number.isSafeInteger(dataRevision)&&dataRevision>=0))
+  return 'invalid-identity';
+ if(record&&(record.catalogId!==catalogId||record.dataRevision!==(dataRevision??null)))
+  return 'provenance-conflict';
+ return 'identity-compatible';
+}
 // Trusted identity attestation only. Existing structural provenance must
 // already match; differing identities require a separate condition review.
 export function bindGrandCatalogueIdentity(s,c,profile){
@@ -40,8 +50,7 @@ export function bindGrandCatalogueIdentity(s,c,profile){
  const r=d.reviews.find(x=>x.id===c.reviewId),a=asset(s,r?.unitId),source=conversionSource(s,r?.unitId,r?.assetRef);
  check(r?.status==='pending'&&source&&a?.assetRef===r.assetRef&&!bindingFor(s,r.unitId,r.assetRef),
   'Conversion catalogue review unavailable');
- const structure=s.structures?.records.findLast(x=>x.unitId===r.unitId);
- check(!structure||structure.catalogId===c.catalogId&&structure.dataRevision===(c.dataRevision??null),
+ check(assessGrandCatalogueIdentity(s,r.unitId,c.catalogId,c.dataRevision)==='identity-compatible',
   'Target structural provenance requires separate review');
  const n=structuredClone(s),next=n.serviceRecords;
  (next.bindings??=[]).push({unitId:r.unitId,assetRef:r.assetRef,sourceJobId:source.id,
@@ -131,5 +140,8 @@ export function approveGrandService(s,c){
 }
 export function grandServiceView(s,empireId){
  if(!s.serviceRecords)return null;
- return {reviews:structuredClone(validateGrandService(s).reviews.filter(r=>r.empireId===empireId))};
+ return {reviews:validateGrandService(s).reviews.filter(r=>r.empireId===empireId).map(r=>{
+  const source=conversionSource(s,r.unitId,r.assetRef);
+  return {...structuredClone(r),catalogueIdentity:source?(bindingFor(s,r.unitId,r.assetRef)?'attested':'awaiting-attestation'):'not-required'};
+ })};
 }

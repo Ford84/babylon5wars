@@ -342,3 +342,15 @@ adjudication, 13E fleet movement and exploration integration, 13H published
 availability data, differing-hull condition reconciliation and whole-location
 armour replacement. Review the earlier checkpoints for exact boundaries.
 The Consolidated merge gate and release approval remain required.
+
+### Priority 1 identity validation follow-up
+
+The service review now displays whether a converted asset's catalogue identity
+is awaiting attestation or has been attested. The trusted identity comparison
+reports a provenance conflict when the proposed identity differs from the
+recorded one. Existing evidence is retained and conflicting attestations are
+rejected. No condition records are rewritten.
+
+This does not complete Priority 1. Differing-hull condition reconciliation
+and whole-location armour support remain unresolved. The campaign suite passed
+108/108 locally. The published revision requires the Consolidated merge gate.

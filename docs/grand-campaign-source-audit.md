@@ -261,3 +261,10 @@ reference for completed conversions. The registered hull identity and revision
 must match, including any existing structural provenance. The tactical link
 checks the same identity. This is metadata validation only. A different hull
 with existing structural evidence requires a separate reviewed reconciliation.
+
+### Priority 1 metadata review
+
+Catalogue identity comparison uses the recorded identity and revision only.
+A conflict requires separate review and cannot be resolved by relabelling
+historical evidence. The participant view reports attestation status for
+owned reviews. No condition changes are made by this comparison.

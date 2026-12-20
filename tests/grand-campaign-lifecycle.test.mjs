@@ -239,6 +239,12 @@ test('variant work uses reviewed relationships and rounds half construction time
   assert.equal(v.tactical.units[0].status,'unavailable');
   await assert.rejects(certifyService(db,15,'service_job_convert'));
   const catalogId='centauri-primus-v3-2e-sf',profile=hullProfile(catalogId);
+  const {assessGrandCatalogueIdentity}=await import('../shared/grand-campaign-service.mjs');
+  const evidence={structures:{records:[{unitId:'strategic-1',catalogId:'old-hull',dataRevision:1}]}};
+  assert.equal(assessGrandCatalogueIdentity(evidence,'strategic-1',catalogId,profile.dataRevision),'provenance-conflict');
+  assert.equal(assessGrandCatalogueIdentity(evidence,'strategic-1','old-hull',1),'identity-compatible');
+  assert.equal(assessGrandCatalogueIdentity(evidence,'strategic-1',catalogId,-1),'invalid-identity');
+  assert.equal(v.service.reviews[0].catalogueIdentity,'awaiting-attestation');
   const binding={id:'bind-convert',reviewId:'service_job_convert',authorityRef:'authority',
    catalogueRef:'catalogue-certified',catalogId,dataRevision:profile.dataRevision??null};
   await assert.rejects(bindGrandCampaignCatalogue(db,'grand',15,{...binding,dataRevision:99999}));
