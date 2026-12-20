@@ -384,6 +384,48 @@
         0,
         0
       ]
+    },
+    {
+      "id": "narn-dsharda",
+      "label": "D'Sharda Freighter",
+      "faction": "Narn Regime",
+      "url": "/models/ships/narn-dsharda.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "narn-tlos",
+      "label": "T'Los Bulk Freighter",
+      "faction": "Narn Regime",
+      "url": "/models/ships/narn-tlos.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "narn-tloth",
+      "label": "T'Loth Assault Cruiser",
+      "faction": "Narn Regime",
+      "url": "/models/ships/narn-tloth.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -563,6 +605,21 @@
       "sourceSha256": "83e2f256ff1277e3dc67d065d0add14b3ab13279418194a8b81e98ab79c4eb2c",
       "previousHashes": [],
       "inputSha256": "83e2f256ff1277e3dc67d065d0add14b3ab13279418194a8b81e98ab79c4eb2c"
+    },
+    "/models/ships/narn-dsharda.glb.gz": {
+      "sourceSha256": "b7132aacc5e6418ff4642baf7cc100461dc10c89b2019534d30a058cefb016eb",
+      "previousHashes": [],
+      "inputSha256": "b7132aacc5e6418ff4642baf7cc100461dc10c89b2019534d30a058cefb016eb"
+    },
+    "/models/ships/narn-tlos.glb.gz": {
+      "sourceSha256": "81f046ee452d133ba484dbd251f27ecbd293968d6ee1e603c07aeeba113d232c",
+      "previousHashes": [],
+      "inputSha256": "81f046ee452d133ba484dbd251f27ecbd293968d6ee1e603c07aeeba113d232c"
+    },
+    "/models/ships/narn-tloth.glb.gz": {
+      "sourceSha256": "78d345b8dcda7224ee5e6f691e2d41aa2924db2c419dc09ad173aad08d501ef7",
+      "previousHashes": [],
+      "inputSha256": "78d345b8dcda7224ee5e6f691e2d41aa2924db2c419dc09ad173aad08d501ef7"
     }
   },
   "renames": [
