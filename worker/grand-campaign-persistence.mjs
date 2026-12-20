@@ -1,4 +1,4 @@
-import {approveGrandService} from '../shared/grand-campaign-service.mjs';
+import {approveGrandService,bindGrandCatalogueIdentity} from '../shared/grand-campaign-service.mjs';
 import {captureGrandStructures,prepareGrandStructuralMapping} from '../shared/grand-campaign-structures.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {applyCampaignCommand} from './campaign-persistence.mjs';
@@ -180,8 +180,10 @@ function grandCustodyGuards(id,before,after){
  return {sql,args};
 }
 function grandServiceGuards(id,before,after){
- const changed=(after.serviceRecords?.reviews??[]).filter(r=>r.status==='approved'&&
-  before.serviceRecords?.reviews.find(x=>x.id===r.id)?.status!=='approved');
+ const newBindings=(after.serviceRecords?.bindings??[]).filter(b=>!before.serviceRecords?.bindings?.some(x=>x.unitId===b.unitId&&x.sourceJobId===b.sourceJobId));
+ const changed=(after.serviceRecords?.reviews??[]).filter(r=>(r.status==='approved'&&
+  before.serviceRecords?.reviews.find(x=>x.id===r.id)?.status!=='approved')||
+  newBindings.some(b=>r.sourceKind==='job'&&r.sourceId===b.sourceJobId&&r.unitId===b.unitId));
  let sql='',args=[];
  for(const r of changed){
   const l=after.tacticalRecords.links.find(x=>x.id===r.linkId);
@@ -777,6 +779,14 @@ export async function applyGrandCampaignService(db,id,expected,command){
  const s=await trustedGrandState(db,id);
  if(!s.serviceRecords)throw new GrandStoreError('service-review-unavailable');
  const n=approveGrandService(s,command);
+ if(n===s)return s.revision;
+ return saveGrandIndustry(db,id,s,n,expected);
+}
+
+// Trusted metadata review; no player route accepts catalogue attestations.
+export async function bindGrandCampaignCatalogue(db,id,expected,command){
+ const s=await trustedGrandState(db,id),profile=hullProfile(command?.catalogId);
+ const n=bindGrandCatalogueIdentity(s,command,profile);
  if(n===s)return s.revision;
  return saveGrandIndustry(db,id,s,n,expected);
 }

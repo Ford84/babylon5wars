@@ -253,3 +253,11 @@ participant projections, command replay, immutable original structural marks
 and service holds. This is strategic acceptance using reviewed fixture evidence.
 Tactical target catalogue binding and whole-location armour replacement remain
 outside the implemented adapter.
+
+### Catalogue identity attestation
+
+The strategic service boundary now requires a trusted target catalogue
+reference for completed conversions. The registered hull identity and revision
+must match, including any existing structural provenance. The tactical link
+checks the same identity. This is metadata validation only. A different hull
+with existing structural evidence requires a separate reviewed reconciliation.

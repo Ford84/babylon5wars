@@ -11,6 +11,44 @@ export function grandVariantEligibility(s,unitId,sourceRef,targetRef,relationshi
   a.assetRef===sourceRef&&(a.variantSourceRef??a.assetRef)===sourceRef&&
   a.variants.filter(v=>v.targetRef===targetRef&&v.relationshipRef===relationshipRef).length===1);
 }
+// Catalogue identity evidence is supplied by a trusted reviewer. It never
+// changes a tactical unit or any of its component state.
+function conversionSource(s,unitId,assetRef){
+ return s.assetLifecycle?.jobs.findLast(j=>j.unitId===unitId&&j.kind==='conversion'&&j.status==='completed'&&
+  s.conversionRecords?.cases.find(c=>c.id===j.caseId)?.targetAssetRef===assetRef);
+}
+function bindingFor(s,unitId,assetRef){
+ const source=conversionSource(s,unitId,assetRef);
+ return source&&s.serviceRecords?.bindings?.find(b=>b.unitId===unitId&&b.sourceJobId===source.id&&b.assetRef===assetRef);
+}
+export function checkGrandCatalogueMapping(s,unitId,live){
+ const a=asset(s,unitId);
+ if(!a||!conversionSource(s,unitId,a.assetRef))return;
+ const b=bindingFor(s,unitId,a.assetRef);
+ check(b&&live?.catalogId===b.catalogId&&(live.dataRevision??null)===b.dataRevision,
+  'Reviewed target catalogue identity required');
+}
+// Trusted identity attestation only. Existing structural provenance must
+// already match; differing identities require a separate condition review.
+export function bindGrandCatalogueIdentity(s,c,profile){
+ const d=validateGrandService(s);
+ check(c&&key(c.id)&&key(c.reviewId)&&key(c.authorityRef)&&key(c.catalogueRef)&&key(c.catalogId)&&
+  profile?.id===c.catalogId&&(profile.dataRevision==null||Number.isSafeInteger(profile.dataRevision)&&profile.dataRevision>=0)&&
+  (profile.dataRevision??null)===(c.dataRevision??null),'Verified catalogue identity required');
+ const fp=JSON.stringify(c),prior=d.bindingReceipts?.find(r=>r.id===c.id);
+ if(prior){check(prior.fingerprint===fp,'Catalogue command ID reused');return s;}
+ const r=d.reviews.find(x=>x.id===c.reviewId),a=asset(s,r?.unitId),source=conversionSource(s,r?.unitId,r?.assetRef);
+ check(r?.status==='pending'&&source&&a?.assetRef===r.assetRef&&!bindingFor(s,r.unitId,r.assetRef),
+  'Conversion catalogue review unavailable');
+ const structure=s.structures?.records.findLast(x=>x.unitId===r.unitId);
+ check(!structure||structure.catalogId===c.catalogId&&structure.dataRevision===(c.dataRevision??null),
+  'Target structural provenance requires separate review');
+ const n=structuredClone(s),next=n.serviceRecords;
+ (next.bindings??=[]).push({unitId:r.unitId,assetRef:r.assetRef,sourceJobId:source.id,
+  catalogId:c.catalogId,dataRevision:c.dataRevision??null,authorityRef:c.authorityRef,catalogueRef:c.catalogueRef});
+ (next.bindingReceipts??=[]).push({id:c.id,fingerprint:fp});
+ n.revision=s.revision+1;validateGrandService(n);return n;
+}
 function origin(s,r){
  if(r.sourceKind==='job'){
   const j=s.assetLifecycle?.jobs.find(x=>x.id===r.sourceId);
@@ -43,6 +81,16 @@ export function validateGrandService(s){
   ids.add(r.id);
  }
  for(const r of d.receipts){check(key(r.id)&&!receipts.has(r.id)&&typeof r.fingerprint==='string','Invalid service receipt');receipts.add(r.id);}
+ const bindings=d.bindings??[],bindingReceipts=d.bindingReceipts??[];
+ check(Array.isArray(bindings)&&Array.isArray(bindingReceipts),'Invalid catalogue bindings');
+ const bound=new Set(),commands=new Set();
+ for(const b of bindings){
+  const source=s.assetLifecycle?.jobs.find(j=>j.id===b.sourceJobId&&j.unitId===b.unitId&&j.kind==='conversion'&&j.status==='completed'),
+   target=s.conversionRecords?.cases.find(c=>c.id===source?.caseId)?.targetAssetRef,k=JSON.stringify([b.unitId,b.sourceJobId]);
+  check(source&&target===b.assetRef&&!bound.has(k)&&key(b.catalogId)&&key(b.authorityRef)&&key(b.catalogueRef)&&
+   (b.dataRevision===null||Number.isSafeInteger(b.dataRevision)&&b.dataRevision>=0),'Invalid catalogue binding');bound.add(k);
+ }
+ for(const r of bindingReceipts){check(key(r.id)&&!commands.has(r.id)&&typeof r.fingerprint==='string','Invalid catalogue receipt');commands.add(r.id);}
  return d;
 }
 // Internal scheduling boundary. The caller has already completed the source
@@ -72,6 +120,9 @@ export function approveGrandService(s,c){
   !s.assetLifecycle.jobs.some(j=>j.unitId===u.id&&j.status==='active')&&
   !s.tacticalRecords.links.some(l=>['proposed','active'].includes(l.status)&&l.unitMap.some(m=>m.unitId===u.id)),
   'Asset is not eligible for return to service');
+ const binding=bindingFor(s,u.id,r.assetRef);
+ check(!conversionSource(s,u.id,r.assetRef)||binding&&binding.catalogueRef===c.catalogueRef,
+  'Reviewed target catalogue identity required');
  const n=structuredClone(s),next=n.serviceRecords.reviews.find(x=>x.id===r.id);
  Object.assign(next,{status:'approved',authorityRef:c.authorityRef,conditionRef:c.conditionRef,eligibilityRef:c.eligibilityRef,catalogueRef:c.catalogueRef});
  unit(n,u.id).status='available';

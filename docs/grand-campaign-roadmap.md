@@ -19,7 +19,7 @@ Stage 13 is the large-scale campaign layer described by the Kitchen Sink chapter
 | 13G | Intelligence and private information | Privacy subset complete |
 | 13H | Research and availability | Accounting and scenario eligibility complete |
 | 13I | Colonies and administration | Administration implemented |
-| 13J | Tactical campaign and battle-record integration | Strategic lifecycle accounting implemented; physical operations pending |
+| 13J | Tactical campaign and battle-record integration | Strategic lifecycle complete; target condition integration pending |
 | 13K | Grand campaign interface and turn management | Interface and advisory readiness implemented |
 | 13L | Multiplayer persistence and acceptance | Local SQLite, D1 and two-browser acceptance complete |
 | 13M | Integrated validation and release preparation | Integrated local validation passed; final gate pending |
@@ -320,6 +320,25 @@ The production build, two-player browser acceptance and local Worker release
 smoke passed. Run the Consolidated merge gate on the published revision before
 release approval.
 
-This validates the strategic lifecycle. Tactical target catalogue binding for
-converted assets and whole-location armour replacement remain outstanding.
+This validates the strategic lifecycle. Catalogue identity attestation now
+checks the registered hull ID and revision before converted assets can return
+to service or link. Existing structural provenance must match the target.
+Whole-location armour replacement and reconciliation of differing hull
+identities remain outstanding.
 No merge or deployment has been performed.
+
+### Post-13J catalogue identity checkpoint
+
+Trusted reviewers can bind a completed conversion to a registered hull ID and
+revision. Certification requires the same catalogue reference, and tactical
+linking checks the bound identity. Replayed attestations are idempotent;
+changed commands and stale source evidence are rejected. No player endpoint
+accepts attestations. Existing structural provenance must match the target
+identity. No tactical component state is changed.
+
+Further work before a complete Grand Campaign release includes the remaining
+13D facility and production exclusions, 13G observation and espionage
+adjudication, 13E fleet movement and exploration integration, 13H published
+availability data, differing-hull condition reconciliation and whole-location
+armour replacement. Review the earlier checkpoints for exact boundaries.
+The Consolidated merge gate and release approval remain required.

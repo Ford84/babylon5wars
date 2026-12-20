@@ -92,3 +92,13 @@ the local Worker release smoke passed using isolated Chromium. Run the
 Consolidated merge gate on the published revision. Tactical target catalogue binding
 and whole-location armour replacement remain outstanding. No merge or deployment
 was performed.
+
+## Catalogue identity checkpoint
+
+Converted assets now require a trusted, registry-checked catalogue identity
+before service certification and tactical linking. Existing structural evidence
+must match the target identity. Different-hull condition reconciliation and
+whole-location armour replacement remain unresolved. Earlier roadmap
+exclusions for industry, intelligence, strategic movement and published
+availability also remain open. The published revision requires the
+Consolidated merge gate.

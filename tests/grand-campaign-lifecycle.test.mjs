@@ -1,4 +1,4 @@
-import {applyGrandCampaignService} from '../worker/grand-campaign-persistence.mjs';
+import {applyGrandCampaignService,bindGrandCampaignCatalogue} from '../worker/grand-campaign-persistence.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -237,7 +237,22 @@ test('variant work uses reviewed relationships and rounds half construction time
   assert.equal(v.lifecycle.jobs[0].dueTurn,3);
   assert.equal(v.tactical.units[0].assetRef,'variant');
   assert.equal(v.tactical.units[0].status,'unavailable');
-  await certifyService(db,15,'service_job_convert');
+  await assert.rejects(certifyService(db,15,'service_job_convert'));
+  const catalogId='centauri-primus-v3-2e-sf',profile=hullProfile(catalogId);
+  const binding={id:'bind-convert',reviewId:'service_job_convert',authorityRef:'authority',
+   catalogueRef:'catalogue-certified',catalogId,dataRevision:profile.dataRevision??null};
+  await assert.rejects(bindGrandCampaignCatalogue(db,'grand',15,{...binding,dataRevision:99999}));
+  await assert.rejects(bindGrandCampaignCatalogue(db,'grand',15,{...binding,catalogId:'missing-hull'}));
+  assert.equal(await bindGrandCampaignCatalogue(db,'grand',15,binding),16);
+  assert.equal(await bindGrandCampaignCatalogue(db,'grand',0,binding),16);
+  await assert.rejects(bindGrandCampaignCatalogue(db,'grand',16,{...binding,authorityRef:'changed'}));
+  await assert.rejects(applyGrandCampaignService(db,'grand',16,{id:'wrong-cert',reviewId:'service_job_convert',
+   authorityRef:'authority',conditionRef:'condition',eligibilityRef:'eligibility',catalogueRef:'wrong'}));
+  const {checkGrandCatalogueMapping}=await import('../shared/grand-campaign-service.mjs');
+  const snapshot=JSON.parse(db.sql.prepare('SELECT state_json FROM grand_campaigns WHERE id=?').get('grand').state_json);
+  assert.doesNotThrow(()=>checkGrandCatalogueMapping(snapshot,'strategic-1',{catalogId,dataRevision:profile.dataRevision}));
+  assert.throws(()=>checkGrandCatalogueMapping(snapshot,'strategic-1',{catalogId:'wrong',dataRevision:profile.dataRevision}));
+  await certifyService(db,16,'service_job_convert');
   assert.equal((await loadGrandCampaign(db,'grand','player')).tactical.units[0].status,'available');
  }finally{db.close();}
 });
