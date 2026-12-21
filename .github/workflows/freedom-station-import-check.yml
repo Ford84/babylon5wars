@@ -3,7 +3,7 @@ on:
   push:
     branches: [freedom-station-megabox-support]
 permissions:
-  contents: write
+  contents: read
 jobs:
   import-check:
     runs-on: ubuntu-latest
@@ -16,28 +16,12 @@ jobs:
       - run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import {importShip} from './scripts/import-ship.mjs';
-          const report=await importShip('ship-imports/civilian-freedom-station');
-          console.log(JSON.stringify(report,null,2));
-          assert.equal(report.ready,true);
-          assert.equal(report.mechanics,'supported');
-          assert.equal(report.registered,false);
-          assert.equal(report.selectable,false);
+          import {HULL_PROFILES} from './shared/hull-registry.mjs';
+          const h=HULL_PROFILES.find(h=>h.id==='civilian-freedom-station');
+          assert.ok(h);
+          assert.equal(h.faction,'Civilian');
+          assert.equal(h.selectable,true);
+          assert.equal(h.automaticCombatReady,true);
           JS
-      - name: Register reviewed station on PR branch
-        run: |
-          node scripts/import-ship.mjs ship-imports/civilian-freedom-station --apply
-          git diff --stat
-          git status --short
       - if: always()
         run: node --test tests/ship-import-schema.test.mjs tests/megabox-markers.test.mjs tests/freedom-station-mechanics.test.mjs tests/starbase-rules.test.mjs tests/planet-killer-source-evidence.test.mjs
-      - name: Commit registration
-        if: success()
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add shared public
-          git diff --cached --stat
-          git diff --cached --quiet && exit 1
-          git commit -m 'Register reviewed Freedom Station for playable combat'
-          git push origin HEAD:freedom-station-megabox-support
