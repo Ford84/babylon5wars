@@ -201,3 +201,40 @@ test('Stage 4G: scoped Federation hull enters automated battle power and initiat
   assert.equal(battle.ships.find(x=>x.id==='a').private_state.trial.libraryId,hull.id);
  }finally{setHullScopeResolver(()=>null);}
 });
+
+import {readFileSync} from 'node:fs';
+import {federationConstellationDamageTracks} from '../shared/federation-constellation-damage-overlay.mjs';
+import {federationShieldIndicators} from '../shared/federation-constellation-shield-overlay.mjs';
+const source=readFileSync(new URL('../docs/historical-scs/constellation/original-schematic.svg',import.meta.url),'utf8');
+const manifest=JSON.parse(readFileSync(new URL('../docs/historical-scs/constellation/component-vectors.json',import.meta.url),'utf8'));
+test('Stage 5E: original page geometry, outlined glyphs and tagged arcs are retained',()=>{
+ assert.match(source,/viewBox="0 0 612 792"/);
+ assert.equal([...source.matchAll(/<path id="scs-actual-glyph-/g)].length,177);
+ assert.equal([...source.matchAll(/<text\b/g)].length,0);
+ const arcs=manifest.components.filter(c=>c.layers.arc);
+ assert.equal(arcs.length,18);
+ for(const c of arcs){
+  const tags=[...source.matchAll(/<[^>]+data-scs-vector="[^"]+"[^>]*>/g)].map(m=>m[0]);
+  assert.equal(tags.filter(t=>t.includes('data-scs-vector="'+c.id+'"')&&t.includes('data-layer="arc"')).length,9);
+ }
+});
+test('Stage 5E: original damage cell identifiers match the provisional hull',()=>{
+ const h=federationConstellationPropulsionHull();
+ const cells=new Set([...source.matchAll(/data-source-cell="([^"]+)"/g)].map(m=>m[1]));
+ assert.equal(cells.size,402);
+ assert.equal(federationConstellationDamageTracks.length,31);
+ for(const t of federationConstellationDamageTracks){
+  assert.equal(h.scs.systems.find(s=>s.id===t.systemId)?.boxes,t.cells.length,t.systemId);
+  for(const cell of t.cells)assert.ok(cells.delete(cell),cell);
+ }
+ assert.equal(cells.size,0);
+});
+test('Stage 5E: provisional printed statistics and shield capacity remain consistent',()=>{
+ const h=federationConstellationPropulsionHull();
+ assert.deepEqual([h.serviceYear,h.combatPoints,h.rammingFactor,h.extraPower,h.initiativeBonus],[2285,500,130,0,6]);
+ assert.deepEqual(h.defence,{forward:14,aft:14,port:16,starboard:16});
+ assert.deepEqual(h.turnCost,[1,2,2,3,4,4,5,6,6,7,7,8]);
+ assert.deepEqual(h.turnDelay,h.turnCost);
+ assert.equal(h.warpDrive.delay,5);
+ assert.deepEqual(federationShieldIndicators(h).map(x=>[x.current,x.max]),[[40,40],[40,40],[40,40],[40,40]]);
+});
