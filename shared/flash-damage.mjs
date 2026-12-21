@@ -35,13 +35,14 @@ export function antimatterDamage(weapon,attack,effects={}){
 export function flashDamage(weapon,attack,effects={},dice=[],sourceHull={},range=0){
  const option=selectedFiringOption(weapon);
  if(option?.accuracyDamage)return antimatterDamage(weapon,attack,effects);
- if(weapon.id!=='mag-gun'||!option?.damageDice)fail('Unreviewed rolled Flash weapon');
+ if(!['mag-gun','flak-cannon'].includes(weapon.id)||!option?.damageDice)fail('Unreviewed rolled Flash weapon');
  if(attack.hit===false)return {flash:true,weaponId:weapon.id,mode:'Flash',raw:0,damage:0,collateral:0,dice:[],plasma:true};
+ const matter=weapon.id==='flak-cannon';
  const {count,sides,bonus}=option.damageDice,loss=effects.damageLoss??0;
  if(!int(loss)||loss<0||!Array.isArray(dice)||dice.length!==count||dice.some(x=>!int(x)||x<1||x>sides))fail('Invalid Flash damage dice');
  const effectiveDice=enhancementDamageDice(sourceHull,dice,sides,loss),raw=effectiveDice.reduce((n,x)=>n+x,bonus);
  const damage=weaponDamageAfterRange(raw,range,option.damageDice);
- return {flash:true,weaponId:weapon.id,mode:'Flash',raw:damage,damage,collateral:Math.floor(damage/4+0.5),dice:[...dice],effectiveDice,plasma:true,formula:{...option.damageDice,damageLoss:loss},range};
+ return {flash:true,weaponId:weapon.id,mode:'Flash',raw:damage,damage,collateral:matter?Math.floor(damage/4):Math.floor(damage/4+0.5),dice:[...dice],effectiveDice,...(matter?{matter:true}:{plasma:true}),formula:{...option.damageDice,damageLoss:loss},range};
 }
 export function flashRecipients(units,target){
  return [target,...units.filter(x=>x.id!==target.id&&!x.withdrawn&&x.q===target.q&&x.r===target.r).sort((a,b)=>a.id.localeCompare(b.id))];
@@ -52,7 +53,8 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
  const source=units.find(x=>x.id===attack.shipId),target=units.find(x=>x.id===attack.targetId);
  if(!source||!target)fail('Unknown Flash attack endpoints');
  if(missileFlash&&(!int(missileFlash.damage)||missileFlash.damage<0||!missileFlash.origin))fail('Invalid Flash missile');
- const effects=source.private_state?.trial?.condition?.effects?.weapons?.[attack.mountId]??{},range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r)),damage=areaPlan?{flash:true,weaponId:'energy-mine',mode:'Flash',raw:areaPlan.reduce((n,x)=>n+x.damage,0),damage:areaPlan.reduce((n,x)=>n+x.damage,0),collateral:0,dice:[]}:missileFlash?{flash:true,weaponId:missileFlash.weaponId??'ship-missile-F',mode:'Flash',raw:missileFlash.damage,damage:missileFlash.damage,collateral:Math.floor(missileFlash.damage/4+.5),dice:[]}:flashDamage(weapon,attack,effects,damageDice,hull(source)??{},range),category=areaPlan?'ballistic':missileFlash?(missileFlash.category??'ballistic'):damage.plasma?'plasma':'antimatter';
+ const effects=source.private_state?.trial?.condition?.effects?.weapons?.[attack.mountId]??{},range=Math.max(Math.abs(source.q-target.q),Math.abs(source.r-target.r),Math.abs(source.q+source.r-target.q-target.r)),damage=areaPlan?{flash:true,weaponId:'energy-mine',mode:'Flash',raw:areaPlan.reduce((n,x)=>n+x.damage,0),damage:areaPlan.reduce((n,x)=>n+x.damage,0),collateral:0,dice:[]}:missileFlash?{flash:true,weaponId:missileFlash.weaponId??'ship-missile-F',mode:'Flash',raw:missileFlash.damage,damage:missileFlash.damage,collateral:Math.floor(missileFlash.damage/4+.5),dice:[]}:flashDamage(weapon,attack,effects,damageDice,hull(source)??{},range),category=areaPlan?'ballistic':missileFlash?(missileFlash.category??'ballistic'):damage.matter?'matter':damage.plasma?'plasma':'antimatter';
+ if(damage.matter&&target.kind!=='fighter-flight')fail('Flak offensive fire requires a fighter flight');
  const next=structuredClone(states),trace=[],exposures=[];let cursor=0,ledger=structuredClone(baseSectionLedger);
  const request=(type,u,choices,extra={})=>{
   const actorId=type==='location'?source.owner_id:u.owner_id,prompt={type,actorId,targetId:u.id,label:u.label??u.id,choices,...extra};
@@ -74,14 +76,14 @@ export function replayFlashAttack({units,states,attack,weapon,turn=1,journal=[],
  };
  const fighter=(u,s,slot,amount,direction,collateral)=>{
   if(!amount||!fighterFlightStatus(s).activeSlots.includes(slot))return s;
-  const sourceHull=hull(source),opts={slot,direction,volleys:[amount],...(damage.plasma?{plasma:true}:{}),weaponCategory:category,weaponOrigin:weaponTechnologyOrigin(weapon,sourceHull),flash:true,shieldStrength:fighterShieldStrength(u),turn,attackId:JSON.stringify([attack.id??attack.shipId,slot])};let r=resolveFighterVolleys(s,{...opts,requireShadowTendrilChoice:true});
+  const sourceHull=hull(source),opts={slot,direction,volleys:[amount],...(damage.plasma?{plasma:true}:{}),...(damage.matter?{matter:true}:{}),weaponCategory:category,weaponOrigin:weaponTechnologyOrigin(weapon,sourceHull),flash:true,shieldStrength:fighterShieldStrength(u),turn,attackId:JSON.stringify([attack.id??attack.shipId,slot])};let r=resolveFighterVolleys(s,{...opts,requireShadowTendrilChoice:true});
   if(r.requiresChoice){const value=request('fighter-tendril',u,r.choices,{collateral,slot,remaining:r.netDamage});r=resolveFighterVolleys(s,{...opts,shadowTendrilChoices:[fighterTendrilChoice(value)]});}
   trace.push(...r.results.map(t=>({...t,targetId:u.id,collateral})));return r.flight;
  };
  try{
   if(damage.raw>0)for(const u of (areaPlan?areaPlan.map(x=>units.find(y=>y.id===x.targetId)).filter(Boolean):flashRecipients(units,target)).filter(u=>recipientIds===null||recipientIds.includes(u.id))){
    let s=next[u.id],collateral=!areaPlan&&u.id!==target.id,amount=areaPlan?areaFor(u).damage:collateral?damage.collateral:damage.raw;
-   if(!active(u,s)||!amount)continue;
+   if(!active(u,s)||!amount||damage.matter&&u.kind!=='fighter-flight')continue;
    if(u.kind==='shuttle'||u.kind==='combat-flyer'){
     const r=applyShuttleVolleys(u,s,{damage:amount,...(damage.plasma?{plasma:true}:{})});next[u.id]=r.state;trace.push(...r.trace.map(t=>({...t,targetId:u.id,collateral})));continue;
    }
