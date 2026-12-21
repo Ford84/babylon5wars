@@ -36,8 +36,8 @@ export function flashDamage(weapon,attack,effects={},dice=[],sourceHull={},range
  const option=selectedFiringOption(weapon);
  if(option?.accuracyDamage)return antimatterDamage(weapon,attack,effects);
  if(!['mag-gun','flak-cannon'].includes(weapon.id)||!option?.damageDice)fail('Unreviewed rolled Flash weapon');
- if(attack.hit===false)return {flash:true,weaponId:weapon.id,mode:'Flash',raw:0,damage:0,collateral:0,dice:[],plasma:true};
  const matter=weapon.id==='flak-cannon';
+ if(attack.hit===false)return {flash:true,weaponId:weapon.id,mode:'Flash',raw:0,damage:0,collateral:0,dice:[],...(matter?{matter:true}:{plasma:true})};
  const {count,sides,bonus}=option.damageDice,loss=effects.damageLoss??0;
  if(!int(loss)||loss<0||!Array.isArray(dice)||dice.length!==count||dice.some(x=>!int(x)||x<1||x>sides))fail('Invalid Flash damage dice');
  const effectiveDice=enhancementDamageDice(sourceHull,dice,sides,loss),raw=effectiveDice.reduce((n,x)=>n+x,bonus);
