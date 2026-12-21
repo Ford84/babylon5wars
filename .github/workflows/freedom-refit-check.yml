@@ -13,5 +13,5 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: node --test tests/freedom-station-2258-layout.test.mjs tests/freedom-refit-weapon-rules.test.mjs tests/freedom-station-mechanics.test.mjs tests/starbase-rules.test.mjs
-      - run: node --input-type=module -e "import {weaponRecord} from './shared/weapon-catalog.mjs'; for (const id of ['flak-cannon','medium-blast-cannon']) { if (weaponRecord(id).verification.registeredForShipFire !== false) throw Error(id); }"
+      - run: node --test tests/freedom-station-2258-layout.test.mjs tests/freedom-refit-weapon-rules.test.mjs tests/freedom-station-mechanics.test.mjs tests/starbase-rules.test.mjs tests/guided-criticals.test.mjs tests/antimatter-flash.test.mjs tests/fighter-special-damage.test.mjs
+      - run: node --input-type=module -e "import {weaponRecord} from './shared/weapon-catalog.mjs'; for (const id of ['flak-cannon','medium-blast-cannon']) { if (weaponRecord(id).verification.registeredForShipFire !== true) throw Error(id); }"
