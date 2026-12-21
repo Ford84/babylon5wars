@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('narn-numeric-glyphs',/^(?:scripts\/narn-numeric-glyphs\.mjs|tests\/narn-numeric-glyphs\.test\.mjs|public\/images\/narn-(?:tlacran|tlos|lkarus|privateer-(?:lkarus|lshon(?:-pulse)?|tlaca)|dagkur)(?:-early)?-live\.svg)$/,'narn-numeric-glyphs'),
  entry('confederation-constellation-battle',/^(?:shared\/(?:confederation-constellation-test|confederation-rules|burst-beam-resolution|terrain-hazard-events|beam-damage|ballistic-flash|ballistic-ship-tier|ballistic-ship-impact|ballistic-profiles|ballistic-battle|flash-damage|fire-orders|weapon-targeting|guardian-array|vorchan-damage)\.mjs|shared\/weapons\/confederation-(?:photon-torpedo|em-missile)\.mjs|tests\/confederation-constellation-battle\.test\.mjs)$/,'confederation-constellation-battle'),
  entry('confederation-constellation-interceptors',/^shared\/(?:interceptor-rules|guardian-array|advanced-defences)\.mjs$/,'confederation-runtime'),
  entry('confederation-torpedoes',/^(?:shared\/(?:confederation-torpedoes|ballistic-weapons)\.mjs|tests\/confederation-torpedoes\.test\.mjs)$/,'confederation-torpedoes'),
