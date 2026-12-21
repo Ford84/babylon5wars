@@ -57,7 +57,7 @@ test('converted shield and propulsion loads use shared reactor surplus',()=>{
  const fixed=fixedSystemPower(h);
  assert.equal(fixed.engine,27);
  assert.equal(fixed.regen_generator,36);
- assert.equal(Object.values(fixed).reduce((a,b)=>a+b,0),71);
+ assert.equal(Object.values(fixed).reduce((a,b)=>a+b,0),103);
  assert.equal(calculateReactorBudget({hull:h}).unusedPower,0);
  assert.throws(()=>calculateReactorBudget({hull:h,purchasedThrust:1}),/Insufficient/);
  const budget=calculateReactorBudget({hull:h,deactivated:['regen_generator'],purchasedThrust:2,shieldPower:0});
@@ -76,7 +76,36 @@ test('original Federation hit tables cover each d20 result exactly once',()=>{
  aft:[[1,3,'aft_thrusters'],[4,5,'projector'],[6,7,'photon'],[8,8,'light_phaser'],[9,12,'warp_nacelles'],[13,18,'aft_structure'],[19,20,'primary']],
  primary:[[1,8,'primary_structure'],[9,9,'tractor'],[10,11,'shield_generator'],[12,13,'sensors'],[14,15,'hangar'],[16,17,'engine'],[18,19,'reactor'],[20,20,'command']]
  };
- for(const chart of Object.values(charts)){
+ assert.deepEqual(h.hitCharts,charts);
+ for(const chart of Object.values(h.hitCharts)){
   assert.deepEqual(chart.flatMap(([lo,hi])=>Array.from({length:hi-lo+1},(_,i)=>lo+i)),Array.from({length:20},(_,i)=>i+1));
  }
+});
+
+import {initialBattleWarp,reconcileBattleWarpDamage,disableBattleWarpEngine} from '../shared/battle-warp.mjs';
+import {thrusterCriticalEffects,effectiveThrusterRating} from '../shared/thruster-criticals.mjs';
+import {engineCriticalOutcome} from '../shared/system-critical-outcomes.mjs';
+test('Stage 4D: mapped nacelle damage reaches shared battle warp checkpoint',()=>{
+ const ids=h.hitLocationOverrides.aft.warp_nacelles;
+ assert.deepEqual(ids,h.warpDrive.engineIds);
+ const tracks=Object.fromEntries(ids.map(id=>[id,{marked:0}]));
+ const trial={condition:{damage:{tracks,warpDrive:initialBattleWarp(h)}}};
+ tracks[ids[0]].marked=h.scs.systems.find(s=>s.id===ids[0]).boxes;
+ const next=reconcileBattleWarpDamage(trial,1);
+ assert.equal(next.condition.damage.warpDrive.readyTurn,3);
+ assert.equal(reconcileBattleWarpDamage(next,1).condition.damage.warpDrive.readyTurn,3);
+ const disabled=disableBattleWarpEngine(next,{id:ids[1],turn:1});
+ assert.equal(disabled.condition.damage.warpDrive.engines[ids[1]].disabled,true);
+});
+test('Stage 4D: mapped impulse thrusters use gravitic critical rules',()=>{
+ assert.deepEqual(h.hitLocationOverrides.aft.aft_thrusters,h.impulseDrive.thrusterIds);
+ for(const id of h.impulseDrive.thrusterIds){
+  const s=h.scs.systems.find(x=>x.id===id);
+  const first=thrusterCriticalEffects({total:25,graviticDrive:h.graviticDrive});
+  assert.equal(first.ignored,true);
+  assert.equal(effectiveThrusterRating(s.iconValue,first.effects),s.iconValue-1);
+  const second=thrusterCriticalEffects({total:20,graviticDrive:h.graviticDrive,effects:first.effects});
+  assert.equal(second.effects.efficiencyLosses,1);
+ }
+ assert.equal(engineCriticalOutcome(15).engineLoss,2);
 });
