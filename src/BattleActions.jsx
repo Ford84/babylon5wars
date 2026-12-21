@@ -1,3 +1,4 @@
+import {SurrenderOffer,SurrenderResponse} from './SurrenderControls.jsx';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {orderUnitLabel} from './order-unit.mjs';
 import GravityNetActions from './GravityNetActions.jsx';
@@ -38,6 +39,7 @@ export default function BattleActions(props){
  const {detail,userId,send,scsFocus}=props,[localChosen,setLocalChosen]=useState('');
  const chosen=props.chosen??localChosen,setChosen=props.setChosen??setLocalChosen;
  useEffect(()=>{if(scsFocus&&detail.needsAction&&!detail.unitPhaseLocks?.[scsFocus.shipId]&&detail.ships.some(s=>s.id===scsFocus.shipId&&s.owner_id===userId&&!s.withdrawn&&!s.public_state?.condition?.shipDestroyed))setChosen(scsFocus.shipId);},[scsFocus,userId]);
+ if(detail.surrenderPrompt)return <SurrenderResponse prompt={detail.surrenderPrompt} detail={detail} send={send} busy={props.busy}/>;
  if(detail.canContinueAI)return <section className="panel battle-actions"><h2>AI Fleet Actions</h2><p>Only automated participants are currently required. Continue the battle without issuing orders for them.</p><button disabled={props.busy} onClick={()=>send({type:'continue-ai'})}>Continue AI Actions</button></section>;
  if(detail.game.phase_id==='enormous_ew')return <EnormousEW key={detail.game.turn} {...props}/>;
  if(detail.forcedJumpPending){const p=detail.forcedJumpPending;return <section className="panel battle-actions" aria-live="polite"><h2>Forced Movement · Enter Jump Point?</h2>{p.waiting?<p>Waiting For The Unit's Owner.</p>:<><p>{p.label} · Hex ({p.hex.q}, {p.hex.r}) · {p.remaining} Forced Hexes Remaining</p><p>Entering Is Optional. Enter Now To Disengage Or Continue The Forced Movement.</p>{p.points.map(point=><button key={point.id} disabled={props.busy} onClick={()=>send({type:'forced-jump-choice',id:p.id,enter:true,pointId:point.id})}>Enter {point.label}</button>)}<button className="secondary" disabled={props.busy} onClick={()=>send({type:'forced-jump-choice',id:p.id,enter:false})}>Continue Forced Movement</button></>}</section>;}
@@ -94,7 +96,7 @@ function UnitBattleActions({detail,userId,send,busy,onInitiative,onAttackReveale
  if(phase==='hangar')return <HangarActions {...props}/>;
  if(phase==='movement'&&[...(detail.shuttles||[]),...(detail.fighterFlights||[])].some(x=>x.id===detail.movingUnitId))return <ShuttleMovement {...props}/>;
  return <section className="panel battle-actions" id="battle-actions"><h2>{phase==='movement'?orderUnitLabel(ship,hullProfile):detail.phase.label}</h2><p className="acting-unit-label">Acting Ship · <strong>{orderUnitLabel(ship,hullProfile)}</strong></p>
-  {phase==='power'&&(t.chameleon?<SignaturePower {...props}/>:<Power {...props}/>)}{phase==='initiative'&&<><p>Roll this ship’s initiative. The server applies speed and command modifiers and resolves opposing ties.</p><button disabled={busy} onClick={onInitiative}>Roll Initiative</button></>}
+  {phase==='power'&&<>{t.chameleon?<SignaturePower {...props}/>:<Power {...props}/>}<SurrenderOffer ship={ship} detail={detail} send={send} busy={busy}/></>}{phase==='initiative'&&<><p>Roll this ship’s initiative. The server applies speed and command modifiers and resolves opposing ties.</p><button disabled={busy} onClick={onInitiative}>Roll Initiative</button></>}
   {phase==='ew_commit'&&(t.chameleon?<ApparentEW {...props}/>:<EWActions {...props}/>)}{phase==='movement'&&<Movement {...props}/>}
   {phase==='fire_commit'&&<Weapons {...props}/>}{phase==='fire_resolution'&&(detail.privateDefence||detail.damageChoice?<PrivateDefence {...props}/>:<Defence {...props}/>)}
  </section>;

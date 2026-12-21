@@ -654,3 +654,6 @@ Destroyed-target conventional attacks are rolled and acknowledged automatically
 by the server. The battle log records the result without further damage rolls.
 See `tests/fire-player-order.test.mjs` and
 `tests/fire-player-integration.test.mjs`.
+
+## Light combat vessels in hyperspace terrain
+Agents of Gaming, *Kitchen Sink*, §9.1.4 printed p.156 treats LCVs as medium ships except where specified. §§12.5.9–10, Tables 14–15, printed pp.261–263 list no LCV exception. Waveform and whirlpool damage therefore use the medium multiplier of 2. First One resistance applies the existing medium-to-shuttle reduction where applicable. The ship remains an LCV for its other rules. Focused coverage is in tests/first-one-hyperspace-hazards.test.mjs and tests/hyperspace-waveform-battle.test.mjs.

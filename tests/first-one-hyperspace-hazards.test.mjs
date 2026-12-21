@@ -37,3 +37,14 @@ test('rapids pre-scenario choices, zero-strength case and rounding',()=>{
  assert.deepEqual(rapidsDrift({q:0,r:0},{severity:2,flowDirection:1,profile:f}),{strength:0,to:{q:0,r:0}});
  assert.deepEqual(rapidsDrift({q:0,r:0},{severity:4,flowDirection:1,profile:f,resistanceLevels:0}),{strength:4,to:{q:4,r:0}});
 });
+
+test('LCVs use medium ship terrain multipliers without changing hull class',()=>{
+ const hull={class:'light_combat'};
+ assert.equal(waveformClass(hull),'medium');
+ assert.equal(hull.class,'light_combat');
+ assert.equal(waveformClass({class:'lcv'}),'medium');
+ const size=waveformClass(hull);
+ assert.equal(waveformDamage({speed:3,waveSpeed:1,size,profile:hull}).damage,8);
+ assert.equal(waveformDamage({speed:3,waveSpeed:1,size,profile:f}).damage,4);
+ assert.equal(whirlpoolSingularity({roll:5,size,speed:3,profile:hull}).sideDamage,6);
+});
