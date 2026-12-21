@@ -31,3 +31,19 @@ export function removeBlastAmmo(ammo,selection,required){
  return Object.fromEntries(types.map(t=>[t,ammo[t]-(selection[t]??0)]));
 }
 export function destroyBlast(state){return {...state,destroyed:true,ammo:{basic:0,penetrating:0,cluster:0}};}
+
+export function purchaseBlastAmmo(hull,loadout={}){
+ if(!loadout||typeof loadout!=='object'||Array.isArray(loadout))throw new RangeError('Invalid blast loadout');
+ const mounts=(hull?.weaponMounts??[]).filter(m=>m.weaponId==='medium-blast-cannon');
+ if(Object.keys(loadout).some(id=>!mounts.some(m=>m.id===id)))throw new RangeError('Unknown blast mount');
+ const ammunition={};let points=0;
+ for(const m of mounts){
+  const selection=loadout[m.id]??{};
+  if(!selection||typeof selection!=='object'||Array.isArray(selection)||Object.keys(selection).some(k=>!types.includes(k)))throw new RangeError('Invalid blast ammunition selection');
+  const penetrating=selection.penetrating??0,cluster=selection.cluster??0;
+  const ammo=blastLoad({basic:selection.basic??20-penetrating-cluster,penetrating,cluster});
+  if((penetrating+cluster)*10>Object.values(ammo).reduce((a,b)=>a+b,0))throw new RangeError('Special blast ammunition exceeds 10%');
+  ammunition[m.id]=ammo;points+=10*penetrating+8*cluster;
+ }
+ return {ammunition,points};
+}
