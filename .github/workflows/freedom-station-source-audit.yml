@@ -31,13 +31,19 @@ jobs:
               for drawing in page.get_drawings():
                   for item in drawing['items']:
                       if item[0]=='re': rects.append(item[1])
+                      elif item[0]=='qu': rects.append(item[1].rect)
+                  if drawing['rect'].width>0 and drawing['rect'].height>0: rects.append(drawing['rect'])
               print('PDF rectangle count',len(rects))
+              print('Sample source rectangles', [tuple(r) for r in rects[:20]])
               misses=[]
               for system in j['scs']['systems']:
                   for box in system['damageBoxes']:
                       target=fitz.Rect(box['rect'])
                       if not any(max(abs(a-b) for a,b in zip(target,r))<=0.25 for r in rects):
                           misses.append(box['id'])
+                      if len(misses)<=5:
+                          nearest=min(rects,key=lambda r:max(abs(a-b) for a,b in zip(target,r)))
+                          print('Nearest source geometry',box['id'],tuple(target),tuple(nearest))
               print('Unmatched rectangle IDs:',misses)
               assert not misses, 'Damage coordinates require further source review'
           PY
