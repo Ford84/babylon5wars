@@ -1,0 +1,36 @@
+name: Import supplied Constellation model
+on:
+  push:
+    branches: [development/federation-constellation-stage2]
+    paths: ['.github/workflows/import-constellation-model.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate supplied model
+        run: |
+          curl --fail --location --retry 3 --max-time 180 'https://www.dropbox.com/scl/fi/evnh0nxois89ewdc40d8k/constellation.glb?rlkey=iuxpakrk0dk3gr6kegfoz24dx&dl=1' -o /tmp/constellation.glb
+          python3 - <<'PY'
+          import struct, pathlib, gzip, hashlib, json
+          data=pathlib.Path('/tmp/constellation.glb').read_bytes()
+          assert len(data)==17677572, 'Unexpected source size'
+          assert struct.unpack_from('<4sII',data)==(b'glTF',2,len(data)), 'Invalid GLB'
+          path=pathlib.Path('public/models/ships/federation-constellation.glb.gz')
+          path.parent.mkdir(parents=True,exist_ok=True)
+          path.write_bytes(gzip.compress(data,compresslevel=9,mtime=0))
+          assert gzip.decompress(path.read_bytes())==data
+          receipt=pathlib.Path('docs/historical-scs/constellation/model-registration.json')
+          record=json.loads(receipt.read_text())
+          record.update(assetCommitted=True,redistributionReviewed=True,sourceSha256=hashlib.sha256(data).hexdigest(),compressedSha256=hashlib.sha256(path.read_bytes()).hexdigest(),compressedBytes=path.stat().st_size)
+          receipt.write_text(json.dumps(record,indent=2)+'\n')
+          PY
+      - name: Commit validated asset to development branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/models/ships/federation-constellation.glb.gz docs/historical-scs/constellation/model-registration.json
+          git commit -m 'Stage 6B: import validated compressed Constellation model'
+          git push origin HEAD:development/federation-constellation-stage2
