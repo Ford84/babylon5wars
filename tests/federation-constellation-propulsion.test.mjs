@@ -68,3 +68,15 @@ test('converted shield and propulsion loads use shared reactor surplus',()=>{
  assert.equal(critical.loss,4);
  assert.equal(calculateReactorBudget({hull:h,deactivated:['regen_generator'],reactorLoss:critical.loss}).unusedPower,32);
 });
+
+ // Stage 4A: source transcription and exhaustive d20 coverage; no live routing yet.
+test('original Federation hit tables cover each d20 result exactly once',()=>{
+ const charts={
+ forward:[[1,3,'projector'],[4,5,'photon'],[6,9,'medium_phaser'],[10,18,'forward_structure'],[19,20,'primary']],
+ aft:[[1,3,'aft_thrusters'],[4,5,'projector'],[6,7,'photon'],[8,8,'light_phaser'],[9,12,'warp_nacelles'],[13,18,'aft_structure'],[19,20,'primary']],
+ primary:[[1,8,'primary_structure'],[9,9,'tractor'],[10,11,'shield_generator'],[12,13,'sensors'],[14,15,'hangar'],[16,17,'engine'],[18,19,'reactor'],[20,20,'command']]
+ };
+ for(const chart of Object.values(charts)){
+  assert.deepEqual(chart.flatMap(([lo,hi])=>Array.from({length:hi-lo+1},(_,i)=>lo+i)),Array.from({length:20},(_,i)=>i+1));
+ }
+});
