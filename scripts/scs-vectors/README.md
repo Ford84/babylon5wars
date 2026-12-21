@@ -50,3 +50,9 @@ Run `node scripts/scs-vectors/convert-constellation.mjs --check` to verify the t
 The conversion uses the Confederation Constellation Class Patrol Cruiser entry in CONFEDERATION B5 wars.docx. The original hull, hangar, engine and reactor bodies use native paths. The other variants move seams around the conversion's existing cells, including four 45-box nacelles and a 28-box jump engine with both Vorchan caps. The deflector body supplies the two projector outlines only. Facing and labels distinguish the two systems. The Type VIII and XII interceptors keep their conversion artwork because the Hyperion Mk I is a different weapon.
 
 The ship retains 49 physical tracks and 725 cells with the source 1.5-point stroke. Existing armour, arc and power labels, damage IDs, coordinates and shield counters are preserved. The historical Federation reference stays separate.
+
+## Stage 4 — Physical damage mapping
+
+The conversion script emits each track from the playable ship's ordered damageBoxes. The first N cells correspond to N marked boxes. Each printed rectangle carries its stable ID, system ID and one-based ordinal. The viewer identifies the matching overlay with data-marked-box and data-marked-system. Projector and generator damage uses physical cells. Field strength stays in the four facing icons.
+
+Run the Stage 3 check and the focused vector tests after regenerating. The historical browser check exercises partial and full damage, clears both states, checks counter values and compares the visible edges and interiors of all 725 cells with the registered rectangles.

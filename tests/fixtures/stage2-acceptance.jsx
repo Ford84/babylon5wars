@@ -28,12 +28,15 @@ const mode=params.get('mode')??'scs';
 
 function Sheet(){
  const h=hullProfile(id),[marked,setMarked]=useState(false);
+ const [partial,setPartial]=useState(false);
  const damage=newCondition(h.id).damage;
+ if(partial)Object.assign(damage.regenerativeShields.strength,{forward:26,port:0});
  const rects=[];
  for(const system of scsSystems(h.id)){
   const track=damage.tracks[system.id];
   if(!track)continue;
-  if(marked)track.marked=systemDamageCapacity(h,system);
+  if(partial)track.marked=Math.ceil(system.boxes/2);
+  else if(marked)track.marked=systemDamageCapacity(h,system);
   // A fully damaged base marks all ten-point cells before ordinary cells.
   const megas=new Set(isStarbase(h)?h.sourceMechanics.find(m=>m.id==='base-megabox-damage')?.printedData?.megaboxIdsBySystem?.[system.id]??[]:[]);
   const cells=system.damageBoxes.slice(0,system.boxes);
@@ -60,6 +63,7 @@ function Sheet(){
  if(kutai||reviewedBase||historicalBatch3||historicalStage5)rects.push(...h.smallCraftDamageTracks.ordinaryShuttles.flat().map(b=>b.rect));
  window.expectedRects=rects;
  return <><button id="damage-all" onClick={()=>setMarked(v=>!v)} style={{position:'fixed',zIndex:100000,top:2,right:2}}>Toggle all damage</button>
+ {id==='confederation-constellation-v1-2e-st'&&<button id="damage-partial" onClick={()=>setPartial(v=>!v)} style={{position:'fixed',zIndex:100000,top:2,left:2}}>Toggle partial damage</button>}
  <ShipSystems ship={{id:'acceptance',label:h.name,owner_id:'p1',public_state:{libraryId:h.id,damage}}} shuttles={[...yachts,...armed,...cargo,...ordinary]} turn={1} onClose={()=>{}}/></>;
 }
 function CommandSelection(){

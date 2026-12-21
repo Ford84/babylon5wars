@@ -1,7 +1,7 @@
 // Rebuild only the artwork layer of the reviewed Confederation layout.
 // Keep the text, firing arcs, badges, shield counters and physical IDs intact.
 import {placeVector} from './index.mjs';
-import {constellationTestHull} from '../../shared/confederation-constellation-test.mjs';
+import ship from '../../shared/ships/confederation/confederation-constellation-v1-2e-st.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
@@ -104,8 +104,22 @@ function legend(svg,systems){
   }).replace(/<path data-source-vector="291" [^>]+\/>/g,'');
 }
 
+// Damage markers consume a prefix of each production track in array order.
+// Emit the physical cells in that same order, independent of SVG paint order.
+function damageTrack(system){
+ const {id,boxes,damageBoxes,rows}=system;
+ if(damageBoxes.length!==boxes||rows.reduce((n,r)=>n+r,0)!==boxes)
+  throw Error('Incomplete track '+id);
+ return damageBoxes.map((box,i)=>{
+  const [x,y,r,b]=box.rect;
+  if(box.id!==id+':'+(i+1)||r-x!==6.75||b-y!==6.75)
+   throw Error('Invalid damage cell '+box.id);
+  return '<rect data-damage-box-id="'+box.id+'" x="'+x+'" y="'+y+'" width="6.75" height="6.75" data-system-id="'+id+'" data-box-number="'+(i+1)+'"/>';
+ }).join('\n');
+}
+
 export function convert(svg){
- const systems=new Map(constellationTestHull().scs.systems.map(s=>[s.id,s]));
+ const systems=new Map(ship.scs.systems.map(s=>[s.id,s]));
  const start=svg.search(/<(?:path|g) data-source-vector="131"/);
  const end=svg.indexOf('<g data-scs-vector="shield-facing.forward"');
  if(start<0||end<=start)throw Error('Missing Constellation hull');
@@ -114,12 +128,12 @@ export function convert(svg){
  if(last<0)throw Error('Missing damage tracks');
  svg=svg.slice(0,last)+legend(svg.slice(last),systems);
  const stroke=placeVector('damage-box').svg.match(/stroke-width="([^"]+)"/)[1];
- const result=svg.replace(/(<g data-component="([^"]+)">\n)([\s\S]*?)<g stroke="#231f20" stroke-width="[^"]+" fill="white">/g,
+ const result=svg.replace(/(<g data-component="([^"]+)">\n)([\s\S]*?)<g stroke="#231f20" stroke-width="[^"]+" fill="white">\s*(?:<rect data-damage-box-id="[^"]+"[^>]*\/>\s*)*<\/g>/g,
   (_,open,id,old)=>{
    const s=systems.get(id);
    if(!s||!systems.delete(id))throw Error('Unexpected track '+id);
    const art=assembly(s);
-   return open+(art===null?old:art+'\n')+'<g stroke="#231f20" stroke-width="'+stroke+'" fill="white">';
+   return open+(art===null?old:art+'\n')+'<g stroke="#231f20" stroke-width="'+stroke+'" fill="white">\n'+damageTrack(s)+'\n</g>';
   });
  if(systems.size)throw Error('Missing tracks '+[...systems.keys()]);
  return result;

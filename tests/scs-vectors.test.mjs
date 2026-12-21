@@ -1,3 +1,4 @@
+import ship from '../shared/ships/confederation/confederation-constellation-v1-2e-st.mjs';
 import {convert} from '../scripts/scs-vectors/convert-constellation.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -85,5 +86,33 @@ test('Confederation refit uses the native hull, compound bodies and source cell 
    if(id==='jump_aft_centre')assert.match(before,/data-source-vector="jump-engine.vorchan"/);
    if(id.startsWith('warp_'))assert.match(before,/data-source-vector="warp-engine.1"/);
   }
+ }
+});
+
+test('both playable editions bind every printed box to the imported system and damage ordinal',()=>{
+ const imported=JSON.parse(readFileSync(new URL('../ship-imports/'+ship.id+'/ship.json',import.meta.url)));
+ assert.deepEqual(ship.scs,imported.scs);
+ const tracks=new Map(ship.scs.systems.map(s=>[s.id,s]));
+ assert.equal(tracks.size,49);
+ for(const path of [ship.scsImage,ship.scsImage.replace('-v1-schematic','-live')]){
+  const svg=readFileSync(new URL('../public'+path,import.meta.url),'utf8');
+  const seen=new Set();
+  for(const group of svg.split('<g data-component="').slice(1)){
+   const system=tracks.get(group.split('"')[0]);
+   const cells=[...group.matchAll(/<rect data-damage-box-id="([^"]+)" x="([\d.]+)" y="([\d.]+)" width="6.75" height="6.75" data-system-id="([^"]+)" data-box-number="(\d+)"\/>/g)];
+   assert.equal(cells.length,system.boxes,system.id);
+   for(const [index,[,id,x,y,owner,ordinal]] of cells.entries()){
+    assert.ok(!seen.has(id),id);
+    seen.add(id);
+    assert.equal(owner,system.id);
+    assert.equal(+ordinal,index+1);
+    assert.deepEqual(system.damageBoxes[index],{id,rect:[+x,+y,+x+6.75,+y+6.75]});
+   }
+  }
+  assert.equal(seen.size,725);
+  // A stale coordinate must be rebuilt from the playable record.
+  const stale=svg.replace('x="262.375" y="290.5"','x="0" y="0"');
+  assert.notEqual(stale,svg);
+  assert.equal(convert(stale),svg);
  }
 });
