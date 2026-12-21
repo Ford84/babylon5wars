@@ -34,7 +34,14 @@ test('provisional Constellation launches an independent photon hit through a bat
   send('p1',{type:'initiative'});send('p2',{type:'initiative'});
   assert.equal(s.phase,'ballistic_launch');
   const opts=battleView(s,'p1').ballisticOptions;
-  assert.equal(opts.find(x=>x.mountId==='photon_forward')?.stored,4);
+  const tube=opts.find(x=>x.mountId==='photon_forward');
+  assert.deepEqual([tube.stored,tube.independent,tube.reloadPerTurn],[4,true,2]);
+  const spread=executeBattle(structuredClone(s),'p1',{type:'ballistic-launch',shipId:'a',orders:[{mountId:tube.mountId,salvos:[{targetId:'b',count:4,mode:tube.independent?'normal':'saturation'}]}]},()=>1);
+  const fired=spread.ships.find(x=>x.id==='a').private_state.trial.ballisticLaunchers;
+  assert.deepEqual([fired.photon_forward.stored,fired.photon_aft.stored],[0,4]);
+  const photons=spread.ballisticSalvos.filter(x=>x.mountId===tube.mountId);
+  assert.equal(new Set(photons.map(x=>x.id)).size,4);
+  assert.ok(photons.every(x=>x.count===1&&x.mode==='normal'));
   send('p1',{type:'ballistic-launch',shipId:'a',orders:[{mountId:'photon_forward',salvos:[{targetId:'b',count:1,mode:'normal'}]}]});
   assert.equal(s.ships.find(x=>x.id==='a').private_state.trial.ballisticLaunchers.photon_forward.stored,3);
   for(const p of ['p1','p2'])send(p,{type:'ew',offensive:{[p==='p1'?'b':'a']:6}});
@@ -52,6 +59,8 @@ test('provisional Constellation launches an independent photon hit through a bat
   }
   assert.ok(event,JSON.stringify({phase:s.phase,pending:s.ballisticPending,types:s.journal.map(x=>x.type)}));
   assert.equal(event.outcomes[0].trace[0].damageIn,30);
+  assert.equal(event.outcomes[0].flashDamage.x,10);
+  assert.equal(event.outcomes[0].volleys[0].damage,30);
   assert.equal(s.ships.find(x=>x.id==='b').private_state.trial.condition.damage.tracks.forward_port_thrust.marked,10);
   assert.ok(s.journal.some(x=>x.type==='weapons_fired'&&x.attacks?.some(a=>a.mountId==='phaser_0')),JSON.stringify({phase:s.phase,resolution:s.resolution?.stage,events:s.journal.slice(-6)}));
  }finally{setHullScopeResolver(()=>null);}
@@ -238,4 +247,61 @@ test('Constellation power funds regeneration and overcharge criticals before gen
   const next=finishCriticalUpkeep(damaged,1);
   assert.deepEqual(Object.values(next.condition.damage.regenerativeShields.strength),[0,0,0,0]);
  }finally{setHullScopeResolver(()=>null);}
+});
+
+test('Constellation powers and resolves three successive sustained piercing volleys then cools down',async()=>{
+ const {prepareShipPower,finishAdvancedPowerTurn}=await import('../shared/advanced-ship-state.mjs');
+ const {advancedFireReadiness,commitAdvancedFire,sustainedDamage}=await import('../shared/advanced-fire-resolution.mjs');
+ const {rollVorchanDamage}=await import('../shared/vorchan-damage.mjs');
+ const hull=constellationTestHull(),weapon=hull.weapons.find(w=>w.sustainedPiercing),mountId='phaser_0';
+ setHullScopeResolver(()=>new Map([[hull.id,hull]]));
+ try{
+  let trial={libraryId:hull.id,condition:newCondition(hull.id),advancedSystems:initialiseAdvancedState(hull),weaponReadiness:initialWeaponHistory(1,hull.id)};
+  const conditions={targetId:'b',inArc:true,lineOfSight:true,movementQualified:true};
+  for(let turn=1;turn<=6;turn++){
+   const plan=prepareShipPower({hull,trial,turn,deactivated:turn===6?[]:['phaser_1'],doubleArm:turn<=3?[mountId]:[]});
+   trial.advancedSystems=plan.advancedSystems;trial.powerAllocation=plan.allocation;
+   trial.condition.damage.regenerativeShields=plan.regenerativeShields;
+   if(turn===6){
+    assert.ok(plan.allocation.deactivated.includes(mountId));
+    assert.equal(trial.advancedSystems.sustained[mountId].active,null);
+    break;
+   }
+   assert.equal(plan.budget.sustainedPower,9);
+   if(turn>=3){
+    const args={weapon,trial,mountId,turn,order:{mode:'Sustained'},conditions};
+    const ready=advancedFireReadiness(args);
+    assert.equal(ready.ready,true);assert.equal(ready.automaticHit,turn>3);
+    const raw=rollVorchanDamage({libraryId:hull.id,mountId,mode:'Sustained',range:1,targetClass:'heavy_combat',dice:[5,5,5]});
+    const damage=sustainedDamage({weapon,trial,mountId,targetId:'b',damage:raw,shield:{id:'shield',strength:4}});
+    assert.equal(damage.piercing,true);
+    assert.equal(damage.damage,turn===3?26:30);
+    assert.deepEqual(damage.previousArmourPaid,turn===3?[]:['engine']);
+    commitAdvancedFire(trial,{weapon,mountId,mode:'Sustained',targetId:'b',conditions,hit:true,damage,trace:[{systemId:'engine',armour:2}]});
+   }
+   trial=structuredClone(finishAdvancedPowerTurn(trial,turn));
+  }
+ }finally{setHullScopeResolver(()=>null);}
+});
+
+test('both Constellation interceptors roll separate damage dice per pulse and respect mode changes',async()=>{
+ const {shipDamageDice}=await import('../shared/ship-damage-dice.mjs');
+ const {buildPulseDamage}=await import('../shared/advanced-fire-resolution.mjs');
+ const {guardianAllowsRole,guardianPowerMode}=await import('../shared/guardian-array.mjs');
+ const h=constellationTestHull();
+ for(const weapon of h.weapons.filter(w=>w.confederationInterceptor)){
+  const mountId=h.weaponMounts.find(m=>m.weaponId===weapon.id).id;
+  const trial={guardianModes:{[mountId]:guardianPowerMode({},1,'offensive',mountId,weapon)}};
+  const args={trial,weapon,mountId,target:{kind:'fighter-flight'}};
+  assert.ok(guardianAllowsRole({...args,role:'offensive'}));
+  assert.equal(guardianAllowsRole({...args,role:'defensive'}),false);
+  const attack={mode:'Pulse',targetNumber:20,roll:1};
+  const journal=shipDamageDice(weapon,attack,n=>n);
+  const damage=buildPulseDamage({weapon,targetNumber:20,attackRoll:1,...journal,shield:{strength:4,id:'s'}});
+  assert.deepEqual(damage.pulseVolleys,Array(weapon.heavyInterceptor?6:4).fill(weapon.heavyInterceptor?20:18));
+  trial.guardianModes[mountId]=guardianPowerMode(trial,2,'defensive',mountId,weapon);
+  assert.equal(guardianAllowsRole({...args,role:'defensive'}),weapon.heavyInterceptor);
+  trial.guardianModes[mountId]=guardianPowerMode(trial,3,'defensive',mountId,weapon);
+  assert.ok(guardianAllowsRole({...args,role:'defensive'}));
+ }
 });

@@ -14,7 +14,7 @@ import {reactorOverloadAllowed} from './reactor-survival.mjs';
 // Stage 11B: authoritative, serializable ship power and specialist state.
 // The hull and damage inputs are server-owned; command inputs are choices only.
 import {createAdaptiveArmour} from './adaptive-armour.mjs';
-import {initialSustainedState,beginSustainedTurn,endSustainedWithoutShot,sustainedConfig} from './sustained-fire.mjs';
+import {initialSustainedState,beginSustainedTurn,endSustainedWithoutShot,sustainedCardConfig} from './sustained-fire.mjs';
 import {shieldSnapshot} from './shields.mjs';
 import {regenerativeConfig,planRegenerativePower} from './regenerative-shields.mjs';
 import {powerBudget,extraEWCost} from './preturn.mjs';
@@ -51,7 +51,7 @@ export function advancedSystemConfig(hull){
  const byId=cards(hull),systems=hull.scs.systems;
  return {sustained:Object.fromEntries((hull.weaponMounts??[]).flatMap(m=>{
   const w=byId.get(m.weaponId);
-  return w?.modes?.includes('Sustained')?[[m.id,sustainedConfig({power:w.powerRequired,armingTurns:w.armingTurns,maxTurns:w.sustainedTurns??2,damageMode:w.modes.includes('Raking')?'raking':'standard'})]]:[];
+  return w?.modes?.includes('Sustained')?[[m.id,sustainedCardConfig(w)]]:[];
  })),gravitic:graviticShieldConfig(hull),shields:systems.filter(s=>['shield','shield-projector'].includes(s.kind)).map(s=>({id:s.id,strength:s.shieldFactor})),
  jammers:systems.filter(s=>s.kind==='jammer').map(s=>s.id),
  tractors:systems.filter(s=>s.kind==='tractor').map(s=>s.id),

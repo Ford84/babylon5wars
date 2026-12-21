@@ -31,5 +31,5 @@
     "aft":[[1,3,"impulse_thruster"],[4,5,"deflector_shield"],[6,7,"photon_torpedo"],[8,8,"light_phaser"],[9,12,"warp_engine"],[13,18,"aft_structure"],[19,20,"primary"]],
     "primary":[[1,8,"primary_structure"],[9,9,"tractor_beam"],[10,11,"shield_generator"],[12,13,"sensors"],[14,15,"hangar"],[16,17,"engine"],[18,19,"reactor"],[20,20,"command"]]
   },
-  "openItems": ["Assign the added hybrid shields, jump engine and interceptor mounts to reviewed physical locations and hit charts.","Verify projector coverage and inherited shuttle complement.","Complete phaser sustained-piercing, interceptor mode and energy-web integration, generated photon torpedo ammunition and flash resolution.","Test shield special interactions and full battle integration before registering a playable hull."]
+  "openItems": ["Assign the added hybrid shields, jump engine and interceptor mounts to reviewed physical locations and hit charts.","Verify projector coverage and inherited shuttle complement.","Verify the four weapon types through the playable fleet UI after hull registration.","Test shield special interactions and full battle integration before registering a playable hull."]
 }

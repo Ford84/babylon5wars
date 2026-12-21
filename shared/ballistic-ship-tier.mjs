@@ -6,7 +6,7 @@ import {modernShotCard} from './vorlon-modern-weapons.mjs';
 import {commitAdvancedFire} from './advanced-fire-resolution.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {advancePiercingMissile} from './ballistic-piercing.mjs';
-import {advanceFlashMissile} from './ballistic-flash.mjs';
+import {advanceFlashMissile,photonFlashResult} from './ballistic-flash.mjs';
 import {recordHarmHit,multiwarheadCount,recordChaffHit} from './ship-missile-technology.mjs';
 import {rollDice} from './dice.mjs';
 import {nonStackingInterceptionGroup,retainFighterInterception} from './interception-policy.mjs';
@@ -183,6 +183,9 @@ export function resolveBallisticShipTier(s,units,die){
   const a=tier.attacks.find(x=>x.salvo.id===o.attackId);
   if(!a)return o;
   const profile=ballisticSalvoProfile(a.salvo);
+  const photon=photonFlashResult(a);
+  if(photon)return {...o,shipId:a.salvo.sourceId,weaponId:a.salvo.weaponId,flashDamage:photon,
+   damageFormula:null,volleys:[{hitIndex:1,values:[],effectiveDice:null,damage:photon.damage}]};
   return {...o,shipId:a.salvo.sourceId,damageFormula:profile.damageDice??null,volleys:(a.volleys??[]).map(v=>({hitIndex:v.hitIndex,values:v.values??[],effectiveDice:v.effectiveDice??null,damage:v.damage}))};
  });
  record(s,'ballistic_damage_resolved',{outcomes:presented});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;

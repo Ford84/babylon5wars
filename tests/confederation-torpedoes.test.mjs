@@ -44,3 +44,17 @@ test('photon ballistic hit enters flash replay with hit-margin damage',async()=>
  assert.equal(flashMissileReplayArgs({...attack,salvo:{...attack.salvo,antimatterDamageReduced:true}}).missileFlash.damage,16);
  const ordinary=flashMissileReplayArgs({...attack,salvo:{...attack.salvo,weaponId:'class-s-missile-rack'}});assert.equal(ordinary.missileFlash.damage,20);
 });
+
+test('individual photon interception uses the modified margin and misses never require damage rolls',async()=>{
+ const {flashMissileReplayArgs,photonFlashResult}=await import('../shared/ballistic-flash.mjs');
+ const {ballisticInterception}=await import('../shared/ballistic-weapons.mjs');
+ const salvo={id:'p',sourceId:'a',targetId:'flight',targetKind:'fighter-flight',mountId:'photon_aft',weaponId:'confederation-photon-torpedo',origin:{q:2,r:3}};
+ const modifier=ballisticInterception([{gunId:'gun',base:-3}]).total;
+ const attack={salvo,preview:{targetNumber:15+modifier,direction:'aft'},result:{hits:1,roll:10}};
+ assert.equal(photonFlashResult(attack).x,2);
+ assert.equal(flashMissileReplayArgs(attack).missileFlash.damage,14);
+ assert.equal(photonFlashResult(attack).collateral,4);
+ const blocked={...attack,result:{hits:0,roll:null,automaticallyIntercepted:true}};
+ assert.equal(photonFlashResult(blocked),null);
+ assert.equal(flashMissileReplayArgs(blocked).missileFlash.damage,0);
+});

@@ -130,7 +130,7 @@ export function vorchanDamageProfile({mountId,chargeTurns=3,range,damageLoss=0,m
  // Mass Driver's nebula penalty is one per die, not the number of dice per die.
  const terrainDieLoss=terrain==='nebula'&&weapon.id==='mass-driver'?1:0;
  damageLoss+=terrainDieLoss;
- const modeRule=executableShipMode(mode==='Sustained'&&weapon.modes.includes('Sustained')?weapon.modes[0]:mode);
+ const modeRule=executableShipMode(mode==='Sustained'&&weapon.modes.includes('Sustained')?(weapon.sustainedPiercing===true?'Piercing':weapon.modes[0]):mode);
  const piercingLoss=['medium','light_combat'].includes(targetClass)?modeRule.smallHullDiceLoss??0:0;damageLoss+=piercingLoss;
  const type=weaponTypeForRecord(weapon);
  return {weaponId:weapon.id,weaponOrigin:weaponTechnologyOrigin(weapon,hull),...(type.classes?{weaponClasses:type.classes}:{}),...(weapon.id==='shock-cannon'?{shock:true}:{}),mode,range,...(isSlicer(weapon)?{ignorePermanentArmour:true}:{}),...(isHeavyStandardPiercing(weapon,mode,committedShot?.rateOfFireTurns??chargeTurns)?{piercingStandard:true}:{}),formula:{count,sides,bonus,perHex,damageLoss,piercingLoss,...(terrainDieLoss?{terrainDieLoss}:{}),...(option.fixedDamage!==undefined?{fixedDamage:option.fixedDamage}:{}),...(rangeHexesPerStep!==undefined?{rangeHexesPerStep,rangeRounding:rangeRounding??'ceil'}:{})},crewBonus:crewFor(hull).damagePerDie,weaponCategory:weaponTypeForRecord(weapon).id,plasma:type.classes?type.armourMode==='half':behaviour.armourMode==='half',matter:type.overkill==='discard',plasmaStream:behaviour.armourErosion===true,raking:behaviour.armourErosion?behaviour.rakingVolleySize:modeRule.resolution==='raking'?(behaviour.rakingVolleySize??modeRule.volleySize):null,piercing:modeRule.resolution==='piercing'};

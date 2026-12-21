@@ -803,3 +803,18 @@ expires. Regeneration can restore empty projections. Determine final
 coverage after criticals, including forced shutdowns and reactor failure.
 See tests/confederation-constellation-shields.test.mjs and
 tests/confederation-constellation-battle.test.mjs.
+
+### Constellation weapon integration
+
+Confed Weapon Table.docx (unpaginated), Mk XVIII Phaser, Mk VIII/IX and
+Mk XII Heavy Pulse Interceptor, Photon Torpedo Launcher. Use the installed
+arcs and counts from CONFEDERATION B5 wars.docx, Constellation Class Patrol
+Cruiser. Retain the source SCS fire control for W-048. The Mk XVIII uses
+piercing throughout sustained fire. Power and resolution read the same
+three-turn card. Each pulse has its own damage dice. Ship launch options
+mark generated photons as independent, including a full spread at one ship.
+Flash results use the saved post-interception margin, 2X+10 with X capped
+at 10. No additional damage roll is made. Chameleon replay remains excluded.
+Tests: confederation-constellation-weapons, confederation-constellation-battle
+and confederation-torpedoes. The multi-turn test supplies qualifying movement
+and exercises power and damage resolution without driving the browser.

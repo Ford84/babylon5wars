@@ -90,7 +90,7 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
    const choices=warheads.flatMap(code=>{const range=ballisticLaunchLimit(launcherProfile(m,t,code,terrain),g.jammed);return missileTargetAllowed(code,target.kind??'ship')&&distance<=range?[{code,name:missileType(code).name,limit:range}]:[];});
    return g.arcAllowed&&g.losClear&&(p.magazine?choices.length:distance<=limit)?[{id:target.id,label:target.label??target.id,kind:target.kind??'ship',distance,limit:p.magazine?Math.max(...choices.map(x=>x.limit)):limit,...(p.magazine?{missileChoices:choices}:{})}]:[];
   });
-  return targets.length?[{mountId:m.id,name:p.name,stored:p.magazine?Math.min(l.stored,1):l.stored,capacity:p.magazine?1:p.capacity,...(p.magazine?{magazineRemaining:l.stored,magazineCapacity:p.capacity}:{}),targets}]:[];
+  return targets.length?[{mountId:m.id,name:p.name,...(p.confederationGenerated?{independent:true,reloadPerTurn:p.chargePerPoweredTurn}:{}),stored:p.magazine?Math.min(l.stored,1):l.stored,capacity:p.magazine?1:p.capacity,...(p.magazine?{magazineRemaining:l.stored,magazineCapacity:p.capacity}:{}),targets}]:[];
  });
 }
 // Secret per-ship atomic commitment. Reveal only when every eligible ship has locked.

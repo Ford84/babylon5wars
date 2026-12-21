@@ -1,6 +1,6 @@
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {pulseProfile,pulseReadiness,resolvePulse} from './pulse-fire.mjs';
-import {sustainedConfig} from './sustained-fire.mjs';
+import {sustainedCardConfig} from './sustained-fire.mjs';
 // Adapt staged source cards without promoting them into the executable catalogue.
 export function prepareAdvancedWeapon(card){
  if(!card?.id||!Array.isArray(card.modes)||!Array.isArray(card.firingOptions))throw new RangeError('Invalid source card');
@@ -17,7 +17,7 @@ export function prepareAdvancedWeapon(card){
   if(rapid&&(rapid.baseDice.count!==1||rapid.damagePerPulse!==normal.damagePerPulse||JSON.stringify(rapid.damageDice??null)!==JSON.stringify(normal.damageDice??null)))throw new RangeError('Unsupported rapid profile');
   result.pulse=pulseProfile({damage:normal.damagePerPulse,dieSides:normal.baseDice.sides,maximum:normal.maximumPulses,grouping:card.groupingRange,armingTurns:pulseCard.armingTurns,...(rapid?{rapid:{dieSides:rapid.baseDice.sides,maximum:rapid.maximumPulses??rapid.baseDice.sides,armingTurns:1}}:{})});
  }
- if(card.modes.includes('Sustained'))result.sustained=sustainedConfig({power:card.powerRequired,armingTurns:card.armingTurns,maxTurns:card.sustainedTurns,damageMode:card.modes.includes('Raking')?'raking':'standard'});
+ if(card.modes.includes('Sustained'))result.sustained=sustainedCardConfig(card);
  if(!result.pulse&&!result.sustained)throw new RangeError('No advanced mode');
  return result;
 }

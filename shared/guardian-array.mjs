@@ -18,9 +18,9 @@ export function guardianAllowsRole({weapon,trial,mountId,role,target}){
  if(isInterceptor(weapon)){
   const mode=guardianModeForMount(trial,mountId).mode;
   if(weapon.confederationInterceptor===true&&role==='offensive'){
-   const kind=target?.kind,cls=['fighter-flight','shuttle','combat-flyer'].includes(kind)?'fighter':hullProfile(target?.public_state?.libraryId??target?.private_state?.trial?.libraryId)?.class;
+   const kind=target?.kind,cls=['fighter','fighter-flight','shuttle','combat-flyer'].includes(kind)?'fighter':hullProfile(target?.public_state?.libraryId??target?.private_state?.trial?.libraryId)?.class;
    if(!cls||mode!=='offensive')return false;
-   return weapon.fireControl[targetFireControlIndex(cls)]!==null;
+   return Number.isInteger(weapon.fireControl[targetFireControlIndex(cls)]);
   }
   return interceptorAllowsRole({mode,role,targetKind:target?.kind});
  }

@@ -3,10 +3,15 @@
 import {replayFlashAttack} from './flash-damage.mjs';
 import {confederationPhotonDamage} from './confederation-torpedoes.mjs';
 import {rollDice} from './dice.mjs';
+// Use the saved post-interception roll for replay and public damage results.
+export function photonFlashResult(a){
+ if(a.salvo.weaponId!=='confederation-photon-torpedo'||!a.result.hits)return null;
+ return confederationPhotonDamage({targetNumber:a.preview.targetNumber,roll:a.result.roll,hit:true},{antimatterDamageReduced:a.salvo.antimatterDamageReduced===true});
+}
 export function flashMissileReplayArgs(a){
  const s=a.salvo,origin=a.flashOrigin??(a.preview.origin?{q:a.preview.origin.q,r:a.preview.origin.r,sameHexPrevious:a.preview.origin.sameHexPrevious}:s.origin);
  const photon=s.weaponId==='confederation-photon-torpedo';
- const damage=photon?confederationPhotonDamage({targetNumber:a.preview.targetNumber,roll:a.result.roll,hit:a.result.hits>0},{antimatterDamageReduced:s.antimatterDamageReduced===true}).damage:Math.max(0,20-(s.damageLoss??0));
+ const damage=photon?(photonFlashResult(a)?.damage??0):Math.max(0,20-(s.damageLoss??0));
  return {attack:{id:s.id,shipId:s.sourceId,targetId:s.targetId,mountId:s.mountId,hit:a.result.hits>0,breakdown:{shield:a.preview.shield}},incoming:a.preview.direction,missileFlash:{damage,origin,...(photon?{weaponId:s.weaponId,category:['ballistic','antimatter']}:{})}};
 }
 export function advanceFlashMissile(attack,units,states,turn,die,baseSectionLedger={}){
