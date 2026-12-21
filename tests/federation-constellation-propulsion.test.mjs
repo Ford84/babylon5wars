@@ -34,3 +34,19 @@ test('original warp delay and independent nacelle damage',()=>{
  assert.equal(result.departed,true);assert.equal(result.checks.length,3);
  assert.equal(initial.delay,5);
 });
+
+import {regenerativeConfig,initialRegenerativeShields,absorbRegenerativeVolleys,planRegenerativePower,adjustRegenerativeCoverage} from '../shared/regenerative-shields.mjs';
+test('converted Federation shields retain forty strength per facing and Confederate absorption',()=>{
+ const c=regenerativeConfig(h),s=initialRegenerativeShields(c);
+ assert.equal(c.absorption,10);
+ assert.equal(Object.values(s.strength).reduce((a,b)=>a+b,0),160);
+ const hit=absorbRegenerativeVolleys(s,{face:'forward',absorption:c.absorption,volleys:[15,7,30]});
+ assert.deepEqual(hit.volleys.map(v=>v.damage),[5,0,20]);
+ assert.equal(hit.state.strength.forward,13);
+ assert.equal(hit.state.strength.aft,40);
+ const plan=planRegenerativePower(c,hit.state,{turn:1,orders:{extraRegeneration:{regen_0:2},allocations:{regen_0:{forward:6}}}});
+ assert.equal(plan.power,2);
+ assert.equal(plan.state.strength.forward,19);
+ const collapsed=adjustRegenerativeCoverage(plan.state,{generatorOnline:false,coverage:plan.state.plan.coverage});
+ assert.deepEqual(Object.values(collapsed.strength),[0,0,0,0]);
+});
