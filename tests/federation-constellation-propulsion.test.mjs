@@ -260,3 +260,29 @@ test('Stage 5G: shield indicators independently reflect depletion and recovery',
  damage.regenerativeShields.strength.forward=41;
  assert.throws(()=>federationShieldIndicators(hull,damage),/Invalid shield capacity/);
 });
+
+test('Stage 6G: permanent catalogue identity and shared presentation assets',async()=>{
+ const {getBuiltinShip,listBuiltinShips}=await import('../shared/ship-catalog.mjs');
+ const {hullAssets}=await import('../shared/ship-assets.mjs');
+ const {showcaseSheet}=await import('../shared/showcase-sheets.mjs');
+ const {shipsForRace}=await import('../shared/ship-races.mjs');
+ const id='federation-constellation-v4-2e-st',variant='confederation-constellation-v1-2e-st';
+ const hull=getBuiltinShip(id);
+ assert.equal(hull.combatPoints,500);
+ assert.equal(hull.faction,'Confederation');
+ assert.equal(hull.selectable,false);
+ assert.equal(hull.automaticCombatReady,false);
+ assert.equal(shipsForRace(listBuiltinShips(),'confederation').filter(x=>x.id===id).length,1);
+ assert.equal(hullAssets(id).modelUrl,hullAssets(variant).modelUrl);
+ assert.equal(hullAssets(id).modelUrl,'/models/ships/federation-constellation.glb.gz');
+ assert.equal(showcaseSheet({id,label:hull.name}).url,'/images/federation-constellation-v4-schematic.svg');
+ assert.equal(readFileSync(new URL('../public/images/federation-constellation-v4-schematic.svg',import.meta.url),'utf8'),source);
+ const {gunzipSync}=await import('node:zlib');
+ const {createHash}=await import('node:crypto');
+ const bytes=readFileSync(new URL('../public/models/ships/federation-constellation.glb.gz',import.meta.url));
+ const glb=gunzipSync(bytes);
+ assert.equal(glb.toString('ascii',0,4),'glTF');
+ assert.equal(glb.readUInt32LE(4),2);
+ assert.equal(glb.readUInt32LE(8),glb.length);
+ assert.equal(createHash('sha256').update(glb).digest('hex'),'2e770902755f0390edaee699ece294553c4d1ee79842d142d418fcdcfa5753ef');
+});
