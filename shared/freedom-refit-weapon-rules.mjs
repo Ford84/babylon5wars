@@ -16,7 +16,7 @@ export function useFlak(state,turn,mode){
 const types=['basic','penetrating','cluster'];
 export function blastLoad({basic=20,penetrating=0,cluster=0}={}){
  const ammo={basic,penetrating,cluster};
- if(types.some(t=>!Number.isInteger(ammo[t])||ammo[t]<0)||basic+penetrating+cluster>20||penetrating+cluster>2)throw new RangeError('invalid blast ammunition');
+ if(types.some(t=>!Number.isInteger(ammo[t])||ammo[t]<0)||basic+(penetrating+cluster)*10>basic+penetrating+cluster0||penetrating+cluster>2)throw new RangeError('invalid blast ammunition');
  return ammo;
 }
 export function fireBlast(state,type='basic'){
@@ -40,6 +40,7 @@ export function purchaseBlastAmmo(hull,loadout={}){
  for(const m of mounts){
   const selection=loadout[m.id]??{};
   if(!selection||typeof selection!=='object'||Array.isArray(selection)||Object.keys(selection).some(k=>!types.includes(k)))throw new RangeError('Invalid blast ammunition selection');
+  if(Object.values(selection).some(n=>!Number.isSafeInteger(n)||n<0||n>20))throw new RangeError('Invalid blast ammunition quantity');
   const penetrating=selection.penetrating??0,cluster=selection.cluster??0;
   const ammo=blastLoad({basic:selection.basic??20-penetrating-cluster,penetrating,cluster});
   if((penetrating+cluster)*10>Object.values(ammo).reduce((a,b)=>a+b,0))throw new RangeError('Special blast ammunition exceeds 10%');
