@@ -1,0 +1,43 @@
+name: Freedom Station source audit
+on:
+  push:
+    branches: [freedom-station-megabox-support]
+    paths: ['.github/workflows/freedom-station-source-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pymupdf==1.26.7
+      - name: Audit original PDF and mapped coordinates
+        run: |
+          python - <<'PY'
+          import fitz, hashlib, json, pathlib, xml.etree.ElementTree as ET
+          p=pathlib.Path('ship-imports/civilian-freedom-station')
+          j=json.loads((p/'ship.json').read_text())
+          report=json.loads((p/'conversion-report.json').read_text())
+          for name in ['source.pdf','civilian-freedom-station-live.svg','civilian-freedom-station-v1-schematic.svg']:
+              print(name,hashlib.sha256((p/name).read_bytes()).hexdigest())
+          assert hashlib.sha256((p/'source.pdf').read_bytes()).hexdigest()==j['source']['sha256']
+          assert hashlib.sha256((p/'civilian-freedom-station-live.svg').read_bytes()).hexdigest()=='1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739'
+          with fitz.open(p/'source.pdf') as doc:
+              page=doc[0]
+              rects=[]
+              for drawing in page.get_drawings():
+                  for item in drawing['items']:
+                      if item[0]=='re': rects.append(item[1])
+              print('PDF rectangle count',len(rects))
+              misses=[]
+              for system in j['scs']['systems']:
+                  for box in system['damageBoxes']:
+                      target=fitz.Rect(box['rect'])
+                      if not any(max(abs(a-b) for a,b in zip(target,r))<=0.25 for r in rects):
+                          misses.append(box['id'])
+              print('Unmatched rectangle IDs:',misses)
+              assert not misses, 'Damage coordinates require further source review'
+          PY
