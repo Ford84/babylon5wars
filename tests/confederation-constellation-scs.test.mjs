@@ -49,3 +49,18 @@ test('editable Constellation labels have no missing glyph placeholders',()=>{
  const svg=readFileSync(new URL('../public/images/confederation-constellation-live.svg',import.meta.url),'utf8');
  assert.doesNotMatch(svg,/\uFFFD|&#(?:xfffd|65533);/i);
 });
+
+test('both sheets retain the source hull and bind individual tracks to their component artwork',()=>{
+ for(const path of [h.scsImage,h.scsImage.replace('-v1-schematic','-live')]){
+  const svg=readFileSync(new URL('../public'+path,import.meta.url),'utf8');
+  assert.match(svg,/data-source-vector="131"/);
+  const groups=svg.split('<g data-component="').slice(1);
+  assert.equal(groups.length,systems.length);
+  for(const s of systems){
+   const group=groups.find(g=>g.startsWith(s.id+'"'));
+   assert.ok(group,s.id);
+   if(s.kind!=='structure')assert.match(group,/data-source-vector=/,s.id);
+   assert.deepEqual([...group.matchAll(/data-damage-box-id="([^"]+)"/g)].map(m=>m[1]),s.damageBoxes.map(b=>b.id));
+  }
+ }
+});
