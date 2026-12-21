@@ -3352,7 +3352,7 @@
       "sourceReview": "Original PDF and outlined runtime schematic reviewed; all 583 station damage rectangles matched by source audit. Section armour 5, 16 weapon positions and four printed hangar launch ratings of 6 verified. Rules Compendium PDF page 135 confirms combined launch/recovery limit. Editable live SVG retains source text coordinates but local MuPDF SVG rendering misplaces multi-position text; use outlined schematic for runtime display. Printed primary hit chart correction is user-authorised.",
       "recordSha256": "3bfac7194815145c1ab276d9ee4d7db2e4930cfe6812ce7a3298ab57d1665db3",
       "assets": {
-        "schematic": "7111315d4d4fec9fc5b8e5fbf6faf16f4ccca2f84d6cae38c319eb57c3e47056",
+        "schematic": "9c478b120c6aa33c1f6489f4aab21072b284d870389416d06be300285509eb7e",
         "editable": "1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739"
       }
     }
