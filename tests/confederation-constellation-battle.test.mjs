@@ -124,7 +124,7 @@ test('Constellation provisional hybrid and regenerative layers apply in sequence
   const result=adjudicateVorchanShipTier({ships:[source,target],attacks:[attack],rollJournal:[{attackId:attack.id,roll:1,locationRoll:10,damageDice:[10]}],turn:1});
   assert.equal(result.complete,true,JSON.stringify(result.pending));
   const state=result.states.target;
-  assert.equal(state.regenerativeShields.strength.forward,36);
+  assert.equal(state.regenerativeShields.strength.forward,26);
   assert.equal(state.tracks.forward_structure.marked,0);
  }finally{setHullScopeResolver(()=>null);}
 });

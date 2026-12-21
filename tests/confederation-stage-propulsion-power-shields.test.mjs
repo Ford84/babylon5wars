@@ -46,9 +46,14 @@ test('same-hex fighters retain Confederation conventional and regenerative shiel
   assert.equal(selectShield(snapshot,{range:0,attackerKind:'fighter-flight',coveringIds:['s']}).bypassed,true);
   assert.deepEqual(regenerativeFacingChoices(undefined,{allowUnknown:true}),['forward','starboard','aft','port']);
   const r=applyRegenerativeAttack({state,hull:h,damage:{damage:8},range:0,attackerKind:'fighter-flight',faceChoice:'port'});
-  assert.equal(r.damage.damage,0);
-  assert.equal(r.state.regenerativeShields.strength.port,7);
+  assert.equal(r.damage.damage,5);
+  assert.equal(r.state.regenerativeShields.strength.port,9);
   assert.equal(r.state.regenerativeShields.strength.forward,12);
+  const burst=applyRegenerativeAttack({state,hull:h,damage:{pulse:true,pulseVolleys:[2,7,8],damage:17},range:0,attackerKind:'fighter-flight',faceChoice:'port'});
+  assert.deepEqual(burst.damage.pulseVolleys,[0,4,5]);
+  assert.equal(burst.damage.damage,9);
+  assert.equal(burst.damage.regenerativeAbsorbed,8);
+  assert.equal(burst.state.regenerativeShields.strength.port,4);
   assert.throws(()=>applyRegenerativeAttack({state,hull:h,damage:{damage:8},range:0,attackerKind:'fighter-flight'}),/defender choice/);
  }finally{setHullScopeResolver(()=>null);}
 });

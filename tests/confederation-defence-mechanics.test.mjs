@@ -58,13 +58,15 @@ test('combined classes preserve class properties and adaptive minimum',()=>{
 });
 const faces=['forward','port','aft','starboard'];
 const config={generatorId:'g',generatorCapacity:2,generatorPower:5,medium:false,absorption:10,maxStrength:Object.fromEntries(faces.map(f=>[f,40])),projectors:[{id:'p',regeneration:4,powerRequired:2,coverage:['forward']},{id:'q',regeneration:4,powerRequired:2,coverage:['aft','port','starboard']}]};
-test('regenerative volleys consume strength only after absorption and preserve snapshots',()=>{
+test('regenerative volleys spend exactly the damage stopped and preserve snapshots',()=>{
  const s=initialRegenerativeShields(config);
  const r=absorbRegenerativeVolleys(s,{face:'forward',absorption:10,volleys:[30,30]});
- assert.deepEqual(r.volleys,[{absorbed:10,spent:20,damage:0},{absorbed:10,spent:20,damage:0}]);
- assert.equal(s.strength.forward,40);assert.equal(r.state.strength.forward,0);
+ assert.deepEqual(r.volleys,[{absorbed:10,spent:10,damage:20},{absorbed:10,spent:10,damage:20}]);
+ assert.equal(s.strength.forward,40);assert.equal(r.state.strength.forward,20);
  assert.equal(absorbRegenerativeVolleys(s,{face:'forward',absorption:10,volleys:[12],continuation:true}).volleys[0].absorbed,10);
- const bleed=absorbRegenerativeVolleys(r.state,{face:'forward',absorption:10,volleys:[12]});
+ const depleted=absorbRegenerativeVolleys(r.state,{face:'forward',absorption:10,volleys:[10,10]});
+ assert.equal(depleted.state.strength.forward,0);
+ const bleed=absorbRegenerativeVolleys(depleted.state,{face:'forward',absorption:10,volleys:[12]});
  assert.equal(bleed.volleys[0].damage,12);
  assert.equal(absorbRegenerativeVolleys(s,{face:'aft',absorption:10,volleys:[12],bypass:true}).state.strength.aft,40);
 });

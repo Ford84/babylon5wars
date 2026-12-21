@@ -31,7 +31,7 @@ export function applyRegenerativeAttack({state,hull,damage,relative,attackerKind
  const result=absorbRegenerativeVolleys(state.regenerativeShields,{face,absorption:config.absorption,volleys});
  const next={...state,regenerativeShields:result.state};
  const values=result.volleys.map(v=>v.damage);
- const absorbed=result.volleys.reduce((n,v)=>n+v.absorbed+v.spent,0);
+ const absorbed=result.volleys.reduce((n,v)=>n+v.absorbed,0);
  return {state:next,damage:{...damage,damage:values.reduce((a,b)=>a+b,0),
   ...(damage.pulse?{pulseVolleys:values}:{}),
   regenerativeAbsorbed:absorbed,regenerativeFacing:face}};

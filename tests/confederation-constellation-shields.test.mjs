@@ -19,16 +19,21 @@ test('Constellation applies a single hybrid and then the forward projection',()=
  const web=hull.confederationRules.interceptorWebRating;
  assert.deepEqual([hull.defence.forward,hull.defence.port].map(n=>[n,n+shieldHitModifier(selected),n+shieldHitModifier(selected)-web]),[[12,8,4],[19,15,11]]);
  const result=hit(fresh(),absorbShieldVolleys(selected,[55]).damage);
- assert.deepEqual(result.volleys,[{absorbed:10,spent:36,damage:5}]);
+ assert.deepEqual(result.volleys,[{absorbed:10,spent:10,damage:41}]);
  assert.equal(result.state.strength.port,36);
- assert.equal(hit(result.state,[10]).volleys[0].damage,10);
+ assert.equal(result.state.strength.forward,26);
 });
 test('pulses absorb individually and low strength limits absorption',()=>{
- assert.equal(hit(fresh(),[12,12]).state.strength.forward,32);
- assert.equal(hit(fresh(),[24]).state.strength.forward,22);
- const s=hit(fresh(),[43]).state;
- assert.deepEqual(hit(s,[8]).volleys,[{absorbed:3,spent:3,damage:2}]);
- assert.equal(s.strength.forward,3);
+ const pulses=hit(fresh(),[12,12]);
+ assert.deepEqual(pulses.volleys.map(v=>v.damage),[2,2]);
+ assert.equal(pulses.state.strength.forward,16);
+ const single=hit(fresh(),[24]);
+ assert.equal(single.volleys[0].damage,14);
+ assert.equal(single.state.strength.forward,26);
+ const burst=hit(fresh(),[3,10,10,10,8,5]);
+ assert.deepEqual(burst.volleys.map(v=>v.absorbed),[3,10,10,10,3,0]);
+ assert.deepEqual(burst.volleys.map(v=>v.damage),[0,0,0,0,5,5]);
+ assert.equal(burst.state.strength.forward,0);
 });
 test('projector loss collapses only unsupported arcs at upkeep and restoration starts empty',()=>{
  const p=plan(fresh(),{},{dead:['regen_0']});
@@ -58,7 +63,7 @@ test('capacity costs two per point, starts empty and never changes absorption',(
  assert.equal(p.state.maximum.forward,54);
  assert.throws(()=>plan(fresh(),{capacityPurchases:{forward:19}}));
  const boosted=plan(fresh(),{capacityPurchases:{forward:4},allocations:{regen_0:{forward:4}}});
- assert.equal(hit(boosted.state,[11]).state.strength.forward,39);
+ assert.equal(hit(boosted.state,[11]).state.strength.forward,30);
  assert.equal(plan(boosted.state).state.strength.forward,36);
 });
 test('critical damage reduces safe overcharge and transfers cannot reuse the same reserve',()=>{

@@ -36,14 +36,14 @@ test('shield-facing choice pauses fighter damage without mutating the checkpoint
   assert.deepEqual(pending.pending.choices,['forward','starboard']);
   const replay=advanceBallisticShipAttack(pending.attack,state,{choices:{0:{regenerativeFacing:'starboard'}},standardDamageOrigin:'ordinary'});
   assert.equal(replay.complete,true);
-  assert.equal(replay.state.regenerativeShields.strength.starboard,7);
+  assert.equal(replay.state.regenerativeShields.strength.starboard,9);
 
   assert.equal(regenerativeGeometryChoices({...options,choice:'starboard'}),null);
   const resumed=applyFighterShipVolley(state,preview,{damage:8,locationRoll:4,primaryRoll:1},{regenerativeFacing:'starboard'});
   assert.notEqual(resumed.choiceType,'regenerative');
   assert.ok(resumed.state,JSON.stringify(resumed));
   assert.equal(resumed.state.regenerativeShields.strength.forward,12);
-  assert.equal(resumed.state.regenerativeShields.strength.starboard,7);
+  assert.equal(resumed.state.regenerativeShields.strength.starboard,9);
   assert.throws(()=>regenerativeGeometryChoices({...options,choice:'aft'}),/Invalid regenerative facing/);
  }finally{setHullScopeResolver(()=>null);}
 });

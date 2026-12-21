@@ -794,6 +794,11 @@ four confirmed 180° arcs, then one regenerative projection. The web
 affects accuracy only. Defence progresses 12/8/4 forward and aft and
 19/15/11 abeam. Hybrid power recovery is unspecified, so no power credit
 is assigned. Retain the test fixture's single-facing projector assignments.
+Designer clarification (21 December 2026) — each volley costs the facing
+one strength per damage point stopped, up to the lower of its remaining
+strength and its absorption rating. Apply the limit independently to each
+pulse. Pass excess damage to the hull. For example, two 12-point pulses
+reaching a fresh Constellation projection spend 20 of 36 and pass 4 through.
 The existing per-turn capacity plan now caps stored strength when a boost
 expires. Regeneration can restore empty projections. Determine final
 coverage after criticals, including forced shutdowns and reactor failure.

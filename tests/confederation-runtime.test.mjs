@@ -34,7 +34,7 @@ test('battle power, fire replay, criticals and upkeep share the regenerative che
   const rolls=attacks.map(a=>({attackId:a.id,roll:1,locationRoll:4,primaryRoll:1,damageDice:[9]}));
   const result=adjudicateVorchanShipTier({ships:[source,target],attacks,rollJournal:rolls,turn:1});
   assert.equal(result.complete,true,JSON.stringify(result.pending));
-  assert.equal(result.states.target.regenerativeShields.strength.forward,0);
+  assert.equal(result.states.target.regenerativeShields.strength.forward,3);
   assert.equal(result.states.target.tracks.plasma_forward.marked,10);
   assert.equal(target.private_state.trial.condition.damage.regenerativeShields.strength.forward,12);
   const damaged=structuredClone(target.private_state.trial);

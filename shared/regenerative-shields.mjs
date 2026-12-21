@@ -35,9 +35,9 @@ export function absorbRegenerativeVolleys(state,{face,absorption,volleys,bypass=
  const next=structuredClone(state),results=[];
  for(const damage of volleys){
   const strength=next.strength[face],absorbed=bypass?0:Math.min(damage,absorption,strength);
-  const spent=bypass?0:Math.min(strength,damage-absorbed);
-  next.strength[face]-=spent;
-  results.push({absorbed,spent,damage:damage-absorbed-spent});
+  // Absorption is the per-volley limit. Every point stopped costs one strength.
+  next.strength[face]-=absorbed;
+  results.push({absorbed,spent:absorbed,damage:damage-absorbed});
  }
  return {state:next,volleys:results};
 }
