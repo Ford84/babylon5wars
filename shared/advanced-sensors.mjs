@@ -6,8 +6,16 @@ export function advancedSensorPolicy({advanced=false,defenceFirstOne=false}){
  const bypass=advanced&&!defenceFirstOne;return {bypassMasking:bypass,bypassDefensiveElint:bypass,immuneElintDisruption:bypass,bypassShieldHitModifier:bypass,bypassPassiveDefenceModifier:bypass,ignoreDefensiveEW:false,ignoreShieldAbsorption:false,ignoreDefensiveFire:false};
 }
 
+// Confederation's reviewed sensor technology grants this capability alone.
+export function hasAdvancedSensors(profile){
+ return hasFirstOneCapability(profile,'advancedSensors')||profile?.confederationSensors?.verified===true&&profile.confederationSensors.advancedSensors===true;
+}
+export function hasAdvancedElint(profile){
+ return profile?.confederationSensors?.verified===true&&profile.confederationSensors.advancedElint===true;
+}
+
 export function sensorBypassesTechnology(shooterProfile,defenceProfile){
- return hasFirstOneCapability(shooterProfile,'advancedSensors')&&!isFirstOneTechnology(defenceProfile);
+ return hasAdvancedSensors(shooterProfile)&&!isFirstOneTechnology(defenceProfile);
 }
 
  // Compendium Advanced Sensors; Kitchen Sink §§5.12, 10.18.3.

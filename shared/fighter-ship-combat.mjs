@@ -1,3 +1,5 @@
+import {hasConfederationRules} from './confederation-rules.mjs';
+import {regenerativeGeometryChoices} from './regenerative-combat.mjs';
 import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {enhancedSensorDefensiveEW} from './advanced-sensors.mjs';
 import {phaseDefenceModifier} from './shadow-phasing.mjs';
@@ -20,6 +22,7 @@ import {fighterWeaponArc,fighterAttackModifiers} from './fighter-targeting.mjs';
 import {interceptModifiers} from './weapon-interception.mjs';
 import {hexDistance} from './phases.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
+import {applyRegenerativeFromGeometry} from './regenerative-combat.mjs';
 
 // Pure adapter; caller supplies the authoritative snapshot and defensive modifiers.
 export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defenderDirection=null,blockingHexes=[],sameHexPrevious=flight.sameHexPrevious?.[ship.id]??null,interceptionPenalty=0,targetJammer=false,selectedShieldId=null,ewContext=null}){
@@ -37,7 +40,7 @@ export function fighterShipPreview(flight,ship,{turn,weaponId='primary',defender
  // Fighters have an offensive bonus, not allocated OEW. Partial burnout does
  // not grant the ship-OEW exception to fighters.
  if(!weapon.snapFire&&jammer==='partial'&&!targetJammer){modifiers.rangePenalty+=modifiers.baseRangePenalty;modifiers.jammerPenalty=modifiers.baseRangePenalty;if(modifiers.chanceToHit!==null)modifiers.chanceToHit+=modifiers.baseRangePenalty;}
- const shield=weapon.snapFire?null:shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId});
+ const shield=weapon.snapFire&&!(range===0&&hasConfederationRules(hull))?null:shieldForAttack({attacker:flight,target:ship,turn,range,selectedId:selectedShieldId,weapon});
  const advanced=defenceState(ship,turn);
  const category=weapon.weaponClass??weapon.class??({'Light Particle Gun':'particle','Ultralight Particle Beam':'particle'})[weapon.name];
  const weaponCategory=category?.toLowerCase(),weaponOrigin=weaponTechnologyOrigin(weapon,fighterFlightData(flight.flightType)),firstOneWeapon=weaponOrigin==='first-one';
@@ -108,12 +111,20 @@ export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[]
 }
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
- const d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
- return applyVorchanStandardVolley({...(preview.hitGeometry??{}),state,turn:choices.diffuserTurn??preview.turn,attackerId:choices.diffuserAttackerId??preview.hitGeometry?.attacker?.id,diffuserJournal:choices.diffuserJournal??[],damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.weaponCategory??preview.advancedDefence?.weaponCategory,weaponOrigin:preview.weaponOrigin??null,attackerProfile:{firstOneTechnology:preview.firstOneWeapon===true},plasma:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='plasma',matter:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='matter',incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,shadowReroll:volley.shadowReroll??null,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
+ const geometry=preview.hitGeometry;
+ const facingChoices=regenerativeGeometryChoices({hull:hullProfile(state.libraryId),attacker:geometry?.attacker,target:geometry?.target,attackerKind:'fighter-flight',weapon:preview.weapon,choice:choices.regenerativeFacing});
+ if(facingChoices)return {requiresChoice:true,choiceType:'regenerative',choices:facingChoices};
+ const g=preview.hitGeometry,regen=applyRegenerativeFromGeometry({state,hull:hullProfile(state.libraryId),damage:{damage:volley.damage},attacker:g?.attacker,target:g?.target,attackerKind:'fighter-flight',weapon:preview.weapon,faceChoice:choices.regenerativeFacing});
+ state=regen.state;
+  const d=preview.advancedDefence?defensiveDamage({...preview.advancedDefence,damage:regen.damage.damage}):regen.damage;
+ return applyVorchanStandardVolley({...(preview.hitGeometry??{}),state,turn:choices.diffuserTurn??preview.turn,attackerId:choices.diffuserAttackerId??preview.hitGeometry?.attacker?.id,diffuserJournal:choices.diffuserJournal??[],damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.weaponCategory??preview.advancedDefence?.weaponCategory,weaponOrigin:preview.weaponOrigin??null,ionicProfile:preview.weapon?.confederationIonicProfile,attackerProfile:{firstOneTechnology:preview.firstOneWeapon===true},plasma:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='plasma',matter:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='matter',incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,shadowReroll:volley.shadowReroll??null,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
 }
 
  // Resolve one successful fighter's linked group. Replay from original state if a choice is pending.
 export function applyFighterShipGroup(state,preview,group,choices={}){
+ const g0=preview.hitGeometry;
+ const facingChoices=regenerativeGeometryChoices({hull:hullProfile(state.libraryId),attacker:g0?.attacker,target:g0?.target,attackerKind:'fighter-flight',weapon:preview.weapon,choice:choices.regenerativeFacing});
+ if(facingChoices)return {requiresChoice:true,choiceType:'regenerative',choices:facingChoices};
  if(!Array.isArray(group?.volleys)||group.volleys.length!==preview.weapon.guns)throw new RangeError('Invalid fighter volley group');
  if(group.volleys.length>1&&!preview.weapon.linked)throw new RangeError('Unlinked weapons require separate groups');
  const first=group.volleys[0];
@@ -122,9 +133,11 @@ export function applyFighterShipGroup(state,preview,group,choices={}){
  const results=[],exposures=[];
  for(const [gun,volley] of group.volleys.entries()){
   if(current.shipDestroyed)break;
-  const d=preview.advancedDefence?defensiveDamage({damage:volley.damage,...preview.advancedDefence}):{damage:volley.damage};
+  const g=preview.hitGeometry,regen=applyRegenerativeFromGeometry({state:current,hull:hullProfile(current.libraryId),damage:{damage:volley.damage},attacker:g?.attacker,target:g?.target,attackerKind:'fighter-flight',weapon:preview.weapon,faceChoice:choices.regenerativeFacing});
+  current=regen.state;
+  const d=preview.advancedDefence?defensiveDamage({...preview.advancedDefence,damage:regen.damage.damage}):regen.damage;
   if(preview.advancedDefence&&d.damage>0)exposures.push({gun,weaponCategory:preview.advancedDefence.weaponCategory,damageBeforeArmour:d.damage});
-  const result=applyVorchanStandardVolley({...(preview.hitGeometry??{}),state:current,turn:choices.diffuserTurn??preview.turn,attackerId:choices.diffuserAttackerId??preview.hitGeometry?.attacker?.id,diffuserJournal:choices.diffuserJournals?.[gun]??[],damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.weaponCategory??preview.advancedDefence?.weaponCategory,weaponOrigin:preview.weaponOrigin??null,attackerProfile:{firstOneTechnology:preview.firstOneWeapon===true},plasma:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='plasma',matter:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='matter',incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,shadowReroll:first.shadowReroll??null,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
+  const result=applyVorchanStandardVolley({...(preview.hitGeometry??{}),state:current,turn:choices.diffuserTurn??preview.turn,attackerId:choices.diffuserAttackerId??preview.hitGeometry?.attacker?.id,diffuserJournal:choices.diffuserJournals?.[gun]??[],damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.weaponCategory??preview.advancedDefence?.weaponCategory,weaponOrigin:preview.weaponOrigin??null,ionicProfile:preview.weapon?.confederationIonicProfile,attackerProfile:{firstOneTechnology:preview.firstOneWeapon===true},plasma:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='plasma',matter:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='matter',incoming:preview.direction,locationRoll:first.locationRoll,primaryRoll:first.primaryRoll,shadowReroll:first.shadowReroll??null,sideChoice:choices.sideChoice??null,systemChoice:linkedLocation?null:choices.systemChoice??null,linkedLocation});
   if(result.requiresChoice)return result.choiceType==='diffuser'?{...result,diffuserGun:gun}:result;
   linkedLocation??=result.hit;
   current=result.state;results.push(result);

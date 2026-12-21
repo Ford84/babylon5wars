@@ -31,7 +31,7 @@ function engine(){
  return {lookup:id=>({id,selectable:true,automaticCombatReady:true,dataRevision:1}),newId:()=>crypto.randomUUID(),die:(sides,s)=>campaignRoll(s,sides),
  makeRow:({unit,position,battleUnitId})=>({id:battleUnitId,owner_id:unit.ownerId,label:unit.catalogId,...position}),
  validateRows(){},create(rows,players,die){return {status:'active',turn:1,phase:'power',journal:[],scenario:{id:'campaign-encounter'},mapEnvironment:'normal-space',ships:rows.map(r=>({...r,public_state:{libraryId:r.label},private_state:{trial:{condition:{marker:die(10)}}}}))};},
- applyReadiness(){}}; 
+ applyReadiness(){}};
 }
 const args={campaignId:'transaction-fixture',encounterId:'encounter-1-0',actorId:'p1',expectedRevision:3};
 test('atomic SQLite launch, replay, failure rollback, membership and result boundary',async()=>{

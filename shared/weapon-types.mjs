@@ -26,11 +26,28 @@ export function weaponTypeBehaviour(value){
  if(t.status==='unsupported')throw new RangeError('Unsupported weapon type: '+t.id);
  return {armourMode:t.armourMode};
 }
+// Explicit combined classes retain every constituent. Unknown names are rejected
+// so an incomplete card cannot silently acquire a default class.
+export function weaponClasses(value){
+ const raw=Array.isArray(value)?value:typeof value==='string'?value.split('/'):[];
+ if(!raw.length)throw new RangeError('Unknown weapon type: '+value);
+ const ids=raw.map(c=>weaponType(c).id);
+ if(new Set(ids).size!==ids.length)throw new RangeError('Duplicate weapon class');
+ return ids;
+}
+export function combinedWeaponType(value){
+ const ids=weaponClasses(value),types=ids.map(weaponType);
+ if(types.length===1)return types[0];
+ return Object.freeze({...types[0],classes:Object.freeze(ids),
+  armourMode:ids.includes('matter')?'ignore':ids.includes('plasma')?'half':'normal',
+  overkill:ids.includes('matter')?'discard':'normal',
+  interceptable:types.every(t=>t.interceptable)});
+}
 // Legacy fighter cards omit class; explicit mapping avoids silently defaulting unknown cards.
 const legacyFighterTypes=Object.freeze({'light-particle-gun':'particle','ultralight-particle-beam':'particle'});
 export function weaponTypeForRecord(record,mode=null){
  record=weaponForMode(record,mode);
  const declared=record.class??record.weaponClass;
- const type=weaponType(declared??(Object.hasOwn(legacyFighterTypes,record.id)?legacyFighterTypes[record.id]:undefined));
+ const type=combinedWeaponType(record.classes??declared??(Object.hasOwn(legacyFighterTypes,record.id)?legacyFighterTypes[record.id]:undefined));
  return isSlicer(record)?{...type,armourMode:'ignore',interceptable:false}:type;
 }

@@ -36,11 +36,11 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
  const byId=new Map(ships.map(s=>[s.id,s]));
  for(const d of defences)for(const a of d.defence?.assignments||[]){
   const key=attackId(a),reserve=reserves.get(key),attack=attacks.get(a.attackId),hull=hullProfile(byId.get(a.shipId)?.public_state?.libraryId),mount=hull?.weaponMounts.find(m=>m.id===a.mountId)||mounts.get(a.mountId);
-  if(used.has(key)||!reserve||reserve.playerId!==d.playerId||!attack||attack.playerId===d.playerId||attack.targetId!==a.shipId&&(!mount||reserve.vorlon||!canProtectFriendly(weaponRecord(mount.weaponId)))||!mount)throw new RangeError('Invalid or duplicated defensive interception');
+  if(used.has(key)||!reserve||reserve.playerId!==d.playerId||!attack||attack.playerId===d.playerId||attack.targetId!==a.shipId&&(!mount||reserve.vorlon||!canProtectFriendly((hull?.weapons.find(w=>w.id===mount.weaponId)??weaponRecord(mount.weaponId))))||!mount)throw new RangeError('Invalid or duplicated defensive interception');
   const sourceHull=hullProfile(byId.get(attack.shipId)?.public_state?.libraryId);
   const attackMount=sourceHull?.weaponMounts.find(m=>m.id===attack.mountId)||mounts.get(attack.mountId);
-  if(!attack.fighter&&attackMount&&!modernInterceptable(attack,attack.vorlon?false:weaponTypeForRecord(weaponRecord(attackMount.weaponId),attack.mode).interceptable))throw new RangeError('This weapon cannot be intercepted');
-  if(!attack.fighter&&(attack.targetIds!==undefined||(!reserve.vorlon&&nonStackingInterceptionGroup(weaponRecord(mount.weaponId))))&&!canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount,directions:d.directions??{}}))throw new RangeError('Invalid stack interception geometry');
+  if(!attack.fighter&&attackMount&&!modernInterceptable(attack,attack.vorlon?false:weaponTypeForRecord(sourceHull?.weapons.find(w=>w.id===attackMount.weaponId)??weaponRecord(attackMount.weaponId),attack.mode).interceptable))throw new RangeError('This weapon cannot be intercepted');
+  if(!attack.fighter&&(attack.targetIds!==undefined||(!reserve.vorlon&&nonStackingInterceptionGroup((hull?.weapons.find(w=>w.id===mount.weaponId)??weaponRecord(mount.weaponId)))))&&!canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount,directions:d.directions??{}}))throw new RangeError('Invalid stack interception geometry');
   if(attack.fighter){
    const defender=byId.get(a.shipId);
    if(!defender||defender.owner_id!==d.playerId||attack.interceptable!==true||!(reserve.vorlon?.mountIds??[mount.id]).every(id=>guardianCanProtect({defender,source:attack.source,target:attack.target,mount:hull?.weaponMounts.find(m=>m.id===id)??mount,direction:attack.direction})))throw new RangeError('Invalid fighter interception geometry or weapon');

@@ -145,7 +145,7 @@ export const PHASE_COMMANDS=Object.freeze({
   if(command.type!=='fighter-ship-damage'||p.actorId!==playerId||!p.choices.includes(command.choice))fail('Choose legal ship damage location');
   if(p.choiceType==='diffuser'){
    const journals={...s.fighterShipChoices?.diffuserJournals};journals[p.diffuserGun]=[...(journals[p.diffuserGun]??[]),command.choice];s.fighterShipChoices={...s.fighterShipChoices,diffuserJournals:journals};
-  }else s.fighterShipChoices={...s.fighterShipChoices,[p.choiceType==='system'?'systemChoice':'sideChoice']:command.choice};
+  }else s.fighterShipChoices={...s.fighterShipChoices,[p.choiceType==='system'?'systemChoice':p.choiceType==='regenerative'?'regenerativeFacing':'sideChoice']:command.choice};
   if(resolveFighterShipDamage(s,s.fighterShipChoices)){s.fighterShipChoices={};endTurn(s,die);}
   settleAutomaticActions(s,die);return s;
 

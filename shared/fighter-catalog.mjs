@@ -81,8 +81,11 @@ export {TARZA_SOURCE as TARZA_FLIGHT_DATA};
 export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,SHADOW_MEDIUM_FIGHTER_SOURCE,...EARTH_FIGHTER_CATALOG,...CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable!==false)]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
+// Server-owned, isolated test profiles. These never enter the purchase catalogue.
+let fighterScope=()=>null;
+export function setFighterScopeResolver(resolve){fighterScope=resolve;}
 export function fighterFlightData(id){
- const data=FIGHTER_CATALOG.find(x=>x.id===id)??historicalCentauriFighter(id)??(id===VORLON_ASSAULT_FIGHTER_STAGED.id?VORLON_ASSAULT_FIGHTER_STAGED:null);
+ const data=(typeof id==='string'&&id.startsWith('custom-test:')?fighterScope()?.get(id):null)??FIGHTER_CATALOG.find(x=>x.id===id)??historicalCentauriFighter(id)??(id===VORLON_ASSAULT_FIGHTER_STAGED.id?VORLON_ASSAULT_FIGHTER_STAGED:null);
  if(!data)throw new RangeError('unknown fighter type');
  return data;
 }

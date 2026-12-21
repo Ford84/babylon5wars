@@ -96,6 +96,9 @@ export function applySelfRepair(hull,condition,turn,allocations){
   const s=systems.get(id),track=n.damage.tracks[id];
   if(track.marked===systemDamageCapacity(hull,s)&&s.kind!=='structure')restoring.add(id);
   track.marked-=count;ledger.eligible[id]-=count;
+  // Restore an ionic shutdown after its physical damage is fully repaired.
+  // A warp nacelle's separate battle-long disable checkpoint is retained.
+  if(track.marked===0&&n.damage.ionicShutdown)delete n.damage.ionicShutdown[id];
   if(track.marked===0)restoring.delete(id);
  }
  for(const [id,count] of Object.entries(criticalUsage)){const hit=hits.get(id);hit.paid+=count;if(hit.paid===hit.cost)hit.completedTurn=turn;}

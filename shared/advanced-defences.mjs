@@ -1,3 +1,4 @@
+import {hasConfederationRules} from './confederation-rules.mjs';
 import {isRepairLocked} from './repair-restoration.mjs';
 import {eligiblePhasingShields,phasingBypassesField} from './shadow-phased-weapons.mjs';
 import {fighterShieldSelection} from './fighter-advanced-defences.mjs';
@@ -20,7 +21,16 @@ import {hasFirstOneCapability,isFirstOneTechnology} from './first-one-technology
 import {armedShuttleProfile,COMBAT_FLYER,LARISI,ASSAULT_FLYER,TKHAR,HADES} from './combat-flyers.mjs';
 const trial=u=>u?.private_state?.trial;
 export const unitHull=u=>hullProfile(trial(u)?.libraryId??u?.libraryId??u?.public_state?.libraryId);
-export const sensorProfile=u=>u?.kind==='fighter-flight'?fighterFlightData(u.flightType):unitHull(u)??hullProfile(u?.libraryId);
+export function sensorProfile(u){
+ if(u?.kind==='fighter-flight')return fighterFlightData(u.flightType);
+ const h=unitHull(u)??hullProfile(u?.libraryId),cfg=h?.confederationSensors,t=trial(u);
+ if(!cfg?.verified||!cfg.advancedSensors||!t)return h;
+ const active=(cfg.sensorIds??[]).some(id=>{
+  const system=h.scs?.systems.find(s=>s.id===id&&s.kind==='sensor'),track=t.condition?.damage?.tracks?.[id];
+  return system&&track&&track.marked<system.boxes&&!(t.powerAllocation?.deactivated??[]).includes(id)&&!t.condition?.damage?.ionicShutdown?.[id]&&!t.condition?.damage?.emMissileShutdown?.[id];
+ });
+ return active?h:{...h,confederationSensors:{...cfg,advancedSensors:false}};
+}
 export const sensorBypasses=(attacker,defender)=>sensorBypassesTechnology(sensorProfile(attacker),sensorProfile(defender));
 const faction=u=>breachingPodProfileById(u?.craftType)?.factions[0]??([COMBAT_FLYER,ASSAULT_FLYER].includes(armedShuttleProfile(u))?'Minbari':armedShuttleProfile(u)===LARISI?'Centauri':armedShuttleProfile(u)===TKHAR?'Narn Regime':armedShuttleProfile(u)===HADES?'Earth Alliance':u?.kind==='fighter-flight'?fighterFlightData(u.flightType).faction:unitHull(u)?.faction);
 export function defenceState(unit,turn,hull=unitHull(unit)){
@@ -41,12 +51,12 @@ function webOfflineMounts(ship,turn,condition){
 }
 // Web coverage is public; private offensive/defensive choices are not.
 export function publicInactiveInterceptorWeb(ship,turn,hull=unitHull(ship),condition=null){
- if(hull?.faction!=='Earth Alliance')return [];
+ if(hull?.faction!=='Earth Alliance'&&!hasConfederationRules(hull))return [];
  const t=trial(ship),offline=webOfflineMounts(ship,turn,condition??(t?.libraryId?effectiveCondition(t,turn):ship.public_state?.condition));
- return (hull.weaponMounts??[]).filter(m=>isInterceptor(hull.weapons.find(w=>w.id===m.weaponId))&&(offline.has(m.id)||t?.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn>turn)).map(m=>m.id);
+ return (hull.weaponMounts??[]).filter(m=>isInterceptor(hull.weapons.find(w=>w.id===m.weaponId))&&(offline.has(m.id)||!hasConfederationRules(hull)&&t?.guardianModes?.[m.id]?.mode==='switching'&&t.guardianModes[m.id].readyTurn>turn)).map(m=>m.id);
 }
 export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(target),sameHexPrevious=attacker?.sameHexPrevious?.[target?.id]??null,weapon=null}){
- if(hull?.faction!=='Earth Alliance'||!attacker||!target||sensorBypassesTechnology(sensorProfile(attacker),hull)||phasingBypassesField(weapon,'energy-web',isFirstOneTechnology(hull)))return 0;
+ if(hull?.faction!=='Earth Alliance'&&!hasConfederationRules(hull)||!attacker||!target||sensorBypassesTechnology(sensorProfile(attacker),hull)||phasingBypassesField(weapon,'energy-web',isFirstOneTechnology(hull)))return 0;
  const mounts=(hull.weaponMounts??[]).flatMap(m=>{
   const weapon=hull.weapons.find(w=>w.id===m.weaponId);
   return isInterceptor(weapon)?[{m,weapon}]:[];
@@ -56,6 +66,11 @@ export function interceptorWebForAttack({attacker,target,turn,hull=unitHull(targ
  const condition=t?effectiveCondition(t,turn):target.public_state?.condition;
  if(!condition)return 0;
  const offline=new Set(publicInactiveInterceptorWeb(target,turn,hull,condition));
+ if(hasConfederationRules(hull)){
+  const rating=hull.confederationRules.interceptorWebRating;
+  if(!Number.isSafeInteger(rating)||rating<0)throw new RangeError('Verified Confederation interceptor web rating required');
+  return !condition.powerOff&&!condition.shipDestroyed&&mounts.some(({m})=>!offline.has(m.id)&&!condition.destroyedSystems?.includes(m.id))?-rating:0;
+ }
  const approach=sameHexPrevious??attacker.sameHexPrevious?.[target.id];
  const previous=approach?{shooter:approach.target,target:approach.shooter}:null;
  return interceptorWebModifier({faction:hull.faction,reactorShutdown:!!condition.powerOff||!!condition.shipDestroyed,mounts:mounts.map(({m,weapon})=>({
@@ -83,13 +98,17 @@ export function defenceRange({attacker,target,turn,baseRangePenalty,offensiveEW,
 // Shield coverage is authoritative. Preview-only callers may use the strongest
 // shield; committed defence orders require a defender choice at overlaps.
 export function shieldSelectionForAttack({attacker,target,turn,hull=unitHull(target),range=hexDistance(attacker,target),selectedId,weapon=null}){
+ if(weapon?.shieldBypass==='tri-phasic'){
+  if(selectedId!=null)throw new RangeError('Tri-phasic fire bypasses shielding');
+  return {shield:null,choices:[],requiresChoice:false,bypassed:true};
+ }
  if(target.kind==='fighter-flight')return fighterShieldSelection(target,{range,attackerKind:attacker.kind??'ship',selectedId});
  const d=defenceState(target,turn,hull);
  if(!d?.shields?.length||!hull){if(selectedId!=null)throw new RangeError('Shield selection unavailable');return {shield:null,choices:[],requiresChoice:false};}
  const previous=attacker.sameHexPrevious?.[target.id];
  const coveringIds=hull.scs.systems.filter(s=>['shield','shield-projector'].includes(s.kind)&&checkMountArc({shooter:target,target:attacker,arc:s.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed).map(s=>s.id);
  const eligible=eligiblePhasingShields(weapon,hull,d.shields,isFirstOneTechnology(sensorProfile(target)));
- return selectShield(eligible,{range,attackerKind:attacker.kind??'ship',coveringIds:coveringIds.filter(id=>eligible.some(s=>s.id===id)),selectedId});
+ return selectShield(eligible,{range,attackerKind:attacker.kind??'ship',coveringIds:coveringIds.filter(id=>eligible.some(s=>s.id===id)),selectedId,sameHexFighterProtection:hasConfederationRules(hull)});
 }
 export function shieldForAttack(args){
  let selection=shieldSelectionForAttack(args);
@@ -99,9 +118,9 @@ export function shieldForAttack(args){
  }
  return selection.shield;
 }
-export function defensiveDamage({damage,shield,adaptiveArmour,weaponCategory}){
+export function defensiveDamage({damage,shield,adaptiveArmour,weaponCategory,triPhasic=false}){
  const r=shield?absorbShieldVolleys({shield},[damage]):{damage:[damage],absorbed:[0]};
- const adaptive=adaptiveArmour?adaptiveProtection(adaptiveArmour,weaponCategory):0;
+ const adaptive=adaptiveArmour?adaptiveProtection(adaptiveArmour,weaponCategory,{triPhasic}):0;
  return {damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptive};
 }
 export function adaptiveDecisionRequired(t,turn){

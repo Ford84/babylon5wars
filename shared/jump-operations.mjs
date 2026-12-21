@@ -29,13 +29,16 @@ export const jumpDestination=oppositeJumpEnvironment;
 export function jumpAvailability(s,ship){
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn),j=t.jump||{readyTurn:1};
  if(hasPhasing(hullProfile(t.libraryId)))return shadowPhaseAvailability(s,ship);
- if(!hullProfile(t.libraryId)?.jumpDelay)return {ready:false,reasons:['No Jump Engine'],risk:0};
+ if(!hullProfile(t.libraryId)?.jumpDelay){
+  const installed=hullProfile(t.libraryId)?.scs?.systems?.some(system=>system.kind==='jump-engine');
+  return {ready:false,reasons:[installed?'Jump Engine Delay Unspecified':'No Jump Engine'],risk:0};
+ }
  const reasons=[];
  const hull=hullProfile(t.libraryId),engine=hullSystems(t.libraryId).find(x=>x.kind==='jump-engine');
  if(!engine)return {ready:false,reasons:['No Jump Engine'],risk:0};
  if(isCapacitorHull(hull)){try{const cost=vorlonJumpCost(hull,t,s.turn);if(capacitorCharge(t.vorlonPower)<cost||t.powerAllocation?.unusedPower<cost)reasons.push('Insufficient stored capacitor power');}catch(err){reasons.push(err.message);}}
  if(e.shipDestroyed||ship.withdrawn)reasons.push('Ship Unavailable');
- if(e.powerOff||t.powerAllocation?.deactivated?.includes(engine.id))reasons.push('Jump Engine Unpowered');
+ if(e.powerOff||t.powerAllocation?.deactivated?.includes(engine.id)||e.burstPower?.forced?.includes(engine.id))reasons.push('Jump Engine Unpowered');
  if(e.destroyedSystems.includes(engine.id))reasons.push('Jump Engine Destroyed');
  if(e.shadowCloud?.drainJumpDrive)reasons.push('Energy Damping Field drains the jump engine');
  if(j.readyTurn>s.turn)reasons.push('Recharging Until Turn '+j.readyTurn);

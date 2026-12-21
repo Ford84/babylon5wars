@@ -96,7 +96,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    const shotBlockingHexes=card.id==='mass-driver'?[...blockingHexes,...massDriverDarkMatterHexes(terrainHazards)]:blockingHexes;
    if(!lineOfSight({shooter:ship,target:aimTarget,units:aimUnits,blockingHexes:shotBlockingHexes}).clear)throw new RangeError(shotBlockingHexes.length?'Line of sight blocked by terrain or enormous unit':'Line of sight blocked by enormous unit');
    if(shot.mode!==undefined&&!weapon.modes.includes(shot.mode))throw new RangeError('Unsupported firing mode');
-   if(shot.mode==='Piercing'){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||(!isHeavyStandardPiercing(card,shot.mode,shot.rateOfFireTurns)&&ew.ownOffensive+ew.offensive<4))throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
+   if(shot.mode==='Piercing'||shot.mode==='Sustained'&&card.sustainedPiercing===true){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||(!isHeavyStandardPiercing(card,shot.mode,shot.rateOfFireTurns)&&ew.ownOffensive+ew.offensive<4))throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
    // Advanced weapons remain gated until their remaining movement and
    // small-craft paths have been verified. Never accept client geometry.
    if(shot.calledShot!=null&&shot.targetIds!==undefined)throw new RangeError('Called shots cannot select a target stack');

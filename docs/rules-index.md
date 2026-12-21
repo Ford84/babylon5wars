@@ -583,6 +583,123 @@ Source review: Agents of Gaming Kitchen Sink §§12.5.9–11, Tables 14–15, pr
 - Phase 9H.3 terrain extension: Compendium Hyperspace Travel/Movement within Hyperspace; Kitchen Sink §§12.5.13 and 12.6. Research Mass Driver can fire on the same single hyperspace map and between visible endpoints outside remote dark-matter zones. Intervening cloud exclusion is a conservative explicit privacy convention; hidden endpoints and cross-dimensional fire remain gated. See `docs/centauri-phase9h3.md` and `tests/mass-driver-integration.test.mjs`.
 - Phase 9H.3 user adjudication 2026-12-15: approved 120° Tavor arcs and matching retrofit arcs, armour 2, 18 boxes, Primus 6/8 underside pair, explicit retrofit d20 chart adaptation. Preserve printed Tavor 399-cell source data and all original parent charts. See `shared/mass-driver-conventions.mjs`, `shared/mass-driver-tavor-source.mjs`, `shared/mass-driver-conversions.mjs` and dedicated tests. Derived plans/records remain unregistered until artwork and import acceptance; not official source errata.
 
+## Confederation Phase 11
+
+- See [Phase 11 integration status](confederation-phase11.md) for source review, implemented coverage and outstanding work.
+
+## Confederation shared propulsion and shields
+
+Reopened the supplied Second Edition Rules Compendium and Kitchen Sink and the STW Conversion Rules Guide v2.5.2 §§2.1–2.3 (pp. 2–6), alongside the Phase 9 compendium §§3, 5–7 and Phase 10 reconciled data. The STW guide is the inherited propulsion and regenerative-shield reference. The Confederation decisions take precedence for absorption, hyperspace departure and independent timers.
+
+- Impulse drives distribute thrust across operational impulse thrusters. The loss of all thrusters doubles manoeuvre cost and imposes a scenario-long initiative penalty. Impulse thrusters are excluded from ordinary called shots. Tests exercise movement allocation and the persistent penalty.
+- Warp departure is declared in Ship Power, blocks offensive and defensive fire while permitting arming, and resolves after criticals. Damage is measured in destroyed boxes for percentile checks. Destruction on the departure turn can cause a breach. Tests exercise power, firing, failure and a complete automatic battle turn.
+- Regenerative projections use four independent facings and a separate absorption rating. The shared damage paths apply protection before location splitting and track each linked volley independently. Projector criticals and coverage collapse use the shared critical and upkeep paths. Tests exercise power, fire replay, criticals and upkeep.
+- Special First One, energy drain and ramming interactions remain unverified. No Confederation hull is enabled. See `docs/confederation-phase11.md` for remaining work and tests.
+
+- Phase 9 §4, Second Edition Rules Compendium reactor and power rules, and STW v2.5.2 §2.1: printed Extra Power is the tactical surplus. Permanent loss reduces the shared pool cumulatively to zero. The opt-in checkpoint in `shared/permanent-power-loss.mjs` feeds the common power projection; `tests/confederation-power-loss.test.mjs` checks persistence and exhaustion. Source-specific damage event routing remains pending.
+
+### Confederation ionic power and nacelle events
+
+The supplied `Confed Weapon Table.docx`, Ionic Lascannon notes and tables 11
+and 14, and Phase 9 Confederation Rules Compendium §13 specify permanent
+structure power loss. The fighter Lascannon and Ionic Interceptor use actual
+structure damage divided by five, and the capital-ship Lascannon by three,
+rounding down with a minimum of one for positive damage. User clarification
+makes disabled nacelles offline for the battle. The standard-volley integration
+is explicitly selected by a reviewed weapon profile and uses post-protection
+marked boxes. `tests/confederation-power-loss.test.mjs` checks physical hit
+routing, profiles, persistence and ship-fire replay. Rocket and EM missile
+routing and the remaining ionic effects are not completed by this change.
+
+The ionic system shutdown follow-up uses Confederation Rules Compendium §13
+and the supplied weapon table. It records a power-icon system as offline,
+keeps its printed power unavailable, resets weapon charge, and applies +5 or
++6 to same-turn non-powered-system criticals. Self-repair restoring all boxes
+is treated as completing repair of the ionic shutdown. The permanent nacelle
+disable follows the designer's separate clarification. A physically damaging
+Lascannon or interceptor hit on a jump engine resets its normal, crew-adjusted
+recharge from the hit turn; it cannot shorten a longer existing delay. This
+interprets the weapon table's jump-timer reset as applying when the jump drive
+itself is hit. Projection consumes the checkpoint once; an unknown jump delay
+remains unknown. A forced ionic shutdown also blocks jump availability.
+`tests/confederation-power-loss.test.mjs` covers the damage, projection and
+availability paths. General damage control and source-specific rocket and EM
+missile routes remain open.
+
+For a tagged Ionic Rocket Pod volley, a positive non-primary structure hit
+loses two power, while a primary structure hit loses three. If one volley
+reaches both, this implementation applies the primary value once. Immediate
+rocket criticals remain outstanding. A staged ballistic profile uses the
+supplied Confederation weapon table's four-round stock, rate of fire, range,
+fire control and damage. Its ship-impact route supplies the explicit ionic
+profile to the shared damage resolver; this does not make the pod combat-ready.
+Projection clears ionic shutdown once a track has no marked boxes, regardless
+of which authoritative repair path restored it. This does not introduce a
+general damage-control action. `tests/confederation-power-loss.test.mjs`
+covers the staged ammunition, ship impact and repaired-track projection.
+The Confederation Rules Compendium p. 15 specifies the separate rocket critical
+as 2D10+2 without ordinary damage modifiers. The shared critical resolver
+accepts the two-die sum for this check and applies the +2 without accumulated
+damage modifiers. The live ballistic route still needs the immediate
+dice, choice and effect integration.
+
+The supplied Confederation weapon table, EM Missile entry (table 19 column 4),
+specifies non-physical shutdown and D10 structure power loss. The designer
+confirmed shutdown lasts the battle and any operating shield, including the
+hybrid, prevents hull contact. The staged ship ballistic replay checks
+protection first and records unshielded effects without physical damage. A
+damaged shield's disabled absorption is treated as not providing protection.
+`tests/confederation-power-loss.test.mjs` and
+`tests/confederation-constellation-battle.test.mjs` cover state persistence,
+shield protection, recorded structure dice and nacelle disable. Fighter and
+specialist impacts and launcher acceptance remain open.
+
+Confederation Rules Compendium p. 15 specifies the EM missile's fighter D10
+dropout check with +5, including super-heavy fighters. Staged ballistic
+fighter replay records the check without physical damage, and end-turn
+resolution combines it with existing repair and fighter dropout modifiers.
+Working shields and ordinary First One EM immunity prevent the effect.
+Rocket Pod ship replay journals its separate 2D10+2 critical and preserves
+secondary dice and diffuser choices across ballistic replay. A reviewed EM
+launcher mount must provide its own verified capacity and rate; neither is
+inferred from the projectile card. See
+`tests/confederation-power-loss.test.mjs`; complete battle and launcher
+acceptance remain open.
+
+### Confederation Constellation source and candidates
+
+The source SCS is Federation Constellation Patrol Cruiser v4 2E/ST,
+`https://ships.firenebula.com/startrek/federation/constellation.pdf`, SHA-256
+`b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be`.
+The Confederation document's Constellation table and inventory override it.
+Per designer direction, SCS values fill gaps, Phaser Bank means Phaser, and
+both warp and jump engines are installed. Original warp delay is five turns;
+jump delay is 24 turns per CONFEDERATION B5 wars.docx, Constellation Class
+Patrol Cruiser, SPECS / MANEUVERING / COMBAT STATS table (unpaginated).
+Use the printed base defences 12/19 before shield and web modifiers.
+See tests/confederation-constellation-source.test.mjs for the table checks. The original SCS reactor has 15 boxes and
+armour 4, and its photon tubes have eight boxes and FC +4/+2/−3. Original
+charts require adaptation for newly installed Confederation equipment.
+The candidate and its limits are in `research/confederation/constellation-test-profile.json`.
+Generated-torpedo lifecycle uses Confederation Rules Compendium §14. Tests
+`confederation-constellation-source`, `confederation-runtime` and
+`confederation-torpedoes` cover source values, candidate profiles and lifecycle.
+Integrated sustained piercing, ballistics and full hull acceptance remain open.
+
+The test fixture now tags its hybrid emitters explicitly. Under Phase 9 §5
+and the Burst Beam EM/gravitic distinction in the Rules Compendium PDF
+pp. 87–88, a Burst Beam resolves a physical location instead of automatically
+selecting a hybrid shield. As a working interpretation of the beneficial
+combined properties, an eligible hybrid can absorb an electromagnetic storm
+strike using the ordinary EM shield option. The test-only hull exercises
+both interactions; shield power, arcs, and EM missile effects remain open.
+
+Stage 5 replaces the provisional groupings with section-specific charts. The test-only hull is
+`shared/confederation-constellation-test.mjs` and is excluded from fleet
+selection. `tests/confederation-constellation-battle.test.mjs` checks all
+installed tracks are reachable and runs a photon/Phaser battle turn. The
+Constellation photon Flash bridge is unavailable against Chameleon CSS pending
+separate private replay coverage.
 ## Human movement — speed selection and compact Bio-Drive allocation
 Second Edition Rules Compendium printed pp. 20–24 (PDF pp. 21–25), and Bio-Drives p. 236 (PDF p. 237): acceleration/deceleration precede travel and other manoeuvres; ordinary travel costs no thrust; physical allocation is selected by the player; each Bio-Drive direction is fixed on first actual use. Stage 1 separates a speed-only commit from travel. Maintain speed is a local UI choice until the first actual manoeuvre/travel, so existing extended-turn and saved-state semantics are not changed. Compact human Bio-Drive proposals use bounded directional dynamic programming with explicit custom direction/amount entry; authoritative reducer still validates all commitments. AI tactical enumeration is unchanged; availability-only callers can use compact Bio-Drive feasibility. No changes to ship data or rules. Tests: movement-legal-options-audit and shadow-destroyer-movement; CI/browser verification pending.
 
@@ -654,6 +771,90 @@ Destroyed-target conventional attacks are rolled and acknowledged automatically
 by the server. The battle log records the result without further damage rolls.
 See `tests/fire-player-order.test.mjs` and
 `tests/fire-player-integration.test.mjs`.
+
+### Constellation propulsion and normal power
+
+CONFEDERATION B5 wars.docx, Constellation Class Patrol Cruiser table and
+equipment list (unpaginated). Use 14 thrust at 56 normal power, 4 per extra
+thrust, 2 per speed change, two rating-12 aft thrusters and ¼ / ½ speed
+turn cost / delay even beyond speed 12. Warp has four 45-box tracks and
+a five-turn delay independent of the 24-turn jump recharge.
+
+Designer ruling: reactor capacity follows normal installed demand plus signed
+surplus. The Constellation has zero surplus. The inventory note of 98 is
+not a cap. Destroyed systems release no power.
+Tests in tests/confederation-constellation-{source,propulsion}.test.mjs.
+
+### Constellation shield acceptance
+
+Confederation Rules Compendium §§5–6 and CONFEDERATION B5 wars.docx,
+Constellation equipment list. Designer directions supersede the old
+same-hex fighter exception. Resolve damage against the regenerative
+projection first. Apply one strength-4 hybrid shield from the four confirmed
+180° arcs only to the remainder of each volley or pulse. The web
+affects accuracy only. Defence progresses 12/8/4 forward and aft and
+19/15/11 abeam. Hybrid power recovery is unspecified, so no power credit
+is assigned. Retain the test fixture's single-facing projector assignments.
+Designer clarification (21 December 2026) — each volley costs the facing
+one strength per damage point stopped, up to the lower of its remaining
+strength and its absorption rating. Apply the limit independently to each
+pulse. Pass any excess through other shields before hull damage. For example, two 12-point pulses
+reaching a fresh Constellation projection spend 20 of 36 and pass 4 through.
+The existing per-turn capacity plan now caps stored strength when a boost
+expires. Regeneration can restore empty projections. Determine final
+coverage after criticals, including forced shutdowns and reactor failure.
+See tests/confederation-constellation-shields.test.mjs and
+tests/confederation-constellation-battle.test.mjs.
+
+### Constellation weapon integration
+
+Confed Weapon Table.docx (unpaginated), Mk XVIII Phaser, Mk VIII/IX and
+Mk XII Heavy Pulse Interceptor, Photon Torpedo Launcher. Use the installed
+arcs and counts from CONFEDERATION B5 wars.docx, Constellation Class Patrol
+Cruiser. Retain the source SCS fire control for W-048. The Mk XVIII uses
+piercing throughout sustained fire. Power and resolution read the same
+three-turn card. Each pulse has its own damage dice. Ship launch options
+mark generated photons as independent, including a full spread at one ship.
+Flash results use the saved post-interception margin, 2X+10 with X capped
+at 10. No additional damage roll is made. Chameleon replay remains excluded.
+Tests: confederation-constellation-weapons, confederation-constellation-battle
+and confederation-torpedoes. The multi-turn test supplies qualifying movement
+and exercises power and damage resolution without driving the browser.
+
+### Stage 5 — Constellation control sheet
+
+Source: Constellation_Reviewed_Editable_Source.zip, reviewed vector layout
+and Federation Constellation 2E/ST v4 p.1 (original SHA-256
+b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be).
+CONFEDERATION B5 wars.docx, Constellation inventory and table override
+the older specifications. The three-pronged tractor symbol on the left
+of primary, just above the aft boundary, has four cells and armour 3.
+Use that track and primary 9. The forward hangar moves to forward 3,
+freeing primary 14–15 for the jump engine. Keep primary 1–8 for structure,
+forward 10–18 and aft 13–18 for structure, and both outer 19–20 transfers.
+The new hybrid, projector, phaser and interceptor ranges are design choices
+for the changed loadout. F/P emitters belong to forward and S/A to aft.
+Group choices stay in their own section. These are revised charts,
+not a transcription of the Federation equipment probabilities.
+
+Both SVGs use the 612 × 792 viewBox. The viewer binds 725 physical
+cells to 49 tracks and renders four separate 36-cell projection reserves.
+Shield depletion uses the regenerative checkpoint. Capacity above 36
+is shown numerically. See tests/confederation-constellation-scs.test.mjs
+and tests/confederation-constellation-battle.test.mjs. Stage 6 registers the reviewed hull separately from the test fixture.
+
+## Constellation fleet acceptance (Stage 6)
+
+Only confederation-constellation-v1-2e-st enters the Confederation fleet.
+The 1,175-point patrol cruiser uses the reviewed SCS, four shield reserves,
+four warp engines and 24 mounts. The six-box hangar retains its printed
+launch rate of six. Shuttle deployment awaits craft ratings. Use the
+generic tactical counter pending a reviewed model. Battles combining
+Chameleon systems and photon Flash are rejected at setup pending replay support.
+
+Run `node --test tests/confederation-constellation-*.test.mjs` for
+import, registration and battle coverage. Require the PR checks to pass
+before merging. Other Confederation hulls remain outside this acceptance.
 
 ## Light combat vessels in hyperspace terrain
 Agents of Gaming, *Kitchen Sink*, §9.1.4 printed p.156 treats LCVs as medium ships except where specified. §§12.5.9–10, Tables 14–15, printed pp.261–263 list no LCV exception. Waveform and whirlpool damage therefore use the medium multiplier of 2. First One resistance applies the existing medium-to-shuttle reduction where applicable. The ship remains an LCV for its other rules. Focused coverage is in tests/first-one-hyperspace-hazards.test.mjs and tests/hyperspace-waveform-battle.test.mjs.

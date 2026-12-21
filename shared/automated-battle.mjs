@@ -41,6 +41,7 @@ import {phaseRule} from './battle-phase-registry.mjs';
 import {failBattle as fail,trialOf as trial,liveShip as live,livingShipOwners as members,recordBattleEvent as record} from './battle-state-access.mjs';
 import {loseRecoveredObjects} from './recovery-objects.mjs';
 import {dropoutExplanation} from './roll-presentation.mjs';
+import {resolveEmMissileFighterDropouts} from './confederation-em-fighter.mjs';
 import {processFighterRepairs} from './fighter-repair.mjs';
 import {repairActors,snapshotRepairTurn} from './battle-self-repair.mjs';
 import {finishFighterCriticals} from './fighter-support.mjs';
@@ -248,7 +249,10 @@ function endTurn(s,die){
   }
   if(!resolveFighterShipDamage(s,{},die))return;
  }
- if(s.operations){resolveCapturedPilotFire(s,die);applyBattleElectroPulseDropouts(s,record);}
+ if(s.operations){
+  resolveCapturedPilotFire(s,die);applyBattleElectroPulseDropouts(s,record);
+  if(s.emMissileDropoutsResolvedTurn!==s.turn){const r=resolveEmMissileFighterDropouts(s.fighterFlights??[],s.turn,die);s.fighterFlights=r.flights;for(const event of r.events)record(s,'em_missile_fighter_dropout',event);s.emMissileDropoutsResolvedTurn=s.turn;}
+ }
  if(s.operations&&marineActors(s).length){next(s,'marine_attack');return;}
  if(s.operations){resolveMarineCaptures(s,die);finishFighterCriticals(s,die,record);}
  if((s.combatFlow!=='automatic'||s.ships.some(ship=>hasShadowDiffusers(hullProfile(trial(ship).libraryId))))&&beginCriticals(s))return;
@@ -302,7 +306,7 @@ function completeTurn(s,die=rollDie){
  s.shadowFighterDischargePreparedTurn=s.turn;
  }
  if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
- finishShadowFighterTurn(s);finishShadowPhases(s);if(s.scenario?.npcScenario){s.npcCompletedTurn=s.turn;updateNpcProgress(s,s.turn);}if(checkVictory(s,die))return;
+ finishShadowFighterTurn(s);finishShadowPhases(s);for(const ship of s.ships.filter(x=>live(x,s.turn)))finishBattleWarp(ship,s.turn,die,(type,details)=>record(s,type,details));if(s.scenario?.npcScenario){s.npcCompletedTurn=s.turn;updateNpcProgress(s,s.turn);}if(checkVictory(s,die))return;
  if(s.shadowTelepaths)for(const ship of s.ships)delete trial(ship).shadowTelepathControl;
  closeDewActivationResearchTurn(s);s.turn++;deployArrivedReinforcements(s);resetMineDetectionSpend(s);delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
@@ -386,3 +390,4 @@ export function executeResearchStep(state,actorId,policy,die){
  const nextState=runPassiveActions({...state,passivePlayerId:actorId},die,{requiredActors,ccewEligible,attackShips,executeCommand,policy,stepOnly:true});
  return {...nextState,passivePlayerId:null};
 }
+import {finishBattleWarp} from './battle-warp.mjs';

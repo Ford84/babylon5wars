@@ -169,6 +169,14 @@ export function applyVorchanStage({ship,privateState,action,turn,otherShips=[],m
  const manoeuvreCost=next.thrustSpent-old.thrustSpent;
  if(manoeuvreCost<0)throw new RangeError('Movement thrust cannot decrease');
  const allocation=action.thrusters??{};
+ if(impulseEmergency(hull,trial)){
+  if(Object.values(allocation).some(n=>n!==0))throw new RangeError('Destroyed impulse thrusters cannot be allocated');
+  const charged=manoeuvreCost*2,previousSpent=trial.movement?.turn===turn?trial.movement.engineThrustSpent??old.thrustSpent:0;
+  if(previousSpent+charged>limits.availableThrust)throw new RangeError('Insufficient emergency impulse thrust');
+  next={...next,thrustSpent:old.thrustSpent+charged,history:next.history.map((entry,i)=>i===next.history.length-1&&manoeuvreCost?{...entry,impulseEmergency:true,...(entry.spent!==undefined?{spent:charged}:{}),...(entry.cost!==undefined?{cost:charged}:{})}:entry)};
+  const movement={turn,purchasedThrust:nextPurchase,powerSpent:committed?.thrustPower??0,state:next,engineThrustSpent:previousSpent+charged,thrusterLedger:trial.movement?.turn===turn?trial.movement.thrusterLedger??{}:{},pendingOverthrustChecks:[]};
+  return {nextShip:{q:next.q,r:next.r,facing:next.facing,speed:next.speed},nextPrivateState:{...privateState,trial:{...trial,movement}},movement:next,spent:next.thrustSpent,engineThrustSpent:movement.engineThrustSpent,powerSpent:movement.powerSpent};
+ }
  if(Object.values(allocation).some(v=>!Number.isInteger(v)||v<0)||Object.values(allocation).reduce((a,b)=>a+b,0)!==manoeuvreCost)throw new RangeError('Thruster allocation must exactly equal manoeuvre cost');
  const bioDirections=bio?assignBioDirections({ratings:effectiveCondition(trial,turn).thrusterRatings,prior:trial.movement?.turn===turn?trial.movement.bioDirections??{}:{},requested:requestedDirections,allocation}):null;
  validateManoeuvreThrusters({action,oldState:old,cost:manoeuvreCost,allocation,libraryId:trial.libraryId,graviticDrive:hull.graviticDrive,bioGroups:bio?bioDirectionGroups(bioDirections):null});
@@ -214,3 +222,4 @@ function applyOutpostStage({ship,privateState,trial,action,turn}){
  const movement={turn,purchasedThrust:0,powerSpent:0,state:next,engineThrustSpent:spent+cost,thrusterLedger:accounted.ledger,pendingOverthrustChecks:[]};
  return {nextShip:{q:ship.q,r:ship.r,facing:next.facing,speed:0},nextPrivateState:{...privateState,trial:{...trial,movement}},movement:next,spent:next.thrustSpent,engineThrustSpent:movement.engineThrustSpent,powerSpent:0};
 }
+import {impulseEmergency} from './impulse-drive.mjs';
