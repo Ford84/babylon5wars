@@ -1,0 +1,16 @@
+{
+  "source_sha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+  "svg_sha256": "1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739",
+  "pymupdf": "1.26.7",
+  "viewBox": "0 0 612 792",
+  "editable_text_elements": 152,
+  "font_mapping": {
+    "City": "City",
+    "BadlocICG": "Badloc ICG",
+    "EngraversGothicBT": "Engravers Gothic BT",
+    "OmniBlack": "Omni Black"
+  },
+  "reviewed_overrides": {},
+  "geometry_elements": 1476,
+  "visual_acceptance": "pending"
+}
