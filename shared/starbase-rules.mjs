@@ -29,9 +29,8 @@ const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
 const megas=(h,s)=>isShadowOutpost(h)?outpostStructureCells(h,s):isStarbase(h)?data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[]:planetKillerMegaboxIds(h,s);
 export function damageCellCapacity(h,s,box){
  const legacy=megas(h,s).includes(box.id);
- const value=box.value??(legacy?10:1);
+ const value=legacy?10:(box.value??1);
  if(!integer(value,1))fail('Invalid damage cell capacity');
- if(legacy&&value===1)return 10;
  return value;
 }
 export function systemDamageCapacity(h,s){
