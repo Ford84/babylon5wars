@@ -24,4 +24,5 @@ jobs:
           assert.equal(report.registered,false);
           assert.equal(report.selectable,false);
           JS
-      - run: node --test tests/ship-import-schema.test.mjs tests/megabox-markers.test.mjs
+      - if: always()
+        run: node --test tests/ship-import-schema.test.mjs tests/megabox-markers.test.mjs tests/freedom-station-mechanics.test.mjs tests/starbase-rules.test.mjs tests/planet-killer-source-evidence.test.mjs
