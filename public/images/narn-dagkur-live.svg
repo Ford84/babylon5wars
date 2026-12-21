@@ -58,10 +58,10 @@
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M321.75 284.75H315V278H321.75V284.75Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M339.75 266.75C343.4775 266.75 346.5 263.7275 346.5 260 346.5 256.2725 343.4775 253.25 339.75 253.25 336.0225 253.25 333 256.2725 333 260 333 263.7275 336.0225 266.75 339.75 266.75Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M339.75 266.75C343.4775 266.75 346.5 263.7275 346.5 260 346.5 256.2725 343.4775 253.25 339.75 253.25 336.0225 253.25 333 256.2725 333 260 333 263.7275 336.0225 266.75 339.75 266.75Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-257.6689" x="335.998">U</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-257.6689" x="335.998">5</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M230 219.75C233.728 219.75 236.75 216.7275 236.75 213 236.75 209.2725 233.728 206.25 230 206.25 226.272 206.25 223.25 209.2725 223.25 213 223.25 216.7275 226.272 219.75 230 219.75Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M230 219.75C233.728 219.75 236.75 216.7275 236.75 213 236.75 209.2725 233.728 206.25 230 206.25 226.272 206.25 223.25 209.2725 223.25 213 223.25 216.7275 226.272 219.75 230 219.75Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-210.668" x="226.248">T</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-210.668" x="226.248">4</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M301.5 217.25V224H294.75V217.25H301.5Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M301.5 217.25V224H294.75V217.25H301.5Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M308.25 217.25V224H301.5V217.25H308.25Z" fill="#ffffff" />
@@ -208,11 +208,11 @@
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M436.5 201.5V208.25H429.75V201.5H436.5Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M459 219C462.7275 219 465.75 215.9775 465.75 212.25 465.75 208.5225 462.7275 205.5 459 205.5 455.2725 205.5 452.25 208.5225 452.25 212.25 452.25 215.9775 455.2725 219 459 219Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M459 219C462.7275 219 465.75 215.9775 465.75 212.25 465.75 208.5225 462.7275 205.5 459 205.5 455.2725 205.5 452.25 208.5225 452.25 212.25 452.25 215.9775 455.2725 219 459 219Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-209.918" x="455.248">T</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-209.918" x="455.248">4</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M362.25 226.25C365.9775 226.25 369 223.2275 369 219.5 369 215.7725 365.9775 212.75 362.25 212.75 358.5225 212.75 355.5 215.7725 355.5 219.5 355.5 223.2275 358.5225 226.25 362.25 226.25Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M362.25 226.25C365.9775 226.25 369 223.2275 369 219.5 369 215.7725 365.9775 212.75 362.25 212.75 358.5225 212.75 355.5 215.7725 355.5 219.5 355.5 223.2275 358.5225 226.25 362.25 226.25Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-217.168" x="358.498">T</tspan></text>
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-195.25" x="419.2471 425.2501">QP</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-217.168" x="358.498">4</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-195.25" x="419.2471 425.2501">10</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M337.5 152 344.25 158.75 351 152 344.25 145.25 337.5 152Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M337.5 152 344.25 158.75 351 152 344.25 145.25 337.5 152Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M326.25 183.5H330.75V136.25H294.75V183.5H299.125" fill="#ffffff" />
@@ -249,11 +249,11 @@
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M316.25 143V149.75H309.5V143H316.25Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M323 143V149.75H316.25V143H323Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M323 143V149.75H316.25V143H323Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="10" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-183.5" x="309.415">V</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="10" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-183.5" x="309.415">6</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M283.5 158.75C287.228 158.75 290.25 155.7275 290.25 152 290.25 148.2725 287.228 145.25 283.5 145.25 279.7725 145.25 276.75 148.2725 276.75 152 276.75 155.7275 279.7725 158.75 283.5 158.75Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M283.5 158.75C287.228 158.75 290.25 155.7275 290.25 152 290.25 148.2725 287.228 145.25 283.5 145.25 279.7725 145.25 276.75 148.2725 276.75 152 276.75 155.7275 279.7725 158.75 283.5 158.75Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-149.668" x="279.748">T</tspan></text>
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-150.335" x="341.248">R</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-149.668" x="279.748">4</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-150.335" x="341.248">2</tspan></text>
 <text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="30" font-family="Badloc ICG" font-weight="400"><tspan y="-733.5" x="218.25 227.61 237.69 246.72 256.35 259.56 268.91999 278.72999 288.08998 291.83998 301.19996 310.88996 319.91996 323.12995 332.48994 342.56993 351.7499 355.94993 365.30995 368.51994 382.73994 387.20994 396.56996 405.92994 410.39994 414.59996 423.95997 427.16996 433.94996 442.97996 447.44996 456.80995 466.22996 474.29997">Narn Dag'Kur Early Missile Frigate</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-713.25" x="301.5 308.439 313.6851 319.68809 324.75508 330.19017 335.25715 340.32325 345.94825 348.76524 354.57835">MANEUVERING</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-703.25" x="301.5 305.631 310.131 313.506 318.006 320.445 324.945 329.0661 332.82 335.25813 337.3182 337.4991 339.9381 344.81523 348.00123 352.8792 355.31733 360.00633 364.3164 368.2503 372.18333">Turn Cost:  1/2 Speed</tspan></text>
@@ -279,7 +279,7 @@
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="5" font-family="City" font-weight="500"><tspan y="-20.1553" x="559.45486 560.8093 563.41488 566.2294 569.2499 571.9599 574.7744 577.8994 580.8144 583.2099 584.5644 587.5849 590.2939"> PERSONAL USE</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M190.5 25.5C194.228 25.5 197.25 22.4775 197.25 18.75 197.25 15.0225 194.228 12 190.5 12 186.772 12 183.75 15.0225 183.75 18.75 183.75 22.4775 186.772 25.5 190.5 25.5Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M190.5 25.5C194.228 25.5 197.25 22.4775 197.25 18.75 197.25 15.0225 194.228 12 190.5 12 186.772 12 183.75 15.0225 183.75 18.75 183.75 22.4775 186.772 25.5 190.5 25.5Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-16.418" x="186.498">T</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-16.418" x="186.498">4</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M171 61.5V23.25L175.5 27.75H207L211.5 23.25V61.5L202.5 70.5H180L171 61.5Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M171 61.5V23.25L175.5 27.75H207L211.5 23.25V61.5L202.5 70.5H180L171 61.5Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M211.5 61.5H171" fill="#ffffff" />
@@ -308,10 +308,10 @@
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M204.75 41.25V34.5H198V41.25H204.75Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M204.75 48V41.25H198V48H204.75Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M204.75 48V41.25H198V48H204.75Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-64.2197" x="188.749">U</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-64.2197" x="188.749">5</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M433.5 27.75C437.2275 27.75 440.25 24.7275 440.25 21 440.25 17.2725 437.2275 14.25 433.5 14.25 429.7725 14.25 426.75 17.2725 426.75 21 426.75 24.7275 429.7725 27.75 433.5 27.75Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M433.5 27.75C437.2275 27.75 440.25 24.7275 440.25 21 440.25 17.2725 437.2275 14.25 433.5 14.25 429.7725 14.25 426.75 17.2725 426.75 21 426.75 24.7275 429.7725 27.75 433.5 27.75Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-18.668" x="429.498">T</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-18.668" x="429.498">4</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M414 63.75V25.5L418.5 30H450L454.5 25.5V63.75L445.5 72.75H423L414 63.75Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M414 63.75V25.5L418.5 30H450L454.5 25.5V63.75L445.5 72.75H423L414 63.75Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M454.5 63.75H414" fill="#ffffff" />
@@ -348,7 +348,7 @@
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M447.75 43.5V36.75H441V43.5H447.75Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M447.75 50.25V43.5H441V50.25H447.75Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M447.75 50.25V43.5H441V50.25H447.75Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-66.5" x="431.749">U</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-66.5" x="431.749">5</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M18 607.75H103.5" fill="#231f20" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width=".5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M18 607.75H103.5" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M18 575.25H103.5" fill="#231f20" />
@@ -400,8 +400,8 @@
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M121.5 259H114.75V252.25H121.5V259Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M127.1362 224C130.8643 224 133.8862 220.9775 133.8862 217.25 133.8862 213.5225 130.8643 210.5 127.1362 210.5 123.4082 210.5 120.3862 213.5225 120.3862 217.25 120.3862 220.9775 123.4082 224 127.1362 224Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M127.1362 224C130.8643 224 133.8862 220.9775 133.8862 217.25 133.8862 213.5225 130.8643 210.5 127.1362 210.5 123.4082 210.5 120.3862 213.5225 120.3862 217.25 120.3862 220.9775 123.4082 224 127.1362 224Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-214.918" x="123.3843">T</tspan></text>
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-248" x="142.499">T</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-214.918" x="123.3843">4</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-248" x="142.499">4</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M483.75 226.25H522L517.5 230.75V266.75L522 271.25H483.75L474.75 262.25V235.25L483.75 226.25Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M483.75 226.25H522L517.5 230.75V266.75L522 271.25H483.75L474.75 262.25V235.25L483.75 226.25Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M483.75 271.25V226.25" fill="#ffffff" />
@@ -442,8 +442,8 @@
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M504 259.25H510.75V252.5H504V259.25Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M499.5 224.5C495.7725 224.5 492.75 221.4775 492.75 217.75 492.75 214.0225 495.7725 211 499.5 211 503.2275 211 506.25 214.0225 506.25 217.75 506.25 221.4775 503.2275 224.5 499.5 224.5Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M499.5 224.5C495.7725 224.5 492.75 221.4775 492.75 217.75 492.75 214.0225 495.7725 211 499.5 211 503.2275 211 506.25 214.0225 506.25 217.75 506.25 221.4775 503.2275 224.5 499.5 224.5Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-215.418" x="495.748">T</tspan></text>
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-248" x="478.999">T</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-215.418" x="495.748">4</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-248" x="478.999">4</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M497.25 635.75V660.3594H214.2813V635.75H497.25Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5625" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M497.25 635.75V660.3594H214.2813V635.75H497.25Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M497.25 651.7656V660.3594H214.2813V651.7656H497.25Z" fill="#231f20" />
@@ -452,17 +452,17 @@
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="7.81" font-family="OCR-A BT" font-weight="400"><tspan y="-638.7031" x="216.25 220.96724 225.68448 230.40172 235.11896 239.8362 244.55344 249.27068 253.98792 258.70518 263.42243 268.13969 272.85694 277.5742 282.29145 287.0087 291.72596 296.4424 301.15968 305.87693 310.59495 315.3114 320.02943 324.74589 329.4639 334.18037 338.89839 343.61485 348.33287 353.04933 357.76734 362.4838 367.2018 371.91828 376.63475 381.35276 386.0692 390.78724 395.5037 400.2217 404.93818 409.6562 414.37266 419.09068 423.80714 428.52516 433.2416 437.95964 442.6761 447.3941 452.11058 456.82859 461.54505 466.26307 470.97953 475.69755 480.414 485.13203">Turn Delay   1   1   2   2   3   3   4   4   5   5   6   6</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M343 120.5C346.7275 120.5 349.75 117.4775 349.75 113.75 349.75 110.0225 346.7275 107 343 107 339.2725 107 336.25 110.0225 336.25 113.75 336.25 117.4775 339.2725 120.5 343 120.5Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M343 120.5C346.7275 120.5 349.75 117.4775 349.75 113.75 349.75 110.0225 346.7275 107 343 107 339.2725 107 336.25 110.0225 336.25 113.75 336.25 117.4775 339.2725 120.5 343 120.5Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-111.418" x="339.248">T</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-111.418" x="339.248">4</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M314.1191 468.0464C317.8477 468.0464 320.8691 465.0239 320.8691 461.2964 320.8691 457.5684 317.8477 454.5464 314.1191 454.5464 310.3916 454.5464 307.3691 457.5684 307.3691 461.2964 307.3691 465.0239 310.3916 468.0464 314.1191 468.0464Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M314.1191 468.0464C317.8477 468.0464 320.8691 465.0239 320.8691 461.2964 320.8691 457.5684 317.8477 454.5464 314.1191 454.5464 310.3916 454.5464 307.3691 457.5684 307.3691 461.2964 307.3691 465.0239 310.3916 468.0464 314.1191 468.0464Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-458.9648" x="310.3672">T</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="11.25" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-458.9648" x="310.3672">4</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M298 98V122.75H329.5V98L324.3574 102.5 319.8574 98H306.3574L304.1074 102.5 298 98Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M298 98V122.75H329.5V98L324.3574 102.5 319.8574 98H306.3574L304.1074 102.5 298 98Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M313.75 109.25V116H307V109.25H313.75Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M313.75 109.25V116H307V109.25H313.75Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M320.5 109.25V116H313.75V109.25H320.5Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M320.5 109.25V116H313.75V109.25H320.5Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-101.25" x="310.1055">R</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-101.25" x="310.1055">2</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-446.5464" x="275.3857 280.67683 285.17683 289.67683 292.67384 299.10704 301.18605 306.56083 311.9356 314.0137 318.5137 323.4268 326.4238 331.4773 336.7684 342.2044 347.4775">all@missile@racks</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M317.25 91.25" fill="#231f20" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M317.25 91.25" />
@@ -579,8 +579,8 @@
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M213.75 512.0005V518.7505H207V512.0005H213.75Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M198 489.5C201.7275 489.5 204.75 486.4775 204.75 482.75 204.75 479.0225 201.7275 476 198 476 194.272 476 191.25 479.0225 191.25 482.75 191.25 486.4775 194.272 489.5 198 489.5Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M198 489.5C201.7275 489.5 204.75 486.4775 204.75 482.75 204.75 479.0225 201.7275 476 198 476 194.272 476 191.25 479.0225 191.25 482.75 191.25 486.4775 194.272 489.5 198 489.5Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-480.4185" x="193.998">T</tspan></text>
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-497.2505" x="195.999">S</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-480.4185" x="193.998">4</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-497.2505" x="195.999">3</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M186.75 505.2505V512.0005H180V505.2505H186.75Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M186.75 505.2505V512.0005H180V505.2505H186.75Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M213.75 505.2505V512.0005H207V505.2505H213.75Z" fill="#ffffff" />
@@ -615,8 +615,8 @@
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M445.5 509.7505V516.5005H438.75V509.7505H445.5Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M429.75 487.25C433.4775 487.25 436.5 484.2275 436.5 480.5 436.5 476.7725 433.4775 473.75 429.75 473.75 426.0225 473.75 423 476.7725 423 480.5 423 484.2275 426.0225 487.25 429.75 487.25Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M429.75 487.25C433.4775 487.25 436.5 484.2275 436.5 480.5 436.5 476.7725 433.4775 473.75 429.75 473.75 426.0225 473.75 423 476.7725 423 480.5 423 484.2275 426.0225 487.25 429.75 487.25Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-478.1685" x="425.748">T</tspan></text>
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-495.0005" x="427.749">S</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="12" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-478.1685" x="425.748">4</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-495.0005" x="427.749">3</tspan></text>
 <path transform="matrix(1,0,0,-1,0,792)" d="M418.5 503.0005V509.7505H411.75V503.0005H418.5Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M418.5 503.0005V509.7505H411.75V503.0005H418.5Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M445.5 503.0005V509.7505H438.75V503.0005H445.5Z" fill="#ffffff" />
@@ -1026,7 +1026,7 @@
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M591.75 667.25V712.25H502.3125V667.25H591.75Z" />
 <path transform="matrix(1,0,0,-1,0,792)" d="M568.6875 693.687 573.75 698.7495 578.8125 693.687 573.75 688.6245 568.6875 693.687Z" fill="#ffffff" />
 <path transform="matrix(1,0,0,-1,0,792)" stroke-width="1.125" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M568.6875 693.687 573.75 698.7495 578.8125 693.687 573.75 688.6245 568.6875 693.687Z" />
-<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6.75" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-692.688" x="571.499">P</tspan></text>
+<text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6.75" font-family="Engravers Gothic BT" font-weight="400"><tspan y="-692.688" x="571.499">0</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="9" font-family="City" font-weight="500"><tspan y="-704.25" x="506.25 510.75 513 517.122 520.875 524.628 528.003 532.6911 535.1301 541.8801 544.1301 547.8831 551.6361 553.8861 556.1361 560.0691 562.5081 567.7542 571.8762 575.6292">Class-S Missile Rack</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-697.5" x="506.25 509.625 511.3125 514.404 517.2181 520.03219 521.57797 523.40719 527.20138 530.2922 531.9797 533.6672 535.3547 538.16879 539.99868 541.68618">Class: Ballistic</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6.75" font-family="City" font-weight="500"><tspan y="-690.75" x="506.25 511.3125 513 515.8141 518.6282 520.3157 522.0032 524.9536 527.7677 529.3135 531.1427 534.80056">Missiles: 20</tspan></text>

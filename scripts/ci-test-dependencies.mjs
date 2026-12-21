@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('narn-numeric-glyphs',/^(?:scripts\/narn-numeric-glyphs\.mjs|tests\/narn-numeric-glyphs\.test\.mjs|public\/images\/narn-(?:tlacran|tlos|lkarus|privateer-(?:lkarus|lshon(?:-pulse)?|tlaca)|dagkur)(?:-early)?-live\.svg)$/,'narn-numeric-glyphs'),
  entry('ship-surrender',/^(?:shared\/ship-surrender\.mjs|src\/SurrenderControls\.jsx|tests\/ship-surrender\.test\.mjs)$/,'ship-surrender automated-battle battle-phase-registry'),
  entry('ui-quality-of-life',/^(?:shared\/(?:ui-preferences|journal-filters|movement-map-preview)\.mjs|src\/(?:UiWorkspace|OrderStatusPanel|MovementPreview2D|MovementActions|BattleJournal|AnimatedDice|DiceRoller|ShipSummaries)\.jsx|src\/movement-preview-3d\.js|tests\/ui-quality-of-life\.test\.mjs)$/,'ui-quality-of-life map-motion-cues ship-map-indicators map-camera map-unit-scene map-unit-stacking'),
  entry('map-motion-cues',/^(?:shared\/(?:map-motion-presentation|battle-view|private-multiplayer-view)\.mjs|src\/(?:ShipMotionCues|MapNavigation|Map[23]D)\.jsx|tests\/map-motion-cues\.test\.mjs)$/,'map-motion-cues map-unit-stacking map-unit-scene'),
