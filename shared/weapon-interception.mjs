@@ -61,6 +61,19 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   const nonStackingGroup=nonStackingInterceptionGroup(weapon);
   group.push({gunId:key,base,printedBase:printedRating,advancedTargeting,...(firstOne.ratingMultiplier>1?{firstOneMultiplier:firstOne.ratingMultiplier}:{}),...(nonStackingGroup?{nonStackingGroup}:{}),...(attack.fighter?{flightReduction:attack.flightSize>1?1:0}:{})});
   byAttack.set(a.attackId,group);
+  // Flak reserves cover the enemy unit's fire against the protected unit,
+  // rather than spending another reserve for each incoming weapon.
+  if(weapon.id==='flak-cannon'&&!attack.fighter){
+   const contribution=group[group.length-1];
+   for(const [otherId,other] of attacks){
+    if(otherId===a.attackId||other.fighter||other.shipId!==attack.shipId||other.targetId!==attack.targetId)continue;
+    const otherMount=sourceHull?.weaponMounts.find(m=>m.id===other.mountId)||mounts.get(other.mountId);
+    if(!otherMount||!modernInterceptable(other,other.vorlon?false:weaponTypeForRecord(sourceHull?.weapons.find(w=>w.id===otherMount.weaponId)??weaponRecord(otherMount.weaponId),other.mode).interceptable))continue;
+    const otherGroup=byAttack.get(otherId)||[];
+    otherGroup.push({...contribution});
+    byAttack.set(otherId,otherGroup);
+   }
+  }
  }
  const out={};
  for(const [id,group] of byAttack){
