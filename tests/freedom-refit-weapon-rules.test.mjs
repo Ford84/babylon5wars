@@ -65,3 +65,20 @@ test('purchased ammunition survives fire completion, misses and repeated resolut
  assert.deepEqual(next.weaponReadiness.b[1].ammo,{basic:20,penetrating:0,cluster:0});
  assert.throws(()=>commitBlastRound(next,hull,shot,5));
 });
+
+test('blast critical thresholds, owner selection, and depletion survive serialization',()=>{
+ const ammo={basic:18,penetrating:1,cluster:1};
+ for(let roll=1;roll<=40;roll++)assert.equal(blastCriticalLoss(ammo,roll),Math.min(20,Math.max(0,roll-18)));
+ assert.equal(blastCriticalLoss({basic:0,penetrating:1,cluster:0},24),1);
+ assert.equal(blastCriticalLoss({basic:0,penetrating:0,cluster:0},24),0);
+ const selected=removeBlastAmmo(ammo,{basic:1,penetrating:1,cluster:1},3);
+ assert.deepEqual(selected,{basic:17,penetrating:0,cluster:0});
+ assert.deepEqual(ammo,{basic:18,penetrating:1,cluster:1});
+ for(const invalid of [{basic:2},{penetrating:2,basic:1},{basic:-1,cluster:4},{basic:1.5,cluster:1.5}])assert.throws(()=>removeBlastAmmo(ammo,invalid,3),RangeError);
+ const restored=JSON.parse(JSON.stringify({ammo:selected}));
+ assert.equal(fireBlast(restored).state.ammo.basic,16);
+ assert.throws(()=>fireBlast(restored,'penetrating'));
+ const destroyed=destroyBlast(restored);
+ assert.deepEqual(destroyed.ammo,{basic:0,penetrating:0,cluster:0});
+ assert.throws(()=>fireBlast({...destroyed,destroyed:false}));
+});
