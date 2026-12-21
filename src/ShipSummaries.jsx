@@ -6,7 +6,7 @@ import {VORCHAN_LIBRARY_RECORD as LIB} from '../shared/vorchan-trial-library.mjs
 function ShipGroup({name,ships,actingId,render}){
  const [open,setOpen]=useState(ships.some(s=>s.id===actingId));
  useEffect(()=>{if(ships.some(s=>s.id===actingId))setOpen(true);},[actingId]);
- if(ships.length===1)return render(ships[0]);
+ if(ships.length===1)return <div className="ship-status-grid">{render(ships[0])}</div>;
  return <details className="panel fleet-summary-group" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
   <summary>{name} · {ships.length} Ships</summary><div className="ship-status-grid">{ships.map(render)}</div>
  </details>;
