@@ -1,0 +1,27 @@
+name: Freedom Station importer check
+on:
+  push:
+    branches: [freedom-station-megabox-support]
+permissions:
+  contents: read
+jobs:
+  import-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {importShip} from './scripts/import-ship.mjs';
+          const report=await importShip('ship-imports/civilian-freedom-station');
+          console.log(JSON.stringify(report,null,2));
+          assert.equal(report.ready,true);
+          assert.equal(report.mechanics,'supported');
+          assert.equal(report.registered,false);
+          assert.equal(report.selectable,false);
+          JS
+      - run: node --test tests/ship-import-schema.test.mjs tests/megabox-markers.test.mjs
