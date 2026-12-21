@@ -1,6 +1,6 @@
 {
   "sourceSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
-  "sourceReview": "The Federation SCS v4 PDF has legacy unembedded lettering. The reviewed Constellation vector source rebuilds visible labels with six project fonts. Live SVG family and placement were compared to the reviewed PDF and rendered vector fallback. The updated table replaces obsolete stats. Browser acceptance is separate.",
+  "sourceReview": "The Federation SCS v4 PDF has legacy unembedded lettering. The reviewed Constellation vector source rebuilds visible labels with six project fonts. Live SVG family and placement were compared to the reviewed PDF and rendered vector fallback. The updated table replaces obsolete stats. Browser acceptance is separate. The source shield value 40 uses unembedded Engravers Gothic BT. The Confederation projection replaces that value with two lines in the bundled Engravers Gothic BT face at 7 pt. The slash separates current strength from capacity.",
   "requiredFonts": [
     {
       "family": "Badloc ICG",
@@ -27,7 +27,8 @@
       "family": "Engravers Gothic BT",
       "role": "armour ratings",
       "samples": [
-        "3"
+        "3",
+        "/36"
       ]
     },
     {

@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {listVectors,placeVector} from '../scripts/scs-vectors/index.mjs';
+import recipes from '../scripts/scs-vectors/recipes.json' with {type:'json'};
+import {constellationIcons} from '../scripts/scs-vectors/constellation.mjs';
+import {shieldIconValues} from '../shared/scs-shield-icons.mjs';
+import {constellationTestHull} from '../shared/confederation-constellation-test.mjs';
+
+test('reviewed inventory, source identities, native strokes and disjoint cells',()=>{
+ const entries=listVectors();
+ assert.deepEqual(entries.map(x=>x.id).sort(),Object.keys(recipes.components).sort());
+ const cells=new Set();
+ for(const item of entries){
+  const spec=recipes.components[item.id],v=placeVector(item.id);
+  assert.equal(item.kind,spec.kind);
+  assert.deepEqual(v.source,recipes.sources[spec.sheet]);
+  assert.match(v.svg,/<path /);
+  assert.doesNotMatch(v.svg,/<(?:image|script|use|text)|\bhref=|\bstyle=|\bon\w+=/);
+  if(!item.boxes)continue;
+  const track=placeVector(item.id,{layers:['cells']});
+  assert.equal((track.svg.match(/stroke-width="1\.5"/g)??[]).length,item.boxes);
+  if(item.sheet!=='constellation'||item.id==='damage-box')continue;
+  for(const rect of v.boxes){
+   assert.ok(!cells.has(rect.join(',')));
+   cells.add(rect.join(','));
+   assert.ok(Math.abs(rect[2]-rect[0]-6.75)<.02&&Math.abs(rect[3]-rect[1]-6.75)<.02);
+  }
+ }
+ assert.equal(cells.size,402);
+ assert.equal(listVectors('warp-engine').length,4);
+ assert.equal(placeVector('tractor').boxes.length,4);
+ assert.equal(placeVector('jump-engine.vorchan').boxes.length,16);
+ assert.notEqual(placeVector('em-shield.vorlon').svg,placeVector('gravitic-shield.starfire').svg);
+});
+
+test('native assemblies translate as a unit without stretching or inventing boxes',()=>{
+ const original=placeVector('warp-engine.1'),copy=placeVector('warp-engine.1',{dx:5,dy:-3,boxCount:26});
+ assert.equal(copy.boxes.length,26);
+ assert.deepEqual(copy.boxes[0],original.boxes[0].map((v,i)=>+(v+(i%2?-3:5)).toFixed(4)));
+ assert.equal(copy.svg.replace('translate(5 -3)','translate(0 0)'),original.svg);
+ assert.equal(placeVector('sensor',{layers:['body']}).boxes.length,0);
+ assert.throws(()=>placeVector('warp-engine.1',{boxCount:45}),/mismatch/);
+ assert.throws(()=>placeVector('missing'),/Unknown/);
+ assert.throws(()=>placeVector('sensor',{layers:['missing']}),/layer/);
+ assert.throws(()=>placeVector('sensor',{dx:Infinity}),/offset/);
+});
+
+test('both sheets contain all four native facing icons and no shield damage grid',()=>{
+ const h=constellationTestHull();
+ for(const outlined of [false,true]){
+  const path=outlined?h.scsImage:h.scsImage.replace('-v1-schematic','-live');
+  const svg=readFileSync(new URL('../public'+path,import.meta.url),'utf8');
+  assert.ok(svg.includes(constellationIcons(h,{outlined})));
+  assert.equal(svg.match(/data-shield-icon=/g).length,4);
+  assert.doesNotMatch(svg,/data-shield-box-id|projection_/);
+ }
+ assert.deepEqual(shieldIconValues({},{}),[]);
+ const full=shieldIconValues(h);
+ assert.equal(full.length,4);
+ assert.ok(full.every(x=>x.strength===36&&x.maximum===36));
+ const field={strength:{forward:26,port:0,aft:36,starboard:39},maximum:{starboard:40}};
+ const values=shieldIconValues(h,{regenerativeShields:field});
+ assert.deepEqual(Object.fromEntries(values.map(v=>[v.face,[v.strength,v.maximum]])),
+  {forward:[26,36],port:[0,36],aft:[36,36],starboard:[39,40]});
+});

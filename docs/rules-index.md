@@ -838,9 +838,9 @@ Group choices stay in their own section. These are revised charts,
 not a transcription of the Federation equipment probabilities.
 
 Both SVGs use the 612 × 792 viewBox. The viewer binds 725 physical
-cells to 49 tracks and renders four separate 36-cell projection reserves.
-Shield depletion uses the regenerative checkpoint. Capacity above 36
-is shown numerically. See tests/confederation-constellation-scs.test.mjs
+cells to 49 tracks. Each shield icon shows current strength above its
+capacity (/36 at normal capacity). Only the physical equipment has damage
+boxes. The four values follow the regenerative checkpoint. See tests/confederation-constellation-scs.test.mjs
 and tests/confederation-constellation-battle.test.mjs. Stage 6 registers the reviewed hull separately from the test fixture.
 
 ## Constellation fleet acceptance (Stage 6)

@@ -1,9 +1,5 @@
 // Coordinates in the 612 × 792 source viewBox. Each tuple is left, top, columns.
 const grids={
- projection_forward:[124.625,154.5,9],
- projection_aft:[435.625,158.5,9],
- projection_port:[118.625,566.5,9],
- projection_starboard:[446.625,566.5,9],
  forward_structure:[262.375,290.5,15],
  primary_structure:[259,450.75,16],
  aft_structure:[262.375,506.5,15],
@@ -48,7 +44,7 @@ const grids={
  interceptor_8:[471.875,281.625,3],
  interceptor_9:[470.875,399.625,3],
  heavy_interceptor_0:[134.25,339.25,2],
- heavy_interceptor_1:[476.25,484.25,2],
+ heavy_interceptor_1:[476.25,584.25,2],
  heavy_interceptor_2:[177.25,271.25,2],
  heavy_interceptor_3:[435.25,271.25,2],
  photon_forward:[306.25,205.5,2],
@@ -68,8 +64,11 @@ export function constellationSheet(systems,mounts){
   const rows=Array.from({length:Math.ceil(system.boxes/columns)},(_,i)=>Math.min(columns,system.boxes-i*columns));
   return {...system,...(mount?{mountNumber:mount.mountNumber}:{}),rows,damageBoxes:cells(system.id,system.boxes)};
  });
- const projectionTracks=Object.fromEntries(['forward','port','starboard','aft'].map(f=>[f,cells('projection_'+f,36)]));
- return {systems:tracks,sections,projectionTracks};
+ const shieldIcons={
+  forward:{x:284,y:162},port:{x:119,y:434},
+  starboard:{x:506,y:435},aft:{x:284,y:747}
+ };
+ return {systems:tracks,sections,shieldIcons};
 }
 
 // Keep the source structure and primary-transfer bands. Allocate equipment

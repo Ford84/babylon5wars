@@ -127,3 +127,7 @@ The planner writes `refit-plan.json` and one `candidate-YEAR.json` for each era 
 ### 3d. Centauri batch draft validation
 
 See `docs/historical-scs/stage4-batch.md` for the exact-record validation and optional actual-font draft rendering command. The original archive and external recipe ZIP are required; no active artwork or review receipt is changed.
+
+## Original component artwork
+
+Use the [SCS vector library](../scripts/scs-vectors/README.md) to select verified source assemblies and their damage geometry. Match the installed system and box count before positioning a group. Keep regenerative shield values inside the facing symbol, separate from physical damage tracks.

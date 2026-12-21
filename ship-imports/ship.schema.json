@@ -569,36 +569,88 @@
           },
           "description": "Individual source cargo flyer damage tracks"
         },
-        "projectionTracks": {
+        "shieldIcons": {
           "type": "object",
           "properties": {
             "forward": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/box"
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 612
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 792
+                }
               },
-              "minItems": 1
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
             },
             "port": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/box"
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 612
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 792
+                }
               },
-              "minItems": 1
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
             },
             "aft": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/box"
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 612
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 792
+                }
               },
-              "minItems": 1
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
             },
             "starboard": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/box"
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 612
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 792
+                }
               },
-              "minItems": 1
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
