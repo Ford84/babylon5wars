@@ -1,11 +1,18 @@
+import {checkConstellationMarkers,compareConstellationSheets} from './scs-vectors/constellation-browser.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
-import {typographyReview} from './historical-scs-typography.mjs';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {typographyReview,constellationHost} from './historical-scs-typography.mjs';
 import {checkBatch2DamageAlignment} from './historical-scs-damage-browser.mjs';
 const ids=process.argv.slice(2);
 if(!ids.length)ids.push('centauri-balciron-v3-2e-wcr','centauri-balciron-v3-2e-wcr-1985','centauri-balciron-v3-2e-wcr-2005');
 const reviews=ids.map(id=>({id,review:typographyReview(id)}));
+if(ids.includes(constellationHost)){
+ const folder='docs/historical-scs/constellation/';
+ const review=JSON.parse(await readFile(folder+'review.json','utf8'));
+ assert.equal(review.sourceSha256,typographyReview(constellationHost).sourceSha256);
+ reviews.push({id:'constellation-source-v4',review,reference:await readFile(folder+'original-live.svg','utf8')});
+}
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const dir='browser-screens/historical-scs-fonts';
 await mkdir(dir,{recursive:true});
@@ -14,10 +21,25 @@ try{
  const page=await browser.newPage({viewport:{width:1400,height:1100},deviceScaleFactor:2});
  const warnings=[];
  page.on('console',m=>{if(/OTS parsing|Failed to decode downloaded font/i.test(m.text()))warnings.push(m.text());});
- for(const {id,review} of reviews){
-  await page.goto('http://127.0.0.1:5173/tests/fixtures/stage2-acceptance.html?ship='+encodeURIComponent(id));
+ for(const {id,review,reference} of reviews){
+  await page.goto('http://127.0.0.1:5173/tests/fixtures/stage2-acceptance.html?ship='+encodeURIComponent(reference?constellationHost:id));
   const sheet=page.locator('svg.live-scs-page').first(),art=sheet.locator('g.scs-font-artwork');
   await art.waitFor({state:'attached',timeout:30000});
+  if(reference){
+   // Keep the loaded game font faces. Isolate original artwork from the
+   // playable ship's damage, counter and repair overlays.
+   await page.evaluate(xml=>{
+    const svg=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
+    if(svg.localName!=='svg'||svg.querySelector('script,foreignObject'))throw Error('Invalid reference artwork');
+    svg.setAttribute('class','live-scs-page');
+    const group=document.createElementNS(svg.namespaceURI,'g');
+    group.setAttribute('class','scs-font-artwork');
+    group.append(...svg.childNodes);
+    svg.append(group);
+    document.body.replaceChildren(document.importNode(svg,true));
+   },reference);
+   assert.equal(await art.locator('[data-source-cell]').count(),804);
+  }
   const report=await art.evaluate(async(g,requiredFonts)=>{
    const norm=s=>s?.split(',')[0]?.trim().replace(/^["']|["']$/g,'');
    const out=[];
@@ -50,7 +72,9 @@ try{
   }finally{await cdp.detach();}
   assert.equal(warnings.length,0,JSON.stringify(warnings));
   await sheet.screenshot({path:dir+'/'+id+'.png',timeout:60000,animations:'disabled'});
-  const damageAlignment=await checkBatch2DamageAlignment(page,id,dir);
+  if(id===constellationHost)await checkConstellationMarkers(page,sheet,dir);
+  if(reference)await compareConstellationSheets(page,dir);
+  const damageAlignment=reference?{}:await checkBatch2DamageAlignment(page,id,dir,{candidate:id===constellationHost});
   results.push({id,fonts:report,...(damageAlignment?{damageAlignment}:{})});
   console.log('PASS '+id+' '+JSON.stringify(report));
   await writeFile(dir+'/results.json',JSON.stringify(results,null,2));

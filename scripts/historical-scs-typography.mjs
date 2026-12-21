@@ -36,9 +36,13 @@ export function typographyReview(id){
  }
  return review;
 }
+export const constellationHost='confederation-constellation-v1-2e-st';
 export function changedHistoricalSheets(paths){
  const candidates=new Set();
  const changed=new Set(paths);
+ // Run the source proof alongside the existing registered sheet, without
+ // introducing a playable Federation hull or a second browser workflow.
+ if(paths.some(p=>p.startsWith('docs/historical-scs/constellation/')||p.startsWith('scripts/scs-vectors/')))candidates.add(constellationHost);
  for(const id of Object.keys(legacyArchiveDirs)){
   const h=historicalArchive(id),staticPath='public'+h.scsImage,livePath=staticPath.replace(/-v\d+-schematic\.svg$/,'-live.svg');
   if(changed.has(staticPath)||changed.has(livePath)||changed.has(reviewPath(id)))candidates.add(id);

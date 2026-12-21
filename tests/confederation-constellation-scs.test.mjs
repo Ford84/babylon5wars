@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {constellationTestHull} from '../shared/confederation-constellation-test.mjs';
 const h=constellationTestHull(),systems=h.scs.systems;
-const physical=systems.flatMap(s=>s.damageBoxes),shields=Object.values(h.scs.projectionTracks).flat();
-test('all physical and shield cells match both Constellation drawings',()=>{
- assert.deepEqual([systems.length,physical.length,shields.length],[49,725,144]);
+const physical=systems.flatMap(s=>s.damageBoxes);
+test('all physical cells match both Constellation drawings',()=>{
+ assert.deepEqual([systems.length,physical.length],[49,725]);
  for(const s of systems)assert.equal(s.rows.reduce((n,v)=>n+v,0),s.boxes);
  for(const m of h.weaponMounts){
   const s=systems.find(s=>s.id===m.id);
   assert.deepEqual([s.mountNumber,s.armour,s.damageBoxes.length],[m.mountNumber,m.armour,m.damageBoxes]);
  }
- const cells=[...physical,...shields];
+ const cells=physical;
  for(const [i,b] of cells.entries()){
   const [x,y,right,bottom]=b.rect;
   assert.ok(x>=0&&y>=0&&right<=612&&bottom<=792);
@@ -24,7 +24,7 @@ test('all physical and shield cells match both Constellation drawings',()=>{
   const boxes=[...svg.matchAll(/<rect data-(damage|shield)-box-id="([^"]+)" x="([\d.]+)" y="([\d.]+)" width="6.75" height="6.75"/g)];
   assert.equal(boxes.length,cells.length);
   const map=new Map(boxes.map(([,kind,id,x,y])=>[id,[kind,+x,+y]]));
-  for(const b of cells)assert.deepEqual(map.get(b.id),[b.id.startsWith('projection_')?'shield':'damage',...b.rect.slice(0,2)]);
+  for(const b of cells)assert.deepEqual(map.get(b.id),['damage',...b.rect.slice(0,2)]);
  }
 });
 test('every d20 result selects only installed systems in its own section or transfers to primary',()=>{
