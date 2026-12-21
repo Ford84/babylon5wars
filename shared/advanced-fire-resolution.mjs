@@ -14,6 +14,10 @@ const fail=m=>{throw new RangeError(m)};
 export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},conditions}){
  const mode=order.mode??weapon.modes[0],state=trial.advancedSystems?.sustained?.[mountId];
  weapon=weaponForMode(weapon,mode);
+ if(weapon.id==='medium-blast-cannon'){
+  const ammo=trial.weaponReadiness?.[mountId]?.[gun]?.ammo,type=order.ammoType??'basic';
+  if(!['basic','penetrating','cluster'].includes(type)||!Number.isInteger(ammo?.[type])||ammo[type]<=0)return {ready:false,reason:'Selected blast ammunition unavailable'};
+ }
  if(mode==='Sustained'){
   if(!state)return {ready:false,reason:'Missing sustained state'};
   if(state.turn!==turn)return {ready:false,reason:'Sustained state is from another turn'};
