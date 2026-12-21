@@ -1,0 +1,42 @@
+name: Generate Freedom Station schematic
+on:
+  push:
+    branches: [freedom-station-megabox-support]
+    paths:
+      - '.github/workflows/freedom-station-schematic.yml'
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pymupdf==1.26.7
+      - name: Generate and validate vector schematic
+        run: |
+          python - <<'PY'
+          import fitz, pathlib, hashlib, xml.etree.ElementTree as ET
+          p=pathlib.Path('ship-imports/civilian-freedom-station')
+          pdf=p/'source.pdf'
+          assert hashlib.sha256(pdf.read_bytes()).hexdigest()=='dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474'
+          with fitz.open(pdf) as doc:
+              assert len(doc)==1
+              svg=doc[0].get_svg_image(text_as_path=True)
+          root=ET.fromstring(svg)
+          live=ET.parse(p/'civilian-freedom-station-live.svg').getroot()
+          assert [float(x) for x in root.attrib['viewBox'].split()]==[float(x) for x in live.attrib['viewBox'].split()]==[0,0,612,792]
+          ns='{http://www.w3.org/2000/svg}'
+          assert not list(root.iter(ns+'text'))
+          assert list(root.iter(ns+'path'))
+          (p/'civilian-freedom-station-v1-schematic.svg').write_text(svg,encoding='utf-8')
+          PY
+      - name: Commit generated schematic
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ship-imports/civilian-freedom-station/civilian-freedom-station-v1-schematic.svg
+          git commit -m "Add outlined Freedom Station schematic SVG"
+          git push
