@@ -43,7 +43,10 @@ try{
  assert.deepEqual(prior.slice(0,Math.max(0,log.length-1)).map(e=>e.id),log.slice(1).map(e=>e.id));
  const none=await api('/games/'+id+'/events?before=unknown-cursor');assert.deepEqual(none,[]);
  for(const [name,initiative,sensors,recharge] of [['Varla Prido',4,11,13],['Mograth (Confederation Refit)',13,9,16]]){
-  await page.locator('.ship-status-grid button').filter({hasText:name}).first().click();
+  const card=page.locator('.ship-status-grid button').filter({hasText:name}).first();
+  const group=page.locator('details.fleet-summary-group').filter({has:card}).first();
+  if(await group.count()&&!(await group.evaluate(el=>el.open)))await group.locator('summary').click();
+  await card.click();
   const dialog=page.getByRole('dialog'),sheet=dialog.locator('svg.live-scs-page');
   await sheet.locator('g.scs-font-artwork #churio-refit').waitFor({state:'attached'});
   assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');

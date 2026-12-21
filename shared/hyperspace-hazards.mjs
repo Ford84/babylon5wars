@@ -2,6 +2,7 @@
 // Compendium PDF p233 (printed p232). Pure rules; no faction defaults.
 import {hyperspaceWhirlpoolRoll,hyperspaceWaveformSize,hyperspaceRapidsSeverity} from './hyperspace-currents.mjs';
 import {advanceHex} from './movement-rules.mjs';
+import {isLightCombatVessel} from './reactor-survival.mjs';
 const fail=m=>{throw new RangeError(m)};
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 const direction=n=>nat(n)&&n<6;
@@ -16,6 +17,9 @@ export function waveformClass(profile,kind='ship'){
   if(['light_fighter','medium_fighter','heavy_fighter'].includes(size))return size;
   fail('Unreviewed waveform fighter size '+size);
  }
+ // Kitchen Sink §9.1.4, p.156: LCVs count as medium ships unless noted.
+ // Tables 14–15 give no LCV exception. Keep the underlying hull class intact.
+ if(isLightCombatVessel(profile))return 'medium';
  if(['medium','heavy_combat','capital','enormous'].includes(size))return size;
  fail('Unreviewed waveform hull size '+size);
 }

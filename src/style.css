@@ -268,3 +268,66 @@ html:has(.battle-fullscreen){overflow:hidden}
 .weapon-charge-option strong{overflow-wrap:anywhere}
 .weapon-charge-ready{color:#8be2b1}
 .weapon-charge-unavailable{color:#c2cbd5}
+
+.fleet-lcv-slot {
+  border: 1px solid var(--border-color, #52677a);
+  border-radius: 6px;
+  padding: 0.4rem;
+  margin-block: 0.5rem;
+}
+
+@keyframes ship-pivot-clockwise { to { transform: rotate(360deg); } }
+@keyframes ship-pivot-counterclockwise { to { transform: rotate(-360deg); } }
+@keyframes ship-roll-profile { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+.ship-pivot-clockwise { transform-origin: 0 0; animation: ship-pivot-clockwise 1.4s linear infinite; }
+.ship-pivot-counterclockwise { transform-origin: 0 0; animation: ship-pivot-counterclockwise 1.4s linear infinite; }
+.ship-profile-rolling { transform-origin: 0 0; animation: ship-roll-profile 1.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+ .ship-pivot-clockwise,.ship-pivot-counterclockwise,.ship-profile-rolling { animation: none; }
+}
+
+.ui-settings-grid,.journal-filters,.order-status-grid,.order-status-actions {
+ display:flex; flex-wrap:wrap; gap:.5rem .85rem; align-items:center;
+}
+.ui-settings-grid,.journal-filters { padding:.6rem 0; }
+.ui-settings-grid label,.journal-filters label { min-width:0; }
+.order-status-grid span { padding:.25rem .45rem; background:#17283e; border-radius:4px; }
+.order-status-grid b { display:block; }
+.order-status-actions { margin-top:.5rem; }
+.movement-preview-controls { border-left:3px solid #87ddff; padding-left:.6rem; }
+.warning { color:#ffc45c; }
+.active-ship-pulse { transform-origin:0 0; animation:active-ship-pulse 1.5s ease-in-out infinite; }
+@keyframes active-ship-pulse { 50% { stroke-width:4; opacity:.7; } }
+[data-ui-animation="fast"] .active-ship-pulse { animation-duration:.75s; }
+[data-ui-animation="fast"] .ship-pivot-clockwise,[data-ui-animation="fast"] .ship-pivot-counterclockwise { animation-duration:.7s; }
+[data-ui-animation="instant"] .active-ship-pulse,[data-ui-animation="instant"] .ship-pivot-clockwise,[data-ui-animation="instant"] .ship-pivot-counterclockwise,[data-ui-animation="instant"] .ship-profile-rolling,[data-ui-animation="instant"] .animated-d20 { animation:none!important; }
+[data-hud-size="compact"] .battle-hud-selected,[data-hud-size="compact"] .battle-order-panel, [data-hud-size="compact"] .battle-journal-panel, [data-hud-size="compact"] .battle-ship-summaries { font-size:.85rem; }
+[data-hud-size="large"] .battle-hud-selected,[data-hud-size="large"] .battle-order-panel, [data-hud-size="large"] .battle-journal-panel, [data-hud-size="large"] .battle-ship-summaries { font-size:1.1rem; }
+.battle-fullscreen .battle-hud-selected, .battle-fullscreen .battle-map-tools, .battle-fullscreen .battle-map-footer, .battle-fullscreen .battle-ship-summaries, .battle-fullscreen .layout>aside, .battle-fullscreen .battle-timeline-region, .battle-fullscreen .battle-hyperspace-status { background:rgba(7,18,33,var(--hud-opacity,.95)); }
+@media (prefers-reduced-motion:reduce) { .active-ship-pulse { animation:none; } }
+
+/* Battle panels use a consistent reading hierarchy and grouped surfaces. */
+.battle-actions,.battle-log,.order-status,.fleet-summary-group {
+ --panel-ink:#edf5ff; --panel-muted:#afc2d8; --panel-accent:#86d4f5; --panel-line:#405c78;
+ color:var(--panel-ink);
+}
+.battle-actions h2,.surrender-response h2 {font-size:1.45rem;line-height:1.25;color:#f4f8ff;margin:0 0 .55rem}
+.battle-actions h3 {font-size:1.08rem;color:var(--panel-accent);margin:1.15rem 0 .45rem;border-bottom:1px solid var(--panel-line);padding-bottom:.3rem}
+.battle-actions .acting-unit-label,.panel-eyebrow {font-size:.78rem;letter-spacing:.065em;text-transform:uppercase;color:#9ec8e6}
+.battle-actions .acting-unit-label strong {color:#f4d182;font-size:1rem;letter-spacing:normal;text-transform:none}
+.battle-actions fieldset,.battle-actions details,.surrender-controls {
+ border:1px solid var(--panel-line);border-radius:8px;padding:.7rem .85rem;margin:.8rem 0;background:#14263a;
+}
+.battle-actions legend,.battle-actions summary,.battle-log summary {color:var(--panel-accent);font-weight:700}
+.battle-actions summary,.battle-log summary {cursor:pointer}
+.battle-actions p,.battle-log p {line-height:1.48}
+.battle-actions .hint,.battle-actions small,.battle-log .event-actor {color:var(--panel-muted);font-size:.86rem}
+.battle-actions .warning,.journal-outcome {color:#f5d28a}
+.battle-actions .error {color:#ffb2aa}
+.battle-actions label:not(.check-row) {font-size:.9rem;font-weight:600;color:#c3d9eb}
+.battle-log li>strong {display:block;color:#a6dfff;font-size:1rem;margin-bottom:.35rem}
+.battle-log .event-detail,.battle-log li details {border-left:2px solid #476881;padding-left:.65rem;margin-top:.45rem}
+.surrender-controls {border-color:#906b4f!important}
+.surrender-controls summary {color:#f1c28e!important}
+.danger-action {background:#783d32;border-color:#d89478;color:#fff4ec}
+.surrender-response {border-color:#c69a5e;background:#2a2530}

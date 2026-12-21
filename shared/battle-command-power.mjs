@@ -1,5 +1,6 @@
 import {commitFighterShieldOrders} from './fighter-shield-configuration.mjs';
 import {fighterFlightData} from './fighter-catalog.mjs';
+import {surrenderPrompt} from './ship-surrender.mjs';
 import {inactiveCruiseWeapons,surpriseRestricted} from './campaign-readiness.mjs';
 import {commitCSSDefencePower} from './chameleon-defences.mjs';
 import {setChameleonSignature,chameleonDisguised} from './chameleon-sensors.mjs';
@@ -51,7 +52,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
    }
    n=projectTrial(n,s.turn);
    ship.private_state.trial=n;record(s,'power_committed',{shipId:ship.id,allocation:{turn:s.turn,deactivated:prepared.allocation.deactivated,capacitorShutdown:prepared.allocation.capacitorShutdown,...(prepared.allocation.campaignRestricted?{campaignRestricted:true}:{})}});lock();
-   if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');return true;
+   if(!checkVictory(s)&&!surrenderPrompt(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');return true;
   }
   if(command.extraJumpRecharge!==undefined&&command.extraJumpRecharge!==0)fail('Advanced jump recharge requires a reviewed capacitor drive');
   const guardians=modeSwitchingMounts(hull).filter(m=>!e.destroyedSystems.includes(m.id));
@@ -85,7 +86,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   t=powerBallisticLaunchers(t,hull,s.turn,t.powerAllocation,e.destroyedSystems);
   if(prepared.advancedSystems)t.advancedSystems=prepared.advancedSystems;
   t=projectTrial(t,s.turn);ship.private_state.trial=t;refreshTractorLinks(s,{checkPower:true,sourceId:ship.id});record(s,'power_committed',{shipId:ship.id,allocation:publicPowerJournal(t.powerAllocation)});lock();
-  if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');
+  if(!checkVictory(s)&&!surrenderPrompt(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');
  }else return false;
  return true;
 }

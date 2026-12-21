@@ -1,3 +1,4 @@
+import {surrenderPrompt} from './ship-surrender.mjs';
 import {survivingIndependentOwners} from './campaign-fighters.mjs';
 import {advanceCampaignReadiness} from './campaign-readiness.mjs';
 import {settleDewShipTier} from './battle-dew-ship-combat.mjs';
@@ -108,6 +109,7 @@ export function requiredActors(s){
  if(s.status!=='active'||s.dimensionalClosureReady===true||s.dimensionalTurnReady===true)return [];
  for(const key of ['diceRequest','carrierEscape','ballisticPending','energyMinePending','pulsarPending','meteorPending','minePending','dewPending','collisionPending','podPending','grapplePending','forcedJumpPending'])if(s[key])return [s[key].actorId];
  const privateActor=privatePhaseActor(s);if(privateActor)return [privateActor];
+ const surrender=surrenderPrompt(s);if(surrender)return [surrender.to];
  const specific=phaseRule(s.phase)?.requiredActors?.(s,{attackShips,ccewEligible});
  return specific??members(s).filter(id=>!s.locks[id]);
 }

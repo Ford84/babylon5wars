@@ -1,3 +1,4 @@
+import {surrenderPrompt} from './ship-surrender.mjs';
 import {refreshShadowTelepathy} from './shadow-special-battle.mjs';
 import {liveShip as live} from './battle-state-access.mjs';
 import {phaseRule} from './battle-phase-registry.mjs';
@@ -19,7 +20,7 @@ export function advanceAutomaticPhases(s,die,{members,next,markShip,checkVictory
   if(s.operations&&(['power','ew_commit','jump_formation','vortex_closure','hangar'].includes(phase)||(s.shadowAutonomousDeployment||s.campaignIndependentFlights)&&phase==='fire_commit')){
    for(const id of new Set([...s.ships,...activeSmallCraft(s)].map(x=>x.owner_id)))if(!s.ships.some(x=>x.owner_id===id&&live(x,s.turn))&&!s.locks[id]){s.locks[id]=true;changed=true;}
   }
-  if(phase==='power'&&members(s).every(p=>s.locks[p])){next(s,'initiative');continue;}
+  if(phase==='power'&&!surrenderPrompt(s)&&members(s).every(p=>s.locks[p])){next(s,'initiative');continue;}
   const advance=phaseRule(phase)?.automatic;
   if(advance&&advance(s,die,{members,next,markShip,checkVictory,startMovement,completeTurn,attackShips,finishEW,requiredActors,beginFighterOrders,startFighterDeclarations,combat}))changed=true;
   if(!changed||s.combatStarted)break;
