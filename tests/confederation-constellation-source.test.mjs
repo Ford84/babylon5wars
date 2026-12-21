@@ -39,3 +39,41 @@ test('original hit charts cover every die result and remain a source reference',
  }
  assert.ok(data.openItems.some(x=>x.includes('interceptor')));
 });
+
+test('Constellation power, propulsion damage and independent jump readiness',async()=>{
+ const {calculateReactorBudget,fixedSystemPower,shockReactorCapacityForHull}=await import('../shared/advanced-ship-state.mjs');
+ const {effectiveCondition}=await import('../shared/ship-condition.mjs');
+ const hull=constellationTestHull();
+ setHullScopeResolver(()=>new Map([[hull.id,hull]]));
+ try{
+  const trial={libraryId:hull.id,condition:newCondition(hull.id),jump:{readyTurn:25}};
+  const budget=orders=>calculateReactorBudget({hull,...orders});
+  const fixed=fixedSystemPower(hull);
+  assert.deepEqual([fixed.engine,fixed.sensors,fixed.regen_generator],[56,6,36]);
+  assert.equal(fixed.engine+fixed.sensors+fixed.regen_generator,data.systems.reactor.outputDesignNote);
+  assert.equal(shockReactorCapacityForHull(hull),Object.values(fixed).reduce((a,b)=>a+b,0));
+  assert.equal(budget({}).unusedPower,0);
+  assert.equal(budget({deactivated:['phaser_0'],reactorLoss:1,purchasedThrust:2}).unusedPower,0);
+  assert.throws(()=>budget({deactivated:['phaser_0'],reactorLoss:2,purchasedThrust:2}),/Insufficient reactor power/);
+  assert.throws(()=>budget({deactivated:['engine'],purchasedThrust:1}),/Offline impulse/);
+  assert.equal(budget({destroyedSystems:['engine']}).freedPower,0);
+  assert.equal(budget({deactivated:['engine']}).freedPower,56);
+  assert.equal(effectiveCondition(trial,1).freeThrust,14);
+  trial.powerAllocation={turn:1,deactivated:['engine']};
+  assert.equal(effectiveCondition(trial,1).freeThrust,0);
+  assert.equal(effectiveCondition(trial,2).freeThrust,14);
+  const tracks=trial.condition.damage.tracks;
+  tracks.aft_thrust_1.marked=20;
+  const damaged=effectiveCondition(trial,2);
+  assert.deepEqual([damaged.thrusterRatings.aft_thrust_1,damaged.thrusterRatings.aft_thrust_2],[0,12]);
+  const jump=turn=>jumpAvailability({turn,jumpPoints:[]},{id:'candidate',private_state:{trial}});
+  assert.equal(jump(24).ready,false);
+  assert.equal(jump(25).ready,true);
+  tracks.jump_aft_centre.marked=28;
+  assert.equal(jump(25).ready,false);
+  tracks.engine.marked=16;
+  assert.equal(effectiveCondition(trial,2).freeThrust,0);
+  tracks.reactor.marked=15;
+  assert.equal(effectiveCondition(trial,2).powerOff,true);
+ }finally{setHullScopeResolver(()=>null);}
+});

@@ -106,6 +106,10 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
  if(isStarbase(hull)&&purchasedThrust)throw new RangeError('Bases cannot purchase thrust');
  if(isOrbitalSatellite(hull)&&purchasedThrust)throw new RangeError('Orbital satellites cannot purchase thrust');
  if(hasBioDrives(hull)&&purchasedThrust)throw new RangeError('Printed N/A Bio-Drive engine efficiency does not permit purchased thrust');
+ if(purchasedThrust&&hull.impulseDrive?.verified){
+  const engine=hull.scs.systems.find(s=>s.kind==='engine');
+  check(engine&&!deactivated.includes(engine.id)&&!destroyedSystems.includes(engine.id),'Offline impulse engine cannot purchase thrust');
+ }
  const thrustPower=hasBioDrives(hull)?0:Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower+shieldPower;
  if(base.reactorShutdown&&!shutdown&&(!allowShutdown||baseTrial?.campaignReadiness?.mode==='surprised'&&!hull.shadowEquipment&&(baseTrial.campaignReadiness.checkedTurn||1)<=5))throw new RangeError('Reactor power shortage exceeds verified deactivations');
@@ -217,6 +221,7 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
  // allocation preference, not a change to the player's power rules.
  const primordials=hull.shadow?.primordial===true&&Array.isArray(hull.primordialUpgrade?.weaponUpgrades);
  const shedPriority=id=>{
+  if(hull.impulseDrive?.verified&&hull.scs.systems.some(s=>s.id===id&&s.kind==='engine'))return 5;
   if(!primordials)return 0;
   const system=hull.scs.systems.find(s=>s.id===id);
   if(hull.weaponMounts.some(m=>m.id===id&&m.weaponId==='vortex-disruptor'))return 0;
