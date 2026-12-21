@@ -779,14 +779,13 @@
   "reactorPowerPolicy": "Each reactor covers all installed power requirements in its section; calculate after stage 3 weapon mounts.",
   "pending": [
     "Special weapon cards and mechanics",
-    "Runtime arc validation for independent mount arcs",
     "SCS coordinates and hit charts",
     "Activation and combat points"
   ],
   "designNotes": [
     "Reactor damage boxes 14 per external section, 10 primary; not a power conversion.",
     "Sensor power retained at 4 per system pending any explicit change.",
-    "Heavy pulse 120 degrees and medium laser 180 degrees based on existing reviewed Narn mounts; standard particle beam 180 degrees retained from 2243. Four primary flak mounts face cardinal directions, a layout assumption; medium blast 360 degrees confirmed by user."
+    "User confirmed all mounts inherit section arcs; primary flak and blast cannons have 360 degree coverage."
   ],
   "weaponMounts": [
     {
@@ -812,9 +811,9 @@
       "damageBoxes": 6,
       "powerRequired": 4,
       "arc": {
-        "start": 300,
-        "end": 60,
-        "coverageDegrees": 120
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180
       }
     },
     {
@@ -826,9 +825,9 @@
       "damageBoxes": 6,
       "powerRequired": 4,
       "arc": {
-        "start": 300,
-        "end": 60,
-        "coverageDegrees": 120
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180
       }
     },
     {
@@ -897,7 +896,7 @@
       "powerRequired": 5,
       "arc": {
         "start": 180,
-        "end": 0,
+        "end": 360,
         "coverageDegrees": 180
       }
     },
@@ -910,9 +909,9 @@
       "damageBoxes": 6,
       "powerRequired": 4,
       "arc": {
-        "start": 210,
-        "end": 330,
-        "coverageDegrees": 120
+        "start": 180,
+        "end": 360,
+        "coverageDegrees": 180
       }
     },
     {
@@ -924,9 +923,9 @@
       "damageBoxes": 6,
       "powerRequired": 4,
       "arc": {
-        "start": 210,
-        "end": 330,
-        "coverageDegrees": 120
+        "start": 180,
+        "end": 360,
+        "coverageDegrees": 180
       }
     },
     {
@@ -939,7 +938,7 @@
       "powerRequired": 1,
       "arc": {
         "start": 180,
-        "end": 0,
+        "end": 360,
         "coverageDegrees": 180
       }
     },
@@ -953,7 +952,7 @@
       "powerRequired": 1,
       "arc": {
         "start": 180,
-        "end": 0,
+        "end": 360,
         "coverageDegrees": 180
       }
     },
@@ -967,7 +966,7 @@
       "powerRequired": 1,
       "arc": {
         "start": 180,
-        "end": 0,
+        "end": 360,
         "coverageDegrees": 180
       }
     },
@@ -981,7 +980,7 @@
       "powerRequired": 1,
       "arc": {
         "start": 180,
-        "end": 0,
+        "end": 360,
         "coverageDegrees": 180
       }
     },
@@ -1008,9 +1007,9 @@
       "damageBoxes": 6,
       "powerRequired": 4,
       "arc": {
-        "start": 30,
-        "end": 150,
-        "coverageDegrees": 120
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180
       }
     },
     {
@@ -1022,9 +1021,9 @@
       "damageBoxes": 6,
       "powerRequired": 4,
       "arc": {
-        "start": 30,
-        "end": 150,
-        "coverageDegrees": 120
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180
       }
     },
     {
@@ -1106,9 +1105,9 @@
       "damageBoxes": 6,
       "powerRequired": 4,
       "arc": {
-        "start": 120,
-        "end": 240,
-        "coverageDegrees": 120
+        "start": 90,
+        "end": 270,
+        "coverageDegrees": 180
       }
     },
     {
@@ -1120,9 +1119,9 @@
       "damageBoxes": 6,
       "powerRequired": 4,
       "arc": {
-        "start": 120,
-        "end": 240,
-        "coverageDegrees": 120
+        "start": 90,
+        "end": 270,
+        "coverageDegrees": 180
       }
     },
     {
@@ -1190,9 +1189,9 @@
       "damageBoxes": 4,
       "powerRequired": 2,
       "arc": {
-        "start": 270,
-        "end": 90,
-        "coverageDegrees": 180
+        "start": 0,
+        "end": 360,
+        "coverageDegrees": 360
       }
     },
     {
@@ -1205,8 +1204,8 @@
       "powerRequired": 2,
       "arc": {
         "start": 0,
-        "end": 180,
-        "coverageDegrees": 180
+        "end": 360,
+        "coverageDegrees": 360
       }
     },
     {
@@ -1218,9 +1217,9 @@
       "damageBoxes": 4,
       "powerRequired": 2,
       "arc": {
-        "start": 90,
-        "end": 270,
-        "coverageDegrees": 180
+        "start": 0,
+        "end": 360,
+        "coverageDegrees": 360
       }
     },
     {
@@ -1232,9 +1231,9 @@
       "damageBoxes": 4,
       "powerRequired": 2,
       "arc": {
-        "start": 180,
-        "end": 0,
-        "coverageDegrees": 180
+        "start": 0,
+        "end": 360,
+        "coverageDegrees": 360
       }
     },
     {
