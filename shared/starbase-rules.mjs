@@ -27,10 +27,16 @@ export const baseRotationOptions=h=>!isStarbase(h)?[]:fixedBaseSources.has(h.sou
 const systems=h=>h?.scs?.systems??[];
 const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
 const megas=(h,s)=>isShadowOutpost(h)?outpostStructureCells(h,s):isStarbase(h)?data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[]:planetKillerMegaboxIds(h,s);
-export function damageCellCapacity(h,s,box){return megas(h,s).includes(box.id)?10:1;}
+export function damageCellCapacity(h,s,box){
+ const legacy=megas(h,s).includes(box.id);
+ const value=box.value??(legacy?10:1);
+ if(!integer(value,1))fail('Invalid damage cell capacity');
+ if(legacy&&value===1)return 10;
+ return value;
+}
 export function systemDamageCapacity(h,s){
  if(!s)return 0;
- return s.boxes+9*megas(h,s).length;
+ return s.boxes+(s.damageBoxes??[]).reduce((n,b)=>n+damageCellCapacity(h,s,b)-1,0);
 }
 // Mark complete ten-point cells first, ordinary boxes next; use an explicit
 // partial megabox when the remaining ordinary cells cannot represent the total.
