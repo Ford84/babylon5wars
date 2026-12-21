@@ -66,10 +66,12 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   byAttack.set(a.attackId,group);
   // Flak reserves cover the enemy unit's fire against the protected unit,
   // rather than spending another reserve for each incoming weapon.
-  if(weapon.id==='flak-cannon'&&!attack.fighter){
+  if(weapon.id==='flak-cannon'){
+   const sourceId=x=>x.fighter?x.source.id:x.shipId;
    const contribution=group[group.length-1];
    for(const [otherId,other] of attacks){
-    if(otherId===a.attackId||other.fighter||other.shipId!==attack.shipId||other.targetId!==attack.targetId)continue;
+    if(otherId===a.attackId||!!other.fighter!==!!attack.fighter||sourceId(other)!==sourceId(attack)||other.targetId!==attack.targetId)continue;
+    if(other.fighter){if(other.interceptable!==true||contribution.protectedFriendly&&String(other.weaponCategory).toLowerCase()==='laser')continue;const otherGroup=byAttack.get(otherId)||[];otherGroup.push({...contribution});byAttack.set(otherId,otherGroup);continue;}
     const otherMount=sourceHull?.weaponMounts.find(m=>m.id===other.mountId)||mounts.get(other.mountId);
     if(!otherMount||!modernInterceptable(other,other.vorlon?false:weaponTypeForRecord(sourceHull?.weapons.find(w=>w.id===otherMount.weaponId)??weaponRecord(otherMount.weaponId),other.mode).interceptable))continue;
     const otherGroup=byAttack.get(otherId)||[];
@@ -89,7 +91,7 @@ export function interceptModifiers({declarations,defences,fighterAttacks=[],ship
   const normal=conventionalInterception(ordinary,{noDegradation:!attack?.fighter&&mount?.weaponId==='mass-driver'});
   let cumulative=0,previous=0;
   const flakItems=flakGroup.map((c,i)=>{
-   const raw=Math.min(0,c.base+Math.min(i,2));
+   const raw=Math.min(0,c.base+Math.min(i,2)+(c.flightReduction??0));
    cumulative+=raw;
    const adjusted=laser?Math.ceil(cumulative/2):cumulative;
    const modifier=adjusted-previous;previous=adjusted;
