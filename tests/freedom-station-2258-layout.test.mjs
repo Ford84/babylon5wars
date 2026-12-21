@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const load = p => JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
+const d=load('../ship-imports/civilian-freedom-station-2258/stage2-layout.json');
+const original=load('../ship-imports/civilian-freedom-station/ship.json');
+test('2258 layout remains inactive and distinct',()=>{
+ assert.notEqual(d.id,original.id); assert.equal(d.selectable,false); assert.equal(d.automaticCombatReady,false); assert.equal(d.combatPoints,null); assert.equal(original.serviceYear,2243);
+});
+test('section systems preserve structure and revised capacities',()=>{
+ assert.equal(new Set(d.systems.map(s=>s.id)).size,d.systems.length);
+ for(const section of ['forward','port','starboard','aft','primary']){
+ const s=d.systems.filter(x=>x.section===section);
+ assert.ok(s.every(x=>x.armour===5));
+ const structure=s.find(x=>x.kind==='structure');
+ assert.equal(structure.normalBoxes+structure.megaboxes*structure.megaboxValue,80);
+ assert.equal(s.find(x=>x.kind==='reactor').boxes,section==='primary'?10:14);
+ assert.equal(s.find(x=>x.kind==='cargo').boxes,section==='primary'?36:29);
+ assert.equal(s.filter(x=>x.kind==='hangar').length,section==='primary'?0:2);
+ }
+ assert.equal(d.systems.filter(s=>s.kind==='sensor').reduce((a,s)=>a+s.sensorStrength,0),16);
+});
+test('eight independent hangars',()=>{
+ assert.equal(d.hangar.bays.length,8);
+ assert.equal(new Set(d.hangar.bays.map(b=>b.systemId)).size,8);
+ for(const b of d.hangar.bays){assert.equal(b.capacity,7);assert.equal(b.fighters,6);assert.equal(b.shuttles,1);assert.equal(b.launchRate,6);assert.ok(d.systems.some(s=>s.id===b.systemId&&s.boxes===7));}
+ assert.equal(d.hangar.fighters,48);assert.equal(d.shuttles,8);assert.equal(d.hangarRate,48);
+});
