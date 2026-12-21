@@ -59,7 +59,10 @@ export function planRegenerativePower(config,state,{turn,dead=[],deactivated=[],
  let power=0;
  for(const f of faces){
   const n=capacityPurchases[f]??0;check(nat(n)&&n<=Math.floor(config.maxStrength[f]/2),'Invalid capacity purchase');
-  next.maximum[f]=config.maxStrength[f]+n;power+=2*n;
+  check(!n||generatorOnline,'Offline generator cannot increase capacity');
+  next.maximum[f]=config.maxStrength[f]+n;
+  // A temporary capacity purchase must not leave more charge than the renewed maximum.
+  next.strength[f]=Math.min(next.strength[f],next.maximum[f]);power+=2*n;
  }
  for(const p of available.filter(p=>active.includes(p.id))){
   const extraFaces=extensions[p.id]??[];
@@ -70,7 +73,10 @@ export function planRegenerativePower(config,state,{turn,dead=[],deactivated=[],
    const increase=cost;cost*=2;rate--;covered.push(f);
    power+=increase*(config.medium?2:1);
   }
-  if(rate<0)continue;
+  if(rate<0){
+   check(!extraRegeneration[p.id]&&!Object.keys(allocations[p.id]??{}).length,'Disabled projector cannot regenerate');
+   continue;
+  }
   const bonus=extraRegeneration[p.id]??0;check(nat(bonus),'Invalid extra regeneration');
   power+=bonus;
   if(bonus>2*rate)criticalModifiers[p.id]=bonus-2*rate;
@@ -95,6 +101,9 @@ export function planRegenerativePower(config,state,{turn,dead=[],deactivated=[],
  }
  const extraGenerators=Math.max(0,Object.keys(projectors).length-config.generatorCapacity)*config.generatorPower;
  power+=extraGenerators;
+ // Newly restored coverage may regenerate immediately. Loss of support
+ // takes effect later, in Adjust Ship Systems, after the firing tiers.
+ for(const f of faces)if(coverage[f])next.covered[f]=true;
  next.turn=turn;next.plan={coverage,projectors,criticalModifiers,power};
  return {state:next,power,criticalModifiers};
 }

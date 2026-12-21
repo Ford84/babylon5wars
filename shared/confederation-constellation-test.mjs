@@ -16,8 +16,8 @@ export function constellationTestHull(){
  const faces=['forward','starboard','aft','port'];
  for(let i=0;i<4;i++){
   const section=i<2?'forward':'aft';system('regen_'+i,'regenerative-projector',section,7,3,{powerRequired:2});
-  // Provisional 180-degree facing assignment. The source does not label the
-  // new hybrid units' mounting positions.
+  // The test chart still needs physical review for the
+  // regenerative projectors. The designer confirmed the four hybrid arcs.
   system('hybrid_'+i,'shield',section,12,2,{shieldType:'confederation-em-gravitic',shieldFactor:4,arc:arc(i*90,180)});
  }
  for(let i=0;i<8;i++)mount('phaser_'+i,cards.phaser,i<4?'forward':'aft',i<4?0:180,90,6,9);

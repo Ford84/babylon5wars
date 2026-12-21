@@ -213,3 +213,29 @@ test('sustained piercing continuation retains paid armour by system',async()=>{
  const next=applyBeamPart({...args,damage:{...base,previousArmourPaid:['forward_structure']}});
  assert.equal(next.trace[0].armour,0);assert.equal(next.trace[0].marked,10);
 });
+
+test('Constellation power funds regeneration and overcharge criticals before generator collapse',async()=>{
+ const {prepareShipPower}=await import('../shared/advanced-ship-state.mjs');
+ const {criticalChecksForShip,resolveShipCritical,finishCriticalUpkeep}=await import('../shared/ship-condition.mjs');
+ const hull=constellationTestHull();
+ setHullScopeResolver(()=>new Map([[hull.id,hull]]));
+ try{
+  const trial=projectTrial({libraryId:hull.id,condition:newCondition(hull.id),advancedSystems:initialiseAdvancedState(hull),weaponReadiness:initialWeaponHistory(1,hull.id)},1);
+  trial.condition.damage.regenerativeShields.strength.forward=10;
+  const regenerativeOrders={extraRegeneration:{regen_0:9},allocations:{regen_0:{forward:13}}};
+  assert.throws(()=>prepareShipPower({hull,trial,turn:1,regenerativeOrders}),/Insufficient reactor power/);
+  const plan=prepareShipPower({hull,trial,turn:1,deactivated:['phaser_0'],regenerativeOrders});
+  assert.equal(plan.budget.shieldPower,9);
+  assert.equal(plan.regenerativeShields.strength.forward,23);
+  trial.powerAllocation=plan.allocation;
+  trial.advancedSystems=plan.advancedSystems;
+  trial.condition.damage.regenerativeShields=plan.regenerativeShields;
+  const check=criticalChecksForShip(trial,1).find(c=>c.kind==='regenerative-overcharge');
+  assert.equal(check.systemId,'regen_0');
+  const damaged=resolveShipCritical(trial,1,check,15).trial;
+  assert.equal(damaged.condition.damage.regenerativeShields.losses.regen_0,1);
+  damaged.condition.damage.tracks.regen_generator.marked=24;
+  const next=finishCriticalUpkeep(damaged,1);
+  assert.deepEqual(Object.values(next.condition.damage.regenerativeShields.strength),[0,0,0,0]);
+ }finally{setHullScopeResolver(()=>null);}
+});

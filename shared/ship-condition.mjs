@@ -254,9 +254,11 @@ export function finishCriticalUpkeep(trial,turn){
  const beforeSectionLoss=c.damage;c.damage=vorchanPostTurnStructureLoss(c.damage);
  const regen=regenerativeConfig(hullProfile(n.libraryId));
  if(regen&&c.damage.regenerativeShields?.plan&&c.damage.regenerativeShields.turn===turn){
-  const dead=new Set(effectiveCondition(n,turn).destroyedSystems),off=new Set(n.powerAllocation?.turn===turn?n.powerAllocation.deactivated:[]),plan=c.damage.regenerativeShields.plan;
+  const condition=effectiveCondition(n,turn),dead=new Set(condition.destroyedSystems);
+  const off=new Set([...(n.powerAllocation?.turn===turn?n.powerAllocation.deactivated??[]:[]),...(condition.burstPower?.forced??[])]);
+  const plan=c.damage.regenerativeShields.plan;
   const coverage=Object.fromEntries(['forward','port','aft','starboard'].map(f=>[f,Object.entries(plan.projectors).some(([id,p])=>!dead.has(id)&&!off.has(id)&&p.coverage.includes(f))]));
-  c.damage.regenerativeShields=adjustRegenerativeCoverage(c.damage.regenerativeShields,{generatorOnline:!dead.has(regen.generatorId)&&!off.has(regen.generatorId)&&!n.powerAllocation?.reactorShutdown,coverage});
+  c.damage.regenerativeShields=adjustRegenerativeCoverage(c.damage.regenerativeShields,{generatorOnline:!dead.has(regen.generatorId)&&!off.has(regen.generatorId)&&!condition.powerOff,coverage});
  }
  if(c.structureRepair?.turn===turn)c.structureRepair=captureStructureRepairLoss(hullProfile(n.libraryId),c.structureRepair,beforeSectionLoss,c.damage,turn);
  c.damage.sectionsLost=[...c.damage.destroyedSections];

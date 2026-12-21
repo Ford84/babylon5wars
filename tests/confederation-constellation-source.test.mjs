@@ -17,7 +17,7 @@ test('test candidate retains original SCS fallback and both independent drives',
  assert.deepEqual(ship.turnCost,[1,1,1,1,2,2,2,2,3,3,3,3]);
  assert.deepEqual(ship.turnDelay,[1,1,2,2,3,3,4,4,5,5,6,6]);
  assert.deepEqual([ship.accelerationCost,ship.pivotCost,ship.rollCost],[2,[2,2],[2,2]]);
- assert.deepEqual(data.systems.reactor,{outputDesignNote:98,boxes:15,armour:4,boxAndArmourSource:'original SCS'});
+ assert.deepEqual(data.systems.reactor,{boxes:15,armour:4,boxAndArmourSource:'original SCS'});
  const photon=data.weapons.find(w=>w.profile==='W-048');assert.equal(photon.boxesEach,8);assert.deepEqual(photon.fireControl,[4,2,-3]);
  const engines=Array.from({length:data.drives.warp.nacelles},(_,i)=>({id:'warp-'+i,kind:'warp-engine',boxes:data.drives.warp.boxesEach,verified:true}));
  const thrusters=Array.from({length:data.systems.aftThrusters.count},(_,i)=>({id:'thrust-'+i,kind:'thruster',boxes:data.systems.aftThrusters.boxesEach,verified:true}));
@@ -50,7 +50,7 @@ test('Constellation power, propulsion damage and independent jump readiness',asy
   const budget=orders=>calculateReactorBudget({hull,...orders});
   const fixed=fixedSystemPower(hull);
   assert.deepEqual([fixed.engine,fixed.sensors,fixed.regen_generator],[56,6,36]);
-  assert.equal(fixed.engine+fixed.sensors+fixed.regen_generator,data.systems.reactor.outputDesignNote);
+  assert.equal(hull.extraPower,0);
   assert.equal(shockReactorCapacityForHull(hull),Object.values(fixed).reduce((a,b)=>a+b,0));
   assert.equal(budget({}).unusedPower,0);
   assert.equal(budget({deactivated:['phaser_0'],reactorLoss:1,purchasedThrust:2}).unusedPower,0);

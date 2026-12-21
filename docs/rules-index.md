@@ -784,10 +784,22 @@ thrust, 2 per speed change, two rating-12 aft thrusters and ¼ / ½ speed
 turn cost / delay even beyond speed 12. Warp has four 45-box tracks and
 a five-turn delay independent of the 24-turn jump recharge.
 
-Provisional test hull only. The printed 98 equals engine 56 + sensors 6 +
-generator 36. The existing projector assignments add 8 and weapons add 112.
-The simulator uses the table's zero surplus and derives nominal capacity
-from normal loads (218 with these assignments). This is not a verified
-replacement reactor rating. Resolve the discrepancy before registration.
-No separate weapon supply is assumed. Destroyed systems release no power.
+Designer ruling: reactor capacity follows normal installed demand plus signed
+surplus. The Constellation has zero surplus. The inventory note of 98 is
+not a cap. Destroyed systems release no power.
 Tests in tests/confederation-constellation-{source,propulsion}.test.mjs.
+
+### Constellation shield acceptance
+
+Confederation Rules Compendium §§5–6 and CONFEDERATION B5 wars.docx,
+Constellation equipment list. Designer directions supersede the old
+same-hex fighter exception. Apply one strength-4 hybrid shield from the
+four confirmed 180° arcs, then one regenerative projection. The web
+affects accuracy only. Defence progresses 12/8/4 forward and aft and
+19/15/11 abeam. Hybrid power recovery is unspecified, so no power credit
+is assigned. Retain the test fixture's single-facing projector assignments.
+The existing per-turn capacity plan now caps stored strength when a boost
+expires. Regeneration can restore empty projections. Determine final
+coverage after criticals, including forced shutdowns and reactor failure.
+See tests/confederation-constellation-shields.test.mjs and
+tests/confederation-constellation-battle.test.mjs.
