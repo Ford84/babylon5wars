@@ -1,0 +1,27 @@
+name: Freedom Station importer check
+on:
+  push:
+    branches: [freedom-station-megabox-support]
+permissions:
+  contents: read
+jobs:
+  import-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {HULL_PROFILES} from './shared/hull-registry.mjs';
+          const h=HULL_PROFILES.find(h=>h.id==='civilian-freedom-station');
+          assert.ok(h);
+          assert.equal(h.faction,'Civilian');
+          assert.equal(h.selectable,true);
+          assert.equal(h.automaticCombatReady,true);
+          JS
+      - if: always()
+        run: node --test tests/ship-import-schema.test.mjs tests/megabox-markers.test.mjs tests/freedom-station-mechanics.test.mjs tests/starbase-rules.test.mjs tests/planet-killer-source-evidence.test.mjs

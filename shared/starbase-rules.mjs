@@ -1,3 +1,4 @@
+import {megaboxMarkers} from './megabox-markers.mjs';
 import {sectionalRecoverySupply} from './campaign-readiness.mjs';
 import {isWorthusSource,baseSystemInSection,baseSystemLost,worthusAttachment,worthusMountArc,validateWorthusLayout,worthusPowerPlan,worthusCellPolygon} from './worthus-layout.mjs';
 export {baseSystemInSection,baseSystemLost,baseOverflowSection,worthusCellPolygon} from './worthus-layout.mjs';
@@ -26,21 +27,28 @@ export const baseRotationOptions=h=>!isStarbase(h)?[]:fixedBaseSources.has(h.sou
 const systems=h=>h?.scs?.systems??[];
 const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
 const megas=(h,s)=>isShadowOutpost(h)?outpostStructureCells(h,s):isStarbase(h)?data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[]:planetKillerMegaboxIds(h,s);
-export function damageCellCapacity(h,s,box){return megas(h,s).includes(box.id)?10:1;}
+export function damageCellCapacity(h,s,box){
+ const legacy=megas(h,s).includes(box.id);
+ const explicit=isStarbase(h)&&data(h,'base-megabox-damage')?.explicitCellValues===true;
+ const value=legacy?10:(explicit?(box.value??1):1);
+ if(!integer(value,1))fail('Invalid damage cell capacity');
+ return value;
+}
 export function systemDamageCapacity(h,s){
  if(!s)return 0;
- return s.boxes+9*megas(h,s).length;
+ return s.boxes+(s.damageBoxes??[]).reduce((n,b)=>n+damageCellCapacity(h,s,b)-1,0);
 }
 // Mark complete ten-point cells first, ordinary boxes next; use an explicit
 // partial megabox when the remaining ordinary cells cannot represent the total.
 export function weightedDamageMarkers(h,s,marked){
  if(!integer(marked)||marked>systemDamageCapacity(h,s))fail('Invalid damage total');
- const large=new Set(megas(h,s)),big=s.damageBoxes.filter(b=>large.has(b.id)),small=s.damageBoxes.filter(b=>!large.has(b.id)),out=[];
+ const cells=s.damageBoxes.map(b=>({...b,value:damageCellCapacity(h,s,b)}));
+ const result=megaboxMarkers(cells,marked),out=[];
  const add=(b,n,capacity)=>{if(n){const polygon=worthusCellPolygon(h,b);out.push({...b,...(polygon?{polygon}:{}),systemId:s.id,markedDamagePoints:n,damageCapacity:capacity});}};
- for(const b of big)if(marked>=10){add(b,10,10);marked-=10;}
- for(const b of small)if(marked){add(b,1,1);marked--;}
- for(const b of big)if(marked&&!out.some(x=>x.id===b.id)){const n=Math.min(10,marked);add(b,n,10);marked-=n;}
- if(marked)fail('Damage exceeds source cells');return out;
+ for(const i of result.marked)add(s.damageBoxes[i],cells[i].value,cells[i].value);
+ let remaining=result.remaining;
+ for(const [i,b] of s.damageBoxes.entries())if(remaining&&!result.marked.includes(i)){const capacity=cells[i].value,n=Math.min(capacity,remaining);add(b,n,capacity);remaining-=n;}
+ if(remaining)fail('Damage exceeds source cells');return out;
 }
 export function validateStarbaseLayout(h){
  if(!isStarbase(h)||h.class!=='enormous')fail('Reviewed enormous base layout required');

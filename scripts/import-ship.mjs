@@ -134,7 +134,7 @@ export async function importShip(directory,{apply=false,repositoryRoot=root,exis
  // Preserve the exact source JSON in the repository, not a reconstruction from
  // the expanded runtime weapons. Source extras can be retained independently.
  const archive=resolve(repositoryRoot,'ship-imports',ship.id,'ship.json');
- plan.push(await planExtraCopy(resolve(directory,'ship.json'),archive));
+ if(resolve(directory,'ship.json')!==archive)plan.push(await planExtraCopy(resolve(directory,'ship.json'),archive));
  const review=await readReviewedSource(ship,directory,plan,{apply});
  if(apply)await commitShipImport(repositoryRoot,[ship],plan,{paths,reviews:[review]});
  return {id:ship.id,applied:apply,registered:apply,selectable:apply,ready:!!review,assets,modelStatus:ship.reuseModel===true?'reused':ship.modelDeferred===true?'deferred':ship.modelUrl?'validated':'token',nextStep:review?'Import registers and enables the reviewed ship in one operation.':'Double-check source data, rules and SVG; add source-review.json and source.pdf, then use --apply.',mechanics:'supported',reviewNotes:coverage.findings.filter(f=>f.status==='unverified'&&f.capability!=='assets')};
@@ -150,7 +150,9 @@ export async function importShipBatch(directory,{apply=false,repositoryRoot=root
   const ship=prepareShip(raw,prior),coverage=shipCapabilityReport(raw,{existing:prior});
   if(coverage.activation.blockers.length)throw Error('Unresolved source or mechanics: '+JSON.stringify(coverage.activation.blockers));
   const prepared=await planShipAssets(ship,{repositoryRoot,sourceFor:url=>resolve(folder,basename(url))});
-  plan.push(...prepared.plan,await planExtraCopy(file,resolve(repositoryRoot,'ship-imports',ship.id,'ship.json')));
+  plan.push(...prepared.plan);
+  const archive=resolve(repositoryRoot,'ship-imports',ship.id,'ship.json');
+  if(file!==archive)plan.push(await planExtraCopy(file,archive));
   const review=await readReviewedSource(ship,folder,prepared.plan,{apply});
   if(review)reviews.push(review);
   records.push(ship);reports.push({id:ship.id,ready:!!review,selectable:apply,assets:prepared.assets,mechanics:'supported'});
