@@ -118,6 +118,10 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    if(shot.chargeTurns==null&&shot.rateOfFireTurns==null)throw new RangeError('Choose a charge interval / rate of fire');
    firingInterval(weapon,shot);
   }else if(shot.chargeTurns!==undefined||shot.rateOfFireTurns!==undefined)throw new RangeError('Weapon has no variable firing interval');
+  if(card.id==='medium-blast-cannon'){
+   const ammoType=shot.ammoType??'basic',ammo=ship.private_state?.trial?.weaponReadiness?.[mount.id]?.[shot.gun]?.ammo;
+   if(!['basic','penetrating','cluster'].includes(ammoType)||!Number.isInteger(ammo?.[ammoType])||ammo[ammoType]<=0)throw new RangeError('Selected blast ammunition unavailable');
+  }else if(shot.ammoType!==undefined)throw new RangeError('Ammunition selection requires a blast cannon');
   out.push({...shot,mode});
  }
  const orders=new Map();
