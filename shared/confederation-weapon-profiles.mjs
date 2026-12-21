@@ -24,3 +24,7 @@ export function confederationConstellationCards(){
  phaser.behaviour={armourMode:'normal'};
  return {phaser,interceptor:interceptor('confederation-mk-viii-interceptor','Mk VIII/IX Pulse Interceptor',2,2,3,4,3,3,[null,null,9],-3,false),heavyInterceptor:interceptor('confederation-mk-xii-interceptor','Mk XII Heavy Pulse Interceptor',3,4,4,6,4,2,[null,-4,8],-4,true)};
 }
+
+export function constellationPhotonCard(){
+ return {id:'confederation-photon-torpedo',name:'Photon Torpedo Launcher',class:'Ballistic/Antimatter',modes:['Flash'],powerRequired:4,armingTurns:1,firingOptions:[{turns:1,shots:1,accuracyDamage:{multiplier:2,bonus:10,maximumX:10}}],fireControl:[4,2,-3],intercept:null,classes:['ballistic','antimatter'],source:{publication:'Confed Weapon Table.docx',reference:'W-048 / Constellation SCS'},verification:{sourceReviewed:true,readyForCombat:false}};
+}

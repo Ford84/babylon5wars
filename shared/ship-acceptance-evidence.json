@@ -3331,6 +3331,18 @@
         "schematic": "ef8a10933b6db889f62a15bbbac668899d8d97ad4682bf088062c172cec96b1f",
         "editable": "3b11b117bfc67de389d133c86d8e0ebb7a40e8672dabe8be1448b12b63f0bd20"
       }
+    },
+    "confederation-constellation-v1-2e-st": {
+      "approvalMode": "source-reviewed",
+      "hullId": "confederation-constellation-v1-2e-st",
+      "dataRevision": 1,
+      "sourceSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+      "sourceReview": "Federation Constellation SCS v4 p.1 with Confederation design table, equipment list and weapon cards. Stage 5 revised charts and 725 damage cells checked against both SVGs. Six-box hangar retained with no deployable shuttles by designer direction.",
+      "recordSha256": "0c25b3dfffac76db9eae244a8690d8bb93f4870f5d0e55e8f996fa8f8ccc2b5f",
+      "assets": {
+        "schematic": "ba9a05788ab2be0aea74d1f5ba85ced814da4a7fab454a9d91d5430a7c31eba9",
+        "editable": "bdc48446d1e20417c545b69954008d4baaf8c8e1be8dabb8dda262113ea82c14"
+      }
     }
   }
 }

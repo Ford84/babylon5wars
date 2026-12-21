@@ -568,6 +568,46 @@
             "$ref": "#/$defs/track"
           },
           "description": "Individual source cargo flyer damage tracks"
+        },
+        "projectionTracks": {
+          "type": "object",
+          "properties": {
+            "forward": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/box"
+              },
+              "minItems": 1
+            },
+            "port": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/box"
+              },
+              "minItems": 1
+            },
+            "aft": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/box"
+              },
+              "minItems": 1
+            },
+            "starboard": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/box"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "forward",
+            "port",
+            "aft",
+            "starboard"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -1294,6 +1334,158 @@
         "segments"
       ],
       "additionalProperties": false
+    },
+    "confederationRules": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "interceptorWebRating": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "verified",
+        "interceptorWebRating"
+      ],
+      "additionalProperties": false
+    },
+    "impulseDrive": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "thrusterIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "verified",
+        "thrusterIds"
+      ],
+      "additionalProperties": false
+    },
+    "warpDrive": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "delay": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "engineIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "verified",
+        "delay",
+        "engineIds"
+      ],
+      "additionalProperties": false
+    },
+    "regenerativeShields": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "generatorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "absorption": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxStrength": {
+          "type": "object",
+          "properties": {
+            "forward": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "aft": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "starboard": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "forward",
+            "port",
+            "aft",
+            "starboard"
+          ],
+          "additionalProperties": false
+        },
+        "projectors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "regeneration": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "powerRequired": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "coverage": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "id",
+              "regeneration",
+              "powerRequired",
+              "coverage"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "verified",
+        "generatorId",
+        "absorption",
+        "maxStrength",
+        "projectors"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -1720,6 +1912,13 @@
           "type": "integer",
           "minimum": 1,
           "description": "Printed energy diffuser discharge rating"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shieldType": {
+          "const": "confederation-em-gravitic"
         }
       },
       "required": [

@@ -1,12 +1,12 @@
 // Stage 5 sheet and section charts. Fleet registration remains separate.
 import {constellationSheet,constellationCharts} from './confederation-constellation-scs.mjs';
-import {confederationConstellationCards} from './confederation-weapon-profiles.mjs';
+import {confederationConstellationCards,constellationPhotonCard} from './confederation-weapon-profiles.mjs';
 export function constellationTestHull(){
  const id='custom-test:confederation-constellation',cards=confederationConstellationCards();
- const photon={id:'confederation-photon-torpedo',name:'Photon Torpedo Launcher',class:'Ballistic/Antimatter',modes:['Flash'],powerRequired:4,armingTurns:1,firingOptions:[{turns:1,shots:1,accuracyDamage:{multiplier:2,bonus:10,maximumX:10}}],fireControl:[4,2,-3],intercept:null};
+ const photon=constellationPhotonCard();
  const systems=[],mounts=[];
  const system=(id,kind,section,boxes,armour,extra={})=>{systems.push({id,kind,section,boxes,armour,verified:true,...extra});};
- const arc=(centre,width)=>({verified:true,start:(centre-width/2+360)%360,end:(centre+width/2)%360,coverageDegrees:width,orientation:'source-test'});
+ const arc=(centre,width)=>({verified:true,start:(centre-width/2+360)%360,end:(centre+width/2)%360,coverageDegrees:width,orientation:'ship-relative'});
  const mount=(id,weapon,section,centre,width,boxes,power)=>{system(id,'weapon',section,boxes,2,{powerRequired:power,weaponCardId:weapon.id});mounts.push({id,weaponId:weapon.id,mountNumber:mounts.length+1,section,armour:2,damageBoxes:boxes,individualGuns:1,firingArcVerified:true,arc:arc(centre,width)});};
  system('forward_structure','structure','forward',60,2);system('aft_structure','structure','aft',60,2);system('primary_structure','structure','primary',96,3);
  system('engine','engine','primary',16,2,{iconValue:14,powerRequired:56});system('reactor','reactor','primary',15,4);system('sensors','sensor','primary',6,3,{sensorStrength:9,powerRequired:6});system('command','command','primary',4,4);system('hangar','hangar','forward',6,3);system('jump_aft_centre','jump-engine','primary',28,5);system('tractor','tractor','primary',4,3);

@@ -421,5 +421,17 @@ Both SVGs use the 612 × 792 viewBox. The viewer binds 725 physical
 cells to 49 tracks and renders four separate 36-cell projection reserves.
 Shield depletion uses the regenerative checkpoint. Capacity above 36
 is shown numerically. See tests/confederation-constellation-scs.test.mjs
-and tests/confederation-constellation-battle.test.mjs. Fleet selection
-remains disabled until the registration stage.
+and tests/confederation-constellation-battle.test.mjs. Stage 6 registers the reviewed hull separately from the test fixture.
+
+## Constellation fleet acceptance (Stage 6)
+
+Only confederation-constellation-v1-2e-st enters the Confederation fleet.
+The 1,175-point patrol cruiser uses the reviewed SCS, four shield reserves,
+four warp engines and 24 mounts. The six-box hangar retains its printed
+launch rate of six. Shuttle deployment awaits craft ratings. Use the
+generic tactical counter pending a reviewed model. Battles combining
+Chameleon systems and photon Flash are rejected at setup pending replay support.
+
+Run `node --test tests/confederation-constellation-*.test.mjs` for
+import, registration and battle coverage. Require the PR checks to pass
+before merging. Other Confederation hulls remain outside this acceptance.
