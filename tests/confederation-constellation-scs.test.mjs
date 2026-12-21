@@ -44,3 +44,8 @@ test('every d20 result selects only installed systems in its own section or tran
  assert.deepEqual(h.hitLocationOverrides.primary.tractor,['tractor']);
  assert.deepEqual(h.hitLocationOverrides.primary.jump_drive,['jump_aft_centre']);
 });
+
+test('editable Constellation labels have no missing glyph placeholders',()=>{
+ const svg=readFileSync(new URL('../public/images/confederation-constellation-live.svg',import.meta.url),'utf8');
+ assert.doesNotMatch(svg,/\uFFFD|&#(?:xfffd|65533);/i);
+});
