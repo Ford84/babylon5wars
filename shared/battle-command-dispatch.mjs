@@ -1,3 +1,4 @@
+import {surrenderPrompt,offerSurrender,acceptSurrender} from './ship-surrender.mjs';
 import {chooseDewShipDamage} from './battle-dew-ship-combat.mjs';
 import {recordDewMovementEnd} from './battle-dew-mines.mjs';
 import {chooseForcedJump} from './forced-jump-entry.mjs';
@@ -53,6 +54,12 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.status!=='active')fail('This battle has finished');
  if(!command||typeof command.type!=='string')fail('Choose an available action');
  if(!requiredActors(s).includes(playerId))fail('Wait for your required action');
+ if(surrenderPrompt(s)){
+  if(command.type!=='surrender-accept')fail('Accept the pending surrender first');
+  acceptSurrender(s,playerId,command.shipId);
+  if(!checkVictory(s))settleAutomaticActions(s,die);return s;
+ }
+ if(command.type==='surrender-accept')fail('No surrender awaiting acceptance');
  if(s.dewPending){chooseDewShipDamage(s,playerId,command);endTurn(s,die);return s;}
  if(command.type==='dew-choice')fail('No DEW defender choice pending');
  if(s.forcedJumpPending){const resume=chooseForcedJump(s,playerId,command);context.resumeForcedMovement(s,resume);settleAutomaticActions(s,die);return s;}
@@ -158,6 +165,9 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  let t=trial(ship),e=effectiveCondition(t,s.turn);
  const lock=()=>{markShip(s,ship);};
  if(['power','ew','jump','hangar','vortex','fire'].includes(command.type)&&s.unitPhaseLocks?.[ship.id])fail('This ship has already completed this phase');
+ if(command.type==='surrender-offer'){
+  offerSurrender(s,ship,playerId,command.recipientId);lock();settleAutomaticActions(s,die);return s;
+ }
  if(!((phaseRule(s.phase)?.shipCommands??[]).some(handler=>handler(s,playerId,command,die,{ship,t,e,lock},context))))fail('This action is not available in the current phase');
  settleAutomaticActions(s,die);
  return s;

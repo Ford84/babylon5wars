@@ -31,6 +31,7 @@ export default function BattleJournal({events,ships,members,loadOlder}){
   {!filtered.length&&<p>No loaded events match these filters.</p>}
   <ol>{filtered.filter(e=>!['ew_committed','fire_committed','defence_committed','weapons_fired'].includes(e.event_type)).map(e=>{const p=e.public||{};return <li key={e.id}><strong>Turn {e.turn} · {e.event_type.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}</strong>
   {p.shipId&&<span> · {label(p.shipId)}</span>}
+  {e.event_type==='ship_surrendered'&&<p className="journal-outcome">{label(p.shipId)} surrendered to {label(p.prisonerOf)} and is now their prisoner.</p>}
   {e.event_type==='planet_cracker_fired'&&<><p>Beam Fired · {(p.hexes??[]).map(h=>'('+h.q+','+h.r+')').join(' → ')}</p><p>{(p.removedUnits??[]).length} Units And {(p.removedObjects??[]).length} Scenario Objects Removed · Beam Expended</p></>}
   {e.event_type==='planet_cracker_cancelled'&&<p>Beam Not Expended · {p.reason}</p>}
   {e.event_type==='ablated_armour_initialised'&&<details><summary>Initial Ablated Armour · {(p.rolls??[]).filter(r=>r.reduction>0).length} Systems Reduced</summary>{(p.rolls??[]).map(r=><p key={r.systemId}>{systemLabel(r.systemId,p.shipId)} · D6 {r.roll} · Armour {r.armour}{r.reduction?' · Reduced By '+r.reduction:''}</p>)}</details>}
