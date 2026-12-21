@@ -694,11 +694,7 @@ combined properties, an eligible hybrid can absorb an electromagnetic storm
 strike using the ordinary EM shield option. The test-only hull exercises
 both interactions; shield power, arcs, and EM missile effects remain open.
 
-The provisional Constellation chart preserves original d20 intervals and
-maps the new equipment into defender-selected categories. Primary 9 is shared
-between the original tractor and added jump engine. Projector facing, hybrid
-shield location and new mount placement are provisional design decisions,
-not facts recovered from the original SCS. The test-only hull is
+Stage 5 replaces the provisional groupings with section-specific charts. The test-only hull is
 `shared/confederation-constellation-test.mjs` and is excluded from fleet
 selection. `tests/confederation-constellation-battle.test.mjs` checks all
 installed tracks are reachable and runs a photon/Phaser battle turn. The
@@ -818,3 +814,26 @@ at 10. No additional damage roll is made. Chameleon replay remains excluded.
 Tests: confederation-constellation-weapons, confederation-constellation-battle
 and confederation-torpedoes. The multi-turn test supplies qualifying movement
 and exercises power and damage resolution without driving the browser.
+
+### Stage 5 — Constellation control sheet
+
+Source: Constellation_Reviewed_Editable_Source.zip, reviewed vector layout
+and Federation Constellation 2E/ST v4 p.1 (original SHA-256
+b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be).
+CONFEDERATION B5 wars.docx, Constellation inventory and table override
+the older specifications. The three-pronged tractor symbol on the left
+of primary, just above the aft boundary, has four cells and armour 3.
+Use that track and primary 9. The forward hangar moves to forward 3,
+freeing primary 14–15 for the jump engine. Keep primary 1–8 for structure,
+forward 10–18 and aft 13–18 for structure, and both outer 19–20 transfers.
+The new hybrid, projector, phaser and interceptor ranges are design choices
+for the changed loadout. F/P emitters belong to forward and S/A to aft.
+Group choices stay in their own section. These are revised charts,
+not a transcription of the Federation equipment probabilities.
+
+Both SVGs use the 612 × 792 viewBox. The viewer binds 725 physical
+cells to 49 tracks and renders four separate 36-cell projection reserves.
+Shield depletion uses the regenerative checkpoint. Capacity above 36
+is shown numerically. See tests/confederation-constellation-scs.test.mjs
+and tests/confederation-constellation-battle.test.mjs. Fleet selection
+remains disabled until the registration stage.

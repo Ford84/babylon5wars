@@ -233,7 +233,7 @@ shots into independent single-shot salvos. Existing launcher behaviour remains
 unchanged for other profiles. This profile is not registered for battle setup,
 and the ballistic impact-to-Flash bridge remains outstanding.
 
-### Provisional Constellation battle candidate
+### Historical Constellation candidate (superseded by Stage 5)
 
 The test-only hull in `shared/confederation-constellation-test.mjs` now
 assembles the documented systems and weapons and adapts the original three
@@ -400,3 +400,26 @@ at 10. No additional damage roll is made. Chameleon replay remains excluded.
 Tests: confederation-constellation-weapons, confederation-constellation-battle
 and confederation-torpedoes. The multi-turn test supplies qualifying movement
 and exercises power and damage resolution without driving the browser.
+
+### Stage 5 — Constellation control sheet
+
+Source: Constellation_Reviewed_Editable_Source.zip, reviewed vector layout
+and Federation Constellation 2E/ST v4 p.1 (original SHA-256
+b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be).
+CONFEDERATION B5 wars.docx, Constellation inventory and table override
+the older specifications. The three-pronged tractor symbol on the left
+of primary, just above the aft boundary, has four cells and armour 3.
+Use that track and primary 9. The forward hangar moves to forward 3,
+freeing primary 14–15 for the jump engine. Keep primary 1–8 for structure,
+forward 10–18 and aft 13–18 for structure, and both outer 19–20 transfers.
+The new hybrid, projector, phaser and interceptor ranges are design choices
+for the changed loadout. F/P emitters belong to forward and S/A to aft.
+Group choices stay in their own section. These are revised charts,
+not a transcription of the Federation equipment probabilities.
+
+Both SVGs use the 612 × 792 viewBox. The viewer binds 725 physical
+cells to 49 tracks and renders four separate 36-cell projection reserves.
+Shield depletion uses the regenerative checkpoint. Capacity above 36
+is shown numerically. See tests/confederation-constellation-scs.test.mjs
+and tests/confederation-constellation-battle.test.mjs. Fleet selection
+remains disabled until the registration stage.

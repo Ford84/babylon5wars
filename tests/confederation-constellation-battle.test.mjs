@@ -66,7 +66,7 @@ test('provisional Constellation launches an independent photon hit through a bat
  }finally{setHullScopeResolver(()=>null);}
 });
 
-test('provisional charts expose each installed system and cover every roll',async()=>{
+test('section charts expose each installed system and cover every roll',async()=>{
  const {damageSystemCandidates}=await import('../shared/vorchan-damage.mjs');
  const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
  try{
@@ -304,4 +304,23 @@ test('both Constellation interceptors roll separate damage dice per pulse and re
   trial.guardianModes[mountId]=guardianPowerMode(trial,3,'defensive',mountId,weapon);
   assert.ok(guardianAllowsRole({...args,role:'defensive'}));
  }
+});
+
+test('Constellation SCS markers follow damage and a lost bow transfers to primary',async()=>{
+ const {applyVorchanStandardVolley}=await import('../shared/vorchan-damage.mjs');
+ const {scsDamageMarkers}=await import('../shared/scs-markers.mjs');
+ const h=constellationTestHull();setHullScopeResolver(()=>new Map([[h.id,h]]));
+ try{
+  const state=newCondition(h.id).damage;
+  const volley={state,damage:5,incoming:'forward',locationRoll:19,primaryRoll:9,turn:1};
+  const hit=applyVorchanStandardVolley(volley);
+  assert.equal(hit.state.tracks.tractor.marked,2);
+  assert.deepEqual(scsDamageMarkers(hit.state,h.id).map(b=>b.id),['tractor:1','tractor:2']);
+  const jump=applyVorchanStandardVolley({...volley,damage:6,primaryRoll:14});
+  assert.equal(jump.state.tracks.jump_aft_centre.marked,1);
+  state.tracks.forward_structure.marked=60;
+  state.sectionsLost=['forward'];
+  const transferred=applyVorchanStandardVolley({...volley,locationRoll:6,primaryRoll:1});
+  assert.equal(transferred.state.tracks.primary_structure.marked,2);
+ }finally{setHullScopeResolver(()=>null);}
 });
