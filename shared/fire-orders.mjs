@@ -155,6 +155,7 @@ export function validateDefensiveAssignment({playerId,ships,declarations,assignm
   if(!weapon||weapon.intercept===null)throw new RangeError('Gun cannot intercept');
   const defenderHull=hullProfile(byId.get(a.shipId)?.public_state?.libraryId),prongs=defender.vorlon?.mountIds??[mount.id];
   if(!prongs.every(id=>canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount:defenderHull.weaponMounts.find(m=>m.id===id),directions})))throw new RangeError('Incoming attacker outside defensive firing arc or friendly protection geometry');
+  if(weapon.id==='flak-cannon'&&attack.targetId!==a.shipId&&String(attack.fighter?attack.weaponCategory:attackingHull?.weapons.find(w=>w.id===attackingMount?.weaponId)?.class).toLowerCase()==='laser')throw new RangeError('Flak cannot protect friendly units against lasers');
   used.add(key);out.push({...a});
  }
  return {assignments:out};
