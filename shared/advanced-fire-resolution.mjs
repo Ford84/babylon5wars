@@ -30,9 +30,11 @@ export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},
  if(state?.cooldownTurn===turn||state&&state.turn===turn&&!state.online)return {ready:false,reason:'Sustained weapon offline or cooling down'};
  return rateReadiness({weapon,history:trial.weaponReadiness?.[mountId]?.[gun],turn,order});
 }
-export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,pulseDamageDice=null,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false,sourceProfile=null}){
+export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,pulseDamageDice=null,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false,sourceProfile=null,ammoType='basic'}){
  const hybrid=!!weapon.modeProfiles;weapon=weaponForMode(weapon,'Pulse');if(hybrid)rateOfFireTurns??=weapon.armingTurns;
- const profile=prepareAdvancedWeapon(weapon).pulse;
+ let profile=prepareAdvancedWeapon(weapon).pulse;
+ const blast=weapon.id==='medium-blast-cannon';
+ if(blast){if(!['basic','penetrating','cluster'].includes(ammoType))fail('Invalid blast ammunition');profile={...profile,damage:ammoType==='penetrating'?7:5,grouping:ammoType==='cluster'?4:5,maximum:5};}
  if(!profile)fail('Not a pulse weapon');
  // Older resolved attacks omitted the rate for fixed-interval cards. Only
  // those cards have an unambiguous source-backed fallback; variable-rate
@@ -42,7 +44,7 @@ export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll
  if(!option)fail('Invalid pulse rate of fire');
  const kind=option.volleyCountBonus?'normal':'rapid';
  // Automatic collateral hits have no to-hit margin; roll the base pulse count.
- const result=resolvePulse({profile,option:kind,targetNumber:automaticHit?1:targetNumber,attackRoll:automaticHit?1:attackRoll,volleyRoll});
+ const result=resolvePulse({profile,extraVolleyBonus:blast&&ammoType==='cluster'?1:0,option:kind,targetNumber:automaticHit?1:targetNumber,attackRoll:automaticHit?1:attackRoll,volleyRoll});
  if(!Number.isInteger(damageLoss)||damageLoss<0)fail('Invalid pulse damage critical');
  // Linked pulse mounts share the attack and count roll. The printed pulse
  // maximum applies to each gun, and every resulting pulse is a separate volley.
