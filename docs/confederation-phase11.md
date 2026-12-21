@@ -195,8 +195,7 @@ which still needs source-specific protection, hit-location and dice replay.
 
 The Confederation design explicitly installs a jump engine, and the original
 Constellation SCS installs four warp nacelles. Per designer direction, the
-candidate uses the original five-turn warp delay. The Confederation design
-contains a jump engine but does not state its jump delay, which is left unknown.
+candidate uses the original five-turn warp delay. The Confederation statistics table sets the separate jump delay to 24 turns.
 The original SCS supplies the otherwise missing reactor track (15 boxes,
 armour 4), photon tube track size (eight boxes) and photon fire control
 (+4/+2/−3). The Confederation document takes priority for its changed values.
@@ -275,11 +274,12 @@ GitHub CI, browser test, deployment or fleet registration was performed.
 
 ### Constellation source correction
 
-The original SCS specifies service year 2285, initiative +6, unshielded defence
-14/16, acceleration 3, pivot 2+2, roll 3+3, turn cost and delay 2/3 speed,
-and ramming factor 130. These replace incorrect earlier research values in the
-test-only candidate. The upgraded design does not provide combat points or a
-jump delay; these are not inferred. Its 98 reactor output and revised systems
+The Confederation Constellation Class Patrol Cruiser table takes precedence over
+the older SCS. Use 2247+, 1,175 points, initiative +7, ramming 222, jump delay 24,
+acceleration 2, pivot and roll 2+2, turn cost ¼ speed and delay ½ speed.
+Record 12 (8) [4] forward/aft and 19 (15) [11] port/starboard. Use the first
+values as base defence so active modifiers are applied separately. Verify the
+conditional values during shield acceptance. Its 98 reactor output and revised systems
 come from the Confederation design, while the original source supplies the
 reactor and torpedo tracks. This correction does not activate the hull.
 

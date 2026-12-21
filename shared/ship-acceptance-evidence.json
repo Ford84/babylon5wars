@@ -1261,11 +1261,11 @@
       "hullId": "narn-dsharda-v1-2e-rp2",
       "dataRevision": 1,
       "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 60 CP, service 2216, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "3138f9dad0486a838312ed2085f73fd8a15a5c85ba87997e3cde3bd34894be7a",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 60 CP, service 2216, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained.",
+      "recordSha256": "d59938fe7ad951a1ca58bf8e22ea5fd56831eb9a2373d9880f588dd967117974",
       "assets": {
-        "schematic": "07ed6d6612a1c499f4b94d2af3928c47bc2d242ee13f7c95c92b7d644e8c3552",
-        "editable": "456fbef2ea12bfe2384511cc7c9223b9ef2edd10c92470f62993c504ae479a19"
+        "schematic": "92a2f978ca33e26c71fd5e2bd4c05f272843a2a24c8f7f9138639de5f4df2a0c",
+        "editable": "2120fec4e2df9d7b19d10c005b174eeaff3d0c6c76bd41103245a3836067ce79"
       }
     },
     "narn-dsharda-pulse-v1-2e-rp2": {
@@ -1273,11 +1273,11 @@
       "hullId": "narn-dsharda-pulse-v1-2e-rp2",
       "dataRevision": 1,
       "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 80 CP, service 2241, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 67 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "561a473ae98ac69c2232884a1013dc8df51a485eac06c20c2f2ff784fef43b02",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 80 CP, service 2241, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 67 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained.",
+      "recordSha256": "7629c15653df9b1972998562eb1173c47a17c57905367fc39d2a16071ac4a611",
       "assets": {
-        "schematic": "07ed6d6612a1c499f4b94d2af3928c47bc2d242ee13f7c95c92b7d644e8c3552",
-        "editable": "456fbef2ea12bfe2384511cc7c9223b9ef2edd10c92470f62993c504ae479a19"
+        "schematic": "b5bc62d16543b151f0cc47f9fa61d8743eb4abc6d8a9d60e8987c8c1081eb9d3",
+        "editable": "0f7a7ce18d1bcd452492a925cb10f01a2881c69539ac59637a216c2ce5b6c615"
       }
     },
     "narn-dtarn-plasma-v4-2e-v4": {

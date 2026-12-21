@@ -69,3 +69,18 @@ test('Elite hangar launches twelve Sentri then the single fighter and Mograth ju
  applyHangar(b,flag,{launchFighters:[flights[2].id]});assert.ok(flights.every(f=>f.status==='deployed'));
  assert.ok(jumpAvailability(b,escort).ready);openJumpPoint(b,escort,{q:escort.q,r:escort.r,facing:escort.facing},()=>100);closePoint(b,b.jumpPoints[0]);assert.equal(escort.private_state.trial.jump.readyTurn,b.turn+16);assert.equal(jumpRechargeAfterShutdown(CHURIO_MOGRATH,b.turn),b.turn+160);
 });
+
+
+import {CHURIO_BATTLE_DAMAGE,applyChurioBattleDamage} from '../shared/churio-battle-damage.mjs';
+test('Churio preset carries the five recorded damage states into battle',()=>{
+ const entries=validateFleet(applyFleetPreset([opponent],members,'a','standard','free','house-churio'),members,'standard');
+ const rows=entries.map((e,i)=>({id:'s'+i,owner_id:e.ownerId,label:e.catalogId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{...newVorchanTrialState('s'+i,e.ownerId,e.q,e.r,e.facing),libraryId:e.catalogId,shipDataRevision:hullProfile(e.catalogId).dataRevision,...(e.churioDamageSlot!==undefined?{churioDamageSlot:e.churioDamageSlot}:{}),fighterFlights:e.fighterFlights,fighterComplement:fighterPurchase(getBuiltinShip(e.catalogId),e.fighterFlights).flights}}}));
+ const battle=initialiseBattle(rows,members,'standard',{operations:true});
+ for(const [i,expected] of CHURIO_BATTLE_DAMAGE.entries()){
+  const ship=battle.ships.find(s=>s.id==='s'+(i+1)),condition=ship.private_state.trial.condition;
+  for(const [id,n] of Object.entries(expected.marked))assert.equal(condition.damage.tracks[id].marked,n);
+  assert.deepEqual(condition.effects,expected.effects);
+ }
+ assert.throws(()=>validateFleet([...entries,{...entries[2]}],members,'standard'),/duplicate Churio/);
+ assert.throws(()=>applyChurioBattleDamage({},hullProfile(PRIMUS.id),0),/Invalid/);
+});

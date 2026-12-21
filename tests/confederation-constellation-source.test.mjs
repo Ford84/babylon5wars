@@ -10,7 +10,13 @@ import {jumpAvailability} from '../shared/jump-operations.mjs';
 const data=JSON.parse(readFileSync(new URL('../research/confederation/constellation-test-profile.json',import.meta.url)));
 test('test candidate retains original SCS fallback and both independent drives',()=>{
  assert.equal(data.combat_enabled,false);
- assert.equal(data.drives.warp.delay,5);assert.equal(data.drives.jump.delay,null);assert.equal(data.statistics.year,2285);assert.equal(data.statistics.points,null);
+ assert.equal(data.drives.warp.delay,5);assert.equal(data.drives.jump.delay,24);assert.equal(data.statistics.year,2247);assert.equal(data.statistics.points,1175);
+ const ship=constellationTestHull();
+ assert.deepEqual([ship.serviceYear,ship.combatPoints,ship.initiativeBonus,ship.rammingFactor,ship.jumpDelay,ship.warpDrive.delay],[2247,1175,7,222,24,5]);
+ assert.deepEqual(ship.defence,{forward:12,aft:12,port:19,starboard:19});
+ assert.deepEqual(ship.turnCost,[1,1,1,1,2,2,2,2,3,3,3,3]);
+ assert.deepEqual(ship.turnDelay,[1,1,2,2,3,3,4,4,5,5,6,6]);
+ assert.deepEqual([ship.accelerationCost,ship.pivotCost,ship.rollCost],[2,[2,2],[2,2]]);
  assert.deepEqual(data.systems.reactor,{outputDesignNote:98,boxes:15,armour:4,boxAndArmourSource:'original SCS'});
  const photon=data.weapons.find(w=>w.profile==='W-048');assert.equal(photon.boxesEach,8);assert.deepEqual(photon.fireControl,[4,2,-3]);
  const engines=Array.from({length:data.drives.warp.nacelles},(_,i)=>({id:'warp-'+i,kind:'warp-engine',boxes:data.drives.warp.boxesEach,verified:true}));
@@ -19,7 +25,7 @@ test('test candidate retains original SCS fallback and both independent drives',
  assert.equal(warpConfig(hull).engines.length,4);assert.equal(initialBattleWarp(hull).delay,5);assert.equal(impulseConfig(hull).thrusterIds.length,2);
 });
 test('installed jump engine with unspecified delay is reported accurately and cannot depart',()=>{
- const hull=constellationTestHull();setHullScopeResolver(()=>new Map([[hull.id,hull]]));
+ const hull={...constellationTestHull(),jumpDelay:null};setHullScopeResolver(()=>new Map([[hull.id,hull]]));
  try{
   const trial={libraryId:hull.id,condition:newCondition(hull.id),jump:{readyTurn:1},powerAllocation:{turn:1,deactivated:[]}};
   const result=jumpAvailability({turn:1,jumpPoints:[]},{id:'candidate',private_state:{trial}});
