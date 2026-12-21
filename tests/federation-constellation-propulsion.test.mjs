@@ -170,3 +170,34 @@ test('Stage 4F: reactor damage and shutdown constrain available power',()=>{
  assert.throws(()=>calculateReactorBudget({hull:h,shutdown:true,deactivated:['photon_5'],shieldPower:1}),/Insufficient/);
  assert.throws(()=>calculateReactorBudget({hull:h,destroyedSystems:['photon_5'],deactivated:['photon_5']}),/Destroyed systems/);
 });
+
+test('Stage 4G: scoped Federation hull enters automated battle power and initiative phases',async()=>{
+ const {setHullScopeResolver}=await import('../shared/hull-registry.mjs');
+ const {newCondition,projectTrial}=await import('../shared/ship-condition.mjs');
+ const {initialiseAdvancedState}=await import('../shared/advanced-ship-state.mjs');
+ const {initialWeaponHistory}=await import('../shared/weapon-resolution.mjs');
+ const {createBattle,executeBattle}=await import('../shared/automated-battle.mjs');
+ const {newVorchanTrialState}=await import('../shared/vorchan-trial-library.mjs');
+ const {damageSystemCandidates}=await import('../shared/vorchan-damage.mjs');
+ const hull={...h,weapons:[],weaponMounts:[]};
+ setHullScopeResolver(()=>new Map([[hull.id,hull]]));
+ try{
+  const reached=new Set();
+  for(const [section,chart] of Object.entries(hull.hitCharts))
+   for(const [, ,token] of chart)if(token!=='primary')
+    for(const id of damageSystemCandidates(token,section,hull.id))reached.add(id);
+  assert.deepEqual(hull.scs.systems.filter(s=>!reached.has(s.id)).map(s=>s.id),[]);
+  const rows=[{id:'a',owner_id:'p1',q:3,r:10,facing:0},{id:'b',owner_id:'p2',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+  let battle=createBattle(rows,[{user_id:'p1'},{user_id:'p2'}],'standard',{combatFlow:'automatic'});
+  const ship=battle.ships.find(x=>x.id==='a');
+  ship.public_state.libraryId=hull.id;
+  ship.private_state.trial=projectTrial({libraryId:hull.id,condition:newCondition(hull.id),advancedSystems:initialiseAdvancedState(hull),weaponReadiness:initialWeaponHistory(1,hull.id)},1);
+  assert.equal(ship.private_state.trial.condition.damage.regenerativeShields.strength.forward,40);
+  assert.ok(ship.private_state.trial.condition.damage.warpDrive);
+  for(const p of ['p1','p2'])battle=executeBattle(battle,p,{type:'power'},()=>1);
+  for(const p of ['p1','p2'])battle=executeBattle(battle,p,{type:'initiative'},()=>1);
+  assert.notEqual(battle.phase,'power');
+  assert.notEqual(battle.phase,'initiative');
+  assert.equal(battle.ships.find(x=>x.id==='a').private_state.trial.libraryId,hull.id);
+ }finally{setHullScopeResolver(()=>null);}
+});
