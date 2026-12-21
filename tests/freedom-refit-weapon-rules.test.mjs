@@ -105,3 +105,16 @@ test('offensive flak flash is Matter, rounds collateral down and excludes ships'
  assert.deepEqual(result.states.z,z);assert.deepEqual(result.states.s,states.s);
  assert.throws(()=>replayFlashAttack({...args,attack:{...attack,targetId:'s'}}));
 });
+
+test('assigned defensive blast rounds spend selected special ammunition once; unused reserves retain ammunition',()=>{
+ const hull={weaponMounts:[{id:'a',weaponId:'medium-blast-cannon'},{id:'b',weaponId:'medium-blast-cannon'}]};
+ const t={weaponReadiness:{a:{1:{ammo:{basic:18,penetrating:1,cluster:1}}},b:{1:{ammo:{basic:18,penetrating:1,cluster:1}}}}};
+ const assignment={shipId:'station',mountId:'a',gun:1,attackId:'incoming',ammoType:'cluster'};
+ commitBlastRound(t,hull,assignment,1);
+ commitBlastRound(t,hull,assignment,1);
+ assert.deepEqual(t.weaponReadiness.a[1].ammo,{basic:18,penetrating:1,cluster:0});
+ assert.deepEqual(t.weaponReadiness.b[1].ammo,{basic:18,penetrating:1,cluster:1});
+ commitBlastRound(t,hull,{...assignment,ammoType:'penetrating'},3);
+ assert.deepEqual(t.weaponReadiness.a[1].ammo,{basic:18,penetrating:0,cluster:0});
+ assert.throws(()=>commitBlastRound(t,hull,assignment,5));
+});
