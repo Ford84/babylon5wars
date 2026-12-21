@@ -466,7 +466,7 @@
         ],
         "weaponCardId": "particle-cannon",
         "mountNumber": 1,
-        "power": 7
+        "powerRequired": 7
       },
       {
         "id": "w_02",
@@ -557,7 +557,7 @@
         ],
         "weaponCardId": "particle-cannon",
         "mountNumber": 2,
-        "power": 7
+        "powerRequired": 7
       },
       {
         "id": "w_03",
@@ -646,7 +646,7 @@
         ],
         "weaponCardId": "particle-cannon",
         "mountNumber": 3,
-        "power": 7
+        "powerRequired": 7
       },
       {
         "id": "w_04",
@@ -735,7 +735,7 @@
         ],
         "weaponCardId": "particle-cannon",
         "mountNumber": 4,
-        "power": 7
+        "powerRequired": 7
       },
       {
         "id": "w_05",
@@ -824,7 +824,7 @@
         ],
         "weaponCardId": "particle-cannon",
         "mountNumber": 5,
-        "power": 7
+        "powerRequired": 7
       },
       {
         "id": "w_06",
@@ -913,7 +913,7 @@
         ],
         "weaponCardId": "particle-cannon",
         "mountNumber": 6,
-        "power": 7
+        "powerRequired": 7
       },
       {
         "id": "w_07",
@@ -1004,7 +1004,7 @@
         ],
         "weaponCardId": "particle-cannon",
         "mountNumber": 7,
-        "power": 7
+        "powerRequired": 7
       },
       {
         "id": "w_08",
@@ -1095,7 +1095,7 @@
         ],
         "weaponCardId": "particle-cannon",
         "mountNumber": 8,
-        "power": 7
+        "powerRequired": 7
       },
       {
         "id": "w_09",
@@ -1150,7 +1150,7 @@
         ],
         "weaponCardId": "standard-particle-beam",
         "mountNumber": 9,
-        "power": 1
+        "powerRequired": 1
       },
       {
         "id": "w_10",
@@ -1205,7 +1205,7 @@
         ],
         "weaponCardId": "standard-particle-beam",
         "mountNumber": 10,
-        "power": 1
+        "powerRequired": 1
       },
       {
         "id": "w_11",
@@ -1257,7 +1257,7 @@
         ],
         "weaponCardId": "standard-particle-beam",
         "mountNumber": 11,
-        "power": 1
+        "powerRequired": 1
       },
       {
         "id": "w_12",
@@ -1309,7 +1309,7 @@
         ],
         "weaponCardId": "standard-particle-beam",
         "mountNumber": 12,
-        "power": 1
+        "powerRequired": 1
       },
       {
         "id": "w_13",
@@ -1361,7 +1361,7 @@
         ],
         "weaponCardId": "standard-particle-beam",
         "mountNumber": 13,
-        "power": 1
+        "powerRequired": 1
       },
       {
         "id": "w_14",
@@ -1413,7 +1413,7 @@
         ],
         "weaponCardId": "standard-particle-beam",
         "mountNumber": 14,
-        "power": 1
+        "powerRequired": 1
       },
       {
         "id": "w_15",
@@ -1468,7 +1468,7 @@
         ],
         "weaponCardId": "standard-particle-beam",
         "mountNumber": 15,
-        "power": 1
+        "powerRequired": 1
       },
       {
         "id": "w_16",
@@ -1523,7 +1523,7 @@
         ],
         "weaponCardId": "standard-particle-beam",
         "mountNumber": 16,
-        "power": 1
+        "powerRequired": 1
       },
       {
         "id": "forward_structure",
@@ -5994,7 +5994,7 @@
         ],
         "sensorStrength": 6,
         "iconValue": 6,
-        "power": 4
+        "powerRequired": 4
       },
       {
         "id": "sensors_2",
@@ -6157,7 +6157,7 @@
         ],
         "sensorStrength": 6,
         "iconValue": 6,
-        "power": 4
+        "powerRequired": 4
       },
       {
         "id": "command",
@@ -7102,6 +7102,6 @@
   "specialNotes": [
     "Unique specialty unit; one per fleet intended.",
     "Primary hit rolls 15–17 sensors; 18 reactor, confirmed by user.",
-    "Hangar launch rate 6 per bay is provisional; printed 6 is fighter capacity, not explicit launch rate."
+    "Launch/recovery rate 6 per bay retained as directed; no legal fighters currently available."
   ]
 }
