@@ -29,7 +29,7 @@ import {initialVorchanDamage,applyVorchanStandardVolley,rollVorchanDamage} from 
 import {facingDirections} from './weapon-targeting.mjs';
 import {attackId} from './weapon-resolution.mjs';
 import {hexDistance} from './phases.mjs';
-import {applyRegenerativeAttack} from './regenerative-combat.mjs';
+import {shieldPulseRemainders,applyRegenerativeAttack} from './regenerative-combat.mjs';
 export function adjudicateVorchanShipTier({firePlayerOrder,ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={},cssDamageJournal={},cssDefenderChoices={},cssTrackReplay=false,cssBeamJournal=null,cssBurstJournal=null,cssEPJournal=null,cssFlashJournal=null,scenario={}}){
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
@@ -106,22 +106,23 @@ export function adjudicateVorchanShipTier({firePlayerOrder,ships,attacks,rollJou
    ledger=selected.ledger;baseSection=selected.section;
   }
   const deferArmour=state=>queueStructureArmourLoss(state,{weapon,attackId:shot.id,targetHull,sourceHull:sh,incoming,relative:direction.relative,sideChoice:rolled.subVolleys?.[0]?.sideChoice??choice.sideChoice});
-  let rolledDamage=shot.mode==='Pulse'?buildPulseDamage({weapon,sourceProfile:sh,rateOfFireTurns:shot.rateOfFireTurns,targetNumber:shot.targetNumber,attackRoll:shot.roll,automaticHit:!!shot.collateralFor,volleyRoll:rolled.volleyRoll,pulseDamageDice:rolled.pulseDamageDice??null,shield:shot.pulseStack?null:shot.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:(shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0)+(scenario?.terrainType==='nebula'?1:0)}):rollVorchanDamage({committedShot:shot,libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':shadowPiercingClass(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}),terrain:scenario?.terrainType??'clear-space',damageLoss:(modernShotModifiers(shot,shooter.private_state?.trial)?.damageLoss??(shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0))+(scenario?.terrainType==='nebula'&&weapon.id!=='mass-driver'?rolled.damageDice.length:0)});
+  let rolledDamage=shot.mode==='Pulse'?buildPulseDamage({weapon,sourceProfile:sh,rateOfFireTurns:shot.rateOfFireTurns,targetNumber:shot.targetNumber,attackRoll:shot.roll,automaticHit:!!shot.collateralFor,volleyRoll:rolled.volleyRoll,pulseDamageDice:rolled.pulseDamageDice??null,shield:shot.pulseStack||targetHull?.regenerativeShields?null:shot.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:(shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0)+(scenario?.terrainType==='nebula'?1:0)}):rollVorchanDamage({committedShot:shot,libraryId:shooter.private_state?.trial?.libraryId||shooter.public_state?.libraryId,mountId:shot.mountId,chargeTurns:shot.chargeTurns??3,dice:rolled.damageDice,range:hexDistance(shooter,target),mode:shot.mode||'Standard',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':shadowPiercingClass(hullProfile(target.public_state?.libraryId)||{class:'heavy_combat'}),terrain:scenario?.terrainType??'clear-space',damageLoss:(modernShotModifiers(shot,shooter.private_state?.trial)?.damageLoss??(shooter.private_state?.trial?.condition?.effects?.weapons?.[shot.mountId]?.damageLoss||0))+(scenario?.terrainType==='nebula'&&weapon.id!=='mass-driver'?rolled.damageDice.length:0)});
   if(shot.pulseStack){
    const r=replayPulseAllocation({stack:shot.pulseStack,units:ships,states,damage:rolledDamage,assignments:rolled.pulseAssignments??[],shadowTendrils:rolled.pulseTendrils??{},playerId:shot.pulseStack.defenderId,turn,attackId:shot.id,weaponOrigin:weaponTechnologyOrigin(weapon,sh)});
    if(!r.complete){pending.push({attackId:shot.id,type:'pulse',actorId:r.pending.actorId,choices:r.pending.choices.map(x=>x.key),pulse:r.pending.index});break;}
    Object.assign(states,r.states);outcomes.push({attackId:shot.id,targetId:target.id,targetIds:shot.pulseStack.eligibleIds,damage:rolledDamage.damage,trace:r.trace});continue;
   }
   const a=target.private_state?.trial?.advancedSystems;
+  if(targetHull?.regenerativeShields&&weapon.id!=='mass-driver'){
+   const regen=applyRegenerativeAttack({state:states[target.id],hull:targetHull,damage:rolledDamage,relative:direction.relative,attackerKind:shooter.kind??'ship',range:hexDistance(shooter,target),weapon,faceChoice:choice.regenerativeFacing});
+   states[target.id]=regen.state;rolledDamage=regen.damage;
+    if(shot.mode==='Pulse')rolledDamage=shieldPulseRemainders(rolledDamage,shot.breakdown?.shield,weapon);
+  }
   if(shot.mode==='Sustained')rolledDamage=sustainedDamage({weapon,trial:shooter.private_state.trial,mountId:shot.mountId,targetId:target.id,damage:rolledDamage,shield:shot.breakdown?.shield,adaptiveArmour:targetAdaptive});
   if(a&&shot.mode!=='Pulse'&&shot.mode!=='Sustained'){
    const h=hullProfile(shooter.public_state?.libraryId||shooter.private_state?.trial?.libraryId),mount=h.weaponMounts.find(m=>m.id===shot.mountId);
    const type=weaponTypeForRecord(weapon,shot.mode),weaponCategory=type.classes??type.id;
    Object.assign(rolledDamage,defensiveDamage({damage:rolledDamage.damage,shield:shot.breakdown?.shield,adaptiveArmour:a.adaptiveArmour,weaponCategory,triPhasic:weapon.shieldBypass==='tri-phasic'}));
-  }
-  if(targetHull?.regenerativeShields&&weapon.id!=='mass-driver'){
-   const regen=applyRegenerativeAttack({state:states[target.id],hull:targetHull,damage:rolledDamage,relative:direction.relative,attackerKind:shooter.kind??'ship',range:hexDistance(shooter,target),weapon,faceChoice:choice.regenerativeFacing});
-   states[target.id]=regen.state;rolledDamage=regen.damage;
   }
   if(a?.adaptiveArmour&&rolledDamage.damage>0)exposures.push({targetId:target.id,attackId:shot.id,weaponCategory:weaponTypeForRecord(weapon,shot.mode).classes??weaponTypeForRecord(weapon,shot.mode).id,damageBeforeArmour:rolledDamage.damage,...(rolledDamage.exposureTurn?{continuationId:JSON.stringify([shot.id,rolledDamage.exposureTurn])}:{})});
   if(weapon.id==='mass-driver'){

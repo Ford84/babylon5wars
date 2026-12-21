@@ -1,3 +1,4 @@
+import {absorbShieldVolleys} from './shields.mjs';
 import {hasConfederationRules,isFighterAttack} from './confederation-rules.mjs';
 import {regenerativeConfig,absorbRegenerativeVolleys} from './regenerative-shields.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
@@ -18,7 +19,15 @@ export function regenerativeFacing(relative,choice,options){
  if(!choices.includes(choice))throw new RangeError('Regenerative shield boundary requires defender choice');
  return choice;
 }
-// Called after conventional protection and before hit-location splitting.
+// Pulse damage is rolled before facing selection. Apply the conventional
+// shield to each remainder only after the projection has spent strength.
+export function shieldPulseRemainders(damage,shield,weapon){
+ if(!damage.pulse||!shield||weapon?.shieldBypass==='tri-phasic')return damage;
+ const result=absorbShieldVolleys({shield},damage.pulseVolleys,{mode:'pulse'});
+ return {...damage,pulseVolleys:result.damage,damage:result.damage.reduce((n,v)=>n+v,0),
+  shieldAbsorbed:result.absorbed.reduce((n,v)=>n+v,0)};
+}
+// Called before conventional protection and hit-location splitting.
 // Rakes and piercing are one volley; individual pulses remain independent.
 export function applyRegenerativeAttack({state,hull,damage,relative,attackerKind,range,weapon,faceChoice}){
  const config=regenerativeConfig(hull);

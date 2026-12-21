@@ -112,7 +112,7 @@ test('interceptors apply their printed fire control to target classes',async()=>
  }finally{setHullScopeResolver(()=>null);}
 });
 
-test('Constellation provisional hybrid and regenerative layers apply in sequence',async()=>{
+test('Constellation spends projection strength before hybrid damage protection',async()=>{
  const {hullProfile}=await import('../shared/hull-registry.mjs');
  const {VORCHAN_LIBRARY_RECORD}=await import('../shared/vorchan-trial-library.mjs');
  const {adjudicateVorchanShipTier}=await import('../shared/vorchan-tier-adjudicator.mjs');
@@ -125,6 +125,10 @@ test('Constellation provisional hybrid and regenerative layers apply in sequence
   assert.equal(result.complete,true,JSON.stringify(result.pending));
   const state=result.states.target;
   assert.equal(state.regenerativeShields.strength.forward,26);
+  // Twin Array rolls 1+4. EM-first would incorrectly charge the projection only 1.
+  const small=adjudicateVorchanShipTier({ships:[source,target],attacks:[attack],rollJournal:[{attackId:attack.id,roll:1,locationRoll:10,damageDice:[1]}],turn:1});
+  assert.equal(small.complete,true);
+  assert.equal(small.states.target.regenerativeShields.strength.forward,31);
   assert.equal(state.tracks.forward_structure.marked,0);
  }finally{setHullScopeResolver(()=>null);}
 });

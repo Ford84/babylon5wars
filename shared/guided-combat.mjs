@@ -31,7 +31,7 @@ import {VORCHAN_LIBRARY_RECORD as LIB} from './vorchan-trial-library.mjs';
 import {resolveVorchanShipFire,attackId} from './weapon-resolution.mjs';
 import {offensiveMisfire} from './unreliable-systems.mjs';
 import {facingDirections} from './weapon-targeting.mjs';
-import {applyRegenerativeAttack,regenerativeFacingChoices} from './regenerative-combat.mjs';
+import {shieldPulseRemainders,applyRegenerativeAttack,regenerativeFacingChoices} from './regenerative-combat.mjs';
 import {hexDistance} from './phases.mjs';
 import {CENTAURI_HIT_CHARTS,hitLocation,fighterFlightStatus,resolveFighterVolleys} from './centauri-combat-data.mjs';
 import {damageSystemCandidates,vorchanDamageProfile,rollVorchanDamage,applyVorchanStandardVolley} from './vorchan-damage.mjs';
@@ -196,13 +196,8 @@ function advanceGuidedCombatStep(s,playerId,command,die){
     r.damage=flashDamage(weapon,a,source.private_state.trial.condition.effects.weapons[a.mountId]??{},d.damageDice,hull,range);
     r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage});return false;
    }
-   r.damage=a.mode==='Pulse'?buildPulseDamage({weapon,sourceProfile:hull,rateOfFireTurns:a.rateOfFireTurns,targetNumber:a.targetNumber,attackRoll:a.roll,automaticHit:!!a.collateralFor,volleyRoll:d.volleyRoll,pulseDamageDice:d.pulseDamageDice??null,shield:a.pulseStack?null:a.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:(source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0)+(s.scenario?.terrainType==='nebula'?1:0)}):rollVorchanDamage({committedShot:a,libraryId:source.private_state.trial.libraryId,mountId:a.mountId,chargeTurns:a.chargeTurns||1,dice:d.damageDice,range,mode:a.mode,terrain:s.scenario?.terrainType??'clear-space',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':primaryOnlyShadow(hullProfile(target.public_state.libraryId))?'medium':hullProfile(target.public_state.libraryId).class,damageLoss:(modernShotModifiers(a,source.private_state.trial)?.damageLoss??(source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0))+(s.scenario?.terrainType==='nebula'&&weapon.id!=='mass-driver'?d.damageDice.length:0)});
-   if(a.mode==='Sustained')r.damage=sustainedDamage({weapon,trial:source.private_state.trial,mountId:a.mountId,targetId:target.id,damage:r.damage,shield:a.breakdown?.shield,adaptiveArmour:targetAdaptive});
-   else if(a.mode!=='Pulse'&&target.private_state?.trial?.advancedSystems){
-    const defence=defensiveDamage({damage:r.damage.damage,shield:a.breakdown?.shield,adaptiveArmour:target.private_state.trial.advancedSystems.adaptiveArmour,weaponCategory:weaponTypeForRecord(weapon,a.mode).classes??weaponTypeForRecord(weapon,a.mode).id,triPhasic:weapon.shieldBypass==='tri-phasic'});
-    r.damage={...r.damage,...defence};
-   }
    const targetHull=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId);
+   r.damage=a.mode==='Pulse'?buildPulseDamage({weapon,sourceProfile:hull,rateOfFireTurns:a.rateOfFireTurns,targetNumber:a.targetNumber,attackRoll:a.roll,automaticHit:!!a.collateralFor,volleyRoll:d.volleyRoll,pulseDamageDice:d.pulseDamageDice??null,shield:a.pulseStack||targetHull?.regenerativeShields?null:a.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:(source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0)+(s.scenario?.terrainType==='nebula'?1:0)}):rollVorchanDamage({committedShot:a,libraryId:source.private_state.trial.libraryId,mountId:a.mountId,chargeTurns:a.chargeTurns||1,dice:d.damageDice,range,mode:a.mode,terrain:s.scenario?.terrainType??'clear-space',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':primaryOnlyShadow(hullProfile(target.public_state.libraryId))?'medium':hullProfile(target.public_state.libraryId).class,damageLoss:(modernShotModifiers(a,source.private_state.trial)?.damageLoss??(source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0))+(s.scenario?.terrainType==='nebula'&&weapon.id!=='mass-driver'?d.damageDice.length:0)});
    return finishGuidedDamage(s,weapon,source,target,targetHull);
   }else fail('No dice are due at this step');
  }else if(command.type==='combat-ok'){
@@ -341,6 +336,12 @@ function finishGuidedDamage(s,weapon,source,target,targetHull){
     }
     const regen=applyRegenerativeAttack({state:r.states[a.targetId],hull:targetHull,damage:r.damage,relative:direction.relative,attackerKind:source.kind??'ship',range:hexDistance(source,target),weapon,faceChoice:s.choices[a.id]?.regenerativeFacing});
     r.states[a.targetId]=regen.state;r.damage=regen.damage;
+    if(a.mode==='Pulse')r.damage=shieldPulseRemainders(r.damage,a.breakdown?.shield,weapon);
+   }
+   if(a.mode==='Sustained')r.damage=sustainedDamage({weapon,trial:source.private_state.trial,mountId:a.mountId,targetId:target.id,damage:r.damage,shield:a.breakdown?.shield,adaptiveArmour:target.private_state?.trial?.advancedSystems?.adaptiveArmour});
+   else if(a.mode!=='Pulse'&&target.private_state?.trial?.advancedSystems){
+    const defence=defensiveDamage({damage:r.damage.damage,shield:a.breakdown?.shield,adaptiveArmour:target.private_state.trial.advancedSystems.adaptiveArmour,weaponCategory:weaponTypeForRecord(weapon,a.mode).classes??weaponTypeForRecord(weapon,a.mode).id,triPhasic:weapon.shieldBypass==='tri-phasic'});
+    r.damage={...r.damage,...defence};
    }
    if(weapon.id==='mass-driver')return applyGuidedMassDriver(s);
    if(a.pulseStack){r.pulseBase=structuredClone(r.states);d.pulseAssignments=[];r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage});return false;}

@@ -171,11 +171,11 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    const result=resolveEmMissileImpact({condition:{damage:current}},{hull:targetHull,turn,regenerativeFacing:emFace,systemId:id,systemPower:fixedSystemPower(targetHull),structureRoll:v.structureRoll,capacity:system?.kind==='structure'?shockReactorCapacityForHull(targetHull):null});
    current=result.trial.condition.damage;trace.push({hitIndex:i+1,...result.effect});continue;
   }
-  let defence=defensiveDamage({damage:v.damage,shield:p.shield,adaptiveArmour,weaponCategory:standardDamageCategory});
   const facingChoices=regenerativeGeometryChoices({hull:hullProfile(current.libraryId),attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',choice:c.regenerativeFacing});
   if(facingChoices)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'regenerative',choices:facingChoices},baseSectionLedger:ledger};
-  const regen=applyRegenerativeFromGeometry({state:current,hull:hullProfile(current.libraryId),damage:defence,attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',faceChoice:c.regenerativeFacing});
-  current=regen.state;defence=regen.damage;
+  const regen=applyRegenerativeFromGeometry({state:current,hull:hullProfile(current.libraryId),damage:{damage:v.damage},attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',faceChoice:c.regenerativeFacing});
+  current=regen.state;
+  const defence=defensiveDamage({damage:regen.damage.damage,shield:p.shield,adaptiveArmour,weaponCategory:standardDamageCategory});
   const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,turn,attackerId:s.sourceId,shadowReroll:v.shadowReroll??null,diffuserJournal:c.diffuserJournal??[],damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:standardDamageCategory,weaponOrigin:standardDamageOrigin??ballisticWeaponOrigin(s,sensorProfile(p.origin)),ionicProfile:standardDamageCategory==='ballistic'?profile(s).confederationIonicProfile:undefined,incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
   if(r.requiresChoice)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:r.choiceType,choices:r.choices,...(r.diffuserPending?{diffuserPending:r.diffuserPending}:{})},baseSectionLedger:ledger};
   current=r.state;trace.push(...r.trace);

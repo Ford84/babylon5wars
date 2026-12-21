@@ -8,7 +8,7 @@ const hull=constellationTestHull(),config=regenerativeConfig(hull);
 const fresh=()=>initialRegenerativeShields(config);
 const hit=(state,volleys)=>absorbRegenerativeVolleys(state,{face:'forward',absorption:config.absorption,volleys});
 const plan=(state,orders={},options={})=>planRegenerativePower(config,state,{turn:state.turn+1,orders,...options});
-test('Constellation applies a single hybrid and then the forward projection',()=>{
+test('Constellation applies the forward projection before a single hybrid',()=>{
  const hybrids=hull.scs.systems.filter(s=>s.shieldType==='confederation-em-gravitic');
  assert.deepEqual(hybrids.map(s=>[s.arc.start,s.arc.end]),[[270,90],[0,180],[90,270],[180,0]]);
  assert.ok(hybrids.every(s=>s.arc.coverageDegrees===180&&s.powerRequired===undefined));
@@ -18,8 +18,9 @@ test('Constellation applies a single hybrid and then the forward projection',()=
  const selected=selectShield(snapshot,{...args,selectedId:'hybrid_0'});
  const web=hull.confederationRules.interceptorWebRating;
  assert.deepEqual([hull.defence.forward,hull.defence.port].map(n=>[n,n+shieldHitModifier(selected),n+shieldHitModifier(selected)-web]),[[12,8,4],[19,15,11]]);
- const result=hit(fresh(),absorbShieldVolleys(selected,[55]).damage);
- assert.deepEqual(result.volleys,[{absorbed:10,spent:10,damage:41}]);
+ const result=hit(fresh(),[55]);
+ assert.deepEqual(result.volleys,[{absorbed:10,spent:10,damage:45}]);
+ assert.deepEqual(absorbShieldVolleys(selected,result.volleys.map(v=>v.damage)).damage,[41]);
  assert.equal(result.state.strength.port,36);
  assert.equal(result.state.strength.forward,26);
 });

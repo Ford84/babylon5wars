@@ -789,15 +789,16 @@ Tests in tests/confederation-constellation-{source,propulsion}.test.mjs.
 
 Confederation Rules Compendium §§5–6 and CONFEDERATION B5 wars.docx,
 Constellation equipment list. Designer directions supersede the old
-same-hex fighter exception. Apply one strength-4 hybrid shield from the
-four confirmed 180° arcs, then one regenerative projection. The web
+same-hex fighter exception. Resolve damage against the regenerative
+projection first. Apply one strength-4 hybrid shield from the four confirmed
+180° arcs only to the remainder of each volley or pulse. The web
 affects accuracy only. Defence progresses 12/8/4 forward and aft and
 19/15/11 abeam. Hybrid power recovery is unspecified, so no power credit
 is assigned. Retain the test fixture's single-facing projector assignments.
 Designer clarification (21 December 2026) — each volley costs the facing
 one strength per damage point stopped, up to the lower of its remaining
 strength and its absorption rating. Apply the limit independently to each
-pulse. Pass excess damage to the hull. For example, two 12-point pulses
+pulse. Pass any excess through other shields before hull damage. For example, two 12-point pulses
 reaching a fresh Constellation projection spend 20 of 36 and pass 4 through.
 The existing per-turn capacity plan now caps stored strength when a boost
 expires. Regeneration can restore empty projections. Determine final
