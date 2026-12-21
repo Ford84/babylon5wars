@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import ship from '../shared/ships/confederation/confederation-constellation-v1-2e-st.mjs';
 import {convert} from '../scripts/scs-vectors/convert-constellation.mjs';
 import test from 'node:test';
@@ -114,5 +115,22 @@ test('both playable editions bind every printed box to the imported system and d
   const stale=svg.replace('x="262.375" y="290.5"','x="0" y="0"');
   assert.notEqual(stale,svg);
   assert.equal(convert(stale),svg);
+ }
+});
+
+test('both playable sheets fill the portrait panel with the supplied ship image',()=>{
+ for(const path of [ship.scsImage,ship.scsImage.replace('-v1-schematic','-live')]){
+  const svg=readFileSync(new URL('../public'+path,import.meta.url),'utf8');
+  const images=svg.match(/<image [^>]+\/>/g);
+  assert.equal(images.length,2);
+  const photo=images.find(i=>i.includes('data-constellation-portrait'));
+  assert.ok(photo);
+  const [x,y,width,height]=['x','y','width','height'].map(k=>Number(photo.match(new RegExp(' '+k+'="([\\d.]+)"'))[1]));
+  assert.deepEqual([x,y,width,height],[18,18,194.47,109.3]);
+  assert.ok(Math.abs(width*607/1080-height)<.01);
+  assert.ok(x+width<216&&y+height<134);
+  assert.match(photo,/preserveAspectRatio="xMidYMid slice"/);
+  const jpg=Buffer.from(photo.match(/data:image\/jpeg;base64,([^"]+)/)[1],'base64');
+  assert.equal(createHash('sha256').update(jpg).digest('hex'),'79fe26a1d855e5106a55855d152a3290c270d78f3939ab36a4f7783a45cc146b');
  }
 });

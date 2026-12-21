@@ -1,4 +1,4 @@
-import {checkConstellationMarkers} from './scs-vectors/constellation-browser.mjs';
+import {checkConstellationMarkers,compareConstellationSheets} from './scs-vectors/constellation-browser.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
@@ -72,7 +72,8 @@ try{
   }finally{await cdp.detach();}
   assert.equal(warnings.length,0,JSON.stringify(warnings));
   await sheet.screenshot({path:dir+'/'+id+'.png',timeout:60000,animations:'disabled'});
-  if(id===constellationHost)await checkConstellationMarkers(page,sheet);
+  if(id===constellationHost)await checkConstellationMarkers(page,sheet,dir);
+  if(reference)await compareConstellationSheets(page,dir);
   const damageAlignment=reference?{}:await checkBatch2DamageAlignment(page,id,dir,{candidate:id===constellationHost});
   results.push({id,fonts:report,...(damageAlignment?{damageAlignment}:{})});
   console.log('PASS '+id+' '+JSON.stringify(report));

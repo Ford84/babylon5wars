@@ -1,6 +1,12 @@
 # Original Federation Constellation
 
-![Original ship control sheet](original-schematic.svg)
+| Federation reference | Playable Confederation refit |
+| --- | --- |
+| ![Original ship control sheet](original-schematic.svg) | ![Confederation conversion](../../../public/images/confederation-constellation-v1-schematic.svg) |
+
+The playable sheets embed the supplied IMG_0055.webp at 1080 × 607, encoded as JPEG for the viewer. The larger panel fills the available upper-left space inside the page margins. The original reference retains its source image.
+
+The historical browser check saves constellation-comparison.png with the reference, playable sheet and partially damaged sheet from left to right. Check the facing counters, all 49 tracks, the image and the clearances around the title and hit tables. The separate full-damage capture shows every physical box.
 
 The [editable sheet](original-live.svg) preserves the reviewed text and positions. The preview uses outlined glyphs from the project's fonts so it can be viewed without installing them. See [the typography review](review.json) for the font mappings.
 
