@@ -143,3 +143,30 @@ test('Stage 4E: generator shutdown removes coverage and restored coverage starts
  assert.equal(restored.state.strength.forward,4);
  assert.equal(restored.state.strength.aft,0);
 });
+
+import {shockReactorCapacityForHull} from '../shared/advanced-ship-state.mjs';
+test('Stage 4F: provisional installed loads determine nominal reactor capacity',()=>{
+ const fixed=fixedSystemPower(h);
+ assert.equal(shockReactorCapacityForHull(h),103);
+ for(const n of [1,2,3,4])assert.equal(fixed['phaser_'+n],3);
+ for(const n of [5,6,7,8])assert.equal(fixed['photon_'+n],4);
+ for(const n of [9,10])assert.equal(fixed['phaser_'+n],2);
+ for(const p of h.regenerativeShields.projectors)assert.equal(fixed[p.id],2);
+ assert.equal(calculateReactorBudget({hull:h}).availablePower,0);
+});
+test('Stage 4F: released weapon power is shared across extra demands',()=>{
+ const deactivated=['photon_5','photon_6','phaser_1'];
+ const budget=calculateReactorBudget({hull:h,deactivated,purchasedThrust:1,ewPower:2,shieldPower:2,tractorPower:1,sustainedPower:1});
+ assert.equal(budget.availablePower,11);
+ assert.equal(budget.requiredPower,9);
+ assert.equal(budget.unusedPower,2);
+ assert.throws(()=>calculateReactorBudget({hull:h,deactivated,purchasedThrust:4}),/Insufficient/);
+});
+test('Stage 4F: reactor damage and shutdown constrain available power',()=>{
+ assert.throws(()=>calculateReactorBudget({hull:h,reactorLoss:4}),/shortage/i);
+ assert.equal(calculateReactorBudget({hull:h,reactorLoss:4,deactivated:['photon_5']}).unusedPower,0);
+ assert.equal(calculateReactorBudget({hull:h,destroyedSystems:['reactor']}).reactorShutdown,true);
+ assert.equal(calculateReactorBudget({hull:h,shutdown:true}).availablePower,0);
+ assert.throws(()=>calculateReactorBudget({hull:h,shutdown:true,deactivated:['photon_5'],shieldPower:1}),/Insufficient/);
+ assert.throws(()=>calculateReactorBudget({hull:h,destroyedSystems:['photon_5'],deactivated:['photon_5']}),/Destroyed systems/);
+});
