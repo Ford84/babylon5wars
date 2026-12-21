@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "hullIds": [
+    "federation-constellation-v4-2e-st",
+    "confederation-constellation-v1-2e-st"
+  ],
+  "sourceFile": "constellation.glb",
+  "byteLength": 17677572,
+  "format": "glTF 2.0",
+  "meshes": 101,
+  "materials": 64,
+  "images": 28,
+  "author": "morenostefanuto",
+  "source": "https://sketchfab.com/3d-models/constellation-aa7b836e8d5f4c8986b0957d57956842",
+  "license": "Sketchfab Standard",
+  "proposedModelUrl": "/models/ships/federation-constellation.glb.gz",
+  "assetCommitted": false,
+  "redistributionReviewed": false,
+  "orientationReviewed": false,
+  "activationApproved": false
+}
