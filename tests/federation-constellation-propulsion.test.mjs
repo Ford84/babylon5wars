@@ -50,3 +50,21 @@ test('converted Federation shields retain forty strength per facing and Confeder
  const collapsed=adjustRegenerativeCoverage(plan.state,{generatorOnline:false,coverage:plan.state.plan.coverage});
  assert.deepEqual(Object.values(collapsed.strength),[0,0,0,0]);
 });
+
+import {calculateReactorBudget,fixedSystemPower} from '../shared/advanced-ship-state.mjs';
+import {applyReactorCritical} from '../shared/reactor-critical-effects.mjs';
+test('converted shield and propulsion loads use shared reactor surplus',()=>{
+ const fixed=fixedSystemPower(h);
+ assert.equal(fixed.engine,27);
+ assert.equal(fixed.regen_generator,36);
+ assert.equal(Object.values(fixed).reduce((a,b)=>a+b,0),71);
+ assert.equal(calculateReactorBudget({hull:h}).unusedPower,0);
+ assert.throws(()=>calculateReactorBudget({hull:h,purchasedThrust:1}),/Insufficient/);
+ const budget=calculateReactorBudget({hull:h,deactivated:['regen_generator'],purchasedThrust:2,shieldPower:0});
+ assert.equal(budget.thrustPower,6);
+ assert.equal(budget.unusedPower,30);
+ assert.throws(()=>calculateReactorBudget({hull:h,deactivated:['engine'],purchasedThrust:1}),/Offline impulse/);
+ const critical=applyReactorCritical({effects:{reactorLoss:0},damage:{}},h,15);
+ assert.equal(critical.loss,4);
+ assert.equal(calculateReactorBudget({hull:h,deactivated:['regen_generator'],reactorLoss:critical.loss}).unusedPower,32);
+});
