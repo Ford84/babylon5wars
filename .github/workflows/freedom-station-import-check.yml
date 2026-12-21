@@ -3,7 +3,7 @@ on:
   push:
     branches: [freedom-station-megabox-support]
 permissions:
-  contents: read
+  contents: write
 jobs:
   import-check:
     runs-on: ubuntu-latest
@@ -24,5 +24,20 @@ jobs:
           assert.equal(report.registered,false);
           assert.equal(report.selectable,false);
           JS
+      - name: Register reviewed station on PR branch
+        run: |
+          node scripts/import-ship.mjs ship-imports/civilian-freedom-station --apply
+          git diff --stat
+          git status --short
       - if: always()
         run: node --test tests/ship-import-schema.test.mjs tests/megabox-markers.test.mjs tests/freedom-station-mechanics.test.mjs tests/starbase-rules.test.mjs tests/planet-killer-source-evidence.test.mjs
+      - name: Commit registration
+        if: success()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add shared public
+          git diff --cached --stat
+          git diff --cached --quiet && exit 1
+          git commit -m 'Register reviewed Freedom Station for playable combat'
+          git push origin HEAD:freedom-station-megabox-support
