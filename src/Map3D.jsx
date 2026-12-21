@@ -201,7 +201,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
    for(const [id,entry] of instances){
     const {pivot,model,ring}=entry;
     const animation=inputs.current.preferences.animation;
-    if(ring.userData.baseScale)ring.scale.setScalar(ring.userData.baseScale*(inputs.current.actingId===id&&!reducedMotion.matches&&animation!=='instant'?1+.08*Math.sin(time*(animation==='fast'?8:4)):1));
+    if(ring.userData.baseScale)ring.scale.setScalar(ring.userData.baseScale);
     if(pivot.visible)pivot.rotation.y=(pivot.userData.direction||0)*(reducedMotion.matches||animation==='instant'?0:-time*(animation==='fast'?4:2));
     if(model.userData.mapRolling&&!reducedMotion.matches&&animation!=='instant')model.rotation.z=time*Math.PI*(animation==='fast'?2:1);
    }
@@ -430,7 +430,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
    // The sky alone needs a continuous clock; cap its updates and suspend hidden/reduced-motion views.
   const motionTimer=window.setInterval(()=>{
    if(!alive||document.hidden||reducedMotion.matches||renderer.getContext().isContextLost())return;
-   if(inputs.current.preferences.animation!=='instant'&&[...instances].some(([id,e])=>e.pivot.visible||e.model.userData.mapRolling||inputs.current.actingId===id))render();
+   if(inputs.current.preferences.animation!=='instant'&&[...instances].some(([id,e])=>e.pivot.visible||e.model.userData.mapRolling))render();
   },33);
    let skyLast=performance.now();const skyTimer=sky.animated?window.setInterval(()=>{const now=performance.now(),dt=(now-skyLast)/1000;skyLast=now;if(!alive||document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches||renderer.getContext().isContextLost())return;sky.advance(dt);render();},125):null;
   return()=>{alive=false;window.clearInterval(motionTimer);for(const {texture,material} of [...guideTextures.values(),...labelTextures.values()]){texture.dispose();material.dispose();}if(skyTimer!==null)window.clearInterval(skyTimer);sky?.dispose();jumpPlacementLayer.dispose();movementPreviewLayer.dispose();jumpAnimator.dispose();terrainLayer.dispose();earthPass.dispose();clearOverlay();weaponAnimator.dispose();resize.disconnect();removeWheel();unitPool.dispose();clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);disposeDecoderWhenIdle();for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();host.removeChild(renderer.domElement);engine.current=null;};
@@ -438,7 +438,8 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
  useEffect(()=>engine.current?.updateEarthCalibration(),[earthSettings]);
  useEffect(()=>engine.current?.updateMapCalibration(),[settings]);
  useEffect(()=>engine.current?.updateUnits(),[ships,preferences]);
- useEffect(()=>engine.current?.updateMovementPreview(),[preview,preferences,scenarioObjects,terrainHazards]);
+ const hadPreview=useRef(false);
+ useEffect(()=>{if(preview||hadPreview.current){engine.current?.updateMovementPreview();hadPreview.current=!!preview;}},[preview,preferences.preview,scenarioObjects,terrainHazards]);
  useEffect(()=>engine.current?.updateSelection(),[selected,actingId]);
  useEffect(()=>engine.current?.updateJumpPlacement(),[jumpPicker]);
  useEffect(()=>engine.current?.updateCamera(),[navigation.view]);
