@@ -39,3 +39,29 @@ test('blast purchases enforce per-cannon allowance and CP independently',()=>{
  for(const load of [{a:{basic:8,cluster:1}},{a:{penetrating:3}},{a:{basic:20,cluster:1}},{a:{cluster:-1}},{a:{cluster:0.5}},{a:{cluster:'1'}},{a:{cluster:null}},{c:{cluster:1}},{a:{points:0}}])assert.throws(()=>purchaseBlastAmmo(hull,load),RangeError);
  assert.throws(()=>blastLoad({basic:8,cluster:1}),RangeError);
 });
+
+import {buildPulseDamage} from '../shared/advanced-fire-resolution.mjs';
+import {blast} from '../shared/weapons/freedom-refit-cards.mjs';
+import {commitBlastRound} from '../shared/battle-combat-phase.mjs';
+test('authoritative blast pulse damage uses selected ammunition and printed maximum',()=>{
+ const attack={weapon:blast,rateOfFireTurns:2,targetNumber:12,attackRoll:8,volleyRoll:2};
+ assert.deepEqual(buildPulseDamage({...attack,ammoType:'basic'}).pulseVolleys,[5,5]);
+ assert.deepEqual(buildPulseDamage({...attack,ammoType:'penetrating'}).pulseVolleys,[7,7]);
+ assert.deepEqual(buildPulseDamage({...attack,ammoType:'cluster'}).pulseVolleys,[5,5,5,5]);
+ assert.equal(buildPulseDamage({...attack,ammoType:'cluster',volleyRoll:5}).pulseCount,5);
+ assert.equal(buildPulseDamage({...attack,attackRoll:20,ammoType:'cluster'}).pulseCount,0);
+ assert.throws(()=>buildPulseDamage({...attack,ammoType:'unknown'}));
+});
+test('purchased ammunition survives fire completion, misses and repeated resolution',()=>{
+ const hull={weaponMounts:[{id:'a',weaponId:'medium-blast-cannon'},{id:'b',weaponId:'medium-blast-cannon'}]};
+ const {ammunition}=purchaseBlastAmmo(hull,{a:{penetrating:1,cluster:1}});
+ const t={weaponReadiness:Object.fromEntries(Object.entries(ammunition).map(([id,ammo])=>[id,{1:{ammo}}]))};
+ const shot={mountId:'a',gun:1,ammoType:'penetrating',hit:false};
+ commitBlastRound(t,hull,shot,1);commitBlastRound(t,hull,shot,1);
+ assert.deepEqual(t.weaponReadiness.a[1].ammo,{basic:18,penetrating:0,cluster:1});
+ const next=JSON.parse(JSON.stringify(t));
+ commitBlastRound(next,hull,{...shot,ammoType:'cluster'},3);
+ assert.deepEqual(next.weaponReadiness.a[1].ammo,{basic:18,penetrating:0,cluster:0});
+ assert.deepEqual(next.weaponReadiness.b[1].ammo,{basic:20,penetrating:0,cluster:0});
+ assert.throws(()=>commitBlastRound(next,hull,shot,5));
+});
