@@ -238,3 +238,25 @@ test('Stage 5E: provisional printed statistics and shield capacity remain consis
  assert.equal(h.warpDrive.delay,5);
  assert.deepEqual(federationShieldIndicators(h).map(x=>[x.current,x.max]),[[40,40],[40,40],[40,40],[40,40]]);
 });
+
+import {federationConstellationDamageOverlay} from '../shared/federation-constellation-damage-overlay.mjs';
+test('Stage 5G: damage and repair update only the intended source cells',()=>{
+ const damage={tracks:{warp_1:{marked:8},photon_7:{marked:8}}};
+ const marked=federationConstellationDamageOverlay(damage).filter(c=>c.marked);
+ assert.equal(marked.length,16);
+ assert.equal(marked.filter(c=>c.systemId==='warp_1').length,8);
+ assert.equal(marked.filter(c=>c.systemId==='photon_7').length,8);
+ assert.ok(marked.filter(c=>c.systemId==='photon_7').every(c=>c.selector.includes('medium-phaser.5:')));
+ assert.equal(federationConstellationDamageOverlay({tracks:{warp_1:{marked:2}}}).filter(c=>c.marked).length,2);
+ assert.throws(()=>federationConstellationDamageOverlay({tracks:{warp_1:{marked:27}}}),/Invalid damage track/);
+});
+test('Stage 5G: shield indicators independently reflect depletion and recovery',()=>{
+ const hull=federationConstellationPropulsionHull();
+ const damage={regenerativeShields:{strength:{forward:0,aft:40,port:12,starboard:27}}};
+ const values=Object.fromEntries(federationShieldIndicators(hull,damage).map(v=>[v.face,v.current]));
+ assert.deepEqual(values,damage.regenerativeShields.strength);
+ damage.regenerativeShields.strength.forward=4;
+ assert.equal(federationShieldIndicators(hull,damage).find(v=>v.face==='forward').current,4);
+ damage.regenerativeShields.strength.forward=41;
+ assert.throws(()=>federationShieldIndicators(hull,damage),/Invalid shield capacity/);
+});
