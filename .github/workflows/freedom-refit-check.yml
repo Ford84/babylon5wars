@@ -1,0 +1,17 @@
+name: Freedom refit focused checks
+on:
+  push:
+    branches: [freedom-station-2258-refit]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node --test tests/freedom-station-2258-layout.test.mjs tests/freedom-refit-weapon-rules.test.mjs tests/freedom-station-mechanics.test.mjs tests/starbase-rules.test.mjs
+      - run: node --input-type=module -e "import {weaponRecord} from './shared/weapon-catalog.mjs'; for (const id of ['flak-cannon','medium-blast-cannon']) { if (weaponRecord(id).verification.registeredForShipFire !== false) throw Error(id); }"
