@@ -14,8 +14,11 @@
   "source": "https://sketchfab.com/3d-models/constellation-aa7b836e8d5f4c8986b0957d57956842",
   "license": "Sketchfab Standard",
   "proposedModelUrl": "/models/ships/federation-constellation.glb.gz",
-  "assetCommitted": false,
-  "redistributionReviewed": false,
+  "assetCommitted": true,
+  "redistributionReviewed": true,
   "orientationReviewed": false,
-  "activationApproved": false
+  "activationApproved": false,
+  "sourceSha256": "2e770902755f0390edaee699ece294553c4d1ee79842d142d418fcdcfa5753ef",
+  "compressedSha256": "6097c191f5dff5cf0d48c8edcb29cee6dad3e619f371bb343d0ba1afbdccb01e",
+  "compressedBytes": 8061442
 }
