@@ -109,3 +109,37 @@ test('Stage 4D: mapped impulse thrusters use gravitic critical rules',()=>{
  }
  assert.equal(engineCriticalOutcome(15).engineLoss,2);
 });
+
+import {regenerativeProjectorCritical} from '../shared/regenerative-shields.mjs';
+test('Stage 4E: hit location groups resolve to installed shield systems',()=>{
+ const c=regenerativeConfig(h);
+ const ids=[...h.hitLocationOverrides.forward.projector,...h.hitLocationOverrides.aft.projector];
+ assert.deepEqual([...ids].sort(),c.projectors.map(p=>p.id).sort());
+ assert.deepEqual(h.hitLocationOverrides.primary.shield_generator,[c.generatorId]);
+ for(const id of ids)assert.equal(h.scs.systems.find(s=>s.id===id).kind,'regenerative-projector');
+});
+test('Stage 4E: projector criticals reduce regeneration and destruction collapses unsupported facing',()=>{
+ const c=regenerativeConfig(h),initial=initialRegenerativeShields(c);
+ const id=c.projectors[0].id,face=c.projectors[0].coverage[0];
+ const first=regenerativeProjectorCritical(initial,id,16);
+ assert.equal(first.state.losses[id],1);
+ const second=regenerativeProjectorCritical(first.state,id,20);
+ assert.equal(second.state.losses[id],3);
+ const plan=planRegenerativePower(c,second.state,{turn:1});
+ assert.equal(plan.state.plan.projectors[id].rate,1);
+ const fatal=regenerativeProjectorCritical(plan.state,id,25);
+ assert.equal(fatal.destroyed,true);
+ const next=planRegenerativePower(c,fatal.state,{turn:2,dead:[id]});
+ const adjusted=adjustRegenerativeCoverage(next.state,{generatorOnline:true,coverage:next.state.plan.coverage});
+ assert.equal(adjusted.strength[face],0);
+ for(const f of Object.keys(adjusted.strength).filter(f=>f!==face))assert.equal(adjusted.strength[f],40);
+});
+test('Stage 4E: generator shutdown removes coverage and restored coverage starts empty',()=>{
+ const c=regenerativeConfig(h),s=initialRegenerativeShields(c);
+ const off=planRegenerativePower(c,s,{turn:1,deactivated:[c.generatorId]});
+ const collapsed=adjustRegenerativeCoverage(off.state,{generatorOnline:false,coverage:off.state.plan.coverage});
+ assert.deepEqual(Object.values(collapsed.strength),[0,0,0,0]);
+ const restored=planRegenerativePower(c,collapsed,{turn:2,orders:{allocations:{regen_0:{forward:4}}}});
+ assert.equal(restored.state.strength.forward,4);
+ assert.equal(restored.state.strength.aft,0);
+});
