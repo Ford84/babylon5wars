@@ -84,7 +84,7 @@
       {
         "systemId": "hangar_forward",
         "section": "forward",
-        "capacity": 6,
+        "capacity": 7,
         "launchRate": 6,
         "fighters": 6,
         "shuttles": 1
@@ -92,7 +92,7 @@
       {
         "systemId": "hangar_port",
         "section": "port",
-        "capacity": 6,
+        "capacity": 7,
         "launchRate": 6,
         "fighters": 6,
         "shuttles": 1
@@ -100,7 +100,7 @@
       {
         "systemId": "hangar_starboard",
         "section": "starboard",
-        "capacity": 6,
+        "capacity": 7,
         "launchRate": 6,
         "fighters": 6,
         "shuttles": 1
@@ -108,7 +108,7 @@
       {
         "systemId": "hangar_aft",
         "section": "aft",
-        "capacity": 6,
+        "capacity": 7,
         "launchRate": 6,
         "fighters": 6,
         "shuttles": 1
