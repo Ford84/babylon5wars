@@ -46,6 +46,7 @@ export function specialistPlan(paths,{full=false}={}){
  const matched=SPECIALISTS.filter(s=>paths.some(p=>s.paths.test(p)));
  const jobs=full?[...FULL_SPECIALIST_JOBS,...matched.filter(s=>!s.group).map(s=>s.id)]:matched.filter(s=>!s.group).map(s=>s.id);
  const tests=new Set(matched.flatMap(s=>s.tests.map(n=>'tests/'+n+'.test.mjs')));
+ if(paths.some(p=>p.startsWith('docs/historical-scs/constellation/')||p.startsWith('scripts/scs-vectors/')))tests.add('tests/scs-constellation-reference.test.mjs');
  if(paths.some(p=>p.startsWith('scripts/scs-vectors/')||p==='shared/scs-shield-icons.mjs')){
   tests.add('tests/scs-vectors.test.mjs');
   tests.add('tests/confederation-constellation-scs.test.mjs');

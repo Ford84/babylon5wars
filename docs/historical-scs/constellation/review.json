@@ -1,0 +1,14 @@
+{
+  "source": "Federation Constellation Patrol Cruiser, version 4 2E/ST, page 1",
+  "sourceSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+  "reviewedEditableSha256": "ad1169c90607629829d9405bdbe2dc0d0b23f4a9e28406aaefa4c67b7485be4b",
+  "sourceReview": "Source text is unembedded. Retain positioned glyphs and the reviewed editable sheet's mappings. Arial Black and Arial Italic use the reviewed Omni Black and City Medium Italic substitutions. OCR-A BT supplies the speed chart. The static sheet uses the same six bundled faces. Original shield values are 40.",
+  "requiredFonts": [
+    {"family":"Badloc ICG","role":"title","samples":["Federation Constellation Patrol Cruiser"]},
+    {"family":"City","role":"body","samples":["FORWARD HITS","Point Value: 500","6 Shuttles"]},
+    {"family":"Engravers Gothic BT","role":"ratings","samples":["40"]},
+    {"family":"Omni Black","role":"numbers and sections","samples":["13","PRIMARY","FORWARD"]},
+    {"family":"City Medium Italic","role":"credit and firing note","samples":["DESIGN BY TYREL LOHR","accelerated ROF"]},
+    {"family":"OCR-A BT","role":"turn chart","samples":["Speed","Turn Cost","Turn Delay"]}
+  ]
+}
