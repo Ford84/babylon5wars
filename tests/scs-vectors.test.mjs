@@ -1,3 +1,4 @@
+import {convert} from '../scripts/scs-vectors/convert-constellation.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -63,4 +64,26 @@ test('both sheets contain all four native facing icons and no shield damage grid
  const values=shieldIconValues(h,{regenerativeShields:field});
  assert.deepEqual(Object.fromEntries(values.map(v=>[v.face,[v.strength,v.maximum]])),
   {forward:[26,36],port:[0,36],aft:[36,36],starboard:[39,40]});
+});
+
+
+test('Confederation refit uses the native hull, compound bodies and source cell strokes',()=>{
+ const h=constellationTestHull();
+ for(const path of [h.scsImage,h.scsImage.replace('-v1-schematic','-live')]){
+  const svg=readFileSync(new URL('../public'+path,import.meta.url),'utf8');
+  assert.equal(convert(svg),svg);
+  assert.ok(svg.includes(placeVector('hull.constellation').svg));
+  assert.equal(svg.match(/data-key-slot=/g).length,5);
+  const tracks=svg.split('<g data-component="').slice(1);
+  for(const track of tracks){
+   const id=track.split('"')[0];
+   const before=track.split('<rect data-damage-box-id=')[0];
+   assert.match(before,/stroke-width="1\.5" fill="white">\s*$/,id);
+   if(id.endsWith('_structure'))continue;
+   if(id.includes('interceptor'))assert.match(before,/data-source-vector="524"/);
+   else assert.match(before,/data-source-vector="[a-z]/,id);
+   if(id==='jump_aft_centre')assert.match(before,/data-source-vector="jump-engine.vorchan"/);
+   if(id.startsWith('warp_'))assert.match(before,/data-source-vector="warp-engine.1"/);
+  }
+ }
 });
