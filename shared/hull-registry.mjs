@@ -21,6 +21,7 @@ const vorchan={...base,scs:VORCHAN_SCS_IDENTIFICATION};
 // Presentation associations are separate from the source-reviewed SCS and activation records.
 const omegaModelIds=new Set(['earth-omega-v3-2e-sf','earth-omega-pulse-v2-2e-sf','earth-omega-command-destroyer-v2-2e-sf']);
 function attachReviewedModel(h){
+ if(['federation-constellation-v4-2e-st','confederation-constellation-v1-2e-st'].includes(h.id))return {...h,modelUrl:'/models/ships/federation-constellation.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{...h.modelConfig,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
  // Station dimensions are provisional presentation only, never inferred from ramming.
  if(h.id===OUTPOST_ID)return {...h,modelUrl:'/models/ships/shadow-regeneration-outpost.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{mapSize:42,previewSize:84,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
  return omegaModelIds.has(h.id)?{...h,modelUrl:'/models/ships/earth-omega.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{mapRotation:[0,0,0],previewRotation:[0,0,0],...h.modelConfig}}:h;
