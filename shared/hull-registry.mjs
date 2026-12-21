@@ -1,3 +1,4 @@
+import {federationConstellationPropulsionHull} from './federation-constellation-propulsion.mjs';
 import {OUTPOST_ID,outpostScenarioValuation} from './shadow-outpost.mjs';
 import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
 import {isShadowEnhancementId,resolveShadowEnhancement} from './shadow-enhancement-runtime.mjs';
@@ -26,7 +27,9 @@ function attachReviewedModel(h){
  if(h.id===OUTPOST_ID)return {...h,modelUrl:'/models/ships/shadow-regeneration-outpost.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{mapSize:42,previewSize:84,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
  return omegaModelIds.has(h.id)?{...h,modelUrl:'/models/ships/earth-omega.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{mapRotation:[0,0,0],previewRotation:[0,0,0],...h.modelConfig}}:h;
 }
-export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedModel),CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
+// Permanent catalogue identity; combat activation remains gated until weapon review.
+const federationConstellation=attachReviewedModel({...federationConstellationPropulsionHull(),id:'federation-constellation-v4-2e-st',dataRevision:1,source:{title:'Federation Constellation Patrol Cruiser Version 4: 2E/ST',page:1,author:'Tyrel Lohr'},servicePeriod:{from:2285},shuttles:6,fighterComplement:0,weapons:[],weaponMounts:[],selectable:false,automaticCombatReady:false,completeForAutomaticCombat:false,supportedScenarios:[],verification:{readyForCombat:false,activationBlocked:['Weapon profiles and firing arcs require review','Combat and visual acceptance pending']}});
+export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedModel),federationConstellation,CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
 export function createHullRegistry(records,{fallbackId}={}){
  const byId=new Map();
  for(const record of records){
