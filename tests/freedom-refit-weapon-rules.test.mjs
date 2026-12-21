@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {flakIntercept,flakFlash,useFlak,blastLoad,fireBlast,blastCriticalLoss,removeBlastAmmo,destroyBlast} from '../shared/freedom-refit-weapon-rules.mjs';
+import {flakIntercept,flakFlash,useFlak,blastLoad,fireBlast,blastCriticalLoss,removeBlastAmmo,destroyBlast,purchaseBlastAmmo} from '../shared/freedom-refit-weapon-rules.mjs';
 test('flak degradation and laser restrictions',()=>{
  for(const [count,rating,laser] of [[1,-3,-1],[2,-5,-2],[3,-6,-3]]){assert.equal(flakIntercept({count}),rating);assert.equal(flakIntercept({count,laser:true}),laser);}
  assert.equal(flakIntercept({count:2,friendly:true,laser:true}),0);
@@ -28,4 +28,14 @@ test('all 34 mounts inherit section arcs',()=>{
  const sections=d.sourceMechanics.find(m=>m.id==='base-section-arcs').printedData.sections;
  assert.equal(d.weaponMounts.length,34);
  for(const m of d.weaponMounts){assert.equal(m.arc.start,sections[m.section].arcStart);assert.equal(m.arc.end,sections[m.section].arcEnd);}
+});
+
+test('blast purchases enforce per-cannon allowance and CP independently',()=>{
+ const hull={weaponMounts:[{id:'a',weaponId:'medium-blast-cannon'},{id:'b',weaponId:'medium-blast-cannon'},{id:'c',weaponId:'other'}]};
+ assert.equal(purchaseBlastAmmo(hull).points,0);
+ assert.deepEqual(purchaseBlastAmmo(hull,{a:{penetrating:2},b:{cluster:2}}),{ammunition:{a:{basic:18,penetrating:2,cluster:0},b:{basic:18,penetrating:0,cluster:2}},points:36});
+ assert.equal(purchaseBlastAmmo(hull,{a:{penetrating:1,cluster:1}}).points,18);
+ assert.equal(purchaseBlastAmmo(hull,{a:{basic:9,cluster:1}}).points,8);
+ for(const load of [{a:{basic:8,cluster:1}},{a:{penetrating:3}},{a:{basic:20,cluster:1}},{a:{cluster:-1}},{a:{cluster:0.5}},{a:{cluster:'1'}},{a:{cluster:null}},{c:{cluster:1}},{a:{points:0}}])assert.throws(()=>purchaseBlastAmmo(hull,load),RangeError);
+ assert.throws(()=>blastLoad({basic:8,cluster:1}),RangeError);
 });
