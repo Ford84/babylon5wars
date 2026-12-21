@@ -54,7 +54,7 @@ export function validateShipRecord(ship){
  if(!systems.length)bad('scs.systems','Missing systems');
  unique(systems,'scs.systems');const weaponIds=unique(weapons,'weapons');unique(mounts,'weaponMounts');
  const boxes=new Set(),numbers=new Set();let total=0;
- if(systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&b.value!==1))&&(!isShadowOutpost(ship)&&(!planetKillerScenarioValuation(ship)||!planetKillerWeightedLayout(ship))||systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&b.value!==1&&(s.kind!=='structure'||b.value!==10)))))bad('scs.systems','Invalid source-specific weighted damage cells');
+ if(systems.some(s=>array(s.damageBoxes).some(b=>b.value!==undefined&&(!Number.isSafeInteger(b.value)||b.value<1||b.value!==1&&s.kind!=='structure'))))bad('scs.systems','Invalid weighted damage cells');
  for(const s of systems){
   const p='scs.systems.'+s.id;
   if(!integer(s.armour))bad(p+'.armour','Expected nonnegative integer');
