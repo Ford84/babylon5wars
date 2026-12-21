@@ -82,3 +82,26 @@ test('blast critical thresholds, owner selection, and depletion survive serializ
  assert.deepEqual(destroyed.ammo,{basic:0,penetrating:0,cluster:0});
  assert.throws(()=>fireBlast({...destroyed,destroyed:false}));
 });
+
+import {flak} from '../shared/weapons/freedom-refit-cards.mjs';
+import {flashDamage,replayFlashAttack} from '../shared/flash-damage.mjs';
+import {newSentriFlight} from '../shared/centauri-combat-data.mjs';
+import {initialVorchanDamage} from '../shared/vorchan-damage.mjs';
+test('offensive flak flash is Matter, rounds collateral down and excludes ships',()=>{
+ for(let die=1;die<=10;die++){const d=flashDamage(flak,{hit:true},{},[die]);assert.equal(d.damage,die+2);assert.equal(d.collateral,Math.floor((die+2)/4));assert.equal(d.matter,true);assert.ok(!d.plasma);}
+ assert.equal(flashDamage(flak,{hit:false}).matter,true);
+ const id='minbari-sharlin-v3-2e-sf',source={id:'a',owner_id:'p1',q:1,r:-1,facing:3,public_state:{libraryId:id}};
+ const flight=(id,owner_id,q=0)=>({...newSentriFlight(),id,owner_id,kind:'fighter-flight',q,r:0,facing:0,status:'deployed'});
+ const b=flight('b','p2'),c=flight('c','p1'),z=flight('z','p2',4),ship={id:'s',owner_id:'p2',q:0,r:0,facing:0,public_state:{libraryId:id}};
+ const states={a:initialVorchanDamage(id),b,c,z,s:initialVorchanDamage(id)};
+ const attack={id:'a:flak:1',shipId:'a',targetId:'b',mountId:'flak',hit:true,collateralAspect:{direction:'forward',relative:0}};
+ const args={units:[source,b,c,z,ship],states,attack,weapon:flak,damageDice:[10]};
+ let result=replayFlashAttack(args);const journal=[];
+ for(let i=0;!result.complete&&i<20;i++){const p=result.pending;journal.push({type:p.type,targetId:p.targetId,value:p.choices[0]});result=replayFlashAttack({...args,journal});}
+ assert.equal(result.complete,true);
+ assert.equal(result.states.b.fighters.filter(f=>f.destroyed).length,1);
+ assert.equal(result.states.b.fighters.filter(f=>f.damage===3).length,5);
+ assert.ok(result.states.c.fighters.every(f=>f.damage===3));
+ assert.deepEqual(result.states.z,z);assert.deepEqual(result.states.s,states.s);
+ assert.throws(()=>replayFlashAttack({...args,attack:{...attack,targetId:'s'}}));
+});
