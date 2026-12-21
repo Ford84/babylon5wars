@@ -16,7 +16,8 @@ export function useFlak(state,turn,mode){
 const types=['basic','penetrating','cluster'];
 export function blastLoad({basic=20,penetrating=0,cluster=0}={}){
  const ammo={basic,penetrating,cluster};
- if(types.some(t=>!Number.isInteger(ammo[t])||ammo[t]<0)||basic+(penetrating+cluster)*10>basic+penetrating+cluster0||penetrating+cluster>2)throw new RangeError('invalid blast ammunition');
+ const total=basic+penetrating+cluster;
+ if(types.some(t=>!Number.isSafeInteger(ammo[t])||ammo[t]<0)||total>20||(penetrating+cluster)*10>total)throw new RangeError('invalid blast ammunition');
  return ammo;
 }
 export function fireBlast(state,type='basic'){
