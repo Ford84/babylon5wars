@@ -1,3 +1,4 @@
+import {federationConstellationPhaserCards} from './federation-constellation-weapon-profiles.mjs';
 import {confederationConstellationCards,constellationPhotonCard} from './confederation-weapon-profiles.mjs';
 import {prepareAdvancedWeapon} from './advanced-weapon-profiles.mjs';
 import {IMPORTED_WEAPONS,IMPORTED_WEAPON_DEFINITIONS} from './imported-weapons.mjs';
@@ -20,7 +21,8 @@ const constellationCards=[...Object.values(confederationConstellationCards()),co
  if(record.modes.some(m=>m==='Sustained'||m==='Pulse'))prepareAdvancedWeapon(record);
  return {record:{...record,verification:{...record.verification,registeredForShipFire:record.id!=='confederation-photon-torpedo'}},behaviours:[]};
 });
-const definitions=[...constellationCards,...BUILTIN_WEAPON_DEFINITIONS.filter(x=>x.record.firingOptions),...promoted,...BUILTIN_WEAPON_DEFINITIONS.filter(x=>!x.record.firingOptions)];
+const federationMediumPhaser={record:{...federationConstellationPhaserCards()[0],verification:{readyForCombat:false,registeredForShipFire:true}},behaviours:[]};
+const definitions=[federationMediumPhaser,...constellationCards,...BUILTIN_WEAPON_DEFINITIONS.filter(x=>x.record.firingOptions),...promoted,...BUILTIN_WEAPON_DEFINITIONS.filter(x=>!x.record.firingOptions)];
 if(new Set([...BUILTIN_WEAPON_DEFINITIONS,...IMPORTED_WEAPON_DEFINITIONS].map(x=>x.record.id)).size!==BUILTIN_WEAPON_DEFINITIONS.length+IMPORTED_WEAPON_DEFINITIONS.length)throw new Error('Duplicate weapon module ID');
 for(const {record:w} of definitions)if(w.firingOptions)for(const m of w.modes){executableShipMode(m);if(w.class==='Gravitic'&&w.id!=='gravity-net')throw new RangeError('Unreviewed gravitic weapon '+w.id);if((m==='Special'||w.class==='Electromagnetic')&&!['electro-pulse-gun','gravity-net','shock-cannon','burst-beam','lightning-cannon','discharge-gun','discharge-cannon','lightning-gun','discharge-pulsar','vortex-disruptor'].includes(w.id))throw new RangeError('Unreviewed special weapon '+w.id);}
 export const WEAPON_CATALOG=freeze(Object.fromEntries(definitions.map(({record:w,behaviours,modeOverrides})=>[w.id,{...w,behaviour:{...weaponTypeBehaviour(weaponTypeForRecord(w).id),...composeWeaponBehaviours(behaviours),...modeOverrides}}])));
