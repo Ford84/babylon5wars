@@ -54,3 +54,26 @@ export function shadowTendrilMarkers(hull,damage){
   return [{id:t.id,systemId:t.systemId,side:t.side,rect:[...r],stored:a.stored,capacity:a.capacity,destroyed:a.destroyed}];
  });
 }
+
+ // Ammunition is a private consumable, not a damage track. Missing history
+ // must never imply a full or empty magazine on an opponent's sheet.
+export function blastAmmunitionMarkers(hull,trial){
+ if(!trial)return [];
+ return Object.entries(hull?.scs?.ammunitionTracks??{}).flatMap(([mountId,track])=>{
+  const ammo=trial.weaponReadiness?.[mountId]?.[1]?.ammo;
+  if(!ammo||!['basic','penetrating','cluster'].every(k=>Number.isSafeInteger(ammo[k])&&ammo[k]>=0))return [];
+  const remaining=ammo.basic+ammo.penetrating+ammo.cluster;
+  if(!Array.isArray(track.cells)||track.cells.length!==track.capacity||remaining>track.capacity)return [];
+  return track.cells.map((cell,i)=>({...cell,mountId,remaining,capacity:track.capacity,marked:i<track.capacity-remaining}));
+ });
+}
+
+import {hangarBayStates} from './hangar-bays.mjs';
+export function stationHangarSummary(hull,trial,carrierId,shuttles=[],flights=[]){
+ if(hull?.id!=='civilian-freedom-station-2258'||!trial?.condition?.damage)return [];
+ return hangarBayStates(hull,trial).map(b=>{
+  const fighters=flights.filter(f=>f.carrierId===carrierId&&f.hangarBayId===b.systemId&&f.status==='aboard').reduce((n,f)=>n+(f.fighters??[]).filter(c=>!c.destroyed&&(!c.droppedOut||c.repairing)).length,0);
+  const craft=shuttles.filter(c=>c.carrierId===carrierId&&c.hangarBayId===b.systemId&&c.status==='aboard');
+  return {...b,fighterCount:fighters,shuttleCount:craft.length,craft:craft.map(c=>({id:c.id,label:c.label,damage:c.damage??0,boxes:c.stats?.boxes??hull.hangar.shuttleDamageBoxes})),lossRequired:Math.max(0,fighters+craft.length-b.capacity)};
+ });
+}

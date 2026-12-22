@@ -430,3 +430,123 @@ test('Both source-reviewed bases register and validate deployment together, or r
  }
  assert.throws(()=>validateFleet([{...fleet[0],speed:1},fleet[1]],players,'standard','free'),/speed zero/);
 });
+
+test('Registered 2258 Freedom Station completes automatic rotation in actual guided operations',()=>{
+ const h=hullProfile('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
+ for(const direction of ['clockwise']){
+  const rows=[
+   {id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{}}}},
+   {id:'enemy',label:enemy.name,owner_id:'p2',q:4,r:4,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}
+  ];
+  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+  const events=[];let steps=0;
+  while(s.status==='active'&&s.turn<3&&steps++<800){
+   const actor=requiredActors(s)[0];assert.ok(actor,'No actor in '+s.phase);
+   s=executeBattle(JSON.parse(JSON.stringify(s)),actor,defaultBattleAction(s,actor),n=>Math.min(n,2));
+   events.push(...s.journal);
+  }
+  assert.equal(s.turn,3);
+  const base=s.ships.find(u=>u.id==='base');
+  assert.deepEqual([base.q,base.r,base.speed],[14,13,0]);
+  assert.equal(base.facing,direction==='fixed'?0:direction==='clockwise'?2:4);
+  assert.equal(base.baseRotation,direction);
+  const rotations=events.filter(e=>e.type==='starbase_rotated'&&e.shipId==='base');
+  assert.deepEqual(rotations.map(e=>e.turn),direction==='fixed'?[]:[1,2]);
+  assert.ok(!events.some(e=>e.type==='initiative_rolled'&&e.shipId==='base'));
+ }
+});
+
+import {applyHangar,hangarOptions} from '../shared/carrier-operations.mjs';
+import {carrierBayOccupants} from '../shared/carrier-bay-operations.mjs';
+import {blastAmmunitionMarkers} from '../shared/scs-markers.mjs';
+test('Stage 9: activated Freedom Station fleet validation, live shuttle transfers and guided blast fire',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
+ assert.equal(h.selectable,true);
+ const fighterFlights={'centauri-sentri-v3-2e-sf':8},blastLoadout={w_33:{penetrating:2},w_34:{cluster:2}};
+ const fleet=[{ownerId:'p1',catalogId:h.id,q:14,r:13,facing:0,speed:0,fighterFlights,blastLoadout,baseRotation:'clockwise'},{ownerId:'p2',catalogId:enemy.id,q:14,r:10,facing:3,speed:0,fighterFlights:{}}];
+ assert.equal(validateFleet(fleet,players,'standard','free').length,2);
+ const rows=fleet.map((f,i)=>({id:i?'enemy':'base',label:i?enemy.name:h.name,owner_id:f.ownerId,q:f.q,r:f.r,facing:f.facing,speed:f.speed,private_state:{trial:{libraryId:f.catalogId,shipDataRevision:i?enemy.dataRevision:h.dataRevision,fighterFlights:f.fighterFlights,blastLoadout:f.blastLoadout,baseRotation:f.baseRotation}}}));
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ let base=s.ships.find(u=>u.id==='base');
+ const occupants=carrierBayOccupants(s,base);
+ assert.equal(occupants.length,56);
+ assert.equal(occupants.filter(c=>c.kind==='fighter').length,48);
+ assert.equal(occupants.filter(c=>c.kind==='shuttle').length,8);
+ for(const b of h.hangar.bays)assert.equal(occupants.filter(c=>c.bayId===b.systemId).length,7);
+ const shuttles=s.shuttles.filter(u=>u.carrierId==='base');
+ assert.equal(shuttles.length,8);
+ const shuttle=shuttles[0],bay=shuttle.hangarBayId;
+ assert.ok(hangarOptions(s,base).aboard.includes(shuttle.id));
+ applyHangar(s,base,{launch:[shuttle.id]});
+ assert.equal(shuttle.status,'deployed');
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ const craft=s.shuttles.find(u=>u.id===shuttle.id);
+ assert.equal(craft.status,'deployed');
+ assert.ok(hangarOptions(s,base).recover.includes(craft.id));
+ applyHangar(s,base,{recover:[craft.id],recoveryBays:{[craft.id]:bay}});
+ assert.equal(craft.status,'aboard');assert.equal(craft.hangarBayId,bay);
+ let steps=0,shots=0;const events=[];
+ while(s.status==='active'&&s.turn<2&&steps++<800){
+  const actor=requiredActors(s)[0];assert.ok(actor,'No actor in '+s.phase);
+  let action=defaultBattleAction(s,actor);
+  if(s.phase==='fire_commit'&&actor==='p1'){
+   const card=h.weapons.find(w=>w.id==='medium-blast-cannon');
+   assert.deepEqual(card.modes,['Pulse']);
+   const shot={shipId:'base',targetId:'enemy',mountId:'w_33',gun:1,role:'offensive',mode:card.modes[0],order:1,ammoType:'penetrating'};
+   action={...action,fire:{shots:[shot]}};shots++;
+  }
+  s=executeBattle(JSON.parse(JSON.stringify(s)),actor,action,n=>n===20?1:Math.min(n,2));
+  events.push(...s.journal);
+ }
+ assert.equal(s.turn,2);assert.equal(shots,1);
+ base=s.ships.find(u=>u.id==='base');
+ assert.equal(base.facing,1);assert.deepEqual([base.q,base.r,base.speed],[14,13,0]);
+ const t=base.private_state.trial;
+ assert.deepEqual(t.weaponReadiness.w_33[1].ammo,{basic:18,penetrating:1,cluster:0});
+ assert.deepEqual(t.weaponReadiness.w_34[1].ammo,{basic:18,penetrating:0,cluster:2});
+ assert.equal(blastAmmunitionMarkers(h,t).filter(b=>b.marked).length,1);
+ assert.ok(events.some(e=>e.type==='weapons_fired'));
+});
+
+test('Stage 9: registered station fighter sortie and local reactor casualty settlement',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
+ const rows=[{id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{'centauri-sentri-v3-2e-sf':8}}}},{id:'enemy',label:enemy.name,owner_id:'p2',q:14,r:10,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}];
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ let base=s.ships.find(u=>u.id==='base');
+ const flight=s.fighterFlights.find(f=>f.carrierId===base.id),bay=flight.hangarBayId;
+ applyHangar(s,base,{launchFighters:[flight.id]});
+ const deployed=s.fighterFlights.find(f=>f.carrierId===base.id&&f.status==='deployed');
+ assert.ok(deployed);
+ assert.equal(carrierBayOccupants(s,base).length,50);
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ const returning=s.fighterFlights.find(f=>f.id===deployed.id);
+ const opponent={...newRazikFlight(),id:'sortie-opponent',owner_id:'p2',kind:'fighter-flight',status:'deployed'};
+ let exchange=prepareFighterExchange([returning,opponent],[{attackerId:returning.id,targetId:opponent.id}],()=>({allowed:true,range:0,direction:'forward'}),()=>1,s.turn);
+ assert.ok(exchange.attacks[0].result.hits>0);
+ while(fighterExchangePrompt(exchange)){const prompt=fighterExchangePrompt(exchange);exchange=advanceFighterExchange(exchange,prompt.actorId,prompt.slots[0]);}
+ assert.ok(exchange.damageLog.length>0);
+ Object.assign(returning,exchange.flights.find(f=>f.id===returning.id));
+ const recover=hangarOptions(s,base).fighterSupport.recover.filter(f=>f.flightId===returning.id).map(f=>f.id);
+ assert.equal(recover.length,6);
+ applyHangar(s,base,{recoverFighters:recover,recoveryBays:Object.fromEntries(recover.map(id=>[id,bay]))});
+ assert.equal(carrierBayOccupants(s,base).length,56);
+ const t=base.private_state.trial,reactor=h.scs.systems.find(v=>v.id==='reactor_forward');
+ t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.boxes+reactor.armour}).state;
+ assert.equal(t.condition.damage.tracks.forward_structure.marked,80);
+ assert.equal(t.condition.damage.shipDestroyed,false);
+ const options=hangarOptions(s,base);
+ assert.equal(options.rate,36);
+ assert.equal(options.lossRequired,14);
+ const loss=options.bays.filter(b=>b.section==='forward').flatMap(b=>b.occupants.map(v=>v.id));
+ assert.equal(loss.length,14);
+ applyHangar(s,base,{loss});
+ assert.equal(carrierBayOccupants(s,base).length,42);
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ assert.equal(hangarOptions(s,base).lossRequired,0);
+ const primary=h.scs.systems.find(v=>v.id==='reactor_primary');
+ base.private_state.trial.condition.damage=applyFlashSystem({state:base.private_state.trial.condition.damage,systemId:primary.id,damage:primary.boxes+primary.armour}).state;
+ assert.equal(base.private_state.trial.condition.damage.shipDestroyed,true);
+});
+
+import {newRazikFlight} from '../shared/centauri-combat-data.mjs';
+import {prepareFighterExchange,advanceFighterExchange,fighterExchangePrompt} from '../shared/fighter-combat.mjs';

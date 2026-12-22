@@ -1,3 +1,4 @@
+import {blastCriticalLoss,removeBlastAmmo,destroyBlast} from './freedom-refit-weapon-rules.mjs';
 import {reconcileBattleWarpDamage} from './battle-warp.mjs';
 import {applyReactorCritical} from './reactor-critical-effects.mjs';
 import {elintPodCapacity} from './confederation-sensors.mjs';
@@ -63,7 +64,8 @@ export function effectiveCondition(trial,turn){
  const locked=new Set(selfRepairLockedSystems(c));
  const destroyed=systems.filter(s=>(d.tracks[s.id]?.marked||0)>=systemDamageCapacity(hull,s)||locked.has(s.id)).map(s=>s.id);
  const dead=id=>destroyed.includes(id);
- const reactorId=systems.find(s=>s.kind==='reactor')?.id??'reactor';
+ // Enormous bases have independent section reactors; only the primary reactor governs global power.
+ const reactorId=(isStarbase(hull)?systems.find(s=>s.kind==='reactor'&&s.section==='primary'):systems.find(s=>s.kind==='reactor'))?.id??'reactor';
  const specialist=specialistCondition(hull,d,turn);
  const shipDestroyed=specialist.shipDestroyed||!!d.shipDestroyed||dead('primary_structure')||dead('primary-structure')||dead(reactorId)&&reactorDestroysHull(hullProfile(trial.libraryId));
  const command=commandEffects(hullProfile(trial.libraryId),trial,turn);
@@ -130,6 +132,7 @@ export function projectTrial(trial,turn){
  }
  if(isCapacitorHull(h)&&n.vorlonPower)n.vorlonPower=reconcileCapacitors(h,n.vorlonPower,n.condition);
  const c=effectiveCondition(n,turn);
+ for(const id of c.destroyedSystems){if(hullWeapon(n.libraryId,id)?.id==='medium-blast-cannon')for(const gun of Object.values(n.weaponReadiness?.[id]??{}))if(gun.ammo)gun.ammo=destroyBlast(gun).ammo;}
  n.destroyedSystems=c.destroyedSystems;
  n.systemDamage=Object.fromEntries(Object.entries(n.condition.damage.tracks).filter(([,v])=>v.marked).map(([id,v])=>[id,v.marked]));
  n.thrusterDamageBoxes=Object.fromEntries(Object.keys(hullThrusters(trial.libraryId)).map(id=>[id,selfRepairLockedSystems(n.condition).includes(id)?systemDamageCapacity(h,hullSystems(trial.libraryId).find(s=>s.id===id)):n.condition.damage.tracks[id].marked]));
@@ -148,7 +151,7 @@ export function criticalChecksForShip(trial,turn){
  if(regen?.plan&&regen.turn===turn)for(const id of Object.keys(regen.plan.criticalModifiers))if(systems.has(id)&&c.damage.tracks[id].marked<systems.get(id).boxes)checks.push({id:id+':regenerative-overcharge',systemId:id,kind:'regenerative-overcharge',excess:0});
  return checks;
 }
-export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,diffuserSegments=null){
+export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,diffuserSegments=null,blastSelection=null){
  if(!Number.isInteger(roll)||roll<(check.kind==='ionic-rocket'?2:1)||roll>20||secondaryRoll!==null&&(!Number.isInteger(secondaryRoll)||secondaryRoll<1||secondaryRoll>20))throw new RangeError('Invalid critical die');
  const n=structuredClone(trial),c=n.condition,e=c.effects,id=check.systemId,sys=hullSystems(trial.libraryId).find(system=>system.id===id),marked=c.damage.tracks[id].marked,rocket=check.kind==='ionic-rocket',burst=check.kind==='overthrust'?0:burstCriticalModifier(trial,turn,id),ionic=check.kind==='overthrust'?0:ionicCriticalModifier(trial,turn,id),regenModifier=c.damage.regenerativeShields?.turn===turn?c.damage.regenerativeShields.plan?.criticalModifiers?.[id]??0:0,enhancement=(rocket?2-marked:0)+enhancementCriticalModifier(hullProfile(trial.libraryId)||LIB,trial,id)+burst+ionic+regenModifier,m=roll+marked+enhancement,overthrust=check.kind==='overthrust'?{excess:check.excess}:null;
  const entry={systemId:id,roll,modifier:marked+enhancement,total:m,kind:check.kind,effects:[],modifierBreakdown:{...(rocket?{ionicRocket:2}:{marked,excess:sys.kind==='thruster'?(overthrust?.excess||0):0}),...criticalBonusBreakdown(hullProfile(trial.libraryId)||LIB,trial,id),...(burst?{burst}: {}),...(ionic?{ionic}: {})}};
@@ -180,6 +183,13 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,dif
    if(effectiveThrusterRating(hullThrusters(trial.libraryId)[id],e.thrusters[id])===0)c.damage.tracks[id].marked=sys.boxes;
    entry.modifier+=overthrust?.excess||0;entry.total=total;entry.effects=[...(outlet?['Outlet Failure']:[]),...(efficiency?['Reduced Efficiency']:[]),...(ignored?['First Gravitic Efficiency Critical Ignored']:[])];
   }else if(sys.kind==='weapon'){
+   if(hullWeapon(n.libraryId,id)?.id==='medium-blast-cannon'){
+    const gun=n.weaponReadiness?.[id]?.[1],ammo=gun?.ammo;if(!ammo)throw new RangeError('Missing blast ammunition history');
+    const required=blastCriticalLoss(ammo,m);
+    if(required&&blastSelection===null)return {trial:n,result:{...entry,effects:[`Select ${required} ammunition round(s) to destroy`]},requiresSecondary:false,blastPending:{ammo:{...ammo},required}};
+    if(required){gun.ammo=removeBlastAmmo(ammo,blastSelection,required);entry.effects.push(`${required} ammunition round(s) destroyed`);}
+    return {trial:projectTrial(n,turn),result:entry,requiresSecondary:false};
+   }
    const crit=weaponCritical({systemId:id,roll,marked,modifier:enhancement,libraryId:trial.libraryId});
    const w=e.weapons[id]||{rangeLoss:0,damageLoss:0},card=hullWeapon(trial.libraryId,id),barrelCritical=arrayBarrelCritical(card,m);
    if(!(barrelCritical)&&crit.effects.includes('range_penalty_worsened'))w.rangeLoss++;
@@ -272,6 +282,7 @@ export function finishShipTurn(trial,turn,die=rollDie){
   if(!['officers','magazine','control-destroyed'].includes(check.kind)&&n.condition.damage.tracks[check.systemId].marked>=hullSystems(n.libraryId).find(system=>system.id===check.systemId).boxes)continue;
   const roll=die(20);let resolved=resolveShipCritical(n,turn,check,roll);
   if(resolved.requiresSecondary)resolved=resolveShipCritical(n,turn,check,roll,die(20));
+  if(resolved.blastPending){const selection={};let left=resolved.blastPending.required;for(const type of ['basic','cluster','penetrating']){selection[type]=Math.min(left,resolved.blastPending.ammo[type]);left-=selection[type];}resolved=resolveShipCritical(n,turn,check,roll,null,null,selection);}
   if(resolved.diffuserPending)throw new RangeError('Diffuser critical requires a guided defender decision');
   n=resolved.trial;
   if(resolved.result.magazineExplosion){const journal=[];for(;;){const replay=replayMagazineExplosion({state:n.condition.damage,explosion:resolved.result.magazineExplosion,journal});if(replay.complete){n.condition.damage=replay.state;resolved.result.magazineTrace=replay.trace;break;}const p=replay.pending;journal.push({kind:p.kind,volley:p.volley,value:p.kind==='system'?p.choices[0]:die(20)});}}

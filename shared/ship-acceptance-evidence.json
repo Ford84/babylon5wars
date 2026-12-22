@@ -3355,6 +3355,18 @@
         "schematic": "9c478b120c6aa33c1f6489f4aab21072b284d870389416d06be300285509eb7e",
         "editable": "1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739"
       }
+    },
+    "civilian-freedom-station-2258": {
+      "approvalMode": "source-reviewed",
+      "hullId": "civilian-freedom-station-2258",
+      "dataRevision": 1,
+      "sourceSha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+      "sourceReview": "User-directed 2258 refit; approved Stage 6.7 vector artwork and mapped geometry; Stage 7 and 8A–8E regression checks passed. Compulsory clockwise rotation authorised. Hull valuation provisional; browser and full battle acceptance deferred to Stage 9.",
+      "recordSha256": "7933ce670905af4f1499caf93bfd103c9bc0ed9bc40cecaf4942b66523690bb3",
+      "assets": {
+        "schematic": "4fb004f50a88ce9f3f13a4bd361273c4ea3d2a20e8911a52cd332f2823ccecf0",
+        "editable": "6fe9bd3ca458582953c4d0ac4622ee87cd2cfc710511be3cbdd9d310592f5421"
+      }
     }
   }
 }

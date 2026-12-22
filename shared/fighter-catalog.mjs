@@ -104,7 +104,10 @@ export function fighterAllowedInHangar(ship,f){
  if(isShadowFighter(f)||hasFighterBombCarrier(ship))return false;
  if(isVorlonAssaultFighter(f))return fighterHangarBoxCost(f)===2&&reviewedVorlonFighterCarrier(ship)&&ship.hangar.fighters>=2;
  const h=ship?.hangar;
- return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&factionKey(f.faction)===factionKey(ship.faction)&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
+ // Freedom Station is independent; permit conventional contemporary six-craft flights.
+ // Keep this exception hull-specific, not a blanket Civilian faction exemption.
+ const freedom=ship?.id==='civilian-freedom-station-2258'&&f?.selectable!==false&&f?.fighterCount===6&&fighterHangarBoxCost(f)===1&&Number.isFinite(f.serviceYear)&&f.serviceYear<=ship.serviceYear&&!['Vorlon','Vorlon Empire','Shadow','Shadows'].includes(f.faction);
+ return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&(freedom||factionKey(f.faction)===factionKey(ship.faction))&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
 }
 // Shared purchase-unit accounting: ordinary flight = six boxes; reviewed
 // super-heavy singleton = two. The same helper drives the fleet UI.
