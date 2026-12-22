@@ -1,4 +1,4 @@
-import {regenerativeGeometryChoices,regenerativeFacing} from './regenerative-combat.mjs';
+import {regenerativeGeometryChoices,regenerativeFacing,regenerativeHexFacings} from './regenerative-combat.mjs';
 import {advancedEMImmune} from './advanced-armour.mjs';
 import {resolveEmMissileImpact} from './permanent-power-loss.mjs';
 import {fixedSystemPower,shockReactorCapacityForHull} from './advanced-ship-state.mjs';
@@ -134,9 +134,9 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    if(advancedEMImmune(targetHull,sensorProfile(p.origin),{technologyOrigin:ballisticWeaponOrigin(s,sensorProfile(p.origin))})){trace.push({hitIndex:i+1,kind:'em-immune'});continue;}
    if(p.shield?.strength>0&&!p.shield.absorptionDisabled){trace.push({hitIndex:i+1,kind:'shielded'});continue;}
    if(current.regenerativeShields){
-    const facingChoices=regenerativeGeometryChoices({hull:targetHull,attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',choice:c.regenerativeFacing});
+    const facingChoices=regenerativeGeometryChoices({hull:targetHull,attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',choice:c.regenerativeFacing,incoming:p.direction});
     if(facingChoices)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'regenerative',choices:facingChoices},baseSectionLedger:ledger};
-    emFace=regenerativeFacing(p.incoming.relative,c.regenerativeFacing);
+    emFace=regenerativeFacing(p.incoming.relative,c.regenerativeFacing,targetHull.id==='federation-constellation-v4-2e-st'||targetHull.id==='custom-test:federation-constellation'?{incoming:p.direction,hexFacings:regenerativeHexFacings(p.origin,p.targetGeometry,p.incoming.relative)}:undefined);
    }
    const protectedHit=resolveEmMissileImpact({condition:{damage:current}},{hull:targetHull,turn,shield:p.shield,regenerativeFacing:emFace,protectionOnly:true});
    if(protectedHit.effect.kind==='shielded'){trace.push({hitIndex:i+1,...protectedHit.effect});continue;}
@@ -171,9 +171,9 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    const result=resolveEmMissileImpact({condition:{damage:current}},{hull:targetHull,turn,regenerativeFacing:emFace,systemId:id,systemPower:fixedSystemPower(targetHull),structureRoll:v.structureRoll,capacity:system?.kind==='structure'?shockReactorCapacityForHull(targetHull):null});
    current=result.trial.condition.damage;trace.push({hitIndex:i+1,...result.effect});continue;
   }
-  const facingChoices=regenerativeGeometryChoices({hull:hullProfile(current.libraryId),attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',choice:c.regenerativeFacing});
+  const facingChoices=regenerativeGeometryChoices({hull:hullProfile(current.libraryId),attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',choice:c.regenerativeFacing,incoming:p.direction});
   if(facingChoices)return {attack:a,state:current,trace,exposures,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'regenerative',choices:facingChoices},baseSectionLedger:ledger};
-  const regen=applyRegenerativeFromGeometry({state:current,hull:hullProfile(current.libraryId),damage:{damage:v.damage},attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',faceChoice:c.regenerativeFacing});
+  const regen=applyRegenerativeFromGeometry({state:current,hull:hullProfile(current.libraryId),damage:{damage:v.damage},attacker:p.origin,target:p.targetGeometry,attackerKind:'ballistic',faceChoice:c.regenerativeFacing,incoming:p.direction});
   current=regen.state;
   const defence=defensiveDamage({damage:regen.damage.damage,shield:p.shield,adaptiveArmour,weaponCategory:standardDamageCategory});
   const r=applyVorchanStandardVolley({attacker:p.origin,target:p.targetGeometry,state:current,turn,attackerId:s.sourceId,shadowReroll:v.shadowReroll??null,diffuserJournal:c.diffuserJournal??[],damage:defence.damage,adaptiveArmour:defence.adaptiveArmour,weaponCategory:standardDamageCategory,weaponOrigin:standardDamageOrigin??ballisticWeaponOrigin(s,sensorProfile(p.origin)),ionicProfile:standardDamageCategory==='ballistic'?profile(s).confederationIonicProfile:undefined,incoming:p.direction,locationRoll:v.locationRoll,primaryRoll:v.primaryRoll,sideChoice,systemChoice:c.systemChoice??null});
