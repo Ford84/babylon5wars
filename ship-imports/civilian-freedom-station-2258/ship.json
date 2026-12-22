@@ -17,7 +17,8 @@
       "User-directed 2258 refit of 2243 source; geometry from stage67 mapping.",
       "Combat points pending; zero provisional, not selectable."
     ],
-    "classification": "fan-made"
+    "classification": "fan-made",
+    "printedPointValue": "?"
   },
   "serviceYear": 2258,
   "combatPoints": 0,

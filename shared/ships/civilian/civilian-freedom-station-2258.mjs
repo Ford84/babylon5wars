@@ -7,7 +7,7 @@ export default {
  "faction": "Civilian",
  "class": "enormous",
  "dataRevision": 1,
- "source": {"publication":"TFS Freedom Base","revision":"Version 1: 2E/RPP","page":1,"archiveMember":"tfs freedom base.pdf","sha256":"dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474","printedClass":"Capital Base","printedAvailability":"Specialty Unit (Unique)","reviewNotes":["User-directed 2258 refit of 2243 source; geometry from stage67 mapping.","Combat points pending; zero provisional, not selectable."],"classification":"fan-made"},
+ "source": {"publication":"TFS Freedom Base","revision":"Version 1: 2E/RPP","page":1,"archiveMember":"tfs freedom base.pdf","sha256":"dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474","printedClass":"Capital Base","printedAvailability":"Specialty Unit (Unique)","reviewNotes":["User-directed 2258 refit of 2243 source; geometry from stage67 mapping.","Combat points pending; zero provisional, not selectable."],"classification":"fan-made","printedPointValue":"?"},
  "serviceYear": 2258,
  "combatPoints": 0,
  "rammingFactor": 400,
