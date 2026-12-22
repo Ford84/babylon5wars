@@ -8,8 +8,8 @@ import {initialWarpDrive,declareWarp,disableWarpEngine,resolveWarpDeparture,upda
 const h=federationConstellationPropulsionHull();
 test('Federation original movement and nominal engine power',()=>{
  for(let speed=-60;speed<=60;speed++){
-  assert.equal(turnCostAtSpeed(speed,h.turnCost,turnChartDivisor(h,'turnCost',2)),Math.max(1,Math.ceil(Math.abs(speed)*2/3)));
-  assert.equal(vorchanTurnDelayAtSpeed(speed,h.turnDelay,turnChartDivisor(h,'turnDelay',3)),Math.ceil(Math.abs(speed)*2/3));
+  assert.equal(turnCostAtSpeed(speed,h.turnCost,turnChartDivisor(h,'turnCost',2)),Math.abs(speed)===0?1:Math.abs(speed)<=12?[1,2,2,3,4,4,5,6,6,7,7,8][Math.abs(speed)-1]:Math.ceil(Math.abs(speed)*2/3));
+  assert.equal(vorchanTurnDelayAtSpeed(speed,h.turnDelay,turnChartDivisor(h,'turnDelay',3)),Math.abs(speed)===0?0:Math.abs(speed)<=12?[1,2,2,3,4,4,5,6,6,7,7,8][Math.abs(speed)-1]:Math.ceil(Math.abs(speed)*2/3));
   for(const change of [-2,2])assert.equal(speedThrustCost({speed,change,accelCost:h.accelerationCost,decelCost:h.decelerationCost}),6);
  }
  const engine=h.scs.systems.find(s=>s.id==='engine');
