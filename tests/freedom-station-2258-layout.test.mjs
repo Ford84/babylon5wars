@@ -425,3 +425,17 @@ test('2258 registered tactical and preview assets retain identity across compuls
   assert.deepEqual([unit.q,unit.r],[10,12]);
  }
 });
+
+test('2258 registered live SCS preserves weighted damage and independent ammunition after reload',()=>{
+ const h=stationCatalogueLookup(raw2258.id);
+ const trial={condition:{damage:initialVorchanDamage(h.id)},weaponReadiness:{w_33:{1:{ammo:{basic:17,penetrating:0,cluster:1}}},w_34:{1:{ammo:{basic:20,penetrating:0,cluster:0}}}}};
+ trial.condition.damage.tracks.forward_structure.marked=79;
+ trial.condition.damage.tracks.w_29.marked=2;
+ const restored=JSON.parse(JSON.stringify(trial));
+ const marks=scsDamageMarkers(restored.condition.damage,h.id);
+ assert.equal(marks.filter(b=>b.systemId==='forward_structure').reduce((n,b)=>n+b.markedDamagePoints,0),79);
+ assert.equal(marks.filter(b=>b.systemId==='w_29').length,2);
+ assert.ok(marks.filter(b=>b.systemId==='w_29').every(b=>b.polygon?.length));
+ assert.equal(blastAmmunitionMarkers(h,restored).filter(b=>b.marked&&b.mountId==='w_33').length,2);
+ assert.equal(blastAmmunitionMarkers(h,restored).filter(b=>b.marked&&b.mountId==='w_34').length,0);
+});
