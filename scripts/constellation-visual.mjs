@@ -17,9 +17,9 @@ try{
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:out+'/'+name+'.png'});
  }
- const master=await readFile('docs/historical-scs/constellation/confederation-master-stage10-3e-interceptors.svg','utf8');
+ const master=await readFile('docs/historical-scs/constellation/confederation-master-stage10-3g-layout.svg','utf8');
  await page.evaluate(svg=>{document.body.innerHTML='';const doc=new DOMParser().parseFromString(svg,'image/svg+xml');if(doc.querySelector('parsererror'))throw Error('Invalid master SVG');document.body.append(document.importNode(doc.documentElement,true));document.body.firstElementChild.setAttribute('width','1224');document.body.firstElementChild.setAttribute('height','1584');},master);
- await page.screenshot({path:out+'/confederation-master-stage10-3e-interceptors.png'});
+ await page.screenshot({path:out+'/confederation-master-stage10-3g-layout.png'});
  const geometry=await page.evaluate(()=>{const root=document.body.firstElementChild;const cells=[...root.querySelectorAll('[data-source-cell][fill="#ffffff"]')].filter(n=>!n.closest('[display="none"]')).map(n=>{const b=n.getBoundingClientRect();return {id:n.getAttribute('data-source-cell'),x:b.x,y:b.y,w:b.width,h:b.height};});const overlaps=[];for(let i=0;i<cells.length;i++)for(let j=i+1;j<cells.length;j++){const a=cells[i],b=cells[j];if(a.id.split(':')[0]===b.id.split(':')[0])continue;if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0.5&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>0.5)overlaps.push([a.id,b.id]);}return {cells,overlaps};});
  await writeFile(out+'/master-geometry.json',JSON.stringify(geometry,null,2));
  await page.evaluate(svg=>{document.body.innerHTML='';document.body.append(document.importNode(new DOMParser().parseFromString(svg,'image/svg+xml').documentElement,true));document.body.firstElementChild.setAttribute('width','1224');document.body.firstElementChild.setAttribute('height','1584');},candidate);
