@@ -2,7 +2,7 @@ name: Freedom SCS browser acceptance
 on:
   push:
     branches: [freedom-station-2258-refit]
-    paths: ['scripts/freedom-scs-browser.mjs','tests/fixtures/freedom-scs-fixture.*','.github/workflows/freedom-scs-browser.yml']
+    paths: ['scripts/freedom-scs-browser.mjs','tests/fixtures/freedom-scs-fixture.*','.github/workflows/freedom-scs-browser.yml','src/ShipSystems.jsx','src/ScsArtwork.jsx','src/Map3D.jsx','shared/scs-markers.mjs','shared/hull-registry.mjs']
   workflow_dispatch:
 permissions:
   contents: read
