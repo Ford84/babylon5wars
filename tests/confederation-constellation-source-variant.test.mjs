@@ -48,3 +48,19 @@ test('weapon draft matches all installed mounts, firing arcs and 110 damage cell
  }
  assert.equal([...weapons.matchAll(/data-power="(\d+)"/g)].reduce((n,m)=>n+Number(m[1]),0),112);
 });
+
+test('shield draft separates 76 equipment cells from four numerical facing indicators',()=>{
+ const shields=read('confederation-shields-layout-draft.svg');
+ const ids=[...shields.matchAll(/data-variant-cell="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(ids.length,76);assert.equal(new Set(ids).size,76);
+ for(let i=0;i<4;i++){
+ const p=spec.projectors[i];
+ for(const [id,n] of [[p.id,7],['hybrid_'+i,12]])for(let j=1;j<=n;j++)assert.ok(ids.includes(id+':'+j));
+ assert.ok(shields.includes('data-variant-arc="'+p.id+'" data-start="'+p.start+'" data-end="'+p.end+'" data-coverage="90"'));
+ assert.ok(shields.includes('data-variant-arc="hybrid_'+i+'" data-start="'+((270+i*90)%360)+'" data-end="'+((90+i*90)%360)+'" data-coverage="180"'));
+ assert.ok(shields.includes('data-shield-current="'+p.face+'">36<'));
+ assert.ok(shields.includes('data-shield-max="'+p.face+'">/36<'));
+ }
+ assert.equal([...shields.matchAll(/data-variant-facing="/g)].length,4);
+ assert.ok(ids.every(id=>!id.startsWith('shield-facing')));
+});
