@@ -13,10 +13,21 @@ export function regenerativeFacingChoices(relative,{allowUnknown=false}={}){
  const boundary=[45,135,225,315].findIndex(n=>Math.abs(angle-n)<1e-8);
  return boundary>=0?[faces[boundary],faces[(boundary+1)%4]]:[faces[index]];
 }
+// Positive-area intersection of the incoming hex with each quadrant.
+export function regenerativeHexFacings(attacker,target,relative){
+ if(!Number.isFinite(relative)||hexDistance(attacker,target)===0)return null;
+ const q=attacker.q-target.q,r=attacker.r-target.r;
+ const x=Math.sqrt(3)*(q+r/2),y=1.5*r;
+ const centre=Math.atan2(y,x),rolled=!!(target.private_state?.trial?.movement?.state?.rolled||target.public_state?.rolled);
+ const angles=Array.from({length:6},(_,i)=>{const a=(90+i*60)*Math.PI/180;return relative+(rolled?-1:1)*Math.atan2(Math.sin(Math.atan2(y+Math.sin(a),x+Math.cos(a))-centre),Math.cos(Math.atan2(y+Math.sin(a),x+Math.cos(a))-centre))*180/Math.PI;});
+ const lo=Math.min(...angles),hi=Math.max(...angles),faces=['forward','starboard','aft','port'];
+ return faces.filter((_,i)=>[-360,0,360].some(k=>Math.min(hi,i*90+45+k)-Math.max(lo,i*90-45+k)>1e-8));
+}
 export function regenerativeFacing(relative,choice,options){
- const choices=regenerativeFacingChoices(relative,options);
+ const choices=options?.hexFacings??regenerativeFacingChoices(relative,options);
  if(choices.length===1)return choices[0];
  if(options?.incoming&&choices.includes(options.incoming))return options.incoming;
+ if(options?.incoming&&options?.hexFacings)return regenerativeFacingChoices(relative)[0];
  if(!choices.includes(choice))throw new RangeError('Regenerative shield boundary requires defender choice');
  return choice;
 }
@@ -30,13 +41,13 @@ export function shieldPulseRemainders(damage,shield,weapon){
 }
 // Called before conventional protection and hit-location splitting.
 // Rakes and piercing are one volley; individual pulses remain independent.
-export function applyRegenerativeAttack({state,hull,damage,relative,attackerKind,range,weapon,faceChoice,incoming}){
+export function applyRegenerativeAttack({state,hull,damage,relative,attackerKind,range,weapon,faceChoice,incoming,hexFacings}){
  const config=regenerativeConfig(hull);
  if(!config)return {state,damage};
  if(!state?.regenerativeShields)throw new RangeError('Missing regenerative shield checkpoint');
  const bypass=weapon?.shieldBypass==='tri-phasic'||range===0&&(['shuttle'].includes(attackerKind)||isFighterAttack(attackerKind)&&!hasConfederationRules(hull));
  if(bypass)return {state,damage};
- const face=regenerativeFacing(relative,faceChoice,{allowUnknown:hasConfederationRules(hull)&&range===0&&isFighterAttack(attackerKind),incoming});
+ const face=regenerativeFacing(relative,faceChoice,{allowUnknown:hasConfederationRules(hull)&&range===0&&isFighterAttack(attackerKind),incoming,hexFacings});
  const volleys=damage.pulse?damage.pulseVolleys:[damage.damage];
  const result=absorbRegenerativeVolleys(state.regenerativeShields,{face,absorption:config.absorption,volleys});
  const next={...state,regenerativeShields:result.state};
@@ -47,12 +58,12 @@ export function applyRegenerativeAttack({state,hull,damage,relative,attackerKind
   regenerativeAbsorbed:absorbed,regenerativeFacing:face}};
 }
 // Shared adapter for later fighter and ballistic combat tiers.
-export function applyRegenerativeFromGeometry({state,hull,damage,attacker,target,attackerKind=attacker?.kind??'ship',weapon,faceChoice}){
+export function applyRegenerativeFromGeometry({state,hull,damage,attacker,target,attackerKind=attacker?.kind??'ship',weapon,faceChoice,incoming}){
  if(!hull?.regenerativeShields)return {state,damage};
  const range=hexDistance(attacker,target);
  if(weapon?.shieldBypass==='tri-phasic'||range===0&&(['shuttle'].includes(attackerKind)||isFighterAttack(attackerKind)&&!hasConfederationRules(hull)))return {state,damage};
  const direction=facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]});
- return applyRegenerativeAttack({state,hull,damage,relative:direction.relative,attackerKind,range,weapon,faceChoice,incoming:incoming??direction.direction});
+ return applyRegenerativeAttack({state,hull,damage,relative:direction.relative,attackerKind,range,weapon,faceChoice,incoming:incoming??direction.direction,hexFacings:regenerativeHexFacings(attacker,target,direction.relative)});
 }
 
 // Return a decision rather than guessing when a live attack straddles two
@@ -65,8 +76,9 @@ export function regenerativeGeometryChoices({hull,attacker,target,attackerKind=a
  if(range===0&&(attackerKind==='shuttle'||isFighterAttack(attackerKind)&&!hasConfederationRules(hull)))return null;
  const direction=facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]});
  const allowUnknown=hasConfederationRules(hull)&&range===0&&isFighterAttack(attackerKind);
- const choices=regenerativeFacingChoices(direction.relative,{allowUnknown});
- if(choices.includes(incoming??direction.direction))return null;
+ const hexFacings=regenerativeHexFacings(attacker,target,direction.relative);
+ const choices=hexFacings??regenerativeFacingChoices(direction.relative,{allowUnknown});
+ if(incoming??direction.direction)return null;
  if(choice!==undefined&&choice!==null&&!choices.includes(choice))throw new RangeError('Invalid regenerative facing');
  return choices.length>1&&!choice?choices:null;
 }
