@@ -48,7 +48,8 @@ import {CENTAURI_HISTORICAL_CONFIGURATIONS,historicalCentauriFighter,hasHistoric
 import {isAsturiasId,asturiasAvailability,asturiasConfiguration} from '../shared/asturias-deployment.mjs';
 function FleetScsPreview({id,name}){
  const [open,setOpen]=useState(false),opener=useRef(null);
- const sheet=showcaseSheet({id,label:shipDisplayName(name??id)});
+ const registered=showcaseSheet({id,label:shipDisplayName(name??id)});
+ const sheet=id==='confederation-constellation-v1-2e-st'&&registered?{...registered,url:'/images/confederation-constellation-reconstructed.svg',note:'Reconstructed Confederation control sheet — construction candidate pending visual acceptance.'}:registered;
  return <><button type="button" className="secondary" ref={opener} disabled={!sheet} aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)}>View SCS</button>{open&&sheet&&<ShowcaseSheet sheet={sheet} openerRef={opener} onClose={()=>setOpen(false)}/>}</>;
 }
 export default function FleetSetup({detail,userId,busy,onSave,onStart,startError}){
