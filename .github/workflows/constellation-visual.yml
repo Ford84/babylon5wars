@@ -1,0 +1,31 @@
+name: Constellation visual acceptance
+on:
+  pull_request:
+    paths:
+      - 'docs/historical-scs/constellation/**'
+      - 'src/ConfederationSourceSheet.jsx'
+      - 'src/ShipSystems.jsx'
+      - '.github/workflows/constellation-visual.yml'
+      - 'scripts/constellation-visual.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y inkscape poppler-utils mupdf-tools fontconfig
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: node scripts/constellation-visual.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: constellation-visual-evidence
+          path: visual-evidence/
