@@ -84,3 +84,19 @@ test('Churio preset carries the five recorded damage states into battle',()=>{
  assert.throws(()=>validateFleet([...entries,{...entries[2]}],members,'standard'),/duplicate Churio/);
  assert.throws(()=>applyChurioBattleDamage({},hullProfile(PRIMUS.id),0),/Invalid/);
 });
+
+
+test('dated Churio presets share roster but only May carries battle damage',()=>{
+ const january=validateFleet(applyFleetPreset([opponent],members,'a','standard','free','house-churio-undamaged'),members,'standard');
+ const may=validateFleet(applyFleetPreset([opponent],members,'a','standard','free','house-churio'),members,'standard');
+ assert.ok(fleetPresetAvailable('house-churio-undamaged'));
+ assert.deepEqual(january,may.map(({churioDamageSlot,...entry})=>entry));
+ assert.deepEqual(may.slice(1).map(e=>e.churioDamageSlot),[0,1,2,3,4]);
+ const rows=january.map((e,i)=>({id:'j'+i,owner_id:e.ownerId,label:e.catalogId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{...newVorchanTrialState('j'+i,e.ownerId,e.q,e.r,e.facing),libraryId:e.catalogId,shipDataRevision:hullProfile(e.catalogId).dataRevision,fighterFlights:e.fighterFlights,fighterComplement:fighterPurchase(getBuiltinShip(e.catalogId),e.fighterFlights).flights}}}));
+ const battle=initialiseBattle(rows,members,'standard',{operations:true});
+ for(const ship of battle.ships.filter(s=>s.owner_id==='a')){
+  const condition=ship.private_state.trial.condition;
+  assert.ok(Object.values(condition.damage.tracks).every(t=>t.marked===0));
+  assert.deepEqual(condition.effects,[]);
+ }
+});
