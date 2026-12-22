@@ -137,3 +137,21 @@ test('2258 all physical damage markers retain reviewed source coordinates',()=>{
  }
  assert.equal(marks.reduce((n,b)=>n+b.markedDamagePoints,0),883);
 });
+
+import {hullModel,hullAssets} from '../shared/ship-assets.mjs';
+test('Freedom Station shared model configuration and GLB integrity',()=>{
+ const model=hullModel('civilian-freedom-station');
+ assert.equal(model.url,raw2258.modelUrl);
+ assert.equal(hullAssets('civilian-freedom-station').modelUrl,model.url);
+ assert.equal(model.format,raw2258.modelFormat);
+ for(const key of ['mapSize','previewSize','mapRotation','previewRotation'])assert.deepEqual(model[key],raw2258.modelConfig[key]);
+ const bytes=readFileSync(new URL('../public'+model.url,import.meta.url));
+ assert.equal(bytes.toString('ascii',0,4),'glTF');
+ assert.equal(bytes.readUInt32LE(4),2);
+ assert.equal(bytes.readUInt32LE(8),bytes.length);
+ assert.equal(bytes.readUInt32LE(16),0x4e4f534a);
+ const json=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+ assert.ok(json.meshes.length>0&&json.scenes.length>0);
+ for(const item of [...(json.buffers??[]),...(json.images??[])])assert.ok(!item.uri||item.uri.startsWith('data:'));
+ assert.equal(raw2258.selectable,false);
+});
