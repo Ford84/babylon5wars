@@ -16,6 +16,7 @@ export function regenerativeFacingChoices(relative,{allowUnknown=false}={}){
 export function regenerativeFacing(relative,choice,options){
  const choices=regenerativeFacingChoices(relative,options);
  if(choices.length===1)return choices[0];
+ if(options?.incoming&&choices.includes(options.incoming))return options.incoming;
  if(!choices.includes(choice))throw new RangeError('Regenerative shield boundary requires defender choice');
  return choice;
 }
@@ -29,13 +30,13 @@ export function shieldPulseRemainders(damage,shield,weapon){
 }
 // Called before conventional protection and hit-location splitting.
 // Rakes and piercing are one volley; individual pulses remain independent.
-export function applyRegenerativeAttack({state,hull,damage,relative,attackerKind,range,weapon,faceChoice}){
+export function applyRegenerativeAttack({state,hull,damage,relative,attackerKind,range,weapon,faceChoice,incoming}){
  const config=regenerativeConfig(hull);
  if(!config)return {state,damage};
  if(!state?.regenerativeShields)throw new RangeError('Missing regenerative shield checkpoint');
  const bypass=weapon?.shieldBypass==='tri-phasic'||range===0&&(['shuttle'].includes(attackerKind)||isFighterAttack(attackerKind)&&!hasConfederationRules(hull));
  if(bypass)return {state,damage};
- const face=regenerativeFacing(relative,faceChoice,{allowUnknown:hasConfederationRules(hull)&&range===0&&isFighterAttack(attackerKind)});
+ const face=regenerativeFacing(relative,faceChoice,{allowUnknown:hasConfederationRules(hull)&&range===0&&isFighterAttack(attackerKind),incoming});
  const volleys=damage.pulse?damage.pulseVolleys:[damage.damage];
  const result=absorbRegenerativeVolleys(state.regenerativeShields,{face,absorption:config.absorption,volleys});
  const next={...state,regenerativeShields:result.state};
@@ -51,13 +52,13 @@ export function applyRegenerativeFromGeometry({state,hull,damage,attacker,target
  const range=hexDistance(attacker,target);
  if(weapon?.shieldBypass==='tri-phasic'||range===0&&(['shuttle'].includes(attackerKind)||isFighterAttack(attackerKind)&&!hasConfederationRules(hull)))return {state,damage};
  const direction=facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]});
- return applyRegenerativeAttack({state,hull,damage,relative:direction.relative,attackerKind,range,weapon,faceChoice});
+ return applyRegenerativeAttack({state,hull,damage,relative:direction.relative,attackerKind,range,weapon,faceChoice,incoming:incoming??direction.direction});
 }
 
 // Return a decision rather than guessing when a live attack straddles two
 // projections. Unknown bearings remain unverified and must be adjudicated by
 // the existing geometry path.
-export function regenerativeGeometryChoices({hull,attacker,target,attackerKind=attacker?.kind,weapon,choice}){
+export function regenerativeGeometryChoices({hull,attacker,target,attackerKind=attacker?.kind,weapon,choice,incoming}){
  if(!regenerativeConfig(hull)||weapon?.shieldBypass==='tri-phasic')return null;
  if(!attacker||!target)throw new RangeError('Verified shield geometry required');
  const range=hexDistance(attacker,target);
@@ -65,6 +66,7 @@ export function regenerativeGeometryChoices({hull,attacker,target,attackerKind=a
  const direction=facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]});
  const allowUnknown=hasConfederationRules(hull)&&range===0&&isFighterAttack(attackerKind);
  const choices=regenerativeFacingChoices(direction.relative,{allowUnknown});
+ if(choices.includes(incoming??direction.direction))return null;
  if(choice!==undefined&&choice!==null&&!choices.includes(choice))throw new RangeError('Invalid regenerative facing');
  return choices.length>1&&!choice?choices:null;
 }
