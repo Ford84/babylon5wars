@@ -401,3 +401,36 @@ test('7G.3B light phaser standard damage and one-turn readiness',async()=>{
  assert.throws(()=>rollVorchanDamage({...args,mode:'Raking',dice:[5]}),/Invalid weapon or range/);
  }
 });
+
+test('7G.3D all four Federation photon mounts launch, impact and recharge independently',async()=>{
+ const {shipBallisticProfile}=await import('../shared/ballistic-profiles.mjs');
+ const {newBallisticLauncher,updateBallisticPower,commitBallisticLaunch,ballisticImpact,rollBallisticDamage,ballisticInterception}=await import('../shared/ballistic-weapons.mjs');
+ const {hullProfile}=await import('../shared/hull-registry.mjs');
+ const hull=hullProfile('federation-constellation-v4-2e-st');
+ const profile=shipBallisticProfile('federation-photon-torpedo');
+ const source={id:'source',owner_id:'p1',q:0,r:0},target={id:'target',owner_id:'p2',q:50,r:0};
+ const geometry=()=>({arcAllowed:true,losClear:true,jammed:false});
+ const mounts=hull.weaponMounts.filter(m=>m.weaponId===profile.id);
+ assert.equal(mounts.length,4);
+ for(const mount of mounts){
+ const state=newBallisticLauncher({profile});
+ const args={state,profile,turn:1,source,mountId:mount.id,orders:[{targetId:target.id,count:1,mode:'normal'}],targets:[target],geometry};
+ const launched=commitBallisticLaunch(args);
+ const salvo=launched.salvos[0];assert.equal(launched.state.stored,0);
+ assert.equal(ballisticImpact(salvo,target,profile).eligible,true);
+ assert.equal(ballisticImpact(salvo,{...target,q:51},profile).eligible,false);
+ assert.throws(()=>commitBallisticLaunch({...args,targets:[{...target,q:51}]}),/outside launch range/);
+ for(const [targetNumber,attackRoll,damage] of [[10,10,10],[15,5,20],[30,1,30]])assert.equal(rollBallisticDamage({salvo,hitIndex:1,targetNumber,attackRoll}).damage,damage);
+ const next=updateBallisticPower(launched.state,{profile,turn:2,powered:true});assert.equal(next.stored,0);
+ assert.equal(updateBallisticPower(next,{profile,turn:3,powered:true}).stored,1);
+ }
+ const {weaponRecord}=await import('../shared/weapon-catalog.mjs');
+ const {rollVorchanDamage}=await import('../shared/vorchan-damage.mjs');
+ for(const mount of hull.weaponMounts.filter(m=>m.weaponId.includes('phaser'))){
+ const card=weaponRecord(mount.weaponId);
+ const medium=mount.weaponId.includes('medium');
+ assert.equal(rollVorchanDamage({libraryId:hull.id,mountId:mount.id,range:1,mode:'Standard',committedShot:{rateOfFireTurns:medium?2:1},dice:medium?[5,5,5]:[5]}).damage,medium?20:9);
+ assert.equal(ballisticInterception([{gunId:mount.id,base:card.intercept}]).total,-2);
+ }
+ assert.equal(shipBallisticProfile('confederation-photon-torpedo').capacity,4);
+});
