@@ -26,3 +26,47 @@ test('eight independent hangars',()=>{
  for(const b of d.hangar.bays){assert.equal(b.capacity,7);assert.equal(b.fighters,6);assert.equal(b.shuttles,1);assert.equal(b.launchRate,6);assert.ok(d.systems.some(s=>s.id===b.systemId&&s.boxes===7));}
  assert.equal(d.hangar.fighters,48);assert.equal(d.shuttles,8);assert.equal(d.hangarRate,48);
 });
+
+import {validateStarbaseLayout,systemDamageCapacity,weightedDamageMarkers,baseDestroyedSections,reconcileBaseReactorDestruction} from '../shared/starbase-rules.mjs';
+import {setClientBattleHulls} from '../shared/hull-registry.mjs';
+import {shipWeapon} from '../shared/weapon-catalog.mjs';
+import {initialVorchanDamage,applyFlashSystem} from '../shared/vorchan-damage.mjs';
+import {scsDamageMarkers} from '../shared/scs-markers.mjs';
+const raw2258=load('../ship-imports/civilian-freedom-station-2258/ship.json');
+const refit={...raw2258,id:'custom-test:freedom-2258',weapons:raw2258.weapons.map(w=>shipWeapon(w.id,w.mounts))};
+setClientBattleHulls([refit]);
+test('2258 real base rules validate all weighted cells and every damage total',()=>{
+ assert.equal(validateStarbaseLayout(refit),true);
+ assert.equal(refit.scs.systems.reduce((n,s)=>n+systemDamageCapacity(refit,s),0),883);
+ for(const s of refit.scs.systems.filter(s=>s.kind==='structure')){
+  assert.equal(systemDamageCapacity(refit,s),80);
+  for(let n=0;n<=80;n++){
+   const marks=weightedDamageMarkers(refit,s,n);
+   assert.equal(marks.reduce((a,b)=>a+b.markedDamagePoints,0),n);
+   assert.equal(new Set(marks.map(b=>b.id)).size,marks.length);
+   assert.equal(marks.filter(b=>b.damageCapacity===10).length,Math.min(5,Math.floor(n/10)));
+  }
+ }
+});
+test('2258 cumulative damage survives serialisation and destroys only the correct section',()=>{
+ for(const section of refit.scs.sections){
+  const id=section+'_structure', state=initialVorchanDamage(refit.id);
+  state.tracks[id].marked=79;
+  const restored=JSON.parse(JSON.stringify(state));
+  assert.equal(scsDamageMarkers(restored,refit.id).filter(b=>b.systemId===id).reduce((n,b)=>n+b.markedDamagePoints,0),79);
+  const next=applyFlashSystem({state:restored,systemId:id,damage:6}).state;
+  assert.equal(next.tracks[id].marked,80);
+  assert.equal(next.shipDestroyed,section==='primary');
+  if(section!=='primary')assert.ok(baseDestroyedSections(refit,next).includes(section));
+  for(const other of refit.scs.sections.filter(s=>s!==section))assert.equal(next.tracks[other+'_structure'].marked,0);
+ }
+});
+test('2258 reactor destruction marks full weighted section capacity',()=>{
+ for(const section of refit.scs.sections){
+  const state=initialVorchanDamage(refit.id), reactor=refit.scs.systems.find(s=>s.id==='reactor_'+section);
+  state.tracks[reactor.id].marked=reactor.boxes;
+  const next=reconcileBaseReactorDestruction(refit,state);
+  assert.equal(next.tracks[section+'_structure'].marked,80);
+  assert.equal(next.shipDestroyed,section==='primary');
+ }
+});
