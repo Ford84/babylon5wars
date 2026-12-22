@@ -199,3 +199,23 @@ test('2258 hangar destruction, shutdown and criticals isolate the affected bay',
  trial.powerAllocation={deactivated:[id]};
  assert.equal(hangarBayStates(refit,trial).reduce((n,b)=>n+b.rate,0),42);
 });
+
+import {fighterOptionsForCarrier,fighterPurchaseLimit} from '../shared/fighter-catalog.mjs';
+import {fighterPurchase,validateFleetHangarAllocation} from '../shared/fleet-setup.mjs';
+test('2258 independent station purchases contemporary conventional fighters in eight flights',()=>{
+ const h=raw2258, options=fighterOptionsForCarrier(h),sentri=options.find(f=>f.id==='centauri-sentri-v3-2e-sf'),razik=options.find(f=>f.id==='centauri-razik-v2-2e-sf');
+ assert.ok(sentri&&razik);
+ assert.ok(options.every(f=>f.serviceYear<=2258&&f.fighterCount===6&&f.selectable!==false));
+ assert.equal(fighterPurchaseLimit(h,sentri),8);
+ const selection={[sentri.id]:4,[razik.id]:4};
+ const purchase=fighterPurchase(h,selection);
+ assert.equal(purchase.count,48);
+ assert.equal(purchase.flights.length,8);
+ assert.equal(purchase.points,4*(sentri.fullFlightCombatPoints+razik.fullFlightCombatPoints));
+ const assigned=validateFleetHangarAllocation(h,purchase,{count:0},{shuttles:0});
+ assert.equal(Object.keys(assigned).length,16);
+ for(const b of h.hangar.bays)assert.equal(Object.values(assigned).filter(id=>id===b.systemId).length,2);
+ assert.throws(()=>fighterPurchase(h,{[sentri.id]:9}));
+ assert.throws(()=>fighterPurchase(h,{[sentri.id]:5,[razik.id]:4}));
+ assert.equal(fighterOptionsForCarrier({...h,id:'civilian-freedom-station'}).length,0);
+});
