@@ -381,3 +381,23 @@ test('7G.3A medium phaser executes both printed firing intervals and modes',asyn
  }
  assert.equal(card.intercept,-2);assert.equal(card.rangeHexesPerStep,2);
 });
+
+test('7G.3B light phaser standard damage and one-turn readiness',async()=>{
+ const {weaponRecord}=await import('../shared/weapon-catalog.mjs');
+ const {rateReadiness}=await import('../shared/weapon-rate-of-fire.mjs');
+ const {rollVorchanDamage}=await import('../shared/vorchan-damage.mjs');
+ const card=weaponRecord('federation-light-phaser-bank');
+ assert.equal(card.verification.registeredForShipFire,true);
+ assert.deepEqual(card.modes,['Standard']);
+ assert.equal(card.powerRequired,2);assert.equal(card.intercept,-2);
+ assert.deepEqual(card.fireControl,[3,3,3]);assert.equal(card.rangePenaltyPerHex,-1);assert.equal(card.rangeHexesPerStep,1);
+ const history={lastFiredTurn:1,lastActivatedTurn:1};
+ assert.equal(rateReadiness({weapon:card,history,turn:1}).ready,false);
+ assert.equal(rateReadiness({weapon:card,history,turn:2}).ready,true);
+ for(const mountId of ['phaser_9','phaser_10']){
+ const args={libraryId:'federation-constellation-v4-2e-st',mountId,range:4,mode:'Standard'};
+ assert.equal(rollVorchanDamage({...args,dice:[1]}).damage,5);
+ assert.equal(rollVorchanDamage({...args,dice:[10]}).damage,14);
+ assert.throws(()=>rollVorchanDamage({...args,mode:'Raking',dice:[5]}),/Invalid weapon or range/);
+ }
+});
