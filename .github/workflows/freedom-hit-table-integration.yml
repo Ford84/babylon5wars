@@ -31,7 +31,17 @@ jobs:
                   glyphs=''.join(f'<use xlink:href="#font_4_{17+int(c)}" transform="matrix({size},0,0,-{size},{start+i*advance:.4f},{y})"/>' for i,c in enumerate(number))
                   return f'<g id="{attrs["id"]}" fill="{attrs.get("fill","#231f20")}" aria-label="{number}">{glyphs}</g>'
               s,count=re.subn(r'<text\b([^>]*id="w_\d+-number"[^>]*)>(\d+)</text>',weapon_number,s)
-              assert count==34 or (count==0 and len(re.findall(r'<g id="w_\d+-number"',s))==34), (kind,count)
+              def outlined_number(m):
+                  attrs=dict(re.findall(r'([\w-]+)="([^"]*)"',m.group(1)))
+                  number=attrs['aria-label']
+                  coords=re.findall(r'translate\(([-.\d]+) ([-.\d]+)\)',m.group(2))
+                  assert coords
+                  x=float(coords[0][0])+len(number)*7*.3054/2
+                  y=float(coords[0][1])
+                  return weapon_number(type('Match',(),{'group':lambda self,i: f'id="{attrs["id"]}" x="{x}" y="{y}" fill="{attrs.get("fill","#231f20")}"' if i==1 else number})())
+              if kind=='schematic':
+                  s,count=re.subn(r'<g\b([^>]*id="w_\d+-number"[^>]*)>(<path\b.*?</g>)',outlined_number,s,flags=re.S)
+              assert count==34, (kind,count)
               print(kind, 'weapon identifiers converted:',count)
               root=ET.fromstring(s)
               ids={e.get('id') for e in root.iter()}
