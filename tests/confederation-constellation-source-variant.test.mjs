@@ -34,3 +34,17 @@ test('propulsion draft preserves all 248 unique damage cells',()=>{
  assert.equal(spec.systems.jump_aft_centre[1],5);
  assert.equal(spec.jumpDelay,24);
 });
+
+test('weapon draft matches all installed mounts, firing arcs and 110 damage cells',async()=>{
+ const {default:hull}=await import('../shared/ships/confederation/confederation-constellation-v1-2e-st.mjs');
+ const weapons=read('confederation-weapons-layout-draft.svg');
+ const ids=[...weapons.matchAll(/data-variant-cell="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(ids.length,110);assert.equal(new Set(ids).size,110);
+ assert.equal([...weapons.matchAll(/data-mount-number="/g)].length,24);
+ for(const m of hull.weaponMounts){
+ assert.ok(weapons.includes('data-mount-number="'+m.mountNumber+'"'));
+ assert.ok(weapons.includes('data-variant-arc="'+m.id+'" data-start="'+m.arc.start+'" data-end="'+m.arc.end+'" data-coverage="'+m.arc.coverageDegrees+'"'));
+ for(let i=1;i<=m.damageBoxes;i++)assert.ok(ids.includes(m.id+':'+i));
+ }
+ assert.equal([...weapons.matchAll(/data-power="(\d+)"/g)].reduce((n,m)=>n+Number(m[1]),0),112);
+});
