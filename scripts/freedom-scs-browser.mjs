@@ -1,0 +1,32 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+await mkdir('browser-screens/freedom',{recursive:true});
+const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+const url='http://127.0.0.1:5173/tests/fixtures/freedom-scs-fixture.html';
+try{
+ await page.goto(url);
+ const dialog=page.getByRole('dialog'),sheet=dialog.locator('svg.live-scs-page').first();
+ await sheet.locator('g.scs-font-artwork').waitFor({state:'attached'});
+ assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
+ await page.screenshot({path:'browser-screens/freedom/intact.png'});
+ await page.locator('#damage-toggle').click();
+ assert.ok(await sheet.locator('g > rect[fill="#df1538"]').count()>0);
+ await page.screenshot({path:'browser-screens/freedom/damaged.png'});
+ await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:'browser-screens/freedom/mobile.png'});
+ await page.setViewportSize({width:1280,height:800});
+ await page.goto(url+'?models=1');
+ await page.waitForFunction(()=>typeof window.carrierAssetAudit==='function');
+ const asset=await page.evaluate(()=>window.carrierAssetAudit());
+ assert.equal(asset.url,'/models/freedom-station.glb');
+ assert.ok(asset.triangles>0&&asset.size.every(n=>Number.isFinite(n)&&n>0));
+ assert.ok(Math.abs(Math.max(...asset.mapExtent)-42)<1e-5);
+ await page.getByTestId('model-3d-preview').click();
+ await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:30000});
+ await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
+ await page.screenshot({path:'browser-screens/freedom/model.png'});
+ assert.deepEqual(errors,[]);
+}finally{await browser.close();}
