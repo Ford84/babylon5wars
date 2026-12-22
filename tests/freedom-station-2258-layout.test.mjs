@@ -344,3 +344,16 @@ test('2258 multi-turn mixed carrier cycle persists assignments and local compuls
  assert.equal(result.reduce((n,b)=>n+b.remaining.length,0),49);
  assert.throws(()=>planHangarTransaction(refit,hangarBayStates(refit,trial),remaining,{loss,recover:occupants.filter(c=>c.kind==='fighter')}));
 });
+
+import {IMPORTED_SHIP_DEFINITIONS,IMPORTED_SHIPS} from '../shared/imported-ships.mjs';
+test('2258 registered separately without activating provisional hull',()=>{
+ const id=raw2258.id,definition=IMPORTED_SHIP_DEFINITIONS.find(h=>h.id===id),runtime=IMPORTED_SHIPS.find(h=>h.id===id);
+ assert.equal(IMPORTED_SHIP_DEFINITIONS.filter(h=>h.id===id).length,1);
+ assert.ok(IMPORTED_SHIPS.some(h=>h.id==='civilian-freedom-station'));
+ assert.deepEqual(definition.scs,raw2258.scs);
+ assert.deepEqual(definition.weaponMounts,raw2258.weaponMounts);
+ assert.equal(runtime.selectable,false);
+ assert.equal(runtime.automaticCombatReady,false);
+ assert.equal(runtime.provisionalCombatPoints,true);
+ assert.equal(runtime.importContractVersion,2);
+});
