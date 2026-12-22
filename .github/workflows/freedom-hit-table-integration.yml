@@ -21,9 +21,22 @@ jobs:
               s=p.read_text()
               s,n=re.subn(r'<g id="stage6-hit-tables".*?</g>',lambda _:group,s,flags=re.S)
               assert n==1
+              def weapon_number(m):
+                  tag, number = m.group(1), m.group(2)
+                  attrs=dict(re.findall(r'([\w-]+)="([^"]*)"',tag))
+                  x,y=float(attrs['x']),float(attrs['y'])
+                  size=11.25
+                  advance=7.6725
+                  start=x-len(number)*advance/2
+                  glyphs=''.join(f'<use xlink:href="#font_4_{17+int(c)}" transform="matrix({size},0,0,-{size},{start+i*advance:.4f},{y})"/>' for i,c in enumerate(number))
+                  return f'<g id="{attrs["id"]}" fill="{attrs.get("fill","#231f20")}" aria-label="{number}">{glyphs}</g>'
+              s,count=re.subn(r'<text\b([^>]*id="w_\d+-number"[^>]*)>(\d+)</text>',weapon_number,s)
+              assert count==34 or (count==0 and len(re.findall(r'<g id="w_\d+-number"',s))==34), (kind,count)
+              print(kind, 'weapon identifiers converted:',count)
               root=ET.fromstring(s)
               ids={e.get('id') for e in root.iter()}
               assert all(i in ids for i in re.findall(r'href="#([^"]+)"',group))
+              assert all(f'font_4_{i}' in ids for i in range(17,27))
               p.write_text(s)
               print(kind, 'glyph references valid; table bounds x159.75–245.25 y272–395.75')
           PY
@@ -45,6 +58,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/images/civilian-freedom-station-2258-{live,schematic}.svg
           if ! git diff --cached --quiet; then
-            git commit -m "Integrate original vector hit tables into both Freedom Station assets"
+            git commit -m "Integrate original vector hit tables and weapon identifiers into both Freedom Station assets"
             git push origin HEAD:freedom-station-visual-refinements
           fi
