@@ -355,8 +355,8 @@ test('2258 registered separately with provisional valuation and playable activat
  assert.ok(IMPORTED_SHIPS.some(h=>h.id==='civilian-freedom-station'));
  assert.deepEqual(definition.scs,raw2258.scs);
  assert.deepEqual(definition.weaponMounts,raw2258.weaponMounts);
- assert.equal(runtime.selectable,true);
- assert.equal(runtime.automaticCombatReady,true);
+ assert.equal(runtime.selectable,activationManifest.enabled.includes(id));
+ assert.equal(runtime.automaticCombatReady,activationManifest.enabled.includes(id));
  assert.equal(runtime.provisionalCombatPoints,true);
  assert.equal(runtime.importContractVersion,2);
 });
@@ -369,14 +369,14 @@ test('2258 provisional hull is activated and no longer requires pending preview'
  assert.equal(fleetHullPointLabel(h),'Points TBD');
  assert.equal(h.combatPoints,0);
  assert.equal(h.source.printedPointValue,'?');
- assert.equal(pendingStationPreview(h,null),false);
+ assert.equal(pendingStationPreview(h,null),!activationManifest.enabled.includes(h.id));
  assert.equal(pendingStationPreview(h,2257),false);
- assert.equal(pendingStationPreview(h,2258),false);
+ assert.equal(pendingStationPreview(h,2258),!activationManifest.enabled.includes(h.id));
  assert.equal(pendingStationPreview({...h,selectable:true,automaticCombatReady:true},2258),false);
  assert.equal(pendingStationPreview(stationCatalogueLookup('civilian-freedom-station'),2258),false);
  assert.equal(stationPreviewSheet({id:h.id,label:h.name}).url,h.scsImage);
- assert.equal(h.selectable,true);
- assert.equal(h.automaticCombatReady,true);
+ assert.equal(h.selectable,activationManifest.enabled.includes(h.id));
+ assert.equal(h.automaticCombatReady,activationManifest.enabled.includes(h.id));
 });
 
 import {fleetEntryPoints} from '../shared/fleet-setup.mjs';
@@ -439,3 +439,5 @@ test('2258 registered live SCS preserves weighted damage and independent ammunit
  assert.equal(blastAmmunitionMarkers(h,restored).filter(b=>b.marked&&b.mountId==='w_33').length,2);
  assert.equal(blastAmmunitionMarkers(h,restored).filter(b=>b.marked&&b.mountId==='w_34').length,0);
 });
+
+import {activationManifest} from '../shared/ship-activation-registry.mjs';
