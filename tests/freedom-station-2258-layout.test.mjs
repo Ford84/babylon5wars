@@ -403,3 +403,25 @@ test('2258 registered hull purchases and initialises mixed complement and indepe
  assert.throws(()=>purchaseBlastAmmo(h,{w_33:{penetrating:2,cluster:1}}));
  assert.throws(()=>purchaseBlastAmmo(h,{w_01:{cluster:1}}));
 });
+
+import {tacticalHullModel,tacticalHullModelKey,tacticalModelYaw} from '../shared/ship-assets.mjs';
+import {tacticalAsset} from '../shared/tactical-models.mjs';
+test('2258 registered tactical and preview assets retain identity across compulsory rotation',()=>{
+ const h=stationCatalogueLookup(raw2258.id),model=hullModel(h.id);
+ assert.equal(model.url,'/models/freedom-station.glb');
+ assert.equal(model.format,'glb');
+ assert.equal(model.mapSize,42);
+ assert.equal(model.previewSize,84);
+ assert.equal(hullAssets(h.id).scsImage,'/images/civilian-freedom-station-2258-schematic.svg');
+ let unit={id:'station',public_state:{libraryId:h.id},q:10,r:12,speed:0,facing:0};
+ const start=tacticalModelYaw(unit.facing,model);
+ for(let turn=1;turn<=6;turn++){
+  unit=rotateStarbase(h,unit,turn);
+  const asset=tacticalHullModel(unit);
+  assert.equal(tacticalHullModelKey(unit),h.id);
+  assert.deepEqual(tacticalAsset(asset),model);
+  assert.ok(Math.abs(Math.sin(tacticalModelYaw(unit.facing,asset)-start+turn*Math.PI/3))<1e-10);
+  assert.ok(Math.abs(Math.cos(tacticalModelYaw(unit.facing,asset)-start+turn*Math.PI/3)-1)<1e-10);
+  assert.deepEqual([unit.q,unit.r],[10,12]);
+ }
+});
