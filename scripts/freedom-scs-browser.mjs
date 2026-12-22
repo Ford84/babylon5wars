@@ -11,11 +11,32 @@ try{
  const dialog=page.getByRole('dialog'),sheet=dialog.locator('svg.live-scs-page').first();
  await sheet.locator('g.scs-font-artwork').waitFor({state:'attached'});
  assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
+ // Compare the actual rendered vector artwork against the reviewed editable source.
+ await page.evaluate(()=>document.fonts.ready);
+ const audit=await sheet.evaluate(async svg=>{
+  const response=await fetch('/images/civilian-freedom-station-2258-live.svg');
+  if(!response.ok)throw Error('Reviewed artwork unavailable');
+  const source=new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement;
+  const live=svg.querySelector('g.scs-font-artwork');
+  const tags=['path','rect','polygon','polyline','line','circle','ellipse','image','text','tspan'];
+  const counts=root=>Object.fromEntries(tags.map(tag=>[tag,root.querySelectorAll(tag).length]));
+  const geometry=['d','points','x','y','x1','y1','x2','y2','cx','cy','r','rx','ry','width','height','transform'];
+  const shapes=root=>Array.from(root.querySelectorAll(tags.filter(t=>t!=='text'&&t!=='tspan').join(',')),n=>[n.localName,...geometry.map(a=>n.getAttribute(a))]);
+  const bounds=live.getBBox(),rect=svg.getBoundingClientRect();
+  return {sourceCounts:counts(source),liveCounts:counts(live),sameGeometry:JSON.stringify(shapes(source))===JSON.stringify(shapes(live)),bounds:[bounds.x,bounds.y,bounds.width,bounds.height],ratio:rect.width/rect.height,textCount:live.querySelectorAll('text').length};
+ });
+ assert.deepEqual(audit.liveCounts,audit.sourceCounts);
+ assert.ok(audit.sameGeometry,'Rendered component and arc geometry differs from reviewed source');
+ assert.ok(audit.textCount>0&&audit.bounds.every(Number.isFinite));
+ assert.ok(audit.bounds[2]>0&&audit.bounds[3]>0);
+ assert.ok(Math.abs(audit.ratio-612/792)<0.02,'SCS aspect ratio distorted');
+ await sheet.screenshot({path:'browser-screens/freedom/intact-sheet.png'});
  await page.screenshot({path:'browser-screens/freedom/intact.png'});
  await page.locator('#damage-toggle').click();
  assert.ok(await sheet.locator('g > rect[fill="#df1538"]').count()>0);
  await page.screenshot({path:'browser-screens/freedom/damaged.png'});
  await page.setViewportSize({width:390,height:844});
+ await sheet.screenshot({path:'browser-screens/freedom/mobile-sheet.png'});
  await page.screenshot({path:'browser-screens/freedom/mobile.png'});
  await page.setViewportSize({width:1280,height:800});
  await page.goto(url+'?models=1');
