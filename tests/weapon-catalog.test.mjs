@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_CATALOG,weaponBehaviour,shipWeapon} from '../shared/weapon-catalog.mjs';
 test('catalogue preserves existing special damage rules',()=>{
- assert.equal(Object.keys(WEAPON_CATALOG).length,86);
+ assert.equal(Object.keys(WEAPON_CATALOG).length,88);
  assert.equal(WEAPON_CATALOG['mass-driver'].verification.registeredForShipFire,false);
  assert.equal(WEAPON_CATALOG['mass-driver'].verification.readyForCombat,false);
  for(const id of ['heavy-bolter','medium-bolter','light-bolter','heavy-particle-cannon','class-lh-missile-rack'])assert.ok(WEAPON_CATALOG[id],id);
@@ -43,4 +43,15 @@ test('Imperial Laser uses the printed five-point power demand without changing i
 
 test('eight reviewed Shadow development cards retain explicit origin but remain unapproved for live ship fire',()=>{
  for(const id of ["light-molecular-slicer-beam","heavy-phasing-pulse-cannon","medium-phasing-pulse-cannon","multiphased-cutter","light-multiphased-cutter","molecular-slicer-beam","heavy-molecular-slicer-beam","vortex-disruptor"]){const w=WEAPON_CATALOG[id];assert.equal(w.technologyOrigin,'first-one',id);assert.equal(w.verification.sourceReviewed,true,id);assert.equal(w.verification.registeredForShipFire,false,id);assert.equal(w.verification.readyForCombat,false,id);}
+});
+
+test('Freedom refit adds exactly the reviewed Flak and Medium Blast Cannon cards',()=>{
+ for(const [id,mode] of [['flak-cannon','Flash'],['medium-blast-cannon','Pulse']]){
+  const w=WEAPON_CATALOG[id];
+  assert.equal(w.verification.sourceReviewed,true);
+  assert.equal(w.verification.registeredForShipFire,true);
+  assert.equal(w.class,'Matter');
+  assert.deepEqual(w.modes,[mode]);
+  assert.equal(weaponBehaviour(id).armourMode,'ignore');
+ }
 });
