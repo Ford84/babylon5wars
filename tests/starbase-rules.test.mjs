@@ -455,3 +455,50 @@ test('Registered 2258 Freedom Station completes automatic rotation in actual gui
   assert.ok(!events.some(e=>e.type==='initiative_rolled'&&e.shipId==='base'));
  }
 });
+
+import {applyHangar,hangarOptions} from '../shared/carrier-operations.mjs';
+import {carrierBayOccupants} from '../shared/carrier-bay-operations.mjs';
+import {blastAmmunitionMarkers} from '../shared/scs-markers.mjs';
+test('Stage 9: activated Freedom Station fleet validation, live shuttle transfers and guided blast fire',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
+ assert.equal(h.selectable,true);
+ const fighterFlights={'centauri-sentri-v3-2e-sf':8},blastLoadout={w_33:{penetrating:2},w_34:{cluster:2}};
+ const fleet=[{ownerId:'p1',catalogId:h.id,q:14,r:13,facing:0,speed:0,fighterFlights,blastLoadout,baseRotation:'clockwise'},{ownerId:'p2',catalogId:enemy.id,q:14,r:10,facing:3,speed:0,fighterFlights:{}}];
+ assert.equal(validateFleet(fleet,players,'standard','free').length,2);
+ const rows=fleet.map((f,i)=>({id:i?'enemy':'base',label:i?enemy.name:h.name,owner_id:f.ownerId,q:f.q,r:f.r,facing:f.facing,speed:f.speed,private_state:{trial:{libraryId:f.catalogId,shipDataRevision:i?enemy.dataRevision:h.dataRevision,fighterFlights:f.fighterFlights,blastLoadout:f.blastLoadout,baseRotation:f.baseRotation}}}));
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ let base=s.ships.find(u=>u.id==='base');
+ const occupants=carrierBayOccupants(s,base);
+ assert.equal(occupants.length,16);
+ const shuttles=s.shuttles.filter(u=>u.carrierId==='base');
+ assert.equal(shuttles.length,8);
+ const shuttle=shuttles[0],bay=shuttle.hangarBayId;
+ assert.ok(hangarOptions(s,base).aboard.includes(shuttle.id));
+ applyHangar(s,base,{launch:[shuttle.id]});
+ assert.equal(shuttle.status,'deployed');
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ const craft=s.shuttles.find(u=>u.id===shuttle.id);
+ assert.equal(craft.status,'deployed');
+ assert.ok(hangarOptions(s,base).recover.includes(craft.id));
+ applyHangar(s,base,{recover:[craft.id],recoveryBays:{[craft.id]:bay}});
+ assert.equal(craft.status,'aboard');assert.equal(craft.hangarBayId,bay);
+ let steps=0,shots=0;const events=[];
+ while(s.status==='active'&&s.turn<2&&steps++<800){
+  const actor=requiredActors(s)[0];assert.ok(actor,'No actor in '+s.phase);
+  let action=defaultBattleAction(s,actor);
+  if(s.phase==='fire_commit'&&actor==='p1'){
+   const shot={shipId:'base',targetId:'enemy',mountId:'w_33',gun:1,role:'offensive',mode:'Standard',order:1,ammoType:'penetrating'};
+   action={...action,fire:{shots:[shot]}};shots++;
+  }
+  s=executeBattle(JSON.parse(JSON.stringify(s)),actor,action,n=>n===20?1:Math.min(n,2));
+  events.push(...s.journal);
+ }
+ assert.equal(s.turn,2);assert.equal(shots,1);
+ base=s.ships.find(u=>u.id==='base');
+ assert.equal(base.facing,1);assert.deepEqual([base.q,base.r,base.speed],[14,13,0]);
+ const t=base.private_state.trial;
+ assert.deepEqual(t.weaponReadiness.w_33[1].ammo,{basic:18,penetrating:1,cluster:0});
+ assert.deepEqual(t.weaponReadiness.w_34[1].ammo,{basic:18,penetrating:0,cluster:2});
+ assert.equal(blastAmmunitionMarkers(h,t).filter(b=>b.marked).length,1);
+ assert.ok(events.some(e=>e.type==='weapons_fired'));
+});
