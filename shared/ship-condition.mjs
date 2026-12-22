@@ -64,7 +64,8 @@ export function effectiveCondition(trial,turn){
  const locked=new Set(selfRepairLockedSystems(c));
  const destroyed=systems.filter(s=>(d.tracks[s.id]?.marked||0)>=systemDamageCapacity(hull,s)||locked.has(s.id)).map(s=>s.id);
  const dead=id=>destroyed.includes(id);
- const reactorId=systems.find(s=>s.kind==='reactor')?.id??'reactor';
+ // Enormous bases have independent section reactors; only the primary reactor governs global power.
+ const reactorId=(isStarbase(hull)?systems.find(s=>s.kind==='reactor'&&s.section==='primary'):systems.find(s=>s.kind==='reactor'))?.id??'reactor';
  const specialist=specialistCondition(hull,d,turn);
  const shipDestroyed=specialist.shipDestroyed||!!d.shipDestroyed||dead('primary_structure')||dead('primary-structure')||dead(reactorId)&&reactorDestroysHull(hullProfile(trial.libraryId));
  const command=commandEffects(hullProfile(trial.libraryId),trial,turn);
