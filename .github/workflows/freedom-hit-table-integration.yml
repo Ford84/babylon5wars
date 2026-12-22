@@ -21,28 +21,21 @@ jobs:
               s=p.read_text()
               s,n=re.subn(r'<g id="stage6-hit-tables".*?</g>',lambda _:group,s,flags=re.S)
               assert n==1
-              def weapon_number(m):
-                  tag, number = m.group(1), m.group(2)
-                  attrs=dict(re.findall(r'([\w-]+)="([^"]*)"',tag))
-                  x,y=float(attrs['x']),float(attrs['y'])
-                  size=11.25
-                  advance=7.6725
-                  start=x-len(number)*advance/2
-                  glyphs=''.join(f'<use xlink:href="#font_4_{17+int(c)}" transform="matrix({size},0,0,-{size},{start+i*advance:.4f},{y})"/>' for i,c in enumerate(number))
-                  return f'<g id="{attrs["id"]}" fill="{attrs.get("fill","#231f20")}" aria-label="{number}">{glyphs}</g>'
-              s,count=re.subn(r'<text\b([^>]*id="w_\d+-number"[^>]*)>(\d+)</text>',weapon_number,s)
-              def outlined_number(m):
-                  attrs=dict(re.findall(r'([\w-]+)="([^"]*)"',m.group(1)))
-                  number=attrs['aria-label']
-                  coords=re.findall(r'translate\(([-.\d]+) ([-.\d]+)\)',m.group(2))
-                  assert coords
-                  x=float(coords[0][0])+len(number)*7*.3054/2
-                  y=float(coords[0][1])
-                  return weapon_number(type('Match',(),{'group':lambda self,i: f'id="{attrs["id"]}" x="{x}" y="{y}" fill="{attrs.get("fill","#231f20")}"' if i==1 else number})())
-              if kind=='schematic':
-                  s,count=re.subn(r'<g\b([^>]*id="w_\d+-number"[^>]*)>(<path\b.*?</g>)',outlined_number,s,flags=re.S)
-              assert count==34, (kind,count)
-              print(kind, 'weapon identifiers converted:',count)
+              import json
+              mapping=json.loads(pathlib.Path('ship-imports/civilian-freedom-station-2258/original-glyph-map.json').read_text())
+              for label,x,y,size in [('Blast Cannon 33',342,671,7.5937),('Blast Cannon 34',506,671,7.5937),('HANGARS 5–8',548,274,12)]:
+                  glyphs=[]
+                  for c in label.replace('–','-'):
+                      glyph=mapping['maps']['font_1'][c]
+                      if c!=' ':
+                          glyphs.append(f'<use xlink:href="#{glyph}" transform="matrix({size},0,0,-{size},{x:.5f},{y})"/>')
+                      x+=size*mapping['observedMedianAdvances']['font_1:'+c]
+                  replacement=f'<g fill="#231f20" aria-label="{label}">'+''.join(glyphs)+'</g>'
+                  pattern=(r'<text\b[^>]*>'+re.escape(label)+r'</text>') if kind=='live' else (r'<g\b[^>]*aria-label="'+re.escape(label)+r'"[^>]*>.*?</g>')
+                  s,count=re.subn(pattern,lambda _:replacement,s,flags=re.S)
+                  assert count==1,(kind,label,count)
+              assert len(re.findall(r'<g id="w_\d+-number"',s))==34
+              assert not re.search(r'<text\b',s)
               root=ET.fromstring(s)
               ids={e.get('id') for e in root.iter()}
               assert all(i in ids for i in re.findall(r'href="#([^"]+)"',group))
@@ -68,6 +61,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/images/civilian-freedom-station-2258-{live,schematic}.svg
           if ! git diff --cached --quiet; then
-            git commit -m "Integrate original vector hit tables and weapon identifiers into both Freedom Station assets"
+            git commit -m "Restore remaining Freedom Station labels using original City glyphs"
             git push origin HEAD:freedom-station-visual-refinements
           fi
