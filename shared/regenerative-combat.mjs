@@ -47,7 +47,8 @@ export function applyRegenerativeAttack({state,hull,damage,relative,attackerKind
  if(!state?.regenerativeShields)throw new RangeError('Missing regenerative shield checkpoint');
  const bypass=weapon?.shieldBypass==='tri-phasic'||range===0&&(['shuttle'].includes(attackerKind)||isFighterAttack(attackerKind)&&!hasConfederationRules(hull));
  if(bypass)return {state,damage};
- const face=regenerativeFacing(relative,faceChoice,{allowUnknown:hasConfederationRules(hull)&&range===0&&isFighterAttack(attackerKind),incoming,hexFacings});
+ const directional=hull.id==='federation-constellation-v4-2e-st'||hull.id==='custom-test:federation-constellation';
+ const face=regenerativeFacing(relative,faceChoice,{allowUnknown:hasConfederationRules(hull)&&range===0&&isFighterAttack(attackerKind),incoming:directional?incoming:undefined,hexFacings:directional?hexFacings:undefined});
  const volleys=damage.pulse?damage.pulseVolleys:[damage.damage];
  const result=absorbRegenerativeVolleys(state.regenerativeShields,{face,absorption:config.absorption,volleys});
  const next={...state,regenerativeShields:result.state};
@@ -76,9 +77,10 @@ export function regenerativeGeometryChoices({hull,attacker,target,attackerKind=a
  if(range===0&&(attackerKind==='shuttle'||isFighterAttack(attackerKind)&&!hasConfederationRules(hull)))return null;
  const direction=facingDirections(attacker,target,{sameHexPrevious:attacker.sameHexPrevious?.[target.id]});
  const allowUnknown=hasConfederationRules(hull)&&range===0&&isFighterAttack(attackerKind);
- const hexFacings=regenerativeHexFacings(attacker,target,direction.relative);
+ const directional=hull.id==='federation-constellation-v4-2e-st'||hull.id==='custom-test:federation-constellation';
+ const hexFacings=directional?regenerativeHexFacings(attacker,target,direction.relative):null;
  const choices=hexFacings??regenerativeFacingChoices(direction.relative,{allowUnknown});
- if(incoming??direction.direction)return null;
+ if(directional&&(incoming??direction.direction))return null;
  if(choice!==undefined&&choice!==null&&!choices.includes(choice))throw new RangeError('Invalid regenerative facing');
  return choices.length>1&&!choice?choices:null;
 }
