@@ -85,5 +85,25 @@ try{
  await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:30000});
  await page.locator('.model-showcase-canvas canvas').waitFor({state:'visible'});
  await page.screenshot({path:'browser-screens/freedom/model.png'});
+ // Stage 9D: actual tactical renderer, all six facings at a fixed hex.
+ await page.goto(url+'?tactical=1');
+ await page.waitForFunction(()=>window.stationMapAudit?.some(x=>x.id==='station'&&x.meshCount>0),{},{timeout:60000});
+ const readStation=()=>page.evaluate(()=>window.stationMapAudit.find(x=>x.id==='station'));
+ const start=await readStation();
+ assert.equal(start.url,'/models/freedom-station.glb');
+ assert.equal(start.renderedUrl,start.url);
+ assert.ok(Math.abs(start.extent-42)<1e-4);
+ assert.deepEqual([start.q,start.r],[10,10]);
+ for(let facing=0;facing<6;facing++){
+  await page.locator('#face-'+facing).click();
+  await page.waitForFunction(({yaw,facing})=>{const row=window.stationMapAudit?.find(x=>x.id==='station');return row&&Math.abs(Math.sin(row.yaw-yaw+facing*Math.PI/3))<1e-5&&Math.abs(Math.cos(row.yaw-yaw+facing*Math.PI/3)-1)<1e-5;},{yaw:start.yaw,facing});
+  const row=await readStation();
+  assert.equal(row.url,start.url);
+  assert.equal(row.renderedUrl,start.renderedUrl);
+  assert.deepEqual([row.q,row.r],[10,10]);
+  assert.deepEqual(row.anchor,start.anchor);
+  assert.ok(row.meshCount>0);
+  await page.screenshot({path:'browser-screens/freedom/tactical-facing-'+facing+'.png'});
+ }
  assert.deepEqual(errors,[]);
 }finally{await browser.close();}
