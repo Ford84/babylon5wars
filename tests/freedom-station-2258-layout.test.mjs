@@ -245,3 +245,48 @@ test('2258 shuttle departures and recoveries use independent physical bays',()=>
  Object.assign(blocked,carrierBayOptions(state,ship,refit,hangarBayStates(refit,trial),blocked));
  assert.throws(()=>validateCarrierBayOrders(refit,blocked,recovery),/compatible available bay/);
 });
+
+import {newCondition,resolveShipCritical} from '../shared/ship-condition.mjs';
+import {interruptFighterHangar} from '../shared/fighter-hangar.mjs';
+test('2258 actual hangar critical resolution affects only the struck physical bay',()=>{
+ const id='hangar_forward_2';
+ let trial={libraryId:refit.id,condition:newCondition(refit.id)};
+ trial=resolveShipCritical(trial,1,{systemId:id,kind:'damage'},13).trial;
+ assert.equal(trial.condition.effects.hangarBays[id].slow,1);
+ assert.equal(hangarBayStates(refit,trial).find(b=>b.systemId===id).pilotTurns,4);
+ for(const rate of [3,1,0]){
+  trial=resolveShipCritical(trial,1,{systemId:id,kind:'damage'},20).trial;
+  const bays=hangarBayStates(refit,trial);
+  assert.equal(bays.find(b=>b.systemId===id).rate,rate);
+  assert.ok(bays.filter(b=>b.systemId!==id).every(b=>b.rate===6&&b.capacity===7));
+ }
+ assert.equal(trial.condition.damage.tracks[id].marked,7);
+ assert.equal(trial.condition.effects.hangarCollapse,0);
+});
+test('2258 destroyed outer section removes both hangars and their embarked craft only',()=>{
+ for(const section of ['forward','port','starboard','aft']){
+  const {trial,occupants}=stationCarrier();
+  const damage=initialVorchanDamage(refit.id);
+  damage.tracks['reactor_'+section].marked=refit.scs.systems.find(s=>s.id==='reactor_'+section).boxes;
+  trial.condition.damage=reconcileBaseReactorDestruction(refit,damage);
+  const bays=hangarBayStates(refit,trial);
+  const lost=occupants.filter(c=>bays.find(b=>b.systemId===c.bayId).section===section);
+  assert.equal(lost.length,14);
+  assert.equal(bays.reduce((n,b)=>n+b.rate,0),36);
+  const plan=planHangarTransaction(refit,bays,occupants,{loss:lost.map(c=>c.id)});
+  assert.equal(plan.reduce((n,b)=>n+b.remaining.length,0),42);
+  assert.equal(lost.filter(c=>c.kind==='fighter').length,12);
+  assert.equal(lost.filter(c=>c.kind==='shuttle').length,2);
+ }
+});
+test('2258 fighter servicing interruption is local and idempotent per turn',()=>{
+ const {ship,state}=stationCarrier(),id='hangar_forward_2';
+ state.turn=3;
+ for(const f of state.fighterFlights)f.recoveredTurn=1;
+ interruptFighterHangar(state,ship,id);
+ interruptFighterHangar(state,ship,id);
+ for(const f of state.fighterFlights)assert.equal(f.hangarInterruptedTurns??0,f.hangarBayId===id?1:0);
+ state.turn=4;
+ interruptFighterHangar(state,ship,id);
+ for(const f of state.fighterFlights)assert.equal(f.hangarInterruptedTurns??0,f.hangarBayId===id?2:0);
+});
