@@ -9,7 +9,7 @@ export default function ScsArtwork({source}){
   let active=true;const ownerDocument=artworkRef.current?.ownerDocument??document;
   const controller=new AbortController();
   if(!/^\/images\/[a-z0-9-]+-schematic\.svg$/.test(source))return;
-  const url=source.replace(/-v\d+-schematic\.svg$/,'-live.svg');
+  const url=source==='/images/civilian-freedom-station-2258-schematic.svg'?'/images/civilian-freedom-station-2258-live.svg':source.replace(/-v\d+-schematic\.svg$/,'-live.svg');
   if(url===source)return;
   (async()=>{
    try{
