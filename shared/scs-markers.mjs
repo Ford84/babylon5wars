@@ -65,3 +65,13 @@ export function blastAmmunitionMarkers(hull,trial){
   return track.cells.map((cell,i)=>({...cell,mountId,remaining,capacity:track.capacity,marked:i<track.capacity-remaining}));
  });
 }
+
+import {hangarBayStates} from './hangar-bays.mjs';
+export function stationHangarSummary(hull,trial,carrierId,shuttles=[],flights=[]){
+ if(hull?.id!=='civilian-freedom-station-2258'||!trial?.condition?.damage)return [];
+ return hangarBayStates(hull,trial).map(b=>{
+  const fighters=flights.filter(f=>f.carrierId===carrierId&&f.hangarBayId===b.systemId&&f.status==='aboard').reduce((n,f)=>n+(f.fighters??[]).filter(c=>!c.destroyed&&(!c.droppedOut||c.repairing)).length,0);
+  const craft=shuttles.filter(c=>c.carrierId===carrierId&&c.hangarBayId===b.systemId&&c.status==='aboard');
+  return {...b,fighterCount:fighters,shuttleCount:craft.length,craft:craft.map(c=>({id:c.id,label:c.label,damage:c.damage??0,boxes:c.stats?.boxes??hull.hangar.shuttleDamageBoxes})),lossRequired:Math.max(0,fighters+craft.length-b.capacity)};
+ });
+}
