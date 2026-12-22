@@ -270,8 +270,8 @@ test('Stage 6G: permanent catalogue identity and shared presentation assets',asy
  const hull=getBuiltinShip(id);
  assert.equal(hull.combatPoints,500);
  assert.equal(hull.faction,'Confederation');
- assert.equal(hull.selectable,false);
- assert.equal(hull.automaticCombatReady,false);
+ assert.equal(hull.selectable,true);
+ assert.equal(hull.automaticCombatReady,true);
  assert.equal(shipsForRace(listBuiltinShips(),'confederation').filter(x=>x.id===id).length,1);
  assert.equal(hullAssets(id).modelUrl,hullAssets(variant).modelUrl);
  assert.equal(hullAssets(id).modelUrl,'/models/ships/federation-constellation.glb.gz');
@@ -302,7 +302,7 @@ test('Stage 7D: installed weapon loads match the original weapon cards without d
  assert.equal(h.extraPower,0);
 });
 
-test('Stage 7F: permanent hull initialises in a controlled battle without public activation',async()=>{
+test('Stage 7F: permanent hull initialises in a controlled battle with fleet activation',async()=>{
  const {hullProfile}=await import('../shared/hull-registry.mjs');
  const {newCondition,projectTrial}=await import('../shared/ship-condition.mjs');
  const {initialiseAdvancedState}=await import('../shared/advanced-ship-state.mjs');
@@ -310,8 +310,8 @@ test('Stage 7F: permanent hull initialises in a controlled battle without public
  const {createBattle}=await import('../shared/automated-battle.mjs');
  const {newVorchanTrialState}=await import('../shared/vorchan-trial-library.mjs');
  const id='federation-constellation-v4-2e-st',hull=hullProfile(id);
- assert.equal(hull.selectable,false);
- assert.equal(hull.automaticCombatReady,false);
+ assert.equal(hull.selectable,true);
+ assert.equal(hull.automaticCombatReady,true);
  assert.equal(hull.serviceYear,2285);
  assert.equal(hull.combatPoints,500);
  assert.equal(hull.weaponMounts.length,10);
