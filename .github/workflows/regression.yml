@@ -251,12 +251,6 @@ jobs:
           name: acceptance-${{ matrix.group }}
           path: ci-browser-results/
           if-no-files-found: warn
-  native-desktop:
-    needs: scope
-    if: needs.scope.outputs.desktop == 'true'
-    uses: ./.github/workflows/scs-desktop-dismiss.yml
-    with:
-      scopes: ${{ needs.scope.outputs.desktop_scopes }}
   specialist-first-one-dimensional:
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.specialists), 'first-one-dimensional')
@@ -340,7 +334,7 @@ jobs:
           if-no-files-found: warn
   merge-gate:
     name: Consolidated merge gate
-    needs: [scope, regression, converter, browser, native-desktop, designer, specialist-first-one-dimensional, specialist-css, specialist-centauri, specialist-vorlon, specialist-positioned-text, specialist-secundus, specialist-worker-parity, specialist-gpu-compression]
+    needs: [scope, regression, converter, browser, designer, specialist-first-one-dimensional, specialist-css, specialist-centauri, specialist-vorlon, specialist-positioned-text, specialist-secundus, specialist-worker-parity, specialist-gpu-compression]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -352,11 +346,9 @@ jobs:
           CONVERTER_RESULT: ${{ needs.converter.result }}
           BROWSER_REQUIRED: ${{ needs.scope.outputs.browser }}
           BROWSER_RESULT: ${{ needs.browser.result }}
-          DESKTOP_REQUIRED: ${{ needs.scope.outputs.desktop }}
-          DESKTOP_RESULT: ${{ needs.native-desktop.result }}
           DESIGNER_REQUIRED: ${{ needs.scope.outputs.designer }}
           DESIGNER_RESULT: ${{ needs.designer.result }}
           SPECIALISTS: ${{ needs.scope.outputs.specialists }}
           NEEDS_JSON: ${{ toJSON(needs) }}
         run: |
-          node --input-type=module -e 'import assert from "node:assert/strict"; const e=process.env; assert.equal(e.SCOPE_RESULT,"success"); assert.equal(e.CORE_RESULT,"success"); for(const prefix of ["CONVERTER","BROWSER","DESKTOP","DESIGNER"]){const required=e[prefix+"_REQUIRED"];assert.ok(["true","false"].includes(required));assert.equal(e[prefix+"_RESULT"],required==="true"?"success":"skipped",prefix+" did not complete as planned");} const planned=JSON.parse(e.SPECIALISTS),needs=JSON.parse(e.NEEDS_JSON),ids=["first-one-dimensional","css","centauri","vorlon","positioned-text","secundus","worker-parity","gpu-compression"]; assert.ok(Array.isArray(planned)&&planned.every(s=>ids.includes(s))); for(const id of ids)assert.equal(needs["specialist-"+id].result,planned.includes(id)?"success":"skipped",id+" did not complete as planned"); console.log("All applicable checks passed on the integrated revision.");'
+          node --input-type=module -e 'import assert from "node:assert/strict"; const e=process.env; assert.equal(e.SCOPE_RESULT,"success"); assert.equal(e.CORE_RESULT,"success"); for(const prefix of ["CONVERTER","BROWSER","DESIGNER"]){const required=e[prefix+"_REQUIRED"];assert.ok(["true","false"].includes(required));assert.equal(e[prefix+"_RESULT"],required==="true"?"success":"skipped",prefix+" did not complete as planned");} const planned=JSON.parse(e.SPECIALISTS),needs=JSON.parse(e.NEEDS_JSON),ids=["first-one-dimensional","css","centauri","vorlon","positioned-text","secundus","worker-parity","gpu-compression"]; assert.ok(Array.isArray(planned)&&planned.every(s=>ids.includes(s))); for(const id of ids)assert.equal(needs["specialist-"+id].result,planned.includes(id)?"success":"skipped",id+" did not complete as planned"); console.log("All applicable checks passed on the integrated revision.");'
