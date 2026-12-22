@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const root=new URL('../docs/historical-scs/constellation/',import.meta.url);
+const read=n=>readFileSync(new URL(n,root),'utf8');
+const spec=JSON.parse(read('confederation-variant-spec.json'));
+const library=JSON.parse(read('confederation-primary-vector-library.json'));
+const svg=read('confederation-primary-layout-draft.svg');
+test('primary variant preserves all 291 source-sized cells and unique identifiers',()=>{
+ const ids=[...svg.matchAll(/data-variant-cell="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(ids.length,291);assert.equal(new Set(ids).size,291);
+ for(const c of library){assert.equal(c.boxes,spec.systems[c.id][0]);assert.equal(c.armour,spec.systems[c.id][1]);for(let i=1;i<=c.boxes;i++)assert.ok(ids.includes(c.id+':'+i));}
+});
+test('primary ratings and power agree with source audit',()=>{
+ for(const [id,rating,power] of [['engine',14,56],['sensors',9,6],['hangar',6,null],['regen_generator',4,36]]){
+ assert.match(svg,new RegExp('data-variant-rating="'+id+'"[^>]*>'+rating+'<'));
+ if(power!==null){assert.match(svg,new RegExp('data-variant-power="'+id+'"[^>]*>'+power+'<'));assert.ok(svg.includes('data-variant-power-diamond="'+id+'"'));}
+ }
+ assert.ok(svg.includes('Engravers Gothic BT'));
+});
+test('cardinal shield projections remain separate and total 144',()=>{
+ assert.deepEqual(spec.projectors.map(p=>[p.start,p.end,p.coverageDegrees]),[[315,45,90],[45,135,90],[135,225,90],[225,315,90]]);
+ assert.equal(spec.projectors.reduce((n,p)=>n+p.capacity,0),144);
+});
