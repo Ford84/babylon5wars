@@ -93,3 +93,47 @@ test('2258 ammunition grids follow live per-mount history without exposing enemy
  assert.equal(marks('w_33').length,20);
  assert.equal(marks('w_34').length,0);
 });
+
+test('2258 public SCS artwork is byte-identical to approved stage 6.7 assets',()=>{
+ const base='../ship-imports/civilian-freedom-station-2258/stage67/';
+ for(const [suffix,source] of [['schematic','outlined'],['live','editable']]){
+  const actual=readFileSync(new URL('../public/images/civilian-freedom-station-2258-'+suffix+'.svg',import.meta.url));
+  const expected=readFileSync(new URL(base+'Freedom_2258_stage63_'+source+'.svg',import.meta.url));
+  assert.ok(actual.equals(expected));
+ }
+});
+test('2258 live overlay retains every rotated flak polygon and isolates individual cells',()=>{
+ for(const id of ['w_29','w_30','w_31','w_32']){
+  const system=refit.scs.systems.find(s=>s.id===id);
+  for(let n=0;n<=4;n++){
+   const state=initialVorchanDamage(refit.id);
+   state.tracks[id].marked=n;
+   const marks=scsDamageMarkers(state,refit.id);
+   assert.equal(marks.length,n);
+   for(const [i,mark] of marks.entries()){
+    const cell=system.damageBoxes[i];
+    assert.equal(mark.id,cell.id);
+    assert.equal(mark.systemId,id);
+    assert.deepEqual(mark.polygon,cell.polygon);
+    assert.deepEqual(mark.rect,cell.rect);
+    assert.equal(mark.polygon.length,4);
+    const xs=mark.polygon.map(p=>p[0]),ys=mark.polygon.map(p=>p[1]);
+    assert.deepEqual([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],mark.rect);
+   }
+  }
+ }
+});
+test('2258 all physical damage markers retain reviewed source coordinates',()=>{
+ const state=initialVorchanDamage(refit.id);
+ for(const s of refit.scs.systems)state.tracks[s.id].marked=systemDamageCapacity(refit,s);
+ const marks=scsDamageMarkers(state,refit.id);
+ assert.equal(marks.length,658);
+ const byId=new Map(marks.map(b=>[b.id,b]));
+ for(const s of refit.scs.systems)for(const cell of s.damageBoxes){
+  const mark=byId.get(cell.id);
+  assert.equal(mark.systemId,s.id);
+  assert.deepEqual(mark.rect,cell.rect);
+  assert.deepEqual(mark.polygon,cell.polygon);
+ }
+ assert.equal(marks.reduce((n,b)=>n+b.markedDamagePoints,0),883);
+});
