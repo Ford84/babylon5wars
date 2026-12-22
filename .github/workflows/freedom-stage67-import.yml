@@ -1,0 +1,38 @@
+name: Import Freedom 2258 stage 6.7
+on:
+  push:
+    branches: [freedom-station-2258-refit]
+    paths: ['.github/workflows/freedom-stage67-import.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: freedom-station-2258-refit
+      - name: Download and validate archive
+        run: |
+          curl --fail --location --retry 3 'https://www.dropbox.com/scl/fi/ix2fb9vb58onb21u2svz0/Freedom_2258_Stage67.zip?rlkey=00qb4d5xb46mdbkgnyb39ykxz&dl=1' -o /tmp/freedom.zip
+          python - <<'PY'
+          import zipfile, pathlib
+          expected = {'Freedom_2258_stage67_mapping.json','Freedom_2258_stage63_editable.svg','Freedom_2258_stage63_outlined.svg','Freedom_2258_stage66_overlay.png','Freedom_2258_stage66_ammo_detail.png'}
+          dest = pathlib.Path('ship-imports/civilian-freedom-station-2258/stage67')
+          dest.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile('/tmp/freedom.zip') as z:
+              assert z.testzip() is None
+              entries = {pathlib.PurePosixPath(n).name:n for n in z.namelist() if not n.endswith('/')}
+              assert expected <= entries.keys()
+              for name in sorted(expected):
+                  (dest/name).write_bytes(z.read(entries[name]))
+          PY
+      - name: Commit imported assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ship-imports/civilian-freedom-station-2258/stage67
+          git rm .github/workflows/freedom-stage67-import.yml
+          git commit -m 'Import validated Freedom 2258 stage 6.7 assets'
+          git push origin HEAD:freedom-station-2258-refit
