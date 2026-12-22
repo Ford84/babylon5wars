@@ -434,3 +434,35 @@ test('7G.3D all four Federation photon mounts launch, impact and recharge indepe
  }
  assert.equal(shipBallisticProfile('confederation-photon-torpedo').capacity,4);
 });
+
+test('7G.7 activated Federation Constellation launches a photon and fires a phaser through automatic battle phases',async()=>{
+ const {hullProfile}=await import('../shared/hull-registry.mjs');
+ const {newCondition,projectTrial}=await import('../shared/ship-condition.mjs');
+ const {initialiseAdvancedState}=await import('../shared/advanced-ship-state.mjs');
+ const {initialWeaponHistory}=await import('../shared/weapon-resolution.mjs');
+ const {initialiseBallisticLaunchers}=await import('../shared/ballistic-battle.mjs');
+ const {createBattle,executeBattle,battleView}=await import('../shared/automated-battle.mjs');
+ const {newVorchanTrialState}=await import('../shared/vorchan-trial-library.mjs');
+ const id='federation-constellation-v4-2e-st',hull=hullProfile(id);
+ const rows=[{id:'a',owner_id:'p1',q:3,r:10,facing:0},{id:'b',owner_id:'p2',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+ let s=createBattle(rows,[{user_id:'p1'},{user_id:'p2'}],'standard',{combatFlow:'automatic'});
+ const ship=s.ships.find(x=>x.id==='a');ship.public_state.libraryId=id;
+ ship.private_state.trial=projectTrial({libraryId:id,condition:newCondition(id),advancedSystems:initialiseAdvancedState(hull),weaponReadiness:initialWeaponHistory(1,id),ballisticLaunchers:initialiseBallisticLaunchers(hull)},1);
+ const send=(p,c)=>{s=executeBattle(s,p,c,()=>1);};
+ send('p1',{type:'power'});send('p2',{type:'power'});
+ send('p1',{type:'initiative'});send('p2',{type:'initiative'});
+ assert.equal(s.phase,'ballistic_launch');
+ const tube=battleView(s,'p1').ballisticOptions.find(x=>x.mountId==='photon_5');assert.ok(tube);assert.equal(tube.stored,1);
+ send('p1',{type:'ballistic-launch',shipId:'a',orders:[{mountId:'photon_5',salvos:[{targetId:'b',count:1,mode:'normal'}]}]});
+ const launchers=s.ships.find(x=>x.id==='a').private_state.trial.ballisticLaunchers;
+ assert.equal(launchers.photon_5.stored,0);assert.equal(launchers.photon_6.stored,1);
+ for(const p of ['p1','p2'])send(p,{type:'ew',offensive:{[p==='p1'?'b':'a']:6}});
+ for(const p of s.moveOrder)send(p,{type:'movement-done'});
+ send('p1',{type:'fire',fire:{shots:[{shipId:'a',targetId:'b',mountId:'phaser_3',gun:1,role:'offensive',mode:'Standard',rateOfFireTurns:1,order:1}]}});
+ send('p2',{type:'fire',fire:{shots:[]}});
+ if(s.phase==='fire_resolution'&&!s.journal.some(x=>x.type==='ballistic_attacks_rolled'))send('p2',{type:'defence',ballisticAssignments:[]});
+ for(let i=0;i<50&&s.ballisticPending;i++){const p=s.ballisticPending;send(p.actorId,{type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value:p.choices[0]});}
+ for(let i=0;s.resolution&&i<100;i++){const r=s.resolution,type=r.stage.endsWith('_roll')?'combat-roll':r.stage.endsWith('_result')?'combat-ok':'combat-choice';send(r.actorId,{type,stage:r.stage,attackId:r.attack.id,...(type==='combat-choice'?{value:r.candidates[0]}:{})});}
+ assert.ok(s.journal.some(x=>x.type==='ballistic_damage_resolved'),JSON.stringify({phase:s.phase,events:s.journal.map(x=>x.type)}));
+ assert.ok(s.journal.some(x=>x.type==='weapons_fired'&&x.attacks?.some(a=>a.mountId==='phaser_3')));
+});
