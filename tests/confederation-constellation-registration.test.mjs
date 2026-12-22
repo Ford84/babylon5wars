@@ -26,7 +26,7 @@ test('only the reviewed Constellation passes import and activation',async()=>{
 
 test('Confederation fleet purchase enters battle with its own systems and no shuttle complement',()=>{
  const members=[{user_id:'p1'},{user_id:'p2'}];
- assert.deepEqual(shipsForRace(listBuiltinShips(),'confederation').map(h=>h.id),[id]);
+ assert.deepEqual(shipsForRace(listBuiltinShips(),'confederation').map(h=>h.id).sort(),[id,'federation-constellation-v4-2e-st'].sort());
  const hull=getBuiltinShip(id);
  assert.equal(hull.shuttles,0);
  assert.equal(hull.hangar.shuttles,0);
