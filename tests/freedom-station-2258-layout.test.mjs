@@ -357,3 +357,21 @@ test('2258 registered separately without activating provisional hull',()=>{
  assert.equal(runtime.provisionalCombatPoints,true);
  assert.equal(runtime.importContractVersion,2);
 });
+
+import {pendingStationPreview,fleetHullPointLabel} from '../shared/fleet-setup-visibility.mjs';
+import {getBuiltinShip as stationCatalogueLookup} from '../shared/ship-catalog.mjs';
+import {showcaseSheet as stationPreviewSheet} from '../shared/showcase-sheets.mjs';
+test('2258 provisional fleet preview is available from service year but not purchasable',()=>{
+ const h=stationCatalogueLookup(raw2258.id);
+ assert.equal(fleetHullPointLabel(h),'Points TBD');
+ assert.equal(h.combatPoints,0);
+ assert.equal(h.source.printedPointValue,'?');
+ assert.equal(pendingStationPreview(h,null),true);
+ assert.equal(pendingStationPreview(h,2257),false);
+ assert.equal(pendingStationPreview(h,2258),true);
+ assert.equal(pendingStationPreview({...h,selectable:true,automaticCombatReady:true},2258),false);
+ assert.equal(pendingStationPreview(stationCatalogueLookup('civilian-freedom-station'),2258),false);
+ assert.equal(stationPreviewSheet({id:h.id,label:h.name}).url,h.scsImage);
+ assert.equal(h.selectable,false);
+ assert.equal(h.automaticCombatReady,false);
+});
