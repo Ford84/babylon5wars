@@ -490,7 +490,9 @@ test('Stage 9: activated Freedom Station fleet validation, live shuttle transfer
   const actor=requiredActors(s)[0];assert.ok(actor,'No actor in '+s.phase);
   let action=defaultBattleAction(s,actor);
   if(s.phase==='fire_commit'&&actor==='p1'){
-   const shot={shipId:'base',targetId:'enemy',mountId:'w_33',gun:1,role:'offensive',mode:'Standard',order:1,ammoType:'penetrating'};
+   const card=h.weapons.find(w=>w.id==='medium-blast-cannon');
+   assert.deepEqual(card.modes,['Pulse']);
+   const shot={shipId:'base',targetId:'enemy',mountId:'w_33',gun:1,role:'offensive',mode:card.modes[0],order:1,ammoType:'penetrating'};
    action={...action,fire:{shots:[shot]}};shots++;
   }
   s=executeBattle(JSON.parse(JSON.stringify(s)),actor,action,n=>n===20?1:Math.min(n,2));
