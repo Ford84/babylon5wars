@@ -466,3 +466,11 @@ test('7G.7 activated Federation Constellation launches a photon and fires a phas
  assert.ok(s.journal.some(x=>x.type==='ballistic_damage_resolved'),JSON.stringify({phase:s.phase,events:s.journal.map(x=>x.type)}));
  assert.ok(s.journal.some(x=>x.type==='weapons_fired'&&x.attacks?.some(a=>a.mountId==='phaser_3')));
 });
+
+test('7I.1 Federation source-cell sheets bypass rectangular marker generation without losing damage bindings',async()=>{
+ const {scsDamageMarkers}=await import('../shared/scs-markers.mjs');
+ const {federationConstellationDamageOverlay}=await import('../shared/federation-constellation-damage-overlay.mjs');
+ const damage={tracks:{phaser_1:{marked:2}}};
+ for(const id of ['federation-constellation-v4-2e-st','custom-test:federation-constellation'])assert.deepEqual(scsDamageMarkers(damage,id),[]);
+ assert.equal(federationConstellationDamageOverlay(damage).filter(x=>x.systemId==='phaser_1'&&x.marked).length,2);
+});
