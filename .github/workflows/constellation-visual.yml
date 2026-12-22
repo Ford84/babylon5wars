@@ -1,5 +1,7 @@
 name: Constellation visual acceptance
 on:
+  push:
+    branches: ['development/confederation-constellation-source-variant']
   pull_request:
     paths:
       - 'docs/historical-scs/constellation/**'
