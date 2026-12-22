@@ -301,3 +301,26 @@ test('Stage 7D: installed weapon loads match the original weapon cards without d
  assert.equal(h.scs.systems.reduce((sum,s)=>sum+(s.powerRequired??0),0),103);
  assert.equal(h.extraPower,0);
 });
+
+test('Stage 7F: permanent hull initialises in a controlled battle without public activation',async()=>{
+ const {hullProfile}=await import('../shared/hull-registry.mjs');
+ const {newCondition,projectTrial}=await import('../shared/ship-condition.mjs');
+ const {initialiseAdvancedState}=await import('../shared/advanced-ship-state.mjs');
+ const {initialWeaponHistory}=await import('../shared/weapon-resolution.mjs');
+ const {createBattle}=await import('../shared/automated-battle.mjs');
+ const {newVorchanTrialState}=await import('../shared/vorchan-trial-library.mjs');
+ const id='federation-constellation-v4-2e-st',hull=hullProfile(id);
+ assert.equal(hull.selectable,false);
+ assert.equal(hull.automaticCombatReady,false);
+ assert.equal(hull.serviceYear,2285);
+ assert.equal(hull.combatPoints,500);
+ assert.equal(hull.weaponMounts.length,10);
+ const rows=[{id:'a',owner_id:'p1',q:3,r:10,facing:0},{id:'b',owner_id:'p2',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+ const battle=createBattle(rows,[{user_id:'p1'},{user_id:'p2'}],'standard',{combatFlow:'automatic'});
+ const ship=battle.ships.find(x=>x.id==='a');
+ ship.public_state.libraryId=id;
+ ship.private_state.trial=projectTrial({libraryId:id,condition:newCondition(id),advancedSystems:initialiseAdvancedState(hull),weaponReadiness:initialWeaponHistory(1,id)},1);
+ const trial=ship.private_state.trial;
+ for(const mount of hull.weaponMounts)assert.ok(trial.condition.damage.tracks[mount.id],mount.id);
+ assert.equal(hullProfile('confederation-constellation-v1-2e-st').combatPoints,1175);
+});
