@@ -52,3 +52,16 @@ export function shadowTendrilMarkers(hull,damage){
   return [{id:t.id,systemId:t.systemId,side:t.side,rect:[...r],stored:a.stored,capacity:a.capacity,destroyed:a.destroyed}];
  });
 }
+
+ // Ammunition is a private consumable, not a damage track. Missing history
+ // must never imply a full or empty magazine on an opponent's sheet.
+export function blastAmmunitionMarkers(hull,trial){
+ if(!trial)return [];
+ return Object.entries(hull?.scs?.ammunitionTracks??{}).flatMap(([mountId,track])=>{
+  const ammo=trial.weaponReadiness?.[mountId]?.[1]?.ammo;
+  if(!ammo||!['basic','penetrating','cluster'].every(k=>Number.isSafeInteger(ammo[k])&&ammo[k]>=0))return [];
+  const remaining=ammo.basic+ammo.penetrating+ammo.cluster;
+  if(!Array.isArray(track.cells)||track.cells.length!==track.capacity||remaining>track.capacity)return [];
+  return track.cells.map((cell,i)=>({...cell,mountId,remaining,capacity:track.capacity,marked:i<track.capacity-remaining}));
+ });
+}
