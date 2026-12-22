@@ -29,7 +29,7 @@ import {initialVorchanDamage,applyVorchanStandardVolley,rollVorchanDamage} from 
 import {facingDirections} from './weapon-targeting.mjs';
 import {attackId} from './weapon-resolution.mjs';
 import {hexDistance} from './phases.mjs';
-import {shieldPulseRemainders,applyRegenerativeAttack} from './regenerative-combat.mjs';
+import {shieldPulseRemainders,applyRegenerativeAttack,regenerativeHexFacings} from './regenerative-combat.mjs';
 export function adjudicateVorchanShipTier({firePlayerOrder,ships,attacks,rollJournal,defenderChoices={},initialDamage={},turn=1,baseSectionLedger={},cssDamageJournal={},cssDefenderChoices={},cssTrackReplay=false,cssBeamJournal=null,cssBurstJournal=null,cssEPJournal=null,cssFlashJournal=null,scenario={}}){
  if(!Array.isArray(ships)||!Array.isArray(attacks)||!Array.isArray(rollJournal))throw new RangeError('Tier inputs required');
  const byId=new Map(ships.map(s=>[s.id,s]));
@@ -114,7 +114,7 @@ export function adjudicateVorchanShipTier({firePlayerOrder,ships,attacks,rollJou
   }
   const a=target.private_state?.trial?.advancedSystems;
   if(targetHull?.regenerativeShields&&weapon.id!=='mass-driver'){
-   const regen=applyRegenerativeAttack({state:states[target.id],hull:targetHull,damage:rolledDamage,relative:direction.relative,attackerKind:shooter.kind??'ship',range:hexDistance(shooter,target),weapon,faceChoice:choice.regenerativeFacing});
+   const regen=applyRegenerativeAttack({state:states[target.id],hull:targetHull,damage:rolledDamage,relative:direction.relative,attackerKind:shooter.kind??'ship',range:hexDistance(shooter,target),weapon,faceChoice:choice.regenerativeFacing,incoming,hexFacings:regenerativeHexFacings(shooter,target,direction.relative)});
    states[target.id]=regen.state;rolledDamage=regen.damage;
     if(shot.mode==='Pulse')rolledDamage=shieldPulseRemainders(rolledDamage,shot.breakdown?.shield,weapon);
   }

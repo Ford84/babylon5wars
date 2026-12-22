@@ -52,7 +52,7 @@ export function advancedSystemConfig(hull){
  return {sustained:Object.fromEntries((hull.weaponMounts??[]).flatMap(m=>{
   const w=byId.get(m.weaponId);
   return w?.modes?.includes('Sustained')?[[m.id,sustainedCardConfig(w)]]:[];
- })),gravitic:graviticShieldConfig(hull),shields:systems.filter(s=>['shield','shield-projector'].includes(s.kind)).map(s=>({id:s.id,strength:s.shieldFactor})),
+ })),gravitic:graviticShieldConfig(hull),shields:systems.filter(s=>['shield','shield-projector'].includes(s.kind)||s.kind==='regenerative-projector'&&s.shieldType==='confederation-em-gravitic').map(s=>({id:s.id,strength:s.shieldFactor})),
  jammers:systems.filter(s=>s.kind==='jammer').map(s=>s.id),
  tractors:systems.filter(s=>s.kind==='tractor').map(s=>s.id),
  adaptive:hull.adaptiveArmour??null,flyerCapacity:hull.assaultShuttleComplement?.capacity??hull.combatFlyers?.capacity??0};

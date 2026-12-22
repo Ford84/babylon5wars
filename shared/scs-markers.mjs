@@ -8,6 +8,8 @@ import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
 import {hullSystems} from './hull-registry.mjs';
 export const scsSystems=id=>id===WHITE_STAR_SCS.id?WHITE_STAR_SCS.systems:hullSystems(id);
 export function scsDamageMarkers(damage,libraryId=damage?.libraryId){
+ // Federation source-cell artwork owns its damage painting; no rectangular markers exist.
+ if(libraryId==='federation-constellation-v4-2e-st'||libraryId==='custom-test:federation-constellation')return [];
  const hull=hullProfile(libraryId);
  return scsSystems(libraryId).flatMap(system=>{const capacity=systemDamageCapacity(hull,system),marked=Math.max(0,Math.min(capacity,Math.floor(damage?.tracks?.[system.id]?.marked||0)));return (isStarbase(hull)||capacity!==system.boxes)?weightedDamageMarkers(hull,system,marked):system.damageBoxes.slice(0,marked).map(box=>({...box,systemId:system.id}));});
 }

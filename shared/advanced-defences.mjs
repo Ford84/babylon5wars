@@ -106,7 +106,7 @@ export function shieldSelectionForAttack({attacker,target,turn,hull=unitHull(tar
  const d=defenceState(target,turn,hull);
  if(!d?.shields?.length||!hull){if(selectedId!=null)throw new RangeError('Shield selection unavailable');return {shield:null,choices:[],requiresChoice:false};}
  const previous=attacker.sameHexPrevious?.[target.id];
- const coveringIds=hull.scs.systems.filter(s=>['shield','shield-projector'].includes(s.kind)&&checkMountArc({shooter:target,target:attacker,arc:s.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed).map(s=>s.id);
+ const coveringIds=hull.scs.systems.filter(s=>(['shield','shield-projector'].includes(s.kind)||s.kind==='regenerative-projector'&&s.shieldType==='confederation-em-gravitic')&&checkMountArc({shooter:target,target:attacker,arc:s.arc,sameHexPrevious:previous?{shooter:previous.target,target:previous.shooter}:null}).allowed).map(s=>s.id);
  const eligible=eligiblePhasingShields(weapon,hull,d.shields,isFirstOneTechnology(sensorProfile(target)));
  return selectShield(eligible,{range,attackerKind:attacker.kind??'ship',coveringIds:coveringIds.filter(id=>eligible.some(s=>s.id===id)),selectedId,sameHexFighterProtection:hasConfederationRules(hull)});
 }
