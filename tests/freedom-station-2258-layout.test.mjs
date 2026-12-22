@@ -308,3 +308,39 @@ test('2258 live SCS displays eight private bay summaries and local craft damage'
  assert.equal(summary().find(b=>b.systemId===id).lossRequired,1);
  assert.ok(summary().filter(b=>b.systemId!==id).every(b=>b.lossRequired===0));
 });
+
+import {baseRotationOptions,validateBaseDeployment,rotateStarbase} from '../shared/starbase-rules.mjs';
+test('2258 station rotates one facing per turn without translating or changing bay assignments',()=>{
+ assert.deepEqual(baseRotationOptions(raw2258),['fixed','clockwise','anticlockwise']);
+ for(const direction of baseRotationOptions(raw2258)){
+  const {ship,state,trial,occupants}=stationCarrier();
+  let base={...ship,q:10,r:12,speed:0,facing:0,baseRotation:direction};
+  for(let turn=1;turn<=6;turn++){
+   base=rotateStarbase(raw2258,base,turn);
+   assert.equal(base.facing,direction==='fixed'?0:direction==='clockwise'?turn%6:(6-turn)%6);
+   assert.deepEqual([base.q,base.r,base.speed],[10,12,0]);
+   assert.deepEqual(rotateStarbase(raw2258,base,turn),base);
+   assert.deepEqual(carrierBayOccupants(state,ship),occupants);
+   assert.equal(hangarBayStates(refit,trial).reduce((n,b)=>n+b.rate,0),48);
+  }
+ }
+ assert.throws(()=>validateBaseDeployment(raw2258,1,'clockwise'));
+});
+test('2258 multi-turn mixed carrier cycle persists assignments and local compulsory losses',()=>{
+ let {ship,state,trial,occupants}=stationCarrier();
+ const launch=occupants.filter(c=>c.kind==='fighter').map(c=>c.id);
+ const plan=planHangarTransaction(refit,hangarBayStates(refit,trial),occupants,{launch});
+ assert.equal(plan.reduce((n,b)=>n+b.launched.length,0),48);
+ for(const f of state.fighterFlights)f.status='deployed';
+ ({ship,state,trial}=JSON.parse(JSON.stringify({ship,state,trial})));
+ assert.equal(carrierBayOccupants(state,ship).length,8);
+ const dead='hangar_forward_2';
+ trial.condition.damage.tracks[dead].marked=7;
+ const remaining=carrierBayOccupants(state,ship),loss=remaining.filter(c=>c.bayId===dead).map(c=>c.id);
+ const recover=occupants.filter(c=>c.kind==='fighter'&&c.bayId!==dead);
+ const result=planHangarTransaction(refit,hangarBayStates(refit,trial),remaining,{loss,recover});
+ assert.equal(loss.length,1);
+ assert.equal(result.reduce((n,b)=>n+b.recovered.length,0),42);
+ assert.equal(result.reduce((n,b)=>n+b.remaining.length,0),49);
+ assert.throws(()=>planHangarTransaction(refit,hangarBayStates(refit,trial),remaining,{loss,recover:occupants.filter(c=>c.kind==='fighter')}));
+});
