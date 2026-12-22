@@ -219,3 +219,29 @@ test('2258 independent station purchases contemporary conventional fighters in e
  assert.throws(()=>fighterPurchase(h,{[sentri.id]:5,[razik.id]:4}));
  assert.equal(fighterOptionsForCarrier({...h,id:'civilian-freedom-station'}).length,0);
 });
+
+import {carrierBayOptions,validateCarrierBayOrders} from '../shared/carrier-bay-operations.mjs';
+test('2258 shuttle departures and recoveries use independent physical bays',()=>{
+ const {ship,state,trial,occupants}=stationCarrier(),bays=hangarBayStates(refit,trial);
+ const shuttles=occupants.filter(c=>c.kind==='shuttle');
+ const orders={loss:[],launch:shuttles.map(c=>c.id),launchFighters:[],launchFighterSlots:[],recover:[],tractorRecover:[],recoverFighters:[]};
+ const options={recover:[],tractorRecover:[],fighterSupport:{recover:[]},fighterSlots:[],fighterAboard:[]};
+ Object.assign(options,carrierBayOptions(state,ship,refit,bays,options));
+ const departure=validateCarrierBayOrders(refit,options,orders);
+ assert.equal(departure.plan.reduce((n,b)=>n+b.launched.length,0),8);
+ assert.ok(departure.plan.every(b=>b.used===1&&b.remaining.length===6));
+ for(const shuttle of state.shuttles)shuttle.status='deployed';
+ const incoming={recover:shuttles.map(c=>c.id),tractorRecover:[],fighterSupport:{recover:[]},fighterSlots:[],fighterAboard:[]};
+ Object.assign(incoming,carrierBayOptions(state,ship,refit,bays,incoming));
+ const recovery={...orders,launch:[],recover:shuttles.map(c=>c.id),recoveryBays:Object.fromEntries(shuttles.map(c=>[c.id,c.bayId]))};
+ assert.throws(()=>validateCarrierBayOrders(refit,incoming,{...recovery,recoveryBays:{}}),/Choose a compatible/);
+ const plan=validateCarrierBayOrders(refit,incoming,recovery);
+ assert.equal(plan.plan.reduce((n,b)=>n+b.recovered.length,0),8);
+ assert.ok(plan.plan.every(b=>b.remaining.length===7));
+ const first=shuttles[0],second=shuttles[1];
+ assert.throws(()=>validateCarrierBayOrders(refit,incoming,{...recovery,recoveryBays:{...recovery.recoveryBays,[second.id]:first.bayId}}),/intact spaces/);
+ trial.powerAllocation={deactivated:[first.bayId]};
+ const blocked={recover:shuttles.map(c=>c.id),tractorRecover:[],fighterSupport:{recover:[]},fighterSlots:[],fighterAboard:[]};
+ Object.assign(blocked,carrierBayOptions(state,ship,refit,hangarBayStates(refit,trial),blocked));
+ assert.throws(()=>validateCarrierBayOrders(refit,blocked,recovery),/compatible available bay/);
+});
