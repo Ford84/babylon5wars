@@ -338,3 +338,26 @@ test('Stage 7F: permanent hull initialises in a controlled battle without public
  }
  assert.ok(hull.weaponMounts.every(m=>m.firingArcVerified));
  });
+
+ test('7G.2 hex overlap and existing incoming aspect select one projection',async()=>{
+ const {regenerativeHexFacings,regenerativeFacing,applyRegenerativeFromGeometry}=await import('../shared/regenerative-combat.mjs');
+ const {facingDirections}=await import('../shared/weapon-targeting.mjs');
+ const target={id:'t',q:0,r:0,facing:0};
+ const attacker={id:'a',q:1,r:0};
+ const d=facingDirections(attacker,target);
+ const eligible=regenerativeHexFacings(attacker,target,d.relative);
+ assert.deepEqual(eligible,['forward','starboard']);
+ assert.equal(regenerativeFacing(d.relative,null,{incoming:d.direction,hexFacings:eligible}),'starboard');
+ const state={regenerativeShields:initialRegenerativeShields(regenerativeConfig(h))};
+ const hit=applyRegenerativeFromGeometry({state,hull:h,damage:{damage:15},attacker,target});
+ assert.equal(hit.damage.damage,5);
+ assert.equal(hit.state.regenerativeShields.strength.starboard,30);
+ assert.equal(hit.state.regenerativeShields.strength.forward,40);
+ for(let facing=0;facing<6;facing++)for(let q=-4;q<=4;q++)for(let r=-4;r<=4;r++){
+ if(!q&&!r)continue;
+ const t={...target,facing},a={...attacker,q,r},direction=facingDirections(a,t);
+ const faces=regenerativeHexFacings(a,t,direction.relative);
+ assert.ok(faces.length>=1&&faces.length<=2);
+ for(const incoming of direction.choices??[direction.direction])assert.ok(faces.includes(regenerativeFacing(direction.relative,null,{incoming,hexFacings:faces})));
+ }
+ });
