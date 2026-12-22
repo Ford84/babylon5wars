@@ -14,6 +14,11 @@ for package in playwright playwright-core; do
   test -d "$tool_dir/node_modules/$package"
   ln -s "$tool_dir/node_modules/$package" "node_modules/$package"
 done
-"$tool_dir/node_modules/.bin/playwright" install --with-deps chromium
+if [[ "${B5W_PREBUILT_PLAYWRIGHT_VERSION:-}" != "" ]]; then
+  test "$version" = "$B5W_PREBUILT_PLAYWRIGHT_VERSION"
+  node --input-type=module -e 'import {chromium} from "playwright"; const browser=await chromium.launch({headless:true}); try { const page=await browser.newPage(); const ok=await page.evaluate(()=>Boolean(document.createElement("canvas").getContext("webgl"))); if(!ok) throw Error("WebGL unavailable"); } finally { await browser.close(); }'
+else
+  "$tool_dir/node_modules/.bin/playwright" install --with-deps chromium
+fi
 node --input-type=module -e 'await import("rollup"); await import("playwright"); console.log("Locked Rollup and isolated Playwright load after browser setup")'
 git diff --exit-code -- package.json package-lock.json
