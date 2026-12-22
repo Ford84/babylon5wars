@@ -39,6 +39,42 @@ try{
  await sheet.screenshot({path:'browser-screens/freedom/mobile-sheet.png'});
  await page.screenshot({path:'browser-screens/freedom/mobile.png'});
  await page.setViewportSize({width:1280,height:800});
+ // Stage 9C: exercise live updates without remounting the SCS.
+ await page.goto(url);
+ await sheet.locator('g.scs-font-artwork').waitFor({state:'attached'});
+ const bays=dialog.locator('[data-hangar-bay]');
+ assert.equal(await bays.count(),8);
+ const forward=bays.filter({has:page.locator('h3')}).and(dialog.locator('[data-hangar-bay="hangar_forward_2"]'));
+ const checkMarkers=async()=>{
+  const expected=await page.evaluate(()=>window.expectedLiveMarkers);
+  const actual=await sheet.locator(':scope > g').evaluateAll(groups=>groups.flatMap(g=>{
+   const n=g.querySelector(':scope > rect[fill="#df1538"], :scope > polygon[fill="#df1538"]');
+   if(!n)return [];
+   if(n.localName==='polygon')return [{polygon:n.getAttribute('points')}];
+   return [{rect:['x','y','width','height'].map(a=>Number(n.getAttribute(a)))}];
+  }));
+  assert.equal(actual.length,expected.length);
+  for(const [i,b] of expected.entries()){
+   if(b.polygon)assert.equal(actual[i].polygon,b.polygon.map(v=>v.join(',')).join(' '));
+   else assert.deepEqual(actual[i].rect,[b.rect[0],b.rect[1],b.rect[2]-b.rect[0],b.rect[3]-b.rect[1]]);
+  }
+ };
+ await checkMarkers();
+ await page.locator('#stage-next').click();
+ await checkMarkers();
+ assert.equal(await sheet.locator('[data-blast-ammunition="w_33"]').count(),2);
+ assert.equal(await sheet.locator('[data-blast-ammunition="w_34"]').count(),0);
+ assert.match(await forward.innerText(),/Mandatory Losses: 2/);
+ await sheet.screenshot({path:'browser-screens/freedom/local-damage.png'});
+ await page.locator('#stage-next').click();
+ await checkMarkers();
+ assert.match(await forward.innerText(),/Rate 0/);
+ assert.match(await dialog.locator('[data-hangar-bay="hangar_aft_2"]').innerText(),/Rate 6/);
+ await sheet.screenshot({path:'browser-screens/freedom/reactor-destroyed.png'});
+ await page.locator('#stage-next').click();
+ assert.match(await forward.innerText(),/0 Fighters · 0 Shuttles/);
+ assert.match(await dialog.locator('[data-hangar-bay="hangar_aft_2"]').innerText(),/6 Fighters · 1 Shuttles/);
+ await forward.screenshot({path:'browser-screens/freedom/hangar-casualties.png'});
  await page.goto(url+'?models=1');
  await page.waitForFunction(()=>typeof window.carrierAssetAudit==='function');
  const asset=await page.evaluate(()=>window.carrierAssetAudit());
