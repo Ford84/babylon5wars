@@ -45,7 +45,7 @@ async function main(args){
  if(!pattern.test(source))throw new Error('Preset data declaration not found');
  const updated=source.replace(pattern,'export const CHURIO_BATTLE_DAMAGE = '+JSON.stringify(entries,null,2)+';\n');
  await writeFile(target,updated);
- console.log('Updated five Churio preset entries. Review the diff before committing.');
+ console.log('Updated five Churio preset entries for 01/05/2258 only. Review the diff before committing.');
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  main(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1;});

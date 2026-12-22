@@ -1,4 +1,8 @@
-# Refreshing the House Churio fleet
+# Refreshing the House Churio fleet (01/05/2258)
+
+The existing `house-churio` preset is the dated May fleet. The January
+`house-churio-undamaged` preset uses the same hull roster but never loads
+battle damage. This refresh procedure updates only the May fleet.
 
 After the next battle finishes, the host can use the game's Export action to
 save the battle JSON. Keep the export private. It includes other players' data.
