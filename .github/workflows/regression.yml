@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
       - name: Focused change and dependency validation
         if: needs.scope.outputs.mode == 'fast'
         env:
@@ -206,8 +207,15 @@ jobs:
     needs: [scope, regression]
     if: needs.scope.outputs.browser == 'true'
     runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.51.1-noble
+      options: --ipc=host
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 40
     env:
+      B5W_PREBUILT_PLAYWRIGHT_VERSION: '1.51.1'
       CI_PR_BASE: ${{ github.event.pull_request.base.sha }}
       CI_ROUTE: ${{ needs.scope.outputs.route }}
     strategy:
@@ -223,6 +231,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Reuse build from the exact tested revision
         if: contains(fromJSON('["small-craft","interface","api","ai","planet-cracker","battle-fullscreen"]'), matrix.group)
@@ -315,6 +324,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Compare full ordinary game regression at exact revision
         shell: bash
