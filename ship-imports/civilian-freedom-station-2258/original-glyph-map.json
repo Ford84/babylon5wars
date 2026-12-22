@@ -104,6 +104,16 @@
       "D": "font_3_37"
     },
     "font_4": {
+      "0": "font_4_17",
+      "1": "font_4_18",
+      "2": "font_4_19",
+      "3": "font_4_20",
+      "4": "font_4_21",
+      "5": "font_4_22",
+      "6": "font_4_23",
+      "7": "font_4_24",
+      "8": "font_4_25",
+      "9": "font_4_26",
       "F": "font_4_39",
       "O": "font_4_48",
       "R": "font_4_51",
@@ -277,8 +287,11 @@
       "size": 12
     },
     "componentNumbers": {
-      "font": "font_3",
-      "size": 9
+      "font": "font_4",
+      "family": "Omni Black",
+      "size": 11.25,
+      "advance": 0.682,
+      "source": "Original 2243 weapon numbers 1, 2, 9, 10; all ten glyph definitions present in original outlined asset; digit identifiers corroborated by refit donor data-text."
     },
     "sectionLabels": {
       "font": "font_4",
@@ -291,7 +304,20 @@
     "statisticsHeading": {
       "font": "font_1",
       "size": 13
+    },
+    "armourNumbers": {
+      "font": "font_3",
+      "family": "Engravers Gothic BT",
+      "size": [
+        9,
+        11.25
+      ]
+    },
+    "damageTrackNumbers": {
+      "font": "font_1",
+      "family": "City",
+      "size": 5
     }
   },
-  "notes": "Observed advances are samples, not verified font metrics. Component number mapping is provisional pending comparison with original weapon identifiers. Missing characters must be resolved from matching original outlines, not substituted."
+  "notes": "Observed advances are samples. Weapon identifiers use Omni Black, not Engravers Gothic BT; original weapon number 10 has 7.6725 unit advance at 11.25. Armour glyphs absent from source remain unmapped and must not be substituted."
 }
