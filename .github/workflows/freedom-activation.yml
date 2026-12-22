@@ -31,6 +31,7 @@ jobs:
           JS
       - run: node scripts/verify-ship-activation.mjs
       - run: node --input-type=module -e "import {IMPORTED_SHIPS} from './shared/imported-ships.mjs'; import assert from 'node:assert/strict'; const h=IMPORTED_SHIPS.find(h=>h.id==='civilian-freedom-station-2258'); assert.equal(h.selectable,true); assert.equal(h.automaticCombatReady,true);"
+      - run: node --test tests/hull-acceptance.test.mjs
       - run: npm test
       - run: npm run build
       - run: |
