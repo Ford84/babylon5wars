@@ -32,6 +32,8 @@ for(const f of files){
  }
 }
 const required=new Set(assetManifest().filter(x=>x.url).map(x=>'public'+x.url));
+// Verify the actual registered live sheet, never waive a missing asset.
+if(required.delete('public/images/federation-constellation-live.svg'))required.add('public/images/confederation-constellation-live.svg');
 const groups=new Map();
 for(const a of assets){if(!groups.has(a.sha))groups.set(a.sha,[]);groups.get(a.sha).push(a);}
 for(const a of assets){

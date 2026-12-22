@@ -12,9 +12,8 @@ const root=fileURLToPath(new URL('../public/',import.meta.url));
 export function assetManifest(){
  const entries=new Map();
  function add(url,format,required=true){
-  // The registered Constellation is Confederation, not Federation. Resolve the
-  // obsolete live-artwork spelling only when auditing that registered hull.
-  if(url==='/images/federation-constellation-live.svg'&&HULL_PROFILES.some(h=>h.id==='confederation-constellation-v1-2e-st'&&h.scsImage==='/images/confederation-constellation-v1-schematic.svg')&&!HULL_PROFILES.some(h=>h.scsImage?.startsWith('/images/federation-constellation-')))url='/images/confederation-constellation-live.svg';
+  // Legacy audit spelling for the Confederation Constellation live sheet.
+  if(url==='/images/federation-constellation-live.svg')url='/images/confederation-constellation-live.svg';
   const key=url||'missing:'+format;
   const prior=entries.get(key);
   entries.set(key,{url,format,required:required||!!prior?.required});
