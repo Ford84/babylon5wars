@@ -28,7 +28,7 @@ test('preset replaces just chosen side, deploys five ships, retains opponent, re
 test('preset starts actual battle with three Sentri flights and five ships on selected side',()=>{const entries=validateFleet(applyFleetPreset([opponent],members,'a','standard','free','house-churio'),members,'standard');const rows=entries.map((e,i)=>({id:'s'+i,owner_id:e.ownerId,label:e.catalogId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{...newVorchanTrialState('s'+i,e.ownerId,e.q,e.r,e.facing),libraryId:e.catalogId,shipDataRevision:hullProfile(e.catalogId).dataRevision,fighterFlights:e.fighterFlights,fighterComplement:fighterPurchase(getBuiltinShip(e.catalogId),e.fighterFlights).flights}}}));const b=initialiseBattle(rows,members,'standard',{operations:true});assert.equal(b.ships.filter(x=>x.owner_id==='a').length,5);assert.deepEqual(b.fighterFlights.map(f=>f.fighters.length),[6,6,1]);const flagship=b.ships.find(x=>x.public_state.libraryId===VARLA_PRIDO.id);assert.equal(flagship.public_state.combatPoints,2021);});
 test('Vorchar display label contains no Shared Hull',()=>{assert.equal(SHOWCASE_MODELS.find(x=>x.id==='vorchar').label,'Vorchar Warscout');});
 
-import {effectiveCondition} from '../shared/ship-condition.mjs';
+import {effectiveCondition,newCondition} from '../shared/ship-condition.mjs';
 import {executeBattle} from '../shared/automated-battle.mjs';
 import {rollVorchanDamage,initialVorchanDamage,applyVorchanStandardVolley,damageSystemCandidates} from '../shared/vorchan-damage.mjs';
 import {interceptModifiers} from '../shared/weapon-interception.mjs';
@@ -97,6 +97,6 @@ test('dated Churio presets share roster but only May carries battle damage',()=>
  for(const ship of battle.ships.filter(s=>s.owner_id==='a')){
   const condition=ship.private_state.trial.condition;
   assert.ok(Object.values(condition.damage.tracks).every(t=>t.marked===0));
-  assert.deepEqual(condition.effects,[]);
+  assert.deepEqual(condition.effects,newCondition(ship.public_state.libraryId).effects);
  }
 });
