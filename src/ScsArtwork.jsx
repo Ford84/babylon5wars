@@ -19,8 +19,10 @@ export default function ScsArtwork({source}){
     if(!active)return;
     const xml=new DOMParser().parseFromString(text,'image/svg+xml');
     const root=xml.documentElement;
-    if(root.localName!=='svg'||root.getAttribute('viewBox')!=='0 0 612 792'||!root.querySelector('text'))return;
-    const allowed=new Set(['svg','g','path','text','tspan','image','defs','use','clipPath','mask','rect','line','polygon','polyline','circle','ellipse','title']);
+    const station=source==='/images/civilian-freedom-station-2258-schematic.svg';
+    const viewBox=root.getAttribute('viewBox');
+    if(root.localName!=='svg'||!(viewBox==='0 0 612 792'||station&&viewBox==='144 100 612 792')||!root.querySelector('text'))return;
+    const allowed=new Set(['svg','symbol','g','path','text','tspan','image','defs','use','clipPath','mask','rect','line','polygon','polyline','circle','ellipse','title']);
     for(const node of [root,...root.querySelectorAll('*')]){
      if(!allowed.has(node.localName)||node.namespaceURI!=='http://www.w3.org/2000/svg'||node.localName==='title'&&node.children.length)return;
      for(const attr of [...node.attributes]){
@@ -48,7 +50,7 @@ export default function ScsArtwork({source}){
      }
      await Promise.allSettled([...fontRequests].map(f=>ownerDocument.fonts.load(f)));
     }
-    if(active){const markup=root.innerHTML;startTransition(()=>{if(active)setLoaded({source,markup});});}
+    if(active){const markup=viewBox==='144 100 612 792'?'<g transform="translate(-144 -100)">'+root.innerHTML+'</g>':root.innerHTML;startTransition(()=>{if(active)setLoaded({source,markup});});}
    }catch{/* Keep original vector sheet if conversion is unavailable. */}
   })();
   return ()=>{active=false;controller.abort();};
