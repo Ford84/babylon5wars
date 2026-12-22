@@ -324,3 +324,17 @@ test('Stage 7F: permanent hull initialises in a controlled battle without public
  for(const mount of hull.weaponMounts)assert.ok(trial.condition.damage.tracks[mount.id],mount.id);
  assert.equal(hullProfile('confederation-constellation-v1-2e-st').combatPoints,1175);
 });
+
+ test('Stage 7G.1: confirmed weapon and EM shield arcs retain clockwise geometry',async()=>{
+ const {hullProfile}=await import('../shared/hull-registry.mjs');
+ const hull=hullProfile('federation-constellation-v4-2e-st');
+ const expected=[[210,0],[210,0],[0,150],[0,150],[270,90],[270,90],[90,270],[90,270],[90,270],[90,270],[210,30],[330,150],[150,330],[30,210]];
+ const mounts=[...hull.weaponMounts,...hull.emShieldArcs];
+ assert.equal(mounts.length,14);
+ for(const [i,m] of mounts.entries()){
+  const [start,end]=expected[i];
+  assert.equal(m.mountNumber,i+1);
+  assert.deepEqual(m.arc,{verified:true,start,end,coverageDegrees:(end-start+360)%360,orientation:'ship-relative'});
+ }
+ assert.ok(hull.weaponMounts.every(m=>m.firingArcVerified));
+ });
