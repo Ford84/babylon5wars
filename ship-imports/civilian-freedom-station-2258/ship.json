@@ -11724,10 +11724,26 @@
       "sourceReference": "TFS Freedom Base Version 1: 2E/RPP p.1; Rules Compendium Bases; Kitchen Sink 9.4"
     }
   ],
-  "modelDeferred": true,
+  "modelDeferred": false,
   "specialNotes": [
     "User-directed 2258 refit; combat valuation and runtime acceptance pending.",
     "Eight independent hangars; shuttle track mapping pending Stage 7."
   ],
-  "provisionalCombatPoints": true
+  "provisionalCombatPoints": true,
+  "modelUrl": "/models/freedom-station.glb",
+  "modelFormat": "glb",
+  "modelConfig": {
+    "mapSize": 42,
+    "previewSize": 84,
+    "mapRotation": [
+      0,
+      0,
+      0
+    ],
+    "previewRotation": [
+      0,
+      0,
+      0
+    ]
+  }
 }
