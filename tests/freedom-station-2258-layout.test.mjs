@@ -441,3 +441,41 @@ test('2258 registered live SCS preserves weighted damage and independent ammunit
 });
 
 import {activationManifest} from '../shared/ship-activation-registry.mjs';
+
+import {initialiseBattle as initialiseSortieBattle} from '../shared/battle-initialisation.mjs';
+import {applyHangar as sortieHangar,hangarOptions as sortieOptions} from '../shared/carrier-operations.mjs';
+import {newVorchanTrialState as sortieTrial} from '../shared/vorchan-trial-library.mjs';
+import {newRazikFlight as sortieOpponent,fighterFlightStatus as sortieStatus} from '../shared/centauri-combat-data.mjs';
+import {prepareFighterExchange as sortieExchange,advanceFighterExchange as sortieAdvance,fighterExchangePrompt as sortiePrompt,finishFighterExchange as sortieFinish} from '../shared/fighter-combat.mjs';
+test('2258 Stage 9A station fighter launch, combat exchange and survivor recovery',()=>{
+ const row=(id,owner,h,flights)=>({id,owner_id:owner,label:id,q:10,r:10,facing:0,speed:0,private_state:{trial:{...sortieTrial(id,owner,10,10,0),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:flights,baseRotation:'clockwise'}}});
+ const h=stationCatalogueLookup(raw2258.id),enemy=stationCatalogueLookup('centauri-vorchan-v3-2e-sf');
+ let s=initialiseSortieBattle([row('station','p1',h,{'centauri-sentri-v3-2e-sf':1}),row('enemy','p2',enemy,{})],[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true,initialDie:()=>10});
+ let ship=s.ships[0],o=sortieOptions(s,ship),id=o.fighterAboard[0].id,bay=o.occupantBays[id+':1'];
+ sortieHangar(s,ship,{launchFighters:[id]});
+ const flight=s.fighterFlights.find(f=>f.status==='deployed');
+ assert.equal(sortieStatus(flight).activeCount,6);
+ assert.equal(flight.hangarBayId,bay);
+ const hostile={...sortieOpponent(),id:'sortie-hostile',owner_id:'p2',kind:'fighter-flight',status:'deployed',q:flight.q,r:flight.r,speed:flight.speed,facing:flight.facing};
+ s.fighterFlights.push(hostile);
+ let exchange=sortieExchange([flight,hostile],[{attackerId:flight.id,targetId:hostile.id},{attackerId:hostile.id,targetId:flight.id}],()=>({allowed:true,range:0,direction:'forward'}),n=>n===20?1:n,1);
+ assert.equal(exchange.attacks.length,2);
+ assert.ok(exchange.attacks.every(a=>a.result.hits>0));
+ while(sortiePrompt(exchange)){const p=sortiePrompt(exchange);exchange=sortieAdvance(exchange,p.actorId,p.slots[0]);}
+ const resolved=sortieFinish(exchange,()=>1);
+ assert.ok(resolved.damageLog.length>0);
+ const returning=resolved.flights.find(f=>f.id===flight.id);
+ assert.ok(returning.fighters.some(f=>f.damage>0||f.destroyed));
+ const survivors=sortieStatus(returning).activeCount;
+ assert.ok(survivors>0&&survivors<=6);
+ s.fighterFlights=s.fighterFlights.map(f=>resolved.flights.find(x=>x.id===f.id)??f);
+ s=JSON.parse(JSON.stringify(s));s.turn=2;ship=s.ships[0];
+ o=sortieOptions(s,ship);
+ const recover=o.fighterSupport.recover.filter(x=>x.id.startsWith(flight.id+':')).map(x=>x.id);
+ assert.equal(recover.length,survivors);
+ sortieHangar(s,ship,{recoverFighters:recover,recoveryBays:Object.fromEntries(recover.map(id=>[id,bay]))});
+ const landed=s.fighterFlights.filter(f=>f.carrierId===ship.id&&f.status==='aboard');
+ assert.equal(landed.reduce((n,f)=>n+sortieStatus(f).activeCount,0),survivors);
+ assert.ok(landed.every(f=>f.hangarBayId===bay));
+ assert.deepEqual(landed.flatMap(f=>f.fighters.filter(x=>!x.destroyed&&!x.droppedOut).map(x=>x.damage)).sort((a,b)=>a-b),returning.fighters.filter(x=>!x.destroyed&&!x.droppedOut).map(x=>x.damage).sort((a,b)=>a-b));
+});
