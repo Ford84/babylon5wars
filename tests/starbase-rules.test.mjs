@@ -507,3 +507,37 @@ test('Stage 9: activated Freedom Station fleet validation, live shuttle transfer
  assert.equal(blastAmmunitionMarkers(h,t).filter(b=>b.marked).length,1);
  assert.ok(events.some(e=>e.type==='weapons_fired'));
 });
+
+test('Stage 9: registered station fighter sortie and local reactor casualty settlement',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
+ const rows=[{id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{'centauri-sentri-v3-2e-sf':8}}}},{id:'enemy',label:enemy.name,owner_id:'p2',q:14,r:10,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}];
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ let base=s.ships.find(u=>u.id==='base');
+ const flight=s.fighterFlights.find(f=>f.carrierId===base.id),bay=flight.hangarBayId;
+ applyHangar(s,base,{launchFighters:[flight.id]});
+ const deployed=s.fighterFlights.find(f=>f.carrierId===base.id&&f.status==='deployed');
+ assert.ok(deployed);
+ assert.equal(carrierBayOccupants(s,base).length,50);
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ const returning=s.fighterFlights.find(f=>f.id===deployed.id);
+ const recover=hangarOptions(s,base).fighterSupport.recover.filter(f=>f.flightId===returning.id).map(f=>f.id);
+ assert.equal(recover.length,6);
+ applyHangar(s,base,{recoverFighters:recover,recoveryBays:Object.fromEntries(recover.map(id=>[id,bay]))});
+ assert.equal(carrierBayOccupants(s,base).length,56);
+ const t=base.private_state.trial,reactor=h.scs.systems.find(v=>v.id==='reactor_forward');
+ t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.boxes+reactor.armour}).state;
+ assert.equal(t.condition.damage.tracks.forward_structure.marked,80);
+ assert.equal(t.condition.damage.shipDestroyed,false);
+ const options=hangarOptions(s,base);
+ assert.equal(options.rate,36);
+ assert.equal(options.lossRequired,14);
+ const loss=options.bays.filter(b=>b.section==='forward').flatMap(b=>b.occupants.map(v=>v.id));
+ assert.equal(loss.length,14);
+ applyHangar(s,base,{loss});
+ assert.equal(carrierBayOccupants(s,base).length,42);
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ assert.equal(hangarOptions(s,base).lossRequired,0);
+ const primary=h.scs.systems.find(v=>v.id==='reactor_primary');
+ base.private_state.trial.condition.damage=applyFlashSystem({state:base.private_state.trial.condition.damage,systemId:primary.id,damage:primary.boxes+primary.armour}).state;
+ assert.equal(base.private_state.trial.condition.damage.shipDestroyed,true);
+});
