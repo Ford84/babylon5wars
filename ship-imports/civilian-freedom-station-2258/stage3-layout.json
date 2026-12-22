@@ -644,7 +644,7 @@
       "kind": "weapon",
       "section": "primary",
       "armour": 5,
-      "boxes": 6,
+      "boxes": 5,
       "powerRequired": 2,
       "weaponCardId": "medium-blast-cannon",
       "mountNumber": 33
@@ -654,7 +654,7 @@
       "kind": "weapon",
       "section": "primary",
       "armour": 5,
-      "boxes": 6,
+      "boxes": 5,
       "powerRequired": 2,
       "weaponCardId": "medium-blast-cannon",
       "mountNumber": 34
@@ -1242,7 +1242,7 @@
       "weaponId": "medium-blast-cannon",
       "section": "primary",
       "armour": 5,
-      "damageBoxes": 6,
+      "damageBoxes": 5,
       "powerRequired": 2,
       "arc": {
         "start": 0,
@@ -1257,7 +1257,7 @@
       "weaponId": "medium-blast-cannon",
       "section": "primary",
       "armour": 5,
-      "damageBoxes": 6,
+      "damageBoxes": 5,
       "powerRequired": 2,
       "arc": {
         "start": 0,
