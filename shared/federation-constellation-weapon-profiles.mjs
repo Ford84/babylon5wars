@@ -7,3 +7,8 @@ export function federationConstellationPhaserCards(){
  {...common,id:'federation-light-phaser-bank',name:'Light Phaser Bank',modes:['Standard'],powerRequired:2,armingTurns:1,damage:'1D10+4',rangeHexesPerStep:1,fireControl:[3,3,3],firingOptions:[{turns:1,shots:1,damageDice:{count:1,sides:10,bonus:4,perHex:0}}]}
  ];
 }
+
+ // Original Federation weapon, not the generated Confederation W-048 torpedo.
+ export function federationConstellationPhotonCard(){
+ return {id:'federation-photon-torpedo',name:'Photon Torpedo',class:'Ballistic/Antimatter',classes:['ballistic','antimatter'],modes:['Standard'],powerRequired:4,armingTurns:2,fireControl:[4,2,-3],intercept:null,maximumLaunchRange:50,maximumTravelRange:50,firingOptions:[{turns:2,shots:1,accuracyDamage:{multiplier:1,bonus:10,maximumX:20}}],source:{publication:'Federation Constellation Patrol Cruiser Version 4: 2E/ST',page:1},verification:{readyForCombat:false}};
+ }
