@@ -23,7 +23,8 @@ export function baseHasUnallocatedPrintedShortage(h){
 // Rules Compendium, Bases / Rotation: Babylon 5 cannot rotate. Select on
 // exact reviewed source rather than name, class or a user-configured label.
 const fixedBaseSources=new Set(['6ecd2897558d5f030d58ba76e514f2905ff5865f25f230480aefe08e24a5d805','fa3d57668f82be6e0840edcb6bebcacb10a04c440329a6aca84afa5170dd9875']);
-export const baseRotationOptions=h=>!isStarbase(h)?[]:fixedBaseSources.has(h.source?.sha256)?['fixed']:['fixed','clockwise','anticlockwise'];
+export const baseRotationOptions=h=>!isStarbase(h)?[]:h.id==='civilian-freedom-station-2258'?['clockwise']:fixedBaseSources.has(h.source?.sha256)?['fixed']:['fixed','clockwise','anticlockwise'];
+export const defaultBaseRotation=h=>baseRotationOptions(h)[0]??'fixed';
 const systems=h=>h?.scs?.systems??[];
 const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
 const megas=(h,s)=>isShadowOutpost(h)?outpostStructureCells(h,s):isStarbase(h)?data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[]:planetKillerMegaboxIds(h,s);
@@ -176,13 +177,13 @@ export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivate
  const shortage=rows.filter(r=>r.isolated).reduce((n,r)=>n+Math.max(0,-r.balance),0)+Math.max(0,-pool);
  return {sections:rows,pooledBalance:pool,shortage,valid:shortage===0};
 }
-export function validateBaseDeployment(h,speed,rotation='fixed'){
+export function validateBaseDeployment(h,speed,rotation=defaultBaseRotation(h)){
  if(!isStarbase(h))return;
  if(speed!==0||!baseRotationOptions(h).includes(rotation))fail('Base requires speed zero and a source-permitted scenario rotation direction');
 }
 export function rotateStarbase(h,ship,turn){
  if(!isStarbase(h))fail('Expected base');
- const rotation=ship.baseRotation??'fixed';validateBaseDeployment(h,ship.speed,rotation);
+ const rotation=ship.baseRotation??defaultBaseRotation(h);validateBaseDeployment(h,ship.speed,rotation);
  if(!integer(turn,1)||!integer(ship.facing)||ship.facing>5)fail('Invalid base orientation');
  if(ship.baseRotatedTurn===turn||rotation==='fixed')return {...ship};
  return {...ship,facing:(ship.facing+(rotation==='clockwise'?1:5))%6,baseRotatedTurn:turn};

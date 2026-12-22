@@ -311,7 +311,10 @@ test('2258 live SCS displays eight private bay summaries and local craft damage'
 
 import {baseRotationOptions,validateBaseDeployment,rotateStarbase} from '../shared/starbase-rules.mjs';
 test('2258 station rotates one facing per turn without translating or changing bay assignments',()=>{
- assert.deepEqual(baseRotationOptions(raw2258),['fixed','clockwise','anticlockwise']);
+ assert.deepEqual(baseRotationOptions(raw2258),['clockwise']);
+ assert.throws(()=>validateBaseDeployment(raw2258,0,'fixed'));
+ assert.throws(()=>validateBaseDeployment(raw2258,0,'anticlockwise'));
+ assert.equal(rotateStarbase(raw2258,{q:10,r:12,speed:0,facing:0},1).facing,1);
  for(const direction of baseRotationOptions(raw2258)){
   const {ship,state,trial,occupants}=stationCarrier();
   let base={...ship,q:10,r:12,speed:0,facing:0,baseRotation:direction};

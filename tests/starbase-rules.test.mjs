@@ -433,9 +433,9 @@ test('Both source-reviewed bases register and validate deployment together, or r
 
 test('Registered 2258 Freedom Station completes automatic rotation in actual guided operations',()=>{
  const h=hullProfile('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
- for(const direction of ['fixed','clockwise','anticlockwise']){
+ for(const direction of ['clockwise']){
   const rows=[
-   {id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{},baseRotation:direction}}},
+   {id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{}}}},
    {id:'enemy',label:enemy.name,owner_id:'p2',q:4,r:4,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}
   ];
   let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});

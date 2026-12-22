@@ -18,7 +18,7 @@ import {fighterComplementBoxes} from './fighter-catalog.mjs';
 import {isOpponentBehaviour,validParticipantCount} from './opponent-behaviour.mjs';
 import {modernMountCard} from './vorlon-modern-weapons.mjs';
 import {isCapacitorHull,initialiseVorlonTrial,vorlonScenarioCharge} from './vorlon-power.mjs';
-import {isStarbase,validateBaseDeployment} from './starbase-rules.mjs';
+import {isStarbase,validateBaseDeployment,defaultBaseRotation} from './starbase-rules.mjs';
 import {isOrbitalSatellite,validateSatelliteDeployment,refreshSatelliteControl} from './orbital-satellite.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {purchaseShipMissiles} from './ship-missile-technology.mjs';
@@ -96,13 +96,13 @@ export function initialiseBattleShip(row,{operations,mapEnvironment,terrainType,
    if(valuation!==hull.combatPoints)fail('Outpost scenario valuation must match its accepted scenario profile');
   }else if(hull.scenarioOnly&&(!hull.automaticCombatReady||!scenario.planetCracker))fail('Planet-Killer requires an explicit scenario');
   if(t.condition||t.damage||t.movement||t.unreliableTurn!==undefined)fail('Start an unplayed battle to use automated rules');
-  if(isStarbase(hull)){validateBaseDeployment(hull,row.speed??0,t.baseRotation??'fixed');if(mapEnvironment!=='normal-space'||!operations)fail('Starbases require normal-space operations battles');}
+  if(isStarbase(hull)){validateBaseDeployment(hull,row.speed??0,t.baseRotation??defaultBaseRotation(hull));if(mapEnvironment!=='normal-space'||!operations)fail('Starbases require normal-space operations battles');}
   validateSatelliteDeployment(hull,row.speed??0,t.satelliteControl);
   if(isOrbitalSatellite(hull)&&mapEnvironment!=='normal-space')fail('Orbital satellites require normal space');
   if(isOrbitalSatellite(hull)&&!operations)fail('Orbital satellites require full operations battles');
   const flyers=combatFlyerPurchase(hull,t.combatFlyers??0),fighters=fighterPurchase(hull,t.fighterFlights??{},t.fighterAmmo??{},{historicalFighterYear:t.historicalFighterYear}),boarding=boardingPurchase(hull,t.boarding??{},fighterComplementBoxes(t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights)),flyers.count);
   validateFleetHangarAllocation(hull,{...fighters,flights:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights)},flyers,boarding);
-  const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(isOrbitalSatellite(hull)?{satelliteControl:t.satelliteControl??'open-space'}:{}),...(isStarbase(hull)?{baseRotation:t.baseRotation??'fixed',stable:true}:{}),...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),...(fighters.ammunitionReserves?{ammunitionReserves:fighters.ammunitionReserves}:{}),...(fighters.yMissileReserve?{yMissileReserve:fighters.yMissileReserve}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:beginSelfRepairTurn(hull,newCondition(hull.id),1),weaponReadiness:initialWeaponHistory(1,hull.id)};
+  const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(isOrbitalSatellite(hull)?{satelliteControl:t.satelliteControl??'open-space'}:{}),...(isStarbase(hull)?{baseRotation:t.baseRotation??defaultBaseRotation(hull),stable:true}:{}),...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),...(fighters.ammunitionReserves?{ammunitionReserves:fighters.ammunitionReserves}:{}),...(fighters.yMissileReserve?{yMissileReserve:fighters.yMissileReserve}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:beginSelfRepairTurn(hull,newCondition(hull.id),1),weaponReadiness:initialWeaponHistory(1,hull.id)};
   if(t.churioDamageSlot!==undefined){n.condition=applyChurioBattleDamage(n.condition,hull,t.churioDamageSlot);delete n.churioDamageSlot;}
   if(t.chameleon!==undefined)fail('Pre-existing Chameleon battle state is not a setup order');
   const css=prepareChameleonTrial(hull,t.chameleonDisguiseHullId,hullProfile,id=>newCondition(id).damage);
