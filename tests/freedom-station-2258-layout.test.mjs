@@ -375,3 +375,28 @@ test('2258 provisional fleet preview is available from service year but not purc
  assert.equal(h.selectable,false);
  assert.equal(h.automaticCombatReady,false);
 });
+
+import {fleetEntryPoints} from '../shared/fleet-setup.mjs';
+import {purchaseBlastAmmo} from '../shared/freedom-refit-weapon-rules.mjs';
+import {initialiseBattleShip} from '../shared/battle-initialisation.mjs';
+test('2258 registered hull purchases and initialises mixed complement and independent blast magazines',()=>{
+ const h=stationCatalogueLookup(raw2258.id);
+ const fighterFlights={'centauri-sentri-v3-2e-sf':4,'centauri-razik-v2-2e-sf':4};
+ const blastLoadout={w_33:{penetrating:2},w_34:{cluster:2}};
+ const fighters=fighterPurchase(h,fighterFlights);
+ const ammo=purchaseBlastAmmo(h,blastLoadout);
+ assert.equal(fighters.count,48);
+ assert.equal(ammo.points,36);
+ assert.deepEqual(ammo.ammunition,{w_33:{basic:18,penetrating:2,cluster:0},w_34:{basic:18,penetrating:0,cluster:2}});
+ assert.equal(fleetEntryPoints({catalogId:h.id,fighterFlights,blastLoadout}),fighters.points+36);
+ const row={id:'station-8c',owner_id:'p1',label:h.name,q:10,r:10,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights,blastLoadout,baseRotation:'clockwise'}}};
+ const options={operations:true,mapEnvironment:'normal-space',terrainType:'clear-space',scenario:{},initialDie:()=>10};
+ const ship=initialiseBattleShip(row,options);
+ assert.equal(ship.private_state.trial.fighterComplement.length,8);
+ assert.equal(ship.public_state.combatPoints,fighters.points+36);
+ assert.deepEqual(ship.public_state.blastLoadout,blastLoadout);
+ for(const [id,load] of Object.entries(ammo.ammunition))assert.deepEqual(ship.private_state.trial.weaponReadiness[id][1].ammo,load);
+ assert.throws(()=>initialiseBattleShip({...row,private_state:{trial:{...row.private_state.trial,fighterFlights:{'centauri-sentri-v3-2e-sf':9}}}},options));
+ assert.throws(()=>purchaseBlastAmmo(h,{w_33:{penetrating:2,cluster:1}}));
+ assert.throws(()=>purchaseBlastAmmo(h,{w_01:{cluster:1}}));
+});
