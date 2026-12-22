@@ -155,3 +155,47 @@ test('Freedom Station shared model configuration and GLB integrity',()=>{
  for(const item of [...(json.buffers??[]),...(json.images??[])])assert.ok(!item.uri||item.uri.startsWith('data:'));
  assert.equal(raw2258.selectable,false);
 });
+
+import {validateHangarBays,hangarBayStates,planHangarTransaction} from '../shared/hangar-bays.mjs';
+import {initialiseCarrierBayAssignments,carrierBayOccupants} from '../shared/carrier-bay-operations.mjs';
+const stationCarrier=()=>{
+ const ship={id:'station'},state={fighterFlights:Array.from({length:8},(_,i)=>({id:'flight-'+i,carrierId:ship.id,status:'aboard',flightType:'centauri-sentri-v3-2e-sf',label:'Test flight',fighters:Array.from({length:6},(_,j)=>({slot:j+1,damage:0}))})),shuttles:Array.from({length:8},(_,i)=>({id:'shuttle-'+i,carrierId:ship.id,status:'aboard',label:'Shuttle'}))};
+ initialiseCarrierBayAssignments(state,ship,refit);
+ const trial={condition:{damage:{tracks:Object.fromEntries(refit.hangar.bays.map(b=>[b.systemId,{marked:0}]))},effects:{}}};
+ return {ship,state,trial,occupants:carrierBayOccupants(state,ship)};
+};
+test('2258 eight physical bays allocate 48 fighters and eight shuttles and launch 48 fighters simultaneously',()=>{
+ assert.deepEqual(validateHangarBays(refit),[]);
+ const {ship,state,trial,occupants}=stationCarrier(),bays=hangarBayStates(refit,trial);
+ assert.equal(occupants.length,56);
+ assert.equal(bays.reduce((n,b)=>n+b.rate,0),48);
+ for(const b of bays){const c=occupants.filter(x=>x.bayId===b.systemId);assert.equal(c.filter(x=>x.kind==='fighter').length,6);assert.equal(c.filter(x=>x.kind==='shuttle').length,1);}
+ const launch=occupants.filter(x=>x.kind==='fighter').map(x=>x.id);
+ const plan=planHangarTransaction(refit,bays,occupants,{launch});
+ assert.equal(plan.reduce((n,b)=>n+b.launched.length,0),48);
+ assert.ok(plan.every(b=>b.remaining.length===1&&b.remaining[0].kind==='shuttle'));
+ assert.throws(()=>planHangarTransaction(refit,bays,occupants,{launch:occupants.map(x=>x.id)}),/rate exceeded/);
+ initialiseCarrierBayAssignments(state,ship,refit);
+ assert.deepEqual(carrierBayOccupants(state,ship),occupants);
+ const remaining=plan.flatMap(b=>b.remaining);
+ const recovery=occupants.filter(x=>x.kind==='fighter');
+ assert.equal(planHangarTransaction(refit,bays,remaining,{recover:recovery}).reduce((n,b)=>n+b.recovered.length,0),48);
+});
+test('2258 hangar destruction, shutdown and criticals isolate the affected bay',()=>{
+ const {trial,occupants}=stationCarrier(),id='hangar_forward_2';
+ trial.condition.damage.tracks[id].marked=7;
+ let bays=hangarBayStates(refit,trial);
+ const lost=occupants.filter(x=>x.bayId===id).map(x=>x.id);
+ const launch=occupants.filter(x=>x.bayId!==id&&x.kind==='fighter').map(x=>x.id);
+ const plan=planHangarTransaction(refit,bays,occupants,{loss:lost,launch});
+ assert.equal(plan.reduce((n,b)=>n+b.lost.length,0),7);
+ assert.equal(plan.reduce((n,b)=>n+b.launched.length,0),42);
+ assert.throws(()=>planHangarTransaction(refit,bays,occupants,{loss:lost.slice(1),launch}),/losses in/);
+ trial.condition.damage.tracks[id].marked=0;
+ trial.condition.effects.hangarBays={[id]:{collapse:1,slow:1}};
+ bays=hangarBayStates(refit,trial);
+ assert.equal(bays.reduce((n,b)=>n+b.rate,0),45);
+ assert.equal(bays.find(b=>b.systemId===id).pilotTurns,4);
+ trial.powerAllocation={deactivated:[id]};
+ assert.equal(hangarBayStates(refit,trial).reduce((n,b)=>n+b.rate,0),42);
+});
