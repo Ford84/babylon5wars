@@ -43,3 +43,15 @@ jobs:
       - run: node --test tests/freedom-station-2258-layout.test.mjs tests/freedom-refit-weapon-rules.test.mjs tests/freedom-station-mechanics.test.mjs tests/starbase-rules.test.mjs tests/guided-criticals.test.mjs tests/antimatter-flash.test.mjs tests/fighter-special-damage.test.mjs
       - run: node --input-type=module -e "import {weaponRecord} from './shared/weapon-catalog.mjs'; for (const id of ['flak-cannon','medium-blast-cannon']) { if (weaponRecord(id).verification.registeredForShipFire !== true) throw Error(id); }"
       - run: node --test tests/fire-orders.test.mjs tests/weapon-interception.test.mjs tests/weapon-resolution.test.mjs tests/weapon-catalog.test.mjs tests/advanced-weapon-registration.test.mjs tests/pulse-fire.test.mjs tests/pulse-interception-interface.test.mjs tests/automated-battle.test.mjs tests/battle-persistence.test.mjs tests/weapon-types.test.mjs tests/weapon-modes.test.mjs tests/weapon-module-architecture.test.mjs
+  full-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        if: ${{ !cancelled() }}
