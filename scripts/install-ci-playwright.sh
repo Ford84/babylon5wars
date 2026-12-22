@@ -3,6 +3,8 @@
 set -euo pipefail
 version="${1:?Pass the pinned Playwright version}"
 : "${RUNNER_TEMP:?GitHub Actions runner temp directory is required}"
+git config --global --add safe.directory "$(pwd -P)"
+git rev-parse --is-inside-work-tree >/dev/null
 tool_dir="$(mktemp -d "$RUNNER_TEMP/b5w-playwright.XXXXXX")"
 # Fail early if the application install is already broken.
 node --input-type=module -e 'await import("rollup"); console.log("Locked Rollup loads before browser setup")'
@@ -21,4 +23,4 @@ else
   "$tool_dir/node_modules/.bin/playwright" install --with-deps chromium
 fi
 node --input-type=module -e 'await import("rollup"); await import("playwright"); console.log("Locked Rollup and isolated Playwright load after browser setup")'
-git diff --exit-code -- package.json package-lock.json
+git diff --exit-code HEAD -- package.json package-lock.json
