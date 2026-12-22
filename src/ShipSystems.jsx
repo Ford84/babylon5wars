@@ -25,6 +25,7 @@ import {isCombatFlyer,shuttleBoxes} from '../shared/flyer-shuttle.mjs';
 import {hullAssets} from '../shared/ship-assets.mjs';
 import React,{useState,useLayoutEffect,useRef} from 'react';
 import FederationSourceSheet from './FederationSourceSheet.jsx';
+import ConfederationSourceSheet from './ConfederationSourceSheet.jsx';
 const federationSheetIds=new Set(['custom-test:federation-constellation','federation-constellation-v4-2e-st']);
 
 import {RepairEditor} from './RepairActions.jsx';
@@ -44,6 +45,7 @@ export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],
  const damage=ship.public_state?.damage||ship.private_state?.trial?.condition?.damage;
  const effects=currentNegativeEffects(ship,turn),advanced=ship.public_state?.advancedDefence,own=ship.private_state?.trial,yachts=shuttles.filter(isYacht),flyers=shuttles.filter(x=>isCombatFlyer(x)&&!isBreachingPod(x)&&!isEliteArmedShuttle(x)&&!isYacht(x)),ordinary=shuttles.filter(x=>(!isCombatFlyer(x)||isEliteArmedShuttle(x))&&!isBreachingPod(x)&&!isCargoFlyer(x)),pods=shuttles.filter(isBreachingPod);
  const federationSheet=federationSheetIds.has(libraryId);
+ const confederationSheet=libraryId==='confederation-constellation-v1-2e-st';
  const hull=hullProfile(libraryId),crew=crewFor(hull),officerTrial=own??{condition:{damage}},officers=activeOfficers(hull,officerState(officerTrial,hull)),movement=hull&&enhancementMovementHull(hull,officerTrial),def=crewDefence(hull),upgraded=hull?.weaponMounts.filter(m=>advancedDefensiveTargeting(hull,m.id))??[];
  const configured=configuredCarrierHull(hull,own?.hangarConversions??ship.public_state?.hangarConversions),craftMarkers=carrierSmallCraftMarkers(hull,ship.id,shuttles);
  const assaultProfile=assaultShuttleProfileForHull(configured);
@@ -52,12 +54,12 @@ export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],
  const interactive=!preview&&!!own&&!!repairOption&&typeof onRepairAdjust==='function';
  const source=repairOption?.systems.find(s=>s.systemId===chosenRepair)??repairOption?.systems[0];
  const plan=interactive?repairPlan(repairOption,repairDraft):null;
- const markers=federationSheet?[]:scsDamageMarkers(damage,libraryId),markerCounts={},markerIndices={};for(const box of markers){markerIndices[box.id]=markerCounts[box.systemId]??0;markerCounts[box.systemId]=(markerCounts[box.systemId]??0)+1;}
+ const markers=(federationSheet||confederationSheet)?[]:scsDamageMarkers(damage,libraryId),markerCounts={},markerIndices={};for(const box of markers){markerIndices[box.id]=markerCounts[box.systemId]??0;markerCounts[box.systemId]=(markerCounts[box.systemId]??0)+1;}
  const repairSystems=hull?.scs.systems.filter(s=>s.kind==='self-repair')??[];
  const links=tractorLinks.filter(l=>l.sourceId===ship.id||l.targetId===ship.id);
  return <div className="scs-diagram-overlay" role="dialog" aria-modal={!windowed} aria-label={ship.label+' Ship Systems'} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
   <section className="scs-diagram-dialog live-scs"><div className="sectionhead scs-live-toolbar"><h2>{ship.label} — Ship Systems</h2><div className="scs-header-actions">{onOpenWindow&&!windowed&&<button type="button" className="secondary" onClick={onOpenWindow}>Open In New Window</button>}<button type="button" onClick={onClose}>Close</button></div></div>{windowError&&<p className="error" role="alert">{windowError}</p>}{windowed&&<p className="scs-window-status" role="status">{liveStatus||'Live · Linked To Battle Window'}</p>}
-   <p>{preview?'Ship Control Sheet · Read-Only Preview':'Damage Marks Update Automatically After Fire Resolves. Each Red Cross Is One Destroyed Box.'}</p>
+   <p>{preview?'Ship Control Sheet · Read-Only Preview':confederationSheet?'Damage Marks Update Automatically After Fire Resolves. Red Cells Indicate Damage.':'Damage Marks Update Automatically After Fire Resolves. Each Red Cross Is One Destroyed Box.'}</p>
    {ship.public_state?.capture&&<p>Captured Vessel · {ship.public_state.capture.locked?'Weapons Locked':'Recaptured — Weapons Unlocked'} · Turn {ship.public_state.capture.turn}</p>}
    {Object.entries(damage?.armourLoss||{}).some(([,n])=>n>0)&&<section><h3>Permanent Armour Reductions</h3>{Object.entries(damage.armourLoss).filter(([,n])=>n>0).map(([id,n])=><p key={id}>{labelSystem(id,libraryId)} · Current Armour {Math.max(0,(scsSystems(libraryId).find(s=>s.id===id)?.armour||0)-n)} · Reduced By {n}</p>)}</section>}
    <ShadowEnhancementSheet hull={hull} damage={damage}/>
@@ -67,8 +69,8 @@ export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],
    {interactive&&<section className="repair-status"><h3>Interactive Self-Repair</h3><p>Click a damaged system to allocate one repair point. Green outline = planned repair, not yet applied. All boxes remain damaged until the server confirms.</p>{repairOption.systems.length>1&&<label>Repair System<select value={source?.systemId} onChange={e=>setChosenRepair(e.target.value)}>{repairOption.systems.map(s=><option key={s.systemId} value={s.systemId}>{labelSystem(s.systemId,libraryId)}</option>)}</select></label>}<p aria-live="polite">{source?source.available-(plan.sourceUsed[source.systemId]??0):0} Points Available From Selected Repair System · {plan.planned} Total Allocated</p></section>}
    {hull?.id?.startsWith('minbari-')&&!interactive&&<ComponentInspector hull={hull} systemId={selectedSystem} damage={damage} trial={own} turn={turn} preview={preview} controlPhase={controlPhase} onFocusSystem={onFocusSystem}/>}
    <svg viewBox="0 0 612 792" className="live-scs-page" role={interactive||hull?.id?.startsWith('minbari-')?'group':'img'} aria-label={ship.label+" Control Sheet"}>
-    {federationSheet?<FederationSourceSheet damage={damage}/>:hull?.experimentalTest?<g data-experimental-scs="true"><rect width="612" height="792" fill="white"/><text x="12" y="12" fontSize="8" fill="#222">{hull.name} · Experimental Revision {hull.dataRevision}</text>{hull.scs.systems.map(s=><g key={s.id}>{s.damageBoxes.map((b,i)=><rect key={i} x={b.rect[0]} y={b.rect[1]} width={b.rect[2]-b.rect[0]} height={b.rect[3]-b.rect[1]} fill="none" stroke="#222" strokeWidth=".55"/>)}<text x={s.damageBoxes[0]?.rect[0]??12} y={Math.max(6,(s.damageBoxes[0]?.rect[1]??12)-2)} fontSize="5.5" fill="#222">{s.displayName??s.id} · A{s.armour}</text></g>)}</g>:<ScsArtwork source={hullAssets(libraryId)?.scsImage||"/images/vorchan-v3-schematic.svg"}/> }
-    {Object.entries(federationSheet?{}:hull?.scs?.projectionTracks??{}).map(([face,boxes])=>{
+    {confederationSheet?<ConfederationSourceSheet hull={hull} damage={damage} selectedIds={selectedSystem?[selectedSystem]:[]}/>:federationSheet?<FederationSourceSheet damage={damage}/>:hull?.experimentalTest?<g data-experimental-scs="true"><rect width="612" height="792" fill="white"/><text x="12" y="12" fontSize="8" fill="#222">{hull.name} · Experimental Revision {hull.dataRevision}</text>{hull.scs.systems.map(s=><g key={s.id}>{s.damageBoxes.map((b,i)=><rect key={i} x={b.rect[0]} y={b.rect[1]} width={b.rect[2]-b.rect[0]} height={b.rect[3]-b.rect[1]} fill="none" stroke="#222" strokeWidth=".55"/>)}<text x={s.damageBoxes[0]?.rect[0]??12} y={Math.max(6,(s.damageBoxes[0]?.rect[1]??12)-2)} fontSize="5.5" fill="#222">{s.displayName??s.id} · A{s.armour}</text></g>)}</g>:<ScsArtwork source={hullAssets(libraryId)?.scsImage||"/images/vorchan-v3-schematic.svg"}/> }
+    {Object.entries((federationSheet||confederationSheet)?{}:hull?.scs?.projectionTracks??{}).map(([face,boxes])=>{
      const field=damage?.regenerativeShields,strength=field?.strength?.[face];
      if(!Number.isFinite(strength))return null;
      const [x,y]=boxes[0].rect;
