@@ -1,4 +1,4 @@
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,lstatSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 export const reviewPath=id=>'docs/historical-scs/typography/'+id+'.json';
@@ -62,7 +62,13 @@ export function changedHistoricalSheets(paths){
 if(process.argv[2]==='--changed'){
  const base=process.argv[3];assert.match(base??'',/^[a-f0-9]{40}$/);
  const paths=execFileSync('git',['diff','--no-renames','--name-only','-z',base,'HEAD'],{encoding:'utf8'}).split('\0').filter(Boolean);
- const ids=changedHistoricalSheets(paths);
+ // A consolidation alias is not a typography edit if its resolved bytes
+ // exactly match the original regular file at the comparison revision.
+ const changedArtwork=paths.filter(path=>{
+  if(!/^public\/images\/.*\.svg$/.test(path)||!existsSync(path)||!lstatSync(path).isSymbolicLink())return true;
+  try{return !readFileSync(path).equals(execFileSync('git',['show',base+':'+path],{maxBuffer:32*1024*1024}));}catch{return true;}
+ });
+ const ids=changedHistoricalSheets(changedArtwork);
  for(const id of ids)typographyReview(id);
  console.log(ids.join(' '));
 }

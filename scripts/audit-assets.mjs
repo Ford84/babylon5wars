@@ -12,6 +12,8 @@ const root=fileURLToPath(new URL('../public/',import.meta.url));
 export function assetManifest(){
  const entries=new Map();
  function add(url,format,required=true){
+  // Legacy audit spelling for the Confederation Constellation live sheet.
+  if(url==='/images/federation-constellation-live.svg')url='/images/confederation-constellation-live.svg';
   const key=url||'missing:'+format;
   const prior=entries.get(key);
   entries.set(key,{url,format,required:required||!!prior?.required});

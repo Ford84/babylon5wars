@@ -1,4 +1,5 @@
 // Fast PRs use targeted checks; Three.js tests and unmapped UI install locked dependencies only when needed.
+import {isAssetConsolidation} from './asset-consolidation-scope.mjs';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -8,9 +9,15 @@ import {domainTestPlan,directImportPaths} from './ci-test-dependencies.mjs';
 import {specialistPlan} from './ci-specialists.mjs';
 const [base,route]=process.argv.slice(2);
 assert.match(base??'',/^[a-f0-9]{40}$/);
-assert.ok(['documentation','maintenance','model-import','designer','presentation','test-maintenance','gameplay','ship-import'].includes(route));
+assert.ok(['documentation','maintenance','model-import','designer','presentation','test-maintenance','gameplay','ship-import','asset-consolidation'].includes(route));
 const paths=git(['diff','--no-renames','--name-only','-z',base,'HEAD']).split('\0').filter(Boolean);
 const run=(args)=>{const r=spawnSync(process.execPath,args,{stdio:'inherit'});if(r.error)throw r.error;assert.equal(r.status,0,args.join(' ')+' failed');};
+if(route==='asset-consolidation'){
+ assert.ok(isAssetConsolidation(base,paths),'Consolidation proof failed');
+ run(['--test','tests/historical-artwork-aliases.test.mjs','tests/import-artwork-aliases.test.mjs','tests/public-artwork-aliases.test.mjs','tests/babylon5-font.test.mjs','tests/asset-audit.test.mjs','tests/ci-plan.test.mjs']);
+ for(const args of [['ci','--no-audit','--no-fund'],['run','build']]){const r=spawnSync('npm',args,{stdio:'inherit'});assert.equal(r.status,0);}
+ process.exit(0);
+}
 for(const path of paths){
  if(!existsSync(path))continue;
  if(/\.(?:mjs|cjs|js)$/.test(path))run(['--check',path]);

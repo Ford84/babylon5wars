@@ -72,7 +72,7 @@ jobs:
           path: ${{ runner.temp }}/stage3-inventory/
           if-no-files-found: error
       - name: Verify historical SCS typography in Chromium
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && needs.scope.outputs.route != 'asset-consolidation'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |

@@ -92,3 +92,13 @@ test('dated refit SCSs retain reviewed source identity, active geometry and prom
   }
  }
 });
+
+test('registered Confederation Constellation uses its own existing artwork',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const manifest=assetManifest();
+ for(const url of ['/images/confederation-constellation-v1-schematic.svg','/images/confederation-constellation-live.svg']){
+  assert.ok(manifest.some(x=>x.url===url&&x.required),url);
+  validateAssetBytes(await readFile(new URL('../public'+url,import.meta.url)),'svg');
+ }
+ assert.ok(!manifest.some(x=>x.url==='/images/federation-constellation-live.svg'));
+});

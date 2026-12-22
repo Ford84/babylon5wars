@@ -3,6 +3,14 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - 'public/**'
+      - 'docs/historical-scs/**'
+      - 'ship-imports*/**'
+      - 'fighter-imports*/**'
+      - 'artwork-review/**'
+      - 'docs/import-drafts/**'
+      - scripts/audit-assets.mjs
+      - tests/asset-audit.test.mjs
       - scripts/audit-asset-references.mjs
       - .github/workflows/asset-reverse-audit.yml
 permissions:
@@ -17,6 +25,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node --test tests/asset-audit.test.mjs
       - run: node scripts/audit-asset-references.mjs asset-reverse-manifest.json
       - uses: actions/upload-artifact@v4
         if: always()
