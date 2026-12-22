@@ -70,3 +70,26 @@ test('2258 reactor destruction marks full weighted section capacity',()=>{
   assert.equal(next.shipDestroyed,section==='primary');
  }
 });
+
+import {blastAmmunitionMarkers} from '../shared/scs-markers.mjs';
+import {commitBlastRound} from '../shared/battle-combat-phase.mjs';
+import {removeBlastAmmo,destroyBlast,blastCriticalLoss} from '../shared/freedom-refit-weapon-rules.mjs';
+test('2258 ammunition grids follow live per-mount history without exposing enemy stores',()=>{
+ const trial={weaponReadiness:{w_33:{1:{ammo:{basic:18,penetrating:1,cluster:1}}},w_34:{1:{ammo:{basic:20,penetrating:0,cluster:0}}}}};
+ const marks=(id)=>blastAmmunitionMarkers(refit,trial).filter(b=>b.mountId===id&&b.marked);
+ assert.equal(blastAmmunitionMarkers(refit,trial).length,40);
+ assert.deepEqual(blastAmmunitionMarkers(refit,undefined),[]);
+ assert.equal(marks('w_33').length,0);
+ commitBlastRound(trial,refit,{mountId:'w_33',gun:1,ammoType:'cluster'},1);
+ assert.equal(marks('w_33').length,1);
+ commitBlastRound(trial,refit,{mountId:'w_33',gun:1,ammoType:'cluster'},1);
+ assert.equal(marks('w_33').length,1);
+ const gun=trial.weaponReadiness.w_33[1];
+ gun.ammo=removeBlastAmmo(gun.ammo,{basic:2,penetrating:1},blastCriticalLoss(gun.ammo,21));
+ assert.equal(marks('w_33').length,4);
+ assert.equal(marks('w_34').length,0);
+ assert.deepEqual(blastAmmunitionMarkers(refit,JSON.parse(JSON.stringify(trial))),blastAmmunitionMarkers(refit,trial));
+ gun.ammo=destroyBlast(gun).ammo;
+ assert.equal(marks('w_33').length,20);
+ assert.equal(marks('w_34').length,0);
+});
