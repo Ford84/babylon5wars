@@ -4,7 +4,7 @@ import {mkdir} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 await mkdir('browser-screens/freedom',{recursive:true});
 const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];
-page.on('pageerror',e=>errors.push(e.message));
+page.on('pageerror',e=>{errors.push(e.message);console.error('Browser error:',e.message);});
 const url='http://127.0.0.1:5173/tests/fixtures/freedom-scs-fixture.html';
 try{
  await page.goto(url);
@@ -33,7 +33,7 @@ try{
  await sheet.screenshot({path:'browser-screens/freedom/intact-sheet.png'});
  await page.screenshot({path:'browser-screens/freedom/intact.png'});
  await page.locator('#damage-toggle').click();
- assert.ok(await sheet.locator('g > rect[fill="#df1538"]').count()>0);
+ assert.ok(await sheet.locator(':scope > g > rect[fill="#df1538"]').count()>0);
  await page.screenshot({path:'browser-screens/freedom/damaged.png'});
  await page.setViewportSize({width:390,height:844});
  await sheet.screenshot({path:'browser-screens/freedom/mobile-sheet.png'});
@@ -44,7 +44,7 @@ try{
  await sheet.locator('g.scs-font-artwork').waitFor({state:'attached'});
  const bays=dialog.locator('[data-hangar-bay]');
  assert.equal(await bays.count(),8);
- const forward=bays.filter({has:page.locator('h3')}).and(dialog.locator('[data-hangar-bay="hangar_forward_2"]'));
+ const forward=dialog.locator('[data-hangar-bay="hangar_forward_2"]');
  const checkMarkers=async()=>{
   const expected=await page.evaluate(()=>window.expectedLiveMarkers);
   const actual=await sheet.locator(':scope > g').evaluateAll(groups=>groups.flatMap(g=>{
@@ -106,4 +106,4 @@ try{
   await page.screenshot({path:'browser-screens/freedom/tactical-facing-'+facing+'.png'});
  }
  assert.deepEqual(errors,[]);
-}finally{await browser.close();}
+}catch(error){await page.screenshot({path:'browser-screens/freedom/failure.png'}).catch(()=>{});console.error('Browser errors:',errors);throw error;}finally{await browser.close();}
