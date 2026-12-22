@@ -430,3 +430,28 @@ test('Both source-reviewed bases register and validate deployment together, or r
  }
  assert.throws(()=>validateFleet([{...fleet[0],speed:1},fleet[1]],players,'standard','free'),/speed zero/);
 });
+
+test('Registered 2258 Freedom Station completes automatic rotation in actual guided operations',()=>{
+ const h=hullProfile('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
+ for(const direction of ['fixed','clockwise','anticlockwise']){
+  const rows=[
+   {id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{},baseRotation:direction}}},
+   {id:'enemy',label:enemy.name,owner_id:'p2',q:4,r:4,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}
+  ];
+  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+  const events=[];let steps=0;
+  while(s.status==='active'&&s.turn<3&&steps++<800){
+   const actor=requiredActors(s)[0];assert.ok(actor,'No actor in '+s.phase);
+   s=executeBattle(JSON.parse(JSON.stringify(s)),actor,defaultBattleAction(s,actor),n=>Math.min(n,2));
+   events.push(...s.journal);
+  }
+  assert.equal(s.turn,3);
+  const base=s.ships.find(u=>u.id==='base');
+  assert.deepEqual([base.q,base.r,base.speed],[14,13,0]);
+  assert.equal(base.facing,direction==='fixed'?0:direction==='clockwise'?2:4);
+  assert.equal(base.baseRotation,direction);
+  const rotations=events.filter(e=>e.type==='starbase_rotated'&&e.shipId==='base');
+  assert.deepEqual(rotations.map(e=>e.turn),direction==='fixed'?[]:[1,2]);
+  assert.ok(!events.some(e=>e.type==='initiative_rolled'&&e.shipId==='base'));
+ }
+});
