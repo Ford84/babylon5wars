@@ -39,7 +39,7 @@ export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths),scrip
  const domainPlan=domainTestPlan(scopedPaths);
  const specialists=specialistPlan(scopedPaths);
  const fast=(route,designerRequired=false)=>({mode:'fast',route,groups:specialists.groups, specialists,desktopScopes:route==='documentation'?[]:desktopScopes,domainPlan,converter:false,designer:designerRequired,reason:'No ship acceptance needed; validate only the changed domain'});
- if(forceFull||!paths.length)return full();
+ if(forceFull||!paths.length||paths.some(p=>p==='scripts/install-ci-playwright.sh'||p==='.github/workflows/regression.yml'))return full();
  const runtime=paths.filter(p=>!doc(p)&&!(p==='package.json'&&scriptOnlyPackage));
  if(!runtime.length)return fast('documentation');
  // The integrated campaign touches persistence, tactical rules and presentation.
