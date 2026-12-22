@@ -64,3 +64,14 @@ test('shield draft separates 76 equipment cells from four numerical facing indic
  assert.equal([...shields.matchAll(/data-variant-facing="/g)].length,4);
  assert.ok(ids.every(id=>!id.startsWith('shield-facing')));
 });
+
+test('statistics and hit charts match the existing hull and audited specification',async()=>{
+ const {default:hull}=await import('../shared/ships/confederation/confederation-constellation-v1-2e-st.mjs');
+ const stats=JSON.parse(read('confederation-sheet-statistics.json'));
+ assert.equal(stats.points,1175);assert.equal(stats.serviceYear,2247);
+ assert.deepEqual(stats.turnCost,hull.turnCost);assert.deepEqual(stats.turnDelay,hull.turnDelay);
+ assert.deepEqual(stats.hitCharts,hull.hitCharts);
+ for(const rows of Object.values(stats.hitCharts))assert.deepEqual(rows.flatMap(([a,b])=>Array.from({length:b-a+1},(_,i)=>a+i)),Array.from({length:20},(_,i)=>i+1));
+ assert.equal(Object.keys(stats.systemLabels).length,49);
+ assert.equal(stats.weaponMounts.length,24);
+});
