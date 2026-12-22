@@ -349,14 +349,14 @@ test('2258 multi-turn mixed carrier cycle persists assignments and local compuls
 });
 
 import {IMPORTED_SHIP_DEFINITIONS,IMPORTED_SHIPS} from '../shared/imported-ships.mjs';
-test('2258 registered separately without activating provisional hull',()=>{
+test('2258 registered separately with provisional valuation and playable activation',()=>{
  const id=raw2258.id,definition=IMPORTED_SHIP_DEFINITIONS.find(h=>h.id===id),runtime=IMPORTED_SHIPS.find(h=>h.id===id);
  assert.equal(IMPORTED_SHIP_DEFINITIONS.filter(h=>h.id===id).length,1);
  assert.ok(IMPORTED_SHIPS.some(h=>h.id==='civilian-freedom-station'));
  assert.deepEqual(definition.scs,raw2258.scs);
  assert.deepEqual(definition.weaponMounts,raw2258.weaponMounts);
- assert.equal(runtime.selectable,false);
- assert.equal(runtime.automaticCombatReady,false);
+ assert.equal(runtime.selectable,true);
+ assert.equal(runtime.automaticCombatReady,true);
  assert.equal(runtime.provisionalCombatPoints,true);
  assert.equal(runtime.importContractVersion,2);
 });
@@ -364,19 +364,19 @@ test('2258 registered separately without activating provisional hull',()=>{
 import {pendingStationPreview,fleetHullPointLabel} from '../shared/fleet-setup-visibility.mjs';
 import {getBuiltinShip as stationCatalogueLookup} from '../shared/ship-catalog.mjs';
 import {showcaseSheet as stationPreviewSheet} from '../shared/showcase-sheets.mjs';
-test('2258 provisional fleet preview is available from service year but not purchasable',()=>{
+test('2258 provisional hull is activated and no longer requires pending preview',()=>{
  const h=stationCatalogueLookup(raw2258.id);
  assert.equal(fleetHullPointLabel(h),'Points TBD');
  assert.equal(h.combatPoints,0);
  assert.equal(h.source.printedPointValue,'?');
- assert.equal(pendingStationPreview(h,null),true);
+ assert.equal(pendingStationPreview(h,null),false);
  assert.equal(pendingStationPreview(h,2257),false);
- assert.equal(pendingStationPreview(h,2258),true);
+ assert.equal(pendingStationPreview(h,2258),false);
  assert.equal(pendingStationPreview({...h,selectable:true,automaticCombatReady:true},2258),false);
  assert.equal(pendingStationPreview(stationCatalogueLookup('civilian-freedom-station'),2258),false);
  assert.equal(stationPreviewSheet({id:h.id,label:h.name}).url,h.scsImage);
- assert.equal(h.selectable,false);
- assert.equal(h.automaticCombatReady,false);
+ assert.equal(h.selectable,true);
+ assert.equal(h.automaticCombatReady,true);
 });
 
 import {fleetEntryPoints} from '../shared/fleet-setup.mjs';
