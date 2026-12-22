@@ -290,3 +290,21 @@ test('2258 fighter servicing interruption is local and idempotent per turn',()=>
  interruptFighterHangar(state,ship,id);
  for(const f of state.fighterFlights)assert.equal(f.hangarInterruptedTurns??0,f.hangarBayId===id?2:0);
 });
+
+import {stationHangarSummary} from '../shared/scs-markers.mjs';
+test('2258 live SCS displays eight private bay summaries and local craft damage',()=>{
+ const {ship,state,trial}=stationCarrier();
+ const summary=()=>stationHangarSummary(raw2258,trial,ship.id,state.shuttles,state.fighterFlights);
+ assert.equal(summary().length,8);
+ assert.ok(summary().every(b=>b.fighterCount===6&&b.shuttleCount===1&&b.rate===6&&b.capacity===7));
+ assert.deepEqual(stationHangarSummary(raw2258,null,ship.id,state.shuttles,state.fighterFlights),[]);
+ const shuttle=state.shuttles[0],id=shuttle.hangarBayId;
+ shuttle.damage=3;
+ assert.equal(summary().find(b=>b.systemId===id).craft[0].damage,3);
+ trial.condition.damage.tracks[id].marked=2;
+ assert.equal(summary().find(b=>b.systemId===id).lossRequired,2);
+ shuttle.status='deployed';
+ assert.equal(summary().find(b=>b.systemId===id).shuttleCount,0);
+ assert.equal(summary().find(b=>b.systemId===id).lossRequired,1);
+ assert.ok(summary().filter(b=>b.systemId!==id).every(b=>b.lossRequired===0));
+});
