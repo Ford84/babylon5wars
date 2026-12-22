@@ -469,7 +469,10 @@ test('Stage 9: activated Freedom Station fleet validation, live shuttle transfer
  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
  let base=s.ships.find(u=>u.id==='base');
  const occupants=carrierBayOccupants(s,base);
- assert.equal(occupants.length,16);
+ assert.equal(occupants.length,56);
+ assert.equal(occupants.filter(c=>c.kind==='fighter').length,48);
+ assert.equal(occupants.filter(c=>c.kind==='shuttle').length,8);
+ for(const b of h.hangar.bays)assert.equal(occupants.filter(c=>c.bayId===b.systemId).length,7);
  const shuttles=s.shuttles.filter(u=>u.carrierId==='base');
  assert.equal(shuttles.length,8);
  const shuttle=shuttles[0],bay=shuttle.hangarBayId;
