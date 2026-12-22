@@ -520,6 +520,12 @@ test('Stage 9: registered station fighter sortie and local reactor casualty sett
  assert.equal(carrierBayOccupants(s,base).length,50);
  s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
  const returning=s.fighterFlights.find(f=>f.id===deployed.id);
+ const opponent={...newRazikFlight(),id:'sortie-opponent',owner_id:'p2',kind:'fighter-flight',status:'deployed'};
+ let exchange=prepareFighterExchange([returning,opponent],[{attackerId:returning.id,targetId:opponent.id}],()=>({allowed:true,range:0,direction:'forward'}),()=>1,s.turn);
+ assert.ok(exchange.attacks[0].result.hits>0);
+ while(fighterExchangePrompt(exchange)){const prompt=fighterExchangePrompt(exchange);exchange=advanceFighterExchange(exchange,prompt.actorId,prompt.slots[0]);}
+ assert.ok(exchange.damageLog.length>0);
+ Object.assign(returning,exchange.flights.find(f=>f.id===returning.id));
  const recover=hangarOptions(s,base).fighterSupport.recover.filter(f=>f.flightId===returning.id).map(f=>f.id);
  assert.equal(recover.length,6);
  applyHangar(s,base,{recoverFighters:recover,recoveryBays:Object.fromEntries(recover.map(id=>[id,bay]))});
@@ -541,3 +547,6 @@ test('Stage 9: registered station fighter sortie and local reactor casualty sett
  base.private_state.trial.condition.damage=applyFlashSystem({state:base.private_state.trial.condition.damage,systemId:primary.id,damage:primary.boxes+primary.armour}).state;
  assert.equal(base.private_state.trial.condition.damage.shipDestroyed,true);
 });
+
+import {newRazikFlight} from '../shared/centauri-combat-data.mjs';
+import {prepareFighterExchange,advanceFighterExchange,fighterExchangePrompt} from '../shared/fighter-combat.mjs';
