@@ -48,7 +48,7 @@ for(const [slug,hull,original,title,added] of [
   if(slug==='varla-prido'){
    assert.match(custom,/M225 463\.5V486H231\.75/);
    assert.match(custom,/M235\.7498 510\.7501V533\.2501/);
-   assert.match(custom,/clip-path="url\(#churio-arc-forward\)"/);
+   assert.doesNotMatch(custom,/clip-path="url\(#churio-arc-forward\)"/);
    assert.match(custom,/clip-path="url\(#churio-arc-aft\)"/);
   }else{
    assert.match(custom,/M340\.25 180\.4998V205\.2498/);
@@ -123,4 +123,21 @@ test('confirmed Primus forward thruster armour and thrust propagate to Varla Pri
   assert.ok(fallback.includes('href="#scs-letter-60" transform="matrix(0.006 0 0 -0.006 '+thrustX+' -589.5001)"'));
  }
  assert.equal(read('varla-prido-live'),read('varla-prido-v2-schematic'));
+});
+
+test('added forward Twin Arrays match original Primus arcs and vector icons',()=>{
+ const original=PRIMUS.weaponMounts.find(m=>m.id==='twin_5').arc;
+ const forward=VARLA_PRIDO.weaponMounts.filter(m=>m.weaponId==='twin-array'&&m.section==='forward');
+ assert.equal(forward.length,6);
+ for(const {arc} of forward)assert.deepEqual([arc.start,arc.end,arc.coverageDegrees],[original.start,original.end,original.coverageDegrees]);
+ const donor=read('primus-v3-schematic');
+ const paths=originalPaths(donor);
+ const start=paths.findIndex(p=>p.includes('M239.9185 504.8845')&&p.includes('fill="#696a6d"'));
+ assert.ok(start>=0);
+ const icon=paths.slice(start,start+9);
+ const svg=read('varla-prido-live');
+ for(const n of [13,14]){
+  const mount=svg.slice(svg.indexOf('<g id="churio-mount-'+n+'">'),svg.indexOf('<g id="churio-mount-'+(n+1)+'">'));
+  assert.deepEqual(originalPaths(mount).slice(-9),icon);
+ }
 });
