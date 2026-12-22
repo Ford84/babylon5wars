@@ -75,7 +75,7 @@ try{
   assert.ok(fonts.length>0,'No editable text font requests');
   assert.ok(fonts.every(f=>f.loaded),'Missing exact font face: '+JSON.stringify(fonts.filter(f=>!f.loaded)));
   const substitutions=await art.locator('[data-source-font-family]').evaluateAll(nodes=>nodes.map(n=>({source:n.getAttribute('data-source-font-family'),rendered:n.getAttribute('font-family')})));
-  for(const f of substitutions){assert.match(f.source,/^[\"']?(Arial|Myriad Pro)[\"']?(?:,|$)/);const dsharda=['narn-dsharda-v1-2e-rp2','narn-dsharda-pulse-v1-2e-rp2'].includes(id);if(dsharda&&f.rendered==='OCR-A BT'){assert.match(f.source,/^[\"']?Arial[\"']?(?:,|$)/);assert.ok(fonts.some(face=>face.family==='OCR-A BT'&&face.loaded),'D’Sharda numeric face must be loaded');}else assert.equal(f.rendered,'City');}
+  for(const f of substitutions){assert.match(f.source,/^[\"']?(Arial|Myriad Pro)[\"']?(?:,|$)/);const dsharda=['narn-dsharda-v1-2e-rp2','narn-dsharda-pulse-v1-2e-rp2'].includes(id);if(dsharda&&['OCR-A BT','Engravers Gothic BT'].includes(f.rendered)){assert.match(f.source,/^[\"']?Arial[\"']?(?:,|$)/);assert.ok(fonts.some(face=>face.family===f.rendered&&face.loaded),'D’Sharda reviewed face must be loaded');}else assert.equal(f.rendered,'City');}
   if(substitutions.length)console.log('Explicit SCS ancillary font substitutions '+id+': '+JSON.stringify([...new Set(substitutions.map(f=>f.source))]));
   const marks=sheet.locator('g > rect[fill="#df1538"], g > polygon[fill="#df1538"]');
   assert.equal(await marks.count(),0);
