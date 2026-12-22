@@ -361,3 +361,23 @@ test('Stage 7F: permanent hull initialises in a controlled battle without public
  for(const incoming of direction.choices??[direction.direction])assert.ok(faces.includes(regenerativeFacing(direction.relative,null,{incoming,hexFacings:faces})));
  }
  });
+
+test('7G.3A medium phaser executes both printed firing intervals and modes',async()=>{
+ const {weaponRecord}=await import('../shared/weapon-catalog.mjs');
+ const {rateReadiness}=await import('../shared/weapon-rate-of-fire.mjs');
+ const {rollVorchanDamage}=await import('../shared/vorchan-damage.mjs');
+ const card=weaponRecord('federation-medium-phaser-bank');
+ assert.equal(card.verification.registeredForShipFire,true);
+ const history={lastFiredTurn:1,lastActivatedTurn:1};
+ assert.equal(rateReadiness({weapon:card,history,turn:2,order:{rateOfFireTurns:2}}).ready,false);
+ assert.equal(rateReadiness({weapon:card,history,turn:2,order:{rateOfFireTurns:1}}).ready,true);
+ assert.equal(rateReadiness({weapon:card,history,turn:3,order:{rateOfFireTurns:2}}).ready,true);
+ for(const mode of ['Standard','Raking']){
+ const args={libraryId:'federation-constellation-v4-2e-st',mountId:'phaser_1',range:4,mode};
+ const normal=rollVorchanDamage({...args,committedShot:{rateOfFireTurns:2},dice:[5,5,5]});
+ const accelerated=rollVorchanDamage({...args,committedShot:{rateOfFireTurns:1},dice:[5]});
+ assert.equal(normal.damage,20);assert.equal(accelerated.damage,9);
+ assert.equal(Boolean(normal.raking),mode==='Raking');
+ }
+ assert.equal(card.intercept,-2);assert.equal(card.rangeHexesPerStep,2);
+});
