@@ -36,6 +36,8 @@ function Sheet(){
   if(marked)track.marked=systemDamageCapacity(h,system);
   // A fully damaged base marks all ten-point cells before ordinary cells.
   const megas=new Set(isStarbase(h)?h.sourceMechanics.find(m=>m.id==='base-megabox-damage')?.printedData?.megaboxIdsBySystem?.[system.id]??[]:[]);
+  // Federation uses original source-cell paths, not rectangular coordinates.
+  if(h.id==='federation-constellation-v4-2e-st')continue;
   const cells=system.damageBoxes.slice(0,system.boxes);
   rects.push(...[...cells.filter(b=>megas.has(b.id)),...cells.filter(b=>!megas.has(b.id))].map(b=>b.rect));
  }
