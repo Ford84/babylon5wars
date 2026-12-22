@@ -1,3 +1,4 @@
+import {MAP_MODEL_SCALE} from '../shared/map-unit-layout.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
@@ -92,7 +93,7 @@ try{
  const start=await readStation();
  assert.equal(start.url,'/models/freedom-station.glb');
  assert.equal(start.renderedUrl,start.url);
- assert.ok(Math.abs(start.extent-42)<1e-4);
+ assert.ok(Math.abs(start.volumeExtent-42*MAP_MODEL_SCALE)<1e-4,JSON.stringify(start));
  assert.deepEqual([start.q,start.r],[10,10]);
  for(let facing=0;facing<6;facing++){
   await page.locator('#face-'+facing).click();
