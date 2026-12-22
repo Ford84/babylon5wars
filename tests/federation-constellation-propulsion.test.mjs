@@ -286,3 +286,18 @@ test('Stage 6G: permanent catalogue identity and shared presentation assets',asy
  assert.equal(glb.readUInt32LE(8),glb.length);
  assert.equal(createHash('sha256').update(glb).digest('hex'),'2e770902755f0390edaee699ece294553c4d1ee79842d142d418fcdcfa5753ef');
 });
+
+test('Stage 7D: installed weapon loads match the original weapon cards without double counting',async()=>{
+ const {federationConstellationPhaserCards,federationConstellationPhotonCard}=await import('../shared/federation-constellation-weapon-profiles.mjs');
+ const cards=[...federationConstellationPhaserCards(),federationConstellationPhotonCard()];
+ const systems=h.scs.systems.filter(s=>s.kind==='weapon');
+ assert.equal(systems.length,10);
+ for(const s of systems){
+  const n=s.mountNumber;
+  const card=cards[n<=4?0:n<=8?2:1];
+  assert.equal(s.powerRequired,card.powerRequired);
+ }
+ assert.equal(systems.reduce((sum,s)=>sum+s.powerRequired,0),32);
+ assert.equal(h.scs.systems.reduce((sum,s)=>sum+(s.powerRequired??0),0),103);
+ assert.equal(h.extraPower,0);
+});
