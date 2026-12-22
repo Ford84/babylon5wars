@@ -22,3 +22,15 @@ test('cardinal shield projections remain separate and total 144',()=>{
  assert.deepEqual(spec.projectors.map(p=>[p.start,p.end,p.coverageDegrees]),[[315,45,90],[45,135,90],[135,225,90],[225,315,90]]);
  assert.equal(spec.projectors.reduce((n,p)=>n+p.capacity,0),144);
 });
+
+test('propulsion draft preserves all 248 unique damage cells',()=>{
+ const propulsion=read('confederation-propulsion-layout-draft.svg');
+ const ids=[...propulsion.matchAll(/data-variant-cell="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(ids.length,248);assert.equal(new Set(ids).size,248);
+ for(const [id,n] of [['warp_1',45],['warp_2',45],['warp_3',45],['warp_4',45],['aft_thrust_1',20],['aft_thrust_2',20],['jump_aft_centre',28]]){
+ assert.equal(spec.systems[id][0],n);
+ for(let i=1;i<=n;i++)assert.ok(ids.includes(id+':'+i));
+ }
+ assert.equal(spec.systems.jump_aft_centre[1],5);
+ assert.equal(spec.jumpDelay,24);
+});
