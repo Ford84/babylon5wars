@@ -474,3 +474,25 @@ test('7I.1 Federation source-cell sheets bypass rectangular marker generation wi
  for(const id of ['federation-constellation-v4-2e-st','custom-test:federation-constellation'])assert.deepEqual(scsDamageMarkers(damage,id),[]);
  assert.equal(federationConstellationDamageOverlay(damage).filter(x=>x.systemId==='phaser_1'&&x.marked).length,2);
 });
+
+test('7I.6 Federation EM shields register on the original four projector tracks',async()=>{
+ const {hullProfile}=await import('../shared/hull-registry.mjs');
+ const {advancedSystemConfig,initialiseAdvancedState,advancedDefenceCondition}=await import('../shared/advanced-ship-state.mjs');
+ const {defensiveDamage,applyDefensiveCritical}=await import('../shared/advanced-defences.mjs');
+ const hull=hullProfile('federation-constellation-v4-2e-st');
+ const config=advancedSystemConfig(hull);
+ assert.deepEqual(config.shields,Array.from({length:4},(_,i)=>({id:'regen_'+i,strength:4})));
+ const systems=hull.scs.systems.filter(s=>s.kind==='regenerative-projector');
+ assert.deepEqual(systems.map(s=>[s.arc.start,s.arc.end]),[[330,150],[30,210],[150,330],[210,30]]);
+ const trial={advancedSystems:initialiseAdvancedState(hull)};
+ const snapshot=()=>advancedDefenceCondition(hull,trial,1).shields;
+ assert.deepEqual(snapshot().map(s=>s.strength),[4,4,4,4]);
+ assert.equal(defensiveDamage({damage:5,shield:snapshot()[0]}).damage,1);
+ assert.equal(advancedDefenceCondition(hull,trial,1,['regen_0']).shields[0].strength,0);
+ trial.powerAllocation={turn:1,deactivated:['regen_1'],reactorShutdown:false};
+ assert.equal(snapshot()[1].strength,0);
+ applyDefensiveCritical(trial.advancedSystems,'regen_2','shield',16);
+ assert.equal(snapshot()[2].strength,3);
+ applyDefensiveCritical(trial.advancedSystems,'regen_2','shield',20);
+ assert.equal(snapshot()[2].absorptionDisabled,true);
+});
