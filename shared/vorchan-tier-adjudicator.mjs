@@ -114,7 +114,7 @@ export function adjudicateVorchanShipTier({firePlayerOrder,ships,attacks,rollJou
   }
   const a=target.private_state?.trial?.advancedSystems;
   if(targetHull?.regenerativeShields&&weapon.id!=='mass-driver'){
-   const regen=applyRegenerativeAttack({state:states[target.id],hull:targetHull,damage:rolledDamage,relative:direction.relative,attackerKind:shooter.kind??'ship',range:hexDistance(shooter,target),weapon,faceChoice:choice.regenerativeFacing});
+   const regen=applyRegenerativeAttack({state:states[target.id],hull:targetHull,damage:rolledDamage,relative:direction.relative,attackerKind:shooter.kind??'ship',range:hexDistance(shooter,target),weapon,faceChoice:choice.regenerativeFacing,incoming});
    states[target.id]=regen.state;rolledDamage=regen.damage;
     if(shot.mode==='Pulse')rolledDamage=shieldPulseRemainders(rolledDamage,shot.breakdown?.shield,weapon);
   }
