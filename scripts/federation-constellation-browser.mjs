@@ -21,8 +21,9 @@ try{
  await page.getByTestId('model-scs-preview').click();
  const dialog=page.getByRole('dialog');
  await dialog.locator('svg.live-scs-page').waitFor();
- await dialog.locator('g.scs-font-artwork').waitFor({state:'attached'});
+ await dialog.locator('g[data-federation-source-sheet="true"]').waitFor({state:'attached'});
  await page.evaluate(()=>document.fonts.ready);
+ assert.equal(await dialog.locator('[data-source-cell]').count(),804,'Original paired vector damage paths');
  assert.equal(await dialog.getByRole('link',{name:'Open SVG',exact:true}).getAttribute('href'),'/images/federation-constellation-v4-schematic.svg');
  await dialog.locator('svg.live-scs-page').screenshot({path:dir+'/scs.png'});
  assert.deepEqual(errors,[]);
