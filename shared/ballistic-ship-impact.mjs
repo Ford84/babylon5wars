@@ -142,7 +142,7 @@ export function advanceBallisticShipAttack(attack,state,{die,choices={},adaptive
    if(protectedHit.effect.kind==='shielded'){trace.push({hitIndex:i+1,...protectedHit.effect});continue;}
   }
   let v=a.volleys[i];if(!v){
-   const rolled=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0,surprise:a.campaignSurprise===true});
+   const rolled=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0,surprise:a.campaignSurprise===true,targetNumber:p.targetNumber,attackRoll:a.result.roll});
    const [locationRoll]=rollDice(die,20,1,{...context,label:locationLabel+' Hit Location',hitIndex:i+1});
    v=a.volleys[i]={...rolled,locationRoll,primaryRoll:null};
   }
