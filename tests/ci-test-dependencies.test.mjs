@@ -16,10 +16,10 @@ test('every explicitly mapped dependency names an existing test',()=>{
 test('model, camera and artwork changes do not activate unrelated gameplay or dismissal',()=>{
  const asset=planPaths(['shared/ship-assets.mjs']);assert.deepEqual(asset.domainPlan.tests,files('ship-assets',...modelRegistrationTests));assert.deepEqual(asset.desktopScopes,[]);
  const geometry=planPaths(['src/showcase-model-geometry.js']);assert.deepEqual(geometry.domainPlan.tests,files('ship-assets','showcase-model-geometry'));assert.deepEqual(geometry.desktopScopes,[]);
- assert.deepEqual(planPaths(['src/showcase-camera.js']).desktopScopes,['showcase']);
+ assert.deepEqual(planPaths(['src/showcase-camera.js']).desktopScopes,[]);
  assert.deepEqual(planPaths(['src/showcase-camera.js']).domainPlan.tests,[]);
- assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,['dismissal','showcase']);
- assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,['dismissal']);
+ assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,[]);
+ assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,[]);
  // Registry edits validate model associations and sizes, not historical battle tests.
  assert.deepEqual(planPaths(['public/models/ships/example.glb.gz']).domainPlan.tests,[]);
  assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,files(...modelRegistrationTests,'showcase-model-geometry','visual-size-catalogue'));
@@ -78,7 +78,7 @@ test('mixed changes union all relevant dependencies and keep source-only imports
  const expected=[...new Set(paths.flatMap(p=>domainTestPlan([p]).tests))].sort();
  const plan=planPaths(paths);
  assert.deepEqual(plan.domainPlan.tests,expected);
- assert.deepEqual(plan.desktopScopes,['showcase']);
+ assert.deepEqual(plan.desktopScopes,[]);
  const hull='shared/ships/earth/example.mjs';
  assert.deepEqual(planPaths([hull]).domainPlan.tests,[]);
  assert.deepEqual(planPaths([hull,paths[0]]).domainPlan.tests,domainTestPlan([paths[0]]).tests);
