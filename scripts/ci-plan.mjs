@@ -1,4 +1,5 @@
 // Classify the actual change, not merely the presence of importer code.
+import {isAssetConsolidation} from './asset-consolidation-scope.mjs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {git,classifyPaths} from './acceptance-revision.mjs';
@@ -65,6 +66,7 @@ export function planRevision(base,event,options={}){
  if(event!=='pull_request'||!(/^[a-f0-9]{40}$/.test(base??'')))return planPaths([],{forceFull:true});
  try{
   const paths=git(['diff','--no-renames','--name-only','-z',base,'HEAD'],options).split('\0').filter(Boolean);
+  if(isAssetConsolidation(base,paths))return {mode:'fast',route:'asset-consolidation',groups:[],desktopScopes:[],specialists:{jobs:[],groups:[],tests:[]},converter:false,designer:false,reason:'Verified byte-identical asset aliases and font redirect'};
   let scriptOnlyPackage=false;
   if(paths.includes('package.json')){
    const read=ref=>JSON.parse(git(['show',ref+':package.json'],options));
