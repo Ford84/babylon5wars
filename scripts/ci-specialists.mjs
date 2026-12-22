@@ -63,6 +63,7 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:research\/confederation\/constellation-test-profile\.json|shared\/confederation-weapon-profiles\.mjs|tests\/confederation-constellation-source\.test\.mjs)$/.test(p)))tests.add('tests/confederation-constellation-source.test.mjs');
  if(paths.some(p=>/^(?:research\/confederation\/.+|tests\/confederation-baseline\.test\.mjs)$/.test(p)))tests.add('tests/confederation-baseline.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:federation-constellation-propulsion|warp-drive|battle-warp|impulse-drive|staged-movement|movement-rules)\.mjs|tests\/federation-constellation-propulsion\.test\.mjs)$/.test(p)))tests.add('tests/federation-constellation-propulsion.test.mjs');
+ if(paths.some(p=>/^(?:docs\/historical-scs\/constellation\/confederation-[^/]+|tests\/confederation-constellation-source-variant\.test\.mjs)$/.test(p)))tests.add('tests/confederation-constellation-source-variant.test.mjs');
  if(paths.some(p=>/^(?:shared\/warp-drive\.mjs|tests\/warp-drive\.test\.mjs)$/.test(p)))tests.add('tests/warp-drive.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:fighter-shield-configuration|fighter-prebattle-options|fighter-weapons|fighter-support|vorlon-fighter-petals|fighter-catalog|battle-command-power)\.mjs|src\/PowerActions\.jsx)$/.test(p))) {
   for(const n of ['confederation-fighter-shields','fighter-support','fighter-combat','vorlon-fighter-petals'])tests.add('tests/'+n+'.test.mjs');
