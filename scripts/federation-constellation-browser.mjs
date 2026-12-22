@@ -1,6 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
+import {federationConstellationDamageTracks} from '../shared/federation-constellation-damage-overlay.mjs';
 const dir='browser-screens/federation-constellation';
 await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -23,7 +24,27 @@ try{
  await dialog.locator('svg.live-scs-page').waitFor();
  await dialog.locator('g[data-federation-source-sheet="true"]').waitFor({state:'attached'});
  await page.evaluate(()=>document.fonts.ready);
- assert.equal(await dialog.locator('[data-source-cell]').count(),804,'Original paired vector damage paths');
+ const root=dialog.locator('g[data-federation-source-sheet="true"]');
+ const expectedCells=federationConstellationDamageTracks.flatMap(t=>t.cells).sort();
+ const actualCells=await root.locator('[data-source-cell]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.getAttribute('data-source-cell')))].sort());
+ assert.deepEqual(actualCells,expectedCells,'Every original source damage cell must be rendered');
+ const result=await root.evaluate(async el=>{
+  const {paintFederationConstellationDamage}=await import('/shared/federation-constellation-damage-overlay.mjs');
+  const paths=Array.from(el.querySelectorAll('[data-source-cell]'));
+  const before=paths.map(n=>({d:n.getAttribute('d'),fill:n.getAttribute('fill')}));
+  const cells=['medium-phaser.1:1','medium-phaser.1:2','warp-engine.1:1'];
+  paintFederationConstellationDamage(el,{tracks:{phaser_1:{marked:2},warp_1:{marked:1}}});
+  const damaged=paths.map(n=>({d:n.getAttribute('d'),fill:n.getAttribute('fill')}));
+  const expected=paths.map((n,i)=>cells.includes(n.getAttribute('data-source-cell'))&&before[i].fill!=='none'?'#d62828':before[i].fill);
+  const geometryPreserved=damaged.every((v,i)=>v.d===before[i].d);
+  const correctDamage=damaged.every((v,i)=>v.fill===expected[i]);
+  paintFederationConstellationDamage(el,{tracks:{}});
+  const repaired=paths.every((n,i)=>n.getAttribute('fill')===before[i].fill);
+  return {geometryPreserved,correctDamage,repaired,changed:damaged.filter((v,i)=>v.fill!==before[i].fill).length};
+ });
+ assert.ok(result.changed>=3,'Damage must visibly change three cells');
+ assert.ok(result.geometryPreserved&&result.correctDamage&&result.repaired,JSON.stringify(result));
+ for(const face of ['forward','aft','port','starboard'])assert.equal(await root.locator('#federation-shield-capacity-'+face).getAttribute('aria-label'),face+' shield 40 of 40');
  assert.equal(await dialog.getByRole('link',{name:'Open SVG',exact:true}).getAttribute('href'),'/images/federation-constellation-v4-schematic.svg');
  await dialog.locator('svg.live-scs-page').screenshot({path:dir+'/scs.png'});
  assert.deepEqual(errors,[]);
