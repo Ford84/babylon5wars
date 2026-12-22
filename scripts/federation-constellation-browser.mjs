@@ -1,0 +1,30 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const dir='browser-screens/federation-constellation';
+await mkdir(dir,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+ const page=await browser.newPage({viewport:{width:1280,height:900}});
+ const errors=[],models=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{if(r.ok()&&new URL(r.url()).pathname==='/models/ships/federation-constellation.glb.gz')models.push(r.url());});
+ await page.goto('http://127.0.0.1:5173/');
+ await page.locator('#model-race-choice').selectOption('confederation');
+ await page.locator('#vorchan-model-choice').selectOption('federation-constellation-v4-2e-st');
+ await page.getByTestId('model-3d-preview').click();
+ await page.locator('.model-viewer-status').filter({hasText:'drag to rotate'}).waitFor({timeout:60000});
+ const canvas=page.locator('.model-showcase-canvas canvas');
+ await canvas.waitFor({state:'visible'});
+ assert.ok(models.length,'Expected actual Federation model request');
+ await canvas.screenshot({path:dir+'/model.png'});
+ await page.getByTestId('model-scs-preview').click();
+ const dialog=page.getByRole('dialog');
+ await dialog.locator('svg.live-scs-page').waitFor();
+ await dialog.locator('g.scs-font-artwork').waitFor({state:'attached'});
+ await page.evaluate(()=>document.fonts.ready);
+ assert.equal(await dialog.getByRole('link',{name:'Open SVG',exact:true}).getAttribute('href'),'/images/federation-constellation-v4-schematic.svg');
+ await dialog.locator('svg.live-scs-page').screenshot({path:dir+'/scs.png'});
+ assert.deepEqual(errors,[]);
+ console.log('PASS Federation model and SCS browser rendering; human visual review required');
+}finally{await browser.close();}
