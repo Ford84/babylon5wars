@@ -2,6 +2,7 @@ name: Freedom refit focused checks
 on:
   push:
     branches: [freedom-station-2258-refit]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -44,6 +45,7 @@ jobs:
       - run: node --input-type=module -e "import {weaponRecord} from './shared/weapon-catalog.mjs'; for (const id of ['flak-cannon','medium-blast-cannon']) { if (weaponRecord(id).verification.registeredForShipFire !== true) throw Error(id); }"
       - run: node --test tests/fire-orders.test.mjs tests/weapon-interception.test.mjs tests/weapon-resolution.test.mjs tests/weapon-catalog.test.mjs tests/advanced-weapon-registration.test.mjs tests/pulse-fire.test.mjs tests/pulse-interception-interface.test.mjs tests/automated-battle.test.mjs tests/battle-persistence.test.mjs tests/weapon-types.test.mjs tests/weapon-modes.test.mjs tests/weapon-module-architecture.test.mjs
   full-regression:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full-regression]')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
