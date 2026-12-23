@@ -1,28 +1,53 @@
 # Refreshing the House Churio fleet (01/05/2258)
 
-The existing `house-churio` preset is the dated May fleet. The January
-`house-churio-undamaged` preset uses the same hull roster but never loads
-battle damage. This refresh procedure updates only the May fleet.
+The May preset (`house-churio`) restores recorded condition. The January
+preset (`house-churio-undamaged`) uses the same seven named hulls without
+recorded damage. Refreshing May does not change January or the live battle.
 
-After the next battle finishes, the host can use the game's Export action to
-save the battle JSON. Keep the export private. It includes other players' data.
+## Export and identify vessels
 
-From the repository root, identify the five Churio ship IDs in the export.
-Supply them in this order: Varla Prido, first Demos, second Demos, Mograth,
-Maximus. Use the IDs in the export's ships array, not the hull IDs. The two
-Demos must be separate ships.
+After a battle finishes, the host exports the battle JSON. Keep it private:
+it contains other players' data. Use the individual IDs in the export's
+ships array, not hull IDs. Supply them in this exact order:
+
+| Slot | Vessel | Hull |
+| --- | --- | --- |
+| 1 | Varla Prido | Primus |
+| 2 | Harlock | Demos |
+| 3 | Havelock | Demos |
+| 4 | Coalarlis | Mograth |
+| 5 | Vacelini | Maximus |
+| 6 | Garaele | Balvarin |
+| 7 | Eperre'lea | Vorchan |
+
+The importer checks names as well as hulls for seven-vessel exports. Do not
+interchange the two Demos. All seven ships must belong to the same owner.
+
+## Preview, apply and verify
 
 ```sh
-node scripts/update-churio-preset.mjs battle.json ID1,ID2,ID3,ID4,ID5
-node scripts/update-churio-preset.mjs battle.json ID1,ID2,ID3,ID4,ID5 --apply
-node --test tests/churio-preset-import.test.mjs tests/churio-fleet.test.mjs
+node scripts/update-churio-preset.mjs battle.json ID1,ID2,ID3,ID4,ID5,ID6,ID7
+node scripts/update-churio-preset.mjs battle.json ID1,ID2,ID3,ID4,ID5,ID6,ID7 --apply
+node --test tests/churio-preset-import.test.mjs tests/churio-fleet.test.mjs tests/churio-release-battle.test.mjs
 ```
 
-The first command previews the damage records. The second updates
-`shared/churio-battle-damage.mjs`. Review the diff and submit it through a
-pull request. The importer rejects unfinished battles, mismatched hulls,
-duplicate IDs, destroyed ships and unresolved criticals. A destroyed ship
-requires a replacement decision. Repairs already recorded in the export
-are reflected in the marks. The command does not modify the live battle.
-Only the selected fleet's damage and critical effects are written to the
-preset. Ship names and hull IDs remain the preset's existing values.
+The first command previews records; the second updates only
+`shared/churio-battle-damage.mjs`. Review the diff against the export before
+committing. The seven-vessel format records full ship condition, marked
+tracks, armour loss, critical effects, destroyed sections, finite ammunition,
+recorded reserves and carried craft inventories. Repairs already recorded
+in the export are retained. No automatic repairs or replenishment should
+be inferred from the refresh.
+
+Unfinished battles, duplicate IDs, mismatched identities or hull revisions,
+destroyed ships, unresolved criticals and deployed craft requiring recovery
+are rejected. Resolve replacement or recovery decisions before refreshing.
+A complete craft inventory is required for seven-vessel imports.
+
+Legacy five-vessel exports remain supported in the original slot order,
+but cannot overwrite an existing seven-vessel condition record. The legacy
+May snapshot is unchanged until an authorised refresh is applied.
+
+Run the regression and browser acceptance checks before merging. The
+automated round-trip fixture is not a substitute for reviewing the actual
+completed battle export and checking the next battle's SCS and inventories.
