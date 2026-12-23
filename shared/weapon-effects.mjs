@@ -19,18 +19,22 @@ export function weaponEffects(event){
   const p=event.public??event,from=p.origin,to=p.targetAtResolution;
   if(!['hit','missed','intercepted'].includes(p.disposition)||!from||!to||![from.q,from.r,to.q,to.r].every(Number.isFinite))return [];
   const projectile=typeof p.weaponId==='string'&&p.weaponId.includes('torpedo')?'torpedo':typeof p.weaponId==='string'&&(p.weaponId.includes('missile')||p.weaponId.includes('rocket'))?'missile':'generic';
-  const base={id:event.id??p.salvoId,projectile,formationCount:Math.min(6,Math.max(1,Number.isSafeInteger(p.count)?p.count:1)),from:{q:from.q,r:from.r},to:{q:to.q,r:to.r},effect:'ballistic',delay:0,duration:620,colour:projectile==='torpedo'?'#9effe0':'#ffb15b',hit:p.disposition==='hit',disposition:p.disposition,count:p.count,hits:p.hits,intercepted:p.intercepted,missReason:p.missReason};
+  // Only the terminal public event may select a specialist warhead effect.
+  const specialist=p.weaponId==='confederation-em-missile'?'em':p.weaponId==='confederation-ionic-rocket-pod'?'ionic':({F:'flash',H:'heavy',A:'anti-fighter',L:'long-range',P:'piercing',X:'harm',M:'multiwarhead',C:'chaff'})[p.missileType]??null;
+  const palette={em:'#b5a0ff',ionic:'#83eaff',flash:'#fff2b0',heavy:'#ff945c','anti-fighter':'#ffd28a','long-range':'#ffb15b',piercing:'#f8f5ff',harm:'#b7a0ff',multiwarhead:'#ffd18c',chaff:'#b7c7d8'};
+  const base={id:event.id??p.salvoId,projectile,specialist,formationCount:Math.min(6,Math.max(1,Number.isSafeInteger(p.count)?p.count:1)),from:{q:from.q,r:from.r},to:{q:to.q,r:to.r},effect:'ballistic',delay:0,duration:620,colour:palette[specialist]??(projectile==='torpedo'?'#9effe0':'#ffb15b'),hit:p.disposition==='hit',disposition:p.disposition,count:p.count,hits:p.hits,intercepted:p.intercepted,missReason:p.missReason};
   const count=Math.max(1,Number.isSafeInteger(p.count)?p.count:1),stopped=p.disposition==='intercepted'?count:Math.min(count,Math.max(0,Number.isSafeInteger(p.intercepted)?p.intercepted:0));
   const deflected=p.missReason==='interception_modifier'&&p.disposition==='missed';
   const survivors=count-stopped, hits=p.disposition==='hit'?Math.min(survivors,Math.max(1,Number.isSafeInteger(p.hits)?p.hits:1)):0;
   const remaining=[];
-  if(hits)remaining.push({...base,id:base.id+'-remaining',formationCount:Math.min(6,hits),impactCount:Math.min(3,hits),hit:true});
+  if(hits)remaining.push({...base,id:base.id+'-remaining',formationCount:Math.min(6,hits),impactCount:Math.min(3,Math.max(hits,specialist==='multiwarhead'?p.hits??1:1)),hit:true});
   if(survivors>hits){
    const dq=to.q-from.q,dr=to.r-from.r,scale=Math.max(1,Math.abs(dq),Math.abs(dr));
    const missTo={q:to.q-dr/scale+.65*dq/scale,r:to.r+dq/scale+.65*dr/scale};
    if(!dq&&!dr)missTo.q+=1;
    remaining.push({...base,id:base.id+'-miss',to:missTo,formationCount:Math.min(6,survivors-hits),hit:false});
   }
+  for(const e of remaining){if(e.hit&&specialist==='multiwarhead')e.formationCount=Math.min(6,Math.max(e.formationCount,Number.isSafeInteger(p.hits)?p.hits:1));}
   if(!stopped&&!deflected){if(remaining.length===2){remaining[0].formationCount=Math.min(5,remaining[0].formationCount);remaining[1].formationCount=Math.min(6-remaining[0].formationCount,remaining[1].formationCount);}return remaining;}
   // Illustrative interception point, not a simulated hex or actual interceptor position.
   const mid={q:from.q+(to.q-from.q)*.72,r:from.r+(to.r-from.r)*.72},effects=[];
