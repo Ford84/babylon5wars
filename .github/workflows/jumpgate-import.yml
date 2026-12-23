@@ -1,0 +1,36 @@
+name: Import jump gate model
+on:
+  push:
+    branches: [tirrith-map-t1]
+    paths: ['.github/workflows/jumpgate-import.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate model
+        run: |
+          mkdir -p public/models
+          curl -fL --retry 3 'https://www.dropbox.com/scl/fi/t3ipflr6xbejc5ax18a9w/Jumpgate_Textured.glb?rlkey=nf1fij3dp3y7i6334ovfiwywb&dl=1' -o public/models/jumpgate.glb
+          python - <<'PY'
+          import pathlib,struct,json,hashlib
+          p=pathlib.Path('public/models/jumpgate.glb')
+          b=p.read_bytes()
+          assert 20<len(b)<25*1024*1024
+          assert struct.unpack_from('<4sII',b)==(b'glTF',2,len(b))
+          n,t=struct.unpack_from('<I4s',b,12)
+          assert t==b'JSON'
+          j=json.loads(b[20:20+n])
+          assert j.get('meshes')
+          print(len(b),hashlib.sha256(b).hexdigest())
+          PY
+      - name: Commit model and remove temporary importer
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/models/jumpgate.glb
+          git rm .github/workflows/jumpgate-import.yml
+          git commit -m 'Import verified jump gate model'
+          git push origin HEAD:tirrith-map-t1
