@@ -1,0 +1,38 @@
+name: Fixed gate source preparation
+on:
+  push:
+    branches: [tirrith-map-t1]
+    paths: ['.github/workflows/gate-source-preparation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/scs-requirements.txt
+      - name: Extract source artwork
+        run: |
+          mkdir -p /tmp/gate
+          curl -fL --max-time 120 'https://www.dropbox.com/scl/fi/v7n3e3uymnuvvh9apyfda/page-118.pdf?rlkey=oehviwvwrjrv1cps6dkacx5bf&dl=1' -o /tmp/gate-source.pdf
+          sha256sum /tmp/gate-source.pdf
+          python scripts/import-scs.py /tmp/gate-source.pdf /tmp/gate/gate-live.svg --report /tmp/gate/conversion.json --schematic /tmp/gate/gate-original-outline.svg
+          python - <<'PY'
+          import importlib.util,pathlib,json
+          spec=importlib.util.spec_from_file_location('converter','scripts/import-scs.py')
+          mod=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          out=pathlib.Path('/tmp/gate')
+          data,report=mod.outline_positioned_text((out/'gate-live.svg').read_bytes(),'public/fonts')
+          (out/'gate-schematic.svg').write_bytes(data)
+          (out/'outline-report.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-source-preparation
+          path: /tmp/gate/
