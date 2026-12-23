@@ -54,7 +54,12 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Preserve validated fixed jump gate SCS development bundle'
-          git push origin HEAD:tirrith-map-t1
+          for attempt in 1 2 3; do
+            git fetch origin tirrith-map-t1
+            git rebase origin/tirrith-map-t1
+            if git push origin HEAD:tirrith-map-t1; then exit 0; fi
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
