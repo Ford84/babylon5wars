@@ -190,3 +190,24 @@ export function applyChurioBattleDamage(condition,hull,slot){
  result.damage.sectionsLost=[...entry.sectionsLost];
  return result;
 }
+
+ // Preserve consumables only; turn-specific firing and charging history starts anew.
+export function captureChurioAmmunition(trial){
+ const launchers=Object.fromEntries(Object.entries(trial.ballisticLaunchers??{}).filter(([,l])=>l.missileCounts!==undefined||l.finiteAmmo||l.magazine).map(([id,l])=>[id,{stored:l.stored,...(l.missileCounts!==undefined?{missileCounts:structuredClone(l.missileCounts)}:{})}]));
+ const weaponAmmo=Object.fromEntries(Object.entries(trial.weaponReadiness??{}).flatMap(([id,guns])=>Object.entries(guns).filter(([,g])=>g?.ammo!==undefined).map(([gun,g])=>[id+':'+gun,structuredClone(g.ammo)])));
+ return {launchers,weaponAmmo};
+}
+export function restoreChurioAmmunition(trial,saved){
+ if(!saved)return;
+ for(const [id,stock] of Object.entries(saved.launchers??{})){
+  const l=trial.ballisticLaunchers?.[id];
+  if(!l||!Number.isInteger(stock.stored)||stock.stored<0||stock.stored>l.stored)throw new RangeError('Invalid recorded launcher stock '+id);
+  l.stored=stock.stored;
+  if(stock.missileCounts!==undefined)l.missileCounts=structuredClone(stock.missileCounts);
+ }
+ for(const [key,ammo] of Object.entries(saved.weaponAmmo??{})){
+  const [id,gun]=key.split(':'),g=trial.weaponReadiness?.[id]?.[gun];
+  if(!g||g.ammo===undefined)throw new RangeError('Invalid recorded weapon ammunition '+key);
+  g.ammo=structuredClone(ammo);
+ }
+}
