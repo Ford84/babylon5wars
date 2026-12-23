@@ -129,6 +129,20 @@ export function filterAfterBallistics(s){
 function ballisticIntercepts(s,d,id){
  return [...(d.assignments??[]).filter(a=>a.attackId===id),...s.defences.flatMap(row=>(row.ballisticFighterModifiers?.[id]?.contributions??[]).filter(a=>a.automaticIntercept===true).map(a=>({gunId:a.groupId,base:0,automaticIntercept:true})))];
 }
+// Public terminal outcome: never expose a concealed warhead or private CSS identity.
+export function recordBallisticDispositions(s,units,results=[],css=false){
+ for(const [index,a] of (s.ballisticSalvos??[]).entries()){
+  if(a.turn!==s.turn||a.proximity&&!a.cancelled)continue;
+  const id=css?(a.publicCSSId??'salvo-'+a.turn+'-'+(index+1)):a.id;
+  if(s.journal.some(j=>j.turn===s.turn&&j.type==='ballistic_salvo_disposition'&&j.salvoId===id))continue;
+  const rows=results.filter(r=>css?(r.salvoId===id||r.salvoId?.startsWith(id+'-spread-')||r.salvoId?.startsWith(id+'-sub-')):((r.salvo.id===a.id||r.salvo.parentId===a.id)&&r.salvo.targetId===a.targetId));
+  const target=units.find(u=>u.id===a.targetId);
+  const hits=rows.reduce((n,r)=>n+(css?r.hits??0:r.result.hits??0),0);
+  const intercepted=rows.reduce((n,r)=>n+(css?r.automaticInterceptionCount??0:r.result.automaticInterceptionCount??(r.result.automaticallyIntercepted?r.salvo.count:0)),0);
+  const disposition=a.cancelled?'cancelled':rows.length?(intercepted>=a.count&&!hits?'intercepted':hits?'hit':'missed'):!target||!active(target,s.turn)?'target_unavailable':!ballisticImpact(a,target,ballisticSalvoProfile(a)).eligible?'out_of_range':'no_eligible_impact';
+  record(s,'ballistic_salvo_disposition',{salvoId:id,sourceId:a.sourceId,targetId:a.targetId,disposition,hits,intercepted,count:a.count});
+ }
+}
 export function resolveBallisticShipTier(s,units,die){
  if(!(s.ballisticSalvos??[]).length||s.ballisticResolvedTurn===s.turn)return true;
  if(hasBattleChameleon(s)){
@@ -188,7 +202,7 @@ export function resolveBallisticShipTier(s,units,die){
    damageFormula:null,volleys:[{hitIndex:1,values:[],effectiveDice:null,damage:photon.damage}]};
   return {...o,shipId:a.salvo.sourceId,damageFormula:profile.damageDice??null,volleys:(a.volleys??[]).map(v=>({hitIndex:v.hitIndex,values:v.values??[],effectiveDice:v.effectiveDice??null,damage:v.damage}))};
  });
- record(s,'ballistic_damage_resolved',{outcomes:presented});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
+ recordBallisticDispositions(s,units,tier.attacks);record(s,'ballistic_damage_resolved',{outcomes:presented});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  filterAfterBallistics(s);return true;
 }
 // All launched salvos remain simultaneous. A private umpire resolves legal
@@ -226,7 +240,7 @@ function resolveCSSBallisticTier(s,units,die){
  for(const f of s.fighterFlights??[])if(r.states[f.id]?.real){const updated=stampFighterDamage(f,r.states[f.id]?.real,s.turn);Object.assign(f,updated,r.states[f.id].realMissileEffects??{});for(const reserve of s.defences.flatMap(d=>d.fighterUpdates??[]).filter(x=>x.id===f.id)){mergeShadowPolarityHistory(f,reserve);if(reserve.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,reserve.lastWeaponTurn);for(const [key,value] of Object.entries(reserve.weaponHistory??{}))(f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const f of s.shuttles??[])if(r.states[f.id]?.real){applyShuttleDamageState(f,r.states[f.id].real,s.turn);Object.assign(f,r.states[f.id].realMissileEffects??{});}
  for(const a of s.ballisticSalvos)if(!a.proximity){a.resolved=true;if(a.missileType&&r.publicResults.some(x=>(x.salvoId===a.publicCSSId||x.salvoId?.startsWith(a.publicCSSId+'-spread-')||x.salvoId?.startsWith(a.publicCSSId+'-sub-')||x.salvoId===a.publicCSSId+'-collateral')&&(x.hits>0||x.collateralHit===true)))a.missileRevealed=true;}
- record(s,'css_grouped_fire',{kind:'ballistic',attacks:r.publicResults});
+ recordBallisticDispositions(s,units,r.publicResults,true);record(s,'css_grouped_fire',{kind:'ballistic',attacks:r.publicResults});
  s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  refreshBattleChameleons(s,effectiveCondition);filterAfterBallistics(s);return true;
 }
