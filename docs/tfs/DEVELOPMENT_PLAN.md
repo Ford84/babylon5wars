@@ -67,3 +67,6 @@ Main zero behind at start. Inspected shared/campaign-condition.mjs: capture copi
 
 ## TFS3H integrated regression (in progress)
 Main zero behind at start. Run 51436619024: 1586 tests, 1482 passed, 104 failed. Predominant regression null hull hitRouting access in vorchanHitToken; fixed with optional chaining (5f393da). Updated exact faction list regression for TFS (f3624eb). Other failures include Freedom Station asset identity and linked fighter test; inspect fresh run before attributing or changing unrelated code. TFS3H not accepted: latest CI pending, remaining failures, provisional command lock and side-only routing rules, live integration and Particle Cannon readiness outstanding. Do not merge or mark complete.
+
+## TFS3H.2 regression closure
+Run 51437947010: 1590 tests, 1589 passed, one failed. Null routing and faction corrections verified. Main already intentionally overrides Freedom Station tactical mapSize to 30 while catalogue preview retains mapSize 42 and previewSize 84. Corrected stale deep equality expectation in freedom-station-2258-layout.test.mjs (b28def4), preserving all other identity and rotation assertions. No production asset change. Main zero behind at inspection. Fresh consolidated gate pending; Particle Cannon live readiness and provisional rule interpretations remain outstanding. Do not mark TFS3H accepted until evidence recorded.
