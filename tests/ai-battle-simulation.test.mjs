@@ -45,3 +45,18 @@ test('specialised ships and multi-ship operations complete real combat turns',()
  assert.ok(results[1].sides.red.fighterLaunches>0,'carrier must launch purchased fighters');
  assert.ok(results[2].sides.red.shots>0,'Vorlon must use its weapon ledger');
 });
+
+test('registered missile, energy mine, Confederation and First One engagements complete production AI turns',()=>{
+ const results=runSimulationMatrix({names:['ballistic-missile','ballistic-mine','ballistic-confederation','ballistic-first-one'],seeds:[42],turnLimit:3});
+ for(const r of results){console.log(JSON.stringify(r));assertHealthy(r);}
+ assert.ok(results[0].phaseCounts.ballistic_launch>0,'missile engagement must reach ballistic launch');
+ assert.ok(results[1].phaseCounts.ballistic_launch>0,'mine engagement must reach ballistic launch');
+ assert.ok(results[0].sides.red.ballisticDispositions>0,'missiles must reach terminal resolution');
+});
+test('ballistic AI battle remains deterministic across JSON restoration after every action',()=>{
+ const options={seed:87,turnLimit:3};
+ const uninterrupted=simulateBattle('ballistic-missile',options);
+ const restored=simulateBattle('ballistic-missile',{...options,reloadEveryAction:true});
+ assertHealthy(uninterrupted);assertHealthy(restored);
+ assert.deepEqual(withoutTiming(restored),withoutTiming(uninterrupted));
+});
