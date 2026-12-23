@@ -373,7 +373,7 @@ function executeCommand(state,playerId,command,die=rollDie){const result=execute
 // The passive opponent uses the same validated commands and rules as a player.
 // Only server-authored controller identities are permitted.
 export function completePassiveActions(state,die=rollDie){return runPassiveActions(state,die,{requiredActors,ccewEligible,attackShips,executeCommand});}
-export function canContinueAI(state){const required=requiredActors(state);return !!state.aiPlayers&&required.length>0&&required.every(id=>aiControllerPolicy(state,id)!==null);}
+export function canContinueAI(state){const required=requiredActors(state);return !!(state.aiPlayers||state.passivePlayerId)&&required.length>0&&required.every(id=>aiControllerPolicy(state,id)!==null);}
 export function executeBattle(state,playerId,command,die=rollDie){
  if(aiControllerPolicy(state,playerId)!==null)fail('The passive opponent is controlled by the server');
  if(command?.type==='continue-ai'){if(!canContinueAI(state))fail('No AI-only action is waiting');return completePassiveActions({...state,journal:[]},die);}
