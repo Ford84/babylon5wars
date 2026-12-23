@@ -69,5 +69,20 @@ for suffix in ['live','schematic']:
  print('Font metric coverage',dict(report),'missing',dict(absent))
  print(suffix,dict(counts),'unresolved',dict(missing))
  if missing: raise RuntimeError('Unresolved glyph references; refusing partial output')
+ # Stage 2D.1: extend the card frames into the reserved white gutter.
+ # Keep nested source viewports and icon scale intact; replace only the left seam.
+ group=tree.xpath('//*[@id="weapon-data-original-cards"]')[0]
+ cards=[c for c in group if c.tag=='{'+ns+'}svg' and c.get('id','').startswith('card-')]
+ assert len(cards)==6
+ for card in cards:
+  x,y,w,h=[float(card.get(k)) for k in ('x','y','width','height')]
+  assert abs(x-666.9)<.001 and abs(w-71.1)<.001
+  left=647.4
+  extension=E.Element('{'+ns+'}g',id=card.get('id')+'-left-extension')
+  # Cover only the original left border (0.75 source units at 0.79 scale).
+  E.SubElement(extension,'{'+ns+'}rect',x=str(left),y=str(y),width=str(x-left+0.65),height=str(h),fill='white')
+  E.SubElement(extension,'{'+ns+'}path',d=f'M{x+0.65} {y+0.25} H{left} V{y+h-0.25} H{x+0.65}',fill='none',stroke='#231f20',**{'stroke-width':'0.59'})
+  group.insert(group.index(card)+1,extension)
+ print('Stage 2D.1: six card frames extended left by 19.5 units; source viewports unchanged')
  out=root/'typography-preview';out.mkdir(exist_ok=True)
  tree.write(str(out/p.name),encoding='utf-8',xml_declaration=True)
