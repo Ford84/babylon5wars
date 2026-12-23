@@ -2,6 +2,7 @@ import {npcHostile,npcRelationship,npcMissionGoal} from './battle-ai-scenario.mj
 import {fighterFlightData} from './fighter-catalog.mjs';
 import {survivingFighter} from './fighter-support.mjs';
 import {darkMatterViewUnit} from './dark-matter-battle.mjs';
+import {chameleonCombatTarget} from './chameleon-combat.mjs';
 import {effectiveCondition} from './ship-condition.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {physicalMountArc} from './weapon-targeting.mjs';
@@ -15,7 +16,8 @@ export function aiObservation(state,actorId,ship,actionType){
  const revealedEW=['ew_disruption','jump_formation','movement','collision_resolution','weapon_movement','close_combat_ew','enormous_ew','combat_pivot','fighter_orders','fire_commit','fire_resolution'].includes(state.phase);
  for(const raw of state.ships){
   if(raw.owner_id===actorId){friendlyPositions.push({id:raw.id,q:raw.q,r:raw.r,libraryId:raw.public_state?.libraryId,withdrawn:!!raw.withdrawn,destroyed:!!effectiveCondition(raw.private_state.trial,state.turn).shipDestroyed});continue;}
-  const unit=darkMatterViewUnit(state,actorId,raw);
+  const contact=darkMatterViewUnit(state,actorId,raw);
+  const unit=contact&&!contact.contactOnly?chameleonCombatTarget(contact):contact;
   if(!unit)continue;
   if(unit.contactOnly){if(diplomacy&&!npcHostile(diplomacy,actorId,raw.owner_id))continue;visible.push({id:unit.id,q:unit.q,r:unit.r,contactOnly:true,contactType:unit.contactType,contactAge:unit.contactAge,contactCurrent:unit.contactCurrent});continue;}
   if(diplomacy&&!npcHostile(diplomacy,actorId,unit.owner_id)){
@@ -50,8 +52,8 @@ export function aiObservation(state,actorId,ship,actionType){
  const add=(targetId,n)=>{if(typeof targetId==='string'&&Number.isFinite(n))fleetPressure[targetId]=(fleetPressure[targetId]??0)+n;};
  const ownIds=new Set(state.ships.filter(x=>x.owner_id===actorId&&x.id!==ownShip?.id&&!x.withdrawn&&!effectiveCondition(x.private_state.trial,state.turn).shipDestroyed).map(x=>x.id));
  for(const id of ownIds)add(state.aiTargets?.[id],1);
- for(const a of [...(state.ballisticSalvos??[]),...(state.ballisticOrders??[]).flatMap(x=>x.salvos??[])])if(a.ownerId===actorId&&a.sourceId!==ownShip?.id&&a.turn===state.turn&&!a.cancelled&&!a.resolved&&!a.proximity)add(a.targetId,a.count);
- for(const d of state.declarations??[])for(const shot of d.fire?.shots??[])if(ownIds.has(shot.shipId)&&shot.role==='offensive')add(shot.targetId,1);
+ for(const a of [...(state.ballisticSalvos??[]),...(Array.isArray(state.ballisticOrders)?state.ballisticOrders:[]).flatMap(x=>x.salvos??[])])if(a.ownerId===actorId&&a.sourceId!==ownShip?.id&&a.turn===state.turn&&!a.cancelled&&!a.resolved&&!a.proximity)add(a.targetId,a.count);
+ for(const d of (state.declarations??[]).filter(d=>d.playerId===actorId))for(const shot of d.fire?.shots??[])if(ownIds.has(shot.shipId)&&shot.role==='offensive')add(shot.targetId,1);
  const previousTargetId=ownShip?state.aiTargets?.[ownShip.id]??null:null;
  return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,ownBallistics,fleetPressure,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId,...(diplomacy?{nonHostilePositions,missionGoal:npcMissionGoal(diplomacy,actorId,ownShip,friendlyPositions,state.npcObjectiveStatus??[])}: {})};
 }
