@@ -1,3 +1,4 @@
+import {createDemandAnimation,hasAnimatedMotion} from './demand-animation.mjs';
 import {createTacticalRenderScheduler} from './tactical-render-scheduler.mjs';
 import {graphicsDiagnostics} from './graphics-diagnostics.mjs';
 import {webglContextAudit} from './webgl-context-audit.mjs';
@@ -304,6 +305,9 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
    return {key:'hull:'+modelKey,asset:f,create:f};
   }
   const removeUnit=({model,ring,indicators,pivot,guide,label})=>{disposeFormationInstances(model);scene.remove(ring);scene.remove(indicators,pivot,guide);if(model.userData.jumpPoint&&alive)jumpAnimator.retire(model);else scene.remove(model);};
+  const motionAnimation=createDemandAnimation({active:()=>alive&&!document.hidden&&!reducedMotion.matches&&contextGuard.canRender(renderer.getContext())&&inputs.current.preferences.animation!=='instant'&&hasAnimatedMotion(instances),draw:()=>render('motion'),interval:graphics?Math.ceil(1000/graphics.fps):33});
+  const refreshMotion=()=>motionAnimation.refresh();
+  document.addEventListener('visibilitychange',refreshMotion);reducedMotion.addEventListener('change',refreshMotion);
   function redraw(){
    reconcileSceneUnits(instances,layout,{
     describe,
@@ -354,7 +358,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
     return entry&&eligible&&!entry.model.userData.stationHorizontal&&!detailFor(s)&&!s.public_state?.mapMotion?.rolling?[{id,model:entry.model,key:entry.key,asset:entry.asset,visualOnly:!!s.visualOnly}]:[];
    }):[]);
    pick.length=0;for(const [id,entry] of instances)if(!unitPool.has(id)&&!entry.ring.userData.visualOnly)pick.push(...entry.meshes);pick.push(...unitPool.pickMeshes());
-   releaseUnused();updateCamera();
+   releaseUnused();motionAnimation.refresh();updateCamera();
    // DOM acceptance probe reflects actual instantiated registered models, not asset requests or fallback tokens.
    host.dataset.renderedHullIds=JSON.stringify(layout.filter(({unit:s})=>!s.visualOnly&&hullFactories.has(tacticalHullModelKey(s))&&instances.get(s.id)?.meshes.length>0).map(({unit:s})=>s.public_state.libraryId));
    // Optional local acceptance probe: inspect actual rendered model instances.
@@ -444,12 +448,9 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
   const weaponAnimator=createWeaponAnimator(scene,()=>render('weapon-animation'),hexPoint);engine.current={updateMovementPreview(){movementPreviewLayer.update(inputs.current.preferences.preview?inputs.current.preview:null,inputs.current.scenarioCells);render();},updateMapCalibration(){sky.setSettings(visualSettingsRef.current);terrainLayer.refreshBlackHoleCalibration();render();},updateEarthCalibration(){earthPass.setEarthProfile(earth4HRenderProfile(earthSettingsRef.current));applyEarth4FMaterials(scene,earthSettingsRef.current,renderer.capabilities.getMaxAnisotropy());terrainLayer.refreshEarthQuality();render();},updateCamera:refreshView,updateUnits,updateSelection,pickAt,updateJumpPlacement(){jumpPlacementLayer.update(inputs.current.jumpPicker);host.dataset.jumpPlacementHexCount=String(inputs.current.jumpPicker?.cells.length??0);render();},updateScenarioOverlay,updateTerrain,updateGravityVisibility,updateWhirlpoolBoundaries,playWeapons:weaponAnimator.play};updateUnits();engine.current.updateMovementPreview();updateGravityVisibility();updateWhirlpoolBoundaries();updateTerrain();updateScenarioOverlay();engine.current.updateJumpPlacement();weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(refreshView);resize.observe(host);refreshView();
    // Animate motion cues and rotating stations even on static skies; suspend hidden/reduced-motion views.
-  const motionTimer=window.setInterval(()=>{
-   if(!alive||document.hidden||reducedMotion.matches||renderer.getContext().isContextLost())return;
-   if(inputs.current.preferences.animation!=='instant'&&[...instances].some(([id,e])=>e.pivot.visible||e.model.userData.mapRolling))render('motion');
-  },graphics?Math.ceil(1000/graphics.fps):33);
+  motionAnimation.refresh();
    let skyLast=performance.now();const skyTimer=sky.animated?window.setInterval(()=>{const now=performance.now(),dt=(now-skyLast)/1000;skyLast=now;if(!alive||document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches||renderer.getContext().isContextLost())return;sky.advance(dt);render('sky');},125):null;
-  return()=>{alive=false;contextGuard.retire();scheduler.dispose();window.clearInterval(motionTimer);for(const {texture,material} of [...guideTextures.values(),...labelTextures.values()]){texture.dispose();material.dispose();}if(skyTimer!==null)window.clearInterval(skyTimer);sky?.dispose();jumpPlacementLayer.dispose();movementPreviewLayer.dispose();jumpAnimator.dispose();terrainLayer.dispose();earthPass.dispose();clearOverlay();weaponAnimator.dispose();resize.disconnect();removeWheel();unitPool.dispose();clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);disposeDecoderWhenIdle();for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();graphicsDiagnostics.closed();contextAudit.close();host.removeChild(renderer.domElement);engine.current=null;};
+  return()=>{alive=false;contextGuard.retire();scheduler.dispose();motionAnimation.dispose();document.removeEventListener('visibilitychange',refreshMotion);reducedMotion.removeEventListener('change',refreshMotion);for(const {texture,material} of [...guideTextures.values(),...labelTextures.values()]){texture.dispose();material.dispose();}if(skyTimer!==null)window.clearInterval(skyTimer);sky?.dispose();jumpPlacementLayer.dispose();movementPreviewLayer.dispose();jumpAnimator.dispose();terrainLayer.dispose();earthPass.dispose();clearOverlay();weaponAnimator.dispose();resize.disconnect();removeWheel();unitPool.dispose();clearSceneUnits(instances,removeUnit);fullFactories.clear();hullFactories.clear();fighterGeometries.clear();shuttleFactories.clear();for(const key of [...leases.keys()])releaseAsset(key);disposeDecoderWhenIdle();for(const g of ownedGeometry)g.dispose();for(const m of ownedMaterial)m.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();graphicsDiagnostics.closed();contextAudit.close();host.removeChild(renderer.domElement);engine.current=null;};
  },[preset,modelId,environment,visualKind,useTacticalModels,useGpuCompression,preferGpuTextures,graphicsId,diagnosticMode]);
  useEffect(()=>engine.current?.updateEarthCalibration(),[earthSettings]);
  useEffect(()=>engine.current?.updateMapCalibration(),[settings]);
