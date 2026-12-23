@@ -1,3 +1,4 @@
+import {captureGraphicsCapabilities} from './graphics-capabilities.mjs';
 import {useUiWorkspace} from './UiWorkspace.jsx';
 import {createMovementPreviewLayer} from './movement-preview-3d.js';
 import {mapUnitSize} from './map-unit-size.mjs';
@@ -129,7 +130,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
   const host=mount.current;if(!host)return;
   let renderer;try{renderer=new THREE.WebGLRenderer({antialias:graphics?.antialias??true,alpha:true});}catch{setModelStatus('WebGL unavailable');inputs.current.onGraphicsUnavailable?.();return;}
   const pixelRatio=(w,h)=>graphics?graphicsPixelRatio(graphics,w,h,window.devicePixelRatio||1):Math.min(window.devicePixelRatio||1,2);
-  renderer.setPixelRatio(pixelRatio(host.clientWidth,host.clientHeight));host.dataset.tacticalGraphics=graphicsId??'legacy';host.dataset.renderPixelRatio=String(renderer.getPixelRatio());renderer.setSize(host.clientWidth,Math.max(1,host.clientHeight));renderer.setClearColor(0x000000,0);host.appendChild(renderer.domElement);
+  renderer.setPixelRatio(pixelRatio(host.clientWidth,host.clientHeight));host.dataset.tacticalGraphics=graphicsId??'legacy';host.dataset.renderPixelRatio=String(renderer.getPixelRatio());renderer.setSize(host.clientWidth,Math.max(1,host.clientHeight));renderer.setClearColor(0x000000,0);host.appendChild(renderer.domElement);captureGraphicsCapabilities(renderer.getContext());
   const contextGuard=tacticalContextGuard(reason=>{host.dataset.webglFailure=reason;setModelStatus('WebGL context lost');inputs.current.onGraphicsUnavailable?.();});const lost=e=>contextGuard.lose(e);renderer.domElement.addEventListener('webglcontextlost',lost);
   // Keep the board as a background, physically below the tactical object plane.
   // No change to ship positions, rings, weapon origins or celestial placement.
