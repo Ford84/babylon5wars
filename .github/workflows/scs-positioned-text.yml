@@ -33,6 +33,9 @@ jobs:
             if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi
             sleep 1
           done
+          if [ -f docs/tfs/blockade-runner-draft.svg ]; then
+            node scripts/tfs-blockade-runner-browser.mjs
+          fi
           node scripts/scs-positioned-text-browser.mjs --chrome
           node scripts/scs-positioned-text-browser.mjs --webkit
           if [ -f 'fighter-imports/shadow-medium-fighter-v2-2e-sf/source-artwork.svg' ]; then
@@ -96,4 +99,11 @@ jobs:
         with:
           name: shadow-primordial-draft-artwork-review
           path: browser-screens/shadow-primordial-artwork/
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('browser-screens/tfs-blockade-runner/*.png') != ''
+        with:
+          name: tfs-blockade-runner-review
+          path: browser-screens/tfs-blockade-runner/
           retention-days: 7
