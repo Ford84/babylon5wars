@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {weaponEffects,sampleWeaponEffect,weaponPlaybackDuration} from '../shared/weapon-effects.mjs';
+import {isWeaponPlaybackEvent,weaponEffects,sampleWeaponEffect,weaponPlaybackDuration} from '../shared/weapon-effects.mjs';
 import {scsDamageMarkers} from '../shared/scs-markers.mjs';
 import {VORCHAN_SCS_IDENTIFICATION as SCS} from '../shared/vorchan-scs-identification.mjs';
 test('effects travel from the saved firing hex to the target and only hits produce impacts',()=>{
@@ -19,4 +19,18 @@ test('Planet-Cracker settled event plays an uninterrupted four-hex beam without 
  const event={id:'settled',event_type:'planet_cracker_fired',public:{hexes:[6,7,8,9].map(q=>({q,r:10})),removedUnits:['a'],removedObjects:['planet']}};
  const [e]=weaponEffects(event);assert.equal(e.effect,'planet-cracker');assert.deepEqual(e.from,{q:5,r:10});assert.deepEqual(e.to,{q:9,r:10});assert.equal(sampleWeaponEffect(e,180).t,1);assert.equal(sampleWeaponEffect(e,900).visible,true);assert.equal(sampleWeaponEffect(e,900).impact,0);assert.equal(sampleWeaponEffect(e,weaponPlaybackDuration([e])).visible,false);
  assert.deepEqual(weaponEffects({...event,event_type:'planet_cracker_cancelled'}),[]);assert.deepEqual(weaponEffects({...event,public:{hexes:[{q:1,r:1}]}}),[]);assert.equal(event.public.hexes.length,4);
+});
+
+test('public ballistic playback uses saved geometry and terminal result without private fields',()=>{
+ const event={id:'event-1',event_type:'ballistic_salvo_disposition',public:{origin:{q:1,r:2},targetAtResolution:{q:8,r:3},targetAtLaunch:{q:4,r:3},disposition:'hit',count:3,hits:1,intercepted:2,privateMount:'secret'}};
+ const before=structuredClone(event);
+ assert.equal(isWeaponPlaybackEvent(event),true);
+ const [effect]=weaponEffects(event);
+ assert.deepEqual(effect.from,{q:1,r:2});assert.deepEqual(effect.to,{q:8,r:3});
+ assert.equal(effect.hit,true);assert.equal(effect.intercepted,2);assert.equal(effect.privateMount,undefined);
+ assert.equal(sampleWeaponEffect(effect,620).impact,1);
+ assert.deepEqual(event,before);
+ for(const disposition of ['missed','intercepted'])assert.equal(sampleWeaponEffect(weaponEffects({...event,public:{...event.public,disposition}})[0],620).impact,0);
+ for(const disposition of ['cancelled','out_of_range','target_unavailable','area_effect_resolved'])assert.deepEqual(weaponEffects({...event,public:{...event.public,disposition}}),[]);
+ assert.deepEqual(weaponEffects({...event,public:{...event.public,origin:null}}),[]);
 });
