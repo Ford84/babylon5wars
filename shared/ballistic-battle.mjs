@@ -148,18 +148,23 @@ export function aiBallisticReadiness(s,playerId,units){
  });
 }
 
- // Conservative initial policy: one legal target per mount, nearest first.
- // Specialist selection and proximity weapons are handled in later stages.
+// Rank only server-authorised warheads. No enemy private condition or orders.
+export function aiMissileChoice(target){
+ const fighter=target.kind==='fighter-flight',craft=fighter||['shuttle','combat-flyer','fighter'].includes(target.kind);
+ const score={B:20,F:craft?18:23,H:craft?12:27,A:craft?26:12,L:15,P:craft?0:24,X:craft?0:8,M:fighter?35:0,C:9};
+ return [...(target.missileChoices??[])].filter(c=>Object.hasOwn(score,c.code)).sort((a,b)=>(score[b.code]-missileType(b.code).points*.4)-(score[a.code]-missileType(a.code).points*.4)||a.code.localeCompare(b.code))[0]??null;
+}
+// One legal target per mount; proximity weapons are handled in 6D.
 export function aiBallisticLaunchCommand(s,playerId,units){
  const ready=aiBallisticReadiness(s,playerId,units)[0];
  if(!ready)return null;
  const orders=ready.mounts.flatMap(m=>{
   if(m.proximity)return [];
-  const targets=m.targets.filter(t=>!t.missileChoices||t.missileChoices.some(c=>c.code==='B')).sort((a,b)=>a.distance-b.distance||String(a.id).localeCompare(String(b.id)));
+  const targets=m.targets.filter(t=>!t.missileChoices||aiMissileChoice(t)).sort((a,b)=>a.distance-b.distance||String(a.id).localeCompare(String(b.id)));
   const target=targets[0];if(!target)return [];
   const count=ready.kind==='fighter-flight'?Math.min(m.stored,m.capacity):1;
   if(!Number.isSafeInteger(count)||count<1)return [];
-  return [{mountId:m.mountId,salvos:[{targetId:target.id,count,mode:'normal',...(target.missileChoices?{missileType:'B'}:{})}],...(ready.kind==='fighter-flight'&&m.navigatorAvailable?{navigatorTargetId:target.id}:{})}];
+  return [{mountId:m.mountId,salvos:[{targetId:target.id,count,mode:'normal',...(target.missileChoices?{missileType:aiMissileChoice(target).code}:{})}],...(ready.kind==='fighter-flight'&&m.navigatorAvailable?{navigatorTargetId:target.id}:{})}];
  });
  return {type:'ballistic-launch',shipId:ready.unitId,orders};
 }
