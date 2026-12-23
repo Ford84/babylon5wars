@@ -28,3 +28,17 @@ test('configured hull allocation validation uses qualifying critical loss',()=>{
  assert.equal(compulsoryEWForHull(hull,trial,{available:4,ewLock:{defensive:2}}),0);
  assert.equal(compulsoryEWForHull({},trial,{available:4}),0);
 });
+
+import {allocateCompulsoryEW} from '../shared/compulsory-defensive-ew.mjs';
+test('AI reserves compulsory DEW before allocating offensive EW',()=>{
+ for(let available=0;available<=12;available++)for(let loss=0;loss<=8;loss++){
+  const minimum=minimumDefensiveEW(config,{available,sensorCriticalLoss:loss});
+  for(const cap of [available,Math.floor(available/2)]){
+   const order=allocateCompulsoryEW({available,minimum,offensiveCap:cap,targetId:'enemy',preferredOffensive:available});
+   validateCompulsoryDefensiveEW(order.defensive,minimum);
+   assert.equal(order.defensive+(order.offensive.enemy??0),available);
+   assert.ok((order.offensive.enemy??0)<=cap);
+  }
+ }
+ assert.deepEqual(allocateCompulsoryEW({available:8,minimum:4}),{defensive:8,offensive:{}});
+});
