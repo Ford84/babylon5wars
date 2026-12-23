@@ -347,7 +347,7 @@ test('enlarged atmospheric placement clears every playable cell and covers linke
   const full=atmosphericPlanetPlacement(map,body,[{...linked,hexes:clear}]);assert.equal(full.atmosphereMode,'full');
   for(const c of clear){const p=hexWorld(c.q,c.r),d=Math.hypot(p.x-full.x,p.z-full.z);assert.ok(d>=full.radius+Math.sqrt(3)*6-1e-6);assert.ok(d+12<=full.atmosphereRadius+1e-6);}
   assert.deepEqual(atmosphericPlanetPlacement(map,body,[{...linked,bodyId:'other'}]),standard);
-  assert.equal(terrainModelPlan(map,[body,linked]).planets[0].atmosphereMode,'edge');
+  assert.equal(terrainModelPlan(map,[body,linked]).planets.find(o=>o.id===body.id).atmosphereMode,'edge');
  }
 });
 test('atmospheric shell fitting preserves original animation transforms and cached geometry/materials',()=>{
@@ -901,7 +901,7 @@ test('Earth skips unsupported 8K requests on a 4K-capable GPU and reports actual
 
 test('close proximity disc meets bottom edge at large display scale without a source marker',()=>{
  for(const map of Object.values(MAP_PRESETS)){
-  const h=makeBlackHoleField(map,3,'black-hole-close'),p=terrainModelPlan(map,[h]).planets[0];
+  const h=makeBlackHoleField(map,3,'black-hole-close'),p=terrainModelPlan(map,[h]).planets.find(o=>o.model.id===BLACK_HOLE_MODEL.id);
   assert.equal(p.model.id,BLACK_HOLE_MODEL.id);assert.ok(p.radius>Math.sqrt(3)*6*5);
   const start=map.shape==='rectangular'?Math.floor((map.columns-1)/2):0,a=hexWorld(0,start),b=hexWorld(0,start+map.rows-1);
   const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2};
