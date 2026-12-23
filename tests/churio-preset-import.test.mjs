@@ -64,3 +64,22 @@ test('ammunition restoration preserves zero and rejects excess stock',()=>{
  assert.equal(t.weaponReadiness.gun[1].ammo.standard,0);
  assert.throws(()=>restoreChurioAmmunition(t,{launchers:{rack:{stored:9}}}),/Invalid recorded launcher stock/);
 });
+
+test('seven-vessel import preserves armour loss and critical effects',()=>{
+ const f=sevenFixture(),ship=f.ships[0],state=JSON.parse(ship.private_state_json),h=hullProfile(state.trial.libraryId);
+ const system=h.scs.systems.find(s=>Number.isInteger(s.armour)&&s.armour>0);
+ assert.ok(system);
+ state.trial.condition.damage.armourLoss={[system.id]:1};
+ state.trial.condition.effects.engineLoss=1;
+ ship.private_state_json=JSON.stringify(state);
+ const [entry]=prepareChurioPreset(f,sevenIds);
+ assert.equal(entry.armourLoss[system.id],1);
+ assert.equal(entry.condition.damage.armourLoss[system.id],1);
+ assert.equal(entry.effects.engineLoss,1);
+});
+test('seven-vessel import rejects missing craft inventory and mixed owners',()=>{
+ const f=sevenFixture();delete f.craftInventory;
+ assert.throws(()=>prepareChurioPreset(f,sevenIds),/Complete battle craft inventories/);
+ const g=sevenFixture();g.ships[6].owner_id='other';
+ assert.throws(()=>prepareChurioPreset(g,sevenIds),/same fleet/);
+});
