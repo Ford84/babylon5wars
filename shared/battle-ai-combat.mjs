@@ -1,3 +1,4 @@
+import {compulsoryEWForHull,allocateCompulsoryEW} from './compulsory-defensive-ew.mjs';
 import {slicerCharge} from './shadow-slicer.mjs';
 import {isSlicer,isHeavyStandardPiercing,slicerProfile} from './shadow-stage6-weapons.mjs';
 import {individualFighterEW} from './elint.mjs';
@@ -34,6 +35,11 @@ export function aiEWCommand(o,baseline,targetId){
  if(o.terrainType==='nebula')return {...baseline,defensive:0,offensive:{}};
  const target=o.enemies.find(x=>x.id===targetId&&targetEligible(o,x));
  const cap=e.offensiveLimited?Math.floor(available/2):available;
+ if(hull.compulsoryDefensiveEW){
+  const minimum=compulsoryEWForHull(hull,t,{available,terrainType:o.terrainType,ewLock:e.ewLock});
+  const role=aiRolePreferences(o.ownShip,o.turn);
+  return {...baseline,...allocateCompulsoryEW({available,minimum,offensiveCap:cap,targetId:target?.id,preferredOffensive:Math.ceil(available*role.offensiveFraction)}),elint:{defensive:{},disruption:{},blanket:0},closeCombatReserve:0,pingEW:0,mineDetection:0,mineLocks:{},mineCraftDetection:{}};
+ }
  if(isLightCombatVessel(hull)){
   // Compulsory LCV allocation; do not invent a new rule when no lock is possible.
   if(!target)return baseline;
