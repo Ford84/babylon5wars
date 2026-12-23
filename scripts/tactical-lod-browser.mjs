@@ -60,8 +60,9 @@ try{
  allowOriginal();
  await page.waitForFunction(()=>window.audit?.find(x=>x.id==='a')?.detail==='full',null,{timeout:120000});
  await waitDraw(beforeDetail);
- // Audit publication can precede the frame that uploads the promoted model textures.
+ // Explicitly request a rendered frame via a small viewport change; idle maps do not continuously render.
  const promotedFrame=await sampleHandle();
+ await page.setViewportSize({width:1281,height:900});
  await waitDraw(promotedFrame);
  const closeA=await get(),ha=closeA.audit.find(x=>x.id==='a');
  assert.equal((await page.evaluate(()=>window.modelCacheStats())).entries,baseCache.entries+1);
