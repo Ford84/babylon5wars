@@ -51,3 +51,19 @@ test('fleet pressure rewards moderate concentration but redirects excessive fire
  assert.equal(rankAITargets({...o,fleetPressure:{a:15}})[0].targetId,'b');
  assert.equal(rankAITargets({...o,fleetPressure:{a:15},enemies:[a,{...b,contactOnly:true}]})[0].targetId,'a');
 });
+
+test('concealed enemy ballistic commitments, ammunition, readiness and EW do not change AI observations',()=>{
+ const players=[{user_id:'p1'},{user_id:'bot'}];
+ const rows=[{id:'a',owner_id:'p1',q:3,r:10,facing:0},{id:'b',owner_id:'bot',q:6,r:7,facing:3}].map(x=>({...x,label:x.id,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+ const s=createBattle(rows,players,'standard',{combatFlow:'automatic'});
+ s.phase='ew_commit';
+ const before=aiObservation(s,'bot',s.ships[1],'ew');
+ const enemy=s.ships[0].private_state.trial;
+ enemy.ewAllocation={turn:s.turn,defensive:7,offensive:{b:1}};
+ enemy.weaponReadiness={secret:{1:{lastFiredTurn:s.turn}}};
+ enemy.ballisticLaunchers={secret:{stored:99}};
+ s.ballisticSalvos=[{ownerId:'p1',sourceId:'a',targetId:'b',turn:s.turn,count:5,missileType:'P',origin:{q:3,r:10}},{ownerId:'p1',sourceId:'a',turn:s.turn,proximity:true,target:{q:6,r:7}}];
+ s.declarations=[{playerId:'p1',fire:{shots:[{shipId:'a',role:'offensive',targetId:'b'}]}}];
+ assert.deepEqual(aiObservation(s,'bot',s.ships[1],'ew'),before);
+ assert.deepEqual(rankAITargets(aiObservation(s,'bot',s.ships[1],'ew')),rankAITargets(before));
+});
