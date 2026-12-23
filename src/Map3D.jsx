@@ -135,7 +135,10 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
  useEffect(()=>{
   const host=mount.current;if(!host)return;
   let renderer;try{renderer=new THREE.WebGLRenderer({antialias:graphics?.antialias??true,alpha:true});}catch(error){graphicsDiagnostics.failed(error?.message??'WebGL unavailable',true);webglContextAudit.failed('tactical',error?.message);setModelStatus('WebGL unavailable');inputs.current.onGraphicsUnavailable?.();return;}
-  const pixelRatio=(w,h)=>framebufferPixelRatio(graphics?graphicsPixelRatio(graphics,w,h,window.devicePixelRatio||1):Math.min(window.devicePixelRatio||1,2),w,h,renderer.getContext());
+  const gl=renderer.getContext();
+  const limits=new Map();for(const key of [gl.MAX_RENDERBUFFER_SIZE,gl.MAX_VIEWPORT_DIMS]){try{limits.set(key,gl.getParameter(key));}catch{}}
+  const framebufferLimits={MAX_RENDERBUFFER_SIZE:gl.MAX_RENDERBUFFER_SIZE,MAX_VIEWPORT_DIMS:gl.MAX_VIEWPORT_DIMS,getParameter:key=>limits.get(key)};
+  const pixelRatio=(w,h)=>framebufferPixelRatio(graphics?graphicsPixelRatio(graphics,w,h,window.devicePixelRatio||1):Math.min(window.devicePixelRatio||1,2),w,h,framebufferLimits);
   renderer.setPixelRatio(pixelRatio(host.clientWidth,host.clientHeight));host.dataset.tacticalGraphics=graphicsId??'legacy';host.dataset.renderPixelRatio=String(renderer.getPixelRatio());renderer.setSize(host.clientWidth,Math.max(1,host.clientHeight));renderer.setClearColor(0x000000,0);host.appendChild(renderer.domElement);captureGraphicsCapabilities(renderer.getContext());
   graphicsDiagnostics.opened({device:navigator.userAgent,profile:graphicsId??'legacy',webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)});
   const contextAudit=webglContextAudit.open('tactical');
