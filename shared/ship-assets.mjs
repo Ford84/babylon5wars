@@ -165,7 +165,7 @@ export function tacticalHullModel(unit){
  if(!id)return null;
  const h=hullProfile(id),model=hullModel(id),openUrl=OPEN_PETAL_HULL_ASSETS[model?.url];
  // Tactical diameter 60 world units after 2x display magnification: centre plus six neighbours.
- if(model&&['civilian-freedom-station','civilian-freedom-station-2243','civilian-freedom-station-2258'].includes(id))return {...model,mapSize:30};
+ if(model&&['civilian-freedom-station','civilian-freedom-station-2243'].includes(id))return {...model,mapSize:30};
  if(openUrl&&petalsOpen(h,unit.public_state.damage)&&Object.hasOwn(modelImports.imports,openUrl))return {...model,url:openUrl,petalPose:'open'};
  return model;
 }
