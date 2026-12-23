@@ -43,6 +43,7 @@ jobs:
           fi
       - name: Focused station and tactical checks
         run: node --test tests/starbase-rules.test.mjs tests/freedom-station-2258-layout.test.mjs tests/freedom-refit-weapon-rules.test.mjs tests/freedom-station-mechanics.test.mjs tests/fire-orders.test.mjs tests/map-unit-scene.test.mjs
+      # Revalidate vector-only SCS rendering and corrected Churio arcs.
       - name: Full regression
         run: npm test
       - name: Production build
