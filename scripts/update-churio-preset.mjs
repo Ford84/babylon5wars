@@ -10,6 +10,7 @@ const parse=x=>typeof x==='string'?JSON.parse(x):x;
 export function prepareChurioPreset(exported,shipIds){
  if(exported?.format!=='b5w-stage1-v1'||exported.game?.status!=='finished')throw new RangeError('A finished battle host export is required');
  if(!Array.isArray(shipIds)||![5,7].includes(shipIds.length)||new Set(shipIds).size!==shipIds.length)throw new RangeError('Supply five legacy or seven distinct ship IDs in preset order');
+ if(shipIds.length===5&&CHURIO_BATTLE_DAMAGE.length>5)throw new RangeError('Legacy export cannot replace seven-vessel condition records');
  let owner;
  return shipIds.map((id,slot)=>{
   const ship=exported.ships?.find(s=>s.id===id),roster=CHURIO_ROSTER[slot],expected={hullId:roster.catalogId,label:CHURIO_BATTLE_DAMAGE[slot]?.label??roster.vesselName};
