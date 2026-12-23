@@ -12,3 +12,11 @@ export function minimumDefensiveEW(config,{available=0,sensorCriticalLoss=0,ewPr
 
 // Legacy conditions lack this field; never infer it from mixed sensorLoss.
 export const qualifyingSensorCriticalLoss=trial=>trial?.condition?.effects?.qualifyingSensorCriticalLoss??0;
+
+// Fixed command-damage allocations take precedence over new allocation rules.
+export function compulsoryEWForHull(hull,trial,{available,terrainType,ewLock}={}){
+ return minimumDefensiveEW(hull?.compulsoryDefensiveEW,{available,sensorCriticalLoss:qualifyingSensorCriticalLoss(trial),ewProhibited:terrainType==='nebula'||!!ewLock});
+}
+export function validateCompulsoryDefensiveEW(defensive,minimum){
+ if(defensive<minimum)throw new RangeError('Compulsory defensive EW requires at least '+minimum+' points');
+}
