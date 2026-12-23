@@ -29,7 +29,7 @@ export function setupJumpReinforcements(s,requested){
  assert(!s.scenario?.npcScenario&&!s.scenario?.planetCracker&&!s.scenario?.shadowAutonomousScenario&&!s.scenario?.shadowTelepathyScenario&&!s.scenario?.shadowEnergyCloudScenario&&!s.scenario?.shadowOutpost,'Reinforcements are not released with specialist scenarios');
  assert(Array.isArray(requested)&&requested.length>0&&requested.length<=s.ships.length,'Invalid reinforcement groups');
  const used=new Set(),groups=[];
- for(const [index,o] of requested.entries()){
+ for(let [index,o] of requested.entries()){
   const gate=o?.fixedGate===true?s.jumpPoints?.find(p=>p.fixedGate):null;
   if(o?.fixedGate===true)assert(gate&&s.mapPreset==='tirrith_system','Fixed gate arrival requires Tirrith');
   if(gate)o={...o,generatorId:o.shipIds?.[0],q:gate.q,r:gate.r,facing:(gate.facing+3)%6,historical:true};
@@ -98,7 +98,7 @@ export function settleReinforcementClosure(s){
   if(g.status!=='transit'||g.arrivalTurn!==s.turn)continue;
   const survivors=g.shipIds.filter(id=>!effectiveCondition(trial(r.ships.find(u=>u.id===id)),s.turn).shipDestroyed);
   g.losses=g.shipIds.filter(id=>!survivors.includes(id));g.survivors=survivors;g.status=survivors.length?'arrived':'destroyed';
-  if(p){p.status='closed';p.closedTurn=s.turn;p.closeReason=p.disrupted?'Vortex Disrupted':'Arrival Complete';}
+  if(p&&!g.fixedGate){p.status='closed';p.closedTurn=s.turn;p.closeReason=p.disrupted?'Vortex Disrupted':'Arrival Complete';}
   record(s,'reinforcement_arrival_resolved',{pointId:g.id,shipIds:survivors,lost:g.losses,hex:g.actual,activeTurn:s.turn+1});
  }
 }
