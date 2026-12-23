@@ -46,6 +46,22 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   assert.equal(ai.ballisticPending==null,true);
   assert.ok(ai.journal.some(e=>e.type==='passive_action_completed'&&e.action==='ballistic-choice'));
   assert.ok(!requiredActors(ai).includes('p2')||ai.turn>1);
+  // Reload the real ballistic checkpoint with interactive dice enabled.
+  let saved=JSON.parse(JSON.stringify({...s,interactiveDice:true,combatFlow:'guided'}));
+  const choice={type:'ballistic-choice',attackId:v.id,hitIndex:0,value:'twin_nose_port'};
+  saved=exec(saved,'p2',choice,()=>1);
+  for(let i=0;saved.diceRequest&&i<100;i++){
+   saved=JSON.parse(JSON.stringify(saved));
+   const request=saved.diceRequest;
+   assert.deepEqual(requiredActors(saved),[request.actorId]);
+   assert.equal(battleView(saved,request.actorId).ballisticPending,null);
+   assert.equal(battleView(saved,request.actorId).needsAction,true);
+   saved=exec(saved,request.actorId,{type:request.values?'dice-ok':'dice-roll',requestId:request.id},()=>1);
+  }
+  assert.equal(saved.diceRequest,null);
+  assert.equal(saved.ballisticPending,null);
+  assert.equal(saved.ships[1].private_state.trial.condition.damage.tracks.twin_nose_port.marked,6);
+  assert.equal(saved.ships[0].private_state.trial.ballisticLaunchers.plasma_forward.stored,5);
   s=exec(s,'p2',{type:'ballistic-choice',attackId:v.id,hitIndex:0,value:'twin_nose_port'},()=>1);
   assert.equal(s.ships[1].private_state.trial.condition.damage.tracks.twin_nose_port.marked,6);
   assert.equal(s.turn,2);
