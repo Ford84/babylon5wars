@@ -189,14 +189,26 @@ export function closeBlackHolePlacement(map){
  const discRadius=span+12,radius=discRadius/4.34,offset=discRadius+Math.sqrt(3)*6;
  return {x:mid.x+normal.x*offset,z:mid.z+normal.z*offset,radius,normal,discRadius};
 }
+export const isTirrithBoard=map=>map?.columns===140&&map?.rows===80&&map?.shape==='rectangular';
+export function tirrithCelestialPlacement(map){
+ if(!isTirrithBoard(map))return [];
+ const edge=planetaryEdgeHexes(map,'top',0),a=pos(edge[0]),b=pos(edge.at(-1));
+ const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2};
+ const {normal}=planetGlobePlacement(map,{boardEdge:'top',curvature:0});
+ const span=Math.hypot(b.x-a.x,b.z-a.z);
+ const moonRadius=span*.20,planetRadius=moonRadius*3.67;
+ const moonOffset=moonRadius*1.25-6;
+ const planetOffset=moonOffset+moonRadius*1.25+planetRadius+moonRadius*.65;
+ const at=d=>({x:mid.x+normal.x*d,z:mid.z+normal.z*d});
+ return [
+  {id:'tirrith-background',model:TIRRITH_MODEL,...at(planetOffset),radius:planetRadius},
+  {id:'tirrith-fixed-moon',model:{...LUNA_MODEL,stationary:true},...at(moonOffset),radius:moonRadius}
+ ];
+}
 export function terrainModelPlan(map,hazards=[]){
  const planets=[],asteroids=new Map(),rocks=[];
- const tirrith=map.columns===140&&map.rows===80&&map.shape==='rectangular';
- if(tirrith){
-  const edge=planetGlobePlacement(map,{boardEdge:'top',curvature:0});
-  const radius=edge.radius*2;
-  planets.push({id:'tirrith-background',model:TIRRITH_MODEL,x:edge.x+edge.normal.x*radius,z:edge.z+edge.normal.z*radius,radius});
- }
+ const tirrith=isTirrithBoard(map);
+ if(tirrith)planets.push(...tirrithCelestialPlacement(map));
  for(const h of hazards){
   if(isCloseBlackHole(h)){
    planets.push({id:h.id,model:BLACK_HOLE_MODEL,...closeBlackHolePlacement(map)});
