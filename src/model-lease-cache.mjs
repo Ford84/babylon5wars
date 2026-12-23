@@ -34,7 +34,8 @@ export function disposeModelResources(source){
   for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m);
   if(o.skeleton?.boneTexture)textures.add(o.skeleton.boneTexture);
  });
- for(const m of materials)for(const value of Object.values(m))if(value?.isTexture)textures.add(value);
+ const collectTexture=value=>{if(value?.isTexture)textures.add(value);else if(Array.isArray(value))for(const item of value)collectTexture(item);};
+ for(const m of materials){for(const value of Object.values(m))collectTexture(value);for(const uniform of Object.values(m.uniforms??{}))collectTexture(uniform?.value);}
  for(const t of textures){const image=t.source?.data??t.image;if(typeof ImageBitmap!=='undefined'&&image instanceof ImageBitmap)bitmaps.add(image);t.dispose();}
  for(const m of materials)m.dispose();
  for(const g of geometries)g.dispose();
