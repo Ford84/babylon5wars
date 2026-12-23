@@ -1,7 +1,7 @@
 import {validateCampaignStructuralSeed} from './campaign-structural-seed.mjs';
 import {validateCarryover} from './campaign-condition.mjs';
-// Structural hull evidence only. Other condition fields are never copied or
-// modified by this adapter.
+// Preserve authoritative portable condition separately from repairable working state.
+// Legacy structural-only evidence remains readable.
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const key=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9_:-]{0,127}$/.test(x);
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
@@ -40,7 +40,7 @@ export function captureGrandStructures(s,linkId,c,profileFor){
   check(!n.structures.records.some(r=>r.linkId===linkId&&r.unitId===m.unitId),'Duplicate structural evidence');
   const full=live.condition?.inventory!==undefined?structuredClone(validateCarryover(live.condition,{
    catalogId:live.catalogId,dataRevision:live.dataRevision??null})):null;
-  n.structures.records.push({...(full?{portableCondition:full}:{}),unitId:m.unitId,linkId,sourceRevision:c.revision,catalogId:live.catalogId,
+  n.structures.records.push({...(full?{portableCondition:full,originalPortableCondition:structuredClone(full)}:{}),unitId:m.unitId,linkId,sourceRevision:c.revision,catalogId:live.catalogId,
    dataRevision:live.dataRevision??null,tracks:structuredClone(tracks),original:structuredClone(tracks)});
   const a=n.operations?.assets.find(x=>x.unitId===m.unitId);
   if(a)a.structuralBlocks=tracks.reduce((v,t)=>v+t.marked,0);
@@ -57,6 +57,12 @@ export function validateGrandStructures(s){
    l.unitMap.some(m=>m.unitId===r.unitId)&&key(r.catalogId)&&(r.dataRevision===null||nat(r.dataRevision))&&Array.isArray(r.tracks)&&r.tracks.length>0&&
    Array.isArray(r.original)&&r.original.length===r.tracks.length,'Invalid structural provenance');
   if(r.portableCondition)validateCarryover(r.portableCondition,{catalogId:r.catalogId,dataRevision:r.dataRevision});
+  if(Object.hasOwn(r,'originalPortableCondition')){
+   check(r.portableCondition&&r.originalPortableCondition,'Missing full condition evidence');
+   validateCarryover(r.originalPortableCondition,{catalogId:r.catalogId,dataRevision:r.dataRevision});
+   check(r.original.every(t=>r.originalPortableCondition.condition.damage.tracks[t.id]?.marked===t.marked),
+    'Original condition does not match structural evidence');
+  }
   const ids=new Set();
   for(const [i,t] of r.tracks.entries()){
    const o=r.original[i];

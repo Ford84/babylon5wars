@@ -569,7 +569,7 @@ test('13J.11 file-backed lifecycle survives reopen with private views and one se
 });
 
 test('portable condition persists during structural work and preparation',async()=>{
- const {captureGrandStructures,applyGrandStructuralWork,prepareGrandStructuralMapping,checkGrandStructuralMapping}=await import('../shared/grand-campaign-structures.mjs');
+ const {captureGrandStructures,applyGrandStructuralWork,prepareGrandStructuralMapping,checkGrandStructuralMapping,validateGrandStructures}=await import('../shared/grand-campaign-structures.mjs');
  const hull=hullProfile('centauri-primus-v3-2e-sf');
  const tracks=Object.fromEntries(hull.scs.systems.map(x=>[x.id,{marked:x.id==='primary_structure'?3:0}]));
  const portable={version:1,initial:false,catalogId:hull.id,dataRevision:hull.dataRevision??null,sourceTurn:1,
@@ -579,7 +579,19 @@ test('portable condition persists during structural work and preparation',async(
   links:[{id:'link',status:'settled',finalRevision:1,unitMap:[{unitId:'ship',tacticalUnitId:'unit-0'}]}]}};
  const saved=captureGrandStructures(s,'link',c,id=>id===hull.id?hull:null);
  assert.equal(saved.structures.records[0].portableCondition.condition.damage.armourLoss.primary_structure,1);
+ const original=structuredClone(portable);
+ assert.deepEqual(saved.structures.records[0].originalPortableCondition,original);
+ assert.notEqual(saved.structures.records[0].originalPortableCondition,saved.structures.records[0].portableCondition);
  applyGrandStructuralWork(saved,'ship',2);
+ assert.deepEqual(saved.structures.records[0].originalPortableCondition,original);
+ assert.deepEqual(portable,original);
+ const reopened=JSON.parse(JSON.stringify(saved));
+ assert.deepEqual(reopened.structures.records[0].originalPortableCondition,original);
+ assert.doesNotThrow(()=>validateGrandStructures(reopened));
+ const legacy=structuredClone(reopened);delete legacy.structures.records[0].originalPortableCondition;
+ assert.doesNotThrow(()=>validateGrandStructures(legacy));
+ const invalid=structuredClone(reopened);invalid.structures.records[0].originalPortableCondition.condition.damage.tracks.primary_structure.marked=0;
+ assert.throws(()=>validateGrandStructures(invalid));
  const next=tactical();next.units[0].catalogId=hull.id;next.units[0].dataRevision=hull.dataRevision??null;
  prepareGrandStructuralMapping(saved,'owner',next,[{unitId:'ship',tacticalUnitId:'unit-0'}]);
  assert.equal(next.units[0].condition.condition.damage.tracks.primary_structure.marked,1);
@@ -587,5 +599,6 @@ test('portable condition persists during structural work and preparation',async(
  assert.equal(next.units[0].condition.inventory.cargo.ore,2);
  assert.doesNotThrow(()=>checkGrandStructuralMapping(saved,'ship',next.units[0]));
  next.units[0].condition.condition.damage.armourLoss.primary_structure=0;
+ assert.deepEqual(saved.structures.records[0].originalPortableCondition,original);
  assert.throws(()=>checkGrandStructuralMapping(saved,'ship',next.units[0]));
 });

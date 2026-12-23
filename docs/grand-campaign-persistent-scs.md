@@ -67,8 +67,11 @@ link, source revision, hull identity and structural evidence. Records without
 a complete portable condition remain possible. The current field is
 `structures.records[].portableCondition`; its structural `original` field
 is immutable evidence, while `tracks` and the portable condition are working
-state. A future full repair ledger must retain immutable full-condition source
-evidence and audited changes, since the current record does not do that.
+state. New full captures retain a separate `originalPortableCondition` snapshot.
+Structural repairs and preparation change only working copies. Legacy records
+without this field remain readable; never reconstruct original evidence from
+repaired working state. A full audited repair ledger and trusted legacy backfill
+remain outstanding.
 
 Condition must be copied from a trusted stored battle or tactical outcome,
 never supplied as player JSON. A settlement must commit its condition and
