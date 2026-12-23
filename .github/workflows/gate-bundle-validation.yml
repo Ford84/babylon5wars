@@ -42,7 +42,8 @@ jobs:
           for section, rows in x['hitCharts'].items():
               x['hitCharts'][section]=[[r['min'],r['max'], 'primary' if r['system']=='primary-hit' else 'section_structure' if section!='primary' and r['system']==section else 'primary_structure' if section=='primary' and r['system']=='primary' else r['system'].replace('-','_')] for r in rows]
           for s in x['scs']['systems']:
-              s['kind']=s['kind'].replace('-','_')
+              s['kind']={'jump_engine':'jump-engine','sensors':'sensor'}.get(s['kind'],s['kind'])
+              if s['kind']=='sensor': s['sensorStrength']=2
           p.write_text(json.dumps(x,indent=2)+'\n')
           PY
           npm run import:ship -- "$bundle" --development 2>&1 | tee /tmp/gate-validation.log
