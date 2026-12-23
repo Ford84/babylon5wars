@@ -58,3 +58,19 @@ test('mixed ballistic outcomes produce distinct endpoints and bounded impact eff
  assert.deepEqual(hit.to,{q:8,r:2});assert.notDeepEqual(miss.to,hit.to);assert.equal(hit.impactCount,3);assert.equal(sampleWeaponEffect(miss,620).impact,0);
  assert.ok(effects.filter(e=>e.effect==='ballistic').reduce((n,e)=>n+e.formationCount,0)<=6);
 });
+
+test('energy mine playback requires an authorised final reveal and depicts resolved area only',()=>{
+ const mine={id:'mine',revealed:true,stage:'complete',origin:{q:0,r:0},target:{q:5,r:0},impact:{kind:'scatter',hex:{q:6,r:1}}};
+ const event={id:'roll',event_type:'energy_mine_roll',public:{mine}};
+ assert.equal(isWeaponPlaybackEvent(event),true);
+ const effects=weaponEffects(event),blast=effects.filter(e=>e.effect==='energy-mine-blast');
+ assert.equal(blast.length,7);assert.equal(new Set(blast.map(e=>e.to.q+','+e.to.r)).size,7);
+ assert.deepEqual(blast.find(e=>e.centre).to,mine.impact.hex);
+ assert.deepEqual(effects.find(e=>e.id==='roll-scatter').from,mine.target);
+ assert.ok(blast.every(e=>e.delay===940));
+ for(const patch of [{revealed:false},{stage:'distance'},{impact:undefined}])assert.deepEqual(weaponEffects({...event,public:{mine:{...mine,...patch}}}),[]);
+ const fizz=weaponEffects({...event,public:{mine:{...mine,impact:{kind:'fizzle',hex:null}}}});
+ assert.equal(fizz.filter(e=>e.effect==='energy-mine-blast').length,0);assert.ok(fizz.some(e=>e.effect==='energy-mine-fizzle'));
+ const direct=weaponEffects({...event,public:{mine:{...mine,impact:{kind:'hit',hex:mine.target}}}});
+ assert.equal(direct.length,8);assert.ok(direct.filter(e=>e.centre).every(e=>e.delay===620));
+});
