@@ -6,7 +6,16 @@ export function weaponEffects(event){
   const p=event.public??event,from=p.origin,to=p.targetAtResolution;
   if(!['hit','missed','intercepted'].includes(p.disposition)||!from||!to||![from.q,from.r,to.q,to.r].every(Number.isFinite))return [];
   const projectile=typeof p.weaponId==='string'&&p.weaponId.includes('torpedo')?'torpedo':typeof p.weaponId==='string'&&(p.weaponId.includes('missile')||p.weaponId.includes('rocket'))?'missile':'generic';
-  return [{id:event.id??p.salvoId,projectile,formationCount:Math.min(6,Math.max(1,Number.isSafeInteger(p.count)?p.count:1)),from:{q:from.q,r:from.r},to:{q:to.q,r:to.r},effect:'ballistic',delay:0,duration:620,colour:projectile==='torpedo'?'#9effe0':'#ffb15b',hit:p.disposition==='hit',disposition:p.disposition,count:p.count,hits:p.hits,intercepted:p.intercepted,missReason:p.missReason}];
+  const base={id:event.id??p.salvoId,projectile,formationCount:Math.min(6,Math.max(1,Number.isSafeInteger(p.count)?p.count:1)),from:{q:from.q,r:from.r},to:{q:to.q,r:to.r},effect:'ballistic',delay:0,duration:620,colour:projectile==='torpedo'?'#9effe0':'#ffb15b',hit:p.disposition==='hit',disposition:p.disposition,count:p.count,hits:p.hits,intercepted:p.intercepted,missReason:p.missReason};
+  const count=Math.max(1,Number.isSafeInteger(p.count)?p.count:1),stopped=p.disposition==='intercepted'?count:Math.min(count,Math.max(0,Number.isSafeInteger(p.intercepted)?p.intercepted:0));
+  const deflected=p.missReason==='interception_modifier'&&p.disposition==='missed';
+  if(!stopped&&!deflected)return [base];
+  // Illustrative interception point, not a simulated hex or actual interceptor position.
+  const mid={q:from.q+(to.q-from.q)*.72,r:from.r+(to.r-from.r)*.72},effects=[];
+  if(stopped)effects.push({...base,id:base.id+'-stopped',to:mid,duration:446,formationCount:Math.min(6,stopped),hit:true,interceptionFlash:true});
+  effects.push({id:base.id+'-defence',from:mid,to:mid,effect:'ballistic-defence',delay:330,duration:116,colour:'#8ce8ff',hit:true});
+  if(count>stopped)effects.push({...base,id:base.id+'-remaining',formationCount:Math.min(Math.max(1,6-Math.min(5,stopped)),count-stopped),hit:base.hit});
+  return effects;
  }
  if(event?.event_type==='terrain_meteor_strike'||event?.type==='terrain_meteor_strike'){
   const p=event.public??event;
