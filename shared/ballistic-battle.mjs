@@ -200,8 +200,8 @@ export function aiBallisticLaunchCommand(s,playerId,units,{targetPolicy=null}={}
  const scores=new Map((policy?.ranked??[]).map(x=>[x.targetId,x.score]));
  const visible=policy?.visibleIds?new Set(policy.visibleIds):null;
  const orders=ready.mounts.flatMap(m=>{
-  if(m.proximity){const targetHex=aiEnergyMineHex(s,playerId,units,m.hexTargets);return targetHex?[{mountId:m.mountId,salvos:[],targetHex}]:[];}
-  const targets=m.targets.filter(t=>(!visible||visible.has(t.id))&&(!t.missileChoices||aiMissileChoice(t))).sort((a,b)=>Number(b.id===policy?.preferredId)-Number(a.id===policy?.preferredId)||(scores.get(b.id)??-Infinity)-(scores.get(a.id)??-Infinity)||a.distance-b.distance||String(a.id).localeCompare(String(b.id)));
+  if(m.proximity){const targetHex=aiEnergyMineHex(s,playerId,units.filter(u=>u.owner_id===playerId||!npcAttackAllowed(s,playerId,u.owner_id)||!visible||visible.has(u.id)),m.hexTargets);return targetHex?[{mountId:m.mountId,salvos:[],targetHex}]:[];}
+  const targets=m.targets.filter(t=>(!visible||visible.has(t.id))&&(!t.missileChoices||aiMissileChoice(t))&&aiBallisticSalvoPlan(m,t,ready.kind)).sort((a,b)=>Number(b.id===policy?.preferredId)-Number(a.id===policy?.preferredId)||(scores.get(b.id)??-Infinity)-(scores.get(a.id)??-Infinity)||a.distance-b.distance||String(a.id).localeCompare(String(b.id)));
   const target=targets[0];if(!target)return [];
   const plan=aiBallisticSalvoPlan(m,target,ready.kind);
   if(!plan)return [];
