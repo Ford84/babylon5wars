@@ -290,8 +290,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   const pixels=2*Math.max(planetVisualRadius(p),p.atmosphereRadius??0)*view.height*view.pixelRatio/Math.max(.01,view.camera.top-view.camera.bottom);
   return pixels<(previous==='standard'?256:192)?'standard':selected;
  }
- function update(hazards=[],quality='high',turn=null,scenarioObjects=[]){
-  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),meteor=meteorSwarmPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),waveforms=waveformModelPlan(map,scenarioObjects),whirlpool=whirlpoolModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,meteor,dust,dark,gravity,energy,rapids,waveforms,whirlpool,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
+ function update(hazards=[],quality='high',turn=null,scenarioObjects=[],ships=[]){
+  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),meteor=meteorSwarmPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),waveforms=waveformModelPlan(map,scenarioObjects),whirlpool=whirlpoolModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,meteor,dust,dark,gravity,energy,rapids,waveforms,whirlpool,selectedQuality,ships.some(s=>s.id==='tirrith-freedom-station')]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision,queue=[];let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0,fieldHexes=0,fieldCount=0,fieldBatches=0,individualCount=0,individualBatches=0;
   const planetAssets=new Map(),earthDiagnostics=new Map(),planetAnimations=new Map(),atmospheres=new Map(),planetRecords=new Map();
   let nextJob=0,running=0;
@@ -411,7 +411,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   const installations=tirrithInstallationVisuals(map);
   host.dataset.tirrithInstallations=JSON.stringify(installations.map(o=>({id:o.id,hex:o.hex,x:o.x,z:o.z,diameter:o.diameter,yaw:o.yaw})));
   host.dataset.tirrithInstallationsLoaded='0';
-  const liveInstallationIds=new Set(scenarioObjects.map(o=>o.id));
+  const liveInstallationIds=new Set([...scenarioObjects,...ships].map(o=>o.id));
   for(const o of installations){
    if(liveInstallationIds.has(o.id))continue;
    load(o.model,source=>{
