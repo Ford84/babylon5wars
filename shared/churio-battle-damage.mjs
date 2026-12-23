@@ -1,3 +1,5 @@
+import {shipBallisticProfile} from './ballistic-profiles.mjs';
+import {magazineSpaces} from './ship-missile-technology.mjs';
 export const CHURIO_BATTLE_DAMAGE = [
   {
     "hullId": "centauri-primus-varla-prido",
@@ -192,8 +194,8 @@ export function applyChurioBattleDamage(condition,hull,slot){
 }
 
  // Preserve consumables only; turn-specific firing and charging history starts anew.
-export function captureChurioAmmunition(trial){
- const launchers=Object.fromEntries(Object.entries(trial.ballisticLaunchers??{}).filter(([,l])=>l.missileCounts!==undefined||l.finiteAmmo||l.magazine).map(([id,l])=>[id,{stored:l.stored,...(l.missileCounts!==undefined?{missileCounts:structuredClone(l.missileCounts)}:{})}]));
+export function captureChurioAmmunition(trial,hull){
+ const launchers=Object.fromEntries(Object.entries(trial.ballisticLaunchers??{}).filter(([id,l])=>{const mount=hull?.weaponMounts?.find(m=>m.id===id),profile=shipBallisticProfile(mount?.weaponId);return l.missileCounts!==undefined||profile?.magazine||profile?.finiteAmmo||mount?.emMissileLauncher?.verified===true||hull?.scs?.systems?.some(s=>s.id===id&&s.kind==='reload-rack');}).map(([id,l])=>[id,{stored:l.stored,...(l.missileCounts!==undefined?{missileCounts:structuredClone(l.missileCounts)}:{})}]));
  const weaponAmmo=Object.fromEntries(Object.entries(trial.weaponReadiness??{}).flatMap(([id,guns])=>Object.entries(guns).filter(([,g])=>g?.ammo!==undefined).map(([gun,g])=>[id+':'+gun,structuredClone(g.ammo)])));
  return {launchers,weaponAmmo};
 }
@@ -203,7 +205,7 @@ export function restoreChurioAmmunition(trial,saved){
   const l=trial.ballisticLaunchers?.[id];
   if(!l||!Number.isInteger(stock.stored)||stock.stored<0||stock.stored>l.stored)throw new RangeError('Invalid recorded launcher stock '+id);
   l.stored=stock.stored;
-  if(stock.missileCounts!==undefined)l.missileCounts=structuredClone(stock.missileCounts);
+  if(stock.missileCounts!==undefined){if(Object.values(stock.missileCounts).some(v=>!Number.isInteger(v)||v<0)||magazineSpaces(stock.missileCounts)!==stock.stored)throw new RangeError('Invalid recorded missile inventory '+id);l.missileCounts=structuredClone(stock.missileCounts);}
  }
  for(const [key,ammo] of Object.entries(saved.weaponAmmo??{})){
   const [id,gun]=key.split(':'),g=trial.weaponReadiness?.[id]?.[gun];
