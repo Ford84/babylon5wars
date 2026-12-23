@@ -141,16 +141,18 @@ export function aiReserveBallisticDefence(o,command,threatCount,validateShot){
  if(!Number.isFinite(threatCount)||threatCount<=0||!Array.isArray(command.fire?.shots))return command;
  const t=o.ownShip?.private_state?.trial,h=hullProfile(t?.libraryId);
  if(!h||isCapacitorHull(h))return command;
+ const projected=projectTrial(t,o.turn),condition=effectiveCondition(projected,o.turn);
+ if(condition.shipDestroyed||condition.commandDisabled||condition.powerOff)return command;
  const shots=[...command.fire.shots],candidates=[];
  for(const m of h.weaponMounts??[]){
   const card=h.weapons.find(w=>w.id===m.weaponId);
-  if(!card||isSlicer(card)||card.vorlonDynamicOnly)continue;
+  if(!card||isSlicer(card)||card.vorlonDynamicOnly||condition.destroyedSystems.includes(m.id))continue;
   for(let gun=1;gun<=independentGunCount(card);gun++){
    for(const mode of card.modes??[]){
     const w=weaponForMode(card,mode);
     if(!Number.isFinite(w.intercept)||w.intercept>=0)continue;
     const shot={shipId:o.ownShip.id,mountId:m.id,gun,role:'defensive',mode};
-    if(!validateShot(shot))continue;
+    if(!weaponReadiness({trial:projected,mountId:m.id,gun,turn:o.turn,mode}).ready||!validateShot(shot))continue;
     const index=shots.findIndex(x=>x.mountId===m.id&&x.gun===gun);
     if(index>=0&&shots[index].role==='defensive')continue;
     candidates.push({shot,index,score:-w.intercept+(index<0?10:0)});
