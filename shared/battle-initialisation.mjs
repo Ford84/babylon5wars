@@ -53,7 +53,7 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
  if(scenario?.minefield!==undefined||scenario?.minefieldResearch!==undefined)fail('Private minefield must be supplied through the server research input');
  if(!isMapEnvironment(mapEnvironment))fail('Invalid map environment');
  const mapArtwork=mapEnvironment;
- if(scenario.tirrithStation!=null){if(!operations)fail('Freedom Station requires operations');rows=registerTirrithStation(rows,players,mapPreset,scenario.tirrithStation,hullProfile(FREEDOM_STATION_HULL));}
+ if(mapPreset==='tirrith_system'||scenario.tirrithStation!=null){if(!operations)fail('Freedom Station requires operations');rows=registerTirrithStation(rows,players,mapPreset,scenario.tirrithStation,hullProfile(FREEDOM_STATION_HULL));}
  validateTirrithStationRows(rows,mapPreset);
  if(mapPreset==='tirrith_system'){
   if(mapEnvironment!=='normal-space')fail('Tirrith requires normal space');
