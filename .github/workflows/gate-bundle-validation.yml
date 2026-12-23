@@ -5,7 +5,7 @@ on:
     paths: ['.github/workflows/gate-bundle-validation.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -49,8 +49,12 @@ jobs:
           npm run import:ship -- "$bundle" --development 2>&1 | tee /tmp/gate-validation.log
           npm run import:ship -- "$bundle" --development --apply 2>&1 | tee /tmp/gate-registration.log
           git status --short
-          git add -N .
-          git diff --binary > /tmp/gate-registration.patch
+          git add ship-imports-pending/civilian-fixed-jump-gate
+          git diff --cached --binary > /tmp/gate-registration.patch
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Preserve validated fixed jump gate SCS development bundle'
+          git push origin HEAD:tirrith-map-t1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
