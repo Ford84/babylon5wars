@@ -1,5 +1,5 @@
 {
-  "status": "candidate role mapping; verify against source font outlines and visual previews before applying",
+  "status": "Original station roles verified against native source declarations; imported libraries remain provisional pending source or geometric verification. Badloc ICG title differs from previous proposed three-family mapping; approval required before applying.",
   "stylesheet": "src/style.css",
   "fonts": {
     "City": {
@@ -11,12 +11,15 @@
     },
     "Engravers Gothic BT": {
       "400": "public/fonts/EngraversGothic BT Regular.ttf"
+    },
+    "Badloc ICG": {
+      "400": "public/fonts/Badloc ICG.ttf"
     }
   },
   "maps": {
     "original": {
       "1": "City",
-      "2": "Omni Black",
+      "2": "Badloc ICG",
       "3": "Engravers Gothic BT",
       "4": "Omni Black",
       "7": "City"
@@ -61,7 +64,7 @@
     },
     "legendSystems": {
       "3": "City",
-      "4": "Omni Black",
+      "4": "Badloc ICG",
       "5": "Engravers Gothic BT",
       "6": "Omni Black"
     },
@@ -105,5 +108,21 @@
     "blastLegend": [
       "blast-standard-heavy-pulse"
     ]
+  },
+  "originalReference": {
+    "path": "public/images/civilian-freedom-station-live.svg",
+    "verifiedNativeText": true,
+    "title": "Badloc ICG 32",
+    "nameCounter": "Badloc ICG 12",
+    "weaponAndSection": "Omni Black 11.25",
+    "armour": "Engravers Gothic BT 9 / 11.25 / 6.75",
+    "hitHeading": "City 9.75",
+    "hitEntry": "City 6.75",
+    "statisticsHeading": "City 13",
+    "statisticsEntry": "City 9",
+    "hangarHeading": "City 12",
+    "legend": "City 7.5937",
+    "damageTrack": "City 5",
+    "badlocBlob": "7b60d01a69079cc931e64728ebcdf22af9146e69"
   }
 }
