@@ -115,8 +115,9 @@ for suffix in ['live','schematic']:
    halfheight={'card-medium-laser':7.701,'card-heavy-pulse':10.024,'card-standard-particle':9.45,'card-flak':7.44,'card-medium-blast':7.4015}[card.get('id')]
    target_y=h/scale-2-factor*halfheight
    diamond_y=target_y-factor*halfheight-12.5
-   # Double diamond dimensions; keep the lower point clear of the icon.
-   E.SubElement(symbols,'{'+ns+'}path',d=f'M{x+scale*(column-10.125)} {y+scale*diamond_y} l{scale*10.125} {-scale*10.125} l{scale*10.125} {scale*10.125} l{-scale*10.125} {scale*10.125} Z',fill='white',stroke='#231f20',**{'stroke-width':str(1.125*scale)})
+   # Reduce the approved diamond and numeral dimensions to 75%, retaining centres.
+   diamond_radius=10.125*0.75
+   E.SubElement(symbols,'{'+ns+'}path',d=f'M{x+scale*(column-diamond_radius)} {y+scale*diamond_y} l{scale*diamond_radius} {-scale*diamond_radius} l{scale*diamond_radius} {scale*diamond_radius} l{-scale*diamond_radius} {scale*diamond_radius} Z',fill='white',stroke='#231f20',**{'stroke-width':str(1.125*scale)})
    changed=0
    for pth in list(card.iter('{'+ns+'}path')):
     if card.get('id')!='card-medium-blast' and any(a.tag=='{'+ns+'}svg' and a is not card for a in pth.iterancestors() if a is not tree.getroot()): continue
@@ -154,8 +155,8 @@ for suffix in ['live','schematic']:
    if not (0<=tx<90 and 0<ty<=h/scale): continue
    if not (abs(b)<1e-6 and abs(c)<1e-6): continue
    if spec and (t.text or '').isdigit() and abs(tx-spec[0])<5 and abs(ty-spec[1]-2)<2:
-    t.set('transform',f'matrix({a*scale},0,0,{d*scale},{x+scale*(column-advance(t.get("font-family"),t.text,float(t.get("font-size"))))},{y+scale*(diamond_y+2*(ty-spec[1]))})')
-    t.set('font-size',str(2*float(t.get('font-size'))))
+    t.set('transform',f'matrix({a*scale},0,0,{d*scale},{x+scale*(column-0.75*advance(t.get("font-family"),t.text,float(t.get("font-size"))))},{y+scale*(diamond_y+1.5*(ty-spec[1]))})')
+    t.set('font-size',str(1.5*float(t.get('font-size'))))
     t.attrib.pop('id',None)
     symbols.append(t)
     continue
@@ -194,5 +195,8 @@ for suffix in ['live','schematic']:
  paths=[p for p in legend.iter('{'+ns+'}path') if p.get('d','').startswith('M0 0H2.767V5.157H3.702') and p.get('transform','').startswith('matrix(1,0,0,-1,7.523')]
  assert len(paths)==1
  paths[0].set('transform','translate(-2 0) '+paths[0].get('transform'))
+ # Mask the narrow neighbouring-source stroke at the left of the blast legend row.
+ # The relocated icon starts at x=5.523; keep its artwork and outer frame intact.
+ E.SubElement(legend,'{'+ns+'}rect',x='0.5',y='0',width='3.5',height='18',fill='white',id='blast-legend-stray-line-mask')
  out=root/'typography-preview';out.mkdir(exist_ok=True)
  tree.write(str(out/p.name),encoding='utf-8',xml_declaration=True)
