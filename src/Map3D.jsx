@@ -21,7 +21,7 @@ import {mapUnitLayout,MAP_MODEL_SCALE} from '../shared/map-unit-layout.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {tacticalShuttleModel,hullAssets,tacticalHullModel,tacticalHullModelKey,tacticalFighterModel,tacticalFighterModelKey,activeFighterSlots,fighterDisplayPosition,MODEL_DEFAULTS,tacticalModelYaw,modelYawCorrection,WHITE_STAR_MODEL_URL,SHUTTLE_VISUAL_SIZE} from '../shared/ship-assets.mjs';
 import {acquireModelAsset,modelCacheStats} from './model-loaders.js';
-import {clonePresentationModel} from './showcase-model-geometry.js';
+import {prepareTacticalHull,isHorizontalStation} from './showcase-model-geometry.js';
 import {tacticalAsset,chooseDetailFocus,projectedModelPixels} from '../shared/tactical-models.mjs';
 import {compressedTacticalChoices} from '../shared/gpu-models.mjs';
 import {createKtx2Loader,supportsGpuTextures} from './ktx2-support.js';
@@ -325,10 +325,10 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
      if(s.kind==='jump-point')jumpAnimator.sync(model,s);
      model.position.set(x,1+stackHeight,z);
      model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(tacticalHullModelKey(s))&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?tacticalHullModel(s):null);
-     model.userData.stationHorizontal=/^civilian-freedom-station(?:-2243|-2258)?$/.test(s.public_state?.libraryId||'')&&!!(detailFor(s)||hullFactories.has(tacticalHullModelKey(s)));
+     model.userData.stationHorizontal=isHorizontalStation(s.public_state?.libraryId)&&!!(detailFor(s)||hullFactories.has(tacticalHullModelKey(s)));
      // Base facing is advanced by the tactical rotation rules, not wall-clock time.
      model.rotation.order='YXZ';
-     model.rotation.x=model.userData.stationHorizontal?-Math.PI/2:0;
+     model.rotation.x=0;
      if(model.userData.stationHorizontal)model.rotation.z=0;
      ring.userData.visualOnly=!!s.visualOnly;ring.userData.baseScale=Math.max(2.5,size*.58)/(s.kind==='shuttle'?6:9);ring.scale.setScalar(ring.userData.baseScale);ring.position.set(x,.1+stackHeight,z);ring.material=pivot.visible?pivotMaterial:inputs.current.actingId===id?actingRingMaterial:ringMaterial.get(inputs.current.selected===id);
     },
@@ -370,11 +370,11 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
    if(key!==connectorKey){connectorGeometry.dispose();connectorGeometry.setAttribute('position',new THREE.Float32BufferAttribute(connectors,3));connectorGeometry.computeBoundingSphere();connectorKey=key;}
    refreshDetail();redraw();ensureAssets();ensureDetail();
   }
-  function createHullFactory(source,model){
+  function createHullFactory(source,model,stationHorizontal=false){
     if(model.format==='stl'){const g=source.clone();g.center();g.computeVertexNormals();applyVorchanColourScheme(g);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());const material=getVorchanMaterial({detailed:true});ownedGeometry.add(g);ownedMaterial.add(material);return ()=>{const group=new THREE.Group(),mesh=new THREE.Mesh(g,material);mesh.rotation.set(...(model.mapRotation||MODEL_DEFAULTS.mapRotation));if(model.visualSizeCategory)return normaliseMapObject(mesh,model.mapSize);mesh.scale.setScalar((model.mapSize||14)/Math.max(size.x,size.y,size.z,1));group.add(mesh);return group;};}
     // The 2K White Star has arbitrary source units and a non-centred origin; use the normalised hull factory for all its aliases.
     else if(!model.visualSizeCategory&&model.faction==='Minbari'&&model.url!==WHITE_STAR_MODEL_URL)return ()=>{const object=source.clone(true);if(model.mapRotation)object.rotation.set(...model.mapRotation);if(model.mapScale)object.scale.multiplyScalar(model.mapScale);return object;};
-    else {const object=clonePresentationModel(source,model);const pivot=new THREE.Group();pivot.add(object);if(model.mapRotation)object.rotation.set(...model.mapRotation);pivot.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(pivot),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());const extent=Math.max(size.x,size.y,size.z);if(!Number.isFinite(extent)||extent<=0)throw new Error('Invalid hull model bounds');pivot.position.set(-centre.x,-bounds.min.y,-centre.z);const group=new THREE.Group();group.add(pivot);group.scale.setScalar((model.mapSize||14)/extent);return ()=>group.clone(true);}
+    else {const group=prepareTacticalHull(source,model,stationHorizontal);return ()=>group.clone(true);}
   }
   function refreshDetail(){
    const view=viewRef.current,width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight),scale=orbitCameraScale(cols,rows,width/height,view.zoom,view,map.shape);
@@ -385,7 +385,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
   function ensureDetail(){
    const s=layout.find(e=>e.unit.id===detailFocus)?.unit,model=tacticalHullModel(s),id=tacticalHullModelKey(s,model);
    if(!model?.url||!hullFactories.has(id)||!hullLoaded.get(id)?.sourceUrl||fullFactories.has(id)||pending.has('detail:'+id)||failedDetails.has(id))return;
-   pending.add('detail:'+id);loadOwned('detail:'+id,model).then(source=>{if(!alive)return;if(focusHull()!==id){releaseAsset('detail:'+id);return;}fullFactories.set(id,createHullFactory(source,model));redraw();}).catch(()=>{releaseAsset('detail:'+id);if(alive)failedDetails.add(id);}).finally(()=>pending.delete('detail:'+id));
+   pending.add('detail:'+id);loadOwned('detail:'+id,model).then(source=>{if(!alive)return;if(focusHull()!==id){releaseAsset('detail:'+id);return;}fullFactories.set(id,createHullFactory(source,model,isHorizontalStation(id)));redraw();}).catch(()=>{releaseAsset('detail:'+id);if(alive)failedDetails.add(id);}).finally(()=>pending.delete('detail:'+id));
   }
   function refreshView(){if(refreshDetail())redraw();else updateCamera();ensureDetail();}
   function ensureAssets(){
@@ -393,7 +393,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
   for(const [id,model] of new Map(layout.filter(({unit:s})=>!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)).map(({unit:s})=>{const model=tacticalHullModel(s);return [tacticalHullModelKey(s,model),model];}))){
    if(!model?.url||model.id===DEFAULT_VORCHAN_MODEL_ID||hullFactories.has(id)||pending.has('h:'+id))continue;
    pending.add('h:'+id);loadBase('h:'+id,model).then(({source,asset})=>{if(!alive)return;if(!liveHulls().has(id)){releaseAsset('h:'+id);return;}
-    hullFactories.set(id,createHullFactory(source,model));hullLoaded.set(id,asset);
+    hullFactories.set(id,createHullFactory(source,model,isHorizontalStation(id)));hullLoaded.set(id,asset);
     setModelStatus('Ship Models Loaded');redraw();ensureDetail();
    }).catch(()=>{releaseAsset('h:'+id);if(alive)setModelStatus(model.label+' Model Unavailable');}).finally(()=>pending.delete('h:'+id));
   }
