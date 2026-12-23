@@ -137,3 +137,13 @@ export function ballisticBattleView(s,playerId,units){
  return {ballisticOptions:s.phase==='ballistic_launch'?ballisticLaunchUnits(s).filter(x=>x.owner_id===playerId&&!s.unitPhaseLocks?.[x.id]).flatMap(x=>unitLaunchOptions(x,units,s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType,blockingHexes:terrainBlockingHexes(s.scenario)}).map(o=>({...o,targets:o.targets.filter(t=>npcAttackAllowed(s,playerId,units.find(u=>u.id===t.id)?.owner_id)),shipId:x.id,shipLabel:x.label}))):[],
  ballisticSalvos:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn).map(x=>{if(x.proximity)return energyMinePublicView(x);const host=podCollateralHost(units.find(u=>u.id===x.sourceId),units.find(u=>u.id===x.targetId),units,{alreadyLaunched:true});const visible=publicShipMissileSalvo(x,{owner:x.ownerId===playerId,scenarioOver:s.status==='finished'});return host?{...visible,collateralHostId:host.id,collateralHostLabel:host.label}:visible;}),ballisticMarkers:(s.ballisticSalvos??[]).filter(x=>x.turn===s.turn&&!x.resolved&&!x.cancelled).map(x=>({id:x.id,kind:'ballistic-marker',label:x.missileType?'Missile':x.name??(ballisticProfile(x.weaponId)?.magazine?'Missile':'Torpedo')+' ×'+x.count,q:x.origin.q,r:x.origin.r,facing:x.launchFacing??0,owner_id:x.ownerId,targetId:x.targetId}))};
 }
+
+ // AI readiness uses the same launch options as human declarations; no inventory is spent here.
+export function aiBallisticReadiness(s,playerId,units){
+ const geometry={map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType,blockingHexes:terrainBlockingHexes(s.scenario)};
+ return ballisticLaunchUnits(s).filter(u=>u.owner_id===playerId&&!s.unitPhaseLocks?.[u.id]).flatMap(u=>{
+  const options=unitLaunchOptions(u,units,s.turn,geometry);
+  if(!options.length)return [];
+  return [{unitId:u.id,kind:u.kind??'ship',mounts:options.map(o=>({...o,targets:o.targets.filter(t=>npcAttackAllowed(s,playerId,units.find(x=>x.id===t.id)?.owner_id))}))}];
+ });
+}
