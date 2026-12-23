@@ -83,3 +83,35 @@ test('seven-vessel import rejects missing craft inventory and mixed owners',()=>
  const g=sevenFixture();g.ships[6].owner_id='other';
  assert.throws(()=>prepareChurioPreset(g,sevenIds),/same fleet/);
 });
+
+import {createBattle} from '../shared/automated-battle.mjs';
+import {applyFleetPreset} from '../shared/fleet-presets.mjs';
+import {validateFleet} from '../shared/fleet-setup.mjs';
+test('completed export round trips through the next battle without changing January preset',()=>{
+ const players=[{user_id:'a',role:'host'},{user_id:'b',role:'player'}];
+ const enemy={ownerId:'b',catalogId:'centauri-vorchan-v3-2e-sf',q:17,r:10,facing:0,speed:1,fighterFlights:{}};
+ const january=()=>applyFleetPreset([enemy],players,'a','standard','free','house-churio-undamaged');
+ const before=january(),original=structuredClone(CHURIO_BATTLE_DAMAGE);
+ const f=sevenFixture(),entries=prepareChurioPreset(f,sevenIds);
+ try{
+  CHURIO_BATTLE_DAMAGE.splice(0,CHURIO_BATTLE_DAMAGE.length,...entries);
+  const positions=[[14,13],[12,17],[12,19],[12,21],[12,23],[10,19],[10,21]];
+  const fleet=applyFleetPreset([enemy],players,'a','standard','free','house-churio').map((e,i)=>i?{...e,q:positions[i-1][0],r:positions[i-1][1],facing:0,speed:0}:e);
+  const rows=validateFleet(fleet,players,'standard').map((e,i)=>{
+   const h=hullProfile(e.catalogId);
+   return {id:'next-'+i,label:e.vesselName??h.name,owner_id:e.ownerId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:e.fighterFlights,...(e.vesselName?{vesselName:e.vesselName,churioDamageSlot:e.churioDamageSlot}:{})}}};
+  });
+  const battle=createBattle(rows,players,'standard',{operations:true});
+  for(let i=0;i<7;i++){
+   const ship=battle.ships.find(s=>s.id==='next-'+(i+1)),t=ship.private_state.trial;
+   assert.equal(ship.label,CHURIO_ROSTER[i].vesselName);
+   assert.equal(ship.public_state.vesselName,ship.label);
+   for(const [id,track] of Object.entries(entries[i].condition.damage.tracks))assert.equal(t.condition.damage.tracks[id].marked,track.marked,ship.label+': '+id);
+   assert.deepEqual(t.condition.effects,entries[i].effects);
+   assert.equal(t.marineReserve,0);
+   assert.equal(battle.fighterFlights.filter(c=>c.carrierId===ship.id).length,0);
+   assert.equal(battle.shuttles.filter(c=>c.carrierId===ship.id).length,0);
+  }
+  assert.deepEqual(january(),before);
+ }finally{CHURIO_BATTLE_DAMAGE.splice(0,CHURIO_BATTLE_DAMAGE.length,...original);}
+});
