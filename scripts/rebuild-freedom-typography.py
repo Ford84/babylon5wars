@@ -87,6 +87,39 @@ for suffix in ['live','schematic']:
   # the clipped neighbouring source sheet. Copy only text inside each viewport.
   moved=E.Element('{'+ns+'}g',id=card.get('id')+'-repositioned-text')
   scale=w/90
+  # Stage 2D.3: retain energy figures at their source diamond centres.
+  specs={
+   'card-medium-laser':(80.1871,21.9377,80.2494,47.2419,2, -7),
+   'card-heavy-pulse':(80.1871,18.5624,79.6806,59.5237,2,-10),
+   'card-standard-particle':(80.7375,18.5624,79.95,44.55,2,-8),
+   'card-flak':(80.1871,42.94418,79.79445,20.4056,2,-7),
+   'card-medium-blast':(78.911029,20.419068,78.911029,55.5035,2,-7)}
+  spec=specs.get(card.get('id'))
+  if spec:
+   dx,dy,ix,iy,factor,shift=spec
+   # Match the source artwork by its path signature, not by a broad clip.
+   signatures={
+    'card-medium-laser':('M585.5298 586.3072',),
+    'card-heavy-pulse':('M580.6782 653.0579','M582.0984 653.0579','M581.263 655.5641','M582.0984 655.731','M581.263 658.2369','M582.0984 658.404','M581.263 658.404','M581.1609 660.9284'),
+    'card-standard-particle':('M586.8 600.7498',),
+    'card-flak':('M48.4219 385.291','M47.8989 382.291','M52.1489 382.291'),
+    'card-medium-blast':('M0 0H2.767V5.157H3.702',)}
+   changed=0
+   for pth in card.iter('{'+ns+'}path'):
+    if not pth.get('d','').startswith(signatures[card.get('id')]): continue
+    trp=re.fullmatch(r'matrix\(1,0,0,-1,([^,]+),([^,]+)\)',pth.get('transform',''))
+    if not trp: continue
+    px,py=map(float,trp.groups())
+    first=re.match(r'M(-?[\d.]+) (-?[\d.]+)',pth.get('d'))
+    if not first: continue
+    fx,fy=map(float,first.groups())
+    if abs(px+fx-ix)>12 or abs(py-fy-iy)>14: continue
+    # Keep the enlarged icon inside the right edge and bottom of its card.
+    target_y=min(iy,h/scale-22)
+    pth.set('transform',f'translate({ix+shift} {target_y}) scale({factor}) translate({-ix} {-iy}) '+pth.get('transform'))
+    changed+=1
+   if not changed: raise RuntimeError('No weapon icon paths matched '+card.get('id'))
+   print('Stage 2D.3',card.get('id'),'scaled icon paths',changed)
   for t in list(card.iter('{'+ns+'}text')):
    # Nested blast symbol source is artwork, not the card's data text.
    if any(a.tag=='{'+ns+'}svg' and a is not card for a in t.iterancestors() if a is not tree.getroot()): continue
@@ -95,6 +128,9 @@ for suffix in ['live','schematic']:
    a,b,c,d,tx,ty=map(float,tr.group(1).split(','))
    if not (0<=tx<90 and 0<ty<=h/scale): continue
    if not (abs(b)<1e-6 and abs(c)<1e-6): continue
+   if spec and (t.text or '').isdigit() and abs(tx-spec[0])<5 and abs(ty-spec[1]-2)<2:
+    t.set('transform',f'matrix({a},0,0,{d},{spec[0]-advance(t.get("font-family"),t.text,float(t.get("font-size")))/2},{ty})')
+    continue
    import copy
    clone=copy.deepcopy(t)
    clone.attrib.pop('id',None)
