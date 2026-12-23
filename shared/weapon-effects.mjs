@@ -9,12 +9,23 @@ export function weaponEffects(event){
   const base={id:event.id??p.salvoId,projectile,formationCount:Math.min(6,Math.max(1,Number.isSafeInteger(p.count)?p.count:1)),from:{q:from.q,r:from.r},to:{q:to.q,r:to.r},effect:'ballistic',delay:0,duration:620,colour:projectile==='torpedo'?'#9effe0':'#ffb15b',hit:p.disposition==='hit',disposition:p.disposition,count:p.count,hits:p.hits,intercepted:p.intercepted,missReason:p.missReason};
   const count=Math.max(1,Number.isSafeInteger(p.count)?p.count:1),stopped=p.disposition==='intercepted'?count:Math.min(count,Math.max(0,Number.isSafeInteger(p.intercepted)?p.intercepted:0));
   const deflected=p.missReason==='interception_modifier'&&p.disposition==='missed';
-  if(!stopped&&!deflected)return [base];
+  const survivors=count-stopped, hits=p.disposition==='hit'?Math.min(survivors,Math.max(1,Number.isSafeInteger(p.hits)?p.hits:1)):0;
+  const remaining=[];
+  if(hits)remaining.push({...base,id:base.id+'-remaining',formationCount:Math.min(6,hits),impactCount:Math.min(3,hits),hit:true});
+  if(survivors>hits){
+   const dq=to.q-from.q,dr=to.r-from.r,scale=Math.max(1,Math.abs(dq),Math.abs(dr));
+   const missTo={q:to.q-dr/scale+.65*dq/scale,r:to.r+dq/scale+.65*dr/scale};
+   if(!dq&&!dr)missTo.q+=1;
+   remaining.push({...base,id:base.id+'-miss',to:missTo,formationCount:Math.min(6,survivors-hits),hit:false});
+  }
+  if(!stopped&&!deflected){if(remaining.length===2){remaining[0].formationCount=Math.min(5,remaining[0].formationCount);remaining[1].formationCount=Math.min(6-remaining[0].formationCount,remaining[1].formationCount);}return remaining;}
   // Illustrative interception point, not a simulated hex or actual interceptor position.
   const mid={q:from.q+(to.q-from.q)*.72,r:from.r+(to.r-from.r)*.72},effects=[];
   if(stopped)effects.push({...base,id:base.id+'-stopped',to:mid,duration:446,formationCount:Math.min(6,stopped),hit:true,interceptionFlash:true});
   effects.push({id:base.id+'-defence',from:mid,to:mid,effect:'ballistic-defence',delay:330,duration:116,colour:'#8ce8ff',hit:true});
-  if(count>stopped)effects.push({...base,id:base.id+'-remaining',formationCount:Math.min(Math.max(1,6-Math.min(5,stopped)),count-stopped),hit:base.hit});
+  effects.push(...remaining);
+  // Bound the total visual formation across all outcome groups.
+  let budget=6;for(const e of effects.filter(e=>e.effect==='ballistic')){const later=effects.filter(x=>x.effect==='ballistic').slice(effects.filter(x=>x.effect==='ballistic').indexOf(e)+1).length;e.formationCount=Math.min(e.formationCount,Math.max(1,budget-later));budget-=e.formationCount;}
   return effects;
  }
  if(event?.event_type==='terrain_meteor_strike'||event?.type==='terrain_meteor_strike'){
