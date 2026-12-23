@@ -40,3 +40,6 @@ A: registered Tirrith Free State in shared/ship-races.mjs.
 B/E: shared/tfs-faction.mjs records independence 2248 and equipment policy from Raiders, Pirates & Privateers p28. Metadata only; wire purchase eligibility in TFS5/8/9. Hull service dates belong to TFS4 and do not override pre-independence base history.
 C/D: reuse particle-cannon and standard-particle-beam; inspected existing definitions (2d10+15 raking, 7 power, 2 turns, FC 5/4/2, intercept -1; 1d10+6 standard, 1 power, 1 turn, FC 4/4/4, intercept -2). Particle cannon readyForCombat remains false; do not activate without tests. No duplicate weapon definitions.
 Outstanding: branch was six commits behind main at comparison; reconcile before merge, run focused registration and weapon checks, verify activation and integrate policy. No tests executed. TFS2 partial, not merge-ready.
+
+## TFS2F acceptance
+Reconstructed branch from main 808105c, retaining original audit branch. Added tests/tfs-registration.test.mjs for faction isolation, policy and both shared cards. Tests pending GitHub CI. Particle Cannon readiness remains false pending runtime evidence; no activation claimed. Equipment policy enforcement deferred to designated stages. Draft PR for verification, not merge approval.
