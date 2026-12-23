@@ -28,7 +28,7 @@ import {improvedDefensiveFire} from './first-one-supplementary.mjs';
 import {weaponTechnologyOrigin,hasFirstOneCapability} from './first-one-technology.mjs';
 // Authoritative ballistic ship tier, resolved before conventional ship fire.
 // Ballistic and conventional defensive allocations share the same reserve pool.
-import {ballisticImpact} from './ballistic-weapons.mjs';
+import {ballisticDistance,ballisticImpact} from './ballistic-weapons.mjs';
 import {ballisticSalvoProfile,ballisticWeaponOrigin,isExplosiveMineSalvo} from './ballistic-profiles.mjs';
 import {ballisticOriginSource,prepareBallisticShipAttack,advanceBallisticShipAttack} from './ballistic-ship-impact.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -140,7 +140,7 @@ export function recordBallisticDispositions(s,units,results=[],css=false){
   const hits=rows.reduce((n,r)=>n+(css?r.hits??0:r.result.hits??0),0);
   const intercepted=rows.reduce((n,r)=>n+(css?r.automaticInterceptionCount??0:r.result.automaticInterceptionCount??(r.result.automaticallyIntercepted?r.salvo.count:0)),0);
   const disposition=a.cancelled?'cancelled':rows.length?(intercepted>=a.count&&!hits?'intercepted':hits?'hit':'missed'):!target||!active(target,s.turn)?'target_unavailable':!ballisticImpact(a,target,ballisticSalvoProfile(a)).eligible?'out_of_range':'no_eligible_impact';
-  record(s,'ballistic_salvo_disposition',{salvoId:id,sourceId:a.sourceId,targetId:a.targetId,disposition,hits,intercepted,count:a.count});
+  record(s,'ballistic_salvo_disposition',{salvoId:id,sourceId:a.sourceId,targetId:a.targetId,disposition,hits,intercepted,count:a.count,weaponId:a.weaponId,...(!css&&a.mountId?{mountId:a.mountId}:{}),...(a.origin?{origin:{q:a.origin.q,r:a.origin.r}}:{}),...(!css&&a.targetAtLaunch?{targetAtLaunch:{q:a.targetAtLaunch.q,r:a.targetAtLaunch.r}}:{}),...(target&&Number.isFinite(target.q)&&Number.isFinite(target.r)?{targetAtResolution:{q:target.q,r:target.r},...(a.origin?{distance:ballisticDistance(a.origin,target)}:{})}:{}),...(!css&&(!a.missileType||a.missileRevealed)&&Number.isFinite(a.maximumTravelRange)?{maximumTravelRange:a.maximumTravelRange}:{})});
  }
 }
 export function resolveBallisticShipTier(s,units,die){
