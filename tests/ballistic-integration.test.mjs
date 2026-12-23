@@ -102,3 +102,29 @@ test('automatic CSS miss uses public identity without revealing warhead',()=>{
  assert.equal(s.journal[0].missileType,undefined);
  assert.ok(!JSON.stringify(s.journal).includes('private-rack'));
 });
+
+test('ballistic report exposes geometry but not concealed missile range or CSS mount',()=>{
+ const target={id:'b',owner_id:'p2',q:30,r:10,facing:3,private_state:{trial:newVorchanTrialState('b','p2',30,10,3)}};
+ const salvo={id:'private-rack',publicCSSId:'salvo-1-1',turn:1,sourceId:'a',targetId:'b',mountId:'private-mount',weaponId:'ballistic-torpedo',origin:{q:3,r:10},targetAtLaunch:{q:4,r:10},maximumTravelRange:5,count:1,missileType:'X',cancelled:true};
+ const state=()=>({turn:1,phase:'fire_resolution',journal:[],ballisticSalvos:[salvo]});
+ const ordinary=state();recordBallisticDispositions(ordinary,[target]);
+ const row=ordinary.journal[0];assert.deepEqual(row.origin,{q:3,r:10});assert.deepEqual(row.targetAtLaunch,{q:4,r:10});assert.deepEqual(row.targetAtResolution,{q:30,r:10});assert.equal(row.distance,27);assert.equal(row.maximumTravelRange,undefined);assert.equal(row.missileType,undefined);
+ const css=state();recordBallisticDispositions(css,[target],[],true);
+ assert.equal(css.journal[0].mountId,undefined);assert.equal(css.journal[0].maximumTravelRange,undefined);assert.equal(css.journal[0].salvoId,'salvo-1-1');assert.ok(!JSON.stringify(css.journal).includes('private-mount'));
+});
+
+test('ballistic reporting identifies a miss caused by interception without rerolling',()=>{
+ const salvo={id:'test',turn:1,sourceId:'a',targetId:'b',count:1};
+ const report=(roll,interception)=>{const s={turn:1,journal:[],ballisticSalvos:[salvo]};recordBallisticDispositions(s,[],[{salvo,result:{roll,hits:0},preview:{targetNumber:8,breakdown:{interception}}}]);return s.journal[0];};
+ assert.equal(report(10,-3).missReason,'interception_modifier');
+ assert.equal(report(15,-3).missReason,undefined);
+ assert.equal(report(10,0).missReason,undefined);
+});
+
+test('CSS terminal report uses public interception attribution only',()=>{
+ const s={turn:1,journal:[],ballisticSalvos:[{id:'private',publicCSSId:'salvo-1-1',turn:1,sourceId:'a',targetId:'b',count:1}]};
+ recordBallisticDispositions(s,[],[{salvoId:'salvo-1-1',hits:0,missReason:'interception_modifier'}],true);
+ assert.equal(s.journal[0].missReason,'interception_modifier');
+ assert.equal(s.journal[0].salvoId,'salvo-1-1');
+ assert.ok(!JSON.stringify(s.journal).includes('private'));
+});
