@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import {sampleWeaponEffect,weaponPlaybackDuration} from '../shared/weapon-effects.mjs';
 export function createWeaponAnimator(scene,render,xy){
- let frame=0,objects=[];
+ let frame=0,objects=[],disposed=false;
  const clear=()=>{cancelAnimationFrame(frame);for(const o of objects){scene.remove(o.group);o.group.traverse(x=>{x.geometry?.dispose();x.material?.dispose();});}objects=[];};
  function play(volley){
-  clear();if(!volley)return;
+  clear();if(!volley||disposed)return;
   objects=volley.effects.map(effect=>{
    const group=new THREE.Group(),geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));
    const line=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:effect.colour,depthTest:false}));
@@ -18,8 +18,8 @@ export function createWeaponAnimator(scene,render,xy){
    group.add(line,head,impact);group.renderOrder=20;scene.add(group);return {effect,group,line,head,impact,beam,core,rock,formation,extraImpacts};
   });
   const tick=()=>{
-   const elapsed=performance.now()-volley.startedAt;
-   for(const o of objects){const e=o.effect,s=sampleWeaponEffect(e,elapsed),a=xy(e.from.q,e.from.r),b=xy(e.to.q,e.to.r);o.group.visible=s.visible;if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){s.t=1;s.tail=0;}
+   if(disposed)return;const elapsed=performance.now()-volley.startedAt;
+   for(const o of objects){const e=o.effect,s=sampleWeaponEffect(e,elapsed,window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches),a=xy(e.from.q,e.from.r),b=xy(e.to.q,e.to.r);o.group.visible=s.visible;
     const head={x:a.x+(b.x-a.x)*s.t,z:a.z+(b.z-a.z)*s.t},tailT=e.effect==='beam'?0:s.tail,tail={x:a.x+(b.x-a.x)*tailT,z:a.z+(b.z-a.z)*tailT};
     if(o.beam){const direction=new THREE.Vector3(head.x-a.x,0,head.z-a.z),length=direction.length();for(const mesh of [o.beam,o.core]){mesh.visible=length>0;mesh.position.set((a.x+head.x)/2,4,(a.z+head.z)/2);mesh.scale.y=Math.max(.001,length);if(length>0)mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());mesh.material.opacity=s.beamOpacity*(mesh===o.beam?.45:1);}o.line.visible=o.head.visible=o.impact.visible=false;continue;}
     o.line.geometry.attributes.position.array.set([tail.x,4,tail.z,head.x,4,head.z]);o.line.geometry.attributes.position.needsUpdate=true;o.line.geometry.computeBoundingSphere();o.line.visible=s.t<1&&!o.rock&&!['ballistic-defence','energy-mine-blast','energy-mine-fizzle'].includes(e.effect);
@@ -28,5 +28,5 @@ export function createWeaponAnimator(scene,render,xy){
    render();if(elapsed<weaponPlaybackDuration(volley.effects))frame=requestAnimationFrame(tick);else{clear();render();}
   };tick();
  }
- return {play,dispose:clear};
+ return {play,dispose:()=>{disposed=true;clear();}};
 }
