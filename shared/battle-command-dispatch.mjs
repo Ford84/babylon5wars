@@ -90,6 +90,8 @@ export function dispatchBattleCommand(state,playerId,command,die,context){
  if(s.collisionPending){if(advanceEnormousCollision(s,playerId,command,die)){checkVictory(s);if(s.status==='active'&&!s.carrierEscape)startFighterDeclarations(s);}settleAutomaticActions(s,die);return s;}
  if(s.energyMinePending){advanceEnergyMineAttack(s,playerId,command,die,attackShips(s));if(!s.energyMinePending)combat(s,die);settleAutomaticActions(s,die);return s;}
  if(s.pulsarPending){advancePulsarAttack(s,playerId,command,die);if(!s.pulsarPending){const resume=s.pulsarResume;s.pulsarResume=null;const unit=[...(s.fighterFlights??[]),...(s.shuttles??[])].find(x=>x.id===resume?.unitId);if(unit?.status==='deployed'){if(resume.pointId&&entryOptions(s,unit).some(p=>p.id===resume.pointId))enterJump(s,unit,resume.pointId);if(resume.done){if(!resume.pointId)recordDewMovementEnd(s,unit);s.unitLocks[unit.id]=true;}const bounds=MAP_PRESETS[s.mapPreset];if(!boardContains(bounds,unit))unit.status='escaped';}checkVictory(s);}settleAutomaticActions(s,die);return s;}
+ // Ballistic decisions belong to the pending actor, not an arbitrary surviving capital ship.
+ if(s.ballisticPending){if(command.type!=='ballistic-choice')fail('Resolve pending ballistic damage first');if(!handleCombat(s,playerId,command,die,{ship:null,t:null,e:null,lock:()=>fail('No ship lock for ballistic choice')},context))fail('Action unavailable');settleAutomaticActions(s,die);return s;}
  const phaseHandler=phaseRule(s.phase)?.command;
  if(phaseHandler)return phaseHandler(s,playerId,command,die,context);
  const available=s.ships.filter(x=>x.owner_id===playerId&&(s.phase==='critical_resolution'||live(x,s.turn)));
