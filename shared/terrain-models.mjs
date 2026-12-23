@@ -205,11 +205,19 @@ export function tirrithCelestialPlacement(map){
   {id:'tirrith-fixed-moon',model:{...LUNA_MODEL,stationary:true},...at(moonOffset),radius:moonRadius}
  ];
 }
+export function tirrithMoonHazard(map){
+ const moon=tirrithCelestialPlacement(map).find(p=>p.id==='tirrith-fixed-moon');
+ if(!moon)return null;
+ const hexes=[...boardHexes(map)].filter(h=>{const p=pos(h);return Math.hypot(p.x-moon.x,p.z-moon.z)<=moon.radius*1.25;});
+ if(!hexes.length)throw Error('Fixed lunar limb must intersect the board');
+ return {id:moon.id,type:'moon',modelId:'planet-moon',hexes};
+}
 export function terrainModelPlan(map,hazards=[]){
  const planets=[],asteroids=new Map(),rocks=[];
  const tirrith=isTirrithBoard(map);
  if(tirrith)planets.push(...tirrithCelestialPlacement(map));
  for(const h of hazards){
+  if(tirrith&&h.id==='tirrith-fixed-moon')continue;
   if(isCloseBlackHole(h)){
    planets.push({id:h.id,model:BLACK_HOLE_MODEL,...closeBlackHolePlacement(map)});
   }else if(isGlobalBlackHole(h)&&boardContains(map,h.source)){
