@@ -1,7 +1,12 @@
 import {advanceHex} from './movement-rules.mjs';
 // Presentation only. Server hit/damage outcomes never depend on animation timing.
-export const isWeaponPlaybackEvent=e=>e?.event_type==='planet_cracker_fired'||e?.event_type==='weapons_fired'||e?.event_type==='terrain_meteor_strike';
+export const isWeaponPlaybackEvent=e=>e?.event_type==='ballistic_salvo_disposition'||e?.event_type==='planet_cracker_fired'||e?.event_type==='weapons_fired'||e?.event_type==='terrain_meteor_strike';
 export function weaponEffects(event){
+ if((event?.event_type??event?.type)==='ballistic_salvo_disposition'){
+  const p=event.public??event,from=p.origin,to=p.targetAtResolution;
+  if(!['hit','missed','intercepted'].includes(p.disposition)||!from||!to||![from.q,from.r,to.q,to.r].every(Number.isFinite))return [];
+  return [{id:event.id??p.salvoId,from:{q:from.q,r:from.r},to:{q:to.q,r:to.r},effect:'ballistic',delay:0,duration:620,colour:'#ffb15b',hit:p.disposition==='hit',disposition:p.disposition,count:p.count,hits:p.hits,intercepted:p.intercepted,missReason:p.missReason}];
+ }
  if(event?.event_type==='terrain_meteor_strike'||event?.type==='terrain_meteor_strike'){
   const p=event.public??event;
   if(!Number.isSafeInteger(p.q)||!Number.isSafeInteger(p.r)||!Number.isInteger(p.heading)||p.heading<0||p.heading>5||!Number.isFinite(p.damage)||p.damage<0)return [];
