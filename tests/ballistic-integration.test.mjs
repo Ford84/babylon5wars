@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
+import {createBattle,executeBattle,battleView,completePassiveActions,requiredActors} from '../shared/automated-battle.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {BALLISTIC_TORPEDO} from '../shared/ballistic-weapons.mjs';
@@ -42,6 +42,10 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   s=exec(s,'p2',{type:'defence',ballisticAssignments:[assignment]},sequence([1,10,10,6]));
   assert.equal(s.ballisticPending.actorId,'p2');assert.equal(s.ballisticPending.choiceType,'system');
   assert.throws(()=>exec(s,'p1',{type:'ballistic-choice',attackId:v.id,hitIndex:0,value:'twin_nose_port'}),/Wait/);
+  const ai=completePassiveActions({...structuredClone(s),passivePlayerId:'p2'},()=>1);
+  assert.equal(ai.ballisticPending==null,true);
+  assert.ok(ai.journal.some(e=>e.type==='passive_action_completed'&&e.action==='ballistic-choice'));
+  assert.ok(!requiredActors(ai).includes('p2')||ai.turn>1);
   s=exec(s,'p2',{type:'ballistic-choice',attackId:v.id,hitIndex:0,value:'twin_nose_port'},()=>1);
   assert.equal(s.ships[1].private_state.trial.condition.damage.tracks.twin_nose_port.marked,6);
   assert.equal(s.turn,2);
