@@ -98,7 +98,7 @@ export function vorchanHitToken({incoming,locationRoll,primaryRoll=null,sideChoi
   if(forcedChart!==null){if(!baseSections(hull).includes(forcedChart))throw new RangeError('Invalid forced base chart');section=forcedChart;}
   else{if(!choices)throw new RangeError('Verified base incoming bearing required');if(sideChoice===null&&choices.length>1)return {requiresChoice:true,choiceType:'hitChart',choices};section=sideChoice??choices[0];if(!choices.includes(section))throw new RangeError('Base chart must face the incoming shot');}
  }
- if(hull.hitRouting===SIDE_ONLY_HIT_ROUTING&&!forcedChart){const facing=sideOnlyFacing(incoming,sideChoice);if(facing.requiresChoice)return {...facing,choiceType:'hitChart'};section=facing.section;}
+ if(hull?.hitRouting===SIDE_ONLY_HIT_ROUTING&&!forcedChart){const facing=sideOnlyFacing(incoming,sideChoice);if(facing.requiresChoice)return {...facing,choiceType:'hitChart'};section=facing.section;}
  else if(!base&&!isOrbitalSatellite(hull)&&!isLightCombatVessel(hullProfile(libraryId))&&!forcedChart&&!hitCharts(libraryId)[incoming]&&hitCharts(libraryId).side&&(incoming==='port'||incoming==='starboard')){
   // Some SCSs print one shared Side Hits table with Port/Stb results. Preserve
   // the incoming side as the section key so source overrides select that side.
