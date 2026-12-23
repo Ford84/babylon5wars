@@ -383,7 +383,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
   }
   function updateSelection(){for(const [id,{ring,pivot}] of instances)ring.material=pivot.visible?pivotMaterial:inputs.current.actingId===id?actingRingMaterial:ringMaterial.get(inputs.current.selected===id);updateCamera();}
   function updateUnits(){
-   layout=mapUnitLayout(inputs.current.ships,cols,rows,map.shape,u=>mapUnitSize(u)*(['jump-point','ballistic-marker'].includes(u.kind)?1:MAP_MODEL_SCALE));
+   layout=mapUnitLayout(inputs.current.ships.filter(u=>!u.fixedGate),cols,rows,map.shape,u=>mapUnitSize(u)*(['jump-point','ballistic-marker'].includes(u.kind)?1:MAP_MODEL_SCALE));
    const connectors=[];for(const {x,z,anchor,stackHeight} of layout)if(stackHeight||x!==anchor.x||z!==anchor.z)connectors.push(anchor.x,.2,anchor.z,x,.2+stackHeight,z);
    const key=connectors.join(',');
    if(key!==connectorKey){connectorGeometry.dispose();connectorGeometry.setAttribute('position',new THREE.Float32BufferAttribute(connectors,3));connectorGeometry.computeBoundingSphere();connectorKey=key;}
@@ -408,7 +408,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
   }
   function refreshView(){if(refreshDetail())redraw();else updateCamera();ensureDetail();}
   function ensureAssets(){
-   const ships=inputs.current.ships;
+   const ships=inputs.current.ships.filter(u=>!u.fixedGate);
   for(const [id,model] of new Map(layout.filter(({unit:s})=>!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)).map(({unit:s})=>{const model=tacticalHullModel(s);return [tacticalHullModelKey(s,model),model];}))){
    if(!model?.url||model.id===DEFAULT_VORCHAN_MODEL_ID||hullFactories.has(id)||pending.has('h:'+id))continue;
    pending.add('h:'+id);loadBase('h:'+id,model).then(({source,asset})=>{if(!alive)return;if(!liveHulls().has(id)){releaseAsset('h:'+id);return;}
