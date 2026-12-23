@@ -213,3 +213,23 @@ export function restoreChurioAmmunition(trial,saved){
   g.ammo=structuredClone(ammo);
  }
 }
+
+export function captureChurioCraft(battle,shipId){
+ if(!Array.isArray(battle?.fighterFlights)||!Array.isArray(battle?.shuttles))throw new RangeError('Complete battle craft inventories required');
+ const capture=items=>items.filter(c=>c.carrierId===shipId).map(c=>structuredClone(c));
+ return {fighterFlights:capture(battle.fighterFlights),shuttles:capture(battle.shuttles)};
+}
+export function restoreChurioCraft(battle,ship,saved){
+ if(!saved)return;
+ for(const key of ['fighterFlights','shuttles']){
+  if(!Array.isArray(saved[key]))throw new RangeError('Incomplete recorded craft inventory');
+  const records=saved[key];
+  if(records.some(c=>c.status==='deployed'))throw new RangeError('Unrecovered craft require a recovery decision');
+  const aboard=records.filter(c=>c.status==='aboard').map((c,i)=>{
+   const next=structuredClone(c);
+   for(const field of ['launchedTurn','escapedTurn','movement','moveOrder','fireOrder','targetId','bayId'])delete next[field];
+   return {...next,id:ship.id+'-persistent-'+key+'-'+(i+1),carrierId:ship.id,owner_id:ship.owner_id,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0};
+  });
+  battle[key]=[...battle[key].filter(c=>c.carrierId!==ship.id),...aboard];
+ }
+}
