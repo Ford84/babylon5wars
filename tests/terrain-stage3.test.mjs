@@ -117,8 +117,8 @@ test('Tirrith lunar limb is a real solid terrain footprint and blocks fire',()=>
 test('Tirrith battle rejects deployment on moon and automatically registers its collision surface',()=>{
  const map=MAP_PRESETS.tirrith_system,moon=tirrithMoonHazard(map);
  const fleet=rows().map((row,i)=>({...row,...boardHexAt(map,20+i,39)}));
- assert.throws(()=>createBattle([{...fleet[0],...moon.hexes[0]},fleet[1]],members,'tirrith_system',{combatFlow:'automatic'}),/fixed lunar surface/);
- const battle=createBattle(fleet,members,'tirrith_system',{combatFlow:'automatic'});
+ assert.throws(()=>createBattle([{...fleet[0],...moon.hexes[0]},fleet[1]],members,'tirrith_system',{combatFlow:'automatic',operations:true,scenario:{tirrithStation:{ownerId:members[0].user_id}}}),/fixed lunar surface/);
+ const battle=createBattle(fleet,members,'tirrith_system',{combatFlow:'automatic',operations:true,scenario:{tirrithStation:{ownerId:members[0].user_id}}});
  assert.deepEqual(battle.scenario.terrainHazards.find(h=>h.id===moon.id),moon);
 });
 test('Tirrith movement encounters the fixed lunar surface on its first occupied hex',()=>{
