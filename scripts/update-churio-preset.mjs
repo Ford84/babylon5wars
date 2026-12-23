@@ -1,7 +1,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
-import {CHURIO_BATTLE_DAMAGE} from '../shared/churio-battle-damage.mjs';
+import {CHURIO_BATTLE_DAMAGE,captureChurioAmmunition} from '../shared/churio-battle-damage.mjs';
 import {CHURIO_ROSTER} from '../shared/fleet-presets.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {newCondition} from '../shared/ship-condition.mjs';
@@ -37,6 +37,7 @@ export function prepareChurioPreset(exported,shipIds){
   if(damage.armourLoss){for(const [id,loss] of Object.entries(damage.armourLoss)){const system=hull.scs.systems.find(s=>s.id===id);if(!system||!Number.isInteger(loss)||loss<0||loss>system.armour)throw new RangeError('Invalid armour loss at slot '+slot);}
    entry.armourLoss=structuredClone(damage.armourLoss);}
   if(shipIds.length===7){entry.vesselName=roster.vesselName;
+   entry.ammunition=captureChurioAmmunition(trial);
    entry.reserves=Object.fromEntries(['ammunitionReserve','ammunitionReserves','yMissileReserve','marineReserve'].filter(key=>Object.hasOwn(trial,key)).map(key=>[key,structuredClone(trial[key])]));
   }
   return entry;
