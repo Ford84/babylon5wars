@@ -1,3 +1,4 @@
+import {SIDE_ONLY_HIT_ROUTING,sideOnlyFacing,sideOnlyPiercing} from './hull-hit-routing.mjs';
 import {primaryOnlyShadow} from './specialist-combat-state.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {hasShadowLayout} from './shadow-stage1.mjs';
@@ -10,6 +11,7 @@ import {hullProfile} from './vorchar.mjs';
 import {applyVorchanStandardVolley} from './vorchan-damage.mjs';
 export function piercingSections(libraryId,incoming,sideChoice=null,baseOpposite=undefined){
  const h=(hullProfile(libraryId)||LIB);
+ if(h.hitRouting===SIDE_ONLY_HIT_ROUTING)return sideOnlyPiercing(incoming,sideChoice);
  if(isStarbase(h)){if(!sideChoice)return null;const result=basePiercingSections(h,sideChoice,baseOpposite);return result.sections??null;}
  if(hasShadowLayout(h)||isLightCombatVessel(h)||primaryOnlyShadow(h))return ['primary'];
  if(h.class==='medium')return [incoming];
