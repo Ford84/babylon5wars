@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import raw from '../shared/ships/civilian/civilian-freedom-station-2258.mjs';
+import {shipWeapon} from '../shared/weapon-catalog.mjs';
+import {generalSystemPower} from '../shared/advanced-ship-state.mjs';
+import {validateStarbaseLayout,basePowerNetwork,baseSensorStrength,baseSectionPowerDemand} from '../shared/starbase-rules.mjs';
+const hull={...raw,weapons:raw.weapons.map(w=>shipWeapon(w.id,w.mounts))};
+const power=generalSystemPower(hull);
+const fresh=()=>({tracks:Object.fromEntries(hull.scs.systems.map(s=>[s.id,{marked:0}]))});
+const network=(options={})=>basePowerNetwork({hull,systemPower:power,damage:fresh(),...options});
+test('2258 source layout and all five reactor networks are valid at nominal load',()=>{
+ assert.equal(validateStarbaseLayout(hull),true);
+ const n=network();
+ assert.equal(n.sections.length,5);
+ assert.equal(n.valid,true);
+ assert.equal(n.shortage,0);
+ assert.equal(n.pooledBalance,0);
+ assert.ok(n.sections.every(s=>s.supply===s.demand&&!s.isolated));
+ assert.equal(power.sensors_1,4);
+ assert.equal(power.sensors_2,4);
+});
+test('connected reactors share spare power but isolated reactors cannot export it',()=>{
+ const demand=baseSectionPowerDemand(hull,{ewPower:4});
+ assert.equal(network({extraDemand:demand}).shortage,4);
+ assert.equal(network({extraDemand:demand,deactivated:['w_01']}).valid,true);
+ const isolated=network({extraDemand:demand,deactivated:['w_01'],reactors:{reactor_forward:{isolated:true}}});
+ assert.equal(isolated.valid,false);
+ assert.equal(isolated.shortage,4);
+});
+test('reactor loss and power criticals cannot be masked by the healthy pool',()=>{
+ const damage=fresh();
+ damage.tracks.reactor_forward.marked=14;
+ const dead=network({damage});
+ const section=dead.sections.find(s=>s.section==='forward');
+ assert.equal(section.destroyed,true);
+ assert.equal(section.supply,0);
+ assert.equal(section.isolated,true);
+ assert.equal(dead.valid,false);
+ const critical=network({reactors:{reactor_primary:{powerLoss:1}}});
+ assert.equal(critical.sections.find(s=>s.section==='primary').isolated,true);
+ assert.equal(critical.shortage,1);
+});
+test('two independent arrays lose EW capacity on shutdown, destruction and critical damage',()=>{
+ const trial={condition:{effects:{}}};
+ assert.equal(baseSensorStrength(hull,trial),16);
+ assert.equal(baseSensorStrength(hull,trial,['sensors_1']),8);
+ assert.equal(baseSensorStrength(hull,trial,[],['sensors_2']),8);
+ assert.equal(baseSensorStrength(hull,trial,['sensors_1'],['sensors_2']),0);
+ const damaged={condition:{effects:{baseSensorLoss:{sensors_1:3}}}};
+ assert.equal(baseSensorStrength(hull,damaged),13);
+ assert.equal(baseSensorStrength(hull,damaged,['sensors_2']),5);
+ assert.equal(baseSensorStrength(hull,{condition:{effects:{baseSensorLoss:{sensors_1:20}}}}),8);
+ assert.equal(network({deactivated:['sensors_1']}).pooledBalance,4);
+});
