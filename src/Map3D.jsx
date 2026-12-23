@@ -1,3 +1,4 @@
+import {framebufferPixelRatio} from './tactical-graphics.mjs';
 import {createDemandAnimation,hasAnimatedMotion} from './demand-animation.mjs';
 import {createTacticalRenderScheduler} from './tactical-render-scheduler.mjs';
 import {graphicsDiagnostics} from './graphics-diagnostics.mjs';
@@ -134,7 +135,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
  useEffect(()=>{
   const host=mount.current;if(!host)return;
   let renderer;try{renderer=new THREE.WebGLRenderer({antialias:graphics?.antialias??true,alpha:true});}catch(error){graphicsDiagnostics.failed(error?.message??'WebGL unavailable',true);webglContextAudit.failed('tactical',error?.message);setModelStatus('WebGL unavailable');inputs.current.onGraphicsUnavailable?.();return;}
-  const pixelRatio=(w,h)=>graphics?graphicsPixelRatio(graphics,w,h,window.devicePixelRatio||1):Math.min(window.devicePixelRatio||1,2);
+  const pixelRatio=(w,h)=>framebufferPixelRatio(graphics?graphicsPixelRatio(graphics,w,h,window.devicePixelRatio||1):Math.min(window.devicePixelRatio||1,2),w,h,renderer.getContext());
   renderer.setPixelRatio(pixelRatio(host.clientWidth,host.clientHeight));host.dataset.tacticalGraphics=graphicsId??'legacy';host.dataset.renderPixelRatio=String(renderer.getPixelRatio());renderer.setSize(host.clientWidth,Math.max(1,host.clientHeight));renderer.setClearColor(0x000000,0);host.appendChild(renderer.domElement);captureGraphicsCapabilities(renderer.getContext());
   graphicsDiagnostics.opened({device:navigator.userAgent,profile:graphicsId??'legacy',webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)});
   const contextAudit=webglContextAudit.open('tactical');
