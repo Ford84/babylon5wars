@@ -82,6 +82,10 @@ for suffix in ['live','schematic']:
   # Cover only the original left border (0.75 source units at 0.79 scale).
   E.SubElement(extension,'{'+ns+'}rect',x=str(left),y=str(y),width=str(x-left+0.65),height=str(h),fill='white')
   E.SubElement(extension,'{'+ns+'}path',d=f'M{x+0.65} {y+0.25} H{left} V{y+h-0.25} H{x+0.65}',fill='none',stroke='#231f20',**{'stroke-width':'0.59'})
+  # Extend the right edge without widening the source viewport.
+  right=x+w+3
+  E.SubElement(extension,'{'+ns+'}rect',x=str(x+w-0.65),y=str(y),width='3.65',height=str(h),fill='white')
+  E.SubElement(extension,'{'+ns+'}path',d=f'M{x+w-0.65} {y+0.25} H{right} V{y+h-0.25} H{x+w-0.65}',fill='none',stroke='#231f20',**{'stroke-width':'0.59'})
   group.insert(group.index(card)+1,extension)
   # Stage 2D.2: move visible lettering into the new gutter without exposing
   # the clipped neighbouring source sheet. Copy only text inside each viewport.
@@ -110,9 +114,9 @@ for suffix in ['live','schematic']:
    column=78
    halfheight={'card-medium-laser':7.701,'card-heavy-pulse':10.024,'card-standard-particle':9.45,'card-flak':7.44,'card-medium-blast':7.4015}[card.get('id')]
    target_y=h/scale-2-factor*halfheight
-   diamond_y=target_y-factor*halfheight-7
-   # Rebuild the diamond using its original 10.125-unit standard geometry.
-   E.SubElement(symbols,'{'+ns+'}path',d=f'M{x+scale*(column-5.0625)} {y+scale*diamond_y} l{scale*5.0625} {-scale*5.0625} l{scale*5.0625} {scale*5.0625} l{-scale*5.0625} {scale*5.0625} Z',fill='white',stroke='#231f20',**{'stroke-width':str(1.125*scale)})
+   diamond_y=target_y-factor*halfheight-12.5
+   # Double diamond dimensions; keep the lower point clear of the icon.
+   E.SubElement(symbols,'{'+ns+'}path',d=f'M{x+scale*(column-10.125)} {y+scale*diamond_y} l{scale*10.125} {-scale*10.125} l{scale*10.125} {scale*10.125} l{-scale*10.125} {scale*10.125} Z',fill='white',stroke='#231f20',**{'stroke-width':str(1.125*scale)})
    changed=0
    for pth in list(card.iter('{'+ns+'}path')):
     if card.get('id')!='card-medium-blast' and any(a.tag=='{'+ns+'}svg' and a is not card for a in pth.iterancestors() if a is not tree.getroot()): continue
@@ -150,7 +154,8 @@ for suffix in ['live','schematic']:
    if not (0<=tx<90 and 0<ty<=h/scale): continue
    if not (abs(b)<1e-6 and abs(c)<1e-6): continue
    if spec and (t.text or '').isdigit() and abs(tx-spec[0])<5 and abs(ty-spec[1]-2)<2:
-    t.set('transform',f'matrix({a*scale},0,0,{d*scale},{x+scale*(column-advance(t.get("font-family"),t.text,float(t.get("font-size")))/2)},{y+scale*(diamond_y+ty-spec[1])})')
+    t.set('transform',f'matrix({a*scale},0,0,{d*scale},{x+scale*(column-advance(t.get("font-family"),t.text,float(t.get("font-size"))))},{y+scale*(diamond_y+2*(ty-spec[1]))})')
+    t.set('font-size',str(2*float(t.get('font-size'))))
     t.attrib.pop('id',None)
     symbols.append(t)
     continue
@@ -171,5 +176,17 @@ for suffix in ['live','schematic']:
    group.insert(group.index(moved)+1,symbols)
   print('Stage 2D.2',card.get('id'),'relocated glyphs',len(moved))
  print('Stage 2D.1: six card frames extended left by 19.5 units; source viewports unchanged')
+ # Centre the partial final reactor rows (three cells in the preceding row).
+ for section in ('forward','port','starboard','aft','primary'):
+  cells=(10,) if section=='primary' else (13,14)
+  offset=6.75 if section=='primary' else 3.375
+  for n in cells:
+   cell=tree.xpath(f'//*[@id="reactor_{section}-cell-{n}"]')[0]
+   cell.set('transform',f'translate({offset} 0) '+cell.get('transform'))
+ # Move the actual legend icon only, retaining its text and viewport.
+ legend=tree.xpath('//*[@id="legend-row-medium-blast"]')[0]
+ paths=[p for p in legend.iter('{'+ns+'}path') if p.get('d','').startswith('M0 0H2.767V5.157H3.702') and p.get('transform','').startswith('matrix(1,0,0,-1,7.523')]
+ assert len(paths)==1
+ paths[0].set('transform','translate(-2 0) '+paths[0].get('transform'))
  out=root/'typography-preview';out.mkdir(exist_ok=True)
  tree.write(str(out/p.name),encoding='utf-8',xml_declaration=True)
