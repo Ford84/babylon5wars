@@ -2,19 +2,23 @@ import {AttackRollResult,DamageRollResult} from './RollResults.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {isWeaponPlaybackEvent,weaponEffects,sampleWeaponEffect,weaponPlaybackDuration} from '../shared/weapon-effects.mjs';
 export function useWeaponPlayback(events,gameId,ready=true,paused=false){
- const seen=useRef({gameId:null,ids:new Set()}),[volley,setVolley]=useState(null);
+ const seen=useRef({gameId:null,ids:new Set()}),queue=useRef([]),[volley,setVolley]=useState(null);
  const latest=ready&&events.find(e=>isWeaponPlaybackEvent(e)&&weaponEffects(e).length);
  useEffect(()=>{
-  if(!ready){seen.current={gameId:null,ids:new Set()};setVolley(null);return;}
-  if(paused)return;
+  if(!ready||seen.current.gameId!==gameId){
+   seen.current={gameId:ready?gameId:null,ids:new Set(ready?events.filter(isWeaponPlaybackEvent).map(e=>e.id):[])};
+   queue.current=[];setVolley(null);return;
+  }
   const shots=events.filter(isWeaponPlaybackEvent);
-  if(seen.current.gameId!==gameId){seen.current={gameId,ids:new Set(shots.map(e=>e.id))};setVolley(null);return;}
-  const fresh=shots.filter(e=>!seen.current.ids.has(e.id));
-  for(const e of shots)seen.current.ids.add(e.id);
-  if(fresh.length){const e=fresh[0],special=fresh.filter(x=>x.event_type==='planet_cracker_fired');const ordinary=fresh.find(x=>x.event_type==='weapons_fired'&&weaponEffects(x).length);const effects=[...(ordinary?weaponEffects(ordinary):[]),...special.flatMap(weaponEffects)];let delay=weaponPlaybackDuration(effects);for(const event of fresh.filter(x=>['terrain_meteor_strike','ballistic_salvo_disposition','energy_mine_roll'].includes(x.event_type)).reverse()){const hits=weaponEffects(event);effects.push(...hits.map(h=>({...h,delay:h.delay+delay})));delay+=weaponPlaybackDuration(hits);}if(effects.length)setVolley({id:e.id,startedAt:performance.now(),effects});}
- },[events,gameId,ready,paused]);
- useEffect(()=>{if(!volley)return;const timeout=setTimeout(()=>setVolley(null),weaponPlaybackDuration(volley.effects)+100);return()=>clearTimeout(timeout);},[volley]);
- return {volley,latest,replay:()=>latest&&setVolley({id:latest.id,startedAt:performance.now(),effects:weaponEffects(latest)})};
+  for(const e of [...shots].reverse()){
+   if(seen.current.ids.has(e.id))continue;
+   seen.current.ids.add(e.id);
+   const effects=weaponEffects(e);if(effects.length)queue.current.push({id:e.id,effects});
+  }
+  if(!paused&&!volley&&queue.current.length)setVolley({...queue.current.shift(),startedAt:performance.now()});
+ },[events,gameId,ready,paused,volley]);
+ useEffect(()=>{if(!volley)return;const timeout=setTimeout(()=>setVolley(null),Math.max(0,weaponPlaybackDuration(volley.effects)+100-(performance.now()-volley.startedAt)));return()=>clearTimeout(timeout);},[volley]);
+ return {volley:ready&&seen.current.gameId===gameId?volley:null,latest,replay:()=>{if(latest&&!paused&&!volley)setVolley({id:latest.id,startedAt:performance.now(),effects:weaponEffects(latest)});}};
 }
 export function ShotResults({event,replay}){
  if(!event)return null;
