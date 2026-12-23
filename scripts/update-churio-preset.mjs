@@ -37,7 +37,7 @@ export function prepareChurioPreset(exported,shipIds){
   if(damage.armourLoss){for(const [id,loss] of Object.entries(damage.armourLoss)){const system=hull.scs.systems.find(s=>s.id===id);if(!system||!Number.isInteger(loss)||loss<0||loss>system.armour)throw new RangeError('Invalid armour loss at slot '+slot);}
    entry.armourLoss=structuredClone(damage.armourLoss);}
   if(shipIds.length===7){entry.vesselName=roster.vesselName;
-   entry.ammunition=captureChurioAmmunition(trial);
+   entry.ammunition=captureChurioAmmunition(trial,hull);
    entry.reserves=Object.fromEntries(['ammunitionReserve','ammunitionReserves','yMissileReserve','marineReserve'].filter(key=>Object.hasOwn(trial,key)).map(key=>[key,structuredClone(trial[key])]));
   }
   return entry;
