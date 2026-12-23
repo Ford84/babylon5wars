@@ -83,6 +83,29 @@ for suffix in ['live','schematic']:
   E.SubElement(extension,'{'+ns+'}rect',x=str(left),y=str(y),width=str(x-left+0.65),height=str(h),fill='white')
   E.SubElement(extension,'{'+ns+'}path',d=f'M{x+0.65} {y+0.25} H{left} V{y+h-0.25} H{x+0.65}',fill='none',stroke='#231f20',**{'stroke-width':'0.59'})
   group.insert(group.index(card)+1,extension)
+  # Stage 2D.2: move visible lettering into the new gutter without exposing
+  # the clipped neighbouring source sheet. Copy only text inside each viewport.
+  moved=E.Element('{'+ns+'}g',id=card.get('id')+'-repositioned-text')
+  scale=w/90
+  for t in list(card.iter('{'+ns+'}text')):
+   # Nested blast symbol source is artwork, not the card's data text.
+   if any(a.tag=='{'+ns+'}svg' and a is not card for a in t.iterancestors() if a is not tree.getroot()): continue
+   tr=re.fullmatch(r'matrix\(([^)]+)\)',t.get('transform',''))
+   if not tr: continue
+   a,b,c,d,tx,ty=map(float,tr.group(1).split(','))
+   if not (0<=tx<90 and 0<ty<=h/scale): continue
+   if not (abs(b)<1e-6 and abs(c)<1e-6): continue
+   import copy
+   clone=copy.deepcopy(t)
+   clone.attrib.pop('id',None)
+   clone.set('transform',f'matrix({a*scale},0,0,{d*scale},{x+tx*scale-19.5},{y+ty*scale})')
+   clone.set('font-size',t.get('font-size'))
+   if not clone.get('fill'):
+    clone.set('fill',next((a.get('fill') for a in t.iterancestors() if a.get('fill')), '#231f20'))
+   moved.append(clone)
+   t.set('visibility','hidden')
+  group.insert(group.index(extension)+1,moved)
+  print('Stage 2D.2',card.get('id'),'relocated glyphs',len(moved))
  print('Stage 2D.1: six card frames extended left by 19.5 units; source viewports unchanged')
  out=root/'typography-preview';out.mkdir(exist_ok=True)
  tree.write(str(out/p.name),encoding='utf-8',xml_declaration=True)
