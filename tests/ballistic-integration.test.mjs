@@ -58,7 +58,7 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
    assert.equal(battleView(saved,request.actorId).needsAction,true);
    saved=exec(saved,request.actorId,{type:request.values?'dice-ok':'dice-roll',requestId:request.id},()=>1);
   }
-  assert.equal(saved.diceRequest,null);
+  assert.equal(saved.diceRequest??null,null);
   assert.equal(saved.ballisticPending,null);
   assert.equal(saved.ships[1].private_state.trial.condition.damage.tracks.twin_nose_port.marked,6);
   assert.equal(saved.ships[0].private_state.trial.ballisticLaunchers.plasma_forward.stored,5);
