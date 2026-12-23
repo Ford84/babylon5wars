@@ -32,14 +32,14 @@ function earthFixtureAsset(source,model){
  if(!atmospherePart){const tag=new THREE.Group();tag.name='Object_4';const parent=mesh.parent;parent.add(tag);tag.add(mesh);}
  return root;
 }
-function fixture(acquire,graphics=null,{initialTime=0,maxTextureSize=Infinity,maxAnisotropy=1,legacyMeteorVariants=false}={}){
+function fixture(acquire,graphics=null,{initialTime=0,maxTextureSize=Infinity,maxAnisotropy=1,legacyMeteorVariants=false,map=MAP_PRESETS.standard}={}){
  const acquireFixture=model=>{
   const lease=acquire(model);
   return model.url.includes('/earth_')&&model.url.endsWith('.glb')?{ready:lease.ready.then(s=>earthFixtureAsset(s,model)),release:()=>lease.release()}:lease;
  };
  const scene=new THREE.Scene(),host={dataset:{}},frames=new Map();let sequence=0,renders=0,now=initialTime,shown=true;
  const visibilityTarget=new EventTarget();
- const layer=createTerrainModelLayer({visibilityTarget,scene,map:MAP_PRESETS.standard,host,acquire:acquireFixture,earthTextureLoader:{async loadAsync(){return new THREE.Texture();}},graphics,maxTextureSize,maxAnisotropy,legacyMeteorVariants,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
+ const layer=createTerrainModelLayer({visibilityTarget,scene,map,host,acquire:acquireFixture,earthTextureLoader:{async loadAsync(){return new THREE.Texture();}},graphics,maxTextureSize,maxAnisotropy,legacyMeteorVariants,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
  return {scene,host,frames,layer,show(value){shown=value;visibilityTarget.dispatchEvent(new Event('visibilitychange'));},step(time){now=time;const tasks=[...frames.values()];frames.clear();for(const task of tasks)task(time);},renders:()=>renders};
 }
 test('planet clones animate independently; centring wrapper does not overwrite animated content transforms',()=>{
@@ -974,4 +974,30 @@ test('every planetoid shares its cached geometry but preserves five independent 
    assert.equal(Number(f.host.dataset.terrainAnimatedPlanets),4,model.id);
   }finally{f.layer.dispose();}
  }
+});
+
+test('Tirrith and its moon load without animation frames, including quality changes and GPU fallback',async()=>{
+ const urls=[],released=[];
+ const f=fixture(model=>{
+  urls.push(model.url);const asset=source();
+  if(model.id==='planet-tirrith')asset.animations=[];
+  return {ready:Promise.resolve(asset),release(){released.push(model.url);}};
+ },null,{map:MAP_PRESETS.tirrith_system,maxTextureSize:2048});
+ const moon={id:'tirrith-moon',type:'moon',modelId:'planet-moon',hexes:[{q:8,r:105}]};
+ try{
+  for(const quality of ['standard','ultra','high']){
+   f.layer.update([moon],quality);await settle();
+   assert.equal(f.host.dataset.terrainModelsLoaded,'2');
+   assert.equal(f.host.dataset.terrainModelsUnavailable,'0');
+   assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');
+   assert.equal(f.frames.size,0);
+   const assets=JSON.parse(f.host.dataset.terrainPlanetAssets);
+   assert.equal(assets.find(a=>a.id==='tirrith-background').url,'/models/terrain/tirrith_'+(quality==='standard'?'low':'medium')+'.glb');
+   const pose=f.scene.getObjectByName('planet').rotation.y;
+   f.step(3600000);assert.equal(f.scene.getObjectByName('planet').rotation.y,pose);
+  }
+  assert.ok(!urls.some(u=>u.includes('tirrith_high')||u.includes('luna_8k')||u.includes('luna_4k')));
+ }finally{f.layer.dispose();}
+ assert.equal(released.length,urls.length);
+ assert.equal(f.frames.size,0);
 });
