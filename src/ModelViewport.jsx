@@ -1,3 +1,4 @@
+import {webglContextAudit} from './webgl-context-audit.mjs';
 import {installViewerWheel} from './viewer-wheel.mjs';
 import {MODEL_DEFAULTS,glbPreviewExtent} from '../shared/ship-assets.mjs';
 import {acquireModelAsset} from './model-loaders.js';
@@ -20,11 +21,16 @@ export default function ModelViewport({ model, paused = false, canTogglePetals =
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    } catch {
+    } catch (error) {
+      webglContextAudit.failed('preview',error?.message);
       setStatus('3D preview is unavailable in this browser.');
       return undefined;
     }
 
+    const contextAudit=webglContextAudit.open('preview');
+    let contextLost=false;
+    const lost=event=>{event.preventDefault();contextLost=true;contextAudit.lose(event.statusMessage||'WebGL context lost');setStatus('3D preview graphics lost. Reopen the preview to retry.');};
+    renderer.domElement.addEventListener('webglcontextlost',lost);
     let alive = true;
     let frame = null;
     let geometry = null, lease = null, tokenMaterial = null;
@@ -56,7 +62,7 @@ export default function ModelViewport({ model, paused = false, canTogglePetals =
 
     const resize = () => {
       // A hidden canvas has a zero-sized host. Retain its render buffer until resumed.
-      if (!alive || pausedRef.current) return;
+      if (!alive || contextLost || pausedRef.current) return;
       resizeCamera();
     };
     const observer = new ResizeObserver(resize);
@@ -77,7 +83,7 @@ export default function ModelViewport({ model, paused = false, canTogglePetals =
         controls.enabled = false;
         // Remove OrbitControls' canvas/document listeners while the modal owns input.
         if (inputConnected) { controls.disconnect(); inputConnected = false; }
-      } else if (alive) {
+      } else if (alive&&!contextLost) {
         if (!inputConnected) { controls.connect(renderer.domElement); inputConnected = true; }
         controls.enabled = true;
         resize();
@@ -127,7 +133,8 @@ export default function ModelViewport({ model, paused = false, canTogglePetals =
       grid.geometry.dispose();
       if (Array.isArray(grid.material)) grid.material.forEach((item) => item.dispose());
       else grid.material.dispose();
-      renderer.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost',lost);
+      renderer.dispose();contextAudit.close();
       host.replaceChildren();
     };
   }, [model]);
