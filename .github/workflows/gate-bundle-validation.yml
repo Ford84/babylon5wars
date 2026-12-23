@@ -29,7 +29,7 @@ jobs:
           mapfile -t manifests < <(find /tmp/gate-bundle -name ship.json)
           test "${#manifests[@]}" -eq 1
           bundle="$(dirname "${manifests[0]}")"
-          sha256sum "$bundle/source.pdf"
+          echo "a760fcbab79b81af97600001057c029b1c27edb86549e2f030b4bdd2280813cb  $bundle/source.pdf" | sha256sum -c -
           python - "$bundle" <<'PY'
           import json, pathlib, sys
           p=pathlib.Path(sys.argv[1])/'ship.json'
@@ -45,9 +45,16 @@ jobs:
               s['kind']=s['kind'].replace('-','_')
           p.write_text(json.dumps(x,indent=2)+'\n')
           PY
-          npm run import:ship -- "$bundle" 2>&1 | tee /tmp/gate-validation.log
+          npm run import:ship -- "$bundle" --development 2>&1 | tee /tmp/gate-validation.log
+          npm run import:ship -- "$bundle" --development --apply 2>&1 | tee /tmp/gate-registration.log
+          git status --short
+          git add -N .
+          git diff --binary > /tmp/gate-registration.patch
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: gate-import-validation
-          path: /tmp/gate-validation.log
+          path: |
+            /tmp/gate-validation.log
+            /tmp/gate-registration.log
+            /tmp/gate-registration.patch
