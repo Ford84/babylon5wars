@@ -45,8 +45,9 @@ export function aiObservation(state,actorId,ship,actionType){
  }
  const ownShip=ship?.owner_id===actorId?structuredClone(ship):null;
  if(ownShip)ownShip.sameHexPrevious=Object.fromEntries(visible.filter(e=>!e.contactOnly&&state.approaches?.[ownShip.id]?.[e.id]).map(e=>[e.id,structuredClone(state.approaches[ownShip.id][e.id])]));
+ const ownBallistics=ownShip?(state.ballisticSalvos??[]).filter(a=>a.sourceId===ownShip.id&&a.ownerId===actorId&&a.turn===state.turn&&!a.proximity&&!a.cancelled&&!a.resolved).map(a=>({targetId:a.targetId,count:a.count,origin:{...a.origin},maximumTravelRange:a.maximumTravelRange,missileType:a.missileType})):[];
  const previousTargetId=ownShip?state.aiTargets?.[ownShip.id]??null:null;
- return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId,...(diplomacy?{nonHostilePositions,missionGoal:npcMissionGoal(diplomacy,actorId,ownShip,friendlyPositions,state.npcObjectiveStatus??[])}: {})};
+ return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,ownBallistics,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId,...(diplomacy?{nonHostilePositions,missionGoal:npcMissionGoal(diplomacy,actorId,ownShip,friendlyPositions,state.npcObjectiveStatus??[])}: {})};
 }
 function eligibleTarget(o,e){return e&&e.ownerId&&e.ownerId!==o.actorId&&!e.contactOnly&&!e.withdrawn&&!e.destroyed&&Number.isInteger(e.q)&&Number.isInteger(e.r)&&typeof e.id==='string';}
 function projectedDistance(ship,enemy){
