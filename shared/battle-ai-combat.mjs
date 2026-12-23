@@ -46,7 +46,8 @@ export function aiEWCommand(o,baseline,targetId){
   if(linked){const attack=Math.min(cap-1,Math.max(2,Math.floor(available/2)));return {...baseline,offensive:{[linked.id]:1,[target.id]:attack},defensive:available-attack-1,elint:{defensive:{},disruption:{},blanket:0}};}
  }
  if(role.role==='scout'&&available>=4){const blanket= Math.max(4,Math.floor(available*.6));return {...baseline,offensive:{},defensive:available-blanket,elint:{blanket,defensive:{},disruption:{}}};}
- const offensive=target?Math.min(cap,Math.ceil(available*role.offensiveFraction)):0;
+ const piercing=target&&(o.ownBallistics??[]).some(a=>a.targetId===target.id&&a.missileType==='P');
+ const offensive=target?Math.min(cap,Math.max(piercing?4:0,Math.ceil(available*role.offensiveFraction))):0;
  return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:available-offensive};
 }
 export function meanDamage(option,distance){
