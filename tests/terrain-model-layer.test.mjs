@@ -987,7 +987,8 @@ test('Tirrith and its moon load without animation frames, including quality chan
  try{
   for(const quality of ['standard','ultra','high']){
    f.layer.update([],quality);await settle();
-   assert.equal(f.host.dataset.terrainModelsLoaded,'2');
+   assert.equal(f.host.dataset.terrainModelsLoaded,'4');
+   assert.equal(f.host.dataset.tirrithInstallationsLoaded,'2');
    assert.equal(f.host.dataset.terrainModelsUnavailable,'0');
    assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');
    assert.equal(f.frames.size,0);
@@ -1000,4 +1001,22 @@ test('Tirrith and its moon load without animation frames, including quality chan
  }finally{f.layer.dispose();}
  assert.equal(released.length,urls.length);
  assert.equal(f.frames.size,0);
+});
+
+test('fixed installation models use calibrated world anchors, extent and yaw',async()=>{
+ const f=fixture(()=>({ready:Promise.resolve(source()),release(){}}),null,{map:MAP_PRESETS.tirrith_system});
+ try{
+  f.layer.update([],'standard');await settle();
+  const rows=JSON.parse(f.host.dataset.tirrithInstallations);
+  assert.equal(rows.length,2);
+  for(const row of rows){
+   let object;f.scene.traverse(o=>{if(o.userData.tirrithInstallationId===row.id)object=o;});
+   assert.ok(object,row.id);
+   assert.deepEqual(object.position.toArray(),[row.x,0,row.z]);
+   assert.equal(object.rotation.y,row.yaw);
+   const size=new THREE.Box3().setFromObject(object,true).getSize(new THREE.Vector3());
+   assert.ok(Math.abs(Math.max(size.x,size.y,size.z)-row.diameter)<1e-5);
+  }
+  assert.equal(f.frames.size,0);
+ }finally{f.layer.dispose();}
 });
