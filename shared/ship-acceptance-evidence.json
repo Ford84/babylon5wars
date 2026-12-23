@@ -3364,8 +3364,8 @@
       "sourceReview": "User-directed 2258 refit; approved Stage 6.7 vector artwork and mapped geometry; Stage 7 and 8A–8E regression checks passed. Compulsory clockwise rotation authorised. Hull valuation provisional; browser and full battle acceptance deferred to Stage 9.",
       "recordSha256": "7933ce670905af4f1499caf93bfd103c9bc0ed9bc40cecaf4942b66523690bb3",
       "assets": {
-        "schematic": "4fb004f50a88ce9f3f13a4bd361273c4ea3d2a20e8911a52cd332f2823ccecf0",
-        "editable": "6fe9bd3ca458582953c4d0ac4622ee87cd2cfc710511be3cbdd9d310592f5421"
+        "schematic": "33510a03d081d596ed623a99c8d92bcc2607712bdea856f3cc67a8101b8c6963",
+        "editable": "9ec4a856d018d9bf284f3513773235a9f6f19fba2bab64be30079f8b19c83506"
       }
     }
   }
