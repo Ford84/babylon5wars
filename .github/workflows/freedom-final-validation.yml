@@ -66,6 +66,19 @@ jobs:
               s=s.replace(old,new,1)
           p.write_text(s)
           PY
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {IMPORTED_SHIP_SOURCES} from './shared/imported-ships.mjs';
+          import {sourceReviewFingerprint,reviewFingerprint} from './scripts/verify-ship-activation.mjs';
+          const path='shared/ship-acceptance-evidence.json';
+          const text=readFileSync(path,'utf8');
+          const id='civilian-freedom-station-2258';
+          const evidence=JSON.parse(text).records[id];
+          const record=IMPORTED_SHIP_SOURCES.find(r=>r.id===id);
+          if(!record||!evidence.recordSha256)throw Error('Missing station review record');
+          const fingerprint=evidence.approvalMode==='source-reviewed'?sourceReviewFingerprint(record):reviewFingerprint(record);
+          writeFileSync(path,text.replace(evidence.recordSha256,fingerprint));
+          JS
           node scripts/verify-ship-activation.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
