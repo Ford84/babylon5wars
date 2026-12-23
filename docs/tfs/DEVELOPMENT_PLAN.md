@@ -43,3 +43,6 @@ Outstanding: branch was six commits behind main at comparison; reconcile before 
 
 ## TFS2F acceptance
 Reconstructed branch from main 808105c, retaining original audit branch. Added tests/tfs-registration.test.mjs for faction isolation, policy and both shared cards. Tests pending GitHub CI. Particle Cannon readiness remains false pending runtime evidence; no activation claimed. Equipment policy enforcement deferred to designated stages. Draft PR for verification, not merge approval.
+
+## TFS2F evidence and TFS3A
+PR #460 run 51427093775 regression job 158910617959: 47 passed, zero failed, including all three TFS registration tests. Main comparison zero behind before TFS3A. Weapon card statistics verified, full Particle Cannon firing/rearming not established; readiness flag retained. TFS3A generic helper shared/compulsory-defensive-ew.mjs and focused tests committed. Config minimum 4, reduction per two qualifying sensor critical losses; temporary output caps and EW prohibition do not change critical loss. TFS3B must identify sensor-only critical accounting (existing sensorLoss also includes command damage); TFS3C/D connect server/UI/AI and resolve command-lock interactions. No runtime enforcement yet. TFS3A CI pending; TFS2F full weapon readiness outstanding.
