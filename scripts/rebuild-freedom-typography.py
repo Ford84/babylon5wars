@@ -23,10 +23,10 @@ for suffix in ['live','schematic']:
   prefix,num,_=m.groups()
   family=families.get(prefix or '',{}).get(num)
   char=u.get('data-text',chars.get(ref))
-  tr=re.fullmatch(r'matrix\(([^)]+)\)',u.get('transform',''))
+  tr=re.fullmatch(r'(.*?)matrix\(([^)]+)\)',u.get('transform',''))
   if not family or char is None or not tr:
    missing[ref]+=1;continue
-  a,b,c,d,x,y=map(float,re.split(r'[,\s]+',tr.group(1).strip()))
+  a,b,c,d,x,y=map(float,re.split(r'[,\s]+',tr.group(2).strip()))
   size=math.hypot(a,b)
   if not size: missing[ref]+=1;continue
   t=E.Element('{'+ns+'}text')
@@ -34,7 +34,7 @@ for suffix in ['live','schematic']:
    if k not in (href,'href','transform','data-text'):t.set(k,v)
   t.set('font-family',family);t.set('font-size',str(size))
   t.set('font-weight','500' if family=='City' else '400')
-  t.set('transform',f'matrix({a/size},{b/size},{-c/size},{-d/size},{x},{y})')
+  t.set('transform',tr.group(1)+f'matrix({a/size},{b/size},{-c/size},{-d/size},{x},{y})')
   t.set('x','0');t.set('y','0')
   t.text='' if char=='�' else char
   t.tail=u.tail
