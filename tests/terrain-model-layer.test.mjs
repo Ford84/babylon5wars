@@ -38,8 +38,9 @@ function fixture(acquire,graphics=null,{initialTime=0,maxTextureSize=Infinity,ma
   return model.url.includes('/earth_')&&model.url.endsWith('.glb')?{ready:lease.ready.then(s=>earthFixtureAsset(s,model)),release:()=>lease.release()}:lease;
  };
  const scene=new THREE.Scene(),host={dataset:{}},frames=new Map();let sequence=0,renders=0,now=initialTime,shown=true;
- const layer=createTerrainModelLayer({scene,map:MAP_PRESETS.standard,host,acquire:acquireFixture,earthTextureLoader:{async loadAsync(){return new THREE.Texture();}},graphics,maxTextureSize,maxAnisotropy,legacyMeteorVariants,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
- return {scene,host,frames,layer,show(value){shown=value;},step(time){now=time;const tasks=[...frames.values()];frames.clear();for(const task of tasks)task(time);},renders:()=>renders};
+ const visibilityTarget=new EventTarget();
+ const layer=createTerrainModelLayer({visibilityTarget,scene,map:MAP_PRESETS.standard,host,acquire:acquireFixture,earthTextureLoader:{async loadAsync(){return new THREE.Texture();}},graphics,maxTextureSize,maxAnisotropy,legacyMeteorVariants,render:()=>renders++,requestFrame:cb=>{frames.set(++sequence,cb);return sequence;},cancelFrame:id=>frames.delete(id),visible:()=>shown,clock:()=>now});
+ return {scene,host,frames,layer,show(value){shown=value;visibilityTarget.dispatchEvent(new Event('visibilitychange'));},step(time){now=time;const tasks=[...frames.values()];frames.clear();for(const task of tasks)task(time);},renders:()=>renders};
 }
 test('planet clones animate independently; centring wrapper does not overwrite animated content transforms',()=>{
  const original=source();original.position.set(4,0,0);
@@ -752,7 +753,7 @@ test('celestial clock advances at one hour despite distant/off-camera views, hid
  f.layer.setView(celestialCamera(100000,1000000),800,600);
  f.layer.update([moon]);await settle();assert.equal(f.host.dataset.terrainActiveAnimations,'1');
  f.step(0);f.step(900000);closeAngle(f.scene.getObjectByName('planet'),Math.PI/2);
- f.show(false);f.step(1800000);f.show(true);f.step(2700000);closeAngle(f.scene.getObjectByName('planet'),Math.PI*1.5);f.step(2700100);
+ f.show(false);assert.equal(f.frames.size,0);f.step(1800000);f.show(true);f.step(2700000);closeAngle(f.scene.getObjectByName('planet'),Math.PI*1.5);f.step(2700100);
  closeAngle(f.scene.getObjectByName('planet'),2*Math.PI*2700.1/3600);
  f.layer.update([moon],'standard');await settle();closeAngle(f.scene.getObjectByName('planet'),2*Math.PI*2700.1/3600);
  f.layer.setView(celestialCamera(100000),800,600);f.step(3600000);f.step(3600100);
@@ -791,7 +792,7 @@ test('black hole fallback and loaded disc retain the same continuous 24-second c
  const ring=f.scene.getObjectByName('Black Hole Fallback').children[1].children[0];
  assert.ok(Math.abs(ring.material.uniforms.uAngle.value-Math.PI*3)<1e-10);
  resolve(src);await settle();closeAngle(f.scene.getObjectByName('Object_5'),Math.PI/2);
- f.show(false);f.step(12000);f.show(true);f.step(18000);
+ f.show(false);assert.equal(f.frames.size,0);f.step(12000);f.show(true);f.step(18000);
  closeAngle(f.scene.getObjectByName('Object_5'),Math.PI*1.5);assert.equal(phase(hole.id).phase,.75);
  f.step(24000);closeAngle(f.scene.getObjectByName('Object_5'),0);
  f.step(30000);closeAngle(f.scene.getObjectByName('Object_5'),Math.PI/2);

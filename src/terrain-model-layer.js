@@ -1,7 +1,7 @@
 import {meteorSwarmPlan} from '../shared/terrain-meteor-swarm.mjs';
 import {createMeteorParticleSwarm,createMeteorSwarmObject,LEGACY_METEOR_LIBRARY,METEOR_DETAIL_LIMIT,meteorDetailAllocations} from './meteor-swarm-object.js';
 import * as THREE from 'three';
-import {visualSample,visualBatches,visualBounds,terrainAnimationActive} from './tactical-graphics.mjs';
+import {visualSample,visualBatches,visualBounds,terrainEffectAnimationActive} from './tactical-graphics.mjs';
 import {debrisModelPlan,DEBRIS_LIBRARY} from '../shared/terrain-debris.mjs';
 import {dustModelPlan,darkMatterModelPlan} from '../shared/terrain-dust.mjs';
 import {createDustCloudObject,createDarkMatterCloudObject} from './dust-cloud-object.js';
@@ -225,7 +225,7 @@ export function createPlanetAnimation(source,content,periodSeconds){
  mixer.update(0);
  return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),seek:seconds=>mixer.setTime(seconds%periodSeconds),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
-export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,earth4FSettings=null,blackHoleSettings=()=>undefined,maxTextureSize=Infinity,maxAnisotropy=1,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),legacyMeteorVariants=false}){
+export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,earth4FSettings=null,blackHoleSettings=()=>undefined,maxTextureSize=Infinity,maxAnisotropy=1,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),legacyMeteorVariants=false,visibilityTarget=typeof document==='undefined'?null:document}){
  const root=new THREE.Group();scene.add(root);
  let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true,whirlpoolObject=null,whirlpoolBoundariesVisible=true;
  const boundsByAnimation=new WeakMap(),activeAnimations=new Set();let view=null,refreshCelestialLOD=()=>{};
@@ -239,13 +239,13 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  }
  // Demand-driven terrain animation: no RAF loop when the board has no animated
  // planet or dust cloud; cap render frequency, not celestial elapsed time.
- function schedule(){if(!disposed&&activeAnimations.size&&frame===null)frame=requestFrame(tick);}
+ function schedule(){if(!disposed&&visible()&&activeAnimations.size&&frame===null)frame=requestFrame(tick);}
  function refreshActivity(){
   activeAnimations.clear();
   const frustum=view?new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(view.camera.projectionMatrix,view.camera.matrixWorldInverse)):null;
   const hexPixels=view?24*view.height/Math.max(.01,view.camera.top-view.camera.bottom):0;
   for(const a of animations){const data=boundsByAnimation.get(a);let inView=true;if(frustum&&data?.box)inView=frustum.intersectsBox(data.box);if(data?.root&&data.cull)data.root.visible=inView;
-   const enabled=!!data?.celestial||!graphics||!!view&&terrainAnimationActive({visible:inView&&(!data?.visible||data.visible()),hexPixels,wasActive:data?.active,threshold:graphics.animateAt});
+   const enabled=terrainEffectAnimationActive({celestial:!!data?.celestial,graphics,hasView:!!view,visible:inView&&(!data?.visible||data.visible()),hexPixels,wasActive:data?.active});
    if(data)data.active=enabled;if(enabled)activeAnimations.add(a);
   }
   host.dataset.terrainActiveAnimations=String(activeAnimations.size);host.dataset.terrainAnimationObjects=String(animations.length);host.dataset.terrainHexPixels=String(hexPixels);
@@ -263,7 +263,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  function setView(camera,width,height,pixelRatio=1){view={camera,width,height,pixelRatio};syncCelestial();if(graphics){refreshActivity();refreshCelestialLOD();}}
  function tick(time){
   frame=null;if(disposed||!activeAnimations.size)return;
-  if(!visible()){lastTime=null;schedule();return;}
+  if(!visible()){lastTime=null;return;}
   if(lastTime===null){lastTime=time;syncCelestial();if(animations.some(a=>boundsByAnimation.get(a)?.celestial))render();}
   else if(time-lastTime>=1000/(graphics?.fps??30)-1){
    const delta=Math.min((time-lastTime)/1000,.1);lastTime=time;
@@ -273,6 +273,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   }
   schedule();
  }
+ function onVisibilityChange(){if(!visible()){if(frame!==null)cancelFrame(frame);frame=null;lastTime=null;}else{syncCelestial();refreshActivity();}}
+ visibilityTarget?.addEventListener('visibilitychange',onVisibilityChange);
  function stopAnimations(){
   if(frame!==null)cancelFrame(frame);frame=null;lastTime=null;
   for(const animation of animations)animation.dispose();animations=[];activeAnimations.clear();host.dataset.terrainCelestialPhases='[]';delete host.dataset.terrainCelestialSampleSeconds;host.dataset.terrainActiveAnimations='0';host.dataset.terrainAnimationObjects='0';
@@ -519,5 +521,5 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   refreshActivity();
   note();
  }
- return {update,setView,earthRoots:()=>root.children.filter(node=>node.userData.earthSolarRoot===true),refreshEarthQuality(){refreshCelestialLOD();},refreshBlackHoleCalibration(){applyBlackHoleCalibration(root,blackHoleSettings());},setWhirlpoolBoundariesVisible(value){whirlpoolBoundariesVisible=!!value;whirlpoolObject?.setBoundariesVisible(whirlpoolBoundariesVisible);host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);render();},setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);refreshActivity();render();},farDistance:()=>far,dispose(){disposed=true;clear();scene.remove(root);}};
+ return {update,setView,earthRoots:()=>root.children.filter(node=>node.userData.earthSolarRoot===true),refreshEarthQuality(){refreshCelestialLOD();},refreshBlackHoleCalibration(){applyBlackHoleCalibration(root,blackHoleSettings());},setWhirlpoolBoundariesVisible(value){whirlpoolBoundariesVisible=!!value;whirlpoolObject?.setBoundariesVisible(whirlpoolBoundariesVisible);host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);render();},setGravityVisible(value){gravityVisible=!!value;if(gravityObject)gravityObject.root.visible=gravityVisible;host.dataset.terrainGravityVisible=String(gravityVisible);refreshActivity();render();},farDistance:()=>far,dispose(){disposed=true;visibilityTarget?.removeEventListener('visibilitychange',onVisibilityChange);clear();scene.remove(root);}};
 }
