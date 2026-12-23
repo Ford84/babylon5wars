@@ -53,3 +53,32 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   assert.equal(s.journal.filter(e=>e.type==='weapons_fired').flatMap(e=>e.attacks).some(a=>a.mountId==='twin_nose_port'),false);
  }finally{hull.weaponMounts=oldMounts;hull.weapons=oldWeapons;}
 });
+
+import {recordBallisticDispositions} from '../shared/ballistic-ship-tier.mjs';
+test('automatic ballistic misses record range and unavailable targets once per original salvo',()=>{
+ const target={id:'b',owner_id:'p2',q:30,r:10,facing:3,private_state:{trial:newVorchanTrialState('b','p2',30,10,3)}};
+ const base={turn:1,sourceId:'a',targetId:'b',weaponId:'ballistic-torpedo',origin:{q:3,r:10},maximumTravelRange:5,count:1};
+ const s={turn:1,phase:'fire_resolution',journal:[],ballisticSalvos:[
+  {...base,id:'range'},
+  {...base,id:'withdrawn',targetId:'c'},
+  {...base,id:'missing',targetId:'d'},
+  {...base,id:'cancelled',cancelled:true},
+  {...base,id:'old',turn:0}
+ ]};
+ const units=[target,{...target,id:'c',withdrawn:true}];
+ recordBallisticDispositions(s,units);
+ recordBallisticDispositions(s,units);
+ assert.deepEqual(s.journal.map(e=>[e.salvoId,e.disposition,e.hits]),[
+  ['range','out_of_range',0],['withdrawn','target_unavailable',0],
+  ['missing','target_unavailable',0],['cancelled','cancelled',0]
+ ]);
+});
+test('automatic CSS miss uses public identity without revealing warhead',()=>{
+ const s={turn:1,phase:'fire_resolution',journal:[],ballisticSalvos:[{id:'private-rack',publicCSSId:'salvo-1-1',turn:1,sourceId:'a',targetId:'missing',count:1,missileType:'X'}]};
+ recordBallisticDispositions(s,[],[],true);
+ assert.equal(s.journal.length,1);
+ assert.equal(s.journal[0].salvoId,'salvo-1-1');
+ assert.equal(s.journal[0].disposition,'target_unavailable');
+ assert.equal(s.journal[0].missileType,undefined);
+ assert.ok(!JSON.stringify(s.journal).includes('private-rack'));
+});
