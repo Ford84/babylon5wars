@@ -1,0 +1,109 @@
+{
+  "status": "candidate role mapping; verify against source font outlines and visual previews before applying",
+  "stylesheet": "src/style.css",
+  "fonts": {
+    "City": {
+      "400": "public/fonts/city-regular.ttf",
+      "500": "public/fonts/city-medium.ttf"
+    },
+    "Omni Black": {
+      "400": "public/fonts/OmniBlackRegular.ttf"
+    },
+    "Engravers Gothic BT": {
+      "400": "public/fonts/EngraversGothic BT Regular.ttf"
+    }
+  },
+  "maps": {
+    "original": {
+      "1": "City",
+      "2": "Omni Black",
+      "3": "Engravers Gothic BT",
+      "4": "Omni Black",
+      "7": "City"
+    },
+    "oracle": {
+      "2": "City",
+      "3": "Engravers Gothic BT",
+      "4": "Omni Black",
+      "5": "Omni Black",
+      "6": "City"
+    },
+    "mogorta": {
+      "3": "City",
+      "4": "City",
+      "5": "Engravers Gothic BT",
+      "6": "Omni Black",
+      "7": "Omni Black",
+      "8": "City"
+    },
+    "yi": {
+      "3": "City",
+      "4": "Engravers Gothic BT",
+      "5": "Omni Black",
+      "6": "City",
+      "7": "Omni Black",
+      "8": "City"
+    },
+    "varnic": {
+      "3": "City",
+      "4": "Engravers Gothic BT",
+      "5": "Omni Black",
+      "6": "Omni Black",
+      "7": "City"
+    },
+    "kobukson": {
+      "3": "Omni Black",
+      "4": "City",
+      "5": "Omni Black",
+      "8": "Engravers Gothic BT",
+      "9": "City",
+      "10": "City"
+    },
+    "legendSystems": {
+      "3": "City",
+      "4": "Omni Black",
+      "5": "Engravers Gothic BT",
+      "6": "Omni Black"
+    },
+    "blastLegend": {
+      "3": "City"
+    }
+  },
+  "prefixes": {
+    "original": [
+      ""
+    ],
+    "oracle": [
+      "refit-medium-laser-cannon",
+      "refit-standard-particle-beam"
+    ],
+    "mogorta": [
+      "refit-flak-cannon",
+      "flak",
+      "legend-flak"
+    ],
+    "yi": [
+      "refit-medium-blast-cannon",
+      "refit-ammo"
+    ],
+    "varnic": [
+      "heading",
+      "medium-laser",
+      "heavy-pulse",
+      "standard-particle",
+      "legend-heavy-pulse",
+      "legend-medium-laser",
+      "legend-standard-particle"
+    ],
+    "kobukson": [
+      "medium-blast",
+      "legend-medium-blast"
+    ],
+    "legendSystems": [
+      "legend-systems"
+    ],
+    "blastLegend": [
+      "blast-standard-heavy-pulse"
+    ]
+  }
+}
