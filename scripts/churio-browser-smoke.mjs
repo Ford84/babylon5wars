@@ -25,8 +25,9 @@ try{
  const stableEntry=text=>text.replace(/(Warship|Remove Ship) \d+/g,'$1');
  const before=stableEntry(await enemy.locator('.fleet-entry').innerText());
  await own.getByLabel(/Fleet Preset For/).selectOption('house-churio');
- assert.equal(await own.locator('.fleet-entry').count(),5);assert.equal(stableEntry(await enemy.locator('.fleet-entry').innerText()),before);
- assert.match(await own.innerText(),/4522 Points/);assert.match(await own.innerText(),/13 Sentri/);
+ assert.equal(await own.locator('.fleet-entry').count(),7);assert.equal(stableEntry(await enemy.locator('.fleet-entry').innerText()),before);
+ assert.match(await own.innerText(),/5442 Points/);assert.match(await own.innerText(),/13 Sentri/);
+ for(const name of ['Varla Prido','Harlock','Havelock','Coalarlis','Vacelini','Garaele',"Eperre'lea"])assert.ok((await own.innerText()).includes(name),'Missing vessel '+name);
  await enemy.locator('option[value="house-churio"][disabled]').waitFor({state:'attached'});
  assert.equal(await enemy.locator('option[value="house-churio"]').evaluate(option=>option.disabled),true);
  await page.screenshot({path:'browser-screens/churio-fleet.png'});
@@ -35,15 +36,15 @@ try{
  await page.getByLabel('Battlefield View').selectOption('2d');
  await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
  await page.getByRole('heading',{name:'Tactical Battlefield'}).waitFor();
- const active=await api('/games/'+id);assert.equal(active.game.status,'active');assert.equal(active.ships.length,6);
+ const active=await api('/games/'+id);assert.equal(active.game.status,'active');assert.equal(active.ships.length,8);
  await page.getByText('Power Accounting',{exact:true}).waitFor();
  assert.match(await page.locator('details').filter({has:page.getByText('Power Accounting',{exact:true})}).innerText(),/Printed Surplus.*Crew Bonus/s);
  const log=await api('/games/'+id+'/events');assert.ok(log.length>0);
  const prior=await api('/games/'+id+'/events?before='+encodeURIComponent(log[0].id));
  assert.deepEqual(prior.slice(0,Math.max(0,log.length-1)).map(e=>e.id),log.slice(1).map(e=>e.id));
  const none=await api('/games/'+id+'/events?before=unknown-cursor');assert.deepEqual(none,[]);
- for(const [name,initiative,sensors,recharge] of [['Varla Prido',4,11,13],['Mograth (Confederation Refit)',13,9,16]]){
-  const card=page.locator('.ship-status-grid button').filter({hasText:name}).first();
+ for(const [name,initiative,sensors,recharge,vessel] of [['Varla Prido',4,11,13,'Varla Prido'],['Mograth (Confederation Refit)',13,9,16,'Coalarlis']]){
+  const card=page.locator('.ship-status-grid button').filter({hasText:vessel}).first();
   const group=page.locator('details.fleet-summary-group').filter({has:card}).first();
   if(await group.count()&&!(await group.evaluate(el=>el.open)))await group.locator('summary').click();
   await card.click();
@@ -96,14 +97,14 @@ try{
  assert.match(await detached.locator('h2').innerText(),/Varla Prido/);
  const beforeMarks=await art.locator('rect[fill="#df1538"]').count();
  const pinned=active.ships.find(x=>x.label.includes('Varla Prido')).id;
- const secondId=active.ships.find(x=>x.label.includes('Mograth (Confederation Refit)')).id;
- await page.locator('.ship-status-grid button').filter({hasText:'Mograth (Confederation Refit)'}).first().click();
+ const secondId=active.ships.find(x=>x.label.includes('Coalarlis')).id;
+ await page.locator('.ship-status-grid button').filter({hasText:'Coalarlis'}).first().click();
  const secondOpened=page.waitForEvent('popup');await page.getByRole('button',{name:'Open In New Window'}).click();
  const second=await secondOpened;second.on('pageerror',e=>errors.push(e.message));
  await second.setViewportSize({width:580,height:900});
  const secondArt=second.locator('svg.live-scs-page');
  await secondArt.locator('g.scs-font-artwork #churio-refit').waitFor({state:'attached'});
- assert.match(await second.locator('.live-scs h2').innerText(),/Mograth/);
+ assert.match(await second.locator('.live-scs h2').innerText(),/Mograth|Coalarlis/);
  assert.match(await detached.locator('h2').innerText(),/Varla Prido/);
  await page.getByRole('heading',{name:'Open SCS Windows (2)',exact:true}).waitFor();
  const secondBefore=await secondArt.locator('rect[fill="#df1538"]').count();

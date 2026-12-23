@@ -12,7 +12,7 @@ import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 
 const players=[{user_id:'a',role:'host'},{user_id:'b',role:'player'}];
 const enemy={ownerId:'b',catalogId:PRIMUS.id,q:17,r:10,facing:0,speed:1,fighterFlights:{}};
-const positions=[[14,13],[12,17],[12,19],[12,21],[12,23]];
+const positions=[[14,13],[12,17],[12,19],[12,21],[12,23],[10,19],[10,21]];
 const units=s=>[...s.ships,...activeShuttles(s).map(shuttleCombatUnit),...activeFighterFlights(s)]
  .map(u=>({...u,sameHexPrevious:s.approaches?.[u.id]??{}}));
 
@@ -34,7 +34,7 @@ for(const solo of [false,true])test(`complete House Churio ${solo?'solo':'multip
  }:e);
  const rows=validateFleet(fleet,players,'standard').map((e,i)=>{
   const hull=getBuiltinShip(e.catalogId);
-  return {id:i?'churio-'+i:'enemy',label:hull.name,owner_id:e.ownerId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,
+  return {id:i?'churio-'+i:'enemy',label:e.vesselName??hull.name,owner_id:e.ownerId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,
    private_state:{trial:{libraryId:hull.id,shipDataRevision:hull.dataRevision,fighterFlights:e.fighterFlights}}};
  });
  const members=solo?players.map(p=>p.user_id==='b'?{...p,role:'passive'}:p):players;
@@ -42,7 +42,7 @@ for(const solo of [false,true])test(`complete House Churio ${solo?'solo':'multip
  const events=[];
  let ownershipChecked=false,hiddenChecked=false,steps=0;
  const die=(sides,context)=>sides===20&&context?.label?.includes('Initiative')?10:sides===20?1:Math.min(sides,4);
- while(s.status==='active'&&steps++<400){
+ while(s.status==='active'&&steps++<600){
   const actor=requiredActors(s)[0];
   assert.ok(actor,`No actor at turn ${s.turn}, ${s.phase}`);
   if(solo)assert.equal(actor,'a');
