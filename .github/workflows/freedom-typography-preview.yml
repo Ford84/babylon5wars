@@ -1,0 +1,16 @@
+name: Freedom typography reconstruction preview
+on:
+  push:
+    branches: [freedom-station-font-rebuild]
+    paths: ['.github/workflows/freedom-typography-preview.yml','scripts/rebuild-freedom-typography.py']
+jobs:
+  reconstruct:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install lxml
+      - run: python scripts/rebuild-freedom-typography.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freedom-reconstructed-svg
+          path: typography-preview/
