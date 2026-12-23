@@ -62,3 +62,8 @@ export function tacticalContextGuard(onUnavailable){
   retire(){retired=true;}
  };
 }
+
+// Celestial rotation is independent of zoom. Local effects require proximity.
+export function terrainEffectAnimationActive({celestial=false,graphics=null,hasView=false,visible=true,hexPixels=0,wasActive=false}){
+ return celestial||(!graphics?visible:hasView&&terrainAnimationActive({visible,hexPixels,wasActive,threshold:graphics.animateAt}));
+}
