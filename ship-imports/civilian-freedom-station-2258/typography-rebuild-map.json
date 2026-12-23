@@ -1,5 +1,5 @@
 {
-  "status": "Original station roles verified against native source declarations; imported libraries remain provisional pending source or geometric verification. Badloc ICG title differs from previous proposed three-family mapping; approval required before applying.",
+  "status": "Game role standard established from existing repository typography review; imported glyph mappings are role-based candidates for reconstruction, not proof of outline identity. Visual and font loading acceptance required.",
   "stylesheet": "src/style.css",
   "fonts": {
     "City": {
@@ -14,6 +14,12 @@
     },
     "Badloc ICG": {
       "400": "public/fonts/Badloc ICG.ttf"
+    },
+    "OCR-A BT": {
+      "400": "public/fonts/OCR-a___.ttf"
+    },
+    "City Medium Italic": {
+      "400": "public/fonts/City MediumItalic.ttf"
     }
   },
   "maps": {
@@ -27,39 +33,39 @@
     "oracle": {
       "2": "City",
       "3": "Engravers Gothic BT",
-      "4": "Omni Black",
+      "4": "Badloc ICG",
       "5": "Omni Black",
-      "6": "City"
+      "6": "OCR-A BT"
     },
     "mogorta": {
       "3": "City",
       "4": "City",
       "5": "Engravers Gothic BT",
-      "6": "Omni Black",
+      "6": "Badloc ICG",
       "7": "Omni Black",
-      "8": "City"
+      "8": "OCR-A BT"
     },
     "yi": {
-      "3": "City",
+      "3": "OCR-A BT",
       "4": "Engravers Gothic BT",
       "5": "Omni Black",
       "6": "City",
-      "7": "Omni Black",
+      "7": "Badloc ICG",
       "8": "City"
     },
     "varnic": {
       "3": "City",
       "4": "Engravers Gothic BT",
-      "5": "Omni Black",
+      "5": "Badloc ICG",
       "6": "Omni Black",
-      "7": "City"
+      "7": "OCR-A BT"
     },
     "kobukson": {
       "3": "Omni Black",
       "4": "City",
-      "5": "Omni Black",
+      "5": "Badloc ICG",
       "8": "Engravers Gothic BT",
-      "9": "City",
+      "9": "OCR-A BT",
       "10": "City"
     },
     "legendSystems": {
@@ -124,5 +130,20 @@
     "legend": "City 7.5937",
     "damageTrack": "City 5",
     "badlocBlob": "7b60d01a69079cc931e64728ebcdf22af9146e69"
+  },
+  "authority": {
+    "reference": "docs/historical-scs/typography/centauri-accelerator-primus-v1-2e-s5.json",
+    "stylesheet": "src/style.css",
+    "policy": "Use developer-established role mapping and bundled font files, not imported glyph outlines or exported font declarations.",
+    "roles": {
+      "title": "Badloc ICG",
+      "nameCounter": "Badloc ICG",
+      "body": "City",
+      "armour": "Engravers Gothic BT",
+      "weaponNumbers": "Omni Black",
+      "sectionNames": "Omni Black",
+      "movement": "OCR-A BT",
+      "specialRules": "City Medium Italic"
+    }
   }
 }
