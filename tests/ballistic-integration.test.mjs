@@ -177,3 +177,14 @@ test('AI salvo policy respects empty stores, cadence, magazine and independent a
  assert.deepEqual(aiBallisticSalvoPlan(mount,target,'ship'),{count:3,mode:'saturation'});
  assert.equal(aiBallisticSalvoPlan({...mount,stored:1,aiFiniteAmmo:true},{...target,distance:24},'ship'),null);
 });
+
+test('AI conservation distinguishes magazine stock from single-shot capacity and selected warhead range',()=>{
+ const m={stored:1,capacity:1,aiFiniteAmmo:true,magazineRemaining:4};
+ const target={kind:'ship',distance:19,limit:30,missileChoices:[{code:'H',limit:20}]};
+ assert.deepEqual(aiBallisticSalvoPlan(m,target,'ship'),{count:1,mode:'normal'});
+ assert.equal(aiBallisticSalvoPlan({...m,magazineRemaining:1},target,'ship'),null);
+ assert.deepEqual(aiBallisticSalvoPlan({...m,magazineRemaining:1},{...target,distance:10},'ship'),{count:1,mode:'normal'});
+ const rechargeable={stored:6,capacity:6,aiSaturationAllowed:true};
+ assert.deepEqual(aiBallisticSalvoPlan(rechargeable,{kind:'fighter-flight',distance:5,limit:25},'ship'),{count:1,mode:'normal'});
+ assert.deepEqual(aiBallisticSalvoPlan(rechargeable,{kind:'ship',distance:5,limit:25},'ship'),{count:3,mode:'saturation'});
+});
