@@ -177,12 +177,15 @@ export function aiEnergyMineHex(s,playerId,units,hexTargets){
  return ranked.length?{q:ranked[0].h.q,r:ranked[0].h.r}:null;
 }
 // One legal target per mount, or one legal mine target hex.
-export function aiBallisticLaunchCommand(s,playerId,units){
+export function aiBallisticLaunchCommand(s,playerId,units,{targetPolicy=null}={}){
  const ready=aiBallisticReadiness(s,playerId,units)[0];
  if(!ready)return null;
+ const policy=targetPolicy?.(ready.unitId)??null;
+ const scores=new Map((policy?.ranked??[]).map(x=>[x.targetId,x.score]));
+ const visible=policy?.visibleIds?new Set(policy.visibleIds):null;
  const orders=ready.mounts.flatMap(m=>{
   if(m.proximity){const targetHex=aiEnergyMineHex(s,playerId,units,m.hexTargets);return targetHex?[{mountId:m.mountId,salvos:[],targetHex}]:[];}
-  const targets=m.targets.filter(t=>!t.missileChoices||aiMissileChoice(t)).sort((a,b)=>a.distance-b.distance||String(a.id).localeCompare(String(b.id)));
+  const targets=m.targets.filter(t=>(!visible||visible.has(t.id))&&(!t.missileChoices||aiMissileChoice(t))).sort((a,b)=>Number(b.id===policy?.preferredId)-Number(a.id===policy?.preferredId)||(scores.get(b.id)??-Infinity)-(scores.get(a.id)??-Infinity)||a.distance-b.distance||String(a.id).localeCompare(String(b.id)));
   const target=targets[0];if(!target)return [];
   const count=ready.kind==='fighter-flight'?Math.min(m.stored,m.capacity):1;
   if(!Number.isSafeInteger(count)||count<1)return [];
