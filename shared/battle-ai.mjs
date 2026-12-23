@@ -46,7 +46,7 @@ export function aiObservation(state,actorId,ship,actionType){
  const ownShip=ship?.owner_id===actorId?structuredClone(ship):null;
  if(ownShip)ownShip.sameHexPrevious=Object.fromEntries(visible.filter(e=>!e.contactOnly&&state.approaches?.[ownShip.id]?.[e.id]).map(e=>[e.id,structuredClone(state.approaches[ownShip.id][e.id])]));
  const ownBallistics=ownShip?(state.ballisticSalvos??[]).filter(a=>a.sourceId===ownShip.id&&a.ownerId===actorId&&a.turn===state.turn&&!a.proximity&&!a.cancelled&&!a.resolved).map(a=>({targetId:a.targetId,count:a.count,origin:{...a.origin},maximumTravelRange:a.maximumTravelRange,missileType:a.missileType})):[];
- const fleetPressure={};
+ const fleetPressure=Object.create(null);
  const add=(targetId,n)=>{if(typeof targetId==='string'&&Number.isFinite(n))fleetPressure[targetId]=(fleetPressure[targetId]??0)+n;};
  const ownIds=new Set(state.ships.filter(x=>x.owner_id===actorId&&x.id!==ownShip?.id&&!x.withdrawn&&!effectiveCondition(x.private_state.trial,state.turn).shipDestroyed).map(x=>x.id));
  for(const id of ownIds)add(state.aiTargets?.[id],1);
