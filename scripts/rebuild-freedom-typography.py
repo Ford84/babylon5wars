@@ -104,9 +104,28 @@ for suffix in ['live','schematic']:
     'card-standard-particle':('M586.8 600.7498',),
     'card-flak':('M48.4219 385.291','M47.8989 382.291','M52.1489 382.291'),
     'card-medium-blast':('M0 0H2.767V5.157H3.702',)}
+   # Lift only identified symbols above the source card's white masks.
+   symbols=E.Element('{'+ns+'}g',id=card.get('id')+'-symbols')
+   group.insert(group.index(extension)+1,symbols)
+   column=78
+   halfheight={'card-medium-laser':7.701,'card-heavy-pulse':10.024,'card-standard-particle':9.45,'card-flak':7.44,'card-medium-blast':7.4015}[card.get('id')]
+   target_y=h/scale-2-factor*halfheight
+   diamond_y=target_y-factor*halfheight-7
+   # Rebuild the diamond using its original 10.125-unit standard geometry.
+   E.SubElement(symbols,'{'+ns+'}path',d=f'M{x+scale*(column-5.0625)} {y+scale*diamond_y} l{scale*5.0625} {-scale*5.0625} l{scale*5.0625} {scale*5.0625} l{-scale*5.0625} {scale*5.0625} Z',fill='white',stroke='#231f20',**{'stroke-width':str(1.125*scale)})
    changed=0
-   for pth in card.iter('{'+ns+'}path'):
-    if not pth.get('d','').startswith(signatures[card.get('id')]): continue
+   for pth in list(card.iter('{'+ns+'}path')):
+    if any(a.tag=='{'+ns+'}svg' and a is not card for a in pth.iterancestors() if a is not tree.getroot()): continue
+    pd=pth.get('d','')
+    if pd.startswith(('M577.1246','M579.375','M0 0 5.153')):
+     dm=re.fullmatch(r'matrix\(1,0,0,-1,([^,]+),([^,]+)\)',pth.get('transform',''))
+     if dm:
+      px0,py0=map(float,dm.groups())
+      fm=re.match(r'M(-?[\d.]+) (-?[\d.]+)',pd)
+      if fm and abs(px0+float(fm[1])-(dx-5))<1 and abs(py0-float(fm[2])-dy)<1:
+       pth.getparent().remove(pth)
+       continue
+    if not pd.startswith(signatures[card.get('id')]): continue
     trp=re.fullmatch(r'matrix\(1,0,0,-1,([^,]+),([^,]+)\)',pth.get('transform',''))
     if not trp: continue
     px,py=map(float,trp.groups())
@@ -115,8 +134,9 @@ for suffix in ['live','schematic']:
     fx,fy=map(float,first.groups())
     if abs(px+fx-ix)>12 or abs(py-fy-iy)>14: continue
     # Keep the enlarged icon inside the right edge and bottom of its card.
-    target_y=min(iy,h/scale-22)
-    pth.set('transform',f'translate({ix+shift} {target_y}) scale({factor}) translate({-ix} {-iy}) '+pth.get('transform'))
+    pth.set('transform',f'translate({x} {y}) scale({scale}) translate({column} {target_y}) scale({factor}) translate({-ix} {-iy}) '+pth.get('transform'))
+    pth.attrib.pop('id',None)
+    symbols.append(pth)
     changed+=1
    if not changed: raise RuntimeError('No weapon icon paths matched '+card.get('id'))
    print('Stage 2D.3',card.get('id'),'scaled icon paths',changed)
@@ -129,7 +149,9 @@ for suffix in ['live','schematic']:
    if not (0<=tx<90 and 0<ty<=h/scale): continue
    if not (abs(b)<1e-6 and abs(c)<1e-6): continue
    if spec and (t.text or '').isdigit() and abs(tx-spec[0])<5 and abs(ty-spec[1]-2)<2:
-    t.set('transform',f'matrix({a},0,0,{d},{spec[0]-advance(t.get("font-family"),t.text,float(t.get("font-size")))/2},{ty})')
+    t.set('transform',f'matrix({a*scale},0,0,{d*scale},{x+scale*(column-advance(t.get("font-family"),t.text,float(t.get("font-size")))/2)},{y+scale*(diamond_y+ty-spec[1])})')
+    t.attrib.pop('id',None)
+    symbols.append(t)
     continue
    import copy
    clone=copy.deepcopy(t)
@@ -142,6 +164,9 @@ for suffix in ['live','schematic']:
    # Remove the original glyph entirely: inherited visibility can be overridden.
    t.getparent().remove(t)
   group.insert(group.index(extension)+1,moved)
+  if spec:
+   group.remove(symbols)
+   group.insert(group.index(moved)+1,symbols)
   print('Stage 2D.2',card.get('id'),'relocated glyphs',len(moved))
  print('Stage 2D.1: six card frames extended left by 19.5 units; source viewports unchanged')
  out=root/'typography-preview';out.mkdir(exist_ok=True)
