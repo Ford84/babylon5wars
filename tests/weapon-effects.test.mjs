@@ -85,3 +85,14 @@ test('specialist playback derives identity from public terminal fields only',()=
  const multi=effect({missileType:'M',hits:6});assert.equal(multi.formationCount,6);assert.equal(multi.impactCount,3);
  assert.equal(effect({disposition:'missed',hits:0}).hit,false);
 });
+
+test('ballistic and mine playback rejects private-only payloads and reduced motion preserves outcomes',()=>{
+ const p={origin:{q:0,r:0},targetAtResolution:{q:3,r:1},disposition:'hit',count:1,hits:1,missileType:'F'};
+ assert.deepEqual(weaponEffects({event_type:'ballistic_salvo_disposition',...p}),[]);
+ assert.deepEqual(weaponEffects({event_type:'energy_mine_roll',mine:{revealed:true,stage:'complete',origin:p.origin,target:p.targetAtResolution,impact:{kind:'hit',hex:p.targetAtResolution}}}),[]);
+ const [hit]=weaponEffects({event_type:'ballistic_salvo_disposition',public:p});
+ assert.equal(sampleWeaponEffect(hit,0,true).t,1);assert.equal(sampleWeaponEffect(hit,0,true).impact,0);
+ assert.equal(sampleWeaponEffect(hit,620,true).impact,1);assert.equal(sampleWeaponEffect(hit,1040,true).visible,false);
+ const [miss]=weaponEffects({event_type:'ballistic_salvo_disposition',public:{...p,disposition:'missed',hits:0}});
+ assert.equal(sampleWeaponEffect(miss,620,true).impact,0);
+});
