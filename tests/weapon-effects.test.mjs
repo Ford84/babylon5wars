@@ -25,12 +25,12 @@ test('public ballistic playback uses saved geometry and terminal result without 
  const event={id:'event-1',event_type:'ballistic_salvo_disposition',public:{origin:{q:1,r:2},targetAtResolution:{q:8,r:3},targetAtLaunch:{q:4,r:3},disposition:'hit',count:3,hits:1,intercepted:2,privateMount:'secret'}};
  const before=structuredClone(event);
  assert.equal(isWeaponPlaybackEvent(event),true);
- const [effect]=weaponEffects(event);
+ const effect=weaponEffects(event).find(e=>e.id==='event-1-remaining');
  assert.deepEqual(effect.from,{q:1,r:2});assert.deepEqual(effect.to,{q:8,r:3});
  assert.equal(effect.hit,true);assert.equal(effect.intercepted,2);assert.equal(effect.privateMount,undefined);
  assert.equal(sampleWeaponEffect(effect,620).impact,1);
  assert.deepEqual(event,before);
- for(const disposition of ['missed','intercepted'])assert.equal(sampleWeaponEffect(weaponEffects({...event,public:{...event.public,disposition}})[0],620).impact,0);
+ for(const disposition of ['missed','intercepted'])assert.ok(weaponEffects({...event,public:{...event.public,disposition}}).filter(e=>e.effect==='ballistic'&&!e.interceptionFlash).every(e=>sampleWeaponEffect(e,620).impact===0));
  for(const disposition of ['cancelled','out_of_range','target_unavailable','area_effect_resolved'])assert.deepEqual(weaponEffects({...event,public:{...event.public,disposition}}),[]);
  assert.deepEqual(weaponEffects({...event,public:{...event.public,origin:null}}),[]);
 });
@@ -40,4 +40,14 @@ test('ballistic formations are bounded and use only public weapon identity',()=>
  const [missile]=weaponEffects(event);assert.equal(missile.projectile,'missile');assert.equal(missile.formationCount,6);assert.equal(missile.count,20);
  const [torpedo]=weaponEffects({...event,public:{...event.public,weaponId:'ion-torpedo',count:2}});assert.equal(torpedo.projectile,'torpedo');assert.equal(torpedo.formationCount,2);assert.notEqual(torpedo.colour,missile.colour);
  const [unknown]=weaponEffects({...event,public:{...event.public,weaponId:undefined,missileType:'secret'}});assert.equal(unknown.projectile,'generic');assert.equal(unknown.missileType,undefined);
+});
+
+test('ballistic interception separates stopped projectiles from survivors',()=>{
+ const event={id:'s',event_type:'ballistic_salvo_disposition',public:{origin:{q:0,r:0},targetAtResolution:{q:10,r:0},count:4,hits:1,intercepted:2,disposition:'hit'}};
+ const effects=weaponEffects(event),stopped=effects.find(e=>e.interceptionFlash),remaining=effects.find(e=>e.id==='s-remaining');
+ assert.equal(stopped.formationCount,2);assert.equal(remaining.formationCount,2);
+ assert.ok(stopped.to.q<remaining.to.q);assert.equal(remaining.hit,true);
+ assert.ok(weaponEffects({...event,public:{...event.public,disposition:'intercepted'}}).every(e=>e.id!=='s-remaining'));
+ const miss=weaponEffects({...event,public:{...event.public,intercepted:0,hits:0,disposition:'missed',missReason:'interception_modifier'}});
+ assert.ok(miss.some(e=>e.effect==='ballistic-defence'));assert.equal(miss.find(e=>e.id==='s-remaining').hit,false);
 });
