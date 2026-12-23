@@ -14,3 +14,35 @@ export function fixedGateClose(point,turn,reason){
  point.status='closed';point.closedTurn=turn;point.closeReason=reason;point.readyTurn=turn+fixedGateLimits(point.condition).delay;
  return point;
 }
+
+/** Resolve eligible requests in the formation segment. Rolls are supplied by the authoritative dice engine. */
+export function resolveFixedGateRequests(point,turn,requests,roll){
+ const eligible=requests.filter(r=>fixedGateActivationAllowed(point,turn,r.distance)&&Number.isInteger(r.duration)&&r.duration>=1&&r.duration<=fixedGateLimits(point.condition).duration);
+ if(!eligible.length)return null;
+ const nearest=Math.min(...eligible.map(r=>r.distance));
+ const contenders=eligible.filter(r=>r.distance===nearest);
+ const owners=[...new Set(contenders.map(r=>r.ownerId))];
+ let winner=owners[0];
+ if(owners.length>1){
+  let tied=owners;
+  for(let attempt=0;tied.length>1;attempt++){
+   if(attempt>=100)throw Error('Fixed gate tie remains unresolved');
+   const scores=tied.map(id=>({id,score:roll(id)}));
+   const high=Math.max(...scores.map(r=>r.score));
+   tied=scores.filter(r=>r.score===high).map(r=>r.id);
+  }
+  winner=tied[0];
+ }
+ const request=contenders.find(r=>r.ownerId===winner);
+ Object.assign(point,{status:'open',openedTurn:turn,activeTurn:turn,closeAfterTurn:turn+request.duration-1,requestedBy:winner});
+ return request;
+}
+export function settleFixedGateTurn(point,turn){
+ if(point.status!=='open')return false;
+ const duration=fixedGateLimits(point.condition).duration;
+ if(!fixedGateOperational(point)||turn>=Math.min(point.closeAfterTurn??Infinity,point.openedTurn+duration-1)){
+  fixedGateClose(point,turn,!fixedGateOperational(point)?'damage-or-disruption':'programmed-duration');
+  return true;
+ }
+ return false;
+}
