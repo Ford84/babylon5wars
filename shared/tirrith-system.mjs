@@ -42,3 +42,9 @@ export function registerTirrithStation(rows,players,mapPreset,configuration,hull
  const row={id:'tirrith-freedom-station',owner_id:configuration.ownerId,label:'Freedom Station',...anchor,facing:0,speed:0,private_state:{trial:{id:'tirrith-freedom-station',ownerId:configuration.ownerId,libraryId:hull.id,shipDataRevision:hull.dataRevision,...anchor,facing:0,speed:0,baseRotation:'clockwise',fleetService:rows.find(r=>r.owner_id===configuration.ownerId)?.private_state?.trial?.fleetService??'standard',fighterFlights:configuration.fighterFlights??{},fighterAmmo:configuration.fighterAmmo??{},hangarConversions:configuration.hangarConversions??{},boarding:configuration.boarding??{},blastLoadout:configuration.blastLoadout??{}}}};
  const result=[...rows,row];validateTirrithStationRows(result,mapPreset);return result;
 }
+
+export function tirrithGatePoint(mapPreset){
+ if(mapPreset!=='tirrith_system')return null;
+ const gate=tirrithInstallations()[1];
+ return {id:gate.id,kind:'jump-point',fixedGate:true,label:gate.label,...gate.hex,facing:3,openedTurn:1,activeTurn:1,status:'open',sourceEnvironment:'normal-space',endpointEnvironment:'normal-space',destinationEnvironment:'hyperspace',vortexRole:'entry'};
+}
