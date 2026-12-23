@@ -30,16 +30,19 @@ export function setupJumpReinforcements(s,requested){
  assert(Array.isArray(requested)&&requested.length>0&&requested.length<=s.ships.length,'Invalid reinforcement groups');
  const used=new Set(),groups=[];
  for(const [index,o] of requested.entries()){
+  const gate=o?.fixedGate===true?s.jumpPoints?.find(p=>p.fixedGate):null;
+  if(o?.fixedGate===true)assert(gate&&s.mapPreset==='tirrith_system','Fixed gate arrival requires Tirrith');
+  if(gate)o={...o,generatorId:o.shipIds?.[0],q:gate.q,r:gate.r,facing:(gate.facing+3)%6,historical:true};
   assert(o&&Array.isArray(o.shipIds)&&o.shipIds.length&&new Set(o.shipIds).size===o.shipIds.length&&o.shipIds.includes(o.generatorId),'Choose a purchased reinforcement group and its jump generator');
   assert(integer(o.arrivalTurn,2,99)&&integer(o.facing,0,5)&&Number.isInteger(o.q)&&Number.isInteger(o.r)&&boardContains(MAP_PRESETS[s.mapPreset],o),'Invalid reinforcement arrival turn, hex or facing');
   assert(typeof o.historical==='boolean','Choose historical or scattered arrival');
   const ships=o.shipIds.map(id=>s.ships.find(u=>u.id===id)),generator=ships.find(u=>u?.id===o.generatorId);
   assert(generator&&ships.every(u=>u&&u.owner_id===generator.owner_id&&!used.has(u.id)&&!isStarbase(hull(u))&&!isOrbitalSatellite(hull(u))&&!hull(u)?.scenarioOnly&&!trial(u).chameleon),'Reinforcement ships must be distinct mobile purchased ships from one owner');
-  assert(hull(generator)?.jumpDelay>0&&hull(generator).scs.systems.some(x=>x.kind==='jump-engine')&&!effectiveCondition(trial(generator),1).shipDestroyed,'Reinforcement generator requires a working jump engine');
+  if(!gate)assert(hull(generator)?.jumpDelay>0&&hull(generator).scs.systems.some(x=>x.kind==='jump-engine')&&!effectiveCondition(trial(generator),1).shipDestroyed,'Reinforcement generator requires a working jump engine');
   assert(ships.every(u=>integer(u.speed,-10,10)),'Invalid saved reinforcement speed');
   ships.forEach(u=>used.add(u.id));
-  if(o.historical)assert(!arrivalBlocked(s,o)&&!groups.some(g=>g.historical&&g.arrivalTurn===o.arrivalTurn&&g.desired.q===o.q&&g.desired.r===o.r),'Historical reinforcement hex must be clear and unique');
-  groups.push({id:'reinforcement-'+(index+1),ownerId:generator.owner_id,shipIds:[...o.shipIds],generatorId:o.generatorId,arrivalTurn:o.arrivalTurn,desired:{q:o.q,r:o.r,facing:o.facing},historical:o.historical,status:'reserve'});
+  if(o.historical)assert(!arrivalBlocked(s,o,gate?.id)&&!groups.some(g=>g.historical&&g.arrivalTurn===o.arrivalTurn&&g.desired.q===o.q&&g.desired.r===o.r),'Historical reinforcement hex must be clear and unique');
+  groups.push({id:'reinforcement-'+(index+1),ownerId:generator.owner_id,shipIds:[...o.shipIds],generatorId:o.generatorId,arrivalTurn:o.arrivalTurn,desired:{q:o.q,r:o.r,facing:o.facing},historical:o.historical,status:'reserve',...(gate?{fixedGate:true}:{})});
  }
  const owners=new Set(s.ships.map(u=>u.owner_id));
  assert([...owners].every(owner=>s.ships.some(u=>u.owner_id===owner&&!used.has(u.id))),'Each player must begin with at least one deployed ship');
@@ -67,6 +70,7 @@ export function prepareReinforcementFormation(s,die){
  // no ordinary movement, targeting or weapon declarations occur in transit.
  for(const g of r.groups){
   if(g.status==='reserve'&&g.arrivalTurn===s.turn+1){
+   if(g.fixedGate){g.actual={...g.desired,motionFacing:g.desired.facing,initiativePenalty:0,scatter:null};g.status='forming';continue;}
    const generator=r.ships.find(u=>u.id===g.generatorId),t=trial(generator),h=hull(generator),e=effectiveCondition(t,s.turn),engine=h.scs.systems.find(x=>x.kind==='jump-engine');
    if(e.shipDestroyed||e.powerOff||e.destroyedSystems.includes(engine.id)){cancelArrival(s,g,'Generator unavailable');continue;}
    if(isCapacitorHull(h)){const cost=vorlonJumpCost(h,t,s.turn);if(capacitorCharge(t.vorlonPower)<cost||t.powerAllocation.unusedPower<cost){cancelArrival(s,g,'Insufficient jump capacitor power');continue;}Object.assign(t,payVorlonJump(h,t,s.turn));t.powerAllocation={...t.powerAllocation,unusedPower:t.powerAllocation.unusedPower-cost};}
@@ -76,10 +80,10 @@ export function prepareReinforcementFormation(s,die){
    const p={id:g.id,kind:'jump-point',shipId:g.generatorId,owner_id:g.ownerId,label:'Incoming Reinforcement Vortex',q:actual.q,r:actual.r,facing:actual.facing,status:'forming',openedTurn:s.turn,activeTurn:g.arrivalTurn,sourceEnvironment:'hyperspace',destinationEnvironment:'normal-space',generatorEnvironment:'hyperspace',endpointEnvironment:'normal-space',vortexRole:'exit',reinforcementArrival:true};
    s.jumpPoints.push(p);record(s,'reinforcement_vortex_formed',{pointId:p.id,arrivalTurn:g.arrivalTurn,point:{...p},scatter:actual.scatter});
   }else if(g.status==='forming'&&g.arrivalTurn===s.turn){
-   const p=s.jumpPoints.find(x=>x.id===g.id);
+   const p=s.jumpPoints.find(x=>g.fixedGate?x.fixedGate:x.id===g.id);
    if(!p||p.status!=='open'||p.disrupted){g.status='cancelled';record(s,'reinforcement_cancelled',{pointId:g.id});continue;}
    g.status='transit';
-   for(const id of g.shipIds){const u=r.ships.find(x=>x.id===id);recordVortexTransit(s,u,p,{arrival:true});}
+   if(!g.fixedGate)for(const id of g.shipIds){const u=r.ships.find(x=>x.id===id);recordVortexTransit(s,u,p,{arrival:true});}
    record(s,'reinforcement_transit_announced',{pointId:g.id,shipIds:g.shipIds,arrivalTurn:g.arrivalTurn});
   }
  }
@@ -105,7 +109,7 @@ export function deployArrivedReinforcements(s){
    const u=r.ships.find(x=>x.id===id),t=trial(u),h=hull(u),facing=g.actual.facing;
    Object.assign(u,{q:g.actual.q,r:g.actual.r,facing});delete u.withdrawn;delete u.escaped;delete u.escapedTo;
    t.dimensionalArrivalPenalty={turn:s.turn,penalty:g.actual.initiativePenalty};
-   t.jump??={readyTurn:1,powered:true};if(id===g.generatorId){t.jump.readyTurn=g.arrivalTurn+crewJumpDelay(h.jumpDelay,crewQuality(h));t.jump.maintaining=false;}
+   t.jump??={readyTurn:1,powered:true};if(!g.fixedGate&&id===g.generatorId){t.jump.readyTurn=g.arrivalTurn+crewJumpDelay(h.jumpDelay,crewQuality(h));t.jump.maintaining=false;}
    // The offboard approach is not a traversal of an adjacent local hex.
    delete s.lastHexEntry?.[id];delete s.lastJumpEntry?.[id];
    u.private_state.trial=projectTrial(t,s.turn);s.ships.push(u);
