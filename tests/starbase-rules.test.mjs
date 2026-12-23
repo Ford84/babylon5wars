@@ -328,7 +328,7 @@ for(const h of bases)test(h.name+': actual guided stationary battle with pre-fir
   try{s=executeBattle(JSON.parse(JSON.stringify(s)),actor,action,die);}catch(e){throw Error(h.name+' '+s.phase+' '+JSON.stringify(action),{cause:e});}
   events.push(...s.journal);
  }
- assert.ok(s.turn>=2,'No complete turn');assert.ok(phases.has('collision_resolution'),'Collision phase omitted');assert.ok(events.some(e=>e.type==='enormous_collision_resolved'));
+ assert.ok(s.turn>=2,'No complete turn '+JSON.stringify({phase:s.phase,steps,status:s.status,diceRequest:s.diceRequest,ballisticPending:s.ballisticPending,pending:s.pending,actors:requiredActors(s),lastEvents:events.slice(-8)}));assert.ok(phases.has('collision_resolution'),'Collision phase omitted');assert.ok(events.some(e=>e.type==='enormous_collision_resolved'));
  assert.ok(events.some(e=>e.type==='starbase_rotated'));assert.ok(!events.some(e=>e.type==='initiative_rolled'&&e.shipId==='base'));
  assert.ok(shots>0,'No legal starbase weapon tested');assert.ok(events.some(e=>e.type==='weapons_fired'));
  const base=s.ships.find(u=>u.id==='base');assert.equal(base.q,14);assert.equal(base.r,13);assert.equal(base.speed,0);assert.equal(base.facing,s.turn-1);
