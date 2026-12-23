@@ -32,7 +32,9 @@ export function aiEWCommand(o,baseline,targetId){
  if(e.ewLock)return baseline;
  const available=Math.max(0,e.sensorStrength+purchasedUsableEW(e,t.powerAllocation));
  if(o.terrainType==='nebula')return {...baseline,defensive:0,offensive:{}};
- const target=o.enemies.find(x=>x.id===targetId&&targetEligible(o,x));
+ const eligible=o.enemies.filter(x=>targetEligible(o,x));
+ const piercingTarget=eligible.filter(x=>(o.ownBallistics??[]).some(a=>a.targetId===x.id&&a.missileType==='P')).sort((a,b)=>Number(b.id===targetId)-Number(a.id===targetId)||a.id.localeCompare(b.id))[0];
+ const target=piercingTarget??eligible.find(x=>x.id===targetId);
  const cap=e.offensiveLimited?Math.floor(available/2):available;
  if(isLightCombatVessel(hull)){
   // Compulsory LCV allocation; do not invent a new rule when no lock is possible.
@@ -45,7 +47,7 @@ export function aiEWCommand(o,baseline,targetId){
   const linked=(o.friendlyFighters??[]).filter(f=>individualFighterEW(f)&&hexDistance(o.ownShip,f)<=30&&hexDistance(o.ownShip,target)<=30).sort((a,b)=>hexDistance(a,target)-hexDistance(b,target)||a.id.localeCompare(b.id))[0];
   if(linked){const attack=Math.min(cap-1,Math.max(2,Math.floor(available/2)));return {...baseline,offensive:{[linked.id]:1,[target.id]:attack},defensive:available-attack-1,elint:{defensive:{},disruption:{},blanket:0}};}
  }
- if(role.role==='scout'&&available>=4){const blanket= Math.max(4,Math.floor(available*.6));return {...baseline,offensive:{},defensive:available-blanket,elint:{blanket,defensive:{},disruption:{}}};}
+ if(role.role==='scout'&&available>=4&&!piercingTarget){const blanket= Math.max(4,Math.floor(available*.6));return {...baseline,offensive:{},defensive:available-blanket,elint:{blanket,defensive:{},disruption:{}}};}
  const piercing=target&&(o.ownBallistics??[]).some(a=>a.targetId===target.id&&a.missileType==='P');
  const offensive=target?Math.min(cap,Math.max(piercing?4:0,Math.ceil(available*role.offensiveFraction))):0;
  return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:available-offensive};
