@@ -9,3 +9,6 @@ export function minimumDefensiveEW(config,{available=0,sensorCriticalLoss=0,ewPr
  if(ewProhibited)return 0;
  return Math.min(available,Math.max(0,minimum-Math.floor(sensorCriticalLoss/criticalLossPerReduction)));
 }
+
+// Legacy conditions lack this field; never infer it from mixed sensorLoss.
+export const qualifyingSensorCriticalLoss=trial=>trial?.condition?.effects?.qualifyingSensorCriticalLoss??0;
