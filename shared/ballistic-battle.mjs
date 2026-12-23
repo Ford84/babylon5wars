@@ -184,13 +184,15 @@ export function aiEnergyMineHex(s,playerId,units,hexTargets,origin=null){
 export function aiBallisticSalvoPlan(m,target,kind){
  const available=Math.min(m.stored,m.capacity,m.aiSalvoLimit??m.capacity);
  if(!Number.isSafeInteger(available)||available<1)return null;
- const marginal=target.limit>0&&target.distance/target.limit>.8;
+ const choice=target.missileChoices?aiMissileChoice(target):null;
+ const limit=choice?.limit??target.limit;
+ const marginal=limit>0&&target.distance/limit>.8;
  const scarce=m.aiFiniteAmmo||kind==='fighter-flight';
- if(scarce&&marginal&&available===1&&target.kind!=='fighter-flight')return null;
+ if(scarce&&marginal&&(m.magazineRemaining??available)===1&&target.kind!=='fighter-flight')return null;
  if(m.magazineRemaining!==undefined)return {count:1,mode:'normal'};
  if(kind==='fighter-flight')return {count:marginal?1:Math.min(available,Math.max(1,Math.ceil(available/2))),mode:'normal'};
  if(m.independent)return {count:marginal?1:Math.min(available,2),mode:'normal'};
- if(m.aiSaturationAllowed&&available>1&&!marginal){
+ if(m.aiSaturationAllowed&&available>1&&!marginal&&target.kind!=='fighter-flight'){
   const count=Math.min(available,scarce?2:3);
   return {count,mode:target.kind==='fighter-flight'?'normal':'saturation'};
  }
