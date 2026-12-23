@@ -114,8 +114,8 @@ export function aiFighterOrders(o,flights,{validateOrder=()=>true,ballisticAttac
 }
 
 // Use the authoritative defensive resolver to check each candidate group.
-export function aiFighterBallisticAssignments(flights,orders,attacks,turn,firstOneRules={}){
- const out=[],used=new Set(),coverage=new Map();
+export function aiFighterBallisticAssignments(flights,orders,attacks,turn,firstOneRules={},coverage=new Map()){
+ const out=[],used=new Set();
  for(const o of orders.filter(x=>x.role==='defensive'&&x.defensiveInterceptMission)){
   const flight=flights.find(f=>f.id===o.attackerId);if(!flight)continue;
   try{
@@ -125,11 +125,11 @@ export function aiFighterBallisticAssignments(flights,orders,attacks,turn,firstO
     const ranked=attacks.flatMap(attack=>{
      try{
       const result=resolveFighterDefensiveFire({flight,turn,weaponId:o.weaponId,assignments:[{groupId:group.id,attackId:attack.id}],attacks:[attack],defensiveInterceptMission:true,firstOneRules});
-      const m=result.modifiers[attack.id],covered=coverage.get(attack.id)??0;
+      const m=result.modifiers[attack.id],covered=coverage.get(attack.id)?.modifier??0;
       return [{attack,score:Math.max(0,6-covered)*Math.max(1,-m.total),value:Math.max(1,-m.total)}];
      }catch(e){if(e instanceof RangeError)return [];throw e;}
     }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.attack.id.localeCompare(b.attack.id));
-    if(ranked.length){const x=ranked[0];out.push({flightId:flight.id,groupId:group.id,attackId:x.attack.id});used.add(group.id);coverage.set(x.attack.id,(coverage.get(x.attack.id)??0)+x.value);}
+    if(ranked.length){const x=ranked[0];out.push({flightId:flight.id,groupId:group.id,attackId:x.attack.id});used.add(group.id);const old=coverage.get(x.attack.id)??{automatic:0,modifier:0};coverage.set(x.attack.id,{...old,modifier:old.modifier+x.value});}
    }
   }catch(e){if(!(e instanceof RangeError))throw e;}
  }
