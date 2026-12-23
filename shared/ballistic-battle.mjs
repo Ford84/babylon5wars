@@ -1,3 +1,5 @@
+import {advanceHex} from './movement-rules.mjs';
+import ENERGY_MINE from './weapons/energy-mine.mjs';
 import {campaignGunInactive,surpriseRestricted} from './campaign-readiness.mjs';
 import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {terrainBlockingHexes} from './terrain-physical.mjs';
@@ -154,12 +156,32 @@ export function aiMissileChoice(target){
  const score={B:20,F:craft?18:23,H:craft?12:27,A:craft?26:12,L:15,P:craft?0:24,X:craft?0:8,M:fighter?35:0,C:9};
  return [...(target.missileChoices??[])].filter(c=>Object.hasOwn(score,c.code)).sort((a,b)=>(score[b.code]-missileType(b.code).points*.4)-(score[a.code]-missileType(a.code).points*.4)||a.code.localeCompare(b.code))[0]??null;
 }
-// One legal target per mount; proximity weapons are handled in 6D.
+// Estimate direct blast value from visible positions and a short straight-line projection.
+export function aiEnergyMineHex(s,playerId,units,hexTargets){
+ const contacts=units.filter(u=>Number.isSafeInteger(u.q)&&Number.isSafeInteger(u.r)&&!u.withdrawn&&!u.destroyed&&!u.public_state?.condition?.shipDestroyed&&!['destroyed','escaped','aboard','lost'].includes(u.status)).map(u=>{
+  const hostile=u.owner_id!==playerId&&npcAttackAllowed(s,playerId,u.owner_id);
+  let projected={q:u.q,r:u.r};
+  if(Number.isInteger(u.facing)&&Number.isFinite(u.speed))for(let i=0;i<Math.min(3,Math.abs(u.speed));i++)projected=advanceHex(projected,(u.facing+(u.speed<0?3:0))%6);
+  return {u,hostile,projected};
+ });
+ const damage=(h,p)=>{const d=ballisticDistance(h,p);return d===0?ENERGY_MINE.centreDamage:d===1?ENERGY_MINE.adjacentDamage:0;};
+ const ranked=(hexTargets??[]).map(h=>{
+  let score=0,risk=0;
+  for(const {u,hostile,projected} of contacts){
+   const now=damage(h,u),future=damage(h,projected);
+   if(hostile)score+=(now+future)/2;
+   else {risk+=Math.max(now,future);score-=3*Math.max(now,future);}
+  }
+  return {h,score,risk};
+ }).filter(x=>x.score>0&&x.risk===0).sort((a,b)=>b.score-a.score||a.h.q-b.h.q||a.h.r-b.h.r);
+ return ranked.length?{q:ranked[0].h.q,r:ranked[0].h.r}:null;
+}
+// One legal target per mount, or one legal mine target hex.
 export function aiBallisticLaunchCommand(s,playerId,units){
  const ready=aiBallisticReadiness(s,playerId,units)[0];
  if(!ready)return null;
  const orders=ready.mounts.flatMap(m=>{
-  if(m.proximity)return [];
+  if(m.proximity){const targetHex=aiEnergyMineHex(s,playerId,units,m.hexTargets);return targetHex?[{mountId:m.mountId,salvos:[],targetHex}]:[];}
   const targets=m.targets.filter(t=>!t.missileChoices||aiMissileChoice(t)).sort((a,b)=>a.distance-b.distance||String(a.id).localeCompare(String(b.id)));
   const target=targets[0];if(!target)return [];
   const count=ready.kind==='fighter-flight'?Math.min(m.stored,m.capacity):1;
