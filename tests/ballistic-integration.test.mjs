@@ -120,3 +120,11 @@ test('ballistic reporting identifies a miss caused by interception without rerol
  assert.equal(report(15,-3).missReason,undefined);
  assert.equal(report(10,0).missReason,undefined);
 });
+
+test('CSS terminal report uses public interception attribution only',()=>{
+ const s={turn:1,journal:[],ballisticSalvos:[{id:'private',publicCSSId:'salvo-1-1',turn:1,sourceId:'a',targetId:'b',count:1}]};
+ recordBallisticDispositions(s,[],[{salvoId:'salvo-1-1',hits:0,missReason:'interception_modifier'}],true);
+ assert.equal(s.journal[0].missReason,'interception_modifier');
+ assert.equal(s.journal[0].salvoId,'salvo-1-1');
+ assert.ok(!JSON.stringify(s.journal).includes('private'));
+});
