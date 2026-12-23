@@ -2,7 +2,7 @@ name: Freedom Station final validation
 on:
   push:
     branches: [freedom-station-font-rebuild]
-    paths: ['.github/workflows/freedom-final-validation.yml']
+    paths: ['.github/workflows/freedom-final-validation.yml', 'ship-imports/civilian-freedom-station-2258/ship.json', 'shared/ships/civilian/civilian-freedom-station-2258-scs.mjs']
 permissions:
   contents: write
 jobs:
