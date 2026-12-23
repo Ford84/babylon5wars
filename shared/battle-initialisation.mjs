@@ -1,3 +1,5 @@
+import {tirrithMoonHazard} from './terrain-models.mjs';
+import {MAP_PRESETS} from './battle-setup.mjs';
 import {purchaseBlastAmmo} from './freedom-refit-weapon-rules.mjs';
 import {validateIndependentBattleFlights} from './campaign-fighters.mjs';
 import {setupJumpReinforcements} from './jump-reinforcements.mjs';
@@ -50,6 +52,12 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
  if(scenario?.minefield!==undefined||scenario?.minefieldResearch!==undefined)fail('Private minefield must be supplied through the server research input');
  if(!isMapEnvironment(mapEnvironment))fail('Invalid map environment');
  const mapArtwork=mapEnvironment;
+ if(mapPreset==='tirrith_system'){
+  if(mapEnvironment!=='normal-space')fail('Tirrith requires normal space');
+  const moon=tirrithMoonHazard(MAP_PRESETS.tirrith_system);
+  if(rows.some(row=>moon.hexes.some(h=>h.q===row.q&&h.r===row.r)))fail('Cannot deploy inside the fixed lunar surface');
+  scenario={...scenario,terrainHazards:[...(scenario.terrainHazards??[]).filter(h=>h.id!==moon.id),moon]};
+ }
  if(isBlackHoleMap(mapArtwork)&&!blackHoleField(scenario.terrainHazards))scenario={...scenario,terrainHazards:battlefieldSettings(mapArtwork,mapPreset,scenario.terrainHazards??[]).terrainHazards};
  const hole=blackHoleField(scenario.terrainHazards);
  if(hole&&mapArtwork!==blackHoleMapForField(hole))fail('Black hole gravity requires the Black Hole map');
