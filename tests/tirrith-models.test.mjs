@@ -26,3 +26,23 @@ test('Tirrith graphics tiers resolve valid static GLBs with descending fallback'
   }
  }
 });
+
+import {tirrithCelestialPlacement,terrainModelPlan,terrainPhysicalObjects} from '../shared/terrain-models.mjs';
+import {MAP_PRESETS,boardHexes} from '../shared/battle-setup.mjs';
+import {hexWorld} from '../shared/map-camera.mjs';
+test('Tirrith fixed celestial placement is deterministic, separated and scenario-specific',()=>{
+ const map=MAP_PRESETS.tirrith_system;
+ const [planet,moon]=tirrithCelestialPlacement(map);
+ assert.deepEqual(tirrithCelestialPlacement(map),[planet,moon]);
+ assert.equal(planet.model.stationary,true);
+ assert.equal(moon.model.stationary,true);
+ assert.equal(moon.model.id,'planet-moon');
+ assert.ok(Math.hypot(planet.x-moon.x,planet.z-moon.z)>planet.radius+moon.radius*1.25);
+ for(const h of boardHexes(map)){
+  const p=hexWorld(h.q,h.r);
+  assert.ok(Math.hypot(p.x-planet.x,p.z-planet.z)>planet.radius);
+ }
+ assert.deepEqual(terrainModelPlan(map,[]).planets,[planet,moon]);
+ assert.deepEqual(terrainPhysicalObjects([]),[]);
+ for(const [id,other] of Object.entries(MAP_PRESETS))if(id!=='tirrith_system')assert.deepEqual(tirrithCelestialPlacement(other),[]);
+});
