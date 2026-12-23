@@ -29,3 +29,16 @@ export function validateTirrithStationRows(rows,mapPreset){
   if(row.q!==anchor.q||row.r!==anchor.r||(row.speed??0)!==0)throw RangeError('Freedom Station must occupy its fixed Tirrith hex at speed zero');
  }
 }
+
+/** Scenario-authorised installation, not a fleet purchase. No implicit owner. */
+export function registerTirrithStation(rows,players,mapPreset,configuration,hull){
+ if(configuration==null)return rows;
+ if(mapPreset!=='tirrith_system')throw RangeError('Freedom Station installation requires Tirrith');
+ if(!players.some(p=>p.user_id===configuration.ownerId))throw RangeError('Freedom Station requires an explicit participant owner');
+ if(hull?.id!==FREEDOM_STATION_HULL)throw RangeError('Missing Freedom Station 2258 SCS');
+ if(rows.some(r=>r.id==='tirrith-freedom-station'))throw RangeError('Duplicate Freedom Station installation');
+ const anchor=tirrithInstallations()[0].hex;
+ if(rows.some(r=>r.q===anchor.q&&r.r===anchor.r))throw RangeError('Freedom Station deployment hex is occupied');
+ const row={id:'tirrith-freedom-station',owner_id:configuration.ownerId,label:'Freedom Station',...anchor,facing:0,speed:0,private_state:{trial:{id:'tirrith-freedom-station',ownerId:configuration.ownerId,libraryId:hull.id,shipDataRevision:hull.dataRevision,...anchor,facing:0,speed:0,baseRotation:'clockwise',fleetService:rows.find(r=>r.owner_id===configuration.ownerId)?.private_state?.trial?.fleetService??'standard',fighterFlights:configuration.fighterFlights??{},blastLoadout:configuration.blastLoadout??{}}}};
+ const result=[...rows,row];validateTirrithStationRows(result,mapPreset);return result;
+}
