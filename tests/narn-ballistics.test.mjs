@@ -57,3 +57,32 @@ test('authoritative launcher phase accepts reviewed ion profile and keeps it sta
  assert.equal(Object.hasOwn(WEAPON_CATALOG,p.id),true);
  assert.equal(STAGED_WEAPON_CATALOG[p.id].verification.readyForCombat,false);
 });
+
+import {aiMissileChoice,aiEnergyMineHex} from '../shared/ballistic-battle.mjs';
+import {SHIP_MISSILE_TYPES,missileTargetAllowed,spendShipMissile,publicShipMissileSalvo} from '../shared/ship-missile-technology.mjs';
+test('AI specialist warhead selection respects supplied stock and target compatibility',()=>{
+ for(const code of Object.keys(SHIP_MISSILE_TYPES)){
+  for(const kind of ['ship','fighter-flight','shuttle','combat-flyer']){
+   const choice=aiMissileChoice({kind,missileChoices:[{code}]});
+   assert.equal(choice?.code??null,missileTargetAllowed(code,kind)?code:null);
+  }
+  const spaces=SHIP_MISSILE_TYPES[code].spaces,stock={stored:spaces,missileCounts:{[code]:1}};
+  assert.deepEqual(spendShipMissile(stock,'class-s-missile-rack',code),{stored:0,missileCounts:{}});
+  assert.equal(stock.stored,spaces);
+  const salvo={missileType:code,maximumTravelRange:30};
+  assert.equal(publicShipMissileSalvo(salvo).missileType,code==='M'?code:undefined);
+  assert.equal(publicShipMissileSalvo(salvo,{owner:true}).missileType,code);
+ }
+ assert.equal(aiMissileChoice({kind:'ship',missileChoices:[]}),null);
+ assert.equal(aiMissileChoice({kind:'fighter-flight',missileChoices:[{code:'B'},{code:'A'}]}).code,'A');
+});
+test('AI energy mines select legal hexes, avoid direct friendly damage and prefer lower scatter risk',()=>{
+ const s={turn:1},enemy={id:'enemy',owner_id:'b',q:10,r:10,speed:0},friend={id:'friend',owner_id:'a',q:10,r:11,speed:0};
+ const centre={q:10,r:10};
+ assert.deepEqual(aiEnergyMineHex(s,'a',[enemy],[centre]),centre);
+ assert.equal(aiEnergyMineHex(s,'a',[enemy,friend],[centre]),null);
+ assert.equal(aiEnergyMineHex(s,'a',[friend],[centre]),null);
+ assert.equal(aiEnergyMineHex(s,'a',[enemy],[]),null);
+ const moving={...enemy,facing:1,speed:3};
+ assert.ok(aiEnergyMineHex(s,'a',[moving],[centre]));
+});
