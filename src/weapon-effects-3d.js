@@ -13,7 +13,8 @@ export function createWeaponAnimator(scene,render,xy){
    if(rock){const a=head.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=.82+.14*Math.sin(x*14+y*11+z*19);a.setXYZ(i,x*k,y*k,z*k);}head.geometry.computeVertexNormals();}
    const impact=new THREE.Mesh(new THREE.RingGeometry(.7,1.1,24),new THREE.MeshBasicMaterial({color:effect.colour,transparent:true,side:THREE.DoubleSide,depthTest:false}));impact.rotation.x=-Math.PI/2;
    let beam=null,core=null;if(effect.effect==='planet-cracker'){beam=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,1,12),new THREE.MeshBasicMaterial({color:0xff963d,transparent:true,depthTest:false,depthWrite:false}));core=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,1,12),new THREE.MeshBasicMaterial({color:0xfff0a1,transparent:true,depthTest:false,depthWrite:false}));beam.renderOrder=21;core.renderOrder=22;group.add(beam,core);}
-   group.add(line,head,impact);group.renderOrder=20;scene.add(group);return {effect,group,line,head,impact,beam,core,rock};
+   const formation=[];if(effect.effect==='ballistic'){for(let i=0;i<(effect.formationCount??1);i++){const mesh=new THREE.Mesh(effect.projectile==='torpedo'?new THREE.SphereGeometry(.65,8,6):new THREE.ConeGeometry(.45,2,6),new THREE.MeshBasicMaterial({color:effect.colour,depthTest:false}));formation.push(mesh);group.add(mesh);}}
+   group.add(line,head,impact);group.renderOrder=20;scene.add(group);return {effect,group,line,head,impact,beam,core,rock,formation};
   });
   const tick=()=>{
    const elapsed=performance.now()-volley.startedAt;
@@ -21,7 +22,7 @@ export function createWeaponAnimator(scene,render,xy){
     const head={x:a.x+(b.x-a.x)*s.t,z:a.z+(b.z-a.z)*s.t},tailT=e.effect==='beam'?0:s.tail,tail={x:a.x+(b.x-a.x)*tailT,z:a.z+(b.z-a.z)*tailT};
     if(o.beam){const direction=new THREE.Vector3(head.x-a.x,0,head.z-a.z),length=direction.length();for(const mesh of [o.beam,o.core]){mesh.visible=length>0;mesh.position.set((a.x+head.x)/2,4,(a.z+head.z)/2);mesh.scale.y=Math.max(.001,length);if(length>0)mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());mesh.material.opacity=s.beamOpacity*(mesh===o.beam?.45:1);}o.line.visible=o.head.visible=o.impact.visible=false;continue;}
     o.line.geometry.attributes.position.array.set([tail.x,4,tail.z,head.x,4,head.z]);o.line.geometry.attributes.position.needsUpdate=true;o.line.geometry.computeBoundingSphere();o.line.visible=s.t<1&&!o.rock;
-    o.head.position.set(head.x,4,head.z);if(o.rock)o.head.rotation.set(s.t*4,s.t*5,s.t*2);o.head.visible=s.t<1;o.impact.position.set(b.x,4,b.z);o.impact.visible=s.impact>0;o.impact.scale.setScalar(1+(1-s.impact)*5);o.impact.material.opacity=s.impact;
+    o.head.position.set(head.x,4,head.z);if(o.rock)o.head.rotation.set(s.t*4,s.t*5,s.t*2);o.head.visible=s.t<1&&!o.formation.length;const dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz)||1;for(const [i,m] of o.formation.entries()){const offset=(i-(o.formation.length-1)/2)*1.6;m.position.set(head.x-dz/length*offset,4,head.z+dx/length*offset);m.visible=s.t<1;if(e.projectile==='torpedo'){m.scale.set(1,1,2);m.rotation.y=Math.atan2(dx,dz);}else if(Math.hypot(dx,dz)>0)m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/length,0,dz/length));}o.impact.position.set(b.x,4,b.z);o.impact.visible=s.impact>0;o.impact.scale.setScalar(1+(1-s.impact)*5);o.impact.material.opacity=s.impact;
    }
    render();if(elapsed<weaponPlaybackDuration(volley.effects))frame=requestAnimationFrame(tick);else{clear();render();}
   };tick();
