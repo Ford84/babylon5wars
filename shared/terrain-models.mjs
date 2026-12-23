@@ -7,6 +7,8 @@ export const PLANET_MODELS=Object.freeze(Object.fromEntries([
  ['planet-continental','Continental','#467fb8','earth'],['planet-gas-giant','Gas Giant','#bf9b72'],['planet-frozen','Frozen','#aac9e2','theia_prime_g'],['planet-lava','Lava','#af5632'],['planet-barren','Barren','#a59a87'],['planet-smac','SMAC','#718c70']
 ].map(([id,label,colour,replacement])=>[id,Object.freeze({id,label,colour,...(replacement?{format:'glb',url:'/models/terrain/high/'+replacement+'_1k.glb'}:{format:'glb-gzip',url:'/models/terrain/'+id+'.glb.gz'})})])));
 // Internal asset tiers only: live texture choice comes from Tactical Graphics.
+export const TIRRITH_MODEL=Object.freeze({id:'planet-tirrith',label:'Tirrith',colour:'#718c70',format:'glb',url:'/models/terrain/tirrith_low.glb',stationary:true,backgroundOnly:true});
+export const BACKGROUND_PLANET_MODELS=Object.freeze({[TIRRITH_MODEL.id]:TIRRITH_MODEL});
 export const DEFAULT_PLANET_QUALITY='high';
 export function normalisePlanetQuality(value){return value==='standard'||value==='ultra'||value==='4k'?value:DEFAULT_PLANET_QUALITY;}
 export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
@@ -16,6 +18,7 @@ export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
  // For the two replacement planets every quality uses the same source
  // geometry/materials and corresponding captured rendering profile.
  const rank={ultra:8,'4k':4,high:2,standard:1}[selected];
+ if(model.id===TIRRITH_MODEL.id)return [[4,'high','4k'],[2,'medium','high'],[1,'low','standard']].filter(([k])=>k<=rank).map(([resolution,tier,quality])=>({...model,resolution,quality,format:'glb',url:'/models/terrain/tirrith_'+tier+'.glb'}));
  if(model.id==='planet-moon')return [8,4,2,1].filter(k=>k<=rank).map(k=>({...model,quality:({8:'ultra',4:'4k',2:'high',1:'standard'})[k],resolution:k,format:'glb',url:'/models/terrain/high/luna_'+k+'k.glb'}));
  if(model.id==='planet-continental'||model.id==='planet-frozen'){
   const earth=model.id==='planet-continental',profile=earth?'earth':'theia',prefix=earth?'earth':'theia_prime_g';
