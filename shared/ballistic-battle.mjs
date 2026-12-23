@@ -92,7 +92,7 @@ export function launchOptions(ship,units,turn,{hull=hullProfile(trial(ship).libr
    const choices=warheads.flatMap(code=>{const range=ballisticLaunchLimit(launcherProfile(m,t,code,terrain),g.jammed);return missileTargetAllowed(code,target.kind??'ship')&&distance<=range?[{code,name:missileType(code).name,limit:range}]:[];});
    return g.arcAllowed&&g.losClear&&(p.magazine?choices.length:distance<=limit)?[{id:target.id,label:target.label??target.id,kind:target.kind??'ship',distance,limit:p.magazine?Math.max(...choices.map(x=>x.limit)):limit,...(p.magazine?{missileChoices:choices}:{})}]:[];
   });
-  return targets.length?[{mountId:m.id,name:p.name,...(p.confederationGenerated?{independent:true,reloadPerTurn:p.chargePerPoweredTurn}:{}),stored:p.magazine?Math.min(l.stored,1):l.stored,capacity:p.magazine?1:p.capacity,...(p.magazine?{magazineRemaining:l.stored,magazineCapacity:p.capacity}:{}),targets}]:[];
+  return targets.length?[{mountId:m.id,name:p.name,...(p.confederationGenerated?{independent:true,reloadPerTurn:p.chargePerPoweredTurn}:{}),stored:p.magazine?Math.min(l.stored,1):l.stored,capacity:p.magazine?1:p.capacity,aiSalvoLimit:Math.min(p.capacity,p.maximumShotsPerTurn??p.capacity),aiSaturationAllowed:!p.generated&&!p.magazine&&!p.confederationGenerated,aiFiniteAmmo:!!(p.finiteAmmo||p.magazine),...(p.magazine?{magazineRemaining:l.stored,magazineCapacity:p.capacity}:{}),targets}]:[];
  });
 }
 // Secret per-ship atomic commitment. Reveal only when every eligible ship has locked.
@@ -176,6 +176,22 @@ export function aiEnergyMineHex(s,playerId,units,hexTargets){
  }).filter(x=>x.score>0&&x.risk===0).sort((a,b)=>b.score-a.score||a.h.q-b.h.q||a.h.r-b.h.r);
  return ranked.length?{q:ranked[0].h.q,r:ranked[0].h.r}:null;
 }
+// Policy only: reserve scarce ammunition at marginal launch ranges.
+export function aiBallisticSalvoPlan(m,target,kind){
+ const available=Math.min(m.stored,m.capacity,m.aiSalvoLimit??m.capacity);
+ if(!Number.isSafeInteger(available)||available<1)return null;
+ const marginal=target.limit>0&&target.distance/target.limit>.8;
+ const scarce=m.aiFiniteAmmo||kind==='fighter-flight';
+ if(scarce&&marginal&&available===1&&target.kind!=='fighter-flight')return null;
+ if(m.magazineRemaining!==undefined)return {count:1,mode:'normal'};
+ if(kind==='fighter-flight')return {count:marginal?1:Math.min(available,Math.max(1,Math.ceil(available/2))),mode:'normal'};
+ if(m.independent)return {count:marginal?1:Math.min(available,2),mode:'normal'};
+ if(m.aiSaturationAllowed&&available>1&&!marginal){
+  const count=Math.min(available,scarce?2:3);
+  return {count,mode:target.kind==='fighter-flight'?'normal':'saturation'};
+ }
+ return {count:1,mode:'normal'};
+}
 // One legal target per mount, or one legal mine target hex.
 export function aiBallisticLaunchCommand(s,playerId,units,{targetPolicy=null}={}){
  const ready=aiBallisticReadiness(s,playerId,units)[0];
@@ -187,9 +203,9 @@ export function aiBallisticLaunchCommand(s,playerId,units,{targetPolicy=null}={}
   if(m.proximity){const targetHex=aiEnergyMineHex(s,playerId,units,m.hexTargets);return targetHex?[{mountId:m.mountId,salvos:[],targetHex}]:[];}
   const targets=m.targets.filter(t=>(!visible||visible.has(t.id))&&(!t.missileChoices||aiMissileChoice(t))).sort((a,b)=>Number(b.id===policy?.preferredId)-Number(a.id===policy?.preferredId)||(scores.get(b.id)??-Infinity)-(scores.get(a.id)??-Infinity)||a.distance-b.distance||String(a.id).localeCompare(String(b.id)));
   const target=targets[0];if(!target)return [];
-  const count=ready.kind==='fighter-flight'?Math.min(m.stored,m.capacity):1;
-  if(!Number.isSafeInteger(count)||count<1)return [];
-  return [{mountId:m.mountId,salvos:[{targetId:target.id,count,mode:'normal',...(target.missileChoices?{missileType:aiMissileChoice(target).code}:{})}],...(ready.kind==='fighter-flight'&&m.navigatorAvailable?{navigatorTargetId:target.id}:{})}];
+  const plan=aiBallisticSalvoPlan(m,target,ready.kind);
+  if(!plan)return [];
+  return [{mountId:m.mountId,salvos:[{targetId:target.id,...plan,...(target.missileChoices?{missileType:aiMissileChoice(target).code}:{})}],...(ready.kind==='fighter-flight'&&m.navigatorAvailable?{navigatorTargetId:target.id}:{})}];
  });
  return {type:'ballistic-launch',shipId:ready.unitId,orders};
 }
