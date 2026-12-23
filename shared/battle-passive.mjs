@@ -37,7 +37,7 @@ import {attachedPod,podMovementOptions} from './breaching-pod-battle.mjs';
 import {sourceGrapple} from './grappling-claw-battle.mjs';
 import {marineOptions} from './boarding-battle.mjs';
 import {ballisticDefenceView} from './ballistic-ship-tier.mjs';
-import {unitLaunchOptions,ballisticLaunchUnits} from './ballistic-battle.mjs';
+import {aiBallisticReadiness} from './ballistic-battle.mjs';
 import {passivePowerChoices} from './advanced-ship-state.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {incomingShipAspects} from './small-craft-pulse.mjs';
@@ -96,7 +96,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='fighter_damage'){const p=fighterExchangePrompt(s.fighterExchange),t=p.shadowTendril;command={type:'fighter-damage',slot:t?.slot??p.slots[0],...(t?{tendrilChoice:'tendril:'+([...t.options].sort((a,b)=>b.absorb-a.absorb||a.stored-b.stored||a.tendril-b.tendril)[0].tendril)}:{})};}
   else if(s.phase==='power'){const t=trial(ship),e=effectiveCondition(t,s.turn);command={type:'power',...passivePowerChoices(hullProfile(t.libraryId),t,s.turn,e.destroyedSystems,e.reactorLoss)};}
   else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
-  else if(s.phase==='ballistic_launch'){const eligible=ballisticLaunchUnits(s).find(x=>x.owner_id===id&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,attackShips(s),s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType,blockingHexes:terrainBlockingHexes(s.scenario)}).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
+  else if(s.phase==='ballistic_launch'){const eligible=aiBallisticReadiness(s,id,attackShips(s))[0];command={type:'ballistic-launch',shipId:eligible.unitId,orders:[]};}
   else if(s.phase==='ew_commit'){
    command={type:'ew',defensive:0,offensive:{}};
    const t=trial(ship),hull=hullProfile(t.libraryId);
