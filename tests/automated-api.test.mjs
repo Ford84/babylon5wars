@@ -400,7 +400,7 @@ test('all map presets persist, switch in setup, validate fleet bounds and start 
    d=(await call(path)).body;
    assert.equal(d.game.map_preset,preset);
    assert.ok(d.ships.some(ship=>ship.q===edge.q&&ship.r===edge.r));
-   const start=await call(path+'/start','p1','POST',{expectedRevision:d.game.revision});
+   const start=await call(path+'/start','p1','POST',{expectedRevision:d.game.revision,...(preset==='tirrith_system'?{tirrithStation:{ownerId:d.members[0].user_id}}:{})});
    assert.equal(start.status,200,JSON.stringify(start));
    d=(await call(path)).body;
    assert.equal(d.game.map_preset,preset);
