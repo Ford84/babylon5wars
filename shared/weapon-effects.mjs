@@ -3,7 +3,7 @@ import {advanceHex} from './movement-rules.mjs';
 export const isWeaponPlaybackEvent=e=>e?.event_type==='energy_mine_roll'&&e.public?.mine?.revealed===true&&e.public.mine.stage==='complete'||e?.event_type==='ballistic_salvo_disposition'||e?.event_type==='planet_cracker_fired'||e?.event_type==='weapons_fired'||e?.event_type==='terrain_meteor_strike';
 export function weaponEffects(event){
  if((event?.event_type??event?.type)==='energy_mine_roll'){
-  const m=(event.public??event).mine,hex=h=>h&&Number.isSafeInteger(h.q)&&Number.isSafeInteger(h.r);
+  const m=event.public?.mine,hex=h=>h&&Number.isSafeInteger(h.q)&&Number.isSafeInteger(h.r);
   if(m?.revealed!==true||m.stage!=='complete'||!hex(m.origin)||!hex(m.target)||!['hit','scatter','fizzle'].includes(m.impact?.kind))return [];
   const kind=m.impact.kind,id=event.id??m.id,origin={q:m.origin.q,r:m.origin.r},target={q:m.target.q,r:m.target.r};
   if(kind!=='fizzle'&&!hex(m.impact.hex))return [];
@@ -16,7 +16,7 @@ export function weaponEffects(event){
   return effects;
  }
  if((event?.event_type??event?.type)==='ballistic_salvo_disposition'){
-  const p=event.public??event,from=p.origin,to=p.targetAtResolution;
+  const p=event.public;if(!p)return [];const from=p.origin,to=p.targetAtResolution;
   if(!['hit','missed','intercepted'].includes(p.disposition)||!from||!to||![from.q,from.r,to.q,to.r].every(Number.isFinite))return [];
   const projectile=typeof p.weaponId==='string'&&p.weaponId.includes('torpedo')?'torpedo':typeof p.weaponId==='string'&&(p.weaponId.includes('missile')||p.weaponId.includes('rocket'))?'missile':'generic';
   // Only the terminal public event may select a specialist warhead effect.
@@ -63,7 +63,8 @@ export function weaponEffects(event){
  }
  return (event?.public?.attacks||event?.attacks||[]).filter(a=>a.from&&a.to&&[a.from.q,a.from.r,a.to.q,a.to.r].every(Number.isFinite)).map((a,i)=>({...a,delay:i*140,duration:620,colour:a.effect==='plasma'?'#9eff78':['beam','laser'].includes(a.effect)?'#ff846f':'#8ce8ff'}));
 }
-export function sampleWeaponEffect(effect,elapsed){
+export function sampleWeaponEffect(effect,elapsed,reducedMotion=false){
+ if(reducedMotion){const age=elapsed-effect.delay;return {visible:age>=0&&age<effect.duration+420,t:1,tail:1,impact:effect.hit&&effect.effect!=='planet-cracker'&&age>=effect.duration?1:0,beamOpacity:effect.effect==='planet-cracker'&&age>=0&&age<effect.duration+420?.65:0};}
  const age=elapsed-effect.delay,t=Math.max(0,Math.min(1,age/effect.duration));
  if(effect.effect==='planet-cracker')return {visible:age>=0&&age<effect.duration+420,t:Math.min(1,Math.max(0,age/180)),tail:0,impact:0,beamOpacity:age<0?0:Math.max(0,Math.min(1,(effect.duration+420-age)/420))};
  return {visible:age>=0&&age<effect.duration+420,t,tail:Math.max(0,t-(effect.effect==='ballistic'?.12:.2)),impact:effect.hit&&age>=effect.duration?Math.max(0,1-(age-effect.duration)/420):0};
