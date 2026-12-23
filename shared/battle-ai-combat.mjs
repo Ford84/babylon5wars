@@ -132,3 +132,33 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
  }
  return {...baseline,fire:{shots}};
 }
+
+ // Reserve legal interceptors after movement, using revealed incoming launch counts.
+export function aiReserveBallisticDefence(o,command,threatCount,validateShot){
+ if(!Number.isFinite(threatCount)||threatCount<=0||!Array.isArray(command.fire?.shots))return command;
+ const t=o.ownShip?.private_state?.trial,h=hullProfile(t?.libraryId);
+ if(!h||isCapacitorHull(h))return command;
+ const shots=[...command.fire.shots],candidates=[];
+ for(const m of h.weaponMounts??[]){
+  const card=h.weapons.find(w=>w.id===m.weaponId);
+  if(!card||isSlicer(card)||card.vorlonDynamicOnly)continue;
+  for(let gun=1;gun<=independentGunCount(card);gun++){
+   for(const mode of card.modes??[]){
+    const w=weaponForMode(card,mode);
+    if(!Number.isFinite(w.intercept)||w.intercept>=0)continue;
+    const shot={shipId:o.ownShip.id,mountId:m.id,gun,role:'defensive',mode};
+    if(!validateShot(shot))continue;
+    const index=shots.findIndex(x=>x.mountId===m.id&&x.gun===gun);
+    if(index>=0&&shots[index].role==='defensive')continue;
+    candidates.push({shot,index,score:-w.intercept+(index<0?10:0)});
+   }
+  }
+ }
+ const used=new Set();let remaining=Math.min(12,Math.ceil(threatCount));
+ for(const c of candidates.sort((a,b)=>b.score-a.score||a.shot.mountId.localeCompare(b.shot.mountId)||a.shot.gun-b.shot.gun)){
+  const key=c.shot.mountId+':'+c.shot.gun;if(used.has(key)||remaining<=0)continue;
+  used.add(key);remaining--;
+  if(c.index<0)shots.push(c.shot);else shots[c.index]=c.shot;
+ }
+ return {...command,fire:{...command.fire,shots}};
+}
