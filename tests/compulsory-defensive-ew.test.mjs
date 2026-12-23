@@ -16,3 +16,15 @@ test('Unconfigured hulls remain unaffected and invalid inputs rejected',()=>{
  assert.throws(()=>minimumDefensiveEW(config,{available:8,sensorCriticalLoss:-1}),RangeError);
  assert.throws(()=>minimumDefensiveEW({minimum:4,criticalLossPerReduction:0},{available:8}),RangeError);
 });
+
+import {compulsoryEWForHull,validateCompulsoryDefensiveEW} from '../shared/compulsory-defensive-ew.mjs';
+test('configured hull allocation validation uses qualifying critical loss',()=>{
+ const hull={compulsoryDefensiveEW:config},trial={condition:{effects:{qualifyingSensorCriticalLoss:2,sensorLoss:4}}};
+ const minimum=compulsoryEWForHull(hull,trial,{available:4});
+ assert.equal(minimum,3);
+ assert.throws(()=>validateCompulsoryDefensiveEW(2,minimum),RangeError);
+ assert.doesNotThrow(()=>validateCompulsoryDefensiveEW(3,minimum));
+ assert.equal(compulsoryEWForHull(hull,trial,{available:4,terrainType:'nebula'}),0);
+ assert.equal(compulsoryEWForHull(hull,trial,{available:4,ewLock:{defensive:2}}),0);
+ assert.equal(compulsoryEWForHull({},trial,{available:4}),0);
+});
