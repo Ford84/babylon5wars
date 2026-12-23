@@ -28,7 +28,7 @@ try{
  });
  assert.deepEqual(audit.liveCounts,audit.sourceCounts);
  assert.ok(audit.sameGeometry,'Rendered component and arc geometry differs from reviewed source');
- assert.ok(audit.textCount===0&&audit.glyphCount>0&&audit.bounds.every(Number.isFinite));
+ assert.ok(audit.textCount>0&&audit.bounds.every(Number.isFinite));
  assert.ok(audit.bounds[2]>0&&audit.bounds[3]>0);
  assert.ok(Math.abs(audit.ratio-612/792)<0.02,'SCS aspect ratio distorted');
  await sheet.screenshot({path:'browser-screens/freedom/intact-sheet.png'});

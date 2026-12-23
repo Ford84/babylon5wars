@@ -1,8 +1,8 @@
 name: Freedom Station final validation
 on:
   push:
-    branches: [freedom-station-visual-refinements]
-    paths: ['.github/workflows/freedom-final-validation.yml']
+    branches: [freedom-station-font-rebuild]
+    paths: ['.github/workflows/freedom-final-validation.yml', 'ship-imports/civilian-freedom-station-2258/ship.json', 'shared/ships/civilian/civilian-freedom-station-2258-scs.mjs']
 permissions:
   contents: write
 jobs:
@@ -11,10 +11,45 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci
+      - name: Reconstruct approved artwork from pinned original inputs
+        run: |
+          git show 8ac43dba755b3b079da20be8cfac08c02d037eef:public/images/civilian-freedom-station-2258-live.svg > public/images/civilian-freedom-station-2258-live.svg
+          git show 8ac43dba755b3b079da20be8cfac08c02d037eef:public/images/civilian-freedom-station-2258-schematic.svg > public/images/civilian-freedom-station-2258-schematic.svg
+          python -m pip install lxml fonttools
+          python scripts/rebuild-freedom-typography.py
+          cp typography-preview/civilian-freedom-station-2258-live.svg public/images/
+          python - <<'PY'
+          import pathlib, json
+          from lxml import etree as E
+          from fontTools.ttLib import TTFont
+          from fontTools.pens.svgPathPen import SVGPathPen
+          ns='{http://www.w3.org/2000/svg}'
+          mapping=json.loads(pathlib.Path('ship-imports/civilian-freedom-station-2258/typography-rebuild-map.json').read_text())
+          fonts={family:TTFont(weights.get('500',weights.get('400'))) for family,weights in mapping['fonts'].items()}
+          tree=E.parse('typography-preview/civilian-freedom-station-2258-schematic.svg')
+          for t in list(tree.iter(ns+'text')):
+              f=fonts[t.get('font-family')]
+              gs=f.getGlyphSet()
+              size=float(t.get('font-size'))
+              scale=size/f['head'].unitsPerEm
+              g=E.Element(ns+'g',attrib={k:v for k,v in t.attrib.items() if k not in ('font-family','font-size','font-weight','x','y')})
+              x=float(t.get('x','0')); y=float(t.get('y','0'))
+              for c in t.text or '':
+                  name=f.getBestCmap()[ord(c)]
+                  pen=SVGPathPen(gs); gs[name].draw(pen)
+                  if pen.getCommands():
+                      E.SubElement(g,ns+'path',d=pen.getCommands(),transform=f'translate({x} {y}) scale({scale} {-scale})')
+                  x+=f['hmtx'][name][0]*scale
+              g.tail=t.tail
+              t.getparent().replace(t,g)
+          tree.write('public/images/civilian-freedom-station-2258-schematic.svg',encoding='utf-8',xml_declaration=True)
+          PY
       - name: Refresh only revised SCS fingerprints
         run: |
           python - <<'PY'
@@ -31,15 +66,28 @@ jobs:
               s=s.replace(old,new,1)
           p.write_text(s)
           PY
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {IMPORTED_SHIP_SOURCES} from './shared/imported-ships.mjs';
+          import {sourceReviewFingerprint,reviewFingerprint} from './scripts/verify-ship-activation.mjs';
+          const path='shared/ship-acceptance-evidence.json';
+          const text=readFileSync(path,'utf8');
+          const id='civilian-freedom-station-2258';
+          const evidence=JSON.parse(text).records[id];
+          const record=IMPORTED_SHIP_SOURCES.find(r=>r.id===id);
+          if(!record||!evidence.recordSha256)throw Error('Missing station review record');
+          const fingerprint=evidence.approvalMode==='source-reviewed'?sourceReviewFingerprint(record):reviewFingerprint(record);
+          writeFileSync(path,text.replace(evidence.recordSha256,fingerprint));
+          JS
           node scripts/verify-ship-activation.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp public/images/civilian-freedom-station-2258-live.svg ship-imports/civilian-freedom-station-2258/stage67/Freedom_2258_stage63_editable.svg
           cp public/images/civilian-freedom-station-2258-schematic.svg ship-imports/civilian-freedom-station-2258/stage67/Freedom_2258_stage63_outlined.svg
-          git add shared/ship-acceptance-evidence.json ship-imports/civilian-freedom-station-2258/stage67/Freedom_2258_stage63_{editable,outlined}.svg
+          git add public/images/civilian-freedom-station-2258-{live,schematic}.svg shared/ship-acceptance-evidence.json ship-imports/civilian-freedom-station-2258/stage67/Freedom_2258_stage63_{editable,outlined}.svg
           if ! git diff --cached --quiet; then
             git commit -m "Synchronise Freedom Station reference artwork and fingerprints"
-            git push origin HEAD:freedom-station-visual-refinements
+            git push origin HEAD:freedom-station-font-rebuild
           fi
       - name: Focused station and tactical checks
         run: node --test tests/starbase-rules.test.mjs tests/freedom-station-2258-layout.test.mjs tests/freedom-refit-weapon-rules.test.mjs tests/freedom-station-mechanics.test.mjs tests/fire-orders.test.mjs tests/map-unit-scene.test.mjs

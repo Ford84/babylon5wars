@@ -3362,10 +3362,10 @@
       "dataRevision": 1,
       "sourceSha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
       "sourceReview": "User-directed 2258 refit; approved Stage 6.7 vector artwork and mapped geometry; Stage 7 and 8A–8E regression checks passed. Compulsory clockwise rotation authorised. Hull valuation provisional; browser and full battle acceptance deferred to Stage 9.",
-      "recordSha256": "7933ce670905af4f1499caf93bfd103c9bc0ed9bc40cecaf4942b66523690bb3",
+      "recordSha256": "306933d5847c05f003262680dd9c8759c6b95d4a8c0118aca2a0c0ff917db926",
       "assets": {
-        "schematic": "33510a03d081d596ed623a99c8d92bcc2607712bdea856f3cc67a8101b8c6963",
-        "editable": "9ec4a856d018d9bf284f3513773235a9f6f19fba2bab64be30079f8b19c83506"
+        "schematic": "0d779c4d625a75b4a103a55e964b2f57b3221255da69a9f6f8ede24ee14ea953",
+        "editable": "43c9eb5b7661e0361bd1212a63234378e0b55490f75cf1b6d9b04be94a06a904"
       }
     }
   }

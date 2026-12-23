@@ -1,0 +1,27 @@
+name: Freedom typography reconstruction preview
+on:
+  push:
+    branches: [freedom-station-font-rebuild]
+    paths: ['.github/workflows/freedom-typography-preview.yml','scripts/rebuild-freedom-typography.py']
+jobs:
+  reconstruct:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install lxml fonttools
+      - run: python scripts/rebuild-freedom-typography.py
+      - name: Install approved fonts and render previews
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y inkscape
+          mkdir -p ~/.local/share/fonts
+          cp public/fonts/*.ttf ~/.local/share/fonts/
+          fc-cache -f
+          for f in typography-preview/*.svg; do
+            inkscape "$f" --export-width=1836 --export-filename="${f%.svg}.png"
+            inkscape "$f" --export-filename="${f%.svg}.pdf"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freedom-reconstructed-svg
+          path: typography-preview/
