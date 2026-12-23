@@ -20,3 +20,8 @@ export function compulsoryEWForHull(hull,trial,{available,terrainType,ewLock}={}
 export function validateCompulsoryDefensiveEW(defensive,minimum){
  if(defensive<minimum)throw new RangeError('Compulsory defensive EW requires at least '+minimum+' points');
 }
+
+export function allocateCompulsoryEW({available,minimum,offensiveCap=available,targetId,preferredOffensive=available}){
+ const offensive=targetId?Math.max(0,Math.min(offensiveCap,available-minimum,preferredOffensive)):0;
+ return {defensive:available-offensive,offensive:offensive?{[targetId]:offensive}:{}};
+}
