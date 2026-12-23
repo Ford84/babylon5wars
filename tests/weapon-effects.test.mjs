@@ -34,3 +34,10 @@ test('public ballistic playback uses saved geometry and terminal result without 
  for(const disposition of ['cancelled','out_of_range','target_unavailable','area_effect_resolved'])assert.deepEqual(weaponEffects({...event,public:{...event.public,disposition}}),[]);
  assert.deepEqual(weaponEffects({...event,public:{...event.public,origin:null}}),[]);
 });
+
+test('ballistic formations are bounded and use only public weapon identity',()=>{
+ const event={event_type:'ballistic_salvo_disposition',public:{origin:{q:0,r:0},targetAtResolution:{q:5,r:2},disposition:'hit',count:20,weaponId:'class-s-missile-rack'}};
+ const [missile]=weaponEffects(event);assert.equal(missile.projectile,'missile');assert.equal(missile.formationCount,6);assert.equal(missile.count,20);
+ const [torpedo]=weaponEffects({...event,public:{...event.public,weaponId:'ion-torpedo',count:2}});assert.equal(torpedo.projectile,'torpedo');assert.equal(torpedo.formationCount,2);assert.notEqual(torpedo.colour,missile.colour);
+ const [unknown]=weaponEffects({...event,public:{...event.public,weaponId:undefined,missileType:'secret'}});assert.equal(unknown.projectile,'generic');assert.equal(unknown.missileType,undefined);
+});
