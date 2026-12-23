@@ -74,3 +74,14 @@ test('energy mine playback requires an authorised final reveal and depicts resol
  const direct=weaponEffects({...event,public:{mine:{...mine,impact:{kind:'hit',hex:mine.target}}}});
  assert.equal(direct.length,8);assert.ok(direct.filter(e=>e.centre).every(e=>e.delay===620));
 });
+
+test('specialist playback derives identity from public terminal fields only',()=>{
+ const event={id:'special',event_type:'ballistic_salvo_disposition',public:{origin:{q:0,r:0},targetAtResolution:{q:5,r:1},disposition:'hit',count:1,hits:1,weaponId:'class-s-missile-rack'}};
+ const effect=patch=>weaponEffects({...event,public:{...event.public,...patch}})[0];
+ assert.equal(effect({privateMissileType:'F'}).specialist,null);
+ for(const [code,name] of Object.entries({F:'flash',H:'heavy',A:'anti-fighter',L:'long-range',P:'piercing',X:'harm',M:'multiwarhead',C:'chaff'}))assert.equal(effect({missileType:code}).specialist,name);
+ assert.equal(effect({weaponId:'confederation-em-missile'}).specialist,'em');
+ assert.equal(effect({weaponId:'confederation-ionic-rocket-pod'}).specialist,'ionic');
+ const multi=effect({missileType:'M',hits:6});assert.equal(multi.formationCount,6);assert.equal(multi.impactCount,3);
+ assert.equal(effect({disposition:'missed',hits:0}).hit,false);
+});
