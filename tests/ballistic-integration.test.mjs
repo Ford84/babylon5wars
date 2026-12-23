@@ -38,6 +38,14 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   const v=battleView(s,'p2').ballisticDefence[0];
   assert.equal(v.count,1);assert.ok(v.allowedGuns.includes('b:twin_nose_starboard:1'));
   const assignment={shipId:'b',mountId:'twin_nose_starboard',gun:1,attackId:v.id};
+  const coverage=new Map();
+  const planned=aiBallisticDefenceAssignments(s,s.ships,'p2',[],coverage);
+  assert.deepEqual(planned,[assignment]);
+  assert.equal(validateBallisticDefence(s,s.ships,'p2',{assignments:planned}).assignments.length,1);
+  assert.deepEqual(aiBallisticDefenceAssignments(s,s.ships,'p2',[assignment]),[]);
+  assert.deepEqual(aiBallisticDefenceAssignments(s,s.ships,'p2',[],new Map([[v.id,{automatic:1,modifier:0}]])),[]);
+  assert.deepEqual(aiBallisticDefenceAssignments(s,s.ships,'p2',[],new Map([[v.id,{automatic:0,modifier:6}]])),[]);
+  assert.throws(()=>validateBallisticDefence(s,s.ships,'p2',{assignments:[assignment,assignment]}),/unique/);
   // Attack roll=1, damage 10+10, location 6 (twin array). No primary roll needed.
   s=exec(s,'p2',{type:'defence',ballisticAssignments:[assignment]},sequence([1,10,10,6]));
   assert.equal(s.journal.filter(e=>e.type==='ballistic_salvo_disposition').length,0);
@@ -74,7 +82,7 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
  }finally{hull.weaponMounts=oldMounts;hull.weapons=oldWeapons;}
 });
 
-import {recordBallisticDispositions} from '../shared/ballistic-ship-tier.mjs';
+import {recordBallisticDispositions,aiBallisticDefenceAssignments,validateBallisticDefence} from '../shared/ballistic-ship-tier.mjs';
 test('automatic ballistic misses record range and unavailable targets once per original salvo',()=>{
  const target={id:'b',owner_id:'p2',q:30,r:10,facing:3,private_state:{trial:newVorchanTrialState('b','p2',30,10,3)}};
  const base={turn:1,sourceId:'a',targetId:'b',weaponId:'ballistic-torpedo',origin:{q:3,r:10},maximumTravelRange:5,count:1};
