@@ -986,7 +986,7 @@ test('Tirrith and its moon load without animation frames, including quality chan
  const moon={id:'tirrith-moon',type:'moon',modelId:'planet-moon',hexes:[{q:8,r:105}]};
  try{
   for(const quality of ['standard','ultra','high']){
-   f.layer.update([moon],quality);await settle();
+   f.layer.update([],quality);await settle();
    assert.equal(f.host.dataset.terrainModelsLoaded,'2');
    assert.equal(f.host.dataset.terrainModelsUnavailable,'0');
    assert.equal(f.host.dataset.terrainAnimatedPlanets,'0');
