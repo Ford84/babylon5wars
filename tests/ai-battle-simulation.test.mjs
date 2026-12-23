@@ -60,3 +60,13 @@ test('ballistic AI battle remains deterministic across JSON restoration after ev
  assertHealthy(uninterrupted);assertHealthy(restored);
  assert.deepEqual(withoutTiming(restored),withoutTiming(uninterrupted));
 });
+
+test('passive missile and mine ships decline offensive ballistic launches',()=>{
+ for(const name of ['ballistic-missile','ballistic-mine']){
+  const result=simulateBattle(name,{seed:42,turnLimit:3,modes:{red:'passive',blue:'passive'}});
+  assertHealthy(result);
+  assert.ok(result.phaseCounts.ballistic_launch>0);
+  assert.equal(result.sides.red.ballisticDispositions,0);
+  assert.equal(result.sides.blue.ballisticDispositions,0);
+ }
+});
