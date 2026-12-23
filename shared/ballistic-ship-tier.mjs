@@ -255,14 +255,13 @@ export function chooseBallisticDamage(s,playerId,command){
 }
 
  // AI uses only legal reserved guns and observable salvo size, never concealed warheads.
-export function aiBallisticDefenceAssignments(s,units,playerId,ordinaryAssignments=[]){
+export function aiBallisticDefenceAssignments(s,units,playerId,ordinaryAssignments=[],coverage=new Map()){
  const used=new Set(ordinaryAssignments.map(gunKey)),out=[];
  const entries=incomingBallisticShips(s,units,playerId);
  const candidates=entries.flatMap(e=>reserves(s,playerId).flatMap(r=>{
   const base=rating(e,r,units,s.turn);if(base===null)return [];
   return [{e,r,base,automatic:automaticBallisticIntercept(e,r,units,s.scenario)}];
  }));
- const coverage=new Map();
  while(true){
   const ranked=candidates.filter(c=>!used.has(gunKey(c.r))).map(c=>{
    const covered=coverage.get(c.e.salvo.id)??{automatic:0,modifier:0};
