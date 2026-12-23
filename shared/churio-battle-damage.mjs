@@ -171,7 +171,7 @@ export function validateChurioDamageSlots(entries){
  const used=new Set();
  for(const e of entries){
   if(e.churioDamageSlot===undefined)continue;
-  if(!churioBattleDamage(e.churioDamageSlot,e.catalogId)||used.has(e.churioDamageSlot))throw new RangeError('Invalid or duplicate Churio battle damage slot');
+  if(!churioBattleDamage(e.churioDamageSlot,e.catalogId)||(churioBattleDamage(e.churioDamageSlot,e.catalogId)?.vesselName&&churioBattleDamage(e.churioDamageSlot,e.catalogId).vesselName!==e.vesselName)||used.has(e.churioDamageSlot))throw new RangeError('Invalid or duplicate Churio battle damage slot');
   used.add(e.churioDamageSlot);
  }
 }
@@ -184,6 +184,7 @@ export function applyChurioBattleDamage(condition,hull,slot){
   if(!system||!track||!Number.isInteger(marked)||marked<0||marked>system.boxes)throw new RangeError('Invalid recorded Churio damage: '+id);
   track.marked=marked;
  }
+ if(entry.armourLoss)result.damage.armourLoss=structuredClone(entry.armourLoss);
  result.effects=structuredClone(entry.effects);
  result.damage.destroyedSections=[...entry.destroyedSections];
  result.damage.sectionsLost=[...entry.sectionsLost];
