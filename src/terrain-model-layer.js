@@ -324,7 +324,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
     if(!active())return;
     // Do not request a split Earth texture tier the GPU cannot hold.
     // Existing lower-tier fallbacks still apply; no progressive LOD change.
-    if((choice.renderProfile==='earth'||p.model.id==='planet-moon')&&choice.resolution*1024>maxTextureSize)continue;
+    if((choice.renderProfile==='earth'||p.model.id==='planet-moon'||p.model.backgroundOnly)&&choice.resolution*1024>maxTextureSize)continue;
     try{
      const acquired=[],sources=[],parts=[choice,...(choice.layers??[])];
      const spins=[],resources=[];
@@ -340,12 +340,13 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       const {outer,content,layerContents}=centreModel(source,p.radius*2,layers,choice.renderProfile==='earth');
       outer.position.set(p.x,0,p.z);
       const contents=[content,...layerContents];
-      for(let i=0;i<sources.length;i++){
+      for(let i=0;!p.model.stationary&&i<sources.length;i++){
        const spin=createPlanetAnimation(sources[i],contents[i],PLANET_ROTATION_PERIOD_SECONDS[p.model.id]);
        if(spin)spins.push(spin);
       }
-      if(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4))throw Error('Incomplete or unsynchronised planet animation');
+      if(!p.model.stationary&&(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4)))throw Error('Incomplete or unsynchronised planet animation');
       const first=spins[0],lunaFit=p.model.id==='planet-moon'?lunaFootprintFit(outer,content,p):null;
+      if(!first)lunaFit?.fit();
       const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>{spins.forEach(spin=>spin.update(dt));lunaFit?.fit();},seek:seconds=>{spins.forEach(spin=>spin.seek(seconds));lunaFit?.fit();},dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
       // Apply the same materials to all four tiers after assembling all GLB parts.
       // Earth gameplay atmosphere coverage remains represented by its hex overlay.
@@ -364,7 +365,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       // remains visible and spinning during downloads or LOD failure.
       const previous=record.current;
       if(previous){
-       animations=animations.filter(a=>a!==previous.animation);previous.animation.dispose();root.remove(previous.outer);
+       animations=animations.filter(a=>a!==previous.animation);previous.animation?.dispose();root.remove(previous.outer);
        for(const resource of previous.resources){owned=owned.filter(x=>x!==resource);resource.dispose();}
        for(const lease of previous.leases)release(lease);
        if(previous.choice.quality==='ultra')ultra--;else if(previous.choice.quality==='4k')fourK--;else if(previous.choice.quality==='high')high--;else standard--;
@@ -373,8 +374,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       }else{root.remove(record.proxy);loaded++;if(record.failed){failed--;record.failed=false;}}
       if(choice.renderProfile==='earth')earthCount++;else if(choice.renderProfile==='theia')theiaCount++;
       owned.push(...resources);root.add(outer);record.current={outer,animation,resources,leases:acquired,choice,lunaFit,fallback:choice!==choices[0]};
-      addAnimation(animation,sphereBounds(p),outer,false,null,{id:p.id,modelId:p.model.id});
-      planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});
+      if(animation){addAnimation(animation,sphereBounds(p),outer,false,null,{id:p.id,modelId:p.model.id});
+      planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});}
      }catch(error){for(const spin of spins)spin.dispose();for(const resource of resources)resource.dispose();for(const lease of acquired)release(lease);throw error;}
      if(!active())return;
      if(choice.renderProfile==='earth')earthDiagnostics.set(p.id,{id:p.id,requestedQuality,loadedQuality:choice.quality,resolution:choice.resolution,worldCentre:[p.x,0,p.z],deviceMaxTextureSize:Number.isFinite(maxTextureSize)?maxTextureSize:null,maxAnisotropy,fallback:choice!==choices[0],...earthMaterialDiagnostics(record.current.outer)});
