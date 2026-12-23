@@ -41,3 +41,39 @@ test('actual Primus carrier and Vorchan: damaged sensors and recovered fighters 
  assert.equal(nextCarrier.private_state.trial.condition.damage.tracks[sensor.id].marked,sensor.boxes);
  assert.equal(next.fighterFlights.filter(f=>f.carrierId===nextCarrier.id).flatMap(f=>f.fighters).length,5);validateCampaign(s);
 });
+
+test('Grand Campaign working condition restores into a real subsequent encounter',async()=>{
+ const {captureGrandStructures,applyGrandStructuralWork,prepareGrandStructuralMapping,checkGrandStructuralMapping}=await import('../shared/grand-campaign-structures.mjs');
+ const {captureCampaignCondition}=await import('../shared/campaign-condition.mjs');
+ const make=id=>{
+  const c=newSetup({campaignId:id,ownerId:'p1',opponentId:'p2',seed:42,scenario:testCampaignDefinition(),creationFingerprint:'e'.repeat(64)});
+  reduceSetup(c,{type:'deploy',ships:[{catalogId:'centauri-primus-v3-2e-sf',systemId:'west',hexId:'h-0-2'}]},'p1',rules);
+  reduceSetup(c,{type:'accept'},'p2',rules);
+  reduceSetup(c,{type:'deploy',ships:[{catalogId:'centauri-vorchan-v3-2e-sf',systemId:'east',hexId:'h-4-2'}]},'p2',rules);
+  reduceSetup(c,{type:'start'},'p1',rules);return c;
+ };
+ const c=make('grand-source');c.pulse=1;
+ const {battle}=encounter(c),ship=battle.ships.find(x=>x.owner_id==='p1'),t=ship.private_state.trial;
+ const u=c.units.find(x=>x.ownerId==='p1'),h=rules.lookup(u.catalogId),sensor=sensorSystem(h);
+ const structure=h.scs.systems.find(x=>x.kind==='structure'&&x.section==='primary');
+ t.condition.damage.tracks[structure.id].marked=3;
+ t.condition.damage.tracks[sensor.id].marked=sensor.boxes;
+ t.condition.damage.armourLoss={[structure.id]:1};
+ t.ammunitionReserve={testReserve:0};
+ t.condition.effects={...t.condition.effects};
+ battle.status='finished';battle.turn=5;
+ u.condition=captureCampaignCondition(battle,ship);c.revision=1;
+ const grand={members:[{id:'p1',empireId:'alpha',status:'accepted'}],tacticalRecords:{units:[{id:'strategic',empireId:'alpha',status:'available'}],links:[{id:'settled',status:'settled',finalRevision:1,unitMap:[{unitId:'strategic',tacticalUnitId:u.id}]}]}};
+ const saved=captureGrandStructures(grand,'settled',c,id=>rules.lookup(id));
+ applyGrandStructuralWork(saved,'strategic',2);
+ const restored=JSON.parse(JSON.stringify(saved)),next=make('grand-next'),nu=next.units.find(x=>x.ownerId==='p1');
+ prepareGrandStructuralMapping(restored,'p1',next,[{unitId:'strategic',tacticalUnitId:nu.id}]);
+ checkGrandStructuralMapping(restored,'strategic',nu);
+ next.pulse=1;const nextBattle=encounter(next).battle;
+ const nt=nextBattle.ships.find(x=>x.owner_id==='p1').private_state.trial;
+ assert.equal(nt.condition.damage.tracks[structure.id].marked,1);
+ assert.equal(nt.condition.damage.tracks[sensor.id].marked,sensor.boxes);
+ assert.equal(nt.condition.damage.armourLoss[structure.id],1);
+ assert.deepEqual(nt.ammunitionReserve,{testReserve:0});
+ assert.equal(restored.structures.records[0].originalPortableCondition.condition.damage.tracks[structure.id].marked,3);
+});
