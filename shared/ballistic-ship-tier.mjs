@@ -135,7 +135,7 @@ export function recordBallisticDispositions(s,units,results=[],css=false){
   if(a.turn!==s.turn||a.proximity&&!a.cancelled)continue;
   const id=css?(a.publicCSSId??'salvo-'+a.turn+'-'+(index+1)):a.id;
   if(s.journal.some(j=>j.turn===s.turn&&j.type==='ballistic_salvo_disposition'&&j.salvoId===id))continue;
-  const rows=results.filter(r=>css?(r.salvoId===id||r.salvoId?.startsWith(id+'-spread-')||r.salvoId?.startsWith(id+'-sub-')):(r.salvo.id===a.id||r.salvo.parentId===a.id));
+  const rows=results.filter(r=>css?(r.salvoId===id||r.salvoId?.startsWith(id+'-spread-')||r.salvoId?.startsWith(id+'-sub-')):((r.salvo.id===a.id||r.salvo.parentId===a.id)&&r.salvo.targetId===a.targetId));
   const target=units.find(u=>u.id===a.targetId);
   const hits=rows.reduce((n,r)=>n+(css?r.hits??0:r.result.hits??0),0);
   const intercepted=rows.reduce((n,r)=>n+(css?r.automaticInterceptionCount??0:r.result.automaticInterceptionCount??(r.result.automaticallyIntercepted?r.salvo.count:0)),0);
