@@ -23,7 +23,7 @@ export function validateTirrithStationRows(rows,mapPreset){
   const trial=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;
   return trial?.libraryId===FREEDOM_STATION_HULL;
  });
- if(stations.length>1)throw RangeError('Tirrith has only one Freedom Station');
+ if(stations.length!==1)throw RangeError('Tirrith requires exactly one Freedom Station');
  const anchor=tirrithInstallations()[0].hex;
  for(const row of stations){
   if(row.q!==anchor.q||row.r!==anchor.r||(row.speed??0)!==0)throw RangeError('Freedom Station must occupy its fixed Tirrith hex at speed zero');
