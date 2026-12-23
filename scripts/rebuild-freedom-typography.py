@@ -115,7 +115,7 @@ for suffix in ['live','schematic']:
    E.SubElement(symbols,'{'+ns+'}path',d=f'M{x+scale*(column-5.0625)} {y+scale*diamond_y} l{scale*5.0625} {-scale*5.0625} l{scale*5.0625} {scale*5.0625} l{-scale*5.0625} {scale*5.0625} Z',fill='white',stroke='#231f20',**{'stroke-width':str(1.125*scale)})
    changed=0
    for pth in list(card.iter('{'+ns+'}path')):
-    if any(a.tag=='{'+ns+'}svg' and a is not card for a in pth.iterancestors() if a is not tree.getroot()): continue
+    if card.get('id')!='card-medium-blast' and any(a.tag=='{'+ns+'}svg' and a is not card for a in pth.iterancestors() if a is not tree.getroot()): continue
     pd=pth.get('d','')
     if pd.startswith(('M577.1246','M579.375','M0 0 5.153')):
      dm=re.fullmatch(r'matrix\(1,0,0,-1,([^,]+),([^,]+)\)',pth.get('transform',''))
@@ -142,7 +142,8 @@ for suffix in ['live','schematic']:
    print('Stage 2D.3',card.get('id'),'scaled icon paths',changed)
   for t in list(card.iter('{'+ns+'}text')):
    # Nested blast symbol source is artwork, not the card's data text.
-   if any(a.tag=='{'+ns+'}svg' and a is not card for a in t.iterancestors() if a is not tree.getroot()): continue
+   nested=any(a.tag=='{'+ns+'}svg' and a is not card for a in t.iterancestors() if a is not tree.getroot())
+   if nested and card.get('id')!='card-medium-blast': continue
    tr=re.fullmatch(r'matrix\(([^)]+)\)',t.get('transform',''))
    if not tr: continue
    a,b,c,d,tx,ty=map(float,tr.group(1).split(','))
@@ -153,6 +154,7 @@ for suffix in ['live','schematic']:
     t.attrib.pop('id',None)
     symbols.append(t)
     continue
+   if nested: continue
    import copy
    clone=copy.deepcopy(t)
    clone.attrib.pop('id',None)
