@@ -126,3 +126,13 @@ test('ordinary hull preparation retains upright orientation, scale and ground al
   approx(size.x,4);approx(size.y,6);approx(size.z,14);approx(centre.x,0);approx(centre.z,0);approx(bounds.min.y,0);
  }finally{geometry.dispose();material.dispose();}
 });
+
+import {tacticalHullModel} from '../shared/ship-assets.mjs';
+import {MAP_MODEL_SCALE} from '../shared/map-unit-layout.mjs';
+test('Freedom Station tactical footprint is reduced without changing showcase scale',()=>{
+ for(const id of ['civilian-freedom-station','civilian-freedom-station-2258']){
+  const model=tacticalHullModel({public_state:{libraryId:id}});
+  assert.ok(model,id);approx(model.mapSize*MAP_MODEL_SCALE,60);
+  approx(model.previewSize,hullModel(id).previewSize);
+ }
+});
