@@ -23,7 +23,7 @@ import {isOrbitalSatellite,validateSatelliteDeployment,refreshSatelliteControl} 
 import {effectiveCondition} from './ship-condition.mjs';
 import {purchaseShipMissiles} from './ship-missile-technology.mjs';
 import {initialiseAblatedArmour} from './ablated-armour.mjs';
-import {churioBattleDamage,applyChurioBattleDamage} from './churio-battle-damage.mjs';
+import {churioBattleDamage,applyChurioBattleDamage,restoreChurioAmmunition} from './churio-battle-damage.mjs';
 import {initialisePreExistingDamage} from './pre-existing-damage.mjs';
 import {beginBattleUnreliableTurn} from './battle-unreliable.mjs';
 import {rollDie} from './dice.mjs';
@@ -119,6 +119,7 @@ export function initialiseBattleShip(row,{operations,mapEnvironment,terrainType,
   const blastPurchase=purchaseBlastAmmo(hull,t.blastLoadout??{});
   for(const [mountId,ammo] of Object.entries(blastPurchase.ammunition)){const history=n.weaponReadiness[mountId]?.[1];if(!history)throw new RangeError('Missing blast cannon weapon history');history.ammo={...ammo};}
   const launchers=initialiseBallisticLaunchers(hull,t.missileLoadout??{});if(Object.keys(launchers).length)n.ballisticLaunchers=launchers;
+  if(t.churioDamageSlot!==undefined)restoreChurioAmmunition(n,churioBattleDamage(t.churioDamageSlot,hull.id)?.ammunition);
   if(isCapacitorHull(hull))Object.assign(n,initialiseVorlonTrial(hull,n,vorlonScenarioCharge(hull,scenario,row.id)));
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
   // Scenario starts with all weapons fully armed. Reactivation subsequently starts from scratch.
