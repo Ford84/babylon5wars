@@ -46,8 +46,14 @@ export function aiObservation(state,actorId,ship,actionType){
  const ownShip=ship?.owner_id===actorId?structuredClone(ship):null;
  if(ownShip)ownShip.sameHexPrevious=Object.fromEntries(visible.filter(e=>!e.contactOnly&&state.approaches?.[ownShip.id]?.[e.id]).map(e=>[e.id,structuredClone(state.approaches[ownShip.id][e.id])]));
  const ownBallistics=ownShip?(state.ballisticSalvos??[]).filter(a=>a.sourceId===ownShip.id&&a.ownerId===actorId&&a.turn===state.turn&&!a.proximity&&!a.cancelled&&!a.resolved).map(a=>({targetId:a.targetId,count:a.count,origin:{...a.origin},maximumTravelRange:a.maximumTravelRange,missileType:a.missileType})):[];
+ const fleetPressure={};
+ const add=(targetId,n)=>{if(typeof targetId==='string'&&Number.isFinite(n))fleetPressure[targetId]=(fleetPressure[targetId]??0)+n;};
+ const ownIds=new Set(state.ships.filter(x=>x.owner_id===actorId&&x.id!==ownShip?.id&&!x.withdrawn&&!effectiveCondition(x.private_state.trial,state.turn).shipDestroyed).map(x=>x.id));
+ for(const id of ownIds)add(state.aiTargets?.[id],1);
+ for(const a of [...(state.ballisticSalvos??[]),...(state.ballisticOrders??[]).flatMap(x=>x.salvos??[])])if(a.ownerId===actorId&&a.sourceId!==ownShip?.id&&a.turn===state.turn&&!a.cancelled&&!a.resolved&&!a.proximity)add(a.targetId,a.count);
+ for(const d of state.declarations??[])for(const shot of d.fire?.shots??[])if(ownIds.has(shot.shipId)&&shot.role==='offensive')add(shot.targetId,1);
  const previousTargetId=ownShip?state.aiTargets?.[ownShip.id]??null:null;
- return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,ownBallistics,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId,...(diplomacy?{nonHostilePositions,missionGoal:npcMissionGoal(diplomacy,actorId,ownShip,friendlyPositions,state.npcObjectiveStatus??[])}: {})};
+ return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,ownBallistics,fleetPressure,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId,...(diplomacy?{nonHostilePositions,missionGoal:npcMissionGoal(diplomacy,actorId,ownShip,friendlyPositions,state.npcObjectiveStatus??[])}: {})};
 }
 function eligibleTarget(o,e){return e&&e.ownerId&&e.ownerId!==o.actorId&&!e.contactOnly&&!e.withdrawn&&!e.destroyed&&Number.isInteger(e.q)&&Number.isInteger(e.r)&&typeof e.id==='string';}
 function projectedDistance(ship,enemy){
@@ -71,7 +77,9 @@ export function rankAITargets(observation){
   const vulnerability=6*Math.max(0,Math.min(1,enemy.damageFraction??0));
   const retreat=Math.max(-3,Math.min(3,projectedDistance(ship,enemy)-distance));
   // Integer-ish heuristic scores, not a rules modifier or damage prediction.
-  const score=100-4*distance+12*arcFraction+threat+vulnerability-retreat;
+  const pressure=observation.fleetPressure?.[enemy.id]??0;
+  const coordination=Math.min(5,pressure*2)-Math.min(18,Math.max(0,pressure-3)*(1+2*(enemy.damageFraction??0)));
+  const score=100-4*distance+12*arcFraction+threat+vulnerability-retreat+coordination;
   return {targetId:enemy.id,score,distance,arcFraction,threat,vulnerability,retreat};
  }).sort((a,b)=>b.score-a.score||a.distance-b.distance||a.targetId.localeCompare(b.targetId));
 }
