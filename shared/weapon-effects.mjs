@@ -5,7 +5,8 @@ export function weaponEffects(event){
  if((event?.event_type??event?.type)==='ballistic_salvo_disposition'){
   const p=event.public??event,from=p.origin,to=p.targetAtResolution;
   if(!['hit','missed','intercepted'].includes(p.disposition)||!from||!to||![from.q,from.r,to.q,to.r].every(Number.isFinite))return [];
-  return [{id:event.id??p.salvoId,from:{q:from.q,r:from.r},to:{q:to.q,r:to.r},effect:'ballistic',delay:0,duration:620,colour:'#ffb15b',hit:p.disposition==='hit',disposition:p.disposition,count:p.count,hits:p.hits,intercepted:p.intercepted,missReason:p.missReason}];
+  const projectile=typeof p.weaponId==='string'&&p.weaponId.includes('torpedo')?'torpedo':typeof p.weaponId==='string'&&(p.weaponId.includes('missile')||p.weaponId.includes('rocket'))?'missile':'generic';
+  return [{id:event.id??p.salvoId,projectile,formationCount:Math.min(6,Math.max(1,Number.isSafeInteger(p.count)?p.count:1)),from:{q:from.q,r:from.r},to:{q:to.q,r:to.r},effect:'ballistic',delay:0,duration:620,colour:projectile==='torpedo'?'#9effe0':'#ffb15b',hit:p.disposition==='hit',disposition:p.disposition,count:p.count,hits:p.hits,intercepted:p.intercepted,missReason:p.missReason}];
  }
  if(event?.event_type==='terrain_meteor_strike'||event?.type==='terrain_meteor_strike'){
   const p=event.public??event;
@@ -28,6 +29,6 @@ export function weaponEffects(event){
 export function sampleWeaponEffect(effect,elapsed){
  const age=elapsed-effect.delay,t=Math.max(0,Math.min(1,age/effect.duration));
  if(effect.effect==='planet-cracker')return {visible:age>=0&&age<effect.duration+420,t:Math.min(1,Math.max(0,age/180)),tail:0,impact:0,beamOpacity:age<0?0:Math.max(0,Math.min(1,(effect.duration+420-age)/420))};
- return {visible:age>=0&&age<effect.duration+420,t,tail:Math.max(0,t-.2),impact:effect.hit&&age>=effect.duration?Math.max(0,1-(age-effect.duration)/420):0};
+ return {visible:age>=0&&age<effect.duration+420,t,tail:Math.max(0,t-(effect.effect==='ballistic'?.12:.2)),impact:effect.hit&&age>=effect.duration?Math.max(0,1-(age-effect.duration)/420):0};
 }
 export const weaponPlaybackDuration=effects=>Math.max(0,...effects.map(e=>e.delay+e.duration+420));
