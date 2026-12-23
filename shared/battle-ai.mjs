@@ -55,7 +55,7 @@ export function aiObservation(state,actorId,ship,actionType){
  for(const a of [...(state.ballisticSalvos??[]),...(Array.isArray(state.ballisticOrders)?state.ballisticOrders:[]).flatMap(x=>x.salvos??[])])if(a.ownerId===actorId&&a.sourceId!==ownShip?.id&&a.turn===state.turn&&!a.cancelled&&!a.resolved&&!a.proximity)add(a.targetId,a.count);
  for(const d of (state.declarations??[]).filter(d=>d.playerId===actorId))for(const shot of d.fire?.shots??[])if(ownIds.has(shot.shipId)&&shot.role==='offensive')add(shot.targetId,1);
  const previousTargetId=ownShip?state.aiTargets?.[ownShip.id]??null:null;
- return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,ownBallistics,fleetPressure,enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId,...(diplomacy?{nonHostilePositions,missionGoal:npcMissionGoal(diplomacy,actorId,ownShip,friendlyPositions,state.npcObjectiveStatus??[])}: {})};
+ return {actorId,turn:state.turn,phase:state.phase,mapPreset:state.mapPreset,mapEnvironment:state.mapEnvironment,actionType,terrainType:state.scenario?.terrainType??'clear-space',ownShip,ownBallistics,fleetPressure:{...fleetPressure},enemies:visible,friendlyPositions,enemyFighters:fighters,friendlyFighters,previousTargetId,...(diplomacy?{nonHostilePositions,missionGoal:npcMissionGoal(diplomacy,actorId,ownShip,friendlyPositions,state.npcObjectiveStatus??[])}: {})};
 }
 function eligibleTarget(o,e){return e&&e.ownerId&&e.ownerId!==o.actorId&&!e.contactOnly&&!e.withdrawn&&!e.destroyed&&Number.isInteger(e.q)&&Number.isInteger(e.r)&&typeof e.id==='string';}
 function projectedDistance(ship,enemy){
