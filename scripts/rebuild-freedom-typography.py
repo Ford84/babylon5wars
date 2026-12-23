@@ -103,7 +103,8 @@ for suffix in ['live','schematic']:
    if not clone.get('fill'):
     clone.set('fill',next((a.get('fill') for a in t.iterancestors() if a.get('fill')), '#231f20'))
    moved.append(clone)
-   t.set('visibility','hidden')
+   # Remove the original glyph entirely: inherited visibility can be overridden.
+   t.getparent().remove(t)
   group.insert(group.index(extension)+1,moved)
   print('Stage 2D.2',card.get('id'),'relocated glyphs',len(moved))
  print('Stage 2D.1: six card frames extended left by 19.5 units; source viewports unchanged')
