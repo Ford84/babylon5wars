@@ -31,6 +31,49 @@ jobs:
           (out/'gate-schematic.svg').write_bytes(data)
           (out/'outline-report.json').write_text(json.dumps(report,indent=2))
           PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Render actual bundled fonts in Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          cp -r public/fonts /tmp/gate/fonts
+          cat > /tmp/gate/render.html <<'EOF'
+          <style>
+          @font-face{font-family:City;src:url('fonts/city-medium.ttf');font-weight:500}
+          @font-face{font-family:'Badloc ICG';src:url('fonts/Badloc ICG.ttf')}
+          @font-face{font-family:'Engravers Gothic BT';src:url('fonts/EngraversGothic BT Regular.ttf')}
+          @font-face{font-family:'Omni Black';src:url('fonts/OmniBlackRegular.ttf')}
+          body{margin:0;background:white}
+          </style>
+          EOF
+          cat /tmp/gate/gate-live.svg >> /tmp/gate/render.html
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import {writeFile} from 'node:fs/promises';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true});
+          try {
+            const page=await browser.newPage({viewport:{width:650,height:830},deviceScaleFactor:2});
+            await page.goto('file:///tmp/gate/render.html');
+            await page.evaluate(async()=>{await document.fonts.ready});
+            const cdp=await page.context().newCDPSession(page);
+            await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+            const {root}=await cdp.send('DOM.getDocument');
+            const {nodeIds}=await cdp.send('DOM.querySelectorAll',{nodeId:root.nodeId,selector:'svg text'});
+            const report=[];
+            for(const nodeId of nodeIds){
+              const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
+              if(fonts.length)assert.ok(fonts.every(f=>f.isCustomFont),JSON.stringify(fonts));
+              report.push(fonts);
+            }
+            assert.ok(report.some(f=>f.length));
+            await page.locator('svg').screenshot({path:'/tmp/gate/chromium.png'});
+            await writeFile('/tmp/gate/chromium-font-report.json',JSON.stringify(report,null,2));
+          }finally{await browser.close()}
+          JS
+          rm -rf /tmp/gate/fonts /tmp/gate/render.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
