@@ -1,0 +1,37 @@
+name: Fixed gate bundle validation
+on:
+  push:
+    branches: [tirrith-map-t1]
+    paths: ['.github/workflows/gate-bundle-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: pip install -r scripts/scs-requirements.txt
+      - name: Download and validate bundle
+        run: |
+          mkdir -p /tmp/gate-bundle
+          curl -fL --max-time 120 'https://www.dropbox.com/scl/fi/aqh8m5d611ehzf0ng336x/civilian-fixed-jump-gate-bundle.zip?rlkey=y6k4dpmc67545aygi2opfdcdj&dl=1' -o /tmp/gate-bundle.zip
+          unzip -q /tmp/gate-bundle.zip -d /tmp/gate-bundle
+          find /tmp/gate-bundle -type f
+          mapfile -t manifests < <(find /tmp/gate-bundle -name ship.json)
+          test "${#manifests[@]}" -eq 1
+          bundle="$(dirname "${manifests[0]}")"
+          sha256sum "$bundle/source.pdf"
+          npm run import:ship -- "$bundle" 2>&1 | tee /tmp/gate-validation.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-import-validation
+          path: /tmp/gate-validation.log
