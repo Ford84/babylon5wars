@@ -1,6 +1,7 @@
 """Reconstruct positioned SVG text from recoverable glyph references."""
 import json, re, math, pathlib, collections
 from lxml import etree as E
+from fontTools.ttLib import TTFont
 root=pathlib.Path(__file__).resolve().parents[1]
 base=root/'ship-imports/civilian-freedom-station-2258'
 mapping=json.loads((base/'typography-rebuild-map.json').read_text())
@@ -9,6 +10,10 @@ families={p:mapping['maps'][k] for k,ps in mapping['prefixes'].items() for p in 
 reverse={v:k for group in old['maps'].values() for k,v in group.items()}
 ns='http://www.w3.org/2000/svg'
 href='{http://www.w3.org/1999/xlink}href'
+fonts={family:TTFont(root/weights.get('500',weights.get('400'))) for family,weights in mapping['fonts'].items()}
+def advance(family,char,size):
+ f=fonts[family]; glyph=f.getBestCmap().get(ord(char))
+ return f['hmtx'][glyph][0]*size/f['head'].unitsPerEm if glyph else None
 for suffix in ['live','schematic']:
  p=root/f'public/images/civilian-freedom-station-2258-{suffix}.svg'
  tree=E.parse(str(p)); counts=collections.Counter(); missing=collections.Counter()
@@ -39,6 +44,29 @@ for suffix in ['live','schematic']:
   t.text='' if char=='�' else char
   t.tail=u.tail
   u.getparent().replace(u,t);counts[family]+=1
+ # Re-centre weapon identifier runs on their existing anchor using actual font advances.
+ for g in tree.iter('{'+ns+'}g'):
+  if not re.fullmatch(r'w_\d+-number',g.get('id','')): continue
+  ts=list(g.findall('{'+ns+'}text'))
+  if not ts: continue
+  label=g.get('aria-label','')
+  if not label.isdigit(): raise RuntimeError('Missing weapon identifier label')
+  size=11.25
+  x0,y0=map(float,ts[0].get('transform').split('matrix(')[-1].rstrip(')').split(',')[-2:])
+  centre=x0+len(label)*7.6725/2
+  width=sum(advance('Omni Black',c,size) for c in label)
+  t=ts[0];t.set('transform',f'translate({centre-width/2} {y0})');t.text=label
+  for other in ts[1:]:g.remove(other)
+ # Report actual font coverage and metrics for all reconstructed text.
+ report=collections.Counter(); absent=collections.Counter()
+ for t in tree.iter('{'+ns+'}text'):
+  family=t.get('font-family'); size=float(t.get('font-size','0'))
+  if family not in fonts: continue
+  for char in t.text or '':
+   w=advance(family,char,size)
+   if w is None: absent[(family,char)]+=1
+   else: report[family]+=1
+ print('Font metric coverage',dict(report),'missing',dict(absent))
  print(suffix,dict(counts),'unresolved',dict(missing))
  if missing: raise RuntimeError('Unresolved glyph references; refusing partial output')
  out=root/'typography-preview';out.mkdir(exist_ok=True)
