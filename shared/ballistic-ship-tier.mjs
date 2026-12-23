@@ -253,3 +253,26 @@ export function chooseBallisticDamage(s,playerId,command){
  if(p.choiceType==='hitChart')hit.sideChoice=command.value;else if(p.choiceType==='regenerative')hit.regenerativeFacing=command.value;else if(p.choiceType==='system')hit.systemChoice=command.value;else if(p.choiceType==='fighterSlot')hit.fighterSlot=command.value;else if(p.choiceType==='diffuser')(hit.diffuserJournal??=[]).push(command.value);else if(p.choiceType==='rocketDiffuser')(hit.rocketDiffusers??=[]).push(command.value);else fail('Unsupported ballistic damage choice');
  s.ballisticPending=null;
 }
+
+ // AI uses only legal reserved guns and observable salvo size, never concealed warheads.
+export function aiBallisticDefenceAssignments(s,units,playerId,ordinaryAssignments=[]){
+ const used=new Set(ordinaryAssignments.map(gunKey)),out=[];
+ const entries=incomingBallisticShips(s,units,playerId);
+ const candidates=entries.flatMap(e=>reserves(s,playerId).flatMap(r=>{
+  const base=rating(e,r,units,s.turn);if(base===null)return [];
+  return [{e,r,base,automatic:automaticBallisticIntercept(e,r,units,s.scenario)}];
+ }));
+ const coverage=new Map();
+ while(true){
+  const ranked=candidates.filter(c=>!used.has(gunKey(c.r))).map(c=>{
+   const covered=coverage.get(c.e.salvo.id)??{automatic:0,modifier:0};
+   const remaining=Math.max(0,c.e.salvo.count-covered.automatic);
+   return {...c,score:remaining===0?0:c.automatic?100+remaining:Math.max(0,Math.min(-c.base,6-covered.modifier))*remaining};
+  }).filter(c=>c.score>0).sort((a,b)=>b.score-a.score||gunKey(a.r).localeCompare(gunKey(b.r))||a.e.salvo.id.localeCompare(b.e.salvo.id));
+  const c=ranked[0];if(!c)break;
+  const {r,e}=c,key=e.salvo.id,old=coverage.get(key)??{automatic:0,modifier:0};
+  used.add(gunKey(r));coverage.set(key,{automatic:old.automatic+Number(c.automatic),modifier:old.modifier+(c.automatic?0:-c.base)});
+  out.push({shipId:r.shipId,mountId:r.mountId,gun:r.gun,...(r.slicerSegment!==undefined?{slicerSegment:r.slicerSegment}:{}),attackId:key});
+ }
+ return out;
+}
