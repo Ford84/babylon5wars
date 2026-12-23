@@ -40,6 +40,7 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   const assignment={shipId:'b',mountId:'twin_nose_starboard',gun:1,attackId:v.id};
   // Attack roll=1, damage 10+10, location 6 (twin array). No primary roll needed.
   s=exec(s,'p2',{type:'defence',ballisticAssignments:[assignment]},sequence([1,10,10,6]));
+  assert.equal(s.journal.filter(e=>e.type==='ballistic_salvo_disposition').length,0);
   assert.equal(s.ballisticPending.actorId,'p2');assert.equal(s.ballisticPending.choiceType,'system');
   assert.throws(()=>exec(s,'p1',{type:'ballistic-choice',attackId:v.id,hitIndex:0,value:'twin_nose_port'}),/Wait/);
   s=exec(s,'p2',{type:'ballistic-choice',attackId:v.id,hitIndex:0,value:'twin_nose_port'},()=>1);
@@ -47,6 +48,8 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   assert.equal(s.turn,2);
   assert.equal(s.ships[1].private_state.trial.weaponReadiness.twin_nose_starboard[1].lastFiredTurn,1);
   assert.equal(s.journal.some(e=>e.type==='ballistic_damage_resolved'),true);
+  const dispositions=s.journal.filter(e=>e.type==='ballistic_salvo_disposition');
+  assert.equal(dispositions.length,1);assert.equal(dispositions[0].disposition,'hit');assert.equal(dispositions[0].hits,1);
   assert.equal(s.journal.filter(e=>e.type==='weapons_fired').flatMap(e=>e.attacks).some(a=>a.mountId==='twin_nose_port'),false);
  }finally{hull.weaponMounts=oldMounts;hull.weapons=oldWeapons;}
 });
