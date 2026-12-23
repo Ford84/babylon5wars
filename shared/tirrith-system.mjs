@@ -32,7 +32,7 @@ export function validateTirrithStationRows(rows,mapPreset){
 
 /** Scenario-authorised installation, not a fleet purchase. No implicit owner. */
 export function registerTirrithStation(rows,players,mapPreset,configuration,hull){
- if(configuration==null)return rows;
+ if(configuration==null){if(mapPreset==='tirrith_system')throw RangeError('Assign Freedom Station to a player or AI before starting');return rows;}
  if(mapPreset!=='tirrith_system')throw RangeError('Freedom Station installation requires Tirrith');
  if(!players.some(p=>p.user_id===configuration.ownerId))throw RangeError('Freedom Station requires an explicit participant owner');
  if(hull?.id!==FREEDOM_STATION_HULL)throw RangeError('Missing Freedom Station 2258 SCS');
