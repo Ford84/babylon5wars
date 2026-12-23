@@ -180,7 +180,8 @@ export function validateChurioDamageSlots(entries){
 export function applyChurioBattleDamage(condition,hull,slot){
  const entry=churioBattleDamage(slot,hull.id);
  if(!entry)throw new RangeError('Invalid Churio battle damage slot');
- const result=structuredClone(condition);
+ const result=structuredClone(entry.condition??condition);
+ if(entry.condition){for(const [id,track] of Object.entries(result.damage.tracks)){const system=hull.scs.systems.find(s=>s.id===id);if(!system||!Number.isInteger(track.marked)||track.marked<0||track.marked>system.boxes)throw new RangeError('Invalid recorded condition track '+id);}if(result.damage.shipDestroyed||result.damage.criticalCandidates?.length)throw new RangeError('Unresolved recorded ship condition');}
  for(const [id,marked] of Object.entries(entry.marked)){
   const system=hull.scs.systems.find(s=>s.id===id),track=result.damage.tracks[id];
   if(!system||!track||!Number.isInteger(marked)||marked<0||marked>system.boxes)throw new RangeError('Invalid recorded Churio damage: '+id);
