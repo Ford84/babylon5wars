@@ -52,3 +52,13 @@ export function visualBounds(items,padding=28){
 export function terrainAnimationActive({visible=true,hexPixels=0,wasActive=false,threshold=100}){
  return visible&&hexPixels>=(wasActive?threshold*.85:threshold);
 }
+
+ // One failure notification per renderer; never submit draws after loss or retirement.
+export function tacticalContextGuard(onUnavailable){
+ let retired=false,lost=false;
+ return {
+  canRender(context){return !retired&&!lost&&!context.isContextLost();},
+  lose(event){event.preventDefault();if(retired||lost)return;lost=true;onUnavailable(event.statusMessage||'WebGL context lost');},
+  retire(){retired=true;}
+ };
+}
