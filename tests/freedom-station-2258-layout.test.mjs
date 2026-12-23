@@ -419,7 +419,8 @@ test('2258 registered tactical and preview assets retain identity across compuls
   unit=rotateStarbase(h,unit,turn);
   const asset=tacticalHullModel(unit);
   assert.equal(tacticalHullModelKey(unit),h.id);
-  assert.deepEqual(tacticalAsset(asset),model);
+  // Tactical map intentionally uses the smaller station footprint; preview retains catalogue size.
+  assert.deepEqual(tacticalAsset(asset),{...model,mapSize:30});
   assert.ok(Math.abs(Math.sin(tacticalModelYaw(unit.facing,asset)-start+turn*Math.PI/3))<1e-10);
   assert.ok(Math.abs(Math.cos(tacticalModelYaw(unit.facing,asset)-start+turn*Math.PI/3)-1)<1e-10);
   assert.deepEqual([unit.q,unit.r],[10,12]);
