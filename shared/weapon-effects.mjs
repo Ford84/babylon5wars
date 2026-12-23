@@ -1,7 +1,20 @@
 import {advanceHex} from './movement-rules.mjs';
 // Presentation only. Server hit/damage outcomes never depend on animation timing.
-export const isWeaponPlaybackEvent=e=>e?.event_type==='ballistic_salvo_disposition'||e?.event_type==='planet_cracker_fired'||e?.event_type==='weapons_fired'||e?.event_type==='terrain_meteor_strike';
+export const isWeaponPlaybackEvent=e=>e?.event_type==='energy_mine_roll'&&e.public?.mine?.revealed===true&&e.public.mine.stage==='complete'||e?.event_type==='ballistic_salvo_disposition'||e?.event_type==='planet_cracker_fired'||e?.event_type==='weapons_fired'||e?.event_type==='terrain_meteor_strike';
 export function weaponEffects(event){
+ if((event?.event_type??event?.type)==='energy_mine_roll'){
+  const m=(event.public??event).mine,hex=h=>h&&Number.isSafeInteger(h.q)&&Number.isSafeInteger(h.r);
+  if(m?.revealed!==true||m.stage!=='complete'||!hex(m.origin)||!hex(m.target)||!['hit','scatter','fizzle'].includes(m.impact?.kind))return [];
+  const kind=m.impact.kind,id=event.id??m.id,origin={q:m.origin.q,r:m.origin.r},target={q:m.target.q,r:m.target.r};
+  if(kind!=='fizzle'&&!hex(m.impact.hex))return [];
+  const travel={id:id+'-travel',from:origin,to:target,effect:'energy-mine-travel',delay:0,duration:620,colour:'#a8eaff',hit:false};
+  if(kind==='fizzle')return [travel,{id:id+'-fizzle',from:target,to:target,effect:'energy-mine-fizzle',delay:620,duration:100,colour:'#9ca8b8',hit:true}];
+  const centre={q:m.impact.hex.q,r:m.impact.hex.r},effects=[travel];
+  if(kind==='scatter')effects.push({...travel,id:id+'-scatter',from:target,to:centre,delay:620,duration:320});
+  const delay=kind==='scatter'?940:620;
+  for(const [i,h] of [centre,...Array.from({length:6},(_,i)=>advanceHex(centre,i))].entries())effects.push({id:id+'-blast-'+i,from:h,to:h,effect:'energy-mine-blast',delay,duration:100,colour:i?'#75baff':'#e6fbff',hit:true,centre:i===0});
+  return effects;
+ }
  if((event?.event_type??event?.type)==='ballistic_salvo_disposition'){
   const p=event.public??event,from=p.origin,to=p.targetAtResolution;
   if(!['hit','missed','intercepted'].includes(p.disposition)||!from||!to||![from.q,from.r,to.q,to.r].every(Number.isFinite))return [];
