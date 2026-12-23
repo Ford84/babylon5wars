@@ -29,6 +29,8 @@ try{
  await page.goto('http://127.0.0.1:5173/tests/fixtures/tactical-lod.html');
  await page.waitForFunction(()=>window.audit?.length===6&&window.sample?.fighterFactories===1,null,{timeout:120000});
  const get=()=>page.evaluate(()=>({audit:window.audit,sample:window.sample}));
+ const sampleHandle=()=>page.evaluateHandle(()=>window.sample);
+ const waitDraw=async previous=>{try{await page.waitForFunction(old=>window.sample&&window.sample!==old,previous,{timeout:30000});}finally{await previous.dispose();}};
  const initial=await get(),a=initial.audit.find(x=>x.id==='a');
  const baseCache=await page.evaluate(()=>window.modelCacheStats());assert.equal(baseCache.entries,5);assert.equal(baseCache.idleReady,0);
  assert.equal(a.renderedUrl,low);assert.equal(initial.audit.find(x=>x.id==='b').renderedUrl,low);
@@ -54,8 +56,10 @@ try{
  await page.waitForRequest(r=>new URL(r.url()).pathname===white,{timeout:1000}).catch(()=>{});
  assert.ok(requests.includes(white),'Original was not requested at close focus');
  const pendingA=(await get()).audit.find(x=>x.id==='a');assert.equal(pendingA.renderedUrl,low,'Reduced instance disappeared during pending high detail');assert.equal(pendingA.unitInstanced,true,'Pending original must keep the tactical batch');
+ const beforeDetail=await sampleHandle();
  allowOriginal();
  await page.waitForFunction(()=>window.audit?.find(x=>x.id==='a')?.detail==='full',null,{timeout:120000});
+ await waitDraw(beforeDetail);
  const closeA=await get(),ha=closeA.audit.find(x=>x.id==='a');
  assert.equal((await page.evaluate(()=>window.modelCacheStats())).entries,baseCache.entries+1);
  assert.equal(ha.renderedUrl,white);assert.equal(closeA.audit.find(x=>x.id==='b').renderedUrl,low);
@@ -67,8 +71,10 @@ try{
  await page.waitForFunction(()=>window.audit?.find(x=>x.id==='b')?.detail==='full'&&window.audit?.find(x=>x.id==='a')?.detail==='tactical',null,{timeout:30000});
  const closeB=await get();assert.equal(requests.filter(x=>x===white).length,1);
  assert.equal(closeB.audit.find(x=>x.id==='b').unitInstanced,false);assert.equal(closeB.audit.find(x=>x.id==='a').unitInstanced,false);
+ const beforeReset=await sampleHandle();
  await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
  await page.waitForFunction(()=>window.audit?.length===6&&window.audit.every(x=>x.detail==='tactical'),null,{timeout:30000});
+ await waitDraw(beforeReset);
  const reset=await get();assert.ok(await handle.evaluate(n=>n===document.querySelector('.map3d-viewport canvas')));
  assert.ok(reset.audit.filter(x=>['a','b'].includes(x.id)).every(x=>x.unitInstanced&&x.unitInstanceId===x.id));
  assert.deepEqual(await page.evaluate(()=>window.modelCacheStats()),baseCache,'Full detail did not release after reset');
