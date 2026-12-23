@@ -1,3 +1,4 @@
+import {tirrithInstallationVisuals} from '../shared/tirrith-system.mjs';
 import {meteorSwarmPlan} from '../shared/terrain-meteor-swarm.mjs';
 import {createMeteorParticleSwarm,createMeteorSwarmObject,LEGACY_METEOR_LIBRARY,METEOR_DETAIL_LIMIT,meteorDetailAllocations} from './meteor-swarm-object.js';
 import * as THREE from 'three';
@@ -405,6 +406,20 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
     owned.push(...prepareBlackHoleMaterials(outer));applyBlackHoleCalibration(outer,blackHoleSettings());markPlanetRenderLayer(outer,'blackHole');
     animations=animations.filter(a=>a!==fallback);fallback.dispose();root.add(outer);addAnimation(spin,sphereBounds(p),outer,false,null,{id:p.id,modelId:p.model.id});schedule();
     host.dataset.terrainBlackHolesLoaded=String(Number(host.dataset.terrainBlackHolesLoaded)+1);host.dataset.terrainBlackHoleProfileCount=host.dataset.terrainBlackHolesLoaded;
+   });
+  }
+  const installations=tirrithInstallationVisuals(map);
+  host.dataset.tirrithInstallations=JSON.stringify(installations.map(o=>({id:o.id,hex:o.hex,x:o.x,z:o.z,diameter:o.diameter,yaw:o.yaw})));
+  host.dataset.tirrithInstallationsLoaded='0';
+  const liveInstallationIds=new Set(scenarioObjects.map(o=>o.id));
+  for(const o of installations){
+   if(liveInstallationIds.has(o.id))continue;
+   load(o.model,source=>{
+    const {outer}=centreModel(source,o.diameter);
+    outer.position.set(o.x,0,o.z);outer.rotation.y=o.yaw;
+    outer.userData.tirrithInstallationId=o.id;
+    root.add(outer);
+    host.dataset.tirrithInstallationsLoaded=String(Number(host.dataset.tirrithInstallationsLoaded)+1);
    });
   }
   const jobs=plan.planets.filter(p=>p.model.id!==BLACK_HOLE_MODEL.id).map(p=>{const proxy=proxyPlanet(p),record={p,proxy,current:null,requested:null,pending:false,failed:false};planetRecords.set(p.id,record);far=Math.max(far,Math.hypot(p.x,p.z)+Math.max(p.radius*2,p.atmosphereRadius??0));return enqueuePlanet(p,record,lodQuality(p,selectedQuality,null));});
