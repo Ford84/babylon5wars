@@ -6,24 +6,9 @@ import {domainTestPlan} from './ci-test-dependencies.mjs';
 import {specialistPlan} from './ci-specialists.mjs';
 export const GROUPS=Object.freeze(['grand-campaign','ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance','planet-cracker','ai','api','gpu-runtime','fleet-comparison','animated-planets','battle-fullscreen','hyperspace-terrain']);
 export const FOCUSED_TESTS=Object.freeze(['acceptance-revision','ci-plan','ship-activation-registry','ship-capability-report','imported-ship-modules','ship-catalog','fleet-setup','fighter-catalog','worker-smoke','minbari-existing-batch'].map(x=>'tests/'+x+'.test.mjs'));
-export const DESKTOP_SCOPES=Object.freeze(['dismissal','showcase','map']);
-// Native desktop tests are planned by affected interaction domain, not by model asset changes.
-// Shared viewer lifecycle/style changes remain conservative because the original Chrome
-// dismissal regression occurred with a loaded WebGL canvas.
-export function desktopScopesFor(paths,{forceFull=false}={}){
- if(forceFull||!paths.length)return [...DESKTOP_SCOPES];
- const scopes=new Set();
- const all=()=>DESKTOP_SCOPES.forEach(s=>scopes.add(s));
- for(const p of paths){
-  if(['src/style.css','src/model-loaders.js','package.json','package-lock.json','scripts/showcase-scs-desktop-browser.mjs','.github/workflows/scs-desktop-dismiss.yml'].includes(p)){all();continue;}
-  if(p==='src/ShowcaseSheet.jsx')scopes.add('dismissal');
-  if(p==='src/VorchanShowcase.jsx'||p==='src/ModelViewport.jsx'){scopes.add('dismissal');scopes.add('showcase');}
-  if(p==='src/showcase-camera.js')scopes.add('showcase');
-  if(p==='src/Map3D.jsx'||/^tests\/fixtures\/viewer-scroll\./.test(p))scopes.add('map');
-  if(p==='src/viewer-wheel.mjs'||p==='tests/viewer-wheel.test.mjs'){scopes.add('showcase');scopes.add('map');}
- }
- return DESKTOP_SCOPES.filter(s=>scopes.has(s));
-}
+// Native macOS acceptance retired; retain empty plan field for compatibility.
+export const DESKTOP_SCOPES=Object.freeze([]);
+export function desktopScopesFor(){return [];}
 const MODEL=/^public\/models\/[a-zA-Z0-9_./-]+\.(?:glb(?:\.gz)?|stl)$/;
 const SCS=/^public\/images\/[a-zA-Z0-9_-]+-(?:live|(?:v\d+-)?schematic)\.svg$/;
 const modelMetadata=new Set(['shared/model-imports.json','shared/tactical-variant-manifest.mjs','shared/gpu-variant-manifest.mjs','shared/ship-assets.mjs','shared/ship-races.mjs','shared/showcase-sheets.mjs','src/ShowcaseSheet.jsx','shared/small-craft-card.mjs']);
@@ -39,7 +24,7 @@ export function planPaths(paths,{forceFull=false,mode=classifyPaths(paths),scrip
  const domainPlan=domainTestPlan(scopedPaths);
  const specialists=specialistPlan(scopedPaths);
  const fast=(route,designerRequired=false)=>({mode:'fast',route,groups:specialists.groups, specialists,desktopScopes:route==='documentation'?[]:desktopScopes,domainPlan,converter:false,designer:designerRequired,reason:'No ship acceptance needed; validate only the changed domain'});
- if(forceFull||!paths.length)return full();
+ if(forceFull||!paths.length||paths.includes('scripts/install-ci-playwright.sh'))return full();
  const runtime=paths.filter(p=>!doc(p)&&!(p==='package.json'&&scriptOnlyPackage));
  if(!runtime.length)return fast('documentation');
  // The integrated campaign touches persistence, tactical rules and presentation.

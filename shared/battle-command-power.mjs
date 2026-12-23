@@ -1,3 +1,6 @@
+import {commitFighterShieldOrders} from './fighter-shield-configuration.mjs';
+import {fighterFlightData} from './fighter-catalog.mjs';
+import {surrenderPrompt} from './ship-surrender.mjs';
 import {inactiveCruiseWeapons,surpriseRestricted} from './campaign-readiness.mjs';
 import {commitCSSDefencePower} from './chameleon-defences.mjs';
 import {setChameleonSignature,chameleonDisguised} from './chameleon-sensors.mjs';
@@ -20,6 +23,7 @@ import {hullProfile} from './vorchar.mjs';
 import {weaponReadiness} from './weapon-readiness.mjs';
 import {extraEWCost} from './preturn.mjs';
 import {effectiveCondition,projectTrial,systemPowerForHull} from './ship-condition.mjs';
+import {commitBattleWarp} from './battle-warp.mjs';
 const fail=m=>{throw new RangeError(m)};
 const int=(n,min=0)=>Number.isInteger(n)&&n>=min;
 const trial=x=>x.private_state.trial;
@@ -29,7 +33,9 @@ const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,.
 export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
  const {checkVictory,next}=context;
  if(command.type==='power'&&s.phase==='power'){
+  if(Object.hasOwn(command,'fighterShieldOrders'))commitFighterShieldOrders(s.fighterFlights??[],playerId,s.turn,command.fighterShieldOrders,fighterFlightData);
   const hull=hullProfile(t.libraryId),systemPower=systemPowerForHull(hull.id),jumpEngine=hull.scs.systems.find(x=>x.kind==='jump-engine');
+  t=commitBattleWarp(hull,t,s.turn,{depart:command.warpDeparture??false,shutdownEngine:command.shutdownWarpEngine??null});
   let {purchasedThrust=0,extraEW=0,deactivated=[],shutdown=false}=command;
   if(!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length)fail('Invalid power deactivation');
   const surprised=surpriseRestricted(t,s.turn);
@@ -46,7 +52,7 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
    }
    n=projectTrial(n,s.turn);
    ship.private_state.trial=n;record(s,'power_committed',{shipId:ship.id,allocation:{turn:s.turn,deactivated:prepared.allocation.deactivated,capacitorShutdown:prepared.allocation.capacitorShutdown,...(prepared.allocation.campaignRestricted?{campaignRestricted:true}:{})}});lock();
-   if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');return true;
+   if(!checkVictory(s)&&!surrenderPrompt(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');return true;
   }
   if(command.extraJumpRecharge!==undefined&&command.extraJumpRecharge!==0)fail('Advanced jump recharge requires a reviewed capacitor drive');
   const guardians=modeSwitchingMounts(hull).filter(m=>!e.destroyedSystems.includes(m.id));
@@ -63,8 +69,9 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   if(!int(purchasedThrust)||!int(extraEW)||!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length||deactivated.some(id=>!Object.hasOwn(systemPower,id)||e.destroyedSystems.includes(id))||typeof shutdown!=='boolean')fail('Invalid power allocation');
   if(purchasedThrust&&(isStarbase(hull)||isOrbitalSatellite(hull)||e.commandDisabled||e.engineShort||e.destroyedSystems.includes(engineSystem(hull)?.id??'engine')))fail('This engine cannot purchase thrust');
   if(extraEW&&(hasMultipleSensors(hull)?e.commandDisabled||e.powerOff||!boostableSensor(hull,sensorArrayStates(hull,t,{destroyedSystems:e.destroyedSystems,deactivated})):deactivated.includes(sensorSystem(hull)?.id??'sensors')||e.sensorStrength===0))fail('Inactive sensors cannot purchase EW');
-  const prepared=prepareShipPower({hull,trial:t,turn:s.turn,deactivated,destroyedSystems:e.destroyedSystems,reactorLoss:e.reactorLoss,purchasedThrust,extraEW,shutdown,maintainingJump:!!(s.operations&&t.jump?.maintaining),doubleArm:command.doubleArm??[],tractorReserve:command.tractorReserve??{},activeGraviticShields:command.activeGraviticShields});
+  const prepared=prepareShipPower({hull,trial:t,turn:s.turn,deactivated,destroyedSystems:e.destroyedSystems,reactorLoss:e.reactorLoss,purchasedThrust,extraEW,shutdown,maintainingJump:!!(s.operations&&t.jump?.maintaining),doubleArm:command.doubleArm??[],tractorReserve:command.tractorReserve??{},activeGraviticShields:command.activeGraviticShields,regenerativeOrders:command.regenerativeOrders});
   const reactorShutdown=prepared.allocation.reactorShutdown;
+  if(command.warpDeparture&&reactorShutdown)fail('Warp departure requires reactor power');
   if(isStarbase(hull)&&!reactorShutdown){for(const reactor of hull.scs.systems.filter(x=>x.kind==='reactor'&&t.condition.effects.baseReactors?.[x.id]?.containmentBreach&&!e.destroyedSystems.includes(x.id))){const marked=t.condition.damage.tracks[reactor.id].marked,chance=reactorContainmentChance(hull,marked),roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Section Reactor Containment · '+reactor.section})(100);record(s,'containment_check',{shipId:ship.id,systemId:reactor.id,section:reactor.section,roll,chance});if(roll<=chance){t.condition.damage=destroyBaseSection(hull,t.condition.damage,reactor.section);record(s,'reactor_explosion',{shipId:ship.id,systemId:reactor.id,section:reactor.section});}}e=effectiveCondition(t,s.turn);}
   if(!isStarbase(hull)&&!reactorShutdown&&reactorOverloadAllowed(hull)&&t.condition.effects.containmentBreach){const marked=t.condition.damage.tracks.reactor.marked,chance=reactorContainmentChance(hull,marked),roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Reactor Containment Check',...(chameleonDisguised(t.chameleon)?{privateTo:ship.owner_id}:{}),presentation:thresholdExplanation({title:'Reactor Containment Results',threshold:chance,lines:['Containment Breach; Reactor Remains Powered','Reactor Damage Boxes: '+marked,'Explosion Risk: '+chance+'%'],success:'Reactor Explodes; Ship Destroyed',failure:'Reactor Survives This Check'})})(100);record(s,'containment_check',{shipId:ship.id,roll,chance});if(roll<=chance){t.condition.damage.tracks.reactor.marked=hull.scs.systems.find(x=>x.id==='reactor').boxes;t.condition.damage.shipDestroyed=true;record(s,'reactor_explosion',{shipId:ship.id});}}
   const inactive=prepared.allocation.deactivated;
@@ -74,11 +81,12 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   if(Object.hasOwn(command,'apparentWeaponStatus'))t.chameleon=setChameleonSignature(t.chameleon,hullProfile(t.chameleon?.disguiseHullId),command.apparentWeaponStatus);
   if(Object.hasOwn(command,'apparentDefenceDeactivated')||Object.hasOwn(command,'apparentActiveGraviticShields')||chameleonDisguised(t.chameleon)&&t.chameleon.apparentDefences?.advancedSystems?.graviticGenerators)t.chameleon=commitCSSDefencePower(t.chameleon,hullProfile(t.chameleon?.disguiseHullId),s.turn,command.apparentDefenceDeactivated??t.chameleon?.apparentDefences?.deactivated??[],command.apparentActiveGraviticShields);
   t.powerAllocation=prepared.allocation;
+  if(prepared.regenerativeShields)t.condition.damage.regenerativeShields=prepared.regenerativeShields;
   t=commitShipMissileTransfers(hull,t,s.turn,command.missileTransfers??[],e,prepared.allocation);
   t=powerBallisticLaunchers(t,hull,s.turn,t.powerAllocation,e.destroyedSystems);
   if(prepared.advancedSystems)t.advancedSystems=prepared.advancedSystems;
   t=projectTrial(t,s.turn);ship.private_state.trial=t;refreshTractorLinks(s,{checkPower:true,sourceId:ship.id});record(s,'power_committed',{shipId:ship.id,allocation:publicPowerJournal(t.powerAllocation)});lock();
-  if(!checkVictory(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');
+  if(!checkVictory(s)&&!surrenderPrompt(s)&&members(s).every(p=>s.locks[p]))next(s,'initiative');
  }else return false;
  return true;
 }

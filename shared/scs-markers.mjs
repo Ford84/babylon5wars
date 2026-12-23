@@ -8,6 +8,8 @@ import {WHITE_STAR_SCS} from './white-star-scs-view.mjs';
 import {hullSystems} from './hull-registry.mjs';
 export const scsSystems=id=>id===WHITE_STAR_SCS.id?WHITE_STAR_SCS.systems:hullSystems(id);
 export function scsDamageMarkers(damage,libraryId=damage?.libraryId){
+ // Federation source-cell artwork owns its damage painting; no rectangular markers exist.
+ if(libraryId==='federation-constellation-v4-2e-st'||libraryId==='custom-test:federation-constellation')return [];
  const hull=hullProfile(libraryId);
  return scsSystems(libraryId).flatMap(system=>{const capacity=systemDamageCapacity(hull,system),marked=Math.max(0,Math.min(capacity,Math.floor(damage?.tracks?.[system.id]?.marked||0)));return (isStarbase(hull)||capacity!==system.boxes)?weightedDamageMarkers(hull,system,marked):system.damageBoxes.slice(0,marked).map(box=>({...box,systemId:system.id}));});
 }
@@ -50,5 +52,28 @@ export function shadowTendrilMarkers(hull,damage){
   const r=t.recordRect;
   if(!a||!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[0]<0||r[1]<0||r[2]>612||r[3]>792||r[2]<=r[0]||r[3]<=r[1]||!Number.isSafeInteger(a.capacity)||a.capacity<0||!Number.isSafeInteger(a.stored)||a.stored<0||typeof a.destroyed!=='boolean')return [];
   return [{id:t.id,systemId:t.systemId,side:t.side,rect:[...r],stored:a.stored,capacity:a.capacity,destroyed:a.destroyed}];
+ });
+}
+
+ // Ammunition is a private consumable, not a damage track. Missing history
+ // must never imply a full or empty magazine on an opponent's sheet.
+export function blastAmmunitionMarkers(hull,trial){
+ if(!trial)return [];
+ return Object.entries(hull?.scs?.ammunitionTracks??{}).flatMap(([mountId,track])=>{
+  const ammo=trial.weaponReadiness?.[mountId]?.[1]?.ammo;
+  if(!ammo||!['basic','penetrating','cluster'].every(k=>Number.isSafeInteger(ammo[k])&&ammo[k]>=0))return [];
+  const remaining=ammo.basic+ammo.penetrating+ammo.cluster;
+  if(!Array.isArray(track.cells)||track.cells.length!==track.capacity||remaining>track.capacity)return [];
+  return track.cells.map((cell,i)=>({...cell,mountId,remaining,capacity:track.capacity,marked:i<track.capacity-remaining}));
+ });
+}
+
+import {hangarBayStates} from './hangar-bays.mjs';
+export function stationHangarSummary(hull,trial,carrierId,shuttles=[],flights=[]){
+ if(hull?.id!=='civilian-freedom-station-2258'||!trial?.condition?.damage)return [];
+ return hangarBayStates(hull,trial).map(b=>{
+  const fighters=flights.filter(f=>f.carrierId===carrierId&&f.hangarBayId===b.systemId&&f.status==='aboard').reduce((n,f)=>n+(f.fighters??[]).filter(c=>!c.destroyed&&(!c.droppedOut||c.repairing)).length,0);
+  const craft=shuttles.filter(c=>c.carrierId===carrierId&&c.hangarBayId===b.systemId&&c.status==='aboard');
+  return {...b,fighterCount:fighters,shuttleCount:craft.length,craft:craft.map(c=>({id:c.id,label:c.label,damage:c.damage??0,boxes:c.stats?.boxes??hull.hangar.shuttleDamageBoxes})),lossRequired:Math.max(0,fighters+craft.length-b.capacity)};
  });
 }

@@ -1,9 +1,9 @@
 import {isInterceptor,interceptorPowerMode,interceptorAllowsRole} from './interceptor-rules.mjs';
 import {defensiveOnly} from './interception-policy.mjs';
 import {hasWeaponBehaviour} from './weapon-behaviours.mjs';
-import {hullWeapon} from './vorchar.mjs';
+import {hullWeapon,hullProfile} from './vorchar.mjs';
 import {hexDistance} from './phases.mjs';
-import {facingDirections,checkMountArc} from './weapon-targeting.mjs';
+import {facingDirections,checkMountArc,targetFireControlIndex} from './weapon-targeting.mjs';
 // Guardian arrays follow Interceptor mode-switch timing, without an energy web.
 export const isGuardianArray=weapon=>hasWeaponBehaviour(weapon,'guardianInterception');
 export function guardianMounts(hull){
@@ -14,8 +14,17 @@ export function guardianMounts(hull){
 export const modeSwitchingWeapon=weapon=>isGuardianArray(weapon)||isInterceptor(weapon);
 export function modeSwitchingMounts(hull){return (hull?.weaponMounts??[]).filter(m=>modeSwitchingWeapon(hull.weapons?.find(w=>w.id===m.weaponId)));}
 export function guardianAllowsRole({weapon,trial,mountId,role,target}){
+ if(weapon?.id==='flak-cannon')return role==='defensive'||role==='offensive'&&['fighter','fighter-flight'].includes(target?.kind);
  if(defensiveOnly(weapon))return role==='defensive';
- if(isInterceptor(weapon))return interceptorAllowsRole({mode:guardianModeForMount(trial,mountId).mode,role,targetKind:target?.kind});
+ if(isInterceptor(weapon)){
+  const mode=guardianModeForMount(trial,mountId).mode;
+  if(weapon.confederationInterceptor===true&&role==='offensive'){
+   const kind=target?.kind,cls=['fighter','fighter-flight','shuttle','combat-flyer'].includes(kind)?'fighter':hullProfile(target?.public_state?.libraryId??target?.private_state?.trial?.libraryId)?.class;
+   if(!cls||mode!=='offensive')return false;
+   return Number.isInteger(weapon.fireControl[targetFireControlIndex(cls)]);
+  }
+  return interceptorAllowsRole({mode,role,targetKind:target?.kind});
+ }
  if(!isGuardianArray(weapon))return true;
  const mode=guardianModeForMount(trial,mountId).mode;
  if(role==='defensive')return mode==='defensive';
@@ -26,7 +35,7 @@ export function guardianModeForMount(trial,mountId='guardian'){
 }
 export function guardianPowerMode(trial,turn,requested,mountId='guardian',weapon=null){
  const old=guardianModeForMount(trial,mountId);
- if(isInterceptor(weapon))return interceptorPowerMode(old,turn,requested,{heavyBattery:weapon.id==='heavy-interceptor-battery'});
+ if(isInterceptor(weapon))return interceptorPowerMode(old,turn,requested,{heavyBattery:weapon.id==='heavy-interceptor-battery'||weapon.heavyInterceptor===true});
  const current=old.mode==='switching'&&old.readyTurn<=turn?{mode:old.pendingMode}:old;
  const desired=requested??(current.mode==='switching'?current.pendingMode:current.mode);
  if(!['offensive','defensive'].includes(desired))throw new RangeError('Choose a Guardian Array mode');
@@ -37,7 +46,7 @@ export function guardianPowerMode(trial,turn,requested,mountId='guardian',weapon
  if(turn===1||current.mode===desired)return {mode:desired};
  return {mode:'switching',pendingMode:desired,readyTurn:turn+1};
 }
-export const canProtectFriendly=weapon=>isGuardianArray(weapon)||weapon?.specialRules?.protectFriendlyUnits===true;
+export const canProtectFriendly=weapon=>isGuardianArray(weapon)||weapon?.id==='flak-cannon'||weapon?.specialRules?.protectFriendlyUnits===true;
 export function guardianCanProtect({defender,source,target,mount,direction=null}){
  return defensiveProtectionGeometry({defender,source,target,mount,direction,weapon:defender&&mount?hullWeapon(defender.public_state?.libraryId,mount.id):null});
 }
@@ -61,6 +70,7 @@ export function defensiveProtectionGeometry({defender,source,target,mount,direct
  if(!checkMountArc({shooter:defender,target:source,arc:mount.arc,sameHexPrevious:defender.sameHexPrevious?.[source.id]??null}).allowed)return false;
  if(defender.id===target.id)return true;
  if(!canProtectFriendly(weapon))return false;
+ if(weapon?.id==='flak-cannon')return hexDistance(defender,target)<=5&&checkMountArc({shooter:defender,target,arc:mount.arc,sameHexPrevious:defender.sameHexPrevious?.[target.id]??null}).allowed;
  const shot=facingDirections(source,target),guard=facingDirections(defender,target);
  const aspects=x=>x.requiresChoice?x.choices||[]:[x.direction];
  if(!aspects(guard).some(x=>(direction?[direction]:aspects(shot)).includes(x)))return false;

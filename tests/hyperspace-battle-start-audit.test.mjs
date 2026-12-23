@@ -46,3 +46,12 @@ test('fleet admission names the ship and detects a singularity deployment',()=>{
  assert.throws(()=>validateHyperspaceFleetAdmission([{catalogId:'centauri-mograth-v2-2e-sf',q:3,r:10}],[hazards[0]],getBuiltinShip),/Mograth.*pivot/);
  assert.doesNotThrow(()=>validateHyperspaceFleetAdmission([{catalogId:'centauri-mograth-v2-2e-sf',q:3,r:10}],[hazards[2]],getBuiltinShip));
 });
+
+test('both D’Sharda variants are admitted to waveform and whirlpool terrain',()=>{
+ for(const id of ['narn-dsharda-v1-2e-rp2','narn-dsharda-pulse-v1-2e-rp2']){
+  const h=getBuiltinShip(id);
+  assert.equal(h.class,'light_combat');
+  for(const hs of [[hazards[0]],[hazards[1]],[hazards[0],hazards[1]]])
+   assert.doesNotThrow(()=>validateHyperspaceFleetAdmission([{catalogId:id,q:3,r:10}],hs,getBuiltinShip));
+ }
+});

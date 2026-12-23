@@ -1,0 +1,2 @@
+// Supplied Confederation weapon table. Staged for tests only.
+export const ballisticProfile=Object.freeze({id:'confederation-ionic-rocket-pod',name:'Ionic Rocket Pod',class:'Ballistic/Ion/EM',capacity:4,finiteAmmo:true,maximumShotsPerTurn:1,maximumLaunchRange:10,maximumTravelRange:10,fireControl:[6,6,6],rangePenaltyPerHex:0,intercept:null,saturationStep:4,damageDice:{count:1,sides:8,bonus:9},confederationIonicProfile:'ionic-rocket-pod'});

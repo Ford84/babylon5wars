@@ -1,3 +1,6 @@
+import {ballisticProfile as CONFEDERATION_EM} from './weapons/confederation-em-missile.mjs';
+import {ballisticProfile as CONFEDERATION_IONIC_ROCKET} from './weapons/confederation-ionic-rocket-pod.mjs';
+import {ballisticProfile as CONFEDERATION_PHOTON} from './weapons/confederation-photon-torpedo.mjs';
 import {CENTAURI_MINE_CARDS} from './minefield-scenario.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {weaponBehaviourRoute} from './weapon-behaviours.mjs';
@@ -19,7 +22,8 @@ import LIGHT_MOLECULAR_TORPEDO from './weapons/light-molecular-torpedo.mjs';
 import BASIC_FIGHTER_MISSILE from './weapons/basic-fighter-missile.mjs';
 import Y_FIGHTER_MISSILE from './weapons/y-fighter-missile.mjs';
 export {CLASS_LH_MISSILE_RACK,CLASS_SO_MISSILE_RACK,CLASS_R_MISSILE_RACK,CLASS_L_MISSILE_RACK,CLASS_B_MISSILE_RACK,CLASS_A_MISSILE_RACK,Y_FIGHTER_MISSILE,BASIC_FIGHTER_MISSILE,BALLISTIC_TORPEDO,ION_TORPEDO,CLASS_S_MISSILE_RACK,LIGHT_BALLISTIC_TORPEDO,LIGHT_ION_TORPEDO};
-const ships=Object.freeze({[BALLISTIC_TORPEDO.id]:BALLISTIC_TORPEDO,[ION_TORPEDO.id]:ION_TORPEDO,[CLASS_S_MISSILE_RACK.id]:CLASS_S_MISSILE_RACK,[CLASS_SO_MISSILE_RACK.id]:CLASS_SO_MISSILE_RACK,[CLASS_LH_MISSILE_RACK.id]:CLASS_LH_MISSILE_RACK,[CLASS_R_MISSILE_RACK.id]:CLASS_R_MISSILE_RACK,[CLASS_L_MISSILE_RACK.id]:CLASS_L_MISSILE_RACK,[CLASS_B_MISSILE_RACK.id]:CLASS_B_MISSILE_RACK,[CLASS_A_MISSILE_RACK.id]:CLASS_A_MISSILE_RACK,[ENERGY_MINE.id]:ENERGY_MINE});
+const FEDERATION_PHOTON=Object.freeze({id:'federation-photon-torpedo',name:'Photon Torpedo',class:'Ballistic/Antimatter',generated:true,capacity:1,armingTurns:2,maximumLaunchRange:50,maximumTravelRange:50,fireControl:[4,2,-3],rangePenaltyPerHex:0,intercept:null,saturationStep:4,accuracyDamage:{multiplier:1,bonus:10,maximumX:20}});
+const ships=Object.freeze({[FEDERATION_PHOTON.id]:FEDERATION_PHOTON,[CONFEDERATION_EM.id]:CONFEDERATION_EM,[CONFEDERATION_IONIC_ROCKET.id]:CONFEDERATION_IONIC_ROCKET,[CONFEDERATION_PHOTON.id]:CONFEDERATION_PHOTON,[BALLISTIC_TORPEDO.id]:BALLISTIC_TORPEDO,[ION_TORPEDO.id]:ION_TORPEDO,[CLASS_S_MISSILE_RACK.id]:CLASS_S_MISSILE_RACK,[CLASS_SO_MISSILE_RACK.id]:CLASS_SO_MISSILE_RACK,[CLASS_LH_MISSILE_RACK.id]:CLASS_LH_MISSILE_RACK,[CLASS_R_MISSILE_RACK.id]:CLASS_R_MISSILE_RACK,[CLASS_L_MISSILE_RACK.id]:CLASS_L_MISSILE_RACK,[CLASS_B_MISSILE_RACK.id]:CLASS_B_MISSILE_RACK,[CLASS_A_MISSILE_RACK.id]:CLASS_A_MISSILE_RACK,[ENERGY_MINE.id]:ENERGY_MINE});
 const fighterAmmo=Object.freeze({[LIGHT_BALLISTIC_TORPEDO.id]:LIGHT_BALLISTIC_TORPEDO,[LIGHT_ION_TORPEDO.id]:LIGHT_ION_TORPEDO,[BASIC_FIGHTER_MISSILE.id]:BASIC_FIGHTER_MISSILE,[Y_FIGHTER_MISSILE.id]:Y_FIGHTER_MISSILE,[LIGHT_MOLECULAR_TORPEDO.id]:LIGHT_MOLECULAR_TORPEDO});
 // Both active and staged low-level profiles are intentionally available to
 // deterministic research/tests and saved salvos. Catalogue selection remains separate.

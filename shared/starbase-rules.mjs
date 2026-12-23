@@ -1,3 +1,4 @@
+import {megaboxMarkers} from './megabox-markers.mjs';
 import {sectionalRecoverySupply} from './campaign-readiness.mjs';
 import {isWorthusSource,baseSystemInSection,baseSystemLost,worthusAttachment,worthusMountArc,validateWorthusLayout,worthusPowerPlan,worthusCellPolygon} from './worthus-layout.mjs';
 export {baseSystemInSection,baseSystemLost,baseOverflowSection,worthusCellPolygon} from './worthus-layout.mjs';
@@ -22,25 +23,33 @@ export function baseHasUnallocatedPrintedShortage(h){
 // Rules Compendium, Bases / Rotation: Babylon 5 cannot rotate. Select on
 // exact reviewed source rather than name, class or a user-configured label.
 const fixedBaseSources=new Set(['6ecd2897558d5f030d58ba76e514f2905ff5865f25f230480aefe08e24a5d805','fa3d57668f82be6e0840edcb6bebcacb10a04c440329a6aca84afa5170dd9875']);
-export const baseRotationOptions=h=>!isStarbase(h)?[]:fixedBaseSources.has(h.source?.sha256)?['fixed']:['fixed','clockwise','anticlockwise'];
+export const baseRotationOptions=h=>!isStarbase(h)?[]:h.id==='civilian-freedom-station-2258'?['clockwise']:fixedBaseSources.has(h.source?.sha256)?['fixed']:['fixed','clockwise','anticlockwise'];
+export const defaultBaseRotation=h=>baseRotationOptions(h)[0]??'fixed';
 const systems=h=>h?.scs?.systems??[];
 const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
 const megas=(h,s)=>isShadowOutpost(h)?outpostStructureCells(h,s):isStarbase(h)?data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[]:planetKillerMegaboxIds(h,s);
-export function damageCellCapacity(h,s,box){return megas(h,s).includes(box.id)?10:1;}
+export function damageCellCapacity(h,s,box){
+ const legacy=megas(h,s).includes(box.id);
+ const explicit=isStarbase(h)&&data(h,'base-megabox-damage')?.explicitCellValues===true;
+ const value=legacy?10:(explicit?(box.value??1):1);
+ if(!integer(value,1))fail('Invalid damage cell capacity');
+ return value;
+}
 export function systemDamageCapacity(h,s){
  if(!s)return 0;
- return s.boxes+9*megas(h,s).length;
+ return s.boxes+(s.damageBoxes??[]).reduce((n,b)=>n+damageCellCapacity(h,s,b)-1,0);
 }
 // Mark complete ten-point cells first, ordinary boxes next; use an explicit
 // partial megabox when the remaining ordinary cells cannot represent the total.
 export function weightedDamageMarkers(h,s,marked){
  if(!integer(marked)||marked>systemDamageCapacity(h,s))fail('Invalid damage total');
- const large=new Set(megas(h,s)),big=s.damageBoxes.filter(b=>large.has(b.id)),small=s.damageBoxes.filter(b=>!large.has(b.id)),out=[];
+ const cells=s.damageBoxes.map(b=>({...b,value:damageCellCapacity(h,s,b)}));
+ const result=megaboxMarkers(cells,marked),out=[];
  const add=(b,n,capacity)=>{if(n){const polygon=worthusCellPolygon(h,b);out.push({...b,...(polygon?{polygon}:{}),systemId:s.id,markedDamagePoints:n,damageCapacity:capacity});}};
- for(const b of big)if(marked>=10){add(b,10,10);marked-=10;}
- for(const b of small)if(marked){add(b,1,1);marked--;}
- for(const b of big)if(marked&&!out.some(x=>x.id===b.id)){const n=Math.min(10,marked);add(b,n,10);marked-=n;}
- if(marked)fail('Damage exceeds source cells');return out;
+ for(const i of result.marked)add(s.damageBoxes[i],cells[i].value,cells[i].value);
+ let remaining=result.remaining;
+ for(const [i,b] of s.damageBoxes.entries())if(remaining&&!result.marked.includes(i)){const capacity=cells[i].value,n=Math.min(capacity,remaining);add(b,n,capacity);remaining-=n;}
+ if(remaining)fail('Damage exceeds source cells');return out;
 }
 export function validateStarbaseLayout(h){
  if(!isStarbase(h)||h.class!=='enormous')fail('Reviewed enormous base layout required');
@@ -168,13 +177,13 @@ export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivate
  const shortage=rows.filter(r=>r.isolated).reduce((n,r)=>n+Math.max(0,-r.balance),0)+Math.max(0,-pool);
  return {sections:rows,pooledBalance:pool,shortage,valid:shortage===0};
 }
-export function validateBaseDeployment(h,speed,rotation='fixed'){
+export function validateBaseDeployment(h,speed,rotation=defaultBaseRotation(h)){
  if(!isStarbase(h))return;
  if(speed!==0||!baseRotationOptions(h).includes(rotation))fail('Base requires speed zero and a source-permitted scenario rotation direction');
 }
 export function rotateStarbase(h,ship,turn){
  if(!isStarbase(h))fail('Expected base');
- const rotation=ship.baseRotation??'fixed';validateBaseDeployment(h,ship.speed,rotation);
+ const rotation=ship.baseRotation??defaultBaseRotation(h);validateBaseDeployment(h,ship.speed,rotation);
  if(!integer(turn,1)||!integer(ship.facing)||ship.facing>5)fail('Invalid base orientation');
  if(ship.baseRotatedTurn===turn||rotation==='fixed')return {...ship};
  return {...ship,facing:(ship.facing+(rotation==='clockwise'?1:5))%6,baseRotatedTurn:turn};
@@ -206,6 +215,7 @@ export function lightningCalledAspects(h,s){
 }
 export function ordinaryCalledSystemEligible(h,s){
  if(!h||!s||s.kind==='structure'||isStarbase(h))return false;
+ if(h.impulseDrive?.verified===true&&h.impulseDrive.thrusterIds.includes(s.id))return false;
  if(planetCrackerSystem(h,s.id))return false; // Compendium printed p89: no called shots at the beam.
  if(/^shadow(?:s)?-/i.test(h.id??'')||/shadow/i.test(h.faction??''))return false;
  // Preserve existing special Aegis exception. Nonstandard First One hulls

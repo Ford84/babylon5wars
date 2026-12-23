@@ -96,7 +96,7 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    const shotBlockingHexes=card.id==='mass-driver'?[...blockingHexes,...massDriverDarkMatterHexes(terrainHazards)]:blockingHexes;
    if(!lineOfSight({shooter:ship,target:aimTarget,units:aimUnits,blockingHexes:shotBlockingHexes}).clear)throw new RangeError(shotBlockingHexes.length?'Line of sight blocked by terrain or enormous unit':'Line of sight blocked by enormous unit');
    if(shot.mode!==undefined&&!weapon.modes.includes(shot.mode))throw new RangeError('Unsupported firing mode');
-   if(shot.mode==='Piercing'){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||(!isHeavyStandardPiercing(card,shot.mode,shot.rateOfFireTurns)&&ew.ownOffensive+ew.offensive<4))throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
+   if(shot.mode==='Piercing'||shot.mode==='Sustained'&&card.sustainedPiercing===true){const ew=elintAttackEffects({shooter:ship,target,units:ships,initial:ewSnapshot||ships,disruptions:elintDisruptions,baseDefence:0});if(['shuttle','fighter-flight'].includes(target.kind)||(!isHeavyStandardPiercing(card,shot.mode,shot.rateOfFireTurns)&&ew.ownOffensive+ew.offensive<4))throw new RangeError('Piercing requires a ship target and at least 4 effective offensive EW');}
    // Advanced weapons remain gated until their remaining movement and
    // small-craft paths have been verified. Never accept client geometry.
    if(shot.calledShot!=null&&shot.targetIds!==undefined)throw new RangeError('Called shots cannot select a target stack');
@@ -118,6 +118,10 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    if(shot.chargeTurns==null&&shot.rateOfFireTurns==null)throw new RangeError('Choose a charge interval / rate of fire');
    firingInterval(weapon,shot);
   }else if(shot.chargeTurns!==undefined||shot.rateOfFireTurns!==undefined)throw new RangeError('Weapon has no variable firing interval');
+  if(card.id==='medium-blast-cannon'){
+   const ammoType=shot.ammoType??'basic',ammo=ship.private_state?.trial?.weaponReadiness?.[mount.id]?.[shot.gun]?.ammo;
+   if(!['basic','penetrating','cluster'].includes(ammoType)||!Number.isInteger(ammo?.[ammoType])||ammo[ammoType]<=0)throw new RangeError('Selected blast ammunition unavailable');
+  }else if(shot.ammoType!==undefined)throw new RangeError('Ammunition selection requires a blast cannon');
   out.push({...shot,mode});
  }
  const orders=new Map();
@@ -151,6 +155,14 @@ export function validateDefensiveAssignment({playerId,ships,declarations,assignm
   if(!weapon||weapon.intercept===null)throw new RangeError('Gun cannot intercept');
   const defenderHull=hullProfile(byId.get(a.shipId)?.public_state?.libraryId),prongs=defender.vorlon?.mountIds??[mount.id];
   if(!prongs.every(id=>canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount:defenderHull.weaponMounts.find(m=>m.id===id),directions})))throw new RangeError('Incoming attacker outside defensive firing arc or friendly protection geometry');
+  if(weapon.id==='flak-cannon'&&attack.targetId!==a.shipId&&String(attack.fighter?attack.weaponCategory:attackingHull?.weapons.find(w=>w.id===attackingMount?.weaponId)?.class).toLowerCase()==='laser')throw new RangeError('Flak cannot protect friendly units against lasers');
+  if(weapon.id==='medium-blast-cannon'){
+   const ammoType=defender.ammoType??'basic',ammo=byId.get(a.shipId)?.private_state?.trial?.weaponReadiness?.[a.mountId]?.[a.gun]?.ammo;
+   if(a.ammoType!==undefined&&a.ammoType!==ammoType)throw new RangeError('Defensive ammunition must match reserved ammunition');
+   if(!['basic','penetrating','cluster'].includes(ammoType)||!Number.isInteger(ammo?.[ammoType])||ammo[ammoType]<=0)throw new RangeError('Selected defensive blast ammunition unavailable');
+   used.add(key);out.push({...a,ammoType});continue;
+  }
+  if(a.ammoType!==undefined)throw new RangeError('Ammunition selection requires a blast cannon');
   used.add(key);out.push({...a});
  }
  return {assignments:out};

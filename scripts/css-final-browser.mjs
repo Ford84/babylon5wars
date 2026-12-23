@@ -240,7 +240,7 @@ try{
   const revealed=await get(host);assert.equal(revealed.ships.find(x=>x.id===order.shipId).public_state.libraryId,actual.id);
   assert.equal(revealed.ships.find(x=>x.id===order.shipId).private_state,undefined);
   assert.ok((await api(host,'/games/'+battle+'/events')).some(e=>e.event_type==='chameleon_revealed'));
-  await host.waitForFunction(id=>document.querySelector('.ship-status-grid')?.textContent?.includes('Dargan'),actual.id);
+  await host.locator('.fleet-summary-groups button').filter({hasText:'Dargan'}).waitFor({state:'attached'});
   await sheet(host,'Opposing Fleet',actual,actualMarks);
  });
  assert.deepEqual(errors,[],'Browser page errors');

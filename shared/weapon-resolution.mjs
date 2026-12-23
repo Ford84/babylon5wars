@@ -2,6 +2,7 @@ import {terrainBlockingHexes} from './terrain-physical.mjs';
 import {isSlicer,isFullSlicer,slicerSweepModifier} from './shadow-stage6-weapons.mjs';
 import {isLightSlicer,slicerPenalty,segmentedAttackId} from './shadow-slicer.mjs';
 import {phaseRestrictions} from './shadow-phasing.mjs';
+import {warpFiringBlocked} from './battle-warp.mjs';
 import {modernShotCard,modernShotModifiers,modernProfiles} from './vorlon-modern-weapons.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {chaffPenalty} from './ship-missile-technology.mjs';
@@ -29,7 +30,7 @@ const mountById=new Map(LIB.weaponMounts.map(x=>[x.id,x]));
 export const attackId=s=>s.collateralFor?collateralKey(s):segmentedAttackId(s);
 export function initialWeaponHistory(turn=1,libraryId=LIB.id){
  if(!Number.isInteger(turn)||turn<1)throw new RangeError('Invalid turn');
- return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>m.weaponId!=="planet-cracker-beam"&&!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:(modernProfiles(hullProfile(libraryId))&&['lightning-cannon','discharge-gun'].includes(m.weaponId)?(m.weaponId==='discharge-gun'?4:1):Math.max(...weaponRecord(m.weaponId).firingOptions.map(o=>o.shots)))},(_,i)=>[i+1,{lastFiredTurn:isSlicer(m.weaponId)?turn-3:0,lastActivatedTurn:isSlicer(m.weaponId)?turn-2:turn}]))]));
+ return Object.fromEntries(hullProfile(libraryId).weaponMounts.filter(m=>m.weaponId!=="planet-cracker-beam"&&!ballisticProfile(m.weaponId)).map(m=>[m.id,Object.fromEntries(Array.from({length:(modernProfiles(hullProfile(libraryId))&&['lightning-cannon','discharge-gun'].includes(m.weaponId)?(m.weaponId==='discharge-gun'?4:1):Math.max(...(hullProfile(libraryId).weapons.find(w=>w.id===m.weaponId)??weaponRecord(m.weaponId)).firingOptions.map(o=>o.shots)))},(_,i)=>[i+1,{lastFiredTurn:isSlicer(m.weaponId)?turn-3:0,lastActivatedTurn:isSlicer(m.weaponId)?turn-2:turn,...(m.weaponId==='medium-blast-cannon'?{ammo:{basic:20,penetrating:0,cluster:0}}:{})}]))]));
 }
 export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,blockingHexes=[],terrainVerified=false,defenderChoices={},ewSnapshot,elintDisruptions=[],fighterAttacks=[],fighterModifiers={},compareChameleon=false,scenario={}}){
  if(!Number.isInteger(turn)||turn<1||!Array.isArray(ships)||!Array.isArray(declarations)||!Array.isArray(defences)||!Array.isArray(rolls))throw new RangeError('Invalid fire resolution');
@@ -65,8 +66,10 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
    firingRate=rate.turns??null;automaticHit=rate.automaticHit===true;if(!rate.ready)blockers.push(rate.reason);
   }catch(err){blockers.push(err.message);}}
   const condition=trial?.condition?effectiveCondition(trial,turn):null;
+  if(condition?.burstPower?.forced?.includes(shot.mountId))blockers.push('Weapon deactivated');
   if(condition?.shipDestroyed)blockers.push('Ship destroyed');
   if(phaseRestrictions(trial?.condition?.damage,turn,weapon?.id).fireBlocked)blockers.push('Shadow phasing or rescue docking prevents this shot');
+  if(warpFiringBlocked(trial?.condition?.damage,turn))blockers.push('Warp departure prevents firing');
   if(condition?.satelliteWeaponsLocked)blockers.push('Satellite towed, stabilising or deactivated');
   if(condition?.commandDisabled)blockers.push('Command systems disabled');
   if(condition?.powerOff)blockers.push('Reactor shut down');
@@ -120,7 +123,7 @@ export function resolveVorchanShipFire({turn,ships,declarations,defences,rolls,b
   const uniqueBlockers=[...new Set(blockers)];
   const effectivePreview=preview?.readyForHitRoll?{...preview,hitOnD20AtOrBelow:preview.hitOnD20AtOrBelow+intercept.total}:preview;
   const result=uniqueBlockers.length?null:misfired?{roll:null,hit:false}:automaticHit?{roll:null,hit:true}:resolveToHit(effectivePreview,roll);
-  const resolved={id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',...(shot.vorlon?{vorlon:shot.vorlon}:{}),...(shot.calledShot?{calledShot:shot.calledShot}:{}),...(isSlicer(weapon)?{slicerDice:shot.slicerDice,slicerSegment:shot.slicerSegment,...(isFullSlicer(weapon)?{slicerConstant:shot.slicerConstant,slicerOffensiveIndex:shot.slicerOffensiveIndex}:{}),...(shot.slicerFighterSlot!==undefined?{slicerFighterSlot:shot.slicerFighterSlot}:{})}:{}),order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,...misfireFields,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.darkMatterBlind?{aimHex:{...shot.aimHex},darkMatterBlind:true}:{}),...(shot.mode==='Sustained'?{automaticHit:automaticHit&&!misfired,sustainedConditions:conditions}:{}),damageApplied:false};
+  const resolved={...(weapon.id==='medium-blast-cannon'?{ammoType:shot.ammoType??'basic'}:{}),id,tier:'ship',shipId:source.id,targetId:target.id,...(pulseStack?{targetIds:[...pulseStack.eligibleIds],pulseStack}:{}),mountId:shot.mountId,gun:shot.gun,mode:shot.mode||'Standard',...(shot.vorlon?{vorlon:shot.vorlon}:{}),...(shot.calledShot?{calledShot:shot.calledShot}:{}),...(isSlicer(weapon)?{slicerDice:shot.slicerDice,slicerSegment:shot.slicerSegment,...(isFullSlicer(weapon)?{slicerConstant:shot.slicerConstant,slicerOffensiveIndex:shot.slicerOffensiveIndex}:{}),...(shot.slicerFighterSlot!==undefined?{slicerFighterSlot:shot.slicerFighterSlot}:{})}:{}),order:shot.order,chargeTurns:shot.chargeTurns??(mount.weaponId==='plasma-accelerator'?firingRate:null),...(weapon.firingOptions.length>1||shot.mode==='Pulse'?{rateOfFireTurns:firingRate}:{}),defensive,intercept,roll:result?.roll??null,targetNumber:effectivePreview?.hitOnD20AtOrBelow??null,hit:result?.hit??null,...misfireFields,blockers:uniqueBlockers,breakdown:preview?.breakdown??null,...(shot.darkMatterBlind?{aimHex:{...shot.aimHex},darkMatterBlind:true}:{}),...(shot.mode==='Sustained'?{automaticHit:automaticHit&&!misfired,sustainedConditions:conditions}:{}),damageApplied:false};
   if(apparentPreview&&!uniqueBlockers.length&&!misfired){
    const p={...apparentPreview,hitOnD20AtOrBelow:apparentPreview.hitOnD20AtOrBelow+intercept.total};
    const a=resolveToHit(p,roll);

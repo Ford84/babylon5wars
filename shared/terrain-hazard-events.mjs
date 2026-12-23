@@ -15,12 +15,13 @@ import {replayBurstBeamHit,applyBurstJumpReset} from './burst-beam-resolution.mj
 import {shieldSelectionForAttack} from './advanced-defences.mjs';
 import {crewJumpDelay,crewQuality} from './crew-rules.mjs';
 import {graviticShieldConfig} from './gravitic-shields.mjs';
+import {isConfederationHybridShield} from './confederation-rules.mjs';
 
 const distance=(a,b)=>{const q=a.q-b.q,r=a.r-b.r;return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2;};
 const record=(s,type,details)=>s.journal.push({turn:s.turn,phase:s.phase,type,...details});
 const alive=(ship,turn)=>!ship.withdrawn&&!ship.escaped&&!effectiveCondition(ship.private_state.trial,turn).shipDestroyed;
 const STORM_SIDES=['forward','aft','port','starboard'];
-const emShield=(hull,id)=>{const system=hull.scs.systems.find(x=>x.id===id);return system?.kind==='shield'&&!graviticShieldConfig(hull)&&!/gravitic|energy|shading/i.test(String(system.shieldType??system.displayName??''));};
+const emShield=(hull,id)=>{const system=hull.scs.systems.find(x=>x.id===id);return system?.kind==='shield'&&!graviticShieldConfig(hull)&&(isConfederationHybridShield(hull,system)||!/gravitic|energy|shading/i.test(String(system.shieldType??system.displayName??'')));};
 function stormAttacksForHull(hull,die){return hull.class==='heavy_combat'?die(2):hull.class==='capital'?die(3):hull.class==='enormous'?die(6):1;}
 function resolveStormSystemAttacks(s,ship,field,die){
  const t=ship.private_state.trial,hull=hullProfile(t.libraryId);let damage=t.condition.damage;

@@ -150,7 +150,7 @@ export function terrainFeatureRules(zone,battlefield='normal-space'){
   case 'hyperspace-waveform':return [
    'A waveform occupies a straight row of hexes. It can remain stationary or move at its configured speed and direction after unit movement.',
    'Contact causes standard damage equal to (absolute unit speed + waveform speed) × size multiplier, rounded to the nearest integer; armour applies.',
-   'Size multipliers: light fighter 0.5, medium fighter 0.75, heavy fighter or shuttle 1, medium ship 2, heavy combat vessel 4, capital ship 6, enormous unit 10.',
+   'Size multipliers: light fighter 0.5, medium fighter 0.75, heavy fighter or shuttle 1, medium ship or light combat vessel 2, heavy combat vessel 4, capital ship 6, enormous unit 10.',
    'Units with First One hyperspace resistance use the next smaller size category; light fighters with this resistance take no waveform damage.'
   ];
   case 'hyperspace-rapids':return [

@@ -62,27 +62,12 @@ test('specialist workflow retains both Stage 5 rules and authenticated browser j
  assert.match(workflow,/node scripts\/run-ci-browser\.mjs planet-cracker/);
 });
 
-test('native desktop checks are scoped to the changed interaction domain',()=>{
- const scopes=paths=>planPaths(paths).desktopScopes;
- assert.deepEqual(scopes(['shared/ship-assets.mjs','tests/ship-assets.test.mjs']),[]);
- assert.deepEqual(scopes(['public/models/ships/example.glb.gz','shared/model-imports.json']),[]);
- assert.deepEqual(scopes(['src/Map3D.jsx']),['map']);
- assert.deepEqual(scopes(['src/ShowcaseSheet.jsx']),['dismissal']);
- assert.deepEqual(scopes(['src/viewer-wheel.mjs']),['showcase','map']);
- assert.deepEqual(scopes(['src/VorchanShowcase.jsx']),['dismissal','showcase']);
- assert.deepEqual(scopes(['src/style.css']),DESKTOP_SCOPES);
- assert.deepEqual(scopes(['shared/weapon-effects.mjs','docs/testing-guide.md']),[]);
- assert.deepEqual(scopes(['scripts/showcase-scs-desktop-browser.mjs']),DESKTOP_SCOPES);
- assert.deepEqual(planRevision('', 'workflow_dispatch').desktopScopes,DESKTOP_SCOPES);
- assert.deepEqual(planPaths(['package.json'],{scriptOnlyPackage:true}).desktopScopes,[]);
- const workflow=readFileSync(new URL('../.github/workflows/scs-desktop-dismiss.yml',import.meta.url),'utf8');
- assert.match(workflow,/workflow_call:/);
- assert.match(workflow,/workflow_dispatch:/);
- assert.doesNotMatch(workflow,/^  pull_request:/m);
+test('retired native desktop checks are never planned or required',()=>{
+ for(const path of ['src/Map3D.jsx','src/ShowcaseSheet.jsx','src/viewer-wheel.mjs','src/VorchanShowcase.jsx','src/style.css'])assert.deepEqual(planPaths([path]).desktopScopes,[]);
+ assert.deepEqual(planRevision('', 'workflow_dispatch').desktopScopes,[]);
  const gate=readFileSync(new URL('../.github/workflows/regression.yml',import.meta.url),'utf8');
- assert.match(gate,/DESKTOP_REQUIRED:/);
- assert.match(gate,/DESKTOP_RESULT:/);
- assert.match(gate,/\["CONVERTER","BROWSER","DESKTOP","DESIGNER"\]/);
+ assert.doesNotMatch(gate,/native-desktop:|DESKTOP_REQUIRED:|DESKTOP_RESULT:/);
+ assert.match(gate,/BROWSER_REQUIRED:/);
 });
 
  test('cross-engine Shadow consolidation uses relevant shared and Shadow rules, not full release checks',()=>{
@@ -94,5 +79,19 @@ test('native desktop checks are scoped to the changed interaction domain',()=>{
 test('campaign runtime selects complete existing merge gate, including interface and ordinary game suites',()=>{
  for(const path of ['shared/campaign-movement.mjs','worker/campaign-routes.mjs','src/CampaignScreen.jsx','migrations/20261214_tactical_campaigns.sql']){
   const p=planPaths([path]);assert.equal(p.mode,'full');assert.deepEqual(p.groups,GROUPS);assert.equal(p.designer,true);assert.deepEqual(p.desktopScopes,DESKTOP_SCOPES);assert.ok(p.groups.includes('interface'));
+ }
+});
+
+test('every browser group downloading the frontend has a matching build and upload',()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/regression.yml',import.meta.url),'utf8');
+ const build=workflow.match(/- name: Build candidate for scoped Worker browser tests\n\s+if: ([^\n]+)/)?.[1];
+ const upload=workflow.match(/- uses: actions\/upload-artifact@v4\n\s+if: ([^\n]+)\n\s+with:\n\s+name: b5w-frontend/)?.[1];
+ const download=workflow.match(/- name: Reuse build from the exact tested revision\n\s+if: ([^\n]+)/)?.[1];
+ assert.ok(build&&upload&&download);
+ const groups=[...download.matchAll(/"([^"]+)"/g)].map(m=>m[1]);
+ assert.ok(groups.length);
+ for(const group of groups){
+  assert.ok(build.includes("'"+group+"'"),group+' must build the frontend in fast mode');
+  assert.ok(upload.includes("'"+group+"'"),group+' must upload the frontend');
  }
 });

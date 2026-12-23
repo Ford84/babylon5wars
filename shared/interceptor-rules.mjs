@@ -1,7 +1,7 @@
 // B5W 2E Rules Compendium PDF pp38,49,73,86,153,233.
 // Shared passive EA web and active interceptor mode policy. No Guardian friendly protection.
 const modes=new Set(['offensive','defensive']);
-export const INTERCEPTOR_IDS=Object.freeze(['interceptor-prototype','interceptor-mk-i','interceptor-mk-ii','heavy-interceptor-battery']);
+export const INTERCEPTOR_IDS=Object.freeze(['interceptor-prototype','interceptor-mk-i','interceptor-mk-ii','heavy-interceptor-battery','confederation-mk-viii-interceptor','confederation-mk-xii-interceptor']);
 export const isInterceptor=w=>INTERCEPTOR_IDS.includes(w?.id);
 export function interceptorPowerMode(previous,turn,requested,{heavyBattery=false}={}){
  if(!Number.isSafeInteger(turn)||turn<1)throw new RangeError('Invalid interceptor turn');

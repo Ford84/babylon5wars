@@ -5,6 +5,10 @@ import {DOMAIN_DEPENDENCIES,domainTestPlan,directImportPaths} from '../scripts/c
 import {planPaths} from '../scripts/ci-plan.mjs';
 const files=(...names)=>names.map(n=>'tests/'+n+'.test.mjs').sort();
 const modelRegistrationTests=['model-registry','model-replacement'];
+test('hybrid shield and storm edits select the Constellation battle regression',()=>{
+ for(const path of ['shared/confederation-rules.mjs','shared/burst-beam-resolution.mjs','shared/terrain-hazard-events.mjs'])
+  assert.ok(domainTestPlan([path]).tests.includes('tests/confederation-constellation-battle.test.mjs'),path);
+});
 test('every explicitly mapped dependency names an existing test',()=>{
  for(const domain of DOMAIN_DEPENDENCIES)for(const path of files(...domain.tests))
   assert.ok(existsSync(new URL('../'+path,import.meta.url)),domain.domain+': '+path);
@@ -12,10 +16,10 @@ test('every explicitly mapped dependency names an existing test',()=>{
 test('model, camera and artwork changes do not activate unrelated gameplay or dismissal',()=>{
  const asset=planPaths(['shared/ship-assets.mjs']);assert.deepEqual(asset.domainPlan.tests,files('ship-assets',...modelRegistrationTests));assert.deepEqual(asset.desktopScopes,[]);
  const geometry=planPaths(['src/showcase-model-geometry.js']);assert.deepEqual(geometry.domainPlan.tests,files('ship-assets','showcase-model-geometry'));assert.deepEqual(geometry.desktopScopes,[]);
- assert.deepEqual(planPaths(['src/showcase-camera.js']).desktopScopes,['showcase']);
+ assert.deepEqual(planPaths(['src/showcase-camera.js']).desktopScopes,[]);
  assert.deepEqual(planPaths(['src/showcase-camera.js']).domainPlan.tests,[]);
- assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,['dismissal','showcase']);
- assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,['dismissal']);
+ assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,[]);
+ assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,[]);
  // Registry edits validate model associations and sizes, not historical battle tests.
  assert.deepEqual(planPaths(['public/models/ships/example.glb.gz']).domainPlan.tests,[]);
  assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,files(...modelRegistrationTests,'showcase-model-geometry','visual-size-catalogue'));
@@ -38,11 +42,11 @@ test('rules changes select targeted dependency tests even when test filenames di
  const p=path=>domainTestPlan([path]);
  const minefieldTests=['battle-minefield','specialist-warfare','centauri-phase9h-source','automated-battle','fighter-ew','fighter-support','operations-module-architecture','advanced-movement-integration'];
  assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents','movement-legal-options-audit','shadow-destroyer-movement','first-one-environment-completion','hyperspace-scenario-setup','map-environment','planet-killer-stage5','terrain-editor','terrain-hazards','terrain-models','terrain-stage3','terrain-meteor-strikes','battle-dice','weapon-effects',...minefieldTests,'dew-mine-research','mine-attack-lifecycle','battle-tractors','captured-pilot-battle','carrier-registration','combat-flyer-integration','hangar-bays','shared-weapon-coordination','tractor-beams','jump-power','vorchan-operations'));
- assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('weapon-targeting','fire-orders','guided-combat','shadow-primordial-battle-cruiser-stage6','plasma-charge-cycle','weapon-resolution'));
+ assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('confederation-power-loss','weapon-targeting','fire-orders','guided-combat','shadow-primordial-battle-cruiser-stage6','plasma-charge-cycle','weapon-resolution'));
  for(const path of ['shared/weapon-rate-of-fire.mjs','src/WeaponChargeStatus.jsx','src/weapon-charge-display.mjs']){
   assert.deepEqual(p(path).tests,files('plasma-charge-cycle','weapon-resolution','weapon-targeting'),path);
  }
- assert.deepEqual(p('shared/weapon-resolution.mjs').tests,files('weapon-resolution','weapon-targeting','fire-orders','guided-combat','mass-driver-combat','mass-driver-integration'));
+ assert.deepEqual(p('shared/weapon-resolution.mjs').tests,files('confederation-power-loss','weapon-resolution','weapon-targeting','fire-orders','guided-combat','mass-driver-combat','mass-driver-integration'));
  assert.deepEqual(p('shared/terrain-hazards.mjs').tests,files('terrain-hazards','hyperspace-currents','map-environment','movement-rules','first-one-environment','first-one-environment-completion','advanced-defences','battle-scenarios','guided-combat','ballistic-integration','fighter-ew','advanced-movement-integration','terrain-editor','terrain-models','terrain-stage3','hyperspace-scenario-setup','planet-killer-stage5','terrain-meteor-strikes','battle-dice','weapon-effects'));
  assert.ok(p('shared/advanced-armour.mjs').tests.includes('tests/first-one-armour-completion.test.mjs'));
  assert.ok(p('shared/advanced-sensors.mjs').tests.includes('tests/first-one-sensor-completion.test.mjs'));
@@ -51,7 +55,7 @@ test('rules changes select targeted dependency tests even when test filenames di
  assert.ok(p('shared/shadow-equipment.mjs').tests.includes('tests/specialist-combat-integration.test.mjs'));
  assert.deepEqual(p('shared/battle-command-ew.mjs').tests,files('elint','close-combat-ew','weapon-targeting','guided-combat',...minefieldTests));
  assert.deepEqual(p('shared/fighter-orders.mjs').tests,files('fighter-combat','fighter-catalog','fire-orders','battle-dice'));
- assert.deepEqual(p('shared/battle-command-power.mjs').tests,files('guided-combat','battle-phase-registry','vorlon-power-stage2','jump-closure','jump-power','vorchan-operations','shadow-stage6-weapons','shadow-capital-family-stage3','advanced-jump-recharge','forced-jump-entry','automated-battle','power-actions-render'));
+ assert.deepEqual(p('shared/battle-command-power.mjs').tests,files('guided-combat','battle-phase-registry','vorlon-power-stage2','jump-closure','jump-power','vorchan-operations','shadow-stage6-weapons','shadow-capital-family-stage3','advanced-jump-recharge','forced-jump-entry','automated-battle','power-actions-render','confederation-fighter-shields','confederation-runtime','fighter-combat','fighter-support','vorlon-fighter-petals'));
  assert.ok(p('src/PowerActions.jsx').tests.includes('tests/power-actions-render.test.mjs'));
  assert.deepEqual(p('worker/battle-persistence.mjs').tests,files('battle-persistence','automated-api','worker-smoke'));
 });
@@ -74,7 +78,7 @@ test('mixed changes union all relevant dependencies and keep source-only imports
  const expected=[...new Set(paths.flatMap(p=>domainTestPlan([p]).tests))].sort();
  const plan=planPaths(paths);
  assert.deepEqual(plan.domainPlan.tests,expected);
- assert.deepEqual(plan.desktopScopes,['showcase']);
+ assert.deepEqual(plan.desktopScopes,[]);
  const hull='shared/ships/earth/example.mjs';
  assert.deepEqual(planPaths([hull]).domainPlan.tests,[]);
  assert.deepEqual(planPaths([hull,paths[0]]).domainPlan.tests,domainTestPlan([paths[0]]).tests);
@@ -115,7 +119,7 @@ test('Mass Driver conversion and strategic campaign modules select their dedicat
 // Stage 8: require the actual jump rules and integration tests while retaining
 // the established specialist dependencies and central tactical browser route.
 test('jump placement, forced transit and reinforcements select their integrated regressions',()=>{
- for(const [path,names] of [['shared/jump-operations.mjs',['jump-power','jump-closure','jump-direction','jump-reinforcements','vorchan-operations','forced-jump-entry']],['shared/forced-jump-entry.mjs',['forced-jump-entry','gravity-net-phase','terrain-hazards','hyperspace-rapids-battle','hyperspace-whirlpool-battle']],['shared/jump-reinforcements.mjs',['jump-reinforcements','vortex-scatter','automated-api','dimensional-battle-controller']]]){
+ for(const [path,names] of [['shared/jump-operations.mjs',['confederation-power-loss','jump-power','jump-closure','jump-direction','jump-reinforcements','vorchan-operations','forced-jump-entry']],['shared/forced-jump-entry.mjs',['forced-jump-entry','gravity-net-phase','terrain-hazards','hyperspace-rapids-battle','hyperspace-whirlpool-battle']],['shared/jump-reinforcements.mjs',['jump-reinforcements','vortex-scatter','automated-api','dimensional-battle-controller']]]){
   const actual=domainTestPlan([path]).tests;for(const name of files(...names))assert.ok(actual.includes(name),path+' must select '+name);
  }
  assert.ok(planPaths(['scripts/jump-point-browser.mjs']).groups.includes('tactical'));

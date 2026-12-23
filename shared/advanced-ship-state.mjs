@@ -14,8 +14,9 @@ import {reactorOverloadAllowed} from './reactor-survival.mjs';
 // Stage 11B: authoritative, serializable ship power and specialist state.
 // The hull and damage inputs are server-owned; command inputs are choices only.
 import {createAdaptiveArmour} from './adaptive-armour.mjs';
-import {initialSustainedState,beginSustainedTurn,endSustainedWithoutShot,sustainedConfig} from './sustained-fire.mjs';
+import {initialSustainedState,beginSustainedTurn,endSustainedWithoutShot,sustainedCardConfig} from './sustained-fire.mjs';
 import {shieldSnapshot} from './shields.mjs';
+import {regenerativeConfig,planRegenerativePower} from './regenerative-shields.mjs';
 import {powerBudget,extraEWCost} from './preturn.mjs';
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 const int=n=>Number.isSafeInteger(n)&&n>=0;
@@ -50,8 +51,8 @@ export function advancedSystemConfig(hull){
  const byId=cards(hull),systems=hull.scs.systems;
  return {sustained:Object.fromEntries((hull.weaponMounts??[]).flatMap(m=>{
   const w=byId.get(m.weaponId);
-  return w?.modes?.includes('Sustained')?[[m.id,sustainedConfig({power:w.powerRequired,armingTurns:w.armingTurns,maxTurns:w.sustainedTurns??2,damageMode:w.modes.includes('Raking')?'raking':'standard'})]]:[];
- })),gravitic:graviticShieldConfig(hull),shields:systems.filter(s=>['shield','shield-projector'].includes(s.kind)).map(s=>({id:s.id,strength:s.shieldFactor})),
+  return w?.modes?.includes('Sustained')?[[m.id,sustainedCardConfig(w)]]:[];
+ })),gravitic:graviticShieldConfig(hull),shields:systems.filter(s=>['shield','shield-projector'].includes(s.kind)||s.kind==='regenerative-projector'&&s.shieldType==='confederation-em-gravitic').map(s=>({id:s.id,strength:s.shieldFactor})),
  jammers:systems.filter(s=>s.kind==='jammer').map(s=>s.id),
  tractors:systems.filter(s=>s.kind==='tractor').map(s=>s.id),
  adaptive:hull.adaptiveArmour??null,flyerCapacity:hull.assaultShuttleComplement?.capacity??hull.combatFlyers?.capacity??0};
@@ -105,19 +106,23 @@ export function calculateReactorBudget({hull,deactivated=[],destroyedSystems=[],
  if(isStarbase(hull)&&purchasedThrust)throw new RangeError('Bases cannot purchase thrust');
  if(isOrbitalSatellite(hull)&&purchasedThrust)throw new RangeError('Orbital satellites cannot purchase thrust');
  if(hasBioDrives(hull)&&purchasedThrust)throw new RangeError('Printed N/A Bio-Drive engine efficiency does not permit purchased thrust');
+ if(purchasedThrust&&hull.impulseDrive?.verified){
+  const engine=hull.scs.systems.find(s=>s.kind==='engine');
+  check(engine&&!deactivated.includes(engine.id)&&!destroyedSystems.includes(engine.id),'Offline impulse engine cannot purchase thrust');
+ }
  const thrustPower=hasBioDrives(hull)?0:Math.ceil(purchasedThrust*hull.engineEfficiency.power/hull.engineEfficiency.thrust);
  const requiredPower=thrustPower+ewPower+sustainedPower+tractorPower+shieldPower;
  if(base.reactorShutdown&&!shutdown&&(!allowShutdown||baseTrial?.campaignReadiness?.mode==='surprised'&&!hull.shadowEquipment&&(baseTrial.campaignReadiness.checkedTurn||1)<=5))throw new RangeError('Reactor power shortage exceeds verified deactivations');
- const reactorShutdown=shutdown||base.reactorShutdown||destroyedSystems.includes('reactor');
+ const reactorShutdown=shutdown||base.reactorShutdown||destroyedSystems.includes(hull.scs.systems.find(s=>s.kind==='reactor')?.id??'reactor');
  const availablePower=reactorShutdown||maintainingJump?0:base.available;
  check(requiredPower<=availablePower,'Insufficient reactor power: power purchases exceed available reactor power');
  return {freedPower:base.recovered,shortage:base.shortage,reactorShutdown,availablePower,requiredPower,unusedPower:availablePower-requiredPower,thrustPower,ewPower,sustainedPower,tractorPower,shieldPower};
 }
 // Accept only mount IDs (double arming) and explicit reservations (tractor).
 // The actual tractor cost will be determined by server geometry in Stage 11G.
-export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,extraEW=0,shutdown=false,maintainingJump=false,doubleArm=[],tractorReserve={},activeGraviticShields}){
+export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystems=[],reactorLoss=0,purchasedThrust=0,extraEW=0,shutdown=false,maintainingJump=false,doubleArm=[],tractorReserve={},activeGraviticShields,regenerativeOrders}){
  check(int(turn)&&turn>0&&trial.powerAllocation?.turn!==turn,'Power already committed or invalid turn');
- if(((trial.condition?.damage?.shockPowerLoss??0)+(trial.condition?.damage?.burstBeam?.permanentLoss??0))>0&&reactorLoss>=shockReactorCapacityForHull(hull))shutdown=true;
+ if(((trial.condition?.damage?.shockPowerLoss??0)+(trial.condition?.damage?.burstBeam?.permanentLoss??0)+(trial.condition?.damage?.permanentPowerLoss??0))>0&&reactorLoss>=shockReactorCapacityForHull(hull))shutdown=true;
  check(Array.isArray(deactivated)&&new Set(deactivated).size===deactivated.length,'Invalid power allocation');
  check(Array.isArray(doubleArm)&&new Set(doubleArm).size===doubleArm.length&&obj(tractorReserve)&&Object.values(tractorReserve).every(int),'Invalid advanced power choices');
  check(int(extraEW),'Invalid extra EW');
@@ -140,12 +145,15 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  check(!(baseBudget.reactorShutdown||maintainingJump)||(!doubleArm.length&&!Object.values(tractorReserve).some(Boolean)),'Insufficient reactor power: offline reactor or jump maintenance cannot reserve specialist power');
  const sustainedPower=sum(doubleIds.map(id=>c.sustained[id].power)),tractorPower=sum(Object.values(tractorReserve));
  const gravitic=graviticShieldPowerPlan(c.gravitic,state,{turn,selected:activeGraviticShields,dead:destroyedSystems,deactivated:[...inactive],shutdown:baseBudget.reactorShutdown});
- const shieldPower=gravitic?.totalPower??0;
+ const regenerative=regenerativeConfig(hull);
+ check(regenerative||regenerativeOrders===undefined,'No regenerative shields installed');
+ const regenPlan=regenerative?planRegenerativePower(regenerative,trial.condition?.damage?.regenerativeShields,{turn,dead:destroyedSystems,deactivated:[...inactive],shutdown:baseBudget.reactorShutdown||maintainingJump,orders:regenerativeOrders??{}}):null;
+ const shieldPower=(gravitic?.totalPower??0)+(regenPlan?.power??0);
  const boost=sensorBoostPlan(hull,trial,{destroyedSystems,deactivated:[...inactive],crewBonus:crewFor(hull).sensorStrength,points:extraEW});
  const b=calculateReactorBudget({hull:effectiveEngineHull(hull,trial),deactivated:[...inactive],destroyedSystems,reactorLoss,purchasedThrust,ewPower:boost.power,sustainedPower,tractorPower,shieldPower,shutdown,maintainingJump,allowShutdown:true,baseTrial:trial,...(isStarbase(hull)?{baseDemand:baseSectionPowerDemand(hull,{ewPower:boost.power,doubleMountPower:Object.fromEntries(doubleIds.map(id=>[id,c.sustained[id].power])),tractorReserve:{...tractorReserve,...Object.fromEntries(Object.entries(gravitic?.byGenerator??{}).map(([id,g])=>[id,g.extraPower]))}})}:{})});
  const actualInactive=b.reactorShutdown?Object.keys(fixedSystemPower(hull)).filter(id=>!dead.has(id)):[...inactive];
  const allocation={turn,purchasedThrust,extraEW,...(hasMultipleSensors(hull)&&extraEW?{sensorBoostId:boost.arrayId}:{}),deactivated:actualInactive,reactorShutdown:b.reactorShutdown,unusedPower:b.unusedPower,availablePower:b.availablePower,thrustPower:b.thrustPower,ewPower:b.ewPower,...(b.baseNetwork?{baseNetwork:b.baseNetwork}:{})};
- if(!state)return {allocation,advancedSystems:null,budget:b};
+ if(!state)return {allocation,advancedSystems:null,budget:b,...(regenPlan?{regenerativeShields:regenPlan.state}:{})};
  const next=structuredClone(state);
  for(const [id,sc] of Object.entries(c.sustained)){
   const prev=state.sustained[id],online=!b.reactorShutdown&&!maintainingJump&&!dead.has(id)&&!actualInactive.includes(id);
@@ -157,7 +165,7 @@ export function prepareShipPower({hull,trial,turn,deactivated=[],destroyedSystem
  if(gravitic){next.graviticPower=gravitic;next.projectorOrders=null;allocation.activeGraviticShields=[...gravitic.active];}
  allocation.advancedPower={sustained:b.sustainedPower,tractor:b.tractorPower,...(gravitic?{shield:b.shieldPower}:{})};
  allocation.doubleArmed=b.reactorShutdown?[]:doubleIds;
- return {allocation,advancedSystems:next,budget:b};
+ return {allocation,advancedSystems:next,budget:b,...(regenPlan?{regenerativeShields:regenPlan.state}:{})};
 }
 // End-of-turn hook: unspent sustained fire is not carried into the next turn
 // as a phantom shot. Stage 11D records actual shots before this hook.
@@ -177,7 +185,8 @@ export function advancedDefenceCondition(hull,trial,turn,destroyedSystems=[],ter
  const c=advancedSystemConfig(hull),a=trial.advancedSystems,dead=new Set(destroyedSystems);
  const p=trial.powerAllocation,off=dead.has('reactor')||p?.turn===turn&&p.reactorShutdown;
  const autonomous=vorlonAutonomous(hull,trial);
- const inactive=id=>!!off||p?.turn===turn&&p.deactivated.includes(id);
+ const forced=new Set(burstPowerConstraints(trial,turn,destroyedSystems).forced);
+ const inactive=id=>!!off||forced.has(id)||p?.turn===turn&&p.deactivated.includes(id);
  const shieldInactive=id=>inactive(id)||!!c.gravitic&&(!graviticEmitterOnline(c.gravitic,a,p,id,turn,destroyedSystems,p?.deactivated??[])||a.projectorOrders?.turn===turn&&Object.hasOwn(a.projectorOrders.targets,id));
  return {shields:shieldSnapshot(c.shields.map(s=>({...s,strength:Math.max(0,s.strength-(autonomous?1:0)-(c.gravitic&&terrain==='nebula'?1:0)),...a.shields[s.id],destroyed:dead.has(s.id),deactivated:!!shieldInactive(s.id)}))),
  jammers:Object.fromEntries(c.jammers.map(id=>[id,{installed:true,powered:!inactive(id),destroyed:dead.has(id),critical:a.jammers[id].critical}])),
@@ -212,6 +221,7 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
  // allocation preference, not a change to the player's power rules.
  const primordials=hull.shadow?.primordial===true&&Array.isArray(hull.primordialUpgrade?.weaponUpgrades);
  const shedPriority=id=>{
+  if(hull.impulseDrive?.verified&&hull.scs.systems.some(s=>s.id===id&&s.kind==='engine'))return 5;
   if(!primordials)return 0;
   const system=hull.scs.systems.find(s=>s.id===id);
   if(hull.weaponMounts.some(m=>m.id===id&&m.weaponId==='vortex-disruptor'))return 0;

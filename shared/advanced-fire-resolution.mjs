@@ -1,3 +1,4 @@
+import {weaponTypeForRecord} from './weapon-types.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {checkMountArc,lineOfSight} from './weapon-targeting.mjs';
@@ -13,6 +14,10 @@ const fail=m=>{throw new RangeError(m)};
 export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},conditions}){
  const mode=order.mode??weapon.modes[0],state=trial.advancedSystems?.sustained?.[mountId];
  weapon=weaponForMode(weapon,mode);
+ if(weapon.id==='medium-blast-cannon'){
+  const ammo=trial.weaponReadiness?.[mountId]?.[gun]?.ammo,type=order.ammoType??'basic';
+  if(!['basic','penetrating','cluster'].includes(type)||!Number.isInteger(ammo?.[type])||ammo[type]<=0)return {ready:false,reason:'Selected blast ammunition unavailable'};
+ }
  if(mode==='Sustained'){
   if(!state)return {ready:false,reason:'Missing sustained state'};
   if(state.turn!==turn)return {ready:false,reason:'Sustained state is from another turn'};
@@ -25,9 +30,11 @@ export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},
  if(state?.cooldownTurn===turn||state&&state.turn===turn&&!state.online)return {ready:false,reason:'Sustained weapon offline or cooling down'};
  return rateReadiness({weapon,history:trial.weaponReadiness?.[mountId]?.[gun],turn,order});
 }
-export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false,sourceProfile=null}){
+export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,pulseDamageDice=null,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false,sourceProfile=null,ammoType='basic'}){
  const hybrid=!!weapon.modeProfiles;weapon=weaponForMode(weapon,'Pulse');if(hybrid)rateOfFireTurns??=weapon.armingTurns;
- const profile=prepareAdvancedWeapon(weapon).pulse;
+ let profile=prepareAdvancedWeapon(weapon).pulse;
+ const blast=weapon.id==='medium-blast-cannon';
+ if(blast){if(!['basic','penetrating','cluster'].includes(ammoType))fail('Invalid blast ammunition');profile={...profile,damage:ammoType==='penetrating'?7:5,grouping:ammoType==='cluster'?4:5,maximum:5};}
  if(!profile)fail('Not a pulse weapon');
  // Older resolved attacks omitted the rate for fixed-interval cards. Only
  // those cards have an unambiguous source-backed fallback; variable-rate
@@ -37,12 +44,22 @@ export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll
  if(!option)fail('Invalid pulse rate of fire');
  const kind=option.volleyCountBonus?'normal':'rapid';
  // Automatic collateral hits have no to-hit margin; roll the base pulse count.
- const result=resolvePulse({profile,option:kind,targetNumber:automaticHit?1:targetNumber,attackRoll:automaticHit?1:attackRoll,volleyRoll});
+ const result=resolvePulse({profile,extraVolleyBonus:blast&&ammoType==='cluster'?1:0,option:kind,targetNumber:automaticHit?1:targetNumber,attackRoll:automaticHit?1:attackRoll,volleyRoll});
  if(!Number.isInteger(damageLoss)||damageLoss<0)fail('Invalid pulse damage critical');
- const raw=result.volleys.map(v=>Math.max(1,v.damage-damageLoss));
- const defence=shield?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};
- const category=weapon.class.toLowerCase();
- return {weaponId:weapon.id,...(sourceProfile?{weaponOrigin:weaponTechnologyOrigin(weapon,sourceProfile)}:{}),mode:'Pulse',pulse:true,rateOfFireTurns:resolvedTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:result.count,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category):0,weaponCategory:category,raking:null,piercing:false,plasma:false,matter:false};
+ // Linked pulse mounts share the attack and count roll. The printed pulse
+ // maximum applies to each gun, and every resulting pulse is a separate volley.
+ const guns=weapon.linkedGuns??1;
+ if(!Number.isSafeInteger(guns)||guns<1)fail('Invalid linked gun count');
+ let perPulse=result.volleys.map(v=>Math.max(1,v.damage-damageLoss));
+ if(option.damageDice){
+  const {count,sides,bonus}=option.damageDice,expected=result.count*guns;
+  if(!Array.isArray(pulseDamageDice)||pulseDamageDice.length!==expected||pulseDamageDice.some(row=>!Array.isArray(row)||row.length!==count||row.some(n=>!Number.isSafeInteger(n)||n<1||n>sides)))fail('Invalid pulse damage dice journal');
+  perPulse=pulseDamageDice.map(row=>bonus+row.reduce((n,v)=>n+Math.max(1,v-damageLoss),0));
+ }
+ const raw=option.damageDice?perPulse:Array.from({length:guns},()=>perPulse).flat();
+ const defence=shield&&weapon.shieldBypass!=='tri-phasic'?absorbShieldVolleys({shield},raw,{mode:'pulse'}):{damage:raw,absorbed:raw.map(()=>0)};
+ const type=weaponTypeForRecord(weapon),category=type.classes??type.id;
+ return {weaponId:weapon.id,...(sourceProfile?{weaponOrigin:weaponTechnologyOrigin(weapon,sourceProfile)}:{}),mode:'Pulse',pulse:true,rateOfFireTurns:resolvedTurns,volleyRoll,dice:[volleyRoll],dieSides:option.baseDice.sides,pulseCount:raw.length,bonus:result.bonus,raw:raw.reduce((a,b)=>a+b,0),damage:defence.damage.reduce((a,b)=>a+b,0),pulseVolleys:defence.damage,shieldAbsorbed:defence.absorbed.reduce((a,b)=>a+b,0),adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,category,{triPhasic:weapon.shieldBypass==='tri-phasic'}):0,weaponCategory:type.id,...(type.classes?{weaponClasses:type.classes}:{}),raking:null,piercing:false,plasma:type.armourMode==='half',matter:type.overkill==='discard'};
 }
 export function sustainedConditions({targetId,inArc,lineOfSight,movementQualified}){
  return {targetId,inArc:inArc===true,lineOfSight:lineOfSight===true,movementQualified:movementQualified===true};
@@ -55,8 +72,8 @@ export function sustainedDamage({weapon,trial,mountId,targetId,damage,shield,ada
  const used=state.active?.usedDefences??[];
  const key=id=>'shield:'+targetId+':'+id;
  const r=shield?absorbShieldVolleys({shield},[damage.damage],{mode:'sustained',usedDefences:used,targetId}):{damage:[damage.damage],absorbed:[0],usedDefences:used};
- const cat=weaponForMode(weapon,'Sustained').class.toLowerCase();
- return {...damage,mode:'Sustained',damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,cat):0,previousArmourPaid:used.filter(k=>k.startsWith('armour:'+targetId+':')).map(k=>k.slice(('armour:'+targetId+':').length)),usedDefences:r.usedDefences,exposureTurn:state.turn-(state.active?.shots??0),weaponCategory:cat};
+ const type=weaponTypeForRecord(weapon,'Sustained'),cat=type.classes??type.id;
+ return {...damage,mode:'Sustained',damage:r.damage[0],shieldAbsorbed:r.absorbed[0],adaptiveArmour:adaptiveArmour?adaptiveProtection(adaptiveArmour,cat,{triPhasic:weapon.shieldBypass==='tri-phasic'}):0,previousArmourPaid:used.filter(k=>k.startsWith('armour:'+targetId+':')).map(k=>k.slice(('armour:'+targetId+':').length)),usedDefences:r.usedDefences,exposureTurn:state.turn-(state.active?.shots??0),weaponCategory:type.id,...(type.classes?{weaponClasses:type.classes}:{})};
 }
 export function commitAdvancedFire(trial,{weapon,mountId,mode,targetId,conditions,hit,misfired=false,damage,trace=[]}){
  const state=trial.advancedSystems?.sustained?.[mountId];if(!state)return;

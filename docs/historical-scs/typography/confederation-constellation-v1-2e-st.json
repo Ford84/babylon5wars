@@ -1,0 +1,48 @@
+{
+  "sourceSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+  "sourceReview": "The Federation SCS v4 PDF has legacy unembedded lettering. The reviewed Constellation vector source rebuilds visible labels with six project fonts. Live SVG family and placement were compared to the reviewed PDF and rendered vector fallback. The updated table replaces obsolete stats. Browser acceptance is separate.",
+  "requiredFonts": [
+    {
+      "family": "Badloc ICG",
+      "role": "ship title",
+      "samples": [
+        "Confederation Constellation"
+      ]
+    },
+    {
+      "family": "City",
+      "role": "body",
+      "samples": [
+        "FORWARD HITS"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "weapon mount numbers",
+      "samples": [
+        "PH 1"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour ratings",
+      "samples": [
+        "3"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "speed table",
+      "samples": [
+        "SPEED"
+      ]
+    },
+    {
+      "family": "City Medium Italic",
+      "role": "design credit",
+      "samples": [
+        "DESIGN BY TYREL LOHR"
+      ]
+    }
+  ]
+}

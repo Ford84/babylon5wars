@@ -25,8 +25,8 @@ function makePrimus(){
  h.initiativeBonus=2;h.hangar.fighters=13;h.hangar.allowedFighterIds=[sentri];h.fixedFighterComplement={id:sentri,count:13};
  const hangar=h.scs.systems.find(s=>s.id==='hangar');const first=hangar.damageBoxes.filter(b=>b.rect[1]<412.75);if(first.length!==12)throw Error('Primus hangar baseline changed');
  hangar.boxes=15;hangar.rows=[4,4,4,3];hangar.damageBoxes=[...first,...track('hangar',246.375,412.75,3,3)].map((b,i)=>({...b,id:'hangar:'+(i+1)}));
- addWeapon(h,'twin_13','twin-array',13,'forward',3,6,204,348,3,270,90,180);
- addWeapon(h,'twin_14','twin-array',14,'forward',3,6,397,348,3,270,90,180);
+ addWeapon(h,'twin_13','twin-array',13,'forward',3,6,204,348,3,240,120,240);
+ addWeapon(h,'twin_14','twin-array',14,'forward',3,6,397,348,3,240,120,240);
  addWeapon(h,'heavy_15','heavy-array',15,'aft',3,8,348,732,4,90,270,180);
  h.hitCharts.forward=[[1,3,'retro_thrust'],[4,9,'twin_array'],[10,18,'forward_structure'],[19,20,'primary']];
  h.hitCharts.aft=[[1,7,'main_thrust'],[8,12,'jump_drive'],[13,14,'heavy_array'],[15,18,'aft_structure'],[19,20,'primary']];

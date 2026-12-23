@@ -1,6 +1,7 @@
 import {automaticBallisticCount} from './first-one-supplementary.mjs';
 import {lightTorpedoSalvo,lightTorpedoGuidance} from './fighter-ballistic.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
+import {advancedEMImmune} from './advanced-armour.mjs';
 // Ballistic Torpedo, Compendium pp. 107–108: independent spread or saturation.
 import {ballisticSalvoProfile,ballisticWeaponOrigin,isExplosiveMineSalvo} from './ballistic-profiles.mjs';
 import {BALLISTIC_TORPEDO,saturationHits,rollBallisticDamage,ballisticInterception} from './ballistic-weapons.mjs';
@@ -50,17 +51,25 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  return {salvo,preview,result:{roll,hits:saturationHits({count:salvo.count-intercepted,targetNumber,roll}),...(intercepted?{automaticInterceptionCount:intercepted}:{})},volleys:[],craft:true};
 }
 // Replay against the tier's starting damage, never reroll saved damage dice.
-export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},source=null,usedSlots=[]}={}){
+export function advanceBallisticCraftAttack(attack,target,state,{die,choices={},source=null,usedSlots=[],turn=attack.salvo.turn??1}={}){
  const a=structuredClone(attack),s=a.salvo,p=a.preview,flight=target.kind==='fighter-flight';
  let current=structuredClone(state);const trace=[],selected=[...usedSlots];
  if(s.missileType==='C')return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:true,pending:null};
+ if(s.weaponId==='confederation-em-missile'&&!flight)throw new RangeError('EM missile shuttle impact is not verified');
+ if(s.weaponId==='confederation-em-missile'&&advancedEMImmune(fighterFlightData(target.flightType),sensorProfile(source),{technologyOrigin:ballisticWeaponOrigin(s,sensorProfile(source))}))return {attack:a,state:current,trace:[{kind:'em-immune'}],exposures:[],usedSlots:selected,complete:true,pending:null};
  for(let i=0;i<a.result.hits;i++){
+  if(s.weaponId==='confederation-em-missile'&&p.shield?.strength>0&&!p.shield.absorptionDisabled){trace.push({kind:'shielded',hitIndex:i+1});continue;}
   const slots=flight?fighterFlightStatus(current).activeSlots.filter(slot=>!(s.mode==='normal'&&!individualFighterEW(target)&&selected.includes(slot))):[];
   if(flight&&!slots.length||!flight&&current.shipDestroyed)break;
   let slot=choices[i]?.fighterSlot;
   if(flight&&!slots.includes(slot)){
    if(slots.length===1)slot=slots[0];
    else return {attack:a,state:current,trace,exposures:[],usedSlots:selected,complete:false,pending:{attackId:s.id,hitIndex:i,actorId:p.defenderId,targetId:s.targetId,choiceType:'fighterSlot',choices:slots}};
+  }
+  if(s.weaponId==='confederation-em-missile'){
+   const fighter=current.fighters.find(x=>x.slot===slot);
+   fighter.emMissileChecks??=[];fighter.emMissileChecks.push({turn,attackId:s.id,hitIndex:i+1});
+   trace.push({kind:'em-dropout-check',slot,hitIndex:i+1});selected.push(slot);continue;
   }
   const v=a.volleys[i]??=rollBallisticDamage({salvo:s,hitIndex:i+1,die,damageLoss:s.damageLoss??0});
   if(flight){const r=resolveFighterVolleys(current,{slot,direction:p.direction,volleys:[v.damage],weaponCategory:'ballistic',weaponOrigin:ballisticWeaponOrigin(s,sensorProfile(source)),shieldStrength:p.shield?.strength??0,turn:p.turn??null,attackId:JSON.stringify([s.id,i])});current=r.flight;trace.push(...r.results);selected.push(slot);}

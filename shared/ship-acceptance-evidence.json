@@ -1097,7 +1097,7 @@
       "recordSha256": "87d9107ac6f568f77ba0110d6fbea2d6311386fdc054697d4546eca8bf281538",
       "assets": {
         "schematic": "bb8656f23ddac3ddf877756e602350c57f78dfb0cedaddaaf3ff93068bc6f9c5",
-        "editable": "a7e86fb5810033740a59bf05976799a7fa4bac0386a17e4cd7a97cb0fb4a8398"
+        "editable": "a260a29243077a6e83590e2355b6edf9980d66d43757d45c0657b3b6561fe736"
       }
     },
     "narn-tlos-v1-2e-rp2": {
@@ -1109,7 +1109,7 @@
       "recordSha256": "47f6db338eb15bdcddaa2f7cfbe5e42553e554a43f051770bc5eecd2b4b0c93a",
       "assets": {
         "schematic": "b9f337e51c2e222e27858b8259139a897974c075eb231cd5c9bc5b7a1fb37ebc",
-        "editable": "9275e67d1b78d7b7658e98d99d5529c99f1aed558e06999bcf35b98b59f02c4d"
+        "editable": "a6b28044bbc54a5cd5cace0e9e22f342b87280f913b1fd8441c76c5502fb103c"
       }
     },
     "narn-privateer-lkarus-v1-2e-rp2": {
@@ -1121,7 +1121,7 @@
       "recordSha256": "4c2e5d867ffd3ddc34431a2dc51ffa66c6a4693bf15a58faf099cba8cb4338de",
       "assets": {
         "schematic": "673a51da969680df29bfaecfc7baf7d7821c99b91e0a86390eb60091625da9f7",
-        "editable": "c057a8baeea01424de0a96dbdabefb12e5d1c1252f1f3bfe29d1790d5a86d605"
+        "editable": "200fd0becf9ebffaf64338f32aa1a960fc9e104338483afbafe57a46783be403"
       }
     },
     "narn-lkarus-v1-2e-rpp2": {
@@ -1133,7 +1133,7 @@
       "recordSha256": "e30e4c1d8a6f1f759fdcbb7fae327f3c92413d8ad1e707d6a34f1ddacdb6ad87",
       "assets": {
         "schematic": "963bc27b860ce0fb723233095863a014469e82712dd7e645987dac9a184220d2",
-        "editable": "237ce7cd69fb5074551eca03aebc198e77d87c3ed06233c827fbedec1c33a811"
+        "editable": "c4b2484fec4c30a3d96c998f5c8516e98d65bf488c8f1ac1d0e4b8838f06fd76"
       }
     },
     "minbari-ashinar-v1-2e-babcom": {
@@ -1261,11 +1261,11 @@
       "hullId": "narn-dsharda-v1-2e-rp2",
       "dataRevision": 1,
       "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 60 CP, service 2216, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "3138f9dad0486a838312ed2085f73fd8a15a5c85ba87997e3cde3bd34894be7a",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 60 CP, service 2216, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 63 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained.",
+      "recordSha256": "d59938fe7ad951a1ca58bf8e22ea5fd56831eb9a2373d9880f588dd967117974",
       "assets": {
-        "schematic": "07ed6d6612a1c499f4b94d2af3928c47bc2d242ee13f7c95c92b7d644e8c3552",
-        "editable": "456fbef2ea12bfe2384511cc7c9223b9ef2edd10c92470f62993c504ae479a19"
+        "schematic": "92a2f978ca33e26c71fd5e2bd4c05f272843a2a24c8f7f9138639de5f4df2a0c",
+        "editable": "2120fec4e2df9d7b19d10c005b174eeaff3d0c6c76bd41103245a3836067ce79"
       }
     },
     "narn-dsharda-pulse-v1-2e-rp2": {
@@ -1273,11 +1273,11 @@
       "hullId": "narn-dsharda-pulse-v1-2e-rp2",
       "dataRevision": 1,
       "sourceSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
-      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 80 CP, service 2241, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 67 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Both SVG files reproduced byte-for-byte. Single chart normalization and agility use Compendium PDF pp.112–113; D’Tarn Attack Rare grouped with its three printed configurations, with Plasma used only as family anchor. No invented engine, command, sensor or model. Called-shot UI and actual browser fonts remain global verification debt.",
-      "recordSha256": "561a473ae98ac69c2232884a1013dc8df51a485eac06c20c2f2ff784fef43b02",
+      "sourceReview": "Original Version 1: 2E/RP2 p.1 reopened and rendered; reviewed printed 80 CP, service 2241, initiative +4, 2 Control EW, 4 Drive thrust, manoeuvre notation and all physical tracks. The 67 damage rectangles, armour, arcs, card installations and chart were compared against the original staged record and freshly reproduced source conversion. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained. Sheet presentation updated to include supplied image and variant service year and cost in the header. Original damage geometry retained.",
+      "recordSha256": "7629c15653df9b1972998562eb1173c47a17c57905367fc39d2a16071ac4a611",
       "assets": {
-        "schematic": "07ed6d6612a1c499f4b94d2af3928c47bc2d242ee13f7c95c92b7d644e8c3552",
-        "editable": "456fbef2ea12bfe2384511cc7c9223b9ef2edd10c92470f62993c504ae479a19"
+        "schematic": "b5bc62d16543b151f0cc47f9fa61d8743eb4abc6d8a9d60e8987c8c1081eb9d3",
+        "editable": "0f7a7ce18d1bcd452492a925cb10f01a2881c69539ac59637a216c2ce5b6c615"
       }
     },
     "narn-dtarn-plasma-v4-2e-v4": {
@@ -1337,7 +1337,7 @@
       "recordSha256": "81df9ae61d2fc7d93547b3ef5464caef4f3d55ae5a49ddf202cffc85c818896d",
       "assets": {
         "schematic": "167549dae8d81158a627d96db0c08383a25a674fa0e3a3798e68080847d990a6",
-        "editable": "b7739f0b854fa32bfde0c674591f51e954fa025553ad80c6d02f098ac42105cf"
+        "editable": "7b790ee21e352cd07410c6292c2e05a6c201496fe3bf42abb906e3514180a8c9"
       }
     },
     "narn-privateer-lshon-pulse-v1-2e-rp2": {
@@ -1349,7 +1349,7 @@
       "recordSha256": "ddd01e9819777d676d66159b7753022e7f972f831f9b204a3f72d2001c6dad66",
       "assets": {
         "schematic": "167549dae8d81158a627d96db0c08383a25a674fa0e3a3798e68080847d990a6",
-        "editable": "b7739f0b854fa32bfde0c674591f51e954fa025553ad80c6d02f098ac42105cf"
+        "editable": "7b790ee21e352cd07410c6292c2e05a6c201496fe3bf42abb906e3514180a8c9"
       }
     },
     "narn-dagkur-v1-2e-s9": {
@@ -1361,7 +1361,7 @@
       "recordSha256": "5f8de9452e3ab3e55011c5864c76c93e819873e7869fd4073146b37fc6e5c088",
       "assets": {
         "schematic": "1f045f898fa42a9ee6c3849f054dc6b83a142328092543945cde1f50920809ed",
-        "editable": "21d08960af205d4e214bf8036a325291da520cddcddf64bea8192a8783ce475b"
+        "editable": "066ecee3bef3f1a935e1a4b12c8a2c55f0c0b77e5028fb356f57235f77b0b2f3"
       }
     },
     "narn-privateer-tlaca-v1-2e-rp2": {
@@ -1373,7 +1373,7 @@
       "recordSha256": "6833837e842228b9a23e1762f4826b96f266b065e9d1333eaf002e89d648dd9f",
       "assets": {
         "schematic": "a38c73f803a709ecc26209a1e8739ca5c6337279736a5ed816d8124235723cc7",
-        "editable": "e88fe9f178f211e6996190088e5efbc2a4bbbf513867fcc6ac233e0da26dd022"
+        "editable": "1edcd3c8530efbb008b7e5b160856a6414862a6b739146fd729f758ac77c0c08"
       }
     },
     "narn-privateer-lkarus-early-v1-2e-rp2": {
@@ -1385,7 +1385,7 @@
       "recordSha256": "2be784282b90c7fd68dea273220ed46838534e8f89c5255c7aebd346493de67d",
       "assets": {
         "schematic": "d4afcc8c4cefe7f620bdb79dd9672fec176ae16d35b60a8d1adf6c7e76fdc207",
-        "editable": "48c564cc3bcfef1f9ab1268d8ed2fcd8a53a21e443667d78442d5caddc737b4b"
+        "editable": "aa3bc45297b4940e0edd1974cbe8da38f43a88bdd4019851d4596c53fcfd8cf4"
       }
     },
     "narn-privateer-tlaca-early-v1-2e-rp2": {
@@ -1397,7 +1397,7 @@
       "recordSha256": "a028e7dec7e53218c10b263e4a6312d7001648255a14e52aef9e78150197c337",
       "assets": {
         "schematic": "3f6ea228877de98911c98519bb4b5dabbad0ca05f2f56d1054806c66d0d5eff6",
-        "editable": "0b390a9c340690d8bbdbcce2667090f01f366c6f312980750a4e62e5e726dcca"
+        "editable": "7facb98a52b4f6e74edd544ea849ef52c4ec1ce5f802a76596ea8158fc639db4"
       }
     },
     "narn-tlacran-early-v1-2e-rp2": {
@@ -1409,7 +1409,7 @@
       "recordSha256": "86efc7cba0ba327ae401d408886e5e5e7181ad945e6da654d104ab5c0fceb59f",
       "assets": {
         "schematic": "d7303abccfc22ccd4aac14bdb91278bed24ba0dc9b18f895d72ceea1f157e168",
-        "editable": "23a4c1865be0536ef0980420abb9fa0b6b511427c4ce699f4acd77f1459a4004"
+        "editable": "a62bc8d9169c26b59e47a65838a5d1f8b0e4acffea08c78e1fa7a402c7d9dacc"
       }
     },
     "narn-tlos-early-v1-2e-rp2": {
@@ -1421,7 +1421,7 @@
       "recordSha256": "d699cc4fd394d525bd40208e13a9a6346f289ab6be2ad9c21c225a30d9b51989",
       "assets": {
         "schematic": "cfafb5563b7b98b3720d2d0e48e5cff4c7b4240a86dc830d255f501f118696e5",
-        "editable": "2362d42f3261b4aea5bb5209ebb720b19fb18db522a3c04634943b571e9ad83b"
+        "editable": "e76b56d461bbe417b1465f07190c427413a0acff171dd4859cb113b1bd1d9bd6"
       }
     },
     "centauri-phalanx-v2-2e-sf": {
@@ -3330,6 +3330,42 @@
       "assets": {
         "schematic": "ef8a10933b6db889f62a15bbbac668899d8d97ad4682bf088062c172cec96b1f",
         "editable": "3b11b117bfc67de389d133c86d8e0ebb7a40e8672dabe8be1448b12b63f0bd20"
+      }
+    },
+    "confederation-constellation-v1-2e-st": {
+      "approvalMode": "source-reviewed",
+      "hullId": "confederation-constellation-v1-2e-st",
+      "dataRevision": 1,
+      "sourceSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+      "sourceReview": "Federation Constellation SCS v4 p.1 with Confederation design table, equipment list and weapon cards. Stage 5 revised charts and 725 damage cells checked against both SVGs. Six-box hangar retained with no deployable shuttles by designer direction.",
+      "recordSha256": "d868a7d44e10edf7b42f8c3e596bc46687911fef5d44fa425595e2523126c010",
+      "assets": {
+        "schematic": "b9038d4a4f9723ab8e72aeb1ebc6009e9b6286b466b13a22dadee0be8d606569",
+        "editable": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf"
+      }
+    },
+    "civilian-freedom-station": {
+      "approvalMode": "source-reviewed",
+      "hullId": "civilian-freedom-station",
+      "dataRevision": 1,
+      "sourceSha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+      "sourceReview": "Original PDF and outlined runtime schematic reviewed; all 583 station damage rectangles matched by source audit. Section armour 5, 16 weapon positions and four printed hangar launch ratings of 6 verified. Rules Compendium PDF page 135 confirms combined launch/recovery limit. Editable live SVG retains source text coordinates but local MuPDF SVG rendering misplaces multi-position text; use outlined schematic for runtime display. Printed primary hit chart correction is user-authorised.",
+      "recordSha256": "3bfac7194815145c1ab276d9ee4d7db2e4930cfe6812ce7a3298ab57d1665db3",
+      "assets": {
+        "schematic": "9c478b120c6aa33c1f6489f4aab21072b284d870389416d06be300285509eb7e",
+        "editable": "1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739"
+      }
+    },
+    "civilian-freedom-station-2258": {
+      "approvalMode": "source-reviewed",
+      "hullId": "civilian-freedom-station-2258",
+      "dataRevision": 1,
+      "sourceSha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+      "sourceReview": "User-directed 2258 refit; approved Stage 6.7 vector artwork and mapped geometry; Stage 7 and 8A–8E regression checks passed. Compulsory clockwise rotation authorised. Hull valuation provisional; browser and full battle acceptance deferred to Stage 9.",
+      "recordSha256": "7933ce670905af4f1499caf93bfd103c9bc0ed9bc40cecaf4942b66523690bb3",
+      "assets": {
+        "schematic": "33510a03d081d596ed623a99c8d92bcc2607712bdea856f3cc67a8101b8c6963",
+        "editable": "9ec4a856d018d9bf284f3513773235a9f6f19fba2bab64be30079f8b19c83506"
       }
     }
   }

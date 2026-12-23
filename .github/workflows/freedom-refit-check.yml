@@ -1,0 +1,59 @@
+name: Freedom refit focused checks
+on:
+  push:
+    branches: [freedom-station-2258-refit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const base='ship-imports/civilian-freedom-station-2258/';
+          const r=JSON.parse(fs.readFileSync(base+'ship.json'));
+          const m=JSON.parse(fs.readFileSync(base+'stage67/Freedom_2258_stage67_mapping.json'));
+          assert.equal(r.selectable,false);
+          assert.equal(r.automaticCombatReady,false);
+          assert.equal(r.scs.systems.length,60);
+          const cells=r.scs.systems.flatMap(s=>{assert.equal(s.boxes,s.damageBoxes.length);return s.damageBoxes});
+          assert.equal(cells.length,658);
+          assert.equal(new Set(cells.map(c=>c.id)).size,658);
+          assert.equal(cells.reduce((n,c)=>n+(c.value??1),0),883);
+          assert.equal(r.weaponMounts.length,34);
+          for(const w of r.weaponMounts.filter(w=>w.weaponId==='medium-blast-cannon')) assert.equal(w.damageBoxes,5);
+          assert.deepEqual(r.hitCharts,m.hitCharts);
+          const ids=new Set(r.scs.systems.map(s=>s.id));
+          for(const [sec,chart] of Object.entries(r.hitCharts)){
+            for(let roll=1;roll<=20;roll++){
+              const hits=chart.filter(([lo,hi])=>roll>=lo&&roll<=hi);
+              assert.equal(hits.length,1);
+              const k=hits[0][2];
+              if(k!=='primary')assert.ok(r.hitLocationOverrides[sec][k]?.every(id=>ids.has(id)));
+            }
+          }
+          JS
+      - run: node --test tests/freedom-station-2258-layout.test.mjs tests/freedom-refit-weapon-rules.test.mjs tests/freedom-station-mechanics.test.mjs tests/starbase-rules.test.mjs tests/guided-criticals.test.mjs tests/antimatter-flash.test.mjs tests/fighter-special-damage.test.mjs
+      - run: node --input-type=module -e "import {weaponRecord} from './shared/weapon-catalog.mjs'; for (const id of ['flak-cannon','medium-blast-cannon']) { if (weaponRecord(id).verification.registeredForShipFire !== true) throw Error(id); }"
+      - run: node --test tests/fire-orders.test.mjs tests/weapon-interception.test.mjs tests/weapon-resolution.test.mjs tests/weapon-catalog.test.mjs tests/advanced-weapon-registration.test.mjs tests/pulse-fire.test.mjs tests/pulse-interception-interface.test.mjs tests/automated-battle.test.mjs tests/battle-persistence.test.mjs tests/weapon-types.test.mjs tests/weapon-modes.test.mjs tests/weapon-module-architecture.test.mjs
+  full-regression:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full-regression]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        if: ${{ !cancelled() }}

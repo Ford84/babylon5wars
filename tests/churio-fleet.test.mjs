@@ -28,7 +28,7 @@ test('preset replaces just chosen side, deploys five ships, retains opponent, re
 test('preset starts actual battle with three Sentri flights and five ships on selected side',()=>{const entries=validateFleet(applyFleetPreset([opponent],members,'a','standard','free','house-churio'),members,'standard');const rows=entries.map((e,i)=>({id:'s'+i,owner_id:e.ownerId,label:e.catalogId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{...newVorchanTrialState('s'+i,e.ownerId,e.q,e.r,e.facing),libraryId:e.catalogId,shipDataRevision:hullProfile(e.catalogId).dataRevision,fighterFlights:e.fighterFlights,fighterComplement:fighterPurchase(getBuiltinShip(e.catalogId),e.fighterFlights).flights}}}));const b=initialiseBattle(rows,members,'standard',{operations:true});assert.equal(b.ships.filter(x=>x.owner_id==='a').length,5);assert.deepEqual(b.fighterFlights.map(f=>f.fighters.length),[6,6,1]);const flagship=b.ships.find(x=>x.public_state.libraryId===VARLA_PRIDO.id);assert.equal(flagship.public_state.combatPoints,2021);});
 test('Vorchar display label contains no Shared Hull',()=>{assert.equal(SHOWCASE_MODELS.find(x=>x.id==='vorchar').label,'Vorchar Warscout');});
 
-import {effectiveCondition} from '../shared/ship-condition.mjs';
+import {effectiveCondition,newCondition} from '../shared/ship-condition.mjs';
 import {executeBattle} from '../shared/automated-battle.mjs';
 import {rollVorchanDamage,initialVorchanDamage,applyVorchanStandardVolley,damageSystemCandidates} from '../shared/vorchan-damage.mjs';
 import {interceptModifiers} from '../shared/weapon-interception.mjs';
@@ -68,4 +68,35 @@ test('Elite hangar launches twelve Sentri then the single fighter and Mograth ju
  applyHangar(b,flag,{launchFighters:flights.slice(0,2).map(f=>f.id)});b.turn++;
  applyHangar(b,flag,{launchFighters:[flights[2].id]});assert.ok(flights.every(f=>f.status==='deployed'));
  assert.ok(jumpAvailability(b,escort).ready);openJumpPoint(b,escort,{q:escort.q,r:escort.r,facing:escort.facing},()=>100);closePoint(b,b.jumpPoints[0]);assert.equal(escort.private_state.trial.jump.readyTurn,b.turn+16);assert.equal(jumpRechargeAfterShutdown(CHURIO_MOGRATH,b.turn),b.turn+160);
+});
+
+
+import {CHURIO_BATTLE_DAMAGE,applyChurioBattleDamage} from '../shared/churio-battle-damage.mjs';
+test('Churio preset carries the five recorded damage states into battle',()=>{
+ const entries=validateFleet(applyFleetPreset([opponent],members,'a','standard','free','house-churio'),members,'standard');
+ const rows=entries.map((e,i)=>({id:'s'+i,owner_id:e.ownerId,label:e.catalogId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{...newVorchanTrialState('s'+i,e.ownerId,e.q,e.r,e.facing),libraryId:e.catalogId,shipDataRevision:hullProfile(e.catalogId).dataRevision,...(e.churioDamageSlot!==undefined?{churioDamageSlot:e.churioDamageSlot}:{}),fighterFlights:e.fighterFlights,fighterComplement:fighterPurchase(getBuiltinShip(e.catalogId),e.fighterFlights).flights}}}));
+ const battle=initialiseBattle(rows,members,'standard',{operations:true});
+ for(const [i,expected] of CHURIO_BATTLE_DAMAGE.entries()){
+  const ship=battle.ships.find(s=>s.id==='s'+(i+1)),condition=ship.private_state.trial.condition;
+  for(const [id,n] of Object.entries(expected.marked))assert.equal(condition.damage.tracks[id].marked,n);
+  assert.deepEqual(condition.effects,expected.effects);
+ }
+ assert.throws(()=>validateFleet([...entries,{...entries[2]}],members,'standard'),/duplicate Churio/);
+ assert.throws(()=>applyChurioBattleDamage({},hullProfile(PRIMUS.id),0),/Invalid/);
+});
+
+
+test('dated Churio presets share roster but only May carries battle damage',()=>{
+ const january=validateFleet(applyFleetPreset([opponent],members,'a','standard','free','house-churio-undamaged'),members,'standard');
+ const may=validateFleet(applyFleetPreset([opponent],members,'a','standard','free','house-churio'),members,'standard');
+ assert.ok(fleetPresetAvailable('house-churio-undamaged'));
+ assert.deepEqual(january,may.map(({churioDamageSlot,...entry})=>entry));
+ assert.deepEqual(may.slice(1).map(e=>e.churioDamageSlot),[0,1,2,3,4]);
+ const rows=january.map((e,i)=>({id:'j'+i,owner_id:e.ownerId,label:e.catalogId,q:e.q,r:e.r,facing:e.facing,speed:e.speed,private_state:{trial:{...newVorchanTrialState('j'+i,e.ownerId,e.q,e.r,e.facing),libraryId:e.catalogId,shipDataRevision:hullProfile(e.catalogId).dataRevision,fighterFlights:e.fighterFlights,fighterComplement:fighterPurchase(getBuiltinShip(e.catalogId),e.fighterFlights).flights}}}));
+ const battle=initialiseBattle(rows,members,'standard',{operations:true});
+ for(const ship of battle.ships.filter(s=>s.owner_id==='a')){
+  const condition=ship.private_state.trial.condition;
+  assert.ok(Object.values(condition.damage.tracks).every(t=>t.marked===0));
+  assert.deepEqual(condition.effects,newCondition(ship.public_state.libraryId).effects);
+ }
 });

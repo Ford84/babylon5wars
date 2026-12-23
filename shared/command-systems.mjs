@@ -4,7 +4,7 @@ import {isRepairLocked} from './repair-restoration.mjs';
 export const commandSystems=hull=>(hull?.scs?.systems??[]).filter(s=>s.kind==='command');
 export const hasBackupCommand=hull=>commandSystems(hull).length>1;
 export function availableCommandSystems(hull,trial){
- return commandSystems(hull).filter(s=>(trial.condition?.damage?.tracks?.[s.id]?.marked??0)<s.boxes&&!isRepairLocked(trial.condition,s.id));
+ return commandSystems(hull).filter(s=>(trial.condition?.damage?.tracks?.[s.id]?.marked??0)<s.boxes&&!isRepairLocked(trial.condition,s.id)&&!trial.condition?.damage?.emMissileShutdown?.[s.id]);
 }
 export function currentCommandSystem(hull,trial){
  const available=availableCommandSystems(hull,trial);

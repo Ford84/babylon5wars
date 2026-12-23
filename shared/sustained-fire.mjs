@@ -2,8 +2,15 @@
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
 export function sustainedConfig({power,armingTurns,maxTurns=2,damageMode='raking'}){
  check(Number.isInteger(power)&&power>=0&&Number.isInteger(armingTurns)&&armingTurns>0&&Number.isInteger(maxTurns)&&maxTurns>=2,'Invalid sustained profile');
- check(['raking','standard'].includes(damageMode),'Unsupported sustained damage mode');
+ check(['raking','standard','piercing'].includes(damageMode),'Unsupported sustained damage mode');
  return {power,armingTurns,maxTurns,damageMode};
+}
+// Both power allocation and attack resolution must use the same card profile.
+export function sustainedCardConfig(card){
+ const piercing=card.sustainedPiercing===true;
+ check(!piercing||card.modes.includes('Piercing'),'Sustained piercing requires a piercing weapon');
+ return sustainedConfig({power:card.powerRequired,armingTurns:card.armingTurns,maxTurns:card.sustainedTurns,
+  damageMode:piercing?'piercing':card.modes.includes('Raking')?'raking':'standard'});
 }
 export const initialSustainedState=()=>({turn:0,armed:0,active:null,cooldownTurn:null,power:0,online:false,completed:false});
 export function sustainedPowerDemand(config,state,turn,wantsDouble){return state.cooldownTurn===turn?0:config.power*(wantsDouble||state.active?2:1)}

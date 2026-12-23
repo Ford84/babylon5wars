@@ -568,6 +568,208 @@
             "$ref": "#/$defs/track"
           },
           "description": "Individual source cargo flyer damage tracks"
+        },
+        "projectionTracks": {
+          "type": "object",
+          "properties": {
+            "forward": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/box"
+              },
+              "minItems": 1
+            },
+            "port": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/box"
+              },
+              "minItems": 1
+            },
+            "aft": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/box"
+              },
+              "minItems": 1
+            },
+            "starboard": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/box"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "forward",
+            "port",
+            "aft",
+            "starboard"
+          ],
+          "additionalProperties": false
+        },
+        "ammunitionTracks": {
+          "type": "object",
+          "properties": {
+            "w_33": {
+              "type": "object",
+              "properties": {
+                "mountId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "weaponId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "sourceClipId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cells": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "rect": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "description": "Original 612 × 792 rectangle [x1,y1,x2,y2]"
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "row": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "bank": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "column": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "rect",
+                      "capacity",
+                      "row",
+                      "bank",
+                      "column"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "mountId",
+                "weaponId",
+                "capacity",
+                "sourceClipId",
+                "cells"
+              ],
+              "additionalProperties": false
+            },
+            "w_34": {
+              "type": "object",
+              "properties": {
+                "mountId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "weaponId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "capacity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "sourceClipId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cells": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "rect": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "description": "Original 612 × 792 rectangle [x1,y1,x2,y2]"
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "row": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "bank": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "column": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "rect",
+                      "capacity",
+                      "row",
+                      "bank",
+                      "column"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "mountId",
+                "weaponId",
+                "capacity",
+                "sourceClipId",
+                "cells"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "w_33",
+            "w_34"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -755,16 +957,19 @@
     },
     "scsImage": {
       "type": "string",
-      "pattern": "^/images/[a-z0-9-]+-v[0-9]+-schematic\\.svg$",
+      "pattern": "^/images/(?:[a-z0-9-]+-v[0-9]+|civilian-freedom-station-2258)-schematic\\.svg$",
       "description": "Original schematic URL; matching -live.svg required"
     },
     "modelUrl": {
       "type": "string",
-      "pattern": "^/models/(?:ships/[a-z0-9-]+\\.glb\\.gz|vorchan/centauri-vorchan-textured\\.glb\\.gz)$",
+      "pattern": "^/models/(?:ships/[a-z0-9-]+\\.glb\\.gz|vorchan/centauri-vorchan-textured\\.glb\\.gz|freedom-station\\.glb)$",
       "description": "Textured GLB gzip path; legacy Vorchan directory is permitted only for reviewed registered asset reuse"
     },
     "modelFormat": {
-      "const": "glb-gzip"
+      "enum": [
+        "glb-gzip",
+        "glb"
+      ]
     },
     "modelConfig": {
       "$ref": "#/$defs/modelConfig"
@@ -1294,6 +1499,158 @@
         "segments"
       ],
       "additionalProperties": false
+    },
+    "confederationRules": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "interceptorWebRating": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "verified",
+        "interceptorWebRating"
+      ],
+      "additionalProperties": false
+    },
+    "impulseDrive": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "thrusterIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "verified",
+        "thrusterIds"
+      ],
+      "additionalProperties": false
+    },
+    "warpDrive": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "delay": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "engineIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "verified",
+        "delay",
+        "engineIds"
+      ],
+      "additionalProperties": false
+    },
+    "regenerativeShields": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "generatorId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "absorption": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxStrength": {
+          "type": "object",
+          "properties": {
+            "forward": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "aft": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "starboard": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "forward",
+            "port",
+            "aft",
+            "starboard"
+          ],
+          "additionalProperties": false
+        },
+        "projectors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "regeneration": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "powerRequired": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "coverage": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "id",
+              "regeneration",
+              "powerRequired",
+              "coverage"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "verified",
+        "generatorId",
+        "absorption",
+        "maxStrength",
+        "projectors"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -1433,10 +1790,26 @@
           "description": "Original 612 × 792 rectangle [x1,y1,x2,y2]"
         },
         "value": {
-          "enum": [
-            1,
-            10
-          ]
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "Damage points represented by this physical rectangle; defaults to one"
+        },
+        "sourcePathId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "polygon": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
         }
       },
       "required": [
@@ -1720,6 +2093,25 @@
           "type": "integer",
           "minimum": 1,
           "description": "Printed energy diffuser discharge rating"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shieldType": {
+          "const": "confederation-em-gravitic"
+        },
+        "normalBoxes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "megaboxes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "megaboxValue": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "required": [
@@ -1780,6 +2172,14 @@
           },
           "minItems": 2,
           "maxItems": 2
+        },
+        "powerRequired": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ammunitionCapacity": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "required": [

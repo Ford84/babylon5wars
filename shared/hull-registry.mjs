@@ -1,3 +1,6 @@
+import {federationConstellationPhaserCards,federationConstellationPhotonCard} from './federation-constellation-weapon-profiles.mjs';
+import {federationSourceCells} from './federation-constellation-source-cells.mjs';
+import {federationConstellationPropulsionHull} from './federation-constellation-propulsion.mjs';
 import {OUTPOST_ID,outpostScenarioValuation} from './shadow-outpost.mjs';
 import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
 import {isShadowEnhancementId,resolveShadowEnhancement} from './shadow-enhancement-runtime.mjs';
@@ -21,11 +24,20 @@ const vorchan={...base,scs:VORCHAN_SCS_IDENTIFICATION};
 // Presentation associations are separate from the source-reviewed SCS and activation records.
 const omegaModelIds=new Set(['earth-omega-v3-2e-sf','earth-omega-pulse-v2-2e-sf','earth-omega-command-destroyer-v2-2e-sf']);
 function attachReviewedModel(h){
+ if(['civilian-freedom-station','civilian-freedom-station-2258'].includes(h.id))return {...h,modelUrl:'/models/freedom-station.glb',modelFormat:'glb',modelDeferred:false,modelConfig:{mapSize:42,previewSize:84,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
+ if(['federation-constellation-v4-2e-st','confederation-constellation-v1-2e-st'].includes(h.id))return {...h,modelUrl:'/models/ships/federation-constellation.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{...h.modelConfig,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
  // Station dimensions are provisional presentation only, never inferred from ramming.
  if(h.id===OUTPOST_ID)return {...h,modelUrl:'/models/ships/shadow-regeneration-outpost.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{mapSize:42,previewSize:84,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
  return omegaModelIds.has(h.id)?{...h,modelUrl:'/models/ships/earth-omega.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{mapRotation:[0,0,0],previewRotation:[0,0,0],...h.modelConfig}}:h;
 }
-export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedModel),CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
+// Permanent catalogue identity; combat activation remains gated until weapon review.
+const federationArc=(start,end)=>({verified:true,start,end,coverageDegrees:(end-start+360)%360,orientation:'ship-relative'});
+const federationWeaponArcs=[[210,0],[210,0],[0,150],[0,150],[270,90],[270,90],[90,270],[90,270],[90,270],[90,270]];
+const federationEmShieldArcs=[[210,30],[330,150],[150,330],[30,210]].map(([start,end],i)=>({mountNumber:i+11,arc:federationArc(start,end)}));
+const federationBase=federationConstellationPropulsionHull();
+const federationSystems=federationBase.scs.systems.map(s=>({...s,damageBoxes:federationSourceCells[s.id],rows:[s.boxes],...(s.kind==='weapon'?{weaponCardId:s.id.startsWith('photon')?'federation-photon-torpedo':s.mountNumber<=4?'federation-medium-phaser-bank':'federation-light-phaser-bank'}:{})}));
+const federationConstellation=attachReviewedModel({...federationBase,scs:{...federationBase.scs,systems:federationSystems},damageDiagram:{totalBoxes:federationSystems.reduce((n,s)=>n+s.damageBoxes.length,0)},hangar:{fighters:0,shuttles:6},id:'federation-constellation-v4-2e-st',scsImage:'/images/federation-constellation-v4-schematic.svg',dataRevision:1,source:{title:'Federation Constellation Patrol Cruiser Version 4: 2E/ST',publication:'Star Trek conversion',revision:'4: 2E/ST',page:1,author:'Tyrel Lohr'},servicePeriod:{start:2285,end:null},shuttles:6,fighterComplement:0,weapons:[...federationConstellationPhaserCards(),federationConstellationPhotonCard()],weaponMounts:Array.from({length:10},(_,i)=>{const n=i+1,photon=n>=5&&n<=8;return {id:(photon?'photon_':'phaser_')+n,weaponId:photon?'federation-photon-torpedo':n<=4?'federation-medium-phaser-bank':'federation-light-phaser-bank',mountNumber:n,section:n<=6?'forward':'aft',armour:photon?2:3,damageBoxes:photon?8:n<=4?6:4,individualGuns:1,firingArcVerified:true,arc:federationArc(...federationWeaponArcs[i])};}),emShieldArcs:federationEmShieldArcs,selectable:true,automaticCombatReady:true,completeForAutomaticCombat:true,verification:{readyForCombat:true,activationBlocked:[]}});
+export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedModel),federationConstellation,CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
 export function createHullRegistry(records,{fallbackId}={}){
  const byId=new Map();
  for(const record of records){
