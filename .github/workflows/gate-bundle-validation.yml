@@ -21,6 +21,7 @@ jobs:
       - run: pip install -r scripts/scs-requirements.txt
       - name: Download and validate bundle
         run: |
+          set -euo pipefail
           mkdir -p /tmp/gate-bundle
           curl -fL --max-time 120 'https://www.dropbox.com/scl/fi/aqh8m5d611ehzf0ng336x/civilian-fixed-jump-gate-bundle.zip?rlkey=y6k4dpmc67545aygi2opfdcdj&dl=1' -o /tmp/gate-bundle.zip
           unzip -q /tmp/gate-bundle.zip -d /tmp/gate-bundle
