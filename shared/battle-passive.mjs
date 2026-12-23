@@ -59,10 +59,18 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   const id=(ordered?required.slice(0,1):required).find(actor=>aiControllerPolicy(s,actor)!==null);
   if(!id){s.journal=journal;return s;}
   if(s.aiPlayers&&s.turn>state.turn&&required.every(actor=>aiControllerPolicy(s,actor)!==null)){s.journal=journal;return s;}
+  // A dice checkpoint is exclusive, even when its snapshot contains other pending actions.
+  if(s.diceRequest){
+   const request=s.diceRequest;if(request.actorId!==id)fail('AI dice owner mismatch');
+   const command={type:request.values?'dice-ok':'dice-roll',requestId:request.id};
+   s=executeCommand(s,id,command,die);journal.push(...s.journal);
+   if(!stepOnly)journal.push({turn:s.turn,phase:s.phase,type:'passive_action_completed',playerId:id,action:command.type});
+   if(stepOnly){s.journal=journal;return s;}
+   continue;
+  }
   const behaviour=aiControllerPolicy(s,id);
   const candidates=s.ships.filter(x=>x.owner_id===id&&live(x,s.turn));const ship=s.operations&&s.phase==='movement'&&!['shuttle','fighter-flight'].includes(currentMover(s)?.kind)?currentMover(s):candidates.find(x=>!s.unitPhaseLocks?.[x.id])||candidates[0];let command;
   if(surrenderPrompt(s)?.to===id)command={type:'surrender-accept',shipId:surrenderPrompt(s).shipId};
-  else if(s.diceRequest)command={type:s.diceRequest.values?'dice-ok':'dice-roll',requestId:s.diceRequest.id};
   else if(s.ballisticPending){const p=s.ballisticPending;command={type:'ballistic-choice',attackId:p.attackId,hitIndex:p.hitIndex,value:p.choices[0]};}
   else if(s.forcedJumpPending)command={type:'forced-jump-choice',id:s.forcedJumpPending.id,enter:false};
   else if(s.collisionPending){const p=s.collisionPending;command={type:'collision-action',id:p.id,stage:p.stage,...(p.choices.length?{value:p.choices[0]}:{})};}
