@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {createPreviewFormation,addGlbPreview,clonePresentationModel} from '../src/showcase-model-geometry.js';
+import {createPreviewFormation,addGlbPreview,clonePresentationModel,prepareTacticalHull,isHorizontalStation} from '../src/showcase-model-geometry.js';
 import {SMALL_CRAFT_ASSETS,FIGHTER_MODELS,modelYawCorrection,showcaseFormation,hullModel} from '../shared/ship-assets.mjs';
 const tolerance=1e-8;
 const approx=(a,b)=>assert.ok(Math.abs(a-b)<tolerance,a+' differs from '+b);
@@ -93,5 +93,36 @@ test('fused Shadow Dreadnought uses exact original node transforms and shared me
   assert.deepEqual(new THREE.Box3().setFromObject(assembled),new THREE.Box3().setFromObject(reference));
   assert.equal(source.children.length,1);assert.deepEqual(source.children[0].position.toArray(),[0,0,0]);
   assert.equal(clonePresentationModel(source,hullModel('shadow-cruiser-v2-2e-sf')).children.length,1);
+ }finally{geometry.dispose();material.dispose();}
+});
+
+test('Freedom Station variants are horizontal, centred and grounded at all six tactical facings',()=>{
+ const source=new THREE.Group(),geometry=new THREE.BoxGeometry(20,20,2),material=new THREE.MeshBasicMaterial();
+ const mesh=new THREE.Mesh(geometry,material);mesh.position.set(4,12,-3);source.add(mesh);
+ try{
+  for(const id of ['civilian-freedom-station','civilian-freedom-station-2243','civilian-freedom-station-2258']){
+   assert.equal(isHorizontalStation(id),true);
+   for(const mapSize of [14,28]){
+    const prepared=prepareTacticalHull(source,{mapSize,mapRotation:[0,0,0]},isHorizontalStation(id));
+    const local=new THREE.Box3().setFromObject(prepared),size=local.getSize(new THREE.Vector3());
+    approx(size.x,mapSize);approx(size.z,mapSize);approx(size.y,mapSize/10);approx(local.min.y,0);
+    for(let facing=0;facing<6;facing++){
+     const instance=prepared.clone(true);instance.position.set(31,1,-17);instance.rotation.y=facing*Math.PI/3;
+     const bounds=new THREE.Box3().setFromObject(instance),centre=bounds.getCenter(new THREE.Vector3());
+     approx(centre.x,31);approx(centre.z,-17);approx(bounds.min.y,1);
+    }
+   }
+  }
+  assert.deepEqual(mesh.position.toArray(),[4,12,-3]);assert.deepEqual(source.rotation.toArray(),[0,0,0,'XYZ']);
+ }finally{geometry.dispose();material.dispose();}
+});
+test('ordinary hull preparation retains upright orientation, scale and ground alignment',()=>{
+ const source=new THREE.Group(),geometry=new THREE.BoxGeometry(2,3,7),material=new THREE.MeshBasicMaterial();
+ const mesh=new THREE.Mesh(geometry,material);mesh.position.set(1,2,4);source.add(mesh);
+ try{
+  assert.equal(isHorizontalStation('centauri-vorchan-v3-2e-sf'),false);assert.equal(isHorizontalStation(undefined),false);
+  const prepared=prepareTacticalHull(source,{mapSize:14},false);
+  const bounds=new THREE.Box3().setFromObject(prepared),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());
+  approx(size.x,4);approx(size.y,6);approx(size.z,14);approx(centre.x,0);approx(centre.z,0);approx(bounds.min.y,0);
  }finally{geometry.dispose();material.dispose();}
 });
