@@ -176,6 +176,12 @@ for suffix in ['live','schematic']:
    group.insert(group.index(moved)+1,symbols)
   print('Stage 2D.2',card.get('id'),'relocated glyphs',len(moved))
  print('Stage 2D.1: six card frames extended left by 19.5 units; source viewports unchanged')
+ # Align the aft duplicate with the original and match the forward gap.
+ # Original damage-row left edges: forward 234.5, aft 239.
+ # Duplicate left edges: both 202; retain aft horizontal position.
+ for section,dx,dy in [('forward',-4.5,0),('aft',0,8.25)]:
+  hangar=tree.xpath(f'//*[@id="hangar_{section}_2"]')[0]
+  hangar.set('transform',f'translate({dx} {dy}) '+hangar.get('transform'))
  # Centre the partial final reactor rows (three cells in the preceding row).
  for section in ('forward','port','starboard','aft','primary'):
   cells=(10,) if section=='primary' else (13,14)
