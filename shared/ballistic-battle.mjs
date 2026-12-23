@@ -154,10 +154,10 @@ export function aiBallisticReadiness(s,playerId,units){
 export function aiMissileChoice(target){
  const fighter=target.kind==='fighter-flight',craft=fighter||['shuttle','combat-flyer','fighter'].includes(target.kind);
  const score={B:20,F:craft?18:23,H:craft?12:27,A:craft?26:12,L:15,P:craft?0:24,X:craft?0:8,M:fighter?35:0,C:9};
- return [...(target.missileChoices??[])].filter(c=>Object.hasOwn(score,c.code)).sort((a,b)=>(score[b.code]-missileType(b.code).points*.4)-(score[a.code]-missileType(a.code).points*.4)||a.code.localeCompare(b.code))[0]??null;
+ return [...(target.missileChoices??[])].filter(c=>Object.hasOwn(score,c.code)&&missileTargetAllowed(c.code,target.kind??'ship')&&!missileType(c.code).pendingImpact).sort((a,b)=>(score[b.code]-missileType(b.code).points*.4)-(score[a.code]-missileType(a.code).points*.4)||a.code.localeCompare(b.code))[0]??null;
 }
 // Estimate direct blast value from visible positions and a short straight-line projection.
-export function aiEnergyMineHex(s,playerId,units,hexTargets){
+export function aiEnergyMineHex(s,playerId,units,hexTargets,origin=null){
  const contacts=units.filter(u=>Number.isSafeInteger(u.q)&&Number.isSafeInteger(u.r)&&!u.withdrawn&&!u.destroyed&&!u.public_state?.condition?.shipDestroyed&&!['destroyed','escaped','aboard','lost'].includes(u.status)).map(u=>{
   const hostile=u.owner_id!==playerId&&npcAttackAllowed(s,playerId,u.owner_id);
   let projected={q:u.q,r:u.r};
@@ -167,10 +167,14 @@ export function aiEnergyMineHex(s,playerId,units,hexTargets){
  const damage=(h,p)=>{const d=ballisticDistance(h,p);return d===0?ENERGY_MINE.centreDamage:d===1?ENERGY_MINE.adjacentDamage:0;};
  const ranked=(hexTargets??[]).map(h=>{
   let score=0,risk=0;
+  const scatter=[];
+  const maxScatter=origin?Math.min(5,ballisticDistance(origin,h)):5;
+  for(let facing=0;facing<6;facing++){let pos=h;for(let step=1;step<=5;step++){if(step<=maxScatter)pos=advanceHex(pos,facing);scatter.push(pos);}}
   for(const {u,hostile,projected} of contacts){
    const now=damage(h,u),future=damage(h,projected);
-   if(hostile)score+=(now+future)/2;
-   else {risk+=Math.max(now,future);score-=3*Math.max(now,future);}
+   const scatterRisk=scatter.reduce((n,p)=>n+Math.max(damage(p,u),damage(p,projected)),0)*.005;
+   if(hostile)score+=(now+future)*.375+scatterRisk;
+   else {risk+=Math.max(now,future);score-=3*scatterRisk;}
   }
   return {h,score,risk};
  }).filter(x=>x.score>0&&x.risk===0).sort((a,b)=>b.score-a.score||a.h.q-b.h.q||a.h.r-b.h.r);
@@ -200,7 +204,7 @@ export function aiBallisticLaunchCommand(s,playerId,units,{targetPolicy=null}={}
  const scores=new Map((policy?.ranked??[]).map(x=>[x.targetId,x.score]));
  const visible=policy?.visibleIds?new Set(policy.visibleIds):null;
  const orders=ready.mounts.flatMap(m=>{
-  if(m.proximity){const targetHex=aiEnergyMineHex(s,playerId,units.filter(u=>u.owner_id===playerId||!npcAttackAllowed(s,playerId,u.owner_id)||!visible||visible.has(u.id)),m.hexTargets);return targetHex?[{mountId:m.mountId,salvos:[],targetHex}]:[];}
+  if(m.proximity){const targetHex=aiEnergyMineHex(s,playerId,units.filter(u=>u.owner_id===playerId||!npcAttackAllowed(s,playerId,u.owner_id)||!visible||visible.has(u.id)),m.hexTargets,m.origin);return targetHex?[{mountId:m.mountId,salvos:[],targetHex}]:[];}
   const targets=m.targets.filter(t=>(!visible||visible.has(t.id))&&(!t.missileChoices||aiMissileChoice(t))&&aiBallisticSalvoPlan(m,t,ready.kind)).sort((a,b)=>Number(b.id===policy?.preferredId)-Number(a.id===policy?.preferredId)||(scores.get(b.id)??-Infinity)-(scores.get(a.id)??-Infinity)||a.distance-b.distance||String(a.id).localeCompare(String(b.id)));
   const target=targets[0];if(!target)return [];
   const plan=aiBallisticSalvoPlan(m,target,ready.kind);
