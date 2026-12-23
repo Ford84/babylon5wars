@@ -101,3 +101,38 @@ test('close proximity gravity pulls toward the bottom edge without an invented c
  assert.ok(!u.private_state.trial.condition.damage.shipDestroyed);
  assert.equal(solidTerrainAt(s.scenario,{q:u.q,r:u.r}),null);assert.deepEqual(terrainBlockingHexes(s.scenario),[]);
 });
+
+import {tirrithMoonHazard} from '../shared/terrain-models.mjs';
+import {boardHexAt} from '../shared/battle-setup.mjs';
+test('Tirrith lunar limb is a real solid terrain footprint and blocks fire',()=>{
+ const map=MAP_PRESETS.tirrith_system,moon=tirrithMoonHazard(map),scenario={terrainHazards:[moon]};
+ assert.ok(moon.hexes.length>0);
+ assert.ok(moon.hexes.every(h=>boardContains(map,h)));
+ assert.deepEqual(terrainBlockingHexes(scenario),moon.hexes);
+ assert.equal(solidTerrainAt(scenario,moon.hexes[0]).id,moon.id);
+ assert.equal(solidTerrainAt(scenario,boardHexAt(map,11,39)),null);
+ assert.equal(tirrithMoonHazard(MAP_PRESETS.standard),null);
+ assert.equal(terrainModelPlan(map,[moon]).planets.filter(p=>p.id===moon.id).length,1);
+});
+test('Tirrith battle rejects deployment on moon and automatically registers its collision surface',()=>{
+ const map=MAP_PRESETS.tirrith_system,moon=tirrithMoonHazard(map);
+ const fleet=rows().map((row,i)=>({...row,...boardHexAt(map,20+i,39)}));
+ assert.throws(()=>createBattle([{...fleet[0],...moon.hexes[0]},fleet[1]],members,'tirrith_system',{combatFlow:'automatic'}),/fixed lunar surface/);
+ const battle=createBattle(fleet,members,'tirrith_system',{combatFlow:'automatic'});
+ assert.deepEqual(battle.scenario.terrainHazards.find(h=>h.id===moon.id),moon);
+});
+test('Tirrith movement encounters the fixed lunar surface on its first occupied hex',()=>{
+ const map=MAP_PRESETS.tirrith_system,moon=tirrithMoonHazard(map),scenario={terrainHazards:[moon]};
+ const occupied=new Set(moon.hexes.map(h=>h.q+','+h.r));
+ let approach;
+ for(const h of moon.hexes)for(let facing=0;facing<6;facing++){
+  const start=advanceHex(h,(facing+3)%6);
+  if(boardContains(map,start)&&!occupied.has(start.q+','+start.r)){approach={start,facing,h};break;}
+ }
+ assert.ok(approach);
+ assert.equal(solidTerrainAt(scenario,approach.start),null);
+ assert.equal(solidTerrainAt(scenario,advanceHex(approach.start,approach.facing)).id,moon.id);
+ assert.equal(resolveSurfaceEntry({speed:4}).crashed,true);
+ assert.equal(resolveSurfaceEntry({speed:4,smallCraft:true,unspentThrust:4}).landed,true);
+ assert.equal(resolveSurfaceEntry({speed:4,smallCraft:true,unspentThrust:3}).crashed,true);
+});
