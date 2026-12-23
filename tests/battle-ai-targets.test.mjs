@@ -43,3 +43,11 @@ test('real battle selects a target, replaces a destroyed target and persists cho
  assert.equal(selectAITarget(obs).targetId,'b');
  assert.equal(s.aiTargets['bot-ship'],'a','read-only decision does not change authoritative state');
 });
+
+test('fleet pressure rewards moderate concentration but redirects excessive fire against weakened targets',()=>{
+ const a=target('a',3,0,{damageFraction:.8}),b=target('b',3,0);
+ const o=view([a,b]);
+ assert.equal(rankAITargets({...o,fleetPressure:{a:2}})[0].targetId,'a');
+ assert.equal(rankAITargets({...o,fleetPressure:{a:15}})[0].targetId,'b');
+ assert.equal(rankAITargets({...o,fleetPressure:{a:15},enemies:[a,{...b,contactOnly:true}]})[0].targetId,'a');
+});
