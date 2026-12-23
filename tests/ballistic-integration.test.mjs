@@ -112,3 +112,11 @@ test('ballistic report exposes geometry but not concealed missile range or CSS m
  const css=state();recordBallisticDispositions(css,[target],[],true);
  assert.equal(css.journal[0].mountId,undefined);assert.equal(css.journal[0].maximumTravelRange,undefined);assert.equal(css.journal[0].salvoId,'salvo-1-1');assert.ok(!JSON.stringify(css.journal).includes('private-mount'));
 });
+
+test('ballistic reporting identifies a miss caused by interception without rerolling',()=>{
+ const salvo={id:'test',turn:1,sourceId:'a',targetId:'b',count:1};
+ const report=(roll,interception)=>{const s={turn:1,journal:[],ballisticSalvos:[salvo]};recordBallisticDispositions(s,[],[{salvo,result:{roll,hits:0},preview:{targetNumber:8,breakdown:{interception}}}]);return s.journal[0];};
+ assert.equal(report(10,-3).missReason,'interception_modifier');
+ assert.equal(report(15,-3).missReason,undefined);
+ assert.equal(report(10,0).missReason,undefined);
+});
