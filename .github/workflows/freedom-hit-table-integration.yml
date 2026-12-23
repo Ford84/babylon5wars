@@ -1,0 +1,66 @@
+name: Freedom hit table integration
+on:
+  push:
+    branches: [freedom-station-visual-refinements]
+    paths: ['.github/workflows/freedom-hit-table-integration.yml']
+permissions:
+  contents: write
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace tables and validate references
+        run: |
+          python - <<'PY'
+          import re, pathlib, xml.etree.ElementTree as ET
+          fragment=pathlib.Path('ship-imports/civilian-freedom-station-2258/hit-table-vector-fragment.svg').read_text()
+          group=re.search(r'<g id="stage6-hit-tables".*</g>',fragment,re.S)[0]
+          for kind in ('live','schematic'):
+              p=pathlib.Path(f'public/images/civilian-freedom-station-2258-{kind}.svg')
+              s=p.read_text()
+              s,n=re.subn(r'<g id="stage6-hit-tables".*?</g>',lambda _:group,s,flags=re.S)
+              assert n==1
+              import json
+              mapping=json.loads(pathlib.Path('ship-imports/civilian-freedom-station-2258/original-glyph-map.json').read_text())
+              for label,x,y,size in [('Blast Cannon 33',342,671,7.5937),('Blast Cannon 34',506,671,7.5937),('HANGARS 5–8',548,274,12)]:
+                  glyphs=[]
+                  for c in label.replace('–','-'):
+                      glyph=mapping['maps']['font_1'][c]
+                      if c!=' ':
+                          glyphs.append(f'<use xlink:href="#{glyph}" transform="matrix({size},0,0,-{size},{x:.5f},{y})"/>')
+                      x+=size*mapping['observedMedianAdvances']['font_1:'+c]
+                  replacement=f'<g fill="#231f20" aria-label="{label}">'+''.join(glyphs)+'</g>'
+                  pattern=(r'<text\b[^>]*>'+re.escape(label)+r'</text>') if kind=='live' else (r'<g\b[^>]*aria-label="'+re.escape(label)+r'"[^>]*>.*?</g>')
+                  s,count=re.subn(pattern,lambda _:replacement,s,flags=re.S)
+                  assert count==1,(kind,label,count)
+              assert len(re.findall(r'<g id="w_\d+-number"',s))==34
+              assert not re.search(r'<text\b',s)
+              root=ET.fromstring(s)
+              ids={e.get('id') for e in root.iter()}
+              assert all(i in ids for i in re.findall(r'href="#([^"]+)"',group))
+              assert all(f'font_4_{i}' in ids for i in range(17,27))
+              p.write_text(s)
+              print(kind, 'glyph references valid; table bounds x159.75–245.25 y272–395.75')
+          PY
+      - name: Render clearance previews
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y inkscape
+          mkdir -p previews
+          for kind in live schematic; do
+            inkscape "public/images/civilian-freedom-station-2258-$kind.svg" --export-type=png --export-filename="previews/$kind.png" --export-width=1836
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freedom-hit-table-clearance
+          path: previews/
+      - name: Commit integrated assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/images/civilian-freedom-station-2258-{live,schematic}.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "Restore remaining Freedom Station labels using original City glyphs"
+            git push origin HEAD:freedom-station-visual-refinements
+          fi

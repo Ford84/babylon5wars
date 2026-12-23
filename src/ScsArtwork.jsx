@@ -21,7 +21,7 @@ export default function ScsArtwork({source}){
     const root=xml.documentElement;
     const station=source==='/images/civilian-freedom-station-2258-schematic.svg';
     const viewBox=root.getAttribute('viewBox');
-    if(root.localName!=='svg'||!(viewBox==='0 0 612 792'||station&&viewBox==='144 100 612 792')||!root.querySelector('text'))return;
+    if(root.localName!=='svg'||!(viewBox==='0 0 612 792'||station&&viewBox==='144 100 612 792')||!(root.querySelector('text')||station&&root.querySelector('use')))return;
     const allowed=new Set(['svg','symbol','g','path','text','tspan','image','defs','use','clipPath','mask','rect','line','polygon','polyline','circle','ellipse','title']);
     for(const node of [root,...root.querySelectorAll('*')]){
      if(!allowed.has(node.localName)||node.namespaceURI!=='http://www.w3.org/2000/svg'||node.localName==='title'&&node.children.length)return;

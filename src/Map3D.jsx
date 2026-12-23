@@ -203,7 +203,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
     const animation=inputs.current.preferences.animation;
     if(ring.userData.baseScale)ring.scale.setScalar(ring.userData.baseScale);
     if(pivot.visible)pivot.rotation.y=(pivot.userData.direction||0)*(reducedMotion.matches||animation==='instant'?0:-time*(animation==='fast'?4:2));
-    if(model.userData.mapRolling&&!reducedMotion.matches&&animation!=='instant')model.rotation.z=time*Math.PI*(animation==='fast'?2:1);
+    if(!model.userData.stationHorizontal&&model.userData.mapRolling&&!reducedMotion.matches&&animation!=='instant')model.rotation.z=time*Math.PI*(animation==='fast'?2:1);
    }
   if(performanceRef.current&&inputs.current.jumpPicker){const p=inputs.current.jumpPicker,project=(x,z)=>{const v=new THREE.Vector3(x,boardY,z).project(camera);return {x:(v.x+1)/2,y:(1-v.y)/2};};host.dataset.jumpPlacementProbe=JSON.stringify({cells:p.cells.map(c=>{const w=hexPoint(c.q,c.r);return {...c,...project(w.x,w.z)};}),handles:jumpFacingHandles(p.chosen).map(h=>({facing:h.facing,...project(h.x,h.z)}))});}else delete host.dataset.jumpPlacementProbe;sky.refresh(renderer,camera);host.dataset.tacticalSkyTime=String(sky.time);if(sky.kind==='hyperspace')host.dataset.hyperspaceTime=String(sky.time);const earth=Number(host.dataset.terrainEarthProfileCount||0)>0,theia=Number(host.dataset.terrainTheiaProfileCount||0)>0,blackHole=Number(host.dataset.terrainBlackHoleProfileCount||0)>0;earthPass.render({earth,theia,blackHole,earthRoots:earth?terrainLayer.earthRoots():[]});host.dataset.earthSolarDiagnostics=JSON.stringify(earth?earthPass.earthSolarDiagnostics():[]);host.dataset.blackHoleFinalRender=String(blackHole);host.dataset.earthFinalRender=String(earth);host.dataset.theiaFinalRender=String(theia);};
   const render=()=>{const probe=performanceRef.current;if(!probe){draw();return;}const start=performance.now();draw();const elapsed=performance.now()-start;const {render:stats,memory}=renderer.info;const fighterStats={flights:0,slots:0,instancedFlights:0,batches:0};for(const {unit:s} of layout){if(s.kind!=='fighter-flight')continue;const entry=instances.get(s.id);if(!entry)continue;const audit=fighterFormationAudit(entry.model);fighterStats.flights++;fighterStats.slots+=audit.formationCount;if(audit.fighterInstanced)fighterStats.instancedFlights++;fighterStats.batches+=audit.fighterDrawBatches;}probe({diagnosticMode,fighterStats,cpuRenderMs:elapsed,calls:stats.calls,triangles:stats.triangles,lines:stats.lines,geometries:memory.geometries,textures:memory.textures,units:instances.size,hullFactories:hullFactories.size,fighterFactories:fighterGeometries.size,shuttleFactories:shuttleFactories.size,pooledUnits:unitPool.stats(),modelCache:modelCacheStats(),jumpVortices:jumpAnimator?.snapshot()??[]});};
@@ -325,6 +325,11 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
      if(s.kind==='jump-point')jumpAnimator.sync(model,s);
      model.position.set(x,1+stackHeight,z);
      model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(tacticalHullModelKey(s))&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?tacticalHullModel(s):null);
+     model.userData.stationHorizontal=/^civilian-freedom-station(?:-2243|-2258)?$/.test(s.public_state?.libraryId||'')&&!!(detailFor(s)||hullFactories.has(tacticalHullModelKey(s)));
+     // Base facing is advanced by the tactical rotation rules, not wall-clock time.
+     model.rotation.order='YXZ';
+     model.rotation.x=model.userData.stationHorizontal?-Math.PI/2:0;
+     if(model.userData.stationHorizontal)model.rotation.z=0;
      ring.userData.visualOnly=!!s.visualOnly;ring.userData.baseScale=Math.max(2.5,size*.58)/(s.kind==='shuttle'?6:9);ring.scale.setScalar(ring.userData.baseScale);ring.position.set(x,.1+stackHeight,z);ring.material=pivot.visible?pivotMaterial:inputs.current.actingId===id?actingRingMaterial:ringMaterial.get(inputs.current.selected===id);
     },
     remove:removeUnit
@@ -335,7 +340,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
    unitPool.sync(instanceUnits?layout.flatMap(({unit:s},i)=>{
     const id=s.id??i,entry=instances.get(id);
     const eligible=s.kind==='shuttle'||(!['jump-point','ballistic-marker','fighter-flight'].includes(s.kind)&&!!hullProfile(s.public_state?.libraryId));
-    return entry&&eligible&&!detailFor(s)&&!s.public_state?.mapMotion?.rolling?[{id,model:entry.model,key:entry.key,asset:entry.asset,visualOnly:!!s.visualOnly}]:[];
+    return entry&&eligible&&!entry.model.userData.stationHorizontal&&!detailFor(s)&&!s.public_state?.mapMotion?.rolling?[{id,model:entry.model,key:entry.key,asset:entry.asset,visualOnly:!!s.visualOnly}]:[];
    }):[]);
    pick.length=0;for(const [id,entry] of instances)if(!unitPool.has(id)&&!entry.ring.userData.visualOnly)pick.push(...entry.meshes);pick.push(...unitPool.pickMeshes());
    releaseUnused();updateCamera();
@@ -427,7 +432,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
   jumpAnimator=createJumpPointAnimator(scene,render);
   const weaponAnimator=createWeaponAnimator(scene,render,hexPoint);engine.current={updateMovementPreview(){movementPreviewLayer.update(inputs.current.preferences.preview?inputs.current.preview:null,inputs.current.scenarioCells);render();},updateMapCalibration(){sky.setSettings(visualSettingsRef.current);terrainLayer.refreshBlackHoleCalibration();render();},updateEarthCalibration(){earthPass.setEarthProfile(earth4HRenderProfile(earthSettingsRef.current));applyEarth4FMaterials(scene,earthSettingsRef.current,renderer.capabilities.getMaxAnisotropy());terrainLayer.refreshEarthQuality();render();},updateCamera:refreshView,updateUnits,updateSelection,pickAt,updateJumpPlacement(){jumpPlacementLayer.update(inputs.current.jumpPicker);host.dataset.jumpPlacementHexCount=String(inputs.current.jumpPicker?.cells.length??0);render();},updateScenarioOverlay,updateTerrain,updateGravityVisibility,updateWhirlpoolBoundaries,playWeapons:weaponAnimator.play};updateUnits();engine.current.updateMovementPreview();updateGravityVisibility();updateWhirlpoolBoundaries();updateTerrain();updateScenarioOverlay();engine.current.updateJumpPlacement();weaponAnimator.play(volleyRef.current);
   const resize=new ResizeObserver(refreshView);resize.observe(host);refreshView();
-   // The sky alone needs a continuous clock; cap its updates and suspend hidden/reduced-motion views.
+   // Animate motion cues and rotating stations even on static skies; suspend hidden/reduced-motion views.
   const motionTimer=window.setInterval(()=>{
    if(!alive||document.hidden||reducedMotion.matches||renderer.getContext().isContextLost())return;
    if(inputs.current.preferences.animation!=='instant'&&[...instances].some(([id,e])=>e.pivot.visible||e.model.userData.mapRolling))render();

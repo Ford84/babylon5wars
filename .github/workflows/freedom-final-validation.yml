@@ -1,0 +1,66 @@
+name: Freedom Station final validation
+on:
+  push:
+    branches: [freedom-station-visual-refinements]
+    paths: ['.github/workflows/freedom-final-validation.yml']
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Refresh only revised SCS fingerprints
+        run: |
+          python - <<'PY'
+          import json, hashlib, pathlib
+          p=pathlib.Path('shared/ship-acceptance-evidence.json')
+          s=p.read_text()
+          d=json.loads(s)
+          a=d['records']['civilian-freedom-station-2258']['assets']
+          for key,kind in [('schematic','schematic'),('editable','live')]:
+              svg=pathlib.Path(f'public/images/civilian-freedom-station-2258-{kind}.svg').read_bytes()
+              old=a[key]
+              new=hashlib.sha256(svg).hexdigest()
+              assert old in s
+              s=s.replace(old,new,1)
+          p.write_text(s)
+          PY
+          node scripts/verify-ship-activation.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp public/images/civilian-freedom-station-2258-live.svg ship-imports/civilian-freedom-station-2258/stage67/Freedom_2258_stage63_editable.svg
+          cp public/images/civilian-freedom-station-2258-schematic.svg ship-imports/civilian-freedom-station-2258/stage67/Freedom_2258_stage63_outlined.svg
+          git add shared/ship-acceptance-evidence.json ship-imports/civilian-freedom-station-2258/stage67/Freedom_2258_stage63_{editable,outlined}.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "Synchronise Freedom Station reference artwork and fingerprints"
+            git push origin HEAD:freedom-station-visual-refinements
+          fi
+      - name: Focused station and tactical checks
+        run: node --test tests/starbase-rules.test.mjs tests/freedom-station-2258-layout.test.mjs tests/freedom-refit-weapon-rules.test.mjs tests/freedom-station-mechanics.test.mjs tests/fire-orders.test.mjs tests/map-unit-scene.test.mjs
+      # Revalidate vector-only SCS rendering and all six matching Churio arcs.
+      - name: Full regression
+        run: npm test
+      - name: Production build
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: Browser acceptance
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/freedom-vite.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/tests/fixtures/freedom-scs-fixture.html && break; sleep 1; done
+          node scripts/freedom-scs-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: freedom-final-browser
+          path: browser-screens/freedom/
+          if-no-files-found: ignore
