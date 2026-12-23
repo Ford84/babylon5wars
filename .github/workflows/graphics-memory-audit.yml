@@ -1,0 +1,23 @@
+name: Graphics memory audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/audit-graphics-memory.mjs
+      - .github/workflows/graphics-memory-audit.yml
+      - tests/graphics-memory-audit.test.mjs
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/graphics-memory-audit.test.mjs
+      - run: node scripts/audit-graphics-memory.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graphics-memory-audit
+          path: graphics-memory-audit.json
