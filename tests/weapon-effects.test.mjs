@@ -36,18 +36,25 @@ test('public ballistic playback uses saved geometry and terminal result without 
 });
 
 test('ballistic formations are bounded and use only public weapon identity',()=>{
- const event={event_type:'ballistic_salvo_disposition',public:{origin:{q:0,r:0},targetAtResolution:{q:5,r:2},disposition:'hit',count:20,weaponId:'class-s-missile-rack'}};
+ const event={event_type:'ballistic_salvo_disposition',public:{origin:{q:0,r:0},targetAtResolution:{q:5,r:2},disposition:'hit',count:20,hits:20,weaponId:'class-s-missile-rack'}};
  const [missile]=weaponEffects(event);assert.equal(missile.projectile,'missile');assert.equal(missile.formationCount,6);assert.equal(missile.count,20);
- const [torpedo]=weaponEffects({...event,public:{...event.public,weaponId:'ion-torpedo',count:2}});assert.equal(torpedo.projectile,'torpedo');assert.equal(torpedo.formationCount,2);assert.notEqual(torpedo.colour,missile.colour);
+ const [torpedo]=weaponEffects({...event,public:{...event.public,weaponId:'ion-torpedo',count:2,hits:2}});assert.equal(torpedo.projectile,'torpedo');assert.equal(torpedo.formationCount,2);assert.notEqual(torpedo.colour,missile.colour);
  const [unknown]=weaponEffects({...event,public:{...event.public,weaponId:undefined,missileType:'secret'}});assert.equal(unknown.projectile,'generic');assert.equal(unknown.missileType,undefined);
 });
 
 test('ballistic interception separates stopped projectiles from survivors',()=>{
  const event={id:'s',event_type:'ballistic_salvo_disposition',public:{origin:{q:0,r:0},targetAtResolution:{q:10,r:0},count:4,hits:1,intercepted:2,disposition:'hit'}};
  const effects=weaponEffects(event),stopped=effects.find(e=>e.interceptionFlash),remaining=effects.find(e=>e.id==='s-remaining');
- assert.equal(stopped.formationCount,2);assert.equal(remaining.formationCount,2);
+ assert.equal(stopped.formationCount,2);assert.equal(remaining.formationCount,1);
  assert.ok(stopped.to.q<remaining.to.q);assert.equal(remaining.hit,true);
  assert.ok(weaponEffects({...event,public:{...event.public,disposition:'intercepted'}}).every(e=>e.id!=='s-remaining'));
  const miss=weaponEffects({...event,public:{...event.public,intercepted:0,hits:0,disposition:'missed',missReason:'interception_modifier'}});
- assert.ok(miss.some(e=>e.effect==='ballistic-defence'));assert.equal(miss.find(e=>e.id==='s-remaining').hit,false);
+ assert.ok(miss.some(e=>e.effect==='ballistic-defence'));assert.equal(miss.find(e=>e.id==='s-miss').hit,false);
+});
+
+test('mixed ballistic outcomes produce distinct endpoints and bounded impact effects',()=>{
+ const event={id:'mixed',event_type:'ballistic_salvo_disposition',public:{origin:{q:0,r:0},targetAtResolution:{q:8,r:2},count:12,hits:4,intercepted:3,disposition:'hit'}};
+ const effects=weaponEffects(event),hit=effects.find(e=>e.id==='mixed-remaining'),miss=effects.find(e=>e.id==='mixed-miss');
+ assert.deepEqual(hit.to,{q:8,r:2});assert.notDeepEqual(miss.to,hit.to);assert.equal(hit.impactCount,3);assert.equal(sampleWeaponEffect(miss,620).impact,0);
+ assert.ok(effects.filter(e=>e.effect==='ballistic').reduce((n,e)=>n+e.formationCount,0)<=6);
 });
