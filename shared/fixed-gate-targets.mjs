@@ -14,10 +14,10 @@ export function neutralFixedGateTargets(battle){
 // Commit only completed combat-tier damage, never mutate the fire snapshot.
 export function commitFixedGateDamage(battle,states){
  for(const point of battle.jumpPoints??[]){
-  if(!point.fixedGate||!point.condition||!states?.[point.id])continue;
+  if(!point.fixedGate||!point.condition||point.destroyed||point.condition.damage?.shipDestroyed||!states?.[point.id])continue;
   point.condition.damage=structuredClone(states[point.id]);
   const limits=fixedGateLimits(point.condition);
-  if(limits.destroyed){point.condition.damage.shipDestroyed=true;point.destroyed=true;fixedGateClose(point,battle.turn,'destroyed');}
+  if(limits.destroyed){point.condition.damage.shipDestroyed=true;point.destroyed=true;fixedGateClose(point,battle.turn,'destroyed');(battle.journal??=[]).push({turn:battle.turn,phase:battle.phase,type:'fixed_installation_destroyed',targetId:point.id});}
   else if(point.status==='open'&&(limits.duration===0||limits.engineDestroyed))fixedGateClose(point,battle.turn,'damage');
   else if(point.status==='closed'&&Number.isInteger(point.closedTurn))point.readyTurn=point.closedTurn+limits.delay;
  }
