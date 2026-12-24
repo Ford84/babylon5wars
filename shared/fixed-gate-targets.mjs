@@ -1,4 +1,3 @@
-import {finishShipTurn} from './ship-condition.mjs';
 import {settleFixedGateTurn} from './fixed-jump-gate-rules.mjs';
 import {fixedGateLimits,fixedGateClose} from './fixed-jump-gate-rules.mjs';
 // Neutral installations are combat targets, never fleet members or phase actors.
@@ -26,14 +25,11 @@ export function commitFixedGateDamage(battle,states){
 export function finishFixedGateTurn(battle,die){
  for(const point of battle.jumpPoints??[]){
   if(!point.fixedGate||!point.condition||point.destroyed)continue;
-  if(point.condition.lastCriticalTurn!==battle.turn){
-   const unit=neutralFixedGateTargets(battle).find(u=>u.id===point.id);
-   if(!unit)continue;
-   const result=finishShipTurn(unit.private_state.trial,battle.turn,die);
-   point.condition=result.trial.condition;
-   commitFixedGateDamage(battle,{[point.id]:point.condition.damage});
-   if(result.results.length)battle.journal.push({turn:battle.turn,phase:battle.phase,type:'critical_checks',shipId:point.id,results:result.results});
-  }
+  // Fixed gate reactors do not suffer ordinary critical hits; only the
+  // printed reactor damage thresholds and jump-engine use checks apply.
+  point.condition.lastCriticalTurn=battle.turn;
+  commitFixedGateDamage(battle,{[point.id]:point.condition.damage});
+  if(point.destroyed)continue;
   settleFixedGateTurn(point,battle.turn);
  }
 }
