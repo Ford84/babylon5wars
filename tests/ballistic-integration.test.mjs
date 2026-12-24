@@ -28,6 +28,11 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   assert.throws(()=>exec(s,'p1',{type:'ballistic-launch',shipId:'a',orders:[]}),/Wait/);
   s=exec(s,'p2',{type:'ballistic-launch',shipId:'b',orders:[]});
   assert.equal(s.phase,'ew_commit');assert.equal(battleView(s,'p2').ballisticMarkers.length,1);
+  const attackerView=battleView(s,'p1'),defenderView=battleView(s,'p2');
+  assert.deepEqual(attackerView.ballisticMarkers,defenderView.ballisticMarkers);
+  assert.deepEqual(battleView(JSON.parse(JSON.stringify(s)),'p2').ballisticMarkers,defenderView.ballisticMarkers);
+  assert.equal(defenderView.ships.find(x=>x.id==='a').private_state,undefined);
+  assert.equal(attackerView.ships.find(x=>x.id==='b').private_state,undefined);
   s=exec(s,'p1',{type:'ew',offensive:{b:8}});s=exec(s,'p2',{type:'ew',defensive:0,offensive:{a:8}});
   for(const p of s.moveOrder)s=exec(s,p,{type:'movement-done'});
   assert.equal(s.phase,'fire_commit');
@@ -83,6 +88,8 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   assert.equal(s.ships[0].private_state.trial.ballisticLaunchers.plasma_forward.stored,5);
   const playback=weaponEffects({id:'acceptance-hit',event_type:'ballistic_salvo_disposition',public:dispositions[0]});
   assert.ok(playback.some(e=>e.hit&&e.from.q===3&&e.from.r===10&&e.to.q===6&&e.to.r===7));
+  for(const actor of ['p1','p2'])assert.equal(battleView(s,actor).ballisticMarkers.length,0);
+  assert.deepEqual(weaponEffects(JSON.parse(JSON.stringify({id:'acceptance-hit',event_type:'ballistic_salvo_disposition',public:dispositions[0]}))),playback);
   assert.equal(s.journal.filter(e=>e.type==='weapons_fired').flatMap(e=>e.attacks).some(a=>a.mountId==='twin_nose_port'),false);
  }finally{hull.weaponMounts=oldMounts;hull.weapons=oldWeapons;}
 });
