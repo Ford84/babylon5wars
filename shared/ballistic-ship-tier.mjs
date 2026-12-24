@@ -73,7 +73,7 @@ function automaticBallisticIntercept(entry,reserve,units,scenario={}){
  const incoming={category:'ballistic',technologyOrigin:ballisticWeaponOrigin(entry.salvo,ah)};
  return improvedDefensiveFire({defenderProfile:dh,incomingWeapon:incoming,defensiveWeapon:weapon,attackerProfile:ah,options:scenario.firstOneRules??{}}).automaticIntercept;
 }
-export function ballisticFighterAttacks(s,units,playerId){return incomingBallisticShips(s,units,playerId).map(e=>({id:e.salvo.id,source:e.source,target:e.target,ballistic:true,technologyOrigin:ballisticWeaponOrigin(e.salvo,sensorProfile(e.source)),launchHex:e.origin,interceptable:true,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null}));}
+export function ballisticFighterAttacks(s,units,playerId){return incomingBallisticShips(s,units,playerId).map(e=>({id:e.salvo.id,count:e.salvo.count,source:e.source,target:e.target,ballistic:true,technologyOrigin:ballisticWeaponOrigin(e.salvo,sensorProfile(e.source)),launchHex:e.origin,interceptable:true,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null}));}
 export function ballisticDefenceView(s,units,playerId){
  return incomingBallisticShips(s,units,playerId).map(e=>({
  id:e.salvo.id,mode:e.salvo.mode,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null,sourceId:e.source.id,targetId:e.target.id,sourceLabel:e.source.label,targetLabel:e.target.label,count:e.salvo.count,origin:e.salvo.origin,
@@ -252,4 +252,27 @@ export function chooseBallisticDamage(s,playerId,command){
  const all=s.ballisticTier.choices[p.attackId]??={};const hit=all[p.hitIndex]??={};
  if(p.choiceType==='hitChart')hit.sideChoice=command.value;else if(p.choiceType==='regenerative')hit.regenerativeFacing=command.value;else if(p.choiceType==='system')hit.systemChoice=command.value;else if(p.choiceType==='fighterSlot')hit.fighterSlot=command.value;else if(p.choiceType==='diffuser')(hit.diffuserJournal??=[]).push(command.value);else if(p.choiceType==='rocketDiffuser')(hit.rocketDiffusers??=[]).push(command.value);else fail('Unsupported ballistic damage choice');
  s.ballisticPending=null;
+}
+
+ // AI uses only legal reserved guns and observable salvo size, never concealed warheads.
+export function aiBallisticDefenceAssignments(s,units,playerId,ordinaryAssignments=[],coverage=new Map()){
+ const used=new Set(ordinaryAssignments.map(gunKey)),out=[];
+ const entries=incomingBallisticShips(s,units,playerId);
+ const candidates=entries.flatMap(e=>reserves(s,playerId).flatMap(r=>{
+  const base=rating(e,r,units,s.turn);if(base===null)return [];
+  const defender=units.find(u=>u.id===r.shipId),h=hullProfile(trial(defender).libraryId),m=h.weaponMounts.find(m=>m.id===r.mountId),w=r.vorlon?modernShotCard(r,null):weaponForMode(h.weapons.find(w=>w.id===m.weaponId),r.mode);
+  return [{e,r,base,group:nonStackingInterceptionGroup(w),automatic:automaticBallisticIntercept(e,r,units,s.scenario)}];
+ }));
+ while(true){
+  const ranked=candidates.filter(c=>!used.has(gunKey(c.r))).map(c=>{
+   const covered=coverage.get(c.e.salvo.id)??{automatic:0,modifier:0};
+   const remaining=Math.max(0,c.e.salvo.count-covered.automatic),gain=Math.max(0,-c.base-(c.group?covered.groups?.[c.group]??0:0));
+   return {...c,gain,score:remaining===0?0:c.automatic?100+remaining:Math.max(0,Math.min(gain,6-covered.modifier))*remaining};
+  }).filter(c=>c.score>0).sort((a,b)=>b.score-a.score||Number(b.automatic)-Number(a.automatic)||candidates.filter(x=>gunKey(x.r)===gunKey(a.r)&&!used.has(gunKey(x.r))).length-candidates.filter(x=>gunKey(x.r)===gunKey(b.r)&&!used.has(gunKey(x.r))).length||gunKey(a.r).localeCompare(gunKey(b.r))||a.e.salvo.id.localeCompare(b.e.salvo.id));
+  const c=ranked[0];if(!c)break;
+  const {r,e}=c,key=e.salvo.id,old=coverage.get(key)??{automatic:0,modifier:0};
+  used.add(gunKey(r));coverage.set(key,{...old,automatic:old.automatic+Number(c.automatic),modifier:old.modifier+(c.automatic?0:c.gain),groups:{...old.groups,...(!c.automatic&&c.group?{[c.group]:-c.base}:{})}});
+  out.push({shipId:r.shipId,mountId:r.mountId,gun:r.gun,...(r.slicerSegment!==undefined?{slicerSegment:r.slicerSegment}:{}),attackId:key});
+ }
+ return out;
 }

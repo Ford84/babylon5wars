@@ -38,6 +38,14 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   const v=battleView(s,'p2').ballisticDefence[0];
   assert.equal(v.count,1);assert.ok(v.allowedGuns.includes('b:twin_nose_starboard:1'));
   const assignment={shipId:'b',mountId:'twin_nose_starboard',gun:1,attackId:v.id};
+  const coverage=new Map();
+  const planned=aiBallisticDefenceAssignments(s,s.ships,'p2',[],coverage);
+  assert.deepEqual(planned,[assignment]);
+  assert.equal(validateBallisticDefence(s,s.ships,'p2',{assignments:planned}).assignments.length,1);
+  assert.deepEqual(aiBallisticDefenceAssignments(s,s.ships,'p2',[assignment]),[]);
+  assert.deepEqual(aiBallisticDefenceAssignments(s,s.ships,'p2',[],new Map([[v.id,{automatic:1,modifier:0}]])),[]);
+  assert.deepEqual(aiBallisticDefenceAssignments(s,s.ships,'p2',[],new Map([[v.id,{automatic:0,modifier:6}]])),[]);
+  assert.throws(()=>validateBallisticDefence(s,s.ships,'p2',{assignments:[assignment,assignment]}),/unique/);
   // Attack roll=1, damage 10+10, location 6 (twin array). No primary roll needed.
   s=exec(s,'p2',{type:'defence',ballisticAssignments:[assignment]},sequence([1,10,10,6]));
   assert.equal(s.journal.filter(e=>e.type==='ballistic_salvo_disposition').length,0);
@@ -74,7 +82,7 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
  }finally{hull.weaponMounts=oldMounts;hull.weapons=oldWeapons;}
 });
 
-import {recordBallisticDispositions} from '../shared/ballistic-ship-tier.mjs';
+import {recordBallisticDispositions,aiBallisticDefenceAssignments,validateBallisticDefence} from '../shared/ballistic-ship-tier.mjs';
 test('automatic ballistic misses record range and unavailable targets once per original salvo',()=>{
  const target={id:'b',owner_id:'p2',q:30,r:10,facing:3,private_state:{trial:newVorchanTrialState('b','p2',30,10,3)}};
  const base={turn:1,sourceId:'a',targetId:'b',weaponId:'ballistic-torpedo',origin:{q:3,r:10},maximumTravelRange:5,count:1};
@@ -127,4 +135,56 @@ test('CSS terminal report uses public interception attribution only',()=>{
  assert.equal(s.journal[0].missReason,'interception_modifier');
  assert.equal(s.journal[0].salvoId,'salvo-1-1');
  assert.ok(!JSON.stringify(s.journal).includes('private'));
+});
+
+import {aiBallisticReadiness,aiBallisticLaunchCommand,aiBallisticSalvoPlan,ballisticLaunchActors} from '../shared/ballistic-battle.mjs';
+test('AI launch readiness matches authoritative options and commits without spending during planning',()=>{
+ const oldMounts=hull.weaponMounts,oldWeapons=hull.weapons;
+ hull.weaponMounts=oldMounts.map(m=>m.id==='plasma_forward'?{...m,weaponId:'ballistic-torpedo'}:m);
+ hull.weapons=oldWeapons.map(w=>w.id==='plasma-accelerator'?{...BALLISTIC_TORPEDO,modes:['Standard'],firingOptions:[{turns:1,shots:1,damageDice:BALLISTIC_TORPEDO.damageDice}]}:w);
+ try{
+  const rows=[{id:'a',owner_id:'p1',label:'A',q:3,r:10,facing:0},{id:'b',owner_id:'p2',label:'B',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+  let s=createBattle(rows,players,'standard',{combatFlow:'automatic'});
+  for(const p of ['p1','p2'])s=exec(s,p,{type:'power'});
+  s=exec(s,'p1',{type:'initiative'},()=>2);s=exec(s,'p2',{type:'initiative'},()=>7);
+  assert.equal(s.phase,'ballistic_launch');
+  const before=structuredClone(s);
+  const ready=aiBallisticReadiness(s,'p1',s.ships);
+  assert.equal(ready[0].unitId,'a');
+  assert.deepEqual(ready[0].mounts.map(m=>m.mountId),battleView(s,'p1').ballisticOptions.map(m=>m.mountId));
+  assert.ok(ballisticLaunchActors(s,s.ships).includes('p1'));
+  const command=aiBallisticLaunchCommand(s,'p1',s.ships);
+  assert.ok(command.orders.length);
+  assert.deepEqual(s,before);
+  const hidden=aiBallisticLaunchCommand(s,'p1',s.ships,{targetPolicy:()=>({visibleIds:[]})});
+  assert.deepEqual(hidden.orders,[]);
+  const declined=exec(structuredClone(s),'p1',hidden);
+  assert.equal(declined.ships[0].private_state.trial.ballisticLaunchers.plasma_forward.stored,6);
+  s=exec(s,'p1',command);
+  assert.equal(s.ships[0].private_state.trial.ballisticLaunchers.plasma_forward.stored,6-command.orders[0].salvos[0].count);
+  assert.deepEqual(aiBallisticReadiness(s,'p1',s.ships),[]);
+  assert.equal(aiBallisticLaunchCommand(s,'p1',s.ships),null);
+  s=exec(s,'p2',{type:'ballistic-launch',shipId:'b',orders:[]});
+  assert.equal(s.phase,'ew_commit');
+ }finally{hull.weaponMounts=oldMounts;hull.weapons=oldWeapons;}
+});
+test('AI salvo policy respects empty stores, cadence, magazine and independent attack limits',()=>{
+ const target={kind:'ship',distance:5,limit:25},mount={stored:6,capacity:6,aiSaturationAllowed:true};
+ assert.equal(aiBallisticSalvoPlan({...mount,stored:0},target,'ship'),null);
+ assert.deepEqual(aiBallisticSalvoPlan({...mount,aiSalvoLimit:1},target,'ship'),{count:1,mode:'normal'});
+ assert.deepEqual(aiBallisticSalvoPlan({...mount,magazineRemaining:4},target,'ship'),{count:1,mode:'normal'});
+ assert.deepEqual(aiBallisticSalvoPlan({...mount,independent:true},target,'ship'),{count:2,mode:'normal'});
+ assert.deepEqual(aiBallisticSalvoPlan(mount,target,'ship'),{count:3,mode:'saturation'});
+ assert.equal(aiBallisticSalvoPlan({...mount,stored:1,aiFiniteAmmo:true},{...target,distance:24},'ship'),null);
+});
+
+test('AI conservation distinguishes magazine stock from single-shot capacity and selected warhead range',()=>{
+ const m={stored:1,capacity:1,aiFiniteAmmo:true,magazineRemaining:4};
+ const target={kind:'ship',distance:19,limit:30,missileChoices:[{code:'H',limit:20}]};
+ assert.deepEqual(aiBallisticSalvoPlan(m,target,'ship'),{count:1,mode:'normal'});
+ assert.equal(aiBallisticSalvoPlan({...m,magazineRemaining:1},target,'ship'),null);
+ assert.deepEqual(aiBallisticSalvoPlan({...m,magazineRemaining:1},{...target,distance:10},'ship'),{count:1,mode:'normal'});
+ const rechargeable={stored:6,capacity:6,aiSaturationAllowed:true};
+ assert.deepEqual(aiBallisticSalvoPlan(rechargeable,{kind:'fighter-flight',distance:5,limit:25},'ship'),{count:1,mode:'normal'});
+ assert.deepEqual(aiBallisticSalvoPlan(rechargeable,{kind:'ship',distance:5,limit:25},'ship'),{count:3,mode:'saturation'});
 });

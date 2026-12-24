@@ -32,7 +32,9 @@ export function aiEWCommand(o,baseline,targetId){
  if(e.ewLock)return baseline;
  const available=Math.max(0,e.sensorStrength+purchasedUsableEW(e,t.powerAllocation));
  if(o.terrainType==='nebula')return {...baseline,defensive:0,offensive:{}};
- const target=o.enemies.find(x=>x.id===targetId&&targetEligible(o,x));
+ const eligible=o.enemies.filter(x=>targetEligible(o,x));
+ const piercingTarget=eligible.filter(x=>(o.ownBallistics??[]).some(a=>a.targetId===x.id&&a.missileType==='P')).sort((a,b)=>Number(b.id===targetId)-Number(a.id===targetId)||a.id.localeCompare(b.id))[0];
+ const target=piercingTarget??eligible.find(x=>x.id===targetId);
  const cap=e.offensiveLimited?Math.floor(available/2):available;
  if(isLightCombatVessel(hull)){
   // Compulsory LCV allocation; do not invent a new rule when no lock is possible.
@@ -45,8 +47,9 @@ export function aiEWCommand(o,baseline,targetId){
   const linked=(o.friendlyFighters??[]).filter(f=>individualFighterEW(f)&&hexDistance(o.ownShip,f)<=30&&hexDistance(o.ownShip,target)<=30).sort((a,b)=>hexDistance(a,target)-hexDistance(b,target)||a.id.localeCompare(b.id))[0];
   if(linked){const attack=Math.min(cap-1,Math.max(2,Math.floor(available/2)));return {...baseline,offensive:{[linked.id]:1,[target.id]:attack},defensive:available-attack-1,elint:{defensive:{},disruption:{},blanket:0}};}
  }
- if(role.role==='scout'&&available>=4){const blanket= Math.max(4,Math.floor(available*.6));return {...baseline,offensive:{},defensive:available-blanket,elint:{blanket,defensive:{},disruption:{}}};}
- const offensive=target?Math.min(cap,Math.ceil(available*role.offensiveFraction)):0;
+ if(role.role==='scout'&&available>=4&&!piercingTarget){const blanket= Math.max(4,Math.floor(available*.6));return {...baseline,offensive:{},defensive:available-blanket,elint:{blanket,defensive:{},disruption:{}}};}
+ const piercing=target&&(o.ownBallistics??[]).some(a=>a.targetId===target.id&&a.missileType==='P');
+ const offensive=target?Math.min(cap,Math.max(piercing?4:0,Math.ceil(available*role.offensiveFraction))):0;
  return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:available-offensive};
 }
 export function meanDamage(option,distance){
@@ -131,4 +134,36 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
   }
  }
  return {...baseline,fire:{shots}};
+}
+
+ // Reserve legal interceptors after movement, using revealed incoming launch counts.
+export function aiReserveBallisticDefence(o,command,threatCount,validateShot){
+ if(!Number.isFinite(threatCount)||threatCount<=0||!Array.isArray(command.fire?.shots))return command;
+ const t=o.ownShip?.private_state?.trial,h=hullProfile(t?.libraryId);
+ if(!h||isCapacitorHull(h))return command;
+ const projected=projectTrial(t,o.turn),condition=effectiveCondition(projected,o.turn);
+ if(condition.shipDestroyed||condition.commandDisabled||condition.powerOff)return command;
+ const shots=[...command.fire.shots],candidates=[];
+ for(const m of h.weaponMounts??[]){
+  const card=h.weapons.find(w=>w.id===m.weaponId);
+  if(!card||isSlicer(card)||card.vorlonDynamicOnly||condition.destroyedSystems.includes(m.id))continue;
+  for(let gun=1;gun<=independentGunCount(card);gun++){
+   for(const mode of card.modes??[]){
+    const w=weaponForMode(card,mode);
+    if(!Number.isFinite(w.intercept)||w.intercept>=0)continue;
+    const shot={shipId:o.ownShip.id,mountId:m.id,gun,role:'defensive',mode};
+    if(!weaponReadiness({trial:projected,mountId:m.id,gun,turn:o.turn,mode}).ready||!validateShot(shot))continue;
+    const index=shots.findIndex(x=>x.mountId===m.id&&x.gun===gun);
+    if(index>=0&&shots[index].role==='defensive')continue;
+    candidates.push({shot,index,score:-w.intercept+(index<0?10:0)});
+   }
+  }
+ }
+ const used=new Set();let remaining=Math.min(12,Math.ceil(threatCount));
+ for(const c of candidates.sort((a,b)=>b.score-a.score||a.shot.mountId.localeCompare(b.shot.mountId)||a.shot.gun-b.shot.gun)){
+  const key=c.shot.mountId+':'+c.shot.gun;if(used.has(key)||remaining<=0)continue;
+  used.add(key);remaining--;
+  if(c.index<0)shots.push(c.shot);else shots[c.index]=c.shot;
+ }
+ return {...command,fire:{...command.fire,shots}};
 }

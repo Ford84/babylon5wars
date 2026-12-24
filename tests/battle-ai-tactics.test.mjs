@@ -127,3 +127,18 @@ test('satellite combat pivot improves firing geometry within its authoritative a
  assert.ok(improved>0,'at least one orientation must benefit from a legal pivot');
  assert.ok(held>0,'an optimal orientation must not waste its pivot');
 });
+
+test('ballistic guidance rewards legal positions only while target remains within original launch range',()=>{
+ const o=observation(fixture({facing:1})),ship=o.ownShip;
+ const baseline=scoreTacticalPosition(tacticalContext(o,'a'),ship);
+ const salvo={targetId:'a',count:1,origin:{q:6,r:10},maximumTravelRange:25};
+ const guided={...o,ownBallistics:[salvo]};
+ const before=structuredClone(guided);
+ assert.equal(scoreTacticalPosition(tacticalContext(guided,'a'),ship).score,baseline.score+2);
+ const distant={...guided,ownBallistics:[{...salvo,origin:{q:0,r:0},maximumTravelRange:1}]};
+ assert.equal(scoreTacticalPosition(tacticalContext(distant,'a'),ship).score,baseline.score);
+ assert.deepEqual(guided,before);
+ const plan=searchTacticalMovement(guided,'a');
+ replay(guided,plan.best.actions);
+ assert.deepEqual(guided,before);
+});
