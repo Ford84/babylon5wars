@@ -1,0 +1,26 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const dir='research/independent-analysis/datasets';
+const read=n=>JSON.parse(readFileSync(dir+'/'+n+'.json','utf8'));
+const rows=read('hulls-resolved'), links=read('hulls-family-links'), byId=new Map(rows.map(h=>[h.id,h]));
+const singles=links.provisionalGroups.filter(g=>g.members.length===1).map(g=>g.members[0]);
+const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const systems=h=>h.scs.systems.filter(s=>s.kind!=='weapon').map(s=>[s.kind,s.section,s.armour,s.boxes]).map(JSON.stringify).sort();
+const overlap=(a,b)=>{const pool=[...b];let n=0;for(const x of a){const i=pool.indexOf(x);if(i>=0){n++;pool.splice(i,1);}}return a.length+b.length?2*n/(a.length+b.length):0;};
+const stem=h=>h.id.replace(/-v\d.*$/,'').replace(/-(alpha|beta|gamma|pulse|armed|unarmed|escort|matter|particle|plasma)$/,'');
+const records=singles.map(id=>{const h=byId.get(id);const candidates=rows.filter(x=>x.id!==id&&x.faction===h.faction).map(x=>{
+ const sameHash=Boolean(h.source?.sha256&&h.source.sha256===x.source?.sha256);
+ const sameModel=Boolean(h.modelUrl&&h.modelUrl===x.modelUrl);
+ const sameStem=stem(h)===stem(x);
+ const structuralSimilarity=overlap(systems(h),systems(x));
+ const movementMatch=['engineEfficiency','accelerationCost','pivotCost','rollCost','turnCostRatio','turnDelayRatio'].filter(k=>h[k]!=null&&JSON.stringify(h[k])===JSON.stringify(x[k])).length;
+ const score=4*Number(sameHash)+3*Number(sameStem)+Number(sameModel)+structuralSimilarity+movementMatch/6;
+ return {id:x.id,name:x.name,source:x.source??null,sameHash,sameModel,sameStem,structuralSimilarity,movementMatch,score,notes:x.specialNotes??[]};
+ }).filter(x=>x.sameHash||x.sameStem||x.sameModel||x.structuralSimilarity>=0.8).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+ return {id,name:h.name,faction:h.faction,source:h.source??null,notes:h.specialNotes??[],systems:systems(h),candidates,status:'requires-source-review'};
+});
+const parentReview=links.multipleParents.map(x=>{const v=links.explicitEdges.find(e=>e.child===x.id&&e.evidence.includes('variantOf')),r=links.explicitEdges.find(e=>e.child===x.id&&e.evidence.includes('historicalRefitOf'));return {id:x.id,designParent:v?.parent,refitParent:r?.parent,consistent:links.explicitEdges.some(e=>e.child===r?.parent&&e.parent===v?.parent&&e.evidence.includes('variantOf'))};});
+assert.equal(records.length,80);assert.equal(new Set(records.map(r=>r.id)).size,80);
+const report={scope:'Candidate discovery, not proof of family identity. Source metadata and notes are repository transcriptions. Shared model or hash alone is insufficient.',parentReview,records};
+writeFileSync(dir+'/hulls-family-candidate-review.json',JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify({reviewed:records.length,withCandidates:records.filter(r=>r.candidates.length).length,withoutCandidates:records.filter(r=>!r.candidates.length).map(r=>r.id),consistentMultipleParents:parentReview.filter(r=>r.consistent).length,topCandidates:records.map(r=>({id:r.id,candidates:r.candidates.slice(0,3).map(({id,sameHash,sameStem,sameModel,structuralSimilarity,movementMatch})=>({id,sameHash,sameStem,sameModel,structuralSimilarity,movementMatch}))}))},null,2));
