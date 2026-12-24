@@ -1,0 +1,4050 @@
+{
+  "scope": "Candidate discovery, not proof of family identity. Source metadata and notes are repository transcriptions. Shared model or hash alone is insufficient.",
+  "parentReview": [
+    {
+      "id": "centauri-ventrus-v1-2e-v6-2007",
+      "designParent": "centauri-kendari-v3-2e-wcr",
+      "refitParent": "centauri-ventrus-v1-2e-v6",
+      "consistent": true
+    },
+    {
+      "id": "centauri-accelerator-primus-v1-2e-s5-2206",
+      "designParent": "centauri-primus-v3-2e-sf",
+      "refitParent": "centauri-accelerator-primus-v1-2e-s5",
+      "consistent": true
+    },
+    {
+      "id": "centauri-kendari-upgraded-v2-2e-sf2-2196",
+      "designParent": "centauri-kendari-v3-2e-wcr",
+      "refitParent": "centauri-kendari-upgraded-v2-2e-sf2",
+      "consistent": true
+    },
+    {
+      "id": "centauri-plasma-kutai-v1-2e-s5-2206",
+      "designParent": "centauri-kutai-v2-2e-sf",
+      "refitParent": "centauri-plasma-kutai-v1-2e-s5",
+      "consistent": true
+    },
+    {
+      "id": "centauri-balsavor-v1-2e-v6-2005",
+      "designParent": "centauri-balciron-v3-2e-wcr",
+      "refitParent": "centauri-balsavor-v1-2e-v6",
+      "consistent": true
+    },
+    {
+      "id": "centauri-varilon-v1-2e-v6-2005",
+      "designParent": "centauri-balciron-v3-2e-wcr",
+      "refitParent": "centauri-varilon-v1-2e-v6",
+      "consistent": true
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr-2007",
+      "designParent": "centauri-celerian-v4-2e-wcr",
+      "refitParent": "centauri-kasta-v3-2e-wcr",
+      "consistent": true
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr-1975",
+      "designParent": "centauri-celerian-v4-2e-wcr",
+      "refitParent": "centauri-nalor-v3-2e-wcr",
+      "consistent": true
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr-1966",
+      "designParent": "centauri-optine-v3-2e-wcr",
+      "refitParent": "centauri-valtor-v3-2e-wcr",
+      "consistent": true
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-1985",
+      "designParent": "centauri-astur-v2-2e-wcr",
+      "refitParent": "centauri-aurillia-v1-2e-v6",
+      "consistent": true
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-2010",
+      "designParent": "centauri-astur-v2-2e-wcr",
+      "refitParent": "centauri-aurillia-v1-2e-v6",
+      "consistent": true
+    },
+    {
+      "id": "centauri-asturias-v1-2e-v6-2005",
+      "designParent": "centauri-astur-v2-2e-wcr",
+      "refitParent": "centauri-asturias-v1-2e-v6",
+      "consistent": true
+    },
+    {
+      "id": "centauri-asturias-v1-2e-v6-2012",
+      "designParent": "centauri-astur-v2-2e-wcr",
+      "refitParent": "centauri-asturias-v1-2e-v6",
+      "consistent": true
+    },
+    {
+      "id": "centauri-equata-v1-2e-v6-2008",
+      "designParent": "centauri-strela-v3-2e-wcr",
+      "refitParent": "centauri-equata-v1-2e-v6",
+      "consistent": true
+    }
+  ],
+  "records": [
+    {
+      "id": "centauri-armus-v2-2e-s8",
+      "name": "Armus Long-Haul Freighter",
+      "faction": "Centauri Republic",
+      "source": {
+        "archiveMember": "Showdowns-8/centauri armus - capit freighter.pdf",
+        "revision": "Version 2: 2E/S8",
+        "page": 1,
+        "sha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+        "publication": "Showdowns-8",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"aft\",2,15]",
+        "[\"cargo\",\"aft\",2,15]",
+        "[\"cargo\",\"forward\",2,15]",
+        "[\"cargo\",\"forward\",2,15]",
+        "[\"cargo\",\"port\",2,15]",
+        "[\"cargo\",\"primary\",2,15]",
+        "[\"cargo\",\"primary\",2,15]",
+        "[\"cargo\",\"starboard\",2,15]",
+        "[\"command\",\"primary\",3,9]",
+        "[\"engine\",\"aft\",3,10]",
+        "[\"hangar\",\"primary\",3,3]",
+        "[\"reactor\",\"primary\",3,8]",
+        "[\"sensor\",\"primary\",3,10]",
+        "[\"structure\",\"aft\",3,36]",
+        "[\"structure\",\"forward\",3,32]",
+        "[\"structure\",\"port\",3,30]",
+        "[\"structure\",\"primary\",3,30]",
+        "[\"structure\",\"starboard\",3,30]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"port\",3,13]",
+        "[\"thruster\",\"starboard\",3,13]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-capit-v2-2e-s8",
+          "name": "Capit Priority Freighter",
+          "source": {
+            "archiveMember": "Showdowns-8/centauri armus - capit freighter.pdf",
+            "revision": "Version 2: 2E/S8",
+            "page": 1,
+            "sha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+            "publication": "Showdowns-8",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": false,
+          "sameStem": false,
+          "structuralSimilarity": 0.9411764705882353,
+          "movementMatch": 6,
+          "score": 5.9411764705882355,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-capit-v2-2e-s8",
+      "name": "Capit Priority Freighter",
+      "faction": "Centauri Republic",
+      "source": {
+        "archiveMember": "Showdowns-8/centauri armus - capit freighter.pdf",
+        "revision": "Version 2: 2E/S8",
+        "page": 1,
+        "sha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+        "publication": "Showdowns-8",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"aft\",2,15]",
+        "[\"cargo\",\"aft\",2,15]",
+        "[\"cargo\",\"forward\",2,15]",
+        "[\"cargo\",\"forward\",2,15]",
+        "[\"cargo\",\"port\",2,15]",
+        "[\"cargo\",\"starboard\",2,15]",
+        "[\"command\",\"primary\",3,9]",
+        "[\"engine\",\"aft\",3,10]",
+        "[\"hangar\",\"primary\",3,3]",
+        "[\"jump-engine\",\"primary\",4,12]",
+        "[\"reactor\",\"primary\",3,8]",
+        "[\"sensor\",\"primary\",3,10]",
+        "[\"structure\",\"aft\",3,36]",
+        "[\"structure\",\"forward\",3,32]",
+        "[\"structure\",\"port\",3,30]",
+        "[\"structure\",\"primary\",3,30]",
+        "[\"structure\",\"starboard\",3,30]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"port\",3,13]",
+        "[\"thruster\",\"starboard\",3,13]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-armus-v2-2e-s8",
+          "name": "Armus Long-Haul Freighter",
+          "source": {
+            "archiveMember": "Showdowns-8/centauri armus - capit freighter.pdf",
+            "revision": "Version 2: 2E/S8",
+            "page": 1,
+            "sha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+            "publication": "Showdowns-8",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": false,
+          "sameStem": false,
+          "structuralSimilarity": 0.9411764705882353,
+          "movementMatch": 6,
+          "score": 5.9411764705882355,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-civilian-freighter-v1-2e-rp2",
+      "name": "Civilian Freighter",
+      "faction": "Centauri Republic",
+      "source": {
+        "archiveMember": "Raiders-2/Centauri civilian freighter.pdf",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "sha256": "13336d5b35cd3c45a64d5a8ae86be8f1ed1c51e98f2ea970ec146d3bcd21aa33",
+        "publication": "Raiders-2",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"aft\",2,20]",
+        "[\"cargo\",\"aft\",2,20]",
+        "[\"cargo\",\"aft\",2,20]",
+        "[\"cargo\",\"aft\",2,20]",
+        "[\"cargo\",\"forward\",2,20]",
+        "[\"cargo\",\"forward\",2,20]",
+        "[\"command\",\"primary\",3,5]",
+        "[\"engine\",\"primary\",4,6]",
+        "[\"hangar\",\"primary\",2,4]",
+        "[\"reactor\",\"primary\",4,4]",
+        "[\"sensor\",\"primary\",4,10]",
+        "[\"structure\",\"primary\",4,52]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"primary\",3,10]",
+        "[\"thruster\",\"primary\",3,10]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-covran-v2-2e-sf",
+      "name": "Covran Scout",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Centauri Covran Scout SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri covran scout.pdf",
+        "sha256": "16164d2d1c02a49d838c958d134ee172a5e3e4922214e2bb86893994b6421311"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",6,16]",
+        "[\"engine\",\"primary\",6,16]",
+        "[\"hangar\",\"primary\",6,2]",
+        "[\"jump-engine\",\"aft\",5,18]",
+        "[\"reactor\",\"primary\",6,16]",
+        "[\"sensor\",\"primary\",6,20]",
+        "[\"structure\",\"aft\",5,40]",
+        "[\"structure\",\"forward\",5,40]",
+        "[\"structure\",\"port\",5,45]",
+        "[\"structure\",\"primary\",6,36]",
+        "[\"structure\",\"starboard\",5,45]",
+        "[\"thruster\",\"aft\",5,10]",
+        "[\"thruster\",\"aft\",5,10]",
+        "[\"thruster\",\"forward\",5,15]",
+        "[\"thruster\",\"port\",5,15]",
+        "[\"thruster\",\"starboard\",5,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-dargan-v2-2e-sf",
+      "name": "Dargan Strike Cruiser",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Centauri Dargan Strike Cruiser — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri dargan strike cruiser.pdf",
+        "sha256": "e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1"
+      },
+      "notes": [
+        "ELINT Ship",
+        "Chameleon Sensors",
+        "Restricted Deployment (10%)",
+        "12 Rutarian Fighters"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",7,16]",
+        "[\"engine\",\"primary\",6,18]",
+        "[\"hangar\",\"primary\",6,14]",
+        "[\"jump-engine\",\"aft\",5,20]",
+        "[\"reactor\",\"primary\",6,17]",
+        "[\"sensor\",\"primary\",6,20]",
+        "[\"structure\",\"aft\",5,44]",
+        "[\"structure\",\"forward\",5,44]",
+        "[\"structure\",\"port\",5,52]",
+        "[\"structure\",\"primary\",7,39]",
+        "[\"structure\",\"starboard\",5,52]",
+        "[\"thruster\",\"aft\",4,8]",
+        "[\"thruster\",\"aft\",4,8]",
+        "[\"thruster\",\"aft\",5,14]",
+        "[\"thruster\",\"forward\",5,10]",
+        "[\"thruster\",\"forward\",5,10]",
+        "[\"thruster\",\"port\",5,15]",
+        "[\"thruster\",\"starboard\",5,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-daverous-v2-2e-wcr",
+      "name": "Daverous Civilian Base",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Wars of the Centauri Republic",
+        "revision": "Version 2: 2E/WCR",
+        "archiveMember": "Wars of the Centauri Republic/centauri daverous civilian base.pdf",
+        "page": 1,
+        "sha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Source printed stationary movement N/A; schema adapters only.",
+        "Megaboxes count exactly ten damage points."
+      ],
+      "systems": [
+        "[\"cargo\",\"aft\",4,20]",
+        "[\"cargo\",\"forward\",4,20]",
+        "[\"cargo\",\"port\",4,20]",
+        "[\"cargo\",\"starboard\",4,20]",
+        "[\"command\",\"primary\",4,25]",
+        "[\"hangar\",\"primary\",4,16]",
+        "[\"reactor\",\"aft\",4,16]",
+        "[\"reactor\",\"forward\",4,16]",
+        "[\"reactor\",\"port\",4,16]",
+        "[\"reactor\",\"primary\",4,24]",
+        "[\"reactor\",\"starboard\",4,16]",
+        "[\"sensor\",\"primary\",4,16]",
+        "[\"sensor\",\"primary\",4,16]",
+        "[\"structure\",\"aft\",4,35]",
+        "[\"structure\",\"forward\",4,35]",
+        "[\"structure\",\"port\",4,35]",
+        "[\"structure\",\"primary\",4,55]",
+        "[\"structure\",\"starboard\",4,35]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-haven-v2-2e-sf",
+      "name": "Haven Patrol Boat",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Centauri Haven Patrol Boat SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri haven patrol boat.pdf",
+        "sha256": "83961b3d26e09aa8a6e48aaa8494fc2e91521c3abd70d4d700dc6e8020c89d3e"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",4,8]",
+        "[\"engine\",\"primary\",3,9]",
+        "[\"hangar\",\"primary\",4,1]",
+        "[\"reactor\",\"primary\",4,10]",
+        "[\"sensor\",\"primary\",3,10]",
+        "[\"structure\",\"primary\",4,33]",
+        "[\"thruster\",\"aft\",2,10]",
+        "[\"thruster\",\"aft\",2,10]",
+        "[\"thruster\",\"forward\",2,8]",
+        "[\"thruster\",\"forward\",2,8]",
+        "[\"thruster\",\"port\",2,10]",
+        "[\"thruster\",\"starboard\",2,10]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-javelin-v1-2e-rp2",
+      "name": "Centauri Javelin Fast Courier",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Raiders-2",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Raiders-2/centauri javelin fast courier.pdf",
+        "sha256": "abcd6b3727d6d7564cd21a38705f771b9bcb4a36988d9cd2cf08a76bab06b9b7",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Agile Ship",
+        "Atmospheric Capable",
+        "Cargo A and quarters retained as independent physical systems."
+      ],
+      "systems": [
+        "[\"cargo\",\"primary\",4,8]",
+        "[\"command\",\"primary\",4,8]",
+        "[\"engine\",\"primary\",4,11]",
+        "[\"hangar\",\"primary\",4,2]",
+        "[\"quarters\",\"primary\",2,6]",
+        "[\"reactor\",\"primary\",5,10]",
+        "[\"sensor\",\"primary\",5,10]",
+        "[\"structure\",\"primary\",5,45]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"primary\",3,10]",
+        "[\"thruster\",\"primary\",3,10]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-kraken-v2-2e-sf",
+      "name": "Kraken Starbase",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Centauri Kraken Starbase — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri kraken starbase.pdf",
+        "sha256": "0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df"
+      },
+      "notes": [
+        "Enormous Base; no mobile movement or initiative",
+        "Primary and outer section armour applies to all systems in the corresponding section",
+        "Individual megaboxes count as 10 hits"
+      ],
+      "systems": [
+        "[\"cargo\",\"aft\",5,30]",
+        "[\"cargo\",\"aft_port\",5,30]",
+        "[\"cargo\",\"aft_starboard\",5,30]",
+        "[\"cargo\",\"forward\",5,30]",
+        "[\"cargo\",\"forward_port\",5,30]",
+        "[\"cargo\",\"forward_starboard\",5,30]",
+        "[\"command\",\"primary\",7,30]",
+        "[\"command\",\"primary\",7,30]",
+        "[\"hangar\",\"primary\",7,14]",
+        "[\"hangar\",\"primary\",7,14]",
+        "[\"hangar\",\"primary\",7,14]",
+        "[\"reactor\",\"aft\",5,30]",
+        "[\"reactor\",\"aft_port\",5,30]",
+        "[\"reactor\",\"aft_starboard\",5,30]",
+        "[\"reactor\",\"forward\",5,30]",
+        "[\"reactor\",\"forward_port\",5,30]",
+        "[\"reactor\",\"forward_starboard\",5,30]",
+        "[\"reactor\",\"primary\",7,35]",
+        "[\"sensor\",\"primary\",7,32]",
+        "[\"sensor\",\"primary\",7,32]",
+        "[\"structure\",\"aft\",5,62]",
+        "[\"structure\",\"aft_port\",5,62]",
+        "[\"structure\",\"aft_starboard\",5,62]",
+        "[\"structure\",\"forward\",5,62]",
+        "[\"structure\",\"forward_port\",5,62]",
+        "[\"structure\",\"forward_starboard\",5,62]",
+        "[\"structure\",\"primary\",7,69]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-legion-a-v2-2e-wcr",
+      "name": "Legion-A Orbital Satellite",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Wars of the Centauri Republic",
+        "revision": "Version 2: 2E/WCR",
+        "archiveMember": "Wars of the Centauri Republic/centauri legion orbital satellites.pdf",
+        "page": 1,
+        "sha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Source printed stationary movement N/A; schema adapters only.",
+        "No C&C: unmanned. One unit per record; printed (4) represents two copies of each variant, not a mandatory four-unit purchase."
+      ],
+      "systems": [
+        "[\"reactor\",\"primary\",4,6]",
+        "[\"sensor\",\"primary\",4,6]",
+        "[\"structure\",\"primary\",4,24]",
+        "[\"thruster\",\"primary\",3,4]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-legion-b-v2-2e-wcr",
+          "name": "Legion-B Orbital Satellite",
+          "source": {
+            "publication": "Wars of the Centauri Republic",
+            "revision": "Version 2: 2E/WCR",
+            "archiveMember": "Wars of the Centauri Republic/centauri legion orbital satellites.pdf",
+            "page": 1,
+            "sha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": false,
+          "sameStem": false,
+          "structuralSimilarity": 1,
+          "movementMatch": 2,
+          "score": 5.333333333333333,
+          "notes": [
+            "Source printed stationary movement N/A; schema adapters only.",
+            "No C&C: unmanned. One unit per record; printed (4) represents two copies of each variant, not a mandatory four-unit purchase."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-legion-b-v2-2e-wcr",
+      "name": "Legion-B Orbital Satellite",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Wars of the Centauri Republic",
+        "revision": "Version 2: 2E/WCR",
+        "archiveMember": "Wars of the Centauri Republic/centauri legion orbital satellites.pdf",
+        "page": 1,
+        "sha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Source printed stationary movement N/A; schema adapters only.",
+        "No C&C: unmanned. One unit per record; printed (4) represents two copies of each variant, not a mandatory four-unit purchase."
+      ],
+      "systems": [
+        "[\"reactor\",\"primary\",4,6]",
+        "[\"sensor\",\"primary\",4,6]",
+        "[\"structure\",\"primary\",4,24]",
+        "[\"thruster\",\"primary\",3,4]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-legion-a-v2-2e-wcr",
+          "name": "Legion-A Orbital Satellite",
+          "source": {
+            "publication": "Wars of the Centauri Republic",
+            "revision": "Version 2: 2E/WCR",
+            "archiveMember": "Wars of the Centauri Republic/centauri legion orbital satellites.pdf",
+            "page": 1,
+            "sha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": false,
+          "sameStem": false,
+          "structuralSimilarity": 1,
+          "movementMatch": 2,
+          "score": 5.333333333333333,
+          "notes": [
+            "Source printed stationary movement N/A; schema adapters only.",
+            "No C&C: unmanned. One unit per record; printed (4) represents two copies of each variant, not a mandatory four-unit purchase."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-lias-v2-2e-sf",
+      "name": "Lias Supply Ship",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Lias Supply Ship SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri lias supply ship.pdf",
+        "sha256": "8b35333c0a30145fd6e3feaeee54d555109400e3e31391d588a2b43af0c33ff0",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"forward\",4,28]",
+        "[\"cargo\",\"forward\",4,28]",
+        "[\"cargo\",\"port\",4,40]",
+        "[\"cargo\",\"starboard\",4,40]",
+        "[\"command\",\"primary\",5,12]",
+        "[\"engine\",\"primary\",5,20]",
+        "[\"hangar\",\"primary\",5,5]",
+        "[\"jump-engine\",\"aft\",4,20]",
+        "[\"reactor\",\"primary\",5,12]",
+        "[\"sensor\",\"primary\",5,9]",
+        "[\"structure\",\"aft\",5,44]",
+        "[\"structure\",\"forward\",5,44]",
+        "[\"structure\",\"port\",5,48]",
+        "[\"structure\",\"primary\",5,44]",
+        "[\"structure\",\"starboard\",5,48]",
+        "[\"thruster\",\"aft\",4,13]",
+        "[\"thruster\",\"aft\",4,13]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"port\",4,15]",
+        "[\"thruster\",\"starboard\",4,15]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-privateer-lessara-v1-2e-rp2",
+          "name": "Centauri Privateer Lessara Carrier",
+          "source": {
+            "publication": "Agents of Gaming — Raiders-2",
+            "revision": "Version 1: 2E/RP2",
+            "page": 1,
+            "archiveMember": "Raiders-2/Centauri Privateer Lessara Carrier.pdf",
+            "sha256": "68ac27f77611a60088d4cce211af26821394988e9cc5a1daacce90117f09a68c",
+            "classification": "official-aog"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.65,
+          "movementMatch": 6,
+          "score": 2.65,
+          "notes": [
+            "Centauri Privateer; 18 light fighters and 2 shuttles."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-light-transport-armed-v1-2e-rp2",
+      "name": "Light Transport (Armed)",
+      "faction": "Centauri Republic",
+      "source": {
+        "archiveMember": "Raiders-2/Centauri Light Transport.pdf",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "sha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+        "publication": "Raiders-2",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"primary\",2,18]",
+        "[\"control\",\"primary\",2,4]",
+        "[\"drive\",\"primary\",2,6]",
+        "[\"reactor\",\"primary\",2,3]",
+        "[\"structure\",\"primary\",2,12]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-light-transport-v1-2e-rp2",
+          "name": "Light Transport (Unarmed)",
+          "source": {
+            "archiveMember": "Raiders-2/Centauri Light Transport.pdf",
+            "revision": "Version 1: 2E/RP2",
+            "page": 1,
+            "sha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+            "publication": "Raiders-2",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 0.8,
+          "movementMatch": 6,
+          "score": 8.8,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-light-transport-v1-2e-rp2",
+      "name": "Light Transport (Unarmed)",
+      "faction": "Centauri Republic",
+      "source": {
+        "archiveMember": "Raiders-2/Centauri Light Transport.pdf",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "sha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+        "publication": "Raiders-2",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"primary\",2,20]",
+        "[\"control\",\"primary\",2,4]",
+        "[\"drive\",\"primary\",2,6]",
+        "[\"reactor\",\"primary\",2,3]",
+        "[\"structure\",\"primary\",2,12]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-light-transport-armed-v1-2e-rp2",
+          "name": "Light Transport (Armed)",
+          "source": {
+            "archiveMember": "Raiders-2/Centauri Light Transport.pdf",
+            "revision": "Version 1: 2E/RP2",
+            "page": 1,
+            "sha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+            "publication": "Raiders-2",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 0.8,
+          "movementMatch": 6,
+          "score": 8.8,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-lupa-escort-v2-2e-v4",
+      "name": "Centauri Lupa Attack Boat (Escort)",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Variants-4",
+        "revision": "Version 2: 2E/V4",
+        "page": 1,
+        "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+        "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Agile Ship",
+        "Atmospheric Capable",
+        "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+      ],
+      "systems": [
+        "[\"control\",\"primary\",4,12]",
+        "[\"drive\",\"primary\",3,8]",
+        "[\"reactor\",\"primary\",4,10]",
+        "[\"structure\",\"primary\",4,30]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-lupa-matter-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Matter)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        },
+        {
+          "id": "centauri-lupa-particle-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Particle)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        },
+        {
+          "id": "centauri-lupa-plasma-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Plasma)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-lupa-matter-v2-2e-v4",
+      "name": "Centauri Lupa Attack Boat (Matter)",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Variants-4",
+        "revision": "Version 2: 2E/V4",
+        "page": 1,
+        "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+        "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Agile Ship",
+        "Atmospheric Capable",
+        "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+      ],
+      "systems": [
+        "[\"control\",\"primary\",4,12]",
+        "[\"drive\",\"primary\",3,8]",
+        "[\"reactor\",\"primary\",4,10]",
+        "[\"structure\",\"primary\",4,30]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-lupa-escort-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Escort)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        },
+        {
+          "id": "centauri-lupa-particle-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Particle)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        },
+        {
+          "id": "centauri-lupa-plasma-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Plasma)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-lupa-particle-v2-2e-v4",
+      "name": "Centauri Lupa Attack Boat (Particle)",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Variants-4",
+        "revision": "Version 2: 2E/V4",
+        "page": 1,
+        "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+        "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Agile Ship",
+        "Atmospheric Capable",
+        "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+      ],
+      "systems": [
+        "[\"control\",\"primary\",4,12]",
+        "[\"drive\",\"primary\",3,8]",
+        "[\"reactor\",\"primary\",4,10]",
+        "[\"structure\",\"primary\",4,30]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-lupa-escort-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Escort)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        },
+        {
+          "id": "centauri-lupa-matter-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Matter)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        },
+        {
+          "id": "centauri-lupa-plasma-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Plasma)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-lupa-plasma-v2-2e-v4",
+      "name": "Centauri Lupa Attack Boat (Plasma)",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Variants-4",
+        "revision": "Version 2: 2E/V4",
+        "page": 1,
+        "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+        "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Agile Ship",
+        "Atmospheric Capable",
+        "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+      ],
+      "systems": [
+        "[\"control\",\"primary\",4,12]",
+        "[\"drive\",\"primary\",3,8]",
+        "[\"reactor\",\"primary\",4,10]",
+        "[\"structure\",\"primary\",4,30]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-lupa-escort-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Escort)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        },
+        {
+          "id": "centauri-lupa-matter-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Matter)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        },
+        {
+          "id": "centauri-lupa-particle-v2-2e-v4",
+          "name": "Centauri Lupa Attack Boat (Particle)",
+          "source": {
+            "publication": "Agents of Gaming — Variants-4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+            "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 10,
+          "notes": [
+            "Agile Ship",
+            "Atmospheric Capable",
+            "One vessel per catalogue record; four distinct configurations on sheet. Forward weapon #1 has its own hit row."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-marcanos-v2-2e-sf",
+      "name": "Marcanos Civilian Base",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Centauri Marcanos Civilian Base — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri marcanos civilian base.pdf",
+        "sha256": "6a449d0d1f1d159ef255e035f9a13eee8dce87bb829ad81c83dfdd0cb8e3a548"
+      },
+      "notes": [
+        "Enormous Base; no mobile movement or initiative",
+        "Primary and outer section armour applies to all systems in the corresponding section",
+        "Individual megaboxes count as 10 hits"
+      ],
+      "systems": [
+        "[\"cargo\",\"aft\",4,24]",
+        "[\"cargo\",\"forward\",4,24]",
+        "[\"cargo\",\"port\",4,24]",
+        "[\"cargo\",\"starboard\",4,24]",
+        "[\"command\",\"primary\",5,25]",
+        "[\"hangar\",\"primary\",5,14]",
+        "[\"hangar\",\"primary\",5,14]",
+        "[\"reactor\",\"aft\",4,20]",
+        "[\"reactor\",\"forward\",4,20]",
+        "[\"reactor\",\"port\",4,20]",
+        "[\"reactor\",\"primary\",5,28]",
+        "[\"reactor\",\"starboard\",4,20]",
+        "[\"sensor\",\"primary\",5,20]",
+        "[\"sensor\",\"primary\",5,20]",
+        "[\"structure\",\"aft\",4,54]",
+        "[\"structure\",\"forward\",4,54]",
+        "[\"structure\",\"port\",4,54]",
+        "[\"structure\",\"primary\",5,55]",
+        "[\"structure\",\"starboard\",4,54]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-maximus-v2-2e-sf",
+      "name": "Maximus Defense Frigate",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Centauri Maximus Defense Frigate SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri maximus defense frigate.pdf",
+        "sha256": "d9a3166864a71a280c8d0f21e1c3996869f440da960bd05e1ce21e343c59169a"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",4,8]",
+        "[\"engine\",\"primary\",4,11]",
+        "[\"hangar\",\"primary\",4,1]",
+        "[\"reactor\",\"primary\",5,12]",
+        "[\"sensor\",\"primary\",5,12]",
+        "[\"structure\",\"primary\",5,45]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"port\",3,10]",
+        "[\"thruster\",\"starboard\",3,10]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-octurion-v2-2e-sf",
+      "name": "Octurion Battleship",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Centauri Octurion Battleship SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri octurion battleship.pdf",
+        "sha256": "c98d44be090c5a7ce6a48dd1bda4be1091797c854bfa6891bfa0b0c903892287"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",8,25]",
+        "[\"engine\",\"primary\",7,26]",
+        "[\"hangar\",\"primary\",7,26]",
+        "[\"jump-engine\",\"aft\",6,30]",
+        "[\"reactor\",\"primary\",8,35]",
+        "[\"sensor\",\"primary\",8,22]",
+        "[\"structure\",\"aft\",5,68]",
+        "[\"structure\",\"forward\",6,68]",
+        "[\"structure\",\"port\",5,80]",
+        "[\"structure\",\"primary\",8,60]",
+        "[\"structure\",\"starboard\",5,80]",
+        "[\"thruster\",\"aft\",5,16]",
+        "[\"thruster\",\"aft\",5,16]",
+        "[\"thruster\",\"aft\",5,8]",
+        "[\"thruster\",\"aft\",5,8]",
+        "[\"thruster\",\"forward\",6,10]",
+        "[\"thruster\",\"forward\",6,10]",
+        "[\"thruster\",\"forward\",6,15]",
+        "[\"thruster\",\"port\",5,15]",
+        "[\"thruster\",\"starboard\",5,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-orto-v3-2e-wcr",
+      "name": "Orto Troop Transport",
+      "faction": "Centauri Republic",
+      "source": {
+        "archiveMember": "Wars of the Centauri Republic/centauri orto troop transport.pdf",
+        "revision": "Version 3: 2E/WCR",
+        "page": 1,
+        "sha256": "aa187ca0131b53bf1d2f077d592eef61cc88b462f0856429d61714b6c032b62f",
+        "publication": "Wars of the Centauri Republic",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"port\",2,32]",
+        "[\"cargo\",\"port\",2,32]",
+        "[\"cargo\",\"starboard\",2,32]",
+        "[\"cargo\",\"starboard\",2,32]",
+        "[\"command\",\"primary\",4,12]",
+        "[\"engine\",\"primary\",4,16]",
+        "[\"hangar\",\"forward\",3,18]",
+        "[\"hangar\",\"primary\",4,12]",
+        "[\"reactor\",\"primary\",4,16]",
+        "[\"sensor\",\"primary\",4,16]",
+        "[\"structure\",\"aft\",3,48]",
+        "[\"structure\",\"forward\",3,45]",
+        "[\"structure\",\"port\",3,44]",
+        "[\"structure\",\"primary\",4,36]",
+        "[\"structure\",\"starboard\",3,44]",
+        "[\"thruster\",\"aft\",2,9]",
+        "[\"thruster\",\"aft\",2,9]",
+        "[\"thruster\",\"aft\",2,9]",
+        "[\"thruster\",\"aft\",2,9]",
+        "[\"thruster\",\"forward\",2,10]",
+        "[\"thruster\",\"forward\",2,10]",
+        "[\"thruster\",\"port\",3,12]",
+        "[\"thruster\",\"starboard\",3,12]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-phalanx-v2-2e-sf",
+      "name": "Phalanx Orbital Satellite",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Phalanx Orbital Satellite — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri phalanx osat.pdf",
+        "sha256": "1702cecd85ecbab5c8c6bca68f0bbdc67baaf97b72d56651c16acf035d6dbf32",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "No printed engine or manoeuvre ratings. Zero-valued movement fields and 1:1 engine ratio are non-operative schema adapters. One satellite per record; first printed diagram only.",
+        "Unmanned satellite; open-space or planetary control. Scenario-programmed autonomous fire and cargo deployment are not enabled."
+      ],
+      "systems": [
+        "[\"reactor\",\"primary\",5,7]",
+        "[\"sensor\",\"primary\",5,7]",
+        "[\"structure\",\"primary\",5,26]",
+        "[\"thruster\",\"primary\",4,6]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-privateer-alzara-v1-2e-rp2",
+      "name": "Centauri Privateer Alzara Destroyer",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Raiders-2",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Raiders-2/Centauri Privateer alzara destroyer.pdf",
+        "sha256": "1912b4d88e46b7db84d4f2542ce6358686c9210d84abbed728371c717ab2128f",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Centauri Privateer; 6 medium fighters, 1 shuttle."
+      ],
+      "systems": [
+        "[\"cargo\",\"forward\",4,10]",
+        "[\"command\",\"primary\",6,12]",
+        "[\"engine\",\"primary\",5,15]",
+        "[\"hangar\",\"primary\",5,7]",
+        "[\"reactor\",\"primary\",5,17]",
+        "[\"sensor\",\"primary\",5,13]",
+        "[\"structure\",\"aft\",4,60]",
+        "[\"structure\",\"forward\",4,60]",
+        "[\"structure\",\"primary\",5,46]",
+        "[\"thruster\",\"aft\",4,14]",
+        "[\"thruster\",\"aft\",4,14]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"primary\",3,10]",
+        "[\"thruster\",\"primary\",3,10]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-altaron-v2-2e-v4",
+          "name": "Altaron Destroyer",
+          "source": {
+            "publication": "Centauri Altaron Destroyer — Variants 4",
+            "revision": "Version 2: 2E/V4",
+            "page": 1,
+            "archiveMember": "Variants-4/centauri altaron destroyer.pdf",
+            "sha256": "5c709cfd693d2166f0638ff4adc5f6d1172339ecb7a48636809cd9ab585dd7cb",
+            "publicationStatus": "official-published",
+            "classification": "official-aog"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.7333333333333333,
+          "movementMatch": 4,
+          "score": 2.4,
+          "notes": []
+        },
+        {
+          "id": "centauri-altarian-v2-2e-sf",
+          "name": "Altarian Destroyer",
+          "source": {
+            "publication": "Centauri Altarian Destroyer SCS — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF",
+            "page": 1,
+            "archiveMember": "Ships of the Fleet/centauri altarian destroyer.pdf",
+            "sha256": "6d27fb59daa6e5004b0b2f2cc48bd3c95b8d7a6f44ee71b563dd5be9b6e48854"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.6,
+          "movementMatch": 4,
+          "score": 2.2666666666666666,
+          "notes": []
+        },
+        {
+          "id": "centauri-elutarian-v2-2e-sf",
+          "name": "Elutarian Bombardment Destroyer",
+          "source": {
+            "publication": "Centauri Elutarian Bombardment Destroyer SCS — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF",
+            "page": 1,
+            "archiveMember": "Ships of the Fleet/centauri elutarian destroyer.pdf",
+            "sha256": "fb9c1677c85a56c380797b48b75b884bb1bc62316ddf0020d97251077ce6dadd"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.6,
+          "movementMatch": 4,
+          "score": 2.2666666666666666,
+          "notes": []
+        },
+        {
+          "id": "centauri-altarian-magnus-v2-2e-sf",
+          "name": "Altarian Magnus Destroyer Leader",
+          "source": {
+            "publication": "Centauri Altarian Magnus Destroyer Leader SCS — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF",
+            "page": 1,
+            "archiveMember": "Ships of the Fleet/centauri altarian magnus destroyer.pdf",
+            "sha256": "69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.4,
+          "movementMatch": 3,
+          "score": 1.9,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-privateer-cestus-v1-2e-v6",
+      "name": "Centauri Privateer Cestus Attack Ship",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Variants-6 (Historical Repair Team 2005)",
+        "revision": "Version 1: 2E/V6",
+        "page": 1,
+        "archiveMember": "Variants-6/centauri privateer cestus attack ship.pdf",
+        "sha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+        "classification": "expanded-candidate-unverified"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"primary\",2,8]",
+        "[\"command\",\"primary\",5,12]",
+        "[\"engine\",\"primary\",4,16]",
+        "[\"hangar\",\"primary\",4,1]",
+        "[\"reactor\",\"primary\",5,12]",
+        "[\"sensor\",\"primary\",4,10]",
+        "[\"structure\",\"aft\",3,38]",
+        "[\"structure\",\"forward\",4,40]",
+        "[\"structure\",\"primary\",5,36]",
+        "[\"thruster\",\"aft\",2,6]",
+        "[\"thruster\",\"aft\",2,6]",
+        "[\"thruster\",\"aft\",2,8]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"primary\",2,10]",
+        "[\"thruster\",\"primary\",2,10]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-privateer-dux-v1-2e-v6",
+      "name": "Centauri Privateer Dux Jump Cruiser",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Variants-6 (Historical Repair Team 2005)",
+        "revision": "Version 1: 2E/V6",
+        "page": 1,
+        "archiveMember": "Variants-6/centauri privateer dux jump cruiser.pdf",
+        "sha256": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+        "classification": "expanded-candidate-unverified"
+      },
+      "notes": [
+        "Restricted Deployment (10%)."
+      ],
+      "systems": [
+        "[\"cargo\",\"primary\",3,12]",
+        "[\"command\",\"primary\",6,14]",
+        "[\"engine\",\"primary\",5,20]",
+        "[\"hangar\",\"forward\",4,14]",
+        "[\"jump-engine\",\"aft\",4,20]",
+        "[\"reactor\",\"primary\",6,12]",
+        "[\"sensor\",\"primary\",5,16]",
+        "[\"structure\",\"aft\",4,36]",
+        "[\"structure\",\"forward\",4,38]",
+        "[\"structure\",\"port\",4,40]",
+        "[\"structure\",\"primary\",5,40]",
+        "[\"structure\",\"starboard\",4,40]",
+        "[\"thruster\",\"aft\",2,10]",
+        "[\"thruster\",\"aft\",2,10]",
+        "[\"thruster\",\"aft\",2,12]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"port\",4,14]",
+        "[\"thruster\",\"starboard\",4,14]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-celerian-v4-2e-wcr",
+          "name": "Celerian Warcruiser (1850)",
+          "source": {
+            "sha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+            "page": 1,
+            "archiveMember": "Wars of the Centauri Republic/centauri celerian warcruiser.pdf",
+            "revision": "Version 4: 2E/WCR",
+            "publication": "Wars of the Centauri Republic"
+          },
+          "sameHash": false,
+          "sameModel": false,
+          "sameStem": false,
+          "structuralSimilarity": 0.8108108108108109,
+          "movementMatch": 6,
+          "score": 1.810810810810811,
+          "notes": [
+            "Use the printed dated armour and sensor refit table and the appropriate active weapon tracks. 2007 refit includes 1975."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-privateer-lessara-v1-2e-rp2",
+      "name": "Centauri Privateer Lessara Carrier",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Raiders-2",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Raiders-2/Centauri Privateer Lessara Carrier.pdf",
+        "sha256": "68ac27f77611a60088d4cce211af26821394988e9cc5a1daacce90117f09a68c",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Centauri Privateer; 18 light fighters and 2 shuttles."
+      ],
+      "systems": [
+        "[\"cargo\",\"forward\",4,20]",
+        "[\"cargo\",\"forward\",4,20]",
+        "[\"command\",\"primary\",5,12]",
+        "[\"engine\",\"primary\",5,20]",
+        "[\"hangar\",\"primary\",5,20]",
+        "[\"jump-engine\",\"aft\",4,20]",
+        "[\"reactor\",\"primary\",5,17]",
+        "[\"sensor\",\"primary\",5,9]",
+        "[\"structure\",\"aft\",5,44]",
+        "[\"structure\",\"forward\",5,44]",
+        "[\"structure\",\"port\",5,48]",
+        "[\"structure\",\"primary\",5,44]",
+        "[\"structure\",\"starboard\",5,48]",
+        "[\"thruster\",\"aft\",4,13]",
+        "[\"thruster\",\"aft\",4,13]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"port\",4,15]",
+        "[\"thruster\",\"starboard\",4,15]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-lias-v2-2e-sf",
+          "name": "Lias Supply Ship",
+          "source": {
+            "publication": "Lias Supply Ship SCS — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF",
+            "page": 1,
+            "archiveMember": "Ships of the Fleet/centauri lias supply ship.pdf",
+            "sha256": "8b35333c0a30145fd6e3feaeee54d555109400e3e31391d588a2b43af0c33ff0",
+            "classification": "official-aog"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.65,
+          "movementMatch": 6,
+          "score": 2.65,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-privateer-mogortha-v1-2e-rp2",
+      "name": "Centauri Privateer Mogortha Frigate",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Raiders-2",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Raiders-2/Centauri Privateer Mogortha frigate.pdf",
+        "sha256": "9dd46ee3d58f12e5d3313742847aeb939abc7c4d1e40dfe6da0828c0a2f2538c",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Agile Ship",
+        "Centauri Privateer source identity retained."
+      ],
+      "systems": [
+        "[\"command\",\"primary\",5,8]",
+        "[\"engine\",\"primary\",4,11]",
+        "[\"hangar\",\"primary\",4,1]",
+        "[\"reactor\",\"primary\",5,10]",
+        "[\"sensor\",\"primary\",4,12]",
+        "[\"structure\",\"primary\",5,50]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"primary\",3,10]",
+        "[\"thruster\",\"primary\",3,10]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-privateer-pillum-v1-2e-v6",
+      "name": "Centauri Privateer Pillum Command Ship",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Agents of Gaming — Variants-6",
+        "revision": "Version 1: 2E/V6",
+        "page": 1,
+        "archiveMember": "Variants-6/centauri privateer pillum command ship.pdf",
+        "sha256": "ba804cce8be7fda511a3c7d330268a48d7f4745eea5672e4f248bb1b7993c696",
+        "classification": "expanded-candidate-unverified"
+      },
+      "notes": [
+        "Limited Deployment (33%). Cargo A and B each transfer rate 1. No additional command bonus printed."
+      ],
+      "systems": [
+        "[\"cargo\",\"aft\",2,15]",
+        "[\"cargo\",\"aft\",2,15]",
+        "[\"command\",\"primary\",5,15]",
+        "[\"engine\",\"aft\",3,10]",
+        "[\"hangar\",\"primary\",3,13]",
+        "[\"jump-engine\",\"primary\",4,12]",
+        "[\"reactor\",\"primary\",4,16]",
+        "[\"sensor\",\"primary\",4,16]",
+        "[\"structure\",\"aft\",3,36]",
+        "[\"structure\",\"forward\",3,38]",
+        "[\"structure\",\"port\",3,30]",
+        "[\"structure\",\"primary\",4,36]",
+        "[\"structure\",\"starboard\",3,30]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"port\",3,15]",
+        "[\"thruster\",\"starboard\",3,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-virlisi-v3-2e-s8",
+      "name": "Virlisi Logistics Ship",
+      "faction": "Centauri Republic",
+      "source": {
+        "archiveMember": "Showdowns-8/centauri virlisi logistics ship.pdf",
+        "revision": "Version 3: 2E/S8",
+        "page": 1,
+        "sha256": "e6624ed833315db1e65d15e81c8208942528808f1b835bf14b240b981647a18d",
+        "publication": "Showdowns-8",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"port\",2,66]",
+        "[\"cargo\",\"port\",2,66]",
+        "[\"cargo\",\"starboard\",2,66]",
+        "[\"cargo\",\"starboard\",2,66]",
+        "[\"command\",\"primary\",4,16]",
+        "[\"engine\",\"primary\",4,16]",
+        "[\"hangar\",\"forward\",3,8]",
+        "[\"hangar\",\"primary\",4,3]",
+        "[\"reactor\",\"primary\",4,16]",
+        "[\"sensor\",\"primary\",4,16]",
+        "[\"structure\",\"aft\",4,36]",
+        "[\"structure\",\"forward\",4,44]",
+        "[\"structure\",\"port\",3,40]",
+        "[\"structure\",\"primary\",4,40]",
+        "[\"structure\",\"starboard\",3,40]",
+        "[\"thruster\",\"aft\",4,15]",
+        "[\"thruster\",\"aft\",4,15]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"port\",3,15]",
+        "[\"thruster\",\"starboard\",3,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-vorchan-v3-2e-sf",
+      "name": "Vorchan Warship",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Centauri Vorchan Warship SCS",
+        "revision": "Version 3: 2E/SF",
+        "page": "1"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",6,12]",
+        "[\"engine\",\"primary\",7,11]",
+        "[\"hangar\",\"primary\",6,2]",
+        "[\"jump-engine\",\"aft\",6,16]",
+        "[\"reactor\",\"primary\",7,12]",
+        "[\"sensor\",\"primary\",6,20]",
+        "[\"structure\",\"aft\",4,44]",
+        "[\"structure\",\"forward\",5,48]",
+        "[\"structure\",\"primary\",6,28]",
+        "[\"thruster\",\"aft\",4,8]",
+        "[\"thruster\",\"aft\",4,8]",
+        "[\"thruster\",\"forward\",5,10]",
+        "[\"thruster\",\"forward\",5,10]",
+        "[\"thruster\",\"port\",5,15]",
+        "[\"thruster\",\"starboard\",5,15]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-vorchar-v2-2e-sf",
+          "name": "Vorchar Warscout",
+          "source": {
+            "publication": "Centauri Vorchar Warscout",
+            "revision": "Version 2: 2E/SF",
+            "page": 1,
+            "sha256": "be22e5eed91450be9d4479997d158b0a45a4434810e2d8247cdd765788a054c0"
+          },
+          "sameHash": false,
+          "sameModel": false,
+          "sameStem": false,
+          "structuralSimilarity": 0.9333333333333333,
+          "movementMatch": 4,
+          "score": 1.6,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-vorchar-v2-2e-sf",
+      "name": "Vorchar Warscout",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Centauri Vorchar Warscout",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "sha256": "be22e5eed91450be9d4479997d158b0a45a4434810e2d8247cdd765788a054c0"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",6,12]",
+        "[\"engine\",\"primary\",7,11]",
+        "[\"hangar\",\"primary\",6,2]",
+        "[\"jump-engine\",\"aft\",6,16]",
+        "[\"reactor\",\"primary\",7,12]",
+        "[\"sensor\",\"primary\",6,24]",
+        "[\"structure\",\"aft\",4,44]",
+        "[\"structure\",\"forward\",5,48]",
+        "[\"structure\",\"primary\",6,28]",
+        "[\"thruster\",\"aft\",4,8]",
+        "[\"thruster\",\"aft\",4,8]",
+        "[\"thruster\",\"forward\",5,10]",
+        "[\"thruster\",\"forward\",5,10]",
+        "[\"thruster\",\"port\",5,15]",
+        "[\"thruster\",\"starboard\",5,15]"
+      ],
+      "candidates": [
+        {
+          "id": "centauri-vorchan-v3-2e-sf",
+          "name": "Vorchan Warship",
+          "source": {
+            "publication": "Centauri Vorchan Warship SCS",
+            "revision": "Version 3: 2E/SF",
+            "page": "1"
+          },
+          "sameHash": false,
+          "sameModel": false,
+          "sameStem": false,
+          "structuralSimilarity": 0.9333333333333333,
+          "movementMatch": 4,
+          "score": 1.6,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "centauri-worthus-v2-2e-wcr",
+      "name": "Worthus Starbase",
+      "faction": "Centauri Republic",
+      "source": {
+        "publication": "Wars of the Centauri Republic",
+        "revision": "Version 2: 2E/WCR",
+        "archiveMember": "Wars of the Centauri Republic/centauri worthus starbase.pdf",
+        "page": 1,
+        "sha256": "052dabfa284e97a0bb05dd2223101162da8f09fe8175e5a037ac90534c4f060c",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Source printed stationary movement N/A; schema adapters only.",
+        "Megaboxes count exactly ten damage points.",
+        "Angled systems hit on either adjacent section and fall off only if both adjacent sections are lost"
+      ],
+      "systems": [
+        "[\"cargo\",\"aft\",5,25]",
+        "[\"cargo\",\"forward\",5,25]",
+        "[\"cargo\",\"port\",5,25]",
+        "[\"cargo\",\"starboard\",5,25]",
+        "[\"command\",\"primary\",6,25]",
+        "[\"command\",\"primary\",6,25]",
+        "[\"hangar\",\"aft_port\",5,6]",
+        "[\"hangar\",\"aft_starboard\",5,6]",
+        "[\"hangar\",\"forward_port\",5,6]",
+        "[\"hangar\",\"forward_starboard\",5,6]",
+        "[\"hangar\",\"primary\",6,4]",
+        "[\"reactor\",\"aft\",5,25]",
+        "[\"reactor\",\"forward\",5,25]",
+        "[\"reactor\",\"port\",5,25]",
+        "[\"reactor\",\"primary\",6,48]",
+        "[\"reactor\",\"starboard\",5,25]",
+        "[\"sensor\",\"primary\",6,24]",
+        "[\"sensor\",\"primary\",6,24]",
+        "[\"structure\",\"aft\",5,54]",
+        "[\"structure\",\"forward\",5,54]",
+        "[\"structure\",\"port\",5,54]",
+        "[\"structure\",\"primary\",6,50]",
+        "[\"structure\",\"starboard\",5,54]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "civilian-freedom-station",
+      "name": "Freedom Station",
+      "faction": "Civilian",
+      "source": {
+        "publication": "TFS Freedom Base",
+        "revision": "Version 1: 2E/RPP",
+        "page": 1,
+        "archiveMember": "tfs freedom base.pdf",
+        "sha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+        "printedClass": "Capital Base",
+        "printedAvailability": "Specialty Unit (Unique)",
+        "reviewNotes": [
+          "Printed Capital Base retained as source classification; enormous is runtime adapter.",
+          "Primary hit rolls 15–17 sensors; 18 reactor, confirmed by user.",
+          "Movement numeric fields are stationary schema adapters."
+        ],
+        "classification": "fan-made"
+      },
+      "notes": [
+        "Unique specialty unit; one per fleet intended.",
+        "Primary hit rolls 15–17 sensors; 18 reactor, confirmed by user.",
+        "Launch/recovery rate 6 per bay retained as directed; no legal fighters currently available."
+      ],
+      "systems": [
+        "[\"cargo\",\"aft\",5,36]",
+        "[\"cargo\",\"forward\",5,36]",
+        "[\"cargo\",\"port\",5,36]",
+        "[\"cargo\",\"primary\",5,36]",
+        "[\"cargo\",\"starboard\",5,36]",
+        "[\"command\",\"primary\",5,15]",
+        "[\"hangar\",\"aft\",5,7]",
+        "[\"hangar\",\"forward\",5,7]",
+        "[\"hangar\",\"port\",5,7]",
+        "[\"hangar\",\"starboard\",5,7]",
+        "[\"reactor\",\"aft\",5,12]",
+        "[\"reactor\",\"forward\",5,12]",
+        "[\"reactor\",\"port\",5,12]",
+        "[\"reactor\",\"primary\",5,9]",
+        "[\"reactor\",\"starboard\",5,12]",
+        "[\"sensor\",\"primary\",5,16]",
+        "[\"sensor\",\"primary\",5,16]",
+        "[\"structure\",\"aft\",5,35]",
+        "[\"structure\",\"forward\",5,35]",
+        "[\"structure\",\"port\",5,35]",
+        "[\"structure\",\"primary\",5,35]",
+        "[\"structure\",\"starboard\",5,35]"
+      ],
+      "candidates": [
+        {
+          "id": "civilian-freedom-station-2258",
+          "name": "Freedom Station (2258)",
+          "source": {
+            "publication": "TFS Freedom Base",
+            "revision": "Version 1: 2E/RPP",
+            "page": 1,
+            "archiveMember": "tfs freedom base.pdf",
+            "sha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+            "printedClass": "Capital Base",
+            "printedAvailability": "Specialty Unit (Unique)",
+            "reviewNotes": [
+              "User-directed 2258 refit of 2243 source; geometry from stage67 mapping.",
+              "Combat points pending; zero provisional, not selectable."
+            ],
+            "classification": "fan-made",
+            "printedPointValue": "?"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.5416666666666666,
+          "movementMatch": 2,
+          "score": 5.875,
+          "notes": [
+            "User-directed 2258 refit; combat valuation and runtime acceptance pending.",
+            "Eight independent hangars; shuttle track mapping pending Stage 7."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "civilian-freedom-station-2258",
+      "name": "Freedom Station (2258)",
+      "faction": "Civilian",
+      "source": {
+        "publication": "TFS Freedom Base",
+        "revision": "Version 1: 2E/RPP",
+        "page": 1,
+        "archiveMember": "tfs freedom base.pdf",
+        "sha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+        "printedClass": "Capital Base",
+        "printedAvailability": "Specialty Unit (Unique)",
+        "reviewNotes": [
+          "User-directed 2258 refit of 2243 source; geometry from stage67 mapping.",
+          "Combat points pending; zero provisional, not selectable."
+        ],
+        "classification": "fan-made",
+        "printedPointValue": "?"
+      },
+      "notes": [
+        "User-directed 2258 refit; combat valuation and runtime acceptance pending.",
+        "Eight independent hangars; shuttle track mapping pending Stage 7."
+      ],
+      "systems": [
+        "[\"cargo\",\"aft\",5,29]",
+        "[\"cargo\",\"forward\",5,29]",
+        "[\"cargo\",\"port\",5,29]",
+        "[\"cargo\",\"primary\",5,36]",
+        "[\"cargo\",\"starboard\",5,29]",
+        "[\"command\",\"primary\",5,15]",
+        "[\"hangar\",\"aft\",5,7]",
+        "[\"hangar\",\"aft\",5,7]",
+        "[\"hangar\",\"forward\",5,7]",
+        "[\"hangar\",\"forward\",5,7]",
+        "[\"hangar\",\"port\",5,7]",
+        "[\"hangar\",\"port\",5,7]",
+        "[\"hangar\",\"starboard\",5,7]",
+        "[\"hangar\",\"starboard\",5,7]",
+        "[\"reactor\",\"aft\",5,14]",
+        "[\"reactor\",\"forward\",5,14]",
+        "[\"reactor\",\"port\",5,14]",
+        "[\"reactor\",\"primary\",5,10]",
+        "[\"reactor\",\"starboard\",5,14]",
+        "[\"sensor\",\"primary\",5,16]",
+        "[\"sensor\",\"primary\",5,16]",
+        "[\"structure\",\"aft\",5,35]",
+        "[\"structure\",\"forward\",5,35]",
+        "[\"structure\",\"port\",5,35]",
+        "[\"structure\",\"primary\",5,35]",
+        "[\"structure\",\"starboard\",5,35]"
+      ],
+      "candidates": [
+        {
+          "id": "civilian-freedom-station",
+          "name": "Freedom Station",
+          "source": {
+            "publication": "TFS Freedom Base",
+            "revision": "Version 1: 2E/RPP",
+            "page": 1,
+            "archiveMember": "tfs freedom base.pdf",
+            "sha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+            "printedClass": "Capital Base",
+            "printedAvailability": "Specialty Unit (Unique)",
+            "reviewNotes": [
+              "Printed Capital Base retained as source classification; enormous is runtime adapter.",
+              "Primary hit rolls 15–17 sensors; 18 reactor, confirmed by user.",
+              "Movement numeric fields are stationary schema adapters."
+            ],
+            "classification": "fan-made"
+          },
+          "sameHash": true,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.5416666666666666,
+          "movementMatch": 2,
+          "score": 5.875,
+          "notes": [
+            "Unique specialty unit; one per fleet intended.",
+            "Primary hit rolls 15–17 sensors; 18 reactor, confirmed by user.",
+            "Launch/recovery rate 6 per bay retained as directed; no legal fighters currently available."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "civilian-passenger-liner-v1-2e-rpp",
+      "name": "Civilian Passenger Liner",
+      "faction": "Civilian",
+      "source": {
+        "publication": "Civilian Passenger Liner SCS",
+        "revision": "Version 1: 2E/RPP",
+        "page": 1,
+        "sha256": "64f9059340478e53629d009de9cc8c4444f43c71f7b5f9a7b3685fcb412cf487"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",3,8]",
+        "[\"engine\",\"primary\",3,16]",
+        "[\"hangar\",\"primary\",3,8]",
+        "[\"passengers\",\"primary\",3,40]",
+        "[\"passengers\",\"primary\",3,40]",
+        "[\"passengers\",\"primary\",3,40]",
+        "[\"passengers\",\"primary\",3,40]",
+        "[\"reactor\",\"primary\",3,15]",
+        "[\"sensor\",\"primary\",3,10]",
+        "[\"structure\",\"aft\",3,44]",
+        "[\"structure\",\"forward\",3,48]",
+        "[\"structure\",\"primary\",3,60]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"port\",3,13]",
+        "[\"thruster\",\"starboard\",3,13]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "confederation-constellation-v1-2e-st",
+      "name": "Constellation Class Patrol Cruiser",
+      "faction": "Confederation",
+      "source": {
+        "publication": "Confederation Constellation Class Patrol Cruiser / Federation Constellation SCS",
+        "revision": "Confederation v1 / 2E/ST v4",
+        "page": 1,
+        "classification": "custom",
+        "archiveMember": "Constellation_Reviewed_Editable_Source.zip/constellation.pdf",
+        "sha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",4,4]",
+        "[\"engine\",\"primary\",2,16]",
+        "[\"hangar\",\"forward\",3,6]",
+        "[\"jump-engine\",\"primary\",5,28]",
+        "[\"reactor\",\"primary\",4,15]",
+        "[\"regenerative-generator\",\"primary\",4,24]",
+        "[\"regenerative-projector\",\"aft\",3,7]",
+        "[\"regenerative-projector\",\"aft\",3,7]",
+        "[\"regenerative-projector\",\"forward\",3,7]",
+        "[\"regenerative-projector\",\"forward\",3,7]",
+        "[\"sensor\",\"primary\",3,6]",
+        "[\"shield\",\"aft\",2,12]",
+        "[\"shield\",\"aft\",2,12]",
+        "[\"shield\",\"forward\",2,12]",
+        "[\"shield\",\"forward\",2,12]",
+        "[\"structure\",\"aft\",2,60]",
+        "[\"structure\",\"forward\",2,60]",
+        "[\"structure\",\"primary\",3,96]",
+        "[\"thruster\",\"aft\",2,20]",
+        "[\"thruster\",\"aft\",2,20]",
+        "[\"tractor\",\"primary\",3,4]",
+        "[\"warp-engine\",\"aft\",2,45]",
+        "[\"warp-engine\",\"aft\",2,45]",
+        "[\"warp-engine\",\"aft\",2,45]",
+        "[\"warp-engine\",\"aft\",2,45]"
+      ],
+      "candidates": [
+        {
+          "id": "federation-constellation-v4-2e-st",
+          "name": "Federation Constellation Patrol Cruiser",
+          "source": {
+            "title": "Federation Constellation Patrol Cruiser Version 4: 2E/ST",
+            "publication": "Star Trek conversion",
+            "revision": "4: 2E/ST",
+            "page": 1,
+            "author": "Tyrel Lohr"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.08695652173913043,
+          "movementMatch": 1,
+          "score": 1.2536231884057971,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-apollo-v2-2e-sf2",
+      "name": "EA Apollo Bombardment Cruiser (Alpha Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF2",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth apollo bombardment cruiser.pdf",
+        "sha256": "e0ed29fc11ef11f9ef94d3a9d472ac397cb6670cfb7e69a2128ab57017573fb4",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Limited Deployment (33%)"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",5,20]",
+        "[\"engine\",\"primary\",5,20]",
+        "[\"hangar\",\"primary\",4,4]",
+        "[\"jump-engine\",\"primary\",5,20]",
+        "[\"reactor\",\"primary\",5,18]",
+        "[\"reload-rack\",\"primary\",5,9]",
+        "[\"sensor\",\"primary\",5,16]",
+        "[\"structure\",\"aft\",4,48]",
+        "[\"structure\",\"forward\",4,50]",
+        "[\"structure\",\"port\",5,60]",
+        "[\"structure\",\"primary\",5,56]",
+        "[\"structure\",\"starboard\",5,60]",
+        "[\"thruster\",\"aft\",4,14]",
+        "[\"thruster\",\"aft\",4,14]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"port\",4,15]",
+        "[\"thruster\",\"starboard\",4,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-avenger-beta-v2-2e-sf2",
+      "name": "Avenger Heavy Carrier (Beta Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF2",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth avenger-beta carrier.pdf",
+        "sha256": "e842ee97b2fd23a92c36f5673b150114663fef9e3bb5ab8a5d6b92e2c9b37274",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",4,20]",
+        "[\"engine\",\"primary\",4,12]",
+        "[\"hangar\",\"port\",3,6]",
+        "[\"hangar\",\"port\",3,6]",
+        "[\"hangar\",\"port\",3,6]",
+        "[\"hangar\",\"port\",3,6]",
+        "[\"hangar\",\"primary\",5,2]",
+        "[\"hangar\",\"starboard\",3,6]",
+        "[\"hangar\",\"starboard\",3,6]",
+        "[\"hangar\",\"starboard\",3,6]",
+        "[\"hangar\",\"starboard\",3,6]",
+        "[\"jump-engine\",\"primary\",4,20]",
+        "[\"reactor\",\"primary\",4,15]",
+        "[\"sensor\",\"primary\",4,10]",
+        "[\"structure\",\"aft\",3,40]",
+        "[\"structure\",\"forward\",3,40]",
+        "[\"structure\",\"port\",3,60]",
+        "[\"structure\",\"primary\",4,48]",
+        "[\"structure\",\"starboard\",3,60]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"aft\",3,10]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"port\",3,15]",
+        "[\"thruster\",\"starboard\",3,15]"
+      ],
+      "candidates": [
+        {
+          "id": "earth-avenger-v2-2e-sf",
+          "name": "Avenger Heavy Carrier (Gamma Model)",
+          "source": {
+            "publication": "Agents of Gaming — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF",
+            "page": 1,
+            "archiveMember": "Ships of the Fleet/earth avenger.pdf",
+            "sha256": "2d70f780b1fde687c3b23862637e8b158dd7f6eb356e9f438884df85eaf2577e",
+            "classification": "official-aog"
+          },
+          "sameHash": false,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 0.44,
+          "movementMatch": 5,
+          "score": 4.273333333333333,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-avenger-v2-2e-sf",
+      "name": "Avenger Heavy Carrier (Gamma Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth avenger.pdf",
+        "sha256": "2d70f780b1fde687c3b23862637e8b158dd7f6eb356e9f438884df85eaf2577e",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",5,20]",
+        "[\"engine\",\"primary\",5,18]",
+        "[\"hangar\",\"port\",3,6]",
+        "[\"hangar\",\"port\",3,6]",
+        "[\"hangar\",\"port\",3,6]",
+        "[\"hangar\",\"port\",3,6]",
+        "[\"hangar\",\"primary\",5,2]",
+        "[\"hangar\",\"starboard\",3,6]",
+        "[\"hangar\",\"starboard\",3,6]",
+        "[\"hangar\",\"starboard\",3,6]",
+        "[\"hangar\",\"starboard\",3,6]",
+        "[\"jump-engine\",\"primary\",5,20]",
+        "[\"reactor\",\"primary\",5,18]",
+        "[\"sensor\",\"primary\",5,16]",
+        "[\"structure\",\"aft\",4,40]",
+        "[\"structure\",\"forward\",4,40]",
+        "[\"structure\",\"port\",4,60]",
+        "[\"structure\",\"primary\",5,48]",
+        "[\"structure\",\"starboard\",4,60]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"port\",3,15]",
+        "[\"thruster\",\"starboard\",3,15]"
+      ],
+      "candidates": [
+        {
+          "id": "earth-avenger-beta-v2-2e-sf2",
+          "name": "Avenger Heavy Carrier (Beta Model)",
+          "source": {
+            "publication": "Agents of Gaming — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF2",
+            "page": 1,
+            "archiveMember": "Ships of the Fleet/earth avenger-beta carrier.pdf",
+            "sha256": "e842ee97b2fd23a92c36f5673b150114663fef9e3bb5ab8a5d6b92e2c9b37274",
+            "classification": "official-aog"
+          },
+          "sameHash": false,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 0.44,
+          "movementMatch": 5,
+          "score": 4.273333333333333,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-cronos-attack-frigate-v2-2e-sf2",
+      "name": "Cronos Attack Frigate (Alpha Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF2",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth cronos attack frigate.pdf",
+        "sha256": "8bff886ccf13ae1f72122f1f1ee599c04dfe6c92cc95b37471852fff06f86d7b",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",5,12]",
+        "[\"engine\",\"primary\",5,18]",
+        "[\"hangar\",\"primary\",5,2]",
+        "[\"reactor\",\"primary\",5,20]",
+        "[\"sensor\",\"primary\",5,18]",
+        "[\"structure\",\"aft\",5,48]",
+        "[\"structure\",\"forward\",5,48]",
+        "[\"structure\",\"primary\",5,50]",
+        "[\"thruster\",\"aft\",5,9]",
+        "[\"thruster\",\"aft\",5,9]",
+        "[\"thruster\",\"aft\",5,9]",
+        "[\"thruster\",\"forward\",5,10]",
+        "[\"thruster\",\"forward\",5,10]",
+        "[\"thruster\",\"primary\",5,15]",
+        "[\"thruster\",\"primary\",5,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-delphi-v1-2e-s3",
+      "name": "EA Delphi Advanced Scout (Alpha Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Showdowns-3",
+        "revision": "Version 1: 2E/S3",
+        "page": 1,
+        "archiveMember": "Showdowns-3/earth delphi advanced scout.pdf",
+        "sha256": "a2f61c8ccb9c73b677dbb8d8605cdb90fd42e0d3761ac469af94a3cb1bbf7f4f",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "ELINT Ship",
+        "Limited Deployment (33%)"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",5,20]",
+        "[\"engine\",\"primary\",5,20]",
+        "[\"hangar\",\"primary\",4,4]",
+        "[\"jump-engine\",\"primary\",5,20]",
+        "[\"reactor\",\"primary\",5,20]",
+        "[\"sensor\",\"primary\",5,24]",
+        "[\"structure\",\"aft\",5,48]",
+        "[\"structure\",\"forward\",5,50]",
+        "[\"structure\",\"port\",5,60]",
+        "[\"structure\",\"primary\",5,48]",
+        "[\"structure\",\"starboard\",5,60]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"port\",4,15]",
+        "[\"thruster\",\"starboard\",4,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-hermes-v2-2e-sf",
+      "name": "Hermes Priority Transport (Beta Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth hermes.pdf",
+        "sha256": "b91646d4c672928f47e49e7bf1a2450329c0e6c2accc516a5cb1173c8d095ba8",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"primary\",4,30]",
+        "[\"command\",\"primary\",4,16]",
+        "[\"engine\",\"primary\",4,15]",
+        "[\"hangar\",\"primary\",4,10]",
+        "[\"jump-engine\",\"aft\",4,15]",
+        "[\"reactor\",\"primary\",4,12]",
+        "[\"sensor\",\"primary\",4,12]",
+        "[\"structure\",\"aft\",6,38]",
+        "[\"structure\",\"forward\",4,40]",
+        "[\"structure\",\"primary\",4,45]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"primary\",3,13]",
+        "[\"thruster\",\"primary\",3,13]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-hyperion-alpha-v1-2e-dw",
+      "name": "Hyperion Heavy Cruiser (Alpha Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Dilgar Invasion",
+        "revision": "Version 1: 2E/DW",
+        "page": 1,
+        "archiveMember": "Dilgar Invasion/earth hyperion-alpha cruiser.pdf",
+        "sha256": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",4,16]",
+        "[\"engine\",\"primary\",4,17]",
+        "[\"hangar\",\"primary\",4,8]",
+        "[\"jump-engine\",\"aft\",4,16]",
+        "[\"reactor\",\"primary\",4,20]",
+        "[\"sensor\",\"primary\",4,16]",
+        "[\"structure\",\"aft\",4,42]",
+        "[\"structure\",\"forward\",4,52]",
+        "[\"structure\",\"port\",4,60]",
+        "[\"structure\",\"primary\",4,54]",
+        "[\"structure\",\"starboard\",4,60]",
+        "[\"thruster\",\"aft\",4,9]",
+        "[\"thruster\",\"aft\",4,9]",
+        "[\"thruster\",\"aft\",4,9]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"port\",3,13]",
+        "[\"thruster\",\"starboard\",3,13]"
+      ],
+      "candidates": [
+        {
+          "id": "earth-hyperion-v3-2e-sf",
+          "name": "Hyperion Heavy Cruiser (Theta Model)",
+          "source": {
+            "publication": "Agents of Gaming — Ships of the Fleet",
+            "revision": "Version 3: 2E/SF",
+            "page": 1,
+            "archiveMember": "Ships of the Fleet/earth hyperion.pdf",
+            "sha256": "abaee77fdbfcd03a006b981cff41f82e07caa4afd35cde79ac3b593e55071e59",
+            "classification": "official-aog"
+          },
+          "sameHash": false,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 0.5555555555555556,
+          "movementMatch": 6,
+          "score": 4.555555555555555,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-laertes-police-corvette-v1-2e-v3",
+      "name": "Laertes Police Corvette (Gamma Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Showdowns-3",
+        "revision": "Version 1: 2E/V3",
+        "page": 1,
+        "archiveMember": "Showdowns-3/earth laertes corvette.pdf",
+        "sha256": "cb7a0b817368174c025f98b9277a2eab400bd7ff361e3416cab9974335e813a2",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Atmospheric Capable"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",4,8]",
+        "[\"engine\",\"aft\",3,11]",
+        "[\"hangar\",\"primary\",3,2]",
+        "[\"reactor\",\"primary\",3,15]",
+        "[\"sensor\",\"primary\",3,12]",
+        "[\"structure\",\"primary\",4,40]",
+        "[\"thruster\",\"aft\",3,6]",
+        "[\"thruster\",\"aft\",3,6]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"forward\",3,6]",
+        "[\"thruster\",\"primary\",3,8]",
+        "[\"thruster\",\"primary\",3,8]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-nova-alpha-v2-2e-sf2",
+      "name": "EA Nova Dreadnought (Alpha Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF2",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth nova-alpha dreadnought.pdf",
+        "sha256": "9c0b2ab8bbe6c637a783870805412f41310ce8feb96c7b9c751a5c72144d3075",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Limited Deployment (33%)"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",5,16]",
+        "[\"engine\",\"primary\",5,20]",
+        "[\"hangar\",\"primary\",5,26]",
+        "[\"jump-engine\",\"primary\",5,20]",
+        "[\"reactor\",\"primary\",5,30]",
+        "[\"sensor\",\"primary\",5,16]",
+        "[\"structure\",\"aft\",4,50]",
+        "[\"structure\",\"forward\",5,60]",
+        "[\"structure\",\"port\",4,60]",
+        "[\"structure\",\"primary\",5,55]",
+        "[\"structure\",\"starboard\",4,60]",
+        "[\"thruster\",\"aft\",4,6]",
+        "[\"thruster\",\"aft\",4,6]",
+        "[\"thruster\",\"aft\",4,9]",
+        "[\"thruster\",\"aft\",4,9]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"port\",3,13]",
+        "[\"thruster\",\"starboard\",3,13]"
+      ],
+      "candidates": [
+        {
+          "id": "earth-nova-v3-2e-sf",
+          "name": "Nova Dreadnought (Beta Model)",
+          "source": {
+            "publication": "Agents of Gaming — Ships of the Fleet",
+            "revision": "Version 3: 2E/SF",
+            "page": 1,
+            "archiveMember": "Ships of the Fleet/earth nova.pdf",
+            "sha256": "d215f237e0a582829694b2155359d6af87e51d6579cd16ad3f1fd052f51cbdf4",
+            "classification": "official-aog"
+          },
+          "sameHash": false,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 0.2631578947368421,
+          "movementMatch": 5,
+          "score": 4.0964912280701755,
+          "notes": [
+            "Limited Deployment (33%)"
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-nova-v3-2e-sf",
+      "name": "Nova Dreadnought (Beta Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 3: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth nova.pdf",
+        "sha256": "d215f237e0a582829694b2155359d6af87e51d6579cd16ad3f1fd052f51cbdf4",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Limited Deployment (33%)"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",6,16]",
+        "[\"engine\",\"primary\",6,20]",
+        "[\"hangar\",\"primary\",6,26]",
+        "[\"jump-engine\",\"primary\",6,20]",
+        "[\"reactor\",\"primary\",6,40]",
+        "[\"sensor\",\"primary\",6,20]",
+        "[\"structure\",\"aft\",4,50]",
+        "[\"structure\",\"forward\",6,60]",
+        "[\"structure\",\"port\",4,60]",
+        "[\"structure\",\"primary\",6,55]",
+        "[\"structure\",\"starboard\",4,60]",
+        "[\"thruster\",\"aft\",4,9]",
+        "[\"thruster\",\"aft\",4,9]",
+        "[\"thruster\",\"aft\",4,9]",
+        "[\"thruster\",\"aft\",4,9]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"forward\",3,10]",
+        "[\"thruster\",\"port\",3,15]",
+        "[\"thruster\",\"starboard\",3,15]"
+      ],
+      "candidates": [
+        {
+          "id": "earth-nova-alpha-v2-2e-sf2",
+          "name": "EA Nova Dreadnought (Alpha Model)",
+          "source": {
+            "publication": "Agents of Gaming — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF2",
+            "page": 1,
+            "archiveMember": "Ships of the Fleet/earth nova-alpha dreadnought.pdf",
+            "sha256": "9c0b2ab8bbe6c637a783870805412f41310ce8feb96c7b9c751a5c72144d3075",
+            "classification": "official-aog"
+          },
+          "sameHash": false,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 0.2631578947368421,
+          "movementMatch": 5,
+          "score": 4.0964912280701755,
+          "notes": [
+            "Limited Deployment (33%)"
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-olympus-alpha-v1-2e-dw",
+      "name": "Olympus Corvette (Alpha Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Dilgar Invasion",
+        "revision": "Version 1: 2E/DW",
+        "page": 1,
+        "archiveMember": "Dilgar Invasion/earth olympus-alpha corvette.pdf",
+        "sha256": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",5,16]",
+        "[\"engine\",\"primary\",4,11]",
+        "[\"hangar\",\"primary\",4,2]",
+        "[\"reactor\",\"primary\",4,18]",
+        "[\"sensor\",\"primary\",4,10]",
+        "[\"structure\",\"aft\",4,42]",
+        "[\"structure\",\"forward\",4,48]",
+        "[\"structure\",\"primary\",4,50]",
+        "[\"thruster\",\"aft\",2,6]",
+        "[\"thruster\",\"aft\",2,6]",
+        "[\"thruster\",\"aft\",3,7]",
+        "[\"thruster\",\"aft\",3,7]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"primary\",3,13]",
+        "[\"thruster\",\"primary\",3,13]"
+      ],
+      "candidates": [
+        {
+          "id": "earth-olympus-v3-2e-sf",
+          "name": "Olympus Corvette (Delta Model)",
+          "source": {
+            "publication": "Agents of Gaming — Ships of the Fleet",
+            "revision": "Version 3: 2E/SF",
+            "page": 1,
+            "archiveMember": "Ships of the Fleet/earth olympus.pdf",
+            "sha256": "dfb73433145f521b3575cf46c90dcb81ff157d7b558a4b6d764af4bd924e9dd0",
+            "classification": "official-aog"
+          },
+          "sameHash": false,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 0.25,
+          "movementMatch": 5,
+          "score": 4.083333333333333,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-orion-v2-2e-sf",
+      "name": "EA Orion Starbase (Delta Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "EA Orion Starbase (Delta Model) — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth orion.pdf",
+        "sha256": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Unprotected defence 20; interceptor-protected defence 17.",
+        "Each of eight Class-B racks contains 60 missiles, tracked externally as explicitly printed.",
+        "Base is stationary; no initiative roll or conventional movement. Numeric movement fields are schema adapters.",
+        "Primary bay has zero fighter and six ordinary shuttle spaces; no special armed-shuttle-only restriction is printed."
+      ],
+      "systems": [
+        "[\"cargo\",\"primary\",6,48]",
+        "[\"command\",\"primary\",6,27]",
+        "[\"hangar\",\"aft\",4,6]",
+        "[\"hangar\",\"aft_port\",4,6]",
+        "[\"hangar\",\"aft_starboard\",4,6]",
+        "[\"hangar\",\"forward\",4,6]",
+        "[\"hangar\",\"forward_port\",4,6]",
+        "[\"hangar\",\"forward_starboard\",4,6]",
+        "[\"hangar\",\"primary\",6,6]",
+        "[\"reactor\",\"aft\",4,20]",
+        "[\"reactor\",\"aft_port\",4,20]",
+        "[\"reactor\",\"aft_starboard\",4,20]",
+        "[\"reactor\",\"forward\",4,20]",
+        "[\"reactor\",\"forward_port\",4,20]",
+        "[\"reactor\",\"forward_starboard\",4,20]",
+        "[\"reactor\",\"primary\",6,20]",
+        "[\"sensor\",\"primary\",6,16]",
+        "[\"sensor\",\"primary\",6,16]",
+        "[\"structure\",\"aft\",4,46]",
+        "[\"structure\",\"aft_port\",4,46]",
+        "[\"structure\",\"aft_starboard\",4,46]",
+        "[\"structure\",\"forward\",4,46]",
+        "[\"structure\",\"forward_port\",4,46]",
+        "[\"structure\",\"forward_starboard\",4,46]",
+        "[\"structure\",\"primary\",6,60]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-osat-standard-v2-2e-sf",
+      "name": "EA Standard Orbital Satellite",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "EA Standard Orbital Satellite — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth osat.pdf",
+        "sha256": "4b121d2ece0ff10579fa3bfcfce240faa92c31d7863cee842c9827506a048b35",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Original page depicts multiple satellites; this record is ONE satellite, using upper-left diagram and adjacent left magazine panel.",
+        "Printed movement and engine efficiency N/A; zero and 1:1 are non-operative adapters.",
+        "Unprotected defence printed first; interceptor-protected defence 7.",
+        "Autonomous scripted fire and cargo deployment remain unsupported."
+      ],
+      "systems": [
+        "[\"reactor\",\"primary\",4,7]",
+        "[\"sensor\",\"primary\",4,7]",
+        "[\"structure\",\"primary\",4,30]",
+        "[\"thruster\",\"primary\",3,6]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-poseidon-v2-2e-sf",
+      "name": "Poseidon Supercarrier (Alpha Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth poseidon.pdf",
+        "sha256": "4d43134e4f96795a2cb83f08386071b874b1f201419d60cfb23e2e4baf480edd",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Restricted Deployment (10%)",
+        "Adds +1 initiative bonus to all EA ships in the scenario (including itself)"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",6,24]",
+        "[\"engine\",\"primary\",5,25]",
+        "[\"hangar\",\"port\",4,12]",
+        "[\"hangar\",\"port\",4,12]",
+        "[\"hangar\",\"port\",4,12]",
+        "[\"hangar\",\"port\",4,12]",
+        "[\"hangar\",\"primary\",5,4]",
+        "[\"hangar\",\"starboard\",4,12]",
+        "[\"hangar\",\"starboard\",4,12]",
+        "[\"hangar\",\"starboard\",4,12]",
+        "[\"hangar\",\"starboard\",4,12]",
+        "[\"jump-engine\",\"primary\",5,20]",
+        "[\"reactor\",\"primary\",5,28]",
+        "[\"sensor\",\"primary\",5,20]",
+        "[\"structure\",\"aft\",4,70]",
+        "[\"structure\",\"forward\",5,70]",
+        "[\"structure\",\"port\",4,80]",
+        "[\"structure\",\"primary\",5,75]",
+        "[\"structure\",\"starboard\",4,80]",
+        "[\"thruster\",\"aft\",4,10]",
+        "[\"thruster\",\"aft\",4,10]",
+        "[\"thruster\",\"aft\",4,10]",
+        "[\"thruster\",\"aft\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"port\",3,20]",
+        "[\"thruster\",\"starboard\",3,20]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-sagittarius-v2-2e-sf",
+      "name": "EA Sagittarius Missile Cruiser (Beta Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth sagittairus.pdf",
+        "sha256": "a1043d1ddfd34df16c8465d8dcac7070c676fc9b755b0db834c4c692daf0a99b",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Limited Deployment (33%)"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",5,16]",
+        "[\"engine\",\"primary\",5,16]",
+        "[\"hangar\",\"primary\",5,2]",
+        "[\"reactor\",\"primary\",5,20]",
+        "[\"reload-rack\",\"primary\",5,9]",
+        "[\"sensor\",\"primary\",5,16]",
+        "[\"structure\",\"aft\",4,36]",
+        "[\"structure\",\"forward\",4,42]",
+        "[\"structure\",\"port\",4,50]",
+        "[\"structure\",\"primary\",5,48]",
+        "[\"structure\",\"starboard\",4,50]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"forward\",3,8]",
+        "[\"thruster\",\"port\",3,13]",
+        "[\"thruster\",\"starboard\",3,13]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "earth-warlock-v1-2e-s3",
+      "name": "EA Warlock Advanced Destroyer (Alpha Model)",
+      "faction": "Earth Alliance",
+      "source": {
+        "publication": "Agents of Gaming — Showdowns 3",
+        "revision": "Version 1: 2E/S3",
+        "page": 1,
+        "archiveMember": "Showdowns-3/earth warlock.pdf",
+        "sha256": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Restricted Deployment (10%)",
+        "24 Fighters (usually T-bolts)"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",6,20]",
+        "[\"engine\",\"primary\",6,23]",
+        "[\"hangar\",\"primary\",5,26]",
+        "[\"jump-engine\",\"primary\",6,20]",
+        "[\"reactor\",\"primary\",6,30]",
+        "[\"sensor\",\"primary\",6,20]",
+        "[\"structure\",\"aft\",5,60]",
+        "[\"structure\",\"forward\",6,72]",
+        "[\"structure\",\"port\",5,80]",
+        "[\"structure\",\"primary\",6,60]",
+        "[\"structure\",\"starboard\",5,80]",
+        "[\"thruster\",\"aft\",3,6]",
+        "[\"thruster\",\"aft\",3,6]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"forward\",4,15]",
+        "[\"thruster\",\"forward\",4,15]",
+        "[\"thruster\",\"port\",4,20]",
+        "[\"thruster\",\"starboard\",4,20]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "federation-constellation-v4-2e-st",
+      "name": "Federation Constellation Patrol Cruiser",
+      "faction": "Confederation",
+      "source": {
+        "title": "Federation Constellation Patrol Cruiser Version 4: 2E/ST",
+        "publication": "Star Trek conversion",
+        "revision": "4: 2E/ST",
+        "page": 1,
+        "author": "Tyrel Lohr"
+      },
+      "notes": [],
+      "systems": [
+        "[\"command\",\"primary\",4,16]",
+        "[\"engine\",\"primary\",4,12]",
+        "[\"hangar\",\"primary\",4,6]",
+        "[\"reactor\",\"primary\",4,15]",
+        "[\"regenerative-generator\",\"primary\",4,12]",
+        "[\"regenerative-projector\",\"aft\",4,6]",
+        "[\"regenerative-projector\",\"aft\",4,6]",
+        "[\"regenerative-projector\",\"forward\",4,6]",
+        "[\"regenerative-projector\",\"forward\",4,6]",
+        "[\"sensor\",\"primary\",4,12]",
+        "[\"structure\",\"aft\",4,30]",
+        "[\"structure\",\"forward\",4,40]",
+        "[\"structure\",\"primary\",4,36]",
+        "[\"thruster\",\"aft\",3,9]",
+        "[\"thruster\",\"aft\",3,9]",
+        "[\"thruster\",\"aft\",3,9]",
+        "[\"tractor\",\"primary\",3,4]",
+        "[\"warp-engine\",\"aft\",3,26]",
+        "[\"warp-engine\",\"aft\",3,26]",
+        "[\"warp-engine\",\"aft\",3,26]",
+        "[\"warp-engine\",\"aft\",3,26]"
+      ],
+      "candidates": [
+        {
+          "id": "confederation-constellation-v1-2e-st",
+          "name": "Constellation Class Patrol Cruiser",
+          "source": {
+            "publication": "Confederation Constellation Class Patrol Cruiser / Federation Constellation SCS",
+            "revision": "Confederation v1 / 2E/ST v4",
+            "page": 1,
+            "classification": "custom",
+            "archiveMember": "Constellation_Reviewed_Editable_Source.zip/constellation.pdf",
+            "sha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.08695652173913043,
+          "movementMatch": 1,
+          "score": 1.2536231884057971,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "minbari-black-star-ii-v1-2e-g",
+      "name": "Black Star II (Standard Model)",
+      "faction": "Minbari",
+      "source": {
+        "publication": "Graves and Cook — Black Star II, original design by Bruce Graw",
+        "revision": "Version 1: 2E/G",
+        "page": 1,
+        "archiveMember": "Minbari/Graves and Cook/Bstar.pdf",
+        "sha256": "75f7aaf7951889c4a80fafa7c7b5b52cf93c5a9a8b375ae8e0f6ef7b93f444fa",
+        "classification": "expanded-candidate-unverified",
+        "printedPointValue": "?"
+      },
+      "notes": [
+        "Hull value printed ?; user authorised provisional metadata value 0, not a confirmed price. Combat Flyers are 81 points each, not 70. Turn cost/delay derived from printed 1/3 ratio."
+      ],
+      "systems": [
+        "[\"command\",\"primary\",5,16]",
+        "[\"engine\",\"primary\",5,15]",
+        "[\"hangar\",\"primary\",4,2]",
+        "[\"jammer\",\"primary\",4,8]",
+        "[\"reactor\",\"primary\",5,20]",
+        "[\"sensor\",\"primary\",5,15]",
+        "[\"structure\",\"primary\",5,60]",
+        "[\"thruster\",\"aft\",4,10]",
+        "[\"thruster\",\"aft\",4,10]",
+        "[\"thruster\",\"aft\",4,12]",
+        "[\"thruster\",\"forward\",4,8]",
+        "[\"thruster\",\"forward\",4,8]",
+        "[\"thruster\",\"primary\",4,12]",
+        "[\"thruster\",\"primary\",4,12]",
+        "[\"tractor\",\"primary\",4,4]"
+      ],
+      "candidates": [
+        {
+          "id": "minbari-white-star-v3-2e-sf",
+          "name": "White Star (Standard Model)",
+          "source": {
+            "publication": "Minbari White Star (Standard Model) SCS — Ships of the Fleet",
+            "revision": "Version 3: 2E/SF",
+            "page": 1,
+            "archiveMember": "Minbari/Ships of the Fleet/minbari white star.pdf",
+            "sha256": "8ef07e110a120416172d846b6dbb775083e139af610f3fcc0290e79a00aabd7c"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.7272727272727273,
+          "movementMatch": 2,
+          "score": 2.0606060606060606,
+          "notes": []
+        },
+        {
+          "id": "minbari-white-star-scout-v15-r1",
+          "name": "White Star (Scout Model)",
+          "source": {
+            "publication": "White Star (Scout Model) SCS — Reinforcements-1",
+            "revision": "Version 1.5: B5Wars.net/R-1",
+            "page": 1,
+            "archiveMember": "Minbari/Reinforcements-1.1/white star scout model.pdf",
+            "sha256": "9c3c5fd2690868a443814606c5b14f7a592db1841409891b167b4e5ce6c65258",
+            "classification": "community-supplement"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.6666666666666666,
+          "movementMatch": 2,
+          "score": 1.9999999999999998,
+          "notes": []
+        },
+        {
+          "id": "minbari-white-star-command-v2-2e-sf",
+          "name": "Command White Star",
+          "source": {
+            "publication": "Command White Star SCS — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF",
+            "page": 1,
+            "archiveMember": "Minbari/Ships of the Fleet/minbari white star command ship.pdf",
+            "sha256": "80578fcfd1d333534e82515910ad670033cdffbe7d8843e55350e734c91464e2",
+            "classification": "official-aog"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.6470588235294118,
+          "movementMatch": 2,
+          "score": 1.980392156862745,
+          "notes": []
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "minbari-blue-dwarf-v1-4-r1",
+      "name": "Blue Dwarf (Standard Model)",
+      "faction": "Minbari",
+      "source": {
+        "publication": "B5Wars.net — Reinforcements-1",
+        "revision": "Version 1.4: B5Wars.net/R-1",
+        "page": 1,
+        "archiveMember": "Minbari/Reinforcements-1.1/blue dwarf standard model.pdf",
+        "sha256": "ee4266794540d2e5c970908c171386f6cb3b48e60f19f231f8b360e81586d6c9",
+        "classification": "expanded-candidate-unverified"
+      },
+      "notes": [
+        "May disable Jump Drive to power weapons in any scenario.",
+        "Single chart for all directions; no Primary Hits reroll.",
+        "Control and Drive are combined systems.",
+        "LCV: one independent vessel per catalogue entry; four identical printed vessel diagrams on source page, top-left tracks are active. Called shots remain globally unavailable in simulator."
+      ],
+      "systems": [
+        "[\"control\",\"primary\",4,9]",
+        "[\"drive\",\"primary\",4,10]",
+        "[\"jammer\",\"primary\",4,6]",
+        "[\"jump-engine\",\"primary\",4,8]",
+        "[\"reactor\",\"primary\",4,9]",
+        "[\"shield\",\"primary\",3,6]",
+        "[\"structure\",\"primary\",4,32]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "minbari-leshath-v2-2e-sf",
+      "name": "Leshath Heavy Scout",
+      "faction": "Minbari",
+      "source": {
+        "publication": "Leshath Heavy Scout SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Minbari/Ships of the Fleet/minbari leshath heavy scout.pdf",
+        "sha256": "b9e254d6e01587e12c2bc8183e63ed0f6eb9375169ef04faf2dda28fead216ed"
+      },
+      "notes": [
+        "Restricted Deployment (10%)",
+        "Gravitic Drive System",
+        "ELINT Ship"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",6,24]",
+        "[\"engine\",\"primary\",6,20]",
+        "[\"hangar\",\"primary\",5,8]",
+        "[\"jammer\",\"primary\",5,10]",
+        "[\"jump-engine\",\"primary\",6,25]",
+        "[\"reactor\",\"primary\",6,25]",
+        "[\"sensor\",\"primary\",6,35]",
+        "[\"structure\",\"aft\",5,48]",
+        "[\"structure\",\"forward\",5,48]",
+        "[\"structure\",\"port\",5,70]",
+        "[\"structure\",\"primary\",6,60]",
+        "[\"structure\",\"starboard\",5,70]",
+        "[\"thruster\",\"aft\",4,38]",
+        "[\"thruster\",\"forward\",4,25]",
+        "[\"thruster\",\"port\",4,16]",
+        "[\"thruster\",\"starboard\",4,16]"
+      ],
+      "candidates": [
+        {
+          "id": "minbari-tigara-v2-2e-sf",
+          "name": "Tigara Attack Cruiser",
+          "source": {
+            "publication": "Tigara Attack Cruiser SCS — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF",
+            "page": 1,
+            "archiveMember": "Minbari/Ships of the Fleet/minbari tigara attack cruiser.pdf",
+            "sha256": "c46a399eb6486a9e789168c204b239cd00d1f730048b0f21b92a56956ce81115"
+          },
+          "sameHash": false,
+          "sameModel": false,
+          "sameStem": false,
+          "structuralSimilarity": 0.9032258064516129,
+          "movementMatch": 6,
+          "score": 1.903225806451613,
+          "notes": [
+            "Gravitic Drive System",
+            "Molecular Disruptor destroys 1 point of structure armour on facing side.",
+            "Antimatter Converter: Flash damage (4 x X) + 2; X is the successful attack margin.",
+            "Molecular Disruptor mode corrected to Raking only (rulebook precedence over printed SCS R, P)."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "minbari-morshin-v2-2e-sf",
+      "name": "Morshin Carrier",
+      "faction": "Minbari",
+      "source": {
+        "publication": "Morshin Carrier SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Minbari/Ships of the Fleet/minbari morshin carrier.pdf",
+        "sha256": "0659a7d4a766029a72c736203f4b6c8155df9587c83af8081efe62084caf39c4"
+      },
+      "notes": [
+        "Limited Deployment (33%)",
+        "Gravitic Drive System"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",5,24]",
+        "[\"engine\",\"primary\",5,20]",
+        "[\"hangar\",\"primary\",4,50]",
+        "[\"jammer\",\"primary\",4,8]",
+        "[\"reactor\",\"primary\",5,20]",
+        "[\"sensor\",\"primary\",5,20]",
+        "[\"structure\",\"aft\",4,36]",
+        "[\"structure\",\"forward\",5,39]",
+        "[\"structure\",\"primary\",5,45]",
+        "[\"thruster\",\"aft\",4,28]",
+        "[\"thruster\",\"forward\",4,16]",
+        "[\"thruster\",\"primary\",4,11]",
+        "[\"thruster\",\"primary\",4,11]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "minbari-rolatha-v1-2e-rp2",
+      "name": "Rolotha Freighter",
+      "faction": "Minbari",
+      "source": {
+        "publication": "Rolotha Freighter SCS — Raiders 2",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Minbari/Raiders-2/minbari rolatha freighter.pdf",
+        "sha256": "01442ca6838639753d39a830e8a0c266588e8552a21c037e08f7fdbe4636df33",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"primary\",2,60]",
+        "[\"cargo\",\"primary\",2,60]",
+        "[\"command\",\"primary\",3,8]",
+        "[\"engine\",\"primary\",3,11]",
+        "[\"hangar\",\"primary\",4,2]",
+        "[\"reactor\",\"primary\",5,17]",
+        "[\"sensor\",\"primary\",5,14]",
+        "[\"structure\",\"primary\",5,45]",
+        "[\"thruster\",\"aft\",4,22]",
+        "[\"thruster\",\"forward\",4,14]",
+        "[\"thruster\",\"primary\",4,12]",
+        "[\"thruster\",\"primary\",4,12]",
+        "[\"tractor\",\"primary\",4,10]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "minbari-sheganna-v2-2e-sf",
+      "name": "Sheganna Orbital Satellite",
+      "faction": "Minbari",
+      "source": {
+        "publication": "Sheganna Orbital Satellite — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Minbari/Ships of the Fleet/minbari sheganna osat.pdf",
+        "sha256": "6b0116261e4f9d05bc4c20f3cd3afa05261c027f6e5c806a8949a2244307b841",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "No printed engine or manoeuvre ratings. Zero-valued movement fields and 1:1 engine ratio are non-operative schema adapters. One satellite per record; first printed diagram only.",
+        "Unmanned satellite; open-space or planetary control. Scenario-programmed autonomous fire and cargo deployment are not enabled."
+      ],
+      "systems": [
+        "[\"jammer\",\"primary\",3,6]",
+        "[\"reactor\",\"primary\",4,9]",
+        "[\"sensor\",\"primary\",4,7]",
+        "[\"structure\",\"primary\",4,35]",
+        "[\"thruster\",\"primary\",4,7]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-arcismus-v2-2e-sf",
+      "name": "Arcismus Supply Ship",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "Arcismus Supply Ship — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Narn (official)/Ships of the Fleet/narn arcismus supply ship.pdf",
+        "sha256": "65937c03bb51021a5b97516b47eebc8eb29f30e022f7dc17f229af1a7060909c",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"port\",4,30]",
+        "[\"cargo\",\"primary\",4,20]",
+        "[\"cargo\",\"starboard\",4,30]",
+        "[\"command\",\"primary\",5,12]",
+        "[\"engine\",\"primary\",4,13]",
+        "[\"hangar\",\"primary\",4,4]",
+        "[\"jump-engine\",\"primary\",4,15]",
+        "[\"reactor\",\"primary\",5,13]",
+        "[\"sensor\",\"primary\",4,11]",
+        "[\"structure\",\"aft\",5,34]",
+        "[\"structure\",\"forward\",4,34]",
+        "[\"structure\",\"port\",4,42]",
+        "[\"structure\",\"primary\",5,28]",
+        "[\"structure\",\"starboard\",4,42]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"port\",4,15]",
+        "[\"thruster\",\"starboard\",4,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-bintak-v2-2e-sf",
+      "name": "Bin'Tak Dreadnought",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "Narn Bin'Tak Dreadnought SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Narn (official)/Ships of the Fleet/narn bin'tak dreadnought.pdf",
+        "sha256": "5a809173fc65e2f625930dd0abbf4a7784dc6eb391d5e9bfcfd4e40ceb9edfe3",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Restricted Deployment (10%)"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",7,28]",
+        "[\"engine\",\"primary\",6,28]",
+        "[\"hangar\",\"primary\",6,22]",
+        "[\"jump-engine\",\"primary\",6,30]",
+        "[\"reactor\",\"primary\",7,30]",
+        "[\"sensor\",\"primary\",6,32]",
+        "[\"structure\",\"aft\",5,87]",
+        "[\"structure\",\"forward\",6,108]",
+        "[\"structure\",\"port\",5,96]",
+        "[\"structure\",\"primary\",6,72]",
+        "[\"structure\",\"starboard\",5,96]",
+        "[\"thruster\",\"aft\",5,12]",
+        "[\"thruster\",\"aft\",5,12]",
+        "[\"thruster\",\"aft\",5,12]",
+        "[\"thruster\",\"aft\",5,12]",
+        "[\"thruster\",\"forward\",5,15]",
+        "[\"thruster\",\"forward\",5,15]",
+        "[\"thruster\",\"port\",5,20]",
+        "[\"thruster\",\"starboard\",5,20]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-dsharda-pulse-v1-2e-rp2",
+      "name": "D'Sharda Freighter (2241)",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "Pulse D'Sharda Freighter — Raiders II",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Narn (official)/Raiders-2/narn dsharda freighter.pdf",
+        "sha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Common Availability",
+        "Atmospheric Capable",
+        "Single all-aspect hit chart; LCV agility under the 2E Compendium. No separate engine, thruster, sensor or C&C tracks. Printed initiative and manoeuvring costs retained."
+      ],
+      "systems": [
+        "[\"cargo\",\"primary\",1,16]",
+        "[\"control\",\"primary\",2,6]",
+        "[\"drive\",\"primary\",2,6]",
+        "[\"reactor\",\"primary\",2,3]",
+        "[\"structure\",\"primary\",2,28]"
+      ],
+      "candidates": [
+        {
+          "id": "narn-dsharda-v1-2e-rp2",
+          "name": "D'Sharda Freighter (2216)",
+          "source": {
+            "publication": "D'Sharda Freighter — Raiders II",
+            "revision": "Version 1: 2E/RP2",
+            "page": 1,
+            "archiveMember": "Narn (official)/Raiders-2/narn dsharda freighter.pdf",
+            "sha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 9,
+          "notes": [
+            "Common Availability",
+            "Atmospheric Capable",
+            "Single all-aspect hit chart; LCV agility under the 2E Compendium. No separate engine, thruster, sensor or C&C tracks. Printed initiative and manoeuvring costs retained."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-dsharda-v1-2e-rp2",
+      "name": "D'Sharda Freighter (2216)",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "D'Sharda Freighter — Raiders II",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Narn (official)/Raiders-2/narn dsharda freighter.pdf",
+        "sha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Common Availability",
+        "Atmospheric Capable",
+        "Single all-aspect hit chart; LCV agility under the 2E Compendium. No separate engine, thruster, sensor or C&C tracks. Printed initiative and manoeuvring costs retained."
+      ],
+      "systems": [
+        "[\"cargo\",\"primary\",1,16]",
+        "[\"control\",\"primary\",2,6]",
+        "[\"drive\",\"primary\",2,6]",
+        "[\"reactor\",\"primary\",2,3]",
+        "[\"structure\",\"primary\",2,28]"
+      ],
+      "candidates": [
+        {
+          "id": "narn-dsharda-pulse-v1-2e-rp2",
+          "name": "D'Sharda Freighter (2241)",
+          "source": {
+            "publication": "Pulse D'Sharda Freighter — Raiders II",
+            "revision": "Version 1: 2E/RP2",
+            "page": 1,
+            "archiveMember": "Narn (official)/Raiders-2/narn dsharda freighter.pdf",
+            "sha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 9,
+          "notes": [
+            "Common Availability",
+            "Atmospheric Capable",
+            "Single all-aspect hit chart; LCV agility under the 2E Compendium. No separate engine, thruster, sensor or C&C tracks. Printed initiative and manoeuvring costs retained."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-jadul-v2-2e-sf",
+      "name": "Ja'Dul Civilian Starbase",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "Ja'Dul Civilian Starbase — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Narn (official)/Ships of the Fleet/narn ja'dul civilian starbase.pdf",
+        "sha256": "87c8e445bbb1e4f84d2d4d3916d3b1ca89fea1d9e826f1c423fc1d62e23e57e8",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Printed manoeuvring and engine efficiency N/A. Numeric movement fields and 1:1 engine ratio are non-operative stationary-base schema adapters.",
+        "Initiative N/A. Physical megabox count is not damage-point capacity; exact per-system ten-point cells retained in sourceMechanics.",
+        "Legacy aft chart is a schema adapter only, not a real facing section."
+      ],
+      "systems": [
+        "[\"cargo\",\"forward\",3,24]",
+        "[\"cargo\",\"port\",3,24]",
+        "[\"cargo\",\"primary\",5,24]",
+        "[\"cargo\",\"starboard\",3,24]",
+        "[\"command\",\"primary\",5,21]",
+        "[\"hangar\",\"forward\",3,7]",
+        "[\"hangar\",\"port\",3,7]",
+        "[\"hangar\",\"starboard\",3,7]",
+        "[\"reactor\",\"forward\",3,20]",
+        "[\"reactor\",\"port\",3,20]",
+        "[\"reactor\",\"primary\",5,20]",
+        "[\"reactor\",\"starboard\",3,20]",
+        "[\"sensor\",\"primary\",5,20]",
+        "[\"structure\",\"forward\",3,85]",
+        "[\"structure\",\"port\",3,85]",
+        "[\"structure\",\"primary\",5,58]",
+        "[\"structure\",\"starboard\",3,85]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-jastat-v2-2e-sf",
+      "name": "Ja'Stat Warbase",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "Ja'Stat Warbase — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Narn (official)/Ships of the Fleet/narn ja'stat starbase.pdf",
+        "sha256": "355c407f9797fa1751e991065053c53458e124b93e2878a768a5e56cba071a91",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Printed manoeuvring and engine efficiency N/A. Numeric movement fields and 1:1 engine ratio are non-operative stationary-base schema adapters.",
+        "Initiative N/A. Physical megabox count is not damage-point capacity; exact per-system ten-point cells retained in sourceMechanics.",
+        "Legacy aft chart is a schema adapter only, not a real facing section."
+      ],
+      "systems": [
+        "[\"cargo\",\"aft_port\",5,36]",
+        "[\"cargo\",\"aft_starboard\",5,36]",
+        "[\"cargo\",\"forward\",5,36]",
+        "[\"cargo\",\"forward_port\",5,36]",
+        "[\"cargo\",\"forward_starboard\",5,36]",
+        "[\"command\",\"primary\",6,25]",
+        "[\"command\",\"primary\",6,25]",
+        "[\"hangar\",\"aft_port\",5,7]",
+        "[\"hangar\",\"aft_starboard\",5,7]",
+        "[\"hangar\",\"forward\",5,7]",
+        "[\"hangar\",\"forward_port\",5,7]",
+        "[\"hangar\",\"forward_starboard\",5,7]",
+        "[\"reactor\",\"aft_port\",5,35]",
+        "[\"reactor\",\"aft_starboard\",5,35]",
+        "[\"reactor\",\"forward\",5,35]",
+        "[\"reactor\",\"forward_port\",5,35]",
+        "[\"reactor\",\"forward_starboard\",5,35]",
+        "[\"reactor\",\"primary\",6,25]",
+        "[\"sensor\",\"primary\",6,28]",
+        "[\"sensor\",\"primary\",6,28]",
+        "[\"structure\",\"aft_port\",5,55]",
+        "[\"structure\",\"aft_starboard\",5,55]",
+        "[\"structure\",\"forward\",5,55]",
+        "[\"structure\",\"forward_port\",5,55]",
+        "[\"structure\",\"forward_starboard\",5,55]",
+        "[\"structure\",\"primary\",6,87]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-lkarus-v1-2e-rpp2",
+      "name": "L'karus Raider Cruiser",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "L'karus Raider Cruiser — Ship of the Month",
+        "revision": "Version 1: 2E/RPP2",
+        "page": 1,
+        "archiveMember": "Narn (official)/SOTM/lkarus.pdf",
+        "sha256": "82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4",
+        "classification": "official-aog"
+      },
+      "notes": [],
+      "systems": [
+        "[\"cargo\",\"primary\",4,20]",
+        "[\"command\",\"primary\",5,16]",
+        "[\"engine\",\"primary\",5,18]",
+        "[\"hangar\",\"primary\",5,8]",
+        "[\"jump-engine\",\"primary\",3,10]",
+        "[\"reactor\",\"primary\",5,18]",
+        "[\"sensor\",\"primary\",4,18]",
+        "[\"structure\",\"aft\",4,50]",
+        "[\"structure\",\"forward\",4,50]",
+        "[\"structure\",\"port\",3,56]",
+        "[\"structure\",\"primary\",5,50]",
+        "[\"structure\",\"starboard\",3,56]",
+        "[\"thruster\",\"aft\",4,16]",
+        "[\"thruster\",\"aft\",4,16]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"port\",4,15]",
+        "[\"thruster\",\"starboard\",4,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-privateer-lshon-pulse-v1-2e-rp2",
+      "name": "Privateer L'Shon Pulse Gunboat",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "Privateer L'Shon Pulse Gunboat — Raiders II",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Narn (official)/Raiders-2/Narn Privateer L'Shon class gunboats.pdf",
+        "sha256": "ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Atmospheric Capable",
+        "One complete configuration selected from multi-unit original; remaining printed diagrams are not part of this hull. Single all-aspect hit table.",
+        "Single all-aspect hit chart; LCV agility under the 2E Compendium. No separate engine, thruster, sensor or C&C tracks. Printed initiative and manoeuvring costs retained."
+      ],
+      "systems": [
+        "[\"control\",\"primary\",2,10]",
+        "[\"drive\",\"primary\",2,6]",
+        "[\"reactor\",\"primary\",2,5]",
+        "[\"structure\",\"primary\",2,28]"
+      ],
+      "candidates": [
+        {
+          "id": "narn-privateer-lshon-v1-2e-rp2",
+          "name": "Privateer L'Shon Gunboat",
+          "source": {
+            "publication": "Privateer L'Shon Gunboat — Raiders II",
+            "revision": "Version 1: 2E/RP2",
+            "page": 1,
+            "archiveMember": "Narn (official)/Raiders-2/Narn Privateer L'Shon class gunboats.pdf",
+            "sha256": "ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 9,
+          "notes": [
+            "Atmospheric Capable",
+            "One complete configuration selected from multi-unit original; remaining printed diagrams are not part of this hull. Single all-aspect hit table.",
+            "Single all-aspect hit chart; LCV agility under the 2E Compendium. No separate engine, thruster, sensor or C&C tracks. Printed initiative and manoeuvring costs retained."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-privateer-lshon-v1-2e-rp2",
+      "name": "Privateer L'Shon Gunboat",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "Privateer L'Shon Gunboat — Raiders II",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Narn (official)/Raiders-2/Narn Privateer L'Shon class gunboats.pdf",
+        "sha256": "ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Atmospheric Capable",
+        "One complete configuration selected from multi-unit original; remaining printed diagrams are not part of this hull. Single all-aspect hit table.",
+        "Single all-aspect hit chart; LCV agility under the 2E Compendium. No separate engine, thruster, sensor or C&C tracks. Printed initiative and manoeuvring costs retained."
+      ],
+      "systems": [
+        "[\"control\",\"primary\",2,10]",
+        "[\"drive\",\"primary\",2,6]",
+        "[\"reactor\",\"primary\",2,5]",
+        "[\"structure\",\"primary\",2,28]"
+      ],
+      "candidates": [
+        {
+          "id": "narn-privateer-lshon-pulse-v1-2e-rp2",
+          "name": "Privateer L'Shon Pulse Gunboat",
+          "source": {
+            "publication": "Privateer L'Shon Pulse Gunboat — Raiders II",
+            "revision": "Version 1: 2E/RP2",
+            "page": 1,
+            "archiveMember": "Narn (official)/Raiders-2/Narn Privateer L'Shon class gunboats.pdf",
+            "sha256": "ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88",
+            "classification": "official-aog"
+          },
+          "sameHash": true,
+          "sameModel": false,
+          "sameStem": true,
+          "structuralSimilarity": 1,
+          "movementMatch": 6,
+          "score": 9,
+          "notes": [
+            "Atmospheric Capable",
+            "One complete configuration selected from multi-unit original; remaining printed diagrams are not part of this hull. Single all-aspect hit table.",
+            "Single all-aspect hit chart; LCV agility under the 2E Compendium. No separate engine, thruster, sensor or C&C tracks. Printed initiative and manoeuvring costs retained."
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-shokar-v2-2e-sf",
+      "name": "Sho'Kar Light Scout Cruiser",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "Narn Sho'Kar Light Scout Cruiser SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Narn (official)/Ships of the Fleet/narn sho'kar light scout cruiser.pdf",
+        "sha256": "eb3d3e085e0861255b29681fe7a5bc804d15052167b68c8f66bade54445e5439",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "Limited Deployment (33%)",
+        "ELINT Ship"
+      ],
+      "systems": [
+        "[\"command\",\"primary\",5,16]",
+        "[\"engine\",\"primary\",5,16]",
+        "[\"hangar\",\"primary\",5,8]",
+        "[\"jump-engine\",\"primary\",5,24]",
+        "[\"reactor\",\"primary\",5,17]",
+        "[\"sensor\",\"primary\",5,21]",
+        "[\"structure\",\"aft\",3,38]",
+        "[\"structure\",\"forward\",4,42]",
+        "[\"structure\",\"port\",4,42]",
+        "[\"structure\",\"primary\",5,36]",
+        "[\"structure\",\"starboard\",4,42]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"aft\",3,12]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"forward\",4,10]",
+        "[\"thruster\",\"port\",4,15]",
+        "[\"thruster\",\"starboard\",4,15]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "narn-tgan-v2-2e-sf",
+      "name": "T'Gan Orbital Satellite",
+      "faction": "Narn Regime",
+      "source": {
+        "publication": "T'Gan Orbital Satellite — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Narn (official)/Ships of the Fleet/narn t'gan osat.pdf",
+        "sha256": "59edef437711f7322a3770bb35417f8d6a9d7c59c721296888434b0fdb1c9005",
+        "classification": "official-aog"
+      },
+      "notes": [
+        "No printed engine or manoeuvre ratings. Zero-valued movement fields and 1:1 engine ratio are non-operative schema adapters. One satellite per record; first printed diagram only.",
+        "Unmanned satellite; open-space or planetary control. Scenario-programmed autonomous fire and cargo deployment are not enabled."
+      ],
+      "systems": [
+        "[\"reactor\",\"primary\",4,7]",
+        "[\"sensor\",\"primary\",4,7]",
+        "[\"structure\",\"primary\",4,33]",
+        "[\"thruster\",\"primary\",3,6]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "shadow-battle-cruiser-v1-2e-wa",
+      "name": "Shadow Battle Cruiser",
+      "faction": "Shadows",
+      "source": {
+        "publication": "Wars of the Ancients",
+        "revision": "Version 1: 2E/WA",
+        "archiveMember": "Shadows/Wars of the Ancients/shadow battlecruiser.pdf",
+        "sha256": "da3fd6e96157a08b18e1712ca15e34c6d7a2ab40b88ea9306355842896f1e4aa",
+        "page": 1
+      },
+      "notes": [
+        "Limited Deployment (33%)",
+        "Advanced Sensors",
+        "Advanced Armor",
+        "Atmospheric Capable",
+        "Bio-Drive System",
+        "Primordial Shadow Ship"
+      ],
+      "systems": [
+        "[\"energy-diffuser\",\"primary\",6,13]",
+        "[\"energy-diffuser\",\"primary\",6,13]",
+        "[\"energy-diffuser\",\"primary\",6,21]",
+        "[\"energy-diffuser\",\"primary\",6,21]",
+        "[\"energy-diffuser\",\"primary\",6,7]",
+        "[\"energy-diffuser\",\"primary\",6,7]",
+        "[\"hangar\",\"primary\",5,24]",
+        "[\"phasing-drive\",\"primary\",6,20]",
+        "[\"pilot\",\"primary\",7,24]",
+        "[\"reactor\",\"primary\",6,30]",
+        "[\"self-repair\",\"primary\",3,3]",
+        "[\"self-repair\",\"primary\",3,3]",
+        "[\"self-repair\",\"primary\",3,6]",
+        "[\"self-repair\",\"primary\",3,6]",
+        "[\"sensor\",\"primary\",6,28]",
+        "[\"structure\",\"primary\",6,84]",
+        "[\"thruster\",\"primary\",6,8]",
+        "[\"thruster\",\"primary\",6,8]",
+        "[\"thruster\",\"primary\",6,8]",
+        "[\"thruster\",\"primary\",6,8]",
+        "[\"thruster\",\"primary\",6,8]",
+        "[\"thruster\",\"primary\",6,8]",
+        "[\"thruster\",\"primary\",6,8]",
+        "[\"thruster\",\"primary\",6,8]",
+        "[\"thruster\",\"primary\",6,8]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "shadow-regeneration-outpost-v2-2e-sf",
+      "name": "Shadow Regeneration Outpost",
+      "faction": "Shadows",
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Shadows/Ships of the Fleet/shadow regeneration outpost.pdf",
+        "sha256": "5ced9c6796f807129cbbf6e11d5b239adc720e198d40e2667b05e29e469448cb",
+        "printedPointValue": "N/A"
+      },
+      "notes": [
+        "Advanced Sensors",
+        "Advanced Armor",
+        "Bio-Drive System",
+        "Point Value N/A — explicit host scenario valuation required; stationary only",
+        "Four Fighter Bomb bays; six purchased essence per bay, shared weighted primary structure",
+        "Turn, acceleration, roll and jump unavailable; stationary pivot costs five thrust"
+      ],
+      "systems": [
+        "[\"energy-diffuser\",\"primary\",6,21]",
+        "[\"energy-diffuser\",\"primary\",6,21]",
+        "[\"energy-diffuser\",\"primary\",6,21]",
+        "[\"energy-diffuser\",\"primary\",6,21]",
+        "[\"hangar\",\"primary\",5,6]",
+        "[\"hangar\",\"primary\",5,6]",
+        "[\"hangar\",\"primary\",5,6]",
+        "[\"hangar\",\"primary\",5,6]",
+        "[\"pilot\",\"primary\",6,30]",
+        "[\"reactor\",\"primary\",6,30]",
+        "[\"self-repair\",\"primary\",6,16]",
+        "[\"self-repair\",\"primary\",6,16]",
+        "[\"sensor\",\"primary\",6,20]",
+        "[\"sensor\",\"primary\",6,20]",
+        "[\"structure\",\"primary\",6,77]",
+        "[\"thruster\",\"primary\",5,12]",
+        "[\"thruster\",\"primary\",5,12]",
+        "[\"thruster\",\"primary\",5,12]",
+        "[\"thruster\",\"primary\",5,12]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "vorlon-dreadnought-v2-2e-sf",
+      "name": "Vorlon Dreadnought",
+      "faction": "Vorlon Empire",
+      "source": {
+        "publication": "Vorlon Dreadnought SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Vorlons/Ships of the Fleet/vorlon dreadnought.pdf",
+        "sha256": "41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7"
+      },
+      "notes": [
+        "Limited Deployment (33%)",
+        "Advanced Sensors",
+        "Advanced Armor",
+        "Advanced Jump Drive",
+        "Gravitic Drive System"
+      ],
+      "systems": [
+        "[\"capacitor\",\"primary\",8,64]",
+        "[\"command\",\"primary\",8,16]",
+        "[\"engine\",\"primary\",7,36]",
+        "[\"hangar\",\"primary\",6,14]",
+        "[\"jump-engine\",\"aft\",6,25]",
+        "[\"self-repair\",\"primary\",7,20]",
+        "[\"sensor\",\"primary\",7,24]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"structure\",\"aft\",6,106]",
+        "[\"structure\",\"forward\",6,96]",
+        "[\"structure\",\"port\",6,108]",
+        "[\"structure\",\"primary\",8,96]",
+        "[\"structure\",\"starboard\",6,108]",
+        "[\"thruster\",\"aft\",6,20]",
+        "[\"thruster\",\"aft\",6,20]",
+        "[\"thruster\",\"aft\",6,20]",
+        "[\"thruster\",\"aft\",6,20]",
+        "[\"thruster\",\"forward\",6,20]",
+        "[\"thruster\",\"forward\",6,20]",
+        "[\"thruster\",\"port\",6,35]",
+        "[\"thruster\",\"starboard\",6,35]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "vorlon-heavy-carrier-v2-2e-sf",
+      "name": "Vorlon Heavy Carrier",
+      "faction": "Vorlon Empire",
+      "source": {
+        "publication": "Vorlon Heavy Carrier SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Vorlons/Ships of the Fleet/vorlon heavy carrier.pdf",
+        "sha256": "24081edff5c0f3ab0aa92e1c0496c03f87cfb1af7f641eebcbae6323d66b963b"
+      },
+      "notes": [
+        "Limited Deployment (33%)",
+        "Advanced Sensors",
+        "Advanced Armor",
+        "Advanced Jump Drive",
+        "Gravitic Drive System"
+      ],
+      "systems": [
+        "[\"capacitor\",\"primary\",7,32]",
+        "[\"command\",\"primary\",7,16]",
+        "[\"engine\",\"primary\",6,23]",
+        "[\"hangar\",\"primary\",5,26]",
+        "[\"jump-engine\",\"aft\",5,20]",
+        "[\"self-repair\",\"primary\",6,12]",
+        "[\"sensor\",\"primary\",7,20]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"structure\",\"aft\",6,66]",
+        "[\"structure\",\"forward\",6,72]",
+        "[\"structure\",\"port\",6,90]",
+        "[\"structure\",\"primary\",7,66]",
+        "[\"structure\",\"starboard\",6,90]",
+        "[\"thruster\",\"aft\",5,15]",
+        "[\"thruster\",\"aft\",5,15]",
+        "[\"thruster\",\"aft\",5,15]",
+        "[\"thruster\",\"aft\",5,15]",
+        "[\"thruster\",\"forward\",5,15]",
+        "[\"thruster\",\"forward\",5,15]",
+        "[\"thruster\",\"port\",5,25]",
+        "[\"thruster\",\"starboard\",5,25]"
+      ],
+      "candidates": [
+        {
+          "id": "vorlon-heavy-cruiser-v2-2e-sf",
+          "name": "Vorlon Heavy Cruiser",
+          "source": {
+            "publication": "Vorlon Heavy Cruiser SCS — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF",
+            "page": 1,
+            "archiveMember": "Vorlons/Ships of the Fleet/vorlon heavy cruiser.pdf",
+            "sha256": "7dbfca720ea9531f3fd5bfbaf7334fea47ced4c4ca88f4db39bb71e17b6fe6c7"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.875,
+          "movementMatch": 6,
+          "score": 2.875,
+          "notes": [
+            "Advanced Sensors",
+            "Advanced Armor",
+            "Advanced Jump Drive",
+            "Gravitic Drive System"
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "vorlon-heavy-cruiser-v2-2e-sf",
+      "name": "Vorlon Heavy Cruiser",
+      "faction": "Vorlon Empire",
+      "source": {
+        "publication": "Vorlon Heavy Cruiser SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Vorlons/Ships of the Fleet/vorlon heavy cruiser.pdf",
+        "sha256": "7dbfca720ea9531f3fd5bfbaf7334fea47ced4c4ca88f4db39bb71e17b6fe6c7"
+      },
+      "notes": [
+        "Advanced Sensors",
+        "Advanced Armor",
+        "Advanced Jump Drive",
+        "Gravitic Drive System"
+      ],
+      "systems": [
+        "[\"capacitor\",\"primary\",7,32]",
+        "[\"command\",\"primary\",7,16]",
+        "[\"engine\",\"primary\",6,25]",
+        "[\"hangar\",\"primary\",5,8]",
+        "[\"jump-engine\",\"aft\",5,20]",
+        "[\"self-repair\",\"primary\",6,12]",
+        "[\"sensor\",\"primary\",7,20]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"structure\",\"aft\",6,66]",
+        "[\"structure\",\"forward\",6,72]",
+        "[\"structure\",\"port\",6,90]",
+        "[\"structure\",\"primary\",7,72]",
+        "[\"structure\",\"starboard\",6,90]",
+        "[\"thruster\",\"aft\",5,15]",
+        "[\"thruster\",\"aft\",5,15]",
+        "[\"thruster\",\"aft\",5,15]",
+        "[\"thruster\",\"aft\",5,15]",
+        "[\"thruster\",\"forward\",5,15]",
+        "[\"thruster\",\"forward\",5,15]",
+        "[\"thruster\",\"port\",5,25]",
+        "[\"thruster\",\"starboard\",5,25]"
+      ],
+      "candidates": [
+        {
+          "id": "vorlon-heavy-carrier-v2-2e-sf",
+          "name": "Vorlon Heavy Carrier",
+          "source": {
+            "publication": "Vorlon Heavy Carrier SCS — Ships of the Fleet",
+            "revision": "Version 2: 2E/SF",
+            "page": 1,
+            "archiveMember": "Vorlons/Ships of the Fleet/vorlon heavy carrier.pdf",
+            "sha256": "24081edff5c0f3ab0aa92e1c0496c03f87cfb1af7f641eebcbae6323d66b963b"
+          },
+          "sameHash": false,
+          "sameModel": true,
+          "sameStem": false,
+          "structuralSimilarity": 0.875,
+          "movementMatch": 6,
+          "score": 2.875,
+          "notes": [
+            "Limited Deployment (33%)",
+            "Advanced Sensors",
+            "Advanced Armor",
+            "Advanced Jump Drive",
+            "Gravitic Drive System"
+          ]
+        }
+      ],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "vorlon-light-cruiser-v2-2e-sf",
+      "name": "Vorlon Light Cruiser",
+      "faction": "Vorlon Empire",
+      "source": {
+        "publication": "Vorlon Light Cruiser SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Vorlons/Ships of the Fleet/vorlon light cruiser.pdf",
+        "sha256": "733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596"
+      },
+      "notes": [
+        "Advanced Sensors",
+        "Advanced Armor",
+        "Advanced Jump Drive",
+        "Gravitic Drive System"
+      ],
+      "systems": [
+        "[\"capacitor\",\"primary\",6,24]",
+        "[\"command\",\"primary\",6,16]",
+        "[\"engine\",\"primary\",6,21]",
+        "[\"hangar\",\"primary\",5,2]",
+        "[\"jump-engine\",\"aft\",5,16]",
+        "[\"self-repair\",\"primary\",6,9]",
+        "[\"sensor\",\"primary\",6,18]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"port\",4,6]",
+        "[\"shield\",\"starboard\",4,6]",
+        "[\"structure\",\"aft\",6,54]",
+        "[\"structure\",\"forward\",6,48]",
+        "[\"structure\",\"port\",6,70]",
+        "[\"structure\",\"primary\",6,60]",
+        "[\"structure\",\"starboard\",6,70]",
+        "[\"thruster\",\"aft\",5,11]",
+        "[\"thruster\",\"aft\",5,11]",
+        "[\"thruster\",\"aft\",5,11]",
+        "[\"thruster\",\"aft\",5,11]",
+        "[\"thruster\",\"forward\",5,25]",
+        "[\"thruster\",\"port\",5,21]",
+        "[\"thruster\",\"starboard\",5,21]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "vorlon-planet-killer-v2-2e-sf",
+      "name": "Vorlon Planet-Killer",
+      "faction": "Vorlon Empire",
+      "source": {
+        "publication": "Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Vorlons/Ships of the Fleet/vorlon planet-killer.pdf",
+        "sha256": "5892dd5df9f4b4b6eb2084d06f03c3dcb2be8538a2a34737d43cbe0a40dc2a41",
+        "printedPointValue": "N/A"
+      },
+      "notes": [
+        "Special Deployment Rules",
+        "Advanced Sensors",
+        "Advanced Armor",
+        "Advanced Jump Drive",
+        "Gravitic Drive System"
+      ],
+      "systems": [
+        "[\"capacitor\",\"primary\",8,100]",
+        "[\"command\",\"primary\",8,28]",
+        "[\"engine\",\"primary\",7,41]",
+        "[\"hangar\",\"primary\",6,6]",
+        "[\"jump-engine\",\"primary\",8,25]",
+        "[\"self-repair\",\"primary\",7,20]",
+        "[\"sensor\",\"primary\",7,24]",
+        "[\"shield\",\"aft\",6,6]",
+        "[\"shield\",\"aft\",6,6]",
+        "[\"shield\",\"forward\",6,6]",
+        "[\"shield\",\"forward\",6,6]",
+        "[\"shield\",\"port\",6,6]",
+        "[\"shield\",\"starboard\",6,6]",
+        "[\"structure\",\"aft\",7,108]",
+        "[\"structure\",\"forward\",7,108]",
+        "[\"structure\",\"port\",7,132]",
+        "[\"structure\",\"primary\",8,108]",
+        "[\"structure\",\"starboard\",7,132]",
+        "[\"thruster\",\"aft\",7,20]",
+        "[\"thruster\",\"aft\",7,20]",
+        "[\"thruster\",\"aft\",7,20]",
+        "[\"thruster\",\"aft\",7,20]",
+        "[\"thruster\",\"aft\",7,20]",
+        "[\"thruster\",\"aft\",7,20]",
+        "[\"thruster\",\"forward\",7,30]",
+        "[\"thruster\",\"forward\",7,30]",
+        "[\"thruster\",\"port\",7,40]",
+        "[\"thruster\",\"starboard\",7,40]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "vorlon-strike-cruiser-v1-2e-wa",
+      "name": "Vorlon Strike Cruiser",
+      "faction": "Vorlon Empire",
+      "source": {
+        "publication": "Vorlon Strike Cruiser SCS — Wars of the Ancients",
+        "revision": "Version 1: 2E/WA",
+        "page": 1,
+        "archiveMember": "Vorlons/SOTF2 non-CD/vorlon strike cruiser.pdf",
+        "sha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10"
+      },
+      "notes": [
+        "Advanced Sensors",
+        "Advanced Armor",
+        "Advanced Jump Drive",
+        "Gravitic Drive System",
+        "Vorlon Ship Petals"
+      ],
+      "systems": [
+        "[\"capacitor\",\"primary\",7,40]",
+        "[\"command\",\"primary\",7,16]",
+        "[\"engine\",\"primary\",6,20]",
+        "[\"jump-engine\",\"aft\",5,20]",
+        "[\"self-repair\",\"primary\",6,16]",
+        "[\"sensor\",\"primary\",7,20]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"aft\",4,6]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"structure\",\"aft\",6,66]",
+        "[\"structure\",\"forward\",6,72]",
+        "[\"structure\",\"port\",6,72]",
+        "[\"structure\",\"primary\",7,72]",
+        "[\"structure\",\"starboard\",6,72]",
+        "[\"thruster\",\"aft\",5,20]",
+        "[\"thruster\",\"aft\",5,20]",
+        "[\"thruster\",\"forward\",5,13]",
+        "[\"thruster\",\"forward\",5,13]",
+        "[\"thruster\",\"port\",5,20]",
+        "[\"thruster\",\"starboard\",5,20]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    },
+    {
+      "id": "vorlon-transport-v2-2e-sf",
+      "name": "Vorlon Transport",
+      "faction": "Vorlon Empire",
+      "source": {
+        "publication": "Vorlon Transport SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Vorlons/Ships of the Fleet/vorlon transport.pdf",
+        "sha256": "a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01"
+      },
+      "notes": [
+        "Advanced Sensors",
+        "Advanced Armor",
+        "Advanced Jump Drive",
+        "Gravitic Drive System",
+        "Agile Ship"
+      ],
+      "systems": [
+        "[\"capacitor\",\"primary\",5,16]",
+        "[\"command\",\"primary\",5,8]",
+        "[\"engine\",\"primary\",5,12]",
+        "[\"self-repair\",\"primary\",5,3]",
+        "[\"sensor\",\"primary\",5,14]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"shield\",\"forward\",4,6]",
+        "[\"structure\",\"primary\",5,80]",
+        "[\"thruster\",\"aft\",5,5]",
+        "[\"thruster\",\"aft\",5,5]",
+        "[\"thruster\",\"aft\",5,5]",
+        "[\"thruster\",\"aft\",5,5]",
+        "[\"thruster\",\"forward\",5,13]",
+        "[\"thruster\",\"port\",5,13]",
+        "[\"thruster\",\"starboard\",5,13]"
+      ],
+      "candidates": [],
+      "status": "requires-source-review"
+    }
+  ]
+}
