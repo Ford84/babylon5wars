@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {hullProfile} from '../shared/hull-registry.mjs';
+import {createBattle} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {tirrithGatePoint} from '../shared/tirrith-system.mjs';
 import {neutralFixedGateTargets} from '../shared/fixed-gate-targets.mjs';
@@ -17,8 +18,10 @@ test('neutral gate receives a launched torpedo through the authoritative ballist
  base.weapons=oldWeapons.map(w=>w.id==='plasma-accelerator'?{...BALLISTIC_TORPEDO,modes:['Standard'],firingOptions:[{turns:1,shots:1,damageDice:BALLISTIC_TORPEDO.damageDice}]}:w);
  try{
   trial.ballisticLaunchers=initialiseBallisticLaunchers(base);
-  const a={id:'a',owner_id:'p1',label:'A',q,r,facing:1,speed:0,public_state:{libraryId:base.id},private_state:{trial}};
-  const s={turn:1,phase:'fire_resolution',ships:[a],jumpPoints:[gate],journal:[],declarations:[],defences:[]};
+  const rows=[{id:'a',owner_id:'p1',label:'A',q,r,facing:1,private_state:{trial}},{id:'b',owner_id:'p2',label:'B',q:q-3,r,facing:1,private_state:{trial:newVorchanTrialState('b','p2',q-3,r,1)}}];
+  const s=createBattle(rows,[{user_id:'p1'},{user_id:'p2'}],'standard',{combatFlow:'automatic'});
+  s.phase='fire_resolution';s.jumpPoints=[gate];s.declarations=[];s.defences=[];
+  const a=s.ships[0];a.private_state.trial.ballisticLaunchers=initialiseBallisticLaunchers(base);
   const target=neutralFixedGateTargets(s)[0],units=[a,target];
   const launch=commitShipBallistics(a,units,1,[{mountId:'plasma_forward',salvos:[{targetId:gate.id,count:1,mode:'normal'}]}],{hull:base});
   a.private_state.trial=launch.trial;s.ballisticSalvos=launch.salvos;
@@ -29,6 +32,6 @@ test('neutral gate receives a launched torpedo through the authoritative ballist
   assert.ok(Object.values(gate.condition.damage.tracks).some(t=>t.marked>0));
   assert.ok(s.journal.some(e=>e.type==='ballistic_damage_resolved'));
   assert.equal(s.ballisticSalvos[0].resolved,true);
-  assert.equal(s.ships.length,1);
+  assert.equal(s.ships.length,2);
  }finally{base.weaponMounts=oldMounts;base.weapons=oldWeapons;}
 });
