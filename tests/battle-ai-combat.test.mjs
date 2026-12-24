@@ -123,3 +123,14 @@ test('stationary EW distributes locks and retains defensive points under pressur
  assert.deepEqual(stationaryEWAllocation(16,16,[],0),{offensive:{},defensive:16});
  assert.ok(stationaryEWAllocation(16,16,[{id:'p',weight:1,piercing:true},...targets],1).offensive.p>=4);
 });
+
+import {stationaryBlastAmmo} from '../shared/battle-ai-combat.mjs';
+test('stationary blast batteries conserve scarce rounds and never invent ammunition',()=>{
+ assert.equal(stationaryBlastAmmo({ammo:{basic:20}},{chance:7}),null);
+ assert.equal(stationaryBlastAmmo({ammo:{basic:20}},{chance:8}),'basic');
+ assert.equal(stationaryBlastAmmo({ammo:{basic:5}},{chance:11}),null);
+ assert.equal(stationaryBlastAmmo({ammo:{basic:5}},{chance:12}),'basic');
+ assert.equal(stationaryBlastAmmo({ammo:{basic:0,penetrating:1}},{chance:14}),'penetrating');
+ assert.equal(stationaryBlastAmmo({ammo:{basic:0,cluster:1}},{defensive:true}),null);
+ assert.equal(stationaryBlastAmmo({ammo:{basic:0}},{chance:20}),null);
+});
