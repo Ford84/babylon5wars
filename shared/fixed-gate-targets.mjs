@@ -37,3 +37,14 @@ export function finishFixedGateTurn(battle,die){
   settleFixedGateTurn(point,battle.turn);
  }
 }
+
+// Neutral installations have no player to make legal damage allocation choices.
+export function neutralGateChoice(battle,pending,die){
+ if(!pending||!battle.jumpPoints?.some(p=>p.fixedGate&&p.id===pending.targetId))return null;
+ if(!Array.isArray(pending.choices)||!pending.choices.length)throw new RangeError('No legal neutral gate damage choice');
+ const roll=pending.choices.length===1?1:die(pending.choices.length,{privateTo:'server',label:'Neutral gate damage choice'});
+ if(!Number.isInteger(roll)||roll<1||roll>pending.choices.length)throw new RangeError('Invalid neutral gate choice roll');
+ const value=pending.choices[roll-1];
+ (battle.journal??=[]).push({turn:battle.turn,phase:battle.phase,type:'neutral_gate_damage_choice',targetId:pending.targetId,choiceType:pending.choiceType??pending.type,value});
+ return {value};
+}
