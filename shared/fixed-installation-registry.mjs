@@ -10416,5 +10416,10 @@ export const FIXED_JUMP_GATE_PROFILE = {
   },
   "scenarioOnly": true
 };
+FIXED_JUMP_GATE_PROFILE.hitLocationOverrides = {
+ forward:{section_structure:['forward']},aft:{section_structure:['aft']},
+ port:{section_structure:['port']},starboard:{section_structure:['starboard']},
+ primary:{primary_structure:['primary'],jump_engine:['jump-engine'],sensors:['sensors'],reactor:['reactor'],hangar:['hangar'],command:['command']}
+};
 export const FIXED_INSTALLATIONS = Object.freeze({[FIXED_JUMP_GATE_PROFILE.id]:FIXED_JUMP_GATE_PROFILE});
 export function fixedInstallationProfile(id){return FIXED_INSTALLATIONS[id]??null;}
