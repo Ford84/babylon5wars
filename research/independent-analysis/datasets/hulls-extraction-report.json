@@ -1,0 +1,48 @@
+{
+  "baseline": "f13056d3ce5e72d77916a20a329e0d95a6c2689b",
+  "executionCommit": "f65cfc8905860961d5b933c5a3b5c9a62779c70b",
+  "counts": {
+    "imported": 269,
+    "resolved": 283,
+    "catalogue": 283
+  },
+  "expectedResolved": 283,
+  "byFaction": {
+    "Centauri Republic": 122,
+    "Civilian": 3,
+    "Confederation": 2,
+    "Earth Alliance": 45,
+    "Minbari": 38,
+    "Narn Regime": 48,
+    "Shadows": 13,
+    "Vorlon Empire": 12
+  },
+  "byClass": {
+    "capital": 136,
+    "enormous": 13,
+    "heavy_combat": 71,
+    "lcv": 2,
+    "light_combat": 13,
+    "medium": 40,
+    "osat": 8
+  },
+  "nonImportedIds": [
+    "centauri-vorchan-v3-2e-sf",
+    "centauri-vorchar-v2-2e-sf",
+    "centauri-mograth-v2-2e-sf",
+    "centauri-mogratti-v2-2e-sf",
+    "centauri-primus-v3-2e-sf",
+    "centauri-secundus-v2-2e-sf",
+    "federation-constellation-v4-2e-st",
+    "civilian-passenger-liner-v1-2e-rpp",
+    "centauri-demos-v3-2e-sf",
+    "minbari-white-star-v3-2e-sf",
+    "minbari-white-star-command-v2-2e-sf",
+    "minbari-white-star-scout-v15-r1",
+    "centauri-primus-varla-prido",
+    "centauri-mograth-churio"
+  ],
+  "unresolvedImportedIds": [],
+  "validationFailures": [],
+  "scope": "Static registry only; imported definitions are repository transcriptions, not independently verified publications. Non-imported records are preserved in resolved and catalogue exports."
+}

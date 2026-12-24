@@ -1,0 +1,2549 @@
+[
+  {
+    "id": "centauri-vorchan-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 18,
+    "damageBoxCount": 281,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-vorchar-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 18,
+    "damageBoxCount": 281,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-mograth-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 18,
+    "damageBoxCount": 197,
+    "mountCount": 6
+  },
+  {
+    "id": "centauri-mogratti-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 18,
+    "damageBoxCount": 200,
+    "mountCount": 6
+  },
+  {
+    "id": "centauri-primus-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 31,
+    "damageBoxCount": 507,
+    "mountCount": 12
+  },
+  {
+    "id": "centauri-secundus-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 499,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-centurion-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 485,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-covran-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 399,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-maximus-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 19,
+    "damageBoxCount": 189,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-altarian-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 362,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-altarian-magnus-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 369,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-darkner-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 19,
+    "damageBoxCount": 285,
+    "mountCount": 4
+  },
+  {
+    "id": "centauri-darmoti-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 19,
+    "damageBoxCount": 313,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-elutarian-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 358,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-haven-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 17,
+    "damageBoxCount": 158,
+    "mountCount": 5
+  },
+  {
+    "id": "centauri-kutai-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 326,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-octurion-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 44,
+    "damageBoxCount": 783,
+    "mountCount": 24
+  },
+  {
+    "id": "centauri-sulust-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 332,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-vasachi-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 22,
+    "damageBoxCount": 332,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-kendari-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 421,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-kendari-v3-2e-wcr-1966",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 409,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-ventrus-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 420,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-ventrus-v1-2e-v6-2007",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 422,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-amar-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 21,
+    "damageBoxCount": 291,
+    "mountCount": 4
+  },
+  {
+    "id": "centauri-balvarin-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 488,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-balvarix-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 499,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-decurion-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 493,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-altaron-v2-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 359,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-accelerator-primus-v1-2e-s5",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 31,
+    "damageBoxCount": 521,
+    "mountCount": 12
+  },
+  {
+    "id": "centauri-emperors-transport-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 499,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-kendari-upgraded-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 417,
+    "mountCount": 6
+  },
+  {
+    "id": "centauri-primus-maximus-v2-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 32,
+    "damageBoxCount": 515,
+    "mountCount": 12
+  },
+  {
+    "id": "centauri-accelerator-primus-v1-2e-s5-2206",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 31,
+    "damageBoxCount": 521,
+    "mountCount": 12
+  },
+  {
+    "id": "centauri-kendari-upgraded-v2-2e-sf2-2196",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 417,
+    "mountCount": 6
+  },
+  {
+    "id": "minbari-sharlin-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 43,
+    "damageBoxCount": 927,
+    "mountCount": 25
+  },
+  {
+    "id": "minbari-tinashi-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 464,
+    "mountCount": 11
+  },
+  {
+    "id": "minbari-leshath-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 32,
+    "damageBoxCount": 662,
+    "mountCount": 16
+  },
+  {
+    "id": "minbari-letann-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 440,
+    "mountCount": 8
+  },
+  {
+    "id": "minbari-morshin-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 406,
+    "mountCount": 11
+  },
+  {
+    "id": "minbari-shantavi-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 22,
+    "damageBoxCount": 439,
+    "mountCount": 7
+  },
+  {
+    "id": "minbari-tigara-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 33,
+    "damageBoxCount": 645,
+    "mountCount": 18
+  },
+  {
+    "id": "minbari-ashinta-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 474,
+    "mountCount": 13
+  },
+  {
+    "id": "minbari-grey-sharlin-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 43,
+    "damageBoxCount": 943,
+    "mountCount": 25
+  },
+  {
+    "id": "minbari-neshatan-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 31,
+    "damageBoxCount": 743,
+    "mountCount": 15
+  },
+  {
+    "id": "minbari-rolentha-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 440,
+    "mountCount": 13
+  },
+  {
+    "id": "minbari-sharaal-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 38,
+    "damageBoxCount": 820,
+    "mountCount": 20
+  },
+  {
+    "id": "minbari-tigarin-v4-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 35,
+    "damageBoxCount": 683,
+    "mountCount": 20
+  },
+  {
+    "id": "minbari-tradana-v1-2e-s3",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 257,
+    "mountCount": 9
+  },
+  {
+    "id": "minbari-trolata-v4-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 31,
+    "damageBoxCount": 560,
+    "mountCount": 16
+  },
+  {
+    "id": "minbari-esharan-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 474,
+    "mountCount": 13
+  },
+  {
+    "id": "minbari-rogata-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 436,
+    "mountCount": 11
+  },
+  {
+    "id": "minbari-retlata-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 518,
+    "mountCount": 11
+  },
+  {
+    "id": "minbari-shargoti-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 51,
+    "damageBoxCount": 1090,
+    "mountCount": 33
+  },
+  {
+    "id": "minbari-torotha-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 18,
+    "damageBoxCount": 238,
+    "mountCount": 7
+  },
+  {
+    "id": "minbari-troligan-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 542,
+    "mountCount": 14
+  },
+  {
+    "id": "minbari-shaveen-v1-2e-rpp",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 19,
+    "damageBoxCount": 212,
+    "mountCount": 6
+  },
+  {
+    "id": "minbari-shaveen-police-leader-v3-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 19,
+    "damageBoxCount": 214,
+    "mountCount": 6
+  },
+  {
+    "id": "minbari-rolatha-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 15,
+    "damageBoxCount": 303,
+    "mountCount": 2
+  },
+  {
+    "id": "narn-rongoth-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 317,
+    "mountCount": 8
+  },
+  {
+    "id": "narn-rothan-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 321,
+    "mountCount": 8
+  },
+  {
+    "id": "narn-gquan-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 30,
+    "damageBoxCount": 592,
+    "mountCount": 12
+  },
+  {
+    "id": "narn-glan-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 30,
+    "damageBoxCount": 600,
+    "mountCount": 12
+  },
+  {
+    "id": "narn-gquonth-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 32,
+    "damageBoxCount": 599,
+    "mountCount": 14
+  },
+  {
+    "id": "narn-gtal-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 32,
+    "damageBoxCount": 620,
+    "mountCount": 14
+  },
+  {
+    "id": "narn-gstor-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 30,
+    "damageBoxCount": 594,
+    "mountCount": 12
+  },
+  {
+    "id": "narn-tloth-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 535,
+    "mountCount": 10
+  },
+  {
+    "id": "narn-trann-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 530,
+    "mountCount": 10
+  },
+  {
+    "id": "narn-tnarr-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 527,
+    "mountCount": 10
+  },
+  {
+    "id": "narn-katoc-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 21,
+    "damageBoxCount": 349,
+    "mountCount": 7
+  },
+  {
+    "id": "narn-katan-v2-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 21,
+    "damageBoxCount": 342,
+    "mountCount": 7
+  },
+  {
+    "id": "narn-thentus-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 18,
+    "damageBoxCount": 222,
+    "mountCount": 8
+  },
+  {
+    "id": "narn-heavy-thentus-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 18,
+    "damageBoxCount": 222,
+    "mountCount": 8
+  },
+  {
+    "id": "narn-gkarith-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 502,
+    "mountCount": 10
+  },
+  {
+    "id": "narn-gsten-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 500,
+    "mountCount": 10
+  },
+  {
+    "id": "narn-trakk-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 17,
+    "damageBoxCount": 224,
+    "mountCount": 4
+  },
+  {
+    "id": "narn-tnorr-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 17,
+    "damageBoxCount": 220,
+    "mountCount": 4
+  },
+  {
+    "id": "narn-varnic-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 415,
+    "mountCount": 8
+  },
+  {
+    "id": "narn-varloth-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 411,
+    "mountCount": 8
+  },
+  {
+    "id": "narn-vakar-v2-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 418,
+    "mountCount": 8
+  },
+  {
+    "id": "narn-shokar-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 422,
+    "mountCount": 9
+  },
+  {
+    "id": "narn-shokos-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 17,
+    "damageBoxCount": 175,
+    "mountCount": 5
+  },
+  {
+    "id": "narn-shokov-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 17,
+    "damageBoxCount": 172,
+    "mountCount": 5
+  },
+  {
+    "id": "narn-bintak-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 40,
+    "damageBoxCount": 874,
+    "mountCount": 21
+  },
+  {
+    "id": "narn-dagkar-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 244,
+    "mountCount": 12
+  },
+  {
+    "id": "narn-arcismus-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 436,
+    "mountCount": 7
+  },
+  {
+    "id": "narn-tlacran-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 15,
+    "damageBoxCount": 276,
+    "mountCount": 2
+  },
+  {
+    "id": "narn-tlos-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 30,
+    "damageBoxCount": 721,
+    "mountCount": 4
+  },
+  {
+    "id": "narn-privateer-lkarus-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 475,
+    "mountCount": 8
+  },
+  {
+    "id": "narn-lkarus-v1-2e-rpp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 496,
+    "mountCount": 10
+  },
+  {
+    "id": "minbari-ashinar-v1-2e-babcom",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 440,
+    "mountCount": 12
+  },
+  {
+    "id": "minbari-ashinar-v1-2e-babcom-2067",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 440,
+    "mountCount": 12
+  },
+  {
+    "id": "minbari-tinshara-v1-2e-babcom",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 424,
+    "mountCount": 10
+  },
+  {
+    "id": "minbari-tinshara-v1-2e-babcom-2053",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 424,
+    "mountCount": 10
+  },
+  {
+    "id": "minbari-torotha-upgraded-v1-r1",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 18,
+    "damageBoxCount": 242,
+    "mountCount": 7
+  },
+  {
+    "id": "minbari-neshati-v1-r1",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 31,
+    "damageBoxCount": 729,
+    "mountCount": 15
+  },
+  {
+    "id": "minbari-sharzha-v1-2e-babcom",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 43,
+    "damageBoxCount": 936,
+    "mountCount": 21
+  },
+  {
+    "id": "minbari-black-star-ii-v1-2e-g",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 255,
+    "mountCount": 5
+  },
+  {
+    "id": "minbari-blue-dwarf-v1-4-r1",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 10,
+    "damageBoxCount": 104,
+    "mountCount": 3
+  },
+  {
+    "id": "minbari-drala-fi-v1-r1",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 51,
+    "damageBoxCount": 1094,
+    "mountCount": 33
+  },
+  {
+    "id": "narn-dsharda-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 63,
+    "mountCount": 2
+  },
+  {
+    "id": "narn-dsharda-pulse-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 67,
+    "mountCount": 2
+  },
+  {
+    "id": "narn-dtarn-plasma-v4-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 80,
+    "mountCount": 3
+  },
+  {
+    "id": "narn-dtarn-escort-v4-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 85,
+    "mountCount": 3
+  },
+  {
+    "id": "narn-dtarn-pulse-v4-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 81,
+    "mountCount": 3
+  },
+  {
+    "id": "narn-dtarn-attack-v4-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 85,
+    "mountCount": 3
+  },
+  {
+    "id": "narn-privateer-lshon-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 58,
+    "mountCount": 3
+  },
+  {
+    "id": "narn-privateer-lshon-pulse-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 63,
+    "mountCount": 3
+  },
+  {
+    "id": "narn-dagkur-v1-2e-s9",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 222,
+    "mountCount": 8
+  },
+  {
+    "id": "narn-privateer-tlaca-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 17,
+    "damageBoxCount": 151,
+    "mountCount": 4
+  },
+  {
+    "id": "narn-privateer-lkarus-early-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 467,
+    "mountCount": 8
+  },
+  {
+    "id": "narn-privateer-tlaca-early-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 17,
+    "damageBoxCount": 147,
+    "mountCount": 4
+  },
+  {
+    "id": "narn-tlacran-early-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 15,
+    "damageBoxCount": 272,
+    "mountCount": 2
+  },
+  {
+    "id": "narn-tlos-early-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 30,
+    "damageBoxCount": 713,
+    "mountCount": 4
+  },
+  {
+    "id": "centauri-phalanx-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 8,
+    "damageBoxCount": 70,
+    "mountCount": 4
+  },
+  {
+    "id": "minbari-sheganna-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 10,
+    "damageBoxCount": 106,
+    "mountCount": 5
+  },
+  {
+    "id": "narn-tgan-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 9,
+    "damageBoxCount": 76,
+    "mountCount": 5
+  },
+  {
+    "id": "centauri-javelin-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 17,
+    "damageBoxCount": 182,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-jenas-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 15,
+    "damageBoxCount": 142,
+    "mountCount": 4
+  },
+  {
+    "id": "centauri-lupa-escort-v2-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 78,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-lupa-matter-v2-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 79,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-lupa-particle-v2-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 78,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-lupa-plasma-v2-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 77,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-plasma-kutai-v1-2e-s5",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 316,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-plasma-kutai-v1-2e-s5-2206",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 316,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-privateer-mogortha-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 16,
+    "damageBoxCount": 184,
+    "mountCount": 4
+  },
+  {
+    "id": "centauri-tatros-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 16,
+    "damageBoxCount": 145,
+    "mountCount": 5
+  },
+  {
+    "id": "centauri-navask-v2-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 299,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-navask-v2-2e-wcr-2002",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 295,
+    "mountCount": 10
+  },
+  {
+    "id": "centauri-privateer-alzara-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 21,
+    "damageBoxCount": 345,
+    "mountCount": 6
+  },
+  {
+    "id": "centauri-privateer-lessara-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 487,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-balciron-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 321,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-balciron-v3-2e-wcr-1985",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 315,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-balciron-v3-2e-wcr-2005",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 307,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-balcirax-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 313,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-balsavor-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 21,
+    "damageBoxCount": 304,
+    "mountCount": 6
+  },
+  {
+    "id": "centauri-balsavor-v1-2e-v6-2005",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 21,
+    "damageBoxCount": 304,
+    "mountCount": 6
+  },
+  {
+    "id": "narn-jadul-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 38,
+    "damageBoxCount": 671,
+    "mountCount": 21
+  },
+  {
+    "id": "narn-jastat-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 73,
+    "damageBoxCount": 1160,
+    "mountCount": 47
+  },
+  {
+    "id": "centauri-varilon-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 303,
+    "mountCount": 10
+  },
+  {
+    "id": "centauri-varilon-v1-2e-v6-2005",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 303,
+    "mountCount": 10
+  },
+  {
+    "id": "centauri-privateer-pillum-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 403,
+    "mountCount": 8
+  },
+  {
+    "id": "earth-artemis-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 330,
+    "mountCount": 12
+  },
+  {
+    "id": "earth-hermes-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 335,
+    "mountCount": 8
+  },
+  {
+    "id": "earth-olympus-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 341,
+    "mountCount": 10
+  },
+  {
+    "id": "earth-tethys-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 177,
+    "mountCount": 8
+  },
+  {
+    "id": "earth-hyperion-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 34,
+    "damageBoxCount": 529,
+    "mountCount": 16
+  },
+  {
+    "id": "earth-nova-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 41,
+    "damageBoxCount": 691,
+    "mountCount": 22
+  },
+  {
+    "id": "earth-omega-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 43,
+    "damageBoxCount": 639,
+    "mountCount": 24
+  },
+  {
+    "id": "earth-oracle-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 31,
+    "damageBoxCount": 486,
+    "mountCount": 13
+  },
+  {
+    "id": "earth-orestes-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 495,
+    "mountCount": 14
+  },
+  {
+    "id": "earth-artemis-escort-frigate-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 312,
+    "mountCount": 12
+  },
+  {
+    "id": "earth-cronos-attack-frigate-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 30,
+    "damageBoxCount": 379,
+    "mountCount": 15
+  },
+  {
+    "id": "earth-hyperion-rail-cruiser-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 32,
+    "damageBoxCount": 524,
+    "mountCount": 14
+  },
+  {
+    "id": "earth-tethys-laser-boat-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 177,
+    "mountCount": 8
+  },
+  {
+    "id": "earth-tethys-police-leader-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 182,
+    "mountCount": 8
+  },
+  {
+    "id": "earth-olympus-gunship-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 341,
+    "mountCount": 10
+  },
+  {
+    "id": "earth-artemis-gunship-v1-2-2e-s10",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 324,
+    "mountCount": 12
+  },
+  {
+    "id": "earth-tethys-plasma-boat-v1-2e-v3",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 169,
+    "mountCount": 8
+  },
+  {
+    "id": "earth-oracle-light-cruiser-v1-2e-v3",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 31,
+    "damageBoxCount": 479,
+    "mountCount": 14
+  },
+  {
+    "id": "earth-tethys-missile-boat-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 177,
+    "mountCount": 8
+  },
+  {
+    "id": "earth-artemis-alpha-v1-2e-v3",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 272,
+    "mountCount": 12
+  },
+  {
+    "id": "earth-laertes-police-corvette-v1-2e-v3",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 162,
+    "mountCount": 8
+  },
+  {
+    "id": "earth-hecate-alpha-v1-2e-v3",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 32,
+    "damageBoxCount": 496,
+    "mountCount": 14
+  },
+  {
+    "id": "earth-hyperion-patrol-cruiser-v2-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 34,
+    "damageBoxCount": 533,
+    "mountCount": 16
+  },
+  {
+    "id": "earth-hyperion-pulse-cruiser-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 34,
+    "damageBoxCount": 519,
+    "mountCount": 16
+  },
+  {
+    "id": "earth-olympus-alpha-v1-2e-dw",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 314,
+    "mountCount": 9
+  },
+  {
+    "id": "earth-hyperion-alpha-v1-2e-dw",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 32,
+    "damageBoxCount": 499,
+    "mountCount": 14
+  },
+  {
+    "id": "earth-hyperion-missile-cruiser-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 31,
+    "damageBoxCount": 494,
+    "mountCount": 12
+  },
+  {
+    "id": "earth-hecate-beta-v1-2e-v3",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 34,
+    "damageBoxCount": 528,
+    "mountCount": 16
+  },
+  {
+    "id": "earth-avenger-beta-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 42,
+    "damageBoxCount": 512,
+    "mountCount": 17
+  },
+  {
+    "id": "earth-avenger-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 42,
+    "damageBoxCount": 535,
+    "mountCount": 17
+  },
+  {
+    "id": "earth-poseidon-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 46,
+    "damageBoxCount": 790,
+    "mountCount": 18
+  },
+  {
+    "id": "earth-osat-standard-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 9,
+    "damageBoxCount": 80,
+    "mountCount": 5
+  },
+  {
+    "id": "earth-osat-heavy-alpha-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 16,
+    "damageBoxCount": 232,
+    "mountCount": 12
+  },
+  {
+    "id": "earth-osat-heavy-beta-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 15,
+    "damageBoxCount": 228,
+    "mountCount": 11
+  },
+  {
+    "id": "earth-orion-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 57,
+    "damageBoxCount": 835,
+    "mountCount": 32
+  },
+  {
+    "id": "earth-hyperion-command-cruiser-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 32,
+    "damageBoxCount": 521,
+    "mountCount": 14
+  },
+  {
+    "id": "vorlon-battle-destroyer-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 473,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-lias-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 542,
+    "mountCount": 4
+  },
+  {
+    "id": "earth-delphi-v1-2e-s3",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 34,
+    "damageBoxCount": 524,
+    "mountCount": 17
+  },
+  {
+    "id": "earth-omega-pulse-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 45,
+    "damageBoxCount": 643,
+    "mountCount": 26
+  },
+  {
+    "id": "earth-orestes-gamma-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 493,
+    "mountCount": 14
+  },
+  {
+    "id": "earth-sagittarius-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 435,
+    "mountCount": 12
+  },
+  {
+    "id": "earth-nova-alpha-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 41,
+    "damageBoxCount": 609,
+    "mountCount": 22
+  },
+  {
+    "id": "earth-omega-command-destroyer-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 44,
+    "damageBoxCount": 659,
+    "mountCount": 24
+  },
+  {
+    "id": "earth-apollo-v2-2e-sf2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 38,
+    "damageBoxCount": 559,
+    "mountCount": 20
+  },
+  {
+    "id": "earth-warlock-v1-2e-s3",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 53,
+    "damageBoxCount": 837,
+    "mountCount": 32
+  },
+  {
+    "id": "earth-hyperion-aegis-cruiser-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 35,
+    "damageBoxCount": 515,
+    "mountCount": 15
+  },
+  {
+    "id": "centauri-astur-v2-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 477,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-astur-v2-2e-wcr-1985",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 473,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-astur-v2-2e-wcr-2005",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 465,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-falenna-v2-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 22,
+    "damageBoxCount": 319,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-falenna-v2-2e-wcr-1975",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 315,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-garut-v3-2e-s8",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 32,
+    "damageBoxCount": 1106,
+    "mountCount": 10
+  },
+  {
+    "id": "centauri-garut-v3-2e-s8-2006",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 33,
+    "damageBoxCount": 1108,
+    "mountCount": 11
+  },
+  {
+    "id": "vorlon-light-cruiser-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 603,
+    "mountCount": 4
+  },
+  {
+    "id": "vorlon-destroyer-escort-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 463,
+    "mountCount": 3
+  },
+  {
+    "id": "vorlon-scout-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 451,
+    "mountCount": 1
+  },
+  {
+    "id": "vorlon-transport-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 16,
+    "damageBoxCount": 214,
+    "mountCount": 1
+  },
+  {
+    "id": "centauri-kraken-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 75,
+    "damageBoxCount": 1302,
+    "mountCount": 48
+  },
+  {
+    "id": "centauri-marcanos-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 43,
+    "damageBoxCount": 728,
+    "mountCount": 24
+  },
+  {
+    "id": "vorlon-dreadnought-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 36,
+    "damageBoxCount": 1079,
+    "mountCount": 10
+  },
+  {
+    "id": "vorlon-heavy-carrier-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 767,
+    "mountCount": 5
+  },
+  {
+    "id": "vorlon-heavy-cruiser-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 757,
+    "mountCount": 5
+  },
+  {
+    "id": "vorlon-light-carrier-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 467,
+    "mountCount": 3
+  },
+  {
+    "id": "vorlon-heavy-destroyer-v1-2e-wa",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 500,
+    "mountCount": 3
+  },
+  {
+    "id": "vorlon-strike-cruiser-v1-2e-wa",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 672,
+    "mountCount": 5
+  },
+  {
+    "id": "centauri-dargan-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 479,
+    "mountCount": 10
+  },
+  {
+    "id": "vorlon-planet-killer-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 1238,
+    "mountCount": 1
+  },
+  {
+    "id": "centauri-falassa-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 305,
+    "mountCount": 10
+  },
+  {
+    "id": "centauri-tacit-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 266,
+    "mountCount": 5
+  },
+  {
+    "id": "centauri-tacit-v3-2e-wcr-1990",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 22,
+    "damageBoxCount": 254,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-taras-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 21,
+    "damageBoxCount": 253,
+    "mountCount": 6
+  },
+  {
+    "id": "centauri-celerian-v4-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 419,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-celerian-v4-2e-wcr-1975",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 415,
+    "mountCount": 11
+  },
+  {
+    "id": "centauri-celerian-v4-2e-wcr-2007",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 410,
+    "mountCount": 11
+  },
+  {
+    "id": "centauri-kasta-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 404,
+    "mountCount": 8
+  },
+  {
+    "id": "centauri-kasta-v3-2e-wcr-2007",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 404,
+    "mountCount": 10
+  },
+  {
+    "id": "centauri-nalor-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 399,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-nalor-v3-2e-wcr-1975",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 395,
+    "mountCount": 11
+  },
+  {
+    "id": "centauri-optine-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 33,
+    "damageBoxCount": 499,
+    "mountCount": 15
+  },
+  {
+    "id": "centauri-optine-v3-2e-wcr-1966",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 35,
+    "damageBoxCount": 487,
+    "mountCount": 17
+  },
+  {
+    "id": "centauri-optine-v3-2e-wcr-2005",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 35,
+    "damageBoxCount": 471,
+    "mountCount": 17
+  },
+  {
+    "id": "centauri-valtor-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 33,
+    "damageBoxCount": 499,
+    "mountCount": 15
+  },
+  {
+    "id": "centauri-valtor-v3-2e-wcr-1966",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 35,
+    "damageBoxCount": 487,
+    "mountCount": 17
+  },
+  {
+    "id": "centauri-aurillia-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 457,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-aurillia-v1-2e-v6-1985",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 449,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-aurillia-v1-2e-v6-2010",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 441,
+    "mountCount": 11
+  },
+  {
+    "id": "centauri-centaurum-v2-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 39,
+    "damageBoxCount": 648,
+    "mountCount": 20
+  },
+  {
+    "id": "centauri-centaurum-v2-2e-wcr-2005",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 39,
+    "damageBoxCount": 622,
+    "mountCount": 20
+  },
+  {
+    "id": "centauri-sakar-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 30,
+    "damageBoxCount": 545,
+    "mountCount": 6
+  },
+  {
+    "id": "centauri-sakar-v3-2e-wcr-1980",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 33,
+    "damageBoxCount": 527,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-talvan-v2-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 26,
+    "damageBoxCount": 464,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-talvan-v2-2e-wcr-1990",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 452,
+    "mountCount": 11
+  },
+  {
+    "id": "centauri-talvan-v2-2e-wcr-2006",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 452,
+    "mountCount": 11
+  },
+  {
+    "id": "shadow-patrol-cruiser-v1-2e-wa",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 14,
+    "damageBoxCount": 180,
+    "mountCount": 1
+  },
+  {
+    "id": "shadow-destroyer-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 16,
+    "damageBoxCount": 174,
+    "mountCount": 4
+  },
+  {
+    "id": "shadow-scout-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 14,
+    "damageBoxCount": 153,
+    "mountCount": 2
+  },
+  {
+    "id": "shadow-strike-destroyer-v4-2e-v4",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 14,
+    "damageBoxCount": 156,
+    "mountCount": 2
+  },
+  {
+    "id": "shadow-carrier-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 16,
+    "damageBoxCount": 256,
+    "mountCount": 1
+  },
+  {
+    "id": "shadow-cruiser-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 18,
+    "damageBoxCount": 233,
+    "mountCount": 2
+  },
+  {
+    "id": "shadow-dreadnought-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 22,
+    "damageBoxCount": 343,
+    "mountCount": 4
+  },
+  {
+    "id": "centauri-civilian-freighter-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 17,
+    "damageBoxCount": 249,
+    "mountCount": 1
+  },
+  {
+    "id": "centauri-orto-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 535,
+    "mountCount": 6
+  },
+  {
+    "id": "centauri-virlisi-v3-2e-s8",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 631,
+    "mountCount": 6
+  },
+  {
+    "id": "centauri-armus-v2-2e-s8",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 410,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-asturias-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 462,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-asturias-v1-2e-v6-2005",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 450,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-asturias-v1-2e-v6-2012",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 438,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-capit-v2-2e-s8",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 380,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-light-transport-armed-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 6,
+    "damageBoxCount": 49,
+    "mountCount": 1
+  },
+  {
+    "id": "centauri-light-transport-v1-2e-rp2",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 5,
+    "damageBoxCount": 45,
+    "mountCount": 0
+  },
+  {
+    "id": "shadow-battle-cruiser-v1-2e-wa",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 28,
+    "damageBoxCount": 408,
+    "mountCount": 3
+  },
+  {
+    "id": "shadow-patrol-cruiser-v1-2e-wa-primordial",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 14,
+    "damageBoxCount": 180,
+    "mountCount": 1
+  },
+  {
+    "id": "shadow-cruiser-v2-2e-sf-primordial",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 18,
+    "damageBoxCount": 233,
+    "mountCount": 2
+  },
+  {
+    "id": "shadow-carrier-v2-2e-sf-primordial",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 16,
+    "damageBoxCount": 256,
+    "mountCount": 1
+  },
+  {
+    "id": "shadow-dreadnought-v2-2e-sf-primordial",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 22,
+    "damageBoxCount": 343,
+    "mountCount": 4
+  },
+  {
+    "id": "centauri-strela-v3-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 22,
+    "damageBoxCount": 329,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-strela-v3-2e-wcr-2003",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 325,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-strela-v3-2e-wcr-2008",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 320,
+    "mountCount": 9
+  },
+  {
+    "id": "centauri-equata-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 22,
+    "damageBoxCount": 311,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-equata-v1-2e-v6-2008",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 22,
+    "damageBoxCount": 312,
+    "mountCount": 7
+  },
+  {
+    "id": "centauri-centaurum-upgraded-v1-2e-s5",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 36,
+    "damageBoxCount": 644,
+    "mountCount": 17
+  },
+  {
+    "id": "centauri-optine-upgraded-v1-2e-s5",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 29,
+    "damageBoxCount": 475,
+    "mountCount": 11
+  },
+  {
+    "id": "centauri-talvan-upgraded-v1-2e-s5",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 25,
+    "damageBoxCount": 465,
+    "mountCount": 8
+  },
+  {
+    "id": "shadow-regeneration-outpost-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 425,
+    "mountCount": 4
+  },
+  {
+    "id": "centauri-daverous-v2-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 32,
+    "damageBoxCount": 476,
+    "mountCount": 14
+  },
+  {
+    "id": "centauri-legion-a-v2-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 8,
+    "damageBoxCount": 54,
+    "mountCount": 4
+  },
+  {
+    "id": "centauri-legion-b-v2-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 7,
+    "damageBoxCount": 52,
+    "mountCount": 3
+  },
+  {
+    "id": "centauri-worthus-v2-2e-wcr",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 51,
+    "damageBoxCount": 750,
+    "mountCount": 28
+  },
+  {
+    "id": "centauri-privateer-cestus-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 21,
+    "damageBoxCount": 258,
+    "mountCount": 5
+  },
+  {
+    "id": "centauri-privateer-dux-v1-2e-v6",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 27,
+    "damageBoxCount": 428,
+    "mountCount": 8
+  },
+  {
+    "id": "confederation-constellation-v1-2e-st",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 49,
+    "damageBoxCount": 725,
+    "mountCount": 24
+  },
+  {
+    "id": "civilian-freedom-station",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 38,
+    "damageBoxCount": 583,
+    "mountCount": 16
+  },
+  {
+    "id": "civilian-freedom-station-2258",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 60,
+    "damageBoxCount": 658,
+    "mountCount": 34
+  },
+  {
+    "id": "federation-constellation-v4-2e-st",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 31,
+    "damageBoxCount": 402,
+    "mountCount": 10
+  },
+  {
+    "id": "civilian-passenger-liner-v1-2e-rpp",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 21,
+    "damageBoxCount": 445,
+    "mountCount": 4
+  },
+  {
+    "id": "centauri-demos-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 19,
+    "damageBoxCount": 303,
+    "mountCount": 4
+  },
+  {
+    "id": "minbari-white-star-v3-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 23,
+    "damageBoxCount": 275,
+    "mountCount": 5
+  },
+  {
+    "id": "minbari-white-star-command-v2-2e-sf",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 24,
+    "damageBoxCount": 287,
+    "mountCount": 5
+  },
+  {
+    "id": "minbari-white-star-scout-v15-r1",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 20,
+    "damageBoxCount": 251,
+    "mountCount": 2
+  },
+  {
+    "id": "centauri-primus-varla-prido",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 34,
+    "damageBoxCount": 528,
+    "mountCount": 15
+  },
+  {
+    "id": "centauri-mograth-churio",
+    "valid": true,
+    "issues": [],
+    "warnings": [],
+    "systemCount": 21,
+    "damageBoxCount": 215,
+    "mountCount": 8
+  }
+]

@@ -1,0 +1,2190 @@
+{
+  "scope": "Explicit registry relationships only; unlinked records are not confirmed independent families. Multiple parents require review.",
+  "configurationCount": 283,
+  "explicitEdges": [
+    {
+      "child": "centauri-mogratti-v2-2e-sf",
+      "parent": "centauri-mograth-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-secundus-v2-2e-sf",
+      "parent": "centauri-primus-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-altarian-magnus-v2-2e-sf",
+      "parent": "centauri-altarian-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-darmoti-v2-2e-sf",
+      "parent": "centauri-demos-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-elutarian-v2-2e-sf",
+      "parent": "centauri-altarian-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-vasachi-v2-2e-sf",
+      "parent": "centauri-sulust-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-kendari-v3-2e-wcr-1966",
+      "parent": "centauri-kendari-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-ventrus-v1-2e-v6",
+      "parent": "centauri-kendari-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-ventrus-v1-2e-v6-2007",
+      "parent": "centauri-kendari-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-ventrus-v1-2e-v6-2007",
+      "parent": "centauri-ventrus-v1-2e-v6",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-amar-v2-2e-sf",
+      "parent": "centauri-darkner-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-balvarix-v2-2e-sf",
+      "parent": "centauri-balvarin-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-decurion-v2-2e-sf",
+      "parent": "centauri-centurion-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-altaron-v2-2e-v4",
+      "parent": "centauri-altarian-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-accelerator-primus-v1-2e-s5",
+      "parent": "centauri-primus-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-emperors-transport-v2-2e-sf",
+      "parent": "centauri-primus-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-kendari-upgraded-v2-2e-sf2",
+      "parent": "centauri-kendari-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-primus-maximus-v2-2e-v4",
+      "parent": "centauri-primus-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-accelerator-primus-v1-2e-s5-2206",
+      "parent": "centauri-primus-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-accelerator-primus-v1-2e-s5-2206",
+      "parent": "centauri-accelerator-primus-v1-2e-s5",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-kendari-upgraded-v2-2e-sf2-2196",
+      "parent": "centauri-kendari-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-kendari-upgraded-v2-2e-sf2-2196",
+      "parent": "centauri-kendari-upgraded-v2-2e-sf2",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "minbari-letann-v2-2e-sf2",
+      "parent": "minbari-tinashi-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-shantavi-v2-2e-sf",
+      "parent": "minbari-tinashi-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-ashinta-v2-2e-sf",
+      "parent": "minbari-tinashi-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-grey-sharlin-v2-2e-sf",
+      "parent": "minbari-sharlin-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-rolentha-v2-2e-sf2",
+      "parent": "minbari-rogata-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-sharaal-v2-2e-sf",
+      "parent": "minbari-sharlin-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-tigarin-v4-2e-v4",
+      "parent": "minbari-tigara-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-tradana-v1-2e-s3",
+      "parent": "minbari-torotha-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-trolata-v4-2e-v4",
+      "parent": "minbari-troligan-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-esharan-v2-2e-sf",
+      "parent": "minbari-tinashi-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-retlata-v2-2e-sf2",
+      "parent": "minbari-rogata-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-shaveen-police-leader-v3-2e-v4",
+      "parent": "minbari-shaveen-v1-2e-rpp",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-rothan-v2-2e-sf",
+      "parent": "narn-rongoth-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-glan-v2-2e-sf",
+      "parent": "narn-gquan-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-gquonth-v2-2e-sf",
+      "parent": "narn-gquan-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-gtal-v2-2e-sf",
+      "parent": "narn-gquan-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-gstor-v2-2e-sf2",
+      "parent": "narn-gquan-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-trann-v2-2e-sf",
+      "parent": "narn-tloth-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-tnarr-v2-2e-sf2",
+      "parent": "narn-tloth-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-katan-v2-2e-v4",
+      "parent": "narn-katoc-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-heavy-thentus-v2-2e-sf2",
+      "parent": "narn-thentus-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-gsten-v2-2e-sf",
+      "parent": "narn-gkarith-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-tnorr-v2-2e-sf2",
+      "parent": "narn-trakk-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-varloth-v2-2e-sf",
+      "parent": "narn-varnic-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-vakar-v2-2e-v4",
+      "parent": "narn-varnic-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-shokov-v2-2e-sf",
+      "parent": "narn-shokos-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-ashinar-v1-2e-babcom",
+      "parent": "minbari-tinashi-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-ashinar-v1-2e-babcom-2067",
+      "parent": "minbari-tinashi-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-tinshara-v1-2e-babcom",
+      "parent": "minbari-tinashi-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-tinshara-v1-2e-babcom-2053",
+      "parent": "minbari-tinashi-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-torotha-upgraded-v1-r1",
+      "parent": "minbari-torotha-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-neshati-v1-r1",
+      "parent": "minbari-neshatan-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-sharzha-v1-2e-babcom",
+      "parent": "minbari-sharlin-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-drala-fi-v1-r1",
+      "parent": "minbari-shargoti-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-dtarn-escort-v4-2e-v4",
+      "parent": "narn-dtarn-plasma-v4-2e-v4",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-dtarn-pulse-v4-2e-v4",
+      "parent": "narn-dtarn-plasma-v4-2e-v4",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-dtarn-attack-v4-2e-v4",
+      "parent": "narn-dtarn-plasma-v4-2e-v4",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-dagkur-v1-2e-s9",
+      "parent": "narn-dagkar-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "narn-privateer-lkarus-early-v1-2e-rp2",
+      "parent": "narn-privateer-lkarus-v1-2e-rp2",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "narn-privateer-tlaca-early-v1-2e-rp2",
+      "parent": "narn-privateer-tlaca-v1-2e-rp2",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "narn-tlacran-early-v1-2e-rp2",
+      "parent": "narn-tlacran-v1-2e-rp2",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "narn-tlos-early-v1-2e-rp2",
+      "parent": "narn-tlos-v1-2e-rp2",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-plasma-kutai-v1-2e-s5",
+      "parent": "centauri-kutai-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-plasma-kutai-v1-2e-s5-2206",
+      "parent": "centauri-kutai-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-plasma-kutai-v1-2e-s5-2206",
+      "parent": "centauri-plasma-kutai-v1-2e-s5",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-tatros-v3-2e-wcr",
+      "parent": "centauri-jenas-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-navask-v2-2e-wcr-2002",
+      "parent": "centauri-navask-v2-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-balciron-v3-2e-wcr-1985",
+      "parent": "centauri-balciron-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-balciron-v3-2e-wcr-2005",
+      "parent": "centauri-balciron-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-balcirax-v3-2e-wcr",
+      "parent": "centauri-balciron-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-balsavor-v1-2e-v6",
+      "parent": "centauri-balciron-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-balsavor-v1-2e-v6-2005",
+      "parent": "centauri-balciron-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-balsavor-v1-2e-v6-2005",
+      "parent": "centauri-balsavor-v1-2e-v6",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-varilon-v1-2e-v6",
+      "parent": "centauri-balciron-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-varilon-v1-2e-v6-2005",
+      "parent": "centauri-balciron-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-varilon-v1-2e-v6-2005",
+      "parent": "centauri-varilon-v1-2e-v6",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "earth-artemis-escort-frigate-v2-2e-sf",
+      "parent": "earth-artemis-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-hyperion-rail-cruiser-v2-2e-sf",
+      "parent": "earth-hyperion-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-tethys-laser-boat-v2-2e-sf",
+      "parent": "earth-tethys-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-tethys-police-leader-v2-2e-sf",
+      "parent": "earth-tethys-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-olympus-gunship-v2-2e-sf",
+      "parent": "earth-olympus-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-artemis-gunship-v1-2-2e-s10",
+      "parent": "earth-artemis-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-tethys-plasma-boat-v1-2e-v3",
+      "parent": "earth-tethys-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-oracle-light-cruiser-v1-2e-v3",
+      "parent": "earth-oracle-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-tethys-missile-boat-v2-2e-sf",
+      "parent": "earth-tethys-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-artemis-alpha-v1-2e-v3",
+      "parent": "earth-artemis-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-hyperion-patrol-cruiser-v2-2e-v4",
+      "parent": "earth-hyperion-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-hyperion-pulse-cruiser-v2-2e-sf",
+      "parent": "earth-hyperion-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-hyperion-missile-cruiser-v2-2e-sf",
+      "parent": "earth-hyperion-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-hecate-beta-v1-2e-v3",
+      "parent": "earth-hecate-alpha-v1-2e-v3",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-osat-heavy-beta-v2-2e-sf",
+      "parent": "earth-osat-heavy-alpha-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-hyperion-command-cruiser-v2-2e-sf",
+      "parent": "earth-hyperion-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-omega-pulse-v2-2e-sf",
+      "parent": "earth-omega-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-orestes-gamma-v2-2e-sf2",
+      "parent": "earth-orestes-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-omega-command-destroyer-v2-2e-sf",
+      "parent": "earth-omega-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "earth-hyperion-aegis-cruiser-v2-2e-sf",
+      "parent": "earth-hyperion-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-astur-v2-2e-wcr-1985",
+      "parent": "centauri-astur-v2-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-astur-v2-2e-wcr-2005",
+      "parent": "centauri-astur-v2-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-falenna-v2-2e-wcr-1975",
+      "parent": "centauri-falenna-v2-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-garut-v3-2e-s8-2006",
+      "parent": "centauri-garut-v3-2e-s8",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "vorlon-destroyer-escort-v2-2e-sf",
+      "parent": "vorlon-battle-destroyer-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "vorlon-scout-v2-2e-sf",
+      "parent": "vorlon-battle-destroyer-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "vorlon-light-carrier-v2-2e-sf",
+      "parent": "vorlon-battle-destroyer-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "vorlon-heavy-destroyer-v1-2e-wa",
+      "parent": "vorlon-battle-destroyer-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-falassa-v1-2e-v6",
+      "parent": "centauri-falenna-v2-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-tacit-v3-2e-wcr-1990",
+      "parent": "centauri-tacit-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-taras-v1-2e-v6",
+      "parent": "centauri-tacit-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-celerian-v4-2e-wcr-1975",
+      "parent": "centauri-celerian-v4-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-celerian-v4-2e-wcr-2007",
+      "parent": "centauri-celerian-v4-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-kasta-v3-2e-wcr",
+      "parent": "centauri-celerian-v4-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-kasta-v3-2e-wcr-2007",
+      "parent": "centauri-celerian-v4-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-kasta-v3-2e-wcr-2007",
+      "parent": "centauri-kasta-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-nalor-v3-2e-wcr",
+      "parent": "centauri-celerian-v4-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-nalor-v3-2e-wcr-1975",
+      "parent": "centauri-celerian-v4-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-nalor-v3-2e-wcr-1975",
+      "parent": "centauri-nalor-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-optine-v3-2e-wcr-1966",
+      "parent": "centauri-optine-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-optine-v3-2e-wcr-2005",
+      "parent": "centauri-optine-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-valtor-v3-2e-wcr",
+      "parent": "centauri-optine-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-valtor-v3-2e-wcr-1966",
+      "parent": "centauri-optine-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-valtor-v3-2e-wcr-1966",
+      "parent": "centauri-valtor-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-aurillia-v1-2e-v6",
+      "parent": "centauri-astur-v2-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-aurillia-v1-2e-v6-1985",
+      "parent": "centauri-astur-v2-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-aurillia-v1-2e-v6-1985",
+      "parent": "centauri-aurillia-v1-2e-v6",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-aurillia-v1-2e-v6-2010",
+      "parent": "centauri-astur-v2-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-aurillia-v1-2e-v6-2010",
+      "parent": "centauri-aurillia-v1-2e-v6",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-centaurum-v2-2e-wcr-2005",
+      "parent": "centauri-centaurum-v2-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-sakar-v3-2e-wcr-1980",
+      "parent": "centauri-sakar-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-talvan-v2-2e-wcr-1990",
+      "parent": "centauri-talvan-v2-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-talvan-v2-2e-wcr-2006",
+      "parent": "centauri-talvan-v2-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "shadow-scout-v2-2e-sf",
+      "parent": "shadow-destroyer-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "shadow-strike-destroyer-v4-2e-v4",
+      "parent": "shadow-destroyer-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-asturias-v1-2e-v6",
+      "parent": "centauri-astur-v2-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-asturias-v1-2e-v6-2005",
+      "parent": "centauri-astur-v2-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-asturias-v1-2e-v6-2005",
+      "parent": "centauri-asturias-v1-2e-v6",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-asturias-v1-2e-v6-2012",
+      "parent": "centauri-astur-v2-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-asturias-v1-2e-v6-2012",
+      "parent": "centauri-asturias-v1-2e-v6",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "shadow-patrol-cruiser-v1-2e-wa-primordial",
+      "parent": "shadow-patrol-cruiser-v1-2e-wa",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "shadow-cruiser-v2-2e-sf-primordial",
+      "parent": "shadow-cruiser-v2-2e-sf",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "shadow-carrier-v2-2e-sf-primordial",
+      "parent": "shadow-carrier-v2-2e-sf",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "shadow-dreadnought-v2-2e-sf-primordial",
+      "parent": "shadow-dreadnought-v2-2e-sf",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-strela-v3-2e-wcr-2003",
+      "parent": "centauri-strela-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-strela-v3-2e-wcr-2008",
+      "parent": "centauri-strela-v3-2e-wcr",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-equata-v1-2e-v6",
+      "parent": "centauri-strela-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-equata-v1-2e-v6-2008",
+      "parent": "centauri-strela-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-equata-v1-2e-v6-2008",
+      "parent": "centauri-equata-v1-2e-v6",
+      "evidence": [
+        "historicalRefitOf"
+      ]
+    },
+    {
+      "child": "centauri-centaurum-upgraded-v1-2e-s5",
+      "parent": "centauri-centaurum-v2-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-optine-upgraded-v1-2e-s5",
+      "parent": "centauri-optine-v3-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-talvan-upgraded-v1-2e-s5",
+      "parent": "centauri-talvan-v2-2e-wcr",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-white-star-command-v2-2e-sf",
+      "parent": "minbari-white-star-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "minbari-white-star-scout-v15-r1",
+      "parent": "minbari-white-star-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-primus-varla-prido",
+      "parent": "centauri-primus-v3-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    },
+    {
+      "child": "centauri-mograth-churio",
+      "parent": "centauri-mograth-v2-2e-sf",
+      "evidence": [
+        "variantOf"
+      ]
+    }
+  ],
+  "unresolvedParents": [],
+  "multipleParents": [
+    {
+      "id": "centauri-ventrus-v1-2e-v6-2007",
+      "parents": [
+        "centauri-kendari-v3-2e-wcr",
+        "centauri-ventrus-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "centauri-accelerator-primus-v1-2e-s5-2206",
+      "parents": [
+        "centauri-primus-v3-2e-sf",
+        "centauri-accelerator-primus-v1-2e-s5"
+      ]
+    },
+    {
+      "id": "centauri-kendari-upgraded-v2-2e-sf2-2196",
+      "parents": [
+        "centauri-kendari-v3-2e-wcr",
+        "centauri-kendari-upgraded-v2-2e-sf2"
+      ]
+    },
+    {
+      "id": "centauri-plasma-kutai-v1-2e-s5-2206",
+      "parents": [
+        "centauri-kutai-v2-2e-sf",
+        "centauri-plasma-kutai-v1-2e-s5"
+      ]
+    },
+    {
+      "id": "centauri-balsavor-v1-2e-v6-2005",
+      "parents": [
+        "centauri-balciron-v3-2e-wcr",
+        "centauri-balsavor-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "centauri-varilon-v1-2e-v6-2005",
+      "parents": [
+        "centauri-balciron-v3-2e-wcr",
+        "centauri-varilon-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr-2007",
+      "parents": [
+        "centauri-celerian-v4-2e-wcr",
+        "centauri-kasta-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr-1975",
+      "parents": [
+        "centauri-celerian-v4-2e-wcr",
+        "centauri-nalor-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr-1966",
+      "parents": [
+        "centauri-optine-v3-2e-wcr",
+        "centauri-valtor-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-1985",
+      "parents": [
+        "centauri-astur-v2-2e-wcr",
+        "centauri-aurillia-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-2010",
+      "parents": [
+        "centauri-astur-v2-2e-wcr",
+        "centauri-aurillia-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "centauri-asturias-v1-2e-v6-2005",
+      "parents": [
+        "centauri-astur-v2-2e-wcr",
+        "centauri-asturias-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "centauri-asturias-v1-2e-v6-2012",
+      "parents": [
+        "centauri-astur-v2-2e-wcr",
+        "centauri-asturias-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "centauri-equata-v1-2e-v6-2008",
+      "parents": [
+        "centauri-strela-v3-2e-wcr",
+        "centauri-equata-v1-2e-v6"
+      ]
+    }
+  ],
+  "provisionalGroups": [
+    {
+      "members": [
+        "centauri-accelerator-primus-v1-2e-s5",
+        "centauri-accelerator-primus-v1-2e-s5-2206",
+        "centauri-emperors-transport-v2-2e-sf",
+        "centauri-primus-maximus-v2-2e-v4",
+        "centauri-primus-v3-2e-sf",
+        "centauri-primus-varla-prido",
+        "centauri-secundus-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-altarian-magnus-v2-2e-sf",
+        "centauri-altarian-v2-2e-sf",
+        "centauri-altaron-v2-2e-v4",
+        "centauri-elutarian-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-amar-v2-2e-sf",
+        "centauri-darkner-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-armus-v2-2e-s8"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-astur-v2-2e-wcr",
+        "centauri-astur-v2-2e-wcr-1985",
+        "centauri-astur-v2-2e-wcr-2005",
+        "centauri-asturias-v1-2e-v6",
+        "centauri-asturias-v1-2e-v6-2005",
+        "centauri-asturias-v1-2e-v6-2012",
+        "centauri-aurillia-v1-2e-v6",
+        "centauri-aurillia-v1-2e-v6-1985",
+        "centauri-aurillia-v1-2e-v6-2010"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-balcirax-v3-2e-wcr",
+        "centauri-balciron-v3-2e-wcr",
+        "centauri-balciron-v3-2e-wcr-1985",
+        "centauri-balciron-v3-2e-wcr-2005",
+        "centauri-balsavor-v1-2e-v6",
+        "centauri-balsavor-v1-2e-v6-2005",
+        "centauri-varilon-v1-2e-v6",
+        "centauri-varilon-v1-2e-v6-2005"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-balvarin-v2-2e-sf",
+        "centauri-balvarix-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-capit-v2-2e-s8"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-celerian-v4-2e-wcr",
+        "centauri-celerian-v4-2e-wcr-1975",
+        "centauri-celerian-v4-2e-wcr-2007",
+        "centauri-kasta-v3-2e-wcr",
+        "centauri-kasta-v3-2e-wcr-2007",
+        "centauri-nalor-v3-2e-wcr",
+        "centauri-nalor-v3-2e-wcr-1975"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-centaurum-upgraded-v1-2e-s5",
+        "centauri-centaurum-v2-2e-wcr",
+        "centauri-centaurum-v2-2e-wcr-2005"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-centurion-v2-2e-sf",
+        "centauri-decurion-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-civilian-freighter-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-covran-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-dargan-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-darmoti-v2-2e-sf",
+        "centauri-demos-v3-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-daverous-v2-2e-wcr"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-equata-v1-2e-v6",
+        "centauri-equata-v1-2e-v6-2008",
+        "centauri-strela-v3-2e-wcr",
+        "centauri-strela-v3-2e-wcr-2003",
+        "centauri-strela-v3-2e-wcr-2008"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-falassa-v1-2e-v6",
+        "centauri-falenna-v2-2e-wcr",
+        "centauri-falenna-v2-2e-wcr-1975"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-garut-v3-2e-s8",
+        "centauri-garut-v3-2e-s8-2006"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-haven-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-javelin-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-jenas-v3-2e-wcr",
+        "centauri-tatros-v3-2e-wcr"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-kendari-upgraded-v2-2e-sf2",
+        "centauri-kendari-upgraded-v2-2e-sf2-2196",
+        "centauri-kendari-v3-2e-wcr",
+        "centauri-kendari-v3-2e-wcr-1966",
+        "centauri-ventrus-v1-2e-v6",
+        "centauri-ventrus-v1-2e-v6-2007"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-kraken-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-kutai-v2-2e-sf",
+        "centauri-plasma-kutai-v1-2e-s5",
+        "centauri-plasma-kutai-v1-2e-s5-2206"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-legion-a-v2-2e-wcr"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-legion-b-v2-2e-wcr"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-lias-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-light-transport-armed-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-light-transport-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-lupa-escort-v2-2e-v4"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-lupa-matter-v2-2e-v4"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-lupa-particle-v2-2e-v4"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-lupa-plasma-v2-2e-v4"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-marcanos-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-maximus-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-mograth-churio",
+        "centauri-mograth-v2-2e-sf",
+        "centauri-mogratti-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-navask-v2-2e-wcr",
+        "centauri-navask-v2-2e-wcr-2002"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-octurion-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-optine-upgraded-v1-2e-s5",
+        "centauri-optine-v3-2e-wcr",
+        "centauri-optine-v3-2e-wcr-1966",
+        "centauri-optine-v3-2e-wcr-2005",
+        "centauri-valtor-v3-2e-wcr",
+        "centauri-valtor-v3-2e-wcr-1966"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-orto-v3-2e-wcr"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-phalanx-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-privateer-alzara-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-privateer-cestus-v1-2e-v6"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-privateer-dux-v1-2e-v6"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-privateer-lessara-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-privateer-mogortha-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-privateer-pillum-v1-2e-v6"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-sakar-v3-2e-wcr",
+        "centauri-sakar-v3-2e-wcr-1980"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-sulust-v2-2e-sf",
+        "centauri-vasachi-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-tacit-v3-2e-wcr",
+        "centauri-tacit-v3-2e-wcr-1990",
+        "centauri-taras-v1-2e-v6"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-talvan-upgraded-v1-2e-s5",
+        "centauri-talvan-v2-2e-wcr",
+        "centauri-talvan-v2-2e-wcr-1990",
+        "centauri-talvan-v2-2e-wcr-2006"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "centauri-virlisi-v3-2e-s8"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-vorchan-v3-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-vorchar-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "centauri-worthus-v2-2e-wcr"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "civilian-freedom-station"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "civilian-freedom-station-2258"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "civilian-passenger-liner-v1-2e-rpp"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "confederation-constellation-v1-2e-st"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-apollo-v2-2e-sf2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-artemis-alpha-v1-2e-v3",
+        "earth-artemis-escort-frigate-v2-2e-sf",
+        "earth-artemis-gunship-v1-2-2e-s10",
+        "earth-artemis-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "earth-avenger-beta-v2-2e-sf2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-avenger-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-cronos-attack-frigate-v2-2e-sf2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-delphi-v1-2e-s3"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-hecate-alpha-v1-2e-v3",
+        "earth-hecate-beta-v1-2e-v3"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "earth-hermes-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-hyperion-aegis-cruiser-v2-2e-sf",
+        "earth-hyperion-command-cruiser-v2-2e-sf",
+        "earth-hyperion-missile-cruiser-v2-2e-sf",
+        "earth-hyperion-patrol-cruiser-v2-2e-v4",
+        "earth-hyperion-pulse-cruiser-v2-2e-sf",
+        "earth-hyperion-rail-cruiser-v2-2e-sf",
+        "earth-hyperion-v3-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "earth-hyperion-alpha-v1-2e-dw"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-laertes-police-corvette-v1-2e-v3"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-nova-alpha-v2-2e-sf2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-nova-v3-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-olympus-alpha-v1-2e-dw"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-olympus-gunship-v2-2e-sf",
+        "earth-olympus-v3-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "earth-omega-command-destroyer-v2-2e-sf",
+        "earth-omega-pulse-v2-2e-sf",
+        "earth-omega-v3-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "earth-oracle-light-cruiser-v1-2e-v3",
+        "earth-oracle-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "earth-orestes-gamma-v2-2e-sf2",
+        "earth-orestes-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "earth-orion-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-osat-heavy-alpha-v2-2e-sf",
+        "earth-osat-heavy-beta-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "earth-osat-standard-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-poseidon-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-sagittarius-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "earth-tethys-laser-boat-v2-2e-sf",
+        "earth-tethys-missile-boat-v2-2e-sf",
+        "earth-tethys-plasma-boat-v1-2e-v3",
+        "earth-tethys-police-leader-v2-2e-sf",
+        "earth-tethys-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "earth-warlock-v1-2e-s3"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "federation-constellation-v4-2e-st"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "minbari-ashinar-v1-2e-babcom",
+        "minbari-ashinar-v1-2e-babcom-2067",
+        "minbari-ashinta-v2-2e-sf",
+        "minbari-esharan-v2-2e-sf",
+        "minbari-letann-v2-2e-sf2",
+        "minbari-shantavi-v2-2e-sf",
+        "minbari-tinashi-v3-2e-sf",
+        "minbari-tinshara-v1-2e-babcom",
+        "minbari-tinshara-v1-2e-babcom-2053"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "minbari-black-star-ii-v1-2e-g"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "minbari-blue-dwarf-v1-4-r1"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "minbari-drala-fi-v1-r1",
+        "minbari-shargoti-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "minbari-grey-sharlin-v2-2e-sf",
+        "minbari-sharaal-v2-2e-sf",
+        "minbari-sharlin-v3-2e-sf",
+        "minbari-sharzha-v1-2e-babcom"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "minbari-leshath-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "minbari-morshin-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "minbari-neshatan-v2-2e-sf",
+        "minbari-neshati-v1-r1"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "minbari-retlata-v2-2e-sf2",
+        "minbari-rogata-v2-2e-sf",
+        "minbari-rolentha-v2-2e-sf2"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "minbari-rolatha-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "minbari-shaveen-police-leader-v3-2e-v4",
+        "minbari-shaveen-v1-2e-rpp"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "minbari-sheganna-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "minbari-tigara-v2-2e-sf",
+        "minbari-tigarin-v4-2e-v4"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "minbari-torotha-upgraded-v1-r1",
+        "minbari-torotha-v2-2e-sf",
+        "minbari-tradana-v1-2e-s3"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "minbari-trolata-v4-2e-v4",
+        "minbari-troligan-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "minbari-white-star-command-v2-2e-sf",
+        "minbari-white-star-scout-v15-r1",
+        "minbari-white-star-v3-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-arcismus-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-bintak-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-dagkar-v2-2e-sf",
+        "narn-dagkur-v1-2e-s9"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-dsharda-pulse-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-dsharda-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-dtarn-attack-v4-2e-v4",
+        "narn-dtarn-escort-v4-2e-v4",
+        "narn-dtarn-plasma-v4-2e-v4",
+        "narn-dtarn-pulse-v4-2e-v4"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-gkarith-v2-2e-sf",
+        "narn-gsten-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-glan-v2-2e-sf",
+        "narn-gquan-v3-2e-sf",
+        "narn-gquonth-v2-2e-sf",
+        "narn-gstor-v2-2e-sf2",
+        "narn-gtal-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-heavy-thentus-v2-2e-sf2",
+        "narn-thentus-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-jadul-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-jastat-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-katan-v2-2e-v4",
+        "narn-katoc-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-lkarus-v1-2e-rpp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-privateer-lkarus-early-v1-2e-rp2",
+        "narn-privateer-lkarus-v1-2e-rp2"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-privateer-lshon-pulse-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-privateer-lshon-v1-2e-rp2"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-privateer-tlaca-early-v1-2e-rp2",
+        "narn-privateer-tlaca-v1-2e-rp2"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-rongoth-v2-2e-sf",
+        "narn-rothan-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-shokar-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-shokos-v2-2e-sf",
+        "narn-shokov-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-tgan-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "narn-tlacran-early-v1-2e-rp2",
+        "narn-tlacran-v1-2e-rp2"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-tlos-early-v1-2e-rp2",
+        "narn-tlos-v1-2e-rp2"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-tloth-v3-2e-sf",
+        "narn-tnarr-v2-2e-sf2",
+        "narn-trann-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-tnorr-v2-2e-sf2",
+        "narn-trakk-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "narn-vakar-v2-2e-v4",
+        "narn-varloth-v2-2e-sf",
+        "narn-varnic-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "shadow-battle-cruiser-v1-2e-wa"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "shadow-carrier-v2-2e-sf",
+        "shadow-carrier-v2-2e-sf-primordial"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "shadow-cruiser-v2-2e-sf",
+        "shadow-cruiser-v2-2e-sf-primordial"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "shadow-destroyer-v2-2e-sf",
+        "shadow-scout-v2-2e-sf",
+        "shadow-strike-destroyer-v4-2e-v4"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "shadow-dreadnought-v2-2e-sf",
+        "shadow-dreadnought-v2-2e-sf-primordial"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "shadow-patrol-cruiser-v1-2e-wa",
+        "shadow-patrol-cruiser-v1-2e-wa-primordial"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "shadow-regeneration-outpost-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "vorlon-battle-destroyer-v2-2e-sf",
+        "vorlon-destroyer-escort-v2-2e-sf",
+        "vorlon-heavy-destroyer-v1-2e-wa",
+        "vorlon-light-carrier-v2-2e-sf",
+        "vorlon-scout-v2-2e-sf"
+      ],
+      "status": "explicit-link-group"
+    },
+    {
+      "members": [
+        "vorlon-dreadnought-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "vorlon-heavy-carrier-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "vorlon-heavy-cruiser-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "vorlon-light-cruiser-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "vorlon-planet-killer-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "vorlon-strike-cruiser-v1-2e-wa"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    },
+    {
+      "members": [
+        "vorlon-transport-v2-2e-sf"
+      ],
+      "status": "unlinked-not-confirmed-family"
+    }
+  ],
+  "counts": {
+    "groups": 143,
+    "multiMember": 63,
+    "unlinked": 80
+  }
+}
