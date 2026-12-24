@@ -26,6 +26,8 @@ function pair({redQ=5,blueQ=14,r=15,redFacing=1,blueFacing=4,redSpeed=0,blueSpee
 }
 function fleet(count){return owners.flatMap((id,side)=>Array.from({length:count},(_,i)=>row(id[0]+(i+1),id,side?28:10,8+2*i,side?4:1,0)));}
 export const SCENARIOS=Object.freeze({
+ 'tfs-blockade-runner':{rows:()=>pair({redQ:7,blueQ:10,redHull:'tfs-blockade-runner-v1-2e-rpp',blueHull:'tfs-blockade-runner-v1-2e-rpp'}),operations:true,turns:3},
+ 'tfs-blockade-runner-damaged':{rows:()=>pair({redQ:7,blueQ:10,redHull:'tfs-blockade-runner-v1-2e-rpp'}),operations:true,damage:'engine',turns:3},
  'stationary':{rows:()=>pair({redQ:7,blueQ:10}),operations:false,turns:12},
  'head-on':{rows:()=>pair(),operations:true,turns:16},
  'pursuit':{rows:()=>pair({redQ:5,blueQ:12,blueFacing:1,blueSpeed:3}),operations:true,turns:16},
