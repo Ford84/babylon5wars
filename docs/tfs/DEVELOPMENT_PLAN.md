@@ -118,3 +118,6 @@ Run 51616889352: missing cargo transfer rate and human fire actor order correcte
 
 ### TFS4D.6B — human movement and fire
 Workflow 51668835027 passed; zero behind main at stage start. Commit 2c6ec9c adds scripted human acceleration using aft thrust, one hex advance, compulsory EW, offensive beam and defensive reservation, authoritative fire journal and turn progression. CI pending. Actual interception against an incoming shot, arc boundary/roll checks and manual visual review remain outstanding. No activation or merge.
+
+### TFS4D.6C — final mechanical tests
+Workflow 51672591499 passed; zero behind main. Commit e6406ac adds all six axial bearings for each mapped beam, inclusive boundaries, rolled mirror and human reserved beam interception against incoming Vorchan plasma, checking expenditure. CI pending. Arc tests validate existing mapped interpretation, not independent source geometry. Manual visual review, source fingerprint and activation evidence remain outstanding. No activation or merge.
