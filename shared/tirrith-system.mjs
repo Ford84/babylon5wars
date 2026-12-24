@@ -47,5 +47,5 @@ export function registerTirrithStation(rows,players,mapPreset,configuration,hull
 export function tirrithGatePoint(mapPreset){
  if(mapPreset!=='tirrith_system')return null;
  const gate=tirrithInstallations()[1];
- return {id:gate.id,kind:'jump-point',fixedGate:true,libraryId:'civilian-fixed-jump-gate',condition:newCondition('civilian-fixed-jump-gate'),label:gate.label,...gate.hex,facing:3,openedTurn:1,activeTurn:1,status:'open',sourceEnvironment:'normal-space',endpointEnvironment:'normal-space',destinationEnvironment:'hyperspace',vortexRole:'entry'};
+ return {id:gate.id,kind:'jump-point',fixedGate:true,libraryId:'civilian-fixed-jump-gate',condition:newCondition('civilian-fixed-jump-gate'),label:gate.label,...gate.hex,facing:3,readyTurn:1,status:'closed',sourceEnvironment:'normal-space',endpointEnvironment:'normal-space',destinationEnvironment:'hyperspace',vortexRole:'entry'};
 }
