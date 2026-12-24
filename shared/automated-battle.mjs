@@ -1,4 +1,4 @@
-import {neutralFixedGateTargets,commitFixedGateDamage} from './fixed-gate-targets.mjs';
+import {neutralFixedGateTargets,commitFixedGateDamage,finishFixedGateTurn} from './fixed-gate-targets.mjs';
 import {surrenderPrompt} from './ship-surrender.mjs';
 import {survivingIndependentOwners} from './campaign-fighters.mjs';
 import {advanceCampaignReadiness} from './campaign-readiness.mjs';
@@ -287,7 +287,7 @@ function postTurn(s,die){
  if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured'))){x.status='destroyed';x.damage=shuttleBoxes(x);record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}
  if(!s.operations){completeTurn(s,die);return;}
- settleReinforcementClosure(s);settleJumpClosure(s);
+ settleReinforcementClosure(s);finishFixedGateTurn(s,die);settleJumpClosure(s);
  if(checkVictory(s,die))return;
  next(s,'vortex_closure');
  if(s.dimensionalBoard===true)s.dimensionalClosureReady=true;
