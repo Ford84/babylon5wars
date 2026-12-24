@@ -1,4 +1,4 @@
-import {commitFixedGateDamage} from './fixed-gate-targets.mjs';
+import {commitFixedGateDamage,neutralFixedGateTargets} from './fixed-gate-targets.mjs';
 import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
 import {segmentedAttackId} from './shadow-slicer.mjs';
 import {isFullSlicer,slicerDefensiveRating} from './shadow-stage6-weapons.mjs';
@@ -101,7 +101,7 @@ export function validateBallisticDefence(s,units,playerId,{assignments=[],direct
 export function filterAfterBallistics(s){
  const spent=new Set(s.defences.flatMap(d=>(d.ballistic?.assignments??[]).map(gunKey)));
  const ships=new Map(s.ships.map(x=>[x.id,x]));
- const units=new Map([...s.ships,...(s.fighterFlights??[]),...(s.shuttles??[])].map(x=>[x.id,x]));
+ const units=new Map([...s.ships,...neutralFixedGateTargets(s),...(s.fighterFlights??[]),...(s.shuttles??[])].map(x=>[x.id,x]));
  const liveUnit=id=>active(units.get(id),s.turn);
  for(const d of s.defences)for(const a of d.ballistic?.assignments??[]){
   const t=trial(ships.get(a.shipId)),history=t.weaponReadiness?.[a.mountId]?.[a.gun];if(history)history.lastFiredTurn=s.turn;
