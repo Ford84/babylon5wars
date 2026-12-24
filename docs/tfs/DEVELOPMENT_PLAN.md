@@ -79,3 +79,6 @@ Consolidated editable review draft: docs/tfs/blockade-runner-draft.svg. Source-t
 
 ## TFS4B.6D/E — source comparison
 Ubuntu run 51566222919 passed all required checks; screenshot artifact 17759922703 inspected against printed p87. Corrected reactor/cargo identities, armour placements, side thruster positioning, removed spurious structure outlines, restored sensor DEW diamond and printed speed 1–12 table. Forward thrust corrected to 18 cells; total 280 provisional cells. Updated screenshot assertion. Fresh rendering and source geometry/arc review remain required; no activation.
+
+## TFS4B.6E.3–4 — information layout and geometry
+Run 51567724307 passed. Restored source information panels and section labels in b8bae67. Reopened printed p87 and enlarged arc diagrams: mounts 1/2 identical port-biased semicircle, 3/4 mirrored. Forward thrust is 5×3, not 6×3; revised total 277. Source-traced directional thruster outlines replace unsuitable library geometry; existing remaining library artwork retained. Numeric arc boundary convention and final Chromium comparison remain outstanding. No activation.
