@@ -84,3 +84,11 @@ test('committed piercing missile retains visible target EW even when conventiona
  assert.equal(hidden.offensive.a,undefined);
  assert.deepEqual(aiEWCommand({...observation,terrainType:'nebula'},ew,'other').offensive,{});
 });
+
+import {stationaryFireScore} from '../shared/battle-ai-combat.mjs';
+test('stationary batteries prefer effective fire and reduce concentration as expected damage accumulates',()=>{
+ const healthy={damageFraction:0},damaged={damageFraction:.8};
+ assert.ok(stationaryFireScore(15,20,healthy)>stationaryFireScore(10,20,healthy));
+ assert.ok(stationaryFireScore(15,20,healthy,40)<stationaryFireScore(10,20,healthy,0));
+ assert.ok(stationaryFireScore(15,20,damaged,40)<stationaryFireScore(15,20,healthy,40));
+});

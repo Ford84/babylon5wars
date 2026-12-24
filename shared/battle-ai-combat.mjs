@@ -79,6 +79,13 @@ export function hitEstimate({shooter,target,targetHull,weapon,trial,condition,mo
  // engine's full EW, shields, jamming, terrain and guided hit resolution.
  return Math.max(0,Math.min(20,defence+fireControl+offensive-(target.defensiveEW??0)+penalty*(offensive?1:2)+(condition.fireModifier??0)));
 }
+// Prefer productive batteries over concentrating every gun on one target.
+// Expected damage is a planning estimate, not actual damage or hidden condition.
+export function stationaryFireScore(chance,damage,target,committed=0){
+ const expected=chance*damage/20;
+ const saturation=40*(1-.5*Math.max(0,Math.min(1,target.damageFraction??0)));
+ return expected/(1+committed/saturation);
+}
 export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()=>true,validateOrders=()=>true}={}){
  const original=o.ownShip?.private_state?.trial,hull=hullProfile(original?.libraryId);
  if(!original||!hull)return baseline;
@@ -91,7 +98,11 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
   const e=o.enemies.find(x=>x.id===r.targetId&&targetEligible(o,x)),h=hullProfile(e?.libraryId);
   return e&&h?[{...e,owner_id:e.ownerId,hullClass:h.class,public_state:{libraryId:h.id,rolled:!!e.rolled}}]:[];
  });
- const shots=[],orders=new Map();let checks=0;
+ const stationary=aiRolePreferences(o.ownShip,o.turn).role==='stationary-combat';
+ const shots=[],orders=new Map(),committed=new Map();let checks=0;
+ // Station batteries each get a bounded target search; a busy first arc must
+ // not consume the entire installation's declaration budget.
+ const perGunLimit=stationary?Math.max(1,Math.floor(AI_FIRE_CHECK_LIMIT/Math.max(1,(hull.weaponMounts??[]).reduce((n,m)=>n+independentGunCount(hull.weapons.find(w=>w.id===m.weaponId)??{}),0)))):AI_FIRE_CHECK_LIMIT;
  for(const mount of hull.weaponMounts??[]){
   const card=hull.weapons.find(w=>w.id===mount.weaponId);
   if(!card||card.vorlonDynamicOnly||card.weaponMovement||card.specialRules?.jumpPointTargetOnly||condition.destroyedSystems.includes(mount.id))continue;
@@ -99,6 +110,7 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
   const heavy=card.id==='heavy-molecular-slicer-beam';
   const modes=(card.modes??[]).filter(m=>supportedMode(m)||heavy&&m==='Piercing');
   for(let gun=1;gun<=independentGunCount(card);gun++){
+   if(stationary)checks=0;
    if(checks>=AI_FIRE_CHECK_LIMIT)return {...baseline,fire:{shots}};
    let best=null;
    for(const mode of modes){
@@ -111,26 +123,27 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
      if(!readiness.ready)continue;
      const option=rateReadiness({weapon,history:trial.weaponReadiness[mount.id][gun],turn:o.turn,order:rate===null?{}:{rateOfFireTurns:rate}}).option;
      for(const target of enemies){
-      if(++checks>AI_FIRE_CHECK_LIMIT)break;
+      if(!stationary&&++checks>perGunLimit)break;
       if(!guardianAllowsRole({weapon,trial,mountId:mount.id,role:'offensive',target}))continue;
       if(!checkMountArc({shooter,target,arc:mount.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null}).allowed||!lineOfSight({shooter,target,units:[...enemies,...(o.friendlyPositions??[])]}).clear)continue;
+      if(stationary&&++checks>perGunLimit)break;
       const targetHull=hullProfile(target.libraryId);
       const estimatedWeapon=isHeavyStandardPiercing(weapon,mode,rate)?{...weapon,fireControl:[4,2,0]}:weapon;
       const chance=Math.max(0,hitEstimate({shooter,target,targetHull,weapon:estimatedWeapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn})-(heavy&&mode==='Piercing'&&rate!==3?4:0));
       const damage=meanDamage(option,hexDistance(shooter,target));
       if(chance<=0||damage<=0)continue;
-      const score=chance*damage*(target.id===primaryTargetId?1.2:1);
+      const score=stationary?stationaryFireScore(chance,damage,target,committed.get(target.id)??0):chance*damage*(target.id===primaryTargetId?1.2:1);
       if(best&&score<=best.score)continue;
       const order=(orders.get(target.id)??0)+1;
       if(order>100)continue;
       const shot={shipId:shooter.id,mountId:mount.id,gun,role:'offensive',targetId:target.id,mode,order,...(rate===null?{}:{rateOfFireTurns:readiness.rateOfFireTurns??rate})};
-      if(validateShot(shot))best={shot,score};
+      if(validateShot(shot))best={shot,score,expected:chance*damage/20};
      }
-     if(checks>=AI_FIRE_CHECK_LIMIT)break;
+     if(checks>=perGunLimit)break;
     }
-    if(checks>=AI_FIRE_CHECK_LIMIT)break;
+    if(checks>=perGunLimit)break;
    }
-   if(best){shots.push(best.shot);orders.set(best.shot.targetId,best.shot.order);}
+   if(best){shots.push(best.shot);orders.set(best.shot.targetId,best.shot.order);committed.set(best.shot.targetId,(committed.get(best.shot.targetId)??0)+best.expected);}
   }
  }
  return {...baseline,fire:{shots}};
