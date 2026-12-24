@@ -130,3 +130,6 @@ Run 51677832996 all required checks passed. Artifact 17805601795 manually inspec
 
 ### TFS4D.6E — corrected render review
 Run 51680090914 passed; artifact 17806761877 inspected. Side ratings clear of tracks and single power diamond in weapon panel. Minor engine/aft rating alignment imperfections remain; reconstructed artwork not exact source facsimile. Artwork correction pass accepted for functional presentation, not exact reproduction. Independent arc interpretation and provisional cargo rate remain activation review items. No activation or merge.
+
+### TFS4D.7A — activation capability preparation
+Zero behind main. Added exact source-fingerprinted Runner faction capability and registered tested compulsory DEW and side-only hit routing in the source mechanic registry. Existing source-reviewed promotion path permits deferred model. Remaining: validate schema and capability report, resolve source arc/cargo assumptions, generate authentic source/record/asset fingerprints via stage command, update manifest and fleet tests. No activation or merge.
