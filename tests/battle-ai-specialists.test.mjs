@@ -87,3 +87,16 @@ test('station fighters prioritise nearby hostile flights and avoid distant pursu
  assert.equal(stationFighterTarget(flight,[far],home).id,'home');
  assert.equal(stationFighterTarget(flight,[ship,fighter],null).id,'ship');
 });
+
+test('armed station launches its available fighter patrol without a visible target',()=>{
+ const ship=battle('civilian-freedom-station-2258').ships[1],baseline={type:'hangar',loss:[]};
+ const options={available:true,rate:48,lossRequired:0,fighterAboard:Array.from({length:8},(_,i)=>({id:'flight'+i,activeSlots:[1,2,3,4,5,6]}))};
+ const cmd=aiHangarCommand(ship,options,baseline,false);
+ assert.equal(cmd.launchFighterSlots.length,48);
+ assert.equal(new Set(cmd.launchFighterSlots).size,48);
+ assert.equal(aiHangarCommand(ship,{...options,rate:6},baseline,false).launchFighterSlots.length,6);
+ assert.deepEqual(aiHangarCommand(ship,{...options,available:false},baseline,false),baseline);
+ assert.deepEqual(aiHangarCommand(ship,{...options,fighterAboard:[]},baseline,false),baseline);
+ const blocked=aiHangarCommand(ship,options,baseline,false,{validateTransfer:order=>!order.launchFighterSlots?.some(id=>id.startsWith('flight0:'))});
+ assert.equal(blocked.launchFighterSlots.length,42);
+});

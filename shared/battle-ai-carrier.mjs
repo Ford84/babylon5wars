@@ -20,12 +20,15 @@ export function aiHangarCommand(ship,options,baseline,hasEnemy,{ownFlights=[],va
  const t=ship.private_state.trial,h=configuredCarrierHull(hullProfile(t.libraryId),t.hangarConversions);
  const vorlon=h?.faction==='Vorlon Empire',stationary=shipAIRole(h)==='stationary-combat',preserve=vorlon||stationary;
  const damaged=(id,slot)=>{const f=ownFlights.find(x=>x.id===id),x=f?.fighters.find(x=>x.slot===slot);return !!x&&(x.pilot==='injured'||x.damage>=Math.ceil(fighterFlightData(f.flightType).structureBoxes*.4));};
+ // An armed installation launches its available combat air patrol at the first
+ // legal hangar opportunity, even before a hostile target is detected.
+ const openingLaunch=stationary&&(options.fighterAboard??[]).some(f=>f.activeSlots.some(slot=>!damaged(f.id,slot)));
  const recover=[];
- if(preserve)for(const x of (options.fighterSupport?.recover??[]).filter(x=>!hasEnemy||damaged(x.flightId,x.slot)).sort((a,b)=>Number(!!b.individual)-Number(!!a.individual)||a.id.localeCompare(b.id))){
+ if(preserve&&!openingLaunch)for(const x of (options.fighterSupport?.recover??[]).filter(x=>!hasEnemy||damaged(x.flightId,x.slot)).sort((a,b)=>Number(!!b.individual)-Number(!!a.individual)||a.id.localeCompare(b.id))){
   if(recover.length>=options.rate)break;
   if(validateTransfer({...baseline,recoverFighters:[...recover,x.id]}))recover.push(x.id);
  }
- const candidates=hasEnemy?(options.fighterAboard??[]).flatMap(f=>f.activeSlots.filter(slot=>!preserve||!damaged(f.id,slot)).map(slot=>f.id+':'+slot)).sort():[];
+ const candidates=(hasEnemy||openingLaunch)?(options.fighterAboard??[]).flatMap(f=>f.activeSlots.filter(slot=>!preserve||!damaged(f.id,slot)).map(slot=>f.id+':'+slot)).sort():[];
  let selected=[];
  for(const id of candidates){
   if(selected.length+recover.length>=options.rate)break;
