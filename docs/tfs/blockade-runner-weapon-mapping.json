@@ -19,10 +19,12 @@
         4
       ],
       "arc": {
-        "verified": false,
-        "start": null,
-        "end": null,
-        "sourceDiagram": "port-biased"
+        "verified": true,
+        "start": 240,
+        "end": 60,
+        "sourceDiagram": "port-biased",
+        "coverageDegrees": 180,
+        "source": "Printed p87 graphical semicircle, snapped to 30-degree hex bearing boundaries; clockwise from forward"
       }
     },
     {
@@ -40,10 +42,12 @@
         4
       ],
       "arc": {
-        "verified": false,
-        "start": null,
-        "end": null,
-        "sourceDiagram": "port-biased"
+        "verified": true,
+        "start": 240,
+        "end": 60,
+        "sourceDiagram": "port-biased",
+        "coverageDegrees": 180,
+        "source": "Printed p87 graphical semicircle, snapped to 30-degree hex bearing boundaries; clockwise from forward"
       }
     },
     {
@@ -61,10 +65,12 @@
         4
       ],
       "arc": {
-        "verified": false,
-        "start": null,
-        "end": null,
-        "sourceDiagram": "starboard-biased"
+        "verified": true,
+        "start": 300,
+        "end": 120,
+        "sourceDiagram": "starboard-biased",
+        "coverageDegrees": 180,
+        "source": "Printed p87 graphical semicircle, snapped to 30-degree hex bearing boundaries; clockwise from forward"
       }
     },
     {
@@ -82,10 +88,12 @@
         4
       ],
       "arc": {
-        "verified": false,
-        "start": null,
-        "end": null,
-        "sourceDiagram": "starboard-biased"
+        "verified": true,
+        "start": 300,
+        "end": 120,
+        "sourceDiagram": "starboard-biased",
+        "coverageDegrees": 180,
+        "source": "Printed p87 graphical semicircle, snapped to 30-degree hex bearing boundaries; clockwise from forward"
       }
     }
   ]
