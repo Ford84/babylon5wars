@@ -1,4 +1,4 @@
-import {neutralFixedGateTargets,commitFixedGateDamage,finishFixedGateTurn} from './fixed-gate-targets.mjs';
+import {neutralFixedGateTargets,commitFixedGateDamage,neutralGateChoice,finishFixedGateTurn} from './fixed-gate-targets.mjs';
 import {surrenderPrompt} from './ship-surrender.mjs';
 import {survivingIndependentOwners} from './campaign-fighters.mjs';
 import {advanceCampaignReadiness} from './campaign-readiness.mjs';
@@ -273,7 +273,7 @@ function resolveFighterShipDamage(s,choices,die=null){
  commitFixedGateDamage(s,r.states);
  record(s,'fighter_ship_damage',{outcomes:r.log});
  s.fighterShipPending=r.pending;s.fighterShipChoices=r.pending&&r.tier.attackIndex===previousAttack&&r.tier.groupIndex===previousGroup?choices:{};
- if(r.pending){next(s,'fighter_ship_damage');return false;}
+ if(r.pending){const neutral=neutralGateChoice(s,r.pending,die);if(neutral){const key={system:'systemChoice',hitChart:'sideChoice',regenerative:'regenerativeFacing'}[r.pending.choiceType];if(!key)throw new RangeError('Unsupported neutral fighter damage choice');return resolveFighterShipDamage(s,{...s.fighterShipChoices,[key]:neutral.value},die);}next(s,'fighter_ship_damage');return false;}
  s.fighterShipResolvedTurn=s.turn;s.fighterShipTier=null;return true;
 }
 function finishEW(s,die){return finishEWPhase(s,die,{attackShips,next,beginJump});}
