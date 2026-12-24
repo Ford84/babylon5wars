@@ -195,3 +195,22 @@ test('AI conservation distinguishes magazine stock from single-shot capacity and
 });
 
 import {weaponEffects} from '../shared/weapon-effects.mjs';
+
+ test('human declines launch while basic AI commits its own legal ballistic attack',()=>{
+ const oldMounts=hull.weaponMounts,oldWeapons=hull.weapons;
+ hull.weaponMounts=oldMounts.map(m=>m.id==='plasma_forward'?{...m,weaponId:'ballistic-torpedo'}:m);
+ hull.weapons=oldWeapons.map(w=>w.id==='plasma-accelerator'?{...BALLISTIC_TORPEDO,modes:['Standard'],firingOptions:[{turns:1,shots:1,damageDice:BALLISTIC_TORPEDO.damageDice}]}:w);
+ try{
+ const rows=[{id:'a',owner_id:'p1',label:'A',q:3,r:10,facing:0},{id:'b',owner_id:'p2',label:'B',q:6,r:7,facing:3}].map(x=>({...x,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+ let s=createBattle(rows,players,'standard',{combatFlow:'automatic'});
+ for(const p of ['p1','p2'])s=exec(s,p,{type:'power'});
+ s=exec(s,'p1',{type:'initiative'},()=>2);s=exec(s,'p2',{type:'initiative'},()=>7);
+ s=exec(s,'p1',{type:'ballistic-launch',shipId:'a',orders:[]});
+ s=completePassiveActions({...s,passivePlayerId:'p2',opponentBehaviour:'basic'},()=>1);
+ assert.ok(s.ballisticSalvos.some(a=>a.sourceId==='b'&&a.targetId==='a'&&a.count>0));
+ assert.equal(s.ships[0].private_state.trial.ballisticLaunchers.plasma_forward.stored,6);
+ assert.ok(s.ships[1].private_state.trial.ballisticLaunchers.plasma_forward.stored<6);
+ assert.ok(requiredActors(s).includes('p1'));
+ assert.ok(!requiredActors(s).includes('p2'));
+ }finally{hull.weaponMounts=oldMounts;hull.weapons=oldWeapons;}
+ });
