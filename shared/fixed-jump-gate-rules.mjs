@@ -1,5 +1,8 @@
 // Rules Compendium: Fixed Jump Gates; Kitchen Sink 10.3.9.
-export function fixedGateLimits({reactorBoxesLost=0,reactorDamage=0,reactorDestroyed=false,engineDestroyed=false,destroyed=false}={}){
+export function fixedGateLimits(condition={}){
+ const tracks=condition.damage?.tracks;
+ const reactor=tracks?.reactor?.marked??0;
+ const {reactorBoxesLost=reactor,reactorDamage=reactor,reactorDestroyed=reactor>=50,engineDestroyed=(tracks?.['jump-engine']?.marked??0)>=10,destroyed=!!condition.damage?.shipDestroyed||(tracks?.primary?.marked??0)>=160}=condition;
  if(![reactorBoxesLost,reactorDamage].every(n=>Number.isSafeInteger(n)&&n>=0))throw RangeError('Invalid gate damage');
  return {delay:20+Math.floor(reactorBoxesLost/3),duration:Math.max(0,4-Math.floor(reactorDamage/15)),destroyed:destroyed||reactorDestroyed,engineDestroyed};
 }
