@@ -176,6 +176,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  if(adjudication.complete&&s.operations)for(const x of activeShuttles(s)){const d=adjudication.states[x.id];if(d){applyShuttleDamageState(x,d,s.turn);}}
  s.attacks=fire.results;s.pending=adjudication.pending.map(x=>({...x,targetId:fire.results.find(a=>a.id===x.attackId).targetId}));
  if(!adjudication.complete)return;
+ commitFixedGateDamage(s,adjudication.states);
  s.baseSectionChoices=adjudication.baseSectionLedger;
  if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,stampFighterDamage(f,d,s.turn));const updates=s.defences.flatMap(x=>x.fighterUpdates||[]).filter(x=>x.id===f.id);for(const update of updates){mergeShadowPolarityHistory(f,update);if(update.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,update.lastWeaponTurn);for(const [key,value] of Object.entries(update.weaponHistory??{})) (f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const ship of s.ships){
