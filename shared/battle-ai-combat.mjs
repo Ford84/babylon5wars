@@ -98,7 +98,7 @@ export function meanDamage(option,distance){
  const d=option.damageDice;
  if(d)return Math.max(0,d.count*(d.sides+1)/2+(d.bonus??0)+(d.perHex??0)*Math.ceil(distance/(d.rangeHexesPerStep??1)));
  const p=option.pulse;
- if(p)return Math.max(1,(p.baseDice?.sides??6)/2);
+ if(p)return Math.max(1,Math.min(p.maximumPulses??Infinity,(p.baseDice?.count??1)*((p.baseDice?.sides??6)+1)/2+(p.baseDice?.bonus??0))*(p.damagePerPulse??1));
  // Flash and other implemented non-dice damage still require a valid mode.
  return 1;
 }

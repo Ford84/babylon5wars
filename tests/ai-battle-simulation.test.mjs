@@ -93,3 +93,8 @@ test('passive missile and mine ships decline offensive ballistic launches',()=>{
   assert.deepEqual(withoutTiming(recovered),withoutTiming(uninterrupted),name);
  }
  });
+
+test('Freedom siege matrix completes production AI turns without station translation',()=>{
+ const names=['freedom-single','freedom-crossfire','freedom-missile','freedom-fighter','freedom-combined','freedom-damaged'];
+ for(const name of names){const result=simulateBattle(name,{seed:42,turnLimit:SCENARIOS[name].turns});console.log(JSON.stringify(result));assertHealthy(result);assert.equal(result.stationTranslated,false);assert.ok(result.sides.red.shots>0,name+' must fire');if(name==='freedom-missile')assert.ok(result.sides.blue.ballisticDispositions>0);if(name==='freedom-fighter')assert.ok(result.sides.blue.fighterLaunches>0);}
+});
