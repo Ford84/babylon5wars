@@ -109,3 +109,6 @@ Prior workflow 51592598673 succeeded; zero behind main at start. Commit 0de31db 
 
 ## TFS4D.5 — production SCS overlay browser acceptance
 Prior workflow 51595107507 succeeded; zero behind main at start. Commit 52cf23e mounts actual ShipSystems React component in Chromium via Vite, using permanent hull and canonical condition, checks live artwork and 277+9 cells, renders 21 ship and 3 shuttle marks, captures intact/damaged PNG and JSON. Test harness uses synthetic condition, not live battle; browser execution, exact production overlay geometry and manual visual inspection still pending. No activation or merge.
+
+## TFS4D.6 — battle acceptance tests
+Prior workflow 51601565463 passed after React DOM import correction; branch zero behind main at start. Added mirrored Runner and damaged Runner vs Vorchan production AI scenarios (0db688d), bounded three-turn and JSON reload tests (d1c2287), human-issued authoritative power/initiative/EW/movement-done/fire-empty turn and invalid DEW rejection (58946a6). CI pending. Human test is scripted, stationary and does not fire; actual human movement/fire/interception and explicit arc boundary acceptance, source EW review, manual SCS screenshot inspection remain outstanding. No activation or merge.
