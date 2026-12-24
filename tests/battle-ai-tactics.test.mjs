@@ -142,3 +142,16 @@ test('ballistic guidance rewards legal positions only while target remains withi
  replay(guided,plan.best.actions);
  assert.deepEqual(guided,before);
 });
+
+import {shipAIRole} from '../shared/battle-ai-roles.mjs';
+import {baseRotationOptions} from '../shared/starbase-rules.mjs';
+test('armed Freedom installations take stationary combat role before civilian classification',()=>{
+ for(const id of ['civilian-freedom-station','civilian-freedom-station-2258']){
+  const h=hullProfile(id);assert.equal(h.automaticCombatReady,true);assert.equal(shipAIRole(h),'stationary-combat');
+  assert.equal(shipAIRole({...h,weaponMounts:[]}), 'civilian');
+  const ownShip={id:'station',private_state:{trial:{libraryId:id,movement:{turn:1,state:{remaining:0}}}}};
+  assert.deepEqual(aiNavigationCommand({ownShip,turn:1,missionGoal:{q:5,r:5,radius:0}}, {type:'move'}, 'enemy'),{command:{type:'movement-done'},reason:'stationary-installation-hold'});
+ }
+ assert.deepEqual(baseRotationOptions(hullProfile('civilian-freedom-station-2258')),['clockwise']);
+ assert.equal(shipAIRole({name:'Merchant Freighter',faction:'Civilian'}),'civilian');
+});
