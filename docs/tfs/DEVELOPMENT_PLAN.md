@@ -127,3 +127,6 @@ Branch zero behind main. Commits 9dbf6d4, bd9e4c6, dce0d62 adjust rating labels,
 
 ### TFS4D.6E — acceptance reinspection
 Run 51677832996 all required checks passed. Artifact 17805601795 manually inspected: 277 ship cells, 9 shuttle cells, City fonts loaded, no overflow, synthetic marker error 0.00152. Source p28 (PDF p29) confirms hardwired 4 DEW reduced by one per two EW points lost to sensor criticals; existing rule matches. Source p87 shows one weapon power diamond in weapon data, not at each mount; latest screenshot showed side ratings on damage cells. Corrected across three SVGs in 3dedfef/d04d0b6/3958068, restoring source-style arc symbols and rating placement. Numerical arcs unchanged; source graphic interpretation remains approximate. New render required before visual signoff. Cargo transfer rate provisional. No activation or merge.
+
+### TFS4D.6E — corrected render review
+Run 51680090914 passed; artifact 17806761877 inspected. Side ratings clear of tracks and single power diamond in weapon panel. Minor engine/aft rating alignment imperfections remain; reconstructed artwork not exact source facsimile. Artwork correction pass accepted for functional presentation, not exact reproduction. Independent arc interpretation and provisional cargo rate remain activation review items. No activation or merge.
