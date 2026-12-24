@@ -83,3 +83,13 @@ test('passive missile and mine ships decline offensive ballistic launches',()=>{
  }
  assert.ok(results.filter(r=>r.scenario==='ballistic-missile').some(r=>r.sides.red.ballisticDispositions>0));
  });
+
+ test('specialist AI engagements recover identically after every authoritative action',()=>{
+ for(const name of ['ballistic-mine','ballistic-confederation','ballistic-first-one']){
+  const options={seed:42,turnLimit:3};
+  const uninterrupted=simulateBattle(name,options);
+  const recovered=simulateBattle(name,{...options,reloadEveryAction:true});
+  assertHealthy(uninterrupted);assertHealthy(recovered);
+  assert.deepEqual(withoutTiming(recovered),withoutTiming(uninterrupted),name);
+ }
+ });
