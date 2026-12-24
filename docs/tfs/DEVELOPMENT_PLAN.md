@@ -115,3 +115,6 @@ Prior workflow 51601565463 passed after React DOM import correction; branch zero
 
 ### TFS4D.6 regression corrections
 Run 51616889352: missing cargo transfer rate and human fire actor order corrected in c989515 and 6f6fd21; transfer rate 1 provisional. Run 51667065978: only AI shots assertion failed; mirrored Runner completed three turns with zero shots. Permanent profile overrode previously mapped arc verification, preventing targeting. d9ccb0c preserves mapped arcs while retaining inactive hull. Source graphic re-inspected; numerical boundary/roll tests and full CI pending. No assertion weakened, no activation or merge.
+
+### TFS4D.6B — human movement and fire
+Workflow 51668835027 passed; zero behind main at stage start. Commit 2c6ec9c adds scripted human acceleration using aft thrust, one hex advance, compulsory EW, offensive beam and defensive reservation, authoritative fire journal and turn progression. CI pending. Actual interception against an incoming shot, arc boundary/roll checks and manual visual review remain outstanding. No activation or merge.
