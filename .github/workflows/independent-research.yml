@@ -22,6 +22,7 @@ jobs:
           node-version: '22'
       - run: node research/independent-analysis/scripts/extract-hulls.mjs
       - run: node research/independent-analysis/scripts/resolve-hull-families.mjs
+      - run: node research/independent-analysis/scripts/review-unlinked-hulls.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
