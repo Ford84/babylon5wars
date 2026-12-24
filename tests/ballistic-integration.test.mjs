@@ -214,3 +214,17 @@ import {weaponEffects} from '../shared/weapon-effects.mjs';
  assert.ok(!requiredActors(s).includes('p2'));
  }finally{hull.weaponMounts=oldMounts;hull.weapons=oldWeapons;}
  });
+
+ test('specialist terminal journal and playback agree on revealed identity and conceal unrevealed warheads',()=>{
+ const target={id:'b',owner_id:'p2',q:6,r:7,facing:3,private_state:{trial:newVorchanTrialState('b','p2',6,7,3)}};
+ for(const [code,name] of Object.entries({F:'flash',H:'heavy',A:'anti-fighter',L:'long-range',P:'piercing',X:'harm',M:'multiwarhead',C:'chaff'})){
+  for(const revealed of [false,true]){
+   const salvo={id:'special',turn:1,sourceId:'a',targetId:'b',weaponId:'class-s-missile-rack',count:1,origin:{q:3,r:10},missileType:code,missileRevealed:revealed};
+   const s={turn:1,journal:[],ballisticSalvos:[salvo]};
+   recordBallisticDispositions(s,[target],[{salvo,result:{hits:1}}]);
+   const row=s.journal[0];assert.equal(row.missileType,revealed?code:undefined);
+   const effects=weaponEffects({id:'special',event_type:'ballistic_salvo_disposition',public:row});
+   assert.ok(effects.length);assert.equal(effects[0].specialist,revealed?name:null);
+  }
+ }
+ });
