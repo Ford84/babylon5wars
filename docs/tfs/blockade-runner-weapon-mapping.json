@@ -1,0 +1,92 @@
+{
+  "source": "Raiders, Pirates & Privateers, printed p87",
+  "status": "draft-not-for-combat",
+  "shipCells": 277,
+  "shuttleCells": 9,
+  "mounts": [
+    {
+      "mountNumber": 1,
+      "id": "w_01",
+      "weaponId": "standard-particle-beam",
+      "section": "port",
+      "armour": 3,
+      "damageBoxes": 4,
+      "svgTrack": "beam-1",
+      "svgCells": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "arc": {
+        "verified": false,
+        "start": null,
+        "end": null,
+        "sourceDiagram": "port-biased"
+      }
+    },
+    {
+      "mountNumber": 2,
+      "id": "w_02",
+      "weaponId": "standard-particle-beam",
+      "section": "port",
+      "armour": 3,
+      "damageBoxes": 4,
+      "svgTrack": "beam-2",
+      "svgCells": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "arc": {
+        "verified": false,
+        "start": null,
+        "end": null,
+        "sourceDiagram": "port-biased"
+      }
+    },
+    {
+      "mountNumber": 3,
+      "id": "w_03",
+      "weaponId": "standard-particle-beam",
+      "section": "starboard",
+      "armour": 3,
+      "damageBoxes": 4,
+      "svgTrack": "beam-3",
+      "svgCells": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "arc": {
+        "verified": false,
+        "start": null,
+        "end": null,
+        "sourceDiagram": "starboard-biased"
+      }
+    },
+    {
+      "mountNumber": 4,
+      "id": "w_04",
+      "weaponId": "standard-particle-beam",
+      "section": "starboard",
+      "armour": 3,
+      "damageBoxes": 4,
+      "svgTrack": "beam-4",
+      "svgCells": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "arc": {
+        "verified": false,
+        "start": null,
+        "end": null,
+        "sourceDiagram": "starboard-biased"
+      }
+    }
+  ]
+}
