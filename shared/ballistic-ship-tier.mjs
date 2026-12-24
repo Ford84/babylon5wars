@@ -1,4 +1,4 @@
-import {commitFixedGateDamage,neutralFixedGateTargets} from './fixed-gate-targets.mjs';
+import {commitFixedGateDamage,neutralFixedGateTargets,neutralGateChoice} from './fixed-gate-targets.mjs';
 import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
 import {segmentedAttackId} from './shadow-slicer.mjs';
 import {isFullSlicer,slicerDefensiveRating} from './shadow-stage6-weapons.mjs';
@@ -158,7 +158,7 @@ export function resolveBallisticShipTier(s,units,die){
   const a=tier.attacks[i],target=s.ships.find(x=>x.id===a.salvo.targetId)??tier.targets[a.salvo.targetId],key=JSON.stringify([a.salvo.sourceId,a.salvo.mountId,a.salvo.targetId]);
   if(a.salvo.missileType==='F'||a.salvo.weaponId==='confederation-photon-torpedo'){
    const r=advanceFlashMissile(a,units,states,s.turn,die,ledger);if(r.baseSectionLedger)ledger=r.baseSectionLedger;tier.attacks[i]=r.attack;Object.assign(states,r.states);outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace});exposures.push(...r.exposures);
-   if(!r.complete){s.ballisticPending=r.pending;return false;}continue;
+   if(!r.complete){s.ballisticPending=r.pending;const neutral=neutralGateChoice(s,r.pending,die);if(neutral){chooseBallisticDamage(s,r.pending.actorId,{attackId:r.pending.attackId,hitIndex:r.pending.hitIndex,value:neutral.value});return resolveBallisticShipTier(s,units,die);}return false;}continue;
   }
   const options={die,choices:tier.choices[a.salvo.id]??{},baseSectionLedger:ledger,turn:s.turn};
   const source=s.ships.find(x=>x.id===a.salvo.sourceId);
@@ -166,7 +166,7 @@ export function resolveBallisticShipTier(s,units,die){
   if(a.craft&&a.salvo.mode==='normal')used.set(key,r.usedSlots);
   if(r.baseSectionLedger)ledger=r.baseSectionLedger;
   tier.attacks[i]=r.attack;states[target.id]=r.state;if(r.targetTrial)trials[target.id]=r.targetTrial;outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace,...(a.harmRoll?{harmSensorLoss:a.harmRoll,effectiveTurn:s.turn+1}:{}),...(a.salvo.missileType==='C'&&a.result.hits>0?{chaff:true,chaffSource:a.salvo.sourceId}:{})});exposures.push(...r.exposures);
-  if(!r.complete){s.ballisticPending=r.pending;return false;}
+  if(!r.complete){s.ballisticPending=r.pending;const neutral=neutralGateChoice(s,r.pending,die);if(neutral){chooseBallisticDamage(s,r.pending.actorId,{attackId:r.pending.attackId,hitIndex:r.pending.hitIndex,value:neutral.value});return resolveBallisticShipTier(s,units,die);}return false;}
  }
  s.baseSectionChoices=ledger;
  for(const x of s.ships){
