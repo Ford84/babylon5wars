@@ -144,3 +144,16 @@ test('revealed saturation salvos retain independent launcher identity and projec
  assert.equal(threats.attacks[1].sourceId,'demos2');
  assert.deepEqual(incomingBallisticThreats([],1,'station'),{attacks:[],projectiles:0,saturationSalvos:0});
 });
+
+import {expectedSaturationHits,saturationInterceptionValue} from '../shared/ballistic-ship-tier.mjs';
+test('saturation defence uses exact D20 expectation and marginal damage prevention',()=>{
+ assert.equal(expectedSaturationHits(3,16),1.8);
+ assert.equal(expectedSaturationHits(6,24),4);
+ assert.equal(expectedSaturationHits(6,0),0);
+ assert.equal(expectedSaturationHits(0,24),0);
+ const a={count:6,targetNumber:24,damage:11,gain:2};
+ assert.ok(saturationInterceptionValue(a)>0);
+ assert.ok(saturationInterceptionValue({...a,modifier:8})>0);
+ assert.equal(saturationInterceptionValue({...a,modifier:24}),0);
+ assert.equal(saturationInterceptionValue({...a,automatic:6}),0);
+});
