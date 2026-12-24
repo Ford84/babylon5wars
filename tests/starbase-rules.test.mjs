@@ -552,3 +552,26 @@ test('Stage 9: registered station fighter sortie and local reactor casualty sett
 
 import {newRazikFlight} from '../shared/centauri-combat-data.mjs';
 import {prepareFighterExchange,advanceFighterExchange,fighterExchangePrompt} from '../shared/fighter-combat.mjs';
+
+test('SR1: Freedom 2258 all five reactor tracks route damage to the correct section',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258');
+ const reactors=h.scs.systems.filter(s=>s.kind==='reactor');
+ assert.equal(reactors.length,5);
+ for(const reactor of reactors){
+  assert.equal(reactor.armour,5);
+  assert.equal(reactor.boxes,reactor.section==='primary'?10:14);
+  const t={libraryId:h.id,condition:newCondition(h.id)};
+  const near=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.armour+reactor.boxes-1}).state;
+  assert.equal(near.tracks[reactor.id].marked,reactor.boxes-1);
+  assert.equal(!!near.shipDestroyed,false);
+  t.condition.damage=applyFlashSystem({state:near,systemId:reactor.id,damage:reactor.armour+1}).state;
+  assert.equal(t.condition.damage.tracks[reactor.id].marked,reactor.boxes);
+  assert.equal(!!t.condition.damage.shipDestroyed,reactor.section==='primary');
+  assert.equal(!!effectiveCondition(t,1).shipDestroyed,reactor.section==='primary');
+  for(const other of reactors.filter(s=>s.id!==reactor.id))assert.equal(t.condition.damage.tracks[other.id].marked,0,other.id);
+  if(reactor.section!=='primary'){
+   assert.ok(t.condition.damage.destroyedSections.includes(reactor.section));
+   assert.equal(t.condition.damage.tracks.primary_structure.marked,0);
+  }
+ }
+});
