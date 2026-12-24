@@ -1,0 +1,99 @@
+{
+  "baseline": "f13056d3ce5e72d77916a20a329e0d95a6c2689b",
+  "candidateRun": 51682129392,
+  "status": "repository-supported; original publication verification pending",
+  "assignments": [
+    {
+      "family": "lupa",
+      "members": [
+        "centauri-lupa-escort-v2-2e-v4",
+        "centauri-lupa-matter-v2-2e-v4",
+        "centauri-lupa-particle-v2-2e-v4",
+        "centauri-lupa-plasma-v2-2e-v4"
+      ],
+      "evidence": "Variants-4 p1; four configurations explicitly noted; nonweapon similarity 1.",
+      "sourcePaths": [
+        "shared/ships/centauri/centauri-lupa-escort-v2-2e-v4.mjs",
+        "shared/ships/centauri/centauri-lupa-matter-v2-2e-v4.mjs",
+        "shared/ships/centauri/centauri-lupa-particle-v2-2e-v4.mjs",
+        "shared/ships/centauri/centauri-lupa-plasma-v2-2e-v4.mjs"
+      ]
+    },
+    {
+      "family": "light-transport",
+      "members": [
+        "centauri-light-transport-v1-2e-rp2",
+        "centauri-light-transport-armed-v1-2e-rp2"
+      ],
+      "evidence": "Raiders-2 p1; same named transport armed/unarmed; 45/49 boxes; similarity 0.8.",
+      "sourcePaths": [
+        "shared/ships/centauri/centauri-light-transport-v1-2e-rp2.mjs",
+        "shared/ships/centauri/centauri-light-transport-armed-v1-2e-rp2.mjs"
+      ]
+    },
+    {
+      "family": "legion",
+      "members": [
+        "centauri-legion-a-v2-2e-wcr",
+        "centauri-legion-b-v2-2e-wcr"
+      ],
+      "evidence": "Wars of the Centauri Republic p1; notes explicitly identify two variants; similarity 1.",
+      "sourcePaths": [
+        "shared/ships/centauri/centauri-legion-a-v2-2e-wcr.mjs",
+        "shared/ships/centauri/centauri-legion-b-v2-2e-wcr.mjs"
+      ]
+    },
+    {
+      "family": "dsharda",
+      "members": [
+        "narn-dsharda-v1-2e-rp2",
+        "narn-dsharda-pulse-v1-2e-rp2"
+      ],
+      "evidence": "Raiders II p1; 2216/2241 same freighter, corresponding mount arcs, similarity 1.",
+      "sourcePaths": [
+        "shared/ships/narn/narn-dsharda-v1-2e-rp2.mjs",
+        "shared/ships/narn/narn-dsharda-pulse-v1-2e-rp2.mjs"
+      ]
+    },
+    {
+      "family": "lshon",
+      "members": [
+        "narn-privateer-lshon-v1-2e-rp2",
+        "narn-privateer-lshon-pulse-v1-2e-rp2"
+      ],
+      "evidence": "Raiders II p1; same class document, corresponding mount arcs, similarity 1.",
+      "sourcePaths": [
+        "shared/ships/narn/narn-privateer-lshon-v1-2e-rp2.mjs",
+        "shared/ships/narn/narn-privateer-lshon-pulse-v1-2e-rp2.mjs"
+      ]
+    },
+    {
+      "family": "freedom-station",
+      "members": [
+        "civilian-freedom-station",
+        "civilian-freedom-station-2258"
+      ],
+      "evidence": "TFS Freedom Base p1; explicit user-directed refit of 2243 source; fan/custom, similarity 0.542.",
+      "sourcePaths": [
+        "shared/ships/civilian/civilian-freedom-station.mjs",
+        "shared/ships/civilian/civilian-freedom-station-2258.mjs"
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "members": [
+        "centauri-armus-v2-2e-s8",
+        "centauri-capit-v2-2e-s8"
+      ],
+      "reason": "Shared document and corresponding weapon arcs, similarity 0.941; distinct names and no explicit lineage."
+    }
+  ],
+  "counts": {
+    "acceptedGroups": 6,
+    "assignedConfigurations": 14,
+    "provisionalGroupsAfterAssignments": 135,
+    "remainingUnlinked": 66
+  },
+  "scope": "Research overlay only; no registry changes; no independent source verification."
+}
