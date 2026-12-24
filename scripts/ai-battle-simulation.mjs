@@ -30,12 +30,12 @@ const station=(extra={})=>row('r1','red',15,15,1,0,FREEDOM,extra);
 const attacker=(id,q,r,facing,hull=V,extra={})=>row(id,'blue',q,r,facing,0,hull,extra);
 const sentris={fighterFlights:{'centauri-sentri-v3-2e-sf':1}};
 export const SCENARIOS=Object.freeze({
- 'freedom-single':{rows:()=>[station(),attacker('b1',22,15,4,P)],operations:true,turns:3},
- 'freedom-crossfire':{rows:()=>[station(),attacker('b1',22,15,4),attacker('b2',8,15,1),attacker('b3',15,22,0)],operations:true,turns:3},
- 'freedom-missile':{rows:()=>[station(),attacker('b1',22,15,4,MISSILE),attacker('b2',8,15,1,MISSILE)],operations:true,turns:3},
- 'freedom-fighter':{rows:()=>[station(),attacker('b1',22,15,4,P,sentris)],operations:true,turns:3},
- 'freedom-combined':{rows:()=>[station(),attacker('b1',22,15,4,P,sentris),attacker('b2',8,15,1,MISSILE)],operations:true,turns:5},
- 'freedom-damaged':{rows:()=>[station(),attacker('b1',22,15,4,P),attacker('b2',8,15,1,MISSILE)],operations:true,damage:'station',turns:5},
+ 'freedom-single':{rows:()=>[station(),attacker('b1',22,15,4,P)],operations:true,map:'outer',turns:3},
+ 'freedom-crossfire':{rows:()=>[station(),attacker('b1',22,15,4),attacker('b2',8,15,1),attacker('b3',15,22,0)],operations:true,map:'outer',turns:3},
+ 'freedom-missile':{rows:()=>[station(),attacker('b1',22,15,4,MISSILE),attacker('b2',8,15,1,MISSILE)],operations:true,map:'outer',turns:3},
+ 'freedom-fighter':{rows:()=>[station(),attacker('b1',22,15,4,P,sentris)],operations:true,map:'outer',turns:3},
+ 'freedom-combined':{rows:()=>[station(),attacker('b1',22,15,4,P,sentris),attacker('b2',8,15,1,MISSILE)],operations:true,map:'outer',turns:5},
+ 'freedom-damaged':{rows:()=>[station(),attacker('b1',22,15,4,P),attacker('b2',8,15,1,MISSILE)],operations:true,map:'outer',damage:'station',turns:5},
  'stationary':{rows:()=>pair({redQ:7,blueQ:10}),operations:false,turns:12},
  'head-on':{rows:()=>pair(),operations:true,turns:16},
  'pursuit':{rows:()=>pair({redQ:5,blueQ:12,blueFacing:1,blueSpeed:3}),operations:true,turns:16},

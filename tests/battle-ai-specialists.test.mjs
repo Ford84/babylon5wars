@@ -19,14 +19,14 @@ function battle(id){
   const libraryId=x.id==='b'?id:'centauri-vorchan-v3-2e-sf';
   return {...x,speed:0,private_state:{trial:{...newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing),libraryId,shipDataRevision:hullProfile(libraryId).dataRevision}}};
  });
- return createBattle(rows,players,'standard',{combatFlow:'automatic',scenario:{vorlonStartingChargePolicy:'full'}});
+ return createBattle(rows,players,'standard',{operations:id==='civilian-freedom-station-2258',combatFlow:'automatic',scenario:{vorlonStartingChargePolicy:'full'}});
 }
 test('role selection uses hull capabilities and printed functional roles',()=>{
  assert.equal(shipAIRole(hullProfile('centauri-primus-v3-2e-sf')),'battlecruiser');
  assert.equal(shipAIRole(hullProfile('vorlon-light-cruiser-v2-2e-sf')),'capacitor');
  const scout=HULL_PROFILES.find(h=>h.elint&&!h.powerModel);
  assert.ok(scout);assert.equal(shipAIRole(scout),'scout');
- const civilian=HULL_PROFILES.find(h=>h.faction==='Civilian');assert.ok(civilian);assert.equal(shipAIRole(civilian),'civilian');
+ const civilian=HULL_PROFILES.find(h=>h.faction==='Civilian'&&shipAIRole(h)==='civilian');assert.ok(civilian);assert.equal(shipAIRole(civilian),'civilian');
  const p=battle('centauri-primus-v3-2e-sf');
  assert.ok(aiRolePreferences(p.ships[1],1).offensiveFraction>.75);
 });

@@ -520,6 +520,8 @@ test('Stage 9: registered station fighter sortie and local reactor casualty sett
  assert.equal(carrierBayOccupants(s,base).length,50);
  s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
  const returning=s.fighterFlights.find(f=>f.id===deployed.id);
+ // Sortie combat occurs on the turn following hangar launch.
+ s.turn++;
  const opponent={...newRazikFlight(),id:'sortie-opponent',owner_id:'p2',kind:'fighter-flight',status:'deployed'};
  let exchange=prepareFighterExchange([returning,opponent],[{attackerId:returning.id,targetId:opponent.id}],()=>({allowed:true,range:0,direction:'forward'}),()=>1,s.turn);
  assert.ok(exchange.attacks[0].result.hits>0);

@@ -27,7 +27,7 @@ export const AI_FIRE_CHECK_LIMIT=512;
 export const supportedMode=m=>['Standard','Pulse','Flash','Raking'].includes(m)||/^Raking \([1-9][0-9]*\)$/.test(m);
 const targetEligible=(o,e)=>e&&!e.contactOnly&&!e.destroyed&&!e.withdrawn&&e.ownerId&&e.ownerId!==o.actorId;
 // Allocate a lock to useful batteries before adding more points to one lock.
-// EW is committed secretly before enemy launches are revealed. Estimate only
+// Use a conservative opening estimate independent of enemy launch orders. Estimate only
 // from visible hull types and printed launcher capacity, not enemy inventories.
 export function stationaryOpeningBallisticPressure(o){
  if(o.turn!==1)return 0;
