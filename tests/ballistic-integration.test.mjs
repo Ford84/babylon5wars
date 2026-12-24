@@ -78,6 +78,11 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   assert.equal(s.journal.some(e=>e.type==='ballistic_damage_resolved'),true);
   const dispositions=s.journal.filter(e=>e.type==='ballistic_salvo_disposition');
   assert.equal(dispositions.length,1);assert.equal(dispositions[0].disposition,'hit');assert.equal(dispositions[0].hits,1);
+  assert.deepEqual(dispositions[0].origin,{q:3,r:10});
+  assert.deepEqual(dispositions[0].targetAtResolution,{q:6,r:7});
+  assert.equal(s.ships[0].private_state.trial.ballisticLaunchers.plasma_forward.stored,5);
+  const playback=weaponEffects({id:'acceptance-hit',event_type:'ballistic_salvo_disposition',public:dispositions[0]});
+  assert.ok(playback.some(e=>e.hit&&e.from.q===3&&e.from.r===10&&e.to.q===6&&e.to.r===7));
   assert.equal(s.journal.filter(e=>e.type==='weapons_fired').flatMap(e=>e.attacks).some(a=>a.mountId==='twin_nose_port'),false);
  }finally{hull.weaponMounts=oldMounts;hull.weapons=oldWeapons;}
 });
@@ -188,3 +193,5 @@ test('AI conservation distinguishes magazine stock from single-shot capacity and
  assert.deepEqual(aiBallisticSalvoPlan(rechargeable,{kind:'fighter-flight',distance:5,limit:25},'ship'),{count:1,mode:'normal'});
  assert.deepEqual(aiBallisticSalvoPlan(rechargeable,{kind:'ship',distance:5,limit:25},'ship'),{count:3,mode:'saturation'});
 });
+
+import {weaponEffects} from '../shared/weapon-effects.mjs';
