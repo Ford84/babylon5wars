@@ -124,3 +124,6 @@ Workflow 51672591499 passed; zero behind main. Commit e6406ac adds all six axial
 
 ### TFS4D.6E — artwork correction pass
 Branch zero behind main. Commits 9dbf6d4, bd9e4c6, dce0d62 adjust rating labels, redraw arc icons and add four power diamonds across draft/schematic/live. Damage coordinates unchanged. New Chromium checks pending; artwork positioning and fidelity require screenshot inspection. Arc icons are reconstructed, not exact source vectors. Independent source geometry and sensor critical rule verification remain outstanding; cargo rate provisional. No activation or merge.
+
+### TFS4D.6E — acceptance reinspection
+Run 51677832996 all required checks passed. Artifact 17805601795 manually inspected: 277 ship cells, 9 shuttle cells, City fonts loaded, no overflow, synthetic marker error 0.00152. Source p28 (PDF p29) confirms hardwired 4 DEW reduced by one per two EW points lost to sensor criticals; existing rule matches. Source p87 shows one weapon power diamond in weapon data, not at each mount; latest screenshot showed side ratings on damage cells. Corrected across three SVGs in 3dedfef/d04d0b6/3958068, restoring source-style arc symbols and rating placement. Numerical arcs unchanged; source graphic interpretation remains approximate. New render required before visual signoff. Cargo transfer rate provisional. No activation or merge.
