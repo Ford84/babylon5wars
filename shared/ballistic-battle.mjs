@@ -172,8 +172,9 @@ export function aiEnergyMineHex(s,playerId,units,hexTargets,origin=null){
   for(let facing=0;facing<6;facing++){let pos=h;for(let step=1;step<=5;step++){if(step<=maxScatter)pos=advanceHex(pos,facing);scatter.push(pos);}}
   for(const {u,hostile,projected} of contacts){
    const now=damage(h,u),future=damage(h,projected);
-   const scatterRisk=scatter.reduce((n,p)=>n+Math.max(damage(p,u),damage(p,projected)),0)*.005;
-   if(hostile)score+=(now+future)*.375+scatterRisk;
+   // A failed D20 (25%) followed by a particular D10 direction and D5 distance.
+   const scatterRisk=scatter.reduce((n,p)=>n+(damage(p,u)+damage(p,projected))/2,0)*(1-ENERGY_MINE.baseHitNumber/20)/50;
+   if(hostile)score+=(now+future)*ENERGY_MINE.baseHitNumber/40+scatterRisk;
    else {risk+=Math.max(now,future);score-=3*scatterRisk;}
   }
   return {h,score,risk};
