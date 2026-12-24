@@ -112,3 +112,6 @@ Prior workflow 51595107507 succeeded; zero behind main at start. Commit 52cf23e 
 
 ## TFS4D.6 — battle acceptance tests
 Prior workflow 51601565463 passed after React DOM import correction; branch zero behind main at start. Added mirrored Runner and damaged Runner vs Vorchan production AI scenarios (0db688d), bounded three-turn and JSON reload tests (d1c2287), human-issued authoritative power/initiative/EW/movement-done/fire-empty turn and invalid DEW rejection (58946a6). CI pending. Human test is scripted, stationary and does not fire; actual human movement/fire/interception and explicit arc boundary acceptance, source EW review, manual SCS screenshot inspection remain outstanding. No activation or merge.
+
+### TFS4D.6 regression corrections
+Run 51616889352: missing cargo transfer rate and human fire actor order corrected in c989515 and 6f6fd21; transfer rate 1 provisional. Run 51667065978: only AI shots assertion failed; mirrored Runner completed three turns with zero shots. Permanent profile overrode previously mapped arc verification, preventing targeting. d9ccb0c preserves mapped arcs while retaining inactive hull. Source graphic re-inspected; numerical boundary/roll tests and full CI pending. No assertion weakened, no activation or merge.
