@@ -216,7 +216,15 @@ export function stationaryDefencePriority(card,weapon,alreadyOffensive){
 export function stationaryScreenDemand(o){
  return Math.min(4,(o.enemies??[]).filter(e=>targetEligible(o,e)&&hexDistance(o.ownShip,e)<=15&&(hullProfile(e.libraryId)?.weaponMounts??[]).length>0).length*2);
 }
+// Only revealed, unresolved direct attacks on this unit enter the defence plan.
+export function incomingBallisticThreats(salvos,turn,targetId){
+ const attacks=(salvos??[]).filter(a=>a.turn===turn&&a.targetId===targetId&&!a.cancelled&&!a.resolved&&!a.proximity&&Number.isSafeInteger(a.count)&&a.count>0).map(a=>({id:a.id,sourceId:a.sourceId,mountId:a.mountId,weaponId:a.weaponId,mode:a.mode,count:a.count,saturation:a.mode==='saturation',origin:a.origin?{...a.origin}:null}));
+ return {attacks,projectiles:attacks.reduce((n,a)=>n+a.count,0),saturationSalvos:attacks.filter(a=>a.saturation).length};
+}
 export function aiReserveBallisticDefence(o,command,threatCount,validateShot){
+ // Preserve the per-salvo representation for the subsequent interception planner.
+ const threatPlan=typeof threatCount==='object'&&threatCount!==null?threatCount:null;
+ if(threatPlan)threatCount=threatPlan.projectiles;
  if(!Number.isFinite(threatCount)||!Array.isArray(command.fire?.shots))return command;
  const t=o.ownShip?.private_state?.trial,h=hullProfile(t?.libraryId);
  if(!h||isCapacitorHull(h))return command;

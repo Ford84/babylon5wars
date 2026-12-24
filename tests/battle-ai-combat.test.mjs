@@ -134,3 +134,13 @@ test('stationary blast batteries conserve scarce rounds and never invent ammunit
  assert.equal(stationaryBlastAmmo({ammo:{basic:0,cluster:1}},{defensive:true}),null);
  assert.equal(stationaryBlastAmmo({ammo:{basic:0}},{chance:20}),null);
 });
+
+import {incomingBallisticThreats} from '../shared/battle-ai-combat.mjs';
+test('revealed saturation salvos retain independent launcher identity and projectile counts',()=>{
+ const a={turn:1,targetId:'station',mode:'saturation',count:6,weaponId:'ballistic-torpedo',mountId:'w1',origin:{q:1,r:2}};
+ const threats=incomingBallisticThreats([{...a,id:'a',sourceId:'demos1'},{...a,id:'b',sourceId:'demos2'},{...a,id:'c',mode:'normal',count:1},{...a,id:'d',cancelled:true},{...a,id:'e',resolved:true},{...a,id:'f',proximity:true},{...a,id:'g',turn:2},{...a,id:'h',targetId:'other'}],1,'station');
+ assert.equal(threats.projectiles,13);assert.equal(threats.saturationSalvos,2);
+ assert.deepEqual(threats.attacks.map(x=>[x.id,x.saturation,x.count]),[['a',true,6],['b',true,6],['c',false,1]]);
+ assert.equal(threats.attacks[1].sourceId,'demos2');
+ assert.deepEqual(incomingBallisticThreats([],1,'station'),{attacks:[],projectiles:0,saturationSalvos:0});
+});

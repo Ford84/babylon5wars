@@ -22,7 +22,7 @@ import {environmentalResistance} from './terrain-hazards.mjs';
 import {chooseSatelliteCombatPivot} from './battle-ai-tactics.mjs';
 import {satellitePivotOptions} from './orbital-satellite.mjs';
 import {aiNavigationCommand} from './battle-ai-navigation.mjs';
-import {aiEWCommand,aiFireCommand,aiReserveBallisticDefence} from './battle-ai-combat.mjs';
+import {aiEWCommand,aiFireCommand,aiReserveBallisticDefence,incomingBallisticThreats} from './battle-ai-combat.mjs';
 import {validateFireDeclaration} from './fire-orders.mjs';
 import {inDarkMatter,darkMatterContact} from './dark-matter-battle.mjs';
 import {AI_LIMITS,aiObservation,decideBasicAI,rankAITargets} from './battle-ai.mjs';
@@ -195,8 +195,8 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      const validateShot=shot=>{try{validateFireDeclaration({playerId:id,ships:units,fire:{shots:[shot]},turn:s.turn,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,blockingHexes:terrainBlockingHexes(s.scenario)});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
      const validateOrders=orders=>{try{prepareModernFire({ship:units.find(x=>x.id===ship.id),ships:units,trial:trial(ship),turn:s.turn,orders,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
      command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot,validateOrders});
-     const threatCount=(s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.cancelled&&!a.resolved&&!a.proximity&&a.targetId===ship.id).reduce((n,a)=>n+a.count,0);
-     command=aiReserveBallisticDefence(observation,command,threatCount,validateShot);
+     const threats=incomingBallisticThreats(s.ballisticSalvos,s.turn,ship.id);
+     command=aiReserveBallisticDefence(observation,command,threats,validateShot);
       const bomb=shadowBombLaunchOptions(s,ship);
       if(bomb?.ready)command=aiShadowBombFire(observation,command,bomb,decision.targetId,{validateOrder:order=>{try{validateShadowBombOrder(s,ship,order);return true;}catch(e){if(e instanceof RangeError)return false;throw e;}}});
     }
