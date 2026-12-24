@@ -25,6 +25,44 @@ import {hexDistance} from './phases.mjs';
 export const AI_FIRE_CHECK_LIMIT=512;
 export const supportedMode=m=>['Standard','Pulse','Flash','Raking'].includes(m)||/^Raking \([1-9][0-9]*\)$/.test(m);
 const targetEligible=(o,e)=>e&&!e.contactOnly&&!e.destroyed&&!e.withdrawn&&e.ownerId&&e.ownerId!==o.actorId;
+// Allocate a lock to useful batteries before adding more points to one lock.
+export function stationaryEWAllocation(available,cap,candidates,threat){
+ const offensive={};
+ const fraction=threat>=3?.35:threat>=1?.5:.7;
+ let remaining=Math.min(cap,Math.ceil(available*fraction));
+ const ranked=candidates.filter(x=>x.weight>0).sort((a,b)=>b.weight-a.weight||a.id.localeCompare(b.id));
+ const piercing=ranked.find(x=>x.piercing);
+ if(piercing&&remaining>=4){offensive[piercing.id]=4;remaining-=4;}
+ while(remaining>0&&ranked.length){
+  const best=[...ranked].sort((a,b)=>b.weight/(1+(offensive[b.id]??0)*.65)-a.weight/(1+(offensive[a.id]??0)*.65)||a.id.localeCompare(b.id))[0];
+  offensive[best.id]=(offensive[best.id]??0)+1;remaining--;
+ }
+ return {offensive,defensive:available-Object.values(offensive).reduce((a,b)=>a+b,0)};
+}
+function stationaryEWPlan(o,hull,t,e,available,cap){
+ const trial=projectTrial(t,o.turn),shooter={...o.ownShip,libraryId:hull.id,hullClass:hull.class,private_state:{trial}};
+ const targets=[...o.enemies.filter(x=>targetEligible(o,x)).map(x=>({...x,hullClass:hullProfile(x.libraryId)?.class})),...stationaryFighterTargets(o)];
+ const candidates=targets.flatMap(target=>{
+  if(!target.hullClass)return [];
+  const distance=hexDistance(shooter,target),index=targetFireControlIndex(target.hullClass);
+  let weight=0;
+  for(const mount of hull.weaponMounts??[]){
+   const card=hull.weapons.find(w=>w.id===mount.weaponId);
+   if(!card||defensiveOnly(card)||!Number.isFinite(card.fireControl?.[index])||e.destroyedSystems.includes(mount.id)||trial.powerAllocation?.deactivated?.includes(mount.id))continue;
+   if(Number.isFinite(card.maximumRange)&&distance>card.maximumRange)continue;
+   // EW precedes movement and base rotation: favour current arcs, but retain
+   // some value for batteries that may bear after the movement phase.
+   const arc=checkMountArc({shooter,target,arc:mount.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null}).allowed;
+   const penalty=Math.abs(weaponRangePenalty({range:distance,penaltyPerStep:Math.min(0,card.rangePenaltyPerHex??0),hexesPerStep:card.rangeHexesPerStep??1}));
+   if(penalty>20)continue;
+   weight+=(arc?1:.25)*independentGunCount(card)*(1+Math.min(12,penalty)/6)/(1+distance/12);
+  }
+  const piercing=(o.ownBallistics??[]).some(a=>a.targetId===target.id&&a.missileType==='P'&&(!Number.isFinite(a.maximumTravelRange)||hexDistance(a.origin,target)<=a.maximumTravelRange));
+  return [{id:target.id,weight:weight+(piercing?4:0),piercing}];
+ });
+ const threat=targets.filter(x=>hexDistance(shooter,x)<=15).reduce((n,x)=>n+(x.kind==='fighter-flight'?.5:1),0);
+ return stationaryEWAllocation(available,cap,candidates,threat);
+}
 export function aiEWCommand(o,baseline,targetId){
  const t=o.ownShip?.private_state?.trial,hull=hullProfile(t?.libraryId);
  if(!t||!hull)return baseline;
@@ -44,6 +82,7 @@ export function aiEWCommand(o,baseline,targetId){
   return {...baseline,offensive:offensive?{[target.id]:offensive}:{},defensive:Math.min(2,available-offensive)};
  }
  const role=aiRolePreferences(o.ownShip,o.turn);
+ if(role.role==='stationary-combat'&&!hull.elint&&!isCapacitorHull(hull)&&o.terrainType!=='dark-matter')return {...baseline,...stationaryEWPlan(o,hull,t,e,available,cap)};
  if(hull.elint&&hull.faction==='Vorlon Empire'&&target&&available>=5&&cap>=3){
   const linked=(o.friendlyFighters??[]).filter(f=>individualFighterEW(f)&&hexDistance(o.ownShip,f)<=30&&hexDistance(o.ownShip,target)<=30).sort((a,b)=>hexDistance(a,target)-hexDistance(b,target)||a.id.localeCompare(b.id))[0];
   if(linked){const attack=Math.min(cap-1,Math.max(2,Math.floor(available/2)));return {...baseline,offensive:{[linked.id]:1,[target.id]:attack},defensive:available-attack-1,elint:{defensive:{},disruption:{},blanket:0}};}

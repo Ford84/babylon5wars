@@ -111,3 +111,15 @@ test('stationary fighter target selection excludes friendly, concealed and lande
  const o={actorId:'bot',ownShip:{q:0,r:0},enemyFighters:[{id:'friendly',kind:'fighter-flight',status:'deployed',owner_id:'bot'},{id:'hidden',kind:'fighter-flight',status:'deployed',owner_id:'p1',contactOnly:true},{id:'landed',kind:'fighter-flight',status:'landed',owner_id:'p1'}]};
  assert.deepEqual(stationaryFighterTargets(o),[]);
 });
+
+import {stationaryEWAllocation} from '../shared/battle-ai-combat.mjs';
+test('stationary EW distributes locks and retains defensive points under pressure',()=>{
+ const targets=[{id:'a',weight:10},{id:'b',weight:8}];
+ const normal=stationaryEWAllocation(16,16,targets,2),siege=stationaryEWAllocation(16,16,targets,3);
+ assert.ok(normal.offensive.a>0&&normal.offensive.b>0);
+ assert.equal(normal.defensive+Object.values(normal.offensive).reduce((a,b)=>a+b,0),16);
+ assert.ok(siege.defensive>normal.defensive);
+ assert.equal(stationaryEWAllocation(16,3,targets,0).defensive,13);
+ assert.deepEqual(stationaryEWAllocation(16,16,[],0),{offensive:{},defensive:16});
+ assert.ok(stationaryEWAllocation(16,16,[{id:'p',weight:1,piercing:true},...targets],1).offensive.p>=4);
+});
