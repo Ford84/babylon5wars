@@ -121,3 +121,6 @@ Workflow 51668835027 passed; zero behind main at stage start. Commit 2c6ec9c add
 
 ### TFS4D.6C — final mechanical tests
 Workflow 51672591499 passed; zero behind main. Commit e6406ac adds all six axial bearings for each mapped beam, inclusive boundaries, rolled mirror and human reserved beam interception against incoming Vorchan plasma, checking expenditure. CI pending. Arc tests validate existing mapped interpretation, not independent source geometry. Manual visual review, source fingerprint and activation evidence remain outstanding. No activation or merge.
+
+### TFS4D.6E — artwork correction pass
+Branch zero behind main. Commits 9dbf6d4, bd9e4c6, dce0d62 adjust rating labels, redraw arc icons and add four power diamonds across draft/schematic/live. Damage coordinates unchanged. New Chromium checks pending; artwork positioning and fidelity require screenshot inspection. Arc icons are reconstructed, not exact source vectors. Independent source geometry and sensor critical rule verification remain outstanding; cargo rate provisional. No activation or merge.
