@@ -1,5 +1,6 @@
 import {slicerCharge} from './shadow-slicer.mjs';
 import {isSlicer,isHeavyStandardPiercing,slicerProfile} from './shadow-stage6-weapons.mjs';
+import {fighterOperationalStats,survivingFighter} from './fighter-support.mjs';
 import {individualFighterEW} from './elint.mjs';
 import {aiRolePreferences} from './battle-ai-roles.mjs';
 import {aiVorlonFire} from './battle-ai-vorlon.mjs';
@@ -77,7 +78,7 @@ export function hitEstimate({shooter,target,targetHull,weapon,trial,condition,mo
  const fireControl=terrain==='nebula'?(printed>=0?Math.trunc(printed/2):printed*2):printed;
  // A conservative estimate from observable defence, not a substitute for the
  // engine's full EW, shields, jamming, terrain and guided hit resolution.
- return Math.max(0,Math.min(20,defence+fireControl+offensive-(target.defensiveEW??0)+penalty*(offensive?1:2)+(condition.fireModifier??0)));
+ return Math.max(0,Math.min(20,defence+fireControl+offensive-(target.defensiveEW??0)+penalty*(offensive?1:2)+(condition.fireModifier??0)-(target.kind==='fighter-flight'?(target.jinking??0):0)+(target.kind==='fighter-flight'?(weapon.fighterHitBonus??0):0)));
 }
 // Prefer productive batteries over concentrating every gun on one target.
 // Expected damage is a planning estimate, not actual damage or hidden condition.
@@ -85,6 +86,9 @@ export function stationaryFireScore(chance,damage,target,committed=0){
  const expected=chance*damage/20;
  const saturation=40*(1-.5*Math.max(0,Math.min(1,target.damageFraction??0)));
  return expected/(1+committed/saturation);
+}
+export function stationaryFighterTargets(o){
+ return (o.enemyFighters??[]).filter(f=>f.kind==='fighter-flight'&&f.status==='deployed'&&f.owner_id&&f.owner_id!==o.actorId&&!f.contactOnly&&f.fighters?.some(x=>survivingFighter(x,fighterOperationalStats(f)))).map(f=>({...f,hullClass:'fighter'})).sort((a,b)=>hexDistance(o.ownShip,a)-hexDistance(o.ownShip,b)||a.id.localeCompare(b.id)).slice(0,64);
 }
 export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()=>true,validateOrders=()=>true}={}){
  const original=o.ownShip?.private_state?.trial,hull=hullProfile(original?.libraryId);
@@ -99,6 +103,7 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
   return e&&h?[{...e,owner_id:e.ownerId,hullClass:h.class,public_state:{libraryId:h.id,rolled:!!e.rolled}}]:[];
  });
  const stationary=aiRolePreferences(o.ownShip,o.turn).role==='stationary-combat';
+ const fighters=stationary?stationaryFighterTargets(o):[];
  const shots=[],orders=new Map(),committed=new Map();let checks=0;
  // Station batteries each get a bounded target search; a busy first arc must
  // not consume the entire installation's declaration budget.
@@ -122,17 +127,19 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
      const readiness=weaponReadiness({trial,mountId:mount.id,gun,turn:o.turn,mode,rateOfFireTurns:rate});
      if(!readiness.ready)continue;
      const option=rateReadiness({weapon,history:trial.weaponReadiness[mount.id][gun],turn:o.turn,order:rate===null?{}:{rateOfFireTurns:rate}}).option;
-     for(const target of enemies){
+     const targets=stationary&&Number.isFinite(weapon.fireControl?.[2])?(card.id==='flak-cannon'?[...fighters,...enemies]:[...enemies,...fighters]):enemies;
+     for(const target of targets){
+      if(stationary&&!Number.isFinite(weapon.fireControl?.[targetFireControlIndex(target.hullClass)]))continue;
       if(!stationary&&++checks>perGunLimit)break;
       if(!guardianAllowsRole({weapon,trial,mountId:mount.id,role:'offensive',target}))continue;
       if(!checkMountArc({shooter,target,arc:mount.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null}).allowed||!lineOfSight({shooter,target,units:[...enemies,...(o.friendlyPositions??[])]}).clear)continue;
       if(stationary&&++checks>perGunLimit)break;
-      const targetHull=hullProfile(target.libraryId);
+      const targetHull=target.kind==='fighter-flight'?{...fighterOperationalStats(target),class:'fighter'}:hullProfile(target.libraryId);
       const estimatedWeapon=isHeavyStandardPiercing(weapon,mode,rate)?{...weapon,fireControl:[4,2,0]}:weapon;
       const chance=Math.max(0,hitEstimate({shooter,target,targetHull,weapon:estimatedWeapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn})-(heavy&&mode==='Piercing'&&rate!==3?4:0));
       const damage=meanDamage(option,hexDistance(shooter,target));
       if(chance<=0||damage<=0)continue;
-      const score=stationary?stationaryFireScore(chance,damage,target,committed.get(target.id)??0):chance*damage*(target.id===primaryTargetId?1.2:1);
+      const score=stationary?stationaryFireScore(chance,damage,target,committed.get(target.id)??0)*(target.kind==='fighter-flight'&&card.id==='flak-cannon'?2:1):chance*damage*(target.id===primaryTargetId?1.2:1);
       if(best&&score<=best.score)continue;
       const order=(orders.get(target.id)??0)+1;
       if(order>100)continue;

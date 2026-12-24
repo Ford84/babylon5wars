@@ -105,3 +105,9 @@ test('stationary conventional screen uses only nearby visible armed enemies',()=
  assert.equal(stationaryScreenDemand({...o,enemies:[]}),0);
  assert.equal(stationaryScreenDemand({...o,enemies:o.enemies.map(e=>({...e,q:100,r:100}))}),0);
 });
+
+import {stationaryFighterTargets} from '../shared/battle-ai-combat.mjs';
+test('stationary fighter target selection excludes friendly, concealed and landed flights',()=>{
+ const o={actorId:'bot',ownShip:{q:0,r:0},enemyFighters:[{id:'friendly',kind:'fighter-flight',status:'deployed',owner_id:'bot'},{id:'hidden',kind:'fighter-flight',status:'deployed',owner_id:'p1',contactOnly:true},{id:'landed',kind:'fighter-flight',status:'landed',owner_id:'p1'}]};
+ assert.deepEqual(stationaryFighterTargets(o),[]);
+});
