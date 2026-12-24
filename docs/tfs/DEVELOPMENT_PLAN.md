@@ -82,3 +82,6 @@ Ubuntu run 51566222919 passed all required checks; screenshot artifact 177599227
 
 ## TFS4B.6E.3–4 — information layout and geometry
 Run 51567724307 passed. Restored source information panels and section labels in b8bae67. Reopened printed p87 and enlarged arc diagrams: mounts 1/2 identical port-biased semicircle, 3/4 mirrored. Forward thrust is 5×3, not 6×3; revised total 277. Source-traced directional thruster outlines replace unsuitable library geometry; existing remaining library artwork retained. Numeric arc boundary convention and final Chromium comparison remain outstanding. No activation.
+
+## TFS4B.6E.5 — draft weapon mapping
+Static SVG enumeration confirms 277 ship cells across 17 tracks and nine shuttle cells. Mounts w_01–w_04 map respectively to beam-1–beam-4, cells 1–4, armour 3, Standard Particle Beam; mounts 1/2 port, 3/4 starboard. Machine-readable draft: docs/tfs/blockade-runner-weapon-mapping.json. Arc angles deliberately null and verified false pending exact source boundary inspection. Run 51569433100 still in progress at inspection; no fresh screenshot artifact. Static count is not final rendered/source acceptance. No activation.
