@@ -267,7 +267,7 @@ function endTurn(s,die){
 }
 function resolveFighterShipDamage(s,choices,die=null){
  const previousAttack=s.fighterShipTier.attackIndex,previousGroup=s.fighterShipTier.groupIndex;
- const r=advanceFighterShipTier(s.fighterShipTier,Object.fromEntries([...s.ships,...neutralFixedGateTargets(s)].map(x=>[x.id,trial(x).condition.damage])),choices,die);
+ const r=advanceFighterShipTier(s.fighterShipTier,Object.fromEntries([...s.ships.map(x=>[x.id,trial(x).condition.damage]),...(s.jumpPoints??[]).filter(p=>p.fixedGate&&p.condition).map(p=>[p.id,p.condition.damage])]),choices,die);
  s.fighterShipTier=r.tier;s.baseSectionChoices=r.tier.baseSectionChoices??s.baseSectionChoices??{};
  for(const ship of s.ships){const t=trial(ship);t.condition.damage=r.states[ship.id];for(const result of r.log.filter(x=>x.targetId===ship.id))for(const e of result.exposures??[])applyExposure(t,{...e,turn:s.turn});ship.private_state.trial=projectTrial(t,s.turn);}
  commitFixedGateDamage(s,r.states);
