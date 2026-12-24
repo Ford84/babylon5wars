@@ -1,3 +1,4 @@
+import {commitFixedGateDamage} from './fixed-gate-targets.mjs';
 import {fireBlast} from './freedom-refit-weapon-rules.mjs';
 import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {drawFirePlayerOrder} from './fire-player-order.mjs';
@@ -96,6 +97,7 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   ship.private_state.trial=projectTrial(t,s.turn);
  }
  s.baseSectionChoices=adjudication.baseSectionLedger;
+ commitFixedGateDamage(s,adjudication.states);
  const publicOutcomes=[...adjudication.outcomes.filter(o=>!tier.attacks.some(a=>a.id===o.attackId&&(a.cssComparison||a.mode==='Flash'))),...(adjudication.cssPublicOutcomes??[]).flatMap(o=>o.outcomes)].map(o=>cssPublicOutcome(o,aliases));
  record(s,'css_public_damage',{outcomes:publicOutcomes});
  if(adjudication.epEffects?.length)s.electroPulseDropouts={turn:s.turn,shots:[],index:0,effects:adjudication.epEffects,applied:false};
