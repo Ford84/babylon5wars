@@ -33,7 +33,7 @@ try{
     for(let i=0;i<3;i++){window.advanceFleet();await next();await next();}
     window.samples=[];window.recordSamples=true;
     const intervals=[];
-    for(let i=0;i<count;i++){const t=performance.now();window.advanceFleet();await next();await next();intervals.push(performance.now()-t);}
+    for(let i=0;i<count;i++){const before=window.samples.length,t=performance.now();window.advanceFleet();await next();await next();intervals.push(performance.now()-t);const deadline=performance.now()+30000;while(window.samples.length===before){if(performance.now()>deadline)throw Error('Fleet update produced no real render sample');await next();}}
     window.recordSamples=false;
     const resources=performance.getEntriesByType('resource'),pack=e=>({path:new URL(e.name).pathname,transferBytes:e.transferSize,encodedBytes:e.encodedBodySize,decodedBytes:e.decodedBodySize,durationMs:e.duration});
     const models=resources.filter(e=>new URL(e.name).pathname.startsWith('/models/')).map(pack),decoders=resources.filter(e=>new URL(e.name).pathname.includes('basis_transcoder')).map(pack);
