@@ -6,9 +6,13 @@ on:
       - 'research/independent-analysis/scripts/**'
       - '.github/workflows/independent-research.yml'
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: independent-research-extraction
+  cancel-in-progress: false
 jobs:
   hull-extraction:
+    if: github.ref == 'refs/heads/research/independent-analysis'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -17,6 +21,7 @@ jobs:
         with:
           node-version: '22'
       - run: node research/independent-analysis/scripts/extract-hulls.mjs
+      - run: node research/independent-analysis/scripts/resolve-hull-families.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -24,3 +29,13 @@ jobs:
           path: research/independent-analysis/datasets/
           if-no-files-found: error
           retention-days: 90
+      - name: Preserve validated research outputs
+        run: |
+          test "$(git branch --show-current)" = research/independent-analysis
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- research/independent-analysis/datasets/
+          if ! git diff --cached --quiet; then
+            git commit -m "Preserve validated R1B hull datasets and provisional family links"
+            git push origin HEAD:refs/heads/research/independent-analysis
+          fi
