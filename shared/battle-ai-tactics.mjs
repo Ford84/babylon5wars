@@ -154,6 +154,15 @@ export function scoreTacticalPosition(context,ship){
  const role=aiRolePreferences(ship,o.turn);
  let score=35*role.damage*(0.8*damageFraction+0.2*facingValue)+20*rangeValue+20*role.handling*handling+10*defenceValue+10*economy+5*cohesion;
  // Keep the approach useful even before weapons enter range or recharge.
+ // Guidance is measured from the projected launcher; travel range remains
+ // measured from the immutable launch hex. Never reward chasing a spent salvo.
+ let guidanceValue=0;
+ for(const a of o.ownBallistics??[]){
+  const target=context.targets.find(t=>t.id===a.targetId);
+  if(!target||!a.origin||Number.isFinite(a.maximumTravelRange)&&hexDistance(a.origin,target)>a.maximumTravelRange)continue;
+  if(!condition.powerOff&&!condition.commandDisabled&&!condition.shipDestroyed&&lineOfSight({shooter:ship,target,units:context.blockers}).clear)guidanceValue+=Math.min(4,a.count??1);
+ }
+ score+=Math.min(8,guidanceValue*2);
  score-=Math.max(0,distance-preferred)*0.65;
  score-=error/180*(profiles.length?1:3);
  score-=Math.max(0,reserve-(available-spent))*0.15;

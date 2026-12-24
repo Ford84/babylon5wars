@@ -45,3 +45,51 @@ test('specialised ships and multi-ship operations complete real combat turns',()
  assert.ok(results[1].sides.red.fighterLaunches>0,'carrier must launch purchased fighters');
  assert.ok(results[2].sides.red.shots>0,'Vorlon must use its weapon ledger');
 });
+
+test('registered missile, energy mine, Confederation and First One engagements complete production AI turns',()=>{
+ const results=runSimulationMatrix({names:['ballistic-missile','ballistic-mine','ballistic-confederation','ballistic-first-one'],seeds:[42],turnLimit:3});
+ for(const r of results){console.log(JSON.stringify(r));assertHealthy(r);}
+ assert.ok(results[0].phaseCounts.ballistic_launch>0,'missile engagement must reach ballistic launch');
+ assert.ok(results[1].phaseCounts.ballistic_launch>0,'mine engagement must reach ballistic launch');
+ assert.ok(results[0].sides.red.ballisticDispositions>0,'missiles must reach terminal resolution');
+});
+test('ballistic AI battle remains deterministic across JSON restoration after every action',()=>{
+ const options={seed:87,turnLimit:3};
+ const uninterrupted=simulateBattle('ballistic-missile',options);
+ const restored=simulateBattle('ballistic-missile',{...options,reloadEveryAction:true});
+ assertHealthy(uninterrupted);assertHealthy(restored);
+ assert.deepEqual(withoutTiming(restored),withoutTiming(uninterrupted));
+});
+
+test('passive missile and mine ships decline offensive ballistic launches',()=>{
+ for(const name of ['ballistic-missile','ballistic-mine']){
+  const result=simulateBattle(name,{seed:42,turnLimit:3,modes:{red:'passive',blue:'passive'}});
+  assertHealthy(result);
+  assert.ok(result.phaseCounts.ballistic_launch>0);
+  assert.equal(result.sides.red.ballisticDispositions,0);
+  assert.equal(result.sides.blue.ballisticDispositions,0);
+ }
+});
+
+ test('integrated ballistic AI fleet matrix completes bounded turns for both controllers across seeds',()=>{
+ const results=runSimulationMatrix({names:['ballistic-missile','ballistic-mine','ballistic-confederation','ballistic-first-one'],seeds:[1,87],turnLimit:3});
+ assert.equal(results.length,8);
+ for(const result of results){
+  console.log(JSON.stringify(result));
+  assertHealthy(result);
+  assert.ok(result.sides.red.actions>0&&result.sides.blue.actions>0);
+  assert.ok(result.phaseCounts.ballistic_launch>0);
+  if(result.stop==='turn-limit')assert.equal(result.completedTurns,3);
+ }
+ assert.ok(results.filter(r=>r.scenario==='ballistic-missile').some(r=>r.sides.red.ballisticDispositions>0));
+ });
+
+ test('specialist AI engagements recover identically after every authoritative action',()=>{
+ for(const name of ['ballistic-mine','ballistic-confederation','ballistic-first-one']){
+  const options={seed:42,turnLimit:3};
+  const uninterrupted=simulateBattle(name,options);
+  const recovered=simulateBattle(name,{...options,reloadEveryAction:true});
+  assertHealthy(uninterrupted);assertHealthy(recovered);
+  assert.deepEqual(withoutTiming(recovered),withoutTiming(uninterrupted),name);
+ }
+ });

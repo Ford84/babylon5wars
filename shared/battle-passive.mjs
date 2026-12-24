@@ -13,7 +13,7 @@ import {fighterTargeting} from './fighter-targeting.mjs';
 import {applyHangar} from './carrier-operations.mjs';
 import {commitRepairOrders} from './battle-self-repair.mjs';
 import {aiVorlonPower,aiVorlonAdjust} from './battle-ai-vorlon.mjs';
-import {aiHangarCommand,aiFighterMovement,aiFighterPivot,aiFighterOrders} from './battle-ai-carrier.mjs';
+import {aiHangarCommand,aiFighterMovement,aiFighterPivot,aiFighterOrders,aiFighterBallisticAssignments} from './battle-ai-carrier.mjs';
 import {prepareModernFire} from './vorlon-combat-bridge.mjs';
 import {fighterShipPreview} from './fighter-ship-combat.mjs';
 import {fighterOperationalStats} from './fighter-support.mjs';
@@ -21,7 +21,7 @@ import {environmentalResistance} from './terrain-hazards.mjs';
 import {chooseSatelliteCombatPivot} from './battle-ai-tactics.mjs';
 import {satellitePivotOptions} from './orbital-satellite.mjs';
 import {aiNavigationCommand} from './battle-ai-navigation.mjs';
-import {aiEWCommand,aiFireCommand} from './battle-ai-combat.mjs';
+import {aiEWCommand,aiFireCommand,aiReserveBallisticDefence} from './battle-ai-combat.mjs';
 import {validateFireDeclaration} from './fire-orders.mjs';
 import {inDarkMatter,darkMatterContact} from './dark-matter-battle.mjs';
 import {AI_LIMITS,aiObservation,decideBasicAI,rankAITargets} from './battle-ai.mjs';
@@ -36,8 +36,8 @@ import {repairOptionsForOwner} from './battle-self-repair.mjs';
 import {attachedPod,podMovementOptions} from './breaching-pod-battle.mjs';
 import {sourceGrapple} from './grappling-claw-battle.mjs';
 import {marineOptions} from './boarding-battle.mjs';
-import {ballisticDefenceView} from './ballistic-ship-tier.mjs';
-import {unitLaunchOptions,ballisticLaunchUnits} from './ballistic-battle.mjs';
+import {ballisticDefenceView,aiBallisticDefenceAssignments,ballisticFighterAttacks} from './ballistic-ship-tier.mjs';
+import {aiBallisticLaunchCommand} from './ballistic-battle.mjs';
 import {passivePowerChoices} from './advanced-ship-state.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {incomingShipAspects} from './small-craft-pulse.mjs';
@@ -96,7 +96,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='fighter_damage'){const p=fighterExchangePrompt(s.fighterExchange),t=p.shadowTendril;command={type:'fighter-damage',slot:t?.slot??p.slots[0],...(t?{tendrilChoice:'tendril:'+([...t.options].sort((a,b)=>b.absorb-a.absorb||a.stored-b.stored||a.tendril-b.tendril)[0].tendril)}:{})};}
   else if(s.phase==='power'){const t=trial(ship),e=effectiveCondition(t,s.turn);command={type:'power',...passivePowerChoices(hullProfile(t.libraryId),t,s.turn,e.destroyedSystems,e.reactorLoss)};}
   else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
-  else if(s.phase==='ballistic_launch'){const eligible=ballisticLaunchUnits(s).find(x=>x.owner_id===id&&!s.unitPhaseLocks?.[x.id]&&unitLaunchOptions(x,attackShips(s),s.turn,{map:MAP_PRESETS[s.mapPreset]??MAP_PRESETS.standard,terrain:s.scenario?.terrainType,blockingHexes:terrainBlockingHexes(s.scenario)}).length);command={type:'ballistic-launch',shipId:eligible.id,orders:[]};}
+  else if(s.phase==='ballistic_launch'){command=aiBallisticLaunchCommand(s,id,attackShips(s),{targetPolicy:unitId=>{if(behaviour!=='basic')return {visibleIds:[]};const unit=attackShips(s).find(u=>u.id===unitId),o=aiObservation(s,id,unit,'ballistic-launch');return {preferredId:decideBasicAI(o).targetId,ranked:rankAITargets(o),visibleIds:[...o.enemies.filter(e=>!e.contactOnly).map(e=>e.id),...o.enemyFighters.map(e=>e.id)]};}});}
   else if(s.phase==='ew_commit'){
    command={type:'ew',defensive:0,offensive:{}};
    const t=trial(ship),hull=hullProfile(t.libraryId);
@@ -137,17 +137,18 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    const ships=attackShips(s),directions={};
    for(const [key,choices] of incomingShipAspects(s.declarations,ships,id))directions[key]=choices[0];
    for(const o of [...Object.values(s.fighterOrders||{}).flat(),...Object.values(s.flyerOrders||{}).flat()]){const source=ships.find(x=>x.id===o.attackerId),target=ships.find(x=>x.id===o.targetId);if(!source||!target||target.owner_id!==id)continue;const aspect=facingDirections(source,target);if(aspect.requiresChoice)directions[source.id+':'+target.id]=aspect.choices[0];}
-   const ballistic=ballisticDefenceView(s,ships,id);
-   command={type:'defence',assignments:[],directions,shieldChoices:automaticShieldDecisions(battleShieldDecisions(s,ships,id)),ballisticDirections:Object.fromEntries(ballistic.filter(a=>a.requiresAspect).map(a=>[a.id,a.aspectChoices[0]])),ballisticShieldChoices:automaticShieldDecisions(ballistic.filter(a=>a.shieldChoices.length).map(a=>({attackId:a.id,choices:a.shieldChoices})))};
+   const ballistic=ballisticDefenceView(s,ships,id),coverage=new Map();
+   command={type:'defence',assignments:[],fighterAssignments:aiFighterBallisticAssignments(ships.filter(f=>f.owner_id===id&&f.kind==='fighter-flight'),Object.values(s.fighterOrders??{}).flat(),ballisticFighterAttacks(s,ships,id),s.turn,s.scenario?.firstOneRules??{},coverage),ballisticAssignments:aiBallisticDefenceAssignments(s,ships,id,[],coverage),directions,shieldChoices:automaticShieldDecisions(battleShieldDecisions(s,ships,id)),ballisticDirections:Object.fromEntries(ballistic.filter(a=>a.requiresAspect).map(a=>[a.id,a.aspectChoices[0]])),ballisticShieldChoices:automaticShieldDecisions(ballistic.filter(a=>a.shieldChoices.length).map(a=>({attackId:a.id,choices:a.shieldChoices})))};
   }else fail('Passive opponent reached an unsupported phase');
   if(ship&&['power','ew','jump','vortex','hangar','fire'].includes(command.type))command.shipId=ship.id;
   let decision=null,targetShipId=null;
   if(policy)command=policy({state:s,actorId:id,ship,command,ships:attackShips(s)});
   else if(behaviour==='basic'){
+   if(command.type==='ballistic-launch'){const source=s.ships.find(u=>u.id===command.shipId),counts=new Map();for(const m of command.orders??[])for(const a of m.salvos??[])counts.set(a.targetId,(counts.get(a.targetId)??0)+a.count);const targetId=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]?.[0];if(source&&targetId){targetShipId=source.id;decision={targetId,reason:'ballistic-target-coordination'};}}
    if(command.type==='fighter-orders'){
     const observation=aiObservation(s,id,null,command.type),flights=activeSmallCraft(s).filter(f=>f.kind==='fighter-flight'&&f.owner_id===id).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]??{}}));
     const validateOrder=order=>{const a=flights.find(f=>f.id===order.attackerId),b=[...s.ships,...activeSmallCraft(s)].find(x=>x.id===order.targetId);try{return !!a&&!!b&&!inDarkMatter(s,b)&&(b.kind==='fighter-flight'?fighterTargeting: fighterShipPreview)(a,b,{turn:s.turn,weaponId:order.weaponId,blockingHexes:enormousBlockingHexes(s.ships)}).allowed;}catch(e){if(e instanceof RangeError)return false;throw e;}};
-    command={...command,orders:aiFighterOrders(observation,flights,{validateOrder})};decision={reason:'specialist-fighter-orders'};
+    command={...command,orders:aiFighterOrders(observation,flights,{validateOrder,ballisticAttacks:ballisticFighterAttacks(s,attackShips(s),id),firstOneRules:s.scenario?.firstOneRules??{}})};decision={reason:'specialist-fighter-orders'};
    }
    if(s.operations&&s.phase==='movement'&&['move','movement-done'].includes(command.type)&&currentMover(s)?.kind==='fighter-flight'&&!tractorTargetLink(s,currentMover(s).id)){
     const f=currentMover(s),observation=aiObservation(s,id,null,command.type);
@@ -192,6 +193,8 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      const validateShot=shot=>{try{validateFireDeclaration({playerId:id,ships:units,fire:{shots:[shot]},turn:s.turn,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,blockingHexes:terrainBlockingHexes(s.scenario)});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
      const validateOrders=orders=>{try{prepareModernFire({ship:units.find(x=>x.id===ship.id),ships:units,trial:trial(ship),turn:s.turn,orders,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
      command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot,validateOrders});
+     const threatCount=(s.ballisticSalvos??[]).filter(a=>a.turn===s.turn&&!a.cancelled&&!a.resolved&&!a.proximity&&a.targetId===ship.id).reduce((n,a)=>n+a.count,0);
+     command=aiReserveBallisticDefence(observation,command,threatCount,validateShot);
       const bomb=shadowBombLaunchOptions(s,ship);
       if(bomb?.ready)command=aiShadowBombFire(observation,command,bomb,decision.targetId,{validateOrder:order=>{try{validateShadowBombOrder(s,ship,order);return true;}catch(e){if(e instanceof RangeError)return false;throw e;}}});
     }

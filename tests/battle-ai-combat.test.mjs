@@ -71,3 +71,16 @@ test('stationary AI attacks resolve through the normal engine and complete the t
  assert.ok(s.turn>before||s.status==='finished');
  assert.ok(s.journal.some(e=>e.type==='fire_revealed'));
 });
+
+test('committed piercing missile retains visible target EW even when conventional preference changes',()=>{
+ const o=aiObservation(fresh(),'bot',own(fresh()),'ew');
+ const other={...o.enemies[0],id:'other'};
+ const observation={...o,enemies:[...o.enemies,other],ownBallistics:[{targetId:'a',missileType:'P',count:1,origin:{q:6,r:7}}]};
+ const command=aiEWCommand(observation,ew,'other');
+ assert.ok(command.offensive.a>=4);
+ assert.equal(command.offensive.other,undefined);
+ assert.equal(command.offensive.a+command.defensive,8);
+ const hidden=aiEWCommand({...observation,enemies:[{...o.enemies[0],contactOnly:true},other]},ew,'other');
+ assert.equal(hidden.offensive.a,undefined);
+ assert.deepEqual(aiEWCommand({...observation,terrainType:'nebula'},ew,'other').offensive,{});
+});
