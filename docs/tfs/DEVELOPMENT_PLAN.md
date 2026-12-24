@@ -106,3 +106,6 @@ Prior run 51587234260 succeeded; branch zero behind main at start. Installed sch
 
 ## TFS4D.4 — registered hull mechanics integration
 Prior workflow 51592598673 succeeded; zero behind main at start. Commit 0de31db replaces experimental hull fixture with permanent catalogue lookup for live condition, side-hit routing, weapon damage/overflow, criticals and destroyed output. Adds canonical beam profile, printed movement arrays, effective free thrust, reactor budget and compulsory EW allocation tests. These are component-level integration tests, not full battle command or movement execution acceptance. Numerical arc boundaries, source EW reduction review, firing/interception execution and full human/AI battle remain pending; no activation. CI pending.
+
+## TFS4D.5 — production SCS overlay browser acceptance
+Prior workflow 51595107507 succeeded; zero behind main at start. Commit 52cf23e mounts actual ShipSystems React component in Chromium via Vite, using permanent hull and canonical condition, checks live artwork and 277+9 cells, renders 21 ship and 3 shuttle marks, captures intact/damaged PNG and JSON. Test harness uses synthetic condition, not live battle; browser execution, exact production overlay geometry and manual visual inspection still pending. No activation or merge.
