@@ -76,3 +76,6 @@ TFS3H.2 run 51439325616 passed all 1590 regression tests, AI acceptance and cons
 
 ## TFS4B.1–5G — Blockade Runner reconstruction
 Consolidated editable review draft: docs/tfs/blockade-runner-draft.svg. Source-traced hull, reused library bodies, provisional weapon arcs, City font references, 277 ship cells and 9 shuttle cells, ratings, charts and information panels. Removed duplicate beam cell artwork; added unrounded movement reference (not verified printed table). Source counts, exact arcs, component resizing, overlaps, original typography and Chromium inspection remain open. No registration or activation. Branch was 29 commits behind main at consolidation; reconcile before acceptance. TFS4B.5G partial, not source-reviewed.
+
+## TFS4B.6D/E — source comparison
+Ubuntu run 51566222919 passed all required checks; screenshot artifact 17759922703 inspected against printed p87. Corrected reactor/cargo identities, armour placements, side thruster positioning, removed spurious structure outlines, restored sensor DEW diamond and printed speed 1–12 table. Forward thrust corrected to 18 cells; total 280 provisional cells. Updated screenshot assertion. Fresh rendering and source geometry/arc review remain required; no activation.
