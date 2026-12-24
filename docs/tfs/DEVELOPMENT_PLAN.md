@@ -91,3 +91,6 @@ Commit b1f5717 passed run 51571806611 including consolidated gate. Artifact 1776
 
 ## TFS4C–C.2 — pending operational mapping validation
 Mapping 9ab2ae2 contains 17 systems and 277 ship cells, physical thruster sections, explicit port/starboard/primary overrides and compulsory EW. Importer requires 612×792 rectangle bounds; e8dc9d8 normalises coordinates from 1087×1400. f4f5be8 adds tests for unique bounded cells, row totals, all d20 chart rolls, override targets, weapon tracks/arcs and EW. Live server EW validation and damage override lookup inspected. Pending CI, full importer acceptance, live movement/damage/critical and overlay tests on registered hull, source count reconciliation and shuttle coordinate mapping. No activation or merge.
+
+## TFS4C.3 — integrated condition and damage tests
+65c35fa adds experimental hull fixture using existing client battle registry, with verified flags only on fixture components because newCondition filters unverified systems. Exercises actual newCondition, hullThrusters, vorchanHitToken, standard volley armour and mount damage, resolveShipCritical and compulsory EW reduction. No production registration. CI pending; destruction, overlay and full importer acceptance remain outstanding. Fixture class and critical return contract require test confirmation.
