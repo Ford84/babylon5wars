@@ -1,3 +1,5 @@
+import {ballisticInterceptionValue} from './ai-ballistic-value.mjs';
+export {expectedSaturationHits,saturationInterceptionValue} from './ai-ballistic-value.mjs';
 import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
 import {segmentedAttackId} from './shadow-slicer.mjs';
 import {isFullSlicer,slicerDefensiveRating} from './shadow-stage6-weapons.mjs';
@@ -28,7 +30,7 @@ import {improvedDefensiveFire} from './first-one-supplementary.mjs';
 import {weaponTechnologyOrigin,hasFirstOneCapability} from './first-one-technology.mjs';
 // Authoritative ballistic ship tier, resolved before conventional ship fire.
 // Ballistic and conventional defensive allocations share the same reserve pool.
-import {ballisticDistance,ballisticImpact,saturationHits} from './ballistic-weapons.mjs';
+import {ballisticDistance,ballisticImpact} from './ballistic-weapons.mjs';
 import {ballisticSalvoProfile,ballisticWeaponOrigin,isExplosiveMineSalvo} from './ballistic-profiles.mjs';
 import {ballisticOriginSource,prepareBallisticShipAttack,advanceBallisticShipAttack,ballisticShipPreview} from './ballistic-ship-impact.mjs';
 import {hullProfile} from './hull-registry.mjs';
@@ -73,7 +75,7 @@ function automaticBallisticIntercept(entry,reserve,units,scenario={}){
  const incoming={category:'ballistic',technologyOrigin:ballisticWeaponOrigin(entry.salvo,ah)};
  return improvedDefensiveFire({defenderProfile:dh,incomingWeapon:incoming,defensiveWeapon:weapon,attackerProfile:ah,options:scenario.firstOneRules??{}}).automaticIntercept;
 }
-export function ballisticFighterAttacks(s,units,playerId){return incomingBallisticShips(s,units,playerId).map(e=>({id:e.salvo.id,count:e.salvo.count,source:e.source,target:e.target,ballistic:true,technologyOrigin:ballisticWeaponOrigin(e.salvo,sensorProfile(e.source)),launchHex:e.origin,interceptable:true,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null}));}
+export function ballisticFighterAttacks(s,units,playerId){return incomingBallisticShips(s,units,playerId).map(e=>({id:e.salvo.id,count:e.salvo.count,...(saturationDefenceEstimate(e,s,units)??{}),source:e.source,target:e.target,ballistic:true,technologyOrigin:ballisticWeaponOrigin(e.salvo,sensorProfile(e.source)),launchHex:e.origin,interceptable:true,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null}));}
 export function ballisticDefenceView(s,units,playerId){
  return incomingBallisticShips(s,units,playerId).map(e=>({
  id:e.salvo.id,mode:e.salvo.mode,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null,sourceId:e.source.id,targetId:e.target.id,sourceLabel:e.source.label,targetLabel:e.target.label,count:e.salvo.count,origin:e.salvo.origin,
@@ -255,17 +257,8 @@ export function chooseBallisticDamage(s,playerId,command){
 }
 
  // AI uses only legal reserved guns and observable salvo size, never concealed warheads.
-// Exact expectation over the authoritative D20 saturation table.
-export function expectedSaturationHits(count,targetNumber,step=4){
- if(count<=0)return 0;
- return Array.from({length:20},(_,i)=>saturationHits({count,targetNumber,roll:i+1,step})).reduce((a,b)=>a+b,0)/20;
-}
-export function saturationInterceptionValue({count,targetNumber,step=4,modifier=0,automatic=0,gain=0,automaticGain=0,damage=1}){
- const remaining=Math.max(0,count-automatic),number=targetNumber-modifier;
- return Math.max(0,expectedSaturationHits(remaining,number,step)-expectedSaturationHits(Math.max(0,remaining-automaticGain),number-gain,step))*damage;
-}
 function saturationDefenceEstimate(e,s,units){
- if(e.salvo.mode!=='saturation'||isBallisticCraft(e.target)||chameleonDisguised(cssOf(e.target)))return null;
+ if(isBallisticCraft(e.target)||chameleonDisguised(cssOf(e.target)))return null;
  const profile=ballisticSalvoProfile(e.salvo),dice=profile.damageDice;
  try{
   const p=ballisticShipPreview({salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,lastHexEntry:s.lastHexEntry??{},direction:e.aspect.choices?.[0],shieldId:e.shield.choices?.[0]?.id??e.shield.choices?.[0],firstOneRules:s.scenario?.firstOneRules??{}});
@@ -288,7 +281,7 @@ export function aiBallisticDefenceAssignments(s,units,playerId,ordinaryAssignmen
    const covered=coverage.get(c.e.salvo.id)??{automatic:0,modifier:0};
    const remaining=Math.max(0,c.e.salvo.count-covered.automatic),gain=Math.max(0,-c.base-(c.group?covered.groups?.[c.group]??0:0));
    const estimate=estimates.get(c.e.salvo.id);
-   const score=estimate?saturationInterceptionValue({...estimate,count:c.e.salvo.count,modifier:covered.modifier,automatic:covered.automatic,gain:c.automatic?0:gain,automaticGain:Number(c.automatic)}):remaining===0?0:c.automatic?100+remaining:Math.max(0,Math.min(gain,6-covered.modifier))*remaining;
+   const score=ballisticInterceptionValue({...estimate,count:c.e.salvo.count},{modifier:covered.modifier,automatic:covered.automatic,gain:c.automatic?0:gain,automaticGain:Number(c.automatic)});
    return {...c,gain,score};
   }).filter(c=>c.score>0).sort((a,b)=>b.score-a.score||Number(b.automatic)-Number(a.automatic)||candidates.filter(x=>gunKey(x.r)===gunKey(a.r)&&!used.has(gunKey(x.r))).length-candidates.filter(x=>gunKey(x.r)===gunKey(b.r)&&!used.has(gunKey(x.r))).length||gunKey(a.r).localeCompare(gunKey(b.r))||a.e.salvo.id.localeCompare(b.e.salvo.id));
   const c=ranked[0];if(!c)break;

@@ -157,3 +157,13 @@ test('saturation defence uses exact D20 expectation and marginal damage preventi
  assert.equal(saturationInterceptionValue({...a,modifier:24}),0);
  assert.equal(saturationInterceptionValue({...a,automatic:6}),0);
 });
+
+import {ballisticInterceptionValue} from '../shared/ai-ballistic-value.mjs';
+test('ballistic interception has no artificial six point cap',()=>{
+ const a={count:1,targetNumber:16,damage:11};
+ assert.ok(ballisticInterceptionValue(a,{modifier:8,gain:2})>0);
+ assert.equal(ballisticInterceptionValue(a,{modifier:16,gain:2}),0);
+ assert.ok(ballisticInterceptionValue({count:3},{modifier:8,gain:2})>0);
+ assert.equal(ballisticInterceptionValue({count:3},{automatic:3,gain:2}),0);
+ assert.ok(ballisticInterceptionValue({count:3},{modifier:0,gain:2})>ballisticInterceptionValue({count:3},{modifier:8,gain:2}));
+});

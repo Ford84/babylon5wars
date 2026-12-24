@@ -1,3 +1,4 @@
+import {ballisticInterceptionValue} from './ai-ballistic-value.mjs';
 import {fighterDefensiveReserve,resolveFighterDefensiveFire} from './fighter-defensive-fire.mjs';
 import {planFighterLaunches} from './partial-fighter-launch.mjs';
 import {validateCarrierBayOrders} from './carrier-bay-operations.mjs';
@@ -134,10 +135,10 @@ export function aiFighterBallisticAssignments(flights,orders,attacks,turn,firstO
      try{
       const result=resolveFighterDefensiveFire({flight,turn,weaponId:o.weaponId,assignments:[{groupId:group.id,attackId:attack.id}],attacks:[attack],defensiveInterceptMission:true,firstOneRules});
       const m=result.modifiers[attack.id],covered=coverage.get(attack.id)??{automatic:0,modifier:0},remaining=Math.max(0,(attack.count??1)-covered.automatic),automatic=m.contributions.filter(c=>c.automaticIntercept).length;
-      return [{attack,automatic,score:remaining===0?0:automatic?100+remaining:Math.max(0,6-covered.modifier)*Math.max(0,-m.total),value:Math.max(0,-m.total)}];
+      return [{attack,automatic,score:ballisticInterceptionValue({...attack,count:attack.count??1},{modifier:covered.modifier,automatic:covered.automatic,gain:Math.max(0,-m.total),automaticGain:automatic}),value:Math.max(0,-m.total)}];
      }catch(e){if(e instanceof RangeError)return [];throw e;}
     }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.attack.id.localeCompare(b.attack.id));
-    if(ranked.length){const x=ranked[0];out.push({flightId:flight.id,groupId:group.id,attackId:x.attack.id});used.add(group.id);const old=coverage.get(x.attack.id)??{automatic:0,modifier:0};coverage.set(x.attack.id,{automatic:old.automatic+x.automatic,modifier:old.modifier+x.value});}
+    if(ranked.length){const x=ranked[0];out.push({flightId:flight.id,groupId:group.id,attackId:x.attack.id});used.add(group.id);const old=coverage.get(x.attack.id)??{automatic:0,modifier:0};coverage.set(x.attack.id,{...old,automatic:old.automatic+x.automatic,modifier:old.modifier+x.value});}
    }
   }catch(e){if(!(e instanceof RangeError))throw e;}
  }
