@@ -575,3 +575,28 @@ test('SR1: Freedom 2258 all five reactor tracks route damage to the correct sect
   }
  }
 });
+
+for(const section of ['forward','port','starboard','aft'])test('SR2: Freedom '+section+' reactor loss preserves other sections and settles local craft',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id);
+ const rows=[{id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{'centauri-sentri-v3-2e-sf':8}}}},{id:'enemy',label:enemy.name,owner_id:'p2',q:14,r:10,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}];
+ let s=createBattle(rows,[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ let base=s.ships.find(u=>u.id==='base'),t=base.private_state.trial;
+ const reactor=h.scs.systems.find(v=>v.kind==='reactor'&&v.section===section);
+ t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.boxes+reactor.armour}).state;
+ const condition=effectiveCondition(t,s.turn);
+ assert.equal(!!condition.shipDestroyed,false);
+ assert.equal(!!condition.powerOff,false);
+ for(const mount of h.weaponMounts)assert.equal(condition.destroyedSystems.includes(mount.id),mount.section===section,mount.id);
+ for(const sys of h.scs.systems.filter(v=>v.kind==='hangar'))assert.equal(condition.destroyedSystems.includes(sys.id),sys.section===section,sys.id);
+ const options=hangarOptions(s,base);
+ assert.equal(options.rate,36);
+ assert.equal(options.lossRequired,14);
+ const loss=options.bays.filter(b=>b.section===section).flatMap(b=>b.occupants.map(v=>v.id));
+ assert.equal(loss.length,14);
+ applyHangar(s,base,{loss});
+ assert.equal(carrierBayOccupants(s,base).length,42);
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ assert.equal(hangarOptions(s,base).lossRequired,0);
+ assert.equal(hangarOptions(s,base).rate,36);
+ assert.equal(!!effectiveCondition(base.private_state.trial,s.turn).shipDestroyed,false);
+});
