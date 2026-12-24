@@ -22,7 +22,7 @@ test('neutral gate receives a launched torpedo through the authoritative ballist
   const s=createBattle(rows,[{user_id:'p1'},{user_id:'p2'}],'standard',{combatFlow:'automatic'});
   s.phase='fire_resolution';s.jumpPoints=[gate];s.declarations=[];s.defences=[];
   const a=s.ships[0];a.private_state.trial.ballisticLaunchers=initialiseBallisticLaunchers(base);
-  const target=neutralFixedGateTargets(s)[0],units=[a,target];
+  const target=neutralFixedGateTargets(s)[0],units=[...s.ships,target];
   const launch=commitShipBallistics(a,units,1,[{mountId:'plasma_forward',salvos:[{targetId:gate.id,count:1,mode:'normal'}]}],{hull:base});
   a.private_state.trial=launch.trial;s.ballisticSalvos=launch.salvos;
   assert.equal(incomingBallisticShips(s,units).length,1);
