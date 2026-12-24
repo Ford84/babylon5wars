@@ -1,3 +1,4 @@
+import {shipBallisticProfile} from './ballistic-profiles.mjs';
 import {slicerCharge} from './shadow-slicer.mjs';
 import {isSlicer,isHeavyStandardPiercing,slicerProfile} from './shadow-stage6-weapons.mjs';
 import {fighterOperationalStats,survivingFighter} from './fighter-support.mjs';
@@ -26,9 +27,23 @@ export const AI_FIRE_CHECK_LIMIT=512;
 export const supportedMode=m=>['Standard','Pulse','Flash','Raking'].includes(m)||/^Raking \([1-9][0-9]*\)$/.test(m);
 const targetEligible=(o,e)=>e&&!e.contactOnly&&!e.destroyed&&!e.withdrawn&&e.ownerId&&e.ownerId!==o.actorId;
 // Allocate a lock to useful batteries before adding more points to one lock.
-export function stationaryEWAllocation(available,cap,candidates,threat){
+// EW is committed secretly before enemy launches are revealed. Estimate only
+// from visible hull types and printed launcher capacity, not enemy inventories.
+export function stationaryOpeningBallisticPressure(o){
+ if(o.turn!==1)return 0;
+ return (o.enemies??[]).filter(e=>targetEligible(o,e)).reduce((sum,e)=>{
+  const h=hullProfile(e.libraryId),distance=hexDistance(o.ownShip,e);
+  return sum+(h?.weaponMounts??[]).reduce((n,m)=>{
+   const p=shipBallisticProfile(m.weaponId);
+   if(!p||p.proximity||!Number.isFinite(p.maximumLaunchRange)||distance>p.maximumLaunchRange)return n;
+   return n+(p.magazine||p.generated||p.confederationGenerated?1:Math.max(1,p.capacity??1));
+  },0);
+ },0);
+}
+export function stationaryEWAllocation(available,cap,candidates,threat,openingPressure=0){
  const offensive={};
- const fraction=threat>=3?.35:threat>=1?.5:.7;
+ const normalFraction=threat>=3?.35:threat>=1?.5:.7;
+ const fraction=Math.min(normalFraction,openingPressure>=8?.25:openingPressure>=4?.35:openingPressure>0?.5:1);
  let remaining=Math.min(cap,Math.ceil(available*fraction));
  const ranked=candidates.filter(x=>x.weight>0).sort((a,b)=>b.weight-a.weight||a.id.localeCompare(b.id));
  const piercing=ranked.find(x=>x.piercing);
@@ -61,7 +76,7 @@ function stationaryEWPlan(o,hull,t,e,available,cap){
   return [{id:target.id,weight:weight+(piercing?4:0),piercing}];
  });
  const threat=targets.filter(x=>hexDistance(shooter,x)<=15).reduce((n,x)=>n+(x.kind==='fighter-flight'?.5:1),0);
- return stationaryEWAllocation(available,cap,candidates,threat);
+ return stationaryEWAllocation(available,cap,candidates,threat,stationaryOpeningBallisticPressure(o));
 }
 export function aiEWCommand(o,baseline,targetId){
  const t=o.ownShip?.private_state?.trial,hull=hullProfile(t?.libraryId);

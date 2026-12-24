@@ -167,3 +167,16 @@ test('ballistic interception has no artificial six point cap',()=>{
  assert.equal(ballisticInterceptionValue({count:3},{automatic:3,gain:2}),0);
  assert.ok(ballisticInterceptionValue({count:3},{modifier:0,gain:2})>ballisticInterceptionValue({count:3},{modifier:8,gain:2}));
 });
+
+import {stationaryOpeningBallisticPressure} from '../shared/battle-ai-combat.mjs';
+test('opening ballistic pressure shifts station EW towards defence without exceeding sensor budget',()=>{
+ const targets=[{id:'a',weight:10},{id:'b',weight:8}];
+ assert.equal(stationaryEWAllocation(16,16,targets,3,12).defensive,12);
+ assert.equal(stationaryEWAllocation(16,16,targets,3,0).defensive,10);
+ assert.equal(stationaryEWAllocation(8,8,targets,3,12).defensive,6);
+ assert.equal(stationaryEWAllocation(16,2,targets,3,12).defensive,14);
+ const o=aiObservation(fresh(),'bot',own(fresh()),'ew');
+ assert.equal(stationaryOpeningBallisticPressure({...o,turn:2}),0);
+ assert.equal(stationaryOpeningBallisticPressure({...o,turn:1,enemies:[]}),0);
+ assert.equal(stationaryOpeningBallisticPressure({...o,turn:1,enemies:o.enemies.map(e=>({...e,contactOnly:true}))}),0);
+});
