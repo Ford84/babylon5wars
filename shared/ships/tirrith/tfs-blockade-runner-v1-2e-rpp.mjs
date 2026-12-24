@@ -2,7 +2,7 @@
 import mapping from './tfs-blockade-runner-mapping.mjs';
 export default {
  schemaVersion:2,importContractVersion:2,id:'tfs-blockade-runner-v1-2e-rpp',name:'Blockade Runner',faction:'Tirrith Free State',class:'heavy_combat',dataRevision:1,
- source:{publication:'Agents of Gaming — Raiders and Privateers',page:87,revision:'2E/RPP',classification:'official-aog',printedClass:'Heavy Combat Vessel',reviewNotes:['Printed page 87; source fingerprint and final artwork pending.']},
+ source:{publication:'Agents of Gaming — Raiders and Privateers',page:87,sha256:'5f03cc4e848d25d5b46acb89ebcf3c79194ec930315857b50b402e6536e44635',revision:'2E/RPP',classification:'official-aog',printedClass:'Heavy Combat Vessel',reviewNotes:['Printed page 87 (PDF page 88); full publication SHA-256 recorded; visual review identifies remaining artwork corrections.']},
  serviceYear:2249,combatPoints:320,rammingFactor:110,jumpDelay:null,initiativeBonus:6,extraPower:0,sensorStrength:8,
  engineEfficiency:{power:2,thrust:1},accelerationCost:2,pivotCost:[2,2],rollCost:[2,2],
  turnCost:Array.from({length:12},(_,i)=>Math.ceil((i+1)/2)),turnDelay:Array.from({length:12},(_,i)=>Math.ceil((i+1)/3)),
@@ -15,5 +15,5 @@ export default {
  damageDiagram:{status:'reconstructed-pending-production-review',totalBoxes:277,smallCraftBoxes:9,verifiedIndividualBoxes:true,verifiedArmour:true},
  sourceMechanics:[{id:'compulsory-defensive-ew',kind:'mechanic',description:'Compulsory defensive EW; critical reduction subject to final source review',sourceReference:'Raiders and Privateers pp27–28,87'},{id:'side-only-hit-routing',kind:'mechanic',description:'No forward or aft hit charts',sourceReference:'Raiders and Privateers p87'}],
  selectable:false,automaticCombatReady:false,completeForAutomaticCombat:false,modelDeferred:true,
- verification:{valid:false,issues:['Source fingerprint, production SCS visual acceptance, arc and EW review pending'],warnings:[],systemCount:17,damageBoxCount:277,mountCount:4,sourceReviewed:false,readyForCombat:false}
+ verification:{valid:false,issues:['Production SCS visual corrections, independent arc and EW review pending'],warnings:[],systemCount:17,damageBoxCount:277,mountCount:4,sourceReviewed:false,readyForCombat:false}
 };
