@@ -1,0 +1,71 @@
+{
+  "publication": "Wars of the Centauri Republic",
+  "revision": 1,
+  "url": "https://www.dropbox.com/scl/fi/sx5n0da8kkgrht7mmvf7m/wotc.pdf?rlkey=514pm7b8wvn71zycx9glrrjlk&dl=0",
+  "method": "Original publication extracted text; printed pages; PDF hash and visual inspection pending",
+  "relationships": [
+    [
+      "Balcirax",
+      "Balciron",
+      37,
+      "explicit variant"
+    ],
+    [
+      "Falenna",
+      "Balciron",
+      37,
+      "design derivative; publication labels Falenna base hull"
+    ],
+    [
+      "Kasta",
+      "Celerian",
+      38,
+      "explicit variant"
+    ],
+    [
+      "Nalor",
+      "Celerian",
+      38,
+      "explicit variant"
+    ],
+    [
+      "Leevan",
+      "Navask",
+      38,
+      "explicit variant; prepared hull not assumed registered"
+    ],
+    [
+      "Valtor",
+      "Optine",
+      40,
+      "explicit variant"
+    ],
+    [
+      "Tatros",
+      "Jenas",
+      40,
+      "explicit variant"
+    ],
+    [
+      "Legion A/B",
+      "Legion",
+      40,
+      "common series alternative armament"
+    ]
+  ],
+  "distinct": [
+    [
+      "Talvan",
+      "Celerian",
+      40,
+      "replacement, both base hulls"
+    ],
+    [
+      "Strela",
+      "Falenna",
+      39,
+      "replacement, both base hulls"
+    ]
+  ],
+  "status": "partial; no master index changes"
+}
