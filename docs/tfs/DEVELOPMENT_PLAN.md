@@ -100,3 +100,6 @@ Prior acceptance run 51578016993: 1767/1767, typography, AI and merge gate passe
 
 ## TFS4D.2 — permanent hull identity
 Added tfs-blockade-runner-v1-2e-rpp using v2 imported definition and normal registry (fcddaba, b59d603). No activation manifest or evidence changes. Uses canonical heavy_combat class, existing mapping and weapon card. Registration regression 0182dc3 checks permanent lookup, 17 condition tracks, 277 boxes, weapon resolution and inactive status. Source hash, production artwork and shuttle coordinates, arc verification, final EW review, movement and power acceptance remain pending. Draft verification.valid=false intentionally. CI not yet confirmed; no merge.
+
+## TFS4D.3 — permanent SCS assets
+Prior run 51587234260 succeeded; branch zero behind main at start. Installed schematic and live SVG (d72c962, 9e6d731), scaled draft coordinates to canonical 612x792 with independent axes matching existing mapping. Live SVG uses presentation attributes instead of inline styles to satisfy ScsArtwork allowlist; font faces rely on app fonts. Hull asset URL and nine shuttle rectangles registered (8d2c594). Static asset and shuttle mapping regression added (2b4af4f). Production React rendering and visual comparison remain unverified, as do final source fingerprint, arcs and EW review. No activation or merge. Fresh CI pending.
