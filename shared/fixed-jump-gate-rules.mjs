@@ -1,3 +1,4 @@
+import {advancedJumpDetonationRisk} from './advanced-jump-recharge.mjs';
 // Rules Compendium: Fixed Jump Gates; Kitchen Sink 10.3.9.
 export function fixedGateLimits(condition={}){
  const tracks=condition.damage?.tracks;
@@ -19,7 +20,7 @@ export function fixedGateClose(point,turn,reason){
 }
 
 /** Resolve eligible requests in the formation segment. Rolls are supplied by the authoritative dice engine. */
-export function resolveFixedGateRequests(point,turn,requests,roll){
+export function resolveFixedGateRequests(point,turn,requests,roll,detonationRoll){
  const eligible=requests.filter(r=>fixedGateActivationAllowed(point,turn,r.distance)&&Number.isInteger(r.duration)&&r.duration>=1&&r.duration<=fixedGateLimits(point.condition).duration);
  if(!eligible.length)return null;
  const nearest=Math.min(...eligible.map(r=>r.distance));
@@ -37,6 +38,14 @@ export function resolveFixedGateRequests(point,turn,requests,roll){
   winner=tied[0];
  }
  const request=contenders.find(r=>r.ownerId===winner);
+ const risk=advancedJumpDetonationRisk(point.condition?.damage?.tracks?.['jump-engine']?.marked??0,10,0);
+ if(risk){
+  if(typeof detonationRoll!=='function')throw new RangeError('Damaged fixed gate requires an authoritative detonation roll');
+  const die=detonationRoll(100);
+  if(!Number.isInteger(die)||die<1||die>100)throw new RangeError('Invalid jump engine check');
+  point.lastJumpCheck={turn,roll:die,risk,exploded:die<=risk};
+  if(die<=risk){point.condition.damage.shipDestroyed=true;point.destroyed=true;fixedGateClose(point,turn,'jump-engine-explosion');return null;}
+ }
  Object.assign(point,{status:'open',openedTurn:turn,activeTurn:turn,closeAfterTurn:turn+request.duration-1,requestedBy:winner});
  return request;
 }
