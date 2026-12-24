@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createBattle,executeBattle} from '../shared/automated-battle.mjs';
+import {createBattle,executeBattle,requiredActors} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {seededDie} from '../scripts/ai-battle-simulation.mjs';
 const id='tfs-blockade-runner-v1-2e-rpp';
@@ -17,6 +17,6 @@ test('human-issued Blockade Runner orders enforce EW and complete a battle turn'
  send('p2',{type:'ew',defensive:8});
  for(const p of s.moveOrder)send(p,{type:'movement-done'});
  assert.equal(s.phase,'fire_commit');
- for(const p of ['p1','p2'])send(p,{type:'fire',fire:{shots:[]}});
+ for(let i=0;s.phase==='fire_commit'&&i<2;i++){const p=requiredActors(s)[0];assert.ok(p);send(p,{type:'fire',fire:{shots:[]}});}
  assert.equal(s.turn,2);assert.equal(s.phase,'power');
 });
