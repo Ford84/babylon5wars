@@ -67,3 +67,12 @@ test('concealed enemy ballistic commitments, ammunition, readiness and EW do not
  assert.deepEqual(aiObservation(s,'bot',s.ships[1],'ew'),before);
  assert.deepEqual(rankAITargets(aiObservation(s,'bot',s.ships[1],'ew')),rankAITargets(before));
 });
+
+ test('own ballistic commitments coordinate target ranking only within travel range',()=>{
+ const o=view([target('a',3,0),target('b',3,0)]);
+ const salvo={targetId:'b',count:10,origin:{q:0,r:0},maximumTravelRange:3};
+ const ranked=rankAITargets({...o,ownBallistics:[salvo]});
+ assert.equal(ranked[0].targetId,'b');assert.equal(ranked[0].ballisticCoordination,8);
+ assert.equal(rankAITargets({...o,ownBallistics:[{...salvo,maximumTravelRange:2}]})[0].targetId,'a');
+ assert.equal(rankAITargets({...o,enemies:[o.enemies[0],{...o.enemies[1],destroyed:true}],ownBallistics:[salvo]})[0].targetId,'a');
+ });
