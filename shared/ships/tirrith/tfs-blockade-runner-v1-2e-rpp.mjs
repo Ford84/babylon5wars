@@ -8,7 +8,7 @@ export default {
  turnCost:Array.from({length:12},(_,i)=>Math.ceil((i+1)/2)),turnDelay:Array.from({length:12},(_,i)=>Math.ceil((i+1)/3)),
  turnCostRatio:{numerator:1,denominator:2},turnDelayRatio:{numerator:1,denominator:3},
  defence:{forward:13,aft:13,port:12,starboard:12},shuttles:1,hangarRate:1,hangar:{fighters:0,shuttles:1,shuttleThrust:4,shuttleArmour:0,shuttleDefence:[8,9],shuttleDamageBoxes:9},fighterComplement:[],
- weapons:[{id:'standard-particle-beam',mounts:4}],weaponMounts:mapping.weaponMounts.map(m=>({...m,arc:{...m.arc,verified:false}})),
+ weapons:[{id:'standard-particle-beam',mounts:4}],weaponMounts:mapping.weaponMounts,
  scs:{...mapping.scs,systems:mapping.scs.systems.map(s=>({...s,verified:true,...(s.kind==='cargo'?{transferRate:1}: {})}))},hitCharts:mapping.hitCharts,hitLocationOverrides:mapping.hitLocationOverrides,hitRouting:mapping.hitRouting,compulsoryDefensiveEW:mapping.compulsoryDefensiveEW,
  scsImage:'/images/tfs-blockade-runner-v1-schematic.svg',
  smallCraftDamageTracks:{ordinaryShuttles:[Array.from({length:9},(_,i)=>({id:'shuttle_1:'+(i+1),rect:[690+12*i,387,702+12*i,399].map((v,j)=>Math.round(v*(j%2?792/1400:612/1087)*1000)/1000)}))]},
