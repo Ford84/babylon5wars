@@ -27,7 +27,9 @@ try{
  await page.goto('http://127.0.0.1:5173/');
  await page.evaluate(async()=>{
   const React=(await import('/node_modules/.vite/deps/react.js')).default;
-  const {createRoot}=await import('/node_modules/.vite/deps/react-dom_client.js');
+  const client=await import('/node_modules/.vite/deps/react-dom_client.js');
+  const createRoot=client.createRoot??client.default?.createRoot;
+  if(typeof createRoot!=='function')throw new Error('React DOM client createRoot export unavailable');
   const {default:ShipSystems}=await import('/src/ShipSystems.jsx');
   const {newCondition}=await import('/shared/ship-condition.mjs');
   const id='tfs-blockade-runner-v1-2e-rpp',condition=newCondition(id);
