@@ -1,4 +1,4 @@
-import {commitFixedGateDamage} from './fixed-gate-targets.mjs';
+import {commitFixedGateDamage,neutralGateChoice} from './fixed-gate-targets.mjs';
 import {fireBlast} from './freedom-refit-weapon-rules.mjs';
 import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {drawFirePlayerOrder} from './fire-player-order.mjs';
@@ -175,7 +175,11 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  const adjudication=adjudicateVorchanShipTier({firePlayerOrder:s.firePlayerOrder,turn:s.turn,ships:s.fireSnapshot,attacks:fire.results,rollJournal:s.dice,defenderChoices:choices,scenario:s.scenario,baseSectionLedger:s.baseSectionInitial??s.baseSectionChoices??{},initialDamage:Object.fromEntries(ships.map(x=>[x.id,x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):trial(x).condition.damage]))});
  if(adjudication.complete&&s.operations)for(const x of activeShuttles(s)){const d=adjudication.states[x.id];if(d){applyShuttleDamageState(x,d,s.turn);}}
  s.attacks=fire.results;s.pending=adjudication.pending.map(x=>({...x,targetId:fire.results.find(a=>a.id===x.attackId).targetId}));
- if(!adjudication.complete)return;
+ if(!adjudication.complete){
+  const p=s.pending[0],neutral=neutralGateChoice(s,p,die);
+  if(neutral){const key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming',fighterSlot:'fighterSlot',burstChoice:'burstChoices',epSlot:'epSlot',flashChoice:'flashChoices'}[p.type];if(!key)throw new RangeError('Unsupported neutral conventional damage choice');const old=s.choices[p.attackId]??{};s.choices[p.attackId]={...old,[key]:['burstChoice','flashChoice'].includes(p.type)?{...old[key],[p.index]:neutral.value}:neutral.value};return resolveShipTier(s,die,{attackShips,members,endTurn});}
+  return;
+ }
  commitFixedGateDamage(s,adjudication.states);
  s.baseSectionChoices=adjudication.baseSectionLedger;
  if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,stampFighterDamage(f,d,s.turn));const updates=s.defences.flatMap(x=>x.fighterUpdates||[]).filter(x=>x.id===f.id);for(const update of updates){mergeShadowPolarityHistory(f,update);if(update.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,update.lastWeaponTurn);for(const [key,value] of Object.entries(update.weaponHistory??{})) (f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
