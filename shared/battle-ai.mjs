@@ -81,8 +81,11 @@ export function rankAITargets(observation){
   // Integer-ish heuristic scores, not a rules modifier or damage prediction.
   const pressure=observation.fleetPressure?.[enemy.id]??0;
   const coordination=Math.min(5,pressure*2)-Math.min(18,Math.max(0,pressure-3)*(1+2*(enemy.damageFraction??0)));
-  const score=100-4*distance+12*arcFraction+threat+vulnerability-retreat+coordination;
-  return {targetId:enemy.id,score,distance,arcFraction,threat,vulnerability,retreat};
+  // Coordinate with our own live salvos, without pursuing targets outside their travel envelope.
+  const committed=(observation.ownBallistics??[]).filter(a=>a.targetId===enemy.id&&a.origin&&(!Number.isFinite(a.maximumTravelRange)||hexDistance(a.origin,enemy)<=a.maximumTravelRange)).reduce((n,a)=>n+Math.max(0,a.count??0),0);
+  const ballisticCoordination=Math.min(8,committed*2);
+  const score=100-4*distance+12*arcFraction+threat+vulnerability-retreat+coordination+ballisticCoordination;
+  return {targetId:enemy.id,score,distance,arcFraction,threat,vulnerability,retreat,ballisticCoordination};
  }).sort((a,b)=>b.score-a.score||a.distance-b.distance||a.targetId.localeCompare(b.targetId));
 }
 export function selectAITarget(observation){
