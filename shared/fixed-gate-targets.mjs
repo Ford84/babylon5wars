@@ -1,3 +1,5 @@
+import {finishShipTurn} from './ship-condition.mjs';
+import {settleFixedGateTurn} from './fixed-jump-gate-rules.mjs';
 import {fixedGateLimits,fixedGateClose} from './fixed-jump-gate-rules.mjs';
 // Neutral installations are combat targets, never fleet members or phase actors.
 export function neutralFixedGateTargets(battle){
@@ -18,5 +20,20 @@ export function commitFixedGateDamage(battle,states){
   if(limits.destroyed){point.condition.damage.shipDestroyed=true;point.destroyed=true;fixedGateClose(point,battle.turn,'destroyed');}
   else if(point.status==='open'&&(limits.duration===0||limits.engineDestroyed))fixedGateClose(point,battle.turn,'damage');
   else if(point.status==='closed'&&Number.isInteger(point.closedTurn))point.readyTurn=point.closedTurn+limits.delay;
+ }
+}
+
+export function finishFixedGateTurn(battle,die){
+ for(const point of battle.jumpPoints??[]){
+  if(!point.fixedGate||!point.condition||point.destroyed)continue;
+  if(point.condition.lastCriticalTurn!==battle.turn){
+   const unit=neutralFixedGateTargets(battle).find(u=>u.id===point.id);
+   if(!unit)continue;
+   const result=finishShipTurn(unit.private_state.trial,battle.turn,die);
+   point.condition=result.trial.condition;
+   commitFixedGateDamage(battle,{[point.id]:point.condition.damage});
+   if(result.results.length)battle.journal.push({turn:battle.turn,phase:battle.phase,type:'critical_checks',shipId:point.id,results:result.results});
+  }
+  settleFixedGateTurn(point,battle.turn);
  }
 }
