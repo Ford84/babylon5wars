@@ -194,9 +194,12 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      const units=attackShips(s).flatMap(u=>{if(u.owner_id===id||!inDarkMatter(s,u))return [u];const contact=darkMatterContact(s,id,u.id);return contact?[{...u,q:contact.q,r:contact.r}]:[];});
      const validateShot=shot=>{try{validateFireDeclaration({playerId:id,ships:units,fire:{shots:[shot]},turn:s.turn,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions,blockingHexes:terrainBlockingHexes(s.scenario)});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
      const validateOrders=orders=>{try{prepareModernFire({ship:units.find(x=>x.id===ship.id),ships:units,trial:trial(ship),turn:s.turn,orders,ewSnapshot:s.ewSnapshot,elintDisruptions:s.elintDisruptions});return true;}catch(e){if(e instanceof RangeError)return false;throw e;}};
-     command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot,validateOrders});
+     const trace=stepOnly?[]:null;
+     command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot,validateOrders,trace});
+     const offensiveBefore=trace?structuredClone(command.fire?.shots??[]):null;
      const threats=incomingBallisticThreats(s.ballisticSalvos,s.turn,ship.id);
      command=aiReserveBallisticDefence(observation,command,threats,validateShot);
+     if(trace)journal.push({type:'research_fire_plan',turn:s.turn,shipId:ship.id,ew:structuredClone(trial(ship).ewAllocation??null),condition:effectiveCondition(trial(ship),s.turn),position:{q:ship.q,r:ship.r,facing:ship.facing},targets:observation.enemies,threats,offensiveBefore,finalShots:structuredClone(command.fire?.shots??[]),trace});
       const bomb=shadowBombLaunchOptions(s,ship);
       if(bomb?.ready)command=aiShadowBombFire(observation,command,bomb,decision.targetId,{validateOrder:order=>{try{validateShadowBombOrder(s,ship,order);return true;}catch(e){if(e instanceof RangeError)return false;throw e;}}});
     }

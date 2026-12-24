@@ -153,7 +153,7 @@ export function stationaryFireScore(chance,damage,target,committed=0){
 export function stationaryFighterTargets(o){
  return (o.enemyFighters??[]).filter(f=>f.kind==='fighter-flight'&&f.status==='deployed'&&f.owner_id&&f.owner_id!==o.actorId&&!f.contactOnly&&f.fighters?.some(x=>survivingFighter(x,fighterOperationalStats(f)))).map(f=>({...f,hullClass:'fighter'})).sort((a,b)=>hexDistance(o.ownShip,a)-hexDistance(o.ownShip,b)||a.id.localeCompare(b.id)).slice(0,64);
 }
-export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()=>true,validateOrders=()=>true}={}){
+export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()=>true,validateOrders=()=>true,trace=null}={}){
  const original=o.ownShip?.private_state?.trial,hull=hullProfile(original?.libraryId);
  if(!original||!hull)return baseline;
  if(isCapacitorHull(hull))return aiVorlonFire(o,baseline,primaryTargetId,{validateOrders});
@@ -189,6 +189,7 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
     const rates=isSlicer(weapon)?(heavy?Array.from({length:charge},(_,i)=>charge-i):[charge]).filter(r=>r&&slicerProfile(weapon,r).modes.includes(mode)):variableRate(weapon)?[...new Set(weapon.firingOptions.map(x=>x.turns))].sort((a,b)=>b-a):[null];
     for(const rate of rates){
      const readiness=weaponReadiness({trial,mountId:mount.id,gun,turn:o.turn,mode,rateOfFireTurns:rate});
+     if(trace)trace.push({mountId:mount.id,gun,mode,rate,ready:readiness.ready,reason:readiness.reason??null});
      if(!readiness.ready)continue;
      const option=rateReadiness({weapon,history:trial.weaponReadiness[mount.id][gun],turn:o.turn,order:rate===null?{}:{rateOfFireTurns:rate}}).option;
      const targets=stationary&&Number.isFinite(weapon.fireControl?.[2])?(card.id==='flak-cannon'?[...fighters,...enemies]:[...enemies,...fighters]):enemies;
@@ -196,11 +197,14 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
       if(stationary&&!Number.isFinite(weapon.fireControl?.[targetFireControlIndex(target.hullClass)]))continue;
       if(!stationary&&++checks>perGunLimit)break;
       if(!guardianAllowsRole({weapon,trial,mountId:mount.id,role:'offensive',target}))continue;
-      if(!checkMountArc({shooter,target,arc:mount.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null}).allowed||!lineOfSight({shooter,target,units:[...enemies,...(o.friendlyPositions??[])]}).clear)continue;
+      const arcAllowed=checkMountArc({shooter,target,arc:mount.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null}).allowed,losClear=lineOfSight({shooter,target,units:[...enemies,...(o.friendlyPositions??[])]}).clear;
+      if(trace)trace.push({mountId:mount.id,gun,mode,targetId:target.id,arcAllowed,losClear});
+      if(!arcAllowed||!losClear)continue;
       if(stationary&&++checks>perGunLimit)break;
       const targetHull=target.kind==='fighter-flight'?{...fighterOperationalStats(target),class:'fighter'}:hullProfile(target.libraryId);
       const estimatedWeapon=isHeavyStandardPiercing(weapon,mode,rate)?{...weapon,fireControl:[4,2,0]}:weapon;
       const chance=Math.max(0,hitEstimate({shooter,target,targetHull,weapon:estimatedWeapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn})-(heavy&&mode==='Piercing'&&rate!==3?4:0));
+      if(trace)trace.push({mountId:mount.id,gun,mode,targetId:target.id,chance});
       const ammoType=stationary&&card.id==='medium-blast-cannon'?stationaryBlastAmmo(trial.weaponReadiness[mount.id][gun],{chance}):null;
       if(stationary&&card.id==='medium-blast-cannon'&&!ammoType)continue;
       const damage=meanDamage(option,hexDistance(shooter,target))+(ammoType==='penetrating'?2:0);
@@ -210,7 +214,8 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
       const order=(orders.get(target.id)??0)+1;
       if(order>100)continue;
       const shot={shipId:shooter.id,mountId:mount.id,gun,role:'offensive',targetId:target.id,mode,order,...(ammoType?{ammoType}:{}),...(rate===null?{}:{rateOfFireTurns:readiness.rateOfFireTurns??rate})};
-      if(validateShot(shot))best={shot,score,expected:chance*damage/20};
+      const valid=validateShot(shot);if(trace)trace.push({mountId:mount.id,gun,mode,targetId:target.id,valid,chance,damage});
+      if(valid)best={shot,score,expected:chance*damage/20};
      }
      if(checks>=perGunLimit)break;
     }

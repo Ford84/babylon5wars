@@ -95,7 +95,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
  }
  const stationStart=s.ships.find(x=>trial(x).libraryId===FREEDOM);
  const stationPosition=stationStart?{q:stationStart.q,r:stationStart.r}:null;
- let stationTranslated=false;
+ let stationTranslated=false;const stationTrace=[];
  const initial=Object.fromEntries(s.ships.map(x=>[x.id,marked(x)]));
  const ownerById=new Map(s.ships.map(x=>[x.id,x.owner_id]));
  const fireTurns={red:new Set(),blue:new Set()},approaches=new Map(),overshootKeys=new Set();
@@ -114,6 +114,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
   timings.push(performance.now()-t0);actions++;sides[actor].actions++;
   phaseCounts[phase]=(phaseCounts[phase]??0)+1;
   for(const event of s.journal??[]){
+   if(stationStart&&(event.type==='research_fire_plan'&&event.shipId===stationStart.id||event.type==='ballistic_salvo_disposition'&&event.targetId===stationStart.id||event.type==='ballistic_damage_resolved'||event.type==='weapons_fired'))stationTrace.push(event);
    if(event.type==='ballistic_salvo_disposition'){const owner=ownerById.get(event.sourceId);if(owner)sides[owner].ballisticDispositions++;}
    if(event.type==='ai_decision')reasons[event.reason]=(reasons[event.reason]??0)+1;
    if(event.type==='shadow_fighter_bomb_launched'){const owner=ownerById.get(event.shipId);if(owner){sides[owner].fighterLaunches+=event.count;sides[owner].shadowBombLaunches+=event.count;}}
@@ -149,7 +150,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
  for(const x of s.ships){const m=sides[x.owner_id];m.damageMarked+=Math.max(0,marked(x)-initial[x.id]);m.withdrawn+=Number(!!x.withdrawn);m.destroyed+=Number(effectiveCondition(trial(x),s.turn).shipDestroyed);}
  for(const id of owners)sides[id].turnsWithoutFire=Math.max(0,completedTurns-[...fireTurns[id]].filter(t=>t<=completedTurns).length);
  return {scenario:name,seed,modes,stop,error,winner:s.winner??null,completedTurns,turn:s.turn,phase:s.phase,actions,sides,phaseCounts,reasons,
-  ...(stationPosition?{stationTranslated}:{}),
+  ...(stationPosition?{stationTranslated,stationTrace}:{}),
   shadowFlights:(s.fighterFlights??[]).filter(f=>f.flightType===SHADOW_FIGHTER).map(f=>({id:f.id,carrierId:f.carrierId,owner:f.owner_id,count:f.fighters.length,status:f.status,launchedTurn:f.launchedTurn})),
   offBoardLive:s.ships.filter(x=>live(x,s.turn)&&!boardContains(MAP_PRESETS[s.mapPreset],x)).map(x=>x.id),
   timing:{elapsedMs:Math.round(performance.now()-started),p50Ms:Math.round(percentile(timings,.5)),p95Ms:Math.round(percentile(timings,.95)),maxMs:Math.round(Math.max(0,...timings))}};
