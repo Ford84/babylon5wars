@@ -79,3 +79,11 @@ test('fighter weapon orders require an observable enemy and legal geometry',()=>
  assert.deepEqual(aiFighterOrders(o,[f],{validateOrder:()=>false}),[]);
  assert.deepEqual(aiFighterOrders({...o,enemies:[]},[f]),[]);
 });
+
+import {stationFighterTarget} from '../shared/battle-ai-carrier.mjs';
+test('station fighters prioritise nearby hostile flights and avoid distant pursuit',()=>{
+ const home={id:'home',q:0,r:0},flight={q:1,r:0},ship={id:'ship',q:2,r:0},fighter={id:'fighter',kind:'fighter-flight',q:4,r:0},far={id:'far',kind:'fighter-flight',q:40,r:0};
+ assert.equal(stationFighterTarget(flight,[ship,fighter,far],home).id,'fighter');
+ assert.equal(stationFighterTarget(flight,[far],home).id,'home');
+ assert.equal(stationFighterTarget(flight,[ship,fighter],null).id,'ship');
+});
