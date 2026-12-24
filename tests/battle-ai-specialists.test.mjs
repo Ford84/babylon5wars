@@ -100,3 +100,17 @@ test('armed station launches its available fighter patrol without a visible targ
  const blocked=aiHangarCommand(ship,options,baseline,false,{validateTransfer:order=>!order.launchFighterSlots?.some(id=>id.startsWith('flight0:'))});
  assert.equal(blocked.launchFighterSlots.length,42);
 });
+
+import {fighterDefensiveReserve} from '../shared/fighter-defensive-fire.mjs';
+import {launchFighterGroup} from '../shared/partial-fighter-launch.mjs';
+test('hangar-launched fighters cannot intercept until the following turn',()=>{
+ const ship=battle('civilian-freedom-station-2258').ships[1];
+ const f={...newSentriFlight(),id:'patrol',kind:'fighter-flight',owner_id:'bot',carrierId:ship.id,status:'aboard'};
+ const state={turn:1,fighterFlights:[f]};
+ assert.throws(()=>fighterDefensiveReserve(f,1),RangeError);
+ const launched=launchFighterGroup(state,ship,{flightId:f.id,slots:[1,2,3,4,5,6]},()=>{});
+ assert.equal(launched.launchedTurn,1);
+ assert.throws(()=>fighterDefensiveReserve(launched,1),RangeError);
+ assert.ok(fighterDefensiveReserve(launched,2).groups.length>0);
+ assert.ok(fighterDefensiveReserve({...launched,launchedTurn:0},1).groups.length>0);
+});
