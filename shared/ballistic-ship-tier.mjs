@@ -268,7 +268,7 @@ export function aiBallisticDefenceAssignments(s,units,playerId,ordinaryAssignmen
    const covered=coverage.get(c.e.salvo.id)??{automatic:0,modifier:0};
    const remaining=Math.max(0,c.e.salvo.count-covered.automatic),gain=Math.max(0,-c.base-(c.group?covered.groups?.[c.group]??0:0));
    return {...c,gain,score:remaining===0?0:c.automatic?100+remaining:Math.max(0,Math.min(gain,6-covered.modifier))*remaining};
-  }).filter(c=>c.score>0).sort((a,b)=>b.score-a.score||gunKey(a.r).localeCompare(gunKey(b.r))||a.e.salvo.id.localeCompare(b.e.salvo.id));
+  }).filter(c=>c.score>0).sort((a,b)=>b.score-a.score||Number(b.automatic)-Number(a.automatic)||candidates.filter(x=>gunKey(x.r)===gunKey(a.r)&&!used.has(gunKey(x.r))).length-candidates.filter(x=>gunKey(x.r)===gunKey(b.r)&&!used.has(gunKey(x.r))).length||gunKey(a.r).localeCompare(gunKey(b.r))||a.e.salvo.id.localeCompare(b.e.salvo.id));
   const c=ranked[0];if(!c)break;
   const {r,e}=c,key=e.salvo.id,old=coverage.get(key)??{automatic:0,modifier:0};
   used.add(gunKey(r));coverage.set(key,{...old,automatic:old.automatic+Number(c.automatic),modifier:old.modifier+(c.automatic?0:c.gain),groups:{...old.groups,...(!c.automatic&&c.group?{[c.group]:-c.base}:{})}});
