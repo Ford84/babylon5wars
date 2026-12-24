@@ -150,10 +150,21 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
 }
 
  // Reserve legal interceptors after movement, using revealed incoming launch counts.
+export function stationaryDefencePriority(card,weapon,alreadyOffensive){
+ return -weapon.intercept+(card.id==='flak-cannon'?100:0)+(alreadyOffensive?0:10);
+}
+// Reserve a modest conventional screen from visible threats only. No access
+// to unrevealed enemy fire declarations; this is a tactical prediction.
+export function stationaryScreenDemand(o){
+ return Math.min(4,(o.enemies??[]).filter(e=>targetEligible(o,e)&&hexDistance(o.ownShip,e)<=15&&(hullProfile(e.libraryId)?.weaponMounts??[]).length>0).length*2);
+}
 export function aiReserveBallisticDefence(o,command,threatCount,validateShot){
- if(!Number.isFinite(threatCount)||threatCount<=0||!Array.isArray(command.fire?.shots))return command;
+ if(!Number.isFinite(threatCount)||!Array.isArray(command.fire?.shots))return command;
  const t=o.ownShip?.private_state?.trial,h=hullProfile(t?.libraryId);
  if(!h||isCapacitorHull(h))return command;
+ const stationary=aiRolePreferences(o.ownShip,o.turn).role==='stationary-combat';
+ const screen=stationary?stationaryScreenDemand(o):0;
+ if(threatCount<=0&&screen===0)return command;
  const projected=projectTrial(t,o.turn),condition=effectiveCondition(projected,o.turn);
  if(condition.shipDestroyed||condition.commandDisabled||condition.powerOff)return command;
  const shots=[...command.fire.shots],candidates=[];
@@ -168,14 +179,17 @@ export function aiReserveBallisticDefence(o,command,threatCount,validateShot){
     if(!weaponReadiness({trial:projected,mountId:m.id,gun,turn:o.turn,mode}).ready||!validateShot(shot))continue;
     const index=shots.findIndex(x=>x.mountId===m.id&&x.gun===gun);
     if(index>=0&&shots[index].role==='defensive')continue;
-    candidates.push({shot,index,score:-w.intercept+(index<0?10:0)});
+    candidates.push({shot,index,flak:card.id==='flak-cannon',score:stationary?stationaryDefencePriority(card,w,index>=0):-w.intercept+(index<0?10:0)});
    }
   }
  }
- const used=new Set();let remaining=Math.min(12,Math.ceil(threatCount));
+ const used=new Set();let remaining=stationary?Math.max(0,Math.ceil(threatCount))+screen:Math.min(12,Math.ceil(threatCount));
+ let ballisticRemaining=Math.max(0,Math.ceil(threatCount));
  for(const c of candidates.sort((a,b)=>b.score-a.score||a.shot.mountId.localeCompare(b.shot.mountId)||a.shot.gun-b.shot.gun)){
   const key=c.shot.mountId+':'+c.shot.gun;if(used.has(key)||remaining<=0)continue;
-  used.add(key);remaining--;
+  // The extra conventional screen uses dedicated flak only, not heavy batteries.
+  if(stationary&&ballisticRemaining<=0&&!c.flak)continue;
+  used.add(key);remaining--;ballisticRemaining--;
   if(c.index<0)shots.push(c.shot);else shots[c.index]=c.shot;
  }
  return {...command,fire:{...command.fire,shots}};

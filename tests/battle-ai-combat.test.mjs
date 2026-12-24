@@ -92,3 +92,16 @@ test('stationary batteries prefer effective fire and reduce concentration as exp
  assert.ok(stationaryFireScore(15,20,healthy,40)<stationaryFireScore(10,20,healthy,0));
  assert.ok(stationaryFireScore(15,20,damaged,40)<stationaryFireScore(15,20,healthy,40));
 });
+
+import {stationaryDefencePriority,stationaryScreenDemand} from '../shared/battle-ai-combat.mjs';
+test('stationary defence prioritises flak even over unused dual-purpose interceptors',()=>{
+ assert.ok(stationaryDefencePriority({id:'flak-cannon'},{intercept:-3},true)>stationaryDefencePriority({id:'standard-particle-beam'},{intercept:-3},false));
+ assert.ok(stationaryDefencePriority({id:'standard-particle-beam'},{intercept:-3},false)>stationaryDefencePriority({id:'standard-particle-beam'},{intercept:-3},true));
+});
+test('stationary conventional screen uses only nearby visible armed enemies',()=>{
+ const o=aiObservation(fresh(),'bot',own(fresh()),'fire');
+ assert.equal(stationaryScreenDemand(o),2);
+ assert.equal(stationaryScreenDemand({...o,enemies:o.enemies.map(e=>({...e,contactOnly:true}))}),0);
+ assert.equal(stationaryScreenDemand({...o,enemies:[]}),0);
+ assert.equal(stationaryScreenDemand({...o,enemies:o.enemies.map(e=>({...e,q:100,r:100}))}),0);
+});
