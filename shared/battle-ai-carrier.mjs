@@ -1,3 +1,4 @@
+import {fighterDefensiveReserve,resolveFighterDefensiveFire} from './fighter-defensive-fire.mjs';
 import {planFighterLaunches} from './partial-fighter-launch.mjs';
 import {validateCarrierBayOrders} from './carrier-bay-operations.mjs';
 import {configuredCarrierHull} from './hangar-bays.mjs';
@@ -73,7 +74,7 @@ function expectedFighterDamage(w){
  const m=/^(\d+)d(\d+)([+-]\d+)?$/i.exec(w.damage??'');
  return m?Number(m[1])*(Number(m[2])+1)/2+Number(m[3]??0):0;
 }
-export function aiFighterOrders(o,flights,{validateOrder=()=>true}={}){
+export function aiFighterOrders(o,flights,{validateOrder=()=>true,ballisticAttacks=[],firstOneRules={}}={}){
  const enemies=targets(o),blockingHexes=enormousBlockingHexes([...enemies,...(o.friendlyPositions??[])]),orders=[];
  for(const f of flights.filter(x=>x.owner_id===o.actorId&&x.status==='deployed')){
   const data=fighterFlightData(f.flightType),options=fighterWeaponReadiness(data,f,o.turn).filter(w=>w.ready&&!w.snapFire),individual=isVorlonAssaultFighter(data);
@@ -96,6 +97,9 @@ export function aiFighterOrders(o,flights,{validateOrder=()=>true}={}){
     if(!best||score>best.score)best={order,score,keys:fighterOrderKeys(f,data,w.id)};
    }catch(e){if(!(e instanceof RangeError))throw e;}
    if(best)choices.push(best);
+   const defensive={attackerId:f.id,weaponId:w.id,role:'defensive',defensiveInterceptMission:true};
+   const allocations=aiFighterBallisticAssignments([f],[defensive],ballisticAttacks,o.turn,firstOneRules);
+   if(allocations.length)choices.push({order:defensive,score:allocations.length*4,keys:fighterOrderKeys(f,data,w.id)});
   }
   // All current individual weapons have four shared slots (seven modes).
   // Ordinary flights keep the same shared-key rule, including tail guns.
@@ -107,4 +111,27 @@ export function aiFighterOrders(o,flights,{validateOrder=()=>true}={}){
   orders.push(...plans[0].orders);
  }
  return orders;
+}
+
+// Use the authoritative defensive resolver to check each candidate group.
+export function aiFighterBallisticAssignments(flights,orders,attacks,turn,firstOneRules={},coverage=new Map()){
+ const out=[],used=new Set();
+ for(const o of orders.filter(x=>x.role==='defensive'&&x.defensiveInterceptMission)){
+  const flight=flights.find(f=>f.id===o.attackerId);if(!flight)continue;
+  try{
+   const reserve=fighterDefensiveReserve(flight,turn,o.weaponId);
+   for(const group of reserve.groups){
+    if(used.has(group.id))continue;
+    const ranked=attacks.flatMap(attack=>{
+     try{
+      const result=resolveFighterDefensiveFire({flight,turn,weaponId:o.weaponId,assignments:[{groupId:group.id,attackId:attack.id}],attacks:[attack],defensiveInterceptMission:true,firstOneRules});
+      const m=result.modifiers[attack.id],covered=coverage.get(attack.id)??{automatic:0,modifier:0},remaining=Math.max(0,(attack.count??1)-covered.automatic),automatic=m.contributions.filter(c=>c.automaticIntercept).length;
+      return [{attack,automatic,score:remaining===0?0:automatic?100+remaining:Math.max(0,6-covered.modifier)*Math.max(0,-m.total),value:Math.max(0,-m.total)}];
+     }catch(e){if(e instanceof RangeError)return [];throw e;}
+    }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.attack.id.localeCompare(b.attack.id));
+    if(ranked.length){const x=ranked[0];out.push({flightId:flight.id,groupId:group.id,attackId:x.attack.id});used.add(group.id);const old=coverage.get(x.attack.id)??{automatic:0,modifier:0};coverage.set(x.attack.id,{automatic:old.automatic+x.automatic,modifier:old.modifier+x.value});}
+   }
+  }catch(e){if(!(e instanceof RangeError))throw e;}
+ }
+ return out;
 }

@@ -47,6 +47,10 @@ export const SCENARIOS=Object.freeze({
  'shadow-primordial-dreadnought':{rows:()=>pair({redQ:7,blueQ:11,redHull:SHADOW('dreadnought')+'-primordial',blueHull:L,redExtra:{fighterFlights:{[SHADOW_FIGHTER]:12}}}),operations:true,turns:3},
  'shadow-mixed-fleet':{rows:()=>[...pair({redQ:6,blueQ:12,redHull:SHADOW('cruiser'),blueHull:L,redExtra:{fighterFlights:{[SHADOW_FIGHTER]:3}}}),row('r2','red',6,18,1,0,SHADOW('carrier'),{fighterFlights:{[SHADOW_FIGHTER]:7}}),row('r3','red',6,21,1,0,SHADOW('dreadnought'),{fighterFlights:{[SHADOW_FIGHTER]:2}}),row('r4','red',6,12,1,0,SHADOW('destroyer')),row('r5','red',6,9,1,0,SHADOW('scout')),row('b2','blue',12,18,4,0,P),row('b3','blue',12,21,4,0,'centauri-octurion-v2-2e-sf')],operations:true,turns:3},
  'shadow-destroyer-screen':{rows:()=>[...pair({redQ:7,blueQ:11,redHull:'shadow-strike-destroyer-v4-2e-v4',blueHull:SHADOW('destroyer')}),row('r2','red',7,18,1,0,'shadow-patrol-cruiser-v1-2e-wa')],operations:true,turns:3},
+ 'ballistic-missile':{rows:()=>pair({redQ:7,blueQ:11,redHull:'earth-hyperion-missile-cruiser-v2-2e-sf'}),operations:true,turns:3},
+ 'ballistic-mine':{rows:()=>pair({redQ:7,blueQ:11,redHull:'narn-dagkar-v2-2e-sf'}),operations:true,turns:3},
+ 'ballistic-first-one':{rows:()=>pair({redQ:7,blueQ:11,redHull:'earth-hyperion-missile-cruiser-v2-2e-sf',blueHull:L}),operations:true,scenario:{firstOneRules:{automaticBallisticInterception:true}},turns:3},
+ 'ballistic-confederation':{rows:()=>pair({redQ:7,blueQ:11,redHull:'confederation-constellation-v1-2e-st'}),operations:true,turns:3},
  'large-fleet':{rows:()=>fleet(17),operations:true,map:'outer',turns:2}
 });
 export function seededDie(seed){
@@ -55,16 +59,16 @@ export function seededDie(seed){
 const trial=s=>s.private_state.trial;
 const live=(s,t)=>!s.withdrawn&&!effectiveCondition(trial(s),t).shipDestroyed;
 const marked=s=>Object.values(trial(s).condition.damage.tracks).reduce((n,x)=>n+(x.marked??0),0);
-function metrics(){return {actions:0,shots:0,hits:0,rawDamage:0,damageMarked:0,withdrawn:0,destroyed:0,overshoots:0,fighterLaunches:0,shadowBombLaunches:0,shadowBombRecoveries:0,shadowBombLosses:0,shadowFighterAttacks:0,turnsWithoutFire:0};}
+function metrics(){return {actions:0,shots:0,hits:0,rawDamage:0,damageMarked:0,withdrawn:0,destroyed:0,overshoots:0,fighterLaunches:0,shadowBombLaunches:0,shadowBombRecoveries:0,shadowBombLosses:0,shadowFighterAttacks:0,turnsWithoutFire:0,ballisticDispositions:0};}
 function nearest(ship,ships,turn){return ships.filter(x=>x.owner_id!==ship.owner_id&&live(x,turn)).sort((a,b)=>hexDistance(ship,a)-hexDistance(ship,b)||a.id.localeCompare(b.id))[0];}
 function percentile(values,p){if(!values.length)return 0;const a=[...values].sort((a,b)=>a-b);return a[Math.min(a.length-1,Math.ceil(a.length*p)-1)];}
-export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={red:'basic',blue:'basic'}}={}){
+export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={red:'basic',blue:'basic'},reloadEveryAction=false}={}){
  const scenario=SCENARIOS[name];if(!scenario)throw new RangeError('Unknown scenario '+name);
  const maxTurns=turnLimit??scenario.turns;
  if(!Number.isInteger(maxTurns)||maxTurns<1||!Number.isInteger(actionLimit)||actionLimit<1||owners.some(id=>!['basic','passive'].includes(modes[id])))throw new RangeError('Invalid simulation limits or modes');
  const die=seededDie(seed),started=performance.now(),timings=[],sides=Object.fromEntries(owners.map(id=>[id,metrics()]));
  const rows=scenario.rows(),shadowOutpost=outpostScenarioFromRows(rows);
- let s=createBattle(rows,players,scenario.map??'standard',{operations:scenario.operations,combatFlow:'automatic',initialDie:die,scenario:{vorlonStartingChargePolicy:'full',...(shadowOutpost?{shadowOutpost}:{})}});
+ let s=createBattle(rows,players,scenario.map??'standard',{operations:scenario.operations,combatFlow:'automatic',initialDie:die,scenario:{vorlonStartingChargePolicy:'full',...scenario.scenario,...(shadowOutpost?{shadowOutpost}:{})}});
  if(scenario.damage==='engine'){
   const ship=s.ships.find(x=>x.id==='r1'),h=hullProfile(trial(ship).libraryId),engine=h.scs.systems.find(x=>x.kind==='engine');
   trial(ship).condition.damage.tracks[engine.id].marked=Math.ceil(engine.boxes/2);
@@ -87,6 +91,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
   timings.push(performance.now()-t0);actions++;sides[actor].actions++;
   phaseCounts[phase]=(phaseCounts[phase]??0)+1;
   for(const event of s.journal??[]){
+   if(event.type==='ballistic_salvo_disposition'){const owner=ownerById.get(event.sourceId);if(owner)sides[owner].ballisticDispositions++;}
    if(event.type==='ai_decision')reasons[event.reason]=(reasons[event.reason]??0)+1;
    if(event.type==='shadow_fighter_bomb_launched'){const owner=ownerById.get(event.shipId);if(owner){sides[owner].fighterLaunches+=event.count;sides[owner].shadowBombLaunches+=event.count;}}
    if(event.type==='shadow_fighter_reabsorbed'||event.type==='shadow_fighter_lost'){const owner=ownerById.get(event.shipId);if(owner)sides[owner][event.type==='shadow_fighter_reabsorbed'?'shadowBombRecoveries':'shadowBombLosses']++;}
@@ -110,6 +115,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
     if(prev.closed&&prev.min<=preferred&&d1>=prev.min+2&&!overshootKeys.has(key)){overshootKeys.add(key);sides[ship.owner_id].overshoots++;}
    }
   }
+  if(reloadEveryAction)s=JSON.parse(JSON.stringify(s));
   // Catch an unexpected no-op without including transient journal metadata.
   const strip=x=>{const {journal,opponentBehaviour,...rest}=x;return rest;};
   if(JSON.stringify(strip(before))===JSON.stringify(strip(s))){stop='no-progress';error={turn,phase,actor,message:'Command did not change battle state'};break;}

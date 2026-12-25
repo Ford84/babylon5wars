@@ -62,7 +62,7 @@ test('Actual Dagkur guided combat launches on turns one and three, persists roun
   try{s=executeBattle(roundTrip(s),actor,action,die);}catch(e){throw Error('Dagkur turn '+s.turn+' '+s.phase+' '+JSON.stringify(action)+': '+e.message,{cause:e});}
   journal.push(...s.journal);
  }
- assert.equal(s.turn,4);assert.deepEqual(launches,[1,3]);
+ assert.equal(s.turn,4,JSON.stringify({phase:s.phase,steps,status:s.status,diceRequest:s.diceRequest,ballisticPending:s.ballisticPending,pending:s.pending,actors:requiredActors(s),lastEvents:journal.slice(-8)}));assert.deepEqual(launches,[1,3]);
  assert.equal(s.ships.find(x=>x.id==='a').private_state.trial.ballisticLaunchers.w_01.stored,18);
  assert.equal(s.ships.find(x=>x.id==='a').private_state.trial.ballisticLaunchers.w_02.stored,20);
  const owner=battleView(s,'p1').ships.find(x=>x.id==='a'),opponent=battleView(s,'p2').ships.find(x=>x.id==='a');

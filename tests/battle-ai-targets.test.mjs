@@ -43,3 +43,36 @@ test('real battle selects a target, replaces a destroyed target and persists cho
  assert.equal(selectAITarget(obs).targetId,'b');
  assert.equal(s.aiTargets['bot-ship'],'a','read-only decision does not change authoritative state');
 });
+
+test('fleet pressure rewards moderate concentration but redirects excessive fire against weakened targets',()=>{
+ const a=target('a',3,0,{damageFraction:.8}),b=target('b',3,0);
+ const o=view([a,b]);
+ assert.equal(rankAITargets({...o,fleetPressure:{a:2}})[0].targetId,'a');
+ assert.equal(rankAITargets({...o,fleetPressure:{a:15}})[0].targetId,'b');
+ assert.equal(rankAITargets({...o,fleetPressure:{a:15},enemies:[a,{...b,contactOnly:true}]})[0].targetId,'a');
+});
+
+test('concealed enemy ballistic commitments, ammunition, readiness and EW do not change AI observations',()=>{
+ const players=[{user_id:'p1'},{user_id:'bot'}];
+ const rows=[{id:'a',owner_id:'p1',q:3,r:10,facing:0},{id:'b',owner_id:'bot',q:6,r:7,facing:3}].map(x=>({...x,label:x.id,private_state:{trial:newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing)}}));
+ const s=createBattle(rows,players,'standard',{combatFlow:'automatic'});
+ s.phase='ew_commit';
+ const before=aiObservation(s,'bot',s.ships[1],'ew');
+ const enemy=s.ships[0].private_state.trial;
+ enemy.ewAllocation={turn:s.turn,defensive:7,offensive:{b:1}};
+ enemy.weaponReadiness={secret:{1:{lastFiredTurn:s.turn}}};
+ enemy.ballisticLaunchers={secret:{stored:99}};
+ s.ballisticSalvos=[{ownerId:'p1',sourceId:'a',targetId:'b',turn:s.turn,count:5,missileType:'P',origin:{q:3,r:10}},{ownerId:'p1',sourceId:'a',turn:s.turn,proximity:true,target:{q:6,r:7}}];
+ s.declarations=[{playerId:'p1',fire:{shots:[{shipId:'a',role:'offensive',targetId:'b'}]}}];
+ assert.deepEqual(aiObservation(s,'bot',s.ships[1],'ew'),before);
+ assert.deepEqual(rankAITargets(aiObservation(s,'bot',s.ships[1],'ew')),rankAITargets(before));
+});
+
+ test('own ballistic commitments coordinate target ranking only within travel range',()=>{
+ const o=view([target('a',3,0),target('b',3,0)]);
+ const salvo={targetId:'b',count:10,origin:{q:0,r:0},maximumTravelRange:3};
+ const ranked=rankAITargets({...o,ownBallistics:[salvo]});
+ assert.equal(ranked[0].targetId,'b');assert.equal(ranked[0].ballisticCoordination,8);
+ assert.equal(rankAITargets({...o,ownBallistics:[{...salvo,maximumTravelRange:2}]})[0].targetId,'a');
+ assert.equal(rankAITargets({...o,enemies:[o.enemies[0],{...o.enemies[1],destroyed:true}],ownBallistics:[salvo]})[0].targetId,'a');
+ });
