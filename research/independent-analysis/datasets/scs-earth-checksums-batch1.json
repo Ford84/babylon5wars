@@ -1,0 +1,172 @@
+{
+  "files": [
+    {
+      "id": "1kNLBqQs08wB-ZssPrJWCRiEfvh9C9CmX",
+      "title": "earth delphi advanced scout.pdf",
+      "mime": "application/pdf",
+      "size": "223240",
+      "publicationFolder": "Showdowns-3",
+      "sha256": "a2f61c8ccb9c73b677dbb8d8605cdb90fd42e0d3761ac469af94a3cb1bbf7f4f",
+      "matched": [
+        "earth-delphi-v1-2e-s3"
+      ]
+    },
+    {
+      "id": "1McLoS3vMc8623BX5q4d1H1K_DQKXB89S",
+      "title": "earth warlock.pdf",
+      "mime": "application/pdf",
+      "size": "390041",
+      "publicationFolder": "Showdowns-3",
+      "sha256": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+      "matched": [
+        "earth-warlock-v1-2e-s3"
+      ]
+    },
+    {
+      "id": "1dBFRZ3A4WUth_E8ZTPxS4ceiNp7sSlLa",
+      "title": "earth laertes corvette.pdf",
+      "mime": "application/pdf",
+      "size": "162248",
+      "publicationFolder": "Showdowns-3",
+      "sha256": "cb7a0b817368174c025f98b9277a2eab400bd7ff361e3416cab9974335e813a2",
+      "matched": [
+        "earth-laertes-police-corvette-v1-2e-v3"
+      ]
+    },
+    {
+      "id": "16a8MXn0UxsVIaq1qMkrp0pNLDQHiV42p",
+      "title": "earth hyperion-alpha cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "227351",
+      "publicationFolder": "Dilgar Invasion",
+      "sha256": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+      "matched": [
+        "earth-hyperion-alpha-v1-2e-dw"
+      ]
+    },
+    {
+      "id": "1nsHC_eeozk3YsqoLWATpYncF1_BGUri0",
+      "title": "earth olympus-alpha corvette.pdf",
+      "mime": "application/pdf",
+      "size": "229616",
+      "publicationFolder": "Dilgar Invasion",
+      "sha256": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+      "matched": [
+        "earth-olympus-alpha-v1-2e-dw"
+      ]
+    },
+    {
+      "id": "1yBmtpxMhwcd66WY6Nr_1ve_IiglQySaJ",
+      "title": "earth tantalus assault transport.pdf",
+      "mime": "application/pdf",
+      "size": "72204",
+      "publicationFolder": "Variants-4",
+      "sha256": "6bb4aea355b1dec4b5df2a6a6189c2169c70b8e464fd7a186267860c703dc4a2",
+      "matched": []
+    },
+    {
+      "id": "1dsKpsok0y3qDXDDiqZFY1ewdMVKNV78m",
+      "title": "earth orion-upgraded starbase.pdf",
+      "mime": "application/pdf",
+      "size": "77086",
+      "publicationFolder": "Variants-4",
+      "sha256": "2b15ccbab213187fc778829d5ceb0dadc5016cc4d3ff69472d1111b52c73e471",
+      "matched": []
+    },
+    {
+      "id": "1vreUW2RH_T6QhDTiux_fUY0KOOxILYaF",
+      "title": "earth hyperion patrol cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "91065",
+      "publicationFolder": "Variants-4",
+      "sha256": "f41c5c2cbcab8f303e199c0357c4de8a8c2ef142136307c7c0f9c189f0355db1",
+      "matched": [
+        "earth-hyperion-patrol-cruiser-v2-2e-v4"
+      ]
+    },
+    {
+      "id": "1d7BtguAcpqSyivXUz3pw2AP21K2NUb5B",
+      "title": "earth hephaestus small base.pdf",
+      "mime": "application/pdf",
+      "size": "118229",
+      "publicationFolder": "Showdowns-10",
+      "sha256": "06f7bcfca4305321841eea467684f1f6a4e10fa602f21075a0c78ed71d61d816",
+      "matched": []
+    },
+    {
+      "id": "1GdGVsYSMRO3rpB8svHIXa7Cl4yA1z_2p",
+      "title": "earth laertes assault corvette.pdf",
+      "mime": "application/pdf",
+      "size": "134977",
+      "publicationFolder": "Showdowns-10",
+      "sha256": "d6cd10d3d2a275c87bbff49fa981a7b76578548a55d879e1ef1eee3e9ef3e032",
+      "matched": []
+    },
+    {
+      "id": "1ctaq8j9bWXLnJgUZZkcQPHmgKefecloR",
+      "title": "earth artemis gunship.pdf",
+      "mime": "application/pdf",
+      "size": "140383",
+      "publicationFolder": "Showdowns-10",
+      "sha256": "b998223dce341d6e89780b339f1c3380ff9693bbf2f8d6c4ef4f69a9e8bf0bf5",
+      "matched": [
+        "earth-artemis-gunship-v1-2-2e-s10"
+      ]
+    },
+    {
+      "id": "170UPYb88Se_wdJa3RiYk7Cky0xp7VMHI",
+      "title": "earth artemis alpha.pdf",
+      "mime": "application/pdf",
+      "size": "252463",
+      "publicationFolder": "Variants-3",
+      "sha256": "b65859b9f2da2fb4b04605429cb0633472c3ac020e30ffa0172ae36973b9c106",
+      "matched": [
+        "earth-artemis-alpha-v1-2e-v3"
+      ]
+    },
+    {
+      "id": "1PJ2PzqvOgZ58jQi4jSFY5_71dx0n86SC",
+      "title": "earth hecate-alpha cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "228527",
+      "publicationFolder": "Variants-3",
+      "sha256": "360793ed1c0f4bd0cf7914782aa834bc0554c8a58be24b425089e730960bf0f7",
+      "matched": [
+        "earth-hecate-alpha-v1-2e-v3"
+      ]
+    },
+    {
+      "id": "1e2A25xLbGgbVw8RvvJ11N6qFpH59PAnn",
+      "title": "earth hecate-beta cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "242499",
+      "publicationFolder": "Variants-3",
+      "sha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+      "matched": [
+        "earth-hecate-beta-v1-2e-v3"
+      ]
+    },
+    {
+      "id": "1Ky32rlPzTefQiHV1xLow3mkq0LsBm4oI",
+      "title": "earth oracle light cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "246396",
+      "publicationFolder": "Variants-3",
+      "sha256": "44de0c798fa176cb1e2cd3fae3e0dce80ce533fbc39cc12d0dc348a154dcf22d",
+      "matched": [
+        "earth-oracle-light-cruiser-v1-2e-v3"
+      ]
+    },
+    {
+      "id": "1WAcaV4qlkTnT-108oujixIIVwQD7vWXn",
+      "title": "earth tethys plasma variant.pdf",
+      "mime": "application/pdf",
+      "size": "193968",
+      "publicationFolder": "Variants-3",
+      "sha256": "6687f59437a4dc3cccd8d71fe46a7427832385cdf2165fa5238b264068ce3952",
+      "matched": [
+        "earth-tethys-plasma-boat-v1-2e-v3"
+      ]
+    }
+  ]
+}
