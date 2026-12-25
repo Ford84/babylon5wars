@@ -200,7 +200,7 @@ export function validateFleetPurchaseGroups(entries,members){
 export function addFleetPurchase(entries,{ownerId,catalogId,side,mapPreset,mode,fleetService,firstOneEra,combatFlyers}){
  const count=fleetPurchaseGroupSize(catalogId),existing=entries.filter(x=>x.ownerId===ownerId).length;
  if(existing+count>MAX_FLEET_SHIPS)throw new RangeError('Fleet ship limit exceeded');
- return [...entries,...Array.from({length:count},(_,i)=>({ownerId,catalogId,fighterFlights:{},...(catalogId==='civilian-freedom-station-2258'?{baseRotation:'clockwise'}:{}),...(fleetService?{fleetService}:{}),...(firstOneEra?{firstOneEra}:{}),...(isAsturiasId(catalogId)&&entries.find(e=>isAsturiasId(e.catalogId))?.asturiasScenarioYear!==undefined?{asturiasScenarioYear:entries.find(e=>isAsturiasId(e.catalogId)).asturiasScenarioYear}:{}),...(combatFlyers!==undefined?{combatFlyers}:{}),...defaultFleetPosition(side,existing+i,mapPreset,mode)}))];
+ return [...entries,...Array.from({length:count},(_,i)=>({ownerId,catalogId,fighterFlights:{},...(catalogId==='civilian-freedom-station-2258'?{baseRotation:'clockwise'}:{}),...(fleetService?{fleetService}:{}),...(firstOneEra?{firstOneEra}:{}),...(isAsturiasId(catalogId)&&entries.find(e=>isAsturiasId(e.catalogId))?.asturiasScenarioYear!==undefined?{asturiasScenarioYear:entries.find(e=>isAsturiasId(e.catalogId)).asturiasScenarioYear}:{}),...(combatFlyers!==undefined?{combatFlyers}:{}),...defaultFleetPosition(side,existing+i,mapPreset,mode),...(mapPreset==='tirrith_system'&&catalogId==='civilian-freedom-station-2258'?{q:11,r:103,speed:0,facing:0}:{})}))];
 }
 export function removeFleetPurchase(entries,index){
  const entry=entries[index];if(!entry)return entries;
@@ -222,9 +222,10 @@ export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=nul
  const map=MAP_PRESETS[mapPreset];if(!map)throw new RangeError('Unknown map');
  for(const m of selected){const n=entries.filter(x=>x.ownerId===m.user_id).length;if((n<1&&!(ownerId===null&&mode==='free'&&autonomousOwners.includes(m.user_id)))||n>MAX_FLEET_SHIPS)throw new RangeError('Each player needs 1–17 ships or an approved autonomous fighter force');}
  const unique=new Set();
- for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel&&!isAsturiasId(ship.id)){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if(!ship?.selectable||!ship.automaticCombatReady||!selected.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
+ for(const x of entries){const ship=configureCarrierHangar(getBuiltinShip(x.catalogId),x.hangarConversions??{}).hull;if(ship?.uniqueVessel&&!isAsturiasId(ship.id)){if(unique.has(ship.id))throw new RangeError('Unique vessel may only be selected once per battle');unique.add(ship.id);}if((!(mapPreset==='tirrith_system'&&ship?.id==='civilian-freedom-station-2258')&&(!ship?.selectable||!ship.automaticCombatReady))||!selected.some(m=>m.user_id===x.ownerId))throw new RangeError('Choose a verified ship and a battle player');
   if(ship.chameleonSensors!==undefined&&!allowPrivateCSS||Object.hasOwn(x,'chameleonDisguiseHullId')||Object.hasOwn(x,'chameleonDefenderPreferences')||Object.hasOwn(x,'chameleon'))throw new RangeError('Chameleon Sensors require complete private multiplayer integration');
   if(isShadowOutpost(ship)&&(!allowOutpostScenario||ownerId!==null||mode!=='free'||outpostScenarioValuation(ship.id)!==ship.combatPoints||!Number.isSafeInteger(ship.combatPoints)||ship.combatPoints<0||(x.speed??0)!==0))throw new RangeError('Regeneration Outpost requires explicit scenario valuation and stationary free deployment');
+  if(mapPreset==='tirrith_system'&&ship.id==='civilian-freedom-station-2258'&&(x.q!==11||x.r!==103||(x.speed??0)!==0))throw new RangeError('Freedom Station must occupy its fixed Tirrith hex at speed zero');
   validateBaseDeployment(ship,x.speed??0,x.baseRotation??defaultBaseRotation(ship));
   validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
   purchaseShipMissiles(ship,x.missileLoadout??{});
