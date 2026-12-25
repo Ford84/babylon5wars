@@ -2,8 +2,8 @@
   "stage": "R1B.1C.3D",
   "method": "Compare extracted printed text against source modules, not effective runtime profiles. Defence uses unprotected ratings. Shared Armus/Capit sheet interpreted using explicit conversion. Missing values not inferred.",
   "counts": {
-    "match": 87,
-    "unverified": 1
+    "match": 88,
+    "unverified": 0
   },
   "records": [
     {
@@ -147,7 +147,10 @@
         {
           "field": "extraPower",
           "repository": -5,
-          "status": "unverified"
+          "status": "match",
+          "published": -5,
+          "sourceLabel": "Power Shortage: -5",
+          "normalisation": "Signed extraPower"
         },
         {
           "field": "accelerationCost",
