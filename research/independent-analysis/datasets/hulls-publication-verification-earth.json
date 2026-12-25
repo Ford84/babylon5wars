@@ -1,0 +1,94 @@
+{
+  "stage": "R1B.1C.3B",
+  "status": "lineage and selected SCS statistics verified; full graphical comparison pending",
+  "sources": {
+    "dilgar": "https://drive.google.com/file/d/17T66qE5lnsXOXUXkPLF2OAa3ctem6dXm/view",
+    "fleet1": "https://drive.google.com/file/d/1SeDCsNem-gwq9yeE8AfGP0js7t5-n1hq/view",
+    "fleet2": "https://drive.google.com/file/d/1o-9I0AlyJj8oIJmJIzAKCxXKmsvAw5Hh/view",
+    "errata": "https://drive.google.com/file/d/1PStYc963s6Zg315hnIEVMLiCL-Ct7tkh/view"
+  },
+  "families": [
+    [
+      "hyperion",
+      "Alpha",
+      "Theta",
+      "explicit evolutionary lineage; both base hulls",
+      45
+    ],
+    [
+      "olympus",
+      "Alpha",
+      "Delta",
+      "later pulse armament; family continuity",
+      45
+    ],
+    [
+      "nova",
+      "Alpha",
+      "Beta",
+      "explicit refit; both base hulls",
+      45
+    ],
+    [
+      "avenger",
+      "Beta",
+      "Gamma",
+      "Beta common variant, Gamma base hull",
+      44
+    ]
+  ],
+  "scs": [
+    [
+      "earth-avenger-beta-v2-2e-sf2",
+      "1tMqMQZK0MfAi8p8M0RYHB5c_uHUbp7G6",
+      2203,
+      480,
+      260,
+      "4/1"
+    ],
+    [
+      "earth-nova-alpha-v2-2e-sf2",
+      "1I37X9nxan6Or6Th1zPNHj924MAWToKAN",
+      2215,
+      950,
+      360,
+      "4/1"
+    ],
+    [
+      "earth-hyperion-alpha-v1-2e-dw",
+      "16a8MXn0UxsVIaq1qMkrp0pNLDQHiV42p",
+      2216,
+      575,
+      290,
+      "4/1"
+    ],
+    [
+      "earth-olympus-alpha-v1-2e-dw",
+      "1nsHC_eeozk3YsqoLWATpYncF1_BGUri0",
+      2200,
+      500,
+      150,
+      "3/1"
+    ]
+  ],
+  "scsColumns": [
+    "registryId",
+    "driveId",
+    "serviceYear",
+    "combatPoints",
+    "rammingFactor",
+    "engineEfficiency"
+  ],
+  "repositoryComparison": "All four service years and CP match extracted index; other fields not compared.",
+  "errata": [
+    "Avenger Beta and Nova Alpha 4/1 versus later 3/1 questioned",
+    "Olympus Alpha 3/1 versus later 2/1 questioned",
+    "Nova Alpha forward thruster 4 versus FAQ 3; FAQ not independently checked",
+    "Armour and thrust differences questioned for historical configurations; do not treat questions as corrections"
+  ],
+  "additionalFindings": [
+    "Hyperion Gamma assault cruiser published common variant; absent from extracted static index",
+    "Hecate design has documented Hyperion conversions but separate published designation; review separately"
+  ],
+  "limitations": "Text extraction only; PDF hashes, graphical damage boxes and arcs not verified. No family count changes."
+}
