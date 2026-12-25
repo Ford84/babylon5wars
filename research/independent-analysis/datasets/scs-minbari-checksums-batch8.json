@@ -1,0 +1,167 @@
+{
+  "files": [
+    {
+      "id": "1jvqGLwDtJ6UeMjCaSISr646W3pRgWU4n",
+      "title": "ahleoth.pdf",
+      "mime": "application/pdf",
+      "size": "78273",
+      "publicationFolder": "Hyperion",
+      "sha256": "b2c303b3fb0d4598a26224f4e7e9478e7822cf2504aff3b7a3ec58a4c793a3bb",
+      "matched": []
+    },
+    {
+      "id": "1hOSg6ZIq7a47wrEf36D8u13l08PJC9XU",
+      "title": "atkasal.pdf",
+      "mime": "application/pdf",
+      "size": "77327",
+      "publicationFolder": "Hyperion",
+      "sha256": "5517b3da6198c5e297f6d187ab2cd2c5cd30dbec3aefc2cf239da1ba4984b630",
+      "matched": []
+    },
+    {
+      "id": "1tIhVBAUKiVRSyzXy8CloQ26Kp7g1IqwY",
+      "title": "bluestar.pdf",
+      "mime": "application/pdf",
+      "size": "49954",
+      "publicationFolder": "Hyperion",
+      "sha256": "b151e4e6a5ab806ccceb76fd2ab3850f5ca7cf4d8018779c5f55a9a568902f38",
+      "matched": []
+    },
+    {
+      "id": "12zz6dqcSOGN3bMwKRWpvAdnLXrfWGsq6",
+      "title": "darshaa.pdf",
+      "mime": "application/pdf",
+      "size": "77256",
+      "publicationFolder": "Hyperion",
+      "sha256": "5759a95da7368343c759e21f56bedd944c73dc7dce6e6d08503997dbf5d2581e",
+      "matched": []
+    },
+    {
+      "id": "1XwBqv8U4ppcrLteWVWw3kQ3TFZEJdQY_",
+      "title": "delaros.pdf",
+      "mime": "application/pdf",
+      "size": "46040",
+      "publicationFolder": "Hyperion",
+      "sha256": "30884799382c9cbac7ff38b40b6cb675ed1badf82c18d86c8f5c03d251a0e9ff",
+      "matched": []
+    },
+    {
+      "id": "1SrpPmFvN0JQyYB_McJ3xTUJYzuLfZSsi",
+      "title": "denshaa.pdf",
+      "mime": "application/pdf",
+      "size": "77217",
+      "publicationFolder": "Hyperion",
+      "sha256": "abf95c83d3e37936743b870bde8aeda5230d90c506f4a6da04eb2d2e2585fc89",
+      "matched": []
+    },
+    {
+      "id": "1SpL6kszEcoL4J__wS887S32-TR-4mnGK",
+      "title": "Bstar.pdf",
+      "mime": "application/pdf",
+      "size": "145692",
+      "publicationFolder": "Graves and Cook",
+      "sha256": "75f7aaf7951889c4a80fafa7c7b5b52cf93c5a9a8b375ae8e0f6ef7b93f444fa",
+      "matched": [
+        "minbari-black-star-ii-v1-2e-g"
+      ]
+    },
+    {
+      "id": "1YV5BUERcpfrv7CpDXrlL1lyhplx9IGPP",
+      "title": "minbari shaveen police leader.pdf",
+      "mime": "application/pdf",
+      "size": "69870",
+      "publicationFolder": "Variants-4",
+      "sha256": "be579a536edcdfc9aa114965507cf5b7ec258785f102b7b65691cb2b917e3024",
+      "matched": [
+        "minbari-shaveen-police-leader-v3-2e-v4"
+      ]
+    },
+    {
+      "id": "1PDm1h1FSZbxr63GZzkaEqf9M4MkjvW_T",
+      "title": "minbari tigarin patrol cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "168438",
+      "publicationFolder": "Variants-4",
+      "sha256": "b8203dc349a87b8fec65f6d5de13b43aedb8518f429867a3f06f02ea49f2bea8",
+      "matched": [
+        "minbari-tigarin-v4-2e-v4"
+      ]
+    },
+    {
+      "id": "1Uwsp2A7PWgbJ7gjSLUe_1l5SWFqMR309",
+      "title": "minbari trolata armored cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "118668",
+      "publicationFolder": "Variants-4",
+      "sha256": "dad265ea29300a10a74c0e51ed13ebaef330ecb0b987369b862a4f58cae76029",
+      "matched": [
+        "minbari-trolata-v4-2e-v4"
+      ]
+    },
+    {
+      "id": "1obUbUjAV8tiXXtP0ylEYJOtLldmqfKIP",
+      "title": "minbari shaveen patrol cutter.pdf",
+      "mime": "application/pdf",
+      "size": "170549",
+      "publicationFolder": "Raiders-1",
+      "sha256": "28ac7ef608c87590b7e05d21d5ab9323611dd0023d9d303a4d0e7343317be757",
+      "matched": [
+        "minbari-shaveen-v1-2e-rpp"
+      ]
+    },
+    {
+      "id": "1DSBnGaACJ6kNKZQ-dFrISKVOyqAVYm3b",
+      "title": "enfali patrol cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "169781",
+      "publicationFolder": "Tyrel Lohr",
+      "sha256": "6370b8df29961863d0b8dee71eef3f7c0eff434f83b9c1aaf28b010d5fddf35b",
+      "matched": []
+    },
+    {
+      "id": "1yxV_csw36Bwwhiryq6DdgBxWD_9j4ToZ",
+      "title": "minbari_hangar.pdf",
+      "mime": "application/pdf",
+      "size": "201940",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "1afa33defdf88a6415a40957e4703044c4ac844df1e7e6d9e3842643263adbab",
+      "matched": []
+    },
+    {
+      "id": "1LW8ef8sXB2_QovhdYpjyk3JKeQRMzkYm",
+      "title": "minbari_hcv.pdf",
+      "mime": "application/pdf",
+      "size": "208423",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "7ee3932594e7df5dfb7b9d8dfd53eeb97e12e9b177a9cc4ca7d1a579d72f7398",
+      "matched": []
+    },
+    {
+      "id": "11Nn9k9-3aMstsH1Kl0LZMiRG4KKJITxB",
+      "title": "minbari_hvy.pdf",
+      "mime": "application/pdf",
+      "size": "218555",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "256bb8593c72478848a306cc6ea38b1c466939ec0398e071525db163bd82af31",
+      "matched": []
+    },
+    {
+      "id": "188BGCGxhbur_VMTuD7DtQrZK9jmsyikZ",
+      "title": "minbari_mcv.pdf",
+      "mime": "application/pdf",
+      "size": "187135",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "752c051b15509e50ac54623fedecbbd7bd79f0fc8464be0ceb075439b77b6912",
+      "matched": []
+    },
+    {
+      "id": "1opIlelgbUv5RbdmnfFB1zcaSXiwCusYB",
+      "title": "minbari_production.pdf",
+      "mime": "application/pdf",
+      "size": "202740",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "1f3311dd0c97a3daa05479f76283213397f0a88b1cd6433f2dff0cb17b829516",
+      "matched": []
+    }
+  ]
+}
