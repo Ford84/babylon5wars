@@ -48,7 +48,7 @@ try{
  await page.evaluate(()=>window.tfsReviewRender(true));
  await sheet.locator('[data-craft-track="ordinaryShuttles"][data-marked="true"]').first().waitFor({state:'attached'});
  const production=await sheet.evaluate(el=>({shipMarks:el.querySelectorAll('rect[fill="#df1538"]').length,shuttleMarks:el.querySelectorAll('[data-craft-track="ordinaryShuttles"][data-marked="true"]').length,artwork:!!el.querySelector('g.scs-font-artwork')}));
- const armour=page.locator('#tfs-production-review section').filter({has:page.getByRole('heading',{name:'Permanent Armour Reductions'})});
+ const armour=page.locator('#tfs-production-review').getByRole('heading',{name:'Permanent Armour Reductions',exact:true}).locator('..');
  await armour.waitFor({state:'visible'});
  const reductions=await armour.locator('p').allTextContents();
  assert.equal(reductions.length,2);
