@@ -20,7 +20,7 @@ export async function lobbyRoute({req,db,path,user}){
   if(b.privateFleets!==undefined&&(typeof b.privateFleets!=='boolean'||b.privateFleets&&mode!=='multiplayer'))return fail('Private fleets require multiplayer');
   let battleYear=null;try{if(b.battleYear!==undefined)battleYear=validateBattleYear(b.battleYear);}catch(e){return fail(e.message);}
   const board=storedBoard(mapPreset);
-  const create=b.privateFleets===true?db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,private_fleets,battle_year) VALUES(?,?,?,'setup',?,?,?,?,1,?)").bind(id,title,user.id,board.size,board.shape,modelId,mode,battleYear):db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,model_id,mode,opponent_behaviour,battle_year) VALUES(?,?,?,'setup',?,?,?,?,?,?)").bind(id,title,user.id,board.size,board.shape,modelId,mode,opponent,battleYear);
+  const create=b.privateFleets===true?db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,custom_map_preset,model_id,mode,private_fleets,battle_year) VALUES(?,?,?,'setup',?,?,?,?,?,1,?)").bind(id,title,user.id,board.size,board.shape,board.customPreset??null,modelId,mode,battleYear):db.prepare("INSERT INTO games(id,title,host_id,status,map_preset,map_shape,custom_map_preset,model_id,mode,opponent_behaviour,battle_year) VALUES(?,?,?,'setup',?,?,?,?,?,?,?)").bind(id,title,user.id,board.size,board.shape,board.customPreset??null,modelId,mode,opponent,battleYear);
   const statements=[create,db.prepare('INSERT INTO memberships(game_id,user_id,role) VALUES(?,?,?)').bind(id,user.id,'host')];
   if(mode==='solo-test'){
    const passiveId='passive:'+id;
@@ -99,14 +99,14 @@ export async function gameLobbyRoute({req,db,gameId,game,members,route,user}){
     }
    }catch(e){return fail(e.message);}
    const board=storedBoard(mapPreset);
-   const updated=await db.prepare("UPDATE games SET map_preset=?,map_shape=?,model_id=?,map_environment=?,map_artwork=?,terrain_type=?,terrain_hazards_json=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(board.size,board.shape,modelId,settings.mapEnvironment,storedMapArtwork(explicitType?type:(game.map_artwork??game.map_environment??settings.mapEnvironment)),settings.terrainType,JSON.stringify(settings.terrainHazards),gameId,game.revision).run();
+   const updated=await db.prepare("UPDATE games SET map_preset=?,map_shape=?,custom_map_preset=?,model_id=?,map_environment=?,map_artwork=?,terrain_type=?,terrain_hazards_json=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(board.size,board.shape,board.customPreset??null,modelId,settings.mapEnvironment,storedMapArtwork(explicitType?type:(game.map_artwork??game.map_environment??settings.mapEnvironment)),settings.terrainType,JSON.stringify(settings.terrainHazards),gameId,game.revision).run();
    if(updated.meta.changes!==1)return fail('Battle changed; refresh and try again',409);
    return json({updated:true,mapPreset,modelId,...settings});
   }
   const terrainType=b.terrainType??game.terrain_type??'clear-space';if(!['clear-space','hyperspace','nebula'].includes(terrainType))return fail('Invalid terrain type');
   let hazards;try{hazards=validateScenarioHazards(b.terrainHazards??game.terrain_hazards??[],{mapPreset,environment:game.map_environment??'normal-space',terrainType,mode:game.mode,privateFleets:game.private_fleets===1}).hazards;}catch(e){return fail(e.message);}
   const board=storedBoard(mapPreset);
-  const updated=await db.prepare("UPDATE games SET map_preset=?,map_shape=?,model_id=?,terrain_type=?,terrain_hazards_json=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(board.size,board.shape,modelId,terrainType,JSON.stringify(hazards),gameId,game.revision).run();
+  const updated=await db.prepare("UPDATE games SET map_preset=?,map_shape=?,custom_map_preset=?,model_id=?,terrain_type=?,terrain_hazards_json=?,revision=revision+1 WHERE id=? AND revision=? AND status='setup'").bind(board.size,board.shape,board.customPreset??null,modelId,terrainType,JSON.stringify(hazards),gameId,game.revision).run();
   if(updated.meta.changes!==1)return fail('Battle changed; refresh and try again',409);
   return json({updated:true,mapPreset,modelId,terrainType,terrainHazards:hazards});
  }

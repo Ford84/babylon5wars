@@ -366,7 +366,7 @@ test('interactive dice persist through authenticated API reload and reject stale
  }finally{sqlite.close();}
 });
 
-test('all six map presets persist, switch in setup, validate fleet bounds and start with the logical preset',async()=>{
+test('all map presets persist, switch in setup, validate fleet bounds and start with the logical preset',async()=>{
  const {sqlite,call,gameId:legacyId}=await fixture({start:false});
  try{
   const legacyBefore=sqlite.prepare('SELECT * FROM games WHERE id=?').get(legacyId);
@@ -378,16 +378,18 @@ test('all six map presets persist, switch in setup, validate fleet bounds and st
    const id=created.body.id,path='/games/'+id;
    let d=(await call(path)).body;
    assert.equal(d.game.map_preset,preset);
-   const stored=sqlite.prepare('SELECT map_preset,map_shape FROM games WHERE id=?').get(id);
-   assert.equal(stored.map_preset,rect?preset.slice(0,-5):preset);
+   const stored=sqlite.prepare('SELECT map_preset,map_shape,custom_map_preset FROM games WHERE id=?').get(id);
+   assert.equal(stored.map_preset,preset==='tirrith_system'?'inner':rect?preset.slice(0,-5):preset);
+   assert.equal(stored.custom_map_preset,preset==='tirrith_system'?preset:null);
    assert.equal(stored.map_shape,rect?'rectangular':'axial');
-   const opposite=rect?preset.slice(0,-5):preset+'-rect';
+   const opposite=preset==='tirrith_system'?'inner-rect':rect?preset.slice(0,-5):preset+'-rect';
    for(const next of [opposite,preset]){
     const changed=await call(path+'/setup','p1','POST',{expectedRevision:d.game.revision,mapPreset:next,modelId:'attack-cruiser-rc2'});
     assert.equal(changed.status,200,JSON.stringify(changed));
     d=(await call(path)).body;assert.equal(d.game.map_preset,next);
    }
    const entries=twoShipTestFleet(d.members,preset);
+   if(preset==='tirrith_system')entries.push({ownerId:d.members[0].user_id,catalogId:'civilian-freedom-station-2258',q:11,r:103,speed:0,facing:0,baseRotation:'clockwise',fighterFlights:{}});
    const edge=boardHexAt(map,0,map.rows-1);
    entries[0]={...entries[0],...edge};
    assert.ok(boardContains(map,entries[0]));

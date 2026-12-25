@@ -1,3 +1,4 @@
+import {fixedInstallationProfile} from './fixed-installation-registry.mjs';
 import {federationConstellationPhaserCards,federationConstellationPhotonCard} from './federation-constellation-weapon-profiles.mjs';
 import {federationSourceCells} from './federation-constellation-source-cells.mjs';
 import {federationConstellationPropulsionHull} from './federation-constellation-propulsion.mjs';
@@ -79,8 +80,8 @@ export function scenarioOutpostHull(id){
  if(outpostScenarios.size>=128)outpostScenarios.delete(outpostScenarios.keys().next().value);
  outpostScenarios.set(id,h);return h;
 }
-export const hullProfile=id=>registry.profile(id)??scenarioOutpostHull(id)??enhancedShadowHull(id)??experimentalHull(id);
+export const hullProfile=id=>registry.profile(id)??fixedInstallationProfile(id)??scenarioOutpostHull(id)??enhancedShadowHull(id)??experimentalHull(id);
 const customId=id=>typeof id==='string'&&(id.startsWith('custom-test:')||isShadowEnhancementId(id)||outpostScenarioValuation(id)!==null);
-export const hullSystems=id=>customId(id)?hullProfile(id)?.scs.systems??[]:registry.systems(id);
+export const hullSystems=id=>fixedInstallationProfile(id)?.scs.systems??(customId(id)?hullProfile(id)?.scs.systems??[]:registry.systems(id));
 export const hullThrusters=id=>customId(id)?Object.fromEntries(hullSystems(id).filter(s=>s.kind==='thruster'&&Number.isFinite(s.iconValue)).map(s=>[s.id,s.iconValue+crewFor(hullProfile(id)).thrusterRating])):registry.thrusters(id);
 export const hullWeapon=(id,mountId)=>customId(id)?hullProfile(id)?.weapons.find(w=>w.id===hullProfile(id)?.weaponMounts.find(m=>m.id===mountId)?.weaponId):registry.weapon(id,mountId);

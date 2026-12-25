@@ -10,8 +10,9 @@ permissions:
   contents: read
 jobs:
   typography:
-    runs-on: macos-15
-    timeout-minutes: 15
+    # Match the consolidated regression runner; retain both browser engines.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,7 +24,7 @@ jobs:
       - run: node --test tests/scs-positioned-text.test.mjs
         if: ${{ !inputs.consolidated }}
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
-      - run: npx playwright install chrome webkit
+      - run: npx playwright install --with-deps chrome webkit
       - name: Check actual sheets with Chrome and WebKit
         run: |
           node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort > /tmp/scs-vite.log 2>&1 &

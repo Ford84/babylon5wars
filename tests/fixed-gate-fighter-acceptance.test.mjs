@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newSentriFlight} from '../shared/centauri-combat-data.mjs';
+import {tirrithGatePoint} from '../shared/tirrith-system.mjs';
+import {neutralFixedGateTargets,commitFixedGateDamage} from '../shared/fixed-gate-targets.mjs';
+import {fighterShipPreview} from '../shared/fighter-ship-combat.mjs';
+import {prepareFighterShipTier,advanceFighterShipTier} from '../shared/fighter-ship-tier.mjs';
+test('Sentri flight attacks neutral gate and persists damage through the fighter tier',()=>{
+ const gate=tirrithGatePoint('tirrith_system'),battle={turn:1,ships:[],jumpPoints:[gate],journal:[]};
+ const target=neutralFixedGateTargets(battle)[0];
+ const flight={...newSentriFlight(),id:'f',owner_id:'p1',kind:'fighter-flight',status:'deployed',q:gate.q-1,r:gate.r,speed:0,facing:0};
+ const facings=[0,1,2,3,4,5];
+ const facing=facings.find(f=>fighterShipPreview({...flight,facing:f},target,{turn:1}).ready);
+ assert.notEqual(facing,undefined);flight.facing=facing;
+ const tier=prepareFighterShipTier({flights:[flight],ships:[target],orders:[{attackerId:flight.id,targetId:gate.id}],turn:1},n=>n===20?1:n);
+ assert.equal(tier.skipped.length,0);assert.equal(tier.attacks.length,1);
+ assert.ok(tier.attacks[0].result.hits>0);
+ const r=advanceFighterShipTier(tier,{[gate.id]:target.private_state.trial.condition.damage},{},()=>1);
+ assert.equal(r.pending,null);
+ assert.ok(r.log.length>0);
+ assert.ok(Object.values(r.states[gate.id].tracks).some(t=>t.marked>0));
+ commitFixedGateDamage(battle,r.states);
+ assert.deepEqual(gate.condition.damage,r.states[gate.id]);
+ assert.equal(battle.ships.length,0);
+});
+test('remaining fighter attacks skip an already destroyed installation',()=>{
+ const gate=tirrithGatePoint('tirrith_system');
+ const state=structuredClone(gate.condition.damage);state.shipDestroyed=true;
+ const tier={turn:1,attackIndex:0,groupIndex:0,attacks:[{targetId:gate.id,shots:[{}]},{targetId:gate.id,shots:[{}]}]};
+ const r=advanceFighterShipTier(tier,{[gate.id]:state});
+ assert.equal(r.pending,null);assert.equal(r.tier.attackIndex,2);assert.equal(r.log.length,0);
+});

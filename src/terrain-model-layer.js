@@ -1,3 +1,4 @@
+import {tirrithInstallationVisuals} from '../shared/tirrith-system.mjs';
 import {meteorSwarmPlan} from '../shared/terrain-meteor-swarm.mjs';
 import {createMeteorParticleSwarm,createMeteorSwarmObject,LEGACY_METEOR_LIBRARY,METEOR_DETAIL_LIMIT,meteorDetailAllocations} from './meteor-swarm-object.js';
 import * as THREE from 'three';
@@ -289,8 +290,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   const pixels=2*Math.max(planetVisualRadius(p),p.atmosphereRadius??0)*view.height*view.pixelRatio/Math.max(.01,view.camera.top-view.camera.bottom);
   return pixels<(previous==='standard'?256:192)?'standard':selected;
  }
- function update(hazards=[],quality='high',turn=null,scenarioObjects=[]){
-  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),meteor=meteorSwarmPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),waveforms=waveformModelPlan(map,scenarioObjects),whirlpool=whirlpoolModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,meteor,dust,dark,gravity,energy,rapids,waveforms,whirlpool,selectedQuality]);if(disposed||signature===next)return;signature=next;clear();
+ function update(hazards=[],quality='high',turn=null,scenarioObjects=[],ships=[]){
+  const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),meteor=meteorSwarmPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),waveforms=waveformModelPlan(map,scenarioObjects),whirlpool=whirlpoolModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,meteor,dust,dark,gravity,energy,rapids,waveforms,whirlpool,selectedQuality,ships.some(s=>s.id==='tirrith-freedom-station'||s.public_state?.libraryId==='civilian-freedom-station-2258')]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision,queue=[];let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0,fieldHexes=0,fieldCount=0,fieldBatches=0,individualCount=0,individualBatches=0;
   const planetAssets=new Map(),earthDiagnostics=new Map(),planetAnimations=new Map(),atmospheres=new Map(),planetRecords=new Map();
   let nextJob=0,running=0;
@@ -324,7 +325,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
     if(!active())return;
     // Do not request a split Earth texture tier the GPU cannot hold.
     // Existing lower-tier fallbacks still apply; no progressive LOD change.
-    if((choice.renderProfile==='earth'||p.model.id==='planet-moon')&&choice.resolution*1024>maxTextureSize)continue;
+    if((choice.renderProfile==='earth'||p.model.id==='planet-moon'||p.model.backgroundOnly)&&choice.resolution*1024>maxTextureSize)continue;
     try{
      const acquired=[],sources=[],parts=[choice,...(choice.layers??[])];
      const spins=[],resources=[];
@@ -340,12 +341,13 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       const {outer,content,layerContents}=centreModel(source,p.radius*2,layers,choice.renderProfile==='earth');
       outer.position.set(p.x,0,p.z);
       const contents=[content,...layerContents];
-      for(let i=0;i<sources.length;i++){
+      for(let i=0;!p.model.stationary&&i<sources.length;i++){
        const spin=createPlanetAnimation(sources[i],contents[i],PLANET_ROTATION_PERIOD_SECONDS[p.model.id]);
        if(spin)spins.push(spin);
       }
-      if(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4))throw Error('Incomplete or unsynchronised planet animation');
+      if(!p.model.stationary&&(spins.length!==parts.length||spins.some(spin=>Math.abs(spin.sourceDurationSeconds-spins[0].sourceDurationSeconds)>1e-4)))throw Error('Incomplete or unsynchronised planet animation');
       const first=spins[0],lunaFit=p.model.id==='planet-moon'?lunaFootprintFit(outer,content,p):null;
+      if(!first)lunaFit?.fit();
       const animation=first?{periodSeconds:first.periodSeconds,sourceDurationSeconds:first.sourceDurationSeconds,timeScale:first.timeScale,update:dt=>{spins.forEach(spin=>spin.update(dt));lunaFit?.fit();},seek:seconds=>{spins.forEach(spin=>spin.seek(seconds));lunaFit?.fit();},dispose:()=>spins.forEach(spin=>spin.dispose())}:null;
       // Apply the same materials to all four tiers after assembling all GLB parts.
       // Earth gameplay atmosphere coverage remains represented by its hex overlay.
@@ -364,7 +366,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       // remains visible and spinning during downloads or LOD failure.
       const previous=record.current;
       if(previous){
-       animations=animations.filter(a=>a!==previous.animation);previous.animation.dispose();root.remove(previous.outer);
+       animations=animations.filter(a=>a!==previous.animation);previous.animation?.dispose();root.remove(previous.outer);
        for(const resource of previous.resources){owned=owned.filter(x=>x!==resource);resource.dispose();}
        for(const lease of previous.leases)release(lease);
        if(previous.choice.quality==='ultra')ultra--;else if(previous.choice.quality==='4k')fourK--;else if(previous.choice.quality==='high')high--;else standard--;
@@ -373,8 +375,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       }else{root.remove(record.proxy);loaded++;if(record.failed){failed--;record.failed=false;}}
       if(choice.renderProfile==='earth')earthCount++;else if(choice.renderProfile==='theia')theiaCount++;
       owned.push(...resources);root.add(outer);record.current={outer,animation,resources,leases:acquired,choice,lunaFit,fallback:choice!==choices[0]};
-      addAnimation(animation,sphereBounds(p),outer,false,null,{id:p.id,modelId:p.model.id});
-      planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});
+      if(animation){addAnimation(animation,sphereBounds(p),outer,false,null,{id:p.id,modelId:p.model.id});
+      planetAnimations.set(p.id,{id:p.id,modelId:p.model.id,periodSeconds:animation.periodSeconds,sourceDurationSeconds:animation.sourceDurationSeconds,timeScale:animation.timeScale});}
      }catch(error){for(const spin of spins)spin.dispose();for(const resource of resources)resource.dispose();for(const lease of acquired)release(lease);throw error;}
      if(!active())return;
      if(choice.renderProfile==='earth')earthDiagnostics.set(p.id,{id:p.id,requestedQuality,loadedQuality:choice.quality,resolution:choice.resolution,worldCentre:[p.x,0,p.z],deviceMaxTextureSize:Number.isFinite(maxTextureSize)?maxTextureSize:null,maxAnisotropy,fallback:choice!==choices[0],...earthMaterialDiagnostics(record.current.outer)});
@@ -404,6 +406,20 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
     owned.push(...prepareBlackHoleMaterials(outer));applyBlackHoleCalibration(outer,blackHoleSettings());markPlanetRenderLayer(outer,'blackHole');
     animations=animations.filter(a=>a!==fallback);fallback.dispose();root.add(outer);addAnimation(spin,sphereBounds(p),outer,false,null,{id:p.id,modelId:p.model.id});schedule();
     host.dataset.terrainBlackHolesLoaded=String(Number(host.dataset.terrainBlackHolesLoaded)+1);host.dataset.terrainBlackHoleProfileCount=host.dataset.terrainBlackHolesLoaded;
+   });
+  }
+  const installations=tirrithInstallationVisuals(map);
+  host.dataset.tirrithInstallations=JSON.stringify(installations.map(o=>({id:o.id,hex:o.hex,x:o.x,z:o.z,diameter:o.diameter,yaw:o.yaw})));
+  host.dataset.tirrithInstallationsLoaded='0';
+  const liveInstallationIds=new Set([...scenarioObjects,...ships].map(o=>o.id));
+  for(const o of installations){
+   if(liveInstallationIds.has(o.id))continue;
+   load(o.model,source=>{
+    const {outer}=centreModel(source,o.diameter);
+    outer.position.set(o.x,0,o.z);outer.rotation.y=o.yaw;
+    outer.userData.tirrithInstallationId=o.id;
+    root.add(outer);
+    host.dataset.tirrithInstallationsLoaded=String(Number(host.dataset.tirrithInstallationsLoaded)+1);
    });
   }
   const jobs=plan.planets.filter(p=>p.model.id!==BLACK_HOLE_MODEL.id).map(p=>{const proxy=proxyPlanet(p),record={p,proxy,current:null,requested:null,pending:false,failed:false};planetRecords.set(p.id,record);far=Math.max(far,Math.hypot(p.x,p.z)+Math.max(p.radius*2,p.atmosphereRadius??0));return enqueuePlanet(p,record,lodQuality(p,selectedQuality,null));});

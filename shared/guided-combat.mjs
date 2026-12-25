@@ -358,11 +358,14 @@ export function advanceGuidedCombat(s,playerId,command,die){
  const automaticDie=sides=>rollDice(die,sides,1,{privateTo:'server'})[0];
  automaticDie.roll=(sides,count,context={})=>rollDice(die,sides,count,{...context,privateTo:'server'});
  let completed=advanceGuidedCombatStep(s,playerId,command,die);
- while(!completed&&s.resolution?.skipDamage&&['attack_roll','attack_result'].includes(s.resolution.stage)){
+ while(!completed&&s.resolution&&(s.resolution.actorId===null&&s.fireSnapshot.some(u=>u.id===s.resolution.attack.targetId&&u.neutralInstallation)||s.resolution.skipDamage&&['attack_roll','attack_result'].includes(s.resolution.stage))){
   const r=s.resolution;
   const automatic=r.stage==='attack_roll';
   const attackId=r.attack.id,targetId=r.attack.targetId;
-  completed=advanceGuidedCombatStep(s,r.actorId,{type:automatic?'combat-roll':'combat-ok',attackId,stage:r.stage},automaticDie);
+  const neutral=r.actorId===null;
+  const choice=neutral&&r.candidates?.length>0;
+  if(neutral&&!choice)throw Error('Unsupported neutral installation combat prompt: '+r.stage);
+  completed=advanceGuidedCombatStep(s,r.actorId,{type:choice?'combat-choice':automatic?'combat-roll':'combat-ok',...(choice?{value:r.candidates[automaticDie(r.candidates.length)-1]}:{}),attackId,stage:r.stage},automaticDie);
   if(automatic&&r.states[targetId]?.shipDestroyed)(s.autoDestroyedAttacks??=[]).push({attackId,targetId,hit:s.dice.find(d=>d.attackId===attackId)?.hit??false});
  }
  if(completed&&s.autoDestroyedAttacks?.length){record(s,'destroyed_target_attacks_resolved',{attacks:s.autoDestroyedAttacks});delete s.autoDestroyedAttacks;}
