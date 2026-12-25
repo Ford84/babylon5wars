@@ -389,6 +389,7 @@ test('all map presets persist, switch in setup, validate fleet bounds and start 
     d=(await call(path)).body;assert.equal(d.game.map_preset,next);
    }
    const entries=twoShipTestFleet(d.members,preset);
+   if(preset==='tirrith_system')entries.push({ownerId:d.members[0].user_id,catalogId:'civilian-freedom-station-2258',q:11,r:103,speed:0,facing:0,baseRotation:'clockwise',fighterFlights:{}});
    const edge=boardHexAt(map,0,map.rows-1);
    entries[0]={...entries[0],...edge};
    assert.ok(boardContains(map,entries[0]));
@@ -400,7 +401,7 @@ test('all map presets persist, switch in setup, validate fleet bounds and start 
    d=(await call(path)).body;
    assert.equal(d.game.map_preset,preset);
    assert.ok(d.ships.some(ship=>ship.q===edge.q&&ship.r===edge.r));
-   const start=await call(path+'/start','p1','POST',{expectedRevision:d.game.revision,...(preset==='tirrith_system'?{tirrithStation:{ownerId:d.members[0].user_id}}:{})});
+   const start=await call(path+'/start','p1','POST',{expectedRevision:d.game.revision});
    assert.equal(start.status,200,JSON.stringify(start));
    d=(await call(path)).body;
    assert.equal(d.game.map_preset,preset);
