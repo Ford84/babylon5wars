@@ -419,7 +419,7 @@ test('2258 registered tactical and preview assets retain identity across compuls
   unit=rotateStarbase(h,unit,turn);
   const asset=tacticalHullModel(unit);
   assert.equal(tacticalHullModelKey(unit),h.id);
-  assert.deepEqual(tacticalAsset(asset),model);
+  assert.deepEqual(tacticalAsset(asset),{...model,mapSize:30});
   assert.ok(Math.abs(Math.sin(tacticalModelYaw(unit.facing,asset)-start+turn*Math.PI/3))<1e-10);
   assert.ok(Math.abs(Math.cos(tacticalModelYaw(unit.facing,asset)-start+turn*Math.PI/3)-1)<1e-10);
   assert.deepEqual([unit.q,unit.r],[10,12]);
@@ -458,7 +458,8 @@ test('2258 Stage 9A station fighter launch, combat exchange and survivor recover
  assert.equal(flight.hangarBayId,bay);
  const hostile={...sortieOpponent(),id:'sortie-hostile',owner_id:'p2',kind:'fighter-flight',status:'deployed',q:flight.q,r:flight.r,speed:flight.speed,facing:flight.facing};
  s.fighterFlights.push(hostile);
- let exchange=sortieExchange([flight,hostile],[{attackerId:flight.id,targetId:hostile.id},{attackerId:hostile.id,targetId:flight.id}],()=>({allowed:true,range:0,direction:'forward'}),n=>n===20?1:n,1);
+ s.turn=2;
+ let exchange=sortieExchange([flight,hostile],[{attackerId:flight.id,targetId:hostile.id},{attackerId:hostile.id,targetId:flight.id}],()=>({allowed:true,range:0,direction:'forward'}),n=>n===20?1:n,s.turn);
  assert.equal(exchange.attacks.length,2);
  assert.ok(exchange.attacks.every(a=>a.result.hits>0));
  while(sortiePrompt(exchange)){const p=sortiePrompt(exchange);exchange=sortieAdvance(exchange,p.actorId,p.slots[0]);}
