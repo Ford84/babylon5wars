@@ -3367,6 +3367,18 @@
         "schematic": "4243687ce248ff3e1fd307c6808fd075d5382af35cd8f87303f64270da861f9a",
         "editable": "cd8e6d004278fdf1c4d69740403444e5e86504c2169f132ed84d59b56e31f2e6"
       }
+    },
+    "tfs-blockade-runner-v1-2e-rpp": {
+      "approvalMode": "source-reviewed",
+      "hullId": "tfs-blockade-runner-v1-2e-rpp",
+      "dataRevision": 1,
+      "sourceSha256": "5f03cc4e848d25d5b46acb89ebcf3c79194ec930315857b50b402e6536e44635",
+      "sourceReview": "Raiders and Privateers printed pp28,87; source and functional artwork review documented in docs/tfs/blockade-runner-final-review.md and DEVELOPMENT_PLAN.md. Cargo rate 1 and end-on routing are implementation conventions; arc geometry interpreted from printed diagrams.",
+      "recordSha256": "ccad07286479e275766f087aa4ac815823812be5acaf3da87425976c7b90e9f7",
+      "assets": {
+        "schematic": "61f647c93d94863c5f3de714dc67ce8f702ae643bf78ae2bd428a4472eba5ca8",
+        "editable": "41a01f0dc5d56143f79aeacdfbe7c446c9ca12dde1bbab7f56079fb1d8a348ec"
+      }
     }
   }
 }
