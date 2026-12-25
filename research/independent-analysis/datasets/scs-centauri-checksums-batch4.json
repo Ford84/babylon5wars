@@ -1,0 +1,196 @@
+{
+  "stage": "R1B.1C.3D.3A.1d",
+  "publication": "Ships of the Fleet",
+  "method": "Drive provider SHA-256 metadata compared to frozen hull index; custom derivative matches identify source ancestry only",
+  "files": [
+    {
+      "id": "1G-HZjaxmZwEAcKRr6A4lmPr7xz-y7bOO",
+      "title": "centauri kendari upgraded.pdf",
+      "mime": "application/pdf",
+      "size": "237895",
+      "sha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
+      "matched": [
+        "centauri-kendari-upgraded-v2-2e-sf2",
+        "centauri-kendari-upgraded-v2-2e-sf2-2196"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1wSX9A8m6_B3veH4_dTMlu5MjfAEn6P8h",
+      "title": "centauri vorchar warscout.pdf",
+      "mime": "application/pdf",
+      "size": "211572",
+      "sha256": "be22e5eed91450be9d4479997d158b0a45a4434810e2d8247cdd765788a054c0",
+      "matched": [
+        "centauri-vorchar-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1HTDYR1ATEHI7VMOrHVXUfrJIV9SDGpd0",
+      "title": "centauri vorchan warship.pdf",
+      "mime": "application/pdf",
+      "size": "215146",
+      "sha256": "04d59dec44a446771c50aa5e617d90652ff96e758b7b4617c5e05d68a1e76af9",
+      "matched": [],
+      "classification": "registered-hull-no-expected-hash"
+    },
+    {
+      "id": "1P2pKPt9yHSs9uv2p_XbkbXUTYtBLHVXD",
+      "title": "centauri vasachi close escort.pdf",
+      "mime": "application/pdf",
+      "size": "213668",
+      "sha256": "59ff7cd785d3b603e99bce7ebaf6a0b1918465fa959193454cc36cf2204d1a1e",
+      "matched": [
+        "centauri-vasachi-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1SVFvpflITtbvB30Wi7FAJdQqhK9I2nv-",
+      "title": "centauri sulust escort destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "215576",
+      "sha256": "54e018cd671457d7e4d50c9a9d34e2947b1a75459d46f2466600316bfb5914f8",
+      "matched": [
+        "centauri-sulust-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1wKn7v2B9wS5HVxXCnx-Pmlysp2EpRgYW",
+      "title": "centauri sitara strike fighters.pdf",
+      "mime": "application/pdf",
+      "size": "187929",
+      "sha256": "918aad27ae05a9064f173db9d004d832ef2edac257d75b4e2318f576dae15a67",
+      "matched": [],
+      "classification": "fighter-source-deferred"
+    },
+    {
+      "id": "1nV-jOYI_hD8qab9_AV6tBCDqq_3kfCOH",
+      "title": "centauri sentri medium fighters.pdf",
+      "mime": "application/pdf",
+      "size": "209325",
+      "sha256": "fcaadbe0f554ab0f048af8ef4706094f978fc38bf972e5a171214f1ea13e9df7",
+      "matched": [],
+      "classification": "fighter-source-deferred"
+    },
+    {
+      "id": "1fPorgCB1JpA1TrXFi9niF4Hci_vUX1SS",
+      "title": "centauri secundus war cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "312197",
+      "sha256": "50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31",
+      "matched": [
+        "centauri-secundus-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1F20bhtBrV7M7bViCy3IEM32Usq1p2Vs2",
+      "title": "centauri rutarian strike fighter.pdf",
+      "mime": "application/pdf",
+      "size": "200602",
+      "sha256": "1387862e33af3fc73afb9c4cc378cb5fd9b0425ae7cd0fa7cbbdf3109fe11c17",
+      "matched": [],
+      "classification": "fighter-source-deferred"
+    },
+    {
+      "id": "14jLLRpPL9Z8Mh_8Vx9FcNZygAi-Vx-c_",
+      "title": "centauri razik light fighter.pdf",
+      "mime": "application/pdf",
+      "size": "184880",
+      "sha256": "050b555cdd9f5cdf462334606f86181bdc659aec2dc73ccf07d01d2bcdfd5ac5",
+      "matched": [],
+      "classification": "fighter-source-deferred"
+    },
+    {
+      "id": "1DscZN3uaDPZ2AqHAzFf3m23P1eEHMHBF",
+      "title": "centauri razarik torpedo fighter.pdf",
+      "mime": "application/pdf",
+      "size": "189215",
+      "sha256": "54e91466d02d702c4e794bf430790d532850a8ab28500eb6b86c1d892a02634c",
+      "matched": [],
+      "classification": "fighter-source-deferred"
+    },
+    {
+      "id": "13IVe_nZrPV2msvUm2Ygn--ixWjep-Xds",
+      "title": "centauri primus battlecruiser.pdf",
+      "mime": "application/pdf",
+      "size": "296836",
+      "sha256": "8cd2c51fa15cd652a2b625a97c8f8c4773810d28be422dc248bdf9a2abe2c9bc",
+      "matched": [
+        "centauri-primus-v3-2e-sf",
+        "centauri-primus-varla-prido"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "196Dj2zOEqASHWtJinpTqbXCZscHCjrsk",
+      "title": "centauri phalanx osat.pdf",
+      "mime": "application/pdf",
+      "size": "187598",
+      "sha256": "1702cecd85ecbab5c8c6bca68f0bbdc67baaf97b72d56651c16acf035d6dbf32",
+      "matched": [
+        "centauri-phalanx-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1yGdsslspmKzw6181Zj5Yu2aZ-NWPwmzw",
+      "title": "centauri octurion battleship.pdf",
+      "mime": "application/pdf",
+      "size": "325551",
+      "sha256": "c98d44be090c5a7ce6a48dd1bda4be1091797c854bfa6891bfa0b0c903892287",
+      "matched": [
+        "centauri-octurion-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1RMF4Aoq4xxA3DS2icI7UYmH0oc5XkYGk",
+      "title": "centauri mogratti battle frigate.pdf",
+      "mime": "application/pdf",
+      "size": "190146",
+      "sha256": "7d2e2be7b38eeb000d2de9248acef416f6daf8bd1f15889fd7513bc2f217e451",
+      "matched": [
+        "centauri-mogratti-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "18conMXEPqRNbbDPXlkO7GKANq-olA_QD",
+      "title": "centauri mograth frigate.pdf",
+      "mime": "application/pdf",
+      "size": "190723",
+      "sha256": "432e42bdf68fe67a2e245842670a647fb27f8fecedfb50bcfc72cecff1c73ba8",
+      "matched": [
+        "centauri-mograth-v2-2e-sf",
+        "centauri-mograth-churio"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1tZ0vM0KNegZ6blqH-2J7aaL88LFH_Fzj",
+      "title": "centauri maximus defense frigate.pdf",
+      "mime": "application/pdf",
+      "size": "187779",
+      "sha256": "d9a3166864a71a280c8d0f21e1c3996869f440da960bd05e1ce21e343c59169a",
+      "matched": [
+        "centauri-maximus-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "178YSI_ewMDRsb_BsJM__Ig9-IVaSZGor",
+      "title": "centauri marcanos civilian base.pdf",
+      "mime": "application/pdf",
+      "size": "218174",
+      "sha256": "6a449d0d1f1d159ef255e035f9a13eee8dce87bb829ad81c83dfdd0cb8e3a548",
+      "matched": [
+        "centauri-marcanos-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    }
+  ]
+}
