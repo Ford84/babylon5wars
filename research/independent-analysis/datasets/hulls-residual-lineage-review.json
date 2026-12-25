@@ -1,0 +1,683 @@
+{
+  "stage": "R1B.1C.3C.2",
+  "scope": "Residual singleton classification; conservative retention, no new family merges",
+  "records": [
+    {
+      "id": "centauri-civilian-freighter-v1-2e-rp2",
+      "name": "Civilian Freighter",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "archiveMember": "Raiders-2/Centauri civilian freighter.pdf",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "sha256": "13336d5b35cd3c45a64d5a8ae86be8f1ed1c51e98f2ea970ec146d3bcd21aa33",
+        "publication": "Raiders-2",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-covran-v2-2e-sf",
+      "name": "Covran Scout",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nCovran Scout\r\nBase H u ll (Lim ited Deploym ent - Force Lim it\r\n33%)\r\nThe primary ELINT vessel of the Centauri fleet, \r\nthe Covran excels at this task. With an advanced \r\narray of sensors, the ship can spot enemy units well \r\nbefore being spotted itself, giving the Centauri fleet \r\nan advantage in any situation. Its powerful sensor \r\narray also allows it to effectively support any fleet it \r\nis part of. O f course, this all comes at the expense \r\nof offensive firepower. The Covran must be well \r\nescorted in any combat situation, as it is an ea",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-dargan-v2-2e-sf",
+      "name": "Dargan Strike Cruiser",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nDargan Strike Cruiser\r\nBase H u ll (Restricted D eploym ent - Force\r\nLim it 10%)\r\nAmong the newest, most advanced ships in the \r\nCentauri navy, Dargans are designed to eventually \r\nreplace the Centurion, Vorchar, and similar vessels. \r\nDargans possess the new Chameleon Sensor Suite,\r\n™ & © 2000 W arner Bros. - B4 - B5W Ships of the Fleetallowing it to mask its true appearance from enemy \r\nsensors. In addition, they are designed specifically \r\nto employ the Rutarian Strike Fighter, although they \r\ncan also use other fighter types if the need ar",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-daverous-v2-2e-wcr",
+      "name": "Daverous Civilian Base",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Wars of the Centauri Republic",
+        "revision": "Version 2: 2E/WCR",
+        "archiveMember": "Wars of the Centauri Republic/centauri daverous civilian base.pdf",
+        "page": 1,
+        "sha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-haven-v2-2e-sf",
+      "name": "Haven Patrol Boat",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nHaven Patrol Boat\r\nBase H u ll (U nlim ited Deploym ent)\r\nThis small, short-ranged vessel is designed \r\nstrictly to patrol the space lanes between planets \r\nand jump gates, and to investigate suspected pirate \r\nhideouts. If ever forced to engage military ships, \r\ncaptains of Havens are well-advised to turn tail and \r\nrun, as they will not survive an encounter with any \r\nkind of larger enemy ship. Raiders, however, must \r\ntreat the Haven with respect, as it is more than \r\nenough to deal with the typical equipment available \r\nto them.\r\nKutai Gun",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-javelin-v1-2e-rp2",
+      "name": "Centauri Javelin Fast Courier",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Raiders-2",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Raiders-2/centauri javelin fast courier.pdf",
+        "sha256": "abcd6b3727d6d7564cd21a38705f771b9bcb4a36988d9cd2cf08a76bab06b9b7",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-kraken-v2-2e-sf",
+      "name": "Kraken Starbase",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nKraken Starbase\r\nBase H u ll (U nlim ited Deploym ent)\r\nThe Kraken is a huge, heavily armed warbase. \r\nTaking out one of these bases requires a serious \r\neffort by any enemy, who will likely take serious \r\nlosses in the attempt. Armed with an impressive \r\narray of heavy weapons, carrying a number of \r\nfighters fo r its own defense, and usually \r\naccompanied by a horde of support ships, \"cracking \r\nthe Kraken\" is a task no Centauri opponent relishes.\r\nMarcanos Civilian Base\r\nBase H u ll (U nlim ited Deploym ent)\r\nThe Marcanos is an eight-sided ",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-lias-v2-2e-sf",
+      "name": "Lias Supply Ship",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nLias Supply Ship\r\nBase H u ll (U nlim ited Deploym ent)\r\nThe Lias is the prim ary m ilitary transport \r\nemployed by the Royal Navy. Like all races, the \r\nCentauri use civilian freight haulers for most duties, \r\nbut when the cargo must pass through a combat \r\nzone or other dangerous area, the Lias is called \r\nupon. Able to carry a large variety of supplies, from \r\nfuel to spare parts to even spare fighters (broken \r\ndown into an easily stored format), it excels at this \r\njob. However, it is slow and must be escorted in all \r\nbut the most secure",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-marcanos-v2-2e-sf",
+      "name": "Marcanos Civilian Base",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nMarcanos Civilian Base\r\nBase H u ll (U nlim ited Deploym ent)\r\nThe Marcanos is an eight-sided outpost largely \r\nused for civilian operations, such as trade, research, \r\nand manufacturing operations. Most Centauri \r\nsystems have at least one of these located at the \r\nm ajor colony world, and many systems have a \r\nnumber of them present. W hile it is prim arily \r\nintended for civilian use, it does have a formidable \r\narray of defensive weapons, which are typically used \r\nto fend off Raiders.\r\nPhalanx OSAT\r\nBase H u ll (U nlim ited Deploym ent)\r\n",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-maximus-v2-2e-sf",
+      "name": "Maximus Defense Frigate",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nMaximus Escort Frigate\r\nBase H u ll (U nlim ited Deploym ent)\r\nThis small ship carries an impressive array of \r\ndefensive weaponry and is used exclusively for escort \r\nduties, typically in support of Balvarins or Octurions. \r\nWith no jump engine of its own, it relies on its \r\ncharge's jump drive to travel between systems, and \r\nrarely leaves the protection of its fleet. As a medium \r\nship, the Maximus has a good acceleration rate \r\nand can quickly be moved into position to deal \r\nwith unexpected threats.\r\nMograth Frigate\r\nBase H u ll (U nlim i",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-octurion-v2-2e-sf",
+      "name": "Octurion Battleship",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Centauri Octurion Battleship SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/centauri octurion battleship.pdf",
+        "sha256": "c98d44be090c5a7ce6a48dd1bda4be1091797c854bfa6891bfa0b0c903892287"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-orto-v3-2e-wcr",
+      "name": "Orto Troop Transport",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "archiveMember": "Wars of the Centauri Republic/centauri orto troop transport.pdf",
+        "revision": "Version 3: 2E/WCR",
+        "page": 1,
+        "sha256": "aa187ca0131b53bf1d2f077d592eef61cc88b462f0856429d61714b6c032b62f",
+        "publication": "Wars of the Centauri Republic",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-phalanx-v2-2e-sf",
+      "name": "Phalanx Orbital Satellite",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nPhalanx OSAT\r\nBase H u ll (U nlim ited Deploym ent)\r\nThis satellite's ability to blast targets at long \r\nrange with battle lasers is well-known. Among the \r\nmajor races, its sensors are inferior only to those of \r\nthe Minbari, and it is well-armored. Unfortunately, \r\nit is somewhat more expensive than those of its \r\nopponents. There are rumors that a new OSAT \r\narmed with the ballistic torpedo is being developed, \r\nbut no such unit has yet appeared in the Centauri \r\narsenal.\r\nCentauri Mines\r\nThe Centauri are perhaps the most prolific mine \r\nus",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-privateer-alzara-v1-2e-rp2",
+      "name": "Centauri Privateer Alzara Destroyer",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Raiders-2",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Raiders-2/Centauri Privateer alzara destroyer.pdf",
+        "sha256": "1912b4d88e46b7db84d4f2542ce6358686c9210d84abbed728371c717ab2128f",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-privateer-cestus-v1-2e-v6",
+      "name": "Centauri Privateer Cestus Attack Ship",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Variants-6 (Historical Repair Team 2005)",
+        "revision": "Version 1: 2E/V6",
+        "page": 1,
+        "archiveMember": "Variants-6/centauri privateer cestus attack ship.pdf",
+        "sha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+        "classification": "expanded-candidate-unverified"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-privateer-dux-v1-2e-v6",
+      "name": "Centauri Privateer Dux Jump Cruiser",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Variants-6 (Historical Repair Team 2005)",
+        "revision": "Version 1: 2E/V6",
+        "page": 1,
+        "archiveMember": "Variants-6/centauri privateer dux jump cruiser.pdf",
+        "sha256": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+        "classification": "expanded-candidate-unverified"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-privateer-lessara-v1-2e-rp2",
+      "name": "Centauri Privateer Lessara Carrier",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Raiders-2",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Raiders-2/Centauri Privateer Lessara Carrier.pdf",
+        "sha256": "68ac27f77611a60088d4cce211af26821394988e9cc5a1daacce90117f09a68c",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-privateer-mogortha-v1-2e-rp2",
+      "name": "Centauri Privateer Mogortha Frigate",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Raiders-2",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Raiders-2/Centauri Privateer Mogortha frigate.pdf",
+        "sha256": "9dd46ee3d58f12e5d3313742847aeb939abc7c4d1e40dfe6da0828c0a2f2538c",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-privateer-pillum-v1-2e-v6",
+      "name": "Centauri Privateer Pillum Command Ship",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Variants-6",
+        "revision": "Version 1: 2E/V6",
+        "page": 1,
+        "archiveMember": "Variants-6/centauri privateer pillum command ship.pdf",
+        "sha256": "ba804cce8be7fda511a3c7d330268a48d7f4745eea5672e4f248bb1b7993c696",
+        "classification": "expanded-candidate-unverified"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-virlisi-v3-2e-s8",
+      "name": "Virlisi Logistics Ship",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "archiveMember": "Showdowns-8/centauri virlisi logistics ship.pdf",
+        "revision": "Version 3: 2E/S8",
+        "page": 1,
+        "sha256": "e6624ed833315db1e65d15e81c8208942528808f1b835bf14b240b981647a18d",
+        "publication": "Showdowns-8",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "centauri-worthus-v2-2e-wcr",
+      "name": "Worthus Starbase",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Wars of the Centauri Republic",
+        "revision": "Version 2: 2E/WCR",
+        "archiveMember": "Wars of the Centauri Republic/centauri worthus starbase.pdf",
+        "page": 1,
+        "sha256": "052dabfa284e97a0bb05dd2223101162da8f09fe8175e5a037ac90534c4f060c",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "civilian-passenger-liner-v1-2e-rpp",
+      "name": "Civilian Passenger Liner",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Civilian Passenger Liner SCS",
+        "revision": "Version 1: 2E/RPP",
+        "page": 1,
+        "sha256": "64f9059340478e53629d009de9cc8c4444f43c71f7b5f9a7b3685fcb412cf487"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "confederation-constellation-v1-2e-st",
+      "name": "Constellation Class Patrol Cruiser",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Confederation Constellation Class Patrol Cruiser / Federation Constellation SCS",
+        "revision": "Confederation v1 / 2E/ST v4",
+        "page": 1,
+        "classification": "custom",
+        "archiveMember": "Constellation_Reviewed_Editable_Source.zip/constellation.pdf",
+        "sha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "earth-apollo-v2-2e-sf2",
+      "name": "EA Apollo Bombardment Cruiser (Alpha Model)",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF2",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth apollo bombardment cruiser.pdf",
+        "sha256": "e0ed29fc11ef11f9ef94d3a9d472ac397cb6670cfb7e69a2128ab57017573fb4",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "earth-cronos-attack-frigate-v2-2e-sf2",
+      "name": "Cronos Attack Frigate (Alpha Model)",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF2",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth cronos attack frigate.pdf",
+        "sha256": "8bff886ccf13ae1f72122f1f1ee599c04dfe6c92cc95b37471852fff06f86d7b",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "earth-delphi-v1-2e-s3",
+      "name": "EA Delphi Advanced Scout (Alpha Model)",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Showdowns-3",
+        "revision": "Version 1: 2E/S3",
+        "page": 1,
+        "archiveMember": "Showdowns-3/earth delphi advanced scout.pdf",
+        "sha256": "a2f61c8ccb9c73b677dbb8d8605cdb90fd42e0d3761ac469af94a3cb1bbf7f4f",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "earth-hermes-v2-2e-sf",
+      "name": "Hermes Priority Transport (Beta Model)",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nHermes Priority Transport\r\n(Beta Model)\r\nBase H u ll (U nlim ited Deploym ent)\r\nThis was designed as a military transport craft \r\ncapable of delivering crucial cargo or passengers \r\nthrough hyperspace quickly and safely. While it is \r\npoorly armed, it operates a flight of Starfuries to \r\ndefend itself (or at least delay the opposition). When \r\nfaced with an attack, its usual action is to open a\r\n™ & © 2000 Warner Bros. - 6 - B5W Ships of the Fleetjump point and flee to hyperspace.\r\nDuring the Earth-Minbari War, ships of this type \r\nwere heavil",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "earth-laertes-police-corvette-v1-2e-v3",
+      "name": "Laertes Police Corvette (Gamma Model)",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Showdowns-3",
+        "revision": "Version 1: 2E/V3",
+        "page": 1,
+        "archiveMember": "Showdowns-3/earth laertes corvette.pdf",
+        "sha256": "cb7a0b817368174c025f98b9277a2eab400bd7ff361e3416cab9974335e813a2",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "earth-orion-v2-2e-sf",
+      "name": "EA Orion Starbase (Delta Model)",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "EA Orion Starbase (Delta Model) — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth orion.pdf",
+        "sha256": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "earth-osat-standard-v2-2e-sf",
+      "name": "EA Standard Orbital Satellite",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "EA Standard Orbital Satellite — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth osat.pdf",
+        "sha256": "4b121d2ece0ff10579fa3bfcfce240faa92c31d7863cee842c9827506a048b35",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "earth-poseidon-v2-2e-sf",
+      "name": "Poseidon Supercarrier (Alpha Model)",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nPoseidon Supercarrier\r\n(Gamma Model)\r\nBase H u ll (Restricted D eploym ent - Force\r\nLim it 10%)\r\nAs Earth began to field Novas in greater \r\nnumbers, the need for Avenger-class carriers began \r\nto decline. It was no longer sensible to operate a \r\nrelatively weak ship like the Avenger (and its escorts) \r\nwhen two Novas could do the same job and fight \r\nfar better, without escort. To this end, several \r\nalternatives to the dedicated carrier concept were \r\nattempted.\r\nThe first of these was the Supercarrier, which \r\nwas still poorly armed, but cou",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "earth-sagittarius-v2-2e-sf",
+      "name": "EA Sagittarius Missile Cruiser (Beta Model)",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Ships of the Fleet/earth sagittairus.pdf",
+        "sha256": "a1043d1ddfd34df16c8465d8dcac7070c676fc9b755b0db834c4c692daf0a99b",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "earth-warlock-v1-2e-s3",
+      "name": "EA Warlock Advanced Destroyer (Alpha Model)",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Agents of Gaming — Showdowns 3",
+        "revision": "Version 1: 2E/S3",
+        "page": 1,
+        "archiveMember": "Showdowns-3/earth warlock.pdf",
+        "sha256": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "federation-constellation-v4-2e-st",
+      "name": "Federation Constellation Patrol Cruiser",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "title": "Federation Constellation Patrol Cruiser Version 4: 2E/ST",
+        "publication": "Star Trek conversion",
+        "revision": "4: 2E/ST",
+        "page": 1,
+        "author": "Tyrel Lohr"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "minbari-black-star-ii-v1-2e-g",
+      "name": "Black Star II (Standard Model)",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Graves and Cook — Black Star II, original design by Bruce Graw",
+        "revision": "Version 1: 2E/G",
+        "page": 1,
+        "archiveMember": "Minbari/Graves and Cook/Bstar.pdf",
+        "sha256": "75f7aaf7951889c4a80fafa7c7b5b52cf93c5a9a8b375ae8e0f6ef7b93f444fa",
+        "classification": "expanded-candidate-unverified",
+        "printedPointValue": "?"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "minbari-blue-dwarf-v1-4-r1",
+      "name": "Blue Dwarf (Standard Model)",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "B5Wars.net — Reinforcements-1",
+        "revision": "Version 1.4: B5Wars.net/R-1",
+        "page": 1,
+        "archiveMember": "Minbari/Reinforcements-1.1/blue dwarf standard model.pdf",
+        "sha256": "ee4266794540d2e5c970908c171386f6cb3b48e60f19f231f8b360e81586d6c9",
+        "classification": "expanded-candidate-unverified"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "minbari-morshin-v2-2e-sf",
+      "name": "Morshin Carrier",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nMorshln Carrier\r\nBase H u ll (Lim ited D eploym ent - Force Lim it\r\n33%)\r\nAmong the smaller Minbari ships, this was \r\ndesigned solely as a fighter delivery system. Its bays \r\nare large enough to support four full squadrons of \r\nfighters, making it more than capable of securing \r\na large area of space all by itself. Although it is not \r\nintended to become involved in an actual battle, it \r\nis more than capable of defending itself should the \r\nneed arise (especially against enemy fighters).\r\nB5W Ships of the Fleet - 17 - ™ & © 2000 Warner Bros.D",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "minbari-rolatha-v1-2e-rp2",
+      "name": "Rolotha Freighter",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Rolotha Freighter SCS — Raiders 2",
+        "revision": "Version 1: 2E/RP2",
+        "page": 1,
+        "archiveMember": "Minbari/Raiders-2/minbari rolatha freighter.pdf",
+        "sha256": "01442ca6838639753d39a830e8a0c266588e8552a21c037e08f7fdbe4636df33",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "minbari-sheganna-v2-2e-sf",
+      "name": "Sheganna Orbital Satellite",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nSheganna Orbital Satellite\r\nBase H u ll (U nlim ited Deploym ent)\r\nThe Minbari use few fixed defenses, believing \r\ntheir well-known superiority in technology will deter \r\nany potential enemy from attacking. W hat few \r\nunmanned defenses they operate are usually mines, \r\nthough occasionally Sheganna OSATs will be used \r\nin critical areas or unknown frontiers. It is not a \r\nparticularly powerful satellite, but its jammerforces \r\nopponents to get close to it in order to fire effectively.\r\nMinbari Mines\r\nThe Minbari did not believe in mines, feeli",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "narn-arcismus-v2-2e-sf",
+      "name": "Arcismus Supply Ship",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Arcismus Supply Ship — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Narn (official)/Ships of the Fleet/narn arcismus supply ship.pdf",
+        "sha256": "65937c03bb51021a5b97516b47eebc8eb29f30e022f7dc17f229af1a7060909c",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "narn-bintak-v2-2e-sf",
+      "name": "Bin'Tak Dreadnought",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nBln’Tak Dreadnought\r\nBase H u ll (Restricted D eploym ent - Force\r\nLim it 10%)\r\nThe command ship of choice for any Narn \r\nWarLeader, Bin'Tak dreadnoughts are able to \r\ncontend with nearly any vessel in service by the \r\nyounger races, except perhaps the O cturion \r\nBattleship and the larger Minbari cruisers. Bin'Taks \r\nare always the flagship of a fleet, and the WarLeader \r\noversees all aspects of this fleet from its bridge.\r\n™ & © 2000 Warner Bros. - 3a - B5W Ships of the FleetArmed with a large number of heavy weapons and \r\nseveral fleet supp",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "narn-jadul-v2-2e-sf",
+      "name": "Ja'Dul Civilian Starbase",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nJa’Dul Starbase\r\nBase H u ll (U nlim ited Deploym ent)\r\nOriginally a military base, most Ja'Dul starbases \r\nhave now been converted to civilian use. It is the \r\nNarn equivalent of the Centauri Marcanos, and is \r\nfound in orbit of most Narn colonies and outposts. \r\nIt has a large number of research facilities, cargo \r\nbays, housing, and other structures which allow the \r\nJa'Dul to operate as the center of commerce for \r\nmany systems.\r\nJa’Stat Warbase\r\nBase H u ll (U nlim ited Deploym ent)\r\nThese large bases operate as sector command \r\ncenters f",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "narn-jastat-v2-2e-sf",
+      "name": "Ja'Stat Warbase",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nJa’Stat Warbase\r\nBase H u ll (U nlim ited Deploym ent)\r\nThese large bases operate as sector command \r\ncenters fo r the Narns. Expensive to build and \r\nmaintain, only a few of these exist, including the \r\none in orbit over the Narn homeworld. These bases \r\nmount a large number of weapons and support a \r\nnumber of fighters for their own defense, and are \r\nusually accompanied by a small fleet of patrol craft.\r\nNarn T’Gan OSAT\r\nBase H u ll (U nlim ited Deploym ent)\r\nThis recently developed satellite mounts two ion \r\ntorpedoes and one energy mine, ",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "narn-lkarus-v1-2e-rpp2",
+      "name": "L'karus Raider Cruiser",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "L'karus Raider Cruiser — Ship of the Month",
+        "revision": "Version 1: 2E/RPP2",
+        "page": 1,
+        "archiveMember": "Narn (official)/SOTM/lkarus.pdf",
+        "sha256": "82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "narn-shokar-v2-2e-sf",
+      "name": "Sho'Kar Light Scout Cruiser",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nSho’Kar Scout\r\nBase H u ll (Lim ited Deploym ent - Force Lim it\r\n33%)\r\nOne of the few ELINT vessels in the Narn fleet, \r\nSho'Kars are only adequate at best in this role. \r\nW hile effective as recon platforms, they lack in \r\nability when expected to support a fleet in combat. \r\nVery lightly armed and armored, they must be well\u0002protected by the fleet and sometimes are more \r\ntrouble than they're worth.\r\nSho’Kos Police Cutter\r\nBase H u ll (Lim ited Deploym ent)\r\nThis small ship is used strictly for anti-piracy \r\npatrols and if ever forced to enga",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "narn-tgan-v2-2e-sf",
+      "name": "T'Gan Orbital Satellite",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "T'Gan Orbital Satellite — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Narn (official)/Ships of the Fleet/narn t'gan osat.pdf",
+        "sha256": "59edef437711f7322a3770bb35417f8d6a9d7c59c721296888434b0fdb1c9005",
+        "classification": "official-aog"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "shadow-battle-cruiser-v1-2e-wa",
+      "name": "Shadow Battle Cruiser",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Wars of the Ancients",
+        "revision": "Version 1: 2E/WA",
+        "archiveMember": "Shadows/Wars of the Ancients/shadow battlecruiser.pdf",
+        "sha256": "da3fd6e96157a08b18e1712ca15e34c6d7a2ab40b88ea9306355842896f1e4aa",
+        "page": 1
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "shadow-regeneration-outpost-v2-2e-sf",
+      "name": "Shadow Regeneration Outpost",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nRegeneration Outpost\r\nBase H u ll (U nlim ited Deploym ent)\r\nThese bases are usually found in hyperspace, \r\nand are used to repair and re-energize Shadow \r\nships. (Although the vessel is capable of some \r\namount of self-repair, this has its limits. In addition, \r\nthe pilot is still a biological unit, and must rest \r\noccasionally.) A docked Shadow unit can use the \r\nbase's self-repair system on itself (though repair \r\nmaximum limitations must still be observed during \r\nany scenario). However, such a ship cannot fire \r\nweapons while docked, and ",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "vorlon-dreadnought-v2-2e-sf",
+      "name": "Vorlon Dreadnought",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Vorlon Dreadnought SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Vorlons/Ships of the Fleet/vorlon dreadnought.pdf",
+        "sha256": "41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "vorlon-heavy-carrier-v2-2e-sf",
+      "name": "Vorlon Heavy Carrier",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nHeavy Carrier\r\nBase H u ll (Lim ited Deploym ent - Fleet Lim it\r\n33%)\r\nThis ship was developed thousands of years \r\nago in response to the deployment of fighters by \r\nthe Shadows. In g eneral, one heavy carrier \r\naccompanies a pair of heavy cruisers, deploying \r\nits four flights in response to Shadow fighters.\r\nAlthough the heavy carrier is the same size as \r\nthe Vorlon heavy cruiser, its internal structure and \r\nlayout is somewhat different. This is due to the need \r\nto maintain not only the fighters, but their pilots \r\nand flight crews, all ",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "vorlon-heavy-cruiser-v2-2e-sf",
+      "name": "Vorlon Heavy Cruiser",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nHeavy Cruiser\r\nBase H u ll (U nlim ited Deploym ent)\r\nThis tough vessel is a match for any other single \r\nwarship fielded by the younger races. It carries only \r\none flight of fighters, and its capacitor provides \r\nenough energy to allow a mega shot from the \r\nlightning cannons. It is considered to be the odds\u0002on favorite in a showdown against the basic Shadow \r\ncruiser.\r\nLiyht Carrier\r\nBattle Destroyer Uncom m on Variant\r\nThis inf req uently seen ship is a n o th e r \r\nuncommon variant of the battle destroyer, and was \r\nused to bring fighters",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "vorlon-light-cruiser-v2-2e-sf",
+      "name": "Vorlon Light Cruiser",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nLight Cruiser\r\nBase H u ll (U nlim ited Deploym ent)\r\nThis is a fa irly com m on V orlon warship, \r\nfrequently encountered along their territorial \r\nborders. Its has the firepower of the heavy cruiser, \r\nbut lacks the defensive armament, and is often used \r\nas a gunship.\r\nPlanet Killer\r\nBase H u ll (Special D eploym ent - O nly Three\r\nExist)\r\nOnly three of these are known to have existed. \r\nConstruction on them began a thousand years ago, \r\nwhen Babylon 4 appeared. The Vorlons of that time \r\nwondered if perhaps some sort of turning point had \r",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "vorlon-planet-killer-v2-2e-sf",
+      "name": "Vorlon Planet-Killer",
+      "status": "published-base-hull-retain-separate",
+      "evidence": "\nPlanet Killer\r\nBase H u ll (Special D eploym ent - O nly Three\r\nExist)\r\nOnly three of these are known to have existed. \r\nConstruction on them began a thousand years ago, \r\nwhen Babylon 4 appeared. The Vorlons of that time \r\nwondered if perhaps some sort of turning point had \r\nbeen reached in that not-so-far future, and built \r\nthese ships to take advantage of any opportunity \r\nthat might be presented. As it happened, the door \r\nopened exactly as they suspected it might.\r\nPlanet killers have no armament other than the \r\nhuge planet-cracker beam",
+      "source": "Ships of the Fleet I",
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "vorlon-strike-cruiser-v1-2e-wa",
+      "name": "Vorlon Strike Cruiser",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Vorlon Strike Cruiser SCS — Wars of the Ancients",
+        "revision": "Version 1: 2E/WA",
+        "page": 1,
+        "archiveMember": "Vorlons/SOTF2 non-CD/vorlon strike cruiser.pdf",
+        "sha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    },
+    {
+      "id": "vorlon-transport-v2-2e-sf",
+      "name": "Vorlon Transport",
+      "status": "unresolved-retain-separate",
+      "evidence": null,
+      "source": {
+        "publication": "Vorlon Transport SCS — Ships of the Fleet",
+        "revision": "Version 2: 2E/SF",
+        "page": 1,
+        "archiveMember": "Vorlons/Ships of the Fleet/vorlon transport.pdf",
+        "sha256": "a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01"
+      },
+      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+    }
+  ],
+  "counts": {
+    "reviewed": 55,
+    "publishedBase": 21,
+    "unresolved": 34
+  },
+  "limitations": "Text heading matching only; ambiguous matches require manual review. No claim of independent ancestry. Missing narrative sources and visual comparison outstanding."
+}
