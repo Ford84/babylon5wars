@@ -741,3 +741,24 @@ test('SR5B.4: saved sectional shutdown disables local weapons without destroying
  assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:2,shutdownReactors:['invalid']}),/Invalid section reactor shutdown/);
  assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:2,shutdownReactors:[id,id]}),/Invalid section reactor shutdown/);
 });
+
+import {filterAfterBallistics} from '../shared/ballistic-ship-tier.mjs';
+for(const section of ['forward','port','starboard','aft','primary']){
+ test('SR6: ballistic '+section+' reactor destruction filters subsequent fire',()=>{
+  const h=getBuiltinShip('civilian-freedom-station-2258');
+  const make=(id,owner)=>({id,owner_id:owner,private_state:{trial:{libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id)}}});
+  const base=make('base','p1'),enemy=make('enemy','p2'),other=make('other','p2');
+  const t=base.private_state.trial,reactor=by(h,'reactor_'+section);
+  const shots=h.weaponMounts.map(m=>({shipId:'base',mountId:m.id,gun:1,role:'offensive',targetId:'enemy'}));
+  const incoming=[{shipId:'enemy',mountId:h.weaponMounts[0].id,gun:1,role:'offensive',targetId:'base'},{shipId:'enemy',mountId:h.weaponMounts[1].id,gun:1,role:'offensive',targetId:'other'}];
+  const s={turn:1,ships:[base,enemy,other],declarations:[{playerId:'p1',fire:{shots}},{playerId:'p2',fire:{shots:incoming}}],defences:[]};
+  t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.armour+reactor.boxes}).state;
+  const saved=JSON.parse(JSON.stringify(s));
+  filterAfterBallistics(saved);
+  const expected=section==='primary'?[]:h.weaponMounts.filter(m=>m.section!==section).map(m=>m.id);
+  assert.deepEqual(saved.declarations[0].fire.shots.map(x=>x.mountId),expected);
+  assert.deepEqual(saved.declarations[1].fire.shots.map(x=>x.targetId),section==='primary'?['other']:['base','other']);
+  assert.deepEqual(saved.ships[0].private_state.trial.weaponReadiness,t.weaponReadiness,'Cancelled guns must not expend their firing interval');
+  const once=structuredClone(saved);filterAfterBallistics(saved);assert.deepEqual(saved,once);
+ });
+}

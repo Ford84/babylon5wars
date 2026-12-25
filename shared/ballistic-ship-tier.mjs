@@ -99,7 +99,7 @@ export function validateBallisticDefence(s,units,playerId,{assignments=[],direct
  }
  return {assignments:out,directions:{...directions},shieldChoices:{...shieldChoices}};
 }
-export function filterAfterBallistics(s){
+export export function filterAfterBallistics(s){
  const spent=new Set(s.defences.flatMap(d=>(d.ballistic?.assignments??[]).map(gunKey)));
  const ships=new Map(s.ships.map(x=>[x.id,x]));
  const units=new Map([...s.ships,...(s.fighterFlights??[]),...(s.shuttles??[])].map(x=>[x.id,x]));
