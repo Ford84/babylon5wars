@@ -15,7 +15,7 @@ try{
  await page.getByRole('button',{name:'Create Account'}).click();
  await page.getByRole('heading',{name:'Battle Lobby'}).waitFor();
  await page.getByLabel('Battle Year',{exact:true}).fill('2258');
- await createPassiveBrowserBattle(page);
+ const game=await createPassiveBrowserBattle(page);
  const saved=page.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
  await page.getByLabel('Map Size',{exact:true}).selectOption('tirrith_system');
  assert.equal((await saved).status(),200);
@@ -39,6 +39,24 @@ try{
   assert.equal(response.status(),200,path);
   assert.equal((await response.body()).subarray(0,4).toString(),'glTF',path);
  }
+ await page.getByLabel('Battlefield View').selectOption('2d');
+ const started=page.waitForResponse(r=>r.url().endsWith('/start')&&r.request().method()==='POST');
+ await fleet.getByRole('button',{name:'Start Battle With Saved Fleets'}).click();
+ const response=await started;assert.equal(response.status(),200,await response.text());
+ await page.getByRole('heading',{name:'Tactical Battlefield'}).waitFor();
+ const detail=await page.evaluate(async game=>{const r=await fetch('/api/games/'+game,{headers:{authorization:'Bearer '+sessionStorage.getItem('b5w_token')}});return r.json();},game);
+ assert.equal(detail.game.status,'active');
+ const stations=detail.ships.filter(s=>s.public_state.libraryId===station.shipClassId);
+ assert.equal(stations.length,1);assert.deepEqual([stations[0].q,stations[0].r],[station.hex.q,station.hex.r]);
+ assert.equal(detail.fixedInstallations.filter(p=>p.id===gate.id).length,1);
+ await page.screenshot({path:'browser-screens/tirrith-tactical-2d.png',fullPage:true});
+ await page.getByLabel('View',{exact:true}).selectOption('3d');
+ const map=page.locator('.map3d-viewport');
+ await map.locator('canvas').waitFor();
+ await page.waitForFunction(()=>{const d=document.querySelector('.map3d-viewport')?.dataset;return d&&JSON.parse(d.renderedHullIds||'[]').includes('civilian-freedom-station-2258')&&Number(d.tirrithInstallationsLoaded)>=1&&Number(d.terrainPlanetCount)>=2&&JSON.parse(d.terrainPlanetAssets||'[]').length>=2;},null,{timeout:120000});
+ await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
+ await map.screenshot({path:'browser-screens/tirrith-tactical-3d.png'});
+ console.log('TIRRITH_RENDER_DIAGNOSTICS',await map.evaluate(e=>JSON.stringify(e.dataset)));
  assert.deepEqual(errors,[]);
- console.log('PASS Tirrith map selection, installation spacing and model delivery; tactical rendering not yet inspected');
+ console.log('PASS authenticated Tirrith battle start and tactical model loading');
 }finally{await browser.close();}
