@@ -19,7 +19,17 @@ try{
  const saved=page.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
  await page.getByLabel('Map Size',{exact:true}).selectOption('tirrith_system');
  assert.equal((await saved).status(),200);
- await page.getByText('Freedom Station — mandatory installation',{exact:true}).waitFor();
+ const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
+ await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('civilian');
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('civilian-freedom-station-2258');
+ assert.equal(await page.getByText('Freedom Station — mandatory installation',{exact:true}).count(),0);
+ await fleet.locator('.fleet-columns > fieldset').nth(0).getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
+ await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('centauri');
+ await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('centauri-vorchan-v3-2e-sf');
+ await fleet.locator('.fleet-columns > fieldset').nth(1).getByRole('button',{name:'Add Ship To This Fleet',exact:true}).click();
+ const fleetSaved=page.waitForResponse(r=>r.url().endsWith('/fleet-setup')&&r.request().method()==='POST');
+ await fleet.getByRole('button',{name:'Save Fleets And Deployment'}).click();
+ assert.equal((await fleetSaved).status(),201);
  const [station,gate]=tirrithInstallations();
  const dq=gate.hex.q-station.hex.q,dr=gate.hex.r-station.hex.r;
  assert.equal(Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr)),116);
