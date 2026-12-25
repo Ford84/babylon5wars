@@ -108,5 +108,11 @@ test('Freedom siege matrix completes production AI turns without station transla
     assert.equal(result.sides.red.destroyed,1);
     assert.equal(result.winner,'blue');
    }
-  }else assert.ok(result.sides.red.shots>0,name+' must fire');if(name==='freedom-fighter')assert.ok(result.sides.blue.fighterLaunches>0);}
+  }else assert.ok(result.sides.red.shots>0,name+' must fire');if(name==='freedom-fighter'&&result.sides.blue.fighterLaunches===0){assert.equal(result.sides.blue.destroyed,1);assert.equal(result.winner,'red');assert.equal(result.phaseCounts.hangar??0,0,'Carrier must have been destroyed before its launch opportunity');}}
 });
+
+ test('Freedom fighter siege: surviving carrier launches against a passive station',()=>{
+ const result=simulateBattle('freedom-fighter',{seed:42,turnLimit:3,modes:{red:'passive',blue:'basic'}});
+ assertHealthy(result);assert.equal(result.stationTranslated,false);
+ assert.ok(result.sides.blue.fighterLaunches>0,JSON.stringify(result));
+ });
