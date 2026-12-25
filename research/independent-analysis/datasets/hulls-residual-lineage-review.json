@@ -389,10 +389,10 @@
     {
       "id": "earth-poseidon-v2-2e-sf",
       "name": "Poseidon Supercarrier (Alpha Model)",
-      "status": "published-base-hull-retain-separate",
+      "status": "unresolved-model-designation",
       "evidence": "\nPoseidon Supercarrier\r\n(Gamma Model)\r\nBase H u ll (Restricted D eploym ent - Force\r\nLim it 10%)\r\nAs Earth began to field Novas in greater \r\nnumbers, the need for Avenger-class carriers began \r\nto decline. It was no longer sensible to operate a \r\nrelatively weak ship like the Avenger (and its escorts) \r\nwhen two Novas could do the same job and fight \r\nfar better, without escort. To this end, several \r\nalternatives to the dedicated carrier concept were \r\nattempted.\r\nThe first of these was the Supercarrier, which \r\nwas still poorly armed, but cou",
       "source": "Ships of the Fleet I",
-      "notes": "Base hull designation does not prove independent ancestry; no new family assignment."
+      "notes": "Published Gamma versus registry Alpha; family-level evidence only, exact configuration unresolved."
     },
     {
       "id": "earth-sagittarius-v2-2e-sf",
@@ -676,8 +676,16 @@
   ],
   "counts": {
     "reviewed": 55,
-    "publishedBase": 21,
-    "unresolved": 34
+    "publishedBase": 20,
+    "unresolved": 35
   },
-  "limitations": "Text heading matching only; ambiguous matches require manual review. No claim of independent ancestry. Missing narrative sources and visual comparison outstanding."
+  "limitations": "Text heading matching only; ambiguous matches require manual review. No claim of independent ancestry. Missing narrative sources and visual comparison outstanding.",
+  "reconciledCounts": {
+    "configurations": 283,
+    "families": 128,
+    "multiMember": 73,
+    "linked": 228,
+    "unlinked": 55
+  },
+  "reconciliation": "Union of original explicit groups and all three reviewed assignment overlays; exact residual ID set matches all 55 records."
 }
