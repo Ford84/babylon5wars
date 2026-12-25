@@ -720,3 +720,24 @@ test('SR5B.3: AI protects primary reactor and preserves useful low-risk peripher
  assert.equal(plan.shutdown,false);
  assert.equal(prepareShipPower({hull:h,trial:t,turn:1,...plan}).allocation.baseNetwork.valid,true);
 });
+
+test('SR5B.4: saved sectional shutdown disables local weapons without destroying them',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),id='reactor_forward';
+ let t={libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id)};
+ const local=h.weaponMounts.filter(m=>m.section==='forward'),other=h.weaponMounts.filter(m=>m.section==='aft');
+ t.powerAllocation=prepareShipPower({hull:h,trial:t,turn:1,shutdownReactors:[id]}).allocation;
+ t=JSON.parse(JSON.stringify(t));
+ assert.deepEqual(t.powerAllocation.shutdownReactors,[id]);
+ assert.equal(effectiveCondition(t,1).shipDestroyed,false);
+ for(const m of local){
+  assert.ok(t.powerAllocation.deactivated.includes(m.id));
+  assert.equal(weaponReadiness({trial:t,mountId:m.id,gun:1,turn:1,mode:'Standard'}).ready,false);
+  assert.ok(!effectiveCondition(t,1).destroyedSystems.includes(m.id));
+ }
+ for(const m of other)assert.ok(!t.powerAllocation.deactivated.includes(m.id));
+ const restarted=prepareShipPower({hull:h,trial:t,turn:2});
+ assert.deepEqual(restarted.allocation.shutdownReactors,[]);
+ assert.ok(local.every(m=>!restarted.allocation.deactivated.includes(m.id)));
+ assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:2,shutdownReactors:['invalid']}),/Invalid section reactor shutdown/);
+ assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:2,shutdownReactors:[id,id]}),/Invalid section reactor shutdown/);
+});
