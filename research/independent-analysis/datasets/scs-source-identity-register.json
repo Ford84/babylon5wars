@@ -1,6 +1,6 @@
 {
   "stage": "R1B.1C.3D.3A",
-  "status": "Centauri, Earth, Narn, Minbari and Shadow checksum reconciliation complete; documented exceptions remain",
+  "status": "Six major faction checksum reconciliations complete; documented exceptions remain",
   "method": "Drive provider SHA-256 metadata; no claim of local hashing in this operation",
   "files": [
     {
@@ -3951,6 +3951,336 @@
       "publicationFolder": "Babcom",
       "sha256": "7cfb1c17f3c84f700c5ea3080ae5e1d71c66b949a123a250c90acacc9b88f39f",
       "matched": []
+    },
+    {
+      "id": "1Wh985AZZDcTZABZvHhcFRPA36iKWdAl1",
+      "title": "vorlon battle destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "271447",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92",
+      "matched": [
+        "vorlon-battle-destroyer-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1766hNeXiEyiQJqXOqAQM3scAdBHYK0Oj",
+      "title": "vorlon destroyer escort.pdf",
+      "mime": "application/pdf",
+      "size": "266642",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "219f4866517f5b7d7d019815493321606ddd23d79fcb2de36c09c72fe806b785",
+      "matched": [
+        "vorlon-destroyer-escort-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1PgW4NJhf5O990z0kdjjiiYL0FD7PTcAN",
+      "title": "vorlon dreadnought.pdf",
+      "mime": "application/pdf",
+      "size": "378069",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7",
+      "matched": [
+        "vorlon-dreadnought-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1cTfjPJoGmzJUDBt74fPf8Xn9xRVD5Lh8",
+      "title": "vorlon heavy carrier.pdf",
+      "mime": "application/pdf",
+      "size": "319527",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "24081edff5c0f3ab0aa92e1c0496c03f87cfb1af7f641eebcbae6323d66b963b",
+      "matched": [
+        "vorlon-heavy-carrier-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1w99q7kRuU_DjCFAsGbHcLZ3W2VjVxKSA",
+      "title": "vorlon heavy cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "318819",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "7dbfca720ea9531f3fd5bfbaf7334fea47ced4c4ca88f4db39bb71e17b6fe6c7",
+      "matched": [
+        "vorlon-heavy-cruiser-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1rv2GwheBQNGWtK9FqqIe1SxjuIhelHK4",
+      "title": "vorlon heavy fighters.pdf",
+      "mime": "application/pdf",
+      "size": "277317",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "e2cbce9ffbccc046ab3a1bfb8033cba541869b13efc75a5fe3bccf479cbb3aa9",
+      "matched": []
+    },
+    {
+      "id": "1EiDgoPv0rJ75_06L-BrvCy0Ho4wKqVzw",
+      "title": "vorlon light carrier.pdf",
+      "mime": "application/pdf",
+      "size": "270055",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "1971fbfa8b48a8abc544e3d1fda38b2665d7de014e07ac044ab8b55cf578d9f1",
+      "matched": [
+        "vorlon-light-carrier-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1ziwMOjLjnJi0-WJNiNxmTmN3gDOzA7hm",
+      "title": "vorlon light cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "231456",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596",
+      "matched": [
+        "vorlon-light-cruiser-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1uc3iL7Ysf0ZeyZPyBfksBEEXqb9ziitJ",
+      "title": "vorlon observation post.pdf",
+      "mime": "application/pdf",
+      "size": "313257",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "7e0a1bcafe1eeee3035f17308c5673799353a0c71b5afb79b4ad705332a71220",
+      "matched": []
+    },
+    {
+      "id": "1H9ugaePu61etoiiD_YEs1nJzA0BY_8uM",
+      "title": "vorlon planet-killer.pdf",
+      "mime": "application/pdf",
+      "size": "438358",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "5892dd5df9f4b4b6eb2084d06f03c3dcb2be8538a2a34737d43cbe0a40dc2a41",
+      "matched": [
+        "vorlon-planet-killer-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1N-uUN7bkf6_qimbaAQinO_2Qab3Q-8rX",
+      "title": "vorlon scout.pdf",
+      "mime": "application/pdf",
+      "size": "261801",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "6a638b0af62bd9d453779c05c77ab1e3eb1026faf7dca662d9982a138d19ece8",
+      "matched": [
+        "vorlon-scout-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1rbCo2mwrGygCvBInaYgyFGRZPH9q8UOo",
+      "title": "vorlon transport.pdf",
+      "mime": "application/pdf",
+      "size": "236938",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01",
+      "matched": [
+        "vorlon-transport-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1xo6WiwThgBJ3GrU5Dy1vO7kpnVYXHtwe",
+      "title": "vorlon assault fighter.pdf",
+      "mime": "application/pdf",
+      "size": "191613",
+      "publicationFolder": "SOTF2 non-CD",
+      "sha256": "cba32841df1264da2f0727c7e8026948de046ee04fd978c7b6998361fa5293c7",
+      "matched": []
+    },
+    {
+      "id": "1hmEF-Bm961GIIwS0FE6iEe6KO7UXmVnx",
+      "title": "vorlon heavy destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "294460",
+      "publicationFolder": "SOTF2 non-CD",
+      "sha256": "02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136",
+      "matched": [
+        "vorlon-heavy-destroyer-v1-2e-wa"
+      ]
+    },
+    {
+      "id": "1pbrAXqxEmFQzLdIp42g61ARNXGwIVNC0",
+      "title": "vorlon strike cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "292384",
+      "publicationFolder": "SOTF2 non-CD",
+      "sha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10",
+      "matched": [
+        "vorlon-strike-cruiser-v1-2e-wa"
+      ]
+    },
+    {
+      "id": "1ILJjFBW_JaujZn1U5zCWLIOlZfNU348h",
+      "title": "vorlon asteroid defense grid.pdf",
+      "mime": "application/pdf",
+      "size": "81228",
+      "publicationFolder": "Variants-4",
+      "sha256": "d0ca56ba0da8ec13a78ba49f4bcc7a9644cd2b6a2c004164f949ec782a09f494",
+      "matched": []
+    },
+    {
+      "id": "1ZuRZJZnCUH6ekwkSpYgx2iFvXHJTMmpY",
+      "title": "vorlonbattleship.pdf",
+      "mime": "application/pdf",
+      "size": "57973",
+      "publicationFolder": "Hyperion",
+      "sha256": "229b989754870bbd6bf41b5722232a262c88884d6545de1a4a4f8f109260eca6",
+      "matched": []
+    },
+    {
+      "id": "1se_VA5dWoRkXBrUQKOHsQ2DYt78G22Ry",
+      "title": "vorlonbomber.pdf",
+      "mime": "application/pdf",
+      "size": "41316",
+      "publicationFolder": "Hyperion",
+      "sha256": "a19513d17db356a5608551e3a1b6b58f43975b3ecb1d5a5597c2973a9077b53a",
+      "matched": []
+    },
+    {
+      "id": "1rNSD3hbxsYEfCXyHQU9idBLalE6OWC_p",
+      "title": "vorloncitadel.pdf",
+      "mime": "application/pdf",
+      "size": "64601",
+      "publicationFolder": "Hyperion",
+      "sha256": "6cc8c38ce3a1079a2fc6b557b4aa7e82d022f830dcd5fe46f28b6db15a3cb2c0",
+      "matched": []
+    },
+    {
+      "id": "1P6tHlkLYeJpy_ZKqQLtwnASF8RZCG-SF",
+      "title": "vorloncitadelstats.pdf",
+      "mime": "application/pdf",
+      "size": "23717",
+      "publicationFolder": "Hyperion",
+      "sha256": "311635fd2f04bbe4c4c70590facf6f00689a8ed7b8b6fd8cea18a1b689be21c9",
+      "matched": []
+    },
+    {
+      "id": "1wnEoBMW0DMAapcVucUR168jdnCwRAqtL",
+      "title": "vorlonheavydestroyer.pdf",
+      "mime": "application/pdf",
+      "size": "37207",
+      "publicationFolder": "Hyperion",
+      "sha256": "86d10bd900886e6cb4ab21387cdcdc9fe9a2d10c82f6e6163966d3d8c2594c2e",
+      "matched": []
+    },
+    {
+      "id": "1n28nXWTFvmiu65JDM--8kQqaYNVOuWQF",
+      "title": "vorlonsupercarrier.pdf",
+      "mime": "application/pdf",
+      "size": "53989",
+      "publicationFolder": "Hyperion",
+      "sha256": "a232a7f2b0a688660bd3d1e6337ce74385be3b158fc9fa534b0f73014bd623ad",
+      "matched": []
+    },
+    {
+      "id": "1H5FjeHsdSj5zmuZdRH29c_Pw9Pr3tv9-",
+      "title": "Vorlon Corvette-Unbonded.png",
+      "mime": "image/png",
+      "size": "268934",
+      "publicationFolder": "DKT",
+      "sha256": "2bea07d8a8b8087cd613b758a1d569c5a9a78a270aa0c0be1990aabb5f5f214f",
+      "matched": []
+    },
+    {
+      "id": "1x0JXlGU15Uh0YC_hPwlaCJvFEYk8LZL4",
+      "title": "Vorlon Battle Carrier.png",
+      "mime": "image/png",
+      "size": "438471",
+      "publicationFolder": "DKT",
+      "sha256": "791eb6c9e98d3a40a67f79f6e6a7590dc21ea074d1c61923426168b1c4a8e926",
+      "matched": []
+    },
+    {
+      "id": "1I4qDPepZxVUaLPcJ7JwqY2GqkrdN-b1w",
+      "title": "Vorlon Battle Cruiser.png",
+      "mime": "image/png",
+      "size": "381457",
+      "publicationFolder": "DKT",
+      "sha256": "dc0357daa3523f064bb5c753ac7466a6d5eddd1dd36c40f9ea2d7a569e4ba99e",
+      "matched": []
+    },
+    {
+      "id": "1vzSgJI3wBvPISotvqD545xjXV8DgZ_GA",
+      "title": "Vorlon Combat Destroyer.png",
+      "mime": "image/png",
+      "size": "308639",
+      "publicationFolder": "DKT",
+      "sha256": "c5553d79a9b71382001f90b3943dfea89cb9e2e7c18af5a10f3d355e88c851d6",
+      "matched": []
+    },
+    {
+      "id": "1f4qEKFXp_-lmWCFC8n8mwcwnxGXSP1RY",
+      "title": "Vorlon Destroyer Escort-Pulse.png",
+      "mime": "image/png",
+      "size": "320671",
+      "publicationFolder": "DKT",
+      "sha256": "806ce8ac480b8788bc919f1ad6a3df76593817b7b013be267fb93c681ae56cd8",
+      "matched": []
+    },
+    {
+      "id": "1RSZeY4Atkm-sC_dDag292xRAuK-C4grl",
+      "title": "Vorlon Attack Destroyer.png",
+      "mime": "image/png",
+      "size": "253366",
+      "publicationFolder": "DKT",
+      "sha256": "4fc404e05c147023a8ebb2c388f2e141a723de0219ab60082e78e7d1e68a2640",
+      "matched": []
+    },
+    {
+      "id": "1QlDBQ40dCucGdRilND5XknIgAogRbNu5",
+      "title": "Vorlon Pulse Corvette.png",
+      "mime": "image/png",
+      "size": "200978",
+      "publicationFolder": "DKT",
+      "sha256": "09d0bb0139f1e0602398f3990af905e80217ccb726f0ffb41ad13c81c198bc78",
+      "matched": []
+    },
+    {
+      "id": "19M8Y-67tZy_WijiW7plBXOgCKSuKJpbp",
+      "title": "Vorlon Strike Destroyer.png",
+      "mime": "image/png",
+      "size": "251550",
+      "publicationFolder": "DKT",
+      "sha256": "95032cca4a260f632a13530eac505bab1ada6ca585906bed20d0818211f55785",
+      "matched": []
+    },
+    {
+      "id": "17MCrs_3Vg7_BdmlaGRCr0P7wmgxUyRNc",
+      "title": "Vorlon Pulse Corvette-Unbonded.png",
+      "mime": "image/png",
+      "size": "294967",
+      "publicationFolder": "DKT",
+      "sha256": "0e6f1edc8cd3b6dd8d92b9475310120dd18d44a1beb2081eef93c6bd425c2059",
+      "matched": []
+    },
+    {
+      "id": "15POVI0mko6iYAgMowcU_8c4KGXI3Jefk",
+      "title": "vorlon_dreadnought.pdf",
+      "mime": "application/pdf",
+      "size": "148942",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "047e2142259457b700e1ab813b77d6d7c2583f80709af66568e48d7fd8b88ed5",
+      "matched": []
+    },
+    {
+      "id": "1FdGFsTS4c1CRI76YVFcWe-a_BhIuC9G0",
+      "title": "Bio Disruptor rules.rtf",
+      "mime": "text/rtf",
+      "size": "3477",
+      "publicationFolder": "Variant Submissions Rejects",
+      "sha256": "6c6498bad4a53162d8b0bcbefe4e76e40507975508a22cb4345dad2adf25d98a",
+      "matched": []
+    },
+    {
+      "id": "1BBAK9raLSre0xPsNOcF5CmScj62PTRav",
+      "title": "vdh.gif",
+      "mime": "image/gif",
+      "size": "85743",
+      "publicationFolder": "Variant Submissions Rejects",
+      "sha256": "5d19d5b26439ab7cfada2a5f691f9023fbffa601b9ed053cdca4ccc9ca266c2c",
+      "matched": []
     }
   ],
   "rows": [
@@ -5372,8 +5702,10 @@
     {
       "id": "vorlon-battle-destroyer-v2-2e-sf",
       "expected": "0a44eb6fe2249e6859a95f5ea98365865b533281ac74332d966fd9d8c00fcf92",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1Wh985AZZDcTZABZvHhcFRPA36iKWdAl1"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "centauri-lias-v2-2e-sf",
@@ -5514,26 +5846,34 @@
     {
       "id": "vorlon-light-cruiser-v2-2e-sf",
       "expected": "733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1ziwMOjLjnJi0-WJNiNxmTmN3gDOzA7hm"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "vorlon-destroyer-escort-v2-2e-sf",
       "expected": "219f4866517f5b7d7d019815493321606ddd23d79fcb2de36c09c72fe806b785",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1766hNeXiEyiQJqXOqAQM3scAdBHYK0Oj"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "vorlon-scout-v2-2e-sf",
       "expected": "6a638b0af62bd9d453779c05c77ab1e3eb1026faf7dca662d9982a138d19ece8",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1N-uUN7bkf6_qimbaAQinO_2Qab3Q-8rX"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "vorlon-transport-v2-2e-sf",
       "expected": "a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1rbCo2mwrGygCvBInaYgyFGRZPH9q8UOo"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "centauri-kraken-v2-2e-sf",
@@ -5554,38 +5894,50 @@
     {
       "id": "vorlon-dreadnought-v2-2e-sf",
       "expected": "41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1PgW4NJhf5O990z0kdjjiiYL0FD7PTcAN"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "vorlon-heavy-carrier-v2-2e-sf",
       "expected": "24081edff5c0f3ab0aa92e1c0496c03f87cfb1af7f641eebcbae6323d66b963b",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1cTfjPJoGmzJUDBt74fPf8Xn9xRVD5Lh8"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "vorlon-heavy-cruiser-v2-2e-sf",
       "expected": "7dbfca720ea9531f3fd5bfbaf7334fea47ced4c4ca88f4db39bb71e17b6fe6c7",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1w99q7kRuU_DjCFAsGbHcLZ3W2VjVxKSA"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "vorlon-light-carrier-v2-2e-sf",
       "expected": "1971fbfa8b48a8abc544e3d1fda38b2665d7de014e07ac044ab8b55cf578d9f1",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1EiDgoPv0rJ75_06L-BrvCy0Ho4wKqVzw"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "vorlon-heavy-destroyer-v1-2e-wa",
       "expected": "02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1hmEF-Bm961GIIwS0FE6iEe6KO7UXmVnx"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "vorlon-strike-cruiser-v1-2e-wa",
       "expected": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1pbrAXqxEmFQzLdIp42g61ARNXGwIVNC0"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "centauri-dargan-v2-2e-sf",
@@ -5598,8 +5950,10 @@
     {
       "id": "vorlon-planet-killer-v2-2e-sf",
       "expected": "5892dd5df9f4b4b6eb2084d06f03c3dcb2be8538a2a34737d43cbe0a40dc2a41",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1H9ugaePu61etoiiD_YEs1nJzA0BY_8uM"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "centauri-falassa-v1-2e-v6",
@@ -8055,6 +8409,228 @@
       "size": "215622",
       "publicationFolder": "Babcom",
       "sha256": "7cfb1c17f3c84f700c5ea3080ae5e1d71c66b949a123a250c90acacc9b88f39f",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    }
+  ],
+  "vorlonExceptions": [
+    {
+      "id": "1rv2GwheBQNGWtK9FqqIe1SxjuIhelHK4",
+      "title": "vorlon heavy fighters.pdf",
+      "mime": "application/pdf",
+      "size": "277317",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "e2cbce9ffbccc046ab3a1bfb8033cba541869b13efc75a5fe3bccf479cbb3aa9",
+      "matched": [],
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "1uc3iL7Ysf0ZeyZPyBfksBEEXqb9ziitJ",
+      "title": "vorlon observation post.pdf",
+      "mime": "application/pdf",
+      "size": "313257",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "7e0a1bcafe1eeee3035f17308c5673799353a0c71b5afb79b4ad705332a71220",
+      "matched": [],
+      "status": "unmatched-published-installation"
+    },
+    {
+      "id": "1xo6WiwThgBJ3GrU5Dy1vO7kpnVYXHtwe",
+      "title": "vorlon assault fighter.pdf",
+      "mime": "application/pdf",
+      "size": "191613",
+      "publicationFolder": "SOTF2 non-CD",
+      "sha256": "cba32841df1264da2f0727c7e8026948de046ee04fd978c7b6998361fa5293c7",
+      "matched": [],
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "1ILJjFBW_JaujZn1U5zCWLIOlZfNU348h",
+      "title": "vorlon asteroid defense grid.pdf",
+      "mime": "application/pdf",
+      "size": "81228",
+      "publicationFolder": "Variants-4",
+      "sha256": "d0ca56ba0da8ec13a78ba49f4bcc7a9644cd2b6a2c004164f949ec782a09f494",
+      "matched": [],
+      "status": "unmatched-published-installation"
+    },
+    {
+      "id": "1ZuRZJZnCUH6ekwkSpYgx2iFvXHJTMmpY",
+      "title": "vorlonbattleship.pdf",
+      "mime": "application/pdf",
+      "size": "57973",
+      "publicationFolder": "Hyperion",
+      "sha256": "229b989754870bbd6bf41b5722232a262c88884d6545de1a4a4f8f109260eca6",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1se_VA5dWoRkXBrUQKOHsQ2DYt78G22Ry",
+      "title": "vorlonbomber.pdf",
+      "mime": "application/pdf",
+      "size": "41316",
+      "publicationFolder": "Hyperion",
+      "sha256": "a19513d17db356a5608551e3a1b6b58f43975b3ecb1d5a5597c2973a9077b53a",
+      "matched": [],
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "1rNSD3hbxsYEfCXyHQU9idBLalE6OWC_p",
+      "title": "vorloncitadel.pdf",
+      "mime": "application/pdf",
+      "size": "64601",
+      "publicationFolder": "Hyperion",
+      "sha256": "6cc8c38ce3a1079a2fc6b557b4aa7e82d022f830dcd5fe46f28b6db15a3cb2c0",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1P6tHlkLYeJpy_ZKqQLtwnASF8RZCG-SF",
+      "title": "vorloncitadelstats.pdf",
+      "mime": "application/pdf",
+      "size": "23717",
+      "publicationFolder": "Hyperion",
+      "sha256": "311635fd2f04bbe4c4c70590facf6f00689a8ed7b8b6fd8cea18a1b689be21c9",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1wnEoBMW0DMAapcVucUR168jdnCwRAqtL",
+      "title": "vorlonheavydestroyer.pdf",
+      "mime": "application/pdf",
+      "size": "37207",
+      "publicationFolder": "Hyperion",
+      "sha256": "86d10bd900886e6cb4ab21387cdcdc9fe9a2d10c82f6e6163966d3d8c2594c2e",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1n28nXWTFvmiu65JDM--8kQqaYNVOuWQF",
+      "title": "vorlonsupercarrier.pdf",
+      "mime": "application/pdf",
+      "size": "53989",
+      "publicationFolder": "Hyperion",
+      "sha256": "a232a7f2b0a688660bd3d1e6337ce74385be3b158fc9fa534b0f73014bd623ad",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1H5FjeHsdSj5zmuZdRH29c_Pw9Pr3tv9-",
+      "title": "Vorlon Corvette-Unbonded.png",
+      "mime": "image/png",
+      "size": "268934",
+      "publicationFolder": "DKT",
+      "sha256": "2bea07d8a8b8087cd613b758a1d569c5a9a78a270aa0c0be1990aabb5f5f214f",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1x0JXlGU15Uh0YC_hPwlaCJvFEYk8LZL4",
+      "title": "Vorlon Battle Carrier.png",
+      "mime": "image/png",
+      "size": "438471",
+      "publicationFolder": "DKT",
+      "sha256": "791eb6c9e98d3a40a67f79f6e6a7590dc21ea074d1c61923426168b1c4a8e926",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1I4qDPepZxVUaLPcJ7JwqY2GqkrdN-b1w",
+      "title": "Vorlon Battle Cruiser.png",
+      "mime": "image/png",
+      "size": "381457",
+      "publicationFolder": "DKT",
+      "sha256": "dc0357daa3523f064bb5c753ac7466a6d5eddd1dd36c40f9ea2d7a569e4ba99e",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1vzSgJI3wBvPISotvqD545xjXV8DgZ_GA",
+      "title": "Vorlon Combat Destroyer.png",
+      "mime": "image/png",
+      "size": "308639",
+      "publicationFolder": "DKT",
+      "sha256": "c5553d79a9b71382001f90b3943dfea89cb9e2e7c18af5a10f3d355e88c851d6",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1f4qEKFXp_-lmWCFC8n8mwcwnxGXSP1RY",
+      "title": "Vorlon Destroyer Escort-Pulse.png",
+      "mime": "image/png",
+      "size": "320671",
+      "publicationFolder": "DKT",
+      "sha256": "806ce8ac480b8788bc919f1ad6a3df76593817b7b013be267fb93c681ae56cd8",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1RSZeY4Atkm-sC_dDag292xRAuK-C4grl",
+      "title": "Vorlon Attack Destroyer.png",
+      "mime": "image/png",
+      "size": "253366",
+      "publicationFolder": "DKT",
+      "sha256": "4fc404e05c147023a8ebb2c388f2e141a723de0219ab60082e78e7d1e68a2640",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1QlDBQ40dCucGdRilND5XknIgAogRbNu5",
+      "title": "Vorlon Pulse Corvette.png",
+      "mime": "image/png",
+      "size": "200978",
+      "publicationFolder": "DKT",
+      "sha256": "09d0bb0139f1e0602398f3990af905e80217ccb726f0ffb41ad13c81c198bc78",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "19M8Y-67tZy_WijiW7plBXOgCKSuKJpbp",
+      "title": "Vorlon Strike Destroyer.png",
+      "mime": "image/png",
+      "size": "251550",
+      "publicationFolder": "DKT",
+      "sha256": "95032cca4a260f632a13530eac505bab1ada6ca585906bed20d0818211f55785",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "17MCrs_3Vg7_BdmlaGRCr0P7wmgxUyRNc",
+      "title": "Vorlon Pulse Corvette-Unbonded.png",
+      "mime": "image/png",
+      "size": "294967",
+      "publicationFolder": "DKT",
+      "sha256": "0e6f1edc8cd3b6dd8d92b9475310120dd18d44a1beb2081eef93c6bd425c2059",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "15POVI0mko6iYAgMowcU_8c4KGXI3Jefk",
+      "title": "vorlon_dreadnought.pdf",
+      "mime": "application/pdf",
+      "size": "148942",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "047e2142259457b700e1ab813b77d6d7c2583f80709af66568e48d7fd8b88ed5",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1FdGFsTS4c1CRI76YVFcWe-a_BhIuC9G0",
+      "title": "Bio Disruptor rules.rtf",
+      "mime": "text/rtf",
+      "size": "3477",
+      "publicationFolder": "Variant Submissions Rejects",
+      "sha256": "6c6498bad4a53162d8b0bcbefe4e76e40507975508a22cb4345dad2adf25d98a",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1BBAK9raLSre0xPsNOcF5CmScj62PTRav",
+      "title": "vdh.gif",
+      "mime": "image/gif",
+      "size": "85743",
+      "publicationFolder": "Variant Submissions Rejects",
+      "sha256": "5d19d5b26439ab7cfada2a5f691f9023fbffa601b9ed053cdca4ccc9ca266c2c",
       "matched": [],
       "status": "additional-source-authority-review"
     }
