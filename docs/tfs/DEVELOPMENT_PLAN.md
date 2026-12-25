@@ -133,3 +133,6 @@ Run 51680090914 passed; artifact 17806761877 inspected. Side ratings clear of tr
 
 ### TFS4D.7A — activation capability preparation
 Zero behind main. Added exact source-fingerprinted Runner faction capability and registered tested compulsory DEW and side-only hit routing in the source mechanic registry. Existing source-reviewed promotion path permits deferred model. Remaining: validate schema and capability report, resolve source arc/cargo assumptions, generate authentic source/record/asset fingerprints via stage command, update manifest and fleet tests. No activation or merge.
+
+### TFS4D.7C — Permanent activation
+Run 51691844719 passed and emitted source-reviewed evidence. Installed exact evidence and enabled Runner in permanent manifest; raw hull remains inactive by contract. Added fleet catalogue, 320-point, 2249 date and real condition/shuttle restoration tests. Final CI pending. Cargo rate, end-on routing and arc interpretation remain documented conventions; model deferred. No merge.
