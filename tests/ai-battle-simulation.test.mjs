@@ -96,5 +96,17 @@ test('passive missile and mine ships decline offensive ballistic launches',()=>{
 
 test('Freedom siege matrix completes production AI turns without station translation',()=>{
  const names=['freedom-single','freedom-crossfire','freedom-missile','freedom-fighter','freedom-combined','freedom-damaged'];
- for(const name of names){const result=simulateBattle(name,{seed:42,turnLimit:SCENARIOS[name].turns});console.log(JSON.stringify(result));assertHealthy(result);assert.equal(result.stationTranslated,false);assert.ok(result.sides.red.shots>0,name+' must fire');if(name==='freedom-missile')assert.ok(result.sides.blue.ballisticDispositions>0);if(name==='freedom-fighter')assert.ok(result.sides.blue.fighterLaunches>0);}
+ for(const name of names){const result=simulateBattle(name,{seed:42,turnLimit:SCENARIOS[name].turns});console.log(JSON.stringify(result));assertHealthy(result);assert.equal(result.stationTranslated,false);if(name==='freedom-missile'){
+   assert.ok(result.sides.blue.ballisticDispositions>0);
+   if(result.sides.red.shots===0){
+    const trace=result.stationTrace;
+    const planned=trace.find(e=>e.type==='research_fire_plan'&&e.shipId==='r1'&&!e.condition.shipDestroyed&&e.finalShots.length>0);
+    assert.ok(planned,'Live station must declare offensive fire');
+    const destroyedAt=trace.findIndex(e=>e.type==='ballistic_damage_resolved'&&e.turn===planned.turn&&e.outcomes.some(o=>o.targetId==='r1'&&o.trace.some(d=>d.systemId==='reactor_primary'&&d.destroyed)));
+    assert.ok(destroyedAt>trace.indexOf(planned),'Primary reactor must be destroyed after declaration');
+    assert.ok(trace.slice(destroyedAt+1).some(e=>e.type==='weapons_fired'&&e.turn===planned.turn&&e.attacks.length===0),'Conventional resolution must follow destruction with no attacks');
+    assert.equal(result.sides.red.destroyed,1);
+    assert.equal(result.winner,'blue');
+   }
+  }else assert.ok(result.sides.red.shots>0,name+' must fire');if(name==='freedom-fighter')assert.ok(result.sides.blue.fighterLaunches>0);}
 });
