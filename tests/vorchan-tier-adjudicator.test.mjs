@@ -35,3 +35,31 @@ test('SR6.3: reciprocal conventional attacks survive destruction of their firing
  const replay=adjudicateVorchanShipTier(JSON.parse(JSON.stringify(input)));
  assert.deepEqual(replay,result);
 });
+
+test('SR6.4: committed hit against eliminated target records cancellation without damage dice',()=>{
+ const initial=adjudicateVorchanShipTier({ships,attacks:[],rollJournal:[]}).states;
+ initial.b.shipDestroyed=true;
+ const input={ships,attacks:[attack],rollJournal:[{attackId:attack.id,roll:1}],initialDamage:initial};
+ const before=structuredClone(input);
+ const result=adjudicateVorchanShipTier(input);
+ assert.equal(result.complete,true);
+ assert.deepEqual(result.outcomes,[{attackId:attack.id,targetId:'b',alreadyDestroyed:true}]);
+ assert.deepEqual(result.states,initial);
+ assert.deepEqual(result.pending,[]);
+ assert.deepEqual(result.exposures,[]);
+ assert.deepEqual(input,before);
+});
+test('SR6.4: eliminated target does not absorb or redirect an independent committed attack',()=>{
+ const units=[...ships,{id:'c',q:2,r:0,facing:4}];
+ const initial=adjudicateVorchanShipTier({ships:units,attacks:[],rollJournal:[]}).states;
+ initial.b.shipDestroyed=true;
+ const other={...attack,id:'a:twin_nose_starboard:1',mountId:'twin_nose_starboard',targetId:'c',order:2};
+ const result=adjudicateVorchanShipTier({ships:units,attacks:[attack,other],rollJournal:[{attackId:attack.id,roll:1},{...roll,attackId:other.id}],initialDamage:initial});
+ assert.equal(result.complete,true);
+ assert.deepEqual(result.states.b,initial.b);
+ assert.deepEqual(result.states.a,initial.a);
+ assert.equal(result.states.c.tracks.plasma_forward.marked,9);
+ assert.equal(result.outcomes.find(o=>o.attackId===attack.id).alreadyDestroyed,true);
+ assert.equal(result.outcomes.find(o=>o.attackId===other.id).targetId,'c');
+ assert.equal(result.criticalChecksDeferred,true);
+});
