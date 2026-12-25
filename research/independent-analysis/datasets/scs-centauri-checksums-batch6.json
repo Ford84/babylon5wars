@@ -1,0 +1,149 @@
+{
+  "stage": "R1B.1C.3D.3A.1f",
+  "publication": "Variants-6",
+  "method": "Drive provider SHA-256 metadata compared to frozen hull index",
+  "files": [
+    {
+      "id": "12nbNSGIrUuvvvueUIO-OjxHqmTe6N-H9",
+      "title": "centauri privateer pillum command ship.pdf",
+      "mime": "application/pdf",
+      "size": "48789",
+      "sha256": "ba804cce8be7fda511a3c7d330268a48d7f4745eea5672e4f248bb1b7993c696",
+      "matched": [
+        "centauri-privateer-pillum-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "1Fb2kt16x8ScgV_POZ26cSZMc9YbpW2CH",
+      "title": "centauri privateer liuli destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "53119",
+      "sha256": "15368a00d0fb45ddb2f1da3c4ee8f1156df3c894f583feb30a7cdf71973e830c",
+      "matched": []
+    },
+    {
+      "id": "1iy6bkLSp6goWJtR1AQpGGASjLdqFR0LA",
+      "title": "centauri privateer dux jump cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "56963",
+      "sha256": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+      "matched": [
+        "centauri-privateer-dux-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "1xO7FVBJ6wMtWMRJc2VU6UjPXc2JcQLYY",
+      "title": "centauri privateer cestus attack ship.pdf",
+      "mime": "application/pdf",
+      "size": "56374",
+      "sha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+      "matched": [
+        "centauri-privateer-cestus-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "1G2kO-JcozwbpVIcFlnyviUY3Bvzph_25",
+      "title": "centauri ventrus lt cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "50038",
+      "sha256": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+      "matched": [
+        "centauri-ventrus-v1-2e-v6",
+        "centauri-ventrus-v1-2e-v6-2007"
+      ]
+    },
+    {
+      "id": "1uLlTu4GeEhBjhfy8VVKe2oUztRk1TEC3",
+      "title": "centauri varilon close escort.pdf",
+      "mime": "application/pdf",
+      "size": "46448",
+      "sha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
+      "matched": [
+        "centauri-varilon-v1-2e-v6",
+        "centauri-varilon-v1-2e-v6-2005"
+      ]
+    },
+    {
+      "id": "1O_-3BKBbZAEkYLqlxZMwrPUbFwkmfVWc",
+      "title": "centauri taras strike destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "44735",
+      "sha256": "d71a3fa98575fe2f9f96695e3709c217c002b0005596b0741ad4327b09bccaf1",
+      "matched": [
+        "centauri-taras-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "18Lh3qbWZmfkP5CuXvWj03BpEY-LeTE5w",
+      "title": "centauri soladon escort cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "48911",
+      "sha256": "d568a9bce910ed5e96839045c6b9da21723c3755e76ce71ab4863a955b234589",
+      "matched": []
+    },
+    {
+      "id": "10hO0EB68kLfcbE6nvdgAfvwZJpKWDggn",
+      "title": "centauri phalan-i hvy interceptor.pdf",
+      "mime": "application/pdf",
+      "size": "33762",
+      "sha256": "c1678606c3eac53d71748b8b9fb287e526a1e4afc66b1efd7ef0c05450f920a2",
+      "matched": []
+    },
+    {
+      "id": "1CKAL2B3IBvco3HfYKQzTJa7XAEElyuph",
+      "title": "centauri falassa escort carrier.pdf",
+      "mime": "application/pdf",
+      "size": "45884",
+      "sha256": "f5ba4dc0768d1b78552eff2a0a083fedd005994f6dd94e04611bd81a36676645",
+      "matched": [
+        "centauri-falassa-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "1puJf-8rS9CNI-jayioj7YjjenocUP2Fr",
+      "title": "centauri equata intruder.pdf",
+      "mime": "application/pdf",
+      "size": "45712",
+      "sha256": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+      "matched": [
+        "centauri-equata-v1-2e-v6",
+        "centauri-equata-v1-2e-v6-2008"
+      ]
+    },
+    {
+      "id": "1gmm7W8JcFabI_XnF2rM7MN6DBy8FZ2Pe",
+      "title": "centauri balsavor gunship.pdf",
+      "mime": "application/pdf",
+      "size": "44567",
+      "sha256": "02fa03aa47b380a0a354584f700076db38fa296976920f76f9083cb9be548c47",
+      "matched": [
+        "centauri-balsavor-v1-2e-v6",
+        "centauri-balsavor-v1-2e-v6-2005"
+      ]
+    },
+    {
+      "id": "1XnKnZsxmb08BD7CHEhkob1f6lNKzKTIo",
+      "title": "centauri aurillia cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "52246",
+      "sha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "matched": [
+        "centauri-aurillia-v1-2e-v6",
+        "centauri-aurillia-v1-2e-v6-1985",
+        "centauri-aurillia-v1-2e-v6-2010"
+      ]
+    },
+    {
+      "id": "1cFS20ei0LabT9GBMYWaC2SzYM12Ks4k7",
+      "title": "centauri asturias carrier.pdf",
+      "mime": "application/pdf",
+      "size": "51516",
+      "sha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "matched": [
+        "centauri-asturias-v1-2e-v6",
+        "centauri-asturias-v1-2e-v6-2005",
+        "centauri-asturias-v1-2e-v6-2012"
+      ]
+    }
+  ]
+}
