@@ -1,3 +1,4 @@
+import {compulsoryEWForHull} from './compulsory-defensive-ew.mjs';
 import {surrenderPrompt} from './ship-surrender.mjs';
 import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 import {shadowTelepathOptions} from './shadow-special-battle.mjs';
@@ -107,6 +108,12 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
    }
    const effective=effectiveCondition(chooseCommandSystem(hull,t,command.commandSystemId),s.turn);
    if(isLightCombatVessel(hull)&&!effective.ewLock){const target=s.ships.find(x=>x.owner_id!==id&&npcAttackAllowed(s,id,x.owner_id)&&live(x,s.turn));const available=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);if(target&&available>2)command.offensive[target.id]=Math.min(available-2,effective.offensiveLimited?Math.floor(available/2):available);}
+   if(!effective.ewLock&&hull.compulsoryDefensiveEW){
+    const available=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);
+    command.defensive=compulsoryEWForHull(hull,t,{available,terrainType:s.scenario?.terrainType,ewLock:effective.ewLock});
+    let remaining=available-command.defensive;
+    for(const [target,n] of Object.entries(command.offensive)){const value=Math.min(n,remaining);if(value)command.offensive[target]=value;else delete command.offensive[target];remaining-=value;}
+   }
    if(effective.ewLock){
     const previous=fixedEWForUnits(effective.ewLock,attackShips(s));
     let remaining=effective.sensorStrength+purchasedUsableEW(effective,t.powerAllocation);
