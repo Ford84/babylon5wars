@@ -1,3 +1,5 @@
+import {registerTirrithStation} from '../shared/tirrith-system.mjs';
+import freedomHull from '../shared/ships/civilian/civilian-freedom-station-2258.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {MAP_PRESETS,boardContains} from '../shared/battle-setup.mjs';
 import {solidTerrainAt,terrainBlockingHexes,resolveSurfaceEntry,crashSurvival,resolveDebrisImpact,debrisExpansionCells,startPlanetaryDebris,expandPlanetaryDebris,detectPlanetEdge} from '../shared/terrain-physical.mjs';
@@ -117,8 +119,10 @@ test('Tirrith lunar limb is a real solid terrain footprint and blocks fire',()=>
 test('Tirrith battle rejects deployment on moon and automatically registers its collision surface',()=>{
  const map=MAP_PRESETS.tirrith_system,moon=tirrithMoonHazard(map);
  const fleet=rows().map((row,i)=>({...row,...boardHexAt(map,20+i,39)}));
- assert.throws(()=>createBattle([{...fleet[0],...moon.hexes[0]},fleet[1]],members,'tirrith_system',{combatFlow:'automatic',operations:true,scenario:{tirrithStation:{ownerId:members[0].user_id}}}),/fixed lunar surface/);
- const battle=createBattle(fleet,members,'tirrith_system',{combatFlow:'automatic',operations:true,scenario:{tirrithStation:{ownerId:members[0].user_id}}});
+ const station=registerTirrithStation([],members,'tirrith_system',{ownerId:members[0].user_id},freedomHull)[0];
+ fleet.push(station);
+ assert.throws(()=>createBattle([{...fleet[0],...moon.hexes[0]},...fleet.slice(1)],members,'tirrith_system',{combatFlow:'automatic',operations:true}),/fixed lunar surface/);
+ const battle=createBattle(fleet,members,'tirrith_system',{combatFlow:'automatic',operations:true});
  assert.deepEqual(battle.scenario.terrainHazards.find(h=>h.id===moon.id),moon);
 });
 test('Tirrith movement encounters the fixed lunar surface on its first occupied hex',()=>{
