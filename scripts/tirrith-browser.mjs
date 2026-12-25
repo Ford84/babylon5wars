@@ -57,6 +57,12 @@ try{
  await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
  await map.screenshot({path:'browser-screens/tirrith-tactical-3d.png'});
  console.log('TIRRITH_RENDER_DIAGNOSTICS',await map.evaluate(e=>JSON.stringify(e.dataset)));
+ for(const [name,file] of [['Freedom Station','freedom-station'],['Jump Gate','jump-gate']]){
+  await page.getByRole('button',{name:new RegExp('^Find '+name,'i')}).first().click();
+  await map.screenshot({path:'browser-screens/tirrith-'+file+'-focused.png'});
+  console.log('TIRRITH_FOCUS',name,await map.evaluate(e=>({zoom:e.dataset.cameraZoom,yaw:e.dataset.cameraYaw})));
+ }
+ await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
  assert.deepEqual(errors,[]);
  console.log('PASS authenticated Tirrith battle start and tactical model loading');
 }finally{await browser.close();}
