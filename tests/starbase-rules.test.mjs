@@ -632,3 +632,38 @@ test('SR3: Freedom reactor critical thresholds, damage modifiers and independent
  const restored=JSON.parse(JSON.stringify(t));
  assert.deepEqual(restored.condition.effects.baseReactors,t.condition.effects.baseReactors);
 });
+
+test('SR4: Freedom sectional power pooling, isolation and local deficit recovery',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),systemPower=generalSystemPower(h);
+ for(const section of ['forward','port','starboard','aft','primary']){
+  const t={libraryId:h.id,condition:newCondition(h.id)},damage=t.condition.damage;
+  const reactor=h.scs.systems.find(s=>s.kind==='reactor'&&s.section===section);
+  const local=h.weaponMounts.find(m=>m.section===section&&systemPower[m.id]>=2);
+  const other=h.weaponMounts.find(m=>m.section!==section&&systemPower[m.id]>=2);
+  assert.ok(local&&other);
+  const network=(opts={})=>basePowerNetwork({hull:h,systemPower,damage,...opts});
+  assert.equal(network().valid,true);
+  assert.equal(network({deactivated:[local.id],extraDemand:{[other.section]:2}}).valid,true);
+  const isolated={[reactor.id]:{isolated:true}};
+  assert.equal(network({reactors:isolated,deactivated:[local.id],extraDemand:{[other.section]:2}}).shortage,2);
+  const damaged={[reactor.id]:{powerLoss:2}};
+  assert.equal(network({reactors:damaged,deactivated:[other.id]}).shortage,2);
+  assert.equal(network({reactors:damaged,deactivated:[local.id]}).valid,true);
+  t.condition.effects.baseReactors=damaged;
+  assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:1,deactivated:[other.id]}),/section reactor power/);
+  assert.equal(prepareShipPower({hull:h,trial:t,turn:1,deactivated:[local.id]}).allocation.baseNetwork.valid,true);
+  const plan=passivePowerChoices(h,t,1);
+  assert.equal(plan.shutdown,false);
+  assert.ok(plan.deactivated.some(id=>by(h,id).section===section));
+  if(section!=='primary'){
+   const lost=applyFlashSystem({state:damage,systemId:reactor.id,damage:reactor.armour+reactor.boxes}).state;
+   const result=basePowerNetwork({hull:h,systemPower,damage:lost});
+   assert.equal(result.valid,true);
+   const row=result.sections.find(x=>x.section===section);
+   assert.equal(row.supply,0);assert.equal(row.demand,0);assert.equal(row.destroyed,true);
+   for(const otherRow of result.sections.filter(x=>x.section!==section)){
+    assert.equal(otherRow.destroyed,false);assert.equal(otherRow.supply,otherRow.normal);
+   }
+  }
+ }
+});
