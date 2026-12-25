@@ -35,7 +35,7 @@ try{
   const id='tfs-blockade-runner-v1-2e-rpp',condition=newCondition(id);
   const host=document.createElement('div');host.id='tfs-production-review';document.body.append(host);
   const root=createRoot(host);
-  const render=(damaged)=>{const c=structuredClone(condition);if(damaged){c.damage.tracks.w_01.marked=4;c.damage.tracks.port_thrust.marked=15;c.damage.tracks.sensors.marked=2;}
+  const render=(damaged)=>{const c=structuredClone(condition);if(damaged){c.damage.tracks.w_01.marked=4;c.damage.tracks.port_thrust.marked=15;c.damage.tracks.sensors.marked=2;c.damage.armourLoss={...c.damage.armourLoss,port_structure:1,sensors:4};}
    root.render(React.createElement(ShipSystems,{ship:{id:'review',label:'Blockade Runner',public_state:{libraryId:id,damage:c.damage},private_state:{trial:{libraryId:id,condition:c}}},turn:1,onClose:()=>{},shuttles:[{id:'review-shuttle-1',carrierId:'review',slot:1,status:'aboard',damage:damaged?3:0}]}));};
   window.tfsReviewRender=render;render(false);
  });
@@ -43,10 +43,19 @@ try{
  await sheet.locator('g.scs-font-artwork').waitFor({state:'attached',timeout:60000});
  assert.equal(await sheet.locator('[data-cell]').count(),277);
  assert.equal(await sheet.locator('[data-shuttle-cell]').count(),9);
+ assert.equal(await page.locator('#tfs-production-review').getByRole('heading',{name:'Permanent Armour Reductions'}).count(),0);
  await sheet.screenshot({path:out+'/production-intact.png',timeout:120000});
  await page.evaluate(()=>window.tfsReviewRender(true));
  await sheet.locator('[data-craft-track="ordinaryShuttles"][data-marked="true"]').first().waitFor({state:'attached'});
  const production=await sheet.evaluate(el=>({shipMarks:el.querySelectorAll('rect[fill="#df1538"]').length,shuttleMarks:el.querySelectorAll('[data-craft-track="ordinaryShuttles"][data-marked="true"]').length,artwork:!!el.querySelector('g.scs-font-artwork')}));
+ const armour=page.locator('#tfs-production-review section').filter({has:page.getByRole('heading',{name:'Permanent Armour Reductions'})});
+ await armour.waitFor({state:'visible'});
+ const reductions=await armour.locator('p').allTextContents();
+ assert.equal(reductions.length,2);
+ assert.ok(reductions.some(t=>/Current Armour 3 · Reduced By 1/.test(t)));
+ assert.ok(reductions.some(t=>/Current Armour 0 · Reduced By 4/.test(t)));
+ production.armourReductions=reductions;
+ await armour.screenshot({path:out+'/production-armour-loss.png'});
  assert.equal(production.shuttleMarks,3);assert.equal(production.shipMarks,24);assert.ok(production.artwork);
  await sheet.screenshot({path:out+'/production-damaged.png',timeout:120000});
  await writeFile(out+'/production-report.json',JSON.stringify(production,null,2));
