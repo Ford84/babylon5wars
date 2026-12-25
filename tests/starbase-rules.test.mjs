@@ -799,3 +799,26 @@ test('SR6.2: ballistic interceptor cannot be reused by surviving conventional ba
  assert.notEqual(t.weaponReadiness[starboard][2].lastFiredTurn,1);
  assert.equal(s.declarations[0].fire.shots.filter(x=>x.role==='offensive').length,2);
 });
+
+for(const section of ['forward','port','starboard','aft','primary']){
+ test('SR6.5: '+section+' reactor destruction preserves surviving defensive allocations',()=>{
+  const h=getBuiltinShip('civilian-freedom-station-2258');
+  const make=(id,owner)=>({id,owner_id:owner,private_state:{trial:{libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id)}}});
+  const base=make('base','p1'),enemy=make('enemy','p2'),t=base.private_state.trial;
+  const reserves=h.weaponMounts.filter(m=>['standard-particle-beam','flak-cannon'].includes(m.weaponId)).map(m=>({shipId:'base',mountId:m.id,gun:1,role:'defensive'}));
+  assert.equal(reserves.length,20);
+  assert.ok(reserves.some(x=>h.weaponMounts.find(m=>m.id===x.mountId).section===section));
+  const incoming={shipId:'enemy',mountId:h.weaponMounts[0].id,gun:1,role:'offensive',targetId:'base'};
+  const assignments=reserves.map(x=>({...x,attackId:attackId(incoming)}));
+  const s={turn:1,ships:[base,enemy],declarations:[{playerId:'p1',fire:{shots:reserves}},{playerId:'p2',fire:{shots:[incoming]}}],defences:[{playerId:'p1',defence:{assignments}}]};
+  const reactor=by(h,'reactor_'+section);
+  t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.armour+reactor.boxes}).state;
+  const expected=section==='primary'?[]:reserves.filter(x=>h.weaponMounts.find(m=>m.id===x.mountId).section!==section);
+  const history=structuredClone(t.weaponReadiness);
+  filterAfterBallistics(s);
+  assert.deepEqual(s.declarations[0].fire.shots,expected);
+  assert.deepEqual(s.defences[0].defence.assignments,expected.map(x=>({...x,attackId:attackId(incoming)})));
+  assert.deepEqual(t.weaponReadiness,history);
+  assert.equal(s.declarations[1].fire.shots.length,section==='primary'?0:1);
+ });
+}
