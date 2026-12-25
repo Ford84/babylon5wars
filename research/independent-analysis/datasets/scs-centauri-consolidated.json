@@ -1,0 +1,1919 @@
+{
+  "stage": "R1B.1C.3D.3A.1g",
+  "files": [
+    {
+      "id": "1IWEwkFE_np2XAcwgL2kbHuCVoE5knbxB",
+      "title": "centauri altaron destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "71391",
+      "publicationFolder": "Variants-4",
+      "sha256": "5c709cfd693d2166f0638ff4adc5f6d1172339ecb7a48636809cd9ab585dd7cb"
+    },
+    {
+      "id": "14K4Jz24y7X74_aYQ4JB1UNeJ9QyRFngG",
+      "title": "centauri primus maximus command cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "89280",
+      "publicationFolder": "Variants-4",
+      "sha256": "e45aa5558f03e22d02acc54e8c860ef296d912d91e5fa23d13b695c936246fac"
+    },
+    {
+      "id": "14pKH_sNbojevSewqNoGr3LOfv01cMjMN",
+      "title": "centauri lupa attack boats.pdf",
+      "mime": "application/pdf",
+      "size": "65820",
+      "publicationFolder": "Variants-4",
+      "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782"
+    },
+    {
+      "id": "1s-80zH5Fo68b4_2wZwhr0dzm-cMjviud",
+      "title": "centauri virlisi logistics ship.pdf",
+      "mime": "application/pdf",
+      "size": "92845",
+      "publicationFolder": "Showdowns-8",
+      "sha256": "e6624ed833315db1e65d15e81c8208942528808f1b835bf14b240b981647a18d"
+    },
+    {
+      "id": "1__NyYDVxICdwsiV54fqVGe51NEivWiHx",
+      "title": "centauri garut survey ship.pdf",
+      "mime": "application/pdf",
+      "size": "132061",
+      "publicationFolder": "Showdowns-8",
+      "sha256": "1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8"
+    },
+    {
+      "id": "14clcdqUkeyKqNmYs6qsalCOGfFIzFdvZ",
+      "title": "centauri armus - capit freighter.pdf",
+      "mime": "application/pdf",
+      "size": "105552",
+      "publicationFolder": "Showdowns-8",
+      "sha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de"
+    },
+    {
+      "id": "1uzbW1fHG5dJX-G8yyfNlX2vv72Ev69MB",
+      "title": "Centauri civilian freighter.pdf",
+      "mime": "application/pdf",
+      "size": "214386",
+      "publicationFolder": "Raiders-2",
+      "sha256": "13336d5b35cd3c45a64d5a8ae86be8f1ed1c51e98f2ea970ec146d3bcd21aa33"
+    },
+    {
+      "id": "1mq70kt7dYHy4bdMTFGQTkuLxhu5kGmPF",
+      "title": "centauri javelin fast courier.pdf",
+      "mime": "application/pdf",
+      "size": "211751",
+      "publicationFolder": "Raiders-2",
+      "sha256": "abcd6b3727d6d7564cd21a38705f771b9bcb4a36988d9cd2cf08a76bab06b9b7"
+    },
+    {
+      "id": "1XozhXUCkHe0_PJF5KDvBKkd0yz_X_fyh",
+      "title": "Centauri Light Transport.pdf",
+      "mime": "application/pdf",
+      "size": "215680",
+      "publicationFolder": "Raiders-2",
+      "sha256": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7"
+    },
+    {
+      "id": "1QS_5VHr6HrF5qules-o5KxUJL_4RVW22",
+      "title": "Centauri Privateer alzara destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "223709",
+      "publicationFolder": "Raiders-2",
+      "sha256": "1912b4d88e46b7db84d4f2542ce6358686c9210d84abbed728371c717ab2128f"
+    },
+    {
+      "id": "1MBkKCP_-2XpiiVVpfjd0j2IrbDXQofLs",
+      "title": "Centauri Privateer Lessara Carrier.pdf",
+      "mime": "application/pdf",
+      "size": "314220",
+      "publicationFolder": "Raiders-2",
+      "sha256": "68ac27f77611a60088d4cce211af26821394988e9cc5a1daacce90117f09a68c"
+    },
+    {
+      "id": "15m7hmBlFbvajHixhIIgV1axhzN3eP3Er",
+      "title": "Centauri Privateer Mogortha frigate.pdf",
+      "mime": "application/pdf",
+      "size": "214175",
+      "publicationFolder": "Raiders-2",
+      "sha256": "9dd46ee3d58f12e5d3313742847aeb939abc7c4d1e40dfe6da0828c0a2f2538c"
+    },
+    {
+      "id": "1edhM8CJ0-pg9ULE8F2UqxC1XjvqjluO6",
+      "title": "centauri centaurum upgraded.pdf",
+      "mime": "application/pdf",
+      "size": "311146",
+      "publicationFolder": "Showdowns-5",
+      "sha256": "9c9c548e623910972d0f67e03016c118a3f6ed69f3dd6d459fe51f3d351f3b16"
+    },
+    {
+      "id": "1JcK6LPbmMeYlxmhwUKI5c0tv-nL13qtb",
+      "title": "centauri optine (upgraded).pdf",
+      "mime": "application/pdf",
+      "size": "257054",
+      "publicationFolder": "Showdowns-5",
+      "sha256": "2515fdc70a5eb025c8267ea0d18be15e71e44e1e6ad58a064718c25d700dc419"
+    },
+    {
+      "id": "1mUDMdigfv0MwidVkCdDElHAHlKLaOHp7",
+      "title": "centauri plasma kutai gunship.pdf",
+      "mime": "application/pdf",
+      "size": "205252",
+      "publicationFolder": "Showdowns-5",
+      "sha256": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97"
+    },
+    {
+      "id": "1hrR7BPRDggc0zmrg9Dm1cr_6nS0Ruokf",
+      "title": "centauri seltat minesweeper.pdf",
+      "mime": "application/pdf",
+      "size": "201101",
+      "publicationFolder": "Showdowns-5",
+      "sha256": "02cdcce36f794a94ebc9cf4ec091dbba9ec561e18bd8455cc25528d6ddfc7f75"
+    },
+    {
+      "id": "1kwbkmvg9-qHfg1iKXqH5grKAsCcrVX4b",
+      "title": "centauri accelerator primus.pdf",
+      "mime": "application/pdf",
+      "size": "297153",
+      "publicationFolder": "Showdowns-5",
+      "sha256": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f"
+    },
+    {
+      "id": "178DHY1La5C0iXxRsVricGBGB4ZIEFtjN",
+      "title": "centauri talvan upgraded.pdf",
+      "mime": "application/pdf",
+      "size": "240167",
+      "publicationFolder": "Showdowns-5",
+      "sha256": "af21659b6840007c25731af11310ffb1c85b63fc47322a3745a532672fa762f7"
+    },
+    {
+      "id": "1Mp8O6b0uqBvVnswD2z5OjzBrU3PeJE-n",
+      "title": "centauri valtor strike cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "130301",
+      "sha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "matched": [
+        "centauri-valtor-v3-2e-wcr",
+        "centauri-valtor-v3-2e-wcr-1966"
+      ]
+    },
+    {
+      "id": "1GVnnoMZu8KDv6sDdtqWUAKSzmu0UdorL",
+      "title": "centauri tavor siege vessel.pdf",
+      "mime": "application/pdf",
+      "size": "122712",
+      "sha256": "123330705b271b7f8ca47794e94e58fd1e2dd21b1cddb5ad9bb234718a924040",
+      "matched": []
+    },
+    {
+      "id": "1t5AyrFAGjbxGTVcrvIdWq5wtjUeVxev8",
+      "title": "centauri tatros escort frigate.pdf",
+      "mime": "application/pdf",
+      "size": "75746",
+      "sha256": "dfea2711b9a7d8d4750f117f119662f84253f0ca327c9f480edf1cacf43a6f0a",
+      "matched": [
+        "centauri-tatros-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "15C1X_SoiFM2nN5SYym2fo0hQIDNl1ZFz",
+      "title": "centauri tacit police cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "88749",
+      "sha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "matched": [
+        "centauri-tacit-v3-2e-wcr",
+        "centauri-tacit-v3-2e-wcr-1990"
+      ]
+    },
+    {
+      "id": "1zmn0OUcyJUu5XXiXf-iJ5v47Sec3qpGP",
+      "title": "centauri sakar carrier.pdf",
+      "mime": "application/pdf",
+      "size": "130981",
+      "sha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "matched": [
+        "centauri-sakar-v3-2e-wcr",
+        "centauri-sakar-v3-2e-wcr-1980"
+      ]
+    },
+    {
+      "id": "1-EttMQrkF3YEN9ZFnrmCGXUTOjtdGcfV",
+      "title": "centauri orto troop transport.pdf",
+      "mime": "application/pdf",
+      "size": "101392",
+      "sha256": "aa187ca0131b53bf1d2f077d592eef61cc88b462f0856429d61714b6c032b62f",
+      "matched": [
+        "centauri-orto-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "1Tmc-uGXkRDi-7VfzSrw6-7VccyRkW_H2",
+      "title": "centauri optine battlecruiser.pdf",
+      "mime": "application/pdf",
+      "size": "136989",
+      "sha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "matched": [
+        "centauri-optine-v3-2e-wcr",
+        "centauri-optine-v3-2e-wcr-1966",
+        "centauri-optine-v3-2e-wcr-2005"
+      ]
+    },
+    {
+      "id": "14t9i9Wh9PZWlhIWbxNvCu4vqbvhVepvz",
+      "title": "centauri nalor armored cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "117500",
+      "sha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "matched": [
+        "centauri-nalor-v3-2e-wcr",
+        "centauri-nalor-v3-2e-wcr-1975"
+      ]
+    },
+    {
+      "id": "17FM6JM9C6TVdAoPCg0IJnb_3JISTnEuB",
+      "title": "centauri leevan mine sweeper.pdf",
+      "mime": "application/pdf",
+      "size": "86313",
+      "sha256": "df6fedc0612ebb5e8ad59b55c4e01da2bcd152af5e24d6a7f09008e161e2c0ce",
+      "matched": []
+    },
+    {
+      "id": "1kmmWynBuz7dMcxqt4MATNhC0jbMZ0_3B",
+      "title": "centauri kendari fleet scout.pdf",
+      "mime": "application/pdf",
+      "size": "101339",
+      "sha256": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+      "matched": [
+        "centauri-kendari-v3-2e-wcr",
+        "centauri-kendari-v3-2e-wcr-1966"
+      ]
+    },
+    {
+      "id": "1eYZZbqJeYvB2OunfOYNPZTPRp__blyO2",
+      "title": "centauri kasta support carrier.pdf",
+      "mime": "application/pdf",
+      "size": "112404",
+      "sha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "matched": [
+        "centauri-kasta-v3-2e-wcr",
+        "centauri-kasta-v3-2e-wcr-2007"
+      ]
+    },
+    {
+      "id": "10vuTf3RzGNA9vEQTpTsvdGBiY6A5ftxG",
+      "title": "centauri jenas attack frigate.pdf",
+      "mime": "application/pdf",
+      "size": "74118",
+      "sha256": "e985c41e2722109fe9fd93bb55e9c9a3604b5d4badd911d91bb505cc57ad68bd",
+      "matched": [
+        "centauri-jenas-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "1ywkUtUPwVppD1n04rLIk28hGtsZpTvHk",
+      "title": "centauri celerian warcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "111952",
+      "sha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "matched": [
+        "centauri-celerian-v4-2e-wcr",
+        "centauri-celerian-v4-2e-wcr-1975",
+        "centauri-celerian-v4-2e-wcr-2007"
+      ]
+    },
+    {
+      "id": "1pQv7gVgJmOiQmXpn1Tk6sFuRMr7ku-ZR",
+      "title": "centauri balciron destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "57273",
+      "sha256": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
+      "matched": [
+        "centauri-balciron-v3-2e-wcr",
+        "centauri-balciron-v3-2e-wcr-1985",
+        "centauri-balciron-v3-2e-wcr-2005"
+      ]
+    },
+    {
+      "id": "12Qmev26v0rtg2-b6_RGv4tILAdHugnZn",
+      "title": "centauri balcirax attack destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "84391",
+      "sha256": "9a37fe15bc29bbe39d05f0cb4baee21ae62a376d929fda9588a5eff3c3524ea3",
+      "matched": [
+        "centauri-balcirax-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "1GgyJVsESC-2YTKgNaxA38F9kz8NjWrd-",
+      "title": "centauri strela light jump ship.pdf",
+      "mime": "application/pdf",
+      "size": "126164",
+      "sha256": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+      "matched": [
+        "centauri-strela-v3-2e-wcr",
+        "centauri-strela-v3-2e-wcr-2003",
+        "centauri-strela-v3-2e-wcr-2008"
+      ]
+    },
+    {
+      "id": "1zmoChA6JPupLA5n6jdUKU5C_x8whBJRc",
+      "title": "centauri astur assault ship.pdf",
+      "mime": "application/pdf",
+      "size": "139882",
+      "sha256": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+      "matched": [
+        "centauri-astur-v2-2e-wcr",
+        "centauri-astur-v2-2e-wcr-1985",
+        "centauri-astur-v2-2e-wcr-2005"
+      ]
+    },
+    {
+      "id": "1EJNb-3xHRKEHionJaoBKqjLQqpQFk4Ld",
+      "title": "centauri daverous civilian base.pdf",
+      "mime": "application/pdf",
+      "size": "83171",
+      "sha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+      "matched": [
+        "centauri-daverous-v2-2e-wcr"
+      ]
+    },
+    {
+      "id": "1oRsDHnoI4wZArjKLNFtCGOYpAg8opxew",
+      "title": "centauri worthus starbase.pdf",
+      "mime": "application/pdf",
+      "size": "111931",
+      "sha256": "052dabfa284e97a0bb05dd2223101162da8f09fe8175e5a037ac90534c4f060c",
+      "matched": [
+        "centauri-worthus-v2-2e-wcr"
+      ]
+    },
+    {
+      "id": "1UIN2HoSPV2ycTZs9enlezpqpdHvMY2vO",
+      "title": "centauri legion orbital satellites.pdf",
+      "mime": "application/pdf",
+      "size": "68538",
+      "sha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+      "matched": [
+        "centauri-legion-a-v2-2e-wcr",
+        "centauri-legion-b-v2-2e-wcr"
+      ]
+    },
+    {
+      "id": "1JWvftgAszJIk_LiXulayijIptQ4r83g6",
+      "title": "centauri navask escort destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "92741",
+      "sha256": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
+      "matched": [
+        "centauri-navask-v2-2e-wcr",
+        "centauri-navask-v2-2e-wcr-2002"
+      ]
+    },
+    {
+      "id": "1T7GQnm3DNqsnfoJQ--JMmNyc3TBzQnnK",
+      "title": "centauri talvan attack cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "102415",
+      "sha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "matched": [
+        "centauri-talvan-v2-2e-wcr",
+        "centauri-talvan-v2-2e-wcr-1990",
+        "centauri-talvan-v2-2e-wcr-2006"
+      ]
+    },
+    {
+      "id": "1XFdk7-dOIFnqx7ith62e8TQksMtnwWhy",
+      "title": "centauri falenna garrison ship.pdf",
+      "mime": "application/pdf",
+      "size": "93325",
+      "sha256": "5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c",
+      "matched": [
+        "centauri-falenna-v2-2e-wcr",
+        "centauri-falenna-v2-2e-wcr-1975"
+      ]
+    },
+    {
+      "id": "1S9QeFNpjE5QF1AB_rZxINV_zjA-YRlFr",
+      "title": "centauri centaurum battleship.pdf",
+      "mime": "application/pdf",
+      "size": "111965",
+      "sha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "matched": [
+        "centauri-centaurum-v2-2e-wcr",
+        "centauri-centaurum-v2-2e-wcr-2005"
+      ]
+    },
+    {
+      "id": "1_BRdWT8kcIjC23_UgeoHG7lXEWCX2XhR",
+      "title": "centauri phalan-m missile fighter.pdf",
+      "mime": "application/pdf",
+      "size": "54529",
+      "sha256": "be8091d681534451462791a86a9766f84aa75ca9ec285d2c799df8bfe0b61715",
+      "matched": []
+    },
+    {
+      "id": "1y1D_ALZt_Cj18THLinNuiiE5fzs6wb1D",
+      "title": "centauri phalan assault fighter.pdf",
+      "mime": "application/pdf",
+      "size": "52193",
+      "sha256": "ad6e2a151afa2c23d88ed4b661b06c21af6142f2490503b543d098578924e963",
+      "matched": []
+    },
+    {
+      "id": "1QuTzacdjnYpDWwudNF7IrHmLn-ZsZ3o0",
+      "title": "centauri glaive light fighter.pdf",
+      "mime": "application/pdf",
+      "size": "45620",
+      "sha256": "46b40116adc62bff7430e65118b2f30cecba38337e32722b62282b79bb5d00ab",
+      "matched": []
+    },
+    {
+      "id": "1G-HZjaxmZwEAcKRr6A4lmPr7xz-y7bOO",
+      "title": "centauri kendari upgraded.pdf",
+      "mime": "application/pdf",
+      "size": "237895",
+      "sha256": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
+      "matched": [
+        "centauri-kendari-upgraded-v2-2e-sf2",
+        "centauri-kendari-upgraded-v2-2e-sf2-2196"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1wSX9A8m6_B3veH4_dTMlu5MjfAEn6P8h",
+      "title": "centauri vorchar warscout.pdf",
+      "mime": "application/pdf",
+      "size": "211572",
+      "sha256": "be22e5eed91450be9d4479997d158b0a45a4434810e2d8247cdd765788a054c0",
+      "matched": [
+        "centauri-vorchar-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1HTDYR1ATEHI7VMOrHVXUfrJIV9SDGpd0",
+      "title": "centauri vorchan warship.pdf",
+      "mime": "application/pdf",
+      "size": "215146",
+      "sha256": "04d59dec44a446771c50aa5e617d90652ff96e758b7b4617c5e05d68a1e76af9",
+      "matched": [],
+      "classification": "registered-hull-no-expected-hash"
+    },
+    {
+      "id": "1P2pKPt9yHSs9uv2p_XbkbXUTYtBLHVXD",
+      "title": "centauri vasachi close escort.pdf",
+      "mime": "application/pdf",
+      "size": "213668",
+      "sha256": "59ff7cd785d3b603e99bce7ebaf6a0b1918465fa959193454cc36cf2204d1a1e",
+      "matched": [
+        "centauri-vasachi-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1SVFvpflITtbvB30Wi7FAJdQqhK9I2nv-",
+      "title": "centauri sulust escort destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "215576",
+      "sha256": "54e018cd671457d7e4d50c9a9d34e2947b1a75459d46f2466600316bfb5914f8",
+      "matched": [
+        "centauri-sulust-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1wKn7v2B9wS5HVxXCnx-Pmlysp2EpRgYW",
+      "title": "centauri sitara strike fighters.pdf",
+      "mime": "application/pdf",
+      "size": "187929",
+      "sha256": "918aad27ae05a9064f173db9d004d832ef2edac257d75b4e2318f576dae15a67",
+      "matched": [],
+      "classification": "fighter-source-deferred"
+    },
+    {
+      "id": "1nV-jOYI_hD8qab9_AV6tBCDqq_3kfCOH",
+      "title": "centauri sentri medium fighters.pdf",
+      "mime": "application/pdf",
+      "size": "209325",
+      "sha256": "fcaadbe0f554ab0f048af8ef4706094f978fc38bf972e5a171214f1ea13e9df7",
+      "matched": [],
+      "classification": "fighter-source-deferred"
+    },
+    {
+      "id": "1fPorgCB1JpA1TrXFi9niF4Hci_vUX1SS",
+      "title": "centauri secundus war cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "312197",
+      "sha256": "50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31",
+      "matched": [
+        "centauri-secundus-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1F20bhtBrV7M7bViCy3IEM32Usq1p2Vs2",
+      "title": "centauri rutarian strike fighter.pdf",
+      "mime": "application/pdf",
+      "size": "200602",
+      "sha256": "1387862e33af3fc73afb9c4cc378cb5fd9b0425ae7cd0fa7cbbdf3109fe11c17",
+      "matched": [],
+      "classification": "fighter-source-deferred"
+    },
+    {
+      "id": "14jLLRpPL9Z8Mh_8Vx9FcNZygAi-Vx-c_",
+      "title": "centauri razik light fighter.pdf",
+      "mime": "application/pdf",
+      "size": "184880",
+      "sha256": "050b555cdd9f5cdf462334606f86181bdc659aec2dc73ccf07d01d2bcdfd5ac5",
+      "matched": [],
+      "classification": "fighter-source-deferred"
+    },
+    {
+      "id": "1DscZN3uaDPZ2AqHAzFf3m23P1eEHMHBF",
+      "title": "centauri razarik torpedo fighter.pdf",
+      "mime": "application/pdf",
+      "size": "189215",
+      "sha256": "54e91466d02d702c4e794bf430790d532850a8ab28500eb6b86c1d892a02634c",
+      "matched": [],
+      "classification": "fighter-source-deferred"
+    },
+    {
+      "id": "13IVe_nZrPV2msvUm2Ygn--ixWjep-Xds",
+      "title": "centauri primus battlecruiser.pdf",
+      "mime": "application/pdf",
+      "size": "296836",
+      "sha256": "8cd2c51fa15cd652a2b625a97c8f8c4773810d28be422dc248bdf9a2abe2c9bc",
+      "matched": [
+        "centauri-primus-v3-2e-sf",
+        "centauri-primus-varla-prido"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "196Dj2zOEqASHWtJinpTqbXCZscHCjrsk",
+      "title": "centauri phalanx osat.pdf",
+      "mime": "application/pdf",
+      "size": "187598",
+      "sha256": "1702cecd85ecbab5c8c6bca68f0bbdc67baaf97b72d56651c16acf035d6dbf32",
+      "matched": [
+        "centauri-phalanx-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1yGdsslspmKzw6181Zj5Yu2aZ-NWPwmzw",
+      "title": "centauri octurion battleship.pdf",
+      "mime": "application/pdf",
+      "size": "325551",
+      "sha256": "c98d44be090c5a7ce6a48dd1bda4be1091797c854bfa6891bfa0b0c903892287",
+      "matched": [
+        "centauri-octurion-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1RMF4Aoq4xxA3DS2icI7UYmH0oc5XkYGk",
+      "title": "centauri mogratti battle frigate.pdf",
+      "mime": "application/pdf",
+      "size": "190146",
+      "sha256": "7d2e2be7b38eeb000d2de9248acef416f6daf8bd1f15889fd7513bc2f217e451",
+      "matched": [
+        "centauri-mogratti-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "18conMXEPqRNbbDPXlkO7GKANq-olA_QD",
+      "title": "centauri mograth frigate.pdf",
+      "mime": "application/pdf",
+      "size": "190723",
+      "sha256": "432e42bdf68fe67a2e245842670a647fb27f8fecedfb50bcfc72cecff1c73ba8",
+      "matched": [
+        "centauri-mograth-v2-2e-sf",
+        "centauri-mograth-churio"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1tZ0vM0KNegZ6blqH-2J7aaL88LFH_Fzj",
+      "title": "centauri maximus defense frigate.pdf",
+      "mime": "application/pdf",
+      "size": "187779",
+      "sha256": "d9a3166864a71a280c8d0f21e1c3996869f440da960bd05e1ce21e343c59169a",
+      "matched": [
+        "centauri-maximus-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "178YSI_ewMDRsb_BsJM__Ig9-IVaSZGor",
+      "title": "centauri marcanos civilian base.pdf",
+      "mime": "application/pdf",
+      "size": "218174",
+      "sha256": "6a449d0d1f1d159ef255e035f9a13eee8dce87bb829ad81c83dfdd0cb8e3a548",
+      "matched": [
+        "centauri-marcanos-v2-2e-sf"
+      ],
+      "classification": "exact-source-match"
+    },
+    {
+      "id": "1DTUzCG2zuX8ptVnqGFA006Mb9MedTEN7",
+      "title": "centauri lias supply ship.pdf",
+      "mime": "application/pdf",
+      "size": "229209",
+      "sha256": "8b35333c0a30145fd6e3feaeee54d555109400e3e31391d588a2b43af0c33ff0",
+      "matched": [
+        "centauri-lias-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1p-lWzaTHXubaIdue3HaxX41vuzHWfjGP",
+      "title": "centauri kutai gunship.pdf",
+      "mime": "application/pdf",
+      "size": "205419",
+      "sha256": "9fad3af99e4e1f28ebad4ebddd50c5b6a8899cd097585cbe343668bffc3507d8",
+      "matched": [
+        "centauri-kutai-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1CK8t-u27sobxEa90d_u46bt8D0bntlxE",
+      "title": "centauri kraken starbase.pdf",
+      "mime": "application/pdf",
+      "size": "296971",
+      "sha256": "0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df",
+      "matched": [
+        "centauri-kraken-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1c0LEqPG3VX4Hml1e27Rk8gNSIdPnSZFG",
+      "title": "centauri haven patrol boat.pdf",
+      "mime": "application/pdf",
+      "size": "183034",
+      "sha256": "83961b3d26e09aa8a6e48aaa8494fc2e91521c3abd70d4d700dc6e8020c89d3e",
+      "matched": [
+        "centauri-haven-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1an9rFcXywj9-UAqG4fs04-KfVENSjW6_",
+      "title": "centauri emperors transport.pdf",
+      "mime": "application/pdf",
+      "size": "288054",
+      "sha256": "6fff24f696937111eae377deec3625b0e7ca5aad5b2e2f0a00717b5f4c07ed73",
+      "matched": [
+        "centauri-emperors-transport-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1SUntbQtFOVMGTeoPTMy5cD8ix3p9Oqvy",
+      "title": "centauri elutarian destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "220411",
+      "sha256": "fb9c1677c85a56c380797b48b75b884bb1bc62316ddf0020d97251077ce6dadd",
+      "matched": [
+        "centauri-elutarian-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1EpBg9NnAWAF6V7ssV5S-TlLclGeHLXcm",
+      "title": "centauri demos heavy warship.pdf",
+      "mime": "application/pdf",
+      "size": "225694",
+      "sha256": "adff4d1974ce53aeb2565bc83eea33c81539e80c349fb84d88d3f8e2af7c4fd2",
+      "matched": [
+        "centauri-demos-v3-2e-sf"
+      ]
+    },
+    {
+      "id": "1SNb-_wfGJVO3bruodGWh6HCq3-xMBHR9",
+      "title": "centauri decurion assault cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "271350",
+      "sha256": "ccb96841df9ea585abb4b17b8656792f772efd5579e8a34c46f581e71ed58a25",
+      "matched": [
+        "centauri-decurion-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "18Vd7kmh4jPvwFCu1eAgQtTDdUmssWtgo",
+      "title": "centauri darmoti escort warship.pdf",
+      "mime": "application/pdf",
+      "size": "219852",
+      "sha256": "307c43658db9f2c5aa266c8356b52d824840970ac51f56475d97717e42c3c511",
+      "matched": [
+        "centauri-darmoti-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "10XQ0TspWxt_QU0lQHZOqL1zqQ_0G9mWz",
+      "title": "centauri darkner fast attack frigate.pdf",
+      "mime": "application/pdf",
+      "size": "196397",
+      "sha256": "0ea28e38cf72824a506e71b7e4f5467b4ff79db2f00a32a817fb5adb3084ed47",
+      "matched": [
+        "centauri-darkner-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "11z1yE--ZHc9yqGhk7wikUtO0z3taO7yW",
+      "title": "centauri dargan strike cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "242815",
+      "sha256": "e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1",
+      "matched": [
+        "centauri-dargan-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1GOL5Y3vI3I4oHWIhmQPd5kw8kcNpibGd",
+      "title": "centauri covran scout.pdf",
+      "mime": "application/pdf",
+      "size": "208705",
+      "sha256": "16164d2d1c02a49d838c958d134ee172a5e3e4922214e2bb86893994b6421311",
+      "matched": [
+        "centauri-covran-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1IhYXMHFTQMkXWP413XIAJQHyl6NU9mX2",
+      "title": "centauri centurion attack cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "236862",
+      "sha256": "3aae5b04e5d1ac998306cb200aa033c154a45d8064c4b46ac89f8bbe9d93f783",
+      "matched": [
+        "centauri-centurion-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1pmPZevEhtw9Xh4VblYFUWW9lfS8dwQcC",
+      "title": "centauri balvarix strike carrier.pdf",
+      "mime": "application/pdf",
+      "size": "245763",
+      "sha256": "913cc522068749d3de103bb3407baa40b2a952d3d6b58eb8e1b81443dc50625d",
+      "matched": [
+        "centauri-balvarix-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1zyypr38yTaTqHr2Kt1eFs0aHapq-LgNf",
+      "title": "centauri balvarin carrier.pdf",
+      "mime": "application/pdf",
+      "size": "242882",
+      "sha256": "0b808b8ed9beefffca04129dd8fd6a665da1e84c8c7c28f8d47f507d760c23b0",
+      "matched": [
+        "centauri-balvarin-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1CoUm5RLvO8KkN6G-5ldCaRCqz11WVpD7",
+      "title": "centauri amar fast carrier.pdf",
+      "mime": "application/pdf",
+      "size": "197461",
+      "sha256": "e3a0e32cf5649cc46d5401c4067a364759df4612e57126ed2736a05aeaacdc1b",
+      "matched": [
+        "centauri-amar-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1RJx5ZT3wIRnp9vq8XVRpUAvzbKeEcguz",
+      "title": "centauri altarian magnus destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "216047",
+      "sha256": "69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf",
+      "matched": [
+        "centauri-altarian-magnus-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1ekjr3tNjwmk4EmK6PDH5tL7gHT7Pajpn",
+      "title": "centauri altarian destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "212320",
+      "sha256": "6d27fb59daa6e5004b0b2f2cc48bd3c95b8d7a6f44ee71b563dd5be9b6e48854",
+      "matched": [
+        "centauri-altarian-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "12nbNSGIrUuvvvueUIO-OjxHqmTe6N-H9",
+      "title": "centauri privateer pillum command ship.pdf",
+      "mime": "application/pdf",
+      "size": "48789",
+      "sha256": "ba804cce8be7fda511a3c7d330268a48d7f4745eea5672e4f248bb1b7993c696",
+      "matched": [
+        "centauri-privateer-pillum-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "1Fb2kt16x8ScgV_POZ26cSZMc9YbpW2CH",
+      "title": "centauri privateer liuli destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "53119",
+      "sha256": "15368a00d0fb45ddb2f1da3c4ee8f1156df3c894f583feb30a7cdf71973e830c",
+      "matched": []
+    },
+    {
+      "id": "1iy6bkLSp6goWJtR1AQpGGASjLdqFR0LA",
+      "title": "centauri privateer dux jump cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "56963",
+      "sha256": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+      "matched": [
+        "centauri-privateer-dux-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "1xO7FVBJ6wMtWMRJc2VU6UjPXc2JcQLYY",
+      "title": "centauri privateer cestus attack ship.pdf",
+      "mime": "application/pdf",
+      "size": "56374",
+      "sha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+      "matched": [
+        "centauri-privateer-cestus-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "1G2kO-JcozwbpVIcFlnyviUY3Bvzph_25",
+      "title": "centauri ventrus lt cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "50038",
+      "sha256": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+      "matched": [
+        "centauri-ventrus-v1-2e-v6",
+        "centauri-ventrus-v1-2e-v6-2007"
+      ]
+    },
+    {
+      "id": "1uLlTu4GeEhBjhfy8VVKe2oUztRk1TEC3",
+      "title": "centauri varilon close escort.pdf",
+      "mime": "application/pdf",
+      "size": "46448",
+      "sha256": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
+      "matched": [
+        "centauri-varilon-v1-2e-v6",
+        "centauri-varilon-v1-2e-v6-2005"
+      ]
+    },
+    {
+      "id": "1O_-3BKBbZAEkYLqlxZMwrPUbFwkmfVWc",
+      "title": "centauri taras strike destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "44735",
+      "sha256": "d71a3fa98575fe2f9f96695e3709c217c002b0005596b0741ad4327b09bccaf1",
+      "matched": [
+        "centauri-taras-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "18Lh3qbWZmfkP5CuXvWj03BpEY-LeTE5w",
+      "title": "centauri soladon escort cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "48911",
+      "sha256": "d568a9bce910ed5e96839045c6b9da21723c3755e76ce71ab4863a955b234589",
+      "matched": []
+    },
+    {
+      "id": "10hO0EB68kLfcbE6nvdgAfvwZJpKWDggn",
+      "title": "centauri phalan-i hvy interceptor.pdf",
+      "mime": "application/pdf",
+      "size": "33762",
+      "sha256": "c1678606c3eac53d71748b8b9fb287e526a1e4afc66b1efd7ef0c05450f920a2",
+      "matched": []
+    },
+    {
+      "id": "1CKAL2B3IBvco3HfYKQzTJa7XAEElyuph",
+      "title": "centauri falassa escort carrier.pdf",
+      "mime": "application/pdf",
+      "size": "45884",
+      "sha256": "f5ba4dc0768d1b78552eff2a0a083fedd005994f6dd94e04611bd81a36676645",
+      "matched": [
+        "centauri-falassa-v1-2e-v6"
+      ]
+    },
+    {
+      "id": "1puJf-8rS9CNI-jayioj7YjjenocUP2Fr",
+      "title": "centauri equata intruder.pdf",
+      "mime": "application/pdf",
+      "size": "45712",
+      "sha256": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+      "matched": [
+        "centauri-equata-v1-2e-v6",
+        "centauri-equata-v1-2e-v6-2008"
+      ]
+    },
+    {
+      "id": "1gmm7W8JcFabI_XnF2rM7MN6DBy8FZ2Pe",
+      "title": "centauri balsavor gunship.pdf",
+      "mime": "application/pdf",
+      "size": "44567",
+      "sha256": "02fa03aa47b380a0a354584f700076db38fa296976920f76f9083cb9be548c47",
+      "matched": [
+        "centauri-balsavor-v1-2e-v6",
+        "centauri-balsavor-v1-2e-v6-2005"
+      ]
+    },
+    {
+      "id": "1XnKnZsxmb08BD7CHEhkob1f6lNKzKTIo",
+      "title": "centauri aurillia cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "52246",
+      "sha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "matched": [
+        "centauri-aurillia-v1-2e-v6",
+        "centauri-aurillia-v1-2e-v6-1985",
+        "centauri-aurillia-v1-2e-v6-2010"
+      ]
+    },
+    {
+      "id": "1cFS20ei0LabT9GBMYWaC2SzYM12Ks4k7",
+      "title": "centauri asturias carrier.pdf",
+      "mime": "application/pdf",
+      "size": "51516",
+      "sha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "matched": [
+        "centauri-asturias-v1-2e-v6",
+        "centauri-asturias-v1-2e-v6-2005",
+        "centauri-asturias-v1-2e-v6-2012"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "centauri-vorchan-v3-2e-sf",
+      "name": "Vorchan Warship",
+      "expected": null,
+      "matches": []
+    },
+    {
+      "id": "centauri-vorchar-v2-2e-sf",
+      "name": "Vorchar Warscout",
+      "expected": "be22e5eed91450be9d4479997d158b0a45a4434810e2d8247cdd765788a054c0",
+      "matches": [
+        "centauri vorchar warscout.pdf"
+      ]
+    },
+    {
+      "id": "centauri-mograth-v2-2e-sf",
+      "name": "Mograth Frigate",
+      "expected": "432e42bdf68fe67a2e245842670a647fb27f8fecedfb50bcfc72cecff1c73ba8",
+      "matches": [
+        "centauri mograth frigate.pdf"
+      ]
+    },
+    {
+      "id": "centauri-mogratti-v2-2e-sf",
+      "name": "Mogratti Battle Frigate",
+      "expected": "7d2e2be7b38eeb000d2de9248acef416f6daf8bd1f15889fd7513bc2f217e451",
+      "matches": [
+        "centauri mogratti battle frigate.pdf"
+      ]
+    },
+    {
+      "id": "centauri-primus-v3-2e-sf",
+      "name": "Primus Battlecruiser",
+      "expected": "8cd2c51fa15cd652a2b625a97c8f8c4773810d28be422dc248bdf9a2abe2c9bc",
+      "matches": [
+        "centauri primus battlecruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-secundus-v2-2e-sf",
+      "name": "Secundus Assault Cruiser",
+      "expected": "50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31",
+      "matches": [
+        "centauri secundus war cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-centurion-v2-2e-sf",
+      "name": "Centurion Attack Cruiser",
+      "expected": "3aae5b04e5d1ac998306cb200aa033c154a45d8064c4b46ac89f8bbe9d93f783",
+      "matches": [
+        "centauri centurion attack cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-covran-v2-2e-sf",
+      "name": "Covran Scout",
+      "expected": "16164d2d1c02a49d838c958d134ee172a5e3e4922214e2bb86893994b6421311",
+      "matches": [
+        "centauri covran scout.pdf"
+      ]
+    },
+    {
+      "id": "centauri-maximus-v2-2e-sf",
+      "name": "Maximus Defense Frigate",
+      "expected": "d9a3166864a71a280c8d0f21e1c3996869f440da960bd05e1ce21e343c59169a",
+      "matches": [
+        "centauri maximus defense frigate.pdf"
+      ]
+    },
+    {
+      "id": "centauri-altarian-v2-2e-sf",
+      "name": "Altarian Destroyer",
+      "expected": "6d27fb59daa6e5004b0b2f2cc48bd3c95b8d7a6f44ee71b563dd5be9b6e48854",
+      "matches": [
+        "centauri altarian destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-altarian-magnus-v2-2e-sf",
+      "name": "Altarian Magnus Destroyer Leader",
+      "expected": "69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf",
+      "matches": [
+        "centauri altarian magnus destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-darkner-v2-2e-sf",
+      "name": "Darkner Fast Attack Frigate",
+      "expected": "0ea28e38cf72824a506e71b7e4f5467b4ff79db2f00a32a817fb5adb3084ed47",
+      "matches": [
+        "centauri darkner fast attack frigate.pdf"
+      ]
+    },
+    {
+      "id": "centauri-darmoti-v2-2e-sf",
+      "name": "Darmoti Escort Warship",
+      "expected": "307c43658db9f2c5aa266c8356b52d824840970ac51f56475d97717e42c3c511",
+      "matches": [
+        "centauri darmoti escort warship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-elutarian-v2-2e-sf",
+      "name": "Elutarian Bombardment Destroyer",
+      "expected": "fb9c1677c85a56c380797b48b75b884bb1bc62316ddf0020d97251077ce6dadd",
+      "matches": [
+        "centauri elutarian destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-haven-v2-2e-sf",
+      "name": "Haven Patrol Boat",
+      "expected": "83961b3d26e09aa8a6e48aaa8494fc2e91521c3abd70d4d700dc6e8020c89d3e",
+      "matches": [
+        "centauri haven patrol boat.pdf"
+      ]
+    },
+    {
+      "id": "centauri-kutai-v2-2e-sf",
+      "name": "Kutai Gunship",
+      "expected": "9fad3af99e4e1f28ebad4ebddd50c5b6a8899cd097585cbe343668bffc3507d8",
+      "matches": [
+        "centauri kutai gunship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-octurion-v2-2e-sf",
+      "name": "Octurion Battleship",
+      "expected": "c98d44be090c5a7ce6a48dd1bda4be1091797c854bfa6891bfa0b0c903892287",
+      "matches": [
+        "centauri octurion battleship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-sulust-v2-2e-sf",
+      "name": "Sulust Escort Destroyer",
+      "expected": "54e018cd671457d7e4d50c9a9d34e2947b1a75459d46f2466600316bfb5914f8",
+      "matches": [
+        "centauri sulust escort destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-vasachi-v2-2e-sf",
+      "name": "Vasachi Escort Destroyer",
+      "expected": "59ff7cd785d3b603e99bce7ebaf6a0b1918465fa959193454cc36cf2204d1a1e",
+      "matches": [
+        "centauri vasachi close escort.pdf"
+      ]
+    },
+    {
+      "id": "centauri-kendari-v3-2e-wcr",
+      "name": "Kendari Fleet Scout (1912)",
+      "expected": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+      "matches": [
+        "centauri kendari fleet scout.pdf"
+      ]
+    },
+    {
+      "id": "centauri-kendari-v3-2e-wcr-1966",
+      "name": "Kendari Fleet Scout (1966 Refit)",
+      "expected": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+      "matches": [
+        "centauri kendari fleet scout.pdf"
+      ]
+    },
+    {
+      "id": "centauri-ventrus-v1-2e-v6",
+      "name": "Ventrus Light Cruiser (1966)",
+      "expected": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+      "matches": [
+        "centauri ventrus lt cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-ventrus-v1-2e-v6-2007",
+      "name": "Ventrus Light Cruiser (2007 Refit)",
+      "expected": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+      "matches": [
+        "centauri ventrus lt cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-amar-v2-2e-sf",
+      "name": "Amar Fast Carrier",
+      "expected": "e3a0e32cf5649cc46d5401c4067a364759df4612e57126ed2736a05aeaacdc1b",
+      "matches": [
+        "centauri amar fast carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-balvarin-v2-2e-sf",
+      "name": "Balvarin Carrier",
+      "expected": "0b808b8ed9beefffca04129dd8fd6a665da1e84c8c7c28f8d47f507d760c23b0",
+      "matches": [
+        "centauri balvarin carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-balvarix-v2-2e-sf",
+      "name": "Balvarix Strike Carrier",
+      "expected": "913cc522068749d3de103bb3407baa40b2a952d3d6b58eb8e1b81443dc50625d",
+      "matches": [
+        "centauri balvarix strike carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-decurion-v2-2e-sf",
+      "name": "Decurion Assault Cruiser",
+      "expected": "ccb96841df9ea585abb4b17b8656792f772efd5579e8a34c46f581e71ed58a25",
+      "matches": [
+        "centauri decurion assault cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-altaron-v2-2e-v4",
+      "name": "Altaron Destroyer",
+      "expected": "5c709cfd693d2166f0638ff4adc5f6d1172339ecb7a48636809cd9ab585dd7cb",
+      "matches": [
+        "centauri altaron destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-accelerator-primus-v1-2e-s5",
+      "name": "Accelerator Primus Battlecruiser (2090-2205)",
+      "expected": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
+      "matches": [
+        "centauri accelerator primus.pdf"
+      ]
+    },
+    {
+      "id": "centauri-emperors-transport-v2-2e-sf",
+      "name": "Emperor's Transport",
+      "expected": "6fff24f696937111eae377deec3625b0e7ca5aad5b2e2f0a00717b5f4c07ed73",
+      "matches": [
+        "centauri emperors transport.pdf"
+      ]
+    },
+    {
+      "id": "centauri-kendari-upgraded-v2-2e-sf2",
+      "name": "Kendari Fleet Scout (Upgraded) (2193-2195)",
+      "expected": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
+      "matches": [
+        "centauri kendari upgraded.pdf"
+      ]
+    },
+    {
+      "id": "centauri-primus-maximus-v2-2e-v4",
+      "name": "Primus Maximus Command Cruiser",
+      "expected": "e45aa5558f03e22d02acc54e8c860ef296d912d91e5fa23d13b695c936246fac",
+      "matches": [
+        "centauri primus maximus command cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-accelerator-primus-v1-2e-s5-2206",
+      "name": "Accelerator Primus Battlecruiser (2206+)",
+      "expected": "15079c67e48b6a5d1bc9521f5a3cf81061f2b203de81dd1d2d0ba45a7c6d434f",
+      "matches": [
+        "centauri accelerator primus.pdf"
+      ]
+    },
+    {
+      "id": "centauri-kendari-upgraded-v2-2e-sf2-2196",
+      "name": "Kendari Fleet Scout (Upgraded) (2196+)",
+      "expected": "d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f",
+      "matches": [
+        "centauri kendari upgraded.pdf"
+      ]
+    },
+    {
+      "id": "centauri-phalanx-v2-2e-sf",
+      "name": "Phalanx Orbital Satellite",
+      "expected": "1702cecd85ecbab5c8c6bca68f0bbdc67baaf97b72d56651c16acf035d6dbf32",
+      "matches": [
+        "centauri phalanx osat.pdf"
+      ]
+    },
+    {
+      "id": "centauri-javelin-v1-2e-rp2",
+      "name": "Centauri Javelin Fast Courier",
+      "expected": "abcd6b3727d6d7564cd21a38705f771b9bcb4a36988d9cd2cf08a76bab06b9b7",
+      "matches": [
+        "centauri javelin fast courier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-jenas-v3-2e-wcr",
+      "name": "Centauri Jenas Attack Frigate",
+      "expected": "e985c41e2722109fe9fd93bb55e9c9a3604b5d4badd911d91bb505cc57ad68bd",
+      "matches": [
+        "centauri jenas attack frigate.pdf"
+      ]
+    },
+    {
+      "id": "centauri-lupa-escort-v2-2e-v4",
+      "name": "Centauri Lupa Attack Boat (Escort)",
+      "expected": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+      "matches": [
+        "centauri lupa attack boats.pdf"
+      ]
+    },
+    {
+      "id": "centauri-lupa-matter-v2-2e-v4",
+      "name": "Centauri Lupa Attack Boat (Matter)",
+      "expected": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+      "matches": [
+        "centauri lupa attack boats.pdf"
+      ]
+    },
+    {
+      "id": "centauri-lupa-particle-v2-2e-v4",
+      "name": "Centauri Lupa Attack Boat (Particle)",
+      "expected": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+      "matches": [
+        "centauri lupa attack boats.pdf"
+      ]
+    },
+    {
+      "id": "centauri-lupa-plasma-v2-2e-v4",
+      "name": "Centauri Lupa Attack Boat (Plasma)",
+      "expected": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+      "matches": [
+        "centauri lupa attack boats.pdf"
+      ]
+    },
+    {
+      "id": "centauri-plasma-kutai-v1-2e-s5",
+      "name": "Centauri Plasma Kutai Gunship",
+      "expected": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
+      "matches": [
+        "centauri plasma kutai gunship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-plasma-kutai-v1-2e-s5-2206",
+      "name": "Centauri Plasma Kutai Gunship (2206+)",
+      "expected": "7435768d98bbcf81e27d5e10e0f91d260f361469eb2d905adaac4794f7b06d97",
+      "matches": [
+        "centauri plasma kutai gunship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-privateer-mogortha-v1-2e-rp2",
+      "name": "Centauri Privateer Mogortha Frigate",
+      "expected": "9dd46ee3d58f12e5d3313742847aeb939abc7c4d1e40dfe6da0828c0a2f2538c",
+      "matches": [
+        "Centauri Privateer Mogortha frigate.pdf"
+      ]
+    },
+    {
+      "id": "centauri-tatros-v3-2e-wcr",
+      "name": "Centauri Tatros Escort Frigate",
+      "expected": "dfea2711b9a7d8d4750f117f119662f84253f0ca327c9f480edf1cacf43a6f0a",
+      "matches": [
+        "centauri tatros escort frigate.pdf"
+      ]
+    },
+    {
+      "id": "centauri-navask-v2-2e-wcr",
+      "name": "Centauri Navask Escort Destroyer",
+      "expected": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
+      "matches": [
+        "centauri navask escort destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-navask-v2-2e-wcr-2002",
+      "name": "Centauri Navask Escort Destroyer (2002 Refit)",
+      "expected": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
+      "matches": [
+        "centauri navask escort destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-privateer-alzara-v1-2e-rp2",
+      "name": "Centauri Privateer Alzara Destroyer",
+      "expected": "1912b4d88e46b7db84d4f2542ce6358686c9210d84abbed728371c717ab2128f",
+      "matches": [
+        "Centauri Privateer alzara destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-privateer-lessara-v1-2e-rp2",
+      "name": "Centauri Privateer Lessara Carrier",
+      "expected": "68ac27f77611a60088d4cce211af26821394988e9cc5a1daacce90117f09a68c",
+      "matches": [
+        "Centauri Privateer Lessara Carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-balciron-v3-2e-wcr",
+      "name": "Centauri Balciron Destroyer",
+      "expected": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
+      "matches": [
+        "centauri balciron destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-balciron-v3-2e-wcr-1985",
+      "name": "Centauri Balciron Destroyer — 1985 Refit",
+      "expected": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
+      "matches": [
+        "centauri balciron destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-balciron-v3-2e-wcr-2005",
+      "name": "Centauri Balciron Destroyer — 2005 Refit",
+      "expected": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
+      "matches": [
+        "centauri balciron destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-balcirax-v3-2e-wcr",
+      "name": "Centauri Balcirax Attack Destroyer",
+      "expected": "9a37fe15bc29bbe39d05f0cb4baee21ae62a376d929fda9588a5eff3c3524ea3",
+      "matches": [
+        "centauri balcirax attack destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-balsavor-v1-2e-v6",
+      "name": "Centauri Balsavor Gunship",
+      "expected": "02fa03aa47b380a0a354584f700076db38fa296976920f76f9083cb9be548c47",
+      "matches": [
+        "centauri balsavor gunship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-balsavor-v1-2e-v6-2005",
+      "name": "Centauri Balsavor Gunship — 2005 Refit",
+      "expected": "02fa03aa47b380a0a354584f700076db38fa296976920f76f9083cb9be548c47",
+      "matches": [
+        "centauri balsavor gunship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-varilon-v1-2e-v6",
+      "name": "Centauri Varilon Close Escort",
+      "expected": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
+      "matches": [
+        "centauri varilon close escort.pdf"
+      ]
+    },
+    {
+      "id": "centauri-varilon-v1-2e-v6-2005",
+      "name": "Centauri Varilon Close Escort — 2005 Refit",
+      "expected": "d4b5e578ada43ddfc7209173e56b71907313af9d022e63f922c68fff40a96f62",
+      "matches": [
+        "centauri varilon close escort.pdf"
+      ]
+    },
+    {
+      "id": "centauri-privateer-pillum-v1-2e-v6",
+      "name": "Centauri Privateer Pillum Command Ship",
+      "expected": "ba804cce8be7fda511a3c7d330268a48d7f4745eea5672e4f248bb1b7993c696",
+      "matches": [
+        "centauri privateer pillum command ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-lias-v2-2e-sf",
+      "name": "Lias Supply Ship",
+      "expected": "8b35333c0a30145fd6e3feaeee54d555109400e3e31391d588a2b43af0c33ff0",
+      "matches": [
+        "centauri lias supply ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-astur-v2-2e-wcr",
+      "name": "Astur Assault Ship (1860)",
+      "expected": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+      "matches": [
+        "centauri astur assault ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-astur-v2-2e-wcr-1985",
+      "name": "Astur Assault Ship (1985)",
+      "expected": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+      "matches": [
+        "centauri astur assault ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-astur-v2-2e-wcr-2005",
+      "name": "Astur Assault Ship (2005)",
+      "expected": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+      "matches": [
+        "centauri astur assault ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-falenna-v2-2e-wcr",
+      "name": "Falenna Garrison Ship (1857)",
+      "expected": "5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c",
+      "matches": [
+        "centauri falenna garrison ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-falenna-v2-2e-wcr-1975",
+      "name": "Falenna Garrison Ship (1975)",
+      "expected": "5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c",
+      "matches": [
+        "centauri falenna garrison ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-garut-v3-2e-s8",
+      "name": "Garut Survey Ship (1966)",
+      "expected": "1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8",
+      "matches": [
+        "centauri garut survey ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-garut-v3-2e-s8-2006",
+      "name": "Garut Survey Ship (2006)",
+      "expected": "1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8",
+      "matches": [
+        "centauri garut survey ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-kraken-v2-2e-sf",
+      "name": "Kraken Starbase",
+      "expected": "0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df",
+      "matches": [
+        "centauri kraken starbase.pdf"
+      ]
+    },
+    {
+      "id": "centauri-marcanos-v2-2e-sf",
+      "name": "Marcanos Civilian Base",
+      "expected": "6a449d0d1f1d159ef255e035f9a13eee8dce87bb829ad81c83dfdd0cb8e3a548",
+      "matches": [
+        "centauri marcanos civilian base.pdf"
+      ]
+    },
+    {
+      "id": "centauri-dargan-v2-2e-sf",
+      "name": "Dargan Strike Cruiser",
+      "expected": "e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1",
+      "matches": [
+        "centauri dargan strike cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-falassa-v1-2e-v6",
+      "name": "Falassa Escort Carrier",
+      "expected": "f5ba4dc0768d1b78552eff2a0a083fedd005994f6dd94e04611bd81a36676645",
+      "matches": [
+        "centauri falassa escort carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-tacit-v3-2e-wcr",
+      "name": "Tacit Police Cruiser (1820)",
+      "expected": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "matches": [
+        "centauri tacit police cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-tacit-v3-2e-wcr-1990",
+      "name": "Tacit Police Cruiser (1990)",
+      "expected": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "matches": [
+        "centauri tacit police cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-taras-v1-2e-v6",
+      "name": "Taras Strike Destroyer",
+      "expected": "d71a3fa98575fe2f9f96695e3709c217c002b0005596b0741ad4327b09bccaf1",
+      "matches": [
+        "centauri taras strike destroyer.pdf"
+      ]
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr",
+      "name": "Celerian Warcruiser (1850)",
+      "expected": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "matches": [
+        "centauri celerian warcruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr-1975",
+      "name": "Celerian Warcruiser (1975)",
+      "expected": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "matches": [
+        "centauri celerian warcruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-celerian-v4-2e-wcr-2007",
+      "name": "Celerian Warcruiser (2007)",
+      "expected": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "matches": [
+        "centauri celerian warcruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr",
+      "name": "Kasta Support Carrier (1973)",
+      "expected": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "matches": [
+        "centauri kasta support carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-kasta-v3-2e-wcr-2007",
+      "name": "Kasta Support Carrier (2007)",
+      "expected": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "matches": [
+        "centauri kasta support carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr",
+      "name": "Nalor Armored Cruiser (1857)",
+      "expected": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "matches": [
+        "centauri nalor armored cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-nalor-v3-2e-wcr-1975",
+      "name": "Nalor Armored Cruiser (1975)",
+      "expected": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "matches": [
+        "centauri nalor armored cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr",
+      "name": "Optine Battlecruiser (1840)",
+      "expected": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "matches": [
+        "centauri optine battlecruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-1966",
+      "name": "Optine Battlecruiser (1966)",
+      "expected": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "matches": [
+        "centauri optine battlecruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-optine-v3-2e-wcr-2005",
+      "name": "Optine Battlecruiser (2005)",
+      "expected": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "matches": [
+        "centauri optine battlecruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr",
+      "name": "Valtor Strike Cruiser (1870)",
+      "expected": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "matches": [
+        "centauri valtor strike cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-valtor-v3-2e-wcr-1966",
+      "name": "Valtor Strike Cruiser (1966)",
+      "expected": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "matches": [
+        "centauri valtor strike cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6",
+      "name": "Aurillia Cruiser (1872)",
+      "expected": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "matches": [
+        "centauri aurillia cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-1985",
+      "name": "Aurillia Cruiser (1985)",
+      "expected": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "matches": [
+        "centauri aurillia cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-aurillia-v1-2e-v6-2010",
+      "name": "Aurillia Cruiser (2010)",
+      "expected": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+      "matches": [
+        "centauri aurillia cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr",
+      "name": "Centaurum Battleship (1966)",
+      "expected": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "matches": [
+        "centauri centaurum battleship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-centaurum-v2-2e-wcr-2005",
+      "name": "Centaurum Battleship (2005)",
+      "expected": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "matches": [
+        "centauri centaurum battleship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr",
+      "name": "Sakar Carrier (1875)",
+      "expected": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "matches": [
+        "centauri sakar carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-sakar-v3-2e-wcr-1980",
+      "name": "Sakar Carrier (1980)",
+      "expected": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "matches": [
+        "centauri sakar carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr",
+      "name": "Talvan Attack Cruiser (1860)",
+      "expected": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "matches": [
+        "centauri talvan attack cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-1990",
+      "name": "Talvan Attack Cruiser (1990)",
+      "expected": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "matches": [
+        "centauri talvan attack cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-talvan-v2-2e-wcr-2006",
+      "name": "Talvan Attack Cruiser (2006)",
+      "expected": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "matches": [
+        "centauri talvan attack cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-civilian-freighter-v1-2e-rp2",
+      "name": "Civilian Freighter",
+      "expected": "13336d5b35cd3c45a64d5a8ae86be8f1ed1c51e98f2ea970ec146d3bcd21aa33",
+      "matches": [
+        "Centauri civilian freighter.pdf"
+      ]
+    },
+    {
+      "id": "centauri-orto-v3-2e-wcr",
+      "name": "Orto Troop Transport",
+      "expected": "aa187ca0131b53bf1d2f077d592eef61cc88b462f0856429d61714b6c032b62f",
+      "matches": [
+        "centauri orto troop transport.pdf"
+      ]
+    },
+    {
+      "id": "centauri-virlisi-v3-2e-s8",
+      "name": "Virlisi Logistics Ship",
+      "expected": "e6624ed833315db1e65d15e81c8208942528808f1b835bf14b240b981647a18d",
+      "matches": [
+        "centauri virlisi logistics ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-armus-v2-2e-s8",
+      "name": "Armus Long-Haul Freighter",
+      "expected": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+      "matches": [
+        "centauri armus - capit freighter.pdf"
+      ]
+    },
+    {
+      "id": "centauri-asturias-v1-2e-v6",
+      "name": "Asturias Carrier (1985)",
+      "expected": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "matches": [
+        "centauri asturias carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-asturias-v1-2e-v6-2005",
+      "name": "Asturias Carrier (2005)",
+      "expected": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "matches": [
+        "centauri asturias carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-asturias-v1-2e-v6-2012",
+      "name": "Asturias Carrier (2012)",
+      "expected": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+      "matches": [
+        "centauri asturias carrier.pdf"
+      ]
+    },
+    {
+      "id": "centauri-capit-v2-2e-s8",
+      "name": "Capit Priority Freighter",
+      "expected": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+      "matches": [
+        "centauri armus - capit freighter.pdf"
+      ]
+    },
+    {
+      "id": "centauri-light-transport-armed-v1-2e-rp2",
+      "name": "Light Transport (Armed)",
+      "expected": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+      "matches": [
+        "Centauri Light Transport.pdf"
+      ]
+    },
+    {
+      "id": "centauri-light-transport-v1-2e-rp2",
+      "name": "Light Transport (Unarmed)",
+      "expected": "37ac99d918dc57bb9e164da4401ef1d720265dccaa85cbd3c9abd985ddaed1f7",
+      "matches": [
+        "Centauri Light Transport.pdf"
+      ]
+    },
+    {
+      "id": "centauri-strela-v3-2e-wcr",
+      "name": "Strela Light Jump Ship (1970)",
+      "expected": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+      "matches": [
+        "centauri strela light jump ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-strela-v3-2e-wcr-2003",
+      "name": "Strela Light Jump Ship (2003)",
+      "expected": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+      "matches": [
+        "centauri strela light jump ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-strela-v3-2e-wcr-2008",
+      "name": "Strela Light Jump Ship (2008)",
+      "expected": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+      "matches": [
+        "centauri strela light jump ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-equata-v1-2e-v6",
+      "name": "Equata Intruder (2003)",
+      "expected": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+      "matches": [
+        "centauri equata intruder.pdf"
+      ]
+    },
+    {
+      "id": "centauri-equata-v1-2e-v6-2008",
+      "name": "Equata Intruder (2008)",
+      "expected": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+      "matches": [
+        "centauri equata intruder.pdf"
+      ]
+    },
+    {
+      "id": "centauri-centaurum-upgraded-v1-2e-s5",
+      "name": "Centaurum Battleship (Upgraded)",
+      "expected": "9c9c548e623910972d0f67e03016c118a3f6ed69f3dd6d459fe51f3d351f3b16",
+      "matches": [
+        "centauri centaurum upgraded.pdf"
+      ]
+    },
+    {
+      "id": "centauri-optine-upgraded-v1-2e-s5",
+      "name": "Optine Battlecruiser (Upgraded)",
+      "expected": "2515fdc70a5eb025c8267ea0d18be15e71e44e1e6ad58a064718c25d700dc419",
+      "matches": [
+        "centauri optine (upgraded).pdf"
+      ]
+    },
+    {
+      "id": "centauri-talvan-upgraded-v1-2e-s5",
+      "name": "Talvan Attack Cruiser (Upgraded)",
+      "expected": "af21659b6840007c25731af11310ffb1c85b63fc47322a3745a532672fa762f7",
+      "matches": [
+        "centauri talvan upgraded.pdf"
+      ]
+    },
+    {
+      "id": "centauri-daverous-v2-2e-wcr",
+      "name": "Daverous Civilian Base",
+      "expected": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+      "matches": [
+        "centauri daverous civilian base.pdf"
+      ]
+    },
+    {
+      "id": "centauri-legion-a-v2-2e-wcr",
+      "name": "Legion-A Orbital Satellite",
+      "expected": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+      "matches": [
+        "centauri legion orbital satellites.pdf"
+      ]
+    },
+    {
+      "id": "centauri-legion-b-v2-2e-wcr",
+      "name": "Legion-B Orbital Satellite",
+      "expected": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+      "matches": [
+        "centauri legion orbital satellites.pdf"
+      ]
+    },
+    {
+      "id": "centauri-worthus-v2-2e-wcr",
+      "name": "Worthus Starbase",
+      "expected": "052dabfa284e97a0bb05dd2223101162da8f09fe8175e5a037ac90534c4f060c",
+      "matches": [
+        "centauri worthus starbase.pdf"
+      ]
+    },
+    {
+      "id": "centauri-privateer-cestus-v1-2e-v6",
+      "name": "Centauri Privateer Cestus Attack Ship",
+      "expected": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+      "matches": [
+        "centauri privateer cestus attack ship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-privateer-dux-v1-2e-v6",
+      "name": "Centauri Privateer Dux Jump Cruiser",
+      "expected": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+      "matches": [
+        "centauri privateer dux jump cruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-demos-v3-2e-sf",
+      "name": "Demos Heavy Warship",
+      "expected": "adff4d1974ce53aeb2565bc83eea33c81539e80c349fb84d88d3f8e2af7c4fd2",
+      "matches": [
+        "centauri demos heavy warship.pdf"
+      ]
+    },
+    {
+      "id": "centauri-primus-varla-prido",
+      "name": "Varla Prido (Primus Refit)",
+      "expected": "8cd2c51fa15cd652a2b625a97c8f8c4773810d28be422dc248bdf9a2abe2c9bc",
+      "matches": [
+        "centauri primus battlecruiser.pdf"
+      ]
+    },
+    {
+      "id": "centauri-mograth-churio",
+      "name": "Mograth (Confederation Refit)",
+      "expected": "432e42bdf68fe67a2e245842670a647fb27f8fecedfb50bcfc72cecff1c73ba8",
+      "matches": [
+        "centauri mograth frigate.pdf"
+      ]
+    }
+  ],
+  "status": "checksum consolidation complete; exception investigation pending"
+}
