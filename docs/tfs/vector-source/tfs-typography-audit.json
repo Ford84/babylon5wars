@@ -1,0 +1,30 @@
+{
+  "blockade runner": {
+    "text_elements": 119,
+    "fonts": {
+      "City-Medium": 77,
+      "EngraversGothicBT-Regular": 28,
+      "BadlocICG": 2,
+      "OmniBlack": 9,
+      "OCR-A": 3
+    },
+    "unchanged_graphics": 812,
+    "source_sha256": "ff6125083cd4d92d193998dcc1e4ed0435d683dcbf0a77dcabfbd20f1c566cfe",
+    "viewBox": "0 0 612 792",
+    "font_programs_embedded": false
+  },
+  "system monitor": {
+    "text_elements": 160,
+    "fonts": {
+      "City-Medium": 86,
+      "EngraversGothicBT-Regular": 46,
+      "BadlocICG": 2,
+      "OmniBlack": 23,
+      "OCR-A": 3
+    },
+    "unchanged_graphics": 1470,
+    "source_sha256": "bbcca36064783b0207adb8a6790b6b03eb9a1c205c6c5568d01d1c830816e14b",
+    "viewBox": "0 0 612 792",
+    "font_programs_embedded": false
+  }
+}
