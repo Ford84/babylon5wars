@@ -94,22 +94,40 @@ test('passive missile and mine ships decline offensive ballistic launches',()=>{
  }
  });
 
-test('Freedom siege matrix completes production AI turns without station translation',()=>{
- const names=['freedom-single','freedom-crossfire','freedom-missile','freedom-fighter','freedom-combined','freedom-damaged'];
- for(const name of names){const result=simulateBattle(name,{seed:42,turnLimit:SCENARIOS[name].turns});console.log(JSON.stringify(result));assertHealthy(result);assert.equal(result.stationTranslated,false);if(name==='freedom-missile'){
-   assert.ok(result.sides.blue.ballisticDispositions>0);
-   if(result.sides.red.shots===0){
-    const trace=result.stationTrace;
-    const planned=trace.find(e=>e.type==='research_fire_plan'&&e.shipId==='r1'&&!e.condition.shipDestroyed&&e.finalShots.length>0);
-    assert.ok(planned,'Live station must declare offensive fire');
-    const destroyedAt=trace.findIndex(e=>e.type==='ballistic_damage_resolved'&&e.turn===planned.turn&&e.outcomes.some(o=>o.targetId==='r1'&&o.trace.some(d=>d.systemId==='reactor_primary'&&d.destroyed)));
-    assert.ok(destroyedAt>trace.indexOf(planned),'Primary reactor must be destroyed after declaration');
-    assert.ok(trace.slice(destroyedAt+1).some(e=>e.type==='weapons_fired'&&e.turn===planned.turn&&e.attacks.length===0),'Conventional resolution must follow destruction with no attacks');
-    assert.equal(result.sides.red.destroyed,1);
-    assert.equal(result.winner,'blue');
-   }
-  }else assert.ok(result.sides.red.shots>0,name+' must fire');if(name==='freedom-fighter'&&result.sides.blue.fighterLaunches===0){assert.equal(result.sides.blue.destroyed,1);assert.equal(result.winner,'red');assert.equal(result.phaseCounts.hangar??0,0,'Carrier must have been destroyed before its launch opportunity');}}
-});
+// Each scenario is independently reported; an early failure must not hide later cases.
+function assertStationFireOrBallisticDestruction(result){
+ if(result.sides.red.shots>0)return;
+ const trace=result.stationTrace;
+ const planned=trace.find(e=>e.type==='research_fire_plan'&&e.shipId==='r1'&&!e.condition.shipDestroyed&&e.finalShots.some(s=>s.role==='offensive'));
+ assert.ok(planned,'Live station must declare offensive fire');
+ const destroyedAt=trace.findIndex(e=>e.type==='ballistic_damage_resolved'&&e.turn===planned.turn&&e.outcomes.some(o=>o.targetId==='r1'&&o.trace.some(d=>d.systemId==='reactor_primary'&&d.destroyed)));
+ assert.ok(destroyedAt>trace.indexOf(planned),'Primary reactor must be destroyed after declaration');
+ const resolution=trace.slice(destroyedAt+1).find(e=>e.type==='weapons_fired'&&e.turn===planned.turn);
+ assert.ok(resolution,'Conventional resolution must follow destruction');
+ assert.ok(!resolution.attacks.some(a=>a.shipId==='r1'),'Destroyed station must not fire');
+ assert.equal(result.sides.red.destroyed,1);
+ assert.equal(result.winner,'blue');
+ assert.equal(result.stop,'finished');
+}
+for(const name of ['freedom-single','freedom-crossfire','freedom-missile','freedom-fighter','freedom-combined','freedom-damaged']){
+ test('Freedom siege: '+name,()=>{
+  const result=simulateBattle(name,{seed:42,turnLimit:SCENARIOS[name].turns});
+  console.log(JSON.stringify(result));
+  assertHealthy(result);
+  assert.equal(result.stationTranslated,false);
+  assert.ok(result.sides.red.actions>0&&result.sides.blue.actions>0);
+  if(result.stop==='turn-limit')assert.equal(result.completedTurns,SCENARIOS[name].turns);
+  if(['freedom-missile','freedom-combined','freedom-damaged'].includes(name)){
+   assert.ok(result.sides.blue.ballisticDispositions>0,'Missiles must reach terminal resolution');
+   assertStationFireOrBallisticDestruction(result);
+  }else assert.ok(result.sides.red.shots>0,name+' must fire');
+  if(name==='freedom-fighter'&&result.sides.blue.fighterLaunches===0){
+   assert.equal(result.sides.blue.destroyed,1);
+   assert.equal(result.winner,'red');
+   assert.equal(result.phaseCounts.hangar??0,0,'Carrier must have been destroyed before its launch opportunity');
+  }
+ });
+}
 
  test('Freedom fighter siege: surviving carrier launches against a passive station',()=>{
  const result=simulateBattle('freedom-fighter',{seed:42,turnLimit:3,modes:{red:'passive',blue:'basic'}});
