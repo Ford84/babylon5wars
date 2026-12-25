@@ -31,11 +31,11 @@ const live=(x,t)=>!x.withdrawn&&!effectiveCondition(trial(x),t).shipDestroyed;
 const members=s=>[...new Set(s.ships.filter(x=>live(x,s.turn)).map(x=>x.owner_id))];
 const record=(s,type,details)=>{s.journal.push({turn:s.turn,phase:s.phase,type,...details});};
 // Resolve each live breached reactor independently during power management.
-export function resolveBaseContainment(s,ship,t,hull,die){
+export function resolveBaseContainment(s,ship,t,hull,die,shutdownReactors=[]){
  for(const reactor of hull.scs.systems.filter(x=>x.kind==='reactor')){
   const e=effectiveCondition(t,s.turn);
   if(e.shipDestroyed)break;
-  if(!t.condition.effects.baseReactors?.[reactor.id]?.containmentBreach||e.destroyedSystems.includes(reactor.id))continue;
+  if(shutdownReactors.includes(reactor.id)||!t.condition.effects.baseReactors?.[reactor.id]?.containmentBreach||e.destroyedSystems.includes(reactor.id))continue;
   const marked=t.condition.damage.tracks[reactor.id].marked,chance=reactorContainmentChance(hull,marked);
   const roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Section Reactor Containment · '+reactor.section})(100);
   record(s,'containment_check',{shipId:ship.id,systemId:reactor.id,section:reactor.section,roll,chance});
@@ -81,10 +81,10 @@ export function handlePower(s,playerId,command,die,{ship,t,e,lock},context){
   if(!int(purchasedThrust)||!int(extraEW)||!Array.isArray(deactivated)||new Set(deactivated).size!==deactivated.length||deactivated.some(id=>!Object.hasOwn(systemPower,id)||e.destroyedSystems.includes(id))||typeof shutdown!=='boolean')fail('Invalid power allocation');
   if(purchasedThrust&&(isStarbase(hull)||isOrbitalSatellite(hull)||e.commandDisabled||e.engineShort||e.destroyedSystems.includes(engineSystem(hull)?.id??'engine')))fail('This engine cannot purchase thrust');
   if(extraEW&&(hasMultipleSensors(hull)?e.commandDisabled||e.powerOff||!boostableSensor(hull,sensorArrayStates(hull,t,{destroyedSystems:e.destroyedSystems,deactivated})):deactivated.includes(sensorSystem(hull)?.id??'sensors')||e.sensorStrength===0))fail('Inactive sensors cannot purchase EW');
-  const prepared=prepareShipPower({hull,trial:t,turn:s.turn,deactivated,destroyedSystems:e.destroyedSystems,reactorLoss:e.reactorLoss,purchasedThrust,extraEW,shutdown,maintainingJump:!!(s.operations&&t.jump?.maintaining),doubleArm:command.doubleArm??[],tractorReserve:command.tractorReserve??{},activeGraviticShields:command.activeGraviticShields,regenerativeOrders:command.regenerativeOrders});
+  const prepared=prepareShipPower({hull,trial:t,turn:s.turn,deactivated,destroyedSystems:e.destroyedSystems,reactorLoss:e.reactorLoss,purchasedThrust,extraEW,shutdown,maintainingJump:!!(s.operations&&t.jump?.maintaining),doubleArm:command.doubleArm??[],tractorReserve:command.tractorReserve??{},activeGraviticShields:command.activeGraviticShields,regenerativeOrders:command.regenerativeOrders,shutdownReactors:command.shutdownReactors??[]});
   const reactorShutdown=prepared.allocation.reactorShutdown;
   if(command.warpDeparture&&reactorShutdown)fail('Warp departure requires reactor power');
-  if(isStarbase(hull)&&!reactorShutdown){resolveBaseContainment(s,ship,t,hull,die);e=effectiveCondition(t,s.turn);}
+  if(isStarbase(hull)&&!reactorShutdown){resolveBaseContainment(s,ship,t,hull,die,prepared.allocation.shutdownReactors);e=effectiveCondition(t,s.turn);}
   if(!isStarbase(hull)&&!reactorShutdown&&reactorOverloadAllowed(hull)&&t.condition.effects.containmentBreach){const marked=t.condition.damage.tracks.reactor.marked,chance=reactorContainmentChance(hull,marked),roll=scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'Reactor Containment Check',...(chameleonDisguised(t.chameleon)?{privateTo:ship.owner_id}:{}),presentation:thresholdExplanation({title:'Reactor Containment Results',threshold:chance,lines:['Containment Breach; Reactor Remains Powered','Reactor Damage Boxes: '+marked,'Explosion Risk: '+chance+'%'],success:'Reactor Explodes; Ship Destroyed',failure:'Reactor Survives This Check'})})(100);record(s,'containment_check',{shipId:ship.id,roll,chance});if(roll<=chance){t.condition.damage.tracks.reactor.marked=hull.scs.systems.find(x=>x.id==='reactor').boxes;t.condition.damage.shipDestroyed=true;record(s,'reactor_explosion',{shipId:ship.id});}}
   const inactive=prepared.allocation.deactivated;
   if(s.operations&&jumpEngine){const powered=!reactorShutdown&&!inactive.includes(jumpEngine.id)&&!e.destroyedSystems.includes(jumpEngine.id);if(powered&&t.jump.powered===false)t.jump.readyTurn=jumpRechargeAfterShutdown(hull,s.turn);t.jump.powered=powered;if(!powered){const p=s.jumpPoints?.find(x=>x.shipId===ship.id&&x.status!=='closed');if(p)closePoint(s,p,'Jump Engine Unpowered');t.jump.maintaining=false;}}

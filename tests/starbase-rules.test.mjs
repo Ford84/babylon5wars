@@ -686,3 +686,22 @@ test('SR5: Freedom containment checks use marked boxes and destroy only the affe
   }
  }
 });
+
+test('SR5B: individual Freedom reactor shutdown prevents containment checks and permits restart',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),t={libraryId:h.id,condition:newCondition(h.id)},id='reactor_forward';
+ t.condition.damage.tracks[id].marked=5;
+ t.condition.effects.baseReactors={[id]:{containmentBreach:true,powerLoss:10,isolated:true}};
+ const p=prepareShipPower({hull:h,trial:t,turn:1,shutdownReactors:[id]});
+ assert.equal(p.allocation.reactorShutdown,false);
+ assert.equal(p.allocation.baseNetwork.sections.find(x=>x.section==='forward').supply,0);
+ assert.ok(h.weaponMounts.filter(m=>m.section==='forward').every(m=>p.allocation.deactivated.includes(m.id)));
+ const s={turn:1,phase:'power',journal:[]},ship={id:'base',owner_id:'p1'};
+ resolveBaseContainment(s,ship,t,h,()=>{throw Error('Offline reactor rolled');},p.allocation.shutdownReactors);
+ assert.equal(s.journal.length,0);
+ t.powerAllocation=p.allocation;
+ const local=Object.keys(generalSystemPower(h)).filter(k=>by(h,k)?.section==='forward');
+ const restart=prepareShipPower({hull:h,trial:t,turn:2,deactivated:local});
+ assert.deepEqual(restart.allocation.shutdownReactors,[]);
+ resolveBaseContainment({...s,turn:2},ship,t,h,()=>6,restart.allocation.shutdownReactors);
+ assert.equal(s.journal[0].chance,5);
+});
