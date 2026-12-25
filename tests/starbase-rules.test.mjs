@@ -705,3 +705,18 @@ test('SR5B: individual Freedom reactor shutdown prevents containment checks and 
  resolveBaseContainment({...s,turn:2},ship,t,h,()=>6,restart.allocation.shutdownReactors);
  assert.equal(s.journal[0].chance,5);
 });
+
+import {aiSectionReactorShutdown} from '../shared/advanced-ship-state.mjs';
+test('SR5B.3: AI protects primary reactor and preserves useful low-risk peripheral batteries',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),t={libraryId:h.id,condition:newCondition(h.id)};
+ t.condition.effects.baseReactors={reactor_primary:{containmentBreach:true,powerLoss:10},reactor_forward:{containmentBreach:true,powerLoss:0}};
+ t.condition.damage.tracks.reactor_primary.marked=5;
+ t.condition.damage.tracks.reactor_forward.marked=1;
+ assert.deepEqual(aiSectionReactorShutdown(h,t),['reactor_primary']);
+ assert.deepEqual(new Set(aiSectionReactorShutdown(h,t,[],false)),new Set(['reactor_primary','reactor_forward']));
+ t.condition.effects.baseReactors.reactor_forward.powerLoss=1000;
+ assert.deepEqual(new Set(aiSectionReactorShutdown(h,t)),new Set(['reactor_primary','reactor_forward']));
+ const plan=passivePowerChoices(h,t,1);
+ assert.equal(plan.shutdown,false);
+ assert.equal(prepareShipPower({hull:h,trial:t,turn:1,...plan}).allocation.baseNetwork.valid,true);
+});

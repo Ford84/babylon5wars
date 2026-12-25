@@ -10,7 +10,7 @@ import {burstPowerConstraints} from './burst-beam-rules.mjs';
 import {shockReactorCapacity} from './shock-cannon-rules.mjs';
 import {effectiveEngineHull} from './advanced-engine-module.mjs';
 import {crewFor} from './crew-rules.mjs';
-import {reactorOverloadAllowed} from './reactor-survival.mjs';
+import {reactorOverloadAllowed,reactorContainmentChance} from './reactor-survival.mjs';
 // Stage 11B: authoritative, serializable ship power and specialist state.
 // The hull and damage inputs are server-owned; command inputs are choices only.
 import {createAdaptiveArmour} from './adaptive-armour.mjs';
@@ -203,17 +203,38 @@ export function publicPowerJournal(allocation){
 
 // Passive player never fires weapons. Preserve a legal reactor budget,
 // rather than needlessly shutting down a deficit hull each turn.
-export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorLoss=0){
+// Compare one-turn useful output with expected irreversible loss over a
+// provisional four-turn planning horizon. Primary loss ends the battle.
+export function aiSectionReactorShutdown(hull,trial,dead=[],underThreat=true){
+ if(!['civilian-freedom-station','civilian-freedom-station-2258'].includes(hull.id))return [];
+ const systems=hull.scs.systems,fixed=generalSystemPower(hull),lost=new Set(dead);
+ const value=s=>s.kind==='weapon'?3:s.kind==='sensor'?5:s.kind==='command'?8:s.kind==='hangar'?3:1;
+ return systems.filter(r=>r.kind==='reactor'&&!lost.has(r.id)&&trial.condition.effects.baseReactors?.[r.id]?.containmentBreach).filter(r=>{
+  if(r.section==='primary'||!underThreat)return true;
+  const local=systems.filter(s=>s.section===r.section&&s.kind!=='reactor'&&!lost.has(s.id));
+  const permanent=local.reduce((n,s)=>n+value(s),0);
+  const effect=trial.condition.effects.baseReactors[r.id],nominal=systems.filter(s=>s.section===r.section).reduce((n,s)=>n+(fixed[s.id]??0),0);
+  const load=local.reduce((n,s)=>n+(fixed[s.id]??0),0);
+  const fraction=load?Math.min(1,Math.max(0,nominal-(effect.powerLoss??0))/load):0;
+  const useful=local.filter(s=>(fixed[s.id]??0)>0).reduce((n,s)=>n+value(s),0)*fraction;
+  const risk=reactorContainmentChance(hull,trial.condition.damage.tracks[r.id].marked)/100;
+  return useful<=4*risk*permanent;
+ }).map(r=>r.id);
+}
+export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorLoss=0,underThreat=true){
  if(isCapacitorHull(hull))return {deactivated:[],shutdown:true,purchasedThrust:0,extraEW:0};
  const dead=new Set(destroyedSystems),fixed=generalSystemPower(hull),deactivated=new Set(Object.entries(trial.advancedSystems?.sustained??{}).filter(([id,s])=>!dead.has(id)&&(s.active||s.cooldownTurn===turn)).map(([id])=>id));
  for(const id of burstPowerConstraints(trial,turn,destroyedSystems).forced)deactivated.add(id);
  if(trial.jump?.maintaining)for(const m of hull.weaponMounts)if(!dead.has(m.id))deactivated.add(m.id);
  const config=graviticShieldConfig(hull),shieldPlan=()=>graviticShieldPowerPlan(config,trial.advancedSystems,{turn,dead:destroyedSystems,deactivated:[...deactivated],shutdown:dead.has('reactor')});
  if(isStarbase(hull)){
+  const shutdownReactors=aiSectionReactorShutdown(hull,trial,destroyedSystems,underThreat);
+  const offlineSections=hull.scs.systems.filter(s=>shutdownReactors.includes(s.id)).map(s=>s.section);
+  for(const id of Object.keys(fixed))if(!dead.has(id)&&offlineSections.includes(hull.scs.systems.find(s=>s.id===id)?.section))deactivated.add(id);
   const surpriseTurn=surpriseReactorTurn(trial);if(surpriseRestricted(trial,turn))for(const id of Object.keys(fixed))if(!dead.has(id))deactivated.add(id);
   const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
-  let net;for(let i=0;i<=candidates.length;i++){net=basePowerNetwork({hull,systemPower:fixed,damage:trial.condition.damage,reactors:trial.condition.effects.baseReactors??{},deactivated:[...deactivated],surpriseTurn,...(config?{extraDemand:baseSectionPowerDemand(hull,{tractorReserve:Object.fromEntries(Object.entries(shieldPlan().byGenerator).map(([id,g])=>[id,g.extraPower]))})}:{})});if(net.valid)break;const deficit=net.sections.filter(s=>s.balance<0&&s.isolated).map(s=>s.section);const candidate=net.policy==='worthus-symmetric-shared-reactors-v1'?candidates.find(([id])=>!deactivated.has(id)&&basePowerNetwork({hull,systemPower:fixed,damage:trial.condition.damage,reactors:trial.condition.effects.baseReactors??{},deactivated:[...deactivated,id],surpriseTurn}).shortage<net.shortage):candidates.find(([id])=>!deactivated.has(id)&&(!deficit.length||deficit.includes(hull.scs.systems.find(s=>s.id===id)?.section)));if(!candidate)break;deactivated.add(candidate[0]);}
-  return {deactivated:[...deactivated],shutdown:!net?.valid};
+  let net;for(let i=0;i<=candidates.length;i++){net=basePowerNetwork({hull,systemPower:fixed,damage:trial.condition.damage,reactors:trial.condition.effects.baseReactors??{},shutdownReactors,deactivated:[...deactivated],surpriseTurn,...(config?{extraDemand:baseSectionPowerDemand(hull,{tractorReserve:Object.fromEntries(Object.entries(shieldPlan().byGenerator).map(([id,g])=>[id,g.extraPower]))})}:{})});if(net.valid)break;const deficit=net.sections.filter(s=>s.balance<0&&s.isolated).map(s=>s.section);const candidate=net.policy==='worthus-symmetric-shared-reactors-v1'?candidates.find(([id])=>!deactivated.has(id)&&basePowerNetwork({hull,systemPower:fixed,damage:trial.condition.damage,reactors:trial.condition.effects.baseReactors??{},shutdownReactors,deactivated:[...deactivated,id],surpriseTurn}).shortage<net.shortage):candidates.find(([id])=>!deactivated.has(id)&&(!deficit.length||deficit.includes(hull.scs.systems.find(s=>s.id===id)?.section)));if(!candidate)break;deactivated.add(candidate[0]);}
+  return {deactivated:[...deactivated],shutdown:!net?.valid,...(shutdownReactors.length?{shutdownReactors}:{})};
  }
  const balance=()=>hull.extraPower+crewFor(hull).extraPower-reactorLoss+sum([...deactivated].filter(id=>!cloudStateAt(trial,turn)?.disabled.includes(id)).map(id=>fixed[id]??0))-(shieldPlan()?.totalPower??0);
  let remaining=balance();
