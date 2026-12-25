@@ -136,3 +136,6 @@ Zero behind main. Added exact source-fingerprinted Runner faction capability and
 
 ### TFS4D.7C — Permanent activation
 Run 51691844719 passed and emitted source-reviewed evidence. Installed exact evidence and enabled Runner in permanent manifest; raw hull remains inactive by contract. Added fleet catalogue, 320-point, 2249 date and real condition/shuttle restoration tests. Final CI pending. Cargo rate, end-on routing and arc interpretation remain documented conventions; model deferred. No merge.
+
+### TFS4E — System Monitor source extraction
+Runner activation run 51695200197 passed. Monitor original PDF page 89 and printed p28 inspected; source transcription in system-monitor-source.md. Engine efficiency corrected to 2/1. Exact cell counts and arc geometry require further high-resolution verification before mapping. No Monitor activation or merge.
