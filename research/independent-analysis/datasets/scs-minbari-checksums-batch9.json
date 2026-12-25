@@ -1,0 +1,49 @@
+{
+  "files": [
+    {
+      "id": "1aIOXYssSIRVtL7Hj1ZE5Ac9-X0bYS4tm",
+      "title": "minbari_sb.pdf",
+      "mime": "application/pdf",
+      "size": "203133",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "fed5d3c61d38c6647f7f16d72c9d07285ed898440fc0e55880e83377ff23c48c",
+      "matched": []
+    },
+    {
+      "id": "1QyNviiYhIE8bJT5XgTFMGDSwJtXF-bYC",
+      "title": "nergell_mod.pdf",
+      "mime": "application/pdf",
+      "size": "288253",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "f293b9ad1047b28f39832ac1f27566b1ee22294533c1aa48341338977e63b227",
+      "matched": []
+    },
+    {
+      "id": "1s8vEAG7PJhbLJOWFvihqfOvubkcPwWjT",
+      "title": "tarath_minesweeper.pdf",
+      "mime": "application/pdf",
+      "size": "253364",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "304b05505400228a81495c09183161510a73c09c524ae314307b55ef2eddd0da",
+      "matched": []
+    },
+    {
+      "id": "1P3WnDyy435Fo8qUMbzW7OweysK_8aHFF",
+      "title": "toravi_patrol.pdf",
+      "mime": "application/pdf",
+      "size": "170270",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "4e5a7e13c4ffcc12282783fe0573feeff1ee69e2eebeeee983d2927c97f3514a",
+      "matched": []
+    },
+    {
+      "id": "1aIIya0GH4pIj7QpfBlZrn365DzM-4nOx",
+      "title": "toron_assault.pdf",
+      "mime": "application/pdf",
+      "size": "178723",
+      "publicationFolder": "Gen. Lefcourt's Shipyard",
+      "sha256": "bd80d701355ade5c6328e9fc59924fa4e9658e311b096cd1361f7b8ad5aab816",
+      "matched": []
+    }
+  ]
+}
