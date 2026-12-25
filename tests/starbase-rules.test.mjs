@@ -600,3 +600,35 @@ for(const section of ['forward','port','starboard','aft'])test('SR2: Freedom '+s
  assert.equal(hangarOptions(s,base).rate,36);
  assert.equal(!!effectiveCondition(base.private_state.trial,s.turn).shipDestroyed,false);
 });
+
+test('SR3: Freedom reactor critical thresholds, damage modifiers and independent cumulative losses',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),reactors=h.scs.systems.filter(s=>s.kind==='reactor');
+ for(const reactor of reactors){
+  for(const [roll,marked,loss] of [[10,1,0],[11,1,2],[14,1,2],[15,1,4],[18,1,4],[19,1,8],[20,1,8]]){
+   const c=baseReactorCritical({hull:h,systemId:reactor.id,roll,marked});
+   assert.equal(c.damageModifier,0);assert.equal(c.loss,loss);assert.equal(c.isolated,roll===20);
+  }
+  for(let marked=1;marked<reactor.boxes;marked++){
+   const c=baseReactorCritical({hull:h,systemId:reactor.id,roll:20,marked});
+   assert.equal(c.damageModifier,Math.floor(marked/2));
+   assert.equal(c.containmentBreach,false);
+  }
+  const breach=baseReactorCritical({hull:h,systemId:reactor.id,roll:20,marked:reactor.boxes-1,modifier:7});
+  assert.equal(breach.containmentBreach,true);assert.equal(breach.loss,10);
+ }
+ let t={libraryId:h.id,condition:newCondition(h.id)};
+ for(const reactor of reactors){
+  t.condition.damage.tracks[reactor.id].marked=3;
+  const first=resolveShipCritical(t,1,{systemId:reactor.id,kind:'damage'},14);
+  assert.equal(first.result.modifier,1);assert.equal(first.result.total,15);
+  t=first.trial;
+  const second=resolveShipCritical(t,2,{systemId:reactor.id,kind:'damage'},20);
+  t=second.trial;
+  assert.equal(t.condition.effects.baseReactors[reactor.id].powerLoss,12);
+  assert.equal(t.condition.effects.baseReactors[reactor.id].isolated,true);
+  assert.equal(t.condition.effects.reactorLoss,0);
+ }
+ for(const reactor of reactors)assert.equal(t.condition.effects.baseReactors[reactor.id].powerLoss,12);
+ const restored=JSON.parse(JSON.stringify(t));
+ assert.deepEqual(restored.condition.effects.baseReactors,t.condition.effects.baseReactors);
+});
