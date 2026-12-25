@@ -762,3 +762,40 @@ for(const section of ['forward','port','starboard','aft','primary']){
   const once=structuredClone(saved);filterAfterBallistics(saved);assert.deepEqual(saved,once);
  });
 }
+
+function sr6GunFixture(){
+ const h=hullProfile(LIB.id);
+ const make=(id,owner)=>({id,owner_id:owner,private_state:{trial:{libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id)}}});
+ const a=make('a','p1'),b=make('b','p2');
+ const shot=(shipId,mountId,gun,role='offensive',targetId='b')=>({shipId,mountId,gun,role,...(role==='offensive'?{targetId}:{})});
+ const port='twin_nose_port',starboard='twin_nose_starboard';
+ const incoming=shot('b',port,1,'offensive','a');
+ const s={turn:1,ships:[a,b],declarations:[{playerId:'p1',fire:{shots:[shot('a',port,1),shot('a',port,2),shot('a',starboard,1,'defensive'),shot('a',starboard,2,'defensive')]}},{playerId:'p2',fire:{shots:[incoming]}}],defences:[{playerId:'p1',defence:{assignments:[1,2].map(gun=>({...shot('a',starboard,gun,'defensive'),attackId:attackId(incoming)}))}}]};
+ return {s,t:a.private_state.trial,port,starboard};
+}
+test('SR6.2: individual destroyed barrels cancel only their own offensive and defensive orders',()=>{
+ const {s,t,port,starboard}=sr6GunFixture();
+ t.condition.effects.weapons[port]={destroyedGuns:[1]};
+ t.condition.effects.weapons[starboard]={destroyedGuns:[1]};
+ filterAfterBallistics(s);
+ assert.deepEqual(s.declarations[0].fire.shots.map(x=>[x.mountId,x.gun]),[[port,2],[starboard,2]]);
+ assert.deepEqual(s.defences[0].defence.assignments.map(x=>x.gun),[2]);
+ assert.equal(s.declarations[1].fire.shots.length,1);
+});
+test('SR6.2: destroyed mount removes all barrels but preserves independent defensive battery',()=>{
+ const {s,t,port,starboard}=sr6GunFixture();
+ const h=hullProfile(LIB.id),system=by(h,port);
+ t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:port,damage:system.armour+system.boxes}).state;
+ filterAfterBallistics(s);
+ assert.deepEqual(s.declarations[0].fire.shots.map(x=>[x.mountId,x.gun]),[[starboard,1],[starboard,2]]);
+ assert.equal(s.defences[0].defence.assignments.length,2);
+});
+test('SR6.2: ballistic interceptor cannot be reused by surviving conventional battery',()=>{
+ const {s,t,starboard}=sr6GunFixture();
+ s.defences[0].ballistic={assignments:[{shipId:'a',mountId:starboard,gun:1,attackId:'salvo'}]};
+ filterAfterBallistics(s);
+ assert.deepEqual(s.defences[0].defence.assignments.map(x=>x.gun),[2]);
+ assert.equal(t.weaponReadiness[starboard][1].lastFiredTurn,1);
+ assert.notEqual(t.weaponReadiness[starboard][2].lastFiredTurn,1);
+ assert.equal(s.declarations[0].fire.shots.filter(x=>x.role==='offensive').length,2);
+});
