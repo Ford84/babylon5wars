@@ -1,0 +1,187 @@
+{
+  "stage": "R1B.1C.3D.3A.1e",
+  "publication": "Ships of the Fleet",
+  "method": "Drive provider SHA-256 metadata compared to frozen hull index",
+  "files": [
+    {
+      "id": "1DTUzCG2zuX8ptVnqGFA006Mb9MedTEN7",
+      "title": "centauri lias supply ship.pdf",
+      "mime": "application/pdf",
+      "size": "229209",
+      "sha256": "8b35333c0a30145fd6e3feaeee54d555109400e3e31391d588a2b43af0c33ff0",
+      "matched": [
+        "centauri-lias-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1p-lWzaTHXubaIdue3HaxX41vuzHWfjGP",
+      "title": "centauri kutai gunship.pdf",
+      "mime": "application/pdf",
+      "size": "205419",
+      "sha256": "9fad3af99e4e1f28ebad4ebddd50c5b6a8899cd097585cbe343668bffc3507d8",
+      "matched": [
+        "centauri-kutai-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1CK8t-u27sobxEa90d_u46bt8D0bntlxE",
+      "title": "centauri kraken starbase.pdf",
+      "mime": "application/pdf",
+      "size": "296971",
+      "sha256": "0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df",
+      "matched": [
+        "centauri-kraken-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1c0LEqPG3VX4Hml1e27Rk8gNSIdPnSZFG",
+      "title": "centauri haven patrol boat.pdf",
+      "mime": "application/pdf",
+      "size": "183034",
+      "sha256": "83961b3d26e09aa8a6e48aaa8494fc2e91521c3abd70d4d700dc6e8020c89d3e",
+      "matched": [
+        "centauri-haven-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1an9rFcXywj9-UAqG4fs04-KfVENSjW6_",
+      "title": "centauri emperors transport.pdf",
+      "mime": "application/pdf",
+      "size": "288054",
+      "sha256": "6fff24f696937111eae377deec3625b0e7ca5aad5b2e2f0a00717b5f4c07ed73",
+      "matched": [
+        "centauri-emperors-transport-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1SUntbQtFOVMGTeoPTMy5cD8ix3p9Oqvy",
+      "title": "centauri elutarian destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "220411",
+      "sha256": "fb9c1677c85a56c380797b48b75b884bb1bc62316ddf0020d97251077ce6dadd",
+      "matched": [
+        "centauri-elutarian-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1EpBg9NnAWAF6V7ssV5S-TlLclGeHLXcm",
+      "title": "centauri demos heavy warship.pdf",
+      "mime": "application/pdf",
+      "size": "225694",
+      "sha256": "adff4d1974ce53aeb2565bc83eea33c81539e80c349fb84d88d3f8e2af7c4fd2",
+      "matched": [
+        "centauri-demos-v3-2e-sf"
+      ]
+    },
+    {
+      "id": "1SNb-_wfGJVO3bruodGWh6HCq3-xMBHR9",
+      "title": "centauri decurion assault cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "271350",
+      "sha256": "ccb96841df9ea585abb4b17b8656792f772efd5579e8a34c46f581e71ed58a25",
+      "matched": [
+        "centauri-decurion-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "18Vd7kmh4jPvwFCu1eAgQtTDdUmssWtgo",
+      "title": "centauri darmoti escort warship.pdf",
+      "mime": "application/pdf",
+      "size": "219852",
+      "sha256": "307c43658db9f2c5aa266c8356b52d824840970ac51f56475d97717e42c3c511",
+      "matched": [
+        "centauri-darmoti-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "10XQ0TspWxt_QU0lQHZOqL1zqQ_0G9mWz",
+      "title": "centauri darkner fast attack frigate.pdf",
+      "mime": "application/pdf",
+      "size": "196397",
+      "sha256": "0ea28e38cf72824a506e71b7e4f5467b4ff79db2f00a32a817fb5adb3084ed47",
+      "matched": [
+        "centauri-darkner-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "11z1yE--ZHc9yqGhk7wikUtO0z3taO7yW",
+      "title": "centauri dargan strike cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "242815",
+      "sha256": "e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1",
+      "matched": [
+        "centauri-dargan-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1GOL5Y3vI3I4oHWIhmQPd5kw8kcNpibGd",
+      "title": "centauri covran scout.pdf",
+      "mime": "application/pdf",
+      "size": "208705",
+      "sha256": "16164d2d1c02a49d838c958d134ee172a5e3e4922214e2bb86893994b6421311",
+      "matched": [
+        "centauri-covran-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1IhYXMHFTQMkXWP413XIAJQHyl6NU9mX2",
+      "title": "centauri centurion attack cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "236862",
+      "sha256": "3aae5b04e5d1ac998306cb200aa033c154a45d8064c4b46ac89f8bbe9d93f783",
+      "matched": [
+        "centauri-centurion-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1pmPZevEhtw9Xh4VblYFUWW9lfS8dwQcC",
+      "title": "centauri balvarix strike carrier.pdf",
+      "mime": "application/pdf",
+      "size": "245763",
+      "sha256": "913cc522068749d3de103bb3407baa40b2a952d3d6b58eb8e1b81443dc50625d",
+      "matched": [
+        "centauri-balvarix-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1zyypr38yTaTqHr2Kt1eFs0aHapq-LgNf",
+      "title": "centauri balvarin carrier.pdf",
+      "mime": "application/pdf",
+      "size": "242882",
+      "sha256": "0b808b8ed9beefffca04129dd8fd6a665da1e84c8c7c28f8d47f507d760c23b0",
+      "matched": [
+        "centauri-balvarin-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1CoUm5RLvO8KkN6G-5ldCaRCqz11WVpD7",
+      "title": "centauri amar fast carrier.pdf",
+      "mime": "application/pdf",
+      "size": "197461",
+      "sha256": "e3a0e32cf5649cc46d5401c4067a364759df4612e57126ed2736a05aeaacdc1b",
+      "matched": [
+        "centauri-amar-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1RJx5ZT3wIRnp9vq8XVRpUAvzbKeEcguz",
+      "title": "centauri altarian magnus destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "216047",
+      "sha256": "69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf",
+      "matched": [
+        "centauri-altarian-magnus-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1ekjr3tNjwmk4EmK6PDH5tL7gHT7Pajpn",
+      "title": "centauri altarian destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "212320",
+      "sha256": "6d27fb59daa6e5004b0b2f2cc48bd3c95b8d7a6f44ee71b563dd5be9b6e48854",
+      "matched": [
+        "centauri-altarian-v2-2e-sf"
+      ]
+    }
+  ]
+}
