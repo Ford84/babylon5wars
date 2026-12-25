@@ -1,0 +1,26 @@
+name: Tirrith reconciliation
+on:
+  push:
+    branches: [tirrith-map-t1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  merge-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check merge against main
+        run: |
+          git config user.name "Tirrith CI"
+          git config user.email "ci@example.invalid"
+          git fetch origin main
+          if ! git merge --no-commit --no-ff origin/main; then
+            git status --short
+            git diff --name-only --diff-filter=U
+            git diff --cc
+            exit 1
+          fi
+          git status --short
