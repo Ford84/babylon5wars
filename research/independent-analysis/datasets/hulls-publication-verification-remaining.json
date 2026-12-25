@@ -1,0 +1,70 @@
+{
+  "stage": "R1B.1C.3C",
+  "status": "priority lineage review; residual review pending",
+  "assignments": [
+    {
+      "family": "vorchan",
+      "members": [
+        "centauri-vorchan-v3-2e-sf",
+        "centauri-vorchar-v2-2e-sf"
+      ],
+      "source": "Ships of the Fleet I p27",
+      "evidence": "Explicit uncommon variant"
+    },
+    {
+      "family": "tigara",
+      "members": [
+        "minbari-tigara-v2-2e-sf",
+        "minbari-leshath-v2-2e-sf"
+      ],
+      "source": "Ships of the Fleet I p17",
+      "evidence": "Explicit same basic hull; Leshath separately classified base hull"
+    },
+    {
+      "family": "armus",
+      "members": [
+        "centauri-armus-v2-2e-s8",
+        "centauri-capit-v2-2e-s8"
+      ],
+      "source": "Showdowns 8 SCS p1",
+      "driveId": "14clcdqUkeyKqNmYs6qsalCOGfFIzFdvZ",
+      "evidence": "Explicit conversion instructions: particle projectors to light particle beams, primary cargo G/H to jump engine"
+    }
+  ],
+  "ancestry": [
+    {
+      "child": "centauri-demos-v3-2e-sf",
+      "parent": "centauri-vorchan-v3-2e-sf",
+      "evidence": "Ships of the Fleet I describes new design with increased size and hull capacity; retain separate family"
+    }
+  ],
+  "deferred": [
+    {
+      "members": [
+        "vorlon-heavy-carrier-v2-2e-sf",
+        "vorlon-heavy-cruiser-v2-2e-sf"
+      ],
+      "source": "Ships of the Fleet I p79",
+      "evidence": "Same size but different internal layout, both base hulls; no explicit common lineage"
+    },
+    {
+      "members": [
+        "narn-lkarus-v1-2e-rpp2",
+        "narn-privateer-lkarus-v1-2e-rp2"
+      ],
+      "driveIds": [
+        "1_GLmacoFkmnsEZa7RJx1_vDv-6DtW13h",
+        "1L84rQNiunwsONs5KHbggC8IdjwAxitLs"
+      ],
+      "evidence": "Same name, ramming 270, engine 3/1, hangar 6 fighters and 2 shuttles; different jump placement, manoeuvre and armament. No explicit conversion statement. Privateer early 430 CP refit explicitly documented."
+    }
+  ],
+  "projectedCounts": {
+    "configurations": 283,
+    "families": 128,
+    "multiMember": 74,
+    "linked": 229,
+    "unlinked": 54
+  },
+  "limitations": "Projected overlay counts not yet machine reconciled. Text extraction only, no PDF hash or visual inspection. Remaining singleton and civilian/raider lineage review incomplete."
+}
