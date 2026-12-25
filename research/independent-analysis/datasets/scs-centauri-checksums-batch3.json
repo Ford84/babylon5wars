@@ -1,0 +1,141 @@
+{
+  "stage": "R1B.1C.3D.3A.1c",
+  "publication": "Wars of the Centauri Republic",
+  "method": "Drive provider SHA-256 metadata compared to frozen hull index",
+  "files": [
+    {
+      "id": "12Qmev26v0rtg2-b6_RGv4tILAdHugnZn",
+      "title": "centauri balcirax attack destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "84391",
+      "sha256": "9a37fe15bc29bbe39d05f0cb4baee21ae62a376d929fda9588a5eff3c3524ea3",
+      "matched": [
+        "centauri-balcirax-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "1GgyJVsESC-2YTKgNaxA38F9kz8NjWrd-",
+      "title": "centauri strela light jump ship.pdf",
+      "mime": "application/pdf",
+      "size": "126164",
+      "sha256": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+      "matched": [
+        "centauri-strela-v3-2e-wcr",
+        "centauri-strela-v3-2e-wcr-2003",
+        "centauri-strela-v3-2e-wcr-2008"
+      ]
+    },
+    {
+      "id": "1zmoChA6JPupLA5n6jdUKU5C_x8whBJRc",
+      "title": "centauri astur assault ship.pdf",
+      "mime": "application/pdf",
+      "size": "139882",
+      "sha256": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+      "matched": [
+        "centauri-astur-v2-2e-wcr",
+        "centauri-astur-v2-2e-wcr-1985",
+        "centauri-astur-v2-2e-wcr-2005"
+      ]
+    },
+    {
+      "id": "1EJNb-3xHRKEHionJaoBKqjLQqpQFk4Ld",
+      "title": "centauri daverous civilian base.pdf",
+      "mime": "application/pdf",
+      "size": "83171",
+      "sha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+      "matched": [
+        "centauri-daverous-v2-2e-wcr"
+      ]
+    },
+    {
+      "id": "1oRsDHnoI4wZArjKLNFtCGOYpAg8opxew",
+      "title": "centauri worthus starbase.pdf",
+      "mime": "application/pdf",
+      "size": "111931",
+      "sha256": "052dabfa284e97a0bb05dd2223101162da8f09fe8175e5a037ac90534c4f060c",
+      "matched": [
+        "centauri-worthus-v2-2e-wcr"
+      ]
+    },
+    {
+      "id": "1UIN2HoSPV2ycTZs9enlezpqpdHvMY2vO",
+      "title": "centauri legion orbital satellites.pdf",
+      "mime": "application/pdf",
+      "size": "68538",
+      "sha256": "f04b1c692c723716009d5cd63ba908b4df0e6d763a17689f68fb656cb2831f73",
+      "matched": [
+        "centauri-legion-a-v2-2e-wcr",
+        "centauri-legion-b-v2-2e-wcr"
+      ]
+    },
+    {
+      "id": "1JWvftgAszJIk_LiXulayijIptQ4r83g6",
+      "title": "centauri navask escort destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "92741",
+      "sha256": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
+      "matched": [
+        "centauri-navask-v2-2e-wcr",
+        "centauri-navask-v2-2e-wcr-2002"
+      ]
+    },
+    {
+      "id": "1T7GQnm3DNqsnfoJQ--JMmNyc3TBzQnnK",
+      "title": "centauri talvan attack cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "102415",
+      "sha256": "c7ba62b92c2d74dc27bde594f7b88cc0152d13deb09889b97955143ff3a72546",
+      "matched": [
+        "centauri-talvan-v2-2e-wcr",
+        "centauri-talvan-v2-2e-wcr-1990",
+        "centauri-talvan-v2-2e-wcr-2006"
+      ]
+    },
+    {
+      "id": "1XFdk7-dOIFnqx7ith62e8TQksMtnwWhy",
+      "title": "centauri falenna garrison ship.pdf",
+      "mime": "application/pdf",
+      "size": "93325",
+      "sha256": "5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c",
+      "matched": [
+        "centauri-falenna-v2-2e-wcr",
+        "centauri-falenna-v2-2e-wcr-1975"
+      ]
+    },
+    {
+      "id": "1S9QeFNpjE5QF1AB_rZxINV_zjA-YRlFr",
+      "title": "centauri centaurum battleship.pdf",
+      "mime": "application/pdf",
+      "size": "111965",
+      "sha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "matched": [
+        "centauri-centaurum-v2-2e-wcr",
+        "centauri-centaurum-v2-2e-wcr-2005"
+      ]
+    },
+    {
+      "id": "1_BRdWT8kcIjC23_UgeoHG7lXEWCX2XhR",
+      "title": "centauri phalan-m missile fighter.pdf",
+      "mime": "application/pdf",
+      "size": "54529",
+      "sha256": "be8091d681534451462791a86a9766f84aa75ca9ec285d2c799df8bfe0b61715",
+      "matched": []
+    },
+    {
+      "id": "1y1D_ALZt_Cj18THLinNuiiE5fzs6wb1D",
+      "title": "centauri phalan assault fighter.pdf",
+      "mime": "application/pdf",
+      "size": "52193",
+      "sha256": "ad6e2a151afa2c23d88ed4b661b06c21af6142f2490503b543d098578924e963",
+      "matched": []
+    },
+    {
+      "id": "1QuTzacdjnYpDWwudNF7IrHmLn-ZsZ3o0",
+      "title": "centauri glaive light fighter.pdf",
+      "mime": "application/pdf",
+      "size": "45620",
+      "sha256": "46b40116adc62bff7430e65118b2f30cecba38337e32722b62282b79bb5d00ab",
+      "matched": []
+    }
+  ]
+}
