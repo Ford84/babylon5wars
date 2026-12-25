@@ -1,0 +1,826 @@
+{
+  "stage": "R1B.1C.3D",
+  "method": "Compare extracted printed text against source modules, not effective runtime profiles. Defence uses unprotected ratings. Shared Armus/Capit sheet interpreted using explicit conversion. Missing values not inferred.",
+  "counts": {
+    "match": 87,
+    "unverified": 1
+  },
+  "records": [
+    {
+      "id": "earth-avenger-beta-v2-2e-sf2",
+      "driveId": "1tMqMQZK0MfAi8p8M0RYHB5c_uHUbp7G6",
+      "path": "shared/ships/earth/earth-avenger-beta-v2-2e-sf2.mjs",
+      "revision": "Version 2: 2E/SF2",
+      "fields": [
+        {
+          "field": "serviceYear",
+          "published": 2203,
+          "repository": 2203,
+          "status": "match"
+        },
+        {
+          "field": "combatPoints",
+          "published": 480,
+          "repository": 480,
+          "status": "match"
+        },
+        {
+          "field": "rammingFactor",
+          "published": 260,
+          "repository": 260,
+          "status": "match"
+        },
+        {
+          "field": "jumpDelay",
+          "published": 24,
+          "repository": 24,
+          "status": "match"
+        },
+        {
+          "field": "initiativeBonus",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "extraPower",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "accelerationCost",
+          "published": 3,
+          "repository": 3,
+          "status": "match"
+        },
+        {
+          "field": "pivotCost",
+          "published": [
+            3,
+            3
+          ],
+          "repository": [
+            3,
+            3
+          ],
+          "status": "match"
+        },
+        {
+          "field": "rollCost",
+          "published": [
+            2,
+            2
+          ],
+          "repository": [
+            2,
+            2
+          ],
+          "status": "match"
+        },
+        {
+          "field": "engineEfficiency",
+          "published": {
+            "power": 4,
+            "thrust": 1
+          },
+          "repository": {
+            "power": 4,
+            "thrust": 1
+          },
+          "status": "match"
+        },
+        {
+          "field": "defence",
+          "published": {
+            "forward": 14,
+            "aft": 14,
+            "port": 17,
+            "starboard": 17
+          },
+          "repository": {
+            "forward": 14,
+            "aft": 14,
+            "port": 17,
+            "starboard": 17
+          },
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "earth-nova-alpha-v2-2e-sf2",
+      "driveId": "1I37X9nxan6Or6Th1zPNHj924MAWToKAN",
+      "path": "shared/ships/earth/earth-nova-alpha-v2-2e-sf2.mjs",
+      "revision": "Version 2: 2E/SF2",
+      "fields": [
+        {
+          "field": "serviceYear",
+          "published": 2215,
+          "repository": 2215,
+          "status": "match"
+        },
+        {
+          "field": "combatPoints",
+          "published": 950,
+          "repository": 950,
+          "status": "match"
+        },
+        {
+          "field": "rammingFactor",
+          "published": 360,
+          "repository": 360,
+          "status": "match"
+        },
+        {
+          "field": "jumpDelay",
+          "published": 24,
+          "repository": 24,
+          "status": "match"
+        },
+        {
+          "field": "initiativeBonus",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "extraPower",
+          "repository": -5,
+          "status": "unverified"
+        },
+        {
+          "field": "accelerationCost",
+          "published": 3,
+          "repository": 3,
+          "status": "match"
+        },
+        {
+          "field": "pivotCost",
+          "published": [
+            3,
+            3
+          ],
+          "repository": [
+            3,
+            3
+          ],
+          "status": "match"
+        },
+        {
+          "field": "rollCost",
+          "published": [
+            2,
+            2
+          ],
+          "repository": [
+            2,
+            2
+          ],
+          "status": "match"
+        },
+        {
+          "field": "engineEfficiency",
+          "published": {
+            "power": 4,
+            "thrust": 1
+          },
+          "repository": {
+            "power": 4,
+            "thrust": 1
+          },
+          "status": "match"
+        },
+        {
+          "field": "defence",
+          "published": {
+            "forward": 16,
+            "aft": 16,
+            "port": 17,
+            "starboard": 17
+          },
+          "repository": {
+            "forward": 16,
+            "aft": 16,
+            "port": 17,
+            "starboard": 17
+          },
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "earth-hyperion-alpha-v1-2e-dw",
+      "driveId": "16a8MXn0UxsVIaq1qMkrp0pNLDQHiV42p",
+      "path": "shared/ships/earth/earth-hyperion-alpha-v1-2e-dw.mjs",
+      "revision": "Version 1: 2E/DW",
+      "fields": [
+        {
+          "field": "serviceYear",
+          "published": 2216,
+          "repository": 2216,
+          "status": "match"
+        },
+        {
+          "field": "combatPoints",
+          "published": 575,
+          "repository": 575,
+          "status": "match"
+        },
+        {
+          "field": "rammingFactor",
+          "published": 290,
+          "repository": 290,
+          "status": "match"
+        },
+        {
+          "field": "jumpDelay",
+          "published": 24,
+          "repository": 24,
+          "status": "match"
+        },
+        {
+          "field": "initiativeBonus",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "extraPower",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "accelerationCost",
+          "published": 3,
+          "repository": 3,
+          "status": "match"
+        },
+        {
+          "field": "pivotCost",
+          "published": [
+            3,
+            3
+          ],
+          "repository": [
+            3,
+            3
+          ],
+          "status": "match"
+        },
+        {
+          "field": "rollCost",
+          "published": [
+            2,
+            2
+          ],
+          "repository": [
+            2,
+            2
+          ],
+          "status": "match"
+        },
+        {
+          "field": "engineEfficiency",
+          "published": {
+            "power": 4,
+            "thrust": 1
+          },
+          "repository": {
+            "power": 4,
+            "thrust": 1
+          },
+          "status": "match"
+        },
+        {
+          "field": "defence",
+          "published": {
+            "forward": 14,
+            "aft": 14,
+            "port": 16,
+            "starboard": 16
+          },
+          "repository": {
+            "forward": 14,
+            "aft": 14,
+            "port": 16,
+            "starboard": 16
+          },
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "earth-olympus-alpha-v1-2e-dw",
+      "driveId": "1nsHC_eeozk3YsqoLWATpYncF1_BGUri0",
+      "path": "shared/ships/earth/earth-olympus-alpha-v1-2e-dw.mjs",
+      "revision": "Version 1: 2E/DW",
+      "fields": [
+        {
+          "field": "serviceYear",
+          "published": 2200,
+          "repository": 2200,
+          "status": "match"
+        },
+        {
+          "field": "combatPoints",
+          "published": 500,
+          "repository": 500,
+          "status": "match"
+        },
+        {
+          "field": "rammingFactor",
+          "published": 150,
+          "repository": 150,
+          "status": "match"
+        },
+        {
+          "field": "jumpDelay",
+          "published": null,
+          "repository": null,
+          "status": "match"
+        },
+        {
+          "field": "initiativeBonus",
+          "published": 6,
+          "repository": 6,
+          "status": "match"
+        },
+        {
+          "field": "extraPower",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "accelerationCost",
+          "published": 2,
+          "repository": 2,
+          "status": "match"
+        },
+        {
+          "field": "pivotCost",
+          "published": [
+            2,
+            2
+          ],
+          "repository": [
+            2,
+            2
+          ],
+          "status": "match"
+        },
+        {
+          "field": "rollCost",
+          "published": [
+            2,
+            2
+          ],
+          "repository": [
+            2,
+            2
+          ],
+          "status": "match"
+        },
+        {
+          "field": "engineEfficiency",
+          "published": {
+            "power": 3,
+            "thrust": 1
+          },
+          "repository": {
+            "power": 3,
+            "thrust": 1
+          },
+          "status": "match"
+        },
+        {
+          "field": "defence",
+          "published": {
+            "forward": 15,
+            "aft": 15,
+            "port": 15,
+            "starboard": 15
+          },
+          "repository": {
+            "forward": 15,
+            "aft": 15,
+            "port": 15,
+            "starboard": 15
+          },
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "centauri-armus-v2-2e-s8",
+      "driveId": "14clcdqUkeyKqNmYs6qsalCOGfFIzFdvZ",
+      "path": "shared/ships/centauri/centauri-armus-v2-2e-s8.mjs",
+      "revision": "Version 2: 2E/S8",
+      "fields": [
+        {
+          "field": "serviceYear",
+          "published": 1730,
+          "repository": 1730,
+          "status": "match"
+        },
+        {
+          "field": "combatPoints",
+          "published": 175,
+          "repository": 175,
+          "status": "match"
+        },
+        {
+          "field": "rammingFactor",
+          "published": 170,
+          "repository": 170,
+          "status": "match"
+        },
+        {
+          "field": "jumpDelay",
+          "published": null,
+          "repository": null,
+          "status": "match"
+        },
+        {
+          "field": "initiativeBonus",
+          "published": -1,
+          "repository": -1,
+          "status": "match"
+        },
+        {
+          "field": "extraPower",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "accelerationCost",
+          "published": 3,
+          "repository": 3,
+          "status": "match"
+        },
+        {
+          "field": "pivotCost",
+          "published": [
+            5,
+            5
+          ],
+          "repository": [
+            5,
+            5
+          ],
+          "status": "match"
+        },
+        {
+          "field": "rollCost",
+          "published": [
+            1,
+            1
+          ],
+          "repository": [
+            1,
+            1
+          ],
+          "status": "match"
+        },
+        {
+          "field": "engineEfficiency",
+          "published": {
+            "power": 3,
+            "thrust": 1
+          },
+          "repository": {
+            "power": 3,
+            "thrust": 1
+          },
+          "status": "match"
+        },
+        {
+          "field": "defence",
+          "published": {
+            "forward": 14,
+            "aft": 14,
+            "port": 16,
+            "starboard": 16
+          },
+          "repository": {
+            "forward": 14,
+            "aft": 14,
+            "port": 16,
+            "starboard": 16
+          },
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "centauri-capit-v2-2e-s8",
+      "driveId": "14clcdqUkeyKqNmYs6qsalCOGfFIzFdvZ",
+      "path": "shared/ships/centauri/centauri-capit-v2-2e-s8.mjs",
+      "revision": "Version 2: 2E/S8",
+      "fields": [
+        {
+          "field": "serviceYear",
+          "published": 1970,
+          "repository": 1970,
+          "status": "match"
+        },
+        {
+          "field": "combatPoints",
+          "published": 210,
+          "repository": 210,
+          "status": "match"
+        },
+        {
+          "field": "rammingFactor",
+          "published": 170,
+          "repository": 170,
+          "status": "match"
+        },
+        {
+          "field": "jumpDelay",
+          "published": 40,
+          "repository": 40,
+          "status": "match"
+        },
+        {
+          "field": "initiativeBonus",
+          "published": -1,
+          "repository": -1,
+          "status": "match"
+        },
+        {
+          "field": "extraPower",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "accelerationCost",
+          "published": 3,
+          "repository": 3,
+          "status": "match"
+        },
+        {
+          "field": "pivotCost",
+          "published": [
+            5,
+            5
+          ],
+          "repository": [
+            5,
+            5
+          ],
+          "status": "match"
+        },
+        {
+          "field": "rollCost",
+          "published": [
+            1,
+            1
+          ],
+          "repository": [
+            1,
+            1
+          ],
+          "status": "match"
+        },
+        {
+          "field": "engineEfficiency",
+          "published": {
+            "power": 3,
+            "thrust": 1
+          },
+          "repository": {
+            "power": 3,
+            "thrust": 1
+          },
+          "status": "match"
+        },
+        {
+          "field": "defence",
+          "published": {
+            "forward": 14,
+            "aft": 14,
+            "port": 16,
+            "starboard": 16
+          },
+          "repository": {
+            "forward": 14,
+            "aft": 14,
+            "port": 16,
+            "starboard": 16
+          },
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "narn-lkarus-v1-2e-rpp2",
+      "driveId": "1_GLmacoFkmnsEZa7RJx1_vDv-6DtW13h",
+      "path": "shared/ships/narn/narn-lkarus-v1-2e-rpp2.mjs",
+      "revision": "Version 1: 2E/RPP2",
+      "fields": [
+        {
+          "field": "serviceYear",
+          "published": 2215,
+          "repository": 2215,
+          "status": "match"
+        },
+        {
+          "field": "combatPoints",
+          "published": 600,
+          "repository": 600,
+          "status": "match"
+        },
+        {
+          "field": "rammingFactor",
+          "published": 270,
+          "repository": 270,
+          "status": "match"
+        },
+        {
+          "field": "jumpDelay",
+          "published": 20,
+          "repository": 20,
+          "status": "match"
+        },
+        {
+          "field": "initiativeBonus",
+          "published": 1,
+          "repository": 1,
+          "status": "match"
+        },
+        {
+          "field": "extraPower",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "accelerationCost",
+          "published": 3,
+          "repository": 3,
+          "status": "match"
+        },
+        {
+          "field": "pivotCost",
+          "published": [
+            4,
+            2
+          ],
+          "repository": [
+            4,
+            2
+          ],
+          "status": "match"
+        },
+        {
+          "field": "rollCost",
+          "published": [
+            2,
+            1
+          ],
+          "repository": [
+            2,
+            1
+          ],
+          "status": "match"
+        },
+        {
+          "field": "engineEfficiency",
+          "published": {
+            "power": 3,
+            "thrust": 1
+          },
+          "repository": {
+            "power": 3,
+            "thrust": 1
+          },
+          "status": "match"
+        },
+        {
+          "field": "defence",
+          "published": {
+            "forward": 15,
+            "aft": 15,
+            "port": 16,
+            "starboard": 16
+          },
+          "repository": {
+            "forward": 15,
+            "aft": 15,
+            "port": 16,
+            "starboard": 16
+          },
+          "status": "match"
+        }
+      ]
+    },
+    {
+      "id": "narn-privateer-lkarus-v1-2e-rp2",
+      "driveId": "1L84rQNiunwsONs5KHbggC8IdjwAxitLs",
+      "path": "shared/ships/narn/narn-privateer-lkarus-v1-2e-rp2.mjs",
+      "revision": "Version 1: 2E/RP2",
+      "fields": [
+        {
+          "field": "serviceYear",
+          "published": 2231,
+          "repository": 2231,
+          "status": "match"
+        },
+        {
+          "field": "combatPoints",
+          "published": 450,
+          "repository": 450,
+          "status": "match"
+        },
+        {
+          "field": "rammingFactor",
+          "published": 270,
+          "repository": 270,
+          "status": "match"
+        },
+        {
+          "field": "jumpDelay",
+          "published": 32,
+          "repository": 32,
+          "status": "match"
+        },
+        {
+          "field": "initiativeBonus",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "extraPower",
+          "published": 0,
+          "repository": 0,
+          "status": "match"
+        },
+        {
+          "field": "accelerationCost",
+          "published": 3,
+          "repository": 3,
+          "status": "match"
+        },
+        {
+          "field": "pivotCost",
+          "published": [
+            3,
+            3
+          ],
+          "repository": [
+            3,
+            3
+          ],
+          "status": "match"
+        },
+        {
+          "field": "rollCost",
+          "published": [
+            2,
+            2
+          ],
+          "repository": [
+            2,
+            2
+          ],
+          "status": "match"
+        },
+        {
+          "field": "engineEfficiency",
+          "published": {
+            "power": 3,
+            "thrust": 1
+          },
+          "repository": {
+            "power": 3,
+            "thrust": 1
+          },
+          "status": "match"
+        },
+        {
+          "field": "defence",
+          "published": {
+            "forward": 14,
+            "aft": 14,
+            "port": 16,
+            "starboard": 16
+          },
+          "repository": {
+            "forward": 14,
+            "aft": 14,
+            "port": 16,
+            "starboard": 16
+          },
+          "status": "match"
+        }
+      ]
+    }
+  ],
+  "limitations": "No binary hash, visual damage boxes, arcs, EW, hit chart or full weapon comparison. Sample is targeted, not statistically representative."
+}
