@@ -1,0 +1,187 @@
+{
+  "files": [
+    {
+      "id": "1TZC7VphlcQ2BE5547GUJGVAVIn86kKLW",
+      "title": "minbari rolatha freighter.pdf",
+      "mime": "application/pdf",
+      "size": "212712",
+      "publicationFolder": "Raiders-2",
+      "sha256": "01442ca6838639753d39a830e8a0c266588e8552a21c037e08f7fdbe4636df33",
+      "matched": [
+        "minbari-rolatha-v1-2e-rp2"
+      ]
+    },
+    {
+      "id": "1ISlAB-20froBZMC_U0iqIDABcZ9LX4UG",
+      "title": "minbari ashinta close escort.pdf",
+      "mime": "application/pdf",
+      "size": "231415",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "a4f3139f97b17f9e0f04815cd1875c9f438f850d51d3f3525df7e7956e29bec9",
+      "matched": [
+        "minbari-ashinta-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1p_fN3b0lQNoW_rXefuZ5-KhWwOP-5cE-",
+      "title": "minbari esharan anti-fighter frigate.pdf",
+      "mime": "application/pdf",
+      "size": "239350",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "17ffd85e16e211857b5b1f468a06b7d17ebca6cce8b46df43dfb604253522d2a",
+      "matched": [
+        "minbari-esharan-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1b3Fu6f7P6W2Dvxon_hxYWkTgZGjtKKUf",
+      "title": "minbari grey sharlin.pdf",
+      "mime": "application/pdf",
+      "size": "323094",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "63bf07d0775d32e9da83278fec66f3bb989e413b2529bb5858188a03838bf038",
+      "matched": [
+        "minbari-grey-sharlin-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1ytn5ZuzbGa_fept4rLut-3D0spROYihZ",
+      "title": "minbari leshath heavy scout.pdf",
+      "mime": "application/pdf",
+      "size": "312083",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "b9e254d6e01587e12c2bc8183e63ed0f6eb9375169ef04faf2dda28fead216ed",
+      "matched": [
+        "minbari-leshath-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1X3evPuJXUGE0PS2lU2locBSf_II9O7C5",
+      "title": "minbari letann scout.pdf",
+      "mime": "application/pdf",
+      "size": "213214",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "126d9fc139eb72283549c6f910a54fd4345f8f2e5138db19db5b672344fd7579",
+      "matched": [
+        "minbari-letann-v2-2e-sf2"
+      ]
+    },
+    {
+      "id": "1nGKUuNn0Nqj6G9bgM1X4uxQ04PWcQivk",
+      "title": "minbari morshin carrier.pdf",
+      "mime": "application/pdf",
+      "size": "245667",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "0659a7d4a766029a72c736203f4b6c8155df9587c83af8081efe62084caf39c4",
+      "matched": [
+        "minbari-morshin-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "12fbs-JiWMyqTg63-Gf7Z97m1y8-Qh-Xg",
+      "title": "minbari neshatan gunship.pdf",
+      "mime": "application/pdf",
+      "size": "286151",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "49627c8e548c0f133bddb620b613c77b6acb1b9f810f27c7f917138080597a19",
+      "matched": [
+        "minbari-neshatan-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1k-Ej6bXNC4S8MVwR4MiznZfRT-dBB3XI",
+      "title": "minbari nial heavy fighter.pdf",
+      "mime": "application/pdf",
+      "size": "217199",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "9f1b5c92a25210489c40a1139f26473cfdda5983cb648927b778f08b26ee714f",
+      "matched": []
+    },
+    {
+      "id": "16hAxWBMTib0eJvQOEY5e6tN7m_xYaKnt",
+      "title": "minbari norgath starbase.pdf",
+      "mime": "application/pdf",
+      "size": "300077",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "d44699affd6231311dfcf385bbd5d860666bd0089e72cd6ccabdd3a2b4809c04",
+      "matched": []
+    },
+    {
+      "id": "134V9xQJUPQ3aPHif75hsNQ6a1vMCwPUV",
+      "title": "minbari retlata transport.pdf",
+      "mime": "application/pdf",
+      "size": "207442",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "e4374c6b0942546015a9d8949a1d7db0016d55f41dfac6a1d43a5bf95b4bc31d",
+      "matched": [
+        "minbari-retlata-v2-2e-sf2"
+      ]
+    },
+    {
+      "id": "1-LD04dpNZTtJwR9WtleG1LZBepCu151H",
+      "title": "minbari rogata tug.pdf",
+      "mime": "application/pdf",
+      "size": "206422",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "b938ac917396046b239d9799b28b0e0969333344ea0bfa4cd729c4ab17a7237f",
+      "matched": [
+        "minbari-rogata-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1d6y1qQhZ9BWyIpxChQ-csxN7rSKMr9RH",
+      "title": "minbari rolentha combat tug.pdf",
+      "mime": "application/pdf",
+      "size": "208695",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "616560e4deba805d0a60e18a6a152cc5888f27837c07b344ee36bf1cc35b588f",
+      "matched": [
+        "minbari-rolentha-v2-2e-sf2"
+      ]
+    },
+    {
+      "id": "15qhxrvaVFWUbvWksYURRCVXVwXUS13Bp",
+      "title": "minbari shantavi heavy battle frigate.pdf",
+      "mime": "application/pdf",
+      "size": "221454",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "1c0157b87bacd92b5fc06e85148d57bf05bf4504f2134155492b0b55d05050bd",
+      "matched": [
+        "minbari-shantavi-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "115droHPevrjsZEgwEIQBtNbyesiHxd3_",
+      "title": "minbari sharaal war cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "304491",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33",
+      "matched": [
+        "minbari-sharaal-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1rtw96TZkLCbczT1mafFuoMgxzpD3cSmq",
+      "title": "minbari shargoti heavy battlecruiser.pdf",
+      "mime": "application/pdf",
+      "size": "358257",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "e595ff16532f35e56ba25e0331e4b0ea9ac50f788aff4fb99ebad8861e097e8b",
+      "matched": [
+        "minbari-shargoti-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "10daIDUYwpIi3PD7-abTCOPxkR7hxDMps",
+      "title": "minbari sharlin war cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "321323",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "706b3262da09bef3c4af114ccb7aaf8279db8c7388af50cfb39999d33572b452",
+      "matched": [
+        "minbari-sharlin-v3-2e-sf"
+      ]
+    }
+  ]
+}
