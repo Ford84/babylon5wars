@@ -667,3 +667,22 @@ test('SR4: Freedom sectional power pooling, isolation and local deficit recovery
   }
  }
 });
+
+import {resolveBaseContainment} from '../shared/battle-command-power.mjs';
+test('SR5: Freedom containment checks use marked boxes and destroy only the affected section',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258');
+ for(const reactor of h.scs.systems.filter(v=>v.kind==='reactor')){
+  for(const roll of [5,6]){
+   const t={libraryId:h.id,condition:newCondition(h.id)},s={turn:1,phase:'power',journal:[]},ship={id:'base',owner_id:'p1'};
+   t.condition.damage.tracks[reactor.id].marked=5;
+   t.condition.effects.baseReactors={[reactor.id]:{containmentBreach:true,powerLoss:10,isolated:true}};
+   resolveBaseContainment(s,ship,t,h,n=>{assert.equal(n,100);return roll;});
+   assert.equal(s.journal.filter(e=>e.type==='containment_check').length,1);
+   assert.equal(s.journal[0].chance,5);
+   assert.equal(s.journal.filter(e=>e.type==='reactor_explosion').length,roll===5?1:0);
+   assert.equal(!!effectiveCondition(t,1).shipDestroyed,roll===5&&reactor.section==='primary');
+   if(roll===5&&reactor.section!=='primary')assert.ok(t.condition.damage.destroyedSections.includes(reactor.section));
+   for(const other of h.scs.systems.filter(v=>v.kind==='reactor'&&v.id!==reactor.id))assert.equal(t.condition.damage.tracks[other.id].marked,0);
+  }
+ }
+});
