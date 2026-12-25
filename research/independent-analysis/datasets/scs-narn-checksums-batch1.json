@@ -1,0 +1,178 @@
+{
+  "files": [
+    {
+      "id": "1LE2N6H4KXvbM7R6tnawnzLncw3ytQ_BD",
+      "title": "narn d'tarn light gunboats.pdf",
+      "mime": "application/pdf",
+      "size": "63709",
+      "publicationFolder": "Variants-4",
+      "sha256": "7bd53ddaa2948b2ae02de0b2ce41749444f0d402201b27bee22c46a5568e9cc1",
+      "matched": [
+        "narn-dtarn-plasma-v4-2e-v4",
+        "narn-dtarn-escort-v4-2e-v4",
+        "narn-dtarn-pulse-v4-2e-v4",
+        "narn-dtarn-attack-v4-2e-v4"
+      ]
+    },
+    {
+      "id": "1dmhL07the9UUL0fJJGkdfWFT0EcppoAR",
+      "title": "narn va'kar long range scout.pdf",
+      "mime": "application/pdf",
+      "size": "68582",
+      "publicationFolder": "Variants-4",
+      "sha256": "100b4118682d53b7d3dd8e95cdf99924592274296f0659d65e86453078593050",
+      "matched": [
+        "narn-vakar-v2-2e-v4"
+      ]
+    },
+    {
+      "id": "1MOScBBsl2Rf7mBSI6nPtrr794nrdTA_r",
+      "title": "narn ka'tan pulse destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "66252",
+      "publicationFolder": "Variants-4",
+      "sha256": "0a57231a79bba26b734d6dde7f737802eeff292bde578cb5b34cd771dc198c43",
+      "matched": [
+        "narn-katan-v2-2e-v4"
+      ]
+    },
+    {
+      "id": "1DZxQS5p4ItcObcTvhZkl_5qtJ-Mu9ZSR",
+      "title": "dagkur.pdf",
+      "mime": "application/pdf",
+      "size": "214750",
+      "publicationFolder": "SOTM",
+      "sha256": "f2754b555b023a729a360ccae76f21c6d47d67c6486ab4c5b35aa49185b6b8a8",
+      "matched": [
+        "narn-dagkur-v1-2e-s9"
+      ]
+    },
+    {
+      "id": "1_GLmacoFkmnsEZa7RJx1_vDv-6DtW13h",
+      "title": "lkarus.pdf",
+      "mime": "application/pdf",
+      "size": "223027",
+      "publicationFolder": "SOTM",
+      "sha256": "82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4",
+      "matched": [
+        "narn-lkarus-v1-2e-rpp2"
+      ]
+    },
+    {
+      "id": "1tGufUwA89fx8ZFF2SD2eFsWDbzZUeN-E",
+      "title": "narn heavy thentus frigate.pdf",
+      "mime": "application/pdf",
+      "size": "179616",
+      "publicationFolder": "SOTF2 non-CD",
+      "sha256": "e793423699e916cf9631a1a092bccbecd42aeefde773ebcdeaa93363d6bb0548",
+      "matched": [
+        "narn-heavy-thentus-v2-2e-sf2"
+      ]
+    },
+    {
+      "id": "1t0rigvpxqhrAetXf0KR5Hr_aoBJVxGVB",
+      "title": "narn t'narr early cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "428778",
+      "publicationFolder": "SOTF2 non-CD",
+      "sha256": "b09680a64c2cfd8b6eb8ce649b7361059fedcbea5576367aa3123fb03c188772",
+      "matched": [
+        "narn-tnarr-v2-2e-sf2"
+      ]
+    },
+    {
+      "id": "1eNvXWNRdgCrNh4QHDopM1S67auHkHLWd",
+      "title": "narn t'norr frigate.pdf",
+      "mime": "application/pdf",
+      "size": "265508",
+      "publicationFolder": "SOTF2 non-CD",
+      "sha256": "43e25888ec6cc7e37a3231075f7e2766add97cc449ccc282afd43c0677e34689",
+      "matched": [
+        "narn-tnorr-v2-2e-sf2"
+      ]
+    },
+    {
+      "id": "1gWrFd_OxNHQlMmfcB-J9sWw-alUmKhZB",
+      "title": "narn g'stor heavy cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "397342",
+      "publicationFolder": "SOTF2 non-CD",
+      "sha256": "57d950b6e9b21c81d2011d51365e147ee00195fe7b43d2119ca54b35f66d8d18",
+      "matched": [
+        "narn-gstor-v2-2e-sf2"
+      ]
+    },
+    {
+      "id": "15hz8mjJAhcuiyQRAPEtrAfG1TyCjf5x9",
+      "title": "narn dsharda freighter.pdf",
+      "mime": "application/pdf",
+      "size": "214240",
+      "publicationFolder": "Raiders-2",
+      "sha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
+      "matched": [
+        "narn-dsharda-v1-2e-rp2",
+        "narn-dsharda-pulse-v1-2e-rp2"
+      ]
+    },
+    {
+      "id": "1L84rQNiunwsONs5KHbggC8IdjwAxitLs",
+      "title": "Narn Privateer L'karus Raider Cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "228168",
+      "publicationFolder": "Raiders-2",
+      "sha256": "4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3",
+      "matched": [
+        "narn-privateer-lkarus-v1-2e-rp2",
+        "narn-privateer-lkarus-early-v1-2e-rp2"
+      ]
+    },
+    {
+      "id": "1qY87krtPGueoPHzjLFR1whRU7vYhfPJN",
+      "title": "Narn Privateer L'Shon class gunboats.pdf",
+      "mime": "application/pdf",
+      "size": "223811",
+      "publicationFolder": "Raiders-2",
+      "sha256": "ea7bc6117f4e5644472475152ab9a21e96fa54867890cfefc06005d59e66ef88",
+      "matched": [
+        "narn-privateer-lshon-v1-2e-rp2",
+        "narn-privateer-lshon-pulse-v1-2e-rp2"
+      ]
+    },
+    {
+      "id": "11Cm5JpX1zjJM7mU1lGPdO9FMnb_OCBYC",
+      "title": "Narn Privateer T'Laca Light Carrier.pdf",
+      "mime": "application/pdf",
+      "size": "217328",
+      "publicationFolder": "Raiders-2",
+      "sha256": "6f295baab3cd84e6fb7d248f4fa1e6a615c021c429de2400c3de204457faec73",
+      "matched": [
+        "narn-privateer-tlaca-v1-2e-rp2",
+        "narn-privateer-tlaca-early-v1-2e-rp2"
+      ]
+    },
+    {
+      "id": "1ilapw0q0IELkrX8sYqItQA1DOmEkBuyw",
+      "title": "narn T'Lacran barge.pdf",
+      "mime": "application/pdf",
+      "size": "213125",
+      "publicationFolder": "Raiders-2",
+      "sha256": "ecd2632c1c60aaf725bd2e4865cdc1552e03d8b00259061245b0e9008645eca4",
+      "matched": [
+        "narn-tlacran-v1-2e-rp2",
+        "narn-tlacran-early-v1-2e-rp2"
+      ]
+    },
+    {
+      "id": "1YKKLCQZ3USNGNm7T91MF4LmXQ9_Mo4BH",
+      "title": "narn TLos bulk freighter.pdf",
+      "mime": "application/pdf",
+      "size": "225036",
+      "publicationFolder": "Raiders-2",
+      "sha256": "09c7dca2f36abac6c22ceee71110216f6e3efcbc6d768faabe16fff65dd8698b",
+      "matched": [
+        "narn-tlos-v1-2e-rp2",
+        "narn-tlos-early-v1-2e-rp2"
+      ]
+    }
+  ]
+}
