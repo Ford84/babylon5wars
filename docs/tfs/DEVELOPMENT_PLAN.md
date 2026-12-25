@@ -139,3 +139,6 @@ Run 51691844719 passed and emitted source-reviewed evidence. Installed exact evi
 
 ### TFS4E — System Monitor source extraction
 Runner activation run 51695200197 passed. Monitor original PDF page 89 and printed p28 inspected; source transcription in system-monitor-source.md. Engine efficiency corrected to 2/1. Exact cell counts and arc geometry require further high-resolution verification before mapping. No Monitor activation or merge.
+
+### TFS4F.8A/C/D — Vector audit
+See vector-component-arc-audit.md for component counts, armour, ratings and all 22 arc interpretations. Runner runtime arcs agree. Monitor V2 33% deployment restriction recorded; no runtime profile yet. Editable typography and production asset replacement pending; no activation changes.
