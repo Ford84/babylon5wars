@@ -1,0 +1,155 @@
+{
+  "stage": "R1B.1C.3D.3A.1b",
+  "publication": "Wars of the Centauri Republic",
+  "method": "Drive provider SHA-256 metadata compared to frozen hull index",
+  "files": [
+    {
+      "id": "1Mp8O6b0uqBvVnswD2z5OjzBrU3PeJE-n",
+      "title": "centauri valtor strike cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "130301",
+      "sha256": "f78b5b67475f2d35084ed06206650ff2a3829ce65a5c4bd7a9a89e2d3138f3f2",
+      "matched": [
+        "centauri-valtor-v3-2e-wcr",
+        "centauri-valtor-v3-2e-wcr-1966"
+      ]
+    },
+    {
+      "id": "1GVnnoMZu8KDv6sDdtqWUAKSzmu0UdorL",
+      "title": "centauri tavor siege vessel.pdf",
+      "mime": "application/pdf",
+      "size": "122712",
+      "sha256": "123330705b271b7f8ca47794e94e58fd1e2dd21b1cddb5ad9bb234718a924040",
+      "matched": []
+    },
+    {
+      "id": "1t5AyrFAGjbxGTVcrvIdWq5wtjUeVxev8",
+      "title": "centauri tatros escort frigate.pdf",
+      "mime": "application/pdf",
+      "size": "75746",
+      "sha256": "dfea2711b9a7d8d4750f117f119662f84253f0ca327c9f480edf1cacf43a6f0a",
+      "matched": [
+        "centauri-tatros-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "15C1X_SoiFM2nN5SYym2fo0hQIDNl1ZFz",
+      "title": "centauri tacit police cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "88749",
+      "sha256": "ebf9b287c69108e1aaf4b6e0e118832a9fc5dd3418be1eacca9fe3acb4f5cbca",
+      "matched": [
+        "centauri-tacit-v3-2e-wcr",
+        "centauri-tacit-v3-2e-wcr-1990"
+      ]
+    },
+    {
+      "id": "1zmn0OUcyJUu5XXiXf-iJ5v47Sec3qpGP",
+      "title": "centauri sakar carrier.pdf",
+      "mime": "application/pdf",
+      "size": "130981",
+      "sha256": "28223eaf6a9f58fae39cd42ae3f27a72c384a4cd15bb361320542cb1ef589d9e",
+      "matched": [
+        "centauri-sakar-v3-2e-wcr",
+        "centauri-sakar-v3-2e-wcr-1980"
+      ]
+    },
+    {
+      "id": "1-EttMQrkF3YEN9ZFnrmCGXUTOjtdGcfV",
+      "title": "centauri orto troop transport.pdf",
+      "mime": "application/pdf",
+      "size": "101392",
+      "sha256": "aa187ca0131b53bf1d2f077d592eef61cc88b462f0856429d61714b6c032b62f",
+      "matched": [
+        "centauri-orto-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "1Tmc-uGXkRDi-7VfzSrw6-7VccyRkW_H2",
+      "title": "centauri optine battlecruiser.pdf",
+      "mime": "application/pdf",
+      "size": "136989",
+      "sha256": "a17f1ffb2af5e6252bdc3178be02ac362e6a15876582f67f5aec8bb25e756835",
+      "matched": [
+        "centauri-optine-v3-2e-wcr",
+        "centauri-optine-v3-2e-wcr-1966",
+        "centauri-optine-v3-2e-wcr-2005"
+      ]
+    },
+    {
+      "id": "14t9i9Wh9PZWlhIWbxNvCu4vqbvhVepvz",
+      "title": "centauri nalor armored cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "117500",
+      "sha256": "df8e81cf0dba420f1a388519185372e2ee12c560a13542716a6c51fd7c6043bb",
+      "matched": [
+        "centauri-nalor-v3-2e-wcr",
+        "centauri-nalor-v3-2e-wcr-1975"
+      ]
+    },
+    {
+      "id": "17FM6JM9C6TVdAoPCg0IJnb_3JISTnEuB",
+      "title": "centauri leevan mine sweeper.pdf",
+      "mime": "application/pdf",
+      "size": "86313",
+      "sha256": "df6fedc0612ebb5e8ad59b55c4e01da2bcd152af5e24d6a7f09008e161e2c0ce",
+      "matched": []
+    },
+    {
+      "id": "1kmmWynBuz7dMcxqt4MATNhC0jbMZ0_3B",
+      "title": "centauri kendari fleet scout.pdf",
+      "mime": "application/pdf",
+      "size": "101339",
+      "sha256": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+      "matched": [
+        "centauri-kendari-v3-2e-wcr",
+        "centauri-kendari-v3-2e-wcr-1966"
+      ]
+    },
+    {
+      "id": "1eYZZbqJeYvB2OunfOYNPZTPRp__blyO2",
+      "title": "centauri kasta support carrier.pdf",
+      "mime": "application/pdf",
+      "size": "112404",
+      "sha256": "95d8d45dfdc35d0a5808c94988cd305583622df8c7adab834c8d78ff3aeb8e44",
+      "matched": [
+        "centauri-kasta-v3-2e-wcr",
+        "centauri-kasta-v3-2e-wcr-2007"
+      ]
+    },
+    {
+      "id": "10vuTf3RzGNA9vEQTpTsvdGBiY6A5ftxG",
+      "title": "centauri jenas attack frigate.pdf",
+      "mime": "application/pdf",
+      "size": "74118",
+      "sha256": "e985c41e2722109fe9fd93bb55e9c9a3604b5d4badd911d91bb505cc57ad68bd",
+      "matched": [
+        "centauri-jenas-v3-2e-wcr"
+      ]
+    },
+    {
+      "id": "1ywkUtUPwVppD1n04rLIk28hGtsZpTvHk",
+      "title": "centauri celerian warcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "111952",
+      "sha256": "830c0a740b1aa61769c7377c40df729e16f1ab4df53ed56f6bf9452e86b44f0c",
+      "matched": [
+        "centauri-celerian-v4-2e-wcr",
+        "centauri-celerian-v4-2e-wcr-1975",
+        "centauri-celerian-v4-2e-wcr-2007"
+      ]
+    },
+    {
+      "id": "1pQv7gVgJmOiQmXpn1Tk6sFuRMr7ku-ZR",
+      "title": "centauri balciron destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "57273",
+      "sha256": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
+      "matched": [
+        "centauri-balciron-v3-2e-wcr",
+        "centauri-balciron-v3-2e-wcr-1985",
+        "centauri-balciron-v3-2e-wcr-2005"
+      ]
+    }
+  ]
+}
