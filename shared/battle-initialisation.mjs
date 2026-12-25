@@ -1,4 +1,4 @@
-import {validateTirrithStationRows,registerTirrithStation,FREEDOM_STATION_HULL,tirrithGatePoint} from './tirrith-system.mjs';
+import {validateTirrithStationRows,tirrithGatePoint} from './tirrith-system.mjs';
 import {tirrithMoonHazard} from './terrain-models.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
 import {purchaseBlastAmmo} from './freedom-refit-weapon-rules.mjs';
@@ -53,7 +53,8 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
  if(scenario?.minefield!==undefined||scenario?.minefieldResearch!==undefined)fail('Private minefield must be supplied through the server research input');
  if(!isMapEnvironment(mapEnvironment))fail('Invalid map environment');
  const mapArtwork=mapEnvironment;
- if(mapPreset==='tirrith_system'||scenario.tirrithStation!=null){if(!operations)fail('Freedom Station requires operations');rows=registerTirrithStation(rows,players,mapPreset,scenario.tirrithStation,hullProfile(FREEDOM_STATION_HULL));}
+ if(mapPreset==='tirrith_system'&&!operations)fail('Freedom Station requires operations');
+ if(scenario.tirrithStation!=null)fail('Select Freedom Station through fleet selection');
  validateTirrithStationRows(rows,mapPreset);
  if(mapPreset==='tirrith_system'){
   if(mapEnvironment!=='normal-space')fail('Tirrith requires normal space');
