@@ -1,0 +1,69 @@
+{
+  "stage": "R1B.1C.3D.3",
+  "method": "Google Drive raw PDF downloads, local sha256sum, comparison to frozen hull index",
+  "counts": {
+    "total": 283,
+    "withHash": 281,
+    "uniqueHashes": 223,
+    "verified": 8
+  },
+  "records": [
+    {
+      "id": "earth-avenger-beta-v2-2e-sf2",
+      "driveId": "1tMqMQZK0MfAi8p8M0RYHB5c_uHUbp7G6",
+      "sha256": "e842ee97b2fd23a92c36f5673b150114663fef9e3bb5ab8a5d6b92e2c9b37274",
+      "expected": "e842ee97b2fd23a92c36f5673b150114663fef9e3bb5ab8a5d6b92e2c9b37274",
+      "status": "exact-match"
+    },
+    {
+      "id": "earth-nova-alpha-v2-2e-sf2",
+      "driveId": "1I37X9nxan6Or6Th1zPNHj924MAWToKAN",
+      "sha256": "9c0b2ab8bbe6c637a783870805412f41310ce8feb96c7b9c751a5c72144d3075",
+      "expected": "9c0b2ab8bbe6c637a783870805412f41310ce8feb96c7b9c751a5c72144d3075",
+      "status": "exact-match"
+    },
+    {
+      "id": "earth-hyperion-alpha-v1-2e-dw",
+      "driveId": "16a8MXn0UxsVIaq1qMkrp0pNLDQHiV42p",
+      "sha256": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+      "expected": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+      "status": "exact-match"
+    },
+    {
+      "id": "earth-olympus-alpha-v1-2e-dw",
+      "driveId": "1nsHC_eeozk3YsqoLWATpYncF1_BGUri0",
+      "sha256": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+      "expected": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+      "status": "exact-match"
+    },
+    {
+      "id": "centauri-armus-v2-2e-s8",
+      "driveId": "14clcdqUkeyKqNmYs6qsalCOGfFIzFdvZ",
+      "sha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+      "expected": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+      "status": "exact-match"
+    },
+    {
+      "id": "centauri-capit-v2-2e-s8",
+      "driveId": "14clcdqUkeyKqNmYs6qsalCOGfFIzFdvZ",
+      "sha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+      "expected": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+      "status": "exact-match"
+    },
+    {
+      "id": "narn-lkarus-v1-2e-rpp2",
+      "driveId": "1_GLmacoFkmnsEZa7RJx1_vDv-6DtW13h",
+      "sha256": "82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4",
+      "expected": "82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4",
+      "status": "exact-match"
+    },
+    {
+      "id": "narn-privateer-lkarus-v1-2e-rp2",
+      "driveId": "1L84rQNiunwsONs5KHbggC8IdjwAxitLs",
+      "sha256": "4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3",
+      "expected": "4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3",
+      "status": "exact-match"
+    }
+  ],
+  "limitations": "Pilot only; no visual or transcription certification from hashes. Remaining registry source mapping pending."
+}
