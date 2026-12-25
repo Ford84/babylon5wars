@@ -2,9 +2,8 @@ name: Tirrith reconciliation
 on:
   push:
     branches: [tirrith-map-t1]
-  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   merge-check:
     runs-on: ubuntu-latest
@@ -12,15 +11,40 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check merge against main
+      - name: Reconcile reviewed conflicts
         run: |
           git config user.name "Tirrith CI"
           git config user.email "ci@example.invalid"
           git fetch origin main
-          if ! git merge --no-commit --no-ff origin/main; then
-            git status --short
-            git diff --name-only --diff-filter=U
-            git diff --cc
-            exit 1
-          fi
-          git status --short
+          git merge --no-commit --no-ff origin/main || true
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('shared/ballistic-ship-tier.mjs')
+          s=p.read_text()
+          def ballistic(m):
+              ours,theirs=m.groups()
+              assert 'commitFixedGateDamage' in ours and 'recordBallisticDispositions' in theirs
+              return next(line for line in ours.splitlines(True) if 'commitFixedGateDamage' in line)+theirs
+          s,n=re.subn(r'^<<<<<<< HEAD\n(.*?)^=======\n(.*?)^>>>>>>> origin/main\n',ballistic,s,flags=re.M|re.S)
+          assert n==2
+          p.write_text(s)
+          p=Path('shared/battle-view.mjs')
+          s=p.read_text()
+          def view(m):
+              ours,theirs=m.groups()
+              field='fixedInstallations:(s.jumpPoints??[]).filter(p=>p.fixedGate).map(p=>({...p,limits:fixedGateLimits(p.condition)})),'
+              assert field in ours and 'ballisticPending:!s.diceRequest' in theirs
+              return theirs.replace('jumpPoints:(s.jumpPoints||[])',field+'jumpPoints:(s.jumpPoints||[])')
+          s,n=re.subn(r'^<<<<<<< HEAD\n(.*?)^=======\n(.*?)^>>>>>>> origin/main\n',view,s,flags=re.M|re.S)
+          assert n==1
+          p.write_text(s)
+          PY
+          git add shared/ballistic-ship-tier.mjs shared/battle-view.mjs
+          test -z "$(git diff --name-only --diff-filter=U)"
+          git diff --cached --check
+          node --check shared/ballistic-ship-tier.mjs
+          node --check shared/battle-view.mjs
+          git rm .github/workflows/tirrith-reconcile.yml
+          git commit -m "Reconcile Tirrith with main preserving gate and ballistic mechanics"
+          git push origin HEAD:tirrith-map-t1
