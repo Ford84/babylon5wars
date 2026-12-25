@@ -1,6 +1,6 @@
 {
   "stage": "R1B.1C.3D.3A",
-  "status": "Centauri, Earth, Narn and Minbari checksum reconciliation complete; documented exceptions remain",
+  "status": "Centauri, Earth, Narn, Minbari and Shadow checksum reconciliation complete; documented exceptions remain",
   "method": "Drive provider SHA-256 metadata; no claim of local hashing in this operation",
   "files": [
     {
@@ -3596,6 +3596,361 @@
       "publicationFolder": "Gen. Lefcourt's Shipyard",
       "sha256": "bd80d701355ade5c6328e9fc59924fa4e9658e311b096cd1361f7b8ad5aab816",
       "matched": []
+    },
+    {
+      "id": "19M8pB3bexUEWMYbyevRLSBFbuXmT4LUh",
+      "title": "shadow patrol cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "246418",
+      "publicationFolder": "Wars of the Ancients",
+      "sha256": "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1",
+      "matched": [
+        "shadow-patrol-cruiser-v1-2e-wa",
+        "shadow-patrol-cruiser-v1-2e-wa-primordial"
+      ]
+    },
+    {
+      "id": "1CiFLgf0Xcnd3qjB28PdzJwM13hcCtIcE",
+      "title": "shadow battlecruiser.pdf",
+      "mime": "application/pdf",
+      "size": "259879",
+      "publicationFolder": "Wars of the Ancients",
+      "sha256": "da3fd6e96157a08b18e1712ca15e34c6d7a2ab40b88ea9306355842896f1e4aa",
+      "matched": [
+        "shadow-battle-cruiser-v1-2e-wa"
+      ]
+    },
+    {
+      "id": "1lyv70gG-uhaRMhVBIhhEJaaFhE8bE-T_",
+      "title": "shadow scout.pdf",
+      "mime": "application/pdf",
+      "size": "238685",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "599b327c64603e82e6d03cfd5e0229dc753e7cb8ddee90fee2da3ebe4d62b94a",
+      "matched": [
+        "shadow-scout-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1bDEGIYH_z7rsITi0gXzQQ9u-6JUi9Kg7",
+      "title": "shadow regeneration outpost.pdf",
+      "mime": "application/pdf",
+      "size": "201940",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "5ced9c6796f807129cbbf6e11d5b239adc720e198d40e2667b05e29e469448cb",
+      "matched": [
+        "shadow-regeneration-outpost-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "11MNWmZMhSxFU9l2IuWv3x7YP64AtB0zS",
+      "title": "shadow medium fighters.pdf",
+      "mime": "application/pdf",
+      "size": "307624",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "86a3f84e59fa31c45d512bffe73a0f6d839365a04529fa6bb878e9fa7b0b7664",
+      "matched": []
+    },
+    {
+      "id": "1Ss2aJx-E6prbWSfBHkVYRs1XgJ2RzgUX",
+      "title": "shadow dreadnought.pdf",
+      "mime": "application/pdf",
+      "size": "268238",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "252a36456329dcd7f3d5167ac31c8c1df47bd4a0bfb044581a03e0e2b3d98afa",
+      "matched": [
+        "shadow-dreadnought-v2-2e-sf",
+        "shadow-dreadnought-v2-2e-sf-primordial"
+      ]
+    },
+    {
+      "id": "1k53ZdQUqmdv05oIyTs7E3OPCDLl7YZz8",
+      "title": "shadow destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "247470",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "a83a192f6993ce7c4df4f7f8ea53ece66148e6707967adbf222828e427ed71d4",
+      "matched": [
+        "shadow-destroyer-v2-2e-sf"
+      ]
+    },
+    {
+      "id": "1G9O7T9vpN-bjVnZ7bIOTz4L7E0Sy2jg7",
+      "title": "shadow cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "250922",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343",
+      "matched": [
+        "shadow-cruiser-v2-2e-sf",
+        "shadow-cruiser-v2-2e-sf-primordial"
+      ]
+    },
+    {
+      "id": "1gdzzr9niGdce0-oR-31g7jMnW31_9myl",
+      "title": "shadow carrier.pdf",
+      "mime": "application/pdf",
+      "size": "248707",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "effee1a87b508d023417c32ddd192ef3f2848d17f9a772f70f8657cb396d811d",
+      "matched": [
+        "shadow-carrier-v2-2e-sf",
+        "shadow-carrier-v2-2e-sf-primordial"
+      ]
+    },
+    {
+      "id": "1N6yfBNbBuM47LroI5brGlqzjn-AtCbyT",
+      "title": "shadow strike destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "147971",
+      "publicationFolder": "Variants-4",
+      "sha256": "0f24ec9a90d6ab56493390a6eeca4e9832164dd04de0d6da0863e6b10fa66f29",
+      "matched": [
+        "shadow-strike-destroyer-v4-2e-v4"
+      ]
+    },
+    {
+      "id": "1sAKpZ8CeVUFnnv-SN8QNCZ0lFd2Y5unX",
+      "title": "shadowosats.pdf",
+      "mime": "application/pdf",
+      "size": "119192",
+      "publicationFolder": "Hyperion",
+      "sha256": "1ff31809b01b4ca667d2869171d7e4c275b0efb521db6c3ea2c020c291bf7067",
+      "matched": []
+    },
+    {
+      "id": "18zvPWjiWf4Kpk57_1Nkt0qyV8D0NVvls",
+      "title": "shadowstrikecruiser.pdf",
+      "mime": "application/pdf",
+      "size": "36769",
+      "publicationFolder": "Hyperion",
+      "sha256": "4df6b51ef87a43f3dd72e9675c35c51d6e3516e4f58888bd312650bc0e95957e",
+      "matched": []
+    },
+    {
+      "id": "1cbSty95aRKtpsAw2x6vf058uHWQjEfXR",
+      "title": "shadowlightdefender.pdf",
+      "mime": "application/pdf",
+      "size": "32344",
+      "publicationFolder": "Hyperion",
+      "sha256": "26ff090f585fa0395eda7b8a257b9e44306a8a3aa05f262e9aa6a249347dced5",
+      "matched": []
+    },
+    {
+      "id": "1sUZu5Ud_iy0XDCpbw9S-HbuqsSy0oqwa",
+      "title": "shadowlightfigther.pdf",
+      "mime": "application/pdf",
+      "size": "29605",
+      "publicationFolder": "Hyperion",
+      "sha256": "ea9ebe2885e4735c087d68f8e84a54dca3ae1f63bdf599336aedd27212791a0d",
+      "matched": []
+    },
+    {
+      "id": "1JbAueXKg5w8jH4IbDj7vtG0OPwfK5K2G",
+      "title": "shadowlightscoutcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "29056",
+      "publicationFolder": "Hyperion",
+      "sha256": "b394abe27d36f398961cdbeaf1fb454163c0447b5a09e91571d9df937d588865",
+      "matched": []
+    },
+    {
+      "id": "1B-JY7eXdvt_vz8jJV4WKZzdgLgVe8a1D",
+      "title": "shadowheavyosats.pdf",
+      "mime": "application/pdf",
+      "size": "107227",
+      "publicationFolder": "Hyperion",
+      "sha256": "67ed72e9f250e96b1669a5211ab5427a75f1f5a32852cedfb6552db301288294",
+      "matched": []
+    },
+    {
+      "id": "1kDN9yMIxr6Btr_LXU2bgmUA2sQVk0cof",
+      "title": "shadowlightcarrier.pdf",
+      "mime": "application/pdf",
+      "size": "34071",
+      "publicationFolder": "Hyperion",
+      "sha256": "8a64ef9dd1500ca767ff0462a2bef60191b350afb010172f6055ca545c00602b",
+      "matched": []
+    },
+    {
+      "id": "1AXg-4PpOXogEg3EiiNRgz74PR1x2qYjz",
+      "title": "shadowlightcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "28594",
+      "publicationFolder": "Hyperion",
+      "sha256": "63618d9a2118345a22c438842c937491c0966a7e9df4cad57afd8d7e5a0eb343",
+      "matched": []
+    },
+    {
+      "id": "1S98QQcxqEYbUvhKq8h3Sz-5ozIEkaGVn",
+      "title": "shadowheavycruiser.pdf",
+      "mime": "application/pdf",
+      "size": "35791",
+      "publicationFolder": "Hyperion",
+      "sha256": "00be1ce9f6e3db1f9e1ad77f4dafbe9297d2047814e79b792caa5f8a8360b8f3",
+      "matched": []
+    },
+    {
+      "id": "15Pha6Lw_bHvbJnmgQD-G-K_52qqqo0GB",
+      "title": "shadowheavydefender.pdf",
+      "mime": "application/pdf",
+      "size": "38238",
+      "publicationFolder": "Hyperion",
+      "sha256": "622310b70871c70584088a85ce75263c549024c35c9787f8509ac5d8224406ea",
+      "matched": []
+    },
+    {
+      "id": "1uFPUdiYJTmr1Au7AOMlisDWgSWnYJ8eL",
+      "title": "shadowdefender.pdf",
+      "mime": "application/pdf",
+      "size": "39673",
+      "publicationFolder": "Hyperion",
+      "sha256": "2a6fab464a4ec6200800d854ca5953124f1b3a0ecbd1858a0952d0917f8a62db",
+      "matched": []
+    },
+    {
+      "id": "1YoMoyVOqlhIOvPhlhUP3D-sxZn7DsOhP",
+      "title": "shadowdreadnought.pdf",
+      "mime": "application/pdf",
+      "size": "41030",
+      "publicationFolder": "Hyperion",
+      "sha256": "a064e608bf10152e3968312f8a9a755960b8dcd094e5a371ffc60cccfb52af82",
+      "matched": []
+    },
+    {
+      "id": "1Rg57q7Prn8Y1NG218j4mrEwSarWSsnFS",
+      "title": "shadowheavyattackcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "38460",
+      "publicationFolder": "Hyperion",
+      "sha256": "ad6c6b2c54cd39497d14c220b41436d3d99a526b99a16b94ba15a58d159ade66",
+      "matched": []
+    },
+    {
+      "id": "1WDst-v3WXSRlX1t5p93PffA5oCZg9liF",
+      "title": "shadowattackcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "36730",
+      "publicationFolder": "Hyperion",
+      "sha256": "338fab9ccaafb58eb2a5c6e6a57327116f9e8c719d1ef9f1626cbbf8b5838bba",
+      "matched": []
+    },
+    {
+      "id": "1UQwOL4EeVBobCcEjgnhWpdO2GT8TLXwc",
+      "title": "shadowattackdreadnought.pdf",
+      "mime": "application/pdf",
+      "size": "47618",
+      "publicationFolder": "Hyperion",
+      "sha256": "16400e7614f218156eff4844d444fdf0057fdd66a421c7767b458f2be5fd77c8",
+      "matched": []
+    },
+    {
+      "id": "1Sj0tvcDw3G2qiiitIn4ZDAnKFbnkoBXa",
+      "title": "shadowbattlecarrier.pdf",
+      "mime": "application/pdf",
+      "size": "37451",
+      "publicationFolder": "Hyperion",
+      "sha256": "c249f3625d782aa48b961ea4cadb1da1410792277d55280fd9099f0e9328cc1b",
+      "matched": []
+    },
+    {
+      "id": "1T5u_A1I6Y1joBmw8rIAa8wd6ga3SQtYF",
+      "title": "shadowcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "35219",
+      "publicationFolder": "Hyperion",
+      "sha256": "b978dd26c2403d91be50167d266f0c0b5601a63afb51cd4337ba4574e9a8410b",
+      "matched": []
+    },
+    {
+      "id": "1J3J9nl05HXVSpy19blU4aED63lwO1KLw",
+      "title": "shadowassault.pdf",
+      "mime": "application/pdf",
+      "size": "37617",
+      "publicationFolder": "Hyperion",
+      "sha256": "6785f581e8ec64e2df8caeff138a59f248c20d6e4c1b6c48af26e439a398258d",
+      "matched": []
+    },
+    {
+      "id": "1QVtdb0wi9ZVy8nXMqvzn7xVcqLyP0RAv",
+      "title": "shadowattackcarrier.pdf",
+      "mime": "application/pdf",
+      "size": "45879",
+      "publicationFolder": "Hyperion",
+      "sha256": "9f927caee6b30336e867f021b5557c5942f92a5607824cdbcb2ef543c1a13da7",
+      "matched": []
+    },
+    {
+      "id": "17C5dDTWOIJt2fjt9CkA7egX8hK0bHR9M",
+      "title": "shadowstar.pdf",
+      "mime": "application/pdf",
+      "size": "87756",
+      "publicationFolder": "Hyperion",
+      "sha256": "8f182dfe63b22ac448c3a158b96091a56efc8d952a3a39a01a70218ba9e66b8a",
+      "matched": []
+    },
+    {
+      "id": "1m-OF8qbEpWugtDOLdi7BjWpmqvax8nVb",
+      "title": "shadcva.pdf",
+      "mime": "application/pdf",
+      "size": "214851",
+      "publicationFolder": "Hyperion",
+      "sha256": "83ef29d4fb4b054ceaca84cb244a3218979b0bf512a96c2542fbb001f41bc2fb",
+      "matched": []
+    },
+    {
+      "id": "1h0ltdD-DCB98B_uQPKjLbnfzvWVMvXfJ",
+      "title": "ShadCVA.txt",
+      "mime": "text/plain",
+      "size": "392",
+      "publicationFolder": "Hyperion",
+      "sha256": "55858b35eef93b69b5cc48cc33653aae7c502f27288b9780352223c2e0f0e479",
+      "matched": []
+    },
+    {
+      "id": "1Wl1yzWf65pvOaMEVjZR3LFrpOHs4Uc_d",
+      "title": "shadowcom.gif",
+      "mime": "image/gif",
+      "size": "119674",
+      "publicationFolder": "Variant Submissions Rejects",
+      "sha256": "ac4326a4d80d48800e4ad8d980bd369f5c5c90198149d2d1b1b7541298da0623",
+      "matched": []
+    },
+    {
+      "id": "1anCTqdu8g9pacee7AHreQw5wSw19Iqca",
+      "title": "shadbttl.gif",
+      "mime": "image/gif",
+      "size": "87426",
+      "publicationFolder": "Variant Submissions Rejects",
+      "sha256": "a157f5805304daaf054ce9e3f6a8bfe1809f1e12f9782677c65acd2947963aee",
+      "matched": []
+    },
+    {
+      "id": "1MuvWrcMAMXISeNSIUU-CbaPA8zHOhzJT",
+      "title": "shadow_death_cloud.pdf",
+      "mime": "application/pdf",
+      "size": "89225",
+      "publicationFolder": "Kizarvexis",
+      "sha256": "1fa4fc124960b3574b633bf84523bdc264a51a785ba97acb284818e24cf6cdd5",
+      "matched": []
+    },
+    {
+      "id": "1J1Nhd1dB_uYlg4CA7MnUsAJk3mUNwIoz",
+      "title": "ShadowAssaultFrigate1.pdf",
+      "mime": "application/pdf",
+      "size": "97137",
+      "publicationFolder": "Babcom",
+      "sha256": "d19a9806c6e7fd0e62c580e72b33c517afdf7c68734d975b71c489310ad2edbd",
+      "matched": []
+    },
+    {
+      "id": "1cXPdrc1d-jbfVFpZ1rWrdjWBGpRZiseS",
+      "title": "ShadowCarrier.jpg",
+      "mime": "image/jpeg",
+      "size": "215622",
+      "publicationFolder": "Babcom",
+      "sha256": "7cfb1c17f3c84f700c5ea3080ae5e1d71c66b949a123a250c90acacc9b88f39f",
+      "matched": []
     }
   ],
   "rows": [
@@ -5457,44 +5812,58 @@
     {
       "id": "shadow-patrol-cruiser-v1-2e-wa",
       "expected": "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "19M8pB3bexUEWMYbyevRLSBFbuXmT4LUh"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "shadow-destroyer-v2-2e-sf",
       "expected": "a83a192f6993ce7c4df4f7f8ea53ece66148e6707967adbf222828e427ed71d4",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1k53ZdQUqmdv05oIyTs7E3OPCDLl7YZz8"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "shadow-scout-v2-2e-sf",
       "expected": "599b327c64603e82e6d03cfd5e0229dc753e7cb8ddee90fee2da3ebe4d62b94a",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1lyv70gG-uhaRMhVBIhhEJaaFhE8bE-T_"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "shadow-strike-destroyer-v4-2e-v4",
       "expected": "0f24ec9a90d6ab56493390a6eeca4e9832164dd04de0d6da0863e6b10fa66f29",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1N6yfBNbBuM47LroI5brGlqzjn-AtCbyT"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "shadow-carrier-v2-2e-sf",
       "expected": "effee1a87b508d023417c32ddd192ef3f2848d17f9a772f70f8657cb396d811d",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1gdzzr9niGdce0-oR-31g7jMnW31_9myl"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "shadow-cruiser-v2-2e-sf",
       "expected": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1G9O7T9vpN-bjVnZ7bIOTz4L7E0Sy2jg7"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "shadow-dreadnought-v2-2e-sf",
       "expected": "252a36456329dcd7f3d5167ac31c8c1df47bd4a0bfb044581a03e0e2b3d98afa",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1Ss2aJx-E6prbWSfBHkVYRs1XgJ2RzgUX"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "centauri-civilian-freighter-v1-2e-rp2",
@@ -5579,32 +5948,42 @@
     {
       "id": "shadow-battle-cruiser-v1-2e-wa",
       "expected": "da3fd6e96157a08b18e1712ca15e34c6d7a2ab40b88ea9306355842896f1e4aa",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1CiFLgf0Xcnd3qjB28PdzJwM13hcCtIcE"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "shadow-patrol-cruiser-v1-2e-wa-primordial",
       "expected": "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "19M8pB3bexUEWMYbyevRLSBFbuXmT4LUh"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "shadow-cruiser-v2-2e-sf-primordial",
       "expected": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1G9O7T9vpN-bjVnZ7bIOTz4L7E0Sy2jg7"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "shadow-carrier-v2-2e-sf-primordial",
       "expected": "effee1a87b508d023417c32ddd192ef3f2848d17f9a772f70f8657cb396d811d",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1gdzzr9niGdce0-oR-31g7jMnW31_9myl"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "shadow-dreadnought-v2-2e-sf-primordial",
       "expected": "252a36456329dcd7f3d5167ac31c8c1df47bd4a0bfb044581a03e0e2b3d98afa",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1Ss2aJx-E6prbWSfBHkVYRs1XgJ2RzgUX"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "centauri-strela-v3-2e-wcr",
@@ -5673,8 +6052,10 @@
     {
       "id": "shadow-regeneration-outpost-v2-2e-sf",
       "expected": "5ced9c6796f807129cbbf6e11d5b239adc720e198d40e2667b05e29e469448cb",
-      "matches": [],
-      "status": "pending"
+      "matches": [
+        "1bDEGIYH_z7rsITi0gXzQQ9u-6JUi9Kg7"
+      ],
+      "status": "provider-checksum-match"
     },
     {
       "id": "centauri-daverous-v2-2e-wcr",
@@ -7392,6 +7773,288 @@
       "size": "178723",
       "publicationFolder": "Gen. Lefcourt's Shipyard",
       "sha256": "bd80d701355ade5c6328e9fc59924fa4e9658e311b096cd1361f7b8ad5aab816",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    }
+  ],
+  "shadowExceptions": [
+    {
+      "id": "11MNWmZMhSxFU9l2IuWv3x7YP64AtB0zS",
+      "title": "shadow medium fighters.pdf",
+      "mime": "application/pdf",
+      "size": "307624",
+      "publicationFolder": "Ships of the Fleet",
+      "sha256": "86a3f84e59fa31c45d512bffe73a0f6d839365a04529fa6bb878e9fa7b0b7664",
+      "matched": [],
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "1sAKpZ8CeVUFnnv-SN8QNCZ0lFd2Y5unX",
+      "title": "shadowosats.pdf",
+      "mime": "application/pdf",
+      "size": "119192",
+      "publicationFolder": "Hyperion",
+      "sha256": "1ff31809b01b4ca667d2869171d7e4c275b0efb521db6c3ea2c020c291bf7067",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "18zvPWjiWf4Kpk57_1Nkt0qyV8D0NVvls",
+      "title": "shadowstrikecruiser.pdf",
+      "mime": "application/pdf",
+      "size": "36769",
+      "publicationFolder": "Hyperion",
+      "sha256": "4df6b51ef87a43f3dd72e9675c35c51d6e3516e4f58888bd312650bc0e95957e",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1cbSty95aRKtpsAw2x6vf058uHWQjEfXR",
+      "title": "shadowlightdefender.pdf",
+      "mime": "application/pdf",
+      "size": "32344",
+      "publicationFolder": "Hyperion",
+      "sha256": "26ff090f585fa0395eda7b8a257b9e44306a8a3aa05f262e9aa6a249347dced5",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1sUZu5Ud_iy0XDCpbw9S-HbuqsSy0oqwa",
+      "title": "shadowlightfigther.pdf",
+      "mime": "application/pdf",
+      "size": "29605",
+      "publicationFolder": "Hyperion",
+      "sha256": "ea9ebe2885e4735c087d68f8e84a54dca3ae1f63bdf599336aedd27212791a0d",
+      "matched": [],
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "1JbAueXKg5w8jH4IbDj7vtG0OPwfK5K2G",
+      "title": "shadowlightscoutcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "29056",
+      "publicationFolder": "Hyperion",
+      "sha256": "b394abe27d36f398961cdbeaf1fb454163c0447b5a09e91571d9df937d588865",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1B-JY7eXdvt_vz8jJV4WKZzdgLgVe8a1D",
+      "title": "shadowheavyosats.pdf",
+      "mime": "application/pdf",
+      "size": "107227",
+      "publicationFolder": "Hyperion",
+      "sha256": "67ed72e9f250e96b1669a5211ab5427a75f1f5a32852cedfb6552db301288294",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1kDN9yMIxr6Btr_LXU2bgmUA2sQVk0cof",
+      "title": "shadowlightcarrier.pdf",
+      "mime": "application/pdf",
+      "size": "34071",
+      "publicationFolder": "Hyperion",
+      "sha256": "8a64ef9dd1500ca767ff0462a2bef60191b350afb010172f6055ca545c00602b",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1AXg-4PpOXogEg3EiiNRgz74PR1x2qYjz",
+      "title": "shadowlightcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "28594",
+      "publicationFolder": "Hyperion",
+      "sha256": "63618d9a2118345a22c438842c937491c0966a7e9df4cad57afd8d7e5a0eb343",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1S98QQcxqEYbUvhKq8h3Sz-5ozIEkaGVn",
+      "title": "shadowheavycruiser.pdf",
+      "mime": "application/pdf",
+      "size": "35791",
+      "publicationFolder": "Hyperion",
+      "sha256": "00be1ce9f6e3db1f9e1ad77f4dafbe9297d2047814e79b792caa5f8a8360b8f3",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "15Pha6Lw_bHvbJnmgQD-G-K_52qqqo0GB",
+      "title": "shadowheavydefender.pdf",
+      "mime": "application/pdf",
+      "size": "38238",
+      "publicationFolder": "Hyperion",
+      "sha256": "622310b70871c70584088a85ce75263c549024c35c9787f8509ac5d8224406ea",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1uFPUdiYJTmr1Au7AOMlisDWgSWnYJ8eL",
+      "title": "shadowdefender.pdf",
+      "mime": "application/pdf",
+      "size": "39673",
+      "publicationFolder": "Hyperion",
+      "sha256": "2a6fab464a4ec6200800d854ca5953124f1b3a0ecbd1858a0952d0917f8a62db",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1YoMoyVOqlhIOvPhlhUP3D-sxZn7DsOhP",
+      "title": "shadowdreadnought.pdf",
+      "mime": "application/pdf",
+      "size": "41030",
+      "publicationFolder": "Hyperion",
+      "sha256": "a064e608bf10152e3968312f8a9a755960b8dcd094e5a371ffc60cccfb52af82",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1Rg57q7Prn8Y1NG218j4mrEwSarWSsnFS",
+      "title": "shadowheavyattackcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "38460",
+      "publicationFolder": "Hyperion",
+      "sha256": "ad6c6b2c54cd39497d14c220b41436d3d99a526b99a16b94ba15a58d159ade66",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1WDst-v3WXSRlX1t5p93PffA5oCZg9liF",
+      "title": "shadowattackcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "36730",
+      "publicationFolder": "Hyperion",
+      "sha256": "338fab9ccaafb58eb2a5c6e6a57327116f9e8c719d1ef9f1626cbbf8b5838bba",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1UQwOL4EeVBobCcEjgnhWpdO2GT8TLXwc",
+      "title": "shadowattackdreadnought.pdf",
+      "mime": "application/pdf",
+      "size": "47618",
+      "publicationFolder": "Hyperion",
+      "sha256": "16400e7614f218156eff4844d444fdf0057fdd66a421c7767b458f2be5fd77c8",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1Sj0tvcDw3G2qiiitIn4ZDAnKFbnkoBXa",
+      "title": "shadowbattlecarrier.pdf",
+      "mime": "application/pdf",
+      "size": "37451",
+      "publicationFolder": "Hyperion",
+      "sha256": "c249f3625d782aa48b961ea4cadb1da1410792277d55280fd9099f0e9328cc1b",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1T5u_A1I6Y1joBmw8rIAa8wd6ga3SQtYF",
+      "title": "shadowcruiser.pdf",
+      "mime": "application/pdf",
+      "size": "35219",
+      "publicationFolder": "Hyperion",
+      "sha256": "b978dd26c2403d91be50167d266f0c0b5601a63afb51cd4337ba4574e9a8410b",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1J3J9nl05HXVSpy19blU4aED63lwO1KLw",
+      "title": "shadowassault.pdf",
+      "mime": "application/pdf",
+      "size": "37617",
+      "publicationFolder": "Hyperion",
+      "sha256": "6785f581e8ec64e2df8caeff138a59f248c20d6e4c1b6c48af26e439a398258d",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1QVtdb0wi9ZVy8nXMqvzn7xVcqLyP0RAv",
+      "title": "shadowattackcarrier.pdf",
+      "mime": "application/pdf",
+      "size": "45879",
+      "publicationFolder": "Hyperion",
+      "sha256": "9f927caee6b30336e867f021b5557c5942f92a5607824cdbcb2ef543c1a13da7",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "17C5dDTWOIJt2fjt9CkA7egX8hK0bHR9M",
+      "title": "shadowstar.pdf",
+      "mime": "application/pdf",
+      "size": "87756",
+      "publicationFolder": "Hyperion",
+      "sha256": "8f182dfe63b22ac448c3a158b96091a56efc8d952a3a39a01a70218ba9e66b8a",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1m-OF8qbEpWugtDOLdi7BjWpmqvax8nVb",
+      "title": "shadcva.pdf",
+      "mime": "application/pdf",
+      "size": "214851",
+      "publicationFolder": "Hyperion",
+      "sha256": "83ef29d4fb4b054ceaca84cb244a3218979b0bf512a96c2542fbb001f41bc2fb",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1h0ltdD-DCB98B_uQPKjLbnfzvWVMvXfJ",
+      "title": "ShadCVA.txt",
+      "mime": "text/plain",
+      "size": "392",
+      "publicationFolder": "Hyperion",
+      "sha256": "55858b35eef93b69b5cc48cc33653aae7c502f27288b9780352223c2e0f0e479",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1Wl1yzWf65pvOaMEVjZR3LFrpOHs4Uc_d",
+      "title": "shadowcom.gif",
+      "mime": "image/gif",
+      "size": "119674",
+      "publicationFolder": "Variant Submissions Rejects",
+      "sha256": "ac4326a4d80d48800e4ad8d980bd369f5c5c90198149d2d1b1b7541298da0623",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1anCTqdu8g9pacee7AHreQw5wSw19Iqca",
+      "title": "shadbttl.gif",
+      "mime": "image/gif",
+      "size": "87426",
+      "publicationFolder": "Variant Submissions Rejects",
+      "sha256": "a157f5805304daaf054ce9e3f6a8bfe1809f1e12f9782677c65acd2947963aee",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1MuvWrcMAMXISeNSIUU-CbaPA8zHOhzJT",
+      "title": "shadow_death_cloud.pdf",
+      "mime": "application/pdf",
+      "size": "89225",
+      "publicationFolder": "Kizarvexis",
+      "sha256": "1fa4fc124960b3574b633bf84523bdc264a51a785ba97acb284818e24cf6cdd5",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1J1Nhd1dB_uYlg4CA7MnUsAJk3mUNwIoz",
+      "title": "ShadowAssaultFrigate1.pdf",
+      "mime": "application/pdf",
+      "size": "97137",
+      "publicationFolder": "Babcom",
+      "sha256": "d19a9806c6e7fd0e62c580e72b33c517afdf7c68734d975b71c489310ad2edbd",
+      "matched": [],
+      "status": "additional-source-authority-review"
+    },
+    {
+      "id": "1cXPdrc1d-jbfVFpZ1rWrdjWBGpRZiseS",
+      "title": "ShadowCarrier.jpg",
+      "mime": "image/jpeg",
+      "size": "215622",
+      "publicationFolder": "Babcom",
+      "sha256": "7cfb1c17f3c84f700c5ea3080ae5e1d71c66b949a123a250c90acacc9b88f39f",
       "matched": [],
       "status": "additional-source-authority-review"
     }
