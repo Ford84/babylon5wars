@@ -1,0 +1,1521 @@
+{
+  "stage": "R1B.1C.3D.3A.2",
+  "files": [
+    {
+      "id": "1kNLBqQs08wB-ZssPrJWCRiEfvh9C9CmX",
+      "title": "earth delphi advanced scout.pdf",
+      "mime": "application/pdf",
+      "size": "223240",
+      "publicationFolder": "Showdowns-3",
+      "sha256": "a2f61c8ccb9c73b677dbb8d8605cdb90fd42e0d3761ac469af94a3cb1bbf7f4f",
+      "matched": [
+        "earth-delphi-v1-2e-s3"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "1McLoS3vMc8623BX5q4d1H1K_DQKXB89S",
+      "title": "earth warlock.pdf",
+      "mime": "application/pdf",
+      "size": "390041",
+      "publicationFolder": "Showdowns-3",
+      "sha256": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+      "matched": [
+        "earth-warlock-v1-2e-s3"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "1dBFRZ3A4WUth_E8ZTPxS4ceiNp7sSlLa",
+      "title": "earth laertes corvette.pdf",
+      "mime": "application/pdf",
+      "size": "162248",
+      "publicationFolder": "Showdowns-3",
+      "sha256": "cb7a0b817368174c025f98b9277a2eab400bd7ff361e3416cab9974335e813a2",
+      "matched": [
+        "earth-laertes-police-corvette-v1-2e-v3"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "16a8MXn0UxsVIaq1qMkrp0pNLDQHiV42p",
+      "title": "earth hyperion-alpha cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "227351",
+      "publicationFolder": "Dilgar Invasion",
+      "sha256": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+      "matched": [
+        "earth-hyperion-alpha-v1-2e-dw"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "1nsHC_eeozk3YsqoLWATpYncF1_BGUri0",
+      "title": "earth olympus-alpha corvette.pdf",
+      "mime": "application/pdf",
+      "size": "229616",
+      "publicationFolder": "Dilgar Invasion",
+      "sha256": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+      "matched": [
+        "earth-olympus-alpha-v1-2e-dw"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "1yBmtpxMhwcd66WY6Nr_1ve_IiglQySaJ",
+      "title": "earth tantalus assault transport.pdf",
+      "mime": "application/pdf",
+      "size": "72204",
+      "publicationFolder": "Variants-4",
+      "sha256": "6bb4aea355b1dec4b5df2a6a6189c2169c70b8e464fd7a186267860c703dc4a2",
+      "matched": [],
+      "batch": 1
+    },
+    {
+      "id": "1dsKpsok0y3qDXDDiqZFY1ewdMVKNV78m",
+      "title": "earth orion-upgraded starbase.pdf",
+      "mime": "application/pdf",
+      "size": "77086",
+      "publicationFolder": "Variants-4",
+      "sha256": "2b15ccbab213187fc778829d5ceb0dadc5016cc4d3ff69472d1111b52c73e471",
+      "matched": [],
+      "batch": 1
+    },
+    {
+      "id": "1vreUW2RH_T6QhDTiux_fUY0KOOxILYaF",
+      "title": "earth hyperion patrol cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "91065",
+      "publicationFolder": "Variants-4",
+      "sha256": "f41c5c2cbcab8f303e199c0357c4de8a8c2ef142136307c7c0f9c189f0355db1",
+      "matched": [
+        "earth-hyperion-patrol-cruiser-v2-2e-v4"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "1d7BtguAcpqSyivXUz3pw2AP21K2NUb5B",
+      "title": "earth hephaestus small base.pdf",
+      "mime": "application/pdf",
+      "size": "118229",
+      "publicationFolder": "Showdowns-10",
+      "sha256": "06f7bcfca4305321841eea467684f1f6a4e10fa602f21075a0c78ed71d61d816",
+      "matched": [],
+      "batch": 1
+    },
+    {
+      "id": "1GdGVsYSMRO3rpB8svHIXa7Cl4yA1z_2p",
+      "title": "earth laertes assault corvette.pdf",
+      "mime": "application/pdf",
+      "size": "134977",
+      "publicationFolder": "Showdowns-10",
+      "sha256": "d6cd10d3d2a275c87bbff49fa981a7b76578548a55d879e1ef1eee3e9ef3e032",
+      "matched": [],
+      "batch": 1
+    },
+    {
+      "id": "1ctaq8j9bWXLnJgUZZkcQPHmgKefecloR",
+      "title": "earth artemis gunship.pdf",
+      "mime": "application/pdf",
+      "size": "140383",
+      "publicationFolder": "Showdowns-10",
+      "sha256": "b998223dce341d6e89780b339f1c3380ff9693bbf2f8d6c4ef4f69a9e8bf0bf5",
+      "matched": [
+        "earth-artemis-gunship-v1-2-2e-s10"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "170UPYb88Se_wdJa3RiYk7Cky0xp7VMHI",
+      "title": "earth artemis alpha.pdf",
+      "mime": "application/pdf",
+      "size": "252463",
+      "publicationFolder": "Variants-3",
+      "sha256": "b65859b9f2da2fb4b04605429cb0633472c3ac020e30ffa0172ae36973b9c106",
+      "matched": [
+        "earth-artemis-alpha-v1-2e-v3"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "1PJ2PzqvOgZ58jQi4jSFY5_71dx0n86SC",
+      "title": "earth hecate-alpha cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "228527",
+      "publicationFolder": "Variants-3",
+      "sha256": "360793ed1c0f4bd0cf7914782aa834bc0554c8a58be24b425089e730960bf0f7",
+      "matched": [
+        "earth-hecate-alpha-v1-2e-v3"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "1e2A25xLbGgbVw8RvvJ11N6qFpH59PAnn",
+      "title": "earth hecate-beta cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "242499",
+      "publicationFolder": "Variants-3",
+      "sha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+      "matched": [
+        "earth-hecate-beta-v1-2e-v3"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "1Ky32rlPzTefQiHV1xLow3mkq0LsBm4oI",
+      "title": "earth oracle light cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "246396",
+      "publicationFolder": "Variants-3",
+      "sha256": "44de0c798fa176cb1e2cd3fae3e0dce80ce533fbc39cc12d0dc348a154dcf22d",
+      "matched": [
+        "earth-oracle-light-cruiser-v1-2e-v3"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "1WAcaV4qlkTnT-108oujixIIVwQD7vWXn",
+      "title": "earth tethys plasma variant.pdf",
+      "mime": "application/pdf",
+      "size": "193968",
+      "publicationFolder": "Variants-3",
+      "sha256": "6687f59437a4dc3cccd8d71fe46a7427832385cdf2165fa5238b264068ce3952",
+      "matched": [
+        "earth-tethys-plasma-boat-v1-2e-v3"
+      ],
+      "batch": 1
+    },
+    {
+      "id": "1tMqMQZK0MfAi8p8M0RYHB5c_uHUbp7G6",
+      "title": "earth avenger-beta carrier.pdf",
+      "mime": "application/pdf",
+      "size": "259567",
+      "sha256": "e842ee97b2fd23a92c36f5673b150114663fef9e3bb5ab8a5d6b92e2c9b37274",
+      "matched": [
+        "earth-avenger-beta-v2-2e-sf2"
+      ],
+      "batch": 2
+    },
+    {
+      "id": "1F-qlzZPJaRYPf47RloKtM90QaZD3m8pb",
+      "title": "earth cronos attack frigate.pdf",
+      "mime": "application/pdf",
+      "size": "202298",
+      "sha256": "8bff886ccf13ae1f72122f1f1ee599c04dfe6c92cc95b37471852fff06f86d7b",
+      "matched": [
+        "earth-cronos-attack-frigate-v2-2e-sf2"
+      ],
+      "batch": 2
+    },
+    {
+      "id": "1G31ImWks4kmYrsz49y2MnFgO7moZ37F3",
+      "title": "earth nova starfury.pdf",
+      "mime": "application/pdf",
+      "size": "206900",
+      "sha256": "d6416671ea0a2e974f96dfaa6393b0603f69c5412a034ef9482ae88baf3b3fd3",
+      "matched": [],
+      "batch": 2
+    },
+    {
+      "id": "1I37X9nxan6Or6Th1zPNHj924MAWToKAN",
+      "title": "earth nova-alpha dreadnought.pdf",
+      "mime": "application/pdf",
+      "size": "263660",
+      "sha256": "9c0b2ab8bbe6c637a783870805412f41310ce8feb96c7b9c751a5c72144d3075",
+      "matched": [
+        "earth-nova-alpha-v2-2e-sf2"
+      ],
+      "batch": 2
+    },
+    {
+      "id": "1vlwTi0pRbZxzvOLgjfN967Cgng-43gLa",
+      "title": "earth orestes-gamma.pdf",
+      "mime": "application/pdf",
+      "size": "277437",
+      "sha256": "e53bfc3349721a9215008a5492b9d9d22f49e043627d9e5770fa07121c04937b",
+      "matched": [
+        "earth-orestes-gamma-v2-2e-sf2"
+      ],
+      "batch": 2
+    },
+    {
+      "id": "19Fnk5ubPdfTQOp6mrZSnvc4otIeCHLWO",
+      "title": "earth starfury gamma.pdf",
+      "mime": "application/pdf",
+      "size": "255290",
+      "sha256": "0102fa4166fa05afb36d8c0daf19b970d4beed15e3b162520881292c7bd9600e",
+      "matched": [],
+      "batch": 2
+    },
+    {
+      "id": "1RNRY6ujomOPWjzWj_ftcfjUJMZm6Q1Ix",
+      "title": "earth tiger starfury.pdf",
+      "mime": "application/pdf",
+      "size": "200684",
+      "sha256": "89d391b0290cf9839c9a701a302b05fb97141315362d6de5568a3bbed766948e",
+      "matched": [],
+      "batch": 2
+    },
+    {
+      "id": "1Fq6MQkMPoEYV7KRd9QUoqgIBMCsbVDli",
+      "title": "earth apollo bombardment cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "261937",
+      "sha256": "e0ed29fc11ef11f9ef94d3a9d472ac397cb6670cfb7e69a2128ab57017573fb4",
+      "matched": [
+        "earth-apollo-v2-2e-sf2"
+      ],
+      "batch": 2
+    },
+    {
+      "id": "1ieobffCCAkaQvwDGsn3aKgHJ6VU02Nyx",
+      "title": "earth thunderbolt.pdf",
+      "mime": "application/pdf",
+      "size": "371817",
+      "sha256": "ce55f98d43368b85898267e1f134bb5aa966c18cf024547241719a857dcf0773",
+      "matched": [],
+      "batch": 2
+    },
+    {
+      "id": "1vrH12zdAbqRjeky_8Pwv8dMm4BvZgFhk",
+      "title": "earth tethys.pdf",
+      "mime": "application/pdf",
+      "size": "198457",
+      "sha256": "9abd7734083ad4f3b1e5ab46dbf567cec238f36e9423da7649c42453468c5ef2",
+      "matched": [
+        "earth-tethys-v2-2e-sf"
+      ],
+      "batch": 2
+    },
+    {
+      "id": "1zmyFvR41BAHqbMe8pAW7v5-Jolv0NDfS",
+      "title": "earth tethys police leader.pdf",
+      "mime": "application/pdf",
+      "size": "198035",
+      "sha256": "3f621f71506a2f20a458301b71c4c32653f6ad909a1c05375061d8fcf356fe35",
+      "matched": [
+        "earth-tethys-police-leader-v2-2e-sf"
+      ],
+      "batch": 2
+    },
+    {
+      "id": "18VVOx_UF_3VA-9-lxF-sJh6J5Jp4cXGd",
+      "title": "earth tethys missile boat.pdf",
+      "mime": "application/pdf",
+      "size": "203139",
+      "sha256": "87cdf4fec0c58f48505b23be5c17030d3daa2a7c425f2528193d0c442eafbda5",
+      "matched": [
+        "earth-tethys-missile-boat-v2-2e-sf"
+      ],
+      "batch": 2
+    },
+    {
+      "id": "1r5CM088YgMgBTmz3iA_gIBfAE6dYVWYb",
+      "title": "earth tethys laser variant.pdf",
+      "mime": "application/pdf",
+      "size": "196646",
+      "sha256": "9fde7971a484ecaaf53a9b36af491772f72cc7183fee4ddcb3a5ac28272d3dec",
+      "matched": [
+        "earth-tethys-laser-boat-v2-2e-sf"
+      ],
+      "batch": 2
+    },
+    {
+      "id": "1vDGghM5AGJb8iuFAQO2prroL8HQ1W-YN",
+      "title": "earth tethys escort carrier.pdf",
+      "mime": "application/pdf",
+      "size": "199805",
+      "sha256": "2a2560fec576a8059f323686e23547f9d54f280dc8a691d9429dd7162db6bc8a",
+      "matched": [],
+      "batch": 2
+    },
+    {
+      "id": "1fuoCbGuBVnMAVClen6k_A_lC8n_UoqDc",
+      "title": "earth starfury.pdf",
+      "mime": "application/pdf",
+      "size": "254928",
+      "sha256": "7d67a8d3b00c0691122c6fca069358f9cacf824965a8227d6c0e8839f094713b",
+      "matched": [],
+      "batch": 2
+    },
+    {
+      "id": "1F7TPp3aaTXOOBUvYLmNanHdGKqJSM9g2",
+      "title": "earth shadow omega.pdf",
+      "mime": "application/pdf",
+      "size": "297362",
+      "sha256": "9720c7b77ac4644e3e5b9a30a0e9212c7781b715e23d8f364d4688b91b12aa47",
+      "matched": [],
+      "batch": 2
+    },
+    {
+      "id": "10zbLlmA5mjXkzhhYiZhfLv9eVI7qwYId",
+      "title": "earth sagittairus.pdf",
+      "mime": "application/pdf",
+      "size": "275754",
+      "sha256": "a1043d1ddfd34df16c8465d8dcac7070c676fc9b755b0db834c4c692daf0a99b",
+      "matched": [
+        "earth-sagittarius-v2-2e-sf"
+      ],
+      "batch": 2
+    },
+    {
+      "id": "16GNGwW_-GuasTCkb6zCnzM6xUiv7b1Qu",
+      "title": "earth poseidon.pdf",
+      "mime": "application/pdf",
+      "size": "316113",
+      "sha256": "4d43134e4f96795a2cb83f08386071b874b1f201419d60cfb23e2e4baf480edd",
+      "matched": [
+        "earth-poseidon-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "12SPVhCKtv3EUsNZ0YfYgKjrWsbNvJq-I",
+      "title": "earth osat.pdf",
+      "mime": "application/pdf",
+      "size": "254214",
+      "sha256": "4b121d2ece0ff10579fa3bfcfce240faa92c31d7863cee842c9827506a048b35",
+      "matched": [
+        "earth-osat-standard-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1dBkwnyqd3dcCby1CW9hupCEamTTiZBvN",
+      "title": "earth osat heavy.pdf",
+      "mime": "application/pdf",
+      "size": "272655",
+      "sha256": "ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62",
+      "matched": [
+        "earth-osat-heavy-alpha-v2-2e-sf",
+        "earth-osat-heavy-beta-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1BnZ9RT0BzDf_Tx19Ewo_i4XYFG9nHTNt",
+      "title": "earth orion.pdf",
+      "mime": "application/pdf",
+      "size": "255769",
+      "sha256": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+      "matched": [
+        "earth-orion-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1gAcIyM1BIgCtWTH888s9B9b3ZgRVNkwd",
+      "title": "earth orestes.pdf",
+      "mime": "application/pdf",
+      "size": "286172",
+      "sha256": "80cb2352ff8f3ed43878e88b1b70bd24ae4fc53551727c84e51b8155f8e41601",
+      "matched": [
+        "earth-orestes-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1wPwOhptvB9Qr_jovGuIfmNr8Yhw7y8TA",
+      "title": "earth oracle.pdf",
+      "mime": "application/pdf",
+      "size": "252892",
+      "sha256": "e51647445377d6bae11e7965e97f082cecfaf1dd935923d26c7cd7d17972d09e",
+      "matched": [
+        "earth-oracle-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1JEaWm0Zt4Keb1ni0RLi-w6LfsI9n5JQr",
+      "title": "earth omega.pdf",
+      "mime": "application/pdf",
+      "size": "618404",
+      "sha256": "518ec9a6f62b6faf1e2cc7fcb49733396be39dfee913fbc0bae21894dabfe6d6",
+      "matched": [
+        "earth-omega-v3-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "19-NvFAPNGfttuuK1jPJ5DCB_F8ZcTbd9",
+      "title": "earth omega pulse.pdf",
+      "mime": "application/pdf",
+      "size": "627435",
+      "sha256": "fc7b18b26b01008add471475e578514dbf5385205ebe8333adc13adb646ae796",
+      "matched": [
+        "earth-omega-pulse-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1ggIt2Y5KEb6jBqAfO7UOhvYfS2Jp9e1f",
+      "title": "earth omega command destroyer.pdf",
+      "mime": "application/pdf",
+      "size": "623270",
+      "sha256": "e10007d9f4ea987dfb554127e16b5d6d9402b4649d759984321e699766685aa1",
+      "matched": [
+        "earth-omega-command-destroyer-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "172MrhfT50SIWS8vSFkkdXO117K8suf_l",
+      "title": "earth olympus.pdf",
+      "mime": "application/pdf",
+      "size": "287197",
+      "sha256": "dfb73433145f521b3575cf46c90dcb81ff157d7b558a4b6d764af4bd924e9dd0",
+      "matched": [
+        "earth-olympus-v3-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "10ZjERhf6IPPuy72d_NpPG6IpH0Ak_cdZ",
+      "title": "earth olympus gunship.pdf",
+      "mime": "application/pdf",
+      "size": "277892",
+      "sha256": "d73120eec41bab8665ae7de03df29382706654869aad6c07ca4b6538d275da02",
+      "matched": [
+        "earth-olympus-gunship-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1Gs4f6H4SXyX2PRLm7v5C7uLk5hb2SMdZ",
+      "title": "earth nova.pdf",
+      "mime": "application/pdf",
+      "size": "412773",
+      "sha256": "d215f237e0a582829694b2155359d6af87e51d6579cd16ad3f1fd052f51cbdf4",
+      "matched": [
+        "earth-nova-v3-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "103iMteLi8amEjpv9fPMQl_NKVO5L5Yos",
+      "title": "earth hyperion.pdf",
+      "mime": "application/pdf",
+      "size": "307611",
+      "sha256": "abaee77fdbfcd03a006b981cff41f82e07caa4afd35cde79ac3b593e55071e59",
+      "matched": [
+        "earth-hyperion-v3-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "17cVeUPl33Xb00AJM9mTOGFLt4kr5MK4J",
+      "title": "earth hyperion rail cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "300877",
+      "sha256": "10ef3d65087b964dbec153f4f55092e5e32b3b394b999bb369634e2a38d8d42f",
+      "matched": [
+        "earth-hyperion-rail-cruiser-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1j5UqHrIOOokTR4vHZYa3sJcwnDwffykv",
+      "title": "earth hyperion pulse cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "307570",
+      "sha256": "61e5c7b5fda3db951feeb815c1ed5adc1da09542db69d745178d9814d6dc2422",
+      "matched": [
+        "earth-hyperion-pulse-cruiser-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1_zWWflhU33J91IZr7WOPv_LtO_KQU-ZH",
+      "title": "earth hyperion missile cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "317115",
+      "sha256": "cd31994b56077eafe4078dfa5e7a23ba433c8703ef845ef36ba8ea8bcdda3a84",
+      "matched": [
+        "earth-hyperion-missile-cruiser-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1w9WkcIafCUdP6DFAW-R-q2tf0THwRmv5",
+      "title": "earth hyperion command cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "304530",
+      "sha256": "daa73df1f732ca12286f905983b2fa74fbe058667ac3938a75a71f22dc5a8787",
+      "matched": [
+        "earth-hyperion-command-cruiser-v2-2e-sf"
+      ],
+      "batch": 3
+    },
+    {
+      "id": "1wHsU3BmA2IMp_B0F4i12m_2Ieun1dpwO",
+      "title": "earth hyperion assault cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "318349",
+      "sha256": "0c32f709ec15c10a0e020ba8b6f58198504f94cea54dd8f7ec107bdde215246b",
+      "matched": [],
+      "batch": 4
+    },
+    {
+      "id": "1k7kLj4Lyw-ypwGNz04sw_I6AWiI_94E8",
+      "title": "earth hyperion aegis cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "309258",
+      "sha256": "70518d2be08b13e03ee88d63f84e94756b09e986d0e0d4ca72ecaea5192cc89a",
+      "matched": [
+        "earth-hyperion-aegis-cruiser-v2-2e-sf"
+      ],
+      "batch": 4
+    },
+    {
+      "id": "1TcEOHOPwnFxCCDHzhWMfxB4A4dwg13z6",
+      "title": "earth hermes.pdf",
+      "mime": "application/pdf",
+      "size": "215990",
+      "sha256": "b91646d4c672928f47e49e7bf1a2450329c0e6c2accc516a5cb1173c8d095ba8",
+      "matched": [
+        "earth-hermes-v2-2e-sf"
+      ],
+      "batch": 4
+    },
+    {
+      "id": "1N4LyX4mNvlNZ7jFdZI1Cwwd5MvgNtHVv",
+      "title": "earth explorer.pdf",
+      "mime": "application/pdf",
+      "size": "449786",
+      "sha256": "7f717bbe724b87cbbb09ba75d2ebdd2bc28b6c74a7f3715b92436f2c2e344c2f",
+      "matched": [],
+      "batch": 4
+    },
+    {
+      "id": "1fSUWTM43o2CWmib-4wAHuLyxYgJUbU1W",
+      "title": "earth earthforce one.pdf",
+      "mime": "application/pdf",
+      "size": "196821",
+      "sha256": "f0c17c163cb6c5e6fa912b19c9f2d1e65c3907e8e38130533322dfa0764f00a7",
+      "matched": [],
+      "batch": 4
+    },
+    {
+      "id": "1psBcrHBPUdwE3lM3kXrH39iE1dEn9aug",
+      "title": "earth badger.pdf",
+      "mime": "application/pdf",
+      "size": "221328",
+      "sha256": "1ede9d0ebd04f6246b7789bf9b0a7688daa69e650d0f7b3e9fb37500e3003c61",
+      "matched": [],
+      "batch": 4
+    },
+    {
+      "id": "1SCynsT3tnRkw-MsIxOLxaMsqbPdtv7LA",
+      "title": "earth b5 unrefitted.pdf",
+      "mime": "application/pdf",
+      "size": "246646",
+      "sha256": "fa3d57668f82be6e0840edcb6bebcacb10a04c440329a6aca84afa5170dd9875",
+      "matched": [],
+      "batch": 4
+    },
+    {
+      "id": "1PH5_DtYdSDBl45PJd46SB57RQ4Hgas_B",
+      "title": "earth b5 refitted.pdf",
+      "mime": "application/pdf",
+      "size": "276613",
+      "sha256": "6ecd2897558d5f030d58ba76e514f2905ff5865f25f230480aefe08e24a5d805",
+      "matched": [],
+      "batch": 4
+    },
+    {
+      "id": "1lWTkJgGhd0Q0zjG3qbKpdmcW6efHstwX",
+      "title": "earth avenger.pdf",
+      "mime": "application/pdf",
+      "size": "257062",
+      "sha256": "2d70f780b1fde687c3b23862637e8b158dd7f6eb356e9f438884df85eaf2577e",
+      "matched": [
+        "earth-avenger-v2-2e-sf"
+      ],
+      "batch": 4
+    },
+    {
+      "id": "13DNUp2E_DggzI8-_JgPiuMdYe9zNVbn6",
+      "title": "earth artemis heavy frigate.pdf",
+      "mime": "application/pdf",
+      "size": "262117",
+      "sha256": "b40663c8448bd205989c691083310f125783240f59ddedcc93abea6eec340326",
+      "matched": [
+        "earth-artemis-v2-2e-sf"
+      ],
+      "batch": 4
+    },
+    {
+      "id": "1RseMdP28gGR1MYIBAxREiFAu5xbS7Eng",
+      "title": "earth artemis escort frigate.pdf",
+      "mime": "application/pdf",
+      "size": "261307",
+      "sha256": "436e2a887e1836d28a43e79a18200bb1085c6ce2ff6d15fa20ed5be1a223f260",
+      "matched": [
+        "earth-artemis-escort-frigate-v2-2e-sf"
+      ],
+      "batch": 4
+    },
+    {
+      "id": "1o390zZwE0E0zrNIlF1e7HtaRNLj5nwNu",
+      "title": "ea epimetheus.pdf",
+      "mime": "application/pdf",
+      "size": "364406",
+      "sha256": "f3813774680ce3351530c3d073c5bf8eb1e9c43de5242fd3a02a2e1d876fcc50",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "13FdzyJyk8CupIOcBB0hrLVfdTDCZ24IO",
+      "title": "earth fighters.pdf",
+      "mime": "application/pdf",
+      "size": "1304167",
+      "sha256": "f30bc15d129401e7a42ba5e63913286a52077a231a2cb51e808ede07bfb2256b",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1oFT43UV6rCidgP-NgLPV4hUxQ1G98I-S",
+      "title": "EA Big Carriers.pdf",
+      "mime": "application/pdf",
+      "size": "263191",
+      "sha256": "3d75e94cf6f24f0d7f452a7202e459a4f0ae01f9b059dd794d8c18695c469c59",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1g7noRrQZ-_-xZM7v0__gbcnKduUV0HHq",
+      "title": "arctic-a.pdf",
+      "mime": "application/pdf",
+      "size": "385185",
+      "sha256": "8c0bce36f096737da97af52da994c70828aa799e463500c3064c96b4e599375f",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1TgqrgMncTqzAcd7_HocTB_2qouF2VUMa",
+      "title": "cyclops-a.pdf",
+      "mime": "application/pdf",
+      "size": "330688",
+      "sha256": "3318e3cef99b6e53432ab6175e97edda2db664f00bda9a90b189757f64700ba1",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1kR6wFMSXsx_Sjke_UiSMueBvS520tQQg",
+      "title": "EA Tyche-Alpha.pdf",
+      "mime": "application/pdf",
+      "size": "125699",
+      "sha256": "8f83cd3721118c1a302fbdc66906c600d12c13dc2729a3028aab0dc6194692bf",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "19I0Z0hf9oXy_qNKv3RzJlTKhxhm5ryRU",
+      "title": "xanthus-alpha.pdf",
+      "mime": "application/pdf",
+      "size": "52606",
+      "sha256": "3a79d9c75e3285e37233234dc12ca31bfc79d8ccfd0d6d0b1f36a23795a18c9f",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1m7urbp-CV1f4AQHwfA0rN2Fy2PbASJh0",
+      "title": "kittyhawk.pdf",
+      "mime": "application/pdf",
+      "size": "79998",
+      "sha256": "3027429971290e58c873b63ce1ad87cd694c0d6d9c1805804f3965474f3ec164",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1uNl8pZt3xoGsVyFwz6fta3sSDScgewmY",
+      "title": "cotten.pdf",
+      "mime": "application/pdf",
+      "size": "199255",
+      "sha256": "b8fe62663280867991632ef56a5cf9b7308468752e069b56dac2ee292064377b",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1fcFNdjrymWzEML2p3pHoZdXYx0e_FHbh",
+      "title": "oracle.pdf",
+      "mime": "application/pdf",
+      "size": "104869",
+      "sha256": "d9607464f573a6289ccaac89bbe7c3ab9a75042eecdd20f73777d3da2115558f",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "13SQrEKwLbAHr88pQE7WMmuanTm4VL51u",
+      "title": "orestes.pdf",
+      "mime": "application/pdf",
+      "size": "132142",
+      "sha256": "8a3bd7888ababc30473d5884c7ce2800543945fb5e0f2ff31ee90fb109f32d42",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1D5mr269Hvdeujm5tVgg-YaT-BM61McPw",
+      "title": "orion.pdf",
+      "mime": "application/pdf",
+      "size": "113915",
+      "sha256": "60b92a88cac2e4c8ce66bc5ca57129c53e73e777ce63959d943dd91d482f1507",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1EfjuhKf4BQIRpwF1xi0jX4AaDEdi4YbP",
+      "title": "nova-dsx.pdf",
+      "mime": "application/pdf",
+      "size": "99872",
+      "sha256": "06edef63ad69805dc49addf5949090decebe422aa575644ac6a58b0c392b3b9e",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1ajttvjZcFppPOhWHI8LwqmgJ0VeyQvbe",
+      "title": "hyperion-eta.pdf",
+      "mime": "application/pdf",
+      "size": "83077",
+      "sha256": "26c9149b0db8529a534b458011617d1dca1b95515c959d7bf51f09cc60d81905",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1NfxlwCTAU2cMPO1N5Exex17BBnl_RQEj",
+      "title": "laertes.pdf",
+      "mime": "application/pdf",
+      "size": "86821",
+      "sha256": "90d44da4de6372083fc7b08629212e8cc881f5583527d6043d9d54feef7e3d88",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1gKUAMtPoYZEBuLr9-B7buLDm2hEmti3-",
+      "title": "avenger.pdf",
+      "mime": "application/pdf",
+      "size": "87386",
+      "sha256": "7b3f85fae8f98e6753f4ec655ed68908e70c72bbb093a9ba688d6a16023bfb68",
+      "matched": [],
+      "batch": 5
+    },
+    {
+      "id": "1-fsQ3HWko75e9jf51Bjf09QCWoHgb7Hd",
+      "title": "hermes.pdf",
+      "mime": "application/pdf",
+      "size": "86181",
+      "sha256": "a9aad9db9967c11df3ddf2bd7bd88bc995b6494e1525778e4aaf859e17219d7d",
+      "matched": [],
+      "batch": 5
+    }
+  ],
+  "rows": [
+    {
+      "id": "earth-artemis-v2-2e-sf",
+      "name": "Artemis Heavy Frigate (Beta Model)",
+      "expected": "b40663c8448bd205989c691083310f125783240f59ddedcc93abea6eec340326",
+      "matches": [
+        "earth artemis heavy frigate.pdf"
+      ]
+    },
+    {
+      "id": "earth-hermes-v2-2e-sf",
+      "name": "Hermes Priority Transport (Beta Model)",
+      "expected": "b91646d4c672928f47e49e7bf1a2450329c0e6c2accc516a5cb1173c8d095ba8",
+      "matches": [
+        "earth hermes.pdf"
+      ]
+    },
+    {
+      "id": "earth-olympus-v3-2e-sf",
+      "name": "Olympus Corvette (Delta Model)",
+      "expected": "dfb73433145f521b3575cf46c90dcb81ff157d7b558a4b6d764af4bd924e9dd0",
+      "matches": [
+        "earth olympus.pdf"
+      ]
+    },
+    {
+      "id": "earth-tethys-v2-2e-sf",
+      "name": "Tethys Police Cutter (Kappa Model)",
+      "expected": "9abd7734083ad4f3b1e5ab46dbf567cec238f36e9423da7649c42453468c5ef2",
+      "matches": [
+        "earth tethys.pdf"
+      ]
+    },
+    {
+      "id": "earth-hyperion-v3-2e-sf",
+      "name": "Hyperion Heavy Cruiser (Theta Model)",
+      "expected": "abaee77fdbfcd03a006b981cff41f82e07caa4afd35cde79ac3b593e55071e59",
+      "matches": [
+        "earth hyperion.pdf"
+      ]
+    },
+    {
+      "id": "earth-nova-v3-2e-sf",
+      "name": "Nova Dreadnought (Beta Model)",
+      "expected": "d215f237e0a582829694b2155359d6af87e51d6579cd16ad3f1fd052f51cbdf4",
+      "matches": [
+        "earth nova.pdf"
+      ]
+    },
+    {
+      "id": "earth-omega-v3-2e-sf",
+      "name": "Omega Destroyer (Alpha Model)",
+      "expected": "518ec9a6f62b6faf1e2cc7fcb49733396be39dfee913fbc0bae21894dabfe6d6",
+      "matches": [
+        "earth omega.pdf"
+      ]
+    },
+    {
+      "id": "earth-oracle-v2-2e-sf",
+      "name": "Oracle Scout Cruiser (Gamma Model)",
+      "expected": "e51647445377d6bae11e7965e97f082cecfaf1dd935923d26c7cd7d17972d09e",
+      "matches": [
+        "earth oracle.pdf"
+      ]
+    },
+    {
+      "id": "earth-orestes-v2-2e-sf",
+      "name": "Orestes System Monitor (Epsilon Model)",
+      "expected": "80cb2352ff8f3ed43878e88b1b70bd24ae4fc53551727c84e51b8155f8e41601",
+      "matches": [
+        "earth orestes.pdf"
+      ]
+    },
+    {
+      "id": "earth-artemis-escort-frigate-v2-2e-sf",
+      "name": "Artemis Escort Frigate (Zeta Model)",
+      "expected": "436e2a887e1836d28a43e79a18200bb1085c6ce2ff6d15fa20ed5be1a223f260",
+      "matches": [
+        "earth artemis escort frigate.pdf"
+      ]
+    },
+    {
+      "id": "earth-cronos-attack-frigate-v2-2e-sf2",
+      "name": "Cronos Attack Frigate (Alpha Model)",
+      "expected": "8bff886ccf13ae1f72122f1f1ee599c04dfe6c92cc95b37471852fff06f86d7b",
+      "matches": [
+        "earth cronos attack frigate.pdf"
+      ]
+    },
+    {
+      "id": "earth-hyperion-rail-cruiser-v2-2e-sf",
+      "name": "Hyperion Rail Cruiser (Zeta Model)",
+      "expected": "10ef3d65087b964dbec153f4f55092e5e32b3b394b999bb369634e2a38d8d42f",
+      "matches": [
+        "earth hyperion rail cruiser.pdf"
+      ]
+    },
+    {
+      "id": "earth-tethys-laser-boat-v2-2e-sf",
+      "name": "Tethys Laser Boat (Eta Model)",
+      "expected": "9fde7971a484ecaaf53a9b36af491772f72cc7183fee4ddcb3a5ac28272d3dec",
+      "matches": [
+        "earth tethys laser variant.pdf"
+      ]
+    },
+    {
+      "id": "earth-tethys-police-leader-v2-2e-sf",
+      "name": "Tethys Police Leader (Iota Model)",
+      "expected": "3f621f71506a2f20a458301b71c4c32653f6ad909a1c05375061d8fcf356fe35",
+      "matches": [
+        "earth tethys police leader.pdf"
+      ]
+    },
+    {
+      "id": "earth-olympus-gunship-v2-2e-sf",
+      "name": "Olympus Gunship (Beta Model)",
+      "expected": "d73120eec41bab8665ae7de03df29382706654869aad6c07ca4b6538d275da02",
+      "matches": [
+        "earth olympus gunship.pdf"
+      ]
+    },
+    {
+      "id": "earth-artemis-gunship-v1-2-2e-s10",
+      "name": "Artemis Gunship (Gamma Model)",
+      "expected": "b998223dce341d6e89780b339f1c3380ff9693bbf2f8d6c4ef4f69a9e8bf0bf5",
+      "matches": [
+        "earth artemis gunship.pdf"
+      ]
+    },
+    {
+      "id": "earth-tethys-plasma-boat-v1-2e-v3",
+      "name": "Tethys Plasma Boat (Epsilon Model)",
+      "expected": "6687f59437a4dc3cccd8d71fe46a7427832385cdf2165fa5238b264068ce3952",
+      "matches": [
+        "earth tethys plasma variant.pdf"
+      ]
+    },
+    {
+      "id": "earth-oracle-light-cruiser-v1-2e-v3",
+      "name": "Oracle Light Cruiser (Delta Model)",
+      "expected": "44de0c798fa176cb1e2cd3fae3e0dce80ce533fbc39cc12d0dc348a154dcf22d",
+      "matches": [
+        "earth oracle light cruiser.pdf"
+      ]
+    },
+    {
+      "id": "earth-tethys-missile-boat-v2-2e-sf",
+      "name": "Tethys Missile Boat (Zeta Model)",
+      "expected": "87cdf4fec0c58f48505b23be5c17030d3daa2a7c425f2528193d0c442eafbda5",
+      "matches": [
+        "earth tethys missile boat.pdf"
+      ]
+    },
+    {
+      "id": "earth-artemis-alpha-v1-2e-v3",
+      "name": "Artemis Heavy Frigate (Alpha Model)",
+      "expected": "b65859b9f2da2fb4b04605429cb0633472c3ac020e30ffa0172ae36973b9c106",
+      "matches": [
+        "earth artemis alpha.pdf"
+      ]
+    },
+    {
+      "id": "earth-laertes-police-corvette-v1-2e-v3",
+      "name": "Laertes Police Corvette (Gamma Model)",
+      "expected": "cb7a0b817368174c025f98b9277a2eab400bd7ff361e3416cab9974335e813a2",
+      "matches": [
+        "earth laertes corvette.pdf"
+      ]
+    },
+    {
+      "id": "earth-hecate-alpha-v1-2e-v3",
+      "name": "Hecate Testbed Cruiser (Alpha Model)",
+      "expected": "360793ed1c0f4bd0cf7914782aa834bc0554c8a58be24b425089e730960bf0f7",
+      "matches": [
+        "earth hecate-alpha cruiser.pdf"
+      ]
+    },
+    {
+      "id": "earth-hyperion-patrol-cruiser-v2-2e-v4",
+      "name": "Hyperion Patrol Cruiser (Eta Model)",
+      "expected": "f41c5c2cbcab8f303e199c0357c4de8a8c2ef142136307c7c0f9c189f0355db1",
+      "matches": [
+        "earth hyperion patrol cruiser.pdf"
+      ]
+    },
+    {
+      "id": "earth-hyperion-pulse-cruiser-v2-2e-sf",
+      "name": "Hyperion Pulse Cruiser (Delta Model)",
+      "expected": "61e5c7b5fda3db951feeb815c1ed5adc1da09542db69d745178d9814d6dc2422",
+      "matches": [
+        "earth hyperion pulse cruiser.pdf"
+      ]
+    },
+    {
+      "id": "earth-olympus-alpha-v1-2e-dw",
+      "name": "Olympus Corvette (Alpha Model)",
+      "expected": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+      "matches": [
+        "earth olympus-alpha corvette.pdf"
+      ]
+    },
+    {
+      "id": "earth-hyperion-alpha-v1-2e-dw",
+      "name": "Hyperion Heavy Cruiser (Alpha Model)",
+      "expected": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+      "matches": [
+        "earth hyperion-alpha cruiser.pdf"
+      ]
+    },
+    {
+      "id": "earth-hyperion-missile-cruiser-v2-2e-sf",
+      "name": "Hyperion Missile Cruiser (Beta Model)",
+      "expected": "cd31994b56077eafe4078dfa5e7a23ba433c8703ef845ef36ba8ea8bcdda3a84",
+      "matches": [
+        "earth hyperion missile cruiser.pdf"
+      ]
+    },
+    {
+      "id": "earth-hecate-beta-v1-2e-v3",
+      "name": "Hecate Bolt Cruiser (Beta Model)",
+      "expected": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+      "matches": [
+        "earth hecate-beta cruiser.pdf"
+      ]
+    },
+    {
+      "id": "earth-avenger-beta-v2-2e-sf2",
+      "name": "Avenger Heavy Carrier (Beta Model)",
+      "expected": "e842ee97b2fd23a92c36f5673b150114663fef9e3bb5ab8a5d6b92e2c9b37274",
+      "matches": [
+        "earth avenger-beta carrier.pdf"
+      ]
+    },
+    {
+      "id": "earth-avenger-v2-2e-sf",
+      "name": "Avenger Heavy Carrier (Gamma Model)",
+      "expected": "2d70f780b1fde687c3b23862637e8b158dd7f6eb356e9f438884df85eaf2577e",
+      "matches": [
+        "earth avenger.pdf"
+      ]
+    },
+    {
+      "id": "earth-poseidon-v2-2e-sf",
+      "name": "Poseidon Supercarrier (Alpha Model)",
+      "expected": "4d43134e4f96795a2cb83f08386071b874b1f201419d60cfb23e2e4baf480edd",
+      "matches": [
+        "earth poseidon.pdf"
+      ]
+    },
+    {
+      "id": "earth-osat-standard-v2-2e-sf",
+      "name": "EA Standard Orbital Satellite",
+      "expected": "4b121d2ece0ff10579fa3bfcfce240faa92c31d7863cee842c9827506a048b35",
+      "matches": [
+        "earth osat.pdf"
+      ]
+    },
+    {
+      "id": "earth-osat-heavy-alpha-v2-2e-sf",
+      "name": "EA Heavy Orbital Satellite (Alpha Laser)",
+      "expected": "ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62",
+      "matches": [
+        "earth osat heavy.pdf"
+      ]
+    },
+    {
+      "id": "earth-osat-heavy-beta-v2-2e-sf",
+      "name": "EA Heavy Orbital Satellite (Beta Particle)",
+      "expected": "ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62",
+      "matches": [
+        "earth osat heavy.pdf"
+      ]
+    },
+    {
+      "id": "earth-orion-v2-2e-sf",
+      "name": "EA Orion Starbase (Delta Model)",
+      "expected": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+      "matches": [
+        "earth orion.pdf"
+      ]
+    },
+    {
+      "id": "earth-hyperion-command-cruiser-v2-2e-sf",
+      "name": "EA Hyperion Command Cruiser (Epsilon Model)",
+      "expected": "daa73df1f732ca12286f905983b2fa74fbe058667ac3938a75a71f22dc5a8787",
+      "matches": [
+        "earth hyperion command cruiser.pdf"
+      ]
+    },
+    {
+      "id": "earth-delphi-v1-2e-s3",
+      "name": "EA Delphi Advanced Scout (Alpha Model)",
+      "expected": "a2f61c8ccb9c73b677dbb8d8605cdb90fd42e0d3761ac469af94a3cb1bbf7f4f",
+      "matches": [
+        "earth delphi advanced scout.pdf"
+      ]
+    },
+    {
+      "id": "earth-omega-pulse-v2-2e-sf",
+      "name": "EA Omega Destroyer (Beta Model)",
+      "expected": "fc7b18b26b01008add471475e578514dbf5385205ebe8333adc13adb646ae796",
+      "matches": [
+        "earth omega pulse.pdf"
+      ]
+    },
+    {
+      "id": "earth-orestes-gamma-v2-2e-sf2",
+      "name": "EA Orestes System Monitor (Gamma Model)",
+      "expected": "e53bfc3349721a9215008a5492b9d9d22f49e043627d9e5770fa07121c04937b",
+      "matches": [
+        "earth orestes-gamma.pdf"
+      ]
+    },
+    {
+      "id": "earth-sagittarius-v2-2e-sf",
+      "name": "EA Sagittarius Missile Cruiser (Beta Model)",
+      "expected": "a1043d1ddfd34df16c8465d8dcac7070c676fc9b755b0db834c4c692daf0a99b",
+      "matches": [
+        "earth sagittairus.pdf"
+      ]
+    },
+    {
+      "id": "earth-nova-alpha-v2-2e-sf2",
+      "name": "EA Nova Dreadnought (Alpha Model)",
+      "expected": "9c0b2ab8bbe6c637a783870805412f41310ce8feb96c7b9c751a5c72144d3075",
+      "matches": [
+        "earth nova-alpha dreadnought.pdf"
+      ]
+    },
+    {
+      "id": "earth-omega-command-destroyer-v2-2e-sf",
+      "name": "EA Omega Command Destroyer (Gamma Model)",
+      "expected": "e10007d9f4ea987dfb554127e16b5d6d9402b4649d759984321e699766685aa1",
+      "matches": [
+        "earth omega command destroyer.pdf"
+      ]
+    },
+    {
+      "id": "earth-apollo-v2-2e-sf2",
+      "name": "EA Apollo Bombardment Cruiser (Alpha Model)",
+      "expected": "e0ed29fc11ef11f9ef94d3a9d472ac397cb6670cfb7e69a2128ab57017573fb4",
+      "matches": [
+        "earth apollo bombardment cruiser.pdf"
+      ]
+    },
+    {
+      "id": "earth-warlock-v1-2e-s3",
+      "name": "EA Warlock Advanced Destroyer (Alpha Model)",
+      "expected": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+      "matches": [
+        "earth warlock.pdf"
+      ]
+    },
+    {
+      "id": "earth-hyperion-aegis-cruiser-v2-2e-sf",
+      "name": "Hyperion Aegis Cruiser (Lambda Model)",
+      "expected": "70518d2be08b13e03ee88d63f84e94756b09e986d0e0d4ca72ecaea5192cc89a",
+      "matches": [
+        "earth hyperion aegis cruiser.pdf"
+      ]
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "1yBmtpxMhwcd66WY6Nr_1ve_IiglQySaJ",
+      "title": "earth tantalus assault transport.pdf",
+      "mime": "application/pdf",
+      "size": "72204",
+      "publicationFolder": "Variants-4",
+      "sha256": "6bb4aea355b1dec4b5df2a6a6189c2169c70b8e464fd7a186267860c703dc4a2",
+      "matched": [],
+      "batch": 1,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1dsKpsok0y3qDXDDiqZFY1ewdMVKNV78m",
+      "title": "earth orion-upgraded starbase.pdf",
+      "mime": "application/pdf",
+      "size": "77086",
+      "publicationFolder": "Variants-4",
+      "sha256": "2b15ccbab213187fc778829d5ceb0dadc5016cc4d3ff69472d1111b52c73e471",
+      "matched": [],
+      "batch": 1,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1d7BtguAcpqSyivXUz3pw2AP21K2NUb5B",
+      "title": "earth hephaestus small base.pdf",
+      "mime": "application/pdf",
+      "size": "118229",
+      "publicationFolder": "Showdowns-10",
+      "sha256": "06f7bcfca4305321841eea467684f1f6a4e10fa602f21075a0c78ed71d61d816",
+      "matched": [],
+      "batch": 1,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1GdGVsYSMRO3rpB8svHIXa7Cl4yA1z_2p",
+      "title": "earth laertes assault corvette.pdf",
+      "mime": "application/pdf",
+      "size": "134977",
+      "publicationFolder": "Showdowns-10",
+      "sha256": "d6cd10d3d2a275c87bbff49fa981a7b76578548a55d879e1ef1eee3e9ef3e032",
+      "matched": [],
+      "batch": 1,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1G31ImWks4kmYrsz49y2MnFgO7moZ37F3",
+      "title": "earth nova starfury.pdf",
+      "mime": "application/pdf",
+      "size": "206900",
+      "sha256": "d6416671ea0a2e974f96dfaa6393b0603f69c5412a034ef9482ae88baf3b3fd3",
+      "matched": [],
+      "batch": 2,
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "19Fnk5ubPdfTQOp6mrZSnvc4otIeCHLWO",
+      "title": "earth starfury gamma.pdf",
+      "mime": "application/pdf",
+      "size": "255290",
+      "sha256": "0102fa4166fa05afb36d8c0daf19b970d4beed15e3b162520881292c7bd9600e",
+      "matched": [],
+      "batch": 2,
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "1RNRY6ujomOPWjzWj_ftcfjUJMZm6Q1Ix",
+      "title": "earth tiger starfury.pdf",
+      "mime": "application/pdf",
+      "size": "200684",
+      "sha256": "89d391b0290cf9839c9a701a302b05fb97141315362d6de5568a3bbed766948e",
+      "matched": [],
+      "batch": 2,
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "1ieobffCCAkaQvwDGsn3aKgHJ6VU02Nyx",
+      "title": "earth thunderbolt.pdf",
+      "mime": "application/pdf",
+      "size": "371817",
+      "sha256": "ce55f98d43368b85898267e1f134bb5aa966c18cf024547241719a857dcf0773",
+      "matched": [],
+      "batch": 2,
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "1vDGghM5AGJb8iuFAQO2prroL8HQ1W-YN",
+      "title": "earth tethys escort carrier.pdf",
+      "mime": "application/pdf",
+      "size": "199805",
+      "sha256": "2a2560fec576a8059f323686e23547f9d54f280dc8a691d9429dd7162db6bc8a",
+      "matched": [],
+      "batch": 2,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1fuoCbGuBVnMAVClen6k_A_lC8n_UoqDc",
+      "title": "earth starfury.pdf",
+      "mime": "application/pdf",
+      "size": "254928",
+      "sha256": "7d67a8d3b00c0691122c6fca069358f9cacf824965a8227d6c0e8839f094713b",
+      "matched": [],
+      "batch": 2,
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "1F7TPp3aaTXOOBUvYLmNanHdGKqJSM9g2",
+      "title": "earth shadow omega.pdf",
+      "mime": "application/pdf",
+      "size": "297362",
+      "sha256": "9720c7b77ac4644e3e5b9a30a0e9212c7781b715e23d8f364d4688b91b12aa47",
+      "matched": [],
+      "batch": 2,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1wHsU3BmA2IMp_B0F4i12m_2Ieun1dpwO",
+      "title": "earth hyperion assault cruiser.pdf",
+      "mime": "application/pdf",
+      "size": "318349",
+      "sha256": "0c32f709ec15c10a0e020ba8b6f58198504f94cea54dd8f7ec107bdde215246b",
+      "matched": [],
+      "batch": 4,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1N4LyX4mNvlNZ7jFdZI1Cwwd5MvgNtHVv",
+      "title": "earth explorer.pdf",
+      "mime": "application/pdf",
+      "size": "449786",
+      "sha256": "7f717bbe724b87cbbb09ba75d2ebdd2bc28b6c74a7f3715b92436f2c2e344c2f",
+      "matched": [],
+      "batch": 4,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1fSUWTM43o2CWmib-4wAHuLyxYgJUbU1W",
+      "title": "earth earthforce one.pdf",
+      "mime": "application/pdf",
+      "size": "196821",
+      "sha256": "f0c17c163cb6c5e6fa912b19c9f2d1e65c3907e8e38130533322dfa0764f00a7",
+      "matched": [],
+      "batch": 4,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1psBcrHBPUdwE3lM3kXrH39iE1dEn9aug",
+      "title": "earth badger.pdf",
+      "mime": "application/pdf",
+      "size": "221328",
+      "sha256": "1ede9d0ebd04f6246b7789bf9b0a7688daa69e650d0f7b3e9fb37500e3003c61",
+      "matched": [],
+      "batch": 4,
+      "status": "fighter-deferred"
+    },
+    {
+      "id": "1SCynsT3tnRkw-MsIxOLxaMsqbPdtv7LA",
+      "title": "earth b5 unrefitted.pdf",
+      "mime": "application/pdf",
+      "size": "246646",
+      "sha256": "fa3d57668f82be6e0840edcb6bebcacb10a04c440329a6aca84afa5170dd9875",
+      "matched": [],
+      "batch": 4,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1PH5_DtYdSDBl45PJd46SB57RQ4Hgas_B",
+      "title": "earth b5 refitted.pdf",
+      "mime": "application/pdf",
+      "size": "276613",
+      "sha256": "6ecd2897558d5f030d58ba76e514f2905ff5865f25f230480aefe08e24a5d805",
+      "matched": [],
+      "batch": 4,
+      "status": "unmatched-hull-source"
+    },
+    {
+      "id": "1o390zZwE0E0zrNIlF1e7HtaRNLj5nwNu",
+      "title": "ea epimetheus.pdf",
+      "mime": "application/pdf",
+      "size": "364406",
+      "sha256": "f3813774680ce3351530c3d073c5bf8eb1e9c43de5242fd3a02a2e1d876fcc50",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "13FdzyJyk8CupIOcBB0hrLVfdTDCZ24IO",
+      "title": "earth fighters.pdf",
+      "mime": "application/pdf",
+      "size": "1304167",
+      "sha256": "f30bc15d129401e7a42ba5e63913286a52077a231a2cb51e808ede07bfb2256b",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1oFT43UV6rCidgP-NgLPV4hUxQ1G98I-S",
+      "title": "EA Big Carriers.pdf",
+      "mime": "application/pdf",
+      "size": "263191",
+      "sha256": "3d75e94cf6f24f0d7f452a7202e459a4f0ae01f9b059dd794d8c18695c469c59",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1g7noRrQZ-_-xZM7v0__gbcnKduUV0HHq",
+      "title": "arctic-a.pdf",
+      "mime": "application/pdf",
+      "size": "385185",
+      "sha256": "8c0bce36f096737da97af52da994c70828aa799e463500c3064c96b4e599375f",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1TgqrgMncTqzAcd7_HocTB_2qouF2VUMa",
+      "title": "cyclops-a.pdf",
+      "mime": "application/pdf",
+      "size": "330688",
+      "sha256": "3318e3cef99b6e53432ab6175e97edda2db664f00bda9a90b189757f64700ba1",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1kR6wFMSXsx_Sjke_UiSMueBvS520tQQg",
+      "title": "EA Tyche-Alpha.pdf",
+      "mime": "application/pdf",
+      "size": "125699",
+      "sha256": "8f83cd3721118c1a302fbdc66906c600d12c13dc2729a3028aab0dc6194692bf",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "19I0Z0hf9oXy_qNKv3RzJlTKhxhm5ryRU",
+      "title": "xanthus-alpha.pdf",
+      "mime": "application/pdf",
+      "size": "52606",
+      "sha256": "3a79d9c75e3285e37233234dc12ca31bfc79d8ccfd0d6d0b1f36a23795a18c9f",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1m7urbp-CV1f4AQHwfA0rN2Fy2PbASJh0",
+      "title": "kittyhawk.pdf",
+      "mime": "application/pdf",
+      "size": "79998",
+      "sha256": "3027429971290e58c873b63ce1ad87cd694c0d6d9c1805804f3965474f3ec164",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1uNl8pZt3xoGsVyFwz6fta3sSDScgewmY",
+      "title": "cotten.pdf",
+      "mime": "application/pdf",
+      "size": "199255",
+      "sha256": "b8fe62663280867991632ef56a5cf9b7308468752e069b56dac2ee292064377b",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1fcFNdjrymWzEML2p3pHoZdXYx0e_FHbh",
+      "title": "oracle.pdf",
+      "mime": "application/pdf",
+      "size": "104869",
+      "sha256": "d9607464f573a6289ccaac89bbe7c3ab9a75042eecdd20f73777d3da2115558f",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "13SQrEKwLbAHr88pQE7WMmuanTm4VL51u",
+      "title": "orestes.pdf",
+      "mime": "application/pdf",
+      "size": "132142",
+      "sha256": "8a3bd7888ababc30473d5884c7ce2800543945fb5e0f2ff31ee90fb109f32d42",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1D5mr269Hvdeujm5tVgg-YaT-BM61McPw",
+      "title": "orion.pdf",
+      "mime": "application/pdf",
+      "size": "113915",
+      "sha256": "60b92a88cac2e4c8ce66bc5ca57129c53e73e777ce63959d943dd91d482f1507",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1EfjuhKf4BQIRpwF1xi0jX4AaDEdi4YbP",
+      "title": "nova-dsx.pdf",
+      "mime": "application/pdf",
+      "size": "99872",
+      "sha256": "06edef63ad69805dc49addf5949090decebe422aa575644ac6a58b0c392b3b9e",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1ajttvjZcFppPOhWHI8LwqmgJ0VeyQvbe",
+      "title": "hyperion-eta.pdf",
+      "mime": "application/pdf",
+      "size": "83077",
+      "sha256": "26c9149b0db8529a534b458011617d1dca1b95515c959d7bf51f09cc60d81905",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1NfxlwCTAU2cMPO1N5Exex17BBnl_RQEj",
+      "title": "laertes.pdf",
+      "mime": "application/pdf",
+      "size": "86821",
+      "sha256": "90d44da4de6372083fc7b08629212e8cc881f5583527d6043d9d54feef7e3d88",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1gKUAMtPoYZEBuLr9-B7buLDm2hEmti3-",
+      "title": "avenger.pdf",
+      "mime": "application/pdf",
+      "size": "87386",
+      "sha256": "7b3f85fae8f98e6753f4ec655ed68908e70c72bbb093a9ba688d6a16023bfb68",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    },
+    {
+      "id": "1-fsQ3HWko75e9jf51Bjf09QCWoHgb7Hd",
+      "title": "hermes.pdf",
+      "mime": "application/pdf",
+      "size": "86181",
+      "sha256": "a9aad9db9967c11df3ddf2bd7bd88bc995b6494e1525778e4aaf859e17219d7d",
+      "matched": [],
+      "batch": 5,
+      "status": "Richard Bax authority review"
+    }
+  ],
+  "status": "checksum reconciliation complete; exceptions require source review"
+}
