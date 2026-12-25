@@ -20,15 +20,15 @@ test('permanent Blockade Runner artwork and shuttle coordinates use canonical SC
 });
 
 import {listBuiltinShips} from '../shared/ship-catalog.mjs';
-import {addFleetPurchase,fleetEntryPoints,validateFleet} from '../shared/fleet-setup.mjs';
+import {fleetEntryPoints,validateFleet} from '../shared/fleet-setup.mjs';
 import {captureCampaignCondition,restoreCampaignCondition} from '../shared/campaign-condition.mjs';
 test('activated Runner is selectable under Tirrith and costs 320 from 2249',()=>{
  const row=listBuiltinShips().find(x=>x.id===id);assert.equal(row.faction,'Tirrith Free State');assert.equal(row.selectable,true);
  const members=[{user_id:'p1'},{user_id:'p2'}];
  const entries=members.map((m,side)=>({ownerId:m.user_id,catalogId:id,q:side?15:3,r:10,facing:side?3:0,speed:0,fighterFlights:{}}));
  assert.equal(fleetEntryPoints(entries[0]),320);
- assert.equal(validateFleet(entries,members,'clear','free',{battleYear:2249}).length,2);
- assert.throws(()=>validateFleet(entries,members,'clear','free',{battleYear:2248}));
+ assert.equal(validateFleet(entries,members,'standard','free',{battleYear:2249}).length,2);
+ assert.throws(()=>validateFleet(entries,members,'standard','free',{battleYear:2248}));
 });
 test('activated Runner restores real component damage and surviving shuttle',()=>{
  const h=hullProfile(id),condition=newCondition(id);
