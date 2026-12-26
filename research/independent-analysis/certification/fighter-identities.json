@@ -1,0 +1,94 @@
+[
+  {
+    "id": "centauri-razik-v2-2e-sf",
+    "source": "14jLLRpPL9Z8Mh_8Vx9FcNZygAi-Vx-c_",
+    "sha256": "050b555cdd9f5cdf462334606f86181bdc659aec2dc73ccf07d01d2bcdfd5ac5",
+    "page": 1,
+    "render144": "bb622da81e24d9402ad164cd85239a41533a190c0c4a9b825b016cc2c35315a7",
+    "method": "direct page identification",
+    "observed": [
+      2105,
+      30,
+      14,
+      10,
+      8,
+      20,
+      5,
+      14,
+      "6556",
+      "1221",
+      "Ultralight Particle Beam",
+      "1d6+1",
+      null
+    ]
+  },
+  {
+    "id": "centauri-razarik-v2-2e-sf",
+    "source": "1DscZN3uaDPZ2AqHAzFf3m23P1eEHMHBF",
+    "sha256": "54e91466d02d702c4e794bf430790d532850a8ab28500eb6b86c1d892a02634c",
+    "page": 1,
+    "render144": "6c6c5b0899b8d37b1db26a1a4c235a51bad23c4b237c7e5341dabf48c33a2568",
+    "method": "direct page identification",
+    "observed": [
+      2105,
+      35,
+      14,
+      10,
+      8,
+      20,
+      4,
+      12,
+      "6556",
+      "1221",
+      "Ultralight Particle Beam",
+      "1d6+1",
+      "Light Ballistic Torpedo"
+    ]
+  },
+  {
+    "id": "centauri-rutarian-v2-2e-sf",
+    "source": "1F20bhtBrV7M7bViCy3IEM32Usq1p2Vs2",
+    "sha256": "1387862e33af3fc73afb9c4cc378cb5fd9b0425ae7cd0fa7cbbdf3109fe11c17",
+    "page": 1,
+    "render144": "d2f5d57431c4b02402a241b7672c9d536fac807b7f085babbac2e2bced309e9a",
+    "method": "direct page identification",
+    "observed": [
+      2258,
+      75,
+      22,
+      8,
+      11,
+      18,
+      5,
+      10,
+      "6446",
+      "4331",
+      "Light Particle Gun",
+      "1d6+2",
+      "Ion Bolt"
+    ]
+  },
+  {
+    "id": "centauri-sentri-v3-2e-sf",
+    "source": "1nV-jOYI_hD8qab9_AV6tBCDqq_3kfCOH",
+    "sha256": "fcaadbe0f554ab0f048af8ef4706094f978fc38bf972e5a171214f1ea13e9df7",
+    "page": 1,
+    "render144": "38119ae8d9d5710b90dfb94f463d3aaf58e643c0809c2aac6d641bb3e685bf2e",
+    "method": "direct page identification",
+    "observed": [
+      2202,
+      42,
+      21,
+      8,
+      10,
+      18,
+      7,
+      12,
+      "7557",
+      "3332",
+      "Light Particle Gun",
+      "1d6+2",
+      null
+    ]
+  }
+]
