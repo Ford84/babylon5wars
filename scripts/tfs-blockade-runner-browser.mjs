@@ -1,4 +1,5 @@
-import mapping from '../shared/ships/tirrith/tfs-blockade-runner-mapping.mjs';
+import mapping from '../docs/tfs/vector-source/blockade-runner-reconstructed-mapping.mjs';
+import productionMapping from '../shared/ships/tirrith/tfs-blockade-runner-mapping.mjs';
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -43,6 +44,20 @@ try{
  await sheet.locator('g.scs-font-artwork').waitFor({state:'attached',timeout:60000});
  assert.equal(await sheet.locator('[data-cell]').count(),277);
  assert.equal(await sheet.locator('[data-shuttle-cell]').count(),9);
+ const alignment=await sheet.evaluate((el,cells)=>{
+  let maxError=0;
+  for(const {id,rect,attribute} of cells){
+   const node=el.querySelector('['+attribute+'="'+id+'"]');
+   if(!node)throw Error('Missing production cell '+id);
+   const b=node.getBBox(),[x,y,X,Y]=rect;
+   maxError=Math.max(maxError,Math.abs(b.x-x),Math.abs(b.y-y),Math.abs(b.width-(X-x)),Math.abs(b.height-(Y-y)));
+  }
+  return {count:cells.length,maxError};
+ },[...productionMapping.scs.systems.flatMap(s=>s.damageBoxes.map(b=>({...b,attribute:'data-cell'}))),...productionMapping.smallCraftDamageTracks.ordinaryShuttles[0].map(b=>({...b,attribute:'data-shuttle-cell'}))]);
+ assert.equal(alignment.count,286);
+ assert.ok(alignment.maxError<0.01,JSON.stringify(alignment));
+ await writeFile(out+'/production-alignment-report.json',JSON.stringify(alignment,null,2));
+
  assert.equal(await page.locator('#tfs-production-review').getByRole('heading',{name:'Permanent Armour Reductions'}).count(),0);
  await sheet.screenshot({path:out+'/production-intact.png',timeout:120000});
  await page.evaluate(()=>window.tfsReviewRender(true));
