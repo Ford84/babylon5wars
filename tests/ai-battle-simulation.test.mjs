@@ -149,3 +149,16 @@ test('SA10: Freedom Station against all seven House Churio vessels',()=>{
  if(result.stop==='turn-limit')assert.equal(result.completedTurns,5);
  assertStationFireOrBallisticDestruction(result);
 });
+
+ test('SA10.2A: equipped siege records initial inventories and station fighter launches',()=>{
+ const result=simulateBattle('freedom-churio-equipped',{seed:42,turnLimit:3});
+ console.log(JSON.stringify({scenario:result.scenario,inventory:result.siegeInventory,launches:result.siegeLaunches,stop:result.stop,error:result.error,completedTurns:result.completedTurns}));
+ assertHealthy(result);
+ assert.equal(result.stationTranslated,false);
+ assert.equal(result.siegeInventory.length,8);
+ const station=result.siegeInventory.find(x=>x.id==='r1');
+ assert.equal(station.fighters,48);
+ assert.equal(station.shuttles,8);
+ assert.equal(result.siegeInventory.find(x=>x.id==='b1').fighters,13);
+ assert.ok(result.siegeLaunches.some(x=>x.shipId==='r1'&&x.turn===1),'Equipped station must launch fighters on turn one');
+ });
