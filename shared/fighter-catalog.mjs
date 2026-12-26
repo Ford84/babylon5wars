@@ -93,7 +93,19 @@ const raiderFighter=(id,name,cls,year,cp,ram,boxes,jink,thrust,init,off,side,fro
 export const DELTA_V_SOURCE=raiderFighter('raider-delta-v-v2-2e-rpp','Delta-V Light Fighter','light fighter',2190,32,11,7,10,9,20,3,5,2,1,'light-particle-gun',54,'2: 2E/RPP');
 export const DOUBLE_V_SOURCE=raiderFighter('raider-double-v-v1-2e-rpp','Double-V Medium Fighter','medium fighter',2236,48,17,10,8,10,18,4,7,3,2,'fighter-light-particle-beam',55,'1: 2E/RPP');
 
-export const FIGHTER_CATALOG=Object.freeze([DELTA_V_SOURCE,DOUBLE_V_SOURCE,SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,SHADOW_MEDIUM_FIGHTER_SOURCE,...EARTH_FIGHTER_CATALOG,...CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable!==false)]);
+// Visually verified Ships of the Fleet 1-2, PDF pages 265 and 276.
+const leagueFighter=(id,name,faction,cls,year,ram,boxes,jink,thrust,init,off,fore,side,armour,weapon,page)=>({
+ id,name,faction,class:cls,serviceYear:year,combatPoints:40,fullFlightCombatPoints:240,
+ fighterCount:6,flightsPerPrintedSheet:8,rammingFactor:ram,structureBoxes:boxes,jinkingLimit:jink,freeThrust:thrust,initiativeBonus:init,offensiveBonus:off,
+ defence:{forward:fore,aft:fore,port:side,starboard:side},armour,
+ turnCostDivisor:3,turnDelay:0,accelerationCost:1,decelerationCost:1,pivotCost:1,rollCost:1,
+ weapon,flightLevelCombat:SENTRI_FLIGHT_DATA.flightLevelCombat.map(x=>({...x})),selectable:false,
+ source:{publication:'Agents of Gaming — Ships of the Fleet',revision:'2: 2E/SF',page,sha256:'c3bd6bed4dcf2c66ce7dee3acab6429b2d377cde78fa232585644c8e65bb56e2'}
+});
+export const STAR_SNAKE_SOURCE=leagueFighter('drazi-star-snake-v2-2e-sf','Star Snake Light Fighter','Drazi','light fighter',2110,12,8,10,13,22,5,6,8,{forward:1,aft:1,port:1,starboard:1},fighterWeapon('light-particle-gun',2,true,{name:'Light Particle Blaster',class:'Particle',damage:'1d3+5',rangePenaltyPerHex:-2,firingArc:'standard-fighter-forward'}),265);
+export const KOIST_SOURCE=leagueFighter('gaim-koist-v2-2e-sf','Koist Medium Fighter','Gaim','medium fighter',2252,20,11,8,10,18,4,7,8,{forward:2,aft:1,port:3,starboard:3},fighterWeapon('fighter-light-particle-beam',2,true,{firingArc:'standard-fighter-forward'}),276);
+
+export const FIGHTER_CATALOG=Object.freeze([STAR_SNAKE_SOURCE,KOIST_SOURCE,DELTA_V_SOURCE,DOUBLE_V_SOURCE,SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,SHADOW_MEDIUM_FIGHTER_SOURCE,...EARTH_FIGHTER_CATALOG,...CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable!==false)]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 // Server-owned, isolated test profiles. These never enter the purchase catalogue.
