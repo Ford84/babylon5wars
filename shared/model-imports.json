@@ -426,6 +426,20 @@
         0,
         0
       ]
+    },
+    {
+      "id": "gaim-koist",
+      "label": "Koist Fighter",
+      "faction": "Gaim Intelligence",
+      "url": "/models/fighters/gaim-koist-textured.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -620,6 +634,11 @@
       "sourceSha256": "78d345b8dcda7224ee5e6f691e2d41aa2924db2c419dc09ad173aad08d501ef7",
       "previousHashes": [],
       "inputSha256": "78d345b8dcda7224ee5e6f691e2d41aa2924db2c419dc09ad173aad08d501ef7"
+    },
+    "/models/fighters/gaim-koist-textured.glb.gz": {
+      "sourceSha256": "240f4d3bf7e723062e9fb9a34aa7bc229eb2d7386b2969905c018785a2f1ba1f",
+      "previousHashes": [],
+      "inputSha256": "84df694a2b47cd24fdae6565a8d1c53cee5bccaaa8b5df96426a4eb5f1ebbe52"
     }
   },
   "renames": [
