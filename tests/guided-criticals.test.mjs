@@ -96,3 +96,49 @@ test('guided rail destruction waits for acknowledgement, spares deployed fighter
  assert.deepEqual([rail.fighters,rail.capacity,rail.shuttles],[0,1,1]);
  assert.equal(bays.find(b=>b.systemId==='hangar_forward_2').fighters,6);
 });
+
+test('TFS5D.2B.5 rail critical integrates structure damage, fighter inventory and mandatory capacity',()=>{
+ for(const libraryId of ['civilian-freedom-station','civilian-freedom-station-2258']){
+  const trial=stationTrial(libraryId);
+  hitStructure(trial,'forward_structure');
+  const check=criticalChecksForShip(trial,1).find(x=>x.kind==='external-rail');
+  assert.ok(check);
+  const miss=resolveShipCritical(trial,1,check,15);
+  assert.equal(miss.result.destroyedRail,undefined);
+  assert.equal(miss.trial.condition.effects.hangarBays?.hangar_forward?.railDestroyed,undefined);
+  const hit=resolveShipCritical(trial,1,check,16);
+  assert.equal(hit.result.modifier,0);
+  assert.equal(hit.result.total,16);
+  assert.equal(hit.result.destroyedRail,'hangar_forward');
+  const saved=JSON.parse(JSON.stringify(hit.trial));
+  const bays=hangarBayStates(hullProfile(libraryId),saved);
+  const forward=bays.find(b=>b.systemId==='hangar_forward');
+  assert.equal(forward.railDestroyed,true);
+  assert.equal(forward.fighters,0);
+  assert.equal(forward.shuttles,1);
+  assert.equal(forward.capacity,1);
+  assert.equal(bays.find(b=>b.systemId==='hangar_port').fighters,6);
+  if(libraryId.endsWith('2258'))assert.equal(bays.find(b=>b.systemId==='hangar_forward_2').fighters,6);
+  assert.equal(criticalChecksForShip(saved,2).some(x=>x.kind==='external-rail'&&x.systemId==='forward_structure'),false);
+ }
+});
+test('TFS5D.2B.5 whole-rail loss destroys only aboard fighters, not shuttles or deployed craft',()=>{
+ const t=stationTrial();
+ hitStructure(t);
+ const ship={id:'s',owner_id:'p',private_state:{trial:t}};
+ const f=(id,bayId,status='aboard')=>({id,carrierId:'s',hangarBayId:bayId,status,flightType:'raider-delta-v-v2-2e-rpp',fighters:[{slot:1,damage:0},{slot:2,damage:0}]});
+ const s={turn:1,phase:'critical_resolution',ships:[ship],journal:[],shuttles:[{id:'sh',carrierId:'s',hangarBayId:'hangar_forward',status:'aboard'}],fighterFlights:[f('lost','hangar_forward'),f('away','hangar_forward','deployed'),f('safe','hangar_port')]};
+ assert.equal(beginCriticals(s),true);
+ const checkId=s.criticalResolution.check.id;
+ advanceCriticals(s,'p',{type:'critical-roll',stage:'critical_roll',checkId},()=>16);
+ assert.equal(s.fighterFlights[0].status,'aboard');
+ advanceCriticals(s,'p',{type:'critical-ok',stage:'critical_result',checkId},()=>assert.fail('rail critical must not reroll'));
+ assert.deepEqual(s.fighterFlights.map(x=>x.status),['destroyed','deployed','aboard']);
+ assert.deepEqual(s.fighterFlights[0].fighters.map(x=>x.destroyed),[true,true]);
+ assert.equal(s.shuttles[0].status,'aboard');
+ assert.equal(s.journal.filter(x=>x.type==='fighter_lost_in_hangar').length,2);
+ assert.equal(s.journal.some(x=>x.type==='external_rail_escape_rolled'),false);
+ const restored=JSON.parse(JSON.stringify(s));
+ assert.equal(restored.ships[0].private_state.trial.condition.effects.hangarBays.hangar_forward.railDestroyed,true);
+ assert.equal(restored.fighterFlights[0].fighters.every(x=>x.destroyed),true);
+});
