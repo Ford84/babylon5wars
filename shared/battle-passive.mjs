@@ -22,7 +22,7 @@ import {environmentalResistance} from './terrain-hazards.mjs';
 import {chooseSatelliteCombatPivot} from './battle-ai-tactics.mjs';
 import {satellitePivotOptions} from './orbital-satellite.mjs';
 import {aiNavigationCommand} from './battle-ai-navigation.mjs';
-import {aiEWCommand,aiFireCommand,aiReserveBallisticDefence,incomingBallisticThreats} from './battle-ai-combat.mjs';
+import {reactorBatteryValue,aiEWCommand,aiFireCommand,aiReserveBallisticDefence,incomingBallisticThreats} from './battle-ai-combat.mjs';
 import {validateFireDeclaration} from './fire-orders.mjs';
 import {inDarkMatter,darkMatterContact} from './dark-matter-battle.mjs';
 import {AI_LIMITS,aiObservation,decideBasicAI,rankAITargets} from './battle-ai.mjs';
@@ -95,7 +95,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
   else if(s.phase==='fighter_attack_result')command={type:'fighter-attack-ok',attackId:s.fighterResultQueue[0].attackId};
   else if(s.phase==='fighter_ship_damage')command={type:'fighter-ship-damage',choice:s.fighterShipPending.choices[0]};
   else if(s.phase==='fighter_damage'){const p=fighterExchangePrompt(s.fighterExchange),t=p.shadowTendril;command={type:'fighter-damage',slot:t?.slot??p.slots[0],...(t?{tendrilChoice:'tendril:'+([...t.options].sort((a,b)=>b.absorb-a.absorb||a.stored-b.stored||a.tendril-b.tendril)[0].tendril)}:{})};}
-  else if(s.phase==='power'){const t=trial(ship),e=effectiveCondition(t,s.turn);command={type:'power',...passivePowerChoices(hullProfile(t.libraryId),t,s.turn,e.destroyedSystems,e.reactorLoss,behaviour==='basic'&&aiObservation(s,id,ship,'power').enemies.some(x=>!x.contactOnly&&!x.destroyed&&!x.withdrawn))};}
+  else if(s.phase==='power'){const t=trial(ship),e=effectiveCondition(t,s.turn),h=hullProfile(t.libraryId),o=behaviour==='basic'?aiObservation(s,id,ship,'power'):null;const threatened=!!o?.enemies.some(x=>!x.contactOnly&&!x.destroyed&&!x.withdrawn);command={type:'power',...passivePowerChoices(h,t,s.turn,e.destroyedSystems,e.reactorLoss,threatened,o?mountId=>{const m=h.weaponMounts.find(x=>x.id===mountId);return m?reactorBatteryValue(o,h,t,e,m):0;}:null)};}
   else if(s.phase==='initiative'){const units=[...candidates,...activeSmallCraft(s).filter(x=>x.owner_id===id)];const unit=units.find(x=>(['shuttle','fighter-flight'].includes(x.kind)?x.initiative:trial(x).initiative)?.turn!==s.turn);command={type:'initiative',unitId:unit?.id};}
   else if(s.phase==='ballistic_launch'){command=aiBallisticLaunchCommand(s,id,attackShips(s),{targetPolicy:unitId=>{if(behaviour!=='basic')return {visibleIds:[]};const unit=attackShips(s).find(u=>u.id===unitId),o=aiObservation(s,id,unit,'ballistic-launch');return {preferredId:decideBasicAI(o).targetId,ranked:rankAITargets(o),visibleIds:[...o.enemies.filter(e=>!e.contactOnly).map(e=>e.id),...o.enemyFighters.map(e=>e.id)]};}});}
   else if(s.phase==='ew_commit'){

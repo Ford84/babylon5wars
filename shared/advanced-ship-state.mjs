@@ -206,7 +206,7 @@ export function publicPowerJournal(allocation){
 // rather than needlessly shutting down a deficit hull each turn.
 // Compare one-turn useful output with expected irreversible loss over a
 // provisional four-turn planning horizon. Primary loss ends the battle.
-export function aiSectionReactorShutdown(hull,trial,dead=[],underThreat=true){
+export function aiSectionReactorShutdown(hull,trial,dead=[],underThreat=true,batteryValue=null){
  // Independent sectional shutdown follows the reviewed base layout, not hull identity.
  if(!isStarbase(hull)||isWorthusSource(hull))return [];
  const systems=hull.scs.systems,fixed=generalSystemPower(hull),lost=new Set(dead);
@@ -218,19 +218,19 @@ export function aiSectionReactorShutdown(hull,trial,dead=[],underThreat=true){
   const effect=trial.condition.effects.baseReactors[r.id],nominal=systems.filter(s=>s.section===r.section).reduce((n,s)=>n+(fixed[s.id]??0),0);
   const load=local.reduce((n,s)=>n+(fixed[s.id]??0),0);
   const fraction=load?Math.min(1,Math.max(0,nominal-(effect.powerLoss??0))/load):0;
-  const useful=local.filter(s=>(fixed[s.id]??0)>0).reduce((n,s)=>n+value(s),0)*fraction;
+  const useful=local.filter(s=>(fixed[s.id]??0)>0).reduce((n,s)=>n+(s.kind==='weapon'&&batteryValue?Math.max(0,batteryValue(s.id)):value(s)),0)*fraction;
   const risk=reactorContainmentChance(hull,trial.condition.damage.tracks[r.id].marked)/100;
   return useful<=4*risk*permanent;
  }).map(r=>r.id);
 }
-export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorLoss=0,underThreat=true){
+export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorLoss=0,underThreat=true,batteryValue=null){
  if(isCapacitorHull(hull))return {deactivated:[],shutdown:true,purchasedThrust:0,extraEW:0};
  const dead=new Set(destroyedSystems),fixed=generalSystemPower(hull),deactivated=new Set(Object.entries(trial.advancedSystems?.sustained??{}).filter(([id,s])=>!dead.has(id)&&(s.active||s.cooldownTurn===turn)).map(([id])=>id));
  for(const id of burstPowerConstraints(trial,turn,destroyedSystems).forced)deactivated.add(id);
  if(trial.jump?.maintaining)for(const m of hull.weaponMounts)if(!dead.has(m.id))deactivated.add(m.id);
  const config=graviticShieldConfig(hull),shieldPlan=()=>graviticShieldPowerPlan(config,trial.advancedSystems,{turn,dead:destroyedSystems,deactivated:[...deactivated],shutdown:dead.has('reactor')});
  if(isStarbase(hull)){
-  const shutdownReactors=aiSectionReactorShutdown(hull,trial,destroyedSystems,underThreat);
+  const shutdownReactors=aiSectionReactorShutdown(hull,trial,destroyedSystems,underThreat,batteryValue);
   const offlineSections=hull.scs.systems.filter(s=>shutdownReactors.includes(s.id)).map(s=>s.section);
   for(const id of Object.keys(fixed))if(!dead.has(id)&&offlineSections.includes(hull.scs.systems.find(s=>s.id===id)?.section))deactivated.add(id);
   const surpriseTurn=surpriseReactorTurn(trial);if(surpriseRestricted(trial,turn))for(const id of Object.keys(fixed))if(!dead.has(id))deactivated.add(id);

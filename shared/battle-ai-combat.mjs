@@ -166,6 +166,39 @@ export function stationaryFireScore(chance,damage,target,committed=0){
  const saturation=40*(1-.5*Math.max(0,Math.min(1,target.damageFraction??0)));
  return expected/(1+committed/saturation);
 }
+// Power-phase estimate: use visible targets and printed damage per firing cycle.
+ // A small reserve value preserves batteries that may bear after rotation or rearm.
+export function reactorBatteryValue(o,hull,trial,condition,mount){
+ const card=hull.weapons.find(w=>w.id===mount.weaponId);
+ if(!card)return 0;
+ const shooter={...o.ownShip,libraryId:hull.id,hullClass:hull.class};
+ const targets=o.enemies.filter(e=>targetEligible(o,e));
+ let total=0;
+ for(let gun=1;gun<=independentGunCount(card);gun++){
+  if(trial.condition?.effects?.weapons?.[mount.id]?.destroyedGuns?.includes(gun))continue;
+  let best=0;
+  for(const mode of (card.modes??[]).filter(supportedMode)){
+   const weapon=weaponForMode(card,mode);
+   if(defensiveOnly(weapon))continue;
+   for(const target of targets){
+    const targetHull=hullProfile(target.libraryId);if(!targetHull)continue;
+    const distance=hexDistance(shooter,target);
+    const arc=checkMountArc({shooter,target,arc:mount.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null}).allowed;
+    const chance=hitEstimate({shooter,target,targetHull,weapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn});
+    for(const option of weapon.firingOptions??[]){
+     const history=trial.weaponReadiness?.[mount.id]?.[gun];
+     const ready=history&&o.turn-history.lastFiredTurn>=option.turns&&o.turn-history.lastActivatedTurn+1>=option.turns;
+     best=Math.max(best,stationaryFireScore(chance,meanDamage(option,distance),target)/Math.max(1,option.turns)*(arc?1:.25)*(ready?1:.5));
+    }
+   }
+  }
+  // Defensive potential is an estimate, not a declaration or hidden salvo lookup.
+  const defence=targets.length?Math.max(0,-(card.intercept??0)):0;
+  total+=Math.max(.5,best,defence);
+ }
+ return total;
+}
+
 export function stationaryFighterTargets(o){
  return (o.enemyFighters??[]).filter(f=>f.kind==='fighter-flight'&&f.status==='deployed'&&f.owner_id&&f.owner_id!==o.actorId&&!f.contactOnly&&f.fighters?.some(x=>survivingFighter(x,fighterOperationalStats(f)))).map(f=>({...f,hullClass:'fighter'})).sort((a,b)=>hexDistance(o.ownShip,a)-hexDistance(o.ownShip,b)||a.id.localeCompare(b.id)).slice(0,64);
 }

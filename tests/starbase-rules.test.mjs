@@ -713,6 +713,7 @@ test('SR5B.3: AI protects primary reactor and preserves useful low-risk peripher
  t.condition.damage.tracks.reactor_primary.marked=5;
  t.condition.damage.tracks.reactor_forward.marked=1;
  assert.deepEqual(aiSectionReactorShutdown(h,t),['reactor_primary']);
+ assert.deepEqual(new Set(aiSectionReactorShutdown(h,t,[],true,()=>0)),new Set(['reactor_primary','reactor_forward']));
  assert.deepEqual(aiSectionReactorShutdown({...h,id:'generic-sectional-base'},t),['reactor_primary']);
  assert.deepEqual(aiSectionReactorShutdown({...h,sourceMechanics:[]},t),[]);
  assert.deepEqual(new Set(aiSectionReactorShutdown(h,t,[],false)),new Set(['reactor_primary','reactor_forward']));
