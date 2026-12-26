@@ -1,0 +1,560 @@
+[
+  {
+    "id": "narn-privateer-tlaca-early-v1-2e-rp2",
+    "boxes": 147,
+    "counts": {
+      "original": 143,
+      "schematic only": 4
+    },
+    "translation": null,
+    "schematic": "public/images/narn-privateer-tlaca-early-v1-schematic.svg",
+    "sha256": "3f6ea228877de98911c98519bb4b5dabbad0ca05f2f56d1054806c66d0d5eff6",
+    "wholeSchematicMatches": 147
+  },
+  {
+    "id": "centauri-privateer-pillum-v1-2e-v6",
+    "boxes": 403,
+    "counts": {
+      "component rectangle": 218,
+      "original": 185
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-primus-varla-prido",
+    "boxes": 528,
+    "counts": {
+      "original": 505,
+      "schematic only": 23
+    },
+    "translation": null,
+    "schematic": "public/images/varla-prido-v2-schematic.svg",
+    "sha256": "39d78252b9db3ba6a9777a0fbf938fb61e15935f42c60b83cfb4ee6e954def03",
+    "wholeSchematicMatches": 528
+  },
+  {
+    "id": "centauri-capit-v2-2e-s8",
+    "boxes": 380,
+    "counts": {
+      "original": 362,
+      "schematic only": 18
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-capit-v2-2e-s8-v1-schematic.svg",
+    "sha256": "e71cad4c7cdb02b17ba03fda81d60ee9dd85010d36354806842b801cd7f4342c",
+    "wholeSchematicMatches": 380
+  },
+  {
+    "id": "centauri-lupa-escort-v2-2e-v4",
+    "boxes": 78,
+    "counts": {
+      "translated panel": 78
+    },
+    "translation": [
+      -120.6,
+      -123.2
+    ],
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-lupa-matter-v2-2e-v4",
+    "boxes": 79,
+    "counts": {
+      "translated panel": 79
+    },
+    "translation": [
+      104.6,
+      145.6
+    ],
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-lupa-particle-v2-2e-v4",
+    "boxes": 78,
+    "counts": {
+      "translated panel": 78
+    },
+    "translation": [
+      -120.6,
+      145.6
+    ],
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-lupa-plasma-v2-2e-v4",
+    "boxes": 77,
+    "counts": {
+      "translated panel": 77
+    },
+    "translation": [
+      104.6,
+      -123.2
+    ],
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-mograth-churio",
+    "boxes": 215,
+    "counts": {
+      "original": 197,
+      "schematic only": 18
+    },
+    "translation": null,
+    "schematic": "public/images/mograth-churio-v2-schematic.svg",
+    "sha256": "1c84a6e4b6742c900b8cf70afb90c99e39c97ea6bcaf75d94800ff3490209722",
+    "wholeSchematicMatches": 215
+  },
+  {
+    "id": "centauri-falassa-v1-2e-v6",
+    "boxes": 305,
+    "counts": {
+      "original": 154,
+      "component rectangle": 151
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-ventrus-v1-2e-v6",
+    "boxes": 420,
+    "counts": {
+      "original": 230,
+      "component rectangle": 190
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-ventrus-v1-2e-v6-2007",
+    "boxes": 422,
+    "counts": {
+      "original": 230,
+      "component rectangle": 180,
+      "schematic only": 12
+    },
+    "translation": null,
+    "schematic": "public/images/ventrus-refit-v1-schematic.svg",
+    "sha256": "b8115a5208076d3a154290430b9145d3829813bc4e206b14e56b8f0e4d6c3fe7",
+    "wholeSchematicMatches": 422
+  },
+  {
+    "id": "centauri-strela-v3-2e-wcr-2003",
+    "boxes": 325,
+    "counts": {
+      "original": 317,
+      "schematic only": 8
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-strela-v3-2e-wcr-2003-v1-schematic.svg",
+    "sha256": "a71fc5a1b329448e6540736289e3c0450aebcce4a4433c769892cff46d97d016",
+    "wholeSchematicMatches": 325
+  },
+  {
+    "id": "centauri-strela-v3-2e-wcr-2008",
+    "boxes": 320,
+    "counts": {
+      "original": 290,
+      "schematic only": 30
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-strela-v3-2e-wcr-2008-v1-schematic.svg",
+    "sha256": "d03ec56ab865a6d1d98e83c47fca6b69ee6d096383d22848aab104f2c1de2a72",
+    "wholeSchematicMatches": 320
+  },
+  {
+    "id": "vorlon-planet-killer-v2-2e-sf",
+    "boxes": 1238,
+    "counts": {
+      "original": 1237,
+      "rendered grid": 1
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-navask-v2-2e-wcr-2002",
+    "boxes": 295,
+    "counts": {
+      "original": 287,
+      "schematic only": 8
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-navask-v2-2e-wcr-2002-v1-schematic.svg",
+    "sha256": "cad322e3c37e7197bb68c6b7e56dcfc8144207937272b81f00f1d0cb92201077",
+    "wholeSchematicMatches": 295
+  },
+  {
+    "id": "narn-privateer-lkarus-early-v1-2e-rp2",
+    "boxes": 467,
+    "counts": {
+      "original": 459,
+      "schematic only": 8
+    },
+    "translation": null,
+    "schematic": "public/images/narn-privateer-lkarus-early-v1-schematic.svg",
+    "sha256": "d4afcc8c4cefe7f620bdb79dd9672fec176ae16d35b60a8d1adf6c7e76fdc207",
+    "wholeSchematicMatches": 467
+  },
+  {
+    "id": "centauri-taras-v1-2e-v6",
+    "boxes": 253,
+    "counts": {
+      "component rectangle": 127,
+      "original": 126
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-legion-a-v2-2e-wcr",
+    "boxes": 54,
+    "counts": {
+      "translated panel": 54
+    },
+    "translation": [
+      95,
+      150
+    ],
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-legion-b-v2-2e-wcr",
+    "boxes": 52,
+    "counts": {
+      "translated panel": 52
+    },
+    "translation": [
+      95,
+      -132
+    ],
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-falenna-v2-2e-wcr-1975",
+    "boxes": 315,
+    "counts": {
+      "original": 307,
+      "schematic only": 8
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-falenna-v2-2e-wcr-1975-v1-schematic.svg",
+    "sha256": "9669946ada083ab34e531faa916a06703676a500b62f79de2876de815a82fead",
+    "wholeSchematicMatches": 315
+  },
+  {
+    "id": "centauri-aurillia-v1-2e-v6",
+    "boxes": 457,
+    "counts": {
+      "original": 235,
+      "component rectangle": 222
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-aurillia-v1-2e-v6-1985",
+    "boxes": 449,
+    "counts": {
+      "original": 235,
+      "component rectangle": 214
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-aurillia-v1-2e-v6-2010",
+    "boxes": 441,
+    "counts": {
+      "original": 235,
+      "component rectangle": 206
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-light-transport-armed-v1-2e-rp2",
+    "boxes": 49,
+    "counts": {
+      "translated panel": 49
+    },
+    "translation": [
+      90,
+      -120
+    ],
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-light-transport-v1-2e-rp2",
+    "boxes": 45,
+    "counts": {
+      "translated panel": 45
+    },
+    "translation": [
+      90,
+      80
+    ],
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "narn-tlos-early-v1-2e-rp2",
+    "boxes": 713,
+    "counts": {
+      "schematic only": 8,
+      "original": 705
+    },
+    "translation": null,
+    "schematic": "public/images/narn-tlos-early-v1-schematic.svg",
+    "sha256": "cfafb5563b7b98b3720d2d0e48e5cff4c7b4240a86dc830d255f501f118696e5",
+    "wholeSchematicMatches": 713
+  },
+  {
+    "id": "civilian-freedom-station-2258",
+    "boxes": 658,
+    "counts": {
+      "schematic only": 658
+    },
+    "translation": null,
+    "schematic": "public/images/civilian-freedom-station-2258-schematic.svg",
+    "sha256": "4243687ce248ff3e1fd307c6808fd075d5382af35cd8f87303f64270da861f9a",
+    "wholeSchematicMatches": 658
+  },
+  {
+    "id": "centauri-garut-v3-2e-s8-2006",
+    "boxes": 1108,
+    "counts": {
+      "original": 1088,
+      "schematic only": 20
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-garut-v3-2e-s8-2006-v1-schematic.svg",
+    "sha256": "b567b7a67388e77c78a4f0a9f42eed17420f9906ad160b515aa28be966cb88a3",
+    "wholeSchematicMatches": 1108
+  },
+  {
+    "id": "centauri-asturias-v1-2e-v6",
+    "boxes": 462,
+    "counts": {
+      "component rectangle": 227,
+      "original": 235
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-asturias-v1-2e-v6-2005",
+    "boxes": 450,
+    "counts": {
+      "component rectangle": 209,
+      "original": 235,
+      "schematic only": 6
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-asturias-v1-2e-v6-2005-v1-schematic.svg",
+    "sha256": "1c9b3e7847936e7d8cbb4293ebbae0194f5bbe393835f85d505c4e6d13a45397",
+    "wholeSchematicMatches": 450
+  },
+  {
+    "id": "centauri-asturias-v1-2e-v6-2012",
+    "boxes": 438,
+    "counts": {
+      "component rectangle": 185,
+      "original": 235,
+      "schematic only": 18
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-asturias-v1-2e-v6-2012-v1-schematic.svg",
+    "sha256": "ca525b4511ce7c599a5baba75770e0c474f90e4a55f3a70e0427b7696bd8b5be",
+    "wholeSchematicMatches": 438
+  },
+  {
+    "id": "centauri-balsavor-v1-2e-v6",
+    "boxes": 304,
+    "counts": {
+      "component rectangle": 138,
+      "original": 166
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-balsavor-v1-2e-v6-2005",
+    "boxes": 304,
+    "counts": {
+      "component rectangle": 138,
+      "original": 166
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "narn-tlacran-early-v1-2e-rp2",
+    "boxes": 272,
+    "counts": {
+      "schematic only": 4,
+      "original": 268
+    },
+    "translation": null,
+    "schematic": "public/images/narn-tlacran-early-v1-schematic.svg",
+    "sha256": "d7303abccfc22ccd4aac14bdb91278bed24ba0dc9b18f895d72ceea1f157e168",
+    "wholeSchematicMatches": 272
+  },
+  {
+    "id": "centauri-privateer-dux-v1-2e-v6",
+    "boxes": 428,
+    "counts": {
+      "component rectangle": 220,
+      "original": 208
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-kendari-v3-2e-wcr-1966",
+    "boxes": 409,
+    "counts": {
+      "original": 397,
+      "schematic only": 12
+    },
+    "translation": null,
+    "schematic": "public/images/kendari-refit-v3-schematic.svg",
+    "sha256": "2d6c3eacba7e55a836cef1b003837d08989ff22e26cbdfe07fecac139dab18e8",
+    "wholeSchematicMatches": 409
+  },
+  {
+    "id": "centauri-balciron-v3-2e-wcr-1985",
+    "boxes": 315,
+    "counts": {
+      "original": 307,
+      "schematic only": 8
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-balciron-v3-2e-wcr-1985-v1-schematic.svg",
+    "sha256": "968b7770edd3839b7d2dd66fd469d8f5aaf12f365c2d7ff2c528693eca6d6da6",
+    "wholeSchematicMatches": 315
+  },
+  {
+    "id": "centauri-balciron-v3-2e-wcr-2005",
+    "boxes": 307,
+    "counts": {
+      "original": 295,
+      "schematic only": 12
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-balciron-v3-2e-wcr-2005-v1-schematic.svg",
+    "sha256": "b124d3c5a4b910bce990a4007f2ef5539c70ed02ab7866c9cd7a6a31abd62ce2",
+    "wholeSchematicMatches": 307
+  },
+  {
+    "id": "centauri-equata-v1-2e-v6",
+    "boxes": 311,
+    "counts": {
+      "original": 152,
+      "component rectangle": 159
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-equata-v1-2e-v6-2008",
+    "boxes": 312,
+    "counts": {
+      "original": 152,
+      "component rectangle": 154,
+      "schematic only": 6
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-equata-v1-2e-v6-2008-v1-schematic.svg",
+    "sha256": "30e9d0f692985690a7db80cd019863c25010ecf8b7fcc717ef0ea877c05f60a1",
+    "wholeSchematicMatches": 312
+  },
+  {
+    "id": "centauri-varilon-v1-2e-v6",
+    "boxes": 303,
+    "counts": {
+      "component rectangle": 137,
+      "original": 166
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-varilon-v1-2e-v6-2005",
+    "boxes": 303,
+    "counts": {
+      "component rectangle": 137,
+      "original": 166
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-privateer-cestus-v1-2e-v6",
+    "boxes": 258,
+    "counts": {
+      "component rectangle": 130,
+      "original": 128
+    },
+    "translation": null,
+    "schematic": "",
+    "sha256": ""
+  },
+  {
+    "id": "centauri-astur-v2-2e-wcr-1985",
+    "boxes": 473,
+    "counts": {
+      "original": 465,
+      "schematic only": 8
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-astur-v2-2e-wcr-1985-v1-schematic.svg",
+    "sha256": "6cca5da47d2599f4a83bc2e6f89d226248c1435689a4ec7a99f7d0b7fe515222",
+    "wholeSchematicMatches": 473
+  },
+  {
+    "id": "centauri-astur-v2-2e-wcr-2005",
+    "boxes": 465,
+    "counts": {
+      "original": 453,
+      "schematic only": 12
+    },
+    "translation": null,
+    "schematic": "public/images/centauri-astur-v2-2e-wcr-2005-v1-schematic.svg",
+    "sha256": "c742fedb0775df34c36abf6192f4c40aafd74353b297ad2d8818af3754fe8aed",
+    "wholeSchematicMatches": 465
+  },
+  {
+    "id": "confederation-constellation-v1-2e-st",
+    "boxes": 725,
+    "counts": {
+      "schematic only": 725
+    },
+    "translation": null,
+    "schematic": "public/images/confederation-constellation-v1-schematic.svg",
+    "sha256": "b9038d4a4f9723ab8e72aeb1ebc6009e9b6286b466b13a22dadee0be8d606569",
+    "wholeSchematicMatches": 725
+  }
+]
