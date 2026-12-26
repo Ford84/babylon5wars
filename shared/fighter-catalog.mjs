@@ -129,7 +129,9 @@ export function fighterHangarBoxCost(f){
 export function fighterComplementBoxes(flights){
  return (flights??[]).reduce((n,f)=>n+f.fighters.length*fighterHangarBoxCost(fighterFlightData(f.flightType)),0);
 }
+export function itTakaSpecialistEligible(ship){return ship?.id==='civilian-freedom-station-2258'&&ship.serviceYear>=ITTAKA_SOURCE.serviceYear&&hasIndependentBays(ship)&&ship.hangar.bays.some(b=>b.fighterInstallation==='internal'&&b.fighters>=ITTAKA_SOURCE.fighterCount&&bayAcceptsFighter(ship,b,ITTAKA_SOURCE));}
 export function fighterAllowedInHangar(ship,f){
+ if(f?.id===ITTAKA_SOURCE.id)return itTakaSpecialistEligible(ship);
  // Shadow fighters are essence purchases, not normal hangar occupants.
  // Do not open the ordinary hangar path on a staged Fighter Bomb profile.
  if(isShadowFighter(f)||hasFighterBombCarrier(ship))return false;
@@ -161,6 +163,6 @@ export function fighterPurchaseLimit(ship,f,selection={},reserved=0){
 export function fighterOptionsForCarrier(ship,{stagedAssault=false,stagedHistorical=false}={}){
  if(hasFighterBombCarrier(ship))return reviewedShadowFighterCarrier(ship)&&SHADOW_MEDIUM_FIGHTER_SOURCE.selectable!==false?[SHADOW_MEDIUM_FIGHTER_SOURCE]:[];
  const capacity=ship?.hangar?.fighters??0;
- const available=[...FIGHTER_CATALOG,...(stagedHistorical?CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable===false):[])].filter(f=>(f.selectable!==false||stagedHistorical&&historicalCentauriFighter(f.id))&&(f.fighterCount===6||isVorlonAssaultFighter(f))&&capacity>=fighterPurchaseBoxCost(f)&&fighterAllowedInHangar(ship,f));
+ const available=[...FIGHTER_CATALOG,...(stagedHistorical?CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable===false):[])].filter(f=>(f.selectable!==false||f.id===ITTAKA_SOURCE.id&&itTakaSpecialistEligible(ship)||stagedHistorical&&historicalCentauriFighter(f.id))&&(f.fighterCount===6||isVorlonAssaultFighter(f))&&capacity>=fighterPurchaseBoxCost(f)&&fighterAllowedInHangar(ship,f));
  return stagedAssault&&!available.some(f=>f.id===VORLON_ASSAULT_FIGHTER_STAGED.id)&&fighterAllowedInHangar(ship,VORLON_ASSAULT_FIGHTER_STAGED)?[...available,VORLON_ASSAULT_FIGHTER_STAGED]:available;
 }
