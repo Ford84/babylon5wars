@@ -1,0 +1,746 @@
+[
+  {
+    "authority": "AoG product corroborated",
+    "cells": 8,
+    "drive": "1zmoChA6JPupLA5n6jdUKU5C_x8whBJRc",
+    "file": "centauri astur assault ship.pdf",
+    "groups": "B3:6789",
+    "id": "centauri-astur-v2-2e-wcr-1985",
+    "page": 1,
+    "printedCP": 440,
+    "revision": "Version 2: 2E/WCR",
+    "sha256": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+    "systems": [
+      "weapon_6",
+      "weapon_7",
+      "weapon_8",
+      "weapon_9"
+    ],
+    "year": 1985
+  },
+  {
+    "authority": "AoG product corroborated",
+    "cells": 12,
+    "drive": "1zmoChA6JPupLA5n6jdUKU5C_x8whBJRc",
+    "file": "centauri astur assault ship.pdf",
+    "groups": "B3:456789",
+    "id": "centauri-astur-v2-2e-wcr-2005",
+    "page": 1,
+    "printedCP": 455,
+    "revision": "Version 2: 2E/WCR",
+    "sha256": "fbf929010f8238753664185325a8496db7556d2a65165b0934537bdcbcdff9bc",
+    "systems": [
+      "weapon_4",
+      "weapon_5",
+      "weapon_6",
+      "weapon_7",
+      "weapon_8",
+      "weapon_9"
+    ],
+    "year": 2005
+  },
+  {
+    "authority": "HRT sheet",
+    "cells": 6,
+    "drive": "1cFS20ei0LabT9GBMYWaC2SzYM12Ks4k7",
+    "file": "centauri asturias carrier.pdf",
+    "groups": "B3:123",
+    "id": "centauri-asturias-v1-2e-v6-2005",
+    "page": 1,
+    "printedCP": 510,
+    "revision": "Version 1: 2E/V6",
+    "sha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+    "systems": [
+      "weapon_1",
+      "weapon_2",
+      "weapon_3"
+    ],
+    "year": 2005
+  },
+  {
+    "authority": "HRT sheet",
+    "cells": 18,
+    "drive": "1cFS20ei0LabT9GBMYWaC2SzYM12Ks4k7",
+    "file": "centauri asturias carrier.pdf",
+    "groups": "B3:123456789",
+    "id": "centauri-asturias-v1-2e-v6-2012",
+    "page": 1,
+    "printedCP": 530,
+    "revision": "Version 1: 2E/V6",
+    "sha256": "d1528df4b4267ec833d191ef67be2c26e34ac064aabf44adf144d3d9c7853c39",
+    "systems": [
+      "weapon_1",
+      "weapon_2",
+      "weapon_3",
+      "weapon_4",
+      "weapon_5",
+      "weapon_6",
+      "weapon_7",
+      "weapon_8",
+      "weapon_9"
+    ],
+    "year": 2012
+  },
+  {
+    "authority": "AoG product corroborated",
+    "cells": 8,
+    "drive": "1pQv7gVgJmOiQmXpn1Tk6sFuRMr7ku-ZR",
+    "file": "centauri balciron destroyer.pdf",
+    "groups": "B2:4589",
+    "id": "centauri-balciron-v3-2e-wcr-1985",
+    "page": 1,
+    "printedCP": 425,
+    "revision": "Version 3: 2E/WCR",
+    "sha256": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
+    "systems": [
+      "w_04",
+      "w_05",
+      "w_08",
+      "w_09"
+    ],
+    "year": 1985
+  },
+  {
+    "authority": "AoG product corroborated",
+    "cells": 12,
+    "drive": "1pQv7gVgJmOiQmXpn1Tk6sFuRMr7ku-ZR",
+    "file": "centauri balciron destroyer.pdf",
+    "groups": "B2:456789",
+    "id": "centauri-balciron-v3-2e-wcr-2005",
+    "page": 1,
+    "printedCP": 450,
+    "revision": "Version 3: 2E/WCR",
+    "sha256": "95acc24e67c7265f3c96c5fbf0854247524eee0b4fca45e7431cea39671505cd",
+    "systems": [
+      "w_04",
+      "w_05",
+      "w_06",
+      "w_07",
+      "w_08",
+      "w_09"
+    ],
+    "year": 2005
+  },
+  {
+    "authority": "AoG product corroborated",
+    "cells": 18,
+    "drive": "14clcdqUkeyKqNmYs6qsalCOGfFIzFdvZ",
+    "file": "centauri armus - capit freighter.pdf",
+    "groups": "B2:123",
+    "id": "centauri-capit-v2-2e-s8",
+    "page": 1,
+    "printedCP": 210,
+    "revision": "Version 2: 2E/S8",
+    "sha256": "dba34a6ec5bfc54edf2766f0469ea0bf6a2fa48039cd1af103e75203780677de",
+    "systems": [
+      "jump_primary_centre",
+      "weapon_1",
+      "weapon_2",
+      "weapon_3"
+    ],
+    "year": 1970
+  },
+  {
+    "authority": "HRT sheet",
+    "cells": 6,
+    "drive": "1puJf-8rS9CNI-jayioj7YjjenocUP2Fr",
+    "file": "centauri equata intruder.pdf",
+    "groups": "A4:1",
+    "id": "centauri-equata-v1-2e-v6-2008",
+    "page": 1,
+    "printedCP": 445,
+    "revision": "Version 1: 2E/V6",
+    "sha256": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+    "systems": [
+      "weapon_1"
+    ],
+    "year": 2008
+  },
+  {
+    "authority": "AoG product corroborated",
+    "cells": 8,
+    "drive": "1XFdk7-dOIFnqx7ith62e8TQksMtnwWhy",
+    "file": "centauri falenna garrison ship.pdf",
+    "groups": "B2:6789",
+    "id": "centauri-falenna-v2-2e-wcr-1975",
+    "page": 1,
+    "printedCP": 425,
+    "revision": "Version 2: 2E/WCR",
+    "sha256": "5ec56bc39bf31b6bba72420df11f284e6a51fdc4977c70892c8a33309d06cc3c",
+    "systems": [
+      "weapon_6",
+      "weapon_7",
+      "weapon_8",
+      "weapon_9"
+    ],
+    "year": 1975
+  },
+  {
+    "authority": "AoG product corroborated",
+    "cells": 20,
+    "drive": "1__NyYDVxICdwsiV54fqVGe51NEivWiHx",
+    "file": "centauri garut survey ship.pdf",
+    "groups": "A4:1 A3:23 B3:11",
+    "id": "centauri-garut-v3-2e-s8-2006",
+    "page": 1,
+    "printedCP": 800,
+    "revision": "Version 3: 2E/S8",
+    "sha256": "1c8a21f8b49e9ae6f0a640f8f7a961d03a2ef49ff1b1e18e7b319641a113bbd8",
+    "systems": [
+      "weapon_1",
+      "weapon_11",
+      "weapon_2",
+      "weapon_3"
+    ],
+    "year": 2006
+  },
+  {
+    "authority": "AoG product corroborated",
+    "cells": 12,
+    "drive": "1kmmWynBuz7dMcxqt4MATNhC0jbMZ0_3B",
+    "file": "centauri kendari fleet scout.pdf",
+    "groups": "B2:456789",
+    "id": "centauri-kendari-v3-2e-wcr-1966",
+    "page": 1,
+    "printedCP": 540,
+    "revision": "Version 3: 2E/WCR",
+    "sha256": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+    "systems": [
+      "weapon_4",
+      "weapon_5",
+      "weapon_6",
+      "weapon_7",
+      "weapon_8",
+      "weapon_9"
+    ],
+    "year": 1966
+  },
+  {
+    "authority": "AoG product corroborated",
+    "cells": 8,
+    "drive": "1JWvftgAszJIk_LiXulayijIptQ4r83g6",
+    "file": "centauri navask escort destroyer.pdf",
+    "groups": "B2:7,8,9,10",
+    "id": "centauri-navask-v2-2e-wcr-2002",
+    "page": 1,
+    "printedCP": 400,
+    "revision": "Version 2: 2E/WCR",
+    "sha256": "1887f70fb6dd433c25c431f800f0f1724a475687473798c29293c3e2e622e0bf",
+    "systems": [
+      "w_07",
+      "w_08",
+      "w_09",
+      "w_10"
+    ],
+    "year": 2002
+  },
+  {
+    "authority": "AoG product corroborated",
+    "cells": 8,
+    "drive": "1GgyJVsESC-2YTKgNaxA38F9kz8NjWrd-",
+    "file": "centauri strela light jump ship.pdf",
+    "groups": "B2:6789",
+    "id": "centauri-strela-v3-2e-wcr-2003",
+    "page": 1,
+    "printedCP": 440,
+    "revision": "Version 3: 2E/WCR",
+    "sha256": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+    "systems": [
+      "weapon_6",
+      "weapon_7",
+      "weapon_8",
+      "weapon_9"
+    ],
+    "year": 2003
+  },
+  {
+    "authority": "AoG product corroborated",
+    "cells": 30,
+    "drive": "1GgyJVsESC-2YTKgNaxA38F9kz8NjWrd-",
+    "file": "centauri strela light jump ship.pdf",
+    "groups": "A4:12 A3:3 B2:456789",
+    "id": "centauri-strela-v3-2e-wcr-2008",
+    "page": 1,
+    "printedCP": 470,
+    "revision": "Version 3: 2E/WCR",
+    "sha256": "c896b18969ea5a582d92cc3e815db724100d14d16374fe3b1b3bf973817506a7",
+    "systems": [
+      "weapon_1",
+      "weapon_2",
+      "weapon_3",
+      "weapon_4",
+      "weapon_5",
+      "weapon_6",
+      "weapon_7",
+      "weapon_8",
+      "weapon_9"
+    ],
+    "year": 2008
+  },
+  {
+    "authority": "HRT sheet",
+    "cells": 12,
+    "drive": "1G2kO-JcozwbpVIcFlnyviUY3Bvzph_25",
+    "file": "centauri ventrus lt cruiser.pdf",
+    "groups": "A4:34",
+    "id": "centauri-ventrus-v1-2e-v6-2007",
+    "page": 1,
+    "printedCP": 560,
+    "revision": "Version 1: 2E/V6",
+    "sha256": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+    "systems": [
+      "weapon_3",
+      "weapon_4"
+    ],
+    "year": 2007
+  },
+  {
+    "authority": "RP2 sheet, release unresolved",
+    "cells": 8,
+    "drive": "1L84rQNiunwsONs5KHbggC8IdjwAxitLs",
+    "file": "Narn Privateer L'karus Raider Cruiser.pdf",
+    "groups": "B2:5678",
+    "id": "narn-privateer-lkarus-early-v1-2e-rp2",
+    "page": 1,
+    "printedCP": 430,
+    "revision": "Version 1: 2E/RP2",
+    "sha256": "4d70666872ca715320013d9aa59e2e213ffc1e20f1e53333456cd84ec9e6a1d3",
+    "systems": [
+      "w_05",
+      "w_06",
+      "w_07",
+      "w_08"
+    ],
+    "year": 2231
+  },
+  {
+    "authority": "RP2 sheet, release unresolved",
+    "cells": 4,
+    "drive": "11Cm5JpX1zjJM7mU1lGPdO9FMnb_OCBYC",
+    "file": "Narn Privateer T'Laca Light Carrier.pdf",
+    "groups": "B2:34",
+    "id": "narn-privateer-tlaca-early-v1-2e-rp2",
+    "page": 1,
+    "printedCP": 280,
+    "revision": "Version 1: 2E/RP2",
+    "sha256": "6f295baab3cd84e6fb7d248f4fa1e6a615c021c429de2400c3de204457faec73",
+    "systems": [
+      "w_03",
+      "w_04"
+    ],
+    "year": 2226
+  },
+  {
+    "authority": "RP2 sheet, release unresolved",
+    "cells": 4,
+    "drive": "1ilapw0q0IELkrX8sYqItQA1DOmEkBuyw",
+    "file": "narn T'Lacran barge.pdf",
+    "groups": "B2:12",
+    "id": "narn-tlacran-early-v1-2e-rp2",
+    "page": 1,
+    "printedCP": 110,
+    "revision": "Version 1: 2E/RP2",
+    "sha256": "ecd2632c1c60aaf725bd2e4865cdc1552e03d8b00259061245b0e9008645eca4",
+    "systems": [
+      "w_01",
+      "w_02"
+    ],
+    "year": 2217
+  },
+  {
+    "authority": "RP2 sheet, release unresolved",
+    "cells": 8,
+    "drive": "1YKKLCQZ3USNGNm7T91MF4LmXQ9_Mo4BH",
+    "file": "narn TLos bulk freighter.pdf",
+    "groups": "B2:1234",
+    "id": "narn-tlos-early-v1-2e-rp2",
+    "page": 1,
+    "printedCP": 240,
+    "revision": "Version 1: 2E/RP2",
+    "sha256": "09c7dca2f36abac6c22ceee71110216f6e3efcbc6d768faabe16fff65dd8698b",
+    "systems": [
+      "w_01",
+      "w_02",
+      "w_03",
+      "w_04"
+    ],
+    "year": 2223
+  },
+  {
+    "arcs": {
+      "heavy_15": [
+        90,
+        270,
+        180
+      ],
+      "twin_13": [
+        240,
+        120,
+        240
+      ],
+      "twin_14": [
+        240,
+        120,
+        240
+      ]
+    },
+    "authority": "campaign refit",
+    "cells": 23,
+    "id": "centauri-primus-varla-prido",
+    "parent": "8cd2c51fa15cd652a2b625a97c8f8c4773810d28be422dc248bdf9a2abe2c9bc"
+  },
+  {
+    "arcs": {
+      "guardian_7": [
+        0,
+        360,
+        360
+      ],
+      "guardian_8": [
+        0,
+        360,
+        360
+      ]
+    },
+    "authority": "campaign refit",
+    "cells": 18,
+    "id": "centauri-mograth-churio",
+    "parent": "432e42bdf68fe67a2e245842670a647fb27f8fecedfb50bcfc72cecff1c73ba8"
+  },
+  {
+    "authority": "campaign refit",
+    "cells": 658,
+    "id": "civilian-freedom-station-2258",
+    "moved": {
+      "hangar_aft_2:1": [
+        [
+          208.75,
+          633.5,
+          215.5,
+          640.25
+        ],
+        [
+          208.75,
+          641.75,
+          215.5,
+          648.5
+        ]
+      ],
+      "hangar_aft_2:2": [
+        [
+          202,
+          620,
+          208.75,
+          626.75
+        ],
+        [
+          202,
+          628.25,
+          208.75,
+          635
+        ]
+      ],
+      "hangar_aft_2:3": [
+        [
+          208.75,
+          620,
+          215.5,
+          626.75
+        ],
+        [
+          208.75,
+          628.25,
+          215.5,
+          635
+        ]
+      ],
+      "hangar_aft_2:4": [
+        [
+          202,
+          626.75,
+          208.75,
+          633.5
+        ],
+        [
+          202,
+          635,
+          208.75,
+          641.75
+        ]
+      ],
+      "hangar_aft_2:5": [
+        [
+          208.75,
+          626.75,
+          215.5,
+          633.5
+        ],
+        [
+          208.75,
+          635,
+          215.5,
+          641.75
+        ]
+      ],
+      "hangar_aft_2:6": [
+        [
+          215.5,
+          620,
+          222.25,
+          626.75
+        ],
+        [
+          215.5,
+          628.25,
+          222.25,
+          635
+        ]
+      ],
+      "hangar_aft_2:7": [
+        [
+          215.5,
+          626.75,
+          222.25,
+          633.5
+        ],
+        [
+          215.5,
+          635,
+          222.25,
+          641.75
+        ]
+      ],
+      "hangar_forward_2:1": [
+        [
+          208.75,
+          338.5,
+          215.5,
+          345.25
+        ],
+        [
+          204.25,
+          338.5,
+          211,
+          345.25
+        ]
+      ],
+      "hangar_forward_2:2": [
+        [
+          202,
+          325,
+          208.75,
+          331.75
+        ],
+        [
+          197.5,
+          325,
+          204.25,
+          331.75
+        ]
+      ],
+      "hangar_forward_2:3": [
+        [
+          208.75,
+          325,
+          215.5,
+          331.75
+        ],
+        [
+          204.25,
+          325,
+          211,
+          331.75
+        ]
+      ],
+      "hangar_forward_2:4": [
+        [
+          202,
+          331.75,
+          208.75,
+          338.5
+        ],
+        [
+          197.5,
+          331.75,
+          204.25,
+          338.5
+        ]
+      ],
+      "hangar_forward_2:5": [
+        [
+          208.75,
+          331.75,
+          215.5,
+          338.5
+        ],
+        [
+          204.25,
+          331.75,
+          211,
+          338.5
+        ]
+      ],
+      "hangar_forward_2:6": [
+        [
+          215.5,
+          325,
+          222.25,
+          331.75
+        ],
+        [
+          211,
+          325,
+          217.75,
+          331.75
+        ]
+      ],
+      "hangar_forward_2:7": [
+        [
+          215.5,
+          331.75,
+          222.25,
+          338.5
+        ],
+        [
+          211,
+          331.75,
+          217.75,
+          338.5
+        ]
+      ],
+      "reactor_aft:13": [
+        [
+          351.5,
+          655.75,
+          358.25,
+          662.5
+        ],
+        [
+          354.875,
+          655.75,
+          361.625,
+          662.5
+        ]
+      ],
+      "reactor_aft:14": [
+        [
+          358.25,
+          655.75,
+          365,
+          662.5
+        ],
+        [
+          361.625,
+          655.75,
+          368.375,
+          662.5
+        ]
+      ],
+      "reactor_forward:13": [
+        [
+          356,
+          352,
+          362.75,
+          358.75
+        ],
+        [
+          359.375,
+          352,
+          366.125,
+          358.75
+        ]
+      ],
+      "reactor_forward:14": [
+        [
+          362.75,
+          352,
+          369.5,
+          358.75
+        ],
+        [
+          366.125,
+          352,
+          372.875,
+          358.75
+        ]
+      ],
+      "reactor_port:13": [
+        [
+          118,
+          586.5,
+          124.75,
+          593.25
+        ],
+        [
+          121.375,
+          586.5,
+          128.125,
+          593.25
+        ]
+      ],
+      "reactor_port:14": [
+        [
+          124.75,
+          586.5,
+          131.5,
+          593.25
+        ],
+        [
+          128.125,
+          586.5,
+          134.875,
+          593.25
+        ]
+      ],
+      "reactor_primary:10": [
+        [
+          268.25,
+          493.75,
+          275,
+          500.5
+        ],
+        [
+          275,
+          493.75,
+          281.75,
+          500.5
+        ]
+      ],
+      "reactor_starboard:13": [
+        [
+          473,
+          579.25,
+          479.75,
+          586
+        ],
+        [
+          476.375,
+          579.25,
+          483.125,
+          586
+        ]
+      ],
+      "reactor_starboard:14": [
+        [
+          479.75,
+          579.25,
+          486.5,
+          586
+        ],
+        [
+          483.125,
+          579.25,
+          489.875,
+          586
+        ]
+      ]
+    },
+    "parent": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474"
+  },
+  {
+    "authority": "custom design",
+    "cells": 725,
+    "id": "confederation-constellation-v1-2e-st",
+    "source": "a71dcd5ba6198ce866f92b57411051a21327dda54cfca2d7186461ccc25fdac5"
+  }
+]
