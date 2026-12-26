@@ -185,3 +185,6 @@ Local focused acceptance passed 117/117 including 16 cannon cases, TFS, catalogu
 
 ### TFS4G.8F regression checkpoint
 User reports successful regression for 4173e6b (run 51970820852). Campaign fleet adapter inspected: campaignFleetRules.validate and validateCombined both invoke shared validateFleet, which invokes fleetDeploymentLimits. Thus the Monitor ratio is inherited by campaign roster validation without a second implementation. Activation remains gated; missing fighter profiles and live craft acceptance are not certified by this checkpoint.
+
+### TFS4G acceptance scope clarification
+User explicitly approved acceptance using only currently registered fighters (Gorith). Double-V, Star Snake and Koist remain source-authorised future TFS5 registrations, not Monitor activation blockers. Do not fabricate or test absent fighter profiles. Complete remaining operational, persistence and activation-preparation changes as a batch before requesting further regression; automatic push-triggered CI may still run. Integrated inventory regression e046494 reported successful by user; shuttle launch/recovery test 131676a pending verification.
