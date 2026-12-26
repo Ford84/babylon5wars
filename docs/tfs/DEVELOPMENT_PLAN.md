@@ -212,3 +212,6 @@ Downloaded original Ships of the Fleet 1-2 PDF (SHA-256 c3bd6bed4dcf2c66ce7dee3a
 
 ### TFS5C.8 — Primary fighter regression acceptance
 User confirmed checks passed following 87bd937. Primary fighter activation and approved 2258 default complement regression accepted. Alternative Delta-V armament, fighter-specific artwork, special-equipment binding review and legacy campaign compatibility remain outstanding; do not treat regression success as certification of those items. No manual rerun requested.
+
+### TFS5D.2A — User-directed rail classification
+2243 four original bays external-standard (24 Delta-V); 2258 original bays external-standard and four _2 bays internal (24 each). Assignment of original versus additional bays is an implementation assumption. Shared installation validation, eligibility, purchase limits and bay allocation updated; external fighter spaces cannot substitute for ordinary shuttle spaces. Regression fixtures revised. Existing physical damage IDs retained. Rail-specific launch/service/damage rules, legacy incompatible saved complements, activation evidence fingerprints and consolidated acceptance remain to verify. Alternative Delta-V staged, not activated. No manual regression requested.
