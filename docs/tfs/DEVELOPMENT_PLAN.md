@@ -145,3 +145,6 @@ See vector-component-arc-audit.md for component counts, armour, ratings and all 
 
 ### TFS4F.9 — Visual acceptance inspection
 Run 51942119518 passed all required checks. Artifact 17909752252 inspected against RPP printed p87: 286 production cells, max error 0.000009765625 SVG units; 21 component marks and 3 shuttle marks; armour reductions 4→3 and 4→0. All five fonts loaded. Visual review found 25 replacement characters in hit tables and turn cost; production SVGs corrected to spaces preserving positioned text and source archive. Asset fingerprints updated; regression and fresh visual inspection required before closure. No Monitor activation or merge.
+
+### TFS4F.9 — Final acceptance and closure
+Run 51946738751 passed on 77d5358. Artifact 17912215307 downloaded and production intact, damaged and armour-loss screenshots visually inspected. Hit tables and turn cost now legible without replacement glyphs; component and shuttle marks remain aligned and armour reductions correct. TFS4F.9 accepted and closed for production SCS artwork. Existing documented mechanical conventions and deferred model remain unchanged. Next: System Monitor permanent hull registration and operational mapping. No merge or Monitor activation.
