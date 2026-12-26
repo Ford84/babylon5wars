@@ -28,7 +28,7 @@ import {getBuiltinShip} from './ship-catalog.mjs';
 import {MAP_PRESETS,boardContains,boardHexAt,boardRowStart} from './battle-setup.mjs';
 import {hexDistance} from './phases.mjs';
 import {newFighterFlight} from './centauri-combat-data.mjs';
-import {FIGHTER_CATALOG,fighterOptionsForCarrier,FREEDOM_DEFAULT_FIGHTERS,fighterAllowedInHangar} from './fighter-catalog.mjs';
+import {FIGHTER_CATALOG,fighterOptionsForCarrier,FREEDOM_DEFAULT_FIGHTERS,fighterAllowedInHangar,fighterPurchaseLimit} from './fighter-catalog.mjs';
 export {fighterOptionsForCarrier};
 export const FIGHTER_PURCHASE_OPTIONS=FIGHTER_CATALOG;
 // Reserve purchases use the faction's reviewed reloadable weapon profiles, even
@@ -83,7 +83,7 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false,staged
  for(const [id,n] of Object.entries(selection)){
   const data=fighterOptionsForCarrier(ship,{stagedAssault,stagedHistorical}).find(x=>x.id===id);
   const boxes=data?data.fighterCount*fighterHangarBoxCost(data):0;
-  if(!data||!Number.isSafeInteger(n)||n<0||n>Math.floor(capacity/boxes))throw new RangeError('Invalid fighter flight purchase');
+  if(!data||!Number.isSafeInteger(n)||n<0||n>Math.floor(capacity/boxes)||ship.hangar?.bays?.some(b=>b.fighterInstallation)&&n>fighterPurchaseLimit(ship,data,selection))throw new RangeError('Invalid fighter flight purchase');
   count+=n*data.fighterCount;occupied+=n*boxes;points+=n*(data.fighterCount===1?data.combatPoints:data.fullFlightCombatPoints);
   if(occupied>capacity)throw new RangeError('Fighter hangar capacity exceeded');
   for(let i=0;i<n;i++)flights.push(newFighterFlight(id,data.fighterCount));
