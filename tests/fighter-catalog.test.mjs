@@ -4,7 +4,7 @@ import {fighterOptionsForCarrier,FIGHTER_CATALOG} from '../shared/fighter-catalo
 import {fighterPurchase} from '../shared/fleet-setup.mjs';
 import {PRIMUS} from '../shared/primus.mjs';
 import {fighterFlightData} from '../shared/centauri-combat-data.mjs';
-const [sentri,razik,rutarian,razarik,sitara]=FIGHTER_CATALOG;
+const [sentri,razik,rutarian,razarik,sitara]=['sentri','razik','rutarian','razarik','sitara'].map(name=>FIGHTER_CATALOG.find(f=>f.id===`centauri-${name}-v${name==='sentri'?3:2}-2e-sf`));
 test('Primus retains five original fighters and offers five reviewed historical configurations',()=>{
  assert.deepEqual(fighterOptionsForCarrier(PRIMUS).slice(0,5).map(f=>f.id),[sentri.id,razik.id,rutarian.id,razarik.id,sitara.id]);
  assert.equal(fighterOptionsForCarrier(PRIMUS).length,10);assert.ok(fighterOptionsForCarrier(PRIMUS).slice(5).every(f=>f.verification?.sourceReviewed));

@@ -341,7 +341,7 @@ test('Mogratti fleet API preserves variant points, all nine gun histories and se
  }
 });
 
-test('interactive dice persist through authenticated API reload and reject stale or foreign rolls',async()=>{
+test('interactive dice persist through authenticated API reload and reject stale or foreign rolls',async(t)=>{
  const {sqlite,get,send,gameId}=await fixture({autoReview:false,autoOperations:false});
  try{
   const row=sqlite.prepare('SELECT state_json FROM battle_states WHERE game_id=?').get(gameId),state=JSON.parse(row.state_json);
@@ -355,8 +355,10 @@ test('interactive dice persist through authenticated API reload and reject stale
   assert.equal((await send('p2',{type:'dice-roll',requestId:request.id})).status,400);
   assert.equal((await send('p1',{type:'dice-roll',requestId:'old'})).status,400);
   const revision=d.game.revision;
-  assert.equal((await send('p1',{type:'dice-roll',requestId:request.id})).status,200);
-  d=await get();assert.equal(d.diceRequest.values.length,1);const values=d.diceRequest.values;
+  // Exercise the surviving containment branch deterministically; a random explosion can trigger further battle resolution.
+  const random=t.mock.method(crypto,'getRandomValues',array=>{array.fill(99);return array;});
+  try{assert.equal((await send('p1',{type:'dice-roll',requestId:request.id})).status,200);}finally{random.mock.restore();}
+  d=await get();assert.equal(d.diceRequest.values.length,1);const values=d.diceRequest.values;assert.deepEqual(values,[100]);
   assert.deepEqual((await get()).diceRequest.values,values);
   assert.equal((await send('p1',{type:'dice-roll',requestId:request.id},revision)).status,409);
   assert.equal((await send('p1',{type:'dice-roll',requestId:request.id})).status,400);

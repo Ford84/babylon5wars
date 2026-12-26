@@ -94,6 +94,19 @@ test('passive missile and mine ships decline offensive ballistic launches',()=>{
  }
  });
 
+test('permanent Blockade Runner completes production AI combat turns',()=>{
+ for(const name of ['tfs-blockade-runner','tfs-blockade-runner-damaged']){
+  const result=simulateBattle(name,{seed:42,turnLimit:3});
+  console.log(JSON.stringify(result));assertHealthy(result);assert.ok(result.sides.red.shots>0);
+  if(result.stop==='turn-limit')assert.equal(result.completedTurns,3);
+ }
+});
+test('Blockade Runner AI battle survives authoritative JSON restoration',()=>{
+ const options={seed:87,turnLimit:3};
+ const a=simulateBattle('tfs-blockade-runner',options),b=simulateBattle('tfs-blockade-runner',{...options,reloadEveryAction:true});
+ assertHealthy(a);assertHealthy(b);assert.deepEqual(withoutTiming(a),withoutTiming(b));
+});
+
 // Each scenario is independently reported; an early failure must not hide later cases.
 function assertStationFireOrBallisticDestruction(result){
  if(result.sides.red.shots>0)return;
@@ -160,7 +173,10 @@ test('SA10: Freedom Station against all seven House Churio vessels',()=>{
  assert.equal(station.fighters,48);
  assert.equal(station.shuttles,8);
  assert.equal(result.siegeInventory.find(x=>x.id==='b1').fighters,13);
- assert.ok(result.siegeLaunches.some(x=>x.shipId==='r1'&&x.turn===1),'Equipped station must launch fighters on turn one');
+ assert.ok(result.siegeLaunches.some(x=>x.shipId==='r1'&&x.turn<=2),'Equipped station must launch surviving fighters promptly after resolving compulsory hangar losses');
+ // Turn-one incoming fire can impose mandatory hangar losses before the station's
+ // hangar action. Those losses must be resolved before launch on the next turn.
+ if(!result.siegeLaunches.some(x=>x.shipId==='r1'&&x.turn===1))assert.ok(result.siegeHangars.some(x=>x.turn===1&&x.lossRequired>0),'A delayed launch requires compulsory turn-one hangar losses');
  });
 
 // SA10.2E: exercise generic stationary doctrine across independent threats.

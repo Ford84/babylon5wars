@@ -90,6 +90,7 @@ import {effectiveCCEWReserve} from './elint.mjs';
 
 import {activeShuttles,activeFighterFlights,shuttleCombatUnit,hangarOptions,closePoint,settleJumpClosure} from './vorchan-operations.mjs';
 
+import {applyRailLoss,leastOccupiedRail} from './carrier-bay-operations.mjs';
 import {beginCriticals} from './guided-criticals.mjs';
 import {launchPhaseRequired} from './ballistic-battle.mjs';
 import {hasDarkMatterZones} from './dark-matter-battle.mjs';
@@ -262,7 +263,9 @@ function endTurn(s,die){
   if(apparent.results.length)record(s,'css_apparent_defence_criticals',{shipId:ship.id,results:apparent.results});
  }
  if(chameleonDisguised(t.chameleon)){const burst=finishCSSBurstCriticals(t.chameleon,s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check'}));t.chameleon=burst.css;if(burst.results.length)record(s,'css_apparent_burst_criticals',{shipId:ship.id,results:burst.results});}
- const before=trial(ship).condition.damage,resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check',...(chameleonDisguised(trial(ship).chameleon)?{privateTo:ship.owner_id}:{})}));ship.private_state.trial=resolved.trial;for(const event of applyDeferredStructureArmourLoss(before).events)record(s,'structure_armour_reduced',{shipId:ship.id,...event});record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
+ const before=trial(ship).condition.damage,resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check',...(chameleonDisguised(trial(ship).chameleon)?{privateTo:ship.owner_id}:{})}),ids=>leastOccupiedRail(s,ship,ids));ship.private_state.trial=resolved.trial;
+ for(const result of resolved.results)applyRailLoss(s,ship,result);
+ for(const event of applyDeferredStructureArmourLoss(before).events)record(s,'structure_armour_reduced',{shipId:ship.id,...event});record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
  postTurn(s,die);
 }
 function resolveFighterShipDamage(s,choices,die=null){

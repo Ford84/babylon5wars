@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import mapping from '../shared/ships/tirrith/tfs-blockade-runner-mapping.mjs';
+import {minimumDefensiveEW} from '../shared/compulsory-defensive-ew.mjs';
+const systems=mapping.scs.systems;
+test('TFS mapping has unique bounded damage cells and correct row totals',()=>{assert.equal(systems.length,17);assert.equal(systems.reduce((n,s)=>n+s.boxes,0),277);const ids=new Set();for(const s of systems){assert.equal(s.boxes,s.damageBoxes.length);assert.equal(s.rows.reduce((a,b)=>a+b,0),s.boxes);for(const b of s.damageBoxes){assert.ok(!ids.has(b.id));ids.add(b.id);const [x,y,X,Y]=b.rect;assert.ok(x>=0&&y>=0&&X<=612&&Y<=792&&X>x&&Y>y);}}});
+test('TFS charts cover all rolls and resolve to existing systems',()=>{for(const [section,chart] of Object.entries(mapping.hitCharts)){assert.deepEqual(chart.flatMap(([a,b])=>Array.from({length:b-a+1},(_,i)=>a+i)),Array.from({length:20},(_,i)=>i+1));for(const [,,token] of chart){if(token==='primary')continue;const ids=mapping.hitLocationOverrides[section][token];assert.ok(ids.length);for(const id of ids)assert.ok(systems.some(s=>s.id===id));}}assert.deepEqual(mapping.hitLocationOverrides.primary.forward_aft_thrust,['forward_thrust','aft_thrust']);});
+test('TFS weapons match component tracks and EW configuration',()=>{for(const m of mapping.weaponMounts){const s=systems.find(s=>s.id===m.id);assert.equal(s.boxes,m.damageBoxes);assert.equal(s.section,m.section);assert.equal(s.armour,m.armour);assert.equal((m.arc.end-m.arc.start+360)%360,180);}assert.equal(minimumDefensiveEW(mapping.compulsoryDefensiveEW,{available:8,sensorCriticalLoss:2}),3);});

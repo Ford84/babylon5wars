@@ -331,3 +331,10 @@ html:has(.battle-fullscreen){overflow:hidden}
 .surrender-controls summary {color:#f1c28e!important}
 .danger-action {background:#783d32;border-color:#d89478;color:#fff4ec}
 .surrender-response {border-color:#c69a5e;background:#2a2530}
+
+/* Exact PDF-export font aliases for TFS source vectors. */
+@font-face{font-family:"City-Medium";src:url("/fonts/city-medium.ttf?v=blank-space-1") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"EngraversGothicBT-Regular";src:url("/fonts/EngraversGothic%20BT%20Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"OCR-A";src:url("/fonts/OCR-a___.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"BadlocICG";src:url("/fonts/Badloc%20ICG.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"OmniBlack";src:url("/fonts/OmniBlackRegular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
