@@ -176,3 +176,9 @@ Base 770fb424, zero commits behind main. Rechecked Raiders, Pirates & Privateers
 tests/tfs-system-monitor-cannon.test.mjs exercises ten individual mount tracks, four armour and eight boxes, seven power released against the printed four-point deficit, FC +5/+4/+2, range -1 per two hexes, defensive -1, offensive and defensive recharge and disabled/arc exclusions. Every mount fires via player orders on turn one, splits 2d10+15 into 10/10/9 with paired sevens, is blocked on turn two and can be declared on turn three. Basic AI resolves both five-cannon end-on groups with the corresponding beams powered down. Command and readiness coverage uses the inactive registered hull in isolation. Fleet selection remains disabled.
 
 Local focused acceptance passed 117/117 including 16 cannon cases, TFS, catalogue, targeting, orders, resolution, guided combat and CI routing. The consolidated gate remains required before merge. Outstanding work includes wider hull acceptance, fighter integration and fleet activation.
+
+### TFS4G.8 interim implementation evidence
+- User approved base-hull interpretation: 33% means one third of eligible faction vessels, rounded up; not a verified publisher rounding rule. Shared tactical fleet validation now applies this to Monitor only (2e6ebd6); boundary tests fdc2069. Campaign acquisition enforcement remains separate and unverified.
+- Existing Gorith profile enabled for Monitor purchases (02fd676), capacity tests b617bde. Double-V, Star Snake and Koist require source-backed registration; no fabricated profiles. Historical fleet fighter ratios remain outstanding.
+- Ordinary shuttle initialisation, printed stats, damage retention and destroyed hangar tests submitted (60f5154). Live launch/recovery and regression results remain unverified.
+- Monitor remains inactive. TFS4G.8 final acceptance not yet certified.
