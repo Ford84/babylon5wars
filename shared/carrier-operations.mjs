@@ -65,7 +65,7 @@ export function hangarOptions(s,ship){
  if(t.autonomousShuttleOperation)result.autonomousShuttleOperation=structuredClone(t.autonomousShuttleOperation);
  const cargo=cargoHangarView(s,ship,result.available,bays);if(cargo)result.cargo=cargo;
  if(t.campaignReadiness){
-  result.fighterAboard=result.fighterAboard.filter(f=>flightReady(t,f.id,s.turn));
+  result.fighterAboard=result.fighterAboard.filter(f=>flightReady(t,f.id,s.turn)&&!(t.campaignReadiness?.mode==='surprised'&&s.turn<=4&&hull.hangar?.bays?.some(b=>b.systemId===fighterAboard.find(x=>x.id===f.id)?.hangarBayId&&b.fighterInstallation?.startsWith('external-'))));
   result.fighterSupport.combine=result.fighterSupport.combine.filter(g=>g.flightIds.every(id=>flightReady(t,id,s.turn)));
   if(surpriseRestricted(t,s.turn)){
    // Recovery remains permitted; no launches or other hangar service.
