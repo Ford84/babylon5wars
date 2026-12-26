@@ -323,12 +323,12 @@ export function incomingBallisticThreats(salvos,turn,targetId){
 }
 // Exact D20 expectation conditional on a known target number; otherwise
 // average over an explicit uniform 1..20 planning prior, not private EW.
-export function stationarySalvoBenefit(attack,coverage,gain){
+export function stationarySalvoBenefit(attack,coverage,gain,automatic=0){
  const p=shipBallisticProfile(attack.weaponId),d=p?.damageDice;
  const damage=Number.isFinite(attack.damage)?attack.damage:p?.fixedDamage??(d?d.count*(d.sides+1)/2+(d.bonus??0):null);
  if(!Number.isFinite(damage))return 0;
  const numbers=Number.isSafeInteger(attack.targetNumber)?[attack.targetNumber]:Array.from({length:20},(_,i)=>i+1);
- return numbers.reduce((sum,targetNumber)=>sum+saturationInterceptionValue({count:attack.count,targetNumber,step:attack.step??p?.saturationStep??4,damage,modifier:coverage,gain}),0)/numbers.length;
+ return numbers.reduce((sum,targetNumber)=>sum+saturationInterceptionValue({count:attack.count,targetNumber,automatic,step:attack.step??p?.saturationStep??4,damage,modifier:coverage,gain}),0)/numbers.length;
 }
 // Planning proxy, not a damage-table probability: each 20 expected damage
 // carries a 5% conditional loss-of-fire risk. Never used by combat resolution.
@@ -340,7 +340,7 @@ export function stationarySurvivalAdjustedValue(prevented,opportunity,totalOffen
  const after=stationarySurvivalEstimate(Math.max(0,expectedDamage-prevented));
  return Math.max(0,prevented)+(after-before)*Math.max(0,totalOffence)-after*Math.max(0,opportunity);
 }
-export function aiReserveBallisticDefence(o,command,threatCount,validateShot,heldValues=null){
+export function aiReserveBallisticDefence(o,command,threatCount,validateShot,heldValues=null,fighterCoverage=new Map()){
  // Preserve the per-salvo representation for the subsequent interception planner.
  const threatPlan=typeof threatCount==='object'&&threatCount!==null?threatCount:null;
  if(threatPlan)threatCount=threatPlan.projectiles;
@@ -374,7 +374,7 @@ export function aiReserveBallisticDefence(o,command,threatCount,validateShot,hel
  let ballisticRemaining=Math.max(0,Math.ceil(threatCount));
  const attacks=threatPlan?.attacks??[],coverage=new Map();
  let totalOffence=stationary?shots.reduce((n,shot)=>n+offensiveOpportunity(o,shot,h,projected,condition),0):0;
- const expectedDamage=()=>attacks.reduce((n,a)=>n+stationarySalvoBenefit(a,coverage.get(a.id)?.modifier??0,20),0);
+ const expectedDamage=()=>attacks.reduce((n,a)=>n+stationarySalvoBenefit(a,(coverage.get(a.id)?.modifier??0)+(fighterCoverage.get(a.id)?.modifier??0),20,fighterCoverage.get(a.id)?.automatic??0),0);
  const bestAssignment=c=>{
   let best=null;
   for(const attack of attacks){
@@ -383,7 +383,8 @@ export function aiReserveBallisticDefence(o,command,threatCount,validateShot,hel
    const contributions=[...old.contributions,{gunId:JSON.stringify([c.shot.shipId,c.shot.mountId,c.shot.gun]),base:-c.gain,nonStackingGroup:c.group}];
    const modifier=-conventionalInterception(contributions).total;
    const gain=Math.max(0,modifier-old.modifier);
-   const benefit=stationarySalvoBenefit(attack,old.modifier,gain);
+   const fighter=fighterCoverage.get(attack.id)??{modifier:0,automatic:0};
+   const benefit=stationarySalvoBenefit(attack,old.modifier+fighter.modifier,gain,fighter.automatic);
    if(!best||benefit>best.benefit)best={attack,old,gain,benefit,contributions,modifier};
   }
   return best;

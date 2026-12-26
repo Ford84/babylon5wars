@@ -199,8 +199,13 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
      command=aiFireCommand(observation,command,rankAITargets(observation),decision.targetId,{validateShot,validateOrders,trace,heldValues});
      const offensiveBefore=trace?structuredClone(command.fire?.shots??[]):null;
      const threats=incomingBallisticThreats(s.ballisticSalvos,s.turn,ship.id);
-     command=aiReserveBallisticDefence(observation,command,threats,validateShot,heldValues);
-     if(trace)journal.push({type:'research_fire_plan',turn:s.turn,shipId:ship.id,ew:structuredClone(trial(ship).ewAllocation??null),condition:effectiveCondition(trial(ship),s.turn),position:{q:ship.q,r:ship.r,facing:ship.facing},targets:observation.enemies,threats,offensiveBefore,finalShots:structuredClone(command.fire?.shots??[]),trace});
+     const fighterCoverage=new Map();
+     if(shipAIRole(hullProfile(trial(ship).libraryId))==='stationary-combat'){
+      const fighterUnits=attackShips(s);
+      aiFighterBallisticAssignments(fighterUnits.filter(f=>f.owner_id===id&&f.kind==='fighter-flight'),s.fighterOrders?.[id]??[],ballisticFighterAttacks(s,fighterUnits,id),s.turn,s.scenario?.firstOneRules??{},fighterCoverage);
+     }
+     command=aiReserveBallisticDefence(observation,command,threats,validateShot,heldValues,fighterCoverage);
+     if(trace)journal.push({type:'research_fire_plan',turn:s.turn,shipId:ship.id,ew:structuredClone(trial(ship).ewAllocation??null),condition:effectiveCondition(trial(ship),s.turn),position:{q:ship.q,r:ship.r,facing:ship.facing},targets:observation.enemies,threats,fighterCoverage:Object.fromEntries(fighterCoverage),offensiveBefore,finalShots:structuredClone(command.fire?.shots??[]),trace});
       const bomb=shadowBombLaunchOptions(s,ship);
       if(bomb?.ready)command=aiShadowBombFire(observation,command,bomb,decision.targetId,{validateOrder:order=>{try{validateShadowBombOrder(s,ship,order);return true;}catch(e){if(e instanceof RangeError)return false;throw e;}}});
     }
