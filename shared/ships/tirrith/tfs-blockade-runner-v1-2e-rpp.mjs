@@ -11,8 +11,8 @@ export default {
  weapons:[{id:'standard-particle-beam',mounts:4}],weaponMounts:mapping.weaponMounts.map(({svgTrack,svgCells,arc:{sourceDiagram,...arc},...m})=>({...m,arc})),
  scs:{...mapping.scs,systems:mapping.scs.systems.map(({svgTrack,...s})=>({...s,verified:true,...(s.kind==='cargo'?{transferRate:1}: {})}))},hitCharts:mapping.hitCharts,hitLocationOverrides:mapping.hitLocationOverrides,hitRouting:mapping.hitRouting,compulsoryDefensiveEW:mapping.compulsoryDefensiveEW,
  scsImage:'/images/tfs-blockade-runner-v1-schematic.svg',
- smallCraftDamageTracks:{ordinaryShuttles:[Array.from({length:9},(_,i)=>({id:'shuttle_1:'+(i+1),rect:[690+12*i,387,702+12*i,399].map((v,j)=>Math.round(v*(j%2?792/1400:612/1087)*1000)/1000)}))]},
- damageDiagram:{status:'reconstructed-pending-production-review',totalBoxes:277,smallCraftBoxes:9,verifiedIndividualBoxes:true,verifiedArmour:true},
+ smallCraftDamageTracks:mapping.smallCraftDamageTracks,
+ damageDiagram:{status:'original-vector-pending-production-review',totalBoxes:277,smallCraftBoxes:9,verifiedIndividualBoxes:true,verifiedArmour:true},
  sourceMechanics:[{id:'compulsory-defensive-ew',kind:'mechanic',description:'Compulsory defensive EW; critical reduction subject to final source review',sourceReference:'Raiders and Privateers pp27–28,87'},{id:'side-only-hit-routing',kind:'mechanic',description:'No forward or aft hit charts',sourceReference:'Raiders and Privateers p87'}],
  selectable:false,automaticCombatReady:false,completeForAutomaticCombat:false,modelDeferred:true,
  verification:{valid:false,issues:['Production SCS visual corrections, independent arc and EW review pending'],warnings:[],systemCount:17,damageBoxCount:277,mountCount:4,sourceReviewed:false,readyForCombat:false}
