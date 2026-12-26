@@ -1,8 +1,12 @@
+import {beginCriticals,advanceCriticals,criticalView} from '../shared/guided-criticals.mjs';
+import {applyFlashSystem} from '../shared/vorchan-damage.mjs';
+import {hangarBayStates} from '../shared/hangar-bays.mjs';
+import {hullProfile} from '../shared/vorchar.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {weaponReadiness} from '../shared/weapon-readiness.mjs';
-import {resolveShipCritical} from '../shared/ship-condition.mjs';
+import {criticalChecksForShip,newCondition,finishShipTurn,resolveShipCritical} from '../shared/ship-condition.mjs';
 import {criticalTable,locationTable} from '../shared/rule-tables.mjs';
 function ready(){
  let s=createBattle(['a','b'].map((id,i)=>({id,owner_id:'p'+(i+1),label:id,q:3+i*3,r:10-i*3,facing:i*3,private_state:{trial:newVorchanTrialState(id,'p'+(i+1),3+i*3,10-i*3,i*3)}})),[{user_id:'p1'},{user_id:'p2'}]);
@@ -41,4 +45,54 @@ test('twin-array special critical removes one gun, then the mount, instead of ap
 });
 test('rule summaries contain the exact location ranges and distinguish twin-array and engine follow-up tables',()=>{
  assert.deepEqual(locationTable('forward').find(x=>x[2]==='primary'),[19,20,'primary']);assert.equal(criticalTable('twin_nose_port').at(-1)[0],20);assert.equal(criticalTable('plasma_forward').at(-1)[0],25);assert.deepEqual(criticalTable('engine',true).map(x=>x.slice(0,2)),[[1,14],[15,20]]);
+});
+
+function stationTrial(libraryId='civilian-freedom-station-2258'){
+ return {libraryId,condition:newCondition(libraryId)};
+}
+function hitStructure(t,systemId='forward_structure',damage=6){
+ t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId,damage}).state;
+}
+test('external rails use one natural d20 per damaged supporting block each turn',()=>{
+ for(const id of ['civilian-freedom-station','civilian-freedom-station-2258']){
+  const t=stationTrial(id);
+  hitStructure(t,'forward_structure',1);
+  assert.deepEqual(criticalChecksForShip(t,1),[]);
+  hitStructure(t);hitStructure(t);hitStructure(t,'port_structure');
+  const rolls=[15,16];
+  const {trial,results}=finishShipTurn(t,1,size=>{assert.equal(size,20);return rolls.shift();});
+  assert.deepEqual(results.map(r=>[r.systemId,r.kind,r.modifier,r.total,r.destroyedRail]),[
+   ['forward_structure','external-rail',0,15,undefined],
+   ['port_structure','external-rail',0,16,'hangar_port']
+  ]);
+  assert.deepEqual(criticalChecksForShip(trial,2),[]);
+  hitStructure(trial,'port_structure');
+  assert.deepEqual(criticalChecksForShip(trial,2),[]);
+  hitStructure(trial);
+  assert.equal(criticalChecksForShip(trial,2).length,1);
+ }
+});
+test('guided rail destruction waits for acknowledgement, spares deployed fighters, shuttles and internal bays',()=>{
+ const t=stationTrial();
+ hitStructure(t);
+ const ship={id:'s',owner_id:'p',private_state:{trial:t}};
+ const flight=(id,hangarBayId,status='aboard')=>({id,hangarBayId,carrierId:'s',status,flightType:'raider-delta-v-v2-2e-rpp',fighters:[{slot:1,damage:0}]});
+ const s={turn:1,ships:[ship],journal:[],shuttles:[{id:'sh',carrierId:'s',status:'aboard',hangarBayId:'hangar_forward'}],
+  fighterFlights:[flight('a','hangar_forward'),flight('b','hangar_forward','deployed'),flight('c','hangar_port')]};
+ assert.equal(beginCriticals(s),true);
+ const view=criticalView(s,'p');
+ assert.equal(view.check.modifier,0);
+ assert.deepEqual(view.modifierBreakdown,{});
+ const checkId=view.check.id;
+ assert.equal(advanceCriticals(s,'p',{type:'critical-roll',stage:'critical_roll',checkId},()=>20),false);
+ assert.equal(s.fighterFlights[0].status,'aboard');
+ const saved=JSON.parse(JSON.stringify(s));
+ assert.equal(advanceCriticals(saved,'p',{type:'critical-ok',stage:'critical_result',checkId},()=>assert.fail('unexpected extra roll')),true);
+ assert.deepEqual(saved.fighterFlights.map(f=>f.status),['destroyed','deployed','aboard']);
+ assert.equal(saved.shuttles[0].status,'aboard');
+ assert.equal(saved.journal.filter(e=>e.type==='fighter_lost_in_hangar').length,1);
+ const bays=hangarBayStates(hullProfile(t.libraryId),saved.ships[0].private_state.trial);
+ const rail=bays.find(b=>b.systemId==='hangar_forward');
+ assert.deepEqual([rail.fighters,rail.capacity,rail.shuttles],[0,1,1]);
+ assert.equal(bays.find(b=>b.systemId==='hangar_forward_2').fighters,6);
 });

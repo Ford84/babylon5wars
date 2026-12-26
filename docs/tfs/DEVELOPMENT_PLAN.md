@@ -218,3 +218,7 @@ User confirmed checks passed following 87bd937. Primary fighter activation and a
 
 ### TFS5D.2A — Classification regression acceptance
 User confirmed checks passed following 008d52e. Accept classification, capacity and revised carrier fixtures; retain outstanding source verification of external rail servicing, launch/recovery and damage rules, and legacy incompatible campaign complements. FCS reconstruction remains deferred until these are reconciled. No manual regression requested.
+
+### TFS5D.2B.4 — Structural rail criticals
+Guided and automatic end-of-turn checks use the natural d20 once per damaged supporting block. A 16–20 destroys an attached external rail and its aboard fighters without an escape roll. The owner chooses between eligible installations, with automatic resolution preferring the fewest fighters. Both Freedom Station profiles treat each registered external bay as one six-fighter installation with a separate shuttle space. This follows the bay classification in 2A and assumes the printed rows do not establish additional independent rails. No fighter-to-box assignments are stored.
+GitHub acceptance pending for tests/guided-criticals.test.mjs and the Consolidated merge gate. Verify combined individual losses, emergency initiative and campaign restoration, including legacy complements, before resuming FCS work.

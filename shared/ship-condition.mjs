@@ -141,18 +141,51 @@ export function projectTrial(trial,turn){
  n.verifiedEngineThrustLoss=hasBioDrives(h)&&h.shadowEquipment?0:(isStarbase(hullProfile(n.libraryId))||isOrbitalSatellite(hullProfile(n.libraryId)))?0:(engineSystem(hullProfile(n.libraryId)||LIB)?.iconValue??10)+crewFor(hullProfile(n.libraryId)||LIB).freeThrust-c.freeThrust;n.verifiedReactorPowerLoss=c.reactorLoss;n.criticalDamageAdjudicated=true;
  return n;
 }
+// Compendium, External Fighter Rail Criticals. One installation per external bay.
+export function attachedRails(trial,systemId){
+ const hull=hullProfile(trial.libraryId),sys=hullSystems(trial.libraryId).find(x=>x.id===systemId);
+ const marked=trial.condition.damage.tracks[systemId]?.marked;
+ if(sys?.kind!=='structure'||!marked||marked>=systemDamageCapacity(hull,sys)||!hull?.hangar?.bays?.some(b=>b.section===sys.section&&b.fighterInstallation?.startsWith('external-')))return [];
+ return hangarBayStates(hull,trial).filter(b=>b.section===sys.section&&b.fighterInstallation?.startsWith('external-')&&b.fighters>0&&b.capacity>0);
+}
+function resolveRailCritical(trial,turn,check,roll,selection){
+ const rails=attachedRails(trial,check.systemId),n=structuredClone(trial);
+ const result={systemId:check.systemId,kind:check.kind,roll,modifier:0,total:roll,modifierBreakdown:{},effects:[]};
+ const outcome={trial:n,result,requiresSecondary:false};
+ if(roll<16||!rails.length)return outcome;
+ if(rails.length>1&&selection===null){
+  result.effects.push('Owner chooses one attached rail to destroy');
+  return {...outcome,railPending:rails.map(b=>b.systemId)};
+ }
+ const rail=selection===null?rails[0]:rails.find(b=>b.systemId===selection);
+ if(!rail)throw new RangeError('Choose an attached external rail');
+ const id=rail.systemId,c=n.condition;
+ c.effects.hangarBays??={};
+ (c.effects.hangarBays[id]??={slow:0,collapse:0}).railDestroyed=true;
+ // Prior damage already consumed positions. Preserve any separate shuttle space.
+ c.damage.tracks[id].marked=Math.max(rail.marked,rail.fighters);
+ result.destroyedRail=id;
+ result.effects.push('External fighter rail destroyed · '+labelSystem(id,n.libraryId));
+ return {...outcome,trial:projectTrial(n,turn)};
+}
 export function criticalChecksForShip(trial,turn){
  const c=trial.condition;if(c.lastCriticalTurn===turn||effectiveCondition(trial,turn).shipDestroyed)return [];
  const checks=[];
  const systems=new Map(hullSystems(trial.libraryId).map(system=>[system.id,system]));
- for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);if(sys?.kind==='warp-engine')continue;if(planetCrackerSystem(hullProfile(trial.libraryId),systemId)||hullProfile(trial.libraryId)?.shadowEquipment&&['pilot','hangar','phasing-drive'].includes(sys?.kind))continue;if(isOrbitalSatellite(hullProfile(trial.libraryId))&&sys?.kind==='thruster')continue;if(sys?.kind==='control'&&c.damage.tracks[systemId].marked>=sys.boxes)checks.push({id:systemId+':control-destroyed',systemId,kind:'control-destroyed',excess:0});else if((sys?.kind==='reload-rack'||sys?.kind==='weapon'&&SHIP_MISSILE_RACKS[hullWeapon(trial.libraryId,systemId)?.id]?.criticalMin!=null)&&trial.ballisticLaunchers?.[systemId]&&!trial.ballisticLaunchers[systemId].magazineDestroyed)checks.push({id:systemId+':magazine',systemId,kind:'magazine',excess:0});else if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='quarters'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}
+ for(const systemId of new Set(c.damage.criticalCandidates||[])){const sys=systems.get(systemId);
+  if(sys?.kind==='structure'){
+   if(attachedRails(trial,systemId).length)checks.push({id:systemId+':external-rail',systemId,kind:'external-rail',excess:0});
+   continue;
+  }
+  if(sys?.kind==='warp-engine')continue;if(planetCrackerSystem(hullProfile(trial.libraryId),systemId)||hullProfile(trial.libraryId)?.shadowEquipment&&['pilot','hangar','phasing-drive'].includes(sys?.kind))continue;if(isOrbitalSatellite(hullProfile(trial.libraryId))&&sys?.kind==='thruster')continue;if(sys?.kind==='control'&&c.damage.tracks[systemId].marked>=sys.boxes)checks.push({id:systemId+':control-destroyed',systemId,kind:'control-destroyed',excess:0});else if((sys?.kind==='reload-rack'||sys?.kind==='weapon'&&SHIP_MISSILE_RACKS[hullWeapon(trial.libraryId,systemId)?.id]?.criticalMin!=null)&&trial.ballisticLaunchers?.[systemId]&&!trial.ballisticLaunchers[systemId].magazineDestroyed)checks.push({id:systemId+':magazine',systemId,kind:'magazine',excess:0});else if(sys?.kind==='command'&&c.damage.tracks[systemId].marked>=sys.boxes&&officerRoster(hullProfile(trial.libraryId)).some(id=>!(trial.disabledOfficers??[]).includes(id)))checks.push({id:systemId+':officers',systemId,kind:'officers',excess:0});else if(sys&&sys.kind!=='structure'&&sys.kind!=='cargo'&&sys.kind!=='passengers'&&sys.kind!=='quarters'&&sys.kind!=='jump-engine'&&sys.kind!=='tractor'&&sys.kind!=='grappling-claw'&&c.damage.tracks[systemId].marked<sys.boxes)checks.push({id:systemId+':damage',systemId,kind:'damage',excess:0});}
  for(const [systemId,l] of Object.entries(!isLightCombatVessel(hullProfile(trial.libraryId))&&trial.movement?.turn===turn?trial.movement.thrusterLedger||{}:{}))if(l.used>l.rating&&c.damage.tracks[systemId].marked<systems.get(systemId).boxes)checks.push({id:systemId+':overthrust',systemId,kind:'overthrust',excess:l.used-l.rating});
  const regen=c.damage.regenerativeShields;
  if(regen?.plan&&regen.turn===turn)for(const id of Object.keys(regen.plan.criticalModifiers))if(systems.has(id)&&c.damage.tracks[id].marked<systems.get(id).boxes)checks.push({id:id+':regenerative-overcharge',systemId:id,kind:'regenerative-overcharge',excess:0});
  return checks;
 }
-export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,diffuserSegments=null,blastSelection=null){
+export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,diffuserSegments=null,blastSelection=null,railSelection=null){
  if(!Number.isInteger(roll)||roll<(check.kind==='ionic-rocket'?2:1)||roll>20||secondaryRoll!==null&&(!Number.isInteger(secondaryRoll)||secondaryRoll<1||secondaryRoll>20))throw new RangeError('Invalid critical die');
+ if(check.kind==='external-rail')return resolveRailCritical(trial,turn,check,roll,railSelection);
  const n=structuredClone(trial),c=n.condition,e=c.effects,id=check.systemId,sys=hullSystems(trial.libraryId).find(system=>system.id===id),marked=c.damage.tracks[id].marked,rocket=check.kind==='ionic-rocket',burst=check.kind==='overthrust'?0:burstCriticalModifier(trial,turn,id),ionic=check.kind==='overthrust'?0:ionicCriticalModifier(trial,turn,id),regenModifier=c.damage.regenerativeShields?.turn===turn?c.damage.regenerativeShields.plan?.criticalModifiers?.[id]??0:0,enhancement=(rocket?2-marked:0)+enhancementCriticalModifier(hullProfile(trial.libraryId)||LIB,trial,id)+burst+ionic+regenModifier,m=roll+marked+enhancement,overthrust=check.kind==='overthrust'?{excess:check.excess}:null;
  const entry={systemId:id,roll,modifier:marked+enhancement,total:m,kind:check.kind,effects:[],modifierBreakdown:{...(rocket?{ionicRocket:2}:{marked,excess:sys.kind==='thruster'?(overthrust?.excess||0):0}),...criticalBonusBreakdown(hullProfile(trial.libraryId)||LIB,trial,id),...(burst?{burst}: {}),...(ionic?{ionic}: {})}};
   if(planetCrackerSystem(hullProfile(trial.libraryId),id))return {trial:projectTrial(n,turn),result:{...entry,effects:[]},requiresSecondary:false};
@@ -275,13 +308,15 @@ export function finishCriticalUpkeep(trial,turn){
  c.damage.criticalCandidates=[];c.lastCriticalTurn=turn;
  return projectTrial(n,turn+1);
 }
-export function finishShipTurn(trial,turn,die=rollDie){
+export function finishShipTurn(trial,turn,die=rollDie,chooseRail=ids=>ids[0]){
  if(trial.condition.lastCriticalTurn===turn)return {trial:structuredClone(trial),results:[]};
  let n=structuredClone(trial);const results=[];
  for(const check of criticalChecksForShip(n,turn)){
-  if(!['officers','magazine','control-destroyed'].includes(check.kind)&&n.condition.damage.tracks[check.systemId].marked>=hullSystems(n.libraryId).find(system=>system.id===check.systemId).boxes)continue;
+  if(check.kind==='external-rail'&&!attachedRails(n,check.systemId).length)continue;
+  if(!['officers','magazine','control-destroyed','external-rail'].includes(check.kind)&&n.condition.damage.tracks[check.systemId].marked>=hullSystems(n.libraryId).find(system=>system.id===check.systemId).boxes)continue;
   const roll=die(20);let resolved=resolveShipCritical(n,turn,check,roll);
   if(resolved.requiresSecondary)resolved=resolveShipCritical(n,turn,check,roll,die(20));
+  if(resolved.railPending)resolved=resolveShipCritical(n,turn,check,roll,null,null,null,chooseRail(resolved.railPending));
   if(resolved.blastPending){const selection={};let left=resolved.blastPending.required;for(const type of ['basic','cluster','penetrating']){selection[type]=Math.min(left,resolved.blastPending.ammo[type]);left-=selection[type];}resolved=resolveShipCritical(n,turn,check,roll,null,null,selection);}
   if(resolved.diffuserPending)throw new RangeError('Diffuser critical requires a guided defender decision');
   n=resolved.trial;

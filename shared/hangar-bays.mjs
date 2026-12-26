@@ -51,7 +51,8 @@ export function hangarBayStates(h,trial,{destroyedSystems=[],inactiveSystems=[],
   if(powerOff||trial.jump?.maintaining||trial.powerAllocation?.deactivated?.includes(id)||inactiveSystems.includes(id))reasons.push('Hangar Unpowered');
   if(blocked)reasons.push('Carrier Unavailable Or Pivoted / Rolled');
   if(!effectiveRate)reasons.push('Launch / Recovery Rate Reduced To Zero');
-  return {...b,printedCapacity:b.capacity,capacity,marked,slow:critical.slow,collapse:critical.collapse,rate:reasons.length?0:effectiveRate,available:!reasons.length,reasons,
+  const railDestroyed=trial.condition?.effects?.hangarBays?.[id]?.railDestroyed===true;
+  return {...b,...(railDestroyed?{fighters:0,railDestroyed}:{}),printedCapacity:b.capacity,capacity,marked,slow:critical.slow,collapse:critical.collapse,rate:reasons.length?0:effectiveRate,available:!reasons.length,reasons,
    pilotTurns:hangarOperationTurns(2,quality,critical.slow,b.fighterInstallation?.startsWith('external-')),serviceTurns:hangarOperationTurns(1,quality,critical.slow,b.fighterInstallation?.startsWith('external-'))};
  });
 }
