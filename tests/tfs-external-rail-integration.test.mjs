@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {hullProfile} from '../shared/vorchar.mjs';
+import {newCondition,criticalChecksForShip,resolveShipCritical} from '../shared/ship-condition.mjs';
+import {hangarBayStates,describeHangarBays,planHangarTransaction} from '../shared/hangar-bays.mjs';
+import {carrierBayOccupants,applyRailLoss} from '../shared/carrier-bay-operations.mjs';
+import {escapeAllowance} from '../shared/carrier-escape.mjs';
+import {initiativeModifiers} from '../shared/initiative-sequence.mjs';
+
+const ID='civilian-freedom-station-2258';
+const hull=hullProfile(ID);
+const make=()=>{
+ const ship={id:'station',owner_id:'owner',q:10,r:20,facing:0,speed:0,private_state:{trial:{libraryId:ID,condition:newCondition(ID)}}};
+ const flight=(id,bayId,n=6,status='aboard')=>({id,label:id,carrierId:'station',hangarBayId:bayId,status,flightType:bayId.endsWith('_2')?'narn-gorith-v2-2e-sf':'raider-delta-v-v2-2e-rpp',fighters:Array.from({length:n},(_,i)=>({slot:i+1,damage:0,destroyed:false}))});
+ const s={turn:1,phase:'critical_resolution',ships:[ship],journal:[],fighterFlights:[flight('external','hangar_forward'),flight('internal','hangar_forward_2'),flight('neighbour','hangar_port')],shuttles:[{id:'shuttle',label:'Shuttle',carrierId:'station',status:'aboard',hangarBayId:'hangar_forward'}]};
+ return {s,ship,t:ship.private_state.trial};
+};
+const check={systemId:'forward_structure',kind:'external-rail',excess:0};
+
+test('a 15 cannot destroy the rail, even after supporting structure damage',()=>{
+ const {s,ship,t}=make();
+ t.condition.damage.tracks.forward_structure.marked=3;
+ t.condition.damage.criticalCandidates=['forward_structure'];
+ assert.equal(criticalChecksForShip(t,1).filter(x=>x.kind==='external-rail').length,1);
+ const result=resolveShipCritical(t,1,check,15);
+ assert.equal(result.result.total,15);
+ assert.equal(result.result.modifier,0);
+ assert.equal(result.result.destroyedRail,undefined);
+ ship.private_state.trial=result.trial;
+ applyRailLoss(s,ship,result.result);
+ assert.equal(s.fighterFlights[0].status,'aboard');
+ assert.equal(hangarBayStates(hull,ship.private_state.trial).find(x=>x.systemId==='hangar_forward').fighters,6);
+});
+test('natural 16 destroys only attached external rail and its aboard fighters, not shuttle or internal craft',()=>{
+ const {s,ship,t}=make();
+ t.condition.damage.tracks.forward_structure.marked=3;
+ const result=resolveShipCritical(t,1,check,16);
+ assert.equal(result.result.destroyedRail,'hangar_forward');
+ assert.deepEqual([result.result.roll,result.result.modifier,result.result.total],[16,0,16]);
+ ship.private_state.trial=result.trial;
+ applyRailLoss(s,ship,result.result);
+ const [external,internal,neighbour]=s.fighterFlights;
+ assert.equal(external.status,'destroyed');
+ assert.ok(external.fighters.every(f=>f.destroyed));
+ assert.equal(internal.status,'aboard');
+ assert.equal(neighbour.status,'aboard');
+ assert.equal(s.shuttles[0].status,'aboard');
+ assert.equal(s.journal.filter(x=>x.type==='fighter_lost_in_hangar').length,6);
+ const bays=hangarBayStates(hull,ship.private_state.trial);
+ const destroyed=bays.find(x=>x.systemId==='hangar_forward');
+ assert.deepEqual([destroyed.fighters,destroyed.shuttles,destroyed.capacity,destroyed.railDestroyed],[0,1,1,true]);
+ assert.equal(bays.find(x=>x.systemId==='hangar_forward_2').fighters,6);
+ assert.equal(bays.find(x=>x.systemId==='hangar_port').fighters,6);
+ assert.equal(carrierBayOccupants(s,ship).filter(x=>x.bayId==='hangar_forward').length,1);
+ assert.equal(describeHangarBays(bays,carrierBayOccupants(s,ship)).find(x=>x.systemId==='hangar_forward').lossRequired,0);
+});
+test('ordinary damage to external fighter boxes uses compulsory losses and the existing escape table',()=>{
+ const {s,ship,t}=make();
+ t.condition.damage.tracks.hangar_forward.marked=2;
+ const bays=hangarBayStates(hull,t);
+ const occupants=carrierBayOccupants(s,ship);
+ const state=describeHangarBays(bays,occupants);
+ assert.equal(state.find(x=>x.systemId==='hangar_forward').lossRequired,2);
+ assert.equal(state.find(x=>x.systemId==='hangar_forward_2').lossRequired,0);
+ const selected=occupants.filter(x=>x.bayId==='hangar_forward'&&x.kind==='fighter').slice(0,2).map(x=>x.id);
+ assert.equal(planHangarTransaction(hull,bays,occupants,{loss:selected}).find(x=>x.systemId==='hangar_forward').lost.length,2);
+ assert.equal(escapeAllowance(2,1),0);
+ assert.equal(escapeAllowance(2,20),2);
+ assert.equal(initiativeModifiers({speed:0,newlyLaunched:true,catapultOrRail:false}).launch,-10);
+ assert.equal(initiativeModifiers({speed:0,newlyLaunched:true,catapultOrRail:true}).launch,0);
+});
+test('destroyed external rail state survives JSON round trip and cannot be selected for recovery',()=>{
+ const {ship,t}=make();
+ t.condition.damage.tracks.forward_structure.marked=1;
+ const result=resolveShipCritical(t,1,check,20);
+ const saved=JSON.parse(JSON.stringify(result.trial));
+ const bay=hangarBayStates(hull,saved).find(x=>x.systemId==='hangar_forward');
+ assert.equal(bay.railDestroyed,true);
+ assert.equal(bay.fighters,0);
+ assert.equal(bay.shuttles,1);
+ assert.equal(criticalChecksForShip(saved,2).some(x=>x.kind==='external-rail'&&x.systemId==='forward_structure'),false);
+ assert.equal(ship.private_state.trial.condition.effects.hangarBays?.hangar_forward?.railDestroyed,undefined);
+});
