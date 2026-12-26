@@ -1,0 +1,9 @@
+{
+  "registration": {
+    "id": "narn-gorith",
+    "label": "Gorith Medium Fighter",
+    "faction": "Narn Regime"
+  },
+  "target": "/models/fighters/narn-gorith-textured.glb.gz",
+  "url": "https://www.dropbox.com/scl/fi/d7aj9nal8kkmpn8at74ir/Narn_Gorith_textured.glb?rlkey=mp3piumd1zbajckd8zp4oou6i&dl=1"
+}
