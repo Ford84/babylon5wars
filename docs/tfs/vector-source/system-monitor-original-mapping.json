@@ -9,7 +9,7 @@
     792
   ],
   "status": "component-assigned-pending-visual-review",
-  "ordering": "top-to-bottom row bands then left-to-right; provisional until visual review",
+  "ordering": "top-to-bottom rows grouped within 1 SVG unit, left-to-right within each row; pending visual review",
   "tracks": {
     "command": {
       "armour": 5,

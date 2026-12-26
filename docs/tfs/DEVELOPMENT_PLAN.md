@@ -157,3 +157,6 @@ V2 editable text compared against V1 source transcription: movement, defence, po
 
 ### TFS4G.3B — Component assignment
 Assigned all 505 extracted cells to 36 named tracks using source path runs, spatial bounds, printed mount labels and audited counts. Stable component-local IDs and source-cell provenance retained; row-band ordering provisional pending visual overlay review. All cells assigned exactly once. No runtime registration or activation. Next TFS4G.3C visual review, particularly mount identity and cell ordering.
+
+### TFS4G.3C — Overlay verification preparation
+Reparsed every assigned original SVG path independently; all 505 bounding rectangles match exactly (maximum error 0). Generated labelled, numbered overlay SVG on original candidate artwork. Refined ordering to group rows within 1 SVG unit before sorting left-to-right, avoiding rounding-boundary splits. Rendered visual inspection remains required before sign-off; no runtime registration or activation.
