@@ -151,3 +151,6 @@ Run 51946738751 passed on 77d5358. Artifact 17912215307 downloaded and productio
 
 ### TFS4G.1 — Operational candidate preparation
 Prepared V2 2E/SF2 candidate with source-audited 18 mount arcs, 487 ship and 18 shuttle cells expected, permanent -4 power, no compulsory DEW, 33% limited deployment pending rules implementation. Candidate artwork preserves editable vector source and normalises 31 replacement glyphs to spaces provisionally; source comparison required. V1 RPP extraction is a separate revision; reconcile all candidate stats with V2 before registration. No live hull, activation or combat readiness claimed. Next: exact geometry extraction and V2 source reconciliation, then runtime registration and weapon readiness.
+
+### TFS4G.2 / TFS4G.3A — Revision comparison and raw geometry extraction
+V2 editable text compared against V1 source transcription: movement, defence, power, points, service date, weapons, hit charts and hangar agree; V2 explicitly prints Limited Deployment (33%). Original V1 visual comparison not repeated. Extracted all 505 unique white 6.75-unit square paths (both horizontal-first and vertical-first SVG path forms), transformed into 612×792 coordinates; all in bounds. Source path indices retained. Component assignment and visual overlay verification remain pending; no runtime registration or activation.

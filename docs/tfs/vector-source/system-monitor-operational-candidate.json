@@ -5,7 +5,8 @@
     "revision": "2E/SF2",
     "sha256": "bbcca36064783b0207adb8a6790b6b03eb9a1c205c6c5568d01d1c830816e14b",
     "earlierRevision": "2E/RPP",
-    "earlierPage": 88
+    "earlierPage": 88,
+    "reconciliation": "V2 editable source text independently compared with V1 extraction: movement, defence, power, points, date, weapons, hit charts and hangar agree; V2 explicitly adds Limited Deployment (33%). V1 original page visual comparison not repeated in this operation."
   },
   "name": "System Monitor",
   "faction": "Tirrith Free State",
@@ -283,5 +284,6 @@
       "boxes": 4,
       "armour": 3
     }
-  ]
+  ],
+  "geometryInventory": "system-monitor-original-cells.json"
 }
