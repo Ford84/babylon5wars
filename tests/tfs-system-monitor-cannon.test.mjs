@@ -213,3 +213,22 @@ test('Monitor purchased Gorith flight enters the operational battle alongside bo
  enableOperations(s);
  assert.equal(s.fighterFlights.filter(f=>f.carrierId==='a').length,1);
 });
+
+import {applyHangar,hangarOptions} from '../shared/carrier-operations.mjs';
+test('Monitor ordinary shuttle launch and recovery retain individual damage',()=>{
+ const b=battle(),s=b.state(),ship=s.ships.find(x=>x.id==='a');
+ enableOperations(s);
+ const craft=s.shuttles.filter(c=>c.carrierId==='a'),c=craft[0];
+ c.damage=2;
+ assert.ok(hangarOptions(s,ship).aboard.includes(c.id));
+ applyHangar(s,ship,{launch:[c.id]});
+ assert.equal(c.status,'deployed');
+ assert.equal(c.damage,2);
+ Object.assign(c,{q:ship.q,r:ship.r,speed:ship.speed});
+ s.turn++;
+ assert.ok(hangarOptions(s,ship).recover.includes(c.id));
+ applyHangar(s,ship,{recover:[c.id]});
+ assert.equal(c.status,'aboard');
+ assert.equal(c.damage,2);
+ assert.equal(craft[1].status,'aboard');
+});
