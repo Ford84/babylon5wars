@@ -89,12 +89,13 @@ export function stationaryDefensiveEWMarginal(threats,defensive){
 }
 // Allocate each point against the same expected-damage planning scale.
 // Preserve the existing four-point piercing lock preference when affordable.
-export function stationaryJointEWAllocation(available,cap,candidates,threats){
+export function stationaryJointEWAllocation(available,cap,candidates,threats,minimumDefensive=0){
  const offensive={};
- let defensive=0,spent=0,offensiveSpent=0;
+ const floor=Math.max(0,Math.min(available,Math.floor(minimumDefensive)));
+ let defensive=floor,spent=floor,offensiveSpent=0;
  const ranked=candidates.filter(c=>c.weight>0).sort((a,b)=>b.weight-a.weight||a.id.localeCompare(b.id));
  const piercing=ranked.find(c=>c.piercing);
- if(piercing&&available>=4&&cap>=4){offensive[piercing.id]=4;spent=4;offensiveSpent=4;}
+ if(piercing&&available-floor>=4&&cap>=4){offensive[piercing.id]=4;spent+=4;offensiveSpent=4;}
  while(spent<available){
   const value=c=>c.weight/(20*(1+(offensive[c.id]??0)*.65));
   const best=offensiveSpent<cap?[...ranked].sort((a,b)=>value(b)-value(a)||a.id.localeCompare(b.id))[0]:null;
@@ -143,7 +144,13 @@ function stationaryEWPlan(o,hull,t,e,available,cap){
   const piercing=(o.ownBallistics??[]).some(a=>a.targetId===target.id&&a.missileType==='P'&&(!Number.isFinite(a.maximumTravelRange)||hexDistance(a.origin,target)<=a.maximumTravelRange));
   return [{id:target.id,weight:weight+(piercing?4:0),piercing}];
  });
- return stationaryJointEWAllocation(available,cap,candidates,stationaryDefensiveEWThreats(o,hull));
+ // Multi-vector crossfire has a demonstrated blind spot in the public
+ // hostile-fire estimate. Retain the pre-optimisation defensive minimum
+ // while letting marginal valuation distribute the remaining EW points.
+ const visible=o.enemies.filter(x=>targetEligible(o,x)&&hexDistance(shooter,x)<=15);
+ const threat=visible.reduce((n,x)=>n+(x.kind==='fighter-flight'?.5:1),0);
+ const floor=threat>=2?stationaryEWAllocation(available,cap,candidates,threat,stationaryOpeningBallisticPressure(o)).defensive:0;
+ return stationaryJointEWAllocation(available,cap,candidates,stationaryDefensiveEWThreats(o,hull),floor);
 }
 export function aiEWCommand(o,baseline,targetId){
  const t=o.ownShip?.private_state?.trial,hull=hullProfile(t?.libraryId);

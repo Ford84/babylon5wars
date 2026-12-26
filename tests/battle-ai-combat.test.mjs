@@ -222,3 +222,17 @@ test('SA10.2C: only closing visible motion in arc justifies waiting',()=>{
  assert.equal(project({speed:0}),null);
  assert.equal(project({q:-9,r:9,travelFacing:0}),null);
 });
+
+import {stationaryJointEWAllocation} from '../shared/battle-ai-combat.mjs';
+test('SA10.2E.5A: crossfire defensive floor survives joint EW allocation',()=>{
+ const targets=[{id:'a',weight:100},{id:'b',weight:80}];
+ const threats=[{targetNumber:10,damage:2}];
+ const plan=stationaryJointEWAllocation(16,16,targets,threats,10);
+ assert.ok(plan.defensive>=10);
+ assert.equal(plan.defensive+Object.values(plan.offensive).reduce((a,b)=>a+b,0),16);
+ assert.ok(Object.values(plan.offensive).every(Number.isInteger));
+ const piercing=stationaryJointEWAllocation(16,16,[{id:'p',weight:10,piercing:true}],threats,10);
+ assert.ok(piercing.offensive.p>=4);
+ assert.ok(piercing.defensive>=10);
+ assert.deepEqual(stationaryJointEWAllocation(8,8,[],[],10),{offensive:{},defensive:8});
+});
