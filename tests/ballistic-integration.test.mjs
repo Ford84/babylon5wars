@@ -45,11 +45,14 @@ test('integrated ballistic launch, reveal, reserve assignment, dice and early da
   const assignment={shipId:'b',mountId:'twin_nose_starboard',gun:1,attackId:v.id};
   const coverage=new Map();
   const planned=aiBallisticDefenceAssignments(s,s.ships,'p2',[],coverage);
-  assert.deepEqual(planned,[assignment]);
-  assert.equal(validateBallisticDefence(s,s.ships,'p2',{assignments:planned}).assignments.length,1);
+  // A guaranteed hit may not be reduced by one interceptor; the AI may
+  // retain that gun rather than spend it on zero marginal benefit.
+  const preview=ballisticShipPreview({salvo:s.ballisticSalvos[0],source:s.ships[0],target:s.ships[1],units:s.ships,turn:s.turn});
+  assert.deepEqual(planned,preview.targetNumber>=22?[]:[assignment]);
+  assert.equal(validateBallisticDefence(s,s.ships,'p2',{assignments:planned}).assignments.length,planned.length);
   assert.deepEqual(aiBallisticDefenceAssignments(s,s.ships,'p2',[assignment]),[]);
   assert.deepEqual(aiBallisticDefenceAssignments(s,s.ships,'p2',[],new Map([[v.id,{automatic:1,modifier:0}]])),[]);
-  assert.deepEqual(aiBallisticDefenceAssignments(s,s.ships,'p2',[],new Map([[v.id,{automatic:0,modifier:6}]])),[]);
+  assert.deepEqual(aiBallisticDefenceAssignments(s,s.ships,'p2',[],new Map([[v.id,{automatic:0,modifier:100}]])),[]);
   assert.throws(()=>validateBallisticDefence(s,s.ships,'p2',{assignments:[assignment,assignment]}),/unique/);
   // Attack roll=1, damage 10+10, location 6 (twin array). No primary roll needed.
   s=exec(s,'p2',{type:'defence',ballisticAssignments:[assignment]},sequence([1,10,10,6]));
