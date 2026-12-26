@@ -73,7 +73,24 @@ function stationaryEWPlan(o,hull,t,e,available,cap){
    const arc=checkMountArc({shooter,target,arc:mount.arc,sameHexPrevious:shooter.sameHexPrevious?.[target.id]??null}).allowed;
    const penalty=Math.abs(weaponRangePenalty({range:distance,penaltyPerStep:Math.min(0,card.rangePenaltyPerHex??0),hexesPerStep:card.rangeHexesPerStep??1}));
    if(penalty>20)continue;
-   weight+=(arc?1:.25)*independentGunCount(card)*(1+Math.min(12,penalty)/6)/(1+distance/12);
+   // Value usable batteries by expected damage per firing cycle, not mount count.
+   // EW precedes movement, so retain a discounted contribution outside current arcs.
+   let battery=0;
+   for(let gun=1;gun<=independentGunCount(card);gun++){
+    if(e.weapons?.[mount.id]?.destroyedGuns?.includes(gun))continue;
+    let best=0;
+    for(const mode of card.modes??[]){
+     if(!supportedMode(mode))continue;
+     const weapon=weaponForMode(card,mode);
+     if(!weapon||!Number.isFinite(weapon.fireControl?.[index]))continue;
+     if(!weaponReadiness({trial,mountId:mount.id,gun,turn:o.turn,mode}).ready)continue;
+     const option=weapon.firingOptions?.find(x=>x.mode===mode)??weapon.firingOptions?.[0]??weapon;
+     const damage=meanDamage(option,distance);
+     best=Math.max(best,damage);
+    }
+    battery+=best;
+   }
+   weight+=(arc?1:.25)*battery*(1+Math.min(12,penalty)/6)/(1+distance/12);
   }
   const piercing=(o.ownBallistics??[]).some(a=>a.targetId===target.id&&a.missileType==='P'&&(!Number.isFinite(a.maximumTravelRange)||hexDistance(a.origin,target)<=a.maximumTravelRange));
   return [{id:target.id,weight:weight+(piercing?4:0),piercing}];
