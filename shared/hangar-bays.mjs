@@ -150,12 +150,14 @@ export function configureCarrierHangar(h,selection={}){
  // The carrier conversion rules do not define a way to trade its dedicated
  // Lakrit spaces, so reject any conversion rather than silently relabelling it.
  if(h.assaultShuttleComplement?.id==='centauri-lakrit-assault-shuttle')fail('Lakrit carrier hangar conversions are not supported');
- if(!hasIndependentBays(h)||!['Centauri Republic','Earth Alliance'].includes(h.faction)||h.fixedFighterComplement)fail('Hangar conversion not supported for this hull');
+ const tfs=h.faction==='Tirrith Free State'||h.faction==='tirrith-free-state'||h.id==='civilian-freedom-station-2258';
+ if(!hasIndependentBays(h)||(!tfs&&!['Centauri Republic','Earth Alliance'].includes(h.faction))||h.fixedFighterComplement)fail('Hangar conversion not supported for this hull');
  const source=h.hangar.bays;
  if(Object.keys(selection).some(id=>!source.some(b=>b.systemId===id)))fail('Unknown hangar conversion bay');
  const configured=source.map(b=>{
   const n=selection[b.systemId]??0;
   if(n>(b.fighters??0)||-n>(b.assaultShuttles??0))fail('Hangar conversion exceeds printed slots');
+  if(tfs&&n&&b.fighterInstallation!=='internal')fail('TFS assault conversions require internal fighter spaces');
   if(n&&b.shuttleOnly)fail('Shuttle-only bay cannot convert');
   if(n>0&&(b.allowedFighterIds?.length||b.allowedFighterClass&&b.allowedFighterClass!=='medium fighter'||b.allowedFighterClasses&&!b.allowedFighterClasses.includes('medium fighter')))fail('Assault shuttles require medium-capable fighter boxes');
   if(!n)return {...b};
@@ -166,7 +168,7 @@ export function configureCarrierHangar(h,selection={}){
  });
  const hangar={...h.hangar,bays:configured,fighters:configured.reduce((n,b)=>n+(b.fighters??0),0),assaultShuttles:configured.reduce((n,b)=>n+(b.assaultShuttles??0),0)};
  // Larisi statistics come from the existing reviewed Centauri armed-shuttle profile.
- const assaultShuttleComplement=hangar.assaultShuttles||h.assaultShuttleComplement?{...h.assaultShuttleComplement,id:h.faction==='Earth Alliance'?'earth-hades-assault-shuttle':'larisi',capacity:hangar.assaultShuttles,combatPointsEach:30,damageBoxesEach:h.faction==='Earth Alliance'?10:9}:undefined;
+ const assaultShuttleComplement=hangar.assaultShuttles||h.assaultShuttleComplement?{...h.assaultShuttleComplement,id:tfs?'drazi-troshanthi-assault-shuttle':h.faction==='Earth Alliance'?'earth-hades-assault-shuttle':'larisi',capacity:hangar.assaultShuttles,combatPointsEach:30,damageBoxesEach:tfs||h.faction==='Earth Alliance'?10:9}:undefined;
  return {hull:{...h,hangar,...(assaultShuttleComplement?{assaultShuttleComplement}:{})},points:5*entries.reduce((n,[,v])=>n+Math.abs(v),0)};
 }
 export const configuredCarrierHull=(h,selection)=>configureCarrierHangar(h,selection??{}).hull;
