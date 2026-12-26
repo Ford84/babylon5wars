@@ -88,8 +88,9 @@ function expectedFighterDamage(w){
  return m?Number(m[1])*(Number(m[2])+1)/2+Number(m[3]??0):0;
 }
 export function aiFighterOrders(o,flights,{validateOrder=()=>true,ballisticAttacks=[],firstOneRules={},stationHomes={}}={}){
- const enemies=targets(o),blockingHexes=enormousBlockingHexes([...enemies,...(o.friendlyPositions??[])]),orders=[];
+ const enemies=targets(o),blockingHexes=enormousBlockingHexes([...enemies,...(o.friendlyPositions??[])]),orders=[],predictedCoverage=new Map();
  for(const f of flights.filter(x=>x.owner_id===o.actorId&&x.status==='deployed')){
+  const stationary=!!stationHomes[f.carrierId];
   const data=fighterFlightData(f.flightType),options=fighterWeaponReadiness(data,f,o.turn).filter(w=>w.ready&&!w.snapFire),individual=isVorlonAssaultFighter(data);
   const ranked=[...enemies].sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id)).slice(0,8),choices=[];
   for(const w of options){
@@ -112,8 +113,7 @@ export function aiFighterOrders(o,flights,{validateOrder=()=>true,ballisticAttac
    if(best)choices.push(best);
    const defensive={attackerId:f.id,weaponId:w.id,role:'defensive',defensiveInterceptMission:true};
    let prevented=0;
-   const stationary=!!stationHomes[f.carrierId];
-   const allocations=aiFighterBallisticAssignments([f],[defensive],ballisticAttacks,o.turn,firstOneRules,new Map(),stationary?value=>{prevented+=value;}:null);
+   const allocations=aiFighterBallisticAssignments([f],[defensive],ballisticAttacks,o.turn,firstOneRules,stationary?new Map(predictedCoverage):new Map(),stationary?value=>{prevented+=value;}:null);
    const defensiveScore=stationary?prevented:allocations.length*4;
    if(allocations.length&&defensiveScore>0)choices.push({order:defensive,score:defensiveScore,keys:fighterOrderKeys(f,data,w.id)});
   }
@@ -121,10 +121,22 @@ export function aiFighterOrders(o,flights,{validateOrder=()=>true,ballisticAttac
   // Ordinary flights keep the same shared-key rule, including tail guns.
   let plans=[{orders:[],keys:new Set(),score:0}];
   for(const c of choices){
-   const added=plans.filter(x=>c.keys.every(k=>!x.keys.has(k))).map(x=>({orders:[...x.orders,c.order],keys:new Set([...x.keys,...c.keys]),score:x.score+c.score}));
+   const added=plans.filter(x=>c.keys.every(k=>!x.keys.has(k))).map(x=>{
+    const next=[...x.orders,c.order];
+    let score=x.score+c.score;
+    if(stationary&&c.order.role==='defensive'){
+     const offensiveScore=next.filter(order=>order.role!=='defensive').reduce((n,order)=>n+(choices.find(choice=>choice.order===order)?.score??0),0);
+     let prevented=0;
+     aiFighterBallisticAssignments([f],next,ballisticAttacks,o.turn,firstOneRules,new Map(predictedCoverage),value=>{prevented+=value;});
+     score=offensiveScore+prevented;
+    }
+    return {orders:next,keys:new Set([...x.keys,...c.keys]),score};
+   });
    plans=[...plans,...added].sort((a,b)=>b.score-a.score||b.orders.length-a.orders.length||JSON.stringify(a.orders).localeCompare(JSON.stringify(b.orders))).slice(0,64);
   }
   orders.push(...plans[0].orders);
+  // Commit only the winning plan; speculative candidates never consume coverage.
+  aiFighterBallisticAssignments([f],plans[0].orders,ballisticAttacks,o.turn,firstOneRules,predictedCoverage,stationary?()=>{}:null);
  }
  return orders;
 }
