@@ -208,7 +208,8 @@ test('2258 independent station purchases contemporary conventional fighters in e
  assert.deepEqual(options.map(f=>f.id).sort(),['raider-delta-v-v2-2e-rpp','raider-double-v-v1-2e-rpp','narn-gorith-v2-2e-sf','drazi-star-snake-v2-2e-sf','gaim-koist-v2-2e-sf'].sort());
  assert.throws(()=>fighterPurchase(h,{'centauri-sentri-v3-2e-sf':1}));
  assert.ok(options.every(f=>f.serviceYear<=2258&&f.fighterCount===6&&f.selectable!==false));
- assert.equal(fighterPurchaseLimit(h,sentri),8);
+ assert.equal(fighterPurchaseLimit(h,sentri),4);
+ assert.equal(fighterPurchaseLimit(h,razik),4);
  const selection={[sentri.id]:4,[razik.id]:4};
  const purchase=fighterPurchase(h,selection);
  assert.equal(purchase.count,48);
@@ -219,7 +220,7 @@ test('2258 independent station purchases contemporary conventional fighters in e
  for(const b of h.hangar.bays)assert.equal(Object.values(assigned).filter(id=>id===b.systemId).length,2);
  assert.throws(()=>fighterPurchase(h,{[sentri.id]:9}));
  assert.throws(()=>fighterPurchase(h,{[sentri.id]:5,[razik.id]:4}));
- assert.equal(fighterOptionsForCarrier({...h,id:'civilian-freedom-station'}).length,0);
+ assert.throws(()=>fighterPurchase(h,{[razik.id]:5}));
 });
 
 import {carrierBayOptions,validateCarrierBayOrders} from '../shared/carrier-bay-operations.mjs';
