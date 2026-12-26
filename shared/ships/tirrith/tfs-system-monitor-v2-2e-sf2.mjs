@@ -5798,5 +5798,13 @@ export default {
     "mountCount": 18,
     "sourceReviewed": false,
     "readyForCombat": false
+  },
+  "scsImage": "/images/tfs-system-monitor-v2-schematic.svg",
+  "damageDiagram": {
+    "status": "original-vector-pending-production-review",
+    "totalBoxes": 487,
+    "smallCraftBoxes": 18,
+    "verifiedIndividualBoxes": true,
+    "verifiedArmour": true
   }
 };

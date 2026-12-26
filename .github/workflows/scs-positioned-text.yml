@@ -38,6 +38,7 @@ jobs:
             node scripts/tfs-blockade-runner-browser.mjs
           fi
           node scripts/tfs-original-typography-browser.mjs
+          node scripts/tfs-system-monitor-browser.mjs
           node scripts/scs-positioned-text-browser.mjs --chrome
           node scripts/scs-positioned-text-browser.mjs --webkit
           if [ -f 'fighter-imports/shadow-medium-fighter-v2-2e-sf/source-artwork.svg' ]; then

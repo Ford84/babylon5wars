@@ -163,3 +163,6 @@ Reparsed every assigned original SVG path independently; all 505 bounding rectan
 
 ### TFS4G.4 — Permanent inactive hull registration
 User accepted proposed SVG appearance. Registered V2 System Monitor with 34 ship tracks, 487 ship cells, 18 shuttle cells, 18 mounts, complete hit charts, -4 power and 33% deployment metadata. No compulsory DEW. Fighter types, production SCS, combat readiness and activation remain gated. CI verification pending.
+
+### TFS4G.5 — Production SCS installation
+Installed approved V2 original-vector schematic and live artwork with 487 ship and 18 shuttle geometry markers. Connected permanent hull to production asset URL. Added Chromium test using real ShipSystems viewer for five fonts, all 505 cell bounds, intact and damaged rendering, two shuttle tracks and armour reductions; wired into existing typography workflow. Results and rendered screenshots pending. Hull remains inactive.
