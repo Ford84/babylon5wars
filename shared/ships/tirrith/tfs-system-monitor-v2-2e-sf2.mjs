@@ -4,6 +4,7 @@ export default {
   "source": {
     "publication": "Agents of Gaming — Ships of the Fleet 2",
     "revision": "2E/SF2",
+    "page": 1,
     "sha256": "bbcca36064783b0207adb8a6790b6b03eb9a1c205c6c5568d01d1c830816e14b",
     "classification": "official-aog",
     "printedClass": "Capital Ship",
