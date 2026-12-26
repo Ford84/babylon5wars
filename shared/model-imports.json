@@ -426,6 +426,76 @@
         0,
         0
       ]
+    },
+    {
+      "id": "narn-gorith",
+      "label": "Gorith Medium Fighter",
+      "faction": "Narn Regime",
+      "url": "/models/fighters/narn-gorith-textured.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "raider-double-v",
+      "label": "Double-V Medium Fighter",
+      "faction": "Raiders",
+      "url": "/models/fighters/raider-double-v-textured.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "raider-delta-v",
+      "label": "Delta-V Light Fighter",
+      "faction": "Raiders",
+      "url": "/models/fighters/raider-delta-v-textured.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gaim-koist",
+      "label": "Koist Fighter",
+      "faction": "Gaim Intelligence",
+      "url": "/models/fighters/gaim-koist-textured.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "drazi-star-snake",
+      "label": "Star Snake Light Fighter",
+      "faction": "Drazi Freehold",
+      "url": "/models/fighters/drazi-star-snake-textured.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -620,6 +690,31 @@
       "sourceSha256": "78d345b8dcda7224ee5e6f691e2d41aa2924db2c419dc09ad173aad08d501ef7",
       "previousHashes": [],
       "inputSha256": "78d345b8dcda7224ee5e6f691e2d41aa2924db2c419dc09ad173aad08d501ef7"
+    },
+    "/models/fighters/narn-gorith-textured.glb.gz": {
+      "sourceSha256": "11e03314d1ab6f2976ac3303be6cc03222b86392d0ff7e658702b5641ab01e50",
+      "previousHashes": [],
+      "inputSha256": "3010917eb7b34474054252549064e3666a094d9c6f886af6824b94ad5aae3143"
+    },
+    "/models/fighters/raider-double-v-textured.glb.gz": {
+      "sourceSha256": "a7868366c5513e946427f23734364c6be8faa83d63e394d95c5ad8a1f2533d46",
+      "previousHashes": [],
+      "inputSha256": "a16fe39d69f678a6306ca98941f3556c9257b3e95bef5185e340897bc6be40da"
+    },
+    "/models/fighters/raider-delta-v-textured.glb.gz": {
+      "sourceSha256": "02c421aa31deb9b7886e11f5e2c20292cf6a996f4647139e16d0fac518866260",
+      "previousHashes": [],
+      "inputSha256": "ea4ac918895442b3aa8fcd20b4ac66fbdb56ffd44a877538c31c0d3fb3fabf10"
+    },
+    "/models/fighters/gaim-koist-textured.glb.gz": {
+      "sourceSha256": "240f4d3bf7e723062e9fb9a34aa7bc229eb2d7386b2969905c018785a2f1ba1f",
+      "previousHashes": [],
+      "inputSha256": "84df694a2b47cd24fdae6565a8d1c53cee5bccaaa8b5df96426a4eb5f1ebbe52"
+    },
+    "/models/fighters/drazi-star-snake-textured.glb.gz": {
+      "sourceSha256": "e52b6ad5d54e019af21828c392aaf56b9923573fa38e1bbf357fc5f3d9cdb600",
+      "previousHashes": [],
+      "inputSha256": "c2a72fcd85dca3571a26d1073f24a35309983a0f0228b9dab65504b56aa4ca63"
     }
   },
   "renames": [
