@@ -159,7 +159,7 @@ test('Freedom Station shared model configuration and GLB integrity',()=>{
 import {validateHangarBays,hangarBayStates,planHangarTransaction} from '../shared/hangar-bays.mjs';
 import {initialiseCarrierBayAssignments,carrierBayOccupants} from '../shared/carrier-bay-operations.mjs';
 const stationCarrier=()=>{
- const ship={id:'station'},state={fighterFlights:Array.from({length:8},(_,i)=>({id:'flight-'+i,carrierId:ship.id,status:'aboard',flightType:'centauri-sentri-v3-2e-sf',label:'Test flight',fighters:Array.from({length:6},(_,j)=>({slot:j+1,damage:0}))})),shuttles:Array.from({length:8},(_,i)=>({id:'shuttle-'+i,carrierId:ship.id,status:'aboard',label:'Shuttle'}))};
+ const ship={id:'station'},state={fighterFlights:Array.from({length:8},(_,i)=>({id:'flight-'+i,carrierId:ship.id,status:'aboard',flightType:i<4?'raider-delta-v-v2-2e-rpp':['raider-double-v-v1-2e-rpp','narn-gorith-v2-2e-sf','drazi-star-snake-v2-2e-sf','gaim-koist-v2-2e-sf'][i-4],label:'Test flight',fighters:Array.from({length:6},(_,j)=>({slot:j+1,damage:0}))})),shuttles:Array.from({length:8},(_,i)=>({id:'shuttle-'+i,carrierId:ship.id,status:'aboard',label:'Shuttle'}))};
  initialiseCarrierBayAssignments(state,ship,refit);
  const trial={condition:{damage:{tracks:Object.fromEntries(refit.hangar.bays.map(b=>[b.systemId,{marked:0}]))},effects:{}}};
  return {ship,state,trial,occupants:carrierBayOccupants(state,ship)};
