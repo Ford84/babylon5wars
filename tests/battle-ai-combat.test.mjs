@@ -191,3 +191,34 @@ test('SA10.2B.1 marginal saturation defence uses exact D20 expectation and oppor
  const unknown={weaponId:'ballistic-torpedo',count:3};
  assert.ok(stationarySalvoBenefit(unknown,0,4)>stationarySalvoBenefit(unknown,16,4));
 });
+
+import {stationaryHoldValue,projectedStationTarget} from '../shared/battle-ai-combat.mjs';
+import {rateReadiness} from '../shared/weapon-rate-of-fire.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+test('SA10.2C: Freedom compares an extra turn of waiting with the printed recharge cycle',()=>{
+ const station=hullProfile('civilian-freedom-station-2258');
+ const history={lastFiredTurn:1,lastActivatedTurn:1};
+ for(const id of ['medium-laser-cannon','heavy-pulse-cannon']){
+  const weapon=station.weapons.find(w=>w.id===id);
+  const ready=turn=>rateReadiness({weapon,history,turn});
+  assert.equal(ready(2).ready,false);
+  assert.equal(ready(3).ready,false);
+  assert.equal(ready(4).ready,true);
+  const turns=ready(4).option.turns;
+  assert.equal(stationaryHoldValue(turns,12),9);
+  assert.ok(stationaryHoldValue(turns,12)>8);
+  assert.ok(stationaryHoldValue(turns,10)<8);
+ }
+ assert.equal(stationaryHoldValue(1,12),0);
+});
+test('SA10.2C: only closing visible motion in arc justifies waiting',()=>{
+ const shooter={id:'r1',q:0,r:0,facing:0,libraryId:'civilian-freedom-station-2258'};
+ const mount=hullProfile(shooter.libraryId).weaponMounts.find(m=>m.id==='w_01');
+ const target={id:'b1',q:9,r:-9,facing:3,travelFacing:3,speed:6};
+ const project=changes=>projectedStationTarget(shooter,{...target,...changes},mount,[]);
+ assert.equal(project({}).q,6);
+ assert.equal(project({travelFacing:0}),null);
+ assert.equal(project({travelFacing:null}),null);
+ assert.equal(project({speed:0}),null);
+ assert.equal(project({q:-9,r:9,travelFacing:0}),null);
+});

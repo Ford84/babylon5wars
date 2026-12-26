@@ -20,6 +20,7 @@ import {defensiveOnly,nonStackingInterceptionGroup} from './interception-policy.
 import {checkMountArc,lineOfSight,targetFireControlIndex,weaponRangePenalty,facingDirections} from './weapon-targeting.mjs';
 import {guardianAllowsRole} from './guardian-array.mjs';
 import {isFirstOneTechnology} from './first-one-technology.mjs';
+import {advanceHex} from './movement-rules.mjs';
 import {hexDistance} from './phases.mjs';
 
 // Heuristics only. The real command handler validates and resolves every order.
@@ -146,6 +147,20 @@ export function stationaryBlastAmmo(history,{chance=20,defensive=false}={}){
  if(chance>=14&&ammo.cluster>0)return 'cluster';
  return null;
 }
+// Compare damage per cycle. Waiting adds a turn to the printed interval.
+// Keep current EW and facing fixed, projecting only visible motion.
+export function stationaryHoldValue(turns,nextDamage){
+ return turns>1?nextDamage*turns/(turns+1):0;
+}
+export function projectedStationTarget(shooter,target,mount,units){
+ if(!Number.isInteger(target.travelFacing)||target.travelFacing<0||target.travelFacing>5||!target.speed)return null;
+ let position={q:target.q,r:target.r};
+ for(let i=0;i<Math.min(3,Math.abs(target.speed));i++)position=advanceHex(position,target.travelFacing);
+ const next={...target,...position};
+ if(!hexDistance(shooter,next)||hexDistance(shooter,next)>=hexDistance(shooter,target))return null;
+ if(!checkMountArc({shooter,target:next,arc:mount.arc}).allowed)return null;
+ return lineOfSight({shooter,target:next,units}).clear?next:null;
+}
 export function stationaryFireScore(chance,damage,target,committed=0){
  const expected=chance*damage/20;
  const saturation=40*(1-.5*Math.max(0,Math.min(1,target.damageFraction??0)));
@@ -154,7 +169,7 @@ export function stationaryFireScore(chance,damage,target,committed=0){
 export function stationaryFighterTargets(o){
  return (o.enemyFighters??[]).filter(f=>f.kind==='fighter-flight'&&f.status==='deployed'&&f.owner_id&&f.owner_id!==o.actorId&&!f.contactOnly&&f.fighters?.some(x=>survivingFighter(x,fighterOperationalStats(f)))).map(f=>({...f,hullClass:'fighter'})).sort((a,b)=>hexDistance(o.ownShip,a)-hexDistance(o.ownShip,b)||a.id.localeCompare(b.id)).slice(0,64);
 }
-export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()=>true,validateOrders=()=>true,trace=null}={}){
+export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()=>true,validateOrders=()=>true,trace=null,heldValues=null}={}){
  const original=o.ownShip?.private_state?.trial,hull=hullProfile(original?.libraryId);
  if(!original||!hull)return baseline;
  if(isCapacitorHull(hull))return aiVorlonFire(o,baseline,primaryTargetId,{validateOrders});
@@ -182,7 +197,7 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
   for(let gun=1;gun<=independentGunCount(card);gun++){
    if(stationary)checks=0;
    if(checks>=AI_FIRE_CHECK_LIMIT)return {...baseline,fire:{shots}};
-   let best=null;
+   let best=null,hold=0;
    for(const mode of modes){
     const weapon=weaponForMode(card,mode);
     if(defensiveOnly(weapon)||o.terrainType==='nebula'&&weapon.class==='Electromagnetic'&&!isFirstOneTechnology(hull))continue;
@@ -216,11 +231,27 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
       if(order>100)continue;
       const shot={shipId:shooter.id,mountId:mount.id,gun,role:'offensive',targetId:target.id,mode,order,...(ammoType?{ammoType}:{}),...(rate===null?{}:{rateOfFireTurns:readiness.rateOfFireTurns??rate})};
       const valid=validateShot(shot);if(trace)trace.push({mountId:mount.id,gun,mode,targetId:target.id,valid,chance,damage});
-      if(valid)best={shot,score,expected:chance*damage/20};
+      if(valid){
+       best={shot,score,expected:chance*damage/20};
+       hold=0;
+       if(stationary&&rate===null&&option.turns>1&&!ammoType){
+        const next=projectedStationTarget(shooter,target,mount,[...enemies,...(o.friendlyPositions??[])]);
+        if(next){
+         const futureChance=hitEstimate({shooter,target:next,targetHull,weapon:estimatedWeapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn});
+         const futureDamage=meanDamage(option,hexDistance(shooter,next));
+         hold=stationaryHoldValue(option.turns,stationaryFireScore(futureChance,futureDamage,target,committed.get(target.id)??0));
+        }
+       }
+      }
      }
      if(checks>=perGunLimit)break;
     }
     if(checks>=perGunLimit)break;
+   }
+   if(best&&hold>best.score){
+    heldValues?.set(mount.id+':'+gun,hold);
+    if(trace)trace.push({mountId:mount.id,gun,action:'hold-for-better-shot',score:best.score,hold});
+    continue;
    }
    if(best){shots.push(best.shot);orders.set(best.shot.targetId,best.shot.order);committed.set(best.shot.targetId,(committed.get(best.shot.targetId)??0)+best.expected);}
   }
@@ -265,7 +296,7 @@ export function stationarySalvoBenefit(attack,coverage,gain){
  const numbers=Number.isSafeInteger(attack.targetNumber)?[attack.targetNumber]:Array.from({length:20},(_,i)=>i+1);
  return numbers.reduce((sum,targetNumber)=>sum+saturationInterceptionValue({count:attack.count,targetNumber,step:attack.step??p?.saturationStep??4,damage,modifier:coverage,gain}),0)/numbers.length;
 }
-export function aiReserveBallisticDefence(o,command,threatCount,validateShot){
+export function aiReserveBallisticDefence(o,command,threatCount,validateShot,heldValues=null){
  // Preserve the per-salvo representation for the subsequent interception planner.
  const threatPlan=typeof threatCount==='object'&&threatCount!==null?threatCount:null;
  if(threatPlan)threatCount=threatPlan.projectiles;
@@ -291,7 +322,7 @@ export function aiReserveBallisticDefence(o,command,threatCount,validateShot){
     if(!weaponReadiness({trial:projected,mountId:m.id,gun,turn:o.turn,mode}).ready||!validateShot(shot))continue;
     const index=shots.findIndex(x=>x.mountId===m.id&&x.gun===gun);
     if(index>=0&&shots[index].role==='defensive')continue;
-    candidates.push({shot,index,opportunity:stationary?offensiveOpportunity(o,shots[index],h,projected,condition):0,gain:-w.intercept,group:nonStackingInterceptionGroup(w),flak:card.id==='flak-cannon',score:stationary?stationaryDefencePriority(card,w,index>=0)-(card.id==='medium-blast-cannon'?20:0):-w.intercept+(index<0?10:0)});
+    candidates.push({shot,index,opportunity:stationary?(heldValues?.get(m.id+':'+gun)??offensiveOpportunity(o,shots[index],h,projected,condition)):0,gain:-w.intercept,group:nonStackingInterceptionGroup(w),flak:card.id==='flak-cannon',score:stationary?stationaryDefencePriority(card,w,index>=0)-(card.id==='medium-blast-cannon'?20:0):-w.intercept+(index<0?10:0)});
    }
   }
  }
