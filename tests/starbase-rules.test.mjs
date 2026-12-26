@@ -462,7 +462,7 @@ import {blastAmmunitionMarkers} from '../shared/scs-markers.mjs';
 test('Stage 9: activated Freedom Station fleet validation, live shuttle transfers and guided blast fire',()=>{
  const h=getBuiltinShip('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
  assert.equal(h.selectable,true);
- const fighterFlights={'narn-gorith-v2-2e-sf':8},blastLoadout={w_33:{penetrating:2},w_34:{cluster:2}};
+ const fighterFlights={'narn-gorith-v2-2e-sf':4,'raider-delta-v-v2-2e-rpp':4},blastLoadout={w_33:{penetrating:2},w_34:{cluster:2}};
  const fleet=[{ownerId:'p1',catalogId:h.id,q:14,r:13,facing:0,speed:0,fighterFlights,blastLoadout,baseRotation:'clockwise'},{ownerId:'p2',catalogId:enemy.id,q:14,r:10,facing:3,speed:0,fighterFlights:{}}];
  assert.equal(validateFleet(fleet,players,'standard','free').length,2);
  const rows=fleet.map((f,i)=>({id:i?'enemy':'base',label:i?enemy.name:h.name,owner_id:f.ownerId,q:f.q,r:f.r,facing:f.facing,speed:f.speed,private_state:{trial:{libraryId:f.catalogId,shipDataRevision:i?enemy.dataRevision:h.dataRevision,fighterFlights:f.fighterFlights,blastLoadout:f.blastLoadout,baseRotation:f.baseRotation}}}));
@@ -510,7 +510,7 @@ test('Stage 9: activated Freedom Station fleet validation, live shuttle transfer
 
 test('Stage 9: registered station fighter sortie and local reactor casualty settlement',()=>{
  const h=getBuiltinShip('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
- const rows=[{id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{'narn-gorith-v2-2e-sf':8}}}},{id:'enemy',label:enemy.name,owner_id:'p2',q:14,r:10,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}];
+ const rows=[{id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{'narn-gorith-v2-2e-sf':4,'raider-delta-v-v2-2e-rpp':4}}}},{id:'enemy',label:enemy.name,owner_id:'p2',q:14,r:10,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}];
  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
  let base=s.ships.find(u=>u.id==='base');
  const flight=s.fighterFlights.find(f=>f.carrierId===base.id),bay=flight.hangarBayId;
