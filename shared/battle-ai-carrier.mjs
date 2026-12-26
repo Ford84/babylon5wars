@@ -1,4 +1,4 @@
-import {ballisticInterceptionValue} from './ai-ballistic-value.mjs';
+import {ballisticInterceptionValue,saturationInterceptionValue} from './ai-ballistic-value.mjs';
 import {fighterDefensiveReserve,resolveFighterDefensiveFire} from './fighter-defensive-fire.mjs';
 import {planFighterLaunches} from './partial-fighter-launch.mjs';
 import {validateCarrierBayOrders} from './carrier-bay-operations.mjs';
@@ -111,8 +111,11 @@ export function aiFighterOrders(o,flights,{validateOrder=()=>true,ballisticAttac
    }catch(e){if(!(e instanceof RangeError))throw e;}
    if(best)choices.push(best);
    const defensive={attackerId:f.id,weaponId:w.id,role:'defensive',defensiveInterceptMission:true};
-   const allocations=aiFighterBallisticAssignments([f],[defensive],ballisticAttacks,o.turn,firstOneRules);
-   if(allocations.length)choices.push({order:defensive,score:allocations.length*4,keys:fighterOrderKeys(f,data,w.id)});
+   let prevented=0;
+   const stationary=!!stationHomes[f.carrierId];
+   const allocations=aiFighterBallisticAssignments([f],[defensive],ballisticAttacks,o.turn,firstOneRules,new Map(),stationary?value=>{prevented+=value;}:null);
+   const defensiveScore=stationary?prevented:allocations.length*4;
+   if(allocations.length&&defensiveScore>0)choices.push({order:defensive,score:defensiveScore,keys:fighterOrderKeys(f,data,w.id)});
   }
   // All current individual weapons have four shared slots (seven modes).
   // Ordinary flights keep the same shared-key rule, including tail guns.
@@ -127,7 +130,7 @@ export function aiFighterOrders(o,flights,{validateOrder=()=>true,ballisticAttac
 }
 
 // Use the authoritative defensive resolver to check each candidate group.
-export function aiFighterBallisticAssignments(flights,orders,attacks,turn,firstOneRules={},coverage=new Map()){
+export function aiFighterBallisticAssignments(flights,orders,attacks,turn,firstOneRules={},coverage=new Map(),onValue=null){
  const out=[],used=new Set();
  for(const o of orders.filter(x=>x.role==='defensive'&&x.defensiveInterceptMission)){
   const flight=flights.find(f=>f.id===o.attackerId);if(!flight)continue;
@@ -139,10 +142,12 @@ export function aiFighterBallisticAssignments(flights,orders,attacks,turn,firstO
      try{
       const result=resolveFighterDefensiveFire({flight,turn,weaponId:o.weaponId,assignments:[{groupId:group.id,attackId:attack.id}],attacks:[attack],defensiveInterceptMission:true,firstOneRules});
       const m=result.modifiers[attack.id],covered=coverage.get(attack.id)??{automatic:0,modifier:0},remaining=Math.max(0,(attack.count??1)-covered.automatic),automatic=m.contributions.filter(c=>c.automaticIntercept).length;
-      return [{attack,automatic,score:ballisticInterceptionValue({...attack,count:attack.count??1},{modifier:covered.modifier,automatic:covered.automatic,gain:Math.max(0,-m.total),automaticGain:automatic}),value:Math.max(0,-m.total)}];
+      const estimate={...attack,count:attack.count??1},delta={modifier:covered.modifier,automatic:covered.automatic,gain:Math.max(0,-m.total),automaticGain:automatic};
+      const score=onValue&&!Number.isSafeInteger(estimate.targetNumber)?Array.from({length:20},(_,i)=>saturationInterceptionValue({...estimate,...delta,targetNumber:i+1})).reduce((a,b)=>a+b,0)/20:ballisticInterceptionValue(estimate,delta);
+      return [{attack,automatic,score,value:delta.gain}];
      }catch(e){if(e instanceof RangeError)return [];throw e;}
     }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.attack.id.localeCompare(b.attack.id));
-    if(ranked.length){const x=ranked[0];out.push({flightId:flight.id,groupId:group.id,attackId:x.attack.id});used.add(group.id);const old=coverage.get(x.attack.id)??{automatic:0,modifier:0};coverage.set(x.attack.id,{...old,automatic:old.automatic+x.automatic,modifier:old.modifier+x.value});}
+    if(ranked.length){const x=ranked[0];onValue?.(x.score);out.push({flightId:flight.id,groupId:group.id,attackId:x.attack.id});used.add(group.id);const old=coverage.get(x.attack.id)??{automatic:0,modifier:0};coverage.set(x.attack.id,{...old,automatic:old.automatic+x.automatic,modifier:old.modifier+x.value});}
    }
   }catch(e){if(!(e instanceof RangeError))throw e;}
  }
