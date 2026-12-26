@@ -136,8 +136,8 @@ export function fighterAllowedInHangar(ship,f){
  const h=ship?.hangar;
  // Freedom Station is independent; permit conventional contemporary six-craft flights.
  // Keep this exception hull-specific, not a blanket Civilian faction exemption.
- const freedom=ship?.id==='civilian-freedom-station-2258'&&TFS_FIGHTER_IDS.includes(f?.id)&&f.selectable!==false&&f.serviceYear<=ship.serviceYear;
- return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&(ship.id==='civilian-freedom-station-2258'?freedom:ship.id==='tfs-system-monitor-v2-2e-sf2'?TFS_FIGHTER_IDS.slice(1).includes(f.id)&&f.selectable!==false:factionKey(f.faction)===factionKey(ship.faction))&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
+ const freedom=['civilian-freedom-station','civilian-freedom-station-2258'].includes(ship?.id)&&TFS_FIGHTER_IDS.includes(f?.id)&&f.selectable!==false&&f.serviceYear<=ship.serviceYear;
+ return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&(['civilian-freedom-station','civilian-freedom-station-2258'].includes(ship.id)?freedom:ship.id==='tfs-system-monitor-v2-2e-sf2'?TFS_FIGHTER_IDS.slice(1).includes(f.id)&&f.selectable!==false:factionKey(f.faction)===factionKey(ship.faction))&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
 }
 // Shared purchase-unit accounting: ordinary flight = six boxes; reviewed
 // super-heavy singleton = two. The same helper drives the fleet UI.
@@ -150,7 +150,12 @@ export function fighterPurchaseLimit(ship,f,selection={},reserved=0){
  if(!Number.isSafeInteger(reserved)||reserved<0)return 0;
  if(isShadowFighter(f)){if(f.selectable===false||!reviewedShadowFighterCarrier(ship)||reserved!==0)return 0;return Math.max(0,ship.hangar.fighters-fighterSelectionBoxes(selection,f.id));}
  if(!fighterAllowedInHangar(ship,f))return 0;
- return Math.max(0,Math.floor(((ship.hangar?.fighters??0)-reserved-fighterSelectionBoxes(selection,f.id))/fighterPurchaseBoxCost(f)));
+ const total=Math.max(0,Math.floor(((ship.hangar?.fighters??0)-reserved-fighterSelectionBoxes(selection,f.id))/fighterPurchaseBoxCost(f)));
+ if(!ship.hangar?.bays?.some(b=>b.fighterInstallation))return total;
+ const bays=ship.hangar.bays.filter(b=>bayAcceptsFighter(ship,b,f));
+ const capacity=bays.reduce((n,b)=>n+b.fighters,0);
+ const used=Object.entries(selection).filter(([id,n])=>id!==f.id&&n&&bays.some(b=>bayAcceptsFighter(ship,b,fighterFlightData(id)))).reduce((n,[id,count])=>n+count*fighterPurchaseBoxCost(fighterFlightData(id)),0);
+ return Math.min(total,Math.max(0,Math.floor((capacity-used)/fighterPurchaseBoxCost(f))));
 }
 export function fighterOptionsForCarrier(ship,{stagedAssault=false,stagedHistorical=false}={}){
  if(hasFighterBombCarrier(ship))return reviewedShadowFighterCarrier(ship)&&SHADOW_MEDIUM_FIGHTER_SOURCE.selectable!==false?[SHADOW_MEDIUM_FIGHTER_SOURCE]:[];
