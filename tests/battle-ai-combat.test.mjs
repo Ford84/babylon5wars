@@ -180,3 +180,14 @@ test('opening ballistic pressure shifts station EW towards defence without excee
  assert.equal(stationaryOpeningBallisticPressure({...o,turn:1,enemies:[]}),0);
  assert.equal(stationaryOpeningBallisticPressure({...o,turn:1,enemies:o.enemies.map(e=>({...e,contactOnly:true}))}),0);
 });
+
+import {stationarySalvoBenefit,stationaryNetDefenceValue} from '../shared/battle-ai-combat.mjs';
+test('SA10.2B.1 marginal saturation defence uses exact D20 expectation and opportunity cost',()=>{
+ const attack={weaponId:'ballistic-torpedo',count:3,targetNumber:12};
+ assert.ok(Math.abs(stationarySalvoBenefit(attack,0,4)-6.6)<1e-9);
+ assert.equal(stationarySalvoBenefit(attack,12,4),0);
+ assert.ok(stationaryNetDefenceValue(6.6,2)>stationaryNetDefenceValue(6.6,12));
+ assert.ok(stationaryNetDefenceValue(6.6,12)<0);
+ const unknown={weaponId:'ballistic-torpedo',count:3};
+ assert.ok(stationarySalvoBenefit(unknown,0,4)>stationarySalvoBenefit(unknown,16,4));
+});
