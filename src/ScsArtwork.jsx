@@ -31,6 +31,13 @@ export default function ScsArtwork({source}){
       if(/url\s*\(/i.test(attr.value)&&!/^url\(#[-\w.]+\)$/.test(attr.value))return;
      }
     }
+    // PDF exports can wrap embedded raster data in whitespace. Normalise only
+    // already validated local data images and retain the SVG2 href when the
+    // original xlink namespace is removed by inline rendering.
+    for(const image of root.querySelectorAll('image')){
+     const href=image.getAttribute('href')??image.getAttributeNS('http://www.w3.org/1999/xlink','href');
+     if(href?.startsWith('data:image/'))image.setAttribute('href',href.replace(/\s/g,''));
+    }
     // The PDF's alignment placeholders are not printable glyphs.
     hideScsPositionedWhitespace(root);
     // Preserve source artwork and glyph coordinates; explicitly identify the
