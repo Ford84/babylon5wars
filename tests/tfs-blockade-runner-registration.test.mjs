@@ -15,7 +15,7 @@ import {readFileSync} from 'node:fs';
 test('permanent Blockade Runner artwork and shuttle coordinates use canonical SCS space',()=>{
  const h=hullProfile(id);const read=url=>readFileSync(new URL('../public'+url,import.meta.url),'utf8');
  const schematic=read(h.scsImage),live=read(h.scsImage.replace(/-v\\d+-schematic\\.svg$/,'-live.svg'));
- for(const svg of [schematic,live]){assert.match(svg,/viewBox="0 0 612 792"/);assert.equal((svg.match(/data-cell="/g)||[]).length,277);assert.equal((svg.match(/data-shuttle-cell="/g)||[]).length,9);}
+ for(const svg of [schematic,live]){assert.doesNotMatch(svg,/\uFFFD/);assert.match(svg,/viewBox="0 0 612 792"/);assert.equal((svg.match(/data-cell="/g)||[]).length,277);assert.equal((svg.match(/data-shuttle-cell="/g)||[]).length,9);}
  assert.doesNotMatch(live,/<style\\b|<desc\\b|\\sstyle="/);const cells=h.smallCraftDamageTracks.ordinaryShuttles[0];assert.equal(cells.length,9);for(let i=0;i<9;i++){assert.deepEqual(cells[i].rect,[405+6.75*i,203.5,411.75+6.75*i,210.25]);}
 });
 

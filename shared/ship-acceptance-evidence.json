@@ -3376,8 +3376,8 @@
       "sourceReview": "Raiders and Privateers printed pp28,87; source and functional artwork review documented in docs/tfs/blockade-runner-final-review.md and DEVELOPMENT_PLAN.md. Cargo rate 1 and end-on routing are implementation conventions; arc geometry interpreted from printed diagrams.",
       "recordSha256": "7d4a1ede03aacd3035b56c94735c8a4b5eb797aff17e33a77c110214ef125e31",
       "assets": {
-        "schematic": "bf5e70225033432e22b53699865d38db876e1395cc1315799fe27b996e79dfbb",
-        "editable": "bf5e70225033432e22b53699865d38db876e1395cc1315799fe27b996e79dfbb"
+        "schematic": "a87803be61eddcd831b63d1f1de200db5af3a408733fbd8b4ecfda657cadc912",
+        "editable": "a87803be61eddcd831b63d1f1de200db5af3a408733fbd8b4ecfda657cadc912"
       }
     }
   }

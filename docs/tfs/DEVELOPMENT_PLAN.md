@@ -142,3 +142,6 @@ Runner activation run 51695200197 passed. Monitor original PDF page 89 and print
 
 ### TFS4F.8A/C/D — Vector audit
 See vector-component-arc-audit.md for component counts, armour, ratings and all 22 arc interpretations. Runner runtime arcs agree. Monitor V2 33% deployment restriction recorded; no runtime profile yet. Editable typography and production asset replacement pending; no activation changes.
+
+### TFS4F.9 — Visual acceptance inspection
+Run 51942119518 passed all required checks. Artifact 17909752252 inspected against RPP printed p87: 286 production cells, max error 0.000009765625 SVG units; 21 component marks and 3 shuttle marks; armour reductions 4→3 and 4→0. All five fonts loaded. Visual review found 25 replacement characters in hit tables and turn cost; production SVGs corrected to spaces preserving positioned text and source archive. Asset fingerprints updated; regression and fresh visual inspection required before closure. No Monitor activation or merge.
