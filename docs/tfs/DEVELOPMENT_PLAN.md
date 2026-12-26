@@ -154,3 +154,6 @@ Prepared V2 2E/SF2 candidate with source-audited 18 mount arcs, 487 ship and 18 
 
 ### TFS4G.2 / TFS4G.3A — Revision comparison and raw geometry extraction
 V2 editable text compared against V1 source transcription: movement, defence, power, points, service date, weapons, hit charts and hangar agree; V2 explicitly prints Limited Deployment (33%). Original V1 visual comparison not repeated. Extracted all 505 unique white 6.75-unit square paths (both horizontal-first and vertical-first SVG path forms), transformed into 612×792 coordinates; all in bounds. Source path indices retained. Component assignment and visual overlay verification remain pending; no runtime registration or activation.
+
+### TFS4G.3B — Component assignment
+Assigned all 505 extracted cells to 36 named tracks using source path runs, spatial bounds, printed mount labels and audited counts. Stable component-local IDs and source-cell provenance retained; row-band ordering provisional pending visual overlay review. All cells assigned exactly once. No runtime registration or activation. Next TFS4G.3C visual review, particularly mount identity and cell ordering.
