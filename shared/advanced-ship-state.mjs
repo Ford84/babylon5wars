@@ -3,6 +3,7 @@ import {cloudStateAt} from './shadow-special-scenarios.mjs';
 import {hasBioDrives} from './shadow-stage1.mjs';
 import {graviticShieldConfig,initialiseGraviticGenerators,graviticShieldPowerPlan,graviticEmitterOnline} from './gravitic-shields.mjs';
 import {isCapacitorHull,vorlonAutonomous} from './vorlon-power.mjs';
+import {isWorthusSource} from './worthus-layout.mjs';
 import {isStarbase,basePowerNetwork,baseSectionPowerDemand} from './starbase-rules.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {hasMultipleSensors,sensorBoostPlan} from './sensor-arrays.mjs';
@@ -206,7 +207,8 @@ export function publicPowerJournal(allocation){
 // Compare one-turn useful output with expected irreversible loss over a
 // provisional four-turn planning horizon. Primary loss ends the battle.
 export function aiSectionReactorShutdown(hull,trial,dead=[],underThreat=true){
- if(!['civilian-freedom-station','civilian-freedom-station-2258'].includes(hull.id))return [];
+ // Independent sectional shutdown follows the reviewed base layout, not hull identity.
+ if(!isStarbase(hull)||isWorthusSource(hull))return [];
  const systems=hull.scs.systems,fixed=generalSystemPower(hull),lost=new Set(dead);
  const value=s=>s.kind==='weapon'?3:s.kind==='sensor'?5:s.kind==='command'?8:s.kind==='hangar'?3:1;
  return systems.filter(r=>r.kind==='reactor'&&!lost.has(r.id)&&trial.condition.effects.baseReactors?.[r.id]?.containmentBreach).filter(r=>{
