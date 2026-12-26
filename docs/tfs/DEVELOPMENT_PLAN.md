@@ -182,3 +182,6 @@ Local focused acceptance passed 117/117 including 16 cannon cases, TFS, catalogu
 - Existing Gorith profile enabled for Monitor purchases (02fd676), capacity tests b617bde. Double-V, Star Snake and Koist require source-backed registration; no fabricated profiles. Historical fleet fighter ratios remain outstanding.
 - Ordinary shuttle initialisation, printed stats, damage retention and destroyed hangar tests submitted (60f5154). Live launch/recovery and regression results remain unverified.
 - Monitor remains inactive. TFS4G.8 final acceptance not yet certified.
+
+### TFS4G.8F regression checkpoint
+User reports successful regression for 4173e6b (run 51970820852). Campaign fleet adapter inspected: campaignFleetRules.validate and validateCombined both invoke shared validateFleet, which invokes fleetDeploymentLimits. Thus the Monitor ratio is inherited by campaign roster validation without a second implementation. Activation remains gated; missing fighter profiles and live craft acceptance are not certified by this checkpoint.
