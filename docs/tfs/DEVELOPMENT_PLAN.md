@@ -160,3 +160,6 @@ Assigned all 505 extracted cells to 36 named tracks using source path runs, spat
 
 ### TFS4G.3C — Overlay verification preparation
 Reparsed every assigned original SVG path independently; all 505 bounding rectangles match exactly (maximum error 0). Generated labelled, numbered overlay SVG on original candidate artwork. Refined ordering to group rows within 1 SVG unit before sorting left-to-right, avoiding rounding-boundary splits. Rendered visual inspection remains required before sign-off; no runtime registration or activation.
+
+### TFS4G.4 — Permanent inactive hull registration
+User accepted proposed SVG appearance. Registered V2 System Monitor with 34 ship tracks, 487 ship cells, 18 shuttle cells, 18 mounts, complete hit charts, -4 power and 33% deployment metadata. No compulsory DEW. Fighter types, production SCS, combat readiness and activation remain gated. CI verification pending.
