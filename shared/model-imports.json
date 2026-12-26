@@ -426,6 +426,20 @@
         0,
         0
       ]
+    },
+    {
+      "id": "drazi-star-snake",
+      "label": "Star Snake Light Fighter",
+      "faction": "Drazi Freehold",
+      "url": "/models/fighters/drazi-star-snake-textured.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -620,6 +634,11 @@
       "sourceSha256": "78d345b8dcda7224ee5e6f691e2d41aa2924db2c419dc09ad173aad08d501ef7",
       "previousHashes": [],
       "inputSha256": "78d345b8dcda7224ee5e6f691e2d41aa2924db2c419dc09ad173aad08d501ef7"
+    },
+    "/models/fighters/drazi-star-snake-textured.glb.gz": {
+      "sourceSha256": "e52b6ad5d54e019af21828c392aaf56b9923573fa38e1bbf357fc5f3d9cdb600",
+      "previousHashes": [],
+      "inputSha256": "c2a72fcd85dca3571a26d1073f24a35309983a0f0228b9dab65504b56aa4ca63"
     }
   },
   "renames": [
