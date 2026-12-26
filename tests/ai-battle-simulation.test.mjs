@@ -93,3 +93,16 @@ test('passive missile and mine ships decline offensive ballistic launches',()=>{
   assert.deepEqual(withoutTiming(recovered),withoutTiming(uninterrupted),name);
  }
  });
+
+test('permanent Blockade Runner completes production AI combat turns',()=>{
+ for(const name of ['tfs-blockade-runner','tfs-blockade-runner-damaged']){
+  const result=simulateBattle(name,{seed:42,turnLimit:3});
+  console.log(JSON.stringify(result));assertHealthy(result);assert.ok(result.sides.red.shots>0);
+  if(result.stop==='turn-limit')assert.equal(result.completedTurns,3);
+ }
+});
+test('Blockade Runner AI battle survives authoritative JSON restoration',()=>{
+ const options={seed:87,turnLimit:3};
+ const a=simulateBattle('tfs-blockade-runner',options),b=simulateBattle('tfs-blockade-runner',{...options,reloadEveryAction:true});
+ assertHealthy(a);assertHealthy(b);assert.deepEqual(withoutTiming(a),withoutTiming(b));
+});

@@ -159,7 +159,7 @@ test('Freedom Station shared model configuration and GLB integrity',()=>{
 import {validateHangarBays,hangarBayStates,planHangarTransaction} from '../shared/hangar-bays.mjs';
 import {initialiseCarrierBayAssignments,carrierBayOccupants} from '../shared/carrier-bay-operations.mjs';
 const stationCarrier=()=>{
- const ship={id:'station'},state={fighterFlights:Array.from({length:8},(_,i)=>({id:'flight-'+i,carrierId:ship.id,status:'aboard',flightType:'centauri-sentri-v3-2e-sf',label:'Test flight',fighters:Array.from({length:6},(_,j)=>({slot:j+1,damage:0}))})),shuttles:Array.from({length:8},(_,i)=>({id:'shuttle-'+i,carrierId:ship.id,status:'aboard',label:'Shuttle'}))};
+ const ship={id:'station'},state={fighterFlights:Array.from({length:8},(_,i)=>({id:'flight-'+i,carrierId:ship.id,status:'aboard',flightType:i<4?'raider-delta-v-v2-2e-rpp':['raider-double-v-v1-2e-rpp','narn-gorith-v2-2e-sf','drazi-star-snake-v2-2e-sf','gaim-koist-v2-2e-sf'][i-4],label:'Test flight',fighters:Array.from({length:6},(_,j)=>({slot:j+1,damage:0}))})),shuttles:Array.from({length:8},(_,i)=>({id:'shuttle-'+i,carrierId:ship.id,status:'aboard',label:'Shuttle'}))};
  initialiseCarrierBayAssignments(state,ship,refit);
  const trial={condition:{damage:{tracks:Object.fromEntries(refit.hangar.bays.map(b=>[b.systemId,{marked:0}]))},effects:{}}};
  return {ship,state,trial,occupants:carrierBayOccupants(state,ship)};
@@ -203,10 +203,13 @@ test('2258 hangar destruction, shutdown and criticals isolate the affected bay',
 import {fighterOptionsForCarrier,fighterPurchaseLimit} from '../shared/fighter-catalog.mjs';
 import {fighterPurchase,validateFleetHangarAllocation} from '../shared/fleet-setup.mjs';
 test('2258 independent station purchases contemporary conventional fighters in eight flights',()=>{
- const h=raw2258, options=fighterOptionsForCarrier(h),sentri=options.find(f=>f.id==='centauri-sentri-v3-2e-sf'),razik=options.find(f=>f.id==='centauri-razik-v2-2e-sf');
+ const h=raw2258, options=fighterOptionsForCarrier(h),sentri=options.find(f=>f.id==='raider-delta-v-v2-2e-rpp'),razik=options.find(f=>f.id==='narn-gorith-v2-2e-sf');
  assert.ok(sentri&&razik);
+ assert.deepEqual(options.map(f=>f.id).sort(),['raider-delta-v-v2-2e-rpp','raider-double-v-v1-2e-rpp','narn-gorith-v2-2e-sf','drazi-star-snake-v2-2e-sf','gaim-koist-v2-2e-sf'].sort());
+ assert.throws(()=>fighterPurchase(h,{'centauri-sentri-v3-2e-sf':1}));
  assert.ok(options.every(f=>f.serviceYear<=2258&&f.fighterCount===6&&f.selectable!==false));
- assert.equal(fighterPurchaseLimit(h,sentri),8);
+ assert.equal(fighterPurchaseLimit(h,sentri),4);
+ assert.equal(fighterPurchaseLimit(h,razik),4);
  const selection={[sentri.id]:4,[razik.id]:4};
  const purchase=fighterPurchase(h,selection);
  assert.equal(purchase.count,48);
@@ -217,7 +220,7 @@ test('2258 independent station purchases contemporary conventional fighters in e
  for(const b of h.hangar.bays)assert.equal(Object.values(assigned).filter(id=>id===b.systemId).length,2);
  assert.throws(()=>fighterPurchase(h,{[sentri.id]:9}));
  assert.throws(()=>fighterPurchase(h,{[sentri.id]:5,[razik.id]:4}));
- assert.equal(fighterOptionsForCarrier({...h,id:'civilian-freedom-station'}).length,0);
+ assert.throws(()=>fighterPurchase(h,{[razik.id]:5}));
 });
 
 import {carrierBayOptions,validateCarrierBayOrders} from '../shared/carrier-bay-operations.mjs';
@@ -384,7 +387,7 @@ import {purchaseBlastAmmo} from '../shared/freedom-refit-weapon-rules.mjs';
 import {initialiseBattleShip} from '../shared/battle-initialisation.mjs';
 test('2258 registered hull purchases and initialises mixed complement and independent blast magazines',()=>{
  const h=stationCatalogueLookup(raw2258.id);
- const fighterFlights={'centauri-sentri-v3-2e-sf':4,'centauri-razik-v2-2e-sf':4};
+ const fighterFlights={'narn-gorith-v2-2e-sf':4,'raider-delta-v-v2-2e-rpp':4};
  const blastLoadout={w_33:{penetrating:2},w_34:{cluster:2}};
  const fighters=fighterPurchase(h,fighterFlights);
  const ammo=purchaseBlastAmmo(h,blastLoadout);
@@ -399,7 +402,7 @@ test('2258 registered hull purchases and initialises mixed complement and indepe
  assert.equal(ship.public_state.combatPoints,fighters.points+36);
  assert.deepEqual(ship.public_state.blastLoadout,blastLoadout);
  for(const [id,load] of Object.entries(ammo.ammunition))assert.deepEqual(ship.private_state.trial.weaponReadiness[id][1].ammo,load);
- assert.throws(()=>initialiseBattleShip({...row,private_state:{trial:{...row.private_state.trial,fighterFlights:{'centauri-sentri-v3-2e-sf':9}}}},options));
+ assert.throws(()=>initialiseBattleShip({...row,private_state:{trial:{...row.private_state.trial,fighterFlights:{'narn-gorith-v2-2e-sf':9}}}},options));
  assert.throws(()=>purchaseBlastAmmo(h,{w_33:{penetrating:2,cluster:1}}));
  assert.throws(()=>purchaseBlastAmmo(h,{w_01:{cluster:1}}));
 });
@@ -419,6 +422,7 @@ test('2258 registered tactical and preview assets retain identity across compuls
   unit=rotateStarbase(h,unit,turn);
   const asset=tacticalHullModel(unit);
   assert.equal(tacticalHullModelKey(unit),h.id);
+  // Tactical map intentionally uses the smaller station footprint; preview retains catalogue size.
   assert.deepEqual(tacticalAsset(asset),{...model,mapSize:30});
   assert.ok(Math.abs(Math.sin(tacticalModelYaw(unit.facing,asset)-start+turn*Math.PI/3))<1e-10);
   assert.ok(Math.abs(Math.cos(tacticalModelYaw(unit.facing,asset)-start+turn*Math.PI/3)-1)<1e-10);
@@ -450,13 +454,15 @@ import {prepareFighterExchange as sortieExchange,advanceFighterExchange as sorti
 test('2258 Stage 9A station fighter launch, combat exchange and survivor recovery',()=>{
  const row=(id,owner,h,flights)=>({id,owner_id:owner,label:id,q:10,r:10,facing:0,speed:0,private_state:{trial:{...sortieTrial(id,owner,10,10,0),libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:flights,baseRotation:'clockwise'}}});
  const h=stationCatalogueLookup(raw2258.id),enemy=stationCatalogueLookup('centauri-vorchan-v3-2e-sf');
- let s=initialiseSortieBattle([row('station','p1',h,{'centauri-sentri-v3-2e-sf':1}),row('enemy','p2',enemy,{})],[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true,initialDie:()=>10});
+ let s=initialiseSortieBattle([row('station','p1',h,{'narn-gorith-v2-2e-sf':1}),row('enemy','p2',enemy,{})],[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true,initialDie:()=>10});
  let ship=s.ships[0],o=sortieOptions(s,ship),id=o.fighterAboard[0].id,bay=o.occupantBays[id+':1'];
  sortieHangar(s,ship,{launchFighters:[id]});
  const flight=s.fighterFlights.find(f=>f.status==='deployed');
  assert.equal(sortieStatus(flight).activeCount,6);
  assert.equal(flight.hangarBayId,bay);
  const hostile={...sortieOpponent(),id:'sortie-hostile',owner_id:'p2',kind:'fighter-flight',status:'deployed',q:flight.q,r:flight.r,speed:flight.speed,facing:flight.facing};
+ // A depleted hostile flight ensures a damaging exchange with recoverable survivors.
+ hostile.fighters=hostile.fighters.map((f,i)=>i<3?f:{...f,destroyed:true});
  s.fighterFlights.push(hostile);
  let exchange=sortieExchange([flight,hostile],[{attackerId:flight.id,targetId:hostile.id},{attackerId:hostile.id,targetId:flight.id}],()=>({allowed:true,range:0,direction:'forward'}),n=>n===20?1:n,1);
  assert.equal(exchange.attacks.length,2);

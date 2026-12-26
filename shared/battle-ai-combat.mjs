@@ -1,3 +1,4 @@
+import {compulsoryEWForHull,allocateCompulsoryEW} from './compulsory-defensive-ew.mjs';
 import {slicerCharge} from './shadow-slicer.mjs';
 import {isSlicer,isHeavyStandardPiercing,slicerProfile} from './shadow-stage6-weapons.mjs';
 import {individualFighterEW} from './elint.mjs';
@@ -36,6 +37,11 @@ export function aiEWCommand(o,baseline,targetId){
  const piercingTarget=eligible.filter(x=>(o.ownBallistics??[]).some(a=>a.targetId===x.id&&a.missileType==='P')).sort((a,b)=>Number(b.id===targetId)-Number(a.id===targetId)||a.id.localeCompare(b.id))[0];
  const target=piercingTarget??eligible.find(x=>x.id===targetId);
  const cap=e.offensiveLimited?Math.floor(available/2):available;
+ if(hull.compulsoryDefensiveEW){
+  const minimum=compulsoryEWForHull(hull,t,{available,terrainType:o.terrainType,ewLock:e.ewLock});
+  const role=aiRolePreferences(o.ownShip,o.turn);
+  return {...baseline,...allocateCompulsoryEW({available,minimum,offensiveCap:cap,targetId:target?.id,preferredOffensive:Math.ceil(available*role.offensiveFraction)}),elint:{defensive:{},disruption:{},blanket:0},closeCombatReserve:0,pingEW:0,mineDetection:0,mineLocks:{},mineCraftDetection:{}};
+ }
  if(isLightCombatVessel(hull)){
   // Compulsory LCV allocation; do not invent a new rule when no lock is possible.
   if(!target)return baseline;

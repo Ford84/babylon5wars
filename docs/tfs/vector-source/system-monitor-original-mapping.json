@@ -1,0 +1,5795 @@
+{
+  "source": "tfs-system-monitor-editable.svg",
+  "sourceRevision": "2E/SF2",
+  "sourceSha256": "bbcca36064783b0207adb8a6790b6b03eb9a1c205c6c5568d01d1c830816e14b",
+  "viewBox": [
+    0,
+    0,
+    612,
+    792
+  ],
+  "status": "component-assigned-pending-visual-review",
+  "ordering": "top-to-bottom rows grouped within 1 SVG unit, left-to-right within each row; pending visual review",
+  "tracks": {
+    "command": {
+      "armour": 5,
+      "boxes": 16,
+      "damageBoxes": [
+        {
+          "id": "command:1",
+          "sourcePathIndex": 35,
+          "rect": [
+            319.5829,
+            399.875,
+            326.3329,
+            406.625
+          ],
+          "sourceCellId": "source-cell-11"
+        },
+        {
+          "id": "command:2",
+          "sourcePathIndex": 31,
+          "rect": [
+            326.3329,
+            399.875,
+            333.0829,
+            406.625
+          ],
+          "sourceCellId": "source-cell-9"
+        },
+        {
+          "id": "command:3",
+          "sourcePathIndex": 33,
+          "rect": [
+            333.0829,
+            399.875,
+            339.8329,
+            406.625
+          ],
+          "sourceCellId": "source-cell-10"
+        },
+        {
+          "id": "command:4",
+          "sourcePathIndex": 37,
+          "rect": [
+            339.8329,
+            399.875,
+            346.5829,
+            406.625
+          ],
+          "sourceCellId": "source-cell-12"
+        },
+        {
+          "id": "command:5",
+          "sourcePathIndex": 27,
+          "rect": [
+            319.5415,
+            406,
+            326.2915,
+            412.75
+          ],
+          "sourceCellId": "source-cell-7"
+        },
+        {
+          "id": "command:6",
+          "sourcePathIndex": 23,
+          "rect": [
+            326.2915,
+            406,
+            333.0415,
+            412.75
+          ],
+          "sourceCellId": "source-cell-5"
+        },
+        {
+          "id": "command:7",
+          "sourcePathIndex": 25,
+          "rect": [
+            333.0415,
+            406,
+            339.7915,
+            412.75
+          ],
+          "sourceCellId": "source-cell-6"
+        },
+        {
+          "id": "command:8",
+          "sourcePathIndex": 29,
+          "rect": [
+            339.7915,
+            406,
+            346.5415,
+            412.75
+          ],
+          "sourceCellId": "source-cell-8"
+        },
+        {
+          "id": "command:9",
+          "sourcePathIndex": 19,
+          "rect": [
+            319.5,
+            412.75,
+            326.25,
+            419.5
+          ],
+          "sourceCellId": "source-cell-3"
+        },
+        {
+          "id": "command:10",
+          "sourcePathIndex": 15,
+          "rect": [
+            326.25,
+            412.75,
+            333,
+            419.5
+          ],
+          "sourceCellId": "source-cell-1"
+        },
+        {
+          "id": "command:11",
+          "sourcePathIndex": 17,
+          "rect": [
+            333,
+            412.75,
+            339.75,
+            419.5
+          ],
+          "sourceCellId": "source-cell-2"
+        },
+        {
+          "id": "command:12",
+          "sourcePathIndex": 21,
+          "rect": [
+            339.75,
+            412.75,
+            346.5,
+            419.5
+          ],
+          "sourceCellId": "source-cell-4"
+        },
+        {
+          "id": "command:13",
+          "sourcePathIndex": 43,
+          "rect": [
+            319.5,
+            419.5,
+            326.25,
+            426.25
+          ],
+          "sourceCellId": "source-cell-15"
+        },
+        {
+          "id": "command:14",
+          "sourcePathIndex": 39,
+          "rect": [
+            326.25,
+            419.5,
+            333,
+            426.25
+          ],
+          "sourceCellId": "source-cell-13"
+        },
+        {
+          "id": "command:15",
+          "sourcePathIndex": 41,
+          "rect": [
+            333,
+            419.5,
+            339.75,
+            426.25
+          ],
+          "sourceCellId": "source-cell-14"
+        },
+        {
+          "id": "command:16",
+          "sourcePathIndex": 45,
+          "rect": [
+            339.75,
+            419.5,
+            346.5,
+            426.25
+          ],
+          "sourceCellId": "source-cell-16"
+        }
+      ]
+    },
+    "reactor": {
+      "armour": 5,
+      "boxes": 25,
+      "damageBoxes": [
+        {
+          "id": "reactor:1",
+          "sourcePathIndex": 65,
+          "rect": [
+            294.75,
+            545.521,
+            301.5,
+            552.271
+          ],
+          "sourceCellId": "source-cell-24"
+        },
+        {
+          "id": "reactor:2",
+          "sourcePathIndex": 51,
+          "rect": [
+            301.5,
+            545.5,
+            308.25,
+            552.25
+          ],
+          "sourceCellId": "source-cell-17"
+        },
+        {
+          "id": "reactor:3",
+          "sourcePathIndex": 67,
+          "rect": [
+            308.25,
+            545.521,
+            315,
+            552.271
+          ],
+          "sourceCellId": "source-cell-25"
+        },
+        {
+          "id": "reactor:4",
+          "sourcePathIndex": 53,
+          "rect": [
+            315,
+            545.5,
+            321.75,
+            552.25
+          ],
+          "sourceCellId": "source-cell-18"
+        },
+        {
+          "id": "reactor:5",
+          "sourcePathIndex": 69,
+          "rect": [
+            321.75,
+            545.521,
+            328.5,
+            552.271
+          ],
+          "sourceCellId": "source-cell-26"
+        },
+        {
+          "id": "reactor:6",
+          "sourcePathIndex": 55,
+          "rect": [
+            294.75,
+            552.25,
+            301.5,
+            559
+          ],
+          "sourceCellId": "source-cell-19"
+        },
+        {
+          "id": "reactor:7",
+          "sourcePathIndex": 57,
+          "rect": [
+            301.5,
+            552.25,
+            308.25,
+            559
+          ],
+          "sourceCellId": "source-cell-20"
+        },
+        {
+          "id": "reactor:8",
+          "sourcePathIndex": 59,
+          "rect": [
+            308.25,
+            552.25,
+            315,
+            559
+          ],
+          "sourceCellId": "source-cell-21"
+        },
+        {
+          "id": "reactor:9",
+          "sourcePathIndex": 61,
+          "rect": [
+            315,
+            552.25,
+            321.75,
+            559
+          ],
+          "sourceCellId": "source-cell-22"
+        },
+        {
+          "id": "reactor:10",
+          "sourcePathIndex": 63,
+          "rect": [
+            321.75,
+            552.25,
+            328.5,
+            559
+          ],
+          "sourceCellId": "source-cell-23"
+        },
+        {
+          "id": "reactor:11",
+          "sourcePathIndex": 71,
+          "rect": [
+            294.75,
+            559,
+            301.5,
+            565.75
+          ],
+          "sourceCellId": "source-cell-27"
+        },
+        {
+          "id": "reactor:12",
+          "sourcePathIndex": 73,
+          "rect": [
+            301.5,
+            559,
+            308.25,
+            565.75
+          ],
+          "sourceCellId": "source-cell-28"
+        },
+        {
+          "id": "reactor:13",
+          "sourcePathIndex": 75,
+          "rect": [
+            308.25,
+            559,
+            315,
+            565.75
+          ],
+          "sourceCellId": "source-cell-29"
+        },
+        {
+          "id": "reactor:14",
+          "sourcePathIndex": 77,
+          "rect": [
+            315,
+            559,
+            321.75,
+            565.75
+          ],
+          "sourceCellId": "source-cell-30"
+        },
+        {
+          "id": "reactor:15",
+          "sourcePathIndex": 79,
+          "rect": [
+            321.75,
+            559,
+            328.5,
+            565.75
+          ],
+          "sourceCellId": "source-cell-31"
+        },
+        {
+          "id": "reactor:16",
+          "sourcePathIndex": 81,
+          "rect": [
+            294.75,
+            565.75,
+            301.5,
+            572.5
+          ],
+          "sourceCellId": "source-cell-32"
+        },
+        {
+          "id": "reactor:17",
+          "sourcePathIndex": 83,
+          "rect": [
+            301.5,
+            565.75,
+            308.25,
+            572.5
+          ],
+          "sourceCellId": "source-cell-33"
+        },
+        {
+          "id": "reactor:18",
+          "sourcePathIndex": 85,
+          "rect": [
+            308.25,
+            565.75,
+            315,
+            572.5
+          ],
+          "sourceCellId": "source-cell-34"
+        },
+        {
+          "id": "reactor:19",
+          "sourcePathIndex": 87,
+          "rect": [
+            315,
+            565.75,
+            321.75,
+            572.5
+          ],
+          "sourceCellId": "source-cell-35"
+        },
+        {
+          "id": "reactor:20",
+          "sourcePathIndex": 89,
+          "rect": [
+            321.75,
+            565.75,
+            328.5,
+            572.5
+          ],
+          "sourceCellId": "source-cell-36"
+        },
+        {
+          "id": "reactor:21",
+          "sourcePathIndex": 91,
+          "rect": [
+            294.75,
+            572.5,
+            301.5,
+            579.25
+          ],
+          "sourceCellId": "source-cell-37"
+        },
+        {
+          "id": "reactor:22",
+          "sourcePathIndex": 93,
+          "rect": [
+            301.5,
+            572.5,
+            308.25,
+            579.25
+          ],
+          "sourceCellId": "source-cell-38"
+        },
+        {
+          "id": "reactor:23",
+          "sourcePathIndex": 95,
+          "rect": [
+            308.25,
+            572.5,
+            315,
+            579.25
+          ],
+          "sourceCellId": "source-cell-39"
+        },
+        {
+          "id": "reactor:24",
+          "sourcePathIndex": 97,
+          "rect": [
+            315,
+            572.5,
+            321.75,
+            579.25
+          ],
+          "sourceCellId": "source-cell-40"
+        },
+        {
+          "id": "reactor:25",
+          "sourcePathIndex": 99,
+          "rect": [
+            321.75,
+            572.5,
+            328.5,
+            579.25
+          ],
+          "sourceCellId": "source-cell-41"
+        }
+      ]
+    },
+    "primary_structure": {
+      "armour": 5,
+      "boxes": 64,
+      "damageBoxes": [
+        {
+          "id": "primary_structure:1",
+          "sourcePathIndex": 225,
+          "rect": [
+            283.5,
+            439.75,
+            290.25,
+            446.5
+          ],
+          "sourceCellId": "source-cell-103"
+        },
+        {
+          "id": "primary_structure:2",
+          "sourcePathIndex": 227,
+          "rect": [
+            290.25,
+            439.75,
+            297,
+            446.5
+          ],
+          "sourceCellId": "source-cell-104"
+        },
+        {
+          "id": "primary_structure:3",
+          "sourcePathIndex": 229,
+          "rect": [
+            297,
+            439.75,
+            303.75,
+            446.5
+          ],
+          "sourceCellId": "source-cell-105"
+        },
+        {
+          "id": "primary_structure:4",
+          "sourcePathIndex": 223,
+          "rect": [
+            303.75,
+            439.75,
+            310.5,
+            446.5
+          ],
+          "sourceCellId": "source-cell-102"
+        },
+        {
+          "id": "primary_structure:5",
+          "sourcePathIndex": 161,
+          "rect": [
+            310.5,
+            439.75,
+            317.25,
+            446.5
+          ],
+          "sourceCellId": "source-cell-71"
+        },
+        {
+          "id": "primary_structure:6",
+          "sourcePathIndex": 163,
+          "rect": [
+            317.25,
+            439.75,
+            324,
+            446.5
+          ],
+          "sourceCellId": "source-cell-72"
+        },
+        {
+          "id": "primary_structure:7",
+          "sourcePathIndex": 165,
+          "rect": [
+            324,
+            439.75,
+            330.75,
+            446.5
+          ],
+          "sourceCellId": "source-cell-73"
+        },
+        {
+          "id": "primary_structure:8",
+          "sourcePathIndex": 159,
+          "rect": [
+            330.75,
+            439.75,
+            337.5,
+            446.5
+          ],
+          "sourceCellId": "source-cell-70"
+        },
+        {
+          "id": "primary_structure:9",
+          "sourcePathIndex": 217,
+          "rect": [
+            283.5,
+            446.5,
+            290.25,
+            453.25
+          ],
+          "sourceCellId": "source-cell-99"
+        },
+        {
+          "id": "primary_structure:10",
+          "sourcePathIndex": 219,
+          "rect": [
+            290.25,
+            446.5,
+            297,
+            453.25
+          ],
+          "sourceCellId": "source-cell-100"
+        },
+        {
+          "id": "primary_structure:11",
+          "sourcePathIndex": 221,
+          "rect": [
+            297,
+            446.5,
+            303.75,
+            453.25
+          ],
+          "sourceCellId": "source-cell-101"
+        },
+        {
+          "id": "primary_structure:12",
+          "sourcePathIndex": 209,
+          "rect": [
+            303.75,
+            446.5,
+            310.5,
+            453.25
+          ],
+          "sourceCellId": "source-cell-95"
+        },
+        {
+          "id": "primary_structure:13",
+          "sourcePathIndex": 153,
+          "rect": [
+            310.5,
+            446.5,
+            317.25,
+            453.25
+          ],
+          "sourceCellId": "source-cell-67"
+        },
+        {
+          "id": "primary_structure:14",
+          "sourcePathIndex": 155,
+          "rect": [
+            317.25,
+            446.5,
+            324,
+            453.25
+          ],
+          "sourceCellId": "source-cell-68"
+        },
+        {
+          "id": "primary_structure:15",
+          "sourcePathIndex": 157,
+          "rect": [
+            324,
+            446.5,
+            330.75,
+            453.25
+          ],
+          "sourceCellId": "source-cell-69"
+        },
+        {
+          "id": "primary_structure:16",
+          "sourcePathIndex": 145,
+          "rect": [
+            330.75,
+            446.5,
+            337.5,
+            453.25
+          ],
+          "sourceCellId": "source-cell-63"
+        },
+        {
+          "id": "primary_structure:17",
+          "sourcePathIndex": 179,
+          "rect": [
+            283.5,
+            453.25,
+            290.25,
+            460
+          ],
+          "sourceCellId": "source-cell-80"
+        },
+        {
+          "id": "primary_structure:18",
+          "sourcePathIndex": 181,
+          "rect": [
+            290.25,
+            453.25,
+            297,
+            460
+          ],
+          "sourceCellId": "source-cell-81"
+        },
+        {
+          "id": "primary_structure:19",
+          "sourcePathIndex": 183,
+          "rect": [
+            297,
+            453.25,
+            303.75,
+            460
+          ],
+          "sourceCellId": "source-cell-82"
+        },
+        {
+          "id": "primary_structure:20",
+          "sourcePathIndex": 187,
+          "rect": [
+            303.75,
+            453.25,
+            310.5,
+            460
+          ],
+          "sourceCellId": "source-cell-84"
+        },
+        {
+          "id": "primary_structure:21",
+          "sourcePathIndex": 115,
+          "rect": [
+            310.5,
+            453.25,
+            317.25,
+            460
+          ],
+          "sourceCellId": "source-cell-48"
+        },
+        {
+          "id": "primary_structure:22",
+          "sourcePathIndex": 117,
+          "rect": [
+            317.25,
+            453.25,
+            324,
+            460
+          ],
+          "sourceCellId": "source-cell-49"
+        },
+        {
+          "id": "primary_structure:23",
+          "sourcePathIndex": 119,
+          "rect": [
+            324,
+            453.25,
+            330.75,
+            460
+          ],
+          "sourceCellId": "source-cell-50"
+        },
+        {
+          "id": "primary_structure:24",
+          "sourcePathIndex": 123,
+          "rect": [
+            330.75,
+            453.25,
+            337.5,
+            460
+          ],
+          "sourceCellId": "source-cell-52"
+        },
+        {
+          "id": "primary_structure:25",
+          "sourcePathIndex": 167,
+          "rect": [
+            283.5,
+            460,
+            290.25,
+            466.75
+          ],
+          "sourceCellId": "source-cell-74"
+        },
+        {
+          "id": "primary_structure:26",
+          "sourcePathIndex": 169,
+          "rect": [
+            290.25,
+            460,
+            297,
+            466.75
+          ],
+          "sourceCellId": "source-cell-75"
+        },
+        {
+          "id": "primary_structure:27",
+          "sourcePathIndex": 171,
+          "rect": [
+            297,
+            460,
+            303.75,
+            466.75
+          ],
+          "sourceCellId": "source-cell-76"
+        },
+        {
+          "id": "primary_structure:28",
+          "sourcePathIndex": 193,
+          "rect": [
+            303.75,
+            460,
+            310.5,
+            466.75
+          ],
+          "sourceCellId": "source-cell-87"
+        },
+        {
+          "id": "primary_structure:29",
+          "sourcePathIndex": 103,
+          "rect": [
+            310.5,
+            460,
+            317.25,
+            466.75
+          ],
+          "sourceCellId": "source-cell-42"
+        },
+        {
+          "id": "primary_structure:30",
+          "sourcePathIndex": 105,
+          "rect": [
+            317.25,
+            460,
+            324,
+            466.75
+          ],
+          "sourceCellId": "source-cell-43"
+        },
+        {
+          "id": "primary_structure:31",
+          "sourcePathIndex": 107,
+          "rect": [
+            324,
+            460,
+            330.75,
+            466.75
+          ],
+          "sourceCellId": "source-cell-44"
+        },
+        {
+          "id": "primary_structure:32",
+          "sourcePathIndex": 129,
+          "rect": [
+            330.75,
+            460,
+            337.5,
+            466.75
+          ],
+          "sourceCellId": "source-cell-55"
+        },
+        {
+          "id": "primary_structure:33",
+          "sourcePathIndex": 173,
+          "rect": [
+            283.5,
+            466.75,
+            290.25,
+            473.5
+          ],
+          "sourceCellId": "source-cell-77"
+        },
+        {
+          "id": "primary_structure:34",
+          "sourcePathIndex": 175,
+          "rect": [
+            290.25,
+            466.75,
+            297,
+            473.5
+          ],
+          "sourceCellId": "source-cell-78"
+        },
+        {
+          "id": "primary_structure:35",
+          "sourcePathIndex": 177,
+          "rect": [
+            297,
+            466.75,
+            303.75,
+            473.5
+          ],
+          "sourceCellId": "source-cell-79"
+        },
+        {
+          "id": "primary_structure:36",
+          "sourcePathIndex": 215,
+          "rect": [
+            303.75,
+            466.75,
+            310.5,
+            473.5
+          ],
+          "sourceCellId": "source-cell-98"
+        },
+        {
+          "id": "primary_structure:37",
+          "sourcePathIndex": 109,
+          "rect": [
+            310.5,
+            466.75,
+            317.25,
+            473.5
+          ],
+          "sourceCellId": "source-cell-45"
+        },
+        {
+          "id": "primary_structure:38",
+          "sourcePathIndex": 111,
+          "rect": [
+            317.25,
+            466.75,
+            324,
+            473.5
+          ],
+          "sourceCellId": "source-cell-46"
+        },
+        {
+          "id": "primary_structure:39",
+          "sourcePathIndex": 113,
+          "rect": [
+            324,
+            466.75,
+            330.75,
+            473.5
+          ],
+          "sourceCellId": "source-cell-47"
+        },
+        {
+          "id": "primary_structure:40",
+          "sourcePathIndex": 151,
+          "rect": [
+            330.75,
+            466.75,
+            337.5,
+            473.5
+          ],
+          "sourceCellId": "source-cell-66"
+        },
+        {
+          "id": "primary_structure:41",
+          "sourcePathIndex": 195,
+          "rect": [
+            283.5,
+            473.5,
+            290.25,
+            480.25
+          ],
+          "sourceCellId": "source-cell-88"
+        },
+        {
+          "id": "primary_structure:42",
+          "sourcePathIndex": 203,
+          "rect": [
+            290.25,
+            473.5,
+            297,
+            480.25
+          ],
+          "sourceCellId": "source-cell-92"
+        },
+        {
+          "id": "primary_structure:43",
+          "sourcePathIndex": 205,
+          "rect": [
+            297,
+            473.5,
+            303.75,
+            480.25
+          ],
+          "sourceCellId": "source-cell-93"
+        },
+        {
+          "id": "primary_structure:44",
+          "sourcePathIndex": 201,
+          "rect": [
+            303.75,
+            473.5,
+            310.5,
+            480.25
+          ],
+          "sourceCellId": "source-cell-91"
+        },
+        {
+          "id": "primary_structure:45",
+          "sourcePathIndex": 131,
+          "rect": [
+            310.5,
+            473.5,
+            317.25,
+            480.25
+          ],
+          "sourceCellId": "source-cell-56"
+        },
+        {
+          "id": "primary_structure:46",
+          "sourcePathIndex": 139,
+          "rect": [
+            317.25,
+            473.5,
+            324,
+            480.25
+          ],
+          "sourceCellId": "source-cell-60"
+        },
+        {
+          "id": "primary_structure:47",
+          "sourcePathIndex": 141,
+          "rect": [
+            324,
+            473.5,
+            330.75,
+            480.25
+          ],
+          "sourceCellId": "source-cell-61"
+        },
+        {
+          "id": "primary_structure:48",
+          "sourcePathIndex": 137,
+          "rect": [
+            330.75,
+            473.5,
+            337.5,
+            480.25
+          ],
+          "sourceCellId": "source-cell-59"
+        },
+        {
+          "id": "primary_structure:49",
+          "sourcePathIndex": 207,
+          "rect": [
+            283.5,
+            480.25,
+            290.25,
+            487
+          ],
+          "sourceCellId": "source-cell-94"
+        },
+        {
+          "id": "primary_structure:50",
+          "sourcePathIndex": 211,
+          "rect": [
+            290.25,
+            480.25,
+            297,
+            487
+          ],
+          "sourceCellId": "source-cell-96"
+        },
+        {
+          "id": "primary_structure:51",
+          "sourcePathIndex": 213,
+          "rect": [
+            297,
+            480.25,
+            303.75,
+            487
+          ],
+          "sourceCellId": "source-cell-97"
+        },
+        {
+          "id": "primary_structure:52",
+          "sourcePathIndex": 199,
+          "rect": [
+            303.75,
+            480.25,
+            310.5,
+            487
+          ],
+          "sourceCellId": "source-cell-90"
+        },
+        {
+          "id": "primary_structure:53",
+          "sourcePathIndex": 143,
+          "rect": [
+            310.5,
+            480.25,
+            317.25,
+            487
+          ],
+          "sourceCellId": "source-cell-62"
+        },
+        {
+          "id": "primary_structure:54",
+          "sourcePathIndex": 147,
+          "rect": [
+            317.25,
+            480.25,
+            324,
+            487
+          ],
+          "sourceCellId": "source-cell-64"
+        },
+        {
+          "id": "primary_structure:55",
+          "sourcePathIndex": 149,
+          "rect": [
+            324,
+            480.25,
+            330.75,
+            487
+          ],
+          "sourceCellId": "source-cell-65"
+        },
+        {
+          "id": "primary_structure:56",
+          "sourcePathIndex": 135,
+          "rect": [
+            330.75,
+            480.25,
+            337.5,
+            487
+          ],
+          "sourceCellId": "source-cell-58"
+        },
+        {
+          "id": "primary_structure:57",
+          "sourcePathIndex": 185,
+          "rect": [
+            283.5,
+            487,
+            290.25,
+            493.75
+          ],
+          "sourceCellId": "source-cell-83"
+        },
+        {
+          "id": "primary_structure:58",
+          "sourcePathIndex": 189,
+          "rect": [
+            290.25,
+            487,
+            297,
+            493.75
+          ],
+          "sourceCellId": "source-cell-85"
+        },
+        {
+          "id": "primary_structure:59",
+          "sourcePathIndex": 191,
+          "rect": [
+            297,
+            487,
+            303.75,
+            493.75
+          ],
+          "sourceCellId": "source-cell-86"
+        },
+        {
+          "id": "primary_structure:60",
+          "sourcePathIndex": 197,
+          "rect": [
+            303.75,
+            487,
+            310.5,
+            493.75
+          ],
+          "sourceCellId": "source-cell-89"
+        },
+        {
+          "id": "primary_structure:61",
+          "sourcePathIndex": 121,
+          "rect": [
+            310.5,
+            487,
+            317.25,
+            493.75
+          ],
+          "sourceCellId": "source-cell-51"
+        },
+        {
+          "id": "primary_structure:62",
+          "sourcePathIndex": 125,
+          "rect": [
+            317.25,
+            487,
+            324,
+            493.75
+          ],
+          "sourceCellId": "source-cell-53"
+        },
+        {
+          "id": "primary_structure:63",
+          "sourcePathIndex": 127,
+          "rect": [
+            324,
+            487,
+            330.75,
+            493.75
+          ],
+          "sourceCellId": "source-cell-54"
+        },
+        {
+          "id": "primary_structure:64",
+          "sourcePathIndex": 133,
+          "rect": [
+            330.75,
+            487,
+            337.5,
+            493.75
+          ],
+          "sourceCellId": "source-cell-57"
+        }
+      ]
+    },
+    "forward_structure": {
+      "armour": 4,
+      "boxes": 40,
+      "damageBoxes": [
+        {
+          "id": "forward_structure:1",
+          "sourcePathIndex": 273,
+          "rect": [
+            282.625,
+            300.2916,
+            289.375,
+            307.0416
+          ],
+          "sourceCellId": "source-cell-126"
+        },
+        {
+          "id": "forward_structure:2",
+          "sourcePathIndex": 275,
+          "rect": [
+            289.375,
+            300.2916,
+            296.125,
+            307.0416
+          ],
+          "sourceCellId": "source-cell-127"
+        },
+        {
+          "id": "forward_structure:3",
+          "sourcePathIndex": 277,
+          "rect": [
+            296.125,
+            300.2916,
+            302.875,
+            307.0416
+          ],
+          "sourceCellId": "source-cell-128"
+        },
+        {
+          "id": "forward_structure:4",
+          "sourcePathIndex": 291,
+          "rect": [
+            302.875,
+            300.2916,
+            309.625,
+            307.0416
+          ],
+          "sourceCellId": "source-cell-135"
+        },
+        {
+          "id": "forward_structure:5",
+          "sourcePathIndex": 233,
+          "rect": [
+            309.625,
+            300.2916,
+            316.375,
+            307.0416
+          ],
+          "sourceCellId": "source-cell-106"
+        },
+        {
+          "id": "forward_structure:6",
+          "sourcePathIndex": 235,
+          "rect": [
+            316.375,
+            300.2916,
+            323.125,
+            307.0416
+          ],
+          "sourceCellId": "source-cell-107"
+        },
+        {
+          "id": "forward_structure:7",
+          "sourcePathIndex": 237,
+          "rect": [
+            323.125,
+            300.2916,
+            329.875,
+            307.0416
+          ],
+          "sourceCellId": "source-cell-108"
+        },
+        {
+          "id": "forward_structure:8",
+          "sourcePathIndex": 251,
+          "rect": [
+            329.875,
+            300.2916,
+            336.625,
+            307.0416
+          ],
+          "sourceCellId": "source-cell-115"
+        },
+        {
+          "id": "forward_structure:9",
+          "sourcePathIndex": 279,
+          "rect": [
+            282.625,
+            307.0416,
+            289.375,
+            313.7916
+          ],
+          "sourceCellId": "source-cell-129"
+        },
+        {
+          "id": "forward_structure:10",
+          "sourcePathIndex": 281,
+          "rect": [
+            289.375,
+            307.0416,
+            296.125,
+            313.7916
+          ],
+          "sourceCellId": "source-cell-130"
+        },
+        {
+          "id": "forward_structure:11",
+          "sourcePathIndex": 283,
+          "rect": [
+            296.125,
+            307.0416,
+            302.875,
+            313.7916
+          ],
+          "sourceCellId": "source-cell-131"
+        },
+        {
+          "id": "forward_structure:12",
+          "sourcePathIndex": 311,
+          "rect": [
+            302.875,
+            307.0416,
+            309.625,
+            313.7916
+          ],
+          "sourceCellId": "source-cell-145"
+        },
+        {
+          "id": "forward_structure:13",
+          "sourcePathIndex": 239,
+          "rect": [
+            309.625,
+            307.0416,
+            316.375,
+            313.7916
+          ],
+          "sourceCellId": "source-cell-109"
+        },
+        {
+          "id": "forward_structure:14",
+          "sourcePathIndex": 241,
+          "rect": [
+            316.375,
+            307.0416,
+            323.125,
+            313.7916
+          ],
+          "sourceCellId": "source-cell-110"
+        },
+        {
+          "id": "forward_structure:15",
+          "sourcePathIndex": 243,
+          "rect": [
+            323.125,
+            307.0416,
+            329.875,
+            313.7916
+          ],
+          "sourceCellId": "source-cell-111"
+        },
+        {
+          "id": "forward_structure:16",
+          "sourcePathIndex": 271,
+          "rect": [
+            329.875,
+            307.0416,
+            336.625,
+            313.7916
+          ],
+          "sourceCellId": "source-cell-125"
+        },
+        {
+          "id": "forward_structure:17",
+          "sourcePathIndex": 293,
+          "rect": [
+            282.625,
+            313.7916,
+            289.375,
+            320.5416
+          ],
+          "sourceCellId": "source-cell-136"
+        },
+        {
+          "id": "forward_structure:18",
+          "sourcePathIndex": 301,
+          "rect": [
+            289.375,
+            313.7916,
+            296.125,
+            320.5416
+          ],
+          "sourceCellId": "source-cell-140"
+        },
+        {
+          "id": "forward_structure:19",
+          "sourcePathIndex": 303,
+          "rect": [
+            296.125,
+            313.7916,
+            302.875,
+            320.5416
+          ],
+          "sourceCellId": "source-cell-141"
+        },
+        {
+          "id": "forward_structure:20",
+          "sourcePathIndex": 299,
+          "rect": [
+            302.875,
+            313.7916,
+            309.625,
+            320.5416
+          ],
+          "sourceCellId": "source-cell-139"
+        },
+        {
+          "id": "forward_structure:21",
+          "sourcePathIndex": 253,
+          "rect": [
+            309.625,
+            313.7916,
+            316.375,
+            320.5416
+          ],
+          "sourceCellId": "source-cell-116"
+        },
+        {
+          "id": "forward_structure:22",
+          "sourcePathIndex": 261,
+          "rect": [
+            316.375,
+            313.7916,
+            323.125,
+            320.5416
+          ],
+          "sourceCellId": "source-cell-120"
+        },
+        {
+          "id": "forward_structure:23",
+          "sourcePathIndex": 263,
+          "rect": [
+            323.125,
+            313.7916,
+            329.875,
+            320.5416
+          ],
+          "sourceCellId": "source-cell-121"
+        },
+        {
+          "id": "forward_structure:24",
+          "sourcePathIndex": 259,
+          "rect": [
+            329.875,
+            313.7916,
+            336.625,
+            320.5416
+          ],
+          "sourceCellId": "source-cell-119"
+        },
+        {
+          "id": "forward_structure:25",
+          "sourcePathIndex": 305,
+          "rect": [
+            282.625,
+            320.5416,
+            289.375,
+            327.2916
+          ],
+          "sourceCellId": "source-cell-142"
+        },
+        {
+          "id": "forward_structure:26",
+          "sourcePathIndex": 307,
+          "rect": [
+            289.375,
+            320.5416,
+            296.125,
+            327.2916
+          ],
+          "sourceCellId": "source-cell-143"
+        },
+        {
+          "id": "forward_structure:27",
+          "sourcePathIndex": 309,
+          "rect": [
+            296.125,
+            320.5416,
+            302.875,
+            327.2916
+          ],
+          "sourceCellId": "source-cell-144"
+        },
+        {
+          "id": "forward_structure:28",
+          "sourcePathIndex": 297,
+          "rect": [
+            302.875,
+            320.5416,
+            309.625,
+            327.2916
+          ],
+          "sourceCellId": "source-cell-138"
+        },
+        {
+          "id": "forward_structure:29",
+          "sourcePathIndex": 265,
+          "rect": [
+            309.625,
+            320.5416,
+            316.375,
+            327.2916
+          ],
+          "sourceCellId": "source-cell-122"
+        },
+        {
+          "id": "forward_structure:30",
+          "sourcePathIndex": 267,
+          "rect": [
+            316.375,
+            320.5416,
+            323.125,
+            327.2916
+          ],
+          "sourceCellId": "source-cell-123"
+        },
+        {
+          "id": "forward_structure:31",
+          "sourcePathIndex": 269,
+          "rect": [
+            323.125,
+            320.5416,
+            329.875,
+            327.2916
+          ],
+          "sourceCellId": "source-cell-124"
+        },
+        {
+          "id": "forward_structure:32",
+          "sourcePathIndex": 257,
+          "rect": [
+            329.875,
+            320.5416,
+            336.625,
+            327.2916
+          ],
+          "sourceCellId": "source-cell-118"
+        },
+        {
+          "id": "forward_structure:33",
+          "sourcePathIndex": 285,
+          "rect": [
+            282.625,
+            327.2916,
+            289.375,
+            334.0416
+          ],
+          "sourceCellId": "source-cell-132"
+        },
+        {
+          "id": "forward_structure:34",
+          "sourcePathIndex": 287,
+          "rect": [
+            289.375,
+            327.2916,
+            296.125,
+            334.0416
+          ],
+          "sourceCellId": "source-cell-133"
+        },
+        {
+          "id": "forward_structure:35",
+          "sourcePathIndex": 289,
+          "rect": [
+            296.125,
+            327.2916,
+            302.875,
+            334.0416
+          ],
+          "sourceCellId": "source-cell-134"
+        },
+        {
+          "id": "forward_structure:36",
+          "sourcePathIndex": 295,
+          "rect": [
+            302.875,
+            327.2916,
+            309.625,
+            334.0416
+          ],
+          "sourceCellId": "source-cell-137"
+        },
+        {
+          "id": "forward_structure:37",
+          "sourcePathIndex": 245,
+          "rect": [
+            309.625,
+            327.2916,
+            316.375,
+            334.0416
+          ],
+          "sourceCellId": "source-cell-112"
+        },
+        {
+          "id": "forward_structure:38",
+          "sourcePathIndex": 247,
+          "rect": [
+            316.375,
+            327.2916,
+            323.125,
+            334.0416
+          ],
+          "sourceCellId": "source-cell-113"
+        },
+        {
+          "id": "forward_structure:39",
+          "sourcePathIndex": 249,
+          "rect": [
+            323.125,
+            327.2916,
+            329.875,
+            334.0416
+          ],
+          "sourceCellId": "source-cell-114"
+        },
+        {
+          "id": "forward_structure:40",
+          "sourcePathIndex": 255,
+          "rect": [
+            329.875,
+            327.2916,
+            336.625,
+            334.0416
+          ],
+          "sourceCellId": "source-cell-117"
+        }
+      ]
+    },
+    "engine": {
+      "armour": 5,
+      "boxes": 11,
+      "rating": 8,
+      "damageBoxes": [
+        {
+          "id": "engine:1",
+          "sourcePathIndex": 317,
+          "rect": [
+            231.6875,
+            462.0815,
+            238.4375,
+            468.8315
+          ],
+          "sourceCellId": "source-cell-146"
+        },
+        {
+          "id": "engine:2",
+          "sourcePathIndex": 319,
+          "rect": [
+            238.4375,
+            462.0815,
+            245.1875,
+            468.8315
+          ],
+          "sourceCellId": "source-cell-147"
+        },
+        {
+          "id": "engine:3",
+          "sourcePathIndex": 321,
+          "rect": [
+            245.1875,
+            462.0815,
+            251.9375,
+            468.8315
+          ],
+          "sourceCellId": "source-cell-148"
+        },
+        {
+          "id": "engine:4",
+          "sourcePathIndex": 323,
+          "rect": [
+            251.9375,
+            462.0815,
+            258.6875,
+            468.8315
+          ],
+          "sourceCellId": "source-cell-149"
+        },
+        {
+          "id": "engine:5",
+          "sourcePathIndex": 325,
+          "rect": [
+            258.6875,
+            462.0815,
+            265.4375,
+            468.8315
+          ],
+          "sourceCellId": "source-cell-150"
+        },
+        {
+          "id": "engine:6",
+          "sourcePathIndex": 327,
+          "rect": [
+            231.6875,
+            468.8315,
+            238.4375,
+            475.5815
+          ],
+          "sourceCellId": "source-cell-151"
+        },
+        {
+          "id": "engine:7",
+          "sourcePathIndex": 329,
+          "rect": [
+            238.4375,
+            468.8315,
+            245.1875,
+            475.5815
+          ],
+          "sourceCellId": "source-cell-152"
+        },
+        {
+          "id": "engine:8",
+          "sourcePathIndex": 331,
+          "rect": [
+            245.1875,
+            468.8315,
+            251.9375,
+            475.5815
+          ],
+          "sourceCellId": "source-cell-153"
+        },
+        {
+          "id": "engine:9",
+          "sourcePathIndex": 333,
+          "rect": [
+            251.9375,
+            468.8315,
+            258.6875,
+            475.5815
+          ],
+          "sourceCellId": "source-cell-154"
+        },
+        {
+          "id": "engine:10",
+          "sourcePathIndex": 335,
+          "rect": [
+            258.6875,
+            468.8315,
+            265.4375,
+            475.5815
+          ],
+          "sourceCellId": "source-cell-155"
+        },
+        {
+          "id": "engine:11",
+          "sourcePathIndex": 337,
+          "rect": [
+            245.1875,
+            475.5815,
+            251.9375,
+            482.3315
+          ],
+          "sourceCellId": "source-cell-156"
+        }
+      ]
+    },
+    "sensors": {
+      "armour": 4,
+      "boxes": 13,
+      "rating": 8,
+      "damageBoxes": [
+        {
+          "id": "sensors:1",
+          "sourcePathIndex": 347,
+          "rect": [
+            373.792,
+            462.271,
+            380.542,
+            469.021
+          ],
+          "sourceCellId": "source-cell-157"
+        },
+        {
+          "id": "sensors:2",
+          "sourcePathIndex": 349,
+          "rect": [
+            363.9584,
+            469.021,
+            370.7084,
+            475.771
+          ],
+          "sourceCellId": "source-cell-158"
+        },
+        {
+          "id": "sensors:3",
+          "sourcePathIndex": 351,
+          "rect": [
+            370.7084,
+            469.021,
+            377.4584,
+            475.771
+          ],
+          "sourceCellId": "source-cell-159"
+        },
+        {
+          "id": "sensors:4",
+          "sourcePathIndex": 353,
+          "rect": [
+            377.4584,
+            469.021,
+            384.2084,
+            475.771
+          ],
+          "sourceCellId": "source-cell-160"
+        },
+        {
+          "id": "sensors:5",
+          "sourcePathIndex": 361,
+          "rect": [
+            384.2084,
+            469.021,
+            390.9584,
+            475.771
+          ],
+          "sourceCellId": "source-cell-164"
+        },
+        {
+          "id": "sensors:6",
+          "sourcePathIndex": 355,
+          "rect": [
+            363.9584,
+            475.771,
+            370.7084,
+            482.521
+          ],
+          "sourceCellId": "source-cell-161"
+        },
+        {
+          "id": "sensors:7",
+          "sourcePathIndex": 357,
+          "rect": [
+            370.7084,
+            475.771,
+            377.4584,
+            482.521
+          ],
+          "sourceCellId": "source-cell-162"
+        },
+        {
+          "id": "sensors:8",
+          "sourcePathIndex": 359,
+          "rect": [
+            377.4584,
+            475.771,
+            384.2084,
+            482.521
+          ],
+          "sourceCellId": "source-cell-163"
+        },
+        {
+          "id": "sensors:9",
+          "sourcePathIndex": 363,
+          "rect": [
+            384.2084,
+            475.771,
+            390.9584,
+            482.521
+          ],
+          "sourceCellId": "source-cell-165"
+        },
+        {
+          "id": "sensors:10",
+          "sourcePathIndex": 365,
+          "rect": [
+            363.9584,
+            482.521,
+            370.7084,
+            489.271
+          ],
+          "sourceCellId": "source-cell-166"
+        },
+        {
+          "id": "sensors:11",
+          "sourcePathIndex": 367,
+          "rect": [
+            370.7084,
+            482.521,
+            377.4584,
+            489.271
+          ],
+          "sourceCellId": "source-cell-167"
+        },
+        {
+          "id": "sensors:12",
+          "sourcePathIndex": 369,
+          "rect": [
+            377.4584,
+            482.521,
+            384.2084,
+            489.271
+          ],
+          "sourceCellId": "source-cell-168"
+        },
+        {
+          "id": "sensors:13",
+          "sourcePathIndex": 371,
+          "rect": [
+            384.2084,
+            482.521,
+            390.9584,
+            489.271
+          ],
+          "sourceCellId": "source-cell-169"
+        }
+      ]
+    },
+    "forward_thrust_1": {
+      "armour": 4,
+      "boxes": 13,
+      "rating": 4,
+      "damageBoxes": [
+        {
+          "id": "forward_thrust_1:1",
+          "sourcePathIndex": 393,
+          "rect": [
+            234,
+            304.75,
+            240.75,
+            311.5
+          ],
+          "sourceCellId": "source-cell-173"
+        },
+        {
+          "id": "forward_thrust_1:2",
+          "sourcePathIndex": 387,
+          "rect": [
+            240.75,
+            304.75,
+            247.5,
+            311.5
+          ],
+          "sourceCellId": "source-cell-170"
+        },
+        {
+          "id": "forward_thrust_1:3",
+          "sourcePathIndex": 389,
+          "rect": [
+            247.5,
+            304.75,
+            254.25,
+            311.5
+          ],
+          "sourceCellId": "source-cell-171"
+        },
+        {
+          "id": "forward_thrust_1:4",
+          "sourcePathIndex": 397,
+          "rect": [
+            254.25,
+            304.75,
+            261,
+            311.5
+          ],
+          "sourceCellId": "source-cell-175"
+        },
+        {
+          "id": "forward_thrust_1:5",
+          "sourcePathIndex": 407,
+          "rect": [
+            261,
+            304.75,
+            267.75,
+            311.5
+          ],
+          "sourceCellId": "source-cell-180"
+        },
+        {
+          "id": "forward_thrust_1:6",
+          "sourcePathIndex": 409,
+          "rect": [
+            234,
+            311.5,
+            240.75,
+            318.25
+          ],
+          "sourceCellId": "source-cell-181"
+        },
+        {
+          "id": "forward_thrust_1:7",
+          "sourcePathIndex": 391,
+          "rect": [
+            240.75,
+            311.5,
+            247.5,
+            318.25
+          ],
+          "sourceCellId": "source-cell-172"
+        },
+        {
+          "id": "forward_thrust_1:8",
+          "sourcePathIndex": 395,
+          "rect": [
+            247.5,
+            311.5,
+            254.25,
+            318.25
+          ],
+          "sourceCellId": "source-cell-174"
+        },
+        {
+          "id": "forward_thrust_1:9",
+          "sourcePathIndex": 399,
+          "rect": [
+            254.25,
+            311.5,
+            261,
+            318.25
+          ],
+          "sourceCellId": "source-cell-176"
+        },
+        {
+          "id": "forward_thrust_1:10",
+          "sourcePathIndex": 411,
+          "rect": [
+            261,
+            311.5,
+            267.75,
+            318.25
+          ],
+          "sourceCellId": "source-cell-182"
+        },
+        {
+          "id": "forward_thrust_1:11",
+          "sourcePathIndex": 401,
+          "rect": [
+            240.75,
+            318.25,
+            247.5,
+            325
+          ],
+          "sourceCellId": "source-cell-177"
+        },
+        {
+          "id": "forward_thrust_1:12",
+          "sourcePathIndex": 403,
+          "rect": [
+            247.5,
+            318.25,
+            254.25,
+            325
+          ],
+          "sourceCellId": "source-cell-178"
+        },
+        {
+          "id": "forward_thrust_1:13",
+          "sourcePathIndex": 405,
+          "rect": [
+            254.25,
+            318.25,
+            261,
+            325
+          ],
+          "sourceCellId": "source-cell-179"
+        }
+      ]
+    },
+    "forward_thrust_2": {
+      "armour": 4,
+      "boxes": 13,
+      "rating": 4,
+      "damageBoxes": [
+        {
+          "id": "forward_thrust_2:1",
+          "sourcePathIndex": 451,
+          "rect": [
+            353.25,
+            304.75,
+            360,
+            311.5
+          ],
+          "sourceCellId": "source-cell-186"
+        },
+        {
+          "id": "forward_thrust_2:2",
+          "sourcePathIndex": 445,
+          "rect": [
+            360,
+            304.75,
+            366.75,
+            311.5
+          ],
+          "sourceCellId": "source-cell-183"
+        },
+        {
+          "id": "forward_thrust_2:3",
+          "sourcePathIndex": 447,
+          "rect": [
+            366.75,
+            304.75,
+            373.5,
+            311.5
+          ],
+          "sourceCellId": "source-cell-184"
+        },
+        {
+          "id": "forward_thrust_2:4",
+          "sourcePathIndex": 455,
+          "rect": [
+            373.5,
+            304.75,
+            380.25,
+            311.5
+          ],
+          "sourceCellId": "source-cell-188"
+        },
+        {
+          "id": "forward_thrust_2:5",
+          "sourcePathIndex": 465,
+          "rect": [
+            380.25,
+            304.75,
+            387,
+            311.5
+          ],
+          "sourceCellId": "source-cell-193"
+        },
+        {
+          "id": "forward_thrust_2:6",
+          "sourcePathIndex": 467,
+          "rect": [
+            353.25,
+            311.5,
+            360,
+            318.25
+          ],
+          "sourceCellId": "source-cell-194"
+        },
+        {
+          "id": "forward_thrust_2:7",
+          "sourcePathIndex": 449,
+          "rect": [
+            360,
+            311.5,
+            366.75,
+            318.25
+          ],
+          "sourceCellId": "source-cell-185"
+        },
+        {
+          "id": "forward_thrust_2:8",
+          "sourcePathIndex": 453,
+          "rect": [
+            366.75,
+            311.5,
+            373.5,
+            318.25
+          ],
+          "sourceCellId": "source-cell-187"
+        },
+        {
+          "id": "forward_thrust_2:9",
+          "sourcePathIndex": 457,
+          "rect": [
+            373.5,
+            311.5,
+            380.25,
+            318.25
+          ],
+          "sourceCellId": "source-cell-189"
+        },
+        {
+          "id": "forward_thrust_2:10",
+          "sourcePathIndex": 469,
+          "rect": [
+            380.25,
+            311.5,
+            387,
+            318.25
+          ],
+          "sourceCellId": "source-cell-195"
+        },
+        {
+          "id": "forward_thrust_2:11",
+          "sourcePathIndex": 459,
+          "rect": [
+            360,
+            318.25,
+            366.75,
+            325
+          ],
+          "sourceCellId": "source-cell-190"
+        },
+        {
+          "id": "forward_thrust_2:12",
+          "sourcePathIndex": 461,
+          "rect": [
+            366.75,
+            318.25,
+            373.5,
+            325
+          ],
+          "sourceCellId": "source-cell-191"
+        },
+        {
+          "id": "forward_thrust_2:13",
+          "sourcePathIndex": 463,
+          "rect": [
+            373.5,
+            318.25,
+            380.25,
+            325
+          ],
+          "sourceCellId": "source-cell-192"
+        }
+      ]
+    },
+    "port_structure": {
+      "armour": 4,
+      "boxes": 40,
+      "damageBoxes": [
+        {
+          "id": "port_structure:1",
+          "sourcePathIndex": 553,
+          "rect": [
+            166.5,
+            439.75,
+            173.25,
+            446.5
+          ],
+          "sourceCellId": "source-cell-232"
+        },
+        {
+          "id": "port_structure:2",
+          "sourcePathIndex": 555,
+          "rect": [
+            173.25,
+            439.75,
+            180,
+            446.5
+          ],
+          "sourceCellId": "source-cell-233"
+        },
+        {
+          "id": "port_structure:3",
+          "sourcePathIndex": 557,
+          "rect": [
+            180,
+            439.75,
+            186.75,
+            446.5
+          ],
+          "sourceCellId": "source-cell-234"
+        },
+        {
+          "id": "port_structure:4",
+          "sourcePathIndex": 559,
+          "rect": [
+            186.75,
+            439.75,
+            193.5,
+            446.5
+          ],
+          "sourceCellId": "source-cell-235"
+        },
+        {
+          "id": "port_structure:5",
+          "sourcePathIndex": 545,
+          "rect": [
+            166.5,
+            446.5,
+            173.25,
+            453.25
+          ],
+          "sourceCellId": "source-cell-228"
+        },
+        {
+          "id": "port_structure:6",
+          "sourcePathIndex": 547,
+          "rect": [
+            173.25,
+            446.5,
+            180,
+            453.25
+          ],
+          "sourceCellId": "source-cell-229"
+        },
+        {
+          "id": "port_structure:7",
+          "sourcePathIndex": 549,
+          "rect": [
+            180,
+            446.5,
+            186.75,
+            453.25
+          ],
+          "sourceCellId": "source-cell-230"
+        },
+        {
+          "id": "port_structure:8",
+          "sourcePathIndex": 551,
+          "rect": [
+            186.75,
+            446.5,
+            193.5,
+            453.25
+          ],
+          "sourceCellId": "source-cell-231"
+        },
+        {
+          "id": "port_structure:9",
+          "sourcePathIndex": 537,
+          "rect": [
+            166.5,
+            453.25,
+            173.25,
+            460
+          ],
+          "sourceCellId": "source-cell-224"
+        },
+        {
+          "id": "port_structure:10",
+          "sourcePathIndex": 539,
+          "rect": [
+            173.25,
+            453.25,
+            180,
+            460
+          ],
+          "sourceCellId": "source-cell-225"
+        },
+        {
+          "id": "port_structure:11",
+          "sourcePathIndex": 541,
+          "rect": [
+            180,
+            453.25,
+            186.75,
+            460
+          ],
+          "sourceCellId": "source-cell-226"
+        },
+        {
+          "id": "port_structure:12",
+          "sourcePathIndex": 543,
+          "rect": [
+            186.75,
+            453.25,
+            193.5,
+            460
+          ],
+          "sourceCellId": "source-cell-227"
+        },
+        {
+          "id": "port_structure:13",
+          "sourcePathIndex": 529,
+          "rect": [
+            166.5,
+            460,
+            173.25,
+            466.75
+          ],
+          "sourceCellId": "source-cell-220"
+        },
+        {
+          "id": "port_structure:14",
+          "sourcePathIndex": 531,
+          "rect": [
+            173.25,
+            460,
+            180,
+            466.75
+          ],
+          "sourceCellId": "source-cell-221"
+        },
+        {
+          "id": "port_structure:15",
+          "sourcePathIndex": 533,
+          "rect": [
+            180,
+            460,
+            186.75,
+            466.75
+          ],
+          "sourceCellId": "source-cell-222"
+        },
+        {
+          "id": "port_structure:16",
+          "sourcePathIndex": 535,
+          "rect": [
+            186.75,
+            460,
+            193.5,
+            466.75
+          ],
+          "sourceCellId": "source-cell-223"
+        },
+        {
+          "id": "port_structure:17",
+          "sourcePathIndex": 521,
+          "rect": [
+            166.5,
+            466.75,
+            173.25,
+            473.5
+          ],
+          "sourceCellId": "source-cell-216"
+        },
+        {
+          "id": "port_structure:18",
+          "sourcePathIndex": 523,
+          "rect": [
+            173.25,
+            466.75,
+            180,
+            473.5
+          ],
+          "sourceCellId": "source-cell-217"
+        },
+        {
+          "id": "port_structure:19",
+          "sourcePathIndex": 525,
+          "rect": [
+            180,
+            466.75,
+            186.75,
+            473.5
+          ],
+          "sourceCellId": "source-cell-218"
+        },
+        {
+          "id": "port_structure:20",
+          "sourcePathIndex": 527,
+          "rect": [
+            186.75,
+            466.75,
+            193.5,
+            473.5
+          ],
+          "sourceCellId": "source-cell-219"
+        },
+        {
+          "id": "port_structure:21",
+          "sourcePathIndex": 513,
+          "rect": [
+            166.5,
+            473.5,
+            173.25,
+            480.25
+          ],
+          "sourceCellId": "source-cell-212"
+        },
+        {
+          "id": "port_structure:22",
+          "sourcePathIndex": 515,
+          "rect": [
+            173.25,
+            473.5,
+            180,
+            480.25
+          ],
+          "sourceCellId": "source-cell-213"
+        },
+        {
+          "id": "port_structure:23",
+          "sourcePathIndex": 517,
+          "rect": [
+            180,
+            473.5,
+            186.75,
+            480.25
+          ],
+          "sourceCellId": "source-cell-214"
+        },
+        {
+          "id": "port_structure:24",
+          "sourcePathIndex": 519,
+          "rect": [
+            186.75,
+            473.5,
+            193.5,
+            480.25
+          ],
+          "sourceCellId": "source-cell-215"
+        },
+        {
+          "id": "port_structure:25",
+          "sourcePathIndex": 505,
+          "rect": [
+            166.5,
+            480.25,
+            173.25,
+            487
+          ],
+          "sourceCellId": "source-cell-208"
+        },
+        {
+          "id": "port_structure:26",
+          "sourcePathIndex": 507,
+          "rect": [
+            173.25,
+            480.25,
+            180,
+            487
+          ],
+          "sourceCellId": "source-cell-209"
+        },
+        {
+          "id": "port_structure:27",
+          "sourcePathIndex": 509,
+          "rect": [
+            180,
+            480.25,
+            186.75,
+            487
+          ],
+          "sourceCellId": "source-cell-210"
+        },
+        {
+          "id": "port_structure:28",
+          "sourcePathIndex": 511,
+          "rect": [
+            186.75,
+            480.25,
+            193.5,
+            487
+          ],
+          "sourceCellId": "source-cell-211"
+        },
+        {
+          "id": "port_structure:29",
+          "sourcePathIndex": 497,
+          "rect": [
+            166.5,
+            487,
+            173.25,
+            493.75
+          ],
+          "sourceCellId": "source-cell-204"
+        },
+        {
+          "id": "port_structure:30",
+          "sourcePathIndex": 499,
+          "rect": [
+            173.25,
+            487,
+            180,
+            493.75
+          ],
+          "sourceCellId": "source-cell-205"
+        },
+        {
+          "id": "port_structure:31",
+          "sourcePathIndex": 501,
+          "rect": [
+            180,
+            487,
+            186.75,
+            493.75
+          ],
+          "sourceCellId": "source-cell-206"
+        },
+        {
+          "id": "port_structure:32",
+          "sourcePathIndex": 503,
+          "rect": [
+            186.75,
+            487,
+            193.5,
+            493.75
+          ],
+          "sourceCellId": "source-cell-207"
+        },
+        {
+          "id": "port_structure:33",
+          "sourcePathIndex": 489,
+          "rect": [
+            166.5,
+            493.75,
+            173.25,
+            500.5
+          ],
+          "sourceCellId": "source-cell-200"
+        },
+        {
+          "id": "port_structure:34",
+          "sourcePathIndex": 491,
+          "rect": [
+            173.25,
+            493.75,
+            180,
+            500.5
+          ],
+          "sourceCellId": "source-cell-201"
+        },
+        {
+          "id": "port_structure:35",
+          "sourcePathIndex": 493,
+          "rect": [
+            180,
+            493.75,
+            186.75,
+            500.5
+          ],
+          "sourceCellId": "source-cell-202"
+        },
+        {
+          "id": "port_structure:36",
+          "sourcePathIndex": 495,
+          "rect": [
+            186.75,
+            493.75,
+            193.5,
+            500.5
+          ],
+          "sourceCellId": "source-cell-203"
+        },
+        {
+          "id": "port_structure:37",
+          "sourcePathIndex": 481,
+          "rect": [
+            166.5,
+            500.5,
+            173.25,
+            507.25
+          ],
+          "sourceCellId": "source-cell-196"
+        },
+        {
+          "id": "port_structure:38",
+          "sourcePathIndex": 483,
+          "rect": [
+            173.25,
+            500.5,
+            180,
+            507.25
+          ],
+          "sourceCellId": "source-cell-197"
+        },
+        {
+          "id": "port_structure:39",
+          "sourcePathIndex": 485,
+          "rect": [
+            180,
+            500.5,
+            186.75,
+            507.25
+          ],
+          "sourceCellId": "source-cell-198"
+        },
+        {
+          "id": "port_structure:40",
+          "sourcePathIndex": 487,
+          "rect": [
+            186.75,
+            500.5,
+            193.5,
+            507.25
+          ],
+          "sourceCellId": "source-cell-199"
+        }
+      ]
+    },
+    "port_thrust": {
+      "armour": 4,
+      "boxes": 13,
+      "rating": 4,
+      "damageBoxes": [
+        {
+          "id": "port_thrust:1",
+          "sourcePathIndex": 599,
+          "rect": [
+            72,
+            453.25,
+            78.75,
+            460
+          ],
+          "sourceCellId": "source-cell-248"
+        },
+        {
+          "id": "port_thrust:2",
+          "sourcePathIndex": 587,
+          "rect": [
+            78.75,
+            453.25,
+            85.5,
+            460
+          ],
+          "sourceCellId": "source-cell-242"
+        },
+        {
+          "id": "port_thrust:3",
+          "sourcePathIndex": 597,
+          "rect": [
+            72,
+            460,
+            78.75,
+            466.75
+          ],
+          "sourceCellId": "source-cell-247"
+        },
+        {
+          "id": "port_thrust:4",
+          "sourcePathIndex": 583,
+          "rect": [
+            78.75,
+            460,
+            85.5,
+            466.75
+          ],
+          "sourceCellId": "source-cell-240"
+        },
+        {
+          "id": "port_thrust:5",
+          "sourcePathIndex": 585,
+          "rect": [
+            85.5,
+            460,
+            92.25,
+            466.75
+          ],
+          "sourceCellId": "source-cell-241"
+        },
+        {
+          "id": "port_thrust:6",
+          "sourcePathIndex": 595,
+          "rect": [
+            72,
+            466.75,
+            78.75,
+            473.5
+          ],
+          "sourceCellId": "source-cell-246"
+        },
+        {
+          "id": "port_thrust:7",
+          "sourcePathIndex": 577,
+          "rect": [
+            78.75,
+            466.75,
+            85.5,
+            473.5
+          ],
+          "sourceCellId": "source-cell-237"
+        },
+        {
+          "id": "port_thrust:8",
+          "sourcePathIndex": 581,
+          "rect": [
+            85.5,
+            466.75,
+            92.25,
+            473.5
+          ],
+          "sourceCellId": "source-cell-239"
+        },
+        {
+          "id": "port_thrust:9",
+          "sourcePathIndex": 589,
+          "rect": [
+            72,
+            473.5,
+            78.75,
+            480.25
+          ],
+          "sourceCellId": "source-cell-243"
+        },
+        {
+          "id": "port_thrust:10",
+          "sourcePathIndex": 575,
+          "rect": [
+            78.75,
+            473.5,
+            85.5,
+            480.25
+          ],
+          "sourceCellId": "source-cell-236"
+        },
+        {
+          "id": "port_thrust:11",
+          "sourcePathIndex": 579,
+          "rect": [
+            85.5,
+            473.5,
+            92.25,
+            480.25
+          ],
+          "sourceCellId": "source-cell-238"
+        },
+        {
+          "id": "port_thrust:12",
+          "sourcePathIndex": 593,
+          "rect": [
+            72,
+            480.25,
+            78.75,
+            487
+          ],
+          "sourceCellId": "source-cell-245"
+        },
+        {
+          "id": "port_thrust:13",
+          "sourcePathIndex": 591,
+          "rect": [
+            78.75,
+            480.25,
+            85.5,
+            487
+          ],
+          "sourceCellId": "source-cell-244"
+        }
+      ]
+    },
+    "starboard_thrust": {
+      "armour": 4,
+      "boxes": 13,
+      "rating": 4,
+      "damageBoxes": [
+        {
+          "id": "starboard_thrust:1",
+          "sourcePathIndex": 629,
+          "rect": [
+            524.25,
+            456.75,
+            531,
+            463.5
+          ],
+          "sourceCellId": "source-cell-255"
+        },
+        {
+          "id": "starboard_thrust:2",
+          "sourcePathIndex": 641,
+          "rect": [
+            531,
+            456.75,
+            537.75,
+            463.5
+          ],
+          "sourceCellId": "source-cell-261"
+        },
+        {
+          "id": "starboard_thrust:3",
+          "sourcePathIndex": 627,
+          "rect": [
+            517.5,
+            463.5,
+            524.25,
+            470.25
+          ],
+          "sourceCellId": "source-cell-254"
+        },
+        {
+          "id": "starboard_thrust:4",
+          "sourcePathIndex": 625,
+          "rect": [
+            524.25,
+            463.5,
+            531,
+            470.25
+          ],
+          "sourceCellId": "source-cell-253"
+        },
+        {
+          "id": "starboard_thrust:5",
+          "sourcePathIndex": 639,
+          "rect": [
+            531,
+            463.5,
+            537.75,
+            470.25
+          ],
+          "sourceCellId": "source-cell-260"
+        },
+        {
+          "id": "starboard_thrust:6",
+          "sourcePathIndex": 623,
+          "rect": [
+            517.5,
+            470.25,
+            524.25,
+            477
+          ],
+          "sourceCellId": "source-cell-252"
+        },
+        {
+          "id": "starboard_thrust:7",
+          "sourcePathIndex": 619,
+          "rect": [
+            524.25,
+            470.25,
+            531,
+            477
+          ],
+          "sourceCellId": "source-cell-250"
+        },
+        {
+          "id": "starboard_thrust:8",
+          "sourcePathIndex": 637,
+          "rect": [
+            531,
+            470.25,
+            537.75,
+            477
+          ],
+          "sourceCellId": "source-cell-259"
+        },
+        {
+          "id": "starboard_thrust:9",
+          "sourcePathIndex": 621,
+          "rect": [
+            517.5,
+            477,
+            524.25,
+            483.75
+          ],
+          "sourceCellId": "source-cell-251"
+        },
+        {
+          "id": "starboard_thrust:10",
+          "sourcePathIndex": 617,
+          "rect": [
+            524.25,
+            477,
+            531,
+            483.75
+          ],
+          "sourceCellId": "source-cell-249"
+        },
+        {
+          "id": "starboard_thrust:11",
+          "sourcePathIndex": 631,
+          "rect": [
+            531,
+            477,
+            537.75,
+            483.75
+          ],
+          "sourceCellId": "source-cell-256"
+        },
+        {
+          "id": "starboard_thrust:12",
+          "sourcePathIndex": 633,
+          "rect": [
+            524.25,
+            483.75,
+            531,
+            490.5
+          ],
+          "sourceCellId": "source-cell-257"
+        },
+        {
+          "id": "starboard_thrust:13",
+          "sourcePathIndex": 635,
+          "rect": [
+            531,
+            483.75,
+            537.75,
+            490.5
+          ],
+          "sourceCellId": "source-cell-258"
+        }
+      ]
+    },
+    "starboard_structure": {
+      "armour": 4,
+      "boxes": 40,
+      "damageBoxes": [
+        {
+          "id": "starboard_structure:1",
+          "sourcePathIndex": 723,
+          "rect": [
+            427.5,
+            439.75,
+            434.25,
+            446.5
+          ],
+          "sourceCellId": "source-cell-301"
+        },
+        {
+          "id": "starboard_structure:2",
+          "sourcePathIndex": 721,
+          "rect": [
+            434.25,
+            439.75,
+            441,
+            446.5
+          ],
+          "sourceCellId": "source-cell-300"
+        },
+        {
+          "id": "starboard_structure:3",
+          "sourcePathIndex": 719,
+          "rect": [
+            441,
+            439.75,
+            447.75,
+            446.5
+          ],
+          "sourceCellId": "source-cell-299"
+        },
+        {
+          "id": "starboard_structure:4",
+          "sourcePathIndex": 717,
+          "rect": [
+            447.75,
+            439.75,
+            454.5,
+            446.5
+          ],
+          "sourceCellId": "source-cell-298"
+        },
+        {
+          "id": "starboard_structure:5",
+          "sourcePathIndex": 715,
+          "rect": [
+            427.5,
+            446.5,
+            434.25,
+            453.25
+          ],
+          "sourceCellId": "source-cell-297"
+        },
+        {
+          "id": "starboard_structure:6",
+          "sourcePathIndex": 713,
+          "rect": [
+            434.25,
+            446.5,
+            441,
+            453.25
+          ],
+          "sourceCellId": "source-cell-296"
+        },
+        {
+          "id": "starboard_structure:7",
+          "sourcePathIndex": 711,
+          "rect": [
+            441,
+            446.5,
+            447.75,
+            453.25
+          ],
+          "sourceCellId": "source-cell-295"
+        },
+        {
+          "id": "starboard_structure:8",
+          "sourcePathIndex": 709,
+          "rect": [
+            447.75,
+            446.5,
+            454.5,
+            453.25
+          ],
+          "sourceCellId": "source-cell-294"
+        },
+        {
+          "id": "starboard_structure:9",
+          "sourcePathIndex": 707,
+          "rect": [
+            427.5,
+            453.25,
+            434.25,
+            460
+          ],
+          "sourceCellId": "source-cell-293"
+        },
+        {
+          "id": "starboard_structure:10",
+          "sourcePathIndex": 705,
+          "rect": [
+            434.25,
+            453.25,
+            441,
+            460
+          ],
+          "sourceCellId": "source-cell-292"
+        },
+        {
+          "id": "starboard_structure:11",
+          "sourcePathIndex": 703,
+          "rect": [
+            441,
+            453.25,
+            447.75,
+            460
+          ],
+          "sourceCellId": "source-cell-291"
+        },
+        {
+          "id": "starboard_structure:12",
+          "sourcePathIndex": 701,
+          "rect": [
+            447.75,
+            453.25,
+            454.5,
+            460
+          ],
+          "sourceCellId": "source-cell-290"
+        },
+        {
+          "id": "starboard_structure:13",
+          "sourcePathIndex": 699,
+          "rect": [
+            427.5,
+            460,
+            434.25,
+            466.75
+          ],
+          "sourceCellId": "source-cell-289"
+        },
+        {
+          "id": "starboard_structure:14",
+          "sourcePathIndex": 697,
+          "rect": [
+            434.25,
+            460,
+            441,
+            466.75
+          ],
+          "sourceCellId": "source-cell-288"
+        },
+        {
+          "id": "starboard_structure:15",
+          "sourcePathIndex": 695,
+          "rect": [
+            441,
+            460,
+            447.75,
+            466.75
+          ],
+          "sourceCellId": "source-cell-287"
+        },
+        {
+          "id": "starboard_structure:16",
+          "sourcePathIndex": 693,
+          "rect": [
+            447.75,
+            460,
+            454.5,
+            466.75
+          ],
+          "sourceCellId": "source-cell-286"
+        },
+        {
+          "id": "starboard_structure:17",
+          "sourcePathIndex": 691,
+          "rect": [
+            427.5,
+            466.75,
+            434.25,
+            473.5
+          ],
+          "sourceCellId": "source-cell-285"
+        },
+        {
+          "id": "starboard_structure:18",
+          "sourcePathIndex": 689,
+          "rect": [
+            434.25,
+            466.75,
+            441,
+            473.5
+          ],
+          "sourceCellId": "source-cell-284"
+        },
+        {
+          "id": "starboard_structure:19",
+          "sourcePathIndex": 687,
+          "rect": [
+            441,
+            466.75,
+            447.75,
+            473.5
+          ],
+          "sourceCellId": "source-cell-283"
+        },
+        {
+          "id": "starboard_structure:20",
+          "sourcePathIndex": 685,
+          "rect": [
+            447.75,
+            466.75,
+            454.5,
+            473.5
+          ],
+          "sourceCellId": "source-cell-282"
+        },
+        {
+          "id": "starboard_structure:21",
+          "sourcePathIndex": 683,
+          "rect": [
+            427.5,
+            473.5,
+            434.25,
+            480.25
+          ],
+          "sourceCellId": "source-cell-281"
+        },
+        {
+          "id": "starboard_structure:22",
+          "sourcePathIndex": 681,
+          "rect": [
+            434.25,
+            473.5,
+            441,
+            480.25
+          ],
+          "sourceCellId": "source-cell-280"
+        },
+        {
+          "id": "starboard_structure:23",
+          "sourcePathIndex": 679,
+          "rect": [
+            441,
+            473.5,
+            447.75,
+            480.25
+          ],
+          "sourceCellId": "source-cell-279"
+        },
+        {
+          "id": "starboard_structure:24",
+          "sourcePathIndex": 677,
+          "rect": [
+            447.75,
+            473.5,
+            454.5,
+            480.25
+          ],
+          "sourceCellId": "source-cell-278"
+        },
+        {
+          "id": "starboard_structure:25",
+          "sourcePathIndex": 675,
+          "rect": [
+            427.5,
+            480.25,
+            434.25,
+            487
+          ],
+          "sourceCellId": "source-cell-277"
+        },
+        {
+          "id": "starboard_structure:26",
+          "sourcePathIndex": 673,
+          "rect": [
+            434.25,
+            480.25,
+            441,
+            487
+          ],
+          "sourceCellId": "source-cell-276"
+        },
+        {
+          "id": "starboard_structure:27",
+          "sourcePathIndex": 671,
+          "rect": [
+            441,
+            480.25,
+            447.75,
+            487
+          ],
+          "sourceCellId": "source-cell-275"
+        },
+        {
+          "id": "starboard_structure:28",
+          "sourcePathIndex": 669,
+          "rect": [
+            447.75,
+            480.25,
+            454.5,
+            487
+          ],
+          "sourceCellId": "source-cell-274"
+        },
+        {
+          "id": "starboard_structure:29",
+          "sourcePathIndex": 667,
+          "rect": [
+            427.5,
+            487,
+            434.25,
+            493.75
+          ],
+          "sourceCellId": "source-cell-273"
+        },
+        {
+          "id": "starboard_structure:30",
+          "sourcePathIndex": 665,
+          "rect": [
+            434.25,
+            487,
+            441,
+            493.75
+          ],
+          "sourceCellId": "source-cell-272"
+        },
+        {
+          "id": "starboard_structure:31",
+          "sourcePathIndex": 663,
+          "rect": [
+            441,
+            487,
+            447.75,
+            493.75
+          ],
+          "sourceCellId": "source-cell-271"
+        },
+        {
+          "id": "starboard_structure:32",
+          "sourcePathIndex": 661,
+          "rect": [
+            447.75,
+            487,
+            454.5,
+            493.75
+          ],
+          "sourceCellId": "source-cell-270"
+        },
+        {
+          "id": "starboard_structure:33",
+          "sourcePathIndex": 659,
+          "rect": [
+            427.5,
+            493.75,
+            434.25,
+            500.5
+          ],
+          "sourceCellId": "source-cell-269"
+        },
+        {
+          "id": "starboard_structure:34",
+          "sourcePathIndex": 657,
+          "rect": [
+            434.25,
+            493.75,
+            441,
+            500.5
+          ],
+          "sourceCellId": "source-cell-268"
+        },
+        {
+          "id": "starboard_structure:35",
+          "sourcePathIndex": 655,
+          "rect": [
+            441,
+            493.75,
+            447.75,
+            500.5
+          ],
+          "sourceCellId": "source-cell-267"
+        },
+        {
+          "id": "starboard_structure:36",
+          "sourcePathIndex": 653,
+          "rect": [
+            447.75,
+            493.75,
+            454.5,
+            500.5
+          ],
+          "sourceCellId": "source-cell-266"
+        },
+        {
+          "id": "starboard_structure:37",
+          "sourcePathIndex": 651,
+          "rect": [
+            427.5,
+            500.5,
+            434.25,
+            507.25
+          ],
+          "sourceCellId": "source-cell-265"
+        },
+        {
+          "id": "starboard_structure:38",
+          "sourcePathIndex": 649,
+          "rect": [
+            434.25,
+            500.5,
+            441,
+            507.25
+          ],
+          "sourceCellId": "source-cell-264"
+        },
+        {
+          "id": "starboard_structure:39",
+          "sourcePathIndex": 647,
+          "rect": [
+            441,
+            500.5,
+            447.75,
+            507.25
+          ],
+          "sourceCellId": "source-cell-263"
+        },
+        {
+          "id": "starboard_structure:40",
+          "sourcePathIndex": 645,
+          "rect": [
+            447.75,
+            500.5,
+            454.5,
+            507.25
+          ],
+          "sourceCellId": "source-cell-262"
+        }
+      ]
+    },
+    "shuttle_1": {
+      "armour": 0,
+      "boxes": 9,
+      "damageBoxes": [
+        {
+          "id": "shuttle_1:1",
+          "sourcePathIndex": 727,
+          "rect": [
+            405,
+            203.5,
+            411.75,
+            210.25
+          ],
+          "sourceCellId": "source-cell-302"
+        },
+        {
+          "id": "shuttle_1:2",
+          "sourcePathIndex": 729,
+          "rect": [
+            411.75,
+            203.5,
+            418.5,
+            210.25
+          ],
+          "sourceCellId": "source-cell-303"
+        },
+        {
+          "id": "shuttle_1:3",
+          "sourcePathIndex": 731,
+          "rect": [
+            418.5,
+            203.5,
+            425.25,
+            210.25
+          ],
+          "sourceCellId": "source-cell-304"
+        },
+        {
+          "id": "shuttle_1:4",
+          "sourcePathIndex": 733,
+          "rect": [
+            425.25,
+            203.5,
+            432,
+            210.25
+          ],
+          "sourceCellId": "source-cell-305"
+        },
+        {
+          "id": "shuttle_1:5",
+          "sourcePathIndex": 735,
+          "rect": [
+            432,
+            203.5,
+            438.75,
+            210.25
+          ],
+          "sourceCellId": "source-cell-306"
+        },
+        {
+          "id": "shuttle_1:6",
+          "sourcePathIndex": 737,
+          "rect": [
+            438.75,
+            203.5,
+            445.5,
+            210.25
+          ],
+          "sourceCellId": "source-cell-307"
+        },
+        {
+          "id": "shuttle_1:7",
+          "sourcePathIndex": 739,
+          "rect": [
+            445.5,
+            203.5,
+            452.25,
+            210.25
+          ],
+          "sourceCellId": "source-cell-308"
+        },
+        {
+          "id": "shuttle_1:8",
+          "sourcePathIndex": 741,
+          "rect": [
+            452.25,
+            203.5,
+            459,
+            210.25
+          ],
+          "sourceCellId": "source-cell-309"
+        },
+        {
+          "id": "shuttle_1:9",
+          "sourcePathIndex": 743,
+          "rect": [
+            459,
+            203.5,
+            465.75,
+            210.25
+          ],
+          "sourceCellId": "source-cell-310"
+        }
+      ]
+    },
+    "shuttle_2": {
+      "armour": 0,
+      "boxes": 9,
+      "damageBoxes": [
+        {
+          "id": "shuttle_2:1",
+          "sourcePathIndex": 745,
+          "rect": [
+            405,
+            212.5,
+            411.75,
+            219.25
+          ],
+          "sourceCellId": "source-cell-311"
+        },
+        {
+          "id": "shuttle_2:2",
+          "sourcePathIndex": 747,
+          "rect": [
+            411.75,
+            212.5,
+            418.5,
+            219.25
+          ],
+          "sourceCellId": "source-cell-312"
+        },
+        {
+          "id": "shuttle_2:3",
+          "sourcePathIndex": 749,
+          "rect": [
+            418.5,
+            212.5,
+            425.25,
+            219.25
+          ],
+          "sourceCellId": "source-cell-313"
+        },
+        {
+          "id": "shuttle_2:4",
+          "sourcePathIndex": 751,
+          "rect": [
+            425.25,
+            212.5,
+            432,
+            219.25
+          ],
+          "sourceCellId": "source-cell-314"
+        },
+        {
+          "id": "shuttle_2:5",
+          "sourcePathIndex": 753,
+          "rect": [
+            432,
+            212.5,
+            438.75,
+            219.25
+          ],
+          "sourceCellId": "source-cell-315"
+        },
+        {
+          "id": "shuttle_2:6",
+          "sourcePathIndex": 755,
+          "rect": [
+            438.75,
+            212.5,
+            445.5,
+            219.25
+          ],
+          "sourceCellId": "source-cell-316"
+        },
+        {
+          "id": "shuttle_2:7",
+          "sourcePathIndex": 757,
+          "rect": [
+            445.5,
+            212.5,
+            452.25,
+            219.25
+          ],
+          "sourceCellId": "source-cell-317"
+        },
+        {
+          "id": "shuttle_2:8",
+          "sourcePathIndex": 759,
+          "rect": [
+            452.25,
+            212.5,
+            459,
+            219.25
+          ],
+          "sourceCellId": "source-cell-318"
+        },
+        {
+          "id": "shuttle_2:9",
+          "sourcePathIndex": 761,
+          "rect": [
+            459,
+            212.5,
+            465.75,
+            219.25
+          ],
+          "sourceCellId": "source-cell-319"
+        }
+      ]
+    },
+    "hangar": {
+      "armour": 4,
+      "boxes": 8,
+      "rating": 6,
+      "damageBoxes": [
+        {
+          "id": "hangar:1",
+          "sourcePathIndex": 813,
+          "rect": [
+            274.6,
+            388,
+            281.35,
+            394.75
+          ],
+          "sourceCellId": "source-cell-326"
+        },
+        {
+          "id": "hangar:2",
+          "sourcePathIndex": 815,
+          "rect": [
+            281.35,
+            388,
+            288.1,
+            394.75
+          ],
+          "sourceCellId": "source-cell-327"
+        },
+        {
+          "id": "hangar:3",
+          "sourcePathIndex": 809,
+          "rect": [
+            274.6,
+            394.75,
+            281.35,
+            401.5
+          ],
+          "sourceCellId": "source-cell-324"
+        },
+        {
+          "id": "hangar:4",
+          "sourcePathIndex": 811,
+          "rect": [
+            281.35,
+            394.75,
+            288.1,
+            401.5
+          ],
+          "sourceCellId": "source-cell-325"
+        },
+        {
+          "id": "hangar:5",
+          "sourcePathIndex": 805,
+          "rect": [
+            274.6,
+            401.5,
+            281.35,
+            408.25
+          ],
+          "sourceCellId": "source-cell-322"
+        },
+        {
+          "id": "hangar:6",
+          "sourcePathIndex": 807,
+          "rect": [
+            281.35,
+            401.5,
+            288.1,
+            408.25
+          ],
+          "sourceCellId": "source-cell-323"
+        },
+        {
+          "id": "hangar:7",
+          "sourcePathIndex": 801,
+          "rect": [
+            274.6,
+            408.25,
+            281.35,
+            415
+          ],
+          "sourceCellId": "source-cell-320"
+        },
+        {
+          "id": "hangar:8",
+          "sourcePathIndex": 803,
+          "rect": [
+            281.35,
+            408.25,
+            288.1,
+            415
+          ],
+          "sourceCellId": "source-cell-321"
+        }
+      ]
+    },
+    "w_13": {
+      "armour": 3,
+      "boxes": 4,
+      "damageBoxes": [
+        {
+          "id": "w_13:1",
+          "sourcePathIndex": 903,
+          "rect": [
+            203.75,
+            302.5,
+            210.5,
+            309.25
+          ],
+          "sourceCellId": "source-cell-328"
+        },
+        {
+          "id": "w_13:2",
+          "sourcePathIndex": 905,
+          "rect": [
+            203.75,
+            309.25,
+            210.5,
+            316
+          ],
+          "sourceCellId": "source-cell-329"
+        },
+        {
+          "id": "w_13:3",
+          "sourcePathIndex": 907,
+          "rect": [
+            203.75,
+            316,
+            210.5,
+            322.75
+          ],
+          "sourceCellId": "source-cell-330"
+        },
+        {
+          "id": "w_13:4",
+          "sourcePathIndex": 909,
+          "rect": [
+            203.75,
+            322.75,
+            210.5,
+            329.5
+          ],
+          "sourceCellId": "source-cell-331"
+        }
+      ]
+    },
+    "w_15": {
+      "armour": 3,
+      "boxes": 4,
+      "damageBoxes": [
+        {
+          "id": "w_15:1",
+          "sourcePathIndex": 930,
+          "rect": [
+            203.25,
+            617.5,
+            210,
+            624.25
+          ],
+          "sourceCellId": "source-cell-335"
+        },
+        {
+          "id": "w_15:2",
+          "sourcePathIndex": 928,
+          "rect": [
+            203.25,
+            624.25,
+            210,
+            631
+          ],
+          "sourceCellId": "source-cell-334"
+        },
+        {
+          "id": "w_15:3",
+          "sourcePathIndex": 926,
+          "rect": [
+            203.25,
+            631,
+            210,
+            637.75
+          ],
+          "sourceCellId": "source-cell-333"
+        },
+        {
+          "id": "w_15:4",
+          "sourcePathIndex": 924,
+          "rect": [
+            203.25,
+            637.75,
+            210,
+            644.5
+          ],
+          "sourceCellId": "source-cell-332"
+        }
+      ]
+    },
+    "w_16": {
+      "armour": 3,
+      "boxes": 4,
+      "damageBoxes": [
+        {
+          "id": "w_16:1",
+          "sourcePathIndex": 951,
+          "rect": [
+            411.2915,
+            617.5,
+            418.0415,
+            624.25
+          ],
+          "sourceCellId": "source-cell-339"
+        },
+        {
+          "id": "w_16:2",
+          "sourcePathIndex": 949,
+          "rect": [
+            411.2915,
+            624.25,
+            418.0415,
+            631
+          ],
+          "sourceCellId": "source-cell-338"
+        },
+        {
+          "id": "w_16:3",
+          "sourcePathIndex": 947,
+          "rect": [
+            411.2915,
+            631,
+            418.0415,
+            637.75
+          ],
+          "sourceCellId": "source-cell-337"
+        },
+        {
+          "id": "w_16:4",
+          "sourcePathIndex": 945,
+          "rect": [
+            411.2915,
+            637.75,
+            418.0415,
+            644.5
+          ],
+          "sourceCellId": "source-cell-336"
+        }
+      ]
+    },
+    "w_11": {
+      "armour": 3,
+      "boxes": 4,
+      "damageBoxes": [
+        {
+          "id": "w_11:1",
+          "sourcePathIndex": 966,
+          "rect": [
+            274.5,
+            237.25,
+            281.25,
+            244
+          ],
+          "sourceCellId": "source-cell-340"
+        },
+        {
+          "id": "w_11:2",
+          "sourcePathIndex": 968,
+          "rect": [
+            274.5,
+            244,
+            281.25,
+            250.75
+          ],
+          "sourceCellId": "source-cell-341"
+        },
+        {
+          "id": "w_11:3",
+          "sourcePathIndex": 970,
+          "rect": [
+            274.5,
+            250.75,
+            281.25,
+            257.5
+          ],
+          "sourceCellId": "source-cell-342"
+        },
+        {
+          "id": "w_11:4",
+          "sourcePathIndex": 972,
+          "rect": [
+            274.5,
+            257.5,
+            281.25,
+            264.25
+          ],
+          "sourceCellId": "source-cell-343"
+        }
+      ]
+    },
+    "w_14": {
+      "armour": 3,
+      "boxes": 4,
+      "damageBoxes": [
+        {
+          "id": "w_14:1",
+          "sourcePathIndex": 976,
+          "rect": [
+            411.75,
+            302.5,
+            418.5,
+            309.25
+          ],
+          "sourceCellId": "source-cell-344"
+        },
+        {
+          "id": "w_14:2",
+          "sourcePathIndex": 978,
+          "rect": [
+            411.75,
+            309.25,
+            418.5,
+            316
+          ],
+          "sourceCellId": "source-cell-345"
+        },
+        {
+          "id": "w_14:3",
+          "sourcePathIndex": 980,
+          "rect": [
+            411.75,
+            316,
+            418.5,
+            322.75
+          ],
+          "sourceCellId": "source-cell-346"
+        },
+        {
+          "id": "w_14:4",
+          "sourcePathIndex": 982,
+          "rect": [
+            411.75,
+            322.75,
+            418.5,
+            329.5
+          ],
+          "sourceCellId": "source-cell-347"
+        }
+      ]
+    },
+    "w_12": {
+      "armour": 3,
+      "boxes": 4,
+      "damageBoxes": [
+        {
+          "id": "w_12:1",
+          "sourcePathIndex": 997,
+          "rect": [
+            339.75,
+            237.25,
+            346.5,
+            244
+          ],
+          "sourceCellId": "source-cell-348"
+        },
+        {
+          "id": "w_12:2",
+          "sourcePathIndex": 999,
+          "rect": [
+            339.75,
+            244,
+            346.5,
+            250.75
+          ],
+          "sourceCellId": "source-cell-349"
+        },
+        {
+          "id": "w_12:3",
+          "sourcePathIndex": 1001,
+          "rect": [
+            339.75,
+            250.75,
+            346.5,
+            257.5
+          ],
+          "sourceCellId": "source-cell-350"
+        },
+        {
+          "id": "w_12:4",
+          "sourcePathIndex": 1003,
+          "rect": [
+            339.75,
+            257.5,
+            346.5,
+            264.25
+          ],
+          "sourceCellId": "source-cell-351"
+        }
+      ]
+    },
+    "w_02": {
+      "armour": 4,
+      "boxes": 8,
+      "damageBoxes": [
+        {
+          "id": "w_02:1",
+          "sourcePathIndex": 1009,
+          "rect": [
+            142.25,
+            320,
+            149,
+            326.75
+          ],
+          "sourceCellId": "source-cell-352"
+        },
+        {
+          "id": "w_02:2",
+          "sourcePathIndex": 1011,
+          "rect": [
+            149,
+            320,
+            155.75,
+            326.75
+          ],
+          "sourceCellId": "source-cell-353"
+        },
+        {
+          "id": "w_02:3",
+          "sourcePathIndex": 1013,
+          "rect": [
+            142.25,
+            326.75,
+            149,
+            333.5
+          ],
+          "sourceCellId": "source-cell-354"
+        },
+        {
+          "id": "w_02:4",
+          "sourcePathIndex": 1015,
+          "rect": [
+            149,
+            326.75,
+            155.75,
+            333.5
+          ],
+          "sourceCellId": "source-cell-355"
+        },
+        {
+          "id": "w_02:5",
+          "sourcePathIndex": 1017,
+          "rect": [
+            142.25,
+            333.5,
+            149,
+            340.25
+          ],
+          "sourceCellId": "source-cell-356"
+        },
+        {
+          "id": "w_02:6",
+          "sourcePathIndex": 1019,
+          "rect": [
+            149,
+            333.5,
+            155.75,
+            340.25
+          ],
+          "sourceCellId": "source-cell-357"
+        },
+        {
+          "id": "w_02:7",
+          "sourcePathIndex": 1021,
+          "rect": [
+            142.25,
+            340.25,
+            149,
+            347
+          ],
+          "sourceCellId": "source-cell-358"
+        },
+        {
+          "id": "w_02:8",
+          "sourcePathIndex": 1023,
+          "rect": [
+            149,
+            340.25,
+            155.75,
+            347
+          ],
+          "sourceCellId": "source-cell-359"
+        }
+      ]
+    },
+    "w_01": {
+      "armour": 4,
+      "boxes": 8,
+      "damageBoxes": [
+        {
+          "id": "w_01:1",
+          "sourcePathIndex": 1027,
+          "rect": [
+            303.75,
+            200.7495,
+            310.5,
+            207.4995
+          ],
+          "sourceCellId": "source-cell-360"
+        },
+        {
+          "id": "w_01:2",
+          "sourcePathIndex": 1029,
+          "rect": [
+            310.5,
+            200.7495,
+            317.25,
+            207.4995
+          ],
+          "sourceCellId": "source-cell-361"
+        },
+        {
+          "id": "w_01:3",
+          "sourcePathIndex": 1031,
+          "rect": [
+            303.75,
+            207.4995,
+            310.5,
+            214.2495
+          ],
+          "sourceCellId": "source-cell-362"
+        },
+        {
+          "id": "w_01:4",
+          "sourcePathIndex": 1033,
+          "rect": [
+            310.5,
+            207.4995,
+            317.25,
+            214.2495
+          ],
+          "sourceCellId": "source-cell-363"
+        },
+        {
+          "id": "w_01:5",
+          "sourcePathIndex": 1035,
+          "rect": [
+            303.75,
+            214.2495,
+            310.5,
+            220.9995
+          ],
+          "sourceCellId": "source-cell-364"
+        },
+        {
+          "id": "w_01:6",
+          "sourcePathIndex": 1037,
+          "rect": [
+            310.5,
+            214.2495,
+            317.25,
+            220.9995
+          ],
+          "sourceCellId": "source-cell-365"
+        },
+        {
+          "id": "w_01:7",
+          "sourcePathIndex": 1039,
+          "rect": [
+            303.75,
+            220.9995,
+            310.5,
+            227.7495
+          ],
+          "sourceCellId": "source-cell-366"
+        },
+        {
+          "id": "w_01:8",
+          "sourcePathIndex": 1041,
+          "rect": [
+            310.5,
+            220.9995,
+            317.25,
+            227.7495
+          ],
+          "sourceCellId": "source-cell-367"
+        }
+      ]
+    },
+    "w_03": {
+      "armour": 4,
+      "boxes": 8,
+      "damageBoxes": [
+        {
+          "id": "w_03:1",
+          "sourcePathIndex": 1045,
+          "rect": [
+            141.75,
+            410.5,
+            148.5,
+            417.25
+          ],
+          "sourceCellId": "source-cell-368"
+        },
+        {
+          "id": "w_03:2",
+          "sourcePathIndex": 1047,
+          "rect": [
+            148.5,
+            410.5,
+            155.25,
+            417.25
+          ],
+          "sourceCellId": "source-cell-369"
+        },
+        {
+          "id": "w_03:3",
+          "sourcePathIndex": 1049,
+          "rect": [
+            141.75,
+            417.25,
+            148.5,
+            424
+          ],
+          "sourceCellId": "source-cell-370"
+        },
+        {
+          "id": "w_03:4",
+          "sourcePathIndex": 1051,
+          "rect": [
+            148.5,
+            417.25,
+            155.25,
+            424
+          ],
+          "sourceCellId": "source-cell-371"
+        },
+        {
+          "id": "w_03:5",
+          "sourcePathIndex": 1053,
+          "rect": [
+            141.75,
+            424,
+            148.5,
+            430.75
+          ],
+          "sourceCellId": "source-cell-372"
+        },
+        {
+          "id": "w_03:6",
+          "sourcePathIndex": 1055,
+          "rect": [
+            148.5,
+            424,
+            155.25,
+            430.75
+          ],
+          "sourceCellId": "source-cell-373"
+        },
+        {
+          "id": "w_03:7",
+          "sourcePathIndex": 1057,
+          "rect": [
+            141.75,
+            430.75,
+            148.5,
+            437.5
+          ],
+          "sourceCellId": "source-cell-374"
+        },
+        {
+          "id": "w_03:8",
+          "sourcePathIndex": 1059,
+          "rect": [
+            148.5,
+            430.75,
+            155.25,
+            437.5
+          ],
+          "sourceCellId": "source-cell-375"
+        }
+      ]
+    },
+    "w_07": {
+      "armour": 4,
+      "boxes": 8,
+      "damageBoxes": [
+        {
+          "id": "w_07:1",
+          "sourcePathIndex": 1093,
+          "rect": [
+            141.75,
+            602.25,
+            148.5,
+            609
+          ],
+          "sourceCellId": "source-cell-382"
+        },
+        {
+          "id": "w_07:2",
+          "sourcePathIndex": 1095,
+          "rect": [
+            148.5,
+            602.25,
+            155.25,
+            609
+          ],
+          "sourceCellId": "source-cell-383"
+        },
+        {
+          "id": "w_07:3",
+          "sourcePathIndex": 1089,
+          "rect": [
+            141.75,
+            609,
+            148.5,
+            615.75
+          ],
+          "sourceCellId": "source-cell-380"
+        },
+        {
+          "id": "w_07:4",
+          "sourcePathIndex": 1091,
+          "rect": [
+            148.5,
+            609,
+            155.25,
+            615.75
+          ],
+          "sourceCellId": "source-cell-381"
+        },
+        {
+          "id": "w_07:5",
+          "sourcePathIndex": 1085,
+          "rect": [
+            141.75,
+            615.75,
+            148.5,
+            622.5
+          ],
+          "sourceCellId": "source-cell-378"
+        },
+        {
+          "id": "w_07:6",
+          "sourcePathIndex": 1087,
+          "rect": [
+            148.5,
+            615.75,
+            155.25,
+            622.5
+          ],
+          "sourceCellId": "source-cell-379"
+        },
+        {
+          "id": "w_07:7",
+          "sourcePathIndex": 1081,
+          "rect": [
+            141.75,
+            622.5,
+            148.5,
+            629.25
+          ],
+          "sourceCellId": "source-cell-376"
+        },
+        {
+          "id": "w_07:8",
+          "sourcePathIndex": 1083,
+          "rect": [
+            148.5,
+            622.5,
+            155.25,
+            629.25
+          ],
+          "sourceCellId": "source-cell-377"
+        }
+      ]
+    },
+    "w_09": {
+      "armour": 4,
+      "boxes": 8,
+      "damageBoxes": [
+        {
+          "id": "w_09:1",
+          "sourcePathIndex": 1122,
+          "rect": [
+            465.75,
+            599.5,
+            472.5,
+            606.25
+          ],
+          "sourceCellId": "source-cell-390"
+        },
+        {
+          "id": "w_09:2",
+          "sourcePathIndex": 1124,
+          "rect": [
+            472.5,
+            599.5,
+            479.25,
+            606.25
+          ],
+          "sourceCellId": "source-cell-391"
+        },
+        {
+          "id": "w_09:3",
+          "sourcePathIndex": 1118,
+          "rect": [
+            465.75,
+            606.25,
+            472.5,
+            613
+          ],
+          "sourceCellId": "source-cell-388"
+        },
+        {
+          "id": "w_09:4",
+          "sourcePathIndex": 1120,
+          "rect": [
+            472.5,
+            606.25,
+            479.25,
+            613
+          ],
+          "sourceCellId": "source-cell-389"
+        },
+        {
+          "id": "w_09:5",
+          "sourcePathIndex": 1114,
+          "rect": [
+            465.75,
+            613,
+            472.5,
+            619.75
+          ],
+          "sourceCellId": "source-cell-386"
+        },
+        {
+          "id": "w_09:6",
+          "sourcePathIndex": 1116,
+          "rect": [
+            472.5,
+            613,
+            479.25,
+            619.75
+          ],
+          "sourceCellId": "source-cell-387"
+        },
+        {
+          "id": "w_09:7",
+          "sourcePathIndex": 1110,
+          "rect": [
+            465.75,
+            619.75,
+            472.5,
+            626.5
+          ],
+          "sourceCellId": "source-cell-384"
+        },
+        {
+          "id": "w_09:8",
+          "sourcePathIndex": 1112,
+          "rect": [
+            472.5,
+            619.75,
+            479.25,
+            626.5
+          ],
+          "sourceCellId": "source-cell-385"
+        }
+      ]
+    },
+    "w_08": {
+      "armour": 4,
+      "boxes": 8,
+      "damageBoxes": [
+        {
+          "id": "w_08:1",
+          "sourcePathIndex": 1151,
+          "rect": [
+            465.75,
+            511.75,
+            472.5,
+            518.5
+          ],
+          "sourceCellId": "source-cell-398"
+        },
+        {
+          "id": "w_08:2",
+          "sourcePathIndex": 1153,
+          "rect": [
+            472.5,
+            511.75,
+            479.25,
+            518.5
+          ],
+          "sourceCellId": "source-cell-399"
+        },
+        {
+          "id": "w_08:3",
+          "sourcePathIndex": 1147,
+          "rect": [
+            465.75,
+            518.5,
+            472.5,
+            525.25
+          ],
+          "sourceCellId": "source-cell-396"
+        },
+        {
+          "id": "w_08:4",
+          "sourcePathIndex": 1149,
+          "rect": [
+            472.5,
+            518.5,
+            479.25,
+            525.25
+          ],
+          "sourceCellId": "source-cell-397"
+        },
+        {
+          "id": "w_08:5",
+          "sourcePathIndex": 1143,
+          "rect": [
+            465.75,
+            525.25,
+            472.5,
+            532
+          ],
+          "sourceCellId": "source-cell-394"
+        },
+        {
+          "id": "w_08:6",
+          "sourcePathIndex": 1145,
+          "rect": [
+            472.5,
+            525.25,
+            479.25,
+            532
+          ],
+          "sourceCellId": "source-cell-395"
+        },
+        {
+          "id": "w_08:7",
+          "sourcePathIndex": 1139,
+          "rect": [
+            465.75,
+            532,
+            472.5,
+            538.75
+          ],
+          "sourceCellId": "source-cell-392"
+        },
+        {
+          "id": "w_08:8",
+          "sourcePathIndex": 1141,
+          "rect": [
+            472.5,
+            532,
+            479.25,
+            538.75
+          ],
+          "sourceCellId": "source-cell-393"
+        }
+      ]
+    },
+    "w_06": {
+      "armour": 4,
+      "boxes": 8,
+      "damageBoxes": [
+        {
+          "id": "w_06:1",
+          "sourcePathIndex": 1169,
+          "rect": [
+            141.25,
+            511.75,
+            148,
+            518.5
+          ],
+          "sourceCellId": "source-cell-406"
+        },
+        {
+          "id": "w_06:2",
+          "sourcePathIndex": 1171,
+          "rect": [
+            148,
+            511.75,
+            154.75,
+            518.5
+          ],
+          "sourceCellId": "source-cell-407"
+        },
+        {
+          "id": "w_06:3",
+          "sourcePathIndex": 1165,
+          "rect": [
+            141.25,
+            518.5,
+            148,
+            525.25
+          ],
+          "sourceCellId": "source-cell-404"
+        },
+        {
+          "id": "w_06:4",
+          "sourcePathIndex": 1167,
+          "rect": [
+            148,
+            518.5,
+            154.75,
+            525.25
+          ],
+          "sourceCellId": "source-cell-405"
+        },
+        {
+          "id": "w_06:5",
+          "sourcePathIndex": 1161,
+          "rect": [
+            141.25,
+            525.25,
+            148,
+            532
+          ],
+          "sourceCellId": "source-cell-402"
+        },
+        {
+          "id": "w_06:6",
+          "sourcePathIndex": 1163,
+          "rect": [
+            148,
+            525.25,
+            154.75,
+            532
+          ],
+          "sourceCellId": "source-cell-403"
+        },
+        {
+          "id": "w_06:7",
+          "sourcePathIndex": 1157,
+          "rect": [
+            141.25,
+            532,
+            148,
+            538.75
+          ],
+          "sourceCellId": "source-cell-400"
+        },
+        {
+          "id": "w_06:8",
+          "sourcePathIndex": 1159,
+          "rect": [
+            148,
+            532,
+            154.75,
+            538.75
+          ],
+          "sourceCellId": "source-cell-401"
+        }
+      ]
+    },
+    "w_04": {
+      "armour": 4,
+      "boxes": 8,
+      "damageBoxes": [
+        {
+          "id": "w_04:1",
+          "sourcePathIndex": 1175,
+          "rect": [
+            465.75,
+            318.25,
+            472.5,
+            325
+          ],
+          "sourceCellId": "source-cell-408"
+        },
+        {
+          "id": "w_04:2",
+          "sourcePathIndex": 1177,
+          "rect": [
+            472.5,
+            318.25,
+            479.25,
+            325
+          ],
+          "sourceCellId": "source-cell-409"
+        },
+        {
+          "id": "w_04:3",
+          "sourcePathIndex": 1179,
+          "rect": [
+            465.75,
+            325,
+            472.5,
+            331.75
+          ],
+          "sourceCellId": "source-cell-410"
+        },
+        {
+          "id": "w_04:4",
+          "sourcePathIndex": 1181,
+          "rect": [
+            472.5,
+            325,
+            479.25,
+            331.75
+          ],
+          "sourceCellId": "source-cell-411"
+        },
+        {
+          "id": "w_04:5",
+          "sourcePathIndex": 1183,
+          "rect": [
+            465.75,
+            331.75,
+            472.5,
+            338.5
+          ],
+          "sourceCellId": "source-cell-412"
+        },
+        {
+          "id": "w_04:6",
+          "sourcePathIndex": 1185,
+          "rect": [
+            472.5,
+            331.75,
+            479.25,
+            338.5
+          ],
+          "sourceCellId": "source-cell-413"
+        },
+        {
+          "id": "w_04:7",
+          "sourcePathIndex": 1187,
+          "rect": [
+            465.75,
+            338.5,
+            472.5,
+            345.25
+          ],
+          "sourceCellId": "source-cell-414"
+        },
+        {
+          "id": "w_04:8",
+          "sourcePathIndex": 1189,
+          "rect": [
+            472.5,
+            338.5,
+            479.25,
+            345.25
+          ],
+          "sourceCellId": "source-cell-415"
+        }
+      ]
+    },
+    "w_05": {
+      "armour": 4,
+      "boxes": 8,
+      "damageBoxes": [
+        {
+          "id": "w_05:1",
+          "sourcePathIndex": 1193,
+          "rect": [
+            467.5,
+            412.75,
+            474.25,
+            419.5
+          ],
+          "sourceCellId": "source-cell-416"
+        },
+        {
+          "id": "w_05:2",
+          "sourcePathIndex": 1195,
+          "rect": [
+            474.25,
+            412.75,
+            481,
+            419.5
+          ],
+          "sourceCellId": "source-cell-417"
+        },
+        {
+          "id": "w_05:3",
+          "sourcePathIndex": 1197,
+          "rect": [
+            467.5,
+            419.5,
+            474.25,
+            426.25
+          ],
+          "sourceCellId": "source-cell-418"
+        },
+        {
+          "id": "w_05:4",
+          "sourcePathIndex": 1199,
+          "rect": [
+            474.25,
+            419.5,
+            481,
+            426.25
+          ],
+          "sourceCellId": "source-cell-419"
+        },
+        {
+          "id": "w_05:5",
+          "sourcePathIndex": 1201,
+          "rect": [
+            467.5,
+            426.25,
+            474.25,
+            433
+          ],
+          "sourceCellId": "source-cell-420"
+        },
+        {
+          "id": "w_05:6",
+          "sourcePathIndex": 1203,
+          "rect": [
+            474.25,
+            426.25,
+            481,
+            433
+          ],
+          "sourceCellId": "source-cell-421"
+        },
+        {
+          "id": "w_05:7",
+          "sourcePathIndex": 1205,
+          "rect": [
+            467.5,
+            433,
+            474.25,
+            439.75
+          ],
+          "sourceCellId": "source-cell-422"
+        },
+        {
+          "id": "w_05:8",
+          "sourcePathIndex": 1207,
+          "rect": [
+            474.25,
+            433,
+            481,
+            439.75
+          ],
+          "sourceCellId": "source-cell-423"
+        }
+      ]
+    },
+    "aft_structure": {
+      "armour": 4,
+      "boxes": 40,
+      "damageBoxes": [
+        {
+          "id": "aft_structure:1",
+          "sourcePathIndex": 1284,
+          "rect": [
+            283.0702,
+            606.25,
+            289.8202,
+            613
+          ],
+          "sourceCellId": "source-cell-450"
+        },
+        {
+          "id": "aft_structure:2",
+          "sourcePathIndex": 1286,
+          "rect": [
+            289.8202,
+            606.25,
+            296.5702,
+            613
+          ],
+          "sourceCellId": "source-cell-451"
+        },
+        {
+          "id": "aft_structure:3",
+          "sourcePathIndex": 1288,
+          "rect": [
+            296.5702,
+            606.25,
+            303.3202,
+            613
+          ],
+          "sourceCellId": "source-cell-452"
+        },
+        {
+          "id": "aft_structure:4",
+          "sourcePathIndex": 1294,
+          "rect": [
+            303.3202,
+            606.25,
+            310.0702,
+            613
+          ],
+          "sourceCellId": "source-cell-455"
+        },
+        {
+          "id": "aft_structure:5",
+          "sourcePathIndex": 1244,
+          "rect": [
+            310.0702,
+            606.25,
+            316.8202,
+            613
+          ],
+          "sourceCellId": "source-cell-430"
+        },
+        {
+          "id": "aft_structure:6",
+          "sourcePathIndex": 1246,
+          "rect": [
+            316.8202,
+            606.25,
+            323.5702,
+            613
+          ],
+          "sourceCellId": "source-cell-431"
+        },
+        {
+          "id": "aft_structure:7",
+          "sourcePathIndex": 1248,
+          "rect": [
+            323.5702,
+            606.25,
+            330.3202,
+            613
+          ],
+          "sourceCellId": "source-cell-432"
+        },
+        {
+          "id": "aft_structure:8",
+          "sourcePathIndex": 1254,
+          "rect": [
+            330.3202,
+            606.25,
+            337.0702,
+            613
+          ],
+          "sourceCellId": "source-cell-435"
+        },
+        {
+          "id": "aft_structure:9",
+          "sourcePathIndex": 1304,
+          "rect": [
+            283.0702,
+            613,
+            289.8202,
+            619.75
+          ],
+          "sourceCellId": "source-cell-460"
+        },
+        {
+          "id": "aft_structure:10",
+          "sourcePathIndex": 1306,
+          "rect": [
+            289.8202,
+            613,
+            296.5702,
+            619.75
+          ],
+          "sourceCellId": "source-cell-461"
+        },
+        {
+          "id": "aft_structure:11",
+          "sourcePathIndex": 1308,
+          "rect": [
+            296.5702,
+            613,
+            303.3202,
+            619.75
+          ],
+          "sourceCellId": "source-cell-462"
+        },
+        {
+          "id": "aft_structure:12",
+          "sourcePathIndex": 1296,
+          "rect": [
+            303.3202,
+            613,
+            310.0702,
+            619.75
+          ],
+          "sourceCellId": "source-cell-456"
+        },
+        {
+          "id": "aft_structure:13",
+          "sourcePathIndex": 1264,
+          "rect": [
+            310.0702,
+            613,
+            316.8202,
+            619.75
+          ],
+          "sourceCellId": "source-cell-440"
+        },
+        {
+          "id": "aft_structure:14",
+          "sourcePathIndex": 1266,
+          "rect": [
+            316.8202,
+            613,
+            323.5702,
+            619.75
+          ],
+          "sourceCellId": "source-cell-441"
+        },
+        {
+          "id": "aft_structure:15",
+          "sourcePathIndex": 1268,
+          "rect": [
+            323.5702,
+            613,
+            330.3202,
+            619.75
+          ],
+          "sourceCellId": "source-cell-442"
+        },
+        {
+          "id": "aft_structure:16",
+          "sourcePathIndex": 1256,
+          "rect": [
+            330.3202,
+            613,
+            337.0702,
+            619.75
+          ],
+          "sourceCellId": "source-cell-436"
+        },
+        {
+          "id": "aft_structure:17",
+          "sourcePathIndex": 1292,
+          "rect": [
+            283.0702,
+            619.75,
+            289.8202,
+            626.5
+          ],
+          "sourceCellId": "source-cell-454"
+        },
+        {
+          "id": "aft_structure:18",
+          "sourcePathIndex": 1300,
+          "rect": [
+            289.8202,
+            619.75,
+            296.5702,
+            626.5
+          ],
+          "sourceCellId": "source-cell-458"
+        },
+        {
+          "id": "aft_structure:19",
+          "sourcePathIndex": 1302,
+          "rect": [
+            296.5702,
+            619.75,
+            303.3202,
+            626.5
+          ],
+          "sourceCellId": "source-cell-459"
+        },
+        {
+          "id": "aft_structure:20",
+          "sourcePathIndex": 1298,
+          "rect": [
+            303.3202,
+            619.75,
+            310.0702,
+            626.5
+          ],
+          "sourceCellId": "source-cell-457"
+        },
+        {
+          "id": "aft_structure:21",
+          "sourcePathIndex": 1252,
+          "rect": [
+            310.0702,
+            619.75,
+            316.8202,
+            626.5
+          ],
+          "sourceCellId": "source-cell-434"
+        },
+        {
+          "id": "aft_structure:22",
+          "sourcePathIndex": 1260,
+          "rect": [
+            316.8202,
+            619.75,
+            323.5702,
+            626.5
+          ],
+          "sourceCellId": "source-cell-438"
+        },
+        {
+          "id": "aft_structure:23",
+          "sourcePathIndex": 1262,
+          "rect": [
+            323.5702,
+            619.75,
+            330.3202,
+            626.5
+          ],
+          "sourceCellId": "source-cell-439"
+        },
+        {
+          "id": "aft_structure:24",
+          "sourcePathIndex": 1258,
+          "rect": [
+            330.3202,
+            619.75,
+            337.0702,
+            626.5
+          ],
+          "sourceCellId": "source-cell-437"
+        },
+        {
+          "id": "aft_structure:25",
+          "sourcePathIndex": 1278,
+          "rect": [
+            283.0702,
+            626.5,
+            289.8202,
+            633.25
+          ],
+          "sourceCellId": "source-cell-447"
+        },
+        {
+          "id": "aft_structure:26",
+          "sourcePathIndex": 1280,
+          "rect": [
+            289.8202,
+            626.5,
+            296.5702,
+            633.25
+          ],
+          "sourceCellId": "source-cell-448"
+        },
+        {
+          "id": "aft_structure:27",
+          "sourcePathIndex": 1282,
+          "rect": [
+            296.5702,
+            626.5,
+            303.3202,
+            633.25
+          ],
+          "sourceCellId": "source-cell-449"
+        },
+        {
+          "id": "aft_structure:28",
+          "sourcePathIndex": 1310,
+          "rect": [
+            303.3202,
+            626.5,
+            310.0702,
+            633.25
+          ],
+          "sourceCellId": "source-cell-463"
+        },
+        {
+          "id": "aft_structure:29",
+          "sourcePathIndex": 1238,
+          "rect": [
+            310.0702,
+            626.5,
+            316.8202,
+            633.25
+          ],
+          "sourceCellId": "source-cell-427"
+        },
+        {
+          "id": "aft_structure:30",
+          "sourcePathIndex": 1240,
+          "rect": [
+            316.8202,
+            626.5,
+            323.5702,
+            633.25
+          ],
+          "sourceCellId": "source-cell-428"
+        },
+        {
+          "id": "aft_structure:31",
+          "sourcePathIndex": 1242,
+          "rect": [
+            323.5702,
+            626.5,
+            330.3202,
+            633.25
+          ],
+          "sourceCellId": "source-cell-429"
+        },
+        {
+          "id": "aft_structure:32",
+          "sourcePathIndex": 1270,
+          "rect": [
+            330.3202,
+            626.5,
+            337.0702,
+            633.25
+          ],
+          "sourceCellId": "source-cell-443"
+        },
+        {
+          "id": "aft_structure:33",
+          "sourcePathIndex": 1272,
+          "rect": [
+            283.0702,
+            633.25,
+            289.8202,
+            640
+          ],
+          "sourceCellId": "source-cell-444"
+        },
+        {
+          "id": "aft_structure:34",
+          "sourcePathIndex": 1274,
+          "rect": [
+            289.8202,
+            633.25,
+            296.5702,
+            640
+          ],
+          "sourceCellId": "source-cell-445"
+        },
+        {
+          "id": "aft_structure:35",
+          "sourcePathIndex": 1276,
+          "rect": [
+            296.5702,
+            633.25,
+            303.3202,
+            640
+          ],
+          "sourceCellId": "source-cell-446"
+        },
+        {
+          "id": "aft_structure:36",
+          "sourcePathIndex": 1290,
+          "rect": [
+            303.3202,
+            633.25,
+            310.0702,
+            640
+          ],
+          "sourceCellId": "source-cell-453"
+        },
+        {
+          "id": "aft_structure:37",
+          "sourcePathIndex": 1232,
+          "rect": [
+            310.0702,
+            633.25,
+            316.8202,
+            640
+          ],
+          "sourceCellId": "source-cell-424"
+        },
+        {
+          "id": "aft_structure:38",
+          "sourcePathIndex": 1234,
+          "rect": [
+            316.8202,
+            633.25,
+            323.5702,
+            640
+          ],
+          "sourceCellId": "source-cell-425"
+        },
+        {
+          "id": "aft_structure:39",
+          "sourcePathIndex": 1236,
+          "rect": [
+            323.5702,
+            633.25,
+            330.3202,
+            640
+          ],
+          "sourceCellId": "source-cell-426"
+        },
+        {
+          "id": "aft_structure:40",
+          "sourcePathIndex": 1250,
+          "rect": [
+            330.3202,
+            633.25,
+            337.0702,
+            640
+          ],
+          "sourceCellId": "source-cell-433"
+        }
+      ]
+    },
+    "aft_thrust_1": {
+      "armour": 4,
+      "boxes": 13,
+      "rating": 4,
+      "damageBoxes": [
+        {
+          "id": "aft_thrust_1:1",
+          "sourcePathIndex": 1340,
+          "rect": [
+            213.7915,
+            712.7916,
+            220.5415,
+            719.5416
+          ],
+          "sourceCellId": "source-cell-471"
+        },
+        {
+          "id": "aft_thrust_1:2",
+          "sourcePathIndex": 1342,
+          "rect": [
+            220.5415,
+            712.7916,
+            227.2915,
+            719.5416
+          ],
+          "sourceCellId": "source-cell-472"
+        },
+        {
+          "id": "aft_thrust_1:3",
+          "sourcePathIndex": 1344,
+          "rect": [
+            227.2915,
+            712.7916,
+            234.0415,
+            719.5416
+          ],
+          "sourceCellId": "source-cell-473"
+        },
+        {
+          "id": "aft_thrust_1:4",
+          "sourcePathIndex": 1348,
+          "rect": [
+            207.0415,
+            719.5416,
+            213.7915,
+            726.2916
+          ],
+          "sourceCellId": "source-cell-475"
+        },
+        {
+          "id": "aft_thrust_1:5",
+          "sourcePathIndex": 1330,
+          "rect": [
+            213.7915,
+            719.5416,
+            220.5415,
+            726.2916
+          ],
+          "sourceCellId": "source-cell-466"
+        },
+        {
+          "id": "aft_thrust_1:6",
+          "sourcePathIndex": 1334,
+          "rect": [
+            220.5415,
+            719.5416,
+            227.2915,
+            726.2916
+          ],
+          "sourceCellId": "source-cell-468"
+        },
+        {
+          "id": "aft_thrust_1:7",
+          "sourcePathIndex": 1338,
+          "rect": [
+            227.2915,
+            719.5416,
+            234.0415,
+            726.2916
+          ],
+          "sourceCellId": "source-cell-470"
+        },
+        {
+          "id": "aft_thrust_1:8",
+          "sourcePathIndex": 1350,
+          "rect": [
+            234.0415,
+            719.5416,
+            240.7915,
+            726.2916
+          ],
+          "sourceCellId": "source-cell-476"
+        },
+        {
+          "id": "aft_thrust_1:9",
+          "sourcePathIndex": 1332,
+          "rect": [
+            207.0415,
+            726.2916,
+            213.7915,
+            733.0416
+          ],
+          "sourceCellId": "source-cell-467"
+        },
+        {
+          "id": "aft_thrust_1:10",
+          "sourcePathIndex": 1326,
+          "rect": [
+            213.7915,
+            726.2916,
+            220.5415,
+            733.0416
+          ],
+          "sourceCellId": "source-cell-464"
+        },
+        {
+          "id": "aft_thrust_1:11",
+          "sourcePathIndex": 1328,
+          "rect": [
+            220.5415,
+            726.2916,
+            227.2915,
+            733.0416
+          ],
+          "sourceCellId": "source-cell-465"
+        },
+        {
+          "id": "aft_thrust_1:12",
+          "sourcePathIndex": 1336,
+          "rect": [
+            227.2915,
+            726.2916,
+            234.0415,
+            733.0416
+          ],
+          "sourceCellId": "source-cell-469"
+        },
+        {
+          "id": "aft_thrust_1:13",
+          "sourcePathIndex": 1346,
+          "rect": [
+            234.0415,
+            726.2916,
+            240.7915,
+            733.0416
+          ],
+          "sourceCellId": "source-cell-474"
+        }
+      ]
+    },
+    "aft_thrust_2": {
+      "armour": 4,
+      "boxes": 13,
+      "rating": 4,
+      "damageBoxes": [
+        {
+          "id": "aft_thrust_2:1",
+          "sourcePathIndex": 1384,
+          "rect": [
+            384.75,
+            712,
+            391.5,
+            718.75
+          ],
+          "sourceCellId": "source-cell-484"
+        },
+        {
+          "id": "aft_thrust_2:2",
+          "sourcePathIndex": 1386,
+          "rect": [
+            391.5,
+            712,
+            398.25,
+            718.75
+          ],
+          "sourceCellId": "source-cell-485"
+        },
+        {
+          "id": "aft_thrust_2:3",
+          "sourcePathIndex": 1388,
+          "rect": [
+            398.25,
+            712,
+            405,
+            718.75
+          ],
+          "sourceCellId": "source-cell-486"
+        },
+        {
+          "id": "aft_thrust_2:4",
+          "sourcePathIndex": 1392,
+          "rect": [
+            378,
+            718.75,
+            384.75,
+            725.5
+          ],
+          "sourceCellId": "source-cell-488"
+        },
+        {
+          "id": "aft_thrust_2:5",
+          "sourcePathIndex": 1374,
+          "rect": [
+            384.75,
+            718.75,
+            391.5,
+            725.5
+          ],
+          "sourceCellId": "source-cell-479"
+        },
+        {
+          "id": "aft_thrust_2:6",
+          "sourcePathIndex": 1378,
+          "rect": [
+            391.5,
+            718.75,
+            398.25,
+            725.5
+          ],
+          "sourceCellId": "source-cell-481"
+        },
+        {
+          "id": "aft_thrust_2:7",
+          "sourcePathIndex": 1382,
+          "rect": [
+            398.25,
+            718.75,
+            405,
+            725.5
+          ],
+          "sourceCellId": "source-cell-483"
+        },
+        {
+          "id": "aft_thrust_2:8",
+          "sourcePathIndex": 1394,
+          "rect": [
+            405,
+            718.75,
+            411.75,
+            725.5
+          ],
+          "sourceCellId": "source-cell-489"
+        },
+        {
+          "id": "aft_thrust_2:9",
+          "sourcePathIndex": 1376,
+          "rect": [
+            378,
+            725.5,
+            384.75,
+            732.25
+          ],
+          "sourceCellId": "source-cell-480"
+        },
+        {
+          "id": "aft_thrust_2:10",
+          "sourcePathIndex": 1370,
+          "rect": [
+            384.75,
+            725.5,
+            391.5,
+            732.25
+          ],
+          "sourceCellId": "source-cell-477"
+        },
+        {
+          "id": "aft_thrust_2:11",
+          "sourcePathIndex": 1372,
+          "rect": [
+            391.5,
+            725.5,
+            398.25,
+            732.25
+          ],
+          "sourceCellId": "source-cell-478"
+        },
+        {
+          "id": "aft_thrust_2:12",
+          "sourcePathIndex": 1380,
+          "rect": [
+            398.25,
+            725.5,
+            405,
+            732.25
+          ],
+          "sourceCellId": "source-cell-482"
+        },
+        {
+          "id": "aft_thrust_2:13",
+          "sourcePathIndex": 1390,
+          "rect": [
+            405,
+            725.5,
+            411.75,
+            732.25
+          ],
+          "sourceCellId": "source-cell-487"
+        }
+      ]
+    },
+    "w_17": {
+      "armour": 3,
+      "boxes": 4,
+      "damageBoxes": [
+        {
+          "id": "w_17:1",
+          "sourcePathIndex": 1416,
+          "rect": [
+            274.5,
+            676.0416,
+            281.25,
+            682.7916
+          ],
+          "sourceCellId": "source-cell-493"
+        },
+        {
+          "id": "w_17:2",
+          "sourcePathIndex": 1414,
+          "rect": [
+            274.5,
+            682.7916,
+            281.25,
+            689.5416
+          ],
+          "sourceCellId": "source-cell-492"
+        },
+        {
+          "id": "w_17:3",
+          "sourcePathIndex": 1412,
+          "rect": [
+            274.5,
+            689.5416,
+            281.25,
+            696.2916
+          ],
+          "sourceCellId": "source-cell-491"
+        },
+        {
+          "id": "w_17:4",
+          "sourcePathIndex": 1410,
+          "rect": [
+            274.5,
+            696.2916,
+            281.25,
+            703.0416
+          ],
+          "sourceCellId": "source-cell-490"
+        }
+      ]
+    },
+    "w_18": {
+      "armour": 3,
+      "boxes": 4,
+      "damageBoxes": [
+        {
+          "id": "w_18:1",
+          "sourcePathIndex": 1437,
+          "rect": [
+            337.5,
+            676.0416,
+            344.25,
+            682.7916
+          ],
+          "sourceCellId": "source-cell-497"
+        },
+        {
+          "id": "w_18:2",
+          "sourcePathIndex": 1435,
+          "rect": [
+            337.5,
+            682.7916,
+            344.25,
+            689.5416
+          ],
+          "sourceCellId": "source-cell-496"
+        },
+        {
+          "id": "w_18:3",
+          "sourcePathIndex": 1433,
+          "rect": [
+            337.5,
+            689.5416,
+            344.25,
+            696.2916
+          ],
+          "sourceCellId": "source-cell-495"
+        },
+        {
+          "id": "w_18:4",
+          "sourcePathIndex": 1431,
+          "rect": [
+            337.5,
+            696.2916,
+            344.25,
+            703.0416
+          ],
+          "sourceCellId": "source-cell-494"
+        }
+      ]
+    },
+    "w_10": {
+      "armour": 4,
+      "boxes": 8,
+      "damageBoxes": [
+        {
+          "id": "w_10:1",
+          "sourcePathIndex": 1453,
+          "rect": [
+            303.75,
+            727.6881,
+            310.5,
+            734.4381
+          ],
+          "sourceCellId": "source-cell-504"
+        },
+        {
+          "id": "w_10:2",
+          "sourcePathIndex": 1455,
+          "rect": [
+            310.5,
+            727.6881,
+            317.25,
+            734.4381
+          ],
+          "sourceCellId": "source-cell-505"
+        },
+        {
+          "id": "w_10:3",
+          "sourcePathIndex": 1449,
+          "rect": [
+            303.75,
+            734.4381,
+            310.5,
+            741.1881
+          ],
+          "sourceCellId": "source-cell-502"
+        },
+        {
+          "id": "w_10:4",
+          "sourcePathIndex": 1451,
+          "rect": [
+            310.5,
+            734.4381,
+            317.25,
+            741.1881
+          ],
+          "sourceCellId": "source-cell-503"
+        },
+        {
+          "id": "w_10:5",
+          "sourcePathIndex": 1445,
+          "rect": [
+            303.75,
+            741.1881,
+            310.5,
+            747.9381
+          ],
+          "sourceCellId": "source-cell-500"
+        },
+        {
+          "id": "w_10:6",
+          "sourcePathIndex": 1447,
+          "rect": [
+            310.5,
+            741.1881,
+            317.25,
+            747.9381
+          ],
+          "sourceCellId": "source-cell-501"
+        },
+        {
+          "id": "w_10:7",
+          "sourcePathIndex": 1441,
+          "rect": [
+            303.75,
+            747.9381,
+            310.5,
+            754.6881
+          ],
+          "sourceCellId": "source-cell-498"
+        },
+        {
+          "id": "w_10:8",
+          "sourcePathIndex": 1443,
+          "rect": [
+            310.5,
+            747.9381,
+            317.25,
+            754.6881
+          ],
+          "sourceCellId": "source-cell-499"
+        }
+      ]
+    }
+  }
+}

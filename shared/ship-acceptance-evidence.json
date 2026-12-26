@@ -3350,7 +3350,7 @@
       "dataRevision": 1,
       "sourceSha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
       "sourceReview": "Original PDF and outlined runtime schematic reviewed; all 583 station damage rectangles matched by source audit. Section armour 5, 16 weapon positions and four printed hangar launch ratings of 6 verified. Rules Compendium PDF page 135 confirms combined launch/recovery limit. Editable live SVG retains source text coordinates but local MuPDF SVG rendering misplaces multi-position text; use outlined schematic for runtime display. Printed primary hit chart correction is user-authorised.",
-      "recordSha256": "3bfac7194815145c1ab276d9ee4d7db2e4930cfe6812ce7a3298ab57d1665db3",
+      "recordSha256": "3586b91ceab51d22b0e5d402c6323d86e1ed59beed7063622d6f8ff049de6b73",
       "assets": {
         "schematic": "9c478b120c6aa33c1f6489f4aab21072b284d870389416d06be300285509eb7e",
         "editable": "1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739"
@@ -3362,10 +3362,34 @@
       "dataRevision": 1,
       "sourceSha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
       "sourceReview": "User-directed 2258 refit; approved Stage 6.7 vector artwork and mapped geometry; Stage 7 and 8A–8E regression checks passed. Compulsory clockwise rotation authorised. Hull valuation provisional; browser and full battle acceptance deferred to Stage 9.",
-      "recordSha256": "306933d5847c05f003262680dd9c8759c6b95d4a8c0118aca2a0c0ff917db926",
+      "recordSha256": "328f5228e3ab239b8d14fd8977bb31cd2baf8838a48ca218ff5f9016e0a27c0d",
       "assets": {
         "schematic": "4243687ce248ff3e1fd307c6808fd075d5382af35cd8f87303f64270da861f9a",
         "editable": "cd8e6d004278fdf1c4d69740403444e5e86504c2169f132ed84d59b56e31f2e6"
+      }
+    },
+    "tfs-blockade-runner-v1-2e-rpp": {
+      "approvalMode": "source-reviewed",
+      "hullId": "tfs-blockade-runner-v1-2e-rpp",
+      "dataRevision": 1,
+      "sourceSha256": "5f03cc4e848d25d5b46acb89ebcf3c79194ec930315857b50b402e6536e44635",
+      "sourceReview": "Raiders and Privateers printed pp28,87; source and functional artwork review documented in docs/tfs/blockade-runner-final-review.md and DEVELOPMENT_PLAN.md. Cargo rate 1 and end-on routing are implementation conventions; arc geometry interpreted from printed diagrams.",
+      "recordSha256": "7d4a1ede03aacd3035b56c94735c8a4b5eb797aff17e33a77c110214ef125e31",
+      "assets": {
+        "schematic": "a87803be61eddcd831b63d1f1de200db5af3a408733fbd8b4ecfda657cadc912",
+        "editable": "a87803be61eddcd831b63d1f1de200db5af3a408733fbd8b4ecfda657cadc912"
+      }
+    },
+    "tfs-system-monitor-v2-2e-sf2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "tfs-system-monitor-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "bbcca36064783b0207adb8a6790b6b03eb9a1c205c6c5568d01d1c830816e14b",
+      "sourceReview": "Ships of the Fleet 2 V2 SCS; prior TFS4G.2–5 source mapping and production visual acceptance, 487 ship cells and 18 shuttle cells. Gorith-only current fighter support and rounded one-third faction deployment approved by user. Existing mechanics reused; gameplay acceptance deferred. Page 1 refers to the supplied standalone V2 SCS, not the bound publication pagination.",
+      "recordSha256": "ba7add32fd654bcfb034af8046642f347063ad0f71cbd88901bbdb51c5b1b557",
+      "assets": {
+        "schematic": "95491ce2d161fabcd03bd38ee0279ecf81e6f730b15ca8a5a8e31bffebd8f55a",
+        "editable": "95491ce2d161fabcd03bd38ee0279ecf81e6f730b15ca8a5a8e31bffebd8f55a"
       }
     }
   }

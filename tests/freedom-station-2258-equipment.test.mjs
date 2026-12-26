@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import hull from '../shared/ships/civilian/civilian-freedom-station-2258.mjs';
 import {validateHangarBays,hangarBayStates,describeHangarBays,planHangarTransaction,bayFits} from '../shared/hangar-bays.mjs';
 const trial=()=>({condition:{damage:{tracks:Object.fromEntries(hull.hangar.bays.map(b=>[b.systemId,{marked:0}]))},effects:{}}});
-const occupants=()=>hull.hangar.bays.flatMap(b=>[...Array.from({length:6},(_,i)=>({id:b.systemId+':f'+i,bayId:b.systemId,kind:'fighter',flightType:'centauri-sentri-v3-2e-sf',fighterClass:'medium fighter'})),{id:b.systemId+':s',bayId:b.systemId,kind:'shuttle'}]);
+const occupants=()=>hull.hangar.bays.flatMap(b=>[...Array.from({length:6},(_,i)=>({id:b.systemId+':f'+i,bayId:b.systemId,kind:'fighter',flightType:b.fighterInstallation==='external-standard'?'raider-delta-v-v2-2e-rpp':'narn-gorith-v2-2e-sf',fighterClass:b.fighterInstallation==='external-standard'?'light fighter':'medium fighter'})),{id:b.systemId+':s',bayId:b.systemId,kind:'shuttle'}]);
 test('all 34 mounts match physical tracks, section arcs and weapon inventory',()=>{
  assert.equal(hull.weaponMounts.length,34);
  assert.equal(new Set(hull.weaponMounts.map(m=>m.id)).size,34);
