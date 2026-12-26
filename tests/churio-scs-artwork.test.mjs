@@ -141,3 +141,15 @@ test('added forward Twin Arrays match original Primus arcs and vector icons',()=
   assert.deepEqual(originalPaths(mount).slice(-9),icon);
  }
 });
+
+test('campaign arc descriptions agree with the five installed firing sectors',()=>{
+ for(const [ship,ids,orientation,start,end,width] of [
+  [VARLA_PRIDO,['twin_13','twin_14'],'forward',240,120,240],
+  [VARLA_PRIDO,['heavy_15'],'aft',90,270,180],
+  [CHURIO_MOGRATH,['guardian_7','guardian_8'],'ship-relative',0,360,360]
+ ])for(const id of ids){
+  const {arc}=ship.weaponMounts.find(m=>m.id===id);
+  assert.deepEqual([arc.orientation,arc.start,arc.end,arc.coverageDegrees],[orientation,start,end,width]);
+  assert.doesNotMatch(arc.source,/proposed/);
+ }
+});
