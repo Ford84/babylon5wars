@@ -78,7 +78,22 @@ export const GORITH_FLIGHT_DATA=narnFighter('narn-gorith-v2-2e-sf','Gorith Mediu
 export const FRAZI_FLIGHT_DATA=narnFighter('narn-frazi-v3-2e-sf','Frazi Heavy Fighter',2249,58,22,12,6,10,16,4,6,8,3,'paired-particle-gun','8a06cac0145ed25290d65fc2f3bd301e3599bc5b57ef6494380ef299fb041450','3: 2E/SF');
 import {TARZA_SOURCE} from './tarza-fighter-source.mjs';
 export {TARZA_SOURCE as TARZA_FLIGHT_DATA};
-export const FIGHTER_CATALOG=Object.freeze([SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,SHADOW_MEDIUM_FIGHTER_SOURCE,...EARTH_FIGHTER_CATALOG,...CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable!==false)]);
+
+// Source: Raiders and Privateers PDF pp54–55, original printed fighter sheets.
+// Staged until special equipment and source artwork integration are reviewed.
+const raiderFighter=(id,name,cls,year,cp,ram,boxes,jink,thrust,init,off,side,frontArmour,sideArmour,weaponId,page,revision)=>({
+ id,name,faction:'Raiders',class:cls,serviceYear:year,combatPoints:cp,fullFlightCombatPoints:cp*6,
+ fighterCount:6,flightsPerPrintedSheet:8,rammingFactor:ram,structureBoxes:boxes,jinkingLimit:jink,freeThrust:thrust,initiativeBonus:init,offensiveBonus:off,
+ defence:{forward:5,aft:5,port:side,starboard:side},armour:{forward:frontArmour,aft:0,port:sideArmour,starboard:sideArmour},
+ turnCostDivisor:3,turnDelay:0,accelerationCost:1,decelerationCost:1,pivotCost:1,rollCost:1,
+ weapon:fighterWeapon(weaponId,2,true,{firingArc:'standard-fighter-forward'}),
+ flightLevelCombat:SENTRI_FLIGHT_DATA.flightLevelCombat.map(x=>({...x})),selectable:false,
+ source:{publication:'Agents of Gaming — Raiders and Privateers',page,revision,sha256:'5f03cc4e848d25d5b46acb89ebcf3c79194ec930315857b50b402e6536e44635'}
+});
+export const DELTA_V_SOURCE=raiderFighter('raider-delta-v-v2-2e-rpp','Delta-V Light Fighter','light fighter',2190,32,11,7,10,9,20,3,5,2,1,'light-particle-gun',54,'2: 2E/RPP');
+export const DOUBLE_V_SOURCE=raiderFighter('raider-double-v-v1-2e-rpp','Double-V Medium Fighter','medium fighter',2236,48,17,10,8,10,18,4,7,3,2,'fighter-light-particle-beam',55,'1: 2E/RPP');
+
+export const FIGHTER_CATALOG=Object.freeze([DELTA_V_SOURCE,DOUBLE_V_SOURCE,SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,SHADOW_MEDIUM_FIGHTER_SOURCE,...EARTH_FIGHTER_CATALOG,...CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable!==false)]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 // Server-owned, isolated test profiles. These never enter the purchase catalogue.
