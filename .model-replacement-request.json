@@ -1,9 +1,0 @@
-{
-  "registration": {
-    "id": "raider-delta-v",
-    "label": "Delta-V Light Fighter",
-    "faction": "Raiders"
-  },
-  "target": "/models/fighters/raider-delta-v-textured.glb.gz",
-  "url": "https://www.dropbox.com/scl/fi/49grbm9346xjjvt5f6wz7/Delta-V_textured.glb?rlkey=9ffupudfbnd4rcy4si35czhd5&dl=1"
-}
