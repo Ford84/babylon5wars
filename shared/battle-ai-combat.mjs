@@ -57,6 +57,36 @@ export function stationaryEWAllocation(available,cap,candidates,threat,openingPr
  }
  return {offensive,defensive:available-Object.values(offensive).reduce((a,b)=>a+b,0)};
 }
+// Public hull data only: no enemy EW commitments, readiness or ammunition.
+export function stationaryDefensiveEWThreats(o,hull){
+ const threats=[];
+ for(const enemy of (o.enemies??[]).filter(x=>targetEligible(o,x))){
+  const h=hullProfile(enemy.libraryId),distance=hexDistance(enemy,o.ownShip);
+  const index=targetFireControlIndex(hull.class);
+  const defence=Math.max(0,...Object.values(hull.defence??{}).filter(Number.isFinite));
+  for(const mount of h?.weaponMounts??[]){
+   const card=h.weapons.find(w=>w.id===mount.weaponId);
+   if(!card)continue;
+   const ballistic=shipBallisticProfile(mount.weaponId);
+   if(ballistic&&!ballistic.proximity&&Number.isFinite(ballistic.maximumLaunchRange)&&distance<=ballistic.maximumLaunchRange){
+    const dice=ballistic.damageDice,damage=ballistic.fixedDamage??(dice?dice.count*(dice.sides+1)/2+(dice.bonus??0):0);
+    if(damage>0)threats.push({damage:damage*(ballistic.magazine||ballistic.generated||ballistic.confederationGenerated?1:Math.max(1,ballistic.capacity??1)),targetNumber:Math.max(0,defence+4),uncertain:true});
+    continue;
+   }
+   if(defensiveOnly(card)||!Number.isFinite(card.fireControl?.[index])||Number.isFinite(card.maximumRange)&&distance>card.maximumRange)continue;
+   const penalty=weaponRangePenalty({range:distance,penaltyPerStep:Math.min(0,card.rangePenaltyPerHex??0),hexesPerStep:card.rangeHexesPerStep??1});
+   const damage=Math.max(0,...(card.firingOptions??[]).map(option=>meanDamage(option,distance)));
+   if(damage>0)threats.push({damage:damage*independentGunCount(card),targetNumber:defence+card.fireControl[index]+penalty,uncertain:true});
+  }
+ }
+ return threats;
+}
+// Average over a public, explicit 0..6 hostile OEW prior. Clipping the D20
+// probability means extra DEW has no benefit once an attack is suppressed.
+export function stationaryDefensiveEWMarginal(threats,defensive){
+ const chance=n=>Math.max(0,Math.min(20,n))/20;
+ return threats.reduce((sum,t)=>sum+Array.from({length:7},(_,i)=>Math.max(0,chance(t.targetNumber+i-defensive)-chance(t.targetNumber+i-defensive-1))*t.damage).reduce((a,b)=>a+b,0)/7,0);
+}
 function stationaryEWPlan(o,hull,t,e,available,cap){
  const trial=projectTrial(t,o.turn),shooter={...o.ownShip,libraryId:hull.id,hullClass:hull.class,private_state:{trial}};
  const targets=[...o.enemies.filter(x=>targetEligible(o,x)).map(x=>({...x,hullClass:hullProfile(x.libraryId)?.class})),...stationaryFighterTargets(o)];
@@ -96,7 +126,21 @@ function stationaryEWPlan(o,hull,t,e,available,cap){
   return [{id:target.id,weight:weight+(piercing?4:0),piercing}];
  });
  const threat=targets.filter(x=>hexDistance(shooter,x)<=15).reduce((n,x)=>n+(x.kind==='fighter-flight'?.5:1),0);
- return stationaryEWAllocation(available,cap,candidates,threat,stationaryOpeningBallisticPressure(o));
+ const allocation=stationaryEWAllocation(available,cap,candidates,threat,stationaryOpeningBallisticPressure(o));
+ const incoming=stationaryDefensiveEWThreats(o,hull);
+ // Preserve the existing minimum defensive budget; spend surplus protection
+ // only when it has positive estimated marginal value. Joint allocation follows.
+ let defensive=allocation.defensive;
+ const offensive={...allocation.offensive};
+ while(defensive<available&&stationaryDefensiveEWMarginal(incoming,defensive)>0){
+  const donor=candidates.filter(c=>(offensive[c.id]??0)>(c.piercing?4:0)).sort((a,b)=>a.weight/(1+(offensive[a.id]??0)*.65)-b.weight/(1+(offensive[b.id]??0)*.65)||a.id.localeCompare(b.id))[0];
+  if(!donor)break;
+  const cost=donor.weight/(1+(offensive[donor.id]??0)*.65)/20;
+  if(stationaryDefensiveEWMarginal(incoming,defensive)<=cost)break;
+  if(--offensive[donor.id]===0)delete offensive[donor.id];
+  defensive++;
+ }
+ return {offensive,defensive};
 }
 export function aiEWCommand(o,baseline,targetId){
  const t=o.ownShip?.private_state?.trial,hull=hullProfile(t?.libraryId);
