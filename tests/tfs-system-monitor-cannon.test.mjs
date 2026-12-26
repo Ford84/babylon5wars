@@ -165,3 +165,33 @@ test('Monitor passive AI power allocation covers printed deficit and damage',()=
   assert.equal(budget.reactorShutdown,false);
  }
 });
+
+import {enableOperations} from '../shared/operations-initialisation.mjs';
+test('Monitor ordinary shuttles retain printed stats and independent condition on reinitialisation',()=>{
+ const b=battle();
+ const s=b.state();
+ enableOperations(s);
+ const craft=s.shuttles.filter(c=>c.carrierId==='a');
+ assert.equal(craft.length,2);
+ assert.notEqual(craft[0].id,craft[1].id);
+ for(const c of craft){
+  assert.equal(c.stats.boxes,9);
+  assert.equal(c.stats.thrust,4);
+  assert.equal(c.stats.armour,0);
+  assert.deepEqual(c.stats.defence,{forward:8,aft:8,port:9,starboard:9});
+ }
+ craft[0].damage=9;craft[0].status='destroyed';
+ craft[1].damage=3;
+ enableOperations(s);
+ assert.deepEqual(s.shuttles.filter(c=>c.carrierId==='a').map(c=>[c.status,c.damage]),[['destroyed',9],['aboard',3]]);
+});
+test('Monitor destroyed hangar destroys both aboard ordinary shuttles',()=>{
+ const b=battle();
+ const s=b.state();
+ enableOperations(s);
+ b.trial().condition.damage.tracks.hangar.marked=hull.scs.systems.find(x=>x.id==='hangar').boxes;
+ enableOperations(s);
+ const craft=s.shuttles.filter(c=>c.carrierId==='a');
+ assert.equal(craft.length,2);
+ assert.ok(craft.every(c=>c.status==='destroyed'&&c.damage===9));
+});
