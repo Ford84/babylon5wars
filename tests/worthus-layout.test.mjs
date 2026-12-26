@@ -5,7 +5,7 @@ import {getBuiltinShip} from '../shared/ship-catalog.mjs';
 import {WORTHUS_ID,WORTHUS_SHA,WORTHUS_POWER_POLICY,baseSystemSections,baseOverflowSection,worthusCellPolygon,validateWorthusLayout} from '../shared/worthus-layout.mjs';
 import {basePowerNetwork,baseSections,validateStarbaseLayout,baseCalledShot,baseCalledSystemLocation,destroyBaseSection,reconcileBaseReactorDestruction,systemDamageCapacity,weightedDamageMarkers,basePiercingSections} from '../shared/starbase-rules.mjs';
 import {initialVorchanDamage,applyVorchanStandardVolley,vorchanPostTurnStructureLoss,damageSystemCandidates,applyFlashSystem} from '../shared/vorchan-damage.mjs';
-import {generalSystemPower,calculateReactorBudget,passivePowerChoices} from '../shared/advanced-ship-state.mjs';
+import {generalSystemPower,calculateReactorBudget,passivePowerChoices,aiSectionReactorShutdown} from '../shared/advanced-ship-state.mjs';
 import {newCondition,effectiveCondition} from '../shared/ship-condition.mjs';
 import {hangarBayStates} from '../shared/hangar-bays.mjs';
 import {scsDamageMarkers} from '../shared/scs-markers.mjs';
@@ -60,4 +60,22 @@ test('all rotated cells carry exact vertex geometry into canonical damage marker
  const d=damage();for(const s of h.scs.systems.filter(s=>baseSystemSections(h,s).length===2))mark(d,s.id);
  const markers=scsDamageMarkers(d,h.id);assert.equal(markers.length,72);assert.ok(markers.every(b=>JSON.stringify(b.polygon)===JSON.stringify(worthusCellPolygon(h,b))));
  const st=sys('forward_structure');assert.equal(weightedDamageMarkers(h,st,13).reduce((n,b)=>n+b.markedDamagePoints,0),13);
+});
+
+test('SA10.2D.5: shared reactor policy never receives independent AI shutdown orders',()=>{
+ const condition=newCondition(h.id);
+ condition.effects.baseReactors={forward_reactor:{powerLoss:10,isolated:true,containmentBreach:true}};
+ condition.damage.tracks.forward_reactor.marked=1;
+ const trial={libraryId:h.id,condition};
+ const valuation=()=>{throw Error('Independent battery valuation used on shared reactor network');};
+ for(const threatened of [true,false]){
+  assert.deepEqual(aiSectionReactorShutdown(h,trial,[],threatened,valuation),[]);
+  const p=passivePowerChoices(h,trial,1,[],0,threatened,valuation);
+  assert.deepEqual(p.shutdownReactors??[],[]);
+  assert.equal(p.shutdown,false);
+  const network=plan(condition.damage,{reactors:condition.effects.baseReactors,deactivated:p.deactivated});
+  assert.equal(network.policy,WORTHUS_POWER_POLICY);
+  assert.equal(network.valid,true);
+ }
+ assert.throws(()=>plan(condition.damage,{shutdownReactors:['forward_reactor']}),/Independent shutdown unsupported/);
 });
