@@ -194,3 +194,6 @@ For Monitor and subsequent TFS hulls, verify source SCS components, damage cells
 
 ### TFS4G.11 consolidated activation submission
 Source-reviewed activation evidence f83f64e, manifest eb84993, catalogue assertion 1f5f40c, exact faction capability recognition c345fd8. Runtime record inspected: 34 tracks, 487 ship cells, two nine-cell shuttle tracks, 18 mounts. Fingerprints computed from fetched source and SVG content using verifier's stable JSON source-only algorithm. Prior visual review reused; no fresh visual claim. Existing campaign validator and shared craft/combat mechanics reused. Gorith only; other fighters deferred to TFS5. Model deferred under source-reviewed policy. Final automated activation verification and merge/deployment pending; no manual regression requested.
+
+### TFS4G closure
+User confirmed checks passed following 6256cc3 (mandatory standalone source page and refreshed fingerprint). Monitor accepted under streamlined source-reviewed policy; no additional per-hull combat testing required. Merge/deployment and practical gameplay remain separate. Unregistered fighter types deferred to TFS5.
