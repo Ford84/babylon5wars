@@ -1,0 +1,9 @@
+{
+  "registration": {
+    "id": "gaim-koist",
+    "label": "Koist Fighter",
+    "faction": "Gaim Intelligence"
+  },
+  "target": "/models/fighters/gaim-koist-textured.glb.gz",
+  "url": "https://www.dropbox.com/scl/fi/h7bn7fm2w7zkpvencuhep/Gaim_Koist_textured.glb?rlkey=wcmiklhndmizq1m6s3larfxio&dl=1"
+}
