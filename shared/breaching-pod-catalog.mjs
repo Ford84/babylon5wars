@@ -77,4 +77,4 @@ export const podGraviticDrive=craft=>breachingPodProfileById(craft?.craftType)?.
 export const podCannotCombatPivot=craft=>breachingPodProfileById(craft?.craftType)?.noCombatPivot===true;
 
 export const armedPodProfileForFaction=faction=>breachingPodProfileForFaction(faction)===NARN_BREACHING_POD?NARN_ARMED_BREACHING_POD:null;
-export const isArmedBreachingPod=craft=>craft?.craftType===NARN_ARMED_BREACHING_POD.id;
+export const isArmedBreachingPod=craft=>!!breachingPodProfileById(craft?.craftType)?.weapon;
