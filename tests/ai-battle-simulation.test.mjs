@@ -162,3 +162,18 @@ test('SA10: Freedom Station against all seven House Churio vessels',()=>{
  assert.equal(result.siegeInventory.find(x=>x.id==='b1').fighters,13);
  assert.ok(result.siegeLaunches.some(x=>x.shipId==='r1'&&x.turn===1),'Equipped station must launch fighters on turn one');
  });
+
+// SA10.2E: exercise generic stationary doctrine across independent threats.
+// Seed 42 is already covered above; include it here for a uniform matrix.
+for(const name of ['freedom-single','freedom-crossfire','freedom-missile','freedom-fighter','freedom-combined','freedom-damaged','freedom-churio','freedom-churio-equipped']){
+ for(const seed of [1,42,87]){
+  test('SA10.2E: '+name+' seed '+seed,()=>{
+   const result=simulateBattle(name,{seed,turnLimit:SCENARIOS[name].turns});
+   console.log(JSON.stringify({scenario:name,seed,stop:result.stop,error:result.error,winner:result.winner,completedTurns:result.completedTurns,sides:result.sides,stationTranslated:result.stationTranslated}));
+   assertHealthy(result);
+   assert.equal(result.stationTranslated,false);
+   assert.ok(result.sides.red.actions>0&&result.sides.blue.actions>0);
+   if(result.stop==='turn-limit')assert.equal(result.completedTurns,SCENARIOS[name].turns);
+  });
+ }
+}
