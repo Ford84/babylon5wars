@@ -87,7 +87,7 @@ const raiderFighter=(id,name,cls,year,cp,ram,boxes,jink,thrust,init,off,side,fro
  defence:{forward:5,aft:5,port:side,starboard:side},armour:{forward:frontArmour,aft:0,port:sideArmour,starboard:sideArmour},
  turnCostDivisor:3,turnDelay:0,accelerationCost:1,decelerationCost:1,pivotCost:1,rollCost:1,
  weapon:fighterWeapon(weaponId,2,true,{firingArc:'standard-fighter-forward'}),
- flightLevelCombat:SENTRI_FLIGHT_DATA.flightLevelCombat.map(x=>({...x})),selectable:false,
+ flightLevelCombat:SENTRI_FLIGHT_DATA.flightLevelCombat.map(x=>({...x})),selectable:true,
  source:{publication:'Agents of Gaming — Raiders and Privateers',page,revision,sha256:'5f03cc4e848d25d5b46acb89ebcf3c79194ec930315857b50b402e6536e44635'}
 });
 export const DELTA_V_SOURCE=raiderFighter('raider-delta-v-v2-2e-rpp','Delta-V Light Fighter','light fighter',2190,32,11,7,10,9,20,3,5,2,1,'light-particle-gun',54,'2: 2E/RPP');
@@ -99,7 +99,7 @@ const leagueFighter=(id,name,faction,cls,year,ram,boxes,jink,thrust,init,off,for
  fighterCount:6,flightsPerPrintedSheet:8,rammingFactor:ram,structureBoxes:boxes,jinkingLimit:jink,freeThrust:thrust,initiativeBonus:init,offensiveBonus:off,
  defence:{forward:fore,aft:fore,port:side,starboard:side},armour,
  turnCostDivisor:3,turnDelay:0,accelerationCost:1,decelerationCost:1,pivotCost:1,rollCost:1,
- weapon,flightLevelCombat:SENTRI_FLIGHT_DATA.flightLevelCombat.map(x=>({...x})),selectable:false,
+ weapon,flightLevelCombat:SENTRI_FLIGHT_DATA.flightLevelCombat.map(x=>({...x})),selectable:true,
  source:{publication:'Agents of Gaming — Ships of the Fleet',revision:'2: 2E/SF',page,sha256:'c3bd6bed4dcf2c66ce7dee3acab6429b2d377cde78fa232585644c8e65bb56e2'}
 });
 export const STAR_SNAKE_SOURCE=leagueFighter('drazi-star-snake-v2-2e-sf','Star Snake Light Fighter','Drazi','light fighter',2110,12,8,10,13,22,5,6,8,{forward:1,aft:1,port:1,starboard:1},fighterWeapon('light-particle-gun',2,true,{name:'Light Particle Blaster',class:'Particle',damage:'1d3+5',rangePenaltyPerHex:-2,firingArc:'standard-fighter-forward'}),265);
