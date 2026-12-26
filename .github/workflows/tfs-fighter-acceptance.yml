@@ -1,0 +1,30 @@
+name: TFS fighter focused acceptance
+on:
+  push:
+    branches: [tfs/fighter-svg-import]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/tfs-fighter-sheet.test.mjs
+      - run: npm ci
+      - run: npm run build
+      - name: Verify tactical fighter model bindings
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {existsSync} from 'node:fs';
+          import {fighterModel} from './shared/ship-assets.mjs';
+          for(const id of ['raider-delta-v-v2-2e-rpp','raider-double-v-v1-2e-rpp','drazi-star-snake-v2-2e-sf','gaim-koist-v2-2e-sf','narn-gorith-v2-2e-sf']){
+            const m=fighterModel(id);
+            assert.equal(m.format,'glb-gzip',id);
+            assert.ok(existsSync('public'+m.url),id);
+          }
+          JS
