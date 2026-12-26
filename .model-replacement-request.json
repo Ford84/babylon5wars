@@ -1,9 +1,0 @@
-{
-  "registration": {
-    "id": "raider-double-v",
-    "label": "Double-V Medium Fighter",
-    "faction": "Raiders"
-  },
-  "target": "/models/fighters/raider-double-v-textured.glb.gz",
-  "url": "https://www.dropbox.com/scl/fi/zvgk2h06eo5htos6h9w9p/Double-Delta_textured.glb?rlkey=g6xcnouxurxb4nvcocn4m47kx&dl=1"
-}

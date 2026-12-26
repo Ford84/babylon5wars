@@ -426,6 +426,20 @@
         0,
         0
       ]
+    },
+    {
+      "id": "raider-double-v",
+      "label": "Double-V Medium Fighter",
+      "faction": "Raiders",
+      "url": "/models/fighters/raider-double-v-textured.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -620,6 +634,11 @@
       "sourceSha256": "78d345b8dcda7224ee5e6f691e2d41aa2924db2c419dc09ad173aad08d501ef7",
       "previousHashes": [],
       "inputSha256": "78d345b8dcda7224ee5e6f691e2d41aa2924db2c419dc09ad173aad08d501ef7"
+    },
+    "/models/fighters/raider-double-v-textured.glb.gz": {
+      "sourceSha256": "a7868366c5513e946427f23734364c6be8faa83d63e394d95c5ad8a1f2533d46",
+      "previousHashes": [],
+      "inputSha256": "a16fe39d69f678a6306ca98941f3556c9257b3e95bef5185e340897bc6be40da"
     }
   },
   "renames": [
