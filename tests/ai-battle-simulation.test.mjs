@@ -152,7 +152,7 @@ test('SA10: Freedom Station against all seven House Churio vessels',()=>{
 
  test('SA10.2A: equipped siege records initial inventories and station fighter launches',()=>{
  const result=simulateBattle('freedom-churio-equipped',{seed:42,turnLimit:3});
- console.log(JSON.stringify({scenario:result.scenario,inventory:result.siegeInventory,launches:result.siegeLaunches,stop:result.stop,error:result.error,completedTurns:result.completedTurns}));
+ console.log(JSON.stringify({scenario:result.scenario,inventory:result.siegeInventory,launches:result.siegeLaunches,hangars:result.siegeHangars,stop:result.stop,error:result.error,completedTurns:result.completedTurns}));
  assertHealthy(result);
  assert.equal(result.stationTranslated,false);
  assert.equal(result.siegeInventory.length,8);

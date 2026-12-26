@@ -8,6 +8,7 @@ import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {captureChurioAmmunition} from '../shared/churio-battle-damage.mjs';
 import {CHURIO_ROSTER} from '../shared/fleet-presets.mjs';
+import {hangarOptions} from '../shared/carrier-operations.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
 import {hexDistance} from '../shared/phases.mjs';
 import {preferredEngagementRange} from '../shared/battle-ai-speed.mjs';
@@ -101,7 +102,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
  const siegeInventory=name.startsWith('freedom-churio')?s.ships.map(ship=>({id:ship.id,label:ship.label,libraryId:trial(ship).libraryId,fighters:(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard').reduce((n,f)=>n+f.fighters.length,0),shuttles:(s.shuttles??[]).filter(c=>c.carrierId===ship.id&&c.status==='aboard').length,ammunition:captureChurioAmmunition(trial(ship),hullProfile(trial(ship).libraryId))})):null;
  const stationStart=s.ships.find(x=>trial(x).libraryId===FREEDOM);
  const stationPosition=stationStart?{q:stationStart.q,r:stationStart.r}:null;
- let stationTranslated=false;const stationTrace=[],siegeLaunches=[];
+ let stationTranslated=false;const stationTrace=[],siegeLaunches=[],siegeHangars=[];
  const initial=Object.fromEntries(s.ships.map(x=>[x.id,marked(x)]));
  const ownerById=new Map(s.ships.map(x=>[x.id,x.owner_id]));
  const fireTurns={red:new Set(),blue:new Set()},approaches=new Map(),overshootKeys=new Set();
@@ -112,6 +113,13 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
   const before=s,turn=s.turn,phase=s.phase,t0=performance.now();
   const beforePositions=new Map(s.ships.map(x=>[x.id,{q:x.q,r:x.r,speed:x.speed}]));
   const targetPositions=new Map(s.ships.filter(x=>live(x,s.turn)).map(x=>[x.id,nearest(x,s.ships,s.turn)]));
+  if(siegeInventory&&phase==='hangar'&&actor==='red'){
+   const base=s.ships.find(x=>x.id===stationStart?.id);
+   if(base&&live(base,turn)){
+    const o=hangarOptions(s,base);
+    siegeHangars.push({turn,rate:o.rate,available:o.available,reasons:o.reasons,lossRequired:o.lossRequired,bays:o.bays??null,aboard:o.fighterAboard,tracks:Object.fromEntries(Object.entries(trial(base).condition.damage.tracks).filter(([id])=>id.startsWith('hangar_')).map(([id,t])=>[id,t.marked]))});
+   }
+  }
   try{
    // Never set a persistent passive player. The offline step uses the same
    // validated AI path as a solo opponent, selecting the required actor.
@@ -156,7 +164,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
  for(const x of s.ships){const m=sides[x.owner_id];m.damageMarked+=Math.max(0,marked(x)-initial[x.id]);m.withdrawn+=Number(!!x.withdrawn);m.destroyed+=Number(effectiveCondition(trial(x),s.turn).shipDestroyed);}
  for(const id of owners)sides[id].turnsWithoutFire=Math.max(0,completedTurns-[...fireTurns[id]].filter(t=>t<=completedTurns).length);
  return {scenario:name,seed,modes,stop,error,winner:s.winner??null,completedTurns,turn:s.turn,phase:s.phase,actions,sides,phaseCounts,reasons,
-  ...(stationPosition?{stationTranslated,stationTrace}:{}),...(siegeInventory?{siegeInventory,siegeLaunches}:{}),
+  ...(stationPosition?{stationTranslated,stationTrace}:{}),...(siegeInventory?{siegeInventory,siegeLaunches,siegeHangars}:{}),
   shadowFlights:(s.fighterFlights??[]).filter(f=>f.flightType===SHADOW_FIGHTER).map(f=>({id:f.id,carrierId:f.carrierId,owner:f.owner_id,count:f.fighters.length,status:f.status,launchedTurn:f.launchedTurn})),
   offBoardLive:s.ships.filter(x=>live(x,s.turn)&&!boardContains(MAP_PRESETS[s.mapPreset],x)).map(x=>x.id),
   timing:{elapsedMs:Math.round(performance.now()-started),p50Ms:Math.round(percentile(timings,.5)),p95Ms:Math.round(percentile(timings,.95)),maxMs:Math.round(Math.max(0,...timings))}};
