@@ -12,3 +12,12 @@ export const TFS_FACTION=Object.freeze({
  breachingPodSuppliers:Object.freeze(['Raiders','Drazi','Gaim']),
  mineSupplier:'Drazi',orbitalSatelliteSupplier:'Drazi'
 });
+
+ // Historical composition is advisory, not a universal purchase prohibition.
+export function tfsHistoricalFighterComposition(counts={}){
+ const names=['Delta-V',...TFS_FACTION.internalFighterTypes];
+ const values=names.map(n=>counts[n]??0);
+ if(values.some(n=>!Number.isSafeInteger(n)||n<0))throw new RangeError('Invalid fighter count');
+ const total=values.reduce((a,b)=>a+b,0),remainder=total-values[0];
+ return {total,remainder,deltaVMinimumMet:2*values[0]>=total,otherTypesWithinLimit:values.slice(1).every(n=>4*n<=remainder),historical:2*values[0]>=total&&values.slice(1).every(n=>4*n<=remainder)};
+}
