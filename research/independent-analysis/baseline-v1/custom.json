@@ -1,0 +1,27 @@
+{
+  "confederation-constellation-v1-2e-st": {
+    "source": "CONFEDERATION B5 wars.docx",
+    "sha256": "a71dcd5ba6198ce866f92b57411051a21327dda54cfca2d7186461ccc25fdac5",
+    "table": 19,
+    "serviceYear": "2247+",
+    "combatPoints": 1175,
+    "accelerationCost": 2,
+    "defence": {"forward":12,"aft":12,"port":19,"starboard":19},
+    "rammingFactor": 222,
+    "initiativeBonus": 7,
+    "jumpDelay": 24,
+    "extraPower": 0,
+    "related": {
+      "Confed Weapon Table.docx":"c5c2697b7a45a48055f0ff7ca04ce59393d743234152eb564128e1b6a6f8b8f8",
+      "Confederation_Constellation_Reviewed.pdf":"aea1cd91653f0a8706aa480b45227752bba578c6d409503bd8a0515e45fb5adb"
+    }
+  },
+  "federation-constellation-v4-2e-st": {
+    "source": "constellation.pdf",
+    "sha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+    "related": {
+      "constellation(1).pdf":"b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+      "Constellation_Reviewed_Editable_Source.zip":"8d62b05d180d1cce742c3474a02a9ce04d6e29ebf2b95d6f9596a96067a65e81"
+    }
+  }
+}

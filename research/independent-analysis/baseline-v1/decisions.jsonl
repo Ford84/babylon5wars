@@ -137,7 +137,7 @@
 {"basis":"digest","id":"civilian-freedom-station","issues":["authority unresolved or nonstandard","field review"],"release":"inventory only","source":["1YiXXM0QQeyLqJimEVAekulI41rdZAaQA"]}
 {"basis":"digest","id":"civilian-freedom-station-2258","issues":["authority unresolved or nonstandard","bounds incomplete","campaign derivative","field review"],"release":"inventory only","source":["1YiXXM0QQeyLqJimEVAekulI41rdZAaQA"]}
 {"basis":"digest","id":"civilian-passenger-liner-v1-2e-rpp","issues":["authority unresolved or nonstandard","field review"],"release":"inventory only","source":["1RvaQfZafVlZ1k0R-4eFp7jpCmx7IVwT2"]}
-{"basis":"custom parent only","id":"confederation-constellation-v1-2e-st","issues":["custom parent only","authority unresolved or nonstandard","bounds incomplete","field review"],"release":"inventory only","source":["local:constellation.pdf"]}
+{"basis":"design table 19 and separate parent","id":"confederation-constellation-v1-2e-st","issues":["design table 19 and separate parent","authority unresolved or nonstandard","bounds incomplete","field review"],"release":"inventory only","source":["local:constellation.pdf","local:CONFEDERATION B5 wars.docx"]}
 {"basis":"digest","id":"earth-apollo-v2-2e-sf2","issues":["field review"],"release":"inventory only","source":["1Fq6MQkMPoEYV7KRd9QUoqgIBMCsbVDli"]}
 {"basis":"digest","id":"earth-artemis-alpha-v1-2e-v3","issues":["field review"],"release":"inventory only","source":["170UPYb88Se_wdJa3RiYk7Cky0xp7VMHI"]}
 {"basis":"digest","id":"earth-artemis-escort-frigate-v2-2e-sf","issues":["field review"],"release":"inventory only","source":["1RseMdP28gGR1MYIBAxREiFAu5xbS7Eng"]}

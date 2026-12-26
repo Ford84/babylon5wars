@@ -43,6 +43,16 @@ fighters=json.loads(subprocess.check_output(['node','--input-type=module','-e',"
 import {FIGHTER_CATALOG} from './shared/fighter-catalog.mjs'; console.log(JSON.stringify(FIGHTER_CATALOG))
 """],cwd=here.parents[2]))
 byid={x['id']:x for x in fighters}
+custom=json.loads((here/'custom.json').read_text())
+design=json.loads((here.parents[1]/'confederation/constellation-test-profile.json').read_text())['sources']
+adapt=custom['confederation-constellation-v1-2e-st']
+assert design['confederationDesign']['sha256']==adapt['sha256']
+assert design['weapons']['sha256']==adapt['related']['Confed Weapon Table.docx']
+assert design['originalSCS']['sha256']==custom['federation-constellation-v4-2e-st']['sha256']
+resolved={h['id']:h for h in json.loads((here.parent/'datasets/hulls-resolved.json').read_text())}
+for k in ['combatPoints','accelerationCost','defence','rammingFactor','initiativeBonus','jumpDelay','extraPower']:
+    assert resolved['confederation-constellation-v1-2e-st'][k]==adapt[k]
+assert str(resolved['confederation-constellation-v1-2e-st']['serviceYear'])+'+'==adapt['serviceYear']
 decisions=[]
 for r in records:
     i=r['id']
@@ -59,7 +69,8 @@ for r in records:
         evidence='title, revision and four scalars only'
     if 'constellation' in i:
         refs=['local:constellation.pdf']
-        evidence='custom parent only' if i.startswith('confederation') else 'title, revision, eight scalars and bounds'
+        if i.startswith('confederation'): refs.append('local:'+adapt['source'])
+        evidence='design table 19 and separate parent' if i.startswith('confederation') else 'title, revision, eight scalars and bounds'
     assert refs
     issues=[]
     if r['state']=='excluded': issues.append('outside catalogue')
@@ -79,3 +90,26 @@ print(collections.Counter(x['tag'] for x in unassigned))
 print(collections.Counter(x['origin'] for x in unassigned))
 print(collections.Counter(v for x in decisions for v in x['issues']))
 print(collections.Counter(x['basis'] for x in decisions))
+
+# Independent page-one visual reading of the Vorlon Light Cruiser.
+v=resolved['vorlon-light-cruiser-v2-2e-sf']
+assert v['source']['sha256']=='733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596'
+expected={}
+for armour,boxes,ids in [
+    (5,15,'lightning-1 lightning-2 lightning-3 lightning-4'),
+    (5,25,'retro-thrust'),(6,70,'port-structure starboard-structure'),
+    (6,48,'forward-structure'),(4,6,'em-shield-port em-shield-starboard em-shield-aft-port em-shield-aft-starboard'),
+    (5,21,'port-thrusters starboard-thrusters'),(5,2,'hangar'),(6,9,'self-repair'),
+    (6,18,'sensors'),(6,60,'primary-structure'),(6,16,'command'),(6,21,'engine'),
+    (6,24,'power-capacitor'),(6,54,'aft-structure'),(5,16,'jump-drive'),
+    (5,11,'aft-thruster-starboard-outer aft-thruster-port-outer aft-thruster-port-inner aft-thruster-starboard-inner')]:
+    for key in ids.split(): expected[key]=(armour,boxes)
+assert {s['id']:(s['armour'],len(s['damageBoxes'])) for s in v['scs']['systems']}==expected
+uncertain=[]
+for i,h in resolved.items():
+    for mount in h.get('weaponMounts',[]):
+        arc=mount.get('arc') or {}
+        if re.search('propos|assum|infer|estimate|unverified',str(arc.get('source','')),re.I):
+            uncertain.append(dict(id=i,mount=mount['id'],arc=arc,decision='withhold pending independent specification'))
+emit('arc-exceptions',uncertain)
+assert len(uncertain)==5
