@@ -3385,8 +3385,8 @@
       "hullId": "tfs-system-monitor-v2-2e-sf2",
       "dataRevision": 1,
       "sourceSha256": "bbcca36064783b0207adb8a6790b6b03eb9a1c205c6c5568d01d1c830816e14b",
-      "sourceReview": "Ships of the Fleet 2 V2 SCS; prior TFS4G.2–5 source mapping and production visual acceptance, 487 ship cells and 18 shuttle cells. Gorith-only current fighter support and rounded one-third faction deployment approved by user. Existing mechanics reused; gameplay acceptance deferred.",
-      "recordSha256": "9ba704ce262e3d5d02bfcf128b9e741ef69a4db1ec241cae705a55f0e9909a26",
+      "sourceReview": "Ships of the Fleet 2 V2 SCS; prior TFS4G.2–5 source mapping and production visual acceptance, 487 ship cells and 18 shuttle cells. Gorith-only current fighter support and rounded one-third faction deployment approved by user. Existing mechanics reused; gameplay acceptance deferred. Page 1 refers to the supplied standalone V2 SCS, not the bound publication pagination.",
+      "recordSha256": "ba7add32fd654bcfb034af8046642f347063ad0f71cbd88901bbdb51c5b1b557",
       "assets": {
         "schematic": "95491ce2d161fabcd03bd38ee0279ecf81e6f730b15ca8a5a8e31bffebd8f55a",
         "editable": "95491ce2d161fabcd03bd38ee0279ecf81e6f730b15ca8a5a8e31bffebd8f55a"
