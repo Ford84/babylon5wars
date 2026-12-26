@@ -4,7 +4,7 @@ import {createBattle,executeResearchStep,executeBattle,requiredActors} from '../
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {seededDie} from '../scripts/ai-battle-simulation.mjs';
 import {hullProfile,hullWeapon} from '../shared/hull-registry.mjs';
-import {calculateReactorBudget,fixedSystemPower} from '../shared/advanced-ship-state.mjs';
+import {calculateReactorBudget,fixedSystemPower,passivePowerChoices} from '../shared/advanced-ship-state.mjs';
 import {newCondition,effectiveCondition} from '../shared/ship-condition.mjs';
 import {applyVorchanStandardVolley} from '../shared/vorchan-damage.mjs';
 import {weaponReadiness} from '../shared/weapon-readiness.mjs';
@@ -129,4 +129,39 @@ test('Printed fire control and range steps include odd hex distances',()=>{
  assert.deepEqual([0,1,2,3,4,5].map(range=>weaponRangePenalty({
   range,penaltyPerStep:w.rangePenaltyPerHex,hexesPerStep:w.rangeHexesPerStep
  })),[0,-1,-1,-2,-2,-3]);
+});
+
+test('Monitor printed deficit and additional reactor losses are cumulative',()=>{
+ assert.equal(hull.extraPower,-4);
+ assert.throws(()=>calculateReactorBudget({hull}),/shortage/i);
+ for(const reactorLoss of [0,1,2,3]){
+  const b=calculateReactorBudget({hull,deactivated:['w_01'],reactorLoss});
+  assert.equal(b.availablePower,3-reactorLoss);
+  assert.equal(b.reactorShutdown,false);
+ }
+ assert.throws(()=>calculateReactorBudget({hull,deactivated:['w_01'],reactorLoss:4}),/shortage/i);
+ assert.equal(calculateReactorBudget({hull,deactivated:['w_01','w_02'],reactorLoss:4}).availablePower,6);
+});
+test('Monitor cannot spend more than released reactor power',()=>{
+ assert.throws(()=>calculateReactorBudget({hull,deactivated:['w_01'],ewPower:4}),/insufficient/i);
+ assert.equal(calculateReactorBudget({hull,deactivated:['w_01'],ewPower:3}).unusedPower,0);
+ assert.throws(()=>calculateReactorBudget({hull,deactivated:['w_01'],destroyedSystems:['w_01']}),/destroyed/i);
+});
+test('Monitor unresolved shortage shuts reactor down without creating spare power',()=>{
+ const b=calculateReactorBudget({hull,allowShutdown:true});
+ assert.equal(b.reactorShutdown,true);
+ assert.equal(b.shortage,4);
+ assert.equal(b.availablePower,0);
+ assert.throws(()=>calculateReactorBudget({hull,allowShutdown:true,ewPower:1}),/insufficient/i);
+});
+test('Monitor passive AI power allocation covers printed deficit and damage',()=>{
+ for(const reactorLoss of [0,1,4,7,14]){
+  const trial=battle().trial();
+  const choices=passivePowerChoices(hull,trial,1,['w_01'],reactorLoss);
+  assert.equal(choices.shutdown,false);
+  assert.ok(!choices.deactivated.includes('w_01'));
+  const budget=calculateReactorBudget({hull,...choices,destroyedSystems:['w_01'],reactorLoss});
+  assert.ok(budget.availablePower>=0);
+  assert.equal(budget.reactorShutdown,false);
+ }
 });
