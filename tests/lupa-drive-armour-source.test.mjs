@@ -12,8 +12,8 @@ for (const variant of variants) {
     const id = `centauri-lupa-${variant}-v2-2e-v4`;
     const hull = (await import(`../shared/ships/centauri/${id}.mjs`)).default;
     const imported = JSON.parse(readFileSync(resolve(root, 'ship-imports', id, 'ship.json'), 'utf8'));
-    const runtimeDrive = hull.scs.components.find(component => component.id === 'drive');
-    const importDrive = imported.scs.components.find(component => component.id === 'drive');
+    const runtimeDrive = hull.scs.systems.find(component => component.id === 'drive');
+    const importDrive = imported.scs.systems.find(component => component.id === 'drive');
     assert.ok(runtimeDrive, 'runtime drive component must exist');
     assert.ok(importDrive, 'import drive component must exist');
     assert.equal(hull.source.revision, 'Version 2: 2E/V4');
