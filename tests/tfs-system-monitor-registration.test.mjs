@@ -16,3 +16,16 @@ test('Monitor accepts one purchased Gorith flight, not arbitrary Narn fighters',
  assert.equal(p.flights[0].fighters.length,6);
  assert.throws(()=>fighterPurchase(h,{[GORITH_FLIGHT_DATA.id]:2},{},{preview:true}),/purchase|capacity/i);
 });
+
+import {fleetDeploymentLimits} from '../shared/fleet-setup.mjs';
+test('Monitor limited deployment counts eligible faction ships, rounding up',()=>{
+ const monitor=hullProfile('tfs-system-monitor-v2-2e-sf2');
+ const records={monitor,runner:{id:'runner',name:'Runner',faction:'Tirrith Free State',class:'medium'},foreign:{id:'foreign',name:'Foreign',faction:'Centauri',class:'capital'}};
+ const members=[{user_id:'p1'}];
+ const check=(ids)=>fleetDeploymentLimits(ids.map(catalogId=>({ownerId:'p1',catalogId})),members,id=>records[id]);
+ assert.equal(check(['monitor']),true);
+ assert.throws(()=>check(['monitor','monitor','runner']),/Limited Deployment/);
+ assert.equal(check(['monitor','monitor','runner','runner']),true);
+ assert.throws(()=>check(['monitor','monitor','runner','foreign']),/Limited Deployment/);
+ assert.equal(check(['monitor','monitor','monitor','runner','runner','runner','runner']),true);
+});
