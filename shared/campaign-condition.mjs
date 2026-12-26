@@ -1,7 +1,7 @@
 import {validateShadowCampaignCondition,restoreShadowCampaignCondition} from './campaign-shadow-bombs.mjs';
 import {check,record,copy,integer} from './campaign-state.mjs';
 import {hullProfile} from './hull-registry.mjs';
-import {hangarBayStates,allocateHangarGroups,bayFits} from './hangar-bays.mjs';
+import {hangarBayStates,allocateHangarGroups,bayFits,configureCarrierHangar} from './hangar-bays.mjs';
 import {carrierBayGroups} from './carrier-bay-operations.mjs';
 
 // Portable server-owned condition contract. Never accept this from a client.
@@ -44,14 +44,14 @@ function capturePortableShip(battle,ship){
  check(!t.condition.damage.shipDestroyed,'Destroyed ship cannot return to service');
  // Target-specific EW locks cannot refer to a future battle's units.
  check(!(t.condition.effects.ewLock?.turn>battle.turn),'Resolve pending target-specific EW lock before transfer');
- return {version:1,initial:false,catalogId:t.libraryId,dataRevision:t.shipDataRevision??null,sourceTurn:battle.turn,condition:copy(t.condition),inventory:select(t,inventoryKeys),advanced:select(t.advancedSystems,advancedKeys),jump:t.jump?{readyTurn:t.jump.readyTurn??battle.turn,powered:t.jump.powered!==false}:null,fighterFlights:craftFor(battle,ship,'fighterFlights'),shuttles:craftFor(battle,ship,'shuttles'),...(captives.length?{captives:copy(captives)}:{}),...(t.condition.damage.shadowBombs?{shadowFlights:copy((battle.campaignShadowFlights??[]).filter(f=>f.carrierId===ship.id))}:{})};
+ return {version:1,initial:false,catalogId:t.libraryId,dataRevision:t.shipDataRevision??null,sourceTurn:battle.turn,...(Object.keys(ship.public_state?.hangarConversions??t.hangarConversions??{}).length?{hangarConversions:copy(ship.public_state?.hangarConversions??t.hangarConversions)}:{}),condition:copy(t.condition),inventory:select(t,inventoryKeys),advanced:select(t.advancedSystems,advancedKeys),jump:t.jump?{readyTurn:t.jump.readyTurn??battle.turn,powered:t.jump.powered!==false}:null,fighterFlights:craftFor(battle,ship,'fighterFlights'),shuttles:craftFor(battle,ship,'shuttles'),...(captives.length?{captives:copy(captives)}:{}),...(t.condition.damage.shadowBombs?{shadowFlights:copy((battle.campaignShadowFlights??[]).filter(f=>f.carrierId===ship.id))}:{})};
 }
 // Legacy station records may predate independent bay assignments. Reconcile
 // their actual surviving craft; never regenerate a purchased/default complement.
 // Incompatible types, overfilled bays and destroyed rails fail closed.
 export function reconcileFreedomStationComplement(p){
  if(!['civilian-freedom-station','civilian-freedom-station-2258'].includes(p.catalogId))return {};
- const hull=hullProfile(p.catalogId);
+ const hull=configureCarrierHangar(hullProfile(p.catalogId),p.hangarConversions??{}).hull;
  check(hull?.hangar?.bays?.length,'Freedom Station hull unavailable');
  const ship={id:'saved-carrier'};
  const battle={fighterFlights:(p.fighterFlights??[]).map(f=>({...f,carrierId:ship.id})),shuttles:(p.shuttles??[]).map(s=>({...s,carrierId:ship.id}))};
@@ -107,6 +107,7 @@ export function resetCampaignSpecialistClocks(t){
 export function restoreCampaignCondition(battle,ship,p,u){
  validateCarryover(p,u);
  const t=trial(ship),from=p.sourceTurn,stationAssignments=reconcileFreedomStationComplement(p);
+ if(p.hangarConversions){t.hangarConversions=copy(p.hangarConversions);if(ship.public_state)ship.public_state.hangarConversions=copy(p.hangarConversions);}
  const freshTracks=t.condition.damage.tracks,old=p.condition.damage.tracks;
  check(Object.keys(freshTracks).length===Object.keys(old).length&&Object.keys(freshTracks).every(k=>record(old[k])&&integer(old[k].marked,0)),'Saved condition does not match pinned hull tracks');
  t.condition=rebaseCampaignClocks(copy(p.condition),from);t.condition.lastCriticalTurn=0;
