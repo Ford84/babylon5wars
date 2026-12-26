@@ -17,19 +17,23 @@ import {advanceHex,movementHeading} from './movement-rules.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 
 export function aiHangarCommand(ship,options,baseline,hasEnemy,{ownFlights=[],validateTransfer=()=>true}={}){
- if(options.autonomousShuttleOperation?.kind==='carrier-transfer'||!options.available||options.lossRequired||!options.rate)return baseline;
+ if(options.autonomousShuttleOperation?.kind==='carrier-transfer'||!options.available||!options.rate)return baseline;
  const t=ship.private_state.trial,h=configuredCarrierHull(hullProfile(t.libraryId),t.hangarConversions);
  const vorlon=h?.faction==='Vorlon Empire',stationary=shipAIRole(h)==='stationary-combat',preserve=vorlon||stationary;
  const damaged=(id,slot)=>{const f=ownFlights.find(x=>x.id===id),x=f?.fighters.find(x=>x.slot===slot);return !!x&&(x.pilot==='injured'||x.damage>=Math.ceil(fighterFlightData(f.flightType).structureBoxes*.4));};
  // An armed installation launches its available combat air patrol at the first
  // legal hangar opportunity, even before a hostile target is detected.
  const openingLaunch=stationary&&(options.fighterAboard??[]).some(f=>f.activeSlots.some(slot=>!damaged(f.id,slot)));
+ // Mandatory losses must be resolved in the same transaction, not prevent
+ // launches from surviving bays. Never select a slot already marked for loss.
+ const losses=new Set(baseline.loss??[]);
+ if(options.lossRequired>losses.size)return baseline;
  const recover=[];
  if(preserve&&!openingLaunch)for(const x of (options.fighterSupport?.recover??[]).filter(x=>!hasEnemy||damaged(x.flightId,x.slot)).sort((a,b)=>Number(!!b.individual)-Number(!!a.individual)||a.id.localeCompare(b.id))){
   if(recover.length>=options.rate)break;
   if(validateTransfer({...baseline,recoverFighters:[...recover,x.id]}))recover.push(x.id);
  }
- const candidates=(hasEnemy||openingLaunch)?(options.fighterAboard??[]).flatMap(f=>f.activeSlots.filter(slot=>!preserve||!damaged(f.id,slot)).map(slot=>f.id+':'+slot)).sort():[];
+ const candidates=(hasEnemy||openingLaunch)?(options.fighterAboard??[]).flatMap(f=>f.activeSlots.filter(slot=>!preserve||!damaged(f.id,slot)).map(slot=>f.id+':'+slot)).filter(id=>!losses.has(id)).sort():[];
  let selected=[];
  for(const id of candidates){
   if(selected.length+recover.length>=options.rate)break;
