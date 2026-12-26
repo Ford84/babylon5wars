@@ -5,13 +5,15 @@ import {minesweeperSourceProfile} from './minefield-scenario.mjs';
 import {crewQuality} from './crew-rules.mjs';
 import {hangarOperationTurns,fullHangarTurns,HANGAR_OPERATION_BASE_TURNS} from './hangar-duration.mjs';
 // B5W 2E, Breaching Pods; Kitchen Sink 9.7.1–9.7.5.
-import {CENTAURI_BREACHING_POD,LEGACY_CENTAURI_POD,breachingPodProfileById,breachingPodProfileForFaction,armedPodProfileForFaction,NARN_ARMED_BREACHING_POD} from './breaching-pod-catalog.mjs';
+import {CENTAURI_BREACHING_POD,LEGACY_CENTAURI_POD,breachingPodProfileById,breachingPodProfileForFaction,armedPodProfileForFaction,NARN_ARMED_BREACHING_POD,RAIDER_MAKO_POD,DRAZI_SHALLANA_POD} from './breaching-pod-catalog.mjs';
 import {extraMarineLimit,inherentMarines,MARINE_COST,podLimit} from './boarding-rules.mjs';
 export {CENTAURI_BREACHING_POD};
 // Retained API for old snapshots and fixtures; not used for new purchases.
 export const TEST_POD=LEGACY_CENTAURI_POD;
 export const isBreachingPod=x=>!!breachingPodProfileById(x?.craftType);
-export const podProfile=h=>!h?.hangar?.lifeboats?breachingPodProfileForFaction(h?.faction):null;
+const isTfs=h=>['Tirrith Free State','tirrith-free-state'].includes(h?.faction)||['civilian-freedom-station','civilian-freedom-station-2258'].includes(h?.id);
+export const podProfile=h=>!h?.hangar?.lifeboats?(isTfs(h)?RAIDER_MAKO_POD:breachingPodProfileForFaction(h?.faction)):null;
+export const armedPodProfile=h=>isTfs(h)?DRAZI_SHALLANA_POD:armedPodProfileForFaction(h?.faction);
 const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
 const int=n=>Number.isInteger(n)&&n>=0;
 export const podPurchaseLimit=podLimit;
@@ -21,7 +23,7 @@ export function boardingPurchase(h,selection={},fighterCount=0,flyerCount=0){
  check([shuttles,fighters,assault,dedicated,extraMarines,armedCount,fighterCount,flyerCount].every(int),'Invalid boarding purchase');
  const count=shuttles+fighters+assault+dedicated,profile=podProfile(h),capacity=podPurchaseLimit(h);
  check(count<=capacity&&(!count||profile),'No pod option or pod limit exceeded');
- const armedProfile=profile&&armedPodProfileForFaction(h.faction);
+ const armedProfile=profile&&armedPodProfile(h);
  check(armedCount<=count&&(!armedCount||armedProfile),'Invalid armed pod quantity or faction');
  check(dedicated<=(h?.hangar?.breachingPods??0),'Dedicated breaching pod slots exceeded');
  check(extraMarines<=extraMarinePurchaseLimit(h),'Extra Marine purchase limit exceeded');
@@ -32,12 +34,12 @@ export function boardingPurchase(h,selection={},fighterCount=0,flyerCount=0){
  check(shuttles<=ordinarySlots,'Ordinary shuttle slots exceeded');
  check(!fighters||fighters+fighterCount<=(h?.hangar?.fighters??0)&&!h?.fixedFighterComplement,'Fighter slots exceeded or fixed complement');
  check(!assault||assault+flyerCount<=(h?.hangar?.assaultShuttles??0),'Assault shuttle slots exceeded');
- return {shuttles,fighters,assault,...(dedicated?{dedicated}:{}),count,extraMarines,...(armedCount?{armedCount}:{}),fighterCount,flyerCount,points:count*(profile?.cost??0)+armedCount*((armedProfile?.cost??0)-(profile?.cost??0))+10*shuttles+MARINE_COST*extraMarines,marineTotal:inherentMarines(h)+2*count+extraMarines,reserve:inherentMarines(h)+count+extraMarines,profile,capacity};
+ return {shuttles,fighters,assault,...(dedicated?{dedicated}:{}),count,extraMarines,...(armedCount?{armedCount}:{}),fighterCount,flyerCount,points:count*(profile?.cost??0)+armedCount*((armedProfile?.cost??0)-(profile?.cost??0))+10*shuttles+MARINE_COST*extraMarines,marineTotal:inherentMarines(h)+2*count+extraMarines,reserve:inherentMarines(h)+count+extraMarines,profile,armedProfile,capacity};
 }
 export function createBreachingPods(ship,purchase){
  let armedRemaining=purchase.armedCount??0;
  return ['shuttles','fighters','assault','dedicated'].flatMap(slot=>Array.from({length:purchase[slot]??0},(_,i)=>{
-  const profile=armedRemaining>0?(armedRemaining--,NARN_ARMED_BREACHING_POD):purchase.profile;
+  const profile=armedRemaining>0?(armedRemaining--,purchase.armedProfile??NARN_ARMED_BREACHING_POD):purchase.profile;
   return {id:ship.id+'-pod-'+slot+'-'+(i+1),kind:'shuttle',craftType:profile.id,owner_id:ship.owner_id,carrierId:ship.id,originalCarrierId:ship.id,label:ship.label+' · '+(profile.variantOf?'Armed Breaching Pod':'Breaching Pod')+' '+slot+' '+(i+1),podSlot:slot,podSlotNumber:i+1+(slot==='assault'?purchase.flyerCount:slot==='fighters'?purchase.fighterCount:0),stats:structuredClone(profile),...(profile.weapon?{weaponHistory:{}}:{}),marineLoaded:true,status:'aboard',damage:0,q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.facing,speed:0};
  }));
 }
