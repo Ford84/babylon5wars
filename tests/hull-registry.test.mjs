@@ -21,3 +21,19 @@ test('registry accepts faction-neutral records without Centauri fallback',()=>{
  assert.throws(()=>createHullRegistry([record,record]));
  assert.throws(()=>createHullRegistry([record],{fallbackId:'unknown'}));
 });
+
+test('reviewed refits report configuration authority in the catalogue without reclassifying their parents',()=>{
+ const groups=new Map();
+ for(const h of BUILTIN_SHIP_CATALOG){
+  if(!h.source?.authority)continue;
+  const key=h.source.classification;
+  groups.set(key,(groups.get(key)??0)+1);
+  assert.deepEqual(h.source,hullProfile(h.id).source);
+ }
+ assert.deepEqual(Object.fromEntries(groups),{'official-aog':11,'community-supplement':4,
+  'expanded-candidate-unverified':4,'fan-made':1,custom:3});
+ assert.match(hullProfile('centauri-asturias-v1-2e-v6-2012').source.authority,/Historical Repair Team/);
+ assert.equal(hullProfile('centauri-asturias-v1-2e-v6').source.authority,undefined);
+ assert.match(hullProfile('narn-tlos-early-v1-2e-rp2').source.authority,/unconfirmed/);
+ assert.equal(hullProfile('narn-tlos-v1-2e-rp2').source.authority,undefined);
+});

@@ -38,7 +38,49 @@ const federationEmShieldArcs=[[210,30],[330,150],[150,330],[30,210]].map(([start
 const federationBase=federationConstellationPropulsionHull();
 const federationSystems=federationBase.scs.systems.map(s=>({...s,damageBoxes:federationSourceCells[s.id],rows:[s.boxes],...(s.kind==='weapon'?{weaponCardId:s.id.startsWith('photon')?'federation-photon-torpedo':s.mountNumber<=4?'federation-medium-phaser-bank':'federation-light-phaser-bank'}:{})}));
 const federationConstellation=attachReviewedModel({...federationBase,scs:{...federationBase.scs,systems:federationSystems},damageDiagram:{totalBoxes:federationSystems.reduce((n,s)=>n+s.damageBoxes.length,0)},hangar:{fighters:0,shuttles:6},id:'federation-constellation-v4-2e-st',scsImage:'/images/federation-constellation-v4-schematic.svg',dataRevision:1,source:{title:'Federation Constellation Patrol Cruiser Version 4: 2E/ST',publication:'Star Trek conversion',revision:'4: 2E/ST',page:1,author:'Tyrel Lohr'},servicePeriod:{start:2285,end:null},shuttles:6,fighterComplement:0,weapons:[...federationConstellationPhaserCards(),federationConstellationPhotonCard()],weaponMounts:Array.from({length:10},(_,i)=>{const n=i+1,photon=n>=5&&n<=8;return {id:(photon?'photon_':'phaser_')+n,weaponId:photon?'federation-photon-torpedo':n<=4?'federation-medium-phaser-bank':'federation-light-phaser-bank',mountNumber:n,section:n<=6?'forward':'aft',armour:photon?2:3,damageBoxes:photon?8:n<=4?6:4,individualGuns:1,firingArcVerified:true,arc:federationArc(...federationWeaponArcs[i])};}),emShieldArcs:federationEmShieldArcs,selectable:true,automaticCombatReady:true,completeForAutomaticCombat:true,verification:{readyForCombat:true,activationBlocked:[]}});
-export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedModel),federationConstellation,CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
+// R1 authority review 37b1282804dfa308499fd7744e7cedd3c7e15301.
+// Only the named configurations were checked. Preserve import evidence and activation decisions.
+const reviewedSources=new Map();
+function recordSources(ids,classification,authority){
+ for(const id of ids)reviewedSources.set(id,{classification,authority});
+}
+recordSources([
+ 'centauri-astur-v2-2e-wcr-1985',
+ 'centauri-astur-v2-2e-wcr-2005',
+ 'centauri-balciron-v3-2e-wcr-1985',
+ 'centauri-balciron-v3-2e-wcr-2005',
+ 'centauri-falenna-v2-2e-wcr-1975',
+ 'centauri-kendari-v3-2e-wcr-1966',
+ 'centauri-navask-v2-2e-wcr-2002',
+ 'centauri-strela-v3-2e-wcr-2003',
+ 'centauri-strela-v3-2e-wcr-2008',
+],'official-aog','Agents of Gaming BW-172, Wars of the Centauri Republic');
+recordSources([
+ 'centauri-capit-v2-2e-s8',
+ 'centauri-garut-v3-2e-s8-2006',
+],'official-aog','Agents of Gaming BW-117, Showdowns-8');
+recordSources([
+ 'centauri-asturias-v1-2e-v6-2005',
+ 'centauri-asturias-v1-2e-v6-2012',
+ 'centauri-equata-v1-2e-v6-2008',
+ 'centauri-ventrus-v1-2e-v6-2007',
+],'community-supplement','Historical Repair Team, 2005. AoG publication unconfirmed.');
+recordSources([
+ 'narn-privateer-lkarus-early-v1-2e-rp2',
+ 'narn-privateer-tlaca-early-v1-2e-rp2',
+ 'narn-tlacran-early-v1-2e-rp2',
+ 'narn-tlos-early-v1-2e-rp2',
+],'expanded-candidate-unverified','Early configuration on the RP2 sheet. AoG release unconfirmed.');
+recordSources(['civilian-freedom-station-2258'],'fan-made',
+ '2258 campaign refit of the 2243 sheet. Revised layout from PR #442. No published refit price.');
+recordSources(['confederation-constellation-v1-2e-st'],'custom',
+ 'Confederation design table 19 governs the statistics. The Federation sheet is the parent only.');
+function attachReviewedSource(h){
+ const review=reviewedSources.get(h.id);
+ if(!review)return h;
+ return {...h,source:{...h.source,...review}};
+}
+export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedSource).map(attachReviewedModel),federationConstellation,CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
 export function createHullRegistry(records,{fallbackId}={}){
  const byId=new Map();
  for(const record of records){

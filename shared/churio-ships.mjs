@@ -10,13 +10,15 @@ const sentri='centauri-sentri-v3-2e-sf';
 const track=(id,x,y,cols,count)=>Array.from({length:count},(_,i)=>{const X=x+(i%cols)*6.75,Y=y+Math.floor(i/cols)*6.75;return {id:id+':'+(i+1),rect:[X,Y,X+6.75,Y+6.75]};});
 const rows=(cols,n)=>Array.from({length:Math.ceil(n/cols)},(_,i)=>Math.min(cols,n-i*cols));
 function addWeapon(h,id,weaponId,mountNumber,section,armour,count,x,y,cols,start,end,coverageDegrees){
- const arc={verified:true,start,end,coverageDegrees,orientation:'forward',source:'House Churio custom refit; proposed exact arc where unspecified'};
+ const arc={verified:true,start,end,coverageDegrees,
+  orientation:coverageDegrees===360?'ship-relative':section,
+  source:weaponId==='twin-array'?'House Churio PR #440, original Primus forward arc':'House Churio campaign refit, Stage 2 and Stage 4 notes'};
  h.weaponMounts.push({id,weaponId,mountNumber,section,armour,damageBoxes:count,arc});
  h.scs.systems.push({id,kind:'weapon',section,armour,verified:true,boxes:count,rows:rows(cols,count),damageBoxes:track(id,x,y,cols,count),weaponCardId:weaponId,mountNumber,displayName:shipWeapon(weaponId).name+' · Mount '+mountNumber});
  const card=h.weapons.find(w=>w.id===weaponId);if(card)card.mounts=h.weaponMounts.filter(m=>m.weaponId===weaponId).length;else h.weapons.push(shipWeapon(weaponId,1));
 }
 function baseVariant(original,id,name,slug,combatPoints,pricing){
- const h=structuredClone(original);Object.assign(h,{id,name,combatPoints,crewQuality:'elite',variantOf:original.id,customRefit:{baseId:original.id,crew:'elite',combatPointsProvisional:true,pricing},uniqueVessel:true,selectable:true,automaticCombatReady:true,completeForAutomaticCombat:true,supportedScenarios:[],scsImage:'/images/'+slug+'-v2-schematic.svg',source:{...original.source,customRevision:'House Churio graphical refit draft 2 (manual test)'},verification:{sourceReviewed:false,readyForCombat:false,manualTestOnly:true}});
+ const h=structuredClone(original);Object.assign(h,{id,name,combatPoints,crewQuality:'elite',variantOf:original.id,customRefit:{baseId:original.id,crew:'elite',combatPointsProvisional:true,pricing},uniqueVessel:true,selectable:true,automaticCombatReady:true,completeForAutomaticCombat:true,supportedScenarios:[],scsImage:'/images/'+slug+'-v2-schematic.svg',source:{...original.source,classification:'custom',authority:'House Churio campaign refit. Scenario price is provisional.',customRevision:'House Churio Stage 2'+(id===VARLA_PRIDO_ID?' with PR #440 Twin Array correction':'')},verification:{sourceReviewed:false,readyForCombat:false,manualTestOnly:true}});
  h.damageDiagram={...original.damageDiagram,status:'custom-refit-draft',verifiedArmour:false};return h;
 }
 function makePrimus(){
