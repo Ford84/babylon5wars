@@ -173,7 +173,10 @@ test('SA10: Freedom Station against all seven House Churio vessels',()=>{
  assert.equal(station.fighters,48);
  assert.equal(station.shuttles,8);
  assert.equal(result.siegeInventory.find(x=>x.id==='b1').fighters,13);
- assert.ok(result.siegeLaunches.some(x=>x.shipId==='r1'&&x.turn===1),'Equipped station must launch fighters on turn one');
+ assert.ok(result.siegeLaunches.some(x=>x.shipId==='r1'&&x.turn<=2),'Equipped station must launch surviving fighters promptly after resolving compulsory hangar losses');
+ // Turn-one incoming fire can impose mandatory hangar losses before the station's
+ // hangar action. Those losses must be resolved before launch on the next turn.
+ if(!result.siegeLaunches.some(x=>x.shipId==='r1'&&x.turn===1))assert.ok(result.siegeHangars.some(x=>x.turn===1&&x.lossRequired>0),'A delayed launch requires compulsory turn-one hangar losses');
  });
 
 // SA10.2E: exercise generic stationary doctrine across independent threats.
