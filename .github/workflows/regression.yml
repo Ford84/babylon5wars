@@ -1,6 +1,9 @@
 name: Simulator regression
 on:
   pull_request:
+  push:
+    branches:
+      - feature/stationary-combat-ai
   workflow_dispatch:
 concurrency:
   group: simulator-regression-${{ github.event.pull_request.number || github.ref }}

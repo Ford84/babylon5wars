@@ -84,3 +84,141 @@ test('committed piercing missile retains visible target EW even when conventiona
  assert.equal(hidden.offensive.a,undefined);
  assert.deepEqual(aiEWCommand({...observation,terrainType:'nebula'},ew,'other').offensive,{});
 });
+
+import {stationaryFireScore} from '../shared/battle-ai-combat.mjs';
+test('stationary batteries prefer effective fire and reduce concentration as expected damage accumulates',()=>{
+ const healthy={damageFraction:0},damaged={damageFraction:.8};
+ assert.ok(stationaryFireScore(15,20,healthy)>stationaryFireScore(10,20,healthy));
+ assert.ok(stationaryFireScore(15,20,healthy,40)<stationaryFireScore(10,20,healthy,0));
+ assert.ok(stationaryFireScore(15,20,damaged,40)<stationaryFireScore(15,20,healthy,40));
+});
+
+import {stationaryDefencePriority,stationaryScreenDemand} from '../shared/battle-ai-combat.mjs';
+test('stationary defence prioritises flak even over unused dual-purpose interceptors',()=>{
+ assert.ok(stationaryDefencePriority({id:'flak-cannon'},{intercept:-3},true)>stationaryDefencePriority({id:'standard-particle-beam'},{intercept:-3},false));
+ assert.ok(stationaryDefencePriority({id:'standard-particle-beam'},{intercept:-3},false)>stationaryDefencePriority({id:'standard-particle-beam'},{intercept:-3},true));
+});
+test('stationary conventional screen uses only nearby visible armed enemies',()=>{
+ const o=aiObservation(fresh(),'bot',own(fresh()),'fire');
+ assert.equal(stationaryScreenDemand(o),2);
+ assert.equal(stationaryScreenDemand({...o,enemies:o.enemies.map(e=>({...e,contactOnly:true}))}),0);
+ assert.equal(stationaryScreenDemand({...o,enemies:[]}),0);
+ assert.equal(stationaryScreenDemand({...o,enemies:o.enemies.map(e=>({...e,q:100,r:100}))}),0);
+});
+
+import {stationaryFighterTargets} from '../shared/battle-ai-combat.mjs';
+test('stationary fighter target selection excludes friendly, concealed and landed flights',()=>{
+ const o={actorId:'bot',ownShip:{q:0,r:0},enemyFighters:[{id:'friendly',kind:'fighter-flight',status:'deployed',owner_id:'bot'},{id:'hidden',kind:'fighter-flight',status:'deployed',owner_id:'p1',contactOnly:true},{id:'landed',kind:'fighter-flight',status:'landed',owner_id:'p1'}]};
+ assert.deepEqual(stationaryFighterTargets(o),[]);
+});
+
+import {stationaryEWAllocation} from '../shared/battle-ai-combat.mjs';
+test('stationary EW distributes locks and retains defensive points under pressure',()=>{
+ const targets=[{id:'a',weight:10},{id:'b',weight:8}];
+ const normal=stationaryEWAllocation(16,16,targets,2),siege=stationaryEWAllocation(16,16,targets,3);
+ assert.ok(normal.offensive.a>0&&normal.offensive.b>0);
+ assert.equal(normal.defensive+Object.values(normal.offensive).reduce((a,b)=>a+b,0),16);
+ assert.ok(siege.defensive>normal.defensive);
+ assert.equal(stationaryEWAllocation(16,3,targets,0).defensive,13);
+ assert.deepEqual(stationaryEWAllocation(16,16,[],0),{offensive:{},defensive:16});
+ assert.ok(stationaryEWAllocation(16,16,[{id:'p',weight:1,piercing:true},...targets],1).offensive.p>=4);
+});
+
+import {stationaryBlastAmmo} from '../shared/battle-ai-combat.mjs';
+test('stationary blast batteries conserve scarce rounds and never invent ammunition',()=>{
+ assert.equal(stationaryBlastAmmo({ammo:{basic:20}},{chance:7}),null);
+ assert.equal(stationaryBlastAmmo({ammo:{basic:20}},{chance:8}),'basic');
+ assert.equal(stationaryBlastAmmo({ammo:{basic:5}},{chance:11}),null);
+ assert.equal(stationaryBlastAmmo({ammo:{basic:5}},{chance:12}),'basic');
+ assert.equal(stationaryBlastAmmo({ammo:{basic:0,penetrating:1}},{chance:14}),'penetrating');
+ assert.equal(stationaryBlastAmmo({ammo:{basic:0,cluster:1}},{defensive:true}),null);
+ assert.equal(stationaryBlastAmmo({ammo:{basic:0}},{chance:20}),null);
+});
+
+import {incomingBallisticThreats} from '../shared/battle-ai-combat.mjs';
+test('revealed saturation salvos retain independent launcher identity and projectile counts',()=>{
+ const a={turn:1,targetId:'station',mode:'saturation',count:6,weaponId:'ballistic-torpedo',mountId:'w1',origin:{q:1,r:2}};
+ const threats=incomingBallisticThreats([{...a,id:'a',sourceId:'demos1'},{...a,id:'b',sourceId:'demos2'},{...a,id:'c',mode:'normal',count:1},{...a,id:'d',cancelled:true},{...a,id:'e',resolved:true},{...a,id:'f',proximity:true},{...a,id:'g',turn:2},{...a,id:'h',targetId:'other'}],1,'station');
+ assert.equal(threats.projectiles,13);assert.equal(threats.saturationSalvos,2);
+ assert.deepEqual(threats.attacks.map(x=>[x.id,x.saturation,x.count]),[['a',true,6],['b',true,6],['c',false,1]]);
+ assert.equal(threats.attacks[1].sourceId,'demos2');
+ assert.deepEqual(incomingBallisticThreats([],1,'station'),{attacks:[],projectiles:0,saturationSalvos:0});
+});
+
+import {expectedSaturationHits,saturationInterceptionValue} from '../shared/ballistic-ship-tier.mjs';
+test('saturation defence uses exact D20 expectation and marginal damage prevention',()=>{
+ assert.equal(expectedSaturationHits(3,16),1.8);
+ assert.equal(expectedSaturationHits(6,24),4);
+ assert.equal(expectedSaturationHits(6,0),0);
+ assert.equal(expectedSaturationHits(0,24),0);
+ const a={count:6,targetNumber:24,damage:11,gain:2};
+ assert.ok(saturationInterceptionValue(a)>0);
+ assert.ok(saturationInterceptionValue({...a,modifier:8})>0);
+ assert.equal(saturationInterceptionValue({...a,modifier:24}),0);
+ assert.equal(saturationInterceptionValue({...a,automatic:6}),0);
+});
+
+import {ballisticInterceptionValue} from '../shared/ai-ballistic-value.mjs';
+test('ballistic interception has no artificial six point cap',()=>{
+ const a={count:1,targetNumber:16,damage:11};
+ assert.ok(ballisticInterceptionValue(a,{modifier:8,gain:2})>0);
+ assert.equal(ballisticInterceptionValue(a,{modifier:16,gain:2}),0);
+ assert.ok(ballisticInterceptionValue({count:3},{modifier:8,gain:2})>0);
+ assert.equal(ballisticInterceptionValue({count:3},{automatic:3,gain:2}),0);
+ assert.ok(ballisticInterceptionValue({count:3},{modifier:0,gain:2})>ballisticInterceptionValue({count:3},{modifier:8,gain:2}));
+});
+
+import {stationaryOpeningBallisticPressure} from '../shared/battle-ai-combat.mjs';
+test('opening ballistic pressure shifts station EW towards defence without exceeding sensor budget',()=>{
+ const targets=[{id:'a',weight:10},{id:'b',weight:8}];
+ assert.equal(stationaryEWAllocation(16,16,targets,3,12).defensive,12);
+ assert.equal(stationaryEWAllocation(16,16,targets,3,0).defensive,10);
+ assert.equal(stationaryEWAllocation(8,8,targets,3,12).defensive,6);
+ assert.equal(stationaryEWAllocation(16,2,targets,3,12).defensive,14);
+ const o=aiObservation(fresh(),'bot',own(fresh()),'ew');
+ assert.equal(stationaryOpeningBallisticPressure({...o,turn:2}),0);
+ assert.equal(stationaryOpeningBallisticPressure({...o,turn:1,enemies:[]}),0);
+ assert.equal(stationaryOpeningBallisticPressure({...o,turn:1,enemies:o.enemies.map(e=>({...e,contactOnly:true}))}),0);
+});
+
+import {stationarySalvoBenefit,stationaryNetDefenceValue} from '../shared/battle-ai-combat.mjs';
+test('SA10.2B.1 marginal saturation defence uses exact D20 expectation and opportunity cost',()=>{
+ const attack={weaponId:'ballistic-torpedo',count:3,targetNumber:12};
+ assert.ok(Math.abs(stationarySalvoBenefit(attack,0,4)-6.6)<1e-9);
+ assert.equal(stationarySalvoBenefit(attack,12,4),0);
+ assert.ok(stationaryNetDefenceValue(6.6,2)>stationaryNetDefenceValue(6.6,12));
+ assert.ok(stationaryNetDefenceValue(6.6,12)<0);
+ const unknown={weaponId:'ballistic-torpedo',count:3};
+ assert.ok(stationarySalvoBenefit(unknown,0,4)>stationarySalvoBenefit(unknown,16,4));
+});
+
+import {stationaryHoldValue,projectedStationTarget} from '../shared/battle-ai-combat.mjs';
+import {rateReadiness} from '../shared/weapon-rate-of-fire.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
+test('SA10.2C: Freedom compares an extra turn of waiting with the printed recharge cycle',()=>{
+ const station=hullProfile('civilian-freedom-station-2258');
+ const history={lastFiredTurn:1,lastActivatedTurn:1};
+ for(const id of ['medium-laser-cannon','heavy-pulse-cannon']){
+  const weapon=station.weapons.find(w=>w.id===id);
+  const ready=turn=>rateReadiness({weapon,history,turn});
+  assert.equal(ready(2).ready,false);
+  assert.equal(ready(3).ready,false);
+  assert.equal(ready(4).ready,true);
+  const turns=ready(4).option.turns;
+  assert.equal(stationaryHoldValue(turns,12),9);
+  assert.ok(stationaryHoldValue(turns,12)>8);
+  assert.ok(stationaryHoldValue(turns,10)<8);
+ }
+ assert.equal(stationaryHoldValue(1,12),0);
+});
+test('SA10.2C: only closing visible motion in arc justifies waiting',()=>{
+ const shooter={id:'r1',q:0,r:0,facing:0,libraryId:'civilian-freedom-station-2258'};
+ const mount=hullProfile(shooter.libraryId).weaponMounts.find(m=>m.id==='w_01');
+ const target={id:'b1',q:9,r:-9,facing:3,travelFacing:3,speed:6};
+ const project=changes=>projectedStationTarget(shooter,{...target,...changes},mount,[]);
+ assert.equal(project({}).q,6);
+ assert.equal(project({travelFacing:0}),null);
+ assert.equal(project({travelFacing:null}),null);
+ assert.equal(project({speed:0}),null);
+ assert.equal(project({q:-9,r:9,travelFacing:0}),null);
+});
