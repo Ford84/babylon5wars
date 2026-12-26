@@ -1,0 +1,42 @@
+{
+  "stage": "R1B.1C.3D.3A.7",
+  "method": "Drive metadata; not independent byte rehash",
+  "rows": [
+    {
+      "id": "18m2r_g8gKRK1C3ZyXp--HEfAYnQF4Zbl",
+      "title": "raider adder light fighter.pdf",
+      "sha256": "085700de19c7d4042d239bf789334fd4c916594db70f61ccbf2c20f88191ce1d",
+      "md5": "2ea08b907e3deb933d686b3870f27b86"
+    },
+    {
+      "id": "1fzdQioQcyi_ajGo_hL6u5LqLrQiOv_34",
+      "title": "raider brigand attack cruiser.pdf",
+      "sha256": "a2ba0f680437bc7f25c88a8c038a490798513c35c73d75d78523161d6d13160e",
+      "md5": "04cbecd956c22285faf252e917ef41cd"
+    },
+    {
+      "id": "1RE52K4dWL9ltZ3tKiHbzoFdfxkdj5yem",
+      "title": "raider corsair.pdf",
+      "sha256": "bd8d7797112723f611caa5d1742f39036d5f4bc7c28dd23e3c84947689cd655d",
+      "md5": "8011e982f6a409222039a6917b82b046"
+    },
+    {
+      "id": "15woTz4epu_KpUbWxBqW2rch6jLmKftwx",
+      "title": "raider looter support cruiser.pdf",
+      "sha256": "af6bbd54c465cb3873dc19e9ed3d4a9bcf13c099b20198854a20f2fca799a6f2",
+      "md5": "43c0aacf7df90dd2e2dd8acc072d18b6"
+    },
+    {
+      "id": "1RvaQfZafVlZ1k0R-4eFp7jpCmx7IVwT2",
+      "title": "civilian passenger liner.pdf",
+      "sha256": "64f9059340478e53629d009de9cc8c4444f43c71f7b5f9a7b3685fcb412cf487",
+      "md5": "0907ca78f10961c6a08777d13a595f5a"
+    },
+    {
+      "id": "1YiXXM0QQeyLqJimEVAekulI41rdZAaQA",
+      "title": "tfs freedom base.pdf",
+      "sha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+      "md5": "53de1507dcc21a8e902434eab807a175"
+    }
+  ]
+}
