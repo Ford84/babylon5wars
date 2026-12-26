@@ -209,3 +209,6 @@ Downloaded original Ships of the Fleet 1-2 PDF (SHA-256 c3bd6bed4dcf2c66ce7dee3a
 
 ### TFS5C.7 — Operational activation submission
 463640e enables the four source-reviewed primary fighter profiles on the development branch, removing the fresh Freedom Station default gate. This is provisional pending consolidated CI and review; alternative Delta-V armament remains a separate configuration outstanding, not represented as a simultaneous weapon. Fighter-specific artwork, special equipment and legacy campaign compatibility are not certified by this commit. No manual regression or merge requested.
+
+### TFS5C.8 — Primary fighter regression acceptance
+User confirmed checks passed following 87bd937. Primary fighter activation and approved 2258 default complement regression accepted. Alternative Delta-V armament, fighter-specific artwork, special-equipment binding review and legacy campaign compatibility remain outstanding; do not treat regression success as certification of those items. No manual rerun requested.
