@@ -1,0 +1,501 @@
+{
+  "stage": "R1B.1C.3D.3A.7",
+  "baseline": "52ab4627e31b24b94ab9a20a306d906f700c71bf",
+  "status": "partial inventory; checksums and unofficial descendants pending",
+  "folders": [
+    {
+      "id": "1WLu5cFoPW60Q1LJLdIKMfSmZa1P3BYuo",
+      "title": "Showdowns-8",
+      "next": null,
+      "files": [
+        {
+          "id": "18m2r_g8gKRK1C3ZyXp--HEfAYnQF4Zbl",
+          "title": "raider adder light fighter.pdf",
+          "mime": "application/pdf",
+          "size": "45973"
+        },
+        {
+          "id": "1fzdQioQcyi_ajGo_hL6u5LqLrQiOv_34",
+          "title": "raider brigand attack cruiser.pdf",
+          "mime": "application/pdf",
+          "size": "79210"
+        },
+        {
+          "id": "1RE52K4dWL9ltZ3tKiHbzoFdfxkdj5yem",
+          "title": "raider corsair.pdf",
+          "mime": "application/pdf",
+          "size": "79667"
+        },
+        {
+          "id": "15woTz4epu_KpUbWxBqW2rch6jLmKftwx",
+          "title": "raider looter support cruiser.pdf",
+          "mime": "application/pdf",
+          "size": "107335"
+        }
+      ]
+    },
+    {
+      "id": "1Mw4aNrdyAuoxksMx3yCxW03ZQ_UK4253",
+      "title": "Ships of the Fleet",
+      "next": null,
+      "files": [
+        {
+          "id": "11jjbVgSSeQEXppQbBHQm8tyBtWN1xLrG",
+          "title": "civilian bulk freighter.pdf",
+          "mime": "application/pdf",
+          "size": "186038"
+        },
+        {
+          "id": "1zL-coDBZSyMLbCC3t-Syav79ua7TR8oJ",
+          "title": "civilian commercial freighter.pdf",
+          "mime": "application/pdf",
+          "size": "165576"
+        },
+        {
+          "id": "19eMGPXzQkv7aDvQmtcw6-qWrywCWHcz8",
+          "title": "civilian fast freighter.pdf",
+          "mime": "application/pdf",
+          "size": "157401"
+        },
+        {
+          "id": "1GRY1kW6eBG_38pRCpBPl1BFgNhyqLI95",
+          "title": "civilian fixed jump gate.pdf",
+          "mime": "application/pdf",
+          "size": "222741"
+        },
+        {
+          "id": "1A6u6PzludEXqT63pTGXBEsj0Iv0y-IKP",
+          "title": "civilian luxury liner.pdf",
+          "mime": "application/pdf",
+          "size": "186288"
+        },
+        {
+          "id": "1XmO-D4e8qIaOlJ2nr-H87a4vJBfS5dPl",
+          "title": "civilian missile barge.pdf",
+          "mime": "application/pdf",
+          "size": "239364"
+        },
+        {
+          "id": "1SQ9kgLzZxUh8tCPzQfWHr5UGcBpcSObC",
+          "title": "civilian ore barge.pdf",
+          "mime": "application/pdf",
+          "size": "202276"
+        },
+        {
+          "id": "1_DG2eH4B4g0q1k08L6MtLPlOF6tjKsu7",
+          "title": "civilian pirate hunter.pdf",
+          "mime": "application/pdf",
+          "size": "158238"
+        },
+        {
+          "id": "1nds25Pu1swsXL_4kSSFM5o3UaoSrWzXd",
+          "title": "civilian q-ship.pdf",
+          "mime": "application/pdf",
+          "size": "188523"
+        },
+        {
+          "id": "19SxhK8SdOJ_o87H5L_E_dHL20t3jhRgE",
+          "title": "civilian small base.pdf",
+          "mime": "application/pdf",
+          "size": "173692"
+        },
+        {
+          "id": "1tpblUmy6pvraqWsDguLFyuyHOxKvOnGj",
+          "title": "civilian tanker.pdf",
+          "mime": "application/pdf",
+          "size": "168532"
+        },
+        {
+          "id": "1UYIboD2c4Fuyr-d4uIGEObAANjJXUFwn",
+          "title": "jyd converted lias.pdf",
+          "mime": "application/pdf",
+          "size": "202573"
+        },
+        {
+          "id": "1RVDEGr4402oI7bJQNnazxkMnVgFi-y7A",
+          "title": "legion augustus pinnace.pdf",
+          "mime": "application/pdf",
+          "size": "190707"
+        },
+        {
+          "id": "1czx4C_BcjhdLFuuGQ7j3nWxuDfqCrfUH",
+          "title": "legion starjammer.pdf",
+          "mime": "application/pdf",
+          "size": "223749"
+        },
+        {
+          "id": "1BNiNvAWlqxPZ0dRN9ly6ehtbe0FZ9f0s",
+          "title": "raider battlewagon v3.pdf",
+          "mime": "application/pdf",
+          "size": "219812"
+        },
+        {
+          "id": "1wbNpoxw-fU4-SCdeHm7ZLG2XVQXDxwQK",
+          "title": "raider delta-v light fighter v3.pdf",
+          "mime": "application/pdf",
+          "size": "170567"
+        },
+        {
+          "id": "1gbM3EANtArHeSObtgr1BeRPNCXDaQC65",
+          "title": "raider dragonship.pdf",
+          "mime": "application/pdf",
+          "size": "221938"
+        },
+        {
+          "id": "1fHlwbfARE3M4zW6PpnoiFggmxZ_sD31z",
+          "title": "raider sanctuary base.pdf",
+          "mime": "application/pdf",
+          "size": "226983"
+        },
+        {
+          "id": "115j-QXJUZoWLMENgFY1BGkViNLehs6h5",
+          "title": "raider schooner.pdf",
+          "mime": "application/pdf",
+          "size": "171332"
+        },
+        {
+          "id": "1lsTFzqTGQJ6Q9qEECOTBAMjEwqdfZtxS",
+          "title": "raider strike carrier.pdf",
+          "mime": "application/pdf",
+          "size": "199647"
+        },
+        {
+          "id": "1xoKv9x9Pa1QLz0UGfv2n1490UgZ-JDaS",
+          "title": "raider wolf raider.pdf",
+          "mime": "application/pdf",
+          "size": "122040"
+        },
+        {
+          "id": "1Au6dR_CYL-PsLGD-3Q3TuX98dN4421GI",
+          "title": "tfs system monitor.pdf",
+          "mime": "application/pdf",
+          "size": "215220"
+        }
+      ]
+    },
+    {
+      "id": "1KP_9X84PvAdCYzSArNMq6RwRy0FkucWN",
+      "title": "Raiders-1",
+      "next": null,
+      "files": [
+        {
+          "id": "1RvaQfZafVlZ1k0R-4eFp7jpCmx7IVwT2",
+          "title": "civilian passenger liner.pdf",
+          "mime": "application/pdf",
+          "size": "186974"
+        },
+        {
+          "id": "1DNLjovW-ZfAPOghsVY4pvpz98kdTaQCd",
+          "title": "civilian tug.pdf",
+          "mime": "application/pdf",
+          "size": "155909"
+        },
+        {
+          "id": "1iup1HFt2kt1oUT6eoibRoUdfTPJsOuy2",
+          "title": "iml armed transport.pdf",
+          "mime": "application/pdf",
+          "size": "184823"
+        },
+        {
+          "id": "1JVaw_GryQfjH0IMHxZSUrzovWWmJU_KI",
+          "title": "iml attack cruiser.pdf",
+          "mime": "application/pdf",
+          "size": "168187"
+        },
+        {
+          "id": "1mQuL1y3RidsZhA_G2jAvTBXwa8ZgJnt8",
+          "title": "iml missile frigate.pdf",
+          "mime": "application/pdf",
+          "size": "161921"
+        },
+        {
+          "id": "1Ma4hqJJAWp1HsdixezbK5VLvlUuKjzeQ",
+          "title": "jyd converted tethys.pdf",
+          "mime": "application/pdf",
+          "size": "169245"
+        },
+        {
+          "id": "1ZDsF1Rgdk-nccU_sYTTDzF25dIJXhODX",
+          "title": "raider barque.pdf",
+          "mime": "application/pdf",
+          "size": "183318"
+        },
+        {
+          "id": "1cysK7qWgSDlG3P7DixKw4PKLfwHrJOju",
+          "title": "raider brigantine.pdf",
+          "mime": "application/pdf",
+          "size": "189195"
+        },
+        {
+          "id": "1Yx6ojcvxDB1o1kZjp_9ZE9iVD-ALNeAk",
+          "title": "raider double-v medium fighter.pdf",
+          "mime": "application/pdf",
+          "size": "184253"
+        },
+        {
+          "id": "1BL8NMYrqsMbVAmVGnWXrHVkjUDMlWOjb",
+          "title": "raider felucca.pdf",
+          "mime": "application/pdf",
+          "size": "163544"
+        },
+        {
+          "id": "1aYXdCyV0yU2FGgssigibzDKIY_sJOse0",
+          "title": "raider galleon.pdf",
+          "mime": "application/pdf",
+          "size": "198861"
+        },
+        {
+          "id": "1_qxGgv9QigFW2SZaZj4EA47Qx586RYh2",
+          "title": "raider gunboat LCV.pdf",
+          "mime": "application/pdf",
+          "size": "187677"
+        },
+        {
+          "id": "1OdyyhO_O2j5MIAheW_KMaqsg0zNcqbgE",
+          "title": "raider sloop.pdf",
+          "mime": "application/pdf",
+          "size": "162515"
+        },
+        {
+          "id": "1Jh-bxM9RIGVWKmaS1Vr3M7CnJWoaOJ2j",
+          "title": "raider xebec.pdf",
+          "mime": "application/pdf",
+          "size": "165618"
+        },
+        {
+          "id": "1cFp6r0tyDfxyINTW8z6O_rRuIZudBRHy",
+          "title": "tfs blockade runner.pdf",
+          "mime": "application/pdf",
+          "size": "161465"
+        },
+        {
+          "id": "1YiXXM0QQeyLqJimEVAekulI41rdZAaQA",
+          "title": "tfs freedom base.pdf",
+          "mime": "application/pdf",
+          "size": "196658"
+        }
+      ]
+    },
+    {
+      "id": "12JuH1iy1RVhb7RSkP2qYEFnAVijSarfG",
+      "title": "Variants-4",
+      "next": null,
+      "files": [
+        {
+          "id": "1GRurVfHgYZbpMEY70J3Hz8NdJl-pSKC-",
+          "title": "raider assault sloop.pdf",
+          "mime": "application/pdf",
+          "size": "56971"
+        }
+      ]
+    },
+    {
+      "id": "15ddFtzYirF6-O03rdKLy8FcSrmgdYGjB",
+      "title": "Showdowns-3",
+      "next": null,
+      "files": [
+        {
+          "id": "1VOi1Mo19CVHhvn3uuSCJuChIRZFfrd4m",
+          "title": "legion gladius.pdf",
+          "mime": "application/pdf",
+          "size": "161941"
+        }
+      ]
+    },
+    {
+      "id": "1OeJeWB43GNRBljYJrF5dnPtbQjPHgfEc",
+      "title": "Variants-6",
+      "next": null,
+      "files": [
+        {
+          "id": "1nzxnDNBhe8CtocHYQxJeoGvr6jCrikF1",
+          "title": "raider pillager advanced cruiser.pdf",
+          "mime": "application/pdf",
+          "size": "50160"
+        },
+        {
+          "id": "1-NReDi7iIjrjTjp5kLFVuSeZPKAC9dP6",
+          "title": "raider ruffian cruiser.pdf",
+          "mime": "application/pdf",
+          "size": "52526"
+        },
+        {
+          "id": "1BcevdVSmPOIb4LDKSvqqVCkVZCvOFfo1",
+          "title": "raider thirsta gunship.pdf",
+          "mime": "application/pdf",
+          "size": "45385"
+        }
+      ]
+    },
+    {
+      "id": "1Df939F9Td-JsT4VIfjwRsuAz4f_nfj_j",
+      "title": "Raiders-2",
+      "next": null,
+      "files": [
+        {
+          "id": "1PIJJLVADORWophL2EFX3BnZukInM0pZr",
+          "title": "Civilian Skylark Transport.pdf",
+          "mime": "application/pdf",
+          "size": "276250"
+        },
+        {
+          "id": "1KEMxcVf_tnRd6t5CAP9wT4Y3uT31LafM",
+          "title": "Raider aspar corvette.pdf",
+          "mime": "application/pdf",
+          "size": "220846"
+        },
+        {
+          "id": "1qYVeaIZWcozOHMX5Jz9BUIA9v49bwrNS",
+          "title": "raider cobra light fighter.pdf",
+          "mime": "application/pdf",
+          "size": "213770"
+        },
+        {
+          "id": "15QNNAm3xz-2O61KjJ_HKkWPEH2wyZBRY",
+          "title": "Raider Galleas.pdf",
+          "mime": "application/pdf",
+          "size": "754654"
+        },
+        {
+          "id": "1r2fqwIA6rFBB62kSf5OnEBdKCgvwMIFc",
+          "title": "Raider Hawk Frigate.pdf",
+          "mime": "application/pdf",
+          "size": "211059"
+        },
+        {
+          "id": "12Ur20Ffm95mUeMSfvOLvv5y6NFhac0Jh",
+          "title": "raider hybrid saucer.pdf",
+          "mime": "application/pdf",
+          "size": "682837"
+        },
+        {
+          "id": "1Fq9YmNlz6uzEKUchAorjJVtCXV6M4krP",
+          "title": "Raider Ma'Ri'e Light Carrier.pdf",
+          "mime": "application/pdf",
+          "size": "411309"
+        },
+        {
+          "id": "1MJEtVZOWVee6eGN-nP8zc1Ph1rePr885",
+          "title": "Raider Ma'Ri'u Frigate.pdf",
+          "mime": "application/pdf",
+          "size": "412572"
+        },
+        {
+          "id": "15Ow0mi2U3AV2DOHjJCwp0Cfm53CGGs1h",
+          "title": "Raider Pinnace.pdf",
+          "mime": "application/pdf",
+          "size": "215510"
+        },
+        {
+          "id": "1lzir7HFYkymNlYRd9C3gODKwI8aikj09",
+          "title": "Raider Skiff.pdf",
+          "mime": "application/pdf",
+          "size": "214704"
+        },
+        {
+          "id": "1Zf9bEG3drve7N8U7OFOACgkgdvJV9raK",
+          "title": "Raider Uid'Ac'e Cruiser.pdf",
+          "mime": "application/pdf",
+          "size": "49087"
+        }
+      ]
+    },
+    {
+      "id": "1HIkxVaThHxdA_7F6JwmLIo4QjLAZ0C8i",
+      "title": "Unofficial",
+      "next": null,
+      "files": [
+        {
+          "id": "1pUWwtP9BbXc1jYLvDUYAMiQkfbwfob0f",
+          "title": "Jason Stadnyk",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1uGNDpPxtmiSsCjQj5c6Bkvmm72L4itj5",
+          "title": "The Great Machine",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1gCYAfpkOAqFpnilvz_V6HfH6LlBamjkS",
+          "title": "Crusade-1 (bondp99)",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1hNZE7f6Pp4wsR2kIL6XTi0OxFs4MJ0Y7",
+          "title": "Orion Station",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1mong_KJ1HO9s_T4TAPrQ8powlq2ctQVa",
+          "title": "Babcom",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1wpP1mSqogEGRo4R-V6laNBgxe23mGpLj",
+          "title": "Richard Bax",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1pg7YQA66k7S8arrpbGj8pN6oH4vJwUMX",
+          "title": "Bondp99",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1jumAt8M1qR28paJd1-nYQPL4LaLiKIKk",
+          "title": "Krieg",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1hR8RFXWRL6hTtqCms9f1m_KXMCI1PXRp",
+          "title": "Kizarvexis",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1OJoZc-F0L5Gj_yd1UIeXudZUhEu0-9mu",
+          "title": "Fred Moehrle",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "18gAEiqeeQo4DRwbPlSW3MjtYvxvqBY03",
+          "title": "other",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1rRp3PdJaJxNZNgsDgQtBYPvepTOrnCUp",
+          "title": "Gen. Lefcourt's Shipyard",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1cUr4vojnc6NzNI_qGclg3093Lt6T_XmP",
+          "title": "Hyperion",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "12Zyo1LDInRFOHqxPEYpP2H7VxM1W69-L",
+          "title": "SWO Daddy",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        },
+        {
+          "id": "1yCE9lmhxjbvjUFM3lsDDNdworxdKCfIp",
+          "title": "Variant Submissions Rejects",
+          "mime": "application/vnd.google-apps.folder",
+          "size": null
+        }
+      ]
+    }
+  ]
+}
