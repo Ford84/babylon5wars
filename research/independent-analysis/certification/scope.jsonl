@@ -1,0 +1,314 @@
+{"id":"centauri-vorchan-v3-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-vorchar-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-mograth-v2-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-mogratti-v2-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-primus-v3-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-secundus-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-centurion-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-covran-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-maximus-v2-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-altarian-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-altarian-magnus-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-darkner-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-darmoti-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-elutarian-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-haven-v2-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-kutai-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-octurion-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-sulust-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-vasachi-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-kendari-v3-2e-wcr","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"centauri-kendari-v3-2e-wcr-1966","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"centauri-ventrus-v1-2e-v6","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"centauri-ventrus-v1-2e-v6-2007","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"centauri-amar-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-balvarin-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-balvarix-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-decurion-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-altaron-v2-2e-v4","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-accelerator-primus-v1-2e-s5","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-emperors-transport-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-kendari-upgraded-v2-2e-sf2","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-primus-maximus-v2-2e-v4","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-accelerator-primus-v1-2e-s5-2206","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-kendari-upgraded-v2-2e-sf2-2196","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-sharlin-v3-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-tinashi-v3-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-leshath-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-letann-v2-2e-sf2","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-morshin-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-shantavi-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-tigara-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-ashinta-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-grey-sharlin-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-neshatan-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-rolentha-v2-2e-sf2","population":"heavy-combat","differences":3,"scope":"inventory only"}
+{"id":"minbari-sharaal-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-tigarin-v4-2e-v4","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-tradana-v1-2e-s3","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"minbari-trolata-v4-2e-v4","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-esharan-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-rogata-v2-2e-sf","population":"heavy-combat","differences":3,"scope":"inventory only"}
+{"id":"minbari-retlata-v2-2e-sf2","population":"heavy-combat","differences":3,"scope":"inventory only"}
+{"id":"minbari-shargoti-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-torotha-v2-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"minbari-troligan-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-shaveen-v1-2e-rpp","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"minbari-shaveen-police-leader-v3-2e-v4","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"minbari-rolatha-v1-2e-rp2","population":"medium","differences":1,"scope":"inventory only"}
+{"id":"narn-rongoth-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"narn-rothan-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"narn-gquan-v3-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-glan-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-gquonth-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-gtal-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-gstor-v2-2e-sf2","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-tloth-v3-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-trann-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-tnarr-v2-2e-sf2","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-katoc-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"narn-katan-v2-2e-v4","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"narn-thentus-v2-2e-sf","population":"medium","differences":2,"scope":"inventory only"}
+{"id":"narn-heavy-thentus-v2-2e-sf2","population":"medium","differences":3,"scope":"inventory only"}
+{"id":"narn-gkarith-v2-2e-sf","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"narn-gsten-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-trakk-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"narn-tnorr-v2-2e-sf2","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"narn-varnic-v2-2e-sf","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"narn-varloth-v2-2e-sf","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"narn-vakar-v2-2e-v4","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"narn-shokar-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-shokos-v2-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"narn-shokov-v2-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"narn-bintak-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-dagkar-v2-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"narn-arcismus-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-tlacran-v1-2e-rp2","population":"medium","differences":1,"scope":"inventory only"}
+{"id":"narn-tlos-v1-2e-rp2","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-privateer-lkarus-v1-2e-rp2","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-lkarus-v1-2e-rpp2","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-ashinar-v1-2e-babcom","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-ashinar-v1-2e-babcom-2067","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-tinshara-v1-2e-babcom","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-tinshara-v1-2e-babcom-2053","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-torotha-upgraded-v1-r1","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"minbari-neshati-v1-r1","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-sharzha-v1-2e-babcom","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"minbari-black-star-ii-v1-2e-g","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"minbari-blue-dwarf-v1-4-r1","population":"light-craft","differences":0,"scope":"inventory only"}
+{"id":"minbari-drala-fi-v1-r1","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"narn-dsharda-v1-2e-rp2","population":"light-craft","differences":1,"scope":"inventory only"}
+{"id":"narn-dsharda-pulse-v1-2e-rp2","population":"light-craft","differences":1,"scope":"inventory only"}
+{"id":"narn-dtarn-plasma-v4-2e-v4","population":"light-craft","differences":0,"scope":"inventory only"}
+{"id":"narn-dtarn-escort-v4-2e-v4","population":"light-craft","differences":0,"scope":"inventory only"}
+{"id":"narn-dtarn-pulse-v4-2e-v4","population":"light-craft","differences":0,"scope":"inventory only"}
+{"id":"narn-dtarn-attack-v4-2e-v4","population":"light-craft","differences":0,"scope":"inventory only"}
+{"id":"narn-privateer-lshon-v1-2e-rp2","population":"light-craft","differences":1,"scope":"inventory only"}
+{"id":"narn-privateer-lshon-pulse-v1-2e-rp2","population":"light-craft","differences":1,"scope":"inventory only"}
+{"id":"narn-dagkur-v1-2e-s9","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"narn-privateer-tlaca-v1-2e-rp2","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"narn-privateer-lkarus-early-v1-2e-rp2","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"narn-privateer-tlaca-early-v1-2e-rp2","population":"medium","differences":1,"scope":"inventory only"}
+{"id":"narn-tlacran-early-v1-2e-rp2","population":"medium","differences":2,"scope":"inventory only"}
+{"id":"narn-tlos-early-v1-2e-rp2","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"centauri-phalanx-v2-2e-sf","population":"orbital-satellite","differences":0,"scope":"inventory only"}
+{"id":"minbari-sheganna-v2-2e-sf","population":"orbital-satellite","differences":1,"scope":"inventory only"}
+{"id":"narn-tgan-v2-2e-sf","population":"orbital-satellite","differences":0,"scope":"inventory only"}
+{"id":"centauri-javelin-v1-2e-rp2","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-jenas-v3-2e-wcr","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-lupa-escort-v2-2e-v4","population":"light-craft","differences":1,"scope":"inventory only"}
+{"id":"centauri-lupa-matter-v2-2e-v4","population":"light-craft","differences":1,"scope":"inventory only"}
+{"id":"centauri-lupa-particle-v2-2e-v4","population":"light-craft","differences":1,"scope":"inventory only"}
+{"id":"centauri-lupa-plasma-v2-2e-v4","population":"light-craft","differences":1,"scope":"inventory only"}
+{"id":"centauri-plasma-kutai-v1-2e-s5","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-plasma-kutai-v1-2e-s5-2206","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-privateer-mogortha-v1-2e-rp2","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-tatros-v3-2e-wcr","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-navask-v2-2e-wcr","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-navask-v2-2e-wcr-2002","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-privateer-alzara-v1-2e-rp2","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-privateer-lessara-v1-2e-rp2","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-balciron-v3-2e-wcr","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-balciron-v3-2e-wcr-1985","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-balciron-v3-2e-wcr-2005","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-balcirax-v3-2e-wcr","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-balsavor-v1-2e-v6","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-balsavor-v1-2e-v6-2005","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"narn-jadul-v2-2e-sf","population":"base","differences":1,"scope":"inventory only"}
+{"id":"narn-jastat-v2-2e-sf","population":"base","differences":1,"scope":"inventory only"}
+{"id":"centauri-varilon-v1-2e-v6","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-varilon-v1-2e-v6-2005","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-privateer-pillum-v1-2e-v6","population":"capital","differences":1,"scope":"inventory only"}
+{"id":"earth-artemis-v2-2e-sf","population":"heavy-combat","differences":2,"scope":"inventory only"}
+{"id":"earth-hermes-v2-2e-sf","population":"heavy-combat","differences":3,"scope":"inventory only"}
+{"id":"earth-olympus-v3-2e-sf","population":"heavy-combat","differences":2,"scope":"inventory only"}
+{"id":"earth-tethys-v2-2e-sf","population":"medium","differences":2,"scope":"inventory only"}
+{"id":"earth-hyperion-v3-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-nova-v3-2e-sf","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"earth-omega-v3-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-oracle-v2-2e-sf","population":"capital","differences":3,"scope":"inventory only"}
+{"id":"earth-orestes-v2-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-artemis-escort-frigate-v2-2e-sf","population":"heavy-combat","differences":3,"scope":"inventory only"}
+{"id":"earth-cronos-attack-frigate-v2-2e-sf2","population":"heavy-combat","differences":2,"scope":"inventory only"}
+{"id":"earth-hyperion-rail-cruiser-v2-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-tethys-laser-boat-v2-2e-sf","population":"medium","differences":2,"scope":"inventory only"}
+{"id":"earth-tethys-police-leader-v2-2e-sf","population":"medium","differences":2,"scope":"inventory only"}
+{"id":"earth-olympus-gunship-v2-2e-sf","population":"heavy-combat","differences":2,"scope":"inventory only"}
+{"id":"earth-artemis-gunship-v1-2-2e-s10","population":"heavy-combat","differences":2,"scope":"inventory only"}
+{"id":"earth-tethys-plasma-boat-v1-2e-v3","population":"medium","differences":2,"scope":"inventory only"}
+{"id":"earth-oracle-light-cruiser-v1-2e-v3","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"earth-tethys-missile-boat-v2-2e-sf","population":"medium","differences":2,"scope":"inventory only"}
+{"id":"earth-artemis-alpha-v1-2e-v3","population":"heavy-combat","differences":2,"scope":"inventory only"}
+{"id":"earth-laertes-police-corvette-v1-2e-v3","population":"medium","differences":1,"scope":"inventory only"}
+{"id":"earth-hecate-alpha-v1-2e-v3","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-hyperion-patrol-cruiser-v2-2e-v4","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"earth-hyperion-pulse-cruiser-v2-2e-sf","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"earth-olympus-alpha-v1-2e-dw","population":"heavy-combat","differences":2,"scope":"inventory only"}
+{"id":"earth-hyperion-alpha-v1-2e-dw","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-hyperion-missile-cruiser-v2-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-hecate-beta-v1-2e-v3","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"earth-avenger-beta-v2-2e-sf2","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-avenger-v2-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-poseidon-v2-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-osat-standard-v2-2e-sf","population":"orbital-satellite","differences":0,"scope":"inventory only"}
+{"id":"earth-osat-heavy-alpha-v2-2e-sf","population":"orbital-satellite","differences":0,"scope":"inventory only"}
+{"id":"earth-osat-heavy-beta-v2-2e-sf","population":"orbital-satellite","differences":0,"scope":"inventory only"}
+{"id":"earth-orion-v2-2e-sf","population":"base","differences":0,"scope":"inventory only"}
+{"id":"earth-hyperion-command-cruiser-v2-2e-sf","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"vorlon-battle-destroyer-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-lias-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"earth-delphi-v1-2e-s3","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-omega-pulse-v2-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-orestes-gamma-v2-2e-sf2","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"earth-sagittarius-v2-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-nova-alpha-v2-2e-sf2","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"earth-omega-command-destroyer-v2-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-apollo-v2-2e-sf2","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-warlock-v1-2e-s3","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"earth-hyperion-aegis-cruiser-v2-2e-sf","population":"capital","differences":4,"scope":"inventory only"}
+{"id":"centauri-astur-v2-2e-wcr","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-astur-v2-2e-wcr-1985","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-astur-v2-2e-wcr-2005","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-falenna-v2-2e-wcr","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-falenna-v2-2e-wcr-1975","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-garut-v3-2e-s8","population":"enormous-survey","differences":0,"scope":"inventory only"}
+{"id":"centauri-garut-v3-2e-s8-2006","population":"enormous-survey","differences":0,"scope":"inventory only"}
+{"id":"vorlon-light-cruiser-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"vorlon-destroyer-escort-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"vorlon-scout-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"vorlon-transport-v2-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-kraken-v2-2e-sf","population":"base","differences":0,"scope":"inventory only"}
+{"id":"centauri-marcanos-v2-2e-sf","population":"base","differences":0,"scope":"inventory only"}
+{"id":"vorlon-dreadnought-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"vorlon-heavy-carrier-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"vorlon-heavy-cruiser-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"vorlon-light-carrier-v2-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"vorlon-heavy-destroyer-v1-2e-wa","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"vorlon-strike-cruiser-v1-2e-wa","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-dargan-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"vorlon-planet-killer-v2-2e-sf","population":"planet-killer","differences":4,"scope":"inventory only"}
+{"id":"centauri-falassa-v1-2e-v6","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-tacit-v3-2e-wcr","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-tacit-v3-2e-wcr-1990","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-taras-v1-2e-v6","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-celerian-v4-2e-wcr","population":"capital","differences":1,"scope":"inventory only"}
+{"id":"centauri-celerian-v4-2e-wcr-1975","population":"capital","differences":1,"scope":"inventory only"}
+{"id":"centauri-celerian-v4-2e-wcr-2007","population":"capital","differences":1,"scope":"inventory only"}
+{"id":"centauri-kasta-v3-2e-wcr","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-kasta-v3-2e-wcr-2007","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-nalor-v3-2e-wcr","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-nalor-v3-2e-wcr-1975","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-optine-v3-2e-wcr","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-optine-v3-2e-wcr-1966","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-optine-v3-2e-wcr-2005","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-valtor-v3-2e-wcr","population":"capital","differences":1,"scope":"inventory only"}
+{"id":"centauri-valtor-v3-2e-wcr-1966","population":"capital","differences":1,"scope":"inventory only"}
+{"id":"centauri-aurillia-v1-2e-v6","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-aurillia-v1-2e-v6-1985","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-aurillia-v1-2e-v6-2010","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-centaurum-v2-2e-wcr","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-centaurum-v2-2e-wcr-2005","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-sakar-v3-2e-wcr","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-sakar-v3-2e-wcr-1980","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-talvan-v2-2e-wcr","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-talvan-v2-2e-wcr-1990","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-talvan-v2-2e-wcr-2006","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"shadow-patrol-cruiser-v1-2e-wa","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"shadow-destroyer-v2-2e-sf","population":"medium","differences":1,"scope":"inventory only"}
+{"id":"shadow-scout-v2-2e-sf","population":"medium","differences":1,"scope":"inventory only"}
+{"id":"shadow-strike-destroyer-v4-2e-v4","population":"medium","differences":1,"scope":"inventory only"}
+{"id":"shadow-carrier-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"shadow-cruiser-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"shadow-dreadnought-v2-2e-sf","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-civilian-freighter-v1-2e-rp2","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-orto-v3-2e-wcr","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-virlisi-v3-2e-s8","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-armus-v2-2e-s8","population":"capital","differences":1,"scope":"inventory only"}
+{"id":"centauri-asturias-v1-2e-v6","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-asturias-v1-2e-v6-2005","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-asturias-v1-2e-v6-2012","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-capit-v2-2e-s8","population":"capital","differences":1,"scope":"inventory only"}
+{"id":"centauri-light-transport-armed-v1-2e-rp2","population":"light-craft","differences":0,"scope":"inventory only"}
+{"id":"centauri-light-transport-v1-2e-rp2","population":"light-craft","differences":0,"scope":"inventory only"}
+{"id":"shadow-battle-cruiser-v1-2e-wa","population":"capital","differences":1,"scope":"inventory only"}
+{"id":"shadow-patrol-cruiser-v1-2e-wa-primordial","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"shadow-cruiser-v2-2e-sf-primordial","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"shadow-carrier-v2-2e-sf-primordial","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"shadow-dreadnought-v2-2e-sf-primordial","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-strela-v3-2e-wcr","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"centauri-strela-v3-2e-wcr-2003","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"centauri-strela-v3-2e-wcr-2008","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"centauri-equata-v1-2e-v6","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"centauri-equata-v1-2e-v6-2008","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"centauri-centaurum-upgraded-v1-2e-s5","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-optine-upgraded-v1-2e-s5","population":"capital","differences":0,"scope":"inventory only"}
+{"id":"centauri-talvan-upgraded-v1-2e-s5","population":"capital","differences":1,"scope":"inventory only"}
+{"id":"shadow-regeneration-outpost-v2-2e-sf","population":"regeneration-outpost","differences":0,"scope":"inventory only"}
+{"id":"centauri-daverous-v2-2e-wcr","population":"base","differences":0,"scope":"inventory only"}
+{"id":"centauri-legion-a-v2-2e-wcr","population":"orbital-satellite","differences":1,"scope":"inventory only"}
+{"id":"centauri-legion-b-v2-2e-wcr","population":"orbital-satellite","differences":1,"scope":"inventory only"}
+{"id":"centauri-worthus-v2-2e-wcr","population":"base","differences":4,"scope":"inventory only"}
+{"id":"centauri-privateer-cestus-v1-2e-v6","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"centauri-privateer-dux-v1-2e-v6","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"confederation-constellation-v1-2e-st","population":"heavy-combat","differences":4,"scope":"inventory only"}
+{"id":"civilian-freedom-station","population":"base","differences":1,"scope":"inventory only"}
+{"id":"civilian-freedom-station-2258","population":"base","differences":5,"scope":"inventory only"}
+{"id":"federation-constellation-v4-2e-st","population":"heavy-combat","differences":6,"scope":"inventory only"}
+{"id":"civilian-passenger-liner-v1-2e-rpp","population":"heavy-combat","differences":2,"scope":"inventory only"}
+{"id":"centauri-demos-v3-2e-sf","population":"heavy-combat","differences":0,"scope":"inventory only"}
+{"id":"minbari-white-star-v3-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"minbari-white-star-command-v2-2e-sf","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"minbari-white-star-scout-v15-r1","population":"medium","differences":0,"scope":"inventory only"}
+{"id":"centauri-primus-varla-prido","population":"capital","differences":2,"scope":"inventory only"}
+{"id":"centauri-mograth-churio","population":"medium","differences":2,"scope":"inventory only"}
+{"id":"centauri-glaive-v2-2e-wcr","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"centauri-phalan-i-v1-2e-v6","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"centauri-phalan-i-v1-2e-v6-hot","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"centauri-phalan-m-v2-2e-wcr","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"centauri-phalan-v2-2e-wcr","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"centauri-razarik-v2-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"centauri-razik-v2-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"centauri-rutarian-v2-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"centauri-sentri-v3-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"centauri-sitara-v2-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"earth-badger-v2-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"earth-nova-starfury-v2-2e-sf2","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"earth-starfury-gamma-v1-2e-sf2","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"earth-starfury-v3-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"earth-thunderbolt-v3-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"earth-tiger-starfury-v2-2e-sf2","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"minbari-nial-v3-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"minbari-tishann-v1-r1","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"minbari-tishat-v2-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"narn-frazi-v3-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"narn-gorith-v2-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"narn-tarza-v2-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"shadow-medium-fighter-v2-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"vorlon-assault-fighter-v2-2e-sf2","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"vorlon-heavy-fighter-v2-2e-sf","population":"fighter-flight","scope":"flight inventory only"}
+{"id":"centauri-leevan-v3-2e-wcr","population":"heavy-combat","scope":"excluded"}
+{"id":"centauri-seltat-v1-2e-s5","population":"heavy-combat","scope":"excluded"}
+{"id":"centauri-soladon-v1-2e-v6","population":"capital","scope":"excluded"}
+{"id":"centauri-tavor-v3-2e-wcr","population":"capital","scope":"excluded"}
+{"id":"earth-orion-upgraded-v3-2e-v4","population":"base","scope":"excluded"}
+{"id":"earth-tethys-light-escort-carrier-v2-2e-sf","population":"medium","scope":"excluded"}

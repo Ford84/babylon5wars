@@ -13,7 +13,7 @@ def custom(folder):
 def campaign(i,armour,arcs,copies):
     if i.startswith('confederation-'):
         # Interim reviewed schematic. No independent hybrid or tactical map certification.
-        ratings=dict(engine=2,reactor=4,sensors=3,command=4,hangar=3,jump_aft_centre=5,tractor=3,
+        ratings=dict(engine=2,reactor=4,sensors=3,command=4,hangar=3,jump_aft_centre=5,tractor=None,
             forward_structure=2,aft_structure=2,primary_structure=3,regen_generator=4)
         for k in armour:
             if k in ratings:value=ratings[k]
@@ -22,6 +22,7 @@ def campaign(i,armour,arcs,copies):
             else:raise ValueError(k)
             armour[k]=['interim',value]
         arcs.clear()
+        for k,(u,w) in interim().items():arcs[k]=(None,None,u,w)
         return
     if i not in ('centauri-primus-varla-prido','centauri-mograth-churio'):return
     keys={'twin_13':(240,240),'twin_14':(240,240),'heavy_15':(90,180)} if 'primus' in i else {'guardian_7':(0,360),'guardian_8':(0,360)}
@@ -31,3 +32,10 @@ def campaign(i,armour,arcs,copies):
         k=s['id']
         if k in keys or k=='jump_aft_centre' and 'mograth' in i:armour[k]=['draft',s['armour']]
     return data['hitCharts']
+
+def interim():
+    return {**{'phaser_'+str(j):((315 if j<4 else 135),90) for j in range(8)},
+            **{'interceptor_'+str(j):(v,180) for j,v in enumerate([270]*4+[90,90,180,180,0,0])},
+            'heavy_interceptor_0':(180,180),'heavy_interceptor_1':(0,180),
+            'heavy_interceptor_2':(0,360),'heavy_interceptor_3':(0,360),
+            'photon_forward':(270,180),'photon_aft':(90,180)}
