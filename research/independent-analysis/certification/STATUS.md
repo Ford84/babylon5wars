@@ -1,0 +1,11 @@
+# R1 final acceptance • verification checkpoint
+
+**Open.** The last formal assessment remains 11 passes and two exceptions. No R2 work has begun. This checkpoint records intermediate findings, without certifying original-sheet fidelity.
+
+* The census covers all 603 Drive records. 247 files link to the static catalogue, six to candidates, five are supporting texts and 345 have no established registered identity. The latter two groups are excluded from catalogue counts. No claim of full publication coverage follows.
+* Four Centauri fighter identities were independently read on original pages and matched against flight profiles. These are new source observations. No historical catalogue checksum was retroactively assigned.
+* The prior baseline, authority and vector replays passed. A sparse checkout initially omitted import files. Restoring those tracked inputs reproduced the original manifest.
+* All 283 original-page and schematic pairs were rendered at two pixels per point. The 7,339 system records contain 118,443 cells. Every schematic cell contained dark pixels. This is an occupancy test only.
+* 5,997 of 6,053 associated numeric armour labels agree. Review 56 disagreements and 1,286 systems without an assigned label. Proximity can associate a neighbouring label or the unmodified parent system. The 2,771 mount-to-system checks passed internally. Of 2,041 detected sector ray pairs, 1,988 are within 10 degrees under unordered comparison. Printed shading, unresolved rays and chart semantics remain open. 649 of 1,050 chart range sequences matched the text parser. The rest require review.
+
+Use the raw ID directory for population.py and pass that directory to visual.py and inspect_fields.py with the Federation parent additionally named by digest. The pinned checkout supplies schematics. Dependencies include Node, PyMuPDF, NumPy, SciPy and librsvg. visual.jsonl stores system ID, cell count, counts with ink on the original and schematic, counts with missing and extra ink, then four pixel totals for the surrounding area. Region pixel totals are original, schematic, missing and extra. fields.jsonl stores candidate readings, not approved values. Keep the historical inputs and outputs separate from independent analysis.
