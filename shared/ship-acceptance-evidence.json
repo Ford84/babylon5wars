@@ -3350,7 +3350,7 @@
       "dataRevision": 1,
       "sourceSha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
       "sourceReview": "Original PDF and outlined runtime schematic reviewed; all 583 station damage rectangles matched by source audit. Section armour 5, 16 weapon positions and four printed hangar launch ratings of 6 verified. Rules Compendium PDF page 135 confirms combined launch/recovery limit. Editable live SVG retains source text coordinates but local MuPDF SVG rendering misplaces multi-position text; use outlined schematic for runtime display. Printed primary hit chart correction is user-authorised.",
-      "recordSha256": "3bfac7194815145c1ab276d9ee4d7db2e4930cfe6812ce7a3298ab57d1665db3",
+      "recordSha256": "3586b91ceab51d22b0e5d402c6323d86e1ed59beed7063622d6f8ff049de6b73",
       "assets": {
         "schematic": "9c478b120c6aa33c1f6489f4aab21072b284d870389416d06be300285509eb7e",
         "editable": "1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739"
@@ -3362,7 +3362,7 @@
       "dataRevision": 1,
       "sourceSha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
       "sourceReview": "User-directed 2258 refit; approved Stage 6.7 vector artwork and mapped geometry; Stage 7 and 8A–8E regression checks passed. Compulsory clockwise rotation authorised. Hull valuation provisional; browser and full battle acceptance deferred to Stage 9.",
-      "recordSha256": "306933d5847c05f003262680dd9c8759c6b95d4a8c0118aca2a0c0ff917db926",
+      "recordSha256": "328f5228e3ab239b8d14fd8977bb31cd2baf8838a48ca218ff5f9016e0a27c0d",
       "assets": {
         "schematic": "4243687ce248ff3e1fd307c6808fd075d5382af35cd8f87303f64270da861f9a",
         "editable": "cd8e6d004278fdf1c4d69740403444e5e86504c2169f132ed84d59b56e31f2e6"
