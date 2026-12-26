@@ -195,3 +195,21 @@ test('Monitor destroyed hangar destroys both aboard ordinary shuttles',()=>{
  assert.equal(craft.length,2);
  assert.ok(craft.every(c=>c.status==='destroyed'&&c.damage===9));
 });
+
+import {fighterPurchase} from '../shared/fleet-setup.mjs';
+import {GORITH_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
+test('Monitor purchased Gorith flight enters the operational battle alongside both shuttles',()=>{
+ const b=battle(),s=b.state();
+ const p=fighterPurchase(hull,{[GORITH_FLIGHT_DATA.id]:1},{},{preview:true});
+ b.trial().fighterComplement=p.flights;
+ delete s.fighterFlights;
+ enableOperations(s);
+ const flights=s.fighterFlights.filter(f=>f.carrierId==='a');
+ assert.equal(flights.length,1);
+ assert.equal(flights[0].flightType,GORITH_FLIGHT_DATA.id);
+ assert.equal(flights[0].fighters.length,6);
+ assert.equal(flights[0].status,'aboard');
+ assert.equal(s.shuttles.filter(c=>c.carrierId==='a').length,2);
+ enableOperations(s);
+ assert.equal(s.fighterFlights.filter(f=>f.carrierId==='a').length,1);
+});
