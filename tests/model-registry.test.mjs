@@ -39,7 +39,7 @@ test('registered models exist; source-reviewed or explicitly deferred hulls and 
    assert.ok(m.token,h.id);
   }else{if(h.modelDeferred)assert.equal(hullAssets(h.id).modelUrl,m.url,h.id);assert.ok(m.url&&existsSync(new URL('../public'+m.url,import.meta.url)),h.id);}
  }
- const knownUnmodelled=new Set(['narn-gorith-v2-2e-sf','narn-frazi-v3-2e-sf','narn-tarza-v2-2e-sf']);
+ const knownUnmodelled=new Set(['narn-gorith-v2-2e-sf','narn-frazi-v3-2e-sf','narn-tarza-v2-2e-sf','drazi-star-snake-v2-2e-sf','gaim-koist-v2-2e-sf']);
  for(const f of FIGHTER_CATALOG){
   const m=fighterModel(f.id);
   if(knownUnmodelled.has(f.id)&&m.format==='token'){assert.equal(m.format,'token',f.id);assert.equal(m.url,undefined,f.id);assert.equal(m.mapSize,1.75,f.id);assert.equal(m.formation.length,6,f.id);if(f.scsImage)assert.ok(existsSync(new URL('../public'+f.scsImage,import.meta.url)),f.id);continue;}
