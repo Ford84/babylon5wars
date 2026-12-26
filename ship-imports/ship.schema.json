@@ -2301,6 +2301,10 @@
           "type": "boolean",
           "description": "Printed bay restricted to ordinary or standard armed shuttles; not assault shuttles"
         },
+        "fighterInstallation": {
+          "type": "string",
+          "enum": ["internal", "external-standard", "external-double-v"]
+        },
         "externalShuttleTracks": {
           "type": "integer",
           "minimum": 0,
