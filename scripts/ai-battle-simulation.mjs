@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {createBattle,executeResearchStep,requiredActors} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
+import {CHURIO_ROSTER} from '../shared/fleet-presets.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
 import {hexDistance} from '../shared/phases.mjs';
 import {preferredEngagementRange} from '../shared/battle-ai-speed.mjs';
@@ -30,6 +31,7 @@ const station=(extra={})=>row('r1','red',15,15,1,0,FREEDOM,extra);
 const attacker=(id,q,r,facing,hull=V,extra={})=>row(id,'blue',q,r,facing,0,hull,extra);
 const sentris={fighterFlights:{'centauri-sentri-v3-2e-sf':1}};
 export const SCENARIOS=Object.freeze({
+ 'freedom-churio':{rows:()=>[station(),...CHURIO_ROSTER.map(({catalogId,vesselName},i)=>({...attacker('b'+(i+1),25,9+2*i,4,catalogId),label:vesselName}))],operations:true,map:'outer',turns:5},
  'freedom-single':{rows:()=>[station(),attacker('b1',22,15,4,P)],operations:true,map:'outer',turns:3},
  'freedom-crossfire':{rows:()=>[station(),attacker('b1',22,15,4),attacker('b2',8,15,1),attacker('b3',15,22,0)],operations:true,map:'outer',turns:3},
  'freedom-missile':{rows:()=>[station(),attacker('b1',19,15,4,MISSILE),attacker('b2',11,15,1,'earth-hyperion-v3-2e-sf')],operations:true,map:'outer',turns:3},
