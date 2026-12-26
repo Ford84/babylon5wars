@@ -166,3 +166,13 @@ User accepted proposed SVG appearance. Registered V2 System Monitor with 34 ship
 
 ### TFS4G.5 — Production SCS installation
 Installed approved V2 original-vector schematic and live artwork with 487 ship and 18 shuttle geometry markers. Connected permanent hull to production asset URL. Added Chromium test using real ShipSystems viewer for five fonts, all 505 cell bounds, intact and damaged rendering, two shuttle tracks and armour reductions; wired into existing typography workflow. Results and rendered screenshots pending. Hull remains inactive.
+
+### TFS4G.5 — Accepted at 9c3a96a
+GitHub run 51952937747 passed the consolidated gate. Reviewed browser artefact 17913743216 recorded 505 aligned cells (maximum SVG error 0.000026), all five fonts, 28 ship marks, five shuttle marks and port structure/sensor armour reductions. Intact and damaged screenshots visually reviewed.
+
+### TFS4G.6 — System Monitor Particle Cannon
+Base 770fb424, zero commits behind main. Rechecked Raiders, Pirates & Privateers 2E/RPP PDF p89 against V2 and the Compendium PDF p42 raking rule. Reused the shared Particle Cannon and existing registeredForShipFire path. The catalogue keeps readyForCombat false for promoted imports. No global promotion, hull activation or rules change was necessary.
+
+tests/tfs-system-monitor-cannon.test.mjs exercises ten individual mount tracks, four armour and eight boxes, seven power released against the printed four-point deficit, FC +5/+4/+2, range -1 per two hexes, defensive -1, offensive and defensive recharge and disabled/arc exclusions. Every mount fires via player orders on turn one, splits 2d10+15 into 10/10/9 with paired sevens, is blocked on turn two and can be declared on turn three. Basic AI resolves both five-cannon end-on groups with the corresponding beams powered down. Command and readiness coverage uses the inactive registered hull in isolation. Fleet selection remains disabled.
+
+Local focused acceptance passed 117/117 including 16 cannon cases, TFS, catalogue, targeting, orders, resolution, guided combat and CI routing. The consolidated gate remains required before merge. Outstanding work includes wider hull acceptance, fighter integration and fleet activation.

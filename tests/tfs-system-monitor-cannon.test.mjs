@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBattle,executeResearchStep,executeBattle,requiredActors} from '../shared/automated-battle.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+import {seededDie} from '../scripts/ai-battle-simulation.mjs';
+import {hullProfile,hullWeapon} from '../shared/hull-registry.mjs';
+import {calculateReactorBudget,fixedSystemPower} from '../shared/advanced-ship-state.mjs';
+import {newCondition,effectiveCondition} from '../shared/ship-condition.mjs';
+import {applyVorchanStandardVolley} from '../shared/vorchan-damage.mjs';
+import {weaponReadiness} from '../shared/weapon-readiness.mjs';
+import {targetFireControlIndex,weaponRangePenalty} from '../shared/weapon-targeting.mjs';
+
+const id='tfs-system-monitor-v2-2e-sf2';
+const hull=hullProfile(id);
+const shot=(mountId='w_01')=>({shipId:'a',targetId:'b',mountId,gun:1,role:'offensive',order:1});
+
+function battle(facing=1){
+ const players=[{user_id:'p1'},{user_id:'p2'}];
+ const rows=[{id:'a',owner_id:'p1',label:'Monitor',q:7,r:10,facing},{id:'b',owner_id:'p2',label:'Opponent',q:11,r:10,facing:4}].map(x=>({...x,speed:0,private_state:{trial:{...newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing),...(x.id==='a'?{libraryId:id,shipDataRevision:1}:{})}}}));
+ const die=seededDie(42);
+ let s=createBattle(rows,players,'standard',{combatFlow:'automatic',initialDie:die});
+ const send=(p,c,d=die)=>{s=executeBattle(s,p,c,d)};
+ const trial=()=>s.ships.find(x=>x.id==='a').private_state.trial;
+ function prepare(deactivated=['w_11','w_12','w_13','w_14']){
+  send('p1',{type:'power',deactivated});
+  send('p2',{type:'power'});
+  for(const p of ['p1','p2'])send(p,{type:'initiative'});
+  send('p1',{type:'ew',offensive:{b:8}});
+  send('p2',{type:'ew',offensive:{a:8}});
+  for(const p of s.moveOrder)send(p,{type:'movement-done'});
+  assert.equal(s.phase,'fire_commit');
+ }
+ function fire(shots,incoming=[]){
+  for(let i=0;s.phase==='fire_commit'&&i<2;i++){
+   const p=requiredActors(s)[0];
+   if(p==='p1'&&shots==='ai')s=executeResearchStep({...s,opponentBehaviour:'basic'},p,null,die);
+   else send(p,{type:'fire',fire:{shots:p==='p1'?shots:incoming}},n=>n===10?7:n===20?3:1);
+  }
+ }
+ function finish(){
+  const events=[];
+  for(let i=0;s.phase==='fire_resolution'&&s.status!=='finished'&&i<150;i++){
+   s=executeResearchStep({...s,journal:[]},requiredActors(s)[0],null,n=>n===10?7:3);
+   events.push(...s.journal);
+  }
+  assert.ok(s.phase==='power'||s.status==='finished');
+  return events;
+ }
+ return {finish,prepare,fire,send,trial,state:()=>s};
+}
+const cannons=hull.weaponMounts.filter(m=>m.weaponId==='particle-cannon');
+test('Monitor cannon power and independent armour and damage tracks',()=>{
+ assert.equal(cannons.length,10);
+ for(const m of cannons){
+  const w=hullWeapon(id,m.id);
+  assert.equal(w.verification.registeredForShipFire,true);
+  assert.equal(fixedSystemPower(hull)[m.id],7);
+  assert.equal(calculateReactorBudget({hull,deactivated:[m.id]}).availablePower,3);
+  const condition=newCondition(id);
+  const result=applyVorchanStandardVolley({state:condition.damage,damage:12,incoming:m.section,
+   locationRoll:7,systemChoice:m.id});
+  assert.equal(result.state.tracks[m.id].marked,8);
+  condition.damage=result.state;
+  assert.deepEqual(effectiveCondition({libraryId:id,condition},1).destroyedSystems,[m.id]);
+ }
+});
+for(const m of cannons)test(m.id+' fires independently and rearms on turn three',()=>{
+ const b=battle(m.mountNumber>=6?4:1);
+ b.prepare();
+ b.fire([shot(m.id)]);
+ const events=b.finish();
+ const [a]=events.find(e=>e.type==='weapons_fired').attacks;
+ assert.equal(a.mountId,m.id);
+ assert.equal(a.mode,'Raking');
+ assert.equal(a.breakdown.rangePenalty,-2);
+ assert.equal(a.breakdown.fireControl,5);
+ assert.deepEqual(a.damageDice,[7,7]);
+ assert.equal(a.damage,29);
+ assert.deepEqual(events.filter(e=>e.type==='raking_damage_assigned').map(e=>e.damage),[10,10,9]);
+ for(const c of cannons)assert.equal(b.trial().weaponReadiness[c.id][1].lastFiredTurn===1,c.id===m.id);
+ b.prepare();
+ for(const c of cannons){
+  const status=weaponReadiness({trial:b.trial(),mountId:c.id,turn:2,gun:1,mode:'Raking'});
+  assert.equal(status.ready,c.id!==m.id);
+ }
+ assert.throws(()=>b.fire([shot(m.id)]),/rearming/);
+ b.fire([]);
+ b.prepare();
+ b.fire([shot(m.id)]);
+ assert.equal(b.state().resolution.attack.mountId,m.id);
+});
+for(const facing of [1,4])test('AI fires the five cannons in arc at facing '+facing,()=>{
+ const b=battle(facing);
+ b.prepare(facing===4?['w_15','w_16','w_17','w_18']:undefined);
+ b.fire('ai');
+ const shots=b.state().declarations.find(d=>d.playerId==='p1').fire.shots;
+ assert.deepEqual(shots.map(x=>x.mountId).sort(),facing===4?['w_06','w_07','w_08','w_09','w_10']:['w_01','w_02','w_03','w_04','w_05']);
+ const attacks=b.finish().filter(e=>e.type==='weapons_fired').flatMap(e=>e.attacks);
+ assert.deepEqual(attacks.map(a=>a.mountId),shots.map(x=>x.mountId));
+ assert.ok(attacks.every(a=>a.mode==='Raking'&&a.damage===29));
+});
+test('A destroyed cannon and a powered-down neighbour cannot fire',()=>{
+ const b=battle();
+ b.trial().condition.damage.tracks.w_02.marked=8;
+ b.prepare(['w_03']);
+ assert.throws(()=>b.fire([shot('w_02')]),/destroyed/i);
+ assert.throws(()=>b.fire([shot('w_03')]),/deactivat|power/i);
+ assert.throws(()=>b.fire([shot('w_10')]),/arc/i);
+ b.fire([shot()]);
+ b.finish();
+});
+test('A defensive cannon intercepts once and starts its own recharge',()=>{
+ const b=battle();
+ b.prepare();
+ const reserve={shipId:'a',mountId:'w_01',gun:1,role:'defensive'};
+ const incoming={shipId:'b',mountId:'plasma_forward',gun:1,role:'offensive',chargeTurns:3,targetId:'a',order:1};
+ b.fire([reserve],[incoming]);
+ b.send('p1',{type:'defence',assignments:[{...reserve,attackId:'b:plasma_forward:1'}]},n=>n);
+ const events=[...b.state().journal,...b.finish()];
+ const [a]=events.find(e=>e.type==='weapons_fired').attacks;
+ assert.equal(a.intercept.total,-1);
+ assert.equal(b.trial().weaponReadiness.w_01[1].lastFiredTurn,1);
+ b.prepare();
+ assert.throws(()=>b.fire([reserve]),/rearming/);
+});
+test('Printed fire control and range steps include odd hex distances',()=>{
+ const w=hullWeapon(id,'w_01');
+ assert.deepEqual(['capital','medium','fighter'].map(k=>w.fireControl[targetFireControlIndex(k)]),[5,4,2]);
+ assert.deepEqual([0,1,2,3,4,5].map(range=>weaponRangePenalty({
+  range,penaltyPerStep:w.rangePenaltyPerHex,hexesPerStep:w.rangeHexesPerStep
+ })),[0,-1,-1,-2,-2,-3]);
+});
