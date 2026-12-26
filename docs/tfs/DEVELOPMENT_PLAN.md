@@ -215,3 +215,6 @@ User confirmed checks passed following 87bd937. Primary fighter activation and a
 
 ### TFS5D.2A — User-directed rail classification
 2243 four original bays external-standard (24 Delta-V); 2258 original bays external-standard and four _2 bays internal (24 each). Assignment of original versus additional bays is an implementation assumption. Shared installation validation, eligibility, purchase limits and bay allocation updated; external fighter spaces cannot substitute for ordinary shuttle spaces. Regression fixtures revised. Existing physical damage IDs retained. Rail-specific launch/service/damage rules, legacy incompatible saved complements, activation evidence fingerprints and consolidated acceptance remain to verify. Alternative Delta-V staged, not activated. No manual regression requested.
+
+### TFS5D.2A — Classification regression acceptance
+User confirmed checks passed following 008d52e. Accept classification, capacity and revised carrier fixtures; retain outstanding source verification of external rail servicing, launch/recovery and damage rules, and legacy incompatible campaign complements. FCS reconstruction remains deferred until these are reconciled. No manual regression requested.
