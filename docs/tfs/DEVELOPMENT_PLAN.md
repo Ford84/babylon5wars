@@ -206,3 +206,6 @@ Downloaded original Ships of the Fleet 1-2 PDF (SHA-256 c3bd6bed4dcf2c66ce7dee3a
 
 ### TFS5C.6 — Default integration preparation
 2258 hull already has eight six-fighter bays and eight shuttle spaces. Fresh fleet entry creation now copies the approved eight-flight default only when all five profiles are selectable. Existing saved entries are not modified. Non-Earth ammunition defaults are capped at each profile capacity; cross-faction eligible reserve profiles and Double-V navigator purchase metadata connected. Activation remains gated pending alternative Delta-V armament, fighter artwork/operational review and regression reconciliation. No manual regression requested.
+
+### TFS5C.7 — Operational activation submission
+463640e enables the four source-reviewed primary fighter profiles on the development branch, removing the fresh Freedom Station default gate. This is provisional pending consolidated CI and review; alternative Delta-V armament remains a separate configuration outstanding, not represented as a simultaneous weapon. Fighter-specific artwork, special equipment and legacy campaign compatibility are not certified by this commit. No manual regression or merge requested.
