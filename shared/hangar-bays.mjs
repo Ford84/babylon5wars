@@ -52,7 +52,7 @@ export function hangarBayStates(h,trial,{destroyedSystems=[],inactiveSystems=[],
   if(blocked)reasons.push('Carrier Unavailable Or Pivoted / Rolled');
   if(!effectiveRate)reasons.push('Launch / Recovery Rate Reduced To Zero');
   return {...b,printedCapacity:b.capacity,capacity,marked,slow:critical.slow,collapse:critical.collapse,rate:reasons.length?0:effectiveRate,available:!reasons.length,reasons,
-   pilotTurns:hangarOperationTurns(2,quality,critical.slow),serviceTurns:hangarOperationTurns(1,quality,critical.slow)};
+   pilotTurns:hangarOperationTurns(2,quality,critical.slow,b.fighterInstallation?.startsWith('external-')),serviceTurns:hangarOperationTurns(1,quality,critical.slow,b.fighterInstallation?.startsWith('external-'))};
  });
 }
 // Typed spaces stay typed; empty fighter spaces may accept ordinary shuttles.
