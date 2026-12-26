@@ -233,6 +233,20 @@ export function stationaryDefencePriority(card,weapon,alreadyOffensive){
 }
 // Reserve a modest conventional screen from visible threats only. No access
 // to unrevealed enemy fire declarations; this is a tactical prediction.
+// Compare marginal prevented damage against the selected offensive shot.
+export function stationaryNetDefenceValue(prevented,offensive){return Math.max(0,prevented)-Math.max(0,offensive);}
+function offensiveOpportunity(o,shot,h,trial,condition){
+ if(!shot||shot.role!=='offensive')return 0;
+ const mount=h.weaponMounts.find(m=>m.id===shot.mountId),card=h.weapons.find(w=>w.id===mount?.weaponId);
+ const target=[...(o.enemies??[]),...stationaryFighterTargets(o)].find(e=>e.id===shot.targetId);
+ if(!card||!target)return 0;
+ const targetHull=target.kind==='fighter-flight'?{...fighterOperationalStats(target),class:'fighter'}:hullProfile(target.libraryId);
+ if(!targetHull)return 0;
+ const weapon=weaponForMode(card,shot.mode);
+ const option=rateReadiness({weapon,history:trial.weaponReadiness?.[mount.id]?.[shot.gun],turn:o.turn,order:shot}).option;
+ const shooter={...o.ownShip,libraryId:h.id,hullClass:h.class,private_state:{trial}};
+ return hitEstimate({shooter,target,targetHull,weapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn})*Math.max(0,meanDamage(option,hexDistance(shooter,target))+(shot.ammoType==='penetrating'?2:0))/20;
+}
 export function stationaryScreenDemand(o){
  return Math.min(4,(o.enemies??[]).filter(e=>targetEligible(o,e)&&hexDistance(o.ownShip,e)<=15&&(hullProfile(e.libraryId)?.weaponMounts??[]).length>0).length*2);
 }
@@ -267,17 +281,24 @@ export function aiReserveBallisticDefence(o,command,threatCount,validateShot){
     if(!weaponReadiness({trial:projected,mountId:m.id,gun,turn:o.turn,mode}).ready||!validateShot(shot))continue;
     const index=shots.findIndex(x=>x.mountId===m.id&&x.gun===gun);
     if(index>=0&&shots[index].role==='defensive')continue;
-    candidates.push({shot,index,flak:card.id==='flak-cannon',score:stationary?stationaryDefencePriority(card,w,index>=0)-(card.id==='medium-blast-cannon'?20:0):-w.intercept+(index<0?10:0)});
+    candidates.push({shot,index,opportunity:stationary?offensiveOpportunity(o,shots[index],h,projected,condition):0,gain:-w.intercept,flak:card.id==='flak-cannon',score:stationary?stationaryDefencePriority(card,w,index>=0)-(card.id==='medium-blast-cannon'?20:0):-w.intercept+(index<0?10:0)});
    }
   }
  }
  const used=new Set();let remaining=stationary?Math.max(0,Math.ceil(threatCount))+screen:Math.min(12,Math.ceil(threatCount));
  let ballisticRemaining=Math.max(0,Math.ceil(threatCount));
- for(const c of candidates.sort((a,b)=>b.score-a.score||a.shot.mountId.localeCompare(b.shot.mountId)||a.shot.gun-b.shot.gun)){
+ // Unknown incoming hit numbers and damage: use a disclosed planning proxy,
+ // not hidden enemy orders. Recompute diminishing marginal benefit after each reservation.
+ let coverage=0;
+ const value=c=>stationaryNetDefenceValue(Math.max(0,ballisticRemaining)*c.gain*2/(1+coverage/4),c.opportunity);
+ while(candidates.length&&remaining>0){
+  candidates.sort((a,b)=>(stationary&&ballisticRemaining>0?value(b)-value(a):0)||b.score-a.score||a.shot.mountId.localeCompare(b.shot.mountId)||a.shot.gun-b.shot.gun);
+  const c=candidates.shift();
   const key=c.shot.mountId+':'+c.shot.gun;if(used.has(key)||remaining<=0)continue;
   // The extra conventional screen uses dedicated flak only, not heavy batteries.
   if(stationary&&ballisticRemaining<=0&&!c.flak)continue;
-  used.add(key);remaining--;ballisticRemaining--;
+  if(stationary&&ballisticRemaining>0&&value(c)<0&&!c.flak)continue;
+  used.add(key);remaining--;ballisticRemaining--;coverage+=c.gain;
   if(c.index<0)shots.push(c.shot);else shots[c.index]=c.shot;
  }
  return {...command,fire:{...command.fire,shots}};
