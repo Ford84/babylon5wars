@@ -139,7 +139,11 @@ export function fleetDeploymentLimits(entries,members,lookup=getBuiltinShip,{aut
    groups.get(group(h)).push(h);
   }
   for(const family of groups.values())for(const limit of [...new Set(family.map(h=>h.limitedDeploymentPercent))].sort((a,b)=>a-b)){
-   const count=family.filter(h=>h.limitedDeploymentPercent<=limit).length,maximum=Math.ceil(fleet.length*limit/100);
+   const count=family.filter(h=>h.limitedDeploymentPercent<=limit).length;
+   const monitor=family.some(h=>h.id==='tfs-system-monitor-v2-2e-sf2');
+   // Approved TFS interpretation: one per three faction vessels, rounded up.
+   // Preserve existing deployment conventions for other reviewed families.
+   const maximum=monitor&&limit===33?Math.ceil(hulls.filter(h=>h?.faction==='Tirrith Free State'&&!['fighter','shuttle','satellite','base','starbase'].includes(h.class)).length/3):Math.ceil(fleet.length*limit/100);
    const h=family.find(x=>x.limitedDeploymentPercent===limit);
    if(count>maximum)throw new RangeError(h.name+' Limited Deployment ('+limit+'%): '+count+' selected, maximum '+maximum+' in this fleet');
   }
