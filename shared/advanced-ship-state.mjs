@@ -234,7 +234,14 @@ export function passivePowerChoices(hull,trial,turn,destroyedSystems=[],reactorL
   const offlineSections=hull.scs.systems.filter(s=>shutdownReactors.includes(s.id)).map(s=>s.section);
   for(const id of Object.keys(fixed))if(!dead.has(id)&&offlineSections.includes(hull.scs.systems.find(s=>s.id===id)?.section))deactivated.add(id);
   const surpriseTurn=surpriseReactorTurn(trial);if(surpriseRestricted(trial,turn))for(const id of Object.keys(fixed))if(!dead.has(id))deactivated.add(id);
-  const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  // When tactical values are supplied, shed the least useful load per
+  // recovered power point. The network still determines legal relief.
+  const systemValue=id=>{
+   const system=hull.scs.systems.find(s=>s.id===id);
+   if(system?.kind==='weapon')return Math.max(0,batteryValue?.(id)??3);
+   return ({command:12,sensor:10,hangar:6,shield:6,reactor:12,engine:4})[system?.kind]??1;
+  };
+  const candidates=Object.entries(fixed).filter(([id,n])=>n>0&&!dead.has(id)&&!deactivated.has(id)).sort((a,b)=>(batteryValue?systemValue(a[0])/a[1]-systemValue(b[0])/b[1]:0)||b[1]-a[1]||a[0].localeCompare(b[0]));
   let net;for(let i=0;i<=candidates.length;i++){net=basePowerNetwork({hull,systemPower:fixed,damage:trial.condition.damage,reactors:trial.condition.effects.baseReactors??{},shutdownReactors,deactivated:[...deactivated],surpriseTurn,...(config?{extraDemand:baseSectionPowerDemand(hull,{tractorReserve:Object.fromEntries(Object.entries(shieldPlan().byGenerator).map(([id,g])=>[id,g.extraPower]))})}:{})});if(net.valid)break;const deficit=net.sections.filter(s=>s.balance<0&&s.isolated).map(s=>s.section);const candidate=net.policy==='worthus-symmetric-shared-reactors-v1'?candidates.find(([id])=>!deactivated.has(id)&&basePowerNetwork({hull,systemPower:fixed,damage:trial.condition.damage,reactors:trial.condition.effects.baseReactors??{},shutdownReactors,deactivated:[...deactivated,id],surpriseTurn}).shortage<net.shortage):candidates.find(([id])=>!deactivated.has(id)&&(!deficit.length||deficit.includes(hull.scs.systems.find(s=>s.id===id)?.section)));if(!candidate)break;deactivated.add(candidate[0]);}
   return {deactivated:[...deactivated],shutdown:!net?.valid,...(shutdownReactors.length?{shutdownReactors}:{})};
  }
