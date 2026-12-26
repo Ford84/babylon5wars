@@ -11,7 +11,7 @@ export {EARTH_FIGHTER_SOURCES,EARTH_FIGHTER_CATALOG,EARTH_STAGED_FIGHTERS} from 
 import {hasIndependentBays,bayAcceptsFighter} from './hangar-bays.mjs';
 import {SITARA_FLIGHT_DATA} from './sitara-fighter.mjs';
 export {SITARA_FLIGHT_DATA};
-import {LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
+import {BASIC_FIGHTER_MISSILE,LIGHT_BALLISTIC_TORPEDO} from './fighter-ammunition.mjs';
 import {fighterWeapon} from './weapon-catalog.mjs';
 import {CENTAURI_HISTORICAL_CONFIGURATIONS,historicalCentauriFighter} from './centauri-historical-fighter-source.mjs';
 export const SENTRI_FLIGHT_DATA={
@@ -91,7 +91,7 @@ const raiderFighter=(id,name,cls,year,cp,ram,boxes,jink,thrust,init,off,side,fro
  source:{publication:'Agents of Gaming — Raiders and Privateers',page,revision,sha256:'5f03cc4e848d25d5b46acb89ebcf3c79194ec930315857b50b402e6536e44635'}
 });
 export const DELTA_V_SOURCE=raiderFighter('raider-delta-v-v2-2e-rpp','Delta-V Light Fighter','light fighter',2190,32,11,7,10,9,20,3,5,2,1,'light-particle-gun',54,'2: 2E/RPP');
-export const DOUBLE_V_SOURCE=raiderFighter('raider-double-v-v1-2e-rpp','Double-V Medium Fighter','medium fighter',2236,48,17,10,8,10,18,4,7,3,2,'fighter-light-particle-beam',55,'1: 2E/RPP');
+export const DOUBLE_V_SOURCE={...raiderFighter('raider-double-v-v1-2e-rpp','Double-V Medium Fighter','medium fighter',2236,48,17,10,8,10,18,4,7,3,2,'fighter-light-particle-beam',55,'1: 2E/RPP'),navigatorOption:{points:10,initiativeBonus:1,missileGuidance:true},ammunitionWeapon:{...BASIC_FIGHTER_MISSILE,capacity:2,launchRate:1,oneTargetPerFighter:true},specialRules:{externalRailSlots:2}};
 
 // Visually verified Ships of the Fleet 1-2, PDF pages 265 and 276.
 const leagueFighter=(id,name,faction,cls,year,ram,boxes,jink,thrust,init,off,fore,side,armour,weapon,page)=>({
@@ -105,6 +105,8 @@ const leagueFighter=(id,name,faction,cls,year,ram,boxes,jink,thrust,init,off,for
 export const STAR_SNAKE_SOURCE=leagueFighter('drazi-star-snake-v2-2e-sf','Star Snake Light Fighter','Drazi','light fighter',2110,12,8,10,13,22,5,6,8,{forward:1,aft:1,port:1,starboard:1},fighterWeapon('light-particle-gun',2,true,{name:'Light Particle Blaster',class:'Particle',damage:'1d3+5',rangePenaltyPerHex:-2,firingArc:'standard-fighter-forward'}),265);
 export const KOIST_SOURCE=leagueFighter('gaim-koist-v2-2e-sf','Koist Medium Fighter','Gaim','medium fighter',2252,20,11,8,10,18,4,7,8,{forward:2,aft:1,port:3,starboard:3},fighterWeapon('fighter-light-particle-beam',2,true,{firingArc:'standard-fighter-forward'}),276);
 
+export const TFS_FIGHTER_IDS=Object.freeze([DELTA_V_SOURCE.id,DOUBLE_V_SOURCE.id,GORITH_FLIGHT_DATA.id,STAR_SNAKE_SOURCE.id,KOIST_SOURCE.id]);
+export const FREEDOM_DEFAULT_FIGHTERS=Object.freeze(Object.fromEntries(TFS_FIGHTER_IDS.map((id,i)=>[id,i===0?4:1])));
 export const FIGHTER_CATALOG=Object.freeze([STAR_SNAKE_SOURCE,KOIST_SOURCE,DELTA_V_SOURCE,DOUBLE_V_SOURCE,SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,SHADOW_MEDIUM_FIGHTER_SOURCE,...EARTH_FIGHTER_CATALOG,...CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable!==false)]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
@@ -133,8 +135,8 @@ export function fighterAllowedInHangar(ship,f){
  const h=ship?.hangar;
  // Freedom Station is independent; permit conventional contemporary six-craft flights.
  // Keep this exception hull-specific, not a blanket Civilian faction exemption.
- const freedom=ship?.id==='civilian-freedom-station-2258'&&f?.selectable!==false&&f?.fighterCount===6&&fighterHangarBoxCost(f)===1&&Number.isFinite(f.serviceYear)&&f.serviceYear<=ship.serviceYear&&!['Vorlon','Vorlon Empire','Shadow','Shadows'].includes(f.faction);
- return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&(freedom||(ship.id==='tfs-system-monitor-v2-2e-sf2'?f.id===GORITH_FLIGHT_DATA.id:factionKey(f.faction)===factionKey(ship.faction)))&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
+ const freedom=ship?.id==='civilian-freedom-station-2258'&&TFS_FIGHTER_IDS.includes(f?.id)&&f.selectable!==false&&f.serviceYear<=ship.serviceYear;
+ return !!(h?.fighters&&f&&earthFighterCompatible(ship,f)&&(ship.id==='civilian-freedom-station-2258'?freedom:ship.id==='tfs-system-monitor-v2-2e-sf2'?TFS_FIGHTER_IDS.slice(1).includes(f.id)&&f.selectable!==false:factionKey(f.faction)===factionKey(ship.faction))&&(!Array.isArray(h.allowedFighterIds)||h.allowedFighterIds.includes(f.id))&&(!h.allowedFighterClass||h.allowedFighterClass===f.class)&&(!hasIndependentBays(ship)||h.bays.some(b=>bayAcceptsFighter(ship,b,f))));
 }
 // Shared purchase-unit accounting: ordinary flight = six boxes; reviewed
 // super-heavy singleton = two. The same helper drives the fleet UI.
