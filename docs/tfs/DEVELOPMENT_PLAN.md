@@ -148,3 +148,6 @@ Run 51942119518 passed all required checks. Artifact 17909752252 inspected again
 
 ### TFS4F.9 — Final acceptance and closure
 Run 51946738751 passed on 77d5358. Artifact 17912215307 downloaded and production intact, damaged and armour-loss screenshots visually inspected. Hit tables and turn cost now legible without replacement glyphs; component and shuttle marks remain aligned and armour reductions correct. TFS4F.9 accepted and closed for production SCS artwork. Existing documented mechanical conventions and deferred model remain unchanged. Next: System Monitor permanent hull registration and operational mapping. No merge or Monitor activation.
+
+### TFS4G.1 — Operational candidate preparation
+Prepared V2 2E/SF2 candidate with source-audited 18 mount arcs, 487 ship and 18 shuttle cells expected, permanent -4 power, no compulsory DEW, 33% limited deployment pending rules implementation. Candidate artwork preserves editable vector source and normalises 31 replacement glyphs to spaces provisionally; source comparison required. V1 RPP extraction is a separate revision; reconcile all candidate stats with V2 before registration. No live hull, activation or combat readiness claimed. Next: exact geometry extraction and V2 source reconciliation, then runtime registration and weapon readiness.

@@ -1,0 +1,287 @@
+{
+  "status": "pending-operational-registration",
+  "id": "tfs-system-monitor-v2-2e-sf2",
+  "source": {
+    "revision": "2E/SF2",
+    "sha256": "bbcca36064783b0207adb8a6790b6b03eb9a1c205c6c5568d01d1c830816e14b",
+    "earlierRevision": "2E/RPP",
+    "earlierPage": 88
+  },
+  "name": "System Monitor",
+  "faction": "Tirrith Free State",
+  "class": "capital",
+  "serviceYear": 2249,
+  "combatPoints": 800,
+  "rammingFactor": 230,
+  "jumpDelay": null,
+  "initiativeBonus": 0,
+  "extraPower": -4,
+  "sensorStrength": 8,
+  "engineEfficiency": {
+    "power": 2,
+    "thrust": 1
+  },
+  "accelerationCost": 8,
+  "pivotCost": [
+    4,
+    4
+  ],
+  "rollCost": [
+    4,
+    4
+  ],
+  "turnCostRatio": {
+    "numerator": 3,
+    "denominator": 2
+  },
+  "turnDelayRatio": {
+    "numerator": 3,
+    "denominator": 2
+  },
+  "turnCost": [
+    2,
+    3,
+    5,
+    6,
+    8,
+    9,
+    11,
+    12,
+    14,
+    15,
+    17,
+    18
+  ],
+  "turnDelay": [
+    2,
+    3,
+    5,
+    6,
+    8,
+    9,
+    11,
+    12,
+    14,
+    15,
+    17,
+    18
+  ],
+  "defence": {
+    "forward": 13,
+    "aft": 13,
+    "port": 15,
+    "starboard": 15
+  },
+  "hangar": {
+    "fighters": 6,
+    "shuttles": 2,
+    "shuttleThrust": 4,
+    "shuttleArmour": 0,
+    "shuttleDefence": [
+      8,
+      9
+    ],
+    "shuttleDamageBoxes": 9
+  },
+  "weapons": [
+    {
+      "id": "particle-cannon",
+      "mounts": 10
+    },
+    {
+      "id": "standard-particle-beam",
+      "mounts": 8
+    }
+  ],
+  "deploymentRestriction": {
+    "percent": 33,
+    "implementation": "pending rules verification"
+  },
+  "compulsoryDefensiveEW": null,
+  "expectedDamageBoxes": 487,
+  "expectedShuttleBoxes": 18,
+  "selectable": false,
+  "automaticCombatReady": false,
+  "mountAudit": [
+    {
+      "number": 1,
+      "weapon": "particle-cannon",
+      "arc": {
+        "start": 300,
+        "end": 60
+      },
+      "boxes": 8,
+      "armour": 4
+    },
+    {
+      "number": 2,
+      "weapon": "particle-cannon",
+      "arc": {
+        "start": 240,
+        "end": 0
+      },
+      "boxes": 8,
+      "armour": 4
+    },
+    {
+      "number": 3,
+      "weapon": "particle-cannon",
+      "arc": {
+        "start": 240,
+        "end": 0
+      },
+      "boxes": 8,
+      "armour": 4
+    },
+    {
+      "number": 4,
+      "weapon": "particle-cannon",
+      "arc": {
+        "start": 0,
+        "end": 120
+      },
+      "boxes": 8,
+      "armour": 4
+    },
+    {
+      "number": 5,
+      "weapon": "particle-cannon",
+      "arc": {
+        "start": 0,
+        "end": 120
+      },
+      "boxes": 8,
+      "armour": 4
+    },
+    {
+      "number": 6,
+      "weapon": "particle-cannon",
+      "arc": {
+        "start": 180,
+        "end": 300
+      },
+      "boxes": 8,
+      "armour": 4
+    },
+    {
+      "number": 7,
+      "weapon": "particle-cannon",
+      "arc": {
+        "start": 180,
+        "end": 300
+      },
+      "boxes": 8,
+      "armour": 4
+    },
+    {
+      "number": 8,
+      "weapon": "particle-cannon",
+      "arc": {
+        "start": 60,
+        "end": 180
+      },
+      "boxes": 8,
+      "armour": 4
+    },
+    {
+      "number": 9,
+      "weapon": "particle-cannon",
+      "arc": {
+        "start": 60,
+        "end": 180
+      },
+      "boxes": 8,
+      "armour": 4
+    },
+    {
+      "number": 10,
+      "weapon": "particle-cannon",
+      "arc": {
+        "start": 120,
+        "end": 240
+      },
+      "boxes": 8,
+      "armour": 4
+    },
+    {
+      "number": 11,
+      "weapon": "standard-particle-beam",
+      "arc": {
+        "start": 240,
+        "end": 60
+      },
+      "boxes": 4,
+      "armour": 3
+    },
+    {
+      "number": 12,
+      "weapon": "standard-particle-beam",
+      "arc": {
+        "start": 300,
+        "end": 120
+      },
+      "boxes": 4,
+      "armour": 3
+    },
+    {
+      "number": 13,
+      "weapon": "standard-particle-beam",
+      "arc": {
+        "start": 240,
+        "end": 60
+      },
+      "boxes": 4,
+      "armour": 3
+    },
+    {
+      "number": 14,
+      "weapon": "standard-particle-beam",
+      "arc": {
+        "start": 300,
+        "end": 120
+      },
+      "boxes": 4,
+      "armour": 3
+    },
+    {
+      "number": 15,
+      "weapon": "standard-particle-beam",
+      "arc": {
+        "start": 120,
+        "end": 300
+      },
+      "boxes": 4,
+      "armour": 3
+    },
+    {
+      "number": 16,
+      "weapon": "standard-particle-beam",
+      "arc": {
+        "start": 60,
+        "end": 240
+      },
+      "boxes": 4,
+      "armour": 3
+    },
+    {
+      "number": 17,
+      "weapon": "standard-particle-beam",
+      "arc": {
+        "start": 120,
+        "end": 300
+      },
+      "boxes": 4,
+      "armour": 3
+    },
+    {
+      "number": 18,
+      "weapon": "standard-particle-beam",
+      "arc": {
+        "start": 60,
+        "end": 240
+      },
+      "boxes": 4,
+      "armour": 3
+    }
+  ]
+}
