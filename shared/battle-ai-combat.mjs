@@ -16,7 +16,8 @@ import {weaponReadiness} from './weapon-readiness.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
 import {independentGunCount} from './independent-guns.mjs';
 import {variableRate,rateReadiness} from './weapon-rate-of-fire.mjs';
-import {defensiveOnly,nonStackingInterceptionGroup} from './interception-policy.mjs';
+import {defensiveInterceptRating} from './defensive-targeting-rules.mjs';
+import {conventionalInterception,defensiveOnly,nonStackingInterceptionGroup} from './interception-policy.mjs';
 import {checkMountArc,lineOfSight,targetFireControlIndex,weaponRangePenalty,facingDirections} from './weapon-targeting.mjs';
 import {guardianAllowsRole} from './guardian-array.mjs';
 import {isFirstOneTechnology} from './first-one-technology.mjs';
@@ -329,6 +330,16 @@ export function stationarySalvoBenefit(attack,coverage,gain){
  const numbers=Number.isSafeInteger(attack.targetNumber)?[attack.targetNumber]:Array.from({length:20},(_,i)=>i+1);
  return numbers.reduce((sum,targetNumber)=>sum+saturationInterceptionValue({count:attack.count,targetNumber,step:attack.step??p?.saturationStep??4,damage,modifier:coverage,gain}),0)/numbers.length;
 }
+// Planning proxy, not a damage-table probability: each 20 expected damage
+// carries a 5% conditional loss-of-fire risk. Never used by combat resolution.
+export function stationarySurvivalEstimate(expectedDamage){
+ return Math.pow(.95,Math.max(0,expectedDamage)/20);
+}
+export function stationarySurvivalAdjustedValue(prevented,opportunity,totalOffence,expectedDamage){
+ const before=stationarySurvivalEstimate(expectedDamage);
+ const after=stationarySurvivalEstimate(Math.max(0,expectedDamage-prevented));
+ return Math.max(0,prevented)+(after-before)*Math.max(0,totalOffence)-after*Math.max(0,opportunity);
+}
 export function aiReserveBallisticDefence(o,command,threatCount,validateShot,heldValues=null){
  // Preserve the per-salvo representation for the subsequent interception planner.
  const threatPlan=typeof threatCount==='object'&&threatCount!==null?threatCount:null;
@@ -355,37 +366,43 @@ export function aiReserveBallisticDefence(o,command,threatCount,validateShot,hel
     if(!weaponReadiness({trial:projected,mountId:m.id,gun,turn:o.turn,mode}).ready||!validateShot(shot))continue;
     const index=shots.findIndex(x=>x.mountId===m.id&&x.gun===gun);
     if(index>=0&&shots[index].role==='defensive')continue;
-    candidates.push({shot,index,opportunity:stationary?(heldValues?.get(m.id+':'+gun)??offensiveOpportunity(o,shots[index],h,projected,condition)):0,gain:-w.intercept,group:nonStackingInterceptionGroup(w),flak:card.id==='flak-cannon',score:stationary?stationaryDefencePriority(card,w,index>=0)-(card.id==='medium-blast-cannon'?20:0):-w.intercept+(index<0?10:0)});
+    candidates.push({shot,index,opportunity:stationary?(heldValues?.get(m.id+':'+gun)??offensiveOpportunity(o,shots[index],h,projected,condition)):0,gain:-defensiveInterceptRating(h,m.id,w.intercept),arc:m.arc,group:nonStackingInterceptionGroup(w),flak:card.id==='flak-cannon',score:stationary?stationaryDefencePriority(card,w,index>=0)-(card.id==='medium-blast-cannon'?20:0):-w.intercept+(index<0?10:0)});
    }
   }
  }
- const used=new Set();let remaining=stationary?Math.max(0,Math.ceil(threatCount))+screen:Math.min(12,Math.ceil(threatCount));
+ const used=new Set();let remaining=stationary?candidates.length:Math.min(12,Math.ceil(threatCount));
  let ballisticRemaining=Math.max(0,Math.ceil(threatCount));
  const attacks=threatPlan?.attacks??[],coverage=new Map();
+ let totalOffence=stationary?shots.reduce((n,shot)=>n+offensiveOpportunity(o,shot,h,projected,condition),0):0;
+ const expectedDamage=()=>attacks.reduce((n,a)=>n+stationarySalvoBenefit(a,coverage.get(a.id)?.modifier??0,20),0);
  const bestAssignment=c=>{
   let best=null;
   for(const attack of attacks){
-   const old=coverage.get(attack.id)??{modifier:0,groups:{}};
-   const gain=Math.max(0,c.gain-(c.group?old.groups[c.group]??0:0));
+   if(attack.origin&&hexDistance(o.ownShip,attack.origin)>0&&!checkMountArc({shooter:o.ownShip,target:attack.origin,arc:c.arc}).allowed)continue;
+   const old=coverage.get(attack.id)??{modifier:0,contributions:[]};
+   const contributions=[...old.contributions,{gunId:JSON.stringify([c.shot.shipId,c.shot.mountId,c.shot.gun]),base:-c.gain,nonStackingGroup:c.group}];
+   const modifier=-conventionalInterception(contributions).total;
+   const gain=Math.max(0,modifier-old.modifier);
    const benefit=stationarySalvoBenefit(attack,old.modifier,gain);
-   if(!best||benefit>best.benefit)best={attack,old,gain,benefit};
+   if(!best||benefit>best.benefit)best={attack,old,gain,benefit,contributions,modifier};
   }
   return best;
  };
- const value=c=>stationaryNetDefenceValue(bestAssignment(c)?.benefit??0,c.opportunity);
+ const value=c=>stationarySurvivalAdjustedValue(bestAssignment(c)?.benefit??0,c.opportunity,totalOffence,expectedDamage());
  while(candidates.length&&remaining>0){
-  candidates.sort((a,b)=>(stationary&&ballisticRemaining>0?value(b)-value(a):0)||b.score-a.score||a.shot.mountId.localeCompare(b.shot.mountId)||a.shot.gun-b.shot.gun);
+  candidates.sort((a,b)=>(stationary&&threatCount>0?value(b)-value(a):0)||b.score-a.score||a.shot.mountId.localeCompare(b.shot.mountId)||a.shot.gun-b.shot.gun);
   const c=candidates.shift();
   const key=c.shot.mountId+':'+c.shot.gun;if(used.has(key))continue;
   const assignment=stationary?bestAssignment(c):null;
   const profitable=assignment&&assignment.benefit>0&&value(c)>=0;
-  if(stationary&&(!profitable||ballisticRemaining<=0)){
-   if(!c.flak||screen<=0||remaining<=0)continue;
+  if(stationary&&!profitable){
+   if(!c.flak||screen<=0||remaining<=0||used.size>=Math.ceil(threatCount)+screen)continue;
    // Dedicated conventional screen only; do not consume heavy offensive guns.
    if(c.opportunity>0)continue;
   }
   used.add(key);remaining--;ballisticRemaining--;
-  if(profitable){const {attack,old,gain}=assignment;coverage.set(attack.id,{modifier:old.modifier+gain,groups:{...old.groups,...(c.group?{[c.group]:Math.max(c.gain,old.groups[c.group]??0)}:{})}});}
+  if(profitable){const {attack,modifier,contributions}=assignment;coverage.set(attack.id,{modifier,contributions});}
+  totalOffence=Math.max(0,totalOffence-c.opportunity);
   if(c.index<0)shots.push(c.shot);else shots[c.index]=c.shot;
  }
  return {...command,fire:{...command.fire,shots}};
