@@ -1,0 +1,9 @@
+{
+  "registration": {
+    "id": "drazi-star-snake",
+    "label": "Star Snake Light Fighter",
+    "faction": "Drazi Freehold"
+  },
+  "target": "/models/fighters/drazi-star-snake-textured.glb.gz",
+  "url": "https://www.dropbox.com/scl/fi/getwcgj240tm4snt05lof/Drazi_Star_Snake_textured.glb?rlkey=6aqv3kon8nw03ica17p1b4aap&dl=1"
+}
