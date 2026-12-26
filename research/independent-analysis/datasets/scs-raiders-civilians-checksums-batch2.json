@@ -1,0 +1,42 @@
+{
+  "stage": "R1B.1C.3D.3A.7",
+  "method": "Drive metadata; not independent byte rehash",
+  "rows": [
+    {
+      "id": "11jjbVgSSeQEXppQbBHQm8tyBtWN1xLrG",
+      "title": "civilian bulk freighter.pdf",
+      "sha256": "ab41fb56b8ff260fcf64773c0125134efc8ba66ba926e6e4c12024251e438a07",
+      "md5": "728c3603e84c9e2370cb4255b6c0b508"
+    },
+    {
+      "id": "1zL-coDBZSyMLbCC3t-Syav79ua7TR8oJ",
+      "title": "civilian commercial freighter.pdf",
+      "sha256": "20d14b452ab35bd491a3438b8ae78451febbc99fc79692c28f604659a806c204",
+      "md5": "ada0a69227b9fe303c768046c0cf9c97"
+    },
+    {
+      "id": "19eMGPXzQkv7aDvQmtcw6-qWrywCWHcz8",
+      "title": "civilian fast freighter.pdf",
+      "sha256": "84fb3e3f0423f852078ac58f78d2bde8c0275a9d571424c42ee32eb8323f5150",
+      "md5": "ed2def0231883c1be813722545e5634e"
+    },
+    {
+      "id": "1GRY1kW6eBG_38pRCpBPl1BFgNhyqLI95",
+      "title": "civilian fixed jump gate.pdf",
+      "sha256": "1fdb66d8dab51ad3c51110cf3e6263653b6435b6f9fa5d13f95f89be8744bcc4",
+      "md5": "776d66d21a4ef08047ba741ac63a897f"
+    },
+    {
+      "id": "1A6u6PzludEXqT63pTGXBEsj0Iv0y-IKP",
+      "title": "civilian luxury liner.pdf",
+      "sha256": "01eeea90fbe840e0fe03bce88fb46b35a7a519ef534289f7a5849920121730d0",
+      "md5": "fd1282681c2300ac578a17b035de91b7"
+    },
+    {
+      "id": "1XmO-D4e8qIaOlJ2nr-H87a4vJBfS5dPl",
+      "title": "civilian missile barge.pdf",
+      "sha256": "5c9f696af06af3183d405c02367b8203af22cdfc0ac09534e23f6955f3f65791",
+      "md5": "6c6e460b72afa3f23e26b39a3c4dec3f"
+    }
+  ]
+}
