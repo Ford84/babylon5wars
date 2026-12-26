@@ -91,7 +91,7 @@ const raiderFighter=(id,name,cls,year,cp,ram,boxes,jink,thrust,init,off,side,fro
  source:{publication:'Agents of Gaming — Raiders and Privateers',page,revision,sha256:'5f03cc4e848d25d5b46acb89ebcf3c79194ec930315857b50b402e6536e44635'}
 });
 export const DELTA_V_SOURCE=raiderFighter('raider-delta-v-v2-2e-rpp','Delta-V Light Fighter','light fighter',2190,32,11,7,10,9,20,3,5,2,1,'light-particle-gun',54,'2: 2E/RPP');
-export const DOUBLE_V_SOURCE={...raiderFighter('raider-double-v-v1-2e-rpp','Double-V Medium Fighter','medium fighter',2236,48,17,10,8,10,18,4,7,3,2,'fighter-light-particle-beam',55,'1: 2E/RPP'),navigatorOption:{points:10,initiativeBonus:1,missileGuidance:true},ammunitionWeapon:{...BASIC_FIGHTER_MISSILE,capacity:2,launchRate:1,oneTargetPerFighter:true},specialRules:{externalRailSlots:2}};
+export const DOUBLE_V_SOURCE={...raiderFighter('raider-double-v-v1-2e-rpp','Double-V Medium Fighter','medium fighter',2236,48,17,10,8,10,18,4,7,3,2,'fighter-light-particle-beam',55,'1: 2E/RPP'),navigatorOption:{points:10,initiativeBonus:1,missileGuidance:true},optionalNavigator:{combatPointsEach:10},ammunitionWeapon:{...BASIC_FIGHTER_MISSILE,capacity:2,launchRate:1,oneTargetPerFighter:true},specialRules:{externalRailSlots:2}};
 
 // Visually verified Ships of the Fleet 1-2, PDF pages 265 and 276.
 const leagueFighter=(id,name,faction,cls,year,ram,boxes,jink,thrust,init,off,fore,side,armour,weapon,page)=>({
