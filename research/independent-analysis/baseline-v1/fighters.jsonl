@@ -1,0 +1,25 @@
+{"gaps":[],"id":"centauri-glaive-v2-2e-wcr","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Centauri","size":"light fighter"}
+{"gaps":[],"id":"centauri-phalan-i-v1-2e-v6","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Centauri","size":"heavy fighter"}
+{"gaps":[],"id":"centauri-phalan-i-v1-2e-v6-hot","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Centauri","size":"heavy fighter"}
+{"gaps":[],"id":"centauri-phalan-m-v2-2e-wcr","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Centauri","size":"heavy fighter"}
+{"gaps":[],"id":"centauri-phalan-v2-2e-wcr","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Centauri","size":"heavy fighter"}
+{"gaps":[],"id":"centauri-razarik-v2-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Centauri","size":"light fighter"}
+{"gaps":[],"id":"centauri-razik-v2-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Centauri","size":"light fighter"}
+{"gaps":[],"id":"centauri-rutarian-v2-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Centauri","size":"medium fighter"}
+{"gaps":[],"id":"centauri-sentri-v3-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Centauri","size":"medium fighter"}
+{"gaps":[],"id":"centauri-sitara-v2-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Centauri","size":"medium fighter"}
+{"gaps":[],"id":"earth-badger-v2-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Earth Alliance","size":"heavy fighter"}
+{"gaps":[],"id":"earth-nova-starfury-v2-2e-sf2","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Earth Alliance","size":"heavy fighter"}
+{"gaps":[],"id":"earth-starfury-gamma-v1-2e-sf2","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Earth Alliance","size":"heavy fighter"}
+{"gaps":[],"id":"earth-starfury-v3-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Earth Alliance","size":"heavy fighter"}
+{"gaps":[],"id":"earth-thunderbolt-v3-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Earth Alliance","size":"heavy fighter"}
+{"gaps":[],"id":"earth-tiger-starfury-v2-2e-sf2","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Earth Alliance","size":"heavy fighter"}
+{"gaps":[],"id":"minbari-nial-v3-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Minbari","size":"heavy fighter"}
+{"gaps":[],"id":"minbari-tishann-v1-r1","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Minbari","size":"medium fighter"}
+{"gaps":[],"id":"minbari-tishat-v2-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Minbari","size":"medium fighter"}
+{"gaps":[],"id":"narn-frazi-v3-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Narn Regime","size":"heavy fighter"}
+{"gaps":[],"id":"narn-gorith-v2-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Narn Regime","size":"medium fighter"}
+{"gaps":[],"id":"narn-tarza-v2-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Narn Regime","size":"medium fighter"}
+{"gaps":[],"id":"shadow-medium-fighter-v2-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Shadows","size":"medium fighter"}
+{"gaps":["turnDelay","flightLevelCombat"],"id":"vorlon-assault-fighter-v2-2e-sf2","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Vorlon Empire","size":"super-heavy fighter"}
+{"gaps":[],"id":"vorlon-heavy-fighter-v2-2e-sf","population":"fighter-flight","review":["carrier compatibility and flight attrition separate"],"ruleset":"Vorlon Empire","size":"heavy fighter"}

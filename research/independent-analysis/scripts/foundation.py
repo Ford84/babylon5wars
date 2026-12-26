@@ -107,3 +107,70 @@ emit('sources',sources)
 print(len(profiles),len(byhash),Counter(x['disposition'] for x in sources))
 print('unlinked',[(x['id'],x['titleOnly']) for x in index if not x['matches']])
 print('other hashes',[x['id'] for x in index if x['otherRecordHashes']])
+
+# The two analytical exports contain only identity, strata and diagnostic field
+# paths. Never copy free text or raw profile objects into them.
+source={x['id']:x for x in read(data/'hulls-source.json')}
+flight={x['id'] for x in fighters}
+historical=[]
+lanes=defaultdict(list)
+def absent(x,k):
+    return x.get(k) in (None,'',[],{})
+def check(x,fields,prefix=''):
+    return [prefix+k for k in fields.split() if absent(x,k)]
+def population(x):
+    i,c=x['id'],x['class']
+    if i in flight: return 'fighter-flight'
+    if c=='osat': return 'orbital-satellite'
+    if c=='enormous':
+        if 'garut' in i: return 'enormous-survey'
+        if 'planet-killer' in i: return 'planet-killer'
+        if 'regeneration' in i: return 'regeneration-outpost'
+        return 'base'
+    if c in ('lcv','light_combat'): return 'light-craft'
+    return {'medium':'medium','heavy_combat':'heavy-combat','capital':'capital'}[c]
+for i,x in sorted(profiles.items()):
+    s=x.get('source',{})
+    historical.append(dict(id=i,repository=x.get('combatPoints'),flightTotal=x.get('fullFlightCombatPoints'),
+        recordedPrinted=s.get('printedPointValue'),imported=source.get(i,{}).get('combatPoints'),
+        repositoryKeyPresent='combatPoints' in x))
+    pop=population(x)
+    flags=[]
+    gaps=check(x,'initiativeBonus defence rammingFactor')
+    if i in flight:
+        gaps+=check(x,'fighterCount structureBoxes jinkingLimit freeThrust offensiveBonus armour turnCostDivisor turnDelay accelerationCost decelerationCost pivotCost rollCost flightLevelCombat')
+        if not x.get('weapon') and not x.get('weapons'): gaps.append('weapon(s)')
+        flags.append('carrier compatibility and flight attrition separate')
+    else:
+        gaps+=check(x,'sensorStrength extraPower hitCharts hangar weapons weaponMounts')
+        if pop in ('base','orbital-satellite','regeneration-outpost'):
+            flags.append('stationary movement fields withheld')
+        else:
+            gaps+=check(x,'engineEfficiency turnCost turnDelay accelerationCost pivotCost rollCost')
+        systems=x.get('scs',{}).get('systems',[])
+        if not systems: gaps.append('scs.systems')
+        for group,items,keys in [('systems',systems,'kind section armour damageBoxes'),
+                ('weaponMounts',x.get('weaponMounts',[]),'weaponId section arc'),
+                ('weapons',x.get('weapons',[]),'id modes powerRequired damage fireControl intercept rateOfFire rangePenalty')]:
+            problems=defaultdict(list)
+            for j,m in enumerate(items):
+                for k in check(m,keys): problems[k].append(j)
+                if group=='weaponMounts' and (m.get('arc') or {}).get('verified') is not True:
+                    problems['arc.review'].append(j)
+            for k,v in problems.items(): gaps.append(group+'.'+k+'@'+','.join(map(str,v)))
+        if any(y['kind']=='hangar' for y in systems): flags.append('embarked assets separate')
+        if sum(y['kind']=='reactor' for y in systems)>1: flags.append('multiple reactors')
+        if i.startswith(('shadow-','vorlon-','minbari-','confederation-','federation-')):
+            flags.append('faction mechanics review')
+        if i in source:
+            changed=[k for k in 'sensorStrength extraPower defence initiativeBonus engineEfficiency turnCost turnDelay accelerationCost pivotCost rollCost hangar weapons weaponMounts hitCharts'.split() if source[i].get(k)!=x.get(k)]
+            if changed: flags.append('import differs: '+','.join(changed))
+        else: flags.append('outside imported definitions')
+    lane='excluded' if i not in registered else 'fighters' if i in flight else 'hulls'
+    lanes[lane].append(dict(id=i,population=pop,ruleset=x.get('faction'),size=x['class'],gaps=gaps,review=flags))
+for lane,rows in lanes.items():
+    assert not re.search('combatpoints|pointvalue|\\bcp\\b',json.dumps(rows),re.I)
+    emit(lane,rows)
+    print(lane,len(rows),Counter(r['population'] for r in rows),sum(bool(r['gaps']) for r in rows))
+assert {r['id'] for r in lanes['fighters']}.isdisjoint(r['id'] for r in lanes['hulls'])
+emit('historical',historical)
