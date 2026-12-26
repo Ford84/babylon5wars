@@ -539,7 +539,8 @@ test('Stage 9: registered station fighter sortie and local reactor casualty sett
  assert.equal(options.lossRequired,14);
  const loss=options.bays.filter(b=>b.section==='forward').flatMap(b=>b.occupants.map(v=>v.id));
  assert.equal(loss.length,14);
- applyHangar(s,base,{loss});
+ // An external rail casualty requires a battle die. A natural 1 grants no escapes.
+ applyHangar(s,base,{loss},()=>1);
  assert.equal(carrierBayOccupants(s,base).length,42);
  s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
  assert.equal(hangarOptions(s,base).lossRequired,0);
