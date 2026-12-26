@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hullProfile} from '../shared/vorchar.mjs';
+import {hullProfile} from '../shared/hull-registry.mjs';
 import {newCondition,criticalChecksForShip,resolveShipCritical} from '../shared/ship-condition.mjs';
 import {hangarBayStates,describeHangarBays,planHangarTransaction} from '../shared/hangar-bays.mjs';
 import {carrierBayOccupants,applyRailLoss} from '../shared/carrier-bay-operations.mjs';
