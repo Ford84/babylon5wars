@@ -464,7 +464,8 @@ test('2258 Stage 9A station fighter launch, combat exchange and survivor recover
  // A depleted hostile flight ensures a damaging exchange with recoverable survivors.
  hostile.fighters=hostile.fighters.map((f,i)=>i<3?f:{...f,destroyed:true});
  s.fighterFlights.push(hostile);
- let exchange=sortieExchange([flight,hostile],[{attackerId:flight.id,targetId:hostile.id},{attackerId:hostile.id,targetId:flight.id}],()=>({allowed:true,range:0,direction:'forward'}),n=>n===20?1:n,1);
+ s.turn=2;
+ let exchange=sortieExchange([flight,hostile],[{attackerId:flight.id,targetId:hostile.id},{attackerId:hostile.id,targetId:flight.id}],()=>({allowed:true,range:0,direction:'forward'}),n=>n===20?1:n,s.turn);
  assert.equal(exchange.attacks.length,2);
  assert.ok(exchange.attacks.every(a=>a.result.hits>0));
  while(sortiePrompt(exchange)){const p=sortiePrompt(exchange);exchange=sortieAdvance(exchange,p.actorId,p.slots[0]);}

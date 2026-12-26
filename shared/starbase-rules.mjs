@@ -157,8 +157,10 @@ export function baseReactorCritical({hull,systemId,roll,marked,modifier=0,previo
 // Installed normal demand defines each zero-surplus source reactor's nominal
 // supply. Any future base with printed extra power must supply an explicit
 // section-level allocation; no invented division of a global rating.
-export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={},surpriseTurn=null}){
+export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={},surpriseTurn=null,shutdownReactors=[]}){
  validateStarbaseLayout(hull);
+ if(!Array.isArray(shutdownReactors)||new Set(shutdownReactors).size!==shutdownReactors.length||shutdownReactors.some(id=>!systems(hull).some(s=>s.kind==='reactor'&&s.id===id)))fail('Invalid section reactor shutdown');
+ if(shutdownReactors.length&&isWorthusSource(hull))fail('Independent shutdown unsupported for shared reactors');
  if(isWorthusSource(hull))return worthusPowerPlan({hull,systemPower,damage,reactors,deactivated,extraDemand,extraSupply,surpriseTurn});
  if(baseHasUnallocatedPrintedShortage(hull))fail('Printed section power allocation is unresolved; this base is development only');
  const sections=baseSections(hull);
@@ -169,8 +171,9 @@ export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivate
   const list=systems(hull).filter(s=>s.section===section),r=list.find(s=>s.kind==='reactor'),e=reactors[r.id]??{},dead=list.some(s=>s.id===r.id&&(damage.tracks[s.id]?.marked??0)>=s.boxes);
   const intact=s=>(damage.tracks[s.id]?.marked??0)<systemDamageCapacity(hull,s),normal=list.reduce((n,s)=>n+(systemPower[s.id]??0),0);
   const demand=list.reduce((n,s)=>n+(intact(s)&&!deactivated.includes(s.id)?systemPower[s.id]??0:0),0)+(extraDemand[section]??0);
-  const supply=dead?0:sectionalRecoverySupply(normal+(extraSupply[section]??0),e.powerLoss??0,surpriseTurn);
-  const isolated=dead||!!e.isolated||!!e.containmentBreach||!!e.powerLoss;
+  const offline=shutdownReactors.includes(r.id);
+  const supply=dead||offline?0:sectionalRecoverySupply(normal+(extraSupply[section]??0),e.powerLoss??0,surpriseTurn);
+  const isolated=dead||offline||!!e.isolated||!!e.containmentBreach||!!e.powerLoss;
   return {section,reactorId:r.id,normal,supply,demand,isolated,destroyed:dead,balance:supply-demand};
  });
  const transferable=rows.filter(r=>!r.isolated),pool=transferable.reduce((n,r)=>n+r.balance,0);

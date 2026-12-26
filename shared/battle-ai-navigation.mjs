@@ -56,6 +56,8 @@ export function npcNavigationChoice(observation,goal,options,baseline){
 export function aiNavigationCommand(observation,baseline,targetId){
  const ship=observation.ownShip,t=ship?.private_state?.trial,move=t?.movement;
  if(!move||move.turn!==observation.turn||ship.withdrawn)return fallback(baseline,'navigation-unavailable');
+ const hull=hullProfile(t.libraryId);
+ if(isStarbase(hull)||isOrbitalSatellite(hull))return fallback({type:'movement-done'},'stationary-installation-hold');
  const state=move.state,map=MAP_PRESETS[observation.mapPreset]??MAP_PRESETS.standard;
  const target=observation.enemies.find(e=>e.id===targetId&&e.ownerId&&e.ownerId!==observation.actorId&&!e.contactOnly&&!e.destroyed&&!e.withdrawn);
  const options=movementOptions(ship,observation.turn,observation.mapPreset,null,{navigationOnly:true,allocationLimit:AI_NAVIGATION.allocationLimit,speedChangeLimit:AI_SPEED.maxChange});
@@ -85,7 +87,6 @@ export function aiNavigationCommand(observation,baseline,targetId){
   if(best?.choice.action)return asCommand(best.choice,Math.abs(best.choice.position.speed)<Math.abs(state.speed)?'navigation-predictive-brake':'navigation-predictive-accelerate');
  }
  // Immobile installations use their separate combat-pivot phase.
- const hull=hullProfile(t.libraryId);
  if(!isStarbase(hull)&&!isOrbitalSatellite(hull)){
   const plan=searchTacticalMovement(observation,targetId,{voluntaryRemaining:AI_NAVIGATION.maxVoluntaryActions-voluntary});
   if(plan?.best?.actions.length)return asCommand({action:plan.best.actions[0]},'navigation-tactical-'+plan.best.actions[0].type);

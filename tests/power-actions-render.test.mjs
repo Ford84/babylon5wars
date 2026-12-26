@@ -63,3 +63,20 @@ test('actual Power component renders saved Shadow fleets without assuming a conv
   assert.doesNotMatch(markup,/Bio-Drive/);
  }finally{await vite.close();}
 });
+
+test('SR5B.4: Freedom power interface renders individual reactor controls and saved shutdown state',async()=>{
+ const vite=await createServer({configFile:false,server:{middlewareMode:true,watch:null,hmr:false},appType:'custom'});
+ try{
+  const {Power}=await vite.ssrLoadModule('/src/PowerActions.jsx');
+  const state=savedBattle([row('civilian-freedom-station-2258','red'),row(conventional,'blue')]);
+  const detail=battleView(state,'red'),ship=detail.ships.find(s=>s.owner_id==='red'),t=ship.private_state.trial;
+  t.powerAllocation={turn:0,shutdownReactors:['reactor_forward'],deactivated:[]};
+  t.condition.damage.tracks.reactor_forward.marked=5;
+  t.condition.effects.baseReactors={reactor_forward:{containmentBreach:true,powerLoss:10,isolated:true}};
+  const markup=renderToStaticMarkup(React.createElement(Power,{ship,t,turn:1,detail,send:()=>{},busy:false}));
+  assert.match(markup,/Section Reactors/);
+  for(const section of ['forward','port','starboard','aft','primary'])assert.match(markup,new RegExp('Shut down '+section+' reactor'));
+  assert.match(markup,/Offline/);assert.match(markup,/0% explosion risk/);
+  assert.match(markup,/Commit Power/);
+ }finally{await vite.close();}
+});
