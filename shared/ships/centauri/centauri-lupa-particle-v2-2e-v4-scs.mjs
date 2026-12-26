@@ -608,7 +608,7 @@ export default {
    "id": "drive",
    "kind": "drive",
    "section": "primary",
-   "armour": 3,
+   "armour": 4,
    "boxes": 8,
    "rows": [
     2,
