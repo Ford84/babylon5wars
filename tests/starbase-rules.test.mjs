@@ -825,3 +825,18 @@ for(const section of ['forward','port','starboard','aft','primary']){
   assert.equal(s.declarations[1].fire.shots.length,section==='primary'?0:1);
  });
 }
+
+import {shipAIRole} from '../shared/battle-ai-roles.mjs';
+import {isWorthusSource} from '../shared/worthus-layout.mjs';
+test('SA10.3A: source-defined stationary combat role applies across factions and layouts',()=>{
+ const freedom=getBuiltinShip('civilian-freedom-station-2258');
+ const worthus=getBuiltinShip('centauri-worthus-v2-2e-wcr');
+ for(const hull of [freedom,worthus,...bases]){
+  assert.equal(isStarbase(hull),true);
+  assert.ok(hull.weaponMounts.length>0);
+  assert.equal(shipAIRole(hull),'stationary-combat');
+ }
+ assert.equal(isWorthusSource(worthus),true);
+ assert.equal(isWorthusSource(freedom),false);
+ for(const hull of bases)assert.equal(isWorthusSource(hull),false);
+});
