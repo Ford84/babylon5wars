@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {createBattle,executeResearchStep,requiredActors} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {hullProfile} from '../shared/hull-registry.mjs';
+import {captureChurioAmmunition} from '../shared/churio-battle-damage.mjs';
 import {CHURIO_ROSTER} from '../shared/fleet-presets.mjs';
 import {effectiveCondition} from '../shared/ship-condition.mjs';
 import {hexDistance} from '../shared/phases.mjs';
@@ -31,6 +32,8 @@ const station=(extra={})=>row('r1','red',15,15,1,0,FREEDOM,extra);
 const attacker=(id,q,r,facing,hull=V,extra={})=>row(id,'blue',q,r,facing,0,hull,extra);
 const sentris={fighterFlights:{'centauri-sentri-v3-2e-sf':1}};
 export const SCENARIOS=Object.freeze({
+ // Explicit synthetic full-complement fixture; not a campaign inventory record.
+ 'freedom-churio-equipped':{rows:()=>[station({fighterFlights:{'centauri-sentri-v3-2e-sf':8}}),...CHURIO_ROSTER.map(({catalogId,vesselName},i)=>({...attacker('b'+(i+1),25,9+2*i,4,catalogId),label:vesselName}))],operations:true,map:'outer',turns:5},
  'freedom-churio':{rows:()=>[station(),...CHURIO_ROSTER.map(({catalogId,vesselName},i)=>({...attacker('b'+(i+1),25,9+2*i,4,catalogId),label:vesselName}))],operations:true,map:'outer',turns:5},
  'freedom-single':{rows:()=>[station(),attacker('b1',22,15,4,P)],operations:true,map:'outer',turns:3},
  'freedom-crossfire':{rows:()=>[station(),attacker('b1',22,15,4),attacker('b2',8,15,1),attacker('b3',15,22,0)],operations:true,map:'outer',turns:3},
@@ -95,9 +98,10 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
    const ammo=t.weaponReadiness?.[m.id]?.[1]?.ammo;if(ammo)ammo.basic=Math.min(ammo.basic,3);
   }
  }
+ const siegeInventory=name.startsWith('freedom-churio')?s.ships.map(ship=>({id:ship.id,label:ship.label,libraryId:trial(ship).libraryId,fighters:(s.fighterFlights??[]).filter(f=>f.carrierId===ship.id&&f.status==='aboard').reduce((n,f)=>n+f.fighters.length,0),shuttles:(s.shuttles??[]).filter(c=>c.carrierId===ship.id&&c.status==='aboard').length,ammunition:captureChurioAmmunition(trial(ship),hullProfile(trial(ship).libraryId))})):null;
  const stationStart=s.ships.find(x=>trial(x).libraryId===FREEDOM);
  const stationPosition=stationStart?{q:stationStart.q,r:stationStart.r}:null;
- let stationTranslated=false;const stationTrace=[];
+ let stationTranslated=false;const stationTrace=[],siegeLaunches=[];
  const initial=Object.fromEntries(s.ships.map(x=>[x.id,marked(x)]));
  const ownerById=new Map(s.ships.map(x=>[x.id,x.owner_id]));
  const fireTurns={red:new Set(),blue:new Set()},approaches=new Map(),overshootKeys=new Set();
@@ -122,7 +126,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
    if(event.type==='shadow_fighter_bomb_launched'){const owner=ownerById.get(event.shipId);if(owner){sides[owner].fighterLaunches+=event.count;sides[owner].shadowBombLaunches+=event.count;}}
    if(event.type==='shadow_fighter_reabsorbed'||event.type==='shadow_fighter_lost'){const owner=ownerById.get(event.shipId);if(owner)sides[owner][event.type==='shadow_fighter_reabsorbed'?'shadowBombRecoveries':'shadowBombLosses']++;}
    if(event.type==='fighter_ship_attacks')for(const a of event.attacks??[]){const f=s.fighterFlights?.find(f=>f.id===a.attackerId);if(f?.flightType===SHADOW_FIGHTER)sides[f.owner_id].shadowFighterAttacks++;}
-   if(event.type==='fighter_flight_launched'){const owner=ownerById.get(event.shipId);if(owner)sides[owner].fighterLaunches+=event.count;}
+   if(event.type==='fighter_flight_launched'){if(siegeInventory)siegeLaunches.push({turn:event.turn,shipId:event.shipId,count:event.count});const owner=ownerById.get(event.shipId);if(owner)sides[owner].fighterLaunches+=event.count;}
    if(event.type==='weapons_fired')for(const a of event.attacks??[]){
     const owner=ownerById.get(a.shipId);if(!owner)continue;
     sides[owner].shots++;fireTurns[owner].add(event.turn);
@@ -152,7 +156,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
  for(const x of s.ships){const m=sides[x.owner_id];m.damageMarked+=Math.max(0,marked(x)-initial[x.id]);m.withdrawn+=Number(!!x.withdrawn);m.destroyed+=Number(effectiveCondition(trial(x),s.turn).shipDestroyed);}
  for(const id of owners)sides[id].turnsWithoutFire=Math.max(0,completedTurns-[...fireTurns[id]].filter(t=>t<=completedTurns).length);
  return {scenario:name,seed,modes,stop,error,winner:s.winner??null,completedTurns,turn:s.turn,phase:s.phase,actions,sides,phaseCounts,reasons,
-  ...(stationPosition?{stationTranslated,stationTrace}:{}),
+  ...(stationPosition?{stationTranslated,stationTrace}:{}),...(siegeInventory?{siegeInventory,siegeLaunches}:{}),
   shadowFlights:(s.fighterFlights??[]).filter(f=>f.flightType===SHADOW_FIGHTER).map(f=>({id:f.id,carrierId:f.carrierId,owner:f.owner_id,count:f.fighters.length,status:f.status,launchedTurn:f.launchedTurn})),
   offBoardLive:s.ships.filter(x=>live(x,s.turn)&&!boardContains(MAP_PRESETS[s.mapPreset],x)).map(x=>x.id),
   timing:{elapsedMs:Math.round(performance.now()-started),p50Ms:Math.round(percentile(timings,.5)),p95Ms:Math.round(percentile(timings,.95)),maxMs:Math.round(Math.max(0,...timings))}};
