@@ -134,3 +134,18 @@ for(const name of ['freedom-single','freedom-crossfire','freedom-missile','freed
  assertHealthy(result);assert.equal(result.stationTranslated,false);
  assert.ok(result.sides.blue.fighterLaunches>0,JSON.stringify(result));
  });
+
+// SA10: use the canonical seven-vessel roster, not a reduced proxy fleet.
+test('SA10: Freedom Station against all seven House Churio vessels',()=>{
+ const rows=SCENARIOS['freedom-churio'].rows();
+ assert.equal(rows.length,8);
+ assert.deepEqual(rows.filter(r=>r.owner_id==='blue').map(r=>r.label),['Varla Prido','Harlock','Havelock','Coalarlis','Vacelini','Garaele',"Eperre'lea"]);
+ assert.equal(new Set(rows.map(r=>r.q+':'+r.r)).size,8);
+ const result=simulateBattle('freedom-churio',{seed:42,turnLimit:5});
+ console.log(JSON.stringify(result));
+ assertHealthy(result);
+ assert.equal(result.stationTranslated,false);
+ assert.ok(result.sides.red.actions>0&&result.sides.blue.actions>0);
+ if(result.stop==='turn-limit')assert.equal(result.completedTurns,5);
+ assertStationFireOrBallisticDestruction(result);
+});
