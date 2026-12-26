@@ -87,6 +87,24 @@ export function stationaryDefensiveEWMarginal(threats,defensive){
  const chance=n=>Math.max(0,Math.min(20,n))/20;
  return threats.reduce((sum,t)=>sum+Array.from({length:7},(_,i)=>Math.max(0,chance(t.targetNumber+i-defensive)-chance(t.targetNumber+i-defensive-1))*t.damage).reduce((a,b)=>a+b,0)/7,0);
 }
+// Allocate each point against the same expected-damage planning scale.
+// Preserve the existing four-point piercing lock preference when affordable.
+export function stationaryJointEWAllocation(available,cap,candidates,threats){
+ const offensive={};
+ let defensive=0,spent=0,offensiveSpent=0;
+ const ranked=candidates.filter(c=>c.weight>0).sort((a,b)=>b.weight-a.weight||a.id.localeCompare(b.id));
+ const piercing=ranked.find(c=>c.piercing);
+ if(piercing&&available>=4&&cap>=4){offensive[piercing.id]=4;spent=4;offensiveSpent=4;}
+ while(spent<available){
+  const value=c=>c.weight/(20*(1+(offensive[c.id]??0)*.65));
+  const best=offensiveSpent<cap?[...ranked].sort((a,b)=>value(b)-value(a)||a.id.localeCompare(b.id))[0]:null;
+  const protection=stationaryDefensiveEWMarginal(threats,defensive);
+  if(best&&value(best)>protection){offensive[best.id]=(offensive[best.id]??0)+1;offensiveSpent++;}
+  else defensive++;
+  spent++;
+ }
+ return {offensive,defensive};
+}
 function stationaryEWPlan(o,hull,t,e,available,cap){
  const trial=projectTrial(t,o.turn),shooter={...o.ownShip,libraryId:hull.id,hullClass:hull.class,private_state:{trial}};
  const targets=[...o.enemies.filter(x=>targetEligible(o,x)).map(x=>({...x,hullClass:hullProfile(x.libraryId)?.class})),...stationaryFighterTargets(o)];
@@ -125,22 +143,7 @@ function stationaryEWPlan(o,hull,t,e,available,cap){
   const piercing=(o.ownBallistics??[]).some(a=>a.targetId===target.id&&a.missileType==='P'&&(!Number.isFinite(a.maximumTravelRange)||hexDistance(a.origin,target)<=a.maximumTravelRange));
   return [{id:target.id,weight:weight+(piercing?4:0),piercing}];
  });
- const threat=targets.filter(x=>hexDistance(shooter,x)<=15).reduce((n,x)=>n+(x.kind==='fighter-flight'?.5:1),0);
- const allocation=stationaryEWAllocation(available,cap,candidates,threat,stationaryOpeningBallisticPressure(o));
- const incoming=stationaryDefensiveEWThreats(o,hull);
- // Preserve the existing minimum defensive budget; spend surplus protection
- // only when it has positive estimated marginal value. Joint allocation follows.
- let defensive=allocation.defensive;
- const offensive={...allocation.offensive};
- while(defensive<available&&stationaryDefensiveEWMarginal(incoming,defensive)>0){
-  const donor=candidates.filter(c=>(offensive[c.id]??0)>(c.piercing?4:0)).sort((a,b)=>a.weight/(1+(offensive[a.id]??0)*.65)-b.weight/(1+(offensive[b.id]??0)*.65)||a.id.localeCompare(b.id))[0];
-  if(!donor)break;
-  const cost=donor.weight/(1+(offensive[donor.id]??0)*.65)/20;
-  if(stationaryDefensiveEWMarginal(incoming,defensive)<=cost)break;
-  if(--offensive[donor.id]===0)delete offensive[donor.id];
-  defensive++;
- }
- return {offensive,defensive};
+ return stationaryJointEWAllocation(available,cap,candidates,stationaryDefensiveEWThreats(o,hull));
 }
 export function aiEWCommand(o,baseline,targetId){
  const t=o.ownShip?.private_state?.trial,hull=hullProfile(t?.libraryId);
