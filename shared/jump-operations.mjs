@@ -78,7 +78,7 @@ export function enterJump(s,unit,id){
  if(tractorSourceLink(s,unit.id)||tractorTargetLink(s,unit.id))fail('Release tractor before jump entry');
  const p=entryOptions(s,unit).find(p=>p.id===id);if(!p)fail('Enter an active jump point through its marked entry side');
  if(s.dimensionalBoard&&p.linkedProjection){s.linkedJumpTransits??=[];if(s.linkedJumpTransits.some(x=>x.unitId===unit.id&&x.turn===s.turn))fail('Duplicate linked jump transit');s.linkedJumpTransits.push({unitId:unit.id,pointId:p.id,turn:s.turn});}
- const pending=recordVortexTransit(s,unit,p);
+ const pending=p.fixedGate?false:recordVortexTransit(s,unit,p);
  if(unit.kind==='shuttle'||unit.kind==='fighter-flight'){unit.status='escaped';unit.escaped=!pending;}else{unit.withdrawn=true;unit.escaped=!pending;}
  s.unitLocks??={};s.unitLocks[unit.id]=true;
  unit.escapedTo=p.destinationEnvironment??jumpDestination(s.mapEnvironment);if(targetGrapples(s,unit.id).length)leaveWithGrapples(s,unit);
@@ -91,6 +91,7 @@ export function enterJump(s,unit,id){
 // Ordinary collapse is at closure; a disruptor hit stops new entries immediately.
 export function jumpClosureReason(s,p){
  if(!p||p.status==='closed')return 'Already Closed';
+ if(p.fixedGate)return null;
  if(p.linkedProjection||p.reinforcementArrival)return p.disrupted?'Vortex Disrupted':null;
  if(p.disrupted)return 'Vortex Disrupted';
  const ship=s.ships.find(x=>x.id===p.shipId);
@@ -104,7 +105,7 @@ export function jumpClosureReason(s,p){
  return null;
 }
 export function closePoint(s,p,reason='Voluntary Closure'){
- if(!p||p.status==='closed')return false;
+ if(!p||p.fixedGate||p.status==='closed')return false;
  p.status='closed';p.closedTurn=s.turn;p.closeReason=reason;
  const ship=s.ships.find(x=>x.id===p.shipId),t=ship?.private_state?.trial;
  let readyTurn=null;
@@ -113,7 +114,7 @@ export function closePoint(s,p,reason='Voluntary Closure'){
 }
 export function settleJumpClosure(s){
  for(const p of s.jumpPoints??[]){
-  if(p.status==='closed'||p.reinforcementArrival||p.linkedProjection)continue;
+  if(p.status==='closed'||p.fixedGate||p.reinforcementArrival||p.linkedProjection)continue;
   const reason=jumpClosureReason(s,p);
   if(reason){closePoint(s,p,reason);continue;}
   if(p.status==='forming'){p.status='open';log(s,'jump_point_activated',{pointId:p.id,shipId:p.shipId,activeTurn:p.activeTurn});}

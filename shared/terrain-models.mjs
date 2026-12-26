@@ -7,6 +7,8 @@ export const PLANET_MODELS=Object.freeze(Object.fromEntries([
  ['planet-continental','Continental','#467fb8','earth'],['planet-gas-giant','Gas Giant','#bf9b72'],['planet-frozen','Frozen','#aac9e2','theia_prime_g'],['planet-lava','Lava','#af5632'],['planet-barren','Barren','#a59a87'],['planet-smac','SMAC','#718c70']
 ].map(([id,label,colour,replacement])=>[id,Object.freeze({id,label,colour,...(replacement?{format:'glb',url:'/models/terrain/high/'+replacement+'_1k.glb'}:{format:'glb-gzip',url:'/models/terrain/'+id+'.glb.gz'})})])));
 // Internal asset tiers only: live texture choice comes from Tactical Graphics.
+export const TIRRITH_MODEL=Object.freeze({id:'planet-tirrith',label:'Tirrith',colour:'#718c70',format:'glb',url:'/models/terrain/tirrith_low.glb',stationary:true,backgroundOnly:true});
+export const BACKGROUND_PLANET_MODELS=Object.freeze({[TIRRITH_MODEL.id]:TIRRITH_MODEL});
 export const DEFAULT_PLANET_QUALITY='high';
 export function normalisePlanetQuality(value){return value==='standard'||value==='ultra'||value==='4k'?value:DEFAULT_PLANET_QUALITY;}
 export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
@@ -16,6 +18,7 @@ export function planetModelChoices(model,quality=DEFAULT_PLANET_QUALITY){
  // For the two replacement planets every quality uses the same source
  // geometry/materials and corresponding captured rendering profile.
  const rank={ultra:8,'4k':4,high:2,standard:1}[selected];
+ if(model.id===TIRRITH_MODEL.id)return [[4,'high','4k'],[2,'medium','high'],[1,'low','standard']].filter(([k])=>k<=rank).map(([resolution,tier,quality])=>({...model,resolution,quality,format:'glb',url:'/models/terrain/tirrith_'+tier+'.glb'}));
  if(model.id==='planet-moon')return [8,4,2,1].filter(k=>k<=rank).map(k=>({...model,quality:({8:'ultra',4:'4k',2:'high',1:'standard'})[k],resolution:k,format:'glb',url:'/models/terrain/high/luna_'+k+'k.glb'}));
  if(model.id==='planet-continental'||model.id==='planet-frozen'){
   const earth=model.id==='planet-continental',profile=earth?'earth':'theia',prefix=earth?'earth':'theia_prime_g';
@@ -186,9 +189,35 @@ export function closeBlackHolePlacement(map){
  const discRadius=span+12,radius=discRadius/4.34,offset=discRadius+Math.sqrt(3)*6;
  return {x:mid.x+normal.x*offset,z:mid.z+normal.z*offset,radius,normal,discRadius};
 }
+export const isTirrithBoard=map=>map?.columns===140&&map?.rows===80&&map?.shape==='rectangular';
+export function tirrithCelestialPlacement(map){
+ if(!isTirrithBoard(map))return [];
+ const edge=planetaryEdgeHexes(map,'top',0),a=pos(edge[0]),b=pos(edge.at(-1));
+ const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2};
+ const {normal}=planetGlobePlacement(map,{boardEdge:'top',curvature:0});
+ const span=Math.hypot(b.x-a.x,b.z-a.z);
+ const moonRadius=span*.20,planetRadius=moonRadius*3.67;
+ const moonOffset=moonRadius*1.25-6;
+ const planetOffset=moonOffset+moonRadius*1.25+planetRadius+moonRadius*.65;
+ const at=d=>({x:mid.x+normal.x*d,z:mid.z+normal.z*d});
+ return [
+  {id:'tirrith-background',model:TIRRITH_MODEL,...at(planetOffset),radius:planetRadius},
+  {id:'tirrith-fixed-moon',model:{...LUNA_MODEL,stationary:true},...at(moonOffset),radius:moonRadius}
+ ];
+}
+export function tirrithMoonHazard(map){
+ const moon=tirrithCelestialPlacement(map).find(p=>p.id==='tirrith-fixed-moon');
+ if(!moon)return null;
+ const hexes=[...boardHexes(map)].filter(h=>{const p=pos(h);return Math.hypot(p.x-moon.x,p.z-moon.z)<=moon.radius*1.25;});
+ if(!hexes.length)throw Error('Fixed lunar limb must intersect the board');
+ return {id:moon.id,type:'moon',modelId:'planet-moon',hexes};
+}
 export function terrainModelPlan(map,hazards=[]){
  const planets=[],asteroids=new Map(),rocks=[];
+ const tirrith=isTirrithBoard(map);
+ if(tirrith)planets.push(...tirrithCelestialPlacement(map));
  for(const h of hazards){
+  if(tirrith&&h.id==='tirrith-fixed-moon')continue;
   if(isCloseBlackHole(h)){
    planets.push({id:h.id,model:BLACK_HOLE_MODEL,...closeBlackHolePlacement(map)});
   }else if(isGlobalBlackHole(h)&&boardContains(map,h.source)){
@@ -198,7 +227,7 @@ export function terrainModelPlan(map,hazards=[]){
   }else if(h.type==='moon'&&moonModel(h.modelId)){
    const cells=h.hexes.filter(p=>boardContains(map,p)).map(pos);if(!cells.length)continue;
    const x=cells.reduce((n,p)=>n+p.x,0)/cells.length,z=cells.reduce((n,p)=>n+p.z,0)/cells.length,radius=Math.max(9,...cells.map(p=>Math.hypot(p.x-x,p.z-z)+9));
-   planets.push({id:h.id,model:moonModel(h.modelId),x,z,radius});
+   planets.push({id:h.id,model:tirrith?{...moonModel(h.modelId),stationary:true}:moonModel(h.modelId),x,z,radius});
   }else if(isIndividualAsteroid(h)){
    if(!isAsteroidModel(h.modelId)||!boardContains(map,h.asteroidCentre))continue;
    // Unit bounding radius from the extracted library; use the inscribed

@@ -60,6 +60,10 @@ try{
  allowOriginal();
  await page.waitForFunction(()=>window.audit?.find(x=>x.id==='a')?.detail==='full',null,{timeout:120000});
  await waitDraw(beforeDetail);
+ // Explicitly request a rendered frame via a small viewport change; idle maps do not continuously render.
+ const promotedFrame=await sampleHandle();
+ await page.setViewportSize({width:1281,height:900});
+ await waitDraw(promotedFrame);
  const closeA=await get(),ha=closeA.audit.find(x=>x.id==='a');
  assert.equal((await page.evaluate(()=>window.modelCacheStats())).entries,baseCache.entries+1);
  assert.equal(ha.renderedUrl,white);assert.equal(closeA.audit.find(x=>x.id==='b').renderedUrl,low);
@@ -78,7 +82,7 @@ try{
  const reset=await get();assert.ok(await handle.evaluate(n=>n===document.querySelector('.map3d-viewport canvas')));
  assert.ok(reset.audit.filter(x=>['a','b'].includes(x.id)).every(x=>x.unitInstanced&&x.unitInstanceId===x.id));
  assert.deepEqual(await page.evaluate(()=>window.modelCacheStats()),baseCache,'Full detail did not release after reset');
- assert.ok(reset.sample.textures<=closeA.sample.textures,'GPU texture allocations increased after detail release');
+ assert.ok(reset.sample.textures<=closeA.sample.textures,`GPU texture allocations increased after detail release: initial=${initial.sample.textures}, focused=${closeA.sample.textures}, reset=${reset.sample.textures}`);
  assert.deepEqual(errors,[]);
  results.initial=initial;results.focusedA=closeA;results.focusedB=closeB;results.reset=reset;results.requests=requests;
  console.log('PASS focused LOD: reduced-only initial view, deferred full load, one focused instance upgraded, focus transfer and zoom-out, same canvas/anchors/facing, no legacy STL');
