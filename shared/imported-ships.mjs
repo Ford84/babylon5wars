@@ -265,8 +265,8 @@ import source262 from "./ships/centauri/centauri-privateer-dux-v1-2e-v6.mjs";
 import source263 from "./ships/confederation/confederation-constellation-v1-2e-st.mjs";
 import source264 from "./ships/civilian/civilian-freedom-station.mjs";
 import source265 from "./ships/civilian/civilian-freedom-station-2258.mjs";
-import source267 from "./ships/tirrith/tfs-system-monitor-v2-2e-sf2.mjs";
 import source266 from "./ships/tirrith/tfs-blockade-runner-v1-2e-rpp.mjs";
+import source267 from "./ships/tirrith/tfs-system-monitor-v2-2e-sf2.mjs";
 import {shipWeapon} from "./weapon-catalog.mjs";
 import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
