@@ -6,6 +6,7 @@ on:
     paths:
       - 'docs/historical-scs/constellation/**'
       - 'src/ConfederationSourceSheet.jsx'
+      - 'shared/confederation-constellation-stage10g.mjs'
       - 'src/ShipSystems.jsx'
       - '.github/workflows/constellation-visual.yml'
       - 'scripts/constellation-visual.mjs'

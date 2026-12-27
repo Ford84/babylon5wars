@@ -23,6 +23,7 @@ python3 scripts/scs-vectors/complete-confederation-stage10g.py \
 
 The visual acceptance workflow renders the sheet and checks the cell count
 and overlaps. The PDF recognition guide informs the presentation conventions;
-it is not an independent source for this variant's statistics. This stage
-updates the historical review artwork. The live renderer and gameplay data
-remain unchanged pending separate integration acceptance.
+it is not an independent source for this variant's statistics. The live source sheet uses the reviewed Stage 10.3G artwork. Its display adapter
+maps the existing damage tracks, shield indicators and mount selection to the
+reviewed geometry without changing gameplay data. The visual workflow exercises
+both the intact master and the live damage display.
