@@ -234,3 +234,9 @@ The portable condition validator and battle restoration now reconcile saved Free
 
 ### TFS5D.2B.7 — Final integrated acceptance and Consolidated merge gate
 Acceptance candidate submitted on PR #460. Integration checks: external-rail critical (natural 15/16 threshold, no modifiers, whole-rail fighter destruction), independent mandatory hangar loss and escape allowance, preserved shuttle and adjacent bays, railDestroyed JSON persistence, legacy 2243/2258 saved complement reconciliation, no implicit replenishment. The focused external rail test's hull registry import was corrected in 3f4a36d. The existing pull_request-triggered Simulator regression workflow is the GitHub-only execution path; no local tests, no workflow polling, no merge. **Acceptance is NOT certified** until GitHub's required regression checks and Consolidated merge gate report success on the current head. If any check fails, resolve it before signing off TFS5D.2B or proceeding with FCS reconstruction.
+
+### TFS7 — Freedom Station and jump gate integration acceptance
+
+Existing fleet selection assigns the 2258 station to a participant, fixes its deployment at (11,103), and validates exactly one station. Battle initialisation installs the fixed gate and lunar hazard on the normal-space Tirrith board. The station and gate retain their existing equipment, damage and persistence systems.
+
+Added tests/tfs-station-gate-integration.test.mjs for both participant assignments, fixed placement, gate activation and direction restrictions. Existing gate combat, persistence, fighter and ballistic tests remain applicable. The fixed gate permits normal-space entry to hyperspace. The fixed gate provides map departure to hyperspace. It has no destination board or return route in this scenario. Added integration coverage for opening and traversing the gate through the marked entry side. Additional starships are deferred. Acceptance awaits the GitHub gate on this revision.
