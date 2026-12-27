@@ -1,3 +1,4 @@
+import {churioConfiguredId} from './churio-bonuses.mjs';
 import {validateTirrithStationRows,tirrithGatePoint} from './tirrith-system.mjs';
 import {tirrithMoonHazard} from './terrain-models.mjs';
 import {MAP_PRESETS} from './battle-setup.mjs';
@@ -98,7 +99,8 @@ export function initialiseBattle(rows,players,mapPreset='standard',{passivePlaye
 
 // Shared source for ordinary battle setup and server-owned strategic preparation.
 export function initialiseBattleShip(row,{operations,mapEnvironment,terrainType,scenario,initialDie,skipInitialDamageIds=[],journal=[]}){
-  const t=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;
+  const stored=typeof row.private_state_json==='string'?JSON.parse(row.private_state_json).trial:row.private_state?.trial;
+  const t={...stored,libraryId:churioConfiguredId(stored?.libraryId,stored?.churioBonuses)};
   const {hull,points:conversionPoints}=configureCarrierHangar(hullProfile(t?.libraryId),t?.hangarConversions??{});
   if(!hull||t.shipDataRevision!==hull.dataRevision)fail('Create new ships using the corrected Vorchan data');
   if(isShadowOutpost(hull)){
@@ -115,7 +117,7 @@ export function initialiseBattleShip(row,{operations,mapEnvironment,terrainType,
   const flyers=combatFlyerPurchase(hull,t.combatFlyers??0),fighters=fighterPurchase(hull,t.fighterFlights??{},t.fighterAmmo??{},{historicalFighterYear:t.historicalFighterYear}),boarding=boardingPurchase(hull,t.boarding??{},fighterComplementBoxes(t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights)),flyers.count);
   validateFleetHangarAllocation(hull,{...fighters,flights:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights)},flyers,boarding);
   const n={...structuredClone(t),rulesRevision:RULES_REVISION,...(isOrbitalSatellite(hull)?{satelliteControl:t.satelliteControl??'open-space'}:{}),...(isStarbase(hull)?{baseRotation:t.baseRotation??defaultBaseRotation(hull),stable:true}:{}),...(fighters.ammunitionReserve?{ammunitionReserve:fighters.ammunitionReserve}:{}),...(fighters.ammunitionReserves?{ammunitionReserves:fighters.ammunitionReserves}:{}),...(fighters.yMissileReserve?{yMissileReserve:fighters.yMissileReserve}:{}),fighterComplement:t.fighterFlights?fighters.flights:(t.fighterComplement??fighters.flights),...(boarding.count||boarding.extraMarines?{marineReserve:boarding.reserve}:{}),condition:beginSelfRepairTurn(hull,newCondition(hull.id),1),weaponReadiness:initialWeaponHistory(1,hull.id)};
-  if(t.churioDamageSlot!==undefined){n.condition=applyChurioBattleDamage(n.condition,hull,t.churioDamageSlot);const saved=churioBattleDamage(t.churioDamageSlot,hull.id);for(const key of ['ammunitionReserve','ammunitionReserves','yMissileReserve','marineReserve'])if(Object.hasOwn(saved.reserves??{},key))n[key]=structuredClone(saved.reserves[key]);if(saved.craft)n.churioPendingCraft=structuredClone(saved.craft);delete n.churioDamageSlot;}
+  if(t.churioDamageSlot!==undefined){n.condition=applyChurioBattleDamage(n.condition,hull,t.churioDamageSlot);const saved=churioBattleDamage(t.churioDamageSlot,stored.libraryId);for(const key of ['ammunitionReserve','ammunitionReserves','yMissileReserve','marineReserve'])if(Object.hasOwn(saved.reserves??{},key))n[key]=structuredClone(saved.reserves[key]);if(saved.craft)n.churioPendingCraft=structuredClone(saved.craft);delete n.churioDamageSlot;}
   if(t.chameleon!==undefined)fail('Pre-existing Chameleon battle state is not a setup order');
   const css=prepareChameleonTrial(hull,t.chameleonDisguiseHullId,hullProfile,id=>newCondition(id).damage);
   if(css)n.chameleon={...css,...(Array.isArray(t.chameleonDefenderPreferences)?{defenderPreferences:[...t.chameleonDefenderPreferences]}:{})};
@@ -131,7 +133,7 @@ export function initialiseBattleShip(row,{operations,mapEnvironment,terrainType,
   const blastPurchase=purchaseBlastAmmo(hull,t.blastLoadout??{});
   for(const [mountId,ammo] of Object.entries(blastPurchase.ammunition)){const history=n.weaponReadiness[mountId]?.[1];if(!history)throw new RangeError('Missing blast cannon weapon history');history.ammo={...ammo};}
   const launchers=initialiseBallisticLaunchers(hull,t.missileLoadout??{});if(Object.keys(launchers).length)n.ballisticLaunchers=launchers;
-  if(t.churioDamageSlot!==undefined)restoreChurioAmmunition(n,churioBattleDamage(t.churioDamageSlot,hull.id)?.ammunition);
+  if(t.churioDamageSlot!==undefined)restoreChurioAmmunition(n,churioBattleDamage(t.churioDamageSlot,stored.libraryId)?.ammunition);
   if(isCapacitorHull(hull))Object.assign(n,initialiseVorlonTrial(hull,n,vorlonScenarioCharge(hull,scenario,row.id)));
   const advanced=initialiseAdvancedState(hull);if(advanced)n.advancedSystems=advanced;
   // Scenario starts with all weapons fully armed. Reactivation subsequently starts from scratch.

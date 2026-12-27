@@ -1,3 +1,4 @@
+import {parseChurioConfiguredId} from './churio-bonuses.mjs';
 import {shipBallisticProfile} from './ballistic-profiles.mjs';
 import {magazineSpaces} from './ship-missile-technology.mjs';
 export const CHURIO_BATTLE_DAMAGE = [
@@ -167,7 +168,7 @@ export const CHURIO_BATTLE_DAMAGE = [
 export function churioBattleDamage(slot,hullId){
  if(!Number.isInteger(slot)||slot<0||slot>=CHURIO_BATTLE_DAMAGE.length)return null;
  const entry=CHURIO_BATTLE_DAMAGE[slot];
- return entry.hullId===hullId?entry:null;
+ return entry.hullId===(parseChurioConfiguredId(hullId)?.base??hullId)?entry:null;
 }
 export function validateChurioDamageSlots(entries){
  const used=new Set();
