@@ -1,5 +1,9 @@
 # R3 — Weapon Performance Research
 
+**Current decision — [R3 accepted for the controlled research scope](ACCEPTANCE.md).** The following interim record is retained for history. See the decision for the five field releases, evidence limits and reproduction commands.
+
+## Earlier record
+
 **Status — Begun, 27 December 2026.** R2 has qualified acceptance at
 852d9e8. R3 starts with statistical methods and evidence controls. No catalogue
 performance estimates or independent Combat Points have been released.

@@ -77,3 +77,7 @@ The [R3 assessment](r3-performance/ASSESSMENT.md) records the inventory audit,
 context sensitivity and uncertainty checks. Statistical reference work is
 complete. Full R3 acceptance remains open because no catalogue performance
 studies have been released. R4 has not started.
+
+## R3 acceptance — 27 December 2026
+
+[R3 Weapon Performance Research](r3-performance/ACCEPTANCE.md) is accepted for the roadmap research objective. Five configuration-specific field sets support the controlled comparison across four factions. The release covers the named ordinary weapons and directed sectors only. Separate specialist studies retain their stated limits. The R1 inventory, wider evidence holds and R2 qualifications remain in force. No production changes, CP assignment or R4 work are included.

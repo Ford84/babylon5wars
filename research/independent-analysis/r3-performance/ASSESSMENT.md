@@ -1,5 +1,9 @@
 # R3 — Review and acceptance assessment
 
+**Current decision — [R3 accepted for the controlled research scope](ACCEPTANCE.md).** The following interim record is retained for history. See the decision for the five field releases, evidence limits and reproduction commands.
+
+## Earlier record
+
 **27 December 2026 · Statistical validation complete, full R3 acceptance open**
 
 R3A–R3E are working subdivisions used to organise the review. The governing
