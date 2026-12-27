@@ -64,3 +64,42 @@ The 192 label discrepancies comprise 169 ordinary + 11 RP2 + 11 HRT + 1 custom. 
 ### Outstanding requirements for Stage 3
 
 Locate and inspect exact production records for the four Lupa candidates and then all other adjudicated cases; prove the source revision applies, record the proposed old/new value and affected tests, and create separate production PRs only for independently justified corrections. The earlier baseline scalar, ammunition, inventory and special-rule exceptions are not included in these 227 field-level flags and need a separate ingestion pass before claiming complete production-data coverage.
+
+## Stage 3C — Independent source adjudication, 27 December 2026
+
+[Field decisions](stage3c-source-adjudication.jsonl) cover all 227 Stage 3B findings. Five were previously verified. The remaining 222 were examined against the accessible originals and the live registry. Source files are identified by Drive ID, page and SHA-256. Private PDFs are not committed.
+
+| Outcome for the remaining 222 | Findings |
+|---|---:|
+| Printed labels and runtime target families agree | 177 |
+| Edition or refit notes explain the difference | 6 |
+| Custom revision retained against its parent sheet | 9 |
+| Lupa drive armour differs from the printed badge | 4 |
+| Shaded sectors differ from runtime angles | 9 |
+| Legacy aft chart is inaccessible in normal base selection | 2 |
+| Printed target label confirmed, physical routing unresolved | 2 |
+| Armour value unmarked or unavailable | 3 |
+| Parent Freedom chart has an unassigned roll | 1 |
+| Custom or parent source unavailable for independent verification | 9 |
+| **Total** | **222** |
+
+The 177 label decisions compare the flagged rolls with the printed labels, live chart tokens and actual candidate systems. Generic labels may refer to a local subtype. These decisions establish the examined target-family equivalence, without certifying every rule for that system.
+
+The four Lupa proposals are in [stage3c-correction-proposals.jsonl](stage3c-correction-proposals.jsonl). Each specifies the exact runtime and import paths, selector and 3 → 4 change. They correspond to the existing draft [PR 468](https://github.com/Ford84/babylon5wars/pull/468). No production changes were made in this research pass.
+
+For G'Karith, Thentus, Heavy Thentus, Sheganna and the Kendari 1966 pair, the vector sectors and runtime arcs differ. The recorded measurements retain the source geometry and current mount settings. The ten-degree comparison is a screening tolerance. The intended hex-boundary convention still needs authority before changing gameplay. The shared Kendari glyph is associated with both mounts using the documented callout.
+
+For Ja'Stat and Ja'Dul, the printed section and primary tables differ. The legacy `aft` chart is not among the legal base sections and the runtime rejects a forced aft selection. The two findings therefore do not justify an active gameplay patch. The source and runtime evidence for the Dux combined label is retained for routing review. The Freedom parent prints no result for 18, so no value was invented.
+
+The interim Confederation sheet and Federation parent PDF were not available in the accessible original set. The nine dependent findings remain unverified. The Confederation design is distinct from its Federation parent. Unmarked armour remains an assumption. The custom Churio and Freedom revisions remain protected from parent-sheet reversions.
+
+### Reproduction
+
+The scripts in `research/independent-analysis/scripts/stage3c/` export the live hull and target routing, verify the original PDF hashes, extract positional text and shaded vectors, and produce the decisions and proposals. Supply the private originals as `DRIVE_ID.pdf` in a private directory. Install PyMuPDF, NumPy and SciPy, and use Node.js with the repository dependencies available.
+
+```sh
+STAGE3_SOURCES=/private/originals STAGE3_WORK=/private/stage3-work \
+  sh research/independent-analysis/scripts/stage3c/run.sh
+```
+
+The runner writes the two Stage 3C output files in the correction directory. Source layout extraction and lexical equivalence rules remain fallible. The script records unresolved cases rather than assigning missing source values. The four Lupa badge crops and the available shaded-sector crops were also inspected visually. Historical CP, production data and R2 remain unchanged.
