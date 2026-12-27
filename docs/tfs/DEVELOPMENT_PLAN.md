@@ -273,3 +273,9 @@ No named dedicated mesh or registered equivalent for those six was found. The 22
 ### TFS6B — Fighter orientation, scale and registration
 
 Candidate corrections reuse the five existing GLBs. Apply a negative quarter-turn about X to map and preview, preserving the Double-V node assembly. Register the four missing showcase entries alongside the existing Gorith. Shared visual sizing remains 1.75 map and 3.5 preview units. Focused tests check both bindings, sizing, texture references and geometry identity. The source-axis interpretation requires visual acceptance in both viewers. No combat changes. TFS6B remains pending visual review and the Consolidated merge gate.
+
+### TFS6B — Visual review and closure evidence
+
+Reviewed a combined textured orthographic projection of Gorith, Delta-V, Double-V, Star Snake and Koist using the five committed GLBs and their embedded textures. See [the comparison](tfs6b-textured-review.svg). The candidate quarter-turn gives consistent longitudinal alignment. Double-V retains its two vertically offset instances, which overlap in the top view. Shared fighter sizing and showcase registration are covered by the focused tests. Regression and Consolidated merge gate passed at af2abd1ece3b8003322413e7afd98a6544dfafa3.
+
+The comparison uses a CPU projection with sampled texture colours. The local Chromium executable was unavailable, so live game rendering, lighting, six-facing behaviour and preview interaction remain unverified visually. Confirm these in the deployed viewer before claiming in-game visual acceptance. TFS6C covers specialist craft models.
