@@ -72,3 +72,7 @@ python3 -B research/independent-analysis/r2-foundations/audit_baseline.py
 ~~~
 
 Fourteen tests currently cover the probability operations, scenario contracts and inventory boundary. R2 remains open pending source verification and real-input eligibility decisions.
+
+## Acceptance
+
+[ACCEPTANCE.md](ACCEPTANCE.md) records qualified R2 foundation acceptance, original-source references, the controlled initiative study and restrictions for R3. The reference suite now contains 21 tests.

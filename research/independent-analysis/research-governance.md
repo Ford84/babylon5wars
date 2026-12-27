@@ -53,3 +53,7 @@ The owner authorised beginning R2 in conversation. R1 remains qualified and its 
 ## R2 continuation
 
 The [R2 protocol](r2-foundations/PROTOCOL.md) records the schema, inventory audit and synthetic reference cases. All 314 frozen decisions remain inventory-only. No catalogue input has been released for quantitative modelling. Source timing verification and real scenario acceptance remain open.
+
+## R2 foundation acceptance — 27 December 2026
+
+Qualified acceptance is recorded in [R2 acceptance](r2-foundations/ACCEPTANCE.md). R3 may begin source-specific research. The general sequence and initiative reference have original-source support. Catalogue inputs remain inventory-only until separately adjudicated. R1 qualifications and the prohibition on premature CP calibration remain in force.

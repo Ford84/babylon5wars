@@ -21,7 +21,7 @@ The following are abstract modelling boundaries. The simulator is an implementat
 | Resolution | Conditional outcomes and pending effects, retaining simultaneity when required | The rules index distinguishes published sequence from simulator presentation. Do not infer a rule from execution order alone. |
 | End state | Persistent effects, terminal status and next-turn state | The registry lists end-phase handlers. Verify timing and applicability against the relevant original before quantitative use. |
 
-Sources are docs/rules-index.md, shared/battle-phase-data.mjs, and the R1 certification. This is a traceability map for subsequent source review, not a new certification of published rules. Source-dependent exceptions remain held. A transition must carry enough state to prevent a later event from altering an earlier committed decision.
+Sources are docs/rules-index.md, shared/battle-phase-data.mjs, and the R1 certification. The general boundaries were checked against the original Compendium as documented in ACCEPTANCE.md. This is not certification of specialist rules. Source-dependent exceptions remain held. A transition must carry enough state to prevent a later event from altering an earlier committed decision.
 
 ## Controlled reference cases
 
@@ -43,4 +43,4 @@ For later sampled experiments, pre-register seeds, sample size or stopping rule,
 
 ## Status
 
-Schema and synthetic reference checks are implemented. Inventory membership is audited. Original-source verification of the complete timing and exception map, claim-level release of real inputs, and realistic controlled scenarios remain open. R2 acceptance and R3 commencement are withheld.
+Schema and synthetic reference checks are implemented. Inventory membership is audited. The general sequence and initiative case were checked against the original as recorded in ACCEPTANCE.md. Detailed exception mapping and claim-level release of real catalogue inputs remain open. See the qualified acceptance decision.

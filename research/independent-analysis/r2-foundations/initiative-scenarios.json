@@ -1,0 +1,15 @@
+{
+  "schema": "r2-initiative-study-v1",
+  "source_sha256": "3fabcf1ef4f89bc26c3395f7e1a9a3f6077d091e0f1c6ce4df01aa4c0dfb3cd3",
+  "scope": "Two hypothetical opposing units, one initiative determination",
+  "measure": "Probability A moves last",
+  "assumptions": ["Independent fair d20 rolls", "No additional modifiers", "Equal bonuses use a symmetric independent roll-off"],
+  "cases": [
+    {"id": "equal", "bonus_a": 0, "bonus_b": 0, "expected": "1/2"},
+    {"id": "one_point", "bonus_a": 1, "bonus_b": 0, "expected": "229/400"},
+    {"id": "two_points", "bonus_a": 2, "bonus_b": 0, "expected": "247/400"},
+    {"id": "reverse", "bonus_a": 0, "bonus_b": 2, "expected": "153/400"},
+    {"id": "common_shift", "bonus_a": 7, "bonus_b": 5, "expected": "247/400"},
+    {"id": "certain", "bonus_a": 20, "bonus_b": 0, "expected": "1"}
+  ]
+}
