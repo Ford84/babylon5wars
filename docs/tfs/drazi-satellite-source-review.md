@@ -1,0 +1,32 @@
+# Drazi satellite source review
+
+Source files supplied in the user's Dropbox Drazi folder. Reviewed the printed specifications and weapon tables. These records are source preparation for TFS9, pending SCS geometry and runtime registration.
+
+| Sheet | Revision | Service | CP | Defence (F/A, S/P) | Extra power | Initiative | Ramming |
+|---|---|---|---|---|---|---|---|
+| Dudroma A | 2: 2E/S8 | 1938 | 165 | 11, 11 | 0 | +12 | 30 |
+| Dudroma B | 2: 2E/S8 | 1998 | 175 | 11, 11 | 0 | +12 | 30 |
+| Dudroma-C | 1: 2E/S8 | 2019 | 170 | 11, 11 | +2 | +12 | 30 |
+| Shodroma | 2: 2E/SF | 2226 | 300 | 10, 10 | 0 | +13 | 30 |
+
+The sheets show four satellites each. Each is an independent OSAT. The CP on the Shodroma sheet is explicitly per satellite.
+
+## Weapon tables
+
+| Sheet | Weapon | Damage | Range penalty | Fire control | Intercept | Rate |
+|---|---|---|---|---|---|---|
+| Dudroma A/B | Particle Cannon | 2d10+15 | -1 per 2 hexes | +5/+4/+2 | -1 | 1 per 2 turns |
+| Dudroma A/B | Heavy Plasma Cannon | 4d10+8 | -2 per 3 hexes | +3/+1/-5 | n/a | 1 per 3 turns |
+| Dudroma A/B | Standard Particle Beam | 1d10+6 | -1 per hex | +4/+4/+4 | -2 | 1 per turn |
+| Dudroma-C | Particle Hammer | 2d10+15 | -1 per 3 hexes | +3/+1/-2 | n/a | 1 per 4 turns |
+| Dudroma-C | Standard Particle Beam | 1d10+6 | -1 per hex | +4/+4/+4 | -2 | 1 per turn |
+| Shodroma | Heavy Particle Cannon | 6d10+60 | -1 per 3 hexes | +6/+4/+0 | n/a | 1 per 6 turns |
+| Shodroma | Standard Particle Beam | 1d10+6 | -1 per hex | +4/+4/+4 | -2 | 1 per turn |
+
+## Source checksums
+
+- drazi dudroma defense satellites.pdf: c1f5ce6428d8b6cc553fc9d138aad66ae1c9e16084f93c2a38fe27dadd8447f1
+- drazi dudroma-c defense satellites.pdf: 175fb14f1efd1a4e221bb60a362f9616fdb3fcae10129b975aaff558aa5a5677
+- drazi shodroma osat.pdf: d203718a2d77265c16d0bb81bd99defacf5b8af2cd2a686971660b0eb4b2d832
+
+The folder also contains Heron and Sweepmerlin minesweepers and a Scute Serpent mine fighter. These are craft sheets. Standalone Drazi mine cards remain outstanding. Map weapon arcs, system and structure tracks from the sheet artwork before activation. Reuse the shared satellite and mine lifecycle.
