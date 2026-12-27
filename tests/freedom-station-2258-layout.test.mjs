@@ -205,10 +205,13 @@ import {fighterPurchase,validateFleetHangarAllocation} from '../shared/fleet-set
 test('2258 independent station purchases contemporary conventional fighters in eight flights',()=>{
  const h=raw2258, options=fighterOptionsForCarrier(h),sentri=options.find(f=>f.id==='raider-delta-v-v2-2e-rpp'),razik=options.find(f=>f.id==='narn-gorith-v2-2e-sf');
  assert.ok(sentri&&razik);
- assert.deepEqual(options.map(f=>f.id).sort(),['raider-delta-v-v2-2e-rpp','raider-double-v-v1-2e-rpp','narn-gorith-v2-2e-sf','drazi-star-snake-v2-2e-sf','gaim-koist-v2-2e-sf'].sort());
+ assert.deepEqual(options.map(f=>f.id).sort(),['raider-delta-v-v2-2e-rpp','raider-double-v-v1-2e-rpp','narn-gorith-v2-2e-sf','drazi-star-snake-v2-2e-sf','gaim-koist-v2-2e-sf','gaim-ittaka-v3-2e-s6'].sort());
  assert.throws(()=>fighterPurchase(h,{'centauri-sentri-v3-2e-sf':1}));
- assert.ok(options.every(f=>f.serviceYear<=2258&&f.fighterCount===6&&f.selectable!==false));
+ assert.ok(options.every(f=>f.serviceYear<=2258&&f.fighterCount===6&&(f.selectable!==false||f.id==='gaim-ittaka-v3-2e-s6')));
  assert.equal(fighterPurchaseLimit(h,sentri),4);
+ const specialist=options.find(f=>f.id==='gaim-ittaka-v3-2e-s6');
+ assert.equal(specialist.selectable,false);
+ assert.equal(fighterPurchaseLimit(h,specialist),4);
  assert.equal(fighterPurchaseLimit(h,razik),4);
  const selection={[sentri.id]:4,[razik.id]:4};
  const purchase=fighterPurchase(h,selection);
