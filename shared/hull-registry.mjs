@@ -25,7 +25,16 @@ import {VORCHAN_SCS_IDENTIFICATION} from './vorchan-scs-identification.mjs';
 const vorchan={...base,scs:VORCHAN_SCS_IDENTIFICATION};
 // Presentation associations are separate from the source-reviewed SCS and activation records.
 const omegaModelIds=new Set(['earth-omega-v3-2e-sf','earth-omega-pulse-v2-2e-sf','earth-omega-command-destroyer-v2-2e-sf']);
+// Presentation-only links to the textured models supplied for these exact hulls.
+const TFS_TEXTURED_HULLS=Object.freeze({
+ 'tfs-blockade-runner-v1-2e-rpp':'/models/ships/tfs-blockade-runner-textured.glb.gz',
+ 'tfs-system-monitor-v2-2e-sf2':'/models/ships/tfs-system-monitor-textured.glb.gz'
+});
 function attachReviewedModel(h){
+ const tfsUrl=TFS_TEXTURED_HULLS[h.id];
+ if(tfsUrl)return {...h,modelUrl:tfsUrl,modelFormat:'glb-gzip',modelDeferred:false,
+  modelConfig:{...h.modelConfig,mapRotation:[-Math.PI/2,0,Math.PI],previewRotation:[-Math.PI/2,0,Math.PI]}};
+
  if(['civilian-freedom-station','civilian-freedom-station-2258'].includes(h.id))return {...h,modelUrl:'/models/freedom-station.glb',modelFormat:'glb',modelDeferred:false,modelConfig:{mapSize:42,previewSize:84,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
  if(['federation-constellation-v4-2e-st','confederation-constellation-v1-2e-st'].includes(h.id))return {...h,modelUrl:'/models/ships/federation-constellation.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{...h.modelConfig,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
  // Station dimensions are provisional presentation only, never inferred from ramming.
