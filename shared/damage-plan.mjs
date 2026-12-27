@@ -1,10 +1,12 @@
+import {SIDE_ONLY_HIT_ROUTING,sideOnlyFacing,sideOnlyPiercing} from './hull-hit-routing.mjs';
 // Damage-location planning based on B5W 2E Rules Compendium,
 // "Determining What Was Hit" and "Weapon Firing Modes".
 // This module plans chart rolls; it does not assign damage boxes.
 const validInt=(n,min=0)=>Number.isInteger(n)&&n>=min;
-export function facingChart({hullClass,attackArc,charts}){
+export function facingChart({hullClass,attackArc,charts,hitRouting}){
  if(!charts||typeof charts!=='object')throw new RangeError('Missing ship hit charts');
  const arc=String(attackArc);
+ if(hitRouting===SIDE_ONLY_HIT_ROUTING)return sideOnlyFacing(arc);
  let section;
  if(hullClass==='capital'||hullClass==='base')section=arc;
  else if(hullClass==='heavy_combat'||hullClass==='medium'){
@@ -20,9 +22,9 @@ export function facingChart({hullClass,attackArc,charts}){
  if(!charts[section])throw new RangeError('No applicable chart: '+section);
  return {section,requiresChoice:false};
 }
-export function damagePlan({mode,damage,hullClass,attackArc,charts,offensiveEW=0,rakingSize=10,damageDice=null,sideChoice=null,remainderSections=null}){
+export function damagePlan({mode,damage,hullClass,attackArc,charts,offensiveEW=0,rakingSize=10,damageDice=null,sideChoice=null,remainderSections=null,hitRouting=null}){
  if(!validInt(damage)||damage<1)throw new RangeError('damage');
- const facing=facingChart({hullClass,attackArc,charts});
+ const facing=facingChart({hullClass,attackArc,charts,hitRouting});
  if(facing.requiresChoice&&!facing.choices.includes(sideChoice))return {requiresChoice:true,choices:facing.choices};
  const first=facing.requiresChoice?sideChoice:facing.section;
  if(mode==='standard'||mode==='flash'||mode==='linked'||mode==='pulse')return {mode,volleys:[{section:first,damage,armourGroup:0}],requiresChoice:false,requiresSpecialResolution:mode!=='standard'};
@@ -40,7 +42,8 @@ export function damagePlan({mode,damage,hullClass,attackArc,charts,offensiveEW=0
   return {mode,requiresDiceResolution:true,damageReductionPerDie:2,minimumPerDie:1,sections:[first],toHitModifier:-4};
  }
  let sections;
- if(hullClass==='capital'||hullClass==='base'){
+ if(hitRouting===SIDE_ONLY_HIT_ROUTING)sections=sideOnlyPiercing(attackArc,sideChoice);
+ else if(hullClass==='capital'||hullClass==='base'){
   const opposite={forward:'aft',aft:'forward',port:'starboard',starboard:'port'};
   sections=[first,'primary',opposite[first]];
  }else if(hullClass==='heavy_combat'){

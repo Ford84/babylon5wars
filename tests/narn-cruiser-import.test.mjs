@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {hullProfile} from '../shared/hull-registry.mjs';
 import {fighterOptionsForCarrier,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA} from '../shared/fighter-catalog.mjs';
@@ -25,5 +26,5 @@ test('five reviewed GQuan family imports, variants, hangars and weapon profiles'
 });
 test('source-reviewed Narn fighters use linked guns and generic formation tokens',()=>{
  assert.deepEqual([GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA].map(x=>[x.combatPoints,x.structureBoxes,x.weapon.guns,x.weapon.linked,x.weapon.damage]),[[40,10,2,true,'1d6+3'],[58,12,2,true,'1d6+5']]);
- for(const f of [GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA])assert.equal(fighterModel(f.id).format,'token');
+ for(const f of [GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA]){const m=fighterModel(f.id);assert.equal(m.formation.length,6);if(m.format==='token')assert.equal(m.url,undefined);else{assert.equal(m.format,'glb-gzip');assert.ok(existsSync(new URL('../public'+m.url,import.meta.url)));}}
 });

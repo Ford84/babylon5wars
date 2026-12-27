@@ -63,3 +63,23 @@ export function validateCarrierBayOrders(hull,o,orders){
  const plan=planHangarTransaction(hull,o.bays,occupants,{loss,launch:departures,recover:incoming});
  return {plan,destinations:Object.fromEntries(incoming.map(c=>[c.id,c.bayId]))};
 }
+
+// Whole-rail destruction bypasses the individual box escape roll.
+export function leastOccupiedRail(s,ship,ids){
+ const groups=carrierBayGroups(s,ship);
+ const count=id=>groups.filter(g=>g.bayId===id&&g.unit.status==='aboard'&&g.unit.fighters).reduce((n,g)=>n+g.craft.length,0);
+ return [...ids].sort((a,b)=>count(a)-count(b))[0];
+}
+export function applyRailLoss(s,ship,result){
+ if(!result.destroyedRail)return;
+ for(const {bayId,unit,craft} of carrierBayGroups(s,ship)){
+  if(bayId!==result.destroyedRail||unit.status!=='aboard'||!unit.fighters)continue;
+  for(const {slot} of craft){
+   const fighter=unit.fighters.find(x=>x.slot===slot);
+   fighter.destroyed=true;
+   fighter.damage=fighterFlightData(unit.flightType).structureBoxes;
+   s.journal.push({turn:s.turn,phase:s.phase,type:'fighter_lost_in_hangar',shipId:ship.id,bayId,flightId:unit.id,slot});
+  }
+  unit.status='destroyed';
+ }
+}

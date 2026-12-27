@@ -1,0 +1,3890 @@
+[
+  {
+    "flight": 1,
+    "fighter": 1,
+    "kind": "destroyed",
+    "x": 101.25,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 1,
+    "kind": "droppedOut",
+    "x": 101.25,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 92.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 110.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 92.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 110.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 2,
+    "kind": "destroyed",
+    "x": 137.25,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 2,
+    "kind": "droppedOut",
+    "x": 137.25,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 128.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 146.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 128.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 146.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 3,
+    "kind": "destroyed",
+    "x": 173.25,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 3,
+    "kind": "droppedOut",
+    "x": 173.25,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 164.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 182.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 164.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 182.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 4,
+    "kind": "destroyed",
+    "x": 209.25,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 4,
+    "kind": "droppedOut",
+    "x": 209.25,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 200.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 218.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 200.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 218.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 5,
+    "kind": "destroyed",
+    "x": 245.25,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 5,
+    "kind": "droppedOut",
+    "x": 245.25,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 236.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 254.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 236.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 254.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 6,
+    "kind": "destroyed",
+    "x": 281.25,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 6,
+    "kind": "droppedOut",
+    "x": 281.25,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 272.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 290.25,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 272.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 1,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 290.25,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 1,
+    "kind": "destroyed",
+    "x": 391.5,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 1,
+    "kind": "droppedOut",
+    "x": 391.5,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 382.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 400.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 382.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 400.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 2,
+    "kind": "destroyed",
+    "x": 427.5,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 2,
+    "kind": "droppedOut",
+    "x": 427.5,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 418.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 436.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 418.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 436.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 3,
+    "kind": "destroyed",
+    "x": 463.5,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 3,
+    "kind": "droppedOut",
+    "x": 463.5,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 454.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 472.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 454.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 472.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 4,
+    "kind": "destroyed",
+    "x": 499.5,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 4,
+    "kind": "droppedOut",
+    "x": 499.5,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 490.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 508.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 490.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 508.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 5,
+    "kind": "destroyed",
+    "x": 535.5,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 5,
+    "kind": "droppedOut",
+    "x": 535.5,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 526.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 544.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 526.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 544.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 6,
+    "kind": "destroyed",
+    "x": 571.5,
+    "y": 309.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 6,
+    "kind": "droppedOut",
+    "x": 571.5,
+    "y": 298.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 262.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 562.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 580.5,
+    "y": 271.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 562.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 2,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 580.5,
+    "y": 280.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 1,
+    "kind": "destroyed",
+    "x": 101.25,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 1,
+    "kind": "droppedOut",
+    "x": 101.25,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 92.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 110.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 92.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 110.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 2,
+    "kind": "destroyed",
+    "x": 137.25,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 2,
+    "kind": "droppedOut",
+    "x": 137.25,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 128.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 146.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 128.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 146.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 3,
+    "kind": "destroyed",
+    "x": 173.25,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 3,
+    "kind": "droppedOut",
+    "x": 173.25,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 164.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 182.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 164.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 182.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 4,
+    "kind": "destroyed",
+    "x": 209.25,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 4,
+    "kind": "droppedOut",
+    "x": 209.25,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 200.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 218.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 200.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 218.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 5,
+    "kind": "destroyed",
+    "x": 245.25,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 5,
+    "kind": "droppedOut",
+    "x": 245.25,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 236.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 254.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 236.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 254.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 6,
+    "kind": "destroyed",
+    "x": 281.25,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 6,
+    "kind": "droppedOut",
+    "x": 281.25,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 272.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 290.25,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 272.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 3,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 290.25,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 1,
+    "kind": "destroyed",
+    "x": 391.5,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 1,
+    "kind": "droppedOut",
+    "x": 391.5,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 382.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 400.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 382.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 400.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 2,
+    "kind": "destroyed",
+    "x": 427.5,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 2,
+    "kind": "droppedOut",
+    "x": 427.5,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 418.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 436.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 418.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 436.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 3,
+    "kind": "destroyed",
+    "x": 463.5,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 3,
+    "kind": "droppedOut",
+    "x": 463.5,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 454.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 472.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 454.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 472.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 4,
+    "kind": "destroyed",
+    "x": 499.5,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 4,
+    "kind": "droppedOut",
+    "x": 499.5,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 490.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 508.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 490.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 508.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 5,
+    "kind": "destroyed",
+    "x": 535.5,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 5,
+    "kind": "droppedOut",
+    "x": 535.5,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 526.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 544.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 526.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 544.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 6,
+    "kind": "destroyed",
+    "x": 571.5,
+    "y": 440.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 6,
+    "kind": "droppedOut",
+    "x": 571.5,
+    "y": 429.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 393.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 562.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 580.5,
+    "y": 402.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 562.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 4,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 580.5,
+    "y": 411.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 1,
+    "kind": "destroyed",
+    "x": 101.25,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 1,
+    "kind": "droppedOut",
+    "x": 101.25,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 92.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 110.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 92.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 110.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 2,
+    "kind": "destroyed",
+    "x": 137.25,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 2,
+    "kind": "droppedOut",
+    "x": 137.25,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 128.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 146.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 128.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 146.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 3,
+    "kind": "destroyed",
+    "x": 173.25,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 3,
+    "kind": "droppedOut",
+    "x": 173.25,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 164.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 182.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 164.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 182.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 4,
+    "kind": "destroyed",
+    "x": 209.25,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 4,
+    "kind": "droppedOut",
+    "x": 209.25,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 200.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 218.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 200.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 218.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 5,
+    "kind": "destroyed",
+    "x": 245.25,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 5,
+    "kind": "droppedOut",
+    "x": 245.25,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 236.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 254.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 236.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 254.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 6,
+    "kind": "destroyed",
+    "x": 281.25,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 6,
+    "kind": "droppedOut",
+    "x": 281.25,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 272.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 290.25,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 272.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 5,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 290.25,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 1,
+    "kind": "destroyed",
+    "x": 391.5,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 1,
+    "kind": "droppedOut",
+    "x": 391.5,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 382.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 400.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 382.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 400.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 2,
+    "kind": "destroyed",
+    "x": 427.5,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 2,
+    "kind": "droppedOut",
+    "x": 427.5,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 418.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 436.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 418.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 436.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 3,
+    "kind": "destroyed",
+    "x": 463.5,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 3,
+    "kind": "droppedOut",
+    "x": 463.5,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 454.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 472.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 454.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 472.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 4,
+    "kind": "destroyed",
+    "x": 499.5,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 4,
+    "kind": "droppedOut",
+    "x": 499.5,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 490.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 508.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 490.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 508.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 5,
+    "kind": "destroyed",
+    "x": 535.5,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 5,
+    "kind": "droppedOut",
+    "x": 535.5,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 526.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 544.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 526.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 544.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 6,
+    "kind": "destroyed",
+    "x": 571.5,
+    "y": 571.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 6,
+    "kind": "droppedOut",
+    "x": 571.5,
+    "y": 560.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 524.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 562.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 580.5,
+    "y": 533.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 562.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 6,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 580.5,
+    "y": 542.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 1,
+    "kind": "destroyed",
+    "x": 101.25,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 1,
+    "kind": "droppedOut",
+    "x": 101.25,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 92.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 110.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 92.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 101.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 110.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 2,
+    "kind": "destroyed",
+    "x": 137.25,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 2,
+    "kind": "droppedOut",
+    "x": 137.25,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 128.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 146.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 128.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 137.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 146.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 3,
+    "kind": "destroyed",
+    "x": 173.25,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 3,
+    "kind": "droppedOut",
+    "x": 173.25,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 164.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 182.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 164.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 173.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 182.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 4,
+    "kind": "destroyed",
+    "x": 209.25,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 4,
+    "kind": "droppedOut",
+    "x": 209.25,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 200.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 218.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 200.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 209.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 218.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 5,
+    "kind": "destroyed",
+    "x": 245.25,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 5,
+    "kind": "droppedOut",
+    "x": 245.25,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 236.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 254.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 236.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 245.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 254.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 6,
+    "kind": "destroyed",
+    "x": 281.25,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 6,
+    "kind": "droppedOut",
+    "x": 281.25,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 272.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 290.25,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 272.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 281.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 7,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 290.25,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 1,
+    "kind": "destroyed",
+    "x": 391.5,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 1,
+    "kind": "droppedOut",
+    "x": 391.5,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 382.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 400.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 382.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 391.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 1,
+    "kind": "structure",
+    "x": 400.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 2,
+    "kind": "destroyed",
+    "x": 427.5,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 2,
+    "kind": "droppedOut",
+    "x": 427.5,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 418.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 436.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 418.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 427.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 2,
+    "kind": "structure",
+    "x": 436.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 3,
+    "kind": "destroyed",
+    "x": 463.5,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 3,
+    "kind": "droppedOut",
+    "x": 463.5,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 454.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 472.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 454.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 463.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 3,
+    "kind": "structure",
+    "x": 472.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 4,
+    "kind": "destroyed",
+    "x": 499.5,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 4,
+    "kind": "droppedOut",
+    "x": 499.5,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 490.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 508.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 490.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 499.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 4,
+    "kind": "structure",
+    "x": 508.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 5,
+    "kind": "destroyed",
+    "x": 535.5,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 5,
+    "kind": "droppedOut",
+    "x": 535.5,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 526.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 544.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 526.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 535.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 5,
+    "kind": "structure",
+    "x": 544.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 6,
+    "kind": "destroyed",
+    "x": 571.5,
+    "y": 702.25,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 6,
+    "kind": "droppedOut",
+    "x": 571.5,
+    "y": 691.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 655.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 562.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 580.5,
+    "y": 664.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 562.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 571.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  },
+  {
+    "flight": 8,
+    "fighter": 6,
+    "kind": "structure",
+    "x": 580.5,
+    "y": 673.0,
+    "width": 9,
+    "height": 9
+  }
+]

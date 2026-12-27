@@ -1,3 +1,4 @@
+import {escapeAllowance} from './carrier-escape.mjs';
 import {flightReady,surpriseRestricted} from './campaign-readiness.mjs';
 import {inheritJumpApproach} from './jump-point-placement.mjs';
 import {validateCapturedPilotLoss} from './captured-pilot-battle.mjs';
@@ -65,7 +66,7 @@ export function hangarOptions(s,ship){
  if(t.autonomousShuttleOperation)result.autonomousShuttleOperation=structuredClone(t.autonomousShuttleOperation);
  const cargo=cargoHangarView(s,ship,result.available,bays);if(cargo)result.cargo=cargo;
  if(t.campaignReadiness){
-  result.fighterAboard=result.fighterAboard.filter(f=>flightReady(t,f.id,s.turn));
+  result.fighterAboard=result.fighterAboard.filter(f=>flightReady(t,f.id,s.turn)&&!(t.campaignReadiness?.mode==='surprised'&&s.turn<=4&&hull.hangar?.bays?.some(b=>b.systemId===fighterAboard.find(x=>x.id===f.id)?.hangarBayId&&b.fighterInstallation?.startsWith('external-'))));
   result.fighterSupport.combine=result.fighterSupport.combine.filter(g=>g.flightIds.every(id=>flightReady(t,id,s.turn)));
   if(surpriseRestricted(t,s.turn)){
    // Recovery remains permitted; no launches or other hangar service.
@@ -78,10 +79,10 @@ export function hangarOptions(s,ship){
 // Stage 3: a transfer under limited autonomy spans two consecutive hangar
 // steps. Validate the full transaction before reserving the exact craft slots.
 // The existing pilot/recombination/ammunition timers already use vorlonHangarSlow.
-export function applyHangar(s,ship,orders={}){
+export function applyHangar(s,ship,orders={},die){
  if(hasFighterBombCarrier(hullProfile(ship.private_state.trial.libraryId)))throw new RangeError('Use dedicated Fighter Bomb recovery, not conventional hangar servicing');
  const t=ship.private_state.trial,hull=hullProfile(t.libraryId),pending=t.autonomousShuttleOperation;
- if(!reviewedVorlonFighterCarrier(hull))return applyHangarImmediate(s,ship,orders);
+ if(!reviewedVorlonFighterCarrier(hull))return applyHangarImmediate(s,ship,orders,die);
  const keys=['launch','recover','launchFighters','launchFighterSlots','tractorRecover','recoverFighters'];
  const transferring=keys.some(k=>Array.isArray(orders[k])&&orders[k].length);
  const validate=cmd=>{const copy=structuredClone(s),carrier=copy.ships.find(x=>x.id===ship.id);applyHangarImmediate(copy,carrier,cmd);};
@@ -105,7 +106,7 @@ export function applyHangar(s,ship,orders={}){
  t.autonomousShuttleOperation={kind:'carrier-transfer',startedTurn:s.turn,completeTurn:s.turn+1,orders:transfer};
  log(s,'autonomous_carrier_transfer_started',{shipId:ship.id,completeTurn:s.turn+1});
 }
-function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],launchFighterSlots=[],rejoinFlights=[],collectOnLaunch=false,tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],recoveryBays={},cargoTransfers=[]}){
+function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighters=[],launchFighterSlots=[],rejoinFlights=[],collectOnLaunch=false,tractorRecover=[],marineLoad=[],podReload=[],recoverFighters=[],replacePilots=[],recombineFlights=[],reloadAmmo=[],recoveryBays={},cargoTransfers=[]},die){
  if(surpriseRestricted(ship.private_state.trial,s.turn)&&(launch.length||launchFighters.length||launchFighterSlots.length||rejoinFlights.length||collectOnLaunch||tractorRecover.length||marineLoad.length||podReload.length||replacePilots.length||recombineFlights.length||reloadAmmo.length||cargoTransfers.length))fail('Surprised carrier may only recover craft and settle mandatory losses');
  reconcileBattleCargo(s);
  const o=hangarOptions(s,ship),unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
@@ -149,7 +150,24 @@ function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighter
  const cargoPlan=prepareBattleCargoTransfer(s,ship,cargoTransfers,launch,loss,o.available,o.bays??null);
  validatePodReload(s,ship,podReload,launch,loss,o.available);if(podReload.length+marineLoad.length>(ship.private_state.trial.marineReserve??hull.marineComplement??0))fail('Insufficient Marine reserve');
  validateMarineLoad(s,ship,marineLoad,launch,loss);loadMarines(s,ship,marineLoad);applyPodReload(s,ship,podReload);if(o.bays){for(const b of o.bays.filter(b=>!b.available)){interruptHangarOperations(s,ship,b.systemId);interruptFighterHangar(s,ship,b.systemId);}}else if(!o.available){interruptHangarOperations(s,ship);interruptFighterHangar(s,ship);}
- for(const id of loss){const prisoner=(s.fighterFlights??[]).find(f=>f.id===id&&capturedFighter(f)&&f.capturedBy===ship.id);if(prisoner){destroyCapturedFighter(prisoner);log(s,'fighter_lost_in_hangar',{shipId:ship.id,flightId:id,slot:prisoner.fighters[0]?.slot});continue;}const x=s.shuttles.find(x=>x.id===id);if(x){x.status='destroyed';x.damage=shuttleBoxes(x);log(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:id});}else{const entry=o.fighterSlots.find(x=>x.id===id),f=s.fighterFlights.find(x=>x.id===entry.flightId),craft=f.fighters.find(x=>x.slot===entry.slot);craft.destroyed=true;craft.damage=fighterFlightData(f.flightType).structureBoxes;if(!fighterFlightStatus(f).activeCount&&!fighterRepairOccupants(f).length)f.status='destroyed';log(s,'fighter_lost_in_hangar',{shipId:ship.id,flightId:f.id,slot:entry.slot});}}
+ const railEscapes=new Set();
+ for(const b of o.bays??[]){
+  if(!b.fighterInstallation?.startsWith('external-'))continue;
+  const affected=loss.filter(id=>b.occupants.some(x=>x.id===id&&x.kind==='fighter'));
+  if(!affected.length)continue;
+  if(typeof die!=='function')fail('External rail escape requires a battle die');
+  const roll=die(20),count=escapeAllowance(affected.length,roll);
+  const eligible=affected.filter(id=>{const x=o.fighterSlots.find(x=>x.id===id);return x&&fighterFlightStatus(s.fighterFlights.find(f=>f.id===x.flightId)).activeSlots.includes(x.slot);});
+  for(const id of eligible.slice(0,count))railEscapes.add(id);
+  log(s,'external_rail_escape_rolled',{shipId:ship.id,bayId:b.systemId,roll,affected:affected.length,escaped:Math.min(count,eligible.length)});
+ }
+ for(const id of loss){if(railEscapes.has(id))continue;const prisoner=(s.fighterFlights??[]).find(f=>f.id===id&&capturedFighter(f)&&f.capturedBy===ship.id);if(prisoner){destroyCapturedFighter(prisoner);log(s,'fighter_lost_in_hangar',{shipId:ship.id,flightId:id,slot:prisoner.fighters[0]?.slot});continue;}const x=s.shuttles.find(x=>x.id===id);if(x){x.status='destroyed';x.damage=shuttleBoxes(x);log(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:id});}else{const entry=o.fighterSlots.find(x=>x.id===id),f=s.fighterFlights.find(x=>x.id===entry.flightId),craft=f.fighters.find(x=>x.slot===entry.slot);craft.destroyed=true;craft.damage=fighterFlightData(f.flightType).structureBoxes;if(!fighterFlightStatus(f).activeCount&&!fighterRepairOccupants(f).length)f.status='destroyed';log(s,'fighter_lost_in_hangar',{shipId:ship.id,flightId:f.id,slot:entry.slot});}}
+ for(const id of railEscapes){
+  const entry=o.fighterSlots.find(x=>x.id===id);
+  const escaped=launchFighterGroup(s,ship,{flightId:entry.flightId,slots:[entry.slot]},log);
+  Object.assign(escaped,{normalExternalRailLaunch:false,emergencyLaunchTurn:s.turn,escapedTurn:s.turn});
+  log(s,'external_rail_fighter_escaped',{shipId:ship.id,flightId:escaped.id,slot:entry.slot});
+ }
  if(shuttlePlan.defer){ship.private_state.trial.autonomousShuttleOperation=shuttlePlan.pending;log(s,'autonomous_shuttle_operation_started',{shipId:ship.id,completeTurn:shuttlePlan.pending.completeTurn});launch=[];recover=[];}
  else if(shuttlePlan.completed||shuttlePlan.cancelled){delete ship.private_state.trial.autonomousShuttleOperation;log(s,shuttlePlan.completed?'autonomous_shuttle_operation_completed':'autonomous_shuttle_operation_cancelled',{shipId:ship.id});}
  for(const id of launch){const x=s.shuttles.find(x=>x.id===id);Object.assign(x,{status:'deployed',q:ship.q,r:ship.r,facing:ship.facing,motionFacing:ship.private_state.trial.movement?.state.motionFacing??ship.facing,speed:ship.speed,launchedTurn:s.turn,movement:{turn:s.turn,remaining:0,spent:0,started:true,turnDelay:0,extendedTurn:null}});inheritJumpApproach(s,x,ship);log(s,'shuttle_launched',{shipId:ship.id,shuttleId:id,q:x.q,r:x.r,facing:x.facing,speed:x.speed});}

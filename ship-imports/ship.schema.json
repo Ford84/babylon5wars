@@ -1651,6 +1651,30 @@
         "projectors"
       ],
       "additionalProperties": false
+    },
+    "hitRouting": {
+      "type": "string",
+      "enum": [
+        "side-only"
+      ]
+    },
+    "compulsoryDefensiveEW": {
+      "type": "object",
+      "required": [
+        "minimum",
+        "criticalLossPerReduction"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "minimum": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "criticalLossPerReduction": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     }
   },
   "required": [
@@ -2276,6 +2300,10 @@
         "shuttleOnly": {
           "type": "boolean",
           "description": "Printed bay restricted to ordinary or standard armed shuttles; not assault shuttles"
+        },
+        "fighterInstallation": {
+          "type": "string",
+          "enum": ["internal", "external-standard", "external-double-v"]
         },
         "externalShuttleTracks": {
           "type": "integer",

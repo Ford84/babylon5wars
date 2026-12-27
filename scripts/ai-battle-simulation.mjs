@@ -33,8 +33,10 @@ const station=(extra={})=>row('r1','red',15,15,1,0,FREEDOM,extra);
 const attacker=(id,q,r,facing,hull=V,extra={})=>row(id,'blue',q,r,facing,0,hull,extra);
 const sentris={fighterFlights:{'centauri-sentri-v3-2e-sf':1}};
 export const SCENARIOS=Object.freeze({
+ 'tfs-blockade-runner':{rows:()=>pair({redQ:7,blueQ:10,redHull:'tfs-blockade-runner-v1-2e-rpp',blueHull:'tfs-blockade-runner-v1-2e-rpp'}),operations:true,turns:3},
+ 'tfs-blockade-runner-damaged':{rows:()=>pair({redQ:7,blueQ:10,redHull:'tfs-blockade-runner-v1-2e-rpp'}),operations:true,damage:'engine',turns:3},
  // Explicit synthetic full-complement fixture; not a campaign inventory record.
- 'freedom-churio-equipped':{rows:()=>[station({fighterFlights:{'centauri-sentri-v3-2e-sf':8}}),...CHURIO_ROSTER.map(({catalogId,vesselName},i)=>({...attacker('b'+(i+1),25,9+2*i,4,catalogId),label:vesselName}))],operations:true,map:'outer',turns:5},
+ 'freedom-churio-equipped':{rows:()=>[station({fighterFlights:{'narn-gorith-v2-2e-sf':4,'raider-delta-v-v2-2e-rpp':4}}),...CHURIO_ROSTER.map(({catalogId,vesselName},i)=>({...attacker('b'+(i+1),25,9+2*i,4,catalogId),label:vesselName}))],operations:true,map:'outer',turns:5},
  'freedom-churio':{rows:()=>[station(),...CHURIO_ROSTER.map(({catalogId,vesselName},i)=>({...attacker('b'+(i+1),25,9+2*i,4,catalogId),label:vesselName}))],operations:true,map:'outer',turns:5},
  'freedom-single':{rows:()=>[station(),attacker('b1',22,15,4,P)],operations:true,map:'outer',turns:3},
  'freedom-crossfire':{rows:()=>[station(),attacker('b1',22,15,4),attacker('b2',8,15,1),attacker('b3',15,22,0)],operations:true,map:'outer',turns:3},

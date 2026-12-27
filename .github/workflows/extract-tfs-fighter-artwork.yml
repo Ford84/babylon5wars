@@ -1,0 +1,49 @@
+name: Extract TFS fighter artwork
+on:
+  push:
+    branches: [tfs/fighter-svg-import]
+    paths: ['.github/workflows/extract-tfs-fighter-artwork.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: tfs/fighter-svg-import
+      - name: Validate and extract source artwork
+        run: |
+          python - <<'PY'
+          import zipfile, json, pathlib, collections, xml.etree.ElementTree as ET
+          root = pathlib.Path('research/tfs/fighter-artwork')
+          names = {'raider delta-v light fighter v3': ('raider-delta-v-v2-2e-rpp',7), 'raider double-v medium fighter': ('raider-double-v-v1-2e-rpp',10), 'drazi star snake light fighter': ('drazi-star-snake-v2-2e-sf',8), 'gaim koist medium fighter': ('gaim-koist-v2-2e-sf',11)}
+          dest = pathlib.Path('public/images/fighters')
+          dest.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(root/'TFS-fighter-SVGs.zip') as z:
+              assert z.testzip() is None
+              assert set(z.namelist()) == {n+s for n in names for s in ('.svg','.outlined.svg','.cells.json')}
+              for n,(id,count) in names.items():
+                  for suffix in ('.svg','.outlined.svg','.cells.json'):
+                      data=z.read(n+suffix)
+                      if suffix.endswith('.svg'):
+                          assert ET.fromstring(data).tag.endswith('}svg')
+                      else:
+                          cells=json.loads(data)
+                          groups=collections.Counter((c['flight'],c['fighter'],c['kind']) for c in cells)
+                          assert groups == {(f,s,k):v for f in range(1,9) for s in range(1,7) for k,v in [('structure',count),('destroyed',1),('droppedOut',1)]}
+                          assert all(0<=c['x']<612 and 0<=c['y']<792 and c['width']>0 and c['height']>0 for c in cells)
+                      (root/(n+suffix)).write_bytes(data)
+                      if suffix in ('.outlined.svg','.cells.json'):
+                          (dest/(id+suffix)).write_bytes(data)
+          PY
+      - name: Commit extracted assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/tfs/fighter-artwork public/images/fighters
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract and validate TFS fighter artwork and damage coordinates"
+            git push origin HEAD:tfs/fighter-svg-import
+          fi

@@ -11,9 +11,9 @@ export function recoverableDropout(f,x){
  return x.droppedOut&&!x.destroyed&&x.pilot!=='killed'&&(!f.flightType||x.damage<fighterFlightData(f.flightType).structureBoxes);
 }
 export function fighterRepairOccupants(f){return f.fighters.filter(x=>isRepairing(x)||x.derelictRecovered===true&&!x.destroyed);}
-export function repairFighterTurn(x,turn,{hangarAvailable=true,autonomous=false}={}){
+export function repairFighterTurn(x,turn,{hangarAvailable=true,autonomous=false,externalRail=false}={}){
  if(!isRepairing(x)||!hangarAvailable||turn<=(x.repairLandedTurn??turn)||x.lastRepairTurn===turn)return x;
- const progress=(x.repairHalfSteps??0)+(autonomous?1:2),n={...x,lastRepairTurn:turn};
+ const progress=(x.repairHalfSteps??0)+(autonomous||externalRail?1:2),n={...x,lastRepairTurn:turn};
  if(progress<2)return {...n,repairHalfSteps:progress};
  if(progress%2)n.repairHalfSteps=progress%2;else delete n.repairHalfSteps;
  n.repairTurns=(x.repairTurns??0)+1;const repair=n.damage>0?1:0;
@@ -40,7 +40,7 @@ export function processFighterRepairs(s,{hangarOptions,live,record}){
   const ship=s.ships.find(x=>x.id===f.carrierId);
   if(!ship)continue;
   const o=options(ship),available=live(ship,s.turn)&&(o.bays?!!o.bays.find(b=>b.systemId===f.hangarBayId)?.available:o.available);
-  for(let i=0;i<f.fighters.length;i++){const x=f.fighters[i],n=repairFighterTurn(x,s.turn,{hangarAvailable:available,autonomous:vorlonAutonomous(hullProfile(ship.private_state?.trial?.libraryId),ship.private_state?.trial??{})});if(n!==x){f.fighters[i]=n;record(s,'fighter_repair',{flightId:f.id,slot:n.slot,damage:n.damage,ready:!n.repairing});}}
+  for(let i=0;i<f.fighters.length;i++){const x=f.fighters[i],n=repairFighterTurn(x,s.turn,{hangarAvailable:available,externalRail:!!o.bays?.find(b=>b.systemId===f.hangarBayId)?.fighterInstallation?.startsWith('external-'),autonomous:vorlonAutonomous(hullProfile(ship.private_state?.trial?.libraryId),ship.private_state?.trial??{})});if(n!==x){f.fighters[i]=n;record(s,'fighter_repair',{flightId:f.id,slot:n.slot,damage:n.damage,ready:!n.repairing});}}
  }
  for(const f of [...(s.fighterFlights??[])])if(['deployed','dropped-out'].includes(f.status)){
   for(const x of [...f.fighters])if(recoverableDropout(f,x)){
