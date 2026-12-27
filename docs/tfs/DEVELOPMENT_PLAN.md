@@ -234,3 +234,42 @@ The portable condition validator and battle restoration now reconcile saved Free
 
 ### TFS5D.2B.7 — Final integrated acceptance and Consolidated merge gate
 Acceptance candidate submitted on PR #460. Integration checks: external-rail critical (natural 15/16 threshold, no modifiers, whole-rail fighter destruction), independent mandatory hangar loss and escape allowance, preserved shuttle and adjacent bays, railDestroyed JSON persistence, legacy 2243/2258 saved complement reconciliation, no implicit replenishment. The focused external rail test's hull registry import was corrected in 3f4a36d. The existing pull_request-triggered Simulator regression workflow is the GitHub-only execution path; no local tests, no workflow polling, no merge. **Acceptance is NOT certified** until GitHub's required regression checks and Consolidated merge gate report success on the current head. If any check fails, resolve it before signing off TFS5D.2B or proceeding with FCS reconstruction.
+
+### TFS6A — Model library audit (27 December 2026)
+
+Compared main `c9b6100e091bb00893b9467bcedc3cfd49164100` with [PR #469](https://github.com/Ford84/babylon5wars/pull/469) at `d210d9983b79e6dcd31b79b12f959c8f6c858911`. This inventory covers the GitHub trees at those revisions. No runtime edits, new assets or visual sign-off. TFS5F.4D retains its own gate.
+
+#### Existing fighters
+
+All five files under `public/models/fighters/` and their import receipts in `shared/model-imports.json` are identical across both revisions. Reuse them. Only Gorith has a tactical binding on this main revision. The other four gain exact flight ID bindings in the PR. The [focused check](https://github.com/Ford84/babylon5wars/actions/runs/52029615886) checks format and file existence. The public 3D showcase has separate eligibility.
+
+| File | PR tactical flight ID | PR SHOWCASE_MODELS | Embedded PNG | Triangles per craft |
+|---|---|---|---|---:|
+| narn-gorith-textured.glb.gz | narn-gorith-v2-2e-sf | Included | 2048 × 1024 | 69,766 |
+| raider-delta-v-textured.glb.gz | raider-delta-v-v2-2e-rpp | Absent | 1024 × 1024 | 38,182 |
+| raider-double-v-textured.glb.gz | raider-double-v-v1-2e-rpp | Absent | 1024 × 1024 | 76,364 |
+| drazi-star-snake-textured.glb.gz | drazi-star-snake-v2-2e-sf | Absent | 2048 × 1024 | 55,636 |
+| gaim-koist-textured.glb.gz | gaim-koist-v2-2e-sf | Absent | 2048 × 2048 | 274,406 |
+
+For each compressed file, checked the Git blob ID and receipt sourceSha256, decompressed the GLB, checked v2 header and length, inspected scene nodes, indexed primitives, POSITION bounds, TEXCOORD_0 and base colour linkage, and decoded the embedded PNG. Counts use indices divided by three per mesh instance. Double-V and Delta-V have byte-identical BIN chunks. Double-V uses two translated nodes with the lower one rotated. Preserve both nodes and their transforms. Avoid a URL-only substitution. The non-selectable Delta-V beam variant has no explicit mapping. Reuse the Delta-V if that variant needs a visual.
+
+#### Missing dedicated models
+
+| Craft or hull | Resolution on PR #469 | Action |
+|---|---|---|
+| Raider Mako, Drazi Shallana, Drazi Troshanthi | Each ID reaches the default Centauri Larisi in tacticalShuttleModel | Use an explicit neutral token pending correct assets. Verify the deployed craft IDs. |
+| Gaim It'Taka | Generic fighter formation from fighterModel | Keep fighter-flight behaviour and specialist purchase limits. Supply the correct model via the flight ID. |
+| Blockade Runner and System Monitor | Both Tirrith definitions set modelDeferred and have no model URL | Source and register two hull models separately. Retain tactical tokens in the interim. |
+
+No named dedicated mesh or registered equivalent for those six was found. The 2258 Freedom Station already references `/models/freedom-station.glb`. The original station definition defers its model. Review compatibility before reusing the refit. Tirrith terrain tiers are separate assets.
+
+#### Follow-up in priority order
+
+1. Check orientation in Map3D and the viewer. All five fighters have zero map rotation and no matching yaw override in `shared/ship-assets.mjs`. Vertex profiles narrow towards +Y, while the renderer expects a −Z nose. Double-V stacks along Z. Test −90° about X as a candidate, then verify dorsal side, nose, all six facings and formation banking per craft before applying corrections.
+2. Check the shared size policy in `shared/visual-size-catalogue.mjs` after orientation. Fighters use 1.75 map / 3.5 preview units and shuttles or pods use 2.625 / 5.25. Check centring, formation separation and the complete Double-V assembly. Keep It'Taka in the fighter class. Verify hull sizing from the registered records when models arrive.
+3. Reconcile prepared sheetPending metadata and the four absent showcase entries with the live sheets. Avoid duplicate Gorith entries. Check exact URLs, loader success, fallback behaviour and the asset audit. Confirm textures, UV seams and lighting visually. Profile Koist first on constrained devices before deciding on tactical variants. No dedicated compressed tactical or GPU variants found for the five.
+4. Check existing source records and credits before sourcing missing meshes. Follow `docs/model-replacement-guide.md` for imports. Preserve identifiers, generate checksums, refresh affected manifests and run scoped checks. No production deployment or changes to combat, purchasing or campaign state in this audit.
+
+### TFS6B — Fighter orientation, scale and registration
+
+Candidate corrections reuse the five existing GLBs. Apply a negative quarter-turn about X to map and preview, preserving the Double-V node assembly. Register the four missing showcase entries alongside the existing Gorith. Shared visual sizing remains 1.75 map and 3.5 preview units. Focused tests check both bindings, sizing, texture references and geometry identity. The source-axis interpretation requires visual acceptance in both viewers. No combat changes. TFS6B remains pending visual review and the Consolidated merge gate.
