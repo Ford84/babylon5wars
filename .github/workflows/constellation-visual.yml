@@ -20,10 +20,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: sudo apt-get update && sudo apt-get install -y inkscape poppler-utils mupdf-tools fontconfig
+      - run: sudo apt-get update && sudo apt-get install -y inkscape poppler-utils mupdf-tools fontconfig python3-lxml
       - run: npm ci
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
+      - run: python3 tests/test_confederation_stage10g.py
       - run: npm run build
       - run: node scripts/constellation-visual.mjs
       - uses: actions/upload-artifact@v4
