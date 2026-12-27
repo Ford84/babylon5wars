@@ -216,7 +216,7 @@ export function removeFleetPurchase(entries,index){
  return entries.filter((_,i)=>!removed.has(i));
 }
 export function fleetTotals(entries,members){return members.map(m=>({ownerId:m.user_id,ships:entries.filter(x=>x.ownerId===m.user_id).map(x=>({...x,points:fleetEntryPoints(x)})),points:entries.filter(x=>x.ownerId===m.user_id).reduce((n,x)=>n+fleetEntryPoints(x),0)}));}
-export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false,allowOutpostScenario=false,battleYear=null,autonomousOwners=[]}={}){
+export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=null,allowPrivateCSS=false,allowOutpostScenario=false,battleYear=null,autonomousOwners=[],forceFactions={}}={}){
 
  const selected=ownerId===null?members:members.filter(m=>m.user_id===ownerId);
  if(!DEPLOYMENT_MODES.includes(mode)||!Array.isArray(entries)||entries.length<(ownerId===null&&mode==='free'&&autonomousOwners.length?1:ownerId===null?2:1)||entries.length>(ownerId===null?MAX_BATTLE_SHIPS:MAX_FLEET_SHIPS)||!validParticipantCount(members)||selected.length!==(ownerId===null?members.length:1)||members.length>2&&(mode!=='free'||ownerId!==null||autonomousOwners.length>0))throw new RangeError('Choose a deployment mode and 1–17 ships per fleet');
@@ -231,7 +231,7 @@ export function validateFleet(entries,members,mapPreset,mode='free',{ownerId=nul
   if(isShadowOutpost(ship)&&(!allowOutpostScenario||ownerId!==null||mode!=='free'||outpostScenarioValuation(ship.id)!==ship.combatPoints||!Number.isSafeInteger(ship.combatPoints)||ship.combatPoints<0||(x.speed??0)!==0))throw new RangeError('Regeneration Outpost requires explicit scenario valuation and stationary free deployment');
   if(mapPreset==='tirrith_system'&&ship.id==='civilian-freedom-station-2258'&&(x.q!==11||x.r!==103||(x.speed??0)!==0))throw new RangeError('Freedom Station must occupy its fixed Tirrith hex at speed zero');
   validateBaseDeployment(ship,x.speed??0,x.baseRotation??defaultBaseRotation(ship));
-  validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl);
+  validateSatelliteDeployment(ship,x.speed??0,x.satelliteControl,forceFactions[x.ownerId]??null);
   purchaseShipMissiles(ship,x.missileLoadout??{});
   purchaseBlastAmmo(ship,x.blastLoadout??{});
   const f=fighterPurchase(ship,x.fighterFlights??{},x.fighterAmmo??{},{historicalFighterYear:x.historicalFighterYear}),c=combatFlyerPurchase(ship,x.combatFlyers??0);const boarding=boardingPurchase(ship,x.boarding??{},fighterComplementBoxes(f.flights),c.count);validateFleetHangarAllocation(ship,f,c,boarding);

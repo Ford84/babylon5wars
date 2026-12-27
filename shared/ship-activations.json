@@ -96,6 +96,10 @@
     "civilian-freedom-station",
     "civilian-freedom-station-2258",
     "confederation-constellation-v1-2e-st",
+    "drazi-dudroma-a-v2-2e-s8",
+    "drazi-dudroma-b-v2-2e-s8",
+    "drazi-dudroma-c-v1-2e-s8",
+    "drazi-shodroma-v2-2e-sf",
     "earth-apollo-v2-2e-sf2",
     "earth-artemis-alpha-v1-2e-v3",
     "earth-artemis-escort-frigate-v2-2e-sf",
@@ -237,6 +241,8 @@
     "shadow-regeneration-outpost-v2-2e-sf",
     "shadow-scout-v2-2e-sf",
     "shadow-strike-destroyer-v4-2e-v4",
+    "tfs-blockade-runner-v1-2e-rpp",
+    "tfs-system-monitor-v2-2e-sf2",
     "vorlon-battle-destroyer-v2-2e-sf",
     "vorlon-destroyer-escort-v2-2e-sf",
     "vorlon-dreadnought-v2-2e-sf",
@@ -248,8 +254,6 @@
     "vorlon-planet-killer-v2-2e-sf",
     "vorlon-scout-v2-2e-sf",
     "vorlon-strike-cruiser-v1-2e-wa",
-    "vorlon-transport-v2-2e-sf",
-    "tfs-blockade-runner-v1-2e-rpp",
-    "tfs-system-monitor-v2-2e-sf2"
+    "vorlon-transport-v2-2e-sf"
   ]
 }

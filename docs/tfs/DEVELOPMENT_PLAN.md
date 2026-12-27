@@ -240,3 +240,23 @@ Acceptance candidate submitted on PR #460. Integration checks: external-rail cri
 Existing fleet selection assigns the 2258 station to a participant, fixes its deployment at (11,103), and validates exactly one station. Battle initialisation installs the fixed gate and lunar hazard on the normal-space Tirrith board. The station and gate retain their existing equipment, damage and persistence systems.
 
 Added tests/tfs-station-gate-integration.test.mjs for both participant assignments, fixed placement, gate activation and direction restrictions. Existing gate combat, persistence, fighter and ballistic tests remain applicable. The fixed gate permits normal-space entry to hyperspace. The fixed gate provides map departure to hyperspace. It has no destination board or return route in this scenario. Added integration coverage for opening and traversing the gate through the marked entry side. Additional starships are deferred. Acceptance awaits the GitHub gate on this revision.
+
+### TFS8 — External fighter rails and Raider eligibility
+
+Source: Raiders, Pirates & Privateers printed p. 28. Delta-V uses external rails; internal bays support Double-V, Gorith, Star Snake and Koist. The published historical composition is advisory. TFS missile stocks are basic, heavy and anti-fighter only.
+
+Existing shared rules cover rail-specific launch/recovery timing, rail criticals, aboard fighter losses, emergency launch initiative and campaign restoration. The Freedom Station rail fixtures and tests from TFS5D remain in force. This change applies missile restrictions to transfer choices, declaration and completion, including restored orders. Added focused tests for rail eligibility and missile transfer boundaries. No changes to fighter combat or hull statistics.
+
+Acceptance requires the scoped regression and Consolidated merge gate on this revision. Raider-origin external-standard and double-V installations retain their existing distinct compatibility rules.
+
+### TFS9 — Drazi orbital satellites and supplier eligibility
+
+The user excluded standalone Drazi mines. No mine profiles were inferred. The supplied Dudroma A/B, Dudroma-C and Shodroma sheets are registered as Drazi Freehold OSATs, with the source damage tracks, weapons, arcs and live and schematic artwork. Existing satellite deployment, pivot and command-control rules are reused. The Particle Hammer is registered as a standard particle weapon. TFS supplier restrictions remain in force.
+
+Corrective closure uses the existing Drazi Freehold race identity, avoiding the duplicate Drazi entry that failed the earlier race-filtering test. The source profile, fingerprints and catalogue tests were updated together. See docs/tfs/drazi-satellite-source-review.md. The #474 missile-transfer changes and tests are included in this integration.
+
+### TFS10 — Final integrated acceptance candidate
+
+Reconciled the branch with main at 2dcaad1 and the TFS8 work from #474 at 9b4e93f. Preserved the newer Lupa source and activation evidence. The source review covers both TFS hulls, their registered weapon and SCS bindings, the Freedom Station, satellite deployment and the fixed gate. Existing mechanics remain authoritative.
+
+Focused checks cover human EW, AI fire, side hit routing, the Monitor's signed power deficit, sensor critical loss and campaign restoration on real TFS hulls. Existing tests cover individual cannon recharge, fighter and shuttle inventories, rail damage, missile transfers, station/gate operation and legacy complement restoration. Added tests/tfs-final-integration.test.mjs and routed it through the existing CI planner. The focused local suites passed 55 tests, and the previously failing race-filtering test passed separately. The final integrated GitHub Consolidated merge gate is still required. Acceptance is not certified until it passes on the current head.
