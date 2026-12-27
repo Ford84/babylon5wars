@@ -1,0 +1,15 @@
+{
+  "schema": "r3-synthetic-study-v1",
+  "id": "bounded-distribution-reference",
+  "population": "synthetic",
+  "measure": "abstract score",
+  "preference": "larger",
+  "threshold": 2,
+  "count_per_group": 1000,
+  "seeds": [1027, 2048],
+  "family_alpha": 0.05,
+  "groups": [
+    {"id": "A", "masses": {"0": "1/4", "1": "1/2", "2": "1/4"}},
+    {"id": "B", "masses": {"0": "1/2", "2": "1/2"}}
+  ]
+}

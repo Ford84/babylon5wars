@@ -46,3 +46,27 @@ limitations and compare controlled outcome distributions. Extend uncertainty
 checks to sampled studies when those are justified. Review results against
 the R3 objective before acceptance. Specialist and unresolved claims remain
 on hold until separately adjudicated.
+
+## Fixed-sample reference study
+
+sampling.py adds reproducible draws from rational distributions, a bounded
+Hoeffding interval for a fixed sample size, and paired differences. The interval
+assumes independent observations within each group and declared finite bounds.
+It is not an optional-stopping method. Pairing must be retained when observations
+share conditions.
+
+reference-study.json fixes two synthetic distributions, seeds, sample size,
+threshold and family significance level. reference_study.py compares exact
+summaries with sampled means. It uses a Bonferroni adjustment for the two
+mean intervals. reference-results.json records the run. Both groups have
+mean 1, but their variances differ and neither stochastically dominates the
+other. The interval check is a diagnostic for these fixed seeds, not proof of
+coverage across all repetitions.
+
+~~~sh
+python3 -B research/independent-analysis/r3-performance/reference_study.py
+python3 -B -m unittest discover -s research/independent-analysis/r3-performance -v
+~~~
+
+The reference suite has 11 tests. All use abstract outcomes. Source-specific
+claims and catalogue input eligibility remain open.

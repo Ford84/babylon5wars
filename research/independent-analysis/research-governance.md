@@ -64,3 +64,9 @@ The owner authorised beginning R3. [R3 research](r3-performance/README.md)
 starts with exact distribution summaries and evidence controls. R2 remains
 qualified. No catalogue statistics have been released for quantitative use,
 and no CP calibration or production changes are authorised.
+
+## R3 statistical continuation
+
+The [fixed-sample reference study](r3-performance/README.md) adds bounded
+uncertainty intervals and reproducible synthetic comparisons. No catalogue
+inputs have been released and R3 acceptance remains open.

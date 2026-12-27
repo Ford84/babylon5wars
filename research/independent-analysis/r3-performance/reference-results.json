@@ -1,0 +1,42 @@
+{
+  "A_dominates_B": false,
+  "B_dominates_A": false,
+  "groups": [
+    {
+      "exact": {
+        "at_or_above": "1/4",
+        "maximum": "2",
+        "mean": "1",
+        "median": "1",
+        "minimum": "0",
+        "variance": "1/2"
+      },
+      "exact_mean_in_interval": true,
+      "id": "A",
+      "mean_interval": [
+        0.9013834775835603,
+        1.0886165224164397
+      ],
+      "sample_mean": "199/200"
+    },
+    {
+      "exact": {
+        "at_or_above": "1/2",
+        "maximum": "2",
+        "mean": "1",
+        "median": "0",
+        "minimum": "0",
+        "variance": "1"
+      },
+      "exact_mean_in_interval": true,
+      "id": "B",
+      "mean_interval": [
+        0.8783834775835603,
+        1.0656165224164398
+      ],
+      "sample_mean": "243/250"
+    }
+  ],
+  "interval_method": "Hoeffding, fixed n, Bonferroni across two means",
+  "study": "bounded-distribution-reference"
+}
