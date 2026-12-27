@@ -1,5 +1,5 @@
 import React,{useLayoutEffect,useRef,useState} from 'react';
-import source from '../docs/historical-scs/constellation/confederation-master-stage10-3g-complete.svg?raw';
+import source from '../docs/historical-scs/constellation/confederation-master-stage10-3g-expanded.svg?raw';
 import {scsFontSubstitution} from './scs-font-substitutions.mjs';
 import {paintConstellationStage10G} from '../shared/confederation-constellation-stage10g.mjs';
 

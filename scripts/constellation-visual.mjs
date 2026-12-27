@@ -17,9 +17,9 @@ try{
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:out+'/'+name+'.png'});
  }
- const master=await readFile('docs/historical-scs/constellation/confederation-master-stage10-3g-complete.svg','utf8');
+ const master=await readFile('docs/historical-scs/constellation/confederation-master-stage10-3g-expanded.svg','utf8');
  await page.evaluate(svg=>{document.body.innerHTML='';const doc=new DOMParser().parseFromString(svg,'image/svg+xml');if(doc.querySelector('parsererror'))throw Error('Invalid master SVG');document.body.append(document.importNode(doc.documentElement,true));document.body.firstElementChild.setAttribute('width','1224');document.body.firstElementChild.setAttribute('height','1584');},master);
- await page.screenshot({path:out+'/confederation-master-stage10-3g-complete.png'});
+ await page.screenshot({path:out+'/confederation-master-stage10-3g-expanded.png'});
  const geometry=await page.evaluate(()=>{
   const root=document.body.firstElementChild, pageBox=root.getBoundingClientRect();
   const cells=[...root.querySelectorAll('[data-variant-cell]')].map(n=>{

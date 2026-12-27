@@ -11,6 +11,8 @@ on:
       - '.github/workflows/constellation-visual.yml'
       - 'scripts/constellation-visual.mjs'
       - 'scripts/scs-vectors/complete-confederation-stage10g.py'
+      - 'scripts/scs-vectors/expand-confederation-stage10g.py'
+      - 'tests/test_confederation_expansion.py'
       - 'tests/test_confederation_complete.py'
       - 'scripts/scs-vectors/align-confederation-stage10g.py'
       - 'tests/test_confederation_alignment.py'
@@ -34,6 +36,7 @@ jobs:
       - run: python3 tests/test_confederation_presentation.py
       - run: python3 tests/test_confederation_alignment.py
       - run: python3 tests/test_confederation_complete.py
+      - run: python3 tests/test_confederation_expansion.py
       - run: npm run build
       - run: node scripts/constellation-visual.mjs
       - uses: actions/upload-artifact@v4

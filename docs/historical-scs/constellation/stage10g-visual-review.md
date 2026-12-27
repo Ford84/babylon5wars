@@ -27,3 +27,19 @@ it is not an independent source for this variant's statistics. The live source s
 maps the existing damage tracks, shield indicators and mount selection to the
 reviewed geometry without changing gameplay data. The visual workflow exercises
 both the intact master and the live damage display.
+
+## Component expansion pass
+
+The reviewed live sheet now uses `confederation-master-stage10-3g-expanded.svg`.
+The four warp nacelles extend downwards, with their damage grids and armour
+markers moved together. The sensor, engine, reactor, hangar, tractor and
+shield-generator outlines have additional clearance. The command outline
+remains at its reviewed 2 × 2 size. Damage cell IDs and sizes are unchanged.
+
+Rebuild from the complete master with
+
+```sh
+python3 scripts/scs-vectors/expand-confederation-stage10g.py \
+  docs/historical-scs/constellation/confederation-master-stage10-3g-complete.svg \
+  docs/historical-scs/constellation/confederation-master-stage10-3g-expanded.svg
+```
