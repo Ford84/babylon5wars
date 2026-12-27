@@ -234,3 +234,14 @@ The portable condition validator and battle restoration now reconcile saved Free
 
 ### TFS5D.2B.7 — Final integrated acceptance and Consolidated merge gate
 Acceptance candidate submitted on PR #460. Integration checks: external-rail critical (natural 15/16 threshold, no modifiers, whole-rail fighter destruction), independent mandatory hangar loss and escape allowance, preserved shuttle and adjacent bays, railDestroyed JSON persistence, legacy 2243/2258 saved complement reconciliation, no implicit replenishment. The focused external rail test's hull registry import was corrected in 3f4a36d. The existing pull_request-triggered Simulator regression workflow is the GitHub-only execution path; no local tests, no workflow polling, no merge. **Acceptance is NOT certified** until GitHub's required regression checks and Consolidated merge gate report success on the current head. If any check fails, resolve it before signing off TFS5D.2B or proceeding with FCS reconstruction.
+
+### TFS6D — Blockade Runner and System Monitor model readiness
+
+The main-tree audit found no dedicated GLB, STL or OBJ for either hull. The three Tirrith terrain GLBs are environmental assets and cannot serve as hull models. Both hull definitions set modelDeferred. Their existing tactical tokens remain in use. Focused coverage in tests/tfs-hull-model-readiness.test.mjs checks the identity and absence of a borrowed model URL.
+
+| Hull | Stable ID | Model status |
+|---|---|---|
+| Blockade Runner | tfs-blockade-runner-v1-2e-rpp | Dedicated GLB required |
+| System Monitor | tfs-system-monitor-v2-2e-sf2 | Dedicated GLB required |
+
+Use the model-only import procedure in docs/model-replacement-guide.md when source GLBs are available. Register each hull separately, preserve gameplay and SCS identities, check bow orientation and visual size, then verify the tactical and preview renderers and the Consolidated merge gate. No model activation or visual certification is claimed. TFS6D asset integration remains open pending the source files.
