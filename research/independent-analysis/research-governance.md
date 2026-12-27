@@ -57,3 +57,10 @@ The [R2 protocol](r2-foundations/PROTOCOL.md) records the schema, inventory audi
 ## R2 foundation acceptance — 27 December 2026
 
 Qualified acceptance is recorded in [R2 acceptance](r2-foundations/ACCEPTANCE.md). R3 may begin source-specific research. The general sequence and initiative reference have original-source support. Catalogue inputs remain inventory-only until separately adjudicated. R1 qualifications and the prohibition on premature CP calibration remain in force.
+
+## R3 commencement — 27 December 2026
+
+The owner authorised beginning R3. [R3 research](r3-performance/README.md)
+starts with exact distribution summaries and evidence controls. R2 remains
+qualified. No catalogue statistics have been released for quantitative use,
+and no CP calibration or production changes are authorised.
