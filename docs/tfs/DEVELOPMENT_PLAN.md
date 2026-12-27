@@ -240,3 +240,11 @@ Acceptance candidate submitted on PR #460. Integration checks: external-rail cri
 Existing fleet selection assigns the 2258 station to a participant, fixes its deployment at (11,103), and validates exactly one station. Battle initialisation installs the fixed gate and lunar hazard on the normal-space Tirrith board. The station and gate retain their existing equipment, damage and persistence systems.
 
 Added tests/tfs-station-gate-integration.test.mjs for both participant assignments, fixed placement, gate activation and direction restrictions. Existing gate combat, persistence, fighter and ballistic tests remain applicable. The fixed gate permits normal-space entry to hyperspace. The fixed gate provides map departure to hyperspace. It has no destination board or return route in this scenario. Added integration coverage for opening and traversing the gate through the marked entry side. Additional starships are deferred. Acceptance awaits the GitHub gate on this revision.
+
+### TFS8 — External fighter rails and Raider eligibility
+
+Source: Raiders, Pirates & Privateers printed p. 28. Delta-V uses external rails; internal bays support Double-V, Gorith, Star Snake and Koist. The published historical composition is advisory. TFS missile stocks are basic, heavy and anti-fighter only.
+
+Existing shared rules cover rail-specific launch/recovery timing, rail criticals, aboard fighter losses, emergency launch initiative and campaign restoration. The Freedom Station rail fixtures and tests from TFS5D remain in force. This change applies missile restrictions to transfer choices, declaration and completion, including restored orders. Added focused tests for rail eligibility and missile transfer boundaries. No changes to fighter combat or hull statistics.
+
+Acceptance requires the scoped regression and Consolidated merge gate on this revision. Raider-origin external-standard and double-V installations retain their existing distinct compatibility rules.
