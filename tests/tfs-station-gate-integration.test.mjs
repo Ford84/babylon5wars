@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBattle} from '../shared/automated-battle.mjs';
+import {registerTirrithStation,tirrithInstallations} from '../shared/tirrith-system.mjs';
+import station from '../shared/ships/civilian/civilian-freedom-station-2258.mjs';
+import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
+import {resolveFixedGateRequests} from '../shared/fixed-jump-gate-rules.mjs';
+import {jumpPointAllowsEntry} from '../shared/jump-direction.mjs';
+const players=[{user_id:'p1'},{user_id:'p2'}];
+function rows(owner){
+ const ship={id:'escort',owner_id:'p2',label:'Escort',q:20,r:100,facing:1,speed:0,private_state:{trial:newVorchanTrialState('escort','p2',20,100,1)}};
+ return registerTirrithStation([ship],players,'tirrith_system',{ownerId:owner},station);
+}
+test('TFS7: station ownership and fixed gate survive battle initialisation',()=>{
+ for(const owner of ['p1','p2']){
+  const battle=createBattle(rows(owner),players,'tirrith_system',{operations:true});
+  const row=battle.ships.find(s=>s.id==='tirrith-freedom-station');
+  assert.equal(row.owner_id,owner);
+  const gate=battle.jumpPoints.find(p=>p.fixedGate);
+  assert.ok(gate);
+  assert.deepEqual({q:gate.q,r:gate.r},tirrithInstallations()[1].hex);
+  assert.equal(jumpPointAllowsEntry(gate,'normal-space',battle.turn),false);
+  resolveFixedGateRequests(gate,battle.turn,[{ownerId:owner,distance:1,duration:1}],()=>20,()=>100);
+  assert.equal(jumpPointAllowsEntry(gate,'normal-space',battle.turn),true);
+  assert.equal(jumpPointAllowsEntry(gate,'hyperspace',battle.turn),false);
+ }
+});
+test('TFS7: station is required and cannot be displaced',()=>{
+ assert.throws(()=>createBattle([],players,'tirrith_system',{operations:true}));
+ const deployed=rows('p1');deployed[1].q++;
+ assert.throws(()=>createBattle(deployed,players,'tirrith_system',{operations:true}));
+});
