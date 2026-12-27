@@ -45,3 +45,7 @@ Exceptions may remain only with impact assessment and evidence that foundation v
 
 ## Status and dependencies at revision
 Latest verified predecessor operation R1B.1C.3D.3A.6: Vorlon checksum reconciliation complete, as recorded in datasets/scs-vorlon-consolidated.json and predecessor commit. Source authority and dynamic enhancements remain unverified. Extraction report records 283 resolved configurations, not total publication coverage. Current operation R1B.1C.3D.3A.7 — Raiders and Civilians source reconciliation. Next: remaining populations, cross-faction consolidation, exceptions, coverage, combat population classification, completeness, historical CP isolation, reproducibility/readiness and baseline acceptance. No new suboperation IDs assigned until dependencies verified. R1 acceptance criteria are open pending evidence assessment.
+
+## R2 commencement — 27 December 2026
+
+The owner authorised beginning R2 in conversation. R1 remains qualified and its documented exceptions retain their restrictions. The initial research-only foundation is in [r2-foundations](r2-foundations/README.md). No independent CP values, calibration coefficients or production changes are authorised by this commencement. R2 acceptance remains open.
