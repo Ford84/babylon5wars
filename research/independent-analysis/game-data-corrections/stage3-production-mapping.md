@@ -41,3 +41,31 @@ Production correction proposal [PR #468](https://github.com/Ford84/babylon5wars/
 ### Acceptance decision
 
 **Stage 3 production mapping is substantially populated but NOT certified complete.** Exact paths remain unresolved for 22 findings; independent source-authority adjudication and concrete before/after proposals are still required for the remaining discrepancies. No unsupported mass corrections should be applied. R2 remains untouched.
+
+## Stage 3B — all eight unmatched identifiers resolved (27 December 2026)
+
+All 22 previously unmatched findings now have a concrete source or runtime module path in [stage3b-adjudicated-correction-register.jsonl](stage3b-adjudicated-correction-register.jsonl). **227/227 findings are mapped to a file**, though a source-to-custom derivative is not equivalent to an identical hull definition.
+
+| Original identifier | Verified file and relationship |
+|---|---|
+| `centauri-primus-varla-prido` | `shared/churio-ships.mjs`, named Churio fleet override; baseline `shared/primus.mjs` |
+| `centauri-mograth-churio` | `shared/churio-ships.mjs`, named Churio fleet override; baseline `shared/mograth.mjs` |
+| `centauri-ventrus-v1-2e-v6` | Embedded historical configuration in `shared/kendari-ventrus-sources.mjs`, exported through `shared/ships/centauri/kendari-ventrus.mjs` |
+| `centauri-ventrus-v1-2e-v6-2007` | Same historical family module, distinct edition/variant identifier |
+| `civilian-passenger-liner-v1-2e-rpp` | `shared/civilian-liner-source.mjs`, runtime wrapper `shared/civilian-liner.mjs` |
+| `centauri-kendari-v3-2e-wcr` | Embedded historical configuration in `shared/kendari-ventrus-sources.mjs` |
+| `centauri-kendari-v3-2e-wcr-1966` | Same historical family, distinct service-year variant |
+| `federation-constellation-v4-2e-st` | **Derivative, not identity**: `shared/ships/confederation/confederation-constellation-v1-2e-st.mjs` and `shared/confederation-constellation-scs.mjs`; preserve Confederation-specific mechanics |
+
+### Source adjudication and correction preparation
+
+Every finding now carries a Stage 3 decision and explicit authorisation gate. The register preserves original `source_reading` and `current_value` (including null where the certified comparison did not supply an exact effective value). **A null effective value is not an authorised before/after correction.** No fabricated target labels, d20 routing, armour values or arc endpoints have been substituted.
+
+- **Four Lupa armour candidates** have a specific before/after `scs.systems[id=drive].armour: 3 → 4` and draft PR #468; still subject to PDF visual confirmation and CI.
+- **Label semantic differences** are held pending target-by-target equivalence, not treated as hit-chart interval defects.
+- **Historical refits** require edition-specific target mapping before changing live hit charts.
+- **Custom/campaign intervals** remain protected against automatic reversion to published originals.
+- **Thirteen geometric arcs** require original shaded-arc interpretation and runtime orientation checks before any exact angle proposal.
+- **Two printed chart anomalies**, **two routing semantic cases** and **three missing printed armour values** remain held pending source-specific decisions.
+
+**Stage 3B identifier resolution: complete.** **Source-authority adjudication and exact gameplay correction preparation for the remaining non-Lupa findings: not complete**, because the current evidence does not establish exact effective before values or authoritative after values. No additional gameplay PR is justified by these findings yet. R2 untouched.
