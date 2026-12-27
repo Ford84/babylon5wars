@@ -1,15 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const font=readFileSync(new URL('../public/fonts/babylon5.ttf',import.meta.url));
-const originalAlias=readFileSync(new URL('../public/fonts/B5______.ttf',import.meta.url));
+const font=readFileSync(new URL('../public/fonts/B5______.ttf',import.meta.url));
 function checksum(bytes){
  let sum=0;
  for(let i=0;i<bytes.length;i+=4)sum=(sum+((bytes[i]<<24)|((bytes[i+1]??0)<<16)|((bytes[i+2]??0)<<8)|(bytes[i+3]??0)))>>>0;
  return sum;
 }
-test('Babylon5 TrueType files are identical, four-byte aligned and have valid checksums',()=>{
- assert.deepEqual(font,originalAlias);
+test('Canonical Babylon5 TrueType font is four-byte aligned and has valid checksums',()=>{
  assert.equal(font.readUInt32BE(0),0x00010000);
  assert.equal(checksum(font),0xb1b0afba);
  const count=font.readUInt16BE(4),tables=new Map();
