@@ -5,6 +5,8 @@ import {registerTirrithStation,tirrithInstallations} from '../shared/tirrith-sys
 import station from '../shared/ships/civilian/civilian-freedom-station-2258.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {resolveFixedGateRequests} from '../shared/fixed-jump-gate-rules.mjs';
+import {entryOptions,enterJump,noteEntry} from '../shared/jump-operations.mjs';
+import {advanceHex} from '../shared/movement-rules.mjs';
 import {jumpPointAllowsEntry} from '../shared/jump-direction.mjs';
 const players=[{user_id:'p1'},{user_id:'p2'}];
 function rows(owner){
@@ -24,6 +26,14 @@ test('TFS7: station ownership and fixed gate survive battle initialisation',()=>
   resolveFixedGateRequests(gate,battle.turn,[{ownerId:owner,distance:1,duration:1}],()=>20,()=>100);
   assert.equal(jumpPointAllowsEntry(gate,'normal-space',battle.turn),true);
   assert.equal(jumpPointAllowsEntry(gate,'hyperspace',battle.turn),false);
+  const shuttle={id:'departure-shuttle',kind:'shuttle',owner_id:owner,status:'deployed',q:gate.q,r:gate.r};
+  noteEntry(battle,shuttle,advanceHex(gate,(gate.facing+1)%6));
+  assert.equal(entryOptions(battle,shuttle).length,0);
+  noteEntry(battle,shuttle,advanceHex(gate,gate.facing));
+  assert.equal(entryOptions(battle,shuttle)[0].id,gate.id);
+  enterJump(battle,shuttle,gate.id);
+  assert.equal(shuttle.escaped,true);
+  assert.equal(shuttle.escapedTo,'hyperspace');
  }
 });
 test('TFS7: station is required and cannot be displaced',()=>{
