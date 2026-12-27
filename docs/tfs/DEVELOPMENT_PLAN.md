@@ -234,3 +234,7 @@ The portable condition validator and battle restoration now reconcile saved Free
 
 ### TFS5D.2B.7 — Final integrated acceptance and Consolidated merge gate
 Acceptance candidate submitted on PR #460. Integration checks: external-rail critical (natural 15/16 threshold, no modifiers, whole-rail fighter destruction), independent mandatory hangar loss and escape allowance, preserved shuttle and adjacent bays, railDestroyed JSON persistence, legacy 2243/2258 saved complement reconciliation, no implicit replenishment. The focused external rail test's hull registry import was corrected in 3f4a36d. The existing pull_request-triggered Simulator regression workflow is the GitHub-only execution path; no local tests, no workflow polling, no merge. **Acceptance is NOT certified** until GitHub's required regression checks and Consolidated merge gate report success on the current head. If any check fails, resolve it before signing off TFS5D.2B or proceeding with FCS reconstruction.
+
+### TFS6C — Specialist craft model integration
+
+Mako, Shallana and Troshanthi now use the neutral shuttle representation pending dedicated GLBs. It’Taka retains its fighter-flight token and sizing. No dedicated specialist meshes were found in the repository. No substitute textured assets were registered. The existing purchase and combat rules remain unchanged. Focused tests cover all four identifiers and existing Scion mapping. Dedicated asset sourcing and textured visual acceptance remain outstanding.
