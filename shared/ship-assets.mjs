@@ -49,7 +49,9 @@ export const SMALL_CRAFT_ASSETS=Object.freeze(Object.fromEntries(Object.entries(
 }).map(([id,model])=>[id,Object.freeze(withVisualSize(model,model,['scion','larisi','earthPod','narnPod','minbariPod','minbariFlyer'].includes(id)?'shuttle':'fighter'))])));
 // Both ordinary Centauri shuttles and Larisi assault shuttles reuse the existing painted asset.
 // Preserve token fallbacks for other shuttle types until their tactical models are connected.
-export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.earthPod.id)return SMALL_CRAFT_ASSETS.earthPod;if(type===SMALL_CRAFT_ASSETS.narnPod.id||type==='narn-armed-breaching-pod')return SMALL_CRAFT_ASSETS.narnPod;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer'||type==='minbari-cargo-flyer'||type==='minbari-assault-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht','centauri-lakrit-assault-shuttle','narn-tkhar-assault-shuttle','narn-cargo-shuttle','centauri-cargo-shuttle','centauri-cargo-shuttle-11-thrust3','centauri-cargo-shuttle-11-thrust4'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
+export function tacticalShuttleModel(craft){const type=craft?.craftType??craft?.stats?.id??craft?.public_state?.libraryId;
+ if(['raider-mako-breaching-pod','drazi-shallana-armed-breaching-pod','drazi-troshanthi-assault-shuttle'].includes(type))return null;
+ if(type==='centauri-breaching-pod'||type===TEST_POD.id)return SMALL_CRAFT_ASSETS.scion;if(type===SMALL_CRAFT_ASSETS.earthPod.id)return SMALL_CRAFT_ASSETS.earthPod;if(type===SMALL_CRAFT_ASSETS.narnPod.id||type==='narn-armed-breaching-pod')return SMALL_CRAFT_ASSETS.narnPod;if(type===SMALL_CRAFT_ASSETS.minbariPod.id)return SMALL_CRAFT_ASSETS.minbariPod;if(type==='minbari-combat-flyer'||type==='minbari-cargo-flyer'||type==='minbari-assault-flyer')return SMALL_CRAFT_ASSETS.minbariFlyer;return ['lifeboat','centauri-armed-yacht','centauri-lakrit-assault-shuttle','narn-tkhar-assault-shuttle','narn-cargo-shuttle','centauri-cargo-shuttle','centauri-cargo-shuttle-11-thrust3','centauri-cargo-shuttle-11-thrust4'].includes(type)?null:SMALL_CRAFT_ASSETS.larisi;}
 // User-confirmed model association; preserve the original source records and receipts.
 const dreadnoughtModels=new Set(['shadow-dreadnought-v2-2e-sf','shadow-dreadnought-v2-2e-sf-primordial']);
 const NARN_HULL_MODELS=Object.freeze({
@@ -126,11 +128,11 @@ export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
  // Retain the original local alignment; modelYawCorrection supplies the requested additional half-turn.
  'vorlon-assault-fighter-v2-2e-sf2':{id:'vorlon-assault-fighter',label:'Vorlon Assault Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-assault-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,Math.PI,0],previewRotation:[0,Math.PI,0],formation:INDIVIDUAL_FIGHTER_FORMATION},
  'shadow-medium-fighter-v2-2e-sf':{id:'shadow-fighter',label:'Shadow Medium Fighter',faction:'Shadows',url:'/models/fighters/shadow-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'narn-gorith-v2-2e-sf':{id:'narn-gorith',label:'Gorith Medium Fighter',faction:'Narn Regime',url:'/models/fighters/narn-gorith-textured.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'raider-delta-v-v2-2e-rpp':{id:'raider-delta-v',label:'Delta-V Light Fighter',faction:'Raiders',url:'/models/fighters/raider-delta-v-textured.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'raider-double-v-v1-2e-rpp':{id:'raider-double-v',label:'Double-V Medium Fighter',faction:'Raiders',url:'/models/fighters/raider-double-v-textured.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'drazi-star-snake-v2-2e-sf':{id:'drazi-star-snake',label:'Star Snake Light Fighter',faction:'Drazi Freehold',url:'/models/fighters/drazi-star-snake-textured.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
- 'gaim-koist-v2-2e-sf':{id:'gaim-koist',label:'Koist Medium Fighter',faction:'Gaim Intelligence',url:'/models/fighters/gaim-koist-textured.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'narn-gorith-v2-2e-sf':{id:'narn-gorith',label:'Gorith Medium Fighter',faction:'Narn Regime',url:'/models/fighters/narn-gorith-textured.glb.gz',format:'glb-gzip',mapRotation:[-Math.PI/2,0,0],previewRotation:[-Math.PI/2,0,0],formation:FIGHTER_FORMATION},
+ 'raider-delta-v-v2-2e-rpp':{id:'raider-delta-v',label:'Delta-V Light Fighter',faction:'Raiders',url:'/models/fighters/raider-delta-v-textured.glb.gz',format:'glb-gzip',mapRotation:[-Math.PI/2,0,0],previewRotation:[-Math.PI/2,0,0],formation:FIGHTER_FORMATION},
+ 'raider-double-v-v1-2e-rpp':{id:'raider-double-v',label:'Double-V Medium Fighter',faction:'Raiders',url:'/models/fighters/raider-double-v-textured.glb.gz',format:'glb-gzip',mapRotation:[-Math.PI/2,0,0],previewRotation:[-Math.PI/2,0,0],formation:FIGHTER_FORMATION},
+ 'drazi-star-snake-v2-2e-sf':{id:'drazi-star-snake',label:'Star Snake Light Fighter',faction:'Drazi Freehold',url:'/models/fighters/drazi-star-snake-textured.glb.gz',format:'glb-gzip',mapRotation:[-Math.PI/2,0,0],previewRotation:[-Math.PI/2,0,0],formation:FIGHTER_FORMATION},
+ 'gaim-koist-v2-2e-sf':{id:'gaim-koist',label:'Koist Medium Fighter',faction:'Gaim Intelligence',url:'/models/fighters/gaim-koist-textured.glb.gz',format:'glb-gzip',mapRotation:[-Math.PI/2,0,0],previewRotation:[-Math.PI/2,0,0],formation:FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 }).map(([id,model])=>{const f=fighterRecord(id);return [id,Object.freeze(withVisualSize({...model,formation:formationFor(f)},{...model,...f},'fighter'))];})));
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
@@ -283,6 +285,7 @@ export const SHOWCASE_MODELS=Object.freeze([
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-tishann-v1-r1'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
+ ...["narn-gorith-v2-2e-sf","raider-delta-v-v2-2e-rpp","raider-double-v-v1-2e-rpp","drazi-star-snake-v2-2e-sf","gaim-koist-v2-2e-sf"].filter(id=>id!=='narn-gorith-v2-2e-sf').map(id=>FIGHTER_MODELS[id]),
  ...Object.values(FIGHTER_MODELS).filter(m=>m.faction==='Earth Alliance'||m.faction==='Vorlon Empire'||m.faction==='Shadows'||m.faction==='Narn Regime'),
  // Retain all registered asset records for future imports, but only Shadows
  // may currently appear in the public viewer without an associated sheet.

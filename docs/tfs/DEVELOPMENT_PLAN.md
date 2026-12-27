@@ -260,3 +260,34 @@ Corrective closure uses the existing Drazi Freehold race identity, avoiding the 
 Reconciled the branch with main at 2dcaad1 and the TFS8 work from #474 at 9b4e93f. Preserved the newer Lupa source and activation evidence. The source review covers both TFS hulls, their registered weapon and SCS bindings, the Freedom Station, satellite deployment and the fixed gate. Existing mechanics remain authoritative.
 
 Focused checks cover human EW, AI fire, side hit routing, the Monitor's signed power deficit, sensor critical loss and campaign restoration on real TFS hulls. Existing tests cover individual cannon recharge, fighter and shuttle inventories, rail damage, missile transfers, station/gate operation and legacy complement restoration. Added tests/tfs-final-integration.test.mjs and routed it through the existing CI planner. The focused local suites passed 55 tests, and the previously failing race-filtering test passed separately. The final integrated GitHub Consolidated merge gate is still required. Acceptance is not certified until it passes on the current head.
+
+### TFS6B — Fighter orientation, scale and registration
+
+Candidate corrections reuse the five existing GLBs. Apply a negative quarter-turn about X to map and preview, preserving the Double-V node assembly. Register the four missing showcase entries alongside the existing Gorith. Shared visual sizing remains 1.75 map and 3.5 preview units. Focused tests check both bindings, sizing, texture references and geometry identity. The source-axis interpretation requires visual acceptance in both viewers. No combat changes. TFS6B remains pending visual review and the Consolidated merge gate.
+
+### TFS6B — Visual review and closure evidence
+
+Reviewed a combined textured orthographic projection of Gorith, Delta-V, Double-V, Star Snake and Koist using the five committed GLBs and their embedded textures. See [the comparison](tfs6b-textured-review.svg). The candidate quarter-turn gives consistent longitudinal alignment. Double-V retains its two vertically offset instances, which overlap in the top view. Shared fighter sizing and showcase registration are covered by the focused tests. Regression and Consolidated merge gate passed at af2abd1ece3b8003322413e7afd98a6544dfafa3.
+
+The comparison uses a CPU projection with sampled texture colours. The local Chromium executable was unavailable, so live game rendering, lighting, six-facing behaviour and preview interaction remain unverified visually. Confirm these in the deployed viewer before claiming in-game visual acceptance. TFS6C covers specialist craft models.
+
+### TFS6C — Specialist craft model integration
+
+Mako, Shallana and Troshanthi now use the neutral shuttle representation pending dedicated GLBs. It’Taka retains its fighter-flight token and sizing. No dedicated specialist meshes were found in the repository. No substitute textured assets were registered. The existing purchase and combat rules remain unchanged. Focused tests cover all four identifiers and existing Scion mapping. Dedicated asset sourcing and textured visual acceptance remain outstanding.
+
+### TFS6D — Blockade Runner and System Monitor model readiness
+
+The main-tree audit found no dedicated GLB, STL or OBJ for either hull. The three Tirrith terrain GLBs are environmental assets and cannot serve as hull models. Both hull definitions set modelDeferred. Their existing tactical tokens remain in use. Focused coverage in tests/tfs-hull-model-readiness.test.mjs checks the identity and absence of a borrowed model URL.
+
+| Hull | Stable ID | Model status |
+|---|---|---|
+| Blockade Runner | tfs-blockade-runner-v1-2e-rpp | Dedicated GLB required |
+| System Monitor | tfs-system-monitor-v2-2e-sf2 | Dedicated GLB required |
+
+Use the model-only import procedure in docs/model-replacement-guide.md when source GLBs are available. Register each hull separately, preserve gameplay and SCS identities, check bow orientation and visual size, then verify the tactical and preview renderers and the Consolidated merge gate. No model activation or visual certification is claimed. TFS6D asset integration remains open pending the source files.
+
+### Integrated TFS6B–D acceptance
+
+The combined integration retains the five fighter rotations and showcase bindings, specialist craft fallbacks and deferred hull identities. The focused tests cover all three changes. The new tfs-models browser suite loads the actual textured GLBs in the tactical map and showcase, checks six facings and records screenshots for each fighter. Local Chromium acceptance passed for all five models, including embedded texture checks. The screenshots were reviewed in the live renderers. The Consolidated merge gate must pass on the integration PR before merging.
+
+Dedicated Mako, Shallana, Troshanthi, Blockade Runner and System Monitor assets remain outstanding. Their existing fallbacks are intentional.
