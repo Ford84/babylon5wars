@@ -15,7 +15,7 @@ test('Tirrith textured hulls retain their own live SCS associations',()=>{
  for(const [id,slug,scs] of ships){
   const hull=hullProfile(id), model=hullModel(id),url='/models/ships/'+slug+'-textured.glb.gz';
   assert.equal(hull.scsImage,scs);
-  for(const path of [scs,scs.replace('-schematic.svg','-live.svg')])
+  for(const path of [scs,scs.replace(/-v\d+-schematic\.svg$/,'-live.svg')])
    assert.ok(existsSync(new URL('../public'+path,import.meta.url)),path);
   assert.equal(hull.modelDeferred,false);
   assert.equal(model.id,id);assert.equal(model.url,url);assert.equal(model.format,'glb-gzip');

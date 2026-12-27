@@ -1,3 +1,4 @@
+import {tirrithStationHex} from './tirrith-layout.mjs';
 import {asturiasTestYear} from './asturias-deployment.mjs';
 import {isOrbitalSatellite} from './orbital-satellite.mjs';
 import {isShadowOutpost} from './shadow-outpost.mjs';
@@ -59,7 +60,7 @@ export function circularTestFleet(members,preset,batchIndex=0){
   const v=xy(p);if(Math.abs(Math.hypot(v.x-c.x,v.y-c.y)-radius)<=1.1)candidates.push({...p,...v});
  }
  const entries=order.map((entry,i)=>{const h=catalog.find(x=>x.id===entry.catalogId);
-  if(preset==='tirrith_system'&&entry.catalogId==='civilian-freedom-station-2258')return {...entry,q:11,r:103,facing:0,speed:0,baseRotation:'clockwise',fighterFlights:{}};
+  if(preset==='tirrith_system'&&entry.catalogId==='civilian-freedom-station-2258')return {...entry,...tirrithStationHex(),facing:0,speed:0,baseRotation:'clockwise',fighterFlights:{}};
   const angle=-Math.PI/2+i*2*Math.PI/order.length,x=c.x+radius*Math.cos(angle),y=c.y+radius*Math.sin(angle);
   const p=candidates.filter(v=>!used.has(v.q+','+v.r)).reduce((best,v)=>!best||Math.hypot(v.x-x,v.y-y)<Math.hypot(best.x-x,best.y-y)?v:best,null);
   if(!p)throw new RangeError('No free circular deployment hex');

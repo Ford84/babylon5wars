@@ -413,7 +413,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   host.dataset.tirrithInstallationsLoaded='0';
   const liveInstallationIds=new Set([...scenarioObjects,...ships].map(o=>o.id));
   for(const o of installations){
-   if(liveInstallationIds.has(o.id))continue;
+   // The live gate uses a transparent picking mesh. Keep its physical GLB visible.
+   if(o.kind==='station'&&(liveInstallationIds.has(o.id)||ships.some(s=>s.public_state?.libraryId===o.shipClassId)))continue;
    load(o.model,source=>{
     const {outer}=centreModel(source,o.diameter);
     outer.position.set(o.x,0,o.z);outer.rotation.y=o.yaw;
