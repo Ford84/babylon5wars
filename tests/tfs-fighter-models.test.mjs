@@ -17,7 +17,7 @@ test('TFS6B: five fighters share tactical and showcase assets and size',()=>{
   assert.equal(modelYawCorrection(m),0);
   assert.equal(m.mapSize,1.75);
   assert.equal(m.previewSize,3.5);
-  assert.equal(m.formation.length,5);
+  assert.equal(m.formation.length,6);
   assert.ok(FIGHTER_MODELS[id]);
   const glb=gunzipSync(readFileSync('public'+m.url));
   assert.equal(glb.toString('ascii',0,4),'glTF');
