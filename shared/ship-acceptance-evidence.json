@@ -3391,6 +3391,54 @@
         "schematic": "95491ce2d161fabcd03bd38ee0279ecf81e6f730b15ca8a5a8e31bffebd8f55a",
         "editable": "95491ce2d161fabcd03bd38ee0279ecf81e6f730b15ca8a5a8e31bffebd8f55a"
       }
+    },
+    "drazi-dudroma-a-v2-2e-s8": {
+      "approvalMode": "source-reviewed",
+      "hullId": "drazi-dudroma-a-v2-2e-s8",
+      "dataRevision": 1,
+      "sourceSha256": "c1f5ce6428d8b6cc553fc9d138aad66ae1c9e16084f93c2a38fe27dadd8447f1",
+      "sourceReview": "Original 2: 2E/S8 p.1 compared with weapon table, numbered mounts, arc glyphs, armour, system and structure cells, hit chart and printed statistics. Each record uses one satellite from the original four-satellite sheet. Source geometry and the two SVGs share original page coordinates. OSAT control and pivot use the existing Compendium rules.",
+      "recordSha256": "8a8eebca74122530fec02d62d8c39e053e78dc063208a9ba72dc2eb4f0f07280",
+      "assets": {
+        "schematic": "9a667e6b935c2aff3d0473da86bc738b3ce0692acdbc23ea895774da7217abd2",
+        "editable": "b9b7ada2073c50c4ac472fc9347880890e84a16454282a5ad164be1adae447ac"
+      }
+    },
+    "drazi-dudroma-b-v2-2e-s8": {
+      "approvalMode": "source-reviewed",
+      "hullId": "drazi-dudroma-b-v2-2e-s8",
+      "dataRevision": 1,
+      "sourceSha256": "c1f5ce6428d8b6cc553fc9d138aad66ae1c9e16084f93c2a38fe27dadd8447f1",
+      "sourceReview": "Original 2: 2E/S8 p.1 compared with weapon table, numbered mounts, arc glyphs, armour, system and structure cells, hit chart and printed statistics. Each record uses one satellite from the original four-satellite sheet. Source geometry and the two SVGs share original page coordinates. OSAT control and pivot use the existing Compendium rules.",
+      "recordSha256": "c473b28113c432e2fc0f52c239e8ea19e3485301298527c679ad0ee798c7becc",
+      "assets": {
+        "schematic": "9a667e6b935c2aff3d0473da86bc738b3ce0692acdbc23ea895774da7217abd2",
+        "editable": "b9b7ada2073c50c4ac472fc9347880890e84a16454282a5ad164be1adae447ac"
+      }
+    },
+    "drazi-dudroma-c-v1-2e-s8": {
+      "approvalMode": "source-reviewed",
+      "hullId": "drazi-dudroma-c-v1-2e-s8",
+      "dataRevision": 1,
+      "sourceSha256": "175fb14f1efd1a4e221bb60a362f9616fdb3fcae10129b975aaff558aa5a5677",
+      "sourceReview": "Original 1: 2E/S8 p.1 compared with weapon table, numbered mounts, arc glyphs, armour, system and structure cells, hit chart and printed statistics. Each record uses one satellite from the original four-satellite sheet. Source geometry and the two SVGs share original page coordinates. OSAT control and pivot use the existing Compendium rules.",
+      "recordSha256": "51174cc70be828447da874c3a43186a936cff8d77d10e7c00370bde05f129a92",
+      "assets": {
+        "schematic": "83da277cde67ce970db590e51200367422c0d010ac384aa84b985b208fd54a25",
+        "editable": "f04d12d132ae50487b2cca496fb2247d5552df110cbfd6f810c9bba03317a1b4"
+      }
+    },
+    "drazi-shodroma-v2-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "drazi-shodroma-v2-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "d203718a2d77265c16d0bb81bd99defacf5b8af2cd2a686971660b0eb4b2d832",
+      "sourceReview": "Original 2: 2E/SF p.1 compared with weapon table, numbered mounts, arc glyphs, armour, system and structure cells, hit chart and printed statistics. Each record uses one satellite from the original four-satellite sheet. Source geometry and the two SVGs share original page coordinates. OSAT control and pivot use the existing Compendium rules.",
+      "recordSha256": "55236cd5a8fd20b289ecebf8afe7a47c8665dff4fd1a8ea60778689f84367f37",
+      "assets": {
+        "schematic": "0f37a41f81324c7b7659349d9fe3696f1e08f35f58fbea5a21d27b1de76721ba",
+        "editable": "f7cab3cc665af11cebcb214523e4e25748574b51bb62180eed87f00b0b5c1916"
+      }
     }
   }
 }

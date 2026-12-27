@@ -1,6 +1,6 @@
 # Drazi satellite source review
 
-Source files supplied in the user's Dropbox Drazi folder. Reviewed the printed specifications and weapon tables. These records are source preparation for TFS9, pending SCS geometry and runtime registration.
+Source files supplied in the user's Dropbox Drazi folder. Reviewed the printed specifications and weapon tables. The four variants are registered as independent unmanned OSATs using the existing satellite control and pivot mechanics.
 
 | Sheet | Revision | Service | CP | Defence (F/A, S/P) | Extra power | Initiative | Ramming |
 |---|---|---|---|---|---|---|---|
@@ -31,4 +31,10 @@ Dudroma A mounts two Particle Cannons, B two Heavy Plasma Cannons. Both have two
 - drazi dudroma-c defense satellites.pdf: 175fb14f1efd1a4e221bb60a362f9616fdb3fcae10129b975aaff558aa5a5677
 - drazi shodroma osat.pdf: d203718a2d77265c16d0bb81bd99defacf5b8af2cd2a686971660b0eb4b2d832
 
-The folder also contains Heron and Sweepmerlin minesweepers and a Scute Serpent mine fighter. These are craft sheets. Standalone Drazi mine cards remain outstanding. Map weapon arcs, system and structure tracks from the sheet artwork before activation. Reuse the shared satellite and mine lifecycle.
+The supplied folder also contains Heron and Sweepmerlin minesweepers and a Scute Serpent mine fighter. Standalone Drazi mines are excluded from TFS9 at the user’s request. No mine statistics or playable mine profiles were inferred.
+
+## Source mapping and integration
+
+The upper-left satellite is used for Dudroma A, Dudroma-C and Shodroma. Dudroma B uses the lower-left satellite on the shared A/B sheet. Original page coordinates are retained in the live and schematic SVGs. The mapped tracks contain 68 boxes per Dudroma and 82 for Shodroma. Weapon and system armour, numbered mounts, printed hit charts and forward and lateral arc glyphs were compared with the source sheets. The Particle Hammer uses the standard particle resolution path. The source SVG converter uses the pinned PyMuPDF version. The Dudroma-C sheet additionally uses Arial Black and Arial Italic for source text.
+
+The Drazi capability exception is restricted to these four source hashes and OSAT hull IDs. Fleet selection exposes the Drazi faction, while the existing TFS deployment validator checks supplier eligibility and stationary deployment.
