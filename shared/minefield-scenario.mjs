@@ -1,6 +1,7 @@
 // WCR Rev. 1, Mines (pp. 42–43); Kitchen Sink §§9.9.1–9.9.8.
 // Server-authored scenario records only. No public admission until the combat
 // pipeline for all mine types and specialist craft is accepted.
+import {isTfsFaction,validateTfsSupplier} from './tfs-equipment-policy.mjs';
 import {MAP_PRESETS,boardContains} from './battle-setup.mjs';
 import {hexInHazard} from './terrain-hazards.mjs';
 import {mineDistance} from './specialist-warfare.mjs';
@@ -40,6 +41,8 @@ export function initialiseMinefieldScenario({mapPreset,scenario,ships,players,co
  check(map&&Array.isArray(config.fields)&&config.fields.length>0&&config.fields.length<=owners.size,'Invalid minefield roster');
  const fields=new Set(),ids=new Set(),mines=[],costByOwner={};
  for(const field of config.fields){
+  // The registered cards are Centauri. Never relabel them as Drazi stock.
+  if(isTfsFaction(field.faction))validateTfsSupplier('mine','Centauri');
   check(identifier(field.ownerId)&&owners.has(field.ownerId)&&!fields.has(field.ownerId),'Invalid minefield owner');fields.add(field.ownerId);
   check(integer(field.budget)&&Array.isArray(field.zone)&&field.zone.length>0&&field.zone.every(p=>boardContains(map,p)),'Invalid minefield budget or deployment zone');
   const zone=new Set(field.zone.map(p=>`${p.q},${p.r}`));

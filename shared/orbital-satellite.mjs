@@ -1,10 +1,12 @@
 // 2E Rules Compendium, printed p170 (PDF p127), Kitchen Sink 9.8.
 // Shared by every faction; no race-specific assumptions.
+import {isTfsFaction,validateTfsSupplier} from './tfs-equipment-policy.mjs';
 export const isOrbitalSatellite=h=>['osat','orbital_satellite'].includes(h?.class);
 export const satellitePivotSystem=h=>h?.scs?.systems?.find(s=>s.kind==='thruster');
 export const SATELLITE_CONTROL_MODES=Object.freeze(['open-space','planetary']);
-export function validateSatelliteDeployment(h,speed,mode){
+export function validateSatelliteDeployment(h,speed,mode,ownerFaction=null){
  if(!isOrbitalSatellite(h)){if(mode!==undefined)throw new RangeError('Satellite control applies only to orbital satellites');return;}
+ if(isTfsFaction(ownerFaction))validateTfsSupplier('orbital-satellite',['Drazi','Drazi Freehold'].includes(h.faction)?'Drazi':h.faction);
  if(speed!==0)throw new RangeError('Orbital satellites deploy at speed zero');
  if(mode!==undefined&&!SATELLITE_CONTROL_MODES.includes(mode))throw new RangeError('Choose open-space or planetary satellite control');
 }

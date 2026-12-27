@@ -137,3 +137,33 @@ test('automatic CSS research uses public checkpoints but private rolls never cre
  s=step(restored(s),'p2',{type:'dice-ok',requestId:'2'});assert.equal(calls,3);assert.equal(s.secretRoll,1);assert.equal(s.diceRequest,null);assert.equal(s.diceSerial,2);
  assert.equal(step({...initial,cssInteractiveResearch:undefined},'p1',{type:'defence'}).diceRequest,undefined);
 });
+
+test('interrupted ballistic choice replays its original allocation once across saved dice checkpoints',()=>{
+ let calls=0;
+ const pending={actorId:'defender',attackId:'salvo',hitIndex:0,choices:['W04','W05']};
+ const initial={interactiveDice:true,combatFlow:'guided',turn:1,phase:'fire_resolution',journal:[],ballisticPending:pending,ammunition:5,damage:0};
+ const execute=(base,actor,command,die)=>{
+  assert.equal(actor,'defender');assert.equal(command.type,'ballistic-choice');
+  assert.equal(command.attackId,'salvo');assert.equal(command.value,'W04');
+  const next=structuredClone(base);
+  next.damage+=scopedDice(die,{actorId:'attacker',label:'Primary Hit Location'})(20);
+  next.damage+=scopedDice(die,{actorId:'defender',label:'Critical Check'})(10);
+  next.ballisticPending=null;next.allocation=command.value;
+  next.journal=[{type:'ballistic_damage_resolved'}];return next;
+ };
+ const step=(s,p,c)=>executeWithDice(restored(s),p,c,()=>{calls++;return 4;},execute);
+ let s=step(initial,'defender',{type:'ballistic-choice',attackId:'salvo',hitIndex:0,value:'W04'});
+ assert.equal(s.diceRequest.actorId,'attacker');assert.equal(s.damage,0);
+ assert.throws(()=>step(s,'defender',{type:'ballistic-choice',attackId:'salvo',hitIndex:0,value:'W05'}),/current dice owner/);
+ s=step(s,'attacker',{type:'dice-roll',requestId:s.diceRequest.id});
+ s=step(s,'attacker',{type:'dice-ok',requestId:s.diceRequest.id});
+ assert.equal(s.diceRequest.actorId,'defender');assert.equal(calls,1);assert.equal(s.damage,0);
+ s=step(s,'defender',{type:'dice-roll',requestId:s.diceRequest.id});
+ const id=s.diceRequest.id;
+ s=step(s,'defender',{type:'dice-ok',requestId:id});
+ assert.equal(calls,2);assert.equal(s.damage,8);assert.equal(s.ammunition,5);
+ assert.equal(s.allocation,'W04');assert.equal(s.ballisticPending,null);
+ assert.equal(s.diceRequest,null);assert.equal(s.diceTransaction,null);
+ assert.equal(s.journal.filter(e=>e.type==='ballistic_damage_resolved').length,1);
+ assert.throws(()=>step(s,'defender',{type:'dice-ok',requestId:id}),/No dice request/);
+});

@@ -39,7 +39,21 @@ export const NARN_ARMED_BREACHING_POD=freezeProfile({
  ...NARN_BREACHING_POD,id:'narn-armed-breaching-pod',name:"Narn Armed T'Rakh Breaching Pod",cost:80,offensiveBonus:2,variantOf:NARN_BREACHING_POD.id,
  weapon:{id:'trakh-linked-particle-guns',name:'Linked Particle Guns',class:'Particle',damage:'1d6+5',rangePenaltyPerHex:-2,rechargeTurns:1,gunIds:[1],guns:2,linked:true}
 });
-export const BREACHING_POD_PROFILES=Object.freeze([CENTAURI_BREACHING_POD,NARN_BREACHING_POD,MINBARI_BREACHING_POD,EARTH_BREACHING_POD,NARN_ARMED_BREACHING_POD]);
+// Original Raider Assault Sloop 2E/V4 and Drazi Sleekbird 2E/SF datacards.
+export const RAIDER_MAKO_POD=freezeProfile({
+ id:'raider-mako-breaching-pod',name:'Raider Mako Breaching Pod',factions:['Raiders','Raider'],
+ cost:40,thrust:8,boxes:16,armour:1,defence:{forward:7,aft:7,port:8,starboard:8},
+ initiativeBonus:10,offensiveBonus:0,turnFraction:1/3,turnDelayFraction:1/3,provisional:false,
+ source:{publication:'Raider Assault Sloop SCS',revision:'Version 2: 2E/V4',page:1}
+});
+export const DRAZI_SHALLANA_POD=freezeProfile({
+ id:'drazi-shallana-armed-breaching-pod',name:'Drazi Shallana Armed Breaching Pod',factions:['Drazi','Drazi Freehold'],
+ cost:80,thrust:8,boxes:21,armour:2,defence:{forward:8,aft:8,port:10,starboard:10},
+ initiativeBonus:10,offensiveBonus:4,turnFraction:1/3,turnDelayFraction:1/3,provisional:false,
+ weapon:{id:'shallana-linked-particle-guns',name:'Linked Light Particle Guns',class:'Particle',damage:'1d6+2',rangePenaltyPerHex:-2,rechargeTurns:1,gunIds:[1],guns:2,linked:true},
+ source:{publication:'Drazi Sleekbird Assault Cruiser SCS',revision:'Version 2: 2E/SF',page:1}
+});
+export const BREACHING_POD_PROFILES=Object.freeze([CENTAURI_BREACHING_POD,NARN_BREACHING_POD,MINBARI_BREACHING_POD,EARTH_BREACHING_POD,NARN_ARMED_BREACHING_POD,RAIDER_MAKO_POD,DRAZI_SHALLANA_POD]);
 const normalise=faction=>typeof faction==='string'?faction.trim().toLowerCase():'';
 const byFaction=new Map(),byId=new Map([[LEGACY_CENTAURI_POD.id,LEGACY_CENTAURI_POD]]);
 for(const profile of BREACHING_POD_PROFILES){
@@ -63,4 +77,4 @@ export const podGraviticDrive=craft=>breachingPodProfileById(craft?.craftType)?.
 export const podCannotCombatPivot=craft=>breachingPodProfileById(craft?.craftType)?.noCombatPivot===true;
 
 export const armedPodProfileForFaction=faction=>breachingPodProfileForFaction(faction)===NARN_BREACHING_POD?NARN_ARMED_BREACHING_POD:null;
-export const isArmedBreachingPod=craft=>craft?.craftType===NARN_ARMED_BREACHING_POD.id;
+export const isArmedBreachingPod=craft=>!!breachingPodProfileById(craft?.craftType)?.weapon;

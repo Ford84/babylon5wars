@@ -23,7 +23,8 @@ export function baseHasUnallocatedPrintedShortage(h){
 // Rules Compendium, Bases / Rotation: Babylon 5 cannot rotate. Select on
 // exact reviewed source rather than name, class or a user-configured label.
 const fixedBaseSources=new Set(['6ecd2897558d5f030d58ba76e514f2905ff5865f25f230480aefe08e24a5d805','fa3d57668f82be6e0840edcb6bebcacb10a04c440329a6aca84afa5170dd9875']);
-export const baseRotationOptions=h=>!isStarbase(h)?[]:fixedBaseSources.has(h.source?.sha256)?['fixed']:['fixed','clockwise','anticlockwise'];
+export const baseRotationOptions=h=>!isStarbase(h)?[]:h.id==='civilian-freedom-station-2258'?['clockwise']:fixedBaseSources.has(h.source?.sha256)?['fixed']:['fixed','clockwise','anticlockwise'];
+export const defaultBaseRotation=h=>baseRotationOptions(h)[0]??'fixed';
 const systems=h=>h?.scs?.systems??[];
 const sectionData=h=>data(h,'base-section-arcs')?.sections??{};
 const megas=(h,s)=>isShadowOutpost(h)?outpostStructureCells(h,s):isStarbase(h)?data(h,'base-megabox-damage')?.megaboxIdsBySystem?.[s.id]??[]:planetKillerMegaboxIds(h,s);
@@ -156,8 +157,10 @@ export function baseReactorCritical({hull,systemId,roll,marked,modifier=0,previo
 // Installed normal demand defines each zero-surplus source reactor's nominal
 // supply. Any future base with printed extra power must supply an explicit
 // section-level allocation; no invented division of a global rating.
-export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={},surpriseTurn=null}){
+export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivated=[],extraDemand={},extraSupply={},surpriseTurn=null,shutdownReactors=[]}){
  validateStarbaseLayout(hull);
+ if(!Array.isArray(shutdownReactors)||new Set(shutdownReactors).size!==shutdownReactors.length||shutdownReactors.some(id=>!systems(hull).some(s=>s.kind==='reactor'&&s.id===id)))fail('Invalid section reactor shutdown');
+ if(shutdownReactors.length&&isWorthusSource(hull))fail('Independent shutdown unsupported for shared reactors');
  if(isWorthusSource(hull))return worthusPowerPlan({hull,systemPower,damage,reactors,deactivated,extraDemand,extraSupply,surpriseTurn});
  if(baseHasUnallocatedPrintedShortage(hull))fail('Printed section power allocation is unresolved; this base is development only');
  const sections=baseSections(hull);
@@ -168,21 +171,22 @@ export function basePowerNetwork({hull,systemPower,damage,reactors={},deactivate
   const list=systems(hull).filter(s=>s.section===section),r=list.find(s=>s.kind==='reactor'),e=reactors[r.id]??{},dead=list.some(s=>s.id===r.id&&(damage.tracks[s.id]?.marked??0)>=s.boxes);
   const intact=s=>(damage.tracks[s.id]?.marked??0)<systemDamageCapacity(hull,s),normal=list.reduce((n,s)=>n+(systemPower[s.id]??0),0);
   const demand=list.reduce((n,s)=>n+(intact(s)&&!deactivated.includes(s.id)?systemPower[s.id]??0:0),0)+(extraDemand[section]??0);
-  const supply=dead?0:sectionalRecoverySupply(normal+(extraSupply[section]??0),e.powerLoss??0,surpriseTurn);
-  const isolated=dead||!!e.isolated||!!e.containmentBreach||!!e.powerLoss;
+  const offline=shutdownReactors.includes(r.id);
+  const supply=dead||offline?0:sectionalRecoverySupply(normal+(extraSupply[section]??0),e.powerLoss??0,surpriseTurn);
+  const isolated=dead||offline||!!e.isolated||!!e.containmentBreach||!!e.powerLoss;
   return {section,reactorId:r.id,normal,supply,demand,isolated,destroyed:dead,balance:supply-demand};
  });
  const transferable=rows.filter(r=>!r.isolated),pool=transferable.reduce((n,r)=>n+r.balance,0);
  const shortage=rows.filter(r=>r.isolated).reduce((n,r)=>n+Math.max(0,-r.balance),0)+Math.max(0,-pool);
  return {sections:rows,pooledBalance:pool,shortage,valid:shortage===0};
 }
-export function validateBaseDeployment(h,speed,rotation='fixed'){
+export function validateBaseDeployment(h,speed,rotation=defaultBaseRotation(h)){
  if(!isStarbase(h))return;
  if(speed!==0||!baseRotationOptions(h).includes(rotation))fail('Base requires speed zero and a source-permitted scenario rotation direction');
 }
 export function rotateStarbase(h,ship,turn){
  if(!isStarbase(h))fail('Expected base');
- const rotation=ship.baseRotation??'fixed';validateBaseDeployment(h,ship.speed,rotation);
+ const rotation=ship.baseRotation??defaultBaseRotation(h);validateBaseDeployment(h,ship.speed,rotation);
  if(!integer(turn,1)||!integer(ship.facing)||ship.facing>5)fail('Invalid base orientation');
  if(ship.baseRotatedTurn===turn||rotation==='fixed')return {...ship};
  return {...ship,facing:(ship.facing+(rotation==='clockwise'?1:5))%6,baseRotatedTurn:turn};

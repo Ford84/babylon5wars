@@ -95,8 +95,8 @@ export const aliases=[
   {
     "path": "public/images/varla-prido-v2-schematic.svg",
     "target": "public/images/varla-prido-live.svg",
-    "sha": "82e19b768465c3507cf3bfa2907b2561ccd8799f",
-    "size": 680271
+    "sha": "89e3004e9b257b74aae9f83381f637c982d98de0",
+    "size": 679812
   }
 ];
 export function materialisePublicArtwork(outDir){for(const {path,target,sha} of aliases){const bytes=readFileSync(target);if(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==sha)throw Error('Artwork fingerprint changed: '+target);const dest=resolve(outDir,path.slice('public/'.length));mkdirSync(dirname(dest),{recursive:true});try{if(lstatSync(dest).isSymbolicLink())unlinkSync(dest);}catch(e){if(e.code!=='ENOENT')throw e;}writeFileSync(dest,bytes);}}

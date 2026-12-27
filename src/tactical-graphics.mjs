@@ -52,3 +52,26 @@ export function visualBounds(items,padding=28){
 export function terrainAnimationActive({visible=true,hexPixels=0,wasActive=false,threshold=100}){
  return visible&&hexPixels>=(wasActive?threshold*.85:threshold);
 }
+
+ // One failure notification per renderer; never submit draws after loss or retirement.
+export function tacticalContextGuard(onUnavailable){
+ let retired=false,lost=false;
+ return {
+  canRender(context){return !retired&&!lost&&!context.isContextLost();},
+  lose(event){event.preventDefault();if(retired||lost)return;lost=true;onUnavailable(event.statusMessage||'WebGL context lost');},
+  retire(){retired=true;}
+ };
+}
+
+// Celestial rotation is independent of zoom. Local effects require proximity.
+export function terrainEffectAnimationActive({celestial=false,graphics=null,hasView=false,visible=true,hexPixels=0,wasActive=false}){
+ return celestial||(!graphics?visible:hasView&&terrainAnimationActive({visible,hexPixels,wasActive,threshold:graphics.animateAt}));
+}
+
+// Respect actual WebGL framebuffer and viewport limits, not user-agent guesses.
+export function framebufferPixelRatio(ratio,width,height,gl){
+ let max=Infinity,viewport=[Infinity,Infinity];
+ try{const n=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);if(Number.isFinite(n)&&n>0)max=n;}catch{}
+ try{const v=gl.getParameter(gl.MAX_VIEWPORT_DIMS);if(v?.length>=2)viewport=Array.from(v,x=>Number.isFinite(x)&&x>0?x:Infinity);}catch{}
+ return Math.min(ratio,max/Math.max(1,width),max/Math.max(1,height),viewport[0]/Math.max(1,width),viewport[1]/Math.max(1,height));
+}

@@ -1,5 +1,5 @@
-// Fast PRs use targeted checks; Three.js tests and unmapped UI install locked dependencies only when needed.
 import {isAssetConsolidation} from './asset-consolidation-scope.mjs';
+// Fast PRs use targeted checks; Three.js tests and unmapped UI install locked dependencies only when needed.
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';

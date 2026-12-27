@@ -373,3 +373,7 @@ Initial carrier preparation using canonical battle setup, abandoned battle hull 
 - Stage 11C: authored and centrally routed real two-player interactive Worker/SQLite playthrough with legal firing and withdrawal, no injected tactical finish, strategic repair/supply/construction/victory and database reopen. Execution still required; no deployment.
 
 - Stage 11C linked-battle browser scenario added to existing interface suite; separate from the real Worker firing/repair playthrough. Runtime verification pending.
+
+
+## AI ballistic tactics — Stage 6G acceptance (23 December 2026)
+PR #462: 6G.1–6G.8 initial implementation and regression fixtures committed. Reconciled with main cd78a22 at merge commit 273a554, no overlapping file changes. Acceptance remains OPEN: prior gate failed with cancelled jobs; latest reconciled revision requires fresh regression and consolidated acceptance. Outstanding dedicated coverage includes Guardian/fighter escort and automatic/non-stacking interception, sensor criticals and navigator guidance, Chameleon/dark matter launch privacy, exact specialist stock and multi-turn mine/interception outcomes, and persistent server restoration. JSON restoration is not database acceptance. Do not merge until failures and coverage gaps are resolved and required checks pass. Tactical range and coverage thresholds are heuristics, not rules changes.

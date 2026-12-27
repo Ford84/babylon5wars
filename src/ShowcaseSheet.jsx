@@ -1,6 +1,7 @@
 import React,{useState,useLayoutEffect,useRef} from 'react';
 import {createPortal} from 'react-dom';
 import ScsArtwork from './ScsArtwork.jsx';
+import FederationSourceSheet from './FederationSourceSheet.jsx';
 import {fighterCardStats,craftCardStats,weaponCardRows,fighterSpecialRules,fighterDamageLayout} from '../shared/small-craft-card.mjs';
 
 // Cards are generated from the same immutable catalogue records used by the game.
@@ -74,7 +75,7 @@ export default function ShowcaseSheet({sheet,onClose,openerRef}){
   <section className="scs-diagram-dialog live-scs"><div className="sectionhead showcase-scs-toolbar"><h2>{sheet.label} — {sheet.fighter||sheet.craft?'Data Card':'Control Sheet'}</h2><div className="scs-header-actions">{sheet.catalogueFirst&&<button type="button" onClick={()=>setOriginal(v=>!v)}>{original?'View Fighter Data':'View Original FCS'}</button>}{sheet.url&&<a href={sheet.url} target="_blank" rel="noopener noreferrer">Open SVG</a>}{sheet.originalCarrierUrl&&<a href={sheet.originalCarrierUrl} target="_blank" rel="noopener noreferrer">View Source Carrier SCS</a>}<form method="dialog" style={{display:'flex',margin:0}}><button ref={closeRef} type="submit" value="close">Close</button></form></div></div>
    <div className="showcase-scs-content">
    <p>{sheet.note??(sheet.kind==='fighter-reference'?'Read-only game catalogue reference. Original printed SVG has not yet been imported.':'Read-only Control Sheet Preview')}</p>
-   {sheet.url&&original?<svg key={sheet.url} viewBox="0 0 612 792" className="live-scs-page" role="img" aria-label={sheet.label+' Control Sheet'}><ScsArtwork source={sheet.url}/></svg>:sheet.kind==='craft-reference'?<CraftReference craft={sheet.craft} arcs={sheet.arcs} label={sheet.label} sourceLabel={sheet.sourceLabel}/>:<FighterReference fighter={sheet.fighter} hasOriginal={!!sheet.url}/>}
+   {sheet.url&&original?<svg key={sheet.url} viewBox="0 0 612 792" className="live-scs-page" role="img" aria-label={sheet.label+' Control Sheet'}>{sheet.id==='federation-constellation-v4-2e-st'?<FederationSourceSheet/>:<ScsArtwork source={sheet.url}/>}</svg>:sheet.kind==='craft-reference'?<CraftReference craft={sheet.craft} arcs={sheet.arcs} label={sheet.label} sourceLabel={sheet.sourceLabel}/>:<FighterReference fighter={sheet.fighter} hasOriginal={!!sheet.url}/>}
    </div>
   </section>
  </dialog>,document.body);

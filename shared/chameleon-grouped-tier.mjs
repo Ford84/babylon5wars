@@ -202,6 +202,7 @@ export function prepareCSSGroupedTier({kind,entries,targets,turn},die){
 }
 // Replay from a serializable tier. Only new private piercing location rolls
 // need the server dice port; recorded journals survive private decisions.
+const publicBallisticInterception=a=>{const n=a.preview.breakdown?.interception,roll=a.result.roll,target=a.preview.targetNumber;return {automaticInterceptionCount:a.result.automaticInterceptionCount??0,...(a.result.hits===0&&Number.isFinite(roll)&&Number.isFinite(target)&&n<0&&roll>target&&roll<=target-n?{missReason:'interception_modifier'}:{})};};
 export function replayCSSGroupedTier(tier,{interactivePrivate=false,die=null}={}){
  const {kind,turn}=tier,states=clone(tier.states),publicResults=[],privateResults=[],flightUpdates=[],craftUpdates=[],usedSlots=new Map();
  const newPublicDie=(p,targetId,label)=>sides=>{
@@ -225,7 +226,7 @@ export function replayCSSGroupedTier(tier,{interactivePrivate=false,die=null}={}
    if(!result.complete)fail('Multiwarhead fighter choice limit exceeded');
    row.real=result.state;if(s.mode==='normal')usedSlots.set(key,result.usedSlots);
    if(s.missileType==='C'&&a.result.hits)row.realMissileEffects=recordChaffHit(row.realMissileEffects??{},s.sourceId,turn);
-   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber,salvoId:cssImpactAlias(s),...(s.missileType&&(s.missileType==='M'||a.result.hits)?{missileType:s.missileType}:{}),trace:result.trace});
+   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber,salvoId:cssImpactAlias(s),...publicBallisticInterception(a),...(s.missileType&&(s.missileType==='M'||a.result.hits)?{missileType:s.missileType}:{}),trace:result.trace});
    continue;
   }
   if(kind==='ballistic'&&p.apparent.salvo.missileType==='F'){
@@ -248,7 +249,7 @@ export function replayCSSGroupedTier(tier,{interactivePrivate=false,die=null}={}
    for(const [id,css] of Object.entries(result.cssStates))states[id].css=css;
    for(const [i,e] of result.exposures.entries())(states[e.targetId].exposures??=[]).push({...e,attackId:p.id+'-'+i});
    const salvoId=p.apparent.salvo.publicCSSId;
-   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber,...(salvoId?{salvoId,...(p.apparent.result.hits||result.visiblePhysicalCollateral?{missileType:'F'}:{}),...(result.visiblePhysicalCollateral?{collateralHit:true}:{})}:{}),trace:result.publicOutcomes.flatMap(o=>o.trace)});
+   publicResults.push({id:p.id,shipId:p.source.id,targetId:p.target.id,roll:p.apparent.result.roll,hits:p.apparent.result.hits,targetNumber:p.apparent.preview.targetNumber,...(salvoId?{salvoId,...publicBallisticInterception(p.apparent),...(p.apparent.result.hits||result.visiblePhysicalCollateral?{missileType:'F'}:{}),...(result.visiblePhysicalCollateral?{collateralHit:true}:{})}:{}),trace:result.publicOutcomes.flatMap(o=>o.trace)});
    for(const o of result.privateOutcomes)privateResults.push({id:p.id,targetId:o.targetId,roll:p.actual.result.roll,hits:p.actual.result.hits,missileType:'F',collateral:o.collateral,flashJournal:clone(progress.private[o.targetId]??[]),trace:o.trace});
    if(disguise&&!p.actual.result.hits)privateResults.push({id:p.id,targetId:p.target.id,roll:p.actual.result.roll,hits:0,trace:[]});
    continue;

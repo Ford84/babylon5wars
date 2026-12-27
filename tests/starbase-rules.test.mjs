@@ -328,7 +328,7 @@ for(const h of bases)test(h.name+': actual guided stationary battle with pre-fir
   try{s=executeBattle(JSON.parse(JSON.stringify(s)),actor,action,die);}catch(e){throw Error(h.name+' '+s.phase+' '+JSON.stringify(action),{cause:e});}
   events.push(...s.journal);
  }
- assert.ok(s.turn>=2,'No complete turn');assert.ok(phases.has('collision_resolution'),'Collision phase omitted');assert.ok(events.some(e=>e.type==='enormous_collision_resolved'));
+ assert.ok(s.turn>=2,'No complete turn '+JSON.stringify({phase:s.phase,steps,status:s.status,diceRequest:s.diceRequest,ballisticPending:s.ballisticPending,pending:s.pending,actors:requiredActors(s),lastEvents:events.slice(-8)}));assert.ok(phases.has('collision_resolution'),'Collision phase omitted');assert.ok(events.some(e=>e.type==='enormous_collision_resolved'));
  assert.ok(events.some(e=>e.type==='starbase_rotated'));assert.ok(!events.some(e=>e.type==='initiative_rolled'&&e.shipId==='base'));
  assert.ok(shots>0,'No legal starbase weapon tested');assert.ok(events.some(e=>e.type==='weapons_fired'));
  const base=s.ships.find(u=>u.id==='base');assert.equal(base.q,14);assert.equal(base.r,13);assert.equal(base.speed,0);assert.equal(base.facing,s.turn-1);
@@ -429,4 +429,415 @@ test('Both source-reviewed bases register and validate deployment together, or r
   assert.equal(entries[i].baseRotation,fleet[i].baseRotation);
  }
  assert.throws(()=>validateFleet([{...fleet[0],speed:1},fleet[1]],players,'standard','free'),/speed zero/);
+});
+
+test('Registered 2258 Freedom Station completes automatic rotation in actual guided operations',()=>{
+ const h=hullProfile('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
+ for(const direction of ['clockwise']){
+  const rows=[
+   {id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{}}}},
+   {id:'enemy',label:enemy.name,owner_id:'p2',q:4,r:4,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}
+  ];
+  let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+  const events=[];let steps=0;
+  while(s.status==='active'&&s.turn<3&&steps++<800){
+   const actor=requiredActors(s)[0];assert.ok(actor,'No actor in '+s.phase);
+   s=executeBattle(JSON.parse(JSON.stringify(s)),actor,defaultBattleAction(s,actor),n=>Math.min(n,2));
+   events.push(...s.journal);
+  }
+  assert.equal(s.turn,3);
+  const base=s.ships.find(u=>u.id==='base');
+  assert.deepEqual([base.q,base.r,base.speed],[14,13,0]);
+  assert.equal(base.facing,direction==='fixed'?0:direction==='clockwise'?2:4);
+  assert.equal(base.baseRotation,direction);
+  const rotations=events.filter(e=>e.type==='starbase_rotated'&&e.shipId==='base');
+  assert.deepEqual(rotations.map(e=>e.turn),direction==='fixed'?[]:[1,2]);
+  assert.ok(!events.some(e=>e.type==='initiative_rolled'&&e.shipId==='base'));
+ }
+});
+
+import {applyHangar,hangarOptions} from '../shared/carrier-operations.mjs';
+import {carrierBayOccupants} from '../shared/carrier-bay-operations.mjs';
+import {blastAmmunitionMarkers} from '../shared/scs-markers.mjs';
+test('Stage 9: activated Freedom Station fleet validation, live shuttle transfers and guided blast fire',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
+ assert.equal(h.selectable,true);
+ const fighterFlights={'narn-gorith-v2-2e-sf':4,'raider-delta-v-v2-2e-rpp':4},blastLoadout={w_33:{penetrating:2},w_34:{cluster:2}};
+ const fleet=[{ownerId:'p1',catalogId:h.id,q:14,r:13,facing:0,speed:0,fighterFlights,blastLoadout,baseRotation:'clockwise'},{ownerId:'p2',catalogId:enemy.id,q:14,r:10,facing:3,speed:0,fighterFlights:{}}];
+ assert.equal(validateFleet(fleet,players,'standard','free').length,2);
+ const rows=fleet.map((f,i)=>({id:i?'enemy':'base',label:i?enemy.name:h.name,owner_id:f.ownerId,q:f.q,r:f.r,facing:f.facing,speed:f.speed,private_state:{trial:{libraryId:f.catalogId,shipDataRevision:i?enemy.dataRevision:h.dataRevision,fighterFlights:f.fighterFlights,blastLoadout:f.blastLoadout,baseRotation:f.baseRotation}}}));
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ let base=s.ships.find(u=>u.id==='base');
+ const occupants=carrierBayOccupants(s,base);
+ assert.equal(occupants.length,56);
+ assert.equal(occupants.filter(c=>c.kind==='fighter').length,48);
+ assert.equal(occupants.filter(c=>c.kind==='shuttle').length,8);
+ for(const b of h.hangar.bays)assert.equal(occupants.filter(c=>c.bayId===b.systemId).length,7);
+ const shuttles=s.shuttles.filter(u=>u.carrierId==='base');
+ assert.equal(shuttles.length,8);
+ const shuttle=shuttles[0],bay=shuttle.hangarBayId;
+ assert.ok(hangarOptions(s,base).aboard.includes(shuttle.id));
+ applyHangar(s,base,{launch:[shuttle.id]});
+ assert.equal(shuttle.status,'deployed');
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ const craft=s.shuttles.find(u=>u.id===shuttle.id);
+ assert.equal(craft.status,'deployed');
+ assert.ok(hangarOptions(s,base).recover.includes(craft.id));
+ applyHangar(s,base,{recover:[craft.id],recoveryBays:{[craft.id]:bay}});
+ assert.equal(craft.status,'aboard');assert.equal(craft.hangarBayId,bay);
+ let steps=0,shots=0;const events=[];
+ while(s.status==='active'&&s.turn<2&&steps++<800){
+  const actor=requiredActors(s)[0];assert.ok(actor,'No actor in '+s.phase);
+  let action=defaultBattleAction(s,actor);
+  if(s.phase==='fire_commit'&&actor==='p1'){
+   const card=h.weapons.find(w=>w.id==='medium-blast-cannon');
+   assert.deepEqual(card.modes,['Pulse']);
+   const shot={shipId:'base',targetId:'enemy',mountId:'w_33',gun:1,role:'offensive',mode:card.modes[0],order:1,ammoType:'penetrating'};
+   action={...action,fire:{shots:[shot]}};shots++;
+  }
+  s=executeBattle(JSON.parse(JSON.stringify(s)),actor,action,n=>n===20?1:Math.min(n,2));
+  events.push(...s.journal);
+ }
+ assert.equal(s.turn,2);assert.equal(shots,1);
+ base=s.ships.find(u=>u.id==='base');
+ assert.equal(base.facing,1);assert.deepEqual([base.q,base.r,base.speed],[14,13,0]);
+ const t=base.private_state.trial;
+ assert.deepEqual(t.weaponReadiness.w_33[1].ammo,{basic:18,penetrating:1,cluster:0});
+ assert.deepEqual(t.weaponReadiness.w_34[1].ammo,{basic:18,penetrating:0,cluster:2});
+ assert.equal(blastAmmunitionMarkers(h,t).filter(b=>b.marked).length,1);
+ assert.ok(events.some(e=>e.type==='weapons_fired'));
+});
+
+test('Stage 9: registered station fighter sortie and local reactor casualty settlement',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id),players=[{user_id:'p1'},{user_id:'p2'}];
+ const rows=[{id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{'narn-gorith-v2-2e-sf':4,'raider-delta-v-v2-2e-rpp':4}}}},{id:'enemy',label:enemy.name,owner_id:'p2',q:14,r:10,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}];
+ let s=createBattle(rows,players,'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ let base=s.ships.find(u=>u.id==='base');
+ const flight=s.fighterFlights.find(f=>f.carrierId===base.id),bay=flight.hangarBayId;
+ applyHangar(s,base,{launchFighters:[flight.id]});
+ const deployed=s.fighterFlights.find(f=>f.carrierId===base.id&&f.status==='deployed');
+ assert.ok(deployed);
+ assert.equal(carrierBayOccupants(s,base).length,50);
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ const returning=s.fighterFlights.find(f=>f.id===deployed.id);
+ // Sortie combat occurs on the turn following hangar launch.
+ s.turn++;
+ const opponent={...newRazikFlight(),id:'sortie-opponent',owner_id:'p2',kind:'fighter-flight',status:'deployed'};
+ let exchange=prepareFighterExchange([returning,opponent],[{attackerId:returning.id,targetId:opponent.id}],()=>({allowed:true,range:0,direction:'forward'}),()=>1,s.turn);
+ assert.ok(exchange.attacks[0].result.hits>0);
+ while(fighterExchangePrompt(exchange)){const prompt=fighterExchangePrompt(exchange);exchange=advanceFighterExchange(exchange,prompt.actorId,prompt.slots[0]);}
+ assert.ok(exchange.damageLog.length>0);
+ Object.assign(returning,exchange.flights.find(f=>f.id===returning.id));
+ const recover=hangarOptions(s,base).fighterSupport.recover.filter(f=>f.flightId===returning.id).map(f=>f.id);
+ assert.equal(recover.length,6);
+ applyHangar(s,base,{recoverFighters:recover,recoveryBays:Object.fromEntries(recover.map(id=>[id,bay]))});
+ assert.equal(carrierBayOccupants(s,base).length,56);
+ const t=base.private_state.trial,reactor=h.scs.systems.find(v=>v.id==='reactor_forward');
+ t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.boxes+reactor.armour}).state;
+ assert.equal(t.condition.damage.tracks.forward_structure.marked,80);
+ assert.equal(t.condition.damage.shipDestroyed,false);
+ const options=hangarOptions(s,base);
+ assert.equal(options.rate,36);
+ assert.equal(options.lossRequired,14);
+ const loss=options.bays.filter(b=>b.section==='forward').flatMap(b=>b.occupants.map(v=>v.id));
+ assert.equal(loss.length,14);
+ // An external rail casualty requires a battle die. A natural 1 grants no escapes.
+ applyHangar(s,base,{loss},()=>1);
+ assert.equal(carrierBayOccupants(s,base).length,42);
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ assert.equal(hangarOptions(s,base).lossRequired,0);
+ const primary=h.scs.systems.find(v=>v.id==='reactor_primary');
+ base.private_state.trial.condition.damage=applyFlashSystem({state:base.private_state.trial.condition.damage,systemId:primary.id,damage:primary.boxes+primary.armour}).state;
+ assert.equal(base.private_state.trial.condition.damage.shipDestroyed,true);
+});
+
+import {newRazikFlight} from '../shared/centauri-combat-data.mjs';
+import {prepareFighterExchange,advanceFighterExchange,fighterExchangePrompt} from '../shared/fighter-combat.mjs';
+
+test('SR1: Freedom 2258 all five reactor tracks route damage to the correct section',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258');
+ const reactors=h.scs.systems.filter(s=>s.kind==='reactor');
+ assert.equal(reactors.length,5);
+ for(const reactor of reactors){
+  assert.equal(reactor.armour,5);
+  assert.equal(reactor.boxes,reactor.section==='primary'?10:14);
+  const t={libraryId:h.id,condition:newCondition(h.id)};
+  const near=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.armour+reactor.boxes-1}).state;
+  assert.equal(near.tracks[reactor.id].marked,reactor.boxes-1);
+  assert.equal(!!near.shipDestroyed,false);
+  t.condition.damage=applyFlashSystem({state:near,systemId:reactor.id,damage:reactor.armour+1}).state;
+  assert.equal(t.condition.damage.tracks[reactor.id].marked,reactor.boxes);
+  assert.equal(!!t.condition.damage.shipDestroyed,reactor.section==='primary');
+  assert.equal(!!effectiveCondition(t,1).shipDestroyed,reactor.section==='primary');
+  for(const other of reactors.filter(s=>s.id!==reactor.id))assert.equal(t.condition.damage.tracks[other.id].marked,0,other.id);
+  if(reactor.section!=='primary'){
+   assert.ok(t.condition.damage.destroyedSections.includes(reactor.section));
+   assert.equal(t.condition.damage.tracks.primary_structure.marked,0);
+  }
+ }
+});
+
+for(const section of ['forward','port','starboard','aft'])test('SR2: Freedom '+section+' reactor loss preserves other sections and settles local craft',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),enemy=hullProfile(LIB.id);
+ const rows=[{id:'base',label:h.name,owner_id:'p1',q:14,r:13,facing:0,speed:0,private_state:{trial:{libraryId:h.id,shipDataRevision:h.dataRevision,fighterFlights:{'narn-gorith-v2-2e-sf':4,'raider-delta-v-v2-2e-rpp':4}}}},{id:'enemy',label:enemy.name,owner_id:'p2',q:14,r:10,facing:3,speed:0,private_state:{trial:{libraryId:enemy.id,shipDataRevision:enemy.dataRevision,fighterFlights:{}}}}];
+ let s=createBattle(rows,[{user_id:'p1'},{user_id:'p2'}],'standard',{operations:true,combatFlow:'guided',initialDie:()=>2});
+ let base=s.ships.find(u=>u.id==='base'),t=base.private_state.trial;
+ const reactor=h.scs.systems.find(v=>v.kind==='reactor'&&v.section===section);
+ t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.boxes+reactor.armour}).state;
+ const condition=effectiveCondition(t,s.turn);
+ assert.equal(!!condition.shipDestroyed,false);
+ assert.equal(!!condition.powerOff,false);
+ for(const mount of h.weaponMounts)assert.equal(condition.destroyedSystems.includes(mount.id),mount.section===section,mount.id);
+ for(const sys of h.scs.systems.filter(v=>v.kind==='hangar'))assert.equal(condition.destroyedSystems.includes(sys.id),sys.section===section,sys.id);
+ const options=hangarOptions(s,base);
+ assert.equal(options.rate,36);
+ assert.equal(options.lossRequired,14);
+ const loss=options.bays.filter(b=>b.section===section).flatMap(b=>b.occupants.map(v=>v.id));
+ assert.equal(loss.length,14);
+ applyHangar(s,base,{loss},()=>1);
+ assert.equal(carrierBayOccupants(s,base).length,42);
+ s=JSON.parse(JSON.stringify(s));base=s.ships.find(u=>u.id==='base');
+ assert.equal(hangarOptions(s,base).lossRequired,0);
+ assert.equal(hangarOptions(s,base).rate,36);
+ assert.equal(!!effectiveCondition(base.private_state.trial,s.turn).shipDestroyed,false);
+});
+
+test('SR3: Freedom reactor critical thresholds, damage modifiers and independent cumulative losses',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),reactors=h.scs.systems.filter(s=>s.kind==='reactor');
+ for(const reactor of reactors){
+  for(const [roll,marked,loss] of [[10,1,0],[11,1,2],[14,1,2],[15,1,4],[18,1,4],[19,1,8],[20,1,8]]){
+   const c=baseReactorCritical({hull:h,systemId:reactor.id,roll,marked});
+   assert.equal(c.damageModifier,0);assert.equal(c.loss,loss);assert.equal(c.isolated,roll===20);
+  }
+  for(let marked=1;marked<reactor.boxes;marked++){
+   const c=baseReactorCritical({hull:h,systemId:reactor.id,roll:20,marked});
+   assert.equal(c.damageModifier,Math.floor(marked/2));
+   assert.equal(c.containmentBreach,false);
+  }
+  const breach=baseReactorCritical({hull:h,systemId:reactor.id,roll:20,marked:reactor.boxes-1,modifier:7});
+  assert.equal(breach.containmentBreach,true);assert.equal(breach.loss,10);
+ }
+ let t={libraryId:h.id,condition:newCondition(h.id)};
+ for(const reactor of reactors){
+  t.condition.damage.tracks[reactor.id].marked=3;
+  const first=resolveShipCritical(t,1,{systemId:reactor.id,kind:'damage'},14);
+  assert.equal(first.result.modifier,1);assert.equal(first.result.total,15);
+  t=first.trial;
+  const second=resolveShipCritical(t,2,{systemId:reactor.id,kind:'damage'},20);
+  t=second.trial;
+  assert.equal(t.condition.effects.baseReactors[reactor.id].powerLoss,12);
+  assert.equal(t.condition.effects.baseReactors[reactor.id].isolated,true);
+  assert.equal(t.condition.effects.reactorLoss,0);
+ }
+ for(const reactor of reactors)assert.equal(t.condition.effects.baseReactors[reactor.id].powerLoss,12);
+ const restored=JSON.parse(JSON.stringify(t));
+ assert.deepEqual(restored.condition.effects.baseReactors,t.condition.effects.baseReactors);
+});
+
+test('SR4: Freedom sectional power pooling, isolation and local deficit recovery',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),systemPower=generalSystemPower(h);
+ for(const section of ['forward','port','starboard','aft','primary']){
+  const t={libraryId:h.id,condition:newCondition(h.id)},damage=t.condition.damage;
+  const reactor=h.scs.systems.find(s=>s.kind==='reactor'&&s.section===section);
+  const local=h.weaponMounts.find(m=>m.section===section&&systemPower[m.id]>=2);
+  const other=h.weaponMounts.find(m=>m.section!==section&&systemPower[m.id]>=2);
+  assert.ok(local&&other);
+  const network=(opts={})=>basePowerNetwork({hull:h,systemPower,damage,...opts});
+  assert.equal(network().valid,true);
+  assert.equal(network({deactivated:[local.id],extraDemand:{[other.section]:2}}).valid,true);
+  const isolated={[reactor.id]:{isolated:true}};
+  assert.equal(network({reactors:isolated,deactivated:[local.id],extraDemand:{[other.section]:2}}).shortage,2);
+  const damaged={[reactor.id]:{powerLoss:2}};
+  assert.equal(network({reactors:damaged,deactivated:[other.id]}).shortage,2);
+  assert.equal(network({reactors:damaged,deactivated:[local.id]}).valid,true);
+  t.condition.effects.baseReactors=damaged;
+  assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:1,deactivated:[other.id]}),/section reactor power/);
+  assert.equal(prepareShipPower({hull:h,trial:t,turn:1,deactivated:[local.id]}).allocation.baseNetwork.valid,true);
+  const plan=passivePowerChoices(h,t,1);
+  assert.equal(plan.shutdown,false);
+  assert.ok(plan.deactivated.some(id=>by(h,id).section===section));
+  if(section!=='primary'){
+   const lost=applyFlashSystem({state:damage,systemId:reactor.id,damage:reactor.armour+reactor.boxes}).state;
+   const result=basePowerNetwork({hull:h,systemPower,damage:lost});
+   assert.equal(result.valid,true);
+   const row=result.sections.find(x=>x.section===section);
+   assert.equal(row.supply,0);assert.equal(row.demand,0);assert.equal(row.destroyed,true);
+   for(const otherRow of result.sections.filter(x=>x.section!==section)){
+    assert.equal(otherRow.destroyed,false);assert.equal(otherRow.supply,otherRow.normal);
+   }
+  }
+ }
+});
+
+import {resolveBaseContainment} from '../shared/battle-command-power.mjs';
+test('SR5: Freedom containment checks use marked boxes and destroy only the affected section',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258');
+ for(const reactor of h.scs.systems.filter(v=>v.kind==='reactor')){
+  for(const roll of [5,6]){
+   const t={libraryId:h.id,condition:newCondition(h.id)},s={turn:1,phase:'power',journal:[]},ship={id:'base',owner_id:'p1'};
+   t.condition.damage.tracks[reactor.id].marked=5;
+   t.condition.effects.baseReactors={[reactor.id]:{containmentBreach:true,powerLoss:10,isolated:true}};
+   resolveBaseContainment(s,ship,t,h,n=>{assert.equal(n,100);return roll;});
+   assert.equal(s.journal.filter(e=>e.type==='containment_check').length,1);
+   assert.equal(s.journal[0].chance,5);
+   assert.equal(s.journal.filter(e=>e.type==='reactor_explosion').length,roll===5?1:0);
+   assert.equal(!!effectiveCondition(t,1).shipDestroyed,roll===5&&reactor.section==='primary');
+   if(roll===5&&reactor.section!=='primary')assert.ok(t.condition.damage.destroyedSections.includes(reactor.section));
+   for(const other of h.scs.systems.filter(v=>v.kind==='reactor'&&v.id!==reactor.id))assert.equal(t.condition.damage.tracks[other.id].marked,0);
+  }
+ }
+});
+
+test('SR5B: individual Freedom reactor shutdown prevents containment checks and permits restart',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),t={libraryId:h.id,condition:newCondition(h.id)},id='reactor_forward';
+ t.condition.damage.tracks[id].marked=5;
+ t.condition.effects.baseReactors={[id]:{containmentBreach:true,powerLoss:10,isolated:true}};
+ const p=prepareShipPower({hull:h,trial:t,turn:1,shutdownReactors:[id]});
+ assert.equal(p.allocation.reactorShutdown,false);
+ assert.equal(p.allocation.baseNetwork.sections.find(x=>x.section==='forward').supply,0);
+ assert.ok(h.weaponMounts.filter(m=>m.section==='forward').every(m=>p.allocation.deactivated.includes(m.id)));
+ const s={turn:1,phase:'power',journal:[]},ship={id:'base',owner_id:'p1'};
+ resolveBaseContainment(s,ship,t,h,()=>{throw Error('Offline reactor rolled');},p.allocation.shutdownReactors);
+ assert.equal(s.journal.length,0);
+ t.powerAllocation=p.allocation;
+ const local=Object.keys(generalSystemPower(h)).filter(k=>by(h,k)?.section==='forward');
+ const restart=prepareShipPower({hull:h,trial:t,turn:2,deactivated:local});
+ assert.deepEqual(restart.allocation.shutdownReactors,[]);
+ resolveBaseContainment({...s,turn:2},ship,t,h,()=>6,restart.allocation.shutdownReactors);
+ assert.equal(s.journal[0].chance,5);
+});
+
+import {aiSectionReactorShutdown} from '../shared/advanced-ship-state.mjs';
+test('SR5B.3: AI protects primary reactor and preserves useful low-risk peripheral batteries',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),t={libraryId:h.id,condition:newCondition(h.id)};
+ t.condition.effects.baseReactors={reactor_primary:{containmentBreach:true,powerLoss:10},reactor_forward:{containmentBreach:true,powerLoss:0}};
+ t.condition.damage.tracks.reactor_primary.marked=5;
+ t.condition.damage.tracks.reactor_forward.marked=1;
+ assert.deepEqual(aiSectionReactorShutdown(h,t),['reactor_primary']);
+ assert.deepEqual(new Set(aiSectionReactorShutdown(h,t,[],true,()=>0)),new Set(['reactor_primary','reactor_forward']));
+ assert.deepEqual(aiSectionReactorShutdown({...h,id:'generic-sectional-base'},t),['reactor_primary']);
+ assert.deepEqual(aiSectionReactorShutdown({...h,sourceMechanics:[]},t),[]);
+ assert.deepEqual(new Set(aiSectionReactorShutdown(h,t,[],false)),new Set(['reactor_primary','reactor_forward']));
+ t.condition.effects.baseReactors.reactor_forward.powerLoss=1000;
+ assert.deepEqual(new Set(aiSectionReactorShutdown(h,t)),new Set(['reactor_primary','reactor_forward']));
+ const plan=passivePowerChoices(h,t,1);
+ assert.equal(plan.shutdown,false);
+ assert.equal(prepareShipPower({hull:h,trial:t,turn:1,...plan}).allocation.baseNetwork.valid,true);
+});
+
+test('SR5B.4: saved sectional shutdown disables local weapons without destroying them',()=>{
+ const h=getBuiltinShip('civilian-freedom-station-2258'),id='reactor_forward';
+ let t={libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id)};
+ const local=h.weaponMounts.filter(m=>m.section==='forward'),other=h.weaponMounts.filter(m=>m.section==='aft');
+ t.powerAllocation=prepareShipPower({hull:h,trial:t,turn:1,shutdownReactors:[id]}).allocation;
+ t=JSON.parse(JSON.stringify(t));
+ assert.deepEqual(t.powerAllocation.shutdownReactors,[id]);
+ assert.equal(effectiveCondition(t,1).shipDestroyed,false);
+ for(const m of local){
+  assert.ok(t.powerAllocation.deactivated.includes(m.id));
+  assert.equal(weaponReadiness({trial:t,mountId:m.id,gun:1,turn:1,mode:'Standard'}).ready,false);
+  assert.ok(!effectiveCondition(t,1).destroyedSystems.includes(m.id));
+ }
+ for(const m of other)assert.ok(!t.powerAllocation.deactivated.includes(m.id));
+ const restarted=prepareShipPower({hull:h,trial:t,turn:2});
+ assert.deepEqual(restarted.allocation.shutdownReactors,[]);
+ assert.ok(local.every(m=>!restarted.allocation.deactivated.includes(m.id)));
+ assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:2,shutdownReactors:['invalid']}),/Invalid section reactor shutdown/);
+ assert.throws(()=>prepareShipPower({hull:h,trial:t,turn:2,shutdownReactors:[id,id]}),/Invalid section reactor shutdown/);
+});
+
+import {filterAfterBallistics} from '../shared/ballistic-ship-tier.mjs';
+for(const section of ['forward','port','starboard','aft','primary']){
+ test('SR6: ballistic '+section+' reactor destruction filters subsequent fire',()=>{
+  const h=getBuiltinShip('civilian-freedom-station-2258');
+  const make=(id,owner)=>({id,owner_id:owner,private_state:{trial:{libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id)}}});
+  const base=make('base','p1'),enemy=make('enemy','p2'),other=make('other','p2');
+  const t=base.private_state.trial,reactor=by(h,'reactor_'+section);
+  const shots=h.weaponMounts.map(m=>({shipId:'base',mountId:m.id,gun:1,role:'offensive',targetId:'enemy'}));
+  const incoming=[{shipId:'enemy',mountId:h.weaponMounts[0].id,gun:1,role:'offensive',targetId:'base'},{shipId:'enemy',mountId:h.weaponMounts[1].id,gun:1,role:'offensive',targetId:'other'}];
+  const s={turn:1,ships:[base,enemy,other],declarations:[{playerId:'p1',fire:{shots}},{playerId:'p2',fire:{shots:incoming}}],defences:[]};
+  t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.armour+reactor.boxes}).state;
+  const saved=JSON.parse(JSON.stringify(s));
+  filterAfterBallistics(saved);
+  const expected=section==='primary'?[]:h.weaponMounts.filter(m=>m.section!==section).map(m=>m.id);
+  assert.deepEqual(saved.declarations[0].fire.shots.map(x=>x.mountId),expected);
+  assert.deepEqual(saved.declarations[1].fire.shots.map(x=>x.targetId),section==='primary'?['other']:['base','other']);
+  assert.deepEqual(saved.ships[0].private_state.trial.weaponReadiness,t.weaponReadiness,'Cancelled guns must not expend their firing interval');
+  const once=structuredClone(saved);filterAfterBallistics(saved);assert.deepEqual(saved,once);
+ });
+}
+
+function sr6GunFixture(){
+ const h=hullProfile(LIB.id);
+ const make=(id,owner)=>({id,owner_id:owner,private_state:{trial:{libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id)}}});
+ const a=make('a','p1'),b=make('b','p2');
+ const shot=(shipId,mountId,gun,role='offensive',targetId='b')=>({shipId,mountId,gun,role,...(role==='offensive'?{targetId}:{})});
+ const port='twin_nose_port',starboard='twin_nose_starboard';
+ const incoming=shot('b',port,1,'offensive','a');
+ const s={turn:1,ships:[a,b],declarations:[{playerId:'p1',fire:{shots:[shot('a',port,1),shot('a',port,2),shot('a',starboard,1,'defensive'),shot('a',starboard,2,'defensive')]}},{playerId:'p2',fire:{shots:[incoming]}}],defences:[{playerId:'p1',defence:{assignments:[1,2].map(gun=>({...shot('a',starboard,gun,'defensive'),attackId:attackId(incoming)}))}}]};
+ return {s,t:a.private_state.trial,port,starboard};
+}
+test('SR6.2: individual destroyed barrels cancel only their own offensive and defensive orders',()=>{
+ const {s,t,port,starboard}=sr6GunFixture();
+ t.condition.effects.weapons[port]={destroyedGuns:[1]};
+ t.condition.effects.weapons[starboard]={destroyedGuns:[1]};
+ filterAfterBallistics(s);
+ assert.deepEqual(s.declarations[0].fire.shots.map(x=>[x.mountId,x.gun]),[[port,2],[starboard,2]]);
+ assert.deepEqual(s.defences[0].defence.assignments.map(x=>x.gun),[2]);
+ assert.equal(s.declarations[1].fire.shots.length,1);
+});
+test('SR6.2: destroyed mount removes all barrels but preserves independent defensive battery',()=>{
+ const {s,t,port,starboard}=sr6GunFixture();
+ const h=hullProfile(LIB.id),system=by(h,port);
+ t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:port,damage:system.armour+system.boxes}).state;
+ filterAfterBallistics(s);
+ assert.deepEqual(s.declarations[0].fire.shots.map(x=>[x.mountId,x.gun]),[[starboard,1],[starboard,2]]);
+ assert.equal(s.defences[0].defence.assignments.length,2);
+});
+test('SR6.2: ballistic interceptor cannot be reused by surviving conventional battery',()=>{
+ const {s,t,starboard}=sr6GunFixture();
+ s.defences[0].ballistic={assignments:[{shipId:'a',mountId:starboard,gun:1,attackId:'salvo'}]};
+ filterAfterBallistics(s);
+ assert.deepEqual(s.defences[0].defence.assignments.map(x=>x.gun),[2]);
+ assert.equal(t.weaponReadiness[starboard][1].lastFiredTurn,1);
+ assert.notEqual(t.weaponReadiness[starboard][2].lastFiredTurn,1);
+ assert.equal(s.declarations[0].fire.shots.filter(x=>x.role==='offensive').length,2);
+});
+
+for(const section of ['forward','port','starboard','aft','primary']){
+ test('SR6.5: '+section+' reactor destruction preserves surviving defensive allocations',()=>{
+  const h=getBuiltinShip('civilian-freedom-station-2258');
+  const make=(id,owner)=>({id,owner_id:owner,private_state:{trial:{libraryId:h.id,condition:newCondition(h.id),weaponReadiness:initialWeaponHistory(1,h.id)}}});
+  const base=make('base','p1'),enemy=make('enemy','p2'),t=base.private_state.trial;
+  const reserves=h.weaponMounts.filter(m=>['standard-particle-beam','flak-cannon'].includes(m.weaponId)).map(m=>({shipId:'base',mountId:m.id,gun:1,role:'defensive'}));
+  assert.equal(reserves.length,20);
+  assert.ok(reserves.some(x=>h.weaponMounts.find(m=>m.id===x.mountId).section===section));
+  const incoming={shipId:'enemy',mountId:h.weaponMounts[0].id,gun:1,role:'offensive',targetId:'base'};
+  const assignments=reserves.map(x=>({...x,attackId:attackId(incoming)}));
+  const s={turn:1,ships:[base,enemy],declarations:[{playerId:'p1',fire:{shots:reserves}},{playerId:'p2',fire:{shots:[incoming]}}],defences:[{playerId:'p1',defence:{assignments}}]};
+  const reactor=by(h,'reactor_'+section);
+  t.condition.damage=applyFlashSystem({state:t.condition.damage,systemId:reactor.id,damage:reactor.armour+reactor.boxes}).state;
+  const expected=section==='primary'?[]:reserves.filter(x=>h.weaponMounts.find(m=>m.id===x.mountId).section!==section);
+  const history=structuredClone(t.weaponReadiness);
+  filterAfterBallistics(s);
+  assert.deepEqual(s.declarations[0].fire.shots,expected);
+  assert.deepEqual(s.defences[0].defence.assignments,expected.map(x=>({...x,attackId:attackId(incoming)})));
+  assert.deepEqual(t.weaponReadiness,history);
+  assert.equal(s.declarations[1].fire.shots.length,section==='primary'?0:1);
+ });
+}
+
+import {shipAIRole} from '../shared/battle-ai-roles.mjs';
+import {isWorthusSource} from '../shared/worthus-layout.mjs';
+test('SA10.3A: source-defined stationary combat role applies across factions and layouts',()=>{
+ const freedom=getBuiltinShip('civilian-freedom-station-2258');
+ const worthus=getBuiltinShip('centauri-worthus-v2-2e-wcr');
+ for(const hull of [freedom,worthus,...bases]){
+  assert.equal(isStarbase(hull),true);
+  assert.ok(hull.weaponMounts.length>0);
+  assert.equal(shipAIRole(hull),'stationary-combat');
+ }
+ assert.equal(isWorthusSource(worthus),true);
+ assert.equal(isWorthusSource(freedom),false);
+ for(const hull of bases)assert.equal(isWorthusSource(hull),false);
 });

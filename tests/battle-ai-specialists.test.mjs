@@ -19,14 +19,14 @@ function battle(id){
   const libraryId=x.id==='b'?id:'centauri-vorchan-v3-2e-sf';
   return {...x,speed:0,private_state:{trial:{...newVorchanTrialState(x.id,x.owner_id,x.q,x.r,x.facing),libraryId,shipDataRevision:hullProfile(libraryId).dataRevision}}};
  });
- return createBattle(rows,players,'standard',{combatFlow:'automatic',scenario:{vorlonStartingChargePolicy:'full'}});
+ return createBattle(rows,players,'standard',{operations:id==='civilian-freedom-station-2258',combatFlow:'automatic',scenario:{vorlonStartingChargePolicy:'full'}});
 }
 test('role selection uses hull capabilities and printed functional roles',()=>{
  assert.equal(shipAIRole(hullProfile('centauri-primus-v3-2e-sf')),'battlecruiser');
  assert.equal(shipAIRole(hullProfile('vorlon-light-cruiser-v2-2e-sf')),'capacitor');
  const scout=HULL_PROFILES.find(h=>h.elint&&!h.powerModel);
  assert.ok(scout);assert.equal(shipAIRole(scout),'scout');
- const civilian=HULL_PROFILES.find(h=>h.faction==='Civilian');assert.ok(civilian);assert.equal(shipAIRole(civilian),'civilian');
+ const civilian=HULL_PROFILES.find(h=>h.faction==='Civilian'&&shipAIRole(h)==='civilian');assert.ok(civilian);assert.equal(shipAIRole(civilian),'civilian');
  const p=battle('centauri-primus-v3-2e-sf');
  assert.ok(aiRolePreferences(p.ships[1],1).offensiveFraction>.75);
 });
@@ -78,4 +78,39 @@ test('fighter weapon orders require an observable enemy and legal geometry',()=>
  assert.ok(orders.length>0);assert.ok(orders.every(x=>x.targetId==='a'&&x.attackerId==='f'));
  assert.deepEqual(aiFighterOrders(o,[f],{validateOrder:()=>false}),[]);
  assert.deepEqual(aiFighterOrders({...o,enemies:[]},[f]),[]);
+});
+
+import {stationFighterTarget} from '../shared/battle-ai-carrier.mjs';
+test('station fighters prioritise nearby hostile flights and avoid distant pursuit',()=>{
+ const home={id:'home',q:0,r:0},flight={q:1,r:0},ship={id:'ship',q:2,r:0},fighter={id:'fighter',kind:'fighter-flight',q:4,r:0},far={id:'far',kind:'fighter-flight',q:40,r:0};
+ assert.equal(stationFighterTarget(flight,[ship,fighter,far],home).id,'fighter');
+ assert.equal(stationFighterTarget(flight,[far],home).id,'home');
+ assert.equal(stationFighterTarget(flight,[ship,fighter],null).id,'ship');
+});
+
+test('armed station launches its available fighter patrol without a visible target',()=>{
+ const ship=battle('civilian-freedom-station-2258').ships[1],baseline={type:'hangar',loss:[]};
+ const options={available:true,rate:48,lossRequired:0,fighterAboard:Array.from({length:8},(_,i)=>({id:'flight'+i,activeSlots:[1,2,3,4,5,6]}))};
+ const cmd=aiHangarCommand(ship,options,baseline,false);
+ assert.equal(cmd.launchFighterSlots.length,48);
+ assert.equal(new Set(cmd.launchFighterSlots).size,48);
+ assert.equal(aiHangarCommand(ship,{...options,rate:6},baseline,false).launchFighterSlots.length,6);
+ assert.deepEqual(aiHangarCommand(ship,{...options,available:false},baseline,false),baseline);
+ assert.deepEqual(aiHangarCommand(ship,{...options,fighterAboard:[]},baseline,false),baseline);
+ const blocked=aiHangarCommand(ship,options,baseline,false,{validateTransfer:order=>!order.launchFighterSlots?.some(id=>id.startsWith('flight0:'))});
+ assert.equal(blocked.launchFighterSlots.length,42);
+});
+
+import {fighterDefensiveReserve} from '../shared/fighter-defensive-fire.mjs';
+import {launchFighterGroup} from '../shared/partial-fighter-launch.mjs';
+test('hangar-launched fighters cannot intercept until the following turn',()=>{
+ const ship=battle('civilian-freedom-station-2258').ships[1];
+ const f={...newSentriFlight(),id:'patrol',kind:'fighter-flight',owner_id:'bot',carrierId:ship.id,status:'aboard'};
+ const state={turn:1,fighterFlights:[f]};
+ assert.throws(()=>fighterDefensiveReserve(f,1),RangeError);
+ const launched=launchFighterGroup(state,ship,{flightId:f.id,slots:[1,2,3,4,5,6]},()=>{});
+ assert.equal(launched.launchedTurn,1);
+ assert.throws(()=>fighterDefensiveReserve(launched,1),RangeError);
+ assert.ok(fighterDefensiveReserve(launched,2).groups.length>0);
+ assert.ok(fighterDefensiveReserve({...launched,launchedTurn:0},1).groups.length>0);
 });

@@ -26,9 +26,15 @@ export function validateShipSchema(value){
    for(const [k,x] of Object.entries(v)){if(Object.hasOwn(s.properties??{},k))check(x,s.properties[k],p+'.'+k);else if(s.additionalProperties===false)issues.push({path:p+'.'+k,message:'Unknown field'});else if(isObject(s.additionalProperties))check(x,s.additionalProperties,p+'.'+k);}
   }
  }
- check(value,SHIP_SCHEMA,'ship');
- if(value?.engineEfficiency===null&&!((isShadowPatrolSource(value)||isShadowDestroyerSource(value)||isShadowCapitalSource(value)||reviewedShadowOutpostProfile(value))&&value.shadow?.bioDrive===true))issues.push({path:'ship.engineEfficiency',message:'Null engine efficiency requires the reviewed N/A source and Bio-Drives'});
- if((value?.combatPoints===null||typeof value?.pivotCost==='number'||value?.shadow?.regenerationOutpost===true)&&!reviewedShadowOutpostProfile(value))issues.push({path:'ship',message:'Unpriced scenario valuation and scalar pivot cost require exact Regeneration Outpost source'});
+ const fixedGate=value?.id==='civilian-fixed-jump-gate'&&value?.source?.sha256==='a760fcbab79b81af97600001057c029b1c27edb86549e2f030b4bdd2280813cb'&&String(value.source.page)==='118'&&value.class==='enormous'&&value.combatPoints===null&&value.selectable===false&&value.automaticCombatReady===false;
+ const schema=fixedGate?structuredClone(SHIP_SCHEMA):SHIP_SCHEMA;
+ if(fixedGate){
+  for(const k of ['initiativeBonus','accelerationCost','hangarRate'])schema.properties[k].type=['integer','null'];
+  for(const k of ['turnCost','turnDelay'])schema.properties[k].items.type=['integer','null'];
+ }
+ check(value,schema,'ship');
+ if(value?.engineEfficiency===null&&!fixedGate&&!((isShadowPatrolSource(value)||isShadowDestroyerSource(value)||isShadowCapitalSource(value)||reviewedShadowOutpostProfile(value))&&value.shadow?.bioDrive===true))issues.push({path:'ship.engineEfficiency',message:'Null engine efficiency requires the reviewed N/A source and Bio-Drives'});
+ if((value?.combatPoints===null||typeof value?.pivotCost==='number'||value?.shadow?.regenerationOutpost===true)&&!fixedGate&&!reviewedShadowOutpostProfile(value))issues.push({path:'ship',message:'Unpriced scenario valuation and scalar pivot cost require exact Regeneration Outpost source'});
  if(value?.shadowEquipment&&!value.shadowEquipment.phasingDriveId&&!reviewedShadowOutpostProfile(value))issues.push({path:'ship.shadowEquipment.phasingDriveId',message:'Physical phasing drive mapping required outside the reviewed stationary Outpost'});
  return {valid:issues.length===0,issues};
 }

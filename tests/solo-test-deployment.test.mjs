@@ -19,7 +19,9 @@ for(const preset of Object.keys(MAP_PRESETS))test('all ordinary solo-test hulls 
  assert.equal(new Set(entries.map(x=>x.q+','+x.r)).size,entries.length);
  for(const [i,e] of entries.entries()){
   if(isAsturiasId(e.catalogId))assert.equal(asturiasConfiguration(e.asturiasScenarioYear),e.catalogId);else assert.equal(e.asturiasScenarioYear,undefined);
-  assert.equal(e.ownerId,members[i%2].user_id);assert.equal(e.speed,0);assert.equal(e.facing,inwardFacing(e,centre));
+  assert.equal(e.ownerId,members[i%2].user_id);assert.equal(e.speed,0);
+  if(preset==='tirrith_system'&&e.catalogId==='civilian-freedom-station-2258'){assert.deepEqual([e.q,e.r,e.facing],[11,103,0]);continue;}
+  assert.equal(e.facing,inwardFacing(e,centre));
   const d=({q,r})=>Math.hypot(q-centre.q+(r-centre.r)/2,Math.sqrt(3)*(r-centre.r)/2);
   assert.ok(d(e)>3.8&&d(e)<6.2);assert.ok(d(advanceHex(e,e.facing))<d(e));
  }

@@ -126,6 +126,11 @@ export const FIGHTER_MODELS=Object.freeze(Object.fromEntries(Object.entries({
  // Retain the original local alignment; modelYawCorrection supplies the requested additional half-turn.
  'vorlon-assault-fighter-v2-2e-sf2':{id:'vorlon-assault-fighter',label:'Vorlon Assault Fighter',faction:'Vorlon Empire',url:'/models/ships/vorlon-assault-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,Math.PI,0],previewRotation:[0,Math.PI,0],formation:INDIVIDUAL_FIGHTER_FORMATION},
  'shadow-medium-fighter-v2-2e-sf':{id:'shadow-fighter',label:'Shadow Medium Fighter',faction:'Shadows',url:'/models/fighters/shadow-fighter.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'narn-gorith-v2-2e-sf':{id:'narn-gorith',label:'Gorith Medium Fighter',faction:'Narn Regime',url:'/models/fighters/narn-gorith-textured.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'raider-delta-v-v2-2e-rpp':{id:'raider-delta-v',label:'Delta-V Light Fighter',faction:'Raiders',url:'/models/fighters/raider-delta-v-textured.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'raider-double-v-v1-2e-rpp':{id:'raider-double-v',label:'Double-V Medium Fighter',faction:'Raiders',url:'/models/fighters/raider-double-v-textured.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'drazi-star-snake-v2-2e-sf':{id:'drazi-star-snake',label:'Star Snake Light Fighter',faction:'Drazi Freehold',url:'/models/fighters/drazi-star-snake-textured.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
+ 'gaim-koist-v2-2e-sf':{id:'gaim-koist',label:'Koist Medium Fighter',faction:'Gaim Intelligence',url:'/models/fighters/gaim-koist-textured.glb.gz',format:'glb-gzip',mapRotation:[0,0,0],formation:FIGHTER_FORMATION},
  'minbari-nial-v3-2e-sf':{id:'nial',label:'Nial Heavy Fighter',url:'/models/fighters/minbari-nial-textured.glb.gz',format:'glb-gzip',mapSize:FIGHTER_VISUAL_SIZE.mapSize,mapRotation:[0,0,0],formation:FIGHTER_FORMATION}
 }).map(([id,model])=>{const f=fighterRecord(id);return [id,Object.freeze(withVisualSize({...model,formation:formationFor(f)},{...model,...f},'fighter'))];})));
 export function activeFighterSlots(flight){return (flight.fighters||[]).filter(f=>!f.destroyed&&!f.droppedOut&&Number.isInteger(f.slot)&&f.slot>=1&&f.slot<=6).map(f=>f.slot);}
@@ -164,6 +169,8 @@ export function tacticalHullModel(unit){
  const id=unit?.public_state?.libraryId;
  if(!id)return null;
  const h=hullProfile(id),model=hullModel(id),openUrl=OPEN_PETAL_HULL_ASSETS[model?.url];
+ // Tactical diameter 60 world units after 2x display magnification: centre plus six neighbours.
+ if(model&&['civilian-freedom-station','civilian-freedom-station-2243','civilian-freedom-station-2258'].includes(id))return {...model,mapSize:30};
  if(openUrl&&petalsOpen(h,unit.public_state.damage)&&Object.hasOwn(modelImports.imports,openUrl))return {...model,url:openUrl,petalPose:'open'};
  return model;
 }
@@ -276,7 +283,7 @@ export const SHOWCASE_MODELS=Object.freeze([
  {...FIGHTER_MODELS['minbari-tishat-v2-2e-sf'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-tishann-v1-r1'],faction:'Minbari'},
  {...FIGHTER_MODELS['minbari-nial-v3-2e-sf'],faction:'Minbari'},
- ...Object.values(FIGHTER_MODELS).filter(m=>m.faction==='Earth Alliance'||m.faction==='Vorlon Empire'||m.faction==='Shadows'),
+ ...Object.values(FIGHTER_MODELS).filter(m=>m.faction==='Earth Alliance'||m.faction==='Vorlon Empire'||m.faction==='Shadows'||m.faction==='Narn Regime'),
  // Retain all registered asset records for future imports, but only Shadows
  // may currently appear in the public viewer without an associated sheet.
  ...PREPARED_SHIP_MODELS.filter(m=>m.faction==='Shadows'&&!hullProfile(m.id)&&!preparedModelSuperseded(m)&&!Object.values(FIGHTER_MODELS).some(f=>f.id===m.id&&f.url===m.url))

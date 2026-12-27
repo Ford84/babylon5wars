@@ -30,7 +30,29 @@ try{
  for(const id of hulls)await check('scs-'+id,async()=>{
   await page.goto(base+'?ship='+encodeURIComponent(id));
   await page.setViewportSize({width:1280,height:900});
-  const sheet=page.locator('svg.live-scs-page').first(),art=sheet.locator('g.scs-font-artwork');
+  const sheet=page.locator('svg.live-scs-page').first();
+  if(id==='federation-constellation-v4-2e-st'){
+   const art=sheet.locator('g[data-federation-source-sheet="true"]');
+   await art.waitFor({state:'attached',timeout:20000});
+   assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
+   const cells=await art.locator('[data-source-cell]').evaluateAll(ns=>[...new Set(ns.map(n=>n.getAttribute('data-source-cell')))]);
+   assert.equal(cells.length,402);
+   const marked=art.locator('[data-source-cell][fill="#d62828"]');
+   assert.equal(await marked.count(),0);
+   await page.locator('#damage-all').click();
+   await page.waitForFunction(()=>new Set(Array.from(document.querySelectorAll('[data-federation-source-sheet] [data-source-cell][fill="#d62828"]'),n=>n.getAttribute('data-source-cell'))).size===402);
+   await page.screenshot({path:dir+'/'+id+'-damage.png'});
+   await page.locator('#damage-all').click();
+   await marked.first().waitFor({state:'detached'});
+   for(const [width,height] of [[390,844],[852,393],[1280,900]]){
+    await page.setViewportSize({width,height});
+    const box=await sheet.boundingBox(),dialog=await page.locator('.scs-diagram-dialog').boundingBox();
+    assert.ok(box&&dialog&&box.width>0&&box.x>=dialog.x-2&&box.x+box.width<=dialog.x+dialog.width+2,id+' clipped at '+width);
+   }
+   await page.screenshot({path:dir+'/'+id+'-clean.png'});
+   return;
+  }
+  const art=sheet.locator('g.scs-font-artwork');
   await art.waitFor({state:'attached',timeout:20000});
   assert.equal(await sheet.getAttribute('viewBox'),'0 0 612 792');
   const period=process.argv.find(a=>a.startsWith('--period='))?.slice(9);
@@ -53,7 +75,7 @@ try{
   assert.ok(fonts.length>0,'No editable text font requests');
   assert.ok(fonts.every(f=>f.loaded),'Missing exact font face: '+JSON.stringify(fonts.filter(f=>!f.loaded)));
   const substitutions=await art.locator('[data-source-font-family]').evaluateAll(nodes=>nodes.map(n=>({source:n.getAttribute('data-source-font-family'),rendered:n.getAttribute('font-family')})));
-  for(const f of substitutions){assert.match(f.source,/^[\"']?(Arial|Myriad Pro)[\"']?(?:,|$)/);assert.equal(f.rendered,'City');}
+  for(const f of substitutions){assert.match(f.source,/^[\"']?(Arial|Myriad Pro)[\"']?(?:,|$)/);const dsharda=['narn-dsharda-v1-2e-rp2','narn-dsharda-pulse-v1-2e-rp2'].includes(id);if(dsharda&&['OCR-A BT','Engravers Gothic BT'].includes(f.rendered)){assert.match(f.source,/^[\"']?Arial[\"']?(?:,|$)/);assert.ok(fonts.some(face=>face.family===f.rendered&&face.loaded),'D’Sharda reviewed face must be loaded');}else assert.equal(f.rendered,'City');}
   if(substitutions.length)console.log('Explicit SCS ancillary font substitutions '+id+': '+JSON.stringify([...new Set(substitutions.map(f=>f.source))]));
   const marks=sheet.locator('g > rect[fill="#df1538"], g > polygon[fill="#df1538"]');
   assert.equal(await marks.count(),0);

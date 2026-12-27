@@ -116,10 +116,11 @@ export function rollBallisticShipSalvo({salvo,target,targetNumber,die,profile=BA
  const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:profile.magazine?'Ship Missile Attack':profile.generated||profile.id==='basic-fighter-missile'?profile.name+' Attack':'Ballistic Torpedo Attack',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id});
  return {salvoId:salvo.id,impact,roll,hits:saturationHits({count:salvo.count,targetNumber,roll,step:profile.saturationStep})};
 }
-export function rollBallisticDamage({salvo,hitIndex,die,profile=BALLISTIC_TORPEDO,damageLoss=0,surprise=false}){
+export function rollBallisticDamage({salvo,hitIndex,die,profile=BALLISTIC_TORPEDO,damageLoss=0,surprise=false,targetNumber,attackRoll}){
  require(int(hitIndex,1,salvo.count)&&int(damageLoss,0),'Invalid ballistic damage');
  const resolved=salvo.weaponId?ballisticSalvoProfile(salvo):profile;
  if(Number.isSafeInteger(resolved.fixedDamage))return {hitIndex,values:[],damage:Math.max(0,resolved.fixedDamage-damageLoss),independentLocation:true,independentArmour:true};
+ if(resolved.accuracyDamage){require(Number.isSafeInteger(targetNumber)&&int(attackRoll,1,20)&&attackRoll<=targetNumber,'Invalid antimatter hit accuracy');const x=Math.min(resolved.accuracyDamage.maximumX,targetNumber-attackRoll);return {hitIndex,values:[],damage:Math.max(0,x*resolved.accuracyDamage.multiplier+resolved.accuracyDamage.bonus-damageLoss),independentLocation:true,independentArmour:true};}
  const d=resolved.damageDice;
  const values=rollDice(die,d.sides,d.count,{actorId:salvo.ownerId,label:'Ballistic Torpedo Damage',unitId:salvo.sourceId,targetId:salvo.targetId,attackId:salvo.id,hitIndex});
  const effectiveDice=crewDamageDice(values.map(v=>Math.max(1,damageFloor(d.sides,v,surprise)-damageLoss)),d.sides,salvo.crewQuality??'standard');

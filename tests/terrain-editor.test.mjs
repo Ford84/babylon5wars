@@ -102,7 +102,7 @@ test('three continental distances generate matching surface and atmospheric foot
  for(const [preset,map] of Object.entries(MAP_PRESETS))for(const edge of ['top','bottom','left','right']){
   const base={...newTerrainZone('planet',[],map),boardEdge:edge},counts=[],geometries=[];
   for(const planetDistance of Object.keys(CONTINENTAL_DISTANCES)){
-   const p=placeContinentalPlanet(map,base,{planetDistance}),hazards=battlefieldSettings('normal-space',preset,[p]).terrainHazards,air=hazards.find(isPlanetAtmosphere),geometry=continentalPlacement(map,p),plan=terrainModelPlan(map,hazards).planets[0];
+   const p=placeContinentalPlanet(map,base,{planetDistance}),hazards=battlefieldSettings('normal-space',preset,[p]).terrainHazards,air=hazards.find(isPlanetAtmosphere),geometry=continentalPlacement(map,p),plan=terrainModelPlan(map,hazards).planets.find(o=>o.id===p.id);
    assert.ok(air?.hexes.length,preset+' '+edge+' '+planetDistance);assert.equal(air.bodyId,p.id);assert.equal(air.thickness,1);
    assert.deepEqual(validateMapHazards(preset,hazards),hazards);
    assert.equal(plan.radius,geometry.radius);assert.equal(plan.atmosphereRadius,geometry.atmosphereRadius);

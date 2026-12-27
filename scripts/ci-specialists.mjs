@@ -3,6 +3,7 @@
 // the dedicated GPU compression pipeline when its own implementation changes.
 const entry=(id,paths,tests='',group=null)=>Object.freeze({id,paths,tests:tests.split(' ').filter(Boolean),group});
 export const SPECIALISTS=Object.freeze([
+ entry('federation-constellation-visual',/^(?:scripts\/federation-constellation-browser\.mjs|shared\/federation-constellation-(?:damage-overlay|shield-overlay)\.mjs|public\/images\/federation-constellation-v4-schematic\.svg)$/,'federation-constellation-propulsion','ship-scs'),
  entry('tactical-campaign-integration',/^(?:shared\/campaign-[^/]+\.mjs|worker\/(?:campaign-[^/]+|game-view-routes)\.mjs|src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css)|migrations\/\d+_(?:tactical_campaigns|campaign_battle_links|campaign_snapshot_pages)\.sql|tests\/campaign-(?:stage11|specialist)[^/]*\.test\.mjs)$/,'campaign-stage11 campaign-stage11-worker campaign-stage11-playthrough campaign-stage11-storage campaign-specialist-fighters campaign-specialist-engine','interface'),
  entry('tactical-campaign-interface',/^(?:src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css|main\.jsx|OptionalModuleBoundary\.jsx)|shared\/(?:module-features|campaign-[^/]+)\.mjs|worker\/campaign-[^/]+\.mjs|scripts\/campaign-browser-smoke\.mjs|tests\/campaign-stage10\.test\.mjs)$/,'campaign-stage10','interface'),
  entry('battle-fullscreen',/^(?:src\/(?:useBattleFullscreen\.jsx|battle-fullscreen\.css)|scripts\/battle-fullscreen-browser\.mjs)$/,'','battle-fullscreen'),
@@ -61,6 +62,7 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:shared\/(?:confederation-torpedoes|ballistic-weapons)\.mjs|tests\/confederation-torpedoes\.test\.mjs)$/.test(p)))tests.add('tests/confederation-torpedoes.test.mjs');
  if(paths.some(p=>/^(?:research\/confederation\/constellation-test-profile\.json|shared\/confederation-weapon-profiles\.mjs|tests\/confederation-constellation-source\.test\.mjs)$/.test(p)))tests.add('tests/confederation-constellation-source.test.mjs');
  if(paths.some(p=>/^(?:research\/confederation\/.+|tests\/confederation-baseline\.test\.mjs)$/.test(p)))tests.add('tests/confederation-baseline.test.mjs');
+ if(paths.some(p=>/^(?:shared\/(?:federation-constellation-propulsion|warp-drive|battle-warp|impulse-drive|staged-movement|movement-rules)\.mjs|tests\/federation-constellation-propulsion\.test\.mjs)$/.test(p)))tests.add('tests/federation-constellation-propulsion.test.mjs');
  if(paths.some(p=>/^(?:shared\/warp-drive\.mjs|tests\/warp-drive\.test\.mjs)$/.test(p)))tests.add('tests/warp-drive.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:fighter-shield-configuration|fighter-prebattle-options|fighter-weapons|fighter-support|vorlon-fighter-petals|fighter-catalog|battle-command-power)\.mjs|src\/PowerActions\.jsx)$/.test(p))) {
   for(const n of ['confederation-fighter-shields','fighter-support','fighter-combat','vorlon-fighter-petals'])tests.add('tests/'+n+'.test.mjs');

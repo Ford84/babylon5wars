@@ -195,7 +195,7 @@ test('both Churio refits compile recorded weapons, assigned supply, arcs and com
   assert.throws(()=>calculateReactorBudget({hull:h,deactivated:ids,purchasedThrust:100,allowShutdown:true}),/Insufficient reactor power/);
   if(id.includes('primus')){
    assert.equal(dedicatedWeaponPower,8);assert.deepEqual(Object.values(h.dedicatedWeaponPowerByMount).sort(),[2,2,4]);assert.equal(h.weaponMounts.length,15);assert.equal(h.fixedFighterComplement.count,13);assert.equal(h.initiativeBonus,2);assert.equal(h.extraPower,0);assert.equal(normal.availablePower,2);
-   assert.ok(h.weaponMounts.some(m=>m.arc.start===270&&m.arc.coverageDegrees===180));assert.ok(h.weaponMounts.some(m=>m.weaponId==='heavy-array'&&m.arc.start===90&&m.arc.coverageDegrees===180));
+   assert.equal(h.weaponMounts.filter(m=>m.weaponId==='twin-array'&&m.arc.start===240&&m.arc.coverageDegrees===240).length,6);assert.ok(h.weaponMounts.some(m=>m.weaponId==='heavy-array'&&m.arc.start===90&&m.arc.coverageDegrees===180));
    assert.throws(()=>calculateReactorBudget({hull:h,deactivated:ids,ewPower:3}),/Insufficient reactor power/);
    assert.throws(()=>calculateReactorBudget({hull:h,deactivated:ids,sustainedPower:3}),/Insufficient reactor power/);
   }else{

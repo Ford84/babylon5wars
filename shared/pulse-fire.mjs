@@ -15,14 +15,15 @@ export function pulseReadiness({profile,turn,lastFiredTurn=0,lastActivatedTurn=1
  const ready=turn>=lastActivatedTurn&&turn>lastFiredTurn&&turn-lastActivatedTurn+1>=cfg.armingTurns&&(!lastFiredTurn||turn-lastFiredTurn>=cfg.armingTurns);
  return {ready,option,reason:ready?null:'Weapon rearming',dieSides:cfg.dieSides,maximum:cfg.maximum};
 }
-export function resolvePulse({profile,option='normal',targetNumber,attackRoll,volleyRoll}){
+export function resolvePulse({profile,option='normal',targetNumber,attackRoll,volleyRoll,extraVolleyBonus=0}){
  const p=pulseProfile(profile);if(!Number.isSafeInteger(targetNumber))throw new RangeError('targetNumber');integer(attackRoll,1,'attackRoll');if(attackRoll>20)throw new RangeError('attackRoll');
  if(!['normal','rapid'].includes(option))throw new RangeError('pulse option');const cfg=option==='rapid'?p.rapid:p;if(!cfg)throw new RangeError('Rapid fire unavailable');
  const hit=attackRoll<=targetNumber;
  if(!hit)return {hit:false,count:0,bonus:0,volleys:[]};
  integer(volleyRoll,1,'volleyRoll');if(volleyRoll>cfg.dieSides)throw new RangeError('volleyRoll');
  const bonus=option==='rapid'?0:Math.floor((targetNumber-attackRoll)/p.grouping);
- const count=Math.min(cfg.maximum,volleyRoll+bonus);
+ integer(extraVolleyBonus,0,'extraVolleyBonus');
+ const count=Math.min(cfg.maximum,volleyRoll+bonus+extraVolleyBonus);
  return {hit:true,count,bonus,volleys:Array.from({length:count},(_,i)=>({index:i+1,damage:p.damage,mode:'Standard',independentLocation:true,independentArmour:true}))};
 }
 // Caller computes each candidate's complete target number; lowest is best defended.

@@ -86,7 +86,10 @@ try{
  });
  assert.ok(d.planetCrackerOptions.some(x=>x.shipId===own.id&&x.ready));
  await page.getByRole('button',{name:'Commit Planet-Cracker Beam'}).waitFor();
- await page.getByRole('group',{name:'Find Ships'}).getByRole('button',{name:/Find .*Planet-Killer/}).click();
+ const findKiller=page.getByRole('group',{name:'Find Ships'}).getByRole('button',{name:/Find .*Planet-Killer/});
+  // Find toggles focus; clear any automatic acting-unit focus before selecting.
+  await page.getByRole('button',{name:'Show Whole Map',exact:true}).click();
+  await findKiller.click();
  await page.waitForFunction(()=>document.querySelector('.map3d-viewport')?.dataset.beamPreviewHexCount==='4');
  await page.screenshot({path:'browser-screens/planet-cracker-3d-preview.png'});
  await page.locator('.battle .sectionhead select').selectOption('2d');

@@ -41,6 +41,8 @@ export function assertHullAcceptance(record){
    if(isSlicer(m.weaponId)){
     assert.deepEqual(barrel,{lastFiredTurn:-2,lastActivatedTurn:-1});
     const weapon=weaponRecord(m.weaponId);for(const rateOfFireTurns of [1,2,3])assert.equal(rateReadiness({weapon,history:barrel,turn:1,order:{rateOfFireTurns,mode:'Raking'}}).ready,true,m.id);
+   }else if(m.weaponId==='medium-blast-cannon'){
+    assert.deepEqual(barrel,{lastFiredTurn:0,lastActivatedTurn:1,ammo:{basic:20,penetrating:0,cluster:0}});
    }else assert.deepEqual(barrel,{lastFiredTurn:0,lastActivatedTurn:1});
   }
  }

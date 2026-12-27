@@ -16,7 +16,7 @@ export function validateTerrainHazards(input=[]){
  return input.map(h=>{
   if(!h||typeof h!=='object'||Array.isArray(h)||typeof h.id!=='string'||!h.id||h.id.length>80||ids.has(h.id)||!HAZARD_TYPES.includes(h.type))fail('Invalid terrain hazard');ids.add(h.id);
   if(h.planetDistance!==undefined&&!hasContinentalDistance(h))fail('Invalid continental planet distance');
-  if(!Array.isArray(h.hexes)||(!h.hexes.length&&!hasContinentalDistance(h))||h.hexes.length>(isGlobalBlackHole(h)?10240:10000)||h.hexes.some(x=>!hex(x)))fail('Terrain hazard requires valid hexes');
+  if(!Array.isArray(h.hexes)||(!h.hexes.length&&!hasContinentalDistance(h))||h.hexes.length>(isGlobalBlackHole(h)?11200:10000)||h.hexes.some(x=>!hex(x)))fail('Terrain hazard requires valid hexes');
   if(h.type==='moon'&&!moonModel(h.modelId)||h.type==='planet'&&!isPlanetModel(h.modelId)&&!isBlackHole(h))fail('Invalid planetary model');
   if(h.type==='planet'&&(!PLANET_EDGES.includes(h.boardEdge)||!int(h.curvature,0,2)))fail('Invalid planetary edge');
   if(h.type==='asteroid'&&hasAsteroidPlacement(h)&&!sameFootprint(h.hexes,asteroidFootprint(h)))fail('Individual asteroid hexes must match its footprint');

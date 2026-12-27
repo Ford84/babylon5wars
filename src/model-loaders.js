@@ -46,3 +46,5 @@ export function acquireModelAsset(model){
  return cache.acquire(model.format+':'+model.url+(model.sceneLibrary?':scenes':'')+(decoder?':decoder-'+decoderScopes.get(decoder):''),model);
 }
 export function modelCacheStats(){return cache.stats();}
+
+export function modelCacheAudit(){return cache.audit();}

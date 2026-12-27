@@ -16,10 +16,10 @@ test('every explicitly mapped dependency names an existing test',()=>{
 test('model, camera and artwork changes do not activate unrelated gameplay or dismissal',()=>{
  const asset=planPaths(['shared/ship-assets.mjs']);assert.deepEqual(asset.domainPlan.tests,files('ship-assets',...modelRegistrationTests));assert.deepEqual(asset.desktopScopes,[]);
  const geometry=planPaths(['src/showcase-model-geometry.js']);assert.deepEqual(geometry.domainPlan.tests,files('ship-assets','showcase-model-geometry'));assert.deepEqual(geometry.desktopScopes,[]);
- assert.deepEqual(planPaths(['src/showcase-camera.js']).desktopScopes,['showcase']);
+ assert.deepEqual(planPaths(['src/showcase-camera.js']).desktopScopes,[]);
  assert.deepEqual(planPaths(['src/showcase-camera.js']).domainPlan.tests,[]);
- assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,['dismissal','showcase']);
- assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,['dismissal']);
+ assert.deepEqual(planPaths(['src/ModelViewport.jsx']).desktopScopes,[]);
+ assert.deepEqual(planPaths(['src/ShowcaseSheet.jsx']).desktopScopes,[]);
  // Registry edits validate model associations and sizes, not historical battle tests.
  assert.deepEqual(planPaths(['public/models/ships/example.glb.gz']).domainPlan.tests,[]);
  assert.deepEqual(planPaths(['public/models/ships/example.glb.gz','shared/model-imports.json']).domainPlan.tests,files(...modelRegistrationTests,'showcase-model-geometry','visual-size-catalogue'));
@@ -42,11 +42,11 @@ test('rules changes select targeted dependency tests even when test filenames di
  const p=path=>domainTestPlan([path]);
  const minefieldTests=['battle-minefield','specialist-warfare','centauri-phase9h-source','automated-battle','fighter-ew','fighter-support','operations-module-architecture','advanced-movement-integration'];
  assert.deepEqual(p('shared/battle-command-movement.mjs').tests,files('movement-rules','advanced-movement','guided-combat','battle-phase-registry','hyperspace-currents','movement-legal-options-audit','shadow-destroyer-movement','first-one-environment-completion','hyperspace-scenario-setup','map-environment','planet-killer-stage5','terrain-editor','terrain-hazards','terrain-models','terrain-stage3','terrain-meteor-strikes','battle-dice','weapon-effects',...minefieldTests,'dew-mine-research','mine-attack-lifecycle','battle-tractors','captured-pilot-battle','carrier-registration','combat-flyer-integration','hangar-bays','shared-weapon-coordination','tractor-beams','jump-power','vorchan-operations'));
- assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('confederation-power-loss','weapon-targeting','fire-orders','guided-combat','shadow-primordial-battle-cruiser-stage6','plasma-charge-cycle','weapon-resolution'));
+ assert.deepEqual(p('shared/weapon-readiness.mjs').tests,files('tfs-system-monitor-cannon','confederation-power-loss','weapon-targeting','fire-orders','guided-combat','shadow-primordial-battle-cruiser-stage6','plasma-charge-cycle','weapon-resolution'));
  for(const path of ['shared/weapon-rate-of-fire.mjs','src/WeaponChargeStatus.jsx','src/weapon-charge-display.mjs']){
   assert.deepEqual(p(path).tests,files('plasma-charge-cycle','weapon-resolution','weapon-targeting'),path);
  }
- assert.deepEqual(p('shared/weapon-resolution.mjs').tests,files('confederation-power-loss','weapon-resolution','weapon-targeting','fire-orders','guided-combat','mass-driver-combat','mass-driver-integration'));
+ assert.deepEqual(p('shared/weapon-resolution.mjs').tests,files('tfs-system-monitor-cannon','confederation-power-loss','weapon-resolution','weapon-targeting','fire-orders','guided-combat','mass-driver-combat','mass-driver-integration'));
  assert.deepEqual(p('shared/terrain-hazards.mjs').tests,files('terrain-hazards','hyperspace-currents','map-environment','movement-rules','first-one-environment','first-one-environment-completion','advanced-defences','battle-scenarios','guided-combat','ballistic-integration','fighter-ew','advanced-movement-integration','terrain-editor','terrain-models','terrain-stage3','hyperspace-scenario-setup','planet-killer-stage5','terrain-meteor-strikes','battle-dice','weapon-effects'));
  assert.ok(p('shared/advanced-armour.mjs').tests.includes('tests/first-one-armour-completion.test.mjs'));
  assert.ok(p('shared/advanced-sensors.mjs').tests.includes('tests/first-one-sensor-completion.test.mjs'));
@@ -78,7 +78,7 @@ test('mixed changes union all relevant dependencies and keep source-only imports
  const expected=[...new Set(paths.flatMap(p=>domainTestPlan([p]).tests))].sort();
  const plan=planPaths(paths);
  assert.deepEqual(plan.domainPlan.tests,expected);
- assert.deepEqual(plan.desktopScopes,['showcase']);
+ assert.deepEqual(plan.desktopScopes,[]);
  const hull='shared/ships/earth/example.mjs';
  assert.deepEqual(planPaths([hull]).domainPlan.tests,[]);
  assert.deepEqual(planPaths([hull,paths[0]]).domainPlan.tests,domainTestPlan([paths[0]]).tests);

@@ -858,3 +858,9 @@ before merging. Other Confederation hulls remain outside this acceptance.
 
 ## Light combat vessels in hyperspace terrain
 Agents of Gaming, *Kitchen Sink*, §9.1.4 printed p.156 treats LCVs as medium ships except where specified. §§12.5.9–10, Tables 14–15, printed pp.261–263 list no LCV exception. Waveform and whirlpool damage therefore use the medium multiplier of 2. First One resistance applies the existing medium-to-shuttle reduction where applicable. The ship remains an LCV for its other rules. Focused coverage is in tests/first-one-hyperspace-hazards.test.mjs and tests/hyperspace-waveform-battle.test.mjs.
+
+### External fighter rail criticals
+Babylon 5 Wars 2nd Edition Rules Compendium, PDF p. 64, External Fighter Rail Criticals. Roll one unmodified d20 per damaged supporting structure block at turn end. On 16–20 the owner loses one chosen attached rail and its aboard fighters. Individual box escape does not apply. See tests/guided-criticals.test.mjs.
+
+### Drazi orbital satellites — TFS9
+Dudroma A/B, Version 2: 2E/S8 p. 1; Dudroma-C, Version 1: 2E/S8 p. 1; Shodroma, Version 2: 2E/SF p. 1. The sheets supply the mount, damage, sensor, weapon and service data. Compendium printed p. 170 and Kitchen Sink §9.8 provide the shared unmanned OSAT control and pivot rules. TFS purchases require Drazi equipment. Standalone mines are deferred by request. See docs/tfs/drazi-satellite-source-review.md for source checksums and mapping.

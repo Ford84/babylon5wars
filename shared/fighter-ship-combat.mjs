@@ -112,9 +112,9 @@ export function replayFighterShipCSS({ship,comparison,realDamage,publicGroups=[]
 export function applyFighterShipVolley(state,preview,volley,choices={}){
  if(state.shipDestroyed)return {requiresChoice:false,state,trace:[],alreadyDestroyed:true};
  const geometry=preview.hitGeometry;
- const facingChoices=regenerativeGeometryChoices({hull:hullProfile(state.libraryId),attacker:geometry?.attacker,target:geometry?.target,attackerKind:'fighter-flight',weapon:preview.weapon,choice:choices.regenerativeFacing});
+ const facingChoices=regenerativeGeometryChoices({hull:hullProfile(state.libraryId),attacker:geometry?.attacker,target:geometry?.target,attackerKind:'fighter-flight',weapon:preview.weapon,choice:choices.regenerativeFacing,incoming:preview.direction});
  if(facingChoices)return {requiresChoice:true,choiceType:'regenerative',choices:facingChoices};
- const g=preview.hitGeometry,regen=applyRegenerativeFromGeometry({state,hull:hullProfile(state.libraryId),damage:{damage:volley.damage},attacker:g?.attacker,target:g?.target,attackerKind:'fighter-flight',weapon:preview.weapon,faceChoice:choices.regenerativeFacing});
+ const g=preview.hitGeometry,regen=applyRegenerativeFromGeometry({state,hull:hullProfile(state.libraryId),damage:{damage:volley.damage},attacker:g?.attacker,target:g?.target,attackerKind:'fighter-flight',weapon:preview.weapon,faceChoice:choices.regenerativeFacing,incoming:preview.direction});
  state=regen.state;
   const d=preview.advancedDefence?defensiveDamage({...preview.advancedDefence,damage:regen.damage.damage}):regen.damage;
  return applyVorchanStandardVolley({...(preview.hitGeometry??{}),state,turn:choices.diffuserTurn??preview.turn,attackerId:choices.diffuserAttackerId??preview.hitGeometry?.attacker?.id,diffuserJournal:choices.diffuserJournal??[],damage:d.damage,adaptiveArmour:d.adaptiveArmour??0,weaponCategory:preview.weaponCategory??preview.advancedDefence?.weaponCategory,weaponOrigin:preview.weaponOrigin??null,ionicProfile:preview.weapon?.confederationIonicProfile,attackerProfile:{firstOneTechnology:preview.firstOneWeapon===true},plasma:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='plasma',matter:(preview.weaponCategory??preview.advancedDefence?.weaponCategory)==='matter',incoming:preview.direction,locationRoll:volley.locationRoll,primaryRoll:volley.primaryRoll,shadowReroll:volley.shadowReroll??null,sideChoice:choices.sideChoice??null,systemChoice:choices.systemChoice??null});
@@ -123,7 +123,7 @@ export function applyFighterShipVolley(state,preview,volley,choices={}){
  // Resolve one successful fighter's linked group. Replay from original state if a choice is pending.
 export function applyFighterShipGroup(state,preview,group,choices={}){
  const g0=preview.hitGeometry;
- const facingChoices=regenerativeGeometryChoices({hull:hullProfile(state.libraryId),attacker:g0?.attacker,target:g0?.target,attackerKind:'fighter-flight',weapon:preview.weapon,choice:choices.regenerativeFacing});
+ const facingChoices=regenerativeGeometryChoices({hull:hullProfile(state.libraryId),attacker:g0?.attacker,target:g0?.target,attackerKind:'fighter-flight',weapon:preview.weapon,choice:choices.regenerativeFacing,incoming:preview.direction});
  if(facingChoices)return {requiresChoice:true,choiceType:'regenerative',choices:facingChoices};
  if(!Array.isArray(group?.volleys)||group.volleys.length!==preview.weapon.guns)throw new RangeError('Invalid fighter volley group');
  if(group.volleys.length>1&&!preview.weapon.linked)throw new RangeError('Unlinked weapons require separate groups');
@@ -133,7 +133,7 @@ export function applyFighterShipGroup(state,preview,group,choices={}){
  const results=[],exposures=[];
  for(const [gun,volley] of group.volleys.entries()){
   if(current.shipDestroyed)break;
-  const g=preview.hitGeometry,regen=applyRegenerativeFromGeometry({state:current,hull:hullProfile(current.libraryId),damage:{damage:volley.damage},attacker:g?.attacker,target:g?.target,attackerKind:'fighter-flight',weapon:preview.weapon,faceChoice:choices.regenerativeFacing});
+  const g=preview.hitGeometry,regen=applyRegenerativeFromGeometry({state:current,hull:hullProfile(current.libraryId),damage:{damage:volley.damage},attacker:g?.attacker,target:g?.target,attackerKind:'fighter-flight',weapon:preview.weapon,faceChoice:choices.regenerativeFacing,incoming:preview.direction});
   current=regen.state;
   const d=preview.advancedDefence?defensiveDamage({...preview.advancedDefence,damage:regen.damage.damage}):regen.damage;
   if(preview.advancedDefence&&d.damage>0)exposures.push({gun,weaponCategory:preview.advancedDefence.weaponCategory,damageBeforeArmour:d.damage});

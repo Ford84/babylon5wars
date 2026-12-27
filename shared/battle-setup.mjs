@@ -1,4 +1,5 @@
 export const MAP_PRESETS = Object.freeze({
+  tirrith_system: Object.freeze({columns:140,rows:80,shape:'rectangular',label:'Tirrith System (140 × 80)'}),
   standard: Object.freeze({columns: 20, rows: 32, label: 'Standard tactical sheet (20 × 32)'}),
   outer: Object.freeze({columns: 40, rows: 64, label: 'Outer Sphere (40 × 64)'}),
   inner: Object.freeze({columns: 80, rows: 128, label: 'Inner Sphere (80 × 128)'}),
