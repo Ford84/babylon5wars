@@ -4,7 +4,7 @@ export default {
  "schemaVersion": 2,
  "id": "drazi-shodroma-v2-2e-sf",
  "name": "Drazi Shodroma Armed Satellite",
- "faction": "Drazi",
+ "faction": "Drazi Freehold",
  "class": "osat",
  "dataRevision": 1,
  "source": {"publication":"Drazi Shodroma Armed Satellite","revision":"2: 2E/SF","page":1,"archiveMember":"drazi shodroma osat.pdf","sha256":"d203718a2d77265c16d0bb81bd99defacf5b8af2cd2a686971660b0eb4b2d832","classification":"official-aog"},

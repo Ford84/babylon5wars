@@ -4,7 +4,7 @@ export default {
  "schemaVersion": 2,
  "id": "drazi-dudroma-c-v1-2e-s8",
  "name": "Drazi Dudroma-C Defense Satellite",
- "faction": "Drazi",
+ "faction": "Drazi Freehold",
  "class": "osat",
  "dataRevision": 1,
  "source": {"publication":"Drazi Dudroma-C Defense Satellite","revision":"1: 2E/S8","page":1,"archiveMember":"drazi dudroma-c defense satellites.pdf","sha256":"175fb14f1efd1a4e221bb60a362f9616fdb3fcae10129b975aaff558aa5a5677","classification":"official-aog"},

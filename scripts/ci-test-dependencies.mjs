@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('tfs-final-integration',/^(?:tests\/tfs-final-integration\.test\.mjs|shared\/ships\/tirrith\/tfs-(?:blockade-runner|system-monitor)[a-z0-9-]*\.mjs)$/,'tfs-final-integration'),
  entry('drazi-osat-integration',/^(?:shared\/(?:drazi-osat-(?:layout|profile|source)|ships\/drazi\/drazi-(?:dudroma|shodroma)[a-z0-9-]*|weapons\/particle-hammer)\.mjs|scripts\/ship-capability-report\.mjs|tests\/drazi-osat-integration\.test\.mjs|public\/images\/drazi-(?:dudroma|shodroma)[a-z0-9-]*\.svg)$/,'drazi-osat-integration'),
  entry('drazi-osat-source',/^(?:shared\/drazi-osat-source\.mjs|tests\/drazi-osat-source\.test\.mjs)$/,'drazi-osat-source'),
  entry('narn-numeric-glyphs',/^(?:scripts\/narn-numeric-glyphs\.mjs|tests\/narn-numeric-glyphs\.test\.mjs|public\/images\/narn-(?:tlacran|tlos|lkarus|privateer-(?:lkarus|lshon(?:-pulse)?|tlaca)|dagkur)(?:-early)?-live\.svg)$/,'narn-numeric-glyphs'),

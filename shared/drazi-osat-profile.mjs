@@ -6,5 +6,5 @@ const sheets=Object.freeze({
  'drazi-shodroma-v2-2e-sf':'d203718a2d77265c16d0bb81bd99defacf5b8af2cd2a686971660b0eb4b2d832'
 });
 export function reviewedDraziOsatSource(h){
- return h?.faction==='Drazi'&&h.class==='osat'&&h.unmanned===true&&Object.hasOwn(sheets,h.id)&&h.source?.sha256===sheets[h.id];
+ return h?.faction==='Drazi Freehold'&&h.class==='osat'&&h.unmanned===true&&Object.hasOwn(sheets,h.id)&&h.source?.sha256===sheets[h.id];
 }
