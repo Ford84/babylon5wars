@@ -10,7 +10,7 @@ test('station and equipment inherit explicit human or AI ownership',()=>{
  for(const ownerId of ['p1','ai']){
  const [row]=registerTirrithStation([],players,'tirrith_system',{ownerId,blastLoadout:{w_33:{penetrating:1}},fighterFlights:{}},hull);
  assert.equal(row.owner_id,ownerId);assert.equal(row.private_state.trial.ownerId,ownerId);
- assert.deepEqual([row.q,row.r,row.speed],[11,103,0]);
+ assert.deepEqual([row.q,row.r,row.speed],[45,48,0]);
  assert.equal(row.private_state.trial.blastLoadout.w_33.penetrating,1);
  }
 });

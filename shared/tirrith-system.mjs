@@ -1,11 +1,12 @@
 import {newCondition} from './ship-condition.mjs';
 import {MAP_PRESETS,boardHexAt,boardContains} from './battle-setup.mjs';
 import {hexWorld} from './map-camera.mjs';
-export const TIRRITH_INSTALLATION_DISTANCE=116;
+import {tirrithStationHex,tirrithGateHex} from './tirrith-layout.mjs';
+export {TIRRITH_INSTALLATION_DISTANCE} from './tirrith-layout.mjs';
 export function tirrithInstallations(map=MAP_PRESETS.tirrith_system){
  if(map.columns!==140||map.rows!==80||map.shape!=='rectangular')return [];
- const station=boardHexAt(map,11,39);
- const gate={q:station.q+116,r:station.r-58};
+ const station=tirrithStationHex();
+ const gate=tirrithGateHex();
  if(!boardContains(map,station)||!boardContains(map,gate))throw new Error('Tirrith installation outside board');
  return [
   {id:'tirrith-freedom-station',label:'Freedom Station',kind:'station',hex:station,shipClassId:'civilian-freedom-station-2258',modelUrl:'/models/freedom-station.glb',diameter:30,yaw:0},

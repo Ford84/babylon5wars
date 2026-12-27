@@ -4,7 +4,7 @@ import {mkdir} from 'node:fs/promises';
 import {createPassiveBrowserBattle} from './create-ai-browser-battle.mjs';
 import {tirrithInstallations} from '../shared/tirrith-system.mjs';
 await mkdir('browser-screens',{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{}),args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 try{
  const page=await browser.newPage({viewport:{width:1280,height:900}});
  page.setDefaultTimeout(60000);
@@ -19,6 +19,10 @@ try{
  const saved=page.waitForResponse(r=>r.url().endsWith('/setup')&&r.request().method()==='POST');
  await page.getByLabel('Map Size',{exact:true}).selectOption('tirrith_system');
  assert.equal((await saved).status(),200);
+ const preview=page.getByRole('region',{name:'Tirrith fixed installations'});
+ await preview.waitFor();
+ assert.equal(await preview.getByRole('img',{name:/Freedom Station beside the moon/}).count(),1);
+ assert.equal(await preview.getByText('Jump Gate',{exact:true}).count(),1);
  const fleet=page.locator('section.panel').filter({has:page.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.getByLabel('Fleet Race',{exact:true}).selectOption('civilian');
  await fleet.getByLabel('Fleet Ship List',{exact:true}).selectOption('civilian-freedom-station-2258');

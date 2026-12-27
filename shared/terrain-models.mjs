@@ -1,3 +1,4 @@
+import {TIRRITH_STATION_EDGE_COLUMN} from './tirrith-layout.mjs';
 import {isGlobalBlackHole,isCloseBlackHole,CLOSE_BLACK_HOLE_EDGE} from './black-hole-battlefield.mjs';
 // Terrain assets are independent of ship/SCS registration. Geometry is visual;
  // the server-owned hex lists remain the authoritative terrain footprint.
@@ -192,9 +193,10 @@ export function closeBlackHolePlacement(map){
 export const isTirrithBoard=map=>map?.columns===140&&map?.rows===80&&map?.shape==='rectangular';
 export function tirrithCelestialPlacement(map){
  if(!isTirrithBoard(map))return [];
- const edge=planetaryEdgeHexes(map,'top',0),a=pos(edge[0]),b=pos(edge.at(-1));
- const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2};
- const {normal}=planetGlobePlacement(map,{boardEdge:'top',curvature:0});
+ const edge=planetaryEdgeHexes(map,'left',0),a=pos(edge[0]),b=pos(edge.at(-1));
+ // Centre the lunar limb on the station's position on the left edge.
+ const mid=pos(boardHexAt(map,TIRRITH_STATION_EDGE_COLUMN,0));
+ const {normal}=planetGlobePlacement(map,{boardEdge:'left',curvature:0});
  const span=Math.hypot(b.x-a.x,b.z-a.z);
  const moonRadius=span*.20,planetRadius=moonRadius*3.67;
  const moonOffset=moonRadius*1.25-6;

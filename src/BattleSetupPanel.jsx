@@ -1,3 +1,4 @@
+import TirrithMapPreview from './TirrithMapPreview.jsx';
 import {scenarioMapCells} from '../shared/planet-cracker-scenario-ui.mjs';
 import {ScenarioHexOverlay,ScenarioMapLegend} from './ScenarioMapOverlay.jsx';
 import {landscapePoint,landscapeBoardFrame} from '../shared/map-camera.mjs';
@@ -21,7 +22,7 @@ export default function BattleSetupPanel({game,user,mapPreset,onMapPresetChange,
  <div>Deployment<p>{game.deployment_mode==='meeting'?'Meeting Engagement':'Free Deployment'}</p></div>
  <label>Battlefield View<select value={mapMode} onChange={e=>onMapModeChange(e.target.value)}><option value="3d">3D Tactical Board</option><option value="2d">Classic 2D Board</option></select></label>
  {onTacticalGraphicsChange&&<TacticalGraphicsSelect value={tacticalGraphics} onChange={onTacticalGraphicsChange}/>}
- </div></section>;
+ </div><TirrithMapPreview preset={mapPreset}/></section>;
 }
 
 export function StartingPositions({mapPreset, positions, onChange, disabled,labels=[],environment,scenarioObjects,planetCrackerOptions,terrainHazards=[]}) {

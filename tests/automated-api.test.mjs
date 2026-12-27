@@ -391,7 +391,7 @@ test('all map presets persist, switch in setup, validate fleet bounds and start 
     d=(await call(path)).body;assert.equal(d.game.map_preset,next);
    }
    const entries=twoShipTestFleet(d.members,preset);
-   if(preset==='tirrith_system')entries.push({ownerId:d.members[0].user_id,catalogId:'civilian-freedom-station-2258',q:11,r:103,speed:0,facing:0,baseRotation:'clockwise',fighterFlights:{}});
+   if(preset==='tirrith_system')entries.push({ownerId:d.members[0].user_id,catalogId:'civilian-freedom-station-2258',q:45,r:48,speed:0,facing:0,baseRotation:'clockwise',fighterFlights:{}});
    const edge=boardHexAt(map,0,map.rows-1);
    entries[0]={...entries[0],...edge};
    assert.ok(boardContains(map,entries[0]));
