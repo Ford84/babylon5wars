@@ -240,3 +240,9 @@ Acceptance candidate submitted on PR #460. Integration checks: external-rail cri
 Existing fleet selection assigns the 2258 station to a participant, fixes its deployment at (11,103), and validates exactly one station. Battle initialisation installs the fixed gate and lunar hazard on the normal-space Tirrith board. The station and gate retain their existing equipment, damage and persistence systems.
 
 Added tests/tfs-station-gate-integration.test.mjs for both participant assignments, fixed placement, gate activation and direction restrictions. Existing gate combat, persistence, fighter and ballistic tests remain applicable. The fixed gate permits normal-space entry to hyperspace. The fixed gate provides map departure to hyperspace. It has no destination board or return route in this scenario. Added integration coverage for opening and traversing the gate through the marked entry side. Additional starships are deferred. Acceptance awaits the GitHub gate on this revision.
+
+### TFS9 — Drazi equipment supplier policy (partial)
+
+Source: Raiders, Pirates & Privateers printed p. 28 specifies Drazi mines and OSATs exclusively. Added shared supplier validation for explicitly identified TFS fields and scenario force satellite deployments. Ordinary mixed fleets retain existing behaviour unless a force affiliation is supplied.
+
+The registered mine cards are Centauri. No verified Drazi mine cards or Drazi OSAT SCS are available in the current repository. The official B5W 2E FAQ corrects the FF Mine to structure 10, unarmed, but does not establish the full card. No fabricated profiles were added. Full TFS9 remains open pending source cards, registration and deployment, detection, damage, clearance, satellite control and AI acceptance. The checks on this PR cover only the supplier policy.
