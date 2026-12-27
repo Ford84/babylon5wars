@@ -7,3 +7,16 @@ Stage 3 CI (dcb9697) all three workflows passed. Stage 4 CI pending at creation.
 
 ## Revised provisional Varla Prido price — 5 December 2026
 Owner-selected test price: 1,475 CP, rounded from the v0.8 Centauri refit-model subtotal of 1,473.49 CP (830 published base + 128.49 estimated hardware changes + 515 crew/officer costs on the original base). The 13 Sentri remain 546 CP; equipped flagship 2,021 CP; unchanged other fleet units give 4,522 CP before optional equipment. The 8 dedicated weapon power, permanent +2 initiative and additional firing-arc effects remain unpriced; the quote remains incomplete and this is not a calibrated final price. Original Stage 4 values above are retained as historical records. No other hull, mechanics or production data changes.
+
+## Optional Churio bonuses
+
+Fleet selection offers Elite Crew for both Churio refits and Expert Navigator
+for Varla Prido. Both default to enabled for existing selections and presets.
+Deselecting a bonus applies standard crew or removes the navigator respectively
+for the entire battle. The security officer, permanent refit hardware and the
+recorded flagship initiative adjustment remain unchanged. The provisional
+scenario price subtracts the recorded individual enhancement cost of 415 CP
+for Elite Crew or 58 CP for the navigator on Varla Prido, and 225 CP for
+Elite Crew on the Mograth. These deductions retain the original provisional
+hardware valuation and rounding. Existing damage and fixed fighter complements
+are preserved.
