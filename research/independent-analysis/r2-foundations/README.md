@@ -62,3 +62,13 @@ Seven tests cover probability validation, an enumerated two-dice distribution, d
 - Map the relevant published game sequencing and decision boundaries to the abstract state model, documenting source references and unresolved interpretations.
 - Define an initial set of controlled scenarios and pre-register validation and sensitivity criteria.
 - Review the resulting foundation against the R2 objective before starting R3. The current synthetic tests establish mathematical behaviour only.
+
+## Continuation
+
+[Research protocol](PROTOCOL.md) defines the versioned contracts, source traceability limits and controlled reference cases. scenario.py validates declarations and claim-scoped eligibility. audit_baseline.py checks the frozen inventory boundary without releasing inputs. Run the audit with
+
+~~~sh
+python3 -B research/independent-analysis/r2-foundations/audit_baseline.py
+~~~
+
+Fourteen tests currently cover the probability operations, scenario contracts and inventory boundary. R2 remains open pending source verification and real-input eligibility decisions.

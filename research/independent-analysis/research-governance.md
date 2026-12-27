@@ -49,3 +49,7 @@ Latest verified predecessor operation R1B.1C.3D.3A.6: Vorlon checksum reconcilia
 ## R2 commencement — 27 December 2026
 
 The owner authorised beginning R2 in conversation. R1 remains qualified and its documented exceptions retain their restrictions. The initial research-only foundation is in [r2-foundations](r2-foundations/README.md). No independent CP values, calibration coefficients or production changes are authorised by this commencement. R2 acceptance remains open.
+
+## R2 continuation
+
+The [R2 protocol](r2-foundations/PROTOCOL.md) records the schema, inventory audit and synthetic reference cases. All 314 frozen decisions remain inventory-only. No catalogue input has been released for quantitative modelling. Source timing verification and real scenario acceptance remain open.
