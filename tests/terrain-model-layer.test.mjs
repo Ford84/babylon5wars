@@ -1020,3 +1020,17 @@ test('fixed installation models use calibrated world anchors, extent and yaw',as
   assert.equal(f.frames.size,0);
  }finally{f.layer.dispose();}
 });
+
+
+test('live gate retains its visible installation model while the assigned station is not duplicated',async()=>{
+ const f=fixture(()=>({ready:Promise.resolve(source()),release(){}}),null,{map:MAP_PRESETS.tirrith_system});
+ try{
+  f.layer.update([],'standard',null,[],[
+   {id:'assigned-station',public_state:{libraryId:'civilian-freedom-station-2258'}},
+   {id:'tirrith-jump-gate',fixedGate:true}
+  ]);
+  await settle();
+  const ids=[];f.scene.traverse(o=>{if(o.userData.tirrithInstallationId)ids.push(o.userData.tirrithInstallationId);});
+  assert.deepEqual(ids,['tirrith-jump-gate']);
+ }finally{f.layer.dispose();}
+});
