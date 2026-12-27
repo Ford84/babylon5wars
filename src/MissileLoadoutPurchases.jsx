@@ -1,12 +1,13 @@
 import React from 'react';
 import {SHIP_MISSILE_RACKS,SHIP_MISSILE_TYPES,purchaseMissileMagazine,magazineSpaces} from '../shared/ship-missile-technology.mjs';
 export default function MissileLoadoutPurchases({ship,loadout={},onChange}){
- if(ship?.faction!=='Earth Alliance')return null;
+ const tfs=ship?.faction==='Tirrith Free State'||ship?.faction==='tirrith-free-state'||['civilian-freedom-station','civilian-freedom-station-2258'].includes(ship?.id);
+ if(ship?.faction!=='Earth Alliance'&&!tfs)return null;
  const mounts=[...ship.weaponMounts.filter(m=>['class-s-missile-rack','class-l-missile-rack','class-a-missile-rack','class-b-missile-rack','class-r-missile-rack','class-so-missile-rack'].includes(m.weaponId)),...(ship.scs?.systems??ship.systems??[]).filter(s=>s.kind==='reload-rack').map(s=>({id:s.id,weaponId:'reload-rack'}))];
  if(!mounts.length)return null;
- return <details><summary>Ship Missile Loadouts</summary><p>Basic rounds are included. Special types replace magazine space and add combat points. Piercing missiles require four offensive EW against their target at impact.</p>{mounts.map(m=>{
+ return <details><summary>Ship Missile Loadouts</summary><p>Basic rounds are included. Special types replace magazine space and add combat points. {tfs?'TFS equipment is restricted to basic, heavy and anti-fighter missiles.':'Piercing missiles require four offensive EW against their target at impact.'}</p>{mounts.map(m=>{
  const rack=SHIP_MISSILE_RACKS[m.weaponId],current=loadout[m.id]??{[rack.defaultType]:rack.capacity};
- const codes=rack.onlyType?[rack.onlyType]:['B','F','H','A','L','P','X','M','C'];
+ const codes=(rack.onlyType?[rack.onlyType]:['B','F','H','A','L','P','X','M','C']).filter(code=>!tfs||['B','H','A'].includes(code));
  const change=(code,count)=>{
  const next={...current,[code]:count};
  if(code!==rack.defaultType){const excess=Math.max(0,magazineSpaces(next)-rack.capacity);next[rack.defaultType]=Math.max(0,(next[rack.defaultType]??0)-excess);}

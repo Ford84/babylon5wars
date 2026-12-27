@@ -107,9 +107,10 @@ const liveRacks=new Set(['class-s-missile-rack','class-l-missile-rack','class-a-
 export function purchaseShipMissiles(hull,loadouts={}){
  check(loadouts&&typeof loadouts==='object'&&!Array.isArray(loadouts),'Invalid ship missile loadouts');
  const mounts=[...(hull?.weaponMounts??[]).filter(m=>liveRacks.has(m.weaponId)),...(hull?.scs?.systems??hull?.systems??[]).filter(s=>s.kind==='reload-rack').map(s=>({id:s.id,weaponId:'reload-rack'}))];
- check(Object.keys(loadouts).every(id=>hull?.faction==='Earth Alliance'&&mounts.some(m=>m.id===id)),'Unknown or unsupported custom missile magazine');
+ const tfs=hull?.faction==='Tirrith Free State'||hull?.faction==='tirrith-free-state'||['civilian-freedom-station','civilian-freedom-station-2258'].includes(hull?.id);
+ check(Object.keys(loadouts).every(id=>(hull?.faction==='Earth Alliance'||tfs)&&mounts.some(m=>m.id===id)),'Unknown or unsupported custom missile magazine');
  let points=0;const magazines={};
- for(const m of mounts){const p=purchaseMissileMagazine(m.weaponId,Object.hasOwn(loadouts,m.id)?loadouts[m.id]:null,{executableOnly:true});magazines[m.id]=p.counts;points+=p.points;}
+ for(const m of mounts){const p=purchaseMissileMagazine(m.weaponId,Object.hasOwn(loadouts,m.id)?loadouts[m.id]:null,{executableOnly:true});check(!tfs||Object.keys(p.counts).every(code=>['B','H','A'].includes(code)),'TFS missile type not permitted');magazines[m.id]=p.counts;points+=p.points;}
  return {magazines,points};
 }
 // A launch announcement includes the rack, not its selected warhead. Misses

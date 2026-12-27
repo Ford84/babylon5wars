@@ -106,9 +106,10 @@ const leagueFighter=(id,name,faction,cls,year,ram,boxes,jink,thrust,init,off,for
 export const STAR_SNAKE_SOURCE=leagueFighter('drazi-star-snake-v2-2e-sf','Star Snake Light Fighter','Drazi','light fighter',2110,12,8,10,13,22,5,6,8,{forward:1,aft:1,port:1,starboard:1},fighterWeapon('light-particle-gun',2,true,{name:'Light Particle Blaster',class:'Particle',damage:'1d3+5',rangePenaltyPerHex:-2,firingArc:'standard-fighter-forward'}),265);
 export const KOIST_SOURCE=leagueFighter('gaim-koist-v2-2e-sf','Koist Medium Fighter','Gaim','medium fighter',2252,20,11,8,10,18,4,7,8,{forward:2,aft:1,port:3,starboard:3},fighterWeapon('fighter-light-particle-beam',2,true,{firingArc:'standard-fighter-forward'}),276);
 
+export const ITTAKA_SOURCE={...leagueFighter('gaim-ittaka-v3-2e-s6',"It'Taka Assault Shuttle",'Gaim','medium fighter',2251,20,12,0,9,9,2,8,7,{forward:2,aft:2,port:2,starboard:2},fighterWeapon('fighter-light-particle-beam',1,false,{firingArc:'standard-fighter-forward'}),1),combatPoints:30,fullFlightCombatPoints:180,selectable:false,source:{publication:"Gaim It'Taka Assault Shuttles",revision:'3: 2E/S6',page:1}};
 export const TFS_FIGHTER_IDS=Object.freeze([DELTA_V_SOURCE.id,DOUBLE_V_SOURCE.id,GORITH_FLIGHT_DATA.id,STAR_SNAKE_SOURCE.id,KOIST_SOURCE.id]);
 export const FREEDOM_DEFAULT_FIGHTERS=Object.freeze(Object.fromEntries(TFS_FIGHTER_IDS.map((id,i)=>[id,i===0?4:1])));
-export const FIGHTER_CATALOG=Object.freeze([STAR_SNAKE_SOURCE,KOIST_SOURCE,DELTA_V_SOURCE,DOUBLE_V_SOURCE,DELTA_V_BEAM_SOURCE,SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,SHADOW_MEDIUM_FIGHTER_SOURCE,...EARTH_FIGHTER_CATALOG,...CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable!==false)]);
+export const FIGHTER_CATALOG=Object.freeze([ITTAKA_SOURCE,STAR_SNAKE_SOURCE,KOIST_SOURCE,DELTA_V_SOURCE,DOUBLE_V_SOURCE,DELTA_V_BEAM_SOURCE,SENTRI_FLIGHT_DATA,RAZIK_FLIGHT_DATA,RUTARIAN_FLIGHT_DATA,RAZARIK_FLIGHT_DATA,SITARA_FLIGHT_DATA,NIAL_SOURCE,TISHAT_SOURCE,TISHANN_SOURCE,GORITH_FLIGHT_DATA,FRAZI_FLIGHT_DATA,TARZA_SOURCE,VORLON_HEAVY_FIGHTER_SOURCE,VORLON_ASSAULT_FIGHTER_STAGED,SHADOW_MEDIUM_FIGHTER_SOURCE,...EARTH_FIGHTER_CATALOG,...CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable!==false)]);
 const factionAliases=Object.freeze({'Centauri':'Centauri Republic'});
 const factionKey=value=>factionAliases[value]||value;
 // Server-owned, isolated test profiles. These never enter the purchase catalogue.
@@ -128,7 +129,9 @@ export function fighterHangarBoxCost(f){
 export function fighterComplementBoxes(flights){
  return (flights??[]).reduce((n,f)=>n+f.fighters.length*fighterHangarBoxCost(fighterFlightData(f.flightType)),0);
 }
+export function itTakaSpecialistEligible(ship){return ship?.id==='civilian-freedom-station-2258'&&ship.serviceYear>=ITTAKA_SOURCE.serviceYear&&hasIndependentBays(ship)&&ship.hangar.bays.some(b=>b.fighterInstallation==='internal'&&b.fighters>=ITTAKA_SOURCE.fighterCount&&bayAcceptsFighter(ship,b,ITTAKA_SOURCE));}
 export function fighterAllowedInHangar(ship,f){
+ if(f?.id===ITTAKA_SOURCE.id)return itTakaSpecialistEligible(ship);
  // Shadow fighters are essence purchases, not normal hangar occupants.
  // Do not open the ordinary hangar path on a staged Fighter Bomb profile.
  if(isShadowFighter(f)||hasFighterBombCarrier(ship))return false;
@@ -160,6 +163,6 @@ export function fighterPurchaseLimit(ship,f,selection={},reserved=0){
 export function fighterOptionsForCarrier(ship,{stagedAssault=false,stagedHistorical=false}={}){
  if(hasFighterBombCarrier(ship))return reviewedShadowFighterCarrier(ship)&&SHADOW_MEDIUM_FIGHTER_SOURCE.selectable!==false?[SHADOW_MEDIUM_FIGHTER_SOURCE]:[];
  const capacity=ship?.hangar?.fighters??0;
- const available=[...FIGHTER_CATALOG,...(stagedHistorical?CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable===false):[])].filter(f=>(f.selectable!==false||stagedHistorical&&historicalCentauriFighter(f.id))&&(f.fighterCount===6||isVorlonAssaultFighter(f))&&capacity>=fighterPurchaseBoxCost(f)&&fighterAllowedInHangar(ship,f));
+ const available=[...FIGHTER_CATALOG,...(stagedHistorical?CENTAURI_HISTORICAL_CONFIGURATIONS.filter(f=>f.selectable===false):[])].filter(f=>(f.selectable!==false||f.id===ITTAKA_SOURCE.id&&itTakaSpecialistEligible(ship)||stagedHistorical&&historicalCentauriFighter(f.id))&&(f.fighterCount===6||isVorlonAssaultFighter(f))&&capacity>=fighterPurchaseBoxCost(f)&&fighterAllowedInHangar(ship,f));
  return stagedAssault&&!available.some(f=>f.id===VORLON_ASSAULT_FIGHTER_STAGED.id)&&fighterAllowedInHangar(ship,VORLON_ASSAULT_FIGHTER_STAGED)?[...available,VORLON_ASSAULT_FIGHTER_STAGED]:available;
 }
