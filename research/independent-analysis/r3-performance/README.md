@@ -70,3 +70,15 @@ python3 -B -m unittest discover -s research/independent-analysis/r3-performance 
 
 The reference suite has 11 tests. All use abstract outcomes. Source-specific
 claims and catalogue input eligibility remain open.
+
+## Review and sensitivity
+
+evidence_audit.py checks the frozen release boundaries and summarises the
+supplemental authority labels. context.py decomposes variance into within-
+context and between-context terms. context_study.py demonstrates sensitivity
+to context weights using abstract outcomes. coverage_check.py checks fixed-
+sample intervals against exact binomial coverage on a finite grid.
+
+See [assessment](ASSESSMENT.md) for the working-stage decisions and the
+remaining source-specific hold. Full R3 acceptance is withheld. The
+reference suite now contains 20 tests.

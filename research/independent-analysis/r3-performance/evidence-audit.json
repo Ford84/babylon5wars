@@ -1,0 +1,18 @@
+{
+  "authority_review_counts": {
+    "AoG product corroborated": 11,
+    "HRT sheet": 4,
+    "RP2 sheet, release unresolved": 4,
+    "campaign refit": 3,
+    "custom design": 1
+  },
+  "decision": "hold",
+  "decisions": 314,
+  "quantitative_releases": 0,
+  "reason": "Inventory and product corroboration do not establish claim-level accuracy.",
+  "scope_counts": {
+    "excluded": 6,
+    "flight inventory only": 25,
+    "inventory only": 283
+  }
+}

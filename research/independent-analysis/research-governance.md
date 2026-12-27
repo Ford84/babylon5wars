@@ -70,3 +70,10 @@ and no CP calibration or production changes are authorised.
 The [fixed-sample reference study](r3-performance/README.md) adds bounded
 uncertainty intervals and reproducible synthetic comparisons. No catalogue
 inputs have been released and R3 acceptance remains open.
+
+## R3 review
+
+The [R3 assessment](r3-performance/ASSESSMENT.md) records the inventory audit,
+context sensitivity and uncertainty checks. Statistical reference work is
+complete. Full R3 acceptance remains open because no catalogue performance
+studies have been released. R4 has not started.

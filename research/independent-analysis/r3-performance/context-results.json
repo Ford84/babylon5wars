@@ -1,0 +1,53 @@
+[
+  {
+    "A_dominates_B": false,
+    "B_dominates_A": false,
+    "first_context_weight": "1/4",
+    "summaries": {
+      "A": {
+        "between": "27/16",
+        "mean": "13/4",
+        "within": "1/4"
+      },
+      "B": {
+        "between": "3/16",
+        "mean": "9/4",
+        "within": "3/4"
+      }
+    }
+  },
+  {
+    "A_dominates_B": false,
+    "B_dominates_A": false,
+    "first_context_weight": "1/2",
+    "summaries": {
+      "A": {
+        "between": "9/4",
+        "mean": "5/2",
+        "within": "1/2"
+      },
+      "B": {
+        "between": "1/4",
+        "mean": "5/2",
+        "within": "1/2"
+      }
+    }
+  },
+  {
+    "A_dominates_B": false,
+    "B_dominates_A": false,
+    "first_context_weight": "3/4",
+    "summaries": {
+      "A": {
+        "between": "27/16",
+        "mean": "7/4",
+        "within": "3/4"
+      },
+      "B": {
+        "between": "3/16",
+        "mean": "11/4",
+        "within": "1/4"
+      }
+    }
+  }
+]
