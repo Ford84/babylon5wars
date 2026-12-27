@@ -19,7 +19,7 @@ test('TFS8: external rails and internal bays retain distinct fighter eligibility
  assert.equal(bayAcceptsFighter(station,doubleRail,fighterFlightData(TFS_FIGHTER_IDS[0])),false);
 });
 test('TFS8: historical composition remains advisory',()=>{
- assert.equal(tfsHistoricalFighterComposition({'Delta-V':6,'Gorith':2,'Koist':2}).historical,true);
+ assert.equal(tfsHistoricalFighterComposition({'Delta-V':8,'Gorith':1,'Koist':1}).historical,true);
  assert.equal(tfsHistoricalFighterComposition({'Gorith':4}).historical,false);
  assert.equal(fighterAllowedInHangar(station,fighterFlightData('narn-gorith-v2-2e-sf')),true);
 });
