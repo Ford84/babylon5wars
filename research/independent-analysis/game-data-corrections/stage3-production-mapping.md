@@ -24,3 +24,20 @@ Each drive component is in the primary section and contains eight damage boxes. 
 5. Open a separate production PR only after authority and runtime mapping are demonstrated. Record exact diff, rollback and evidence. Never bulk-apply the other 223 flags.
 
 **Stage 3 status:** four Lupa production SCS mappings identified and candidate before/after prepared; source authority, runtime trace, test design implementation and remaining 223 findings are not yet completed. **No claim of Stage 3 final acceptance.**
+
+## Stage 3 expanded mapping — 27 December 2026
+
+The complete 227-finding register is now committed as [stage3-all-findings-production-register.jsonl](stage3-all-findings-production-register.jsonl). It retains each source reading, Stage 2 classification, exact finding field, matching production hull, SCS module and import JSON when an exact ID match exists, and an explicit **not authorised** production status.
+
+- **205/227** findings have an exact matching production hull path in the research-branch repository tree.
+- **22/227** findings lack an exact matching production hull path. These span eight identifiers: `centauri-primus-varla-prido`, `centauri-mograth-churio`, `centauri-ventrus-v1-2e-v6`, `centauri-ventrus-v1-2e-v6-2007`, `civilian-passenger-liner-v1-2e-rpp`, `centauri-kendari-v3-2e-wcr`, `centauri-kendari-v3-2e-wcr-1966`, `federation-constellation-v4-2e-st`. These are **unmapped**, not assumed absent from the simulator; aliases and manually defined hulls require separate investigation.
+- Stage 2 categories: 169 target-label semantics, 11 early refit labels, 11 historical refit labels, 11 intentional/custom version interval differences, 4 source/effective mismatches (Lupa), 13 arc geometry interpretations, 2 printed chart anomalies, 2 routing semantics, 3 missing source armour values, and 1 custom target label.
+- A matching hull file is a **path mapping only**: no per-record authority adjudication, effective hit-chart semantic equivalence or before/after gameplay correction is implied.
+
+### Lupa correction status
+
+Production correction proposal [PR #468](https://github.com/Ford84/babylon5wars/pull/468) changes the four Lupa drive-armour values from 3 to 4 in the SCS modules and import records, with a focused GitHub-only test. The original PDF is accessible in connected Drive; extracted PDF text confirms the publication and numerals but does not retain graphical placement. The PR therefore remains a draft pending visual authority review and CI. No Lupa change is merged by this research update.
+
+### Acceptance decision
+
+**Stage 3 production mapping is substantially populated but NOT certified complete.** Exact paths remain unresolved for 22 findings; independent source-authority adjudication and concrete before/after proposals are still required for the remaining discrepancies. No unsupported mass corrections should be applied. R2 remains untouched.
