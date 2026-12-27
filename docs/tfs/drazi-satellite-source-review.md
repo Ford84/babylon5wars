@@ -11,6 +11,8 @@ Source files supplied in the user's Dropbox Drazi folder. Reviewed the printed s
 
 The sheets show four satellites each. Each is an independent OSAT. The CP on the Shodroma sheet is explicitly per satellite.
 
+Dudroma A mounts two Particle Cannons, B two Heavy Plasma Cannons. Both have two Standard Particle Beams. Dudroma-C and Shodroma each have one main weapon and two Standard Particle Beams. The Heavy Plasma Cannon loses one damage per two hexes.
+
 ## Weapon tables
 
 | Sheet | Weapon | Damage | Range penalty | Fire control | Intercept | Rate |
