@@ -8,7 +8,8 @@ import {resolveFixedGateRequests} from '../shared/fixed-jump-gate-rules.mjs';
 import {jumpPointAllowsEntry} from '../shared/jump-direction.mjs';
 const players=[{user_id:'p1'},{user_id:'p2'}];
 function rows(owner){
- const ship={id:'escort',owner_id:'p2',label:'Escort',q:20,r:100,facing:1,speed:0,private_state:{trial:newVorchanTrialState('escort','p2',20,100,1)}};
+ const escortOwner=owner==='p1'?'p2':'p1';
+ const ship={id:'escort',owner_id:escortOwner,label:'Escort',q:20,r:100,facing:1,speed:0,private_state:{trial:newVorchanTrialState('escort',escortOwner,20,100,1)}};
  return registerTirrithStation([ship],players,'tirrith_system',{ownerId:owner},station);
 }
 test('TFS7: station ownership and fixed gate survive battle initialisation',()=>{
