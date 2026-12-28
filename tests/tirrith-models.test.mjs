@@ -46,3 +46,15 @@ test('Tirrith fixed celestial placement is deterministic, separated and scenario
  assert.deepEqual(terrainPhysicalObjects([]),[]);
  for(const [id,other] of Object.entries(MAP_PRESETS))if(id!=='tirrith_system')assert.deepEqual(tirrithCelestialPlacement(other),[]);
 });
+
+import {tirrithBackgroundDisplay,TIRRITH_EARTH_RADIUS_RATIO,TIRRITH_LUNAR_ORBIT_RADII,TIRRITH_MOON_VISUAL_SCALE} from '../shared/terrain-models.mjs';
+test('Tirrith uses an Earth–Moon scale and a distant orbit with a compressed background view',()=>{
+ const [planet,moon]=tirrithCelestialPlacement(MAP_PRESETS.tirrith_system);
+ const visibleMoon=moon.radius*TIRRITH_MOON_VISUAL_SCALE;
+ assert.ok(Math.abs(planet.radius/visibleMoon-TIRRITH_EARTH_RADIUS_RATIO)<1e-9);
+ assert.ok(Math.abs(Math.hypot(planet.x-moon.x,planet.z-moon.z)/visibleMoon-TIRRITH_LUNAR_ORBIT_RADII)<1e-8);
+ const display=tirrithBackgroundDisplay(planet,{x:moon.x,y:visibleMoon*10,z:moon.z});
+ assert.ok(display.radius<planet.radius);
+ assert.ok(Math.hypot(display.x-moon.x,display.z-moon.z)>2*Math.hypot(display.x-planet.x,display.z-planet.z));
+ assert.deepEqual(tirrithCelestialPlacement(MAP_PRESETS.tirrith_system)[1],moon);
+});

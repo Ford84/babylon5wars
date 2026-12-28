@@ -191,21 +191,39 @@ export function closeBlackHolePlacement(map){
  return {x:mid.x+normal.x*offset,z:mid.z+normal.z*offset,radius,normal,discRadius};
 }
 export const isTirrithBoard=map=>map?.columns===140&&map?.rows===80&&map?.shape==='rectangular';
+// Earth–Moon analogue. Tirrith's published radius and lunar orbit are unknown.
+// The existing displayed lunar radius is the scale reference for both bodies.
+export const TIRRITH_EARTH_RADIUS_RATIO=6371/1737.4;
+export const TIRRITH_LUNAR_ORBIT_RADII=384400/1737.4;
+export const TIRRITH_MOON_VISUAL_SCALE=1.25;
 export function tirrithCelestialPlacement(map){
  if(!isTirrithBoard(map))return [];
  const edge=planetaryEdgeHexes(map,'left',0),a=pos(edge[0]),b=pos(edge.at(-1));
- // Centre the lunar limb on the station's position on the left edge.
  const mid=pos(boardHexAt(map,TIRRITH_STATION_EDGE_COLUMN,0));
  const {normal}=planetGlobePlacement(map,{boardEdge:'left',curvature:0});
  const span=Math.hypot(b.x-a.x,b.z-a.z);
- const moonRadius=span*.20,planetRadius=moonRadius*3.67;
- const moonOffset=moonRadius*1.25-6;
- const planetOffset=moonOffset+moonRadius*1.25+planetRadius+moonRadius*.65;
+ const moonRadius=span*.20,visibleMoonRadius=moonRadius*TIRRITH_MOON_VISUAL_SCALE;
+ const moonOffset=visibleMoonRadius-6;
  const at=d=>({x:mid.x+normal.x*d,z:mid.z+normal.z*d});
+ const moonCentre=at(moonOffset);
  return [
-  {id:'tirrith-background',model:TIRRITH_MODEL,...at(planetOffset),radius:planetRadius},
-  {id:'tirrith-fixed-moon',model:{...LUNA_MODEL,stationary:true},...at(moonOffset),radius:moonRadius}
+  {id:'tirrith-background',model:TIRRITH_MODEL,...at(moonOffset+visibleMoonRadius*TIRRITH_LUNAR_ORBIT_RADII),
+   radius:visibleMoonRadius*TIRRITH_EARTH_RADIUS_RATIO,
+   backgroundAnchor:{...moonCentre,radius:visibleMoonRadius,normal}},
+  {id:'tirrith-fixed-moon',model:{...LUNA_MODEL,stationary:true},...moonCentre,radius:moonRadius}
  ];
+}
+// Orthographic tactical maps need a compressed background presentation. Preserve
+// the planet's angular size from the camera while keeping its physical orbit
+// in the placement record. The moon and all tactical hexes stay unchanged.
+export function tirrithBackgroundDisplay(body,camera){
+ const anchor=body.backgroundAnchor;
+ if(!anchor||!camera)return body;
+ const moonDistance=Math.hypot(camera.x-anchor.x,camera.y??0,camera.z-anchor.z);
+ const planetDistance=Math.hypot(camera.x-body.x,camera.y??0,camera.z-body.z);
+ const radius=body.radius*moonDistance/Math.max(1,planetDistance);
+ const offset=9*anchor.radius+radius;
+ return {...body,x:anchor.x+anchor.normal.x*offset,z:anchor.z+anchor.normal.z*offset,radius};
 }
 export function tirrithMoonHazard(map){
  const moon=tirrithCelestialPlacement(map).find(p=>p.id==='tirrith-fixed-moon');
