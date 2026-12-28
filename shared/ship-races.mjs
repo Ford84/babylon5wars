@@ -7,7 +7,6 @@ const baseRaces=[
  Object.freeze({id:'vorlon',label:'Vorlon',faction:'Vorlon Empire'}),
  Object.freeze({id:'confederation',label:'Confederation',faction:'Confederation'}),
  Object.freeze({id:'tirrith-free-state',label:'Tirrith Free State',faction:'Tirrith Free State'}),
- Object.freeze({id:'raiders',label:'Raiders',faction:'Raiders'}),
  Object.freeze({id:'civilian',label:'Civilian',faction:'Civilian'})
 ];
 const extraRaces=new Map();
