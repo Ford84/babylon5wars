@@ -1,0 +1,68 @@
+{
+  "earth-omega-v3-2e-sf": {
+    "record_digest_present": true,
+    "acceleration": true,
+    "pivot": true,
+    "roll": true,
+    "efficiency": true,
+    "surplus": true,
+    "initiative": true,
+    "defence": true,
+    "turn_ratio": true,
+    "turn_chart": true,
+    "delay_ratio": true,
+    "delay_chart": true
+  },
+  "centauri-primus-v3-2e-sf": {
+    "record_digest_present": true,
+    "acceleration": true,
+    "pivot": true,
+    "roll": true,
+    "efficiency": true,
+    "surplus": true,
+    "initiative": true,
+    "defence": true,
+    "turn_chart": true,
+    "delay_chart": true
+  },
+  "centauri-vorchan-v3-2e-sf": {
+    "record_digest_present": false,
+    "acceleration": true,
+    "pivot": true,
+    "roll": true,
+    "efficiency": true,
+    "surplus": true,
+    "initiative": true,
+    "defence": true,
+    "turn_chart": true,
+    "delay_chart": true
+  },
+  "minbari-sharlin-v3-2e-sf": {
+    "record_digest_present": true,
+    "acceleration": true,
+    "pivot": true,
+    "roll": true,
+    "efficiency": true,
+    "surplus": true,
+    "initiative": true,
+    "defence": true,
+    "turn_ratio": true,
+    "turn_chart": true,
+    "delay_ratio": true,
+    "delay_chart": true
+  },
+  "narn-gquan-v3-2e-sf": {
+    "record_digest_present": true,
+    "acceleration": true,
+    "pivot": true,
+    "roll": true,
+    "efficiency": true,
+    "surplus": true,
+    "initiative": true,
+    "defence": true,
+    "turn_ratio": true,
+    "turn_chart": true,
+    "delay_ratio": true,
+    "delay_chart": true
+  }
+}
