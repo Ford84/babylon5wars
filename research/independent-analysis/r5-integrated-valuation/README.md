@@ -21,3 +21,7 @@ Define evidence-backed hull state records, scenario assumptions, shared dependen
 ## Reproduction
 
 Run python3 -B -m unittest discover -s . -v from this directory.
+
+## Current assessment
+
+See [R5 acceptance](R5-ACCEPTANCE.md) for the qualified resource-framework certification and open full-valuation evidence.

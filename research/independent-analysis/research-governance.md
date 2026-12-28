@@ -85,3 +85,7 @@ studies have been released. R4 has not started.
 ## R4 acceptance
 
 [R4 certification](r4-defensive-operational/R4-ACCEPTANCE.md) records qualified acceptance of ordinary resource accounting and bounded representative comparisons. Catalogue-wide certification, individual exceptions and full integrated valuation remain open. R5 has not commenced. No production changes or Combat Point assignment are included.
+
+## R5 acceptance assessment
+
+[R5 certification](r5-integrated-valuation/R5-ACCEPTANCE.md) records qualified acceptance of the resource-state framework. Full integrated valuation remains open. R6 and R7 have not commenced. No production changes or independent Combat Point assignment are included.
