@@ -1,8 +1,8 @@
 import {newCondition} from './ship-condition.mjs';
 import {MAP_PRESETS,boardHexAt,boardContains} from './battle-setup.mjs';
 import {hexWorld} from './map-camera.mjs';
-import {tirrithStationHex,tirrithGateHex,tirrithHexDistance} from './tirrith-layout.mjs';
-export {TIRRITH_INSTALLATION_DISTANCE} from './tirrith-layout.mjs';
+import {tirrithStationHex,tirrithGateHex,tirrithHexDistance,TIRRITH_INSTALLATION_DISTANCE} from './tirrith-layout.mjs';
+export {TIRRITH_INSTALLATION_DISTANCE};
 export function tirrithInstallations(map=MAP_PRESETS.tirrith_system){
  if(map.columns!==140||map.rows!==80||map.shape!=='rectangular')return [];
  const station=tirrithStationHex();
