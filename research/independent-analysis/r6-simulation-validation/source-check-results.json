@@ -1,0 +1,81 @@
+{
+  "published": {
+    "p23-acceleration": {
+      "actual": 6,
+      "expected": 6,
+      "agrees": true
+    },
+    "p24-turn": {
+      "actual": 4,
+      "expected": 4,
+      "agrees": true
+    },
+    "p24-delay": {
+      "actual": 5,
+      "expected": 5,
+      "agrees": true
+    },
+    "p25-adjusted-delay": {
+      "actual": 3,
+      "expected": 3,
+      "agrees": true
+    },
+    "p40-protection": {
+      "actual": 4,
+      "expected": 4,
+      "agrees": true
+    },
+    "p41-overkill": {
+      "actual": 2,
+      "expected": 2,
+      "agrees": true
+    },
+    "p22-extra-thrust": {
+      "actual": 3,
+      "expected": 3,
+      "agrees": true
+    },
+    "p22-total-thrust": {
+      "actual": 15,
+      "expected": 15,
+      "agrees": true
+    }
+  },
+  "platforms": {
+    "earth-omega-v3-2e-sf": {
+      "balance": -22,
+      "expected_balance": -22,
+      "turn": 9,
+      "delay": 9,
+      "agrees": true
+    },
+    "centauri-primus-v3-2e-sf": {
+      "balance": -10,
+      "expected_balance": -10,
+      "turn": 6,
+      "delay": 6,
+      "agrees": true
+    },
+    "centauri-vorchan-v3-2e-sf": {
+      "balance": -2,
+      "expected_balance": -2,
+      "turn": 5,
+      "delay": 3,
+      "agrees": true
+    },
+    "minbari-sharlin-v3-2e-sf": {
+      "balance": -48,
+      "expected_balance": -48,
+      "turn": 12,
+      "delay": 9,
+      "agrees": true
+    },
+    "narn-gquan-v3-2e-sf": {
+      "balance": -13,
+      "expected_balance": -13,
+      "turn": 6,
+      "delay": 6,
+      "agrees": true
+    }
+  }
+}
