@@ -1,0 +1,37 @@
+diff --git a/tmp/b5r6-main/scripts/ai-battle-simulation.mjs b/tmp/b5r6-main/scripts/r6-ledger-temp.mjs
+index 45be86d..c2d3aa6 100644
+--- a/tmp/b5r6-main/scripts/ai-battle-simulation.mjs
++++ b/tmp/b5r6-main/scripts/r6-ledger-temp.mjs
+@@ -84,7 +84,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
+  const scenario=SCENARIOS[name];if(!scenario)throw new RangeError('Unknown scenario '+name);
+  const maxTurns=turnLimit??scenario.turns;
+  if(!Number.isInteger(maxTurns)||maxTurns<1||!Number.isInteger(actionLimit)||actionLimit<1||owners.some(id=>!['basic','passive'].includes(modes[id])))throw new RangeError('Invalid simulation limits or modes');
+- const die=seededDie(seed),started=performance.now(),timings=[],sides=Object.fromEntries(owners.map(id=>[id,metrics()]));
++ const ledger={scenario:name,seed,rolls:[],steps:[]}; const rawDie=seededDie(seed),die=sides=>{const result=rawDie(sides); ledger.rolls.push({sides,result}); return result;},started=performance.now(),timings=[],sides=Object.fromEntries(owners.map(id=>[id,metrics()]));
+  const rows=scenario.rows(),shadowOutpost=outpostScenarioFromRows(rows);
+  let s=createBattle(rows,players,scenario.map??'standard',{operations:scenario.operations,combatFlow:'automatic',initialDie:die,scenario:{vorlonStartingChargePolicy:'full',...scenario.scenario,...(shadowOutpost?{shadowOutpost}:{})}});
+  if(scenario.damage==='engine'){
+@@ -105,6 +105,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
+  const stationStart=s.ships.find(x=>trial(x).libraryId===FREEDOM);
+  const stationPosition=stationStart?{q:stationStart.q,r:stationStart.r}:null;
+  let stationTranslated=false;const stationTrace=[],siegeLaunches=[],siegeHangars=[];
++ ledger.initial=structuredClone(s);
+  const initial=Object.fromEntries(s.ships.map(x=>[x.id,marked(x)]));
+  const ownerById=new Map(s.ships.map(x=>[x.id,x.owner_id]));
+  const fireTurns={red:new Set(),blue:new Set()},approaches=new Map(),overshootKeys=new Set();
+@@ -127,6 +128,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
+    // validated AI path as a solo opponent, selecting the required actor.
+    s=executeResearchStep({...s,journal:[],opponentBehaviour:modes[actor]},actor,null,die);
+   }catch(e){stop='command-error';error={turn,phase,actor,message:String(e.message??e),stack:e.stack?.split('\n').slice(0,8).join('\n')};break;}
++  ledger.steps.push({actor,turn,phase,events:structuredClone(s.journal??[]),state:structuredClone(s)});
+   timings.push(performance.now()-t0);actions++;sides[actor].actions++;
+   phaseCounts[phase]=(phaseCounts[phase]??0)+1;
+   for(const event of s.journal??[]){
+@@ -165,6 +167,7 @@ export function simulateBattle(name,{seed=1,turnLimit,actionLimit=20000,modes={r
+  const completedTurns=s.status==='finished'?s.turn:Math.max(0,s.turn-1);
+  for(const x of s.ships){const m=sides[x.owner_id];m.damageMarked+=Math.max(0,marked(x)-initial[x.id]);m.withdrawn+=Number(!!x.withdrawn);m.destroyed+=Number(effectiveCondition(trial(x),s.turn).shipDestroyed);}
+  for(const id of owners)sides[id].turnsWithoutFire=Math.max(0,completedTurns-[...fireTurns[id]].filter(t=>t<=completedTurns).length);
++ globalThis.__r6Ledger=ledger;
+  return {scenario:name,seed,modes,stop,error,winner:s.winner??null,completedTurns,turn:s.turn,phase:s.phase,actions,sides,phaseCounts,reasons,
+   ...(stationPosition?{stationTranslated,stationTrace}:{}),...(siegeInventory?{siegeInventory,siegeLaunches,siegeHangars}:{}),
+   shadowFlights:(s.fighterFlights??[]).filter(f=>f.flightType===SHADOW_FIGHTER).map(f=>({id:f.id,carrierId:f.carrierId,owner:f.owner_id,count:f.fighters.length,status:f.status,launchedTurn:f.launchedTurn})),
