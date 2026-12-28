@@ -1,0 +1,132 @@
+{
+  "earth-omega-v3-2e-sf": {
+    "steady_turn": {
+      "turn_thrust": 9,
+      "turn_delay": 9,
+      "thrust_demand": 9,
+      "extra_power_needed": 9,
+      "balance": -9,
+      "feasible": false
+    },
+    "accelerate_turn": {
+      "turn_thrust": 9,
+      "turn_delay": 9,
+      "thrust_demand": 12,
+      "extra_power_needed": 18,
+      "balance": -18,
+      "feasible": false
+    },
+    "loss_and_competition": {
+      "turn_thrust": 9,
+      "turn_delay": 9,
+      "thrust_demand": 12,
+      "extra_power_needed": 18,
+      "balance": -22,
+      "feasible": false
+    }
+  },
+  "centauri-primus-v3-2e-sf": {
+    "steady_turn": {
+      "turn_thrust": 6,
+      "turn_delay": 6,
+      "thrust_demand": 6,
+      "extra_power_needed": 0,
+      "balance": 0,
+      "feasible": true
+    },
+    "accelerate_turn": {
+      "turn_thrust": 6,
+      "turn_delay": 6,
+      "thrust_demand": 9,
+      "extra_power_needed": 6,
+      "balance": -6,
+      "feasible": false
+    },
+    "loss_and_competition": {
+      "turn_thrust": 6,
+      "turn_delay": 6,
+      "thrust_demand": 9,
+      "extra_power_needed": 6,
+      "balance": -10,
+      "feasible": false
+    }
+  },
+  "centauri-vorchan-v3-2e-sf": {
+    "steady_turn": {
+      "turn_thrust": 5,
+      "turn_delay": 3,
+      "thrust_demand": 5,
+      "extra_power_needed": 0,
+      "balance": 4,
+      "feasible": true
+    },
+    "accelerate_turn": {
+      "turn_thrust": 5,
+      "turn_delay": 3,
+      "thrust_demand": 7,
+      "extra_power_needed": 2,
+      "balance": 2,
+      "feasible": true
+    },
+    "loss_and_competition": {
+      "turn_thrust": 5,
+      "turn_delay": 3,
+      "thrust_demand": 7,
+      "extra_power_needed": 2,
+      "balance": -2,
+      "feasible": false
+    }
+  },
+  "minbari-sharlin-v3-2e-sf": {
+    "steady_turn": {
+      "turn_thrust": 12,
+      "turn_delay": 9,
+      "thrust_demand": 12,
+      "extra_power_needed": 24,
+      "balance": -24,
+      "feasible": false
+    },
+    "accelerate_turn": {
+      "turn_thrust": 12,
+      "turn_delay": 9,
+      "thrust_demand": 17,
+      "extra_power_needed": 44,
+      "balance": -44,
+      "feasible": false
+    },
+    "loss_and_competition": {
+      "turn_thrust": 12,
+      "turn_delay": 9,
+      "thrust_demand": 17,
+      "extra_power_needed": 44,
+      "balance": -48,
+      "feasible": false
+    }
+  },
+  "narn-gquan-v3-2e-sf": {
+    "steady_turn": {
+      "turn_thrust": 6,
+      "turn_delay": 6,
+      "thrust_demand": 6,
+      "extra_power_needed": 0,
+      "balance": 0,
+      "feasible": true
+    },
+    "accelerate_turn": {
+      "turn_thrust": 6,
+      "turn_delay": 6,
+      "thrust_demand": 9,
+      "extra_power_needed": 9,
+      "balance": -9,
+      "feasible": false
+    },
+    "loss_and_competition": {
+      "turn_thrust": 6,
+      "turn_delay": 6,
+      "thrust_demand": 9,
+      "extra_power_needed": 9,
+      "balance": -13,
+      "feasible": false
+    }
+  }
+}
