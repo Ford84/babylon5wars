@@ -1,3 +1,4 @@
+import {mountDeck} from './raider-carrier-deck.mjs';
 import {webglContextAudit} from './webgl-context-audit.mjs';
 import {installViewerWheel} from './viewer-wheel.mjs';
 import {MODEL_DEFAULTS,glbPreviewExtent} from '../shared/ship-assets.mjs';
@@ -33,7 +34,7 @@ export default function ModelViewport({ model, paused = false, canTogglePetals =
     renderer.domElement.addEventListener('webglcontextlost',lost);
     let alive = true;
     let frame = null;
-    let geometry = null, lease = null, tokenMaterial = null;
+    let deck = null, geometry = null, lease = null, tokenMaterial = null;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x071328);
     const commonScale=!!model.visualSizeCategory;
@@ -101,7 +102,9 @@ export default function ModelViewport({ model, paused = false, canTogglePetals =
     if(model.format==='token'){
       const shape=new THREE.Shape();const points=model.token==='civilian-passenger-liner'?[[-2,-10],[2,-10],[2,-7],[5,-5],[5,0],[8,4],[8,10],[3,7],[3,11],[1,11],[1,8],[-1,8],[-1,11],[-3,11],[-3,7],[-8,10],[-8,4],[-5,0],[-5,-5],[-2,-7]]:(model.token||model.id)==='primus'?[[-3,-10],[-1,-10],[-1,-3],[1,-3],[1,-10],[3,-10],[4,-2],[10,4],[9,7],[3,5],[2,11],[-2,11],[-3,5],[-9,7],[-10,4],[-4,-2]]:[[0,-2],[-2.4,-1],[-1.5,1.3],[0,2],[1.5,1.3],[2.4,-1]];points.forEach(([x,y],i)=>i?shape.lineTo(x,-y):shape.moveTo(x,-y));shape.closePath();geometry=new THREE.ExtrudeGeometry(shape,{depth:(model.token||model.id)==='primus'?1:.3,bevelEnabled:false});const mesh=new THREE.Mesh(geometry,tokenMaterial=new THREE.MeshStandardMaterial({color:0x805ba4,metalness:.35,roughness:.6}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(model.token==='civilian-passenger-liner'?1.25:(model.token||model.id)==='primus'?1.25:5);if(commonScale){mesh.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(mesh),size=b.getSize(new THREE.Vector3()),centre=b.getCenter(new THREE.Vector3()),factor=model.previewSize/glbPreviewExtent(model,size);mesh.position.sub(centre).multiplyScalar(factor);mesh.scale.multiplyScalar(factor);}addFormation(mesh);setStatus(model.label+countLabel+' · temporary tactical counter (3D model pending)');
     }else if(['glb','glb-gzip'].includes(model.format)){
-      (async()=>{lease=acquireModelAsset(model);const source=await lease.ready;if(!alive||contextLost)return;addGlbPreview({source,model,commonScale,group,formation,addFormation});setStatus(model.label+countLabel+' · drag to rotate · Shift + scroll to zoom');})().catch(()=>{if(alive&&!contextLost)setStatus('Model asset unavailable: '+model.label);});
+      (async()=>{lease=acquireModelAsset(model);const source=await lease.ready;if(!alive||contextLost)return;addGlbPreview({source,model,commonScale,group,formation,addFormation});
+      if(model.deckFighter){deck=mountDeck(group);deck?.preview();}
+      setStatus(model.label+countLabel+' · drag to rotate · Shift + scroll to zoom');})().catch(()=>{if(alive&&!contextLost)setStatus('Model asset unavailable: '+model.label);});
     }else (lease=acquireModelAsset(model)).ready.then(source=>{
       if(!alive||contextLost)return;
       const loaded=source.clone();
@@ -130,7 +133,7 @@ export default function ModelViewport({ model, paused = false, canTogglePetals =
       observer.disconnect();
       removeWheel();zoomRef.current=null;
       controls.dispose();
-      group.clear();lease?.release();geometry?.dispose();tokenMaterial?.dispose();
+      deck?.dispose();group.clear();lease?.release();geometry?.dispose();tokenMaterial?.dispose();
       material.dispose();
       grid.geometry.dispose();
       if (Array.isArray(grid.material)) grid.material.forEach((item) => item.dispose());
