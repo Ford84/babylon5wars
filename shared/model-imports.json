@@ -731,14 +731,18 @@
       "inputSha256": "c2a72fcd85dca3571a26d1073f24a35309983a0f0228b9dab65504b56aa4ca63"
     },
     "/models/ships/tfs-blockade-runner-textured.glb.gz": {
-      "sourceSha256": "5cc3bb20d85deeee5b5eecd5fea83e49eb16c81c1f72f2e21033ef095c4b70c3",
-      "previousHashes": [],
-      "inputSha256": "2e14cad7fda7265c3345224cf472ac3dd581f66b41d6fef2bf0a61113e797fb6"
+      "sourceSha256": "77df95b9fddf252d265bb68f7aff0ee58f4b5127a1470e8554449d3217507147",
+      "previousHashes": [
+        "5cc3bb20d85deeee5b5eecd5fea83e49eb16c81c1f72f2e21033ef095c4b70c3"
+      ],
+      "inputSha256": "77df95b9fddf252d265bb68f7aff0ee58f4b5127a1470e8554449d3217507147"
     },
     "/models/ships/tfs-system-monitor-textured.glb.gz": {
-      "sourceSha256": "cbcdaf2cf7ce62cb1ab5f43ae345a0cc404590df0fdc3c390e74645b7e1a885c",
-      "previousHashes": [],
-      "inputSha256": "b0bcdb2f0f5ea4c4ea84054660661f2d0242573cd5bbb19ab8e78c137271027a"
+      "sourceSha256": "470bcb2ca1abc96fdf4b5d9390647466c1155668d793614744ae8350cfbc47c0",
+      "previousHashes": [
+        "cbcdaf2cf7ce62cb1ab5f43ae345a0cc404590df0fdc3c390e74645b7e1a885c"
+      ],
+      "inputSha256": "470bcb2ca1abc96fdf4b5d9390647466c1155668d793614744ae8350cfbc47c0"
     },
     "/models/ships/raider-strike-carrier.glb.gz": {
       "sourceSha256": "35ed6ac2c5a58d04f14cf285dfde5d626a955a4c87f54e2d8e63aafb8613942e",
