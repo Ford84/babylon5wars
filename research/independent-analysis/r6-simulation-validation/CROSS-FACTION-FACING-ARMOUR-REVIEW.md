@@ -15,7 +15,7 @@ Four seed-42 cases at simulator main revision 3bd07ff42c894ee6330a2bda6ab6b8b7ba
 
 ## Reproduction
 
-Decompress the four evidence/*-seed42-full.json.gz files into a directory using names r6-ballistic-missile-ledger.json, r6-ballistic-mine-ledger.json, r6-vorlon-ledger.json and r6-shadow-cruiser-ledger.json. Run the four *-audit-reference.py scripts in this directory with that directory as the first argument. They check the recorded states and events against explicitly transcribed source values. The full ledgers include scenario states and random outcomes. Their timing values may differ on rerun.
+Decompress the four evidence/*-seed42-full.json.gz files into a directory using names r6-ballistic-missile-ledger.json, r6-ballistic-mine-ledger.json, r6-vorlon-ledger.json and r6-shadow-cruiser-ledger.json. Run the five *-audit-reference.py scripts in this directory with that directory as the first argument. They check the recorded states and events against explicitly transcribed source values. The full ledgers include scenario states and random outcomes. Their timing values may differ on rerun.
 
 ## Acceptance assessment
 
