@@ -12,6 +12,9 @@ export function shipAIRole(hull,trial=null){
  const name=hull?.name??'';
  if(!hull)return 'general';
  if((isStarbase(hull)||isOrbitalSatellite(hull))&&(hull.weaponMounts??[]).length>0)return 'stationary-combat';
+ // Freedom Station retains its civilian role when its weapons are absent,
+ // even when the scenario assigns it to the Tirrith faction.
+ if(isStarbase(hull)&&/^civilian-freedom-station(?:-2258)?$/.test(hull.id??''))return 'civilian';
  if(isCapacitorHull(hull))return 'capacitor';
  if(hull.elint)return 'scout';
  if(/\b(carrier|battle carrier|fleet carrier)\b/i.test(name)&&(hull.hangar?.fighters??0)>0)return 'carrier';

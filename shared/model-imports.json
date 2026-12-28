@@ -496,6 +496,20 @@
         0,
         0
       ]
+    },
+    {
+      "id": "raider-strike-carrier",
+      "label": "Raider Strike Carrier",
+      "faction": "Raiders",
+      "url": "/models/ships/raider-strike-carrier.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -729,6 +743,12 @@
         "cbcdaf2cf7ce62cb1ab5f43ae345a0cc404590df0fdc3c390e74645b7e1a885c"
       ],
       "inputSha256": "470bcb2ca1abc96fdf4b5d9390647466c1155668d793614744ae8350cfbc47c0"
+    },
+    "/models/ships/raider-strike-carrier.glb.gz": {
+      "sourceSha256": "35ed6ac2c5a58d04f14cf285dfde5d626a955a4c87f54e2d8e63aafb8613942e",
+      "previousHashes": [],
+      "inputSha256": "0224976aff331a91f2dbf84c0199a19a77e6260519979b9513af62921e5a0556",
+      "attribution": "Tyrel Lohr, Raider Strike Carrier RC2. Textured hull with 24 external fighter berths."
     }
   },
   "renames": [

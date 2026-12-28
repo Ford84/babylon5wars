@@ -172,3 +172,13 @@ export function configureCarrierHangar(h,selection={}){
  return {hull:{...h,hangar,...(assaultShuttleComplement?{assaultShuttleComplement}:{})},points:5*entries.reduce((n,[,v])=>n+Math.abs(v),0)};
 }
 export const configuredCarrierHull=(h,selection)=>configureCarrierHangar(h,selection??{}).hull;
+
+// A scenario may restrict the complement of an individual carrier without
+// changing the general catalogue or the physical rail capacities.
+export function carrierHullForTrial(h,trial={}){
+ const hull=configuredCarrierHull(h,trial.hangarConversions);
+ if(!trial.tirrithDeltaVOnly||h?.id!=='raider-strike-carrier-v3-2e-sf')return hull;
+ const id='raider-delta-v-v2-2e-rpp';
+ return {...hull,hangar:{...hull.hangar,allowedFighterIds:[id],bays:hull.hangar.bays.map(b=>
+  b.fighterInstallation?.startsWith('external-')?{...b,allowedFighterIds:[id]}:b)}};
+}
