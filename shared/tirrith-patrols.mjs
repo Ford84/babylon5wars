@@ -6,12 +6,12 @@ import {npcAttackAllowed} from './battle-ai-scenario.mjs';
 
 export const TIRRITH_PATROL_SPEED=4;
 export const TIRRITH_CONTACT_RADIUS=12;
-export const TIRRITH_CARRIER_ID='raider-strike-carrier';
+export const TIRRITH_CARRIER_ID='raider-strike-carrier-v3-2e-sf';
 const [delta,doubleV,gorith,starSnake]=TFS_FIGHTER_IDS;
 const flights=(id,n)=>Array.from({length:n},()=>id);
 export const TIRRITH_PATROL_ROSTER=Object.freeze([
  Object.freeze({id:'carrier',label:'Carrier Patrol',carrier:TIRRITH_CARRIER_ID,
-  // The RPG specifies 24 aboard without identifying their type. Scenario default.
+  // Tirrith restricts all 24 embarked fighters to standard Delta-V.
   carried:Object.freeze({[delta]:4}),escorts:Object.freeze([...flights(gorith,1),...flights(starSnake,1)])}),
  Object.freeze({id:'fighter',label:'Fighter Patrol',carrier:null,
   carried:Object.freeze({}),escorts:Object.freeze([...flights(gorith,1),...flights(doubleV,1),...flights(starSnake,1)])})
@@ -69,7 +69,7 @@ export function tirrithPatrolMarkers(state){
  if(!state)return [];
  return state.patrols.filter(p=>p.status==='en-route').map(p=>{
   const r=TIRRITH_PATROL_ROSTER.find(x=>x.id===p.rosterId);
-  return {id:p.id,label:r.label+' · '+(p.awaitingCarrier?'Carrier unavailable':p.mode==='standby'?'Standby':'Patrol'),kind:'patrol-marker',
+  return {id:p.id,label:r.label+' · '+(p.mode==='standby'?'Standby':'Patrol'),kind:'patrol-marker',
    q:p.q,r:p.r,facing:p.facing,visualOnly:true};
  });
 }
@@ -99,15 +99,15 @@ export function createTirrithEscortFlights(p,ownerId,speed=TIRRITH_PATROL_SPEED)
 }
 
 // Call once at the end of a completed turn, before attack records are cleared.
-// The carrier patrol must remain intact until its actual hull is registered.
-export function finishTirrithPatrolTurn(battle){
+// Carrier deployment is supplied by the battle controller to avoid a module cycle.
+export function finishTirrithPatrolTurn(battle,deployCarrier){
  const state=battle.tirrithPatrols;
  if(!state)return;
  for(const p of tirrithPatrolContacts(state,battle)){
   const roster=TIRRITH_PATROL_ROSTER.find(r=>r.id===p.rosterId);
   if(roster.carrier){
-   if(!p.awaitingCarrier){p.awaitingCarrier=true;battle.journal.push({turn:battle.turn,phase:battle.phase,type:'tirrith_patrol_carrier_pending',patrolId:p.id});}
-   continue;
+   if(typeof deployCarrier!=='function')throw new RangeError('Tirrith carrier deployment is required');
+   deployCarrier(battle,p,state.ownerId);
   }
   const flights=createTirrithEscortFlights(p,state.ownerId,state.speed);
   battle.fighterFlights??=[];

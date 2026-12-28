@@ -1,3 +1,4 @@
+import {carrierHullForTrial} from './hangar-bays.mjs';
 import {compulsoryEWForHull} from './compulsory-defensive-ew.mjs';
 import {surrenderPrompt} from './ship-surrender.mjs';
 import {npcAttackAllowed} from './battle-ai-scenario.mjs';
@@ -162,7 +163,7 @@ export function runPassiveActions(state,die=rollDie,{requiredActors,ccewEligible
     const f=currentMover(s),observation=aiObservation(s,id,null,command.type);
     const station=s.ships.find(x=>x.id===f.carrierId&&x.owner_id===id&&live(x,s.turn)&&shipAIRole(hullProfile(trial(x).libraryId))==='stationary-combat');
     const data=fighterFlightData(f.flightType),damaged=(data.faction==='Vorlon Empire'||!!station)&&f.fighters.some(x=>!x.destroyed&&!x.droppedOut&&(x.pilot==='injured'||x.damage>=Math.ceil(data.structureBoxes*.4)));
-    const home=damaged?s.ships.filter(x=>x.owner_id===id&&live(x,s.turn)&&fighterAllowedInHangar(hullProfile(trial(x).libraryId),data)&&!effectiveCondition(trial(x),s.turn).destroyedSystems.includes('hangar')&&!effectiveCondition(trial(x),s.turn).powerOff).sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id))[0]:null;
+    const home=damaged?s.ships.filter(x=>x.owner_id===id&&live(x,s.turn)&&fighterAllowedInHangar(carrierHullForTrial(hullProfile(trial(x).libraryId),trial(x)),data)&&!effectiveCondition(trial(x),s.turn).destroyedSystems.includes('hangar')&&!effectiveCondition(trial(x),s.turn).powerOff).sort((a,b)=>hexDistance(f,a)-hexDistance(f,b)||a.id.localeCompare(b.id))[0]:null;
     const position=x=>({id:x.id,q:x.q,r:x.r,speed:x.speed,facing:x.facing,motionFacing:trial(x).movement?.state?.motionFacing??x.facing});
     const shadowHome=data.specialRules?.shadowFighterBomb?aiShadowRendezvous(f,s.ships.filter(x=>x.id===f.carrierId&&x.owner_id===id&&live(x,s.turn)).map(x=>{const d=trial(x).condition.damage,di=d.specialist?.diffusers;const capacities=(di?.systems??[]).filter(y=>y.marked<y.boxes&&!y.repairLocked).map(y=>(di.segments??[]).filter(t=>t.systemId===y.id&&!t.destroyed).reduce((n,t)=>n+Math.max(0,t.capacity-t.stored),0));return {id:x.id,owner_id:x.owner_id,available:!!d.shadowBombs&&!d.shadowPhase?.escaped,activeLinks:(d.shadowBombs?.links??[]).filter(l=>l.status==='active').map(l=>l.id),capacity:Math.max(0,...capacities),position:position(x)};})):null;
     const recoveryCarrier=shadowHome??(home?position(home):station&&!observation.enemies.some(e=>!e.contactOnly&&!e.destroyed&&!e.withdrawn)&&!observation.enemyFighters.length?position(station):null);

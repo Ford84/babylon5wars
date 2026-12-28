@@ -21,7 +21,7 @@ import {createHyperspaceWhirlpoolObject} from './hyperspace-whirlpool-object.js'
 import {acquireModelAsset} from './model-loaders.js';
 import {markPlanetRenderLayer} from './earth-render-profile.js';
 import {prepareEarthMaterials,describeEarthAtmosphere,EARTH_MATERIAL_CAPTURE,earthMaterialDiagnostics,EARTH_4F_MATERIAL,applyEarth4FMaterials} from './earth-sketchfab-materials.js';
-import {terrainModelPlan,ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality,BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
+import {tirrithBackgroundDisplay,terrainModelPlan,ASTEROID_MODELS,ASTEROID_ROCK_LIBRARY,planetModelChoices,normalisePlanetQuality,BLACK_HOLE_MODEL} from '../shared/terrain-models.mjs';
 // Keep terrain outside the ship picking / combat token registry. The same
 // authoritative hex overlay remains available even when a GLB cannot load.
 const FIELD_ROCK=ASTEROID_MODELS['asteroid-10'];
@@ -227,7 +227,7 @@ export function createPlanetAnimation(source,content,periodSeconds){
  return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),seek:seconds=>mixer.setTime(seconds%periodSeconds),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
 export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,earth4FSettings=null,blackHoleSettings=()=>undefined,maxTextureSize=Infinity,maxAnisotropy=1,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),legacyMeteorVariants=false,visibilityTarget=typeof document==='undefined'?null:document}){
- const root=new THREE.Group();scene.add(root);
+ const root=new THREE.Group(),planetRecords=new Map();scene.add(root);
  let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true,whirlpoolObject=null,whirlpoolBoundariesVisible=true;
  const boundsByAnimation=new WeakMap(),activeAnimations=new Set();let view=null,refreshCelestialLOD=()=>{};
  // Absolute monotonic tab time is independent of frame rate, terrain rebuilds,
@@ -261,7 +261,20 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   const groups=graphics?visualBatches(plan,keys):[plan];
   for(const group of groups){const bounds=visualBounds(keys.flatMap(k=>group[k]??[])),obj=create(group);root.add(obj.root);addAnimation(obj,bounds,obj.root,true);}
  }
- function setView(camera,width,height,pixelRatio=1){view={camera,width,height,pixelRatio};syncCelestial();if(graphics){refreshActivity();refreshCelestialLOD();}}
+ const backgroundScales=new WeakMap();
+ function placeBackground(node,p){
+  if(!p.backgroundAnchor||!view)return;
+  const display=tirrithBackgroundDisplay(p,view.camera.position);
+  if(!backgroundScales.has(node))backgroundScales.set(node,node.scale.clone());
+  node.position.set(display.x,0,display.z);
+  node.scale.copy(backgroundScales.get(node)).multiplyScalar(display.radius/p.radius);
+ }
+ function setView(camera,width,height,pixelRatio=1){view={camera,width,height,pixelRatio};
+  for(const record of planetRecords.values()){
+   placeBackground(record.proxy,record.p);
+   if(record.current)placeBackground(record.current.outer,record.p);
+  }
+  syncCelestial();if(graphics){refreshActivity();refreshCelestialLOD();}}
  function tick(time){
   frame=null;if(disposed||!activeAnimations.size)return;
   if(!visible()){lastTime=null;return;}
@@ -281,8 +294,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
   for(const animation of animations)animation.dispose();animations=[];activeAnimations.clear();host.dataset.terrainCelestialPhases='[]';delete host.dataset.terrainCelestialSampleSeconds;host.dataset.terrainActiveAnimations='0';host.dataset.terrainAnimationObjects='0';
  }
  function release(lease){if(leases.delete(lease))lease.release();}
- function clear(){revision++;refreshCelestialLOD=()=>{};stopAnimations();gravityObject=null;whirlpoolObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
- function proxyPlanet(p){const geometry=new THREE.SphereGeometry(planetVisualRadius(p),48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);if(p.atmosphereRadius){const a=atmosphereFallback(p.atmosphereRadius);mesh.add(a.mesh);owned.push(...a.resources);}root.add(mesh);return mesh;}
+ function clear(){revision++;refreshCelestialLOD=()=>{};stopAnimations();planetRecords.clear();gravityObject=null;whirlpoolObject=null;root.clear();for(const resource of owned)resource.dispose();owned=[];for(const lease of leases)lease.release();leases.clear();far=0;}
+ function proxyPlanet(p){const geometry=new THREE.SphereGeometry(planetVisualRadius(p),48,24),material=new THREE.MeshStandardMaterial({color:p.model.colour,roughness:1});owned.push(geometry,material);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(p.x,0,p.z);if(p.atmosphereRadius){const a=atmosphereFallback(p.atmosphereRadius);mesh.add(a.mesh);owned.push(...a.resources);}placeBackground(mesh,p);root.add(mesh);return mesh;}
  function lodQuality(p,selected,previous){
   const tier=p.model.id==='planet-continental'?earth4FSettings?.()?.textureTier:0;
   if(tier&&[1,2,4,8].includes(tier))return ({1:'standard',2:'high',4:'4k',8:'ultra'})[tier];
@@ -293,7 +306,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  function update(hazards=[],quality='high',turn=null,scenarioObjects=[],ships=[]){
   const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),meteor=meteorSwarmPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),waveforms=waveformModelPlan(map,scenarioObjects),whirlpool=whirlpoolModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,meteor,dust,dark,gravity,energy,rapids,waveforms,whirlpool,selectedQuality,ships.some(s=>s.id==='tirrith-freedom-station'||s.public_state?.libraryId==='civilian-freedom-station-2258')]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision,queue=[];let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0,fieldHexes=0,fieldCount=0,fieldBatches=0,individualCount=0,individualBatches=0;
-  const planetAssets=new Map(),earthDiagnostics=new Map(),planetAnimations=new Map(),atmospheres=new Map(),planetRecords=new Map();
+  const planetAssets=new Map(),earthDiagnostics=new Map(),planetAnimations=new Map(),atmospheres=new Map();
   let nextJob=0,running=0;
   function pump(){while(active()&&running<graphics.loads&&nextJob<queue.length){const job=queue[nextJob++];running++;void Promise.resolve().then(job).finally(()=>{running--;pump();});}}
   host.dataset.terrainWhirlpoolHexes=String(whirlpool.hexCount);host.dataset.terrainWhirlpoolBands=JSON.stringify(whirlpool.bandCounts);host.dataset.terrainWhirlpoolStreams=String(whirlpool.streams.length);host.dataset.terrainWhirlpoolDirection=whirlpool.centre?(whirlpool.centre.clockwise?'clockwise':'anticlockwise'):'';host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);
@@ -339,7 +352,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
       }
       const [source,...layers]=sources;
       const {outer,content,layerContents}=centreModel(source,p.radius*2,layers,choice.renderProfile==='earth');
-      outer.position.set(p.x,0,p.z);
+      outer.position.set(p.x,0,p.z);placeBackground(outer,p);
       const contents=[content,...layerContents];
       for(let i=0;!p.model.stationary&&i<sources.length;i++){
        const spin=createPlanetAnimation(sources[i],contents[i],PLANET_ROTATION_PERIOD_SECONDS[p.model.id]);
@@ -409,7 +422,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
    });
   }
   const installations=tirrithInstallationVisuals(map);
-  host.dataset.tirrithInstallations=JSON.stringify(installations.map(o=>({id:o.id,hex:o.hex,x:o.x,z:o.z,diameter:o.diameter,yaw:o.yaw})));
+  host.dataset.tirrithInstallations=JSON.stringify(installations.map(o=>({id:o.id,hex:o.hex,x:o.x,z:o.z,diameter:o.diameter,pitch:o.pitch??0,yaw:o.yaw})));
   host.dataset.tirrithInstallationsLoaded='0';
   const liveInstallationIds=new Set([...scenarioObjects,...ships].map(o=>o.id));
   for(const o of installations){
@@ -417,13 +430,14 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
    if(o.kind==='station'&&(liveInstallationIds.has(o.id)||ships.some(s=>s.public_state?.libraryId===o.shipClassId)))continue;
    load(o.model,source=>{
     const {outer}=centreModel(source,o.diameter);
-    outer.position.set(o.x,0,o.z);outer.rotation.y=o.yaw;
+    // Lay the gate's local Y struts on the map, then align them east–west.
+    outer.position.set(o.x,0,o.z);outer.rotation.set(o.pitch??0,o.yaw,0,'YXZ');
     outer.userData.tirrithInstallationId=o.id;
     root.add(outer);
     host.dataset.tirrithInstallationsLoaded=String(Number(host.dataset.tirrithInstallationsLoaded)+1);
    });
   }
-  const jobs=plan.planets.filter(p=>p.model.id!==BLACK_HOLE_MODEL.id).map(p=>{const proxy=proxyPlanet(p),record={p,proxy,current:null,requested:null,pending:false,failed:false};planetRecords.set(p.id,record);far=Math.max(far,Math.hypot(p.x,p.z)+Math.max(p.radius*2,p.atmosphereRadius??0));return enqueuePlanet(p,record,lodQuality(p,selectedQuality,null));});
+  const jobs=plan.planets.filter(p=>p.model.id!==BLACK_HOLE_MODEL.id).map(p=>{const proxy=proxyPlanet(p),record={p,proxy,current:null,requested:null,pending:false,failed:false};planetRecords.set(p.id,record);far=Math.max(far,p.backgroundAnchor?Math.hypot(p.backgroundAnchor.x,p.backgroundAnchor.z)+24*p.backgroundAnchor.radius:Math.hypot(p.x,p.z)+Math.max(p.radius*2,p.atmosphereRadius??0));return enqueuePlanet(p,record,lodQuality(p,selectedQuality,null));});
   refreshCelestialLOD=()=>{
    if(!graphics||!active())return;
    for(const record of planetRecords.values()){const desired=lodQuality(record.p,selectedQuality,record.requested);if(!record.pending&&desired!==record.requested)queue.push(enqueuePlanet(record.p,record,desired));}

@@ -3439,6 +3439,18 @@
         "schematic": "0f37a41f81324c7b7659349d9fe3696f1e08f35f58fbea5a21d27b1de76721ba",
         "editable": "f7cab3cc665af11cebcb214523e4e25748574b51bb62180eed87f00b0b5c1916"
       }
+    },
+    "raider-strike-carrier-v3-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "raider-strike-carrier-v3-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "0a05c4023432f04bbf85575a3efc0337df0db1ce56c1aea2d19ed7634dfa9578",
+      "sourceReview": "Compared the supplied Raider Strike Carrier Version 3: 2E/SF p.1 with the transcribed statistics, movement table, defence, weapon cards and eight numbered mounts, individual vector damage cells, armour and hit charts. Counted 24 external fighter positions on five rails attached to forward structure and two ten-box shuttle tracks. The forward chart prints 8 for the beam and 8–18 for structure; the specific beam entry takes precedence, leaving 9–18 for structure. Compendium Raider External Fighter Rails governs independent launch, doubled servicing time, escape and whole-rail criticals. Static lettering was outlined from the five bundled source faces and the generated sheet was rendered and inspected. No 3D model supplied.",
+      "recordSha256": "34171d2eafd49f11dc9a972d74f8eac5b10dd8ca67919c9fc52b7917703850db",
+      "assets": {
+        "schematic": "cd8a5092672e0be43c5d4ff6d100a52767b4481bcbe2b449ebff373eb5dffc59",
+        "editable": "7abdcd13134c1740367b5eac71340f91d20b21dbfeff38f0e7eddd8cbf037647"
+      }
     }
   }
 }

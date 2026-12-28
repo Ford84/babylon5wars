@@ -3,7 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
- entry('tirrith-patrols',/^(?:shared\/(?:tirrith-patrols|tirrith-layout|battle-initialisation|automated-battle|battle-view|map-unit-layout)\.mjs|src\/(?:main|Map2D|Map3D)\.jsx|src\/map-unit-size\.mjs|tests\/tirrith-patrols\.test\.mjs)$/,"tirrith-patrols"),
+ entry('tirrith-patrols',/^(?:shared\/(?:tirrith-patrols|tirrith-patrol-deployment|tirrith-layout|battle-initialisation|automated-battle|battle-view|map-unit-layout)\.mjs|src\/(?:main|Map2D|Map3D)\.jsx|src\/map-unit-size\.mjs|tests\/tirrith-patrols\.test\.mjs)$/,"tirrith-patrols"),
  entry('churio-bonus-options',/^(?:shared\/(?:churio-bonuses|churio-battle-damage|hull-registry|battle-initialisation|fleet-setup|private-fleet)\.mjs|worker\/(?:staging-routes|private-fleet)\.mjs|src\/FleetSetup\.jsx|tests\/churio-bonuses\.test\.mjs)$/,"churio-bonuses churio-fleet private-fleet fleet-setup"),
  entry('tfs-final-integration',/^(?:tests\/tfs-final-integration\.test\.mjs|shared\/ships\/tirrith\/tfs-(?:blockade-runner|system-monitor)[a-z0-9-]*\.mjs)$/,'tfs-final-integration'),
  entry('drazi-osat-integration',/^(?:shared\/(?:drazi-osat-(?:layout|profile|source)|ships\/drazi\/drazi-(?:dudroma|shodroma)[a-z0-9-]*|weapons\/particle-hammer)\.mjs|scripts\/ship-capability-report\.mjs|tests\/drazi-osat-integration\.test\.mjs|public\/images\/drazi-(?:dudroma|shodroma)[a-z0-9-]*\.svg)$/,'drazi-osat-integration'),

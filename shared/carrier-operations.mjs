@@ -14,7 +14,7 @@ import {cargoRecoveryCompatible,nativeCargoCapacity,isCargoFlyer,hangarBoxCost,c
 import {cargoHangarView,prepareBattleCargoTransfer,commitBattleCargoTransfer,reconcileBattleCargo} from './battle-cargo.mjs';
 import {planFighterLaunches,launchFighterGroup,fighterRendezvousOptions,validateFighterRendezvous,applyFighterRendezvous,collectLaunchedFighters} from './partial-fighter-launch.mjs';
 import {isYacht,yachtCapacity} from './armed-yacht.mjs';
-import {hasIndependentBays,hangarBayStates,configuredCarrierHull,bayFits} from './hangar-bays.mjs';
+import {hasIndependentBays,hangarBayStates,carrierHullForTrial,bayFits} from './hangar-bays.mjs';
 import {carrierBayOptions,validateCarrierBayOrders} from './carrier-bay-operations.mjs';
 import {fighterRepairOccupants} from './fighter-repair.mjs';
 import {fighterHangarOptions,validateFighterHangar,applyFighterHangar,interruptFighterHangar} from './fighter-hangar.mjs';
@@ -35,7 +35,7 @@ import {failBattle as fail,recordBattleEvent as log} from './battle-state-access
 export function hangarOptions(s,ship){
  if(hasFighterBombCarrier(hullProfile(ship.private_state.trial.libraryId)))return shadowHangarOptions(s,ship);
  const t=ship.private_state.trial,e=effectiveCondition(t,s.turn),m=t.movement?.state||{};
- const hull=configuredCarrierHull(hullProfile(t.libraryId),t.hangarConversions),independent=hasIndependentBays(hull);
+ const hull=carrierHullForTrial(hullProfile(t.libraryId),t),independent=hasIndependentBays(hull);
  const hangar=hullSystems(t.libraryId).find(x=>x.id==='hangar'),capacity=independent?e.hangarCapacity:!hangar||e.destroyedSystems.includes('hangar')?0:Math.max(0,hangar.boxes-(t.condition.damage.tracks.hangar?.marked??0));
  const aboard=(s.shuttles||[]).filter(x=>x.carrierId===ship.id&&x.status==='aboard');
  const reasons=[];
@@ -128,7 +128,7 @@ function applyHangarImmediate(s,ship,{launch=[],recover=[],loss=[],launchFighter
  const weight=ids=>ids.reduce((n,id)=>n+(o.boxWeights?.[id]??1),0);
  if((o.occupiedBoxes??o.lossOptions.length)-weight(loss)-weight(launch)-weight(fighterLaunch.slots)+weight(recover)+weight(tractorRecover)+weight(recoverFighters)>o.capacity)fail('Insufficient intact hangar boxes');
  if(tractorRecover.some(id=>!o.tractorRecover.some(x=>x.id===id)))fail('Illegal tractor recovery');
- const hull=configuredCarrierHull(hullProfile(ship.private_state.trial.libraryId),ship.private_state.trial.hangarConversions);
+ const hull=carrierHullForTrial(hullProfile(ship.private_state.trial.libraryId),ship.private_state.trial);
  if(!o.bays){const incoming=o.tractorRecover.filter(x=>tractorRecover.includes(x.id)&&x.friendlyReturn).length;const staying=o.fighterSlots.filter(x=>!loss.includes(x.id)&&!fighterLaunch.slots.includes(x.id)).reduce((n,x)=>n+(x.boxes??1),0);if(incoming&&staying+weight(recoverFighters)+incoming>o.fighterSupport.capacity)fail('Fighter hangar capacity exceeded');}
  const bayPlan=validateCarrierBayOrders(hull,o,{loss,launch,launchFighters,launchFighterSlots:fighterLaunch.slots,recover,tractorRecover,recoverFighters,recoveryBays});
  if(bayPlan){
