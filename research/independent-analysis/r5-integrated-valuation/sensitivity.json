@@ -1,0 +1,480 @@
+{
+  "grid": {
+    "common=0,local=0,power=2": [
+      {
+        "turn": 1,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "4",
+        "any_available": "1"
+      }
+    ],
+    "common=0,local=0,power=4": [
+      {
+        "turn": 1,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "8",
+        "any_available": "1"
+      }
+    ],
+    "common=0,local=1/10,power=2": [
+      {
+        "turn": 1,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "99/25",
+        "any_available": "99/100"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "9639/2500",
+        "any_available": "9639/10000"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "926559/250000",
+        "any_available": "926559/1000000"
+      }
+    ],
+    "common=0,local=1/10,power=4": [
+      {
+        "turn": 1,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "36/5",
+        "any_available": "99/100"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "162/25",
+        "any_available": "9639/10000"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "729/125",
+        "any_available": "926559/1000000"
+      }
+    ],
+    "common=0,local=1/4,power=2": [
+      {
+        "turn": 1,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "15/4",
+        "any_available": "15/16"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "207/64",
+        "any_available": "207/256"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "2727/1024",
+        "any_available": "2727/4096"
+      }
+    ],
+    "common=0,local=1/4,power=4": [
+      {
+        "turn": 1,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "6",
+        "any_available": "15/16"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "9/2",
+        "any_available": "207/256"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "27/8",
+        "any_available": "2727/4096"
+      }
+    ],
+    "common=1/10,local=0,power=2": [
+      {
+        "turn": 1,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "18/5",
+        "any_available": "9/10"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "81/25",
+        "any_available": "81/100"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "729/250",
+        "any_available": "729/1000"
+      }
+    ],
+    "common=1/10,local=0,power=4": [
+      {
+        "turn": 1,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "36/5",
+        "any_available": "9/10"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "162/25",
+        "any_available": "81/100"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "729/125",
+        "any_available": "729/1000"
+      }
+    ],
+    "common=1/10,local=1/10,power=2": [
+      {
+        "turn": 1,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "891/250",
+        "any_available": "891/1000"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "780759/250000",
+        "any_available": "780759/1000000"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "675461511/250000000",
+        "any_available": "675461511/1000000000"
+      }
+    ],
+    "common=1/10,local=1/10,power=4": [
+      {
+        "turn": 1,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "162/25",
+        "any_available": "891/1000"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "6561/1250",
+        "any_available": "780759/1000000"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "531441/125000",
+        "any_available": "675461511/1000000000"
+      }
+    ],
+    "common=1/10,local=1/4,power=2": [
+      {
+        "turn": 1,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "27/8",
+        "any_available": "27/32"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "16767/6400",
+        "any_available": "16767/25600"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "1987983/1024000",
+        "any_available": "1987983/4096000"
+      }
+    ],
+    "common=1/10,local=1/4,power=4": [
+      {
+        "turn": 1,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "27/5",
+        "any_available": "27/32"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "729/200",
+        "any_available": "16767/25600"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "19683/8000",
+        "any_available": "1987983/4096000"
+      }
+    ],
+    "common=1/4,local=0,power=2": [
+      {
+        "turn": 1,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "3",
+        "any_available": "3/4"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "9/4",
+        "any_available": "9/16"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "27/16",
+        "any_available": "27/64"
+      }
+    ],
+    "common=1/4,local=0,power=4": [
+      {
+        "turn": 1,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "6",
+        "any_available": "3/4"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "9/2",
+        "any_available": "9/16"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "27/8",
+        "any_available": "27/64"
+      }
+    ],
+    "common=1/4,local=1/10,power=2": [
+      {
+        "turn": 1,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "297/100",
+        "any_available": "297/400"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "86751/40000",
+        "any_available": "86751/160000"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "25017093/16000000",
+        "any_available": "25017093/64000000"
+      }
+    ],
+    "common=1/4,local=1/10,power=4": [
+      {
+        "turn": 1,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "27/5",
+        "any_available": "297/400"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "729/200",
+        "any_available": "86751/160000"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "19683/8000",
+        "any_available": "25017093/64000000"
+      }
+    ],
+    "common=1/4,local=1/4,power=2": [
+      {
+        "turn": 1,
+        "expected_capacity": "4",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "45/16",
+        "any_available": "45/64"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "1863/1024",
+        "any_available": "1863/4096"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "73629/65536",
+        "any_available": "73629/262144"
+      }
+    ],
+    "common=1/4,local=1/4,power=4": [
+      {
+        "turn": 1,
+        "expected_capacity": "8",
+        "any_available": "1"
+      },
+      {
+        "turn": 2,
+        "expected_capacity": "9/2",
+        "any_available": "45/64"
+      },
+      {
+        "turn": 3,
+        "expected_capacity": "81/32",
+        "any_available": "1863/4096"
+      },
+      {
+        "turn": 4,
+        "expected_capacity": "729/512",
+        "any_available": "73629/262144"
+      }
+    ]
+  },
+  "matched": [
+    {
+      "common": "0",
+      "local": "1/5",
+      "rows": [
+        {
+          "turn": 1,
+          "expected_capacity": "4",
+          "any_available": "1"
+        },
+        {
+          "turn": 2,
+          "expected_capacity": "96/25",
+          "any_available": "24/25"
+        },
+        {
+          "turn": 3,
+          "expected_capacity": "2176/625",
+          "any_available": "544/625"
+        },
+        {
+          "turn": 4,
+          "expected_capacity": "47616/15625",
+          "any_available": "11904/15625"
+        }
+      ]
+    },
+    {
+      "common": "1/10",
+      "local": "1/9",
+      "rows": [
+        {
+          "turn": 1,
+          "expected_capacity": "4",
+          "any_available": "1"
+        },
+        {
+          "turn": 2,
+          "expected_capacity": "32/9",
+          "any_available": "8/9"
+        },
+        {
+          "turn": 3,
+          "expected_capacity": "6272/2025",
+          "any_available": "1568/2025"
+        },
+        {
+          "turn": 4,
+          "expected_capacity": "242176/91125",
+          "any_available": "60544/91125"
+        }
+      ]
+    },
+    {
+      "common": "1/5",
+      "local": "0",
+      "rows": [
+        {
+          "turn": 1,
+          "expected_capacity": "4",
+          "any_available": "1"
+        },
+        {
+          "turn": 2,
+          "expected_capacity": "16/5",
+          "any_available": "4/5"
+        },
+        {
+          "turn": 3,
+          "expected_capacity": "64/25",
+          "any_available": "16/25"
+        },
+        {
+          "turn": 4,
+          "expected_capacity": "256/125",
+          "any_available": "64/125"
+        }
+      ]
+    }
+  ]
+}
