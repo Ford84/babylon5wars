@@ -31,6 +31,8 @@ const TFS_TEXTURED_HULLS=Object.freeze({
  'tfs-system-monitor-v2-2e-sf2':'/models/ships/tfs-system-monitor-textured.glb.gz'
 });
 function attachReviewedModel(h){
+ if(h.id==='raider-strike-carrier-v3-2e-sf')return {...h,modelUrl:'/models/ships/raider-strike-carrier.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,
+  modelConfig:{...h.modelConfig,mapRotation:[-Math.PI/2,0,Math.PI],previewRotation:[-Math.PI/2,0,Math.PI]}};
  const tfsUrl=TFS_TEXTURED_HULLS[h.id];
  if(tfsUrl)return {...h,modelUrl:tfsUrl,modelFormat:'glb-gzip',modelDeferred:false,
   modelConfig:{...h.modelConfig,mapRotation:[-Math.PI/2,0,Math.PI],previewRotation:[-Math.PI/2,0,Math.PI]}};

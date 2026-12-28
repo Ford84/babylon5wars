@@ -107,7 +107,9 @@ function BattleApp(){
  const setup=patch=>action(async()=>{const map=patch.mapPreset??mapPreset,model=patch.modelId??modelId;if(detail?.game.status==='setup')await api('/games/'+gameId+'/setup','POST',{expectedRevision:detail.game.revision,mapPreset:map,modelId:model});setMap(map);setModel(model);});
  const {ships,shuttles,fighterFlights,mapUnits}=useMemo(()=>{
   const ships=detail?.ships||[],shuttles=detail?.shuttles||[],fighterFlights=(detail?.fighterFlights||[]).filter(x=>x.status==='deployed'&&x.fighters.some(f=>!f.destroyed&&!f.droppedOut));
-  return {ships,shuttles,fighterFlights,mapUnits:[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[]).filter(p=>!p.fixedGate),...(detail?.fixedInstallations??[]).map(p=>({...p,kind:'jump-point'})),...(detail?.ballisticMarkers||[])]};
+  return {ships,shuttles,fighterFlights,mapUnits:[...ships.filter(x=>!x.withdrawn&&!x.public_state?.condition?.shipDestroyed).map(s=>
+   s.public_state?.libraryId==='raider-strike-carrier-v3-2e-sf'
+    ?{...s,carrierFlights:(detail.fighterFlights??[]).filter(f=>f.carrierId===s.id)}:s),...shuttles.filter(x=>x.status==='deployed'),...fighterFlights,...(detail?.jumpPoints||[]).filter(p=>!p.fixedGate),...(detail?.fixedInstallations??[]).map(p=>({...p,kind:'jump-point'})),...(detail?.ballisticMarkers||[])]};
  },[detail]);
  const selectedUnit=mapUnits.find(x=>x.id===selected),current=ships.find(s=>s.id===selected)||ships.find(s=>s.id===(shuttles.find(x=>x.id===selected)?.carrierId??(detail?.fighterFlights??[]).find(x=>x.id===selected)?.carrierId))||ships.find(s=>s.owner_id===user?.id)||ships[0],active=!previewOnly&&detail&&detail.game.status!=='setup';
  const fullScreenAvailable=!!(token&&active&&detail.automated&&!detail.dimensionalBattle&&!detail.cssPreview);

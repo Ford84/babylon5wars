@@ -149,7 +149,7 @@ export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
  // These authored GLBs have a +Z bow; both views use the canonical -Z nose.
  if(NARN_HULL_MODELS[id])return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:presentationModelUrl(h),format:'glb-gzip',...h.modelConfig,mapRotation:[0,Math.PI,0],previewRotation:[0,Math.PI,0]},h);
- if(h.modelUrl)return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:presentationModelUrl(h),format:h.modelFormat||'glb-gzip',...h.modelConfig,...(consolidatedModel(h)?.assembly?{assembly:consolidatedModel(h).assembly}:{})},h);
+ if(h.modelUrl)return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:presentationModelUrl(h),format:h.modelFormat||'glb-gzip',...h.modelConfig,...(id==='raider-strike-carrier-v3-2e-sf'?{deckFighter:FIGHTER_MODELS['raider-delta-v-v2-2e-rpp']}:{}),...(consolidatedModel(h)?.assembly?{assembly:consolidatedModel(h).assembly}:{})},h);
  // Model-less imported hulls use a genuine generic tactical token, even when playable.
  if(h.modelDeferred===true||h.importContractVersion===2&&!h.mapToken)return withVisualSize({id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken||h.id,...h.modelConfig},h);
  if(h.mapToken)return withVisualSize({id:h.id,label:shipDisplayName(h.name)+' (Tactical Token)',faction:h.faction,format:'token',token:h.mapToken,...h.modelConfig},h);
