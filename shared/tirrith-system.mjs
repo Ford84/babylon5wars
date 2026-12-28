@@ -1,16 +1,17 @@
 import {newCondition} from './ship-condition.mjs';
 import {MAP_PRESETS,boardHexAt,boardContains} from './battle-setup.mjs';
 import {hexWorld} from './map-camera.mjs';
-import {tirrithStationHex,tirrithGateHex} from './tirrith-layout.mjs';
-export {TIRRITH_INSTALLATION_DISTANCE} from './tirrith-layout.mjs';
+import {tirrithStationHex,tirrithGateHex,tirrithHexDistance,TIRRITH_INSTALLATION_DISTANCE} from './tirrith-layout.mjs';
+export {TIRRITH_INSTALLATION_DISTANCE};
 export function tirrithInstallations(map=MAP_PRESETS.tirrith_system){
  if(map.columns!==140||map.rows!==80||map.shape!=='rectangular')return [];
  const station=tirrithStationHex();
  const gate=tirrithGateHex();
  if(!boardContains(map,station)||!boardContains(map,gate))throw new Error('Tirrith installation outside board');
+ if(tirrithHexDistance(station,gate)!==TIRRITH_INSTALLATION_DISTANCE)throw new Error('Tirrith installation distance must be 116 hexes');
  return [
   {id:'tirrith-freedom-station',label:'Freedom Station',kind:'station',hex:station,shipClassId:'civilian-freedom-station-2258',modelUrl:'/models/freedom-station.glb',diameter:30,yaw:0},
-  {id:'tirrith-jump-gate',label:'Jump Gate',kind:'jump-gate',hex:gate,modelUrl:'/models/jumpgate.glb',diameter:24,yaw:Math.PI/2}
+  {id:'tirrith-jump-gate',label:'Jump Gate',kind:'jump-gate',hex:gate,modelUrl:'/models/jumpgate.glb',diameter:24,pitch:Math.PI/2,yaw:Math.PI/2}
  ];
 }
 
