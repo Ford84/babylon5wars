@@ -1,0 +1,448 @@
+{
+  "trajectories": {
+    "earth-omega-v3-2e-sf": {
+      "steady": [
+        {
+          "turn": 1,
+          "budget_feasible": false,
+          "balance": -9,
+          "turn_thrust": 9,
+          "delay": 9,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -9,
+          "turn_thrust": 9,
+          "delay": 9,
+          "section_remaining": 20
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -9,
+          "turn_thrust": 9,
+          "delay": 9,
+          "section_remaining": 20
+        }
+      ],
+      "pressure": [
+        {
+          "turn": 1,
+          "budget_feasible": false,
+          "balance": -18,
+          "turn_thrust": 9,
+          "delay": 9,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -22,
+          "turn_thrust": 9,
+          "delay": 9,
+          "section_remaining": 18
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -26,
+          "turn_thrust": 9,
+          "delay": 9,
+          "section_remaining": 14
+        }
+      ],
+      "reduced_pressure": [
+        {
+          "turn": 1,
+          "budget_feasible": false,
+          "balance": -18,
+          "turn_thrust": 9,
+          "delay": 9,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -20,
+          "turn_thrust": 9,
+          "delay": 9,
+          "section_remaining": 20
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -22,
+          "turn_thrust": 9,
+          "delay": 9,
+          "section_remaining": 19
+        }
+      ]
+    },
+    "centauri-primus-v3-2e-sf": {
+      "steady": [
+        {
+          "turn": 1,
+          "budget_feasible": true,
+          "balance": 0,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": true,
+          "balance": 0,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        },
+        {
+          "turn": 3,
+          "budget_feasible": true,
+          "balance": 0,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        }
+      ],
+      "pressure": [
+        {
+          "turn": 1,
+          "budget_feasible": false,
+          "balance": -6,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -10,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 18
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -14,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 14
+        }
+      ],
+      "reduced_pressure": [
+        {
+          "turn": 1,
+          "budget_feasible": false,
+          "balance": -6,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -8,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -10,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 19
+        }
+      ]
+    },
+    "centauri-vorchan-v3-2e-sf": {
+      "steady": [
+        {
+          "turn": 1,
+          "budget_feasible": true,
+          "balance": 4,
+          "turn_thrust": 5,
+          "delay": 3,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": true,
+          "balance": 4,
+          "turn_thrust": 5,
+          "delay": 3,
+          "section_remaining": 20
+        },
+        {
+          "turn": 3,
+          "budget_feasible": true,
+          "balance": 4,
+          "turn_thrust": 5,
+          "delay": 3,
+          "section_remaining": 20
+        }
+      ],
+      "pressure": [
+        {
+          "turn": 1,
+          "budget_feasible": true,
+          "balance": 2,
+          "turn_thrust": 5,
+          "delay": 3,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -2,
+          "turn_thrust": 5,
+          "delay": 3,
+          "section_remaining": 18
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -6,
+          "turn_thrust": 5,
+          "delay": 3,
+          "section_remaining": 14
+        }
+      ],
+      "reduced_pressure": [
+        {
+          "turn": 1,
+          "budget_feasible": true,
+          "balance": 2,
+          "turn_thrust": 5,
+          "delay": 3,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": true,
+          "balance": 0,
+          "turn_thrust": 5,
+          "delay": 3,
+          "section_remaining": 20
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -2,
+          "turn_thrust": 5,
+          "delay": 3,
+          "section_remaining": 19
+        }
+      ]
+    },
+    "minbari-sharlin-v3-2e-sf": {
+      "steady": [
+        {
+          "turn": 1,
+          "budget_feasible": false,
+          "balance": -24,
+          "turn_thrust": 12,
+          "delay": 9,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -24,
+          "turn_thrust": 12,
+          "delay": 9,
+          "section_remaining": 20
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -24,
+          "turn_thrust": 12,
+          "delay": 9,
+          "section_remaining": 20
+        }
+      ],
+      "pressure": [
+        {
+          "turn": 1,
+          "budget_feasible": false,
+          "balance": -44,
+          "turn_thrust": 12,
+          "delay": 9,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -48,
+          "turn_thrust": 12,
+          "delay": 9,
+          "section_remaining": 18
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -52,
+          "turn_thrust": 12,
+          "delay": 9,
+          "section_remaining": 14
+        }
+      ],
+      "reduced_pressure": [
+        {
+          "turn": 1,
+          "budget_feasible": false,
+          "balance": -44,
+          "turn_thrust": 12,
+          "delay": 9,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -46,
+          "turn_thrust": 12,
+          "delay": 9,
+          "section_remaining": 20
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -48,
+          "turn_thrust": 12,
+          "delay": 9,
+          "section_remaining": 19
+        }
+      ]
+    },
+    "narn-gquan-v3-2e-sf": {
+      "steady": [
+        {
+          "turn": 1,
+          "budget_feasible": true,
+          "balance": 0,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": true,
+          "balance": 0,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        },
+        {
+          "turn": 3,
+          "budget_feasible": true,
+          "balance": 0,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        }
+      ],
+      "pressure": [
+        {
+          "turn": 1,
+          "budget_feasible": false,
+          "balance": -9,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -13,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 18
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -17,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 14
+        }
+      ],
+      "reduced_pressure": [
+        {
+          "turn": 1,
+          "budget_feasible": false,
+          "balance": -9,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        },
+        {
+          "turn": 2,
+          "budget_feasible": false,
+          "balance": -11,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 20
+        },
+        {
+          "turn": 3,
+          "budget_feasible": false,
+          "balance": -13,
+          "turn_thrust": 6,
+          "delay": 6,
+          "section_remaining": 19
+        }
+      ]
+    }
+  },
+  "embarked_inventory": {
+    "earth-omega-v3-2e-sf": {
+      "fighters": 24,
+      "shuttles": 2,
+      "flyers": null
+    },
+    "centauri-primus-v3-2e-sf": {
+      "fighters": 12,
+      "shuttles": 2,
+      "flyers": null
+    },
+    "centauri-vorchan-v3-2e-sf": {
+      "fighters": 0,
+      "shuttles": 2,
+      "flyers": null
+    },
+    "minbari-sharlin-v3-2e-sf": {
+      "fighters": 24,
+      "shuttles": 0,
+      "flyers": 4
+    },
+    "narn-gquan-v3-2e-sf": {
+      "fighters": 12,
+      "shuttles": 2,
+      "flyers": null
+    }
+  },
+  "abstract_redundancy": [
+    {
+      "turn": 1,
+      "expected_capacity": "4",
+      "any_available": "1"
+    },
+    {
+      "turn": 2,
+      "expected_capacity": "891/250",
+      "any_available": "891/1000"
+    },
+    {
+      "turn": 3,
+      "expected_capacity": "780759/250000",
+      "any_available": "780759/1000000"
+    }
+  ]
+}
