@@ -1,0 +1,47 @@
+{
+  "sourceSha256": "0a05c4023432f04bbf85575a3efc0337df0db1ce56c1aea2d19ed7634dfa9578",
+  "sourceReview": "The original single-page Version 3: 2E/SF PDF uses five unembedded faces. Compared PDF font identities and positioned glyphs with the bundled City Medium, Badloc ICG, OCR-A BT, Engravers Gothic BT and Omni Black files. Outlined actual bundled glyphs at source positions and inspected the rendered schematic. Browser font verification remains part of the consolidated gate.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body and weapon cards",
+      "samples": [
+        "Point Value: 400"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "ship title and counter",
+      "samples": [
+        "Raider Strike Carrier",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "system and armour ratings",
+      "samples": [
+        "4",
+        "5"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
+      ]
+    }
+  ]
+}
