@@ -1,0 +1,251 @@
+{
+  "simulatorRevision": "3bd07ff42c894ee6330a2bda6ab6b8b7bacae83b",
+  "scenario": "shadow-cruiser",
+  "seed": 42,
+  "segments": [
+    {
+      "event": {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "type": "raking_damage_assigned",
+        "attackId": "r1:slicer:1:slicer:1",
+        "shipId": "r1",
+        "targetId": "b1",
+        "index": 1,
+        "total": 9,
+        "damage": 15,
+        "trace": [
+          {
+            "systemId": "forward_structure",
+            "armour": 0,
+            "currentArmour": 5,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 15,
+            "marked": 15,
+            "damageOut": 0,
+            "armourLost": 0,
+            "destroyed": false
+          }
+        ]
+      },
+      "resolutionTargetDestroyed": false
+    },
+    {
+      "event": {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "type": "raking_damage_assigned",
+        "attackId": "r1:slicer:1:slicer:1",
+        "shipId": "r1",
+        "targetId": "b1",
+        "index": 2,
+        "total": 9,
+        "damage": 15,
+        "trace": [
+          {
+            "systemId": "plasma_forward",
+            "armour": 0,
+            "currentArmour": 4,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 15,
+            "marked": 10,
+            "damageOut": 5,
+            "armourLost": 0,
+            "destroyed": true
+          },
+          {
+            "systemId": "forward_structure",
+            "armour": 0,
+            "currentArmour": 5,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 5,
+            "marked": 5,
+            "damageOut": 0,
+            "armourLost": 0,
+            "destroyed": false
+          }
+        ]
+      },
+      "resolutionTargetDestroyed": false
+    },
+    {
+      "event": {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "type": "raking_damage_assigned",
+        "attackId": "r1:slicer:1:slicer:1",
+        "shipId": "r1",
+        "targetId": "b1",
+        "index": 3,
+        "total": 9,
+        "damage": 15,
+        "trace": [
+          {
+            "systemId": "forward_structure",
+            "armour": 0,
+            "currentArmour": 5,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 15,
+            "marked": 15,
+            "damageOut": 0,
+            "armourLost": 0,
+            "destroyed": false
+          }
+        ]
+      },
+      "resolutionTargetDestroyed": false
+    },
+    {
+      "event": {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "type": "raking_damage_assigned",
+        "attackId": "r1:slicer:1:slicer:1",
+        "shipId": "r1",
+        "targetId": "b1",
+        "index": 4,
+        "total": 9,
+        "damage": 15,
+        "trace": [
+          {
+            "systemId": "twin_nose_port",
+            "armour": 0,
+            "currentArmour": 3,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 15,
+            "marked": 6,
+            "damageOut": 9,
+            "armourLost": 0,
+            "destroyed": true
+          },
+          {
+            "systemId": "forward_structure",
+            "armour": 0,
+            "currentArmour": 5,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 9,
+            "marked": 9,
+            "damageOut": 0,
+            "armourLost": 0,
+            "destroyed": false
+          }
+        ]
+      },
+      "resolutionTargetDestroyed": false
+    },
+    {
+      "event": {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "type": "raking_damage_assigned",
+        "attackId": "r1:slicer:1:slicer:1",
+        "shipId": "r1",
+        "targetId": "b1",
+        "index": 5,
+        "total": 9,
+        "damage": 15,
+        "trace": [
+          {
+            "systemId": "hangar",
+            "armour": 0,
+            "currentArmour": 6,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 15,
+            "marked": 2,
+            "damageOut": 13,
+            "armourLost": 0,
+            "destroyed": true
+          },
+          {
+            "systemId": "primary_structure",
+            "armour": 0,
+            "currentArmour": 6,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 13,
+            "marked": 13,
+            "damageOut": 0,
+            "armourLost": 0,
+            "destroyed": false
+          }
+        ]
+      },
+      "resolutionTargetDestroyed": false
+    },
+    {
+      "event": {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "type": "raking_damage_assigned",
+        "attackId": "r1:slicer:1:slicer:1",
+        "shipId": "r1",
+        "targetId": "b1",
+        "index": 6,
+        "total": 9,
+        "damage": 15,
+        "trace": [
+          {
+            "systemId": "forward_structure",
+            "armour": 0,
+            "currentArmour": 5,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 15,
+            "marked": 4,
+            "damageOut": 11,
+            "armourLost": 0,
+            "destroyed": true
+          },
+          {
+            "systemId": "primary_structure",
+            "armour": 0,
+            "currentArmour": 6,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 11,
+            "marked": 11,
+            "damageOut": 0,
+            "armourLost": 0,
+            "destroyed": false
+          }
+        ]
+      },
+      "resolutionTargetDestroyed": false
+    },
+    {
+      "event": {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "type": "raking_damage_assigned",
+        "attackId": "r1:slicer:1:slicer:1",
+        "shipId": "r1",
+        "targetId": "b1",
+        "index": 7,
+        "total": 9,
+        "damage": 15,
+        "trace": [
+          {
+            "systemId": "primary_structure",
+            "armour": 0,
+            "currentArmour": 6,
+            "effectiveArmour": 0,
+            "armourMode": "ignore",
+            "damageIn": 15,
+            "marked": 4,
+            "damageOut": 11,
+            "armourLost": 0,
+            "destroyed": true
+          }
+        ]
+      },
+      "resolutionTargetDestroyed": true
+    }
+  ]
+}
