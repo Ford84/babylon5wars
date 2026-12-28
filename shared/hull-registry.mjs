@@ -35,7 +35,7 @@ function attachReviewedModel(h){
  if(tfsUrl)return {...h,modelUrl:tfsUrl,modelFormat:'glb-gzip',modelDeferred:false,
   modelConfig:{...h.modelConfig,mapRotation:[-Math.PI/2,0,Math.PI],previewRotation:[-Math.PI/2,0,Math.PI]}};
 
- if(['civilian-freedom-station','civilian-freedom-station-2258'].includes(h.id))return {...h,modelUrl:'/models/freedom-station.glb',modelFormat:'glb',modelDeferred:false,modelConfig:{mapSize:42,previewSize:84,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
+ if(['civilian-freedom-station','civilian-freedom-station-2258'].includes(h.id))return {...h,faction:'Tirrith Free State',modelUrl:'/models/freedom-station.glb',modelFormat:'glb',modelDeferred:false,modelConfig:{mapSize:42,previewSize:84,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
  if(['federation-constellation-v4-2e-st','confederation-constellation-v1-2e-st'].includes(h.id))return {...h,modelUrl:'/models/ships/federation-constellation.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{...h.modelConfig,mapRotation:[0,0,0],previewRotation:[0,0,0]}};
  // Station dimensions are provisional presentation only, never inferred from ramming.
  if(h.id===OUTPOST_ID)return {...h,modelUrl:'/models/ships/shadow-regeneration-outpost.glb.gz',modelFormat:'glb-gzip',modelDeferred:false,modelConfig:{mapSize:42,previewSize:84,mapRotation:[0,0,0],previewRotation:[0,0,0]}};

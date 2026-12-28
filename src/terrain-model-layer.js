@@ -409,7 +409,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
    });
   }
   const installations=tirrithInstallationVisuals(map);
-  host.dataset.tirrithInstallations=JSON.stringify(installations.map(o=>({id:o.id,hex:o.hex,x:o.x,z:o.z,diameter:o.diameter,yaw:o.yaw})));
+  host.dataset.tirrithInstallations=JSON.stringify(installations.map(o=>({id:o.id,hex:o.hex,x:o.x,z:o.z,diameter:o.diameter,pitch:o.pitch??0,yaw:o.yaw})));
   host.dataset.tirrithInstallationsLoaded='0';
   const liveInstallationIds=new Set([...scenarioObjects,...ships].map(o=>o.id));
   for(const o of installations){
@@ -417,7 +417,8 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
    if(o.kind==='station'&&(liveInstallationIds.has(o.id)||ships.some(s=>s.public_state?.libraryId===o.shipClassId)))continue;
    load(o.model,source=>{
     const {outer}=centreModel(source,o.diameter);
-    outer.position.set(o.x,0,o.z);outer.rotation.y=o.yaw;
+    // Lay the gate's local Y struts on the map, then align them east–west.
+    outer.position.set(o.x,0,o.z);outer.rotation.set(o.pitch??0,o.yaw,0,'YXZ');
     outer.userData.tirrithInstallationId=o.id;
     root.add(outer);
     host.dataset.tirrithInstallationsLoaded=String(Number(host.dataset.tirrithInstallationsLoaded)+1);
