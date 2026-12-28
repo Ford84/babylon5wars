@@ -4,7 +4,7 @@ import {hexWorld} from './map-camera.mjs';
 // Tactical display magnification shared with browser footprint checks.
 export const MAP_MODEL_SCALE=2;
 
-const isMarker = unit => unit.kind === 'ballistic-marker' || unit.kind === 'jump-point';
+const isMarker = unit => unit.kind === 'ballistic-marker' || unit.kind === 'jump-point' || unit.kind === 'patrol-marker';
 const defaultSize = unit => unit.kind === 'fighter-flight' ? 2 : unit.kind === 'shuttle' ? 3 : 14;
 
 // Rendering only. Coordinates and facing remain the authoritative game values.

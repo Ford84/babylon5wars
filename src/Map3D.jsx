@@ -102,6 +102,7 @@ function makeFighterFormation(flight,fighterGeometries,instancing=true){
 }
 
 function makeShuttleToken(){const group=new THREE.Group(),body=new THREE.Mesh(new THREE.ConeGeometry(3,9,3),new THREE.MeshStandardMaterial({color:0xffd98a}));body.rotation.x=-Math.PI/2;body.position.y=2;group.add(body);return group;}
+function makePatrolToken(){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(10,0.7,8,32),new THREE.MeshBasicMaterial({color:0x77d9bb}));ring.rotation.x=Math.PI/2;g.add(ring);const marker=new THREE.Mesh(new THREE.OctahedronGeometry(3),new THREE.MeshBasicMaterial({color:0x77d9bb}));marker.position.y=4;g.add(marker);return g;}
 function makeBallisticToken(){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(15,0.8,8,40),new THREE.MeshBasicMaterial({color:0xffb15b}));ring.rotation.x=Math.PI/2;g.add(ring);const marker=new THREE.Mesh(new THREE.OctahedronGeometry(3),new THREE.MeshBasicMaterial({color:0xffcf91}));marker.position.y=5;g.add(marker);return g;}
 
 export default function Map3D({ships,selected,actingId,setSelected,onOpenShipSheet,preset='standard',modelId=DEFAULT_VORCHAN_MODEL_ID,volley,environment,onRenderAudit,onPerformanceSample,auditFighters=false,auditTokens=false,useTacticalModels=true,useGpuCompression=true,preferGpuTextures=true,scenarioObjects,planetCrackerOptions,terrainHazards=[],turn=null,tacticalGraphics,onTacticalGraphicsChange,onGraphicsUnavailable,assetVerificationTier,benchmarkRenderer,hyperspaceSettings,mapVisualSettings,jumpPicker}){
@@ -297,6 +298,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
   const factory=token('vorchan',makeVorchan);let alive=true;
   const detailFor=s=>s.id===detailFocus?fullFactories.get(tacticalHullModelKey(s)):undefined;
   function describe(s){
+   if(s.kind==='patrol-marker'){const f=token('patrol',makePatrolToken);return {key:'patrol',asset:f,create:f};}
    if(s.kind==='ballistic-marker'){const f=token('ballistic',makeBallisticToken);return {key:'ballistic',asset:f,create:f};}
    if(s.fixedGate){const f=token('fixed-gate-pick',()=>{const g=new THREE.Group();const m=new THREE.Mesh(new THREE.CylinderGeometry(12,12,2,24),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));g.add(m);return g;});return {key:'fixed-gate-pick',asset:f,create:f};}
    if(s.kind==='jump-point')return {key:'jump:gold-v1',asset:jumpAnimator,create:()=>jumpAnimator.create(s)};
