@@ -310,7 +310,7 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
    const f=model?.token==='primus'?fallback:loaded||fallback;
    return {key:'hull:'+modelKey,asset:f,create:f};
   }
-  const removeUnit=({model,ring,indicators,pivot,guide,label})=>{disposeFormationInstances(model);scene.remove(ring);scene.remove(indicators,pivot,guide);if(model.userData.jumpPoint&&alive)jumpAnimator.retire(model);else scene.remove(model);};
+  const removeUnit=({model,ring,indicators,pivot,guide,label})=>{jumpAnimator.removeFixedGate(model);disposeFormationInstances(model);scene.remove(ring);scene.remove(indicators,pivot,guide);if(model.userData.jumpPoint&&alive)jumpAnimator.retire(model);else scene.remove(model);};
   const motionAnimation=createDemandAnimation({active:()=>alive&&!document.hidden&&!reducedMotion.matches&&contextGuard.canRender(renderer.getContext())&&inputs.current.preferences.animation!=='instant'&&hasAnimatedMotion(instances),draw:()=>render('motion'),interval:graphics?Math.ceil(1000/graphics.fps):33});
   const refreshMotion=()=>motionAnimation.refresh();
   document.addEventListener('visibilitychange',refreshMotion);reducedMotion.addEventListener('change',refreshMotion);
@@ -345,12 +345,13 @@ export default function Map3D({ships,selected,actingId,setSelected,onOpenShipShe
      }
      if(s.kind==='jump-point'&&!s.fixedGate)jumpAnimator.sync(model,s);
      model.position.set(x,1+stackHeight,z);
-     model.rotation.y=tacticalModelYaw(s.facing||0,hullFactories.has(tacticalHullModelKey(s))&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?tacticalHullModel(s):null);
+     model.rotation.y=s.fixedGate?0:tacticalModelYaw(s.facing||0,hullFactories.has(tacticalHullModelKey(s))&&!['jump-point','ballistic-marker','fighter-flight','shuttle'].includes(s.kind)?tacticalHullModel(s):null);
      model.userData.stationHorizontal=isHorizontalStation(s.public_state?.libraryId)&&!!(detailFor(s)||hullFactories.has(tacticalHullModelKey(s)));
      // Base facing is advanced by the tactical rotation rules, not wall-clock time.
      model.rotation.order='YXZ';
      model.rotation.x=0;
-     if(model.userData.stationHorizontal)model.rotation.z=0;
+     if(model.userData.stationHorizontal||s.fixedGate)model.rotation.z=0;
+     if(s.fixedGate)jumpAnimator.syncFixedGate(model,s);
      ring.userData.visualOnly=!!s.visualOnly;ring.userData.baseScale=Math.max(2.5,size*.58)/(s.kind==='shuttle'?6:9);ring.scale.setScalar(ring.userData.baseScale);ring.position.set(x,.1+stackHeight,z);ring.material=pivot.visible?pivotMaterial:inputs.current.actingId===id?actingRingMaterial:ringMaterial.get(inputs.current.selected===id);
     },
     remove:removeUnit
