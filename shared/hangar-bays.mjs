@@ -60,7 +60,7 @@ export function hangarBayStates(h,trial,{destroyedSystems=[],inactiveSystems=[],
 // Conversion of fighter/assault spaces is a paid fleet-setup option, not an implicit conversion.
 export function bayAcceptsFighter(h,b,f){
  if(!(b.fighters>0)||!f)return false;
- if(b.fighterInstallation==='external-standard'&&!['raider-delta-v-v2-2e-rpp','raider-delta-v-beam-v2-2e-rpp'].includes(f.id))return false;
+ if(b.fighterInstallation==='external-standard'&&!['raider-delta-v-v2-2e-rpp','raider-delta-v-beam-v2-2e-rpp'].includes(f.id)&&!b.allowedFighterIds?.includes(f.id))return false;
  if(b.fighterInstallation==='external-double-v'&&f.id!=='raider-double-v-v1-2e-rpp')return false;
  if(b.fighterInstallation==='internal'&&['raider-delta-v-v2-2e-rpp','raider-delta-v-beam-v2-2e-rpp'].includes(f.id))return false;
  if(b.allowedFighterIds&&!b.allowedFighterIds.includes(f.id))return false;

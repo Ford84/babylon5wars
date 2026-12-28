@@ -96,11 +96,31 @@ export function fighterPurchase(ship,selection={},ammo={}, {preview=false,staged
  if(!Array.isArray(telepathSlots)||telepathSlots.length&&!stagedAssault)throw new RangeError('Telepath purchases require a staged scenario');
  const bought=purchaseAssaultTelepaths(result.flights,telepathSlots,{era:firstOneEra,scenarioAuthorised:scenarioTelepaths,assaultId:'vorlon-assault-fighter-v2-2e-sf2'});
  const equipped=bought.points?{...result,flights:bought.flights,points:result.points+bought.points}:result;
- return occupied===count?equipped:{...equipped,hangarBoxes:occupied};
+ const resultWithBoxes=occupied===count?equipped:{...equipped,hangarBoxes:occupied};
+ return assignRaiderRailFlights(ship,resultWithBoxes);
+}
+// A flight may occupy more than one physical Raider rail. Keep each resulting
+// group attached to one rail so damage, escape and whole-rail loss stay local.
+function assignRaiderRailFlights(ship,purchase){
+ if(ship?.id!=='raider-strike-carrier-v3-2e-sf')return purchase;
+ const rails=ship.hangar.bays.filter(b=>b.fighterInstallation?.startsWith('external-')).map(b=>({id:b.systemId,free:b.fighters}));
+ const flights=[];
+ for(const flight of purchase.flights){
+  let offset=0;
+  for(const rail of rails){
+   if(offset===flight.fighters.length)break;
+   const count=Math.min(rail.free,flight.fighters.length-offset);
+   if(!count)continue;
+   flights.push({...flight,hangarBayId:rail.id,fighters:flight.fighters.slice(offset,offset+count)});
+   rail.free-=count;offset+=count;
+  }
+  if(offset!==flight.fighters.length)throw new RangeError('Raider external rails are full');
+ }
+ return {...purchase,flights};
 }
 export function validateFleetHangarAllocation(hull,fighters,flyers,boarding){
  if(!hasIndependentBays(hull))return null;
- const groups=fighters.flights.map((f,i)=>({id:'flight-'+i,craft:f.fighters.map(x=>({id:'flight-'+i+':'+x.slot,kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class}))}));
+ const groups=fighters.flights.map((f,i)=>({id:'flight-'+i,...(f.hangarBayId?{bayId:f.hangarBayId}:{}),craft:f.fighters.map(x=>({id:'flight-'+i+':'+x.slot,kind:'fighter',flightType:f.flightType,fighterClass:fighterFlightData(f.flightType).class}))}));
  const add=(kind,count,podSlot)=>{for(let i=0;i<count;i++){const id=kind+'-'+(podSlot??'')+'-'+i;groups.push({id,craft:[{id,kind,podSlot}]});}};
  add('shuttle',(hull.hangar.shuttles??0)-boarding.shuttles);
  add('cargoFlyer',hull.hangar.cargoFlyers??0);
