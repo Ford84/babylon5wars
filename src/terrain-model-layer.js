@@ -227,7 +227,7 @@ export function createPlanetAnimation(source,content,periodSeconds){
  return {sourceDurationSeconds,periodSeconds,timeScale:mixer.timeScale,update:dt=>mixer.update(dt),seek:seconds=>mixer.setTime(seconds%periodSeconds),dispose(){mixer.stopAllAction();mixer.uncacheRoot(content);}};
 }
 export function createTerrainModelLayer({scene,map,render,host,acquire=acquireModelAsset,earthTextureLoader,earth4FSettings=null,blackHoleSettings=()=>undefined,maxTextureSize=Infinity,maxAnisotropy=1,requestFrame=cb=>requestAnimationFrame(cb),cancelFrame=id=>cancelAnimationFrame(id),visible=()=>typeof document==='undefined'||!document.hidden,graphics=null,clock=()=>performance.now(),legacyMeteorVariants=false,visibilityTarget=typeof document==='undefined'?null:document}){
- const root=new THREE.Group();scene.add(root);
+ const root=new THREE.Group(),planetRecords=new Map();scene.add(root);
  let signature='',revision=0,disposed=false,far=0,leases=new Set(),owned=[],animations=[],frame=null,lastTime=null,gravityObject=null,gravityVisible=true,whirlpoolObject=null,whirlpoolBoundariesVisible=true;
  const boundsByAnimation=new WeakMap(),activeAnimations=new Set();let view=null,refreshCelestialLOD=()=>{};
  // Absolute monotonic tab time is independent of frame rate, terrain rebuilds,
@@ -306,7 +306,7 @@ export function createTerrainModelLayer({scene,map,render,host,acquire=acquireMo
  function update(hazards=[],quality='high',turn=null,scenarioObjects=[],ships=[]){
   const plan=terrainModelPlan(map,hazards),debris=debrisModelPlan(map,hazards),meteor=meteorSwarmPlan(map,hazards),dust=dustModelPlan(map,hazards),dark=darkMatterModelPlan(map,hazards),gravity=gravityFlowPlan(map,hazards),energy=energyCloudPlan(map,hazards,turn),rapids=rapidsModelPlan(map,scenarioObjects),waveforms=waveformModelPlan(map,scenarioObjects),whirlpool=whirlpoolModelPlan(map,scenarioObjects),selectedQuality=normalisePlanetQuality(quality),next=JSON.stringify([plan,debris,meteor,dust,dark,gravity,energy,rapids,waveforms,whirlpool,selectedQuality,ships.some(s=>s.id==='tirrith-freedom-station'||s.public_state?.libraryId==='civilian-freedom-station-2258')]);if(disposed||signature===next)return;signature=next;clear();
   const generation=revision,queue=[];let loaded=0,failed=0,high=0,standard=0,ultra=0,fourK=0,fallbacks=0,earthCount=0,theiaCount=0,fieldHexes=0,fieldCount=0,fieldBatches=0,individualCount=0,individualBatches=0;
-  const planetAssets=new Map(),earthDiagnostics=new Map(),planetAnimations=new Map(),atmospheres=new Map(),planetRecords=new Map();
+  const planetAssets=new Map(),earthDiagnostics=new Map(),planetAnimations=new Map(),atmospheres=new Map();
   let nextJob=0,running=0;
   function pump(){while(active()&&running<graphics.loads&&nextJob<queue.length){const job=queue[nextJob++];running++;void Promise.resolve().then(job).finally(()=>{running--;pump();});}}
   host.dataset.terrainWhirlpoolHexes=String(whirlpool.hexCount);host.dataset.terrainWhirlpoolBands=JSON.stringify(whirlpool.bandCounts);host.dataset.terrainWhirlpoolStreams=String(whirlpool.streams.length);host.dataset.terrainWhirlpoolDirection=whirlpool.centre?(whirlpool.centre.clockwise?'clockwise':'anticlockwise'):'';host.dataset.terrainWhirlpoolBoundariesVisible=String(whirlpoolBoundariesVisible);

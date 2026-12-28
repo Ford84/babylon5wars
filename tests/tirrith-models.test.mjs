@@ -55,6 +55,10 @@ test('Tirrith uses an Earth–Moon scale and a distant orbit with a compressed b
  assert.ok(Math.abs(Math.hypot(planet.x-moon.x,planet.z-moon.z)/visibleMoon-TIRRITH_LUNAR_ORBIT_RADII)<1e-8);
  const display=tirrithBackgroundDisplay(planet,{x:moon.x,y:visibleMoon*10,z:moon.z});
  assert.ok(display.radius<planet.radius);
- assert.ok(Math.hypot(display.x-moon.x,display.z-moon.z)>2*Math.hypot(display.x-planet.x,display.z-planet.z));
+ const displaySeparation=Math.hypot(display.x-moon.x,display.z-moon.z);
+ const physicalSeparation=Math.hypot(planet.x-moon.x,planet.z-moon.z);
+ const previousSeparation=moon.radius*(1.25+3.67+.65);
+ assert.ok(displaySeparation>2*previousSeparation);
+ assert.ok(physicalSeparation>2*displaySeparation);
  assert.deepEqual(tirrithCelestialPlacement(MAP_PRESETS.tirrith_system)[1],moon);
 });
