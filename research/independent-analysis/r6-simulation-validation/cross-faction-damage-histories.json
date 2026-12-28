@@ -1,0 +1,1053 @@
+{
+  "ballistic-missile": {
+    "scenario": "ballistic-missile",
+    "seed": 42,
+    "stop": "finished",
+    "winner": "red",
+    "initial": {
+      "r1": {
+        "hull": "earth-hyperion-missile-cruiser-v2-2e-sf",
+        "marked": {}
+      },
+      "b1": {
+        "hull": "centauri-vorchan-v3-2e-sf",
+        "marked": {}
+      }
+    },
+    "last_state_by_action_turn": {
+      "1": {
+        "r1": {
+          "hull": "earth-hyperion-missile-cruiser-v2-2e-sf",
+          "marked": {}
+        },
+        "b1": {
+          "hull": "centauri-vorchan-v3-2e-sf",
+          "marked": {
+            "forward_structure": 15,
+            "forward_port_thrust": 10,
+            "reactor": 12
+          }
+        }
+      }
+    },
+    "changed_steps": [
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "ballistic_salvo_disposition": 5,
+          "ballistic_damage_resolved": 1,
+          "combat_dice": 1,
+          "weapons_fired": 1,
+          "damage_resolved": 1,
+          "fighter_attacks_revealed": 1,
+          "fighter_exchange_resolved": 1,
+          "fighter_ship_attacks": 1,
+          "fighter_ship_damage": 1,
+          "critical_checks": 2,
+          "carrier_escape_roll": 1,
+          "battle_finished": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "forward_port_thrust",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          },
+          {
+            "ship": "b1",
+            "system": "forward_structure",
+            "before": 0,
+            "after": 15,
+            "delta": 15
+          },
+          {
+            "ship": "b1",
+            "system": "reactor",
+            "before": 0,
+            "after": 12,
+            "delta": 12
+          }
+        ]
+      }
+    ],
+    "event_counts": {
+      "power_committed": 2,
+      "terrain_storm_turn_started": 1,
+      "ai_decision": 17,
+      "phase_advanced": 7,
+      "initiative_rolled": 2,
+      "initiative_order": 1,
+      "ballistic_orders_committed": 1,
+      "ballistic_launches_revealed": 1,
+      "ew_committed": 2,
+      "ew_allocations_revealed": 1,
+      "ship_moved": 2,
+      "research_fire_plan": 2,
+      "fire_committed": 2,
+      "fire_revealed": 1,
+      "defence_automatic": 1,
+      "defence_committed": 1,
+      "ballistic_attacks_rolled": 1,
+      "ballistic_salvo_disposition": 5,
+      "ballistic_damage_resolved": 1,
+      "combat_dice": 1,
+      "weapons_fired": 1,
+      "damage_resolved": 1,
+      "fighter_attacks_revealed": 1,
+      "fighter_exchange_resolved": 1,
+      "fighter_ship_attacks": 1,
+      "fighter_ship_damage": 1,
+      "critical_checks": 2,
+      "carrier_escape_roll": 1,
+      "battle_finished": 1
+    }
+  },
+  "ballistic-mine": {
+    "scenario": "ballistic-mine",
+    "seed": 42,
+    "stop": "turn-limit",
+    "winner": null,
+    "initial": {
+      "r1": {
+        "hull": "narn-dagkar-v2-2e-sf",
+        "marked": {}
+      },
+      "b1": {
+        "hull": "centauri-vorchan-v3-2e-sf",
+        "marked": {}
+      }
+    },
+    "last_state_by_action_turn": {
+      "1": {
+        "r1": {
+          "hull": "narn-dagkar-v2-2e-sf",
+          "marked": {
+            "w_07": 5,
+            "primary_structure": 26
+          }
+        },
+        "b1": {
+          "hull": "centauri-vorchan-v3-2e-sf",
+          "marked": {
+            "forward_structure": 40,
+            "reactor": 8,
+            "aft_structure": 18,
+            "aft_port_thrust": 8,
+            "aft_starboard_thrust": 6
+          }
+        }
+      },
+      "2": {
+        "r1": {
+          "hull": "narn-dagkar-v2-2e-sf",
+          "marked": {
+            "w_01": 5,
+            "w_07": 5,
+            "retro_thrust_port": 6,
+            "primary_structure": 33
+          }
+        },
+        "b1": {
+          "hull": "centauri-vorchan-v3-2e-sf",
+          "marked": {
+            "forward_structure": 40,
+            "reactor": 8,
+            "aft_structure": 18,
+            "aft_port_thrust": 8,
+            "aft_starboard_thrust": 6
+          }
+        }
+      },
+      "3": {
+        "r1": {
+          "hull": "narn-dagkar-v2-2e-sf",
+          "marked": {
+            "w_01": 5,
+            "w_07": 5,
+            "retro_thrust_port": 6,
+            "primary_structure": 33
+          }
+        },
+        "b1": {
+          "hull": "centauri-vorchan-v3-2e-sf",
+          "marked": {
+            "plasma_forward": 10,
+            "twin_nose_port": 6,
+            "twin_nose_starboard": 6,
+            "forward_structure": 48,
+            "forward_port_thrust": 10,
+            "forward_starboard_thrust": 10,
+            "reactor": 11,
+            "primary_structure": 10,
+            "hangar": 2,
+            "port_thrust": 15,
+            "aft_structure": 18,
+            "aft_port_thrust": 8,
+            "aft_starboard_thrust": 6
+          }
+        }
+      }
+    },
+    "changed_steps": [
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "defence_committed": 1,
+          "ballistic_attacks_rolled": 1,
+          "ballistic_salvo_disposition": 6,
+          "ballistic_damage_resolved": 1,
+          "energy_mine_target_revealed": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "forward_structure",
+            "before": 0,
+            "after": 40,
+            "delta": 40
+          },
+          {
+            "ship": "b1",
+            "system": "reactor",
+            "before": 0,
+            "after": 8,
+            "delta": 8
+          }
+        ]
+      },
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "energy_mine_damage_resolved": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "aft_port_thrust",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "energy_mine_damage_resolved": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "aft_structure",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "energy_mine_damage_resolved": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "aft_port_thrust",
+            "before": 6,
+            "after": 8,
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "energy_mine_damage_resolved": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "aft_structure",
+            "before": 6,
+            "after": 12,
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "energy_mine_damage_resolved": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "aft_structure",
+            "before": 12,
+            "after": 18,
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "energy_mine_damage_resolved": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "aft_starboard_thrust",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "defender_choice": 1,
+          "damage_resolved": 1,
+          "fighter_attacks_revealed": 1,
+          "fighter_exchange_resolved": 1,
+          "fighter_ship_attacks": 1,
+          "fighter_ship_damage": 1,
+          "critical_checks": 2,
+          "phase_advanced": 2,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "r1",
+            "system": "primary_structure",
+            "before": 0,
+            "after": 26,
+            "delta": 26
+          },
+          {
+            "ship": "r1",
+            "system": "w_07",
+            "before": 0,
+            "after": 5,
+            "delta": 5
+          }
+        ]
+      },
+      {
+        "turn": 2,
+        "phase": "fire_resolution",
+        "events": {
+          "defender_choice": 1,
+          "damage_resolved": 1,
+          "fighter_attacks_revealed": 1,
+          "fighter_exchange_resolved": 1,
+          "fighter_ship_attacks": 1,
+          "fighter_ship_damage": 1,
+          "critical_checks": 2,
+          "phase_advanced": 2,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "r1",
+            "system": "primary_structure",
+            "before": 26,
+            "after": 33,
+            "delta": 7
+          },
+          {
+            "ship": "r1",
+            "system": "retro_thrust_port",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          },
+          {
+            "ship": "r1",
+            "system": "w_01",
+            "before": 0,
+            "after": 5,
+            "delta": 5
+          }
+        ]
+      },
+      {
+        "turn": 3,
+        "phase": "fire_resolution",
+        "events": {
+          "ballistic_salvo_disposition": 5,
+          "ballistic_damage_resolved": 1,
+          "energy_mine_target_revealed": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "forward_structure",
+            "before": 40,
+            "after": 48,
+            "delta": 8
+          },
+          {
+            "ship": "b1",
+            "system": "hangar",
+            "before": 0,
+            "after": 2,
+            "delta": 2
+          },
+          {
+            "ship": "b1",
+            "system": "primary_structure",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "ship": "b1",
+            "system": "twin_nose_port",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          },
+          {
+            "ship": "b1",
+            "system": "twin_nose_starboard",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "turn": 3,
+        "phase": "fire_resolution",
+        "events": {
+          "energy_mine_damage_resolved": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "forward_port_thrust",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          },
+          {
+            "ship": "b1",
+            "system": "plasma_forward",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          }
+        ]
+      },
+      {
+        "turn": 3,
+        "phase": "fire_resolution",
+        "events": {
+          "energy_mine_damage_resolved": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "forward_starboard_thrust",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          },
+          {
+            "ship": "b1",
+            "system": "primary_structure",
+            "before": 1,
+            "after": 10,
+            "delta": 9
+          }
+        ]
+      },
+      {
+        "turn": 3,
+        "phase": "fire_resolution",
+        "events": {
+          "energy_mine_damage_resolved": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "port_thrust",
+            "before": 0,
+            "after": 15,
+            "delta": 15
+          },
+          {
+            "ship": "b1",
+            "system": "reactor",
+            "before": 8,
+            "after": 11,
+            "delta": 3
+          }
+        ]
+      }
+    ],
+    "event_counts": {
+      "power_committed": 6,
+      "terrain_storm_turn_started": 4,
+      "ai_decision": 114,
+      "phase_advanced": 29,
+      "initiative_rolled": 6,
+      "initiative_order": 3,
+      "ballistic_orders_committed": 2,
+      "ballistic_launches_revealed": 2,
+      "ew_committed": 6,
+      "ew_allocations_revealed": 3,
+      "ship_moved": 3,
+      "research_fire_plan": 5,
+      "fire_committed": 5,
+      "fire_revealed": 3,
+      "defence_automatic": 4,
+      "defence_committed": 2,
+      "ballistic_attacks_rolled": 2,
+      "ballistic_salvo_disposition": 22,
+      "ballistic_damage_resolved": 2,
+      "energy_mine_target_revealed": 11,
+      "energy_mine_roll": 14,
+      "energy_mine_damage_resolved": 9,
+      "fire_player_order": 2,
+      "combat_dice": 3,
+      "weapons_fired": 3,
+      "defender_choice": 4,
+      "damage_resolved": 3,
+      "fighter_attacks_revealed": 3,
+      "fighter_exchange_resolved": 3,
+      "fighter_ship_attacks": 3,
+      "fighter_ship_damage": 3,
+      "critical_checks": 6,
+      "fire_automatic": 1,
+      "shuttle_lost_in_hangar": 2
+    }
+  },
+  "vorlon": {
+    "scenario": "vorlon",
+    "seed": 42,
+    "stop": "finished",
+    "winner": "red",
+    "initial": {
+      "r1": {
+        "hull": "vorlon-light-cruiser-v2-2e-sf",
+        "marked": {}
+      },
+      "b1": {
+        "hull": "centauri-vorchan-v3-2e-sf",
+        "marked": {}
+      }
+    },
+    "last_state_by_action_turn": {
+      "1": {
+        "r1": {
+          "hull": "vorlon-light-cruiser-v2-2e-sf",
+          "marked": {
+            "retro-thrust": 25,
+            "forward-structure": 2
+          }
+        },
+        "b1": {
+          "hull": "centauri-vorchan-v3-2e-sf",
+          "marked": {
+            "forward_structure": 33,
+            "reactor": 8
+          }
+        }
+      },
+      "2": {
+        "r1": {
+          "hull": "vorlon-light-cruiser-v2-2e-sf",
+          "marked": {
+            "lightning-1": 4,
+            "retro-thrust": 19,
+            "forward-structure": 2
+          }
+        },
+        "b1": {
+          "hull": "centauri-vorchan-v3-2e-sf",
+          "marked": {
+            "plasma_forward": 10,
+            "twin_nose_port": 6,
+            "twin_nose_starboard": 6,
+            "forward_structure": 48,
+            "forward_port_thrust": 10,
+            "forward_starboard_thrust": 10,
+            "reactor": 8,
+            "primary_structure": 4,
+            "port_thrust": 10
+          }
+        }
+      },
+      "3": {
+        "r1": {
+          "hull": "vorlon-light-cruiser-v2-2e-sf",
+          "marked": {
+            "lightning-1": 4,
+            "retro-thrust": 19,
+            "forward-structure": 2
+          }
+        },
+        "b1": {
+          "hull": "centauri-vorchan-v3-2e-sf",
+          "marked": {
+            "plasma_forward": 10,
+            "twin_nose_port": 6,
+            "twin_nose_starboard": 6,
+            "forward_structure": 48,
+            "forward_port_thrust": 10,
+            "forward_starboard_thrust": 10,
+            "engine": 8,
+            "reactor": 8,
+            "primary_structure": 28,
+            "port_thrust": 10,
+            "starboard_thrust": 10
+          }
+        }
+      }
+    },
+    "changed_steps": [
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "combat_result_acknowledged": 1,
+          "combat_dice": 1,
+          "damage_resolved": 1,
+          "fighter_attacks_revealed": 1,
+          "fighter_exchange_resolved": 1,
+          "fighter_ship_attacks": 1,
+          "fighter_ship_damage": 1,
+          "critical_checks": 2,
+          "phase_advanced": 2,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "r1",
+            "system": "forward-structure",
+            "before": 0,
+            "after": 2,
+            "delta": 2
+          },
+          {
+            "ship": "r1",
+            "system": "retro-thrust",
+            "before": 0,
+            "after": 25,
+            "delta": 25
+          },
+          {
+            "ship": "b1",
+            "system": "forward_structure",
+            "before": 0,
+            "after": 33,
+            "delta": 33
+          },
+          {
+            "ship": "b1",
+            "system": "reactor",
+            "before": 0,
+            "after": 8,
+            "delta": 8
+          }
+        ]
+      },
+      {
+        "turn": 2,
+        "phase": "fire_resolution",
+        "events": {
+          "combat_result_acknowledged": 1,
+          "combat_dice": 1,
+          "damage_resolved": 1,
+          "fighter_attacks_revealed": 1,
+          "fighter_exchange_resolved": 1,
+          "fighter_ship_attacks": 1,
+          "fighter_ship_damage": 1,
+          "critical_checks": 2,
+          "phase_advanced": 2,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "r1",
+            "system": "lightning-1",
+            "before": 0,
+            "after": 4,
+            "delta": 4
+          },
+          {
+            "ship": "b1",
+            "system": "forward_port_thrust",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          },
+          {
+            "ship": "b1",
+            "system": "forward_starboard_thrust",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          },
+          {
+            "ship": "b1",
+            "system": "forward_structure",
+            "before": 33,
+            "after": 48,
+            "delta": 15
+          },
+          {
+            "ship": "b1",
+            "system": "plasma_forward",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          },
+          {
+            "ship": "b1",
+            "system": "port_thrust",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          },
+          {
+            "ship": "b1",
+            "system": "primary_structure",
+            "before": 0,
+            "after": 4,
+            "delta": 4
+          },
+          {
+            "ship": "b1",
+            "system": "twin_nose_port",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          },
+          {
+            "ship": "b1",
+            "system": "twin_nose_starboard",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "turn": 2,
+        "phase": "adjust",
+        "events": {
+          "self_repair_committed": 1,
+          "phase_advanced": 1,
+          "terrain_storm_turn_started": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "r1",
+            "system": "retro-thrust",
+            "before": 25,
+            "after": 19,
+            "delta": -6
+          }
+        ]
+      },
+      {
+        "turn": 3,
+        "phase": "fire_resolution",
+        "events": {
+          "combat_result_acknowledged": 2,
+          "weapons_fired": 2,
+          "attack_rolled": 1,
+          "combat_dice": 1,
+          "destroyed_target_attacks_resolved": 1,
+          "damage_resolved": 1,
+          "fighter_attacks_revealed": 1,
+          "fighter_exchange_resolved": 1,
+          "fighter_ship_attacks": 1,
+          "fighter_ship_damage": 1,
+          "critical_checks": 2,
+          "carrier_escape_roll": 1,
+          "battle_finished": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "engine",
+            "before": 0,
+            "after": 8,
+            "delta": 8
+          },
+          {
+            "ship": "b1",
+            "system": "primary_structure",
+            "before": 4,
+            "after": 28,
+            "delta": 24
+          },
+          {
+            "ship": "b1",
+            "system": "starboard_thrust",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          }
+        ]
+      }
+    ],
+    "event_counts": {
+      "power_committed": 6,
+      "terrain_storm_turn_started": 3,
+      "ai_decision": 166,
+      "phase_advanced": 25,
+      "initiative_rolled": 6,
+      "initiative_order": 3,
+      "adaptive_armour_allocated": 3,
+      "ew_committed": 6,
+      "ew_allocations_revealed": 3,
+      "ship_moved": 17,
+      "research_fire_plan": 5,
+      "fire_committed": 5,
+      "fire_revealed": 3,
+      "defence_automatic": 4,
+      "defence_committed": 2,
+      "fire_player_order": 3,
+      "attack_rolled": 16,
+      "combat_result_acknowledged": 59,
+      "damage_rolled": 11,
+      "location_rolled": 21,
+      "raking_damage_assigned": 11,
+      "weapons_fired": 16,
+      "combat_dice": 3,
+      "damage_resolved": 3,
+      "fighter_attacks_revealed": 3,
+      "fighter_exchange_resolved": 3,
+      "fighter_ship_attacks": 3,
+      "fighter_ship_damage": 3,
+      "critical_checks": 6,
+      "movement_automatic": 1,
+      "defender_choice": 5,
+      "self_repair_committed": 1,
+      "fire_automatic": 1,
+      "destroyed_target_attacks_resolved": 1,
+      "carrier_escape_roll": 1,
+      "battle_finished": 1
+    }
+  },
+  "shadow-cruiser": {
+    "scenario": "shadow-cruiser",
+    "seed": 42,
+    "stop": "finished",
+    "winner": "red",
+    "initial": {
+      "r1": {
+        "hull": "shadow-cruiser-v2-2e-sf",
+        "marked": {}
+      },
+      "b1": {
+        "hull": "centauri-vorchan-v3-2e-sf",
+        "marked": {}
+      }
+    },
+    "last_state_by_action_turn": {
+      "1": {
+        "r1": {
+          "hull": "shadow-cruiser-v2-2e-sf",
+          "marked": {
+            "primary_structure": 28,
+            "hangar": 6,
+            "diffuser_starboard": 5
+          }
+        },
+        "b1": {
+          "hull": "centauri-vorchan-v3-2e-sf",
+          "marked": {
+            "plasma_forward": 10,
+            "twin_nose_port": 6,
+            "twin_nose_starboard": 6,
+            "forward_structure": 48,
+            "forward_port_thrust": 10,
+            "forward_starboard_thrust": 10,
+            "primary_structure": 28,
+            "hangar": 2
+          }
+        }
+      }
+    },
+    "changed_steps": [
+      {
+        "turn": 1,
+        "phase": "fire_resolution",
+        "events": {
+          "combat_result_acknowledged": 1,
+          "combat_dice": 1,
+          "damage_resolved": 1,
+          "shadow_fighter_severed": 6,
+          "fighter_attacks_revealed": 1,
+          "fighter_exchange_resolved": 1,
+          "fighter_ship_attacks": 1,
+          "fighter_ship_damage": 1,
+          "phase_advanced": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "r1",
+            "system": "diffuser_starboard",
+            "before": 0,
+            "after": 5,
+            "delta": 5
+          },
+          {
+            "ship": "r1",
+            "system": "hangar",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          },
+          {
+            "ship": "r1",
+            "system": "primary_structure",
+            "before": 0,
+            "after": 28,
+            "delta": 28
+          },
+          {
+            "ship": "b1",
+            "system": "forward_structure",
+            "before": 0,
+            "after": 48,
+            "delta": 48
+          },
+          {
+            "ship": "b1",
+            "system": "hangar",
+            "before": 0,
+            "after": 2,
+            "delta": 2
+          },
+          {
+            "ship": "b1",
+            "system": "plasma_forward",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          },
+          {
+            "ship": "b1",
+            "system": "primary_structure",
+            "before": 0,
+            "after": 28,
+            "delta": 28
+          },
+          {
+            "ship": "b1",
+            "system": "twin_nose_port",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          }
+        ]
+      },
+      {
+        "turn": 1,
+        "phase": "critical_resolution",
+        "events": {
+          "diffuser_critical_resolved": 1,
+          "critical_checks": 2,
+          "shuttle_lost_in_hangar": 2,
+          "battle_finished": 1,
+          "ai_decision": 1
+        },
+        "changes": [
+          {
+            "ship": "b1",
+            "system": "forward_port_thrust",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          },
+          {
+            "ship": "b1",
+            "system": "forward_starboard_thrust",
+            "before": 0,
+            "after": 10,
+            "delta": 10
+          },
+          {
+            "ship": "b1",
+            "system": "twin_nose_starboard",
+            "before": 0,
+            "after": 6,
+            "delta": 6
+          }
+        ]
+      }
+    ],
+    "event_counts": {
+      "power_committed": 2,
+      "terrain_storm_turn_started": 1,
+      "ai_decision": 76,
+      "phase_advanced": 7,
+      "initiative_rolled": 2,
+      "initiative_order": 1,
+      "ew_committed": 2,
+      "ew_allocations_revealed": 1,
+      "ship_moved": 2,
+      "research_fire_plan": 2,
+      "fire_committed": 2,
+      "fire_revealed": 1,
+      "defence_automatic": 2,
+      "shadow_fighter_bomb_launched": 1,
+      "fire_player_order": 1,
+      "attack_rolled": 6,
+      "combat_result_acknowledged": 30,
+      "damage_rolled": 5,
+      "location_rolled": 12,
+      "raking_damage_assigned": 7,
+      "defender_choice": 2,
+      "weapons_fired": 6,
+      "combat_dice": 1,
+      "damage_resolved": 1,
+      "shadow_fighter_severed": 6,
+      "fighter_attacks_revealed": 1,
+      "fighter_exchange_resolved": 1,
+      "fighter_ship_attacks": 1,
+      "fighter_ship_damage": 1,
+      "critical_rolled": 1,
+      "critical_acknowledged": 1,
+      "diffuser_critical_resolved": 1,
+      "critical_checks": 2,
+      "shuttle_lost_in_hangar": 2,
+      "battle_finished": 1
+    }
+  }
+}
