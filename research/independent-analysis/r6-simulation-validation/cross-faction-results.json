@@ -1,0 +1,907 @@
+{
+  "revision": "3bd07ff42c894ee6330a2bda6ab6b8b7bacae83b",
+  "results": [
+    {
+      "scenario": "ballistic-missile",
+      "seed": 1,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "turn-limit",
+      "error": null,
+      "winner": null,
+      "completedTurns": 3,
+      "turn": 4,
+      "phase": "power",
+      "actions": 51,
+      "sides": {
+        "red": {
+          "actions": 26,
+          "shots": 3,
+          "hits": 3,
+          "rawDamage": 32,
+          "damageMarked": 8,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 0,
+          "ballisticDispositions": 9
+        },
+        "blue": {
+          "actions": 25,
+          "shots": 3,
+          "hits": 2,
+          "rawDamage": 18,
+          "damageMarked": 103,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 6,
+        "initiative": 6,
+        "ballistic_launch": 2,
+        "ew_commit": 6,
+        "jump_formation": 6,
+        "movement": 9,
+        "fire_commit": 6,
+        "fire_resolution": 4,
+        "hangar": 6
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 16,
+        "ballistic-target-coordination": 2,
+        "retain-target": 22,
+        "navigation-predictive-accelerate": 1,
+        "navigation-tactical-maintain-position": 7,
+        "navigation-predictive-brake": 1
+      },
+      "shadowFlights": [],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "ballistic-missile",
+      "seed": 42,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "finished",
+      "error": null,
+      "winner": "red",
+      "completedTurns": 1,
+      "turn": 1,
+      "phase": "fire_resolution",
+      "actions": 17,
+      "sides": {
+        "red": {
+          "actions": 9,
+          "shots": 0,
+          "hits": 0,
+          "rawDamage": 0,
+          "damageMarked": 0,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 5
+        },
+        "blue": {
+          "actions": 8,
+          "shots": 0,
+          "hits": 0,
+          "rawDamage": 0,
+          "damageMarked": 37,
+          "withdrawn": 0,
+          "destroyed": 1,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 2,
+        "initiative": 2,
+        "ballistic_launch": 1,
+        "ew_commit": 2,
+        "jump_formation": 2,
+        "movement": 4,
+        "fire_commit": 2,
+        "fire_resolution": 2
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 6,
+        "ballistic-target-coordination": 1,
+        "retain-target": 4,
+        "navigation-predictive-accelerate": 1,
+        "navigation-tactical-maintain-position": 3
+      },
+      "shadowFlights": [],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "ballistic-missile",
+      "seed": 87,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "finished",
+      "error": null,
+      "winner": "red",
+      "completedTurns": 3,
+      "turn": 3,
+      "phase": "fire_resolution",
+      "actions": 48,
+      "sides": {
+        "red": {
+          "actions": 25,
+          "shots": 2,
+          "hits": 2,
+          "rawDamage": 24,
+          "damageMarked": 31,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 10
+        },
+        "blue": {
+          "actions": 23,
+          "shots": 4,
+          "hits": 3,
+          "rawDamage": 40,
+          "damageMarked": 118,
+          "withdrawn": 0,
+          "destroyed": 1,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 6,
+        "initiative": 6,
+        "ballistic_launch": 2,
+        "ew_commit": 6,
+        "jump_formation": 6,
+        "movement": 9,
+        "fire_commit": 6,
+        "fire_resolution": 3,
+        "hangar": 4
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 15,
+        "ballistic-target-coordination": 2,
+        "retain-target": 20,
+        "navigation-predictive-accelerate": 1,
+        "navigation-tactical-maintain-position": 7,
+        "navigation-predictive-brake": 1
+      },
+      "shadowFlights": [],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "ballistic-mine",
+      "seed": 1,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "finished",
+      "error": null,
+      "winner": "red",
+      "completedTurns": 3,
+      "turn": 3,
+      "phase": "fire_resolution",
+      "actions": 87,
+      "sides": {
+        "red": {
+          "actions": 58,
+          "shots": 0,
+          "hits": 0,
+          "rawDamage": 0,
+          "damageMarked": 27,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 3,
+          "ballisticDispositions": 24
+        },
+        "blue": {
+          "actions": 29,
+          "shots": 2,
+          "hits": 1,
+          "rawDamage": 29,
+          "damageMarked": 147,
+          "withdrawn": 0,
+          "destroyed": 1,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 6,
+        "initiative": 6,
+        "ballistic_launch": 2,
+        "ew_commit": 6,
+        "jump_formation": 3,
+        "movement": 9,
+        "fire_commit": 5,
+        "fire_resolution": 46,
+        "hangar": 4
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 55,
+        "ballistic-target-coordination": 2,
+        "retain-target": 19,
+        "navigation-predictive-accelerate": 1,
+        "navigation-tactical-maintain-position": 7,
+        "navigation-predictive-brake": 1
+      },
+      "shadowFlights": [],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "ballistic-mine",
+      "seed": 42,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "turn-limit",
+      "error": null,
+      "winner": null,
+      "completedTurns": 3,
+      "turn": 4,
+      "phase": "power",
+      "actions": 114,
+      "sides": {
+        "red": {
+          "actions": 84,
+          "shots": 0,
+          "hits": 0,
+          "rawDamage": 0,
+          "damageMarked": 49,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 3,
+          "ballisticDispositions": 22
+        },
+        "blue": {
+          "actions": 30,
+          "shots": 5,
+          "hits": 5,
+          "rawDamage": 73,
+          "damageMarked": 160,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 6,
+        "initiative": 6,
+        "ballistic_launch": 2,
+        "ew_commit": 6,
+        "jump_formation": 3,
+        "movement": 9,
+        "fire_commit": 5,
+        "fire_resolution": 72,
+        "hangar": 5
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 81,
+        "ballistic-target-coordination": 2,
+        "retain-target": 20,
+        "navigation-predictive-accelerate": 1,
+        "navigation-tactical-maintain-position": 7,
+        "navigation-predictive-brake": 1
+      },
+      "shadowFlights": [],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "ballistic-mine",
+      "seed": 87,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "finished",
+      "error": null,
+      "winner": "red",
+      "completedTurns": 3,
+      "turn": 3,
+      "phase": "fire_resolution",
+      "actions": 108,
+      "sides": {
+        "red": {
+          "actions": 78,
+          "shots": 0,
+          "hits": 0,
+          "rawDamage": 0,
+          "damageMarked": 5,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 3,
+          "ballisticDispositions": 24
+        },
+        "blue": {
+          "actions": 30,
+          "shots": 2,
+          "hits": 1,
+          "rawDamage": 7,
+          "damageMarked": 166,
+          "withdrawn": 0,
+          "destroyed": 1,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 6,
+        "initiative": 6,
+        "ballistic_launch": 2,
+        "ew_commit": 6,
+        "jump_formation": 3,
+        "movement": 9,
+        "fire_commit": 5,
+        "fire_resolution": 67,
+        "hangar": 4
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 76,
+        "ballistic-target-coordination": 2,
+        "retain-target": 19,
+        "navigation-predictive-accelerate": 1,
+        "navigation-tactical-maintain-position": 7,
+        "navigation-predictive-brake": 1
+      },
+      "shadowFlights": [],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "vorlon",
+      "seed": 1,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "turn-limit",
+      "error": null,
+      "winner": null,
+      "completedTurns": 3,
+      "turn": 4,
+      "phase": "power",
+      "actions": 152,
+      "sides": {
+        "red": {
+          "actions": 94,
+          "shots": 6,
+          "hits": 6,
+          "rawDamage": 191,
+          "damageMarked": 0,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 0,
+          "ballisticDispositions": 0
+        },
+        "blue": {
+          "actions": 58,
+          "shots": 8,
+          "hits": 4,
+          "rawDamage": 15,
+          "damageMarked": 137,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 6,
+        "initiative": 6,
+        "ew_commit": 5,
+        "jump_formation": 5,
+        "movement": 14,
+        "fire_commit": 5,
+        "fire_resolution": 105,
+        "hangar": 5,
+        "adjust": 1
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 116,
+        "retain-target": 19,
+        "navigation-predictive-accelerate": 2,
+        "navigation-tactical-maintain-position": 10,
+        "navigation-predictive-brake": 2,
+        "specialist-petals-and-repair": 1
+      },
+      "shadowFlights": [],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "vorlon",
+      "seed": 42,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "finished",
+      "error": null,
+      "winner": "red",
+      "completedTurns": 3,
+      "turn": 3,
+      "phase": "fire_resolution",
+      "actions": 166,
+      "sides": {
+        "red": {
+          "actions": 95,
+          "shots": 6,
+          "hits": 6,
+          "rawDamage": 187,
+          "damageMarked": 25,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 0,
+          "ballisticDispositions": 0
+        },
+        "blue": {
+          "actions": 71,
+          "shots": 10,
+          "hits": 6,
+          "rawDamage": 60,
+          "damageMarked": 154,
+          "withdrawn": 0,
+          "destroyed": 1,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 6,
+        "initiative": 6,
+        "ew_commit": 6,
+        "jump_formation": 5,
+        "movement": 22,
+        "fire_commit": 5,
+        "fire_resolution": 112,
+        "hangar": 3,
+        "adjust": 1
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 123,
+        "retain-target": 18,
+        "navigation-predictive-accelerate": 3,
+        "navigation-tactical-maintain-position": 9,
+        "navigation-tactical-pivot-start": 1,
+        "navigation-tactical-pivot-halt": 1,
+        "navigation-tactical-slide": 3,
+        "navigation-tactical-advance": 1,
+        "navigation-predictive-brake": 2,
+        "navigation-tactical-turn": 2,
+        "specialist-petals-and-repair": 1
+      },
+      "shadowFlights": [],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "vorlon",
+      "seed": 87,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "finished",
+      "error": null,
+      "winner": "red",
+      "completedTurns": 2,
+      "turn": 2,
+      "phase": "fire_resolution",
+      "actions": 116,
+      "sides": {
+        "red": {
+          "actions": 54,
+          "shots": 4,
+          "hits": 4,
+          "rawDamage": 103,
+          "damageMarked": 9,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 0,
+          "ballisticDispositions": 0
+        },
+        "blue": {
+          "actions": 62,
+          "shots": 10,
+          "hits": 6,
+          "rawDamage": 32,
+          "damageMarked": 118,
+          "withdrawn": 0,
+          "destroyed": 1,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 0,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 4,
+        "initiative": 4,
+        "ew_commit": 4,
+        "jump_formation": 4,
+        "movement": 10,
+        "fire_commit": 4,
+        "fire_resolution": 84,
+        "hangar": 2
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 92,
+        "retain-target": 12,
+        "navigation-predictive-accelerate": 2,
+        "navigation-tactical-maintain-position": 7,
+        "navigation-predictive-brake": 1
+      },
+      "shadowFlights": [],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "shadow-cruiser",
+      "seed": 1,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "finished",
+      "error": null,
+      "winner": "red",
+      "completedTurns": 1,
+      "turn": 1,
+      "phase": "vortex_closure",
+      "actions": 76,
+      "sides": {
+        "red": {
+          "actions": 40,
+          "shots": 1,
+          "hits": 1,
+          "rawDamage": 125,
+          "damageMarked": 27,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 6,
+          "shadowBombLaunches": 6,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 0,
+          "ballisticDispositions": 0
+        },
+        "blue": {
+          "actions": 36,
+          "shots": 5,
+          "hits": 3,
+          "rawDamage": 50,
+          "damageMarked": 118,
+          "withdrawn": 0,
+          "destroyed": 1,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 0,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 2,
+        "initiative": 2,
+        "ew_commit": 2,
+        "jump_formation": 2,
+        "movement": 4,
+        "fire_commit": 2,
+        "fire_resolution": 59,
+        "critical_resolution": 2,
+        "vortex_closure": 1
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 66,
+        "retain-target": 4,
+        "navigation-tactical-maintain-position": 3,
+        "navigation-predictive-accelerate": 1
+      },
+      "shadowFlights": [
+        {
+          "id": "r1:bomb:1:flight",
+          "carrierId": "r1",
+          "owner": "red",
+          "count": 6,
+          "status": "deployed",
+          "launchedTurn": 1
+        }
+      ],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "shadow-cruiser",
+      "seed": 42,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "finished",
+      "error": null,
+      "winner": "red",
+      "completedTurns": 1,
+      "turn": 1,
+      "phase": "critical_resolution",
+      "actions": 76,
+      "sides": {
+        "red": {
+          "actions": 40,
+          "shots": 1,
+          "hits": 1,
+          "rawDamage": 135,
+          "damageMarked": 39,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 6,
+          "shadowBombLaunches": 6,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 0,
+          "ballisticDispositions": 0
+        },
+        "blue": {
+          "actions": 36,
+          "shots": 5,
+          "hits": 4,
+          "rawDamage": 62,
+          "damageMarked": 120,
+          "withdrawn": 0,
+          "destroyed": 1,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 0,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 2,
+        "initiative": 2,
+        "ew_commit": 2,
+        "jump_formation": 2,
+        "movement": 4,
+        "fire_commit": 2,
+        "fire_resolution": 59,
+        "critical_resolution": 3
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 66,
+        "retain-target": 4,
+        "navigation-tactical-maintain-position": 3,
+        "navigation-predictive-accelerate": 1
+      },
+      "shadowFlights": [
+        {
+          "id": "r1:bomb:1:flight",
+          "carrierId": "r1",
+          "owner": "red",
+          "count": 6,
+          "status": "deployed",
+          "launchedTurn": 1
+        }
+      ],
+      "offBoardLive": []
+    },
+    {
+      "scenario": "shadow-cruiser",
+      "seed": 87,
+      "modes": {
+        "red": "basic",
+        "blue": "basic"
+      },
+      "stop": "finished",
+      "error": null,
+      "winner": "red",
+      "completedTurns": 2,
+      "turn": 2,
+      "phase": "fire_resolution",
+      "actions": 130,
+      "sides": {
+        "red": {
+          "actions": 78,
+          "shots": 2,
+          "hits": 2,
+          "rawDamage": 176,
+          "damageMarked": 42,
+          "withdrawn": 0,
+          "destroyed": 0,
+          "overshoots": 0,
+          "fighterLaunches": 6,
+          "shadowBombLaunches": 6,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 2,
+          "turnsWithoutFire": 0,
+          "ballisticDispositions": 0
+        },
+        "blue": {
+          "actions": 52,
+          "shots": 5,
+          "hits": 5,
+          "rawDamage": 80,
+          "damageMarked": 220,
+          "withdrawn": 0,
+          "destroyed": 1,
+          "overshoots": 0,
+          "fighterLaunches": 0,
+          "shadowBombLaunches": 0,
+          "shadowBombRecoveries": 0,
+          "shadowBombLosses": 0,
+          "shadowFighterAttacks": 0,
+          "turnsWithoutFire": 1,
+          "ballisticDispositions": 0
+        }
+      },
+      "phaseCounts": {
+        "power": 4,
+        "initiative": 5,
+        "ew_commit": 4,
+        "jump_formation": 3,
+        "movement": 11,
+        "fire_commit": 3,
+        "fire_resolution": 95,
+        "critical_resolution": 2,
+        "hangar": 1,
+        "combat_pivot": 1,
+        "fighter_orders": 1
+      },
+      "reasons": {
+        "select-target": 2,
+        "required-passive-action": 106,
+        "retain-target": 10,
+        "navigation-tactical-maintain-position": 6,
+        "navigation-predictive-accelerate": 2,
+        "navigation-tactical-turn": 1,
+        "specialist-fighter-movement": 2,
+        "specialist-fighter-orders": 1
+      },
+      "shadowFlights": [
+        {
+          "id": "r1:bomb:1:flight",
+          "carrierId": "r1",
+          "owner": "red",
+          "count": 6,
+          "status": "deployed",
+          "launchedTurn": 1
+        }
+      ],
+      "offBoardLive": []
+    }
+  ]
+}
