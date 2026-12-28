@@ -81,3 +81,7 @@ studies have been released. R4 has not started.
 ## R3 acceptance — 27 December 2026
 
 [R3 Weapon Performance Research](r3-performance/ACCEPTANCE.md) is accepted for the roadmap research objective. Five configuration-specific field sets support the controlled comparison across four factions. The release covers the named ordinary weapons and directed sectors only. Separate specialist studies retain their stated limits. The R1 inventory, wider evidence holds and R2 qualifications remain in force. No production changes, CP assignment or R4 work are included.
+
+## R4 acceptance
+
+[R4 certification](r4-defensive-operational/R4-ACCEPTANCE.md) records qualified acceptance of ordinary resource accounting and bounded representative comparisons. Catalogue-wide certification, individual exceptions and full integrated valuation remain open. R5 has not commenced. No production changes or Combat Point assignment are included.
