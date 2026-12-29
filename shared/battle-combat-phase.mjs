@@ -1,3 +1,4 @@
+import {isBlastWeapon} from './freedom-refit-weapon-rules.mjs';
 import {commitFixedGateDamage,neutralGateChoice} from './fixed-gate-targets.mjs';
 import {fireBlast} from './freedom-refit-weapon-rules.mjs';
 import {surpriseAdvantage} from './campaign-readiness.mjs';
@@ -201,7 +202,7 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
 
 // Spend once at the authoritative completed-fire boundary, including misses.
 export function commitBlastRound(t,hull,order,turn){
- if(hull.weaponMounts.find(m=>m.id===order.mountId)?.weaponId!=='medium-blast-cannon')return;
+ if(!isBlastWeapon(hull.weaponMounts.find(m=>m.id===order.mountId)?.weaponId))return;
  const history=t.weaponReadiness[order.mountId][order.gun];
  if(history.lastBlastSpentTurn===turn)return;
  const {state}=fireBlast({ammo:history.ammo},order.ammoType??'basic');

@@ -1,3 +1,4 @@
+import {isBlastWeapon} from './freedom-refit-weapon-rules.mjs';
 import {blastCriticalLoss,removeBlastAmmo,destroyBlast} from './freedom-refit-weapon-rules.mjs';
 import {reconcileBattleWarpDamage} from './battle-warp.mjs';
 import {applyReactorCritical} from './reactor-critical-effects.mjs';
@@ -132,7 +133,7 @@ export function projectTrial(trial,turn){
  }
  if(isCapacitorHull(h)&&n.vorlonPower)n.vorlonPower=reconcileCapacitors(h,n.vorlonPower,n.condition);
  const c=effectiveCondition(n,turn);
- for(const id of c.destroyedSystems){if(hullWeapon(n.libraryId,id)?.id==='medium-blast-cannon')for(const gun of Object.values(n.weaponReadiness?.[id]??{}))if(gun.ammo)gun.ammo=destroyBlast(gun).ammo;}
+ for(const id of c.destroyedSystems){if(isBlastWeapon(hullWeapon(n.libraryId,id)?.id))for(const gun of Object.values(n.weaponReadiness?.[id]??{}))if(gun.ammo)gun.ammo=destroyBlast(gun).ammo;}
  n.destroyedSystems=c.destroyedSystems;
  n.systemDamage=Object.fromEntries(Object.entries(n.condition.damage.tracks).filter(([,v])=>v.marked).map(([id,v])=>[id,v.marked]));
  n.thrusterDamageBoxes=Object.fromEntries(Object.keys(hullThrusters(trial.libraryId)).map(id=>[id,selfRepairLockedSystems(n.condition).includes(id)?systemDamageCapacity(h,hullSystems(trial.libraryId).find(s=>s.id===id)):n.condition.damage.tracks[id].marked]));
@@ -216,7 +217,7 @@ export function resolveShipCritical(trial,turn,check,roll,secondaryRoll=null,dif
    if(effectiveThrusterRating(hullThrusters(trial.libraryId)[id],e.thrusters[id])===0)c.damage.tracks[id].marked=sys.boxes;
    entry.modifier+=overthrust?.excess||0;entry.total=total;entry.effects=[...(outlet?['Outlet Failure']:[]),...(efficiency?['Reduced Efficiency']:[]),...(ignored?['First Gravitic Efficiency Critical Ignored']:[])];
   }else if(sys.kind==='weapon'){
-   if(hullWeapon(n.libraryId,id)?.id==='medium-blast-cannon'){
+   if(isBlastWeapon(hullWeapon(n.libraryId,id)?.id)){
     const gun=n.weaponReadiness?.[id]?.[1],ammo=gun?.ammo;if(!ammo)throw new RangeError('Missing blast ammunition history');
     const required=blastCriticalLoss(ammo,m);
     if(required&&blastSelection===null)return {trial:n,result:{...entry,effects:[`Select ${required} ammunition round(s) to destroy`]},requiresSecondary:false,blastPending:{ammo:{...ammo},required}};

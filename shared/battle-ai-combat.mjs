@@ -1,3 +1,4 @@
+import {isBlastWeapon} from './freedom-refit-weapon-rules.mjs';
 import {compulsoryEWForHull,allocateCompulsoryEW} from './compulsory-defensive-ew.mjs';
 import {saturationInterceptionValue} from './ai-ballistic-value.mjs';
 import {shipBallisticProfile} from './ballistic-profiles.mjs';
@@ -299,7 +300,7 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
  // not consume the entire installation's declaration budget.
  const activeMounts=(hull.weaponMounts??[]).filter(m=>!condition.destroyedSystems.includes(m.id)&&!trial.powerAllocation?.deactivated?.includes(m.id));
  const perGunLimit=stationary?Math.max(1,Math.floor(AI_FIRE_CHECK_LIMIT/Math.max(1,activeMounts.reduce((n,m)=>n+independentGunCount(hull.weapons.find(w=>w.id===m.weaponId)??{}),0)))):AI_FIRE_CHECK_LIMIT;
- for(const mount of stationary?[...activeMounts].sort((a,b)=>Number(a.weaponId==='medium-blast-cannon')-Number(b.weaponId==='medium-blast-cannon')):hull.weaponMounts??[]){
+ for(const mount of stationary?[...activeMounts].sort((a,b)=>Number(isBlastWeapon(a.weaponId))-Number(isBlastWeapon(b.weaponId))):hull.weaponMounts??[]){
   const card=hull.weapons.find(w=>w.id===mount.weaponId);
   if(!card||card.vorlonDynamicOnly||card.weaponMovement||card.specialRules?.jumpPointTargetOnly||condition.destroyedSystems.includes(mount.id))continue;
   // Use only conventional, engine-supported damage modes at this stage.
@@ -332,8 +333,8 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
       const estimatedWeapon=isHeavyStandardPiercing(weapon,mode,rate)?{...weapon,fireControl:[4,2,0]}:weapon;
       const chance=Math.max(0,hitEstimate({shooter,target,targetHull,weapon:estimatedWeapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn})-(heavy&&mode==='Piercing'&&rate!==3?4:0));
       if(trace)trace.push({mountId:mount.id,gun,mode,targetId:target.id,chance});
-      const ammoType=stationary&&card.id==='medium-blast-cannon'?stationaryBlastAmmo(trial.weaponReadiness[mount.id][gun],{chance}):null;
-      if(stationary&&card.id==='medium-blast-cannon'&&!ammoType)continue;
+      const ammoType=stationary&&isBlastWeapon(card.id)?stationaryBlastAmmo(trial.weaponReadiness[mount.id][gun],{chance}):null;
+      if(stationary&&isBlastWeapon(card.id)&&!ammoType)continue;
       const damage=meanDamage(option,hexDistance(shooter,target))+(ammoType==='penetrating'?2:0);
       if(chance<=0||damage<=0)continue;
       const score=stationary?stationaryFireScore(chance,damage,target,committed.get(target.id)??0)*(target.kind==='fighter-flight'&&card.id==='flak-cannon'?2:1):chance*damage*(target.id===primaryTargetId?1.2:1);
@@ -437,13 +438,13 @@ export function aiReserveBallisticDefence(o,command,threatCount,validateShot,hel
    for(const mode of card.modes??[]){
     const w=weaponForMode(card,mode);
     if(!Number.isFinite(w.intercept)||w.intercept>=0)continue;
-    const ammoType=stationary&&card.id==='medium-blast-cannon'?stationaryBlastAmmo(projected.weaponReadiness?.[m.id]?.[gun],{defensive:true}):null;
-    if(stationary&&card.id==='medium-blast-cannon'&&!ammoType)continue;
+    const ammoType=stationary&&isBlastWeapon(card.id)?stationaryBlastAmmo(projected.weaponReadiness?.[m.id]?.[gun],{defensive:true}):null;
+    if(stationary&&isBlastWeapon(card.id)&&!ammoType)continue;
     const shot={shipId:o.ownShip.id,mountId:m.id,gun,role:'defensive',mode,...(ammoType?{ammoType}:{})};
     if(!weaponReadiness({trial:projected,mountId:m.id,gun,turn:o.turn,mode}).ready||!validateShot(shot))continue;
     const index=shots.findIndex(x=>x.mountId===m.id&&x.gun===gun);
     if(index>=0&&shots[index].role==='defensive')continue;
-    candidates.push({shot,index,opportunity:stationary?(heldValues?.get(m.id+':'+gun)??offensiveOpportunity(o,shots[index],h,projected,condition)):0,gain:-defensiveInterceptRating(h,m.id,w.intercept),arc:m.arc,group:nonStackingInterceptionGroup(w),flak:card.id==='flak-cannon',score:stationary?stationaryDefencePriority(card,w,index>=0)-(card.id==='medium-blast-cannon'?20:0):-w.intercept+(index<0?10:0)});
+    candidates.push({shot,index,opportunity:stationary?(heldValues?.get(m.id+':'+gun)??offensiveOpportunity(o,shots[index],h,projected,condition)):0,gain:-defensiveInterceptRating(h,m.id,w.intercept),arc:m.arc,group:nonStackingInterceptionGroup(w),flak:card.id==='flak-cannon',score:stationary?stationaryDefencePriority(card,w,index>=0)-(isBlastWeapon(card.id)?20:0):-w.intercept+(index<0?10:0)});
    }
   }
  }
