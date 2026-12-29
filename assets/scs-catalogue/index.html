@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Babylon 5 Wars · SCS artwork catalogue</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111923;color:#e9eef4;font:15px system-ui,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid #344454}h1{font-size:23px;margin:0 0 6px}
+main{display:grid;grid-template-columns:minmax(260px,38%) 1fr;min-height:75vh}
+aside,article{padding:16px}aside{border-right:1px solid #344454}
+input,select,button{font:inherit;color:inherit;background:#202d3a;border:1px solid #526779;border-radius:5px;padding:8px}
+input,select{width:100%;margin-bottom:8px}button{cursor:pointer}
+#results{max-height:65vh;overflow:auto}#results button{display:block;text-align:left;width:100%;margin:3px 0;overflow-wrap:anywhere}
+small{color:#a9b9c9}#stage{overflow:hidden;background:white;position:relative;margin:15px 0;max-width:640px}
+#stage img{position:absolute;max-width:none;pointer-events:none}#detail{overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}#command{display:block;white-space:pre-wrap;background:#202d3a;padding:10px}
+@media(max-width:700px){main{display:block}aside{border-right:0}#results{max-height:35vh}}
+</style>
+</head>
+<body>
+<header><h1>SCS artwork catalogue</h1><small>Source selections, ship components and weapon data cards</small></header>
+<main>
+<aside>
+<input id="query" placeholder="Search weapon, component, hull or ID" aria-label="Search catalogue">
+<select id="kind" aria-label="Artwork type"><option value="">All artwork</option><option value="weapon-card">Weapon cards</option><option value="ship-component">Ship components</option></select>
+<small id="count"></small><div id="results"></div><button id="more">Show more</button>
+</aside>
+<article>
+<h2 id="title">Select an item</h2>
+<small id="detail"></small>
+<div id="stage" hidden><img id="art" alt="Selected source artwork"></div>
+<p id="note"></p>
+<code id="command"></code>
+</article>
+</main>
+<script src="browser-data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let matches=[],limit=100;
+function render(){
+ const words=$('query').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const kind=$('kind').value;
+ matches=SCS_CATALOGUE.filter(e=>(!kind||e.kind===kind)&&words.every(w=>
+   [e.id,e.label,e.weaponId,e.source].join(' ').toLowerCase().includes(w)));
+ $('results').replaceChildren();
+ for(const e of matches.slice(0,limit)){
+  const b=document.createElement('button');b.textContent=e.label+' · '+e.id;
+  b.onclick=()=>select(e);$('results').append(b);
+ }
+ $('count').textContent=matches.length+' matches';
+ $('more').hidden=limit>=matches.length;
+}
+function select(e){
+ $('title').textContent=e.label;
+ $('detail').textContent=e.id+' · '+e.status+' · '+e.source;
+ const [x,y,w,h]=e.crop,[sw,sh]=e.size;
+ const scale=Math.min(5,560/w,580/h);
+ const stage=$('stage'),img=$('art');
+ stage.hidden=false;stage.style.width=w*scale+'px';stage.style.height=h*scale+'px';
+ img.src=e.image;img.style.width=sw*scale+'px';img.style.height=sh*scale+'px';
+ img.style.left=-x*scale+'px';img.style.top=-y*scale+'px';
+ $('note').textContent=e.status==='generated-from-record'
+  ?'Generated from the weapon record using the source card frame. No icon or armour is inferred.'
+  :'Source-region preview. Check labels, adjacent artwork and damage geometry before inserting.';
+ $('command').textContent='python3 scripts/scs-catalogue/compose.py show '+e.id;
+}
+$('query').oninput=$('kind').onchange=()=>{limit=100;render()};
+$('more').onclick=()=>{limit+=100;render()};
+render();
+</script>
+</body>
+</html>

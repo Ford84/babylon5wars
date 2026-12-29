@@ -1,0 +1,4897 @@
+{
+  "mass-driver": {
+    "id": "mass-driver",
+    "name": "Mass Driver",
+    "class": "Matter",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 9,
+    "maximumRange": null,
+    "damage": "8d10+60",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 6,
+    "fireControl": [
+      2,
+      null,
+      null
+    ],
+    "intercept": null,
+    "armingTurns": 4,
+    "rateOfFire": "1 per 4 turns",
+    "firingOptions": [
+      {
+        "turns": 4,
+        "shots": 1,
+        "damageDice": {
+          "count": 8,
+          "sides": 10,
+          "bonus": 60,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Wars of the Centauri Republic — Centauri Tavor Siege Vessel",
+      "revision": "Version 3: 2E/WCR",
+      "page": 1,
+      "archiveMember": "Wars of the Centauri Republic/centauri tavor siege vessel.pdf",
+      "sha256": "123330705b271b7f8ca47794e94e58fd1e2dd21b1cddb5ad9bb234718a924040",
+      "reference": "Weapon Data; Kitchen Sink §8.7.1 pp116–117; Rules Compendium PDF p91"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false
+    },
+    "behaviour": {
+      "armourMode": "ignore"
+    }
+  },
+  "improved-neutron-laser": {
+    "id": "improved-neutron-laser",
+    "name": "Improved Neutron Laser",
+    "class": "Laser",
+    "modes": [
+      "Raking",
+      "Piercing",
+      "Sustained"
+    ],
+    "sustainedTurns": 3,
+    "powerRequired": 7,
+    "maximumRange": null,
+    "damage": "4d10+18",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 4,
+    "fireControl": [
+      5,
+      4,
+      1
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 4,
+          "sides": 10,
+          "bonus": 18,
+          "perHex": 0
+        }
+      }
+    ],
+    "mounts": 1,
+    "source": {
+      "publication": "Minbari White Star (Standard Model) SCS — Ships of the Fleet",
+      "revision": "Version 3: 2E/SF",
+      "page": 1,
+      "archiveMember": "Minbari/Ships of the Fleet/minbari white star.pdf",
+      "sha256": "8ef07e110a120416172d846b6dbb775083e139af610f3fcc0290e79a00aabd7c",
+      "reference": "Weapon Data; Kitchen Sink PDF p87 §8.3.4.1"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "molecular-pulsar": {
+    "id": "molecular-pulsar",
+    "name": "Molecular Pulsar",
+    "class": "Molecular",
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 2,
+    "maximumRange": null,
+    "damage": "10 damage, 1d5 pulses; maximum 7 pulses",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      4,
+      3,
+      2
+    ],
+    "intercept": -2,
+    "armingTurns": 2,
+    "maximumPulses": 7,
+    "groupingRange": 3,
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 10,
+          "baseDice": {
+            "count": 1,
+            "sides": 5
+          },
+          "maximumPulses": 7,
+          "volleyCountBonus": true
+        }
+      },
+      {
+        "turns": 1,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 10,
+          "baseDice": {
+            "count": 1,
+            "sides": 3
+          },
+          "volleyCountBonus": false
+        }
+      }
+    ],
+    "mounts": 4,
+    "source": {
+      "publication": "Minbari White Star (Standard Model) SCS — Ships of the Fleet",
+      "revision": "Version 3: 2E/SF",
+      "page": 1,
+      "archiveMember": "Minbari/Ships of the Fleet/minbari white star.pdf",
+      "sha256": "8ef07e110a120416172d846b6dbb775083e139af610f3fcc0290e79a00aabd7c",
+      "reference": "Weapon Data; Kitchen Sink PDF pp98–99 §8.5.1"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "particle-projector": {
+    "id": "particle-projector",
+    "name": "Particle Projector",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 1,
+    "maximumRange": null,
+    "damage": "1d10+4",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      2,
+      2,
+      1
+    ],
+    "intercept": -2,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Centauri Kendari Fleet Scout — Wars of the Centauri Republic",
+      "revision": "Version 3: 2E/WCR",
+      "page": 1,
+      "archiveMember": "Wars of the Centauri Republic/centauri kendari fleet scout.pdf",
+      "sha256": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+      "reference": "Weapon Data; Kitchen Sink §8.2.30 p84"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "light-particle-beam": {
+    "id": "light-particle-beam",
+    "name": "Light Particle Beam",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 1,
+    "maximumRange": null,
+    "damage": "1d10+4",
+    "rangePenaltyPerHex": -2,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      3,
+      3,
+      3
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Centauri Kendari Fleet Scout — Wars of the Centauri Republic",
+      "revision": "Version 3: 2E/WCR",
+      "page": 1,
+      "archiveMember": "Wars of the Centauri Republic/centauri kendari fleet scout.pdf",
+      "sha256": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+      "reference": "Weapon Data (also Ventrus v1 2E/V6 p1); Kitchen Sink §8.2.1.2 p72"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "tactical-laser": {
+    "id": "tactical-laser",
+    "name": "Tactical Laser",
+    "class": "Laser",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 4,
+    "maximumRange": null,
+    "damage": "2d10+8",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      2,
+      1,
+      -5
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 8,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Centauri Ventrus Light Cruiser — Variants-6",
+      "revision": "Version 1: 2E/V6",
+      "page": 1,
+      "archiveMember": "Variants-6/centauri ventrus lt cruiser.pdf",
+      "sha256": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+      "reference": "Weapon Data; Kitchen Sink §8.3.5.4 p88"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "assault-laser": {
+    "id": "assault-laser",
+    "name": "Assault Laser",
+    "class": "Laser",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 4,
+    "maximumRange": null,
+    "damage": "3d10+4",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      3,
+      3,
+      -4
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 3,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Centauri Ventrus Light Cruiser — Variants-6",
+      "revision": "Version 1: 2E/V6",
+      "page": 1,
+      "archiveMember": "Variants-6/centauri ventrus lt cruiser.pdf",
+      "sha256": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+      "reference": "Weapon Data; Kitchen Sink §8.3.5.1 p87"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "sentinel-point-defence": {
+    "id": "sentinel-point-defence",
+    "name": "Sentinel Point Defence",
+    "printedName": "Sentinel Point Defense",
+    "class": "Particle",
+    "modes": [
+      "Defensive"
+    ],
+    "powerRequired": 1,
+    "maximumRange": null,
+    "damage": null,
+    "rangePenaltyPerHex": null,
+    "fireControl": [
+      null,
+      null,
+      null
+    ],
+    "intercept": -3,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1
+      }
+    ],
+    "source": {
+      "publication": "Centauri Kendari Fleet Scout — Wars of the Centauri Republic",
+      "revision": "Version 3: 2E/WCR",
+      "page": 1,
+      "archiveMember": "Wars of the Centauri Republic/centauri kendari fleet scout.pdf",
+      "sha256": "6ba980b4470bb747b6fc2e05cb3680c43fb3cba4f30e6757061005ed19009451",
+      "reference": "Weapon Data; Kitchen Sink §8.2.13.1 p79"
+    },
+    "specialRules": {
+      "offensiveFire": false,
+      "protectFriendlyUnits": true,
+      "requireDefenderBetweenAttackerAndTarget": true,
+      "requireArcAndReadiness": true,
+      "combineWithOtherSentinels": false,
+      "nonStackingInterceptionGroup": "sentinel"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "mechanicsImplemented": true,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "medium-plasma-cannon": {
+    "id": "medium-plasma-cannon",
+    "name": "Medium Plasma Cannon",
+    "class": "Plasma",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 3,
+    "maximumRange": null,
+    "damage": "3d10+4 (-1 per 2 hexes)",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      3,
+      1,
+      -5
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 3,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": -1,
+          "rangeHexesPerStep": 2,
+          "rangeRounding": "ceil"
+        }
+      }
+    ],
+    "source": {
+      "publication": "Centauri Ventrus Light Cruiser — Variants-6",
+      "revision": "Version 1: 2E/V6",
+      "page": 1,
+      "archiveMember": "Variants-6/centauri ventrus lt cruiser.pdf",
+      "sha256": "225d4095e6d072b93d440f23698418667789d463e2516f503fec6c49a76237b0",
+      "reference": "Weapon Data; 2E Rules Compendium PDF p79; Kitchen Sink §8.4.1.3 p92"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "mechanicsImplemented": true,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "half"
+    }
+  },
+  "neutron-laser": {
+    "id": "neutron-laser",
+    "name": "Neutron Laser",
+    "class": "Laser",
+    "modes": [
+      "Raking",
+      "Piercing",
+      "Sustained"
+    ],
+    "powerRequired": 6,
+    "maximumRange": null,
+    "damage": "4d10+15",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 4,
+    "fireControl": [
+      4,
+      4,
+      1
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 4,
+          "sides": 10,
+          "bonus": 15,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming, Ships of the Fleet, Minbari Sharlin and Tinashi SCS",
+      "revision": "Version 3: 2E/SF",
+      "page": 1,
+      "reference": "Weapon Data; cross-checked against both published SCS transcriptions",
+      "referenceUrl": "https://www.scribd.com/document/725510683/Babylon-5-Wars-2E-Original"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "sustainedTurns": 2,
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "fusion-cannon": {
+    "id": "fusion-cannon",
+    "name": "Fusion Cannon",
+    "class": "Molecular",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 1,
+    "maximumRange": null,
+    "damage": "1d10+9",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      3,
+      3,
+      4
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 9,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming, Ships of the Fleet, Minbari Sharlin and Tinashi SCS",
+      "revision": "Version 3: 2E/SF",
+      "page": 1,
+      "reference": "Weapon Data; cross-checked against both published SCS transcriptions",
+      "referenceUrl": "https://www.scribd.com/document/725510683/Babylon-5-Wars-2E-Original"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "electro-pulse-gun": {
+    "id": "electro-pulse-gun",
+    "name": "Electro-Pulse Gun",
+    "class": "Electromagnetic",
+    "mode": "Special",
+    "modes": [
+      "Special"
+    ],
+    "powerRequired": 3,
+    "rangePenaltyPerHex": -3,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      null,
+      null,
+      3
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "effect": "forced-dropout",
+    "maximumRange": null,
+    "damage": "Forced Dropout",
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming Ships of the Fleet",
+      "revision": "Version 3: 2E/SF",
+      "reference": "Sharlin and Tinashi Weapon Data; Kitchen Sink §§8.6.1, 7.4.5"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "molecular-disruptor": {
+    "id": "molecular-disruptor",
+    "name": "Molecular Disruptor",
+    "class": "Molecular",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 6,
+    "maximumRange": null,
+    "damage": "2d10+30",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      4,
+      2,
+      -4
+    ],
+    "intercept": null,
+    "armingTurns": 4,
+    "rateOfFire": "1 per 4 turns",
+    "firingOptions": [
+      {
+        "turns": 4,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 30,
+          "perHex": 0
+        }
+      }
+    ],
+    "specialRules": {
+      "structureArmourReduction": {
+        "amount": 1,
+        "per": "successful-hit",
+        "target": "ship-facing-structure",
+        "timing": "critical-hit-step",
+        "permanent": true,
+        "requiresDamageToStructure": false,
+        "minimumArmour": 0,
+        "excludesAdvancedArmour": true
+      }
+    },
+    "source": {
+      "publication": "Agents of Gaming, Ships of the Fleet — Minbari Tigara Attack Cruiser SCS",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Minbari/Ships of the Fleet/minbari tigara attack cruiser.pdf",
+      "sha256": "c46a399eb6486a9e789168c204b239cd00d1f730048b0f21b92a56956ce81115",
+      "reference": "Weapon Data; Second Edition Rules Compendium PDF p83, Molecular Disruptor; Kitchen Sink p98 §8.5.2; Advanced Armor rule (Kitchen Sink)",
+      "printedModes": [
+        "Raking",
+        "Piercing"
+      ],
+      "rulesTextModes": [
+        "Raking"
+      ],
+      "modeDiscrepancy": "Tigara card prints R, P; both rules descriptions specify Raking. Project decision: follow the rulebooks and treat Piercing as an SCS error."
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": true,
+      "readyForCombat": false,
+      "blockedBy": [],
+      "notes": "Deferred facing structure armour reduction is implemented; hull activation and battle acceptance remain separate."
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "deferredStructureArmourReduction": true,
+      "rakingVolleySize": 10
+    }
+  },
+  "antimatter-converter": {
+    "id": "antimatter-converter",
+    "name": "Antimatter Converter",
+    "class": "Antimatter",
+    "modes": [
+      "Flash"
+    ],
+    "powerRequired": 5,
+    "maximumRange": null,
+    "damage": "(4 × X) + 2",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      4,
+      4,
+      -6
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "accuracyDamage": {
+          "multiplier": 4,
+          "bonus": 2,
+          "maximumX": null
+        }
+      }
+    ],
+    "specialRules": {
+      "flashCollateral": true,
+      "accuracyDamage": true
+    },
+    "source": {
+      "publication": "Agents of Gaming, Ships of the Fleet — Minbari Tigara Attack Cruiser SCS",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Minbari/Ships of the Fleet/minbari tigara attack cruiser.pdf",
+      "sha256": "c46a399eb6486a9e789168c204b239cd00d1f730048b0f21b92a56956ce81115",
+      "reference": "Weapon Data; Kitchen Sink §§5.6.5, 7.4.4, 8.9, 8.9.1; Rules Compendium Flash Mode and Antimatter Weapons"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": true,
+      "readyForCombat": false,
+      "blockedBy": [],
+      "notes": "Flash resolver regression passed; ship-level guided and browser acceptance remain required before hull activation."
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "accuracyDamage": true
+    }
+  },
+  "gravity-net": {
+    "id": "gravity-net",
+    "name": "Gravity Net",
+    "class": "Gravitic",
+    "mode": "Special",
+    "modes": [
+      "Special"
+    ],
+    "powerRequired": 5,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      3,
+      2,
+      1
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "maximumRange": null,
+    "damage": "None — move target up to 1d6 hexes",
+    "effect": "forced-movement",
+    "weaponMovement": true,
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming Ships of the Fleet",
+      "revision": "Version 2: 2E/SF",
+      "reference": "Rogata Tug, Shargoti Heavy Battlecruiser and Troligan Armored Cruiser, p.1; 2E Rules Compendium printed p.93 / PDF p.94"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": false,
+      "blockedBy": [],
+      "registeredForWeaponMovement": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "shock-cannon": {
+    "id": "shock-cannon",
+    "name": "Shock Cannon",
+    "class": "Electromagnetic",
+    "mode": "Standard",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 4,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      3,
+      3,
+      3
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "maximumRange": null,
+    "damage": "1d10+4",
+    "damageDice": {
+      "count": 1,
+      "sides": 10,
+      "bonus": 4,
+      "perHex": 0
+    },
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": 0
+        }
+      }
+    ],
+    "effect": "shock-power-drain",
+    "source": {
+      "publication": "Agents of Gaming Ships of the Fleet",
+      "revision": "Version 2: 2E/SF",
+      "reference": "Esharan Anti-Fighter Frigate SCS p.1; Rules Compendium PDF p.88; Kitchen Sink §8.6.3"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "light-pulse-cannon": {
+    "id": "light-pulse-cannon",
+    "name": "Light Pulse Cannon",
+    "class": "Particle",
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 2,
+    "maximumRange": null,
+    "damage": "8 damage, 1d5 pulses; maximum 6 pulses",
+    "rangePenaltyPerHex": -2,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      3,
+      3,
+      4
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "rateOfFire": "1 per 1 turn",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn g'sten war cruiser.pdf",
+      "sha256": "a08b6ae1db62ff454037476850a480f6da63e8df769b06a327daa4898aba6a08",
+      "reference": "Weapon Data; Compendium Pulse Mode"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "maximumPulses": 6,
+    "groupingRange": 4,
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 8,
+          "baseDice": {
+            "count": 1,
+            "sides": 5
+          },
+          "maximumPulses": 6,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "medium-pulse-cannon": {
+    "id": "medium-pulse-cannon",
+    "name": "Medium Pulse Cannon",
+    "class": "Particle",
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 3,
+    "maximumRange": null,
+    "damage": "10 damage, 1d5 pulses; maximum 6 pulses",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      4,
+      3,
+      1
+    ],
+    "intercept": -2,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn g'sten war cruiser.pdf",
+      "sha256": "a08b6ae1db62ff454037476850a480f6da63e8df769b06a327daa4898aba6a08",
+      "reference": "Weapon Data; Compendium Pulse Mode"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "maximumPulses": 6,
+    "groupingRange": 4,
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 10,
+          "baseDice": {
+            "count": 1,
+            "sides": 5
+          },
+          "maximumPulses": 6,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "heavy-pulse-cannon": {
+    "id": "heavy-pulse-cannon",
+    "name": "Heavy Pulse Cannon",
+    "class": "Particle",
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 4,
+    "maximumRange": null,
+    "damage": "15 damage, 1d5 pulses; maximum 6 pulses",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      4,
+      3,
+      -1
+    ],
+    "intercept": -1,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn g'sten war cruiser.pdf",
+      "sha256": "a08b6ae1db62ff454037476850a480f6da63e8df769b06a327daa4898aba6a08",
+      "reference": "Weapon Data; Compendium Pulse Mode"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "maximumPulses": 6,
+    "groupingRange": 4,
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 15,
+          "baseDice": {
+            "count": 1,
+            "sides": 5
+          },
+          "maximumPulses": 6,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "light-plasma-cannon": {
+    "id": "light-plasma-cannon",
+    "name": "Light Plasma Cannon",
+    "class": "Plasma",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 2,
+    "maximumRange": null,
+    "damage": "2d10+2 (-1 per 2 hexes)",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      3,
+      1,
+      -5
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn rothan plasma destroyer.pdf",
+      "sha256": "9c56a81273e1ec919f84b6eb03bbe18a264e8b9b3e418ab2bd795b04a3244846",
+      "reference": "Weapon Data; Compendium Plasma Cannons"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 2,
+          "perHex": -1,
+          "rangeHexesPerStep": 2,
+          "rangeRounding": "ceil"
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "half"
+    }
+  },
+  "heavy-plasma-cannon": {
+    "id": "heavy-plasma-cannon",
+    "name": "Heavy Plasma Cannon",
+    "class": "Plasma",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 5,
+    "maximumRange": null,
+    "damage": "4d10+8 (-1 per 2 hexes)",
+    "rangePenaltyPerHex": -2,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      3,
+      1,
+      -5
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn rothan plasma destroyer.pdf",
+      "sha256": "9c56a81273e1ec919f84b6eb03bbe18a264e8b9b3e418ab2bd795b04a3244846",
+      "reference": "Weapon Data; Compendium Plasma Cannons"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 4,
+          "sides": 10,
+          "bonus": 8,
+          "perHex": -1,
+          "rangeHexesPerStep": 2,
+          "rangeRounding": "ceil"
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "half"
+    }
+  },
+  "medium-laser-cannon": {
+    "id": "medium-laser-cannon",
+    "name": "Medium Laser Cannon",
+    "class": "Laser",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 5,
+    "maximumRange": null,
+    "damage": "3d10+12",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      3,
+      2,
+      -3
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn thentus frigate.pdf",
+      "sha256": "7339d5e61388613b3ba01d1fdb5a33bbc1c388fc0f6c7b373f4fcf2f8600c6ba",
+      "reference": "Weapon Data; Compendium Medium Laser Cannon"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 3,
+          "sides": 10,
+          "bonus": 12,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "heavy-laser-cannon": {
+    "id": "heavy-laser-cannon",
+    "name": "Heavy Laser Cannon",
+    "class": "Laser",
+    "modes": [
+      "Raking",
+      "Sustained"
+    ],
+    "powerRequired": 6,
+    "maximumRange": null,
+    "damage": "4d10+20",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      3,
+      2,
+      -4
+    ],
+    "intercept": null,
+    "armingTurns": 4,
+    "rateOfFire": "1 per 4 turns",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn bin'tak dreadnought.pdf",
+      "sha256": "5a809173fc65e2f625930dd0abbf4a7784dc6eb391d5e9bfcfd4e40ceb9edfe3",
+      "reference": "Weapon Data; Compendium Heavy Laser Cannon and Sustained Mode"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 4,
+        "shots": 1,
+        "damageDice": {
+          "count": 4,
+          "sides": 10,
+          "bonus": 20,
+          "perHex": 0
+        }
+      }
+    ],
+    "sustainedTurns": 2,
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "mag-gun": {
+    "id": "mag-gun",
+    "name": "Mag Gun",
+    "class": "Plasma",
+    "modes": [
+      "Flash"
+    ],
+    "powerRequired": 8,
+    "maximumRange": null,
+    "damage": "8d10+10",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      6,
+      2,
+      null
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn bin'tak dreadnought.pdf",
+      "sha256": "5a809173fc65e2f625930dd0abbf4a7784dc6eb391d5e9bfcfd4e40ceb9edfe3",
+      "reference": "Weapon Data; Compendium Mag Gun, Flash Mode"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Source-reviewed runtime adapter; actual hull import and focused integration checks",
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 8,
+          "sides": 10,
+          "bonus": 10,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "half"
+    }
+  },
+  "ion-torpedo": {
+    "id": "ion-torpedo",
+    "name": "Ion Torpedo",
+    "class": "Ballistic",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 4,
+    "maximumRange": 50,
+    "maximumLaunchRange": 50,
+    "maximumTravelRange": 50,
+    "rangePenaltyPerHex": 0,
+    "fireControl": [
+      3,
+      1,
+      -4
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "damage": "15",
+    "fixedDamage": 15,
+    "capacity": 1,
+    "generated": true,
+    "saturationStep": 4,
+    "missileAttackBonus": 0,
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 2,
+        "fixedDamage": 15
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn bin'tak dreadnought.pdf",
+      "sha256": "5a809173fc65e2f625930dd0abbf4a7784dc6eb391d5e9bfcfd4e40ceb9edfe3",
+      "reference": "Weapon Data; 2E Rules Compendium, Torpedoes and Basic Weapon Criticals"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Source-reviewed runtime adapter; actual hull import and focused integration checks",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "class-s-missile-rack": {
+    "id": "class-s-missile-rack",
+    "name": "Class-S Missile Rack",
+    "class": "Ballistic",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 0,
+    "capacity": 20,
+    "rangePenaltyPerHex": 0,
+    "fireControl": [
+      3,
+      3,
+      3
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "damage": "20 (Basic Missile)",
+    "source": {
+      "publication": "Agents of Gaming — SOTM",
+      "revision": "1: 2E/S9",
+      "page": 1,
+      "archiveMember": "Narn (official)/SOTM/dagkur.pdf",
+      "sha256": "f2754b555b023a729a360ccae76f21c6d47d67c6486ab4c5b35aa49185b6b8a8",
+      "reference": "Dag'Kur Weapon Data; Second Edition Rules Compendium, Missiles and Class-S Missile Rack"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Dag'Kur basic missile loadout only; specialist warheads and variable initial loads not yet supported",
+      "registeredForShipFire": true
+    },
+    "maximumRange": 15,
+    "maximumLaunchRange": 15,
+    "maximumTravelRange": 45,
+    "fixedDamage": 20,
+    "magazine": true,
+    "missileAttackBonus": 3,
+    "saturationStep": 4,
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 2,
+        "fixedDamage": 20
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "energy-mine": {
+    "id": "energy-mine",
+    "name": "Energy Mine",
+    "class": "Ballistic",
+    "modes": [
+      "Flash"
+    ],
+    "powerRequired": 4,
+    "armingTurns": 2,
+    "minimumRange": 1,
+    "maximumRange": 50,
+    "centreDamage": 30,
+    "adjacentDamage": 10,
+    "baseHitNumber": 15,
+    "rangePenaltyPerHex": 0,
+    "fireControl": [
+      null,
+      null,
+      null
+    ],
+    "intercept": null,
+    "damage": "30/10",
+    "rateOfFire": "1 per 2 turns",
+    "proximity": true,
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 2,
+        "fixedDamage": 30
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn bin'tak dreadnought.pdf",
+      "sha256": "5a809173fc65e2f625930dd0abbf4a7784dc6eb391d5e9bfcfd4e40ceb9edfe3",
+      "reference": "Weapon Data; Compendium PDF pp104,109"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Source-reviewed runtime adapter; actual hull import and focused integration checks",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "interceptable": false
+    }
+  },
+  "pulsar-mine": {
+    "id": "pulsar-mine",
+    "name": "Pulsar Mine",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 4,
+    "armingTurns": 1,
+    "maximumRange": 2,
+    "fixedDamage": 8,
+    "rangePenaltyPerHex": 0,
+    "fireControl": [
+      null,
+      null,
+      4
+    ],
+    "intercept": null,
+    "damage": "8",
+    "rateOfFire": "1 per turn",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1
+      }
+    ],
+    "maxTargetsPerTurn": 18,
+    "movementOnly": true,
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn g'karith patrol cruiser.pdf",
+      "sha256": "8398e611dbc858141b0e77a0a41f1562df907221ed038f14ac565026f4561bd4",
+      "reference": "SCS Pulse (Special); Compendium Standard, pp74–75"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Source-reviewed automatic craft movement adapter; focused GKarith integration checks",
+      "registeredForShipFire": false,
+      "registeredForCraftMovement": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "burst-beam": {
+    "id": "burst-beam",
+    "name": "Burst Beam",
+    "class": "Electromagnetic",
+    "modes": [
+      "Special"
+    ],
+    "powerRequired": 3,
+    "armingTurns": 1,
+    "maximumRange": null,
+    "rangePenaltyPerHex": -2,
+    "fireControl": [
+      2,
+      2,
+      4
+    ],
+    "intercept": null,
+    "damage": "None",
+    "rateOfFire": "1 per turn",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn thentus frigate.pdf",
+      "sha256": "7339d5e61388613b3ba01d1fdb5a33bbc1c388fc0f6c7b373f4fcf2f8600c6ba",
+      "reference": "SCS Standard; Compendium Electro-Burst Beam Special, pp87–88"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Source-reviewed guided Special replay; focused Thentus integration checks",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "imperial-laser": {
+    "id": "imperial-laser",
+    "name": "Imperial Laser",
+    "class": "Laser",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 5,
+    "maximumRange": null,
+    "damage": "4d10+8",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      3,
+      2,
+      -5
+    ],
+    "intercept": null,
+    "armingTurns": 4,
+    "rateOfFire": "1 per 4 turns",
+    "firingOptions": [
+      {
+        "turns": 4,
+        "shots": 1,
+        "damageDice": {
+          "count": 4,
+          "sides": 10,
+          "bonus": 8,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Centaurum Battleship — Wars of the Centauri Republic",
+      "revision": "Version 2: 2E/WCR",
+      "page": 1,
+      "archiveMember": "Wars of the Centauri Republic/centauri centaurum battleship.pdf",
+      "sha256": "070bde9898189db4be17275f4313bbc79bc4fb1dcdcdc04aa1be82f707776376",
+      "reference": "SCS p1 Weapon Data power diamond (5); confirmed across nine Centauri Imperial Laser cards; Kitchen Sink PDF p88 §8.3.5.3",
+      "classification": "expanded-candidate-unverified"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "heavy-particle-beam": {
+    "id": "heavy-particle-beam",
+    "name": "Heavy Particle Beam",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 2,
+    "maximumRange": null,
+    "damage": "2d10+6",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      4,
+      3,
+      2
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 6,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Lupa Attack Boats — Variants 4",
+      "revision": "Version 2: 2E/V4",
+      "page": 1,
+      "archiveMember": "Variants-4/centauri lupa attack boats.pdf",
+      "sha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+      "reference": "SCS Weapon Data and power diamond; ordinary Particle Beams, Kitchen Sink PDF p72 §8.2.1",
+      "classification": "official-aog"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "light-particle-cannon": {
+    "id": "light-particle-cannon",
+    "name": "Light Particle Cannon",
+    "class": "Particle",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 5,
+    "maximumRange": null,
+    "damage": "2d10+8",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      4,
+      2,
+      0
+    ],
+    "intercept": -2,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 8,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Privateer Cestus Attack Ship — Variants 6 (Historical Repair Team, 2005)",
+      "revision": "Version 1: 2E/V6",
+      "page": 1,
+      "archiveMember": "Variants-6/centauri privateer cestus attack ship.pdf",
+      "sha256": "9edb2bc80012617b29e40117d60be47fe25e54b6b1c1ab724106b1b4f1cda91e",
+      "reference": "SCS Weapon Data: power diamond 5 on Cestus, Dux and Liuli v1 2E/V6 p1; Kitchen Sink PDF p74 §8.2.4.1",
+      "classification": "expanded-candidate-unverified"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "particle-cannon": {
+    "id": "particle-cannon",
+    "name": "Particle Cannon",
+    "class": "Particle",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 7,
+    "maximumRange": null,
+    "damage": "2d10+15",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      5,
+      4,
+      2
+    ],
+    "intercept": -1,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "source": {
+      "publication": "Agents of Gaming — Dilgar Invasion",
+      "revision": "1: 2E/DW",
+      "page": 1,
+      "archiveMember": "Dilgar Invasion/earth hyperion-alpha cruiser.pdf",
+      "sha256": "39a14cb29937393391b42d23338981e0ce1d32de6e047b55b2e87e83653f50a4",
+      "reference": "Weapon Data; Compendium PDF p68, Particle Cannon"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 15,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "railgun": {
+    "id": "railgun",
+    "name": "Railgun",
+    "class": "Matter",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 6,
+    "maximumRange": null,
+    "damage": "3d10+3",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      2,
+      2,
+      -3
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth artemis heavy frigate.pdf",
+      "sha256": "b40663c8448bd205989c691083310f125783240f59ddedcc93abea6eec340326",
+      "reference": "Weapon Data; Compendium PDF p92, Railgun; ordinary scenarios only (unlimited ammunition)"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 3,
+          "sides": 10,
+          "bonus": 3,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "ignore"
+    }
+  },
+  "light-laser-cannon": {
+    "id": "light-laser-cannon",
+    "name": "Light Laser Cannon",
+    "class": "Laser",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 3,
+    "maximumRange": null,
+    "damage": "2d10+7",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      2,
+      1,
+      -2
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth tethys laser variant.pdf",
+      "sha256": "9fde7971a484ecaaf53a9b36af491772f72cc7183fee4ddcb3a5ac28272d3dec",
+      "reference": "Weapon Data; Compendium Raking Mode, Laser Cannons"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 7,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "interceptor-prototype": {
+    "id": "interceptor-prototype",
+    "name": "Interceptor Prototype",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 1,
+    "maximumRange": null,
+    "damage": "1d10+3",
+    "rangePenaltyPerHex": -2,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      null,
+      null,
+      4
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "source": {
+      "publication": "Agents of Gaming — Variants-3",
+      "revision": "1: 2E/V3",
+      "page": 1,
+      "archiveMember": "Variants-3/earth artemis alpha.pdf",
+      "sha256": "b65859b9f2da2fb4b04605429cb0633472c3ac020e30ffa0172ae36973b9c106",
+      "reference": "Weapon Data; Compendium PDF p73, Interceptor"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Shared Mk-I integration; focused generation checks; actual hull acceptance still required",
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 3,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "interceptor-mk-i": {
+    "id": "interceptor-mk-i",
+    "name": "Interceptor Mk-I",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 1,
+    "maximumRange": null,
+    "damage": "1d10+5",
+    "rangePenaltyPerHex": -2,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      null,
+      null,
+      6
+    ],
+    "intercept": -3,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth artemis heavy frigate.pdf",
+      "sha256": "b40663c8448bd205989c691083310f125783240f59ddedcc93abea6eec340326",
+      "reference": "Weapon Data; Compendium PDF p73, Interceptor"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Stage 3 candidate: shared mode lifecycle, public energy-web state and source-reviewed offensive card; hull integration verification required",
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 5,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "interceptor-mk-ii": {
+    "id": "interceptor-mk-ii",
+    "name": "Interceptor Mk-II",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 2,
+    "maximumRange": null,
+    "damage": "1d10+8",
+    "rangePenaltyPerHex": -2,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      null,
+      null,
+      8
+    ],
+    "intercept": -4,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "3: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth omega.pdf",
+      "sha256": "518ec9a6f62b6faf1e2cc7fcb49733396be39dfee913fbc0bae21894dabfe6d6",
+      "reference": "Weapon Data; Compendium PDF p73, Interceptor"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Shared Mk-I integration; focused generation checks; actual hull acceptance still required",
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 8,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "heavy-interceptor-battery": {
+    "id": "heavy-interceptor-battery",
+    "name": "Heavy Interceptor Battery",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 3,
+    "maximumRange": null,
+    "damage": "2d10+6",
+    "rangePenaltyPerHex": -2,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      null,
+      null,
+      10
+    ],
+    "intercept": -4,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth poseidon.pdf",
+      "sha256": "4d43134e4f96795a2cb83f08386071b874b1f201419d60cfb23e2e4baf480edd",
+      "reference": "Poseidon Alpha weapon data; Compendium PDF p73; Atlas of EA Wars printed p16"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Existing immediate mode-switch adapter; candidate pending real hull acceptance",
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 6,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "class-l-missile-rack": {
+    "id": "class-l-missile-rack",
+    "name": "Class-L Missile Rack",
+    "class": "Ballistic",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 0,
+    "capacity": 20,
+    "rangePenaltyPerHex": 0,
+    "fireControl": [
+      3,
+      3,
+      3
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "damage": "20",
+    "fixedDamage": 20,
+    "maximumRange": 30,
+    "maximumLaunchRange": 30,
+    "maximumTravelRange": 70,
+    "magazine": true,
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 2,
+        "fixedDamage": 20
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth sagittairus.pdf",
+      "sha256": "a1043d1ddfd34df16c8465d8dcac7070c676fc9b755b0db834c4c692daf0a99b",
+      "reference": "Original weapon data; 2E Compendium PDF pp103–107"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Shared finite magazine and ballistic launch adapter; ship-level acceptance required",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "class-b-missile-rack": {
+    "id": "class-b-missile-rack",
+    "name": "Class-B Missile Rack",
+    "class": "Ballistic",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 0,
+    "capacity": 60,
+    "rangePenaltyPerHex": 0,
+    "fireControl": [
+      3,
+      3,
+      3
+    ],
+    "intercept": null,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "damage": "20",
+    "fixedDamage": 20,
+    "maximumRange": 30,
+    "maximumLaunchRange": 30,
+    "maximumTravelRange": 70,
+    "magazine": true,
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 1,
+        "fixedDamage": 20
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth osat.pdf",
+      "sha256": "4b121d2ece0ff10579fa3bfcfce240faa92c31d7863cee842c9827506a048b35",
+      "reference": "Original weapon data; 2E Compendium PDF pp103–107"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Shared finite magazine and ballistic launch adapter; ship-level acceptance required",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "class-a-missile-rack": {
+    "id": "class-a-missile-rack",
+    "name": "Class-A Missile Rack",
+    "class": "Ballistic",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 0,
+    "capacity": 20,
+    "rangePenaltyPerHex": 0,
+    "fireControl": [
+      0,
+      0,
+      4
+    ],
+    "intercept": null,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "damage": "15",
+    "fixedDamage": 15,
+    "maximumRange": 15,
+    "maximumLaunchRange": 15,
+    "maximumTravelRange": 45,
+    "magazine": true,
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 1,
+        "fixedDamage": 15
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth hyperion aegis cruiser.pdf",
+      "sha256": "70518d2be08b13e03ee88d63f84e94756b09e986d0e0d4ca72ecaea5192cc89a",
+      "reference": "Original weapon data; 2E Compendium PDF pp103–107"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Shared finite magazine and ballistic launch adapter; ship-level acceptance required",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "class-r-missile-rack": {
+    "id": "class-r-missile-rack",
+    "name": "Class-R Missile Rack",
+    "class": "Ballistic",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 0,
+    "capacity": 20,
+    "rangePenaltyPerHex": 0,
+    "fireControl": [
+      3,
+      3,
+      3
+    ],
+    "intercept": null,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "damage": "20",
+    "fixedDamage": 20,
+    "maximumRange": 20,
+    "maximumLaunchRange": 20,
+    "maximumTravelRange": 60,
+    "magazine": true,
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 1,
+        "fixedDamage": 20
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming rules compiled in Kitchen Sink",
+      "revision": "2013 compilation",
+      "page": 136,
+      "archiveMember": "aogwarskitchensink.pdf",
+      "sha256": "5d233f73b3a1aff701d9d157417ab29ced8080d887e5aad25b4e8c7b2ed7faf2",
+      "reference": "Kitchen Sink p136 printed weapon card; Compendium printed p104 19–20 magazine critical."
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Printed rack card and magazine rules; hull acceptance required",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "class-so-missile-rack": {
+    "id": "class-so-missile-rack",
+    "name": "Class-SO Missile Rack",
+    "class": "Ballistic",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 0,
+    "capacity": 12,
+    "rangePenaltyPerHex": 0,
+    "fireControl": [
+      2,
+      2,
+      2
+    ],
+    "intercept": null,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "damage": "20",
+    "fixedDamage": 20,
+    "maximumRange": 20,
+    "maximumLaunchRange": 20,
+    "maximumTravelRange": 60,
+    "magazine": true,
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 2,
+        "fixedDamage": 20
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming — Official SCS",
+      "revision": "1: 2E/DW",
+      "page": 1,
+      "archiveMember": "Dilgar Invasion/earth olympus-alpha corvette.pdf",
+      "sha256": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+      "reference": "Olympus Alpha weapon data; Kitchen Sink §8.11.3.1.1"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Printed rack card and magazine rules; hull acceptance required",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "class-lh-missile-rack": {
+    "id": "class-lh-missile-rack",
+    "name": "Class-LH Missile Rack",
+    "class": "Ballistic",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 0,
+    "capacity": 20,
+    "rangePenaltyPerHex": 0,
+    "fireControl": [
+      4,
+      4,
+      4
+    ],
+    "intercept": null,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "damage": "20",
+    "fixedDamage": 20,
+    "maximumRange": 30,
+    "maximumLaunchRange": 30,
+    "maximumTravelRange": 70,
+    "magazine": true,
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 1,
+        "fixedDamage": 20
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming — Official SCS",
+      "revision": "2: 2E/SF2",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth apollo bombardment cruiser.pdf",
+      "sha256": "e0ed29fc11ef11f9ef94d3a9d472ac397cb6670cfb7e69a2128ab57017573fb4",
+      "reference": "Apollo Alpha card; Warlock Alpha card; 2E Compendium missile rack general natural-20 magazine rule (no LH exception printed)."
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Ordinary missile rack critical rule; no LH-specific exception printed. Shared finite magazine and ballistic launch adapter.",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "quad-particle-array": {
+    "id": "quad-particle-array",
+    "name": "Quad Particle Array",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 4,
+    "maximumRange": null,
+    "damage": "1d10+6",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      4,
+      4,
+      4
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "rateOfFire": "4 per turn",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 4,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 6,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Agents of Gaming — Variants 4, Upgraded Orion Starbase",
+      "revision": "3: 2E/V4",
+      "page": 1,
+      "archiveMember": "Variants-4/earth orion-upgraded starbase.pdf",
+      "sha256": "2b15ccbab213187fc778829d5ceb0dadc5016cc4d3ff69472d1111b52c73e471",
+      "reference": "SCS Quad Particle Beam; 2E Compendium printed p71, Quad Particle Array"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "Four independent SPBs; no Abbai overheat or shared-target restriction. Base hull acceptance separate.",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "independentGuns": 4,
+      "arrayBarrelCritical": true
+    }
+  },
+  "laser-pulse-array": {
+    "id": "laser-pulse-array",
+    "name": "Laser/Pulse Array",
+    "class": "Laser",
+    "modes": [
+      "Raking",
+      "Pulse"
+    ],
+    "powerRequired": 5,
+    "maximumRange": null,
+    "damage": "3d10+12 (Laser) / 10 damage, 1d5 pulses; maximum 6 pulses (Pulse)",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      3,
+      2,
+      -3
+    ],
+    "intercept": -2,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 or 2 turns, by next mode",
+    "maximumPulses": 6,
+    "groupingRange": 4,
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 3,
+          "sides": 10,
+          "bonus": 12,
+          "perHex": 0
+        }
+      },
+      {
+        "turns": 2,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 10,
+          "baseDice": {
+            "count": 1,
+            "sides": 5
+          },
+          "maximumPulses": 6,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "modeProfiles": {
+      "Raking": {
+        "class": "Laser",
+        "modes": [
+          "Raking"
+        ],
+        "armingTurns": 3,
+        "rateOfFire": "1 per 3 turns",
+        "damage": "3d10+12",
+        "rangeHexesPerStep": 2,
+        "fireControl": [
+          3,
+          2,
+          -3
+        ],
+        "intercept": null,
+        "firingOptions": [
+          {
+            "turns": 3,
+            "shots": 1,
+            "damageDice": {
+              "count": 3,
+              "sides": 10,
+              "bonus": 12,
+              "perHex": 0
+            }
+          }
+        ]
+      },
+      "Pulse": {
+        "class": "Particle",
+        "modes": [
+          "Pulse"
+        ],
+        "armingTurns": 2,
+        "rateOfFire": "1 per 2 turns",
+        "damage": "10 damage, 1d5 pulses; maximum 6 pulses",
+        "rangeHexesPerStep": 1,
+        "fireControl": [
+          4,
+          3,
+          1
+        ],
+        "intercept": -2,
+        "firingOptions": [
+          {
+            "turns": 2,
+            "shots": 1,
+            "pulse": {
+              "damagePerPulse": 10,
+              "baseDice": {
+                "count": 1,
+                "sides": 5
+              },
+              "maximumPulses": 6,
+              "volleyCountBonus": true
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "3: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth nova.pdf",
+      "sha256": "d215f237e0a582829694b2155359d6af87e51d6579cd16ad3f1fd052f51cbdf4",
+      "reference": "Original weapon data; Compendium printed pp76–77, firing mode and next-shot interval"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "One physical weapon; mode-specific profile and shared arming history; ship acceptance separate",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "heavy-laser-pulse-array": {
+    "id": "heavy-laser-pulse-array",
+    "name": "Heavy Laser/Pulse Array",
+    "class": "Laser",
+    "modes": [
+      "Raking",
+      "Sustained",
+      "Pulse"
+    ],
+    "powerRequired": 6,
+    "maximumRange": null,
+    "damage": "4d10+20 (Laser) / 15 damage, 1d5 pulses; maximum 6 pulses (Pulse)",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      3,
+      2,
+      -4
+    ],
+    "intercept": -1,
+    "armingTurns": 4,
+    "rateOfFire": "1 per 4 or 3 turns, by next mode",
+    "maximumPulses": 6,
+    "groupingRange": 4,
+    "firingOptions": [
+      {
+        "turns": 4,
+        "shots": 1,
+        "damageDice": {
+          "count": 4,
+          "sides": 10,
+          "bonus": 20,
+          "perHex": 0
+        }
+      },
+      {
+        "turns": 3,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 15,
+          "baseDice": {
+            "count": 1,
+            "sides": 5
+          },
+          "maximumPulses": 6,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "modeProfiles": {
+      "Raking": {
+        "class": "Laser",
+        "modes": [
+          "Raking",
+          "Sustained"
+        ],
+        "armingTurns": 4,
+        "rateOfFire": "1 per 4 turns",
+        "damage": "4d10+20",
+        "rangeHexesPerStep": 3,
+        "fireControl": [
+          3,
+          2,
+          -4
+        ],
+        "intercept": null,
+        "firingOptions": [
+          {
+            "turns": 4,
+            "shots": 1,
+            "damageDice": {
+              "count": 4,
+              "sides": 10,
+              "bonus": 20,
+              "perHex": 0
+            }
+          }
+        ]
+      },
+      "Pulse": {
+        "class": "Particle",
+        "modes": [
+          "Pulse"
+        ],
+        "armingTurns": 3,
+        "rateOfFire": "1 per 3 turns",
+        "damage": "15 damage, 1d5 pulses; maximum 6 pulses",
+        "rangeHexesPerStep": 2,
+        "fireControl": [
+          4,
+          3,
+          -1
+        ],
+        "intercept": -1,
+        "firingOptions": [
+          {
+            "turns": 3,
+            "shots": 1,
+            "pulse": {
+              "damagePerPulse": 15,
+              "baseDice": {
+                "count": 1,
+                "sides": 5
+              },
+              "maximumPulses": 6,
+              "volleyCountBonus": true
+            }
+          }
+        ]
+      },
+      "Sustained": {
+        "class": "Laser",
+        "modes": [
+          "Raking",
+          "Sustained"
+        ],
+        "armingTurns": 4,
+        "rateOfFire": "1 per 4 turns",
+        "damage": "4d10+20",
+        "rangeHexesPerStep": 3,
+        "fireControl": [
+          3,
+          2,
+          -4
+        ],
+        "intercept": null,
+        "firingOptions": [
+          {
+            "turns": 4,
+            "shots": 1,
+            "damageDice": {
+              "count": 4,
+              "sides": 10,
+              "bonus": 20,
+              "perHex": 0
+            }
+          }
+        ]
+      }
+    },
+    "sustainedTurns": 2,
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth omega command destroyer.pdf",
+      "sha256": "e10007d9f4ea987dfb554127e16b5d6d9402b4649d759984321e699766685aa1",
+      "reference": "Original weapon data; Compendium printed pp76–77, firing mode and next-shot interval"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "reviewScope": "One physical weapon; mode-specific profile and shared arming history; ship acceptance separate",
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "heavy-bolter": {
+    "id": "heavy-bolter",
+    "name": "Heavy Bolter",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 6,
+    "maximumRange": null,
+    "damage": "24",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      3,
+      2,
+      -1
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "source": {
+      "publication": "Agents of Gaming — Variants 3",
+      "revision": "Version 1: 2E/V3",
+      "page": 1,
+      "archiveMember": "Variants-3/earth hecate-beta cruiser.pdf",
+      "sha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+      "classification": "official-aog",
+      "reference": "Original SCS Weapon Data; Kitchen Sink §§7.3, 8.2.22"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "fixedDamage": 24,
+        "damageDice": {
+          "count": 0,
+          "sides": 10,
+          "bonus": 24,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "medium-bolter": {
+    "id": "medium-bolter",
+    "name": "Medium Bolter",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 4,
+    "maximumRange": null,
+    "damage": "18",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      3,
+      2,
+      1
+    ],
+    "intercept": -1,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "source": {
+      "publication": "Agents of Gaming — Variants 3",
+      "revision": "Version 1: 2E/V3",
+      "page": 1,
+      "archiveMember": "Variants-3/earth hecate-beta cruiser.pdf",
+      "sha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+      "classification": "official-aog",
+      "reference": "Original SCS Weapon Data; Kitchen Sink §§7.3, 8.2.22"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "fixedDamage": 18,
+        "damageDice": {
+          "count": 0,
+          "sides": 10,
+          "bonus": 18,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "light-bolter": {
+    "id": "light-bolter",
+    "name": "Light Bolter",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 2,
+    "maximumRange": null,
+    "damage": "12",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      2,
+      2,
+      3
+    ],
+    "intercept": -1,
+    "armingTurns": 1,
+    "rateOfFire": "1 per 1 turn",
+    "source": {
+      "publication": "Agents of Gaming — Variants 3",
+      "revision": "Version 1: 2E/V3",
+      "page": 1,
+      "archiveMember": "Variants-3/earth hecate-beta cruiser.pdf",
+      "sha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+      "classification": "official-aog",
+      "reference": "Original SCS Weapon Data; Kitchen Sink §§7.3, 8.2.22"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "fixedDamage": 12,
+        "damageDice": {
+          "count": 0,
+          "sides": 10,
+          "bonus": 12,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "heavy-particle-cannon": {
+    "id": "heavy-particle-cannon",
+    "name": "Heavy Particle Cannon",
+    "class": "Particle",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 9,
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      6,
+      4,
+      0
+    ],
+    "intercept": null,
+    "armingTurns": 6,
+    "firingOptions": [
+      {
+        "turns": 6,
+        "shots": 1,
+        "damageDice": {
+          "count": 6,
+          "sides": 10,
+          "bonus": 60,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviours": [],
+    "source": {
+      "publication": "EA Heavy Orbital Satellites — Ships of the Fleet, Version 2: 2E/SF",
+      "reference": "Original p.1 Weapon Data, SHA-256 ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62; Rules Compendium Raking Mode (10 unless printed otherwise)"
+    },
+    "damageDice": {
+      "count": 6,
+      "sides": 10,
+      "bonus": 60,
+      "perHex": 0
+    },
+    "damage": "6d10+60",
+    "rateOfFire": "1 per 6 turn(s)",
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    }
+  },
+  "lightning-cannon": {
+    "id": "lightning-cannon",
+    "technologyOrigin": "first-one",
+    "name": "Lightning Cannon",
+    "class": "Electromagnetic",
+    "mode": "Standard",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 1,
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      5,
+      5,
+      8
+    ],
+    "intercept": -4,
+    "armingTurns": 1,
+    "damage": "1d10+8",
+    "damageDice": {
+      "count": 1,
+      "sides": 10,
+      "bonus": 8,
+      "perHex": 0
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 8,
+          "perHex": 0
+        }
+      }
+    ],
+    "vorlonDynamicOnly": true,
+    "source": {
+      "publication": "Agents of Gaming Ships of the Fleet",
+      "revision": "Version 2: 2E/SF",
+      "reference": "Vorlon Battle Destroyer SCS p.1; Rules Compendium PDF pp89–90"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "discharge-gun": {
+    "id": "discharge-gun",
+    "technologyOrigin": "first-one",
+    "name": "Discharge Gun",
+    "class": "Electromagnetic",
+    "mode": "Raking",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 2,
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      2,
+      3,
+      4
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "damage": "2d10+2",
+    "damageDice": {
+      "count": 2,
+      "sides": 10,
+      "bonus": 2,
+      "perHex": 0
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 4,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 2,
+          "perHex": 0
+        }
+      }
+    ],
+    "vorlonDynamicOnly": true,
+    "source": {
+      "publication": "Agents of Gaming Ships of the Fleet",
+      "revision": "Version 2: 2E/SF",
+      "reference": "Vorlon Battle Destroyer SCS p.1; Rules Compendium PDF pp89–90"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "discharge-cannon": {
+    "id": "discharge-cannon",
+    "technologyOrigin": "first-one",
+    "name": "Discharge Cannon",
+    "class": "Electromagnetic",
+    "mode": "Raking",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 5,
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      2,
+      3,
+      4
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "vorlonDynamicOnly": true,
+    "source": {
+      "publication": "Agents of Gaming Wars of the Ancients",
+      "revision": "Version 1: 2E/WA",
+      "reference": "Original SCS p1; Kitchen Sink 8.6.5.1, 8.6.6.2–3"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false
+    },
+    "damage": "4d10+5",
+    "damageDice": {
+      "count": 4,
+      "sides": 10,
+      "bonus": 5,
+      "perHex": 0
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 4,
+        "damageDice": {
+          "count": 4,
+          "sides": 10,
+          "bonus": 5,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "lightning-gun": {
+    "id": "lightning-gun",
+    "technologyOrigin": "first-one",
+    "name": "Lightning Gun",
+    "class": "Electromagnetic",
+    "mode": "Standard",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 1,
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      4,
+      4,
+      7
+    ],
+    "intercept": -4,
+    "armingTurns": 1,
+    "vorlonDynamicOnly": true,
+    "source": {
+      "publication": "Agents of Gaming Wars of the Ancients",
+      "revision": "Version 1: 2E/WA",
+      "reference": "Original SCS p1; Kitchen Sink 8.6.5.1, 8.6.6.2–3"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false
+    },
+    "damage": "1d5+8",
+    "damageDice": {
+      "count": 1,
+      "sides": 5,
+      "bonus": 8,
+      "perHex": 0
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 2,
+        "damageDice": {
+          "count": 1,
+          "sides": 5,
+          "bonus": 8,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "discharge-pulsar": {
+    "id": "discharge-pulsar",
+    "technologyOrigin": "first-one",
+    "name": "Discharge Pulsar",
+    "class": "Electromagnetic",
+    "mode": "Pulse",
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 4,
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      2,
+      3,
+      5
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "vorlonDynamicOnly": true,
+    "source": {
+      "publication": "Agents of Gaming Wars of the Ancients",
+      "revision": "Version 1: 2E/WA",
+      "reference": "Original SCS p1; Kitchen Sink 8.6.5.1, 8.6.6.2–3"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false
+    },
+    "damage": "12 damage per pulse; 1d3 pulses, max 4",
+    "maximumPulses": 4,
+    "groupingRange": 3,
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 12,
+          "baseDice": {
+            "count": 1,
+            "sides": 3
+          },
+          "maximumPulses": 4,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "light-molecular-slicer-beam": {
+    "id": "light-molecular-slicer-beam",
+    "technologyOrigin": "first-one",
+    "name": "Light Molecular Slicer Beam",
+    "class": "Molecular",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 10,
+    "maximumRange": null,
+    "damage": "4D10+4 / 6D10+6 / 8D10+8",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      6,
+      4,
+      2
+    ],
+    "intercept": null,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn; charge up to 3 turns",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 4,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": 0
+        }
+      },
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 6,
+          "sides": 10,
+          "bonus": 6,
+          "perHex": 0
+        }
+      },
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 8,
+          "sides": 10,
+          "bonus": 8,
+          "perHex": 0
+        }
+      }
+    ],
+    "specialRules": {
+      "divisibleSlicer": true,
+      "ignoresPermanentArmour": true,
+      "attackerSelectsFighter": true,
+      "nonInterceptable": true
+    },
+    "source": {
+      "publication": "Agents of Gaming, Wars of the Ancients — Shadow Patrol Cruiser",
+      "revision": "Version 1: 2E/WA",
+      "page": 1,
+      "archiveMember": "Shadows/Wars of the Ancients/shadow patrol cruiser.pdf",
+      "sha256": "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1",
+      "reference": "Compendium PDF pp84–85; Shadow Strike Destroyer Version 4: 2E/V4 confirms card"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false,
+      "blockedBy": [],
+      "notes": "Core weapon adapters implemented on disabled Shadow development branch; consolidated merge gate and source hull battle acceptance outstanding."
+    },
+    "behaviour": {
+      "armourMode": "ignore",
+      "variableCharge": true,
+      "rakingVolleySize": 10,
+      "interceptable": false
+    }
+  },
+  "heavy-phasing-pulse-cannon": {
+    "id": "heavy-phasing-pulse-cannon",
+    "technologyOrigin": "first-one",
+    "name": "Heavy Phasing Pulse Cannon",
+    "class": "Molecular",
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 5,
+    "maximumRange": null,
+    "damage": "18 damage, 1d5 pulses; maximum 6 pulses",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      6,
+      4,
+      2
+    ],
+    "intercept": -2,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "maximumPulses": 6,
+    "groupingRange": 3,
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 18,
+          "baseDice": {
+            "count": 1,
+            "sides": 5
+          },
+          "maximumPulses": 6,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "specialRules": {
+      "phasingPulse": true
+    },
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet, Shadow Destroyer",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Shadows/Ships of the Fleet/shadow destroyer.pdf",
+      "sha256": "a83a192f6993ce7c4df4f7f8ea53ece66148e6707967adbf222828e427ed71d4",
+      "reference": "Weapon Data; Second Edition Rules Compendium PDF pp85–86"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false,
+      "blockedBy": [],
+      "notes": "Source card registered on disabled Shadow development branch; integrated gate and source hull battle acceptance outstanding."
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "medium-phasing-pulse-cannon": {
+    "id": "medium-phasing-pulse-cannon",
+    "technologyOrigin": "first-one",
+    "name": "Medium Phasing Pulse Cannon",
+    "class": "Molecular",
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 4,
+    "maximumRange": null,
+    "damage": "13 damage, 1d5 pulses; maximum 6 pulses",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      6,
+      4,
+      2
+    ],
+    "intercept": -3,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "maximumPulses": 6,
+    "groupingRange": 3,
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 13,
+          "baseDice": {
+            "count": 1,
+            "sides": 5
+          },
+          "maximumPulses": 6,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "specialRules": {
+      "phasingPulse": true
+    },
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet, Shadow Scout",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Shadows/Ships of the Fleet/shadow scout.pdf",
+      "sha256": "599b327c64603e82e6d03cfd5e0229dc753e7cb8ddee90fee2da3ebe4d62b94a",
+      "reference": "Weapon Data; Second Edition Rules Compendium PDF pp85–86"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false,
+      "blockedBy": [],
+      "notes": "Source card registered on disabled Shadow development branch; integrated gate and source hull battle acceptance outstanding."
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "multiphased-cutter": {
+    "id": "multiphased-cutter",
+    "technologyOrigin": "first-one",
+    "name": "Multiphased Cutter",
+    "class": "Molecular",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 4,
+    "maximumRange": null,
+    "damage": "2d10+2",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      3,
+      3,
+      6
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "rateOfFire": "3 per turn",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 3,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 2,
+          "perHex": 0
+        }
+      }
+    ],
+    "specialRules": {
+      "sharedShotSlots": 3
+    },
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet, Shadow Destroyer",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Shadows/Ships of the Fleet/shadow destroyer.pdf",
+      "sha256": "a83a192f6993ce7c4df4f7f8ea53ece66148e6707967adbf222828e427ed71d4",
+      "reference": "Weapon Data; Second Edition Rules Compendium PDF pp85–86"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false,
+      "blockedBy": [],
+      "notes": "Source card registered on disabled Shadow development branch; integrated gate and source hull battle acceptance outstanding."
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "light-multiphased-cutter": {
+    "id": "light-multiphased-cutter",
+    "technologyOrigin": "first-one",
+    "name": "Light Multiphased Cutter",
+    "class": "Molecular",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 3,
+    "maximumRange": null,
+    "damage": "2d10+2",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      3,
+      3,
+      6
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 2,
+          "perHex": 0
+        }
+      }
+    ],
+    "specialRules": {
+      "sharedShotSlots": 1
+    },
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet, Earth Alliance Shadow Omega",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth shadow omega.pdf",
+      "sha256": "9720c7b77ac4644e3e5b9a30a0e9212c7781b715e23d8f364d4688b91b12aa47",
+      "reference": "Weapon Data; Second Edition Rules Compendium PDF pp85–86"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false,
+      "blockedBy": [],
+      "notes": "Source card registered on disabled Shadow development branch; integrated gate and source hull battle acceptance outstanding."
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "molecular-slicer-beam": {
+    "id": "molecular-slicer-beam",
+    "technologyOrigin": "first-one",
+    "name": "Molecular Slicer Beam",
+    "class": "Molecular",
+    "modes": [
+      "Raking"
+    ],
+    "powerRequired": 12,
+    "maximumRange": null,
+    "damage": "8D10+12 / 12D10+24 / 16D10+36",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      8,
+      6,
+      4
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn; charge up to 3 turns",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 8,
+          "sides": 10,
+          "bonus": 12,
+          "perHex": 0
+        },
+        "allowedModes": [
+          "Raking"
+        ]
+      },
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 12,
+          "sides": 10,
+          "bonus": 24,
+          "perHex": 0
+        },
+        "allowedModes": [
+          "Raking"
+        ]
+      },
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 16,
+          "sides": 10,
+          "bonus": 36,
+          "perHex": 0
+        },
+        "allowedModes": [
+          "Raking"
+        ]
+      }
+    ],
+    "specialRules": {
+      "divisibleSlicer": true,
+      "ignoresPermanentArmour": true,
+      "attackerSelectsFighter": true,
+      "nonInterceptable": true,
+      "defensiveAllocation": true
+    },
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet, Shadow Cruiser",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Shadows/Ships of the Fleet/shadow cruiser.pdf",
+      "sha256": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343",
+      "reference": "Weapon Data; Compendium PDF pp84–86"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false,
+      "blockedBy": []
+    },
+    "behaviour": {
+      "armourMode": "ignore",
+      "variableCharge": true,
+      "rakingVolleySize": 15,
+      "interceptable": false
+    }
+  },
+  "heavy-molecular-slicer-beam": {
+    "id": "heavy-molecular-slicer-beam",
+    "technologyOrigin": "first-one",
+    "name": "Heavy Molecular Slicer Beam",
+    "class": "Molecular",
+    "modes": [
+      "Raking",
+      "Piercing"
+    ],
+    "powerRequired": 16,
+    "maximumRange": null,
+    "damage": "8D10+12 / 16D10+24 / 24D10+36",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      8,
+      6,
+      4
+    ],
+    "intercept": -2,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn; charge up to 3 turns",
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 8,
+          "sides": 10,
+          "bonus": 12,
+          "perHex": 0
+        },
+        "allowedModes": [
+          "Raking",
+          "Piercing"
+        ]
+      },
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 16,
+          "sides": 10,
+          "bonus": 24,
+          "perHex": 0
+        },
+        "allowedModes": [
+          "Raking",
+          "Piercing"
+        ]
+      },
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 24,
+          "sides": 10,
+          "bonus": 36,
+          "perHex": 0
+        },
+        "allowedModes": [
+          "Piercing"
+        ],
+        "piercingStandard": true,
+        "fireControl": [
+          4,
+          2,
+          0
+        ]
+      }
+    ],
+    "specialRules": {
+      "divisibleSlicer": true,
+      "ignoresPermanentArmour": true,
+      "attackerSelectsFighter": true,
+      "nonInterceptable": true,
+      "defensiveAllocation": true
+    },
+    "source": {
+      "publication": "Agents of Gaming — Wars of the Ancients, Shadow Battle Cruiser",
+      "revision": "Version 1: 2E/WA",
+      "page": 1,
+      "archiveMember": "Shadows/Wars of the Ancients/shadow battlecruiser.pdf",
+      "sha256": "da3fd6e96157a08b18e1712ca15e34c6d7a2ab40b88ea9306355842896f1e4aa",
+      "reference": "Weapon Data; Wars of the Ancients printed p59 explicitly permits single-turn Piercing; original Battle Cruiser card lists Raking only. Staged profile follows the book."
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false,
+      "blockedBy": []
+    },
+    "behaviour": {
+      "armourMode": "ignore",
+      "variableCharge": true,
+      "rakingVolleySize": 15,
+      "interceptable": false
+    }
+  },
+  "vortex-disruptor": {
+    "id": "vortex-disruptor",
+    "technologyOrigin": "first-one",
+    "name": "Vortex Disruptor",
+    "class": "Electromagnetic",
+    "modes": [
+      "Special"
+    ],
+    "powerRequired": 8,
+    "maximumRange": null,
+    "damage": "Destroys jump point; no ship damage roll",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      0,
+      0,
+      0
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1
+      }
+    ],
+    "specialRules": {
+      "jumpPointTargetOnly": true,
+      "rulebookBaseHit": 20,
+      "printedCardBaseHit": 24
+    },
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet, Shadow Cruiser",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Shadows/Ships of the Fleet/shadow cruiser.pdf",
+      "sha256": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343",
+      "reference": "Weapon Data; Compendium PDF pp84–86"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false,
+      "readyForCombat": false,
+      "blockedBy": []
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "federation-medium-phaser-bank": {
+    "class": "Molecular",
+    "classes": [
+      "molecular"
+    ],
+    "intercept": -2,
+    "rangePenaltyPerHex": -1,
+    "verification": {
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "source": {
+      "publication": "Federation Constellation Patrol Cruiser Version 4: 2E/ST",
+      "page": 1
+    },
+    "id": "federation-medium-phaser-bank",
+    "name": "Medium Phaser Bank",
+    "modes": [
+      "Raking",
+      "Standard"
+    ],
+    "powerRequired": 3,
+    "armingTurns": 2,
+    "damage": "3D10+5",
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      3,
+      3,
+      2
+    ],
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 3,
+          "sides": 10,
+          "bonus": 5,
+          "perHex": 0
+        }
+      },
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "federation-light-phaser-bank": {
+    "class": "Molecular",
+    "classes": [
+      "molecular"
+    ],
+    "intercept": -2,
+    "rangePenaltyPerHex": -1,
+    "verification": {
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "source": {
+      "publication": "Federation Constellation Patrol Cruiser Version 4: 2E/ST",
+      "page": 1
+    },
+    "id": "federation-light-phaser-bank",
+    "name": "Light Phaser Bank",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 2,
+    "armingTurns": 1,
+    "damage": "1D10+4",
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      3,
+      3,
+      3
+    ],
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "confederation-mk-xviii-phaser": {
+    "id": "confederation-mk-xviii-phaser",
+    "name": "Mk XVIII Phaser",
+    "class": "Particle/Molecular",
+    "classes": [
+      "particle",
+      "molecular"
+    ],
+    "modes": [
+      "Piercing",
+      "Sustained"
+    ],
+    "sustainedPiercing": true,
+    "sustainedTurns": 3,
+    "powerRequired": 9,
+    "damage": "3D10+15",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      6,
+      3,
+      0
+    ],
+    "intercept": -2,
+    "armingTurns": 3,
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 3,
+          "sides": 10,
+          "bonus": 15,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Confed Weapon Table.docx",
+      "sha256": "c5c2697b7a45a48055f0ff7ca04ce59393d743234152eb564128e1b6a6f8b8f8",
+      "table": 6,
+      "column": 4
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "confederation-mk-viii-interceptor": {
+    "id": "confederation-mk-viii-interceptor",
+    "name": "Mk VIII/IX Pulse Interceptor",
+    "class": "Particle/Molecular",
+    "classes": [
+      "particle",
+      "molecular"
+    ],
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 2,
+    "damage": "2D10+2",
+    "rangePenaltyPerHex": -3,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      null,
+      null,
+      9
+    ],
+    "intercept": -3,
+    "armingTurns": 1,
+    "maximumPulses": 4,
+    "groupingRange": 3,
+    "confederationInterceptor": true,
+    "heavyInterceptor": false,
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 2,
+          "damageDice": {
+            "count": 2,
+            "sides": 10,
+            "bonus": 2
+          },
+          "baseDice": {
+            "count": 1,
+            "sides": 3
+          },
+          "volleyCountBonus": true,
+          "maximumPulses": 4
+        }
+      }
+    ],
+    "source": {
+      "publication": "Confed Weapon Table.docx",
+      "sha256": "c5c2697b7a45a48055f0ff7ca04ce59393d743234152eb564128e1b6a6f8b8f8",
+      "table": 2,
+      "column": 1
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "confederation-mk-xii-interceptor": {
+    "id": "confederation-mk-xii-interceptor",
+    "name": "Mk XII Heavy Pulse Interceptor",
+    "class": "Particle/Molecular",
+    "classes": [
+      "particle",
+      "molecular"
+    ],
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 3,
+    "damage": "2D10+4",
+    "rangePenaltyPerHex": -2,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      null,
+      -4,
+      8
+    ],
+    "intercept": -4,
+    "armingTurns": 1,
+    "maximumPulses": 6,
+    "groupingRange": 4,
+    "confederationInterceptor": true,
+    "heavyInterceptor": true,
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 4,
+          "damageDice": {
+            "count": 2,
+            "sides": 10,
+            "bonus": 4
+          },
+          "baseDice": {
+            "count": 1,
+            "sides": 4
+          },
+          "volleyCountBonus": true,
+          "maximumPulses": 6
+        }
+      }
+    ],
+    "source": {
+      "publication": "Confed Weapon Table.docx",
+      "sha256": "c5c2697b7a45a48055f0ff7ca04ce59393d743234152eb564128e1b6a6f8b8f8",
+      "table": 2,
+      "column": 2
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "confederation-photon-torpedo": {
+    "id": "confederation-photon-torpedo",
+    "name": "Photon Torpedo Launcher",
+    "class": "Ballistic/Antimatter",
+    "modes": [
+      "Flash"
+    ],
+    "powerRequired": 4,
+    "armingTurns": 1,
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "accuracyDamage": {
+          "multiplier": 2,
+          "bonus": 10,
+          "maximumX": 10
+        }
+      }
+    ],
+    "fireControl": [
+      4,
+      2,
+      -3
+    ],
+    "intercept": null,
+    "classes": [
+      "ballistic",
+      "antimatter"
+    ],
+    "source": {
+      "publication": "Confed Weapon Table.docx",
+      "reference": "W-048 / Constellation SCS"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false,
+      "registeredForShipFire": false
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "particle-hammer": {
+    "id": "particle-hammer",
+    "name": "Particle Hammer",
+    "class": "Particle",
+    "damage": "2d10+15",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      3,
+      1,
+      -2
+    ],
+    "powerRequired": 5,
+    "armingTurns": 4,
+    "intercept": null,
+    "modes": [
+      "Standard"
+    ],
+    "firingOptions": [
+      {
+        "turns": 4,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 15,
+          "perHex": 0
+        }
+      }
+    ],
+    "rateOfFire": "1 per 4 turns",
+    "source": {
+      "publication": "Drazi Dudroma-C Defense Satellites",
+      "revision": "1: 2E/S8",
+      "page": 1,
+      "sha256": "175fb14f1efd1a4e221bb60a362f9616fdb3fcae10129b975aaff558aa5a5677",
+      "reference": "Weapon Data"
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "flak-cannon": {
+    "id": "flak-cannon",
+    "name": "Flak Cannon",
+    "class": "Matter",
+    "modes": [
+      "Flash"
+    ],
+    "powerRequired": 2,
+    "damage": "1d10+2",
+    "maximumRange": null,
+    "rangePenaltyPerHex": -2,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      null,
+      null,
+      4
+    ],
+    "intercept": -3,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": true,
+      "readyForCombat": false
+    },
+    "source": {
+      "publication": "League-2",
+      "reference": "Grome Flak Cannon"
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 2,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "ignore"
+    }
+  },
+  "medium-blast-cannon": {
+    "id": "medium-blast-cannon",
+    "name": "Medium Blast Cannon",
+    "class": "Matter",
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 2,
+    "damage": "5 damage, 1d5 pulses; maximum 5",
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      3,
+      2,
+      0
+    ],
+    "intercept": -1,
+    "armingTurns": 2,
+    "rateOfFire": "1 per 2 turns",
+    "maximumPulses": 5,
+    "groupingRange": 5,
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": true,
+      "readyForCombat": false
+    },
+    "source": {
+      "publication": "Small Races 1",
+      "reference": "Korean Medium Blast Cannon"
+    },
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 5,
+          "baseDice": {
+            "count": 1,
+            "sides": 5
+          },
+          "maximumPulses": 5,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "ignore"
+    }
+  },
+  "light-blast-cannon": {
+    "id": "light-blast-cannon",
+    "name": "Light Blast Cannon",
+    "class": "Matter",
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 1,
+    "damage": "3 damage, 1d3 pulses; maximum 4",
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      2,
+      1,
+      0
+    ],
+    "intercept": -1,
+    "armingTurns": 1,
+    "rateOfFire": "1 per turn",
+    "maximumPulses": 4,
+    "groupingRange": 5,
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": true,
+      "readyForCombat": false
+    },
+    "source": {
+      "publication": "Small Races 1",
+      "reference": "Richard Bax and HRT, Rev 0, pp. 14–15; Korean Kobukson Patrol Ship Mk-1 SCS, PDF p. 30"
+    },
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 3,
+          "baseDice": {
+            "count": 1,
+            "sides": 3
+          },
+          "maximumPulses": 4,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "ignore"
+    }
+  },
+  "heavy-blast-cannon": {
+    "id": "heavy-blast-cannon",
+    "name": "Heavy Blast Cannon",
+    "class": "Matter",
+    "modes": [
+      "Pulse"
+    ],
+    "powerRequired": 4,
+    "damage": "8 damage, 1d6 pulses; maximum 6",
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 3,
+    "fireControl": [
+      4,
+      3,
+      0
+    ],
+    "intercept": -1,
+    "armingTurns": 3,
+    "rateOfFire": "1 per 3 turns",
+    "maximumPulses": 6,
+    "groupingRange": 5,
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": true,
+      "readyForCombat": false
+    },
+    "source": {
+      "publication": "Raiders, Pirates & Privateers",
+      "reference": "Heavy Gunboat SCS v2 2E/SF2; chapter 4, p. 23"
+    },
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "pulse": {
+          "damagePerPulse": 8,
+          "baseDice": {
+            "count": 1,
+            "sides": 6
+          },
+          "maximumPulses": 6,
+          "volleyCountBonus": true
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "ignore"
+    }
+  },
+  "ballistic-torpedo": {
+    "id": "ballistic-torpedo",
+    "name": "Ballistic Torpedo",
+    "class": "Ballistic",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 6,
+    "maximumRange": 25,
+    "rangePenaltyPerHex": 0,
+    "damage": "2d10",
+    "damageDice": {
+      "count": 2,
+      "sides": 10,
+      "bonus": 0,
+      "perHex": 0
+    },
+    "fireControl": [
+      4,
+      3,
+      0
+    ],
+    "intercept": null,
+    "rateOfFire": "1 per turn; stores 6",
+    "capacity": 6,
+    "maximumLaunchRange": 25,
+    "maximumTravelRange": 25,
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 0,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "plasma-accelerator": {
+    "id": "plasma-accelerator",
+    "name": "Plasma Accelerator",
+    "class": "Plasma",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 5,
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "damageRangePenaltyPerHex": -1,
+    "damage": "4d10+12 minus 1 per hex",
+    "damageDice": {
+      "count": 4,
+      "sides": 10,
+      "bonus": 12,
+      "perHex": -1
+    },
+    "rangePenalty": "-1 per hex",
+    "fireControl": [
+      3,
+      1,
+      -4
+    ],
+    "intercept": null,
+    "rateOfFire": "1 per 3 turns",
+    "firingOptions": [
+      {
+        "shots": 1,
+        "turns": 3,
+        "damageDice": {
+          "count": 4,
+          "sides": 10,
+          "bonus": 12,
+          "perHex": -1
+        }
+      },
+      {
+        "shots": 1,
+        "turns": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": -1
+        }
+      },
+      {
+        "shots": 1,
+        "turns": 2,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 8,
+          "perHex": -1
+        }
+      }
+    ],
+    "alternates": [
+      {
+        "rateOfFire": "1 per turn",
+        "damage": "1d10+4 minus 1 per hex"
+      },
+      {
+        "rateOfFire": "1 per 2 turns",
+        "damage": "2d10+8 minus 1 per hex"
+      }
+    ],
+    "behaviour": {
+      "armourMode": "half",
+      "variableCharge": true
+    }
+  },
+  "heavy-array": {
+    "id": "heavy-array",
+    "name": "Heavy Array",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 4,
+    "maximumRange": null,
+    "rangePenaltyPerHex": -1,
+    "damageRangePenaltyPerHex": 0,
+    "damage": "2d10+6",
+    "damageDice": {
+      "count": 2,
+      "sides": 10,
+      "bonus": 6,
+      "perHex": 0
+    },
+    "rangePenalty": "-1 per hex",
+    "fireControl": [
+      4,
+      3,
+      2
+    ],
+    "intercept": -2,
+    "rateOfFire": "2 per turn",
+    "armingTurns": 1,
+    "firingOptions": [
+      {
+        "shots": 2,
+        "turns": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 6,
+          "perHex": 0
+        }
+      }
+    ],
+    "source": {
+      "publication": "Centauri Secundus Assault Cruiser — Ships of the Fleet",
+      "revision": "Version 2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/centauri secundus war cruiser.pdf",
+      "sha256": "50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31",
+      "reference": "Weapon Data; 2E Rules Compendium Twin Array and Heavy Array"
+    },
+    "behaviour": {
+      "armourMode": "normal",
+      "independentGuns": 2,
+      "arrayBarrelCritical": true
+    }
+  },
+  "twin-array": {
+    "id": "twin-array",
+    "name": "Twin Array",
+    "class": "Particle",
+    "modes": [
+      "Standard"
+    ],
+    "powerRequired": 2,
+    "maximumRange": null,
+    "rangePenaltyPerHex": -2,
+    "damageRangePenaltyPerHex": 0,
+    "damage": "1d10+4",
+    "damageDice": {
+      "count": 1,
+      "sides": 10,
+      "bonus": 4,
+      "perHex": 0
+    },
+    "rangePenalty": "-2 per hex",
+    "fireControl": [
+      4,
+      5,
+      6
+    ],
+    "intercept": -2,
+    "rateOfFire": "2 per turn",
+    "firingOptions": [
+      {
+        "shots": 2,
+        "turns": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal",
+      "independentGuns": 2,
+      "arrayBarrelCritical": true
+    }
+  },
+  "battle-laser": {
+    "id": "battle-laser",
+    "name": "Battle Laser",
+    "class": "Laser",
+    "powerRequired": 6,
+    "modes": [
+      "Raking",
+      "Piercing"
+    ],
+    "damage": "4d10+12",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 4,
+    "fireControl": [
+      4,
+      3,
+      -3
+    ],
+    "intercept": null,
+    "armingTurns": 3,
+    "firingOptions": [
+      {
+        "turns": 3,
+        "shots": 1,
+        "damageDice": {
+          "count": 4,
+          "sides": 10,
+          "bonus": 12,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal",
+      "rakingVolleySize": 10
+    }
+  },
+  "plasma-stream": {
+    "id": "plasma-stream",
+    "name": "Plasma Stream",
+    "class": "Plasma",
+    "damage": "3d10+4 − Range",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      2,
+      2,
+      -4
+    ],
+    "powerRequired": 7,
+    "armingTurns": 2,
+    "intercept": null,
+    "modes": [
+      "Raking (5)"
+    ],
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 3,
+          "sides": 10,
+          "bonus": 4,
+          "perHex": -1
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "half",
+      "armourErosion": true,
+      "rakingVolleySize": 5
+    }
+  },
+  "matter-cannon": {
+    "id": "matter-cannon",
+    "name": "Matter Cannon",
+    "class": "Matter",
+    "damage": "2d10+2",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 2,
+    "fireControl": [
+      3,
+      3,
+      -2
+    ],
+    "powerRequired": 4,
+    "armingTurns": 2,
+    "intercept": null,
+    "modes": [
+      "Standard"
+    ],
+    "firingOptions": [
+      {
+        "turns": 2,
+        "shots": 1,
+        "damageDice": {
+          "count": 2,
+          "sides": 10,
+          "bonus": 2,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "ignore"
+    }
+  },
+  "standard-particle-beam": {
+    "id": "standard-particle-beam",
+    "name": "Standard Particle Beam",
+    "class": "Particle",
+    "damage": "1d10+6",
+    "rangePenaltyPerHex": -1,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      4,
+      4,
+      4
+    ],
+    "powerRequired": 1,
+    "armingTurns": 1,
+    "intercept": -2,
+    "modes": [
+      "Standard"
+    ],
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 6,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "guardian-array": {
+    "id": "guardian-array",
+    "name": "Guardian Array",
+    "class": "Particle",
+    "damage": "1d10+5",
+    "rangePenaltyPerHex": -3,
+    "rangeHexesPerStep": 1,
+    "fireControl": [
+      null,
+      null,
+      8
+    ],
+    "powerRequired": 2,
+    "armingTurns": 1,
+    "intercept": -3,
+    "modes": [
+      "Standard"
+    ],
+    "firingOptions": [
+      {
+        "turns": 1,
+        "shots": 1,
+        "damageDice": {
+          "count": 1,
+          "sides": 10,
+          "bonus": 5,
+          "perHex": 0
+        }
+      }
+    ],
+    "behaviour": {
+      "armourMode": "normal",
+      "guardianInterception": true
+    }
+  },
+  "light-particle-gun": {
+    "id": "light-particle-gun",
+    "name": "Light Particle Gun",
+    "interceptable": true,
+    "damage": "1d6+2",
+    "rangePenaltyPerHex": -2,
+    "fireControl": null,
+    "rateOfFire": "once per turn",
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "ultralight-particle-beam": {
+    "id": "ultralight-particle-beam",
+    "name": "Ultralight Particle Beam",
+    "interceptable": true,
+    "damage": "1d6+1",
+    "rangePenaltyPerHex": -2,
+    "fireControl": null,
+    "rateOfFire": "once per turn",
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "ion-bolt": {
+    "id": "ion-bolt",
+    "name": "Ion Bolt",
+    "weaponClass": "ionic",
+    "damageMode": "standard",
+    "interceptable": true,
+    "damage": "3d6",
+    "rangePenaltyPerHex": -1,
+    "fireControl": [
+      0,
+      0,
+      -4
+    ],
+    "rateOfFire": "once per two turns",
+    "rechargeTurns": 2,
+    "interceptRating": null,
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "light-fusion-cannon": {
+    "id": "light-fusion-cannon",
+    "name": "Light Fusion Cannon",
+    "class": "Molecular",
+    "damage": "1d6+4",
+    "rangePenaltyPerHex": -2,
+    "rechargeTurns": 1,
+    "rateOfFire": "once per turn",
+    "fireControl": null,
+    "interceptable": true,
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "paired-particle-gun": {
+    "id": "paired-particle-gun",
+    "name": "Paired Particle Gun",
+    "class": "Particle",
+    "interceptable": true,
+    "damage": "1d6+5",
+    "rangePenaltyPerHex": -2,
+    "fireControl": null,
+    "rateOfFire": "once per turn",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "3: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn frazi heavy fighters.pdf",
+      "sha256": "8a06cac0145ed25290d65fc2f3bd301e3599bc5b57ef6494380ef299fb041450",
+      "reference": "Weapon Data; linked guns"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "fighter-light-particle-beam": {
+    "id": "fighter-light-particle-beam",
+    "name": "Light Particle Beam",
+    "class": "Particle",
+    "interceptable": true,
+    "damage": "1d6+3",
+    "rangePenaltyPerHex": -2,
+    "fireControl": null,
+    "rateOfFire": "once per turn",
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn tarza torpedo fighters.pdf",
+      "sha256": "e14e3fe3809de74f9db35e1e84aabefed4cb09ad3b721f3dec7eb41191dda3cc",
+      "reference": "Weapon Data; linked guns"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "uni-pulse-cannon": {
+    "id": "uni-pulse-cannon",
+    "name": "Uni-Pulse Cannon",
+    "class": "Particle",
+    "weaponClass": "particle",
+    "damage": "1d6+4",
+    "damageMode": "standard",
+    "rangePenaltyPerHex": -2,
+    "fireControl": null,
+    "rechargeTurns": 1,
+    "rateOfFire": "once per turn",
+    "interceptable": true,
+    "interceptRating": -1,
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "3: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth starfury.pdf",
+      "sha256": "7d67a8d3b00c0691122c6fca069358f9cacf824965a8227d6c0e8839f094713b",
+      "reference": "Weapon Data; Rules Compendium PDF p75 (Standard damage); generic fighter interception rating −1 per gun"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": true
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "gatling-pulse-cannon": {
+    "id": "gatling-pulse-cannon",
+    "name": "Gatling Pulse Cannon",
+    "class": "Particle",
+    "weaponClass": "particle",
+    "damage": "2d6+6",
+    "damageMode": "standard",
+    "rangePenaltyPerHex": -2,
+    "fireControl": null,
+    "rechargeTurns": 1,
+    "rateOfFire": "once per turn",
+    "interceptable": true,
+    "interceptRating": -2,
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "3: 2E/SF",
+      "page": 1,
+      "archiveMember": "Ships of the Fleet/earth thunderbolt.pdf",
+      "sha256": "ce55f98d43368b85898267e1f134bb5aa966c18cf024547241719a857dcf0773",
+      "reference": "Weapon Data; Kitchen Sink §8.2.18 (Standard damage); printed interception rating −2"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": false
+    },
+    "behaviour": {
+      "armourMode": "normal"
+    }
+  },
+  "planet-cracker-beam": {
+    "id": "planet-cracker-beam",
+    "name": "Planet-Cracker Beam",
+    "class": "Electromagnetic",
+    "modes": [
+      "Special"
+    ],
+    "powerRequired": 0,
+    "printedPower": 96,
+    "maximumRange": 4,
+    "fireControl": [
+      null,
+      null,
+      null
+    ],
+    "armingTurns": 1000,
+    "firingOptions": [],
+    "intercept": null,
+    "damage": "Destroys all physical targets in forward row",
+    "scenarioOnly": true,
+    "behaviour": {},
+    "verification": {
+      "sourceReviewed": true,
+      "registeredForShipFire": false
+    }
+  },
+  "y-fighter-missile": {
+    "id": "y-fighter-missile",
+    "name": "Y-Missile",
+    "class": "Ballistic",
+    "capacity": 4,
+    "points": 2,
+    "range": 8,
+    "maximumTravelRange": 24,
+    "fixedDamage": 6,
+    "fireControl": [
+      0,
+      0,
+      0
+    ],
+    "missileAttackBonus": 3,
+    "launchRate": 1,
+    "reloadRate": 1,
+    "losesOnDamage": true,
+    "independent": true,
+    "snapFire": true,
+    "snapAttackBonus": 4
+  },
+  "basic-fighter-missile": {
+    "id": "basic-fighter-missile",
+    "name": "Basic Fighter Missile",
+    "class": "Ballistic",
+    "points": 8,
+    "range": 10,
+    "maximumTravelRange": 30,
+    "fixedDamage": 10,
+    "fireControl": [
+      0,
+      0,
+      0
+    ],
+    "missileAttackBonus": 3,
+    "launchRate": 2,
+    "reloadRate": 1,
+    "losesOnDamage": true,
+    "independent": true,
+    "source": {
+      "publication": "Babylon 5 Wars Rules Compendium, Second Edition",
+      "pdfPages": [
+        55,
+        59,
+        107,
+        137
+      ],
+      "cards": [
+        "Ships of the Fleet/earth badger.pdf",
+        "Ships of the Fleet/earth thunderbolt.pdf"
+      ]
+    }
+  },
+  "light-ballistic-torpedo": {
+    "id": "light-ballistic-torpedo",
+    "name": "Light Ballistic Torpedo",
+    "class": "Ballistic",
+    "capacity": 4,
+    "launchRate": 2,
+    "reloadRate": 2,
+    "points": 8,
+    "range": 25,
+    "damageDice": {
+      "count": 2,
+      "sides": 6,
+      "bonus": 0,
+      "perHex": 0
+    },
+    "fireControl": [
+      0,
+      0,
+      0
+    ],
+    "missileAttackBonus": 0
+  },
+  "light-ion-torpedo": {
+    "id": "light-ion-torpedo",
+    "name": "Light Ion Torpedo",
+    "class": "Ballistic",
+    "capacity": 4,
+    "launchRate": 1,
+    "reloadRate": 1,
+    "points": 8,
+    "range": 20,
+    "fireControl": [
+      0,
+      0,
+      0
+    ],
+    "missileAttackBonus": 0,
+    "fixedDamage": 10,
+    "source": {
+      "publication": "Agents of Gaming — Ships of the Fleet",
+      "revision": "2: 2E/SF",
+      "page": 1,
+      "archiveMember": "Narn (official)/Ships of the Fleet/narn tarza torpedo fighters.pdf",
+      "sha256": "e14e3fe3809de74f9db35e1e84aabefed4cb09ad3b721f3dec7eb41191dda3cc",
+      "reference": "Weapon Data; 2E Rules Compendium, Light Ion Torpedo"
+    },
+    "verification": {
+      "sourceReviewed": true,
+      "readyForCombat": true,
+      "reviewScope": "Tarza 20 hex launch/travel, 10 damage, finite ammunition and no inherent +3"
+    }
+  }
+}

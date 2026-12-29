@@ -24,7 +24,8 @@
         "text1719": "Fire Control: +3/+2/-3",
         "text1720": "Intercept Rating: n/a",
         "text1721": "Rate of Fire: 1 per 3 turns"
-      }
+      },
+      "weaponId": "medium-laser-cannon"
     },
     {
       "id": "medium-pulse-cannon",
@@ -51,7 +52,8 @@
         "text1734": "Fire Control: +4/+3/+1",
         "text1735": "Intercept Rating: -2",
         "text1736": "Rate of Fire: 1 per 2 turns"
-      }
+      },
+      "weaponId": "medium-pulse-cannon"
     },
     {
       "id": "twin-array",
@@ -76,7 +78,8 @@
         "text1768": "Intercept Rating: -2",
         "text1769": "Rate of Fire: 2 per turn",
         "text1770": "2"
-      }
+      },
+      "weaponId": "twin-array"
     },
     {
       "id": "standard-particle-beam",
@@ -101,7 +104,8 @@
         "text1757": "Fire Control: +4/+4/+4",
         "text1758": "Intercept Rating: -2",
         "text1759": "Rate of Fire: 1 per turn"
-      }
+      },
+      "weaponId": "standard-particle-beam"
     },
     {
       "id": "confederation-mk-xviii-phaser",
@@ -126,7 +130,8 @@
         "text1253": "Intercept: -2",
         "text1254": "Recharge: 3 turns",
         "text1255": "9"
-      }
+      },
+      "weaponId": "confederation-mk-xviii-phaser"
     },
     {
       "id": "confederation-mk-viii-interceptor",
@@ -151,7 +156,8 @@
         "text1262": "Intercept: -3",
         "text1263": "Rate: 1 per turn",
         "text1264": "2"
-      }
+      },
+      "weaponId": "confederation-mk-viii-interceptor"
     },
     {
       "id": "confederation-mk-xii-interceptor",
@@ -175,7 +181,8 @@
         "text1270": "Intercept: -4",
         "text1271": "Rate: 1 per turn",
         "text1272": "3"
-      }
+      },
+      "weaponId": "confederation-mk-xii-interceptor"
     },
     {
       "id": "confederation-photon-torpedo",
@@ -200,7 +207,8 @@
         "text1279": "Spread: 4",
         "text1280": "Reload: 2 per turn",
         "text1281": "4"
-      }
+      },
+      "weaponId": "confederation-photon-torpedo"
     },
     {
       "id": "forward-structure",

@@ -1,0 +1,81 @@
+"""Restore selected source elements with their original ancestor transforms."""
+import copy
+import hashlib
+import pathlib
+import xml.etree.ElementTree as ET
+from functools import lru_cache
+
+S="{http://www.w3.org/2000/svg}"
+TAGS={S+t for t in ("path","rect","text","line","polygon","use","circle","ellipse","g")}
+ROOT=pathlib.Path(__file__).resolve().parents[2]
+
+@lru_cache(maxsize=32)
+def source_tree(path,expected):
+    p=(ROOT/path).resolve()
+    if not p.is_relative_to(ROOT/"public/images"):
+        raise ValueError("Invalid source path")
+    data=p.read_bytes()
+    if hashlib.sha256(data).hexdigest()!=expected:
+        raise ValueError("Source SVG changed: "+path)
+    if b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper():
+        raise ValueError("Unsupported source XML")
+    root=ET.fromstring(data)
+    used={n.get("id") for n in root.iter()}
+    i=0
+    for n in root.iter():
+        if n.tag in TAGS and not n.get("id"):
+            while "scscan"+str(i) in used:i+=1
+            n.set("id","scscan"+str(i));i+=1
+    return root
+
+def extract(path,expected,ids,box,clip=False):
+    source=source_tree(path,expected)
+    wanted=set(ids)
+    found=set()
+    def prune(n):
+        if n.get("id") in wanted:
+            found.add(n.get("id"))
+            return copy.deepcopy(n)
+        children=[p for child in n if (p:=prune(child)) is not None]
+        if not children:return None
+        out=ET.Element(n.tag,dict(n.attrib))
+        out.extend(children)
+        return out
+    root=ET.Element(S+"svg",{"viewBox":" ".join(map(str,box)),
+                            "width":str(box[2]),"height":str(box[3])})
+    # Retain inherited paint and transforms from the original root.
+    attrs={k:v for k,v in source.attrib.items() if k not in
+           ("width","height","viewBox","version","id","x","y")}
+    group=ET.SubElement(root,S+"g",attrs)
+    for child in source:
+        selected=prune(child)
+        if selected is not None:group.append(selected)
+    if found!=wanted:
+        raise ValueError("Missing source elements: "+str(wanted-found))
+    # Copy referenced definitions, recursively, when the selection uses <use>.
+    import re
+    lookup={n.get("id"):n for n in source.iter() if n.get("id")}
+    present={n.get("id") for n in root.iter() if n.get("id")}
+    defs=None
+    pending=list(root.iter())
+    while pending:
+        node=pending.pop()
+        for key,value in node.attrib.items():
+            refs=re.findall(r"url\(#([^)]*)\)",value)
+            if key.split("}")[-1]=="href" and value.startswith("#"):refs.append(value[1:])
+            for ref in refs:
+                if ref in present:continue
+                if ref not in lookup:raise ValueError("Missing source reference: "+ref)
+                if defs is None:defs=ET.Element(S+"defs");root.insert(0,defs)
+                clone=copy.deepcopy(lookup[ref]);defs.append(clone)
+                new_ids={n.get("id") for n in clone.iter() if n.get("id")}
+                if new_ids & present:raise ValueError("Conflicting source definition")
+                present.update(new_ids);pending.extend(clone.iter())
+    if clip:
+        clip_id="scs-catalogue-crop"
+        if clip_id in present:raise ValueError("Crop ID collision")
+        if defs is None:defs=ET.Element(S+"defs");root.insert(0,defs)
+        cp=ET.SubElement(defs,S+"clipPath",{"id":clip_id,"clipPathUnits":"userSpaceOnUse"})
+        ET.SubElement(cp,S+"rect",dict(zip(("x","y","width","height"),map(str,box))))
+        group.set("clip-path","url(#"+clip_id+")")
+    return root

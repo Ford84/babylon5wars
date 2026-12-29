@@ -1,53 +1,61 @@
 # SCS artwork catalogue
 
-The catalogue in `assets/scs-catalogue/` contains editable SVG fragments copied from the registered Raider Battlewagon and Confederation Constellation artwork. It currently includes eight weapon cards and eighteen ship components, including structure, sensors, command, engines, shields, hangar and three weapon mount examples. These are artwork examples with their original damage cells, labels, mount numbers and orientations. They do not define combat rules or new ship statistics.
+Open [the visual catalogue](../assets/scs-catalogue/index.html) in a browser from the checkout. Search by weapon, hull, component or ID and filter by artwork type. Select an item to inspect its source region and copy its catalogue ID.
+
+The catalogue currently indexes 316 live sheets, 961 weapon-card regions and 7,546 registered ship-system regions. It also includes 98 generated data cards covering every record in the current weapon catalogue, plus the original curated fragments. Repeated source appearances are retained so a variant can use the matching artwork.
+
+## What the selections contain
+
+- **Curated source** fragments are standalone SVG copies from the Battlewagon and Confederation Constellation.
+- **Source selections** preserve the original SVG elements and their transforms. Shared card borders and compound paths are clipped to the selected region. These selections may contain adjacent artwork.
+- **Outline selection** means an enclosing source shape was found near the registered damage grid. It still needs visual review.
+- **Needs outline review** means the component may share the hull outline or lack a separable boundary. Check it against the original before insertion.
+- **Generated from record** cards use the copied source frame and registered data. They provide a fallback where a matching printed card is unavailable. No weapon icon or armour is inferred. The complete mechanical record remains available through the `weapon` command.
+
+A source name match alone does not verify a weapon's statistics. Inspect the original sheet, labels, component numbers, armour, arcs and damage cells before declaring a draft complete. Source selections are editable after insertion. Remove neighbouring artwork and reflow damage rows where the target requires it.
 
 ## Browse and insert
 
-From the repository root, use Python 3.
-
 ```sh
-python3 scripts/scs-catalogue/compose.py list
-python3 scripts/scs-catalogue/compose.py show sensors
-python3 scripts/scs-catalogue/compose.py preview /tmp/scs-catalogue.svg
+npm run catalogue:scs -- search "medium laser cannon" --kind weapon-card
+npm run catalogue:scs -- search "primus sensors" --kind ship-component
+npm run catalogue:scs -- show component-centauri-primus-v3-2e-sf-sensors
+npm run catalogue:scs -- weapon mass-driver
+npm run catalogue:scs -- audit
 ```
 
-Open the preview in Inkscape or a browser. The manifest lists each fragment's source, source digest, fragment digest, original viewBox and editable text fields. The preview labels are outside the artwork.
-
-Create a placement plan, for example
+Create a placement plan using IDs from the catalogue.
 
 ```json
 {
   "occupied": [[0, 0, 200, 100]],
   "placements": [
     {"id": "sensors", "x": 220, "y": 110},
-    {"id": "medium-laser-cannon", "x": 510, "y": 100}
+    {"id": "weapon-record-mass-driver", "x": 510, "y": 100}
   ]
 }
 ```
 
 ```sh
-python3 scripts/scs-catalogue/compose.py compose plan.json /tmp/draft-live.svg --base /path/to/base-live.svg
+npm run catalogue:scs -- compose plan.json /tmp/draft-live.svg --base /path/to/base-live.svg
 ```
 
-Coordinates are the top-left corner of each fragment in the base SVG's viewBox units. Without `--base`, the command creates a blank 612 × 792 sheet. The output must be a new file. The tool preserves the original scale and namespaces SVG IDs for each insertion. It rejects unknown IDs, overlapping placements, reserved-area intersections and placements outside the viewBox.
+Coordinates are top-left positions in the base viewBox. Omit `--base` for a blank 612 × 792 sheet. The output must be a new file. The tool preserves scale, namespaces IDs and rejects overlapping placements, reserved areas and out-of-bounds positions. List existing artwork to protect in `occupied` as `[x,y,width,height]` rectangles. Unlisted base artwork is not checked for collisions.
 
-List existing artwork to protect in `occupied` as `[x,y,width,height]` rectangles. The tool does not detect collisions with unlisted base artwork. Remove the old component from a separate draft of the base before replacing it. Inspect the rendered sheet for collisions with hull outlines, arcs and labels.
-
-## Edit labels
-
-Use `show ID` to find the field keys and original text. A placement may include a `fields` object mapping those keys to replacement strings. Edits are limited to a single line no longer than the original and no wider by the bundled font's advance widths. Changed text uses the original position and font, while unchanged text retains its source glyph positions. Install the existing SCS requirements for text editing.
-
-```sh
-python3 -m pip install -r scripts/scs-requirements.txt
-```
-
-A text edit does not change a weapon icon, damage grid or source-backed rules. Select a matching original card or review all changed fields and artwork against the new source. Resize or redraw component outlines and damage rows in the SVG editor where the target differs. Centre incomplete rows and check clearance, armour markers, facing and mount numbers.
+Curated fragments support a `fields` object using keys from `show`. Edited text must fit the original font's advance width. Source-region selections retain positioned glyphs and should be edited in an SVG editor. Install `scripts/scs-requirements.txt` for text editing or generated card rebuilding.
 
 ## Maintain the catalogue
 
-The committed fragments are directly usable without Inkscape. To reproduce them, install Inkscape and run `python3 scripts/scs-catalogue/extract.py`. The extractor checks the source digests and uses Inkscape's generated object IDs and bounds. If a source or Inkscape export changes, review the selections and rendered output before updating the catalogue. The first Confederation phaser card uses a copy of the adjacent source frame resized to the card's printed height.
+```sh
+python3 scripts/scs-catalogue/build-index.py
+python3 scripts/scs-catalogue/build-record-cards.py
+python3 scripts/scs-catalogue/build-browser.py
+python3 scripts/scs-catalogue/audit-index.py
+node --test tests/scs-catalogue.test.mjs
+```
 
-Add a source-backed selection to the extractor and regenerate the manifest and fragments. Avoid treating a catalogue sample as a verified replacement for every hull. The catalogue does not infer damage capacity, firing arcs or a weapon's rules. Import the completed sheet through the normal [ship import guide](ship-import-guide.md), with the original source comparison and typography checks. Live artwork insertion does not generate a static schematic or enable a hull.
+Index rebuilding requires Inkscape, Node and Python 3. Set `SCS_BOUNDS_CACHE` to a local directory to cache source-digest-checked Inkscape bounds. Source SVG digests and selected element IDs are checked when artwork is extracted. The audit checks all source digests and element references. Automatic bounds selection does not certify visual correctness.
 
-Run `node --test tests/scs-catalogue.test.mjs` for the focused catalogue checks. The central test planner selects these checks for catalogue changes.
+The curated extraction can be reproduced with `python3 scripts/scs-catalogue/extract.py` after reviewing the pinned source digests. Preserve the original card metadata when updating curated fragments.
+
+Import completed sheets through the [ship import guide](ship-import-guide.md). Artwork insertion does not create a static schematic or enable a hull.

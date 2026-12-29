@@ -13,7 +13,7 @@ import compose as cat
 
 class CatalogueTests(unittest.TestCase):
     def test_sources_and_fragments(self):
-        entries=cat.catalogue()
+        entries={e["id"]:e for e in json.loads((cat.CAT/"catalogue.json").read_text())["entries"]}
         self.assertEqual(sum(e["kind"]=="weapon-card" for e in entries.values()),8)
         self.assertGreaterEqual(sum(e["kind"]=="ship-component" for e in entries.values()),18)
         for e in entries.values():
@@ -25,6 +25,33 @@ class CatalogueTests(unittest.TestCase):
             self.assertTrue(list(root.iter(cat.S+"path")) or list(root.iter(cat.S+"rect")),e["id"])
             self.assertFalse(any(n.tag==cat.S+"script" for n in root.iter()))
             cat.place(ET.Element(cat.S+"svg"),e,{"x":0,"y":0},0,set())
+
+
+    def test_expanded_inventory(self):
+        index=cat.source_index()
+        summary=json.loads((cat.CAT/"index-summary.json").read_text())
+        self.assertEqual(len(index["sources"]),summary["liveSheets"])
+        self.assertEqual(sum(e["kind"]=="weapon-card" for e in index["entries"]),summary["weaponCardSelections"])
+        self.assertEqual(sum(e["kind"]=="ship-component" for e in index["entries"]),summary["componentSelections"])
+        records=json.loads((cat.CAT/"weapon-records.json").read_text())
+        cards=json.loads((cat.CAT/"record-cards.json").read_text())
+        self.assertEqual(set(records),{e["weaponId"] for e in cards})
+        for e in cards:
+            cat.fragment(e)
+        self.assertEqual(index["unmatched"],[])
+
+    def test_source_selections_can_be_inserted(self):
+        for key in ["card-raider-battlewagon-v3-2e-sf-live-1",
+                    "card-narn-tarza-live-shared-1",
+                    "component-centauri-primus-v3-2e-sf-sensors",
+                    "weapon-record-mass-driver"]:
+            e=cat.catalogue()[key]
+            root=cat.compose({"placements":[{"id":key,"x":5,"y":5}]})
+            self.assertEqual(root.find(cat.S+"g").get("data-catalogue-id"),key)
+            ids=[n.get("id") for n in root.iter() if n.get("id")]
+            self.assertEqual(len(ids),len(set(ids)))
+        with self.assertRaises(ValueError):
+            cat.fragment(cat.catalogue()["card-narn-tarza-live-shared-1"],{"x":"y"})
 
     def test_repeated_components_have_unique_ids(self):
         root=cat.compose({"placements":[

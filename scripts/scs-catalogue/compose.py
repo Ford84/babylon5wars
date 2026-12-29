@@ -2,6 +2,8 @@
 import argparse
 import copy
 import hashlib
+import gzip
+import importlib.util
 from functools import lru_cache
 import json
 import math
@@ -17,11 +19,31 @@ ET.register_namespace("", SVG)
 ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 XML = "{http://www.w3.org/XML/1998/namespace}"
 
+@lru_cache(maxsize=1)
+def source_index():
+    with gzip.open(CAT/"source-index.json.gz","rt",encoding="utf-8") as f:
+        return json.load(f)
+
+@lru_cache(maxsize=1)
+def artwork_module():
+    spec=importlib.util.spec_from_file_location("scs_source_artwork",pathlib.Path(__file__).with_name("source-artwork.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def catalogue():
     data = json.loads((CAT / "catalogue.json").read_text())
     if data["version"] != 1:
         raise ValueError("Unsupported catalogue version")
-    return {e["id"]: e for e in data["entries"]}
+    entries={e["id"]: e for e in data["entries"]}
+    for e in json.loads((CAT/"record-cards.json").read_text()):
+        if e["id"] in entries:raise ValueError("Duplicate catalogue ID")
+        entries[e["id"]]=e
+    for e in source_index()["entries"]:
+        if e["id"] in entries:raise ValueError("Duplicate catalogue ID")
+        entries[e["id"]]=e
+    return entries
 
 def finite(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
@@ -70,8 +92,14 @@ def text_width(value, family):
     return sum(widths[cmap[ord(c)]][0] for c in value)
 
 def fragment(entry, fields=None):
+    if "elements" in entry:
+        if fields:raise ValueError("Edit positioned source glyphs in the SVG editor")
+        if not entry["elements"]:raise ValueError("Selection requires source review")
+        source=entry["source"]
+        return artwork_module().extract(source,source_index()["sources"][source],
+                                        entry["elements"],entry["viewBox"],entry.get("clip",False))
     path = CAT / entry["file"]
-    if path.parent != CAT or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+    if not path.resolve().is_relative_to(CAT.resolve()) or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
         raise ValueError("Catalogue fragment digest mismatch: " + entry["id"])
     root = parse_svg(path)
     fields = fields or {}
@@ -131,7 +159,7 @@ def place(parent, entry, item, index, used_ids):
                 node.set(key,re.sub(r"url\(#([^)]*)\)",replace,value))
     group = ET.SubElement(parent,S+"g",{
         "transform":f"translate({x-vx:g} {y-vy:g})",
-        "data-catalogue-id":entry["id"],"data-catalogue-sha256":entry["sha256"]})
+        "data-catalogue-id":entry["id"],"data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
     group.extend(list(source))
     return x,y,w,h
 
@@ -161,7 +189,8 @@ def compose(plan, base=None):
     return root
 
 def preview():
-    entries=list(catalogue().values())
+    entries=[e for e in catalogue().values() if e["id"] in
+             {v["id"] for v in json.loads((CAT/"catalogue.json").read_text())["entries"]}]
     # Each item stays at its original scale. Labels sit outside the artwork.
     cellw,cellh=200,155
     root=ET.Element(S+"svg",{"viewBox":f"0 0 {cellw*3} {cellh*math.ceil(len(entries)/3)}",
@@ -184,14 +213,31 @@ def write_new(path,root):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest="command",required=True)
-    sub.add_parser("list")
+    listing=sub.add_parser("list")
+    listing.add_argument("--kind",choices=["weapon-card","ship-component"])
+    search=sub.add_parser("search"); search.add_argument("query")
+    search.add_argument("--kind",choices=["weapon-card","ship-component"])
+    weapon=sub.add_parser("weapon"); weapon.add_argument("id")
+    sub.add_parser("audit")
     show=sub.add_parser("show"); show.add_argument("id")
     prev=sub.add_parser("preview"); prev.add_argument("output")
     build=sub.add_parser("compose"); build.add_argument("plan"); build.add_argument("output"); build.add_argument("--base")
     args=p.parse_args()
-    if args.command=="list":
+    if args.command in ("list","search"):
+        query=getattr(args,"query","").lower().split()
         for e in catalogue().values():
-            print(e["kind"],e["id"],e["viewBox"][2:])
+            if args.kind and e["kind"]!=args.kind:continue
+            hay=" ".join(str(e.get(k,"")) for k in ("id","label","source","weaponId","systemKind")).lower()
+            if all(q in hay for q in query):
+                print(e["kind"],e["id"],e.get("label",""),e.get("status","source-selection"))
+    elif args.command=="weapon":
+        records=json.loads((CAT/"weapon-records.json").read_text())
+        if args.id not in records:raise ValueError("Unknown weapon record")
+        matches=[{"id":e["id"],"status":e.get("status"),"source":e.get("source",e.get("file")),
+                  "kind":e["kind"]} for e in catalogue().values() if e.get("weaponId")==args.id]
+        print(json.dumps({"record":records[args.id],"artworkCandidates":matches},indent=2))
+    elif args.command=="audit":
+        print((CAT/"index-summary.json").read_text())
     elif args.command=="show":
         print(json.dumps(catalogue()[args.id],indent=2))
     elif args.command=="preview":
