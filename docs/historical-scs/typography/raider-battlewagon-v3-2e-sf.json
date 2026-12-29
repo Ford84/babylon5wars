@@ -1,0 +1,47 @@
+{
+  "sourceSha256": "5aff058121a4d6ab365db7cc42fcb48f9ae65d2adbd94c283b632df31f8c0749",
+  "sourceReview": "The source PDF uses five unembedded font faces. Compared source font names and glyph positions with project fonts, rendered the live and outlined sheets with CairoSVG, and inspected the layout. Browser verification remains required by the consolidated merge gate.",
+  "requiredFonts": [
+    {
+      "family": "City",
+      "role": "body and weapon cards",
+      "samples": [
+        "Point Value: 540"
+      ]
+    },
+    {
+      "family": "Badloc ICG",
+      "role": "title and counter",
+      "samples": [
+        "Raider Battlewagon",
+        "Counter:"
+      ]
+    },
+    {
+      "family": "OCR-A BT",
+      "role": "movement chart",
+      "samples": [
+        "Speed",
+        "Turn Cost",
+        "Turn Delay"
+      ]
+    },
+    {
+      "family": "Engravers Gothic BT",
+      "role": "armour and system ratings",
+      "samples": [
+        "4",
+        "5"
+      ]
+    },
+    {
+      "family": "Omni Black",
+      "role": "section labels and mount numbers",
+      "samples": [
+        "FORWARD",
+        "PRIMARY",
+        "AFT"
+      ]
+    }
+  ]
+}
