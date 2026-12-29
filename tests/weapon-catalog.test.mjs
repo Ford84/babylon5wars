@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPON_CATALOG,weaponBehaviour,shipWeapon} from '../shared/weapon-catalog.mjs';
 test('catalogue preserves existing special damage rules',()=>{
- assert.equal(Object.keys(WEAPON_CATALOG).length,92);
+ assert.equal(Object.keys(WEAPON_CATALOG).length,93);
  assert.ok(WEAPON_CATALOG['light-blast-cannon']);
  assert.equal(WEAPON_CATALOG['mass-driver'].verification.registeredForShipFire,false);
  assert.equal(WEAPON_CATALOG['mass-driver'].verification.readyForCombat,false);

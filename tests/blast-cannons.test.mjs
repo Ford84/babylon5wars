@@ -15,14 +15,14 @@ test('source cards and pulse profiles for both blast sizes',()=>{
  assert.deepEqual(buildPulseDamage({...shot,weapon:light,rateOfFireTurns:1}).pulseVolleys,[3,3,3]);
  assert.deepEqual(buildPulseDamage({...shot,weapon:medium,rateOfFireTurns:2}).pulseVolleys,[5,5,5]);
  assert.deepEqual(buildPulseDamage({...shot,attackRoll:7,weapon:light,rateOfFireTurns:1}).pulseVolleys,[3,3,3,3]);
- assert.throws(()=>buildPulseDamage({...shot,weapon:light,rateOfFireTurns:1,ammoType:'cluster'}));
+ assert.deepEqual(buildPulseDamage({...shot,weapon:light,rateOfFireTurns:1,ammoType:'cluster'}).pulseVolleys,[3,3,3,3]);
 });
 test('independent ammunition, custom capacity, spending and restoration',()=>{
  const hull={id:'custom-test:blast-test',weapons:[weaponRecord('light-blast-cannon'),weaponRecord('medium-blast-cannon')],weaponMounts:[{id:'a',weaponId:'light-blast-cannon'},{id:'b',weaponId:'medium-blast-cannon'}],scs:{ammunitionTracks:{a:{capacity:20}}}};
  assert.equal(blastMountCapacity(hull,hull.weaponMounts[0]),20);
  assert.deepEqual(initialBlastAmmo('light-blast-cannon'),{basic:30,penetrating:0,cluster:0});
  assert.equal(purchaseBlastAmmo(hull).ammunition.a.basic,20);
- assert.throws(()=>purchaseBlastAmmo(hull,{a:{cluster:1}}));
+ assert.equal(purchaseBlastAmmo(hull,{a:{cluster:1}}).points,4);
  assert.equal(purchaseBlastAmmo(hull,{b:{penetrating:2}}).points,20);
  setClientBattleHulls([hull]);
  try{
@@ -37,4 +37,16 @@ test('independent ammunition, custom capacity, spending and restoration',()=>{
   assert.equal(advancedFireReadiness({weapon:hull.weapons[0],trial:t,mountId:'a',turn:2,order:{ammoType:'cluster'}}).ready,false);
   assert.throws(()=>fireBlast({ammo:{basic:0,penetrating:0,cluster:0}}));
  }finally{setClientBattleHulls([]);}
+});
+
+test('all blast sizes use source-specific special ammunition and capacities',()=>{
+ const shot={targetNumber:12,attackRoll:8,volleyRoll:3};
+ for(const [id,turns,damage,bonus,capacity,cost] of [['light-blast-cannon',1,3,1,30,5],['medium-blast-cannon',2,5,2,20,10],['heavy-blast-cannon',3,8,4,10,20]]){
+  const weapon=weaponRecord(id),mount={id:'gun',weaponId:id},hull={weaponMounts:[mount],scs:{ammunitionTracks:{gun:{capacity}}}};
+  assert.equal(purchaseBlastAmmo(hull,{gun:{penetrating:1}}).points,cost);
+  assert.equal(purchaseBlastAmmo(hull).ammunition.gun.basic,capacity);
+  assert.deepEqual(buildPulseDamage({...shot,weapon,rateOfFireTurns:turns,ammoType:'penetrating'}).pulseVolleys,[damage+bonus,damage+bonus,damage+bonus]);
+  assert.equal(fireBlast({ammo:{basic:1}},'basic',id).damagePerPulse,damage);
+  assert.throws(()=>purchaseBlastAmmo(hull,{gun:{cluster:Math.floor(capacity/10)+1}}));
+ }
 });
