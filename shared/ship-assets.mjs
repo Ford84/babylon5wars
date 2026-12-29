@@ -1,3 +1,4 @@
+import {PESTILENCE_PREVIEW} from './pestilence-preview.mjs';
 import modelImports from './model-imports.json' with {type:'json'};
 import {petalsOpen} from './vorlon-ship-petals.mjs';
 import {TEST_POD} from './breaching-pod-rules.mjs';
@@ -276,6 +277,7 @@ export function preparedModelSuperseded(model,hulls=HULL_PROFILES){
   {...h,modelFormat:h.modelFormat??'glb-gzip'},model));
 }
 export const SHOWCASE_MODELS=Object.freeze([
+ PESTILENCE_PREVIEW,
  ...VORCHAN_MODELS.map(m=>withVisualSize({...MODEL_DEFAULTS,...m,...TEXTURED_VORCHAN,faction:'Centauri Republic',label:'Vorchan Attack Cruiser'},hullProfile('centauri-vorchan-v3-2e-sf'))),
  withVisualSize({...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout',faction:'Centauri Republic'},hullProfile('centauri-vorchar-v2-2e-sf')),
  ...HULL_PROFILES.filter(h=>(NARN_HULL_MODELS[h.id]||h.modelUrl||h.mapToken||h.importContractVersion===2&&h.selectable)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
