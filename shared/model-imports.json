@@ -517,7 +517,7 @@
       "faction": "Raiders",
       "url": "/models/ships/raider-battlewagon.glb.gz",
       "format": "glb-gzip",
-      "sheetPending": false,
+      "sheetPending": true,
       "previewSize": 28,
       "previewRotation": [
         0,
