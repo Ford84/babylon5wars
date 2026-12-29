@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="116.625 193.142 39.3 51.0576" width="39.3" height="51.0576"><g><g data-component="interceptor_0" id="g966">
+    <g transform="translate(0 430) scale(1 -1)" id="g955">
+      <path data-source-vector="524" d="M155.500 202.500L155.500 219.165L148.358 219.165L148.358 221.943L151.927 224.722L148.358 227.500L137.642 227.500L134.071 224.722L137.642 221.943L137.642 219.165L130.500 219.165L130.500 202.500L155.500 202.500Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path955" />
+    </g>
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g957">
+      <rect data-damage-box-id="interceptor_0:1" x="132.875" y="216.625" width="6.75" height="6.75" id="rect955" />
+      <rect data-damage-box-id="interceptor_0:2" x="139.625" y="216.625" width="6.75" height="6.75" id="rect956" />
+      <rect data-damage-box-id="interceptor_0:3" x="146.375" y="216.625" width="6.75" height="6.75" id="rect957" />
+    </g>
+    <circle cx="123.5" cy="215" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle957" />
+    <text transform="translate(120.932 217.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text957" data-field="text957">2</text>
+    <text transform="translate(137.618 198.5) scale(1.00000 1)" font-size="7.4" font-family="Omni Black" fill="#231f20" id="text958" data-field="text958">I 9</text>
+    <circle cx="143" cy="236.5" r="6" fill="white" stroke="#231f20" stroke-width=".6" id="circle958" />
+    <path d="M143 236.5l-6.000 0.000A6 6 0 0 1 149.000 236.500Z" fill="#59595b" stroke="#231f20" stroke-width=".55" id="path958" />
+    <path d="M149.0 236.5L150.7 236.5" stroke="#231f20" stroke-width="0.6" id="path959" />
+    <path d="M147.2426406871193 240.7426406871193L148.4447222151364 241.9447222151364" stroke="#231f20" stroke-width="0.6" id="path960" />
+    <path d="M143.0 242.5L143.0 244.2" stroke="#231f20" stroke-width="0.6" id="path961" />
+    <path d="M138.7573593128807 240.7426406871193L137.5552777848636 241.9447222151364" stroke="#231f20" stroke-width="0.6" id="path962" />
+    <path d="M137.0 236.5L135.3 236.5" stroke="#231f20" stroke-width="0.6" id="path963" />
+    <path d="M138.7573593128807 232.2573593128807L137.5552777848636 231.0552777848636" stroke="#231f20" stroke-width="0.6" id="path964" />
+    <path d="M143.0 230.5L143.0 228.8" stroke="#231f20" stroke-width="0.6" id="path965" />
+    <path d="M147.2426406871193 232.2573593128807L148.4447222151364 231.0552777848636" stroke="#231f20" stroke-width="0.6" id="path966" />
+  </g>
+  </g></svg>

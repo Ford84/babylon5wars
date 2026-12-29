@@ -24,6 +24,8 @@ Run `npm run import:ship -- ./bundle` to inspect the bundle. The capability repo
 New factions must also have real fleet/race, craft and racial-mechanic support where required. Existing Centauri and Minbari imports retain their current rules. Adding a model alone does not establish faction gameplay support.
 
 ## 3. Transpose the original SCS to SVG
+
+For variants requiring inserted cards or components, use the [SCS artwork catalogue](scs-artwork-catalogue.md) to copy source-derived SVG fragments. Review placement, labels, damage cells and arcs against the target source before completing the sheet.
 Use the existing PDF converter and original vector artwork. Prepare static `<ship>-v<number>-schematic.svg` and editable `<ship>-live.svg`. The live SVG has editable text, project fonts and the original 612 × 792 coordinates. For example:
 
 ```sh

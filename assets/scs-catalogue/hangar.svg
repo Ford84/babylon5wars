@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="297.075 253.075 46.3 24.1457" width="46.3" height="24.1457"><g><g data-component="hangar" id="g434">
+    <path data-source-vector="644" d="M297.500 276.500L297.500 253.500L328.500 253.500L328.500 276.500L323.440 273.702L319.011 276.500L305.727 276.500L303.510 273.702L297.500 276.500Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path428" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g433">
+      <rect data-damage-box-id="hangar:1" x="302.875" y="257.25" width="6.75" height="6.75" id="rect428" />
+      <rect data-damage-box-id="hangar:2" x="309.625" y="257.25" width="6.75" height="6.75" id="rect429" />
+      <rect data-damage-box-id="hangar:3" x="316.375" y="257.25" width="6.75" height="6.75" id="rect430" />
+      <rect data-damage-box-id="hangar:4" x="302.875" y="264.0" width="6.75" height="6.75" id="rect431" />
+      <rect data-damage-box-id="hangar:5" x="309.625" y="264.0" width="6.75" height="6.75" id="rect432" />
+      <rect data-damage-box-id="hangar:6" x="316.375" y="264.0" width="6.75" height="6.75" id="rect433" />
+    </g>
+    <circle cx="336.5" cy="265" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle433" />
+    <text transform="translate(333.932 267.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text433" data-field="text433">3</text>
+  </g>
+  </g></svg>

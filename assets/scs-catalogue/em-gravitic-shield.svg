@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="187.125 275.432 51.3 43.443" width="51.3" height="43.443"><g><g data-component="hybrid_0" id="g771">
+    <path data-source-vector="860" d="M202.000 316.500L202.000 291.115L219.846 283.500L238.000 291.115L238.000 316.500L202.000 316.500Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path759" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g770">
+      <rect data-damage-box-id="hybrid_0:1" x="206.5" y="293.875" width="6.75" height="6.75" id="rect759" />
+      <rect data-damage-box-id="hybrid_0:2" x="213.25" y="293.875" width="6.75" height="6.75" id="rect760" />
+      <rect data-damage-box-id="hybrid_0:3" x="220.0" y="293.875" width="6.75" height="6.75" id="rect761" />
+      <rect data-damage-box-id="hybrid_0:4" x="226.75" y="293.875" width="6.75" height="6.75" id="rect762" />
+      <rect data-damage-box-id="hybrid_0:5" x="206.5" y="300.625" width="6.75" height="6.75" id="rect763" />
+      <rect data-damage-box-id="hybrid_0:6" x="213.25" y="300.625" width="6.75" height="6.75" id="rect764" />
+      <rect data-damage-box-id="hybrid_0:7" x="220.0" y="300.625" width="6.75" height="6.75" id="rect765" />
+      <rect data-damage-box-id="hybrid_0:8" x="226.75" y="300.625" width="6.75" height="6.75" id="rect766" />
+      <rect data-damage-box-id="hybrid_0:9" x="206.5" y="307.375" width="6.75" height="6.75" id="rect767" />
+      <rect data-damage-box-id="hybrid_0:10" x="213.25" y="307.375" width="6.75" height="6.75" id="rect768" />
+      <rect data-damage-box-id="hybrid_0:11" x="220.0" y="307.375" width="6.75" height="6.75" id="rect769" />
+      <rect data-damage-box-id="hybrid_0:12" x="226.75" y="307.375" width="6.75" height="6.75" id="rect770" />
+    </g>
+    <circle cx="194.0" cy="312" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle770" />
+    <text transform="translate(191.432 314.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text770" data-field="text770">2</text>
+    <text transform="translate(209.570 280.5) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text771" data-field="text771">EM/G 4</text>
+  </g>
+  </g></svg>

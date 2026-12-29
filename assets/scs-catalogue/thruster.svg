@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="261.575 548.932 49.3 59.1178" width="49.3" height="59.1178"><g><g data-component="aft_thrust_1" id="g739">
+    <path data-source-vector="904" d="M262.000 566.763L262.000 607.000L266.727 602.119L291.276 602.119L296.000 606.821L296.000 566.763L286.550 557.000L271.452 557.000L262.000 566.763Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path719" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g738">
+      <rect data-damage-box-id="aft_thrust_1:1" x="265.5" y="569.125" width="6.75" height="6.75" id="rect719" />
+      <rect data-damage-box-id="aft_thrust_1:2" x="272.25" y="569.125" width="6.75" height="6.75" id="rect720" />
+      <rect data-damage-box-id="aft_thrust_1:3" x="279.0" y="569.125" width="6.75" height="6.75" id="rect721" />
+      <rect data-damage-box-id="aft_thrust_1:4" x="285.75" y="569.125" width="6.75" height="6.75" id="rect722" />
+      <rect data-damage-box-id="aft_thrust_1:5" x="265.5" y="575.875" width="6.75" height="6.75" id="rect723" />
+      <rect data-damage-box-id="aft_thrust_1:6" x="272.25" y="575.875" width="6.75" height="6.75" id="rect724" />
+      <rect data-damage-box-id="aft_thrust_1:7" x="279.0" y="575.875" width="6.75" height="6.75" id="rect725" />
+      <rect data-damage-box-id="aft_thrust_1:8" x="285.75" y="575.875" width="6.75" height="6.75" id="rect726" />
+      <rect data-damage-box-id="aft_thrust_1:9" x="265.5" y="582.625" width="6.75" height="6.75" id="rect727" />
+      <rect data-damage-box-id="aft_thrust_1:10" x="272.25" y="582.625" width="6.75" height="6.75" id="rect728" />
+      <rect data-damage-box-id="aft_thrust_1:11" x="279.0" y="582.625" width="6.75" height="6.75" id="rect729" />
+      <rect data-damage-box-id="aft_thrust_1:12" x="285.75" y="582.625" width="6.75" height="6.75" id="rect730" />
+      <rect data-damage-box-id="aft_thrust_1:13" x="265.5" y="589.375" width="6.75" height="6.75" id="rect731" />
+      <rect data-damage-box-id="aft_thrust_1:14" x="272.25" y="589.375" width="6.75" height="6.75" id="rect732" />
+      <rect data-damage-box-id="aft_thrust_1:15" x="279.0" y="589.375" width="6.75" height="6.75" id="rect733" />
+      <rect data-damage-box-id="aft_thrust_1:16" x="285.75" y="589.375" width="6.75" height="6.75" id="rect734" />
+      <rect data-damage-box-id="aft_thrust_1:17" x="265.5" y="596.125" width="6.75" height="6.75" id="rect735" />
+      <rect data-damage-box-id="aft_thrust_1:18" x="272.25" y="596.125" width="6.75" height="6.75" id="rect736" />
+      <rect data-damage-box-id="aft_thrust_1:19" x="279.0" y="596.125" width="6.75" height="6.75" id="rect737" />
+      <rect data-damage-box-id="aft_thrust_1:20" x="285.75" y="596.125" width="6.75" height="6.75" id="rect738" />
+    </g>
+    <circle cx="304.0" cy="582" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle738" />
+    <text transform="translate(301.432 584.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text738" data-field="text738">2</text>
+    <text transform="translate(262.666 554.0) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text739" data-field="text739">THRUST 12</text>
+  </g>
+  </g></svg>

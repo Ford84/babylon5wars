@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="283.575 390.432 73.3 49.7534" width="73.3" height="49.7534"><g><g data-component="jump_aft_centre" id="g516">
+    <path data-source-vector="904" d="M284.000 406.506L284.000 439.500L292.063 435.498L333.942 435.498L342.000 439.353L342.000 406.506L325.880 398.500L300.123 398.500L284.000 406.506Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path488" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g515">
+      <rect data-damage-box-id="jump_aft_centre:1" x="289.375" y="408.5" width="6.75" height="6.75" id="rect488" />
+      <rect data-damage-box-id="jump_aft_centre:2" x="296.125" y="408.5" width="6.75" height="6.75" id="rect489" />
+      <rect data-damage-box-id="jump_aft_centre:3" x="302.875" y="408.5" width="6.75" height="6.75" id="rect490" />
+      <rect data-damage-box-id="jump_aft_centre:4" x="309.625" y="408.5" width="6.75" height="6.75" id="rect491" />
+      <rect data-damage-box-id="jump_aft_centre:5" x="316.375" y="408.5" width="6.75" height="6.75" id="rect492" />
+      <rect data-damage-box-id="jump_aft_centre:6" x="323.125" y="408.5" width="6.75" height="6.75" id="rect493" />
+      <rect data-damage-box-id="jump_aft_centre:7" x="329.875" y="408.5" width="6.75" height="6.75" id="rect494" />
+      <rect data-damage-box-id="jump_aft_centre:8" x="289.375" y="415.25" width="6.75" height="6.75" id="rect495" />
+      <rect data-damage-box-id="jump_aft_centre:9" x="296.125" y="415.25" width="6.75" height="6.75" id="rect496" />
+      <rect data-damage-box-id="jump_aft_centre:10" x="302.875" y="415.25" width="6.75" height="6.75" id="rect497" />
+      <rect data-damage-box-id="jump_aft_centre:11" x="309.625" y="415.25" width="6.75" height="6.75" id="rect498" />
+      <rect data-damage-box-id="jump_aft_centre:12" x="316.375" y="415.25" width="6.75" height="6.75" id="rect499" />
+      <rect data-damage-box-id="jump_aft_centre:13" x="323.125" y="415.25" width="6.75" height="6.75" id="rect500" />
+      <rect data-damage-box-id="jump_aft_centre:14" x="329.875" y="415.25" width="6.75" height="6.75" id="rect501" />
+      <rect data-damage-box-id="jump_aft_centre:15" x="289.375" y="422.0" width="6.75" height="6.75" id="rect502" />
+      <rect data-damage-box-id="jump_aft_centre:16" x="296.125" y="422.0" width="6.75" height="6.75" id="rect503" />
+      <rect data-damage-box-id="jump_aft_centre:17" x="302.875" y="422.0" width="6.75" height="6.75" id="rect504" />
+      <rect data-damage-box-id="jump_aft_centre:18" x="309.625" y="422.0" width="6.75" height="6.75" id="rect505" />
+      <rect data-damage-box-id="jump_aft_centre:19" x="316.375" y="422.0" width="6.75" height="6.75" id="rect506" />
+      <rect data-damage-box-id="jump_aft_centre:20" x="323.125" y="422.0" width="6.75" height="6.75" id="rect507" />
+      <rect data-damage-box-id="jump_aft_centre:21" x="329.875" y="422.0" width="6.75" height="6.75" id="rect508" />
+      <rect data-damage-box-id="jump_aft_centre:22" x="289.375" y="428.75" width="6.75" height="6.75" id="rect509" />
+      <rect data-damage-box-id="jump_aft_centre:23" x="296.125" y="428.75" width="6.75" height="6.75" id="rect510" />
+      <rect data-damage-box-id="jump_aft_centre:24" x="302.875" y="428.75" width="6.75" height="6.75" id="rect511" />
+      <rect data-damage-box-id="jump_aft_centre:25" x="309.625" y="428.75" width="6.75" height="6.75" id="rect512" />
+      <rect data-damage-box-id="jump_aft_centre:26" x="316.375" y="428.75" width="6.75" height="6.75" id="rect513" />
+      <rect data-damage-box-id="jump_aft_centre:27" x="323.125" y="428.75" width="6.75" height="6.75" id="rect514" />
+      <rect data-damage-box-id="jump_aft_centre:28" x="329.875" y="428.75" width="6.75" height="6.75" id="rect515" />
+    </g>
+    <circle cx="350.0" cy="419" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle515" />
+    <text transform="translate(347.432 421.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text515" data-field="text515">5</text>
+    <text transform="translate(293.603 395.5) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text516" data-field="text516">JUMP ENGINE</text>
+  </g>
+  </g></svg>
