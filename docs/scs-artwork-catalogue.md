@@ -14,6 +14,40 @@ The catalogue currently indexes 316 live sheets, 961 weapon-card regions and 7,5
 
 A source name match alone does not verify a weapon's statistics. Inspect the original sheet, labels, component numbers, armour, arcs and damage cells before declaring a draft complete. Source selections are editable after insertion. Remove neighbouring artwork and reflow damage rows where the target requires it.
 
+## Weapon arc references
+
+The visual catalogue includes a **Weapon arcs** filter. Open
+[the arc catalogue](../assets/scs-catalogue/index.html?type=arcs) from the checkout.
+Search for an ID such as `arc-300-060` or a bearing such as `300`. Bearings run
+clockwise from the bow. 000° is forward, 090° starboard, 180° aft and 270° port.
+
+IDs use `arc-START-END` with three digits per bearing. The end may wrap
+through zero. `arc-000-000` is the full 360° symbol. There are 31 direct
+source selections and 42 rotated selections. Rotated selections retain the
+source hex grid upright and rotate the shaded sector around its hub.
+
+```sh
+npm run catalogue:scs -- list --kind weapon-arc
+npm run catalogue:scs -- arc 300 60
+npm run catalogue:scs -- arc 0 360
+npm run catalogue:scs -- show arc-300-060
+```
+
+Use the ID in a placement plan just like a component. The arc lookup returns
+an unverified mechanical arc for review. Confirm the printed mount's firing
+arc and numbering before importing. A missing span has no indexed source
+symbol and requires source review. Composite arcs can be placed separately
+where the source sheet uses separate symbols.
+
+Rebuild arc references after source changes with Inkscape and FontTools
+installed. The scanner checks the original path geometry and source digests.
+
+```sh
+python3 scripts/scs-catalogue/build-arcs.py
+python3 scripts/scs-catalogue/build-arc-previews.py
+python3 scripts/scs-catalogue/build-browser.py
+```
+
 ## Browse and insert
 
 ```sh
@@ -31,7 +65,8 @@ Create a placement plan using IDs from the catalogue.
   "occupied": [[0, 0, 200, 100]],
   "placements": [
     {"id": "sensors", "x": 220, "y": 110},
-    {"id": "weapon-record-mass-driver", "x": 510, "y": 100}
+    {"id": "weapon-record-mass-driver", "x": 510, "y": 100},
+    {"id": "arc-300-060", "x": 300, "y": 110}
   ]
 }
 ```

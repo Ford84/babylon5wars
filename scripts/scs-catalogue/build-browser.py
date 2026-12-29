@@ -10,6 +10,7 @@ def main():
     with gzip.open(CAT/"source-index.json.gz","rt",encoding="utf-8") as f:index=json.load(f)
     curated=json.loads((CAT/"catalogue.json").read_text())["entries"]
     generated=json.loads((CAT/"record-cards.json").read_text())
+    arcs=json.loads((CAT/"arc-catalogue.json").read_text())["entries"]
     rows=[]
     for e in index["entries"]:
         x,y,w,h=e["viewBox"]
@@ -24,6 +25,11 @@ def main():
                      "status":e.get("status","curated-source"),"weaponId":e.get("weaponId"),
                      "image":e["file"],"crop":[0,0,w,h],"size":[w,h],
                      "source":e.get("source",e["file"])})
+    for e in arcs:
+        _,_,w,h=e["viewBox"]
+        rows.append({"id":e["id"],"kind":e["kind"],"label":e["label"],
+                     "status":e["status"],"image":"arcs/"+e["id"]+".svg",
+                     "crop":[0,0,w,h],"size":[w,h],"source":e["source"]})
     (CAT/"browser-data.js").write_text("window.SCS_CATALOGUE="+
         json.dumps(rows,ensure_ascii=True,separators=(",",":"))+";\n")
 

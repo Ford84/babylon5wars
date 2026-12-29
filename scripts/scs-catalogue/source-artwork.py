@@ -79,3 +79,30 @@ def extract(path,expected,ids,box,clip=False):
         ET.SubElement(cp,S+"rect",dict(zip(("x","y","width","height"),map(str,box))))
         group.set("clip-path","url(#"+clip_id+")")
     return root
+
+
+def extract_symbol(entry, expected):
+    """Rotate only the shaded sector, keeping the source hex grid upright."""
+    angle=entry.get("rotationDegrees",0)
+    if not angle:
+        return extract(entry["source"],expected,entry["elements"],entry["viewBox"],
+                       entry.get("clip",False))
+    import re
+    root=ET.Element(S+"svg",{"viewBox":" ".join(map(str,entry["viewBox"])),
+                            "width":str(entry["viewBox"][2]),"height":str(entry["viewBox"][3])})
+    cx,cy=entry["center"]
+    for label,keys,transform in (
+        ("sector",entry["sectorElements"],f"rotate({angle} {cx} {cy})"),
+        ("grid",entry["gridElements"],None)):
+        part=extract(entry["source"],expected,keys,entry["viewBox"])
+        ids={n.get("id"):label+"-"+n.get("id") for n in part.iter() if n.get("id")}
+        for node in part.iter():
+            for key,value in list(node.attrib.items()):
+                if key=="id":node.set(key,ids[value])
+                elif key.split("}")[-1]=="href" and value.startswith("#"):
+                    node.set(key,"#"+ids[value[1:]])
+                elif "url(" in value:
+                    node.set(key,re.sub(r"url\(#([^)]*)\)",lambda m:"url(#"+ids[m.group(1)]+")",value))
+        group=ET.SubElement(root,S+"g",{"transform":transform} if transform else {})
+        group.extend(list(part))
+    return root

@@ -40,6 +40,9 @@ def catalogue():
     for e in json.loads((CAT/"record-cards.json").read_text()):
         if e["id"] in entries:raise ValueError("Duplicate catalogue ID")
         entries[e["id"]]=e
+    for e in json.loads((CAT/"arc-catalogue.json").read_text())["entries"]:
+        if e["id"] in entries:raise ValueError("Duplicate catalogue ID")
+        entries[e["id"]]=e
     for e in source_index()["entries"]:
         if e["id"] in entries:raise ValueError("Duplicate catalogue ID")
         entries[e["id"]]=e
@@ -96,8 +99,8 @@ def fragment(entry, fields=None):
         if fields:raise ValueError("Edit positioned source glyphs in the SVG editor")
         if not entry["elements"]:raise ValueError("Selection requires source review")
         source=entry["source"]
-        return artwork_module().extract(source,source_index()["sources"][source],
-                                        entry["elements"],entry["viewBox"],entry.get("clip",False))
+        art=artwork_module()
+        return art.extract_symbol(entry,source_index()["sources"][source])
     path = CAT / entry["file"]
     if not path.resolve().is_relative_to(CAT.resolve()) or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
         raise ValueError("Catalogue fragment digest mismatch: " + entry["id"])
@@ -214,10 +217,12 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest="command",required=True)
     listing=sub.add_parser("list")
-    listing.add_argument("--kind",choices=["weapon-card","ship-component"])
+    listing.add_argument("--kind",choices=["weapon-card","ship-component","weapon-arc"])
     search=sub.add_parser("search"); search.add_argument("query")
-    search.add_argument("--kind",choices=["weapon-card","ship-component"])
+    search.add_argument("--kind",choices=["weapon-card","ship-component","weapon-arc"])
     weapon=sub.add_parser("weapon"); weapon.add_argument("id")
+    arc=sub.add_parser("arc",help="Look up a source arc by clockwise bearings from bow")
+    arc.add_argument("start",type=int);arc.add_argument("end",type=int)
     sub.add_parser("audit")
     show=sub.add_parser("show"); show.add_argument("id")
     prev=sub.add_parser("preview"); prev.add_argument("output")
@@ -230,6 +235,16 @@ def main():
             hay=" ".join(str(e.get(k,"")) for k in ("id","label","source","weaponId","systemKind")).lower()
             if all(q in hay for q in query):
                 print(e["kind"],e["id"],e.get("label",""),e.get("status","source-selection"))
+    elif args.command=="arc":
+        full=args.start==0 and args.end==360
+        if not full and (not (0<=args.start<360 and 0<=args.end<360) or args.start==args.end):
+            raise ValueError("Use distinct bearings from 0 to 359, or 0 360 for a full arc")
+        key="arc-000-000" if full else f"arc-{args.start:03d}-{args.end:03d}"
+        entry=catalogue().get(key)
+        if entry is None:
+            raise ValueError("No source artwork for "+key+"; search --kind weapon-arc")
+        print(json.dumps({"artwork":entry,"arc":{"start":args.start,"end":args.end,
+            "coverageDegrees":360 if full else (args.end-args.start)%360,"verified":False}},indent=2))
     elif args.command=="weapon":
         records=json.loads((CAT/"weapon-records.json").read_text())
         if args.id not in records:raise ValueError("Unknown weapon record")
