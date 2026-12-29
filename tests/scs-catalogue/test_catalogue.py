@@ -64,7 +64,18 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(e["coverageDegrees"],(e["end"]-e["start"])%360 or 360)
             self.assertEqual(data["sources"][e["source"]],cat.source_index()["sources"][e["source"]])
             self.assertEqual(set(e["elements"]),set(e["sectorElements"]+e["gridElements"]))
+            source=cat.artwork_module().source_tree(e["source"],data["sources"][e["source"]])
+            nodes={n.get("id"):n for n in source.iter() if n.get("id")}
+            self.assertEqual(len(set(e["gridElements"])),7,e["id"])
+            self.assertTrue(all(nodes[k].get("stroke") and nodes[k].get("fill")=="none"
+                                for k in e["gridElements"]),e["id"])
+            self.assertTrue(nodes[e["sectorElements"][0]].get("fill","").startswith("#"),e["id"])
+            fragment=cat.fragment(e)
+            self.assertEqual([n.get("data-arc-layer") for n in fragment],
+                             ["sector","grid"],e["id"])
             preview=cat.parse_svg(cat.CAT/"arcs"/(e["id"]+".svg"))
+            self.assertEqual([n.get("data-arc-layer") for n in preview],
+                             ["sector","grid"],e["id"])
             self.assertEqual(list(map(float,preview.get("viewBox").split())),e["viewBox"])
             ids=[n.get("id") for n in preview.iter() if n.get("id")]
             self.assertEqual(len(ids),len(set(ids)),e["id"])

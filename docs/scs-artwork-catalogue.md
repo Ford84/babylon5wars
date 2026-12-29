@@ -24,7 +24,9 @@ clockwise from the bow. 000° is forward, 090° starboard, 180° aft and 270° p
 IDs use `arc-START-END` with three digits per bearing. The end may wrap
 through zero. `arc-000-000` is the full 360° symbol. There are 31 direct
 source selections and 42 rotated selections. Rotated selections retain the
-source hex grid upright and rotate the shaded sector around its hub.
+source hex grid upright and rotate the shaded sector around its hub. Every
+symbol contains a shading layer followed by seven source hex outlines, so
+the grid remains visible over the shading.
 
 ```sh
 npm run catalogue:scs -- list --kind weapon-arc

@@ -82,17 +82,19 @@ def extract(path,expected,ids,box,clip=False):
 
 
 def extract_symbol(entry, expected):
-    """Rotate only the shaded sector, keeping the source hex grid upright."""
+    """Layer the source shading below all seven grid outlines."""
     angle=entry.get("rotationDegrees",0)
-    if not angle:
+    if "sectorElements" not in entry:
         return extract(entry["source"],expected,entry["elements"],entry["viewBox"],
                        entry.get("clip",False))
     import re
     root=ET.Element(S+"svg",{"viewBox":" ".join(map(str,entry["viewBox"])),
                             "width":str(entry["viewBox"][2]),"height":str(entry["viewBox"][3])})
     cx,cy=entry["center"]
+    if len(set(entry["gridElements"]))!=7 or not entry["sectorElements"]:
+        raise ValueError("Arc requires seven grid outlines and a shading element")
     for label,keys,transform in (
-        ("sector",entry["sectorElements"],f"rotate({angle} {cx} {cy})"),
+        ("sector",entry["sectorElements"],f"rotate({angle} {cx} {cy})" if angle else None),
         ("grid",entry["gridElements"],None)):
         part=extract(entry["source"],expected,keys,entry["viewBox"])
         ids={n.get("id"):label+"-"+n.get("id") for n in part.iter() if n.get("id")}
@@ -103,6 +105,8 @@ def extract_symbol(entry, expected):
                     node.set(key,"#"+ids[value[1:]])
                 elif "url(" in value:
                     node.set(key,re.sub(r"url\(#([^)]*)\)",lambda m:"url(#"+ids[m.group(1)]+")",value))
-        group=ET.SubElement(root,S+"g",{"transform":transform} if transform else {})
+        attrs={"data-arc-layer":label}
+        if transform:attrs["transform"]=transform
+        group=ET.SubElement(root,S+"g",attrs)
         group.extend(list(part))
     return root
