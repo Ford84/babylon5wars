@@ -1,0 +1,32 @@
+{
+  "status": "custom-reconciled",
+  "source": "The Lurker\u2019s Guide to Freedom Station, printed p. 66\u201367; parent Raider Strike Carrier V3 2E/SF",
+  "parent": {
+    "systemId": "shuttle_bay",
+    "capacity": 2,
+    "launchRate": 2,
+    "armour": 5
+  },
+  "variant": {
+    "capacity": 10,
+    "launchRate": 2,
+    "armour": 5,
+    "section": "primary",
+    "rows": [
+      5,
+      5
+    ],
+    "eliteEffectiveRate": 4
+  },
+  "basis": "RPG specifies 10 internal light shuttles. B5 Wars 2E Compendium Launching and Landing Procedures defines each hangar box as one supported craft and icon number as combined launch/landing rate. Expanded the icon and retained the parent rate as a custom assumption. Elite crew raises the effective rate to 4 per turn using the shared crew modifier.",
+  "oldSvgSha256": {
+    "pestilence-strike-carrier-live.svg": "868c2981f96a03b3ac25f65c9fefc8a9546561319b746312b47da88e9e404eef",
+    "pestilence-strike-carrier-v1-schematic.svg": "6ed363bd95c23e0c34bfb96e381a2eb3cadaaed3244646bb4c0d7ea7bf22dbdd"
+  },
+  "newSvgSha256": {
+    "pestilence-strike-carrier-live.svg": "46f0454c678039ea4c9ba017c822a08016e0071f0ec21ee2f23949d9da771dfb",
+    "pestilence-strike-carrier-v1-schematic.svg": "bb6edebce9f63799bbc5ed2e50dcda13b1d28fe8048c93ff1c791a47cc0003f9"
+  },
+  "aggregateRate": 26,
+  "remaining": "Other import blockers remain; no repository registration performed."
+}
