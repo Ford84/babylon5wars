@@ -49,6 +49,7 @@ export default function VorchanShowcase({selectedModelId, onSelectedModelChange,
       </div>
       {scsOpen&&sheet&&<ShowcaseSheet key={sheet.id} sheet={sheet} openerRef={scsOpener} onClose={()=>setScsOpen(false)}/>}
       {previewHull?.source?.publicationStatus==='official-published'&&!previewHull.automaticCombatReady&&<p className="hint">Official AoG Ship · Model And SCS Preview · Battle Activation Pending</p>}
+      {model.previewNote&&<p className="hint">{model.previewNote}</p>}
       {open && <ModelViewport model={displayModel} paused={scsOpen} canTogglePetals={!!openPetalModel} onTogglePetals={()=>setPetalsOpen(value=>!value)} />}
       {/* Original model attribution retained in docs/MODEL_ATTRIBUTION.md. */}
     </section>
