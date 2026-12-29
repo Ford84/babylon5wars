@@ -62,8 +62,12 @@ const NARN_HULL_MODELS=Object.freeze({
  'narn-tlos-early-v1-2e-rp2':'/models/ships/narn-tlos.glb.gz',
  'narn-tloth-v3-2e-sf':'/models/ships/narn-tloth.glb.gz'
 });
+// Presentation links preserve the reviewed hull record and its source fingerprint.
+const RAIDER_HULL_MODELS=Object.freeze({
+ 'raider-battlewagon-v3-2e-sf':'/models/ships/raider-battlewagon.glb.gz'
+});
 // The archive retains its historical model URL; only presentation resolves the shared asset.
-const originalPresentationUrl=h=>NARN_HULL_MODELS[h?.id]??(dreadnoughtModels.has(h?.id)?'/models/ships/shadow-double-cruiser.glb.gz':h?.modelUrl);
+const originalPresentationUrl=h=>NARN_HULL_MODELS[h?.id]??RAIDER_HULL_MODELS[h?.id]??(dreadnoughtModels.has(h?.id)?'/models/ships/shadow-double-cruiser.glb.gz':h?.modelUrl);
 const consolidatedModel=h=>modelImports.consolidations?.find(m=>m.fromUrl===originalPresentationUrl(h));
 const presentationModelUrl=h=>consolidatedModel(h)?.toUrl??originalPresentationUrl(h);
 export function hullAssets(id){
@@ -148,6 +152,8 @@ export function tacticalFighterModelKey(flight,model=tacticalFighterModel(flight
 }
 export function hullModel(id){
  const h=hullProfile(id);if(!h)return null;
+ // The Battlewagon's authored GLB uses +Y up and -Z forward in glTF space.
+ if(RAIDER_HULL_MODELS[id])return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:presentationModelUrl(h),format:'glb-gzip',mapRotation:[0,0,0],previewRotation:[0,0,0]},h);
  // These authored GLBs have a +Z bow; both views use the canonical -Z nose.
  if(NARN_HULL_MODELS[id])return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:presentationModelUrl(h),format:'glb-gzip',...h.modelConfig,mapRotation:[0,Math.PI,0],previewRotation:[0,Math.PI,0]},h);
  if(h.modelUrl)return withVisualSize({id:h.id,label:shipDisplayName(h.name),faction:h.faction,url:presentationModelUrl(h),format:h.modelFormat||'glb-gzip',...h.modelConfig,...(id==='raider-strike-carrier-v3-2e-sf'?{deckFighter:FIGHTER_MODELS['raider-delta-v-v2-2e-rpp']}:{}),...(consolidatedModel(h)?.assembly?{assembly:consolidatedModel(h).assembly}:{})},h);
@@ -280,7 +286,7 @@ export const SHOWCASE_MODELS=Object.freeze([
  PESTILENCE_PREVIEW,
  ...VORCHAN_MODELS.map(m=>withVisualSize({...MODEL_DEFAULTS,...m,...TEXTURED_VORCHAN,faction:'Centauri Republic',label:'Vorchan Attack Cruiser'},hullProfile('centauri-vorchan-v3-2e-sf'))),
  withVisualSize({...MODEL_DEFAULTS,...TEXTURED_VORCHAN,id:'vorchar',label:'Vorchar Warscout',faction:'Centauri Republic'},hullProfile('centauri-vorchar-v2-2e-sf')),
- ...HULL_PROFILES.filter(h=>(NARN_HULL_MODELS[h.id]||h.modelUrl||h.mapToken||h.importContractVersion===2&&h.selectable)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
+ ...HULL_PROFILES.filter(h=>(NARN_HULL_MODELS[h.id]||RAIDER_HULL_MODELS[h.id]||h.modelUrl||h.mapToken||h.importContractVersion===2&&h.selectable)&&h.verification?.liveScsPending!==true).map(h=>hullModel(h.id)),
  ...[SMALL_CRAFT_ASSETS.larisi,SMALL_CRAFT_ASSETS.scion,FIGHTER_MODELS['centauri-sentri-v3-2e-sf'],FIGHTER_MODELS['centauri-razik-v2-2e-sf'],FIGHTER_MODELS['centauri-rutarian-v2-2e-sf'],FIGHTER_MODELS['centauri-razarik-v2-2e-sf'],FIGHTER_MODELS['centauri-sitara-v2-2e-sf']].map(m=>({...m,faction:'Centauri Republic'})),
  SMALL_CRAFT_ASSETS.minbariFlyer, SMALL_CRAFT_ASSETS.minbariPod, SMALL_CRAFT_ASSETS.earthPod, SMALL_CRAFT_ASSETS.narnPod,
  {...SMALL_CRAFT_ASSETS.narnPod,id:'narn-armed-breaching-pod',label:"Armed T'Rakh Breaching Pod"},
