@@ -1,0 +1,20 @@
+// Assemble the reviewed standard-period bundle without registering or enabling it.
+import {readFile,writeFile,mkdir,copyFile,readdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {resolve,basename} from 'node:path';
+const [source,output]=process.argv.slice(2);
+if(!source||!output)throw Error('Usage: node scripts/prepare-heavy-gunboat-stage5.mjs source.pdf empty-output-directory');
+const root=resolve('.'),id='belt-alliance-heavy-gunboat-v2-2e-sf2';
+const digest=b=>createHash('sha256').update(b).digest('hex');
+const pdf=await readFile(resolve(source));
+const candidate=await readFile(resolve(root,'docs/reviews/heavy-gunboat/stage-5-candidate.json'));
+const record=JSON.parse(candidate);
+if(digest(pdf)!==record.source.sha256)throw Error('Source PDF does not match the reviewed SCS');
+const art=resolve(root,'ship-imports-pending',id);
+const assets=[[id+'-live.svg','92dd7c0fcdeb6c553a0e57aeef75cf26fd4e35a39d934a8e572757764f8f5ccf'],[id+'-v1-schematic.svg','61680271df07c425b2d337db724295c0636042cad0e0e8420b853c226fd28170']];
+const contents=await Promise.all(assets.map(async ([name,hash])=>{const bytes=await readFile(resolve(art,name));if(digest(bytes)!==hash)throw Error('Reviewed artwork changed: '+name);return [name,bytes];}));
+const receipt=await readFile(resolve(root,'docs/reviews/heavy-gunboat/stage-5-source-review.json'));
+await mkdir(resolve(output),{recursive:true});
+if((await readdir(resolve(output))).length)throw Error('Output directory must be empty');
+for(const [name,bytes] of [...contents,['source.pdf',pdf],['ship.json',candidate],['source-review.json',receipt]])await writeFile(resolve(output,name),bytes,{flag:'wx'});
+console.log('Prepared '+basename(resolve(output))+' for import dry-run. No registry was changed.');

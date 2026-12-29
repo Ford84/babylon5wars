@@ -3,6 +3,7 @@
 const c=(script,args=[],id=script.replace(/\.mjs$/,''))=>({script,args,id});
 const ship=(id,period)=>c('stage2-browser-acceptance.mjs',['--ship='+id,...(period?['--period='+period]:[])],id);
 export const BROWSER_SUITES=Object.freeze({
+ 'heavy-gunboat-artwork':{server:'vite',cases:[c('heavy-gunboat-artwork-browser.mjs')]},
  'tfs-models':{server:'vite',cases:[c('tfs-model-visual-browser.mjs')]},
  'ship-scs':{server:'vite',cases:[c('stage2-browser-acceptance.mjs'),c('showcase-scs-browser.mjs'),c('federation-constellation-browser.mjs'),c('minbari-scs-browser.mjs')]},
  'ship-centauri':{server:'vite',cases:[ship('centauri-altaron-v2-2e-v4'),ship('centauri-emperors-transport-v2-2e-sf'),ship('centauri-primus-maximus-v2-2e-v4'),ship('centauri-accelerator-primus-v1-2e-s5','2090-2205'),ship('centauri-accelerator-primus-v1-2e-s5-2206','2206+'),ship('centauri-kendari-upgraded-v2-2e-sf2','2193-2195'),ship('centauri-kendari-upgraded-v2-2e-sf2-2196','2196+')]},

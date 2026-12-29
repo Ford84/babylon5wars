@@ -3,6 +3,7 @@
 // the dedicated GPU compression pipeline when its own implementation changes.
 const entry=(id,paths,tests='',group=null)=>Object.freeze({id,paths,tests:tests.split(' ').filter(Boolean),group});
 export const SPECIALISTS=Object.freeze([
+ entry('heavy-gunboat-artwork',/^(?:scripts\/(?:heavy-gunboat-artwork-browser\.mjs|outline-heavy-gunboat-artwork\.py)|tests\/fixtures\/heavy-gunboat-artwork\.(?:html|jsx)|ship-imports-pending\/belt-alliance-heavy-gunboat-v2-2e-sf2\/.*\.svg|docs\/historical-scs\/typography\/belt-alliance-heavy-gunboat-v2-2e-sf2\.json)$/,'','heavy-gunboat-artwork'),
  entry('tfs-models',/^(?:scripts\/tfs-model-visual-browser\.mjs|tests\/fixtures\/tfs-model-visual\.(?:html|jsx))$/,"","tfs-models"),
  entry('federation-constellation-visual',/^(?:scripts\/federation-constellation-browser\.mjs|shared\/federation-constellation-(?:damage-overlay|shield-overlay)\.mjs|public\/images\/federation-constellation-v4-schematic\.svg)$/,'federation-constellation-propulsion','ship-scs'),
  entry('tactical-campaign-integration',/^(?:shared\/campaign-[^/]+\.mjs|worker\/(?:campaign-[^/]+|game-view-routes)\.mjs|src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css)|migrations\/\d+_(?:tactical_campaigns|campaign_battle_links|campaign_snapshot_pages)\.sql|tests\/campaign-(?:stage11|specialist)[^/]*\.test\.mjs)$/,'campaign-stage11 campaign-stage11-worker campaign-stage11-playthrough campaign-stage11-storage campaign-specialist-fighters campaign-specialist-engine','interface'),
