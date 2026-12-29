@@ -1,3 +1,4 @@
+import {isBlastWeapon,blastAmmoTypes} from './freedom-refit-weapon-rules.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
@@ -14,9 +15,9 @@ const fail=m=>{throw new RangeError(m)};
 export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},conditions}){
  const mode=order.mode??weapon.modes[0],state=trial.advancedSystems?.sustained?.[mountId];
  weapon=weaponForMode(weapon,mode);
- if(weapon.id==='medium-blast-cannon'){
+ if(isBlastWeapon(weapon.id)){
   const ammo=trial.weaponReadiness?.[mountId]?.[gun]?.ammo,type=order.ammoType??'basic';
-  if(!['basic','penetrating','cluster'].includes(type)||!Number.isInteger(ammo?.[type])||ammo[type]<=0)return {ready:false,reason:'Selected blast ammunition unavailable'};
+  if(!blastAmmoTypes(weapon.id).includes(type)||!Number.isInteger(ammo?.[type])||ammo[type]<=0)return {ready:false,reason:'Selected blast ammunition unavailable'};
  }
  if(mode==='Sustained'){
   if(!state)return {ready:false,reason:'Missing sustained state'};
@@ -33,8 +34,8 @@ export function advancedFireReadiness({weapon,trial,mountId,gun=1,turn,order={},
 export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll,volleyRoll,pulseDamageDice=null,shield=null,adaptiveArmour=null,damageLoss=0,automaticHit=false,sourceProfile=null,ammoType='basic'}){
  const hybrid=!!weapon.modeProfiles;weapon=weaponForMode(weapon,'Pulse');if(hybrid)rateOfFireTurns??=weapon.armingTurns;
  let profile=prepareAdvancedWeapon(weapon).pulse;
- const blast=weapon.id==='medium-blast-cannon';
- if(blast){if(!['basic','penetrating','cluster'].includes(ammoType))fail('Invalid blast ammunition');profile={...profile,damage:ammoType==='penetrating'?7:5,grouping:ammoType==='cluster'?4:5,maximum:5};}
+ const blast=isBlastWeapon(weapon.id);
+ if(blast){if(!blastAmmoTypes(weapon.id).includes(ammoType))fail('Invalid blast ammunition');const light=weapon.id==='light-blast-cannon';profile={...profile,damage:light?3:ammoType==='penetrating'?7:5,grouping:ammoType==='cluster'?4:5,maximum:light?4:5};}
  if(!profile)fail('Not a pulse weapon');
  // Older resolved attacks omitted the rate for fixed-interval cards. Only
  // those cards have an unambiguous source-backed fallback; variable-rate
