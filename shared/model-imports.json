@@ -510,6 +510,20 @@
         0,
         0
       ]
+    },
+    {
+      "id": "raider-battlewagon",
+      "label": "Raider Battlewagon",
+      "faction": "Raiders",
+      "url": "/models/ships/raider-battlewagon.glb.gz",
+      "format": "glb-gzip",
+      "sheetPending": true,
+      "previewSize": 28,
+      "previewRotation": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "imports": {
@@ -749,6 +763,11 @@
       "previousHashes": [],
       "inputSha256": "0224976aff331a91f2dbf84c0199a19a77e6260519979b9513af62921e5a0556",
       "attribution": "Tyrel Lohr, Raider Strike Carrier RC2. Textured hull with 24 external fighter berths."
+    },
+    "/models/ships/raider-battlewagon.glb.gz": {
+      "sourceSha256": "ed647f264ec131a71c1f7f7e2137987166b780af91d63f3ae57ea0f89510df17",
+      "previousHashes": [],
+      "inputSha256": "0fa07ab769040755bf9d24d540453d1afad472cf08dfe4c792a8ac679b1587e2"
     }
   },
   "renames": [
