@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="195.125 391.932 71.5821 46.493" width="71.5821" height="46.493"><g><g data-component="engine" id="g488">
+    <path data-source-vector="691" d="M248.348 412.256L248.348 404.242L242.871 400.000L219.130 400.000L213.652 404.242L213.652 412.256L210.000 416.501L210.000 420.743L213.652 424.985L213.652 433.472L217.304 437.714L219.130 435.594L222.473 435.594L222.473 438.000L240.014 438.000L240.014 435.594L242.871 435.594L244.696 437.714L248.348 433.472L248.348 424.985L252.000 420.743L252.000 416.501L248.348 412.256Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path471" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g486">
+      <rect data-damage-box-id="engine:1" x="217.5" y="405.5" width="6.75" height="6.75" id="rect471" />
+      <rect data-damage-box-id="engine:2" x="224.25" y="405.5" width="6.75" height="6.75" id="rect472" />
+      <rect data-damage-box-id="engine:3" x="231.0" y="405.5" width="6.75" height="6.75" id="rect473" />
+      <rect data-damage-box-id="engine:4" x="237.75" y="405.5" width="6.75" height="6.75" id="rect474" />
+      <rect data-damage-box-id="engine:5" x="217.5" y="412.25" width="6.75" height="6.75" id="rect475" />
+      <rect data-damage-box-id="engine:6" x="224.25" y="412.25" width="6.75" height="6.75" id="rect476" />
+      <rect data-damage-box-id="engine:7" x="231.0" y="412.25" width="6.75" height="6.75" id="rect477" />
+      <rect data-damage-box-id="engine:8" x="237.75" y="412.25" width="6.75" height="6.75" id="rect478" />
+      <rect data-damage-box-id="engine:9" x="217.5" y="419.0" width="6.75" height="6.75" id="rect479" />
+      <rect data-damage-box-id="engine:10" x="224.25" y="419.0" width="6.75" height="6.75" id="rect480" />
+      <rect data-damage-box-id="engine:11" x="231.0" y="419.0" width="6.75" height="6.75" id="rect481" />
+      <rect data-damage-box-id="engine:12" x="237.75" y="419.0" width="6.75" height="6.75" id="rect482" />
+      <rect data-damage-box-id="engine:13" x="217.5" y="425.75" width="6.75" height="6.75" id="rect483" />
+      <rect data-damage-box-id="engine:14" x="224.25" y="425.75" width="6.75" height="6.75" id="rect484" />
+      <rect data-damage-box-id="engine:15" x="231.0" y="425.75" width="6.75" height="6.75" id="rect485" />
+      <rect data-damage-box-id="engine:16" x="237.75" y="425.75" width="6.75" height="6.75" id="rect486" />
+    </g>
+    <circle cx="202.0" cy="419" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle486" />
+    <text transform="translate(199.432 421.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text486" data-field="text486">2</text>
+    <path d="M260.0 413l6 6 -6 6 -6 -6Z" stroke="#231f20" stroke-width="1" fill="white" id="path486" />
+    <text transform="translate(256.000 421.45) scale(0.77884 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text487" data-field="text487">56</text>
+    <text transform="translate(215.390 397.0) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text488" data-field="text488">ENGINE 14</text>
+  </g>
+  </g></svg>

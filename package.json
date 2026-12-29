@@ -31,7 +31,8 @@
     "test:designer": "node --test modules/starship-designer/tests/*.test.mjs",
     "test:ai": "node --test tests/ai-battle-simulation.test.mjs",
     "simulate:ai": "node scripts/ai-battle-simulation.mjs",
-    "test:game": "node scripts/test-game.mjs"
+    "test:game": "node scripts/test-game.mjs",
+    "catalogue:scs": "python3 scripts/scs-catalogue/compose.py"
   },
   "dependencies": {
     "react": "^19.0.0",

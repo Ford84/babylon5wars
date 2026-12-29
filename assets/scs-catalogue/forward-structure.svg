@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="262.015 282.425 116.485 35.435" width="116.485" height="35.435"><g><g data-component="forward_structure" id="g270">
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g269">
+      <rect data-damage-box-id="forward_structure:1" x="262.375" y="290.5" width="6.75" height="6.75" id="rect210" />
+      <rect data-damage-box-id="forward_structure:2" x="269.125" y="290.5" width="6.75" height="6.75" id="rect211" />
+      <rect data-damage-box-id="forward_structure:3" x="275.875" y="290.5" width="6.75" height="6.75" id="rect212" />
+      <rect data-damage-box-id="forward_structure:4" x="282.625" y="290.5" width="6.75" height="6.75" id="rect213" />
+      <rect data-damage-box-id="forward_structure:5" x="289.375" y="290.5" width="6.75" height="6.75" id="rect214" />
+      <rect data-damage-box-id="forward_structure:6" x="296.125" y="290.5" width="6.75" height="6.75" id="rect215" />
+      <rect data-damage-box-id="forward_structure:7" x="302.875" y="290.5" width="6.75" height="6.75" id="rect216" />
+      <rect data-damage-box-id="forward_structure:8" x="309.625" y="290.5" width="6.75" height="6.75" id="rect217" />
+      <rect data-damage-box-id="forward_structure:9" x="316.375" y="290.5" width="6.75" height="6.75" id="rect218" />
+      <rect data-damage-box-id="forward_structure:10" x="323.125" y="290.5" width="6.75" height="6.75" id="rect219" />
+      <rect data-damage-box-id="forward_structure:11" x="329.875" y="290.5" width="6.75" height="6.75" id="rect220" />
+      <rect data-damage-box-id="forward_structure:12" x="336.625" y="290.5" width="6.75" height="6.75" id="rect221" />
+      <rect data-damage-box-id="forward_structure:13" x="343.375" y="290.5" width="6.75" height="6.75" id="rect222" />
+      <rect data-damage-box-id="forward_structure:14" x="350.125" y="290.5" width="6.75" height="6.75" id="rect223" />
+      <rect data-damage-box-id="forward_structure:15" x="356.875" y="290.5" width="6.75" height="6.75" id="rect224" />
+      <rect data-damage-box-id="forward_structure:16" x="262.375" y="297.25" width="6.75" height="6.75" id="rect225" />
+      <rect data-damage-box-id="forward_structure:17" x="269.125" y="297.25" width="6.75" height="6.75" id="rect226" />
+      <rect data-damage-box-id="forward_structure:18" x="275.875" y="297.25" width="6.75" height="6.75" id="rect227" />
+      <rect data-damage-box-id="forward_structure:19" x="282.625" y="297.25" width="6.75" height="6.75" id="rect228" />
+      <rect data-damage-box-id="forward_structure:20" x="289.375" y="297.25" width="6.75" height="6.75" id="rect229" />
+      <rect data-damage-box-id="forward_structure:21" x="296.125" y="297.25" width="6.75" height="6.75" id="rect230" />
+      <rect data-damage-box-id="forward_structure:22" x="302.875" y="297.25" width="6.75" height="6.75" id="rect231" />
+      <rect data-damage-box-id="forward_structure:23" x="309.625" y="297.25" width="6.75" height="6.75" id="rect232" />
+      <rect data-damage-box-id="forward_structure:24" x="316.375" y="297.25" width="6.75" height="6.75" id="rect233" />
+      <rect data-damage-box-id="forward_structure:25" x="323.125" y="297.25" width="6.75" height="6.75" id="rect234" />
+      <rect data-damage-box-id="forward_structure:26" x="329.875" y="297.25" width="6.75" height="6.75" id="rect235" />
+      <rect data-damage-box-id="forward_structure:27" x="336.625" y="297.25" width="6.75" height="6.75" id="rect236" />
+      <rect data-damage-box-id="forward_structure:28" x="343.375" y="297.25" width="6.75" height="6.75" id="rect237" />
+      <rect data-damage-box-id="forward_structure:29" x="350.125" y="297.25" width="6.75" height="6.75" id="rect238" />
+      <rect data-damage-box-id="forward_structure:30" x="356.875" y="297.25" width="6.75" height="6.75" id="rect239" />
+      <rect data-damage-box-id="forward_structure:31" x="262.375" y="304.0" width="6.75" height="6.75" id="rect240" />
+      <rect data-damage-box-id="forward_structure:32" x="269.125" y="304.0" width="6.75" height="6.75" id="rect241" />
+      <rect data-damage-box-id="forward_structure:33" x="275.875" y="304.0" width="6.75" height="6.75" id="rect242" />
+      <rect data-damage-box-id="forward_structure:34" x="282.625" y="304.0" width="6.75" height="6.75" id="rect243" />
+      <rect data-damage-box-id="forward_structure:35" x="289.375" y="304.0" width="6.75" height="6.75" id="rect244" />
+      <rect data-damage-box-id="forward_structure:36" x="296.125" y="304.0" width="6.75" height="6.75" id="rect245" />
+      <rect data-damage-box-id="forward_structure:37" x="302.875" y="304.0" width="6.75" height="6.75" id="rect246" />
+      <rect data-damage-box-id="forward_structure:38" x="309.625" y="304.0" width="6.75" height="6.75" id="rect247" />
+      <rect data-damage-box-id="forward_structure:39" x="316.375" y="304.0" width="6.75" height="6.75" id="rect248" />
+      <rect data-damage-box-id="forward_structure:40" x="323.125" y="304.0" width="6.75" height="6.75" id="rect249" />
+      <rect data-damage-box-id="forward_structure:41" x="329.875" y="304.0" width="6.75" height="6.75" id="rect250" />
+      <rect data-damage-box-id="forward_structure:42" x="336.625" y="304.0" width="6.75" height="6.75" id="rect251" />
+      <rect data-damage-box-id="forward_structure:43" x="343.375" y="304.0" width="6.75" height="6.75" id="rect252" />
+      <rect data-damage-box-id="forward_structure:44" x="350.125" y="304.0" width="6.75" height="6.75" id="rect253" />
+      <rect data-damage-box-id="forward_structure:45" x="356.875" y="304.0" width="6.75" height="6.75" id="rect254" />
+      <rect data-damage-box-id="forward_structure:46" x="262.375" y="310.75" width="6.75" height="6.75" id="rect255" />
+      <rect data-damage-box-id="forward_structure:47" x="269.125" y="310.75" width="6.75" height="6.75" id="rect256" />
+      <rect data-damage-box-id="forward_structure:48" x="275.875" y="310.75" width="6.75" height="6.75" id="rect257" />
+      <rect data-damage-box-id="forward_structure:49" x="282.625" y="310.75" width="6.75" height="6.75" id="rect258" />
+      <rect data-damage-box-id="forward_structure:50" x="289.375" y="310.75" width="6.75" height="6.75" id="rect259" />
+      <rect data-damage-box-id="forward_structure:51" x="296.125" y="310.75" width="6.75" height="6.75" id="rect260" />
+      <rect data-damage-box-id="forward_structure:52" x="302.875" y="310.75" width="6.75" height="6.75" id="rect261" />
+      <rect data-damage-box-id="forward_structure:53" x="309.625" y="310.75" width="6.75" height="6.75" id="rect262" />
+      <rect data-damage-box-id="forward_structure:54" x="316.375" y="310.75" width="6.75" height="6.75" id="rect263" />
+      <rect data-damage-box-id="forward_structure:55" x="323.125" y="310.75" width="6.75" height="6.75" id="rect264" />
+      <rect data-damage-box-id="forward_structure:56" x="329.875" y="310.75" width="6.75" height="6.75" id="rect265" />
+      <rect data-damage-box-id="forward_structure:57" x="336.625" y="310.75" width="6.75" height="6.75" id="rect266" />
+      <rect data-damage-box-id="forward_structure:58" x="343.375" y="310.75" width="6.75" height="6.75" id="rect267" />
+      <rect data-damage-box-id="forward_structure:59" x="350.125" y="310.75" width="6.75" height="6.75" id="rect268" />
+      <rect data-damage-box-id="forward_structure:60" x="356.875" y="310.75" width="6.75" height="6.75" id="rect269" />
+    </g>
+    <circle cx="371.625" cy="304" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle269" />
+    <text transform="translate(369.057 306.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text269" data-field="text269">2</text>
+    <text transform="translate(280.415 287.5) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text270" data-field="text270">FORWARD STRUCTURE</text>
+  </g>
+  </g></svg>

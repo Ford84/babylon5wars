@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="507.1 226.1 88.8 72.7" width="88.8" height="72.7"><g><rect x="508" y="227" width="87" height="71" fill="white" stroke="#231f20" stroke-width="0.8" id="rect1264" />
+  <text transform="translate(511.000 237) scale(1.00000 1)" font-size="8" font-family="City" fill="#231f20" id="text1265" data-field="text1265">Type XII Heavy</text>
+  <text transform="translate(511.000 247) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1266" data-field="text1266">Pulse Interceptor</text>
+  <text transform="translate(511.000 256) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1267" data-field="text1267">Damage: 2D10+4</text>
+  <text transform="translate(511.000 265) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1268" data-field="text1268">Max 6, grouping 4</text>
+  <text transform="translate(511.000 274) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1269" data-field="text1269">Fire Control: -/-4/+8</text>
+  <text transform="translate(511.000 283) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1270" data-field="text1270">Intercept: -4</text>
+  <text transform="translate(511.000 292) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1271" data-field="text1271">Rate: 1 per turn</text>
+  <path d="M584 282l6 6 -6 6 -6 -6Z" stroke="#231f20" stroke-width="1" fill="white" id="path1271" />
+  <text transform="translate(581.432 290.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text1272" data-field="text1272">3</text>
+  </g></svg>

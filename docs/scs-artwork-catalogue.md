@@ -1,0 +1,61 @@
+# SCS artwork catalogue
+
+Open [the visual catalogue](../assets/scs-catalogue/index.html) in a browser from the checkout. Search by weapon, hull, component or ID and filter by artwork type. Select an item to inspect its source region and copy its catalogue ID.
+
+The catalogue currently indexes 316 live sheets, 961 weapon-card regions and 7,546 registered ship-system regions. It also includes 98 generated data cards covering every record in the current weapon catalogue, plus the original curated fragments. Repeated source appearances are retained so a variant can use the matching artwork.
+
+## What the selections contain
+
+- **Curated source** fragments are standalone SVG copies from the Battlewagon and Confederation Constellation.
+- **Source selections** preserve the original SVG elements and their transforms. Shared card borders and compound paths are clipped to the selected region. These selections may contain adjacent artwork.
+- **Outline selection** means an enclosing source shape was found near the registered damage grid. It still needs visual review.
+- **Needs outline review** means the component may share the hull outline or lack a separable boundary. Check it against the original before insertion.
+- **Generated from record** cards use the copied source frame and registered data. They provide a fallback where a matching printed card is unavailable. No weapon icon or armour is inferred. The complete mechanical record remains available through the `weapon` command.
+
+A source name match alone does not verify a weapon's statistics. Inspect the original sheet, labels, component numbers, armour, arcs and damage cells before declaring a draft complete. Source selections are editable after insertion. Remove neighbouring artwork and reflow damage rows where the target requires it.
+
+## Browse and insert
+
+```sh
+npm run catalogue:scs -- search "medium laser cannon" --kind weapon-card
+npm run catalogue:scs -- search "primus sensors" --kind ship-component
+npm run catalogue:scs -- show component-centauri-primus-v3-2e-sf-sensors
+npm run catalogue:scs -- weapon mass-driver
+npm run catalogue:scs -- audit
+```
+
+Create a placement plan using IDs from the catalogue.
+
+```json
+{
+  "occupied": [[0, 0, 200, 100]],
+  "placements": [
+    {"id": "sensors", "x": 220, "y": 110},
+    {"id": "weapon-record-mass-driver", "x": 510, "y": 100}
+  ]
+}
+```
+
+```sh
+npm run catalogue:scs -- compose plan.json /tmp/draft-live.svg --base /path/to/base-live.svg
+```
+
+Coordinates are top-left positions in the base viewBox. Omit `--base` for a blank 612 × 792 sheet. The output must be a new file. The tool preserves scale, namespaces IDs and rejects overlapping placements, reserved areas and out-of-bounds positions. List existing artwork to protect in `occupied` as `[x,y,width,height]` rectangles. Unlisted base artwork is not checked for collisions.
+
+Curated fragments support a `fields` object using keys from `show`. Edited text must fit the original font's advance width. Source-region selections retain positioned glyphs and should be edited in an SVG editor. Install `scripts/scs-requirements.txt` for text editing or generated card rebuilding.
+
+## Maintain the catalogue
+
+```sh
+python3 scripts/scs-catalogue/build-index.py
+python3 scripts/scs-catalogue/build-record-cards.py
+python3 scripts/scs-catalogue/build-browser.py
+python3 scripts/scs-catalogue/audit-index.py
+node --test tests/scs-catalogue.test.mjs
+```
+
+Index rebuilding requires Inkscape, Node and Python 3. Set `SCS_BOUNDS_CACHE` to a local directory to cache source-digest-checked Inkscape bounds. Source SVG digests and selected element IDs are checked when artwork is extracted. The audit checks all source digests and element references. Automatic bounds selection does not certify visual correctness.
+
+The curated extraction can be reproduced with `python3 scripts/scs-catalogue/extract.py` after reviewing the pinned source digests. Preserve the original card metadata when updating curated fragments.
+
+Import completed sheets through the [ship import guide](ship-import-guide.md). Artwork insertion does not create a static schematic or enable a hull.

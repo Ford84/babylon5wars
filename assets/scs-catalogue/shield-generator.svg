@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="345.293 342.432 95.5821 47.493" width="95.5821" height="47.493"><g><g data-component="regen_generator" id="g471">
+    <path data-source-vector="639" d="M370.153 389.500L370.153 374.549L360.000 374.549L360.000 370.650L370.153 370.650L370.153 356.999L393.022 350.500L415.846 356.999L415.846 370.650L426.000 370.650L426.000 374.549L415.846 374.549L415.846 389.500L370.153 389.500Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path446" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g469">
+      <rect data-damage-box-id="regen_generator:1" x="372.75" y="360.5" width="6.75" height="6.75" id="rect446" />
+      <rect data-damage-box-id="regen_generator:2" x="379.5" y="360.5" width="6.75" height="6.75" id="rect447" />
+      <rect data-damage-box-id="regen_generator:3" x="386.25" y="360.5" width="6.75" height="6.75" id="rect448" />
+      <rect data-damage-box-id="regen_generator:4" x="393.0" y="360.5" width="6.75" height="6.75" id="rect449" />
+      <rect data-damage-box-id="regen_generator:5" x="399.75" y="360.5" width="6.75" height="6.75" id="rect450" />
+      <rect data-damage-box-id="regen_generator:6" x="406.5" y="360.5" width="6.75" height="6.75" id="rect451" />
+      <rect data-damage-box-id="regen_generator:7" x="372.75" y="367.25" width="6.75" height="6.75" id="rect452" />
+      <rect data-damage-box-id="regen_generator:8" x="379.5" y="367.25" width="6.75" height="6.75" id="rect453" />
+      <rect data-damage-box-id="regen_generator:9" x="386.25" y="367.25" width="6.75" height="6.75" id="rect454" />
+      <rect data-damage-box-id="regen_generator:10" x="393.0" y="367.25" width="6.75" height="6.75" id="rect455" />
+      <rect data-damage-box-id="regen_generator:11" x="399.75" y="367.25" width="6.75" height="6.75" id="rect456" />
+      <rect data-damage-box-id="regen_generator:12" x="406.5" y="367.25" width="6.75" height="6.75" id="rect457" />
+      <rect data-damage-box-id="regen_generator:13" x="372.75" y="374.0" width="6.75" height="6.75" id="rect458" />
+      <rect data-damage-box-id="regen_generator:14" x="379.5" y="374.0" width="6.75" height="6.75" id="rect459" />
+      <rect data-damage-box-id="regen_generator:15" x="386.25" y="374.0" width="6.75" height="6.75" id="rect460" />
+      <rect data-damage-box-id="regen_generator:16" x="393.0" y="374.0" width="6.75" height="6.75" id="rect461" />
+      <rect data-damage-box-id="regen_generator:17" x="399.75" y="374.0" width="6.75" height="6.75" id="rect462" />
+      <rect data-damage-box-id="regen_generator:18" x="406.5" y="374.0" width="6.75" height="6.75" id="rect463" />
+      <rect data-damage-box-id="regen_generator:19" x="372.75" y="380.75" width="6.75" height="6.75" id="rect464" />
+      <rect data-damage-box-id="regen_generator:20" x="379.5" y="380.75" width="6.75" height="6.75" id="rect465" />
+      <rect data-damage-box-id="regen_generator:21" x="386.25" y="380.75" width="6.75" height="6.75" id="rect466" />
+      <rect data-damage-box-id="regen_generator:22" x="393.0" y="380.75" width="6.75" height="6.75" id="rect467" />
+      <rect data-damage-box-id="regen_generator:23" x="399.75" y="380.75" width="6.75" height="6.75" id="rect468" />
+      <rect data-damage-box-id="regen_generator:24" x="406.5" y="380.75" width="6.75" height="6.75" id="rect469" />
+    </g>
+    <circle cx="434.0" cy="370" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle469" />
+    <text transform="translate(431.432 372.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text469" data-field="text469">4</text>
+    <path d="M352.0 364l6 6 -6 6 -6 -6Z" stroke="#231f20" stroke-width="1" fill="white" id="path469" />
+    <text transform="translate(348.000 372.45) scale(0.77884 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text470" data-field="text470">36</text>
+    <text transform="translate(375.209 347.5) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text471" data-field="text471">SHIELD GEN.</text>
+  </g>
+  </g></svg>

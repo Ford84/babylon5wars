@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="159.125 328.432 49.3 33.5168" width="49.3" height="33.5168"><g><g data-component="regen_0" id="g778">
+    <path data-source-vector="493" d="M174.000 336.500L174.000 355.731L190.855 361.500L208.000 355.731L208.000 336.500L174.000 336.500Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path771" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g777">
+      <rect data-damage-box-id="regen_0:1" x="177.5" y="341.25" width="6.75" height="6.75" id="rect771" />
+      <rect data-damage-box-id="regen_0:2" x="184.25" y="341.25" width="6.75" height="6.75" id="rect772" />
+      <rect data-damage-box-id="regen_0:3" x="191.0" y="341.25" width="6.75" height="6.75" id="rect773" />
+      <rect data-damage-box-id="regen_0:4" x="197.75" y="341.25" width="6.75" height="6.75" id="rect774" />
+      <rect data-damage-box-id="regen_0:5" x="177.5" y="348.0" width="6.75" height="6.75" id="rect775" />
+      <rect data-damage-box-id="regen_0:6" x="184.25" y="348.0" width="6.75" height="6.75" id="rect776" />
+      <rect data-damage-box-id="regen_0:7" x="191.0" y="348.0" width="6.75" height="6.75" id="rect777" />
+    </g>
+    <circle cx="166.0" cy="349" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle777" />
+    <text transform="translate(163.432 351.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text777" data-field="text777">3</text>
+    <text transform="translate(178.382 333.5) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text778" data-field="text778">REGEN 4</text>
+  </g>
+  </g></svg>

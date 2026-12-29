@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="372.075 393.925 60.3 42.5" width="60.3" height="42.5"><g><g data-component="reactor" id="g531">
+    <path data-source-vector="1112" d="M372.500 436.000L372.500 405.188L378.929 405.188L378.929 402.000L391.786 402.000L391.786 405.188L398.214 405.188L398.214 402.000L411.071 402.000L411.071 405.188L417.500 405.188L417.500 436.000L372.500 436.000Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path516" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g530">
+      <rect data-damage-box-id="reactor:1" x="378.125" y="410.875" width="6.75" height="6.75" id="rect516" />
+      <rect data-damage-box-id="reactor:2" x="384.875" y="410.875" width="6.75" height="6.75" id="rect517" />
+      <rect data-damage-box-id="reactor:3" x="391.625" y="410.875" width="6.75" height="6.75" id="rect518" />
+      <rect data-damage-box-id="reactor:4" x="398.375" y="410.875" width="6.75" height="6.75" id="rect519" />
+      <rect data-damage-box-id="reactor:5" x="405.125" y="410.875" width="6.75" height="6.75" id="rect520" />
+      <rect data-damage-box-id="reactor:6" x="378.125" y="417.625" width="6.75" height="6.75" id="rect521" />
+      <rect data-damage-box-id="reactor:7" x="384.875" y="417.625" width="6.75" height="6.75" id="rect522" />
+      <rect data-damage-box-id="reactor:8" x="391.625" y="417.625" width="6.75" height="6.75" id="rect523" />
+      <rect data-damage-box-id="reactor:9" x="398.375" y="417.625" width="6.75" height="6.75" id="rect524" />
+      <rect data-damage-box-id="reactor:10" x="405.125" y="417.625" width="6.75" height="6.75" id="rect525" />
+      <rect data-damage-box-id="reactor:11" x="378.125" y="424.375" width="6.75" height="6.75" id="rect526" />
+      <rect data-damage-box-id="reactor:12" x="384.875" y="424.375" width="6.75" height="6.75" id="rect527" />
+      <rect data-damage-box-id="reactor:13" x="391.625" y="424.375" width="6.75" height="6.75" id="rect528" />
+      <rect data-damage-box-id="reactor:14" x="398.375" y="424.375" width="6.75" height="6.75" id="rect529" />
+      <rect data-damage-box-id="reactor:15" x="405.125" y="424.375" width="6.75" height="6.75" id="rect530" />
+    </g>
+    <circle cx="425.5" cy="419" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle530" />
+    <text transform="translate(422.932 421.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text530" data-field="text530">4</text>
+    <text transform="translate(381.658 399.0) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text531" data-field="text531">REACTOR</text>
+  </g>
+  </g></svg>

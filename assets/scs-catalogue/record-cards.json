@@ -1,0 +1,1570 @@
+[
+  {
+    "id": "weapon-record-antimatter-converter",
+    "kind": "weapon-card",
+    "label": "Antimatter Converter",
+    "weaponId": "antimatter-converter",
+    "file": "record-cards/antimatter-converter.svg",
+    "sha256": "9ae6c4754e8e91e087e120900200cc7484e577594222a370af5aa024a6d371f0",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-assault-laser",
+    "kind": "weapon-card",
+    "label": "Assault Laser",
+    "weaponId": "assault-laser",
+    "file": "record-cards/assault-laser.svg",
+    "sha256": "5d63e3da2a3f533b5932b295539e4761dc4689043798459c88ccdec3be1651d6",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-ballistic-torpedo",
+    "kind": "weapon-card",
+    "label": "Ballistic Torpedo",
+    "weaponId": "ballistic-torpedo",
+    "file": "record-cards/ballistic-torpedo.svg",
+    "sha256": "aad9082c53dae936ee5eea53b97dcf5038ebacd6f3e95a9de2fd2664c70fb08f",
+    "viewBox": [
+      0,
+      0,
+      91,
+      129.9
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-basic-fighter-missile",
+    "kind": "weapon-card",
+    "label": "Basic Fighter Missile",
+    "weaponId": "basic-fighter-missile",
+    "file": "record-cards/basic-fighter-missile.svg",
+    "sha256": "392982e66cfae9663eb0f3a9bc45a8a53e6a7222b3ba2fc1cef35b55adca1788",
+    "viewBox": [
+      0,
+      0,
+      91,
+      80.1
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-battle-laser",
+    "kind": "weapon-card",
+    "label": "Battle Laser",
+    "weaponId": "battle-laser",
+    "file": "record-cards/battle-laser.svg",
+    "sha256": "61dd5c807b41b19bd59adc0c7557b7375477f9c67ea03c6d9cbda2fd5ef0a0b9",
+    "viewBox": [
+      0,
+      0,
+      91,
+      88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-burst-beam",
+    "kind": "weapon-card",
+    "label": "Burst Beam",
+    "weaponId": "burst-beam",
+    "file": "record-cards/burst-beam.svg",
+    "sha256": "404209ed6b63b67063493a1157741975d2c9f40bdf2061e03799665bf5cd834e",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-class-a-missile-rack",
+    "kind": "weapon-card",
+    "label": "Class-A Missile Rack",
+    "weaponId": "class-a-missile-rack",
+    "file": "record-cards/class-a-missile-rack.svg",
+    "sha256": "2ef05447a4cd16c4b1fd0b7fc4c429e434692e6f1c7aec102409a53d47431a77",
+    "viewBox": [
+      0,
+      0,
+      91,
+      121.6
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-class-b-missile-rack",
+    "kind": "weapon-card",
+    "label": "Class-B Missile Rack",
+    "weaponId": "class-b-missile-rack",
+    "file": "record-cards/class-b-missile-rack.svg",
+    "sha256": "830c37fc3bfe96ea8f4e33e0250e6e32715225ba08a77a7ccb2cc3b51fb0b18d",
+    "viewBox": [
+      0,
+      0,
+      91,
+      121.6
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-class-l-missile-rack",
+    "kind": "weapon-card",
+    "label": "Class-L Missile Rack",
+    "weaponId": "class-l-missile-rack",
+    "file": "record-cards/class-l-missile-rack.svg",
+    "sha256": "bdfa72881bfad4ab16ffc912a66e71651af10557a3c51b0657d9c1575589e0e1",
+    "viewBox": [
+      0,
+      0,
+      91,
+      121.6
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-class-lh-missile-rack",
+    "kind": "weapon-card",
+    "label": "Class-LH Missile Rack",
+    "weaponId": "class-lh-missile-rack",
+    "file": "record-cards/class-lh-missile-rack.svg",
+    "sha256": "f1568cda8d4bbc9682b4eeba1a2b5c5f5d12aaf4574e188bf050dc66eb3f3dd7",
+    "viewBox": [
+      0,
+      0,
+      91,
+      121.6
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-class-r-missile-rack",
+    "kind": "weapon-card",
+    "label": "Class-R Missile Rack",
+    "weaponId": "class-r-missile-rack",
+    "file": "record-cards/class-r-missile-rack.svg",
+    "sha256": "34a9252dfd9cf9879968e2c2e904d92f542e293e96431ce354bc420f7580d584",
+    "viewBox": [
+      0,
+      0,
+      91,
+      121.6
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-class-s-missile-rack",
+    "kind": "weapon-card",
+    "label": "Class-S Missile Rack",
+    "weaponId": "class-s-missile-rack",
+    "file": "record-cards/class-s-missile-rack.svg",
+    "sha256": "0406699aac3dac55ad2862a7a83d2ef5781b733111d6a74119a43bec55c7897c",
+    "viewBox": [
+      0,
+      0,
+      91,
+      121.6
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-class-so-missile-rack",
+    "kind": "weapon-card",
+    "label": "Class-SO Missile Rack",
+    "weaponId": "class-so-missile-rack",
+    "file": "record-cards/class-so-missile-rack.svg",
+    "sha256": "988bc0cd5859f86089695488cf5d6856c02a79184864dbd0daa28979fdcb8aff",
+    "viewBox": [
+      0,
+      0,
+      91,
+      121.6
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-confederation-mk-viii-interceptor",
+    "kind": "weapon-card",
+    "label": "Mk VIII/IX Pulse Interceptor",
+    "weaponId": "confederation-mk-viii-interceptor",
+    "file": "record-cards/confederation-mk-viii-interceptor.svg",
+    "sha256": "ea6ac8cf19b6e445884e3107e24f6d2c56dbcd4d173c89f374dc8aa82c3c9d7e",
+    "viewBox": [
+      0,
+      0,
+      91,
+      98.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-confederation-mk-xii-interceptor",
+    "kind": "weapon-card",
+    "label": "Mk XII Heavy Pulse Interceptor",
+    "weaponId": "confederation-mk-xii-interceptor",
+    "file": "record-cards/confederation-mk-xii-interceptor.svg",
+    "sha256": "f27a5b599ecda4619309aa362aa72f9c3553c08058ac2405d1808b64e27ba385",
+    "viewBox": [
+      0,
+      0,
+      91,
+      98.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-confederation-mk-xviii-phaser",
+    "kind": "weapon-card",
+    "label": "Mk XVIII Phaser",
+    "weaponId": "confederation-mk-xviii-phaser",
+    "file": "record-cards/confederation-mk-xviii-phaser.svg",
+    "sha256": "6dff6d20356918a0fc84cdba35cff26308de781a5acb328b805ee97fd7fa502f",
+    "viewBox": [
+      0,
+      0,
+      91,
+      88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-confederation-photon-torpedo",
+    "kind": "weapon-card",
+    "label": "Photon Torpedo Launcher",
+    "weaponId": "confederation-photon-torpedo",
+    "file": "record-cards/confederation-photon-torpedo.svg",
+    "sha256": "3bb33aba38e99e0ed400794385c0a2fcbcf6af17fc40d4fc54c2e796f7fb40a0",
+    "viewBox": [
+      0,
+      0,
+      91,
+      81.8
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-discharge-cannon",
+    "kind": "weapon-card",
+    "label": "Discharge Cannon",
+    "weaponId": "discharge-cannon",
+    "file": "record-cards/discharge-cannon.svg",
+    "sha256": "2873ad1820d17e2a4d2e2cc3d05bc5855d9e00479699a66f042e3a62270a914c",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-discharge-gun",
+    "kind": "weapon-card",
+    "label": "Discharge Gun",
+    "weaponId": "discharge-gun",
+    "file": "record-cards/discharge-gun.svg",
+    "sha256": "e80d4c8bb1c5579092fe32ba4a2ff18a6099fb7530f593ff684638fce810c5d6",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-discharge-pulsar",
+    "kind": "weapon-card",
+    "label": "Discharge Pulsar",
+    "weaponId": "discharge-pulsar",
+    "file": "record-cards/discharge-pulsar.svg",
+    "sha256": "a30cd0102cb7938da6b41fa1fd3131bbbdc0250dce8276713300e6002470abbe",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-electro-pulse-gun",
+    "kind": "weapon-card",
+    "label": "Electro-Pulse Gun",
+    "weaponId": "electro-pulse-gun",
+    "file": "record-cards/electro-pulse-gun.svg",
+    "sha256": "93fc075fcead1a64e6af6f79472611734fc305827f8d3349f19189132851ee81",
+    "viewBox": [
+      0,
+      0,
+      91,
+      88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-energy-mine",
+    "kind": "weapon-card",
+    "label": "Energy Mine",
+    "weaponId": "energy-mine",
+    "file": "record-cards/energy-mine.svg",
+    "sha256": "e5c10529dedafd98fa927dea7e520d9d277c91bbce4c5923635d4e308e0d381f",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-federation-light-phaser-bank",
+    "kind": "weapon-card",
+    "label": "Light Phaser Bank",
+    "weaponId": "federation-light-phaser-bank",
+    "file": "record-cards/federation-light-phaser-bank.svg",
+    "sha256": "b8ea3541cfb04f0ef949237665b028ab5170c475070462f1104f2ff2428f357d",
+    "viewBox": [
+      0,
+      0,
+      91,
+      88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-federation-medium-phaser-bank",
+    "kind": "weapon-card",
+    "label": "Medium Phaser Bank",
+    "weaponId": "federation-medium-phaser-bank",
+    "file": "record-cards/federation-medium-phaser-bank.svg",
+    "sha256": "b4cc68630009e04c93c177ff7758954f1bb0ceed3acdca5a4773593bbe769d39",
+    "viewBox": [
+      0,
+      0,
+      91,
+      88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-fighter-light-particle-beam",
+    "kind": "weapon-card",
+    "label": "Light Particle Beam",
+    "weaponId": "fighter-light-particle-beam",
+    "file": "record-cards/fighter-light-particle-beam.svg",
+    "sha256": "4b5bd4b68cfa8a8ef88e78230ed252c6830f2cd3f00897fa63cbfa3d0dcafcfd",
+    "viewBox": [
+      0,
+      0,
+      91,
+      59.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-flak-cannon",
+    "kind": "weapon-card",
+    "label": "Flak Cannon",
+    "weaponId": "flak-cannon",
+    "file": "record-cards/flak-cannon.svg",
+    "sha256": "bcbf4a8d07a80cf70d6d8687922d33cbacb49a460e38c7a9d5290409e249537d",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-fusion-cannon",
+    "kind": "weapon-card",
+    "label": "Fusion Cannon",
+    "weaponId": "fusion-cannon",
+    "file": "record-cards/fusion-cannon.svg",
+    "sha256": "075544055667d947e8c4d8d1f14d50e4536b09287d712863f976afb85416e43c",
+    "viewBox": [
+      0,
+      0,
+      91,
+      88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-gatling-pulse-cannon",
+    "kind": "weapon-card",
+    "label": "Gatling Pulse Cannon",
+    "weaponId": "gatling-pulse-cannon",
+    "file": "record-cards/gatling-pulse-cannon.svg",
+    "sha256": "46ecc787887878090ed7d342aeb9fc409fcb592a57b5d4eb6614c981156ea756",
+    "viewBox": [
+      0,
+      0,
+      91,
+      59.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-gravity-net",
+    "kind": "weapon-card",
+    "label": "Gravity Net",
+    "weaponId": "gravity-net",
+    "file": "record-cards/gravity-net.svg",
+    "sha256": "a7e217e65cb290008014f4901805968ab33af51a81576f476bc539499b5e271d",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-guardian-array",
+    "kind": "weapon-card",
+    "label": "Guardian Array",
+    "weaponId": "guardian-array",
+    "file": "record-cards/guardian-array.svg",
+    "sha256": "6f638b1ba15952446db4419cbd27ba484f81440fef01e910611029ee7d000f20",
+    "viewBox": [
+      0,
+      0,
+      91,
+      88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-array",
+    "kind": "weapon-card",
+    "label": "Heavy Array",
+    "weaponId": "heavy-array",
+    "file": "record-cards/heavy-array.svg",
+    "sha256": "8a07ad7d92a205f80e86babd36aba8ced50c47551737936e1e75514eb6235d47",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-blast-cannon",
+    "kind": "weapon-card",
+    "label": "Heavy Blast Cannon",
+    "weaponId": "heavy-blast-cannon",
+    "file": "record-cards/heavy-blast-cannon.svg",
+    "sha256": "b69730cb789820046b00fa01b44789f7917177246315699d1c99b66c5bdb8545",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-bolter",
+    "kind": "weapon-card",
+    "label": "Heavy Bolter",
+    "weaponId": "heavy-bolter",
+    "file": "record-cards/heavy-bolter.svg",
+    "sha256": "349a2a82643d616c644f8b9e4712de5f46c1272fdaad0f7a9658df5f79a0bc3e",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-interceptor-battery",
+    "kind": "weapon-card",
+    "label": "Heavy Interceptor Battery",
+    "weaponId": "heavy-interceptor-battery",
+    "file": "record-cards/heavy-interceptor-battery.svg",
+    "sha256": "4b4784986a3149def2890b3555ba91109bae202232ba1ef9932cb72bf050b964",
+    "viewBox": [
+      0,
+      0,
+      91,
+      106.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-laser-cannon",
+    "kind": "weapon-card",
+    "label": "Heavy Laser Cannon",
+    "weaponId": "heavy-laser-cannon",
+    "file": "record-cards/heavy-laser-cannon.svg",
+    "sha256": "60c7c751dca2ba38d104f199961d88fd73a31b62bf1bcc375366b11b08b704cc",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-laser-pulse-array",
+    "kind": "weapon-card",
+    "label": "Heavy Laser/Pulse Array",
+    "weaponId": "heavy-laser-pulse-array",
+    "file": "record-cards/heavy-laser-pulse-array.svg",
+    "sha256": "7be47566af048546aed279a47bf6750de16feec8136cb38f0ced704f480f34b8",
+    "viewBox": [
+      0,
+      0,
+      91,
+      139.9
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-molecular-slicer-beam",
+    "kind": "weapon-card",
+    "label": "Heavy Molecular Slicer Beam",
+    "weaponId": "heavy-molecular-slicer-beam",
+    "file": "record-cards/heavy-molecular-slicer-beam.svg",
+    "sha256": "a5836fe1c58b20890493e692727902d85d8597c13a00edd6b84b9f53a3f66df4",
+    "viewBox": [
+      0,
+      0,
+      91,
+      123.3
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-particle-beam",
+    "kind": "weapon-card",
+    "label": "Heavy Particle Beam",
+    "weaponId": "heavy-particle-beam",
+    "file": "record-cards/heavy-particle-beam.svg",
+    "sha256": "00d49aa26bf641b4b8126c2b2a40799d64993068c0dabc1c9def87fa00464f33",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-particle-cannon",
+    "kind": "weapon-card",
+    "label": "Heavy Particle Cannon",
+    "weaponId": "heavy-particle-cannon",
+    "file": "record-cards/heavy-particle-cannon.svg",
+    "sha256": "100f59c9ad1417b8fb30cc1ec92206e7cfd5e694ec108d1d8324318785c49030",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-phasing-pulse-cannon",
+    "kind": "weapon-card",
+    "label": "Heavy Phasing Pulse Cannon",
+    "weaponId": "heavy-phasing-pulse-cannon",
+    "file": "record-cards/heavy-phasing-pulse-cannon.svg",
+    "sha256": "855bcf374f4ce0bd54a0db5ef82b9d06248688454195551ceb0c9a4a960b6503",
+    "viewBox": [
+      0,
+      0,
+      91,
+      115.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-plasma-cannon",
+    "kind": "weapon-card",
+    "label": "Heavy Plasma Cannon",
+    "weaponId": "heavy-plasma-cannon",
+    "file": "record-cards/heavy-plasma-cannon.svg",
+    "sha256": "1adc356626e1aa8e494499b14b94d527629fbb176ae90f3607d73847195aa3af",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-heavy-pulse-cannon",
+    "kind": "weapon-card",
+    "label": "Heavy Pulse Cannon",
+    "weaponId": "heavy-pulse-cannon",
+    "file": "record-cards/heavy-pulse-cannon.svg",
+    "sha256": "44b1b01ac45c358f20085cffdf7a3d8ac884a9f1979e87d66d4f0be82cd111ab",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-imperial-laser",
+    "kind": "weapon-card",
+    "label": "Imperial Laser",
+    "weaponId": "imperial-laser",
+    "file": "record-cards/imperial-laser.svg",
+    "sha256": "4eeb294552b771cf1e763af40583a86468ee74021bd75c64052d8d33fa2bc49e",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-improved-neutron-laser",
+    "kind": "weapon-card",
+    "label": "Improved Neutron Laser",
+    "weaponId": "improved-neutron-laser",
+    "file": "record-cards/improved-neutron-laser.svg",
+    "sha256": "e4bebe2fffc929a074ca92cf877a0fd851fd0d3893511009a246bb4ebeb32fa1",
+    "viewBox": [
+      0,
+      0,
+      91,
+      106.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-interceptor-mk-i",
+    "kind": "weapon-card",
+    "label": "Interceptor Mk-I",
+    "weaponId": "interceptor-mk-i",
+    "file": "record-cards/interceptor-mk-i.svg",
+    "sha256": "dfacfc95503f2dfc01f0f8b863e1c5b22d524a81f449bb8016e52a493fa59df6",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-interceptor-mk-ii",
+    "kind": "weapon-card",
+    "label": "Interceptor Mk-II",
+    "weaponId": "interceptor-mk-ii",
+    "file": "record-cards/interceptor-mk-ii.svg",
+    "sha256": "425a02be5bfa9f21a171822f55a1ffb728e66087ef4a336d86548affb5538b8e",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-interceptor-prototype",
+    "kind": "weapon-card",
+    "label": "Interceptor Prototype",
+    "weaponId": "interceptor-prototype",
+    "file": "record-cards/interceptor-prototype.svg",
+    "sha256": "f05fd931f9c9448b8c4d263fbd3ff0afc60fd0be10e613e0e12ae86150287d55",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-ion-bolt",
+    "kind": "weapon-card",
+    "label": "Ion Bolt",
+    "weaponId": "ion-bolt",
+    "file": "record-cards/ion-bolt.svg",
+    "sha256": "43e3bb1378692a20920934bf6c8663d11150916888456b81cd8e9abc43db82f7",
+    "viewBox": [
+      0,
+      0,
+      91,
+      59.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-ion-torpedo",
+    "kind": "weapon-card",
+    "label": "Ion Torpedo",
+    "weaponId": "ion-torpedo",
+    "file": "record-cards/ion-torpedo.svg",
+    "sha256": "6d4c1fc299112647a28e2643c965da0ed60f6dd0f51c1a950a709377822c9c06",
+    "viewBox": [
+      0,
+      0,
+      91,
+      121.6
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-laser-pulse-array",
+    "kind": "weapon-card",
+    "label": "Laser/Pulse Array",
+    "weaponId": "laser-pulse-array",
+    "file": "record-cards/laser-pulse-array.svg",
+    "sha256": "cc4e3db01c8a0b5a8935f859c4aa38b0aeadd978d1da76111a3c272110a2911f",
+    "viewBox": [
+      0,
+      0,
+      91,
+      121.6
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-ballistic-torpedo",
+    "kind": "weapon-card",
+    "label": "Light Ballistic Torpedo",
+    "weaponId": "light-ballistic-torpedo",
+    "file": "record-cards/light-ballistic-torpedo.svg",
+    "sha256": "65e78fbf1bd2418e218759e7d6e53ac2879422276e63766c60f78f8213352add",
+    "viewBox": [
+      0,
+      0,
+      91,
+      80.1
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-blast-cannon",
+    "kind": "weapon-card",
+    "label": "Light Blast Cannon",
+    "weaponId": "light-blast-cannon",
+    "file": "record-cards/light-blast-cannon.svg",
+    "sha256": "040b58f96a3fd1fb1ab6cedb510e41ab8ec3fcd01e1c952c748b9a1a5469bd9f",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-bolter",
+    "kind": "weapon-card",
+    "label": "Light Bolter",
+    "weaponId": "light-bolter",
+    "file": "record-cards/light-bolter.svg",
+    "sha256": "c9ec77a42923d4eba8bc7f07575a519db8b6e819c6b0c899d6eaae8bdd0e5ac6",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-fusion-cannon",
+    "kind": "weapon-card",
+    "label": "Light Fusion Cannon",
+    "weaponId": "light-fusion-cannon",
+    "file": "record-cards/light-fusion-cannon.svg",
+    "sha256": "baca6dd3c67d34f4a164acb64561983a27a2a3a7ab50578f7424b35e4ea5d966",
+    "viewBox": [
+      0,
+      0,
+      91,
+      59.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-ion-torpedo",
+    "kind": "weapon-card",
+    "label": "Light Ion Torpedo",
+    "weaponId": "light-ion-torpedo",
+    "file": "record-cards/light-ion-torpedo.svg",
+    "sha256": "946867d05df6ecd79ec924273f71a3157ec5db0bd1f5937c4b470e6d2d814c87",
+    "viewBox": [
+      0,
+      0,
+      91,
+      80.1
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-laser-cannon",
+    "kind": "weapon-card",
+    "label": "Light Laser Cannon",
+    "weaponId": "light-laser-cannon",
+    "file": "record-cards/light-laser-cannon.svg",
+    "sha256": "8b5879b2f70a09ead6d65f19f92b9bf7d7618bcb67dd30a7f54a16985b744cd2",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-molecular-slicer-beam",
+    "kind": "weapon-card",
+    "label": "Light Molecular Slicer Beam",
+    "weaponId": "light-molecular-slicer-beam",
+    "file": "record-cards/light-molecular-slicer-beam.svg",
+    "sha256": "af67a1f00b8f63fbf498935170e1a67c901077a928f4e9b8e279aa15e498f8d0",
+    "viewBox": [
+      0,
+      0,
+      91,
+      123.3
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-multiphased-cutter",
+    "kind": "weapon-card",
+    "label": "Light Multiphased Cutter",
+    "weaponId": "light-multiphased-cutter",
+    "file": "record-cards/light-multiphased-cutter.svg",
+    "sha256": "3ea6c452ffb3589f603e1a43cdb1aec2c61fd73e5421ddbcacbd5ef6e04baf6d",
+    "viewBox": [
+      0,
+      0,
+      91,
+      106.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-particle-beam",
+    "kind": "weapon-card",
+    "label": "Light Particle Beam",
+    "weaponId": "light-particle-beam",
+    "file": "record-cards/light-particle-beam.svg",
+    "sha256": "315bacaec5c27eb18a575406c16d4e4fe3bbd29ba0d828e0a52b3b219e6cac1c",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-particle-cannon",
+    "kind": "weapon-card",
+    "label": "Light Particle Cannon",
+    "weaponId": "light-particle-cannon",
+    "file": "record-cards/light-particle-cannon.svg",
+    "sha256": "5563db9328166b58d0f818cc3f8e484eed7f89ffc5aa62416313d0ffd08ab0f4",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-particle-gun",
+    "kind": "weapon-card",
+    "label": "Light Particle Gun",
+    "weaponId": "light-particle-gun",
+    "file": "record-cards/light-particle-gun.svg",
+    "sha256": "2d789280867c4510dc472f8cf1f200add734de9d30cf3594552854845efa9827",
+    "viewBox": [
+      0,
+      0,
+      91,
+      59.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-plasma-cannon",
+    "kind": "weapon-card",
+    "label": "Light Plasma Cannon",
+    "weaponId": "light-plasma-cannon",
+    "file": "record-cards/light-plasma-cannon.svg",
+    "sha256": "bca41c72ef74f6272be87e6a258e70fb671b1a5bb1291ae0bb3513ef0bf96316",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-light-pulse-cannon",
+    "kind": "weapon-card",
+    "label": "Light Pulse Cannon",
+    "weaponId": "light-pulse-cannon",
+    "file": "record-cards/light-pulse-cannon.svg",
+    "sha256": "79497d8df228e22c8590d2e0534c06b728c654166b896bfac898b6acc9d966bd",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-lightning-cannon",
+    "kind": "weapon-card",
+    "label": "Lightning Cannon",
+    "weaponId": "lightning-cannon",
+    "file": "record-cards/lightning-cannon.svg",
+    "sha256": "e9f2a34e82f9a5119948d435fd2c61cdeebc035d99a0d6f6ea0ab83c9cca977c",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-lightning-gun",
+    "kind": "weapon-card",
+    "label": "Lightning Gun",
+    "weaponId": "lightning-gun",
+    "file": "record-cards/lightning-gun.svg",
+    "sha256": "8846d4c2b699635337b4a34d1f03f44be6ac1b24cb00a9c691ff583ec0d4e57c",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-mag-gun",
+    "kind": "weapon-card",
+    "label": "Mag Gun",
+    "weaponId": "mag-gun",
+    "file": "record-cards/mag-gun.svg",
+    "sha256": "ce9c17d4a87249ebf98bf74d1e868a6ec7a6db5c137bce733fca47a2f4b6309b",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-mass-driver",
+    "kind": "weapon-card",
+    "label": "Mass Driver",
+    "weaponId": "mass-driver",
+    "file": "record-cards/mass-driver.svg",
+    "sha256": "7c351627238a1f9c57120cbacc6e4652e8f3af82470ae63fbfc76358d4c2b1f5",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-matter-cannon",
+    "kind": "weapon-card",
+    "label": "Matter Cannon",
+    "weaponId": "matter-cannon",
+    "file": "record-cards/matter-cannon.svg",
+    "sha256": "a64d1b4ca4ac3ddab5fd01993b49b6c7754fe19aaa4ef25c485362ab85cbb15e",
+    "viewBox": [
+      0,
+      0,
+      91,
+      88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-medium-blast-cannon",
+    "kind": "weapon-card",
+    "label": "Medium Blast Cannon",
+    "weaponId": "medium-blast-cannon",
+    "file": "record-cards/medium-blast-cannon.svg",
+    "sha256": "e288c16ae72f9363c02869e4c10f7f072798f346ce8277bf693187514a582563",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-medium-bolter",
+    "kind": "weapon-card",
+    "label": "Medium Bolter",
+    "weaponId": "medium-bolter",
+    "file": "record-cards/medium-bolter.svg",
+    "sha256": "8d863a23ac143a3739486bc18d25b014f6a2af1c3da03fe85415e883dbe9a0d0",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-medium-laser-cannon",
+    "kind": "weapon-card",
+    "label": "Medium Laser Cannon",
+    "weaponId": "medium-laser-cannon",
+    "file": "record-cards/medium-laser-cannon.svg",
+    "sha256": "ebaa1e520687754dc21026eb44953ea6682d7b2264e5441299e4c5811f174bbf",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-medium-phasing-pulse-cannon",
+    "kind": "weapon-card",
+    "label": "Medium Phasing Pulse Cannon",
+    "weaponId": "medium-phasing-pulse-cannon",
+    "file": "record-cards/medium-phasing-pulse-cannon.svg",
+    "sha256": "55d95e7fd53aaa7c01406762583ba4da6f091c2bb378082a2953399ce06c2410",
+    "viewBox": [
+      0,
+      0,
+      91,
+      115.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-medium-plasma-cannon",
+    "kind": "weapon-card",
+    "label": "Medium Plasma Cannon",
+    "weaponId": "medium-plasma-cannon",
+    "file": "record-cards/medium-plasma-cannon.svg",
+    "sha256": "0f05375adb7a6169114882010c56309be87991653622114a46ff1822593173c7",
+    "viewBox": [
+      0,
+      0,
+      91,
+      115.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-medium-pulse-cannon",
+    "kind": "weapon-card",
+    "label": "Medium Pulse Cannon",
+    "weaponId": "medium-pulse-cannon",
+    "file": "record-cards/medium-pulse-cannon.svg",
+    "sha256": "41ebb7825f17d180517f0d6ec7b3e5bbdb9a9a420003bb32a069c408e2562b80",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-molecular-disruptor",
+    "kind": "weapon-card",
+    "label": "Molecular Disruptor",
+    "weaponId": "molecular-disruptor",
+    "file": "record-cards/molecular-disruptor.svg",
+    "sha256": "22fc4ec45fc45175333fd3e18c3f49facd09436ae3dcf6e4d4c723d54a28024f",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-molecular-pulsar",
+    "kind": "weapon-card",
+    "label": "Molecular Pulsar",
+    "weaponId": "molecular-pulsar",
+    "file": "record-cards/molecular-pulsar.svg",
+    "sha256": "f19f6e4e851c85e499a23480e18b733e8006c0f30f00c5f01c0bd2eb46f5931c",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-molecular-slicer-beam",
+    "kind": "weapon-card",
+    "label": "Molecular Slicer Beam",
+    "weaponId": "molecular-slicer-beam",
+    "file": "record-cards/molecular-slicer-beam.svg",
+    "sha256": "51281cc15cb299a114227b037b2d28c7f9ed558de32d23e2d60d576b8f67f37a",
+    "viewBox": [
+      0,
+      0,
+      91,
+      113.3
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-multiphased-cutter",
+    "kind": "weapon-card",
+    "label": "Multiphased Cutter",
+    "weaponId": "multiphased-cutter",
+    "file": "record-cards/multiphased-cutter.svg",
+    "sha256": "b6ebf7ac94edc2a0cfaf1fd9cd1dd3359155ebd37b21c46c4548943a71e87015",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-neutron-laser",
+    "kind": "weapon-card",
+    "label": "Neutron Laser",
+    "weaponId": "neutron-laser",
+    "file": "record-cards/neutron-laser.svg",
+    "sha256": "a044b80ffa1e876f560b4724459eebc53d7defb2608521f325a2fade19a0a221",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-paired-particle-gun",
+    "kind": "weapon-card",
+    "label": "Paired Particle Gun",
+    "weaponId": "paired-particle-gun",
+    "file": "record-cards/paired-particle-gun.svg",
+    "sha256": "e382384d967380a8c7fe8ea23a01b2b3de873f935c35fed5e0e3c09f901cf21c",
+    "viewBox": [
+      0,
+      0,
+      91,
+      59.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-particle-cannon",
+    "kind": "weapon-card",
+    "label": "Particle Cannon",
+    "weaponId": "particle-cannon",
+    "file": "record-cards/particle-cannon.svg",
+    "sha256": "10285a50cc260c98b715da2a7a99cb6fd0a411b1ee53c604f874e425e6a5d5ee",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-particle-hammer",
+    "kind": "weapon-card",
+    "label": "Particle Hammer",
+    "weaponId": "particle-hammer",
+    "file": "record-cards/particle-hammer.svg",
+    "sha256": "ac1ee68b2f733069c1a9c6d9a6f4f01a7eb2a2cd7a24d58d0005f911675d4288",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-particle-projector",
+    "kind": "weapon-card",
+    "label": "Particle Projector",
+    "weaponId": "particle-projector",
+    "file": "record-cards/particle-projector.svg",
+    "sha256": "2f9d71f42ba0a5687a9f19fc5d8842b669e5a052b489d59f150d8740687855ce",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-planet-cracker-beam",
+    "kind": "weapon-card",
+    "label": "Planet-Cracker Beam",
+    "weaponId": "planet-cracker-beam",
+    "file": "record-cards/planet-cracker-beam.svg",
+    "sha256": "707f158ef5167c5e72dadd210391f2ec764aab25484b960112855a11108c2b2f",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-plasma-accelerator",
+    "kind": "weapon-card",
+    "label": "Plasma Accelerator",
+    "weaponId": "plasma-accelerator",
+    "file": "record-cards/plasma-accelerator.svg",
+    "sha256": "24ba3c576c446c9cc7d886edf6dc7615f3d78ff7b0f7f4496ec54fdc0dc9e32a",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-plasma-stream",
+    "kind": "weapon-card",
+    "label": "Plasma Stream",
+    "weaponId": "plasma-stream",
+    "file": "record-cards/plasma-stream.svg",
+    "sha256": "bc207b0785e9fab2174789a0d0f5aaa6502af4796d74f0bf3eaf924a41ae358a",
+    "viewBox": [
+      0,
+      0,
+      91,
+      88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-pulsar-mine",
+    "kind": "weapon-card",
+    "label": "Pulsar Mine",
+    "weaponId": "pulsar-mine",
+    "file": "record-cards/pulsar-mine.svg",
+    "sha256": "54322c156fc1b0d16d8074a64c000dbefe8785cdbda10ec27e21dd0626e821c2",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-quad-particle-array",
+    "kind": "weapon-card",
+    "label": "Quad Particle Array",
+    "weaponId": "quad-particle-array",
+    "file": "record-cards/quad-particle-array.svg",
+    "sha256": "6311928adb19c7d958f2939f61504e7e828fc3d991960c8f893f1708ccd0655f",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-railgun",
+    "kind": "weapon-card",
+    "label": "Railgun",
+    "weaponId": "railgun",
+    "file": "record-cards/railgun.svg",
+    "sha256": "c1699e44e3837514f9c563955bf0bfd3b5c3e700e30e962a9b9a570cfbb01697",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-sentinel-point-defence",
+    "kind": "weapon-card",
+    "label": "Sentinel Point Defence",
+    "weaponId": "sentinel-point-defence",
+    "file": "record-cards/sentinel-point-defence.svg",
+    "sha256": "9e9191c3f53c6bfcda7db6da101c628e4ffa60e3b8d7bb367e9dc0e3a86ce11e",
+    "viewBox": [
+      0,
+      0,
+      91,
+      80.1
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-shock-cannon",
+    "kind": "weapon-card",
+    "label": "Shock Cannon",
+    "weaponId": "shock-cannon",
+    "file": "record-cards/shock-cannon.svg",
+    "sha256": "01d37bca7c1f10873179259acfbdf1fddf25d09d6d6145f1a6ccc89eaca7c57f",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-standard-particle-beam",
+    "kind": "weapon-card",
+    "label": "Standard Particle Beam",
+    "weaponId": "standard-particle-beam",
+    "file": "record-cards/standard-particle-beam.svg",
+    "sha256": "5d126ec14620058f541ba2d4bb10a9810d6e5514e17d19f9ec99fa92fb3a8120",
+    "viewBox": [
+      0,
+      0,
+      91,
+      98.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-tactical-laser",
+    "kind": "weapon-card",
+    "label": "Tactical Laser",
+    "weaponId": "tactical-laser",
+    "file": "record-cards/tactical-laser.svg",
+    "sha256": "ad3373b18b9d89455e352b579ead6ba8acf3900ac62cb5ef2e95507094ef0948",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-twin-array",
+    "kind": "weapon-card",
+    "label": "Twin Array",
+    "weaponId": "twin-array",
+    "file": "record-cards/twin-array.svg",
+    "sha256": "2c346f073580210669b607c9d357474c9f88f819186e77b1c59b0bc0996bfbc7",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-ultralight-particle-beam",
+    "kind": "weapon-card",
+    "label": "Ultralight Particle Beam",
+    "weaponId": "ultralight-particle-beam",
+    "file": "record-cards/ultralight-particle-beam.svg",
+    "sha256": "61468c42c8c138bbf53356320a27814d85862b03a83a9718163d70e862576ad0",
+    "viewBox": [
+      0,
+      0,
+      91,
+      59.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-uni-pulse-cannon",
+    "kind": "weapon-card",
+    "label": "Uni-Pulse Cannon",
+    "weaponId": "uni-pulse-cannon",
+    "file": "record-cards/uni-pulse-cannon.svg",
+    "sha256": "c5328a814e37affd551d14b662973ce231739a60d2caa2bc450e660961cd8ab6",
+    "viewBox": [
+      0,
+      0,
+      91,
+      59.7
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-vortex-disruptor",
+    "kind": "weapon-card",
+    "label": "Vortex Disruptor",
+    "weaponId": "vortex-disruptor",
+    "file": "record-cards/vortex-disruptor.svg",
+    "sha256": "cce2a7ea4f596377dff734a2e1a7edbc014a46f5039b4539ec52660b7173e1e4",
+    "viewBox": [
+      0,
+      0,
+      91,
+      105.0
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-y-fighter-missile",
+    "kind": "weapon-card",
+    "label": "Y-Missile",
+    "weaponId": "y-fighter-missile",
+    "file": "record-cards/y-fighter-missile.svg",
+    "sha256": "8db5c7ce0f46bc1bc6aaec09aa7364d4897fcccdc0b008bfcdf9ec611fc10164",
+    "viewBox": [
+      0,
+      0,
+      91,
+      88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  }
+]

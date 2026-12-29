@@ -1,0 +1,540 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "medium-laser-cannon",
+      "kind": "weapon-card",
+      "file": "medium-laser-cannon.svg",
+      "source": "public/images/raider-battlewagon-v3-2e-sf-live.svg",
+      "sourceSha256": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f",
+      "sha256": "38c401ed041301d3c87084e054290bf2300a1839296ee53a7f033922ec850d56",
+      "viewBox": [
+        505.5,
+        76.8,
+        91.0,
+        59.7
+      ],
+      "fields": {
+        "text1713": "5",
+        "text1714": "Medium Laser Cannon",
+        "text1715": "Class: Laser",
+        "text1716": "Mode: Raking",
+        "text1717": "Damage: 3d10+12",
+        "text1718": "Range Penalty: -1 per 2 hexes",
+        "text1719": "Fire Control: +3/+2/-3",
+        "text1720": "Intercept Rating: n/a",
+        "text1721": "Rate of Fire: 1 per 3 turns"
+      },
+      "weaponId": "medium-laser-cannon"
+    },
+    {
+      "id": "medium-pulse-cannon",
+      "kind": "weapon-card",
+      "file": "medium-pulse-cannon.svg",
+      "source": "public/images/raider-battlewagon-v3-2e-sf-live.svg",
+      "sourceSha256": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f",
+      "sha256": "4b7ddd9c2c392e443369041f2fef522e1a1e21b614f70aafbf552ccfa3ad8f5c",
+      "viewBox": [
+        505.5,
+        135.4,
+        91.0,
+        73.3
+      ],
+      "fields": {
+        "text1726": "3",
+        "text1727": "Medium Pulse Cannon",
+        "text1728": "Class: Particle",
+        "text1729": "Mode: Pulse",
+        "text1730": "Damage: 10 1d5 Times",
+        "text1731": "Maximum Pulses: 6",
+        "text1732": "Grouping Range: +1 per 4",
+        "text1733": "Range Penalty: -1 per hex",
+        "text1734": "Fire Control: +4/+3/+1",
+        "text1735": "Intercept Rating: -2",
+        "text1736": "Rate of Fire: 1 per 2 turns"
+      },
+      "weaponId": "medium-pulse-cannon"
+    },
+    {
+      "id": "twin-array",
+      "kind": "weapon-card",
+      "file": "twin-array.svg",
+      "source": "public/images/raider-battlewagon-v3-2e-sf-live.svg",
+      "sourceSha256": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f",
+      "sha256": "f89812a94b73fdd44027ace0a4a1ecdd4bbac879a3eb3289776b0d27fd14e964",
+      "viewBox": [
+        505.5,
+        207.4,
+        91.0,
+        61.3
+      ],
+      "fields": {
+        "text1762": "Twin Array",
+        "text1763": "Class: Particle",
+        "text1764": "Mode: Standard",
+        "text1765": "Damage: 1d10+4",
+        "text1766": "Range Penalty: -2 per hex",
+        "text1767": "Fire Control: +4/+5/+6",
+        "text1768": "Intercept Rating: -2",
+        "text1769": "Rate of Fire: 2 per turn",
+        "text1770": "2"
+      },
+      "weaponId": "twin-array"
+    },
+    {
+      "id": "standard-particle-beam",
+      "kind": "weapon-card",
+      "file": "standard-particle-beam.svg",
+      "source": "public/images/raider-battlewagon-v3-2e-sf-live.svg",
+      "sourceSha256": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f",
+      "sha256": "93fa513531b1845b6aafa4b085172945417bc60a699fc5d3cb3ec08952a73b83",
+      "viewBox": [
+        505.5,
+        265.9,
+        91.0,
+        59.7
+      ],
+      "fields": {
+        "text1751": "1",
+        "text1752": "Standard Particle Beam",
+        "text1753": "Class: Particle",
+        "text1754": "Modes: Standard",
+        "text1755": "Damage: 1d10+6",
+        "text1756": "Range Penalty: -1 per hex",
+        "text1757": "Fire Control: +4/+4/+4",
+        "text1758": "Intercept Rating: -2",
+        "text1759": "Rate of Fire: 1 per turn"
+      },
+      "weaponId": "standard-particle-beam"
+    },
+    {
+      "id": "confederation-mk-xviii-phaser",
+      "kind": "weapon-card",
+      "file": "confederation-mk-xviii-phaser.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "5675c92d3acc41b2571d1b4b87ab8e31ca690850c4090b7ddede93153db9dec8",
+      "viewBox": [
+        507.1,
+        66.3,
+        88.8,
+        81.5
+      ],
+      "fields": {
+        "text1247": "Type XVIII Phaser",
+        "text1248": "Particle / Molecular",
+        "text1249": "Piercing, Sustained",
+        "text1250": "Damage: 3D10+15",
+        "text1251": "Range: -1 per 3 hexes",
+        "text1252": "Fire Control: +6/+3/0",
+        "text1253": "Intercept: -2",
+        "text1254": "Recharge: 3 turns",
+        "text1255": "9"
+      },
+      "weaponId": "confederation-mk-xviii-phaser"
+    },
+    {
+      "id": "confederation-mk-viii-interceptor",
+      "kind": "weapon-card",
+      "file": "confederation-mk-viii-interceptor.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "fcd2fbab025d0d768a1a66e85f1242ccbe0ae74f80c44911dbed009ff021cdf6",
+      "viewBox": [
+        507.1,
+        146.1,
+        88.8,
+        81.7
+      ],
+      "fields": {
+        "text1256": "Type VIII Interceptor",
+        "text1257": "Particle / Molecular",
+        "text1258": "Mode: Pulse",
+        "text1259": "Damage: 2D10+2",
+        "text1260": "Max 4, grouping 3",
+        "text1261": "Fire Control: -/-/+9",
+        "text1262": "Intercept: -3",
+        "text1263": "Rate: 1 per turn",
+        "text1264": "2"
+      },
+      "weaponId": "confederation-mk-viii-interceptor"
+    },
+    {
+      "id": "confederation-mk-xii-interceptor",
+      "kind": "weapon-card",
+      "file": "confederation-mk-xii-interceptor.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "bfddde307cfc4b11d6e868f9aebd746feec4b543562fdf1b1d72eae1e1786c1a",
+      "viewBox": [
+        507.1,
+        226.1,
+        88.8,
+        72.7
+      ],
+      "fields": {
+        "text1265": "Type XII Heavy",
+        "text1266": "Pulse Interceptor",
+        "text1267": "Damage: 2D10+4",
+        "text1268": "Max 6, grouping 4",
+        "text1269": "Fire Control: -/-4/+8",
+        "text1270": "Intercept: -4",
+        "text1271": "Rate: 1 per turn",
+        "text1272": "3"
+      },
+      "weaponId": "confederation-mk-xii-interceptor"
+    },
+    {
+      "id": "confederation-photon-torpedo",
+      "kind": "weapon-card",
+      "file": "confederation-photon-torpedo.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "32e7d68d3cd1adc6dba0b55fcd621106cf2f2034588601555795ae1bdc0956ae",
+      "viewBox": [
+        507.1,
+        297.1,
+        88.8,
+        81.7
+      ],
+      "fields": {
+        "text1273": "Photon Torpedo",
+        "text1274": "Ballistic / Antimatter",
+        "text1275": "Mode: Flash",
+        "text1276": "Damage: 2X+10",
+        "text1277": "Maximum X: 10",
+        "text1278": "Fire Control: +4/+2/-3",
+        "text1279": "Spread: 4",
+        "text1280": "Reload: 2 per turn",
+        "text1281": "4"
+      },
+      "weaponId": "confederation-photon-torpedo"
+    },
+    {
+      "id": "forward-structure",
+      "kind": "ship-component",
+      "file": "forward-structure.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "717f28df4ab2e7d49b1d44ebe3070a3f02ca5b61f50ba929e595bc884cf7eeca",
+      "viewBox": [
+        262.015,
+        282.425,
+        116.485,
+        35.435
+      ],
+      "fields": {
+        "text269": "2",
+        "text270": "FORWARD STRUCTURE"
+      }
+    },
+    {
+      "id": "primary-structure",
+      "kind": "ship-component",
+      "file": "primary-structure.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "7f2b57aaa1c6097c90c36fb38fda852b227f8b14ed408fab56a6c6e954839fd0",
+      "viewBox": [
+        258.64,
+        442.682,
+        123.235,
+        48.928
+      ],
+      "fields": {
+        "text365": "3",
+        "text366": "PRIMARY STRUCTURE"
+      }
+    },
+    {
+      "id": "aft-structure",
+      "kind": "ship-component",
+      "file": "aft-structure.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "8e36c491c651cce703b8f9f6a3a3ae16158d291953669bf179828b410bc4cde0",
+      "viewBox": [
+        262.015,
+        498.432,
+        116.485,
+        35.428
+      ],
+      "fields": {
+        "text425": "2",
+        "text426": "AFT STRUCTURE"
+      }
+    },
+    {
+      "id": "hangar",
+      "kind": "ship-component",
+      "file": "hangar.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "c640c64b76c27739da97595ebbf7c63b829c13d82ddd16a5ba7b2ee0b46b4e4b",
+      "viewBox": [
+        297.075,
+        253.075,
+        46.3,
+        24.1457
+      ],
+      "fields": {
+        "text433": "3"
+      }
+    },
+    {
+      "id": "sensors",
+      "kind": "ship-component",
+      "file": "sensors.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "feb93ec967f8d62e940f5a2f988c3806d80a64983c8d748af4d791536a686813",
+      "viewBox": [
+        206.125,
+        343.425,
+        65.5821,
+        45.5
+      ],
+      "fields": {
+        "text440": "3",
+        "text441": "6",
+        "text442": "SENSORS 9"
+      }
+    },
+    {
+      "id": "command-control",
+      "kind": "ship-component",
+      "file": "command-control.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "eee4b30139a43fda35153db9ac1273c0fcefe9b56a066f0853dad38226ebf9b7",
+      "viewBox": [
+        294.075,
+        347.425,
+        48.3,
+        37.5
+      ],
+      "fields": {
+        "text445": "4",
+        "text446": "C & C"
+      }
+    },
+    {
+      "id": "shield-generator",
+      "kind": "ship-component",
+      "file": "shield-generator.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "09aa6df2c46cd24b9af6d23ffd4a933422c6117a6d29459e147b92f7918329f1",
+      "viewBox": [
+        345.293,
+        342.432,
+        95.5821,
+        47.493
+      ],
+      "fields": {
+        "text469": "4",
+        "text470": "36",
+        "text471": "SHIELD GEN."
+      }
+    },
+    {
+      "id": "impulse-engine",
+      "kind": "ship-component",
+      "file": "impulse-engine.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "d5cc6a8e2f5c156490ea2867ab1770e774bda27c6f96255f6019d11c2c425fe3",
+      "viewBox": [
+        195.125,
+        391.932,
+        71.5821,
+        46.493
+      ],
+      "fields": {
+        "text486": "2",
+        "text487": "56",
+        "text488": "ENGINE 14"
+      }
+    },
+    {
+      "id": "jump-engine",
+      "kind": "ship-component",
+      "file": "jump-engine.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "89139fabd4a675fbd5ca1f76d758dbf98609d72d66cf4172921b0673b642ab95",
+      "viewBox": [
+        283.575,
+        390.432,
+        73.3,
+        49.7534
+      ],
+      "fields": {
+        "text515": "5",
+        "text516": "JUMP ENGINE"
+      }
+    },
+    {
+      "id": "reactor",
+      "kind": "ship-component",
+      "file": "reactor.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "739a9bb474dfb0f638d32c45a28c003fdd81895fc6a05bde3ce008497693efdf",
+      "viewBox": [
+        372.075,
+        393.925,
+        60.3,
+        42.5
+      ],
+      "fields": {
+        "text530": "4",
+        "text531": "REACTOR"
+      }
+    },
+    {
+      "id": "tractor",
+      "kind": "ship-component",
+      "file": "tractor.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "31d33a28884562391e2447e3940ec8c686d4f1c98e80b7582832e09d3b0f131a",
+      "viewBox": [
+        386.728,
+        448.425,
+        39.647,
+        33.5
+      ],
+      "fields": {
+        "text534": "3",
+        "text535": "TRACTOR"
+      }
+    },
+    {
+      "id": "warp-engine",
+      "kind": "ship-component",
+      "file": "warp-engine.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "644419eaf46999ff4e1e731ee6adfa3f51ab0cfc2fc9cec6db050f5adc8b9e6e",
+      "viewBox": [
+        182.575,
+        544.981,
+        36.85,
+        106.894
+      ],
+      "fields": {
+        "text580": "2",
+        "text581": "WARP 1"
+      }
+    },
+    {
+      "id": "thruster",
+      "kind": "ship-component",
+      "file": "thruster.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "7110c86d95de30e05585f47c0878d504b569f6ef65f178c60b23bc22e5952447",
+      "viewBox": [
+        261.575,
+        548.932,
+        49.3,
+        59.1178
+      ],
+      "fields": {
+        "text738": "2",
+        "text739": "THRUST 12"
+      }
+    },
+    {
+      "id": "regenerator",
+      "kind": "ship-component",
+      "file": "regenerator.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "627c2dec6d38d91f43e536e2ac386ba471cac20f9530ce7466e6ef471bfe7b06",
+      "viewBox": [
+        159.125,
+        328.432,
+        49.3,
+        33.5168
+      ],
+      "fields": {
+        "text777": "3",
+        "text778": "REGEN 4"
+      }
+    },
+    {
+      "id": "em-gravitic-shield",
+      "kind": "ship-component",
+      "file": "em-gravitic-shield.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "ae39cb676119079045eeeb4b2b0cbc97904ce90eb3ce2ff4100c804dfda0d6c9",
+      "viewBox": [
+        187.125,
+        275.432,
+        51.3,
+        43.443
+      ],
+      "fields": {
+        "text770": "2",
+        "text771": "EM/G 4"
+      }
+    },
+    {
+      "id": "phaser-mount",
+      "kind": "ship-component",
+      "file": "phaser-mount.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "7c5840df302e27ee603059cfe8aed1dfb08590ec395aa3d8428d13f6e38d9a56",
+      "viewBox": [
+        196.625,
+        207.716,
+        35.3,
+        65.9836
+      ],
+      "fields": {
+        "text840": "2",
+        "text841": "PH 1"
+      }
+    },
+    {
+      "id": "interceptor-mount",
+      "kind": "ship-component",
+      "file": "interceptor-mount.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "54e6deab2852d7d942ed743e3c901d0d825adcf4ee619f2458eb8b010d313f5e",
+      "viewBox": [
+        116.625,
+        193.142,
+        39.3,
+        51.0576
+      ],
+      "fields": {
+        "text957": "2",
+        "text958": "I 9"
+      }
+    },
+    {
+      "id": "photon-torpedo-mount",
+      "kind": "ship-component",
+      "file": "photon-torpedo-mount.svg",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "sha256": "f67c4618c9bfcfe900ed4b2a86993f73e24c22c04b607aa024b4642ae64e2033",
+      "viewBox": [
+        280.3,
+        177.642,
+        57.575,
+        57.7826
+      ],
+      "fields": {
+        "text1134": "2",
+        "text1135": "PT 23"
+      }
+    }
+  ]
+}

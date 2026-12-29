@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="280.3 177.642 57.575 57.7826" width="57.575" height="57.7826"><g><g data-component="photon_forward" id="g1143">
+    <path data-source-vector="149" d="M320.334 202.999L318.501 202.999L316.666 199.444L320.334 197.666L316.666 194.109L313.000 187.000L309.334 194.109L305.668 197.666L309.334 199.444L307.499 202.999L305.668 202.999L302.000 208.334L302.000 229.667L305.668 235.000L313.000 235.000L320.334 235.000L324.000 229.667L324.000 208.334L320.334 202.999Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path1127" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g1134">
+      <rect data-damage-box-id="photon_forward:1" x="306.25" y="205.5" width="6.75" height="6.75" id="rect1127" />
+      <rect data-damage-box-id="photon_forward:2" x="313.0" y="205.5" width="6.75" height="6.75" id="rect1128" />
+      <rect data-damage-box-id="photon_forward:3" x="306.25" y="212.25" width="6.75" height="6.75" id="rect1129" />
+      <rect data-damage-box-id="photon_forward:4" x="313.0" y="212.25" width="6.75" height="6.75" id="rect1130" />
+      <rect data-damage-box-id="photon_forward:5" x="306.25" y="219.0" width="6.75" height="6.75" id="rect1131" />
+      <rect data-damage-box-id="photon_forward:6" x="313.0" y="219.0" width="6.75" height="6.75" id="rect1132" />
+      <rect data-damage-box-id="photon_forward:7" x="306.25" y="225.75" width="6.75" height="6.75" id="rect1133" />
+      <rect data-damage-box-id="photon_forward:8" x="313.0" y="225.75" width="6.75" height="6.75" id="rect1134" />
+    </g>
+    <circle cx="331.0" cy="211" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle1134" />
+    <text transform="translate(328.432 213.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text1134" data-field="text1134">2</text>
+    <text transform="translate(301.049 183.0) scale(1.00000 1)" font-size="7.4" font-family="Omni Black" fill="#231f20" id="text1135" data-field="text1135">PT 23</text>
+    <circle cx="288" cy="226" r="6" fill="white" stroke="#231f20" stroke-width=".6" id="circle1135" />
+    <path d="M288 226l-6.000 0.000A6 6 0 0 1 294.000 226.000Z" fill="#59595b" stroke="#231f20" stroke-width=".55" id="path1135" />
+    <path d="M294.0 226.0L295.7 226.0" stroke="#231f20" stroke-width="0.6" id="path1136" />
+    <path d="M292.24264068711926 230.2426406871193L293.44472221513644 231.4447222151364" stroke="#231f20" stroke-width="0.6" id="path1137" />
+    <path d="M288.0 232.0L288.0 233.7" stroke="#231f20" stroke-width="0.6" id="path1138" />
+    <path d="M283.75735931288074 230.2426406871193L282.55527778486356 231.4447222151364" stroke="#231f20" stroke-width="0.6" id="path1139" />
+    <path d="M282.0 226.0L280.3 226.0" stroke="#231f20" stroke-width="0.6" id="path1140" />
+    <path d="M283.75735931288074 221.7573593128807L282.55527778486356 220.5552777848636" stroke="#231f20" stroke-width="0.6" id="path1141" />
+    <path d="M288.0 220.0L288.0 218.3" stroke="#231f20" stroke-width="0.6" id="path1142" />
+    <path d="M292.24264068711926 221.7573593128807L293.44472221513644 220.5552777848636" stroke="#231f20" stroke-width="0.6" id="path1143" />
+  </g>
+  </g></svg>
