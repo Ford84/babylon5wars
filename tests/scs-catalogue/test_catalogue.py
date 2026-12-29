@@ -53,6 +53,37 @@ class CatalogueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cat.fragment(cat.catalogue()["card-narn-tarza-live-shared-1"],{"x":"y"})
 
+    def test_arc_catalogue_and_previews(self):
+        data=json.loads((cat.CAT/"arc-catalogue.json").read_text())
+        arcs=data["entries"]
+        self.assertEqual(len(arcs),len({e["id"] for e in arcs}))
+        self.assertEqual(len(arcs),73)
+        for span in (60,90,120,150,180,240):
+            self.assertEqual({e["start"] for e in arcs if e["coverageDegrees"]==span},set(range(0,360,30)))
+        for e in arcs:
+            self.assertEqual(e["coverageDegrees"],(e["end"]-e["start"])%360 or 360)
+            self.assertEqual(data["sources"][e["source"]],cat.source_index()["sources"][e["source"]])
+            self.assertEqual(set(e["elements"]),set(e["sectorElements"]+e["gridElements"]))
+            preview=cat.parse_svg(cat.CAT/"arcs"/(e["id"]+".svg"))
+            self.assertEqual(list(map(float,preview.get("viewBox").split())),e["viewBox"])
+            ids=[n.get("id") for n in preview.iter() if n.get("id")]
+            self.assertEqual(len(ids),len(set(ids)),e["id"])
+            root=cat.compose({"placements":[{"id":e["id"],"x":10,"y":10}]})
+            self.assertEqual(root.find(cat.S+"g").get("data-catalogue-id"),e["id"])
+
+    def test_arc_lookup_and_rotated_grid(self):
+        import subprocess
+        cli=ROOT/"scripts/scs-catalogue/compose.py"
+        result=json.loads(subprocess.check_output([sys.executable,str(cli),"arc","300","60"]))
+        self.assertEqual(result["arc"],{"start":300,"end":60,"coverageDegrees":120,"verified":False})
+        full=json.loads(subprocess.check_output([sys.executable,str(cli),"arc","0","360"]))
+        self.assertEqual(full["arc"]["coverageDegrees"],360)
+        e=cat.catalogue()["arc-030-120"]
+        root=cat.fragment(e)
+        self.assertTrue(any(n.get("transform","").startswith("rotate(") for n in root.iter()))
+        with self.assertRaises(ValueError):
+            cat.compose({"placements":[{"id":e["id"],"x":10,"y":10},{"id":e["id"],"x":11,"y":10}]})
+
     def test_repeated_components_have_unique_ids(self):
         root=cat.compose({"placements":[
             {"id":"sensors","x":10,"y":10},

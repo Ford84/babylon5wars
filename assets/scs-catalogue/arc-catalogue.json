@@ -1,0 +1,3643 @@
+{
+  "version": 1,
+  "sources": {
+    "public/images/accelerator-primus-2090-live.svg": "b9c005572cfe459e9fed7f4d48871cb5c70d924764ccb1f28acceda22a5968bb",
+    "public/images/accelerator-primus-2206-live.svg": "b30d8ba311d0e27c6f8df4a5ab1cbc8345949d209a32f965bc663a57d208c43e",
+    "public/images/accelerator-primus-live.svg": "4c031c056735e392d5f7a73a4fe79718580f404c25d48beb7a4c3acaab171248",
+    "public/images/altarian-live.svg": "3c6e0c9c9be2603b2b3953e11d462c59fe7fa2dc2774ab327228f600b7852e42",
+    "public/images/altarian-magnus-live.svg": "8a5ffe5a133aca1bbcf122dd19341ad636c4a6489557dbc8e2fa0d8c15012042",
+    "public/images/altaron-live.svg": "5f99ae80ceb8b0235fee59a37f7f2fc0337c15a46f2b2f6418524bf6d17be002",
+    "public/images/amar-live.svg": "24a2a8294f4ef1b8f9ea00646fddf80d5c68f61b4bb1f1c65b96275e7dedb998",
+    "public/images/ashinta-live.svg": "2546cacb6b70355444a611d4557667752bbf0a321e0ac2707e604357f148fb8b",
+    "public/images/balvarin-live.svg": "d2dc4c9398b21ba5e7926c8aed57ba8feb75facaa043f3a00308d360895a8183",
+    "public/images/balvarix-live.svg": "cfbf6be1830216d12c43ca56dc644ebbad5fe1a88a122126e6153b99dd7a7ac0",
+    "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg": "92dd7c0fcdeb6c553a0e57aeef75cf26fd4e35a39d934a8e572757764f8f5ccf",
+    "public/images/centauri-armus-v2-2e-s8-live.svg": "f7fd5bf7973fc52a8c7a881c75d744c653b64fc9d78d1d7f791b3c7c69aeb79a",
+    "public/images/centauri-astur-v2-2e-wcr-1985-live.svg": "ef6e89ecda282c702da0e1315fe2c14a22321435bb036698639adca957878b1d",
+    "public/images/centauri-astur-v2-2e-wcr-2005-live.svg": "9b07d7f5872cbf495086d23e07ae979dd2b6db7ac412a6b0dcc798a151283945",
+    "public/images/centauri-astur-v2-2e-wcr-live.svg": "34b0985b09672385a0191c934650c061962643f4842e594f2153aad258e6f6a7",
+    "public/images/centauri-balcirax-v3-2e-wcr-live.svg": "db50e590202d5d63456a667592d65c46799865bdde1507510ed4ae68d29064dd",
+    "public/images/centauri-capit-v2-2e-s8-live.svg": "fcef132158ab188633828c3bac4574ace4edc5f58e4306b8d0dac90fdfc717f1",
+    "public/images/centauri-celerian-v4-2e-wcr-1975-live.svg": "f217bfd091e38300c1a296962ca26c037e39b40a04dc61e5e9d48a612b561751",
+    "public/images/centauri-celerian-v4-2e-wcr-2007-live.svg": "9ab88b49e1728d74bae71cc14fa28272c027744a6c9615d9348e66c1c350c186",
+    "public/images/centauri-celerian-v4-2e-wcr-live.svg": "53edb2eaf39f22898d7913ac8dbc70097cb965071b65095e19e2cde31a0203f9",
+    "public/images/centauri-centaurum-upgraded-v1-2e-s5-live.svg": "28e71f073c335a9232c9f35cbe8031a3f0af141f534ed3f78dd8b0e6f2ab459f",
+    "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg": "389b7304de8d05a2435c43ae88eec874e63c35a46f1a254fdc65f71c03930fa9",
+    "public/images/centauri-centaurum-v2-2e-wcr-live.svg": "6360b532dea0011c56178ea2d0375135834907c6bda3598b8f01ee069b14ff86",
+    "public/images/centauri-civilian-freighter-v1-2e-rp2-live.svg": "6cf0886eac892a341492245ce5cacb9dbb99cfaf086d77fbcd5c8e8f80b820c2",
+    "public/images/centauri-dargan-v2-2e-sf-live.svg": "9ddfc8d91a4bdc9873491d8ac2bfbd59f84a5ce84ab90e74fcfacf6504da388d",
+    "public/images/centauri-daverous-v2-2e-wcr-live.svg": "68d0cdd3ec8de6e468b01a7504452d6189f522c668f61e75847fc55d25b4b0aa",
+    "public/images/centauri-falenna-v2-2e-wcr-1975-live.svg": "af7623123f1448cf877bbabba1504d18807242fa77c38f5bf3e7b7ae74133c18",
+    "public/images/centauri-falenna-v2-2e-wcr-live.svg": "18fbd2e64e40d1221b7c67006ca8537f9009250e9041f845f301ebd37500fa39",
+    "public/images/centauri-garut-v3-2e-s8-2006-live.svg": "856c7f105667bfb683d0095b934540f52207116b1cd05b65e34e45081ddbb666",
+    "public/images/centauri-garut-v3-2e-s8-live.svg": "add9d1cb2179e1d23d858a7c219d550a76dfebc168a2726b95b5ca90f47d9cd4",
+    "public/images/centauri-javelin-v1-2e-rp2-live.svg": "181f5ecfca3b1e45c1e4f7783e2e78e605ca696d11910537be14ee9afbbd8be0",
+    "public/images/centauri-jenas-v3-2e-wcr-live.svg": "4073b8de3691a25530013e84c7d9f0cc8df536376ded5964836d17c5f483c806",
+    "public/images/centauri-kasta-v3-2e-wcr-2007-live.svg": "ac68aa60959a74bb9cf648cb18db89bfd1a5c288bac4e5a4df6b8ad81aef327f",
+    "public/images/centauri-kasta-v3-2e-wcr-live.svg": "aaaf0277019b1a2796350af93e215806145aa8518a080cfc3169e558ce82ba8a",
+    "public/images/centauri-kraken-v2-2e-sf-live.svg": "366ff23d47996340acaba13a523acf45690b3fc5e99123028825f7b11215275d",
+    "public/images/centauri-legion-a-v2-2e-wcr-live.svg": "0093ead7346b86ffee3928cfc021d87b77ea50089adba9e72339a885f8124594",
+    "public/images/centauri-legion-b-v2-2e-wcr-live.svg": "959563a75bdd96f7854a7988156495824eeeaac7095b90a960d03c4b4f0b40c8",
+    "public/images/centauri-light-transport-armed-v1-2e-rp2-live.svg": "5244d67d55c8ce3a791e091f3736616d53fee24e8db96f78ec08cb2aca64546a",
+    "public/images/centauri-light-transport-v1-2e-rp2-live.svg": "bc419d673008a79ec75d23d53157fda153b549e63e5fa2326aba3d8f4f4614ba",
+    "public/images/centauri-lupa-escort-v2-2e-v4-live.svg": "52529b376ca176962be91917c4bea43200eaf69705ba075c9faadfdb133f5ab5",
+    "public/images/centauri-lupa-matter-v2-2e-v4-live.svg": "9351b4ebcb01f55583480d42d723905eb09384d8122aad39bb6f63d8fb2a0583",
+    "public/images/centauri-lupa-particle-v2-2e-v4-live.svg": "91109601eeb55229d069afe6e416c5b20bec23c0480add8b1d3ed7a0c32f679a",
+    "public/images/centauri-lupa-plasma-v2-2e-v4-live.svg": "87b38c8eb91cf8ef685994a7693ad57d3a63068bff5b5d684a5db3a82306f3a9",
+    "public/images/centauri-marcanos-v2-2e-sf-live.svg": "68f427c7f7b8c6c2e26120bacb0762af28ab0c04659242fa60ad0276228afcf8",
+    "public/images/centauri-nalor-v3-2e-wcr-1975-live.svg": "cfe5558e35fc7b34b5667d850cd38890e84caba84633feafef60084ec309a538",
+    "public/images/centauri-nalor-v3-2e-wcr-live.svg": "c4635fe137509da7f3196807049e21e21c018805fd0e0d36cfa1c5b367cf60cb",
+    "public/images/centauri-navask-v2-2e-wcr-2002-live.svg": "a980d41eb178bbc2efbacf5be1f22591b0bacdbf2b2c873f8b1f42c3384d3f12",
+    "public/images/centauri-navask-v2-2e-wcr-live.svg": "73f10079f5aa6f2ab175c05e283a42926fd1f0c855db81cb35d474dbbf9536ea",
+    "public/images/centauri-optine-upgraded-v1-2e-s5-live.svg": "b82ad0fa49ef1d45d33107a3df5d7adc88f35e0a8110ee709c796861bbc916e5",
+    "public/images/centauri-optine-v3-2e-wcr-1966-live.svg": "8f2d059ef681595be3471ba457859e39110e1f44dd1b4f24863f26ef11416d61",
+    "public/images/centauri-optine-v3-2e-wcr-2005-live.svg": "0b34c20886de27d4e4930c9c80a48529f286ba1fe2d587e1730a291e98facb26",
+    "public/images/centauri-optine-v3-2e-wcr-live.svg": "44e14de9c917e1b7b46dfa2ce217e44ac0f6bd4b921190cb50f3cbe9f4a852d4",
+    "public/images/centauri-orto-v3-2e-wcr-live.svg": "02416ebf75248dbbf566a1cd0b81ce83741202c7f4e8e1d59fcdcdb338a04163",
+    "public/images/centauri-phalanx-live.svg": "538ae358e6e40c0f71db6de4e5fd5f1067b94d3dff646842198f6ef126063e1a",
+    "public/images/centauri-plasma-kutai-v1-2e-s5-2206-live.svg": "5f0f4ad7c8e32ebe6e844b259177ad65386061cf2cedcc9d773d4d7d1498b4ef",
+    "public/images/centauri-plasma-kutai-v1-2e-s5-live.svg": "056b847dcfbfe7eaf1b9b5ce8359288e3f1799554b3c6135a1bfb7c1915e1716",
+    "public/images/centauri-privateer-alzara-v1-2e-rp2-live.svg": "6c98493e940c92b8aed0108aa810af2bc0e3935cbb3ef25a2d4dfd247fdb9a27",
+    "public/images/centauri-privateer-lessara-v1-2e-rp2-live.svg": "f780e299bcbd6508e4edc5a93c14cc57265558d3ce4d7fe42c2bed2c2cfc8c2f",
+    "public/images/centauri-privateer-mogortha-v1-2e-rp2-live.svg": "164b0ba2acb174246d0faadfd3cc988f2f2399f165c0623caf07edad4f3b53b1",
+    "public/images/centauri-sakar-v3-2e-wcr-1980-live.svg": "b97094c9308ddfa07b8c63efd924fbc2520ca12c73c29069ad48f15fcbcab7a4",
+    "public/images/centauri-sakar-v3-2e-wcr-live.svg": "5214cd8d6a91c1c514e88994039b084b0630e8726b1c98615f02c7e0b31796c9",
+    "public/images/centauri-strela-v3-2e-wcr-2003-live.svg": "1c81c8dfce2b358ea0bcd4f1c673b42782fe7567b4fe4decb477227c451c1842",
+    "public/images/centauri-strela-v3-2e-wcr-2008-live.svg": "6f2b7ab7955ec331a5acde9d134c3dc5716030370746fec07f48aa3ac552a3f5",
+    "public/images/centauri-strela-v3-2e-wcr-live.svg": "c7e8cd2be99c0f6ee236571df07a99c7388f7b71cd0ed401b3c9a9f5aceb38a2",
+    "public/images/centauri-tacit-v3-2e-wcr-1990-live.svg": "d07260dc6c770e63cae814dfd61d2c522d35e8a9621fc36e679c15bda838a8d2",
+    "public/images/centauri-tacit-v3-2e-wcr-live.svg": "b050e9f5c063cfde93888ca3452c67dab17077c9a60bda2aa75e8945108babc3",
+    "public/images/centauri-talvan-upgraded-v1-2e-s5-live.svg": "a0d8b3359f026ed3051361fc93dfe2408976316b9adf9d8de3b5452f70a7cd50",
+    "public/images/centauri-talvan-v2-2e-wcr-1990-live.svg": "d42bba7e71d2c377ada0f0e31059bbb832f78f6671d36ea11bc3b1e89de137e9",
+    "public/images/centauri-talvan-v2-2e-wcr-2006-live.svg": "61347cb1f43f4331445ea3c6be0d03752ee82b0975a00a49386b2b5fe0ea8aeb",
+    "public/images/centauri-talvan-v2-2e-wcr-live.svg": "3ff24a871037266170da9b2f7968ff5a34661ffaa18791b30e36ee4723784f8f",
+    "public/images/centauri-tatros-v3-2e-wcr-live.svg": "5ed15ef44de1929f38cf12f45fea7d31f4758b505b3957fdab88a9a4700653e9",
+    "public/images/centauri-valtor-v3-2e-wcr-1966-live.svg": "ad7b331fe66b5178e42e57693e7cabe25a272b5208ea27bef3a2cfb063afe32d",
+    "public/images/centauri-valtor-v3-2e-wcr-live.svg": "33aa09d281661bccc9b0a7314906eb347fb9d9313089b8fd1577091cfe40f5f0",
+    "public/images/centauri-virlisi-v3-2e-s8-live.svg": "5b05c4cbab7611e861679fb4ccd97b82fd304b14c9108dd9748017810dc8bdea",
+    "public/images/centauri-worthus-v2-2e-wcr-live.svg": "a875b9244c54c7872c97439477a799a2364413ccc499bdca4c6e5139101a1015",
+    "public/images/centurion-live.svg": "62446675ad416503c949f3a9b40bb8e5f33fddbb91291221b0f67cb9c5c31afe",
+    "public/images/civilian-freedom-station-live.svg": "1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739",
+    "public/images/civilian-passenger-liner-live.svg": "5ac8286a950179c45e9553ba094102f81ff53468afb3180eba63401ee83d48e8",
+    "public/images/covran-live.svg": "79a3b722d0240506024c6b1e5c688c5e94603e29ac00ea3e8e6885b749477863",
+    "public/images/darkner-live.svg": "494fd58c59b6320f499bd2330ef61ec3b43d3f8162c6fae2ff1f34cffaf40ce2",
+    "public/images/darmoti-live.svg": "d6f8cd841dc9bccce2e5c4ded68642bd0f551f43b3c730e32e9ab9768d0b6121",
+    "public/images/decurion-live.svg": "cb9cdb97610c4676d2c1646746911a59daa4c26bf62b899d0e6ef5d357c12b3c",
+    "public/images/demos-live.svg": "8faa5f6187735f394f6262bde95ed4092b23d1f664a81623844e2d066ef5a0e8",
+    "public/images/drazi-dudroma-a-v2-2e-s8-live.svg": "b9b7ada2073c50c4ac472fc9347880890e84a16454282a5ad164be1adae447ac",
+    "public/images/drazi-dudroma-b-v2-2e-s8-live.svg": "b9b7ada2073c50c4ac472fc9347880890e84a16454282a5ad164be1adae447ac",
+    "public/images/drazi-dudroma-c-v1-2e-s8-live.svg": "f04d12d132ae50487b2cca496fb2247d5552df110cbfd6f810c9bba03317a1b4",
+    "public/images/drazi-shodroma-v2-2e-sf-live.svg": "f7cab3cc665af11cebcb214523e4e25748574b51bb62180eed87f00b0b5c1916",
+    "public/images/earth-apollo-live.svg": "dd8c666e960e4523a27a11948bc501a6f9a284db1a587eeb58a11be3a0d85e0f",
+    "public/images/earth-artemis-alpha-live.svg": "2b869bc3b25b025057d53ca40e2d5490f72964c226750f03c0292d362acb9839",
+    "public/images/earth-artemis-escort-frigate-live.svg": "37ca578a7c337ba62b47a9603953cbd528e1d6b9268ed87d748142af3212e26d",
+    "public/images/earth-artemis-gunship-live.svg": "ae712810686a300a795873f707aaa4af51baa3bf8f660863a45e76d83c043832",
+    "public/images/earth-artemis-live.svg": "c6da2b737ce9b74e22d585f2d3dac5c01b9b74c0b5930833aa658864b648564a",
+    "public/images/earth-avenger-beta-live.svg": "5cdc77e51e04eb3da9c0c21721139948afc1c6536553dc5b90a5de26e4af39d8",
+    "public/images/earth-avenger-live.svg": "577ae8f2f8689993ba3f822512dfd7df02a6bccdcc5f59267c881615a0a3aa87",
+    "public/images/earth-cronos-attack-frigate-live.svg": "ec40a6fb773a5ccafa265f7bddada03a6ed05389f4c4a0a52ba9fca7bda22f3c",
+    "public/images/earth-delphi-live.svg": "5fd247b62bfffd3ebcd7a1e6aee38fc23f738ac5a90c2c9fa35fc153ad70cc09",
+    "public/images/earth-hecate-alpha-live.svg": "852a1768ae9cd2a2857396364f5404913e174a262488b908f979ded187cbaedd",
+    "public/images/earth-hecate-beta-live.svg": "c0f6122fac138d378c57fd1697da67d834585860b6407ce155fa3a82c35c8008",
+    "public/images/earth-hermes-live.svg": "1ff77599576b6a6dd542653eb7b1396df3220c481553fb79920ac8e2fca83051",
+    "public/images/earth-hyperion-aegis-cruiser-live.svg": "3c33ed408c30a0ecd587254da494aac6d479fd1cd410944da16c74c77726bd08",
+    "public/images/earth-hyperion-alpha-live.svg": "1c90317bd9f41b5a11055f0474d8c75482e256866d26c42d69ecf6ac91c89412",
+    "public/images/earth-hyperion-command-cruiser-live.svg": "bf15c6ce98897c2fa006b383706cee8bc572abe7f88794554775a7eb1adf42ed",
+    "public/images/earth-hyperion-live.svg": "4a22c7b9f10788f3dffc95ab9011d67b006057797cafa2636555e370b26d920b",
+    "public/images/earth-hyperion-missile-cruiser-live.svg": "9072180f24d526a8fa8c41438c13ca3481cf52cafb71684da51b947506d98f35",
+    "public/images/earth-hyperion-patrol-cruiser-live.svg": "3f1fcd79d629056ae6ca5f6cc0cf990409207b08909d0356686a5b286b186e23",
+    "public/images/earth-hyperion-pulse-cruiser-live.svg": "5ddd2b444b572746737cd34413afcfad53648882654447195d92d3e54db73bc9",
+    "public/images/earth-hyperion-rail-cruiser-live.svg": "7505c79d738fe32462959e86498ddce4b38a257652ef405a2149ae4077ea5ece",
+    "public/images/earth-laertes-police-corvette-live.svg": "b036615cc333123b805a8eb53407c36388d4b5c60efdb560be1c4a5ec0b1f34f",
+    "public/images/earth-nova-alpha-live.svg": "d83a667591779feaaafa0801731f1cf210e4db9138b984d1f7d51fc6551f13ee",
+    "public/images/earth-nova-live.svg": "c2d88a2fcaaf42f8d946f529fe41f374689ed36931c09a9ac3af50652ee19553",
+    "public/images/earth-olympus-alpha-live.svg": "06abc75a677d4c360ead8fb5366405ca308bc7307286f124663d60ec6b3bdb57",
+    "public/images/earth-olympus-gunship-live.svg": "aff8f06d10f628ddc474317280d5fa21be2069d809f8859ab9551f1baf1c6569",
+    "public/images/earth-olympus-live.svg": "0a918181ae55432634a2b1c892717f0bc4dbea7baecf4ef992c58b143acb8296",
+    "public/images/earth-omega-command-destroyer-live.svg": "6a230a6a55500a3eb55cb0071139eb09334ab98b02e22cbe05ba10d9f475be04",
+    "public/images/earth-omega-live.svg": "914ec82a0781d9fc9f2fc8e8d7041c439bd64716130c1b69acd57d3fddc10084",
+    "public/images/earth-omega-pulse-live.svg": "64ab7819f1aee58827da253adc8369bea5d8c91bdacee6b8fa6da3609967ff1c",
+    "public/images/earth-oracle-light-cruiser-live.svg": "e89939eed06dd1a1c5d01bea20a59eeb1ff5c3ebaa76b4a937e46cb482ef07ac",
+    "public/images/earth-oracle-live.svg": "2110f9935ba15a17b0cbf5a22fddc48e34c29fa01a860dd2f464c14b13ca06f8",
+    "public/images/earth-orestes-gamma-live.svg": "ef826314b948daf1e9713af8b9018c03ad786d5c32a7ed8723b891793fb9e48c",
+    "public/images/earth-orestes-live.svg": "53bd0384296e604b0f1ca6c13d26b3daa9c49fdae1fe9cc98c48f2257a7d16ac",
+    "public/images/earth-orion-live.svg": "7b04e93df68389acf13d5dd595380598b65b226633a130380e375b908bad5b44",
+    "public/images/earth-osat-heavy-alpha-live.svg": "3380bab817d7ff7bf3765bd2a79f62d27a0a68a205b43e966f28ce5a7e3a2a43",
+    "public/images/earth-osat-heavy-beta-live.svg": "3380bab817d7ff7bf3765bd2a79f62d27a0a68a205b43e966f28ce5a7e3a2a43",
+    "public/images/earth-osat-standard-live.svg": "9d95389b01a63cb4022efd50a492a1e4d708c3e330fd7de12f37146b59da2c94",
+    "public/images/earth-poseidon-live.svg": "8be24a5a95c7636b15dfd38dbce8c5581bd49aeb7c6c839a19d28af9679a5e23",
+    "public/images/earth-sagittarius-live.svg": "f126ce59d6af913ab565741a7dcc17f8cd2d66b9f4d8887b9a9f66ffaab674cd",
+    "public/images/earth-tethys-laser-boat-live.svg": "27e77a1ac773408e75ad5bdde7e4a71aea708b6490cb36071af640665398f4df",
+    "public/images/earth-tethys-live.svg": "dd733ae5acda1beefdfd8b9d80f63359997e22f06b7c09cd65922f987411c58c",
+    "public/images/earth-tethys-missile-boat-live.svg": "36733eda1738b90f6946aa2127f2ed55c98834d9b0cabc509fde5edc29953abc",
+    "public/images/earth-tethys-plasma-boat-live.svg": "ea0f491df0dac98fc16a477c34f346ea266fcf767573271661738d779fcca3d7",
+    "public/images/earth-tethys-police-leader-live.svg": "f804ca6d5b702a8758a9a4276fa49132be690439935bb19a2d1094c15106c1da",
+    "public/images/earth-warlock-live.svg": "b1a61c2f5a7e116a6e64947c99d76ffc52c94e02e1405cbbce604303c310b887",
+    "public/images/elutarian-live.svg": "c2710c7a93d5939d33a691e748d9711dbfe2490ecbd48ed83636c2dcdd83d885",
+    "public/images/emperors-transport-live.svg": "713c6c5efd8f5f81bdcc5145145293baa41d15fd2ae3dbe34b762497df8595e2",
+    "public/images/esharan-live.svg": "1cdd23c7334240d22180e5e0f683398e2aea1467266d0d3b216ae32acceffd7e",
+    "public/images/federation-constellation-live.svg": "a25e823cfa6e29b00562a1d20cd11c35d65805283566dc73eb20422814abe894",
+    "public/images/grey-sharlin-live.svg": "09ea1aa146a96d39a3b8c5807d9ee7527bb38a2ff5a24a5e58a9d3936adc6d38",
+    "public/images/haven-live.svg": "4041a5a6878b9e1972aff62103057f404590a4ec48ed3590c0f398f769aa9d6e",
+    "public/images/kendari-upgraded-2193-live.svg": "7ec258a2bc7badc01f48860eaa2a682eb27e9e9028ac9d83eee6780c3bdd2c88",
+    "public/images/kendari-upgraded-2196-live.svg": "395cc90b7da92c69674cdc934f588b32bd4bfecfa6cfcbe9f95846fa5d4e4253",
+    "public/images/kendari-upgraded-live.svg": "fb4bad6dd5773bb597423baff819070df6524df8c352e5718d501024062b9cd6",
+    "public/images/kutai-live.svg": "5c74674a19d4796b8426eff13b406a4242a6f46f56e72609d5ba362b0e0b892b",
+    "public/images/leshath-live.svg": "5b8b91c408e3a2fef947f112cfe4043d5278524e3c92ce37f42ea6beaf834bcc",
+    "public/images/letann-live.svg": "d71b1358c4ed239f8bc5dd41ae9498c005fcef5aa72ed88d080c0eb35ab58c72",
+    "public/images/lias-live.svg": "ec69af023870bc6a5be3f05a3562b86b424d5f0d91bf470fdcfa777a35e3315e",
+    "public/images/maximus-live.svg": "708c0fec43f1902a12f5584799643be7999282522d103be4c06337475802e268",
+    "public/images/minbari-ashinar-v1-2e-babcom-2067-live.svg": "b6616e11d5e168285ef6ac7a70b351a431eb40e36bf4ec31c0a9e8442e367a40",
+    "public/images/minbari-ashinar-v1-2e-babcom-live.svg": "b6616e11d5e168285ef6ac7a70b351a431eb40e36bf4ec31c0a9e8442e367a40",
+    "public/images/minbari-black-star-ii-v1-2e-g-live.svg": "2c7ecd7884499c80e5cdbdb4b3ed92d671160a37fd12171ef851774c0d1a4ea6",
+    "public/images/minbari-blue-dwarf-v1-4-r1-live.svg": "843fdf395a4179b0b78a3a6d87a00db6e6ead845e6a3c7657ee886c7b4cc92ca",
+    "public/images/minbari-drala-fi-v1-r1-live.svg": "765ef3ece5931a91f8444f7844f219c15bd951c0765b96498124534868cfd7e3",
+    "public/images/minbari-neshati-v1-r1-live.svg": "6072ddeb497b82387f7b1a0b07bb2c8127d692b1702c7b6661b1822e9ed09964",
+    "public/images/minbari-sharzha-v1-2e-babcom-live.svg": "6b4deef25f2c86c0c6a9ddcd630cbbe604b3e10fbc99d6a18de83654207ed252",
+    "public/images/minbari-sheganna-live.svg": "8762914496c3e023944c306961222b661362927edae316e3a1d97f61dcd05a95",
+    "public/images/minbari-tinshara-v1-2e-babcom-2053-live.svg": "dbbaa1a8853090cb14747107763e3840bfa238c107e767d6f2f644e428109bd2",
+    "public/images/minbari-tinshara-v1-2e-babcom-live.svg": "dbbaa1a8853090cb14747107763e3840bfa238c107e767d6f2f644e428109bd2",
+    "public/images/minbari-torotha-upgraded-v1-r1-live.svg": "363090bb7231588ba3af8ded674fdaf24f0868244d2d1ec26879a3342ff87b40",
+    "public/images/mograth-churio-live.svg": "1c84a6e4b6742c900b8cf70afb90c99e39c97ea6bcaf75d94800ff3490209722",
+    "public/images/mograth-live.svg": "68b991a70b5b9083a6e9a3031e6257d5a0945b3a3268e1e9fa2bc6b60c63793c",
+    "public/images/mogratti-live.svg": "22716c13882ee6000341f7bf54977e870d75f0eb7f51bca18c4a1dc706e3db34",
+    "public/images/morshin-live.svg": "7e970ca9c7beb6701fdbef8d624d8ce3a053e50c45d47af45139e34ae7af6844",
+    "public/images/narn-arcismus-live.svg": "15ae5e878243a6d02db1a15ef89809b59e758f72fccd17a64bd869567529e699",
+    "public/images/narn-bintak-live.svg": "c826f9b2d74cb5f032c7543a03fa7291e71aaaf403d65f3ded2614e3dec713b2",
+    "public/images/narn-dagkar-live.svg": "f1ccb97c4243679ac1fbbc1a6548cfd22a8a1e12f93f8e5c0488a163840a4cfd",
+    "public/images/narn-dagkur-live.svg": "066ecee3bef3f1a935e1a4b12c8a2c55f0c0b77e5028fb356f57235f77b0b2f3",
+    "public/images/narn-dtarn-attack-live.svg": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407",
+    "public/images/narn-dtarn-escort-live.svg": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407",
+    "public/images/narn-dtarn-plasma-live.svg": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407",
+    "public/images/narn-dtarn-pulse-live.svg": "e8a97c5ccabcedb1a42a35fd8c071c7991604c22edb9f0741e97f63de2a98407",
+    "public/images/narn-gkarith-live.svg": "ebdaa8417320021cc7f403d964c2ce4ad16dcbef865fb8c0be51224047440f9b",
+    "public/images/narn-glan-live.svg": "b0d7cf0a9374c973259fb6738274a8ce0d7d3d80993d1281d8abd924e524e08d",
+    "public/images/narn-gquan-live.svg": "eab678f9034a6e4140039bdd22e6f3fcdc18aa3b9f77b3914f22f7337bcfab02",
+    "public/images/narn-gquonth-live.svg": "969d259d424f9422dbc9339eb5186d364096e4621fd161ad0d48daf3d98c22bf",
+    "public/images/narn-gsten-live.svg": "c5d0e096e58a7e6767ae6aa1ccee634f00946ef1048d11f6018da21d671d8f91",
+    "public/images/narn-gstor-live.svg": "61e43b29f00c6a78ca5987facb8108dd0f2026f920e8010d1af7eb44b8e3d6ec",
+    "public/images/narn-gtal-live.svg": "9eae51b1efb6c5da4710b82d3def4acd4b2d925c1fa1ec711515d1baecc8cade",
+    "public/images/narn-heavy-thentus-live.svg": "a65838ad23bd9207a312d98886b3c29991eb09f17de72c13eabdad7492180222",
+    "public/images/narn-jadul-live.svg": "a4ae3319ff481dbc5a3cf352f3b403e5b06bf13c8518342c0ad72671a7e044aa",
+    "public/images/narn-jastat-live.svg": "70fb4d4f980cc9310539193d55858184f2dfa767823883f095252a6091e8d5d3",
+    "public/images/narn-katan-live.svg": "8f8b16a3cfa70d529d1d7a3aefc330867e012c095decd465689777a8bb43c8d4",
+    "public/images/narn-katoc-live.svg": "f3fae8d40bc44ad008ec052e9a095f5ee9a3df0ea1cb544127ec897b9c19e3d8",
+    "public/images/narn-lkarus-live.svg": "c4b2484fec4c30a3d96c998f5c8516e98d65bf488c8f1ac1d0e4b8838f06fd76",
+    "public/images/narn-privateer-lkarus-early-live.svg": "aa3bc45297b4940e0edd1974cbe8da38f43a88bdd4019851d4596c53fcfd8cf4",
+    "public/images/narn-privateer-lkarus-live.svg": "200fd0becf9ebffaf64338f32aa1a960fc9e104338483afbafe57a46783be403",
+    "public/images/narn-privateer-lshon-live.svg": "7b790ee21e352cd07410c6292c2e05a6c201496fe3bf42abb906e3514180a8c9",
+    "public/images/narn-privateer-lshon-pulse-live.svg": "7b790ee21e352cd07410c6292c2e05a6c201496fe3bf42abb906e3514180a8c9",
+    "public/images/narn-privateer-tlaca-early-live.svg": "7facb98a52b4f6e74edd544ea849ef52c4ec1ce5f802a76596ea8158fc639db4",
+    "public/images/narn-privateer-tlaca-live.svg": "1edcd3c8530efbb008b7e5b160856a6414862a6b739146fd729f758ac77c0c08",
+    "public/images/narn-rongoth-live.svg": "072f45b90444970c58280cc99d7787e74afb3321258e5d2c60df7faee15dacf0",
+    "public/images/narn-rothan-live.svg": "8ff50ec9ac4598261c32b8d7dd6439f183468aad9f606933ec91cb42003c9d2e",
+    "public/images/narn-shokar-live.svg": "909f214cdec3e9987fa292d1a2acd61758daee55fd5cade9c3b1cc7613feef2a",
+    "public/images/narn-shokos-live.svg": "a8cdd18b200f222a813310795291f2b6f8edb6e2e23ef4d2200beecbce05582c",
+    "public/images/narn-shokov-live.svg": "2f4c4bc88adfe82404e3ce31fa1096907da8f4329a8770df704d5fc6b5e33bf2",
+    "public/images/narn-tgan-live.svg": "df6a70ff136174c6df8c14aa4d92d71b73c81df1280c733223ea4f236da7eb1b",
+    "public/images/narn-thentus-live.svg": "feb3a7da9c203c81061f8a1424bf1ac1c0c93d228af7325a0f3416d2140e81cb",
+    "public/images/narn-tlacran-early-live.svg": "a62bc8d9169c26b59e47a65838a5d1f8b0e4acffea08c78e1fa7a402c7d9dacc",
+    "public/images/narn-tlacran-live.svg": "a260a29243077a6e83590e2355b6edf9980d66d43757d45c0657b3b6561fe736",
+    "public/images/narn-tlos-early-live.svg": "e76b56d461bbe417b1465f07190c427413a0acff171dd4859cb113b1bd1d9bd6",
+    "public/images/narn-tlos-live.svg": "a6b28044bbc54a5cd5cace0e9e22f342b87280f913b1fd8441c76c5502fb103c",
+    "public/images/narn-tloth-live.svg": "5c67cca2b845f1e73f51897dd46e6f5a41e016ce78b2c5f12316a72942a194d2",
+    "public/images/narn-tnarr-live.svg": "b86bca74322923e290cccb10c4976791389b1961f152557b816091fe6ba4f85c",
+    "public/images/narn-tnorr-live.svg": "965517078c9c32de84739e5679c48e52f827147d92b115e4b269186a374b01c3",
+    "public/images/narn-trakk-live.svg": "9ee11038c41b7ed53f83c37e774d2f5ebd1ed16fd94a1a0b5f4fa0da4147f5d2",
+    "public/images/narn-trann-live.svg": "5a16f1278ae8c10970a070303a2bd0f194b84216d6299584b595aabaa1f2bf45",
+    "public/images/narn-vakar-live.svg": "c723d1c988c943fcfb8c4aa3c64fe2f8937aa745b4f4bea6e8af49cf476488d9",
+    "public/images/narn-varloth-live.svg": "d8a485346994a434c88a6dc14a407966fdbbeee8946e9d467b1388d8801cc45e",
+    "public/images/narn-varnic-live.svg": "6f3f940f3259e52e0247d6bfafbeb2781fd1bb809ce80ca86dffaf95ba2df1db",
+    "public/images/neshatan-live.svg": "1a0358bd92044029dd3600d69e566d98c98a248b7f8a9e429de9d6b7376ef244",
+    "public/images/octurion-live.svg": "4d5c814ac9d93ab9754dc73a68ee8420e014735d7a82cfd22c2868eae146041c",
+    "public/images/pestilence-strike-carrier-live.svg": "46f0454c678039ea4c9ba017c822a08016e0071f0ec21ee2f23949d9da771dfb",
+    "public/images/primus-live.svg": "2fd9e71c0ce7df6b1e2c197e64fc7421685692eb7b3a475ebcc212895364ee56",
+    "public/images/primus-maximus-live.svg": "106bcabd46a662b4dab8be13df02996450a9b12723f7fb3ab45967a1648b4b6d",
+    "public/images/raider-battlewagon-v3-2e-sf-live.svg": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f",
+    "public/images/raider-strike-carrier-v3-2e-sf-live.svg": "7abdcd13134c1740367b5eac71340f91d20b21dbfeff38f0e7eddd8cbf037647",
+    "public/images/retlata-live.svg": "783a13d34eb0b08c6be691c78ebdf67b9c45ef105f23a1ab83a9a4988c3ca244",
+    "public/images/rogata-live.svg": "b4e31f3f355ec73a5d79d394bf2aa9b80627df405db125dcbded4855827f6e15",
+    "public/images/rolentha-live.svg": "88a49d45b10bd548b4775c7835eef5fbc1cc53a1c4bcfdd72e8fc3861b07eebf",
+    "public/images/rolotha-live.svg": "52d8a2f61dfe74aeb0d6e22d9370454ba8a090b149a7de327dae349844716d03",
+    "public/images/secundus-live.svg": "1482377099673ea192176736250983aad37b6299603b1a8394fca257558a14b4",
+    "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg": "7f3bdb32acab355371782264423cb32efd09f1485afc4308c36b4ed2ae58c324",
+    "public/images/shadow-carrier-v2-2e-sf-live.svg": "a236c0b71fcd003587f1592891987a75f8291b3861fe831d37647d757f4d103c",
+    "public/images/shadow-carrier-v2-2e-sf-primordial-live.svg": "251d4a73cfbf984aa734e02cb46cb0d2dc83a0f87b2cd81952aa580ae465c037",
+    "public/images/shadow-cruiser-v2-2e-sf-live.svg": "403e227525907fac20f6ddf859c1d130d7b9acee23105615373935fe7c33002c",
+    "public/images/shadow-cruiser-v2-2e-sf-primordial-live.svg": "4adf9c9d37cbfdbfd1325b7dfb92d762ba0a1784ec21c68330527065ae8bab64",
+    "public/images/shadow-destroyer-v2-2e-sf-live.svg": "bce5f6c7f6badf9fc1d4ade1e181d11f9be9fb238c756d0d316eb447d75eddd0",
+    "public/images/shadow-dreadnought-v2-2e-sf-live.svg": "1219b80a1cb0445ecb058b1ef0c621217d738fdf643a6c965bf02182126ead6f",
+    "public/images/shadow-dreadnought-v2-2e-sf-primordial-live.svg": "ea946a912a1d681223376ca812aaeec9f179beb9e732f3e0c9190d696cdc87b7",
+    "public/images/shadow-patrol-cruiser-v1-2e-wa-live.svg": "481c1bf6ff5e37c40552a1789ed661db096260f3de52b9575cdab8a6311e2298",
+    "public/images/shadow-patrol-cruiser-v1-2e-wa-primordial-live.svg": "b455e69136d3f0c4a879afefbebcf6a02ae32f520d69544e9aa9523ae6519809",
+    "public/images/shadow-regeneration-outpost-v2-2e-sf-live.svg": "048e068151c9633ae3348cf4ede2ef74110464ac7cf7b853b72bbf86295ff297",
+    "public/images/shadow-scout-v2-2e-sf-live.svg": "991e22fa286b394287e8e4fae5ac87ebc84a8012ac9f5a0a3279c323a5e7d48a",
+    "public/images/shadow-strike-destroyer-v4-2e-v4-live.svg": "aa2ada14fe3b3c21c3127313e0db8367f4e8ef74a8f4612db0272404cd530e1e",
+    "public/images/shantavi-live.svg": "9538d964bfe3f68c6fed0865a6c47e1182fa5c5ac9f80f5da97f151836e54551",
+    "public/images/sharaal-live.svg": "4622db9bdf76e1f505c30927ca4449527f77beb6f2cd1beae775c7c12d87b2be",
+    "public/images/shargoti-live.svg": "1e14d021fed7047d2d8bd900b7b731a81d230195441244256460fa8a7dff151f",
+    "public/images/sharlin-live.svg": "8c16d3ab0e43d7887eac64a3cf5e2d5dd20f33c9b10d753ffdb18f52ea9d33be",
+    "public/images/shaveen-live.svg": "6a791942ed5ac42b04129457b724eeb37ed8de0b723f8509e51f4f0e2a097166",
+    "public/images/shaveen-police-leader-live.svg": "f735d459100900dbc370715df813fc4dfeeb5371834c962bc73ae1cfb3c578c9",
+    "public/images/sulust-live.svg": "3a6079c4f2c6f5b10f998dab2f7485547549988f4fb02e9aaba9a1c411a83aad",
+    "public/images/tfs-blockade-runner-live.svg": "a87803be61eddcd831b63d1f1de200db5af3a408733fbd8b4ecfda657cadc912",
+    "public/images/tfs-system-monitor-live.svg": "95491ce2d161fabcd03bd38ee0279ecf81e6f730b15ca8a5a8e31bffebd8f55a",
+    "public/images/tigara-live.svg": "523e52eb7ee51a99fd61e7d75e347907fbbf6966f4cb874c14bfc4c27accd579",
+    "public/images/tigarin-live.svg": "1b38ed6f8b8505bd0d15e9bbdd4c1c07ff9bacbf0710674786ec7b98af562e3d",
+    "public/images/tinashi-live.svg": "10df2819a4a71dab9edd07456b9f7dc5ddb11ef63c5c55364ade4ab10bc6a50f",
+    "public/images/torotha-live.svg": "987585ae1bc3a264bc0a54ab10cfe81a6ec2fd00cccdef32818be4dedf852bcf",
+    "public/images/tradana-live.svg": "1463d4c66f2f7296c5359c6e6102d5910098502df9efab63ed5cda323cfe3fa9",
+    "public/images/trolata-live.svg": "af25705bed77f39f62ef0e5614700b33e2fe9e6abb4d3bd45d15a3a06a4c8228",
+    "public/images/troligan-live.svg": "1bbc33c2fc4403165470291091278a654f7819d91229d4a7f0cbe04e68b2216f",
+    "public/images/varla-prido-live.svg": "39d78252b9db3ba6a9777a0fbf938fb61e15935f42c60b83cfb4ee6e954def03",
+    "public/images/vasachi-live.svg": "73d0f3426e91f14c9496c653e1bd84ccc450b860779571bfd7e04e7a92e63fee",
+    "public/images/vorchan-live.svg": "797a4ac0d39521a0085d126785952640f10ee2e3addb2f0d954b36c0d4521dea",
+    "public/images/vorchar-live.svg": "cbcbb975a8005c79418327d9b68592ba7c746f142e72abe4bc28dac123870fe0",
+    "public/images/vorlon-battle-destroyer-live.svg": "5aea267e4cd3bdb108255abd614c2d73dee6b085842236c3176d8beda74006d5",
+    "public/images/vorlon-destroyer-escort-live.svg": "ae422691f006880becb61d88993d5e42b3a5490bd698a8624efbf35d811dd3b7",
+    "public/images/vorlon-dreadnought-live.svg": "a690b4d56f50b2b3a08ac694823119b9bb9d67fd063f5461fb8c8d3db6e1a055",
+    "public/images/vorlon-heavy-carrier-live.svg": "2dce97fd7e7c79c2ae2be5ba1cf63ca8f7e72ae496cb5ee49a139fa4edcdd5f3",
+    "public/images/vorlon-heavy-cruiser-live.svg": "43e72d477d48b10b5bc97976c7b9f4613f07ee9b7e5d4c1a3e29c40686d32c13",
+    "public/images/vorlon-heavy-destroyer-live.svg": "f07169678ebb31aa60c58378ba52c958743f8c2c7ea4f64f675b891cc6ee109f",
+    "public/images/vorlon-light-carrier-live.svg": "2966810061b4f051f7dbb5c9044e83f74ce3118d1803b8aaaaf7556d3d7385af",
+    "public/images/vorlon-light-cruiser-live.svg": "e2f8f4110507128822bf3552b0635ad6a154cbb3671321dad2f164cded24b3c4",
+    "public/images/vorlon-planet-killer-live.svg": "20f21ae7d7bbefdfafe2e4122bbaec2fbc9e6ae64583873e55f53ef978e2eb2e",
+    "public/images/vorlon-scout-live.svg": "9cf1a43c1192363ac637635808a71feb3f696789e5902b0e88ff3511ebe73568",
+    "public/images/vorlon-strike-cruiser-live.svg": "5d774d021f8549efaecdb83cb9e5a02667df9b3a839196bcf16ef4e9b832ad2a",
+    "public/images/vorlon-transport-live.svg": "e401cd6c06a3001b9befa8218de6ec67d06f2666112750a96e720d78c8703198",
+    "public/images/white-star-command-live.svg": "58d90e5cc3533841f708c7c6c7742b76e2481e773aae911f42dad9fc619ed0ee",
+    "public/images/white-star-live.svg": "e018f25090a0aeeacd1b065b34a6c56a43bef7279e942d274e82fe82e1ec6020",
+    "public/images/white-star-scout-live.svg": "156189bc38857496033f30848c38b22d677c040b639fc7f92844641125429cf0"
+  },
+  "entries": [
+    {
+      "id": "arc-000-000",
+      "kind": "weapon-arc",
+      "label": "360° · All round",
+      "start": 0,
+      "end": 0,
+      "coverageDegrees": 360,
+      "source": "public/images/centauri-civilian-freighter-v1-2e-rp2-live.svg",
+      "viewBox": [
+        313.856,
+        525.262,
+        17.35,
+        17.35
+      ],
+      "elements": [
+        "scscan691",
+        "scscan692",
+        "scscan696",
+        "scscan694",
+        "scscan698",
+        "scscan700",
+        "scscan702",
+        "scscan704",
+        "scscan706"
+      ],
+      "sectorElements": [
+        "scscan691",
+        "scscan692"
+      ],
+      "gridElements": [
+        "scscan696",
+        "scscan694",
+        "scscan698",
+        "scscan700",
+        "scscan702",
+        "scscan704",
+        "scscan706"
+      ],
+      "center": [
+        322.5313,
+        533.9375
+      ],
+      "status": "source-selection",
+      "occurrences": 66
+    },
+    {
+      "id": "arc-000-060",
+      "kind": "weapon-arc",
+      "label": "0°–60° · 60°",
+      "start": 0,
+      "end": 60,
+      "coverageDegrees": 60,
+      "source": "public/images/earth-hyperion-command-cruiser-live.svg",
+      "elements": [
+        "scscan2422",
+        "scscan2423",
+        "scscan2425",
+        "scscan2424",
+        "scscan2426",
+        "scscan2427",
+        "scscan2428",
+        "scscan2429",
+        "scscan2430"
+      ],
+      "center": [
+        263.3202,
+        180.4374
+      ],
+      "sectorElements": [
+        "scscan2422",
+        "scscan2423"
+      ],
+      "gridElements": [
+        "scscan2425",
+        "scscan2424",
+        "scscan2426",
+        "scscan2427",
+        "scscan2428",
+        "scscan2429",
+        "scscan2430"
+      ],
+      "viewBox": [
+        255.7676,
+        169.8235,
+        16.6987,
+        18.4669
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-030",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-000-090",
+      "kind": "weapon-arc",
+      "label": "0°–90° · 90°",
+      "start": 0,
+      "end": 90,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "viewBox": [
+        401.93,
+        332.909,
+        13.437,
+        14.453
+      ],
+      "elements": [
+        "scscan2019",
+        "scscan2020",
+        "scscan2022",
+        "scscan2021",
+        "scscan2023",
+        "scscan2024",
+        "scscan2025",
+        "scscan2026",
+        "scscan2027"
+      ],
+      "sectorElements": [
+        "scscan2019",
+        "scscan2020"
+      ],
+      "gridElements": [
+        "scscan2022",
+        "scscan2021",
+        "scscan2023",
+        "scscan2024",
+        "scscan2025",
+        "scscan2026",
+        "scscan2027"
+      ],
+      "center": [
+        407.0703,
+        341.4902
+      ],
+      "status": "source-selection",
+      "occurrences": 2
+    },
+    {
+      "id": "arc-000-120",
+      "kind": "weapon-arc",
+      "label": "0°–120° · 120°",
+      "start": 0,
+      "end": 120,
+      "coverageDegrees": 120,
+      "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "viewBox": [
+        579.337,
+        623.559,
+        12.393,
+        12.934
+      ],
+      "elements": [
+        "scscan2322",
+        "scscan2323",
+        "scscan2325",
+        "scscan2324",
+        "scscan2326",
+        "scscan2327",
+        "scscan2328",
+        "scscan2329",
+        "scscan2330"
+      ],
+      "sectorElements": [
+        "scscan2322",
+        "scscan2323"
+      ],
+      "gridElements": [
+        "scscan2325",
+        "scscan2324",
+        "scscan2326",
+        "scscan2327",
+        "scscan2328",
+        "scscan2329",
+        "scscan2330"
+      ],
+      "center": [
+        583.9814,
+        631.2061
+      ],
+      "status": "source-selection",
+      "occurrences": 262
+    },
+    {
+      "id": "arc-000-150",
+      "kind": "weapon-arc",
+      "label": "0°–150° · 150°",
+      "start": 0,
+      "end": 150,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "elements": [
+        "scscan2636",
+        "scscan2637",
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "center": [
+        569.7223,
+        506.8655
+      ],
+      "sectorElements": [
+        "scscan2636",
+        "scscan2637"
+      ],
+      "gridElements": [
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "viewBox": [
+        562.3344,
+        496.2236,
+        20.2206,
+        20.446
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-120",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-000-180",
+      "kind": "weapon-arc",
+      "label": "0°–180° · 180°",
+      "start": 0,
+      "end": 180,
+      "coverageDegrees": 180,
+      "source": "public/images/centauri-centaurum-upgraded-v1-2e-s5-live.svg",
+      "viewBox": [
+        548.49,
+        513.2,
+        13.673,
+        16.692
+      ],
+      "elements": [
+        "scscan1578",
+        "scscan1579",
+        "scscan1581",
+        "scscan1580",
+        "scscan1582",
+        "scscan1583",
+        "scscan1584",
+        "scscan1585",
+        "scscan1586"
+      ],
+      "sectorElements": [
+        "scscan1578",
+        "scscan1579"
+      ],
+      "gridElements": [
+        "scscan1581",
+        "scscan1580",
+        "scscan1582",
+        "scscan1583",
+        "scscan1584",
+        "scscan1585",
+        "scscan1586"
+      ],
+      "center": [
+        553.6298,
+        521.7813
+      ],
+      "status": "source-selection",
+      "occurrences": 217
+    },
+    {
+      "id": "arc-000-240",
+      "kind": "weapon-arc",
+      "label": "0°–240° · 240°",
+      "start": 0,
+      "end": 240,
+      "coverageDegrees": 240,
+      "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+      "viewBox": [
+        413.522,
+        699.699,
+        14.913,
+        15.598
+      ],
+      "elements": [
+        "scscan787",
+        "scscan788",
+        "scscan790",
+        "scscan789",
+        "scscan791",
+        "scscan792",
+        "scscan793",
+        "scscan794",
+        "scscan795"
+      ],
+      "sectorElements": [
+        "scscan787",
+        "scscan788"
+      ],
+      "gridElements": [
+        "scscan790",
+        "scscan789",
+        "scscan791",
+        "scscan792",
+        "scscan793",
+        "scscan794",
+        "scscan795"
+      ],
+      "center": [
+        421.0791,
+        707.4596
+      ],
+      "status": "source-selection",
+      "occurrences": 15
+    },
+    {
+      "id": "arc-030-090",
+      "kind": "weapon-arc",
+      "label": "30°–90° · 60°",
+      "start": 30,
+      "end": 90,
+      "coverageDegrees": 60,
+      "source": "public/images/earth-hyperion-command-cruiser-live.svg",
+      "elements": [
+        "scscan2422",
+        "scscan2423",
+        "scscan2425",
+        "scscan2424",
+        "scscan2426",
+        "scscan2427",
+        "scscan2428",
+        "scscan2429",
+        "scscan2430"
+      ],
+      "center": [
+        263.3202,
+        180.4374
+      ],
+      "sectorElements": [
+        "scscan2422",
+        "scscan2423"
+      ],
+      "gridElements": [
+        "scscan2425",
+        "scscan2424",
+        "scscan2426",
+        "scscan2427",
+        "scscan2428",
+        "scscan2429",
+        "scscan2430"
+      ],
+      "viewBox": [
+        255.467,
+        171.2,
+        18.4669,
+        16.7896
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-030",
+      "rotationDegrees": 60,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-030-120",
+      "kind": "weapon-arc",
+      "label": "30°–120° · 90°",
+      "start": 30,
+      "end": 120,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "elements": [
+        "scscan2019",
+        "scscan2020",
+        "scscan2022",
+        "scscan2021",
+        "scscan2023",
+        "scscan2024",
+        "scscan2025",
+        "scscan2026",
+        "scscan2027"
+      ],
+      "center": [
+        407.0703,
+        341.4902
+      ],
+      "sectorElements": [
+        "scscan2019",
+        "scscan2020"
+      ],
+      "gridElements": [
+        "scscan2022",
+        "scscan2021",
+        "scscan2023",
+        "scscan2024",
+        "scscan2025",
+        "scscan2026",
+        "scscan2027"
+      ],
+      "viewBox": [
+        399.6828,
+        331.4885,
+        18.8633,
+        19.2352
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-090",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-030-150",
+      "kind": "weapon-arc",
+      "label": "30°–150° · 120°",
+      "start": 30,
+      "end": 150,
+      "coverageDegrees": 120,
+      "source": "public/images/federation-constellation-live.svg",
+      "viewBox": [
+        501.522,
+        446.952,
+        15.287,
+        15.1
+      ],
+      "elements": [
+        "scscan1084",
+        "scscan1085",
+        "scscan1087",
+        "scscan1086",
+        "scscan1088",
+        "scscan1089",
+        "scscan1090",
+        "scscan1091",
+        "scscan1092"
+      ],
+      "sectorElements": [
+        "scscan1084",
+        "scscan1085"
+      ],
+      "gridElements": [
+        "scscan1087",
+        "scscan1086",
+        "scscan1088",
+        "scscan1089",
+        "scscan1090",
+        "scscan1091",
+        "scscan1092"
+      ],
+      "center": [
+        507.5723,
+        454.502
+      ],
+      "status": "source-selection",
+      "occurrences": 2
+    },
+    {
+      "id": "arc-030-180",
+      "kind": "weapon-arc",
+      "label": "30°–180° · 150°",
+      "start": 30,
+      "end": 180,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "elements": [
+        "scscan2636",
+        "scscan2637",
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "center": [
+        569.7223,
+        506.8655
+      ],
+      "sectorElements": [
+        "scscan2636",
+        "scscan2637"
+      ],
+      "gridElements": [
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "viewBox": [
+        562.0664,
+        497.545,
+        20.446,
+        20.4292
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-120",
+      "rotationDegrees": 60,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-030-210",
+      "kind": "weapon-arc",
+      "label": "30°–210° · 180°",
+      "start": 30,
+      "end": 210,
+      "coverageDegrees": 180,
+      "source": "public/images/centauri-centaurum-upgraded-v1-2e-s5-live.svg",
+      "elements": [
+        "scscan1578",
+        "scscan1579",
+        "scscan1581",
+        "scscan1580",
+        "scscan1582",
+        "scscan1583",
+        "scscan1584",
+        "scscan1585",
+        "scscan1586"
+      ],
+      "center": [
+        553.6298,
+        521.7813
+      ],
+      "sectorElements": [
+        "scscan1578",
+        "scscan1579"
+      ],
+      "gridElements": [
+        "scscan1581",
+        "scscan1580",
+        "scscan1582",
+        "scscan1583",
+        "scscan1584",
+        "scscan1585",
+        "scscan1586"
+      ],
+      "viewBox": [
+        545.1233,
+        511.7798,
+        20.1872,
+        21.2922
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-180",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-030-270",
+      "kind": "weapon-arc",
+      "label": "30°–270° · 240°",
+      "start": 30,
+      "end": 270,
+      "coverageDegrees": 240,
+      "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+      "elements": [
+        "scscan787",
+        "scscan788",
+        "scscan790",
+        "scscan789",
+        "scscan791",
+        "scscan792",
+        "scscan793",
+        "scscan794",
+        "scscan795"
+      ],
+      "center": [
+        421.0791,
+        707.4596
+      ],
+      "sectorElements": [
+        "scscan787",
+        "scscan788"
+      ],
+      "gridElements": [
+        "scscan790",
+        "scscan789",
+        "scscan791",
+        "scscan792",
+        "scscan793",
+        "scscan794",
+        "scscan795"
+      ],
+      "viewBox": [
+        410.6158,
+        696.9602,
+        20.714,
+        20.9648
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-240",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-060-120",
+      "kind": "weapon-arc",
+      "label": "60°–120° · 60°",
+      "start": 60,
+      "end": 120,
+      "coverageDegrees": 60,
+      "source": "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg",
+      "elements": [
+        "scscan663",
+        "scscan664",
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "center": [
+        304.9678,
+        226.3125
+      ],
+      "sectorElements": [
+        "scscan663",
+        "scscan664"
+      ],
+      "gridElements": [
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "viewBox": [
+        298.8763,
+        220.221,
+        15.329,
+        15.329
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": -90,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-060-150",
+      "kind": "weapon-arc",
+      "label": "60°–150° · 90°",
+      "start": 60,
+      "end": 150,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "elements": [
+        "scscan2141",
+        "scscan2142",
+        "scscan2144",
+        "scscan2143",
+        "scscan2145",
+        "scscan2146",
+        "scscan2147",
+        "scscan2148",
+        "scscan2149"
+      ],
+      "center": [
+        406.0703,
+        621.2793
+      ],
+      "sectorElements": [
+        "scscan2141",
+        "scscan2142"
+      ],
+      "gridElements": [
+        "scscan2144",
+        "scscan2143",
+        "scscan2145",
+        "scscan2146",
+        "scscan2147",
+        "scscan2148",
+        "scscan2149"
+      ],
+      "viewBox": [
+        398.6825,
+        612.0454,
+        18.8628,
+        19.2343
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-090-180",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-060-180",
+      "kind": "weapon-arc",
+      "label": "60°–180° · 120°",
+      "start": 60,
+      "end": 180,
+      "coverageDegrees": 120,
+      "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "viewBox": [
+        579.337,
+        749.387,
+        12.393,
+        12.932
+      ],
+      "elements": [
+        "scscan2419",
+        "scscan2420",
+        "scscan2422",
+        "scscan2421",
+        "scscan2423",
+        "scscan2424",
+        "scscan2425",
+        "scscan2426",
+        "scscan2427"
+      ],
+      "sectorElements": [
+        "scscan2419",
+        "scscan2420"
+      ],
+      "gridElements": [
+        "scscan2422",
+        "scscan2421",
+        "scscan2423",
+        "scscan2424",
+        "scscan2425",
+        "scscan2426",
+        "scscan2427"
+      ],
+      "center": [
+        583.9814,
+        754.6729
+      ],
+      "status": "source-selection",
+      "occurrences": 78
+    },
+    {
+      "id": "arc-060-210",
+      "kind": "weapon-arc",
+      "label": "60°–210° · 150°",
+      "start": 60,
+      "end": 210,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "elements": [
+        "scscan2636",
+        "scscan2637",
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "center": [
+        569.7223,
+        506.8655
+      ],
+      "sectorElements": [
+        "scscan2636",
+        "scscan2637"
+      ],
+      "gridElements": [
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "viewBox": [
+        563.8498,
+        497.545,
+        15.3092,
+        18.7572
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-120",
+      "rotationDegrees": 90,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-060-240",
+      "kind": "weapon-arc",
+      "label": "60°–240° · 180°",
+      "start": 60,
+      "end": 240,
+      "coverageDegrees": 180,
+      "source": "public/images/centauri-astur-v2-2e-wcr-1985-live.svg",
+      "viewBox": [
+        302.664,
+        755.373,
+        16.006,
+        14.587
+      ],
+      "elements": [
+        "scscan4158",
+        "scscan4159",
+        "scscan4161",
+        "scscan4160",
+        "scscan4162",
+        "scscan4163",
+        "scscan4164",
+        "scscan4165",
+        "scscan4166"
+      ],
+      "sectorElements": [
+        "scscan4158",
+        "scscan4159"
+      ],
+      "gridElements": [
+        "scscan4161",
+        "scscan4160",
+        "scscan4162",
+        "scscan4163",
+        "scscan4164",
+        "scscan4165",
+        "scscan4166"
+      ],
+      "center": [
+        310.2201,
+        761.245
+      ],
+      "status": "source-selection",
+      "occurrences": 65
+    },
+    {
+      "id": "arc-060-300",
+      "kind": "weapon-arc",
+      "label": "60°–300° · 240°",
+      "start": 60,
+      "end": 300,
+      "coverageDegrees": 240,
+      "source": "public/images/centauri-javelin-v1-2e-rp2-live.svg",
+      "viewBox": [
+        304.089,
+        652.492,
+        16.085,
+        14.147
+      ],
+      "elements": [
+        "scscan609",
+        "scscan610",
+        "scscan612",
+        "scscan611",
+        "scscan613",
+        "scscan614",
+        "scscan615",
+        "scscan616",
+        "scscan617"
+      ],
+      "sectorElements": [
+        "scscan609",
+        "scscan610"
+      ],
+      "gridElements": [
+        "scscan612",
+        "scscan611",
+        "scscan613",
+        "scscan614",
+        "scscan615",
+        "scscan616",
+        "scscan617"
+      ],
+      "center": [
+        312.1685,
+        658.3633
+      ],
+      "status": "source-selection",
+      "occurrences": 22
+    },
+    {
+      "id": "arc-090-150",
+      "kind": "weapon-arc",
+      "label": "90°–150° · 60°",
+      "start": 90,
+      "end": 150,
+      "coverageDegrees": 60,
+      "source": "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg",
+      "elements": [
+        "scscan663",
+        "scscan664",
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "center": [
+        304.9678,
+        226.3125
+      ],
+      "sectorElements": [
+        "scscan663",
+        "scscan664"
+      ],
+      "gridElements": [
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "viewBox": [
+        297.073,
+        218.7477,
+        18.5038,
+        16.8023
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": -60,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-090-180",
+      "kind": "weapon-arc",
+      "label": "90°–180° · 90°",
+      "start": 90,
+      "end": 180,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "viewBox": [
+        400.93,
+        615.407,
+        13.437,
+        14.452
+      ],
+      "elements": [
+        "scscan2141",
+        "scscan2142",
+        "scscan2144",
+        "scscan2143",
+        "scscan2145",
+        "scscan2146",
+        "scscan2147",
+        "scscan2148",
+        "scscan2149"
+      ],
+      "sectorElements": [
+        "scscan2141",
+        "scscan2142"
+      ],
+      "gridElements": [
+        "scscan2144",
+        "scscan2143",
+        "scscan2145",
+        "scscan2146",
+        "scscan2147",
+        "scscan2148",
+        "scscan2149"
+      ],
+      "center": [
+        406.0703,
+        621.2793
+      ],
+      "status": "source-selection",
+      "occurrences": 2
+    },
+    {
+      "id": "arc-090-210",
+      "kind": "weapon-arc",
+      "label": "90°–210° · 120°",
+      "start": 90,
+      "end": 210,
+      "coverageDegrees": 120,
+      "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "elements": [
+        "scscan2419",
+        "scscan2420",
+        "scscan2422",
+        "scscan2421",
+        "scscan2423",
+        "scscan2424",
+        "scscan2425",
+        "scscan2426",
+        "scscan2427"
+      ],
+      "center": [
+        583.9814,
+        754.6729
+      ],
+      "sectorElements": [
+        "scscan2419",
+        "scscan2420"
+      ],
+      "gridElements": [
+        "scscan2422",
+        "scscan2421",
+        "scscan2423",
+        "scscan2424",
+        "scscan2425",
+        "scscan2426",
+        "scscan2427"
+      ],
+      "viewBox": [
+        576.1362,
+        747.773,
+        17.1987,
+        17.3959
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-060-180",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-090-240",
+      "kind": "weapon-arc",
+      "label": "90°–240° · 150°",
+      "start": 90,
+      "end": 240,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "elements": [
+        "scscan2636",
+        "scscan2637",
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "center": [
+        569.7223,
+        506.8655
+      ],
+      "sectorElements": [
+        "scscan2636",
+        "scscan2637"
+      ],
+      "gridElements": [
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "viewBox": [
+        559.9182,
+        497.545,
+        20.446,
+        22.1532
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-120",
+      "rotationDegrees": 120,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-090-270",
+      "kind": "weapon-arc",
+      "label": "90°–270° · 180°",
+      "start": 90,
+      "end": 270,
+      "coverageDegrees": 180,
+      "source": "public/images/balvarin-live.svg",
+      "viewBox": [
+        304.2,
+        761.075,
+        15.1,
+        14.287
+      ],
+      "elements": [
+        "scscan1618",
+        "scscan1619",
+        "scscan1621",
+        "scscan1620",
+        "scscan1622",
+        "scscan1623",
+        "scscan1624",
+        "scscan1625",
+        "scscan1626"
+      ],
+      "sectorElements": [
+        "scscan1618",
+        "scscan1619"
+      ],
+      "gridElements": [
+        "scscan1621",
+        "scscan1620",
+        "scscan1622",
+        "scscan1623",
+        "scscan1624",
+        "scscan1625",
+        "scscan1626"
+      ],
+      "center": [
+        311.7501,
+        767.1249
+      ],
+      "status": "source-selection",
+      "occurrences": 110
+    },
+    {
+      "id": "arc-090-330",
+      "kind": "weapon-arc",
+      "label": "90°–330° · 240°",
+      "start": 90,
+      "end": 330,
+      "coverageDegrees": 240,
+      "source": "public/images/centauri-javelin-v1-2e-rp2-live.svg",
+      "elements": [
+        "scscan609",
+        "scscan610",
+        "scscan612",
+        "scscan611",
+        "scscan613",
+        "scscan614",
+        "scscan615",
+        "scscan616",
+        "scscan617"
+      ],
+      "center": [
+        312.1685,
+        658.3633
+      ],
+      "sectorElements": [
+        "scscan609",
+        "scscan610"
+      ],
+      "gridElements": [
+        "scscan612",
+        "scscan611",
+        "scscan613",
+        "scscan614",
+        "scscan615",
+        "scscan616",
+        "scscan617"
+      ],
+      "viewBox": [
+        301.0336,
+        649.2389,
+        21.0035,
+        20.2942
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-060-300",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-120-000",
+      "kind": "weapon-arc",
+      "label": "120°–0° · 240°",
+      "start": 120,
+      "end": 0,
+      "coverageDegrees": 240,
+      "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+      "viewBox": [
+        189.938,
+        699.699,
+        14.913,
+        15.598
+      ],
+      "elements": [
+        "scscan778",
+        "scscan779",
+        "scscan781",
+        "scscan780",
+        "scscan782",
+        "scscan783",
+        "scscan784",
+        "scscan785",
+        "scscan786"
+      ],
+      "sectorElements": [
+        "scscan778",
+        "scscan779"
+      ],
+      "gridElements": [
+        "scscan781",
+        "scscan780",
+        "scscan782",
+        "scscan783",
+        "scscan784",
+        "scscan785",
+        "scscan786"
+      ],
+      "center": [
+        197.2949,
+        707.4596
+      ],
+      "status": "source-selection",
+      "occurrences": 15
+    },
+    {
+      "id": "arc-120-180",
+      "kind": "weapon-arc",
+      "label": "120°–180° · 60°",
+      "start": 120,
+      "end": 180,
+      "coverageDegrees": 60,
+      "source": "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg",
+      "elements": [
+        "scscan663",
+        "scscan664",
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "center": [
+        304.9678,
+        226.3125
+      ],
+      "sectorElements": [
+        "scscan663",
+        "scscan664"
+      ],
+      "gridElements": [
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "viewBox": [
+        297.3851,
+        218.428,
+        16.7205,
+        18.5038
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-120-210",
+      "kind": "weapon-arc",
+      "label": "120°–210° · 90°",
+      "start": 120,
+      "end": 210,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "elements": [
+        "scscan2141",
+        "scscan2142",
+        "scscan2144",
+        "scscan2143",
+        "scscan2145",
+        "scscan2146",
+        "scscan2147",
+        "scscan2148",
+        "scscan2149"
+      ],
+      "center": [
+        406.0703,
+        621.2793
+      ],
+      "sectorElements": [
+        "scscan2141",
+        "scscan2142"
+      ],
+      "gridElements": [
+        "scscan2144",
+        "scscan2143",
+        "scscan2145",
+        "scscan2146",
+        "scscan2147",
+        "scscan2148",
+        "scscan2149"
+      ],
+      "viewBox": [
+        397.3288,
+        613.6236,
+        18.8628,
+        19.2343
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-090-180",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-120-240",
+      "kind": "weapon-arc",
+      "label": "120°–240° · 120°",
+      "start": 120,
+      "end": 240,
+      "coverageDegrees": 120,
+      "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "viewBox": [
+        530.966,
+        749.238,
+        13.48,
+        13.668
+      ],
+      "elements": [
+        "scscan2373",
+        "scscan2374",
+        "scscan2376",
+        "scscan2375",
+        "scscan2377",
+        "scscan2378",
+        "scscan2379",
+        "scscan2380",
+        "scscan2381"
+      ],
+      "sectorElements": [
+        "scscan2373",
+        "scscan2374"
+      ],
+      "gridElements": [
+        "scscan2376",
+        "scscan2375",
+        "scscan2377",
+        "scscan2378",
+        "scscan2379",
+        "scscan2380",
+        "scscan2381"
+      ],
+      "center": [
+        537.7061,
+        754.6807
+      ],
+      "status": "source-selection",
+      "occurrences": 129
+    },
+    {
+      "id": "arc-120-270",
+      "kind": "weapon-arc",
+      "label": "120°–270° · 150°",
+      "start": 120,
+      "end": 270,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "elements": [
+        "scscan2627",
+        "scscan2628",
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "center": [
+        34.5444,
+        519.5667
+      ],
+      "sectorElements": [
+        "scscan2627",
+        "scscan2628"
+      ],
+      "gridElements": [
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "viewBox": [
+        23.9021,
+        510.246,
+        20.446,
+        22.1532
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-030",
+      "rotationDegrees": -120,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-120-300",
+      "kind": "weapon-arc",
+      "label": "120°–300° · 180°",
+      "start": 120,
+      "end": 300,
+      "coverageDegrees": 180,
+      "source": "public/images/centauri-orto-v3-2e-wcr-live.svg",
+      "viewBox": [
+        207.82,
+        688.462,
+        16.005,
+        14.587
+      ],
+      "elements": [
+        "scscan1074",
+        "scscan1075",
+        "scscan1077",
+        "scscan1076",
+        "scscan1078",
+        "scscan1079",
+        "scscan1080",
+        "scscan1081",
+        "scscan1082"
+      ],
+      "sectorElements": [
+        "scscan1074",
+        "scscan1075"
+      ],
+      "gridElements": [
+        "scscan1077",
+        "scscan1076",
+        "scscan1078",
+        "scscan1079",
+        "scscan1080",
+        "scscan1081",
+        "scscan1082"
+      ],
+      "center": [
+        216.2686,
+        694.334
+      ],
+      "status": "source-selection",
+      "occurrences": 65
+    },
+    {
+      "id": "arc-150-030",
+      "kind": "weapon-arc",
+      "label": "150°–30° · 240°",
+      "start": 150,
+      "end": 30,
+      "coverageDegrees": 240,
+      "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+      "elements": [
+        "scscan778",
+        "scscan779",
+        "scscan781",
+        "scscan780",
+        "scscan782",
+        "scscan783",
+        "scscan784",
+        "scscan785",
+        "scscan786"
+      ],
+      "center": [
+        197.2949,
+        707.4596
+      ],
+      "sectorElements": [
+        "scscan778",
+        "scscan779"
+      ],
+      "gridElements": [
+        "scscan781",
+        "scscan780",
+        "scscan782",
+        "scscan783",
+        "scscan784",
+        "scscan785",
+        "scscan786"
+      ],
+      "viewBox": [
+        187.0049,
+        697.0603,
+        20.714,
+        20.9648
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-120-000",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-150-210",
+      "kind": "weapon-arc",
+      "label": "150°–210° · 60°",
+      "start": 150,
+      "end": 210,
+      "coverageDegrees": 60,
+      "source": "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg",
+      "viewBox": [
+        299.729,
+        220.221,
+        10.457,
+        15.329
+      ],
+      "elements": [
+        "scscan663",
+        "scscan664",
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "sectorElements": [
+        "scscan663",
+        "scscan664"
+      ],
+      "gridElements": [
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "center": [
+        304.9678,
+        226.3125
+      ],
+      "status": "source-selection",
+      "occurrences": 1
+    },
+    {
+      "id": "arc-150-240",
+      "kind": "weapon-arc",
+      "label": "150°–240° · 90°",
+      "start": 150,
+      "end": 240,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "elements": [
+        "scscan2083",
+        "scscan2084",
+        "scscan2086",
+        "scscan2085",
+        "scscan2087",
+        "scscan2088",
+        "scscan2089",
+        "scscan2090",
+        "scscan2091"
+      ],
+      "center": [
+        212.4321,
+        618.2793
+      ],
+      "sectorElements": [
+        "scscan2083",
+        "scscan2084"
+      ],
+      "gridElements": [
+        "scscan2086",
+        "scscan2085",
+        "scscan2087",
+        "scscan2088",
+        "scscan2089",
+        "scscan2090",
+        "scscan2091"
+      ],
+      "viewBox": [
+        202.3105,
+        610.6238,
+        18.8628,
+        19.2343
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-180-270",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-150-270",
+      "kind": "weapon-arc",
+      "label": "150°–270° · 120°",
+      "start": 150,
+      "end": 270,
+      "coverageDegrees": 120,
+      "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "elements": [
+        "scscan2373",
+        "scscan2374",
+        "scscan2376",
+        "scscan2375",
+        "scscan2377",
+        "scscan2378",
+        "scscan2379",
+        "scscan2380",
+        "scscan2381"
+      ],
+      "center": [
+        537.7061,
+        754.6807
+      ],
+      "sectorElements": [
+        "scscan2373",
+        "scscan2374"
+      ],
+      "gridElements": [
+        "scscan2376",
+        "scscan2375",
+        "scscan2377",
+        "scscan2378",
+        "scscan2379",
+        "scscan2380",
+        "scscan2381"
+      ],
+      "viewBox": [
+        527.7564,
+        746.5971,
+        18.508,
+        18.5768
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-120-240",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-150-300",
+      "kind": "weapon-arc",
+      "label": "150°–300° · 150°",
+      "start": 150,
+      "end": 300,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "elements": [
+        "scscan2627",
+        "scscan2628",
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "center": [
+        34.5444,
+        519.5667
+      ],
+      "sectorElements": [
+        "scscan2627",
+        "scscan2628"
+      ],
+      "gridElements": [
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "viewBox": [
+        25.108,
+        510.246,
+        15.3087,
+        18.7571
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-030",
+      "rotationDegrees": -90,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-150-330",
+      "kind": "weapon-arc",
+      "label": "150°–330° · 180°",
+      "start": 150,
+      "end": 330,
+      "coverageDegrees": 180,
+      "source": "public/images/centauri-orto-v3-2e-wcr-live.svg",
+      "elements": [
+        "scscan1074",
+        "scscan1075",
+        "scscan1077",
+        "scscan1076",
+        "scscan1078",
+        "scscan1079",
+        "scscan1080",
+        "scscan1081",
+        "scscan1082"
+      ],
+      "center": [
+        216.2686,
+        694.334
+      ],
+      "sectorElements": [
+        "scscan1074",
+        "scscan1075"
+      ],
+      "gridElements": [
+        "scscan1077",
+        "scscan1076",
+        "scscan1078",
+        "scscan1079",
+        "scscan1080",
+        "scscan1081",
+        "scscan1082"
+      ],
+      "viewBox": [
+        204.5944,
+        685.0244,
+        21.1542,
+        20.6352
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-120-300",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-180-000",
+      "kind": "weapon-arc",
+      "label": "180°–0° · 180°",
+      "start": 180,
+      "end": 0,
+      "coverageDegrees": 180,
+      "source": "public/images/centauri-astur-v2-2e-wcr-2005-live.svg",
+      "viewBox": [
+        117.83,
+        448.987,
+        13.673,
+        16.692
+      ],
+      "elements": [
+        "scscan3794",
+        "scscan3795",
+        "scscan3797",
+        "scscan3796",
+        "scscan3798",
+        "scscan3799",
+        "scscan3800",
+        "scscan3801",
+        "scscan3802"
+      ],
+      "sectorElements": [
+        "scscan3794",
+        "scscan3795"
+      ],
+      "gridElements": [
+        "scscan3797",
+        "scscan3796",
+        "scscan3798",
+        "scscan3799",
+        "scscan3800",
+        "scscan3801",
+        "scscan3802"
+      ],
+      "center": [
+        126.3632,
+        457.5679
+      ],
+      "status": "source-selection",
+      "occurrences": 220
+    },
+    {
+      "id": "arc-180-060",
+      "kind": "weapon-arc",
+      "label": "180°–60° · 240°",
+      "start": 180,
+      "end": 60,
+      "coverageDegrees": 240,
+      "source": "public/images/centauri-tatros-v3-2e-wcr-live.svg",
+      "viewBox": [
+        222.916,
+        403.15,
+        14.912,
+        15.598
+      ],
+      "elements": [
+        "scscan716",
+        "scscan717",
+        "scscan719",
+        "scscan718",
+        "scscan720",
+        "scscan721",
+        "scscan722",
+        "scscan723",
+        "scscan724"
+      ],
+      "sectorElements": [
+        "scscan716",
+        "scscan717"
+      ],
+      "gridElements": [
+        "scscan719",
+        "scscan718",
+        "scscan720",
+        "scscan721",
+        "scscan722",
+        "scscan723",
+        "scscan724"
+      ],
+      "center": [
+        230.2725,
+        410.9873
+      ],
+      "status": "source-selection",
+      "occurrences": 53
+    },
+    {
+      "id": "arc-180-240",
+      "kind": "weapon-arc",
+      "label": "180°–240° · 60°",
+      "start": 180,
+      "end": 240,
+      "coverageDegrees": 60,
+      "source": "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg",
+      "elements": [
+        "scscan663",
+        "scscan664",
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "center": [
+        304.9678,
+        226.3125
+      ],
+      "sectorElements": [
+        "scscan663",
+        "scscan664"
+      ],
+      "gridElements": [
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "viewBox": [
+        295.8121,
+        218.4177,
+        16.7205,
+        18.5038
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-180-270",
+      "kind": "weapon-arc",
+      "label": "180°–270° · 90°",
+      "start": 180,
+      "end": 270,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "viewBox": [
+        204.135,
+        612.407,
+        13.437,
+        14.452
+      ],
+      "elements": [
+        "scscan2083",
+        "scscan2084",
+        "scscan2086",
+        "scscan2085",
+        "scscan2087",
+        "scscan2088",
+        "scscan2089",
+        "scscan2090",
+        "scscan2091"
+      ],
+      "sectorElements": [
+        "scscan2083",
+        "scscan2084"
+      ],
+      "gridElements": [
+        "scscan2086",
+        "scscan2085",
+        "scscan2087",
+        "scscan2088",
+        "scscan2089",
+        "scscan2090",
+        "scscan2091"
+      ],
+      "center": [
+        212.4321,
+        618.2793
+      ],
+      "status": "source-selection",
+      "occurrences": 2
+    },
+    {
+      "id": "arc-180-300",
+      "kind": "weapon-arc",
+      "label": "180°–300° · 120°",
+      "start": 180,
+      "end": 300,
+      "coverageDegrees": 120,
+      "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "viewBox": [
+        506.024,
+        749.497,
+        12.394,
+        12.932
+      ],
+      "elements": [
+        "scscan2428",
+        "scscan2429",
+        "scscan2431",
+        "scscan2430",
+        "scscan2432",
+        "scscan2433",
+        "scscan2434",
+        "scscan2435",
+        "scscan2436"
+      ],
+      "sectorElements": [
+        "scscan2428",
+        "scscan2429"
+      ],
+      "gridElements": [
+        "scscan2431",
+        "scscan2430",
+        "scscan2432",
+        "scscan2433",
+        "scscan2434",
+        "scscan2435",
+        "scscan2436"
+      ],
+      "center": [
+        513.7725,
+        754.7822
+      ],
+      "status": "source-selection",
+      "occurrences": 78
+    },
+    {
+      "id": "arc-180-330",
+      "kind": "weapon-arc",
+      "label": "180°–330° · 150°",
+      "start": 180,
+      "end": 330,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "elements": [
+        "scscan2627",
+        "scscan2628",
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "center": [
+        34.5444,
+        519.5667
+      ],
+      "sectorElements": [
+        "scscan2627",
+        "scscan2628"
+      ],
+      "gridElements": [
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "viewBox": [
+        21.7542,
+        510.246,
+        20.446,
+        20.429
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-030",
+      "rotationDegrees": -60,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-210-000",
+      "kind": "weapon-arc",
+      "label": "210°–0° · 150°",
+      "start": 210,
+      "end": 0,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "elements": [
+        "scscan2627",
+        "scscan2628",
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "center": [
+        34.5444,
+        519.5667
+      ],
+      "sectorElements": [
+        "scscan2627",
+        "scscan2628"
+      ],
+      "gridElements": [
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "viewBox": [
+        21.7119,
+        508.9244,
+        20.2206,
+        20.446
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-030",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-210-030",
+      "kind": "weapon-arc",
+      "label": "210°–30° · 180°",
+      "start": 210,
+      "end": 30,
+      "coverageDegrees": 180,
+      "source": "public/images/centauri-astur-v2-2e-wcr-2005-live.svg",
+      "elements": [
+        "scscan3794",
+        "scscan3795",
+        "scscan3797",
+        "scscan3796",
+        "scscan3798",
+        "scscan3799",
+        "scscan3800",
+        "scscan3801",
+        "scscan3802"
+      ],
+      "center": [
+        126.3632,
+        457.5679
+      ],
+      "sectorElements": [
+        "scscan3794",
+        "scscan3795"
+      ],
+      "gridElements": [
+        "scscan3797",
+        "scscan3796",
+        "scscan3798",
+        "scscan3799",
+        "scscan3800",
+        "scscan3801",
+        "scscan3802"
+      ],
+      "viewBox": [
+        114.9177,
+        445.87,
+        20.1872,
+        21.2922
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-180-000",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-210-090",
+      "kind": "weapon-arc",
+      "label": "210°–90° · 240°",
+      "start": 210,
+      "end": 90,
+      "coverageDegrees": 240,
+      "source": "public/images/centauri-tatros-v3-2e-wcr-live.svg",
+      "elements": [
+        "scscan716",
+        "scscan717",
+        "scscan719",
+        "scscan718",
+        "scscan720",
+        "scscan721",
+        "scscan722",
+        "scscan723",
+        "scscan724"
+      ],
+      "center": [
+        230.2725,
+        410.9873
+      ],
+      "sectorElements": [
+        "scscan716",
+        "scscan717"
+      ],
+      "gridElements": [
+        "scscan719",
+        "scscan718",
+        "scscan720",
+        "scscan721",
+        "scscan722",
+        "scscan723",
+        "scscan724"
+      ],
+      "viewBox": [
+        220.0212,
+        400.5217,
+        20.7132,
+        20.9643
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-180-060",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-210-270",
+      "kind": "weapon-arc",
+      "label": "210°–270° · 60°",
+      "start": 210,
+      "end": 270,
+      "coverageDegrees": 60,
+      "source": "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg",
+      "elements": [
+        "scscan663",
+        "scscan664",
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "center": [
+        304.9678,
+        226.3125
+      ],
+      "sectorElements": [
+        "scscan663",
+        "scscan664"
+      ],
+      "gridElements": [
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "viewBox": [
+        294.3485,
+        218.7298,
+        18.5038,
+        16.8202
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": 60,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-210-300",
+      "kind": "weapon-arc",
+      "label": "210°–300° · 90°",
+      "start": 210,
+      "end": 300,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "elements": [
+        "scscan2083",
+        "scscan2084",
+        "scscan2086",
+        "scscan2085",
+        "scscan2087",
+        "scscan2088",
+        "scscan2089",
+        "scscan2090",
+        "scscan2091"
+      ],
+      "center": [
+        212.4321,
+        618.2793
+      ],
+      "sectorElements": [
+        "scscan2083",
+        "scscan2084"
+      ],
+      "gridElements": [
+        "scscan2086",
+        "scscan2085",
+        "scscan2087",
+        "scscan2088",
+        "scscan2089",
+        "scscan2090",
+        "scscan2091"
+      ],
+      "viewBox": [
+        200.9568,
+        609.0452,
+        18.8628,
+        19.2343
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-180-270",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-210-330",
+      "kind": "weapon-arc",
+      "label": "210°–330° · 120°",
+      "start": 210,
+      "end": 330,
+      "coverageDegrees": 120,
+      "source": "public/images/federation-constellation-live.svg",
+      "viewBox": [
+        113.383,
+        452.659,
+        15.288,
+        15.1
+      ],
+      "elements": [
+        "scscan1075",
+        "scscan1076",
+        "scscan1078",
+        "scscan1077",
+        "scscan1079",
+        "scscan1080",
+        "scscan1081",
+        "scscan1082",
+        "scscan1083"
+      ],
+      "sectorElements": [
+        "scscan1075",
+        "scscan1076"
+      ],
+      "gridElements": [
+        "scscan1078",
+        "scscan1077",
+        "scscan1079",
+        "scscan1080",
+        "scscan1081",
+        "scscan1082",
+        "scscan1083"
+      ],
+      "center": [
+        122.6206,
+        460.209
+      ],
+      "status": "source-selection",
+      "occurrences": 2
+    },
+    {
+      "id": "arc-240-000",
+      "kind": "weapon-arc",
+      "label": "240°–0° · 120°",
+      "start": 240,
+      "end": 0,
+      "coverageDegrees": 120,
+      "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "viewBox": [
+        506.024,
+        623.45,
+        12.394,
+        12.932
+      ],
+      "elements": [
+        "scscan2331",
+        "scscan2332",
+        "scscan2334",
+        "scscan2333",
+        "scscan2335",
+        "scscan2336",
+        "scscan2337",
+        "scscan2338",
+        "scscan2339"
+      ],
+      "sectorElements": [
+        "scscan2331",
+        "scscan2332"
+      ],
+      "gridElements": [
+        "scscan2334",
+        "scscan2333",
+        "scscan2335",
+        "scscan2336",
+        "scscan2337",
+        "scscan2338",
+        "scscan2339"
+      ],
+      "center": [
+        513.7725,
+        631.0967
+      ],
+      "status": "source-selection",
+      "occurrences": 259
+    },
+    {
+      "id": "arc-240-030",
+      "kind": "weapon-arc",
+      "label": "240°–30° · 150°",
+      "start": 240,
+      "end": 30,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "viewBox": [
+        25.108,
+        510.246,
+        14.577,
+        15.193
+      ],
+      "elements": [
+        "scscan2627",
+        "scscan2628",
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "sectorElements": [
+        "scscan2627",
+        "scscan2628"
+      ],
+      "gridElements": [
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "center": [
+        34.5444,
+        519.5667
+      ],
+      "status": "source-selection",
+      "occurrences": 1
+    },
+    {
+      "id": "arc-240-060",
+      "kind": "weapon-arc",
+      "label": "240°–60° · 180°",
+      "start": 240,
+      "end": 60,
+      "coverageDegrees": 180,
+      "source": "public/images/earth-apollo-live.svg",
+      "viewBox": [
+        195.827,
+        348.95,
+        16.005,
+        14.587
+      ],
+      "elements": [
+        "scscan2012",
+        "scscan2013",
+        "scscan2015",
+        "scscan2014",
+        "scscan2016",
+        "scscan2017",
+        "scscan2018",
+        "scscan2019",
+        "scscan2020"
+      ],
+      "sectorElements": [
+        "scscan2012",
+        "scscan2013"
+      ],
+      "gridElements": [
+        "scscan2015",
+        "scscan2014",
+        "scscan2016",
+        "scscan2017",
+        "scscan2018",
+        "scscan2019",
+        "scscan2020"
+      ],
+      "center": [
+        204.2754,
+        357.665
+      ],
+      "status": "source-selection",
+      "occurrences": 132
+    },
+    {
+      "id": "arc-240-120",
+      "kind": "weapon-arc",
+      "label": "240°–120° · 240°",
+      "start": 240,
+      "end": 120,
+      "coverageDegrees": 240,
+      "source": "public/images/narn-tnorr-live.svg",
+      "viewBox": [
+        302.393,
+        223.082,
+        16.085,
+        14.148
+      ],
+      "elements": [
+        "scscan368",
+        "scscan369",
+        "scscan371",
+        "scscan370",
+        "scscan372",
+        "scscan373",
+        "scscan374",
+        "scscan375",
+        "scscan376"
+      ],
+      "sectorElements": [
+        "scscan368",
+        "scscan369"
+      ],
+      "gridElements": [
+        "scscan371",
+        "scscan370",
+        "scscan372",
+        "scscan373",
+        "scscan374",
+        "scscan375",
+        "scscan376"
+      ],
+      "center": [
+        310.473,
+        231.3579
+      ],
+      "status": "source-selection",
+      "occurrences": 109
+    },
+    {
+      "id": "arc-240-300",
+      "kind": "weapon-arc",
+      "label": "240°–300° · 60°",
+      "start": 240,
+      "end": 300,
+      "coverageDegrees": 60,
+      "source": "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg",
+      "elements": [
+        "scscan663",
+        "scscan664",
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "center": [
+        304.9678,
+        226.3125
+      ],
+      "sectorElements": [
+        "scscan663",
+        "scscan664"
+      ],
+      "gridElements": [
+        "scscan668",
+        "scscan667",
+        "scscan669",
+        "scscan670",
+        "scscan671",
+        "scscan672",
+        "scscan673"
+      ],
+      "viewBox": [
+        295.7303,
+        220.221,
+        15.329,
+        15.329
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": 90,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-240-330",
+      "kind": "weapon-arc",
+      "label": "240°–330° · 90°",
+      "start": 240,
+      "end": 330,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "elements": [
+        "scscan1618",
+        "scscan1619",
+        "scscan1621",
+        "scscan1620",
+        "scscan1622",
+        "scscan1623",
+        "scscan1624",
+        "scscan1625",
+        "scscan1626"
+      ],
+      "center": [
+        213.432,
+        344.4905
+      ],
+      "sectorElements": [
+        "scscan1618",
+        "scscan1619"
+      ],
+      "gridElements": [
+        "scscan1621",
+        "scscan1620",
+        "scscan1622",
+        "scscan1623",
+        "scscan1624",
+        "scscan1625",
+        "scscan1626"
+      ],
+      "viewBox": [
+        201.9563,
+        334.4896,
+        18.8628,
+        19.2343
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-270-000",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-270-000",
+      "kind": "weapon-arc",
+      "label": "270°–0° · 90°",
+      "start": 270,
+      "end": 0,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "viewBox": [
+        205.135,
+        335.91,
+        13.437,
+        14.452
+      ],
+      "elements": [
+        "scscan1618",
+        "scscan1619",
+        "scscan1621",
+        "scscan1620",
+        "scscan1622",
+        "scscan1623",
+        "scscan1624",
+        "scscan1625",
+        "scscan1626"
+      ],
+      "sectorElements": [
+        "scscan1618",
+        "scscan1619"
+      ],
+      "gridElements": [
+        "scscan1621",
+        "scscan1620",
+        "scscan1622",
+        "scscan1623",
+        "scscan1624",
+        "scscan1625",
+        "scscan1626"
+      ],
+      "center": [
+        213.432,
+        344.4905
+      ],
+      "status": "source-selection",
+      "occurrences": 2
+    },
+    {
+      "id": "arc-270-030",
+      "kind": "weapon-arc",
+      "label": "270°–30° · 120°",
+      "start": 270,
+      "end": 30,
+      "coverageDegrees": 120,
+      "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "elements": [
+        "scscan2331",
+        "scscan2332",
+        "scscan2334",
+        "scscan2333",
+        "scscan2335",
+        "scscan2336",
+        "scscan2337",
+        "scscan2338",
+        "scscan2339"
+      ],
+      "center": [
+        513.7725,
+        631.0967
+      ],
+      "sectorElements": [
+        "scscan2331",
+        "scscan2332"
+      ],
+      "gridElements": [
+        "scscan2334",
+        "scscan2333",
+        "scscan2335",
+        "scscan2336",
+        "scscan2337",
+        "scscan2338",
+        "scscan2339"
+      ],
+      "viewBox": [
+        504.4195,
+        620.6002,
+        17.1995,
+        17.3964
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-000",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-270-060",
+      "kind": "weapon-arc",
+      "label": "270°–60° · 150°",
+      "start": 270,
+      "end": 60,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "elements": [
+        "scscan2627",
+        "scscan2628",
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "center": [
+        34.5444,
+        519.5667
+      ],
+      "sectorElements": [
+        "scscan2627",
+        "scscan2628"
+      ],
+      "gridElements": [
+        "scscan2630",
+        "scscan2629",
+        "scscan2631",
+        "scscan2632",
+        "scscan2633",
+        "scscan2634",
+        "scscan2635"
+      ],
+      "viewBox": [
+        23.4361,
+        506.7765,
+        20.2206,
+        20.446
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-030",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-270-090",
+      "kind": "weapon-arc",
+      "label": "270°–90° · 180°",
+      "start": 270,
+      "end": 90,
+      "coverageDegrees": 180,
+      "source": "public/images/centauri-daverous-v2-2e-wcr-live.svg",
+      "viewBox": [
+        353.2,
+        357.95,
+        15.1,
+        14.287
+      ],
+      "elements": [
+        "scscan583",
+        "scscan584",
+        "scscan586",
+        "scscan585",
+        "scscan587",
+        "scscan588",
+        "scscan589",
+        "scscan590",
+        "scscan591"
+      ],
+      "sectorElements": [
+        "scscan583",
+        "scscan584"
+      ],
+      "gridElements": [
+        "scscan586",
+        "scscan585",
+        "scscan587",
+        "scscan588",
+        "scscan589",
+        "scscan590",
+        "scscan591"
+      ],
+      "center": [
+        360.75,
+        366.1874
+      ],
+      "status": "source-selection",
+      "occurrences": 203
+    },
+    {
+      "id": "arc-270-150",
+      "kind": "weapon-arc",
+      "label": "270°–150° · 240°",
+      "start": 270,
+      "end": 150,
+      "coverageDegrees": 240,
+      "source": "public/images/narn-tnorr-live.svg",
+      "elements": [
+        "scscan368",
+        "scscan369",
+        "scscan371",
+        "scscan370",
+        "scscan372",
+        "scscan373",
+        "scscan374",
+        "scscan375",
+        "scscan376"
+      ],
+      "center": [
+        310.473,
+        231.3579
+      ],
+      "sectorElements": [
+        "scscan368",
+        "scscan369"
+      ],
+      "gridElements": [
+        "scscan371",
+        "scscan370",
+        "scscan372",
+        "scscan373",
+        "scscan374",
+        "scscan375",
+        "scscan376"
+      ],
+      "viewBox": [
+        300.5395,
+        220.1508,
+        21.004,
+        20.295
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-120",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-270-330",
+      "kind": "weapon-arc",
+      "label": "270°–330° · 60°",
+      "start": 270,
+      "end": 330,
+      "coverageDegrees": 60,
+      "source": "public/images/earth-hyperion-command-cruiser-live.svg",
+      "elements": [
+        "scscan2422",
+        "scscan2423",
+        "scscan2425",
+        "scscan2424",
+        "scscan2426",
+        "scscan2427",
+        "scscan2428",
+        "scscan2429",
+        "scscan2430"
+      ],
+      "center": [
+        263.3202,
+        180.4374
+      ],
+      "sectorElements": [
+        "scscan2422",
+        "scscan2423"
+      ],
+      "gridElements": [
+        "scscan2425",
+        "scscan2424",
+        "scscan2426",
+        "scscan2427",
+        "scscan2428",
+        "scscan2429",
+        "scscan2430"
+      ],
+      "viewBox": [
+        252.7063,
+        171.2,
+        18.4669,
+        16.79
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-030",
+      "rotationDegrees": -60,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-300-000",
+      "kind": "weapon-arc",
+      "label": "300°–0° · 60°",
+      "start": 300,
+      "end": 0,
+      "coverageDegrees": 60,
+      "source": "public/images/earth-hyperion-command-cruiser-live.svg",
+      "elements": [
+        "scscan2422",
+        "scscan2423",
+        "scscan2425",
+        "scscan2424",
+        "scscan2426",
+        "scscan2427",
+        "scscan2428",
+        "scscan2429",
+        "scscan2430"
+      ],
+      "center": [
+        263.3202,
+        180.4374
+      ],
+      "sectorElements": [
+        "scscan2422",
+        "scscan2423"
+      ],
+      "gridElements": [
+        "scscan2425",
+        "scscan2424",
+        "scscan2426",
+        "scscan2427",
+        "scscan2428",
+        "scscan2429",
+        "scscan2430"
+      ],
+      "viewBox": [
+        254.1737,
+        169.8237,
+        16.6987,
+        18.4669
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-030",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-300-030",
+      "kind": "weapon-arc",
+      "label": "300°–30° · 90°",
+      "start": 300,
+      "end": 30,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "elements": [
+        "scscan1618",
+        "scscan1619",
+        "scscan1621",
+        "scscan1620",
+        "scscan1622",
+        "scscan1623",
+        "scscan1624",
+        "scscan1625",
+        "scscan1626"
+      ],
+      "center": [
+        213.432,
+        344.4905
+      ],
+      "sectorElements": [
+        "scscan1618",
+        "scscan1619"
+      ],
+      "gridElements": [
+        "scscan1621",
+        "scscan1620",
+        "scscan1622",
+        "scscan1623",
+        "scscan1624",
+        "scscan1625",
+        "scscan1626"
+      ],
+      "viewBox": [
+        203.3108,
+        332.9111,
+        18.8628,
+        19.2343
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-270-000",
+      "rotationDegrees": 30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-300-060",
+      "kind": "weapon-arc",
+      "label": "300°–60° · 120°",
+      "start": 300,
+      "end": 60,
+      "coverageDegrees": 120,
+      "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "viewBox": [
+        530.966,
+        622.973,
+        13.48,
+        13.668
+      ],
+      "elements": [
+        "scscan2182",
+        "scscan2183",
+        "scscan2185",
+        "scscan2184",
+        "scscan2186",
+        "scscan2187",
+        "scscan2188",
+        "scscan2189",
+        "scscan2190"
+      ],
+      "sectorElements": [
+        "scscan2182",
+        "scscan2183"
+      ],
+      "gridElements": [
+        "scscan2185",
+        "scscan2184",
+        "scscan2186",
+        "scscan2187",
+        "scscan2188",
+        "scscan2189",
+        "scscan2190"
+      ],
+      "center": [
+        537.7061,
+        631.1982
+      ],
+      "status": "source-selection",
+      "occurrences": 392
+    },
+    {
+      "id": "arc-300-090",
+      "kind": "weapon-arc",
+      "label": "300°–90° · 150°",
+      "start": 300,
+      "end": 90,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "elements": [
+        "scscan2636",
+        "scscan2637",
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "center": [
+        569.7223,
+        506.8655
+      ],
+      "sectorElements": [
+        "scscan2636",
+        "scscan2637"
+      ],
+      "gridElements": [
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "viewBox": [
+        560.6104,
+        494.0754,
+        20.2206,
+        20.446
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-120",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-300-120",
+      "kind": "weapon-arc",
+      "label": "300°–120° · 180°",
+      "start": 300,
+      "end": 120,
+      "coverageDegrees": 180,
+      "source": "public/images/centauri-talvan-v2-2e-wcr-1990-live.svg",
+      "viewBox": [
+        565.36,
+        710.331,
+        16.005,
+        14.586
+      ],
+      "elements": [
+        "scscan1615",
+        "scscan1616",
+        "scscan1618",
+        "scscan1617",
+        "scscan1619",
+        "scscan1620",
+        "scscan1621",
+        "scscan1622",
+        "scscan1623"
+      ],
+      "sectorElements": [
+        "scscan1615",
+        "scscan1616"
+      ],
+      "gridElements": [
+        "scscan1618",
+        "scscan1617",
+        "scscan1619",
+        "scscan1620",
+        "scscan1621",
+        "scscan1622",
+        "scscan1623"
+      ],
+      "center": [
+        572.916,
+        719.047
+      ],
+      "status": "source-selection",
+      "occurrences": 127
+    },
+    {
+      "id": "arc-300-180",
+      "kind": "weapon-arc",
+      "label": "300°–180° · 240°",
+      "start": 300,
+      "end": 180,
+      "coverageDegrees": 240,
+      "source": "public/images/accelerator-primus-2090-live.svg",
+      "viewBox": [
+        477.939,
+        492.703,
+        14.913,
+        15.598
+      ],
+      "elements": [
+        "scscan1575",
+        "scscan1576",
+        "scscan1578",
+        "scscan1577",
+        "scscan1579",
+        "scscan1580",
+        "scscan1581",
+        "scscan1582",
+        "scscan1583"
+      ],
+      "sectorElements": [
+        "scscan1575",
+        "scscan1576"
+      ],
+      "gridElements": [
+        "scscan1578",
+        "scscan1577",
+        "scscan1579",
+        "scscan1580",
+        "scscan1581",
+        "scscan1582",
+        "scscan1583"
+      ],
+      "center": [
+        485.496,
+        500.5405
+      ],
+      "status": "source-selection",
+      "occurrences": 53
+    },
+    {
+      "id": "arc-330-030",
+      "kind": "weapon-arc",
+      "label": "330°–30° · 60°",
+      "start": 330,
+      "end": 30,
+      "coverageDegrees": 60,
+      "source": "public/images/earth-hyperion-command-cruiser-live.svg",
+      "viewBox": [
+        258.092,
+        171.2,
+        10.456,
+        15.287
+      ],
+      "elements": [
+        "scscan2422",
+        "scscan2423",
+        "scscan2425",
+        "scscan2424",
+        "scscan2426",
+        "scscan2427",
+        "scscan2428",
+        "scscan2429",
+        "scscan2430"
+      ],
+      "sectorElements": [
+        "scscan2422",
+        "scscan2423"
+      ],
+      "gridElements": [
+        "scscan2425",
+        "scscan2424",
+        "scscan2426",
+        "scscan2427",
+        "scscan2428",
+        "scscan2429",
+        "scscan2430"
+      ],
+      "center": [
+        263.3202,
+        180.4374
+      ],
+      "status": "source-selection",
+      "occurrences": 7
+    },
+    {
+      "id": "arc-330-060",
+      "kind": "weapon-arc",
+      "label": "330°–60° · 90°",
+      "start": 330,
+      "end": 60,
+      "coverageDegrees": 90,
+      "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
+      "elements": [
+        "scscan2019",
+        "scscan2020",
+        "scscan2022",
+        "scscan2021",
+        "scscan2023",
+        "scscan2024",
+        "scscan2025",
+        "scscan2026",
+        "scscan2027"
+      ],
+      "center": [
+        407.0703,
+        341.4902
+      ],
+      "sectorElements": [
+        "scscan2019",
+        "scscan2020"
+      ],
+      "gridElements": [
+        "scscan2022",
+        "scscan2021",
+        "scscan2023",
+        "scscan2024",
+        "scscan2025",
+        "scscan2026",
+        "scscan2027"
+      ],
+      "viewBox": [
+        398.3281,
+        329.9103,
+        18.8633,
+        19.2352
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-090",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-330-090",
+      "kind": "weapon-arc",
+      "label": "330°–90° · 120°",
+      "start": 330,
+      "end": 90,
+      "coverageDegrees": 120,
+      "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+      "elements": [
+        "scscan2322",
+        "scscan2323",
+        "scscan2325",
+        "scscan2324",
+        "scscan2326",
+        "scscan2327",
+        "scscan2328",
+        "scscan2329",
+        "scscan2330"
+      ],
+      "center": [
+        583.9814,
+        631.2061
+      ],
+      "sectorElements": [
+        "scscan2322",
+        "scscan2323"
+      ],
+      "gridElements": [
+        "scscan2325",
+        "scscan2324",
+        "scscan2326",
+        "scscan2327",
+        "scscan2328",
+        "scscan2329",
+        "scscan2330"
+      ],
+      "viewBox": [
+        576.1357,
+        620.7092,
+        17.1997,
+        17.3977
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-120",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-330-120",
+      "kind": "weapon-arc",
+      "label": "330°–120° · 150°",
+      "start": 330,
+      "end": 120,
+      "coverageDegrees": 150,
+      "source": "public/images/narn-jastat-live.svg",
+      "viewBox": [
+        564.582,
+        497.545,
+        14.577,
+        15.193
+      ],
+      "elements": [
+        "scscan2636",
+        "scscan2637",
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "sectorElements": [
+        "scscan2636",
+        "scscan2637"
+      ],
+      "gridElements": [
+        "scscan2639",
+        "scscan2638",
+        "scscan2640",
+        "scscan2641",
+        "scscan2642",
+        "scscan2643",
+        "scscan2644"
+      ],
+      "center": [
+        569.7223,
+        506.8655
+      ],
+      "status": "source-selection",
+      "occurrences": 1
+    },
+    {
+      "id": "arc-330-150",
+      "kind": "weapon-arc",
+      "label": "330°–150° · 180°",
+      "start": 330,
+      "end": 150,
+      "coverageDegrees": 180,
+      "source": "public/images/centauri-centaurum-upgraded-v1-2e-s5-live.svg",
+      "elements": [
+        "scscan1578",
+        "scscan1579",
+        "scscan1581",
+        "scscan1580",
+        "scscan1582",
+        "scscan1583",
+        "scscan1584",
+        "scscan1585",
+        "scscan1586"
+      ],
+      "center": [
+        553.6298,
+        521.7813
+      ],
+      "sectorElements": [
+        "scscan1578",
+        "scscan1579"
+      ],
+      "gridElements": [
+        "scscan1581",
+        "scscan1580",
+        "scscan1582",
+        "scscan1583",
+        "scscan1584",
+        "scscan1585",
+        "scscan1586"
+      ],
+      "viewBox": [
+        544.888,
+        510.0831,
+        20.1872,
+        21.2922
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-180",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    },
+    {
+      "id": "arc-330-210",
+      "kind": "weapon-arc",
+      "label": "330°–210° · 240°",
+      "start": 330,
+      "end": 210,
+      "coverageDegrees": 240,
+      "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+      "elements": [
+        "scscan787",
+        "scscan788",
+        "scscan790",
+        "scscan789",
+        "scscan791",
+        "scscan792",
+        "scscan793",
+        "scscan794",
+        "scscan795"
+      ],
+      "center": [
+        421.0791,
+        707.4596
+      ],
+      "sectorElements": [
+        "scscan787",
+        "scscan788"
+      ],
+      "gridElements": [
+        "scscan790",
+        "scscan789",
+        "scscan791",
+        "scscan792",
+        "scscan793",
+        "scscan794",
+        "scscan795"
+      ],
+      "viewBox": [
+        410.6542,
+        697.0608,
+        20.714,
+        20.9648
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-240",
+      "rotationDegrees": -30,
+      "occurrences": 0
+    }
+  ]
+}
