@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCondition} from '../shared/ship-condition.mjs';
+import {crewJumpDelay} from '../shared/crew-rules.mjs';
 import {jumpAvailability} from '../shared/jump-operations.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {jumpDeactivationStatus,jumpRechargeAfterShutdown} from '../shared/jump-power.mjs';
@@ -15,7 +16,7 @@ test('voluntary jump shutdown requires more than half damage unless a source-spe
   }
   t.condition.damage.tracks[engine.id].marked=engine.boxes-1;t.jump.maintaining=true;
   assert.equal(jumpDeactivationStatus(hull,t).allowed,false);
-  const expectedDelay=hull.id==='centauri-primus-varla-prido'?13:hull.id==='centauri-mograth-churio'?16:hull.jumpDelay;
+  const expectedDelay=crewJumpDelay(hull.jumpDelay,hull.crewQuality);
   assert.equal(jumpRechargeAfterShutdown(hull,2),2+10*expectedDelay,hull.id);
  }
 });

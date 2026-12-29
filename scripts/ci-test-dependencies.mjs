@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('death-custom-geometry',/^(?:shared\/(?:custom-geometry-review|ship-validation|ship-activation|vorchan-criticals|vorchan-damage)\.mjs|scripts\/(?:custom-geometry-digest|review-death-7h|render-death-draft|ship-import-schema)\.mjs|shared\/ships\/death\/.+|tests\/(?:death-(?:7f|7g|7h|custom-runtime)|custom-geometry-review)\.test\.mjs|ship-imports\/ship\.schema\.json)$/,'death-7f death-7g death-7h death-custom-runtime custom-geometry-review jump-power vorchan-damage vorchan-criticals ship-import-schema'),
  entry('heavy-gunboat-stage7',/^(?:tests\/heavy-gunboat-stage7\.test\.mjs|shared\/guided-combat\.mjs|docs\/reviews\/heavy-gunboat\/stage-7-review\.md)$/,'heavy-gunboat-stage7 blast-cannons guided-combat'),
  entry('heavy-gunboat-stage6',/^(?:tests\/heavy-gunboat-stage6\.test\.mjs|shared\/ships\/belt\/belt-alliance-heavy-gunboat-v2-2e-sf2(?:-scs)?\.mjs|ship-imports\/belt-alliance-heavy-gunboat-v2-2e-sf2\/ship\.json)$/,'heavy-gunboat-stage6 ship-activation-registry'),
  entry('heavy-gunboat-stage5',/^(?:docs\/reviews\/heavy-gunboat\/stage-5[^/]*\.json|tests\/heavy-gunboat-stage5\.test\.mjs|scripts\/prepare-heavy-gunboat-stage5\.mjs|shared\/ship-races\.mjs|scripts\/ship-capability-report\.mjs)$/,'heavy-gunboat-stage5 ship-import-schema ship-capability-report fleet-setup'),

@@ -1,13 +1,14 @@
 import {reviewedShadowOutpostProfile} from '../shared/shadow-outpost-source.mjs';
 import {isShadowCapitalSource,shadowCapitalProfileIssues,reviewedShadowCapitalProfile} from '../shared/shadow-capital-profile.mjs';
 import {readFileSync} from 'node:fs';
+import {customGeometryDigestIssues} from './custom-geometry-digest.mjs';
 import {isShadowDestroyerSource} from '../shared/shadow-destroyer-profile.mjs';
 import {isShadowPatrolSource} from '../shared/shadow-patrol-profile.mjs';
 import {isBlastWeapon} from '../shared/freedom-refit-weapon-rules.mjs';
 export const SHIP_SCHEMA=JSON.parse(readFileSync(new URL('../ship-imports/ship.schema.json',import.meta.url),'utf8'));
 // Small dependency-free evaluator for the explicitly used Draft 2020-12 subset.
 // Unsupported assertion keywords must not be added without implementation/tests.
-const annotations=new Set(['$schema','$id','$defs','$ref','title','description','type','const','enum','properties','required','additionalProperties','items','minItems','maxItems','minLength','pattern','minimum','maximum','exclusiveMinimum']);
+const annotations=new Set(['$schema','$id','$defs','$ref','title','description','type','const','enum','properties','required','additionalProperties','items','minItems','maxItems','minLength','pattern','minimum','maximum','exclusiveMinimum','if','then','else']);
 const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const typeMatches=(v,t)=>t==='object'?isObject(v):t==='array'?Array.isArray(v):t==='null'?v===null:t==='integer'?Number.isSafeInteger(v):t==='number'?typeof v==='number'&&Number.isFinite(v):typeof v===t;
 export function validateShipSchema(value){
@@ -15,6 +16,14 @@ export function validateShipSchema(value){
  function check(v,s,p){
   for(const k of Object.keys(s))if(!annotations.has(k))throw Error('Unsupported ship schema keyword: '+k);
   const bad=message=>issues.push({path:p,message});
+  if(s.if){
+   const start=issues.length;
+   check(v,s.if,p);
+   const matches=issues.length===start;
+   issues.length=start;
+   if(matches&&s.then)check(v,s.then,p);
+   if(!matches&&s.else)check(v,s.else,p);
+  }
   if(s.$ref){const name=s.$ref.replace(/^#\/\$defs\//,'');if(!Object.hasOwn(SHIP_SCHEMA.$defs,name))throw Error('Invalid schema reference: '+s.$ref);check(v,SHIP_SCHEMA.$defs[name],p);}
   if(s.type&&![s.type].flat().some(t=>typeMatches(v,t))){bad('Expected '+[s.type].flat().join(' or '));return;}
   if(Object.hasOwn(s,'const')&&v!==s.const)bad('Expected '+JSON.stringify(s.const));
@@ -34,6 +43,7 @@ export function validateShipSchema(value){
   for(const k of ['turnCost','turnDelay'])schema.properties[k].items.type=['integer','null'];
  }
  check(value,schema,'ship');
+ for(const issue of customGeometryDigestIssues(value))issues.push({path:'ship.'+issue.path,message:issue.message});
  if(value?.id==='civilian-freedom-station-2258'){
   for(const id of ['w_33','w_34'])if(!value.scs?.ammunitionTracks?.[id])issues.push({path:'ship.scs.ammunitionTracks.'+id,message:'Required station ammunition track'});
  }

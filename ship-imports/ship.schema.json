@@ -1753,6 +1753,83 @@
         "unpriced"
       ],
       "description": "Unpriced disabled review draft; never eligible for activation."
+    },
+    "geometryProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "reviewStatus",
+        "parentId",
+        "sourceReference",
+        "systemDigests",
+        "routingDigest",
+        "diagramDigest"
+      ],
+      "properties": {
+        "mode": {
+          "const": "custom-conversion"
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "reviewed"
+          ]
+        },
+        "parentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "systemDigests": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "routingDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "diagramDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mountDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "description": "Custom geometry provenance. Import drafts remain disabled; review metadata is not activation approval.",
+      "if": {
+        "properties": {
+          "reviewStatus": {
+            "const": "reviewed"
+          }
+        },
+        "required": [
+          "reviewStatus"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewReference",
+          "reviewedBy"
+        ]
+      }
     }
   },
   "required": [
@@ -1925,8 +2002,8 @@
       "type": "object",
       "properties": {
         "verified": {
-          "const": true,
-          "description": "Numeric arc reviewed against source"
+          "type": "boolean",
+          "description": "False only for disabled custom geometry with a mount digest"
         },
         "start": {
           "type": "number",
@@ -2067,8 +2144,8 @@
           "description": "Printed armour"
         },
         "verified": {
-          "const": true,
-          "description": "Source-verified system"
+          "type": "boolean",
+          "description": "Published-source verification. False requires a disabled custom-conversion provenance record and matching digest."
         },
         "boxes": {
           "type": "integer",
@@ -2836,6 +2913,45 @@
       ],
       "additionalProperties": true,
       "description": "Original SCS metadata. Historical geometry records carry the verified PDF SHA alone; full publication, revision and page are on the parent hull."
+    }
+  },
+  "if": {
+    "required": [
+      "geometryProvenance"
+    ]
+  },
+  "then": {
+    "properties": {
+      "scs": {
+        "properties": {
+          "systems": {
+            "items": {
+              "properties": {
+                "verified": {
+                  "const": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "scs": {
+        "properties": {
+          "systems": {
+            "items": {
+              "properties": {
+                "verified": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
