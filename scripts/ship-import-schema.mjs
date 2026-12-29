@@ -3,6 +3,7 @@ import {isShadowCapitalSource,shadowCapitalProfileIssues,reviewedShadowCapitalPr
 import {readFileSync} from 'node:fs';
 import {isShadowDestroyerSource} from '../shared/shadow-destroyer-profile.mjs';
 import {isShadowPatrolSource} from '../shared/shadow-patrol-profile.mjs';
+import {isBlastWeapon} from '../shared/freedom-refit-weapon-rules.mjs';
 export const SHIP_SCHEMA=JSON.parse(readFileSync(new URL('../ship-imports/ship.schema.json',import.meta.url),'utf8'));
 // Small dependency-free evaluator for the explicitly used Draft 2020-12 subset.
 // Unsupported assertion keywords must not be added without implementation/tests.
@@ -38,7 +39,7 @@ export function validateShipSchema(value){
  }
  for(const [id,track] of Object.entries(value?.scs?.ammunitionTracks??{})){
   const mount=value.weaponMounts?.find(m=>m.id===id);
-  if(!mount||track.mountId!==id||track.weaponId!==mount.weaponId||!['light-blast-cannon','medium-blast-cannon'].includes(track.weaponId))issues.push({path:'ship.scs.ammunitionTracks.'+id,message:'Ammunition track must match a blast mount'});
+  if(!mount||track.mountId!==id||track.weaponId!==mount.weaponId||!isBlastWeapon(track.weaponId))issues.push({path:'ship.scs.ammunitionTracks.'+id,message:'Ammunition track must match a blast mount'});
   if(!Array.isArray(track.cells)||track.cells.length!==track.capacity||new Set(track.cells.map(c=>c.id)).size!==track.cells.length||track.cells.some(c=>c.capacity!==1))issues.push({path:'ship.scs.ammunitionTracks.'+id,message:'Ammunition cells must uniquely represent the full capacity'});
  }
  if(value?.engineEfficiency===null&&!fixedGate&&!((isShadowPatrolSource(value)||isShadowDestroyerSource(value)||isShadowCapitalSource(value)||reviewedShadowOutpostProfile(value))&&value.shadow?.bioDrive===true))issues.push({path:'ship.engineEfficiency',message:'Null engine efficiency requires the reviewed N/A source and Bio-Drives'});

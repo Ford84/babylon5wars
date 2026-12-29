@@ -1,0 +1,12 @@
+{
+  "sourceSha256": "2d1d8a197c02ea6f4c2b9bccbbcb0a75d09b7c5809a9f6ea064185b651abe559",
+  "sourceReview": "Version 2 2E/SF2 page 1 lists unembedded City-Medium, City-MediumItalic, BadlocICG, EngraversGothicBT-Regular, OmniBlack and OCR-A. Matched the bundled City, City Medium Italic, Badloc ICG, Engravers Gothic BT, Omni Black and OCR-A BT faces to the positioned source text. The static fallback outlines these same bundled faces at the source glyph origins, including the italic prototype cost note. Chromium rendered all six as custom fonts. Inspected title, movement table, armour ratings, section names and both unmarked and damage-marked sheets at source scale. The static fallback was also rendered and inspected.",
+  "requiredFonts": [
+    {"family":"Badloc ICG","role":"ship title and name/counter","samples":["Belt Alliance Heavy Gunboat","Name:"]},
+    {"family":"OCR-A BT","role":"movement table","samples":["Speed","Turn Cost","Turn Delay"]},
+    {"family":"Engravers Gothic BT","role":"armour and system ratings","samples":["3","4"]},
+    {"family":"Omni Black","role":"section names and mount numbers","samples":["FORWARD","PRIMARY","AFT","PORT","STARBOARD"]},
+    {"family":"City","role":"body and chart text","samples":["Heavy Blast Cannon","Limited Deployment"]},
+    {"family":"City Medium Italic","role":"prototype cost note","samples":["Reduce cost by 5 per weapon"]}
+  ]
+}

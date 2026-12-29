@@ -1,4 +1,4 @@
-import {isBlastWeapon} from './freedom-refit-weapon-rules.mjs';
+import {isBlastWeapon,blastProfile} from './freedom-refit-weapon-rules.mjs';
 import {compulsoryEWForHull,allocateCompulsoryEW} from './compulsory-defensive-ew.mjs';
 import {saturationInterceptionValue} from './ai-ballistic-value.mjs';
 import {shipBallisticProfile} from './ballistic-profiles.mjs';
@@ -333,9 +333,10 @@ export function aiFireCommand(o,baseline,ranked,primaryTargetId,{validateShot=()
       const estimatedWeapon=isHeavyStandardPiercing(weapon,mode,rate)?{...weapon,fireControl:[4,2,0]}:weapon;
       const chance=Math.max(0,hitEstimate({shooter,target,targetHull,weapon:estimatedWeapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn})-(heavy&&mode==='Piercing'&&rate!==3?4:0));
       if(trace)trace.push({mountId:mount.id,gun,mode,targetId:target.id,chance});
-      const ammoType=stationary&&isBlastWeapon(card.id)?stationaryBlastAmmo(trial.weaponReadiness[mount.id][gun],{chance}):null;
-      if(stationary&&isBlastWeapon(card.id)&&!ammoType)continue;
-      const damage=meanDamage(option,hexDistance(shooter,target))+(ammoType==='penetrating'?2:0);
+      const ammo=trial.weaponReadiness[mount.id][gun]?.ammo;
+      const ammoType=isBlastWeapon(card.id)?(stationary?stationaryBlastAmmo(trial.weaponReadiness[mount.id][gun],{chance}):['basic','penetrating','cluster'].find(t=>ammo?.[t]>0)):null;
+      if(isBlastWeapon(card.id)&&!ammoType)continue;
+      const damage=meanDamage(option,hexDistance(shooter,target))+(ammoType==='penetrating'?blastProfile(card.id).penetratingBonus:0);
       if(chance<=0||damage<=0)continue;
       const score=stationary?stationaryFireScore(chance,damage,target,committed.get(target.id)??0)*(target.kind==='fighter-flight'&&card.id==='flak-cannon'?2:1):chance*damage*(target.id===primaryTargetId?1.2:1);
       if(best&&score<=best.score)continue;
@@ -389,7 +390,7 @@ function offensiveOpportunity(o,shot,h,trial,condition){
  const weapon=weaponForMode(card,shot.mode);
  const option=rateReadiness({weapon,history:trial.weaponReadiness?.[mount.id]?.[shot.gun],turn:o.turn,order:shot}).option;
  const shooter={...o.ownShip,libraryId:h.id,hullClass:h.class,private_state:{trial}};
- return hitEstimate({shooter,target,targetHull,weapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn})*Math.max(0,meanDamage(option,hexDistance(shooter,target))+(shot.ammoType==='penetrating'?2:0))/20;
+ return hitEstimate({shooter,target,targetHull,weapon,trial,condition,mount,terrain:o.terrainType,turn:o.turn})*Math.max(0,meanDamage(option,hexDistance(shooter,target))+(shot.ammoType==='penetrating'&&isBlastWeapon(card.id)?blastProfile(card.id).penetratingBonus:0))/20;
 }
 export function stationaryScreenDemand(o){
  return Math.min(4,(o.enemies??[]).filter(e=>targetEligible(o,e)&&hexDistance(o.ownShip,e)<=15&&(hullProfile(e.libraryId)?.weaponMounts??[]).length>0).length*2);
@@ -438,8 +439,9 @@ export function aiReserveBallisticDefence(o,command,threatCount,validateShot,hel
    for(const mode of card.modes??[]){
     const w=weaponForMode(card,mode);
     if(!Number.isFinite(w.intercept)||w.intercept>=0)continue;
-    const ammoType=stationary&&isBlastWeapon(card.id)?stationaryBlastAmmo(projected.weaponReadiness?.[m.id]?.[gun],{defensive:true}):null;
-    if(stationary&&isBlastWeapon(card.id)&&!ammoType)continue;
+    const ammo=projected.weaponReadiness?.[m.id]?.[gun]?.ammo;
+    const ammoType=isBlastWeapon(card.id)?(stationary?stationaryBlastAmmo(projected.weaponReadiness?.[m.id]?.[gun],{defensive:true}):['basic','penetrating','cluster'].find(t=>ammo?.[t]>0)):null;
+    if(isBlastWeapon(card.id)&&!ammoType)continue;
     const shot={shipId:o.ownShip.id,mountId:m.id,gun,role:'defensive',mode,...(ammoType?{ammoType}:{})};
     if(!weaponReadiness({trial:projected,mountId:m.id,gun,turn:o.turn,mode}).ready||!validateShot(shot))continue;
     const index=shots.findIndex(x=>x.mountId===m.id&&x.gun===gun);

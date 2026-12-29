@@ -13,12 +13,16 @@ export function useFlak(state,turn,mode){
  if(!['defensive','offensive'].includes(mode)||state.destroyed||state.deactivated||state.lastFiredTurn===turn)throw new Error('flak unavailable');
  return {...state,lastFiredTurn:turn,mode};
 }
-// The source SCS illustrates 30 light rounds per mount. Medium installations
-// retain the existing 20-round convention. Special rounds remain medium-only
-// until a source supports their use in the light launcher.
-export const isBlastWeapon=id=>id==='medium-blast-cannon'||id==='light-blast-cannon';
-export const blastAmmoTypes=id=>id==='light-blast-cannon'?['basic']:id==='medium-blast-cannon'?['basic','penetrating','cluster']:[];
-export const blastCapacity=id=>id==='light-blast-cannon'?30:20;
+// Raiders, Pirates & Privateers, printed p. 23; Heavy Gunboat SCS.
+export const blastProfiles=Object.freeze({
+ 'light-blast-cannon':Object.freeze({damage:3,maximum:4,penetratingBonus:1,penetratingCost:5,clusterCost:4,defaultCapacity:30}),
+ 'medium-blast-cannon':Object.freeze({damage:5,maximum:5,penetratingBonus:2,penetratingCost:10,clusterCost:8,defaultCapacity:20}),
+ 'heavy-blast-cannon':Object.freeze({damage:8,maximum:6,penetratingBonus:4,penetratingCost:20,clusterCost:12,defaultCapacity:null})
+});
+export const isBlastWeapon=id=>Object.hasOwn(blastProfiles,id);
+export const blastAmmoTypes=id=>isBlastWeapon(id)?['basic','penetrating','cluster']:[];
+export const blastCapacity=id=>blastProfiles[id]?.defaultCapacity;
+export function blastProfile(id){if(!isBlastWeapon(id))throw new RangeError('Unknown blast weapon');return blastProfiles[id];}
 export function blastMountCapacity(hull,mount){
  const id=mount?.weaponId;
  if(!isBlastWeapon(id))throw new RangeError('Unknown blast weapon');
@@ -38,9 +42,10 @@ export function blastLoad({basic=20,penetrating=0,cluster=0}={},capacity=20){
  if(types.some(t=>!Number.isSafeInteger(ammo[t])||ammo[t]<0)||total>capacity||(penetrating+cluster)*10>total)throw new RangeError('invalid blast ammunition');
  return ammo;
 }
-export function fireBlast(state,type='basic'){
+export function fireBlast(state,type='basic',weaponId='medium-blast-cannon'){
+ const profile=blastProfile(weaponId);
  if(state.destroyed||state.deactivated||!types.includes(type)||!(state.ammo[type]>0))throw new Error('blast unavailable');
- return {state:{...state,ammo:{...state.ammo,[type]:state.ammo[type]-1}},damagePerPulse:5+(type==='penetrating'?2:0),groupingRange:type==='cluster'?4:5,volleyBonus:type==='cluster'?1:0,maximumPulses:5};
+ return {state:{...state,ammo:{...state.ammo,[type]:state.ammo[type]-1}},damagePerPulse:profile.damage+(type==='penetrating'?profile.penetratingBonus:0),groupingRange:type==='cluster'?4:5,volleyBonus:type==='cluster'?1:0,maximumPulses:profile.maximum};
 }
 export function blastCriticalLoss(ammo,modifiedRoll){
  return Math.min(Object.values(ammo).reduce((a,b)=>a+b,0),Math.max(0,Math.trunc(modifiedRoll)-18));
@@ -64,10 +69,9 @@ export function purchaseBlastAmmo(hull,loadout={}){
   if(Object.keys(selection).some(t=>!blastAmmoTypes(m.weaponId).includes(t)&&selection[t]!==0))throw new RangeError('Unsupported blast ammunition');
   const penetrating=selection.penetrating??0,cluster=selection.cluster??0;
   const ammo={basic:selection.basic??capacity-penetrating-cluster,penetrating,cluster};
-  if(m.weaponId==='medium-blast-cannon')blastLoad(ammo,capacity);
-  else if(!Number.isSafeInteger(ammo.basic)||ammo.basic<0||ammo.basic>capacity)throw new RangeError('Invalid light blast ammunition');
+  blastLoad(ammo,capacity);
   if((penetrating+cluster)*10>Object.values(ammo).reduce((a,b)=>a+b,0))throw new RangeError('Special blast ammunition exceeds 10%');
-  ammunition[m.id]=ammo;points+=10*penetrating+8*cluster;
+  const profile=blastProfile(m.weaponId);ammunition[m.id]=ammo;points+=profile.penetratingCost*penetrating+profile.clusterCost*cluster;
  }
  return {ammunition,points};
 }

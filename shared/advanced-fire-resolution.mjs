@@ -1,4 +1,4 @@
-import {isBlastWeapon,blastAmmoTypes} from './freedom-refit-weapon-rules.mjs';
+import {isBlastWeapon,blastAmmoTypes,blastProfile} from './freedom-refit-weapon-rules.mjs';
 import {weaponTypeForRecord} from './weapon-types.mjs';
 import {weaponTechnologyOrigin} from './first-one-technology.mjs';
 import {weaponForMode} from './weapon-mode-profile.mjs';
@@ -35,7 +35,7 @@ export function buildPulseDamage({weapon,rateOfFireTurns,targetNumber,attackRoll
  const hybrid=!!weapon.modeProfiles;weapon=weaponForMode(weapon,'Pulse');if(hybrid)rateOfFireTurns??=weapon.armingTurns;
  let profile=prepareAdvancedWeapon(weapon).pulse;
  const blast=isBlastWeapon(weapon.id);
- if(blast){if(!blastAmmoTypes(weapon.id).includes(ammoType))fail('Invalid blast ammunition');const light=weapon.id==='light-blast-cannon';profile={...profile,damage:light?3:ammoType==='penetrating'?7:5,grouping:ammoType==='cluster'?4:5,maximum:light?4:5};}
+ if(blast){if(!blastAmmoTypes(weapon.id).includes(ammoType))fail('Invalid blast ammunition');const bp=blastProfile(weapon.id);profile={...profile,damage:bp.damage+(ammoType==='penetrating'?bp.penetratingBonus:0),grouping:ammoType==='cluster'?4:5,maximum:bp.maximum};}
  if(!profile)fail('Not a pulse weapon');
  // Older resolved attacks omitted the rate for fixed-interval cards. Only
  // those cards have an unambiguous source-backed fallback; variable-rate

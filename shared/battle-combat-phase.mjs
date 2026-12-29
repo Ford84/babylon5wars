@@ -205,7 +205,7 @@ export function commitBlastRound(t,hull,order,turn){
  if(!isBlastWeapon(hull.weaponMounts.find(m=>m.id===order.mountId)?.weaponId))return;
  const history=t.weaponReadiness[order.mountId][order.gun];
  if(history.lastBlastSpentTurn===turn)return;
- const {state}=fireBlast({ammo:history.ammo},order.ammoType??'basic');
+ const {state}=fireBlast({ammo:history.ammo},order.ammoType??'basic',hull.weaponMounts.find(m=>m.id===order.mountId).weaponId);
  history.ammo=state.ammo;
  history.lastBlastSpentTurn=turn;
 }

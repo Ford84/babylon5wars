@@ -3463,6 +3463,18 @@
         "schematic": "5535ec50a1f8c204502fecbafb8f27919cddb86e152496e3a8a4187187418ecb",
         "editable": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f"
       }
+    },
+    "belt-alliance-heavy-gunboat-v2-2e-sf2": {
+      "approvalMode": "source-reviewed",
+      "hullId": "belt-alliance-heavy-gunboat-v2-2e-sf2",
+      "dataRevision": 1,
+      "sourceSha256": "2d1d8a197c02ea6f4c2b9bccbbcb0a75d09b7c5809a9f6ea064185b651abe559",
+      "sourceReview": "Compared Version 2 2E/SF2 page 1 with the Stage 2 physical cell review, Stage 3 weapon reconciliation and Stage 4 chart mapping. Verified 24 systems, 275 ship boxes, 10 mounts, four ammunition tracks of 10/20/30/30 and two ten-box shuttle tracks. Source artwork and the game overlay were checked in Chromium with six source font faces. The source prints overlapping 18 entries in forward and aft charts. This project assigns 18 to structure and 19–20 to PRIMARY Hit. The SCS-specific before-2235 interceptor date is used for the standard period, with the earlier prototype kept as a separate unregistered candidate. These two interpretations are project decisions and have no confirmed publisher erratum.",
+      "recordSha256": "861940de44aa0c6c0cc9d5af5b8f8e0bc9f5850f312c2beb5e9d1c1ab5cf0234",
+      "assets": {
+        "schematic": "61680271df07c425b2d337db724295c0636042cad0e0e8420b853c226fd28170",
+        "editable": "92dd7c0fcdeb6c553a0e57aeef75cf26fd4e35a39d934a8e572757764f8f5ccf"
+      }
     }
   }
 }

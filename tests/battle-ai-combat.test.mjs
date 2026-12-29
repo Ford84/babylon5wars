@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createBattle,executeBattle,battleView} from '../shared/automated-battle.mjs';
 import {newVorchanTrialState} from '../shared/vorchan-trial-library.mjs';
 import {aiObservation,rankAITargets} from '../shared/battle-ai.mjs';
-import {aiEWCommand,aiFireCommand} from '../shared/battle-ai-combat.mjs';
+import {aiEWCommand,aiFireCommand,aiReserveBallisticDefence} from '../shared/battle-ai-combat.mjs';
 import {validateFireDeclaration} from '../shared/fire-orders.mjs';
 import {weaponReadiness} from '../shared/weapon-readiness.mjs';
 import {projectTrial} from '../shared/ship-condition.mjs';
@@ -235,4 +235,26 @@ test('SA10.2E.5A: crossfire defensive floor survives joint EW allocation',()=>{
  assert.ok(piercing.offensive.p>=4);
  assert.ok(piercing.defensive>=10);
  assert.deepEqual(stationaryJointEWAllocation(8,8,[],[],10),{offensive:{},defensive:8});
+});
+
+import {setClientBattleHulls} from '../shared/hull-registry.mjs';
+import {shipWeapon} from '../shared/weapon-catalog.mjs';
+test('mobile AI selects remaining heavy blast special ammunition rather than attempting empty basic rounds',()=>{
+ const s=fresh(),ship=own(s),t=ship.private_state.trial,base=hullProfile(t.libraryId);
+ const mount=base.weaponMounts.find(m=>m.id==='plasma_forward');
+ const custom={...base,id:'custom-test:ai-heavy-blast',weaponMounts:[{...mount,weaponId:'heavy-blast-cannon'}],weapons:[shipWeapon('heavy-blast-cannon',1)]};
+ setClientBattleHulls([custom]);
+ try{
+  t.libraryId=custom.id;ship.public_state.libraryId=custom.id;
+  t.weaponReadiness.plasma_forward[1]={lastFiredTurn:-3,lastActivatedTurn:-3,ammo:{basic:0,penetrating:1,cluster:0}};
+  const shots=plan(s);
+  assert.equal(shots.length,1);assert.equal(shots[0].ammoType,'penetrating');
+  assert.equal(validateFireDeclaration({playerId:'bot',ships:s.ships,turn:s.turn,fire:{shots}}).shots.length,1);
+  const o=aiObservation(s,'bot',ship,'fire');
+  const defence=aiReserveBallisticDefence(o,fire,1,()=>true);
+  assert.equal(defence.fire.shots[0]?.ammoType,'penetrating');
+  assert.equal(defence.fire.shots[0]?.role,'defensive');
+  t.weaponReadiness.plasma_forward[1].ammo.penetrating=0;
+  assert.deepEqual(plan(s),[]);
+ }finally{setClientBattleHulls([]);}
 });
