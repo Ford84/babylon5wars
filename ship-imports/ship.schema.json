@@ -765,11 +765,82 @@
               "additionalProperties": false
             }
           },
-          "required": [
-            "w_33",
-            "w_34"
-          ],
-          "additionalProperties": false
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "mountId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "weaponId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sourceClipId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cells": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "rect": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "description": "Original 612 × 792 rectangle [x1,y1,x2,y2]"
+                    },
+                    "capacity": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "row": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "bank": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "column": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "rect",
+                    "capacity",
+                    "row",
+                    "bank",
+                    "column"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "mountId",
+              "weaponId",
+              "capacity",
+              "sourceClipId",
+              "cells"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
@@ -1675,6 +1746,13 @@
           "minimum": 1
         }
       }
+    },
+    "valuationStatus": {
+      "type": "string",
+      "enum": [
+        "unpriced"
+      ],
+      "description": "Unpriced disabled review draft; never eligible for activation."
     }
   },
   "required": [
@@ -2303,7 +2381,11 @@
         },
         "fighterInstallation": {
           "type": "string",
-          "enum": ["internal", "external-standard", "external-double-v"]
+          "enum": [
+            "internal",
+            "external-standard",
+            "external-double-v"
+          ]
         },
         "externalShuttleTracks": {
           "type": "integer",

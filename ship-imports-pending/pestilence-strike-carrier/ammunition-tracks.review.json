@@ -1,0 +1,38 @@
+{
+  "status": "registered-custom-capacities",
+  "basis": "20 visible cells per mount in the approved custom SVG. Light mounts deliberately use 20 rather than the shared 30-round default. No published Pestilence capacity is claimed.",
+  "tracks": [
+    {
+      "mountId": "w_03",
+      "weaponId": "light-blast-cannon",
+      "capacity": 20
+    },
+    {
+      "mountId": "w_04",
+      "weaponId": "light-blast-cannon",
+      "capacity": 20
+    },
+    {
+      "mountId": "w_09",
+      "weaponId": "medium-blast-cannon",
+      "capacity": 20
+    },
+    {
+      "mountId": "w_12",
+      "weaponId": "medium-blast-cannon",
+      "capacity": 20
+    },
+    {
+      "mountId": "w_15",
+      "weaponId": "light-blast-cannon",
+      "capacity": 20
+    },
+    {
+      "mountId": "w_16",
+      "weaponId": "light-blast-cannon",
+      "capacity": 20
+    }
+  ],
+  "totalRounds": 120,
+  "runtimeDependency": "Light and Medium Blast implementation and generic ammunition-track schema support."
+}

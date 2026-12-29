@@ -33,8 +33,16 @@ export function validateShipSchema(value){
   for(const k of ['turnCost','turnDelay'])schema.properties[k].items.type=['integer','null'];
  }
  check(value,schema,'ship');
+ if(value?.id==='civilian-freedom-station-2258'){
+  for(const id of ['w_33','w_34'])if(!value.scs?.ammunitionTracks?.[id])issues.push({path:'ship.scs.ammunitionTracks.'+id,message:'Required station ammunition track'});
+ }
+ for(const [id,track] of Object.entries(value?.scs?.ammunitionTracks??{})){
+  const mount=value.weaponMounts?.find(m=>m.id===id);
+  if(!mount||track.mountId!==id||track.weaponId!==mount.weaponId||!['light-blast-cannon','medium-blast-cannon'].includes(track.weaponId))issues.push({path:'ship.scs.ammunitionTracks.'+id,message:'Ammunition track must match a blast mount'});
+  if(!Array.isArray(track.cells)||track.cells.length!==track.capacity||new Set(track.cells.map(c=>c.id)).size!==track.cells.length||track.cells.some(c=>c.capacity!==1))issues.push({path:'ship.scs.ammunitionTracks.'+id,message:'Ammunition cells must uniquely represent the full capacity'});
+ }
  if(value?.engineEfficiency===null&&!fixedGate&&!((isShadowPatrolSource(value)||isShadowDestroyerSource(value)||isShadowCapitalSource(value)||reviewedShadowOutpostProfile(value))&&value.shadow?.bioDrive===true))issues.push({path:'ship.engineEfficiency',message:'Null engine efficiency requires the reviewed N/A source and Bio-Drives'});
- if((value?.combatPoints===null||typeof value?.pivotCost==='number'||value?.shadow?.regenerationOutpost===true)&&!fixedGate&&!reviewedShadowOutpostProfile(value))issues.push({path:'ship',message:'Unpriced scenario valuation and scalar pivot cost require exact Regeneration Outpost source'});
+ if((value?.combatPoints===null||typeof value?.pivotCost==='number'||value?.shadow?.regenerationOutpost===true)&&!fixedGate&&!reviewedShadowOutpostProfile(value)&&!(value?.combatPoints===null&&value?.valuationStatus==='unpriced'&&value?.selectable===false&&value?.automaticCombatReady===false&&Array.isArray(value?.pivotCost)))issues.push({path:'ship',message:'Unpriced scenario valuation and scalar pivot cost require exact Regeneration Outpost source'});
  if(value?.shadowEquipment&&!value.shadowEquipment.phasingDriveId&&!reviewedShadowOutpostProfile(value))issues.push({path:'ship.shadowEquipment.phasingDriveId',message:'Physical phasing drive mapping required outside the reviewed stationary Outpost'});
  return {valid:issues.length===0,issues};
 }
