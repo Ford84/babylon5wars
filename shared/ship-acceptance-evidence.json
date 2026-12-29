@@ -3451,6 +3451,18 @@
         "schematic": "cd8a5092672e0be43c5d4ff6d100a52767b4481bcbe2b449ebff373eb5dffc59",
         "editable": "7abdcd13134c1740367b5eac71340f91d20b21dbfeff38f0e7eddd8cbf037647"
       }
+    },
+    "raider-battlewagon-v3-2e-sf": {
+      "approvalMode": "source-reviewed",
+      "hullId": "raider-battlewagon-v3-2e-sf",
+      "dataRevision": 1,
+      "sourceSha256": "5aff058121a4d6ab365db7cc42fcb48f9ae65d2adbd94c283b632df31f8c0749",
+      "sourceReview": "Compared Raider Battlewagon Version 3: 2E/SF PDF page 1 against the ship record and both SVGs. Reviewed the printed specifications, movement table, hull and shuttle complements, physical systems and armour, 522 ship damage cells, hit chart intervals, the 13 numbered weapon mounts and printed firing sectors. Weapon cards were compared with existing catalogue profiles. The Second Edition Rules Compendium PDF page 169 states fighter costs are separate. Rendered the editable and outlined SVGs with CairoSVG at 1224 by 1584 using the project font directory and compared their title, movement table, armour and mount numbers, labels, weapon sectors and damage geometry against the source. The original PDF fonts are unembedded. The editable SVG retains positioned text and project font mappings; the outlined SVG uses project font outlines. Browser-based game SCS and interactive damage/targeting verification were not performed.",
+      "recordSha256": "4030db631c6750cdb399d1639eaaec5d898e4e1e65d1788c28a046b8da011d42",
+      "assets": {
+        "schematic": "5535ec50a1f8c204502fecbafb8f27919cddb86e152496e3a8a4187187418ecb",
+        "editable": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f"
+      }
     }
   }
 }
