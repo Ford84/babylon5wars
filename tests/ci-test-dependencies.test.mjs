@@ -126,3 +126,9 @@ test('jump placement, forced transit and reinforcements select their integrated 
 });
 
 test('unit-test changes select only the edited unit tests, without implicit domain expansion',()=>{const paths=['tests/centurion-preparation.test.mjs','tests/shadow-patrol-source-acceptance.test.mjs','tests/planet-killer-stage5.test.mjs'];assert.deepEqual(domainTestPlan(paths).tests,[...paths].sort());});
+test('blast rules changes select weapon and AI coverage',()=>{
+ for(const path of ['shared/freedom-refit-weapon-rules.mjs','shared/weapons/freedom-refit-cards.mjs','shared/battle-ai-combat.mjs']){
+  const plan=domainTestPlan([path]);
+  for(const suite of ['blast-cannons','blast-ui-render','freedom-refit-weapon-rules','battle-ai-combat'])assert.ok(plan.tests.includes('tests/'+suite+'.test.mjs'));
+ }
+});

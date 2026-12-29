@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('blast-cannons',/^(?:shared\/(?:freedom-refit-weapon-rules|battle-ai-combat)\.mjs|shared\/weapons\/freedom-refit-cards\.mjs|src\/(?:FleetSetup|WeaponActions)\.jsx|tests\/(?:blast-cannons|blast-ui-render)\.test\.mjs)$/,'blast-cannons blast-ui-render freedom-refit-weapon-rules battle-ai-combat'),
  entry('tirrith-patrols',/^(?:shared\/(?:tirrith-patrols|tirrith-patrol-deployment|tirrith-layout|battle-initialisation|automated-battle|battle-view|map-unit-layout)\.mjs|src\/(?:main|Map2D|Map3D)\.jsx|src\/map-unit-size\.mjs|tests\/tirrith-patrols\.test\.mjs)$/,"tirrith-patrols"),
  entry('raider-carrier-model',/^(?:src\/raider-carrier-deck\.mjs|public\/models\/ships\/raider-strike-carrier\.glb\.gz)$/,'raider-carrier-model'),
  entry('churio-bonus-options',/^(?:shared\/(?:churio-bonuses|churio-battle-damage|hull-registry|battle-initialisation|fleet-setup|private-fleet)\.mjs|worker\/(?:staging-routes|private-fleet)\.mjs|src\/FleetSetup\.jsx|tests\/churio-bonuses\.test\.mjs)$/,"churio-bonuses churio-fleet private-fleet fleet-setup"),

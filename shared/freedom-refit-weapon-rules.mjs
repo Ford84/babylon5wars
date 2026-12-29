@@ -17,7 +17,7 @@ export function useFlak(state,turn,mode){
 export const blastProfiles=Object.freeze({
  'light-blast-cannon':Object.freeze({damage:3,maximum:4,penetratingBonus:1,penetratingCost:5,clusterCost:4,defaultCapacity:30}),
  'medium-blast-cannon':Object.freeze({damage:5,maximum:5,penetratingBonus:2,penetratingCost:10,clusterCost:8,defaultCapacity:20}),
- 'heavy-blast-cannon':Object.freeze({damage:8,maximum:6,penetratingBonus:4,penetratingCost:20,clusterCost:12,defaultCapacity:10})
+ 'heavy-blast-cannon':Object.freeze({damage:8,maximum:6,penetratingBonus:4,penetratingCost:20,clusterCost:12,defaultCapacity:null})
 });
 export const isBlastWeapon=id=>Object.hasOwn(blastProfiles,id);
 export const blastAmmoTypes=id=>isBlastWeapon(id)?['basic','penetrating','cluster']:[];
