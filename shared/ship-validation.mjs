@@ -1,3 +1,4 @@
+import {customGeometryDraftIssues,isCustomGeometryDraftSystem} from './custom-geometry-review.mjs';
 import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
 import {validCompositeArc} from './hex-lane-arcs.mjs';
 import {isShadowCapitalSource,shadowCapitalProfileIssues,reviewedShadowCapitalProfile} from './shadow-capital-profile.mjs';
@@ -29,6 +30,7 @@ export function validateShipRecord(ship){
  const array=(v)=>Array.isArray(v)?v:[];
  const unique=(items,path)=>{const seen=new Set();for(const item of items){if(typeof item?.id!=='string'||!item.id||seen.has(item.id))bad(path,'Missing or duplicate ID: '+item?.id);seen.add(item?.id);}return seen;};
  if(!ship||typeof ship!=='object')return {valid:false,issues:[{path:'ship',message:'Missing ship record'}],warnings};
+ for(const issue of customGeometryDraftIssues(ship))bad(issue.path,issue.message);
  for(const issue of capacitorHullIssues(ship,{allowActive:reviewedVorlonCapacitorProfile(ship)&&ship.importContractVersion===2&&ship.activationEvidence?.approvalMode==='source-reviewed'&&!activationEvidenceProblems(ship).length}))bad(issue.path,issue.message);
  const fixedGate=ship.id==='civilian-fixed-jump-gate'&&ship.source?.sha256==='a760fcbab79b81af97600001057c029b1c27edb86549e2f030b4bdd2280813cb'&&String(ship.source.page)==='118'&&ship.class==='enormous'&&ship.combatPoints===null&&ship.selectable===false&&ship.automaticCombatReady===false;
  if(!fixedGate&&ship.serviceYear===null&&!isCapacitorHull(ship)&&!isShadowPatrolSource(ship)&&!isShadowDestroyerSource(ship)&&!isShadowCapitalSource(ship)&&!reviewedShadowOutpostProfile(ship))bad('serviceYear','Null service year requires an explicitly reviewed Ancient or Primordial source');
@@ -62,13 +64,13 @@ export function validateShipRecord(ship){
   const p='scs.systems.'+s.id;
   if(!integer(s.armour))bad(p+'.armour','Expected nonnegative integer');
   if(!integer(s.boxes,1)||array(s.damageBoxes).length!==s.boxes||array(s.rows).some(v=>!integer(v,1))||array(s.rows).reduce((a,b)=>a+b,0)!==s.boxes)bad(p,'Damage track count mismatch');
-  if(s.verified!==true)bad(p,'System not verified');
+  if(s.verified!==true&&!isCustomGeometryDraftSystem(ship,s))bad(p,'System not verified');
   if(s.kind==='grappling-claw'&&!verifiedClaw(s))bad(p,'Claw requires verified arc and zero power');
   for(const b of array(s.damageBoxes)){const r=b.rect;if(!Array.isArray(r)||r.length!==4||!r.every(Number.isFinite)||r[2]<=r[0]||r[3]<=r[1])bad(p,'Invalid damage rectangle');else{const key=r.join(',');if(boxes.has(key))bad(p,'Duplicate damage rectangle');boxes.add(key);}total++;}
  }
  if(ship.damageDiagram?.totalBoxes!==total)bad('damageDiagram.totalBoxes','Whole-sheet count mismatch');
  for(const w of weapons){const p='weapons.'+w.id;if(!integer(w.powerRequired))bad(p,'Invalid power requirement');if(!Array.isArray(w.fireControl)||w.fireControl.length!==3||w.fireControl.some(v=>v!==null&&!Number.isFinite(v)))bad(p,'Invalid fire control');if(!array(w.firingOptions).length&&!(w.id==='planet-cracker-beam'&&reviewedPlanetKillerProfile(ship)))bad(p,'Missing firing options');const count=mounts.filter(m=>m.weaponId===w.id).length;if(w.mounts!==undefined&&w.mounts!==count)warn(p,'Declared mount count differs from mount records');}
- for(const m of mounts){const p='weaponMounts.'+m.id,s=systems.find(x=>x.id===m.id);if(!weaponIds.has(m.weaponId))bad(p,'Unknown weapon');if(!s||s.kind!=='weapon'||s.armour!==m.armour||s.boxes!==m.damageBoxes||s.weaponCardId!==m.weaponId)bad(p,'System/mount mismatch');if(!integer(m.mountNumber,1)||numbers.has(m.mountNumber))bad(p,'Invalid or duplicate mount number');numbers.add(m.mountNumber);if(!planetKillerSpecialMount(ship,m)&&(!m.arc?.verified||![m.arc.start,m.arc.end,m.arc.coverageDegrees].every(Number.isFinite)||m.arc.coverageDegrees<=0||m.arc.coverageDegrees>360||!validCompositeArc(m.arc)))bad(p,'Invalid or unverified arc');}
+ for(const m of mounts){const p='weaponMounts.'+m.id,s=systems.find(x=>x.id===m.id);if(!weaponIds.has(m.weaponId))bad(p,'Unknown weapon');if(!s||s.kind!=='weapon'||s.armour!==m.armour||s.boxes!==m.damageBoxes||s.weaponCardId!==m.weaponId)bad(p,'System/mount mismatch');if(!integer(m.mountNumber,1)||numbers.has(m.mountNumber))bad(p,'Invalid or duplicate mount number');numbers.add(m.mountNumber);if(!planetKillerSpecialMount(ship,m)&&(!(m.arc?.verified===true||m.arc?.verified===false&&isCustomGeometryDraftSystem(ship,s)&&/^[a-f0-9]{64}$/.test(ship.geometryProvenance?.mountDigest??'')&&typeof m.arc.source==='string'&&m.arc.source.length>0)||![m.arc.start,m.arc.end,m.arc.coverageDegrees].every(Number.isFinite)||m.arc.coverageDegrees<=0||m.arc.coverageDegrees>360||!validCompositeArc(m.arc)))bad(p,'Invalid or unverified arc');}
  for(const s of systems.filter(x=>x.kind==='weapon'))if(!mounts.some(m=>m.id===s.id))bad('scs.systems.'+s.id,'Missing weapon mount');
  const lcv=isLightCombatVessel(ship),osat=isOrbitalSatellite(ship),base=isStarbase(ship);
  if(ship.decelerationCost!==undefined&&(!integer(ship.decelerationCost,1)||base||osat))bad('decelerationCost','Separate positive printed deceleration cost requires a mobile hull');

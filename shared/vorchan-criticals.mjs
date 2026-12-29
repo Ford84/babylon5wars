@@ -1,4 +1,6 @@
 import {hullSystems,hullWeapon} from './vorchar.mjs';
+import {hullProfile} from './hull-registry.mjs';
+import {isRuntimeGeometrySystem} from './custom-geometry-review.mjs';
 // 2nd Edition Rules Compendium, CRITICAL HITS, Basic Weapon Criticals.
 // Pure critical resolution for the Vorchan's verified weapon tracks. Other
 // system criticals must be routed through their own published charts.
@@ -21,8 +23,8 @@ export function weaponCritical({systemId,roll,marked,modifier=0,alreadyDestroyed
 }
 export function criticalCandidatesForTurn({before,after}){
  if(!before?.tracks||!after?.tracks)throw new RangeError('Damage states required');
- return hullSystems(after.libraryId).filter(s=>s.kind!=='structure'&&s.kind!=='passengers'&&s.verified&&integer(s.boxes)&&before.tracks[s.id]&&after.tracks[s.id]&&after.tracks[s.id].marked>before.tracks[s.id].marked&&after.tracks[s.id].marked<s.boxes)
- .map(s=>({systemId:s.id,kind:s.kind,marked:after.tracks[s.id].marked,criticalChart:s.kind==='weapon'?'basic_weapon':'requires_verified_chart'}));
+ return hullSystems(after.libraryId).filter(s=>s.kind!=='structure'&&s.kind!=='passengers'&&isRuntimeGeometrySystem(hullProfile(after.libraryId),s)&&integer(s.boxes)&&before.tracks[s.id]&&after.tracks[s.id]&&after.tracks[s.id].marked>before.tracks[s.id].marked&&after.tracks[s.id].marked<s.boxes)
+ .map(s=>({systemId:s.id,kind:s.kind,marked:after.tracks[s.id].marked,criticalChart:s.kind==='weapon'&&s.verified?'basic_weapon':'requires_verified_chart'}));
 }
 export function applyWeaponCriticalEffects({rangePenaltyPerHex,damageDice,criticalEffects=[]}){
  if(!integer(rangePenaltyPerHex)||rangePenaltyPerHex>=0||!Array.isArray(damageDice)||damageDice.some(n=>!integer(n)||n<1))throw new RangeError('Invalid weapon stats');

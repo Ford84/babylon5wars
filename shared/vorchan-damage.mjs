@@ -1,3 +1,4 @@
+import {isRuntimeGeometrySystem} from './custom-geometry-review.mjs';
 import {SIDE_ONLY_HIT_ROUTING,sideOnlyFacing,sideOnlyPiercing} from './hull-hit-routing.mjs';
 import {primordialPilotProtection} from './shadow-primordial.mjs';
 import {applyIonicPowerAndNacelleHit} from './permanent-power-loss.mjs';
@@ -59,7 +60,7 @@ function structureDestroyed(state,systems,section){
 
 export function initialVorchanDamage(libraryId){
  const hull=hullProfile(libraryId),regenerative=regenerativeConfig(hull),warp=initialBattleWarp(hull);
- return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),...newSpecialistDamage(hull),...(hull?.ablativeReserves?{ablativeReserves:initialAblativeReserves(hull.ablativeReserves)}:{}),...(regenerative?{regenerativeShields:initialRegenerativeShields(regenerative)}:{}),...(warp?{warpDrive:warp}:{}),tracks:Object.fromEntries(hullSystems(libraryId).filter(s=>s.verified&&int(s.boxes)&&int(s.armour)).map(s=>[s.id,{marked:0}])),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};
+ return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),...newSpecialistDamage(hull),...(hull?.ablativeReserves?{ablativeReserves:initialAblativeReserves(hull.ablativeReserves)}:{}),...(regenerative?{regenerativeShields:initialRegenerativeShields(regenerative)}:{}),...(warp?{warpDrive:warp}:{}),tracks:Object.fromEntries(hullSystems(libraryId).filter(s=>isRuntimeGeometrySystem(hull,s)&&int(s.boxes)&&int(s.armour)).map(s=>[s.id,{marked:0}])),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};
 }
 export function damageSystemCandidates(token,section,libraryId){
  const systems=new Map(hullSystems(libraryId).map(s=>[s.id,s]));
@@ -147,7 +148,7 @@ export function rollVorchanDamage({dice,...args}){
 }
 function applyToTrack(next,id,damage,plasma,trace,systems,{matter=false,plasmaStream=false,noOverkill=false,armourPaid=[],adaptiveArmour=0,armourMultiplier=1,advanced=false,firstOneWeapon=false,weaponCategory=null,armourBypass=false,ignorePermanentArmour=false,hardened=false,flash=false,rakingSubVolley=false,specialistPort=null,hitSection=null}={}){
  const s=systems.get(id);
- if(!s?.verified||!int(s.boxes)||!int(s.armour)||!next.tracks[id])throw new RangeError('Unverified SCS damage track '+id);
+ if(!isRuntimeGeometrySystem(hullProfile(next.libraryId),s)||!int(s.boxes)||!int(s.armour)||!next.tracks[id])throw new RangeError('Unverified SCS damage track '+id);
  const previous=next.tracks[id].marked;
  const remaining=Math.max(0,s.boxes-previous);
  if(remaining===0)return damage;
@@ -245,7 +246,7 @@ export function vorchanPostTurnStructureLoss(state){
  const h=hullProfile(state.libraryId),lost=isStarbase(h)?[...new Set([...(next.destroyedSections??[]),...(next.sectionsLost??[])])]:next.destroyedSections??[];
  if(next.ablativeReserves)next.ablativeReserves=discardAblativeSections(next.ablativeReserves,lost);
  for(const s of hullSystems(state.libraryId).filter(s=>baseSystemLost(h,s,lost))){
-  if(!s.verified||!next.tracks[s.id])throw new RangeError('Unverified track prevents automatic section loss: '+s.id);
+  if(!isRuntimeGeometrySystem(h,s)||!next.tracks[s.id])throw new RangeError('Unverified track prevents automatic section loss: '+s.id);
   const mount=h?.weaponMounts?.find(m=>m.id===s.id);
   if(mount?.attachedSections&&!attachmentSectionsDestroyed(mount,next.destroyedSections))continue;
   next.tracks[s.id].marked=systemDamageCapacity(h,s);
@@ -274,7 +275,7 @@ export function applyShadowRecoveryOverflow(state,amount,systemId,turn){
  const h=hullProfile(state?.libraryId);
  if(!h?.shadow?.fighterBomb||!h.shadowEquipment||state.shipDestroyed||!int(amount,1)||!int(turn,1))throw new RangeError('Reviewed canonical Fighter Bomb recovery required');
  const next=structuredClone(state),systems=new Map(hullSystems(state.libraryId).map(s=>[s.id,{...s,boxes:systemDamageCapacity(h,s),armour:s.armour}])),s=systems.get(systemId),primary=[...systems.values()].find(s=>s.kind==='structure'&&s.section==='primary'),trace=[];
- if(!s?.verified||!primary||next.tracks[systemId]?.marked>=s.boxes)throw new RangeError('Recovery overflow requires surviving physical system');
+ if(!isRuntimeGeometrySystem(h,s)||!primary||next.tracks[systemId]?.marked>=s.boxes)throw new RangeError('Recovery overflow requires surviving physical system');
  let remaining=applyToTrack(next,systemId,amount,false,trace,systems,{armourBypass:true});
  if(remaining&&primary.id!==systemId&&!next.shipDestroyed)remaining=applyToTrack(next,primary.id,remaining,false,trace,systems,{armourBypass:true});
  next.shipDestroyed=!!next.shipDestroyed||next.tracks[primary.id].marked>=primary.boxes||systems.has('reactor')&&next.tracks.reactor?.marked===systems.get('reactor')?.boxes&&reactorDestroysHull(h);
@@ -287,7 +288,7 @@ export function applyShadowRecoveryOverflow(state,amount,systemId,turn){
 export function applyCapturedHangarDamage(state,hangarId,structureId,damage){
  // Legacy Vorchan damage journals intentionally omit libraryId.
  const libraryId=state?.libraryId??LIB.id,h=hullProfile(libraryId),systems=new Map(hullSystems(libraryId).map(x=>[x.id,{...x,boxes:systemDamageCapacity(h,x)}])),bay=systems.get(hangarId),structure=systems.get(structureId);
- if(!h||state.shipDestroyed||!int(damage)||bay?.kind!=='hangar'||structure?.kind!=='structure'||bay.section!==structure.section||!bay.verified||!structure.verified||state.tracks[hangarId]?.marked>=bay.boxes||h.shadowEquipment||isStarbase(h))throw new RangeError('Verified live ordinary hangar and supporting structure required');
+ if(!h||state.shipDestroyed||!int(damage)||bay?.kind!=='hangar'||structure?.kind!=='structure'||bay.section!==structure.section||!isRuntimeGeometrySystem(h,bay)||!isRuntimeGeometrySystem(h,structure)||state.tracks[hangarId]?.marked>=bay.boxes||h.shadowEquipment||isStarbase(h))throw new RangeError('Verified live ordinary hangar and supporting structure required');
  const next=structuredClone(state),trace=[];
  let remaining=damage;
  if(remaining)remaining=applyToTrack(next,hangarId,remaining,false,trace,systems,{armourBypass:true});
