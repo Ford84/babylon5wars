@@ -34,6 +34,21 @@ def hit_charts_module():
     return module
 
 @lru_cache(maxsize=1)
+def component_geometry_module():
+    spec=importlib.util.spec_from_file_location("scs_component_geometry",pathlib.Path(__file__).with_name("component-geometry.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def geometry_entry(entry, item, defaults):
+    """Resolve an optional custom geometry without altering the catalogue record."""
+    spec=item.get("geometry",defaults.get(entry["id"]))
+    if spec is None or spec is False: return entry,None
+    if entry.get("kind")!="ship-component":
+        raise ValueError("Component geometry requires a ship component")
+    return {**entry,"viewBox":component_geometry_module().dimensions(spec)},spec
+
+@lru_cache(maxsize=1)
 def component_key_module():
     spec=importlib.util.spec_from_file_location("scs_component_key",pathlib.Path(__file__).with_name("component-key.py"))
     module=importlib.util.module_from_spec(spec)
@@ -321,10 +336,15 @@ def arc_metadata(entry):
     return {"start":start,"end":360 if coverage==360 else end,
             "coverageDegrees":coverage,"verified":False}
 
-def place(parent, entry, item, index, used_ids, weapon_card_id=None):
+def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=None):
     x,y = finite(item["x"]),finite(item["y"])
     vx,vy,w,h = rect(entry["viewBox"])
-    source = fragment(entry,item.get("fields"))
+    if geometry is not None:
+        if item.get("fields"): raise ValueError("Generated component geometry does not accept SVG fields")
+        source=ET.Element(S+"svg")
+        source.append(component_geometry_module().render(geometry))
+    else:
+        source = fragment(entry,item.get("fields"))
     prefix = f"scscat-{index}-"
     ids = {n.get("id"):prefix+n.get("id") for n in source.iter() if n.get("id")}
     if len(set(ids.values())) != len(ids) or any(v in used_ids for v in ids.values()):
@@ -349,6 +369,8 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None):
         "transform":f"translate({x-vx:.15g} {y-vy:.15g})",
         "data-catalogue-id":entry["id"],"data-catalogue-kind":entry["kind"],
         "data-catalogue-box":f"{x:.15g} {y:.15g} {w:.15g} {h:.15g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+    if geometry is not None:
+        group.set("data-component-geometry",component_geometry_module().metadata(geometry))
     critical=critical_link(entry)
     if critical:
         group.set("data-critical-table-id",critical["tableId"])
@@ -417,6 +439,13 @@ def compose(plan, base=None, template=None):
         occupied.extend(rect(r) for r in layout.get("reserved",[]))
     present,existing_boxes=existing_weapon_cards(root,base,plan,entries)
     occupied.extend(existing_boxes)
+    geometry_defaults=plan.get("componentGeometry",{})
+    if not isinstance(geometry_defaults,dict):
+        raise ValueError("Expected componentGeometry catalogue ID mapping")
+    for cid,spec in geometry_defaults.items():
+        if cid not in entries or entries[cid].get("kind")!="ship-component":
+            raise ValueError("Invalid componentGeometry catalogue ID: "+str(cid))
+        if spec is not False: component_geometry_module().layout(spec)
     required={}
     bindings=dict(present)
     # Honour explicitly placed cards even when they occur after their mounts.
@@ -425,7 +454,7 @@ def compose(plan, base=None, template=None):
         if card.get("kind")=="weapon-card" and card.get("weaponId"):
             bindings.setdefault(card["weaponId"],card["id"])
     def insert(item,index):
-        entry=entries[item["id"]]
+        entry,geometry=geometry_entry(entries[item["id"]],item,geometry_defaults)
         x,y=finite(item["x"]),finite(item["y"])
         _,_,w,h=rect(entry["viewBox"])
         box=(x,y,w,h)
@@ -441,15 +470,17 @@ def compose(plan, base=None, template=None):
         if any(overlaps(box,r) for r in occupied):
             raise ValueError("Placement overlaps a reserved area: "+entry["id"])
         place(root,entry,item,index,used_ids,
-              bindings.get(entry.get("weaponId")) if entry.get("systemKind")=="weapon" else None)
+              bindings.get(entry.get("weaponId")) if entry.get("systemKind")=="weapon" else None,
+              geometry=geometry)
         occupied.append(box)
     for i,item in enumerate(plan.get("placements",[])):
         if item.get("id") not in entries:
             raise ValueError("Unknown catalogue ID: " + str(item.get("id")))
         entry=entries[item["id"]]
+        placement_entry,_=geometry_entry(entry,item,geometry_defaults)
         if "region" in item:
             if not layout: raise ValueError("Named regions require a template")
-            item=templates_module().locate(item,entry,layout,occupied)
+            item=templates_module().locate(item,placement_entry,layout,occupied)
         if entry["kind"]=="weapon-card" and entry.get("weaponId"):
             if entry["weaponId"] in present:continue
             present[entry["weaponId"]]=entry["id"]
@@ -565,6 +596,23 @@ def validate_template_sheet(root):
                      n.get("data-critical-weapon-id")!=link.get("weaponId") or
                      n.get("data-critical-weapon-candidates")!=candidates):
             raise ValueError("Component critical link mismatch: "+n.get("data-catalogue-id"))
+        geom=n.get("data-component-geometry")
+        generated_geometry=[c for c in n.iter() if c.get("data-generated-component-geometry")]
+        if geom is not None or generated_geometry:
+            if not entry or entry.get("kind")!="ship-component" or geom is None or len(generated_geometry)!=1:
+                raise ValueError("Invalid component geometry metadata")
+            spec=json.loads(geom)
+            cg=component_geometry_module()
+            expected=cg.render(spec)
+            if ET.tostring(expected)!=ET.tostring(generated_geometry[0]):
+                raise ValueError("Generated component geometry differs from its data")
+            box=rect(list(map(float,n.get("data-catalogue-box","").split())))
+            dims=cg.dimensions(spec)
+            if any(abs(a-b)>1e-6 for a,b in zip(box[2:],dims[2:])):
+                raise ValueError("Generated component geometry bounds differ")
+            transform=f"translate({box[0]:.15g} {box[1]:.15g})"
+            if n.get("transform")!=transform:
+                raise ValueError("Generated component geometry position differs")
         box=rect(list(map(float,n.get("data-catalogue-box","").split())))
         if not tm.contains(viewport,box) or any(overlaps(box,r) for r in occupied):
             raise ValueError("Overlapping or out-of-page placement: "+n.get("data-catalogue-id"))
