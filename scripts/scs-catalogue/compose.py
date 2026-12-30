@@ -103,9 +103,45 @@ def component_geometry_module():
     spec.loader.exec_module(module)
     return module
 
+@lru_cache(maxsize=1)
+def component_library():
+    spec=importlib.util.spec_from_file_location("scs_component_library",pathlib.Path(__file__).with_name("component-library.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ComponentLibrary()
+
+def structure_geometry(entry,structure):
+    """Draw editable hull damage blocks for a registered structure component."""
+    kind=entry.get("systemKind") or (critical_link(entry) or {}).get("systemKind")
+    if entry.get("kind")!="ship-component" or kind!="structure":
+        raise ValueError("Hull structure requires a structure catalogue component")
+    if not isinstance(structure,dict) or structure.get("section") not in (
+            "forward","port","starboard","aft","primary"):
+        raise ValueError("Hull structure requires a valid section")
+    spec={k:v for k,v in structure.items() if k!="section"}
+    if "cellIds" not in spec:
+        raise ValueError("Hull structure requires source damage cell IDs")
+    spec.setdefault("outline","rectangular")
+    component_geometry_module().layout(spec)
+    return spec
+
 def geometry_entry(entry, item, defaults):
     """Resolve an optional custom geometry without altering the catalogue record."""
-    spec=item.get("geometry",defaults.get(entry["id"]))
+    approved=item.get("approvedArtwork",False)
+    if type(approved) is not bool: raise ValueError("Invalid approvedArtwork flag")
+    if approved:
+        if entry.get("kind")!="ship-component" or "structure" in item or "geometry" in item or entry["id"] in defaults:
+            raise ValueError("Approved artwork requires an unmodified ship component")
+        selected=component_library().selection(entry["id"])
+        if selected["reviewStatus"]!="approved": raise ValueError("Component requires visual approval: "+entry["id"])
+        return {**entry,"viewBox":selected["viewBox"],"sha256":selected["sourceSha256"],
+                "_approvedArtwork":selected["selectionSha256"]},None
+    if "structure" in item:
+        if "geometry" in item or entry["id"] in defaults:
+            raise ValueError("Choose structure or component geometry")
+        spec=structure_geometry(entry,item["structure"])
+    else:
+        spec=item.get("geometry",defaults.get(entry["id"]))
     if spec is None or spec is False: return entry,None
     if entry.get("kind")!="ship-component":
         raise ValueError("Component geometry requires a ship component")
@@ -423,7 +459,11 @@ def prefix_source(source,prefix,used_ids):
 def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=None, assembly=None, mount_spec=None):
     x,y = finite(item["x"]),finite(item["y"])
     vx,vy,w,h = rect(entry["viewBox"])
-    if assembly is not None:
+    if entry.get("_approvedArtwork"):
+        if assembly is not None or geometry is not None or item.get("fields"):
+            raise ValueError("Approved artwork cannot be reconstructed or edited")
+        source=component_library().export(entry["id"])
+    elif assembly is not None:
         if item.get("fields"): raise ValueError("Mount assembly does not accept SVG fields")
         source=assembly
     elif geometry is not None:
@@ -438,6 +478,8 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=No
         "data-catalogue-id":entry["id"],"data-catalogue-kind":entry["kind"],
         "data-catalogue-index":str(index),
         "data-catalogue-box":f"{x:.15g} {y:.15g} {w:.15g} {h:.15g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+    if entry.get("_approvedArtwork"):
+        group.set("data-approved-artwork",entry["_approvedArtwork"])
     if item.get("_autoPlaced"): group.set("data-auto-placement","1")
     if "armourClean" in item:
         if type(item["armourClean"]) is not bool or entry["kind"]!="ship-component":
@@ -445,6 +487,8 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=No
         if item["armourClean"]: group.set("data-armour-clean","true")
     if geometry is not None:
         group.set("data-component-geometry",component_geometry_module().metadata(geometry))
+    if "structure" in item:
+        group.set("data-hull-structure",json.dumps(item["structure"],sort_keys=True,separators=(",",":")))
     if mount_spec is not None:
         group.set("data-mount-assembly",weapon_mounts_module().metadata(mount_spec))
         group.set("data-mount-instance",str(index))
@@ -529,6 +573,9 @@ def armour_targets(root):
 
 def compose(plan, base=None, template=None):
     entries = catalogue()
+    for item in plan.get("placements",[]):
+        if item.get("approvedArtwork") is True and item.get("id") in entries:
+            geometry_entry(entries[item["id"]],item,plan.get("componentGeometry",{}))
     selected=template or plan.get("template")
     if template and plan.get("template") and template!=plan["template"]:
         raise ValueError("Conflicting sheet templates")
@@ -576,7 +623,8 @@ def compose(plan, base=None, template=None):
         items=ck.resolve(plan,entries,critical_link,weapon_records())
         root.set("data-component-key-version","0" if items is None else "1")
         if items is not None:
-            bottom=ck.render(root,items,layout,entries,artwork_module(),fragment,templates_module().text_width)
+            bottom=ck.render(root,items,layout,entries,artwork_module(),fragment,templates_module().text_width,
+                         component_library() if any(i.get("approvedArtwork") for i in items) else None)
             layout["regions"]["legend"]["bounds"][3]=bottom-layout["regions"]["legend"]["bounds"][1]
     viewport = rect(list(map(float,root.get("viewBox","").replace(","," ").split())))
     used_ids = {n.get("id") for n in root.iter() if n.get("id")}
@@ -652,11 +700,16 @@ def compose(plan, base=None, template=None):
               bindings.get(entry.get("weaponId")) if entry.get("systemKind")=="weapon" else None,
               geometry=geometry,assembly=assembly,mount_spec=mount_spec)
         occupied.append(box)
+    structure_cells=set()
     for i,item in enumerate(plan.get("placements",[])):
         if item.get("id") not in entries:
             raise ValueError("Unknown catalogue ID: " + str(item.get("id")))
         entry=entries[item["id"]]
         placement_entry,geometry=geometry_entry(entry,item,geometry_defaults)
+        if "structure" in item:
+            cells=set(item["structure"]["cellIds"])
+            if cells & structure_cells: raise ValueError("Duplicate hull structure cell ID")
+            structure_cells.update(cells)
         mount_spec=mounts.get(i)
         auto=(placement_config is not None and placement_config["enabled"] and
               entry.get("systemKind")=="weapon" and "x" not in item and
@@ -784,10 +837,13 @@ def validate_template_sheet(root):
               "labels":{i["catalogueId"]:i["label"] for i in items},
               "icons":{i["catalogueId"]:i["icon"] for i in items}}
         ck=component_key_module()
-        resolved=ck.resolve({"componentKey":spec},catalogue(),critical_link,weapon_records())
+        approved_placements=[{"id":n.get("data-catalogue-id"),"approvedArtwork":True}
+                             for n in root.iter() if n.get("data-approved-artwork")]
+        resolved=ck.resolve({"componentKey":spec,"placements":approved_placements},catalogue(),critical_link,weapon_records())
         if resolved!=items: raise ValueError("Component key identities differ from catalogue")
         expected=tm.shell(m)
-        bottom=ck.render(expected,resolved,m,catalogue(),artwork_module(),fragment,tm.text_width)
+        bottom=ck.render(expected,resolved,m,catalogue(),artwork_module(),fragment,tm.text_width,
+                         component_library() if approved_placements else None)
         expected_group=next(n for n in expected.iter() if n.get("data-generated-component-key"))
         if ET.tostring(expected_group)!=ET.tostring(keys[0]):
             raise ValueError("Component key artwork differs from its data")
@@ -802,6 +858,7 @@ def validate_template_sheet(root):
     card_area_box=rect(m["regions"]["weaponCards"]["bounds"])
     cards=set()
     mount_numbers=set()
+    structure_cells=set()
     for n in root.iter():
         if not n.get("data-catalogue-id"): continue
         entry=catalogue().get(n.get("data-catalogue-id"))
@@ -838,6 +895,32 @@ def validate_template_sheet(root):
                 raise ValueError("Generated mount assembly bounds differ")
             if n.get("transform")!=f"translate({box[0]:.15g} {box[1]:.15g})":
                 raise ValueError("Generated mount assembly position differs")
+        approved=n.get("data-approved-artwork")
+        if approved is not None:
+            if not entry or entry.get("kind")!="ship-component":
+                raise ValueError("Invalid approved artwork component")
+            selected=component_library().selection(entry["id"])
+            if selected["reviewStatus"]!="approved" or selected["selectionSha256"]!=approved:
+                raise ValueError("Approved artwork selection differs")
+            expected=component_library().export(entry["id"])
+            instance=n.get("data-catalogue-index","")
+            if not re.fullmatch(r"[0-9]+",instance): raise ValueError("Invalid approved artwork index")
+            prefix_source(expected,"scscat-"+instance+"-",set())
+            if [ET.tostring(c) for c in expected]!=[ET.tostring(c) for c in n]:
+                raise ValueError("Approved vector artwork differs from source")
+            box=rect(list(map(float,n.get("data-catalogue-box","").split())))
+            if any(abs(a-b)>1e-6 for a,b in zip(box[2:],selected["viewBox"][2:])):
+                raise ValueError("Approved artwork bounds differ")
+        structure=n.get("data-hull-structure")
+        if structure is not None:
+            if not entry: raise ValueError("Unknown hull structure component")
+            structure_data=json.loads(structure)
+            expected_structure=structure_geometry(entry,structure_data)
+            cells=set(structure_data["cellIds"])
+            if cells & structure_cells: raise ValueError("Duplicate hull structure cell ID")
+            structure_cells.update(cells)
+            if n.get("data-component-geometry")!=component_geometry_module().metadata(expected_structure):
+                raise ValueError("Hull structure geometry differs from its data")
         geom=n.get("data-component-geometry")
         generated_geometry=[c for c in n.iter() if c.get("data-generated-component-geometry")]
         if geom is not None or generated_geometry:
@@ -1085,4 +1168,5 @@ def main():
 
 if __name__=="__main__":
     main()
+
 
