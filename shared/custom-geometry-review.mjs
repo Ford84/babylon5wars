@@ -1,3 +1,4 @@
+import {isReleasedCustomConversion} from './reviewed-custom-conversions.mjs';
 // Portable structural checks. Import-time digest verification is performed by
 // scripts/custom-geometry-digest.mjs. Custom records remain disabled.
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -6,7 +7,7 @@ const sha=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 
 export function isCustomGeometryDraftSystem(ship,system){
  const p=ship?.geometryProvenance;
- return ship?.selectable===false&&ship?.automaticCombatReady===false&&
+ return (ship?.selectable===false&&ship?.automaticCombatReady===false||isReleasedCustomConversion(ship))&&
   p?.mode==='custom-conversion'&&system?.verified===false&&text(system.id)&&
   object(p.systemDigests)&&Object.hasOwn(p.systemDigests,system.id)&&sha(p.systemDigests[system.id]);
 }
@@ -30,7 +31,7 @@ export function customGeometryDraftIssues(ship){
  if(!text(p.sourceReference))bad('geometryProvenance.sourceReference','Source reference required');
  if(p.reviewStatus==='reviewed'&&(!text(p.reviewReference)||!text(p.reviewedBy)))
   bad('geometryProvenance','Reviewed status requires a review reference and reviewer');
- if(ship.selectable!==false||ship.automaticCombatReady!==false)
+ if((ship.selectable!==false||ship.automaticCombatReady!==false)&&!isReleasedCustomConversion(ship))
   bad('geometryProvenance','Custom geometry must remain disabled for activation');
  if(ship.damageDiagram?.verifiedIndividualBoxes!==false||ship.damageDiagram?.verifiedArmour!==false)
   bad('damageDiagram','Custom geometry cannot claim published-source verification');
