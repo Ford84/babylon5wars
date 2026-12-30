@@ -26,7 +26,9 @@ through zero. `arc-000-000` is the full 360° symbol. There are 31 direct
 source selections and 42 rotated selections. Rotated selections retain the
 source hex grid upright and rotate the shaded sector around its hub. Every
 symbol contains a shading layer followed by seven source hex outlines, so
-the grid remains visible over the shading.
+the grid remains visible over the shading. All references now use the same
+source grid, centred on the same point, in a 20 × 20 SVG viewBox. The sector
+is scaled uniformly about its hub to match the reference grid.
 
 ```sh
 npm run catalogue:scs -- list --kind weapon-arc
@@ -46,6 +48,7 @@ installed. The scanner checks the original path geometry and source digests.
 
 ```sh
 python3 scripts/scs-catalogue/build-arcs.py
+python3 scripts/scs-catalogue/standardise-arcs.py
 python3 scripts/scs-catalogue/build-arc-previews.py
 python3 scripts/scs-catalogue/build-browser.py
 ```
@@ -96,3 +99,4 @@ Index rebuilding requires Inkscape, Node and Python 3. Set `SCS_BOUNDS_CACHE` to
 The curated extraction can be reproduced with `python3 scripts/scs-catalogue/extract.py` after reviewing the pinned source digests. Preserve the original card metadata when updating curated fragments.
 
 Import completed sheets through the [ship import guide](ship-import-guide.md). Artwork insertion does not create a static schematic or enable a hull.
+

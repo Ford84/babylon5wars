@@ -100,6 +100,11 @@ def fragment(entry, fields=None):
         if not entry["elements"]:raise ValueError("Selection requires source review")
         source=entry["source"]
         art=artwork_module()
+        if "gridScale" in entry:
+            data=json.loads((CAT/"arc-catalogue.json").read_text())
+            reference=data["gridReference"]
+            return art.extract_symbol(entry,source_index()["sources"][source],
+                reference,data["sources"][reference["source"]])
         return art.extract_symbol(entry,source_index()["sources"][source])
     path = CAT / entry["file"]
     if not path.resolve().is_relative_to(CAT.resolve()) or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
@@ -263,3 +268,4 @@ def main():
 
 if __name__=="__main__":
     main()
+
