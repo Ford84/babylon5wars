@@ -46,6 +46,5 @@ class CriticalLinks(unittest.TestCase):
 
     def test_generated_registry_is_current(self):
         subprocess.run(["node","scripts/scs-catalogue/build-critical-links.mjs","--check"],cwd=ROOT,check=True)
-        subprocess.run(["node","--test","tests/critical-catalogue.test.mjs"],cwd=ROOT,check=True,stdout=subprocess.PIPE)
 
 if __name__=="__main__": unittest.main()

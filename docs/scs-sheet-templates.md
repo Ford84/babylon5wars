@@ -86,3 +86,12 @@ ranges for custom systems and place the resulting tables on the sheet.
 Placed catalogue components carry links to the applicable critical profiles.
 See [SCS component critical links](scs-critical-links.md) for the catalogue
 viewer, CLI inspection and specialised-system review statuses.
+
+Template text measurement uses the checked-in font metrics at runtime.
+After changing the bundled fonts, regenerate and check the metrics with
+FontTools installed from `scripts/scs-requirements.txt`.
+
+```sh
+python3 scripts/scs-catalogue/build-template-font-metrics.py
+python3 scripts/scs-catalogue/build-template-font-metrics.py --check
+```

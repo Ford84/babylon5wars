@@ -10,7 +10,7 @@ from functools import lru_cache
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "assets/scs-catalogue/templates"
 S = "{http://www.w3.org/2000/svg}"
-FONTS = {"City":"city-medium.ttf", "Badloc ICG":"Badloc ICG.ttf", "OCR-A BT":"OCR-a___.ttf"}
+METRICS = ROOT / "assets/scs-catalogue/template-font-metrics.json"
 
 def names():
     return sorted(p.stem for p in TEMPLATES.glob("*.json"))
@@ -58,15 +58,19 @@ def shell(m):
 
 @lru_cache(maxsize=None)
 def font(family):
-    from fontTools.ttLib import TTFont
-    if family not in FONTS: raise ValueError("Unsupported template font: "+str(family))
-    with TTFont(ROOT/"public/fonts"/FONTS[family]) as f:
-        return f.getBestCmap(), dict(f["hmtx"].metrics), f["head"].unitsPerEm
+    metrics=json.loads(METRICS.read_text())
+    if family not in metrics: raise ValueError("Unsupported template font: "+str(family))
+    entry=metrics[family]
+    path=ROOT/"public/fonts"/entry["file"]
+    if hashlib.sha256(path.read_bytes()).hexdigest()!=entry["sha256"]:
+        raise ValueError("Template font changed; rebuild template font metrics: "+family)
+    return entry["advances"],entry["unitsPerEm"]
 
 def text_width(value, family, size):
-    cmap,metrics,units=font(family)
-    if any(ord(c) not in cmap for c in value): raise ValueError("Unsupported glyph in template field")
-    return sum(metrics[cmap[ord(c)]][0] for c in value)*size/units
+    advances,units=font(family)
+    if any(str(ord(c)) not in advances for c in value):
+        raise ValueError("Unsupported glyph in template field")
+    return sum(advances[str(ord(c))] for c in value)*size/units
 
 def fill(name, fields, allow_incomplete=False):
     m=manifest(name)
