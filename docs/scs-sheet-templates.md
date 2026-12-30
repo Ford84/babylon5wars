@@ -123,3 +123,8 @@ catalogue data.
 Use [SCS component geometry](scs-component-geometry.md) to generate centred
 damage grids and enclosing outlines for custom components. The composer
 uses the generated bounds for placement and validates the resulting SVG.
+
+## Weapon mount assembly
+
+Use [SCS weapon mount assembly](scs-weapon-mounts.md) to number mounts, attach
+catalogue arcs and reserve clearance around the assembly.

@@ -34,6 +34,13 @@ def hit_charts_module():
     return module
 
 @lru_cache(maxsize=1)
+def weapon_mounts_module():
+    spec=importlib.util.spec_from_file_location("scs_weapon_mounts",pathlib.Path(__file__).with_name("weapon-mounts.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def component_geometry_module():
     spec=importlib.util.spec_from_file_location("scs_component_geometry",pathlib.Path(__file__).with_name("component-geometry.py"))
     module=importlib.util.module_from_spec(spec)
@@ -336,16 +343,7 @@ def arc_metadata(entry):
     return {"start":start,"end":360 if coverage==360 else end,
             "coverageDegrees":coverage,"verified":False}
 
-def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=None):
-    x,y = finite(item["x"]),finite(item["y"])
-    vx,vy,w,h = rect(entry["viewBox"])
-    if geometry is not None:
-        if item.get("fields"): raise ValueError("Generated component geometry does not accept SVG fields")
-        source=ET.Element(S+"svg")
-        source.append(component_geometry_module().render(geometry))
-    else:
-        source = fragment(entry,item.get("fields"))
-    prefix = f"scscat-{index}-"
+def prefix_source(source,prefix,used_ids):
     ids = {n.get("id"):prefix+n.get("id") for n in source.iter() if n.get("id")}
     if len(set(ids.values())) != len(ids) or any(v in used_ids for v in ids.values()):
         raise ValueError("SVG ID collision")
@@ -365,12 +363,29 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=No
                         raise ValueError("Unresolved SVG reference")
                     return "url(#"+ids[target]+")"
                 node.set(key,re.sub(r"url\(#([^)]*)\)",replace,value))
+
+def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=None, assembly=None, mount_spec=None):
+    x,y = finite(item["x"]),finite(item["y"])
+    vx,vy,w,h = rect(entry["viewBox"])
+    if assembly is not None:
+        if item.get("fields"): raise ValueError("Mount assembly does not accept SVG fields")
+        source=assembly
+    elif geometry is not None:
+        if item.get("fields"): raise ValueError("Generated component geometry does not accept SVG fields")
+        source=ET.Element(S+"svg")
+        source.append(component_geometry_module().render(geometry))
+    else:
+        source = fragment(entry,item.get("fields"))
+    prefix_source(source,f"scscat-{index}-",used_ids)
     group = ET.SubElement(parent,S+"g",{
         "transform":f"translate({x-vx:.15g} {y-vy:.15g})",
         "data-catalogue-id":entry["id"],"data-catalogue-kind":entry["kind"],
         "data-catalogue-box":f"{x:.15g} {y:.15g} {w:.15g} {h:.15g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
     if geometry is not None:
         group.set("data-component-geometry",component_geometry_module().metadata(geometry))
+    if mount_spec is not None:
+        group.set("data-mount-assembly",weapon_mounts_module().metadata(mount_spec))
+        group.set("data-mount-instance",str(index))
     critical=critical_link(entry)
     if critical:
         group.set("data-critical-table-id",critical["tableId"])
@@ -396,6 +411,46 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=No
             "data-arc-verified":"false"})
     group.extend(list(source))
     return x,y,w,h
+
+def mount_base(entry, geometry, spec):
+    if geometry is not None:
+        if "artwork" in spec: raise ValueError("Choose generated geometry or source mount artwork")
+        return geometry_entry(entry,{"geometry":geometry},{})[0],None
+    registry=json.loads((CAT/"mount-artwork.json").read_text())
+    if registry["version"]!=1: raise ValueError("Unsupported mount artwork registry")
+    art=spec.get("artwork",registry["mounts"].get(entry["id"]))
+    if art is None:
+        raise ValueError("Mount needs clean artwork selection or generated geometry: "+entry["id"])
+    if not isinstance(art,dict) or set(art)!={"elements","box"}:
+        raise ValueError("Invalid mount artwork selection")
+    ids=art["elements"]
+    if not isinstance(ids,list) or not ids or len(set(ids))!=len(ids) or not set(ids)<=set(entry.get("elements",[])):
+        raise ValueError("Mount artwork elements must be selected from the catalogue component")
+    box=rect(art["box"])
+    if not templates_module().contains(rect(entry["viewBox"]),box):
+        raise ValueError("Mount artwork box outside catalogue component")
+    return {**entry,"viewBox":list(box)},art
+
+def mount_entry(entry, geometry, spec):
+    if spec is None: return entry,None
+    base,_=mount_base(entry,geometry,spec)
+    wm=weapon_mounts_module()
+    info=wm.layout(spec,base["viewBox"],catalogue(),arc_metadata,templates_module().text_width)
+    _,_,w,h=info["bounds"]
+    return {**entry,"viewBox":[0,0,w,h]},info
+
+def mount_artwork(original, geometry, spec, info):
+    base_entry,selection=mount_base(original,geometry,spec)
+    if geometry is not None:
+        base=ET.Element(S+"svg")
+        base.append(component_geometry_module().render(geometry))
+    else:
+        source=original["source"]
+        base=artwork_module().extract(source,source_index()["sources"][source],
+            selection["elements"],selection["box"],clip=True)
+    arc=fragment(catalogue()[spec["arcId"]])
+    return weapon_mounts_module().render(spec,base,base_entry["viewBox"],
+        arc,info,lambda src,prefix:prefix_source(src,prefix,set()))
 
 def compose(plan, base=None, template=None):
     entries = catalogue()
@@ -446,6 +501,8 @@ def compose(plan, base=None, template=None):
         if cid not in entries or entries[cid].get("kind")!="ship-component":
             raise ValueError("Invalid componentGeometry catalogue ID: "+str(cid))
         if spec is not False: component_geometry_module().layout(spec)
+    wm=weapon_mounts_module()
+    mounts=wm.resolve(plan.get("placements",[]),entries,plan.get("weaponMountAssembly"))
     required={}
     bindings=dict(present)
     # Honour explicitly placed cards even when they occur after their mounts.
@@ -454,7 +511,11 @@ def compose(plan, base=None, template=None):
         if card.get("kind")=="weapon-card" and card.get("weaponId"):
             bindings.setdefault(card["weaponId"],card["id"])
     def insert(item,index):
-        entry,geometry=geometry_entry(entries[item["id"]],item,geometry_defaults)
+        original=entries[item["id"]]
+        entry,geometry=geometry_entry(original,item,geometry_defaults)
+        mount_spec=mounts.get(index)
+        entry,info=mount_entry(entry,geometry,mount_spec)
+        assembly=mount_artwork(original,geometry,mount_spec,info) if info else None
         x,y=finite(item["x"]),finite(item["y"])
         _,_,w,h=rect(entry["viewBox"])
         box=(x,y,w,h)
@@ -471,13 +532,14 @@ def compose(plan, base=None, template=None):
             raise ValueError("Placement overlaps a reserved area: "+entry["id"])
         place(root,entry,item,index,used_ids,
               bindings.get(entry.get("weaponId")) if entry.get("systemKind")=="weapon" else None,
-              geometry=geometry)
+              geometry=geometry,assembly=assembly,mount_spec=mount_spec)
         occupied.append(box)
     for i,item in enumerate(plan.get("placements",[])):
         if item.get("id") not in entries:
             raise ValueError("Unknown catalogue ID: " + str(item.get("id")))
         entry=entries[item["id"]]
-        placement_entry,_=geometry_entry(entry,item,geometry_defaults)
+        placement_entry,geometry=geometry_entry(entry,item,geometry_defaults)
+        placement_entry,_=mount_entry(placement_entry,geometry,mounts.get(i))
         if "region" in item:
             if not layout: raise ValueError("Named regions require a template")
             item=templates_module().locate(item,placement_entry,layout,occupied)
@@ -586,6 +648,7 @@ def validate_template_sheet(root):
     occupied.extend(rect(r) for r in m.get("reserved",[]))
     card_area_box=rect(m["regions"]["weaponCards"]["bounds"])
     cards=set()
+    mount_numbers=set()
     for n in root.iter():
         if not n.get("data-catalogue-id"): continue
         entry=catalogue().get(n.get("data-catalogue-id"))
@@ -596,6 +659,32 @@ def validate_template_sheet(root):
                      n.get("data-critical-weapon-id")!=link.get("weaponId") or
                      n.get("data-critical-weapon-candidates")!=candidates):
             raise ValueError("Component critical link mismatch: "+n.get("data-catalogue-id"))
+        mount_data=n.get("data-mount-assembly")
+        mount_groups=[c for c in n.iter() if c.get("data-generated-mount-assembly")]
+        if mount_data is not None or mount_groups:
+            if not entry or entry.get("systemKind")!="weapon" or mount_data is None or len(mount_groups)!=1:
+                raise ValueError("Invalid mount assembly metadata")
+            spec=json.loads(mount_data)
+            geom=json.loads(n.get("data-component-geometry")) if n.get("data-component-geometry") else None
+            _,info=mount_entry(entry,geom,spec)
+            if info["number"] in mount_numbers: raise ValueError("Duplicate weapon mount number")
+            mount_numbers.add(info["number"])
+            attachment=weapon_attachment(entry,catalogue(),n.get("data-weapon-card-id"))
+            if (not attachment or n.get("data-weapon-id")!=attachment["weaponId"] or
+                json.loads(n.get("data-weapon-record") or "null")!=attachment["weaponRecord"]):
+                raise ValueError("Generated mount weapon record differs")
+            expected=mount_artwork(entry,geom,spec,info)
+            instance=n.get("data-mount-instance","")
+            if not re.fullmatch(r"[0-9]+",instance): raise ValueError("Invalid mount instance")
+            prefix_source(expected,"scscat-"+instance+"-",set())
+            expected_group=next(c for c in expected.iter() if c.get("data-generated-mount-assembly"))
+            if ET.tostring(expected_group)!=ET.tostring(mount_groups[0]):
+                raise ValueError("Generated mount assembly differs from its data")
+            box=rect(list(map(float,n.get("data-catalogue-box","").split())))
+            if any(abs(a-b)>1e-6 for a,b in zip(box[2:],info["bounds"][2:])):
+                raise ValueError("Generated mount assembly bounds differ")
+            if n.get("transform")!=f"translate({box[0]:.15g} {box[1]:.15g})":
+                raise ValueError("Generated mount assembly position differs")
         geom=n.get("data-component-geometry")
         generated_geometry=[c for c in n.iter() if c.get("data-generated-component-geometry")]
         if geom is not None or generated_geometry:
@@ -608,10 +697,10 @@ def validate_template_sheet(root):
                 raise ValueError("Generated component geometry differs from its data")
             box=rect(list(map(float,n.get("data-catalogue-box","").split())))
             dims=cg.dimensions(spec)
-            if any(abs(a-b)>1e-6 for a,b in zip(box[2:],dims[2:])):
+            if not mount_groups and any(abs(a-b)>1e-6 for a,b in zip(box[2:],dims[2:])):
                 raise ValueError("Generated component geometry bounds differ")
             transform=f"translate({box[0]:.15g} {box[1]:.15g})"
-            if n.get("transform")!=transform:
+            if not mount_groups and n.get("transform")!=transform:
                 raise ValueError("Generated component geometry position differs")
         box=rect(list(map(float,n.get("data-catalogue-box","").split())))
         if not tm.contains(viewport,box) or any(overlaps(box,r) for r in occupied):
