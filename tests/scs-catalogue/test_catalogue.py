@@ -94,6 +94,25 @@ class CatalogueTests(unittest.TestCase):
             if common is None:common=encoded
             self.assertEqual(encoded,common,e["id"])
 
+    def test_arc_metadata_follows_catalogue_and_svg_placement(self):
+        entries=json.loads((cat.CAT/"arc-catalogue.json").read_text())["entries"]
+        for entry in entries:
+            arc=cat.arc_metadata(entry)
+            self.assertEqual(arc["coverageDegrees"],entry["coverageDegrees"])
+            self.assertFalse(arc["verified"])
+        for key,end,coverage in (("arc-300-060",60,120),("arc-000-000",360,360)):
+            entry=cat.catalogue()[key]
+            root=cat.compose({"placements":[{"id":key,"x":10,"y":10}]})
+            group=root.find(cat.S+"g")
+            self.assertEqual(group.get("data-arc-end"),str(end))
+            self.assertEqual(group.get("data-arc-coverage-degrees"),str(coverage))
+            self.assertEqual(group.get("data-arc-bearing-reference"),"bow-clockwise")
+            self.assertEqual(group.get("data-arc-verified"),"false")
+        with self.assertRaises(ValueError):
+            cat.arc_metadata({"kind":"weapon-arc","start":300,"end":60,"coverageDegrees":90})
+        with self.assertRaises(ValueError):
+            cat.arc_metadata({"kind":"ship-component"})
+
     def test_arc_lookup_and_rotated_grid(self):
         import subprocess
         cli=ROOT/"scripts/scs-catalogue/compose.py"

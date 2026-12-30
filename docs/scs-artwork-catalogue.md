@@ -34,8 +34,16 @@ is scaled uniformly about its hub to match the reference grid.
 npm run catalogue:scs -- list --kind weapon-arc
 npm run catalogue:scs -- arc 300 60
 npm run catalogue:scs -- arc 0 360
+npm run catalogue:scs -- arc-info arc-300-060
 npm run catalogue:scs -- show arc-300-060
 ```
+
+The `arc-info` command returns start, end, coverage in degrees and the
+bow-clockwise bearing reference as JSON. Full-circle arcs use an end of 360°.
+Placed SVG groups carry the same values in `data-arc-start`,
+`data-arc-end`, `data-arc-coverage-degrees` and
+`data-arc-bearing-reference` attributes. `data-arc-verified` remains
+`false` until the ship's mount is checked against its source.
 
 Use the ID in a placement plan just like a component. The arc lookup returns
 an unverified mechanical arc for review. Confirm the printed mount's firing
