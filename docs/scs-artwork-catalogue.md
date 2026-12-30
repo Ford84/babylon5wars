@@ -2,7 +2,7 @@
 
 Open [the visual catalogue](../assets/scs-catalogue/index.html) in a browser from the checkout. Search by weapon, hull, component or ID and filter by artwork type. Select an item to inspect its source region and copy its catalogue ID.
 
-The catalogue currently indexes 316 live sheets, 961 weapon-card regions and 7,546 registered ship-system regions. It also includes 98 generated data cards covering every record in the current weapon catalogue, plus the original curated fragments. Repeated source appearances are retained so a variant can use the matching artwork.
+The catalogue currently indexes 316 live sheets, 961 weapon-card regions and 7,546 registered ship-system regions. It also includes 99 generated data cards covering every record in the current weapon catalogue, plus the original curated fragments. Repeated source appearances are retained so a variant can use the matching artwork.
 
 ## What the selections contain
 
@@ -60,6 +60,41 @@ python3 scripts/scs-catalogue/standardise-arcs.py
 python3 scripts/scs-catalogue/build-arc-previews.py
 python3 scripts/scs-catalogue/build-browser.py
 ```
+
+## Weapon components and automatic cards
+
+In a placement plan, insert the weapon component by its catalogue ID. The
+composer attaches its registered weapon ID, card ID and mechanical record to
+the SVG group. It then places one card per weapon ID in the card column, in
+first-use order. Repeated mounts share the card. The record is the snapshot
+built from the weapon modules by `build-index.py`.
+
+```json
+{
+  "placements": [
+    {"id": "component-death-four-horsemen-draft-w-02", "x": 100, "y": 200},
+    {"id": "component-death-four-horsemen-draft-w-03", "x": 140, "y": 200}
+  ]
+}
+```
+
+The default area for a 612 × 792 sheet is `x=505.5, y=76.8, width=91,
+height=700`, with a 4-unit gap. Override it with a `weaponCardArea` object
+containing `x`, `y`, `width`, `height` and optional `gap`. A sheet may
+instead declare a root-coordinate marker such as
+`<g data-weapon-card-area="505.5 76.8 91 700" data-weapon-card-gap="4"/>`.
+The composer checks occupied rectangles and reports insufficient space.
+
+Existing tagged cards and cards on an exact indexed source sheet are detected.
+For an untagged edited sheet, supply `existingWeaponCards` entries with
+`weaponId` and `box: [x,y,width,height]` so they can be recognised and
+reserved. List other protected artwork in `occupied`. A manually placed card
+also satisfies the requirement for that weapon.
+
+The attached group includes `data-weapon-id`, `data-weapon-card-id`,
+`data-weapon-record` and `data-weapon-card-match-basis`. A source card
+matched by name alone still needs checking against the record. The composer
+fails for an unlinked weapon rather than guessing its mechanics.
 
 ## Browse and insert
 

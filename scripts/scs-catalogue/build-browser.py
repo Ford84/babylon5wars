@@ -2,6 +2,7 @@
 import gzip
 import json
 import pathlib
+import compose
 
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 CAT=ROOT/"assets/scs-catalogue"
@@ -12,13 +13,21 @@ def main():
     generated=json.loads((CAT/"record-cards.json").read_text())
     arcs=json.loads((CAT/"arc-catalogue.json").read_text())["entries"]
     rows=[]
+    catalogue=compose.catalogue()
+    card_links={}
     for e in index["entries"]:
         x,y,w,h=e["viewBox"]
         if e["source"].endswith("civilian-freedom-station-2258-live.svg"):x-=144;y-=100
-        rows.append({"id":e["id"],"kind":e["kind"],"label":e.get("label",e["id"]),
-                     "status":e["status"],"weaponId":e.get("weaponId"),
-                     "image":"../../"+e["source"],"crop":[x,y,w,h],"size":[612,792],
-                     "source":e["source"]})
+        row={"id":e["id"],"kind":e["kind"],"label":e.get("label",e["id"]),
+             "status":e["status"],"weaponId":e.get("weaponId"),
+             "image":"../../"+e["source"],"crop":[x,y,w,h],"size":[612,792],
+             "source":e["source"]}
+        if e.get("systemKind")=="weapon":
+            key=(e.get("weaponId"),e["source"])
+            if key not in card_links:
+                card_links[key]=compose.weapon_attachment(e,catalogue)["weaponCardId"]
+            row["weaponCardId"]=card_links[key]
+        rows.append(row)
     for e in curated+generated:
         _,_,w,h=e["viewBox"]
         rows.append({"id":e["id"],"kind":e["kind"],"label":e.get("label",e["id"]),
