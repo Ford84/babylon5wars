@@ -128,3 +128,8 @@ uses the generated bounds for placement and validates the resulting SVG.
 
 Use [SCS weapon mount assembly](scs-weapon-mounts.md) to number mounts, attach
 catalogue arcs and reserve clearance around the assembly.
+
+## Armour placement
+
+Use [SCS armour placement](scs-armour-placement.md) for facing and component
+markers, value labels, coverage checks and clearance validation.

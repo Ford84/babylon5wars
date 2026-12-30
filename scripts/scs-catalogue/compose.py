@@ -34,6 +34,13 @@ def hit_charts_module():
     return module
 
 @lru_cache(maxsize=1)
+def armour_module():
+    spec=importlib.util.spec_from_file_location("scs_armour",pathlib.Path(__file__).with_name("armour-placement.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def weapon_mounts_module():
     spec=importlib.util.spec_from_file_location("scs_weapon_mounts",pathlib.Path(__file__).with_name("weapon-mounts.py"))
     module=importlib.util.module_from_spec(spec)
@@ -380,7 +387,12 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=No
     group = ET.SubElement(parent,S+"g",{
         "transform":f"translate({x-vx:.15g} {y-vy:.15g})",
         "data-catalogue-id":entry["id"],"data-catalogue-kind":entry["kind"],
+        "data-catalogue-index":str(index),
         "data-catalogue-box":f"{x:.15g} {y:.15g} {w:.15g} {h:.15g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+    if "armourClean" in item:
+        if type(item["armourClean"]) is not bool or entry["kind"]!="ship-component":
+            raise ValueError("armourClean requires a boolean on a ship component")
+        if item["armourClean"]: group.set("data-armour-clean","true")
     if geometry is not None:
         group.set("data-component-geometry",component_geometry_module().metadata(geometry))
     if mount_spec is not None:
@@ -451,6 +463,19 @@ def mount_artwork(original, geometry, spec, info):
     arc=fragment(catalogue()[spec["arcId"]])
     return weapon_mounts_module().render(spec,base,base_entry["viewBox"],
         arc,info,lambda src,prefix:prefix_source(src,prefix,set()))
+
+def armour_targets(root):
+    targets={}
+    for n in root.iter():
+        if n.get("data-catalogue-kind")!="ship-component": continue
+        index=n.get("data-catalogue-index")
+        if index is None or not re.fullmatch(r"[0-9]+",index) or int(index) in targets:
+            raise ValueError("Invalid armour component index")
+        # Imported fragments may already contain printed armour markers.
+        clean=(n.get("data-component-geometry") is not None or
+               n.get("data-mount-assembly") is not None or n.get("data-armour-clean")=="true")
+        targets[int(index)]=(rect(list(map(float,n.get("data-catalogue-box","").split()))),clean)
+    return targets
 
 def compose(plan, base=None, template=None):
     entries = catalogue()
@@ -564,6 +589,14 @@ def compose(plan, base=None, template=None):
                 item=next_card_position(card,area,gap,occupied)
                 insert(item,len(plan.get("placements",[]))+j)
                 present[wid]=card["id"]
+    if "armourPlan" in plan:
+        if not layout: raise ValueError("Armour placement requires a supported sheet template")
+        targets=armour_targets(root)
+        root.set("data-armour-version","1")
+        blocked=occupied+[rect(layout["regions"]["weaponCards"]["bounds"])]
+        areas=[rect(layout["regions"][k]["bounds"]) for k in ("shipDiagram","upperDiagram")]
+        armour_module().render(root,plan["armourPlan"],viewport,blocked,targets,
+                               templates_module().text_width,plan.get("occupied",[]),areas)
     return root
 
 
@@ -717,6 +750,21 @@ def validate_template_sheet(root):
         wid=n.get("data-weapon-id")
         if n.get("data-catalogue-kind")=="ship-component" and wid and wid not in cards:
             raise ValueError("Missing weapon card: "+wid)
+    armour=[n for n in root.iter() if n.get("data-generated-armour")]
+    version=root.get("data-armour-version")
+    if version not in (None,"1") or len(armour)!=(1 if version=="1" else 0):
+        raise ValueError("Invalid generated armour metadata")
+    if armour:
+        metadata=[n for n in armour[0].iter() if n.get("data-armour-plan")]
+        if len(metadata)!=1: raise ValueError("Missing armour plan")
+        data=json.loads(metadata[0].text or "")
+        targets=armour_targets(root)
+        expected=ET.Element(S+"svg")
+        blocked=occupied+[card_area_box]+[rect(r) for r in data["reserved"]]
+        areas=[rect(m["regions"][k]["bounds"]) for k in ("shipDiagram","upperDiagram")]
+        group=armour_module().render(expected,data["plan"],viewport,blocked,targets,tm.text_width,data["reserved"],areas)
+        if ET.tostring(group)!=ET.tostring(armour[0]):
+            raise ValueError("Generated armour differs from its plan")
     return {"template":name,"valid":True,"placements":sum(1 for n in root.iter() if n.get("data-catalogue-id"))}
 
 
