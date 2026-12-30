@@ -31,7 +31,7 @@ test('reviewed refits report configuration authority in the catalogue without re
   assert.deepEqual(h.source,hullProfile(h.id).source);
  }
  assert.deepEqual(Object.fromEntries(groups),{'official-aog':11,'community-supplement':4,
-  'expanded-candidate-unverified':4,'fan-made':1,custom:3});
+  'expanded-candidate-unverified':4,'fan-made':1,custom:4});
  assert.match(hullProfile('centauri-asturias-v1-2e-v6-2012').source.authority,/Historical Repair Team/);
  assert.equal(hullProfile('centauri-asturias-v1-2e-v6').source.authority,undefined);
  assert.match(hullProfile('narn-tlos-early-v1-2e-rp2').source.authority,/unconfirmed/);

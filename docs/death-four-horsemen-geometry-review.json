@@ -1,0 +1,337 @@
+{
+  "scope": "Custom conversion geometry consistency review. This does not establish published Death SCS geometry or approval for game activation.",
+  "reviewedBy": "Codex \u2014 automated geometry checks and RPG configuration comparison",
+  "sources": {
+    "rpg": {
+      "title": "The Lurker\u2019s Guide to Freedom Station",
+      "printedPages": [
+        65,
+        66
+      ],
+      "sha256": "f7c950ed75a5e318131b2b98bf9ba569259e9b73a7ee0e549b09e0f0aa047f4d",
+      "classification": "custom conversion source",
+      "printedEntry": "Death (modified Battlewagon)",
+      "pdfPages": [
+        66,
+        67
+      ]
+    },
+    "parent": {
+      "publication": "Raider Battlewagon SCS",
+      "revision": "Version 3: 2E/SF",
+      "page": 1,
+      "archiveMember": "raider battlewagon v3.pdf",
+      "sha256": "5aff058121a4d6ab365db7cc42fcb48f9ae65d2adbd94c283b632df31f8c0749"
+    },
+    "parentRole": "Artwork and geometry reference only; not an official Death SCS."
+  },
+  "checks": {
+    "systems": 39,
+    "mounts": 20,
+    "hullCells": 540,
+    "smallCraftCells": 30,
+    "coordinateTolerance": 0.15,
+    "overlappingCells": 0,
+    "completeHitCharts": [
+      "forward",
+      "port",
+      "starboard",
+      "aft",
+      "primary"
+    ],
+    "rpgWeaponGroupsMatch": true,
+    "allHitTargetsResolve": true,
+    "mountSystemCountsMatch": true
+  },
+  "artwork": {
+    "Death_Aligned_Live.svg": {
+      "sha256": "c44eca8aea81c0d598eb91182453d3d75aad0f2094621285582049cf6dc75717",
+      "matchedCells": 570
+    },
+    "Death_Aligned_Schematic.svg": {
+      "sha256": "9b4c7f2b61f080d15dc55c563a9996e142e5722a4ef45845fad56577bf2b5a47",
+      "matchedCells": 570
+    }
+  },
+  "systemGeometry": [
+    {
+      "id": "retro_thrust",
+      "section": "forward",
+      "boxes": 28,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "forward_structure",
+      "section": "forward",
+      "boxes": 48,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "cargo",
+      "section": "primary",
+      "boxes": 18,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "sensors",
+      "section": "primary",
+      "boxes": 16,
+      "armour": 5,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "hangar",
+      "section": "primary",
+      "boxes": 21,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "port_structure",
+      "section": "port",
+      "boxes": 48,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "starboard_structure",
+      "section": "starboard",
+      "boxes": 48,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "port_thrust",
+      "section": "port",
+      "boxes": 15,
+      "armour": 3,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "starboard_thrust",
+      "section": "starboard",
+      "boxes": 15,
+      "armour": 3,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "reactor",
+      "section": "primary",
+      "boxes": 25,
+      "armour": 5,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "command",
+      "section": "primary",
+      "boxes": 12,
+      "armour": 5,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "primary_structure",
+      "section": "primary",
+      "boxes": 50,
+      "armour": 5,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "engine",
+      "section": "primary",
+      "boxes": 16,
+      "armour": 5,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "jump",
+      "section": "primary",
+      "boxes": 15,
+      "armour": 5,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "aft_structure",
+      "section": "aft",
+      "boxes": 48,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "main_thrust_1",
+      "section": "aft",
+      "boxes": 8,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "main_thrust_2",
+      "section": "aft",
+      "boxes": 8,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "main_thrust_3",
+      "section": "aft",
+      "boxes": 8,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "main_thrust_4",
+      "section": "aft",
+      "boxes": 8,
+      "armour": 4,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_01",
+      "section": "forward",
+      "boxes": 5,
+      "armour": 5,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_02",
+      "section": "forward",
+      "boxes": 6,
+      "armour": 3,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_03",
+      "section": "forward",
+      "boxes": 6,
+      "armour": 3,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_04",
+      "section": "forward",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_05",
+      "section": "forward",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_06",
+      "section": "forward",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_07",
+      "section": "forward",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_08",
+      "section": "forward",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_09",
+      "section": "port",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_10",
+      "section": "port",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_11",
+      "section": "port",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_12",
+      "section": "starboard",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_13",
+      "section": "starboard",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_14",
+      "section": "starboard",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_15",
+      "section": "aft",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_16",
+      "section": "aft",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_17",
+      "section": "aft",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_18",
+      "section": "aft",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_19",
+      "section": "aft",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    },
+    {
+      "id": "w_20",
+      "section": "aft",
+      "boxes": 4,
+      "armour": 2,
+      "basis": "Custom conversion using Battlewagon-derived artwork; provisional geometry"
+    }
+  ],
+  "limitations": [
+    "RPG gives weapon groups and craft complement. It does not specify B5 Wars damage cells, armour, angular arcs or hit-chart probabilities.",
+    "These values remain conversion assumptions. Systems and arcs retain verified=false.",
+    "No gameplay activation or source-review approval is implied."
+  ],
+  "sourceClassification": "custom"
+}

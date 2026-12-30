@@ -1,3 +1,4 @@
+import {DEATH_FOUR_HORSEMEN} from './death-four-horsemen.mjs';
 import {resolveChurioConfiguredHull,parseChurioConfiguredId} from './churio-bonuses.mjs';
 import {fixedInstallationProfile} from './fixed-installation-registry.mjs';
 import {federationConstellationPhaserCards,federationConstellationPhotonCard} from './federation-constellation-weapon-profiles.mjs';
@@ -92,7 +93,7 @@ function attachReviewedSource(h){
  if(!review)return h;
  return {...h,source:{...h.source,...review}};
 }
-export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedSource).map(attachReviewedModel),federationConstellation,CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
+export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedSource).map(attachReviewedModel),federationConstellation,DEATH_FOUR_HORSEMEN,CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
 export function createHullRegistry(records,{fallbackId}={}){
  const byId=new Map();
  for(const record of records){
