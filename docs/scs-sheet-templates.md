@@ -133,3 +133,8 @@ catalogue arcs and reserve clearance around the assembly.
 
 Use [SCS armour placement](scs-armour-placement.md) for facing and component
 markers, value labels, coverage checks and clearance validation.
+
+## Ship data and sensors
+
+Use [SCS ship sheet data](scs-ship-sheet-data.md) to populate header fields,
+movement tables and the sensor panel from a hull record.

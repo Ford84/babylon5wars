@@ -34,6 +34,13 @@ def hit_charts_module():
     return module
 
 @lru_cache(maxsize=1)
+def ship_sheet_module():
+    spec=importlib.util.spec_from_file_location("scs_ship_sheet_data",pathlib.Path(__file__).with_name("ship-sheet-data.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def armour_module():
     spec=importlib.util.spec_from_file_location("scs_armour",pathlib.Path(__file__).with_name("armour-placement.py"))
     module=importlib.util.module_from_spec(spec)
@@ -487,12 +494,29 @@ def compose(plan, base=None, template=None):
     if plan.get("templateFields") and not selected:
         raise ValueError("Template fields require a template")
     layout=None
+    sheet_data=None
+    if not isinstance(plan.get("templateFields",{}),dict): raise ValueError("Template fields must be an object")
+    fields=dict(plan.get("templateFields",{}))
+    if "sensorPanel" in plan and "shipData" not in plan:
+        raise ValueError("sensorPanel requires shipData")
+    if "shipData" in plan:
+        if not selected: raise ValueError("Ship data requires a supported sheet template")
+        manifest=templates_module().manifest(selected)
+        if "sensorPanelLayout" not in manifest: raise ValueError("Template does not support ship data")
+        sheet_data=ship_sheet_module().prepare(plan["shipData"],plan.get("sensorPanel"),manifest["slots"])
+        for key,value in sheet_data["fields"].items():
+            if key in fields and fields[key]!=value:
+                raise ValueError("Conflicting ship data field: "+key+"; use shipData.fieldOverrides")
+            fields[key]=value
     if selected:
-        root,layout=templates_module().fill(selected,plan.get("templateFields",{}),plan.get("allowIncompleteTemplate",False))
+        root,layout=templates_module().fill(selected,fields,plan.get("allowIncompleteTemplate",False))
     elif base is None:
         root = ET.Element(S+"svg",{"viewBox":"0 0 612 792","width":"612","height":"792"})
     else:
         root = parse_svg(base)
+    if sheet_data is not None:
+        root.set("data-ship-sheet-version","1")
+        ship_sheet_module().render(root,sheet_data,layout,templates_module().text_width)
     if "hitChartPlan" in plan:
         if not layout or "hitChartLayout" not in layout:
             raise ValueError("Generated hit charts require a supported sheet template")
@@ -750,6 +774,37 @@ def validate_template_sheet(root):
         wid=n.get("data-weapon-id")
         if n.get("data-catalogue-kind")=="ship-component" and wid and wid not in cards:
             raise ValueError("Missing weapon card: "+wid)
+    sheet_groups=[n for n in root.iter() if n.get("data-generated-sensor-panel")]
+    sheet_meta=[n for n in root.iter() if n.get("data-ship-sheet-data")]
+    version=root.get("data-ship-sheet-version")
+    if version not in (None,"1") or len(sheet_groups)!=(1 if version=="1" else 0) or len(sheet_meta)!=len(sheet_groups):
+        raise ValueError("Invalid ship sheet data metadata")
+    sheet_notes=[]
+    if sheet_groups:
+        if "sensorPanelLayout" not in m: raise ValueError("Template does not support ship data")
+        data=json.loads(sheet_meta[0].text or "")
+        ss=ship_sheet_module()
+        rebuilt=ss.snapshot(data["record"],data["options"],data["panel"],m["slots"])
+        if rebuilt!=data: raise ValueError("Ship sheet data differs from its source")
+        for key,value in data["fields"].items():
+            slot=m["slots"][key];node=slots[key]
+            if "table" in slot:
+                actual=[n.text or "" for n in node if n.get("data-column") is not None]
+                if actual!=list(map(str,value)): raise ValueError("Generated ship table differs: "+key)
+            elif "".join(node.itertext())!=slot.get("prefix","")+str(value):
+                raise ValueError("Generated ship field differs: "+key)
+        expected=ET.Element(S+"svg")
+        group=ss.render(expected,rebuilt,m,tm.text_width)
+        if ET.tostring(group)!=ET.tostring(sheet_groups[0]):
+            raise ValueError("Generated sensor panel differs from ship data")
+        shell=tm.shell(m)
+        actual_ids={n.get("id"):n for n in root.iter() if n.get("id")}
+        expected_ids={n.get("id"):n for n in shell.iter() if n.get("id")}
+        for i in range(1407,1433):
+            key="scscan"+str(i)
+            if key not in actual_ids or actual_ids[key].attrib!=expected_ids[key].attrib:
+                raise ValueError("Sensor panel grid differs from template")
+        sheet_notes=data["notes"]
     armour=[n for n in root.iter() if n.get("data-generated-armour")]
     version=root.get("data-armour-version")
     if version not in (None,"1") or len(armour)!=(1 if version=="1" else 0):
@@ -765,7 +820,9 @@ def validate_template_sheet(root):
         group=armour_module().render(expected,data["plan"],viewport,blocked,targets,tm.text_width,data["reserved"],areas)
         if ET.tostring(group)!=ET.tostring(armour[0]):
             raise ValueError("Generated armour differs from its plan")
-    return {"template":name,"valid":True,"placements":sum(1 for n in root.iter() if n.get("data-catalogue-id"))}
+    result={"template":name,"valid":True,"placements":sum(1 for n in root.iter() if n.get("data-catalogue-id"))}
+    if sheet_notes: result["shipDataWarnings"]=sheet_notes
+    return result
 
 
 def preview():
