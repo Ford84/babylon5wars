@@ -6,11 +6,29 @@ import hashlib
 import importlib.util
 import json
 import math
+import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 SVG = "{http://www.w3.org/2000/svg}"
+
+
+class VectorRequired(ValueError):
+    pass
+
+
+def require_vectors(svg):
+    """Reject embedded bitmaps and external resources in production artwork."""
+    for node in svg.iter():
+        if node.tag in (SVG + "image", SVG + "feImage", SVG + "foreignObject", SVG + "script"):
+            raise VectorRequired("Non-vector or executable SVG content: " + node.tag.split("}")[-1])
+        for key, value in node.attrib.items():
+            if key.split("}")[-1] == "href" and not value.startswith("#"):
+                raise VectorRequired("External SVG reference")
+            if "url(" in value and any(not v.startswith("#") for v in
+                    re.findall(r"url\(([^)]*)\)", value)):
+                raise VectorRequired("External SVG paint reference")
 
 
 def source_artwork():
@@ -123,6 +141,7 @@ class ComponentLibrary:
             raise ValueError("Source icon selection required: " + ident)
         svg = art.extract(selected["source"], selected["sourceSha256"],
                           piece["elements"], piece["viewBox"], piece.get("clip", False))
+        require_vectors(svg)
         metadata = ET.Element(SVG + "metadata", {"data-component-library": "1"})
         metadata.text = json.dumps({**selected, "part": part}, ensure_ascii=False, sort_keys=True,
                                    separators=(",", ":"))
@@ -149,14 +168,18 @@ class ComponentLibrary:
                     if item["source"] != last_source:
                         art.source_tree.cache_clear()
                         last_source = item["source"]
-                    art.extract(item["source"], item["sourceSha256"], item["elements"],
-                                item["viewBox"], item["clip"])
+                    svg = art.extract(item["source"], item["sourceSha256"], item["elements"],
+                                      item["viewBox"], item["clip"])
+                    require_vectors(svg)
                     counts["extracted"] += 1
                     if item["icon"]:
                         icon = item["icon"]
-                        art.extract(item["source"], item["sourceSha256"], icon["elements"],
-                                    icon["viewBox"], icon["clip"])
+                        svg = art.extract(item["source"], item["sourceSha256"], icon["elements"],
+                                          icon["viewBox"], icon["clip"])
+                        require_vectors(svg)
                         counts["icons-extracted"] += 1
+            except VectorRequired:
+                counts["blocked:non-vector"] += 1
             except (ValueError, OSError, ET.ParseError) as exc:
                 failures.append({"id": ident, "error": str(exc)})
         return {"components": len(self.entries), "counts": dict(sorted(counts.items())),
