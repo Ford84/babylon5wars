@@ -31,6 +31,7 @@ code{overflow-wrap:anywhere}#command{display:block;white-space:pre-wrap;backgrou
 <small id="detail"></small>
 <div id="stage" hidden><img id="art" alt="Selected source artwork"></div>
 <p id="note"></p>
+<button id="linked-card" hidden>View linked weapon card</button>
 <code id="command"></code>
 </article>
 </main>
@@ -65,6 +66,11 @@ function select(e){
   :e.status==='generated-from-record'
   ?'Generated from the weapon record using the source card frame. No icon or armour is inferred.'
   :'Source-region preview. Check labels, adjacent artwork and damage geometry before inserting.';
+ const link=$('linked-card');
+ link.hidden=!e.weaponCardId;
+ link.onclick=()=>{const card=SCS_CATALOGUE.find(c=>c.id===e.weaponCardId);if(card)select(card)};
+ if(e.weaponCardId) $('note').textContent='Weapon '+e.weaponId+' · Card '+e.weaponCardId+
+  '. The card is added once when this component is placed.';
  $('command').textContent='python3 scripts/scs-catalogue/compose.py '+
   (e.kind==='weapon-arc'?'arc-info ':'show ')+e.id;
 }

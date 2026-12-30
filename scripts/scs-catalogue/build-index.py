@@ -175,6 +175,7 @@ def source_for(h):
 def main():
     js="""
 import {HULL_PROFILES} from './shared/hull-registry.mjs';
+import {federationConstellationPhotonCard} from './shared/federation-constellation-weapon-profiles.mjs';
 import {WEAPON_CATALOG,STAGED_WEAPON_CATALOG,PLANET_CRACKER_CARD} from './shared/weapon-catalog.mjs';
 import {Y_FIGHTER_MISSILE} from './shared/weapons/y-fighter-missile.mjs';
 import basic from './shared/weapons/basic-fighter-missile.mjs';
@@ -184,7 +185,7 @@ console.log(JSON.stringify({hulls:HULL_PROFILES.map(h=>({id:h.id,scsImage:h.scsI
  systems:h.scs?.systems?.map(s=>({id:s.id,kind:s.kind,weaponCardId:s.weaponCardId,
  damageBoxes:s.damageBoxes?.map(b=>b.rect)}))??[]})),
  weapons:{...STAGED_WEAPON_CATALOG,...WEAPON_CATALOG,...Object.fromEntries(
- [PLANET_CRACKER_CARD,Y_FIGHTER_MISSILE,basic,ballistic,ion].map(w=>[w.id,w]))}}));
+ [PLANET_CRACKER_CARD,Y_FIGHTER_MISSILE,basic,ballistic,ion,federationConstellationPhotonCard()].map(w=>[w.id,w]))}}));
 """
     data=json.loads(subprocess.check_output(["node","--input-type=module","-e",js],cwd=ROOT,text=True))
     hulls=data["hulls"]
@@ -200,6 +201,9 @@ console.log(JSON.stringify({hulls:HULL_PROFILES.map(h=>({id:h.id,scsImage:h.scsI
         return re.sub(r"[^a-z0-9]","",name.lower())
     names=collections.defaultdict(list)
     for wid,record in data["weapons"].items():
+        # The Federation and Confederation cards share a printed title.
+        # Resolve the Federation mount by its registered ID only.
+        if wid=="federation-photon-torpedo":continue
         if record.get("name"):names[normal_name(record["name"])].append(wid)
     sources_meta={}
     entries=[]

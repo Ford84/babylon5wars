@@ -141,6 +141,112 @@ def fragment(entry, fields=None):
         node.set("data-original-text",original)
     return root
 
+@lru_cache(maxsize=1)
+def weapon_records():
+    # Generated from the executable weapon modules by build-index.py.
+    return json.loads((CAT/"weapon-records.json").read_text())
+
+def weapon_card_for(entry, entries):
+    """Resolve a component's registered weapon ID to one card."""
+    wid=entry.get("weaponId")
+    if not wid or wid not in weapon_records():
+        raise ValueError("No mechanical weapon record for "+entry["id"])
+    candidates=[e for e in entries.values()
+                if e.get("kind")=="weapon-card" and e.get("weaponId")==wid]
+    if not candidates:
+        raise ValueError("No weapon card for "+wid)
+    def rank(card):
+        if card.get("file") and card.get("status")!="generated-from-record":return (0,card["id"])
+        if card.get("source")==entry.get("source") and card.get("status")=="source-selection":
+            return (1,card["id"])
+        if card.get("status")=="generated-from-record":return (2,card["id"])
+        return (3,card["id"])
+    return min(candidates,key=rank)
+
+def weapon_attachment(entry, entries, card_id=None):
+    if entry.get("kind")!="ship-component" or entry.get("systemKind")!="weapon":
+        return None
+    if entry.get("weaponId") not in weapon_records():
+        raise ValueError("No mechanical weapon record for "+entry["id"])
+    card=entries.get(card_id) if card_id else weapon_card_for(entry,entries)
+    wid=entry["weaponId"]
+    if not card or card.get("kind")!="weapon-card" or card.get("weaponId")!=wid:
+        raise ValueError("Invalid card reference for "+wid)
+    basis=("generated-from-record" if card.get("status")=="generated-from-record"
+           else card.get("matchBasis","explicit-id" if card.get("file") else "name-only"))
+    return {"weaponId":wid,"weaponCardId":card["id"],"weaponCardMatchBasis":basis,
+            "weaponRecord":weapon_records()[wid]}
+
+def card_area(plan,root):
+    area=plan.get("weaponCardArea")
+    if area is None:
+        markers=[n for n in root.iter() if n.get("data-weapon-card-area")]
+        if len(markers)>1:raise ValueError("Multiple weapon card areas")
+        if markers:
+            values=list(map(float,markers[0].get("data-weapon-card-area").replace(","," ").split()))
+            if len(values)!=4:raise ValueError("Invalid weapon card area marker")
+            area=dict(zip(("x","y","width","height"),values))
+            area["gap"]=float(markers[0].get("data-weapon-card-gap","4"))
+        elif list(map(float,root.get("viewBox","").replace(","," ").split()))==[0,0,612,792]:
+            area={"x":505.5,"y":76.8,"width":91,"height":700,"gap":4}
+        else:
+            raise ValueError("Specify weaponCardArea for this sheet")
+    box=rect([area[k] for k in ("x","y","width","height")])
+    gap=finite(area.get("gap",4))
+    if gap<0:raise ValueError("Weapon card gap cannot be negative")
+    return box,gap
+
+def existing_weapon_cards(root,base,plan,entries):
+    """Identify tagged cards and exact indexed source sheets."""
+    present={};boxes=[]
+    for item in plan.get("existingWeaponCards",[]):
+        if not isinstance(item,dict) or item.get("weaponId") not in weapon_records():
+            raise ValueError("existingWeaponCards requires a registered weaponId and box")
+        wid=item["weaponId"]
+        card_id=item.get("cardId") or weapon_card_for({"id":wid,"weaponId":wid},entries)["id"]
+        if entries.get(card_id,{}).get("weaponId")!=wid:
+            raise ValueError("Invalid existing weapon card ID: "+card_id)
+        present[wid]=card_id;boxes.append(rect(item["box"]))
+    for n in root.iter():
+        if n.get("data-catalogue-kind")!="weapon-card":
+            key=n.get("data-catalogue-id")
+            if not key or entries.get(key,{}).get("kind")!="weapon-card":continue
+        card=entries.get(n.get("data-catalogue-id"),{})
+        wid=n.get("data-weapon-id") or card.get("weaponId")
+        if wid:
+            card_id=card.get("id") or weapon_card_for({"id":wid,"weaponId":wid},entries)["id"]
+            present[wid]=card_id
+        if n.get("data-catalogue-box"):
+            boxes.append(rect(list(map(float,n.get("data-catalogue-box").split()))))
+        elif card and n in list(root):
+            # Older composer output uses a translated catalogue fragment.
+            m=re.fullmatch(r"translate\(([-+0-9.eE]+)[ ,]+([-+0-9.eE]+)\)",n.get("transform",""))
+            if m:
+                vx,vy,w,h=rect(card["viewBox"])
+                boxes.append((float(m[1])+vx,float(m[2])+vy,w,h))
+    if base is not None:
+        digest=hashlib.sha256(pathlib.Path(base).read_bytes()).hexdigest()
+        sources={p for p,h in source_index()["sources"].items() if h==digest}
+        for card in source_index()["entries"]:
+            if card["kind"]=="weapon-card" and card["source"] in sources:
+                boxes.append(rect(card["viewBox"]))
+                if card.get("weaponId"):present[card["weaponId"]]=card["id"]
+    return present,boxes
+
+def next_card_position(card,area,gap,occupied):
+    ax,ay,aw,ah=area
+    _,_,w,h=rect(card["viewBox"])
+    if w>aw:raise ValueError("Weapon card exceeds area width: "+card["id"])
+    y=ay
+    while y+h<=ay+ah:
+        box=(ax,y,w,h)
+        blockers=[r for r in occupied if
+            ax<r[0]+r[2] and r[0]<ax+w and
+            y-gap<r[1]+r[3]-1e-8 and r[1]<y+h+gap-1e-8]
+        if not blockers:return {"id":card["id"],"x":ax,"y":y}
+        y=max(r[1]+r[3]+gap for r in blockers)
+    raise ValueError("No room for weapon card: "+card["id"])
+
 def arc_metadata(entry):
     """Return catalogue bearings; artwork alone does not verify a mount."""
     if entry.get("kind") != "weapon-arc":
@@ -157,7 +263,7 @@ def arc_metadata(entry):
     return {"start":start,"end":360 if coverage==360 else end,
             "coverageDegrees":coverage,"verified":False}
 
-def place(parent, entry, item, index, used_ids):
+def place(parent, entry, item, index, used_ids, weapon_card_id=None):
     x,y = finite(item["x"]),finite(item["y"])
     vx,vy,w,h = rect(entry["viewBox"])
     source = fragment(entry,item.get("fields"))
@@ -183,7 +289,17 @@ def place(parent, entry, item, index, used_ids):
                 node.set(key,re.sub(r"url\(#([^)]*)\)",replace,value))
     group = ET.SubElement(parent,S+"g",{
         "transform":f"translate({x-vx:g} {y-vy:g})",
-        "data-catalogue-id":entry["id"],"data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+        "data-catalogue-id":entry["id"],"data-catalogue-kind":entry["kind"],
+        "data-catalogue-box":f"{x:g} {y:g} {w:g} {h:g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+    attachment=weapon_attachment(entry,catalogue(),weapon_card_id)
+    if attachment:
+        group.attrib.update({"data-weapon-id":attachment["weaponId"],
+            "data-weapon-card-id":attachment["weaponCardId"],
+            "data-weapon-card-match-basis":attachment["weaponCardMatchBasis"],
+            "data-weapon-record":json.dumps(attachment["weaponRecord"],ensure_ascii=False,separators=(",",":"))})
+    elif entry.get("kind")=="weapon-card" and entry.get("weaponId"):
+        group.set("data-weapon-id",entry["weaponId"])
+        group.set("data-weapon-card-id",entry["id"])
     if entry.get("kind")=="weapon-arc":
         arc=arc_metadata(entry)
         group.attrib.update({"data-arc-start":str(arc["start"]),
@@ -203,9 +319,16 @@ def compose(plan, base=None):
     viewport = rect(list(map(float,root.get("viewBox","").replace(","," ").split())))
     used_ids = {n.get("id") for n in root.iter() if n.get("id")}
     occupied = [rect(r) for r in plan.get("occupied",[])]
-    for i,item in enumerate(plan.get("placements",[])):
-        if item.get("id") not in entries:
-            raise ValueError("Unknown catalogue ID: " + str(item.get("id")))
+    present,existing_boxes=existing_weapon_cards(root,base,plan,entries)
+    occupied.extend(existing_boxes)
+    required={}
+    bindings=dict(present)
+    # Honour explicitly placed cards even when they occur after their mounts.
+    for item in plan.get("placements",[]):
+        card=entries.get(item.get("id"),{})
+        if card.get("kind")=="weapon-card" and card.get("weaponId"):
+            bindings.setdefault(card["weaponId"],card["id"])
+    def insert(item,index):
         entry=entries[item["id"]]
         x,y=finite(item["x"]),finite(item["y"])
         _,_,w,h=rect(entry["viewBox"])
@@ -215,9 +338,36 @@ def compose(plan, base=None):
             raise ValueError("Placement outside sheet: "+entry["id"])
         if any(overlaps(box,r) for r in occupied):
             raise ValueError("Placement overlaps a reserved area: "+entry["id"])
-        place(root,entry,item,i,used_ids)
+        place(root,entry,item,index,used_ids,
+              bindings.get(entry.get("weaponId")) if entry.get("systemKind")=="weapon" else None)
         occupied.append(box)
+    for i,item in enumerate(plan.get("placements",[])):
+        if item.get("id") not in entries:
+            raise ValueError("Unknown catalogue ID: " + str(item.get("id")))
+        entry=entries[item["id"]]
+        if entry["kind"]=="weapon-card" and entry.get("weaponId"):
+            if entry["weaponId"] in present:continue
+            present[entry["weaponId"]]=entry["id"]
+        if entry.get("kind")=="ship-component" and entry.get("systemKind")=="weapon":
+            wid=entry.get("weaponId")
+            card=entries[bindings[wid]] if wid in bindings else weapon_card_for(entry,entries)
+            bindings.setdefault(wid,card["id"])
+            required.setdefault(wid,card)
+        insert(item,i)
+    if plan.get("autoWeaponCards",True):
+        missing=[(wid,card) for wid,card in required.items() if wid not in present]
+        if missing:
+            area,gap=card_area(plan,root)
+            X,Y,W,H=viewport
+            ax,ay,aw,ah=area
+            if ax<X or ay<Y or ax+aw>X+W or ay+ah>Y+H:
+                raise ValueError("Weapon card area outside sheet")
+            for j,(wid,card) in enumerate(missing):
+                item=next_card_position(card,area,gap,occupied)
+                insert(item,len(plan.get("placements",[]))+j)
+                present[wid]=card["id"]
     return root
+
 
 def preview():
     entries=[e for e in catalogue().values() if e["id"] in
@@ -288,7 +438,11 @@ def main():
     elif args.command=="audit":
         print((CAT/"index-summary.json").read_text())
     elif args.command=="show":
-        print(json.dumps(catalogue()[args.id],indent=2))
+        entry=catalogue()[args.id]
+        result=dict(entry)
+        if entry.get("kind")=="ship-component" and entry.get("systemKind")=="weapon":
+            result.update(weapon_attachment(entry,catalogue()))
+        print(json.dumps(result,indent=2))
     elif args.command=="preview":
         write_new(args.output,preview())
     else:

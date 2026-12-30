@@ -261,12 +261,12 @@
     "label": "Photon Torpedo Launcher",
     "weaponId": "confederation-photon-torpedo",
     "file": "record-cards/confederation-photon-torpedo.svg",
-    "sha256": "3bb33aba38e99e0ed400794385c0a2fcbcf6af17fc40d4fc54c2e796f7fb40a0",
+    "sha256": "5dce070e0c1e91c4fed6cbac7fd5f2bc50945edac7ac41e5616410b111a1849b",
     "viewBox": [
       0,
       0,
       91,
-      81.8
+      98.4
     ],
     "fields": {},
     "status": "generated-from-record"
@@ -379,6 +379,22 @@
       0,
       91,
       88.4
+    ],
+    "fields": {},
+    "status": "generated-from-record"
+  },
+  {
+    "id": "weapon-record-federation-photon-torpedo",
+    "kind": "weapon-card",
+    "label": "Photon Torpedo",
+    "weaponId": "federation-photon-torpedo",
+    "file": "record-cards/federation-photon-torpedo.svg",
+    "sha256": "017e50f649f51af9ca56cf46bb7cef9ed7a376e7cff2d48cddd8a8fe3c9b754e",
+    "viewBox": [
+      0,
+      0,
+      91,
+      96.7
     ],
     "fields": {},
     "status": "generated-from-record"

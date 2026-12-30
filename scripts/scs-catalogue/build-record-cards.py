@@ -51,6 +51,11 @@ def main():
             d=w["damageDice"]
             add("Damage dice",f'{d.get("count")}D{d.get("sides")}'+
                 (f'+{d["bonus"]}' if d.get("bonus") else ""))
+        if not w.get("damage") and not w.get("damageDice"):
+            for option in w.get("firingOptions",[]):
+                a=option.get("accuracyDamage")
+                if a:
+                    add("Accuracy damage",f'x{a["multiplier"]}, +{a["bonus"]}, max X {a["maximumX"]}')
         add("Range",w.get("range"))
         add("Travel range",w.get("maximumTravelRange"))
         add("Capacity",w.get("capacity"))
