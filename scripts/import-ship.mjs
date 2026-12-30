@@ -5,6 +5,7 @@ import {validateImportVersion} from './ship-import-schema.mjs';
 import {appendImportedShips} from './write-imported-ships.mjs';
 import {readFile,open,unlink,mkdir,access,writeFile,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {sourceReviewFingerprint} from './verify-ship-activation.mjs';
 import {resolve,dirname,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -78,11 +79,25 @@ export async function readReviewedSource(ship,directory,plan,{apply=false}={}){
  const file=resolve(directory,'source-review.json');let review;
  try{review=JSON.parse(await readFile(file,'utf8'));}catch(e){if(e.code==='ENOENT'&&!apply)return null;if(e.code==='ENOENT')throw Error('Compare the original SCS with ship.json and both SVGs; then provide source-review.json');throw e;}
  if(typeof review.sourceReview!=='string'||!review.sourceReview.trim()||review.sourceSha256!==ship.source?.sha256)throw Error('Review must describe the actual source comparison and identify the original PDF digest');
+ let geometryReviewSha256;
+ if(ship.geometryProvenance?.mode==='custom-conversion'){
+  const g=ship.geometryProvenance;
+  if(ship.source?.classification!=='custom'||g.reviewStatus!=='reviewed'||!g.reviewReference||
+     basename(g.reviewReference)!==g.reviewReference||!review.geometryReviewSha256)
+   throw Error('Custom conversion requires a reviewed geometry report and its SHA-256');
+  const bytes=await readFile(resolve(directory,g.reviewReference));
+  geometryReviewSha256=sha(bytes);
+  if(geometryReviewSha256!==review.geometryReviewSha256)throw Error('Custom geometry review digest differs');
+  const receipt=JSON.parse(bytes);
+  if(receipt.hullId!==ship.id||receipt.sourceClassification!=='custom'||receipt.sources?.rpg?.sha256!==ship.source.sha256||
+     !isDeepStrictEqual(receipt.geometryDigests,{parentId:g.parentId,systemDigests:g.systemDigests,routingDigest:g.routingDigest,diagramDigest:g.diagramDigest,mountDigest:g.mountDigest}))
+   throw Error('Custom geometry review does not match this source and geometry');
+ }
  const pdf=await readFile(resolve(directory,'source.pdf'));
  if(pdf.subarray(0,5).toString()!=='%PDF-'||sha(pdf)!==ship.source.sha256)throw Error('Original source.pdf differs from recorded SCS digest');
  const editable=ship.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg');
  const assetHash=url=>{const found=plan.find(p=>basename(p.dest)===basename(url));if(!found)throw Error('Missing reviewed sheet '+url);return sha(found.bytes);};
- return {approvalMode:'source-reviewed',hullId:ship.id,dataRevision:ship.dataRevision,sourceSha256:ship.source.sha256,sourceReview:review.sourceReview.trim(),recordSha256:sourceReviewFingerprint(ship),assets:{schematic:assetHash(ship.scsImage),editable:assetHash(editable)}};
+ return {approvalMode:'source-reviewed',hullId:ship.id,dataRevision:ship.dataRevision,sourceSha256:ship.source.sha256,sourceReview:review.sourceReview.trim(),recordSha256:sourceReviewFingerprint(ship),...(geometryReviewSha256?{geometryReviewSha256}:{}),assets:{schematic:assetHash(ship.scsImage),editable:assetHash(editable)}};
 }
 async function reviewUpdates(repositoryRoot,reviews){
  if(!reviews.length)return [];

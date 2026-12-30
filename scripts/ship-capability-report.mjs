@@ -13,6 +13,7 @@ function reviewedConstellation(h){
 import {unresolvedVariantDeployment} from '../shared/variant-deployment.mjs';
 import {reviewedShadowOutpostProfile} from '../shared/shadow-outpost-source.mjs';
 import {validCompositeArc} from '../shared/hex-lane-arcs.mjs';
+import {isCustomGeometryDraftSystem} from '../shared/custom-geometry-review.mjs';
 import {isShadowCapitalSource,shadowCapitalProfileIssues,reviewedShadowCapitalProfile} from '../shared/shadow-capital-profile.mjs';
 import {isShadowDestroyerSource,reviewedShadowDestroyerProfile} from '../shared/shadow-destroyer-profile.mjs';
 import {isShadowPatrolSource,reviewedShadowPatrolProfile} from '../shared/shadow-patrol-profile.mjs';
@@ -169,7 +170,13 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
    if(w.vorlonDynamicOnly){const p=modernProfiles(h);check('weapons','weapons.'+w.id+'.vorlonProfile',reviewedVorlonCapacitorProfile(h)&&!!(w.id===lightningWeaponId(p)?p?.lightning?.length:w.id===dischargeWeaponId(p)?p?.discharge:false),'Vorlon dynamic weapon requires a supported, source-reviewed capacitor configuration and matching card family');}
   }
  }
- for(const m of list(h.weaponMounts))check('weapons','weaponMounts.'+m.id+'.arc',(planetKillerSpecialMount(h,m)||verifiedArc(m.arc)),'Invalid numeric mount arc');
+ for(const m of list(h.weaponMounts)){
+  const system=byId.get(m.id),a=m.arc;
+  const customArc=isCustomGeometryDraftSystem(h,system)&&h.geometryProvenance?.reviewStatus==='reviewed'&&
+   a?.verified===false&&typeof a.source==='string'&&a.source.length>0&&
+   [a.start,a.end,a.coverageDegrees].every(Number.isFinite)&&a.coverageDegrees>0&&a.coverageDegrees<=360&&validCompositeArc(a);
+  check('weapons','weaponMounts.'+m.id+'.arc',planetKillerSpecialMount(h,m)||verifiedArc(a)||customArc,'Invalid numeric mount arc');
+ }
  for(const [section,chart] of Object.entries(h.hitLocationOverrides??{}))for(const [token,ids] of Object.entries(chart))check('damage','hitLocationOverrides.'+section+'.'+token,Array.isArray(ids)&&ids.length>0&&ids.every(id=>byId.has(id)),'Override must resolve to existing physical systems');
  if(h.selfRepair){const s=byId.get(h.selfRepair.systemId);check('repair','selfRepair',s?.kind==='self-repair'&&h.selfRepair.repairRate===(s.repairRate??s.iconValue)&&h.selfRepair.scenarioRepairLimitPerIntactBox===s.scenarioRepairLimitPerIntactBox,'Repair profile differs from physical repair system');}
  if(h.adaptiveArmour){const a=h.adaptiveArmour;check('defence','adaptiveArmour',integer(a.pool,1)&&integer(a.maximumPerWeaponType,1)&&a.maximumPerWeaponType<=a.pool&&Object.values(a.initiallyAllocated??{}).every(n=>n===0),'Adaptive pool/limit or starting allocation invalid');}

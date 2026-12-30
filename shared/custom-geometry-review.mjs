@@ -1,18 +1,32 @@
 // Portable structural checks. Import-time digest verification is performed by
-// scripts/custom-geometry-digest.mjs. Custom records remain disabled.
+// scripts/custom-geometry-digest.mjs.
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const text=v=>typeof v==='string'&&v.trim().length>0;
 const sha=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 
+// A source-reviewed import can retain explicitly custom geometry. The
+// activation registry and build-time fingerprint checks own release approval.
+export function hasReviewedCustomGeometry(ship){
+ const p=ship?.geometryProvenance,e=ship?.activationEvidence;
+ return ship?.source?.classification==='custom'&&p?.mode==='custom-conversion'&&
+  p.reviewStatus==='reviewed'&&text(p.reviewReference)&&text(p.reviewedBy)&&
+  ship.importContractVersion===2&&e?.approvalMode==='source-reviewed'&&
+  e.hullId===ship.id&&e.dataRevision===ship.dataRevision&&
+  sha(ship.source.sha256)&&e.sourceSha256===ship.source.sha256&&
+  sha(e.recordSha256)&&sha(e.geometryReviewSha256)&&text(e.sourceReview)&&
+  sha(e.assets?.schematic)&&sha(e.assets?.editable);
+}
+
 export function isCustomGeometryDraftSystem(ship,system){
  const p=ship?.geometryProvenance;
- return ship?.selectable===false&&ship?.automaticCombatReady===false&&
+ return ((ship?.selectable===false&&ship?.automaticCombatReady===false)||
+   (ship?.selectable===true&&ship?.automaticCombatReady===true&&hasReviewedCustomGeometry(ship)))&&
   p?.mode==='custom-conversion'&&system?.verified===false&&text(system.id)&&
   object(p.systemDigests)&&Object.hasOwn(p.systemDigests,system.id)&&sha(p.systemDigests[system.id]);
 }
 
 // Custom draft geometry may be simulated without claiming published verification.
-// The activation gate still forbids selecting custom drafts.
+// The activation gate requires a reviewed source receipt for selection.
 export function isRuntimeGeometrySystem(ship,system){
  return system?.verified===true||isCustomGeometryDraftSystem(ship,system)&&
   ['draft','reviewed'].includes(ship.geometryProvenance.reviewStatus);
@@ -30,8 +44,9 @@ export function customGeometryDraftIssues(ship){
  if(!text(p.sourceReference))bad('geometryProvenance.sourceReference','Source reference required');
  if(p.reviewStatus==='reviewed'&&(!text(p.reviewReference)||!text(p.reviewedBy)))
   bad('geometryProvenance','Reviewed status requires a review reference and reviewer');
- if(ship.selectable!==false||ship.automaticCombatReady!==false)
-  bad('geometryProvenance','Custom geometry must remain disabled for activation');
+ if((ship.selectable!==false||ship.automaticCombatReady!==false)&&
+    !(ship.selectable===true&&ship.automaticCombatReady===true&&hasReviewedCustomGeometry(ship)))
+  bad('geometryProvenance','Custom geometry requires an exact source-reviewed activation receipt');
  if(ship.damageDiagram?.verifiedIndividualBoxes!==false||ship.damageDiagram?.verifiedArmour!==false)
   bad('damageDiagram','Custom geometry cannot claim published-source verification');
  const systems=ship.scs?.systems;
