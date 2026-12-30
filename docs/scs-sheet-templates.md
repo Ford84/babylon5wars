@@ -138,3 +138,5 @@ markers, value labels, coverage checks and clearance validation.
 
 Use [SCS ship sheet data](scs-ship-sheet-data.md) to populate header fields,
 movement tables and the sensor panel from a hull record.
+
+See [section and arc placement guides](scs-placement-layout.md) for automatic weapon placement.
