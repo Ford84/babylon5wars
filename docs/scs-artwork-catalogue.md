@@ -143,3 +143,7 @@ The curated extraction can be reproduced with `python3 scripts/scs-catalogue/ext
 
 Import completed sheets through the [ship import guide](ship-import-guide.md). Artwork insertion does not create a static schematic or enable a hull.
 
+
+## Sheet templates
+
+Start new layouts with the [standard sheet template](scs-sheet-templates.md). The composer supports named regions, editable ship fields and automatic weapon-card placement.

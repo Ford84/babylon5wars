@@ -20,6 +20,13 @@ ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 XML = "{http://www.w3.org/XML/1998/namespace}"
 
 @lru_cache(maxsize=1)
+def templates_module():
+    spec=importlib.util.spec_from_file_location("scs_sheet_templates",pathlib.Path(__file__).with_name("sheet-templates.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def source_index():
     with gzip.open(CAT/"source-index.json.gz","rt",encoding="utf-8") as f:
         return json.load(f)
@@ -288,9 +295,9 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None):
                     return "url(#"+ids[target]+")"
                 node.set(key,re.sub(r"url\(#([^)]*)\)",replace,value))
     group = ET.SubElement(parent,S+"g",{
-        "transform":f"translate({x-vx:g} {y-vy:g})",
+        "transform":f"translate({x-vx:.15g} {y-vy:.15g})",
         "data-catalogue-id":entry["id"],"data-catalogue-kind":entry["kind"],
-        "data-catalogue-box":f"{x:g} {y:g} {w:g} {h:g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+        "data-catalogue-box":f"{x:.15g} {y:.15g} {w:.15g} {h:.15g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
     attachment=weapon_attachment(entry,catalogue(),weapon_card_id)
     if attachment:
         group.attrib.update({"data-weapon-id":attachment["weaponId"],
@@ -310,15 +317,28 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None):
     group.extend(list(source))
     return x,y,w,h
 
-def compose(plan, base=None):
+def compose(plan, base=None, template=None):
     entries = catalogue()
-    if base is None:
+    selected=template or plan.get("template")
+    if template and plan.get("template") and template!=plan["template"]:
+        raise ValueError("Conflicting sheet templates")
+    if selected and base:
+        raise ValueError("Choose a template or a base SVG")
+    if plan.get("templateFields") and not selected:
+        raise ValueError("Template fields require a template")
+    layout=None
+    if selected:
+        root,layout=templates_module().fill(selected,plan.get("templateFields",{}),plan.get("allowIncompleteTemplate",False))
+    elif base is None:
         root = ET.Element(S+"svg",{"viewBox":"0 0 612 792","width":"612","height":"792"})
     else:
         root = parse_svg(base)
     viewport = rect(list(map(float,root.get("viewBox","").replace(","," ").split())))
     used_ids = {n.get("id") for n in root.iter() if n.get("id")}
     occupied = [rect(r) for r in plan.get("occupied",[])]
+    if layout:
+        occupied.extend(rect(r["bounds"]) for r in layout["regions"].values() if r.get("protected"))
+        occupied.extend(rect(r) for r in layout.get("reserved",[]))
     present,existing_boxes=existing_weapon_cards(root,base,plan,entries)
     occupied.extend(existing_boxes)
     required={}
@@ -336,6 +356,12 @@ def compose(plan, base=None):
         X,Y,W,H=viewport
         if x<X or y<Y or x+w>X+W or y+h>Y+H:
             raise ValueError("Placement outside sheet: "+entry["id"])
+        if layout:
+            cards=rect(layout["regions"]["weaponCards"]["bounds"])
+            if entry["kind"]=="weapon-card" and not templates_module().contains(cards,box):
+                raise ValueError("Weapon card outside template card area: "+entry["id"])
+            if entry["kind"]!="weapon-card" and overlaps(box,cards):
+                raise ValueError("Only weapon cards may occupy the card area: "+entry["id"])
         if any(overlaps(box,r) for r in occupied):
             raise ValueError("Placement overlaps a reserved area: "+entry["id"])
         place(root,entry,item,index,used_ids,
@@ -345,6 +371,9 @@ def compose(plan, base=None):
         if item.get("id") not in entries:
             raise ValueError("Unknown catalogue ID: " + str(item.get("id")))
         entry=entries[item["id"]]
+        if "region" in item:
+            if not layout: raise ValueError("Named regions require a template")
+            item=templates_module().locate(item,entry,layout,occupied)
         if entry["kind"]=="weapon-card" and entry.get("weaponId"):
             if entry["weaponId"] in present:continue
             present[entry["weaponId"]]=entry["id"]
@@ -367,6 +396,59 @@ def compose(plan, base=None):
                 insert(item,len(plan.get("placements",[]))+j)
                 present[wid]=card["id"]
     return root
+
+
+def validate_template_sheet(root):
+    """Check the recorded placement boxes on a composed template sheet."""
+    tm=templates_module()
+    name=root.get("data-template-id")
+    if not name: raise ValueError("SVG has no sheet template ID")
+    m=tm.manifest(name)
+    tm.shell(m)
+    if root.get("data-template-version")!=str(m["version"]):
+        raise ValueError("Template version mismatch")
+    viewport=rect(list(map(float,root.get("viewBox","").split())))
+    if viewport!=rect(m["page"]): raise ValueError("Template page mismatch")
+    slots={n.get("data-slot"):n for n in root.iter() if n.get("data-slot")}
+    if set(slots)!=set(m["slots"]): raise ValueError("Template slots missing")
+    missing=[]
+    for key,slot in m["slots"].items():
+        node=slots[key]
+        value="".join(node.itertext())
+        if slot.get("required") and value==slot.get("prefix",""):
+            missing.append(key)
+        if "table" in slot:
+            for span in node:
+                if span.get("data-column") is not None and tm.text_width(span.text or "",node.get("font-family"),float(node.get("font-size")))>slot["table"]["cellWidth"]-1:
+                    raise ValueError("Table cell exceeds its allotted width: "+key)
+            continue
+        if tm.text_width(value,node.get("font-family"),float(node.get("font-size"))) > slot["maxWidth"]+1e-6:
+            raise ValueError("Template field exceeds its allotted width: "+key)
+    if missing: raise ValueError("Incomplete template fields: "+", ".join(missing))
+    ids=[n.get("id") for n in root.iter() if n.get("id")]
+    if len(ids)!=len(set(ids)): raise ValueError("Duplicate SVG IDs")
+    occupied=[rect(r["bounds"]) for r in m["regions"].values() if r.get("protected")]
+    occupied.extend(rect(r) for r in m.get("reserved",[]))
+    card_area_box=rect(m["regions"]["weaponCards"]["bounds"])
+    cards=set()
+    for n in root.iter():
+        if not n.get("data-catalogue-id"): continue
+        box=rect(list(map(float,n.get("data-catalogue-box","").split())))
+        if not tm.contains(viewport,box) or any(overlaps(box,r) for r in occupied):
+            raise ValueError("Overlapping or out-of-page placement: "+n.get("data-catalogue-id"))
+        if n.get("data-catalogue-kind")=="weapon-card":
+            if not tm.contains(card_area_box,box): raise ValueError("Card outside card area")
+            wid=n.get("data-weapon-id")
+            if wid and wid in cards: raise ValueError("Duplicate weapon card: "+wid)
+            if wid: cards.add(wid)
+        elif overlaps(box,card_area_box):
+            raise ValueError("Component in weapon card area")
+        occupied.append(box)
+    for n in root.iter():
+        wid=n.get("data-weapon-id")
+        if n.get("data-catalogue-kind")=="ship-component" and wid and wid not in cards:
+            raise ValueError("Missing weapon card: "+wid)
+    return {"template":name,"valid":True,"placements":sum(1 for n in root.iter() if n.get("data-catalogue-id"))}
 
 
 def preview():
@@ -406,9 +488,24 @@ def main():
     sub.add_parser("audit")
     show=sub.add_parser("show"); show.add_argument("id")
     prev=sub.add_parser("preview"); prev.add_argument("output")
-    build=sub.add_parser("compose"); build.add_argument("plan"); build.add_argument("output"); build.add_argument("--base")
+    build=sub.add_parser("compose"); build.add_argument("plan"); build.add_argument("output"); build.add_argument("--base"); build.add_argument("--template")
+    validate=sub.add_parser("validate-sheet"); validate.add_argument("svg")
+    template_cmd=sub.add_parser("template",help="List, inspect or verify sheet templates")
+    template_cmd.add_argument("action",choices=["list","show","check"])
+    template_cmd.add_argument("id",nargs="?")
     args=p.parse_args()
-    if args.command in ("list","search"):
+    if args.command=="validate-sheet":
+        print(json.dumps(validate_template_sheet(parse_svg(args.svg)),indent=2))
+    elif args.command=="template":
+        tm=templates_module()
+        if args.action=="list":
+            print(json.dumps(tm.names(),indent=2))
+        else:
+            if not args.id: raise ValueError("Specify a template ID")
+            m=tm.manifest(args.id)
+            tm.shell(m)
+            print(json.dumps(m if args.action=="show" else {"id":m["id"],"valid":True},indent=2))
+    elif args.command in ("list","search"):
         query=getattr(args,"query","").lower().split()
         for e in catalogue().values():
             if args.kind and e["kind"]!=args.kind:continue
@@ -447,7 +544,7 @@ def main():
         write_new(args.output,preview())
     else:
         plan=json.loads(pathlib.Path(args.plan).read_text())
-        write_new(args.output,compose(plan,args.base))
+        write_new(args.output,compose(plan,args.base,args.template))
 
 if __name__=="__main__":
     main()
